@@ -43,9 +43,9 @@ Public Class restReports
             output.Add(R)
         End If
 
-        If P.AllowInvoices OrElse P.AllowInternalInvoices Then
+        If P.AllowInvoices OrElse P.AllowInternalInvoices OrElse U.SuperUser Then
             Dim R = New Report With {.id = 3, .name = "Activity"}
-            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "Wallet", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem)})
+            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "Wallet", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = False})
             R.creterias(0).dataValues.Add(New LookupItem() With {.ID = "0", .Value = "All"})
             For Each A In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Where(Function(x) x.Type = eAccountType.IncomeWallet OrElse x.Type = eAccountType.StorageWallet)
                 R.creterias(0).dataValues.Add(New LookupItem() With {.ID = A.ID, .Value = A.DisplayName})
@@ -76,7 +76,7 @@ Public Class restReports
             output.Add(R)
         End If
 
-        If P.AllowInvoices OrElse P.AllowInternalInvoices Then
+        If P.AllowInvoices OrElse P.AllowInternalInvoices OrElse U.SuperUser Then
             Dim R = New Report With {.id = 4, .name = "Scheduled Payments"}
             R.creterias.Add(New ReportCriteria With {.id = 1, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1)})
             R.creterias.Add(New ReportCriteria With {.id = 2, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
@@ -86,6 +86,17 @@ Public Class restReports
             For Each row As DataRow In SessionBasket.Profiles.Rows
                 creteria.dataValues.Add(New LookupItem() With {.ID = row("id"), .Value = row("name") & If(row("description").ToString <> "", " (" & row("description").ToString & ")", "")})
             Next
+
+            R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
+
+            output.Add(R)
+        End If
+
+        If P.AllowNftAssets OrElse U.SuperUser Then
+            Dim R = New Report With {.id = 5, .name = "NFT Clients"}
+            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1)})
+            R.creterias.Add(New ReportCriteria With {.id = 2, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
+            R.creterias.Add(New ReportCriteria With {.id = 3, .name = "Client Name", .dataType = ReportCriteria.eCriteriaDataType.Text, .value = "", .required = False})
 
             R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
 
@@ -104,6 +115,8 @@ Public Class restReports
         Dim dateColumn As DataColumn = Nothing
         Dim output As String = ""
         Dim mediaType As String = "application/json"
+        Dim groupCols As New List(Of String)
+        Dim aggregateCols As New List(Of String)
 
         Select Case req.Report.id
             Case 1 'Gain/Loss Transaction Details FIFO
@@ -237,6 +250,19 @@ Public Class restReports
                     dtOutput.Rows.Add(newRow)
                 Next
                 breakdownList.Add(dtOutput.Select())
+
+            Case 5 'NFT Clients
+                Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
+                Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
+                Dim clientName = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
+
+                If fromDt <> "" Then params.Add(New SqlParameter("@fromDt", fromDt))
+                If toDt <> "" Then params.Add(New SqlParameter("@toDt", toDt))
+                If clientName <> "" Then params.Add(New SqlParameter("@clientName", clientName))
+                Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportNFTclients", params.ToArray)
+                breakdownList.Add(dt.Select())
+                groupCols.Add("Client")
+                aggregateCols.Add("Units")
         End Select
 
 
@@ -245,13 +271,13 @@ Public Class restReports
             Case RunReportInput.eResponseType.CSV
                 output = BuildDelimited(breakdownList, ",")
             Case RunReportInput.eResponseType.Pdf
-                output = BuildPDF(breakdownList)
+                output = BuildPDF(breakdownList, groupCols, aggregateCols)
             Case RunReportInput.eResponseType.RawData
-                output = ConvertDataset(breakdownList)
+                output = ConvertDataset(breakdownList, groupCols, aggregateCols)
             Case RunReportInput.eResponseType.Tab
                 output = BuildDelimited(breakdownList, vbTab)
             Case RunReportInput.eResponseType.Excel
-                output = BuildExcel(breakdownList, dateColumn)
+                output = BuildExcel(breakdownList, dateColumn, groupCols, aggregateCols)
         End Select
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
@@ -300,7 +326,7 @@ Public Class restReports
         Return output.ToString
     End Function
 
-    Friend Shared Function BuildPDF(breakdownList As List(Of DataRow())) As String
+    Friend Shared Function BuildPDF(breakdownList As List(Of DataRow()), groupCols As List(Of String), aggregateCols As List(Of String)) As String
         If breakdownList.Count = 0 OrElse breakdownList(0).Count = 0 Then
             Return ""
         End If
@@ -337,7 +363,7 @@ Public Class restReports
         Return Convert.ToBase64String(raw)
     End Function
 
-    Friend Shared Function BuildExcel(breakdownList As List(Of DataRow()), DateColumn As DataColumn) As String
+    Friend Shared Function BuildExcel(breakdownList As List(Of DataRow()), DateColumn As DataColumn, groupCols As List(Of String), aggregateCols As List(Of String)) As String
         If breakdownList.Count = 0 OrElse breakdownList(0).Count = 0 Then
             Return ""
         End If
@@ -378,28 +404,78 @@ Public Class restReports
         Return Convert.ToBase64String(output)
     End Function
 
-    Friend Shared Function ConvertDataset(breakdownList As List(Of DataRow())) As String
+    Friend Shared Function ConvertDataset(breakdownList As List(Of DataRow()), groupCols As List(Of String), aggregateCols As List(Of String)) As String
         Dim output As New List(Of ExportSheet)
 
         If breakdownList.Count = 0 OrElse breakdownList(0).Count = 0 Then
             Return ""
         End If
 
+        Dim aggregateVals As New Dictionary(Of String, Decimal)
+        Dim prevValue As String = ""
         For Each list In breakdownList
-            Dim s = New ExportSheet With {.Name = "Sheet" & output.Count + 1}
-            Dim cols As DataColumn()
-            ReDim cols(list(0).Table.Columns.Count - 1)
-            list(0).Table.Columns.CopyTo(cols, 0)
-            s.Columns = cols.Select(Function(x) New ExportColumn With {.Name = x.ColumnName, .DataType = x.DataType.ToString}).ToList
-            s.Items = list.Select(Function(x)
-                                      Dim out As New ExportRow With {.Values = New List(Of ExportValue)}
-                                      For Each C As DataColumn In x.Table.Columns
-                                          out.Values.Add(New ExportValue With {.ColumnName = C.ColumnName, .DataType = C.DataType.ToString, .Value = x(C).ToString})
-                                      Next
-                                      Return out
-                                  End Function).ToList
+                Dim s = New ExportSheet With {.Name = "Sheet" & output.Count + 1}
+                Dim cols As DataColumn()
+                ReDim cols(list(0).Table.Columns.Count - 1)
+                list(0).Table.Columns.CopyTo(cols, 0)
+                s.Columns = cols.Select(Function(x) New ExportColumn With {.Name = x.ColumnName, .DataType = x.DataType.ToString}).ToList
+
+            If groupCols Is Nothing OrElse groupCols.Count = 0 Then
+                s.Items = list.Select(Function(x)
+                                          Dim out As New ExportRow With {.Values = New List(Of ExportValue)}
+                                          For Each C As DataColumn In x.Table.Columns
+                                              out.Values.Add(New ExportValue With {.ColumnName = C.ColumnName, .DataType = C.DataType.ToString, .Value = x(C).ToString})
+                                          Next
+                                          Return out
+                                      End Function).ToList
+            Else
+                s.Items = New List(Of ExportRow)
+                For i = 0 To list.Count - 1
+                    Dim item As DataRow = list(i)
+
+                    Dim key As String = ""
+                    For Each C As DataColumn In item.Table.Columns
+                        If groupCols.Contains(C.ColumnName) Then
+                            key &= item(C).ToString
+                        End If
+                    Next
+
+                    If i > 0 OrElse i = list.Count - 1 Then
+                        If prevValue <> key Then
+                            Dim gRow = New ExportRow With {.Values = New List(Of ExportValue), .Type = eExportRowType.Footer}
+                            For Each C As DataColumn In item.Table.Columns
+                                If aggregateCols.Contains(C.ColumnName) Then
+                                    gRow.Values.Add(New ExportValue With {.ColumnName = C.ColumnName, .DataType = C.DataType.ToString, .Value = aggregateVals(C.ColumnName)})
+                                Else
+                                    gRow.Values.Add(New ExportValue With {.ColumnName = C.ColumnName, .DataType = C.DataType.ToString})
+                                End If
+                            Next
+                            s.Items.Add(gRow)
+                            prevValue = ""
+                            aggregateVals.Clear()
+                        End If
+                    End If
+
+                    Dim row = New ExportRow With {.Values = New List(Of ExportValue)}
+                    For Each C As DataColumn In item.Table.Columns
+                        row.Values.Add(New ExportValue With {.ColumnName = C.ColumnName, .DataType = C.DataType.ToString, .Value = item(C).ToString})
+                    Next
+                    For Each C As DataColumn In item.Table.Columns
+                        If aggregateCols.Contains(C.ColumnName) Then
+                            If aggregateVals.ContainsKey(C.ColumnName) Then
+                                aggregateVals(C.ColumnName) += item(C)
+                            Else
+                                aggregateVals.Add(C.ColumnName, item(C))
+                            End If
+                        End If
+                    Next
+
+                    s.Items.Add(row)
+                Next
+            End If
             output.Add(s)
         Next
+
 
         Return Newtonsoft.Json.JsonConvert.SerializeObject(output)
     End Function

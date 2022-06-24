@@ -1223,13 +1223,13 @@ Public Class restNFT
             Case RunReportInput.eResponseType.CSV
                 output = restReports.BuildDelimited(breakdown, ",")
             Case RunReportInput.eResponseType.Pdf
-                output = restReports.BuildPDF(breakdown)
+                output = restReports.BuildPDF(breakdown, Nothing, Nothing)
             Case RunReportInput.eResponseType.RawData
-                output = restReports.ConvertDataset(breakdown)
+                output = restReports.ConvertDataset(breakdown, Nothing, Nothing)
             Case RunReportInput.eResponseType.Tab
                 output = restReports.BuildDelimited(breakdown, vbTab)
             Case RunReportInput.eResponseType.Excel
-                output = restReports.BuildExcel(breakdown, Nothing)
+                output = restReports.BuildExcel(breakdown, Nothing, Nothing, Nothing)
         End Select
 
 
