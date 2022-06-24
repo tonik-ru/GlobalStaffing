@@ -31,8 +31,9 @@ Public Class HelpDeskHandler
                             userID = GlobalStaffing.Common.ConvertInteger(rows(0)("id"))
                         End If
                         Dim pList = ParametersList.Create("@id", R("id")) _
-                                        .Add("@closeBy", userID)
-                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveNftAssetTask", pList.ToArray).ConfigureAwait(False)
+                                        .Add("@closeBy", userID) _
+                                        .Add("@customerID", R("customerID"))
+                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveHelpDeskTasks", pList.ToArray).ConfigureAwait(False)
                     End If
 
                     Await Task.Delay(500).ConfigureAwait(False)
@@ -45,8 +46,9 @@ Public Class HelpDeskHandler
                         Dim ticket = Await ticketClient.GetTicketAsync(GlobalStaffing.Common.ConvertInteger(R("taskID"))).ConfigureAwait(False)
                         If ticket.StateId.HasValue AndAlso ticket.StateId.Value = 4 Then 'closed
                             Dim pList = ParametersList.Create("@id", R("id")) _
-                                            .Add("@closeBy", 1)
-                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveNftAssetTask", pList.ToArray).ConfigureAwait(False)
+                                            .Add("@closeBy", 1) _
+                                            .Add("@customerID", R("customerID"))
+                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveHelpDeskTasks", pList.ToArray).ConfigureAwait(False)
                         End If
                     Catch ex As Exception
                         If ex.Message <> "Not Found" Then

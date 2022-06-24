@@ -3309,7 +3309,7 @@ Public Class SessionBasket
                                                      }
                                                      )
 
-                            List = res.Networks.Select(Function(x) New DataItem With {.ID = x.Network, .Value = x.Title, .Value2 = x.AddressRegex, .Value3 = x.IsDefault}).ToList
+                            List = res.Networks.OrderBy(Function(x) x.IsDefault).Select(Function(x) New DataItem With {.ID = x.Network, .Value = x.Title, .Value2 = x.AddressRegex, .Value3 = x.IsDefault}).ToList
 
                             'List.Insert(0, New DataItem With {.ID = "BB", .Value = "BB", .Value2 = "^(0x)[0-9A-Fa-f]{40}$", .Value3 = "True"})
 
