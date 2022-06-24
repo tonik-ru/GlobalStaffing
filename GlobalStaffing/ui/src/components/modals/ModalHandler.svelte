@@ -17,6 +17,7 @@
 	import Success from './Success.svelte';
 
 	export let type: string = '';
+	export let kind: string = '';
 	export let open: boolean = false; // recommended to two-way bind this in case stores are used for modal data, to avoid modal reopen after store update if open false wasn't specified -- common bug
 	export let data: any = undefined;
 	export let title: string = '';
@@ -63,10 +64,15 @@
 			case 'helpdesk':
 				component = HelpdeskModal;
 				break;
-			default: // send kind to modal component in case of no specific component case is called
+			default:
+				// send kind to modal component in case of no specific component case is called
 				component = Modal;
-				propKind = type;
+				propKind = kind ? kind : type;
 				break;
+		}
+
+		if (kind) {
+			propKind = kind;
 		}
 	};
 

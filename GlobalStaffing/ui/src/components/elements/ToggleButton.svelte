@@ -38,6 +38,7 @@
 	export let maxShowItems: number = undefined;
 	export let moreItemsText: string = 'Show More';
 	export let lessItemsText: string = 'Show Less';
+	export let moreItemsTop = false;
 	export let selectedValueArray = [];
 
 	/* addon on items constructor */
@@ -329,6 +330,7 @@
 		bind:this={ref}
 		class="bbToggleButton {!$device.desktop && nav ? 'w100' : ''} {className}"
 		class:nav
+		class:moreItemsTop
 		class:mount={!isMounted}
 		aria-required={required || undefined}
 		aria-checked={checked}
@@ -407,7 +409,10 @@
 			{/if}
 		</div>
 		{#if ticket && maxShowItems && items.length > maxShowItems}
-			<span class="BBSR_trig c-p text-center ns p-r AlignCenter mt-2" on:click={() => (showingAllItems = !showingAllItems)} class:active={showingAllItems}>
+			<span
+				class="BBSR_trig c-p ns {moreItemsTop ? 'p-a text-end fs90' : 'p-r mt-2 AlignCenter text-center'}"
+				on:click={() => (showingAllItems = !showingAllItems)}
+				class:active={showingAllItems}>
 				<span class="AlignCenter br-100 p-r t-6 z2 lh-1 d-inline-flex align-self-center flex-row align-content-center justify-content-center gap-2">
 					<span>{!showingAllItems ? moreItemsText + ' (' + Number(items.length - maxShowItems) + ')' : lessItemsText}</span>
 					<SvgIcon icon="arrow-down" className={showingAllItems ? 'r180' : ''} size={13} />
@@ -525,6 +530,14 @@
 		left: 0;
 		z-index: 1;
 		transition: left 0.2s ease, width 0.15s ease;
+	}
+
+	.bbToggleButton.moreItemsTop {
+		position: relative;
+	}
+	.bbToggleButton.moreItemsTop .BBSR_trig {
+		top: 0;
+		right: 0;
 	}
 
 	/* mobile only */

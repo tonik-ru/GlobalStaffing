@@ -5,10 +5,9 @@
 	import { Payments, PaymentsInterface } from './services';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { fly } from 'svelte/transition';
-
 	import Transfer from './Transfer.svelte';
 	import Pay from './Pay.svelte';
-	import { device } from '../../services/utilities/general';
+	import { device, isProduction } from '../../services/utilities/general';
 
 	export let open = false;
 	// export let data: any = {};
@@ -45,6 +44,9 @@
 				<SvgIcon icon="/app/bill-animated" size={80} />
 				<div>
 					<h5>{$PaymentsInterface.ui.wizardTitle}</h5>
+					{#if $PaymentsInterface.ui.wizardSubtitle}
+						<span>{$PaymentsInterface.ui.wizardSubtitle}</span>
+					{/if}
 				</div>
 			</div>
 		</div>
@@ -87,6 +89,8 @@
 					<h6 class="w100 text-center m0 p0 lh-1">
 						{#if $PaymentsInterface.ui.wizardStep == 2 && $PaymentsInterface.ui.newRecipient}
 							Recipient's Information
+						{:else if $PaymentsInterface.ui.newProfile}
+							New Destination
 						{:else}
 							Destination
 						{/if}
@@ -115,9 +119,11 @@
 				</div>
 			{/if}
 		</div>
-		<span class="db p-f" style="top:50%; left:10px;">
-			type:{$PaymentsInterface.ui.wizardType} step:{$PaymentsInterface.ui.wizardStep}
-		</span>
+		{#if !isProduction}
+			<span class="db p-f" style="top:50%; left:10px;">
+				type:{$PaymentsInterface.ui.wizardType} step:{$PaymentsInterface.ui.wizardStep}
+			</span>
+		{/if}
 	</div>
 
 	{#if $PaymentsInterface.ui.wizardType == 0}

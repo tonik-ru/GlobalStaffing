@@ -17,6 +17,7 @@ const PaymentsMethods = {
         wizardStep: 1,
         transactionSuccess: false,
         wizardTitle: "Transfer",
+        wizardSubtitle: "",
         wizardActionText: "Continue",
         wizardCloseText: "Cancel",
         wizardStepsBar: {
@@ -39,6 +40,7 @@ const PaymentsMethods = {
         ignoreRecipient:false, // one-time payment
         warnAutomaticNetworkSelect : false,
         newProfile: false,
+        newProfileAdvanced: false,
         profileAvailableNetworks: []
     },
     transactionInput: {
@@ -226,12 +228,10 @@ export class Payments {
         let activeStep = _PaymentsInterface.ui.wizardStep;
         
         let proceed = true;
+        let keepStep = false;
         let estimate = _PaymentsInterface.objects.transactionSettings.transferEstimate 
-
-        if (!next) {
-            activeStep -= 1;
-            if (activeStep < 1) activeStep = 1;
-        }
+        
+        
   
         if (next) {
             switch (wizardType) {
@@ -283,6 +283,8 @@ export class Payments {
                 case 1: {
                     // PAY SOMEONE
                     if (activeStep == 1) {
+                         _PaymentsInterface.ui.wizardTitle = "Pay";
+                         _PaymentsInterface.ui.wizardSubtitle = "Pay";
                         let passObj = {
                             id: _PaymentsInterface.ui.newRecipient ? -1 : _PaymentsInterface.recipient.id,
                             details: true
@@ -348,15 +350,30 @@ export class Payments {
             switch (wizardType) {
                 case 1: {
                     if (activeStep == 1) {
+                        _PaymentsInterface.ui.wizardTitle = "Pay Someone";
                         _PaymentsInterface.profile.id = undefined;
                         _PaymentsInterface.profile.data = undefined;
                         _PaymentsInterface.ui.newProfile = false;
                         _PaymentsInterface.ui.newRecipientBank = false;
                         _PaymentsInterface.ui.newRecipientAccounting = false;
                     }
+                    if (activeStep == 2) {
+                        if (_PaymentsInterface.ui.newProfile) {
+                            _PaymentsInterface.ui.newProfile = false;
+                            keepStep = true;
+                        } else {
+                            _PaymentsInterface.ui.wizardTitle = "Pay Someone";
+                        }
+                    }
                     break;
                 }
             }
+
+            if (!proceed) return;
+            if (!keepStep) {
+                activeStep -= 1;
+            }
+            if (activeStep < 1) activeStep = 1;
         }
         
         _PaymentsInterface.ui.wizardStep = activeStep;

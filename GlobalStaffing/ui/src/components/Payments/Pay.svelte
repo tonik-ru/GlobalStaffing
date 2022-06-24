@@ -264,17 +264,33 @@
 										preselectItem
 										maxShowItems={1}
 										itemSelectedKey="isDefault"
-										moreItemsText="Show More Networks"
-										lessItemsText="Show Less Networks"
-										itemAddonText="amountFiatFormatted"
-										addonTitle="Estimate Incl. Fees"
+										moreItemsText="Show more networks"
+										lessItemsText="Show less networks"
+										moreItemsTop
 										ticket
 										bind:selectedValue={$NewProfile.preferredNetwork} />
 								</div>
 							{/if}
 							<div class="col-12">
-								<Input placeholder="Wallet Address" required bind:value={$NewProfile.incomingWallet} />
+								<Input label="Wallet Address" required bind:value={$NewProfile.incomingWallet} />
 							</div>
+
+							<SectionReveal text="Advanced Options" size="lg" className="mt-2" bind:reveal={$PaymentsInterface.ui.newProfileAdvanced}>
+								<div class="col-12">
+									<Label text="Limit" />
+									<div class="d-flex flex-row gap-1">
+										<Dropdown
+											className="wfc"
+											items={[
+												{ text: 'No Limit', value: 0 },
+												{ text: 'Weekly', value: 1 },
+												{ text: 'Monthly', value: 2 },
+											]}
+											bind:selectedValue={$NewProfile.fiatLimit7Day} />
+										<Input required bind:value={$NewProfile.fiatLimit30Day} />
+									</div>
+								</div>
+							</SectionReveal>
 						</div>
 					{:else}
 						<Label text="Destination address" />
@@ -294,18 +310,20 @@
 							{/each}
 						</TicketsGroup>
 					{/if}
-					<Button
-						text={$PaymentsInterface.ui.newProfile ? 'Select Existing Destintation' : 'Add New Destination'}
-						kind="default"
-						icon={$PaymentsInterface.ui.newProfile ? 'arrow-left' : 'add-plus'}
-						iconSize={20}
-						className="w100 mt-3"
-						size="xl"
-						onClick={() => {
-							$PaymentsInterface.profile.id = undefined;
-							$PaymentsInterface.profile.data = undefined;
-							$PaymentsInterface.ui.newProfile = !$PaymentsInterface.ui.newProfile;
-						}} />
+					{#if !$PaymentsInterface.ui.newProfile}
+						<Button
+							text={$PaymentsInterface.ui.newProfile ? 'Select Existing Destintation' : 'Add New Destination'}
+							kind="default"
+							icon={$PaymentsInterface.ui.newProfile ? 'arrow-left' : 'add-plus'}
+							iconSize={20}
+							className="w100 mt-3"
+							size="xl"
+							onClick={() => {
+								$PaymentsInterface.profile.id = undefined;
+								$PaymentsInterface.profile.data = undefined;
+								$PaymentsInterface.ui.newProfile = !$PaymentsInterface.ui.newProfile;
+							}} />
+					{/if}
 				</div>
 			{/if}
 		{:else if $PaymentsInterface.ui.wizardStep == 3}
