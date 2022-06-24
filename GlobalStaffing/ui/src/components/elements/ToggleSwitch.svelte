@@ -11,6 +11,7 @@
 	import { createEventDispatcher } from 'svelte';
 
 	export let label: string = '';
+	export let subText: string = '';
 	export let checked: boolean = false;
 	export let value: number = 0; // 0 or 1
 	export let disabled: boolean = false;
@@ -43,9 +44,16 @@
 		<span><small /></span>
 		{#if label}
 			<span class="{tip ? 'd-flex flex-row gap-1 align-items-center' : ''} ns lh-1">
-				{label}
-				{#if tip}
-					<Tip title={label} text={tip} />
+				<span class="d-flex flex-row gap-1 align-items-center">
+					{label}
+					{#if tip}
+						<Tip title={label} text={tip} />
+					{/if}
+				</span>
+				{#if subText}
+					<span class="fs80 text-muted lh-1">
+						{subText}
+					</span>
 				{/if}
 			</span>
 		{/if}

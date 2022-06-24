@@ -68,7 +68,7 @@
 				</Input>
 			</div>
 			<div class="col-12">
-				<ToggleSwitch label="One-time Payment" bind:checked={$PaymentsInterface.ui.ignoreRecipient} />
+				<ToggleSwitch label="Skip Recipient" subText="Fast one-time crypto payments " bind:checked={$PaymentsInterface.ui.ignoreRecipient} />
 			</div>
 		{:else if $PaymentsInterface.ui.wizardStep == 2}
 			<!-- NEW RECIPIENT -->

@@ -147,6 +147,8 @@ const newRecipientMethod = {
 export const NewRecipient = writable(clone(newRecipientMethod));
 
 const newProfileMethod = {
+    toAddress: "",
+    description: "",
     addressID : 0,
     publicAddressID : 0,
     withdrawApiKey : "",
