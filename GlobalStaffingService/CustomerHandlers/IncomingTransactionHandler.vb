@@ -136,7 +136,7 @@ Public Class IncomingTransactionHandler
         End If
         Dim SelectedWallets As IEnumerable(Of CustomerAccount)
         If bbCoin Is Nothing Then
-            SelectedWallets = Wallets.Where(Function(x) sameBlockchainCoins.Exists(Function(y) y.CoinCode.ToLower = x.CoinCode.ToLower AndAlso (y.Network.ToLower = x.network.ToLower OrElse (coin.isWyreBlockchain() AndAlso x.Provider = eNetworkProvider.Wyre))))
+            SelectedWallets = Wallets.Where(Function(x) sameBlockchainCoins.Exists(Function(y) y.CoinCode.ToLower = x.CoinCode.ToLower AndAlso ((y.Network.ToLower = x.network.ToLower AndAlso x.Provider = eNetworkProvider.Blockchain) OrElse (coin.isWyreBlockchain() AndAlso x.Provider = eNetworkProvider.Wyre))))
         Else
             SelectedWallets = Wallets.Where(Function(x) sameBlockchainCoins.Exists(Function(y) y.CoinCode.ToLower = If(String.IsNullOrEmpty(x.bbCoinCode), x.CoinCode.ToLower, x.bbCoinCode.ToLower)))
         End If
@@ -867,7 +867,7 @@ Public Class IncomingTransactionHandler
 
     Protected Async Function AccountingImp(tID As Integer, AmountFiat As Decimal, CoinCode As String, bbCoinCode As String, amount As Decimal, toWallet As CustomerAccount, bbRow As Integer) As Task
         'ignore read-only wallets
-        If String.IsNullOrEmpty(toWallet.PrivateKeyID) AndAlso toWallet.Provider <> eNetworkProvider.Wyre Then Return
+        If String.IsNullOrEmpty(toWallet.PrivateKeyID) AndAlso toWallet.Provider = eNetworkProvider.Blockchain Then Return
 
         Dim arMoves = Await ars.GetAccountingRegisterMovements(eDocumentType.Transaction, tID)
         If arMoves.Any(Function(x) x.AccountIdDt = aps.GetByCode("1").Id) Then Return

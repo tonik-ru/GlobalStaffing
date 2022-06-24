@@ -623,10 +623,7 @@ Public Class PendingTransactionHandler
                 Throw New Exception("Customer: " & CustomerID & ". From Coin was not found")
             End If
 
-            'for consolidation we use direct WYRE transaction, like ETH does. network will be WYRE
-            'but for user transactions force TokensExchange
-            Dim forceExchange = (Wfrom.Provider = eNetworkProvider.Wyre AndAlso Not T.type = eTransactionType.Consolidation)
-            Dim sameReservePool = True
+            Dim isSameReservePool = True
 
             Dim wal As BBwallet = Nothing
             wal = Await WalletPoolMgr.bbWallet(T.toAddress, T.toCoinCode).ConfigureAwait(False)
@@ -640,13 +637,19 @@ Public Class PendingTransactionHandler
                 End If
 
                 Dim toCustomer = Await customerService.GetById(wal.CustomerID).ConfigureAwait(False)
-                sameReservePool = (ReservePoolMgr.IsWyreReserveNeeded(Wfrom.App) = ReservePoolMgr.IsWyreReserveNeeded(toCustomer))
+                isSameReservePool = (ReservePoolMgr.IsWyreReserveNeeded(Wfrom.App) = ReservePoolMgr.IsWyreReserveNeeded(toCustomer))
             Else
                 toCoin = Coins.FindCoin(T.toCoinCode, T.Network)
                 If toCoin Is Nothing Then
                     toCoin = New CryptoCoin With {.CoinCode = T.toCoinCode, .Network = T.Network}
                 End If
             End If
+
+            'for consolidation we use direct WYRE transaction, like ETH does. network will be WYRE
+            'but for user transactions force TokensExchange
+            Dim isSameCoinTransfer = (T.fromCoinCode = T.toCoinCode AndAlso T.fromNetwork = T.Network) OrElse (toCoin.CoinCode.ToLower = fromCoin.bbCoinCode.ToLower)
+            Dim forceExchange = (Wfrom.Provider = eNetworkProvider.Wyre AndAlso Not T.type = eTransactionType.Consolidation _
+                AndAlso (Not isSameCoinTransfer Or Not isSameReservePool))
 
             Dim rtList = Await ReservePoolMgr.GetReserveTransactions(T.id).ConfigureAwait(False)
             If rtList.Where(Function(x) x.confirmStatus = eTransactionStatus.Complete OrElse x.confirmStatus = eTransactionStatus.Processing).Count = 0 AndAlso T.cancelBy > 0 And T.type <> eTransactionType.VendorAutoPay Then
@@ -926,10 +929,11 @@ Public Class PendingTransactionHandler
 
                         End If
 
+                        'send from reserves without conversion (to outside or to a different pool)
                         If newConfirmStatus <> eTransactionStatus.Cancelled AndAlso
                                 Wfrom.IsWalletSource AndAlso (Wto Is Nothing OrElse Wto.IsWalletSource) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso
                                 toCoin.Network.ToLower <> "sol" AndAlso
-                                ((fromCoin.isbbEthBlockchain AndAlso toCoin.bbCoinCode.ToLower = fromCoin.CoinCode.ToLower) OrElse (Not sameReservePool AndAlso fromCoin.isbbEthBlockchain() AndAlso fromCoin.CoinCode.ToLower() = toCoin.CoinCode.ToLower())) AndAlso
+                                ((fromCoin.isbbEthBlockchain AndAlso toCoin.bbCoinCode.ToLower = fromCoin.CoinCode.ToLower) OrElse (Not isSameReservePool AndAlso fromCoin.isbbEthBlockchain() AndAlso fromCoin.CoinCode.ToLower() = toCoin.CoinCode.ToLower())) AndAlso
                                 Anonymous = eAnonymousType.None AndAlso
                                 P.exchangeSplit <= 1 AndAlso
                                 P.Type = eDestinationProfileType.Wallet AndAlso
@@ -943,6 +947,7 @@ Public Class PendingTransactionHandler
                                 newConfirmStatus = eTransactionStatus.Cancelled
                                 Await bp.CancelRefund().ConfigureAwait(False)
                             End If
+                            'simple SendAsync
                         ElseIf newConfirmStatus <> eTransactionStatus.Cancelled AndAlso
                             (Wfrom.isCredit OrElse Wfrom.IsWalletSource AndAlso
                             ((T.fromCoinCode = T.toCoinCode AndAlso T.fromNetwork = T.Network) OrElse (toCoin.CoinCode.ToLower = fromCoin.bbCoinCode.ToLower)) AndAlso
@@ -4542,10 +4547,9 @@ Public Class PendingTransactionHandler
     End Function
 
     Protected Function NeedUseWyreForTransaction(t As Transaction, wFrom As CustomerAccount) As Boolean
-        Dim useWyreForReserve = ReservePoolMgr.IsWyreReserveNeeded(Customer)
-        If Not useWyreForReserve Then Return False
+        Dim useWyreForCustomer = ReservePoolMgr.IsWyreReserveNeeded(Customer)
 
-        Return useWyreForReserve AndAlso wFrom?.Provider = eNetworkProvider.Wyre
+        Return (useWyreForCustomer AndAlso wFrom.Provider = eNetworkProvider.Wyre) OrElse wFrom.Provider = eNetworkProvider.Wyre
     End Function
 
     'with enabled consolidation, we can set MASTER as a source address. this will be resolved on TES side
