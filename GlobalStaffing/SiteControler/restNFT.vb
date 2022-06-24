@@ -1138,7 +1138,7 @@ Public Class restNFT
         params = New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", req.id))
         params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-        params.Add(New SqlParameter("@tag", req.tag))
+        params.Add(New SqlParameter("@tag", Common.ConvertString(req.tag)))
         'params.Add(New SqlParameter("@displayOrder", req.displayOrder))
         params.Add(New SqlParameter("@color", req.color))
         params.Add(New SqlParameter("@icon", req.icon))

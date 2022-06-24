@@ -21,7 +21,7 @@ Public Class restReports
             R.creterias.Add(New ReportCriteria With {.id = 3, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
             R.creterias.Add(New ReportCriteria With {.id = 4, .name = "Monthly Breakdown", .dataType = ReportCriteria.eCriteriaDataType.Checkbox, .value = 0})
 
-            R.actions.Add(New ReportAction With {.id = 1, .name = "Download"})
+            R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
             R.actions.Add(New ReportAction With {.id = 2, .name = "Lock Period"})
 
             output.Add(R)
@@ -38,7 +38,56 @@ Public Class restReports
             R.creterias.Add(New ReportCriteria With {.id = 3, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
             R.creterias.Add(New ReportCriteria With {.id = 4, .name = "Monthly Breakdown", .dataType = ReportCriteria.eCriteriaDataType.Checkbox, .value = 0})
 
-            R.actions.Add(New ReportAction With {.id = 1, .name = "Download"})
+            R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
+
+            output.Add(R)
+        End If
+
+        If P.AllowInvoices OrElse P.AllowInternalInvoices Then
+            Dim R = New Report With {.id = 3, .name = "Activity"}
+            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "Wallet", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem)})
+            R.creterias(0).dataValues.Add(New LookupItem() With {.ID = "0", .Value = "All"})
+            For Each A In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Where(Function(x) x.Type = eAccountType.IncomeWallet OrElse x.Type = eAccountType.StorageWallet)
+                R.creterias(0).dataValues.Add(New LookupItem() With {.ID = A.ID, .Value = A.DisplayName})
+            Next
+            R.creterias.Add(New ReportCriteria With {.id = 2, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1)})
+            R.creterias.Add(New ReportCriteria With {.id = 3, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
+            R.creterias.Add(New ReportCriteria With {.id = 4, .name = "Type", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem)})
+            Dim creteria = R.creterias.Last
+            creteria.dataValues.Add(New LookupItem() With {.ID = "0", .Value = "Any"})
+            For Each type As KeyValuePair(Of Integer, String) In SessionBasket.TransactionTypes.Where(Function(x) x.Key > 0).ToList
+                creteria.dataValues.Add(New LookupItem() With {.ID = type.Value, .Value = type.Key})
+            Next
+            R.creterias.Add(New ReportCriteria With {.id = 5, .name = "Profile", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem)})
+            creteria = R.creterias.Last
+            creteria.dataValues.Add(New LookupItem() With {.ID = "0", .Value = "Any"})
+            For Each row As DataRow In SessionBasket.Profiles.Rows
+                creteria.dataValues.Add(New LookupItem() With {.ID = row("id"), .Value = row("name") & If(row("description").ToString <> "", " (" & row("description").ToString & ")", "")})
+            Next
+            R.creterias.Add(New ReportCriteria With {.id = 6, .name = "Status", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem)})
+            creteria = R.creterias.Last
+            creteria.dataValues.Add(New LookupItem() With {.ID = "0", .Value = "Any"})
+            For Each type As KeyValuePair(Of Integer, String) In SessionBasket.TransactionStatuses
+                creteria.dataValues.Add(New LookupItem() With {.ID = type.Value, .Value = type.Key})
+            Next
+
+            R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
+
+            output.Add(R)
+        End If
+
+        If P.AllowInvoices OrElse P.AllowInternalInvoices Then
+            Dim R = New Report With {.id = 4, .name = "Scheduled Payments"}
+            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1)})
+            R.creterias.Add(New ReportCriteria With {.id = 2, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
+            R.creterias.Add(New ReportCriteria With {.id = 3, .name = "Profile", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem)})
+            Dim creteria = R.creterias.Last
+            creteria.dataValues.Add(New LookupItem() With {.ID = "0", .Value = "Any"})
+            For Each row As DataRow In SessionBasket.Profiles.Rows
+                creteria.dataValues.Add(New LookupItem() With {.ID = row("id"), .Value = row("name") & If(row("description").ToString <> "", " (" & row("description").ToString & ")", "")})
+            Next
+
+            R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
 
             output.Add(R)
         End If
@@ -53,28 +102,142 @@ Public Class restReports
         Dim params As New List(Of SqlParameter)
         Dim breakdownList As New List(Of DataRow())
         Dim dateColumn As DataColumn = Nothing
+        Dim output As String = ""
+        Dim mediaType As String = "application/json"
 
-        If req.Report.id = 1 Then
-            Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
-            Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
-            Dim breakdown = CBool(req.Report.creterias.FirstOrDefault(Function(x) x.id = 4).value)
-            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-            Dim dt As DataTable
-            dt = DB.ExecuteDT(CN, "spGetReportTransactions", params.ToArray)
-            If breakdown = False Then
-                breakdownList.Add(dt.Select("createDate >= '" & fromDt & "' and createDate <= '" & toDt & "'"))
-            Else
-                Dim currentMonth = New DateTime(CDate(fromDt).Year, CDate(fromDt).Month, 1)
-                While currentMonth.AddMonths(1) < New DateTime(CDate(toDt).Year, CDate(toDt).Month, 1)
-                    breakdownList.Add(dt.Select("createDate >= '" & currentMonth & "' and createDate < '" & currentMonth.AddMonths(1) & "'"))
-                    currentMonth = currentMonth.AddMonths(1)
-                End While
-            End If
+        Select Case req.Report.id
+            Case 1 'Gain/Loss Transaction Details FIFO
+                Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
+                Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
+                Dim breakdown = CBool(req.Report.creterias.FirstOrDefault(Function(x) x.id = 4).value)
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                Dim dt As DataTable
+                dt = DB.ExecuteDT(CN, "spGetReportTransactions", params.ToArray)
+                If breakdown = False Then
+                    breakdownList.Add(dt.Select("createDate >= '" & fromDt & "' and createDate <= '" & toDt & "'"))
+                Else
+                    Dim currentMonth = New DateTime(CDate(fromDt).Year, CDate(fromDt).Month, 1)
+                    While currentMonth.AddMonths(1) < New DateTime(CDate(toDt).Year, CDate(toDt).Month, 1)
+                        breakdownList.Add(dt.Select("createDate >= '" & currentMonth & "' and createDate < '" & currentMonth.AddMonths(1) & "'"))
+                        currentMonth = currentMonth.AddMonths(1)
+                    End While
+                End If
 
-            dateColumn = dt.Columns.Item("createDate")
-        End If
+                dateColumn = dt.Columns.Item("createDate")
 
-        Dim output As String
+            Case 2 'Profit and Loss Finacials
+                Dim wallet = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
+                Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
+                Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
+                Dim breakdown = CBool(req.Report.creterias.FirstOrDefault(Function(x) x.id = 4).value)
+                output = PandLcontent(fromDt, toDt, wallet, breakdown)
+                mediaType = "text/HTML"
+
+            Case 3 'wallet activity
+                Dim wallet = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
+                Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
+                Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
+                Dim type = req.Report.creterias.FirstOrDefault(Function(x) x.id = 4).value
+                Dim profile = req.Report.creterias.FirstOrDefault(Function(x) x.id = 5).value
+                Dim status = req.Report.creterias.FirstOrDefault(Function(x) x.id = 6).value
+
+                If wallet <> "0" Then
+                    wallet = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = wallet).Address
+                End If
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@type", If(type > 0, type, -1)))
+                If wallet <> "0" Then params.Add(New SqlParameter("@walletAddress", wallet))
+                If fromDt <> "" Then params.Add(New SqlParameter("@fromDt", fromDt))
+                If toDt <> "" Then params.Add(New SqlParameter("@toDt", toDt))
+                If profile > 0 Then params.Add(New SqlParameter("@profileID", profile))
+                If status > 0 Then params.Add(New SqlParameter("@status", status))
+
+                Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
+                Dim qbPrivate As List(Of DataItem) = SessionBasket.QBcategories(1)
+
+                Dim dtOutput As New DataTable
+                dtOutput.Columns.Add(New DataColumn("Date", GetType(DateTime)))
+                dtOutput.Columns.Add(New DataColumn("Type", GetType(String)))
+                dtOutput.Columns.Add(New DataColumn("Invoice", GetType(String)))
+                dtOutput.Columns.Add(New DataColumn("PO", GetType(String)))
+                dtOutput.Columns.Add(New DataColumn("Receipient", GetType(String)))
+                dtOutput.Columns.Add(New DataColumn("Descriptor", GetType(String)))
+                dtOutput.Columns.Add(New DataColumn("Agreement", GetType(String)))
+                dtOutput.Columns.Add(New DataColumn("Status", GetType(String)))
+                dtOutput.Columns.Add(New DataColumn("From", GetType(Decimal)))
+                dtOutput.Columns.Add(New DataColumn("To", GetType(Decimal)))
+                dtOutput.Columns.Add(New DataColumn("Coin", GetType(String)))
+                dtOutput.Columns.Add(New DataColumn("Note", GetType(String)))
+                dtOutput.Columns.Add(New DataColumn("QB Sync", GetType(String)))
+                dtOutput.Columns.Add(New DataColumn("QB", GetType(String)))
+                dtOutput.Columns.Add(New DataColumn("TxID", GetType(String)))
+                dtOutput.Columns.Add(New DataColumn("FromWallet", GetType(String)))
+                dtOutput.Columns.Add(New DataColumn("ToWallet", GetType(String)))
+
+                For Each row As DataRow In DT.Rows
+                    Dim privateCat = ""
+                    If qbPrivate IsNot Nothing AndAlso row("privateQBcat").ToString <> "" Then
+                        privateCat = qbPrivate.FirstOrDefault(Function(x) x.ID = row("privateQBcat").ToString)?.Value
+                    End If
+                    Dim newRow = dtOutput.NewRow
+                    newRow("Date") = row("createDate")
+                    newRow("Type") = CType(row("type"), eTransactionType).ToString
+                    newRow("Invoice") = row("Invoice")
+                    newRow("PO") = row("PO")
+                    newRow("Receipient") = row("name")
+                    newRow("Descriptor") = row("description")
+                    newRow("Agreement") = row("agreement")
+                    newRow("Status") = SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(row("confirmStatus"))).Value
+                    newRow("From") = row("fromAmountFiat")
+                    newRow("To") = row("toAmountFiat")
+                    newRow("Coin") = row("toAmount").ToString & " " & row("toCoinCode").ToString
+                    newRow("Note") = row("notes")
+                    newRow("QB Sync") = row("privateInvoiceStatus")
+                    newRow("QB") = privateCat
+                    newRow("TxID") = row("txID")
+                    newRow("FromWallet") = row("fromWallet")
+                    newRow("ToWallet") = row("toWallet")
+
+                    dtOutput.Rows.Add(newRow)
+                Next
+                breakdownList.Add(dtOutput.Select())
+
+            Case 4 'scheduled payments
+                Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
+                Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
+                Dim profile = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
+
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                If fromDt <> "" Then params.Add(New SqlParameter("@fromDt", fromDt))
+                If toDt <> "" Then params.Add(New SqlParameter("@toDt", toDt))
+                If profile > 0 Then params.Add(New SqlParameter("@profileID", profile))
+
+                Dim DT As DataTable = DB.ExecuteDT(CN, "spGetSchedules", params.ToArray)
+
+                Dim dtOutput As New DataTable
+                dtOutput.Columns.Add(New DataColumn("Recipient", GetType(String)))
+                dtOutput.Columns.Add(New DataColumn("Type", GetType(String)))
+                dtOutput.Columns.Add(New DataColumn("Next Payment", GetType(DateTime)))
+                dtOutput.Columns.Add(New DataColumn("Amount", GetType(Decimal)))
+                dtOutput.Columns.Add(New DataColumn("Coin", GetType(String)))
+                dtOutput.Columns.Add(New DataColumn("Last Payment", GetType(DateTime)))
+
+                For Each row As DataRow In DT.Rows
+                    Dim newRow = dtOutput.NewRow
+                    newRow("Recipient") = SessionBasket.Profiles.Select("id=" & row("destinationProfileID").ToString)(0)("name")
+                    newRow("Type") = CType(row("type"), eTransactionType).ToString
+                    newRow("Next Payment") = row("nextTransaction")
+                    newRow("Amount") = row("amount")
+                    newRow("Coin") = row("coinCode")
+                    newRow("Last Payment") = row("lastTransaction")
+
+                    dtOutput.Rows.Add(newRow)
+                Next
+                breakdownList.Add(dtOutput.Select())
+        End Select
+
+
+
         Select Case req.responseType
             Case RunReportInput.eResponseType.CSV
                 output = BuildDelimited(breakdownList, ",")
@@ -88,9 +251,8 @@ Public Class restReports
                 output = BuildExcel(breakdownList, dateColumn)
         End Select
 
-
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, mediaType)
         Return res
     End Function
 
@@ -257,4 +419,413 @@ Public Class restReports
         Public Property Value As String
         Public Property DataType As String
     End Class
+
+    Private Shared Function PandLcontent(fromDt As String, toDt As String, wallet As String, monthlyBreakdown As Boolean) As String
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim dtFrom As DateTime
+        Dim dtTo As DateTime
+        If fromDt <> "" Then
+            dtFrom = fromDt
+        Else
+            dtFrom = "1/1/" & Year(Now)
+        End If
+        If toDt <> "" Then
+            dtTo = toDt
+        Else
+            dtTo = Today
+        End If
+
+        Dim entryWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet.Address
+        Dim targetWalletAddress As String = ""
+        If wallet <> "" AndAlso wallet <> "All" Then
+            targetWalletAddress = wallet
+        End If
+        'If targetWalletAddress = "" Then targetWalletAddress = entryWallet
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        params.Add(New SqlParameter("@walletAddress", targetWalletAddress))
+        params.Add(New SqlParameter("@fromDt", dtFrom))
+        params.Add(New SqlParameter("@toDt", dtTo))
+        If monthlyBreakdown Then
+            params.Add(New SqlParameter("@breakdown", 1))
+        End If
+
+        Dim DS As DataSet = DB.ExecuteDS(CN, "spGetPandL", params.ToArray)
+        DS.Tables(0).TableName = "Income"
+        DS.Tables(1).TableName = "Expense"
+        DS.Tables(2).TableName = "Breakdown"
+
+        Dim html As New StringBuilder
+
+        If monthlyBreakdown Then
+            Dim columns As New List(Of String)
+            Dim totalsI As New Dictionary(Of String, Decimal)
+            Dim totalsE As New Dictionary(Of String, Decimal)
+            Dim totalCat As Dictionary(Of String, Decimal)
+            Dim categories As List(Of String) = DS.Tables(0).Select("").Select(Function(x) x("cat").ToString).Distinct.ToList
+            Dim vendors As List(Of String) = DS.Tables(1).Select("").Select(Function(x) x("cat").ToString).Distinct.ToList
+            Dim catRows As Dictionary(Of String, List(Of DataRow))
+            Dim rowCounter As Integer = 1
+
+            Dim dt As DateTime = dtFrom
+            Dim counter As Integer = 0
+            Dim cCount As Integer = 0
+            Do While dt < dtTo
+                columns.Add(Year(dt) & "-" & Month(dt))
+                dt = DateAdd(DateInterval.Month, 1, dt)
+            Loop
+            columns.Add("Total")
+
+
+            html.Append("<div class='grid_regular db-i fl cb w100 borderRadius shadow-normal mb-5'>")
+            html.Append("<div class='stickytable_wrp fl cb'>")
+
+            html.Append("<table class='trans_fin styled modv3 nostrip collapsible no-h noAction'>")
+
+            html.Append("<thead>")
+            html.Append("<tr><th>&nbsp;</th>")
+            For Each c In columns
+                html.Append("<th>" & c & "</th>")
+            Next
+            html.Append("</tr>")
+            html.Append("</thead>")
+
+            counter = categories.Count
+            cCount = columns.Count
+            html.Append("<tbody>")
+            html.Append("<tr class='no-h'><th class='t-6 pt30 bb-0'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Incomes") & "</th><td class='bb-0' colspan='" & cCount & "'></td></tr>")
+
+
+            For Each cat In categories
+                totalCat = New Dictionary(Of String, Decimal)
+                catRows = New Dictionary(Of String, List(Of DataRow))
+                html.Append("<tr data-id='" & rowCounter & "'  onclick=""tableCollapseRow(this,'" & rowCounter & "')""><th>" & cat & "</th>")
+                For Each c In columns
+                    If c <> "Total" Then
+                        Dim rows = DS.Tables(0).Select("cat = '" & cat.Replace("'", "''") & "' and y = " & Split(c, "-")(0) & " and m = " & Split(c, "-")(1))
+                        Dim value As Decimal = 0
+                        If rows.Count > 0 Then
+                            value = rows(0)("amount")
+                        End If
+                        html.Append("<td>" & reportCurrencyFormat(value) & "</td>")
+                        If totalsI.ContainsKey(c) Then
+                            totalsI(c) += value
+                        Else
+                            totalsI(c) = value
+                        End If
+                        If totalCat.ContainsKey(c & cat) Then
+                            totalCat(c & cat) += value
+                        Else
+                            totalCat(c & cat) = value
+                        End If
+
+                        catRows.Add(c, DS.Tables("Breakdown").Select("(catId=-1 or cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "') and y = " & Split(c, "-")(0) & " and m = " & Split(c, "-")(1)).ToList)
+                    Else
+                        html.Append("<td class='t-6'>" & reportCurrencyFormat(totalsI.Values.ToList.Sum) & "</td>")
+                    End If
+                Next
+                html.Append("</tr>")
+
+                'expand inner categories
+                Dim tempLists As New List(Of DataRow)
+                For Each item In catRows.Values
+                    tempLists.AddRange(item)
+                Next
+                Dim vendorList = tempLists.Select(Function(x) x("pid").ToString & "||" & x("pname").ToString & "||" & x("aid").ToString & "||" & x("aname").ToString).Distinct.ToList
+                vendorList.Sort()
+
+                For Each vRaw In vendorList
+                    Dim parts = Split(vRaw, "||")
+                    Dim pID = parts(0)
+                    Dim pName = parts(1)
+                    Dim aID = parts(2)
+                    Dim aName = parts(3)
+
+                    html.Append("<tr data-parentid='" & rowCounter & "' class='animated slideDown animated-fast'><th><a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-pid='" & pID & "' class='trans_fin_colgname t-4'>" & pName & "</a><a href='javascript:void(0)' onclick='transFinOpenDet(this)' class='trans_fin_colgsubname t-4' data-aid='" & aID & "'>" & aName & "</a></th>")
+                    For Each c In columns
+                        If c <> "Total" Then
+                            Dim rowsB = catRows(c).Where(Function(x) x("pid") = pID AndAlso x("aid") = aID)
+                            If rowsB.Count > 0 Then
+                                html.Append("<td>" & reportCurrencyFormat(rowsB(0)("amount")) & "</td>")
+                            Else
+                                html.Append("<td>" & reportCurrencyFormat(0) & "</td>")
+                            End If
+                        Else
+                            Dim amount = DS.Tables("Breakdown").Select("(catId=-1 or cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "') and pid = " & pID & " and aid = " & aID).Sum(Function(x) Val(x("amount").ToString))
+                            html.Append("<td class='t-6'>" & reportCurrencyFormat(amount) & "</td>")
+                        End If
+                    Next
+                    html.Append("</tr>")
+                Next
+
+                html.Append("<tr data-parentid='" & rowCounter & "' class='animated slideDown animated-fast'><th class='t-6 bb-1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & cat & "</th>")
+                For Each c In columns
+                    If c <> "Total" Then
+                        html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(totalCat(c & cat)) & "</td>")
+                    Else
+                        html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(totalCat.Values.ToList.Sum) & "</td>")
+                    End If
+                Next
+                html.Append("</tr>")
+
+                rowCounter += 1
+            Next
+
+            html.Append("<tr><th class='bb-1 t-6'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total") & "</th>")
+            For Each c In columns
+                If c <> "Total" Then
+                    Dim value As Decimal
+                    totalsI.TryGetValue(c, value)
+                    html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(value) & "</td>")
+                Else
+                    html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(totalsI.Values.ToList.Sum) & "</td>")
+                End If
+            Next
+            html.Append("</tr>")
+
+
+            'EXPENSE
+            html.Append("<tr class='no-h'><th class='pt30 t-6 bb-0'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Expenses") & "</th><td class='bb-0' colspan='" & cCount & "'></td></tr>")
+            For Each cat In vendors
+                Dim R = DS.Tables(1).Select("cat = '" & cat.Replace("'", "''") & "'")(0)
+
+                Dim catText As String
+                Dim dataID As String = ""
+                If R("pid") > 0 AndAlso R("aid") > 0 Then
+                    catText = "<a data-aid='" & R("aid") & "' data-pid='" & R("pid") & "'>" & cat & "</a>"
+                ElseIf R("aid") > 0 Then
+                    catText = "<a data-aid='" & R("aid") & "'>" & cat & "</a>"
+                ElseIf R("pid") > 0 Then
+                    catText = "<a data-pid='" & R("pid") & "'>" & cat & "</a>"
+                Else
+                    catText = R("cat")
+                    dataID = "data-id='" & rowCounter & "' onclick=""tableCollapseRow(this,'" & rowCounter & "')"""
+                End If
+
+                totalCat = New Dictionary(Of String, Decimal)
+                catRows = New Dictionary(Of String, List(Of DataRow))
+                html.Append("<tr " & dataID & "><th>" & catText & "</th>")
+                For Each c In columns
+                    If c <> "Total" Then
+                        Dim rows = DS.Tables(1).Select("cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "' and y = " & Split(c, "-")(0) & " and m = " & Split(c, "-")(1))
+                        Dim value As Decimal = 0
+                        If rows.Count > 0 Then
+                            value = rows(0)("amount")
+                        End If
+
+                        If R("pid") > 0 AndAlso R("aid") > 0 Then
+                            catText = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-aid='" & R("aid") & "' data-pid='" & R("pid") & "' data-from='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1) & "' data-to='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1).AddMonths(1).AddDays(-1) & "'>" & reportCurrencyFormat(value) & "</a>"
+                        ElseIf R("aid") > 0 Then
+                            catText = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-aid='" & R("aid") & "' data-from='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1) & "' data-to='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1).AddMonths(1).AddDays(-1) & "'>" & reportCurrencyFormat(value) & "</a>"
+                        ElseIf R("pid") > 0 Then
+                            catText = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-pid='" & R("pid") & "' data-from='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1) & "' data-to='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1).AddMonths(1).AddDays(-1) & "'>" & reportCurrencyFormat(value) & "</a>"
+                        Else
+                            catText = reportCurrencyFormat(value)
+                        End If
+
+                        html.Append("<td>" & catText & "</a></td>")
+                        If totalsE.ContainsKey(c) Then
+                            totalsE(c) += value
+                        Else
+                            totalsE(c) = value
+                        End If
+                        If totalCat.ContainsKey(c & cat) Then
+                            totalCat(c & cat) += value
+                        Else
+                            totalCat(c & cat) = value
+                        End If
+
+                        If cat = "uncategorized" Then
+                            catRows.Add(c, DS.Tables("Breakdown").Select("catId = -2 and y = " & Split(c, "-")(0) & " and m = " & Split(c, "-")(1)).ToList)
+                        Else
+                            catRows.Add(c, DS.Tables("Breakdown").Select("cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "' and y = " & Split(c, "-")(0) & " and m = " & Split(c, "-")(1)).ToList)
+                        End If
+                    Else
+                        html.Append("<td class='t-6'>" & reportCurrencyFormat(totalCat.Values.ToList.Sum) & "</td>")
+                    End If
+                Next
+                html.Append("</tr>")
+
+                'expand inner categories
+                Dim tempLists As New List(Of DataRow)
+                For Each item In catRows.Values
+                    tempLists.AddRange(item)
+                Next
+                Dim vendorList = tempLists.Select(Function(x) x("pid").ToString & "||" & x("pname").ToString & "||" & x("aid").ToString & "||" & x("aname").ToString).Distinct.ToList
+                vendorList.Sort()
+
+                For Each vRaw In vendorList
+                    Dim parts = Split(vRaw, "||")
+                    Dim pID = parts(0)
+                    Dim pName = parts(1)
+                    Dim aID = parts(2)
+                    Dim aName = parts(3)
+
+                    html.Append("<tr data-parentid='" & rowCounter & "' class='animated slideDown animated-fast'><th><a href='javascript:void(0)' onclick='transFinOpenDet(this)' class='trans_fin_colgname t-4' data-pid='" & pID & "'>" & pName & "</a> <a href='javascript:void(0)' onclick='transFinOpenDet(this)' class='trans_fin_colgsubname t-4' data-aid='" & aID & "'>" & aName & "</a></th>")
+                    For Each c In columns
+                        If c <> "Total" Then
+                            Dim rowsB = catRows(c).Where(Function(x) x("pid") = pID AndAlso x("aid") = aID)
+
+                            If rowsB.Count > 0 Then
+                                html.Append("<td>" & reportCurrencyFormat(rowsB(0)("amount")) & "</td>")
+                            Else
+                                html.Append("<td>" & reportCurrencyFormat(0) & "</td>")
+                            End If
+                        Else
+                            Dim amount = DS.Tables("Breakdown").Select("(catId=-1 or cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "') and pid = " & pID & " and aid = " & aID).Sum(Function(x) Val(x("amount").ToString))
+                            html.Append("<td>" & reportCurrencyFormat(amount) & "</td>")
+                        End If
+                    Next
+                    html.Append("</tr>")
+                Next
+
+                html.Append("<tr data-parentid='" & rowCounter & "' class='animated slideDown animated-fast'><th class='t-6 bb-1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & cat & "</th>")
+                For Each c In columns
+                    If c <> "Total" Then
+                        html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(totalCat(c & cat)) & "</td>")
+                    Else
+                        html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(totalCat.Values.ToList.Sum) & "</td>")
+                    End If
+                Next
+                html.Append("</tr>")
+
+                rowCounter += 1
+
+            Next
+
+            html.Append("<tr><th class='bb-1'>Total Expense</th>")
+            For Each c In columns
+                If c <> "Total" Then
+                    Dim value As Decimal
+                    totalsE.TryGetValue(c, value)
+                    html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(value) & "</td>")
+                Else
+                    html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(totalsE.Values.ToList.Sum) & "</td>")
+                End If
+            Next
+            html.Append("</tr>")
+
+
+            html.Append("<tr><th class='bb-1'>NET</th>")
+            For Each c In columns
+                If c <> "Total" Then
+                    Dim valueI As Decimal, valueE As Decimal
+                    totalsI.TryGetValue(c, valueI)
+                    totalsE.TryGetValue(c, valueE)
+                    html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(valueI - valueE) & "</td>")
+                Else
+                    html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(totalsI.Values.ToList.Sum - totalsE.Values.ToList.Sum) & "</td>")
+                End If
+            Next
+            html.Append("</tr>")
+
+            html.Append("</tbody>")
+            html.Append("</table>")
+        Else
+            Dim totalCat As New Dictionary(Of String, Decimal)
+            Dim rowCounter As Integer = 1
+            html.Append("<div class='grid_regular db-i fl cb w100 borderRadius shadow-normal mb-5'>")
+
+            html.Append("<table class='trans_fin styled modv3 nostrip collapsible no-h noAction tlf'>")
+
+            html.Append("<tr class='no-h'><th class='t-6 bb-0'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Incomes") & "</th></tr>")
+
+            For Each R As DataRow In DS.Tables(0).Rows
+                Dim dataID As String = ""
+                Dim rowsB = DS.Tables("Breakdown").Select("catID=" & R("catID"))
+
+                If rowsB.Count > 0 Then
+                    dataID = "data-id='" & rowCounter & "' onclick=""tableCollapseRow(this,'" & rowCounter & "')"""
+                End If
+
+                html.Append("<tr " & dataID & "><th>" & R("cat") & "</th><td class='text-left'>" & reportCurrencyFormat(R("amount")) & "</tr>")
+
+                If totalCat.ContainsKey(R("cat")) Then
+                    totalCat(R("cat")) += R("amount")
+                Else
+                    totalCat(R("cat")) = R("amount")
+                End If
+
+                If rowsB.Count > 0 Then
+                    For Each r2 In rowsB
+                        html.Append("<tr data-parentid='" & rowCounter & "' class='animated slideDown animated-fast'><th><a href='javascript:void(0)' onclick='transFinOpenDet(this)' class='trans_fin_colgname t-4' data-pid='" & r2("pid") & "'>" & r2("pname") & "</a> <a href='javascript:void(0)' onclick='transFinOpenDet(this)' class='trans_fin_colgsubname t-4' data-aid='" & r2("aid") & "'>" & r2("aname") & "</a></th><td class='text-left'>" & reportCurrencyFormat(r2("amount")) & "</tr>")
+                    Next
+
+                    html.Append("<tr data-parentid='" & rowCounter & "' class='animated slideDown animated-fast'><th class='t-6 bb-1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & R("cat") & "</th>")
+                    html.Append("<td class='t-6 text-left bb-1'>" & reportCurrencyFormat(totalCat(R("cat"))) & "</td>")
+                    html.Append("</tr>")
+                End If
+                rowCounter += 1
+            Next
+            Dim totalIncome As Decimal = totalCat.Values.Sum()
+
+            html.Append("<tr><th class='bb-1 t-6'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total Income") & "</th><td class='bb-1 text-left'>" & reportCurrencyFormat(totalIncome) & "</td></tr>")
+
+            html.Append("<tr class='no-h'><th class='pt30 t-6 bb-0'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Expenses") & "</th></tr>")
+            totalCat = New Dictionary(Of String, Decimal)
+            For Each R As DataRow In DS.Tables(1).Rows
+                Dim rowsB As DataRow() = Nothing
+                Dim cat As String = ""
+                Dim amount As String = ""
+                Dim dataID As String = ""
+
+                If R("pid") > 0 AndAlso R("aid") > 0 Then
+                    cat = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-aid='" & R("aid") & "' data-pid='" & R("pid") & "'>" & R("cat") & "</a>"
+                    amount = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-aid='" & R("aid") & "' data-pid='" & R("pid") & "'>" & reportCurrencyFormat(R("amount")) & "</a>"
+                ElseIf R("aid") > 0 Then
+                    cat = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-aid='" & R("aid") & "'>" & R("cat") & "</a>"
+                    amount = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-aid='" & R("aid") & "'>" & reportCurrencyFormat(R("amount")) & "</a>"
+                ElseIf R("pid") > 0 Then
+                    cat = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-pid='" & R("pid") & "'>" & R("cat") & "</a>"
+                    amount = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-pid='" & R("pid") & "'>" & reportCurrencyFormat(R("amount")) & "</a>"
+                Else
+                    cat = R("cat")
+                    rowsB = DS.Tables("Breakdown").Select("catID=" & R("catID"))
+                    amount = reportCurrencyFormat(R("amount"))
+                    dataID = "data-id='" & rowCounter & "' onclick=""tableCollapseRow(this,'" & rowCounter & "')"""
+                End If
+
+                If totalCat.ContainsKey(R("cat")) Then
+                    totalCat(R("cat")) += R("amount")
+                Else
+                    totalCat(R("cat")) = R("amount")
+                End If
+
+                html.Append("<tr " & dataID & "><th>" & cat & "</th><td class='text-left'>" & amount & "</td></tr>")
+
+                If rowsB IsNot Nothing AndAlso rowsB.Count > 0 Then
+                    For Each r2 In rowsB
+                        html.Append("<tr data-parentid='" & rowCounter & "' class='animated slideDown animated-fast'><th><a href='javascript:void(0)' onclick='transFinOpenDet(this)' class='trans_fin_colgname t-4' data-pid='" & R("pid") & "'>" & r2("pname") & "</a> <a href='javascript:void(0)' onclick='transFinOpenDet(this)' class='trans_fin_colgsubname t-4' data-aid='" & R("aid") & "'>" & r2("aname") & "</a></th><td class='text-left'><a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-pid='" & R("pid") & "'>" & reportCurrencyFormat(r2("amount")) & "</a></td></tr>")
+                    Next
+
+                    html.Append("<tr data-parentid='" & rowCounter & "' class='animated slideDown animated-fast'><th class='t-6 bb-1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & R("cat") & "</th>")
+                    html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(totalCat(R("cat"))) & "</td>")
+                    html.Append("</tr>")
+                End If
+
+                rowCounter += 1
+            Next
+            Dim totalExpense As Decimal = totalCat.Values.Sum
+
+            html.Append("<tr><th class='bb-1 t-6'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total Expense") & "</th><td class='bb-1 text-left'>" & reportCurrencyFormat(totalExpense) & "</td></tr>")
+
+            html.Append("<tr><th class='bb-1 t-6'>" & LabelMgr.GetText(LabelMgr.eType.Label, "NET Profit") & "</th><td class='bb-1 text-left'>" & reportCurrencyFormat(totalIncome - totalExpense) & "</td></tr>")
+            html.Append("</table>")
+            html.Append("</div>") 'end stickytable_wrp
+            html.Append("</div>") 'end grid_regular
+        End If
+
+
+        Return html.ToString
+    End Function
+    Private Shared Function reportCurrencyFormat(Value As Decimal) As String
+        If Value <= 0 Then
+            Return ""
+        Else
+            Return FormatCurrency(Value)
+        End If
+    End Function
 End Class
