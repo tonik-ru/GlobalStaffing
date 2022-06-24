@@ -14,4 +14,4 @@
 
 </script>
 
-<label class="form-label {className}" for="{labelFor}">{text}</label>
+<label class="form-label ns {className}" for="{labelFor}">{text}</label>

@@ -31,11 +31,14 @@
 	import { fly } from 'svelte/transition';
 	import { device } from '../../../services/utilities/general';
 	import Data from '../../../services/utilities/data';
+	import Storage from '../../../services/utilities/storage';
 	import { ActivityLoader } from '../../../services/loaders';
 	import { FormatString } from '../../../services/utilities/format';
+	import { itemsTotal } from '../../Invoices/services';
 
 	const core = new Miners();
 	let data = new Data();
+	let storage = new Storage();
 
 	let editTags = false;
 	let filters = false;
@@ -57,6 +60,11 @@
 		let pageTitleSlot = document.getElementById('pt_btnSlot');
 		if (btns && pageTitleSlot) {
 			pageTitleSlot.appendChild(btns);
+		}
+
+		let wd_tm = storage.get('wd_tm');
+		if (wd_tm) {
+			$MinersInterface.ui.techMode = wd_tm === 'true' ? true : false;
 		}
 
 		await core.getURL();
@@ -190,6 +198,10 @@
 			shiftIsHeld = false;
 		}
 	};
+
+	const techModeSaveState = (state) => {
+		storage.set('wd_tm', state);
+	};
 </script>
 
 <div id="w_pt_btns">
@@ -212,7 +224,13 @@
 
 <div class="container">
 	{#if mounted}
-		<ToggleSwitch label="Tech Mode" size="sm" className="dt ms-auto mb-4 mt--4" bind:checked={$MinersInterface.ui.techMode} />
+		<ToggleSwitch
+			label="Tech Mode"
+			size="sm"
+			className="dt ms-auto mb-4 mt--4"
+			bind:checked={$MinersInterface.ui.techMode}
+			on:check={() => techModeSaveState(true)}
+			on:uncheck={() => techModeSaveState(false)} />
 
 		<div class="d-flex gap-1 mb-2">
 			<Search
@@ -413,16 +431,17 @@
 		<DataGrid
 			id="workersGrid"
 			kind="minimal"
+			componentClass="tlf"
 			compact={compactView}
 			dynamicHeaders={[
 				{ text: '', component: 'CheckboxBasic', class: 'w2' },
-				{ text: '', class: 'w1' },
+				{ text: '', class: 'w2' },
 				{ text: 'Name', class: 'w15', id: '1' },
 				{ text: '', class: 'w10 text-center' },
 				{ text: 'Output', class: 'w5 nowrap text-center', id: '2' },
 				{ text: 'Address', class: '', id: '3' },
 				!$MinersInterface.ui.techMode ? { text: 'Client', class: '' } : null,
-				$MinersInterface.ui.techMode ? { text: 'Internal', class: 'w15', id: '5' } : { text: 'Location', class: 'w15' },
+				$MinersInterface.ui.techMode ? { text: 'Internal', class: 'wa', id: '5' } : { text: 'Location', class: 'wa' },
 				{ text: 'Current', class: 'w5 nowrap text-center', id: '6' },
 				{ text: 'Average', class: 'w5 nowrap text-center', id: '7' },
 				{ text: 'Uptime', class: 'w5 nowrap text-center', id: '8' },
@@ -569,7 +588,7 @@
 											<Button icon="payees" size="sm" kind="white" data-tip="Change Owner" onClick={() => core.changeOwner(item)} />
 										{/if}
 										<Button icon="asana" size="sm" kind="white" data-tip="Assign Asana Task" onClick={() => core.viewAsana(item)} />
-
+										{console.log(item)}
 										<div class="d-flex ms-auto">
 											<Button icon="equalizer" size="sm" kind="white" data-tip="Stats" onClick={() => core.showStats(item)} />
 											{#if item.historyCount || item.tasksCount}
@@ -595,13 +614,21 @@
 													{owner.customerName} ({owner.ownershipPercent}%)
 												</span>
 												<span class="lh-1 mb-1 db fs80">
-													<span class="text-muted-light">NFT: </span>
+													<span class="text-muted-light ns">NFT: </span>
 													{owner.nftName} - {FormatString.Date(owner.nftDate)}
 												</span>
 											{/each}
 										</div>
+										{#if item._location}
+											<div class="d-flex flex-column minW10">
+												<Label text="Location" className="fs70 mb-2" />
+												<span class="lh-1 mb-1 db">
+													{item._location.name}
+												</span>
+											</div>
+										{/if}
 										<div class="d-flex flex-column flex-1 fs90">
-											<Label text="Details" className="fs70 mb-2" />
+											<Label text="Details" className="fs80 mb-2" />
 											<div class="d-flex flex-row gap-4">
 												<div>
 													<span class="db lh-1 mb-1 nowrap"><span class="text-muted">Power:</span> {item.power}</span>
@@ -680,6 +707,12 @@
 				</div>
 				<div class="col-12">
 					<Input label="PSU Serial Number:" bind:value={$MinersInterface.miners.edit.data.psuSerialNumber} />
+				</div>
+				<div class="col-12">
+					<Input type="date" label="Seller Warranty Date:" bind:value={$MinersInterface.miners.edit.data.sellerWarrantyDate} />
+				</div>
+				<div class="col-12">
+					<Input type="date" label="Manufaturer Warranty Date:" bind:value={$MinersInterface.miners.edit.data.manufWarrantyDate} />
 				</div>
 				<div class="col-12">
 					<Label text="Images:" />
@@ -793,7 +826,7 @@
 	</Modal>
 {/if}
 
-{#if $MinersInterface.miners.history.open && $MinersInterface.miners.history.data.length}
+{#if $MinersInterface.miners.history.open}
 	<Modal bind:open={$MinersInterface.miners.history.open} title="Asset History" kind="crystal" message width={1000}>
 		<div class="d-flex flex-row gap-1">
 			<div class="d-flex flex-column gap-2 flex-wrap flex-1">

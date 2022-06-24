@@ -578,6 +578,7 @@
 				label="Receiving Account"
 				forceDefault={[{ displayNameShort: 'Automatic', id: 0 }]}
 				required
+				search
 				placeholder="Select receiving account"
 				items={$accountsIncludingSub.filter((a) => a.isTransferAllowed && !a.nftStore && !a.multiCoin && !a.isCreditAccount)}
 				itemsConstructor="text:displayNameShort,value:id"
