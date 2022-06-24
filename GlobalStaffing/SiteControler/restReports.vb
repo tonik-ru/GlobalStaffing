@@ -29,7 +29,7 @@ Public Class restReports
 
         If P.AllowReportPL OrElse U.SuperUser Then
             Dim R = New Report With {.id = 2, .name = "Profits & Losses"}
-            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "Wallet", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem)})
+            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "Wallet", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = False})
             R.creterias(0).dataValues.Add(New LookupItem() With {.ID = "0", .Value = "All"})
             For Each A In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Where(Function(x) x.Type = eAccountType.IncomeWallet OrElse x.Type = eAccountType.StorageWallet)
                 R.creterias(0).dataValues.Add(New LookupItem() With {.ID = A.ID, .Value = A.DisplayName})
@@ -50,21 +50,21 @@ Public Class restReports
             For Each A In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Where(Function(x) x.Type = eAccountType.IncomeWallet OrElse x.Type = eAccountType.StorageWallet)
                 R.creterias(0).dataValues.Add(New LookupItem() With {.ID = A.ID, .Value = A.DisplayName})
             Next
-            R.creterias.Add(New ReportCriteria With {.id = 2, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1)})
-            R.creterias.Add(New ReportCriteria With {.id = 3, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
-            R.creterias.Add(New ReportCriteria With {.id = 4, .name = "Type", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem)})
+            R.creterias.Add(New ReportCriteria With {.id = 2, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1), .required = False})
+            R.creterias.Add(New ReportCriteria With {.id = 3, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today, .required = False})
+            R.creterias.Add(New ReportCriteria With {.id = 4, .name = "Type", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = False})
             Dim creteria = R.creterias.Last
             creteria.dataValues.Add(New LookupItem() With {.ID = "0", .Value = "Any"})
             For Each type As KeyValuePair(Of Integer, String) In SessionBasket.TransactionTypes.Where(Function(x) x.Key > 0).ToList
                 creteria.dataValues.Add(New LookupItem() With {.ID = type.Value, .Value = type.Key})
             Next
-            R.creterias.Add(New ReportCriteria With {.id = 5, .name = "Profile", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem)})
+            R.creterias.Add(New ReportCriteria With {.id = 5, .name = "Profile", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = False})
             creteria = R.creterias.Last
             creteria.dataValues.Add(New LookupItem() With {.ID = "0", .Value = "Any"})
             For Each row As DataRow In SessionBasket.Profiles.Rows
                 creteria.dataValues.Add(New LookupItem() With {.ID = row("id"), .Value = row("name") & If(row("description").ToString <> "", " (" & row("description").ToString & ")", "")})
             Next
-            R.creterias.Add(New ReportCriteria With {.id = 6, .name = "Status", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem)})
+            R.creterias.Add(New ReportCriteria With {.id = 6, .name = "Status", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = False})
             creteria = R.creterias.Last
             creteria.dataValues.Add(New LookupItem() With {.ID = "0", .Value = "Any"})
             For Each type As KeyValuePair(Of Integer, String) In SessionBasket.TransactionStatuses
@@ -80,7 +80,7 @@ Public Class restReports
             Dim R = New Report With {.id = 4, .name = "Scheduled Payments"}
             R.creterias.Add(New ReportCriteria With {.id = 1, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1)})
             R.creterias.Add(New ReportCriteria With {.id = 2, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
-            R.creterias.Add(New ReportCriteria With {.id = 3, .name = "Profile", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem)})
+            R.creterias.Add(New ReportCriteria With {.id = 3, .name = "Profile", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = False})
             Dim creteria = R.creterias.Last
             creteria.dataValues.Add(New LookupItem() With {.ID = "0", .Value = "Any"})
             For Each row As DataRow In SessionBasket.Profiles.Rows
@@ -130,6 +130,9 @@ Public Class restReports
                 Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
                 Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
                 Dim breakdown = CBool(req.Report.creterias.FirstOrDefault(Function(x) x.id = 4).value)
+                If wallet <> "0" Then
+                    wallet = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = wallet).Address
+                End If
                 output = PandLcontent(fromDt, toDt, wallet, breakdown)
                 mediaType = "text/HTML"
 
@@ -389,7 +392,7 @@ Public Class restReports
             list(0).Table.Columns.CopyTo(cols, 0)
             s.Columns = cols.Select(Function(x) New ExportColumn With {.Name = x.ColumnName, .DataType = x.DataType.ToString}).ToList
             s.Items = list.Select(Function(x)
-                                      Dim out As New ExportItem With {.Values = New List(Of ExportValue)}
+                                      Dim out As New ExportRow With {.Values = New List(Of ExportValue)}
                                       For Each C As DataColumn In x.Table.Columns
                                           out.Values.Add(New ExportValue With {.ColumnName = C.ColumnName, .DataType = C.DataType.ToString, .Value = x(C).ToString})
                                       Next
@@ -405,14 +408,15 @@ Public Class restReports
     Private Class ExportSheet
         Public Property Name As String
         Public Property Columns As List(Of ExportColumn)
-        Public Property Items As List(Of ExportItem)
+        Public Property Items As List(Of ExportRow)
     End Class
     Private Class ExportColumn
         Public Property Name As String
         Public Property DataType As String
     End Class
-    Private Class ExportItem
+    Private Class ExportRow
         Public Property Values As List(Of ExportValue)
+        Public Property Type As eExportRowType
     End Class
     Private Class ExportValue
         Public Property ColumnName As String
@@ -420,6 +424,11 @@ Public Class restReports
         Public Property DataType As String
     End Class
 
+    Public Enum eExportRowType
+        Data = 0
+        Header = 1
+        Footer = 2
+    End Enum
     Private Shared Function PandLcontent(fromDt As String, toDt As String, wallet As String, monthlyBreakdown As Boolean) As String
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
@@ -438,7 +447,7 @@ Public Class restReports
 
         Dim entryWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet.Address
         Dim targetWalletAddress As String = ""
-        If wallet <> "" AndAlso wallet <> "All" Then
+        If wallet <> "" AndAlso wallet <> "0" Then
             targetWalletAddress = wallet
         End If
         'If targetWalletAddress = "" Then targetWalletAddress = entryWallet

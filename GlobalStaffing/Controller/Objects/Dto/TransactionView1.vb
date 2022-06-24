@@ -65,7 +65,7 @@
     Public Property outgoing As Boolean
     Public Property debit As Boolean
     Public Property blockchainURL As String
-    Public Property souceBlockchainURL As String
+    Public Property sourceBlockchainURL As String
     Public Property destinationBlockchainURL As String
 
     Public Sub New()
@@ -298,18 +298,18 @@
         End If
 
         If fromCoinCode.ToUpper.StartsWith("BB") AndAlso toCoinCode.ToUpper.StartsWith("BB") Then
-            souceBlockchainURL = restCommon.BlockchainURL(GlobalStaffing.Account.eBlockChain.Internal, 0, "BB", fromCoinCode, "", fromAddress, fromAddress)
+            sourceBlockchainURL = restCommon.BlockchainURL(GlobalStaffing.Account.eBlockChain.Internal, 0, "BB", fromCoinCode, "", fromAddress, fromAddress)
             destinationBlockchainURL = restCommon.BlockchainURL(GlobalStaffing.Account.eBlockChain.Internal, 0, "BB", toCoinCode, "", toAddress, toAddress)
             blockchainURL = $"http://144.168.49.239:4000/tx/{txID}/token-transfers"
         ElseIf fromWalletBB <> "" AndAlso toWalletBB <> "" Then
-            souceBlockchainURL = restCommon.BlockchainURL(GlobalStaffing.Account.eBlockChain.Internal, 0, network, fromCoinCode, "bb", fromWalletBB, fromWalletBB)
+            sourceBlockchainURL = restCommon.BlockchainURL(GlobalStaffing.Account.eBlockChain.Internal, 0, network, fromCoinCode, "bb", fromWalletBB, fromWalletBB)
             destinationBlockchainURL = restCommon.BlockchainURL(GlobalStaffing.Account.eBlockChain.Internal, 0, network, fromCoinCode, "bb", toWalletBB, toWalletBB)
             blockchainURL = $"http://144.168.49.239:4000/tx/{txID}/token-transfers"
         Else
             If fromWalletBB <> "" Then
-                souceBlockchainURL = restCommon.BlockchainURL(GlobalStaffing.Account.eBlockChain.Internal, 0, Common.ConvertString(R("fromNetwork")), fromCoinCode, "bb", fromWalletBB, fromWalletBB)
+                sourceBlockchainURL = restCommon.BlockchainURL(GlobalStaffing.Account.eBlockChain.Internal, 0, Common.ConvertString(R("fromNetwork")), fromCoinCode, "bb", fromWalletBB, fromWalletBB)
             Else
-                souceBlockchainURL = restCommon.BlockchainURL(GlobalStaffing.Account.eBlockChain.External, 0, Common.ConvertString(R("fromNetwork")), fromCoinCode, "", fromAddress, "")
+                sourceBlockchainURL = restCommon.BlockchainURL(GlobalStaffing.Account.eBlockChain.External, 0, Common.ConvertString(R("fromNetwork")), fromCoinCode, "", fromAddress, "")
             End If
             If toWalletBB <> "" Then
                 destinationBlockchainURL = restCommon.BlockchainURL(GlobalStaffing.Account.eBlockChain.Internal, 0, network, toCoinCode, "bb", toWalletBB, toWalletBB)
