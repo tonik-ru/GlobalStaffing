@@ -521,7 +521,7 @@
 		taskID={1}
 		on:close={() => core.helpClickExit()}
 		bind:open={$AccountsInterface.modals.HelpDeskModal.open}
-		addonData={{ transactionID: data.ID, lastError: data.lastError, balanceLastError: data.balanceLastError, zammad: $AccountsInterface.modals.HelpDeskModal.assetId }} />
+		addonData={{ transactionID: data.ID, lastError: data.lastError, balanceLastError: data.balanceLastError }} />
 {/if}
 
 {#if $AccountsInterface.modals.NFTModal.modalOpen}

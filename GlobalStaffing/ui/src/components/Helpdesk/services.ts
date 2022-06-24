@@ -39,6 +39,10 @@ const HelpdeskMethods = {
 		loadingTickets: false,
         viewTicket: false,
         viewTicketLoaded: false,
+        newTicket: false,
+        zammadGroup: false,
+        zammadPopup: false,
+        ticketSubmit: false,
 	},
 	objects: {
 		tickets: [],
@@ -65,8 +69,10 @@ const HelpdeskMethods = {
             closeDate: '',
             lastUpdateDate: '',
             isClosed: false, 
-
         },
+        zammadTicketData: undefined,
+        embeddedData: undefined,
+        
 	},
 };
 
@@ -145,7 +151,6 @@ export class Helpdesk {
 				}
 			}
 		}
-        
         return { boards: _boards, tickets: tickets, zammadTickets: zammadTickets };
 	};
 
@@ -166,7 +171,10 @@ export class Helpdesk {
 			let tickets = await response.json();
             if(tickets.length > 0){
                 tickets[0].index = e;
-
+                if (tickets[0].platform == 3){
+                    tickets[0].statusName = this.getZammadStatusName(Number(tickets[0].statusName));
+                }
+               
                 updateStore.store = HelpdeskInterface;
                 updateStore.object = 'objects';
                 updateStore.key = 'ticket';
@@ -203,8 +211,8 @@ export class Helpdesk {
     submitTicket = async (ticketObj?) => {
 		const _HelpdeskInterface = get(HelpdeskInterface);
 		let passObj;
-        
-		if (!ticketObj) {
+
+        if (!ticketObj) {
         	let addonData;
 			let _account = get(accountInformation);
 
@@ -226,11 +234,12 @@ export class Helpdesk {
 				_HelpdeskInterface.ticket.notes[0].subject = 'Customer Information';
 				_HelpdeskInterface.ticket.notes[0].type = 2; // private note only admin sees
 			}
-            if(_HelpdeskInterface.ticket.addonData !== undefined){
-                if(_HelpdeskInterface.ticket.addonData.zammad !== undefined){
+            if(_HelpdeskInterface.objects.zammadTicketData !== undefined){
+                if(_HelpdeskInterface.objects.zammadTicketData.type !== 'viewTicket'){
+                
                     _HelpdeskInterface.ticket.summary =_HelpdeskInterface.ticket.summary+
                         "\n"+"\n"+_HelpdeskInterface.ticket.minerInformation+
-                        "\n"+"\n"+'Reason: '+_HelpdeskInterface.ticket.addonData.zammad.reason;
+                        "\n"+"\n"+'Reason: '+_HelpdeskInterface.objects.zammadTicketData.reason;
     
                    // delete _HelpdeskInterface.ticket.addonData.zammad;
                 }
@@ -272,30 +281,42 @@ export class Helpdesk {
         
         const response = await fetch.POSTJSON('addTicket', passObj);
         if (response.ok) {
-            // let modalData = {
-            //     id: 1,
-            //     open: true,
-            //     type: 'success',
-            //     title: 'Ticket Submitted Successfully',
-            // };
-            // updateStore.store = HelpdeskInterface;
-            // updateStore.object = 'objects';
-            // updateStore.key = 'modal';
-            // updateStore.value = modalData;
-            // updateStore.update();
-            modal.modalType = 'Success';
-			modal.modalOpen = true;
-            modal.modalTitle = 'Ticket Submitted Successfully';
-            modal.modalOnClose = () => {
-                multiUpdateStore.store = HelpdeskInterface;
-                // UPDATE helpdesk modal store open value here and it will close the popup after sucess modal is closed
-                multiUpdateStore.set = [
-                    { object: "states.viewTicket", value: false},
-                    { object: "states.viewTicketLoaded", value: false}
-                ];
-                multiUpdateStore.update();
+            let modalData = {
+                id: 1,
+                open: true,
+                type: 'success',
+                title: 'Ticket Submitted Successfully',
+            };
+            updateStore.store = HelpdeskInterface;
+            updateStore.object = 'objects';
+            updateStore.key = 'modal';
+            updateStore.value = modalData;
+            updateStore.update();
+
+            
+            if (_HelpdeskInterface.ticket.notes['note'] == ''){
+                updateStore.store = HelpdeskInterface;
+                updateStore.object = 'states';
+                updateStore.key = 'ticketSubmit';
+                updateStore.value = true;
+                updateStore.update();
             }
-			modal.create();
+
+            
+
+            // modal.modalType = 'Success';
+			// modal.modalOpen = true;
+            // modal.modalTitle = 'Ticket Submitted Successfully';
+            // modal.modalOnClose = () => {
+            //     multiUpdateStore.store = HelpdeskInterface;
+            //     // UPDATE helpdesk modal store open value here and it will close the popup after sucess modal is closed
+            //     multiUpdateStore.set = [
+            //         { object: "states.viewTicket", value: false},
+            //         { object: "states.viewTicketLoaded", value: false}
+            //     ];
+            //     multiUpdateStore.update();
+            // }
+			// modal.create();
         }
 		//returns ticketID
 	};
@@ -384,14 +405,24 @@ export class Helpdesk {
             await this.loadTickets(false);
         }
         
-
+        const _HelpdeskInterface = get(HelpdeskInterface);
 
 		multiUpdateStore.store = HelpdeskInterface;
 		multiUpdateStore.set = [
             { object: 'ticket', value: _HelpdeskMethods.ticket },
 			{ object: 'objects', key: 'ticketAttachment', value: _HelpdeskMethods.objects.ticketAttachment },
 			{ object: 'objects', key: 'ticket', value: _HelpdeskMethods.objects.ticket },
-			{ object: 'states', value: _HelpdeskMethods.states },
+			// { object: 'states', value: _HelpdeskMethods.states },
+			{ object: 'states', value: {
+                    loadingTickets: false,
+                    viewTicket: false,
+                    viewTicketLoaded: false,
+                    newTicket: false,
+                    zammadGroup: false,
+                    zammadPopup: false,
+                    ticketSubmit: _HelpdeskInterface.states.ticketSubmit,
+                }
+            },
 			{ object: 'objects', key: 'modal', value: _HelpdeskMethods.objects.modal },
 		];
 		multiUpdateStore.update();
@@ -413,6 +444,132 @@ export class Helpdesk {
 			reader.readAsDataURL(file);
 		});
 	};
+
+    switchNewTicket = async() =>{
+        // $HelpdeskInterface.states.newTicket
+        multiUpdateStore.store = HelpdeskInterface;
+        multiUpdateStore.set = [
+            { object: 'states.newTicket', value: true },
+        ];
+        multiUpdateStore.update();
+    }
+    embeddedHelpDesk = async() => {
+        const _HelpdeskInterface = get(HelpdeskInterface);
+        if(_HelpdeskInterface.objects.zammadTicketData  !== undefined && _HelpdeskInterface.objects.zammadTicketData.type == 'viewTicket'){
+            let data = await this.loadTickets();
+			let tasks = data && data.boards[0] ? data.boards[0].tasks : [];
+			// for (let task of tasks) {
+				// let taskName = task.Value.toLowerCase().trim();
+				// if ((taskID == 1 && taskName == 'account issue') || (taskID == 2 && taskName == 'transaction issue') || (taskID == 3 && taskName == 'general issue')) {
+				// 	taskID = task.ID;
+				// 	break;
+				// }
+			// }
+			let i = data.tickets.findIndex((e) => {
+				return e.assetID === _HelpdeskInterface.objects.zammadTicketData.id;
+			});
+			if (i >= 0) {
+				let viewTicket = await this.viewTicket(i);
+				// msg = $HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase() !== 'resolved' ? false : true;
+
+                let embeddedData = {
+                    title: 'Ticket ID: ' + viewTicket.id,
+                    hidePrimaryButton: true,
+                    kind: "crystal",
+                }
+
+                updateStore.store = HelpdeskInterface;
+				updateStore.object = 'objects';
+				updateStore.key = 'embeddedData';
+				updateStore.value = embeddedData;
+				updateStore.update();
+
+                // embeddedData
+			}
+        }else{
+            let data = await this.getBoards();
+			let tasks = data && data.boards[0] ? data.boards[0].tasks : [];
+			let embeddedData = {
+                title: 'New Support Request',
+                hidePrimaryButton: false,
+                kind: "",
+            }
+
+            updateStore.store = HelpdeskInterface;
+            updateStore.object = 'objects';
+            updateStore.key = 'embeddedData';
+            updateStore.value = embeddedData;
+            updateStore.update();
+
+			// for (let task of tasks) {
+			// 	let taskName = task.Value.toLowerCase().trim();
+			// 	if ((taskID == 1 && taskName == 'account issue') || (taskID == 2 && taskName == 'transaction issue') || (taskID == 3 && taskName == 'general issue')) {
+			// 		taskID = task.ID;
+			// 		break;
+			// 	}
+			// }
+        }
+    }
+
+    handleZammadFeildClick = async(e) => {
+        if (this.themeID != 5 && !isProduction) return;
+
+        const _HelpdeskInterface = get(HelpdeskInterface);
+        if (Number(e) == 4) {
+            multiUpdateStore.store = HelpdeskInterface;
+            multiUpdateStore.set = [
+                { object: 'ticket.platform', value: 'Zammad' },               
+            ];
+            multiUpdateStore.update();
+			 
+			if (_HelpdeskInterface.objects.boards.length > 0) {
+                multiUpdateStore.store = HelpdeskInterface;
+                multiUpdateStore.set = [
+                    { object: 'states.zammadGroup', value: true },
+                ];
+                multiUpdateStore.update();
+
+                return true;
+			}
+            multiUpdateStore.store = HelpdeskInterface;
+            multiUpdateStore.set = [
+                { object: 'ticket.zammadSubCategory', value: 1 },
+                { object: 'states.zammadGroup', value: false },
+            ];
+            multiUpdateStore.update();
+            return false;		
+		}
+        multiUpdateStore.store = HelpdeskInterface;
+        multiUpdateStore.set = [
+            // { object: 'states.zammadGroup', value: false },
+            { object: 'ticket.platform', value: 'SCE' },
+            { object: 'ticket.zammadSubCategory', value: 1 },
+        ];
+
+        updateStore.store = HelpdeskInterface;
+        updateStore.object = 'states';
+        updateStore.key = 'zammadGroup';
+        updateStore.value = false;
+        updateStore.update();
+
+        console.log(_HelpdeskInterface.states);
+		return false;
+    }
+
+    sortTickets = async(e) =>{
+        const _HelpdeskInterface = get(HelpdeskInterface);
+        let result;
+        if (e == 1){
+            result = _HelpdeskInterface.objects.tickets.sort((a,b) => a.createDate - b.createDate);
+        }else{
+            result = _HelpdeskInterface.objects.tickets.sort((a,b) => a.lastUpdateDate - b.lastUpdateDate);
+        }
+        updateStore.store = HelpdeskInterface;
+        updateStore.object = 'objects';
+        updateStore.key = 'tickets';
+        updateStore.value = result;
+        updateStore.update();
+    } 
 
 	// Zammad API
 

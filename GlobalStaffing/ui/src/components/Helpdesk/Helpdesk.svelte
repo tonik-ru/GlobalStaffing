@@ -17,8 +17,6 @@
 	//export let data = undefined;
 	export let taskID = 0;
 	export let addonData = undefined;
-	export let zammadGroup = false;
-	export let zammadPopup = false;
 
 	const dispatch = createEventDispatcher();
 	const core = new Helpdesk();
@@ -26,49 +24,20 @@
 	let showReplyForm = false;
 
 	onMount(async () => {
-		// zammadGroup = false;
 		loadingTickets = true;
 		if (!isModal) {
 			await core.loadTickets();
 		}
-		// if ($themeID == 5 && !isProduction) {
-		// await core.zammadGroups();
-		// }
 		loadingTickets = false;
 	});
 
 	let newTicket = false;
 	let filterTickets = 2;
+	let sortTickets = 1;
 
 	if (isModal && taskID) {
-		$HelpdeskInterface.ticket.TaskID = taskID;
+		$HelpdeskInterface.ticket.TaskID = $HelpdeskInterface.states.zammadPopup !== true ? taskID : $HelpdeskInterface.ticket.TaskID;
 		$HelpdeskInterface.ticket.addonData = addonData;
-
-		if ($HelpdeskInterface.ticket.addonData.zammad !== undefined) {
-			// console.log($HelpdeskInterface.ticket.addonData.zammad);
-			if ($HelpdeskInterface.ticket.addonData.zammad.type == 'viewTicket') {
-				//core.loadTickets();
-				let i = $HelpdeskInterface.objects.tickets.findIndex((e) => {
-					return e.assetID === $HelpdeskInterface.ticket.addonData.zammad.id;
-				});
-				if (i >= 0) {
-					$HelpdeskInterface.objects.ticket = $HelpdeskInterface.objects.tickets[i];
-				}
-			} else {
-				newTicket = true;
-				zammadGroup = true;
-				zammadPopup = true;
-				$HelpdeskInterface.ticket.TaskID = 4;
-				$HelpdeskInterface.ticket.assetID = $HelpdeskInterface.ticket.addonData.zammad.id;
-				if ($HelpdeskInterface.ticket.addonData.zammad.type == 'Repairs') {
-					$HelpdeskInterface.ticket.zammadSubCategory = 4;
-				}
-				$HelpdeskInterface.ticket.platform = 'Zammad';
-				$HelpdeskInterface.ticket.minerInformation = $HelpdeskInterface.ticket.addonData.zammad.name + ', S/N: ' + $HelpdeskInterface.ticket.addonData.zammad.serial;
-			}
-		} else {
-			newTicket = true;
-		}
 	}
 
 	// const categoryItems = [
@@ -84,41 +53,24 @@
 		// core.setURL({ option: 'ticket', value: 'New' });
 	};
 
-	const handleClose = (e = 'default') => {
+	const handleClose = async (e = 'default') => {
 		if (e == 'updateTicket') {
 			core.viewTicket($HelpdeskInterface.objects.ticket.index);
 		} else {
-			core.exitTicket();
+			let c = 'default';
+			if (isModal) {
+				c = 'modal';
+			}
+			await core.exitTicket(c);
 			newTicket = false;
-			zammadGroup = false;
-			zammadPopup = false;
+			// zammadGroup = false;
+			// zammadPopup = false;
 			showReplyForm = false;
 			if (isModal) {
 				dispatch('close');
 			}
 		}
 		// core.deleteURL('ticket');
-	};
-
-	// const handleViewTicket = (i) => {
-	// 	viewTicket = $HelpdeskInterface.objects.tickets[i];
-	// 	// core.setURL({ option: 'ticket', value: $HelpdeskInterface.objects.tickets[i].id });
-	// };
-
-	const handleZammadFeildClick = (e) => {
-		if ($themeID != 5 && isProduction) return;
-
-		if (e == 4) {
-			$HelpdeskInterface.ticket.platform = 'Zammad';
-			if ($HelpdeskInterface.objects.boards.length > 0) {
-				return (zammadGroup = true);
-			}
-			$HelpdeskInterface.ticket.zammadSubCategory = 1;
-			return (zammadGroup = false);
-		}
-		$HelpdeskInterface.ticket.platform = 'SCE';
-		$HelpdeskInterface.ticket.zammadSubCategory = 1;
-		return (zammadGroup = false);
 	};
 
 	const getSummary = (e) => {
@@ -130,10 +82,10 @@
 </script>
 
 {#if !isModal}
-	<PageTitle type={'all'} title={newTicket ? 'New Ticket' : 'Help desk'}>
+	<PageTitle type={'all'} title={$HelpdeskInterface.states.newTicket ? 'New Ticket' : 'Help desk'}>
 		<svelte:fragment slot="button">
-			{#if !newTicket}
-				<Button text="Open New Tickets" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={switchNewTicket} />
+			{#if !$HelpdeskInterface.states.newTicket}
+				<Button text="Open New Tickets" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={() => core.switchNewTicket()} />
 			{/if}
 		</svelte:fragment>
 	</PageTitle>
@@ -149,7 +101,14 @@
 					<div class="tickets d-flex flex-column gap-4">
 						<div class="d-flex flex-row justify-content-between align-items-center w100">
 							<h5 class="mb-3">My Tickets</h5>
-							<div>
+							<div class="d-flex">
+								<!-- <Dropdown
+									bind:selectedValue={sortTickets}
+									on:select={() => core.sortTickets(sortTickets)}
+									items={[
+										{ text: 'By Created Date', value: 1 },
+										{ text: 'By Updated Date', value: 2 },
+									]} /> -->
 								<Dropdown
 									bind:selectedValue={filterTickets}
 									items={[
@@ -196,11 +155,11 @@
 						{/each}
 					</div>
 				{:else if $HelpdeskInterface.objects.tickets.length == 0}
-					<MissingData title="You have no tickets" buttonText="Open New Ticket" onClick={switchNewTicket} />
+					<MissingData title="You have no tickets" buttonText="Open New Ticket" onClick={() => core.switchNewTicket()} />
 				{/if}
 			{/if}
 			{#if $HelpdeskInterface.states.viewTicket && isModal}
-				<div id="viewTicket">
+				<div id="viewTicket2">
 					<div class="d-flex flex-row justify-content-center nav-tabs pb-3 align-items-center w100 mb-4">
 						<div class="d-flex flex-column gap-1">
 							<!-- <h5 class="mb-1">Ticket ID: {viewTicket.id}</h5> -->
@@ -254,7 +213,7 @@
 							{/if}
 						{/each}
 						{#if $HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase() != 'resolved'}
-							{#if $HelpdeskInterface.ticket.addonData.zammad !== undefined && !$HelpdeskInterface.ticket.addonData.zammad.hideReply}
+							{#if $HelpdeskInterface.objects.zammadTicketData !== undefined && !$HelpdeskInterface.objects.zammadTicketData.hideReply}
 								<SectionReveal bind:reveal={showReplyForm} text="Add Reply">
 									<div class="d-flex flex-row gap-2 flex-wrap mt-3" transition:fade>
 										{#if $HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase() != 'resolved'}
@@ -267,13 +226,15 @@
 												</div>
 											</Dropzone>
 											<span class="flex-break" />
-											<Button
-												size="lg"
-												kind="primary"
-												className="btn-w2"
-												text={_.GetLabel('Send')}
-												validate="viewTicket"
-												onClick={() => core.submitTicket($HelpdeskInterface.objects.ticket)} />
+											<div class="d-flex align-items-center justify-content-center w100">
+												<Button
+													size="lg"
+													kind="primary round"
+													className="btn-w2"
+													text={_.GetLabel('Send')}
+													validate="viewTicket2"
+													onClick={() => core.submitTicket($HelpdeskInterface.objects.ticket)} />
+											</div>
 										{/if}
 										<!-- <Button size="lg" kind="default" text={_.GetLabel('close')} onClick={handleClose} /> -->
 										<!-- <div class="ms-auto">
@@ -290,15 +251,23 @@
 			{/if}
 			{#if $HelpdeskInterface.states.viewTicket && !isModal && $HelpdeskInterface.states.viewTicketLoaded}
 				{console.log($HelpdeskInterface.objects.ticket)}
-				<Modal
-					bind:open={$HelpdeskInterface.states.viewTicket}
-					actionText={$HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase() != 'resolved' ? 'Mark Resolved' : 'Close'}
-					actionKind={$HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase() != 'resolved' ? 'success round' : 'primary round'}
-					title={'Ticket ID: ' + $HelpdeskInterface.objects.ticket.id}
-					kind="crystal"
-					message={$HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase() != 'resolved' ? false : true}
-					on:submit={() => core.resolveTicket($HelpdeskInterface.objects.ticket)}
-					on:close={() => handleClose('fromView')}>
+				<Modal bind:open={$HelpdeskInterface.states.viewTicket} title="" kind="crystal" message={true} on:close={() => handleClose('fromView')}>
+					<div slot="subtitle" class="w100">
+						{#if $HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase() != 'resolved'}
+							<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
+								<div class="d-flex i-vc justify-content-between gap-1 w100">
+									<div class="d-flex i-vc justify-content-center justify-content-md-start gap-4 flex-column flex-md-row w100 p-4 p-md-0">
+										<div class="mw100 gap-1">
+											<h5 class="mb-1">{'Ticket ID: ' + $HelpdeskInterface.objects.ticket.id}</h5>
+										</div>
+									</div>
+								</div>
+								<div class="d-flex justify-content-center flex-column gap-2 px-4 p-md-0 px-md-0">
+									<Button text="Mark Resolved" size="md" className="btn-md-sm" kind="default round btn-w1" onClick={() => core.resolveTicket($HelpdeskInterface.objects.ticket)} />
+								</div>
+							</div>
+						{/if}
+					</div>
 					<div id="viewTicket">
 						<div class="d-flex flex-row justify-content-center nav-tabs pb-3 align-items-center w100 mb-4">
 							<div class="d-flex flex-column gap-1">
@@ -366,13 +335,15 @@
 												</div>
 											</Dropzone>
 											<span class="flex-break" />
-											<Button
-												size="lg"
-												kind="primary"
-												className="btn-w2"
-												text={_.GetLabel('Send')}
-												validate="viewTicket"
-												onClick={() => core.submitTicket($HelpdeskInterface.objects.ticket)} />
+											<div class="d-flex align-items-center justify-content-center w100">
+												<Button
+													size="lg"
+													kind="primary round"
+													className="btn-w2"
+													text={_.GetLabel('Send')}
+													validate="viewTicket"
+													onClick={() => core.submitTicket($HelpdeskInterface.objects.ticket)} />
+											</div>
 										{/if}
 										<!-- <Button size="lg" kind="default" text={_.GetLabel('close')} onClick={handleClose} /> -->
 										<!-- <div class="ms-auto">
@@ -387,16 +358,24 @@
 					</div>
 				</Modal>
 			{/if}
-			{#if !zammadPopup && !isModal}
-				<Modal bind:open={newTicket} actionText="Submit a ticket" title={'New Ticket'} validate width={450} kind="crystal" on:submit={() => core.submitTicket()} on:close={() => handleClose()}>
+			{#if !$HelpdeskInterface.states.zammadPopup && !isModal}
+				<Modal
+					bind:open={$HelpdeskInterface.states.newTicket}
+					actionText="Submit a ticket"
+					title={'New Ticket'}
+					validate
+					width={450}
+					kind="crystal"
+					on:submit={() => core.submitTicket()}
+					on:close={() => handleClose()}>
 					<Dropdown
 						bind:selectedValue={$HelpdeskInterface.ticket.TaskID}
-						on:select={() => handleZammadFeildClick($HelpdeskInterface.ticket.TaskID)}
+						on:select={() => core.handleZammadFeildClick($HelpdeskInterface.ticket.TaskID)}
 						label={'Issue category'}
 						items={$HelpdeskInterface.objects.boards[0].tasks}
 						itemsConstructor="text:Value,value:ID"
 						className={'mb-3'} />
-					{#if zammadGroup}
+					{#if $HelpdeskInterface.states.zammadGroup}
 						<Dropdown
 							bind:selectedValue={$HelpdeskInterface.ticket.zammadSubCategory}
 							label={'Issue type'}
@@ -434,15 +413,15 @@
 					{/if}
 				</Modal>
 			{/if}
-			{#if !zammadPopup && isModal && newTicket}
+			{#if !$HelpdeskInterface.states.zammadPopup && isModal && $HelpdeskInterface.states.newTicket}
 				<Dropdown
 					bind:selectedValue={$HelpdeskInterface.ticket.TaskID}
-					on:select={() => handleZammadFeildClick($HelpdeskInterface.ticket.TaskID)}
+					on:select={() => core.handleZammadFeildClick($HelpdeskInterface.ticket.TaskID)}
 					label={'Issue category'}
 					items={$HelpdeskInterface.objects.boards[0].tasks}
 					itemsConstructor="text:Value,value:ID"
 					className={'mb-3'} />
-				{#if zammadGroup}
+				{#if $HelpdeskInterface.states.zammadGroup}
 					<Dropdown
 						bind:selectedValue={$HelpdeskInterface.ticket.zammadSubCategory}
 						label={'Issue type'}
@@ -481,11 +460,11 @@
 			{/if}
 			<!-- new ticket -->
 
-			{#if zammadPopup && newTicket}
-				{#if $HelpdeskInterface.ticket.addonData.zammad.reason !== undefined}
+			{#if $HelpdeskInterface.states.zammadPopup && $HelpdeskInterface.states.newTicket}
+				{#if $HelpdeskInterface.objects.zammadTicketData.reason !== undefined}
 					<p class="mSleek_title text-center wrap mb-3">
 						<SvgIcon size={24} icon="warning-red" className={'me-2'} />
-						{$HelpdeskInterface.ticket.addonData.zammad.reason}
+						{$HelpdeskInterface.objects.zammadTicketData.reason}
 					</p>
 				{/if}
 				<Input label="Miner Information" bind:value={$HelpdeskInterface.ticket.minerInformation} disabled={true} className={'mb-3'} />

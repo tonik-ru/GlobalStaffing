@@ -4,11 +4,13 @@ import Data from '../../services/utilities/data';
 import clone from 'just-clone';
 import { Regex } from '../../services/utilities/regex';
 import Storage from '../../services/utilities/storage';
-import { accountInformation, accounts, accountsIncludingSub, UpdateStore, MultiUpdateStore, availableAssets } from '../../services/utilities/stores';
+import { accountInformation, accounts, accountsIncludingSub, UpdateStore, MultiUpdateStore, availableAssets,  } from '../../services/utilities/stores';
 import { generatePDFfromBlob, scrollTo } from '../../services/utilities/general';
 import { ModalCreate } from '../modals/modalHandler';
 import { getSessionSettings } from '../../main-shared';
 import fullPageLoader from '../loaders/FullpageLoader';
+import {HelpdeskInterface} from '../Helpdesk/services';
+
 let data = new Data();
 const storage = new Storage();
 const updateStore = new UpdateStore();
@@ -68,7 +70,7 @@ const AccountsMethods = {
         HelpDeskModal:{
             open: false,
             action: undefined,
-            assetId: undefined,
+            Id: undefined,
         }
 	},
 };
@@ -685,19 +687,41 @@ export class Transactions {
 	};
 
     helpClick = async (a, reason, type) => {
-        
+        console.log(a);
         if (type == 'view'){
             fullPageLoader();
             let ticket = {
                 id: a.id,
                 type: 'viewTicket',
-                hideReply: true,
+                hideReply: false,
             }
             multiUpdateStore.store = AccountsInterface;
             multiUpdateStore.set = [
                 { object: 'modals.HelpDeskModal.open', value: true },
                 { object: 'modals.HelpDeskModal.action', value: type },
-                { object: 'modals.HelpDeskModal.assetId', value: ticket },
+                // { object: 'modals.HelpDeskModal.assetId', value: ticket },
+            ];
+            multiUpdateStore.update();
+
+            multiUpdateStore.store = HelpdeskInterface;
+            multiUpdateStore.set = [
+                {object: 'objects', key: 'zammadTicketData', value: ticket}
+            ];
+            multiUpdateStore.update();
+            
+        }else if (type == 'defaultHelp'){
+            multiUpdateStore.store = AccountsInterface;
+            multiUpdateStore.set = [
+                { object: 'modals.HelpDeskModal.open', value: true },
+                { object: 'modals.HelpDeskModal.action', value: type },
+                { object: 'modals.HelpDeskModal.Id', value: a.ID },
+            ];
+            multiUpdateStore.update();
+
+            multiUpdateStore.store = HelpdeskInterface;
+            multiUpdateStore.set = [
+                {object: 'states', key: 'newTicket', value: true},
+                {object: 'ticket', key: 'TaskID', value: 2}, 
             ];
             multiUpdateStore.update();
         }else{
@@ -714,7 +738,21 @@ export class Transactions {
             multiUpdateStore.set = [
                 { object: 'modals.HelpDeskModal.open', value: true },
                 { object: 'modals.HelpDeskModal.action', value: type },
-                { object: 'modals.HelpDeskModal.assetId', value: zammadTicketInfo },
+                // { object: 'modals.HelpDeskModal.assetId', value: zammadTicketInfo },
+            ];
+            multiUpdateStore.update();
+
+            multiUpdateStore.store = HelpdeskInterface;
+            multiUpdateStore.set = [
+                {object: 'objects', key: 'zammadTicketData', value: zammadTicketInfo},
+                {object: 'states', key: 'newTicket', value: true},
+                {object: 'states', key: 'zammadGroup', value: true},
+                {object: 'states', key: 'zammadPopup', value: true},
+                {object: 'ticket', key: 'TaskID', value: 4},
+                {object: 'ticket', key: 'assetID', value: a.id},
+                {object: 'ticket', key: 'platform', value: 'Zammad'},
+                {object: 'ticket', key: 'minerInformation', value: a.name + ', S/N: ' + a.serialNumber},
+                {object: 'ticket', key: 'zammadSubCategory', value: 4},
             ];
             multiUpdateStore.update();
              
@@ -730,7 +768,34 @@ export class Transactions {
         multiUpdateStore.store = AccountsInterface;
         multiUpdateStore.set = [
             { object: 'modals.HelpDeskModal', value: AccountsInterface_ },            
-        ];     
+        ];  
+        const _HelpdeskInterface = get(HelpdeskInterface);
+       
+        
+        
+        if (_HelpdeskInterface.states.ticketSubmit){
+             const _AccountsInterface = get(AccountsInterface);
+            let _accounts = await getAccounts();
+
+            let accountIndex = _accounts.findIndex((a) => a.id === _AccountsInterface.objects.detailsData.id);
+			 
+
+
+            let accClass:Accounts = new Accounts();
+            await accClass.details(_accounts[accountIndex]);
+
+            multiUpdateStore.store = HelpdeskInterface;
+		    multiUpdateStore.set = [
+                { object: 'states', key:'ticketSubmit', value: false },
+            ];
+            multiUpdateStore.update();
+        }
+         
+            
+        
+        
+
+         
 
      
     }

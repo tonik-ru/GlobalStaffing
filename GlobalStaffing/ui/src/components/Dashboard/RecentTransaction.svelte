@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { hoverClass } from '../../services/utilities/general';
 	import { FormatString } from '../../services/utilities/format';
+	import { AccountsInterface } from './services';
 	import { SvgIcon, Button, ModalHandler, Context } from '../../services/elements';
 
 	export let data = undefined;
@@ -90,7 +91,7 @@
 						<Button text="Receipt" kind="primary round" size="xs" onClick={() => core.getReceipt(data.externalPrivateInvoiceID)} />
 					{/if}
 					{#if data.lastError && data.confirmStatus != 2}
-						<Button kind="default round" size="xs" text="Help" icon="helpdesk" onClick={() => (modalOpen = true)} />
+						<Button kind="default round" size="xs" text="Help" icon="helpdesk" onClick={() => core.helpClick(data, '', 'defaultHelp')} />
 					{/if}
 				</div>
 			</div>
@@ -98,8 +99,13 @@
 	</div>
 {/if}
 
-{#if modalOpen && data}
-	<ModalHandler type="helpdesk" taskID={2} bind:open={modalOpen} addonData={{ transactionID: data.ID, lastError: data.lastError }} />
+{#if $AccountsInterface.modals.HelpDeskModal.open && data.ID == $AccountsInterface.modals.HelpDeskModal.Id}
+	<ModalHandler
+		type="helpdesk"
+		taskID={2}
+		on:close={() => core.helpClickExit()}
+		bind:open={$AccountsInterface.modals.HelpDeskModal.open}
+		addonData={{ transactionID: data.ID, lastError: data.lastError }} />
 {/if}
 
 <style>

@@ -2,7 +2,7 @@
 	import { hoverClass } from '../../services/utilities/general';
 	import { FormatString } from '../../services/utilities/format';
 	import { Progress, Button, SvgIcon, ModalHandler } from '../../services/elements';
-
+	import { AccountsInterface } from './services';
 	export let data = undefined;
 	export let core = undefined;
 	export let className = '';
@@ -71,14 +71,14 @@
 						onClick={() => core.expediteTransaction(data.ID)} />
 				{/if}
 				{#if data.lastError && data.confirmStatus != 2}
-					<Button kind="default round" size="xs" text="Help" icon="helpdesk" onClick={() => (modalOpen = true)} />
+					<Button kind="default round" size="xs" text="Help" icon="helpdesk" onClick={() => core.helpClick(data, '', 'defaultHelp')} />
 				{/if}
 			</div>
 		</div>
 	</div>
 {/if}
 
-{#if modalOpen && data}
+{#if $AccountsInterface.modals.HelpDeskModal.open && data.ID == $AccountsInterface.modals.HelpDeskModal.Id}
 	<ModalHandler type="helpdesk" taskID={2} bind:open={modalOpen} addonData={{ transactionID: data.ID, lastError: data.lastError }} />
 {/if}
 
