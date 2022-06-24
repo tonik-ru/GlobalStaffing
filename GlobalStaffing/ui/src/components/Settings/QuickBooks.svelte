@@ -103,7 +103,7 @@
 			{/if}
 
 			{#if activeComponent == 'QuickBooks'}
-				<div class="bg-white" class:col-10={!$device.mobile}>
+				<div class="bg-white">
 					<h5 class="my-4">Quickbooks Information</h5>
 					<p>Accounting Company ID:</p>
 
@@ -133,14 +133,12 @@
 								className="btn-w1"
 								on:submit={() => coreSettings.qbGetToken()} />
 						</div>
-						<div class="d-flex justify-content-between mt-3 mb-5">
-							<div>
-								{#if $SettingsInterface.data.initialCustomerData.accountingCompanyPrivate != ''}
-									<Button kind="default" text="New Income Category" onClick={() => (addCategoryModal = true)} className={$device.mobile ? 'p5' : ''} />
-								{/if}
-							</div>
+						<div class="d-flex justify-content-between gap-2 mt-5 mb-5 ddAccountingCompany">
+							{#if $SettingsInterface.data.initialCustomerData.accountingCompanyPrivate != ''}
+								<Button kind="default" text="New Income Category" onClick={() => (addCategoryModal = true)} className={$device.mobile ? 'p5' : ''} />
+							{/if}
 							{#if $SettingsInterface.data.initialCustomerData.accountingCompanyPrivate}
-								<div class="d-flex flex-row gap-1">
+								<div class="d-flex gap-1">
 									<Button kind="default" text="Reset Quickbooks Cache" onClick={() => coreSettings.resetQBCache()} />
 									<Button kind="danger" text="Remove" onClick={() => coreSettings.remvoveQB()} />
 								</div>
@@ -188,3 +186,18 @@
 		{/if}
 	</div>
 {/if}
+
+<style>
+	@media (max-width: 567px) {
+		.ddAccountingCompany {
+			flex-direction: column;
+		}
+		.ddAccountingCompany > div {
+			flex-direction: column !important;
+		}
+		.ddAccountingCompany > *,
+		.ddAccountingCompany > div {
+			width: 100%;
+		}
+	}
+</style>
