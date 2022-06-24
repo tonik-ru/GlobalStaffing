@@ -709,7 +709,7 @@
 					<Input type="date" label="Seller Warranty Date:" bind:value={$MinersInterface.miners.edit.data.sellerWarrantyDate} />
 				</div>
 				<div class="col-12">
-					<Input type="date" label="Manufaturer Warranty Date:" bind:value={$MinersInterface.miners.edit.data.manufWarrantyDate} />
+					<Input type="date" label="Manufacturer Warranty Date:" bind:value={$MinersInterface.miners.edit.data.manufWarrantyDate} />
 				</div>
 				<div class="col-12">
 					<Label text="Images:" />
