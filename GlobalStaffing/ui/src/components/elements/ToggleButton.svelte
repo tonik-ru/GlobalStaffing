@@ -57,6 +57,7 @@
 	let itemValueKey = 'value';
 	let itemValue2Key = 'value2';
 	let itemSubKey = 'sub';
+	export let itemSelectedKey = 'selected';
 
 	let checked = false;
 	let ref;
@@ -225,14 +226,15 @@
 	}
 
 	const initSelect = (mount = false) => {
+		debugger;
 		if (!multiple && !valueToArray) {
-			if (selectedValue !== undefined && prevValue == selectedValue) {
+			if (selectedValue && prevValue == selectedValue) {
 				checked = true;
 				navBGSet(selectedValue);
 				return;
 			}
 			for (let item of items) {
-				if (item.selected) {
+				if (item[itemSelectedKey]) {
 					preselected = item[itemValueKey];
 					if (hasValue2 && preselected !== undefined && item[itemValue2Key] !== undefined) {
 						selectedValue2 = item[itemValue2Key];
@@ -242,7 +244,7 @@
 			}
 
 			if (preselected !== undefined) selectedValue = preselected;
-			if (preselectItem && selectedValue === undefined) {
+			if (preselectItem && !selectedValue) {
 				// select first item if selectedValue is undefined
 				selectedValue = items.length && items[0][itemValueKey] != undefined ? items[0][itemValueKey] : undefined;
 				if (hasValue2 && items.length && items[0][itemValue2Key] != undefined) {
@@ -262,7 +264,7 @@
 			if (preselectItem) {
 				let hasPreselected = false;
 				for (let item of items) {
-					if (item.selected) {
+					if (item[itemSelectedKey]) {
 						handleValueArray(item[itemValueKey], item[itemValue2Key], true);
 						hasPreselected = true;
 					}

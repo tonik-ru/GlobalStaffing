@@ -111,7 +111,7 @@
 	let isArray = false;
 
 	let error = false;
-	let pass = required != undefined ? !required : true;
+	let pass = required ? false : true;
 	// let searchString = '';
 	let dd = null; // dropdown ref for getting all text from dropdown
 
@@ -414,7 +414,7 @@
 				}
 			}
 
-			if (required && selectedValue == undefined) {
+			if (required && (selectedValue == undefined || selectedValue == '0')) {
 				if (forceDefault.length > 0) {
 					let hasValueof0 = (forceDefault[0][itemValueKey] === '0' && selectedValue === '0') || (forceDefault[0][itemValueKey] === 0 && selectedValue === 0) ? true : false;
 					pass = hasValueof0;
@@ -747,7 +747,7 @@
 		class:bordered={accounts.length > 0 || search}
 		class:error
 		aria-required={required}
-		aria-selected={pass}
+		aria-selected={pass ? true : false}
 		data-selected={selectedValue}
 		data-sequential={sequential != '' ? sequential : undefined}
 		aria-disabled={disabled || undefined}

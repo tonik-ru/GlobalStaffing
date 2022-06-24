@@ -5,10 +5,11 @@
 	import { FormatString } from '../../services/utilities/format';
 	import AmountScreen from './AmountScreen.svelte';
 	import Estimates from './Estimates.svelte';
-	import { NewRecipient } from './services';
+	import { NewRecipient, NewProfile } from './services';
 	import { Regex } from '../../services/utilities/regex';
 	import { getCountries, getStates } from '../../services/misc/getCountriesStates';
 	import ToggleSwitch from '../elements/ToggleSwitch.svelte';
+	import { publicTokens } from '../../services/utilities/stores';
 
 	export let PaymentsInterface: any = [];
 	export let payments: any = [];
@@ -70,8 +71,7 @@
 				<ToggleSwitch label="One-time Payment" bind:checked={$PaymentsInterface.ui.ignoreRecipient} />
 			</div>
 		{:else if $PaymentsInterface.ui.wizardStep == 2}
-			<!-- {$PaymentsInterface.profile.id}
-			{JSON.stringify($PaymentsInterface.profile['data'])} -->
+			<!-- NEW RECIPIENT -->
 			{#if $PaymentsInterface.ui.newRecipient}
 				<div class="row g-1">
 					<div class="col-12">
@@ -242,7 +242,40 @@
 			{:else}
 				<div class="col-12">
 					{#if $PaymentsInterface.ui.newProfile}
-						new
+						<!-- NEW PROFILE-->
+						<div class="row g-3">
+							<div class="col-12">
+								<ToggleButton
+									coins
+									label="Coin"
+									required
+									preselectItem={false}
+									items={$publicTokens}
+									itemsConstructor="text:coinCode,value:coinCode"
+									bind:selectedValue={$NewProfile.toCoinCode}
+									on:select={() => payments.availableNetworks($NewProfile.toCoinCode)} />
+							</div>
+							{#if $PaymentsInterface.ui.profileAvailableNetworks.length}
+								<div class="col-12">
+									<ToggleButton
+										label="Preferred Network"
+										items={$PaymentsInterface.ui.profileAvailableNetworks}
+										itemsConstructor="text:title,value:network,sub:network"
+										preselectItem
+										maxShowItems={1}
+										itemSelectedKey="isDefault"
+										moreItemsText="Show More Networks"
+										lessItemsText="Show Less Networks"
+										itemAddonText="amountFiatFormatted"
+										addonTitle="Estimate Incl. Fees"
+										ticket
+										bind:selectedValue={$NewProfile.preferredNetwork} />
+								</div>
+							{/if}
+							<div class="col-12">
+								<Input placeholder="Wallet Address" required bind:value={$NewProfile.incomingWallet} />
+							</div>
+						</div>
 					{:else}
 						<Label text="Destination address" />
 						<!-- on:destroy={() => payments.getProfile()} -->

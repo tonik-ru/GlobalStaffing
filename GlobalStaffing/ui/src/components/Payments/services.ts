@@ -37,8 +37,9 @@ const PaymentsMethods = {
         newRecipientBank: false,
         newRecipientAccounting: false,
         ignoreRecipient:false, // one-time payment
+        warnAutomaticNetworkSelect : false,
         newProfile: false,
-        warnAutomaticNetworkSelect : false
+        profileAvailableNetworks: []
     },
     transactionInput: {
         authentication  : {},
@@ -142,6 +143,33 @@ const newRecipientMethod = {
     accountingCategoryNewName: ""
 }
 export const NewRecipient = writable(clone(newRecipientMethod));
+
+const newProfileMethod = {
+    addressID : 0,
+    publicAddressID : 0,
+    withdrawApiKey : "",
+    withdrawBankName : "",
+    withdrawAppID : 0,
+    lastTransaction : "",
+    lastAmount : 0,
+    addressName : "",
+    publicAddressName : "",
+    withdrawExchangeID : 0,
+    withdrawBankID : "",
+    withdrawProxy : "",
+    toCoinCode : "",
+    fiatLimit7Day : 0,
+    fiatLimit30Day : 0,
+    Anonymous : 0,
+    exchangeDelay : 0,
+    exchangeSplit : 0,
+    accountingCompanySale : "",
+    accountingCompanySaleProxyID : 0,
+    preferredNetwork : "",
+    incomingWallet : "",
+    status : 2
+}
+export const NewProfile = writable(clone(newProfileMethod));
 
 export class Payments {
 
@@ -632,5 +660,19 @@ export class Payments {
         updateStore.update();
 
         return _PaymentsInterface.profile.data;
+    }
+
+    availableNetworks = async (coinCode) => {
+        if (!coinCode) return;
+        const response = await fetch.POSTJSON("availableNetworks", { coinCode });
+        if (response.ok) {
+            let res = await response.json();
+            updateStore.store = PaymentsInterface;
+            updateStore.object = "ui.profileAvailableNetworks";
+            updateStore.value = res;
+            updateStore.update();
+            return res;
+        }
+        
     }
 }

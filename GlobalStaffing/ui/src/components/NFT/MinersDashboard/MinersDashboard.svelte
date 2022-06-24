@@ -163,7 +163,6 @@
 	let lastClickedCheckbox = undefined;
 	let shiftIsHeld = false;
 	const handleRowCheckboxClicks = (index, checked) => {
-		console.log('click');
 		if (shiftIsHeld && lastClickedCheckbox !== undefined) {
 			let extractRanged = [];
 			if (lastClickedCheckbox < index) {
@@ -180,7 +179,6 @@
 					}
 				}
 			}
-			console.log(extractRanged);
 			core.reinitCheckedRows();
 		}
 		lastClickedCheckbox = index;
@@ -588,7 +586,6 @@
 											<Button icon="payees" size="sm" kind="white" data-tip="Change Owner" onClick={() => core.changeOwner(item)} />
 										{/if}
 										<Button icon="asana" size="sm" kind="white" data-tip="Assign Asana Task" onClick={() => core.viewAsana(item)} />
-										{console.log(item)}
 										<div class="d-flex ms-auto">
 											<Button icon="equalizer" size="sm" kind="white" data-tip="Stats" onClick={() => core.showStats(item)} />
 											{#if item.historyCount || item.tasksCount}
