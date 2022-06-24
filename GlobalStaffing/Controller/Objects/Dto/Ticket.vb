@@ -126,7 +126,7 @@
                                                  attachments.AddRange(x.Attachments)
 
                                                  Return New TicketNote() With {
-                                                   .createBy = x.CreatedBy,
+                                                   .createBy = x.Sender, 'x.CreatedBy
                                                    .createDate = x.CreatedAt.Value.UtcDateTime.ToLocalTime,
                                                    .note = x.Body,
                                                    .subject = x.Subject,

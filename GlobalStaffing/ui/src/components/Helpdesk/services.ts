@@ -552,7 +552,7 @@ export class Helpdesk {
         updateStore.value = false;
         updateStore.update();
 
-        console.log(_HelpdeskInterface.states);
+        // console.log(_HelpdeskInterface.states);
 		return false;
     }
 

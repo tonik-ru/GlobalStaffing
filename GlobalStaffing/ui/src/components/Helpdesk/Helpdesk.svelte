@@ -23,6 +23,8 @@
 	let loadingTickets = false;
 	let showReplyForm = false;
 
+	const acc = $accountInformation;
+
 	onMount(async () => {
 		loadingTickets = true;
 		if (!isModal) {
@@ -46,11 +48,11 @@
 	// 	{text: "Test category 2", value: "Test Category 2"}
 	// ];
 
-	const switchNewTicket = () => {
-		// zammadGroup = false;
-		newTicket = !newTicket;
-
-		// core.setURL({ option: 'ticket', value: 'New' });
+	const customerName = (e) => {
+		if (e == 'Customer') {
+			return String(acc.customerName);
+		}
+		return String(e);
 	};
 
 	const handleClose = async (e = 'default') => {
@@ -200,8 +202,8 @@
 								<div class="ticket d-flex bg-white b-r ss p-4 flex-column align-items-start w100 gap-2">
 									<div class="d-flex flex-row justify-content-between align-items-center w100 mb-3">
 										<div class="d-flex flex-row gap-2 align-items-center">
-											<ColorCircle text={note.createBy ? note.createBy : note.subject ? note.subject : 'User'} size={40} />
-											<span class="t-6 fs110">{note.createBy ? note.createBy : note.subject ? note.subject : 'User'}</span>
+											<ColorCircle text={note.createBy ? customerName(note.createBy) : note.subject ? note.subject : 'User'} size={40} />
+											<span class="t-6 fs110">{note.createBy ? customerName(note.createBy) : note.subject ? note.subject : 'User'}</span>
 										</div>
 										<div class="text-muted d-flex flex-column justify-content-end align-items-end">
 											<span class="fs70">Post date</span>
@@ -250,7 +252,6 @@
 				</div>
 			{/if}
 			{#if $HelpdeskInterface.states.viewTicket && !isModal && $HelpdeskInterface.states.viewTicketLoaded}
-				{console.log($HelpdeskInterface.objects.ticket)}
 				<Modal bind:open={$HelpdeskInterface.states.viewTicket} title="" kind="crystal" message={true} on:close={() => handleClose('fromView')}>
 					<div slot="subtitle" class="w100">
 						{#if $HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase() != 'resolved'}
@@ -310,8 +311,8 @@
 									<div class="ticket d-flex bg-white b-r ss p-4 flex-column align-items-start w100 gap-2">
 										<div class="d-flex flex-row justify-content-between align-items-center w100 mb-3">
 											<div class="d-flex flex-row gap-2 align-items-center">
-												<ColorCircle text={note.createBy ? note.createBy : note.subject ? note.subject : 'User'} size={40} />
-												<span class="t-6 fs110">{note.createBy ? note.createBy : note.subject ? note.subject : 'User'}</span>
+												<ColorCircle text={note.createBy ? customerName(note.createBy) : note.subject ? note.subject : 'User'} size={40} />
+												<span class="t-6 fs110">{note.createBy ? customerName(note.createBy) : note.subject ? note.subject : 'User'}</span>
 											</div>
 											<div class="text-muted d-flex flex-column justify-content-end align-items-end">
 												<span class="fs70">Post date</span>
