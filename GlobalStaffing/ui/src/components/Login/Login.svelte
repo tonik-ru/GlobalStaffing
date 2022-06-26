@@ -153,7 +153,7 @@
 									size="xl"
 									autoFocus />
 								<Input
-									required="silent"
+									required="ignorePattern"
 									hideErrorMessage
 									type="password"
 									placeholder="Password"

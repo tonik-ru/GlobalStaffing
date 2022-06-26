@@ -18,7 +18,7 @@ export function Validate(parent: string | object) {
 		for (let element of sObj) {
 			let elements = parentWrap.querySelectorAll(element);
 			for (let el of elements) {
-				if (!el.getAttribute('aria-required')) continue;
+				if (!el.getAttribute('aria-required') || el.getAttribute('aria-required') === 'false') continue;
 				let elParent = el.parentElement;
 				let elParentClass;
 
@@ -27,7 +27,7 @@ export function Validate(parent: string | object) {
                     if (el.classList.contains('error')) {
                         valid = false;
                         continue;
-                    } else if (elParentClass.contains('bbInput_i') && !el.getAttribute('aria-disabled') && el.getAttribute('aria-required') == "true") {
+                    } else if (elParentClass.contains('bbInput_i') && !el.getAttribute('aria-disabled')) {
                         // INPUT
                         if (el['value'] == '') {
                             el.classList.add('error');

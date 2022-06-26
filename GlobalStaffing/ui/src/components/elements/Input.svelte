@@ -37,7 +37,7 @@
 	export let onKeyPress = undefined;
 	export let onKeyUp = undefined;
 	export let onKeyDown = undefined;
-	export let required: boolean | string = false; // checks if exist or "silent", "ignorePattern" // silent example: used in password field where user is entering  existing password and required message shouldn't show them password characters limitation error
+	export let required: any = false; // checks if exist or "silent", "ignorePattern" // silent example: used in password field where user is entering  existing password and required message shouldn't show them password characters limitation error
 	export let rejectPattern: RegExp = undefined;
 	export let pattern = undefined;
 	export let hideErrorMessage = undefined;
@@ -696,7 +696,7 @@
 			{pattern}
 			aria-disabled={disabled || undefined}
 			aria-current={isDate ? 'date' : undefined}
-			aria-required={required !== false ? true : false}
+			aria-required={required}
 			aria-valuemax={max || undefined}
 			aria-valuemin={max || undefined}
 			aria-invalid={rejectPatternMatch || undefined}
