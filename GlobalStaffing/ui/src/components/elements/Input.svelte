@@ -462,15 +462,13 @@
 	};
 
 	let acTmr;
-	const handleKepUp = (node) => {
+	const handleKeyUp = (node) => {
 		if (!node) return;
 
-		// if (!onKeyUp && !onKeyDown && !onKeyPress) {
-		// 	if (node.key == 'Enter') {
-		// 		node.stopPropagation();
-		// 		node.preventDefault();
-		// 	}
-		// }
+		if (node.key == 'Escape') {
+			acOpen = false;
+			return;
+		}
 
 		clearTimeout(acTmr);
 		acTmr = setTimeout(() => {
@@ -685,10 +683,10 @@
 			on:input={(type == 'password' || type == 'password-confirm') && required && required != 'silent' && required != 'ignorePattern' ? handlePassTyping : undefined}
 			on:input={type == 'pin' && required && required != 'silent' ? handlePinTyping : undefined}
 			on:input={onInput || undefined}
-			on:keypress={isDate ? (node) => handleDateInputKeyPress(node) : undefined || undefined}
 			on:keypress={handleKeyPress || undefined}
+			on:keypress={isDate ? (node) => handleDateInputKeyPress(node) : undefined || undefined}
 			on:keypress={onKeyPress || undefined}
-			on:keyup={autoComplete.length > 0 ? (node) => handleKepUp(node) : undefined || undefined}
+			on:keyup={autoComplete.length > 0 ? (node) => handleKeyUp(node) : undefined || undefined}
 			on:keyup={onKeyUp || undefined}
 			on:keydown={onKeyDown || undefined}
 			disabled={disabled || undefined}

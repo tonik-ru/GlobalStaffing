@@ -68,7 +68,14 @@
 				</Input>
 			</div>
 			<div class="col-12">
-				<ToggleSwitch label="Skip Recipient" subText="Fast one-time crypto payments " bind:checked={$PaymentsInterface.ui.ignoreRecipient} />
+				<ToggleSwitch
+					label="Skip Recipient"
+					subText="Fast one-time crypto payments "
+					bind:checked={$PaymentsInterface.ui.ignoreRecipient}
+					on:change={() => {
+						$PaymentsInterface.ui.newRecipient = false;
+						$PaymentsInterface.recipient.name = '';
+					}} />
 			</div>
 		{:else if $PaymentsInterface.ui.wizardStep == 2}
 			<!-- NEW RECIPIENT -->
@@ -246,51 +253,100 @@
 						<div class="row g-3">
 							<div class="col-12">
 								<ToggleButton
-									coins
-									label="Coin"
 									required
-									preselectItem={false}
-									items={$publicTokens}
-									itemsConstructor="text:coinCode,value:coinCode"
-									bind:selectedValue={$NewProfile.toCoinCode}
-									on:select={() => payments.availableNetworks($NewProfile.toCoinCode)} />
-							</div>
-							{#if $PaymentsInterface.ui.profileAvailableNetworks.length}
-								<div class="col-12">
-									<ToggleButton
-										label="Preferred Network"
-										items={$PaymentsInterface.ui.profileAvailableNetworks}
-										itemsConstructor="text:title,value:network,sub:network"
-										preselectItem
-										maxShowItems={1}
-										itemSelectedKey="isDefault"
-										moreItemsText="Show more networks"
-										lessItemsText="Show less networks"
-										moreItemsTop
-										ticket
-										bind:selectedValue={$NewProfile.preferredNetwork} />
-								</div>
-							{/if}
-							<div class="col-12">
-								<Input label="Wallet Address" required bind:value={$NewProfile.incomingWallet} />
+									preselectItem={true}
+									items={[
+										{ text: 'Crypto Wallet', value: 1 },
+										{ text: 'Bank Transfer', value: 5 },
+										{ text: 'Bitpay', value: 4 },
+									]}
+									bind:selectedValue={$NewProfile.type} />
 							</div>
 
-							<SectionReveal text="Advanced Options" size="lg" className="mt-2" bind:reveal={$PaymentsInterface.ui.newProfileAdvanced}>
+							{#if $NewProfile.type === 1}
 								<div class="col-12">
-									<Label text="Limit" />
-									<div class="d-flex flex-row gap-1">
-										<Dropdown
-											className="wfc"
-											items={[
-												{ text: 'No Limit', value: 0 },
-												{ text: 'Weekly', value: 1 },
-												{ text: 'Monthly', value: 2 },
-											]}
-											bind:selectedValue={$NewProfile.fiatLimit7Day} />
-										<Input required bind:value={$NewProfile.fiatLimit30Day} />
-									</div>
+									<ToggleButton
+										coins
+										label="Coin *"
+										required
+										preselectItem={false}
+										items={$publicTokens}
+										itemsConstructor="text:coinCode,value:coinCode"
+										bind:selectedValue={$NewProfile.toCoinCode}
+										on:select={() => payments.availableNetworks($NewProfile.toCoinCode)} />
 								</div>
-							</SectionReveal>
+								{#if $PaymentsInterface.ui.profileAvailableNetworks.length}
+									<div class="col-12">
+										<ToggleButton
+											label="Preferred Network *"
+											items={$PaymentsInterface.ui.profileAvailableNetworks}
+											itemsConstructor="text:title,value:network,sub:network"
+											preselectItem
+											maxShowItems={1}
+											itemSelectedKey="isDefault"
+											moreItemsText="Show more networks"
+											lessItemsText="Show less networks"
+											moreItemsTop
+											ticket
+											bind:selectedValue={$NewProfile.preferredNetwork} />
+									</div>
+								{/if}
+								<div class="col-12">
+									<Input label="Wallet Address *" required bind:value={$NewProfile.incomingWallet} />
+								</div>
+								<div class="col-12">
+									<Input label="Name" bind:value={$NewProfile.name} />
+								</div>
+
+								{#if !$PaymentsInterface.ui.ignoreRecipient}
+									<SectionReveal text="Advanced Options" size="lg" className="mt-3" bind:reveal={$PaymentsInterface.ui.newProfileAdvanced}>
+										<div class="row g-3">
+											<div class="col-12">
+												<Input label="Description" bind:value={$NewProfile.description} />
+											</div>
+											<div class="col-12">
+												<Label text="Limit" />
+												<div class="d-flex flex-row gap-1">
+													<Dropdown
+														className={$PaymentsInterface.ui.profileLimitType === 0 ? '' : 'w25 mw35'}
+														items={[
+															{ text: 'No Limit', value: 0 },
+															{ text: 'Weekly', value: 1 },
+															{ text: 'Monthly', value: 2 },
+														]}
+														bind:selectedValue={$PaymentsInterface.ui.profileLimitType} />
+
+													{#if $PaymentsInterface.ui.profileLimitType == 1}
+														<Input bind:value={$NewProfile.fiatLimit7Day} format="currency" className="flex-1" autoFocus />
+													{:else if $PaymentsInterface.ui.profileLimitType == 2}
+														<Input bind:value={$NewProfile.fiatLimit30Day} format="currency" className="flex-1" autoFocus />
+													{/if}
+												</div>
+											</div>
+
+											<div class="col-12">
+												<Dropdown
+													label="Anonymous"
+													items={[
+														{ text: 'Off', value: 0 },
+														{ text: 'Exchange', value: 1 },
+														{ text: 'Monero', value: 2 },
+													]}
+													bind:selectedValue={$NewProfile.Anonymous} />
+											</div>
+
+											<div class="col-6">
+												<Label text="Split Transfers" />
+												<Input bind:value={$NewProfile.exchangeSplit} />
+											</div>
+											<div class="col-6">
+												<Label text="Split Delay (seconds)" />
+												<Input bind:value={$NewProfile.exchangeDelay} />
+											</div>
+										</div>
+									</SectionReveal>
+								{/if}
+							{/if}
 						</div>
 					{:else}
 						<Label text="Destination address" />
@@ -300,10 +356,10 @@
 								<Ticket value={profile.id} selectable group={$PaymentsInterface.recipient.id} bind:groupSelectedValue={$PaymentsInterface.profile.id}>
 									<div class="d-flex gap-2 align-items-center">
 										<SvgIcon coinCode={profile.toCoinCode} showCoinCode={false} size={30} />
-										<div>
+										<div class="overflow-h">
 											<span class="db fs70 lh-1 text-muted">{profile.toCoinCode} Wallet</span>
-											<span class="db fs110 lh-1 mb-1">{profile.name}</span>
-											<span class="db fs85 lh-1">{profile.toAddress}</span>
+											<span class="db fs110 lh-1 mb-1 text-break">{profile.name}</span>
+											<span class="db fs85 lh-1 nowrap">{profile.toAddress}</span>
 										</div>
 									</div>
 								</Ticket>

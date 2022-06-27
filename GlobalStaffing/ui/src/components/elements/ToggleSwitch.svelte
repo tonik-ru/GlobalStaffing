@@ -32,6 +32,7 @@
 			value = 0;
 			dispatch('uncheck');
 		}
+		dispatch('change');
 	};
 	// onDestroy(() => {
 	// 	value = false;

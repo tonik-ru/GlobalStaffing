@@ -71,7 +71,7 @@ Public Class restProfiles
             If ActiveCustomer.HasPublicInvoice Then
                 If P.publicAddressID = 0 Then errors.Add(New DataItem With {.ID = "cboPublicAddress", .Value = "Public Recipient is required"})
             End If
-            If P.toCoinCode Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "To Coin is required"})
+            If P.toCoinCode = "" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "To Coin is required"})
 
             If P.segment = ProfileViewFull.eSegment.Bank Then
                 If P.withdrawAppID = 0 Then errors.Add(New DataItem With {.ID = "cboWithdrawApp", .Value = "Withdraw Bank is required"})

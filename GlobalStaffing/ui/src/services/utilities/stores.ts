@@ -103,7 +103,7 @@ class MultiStoreObject {
 	set: Array<StoreObjectData> = [];
 }
 export class UpdateStore extends StoreObject {
-	update = () => {
+	update = async () => {
 		if (this.store != undefined) {
 			this.store.update((value) => {
 				if (this.object) {

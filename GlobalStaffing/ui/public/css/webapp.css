@@ -62,10 +62,11 @@ a.bbLink:hover, span.bbLink:hover {text-decoration: underline;}
 .overflow-h { overflow: hidden; }
 .overflow-x-h { overflow-x: hidden; }
 .overflow-a { overflow: auto; }
-.overflow-ya { overflow: visible; overflow-y: auto; }
+.overflow-y-a { overflow: visible; overflow-y: auto; }
 .overflow-v { overflow: visible; }
 .overflow-s { overflow: scroll; }
-.overflow-ys { overflow: visible; overflow-y: scroll; }
+.overflow-y-s { overflow: visible; overflow-y: scroll; }
+.overflow-y-h { overflow-y: hidden; overflow-y: hidden; }
 .f_scroll { overflow-y: auto; }
 
 /* positions and alignments */
