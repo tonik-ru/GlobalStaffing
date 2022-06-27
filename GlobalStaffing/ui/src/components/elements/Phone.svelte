@@ -20,6 +20,8 @@
 		phoneNumber = '',
 		selectedValue = '',
 		size = 'lg',
+		codePlaceholder = 'Code',
+		placeholder = 'Phone Number',
 		disabled = false,
 		hideCountryCode = false;
 
@@ -61,7 +63,7 @@
 				items={countries}
 				{size}
 				required
-				placeholder={_.GetLabel('choose')}
+				placeholder={codePlaceholder}
 				elementClass="br-h btr0 bbr0"
 				className="codesDD"
 				flags
@@ -79,6 +81,7 @@
 			pattern={Regex.Phone()}
 			className="flex-1"
 			{required}
+			{placeholder}
 			onInput={() => handleInput()}
 			componentClass="phDDIn {!hideCountryCode ? 'bl-h btl0 bbl0' : ''}"
 			{size}

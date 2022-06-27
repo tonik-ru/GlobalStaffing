@@ -324,12 +324,16 @@ export class Payments {
                     } else if (activeStep == 2) {
                         _PaymentsInterface.transactionInput.direction = 2; // force default to "receiving amount" in Pay someone case
                         if (_PaymentsInterface.ui.newRecipient) {
-                            await this.recipientSave();
-                            _PaymentsInterface.ui.newProfile = true;
-                            keepStep = true;
+                            let saveRecipient = await this.recipientSave();
+                            if (saveRecipient === undefined) { 
+                                proceed = false;
+                            } else {
+                                _PaymentsInterface.ui.newProfile = true;
+                                keepStep = true;
+                            }
                         } else if (_PaymentsInterface.ui.newProfile) {
-                            await this.profileSave(_PaymentsInterface.recipient);
-                            proceed = true;
+                            let saveProfile = await this.profileSave(_PaymentsInterface.recipient);
+                            proceed = saveProfile === undefined ? false :true;
                         } else {
                             await this.getProfile();
                             await this.wizardPayAccountsSetup();
@@ -680,10 +684,11 @@ export class Payments {
             _NewRecipient.company = _NewRecipient.name;
         }
         let response = await fetch.POSTJSON("recipientSave", _NewRecipient);
+        let res = undefined;
         if (response.ok) {
-            let res = await response.json();
-            console.log(res); 
+            res = await response.json();
         }
+        return res;
     }
 
     profilesGet = async (passObj?) => {
@@ -722,11 +727,13 @@ export class Payments {
         }
         _NewProfile.addressID = recipient ? recipient.id : 0
 
-        let response = await fetch.POSTJSON("saveProfile", {data:_NewProfile});
+        let response = await fetch.POSTJSON("saveProfile", { data: _NewProfile });
+        let res = undefined;
         if (response.ok) {
-            let res = await response.json();
+            res = await response.json();
             console.log(res); 
         }
+        return res;
     }
 
     availableNetworks = async (coinCode) => {
