@@ -12,17 +12,31 @@ const updateStore = new UpdateStore;
 const multiUpdateStore = new MultiUpdateStore;
 const modal = new ModalCreate;
 
+const formatDate = date => {
+    if (typeof date === 'string') date = new Date(date);
+    return date.getMonth() + 1 + '/' + date.getDate() + '/' + date.getFullYear();
+}
+
+
 const TransactionsMethods = {
     ui: {
         cboType: '',
         txtFromDate: '',
         txtToDate: '',
+        minTxtFromDate: '',
+        maxTxtFromDate: formatDate(new Date()),
+        minTxtToDate: '',
+        maxTxtToDate: formatDate(new Date()),
         txtID: '',
         cboProfile: '',
         cboStatus: '',
         cboInvoice: '',
         txtScheduleFromDate: '',
         txtScheduleToDate: '',
+        minTxtScheduleFromDate: '',
+        maxTxtScheduleFromDate: formatDate(new Date()),
+        minTxtScheduleToDate: '',
+        maxTxtScheduleToDate: formatDate(new Date()),
         choScheduleProfile: '',
         cboQBStatus: 0,
         txtIDMobile: '',
@@ -140,11 +154,6 @@ Exchange = 5
 DebitCard = 6
 InternalUse = 7
 */
-
-const formatDate = date => {
-    return date.getMonth() + 1 + '/' + date.getDate() + '/' + date.getFullYear();
-}
-
 export class Transactions {
     initData = async () => {
         const _TransactionsInterface = get(TransactionsInterface);
@@ -184,15 +193,7 @@ export class Transactions {
                 }
             }
         }
-        
-        const today = new Date();
-        const date = new Date();
-        date.setDate(date.getDate() - 30);
-        _TransactionsInterface.ui.txtFromDate = formatDate(date);
-        _TransactionsInterface.ui.txtToDate = formatDate(today);
-        _TransactionsInterface.ui.txtScheduleFromDate = formatDate(date);
-        _TransactionsInterface.ui.txtScheduleToDate = formatDate(today);
-    
+            
         updateStore.store = TransactionsInterface;
         updateStore.value = _TransactionsInterface;
         updateStore.update();
@@ -212,38 +213,14 @@ export class Transactions {
 
     onDateChange = type => {
         const _TransactionsInterface = get(TransactionsInterface);
-        const today = new Date();
         if (type === 1) {
-            if (new Date(_TransactionsInterface.ui.txtFromDate) > today) {
-                _TransactionsInterface.ui.txtFromDate = formatDate(today);
-            }
-            if (new Date(_TransactionsInterface.ui.txtFromDate) > new Date(_TransactionsInterface.ui.txtToDate)) {
-                _TransactionsInterface.ui.txtFromDate = _TransactionsInterface.ui.txtToDate;
-            }
-        }
-        if (type === 2) {
-            if (new Date(_TransactionsInterface.ui.txtToDate) > today) {
-                _TransactionsInterface.ui.txtToDate = formatDate(today);
-            }
-            if (new Date(_TransactionsInterface.ui.txtToDate) < new Date(_TransactionsInterface.ui.txtFromDate)) {
-                _TransactionsInterface.ui.txtToDate = _TransactionsInterface.ui.txtFromDate;
-            }
-        }
-        if (type === 3) {
-            if (new Date(_TransactionsInterface.ui.txtScheduleFromDate) > today) {
-                _TransactionsInterface.ui.txtScheduleFromDate = formatDate(today);
-            }
-            if (new Date(_TransactionsInterface.ui.txtScheduleFromDate) > new Date(_TransactionsInterface.ui.txtScheduleToDate)) {
-                _TransactionsInterface.ui.txtScheduleFromDate = _TransactionsInterface.ui.txtScheduleToDate;
-            }
-        }
-        if (type === 4) {
-            if (new Date(_TransactionsInterface.ui.txtScheduleToDate) > today) {
-                _TransactionsInterface.ui.txtScheduleToDate = formatDate(today);
-            }
-            if (new Date(_TransactionsInterface.ui.txtScheduleToDate) < new Date(_TransactionsInterface.ui.txtScheduleFromDate)) {
-                _TransactionsInterface.ui.txtScheduleToDate = _TransactionsInterface.ui.txtScheduleFromDate;
-            }
+            _TransactionsInterface.ui.minTxtToDate = _TransactionsInterface.ui.txtFromDate;
+        } else if (type === 2) {
+            _TransactionsInterface.ui.maxTxtFromDate = _TransactionsInterface.ui.txtToDate;
+        } else if (type === 3) {
+            _TransactionsInterface.ui.minTxtScheduleToDate = _TransactionsInterface.ui.txtScheduleFromDate;
+        } else if (type === 4) {
+            _TransactionsInterface.ui.maxTxtScheduleFromDate = _TransactionsInterface.ui.txtScheduleToDate;
         }
         updateStore.store = TransactionsInterface;
         updateStore.value = _TransactionsInterface;

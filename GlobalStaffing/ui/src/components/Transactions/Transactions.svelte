@@ -100,6 +100,8 @@
 										label={_.GetLabel('From')}
 										autocomplete="off"
 										placeholder={_.GetLabel('pFromDate')}
+										min={$TransactionsInterface.ui.minTxtScheduleFromDate}
+										max={$TransactionsInterface.ui.maxTxtScheduleFromDate}
 										bind:value={$TransactionsInterface.ui.txtScheduleFromDate}
 										onInput={() => core.onDateChange(3)} />
 								</div>
@@ -113,6 +115,8 @@
 										label={_.GetLabel('To')}
 										autocomplete="off"
 										placeholder={_.GetLabel('pToDate')}
+										min={$TransactionsInterface.ui.minTxtScheduleToDate}
+										max={$TransactionsInterface.ui.maxTxtScheduleToDate}
 										bind:value={$TransactionsInterface.ui.txtScheduleToDate}
 										onInput={() => core.onDateChange(4)} />
 								</div>
@@ -220,6 +224,8 @@
 										label={_.GetLabel('From')}
 										autocomplete="off"
 										placeholder={_.GetLabel('pFromDate')}
+										min={$TransactionsInterface.ui.minTxtFromDate}
+										max={$TransactionsInterface.ui.maxTxtFromDate}
 										bind:value={$TransactionsInterface.ui.txtFromDate}
 										onInput={() => core.onDateChange(1)} />
 								</div>
@@ -232,6 +238,8 @@
 										label={_.GetLabel('To')}
 										autocomplete="off"
 										placeholder={_.GetLabel('pToDate')}
+										min={$TransactionsInterface.ui.minTxtToDate}
+										max={$TransactionsInterface.ui.maxTxtToDate}
 										bind:value={$TransactionsInterface.ui.txtToDate}
 										onInput={() => core.onDateChange(2)} />
 								</div>
