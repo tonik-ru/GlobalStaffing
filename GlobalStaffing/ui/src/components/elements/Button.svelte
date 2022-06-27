@@ -4,6 +4,8 @@
 	import { createEventDispatcher, onMount } from 'svelte';
 
 	export let text: any = '';
+	export let textAlign = 'center'; // left, center
+	export let sub: any = '';
 	export let disabled: boolean = false;
 	export let onClick: any = [];
 	export let postURL: string = ''; // API URL where to submit serialized string after validating included form elements // checks automatically
@@ -198,7 +200,7 @@
 </script>
 
 <button
-	class="btn btn-{kind}{size != '' ? ' btn-' + size : ''}{className != '' ? ' ' + className : ''}{text == '' ? ' iconOnly' : ''}"
+	class="btn btn-{kind}{size != '' ? ' btn-' + size : ''}{className != '' ? ' ' + className : ''}{text == '' ? ' iconOnly' : ''} {textAlign != 'center' ? 'justify-content-between' : ''}"
 	class:disabled
 	on:click|preventDefault={!validate ? onClick : handleValidateOnClick}
 	on:click|preventDefault={postFunction}
@@ -214,7 +216,14 @@
 			{iconAlign}
 			className="{iconSize != 'sm' ? '' : 'button-' + size}{text == '' ? ' iconOnly' : ''} {iconClass}" />
 	{/if}
-	{#if icon == '' || ((icon != '' || coinCode != '') && iconOnly == undefined)}{text}{/if}
+	{#if icon == '' || ((icon != '' || coinCode != '') && iconOnly == undefined)}
+		<span class="d-flex flex-column {textAlign == 'center' ? 'justify-content-center align-items-center' : 'justify-content-start align-items-start'} lh-1">
+			{text}
+			{#if sub}
+				<span class="fs80 lh-1">{sub}</span>
+			{/if}
+		</span>
+	{/if}
 	{#if (icon != '' || coinCode != '') && iconAlign == 'right'}
 		<SvgIcon
 			{icon}

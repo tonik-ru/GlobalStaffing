@@ -253,8 +253,10 @@
 								<Button
 									kind="default round"
 									text="Add Bank Information"
+									sub="Optional"
 									size="md"
-									className="justify-content-between w50 px-3 py-2"
+									className="w55 px-4 py-2"
+									textAlign="left"
 									icon="add-plus"
 									iconAlign="right"
 									onClick={() => ($PaymentsInterface.ui.newRecipientBank = !$PaymentsInterface.ui.newRecipientBank)} />
@@ -265,8 +267,10 @@
 								<Button
 									kind="default round"
 									text="Add Accounting Information"
+									sub="Optional"
 									size="md"
-									className="justify-content-between w50 px-3 py-2"
+									className="w55 px-4 py-2"
+									textAlign="left"
 									icon="add-plus"
 									iconAlign="right"
 									onClick={() => ($PaymentsInterface.ui.newRecipientAccounting = !$PaymentsInterface.ui.newRecipientAccounting)} />
