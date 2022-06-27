@@ -589,7 +589,7 @@ Public MustInherit Class HandlerBase
     End Function
 
     Protected Async Function FindFromWalletAsync(t As Transaction) As Task(Of CustomerAccount)
-        Dim reservePool = Await ReservePoolMgr.ReservePoolAsync(Customer.ReserveID, t.fromCoinCode, If(t.fromNetwork, t.Network)).ConfigureAwait(False)
+        Dim reservePool = Await ReservePoolMgr.ReservePoolAsync(Customer.ReserveID, t.fromCoinCode, t.fromNetwork).ConfigureAwait(False)
         Dim w = reservePool.Wallets.Where(Function(x) x.address.ToLower() = t.fromAddress.ToLower()).FirstOrDefault()
         If w Is Nothing AndAlso t.fromNetwork = CryptoCoin.NetworkWyre Then
             Dim acc = Await FindWalletFromWyre(t).ConfigureAwait(False)
@@ -687,7 +687,7 @@ Public MustInherit Class HandlerBase
             End If
             ret.fromCoin = fromCoin
 
-            Dim isSameReservePool = True
+            Dim sameReservePool = True
 
             If toCoin Is Nothing Then
                 Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress, T.toCoinCode).ConfigureAwait(False)
@@ -701,7 +701,7 @@ Public MustInherit Class HandlerBase
                     End If
 
                     Dim toCustomer = Await customerService.GetById(wal.CustomerID).ConfigureAwait(False)
-                    isSameReservePool = (ReservePoolMgr.IsWyreReserveNeeded(Wfrom.App) = ReservePoolMgr.IsWyreReserveNeeded(toCustomer))
+                    sameReservePool = (ReservePoolMgr.IsWyreReserveNeeded(Wfrom.App) = ReservePoolMgr.IsWyreReserveNeeded(toCustomer))
                 Else
                     toCoin = Coins.FindCoin(T.toCoinCode, T.Network)
                     If toCoin Is Nothing Then
@@ -709,12 +709,6 @@ Public MustInherit Class HandlerBase
                     End If
                 End If
             End If
-
-            'for consolidation we use direct WYRE transaction, like ETH does. network will be WYRE
-            'but for user transactions force TokensExchange
-            Dim isSameCoinTransfer = (T.fromCoinCode = T.toCoinCode AndAlso T.fromNetwork = T.Network) OrElse (toCoin.CoinCode.ToLower = fromCoin.bbCoinCode.ToLower)
-            Dim forceExchange = (Wfrom.Provider = eNetworkProvider.Wyre AndAlso Not T.type = eTransactionType.Consolidation _
-                AndAlso (Not isSameCoinTransfer Or Not isSameReservePool))
 
             ret.toCoin = toCoin
             If Anonymous = eAnonymousType.None Then
@@ -735,7 +729,7 @@ Public MustInherit Class HandlerBase
                 ret.Path = eTransactionPath.InvestingDeposit
             ElseIf Wfrom.IsWalletSource AndAlso (Wto Is Nothing OrElse Wto.IsWalletSource) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso
                 toCoin.Network.ToLower <> "sol" AndAlso
-                ((fromCoin.isbbEthBlockchain AndAlso toCoin.bbCoinCode.ToLower = fromCoin.CoinCode.ToLower) OrElse (Not isSameReservePool AndAlso fromCoin.isbbEthBlockchain() AndAlso fromCoin.CoinCode.ToLower() = toCoin.CoinCode.ToLower())) AndAlso
+                ((fromCoin.isbbEthBlockchain AndAlso toCoin.bbCoinCode.ToLower = fromCoin.CoinCode.ToLower) OrElse (Not sameReservePool AndAlso fromCoin.isbbEthBlockchain() AndAlso fromCoin.CoinCode.ToLower() = toCoin.CoinCode.ToLower())) AndAlso
                 Anonymous = eAnonymousType.None AndAlso
                 P.exchangeSplit <= 1 AndAlso
                 P.Type = eDestinationProfileType.Wallet Then
