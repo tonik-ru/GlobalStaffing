@@ -43,7 +43,7 @@
 			<div class="d-flex i-vc justify-content-center gap-3">
 				<SvgIcon icon="/app/bill-animated" size={80} />
 				<div>
-					<h5>{$PaymentsInterface.ui.wizardTitle}</h5>
+					<h5 class="p0 m0">{$PaymentsInterface.ui.wizardTitle}</h5>
 					{#if $PaymentsInterface.ui.wizardSubtitle}
 						<span>{$PaymentsInterface.ui.wizardSubtitle}</span>
 					{/if}
@@ -92,7 +92,7 @@
 						{:else if $PaymentsInterface.ui.newProfile}
 							New Destination
 						{:else}
-							Destination
+							Select Destination
 						{/if}
 					</h6>
 				{/if}

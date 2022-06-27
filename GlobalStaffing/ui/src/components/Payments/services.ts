@@ -104,7 +104,8 @@ const PaymentsMethods = {
     recipient: {
         name: "",
         id: -1,
-        data: undefined
+        data: undefined,
+        associatedProfiles : []
     },
     profile: {
         data: undefined,
@@ -208,13 +209,19 @@ export class Payments {
         }
         const _PaymentsInterface = get(PaymentsInterface);
         const wizardType = _PaymentsInterface.ui.wizardType;
+        const paymentMethods = clone(PaymentsMethods)
+        
+        // reset on switch
+        _PaymentsInterface.transactionInput = paymentMethods.transactionInput;
 
         // HANDLE TYPE REQUIREMENTS
         await this.wizardAccounts();
+
         if (wizardType == 0) {
             _PaymentsInterface.ui.wizardTitle = "Transfer";
         } else if (wizardType == 1) {
             _PaymentsInterface.ui.wizardTitle = "Pay Someone";
+            _PaymentsInterface.ui.wizardSubtitle = "";
             let recipients = await this.recipientsGet();
             _PaymentsInterface.objects.recipients = recipients.recipients ? recipients.recipients : recipients;
         }
@@ -236,9 +243,7 @@ export class Payments {
         let proceed = true;
         let keepStep = false;
         let estimate = _PaymentsInterface.objects.transactionSettings.transferEstimate 
-        
-        
-  
+
         if (next) {
             switch (wizardType) {
                 case 0:
@@ -290,7 +295,9 @@ export class Payments {
                     // PAY SOMEONE
                     if (activeStep == 1) {
                         _PaymentsInterface.ui.wizardTitle = "Pay";
-                        _PaymentsInterface.ui.wizardSubtitle = "Pay";
+                        if (_PaymentsInterface.recipient.name) {
+                            _PaymentsInterface.ui.wizardSubtitle = _PaymentsInterface.recipient.name;
+                        }
                         _PaymentsInterface.profile.id = undefined;
                         _PaymentsInterface.profile.data = undefined;
                         _PaymentsInterface.ui.newProfile = false;
@@ -301,6 +308,7 @@ export class Payments {
                         if (_PaymentsInterface.ui.ignoreRecipient) {
                             _PaymentsInterface.ui.newProfile = true;
                             _PaymentsInterface.ui.newRecipient = false;
+                            _PaymentsInterface.ui.wizardTitle = "Quick Pay";
                             
                         } else {
                             let passObj = {
@@ -311,11 +319,16 @@ export class Payments {
                             let recipientDetails = await this.recipientsGet(passObj);
                             recipientDetails.recipients = [];
                             let profiles = await this.profilesGet();
-                            let recipientAssociatedProfiles = Array.isArray(profiles) && profiles.length ? profiles.filter(i => i.addressID == _PaymentsInterface.recipient.id) : [];
+                            _PaymentsInterface.recipient.associatedProfiles = Array.isArray(profiles) && profiles.length ? profiles.filter(i => i.addressID == _PaymentsInterface.recipient.id) : [];
+                            
+                            if (!_PaymentsInterface.recipient.associatedProfiles.length) {
+                                _PaymentsInterface.ui.newProfile = true;
+                            }
+
                             multiUpdateStore.store = PaymentsInterface;
                             multiUpdateStore.set = [
                                 { object: "recipient.data", value: recipientDetails },
-                                { object: "objects.profiles", value: recipientAssociatedProfiles }
+                                { object: "objects.profiles", value: _PaymentsInterface.recipient.associatedProfiles }
                             ];
                             multiUpdateStore.update();
                         }
@@ -323,6 +336,7 @@ export class Payments {
 
                     } else if (activeStep == 2) {
                         _PaymentsInterface.transactionInput.direction = 2; // force default to "receiving amount" in Pay someone case
+
                         if (_PaymentsInterface.ui.newRecipient) {
                             let saveRecipient = await this.recipientSave();
                             if (saveRecipient === undefined) { 
@@ -381,24 +395,29 @@ export class Payments {
                 case 1: {
                     if (activeStep == 1) {
                         _PaymentsInterface.ui.wizardTitle = "Pay Someone";
+                        _PaymentsInterface.ui.wizardSubtitle = "";
                         _PaymentsInterface.profile.id = undefined;
                         _PaymentsInterface.profile.data = undefined;
                         _PaymentsInterface.ui.newProfile = false;
                         _PaymentsInterface.ui.newRecipientBank = false;
                         _PaymentsInterface.ui.newRecipientAccounting = false;
                     } else if (activeStep == 2) {
+                        _PaymentsInterface.ui.wizardTitle = "Pay Someone";
+                        _PaymentsInterface.ui.wizardSubtitle = "";
                         if (_PaymentsInterface.ui.newProfile) {
+                            // GOES BACK TO PROFILE SELECT // if new profile screen
                             _PaymentsInterface.ui.newProfile = false;
                             _PaymentsInterface.ui.newProfileAdvanced = false;
                             _PaymentsInterface.ui.profileAvailableNetworks = [];
                             updateStore.store = NewProfile;
                             updateStore.value = clone(newProfileMethod);
                             await updateStore.update();
-                            if (!_PaymentsInterface.ui.ignoreRecipient) {
+                            if (!_PaymentsInterface.ui.ignoreRecipient && _PaymentsInterface.recipient.associatedProfiles.length) {
                                 keepStep = true;
                             }
                         } else {
                             _PaymentsInterface.ui.wizardTitle = "Pay Someone";
+                            _PaymentsInterface.ui.wizardSubtitle = "";
                         }
                     } else if (activeStep == 3) {
                     } else if (activeStep == 4) {

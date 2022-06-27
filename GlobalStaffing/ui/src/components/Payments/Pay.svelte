@@ -381,7 +381,7 @@
 							{/if}
 						</div>
 					{:else}
-						<Label text="Destination address" />
+						<Label text="Stored recipient's destinations" />
 						<!-- on:destroy={() => payments.getProfile()} -->
 						<TicketsGroup group={$PaymentsInterface.recipient.id} bind:value={$PaymentsInterface.profile.id} className="d-flex flex-column gap-2">
 							{#each $PaymentsInterface.objects.profiles as profile}
@@ -389,7 +389,10 @@
 									<div class="d-flex gap-2 align-items-center">
 										<SvgIcon coinCode={profile.toCoinCode} showCoinCode={false} size={30} />
 										<div class="overflow-h">
-											<span class="db fs70 lh-1 text-muted">{profile.toCoinCode} Wallet</span>
+											<span class="db fs70 lh-1 text-muted">
+												{profile.toCoinCode} Wallet
+												{#if profile.preferredNetwork}({profile.preferredNetwork} network){/if}
+											</span>
 											<span class="db fs110 lh-1 mb-1 text-break">{profile.name}</span>
 											<span class="db fs85 lh-1 nowrap">{profile.toAddress}</span>
 										</div>
