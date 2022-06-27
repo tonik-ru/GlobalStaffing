@@ -95,6 +95,7 @@
 
 	// checks on cycle update if component was in error state (cases where binded to data object updates it runs a new cycle on all binded components)
 	let hadErrorState = false;
+	let picker;
 	beforeUpdate(() => {
 		if (ref && ref.classList.contains('error')) {
 			hadErrorState = true;
@@ -143,9 +144,11 @@
 					if (_startDate && !_startDate.startsWith('000') && _maxYear < currentYear) {
 						_startDate = _today.getMonth() + 1 + '/' + _today.getDate() + '/' + _maxYear;
 					}
-					new litepicker({
+					picker = new litepicker({
 						element: document.querySelector('#' + id),
 						format: 'MM/DD/YYYY',
+						minDate: min || undefined,
+						maxDate: max || undefined,
 						plugins: ['mobilefriendly'],
 						startDate: _startDate ? (_startDate ? _startDate : _today) : '',
 						allowRepick: true,
@@ -313,6 +316,14 @@
 
 	$: if (autoComplete.length) {
 		initAutoComplete();
+	}
+
+	$: if (min && picker) {
+		picker.setOptions({ minDate: min });
+	}
+
+	$: if (max && picker) {
+		picker.setOptions({ maxDate: max });
 	}
 
 	onDestroy(() => {
