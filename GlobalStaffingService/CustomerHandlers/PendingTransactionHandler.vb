@@ -3887,6 +3887,11 @@ Public Class PendingTransactionHandler
             Dim fromW = Await WalletPoolMgr.bbWallet(fromAddress, coin.CoinCode).ConfigureAwait(False)
             If fromW IsNot Nothing Then
                 Return Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(fromW.BBaddress, coin).ConfigureAwait(False)
+            Else
+                Dim W = Wallets.FirstOrDefault(Function(x) x.address.ToLower = fromAddress.ToLower AndAlso x.bbCoinCode.ToLower = coin.CoinCode.ToLower)
+                If W IsNot Nothing Then
+                    Return Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.bbAddress, coin).ConfigureAwait(False)
+                End If
             End If
         End If
         Return Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(fromAddress, coin).ConfigureAwait(False)
