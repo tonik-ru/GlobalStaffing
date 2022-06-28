@@ -543,7 +543,6 @@
     <Content Include="src\components\Login\KYC.svelte" />
     <Content Include="src\components\Login\Login.svelte" />
     <Content Include="src\components\Login\Register.svelte" />
-    <Content Include="src\components\Master.svelte" />
     <Content Include="src\components\MissingData.svelte" />
     <Content Include="src\components\modals\AuthCheck.svelte" />
     <Content Include="src\components\modals\Empty.svelte" />
