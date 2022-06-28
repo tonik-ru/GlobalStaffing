@@ -103,6 +103,17 @@ Public Class restReports
             output.Add(R)
         End If
 
+        If P.AllowNftAssets OrElse U.SuperUser Then
+            Dim R = New Report With {.id = 6, .name = "NFT Income"}
+            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1)})
+            R.creterias.Add(New ReportCriteria With {.id = 2, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
+            R.creterias.Add(New ReportCriteria With {.id = 3, .name = "Client Name", .dataType = ReportCriteria.eCriteriaDataType.Text, .value = "", .required = False})
+
+            R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
+
+            output.Add(R)
+        End If
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
@@ -256,6 +267,7 @@ Public Class restReports
                 Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
                 Dim clientName = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
 
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
                 If fromDt <> "" Then params.Add(New SqlParameter("@fromDt", fromDt))
                 If toDt <> "" Then params.Add(New SqlParameter("@toDt", toDt))
                 If clientName <> "" Then params.Add(New SqlParameter("@clientName", clientName))
@@ -263,6 +275,20 @@ Public Class restReports
                 breakdownList.Add(dt.Select())
                 groupCols.Add("Client")
                 aggregateCols.Add("Units")
+
+            Case 6 'NFT Income
+                Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
+                Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
+                Dim clientName = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
+
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                If fromDt <> "" Then params.Add(New SqlParameter("@fromDt", fromDt))
+                If toDt <> "" Then params.Add(New SqlParameter("@toDt", toDt))
+                If clientName <> "" Then params.Add(New SqlParameter("@clientName", clientName))
+                Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportNFTIncome", params.ToArray)
+                breakdownList.Add(dt.Select())
+                groupCols.AddRange(New String() {"Client", "NFT", "Location"})
+                aggregateCols.AddRange(New String() {"Hosting", "Management", "Credits", "Coupons", "Total Income", "Total Paid"})
         End Select
 
 

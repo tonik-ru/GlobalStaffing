@@ -209,7 +209,7 @@ Public Class restProfiles
             DT = SessionBasket.Profiles
             Dim rows As DataRow() = DT.Select("id=" & P.id)
             If rows.Count > 0 Then
-                params.Add(New SqlParameter("@versionStamp", rows(0).Item("timeStamp")))
+                params.Add(New SqlParameter("@versionStamp", Common.ConvertLong(rows(0).Item("timeStamp"))))
             Else
                 params.Add(New SqlParameter("@versionStamp", DBNull.Value))
             End If
