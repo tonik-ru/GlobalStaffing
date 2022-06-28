@@ -71,16 +71,6 @@
 					</div>
 				</div>
 				<div class=" d-flex align-items-end justify-content-end gap-1" style="min-width:210px">
-					<!-- <Dropdown
-						className="wfc"
-						bind:selectedValue={$ReportsInterface.reports.generateType}
-						items={[
-							{ text: 'CSV', value: 3 },
-							{ text: 'PDF', value: 2 },
-							{ text: 'Tab', value: 4 },
-							{ text: 'Raw Data', value: 1 },
-							{ text: 'Excel', value: 5 },
-						]} /> -->
 					<Button text="Generate" size="lg" className={$device.desktop ? '' : 'flex-1'} validate="bbReport" on:submit={() => core.generate()} />
 				</div>
 			</div>

@@ -68,6 +68,8 @@
     <Content Include="src\components\elements\GridView\GridRow.svelte" />
     <Content Include="src\components\elements\GridView\GridView.svelte" />
     <Content Include="src\components\elements\ImageGallery.svelte" />
+    <Content Include="src\components\elements\Pie.svelte" />
+    <Content Include="src\components\elements\PieMinimal.svelte" />
     <Content Include="src\components\elements\Tags.svelte" />
     <Content Include="src\components\elements\TicketsGroup.svelte" />
     <Content Include="src\components\elements\VirtualList.svelte" />

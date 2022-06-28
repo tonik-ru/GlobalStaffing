@@ -47,6 +47,8 @@ import GridView from './../components/elements/GridView/GridView.svelte';
 
 import Charts from './../components/elements/Charts.svelte';
 import ChartsMinimal from './../components/elements/ChartsMinimal.svelte';
+import Pie from './../components/elements/Pie.svelte';
+import PieMinimal from './../components/elements/PieMinimal.svelte';
 
 import ImageGallery from './../components/elements/ImageGallery.svelte';
 // HELPERS
@@ -101,6 +103,8 @@ export {
 	SectionReveal,
 	Charts,
 	ChartsMinimal,
+	Pie,
+	PieMinimal,
 	ColorCircle,
 	Tags,
 	AuthCheck,

@@ -123,6 +123,26 @@ export const removeItemFromArray = (array, item) => {
 	return array.filter((f) => f !== item);
 };
 
+export const fastCompare = (a, b) => {
+		var lookup = {};
+		let equals = true;
+		for (var j in b) {
+			lookup[b[j]] = b[j];
+		}
+
+		if (a.length != b.length) return false;
+
+		for (var i in a) {
+			if (typeof lookup[a[i]] != 'undefined') {
+			} else {
+				equals = false;
+			}
+			break;
+		}
+
+		return equals;
+	};
+
 let hcTmr;
 interface hcOptions {
 	disabled?: boolean;

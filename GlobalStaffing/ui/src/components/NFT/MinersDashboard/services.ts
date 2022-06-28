@@ -7,6 +7,7 @@ import { getAccounts } from '../../Dashboard/services';
 import Papa from 'papaparse'
 
 import { ModalCreate } from '../../modals/modalHandler';
+import { resolve } from '@sentry/utils';
 
 const updateStore = new UpdateStore;
 const multiUpdateStore = new MultiUpdateStore;
@@ -1051,14 +1052,15 @@ const DashboardMethods= {
             State: undefined,
             Country: undefined
         },
-        response: undefined
+        response: undefined,
+        selectedLocation: undefined
     },
     getNFTLocationHeatmap: {
         payLoad: {
             locationID: undefined,
             fromDt: "6/2/2022",
             toDt: "6/18/2022",
-            reportID: 2 // 1-hashrate / 2-uptime / 3-interruptions / 4-tickets
+            reportID: 1 // 1-hashrate / 2-uptime / 3-interruptions / 4-tickets
         },
         response: undefined
     }
@@ -1069,19 +1071,38 @@ export const DashboardInterface = writable(clone(DashboardMethods));
 
 export class Dashboard {
 
-    getNFTLocations = async () => {
-        const response = await fetch.POSTJSON('getNFTLocations', {});
-        if (response.ok) {
-            let res = await response.json();
-            updateStore.store = DashboardInterface;
-            updateStore.object = "getNFTLocations.response"
-            updateStore.value = res;
-            updateStore.update();
-            return res;
-        }
+    getStats = async () => {
+        await this.getNFTLocations();
+        await this.getNFTLocationHeatmap();
     }
 
-    getNFTLocationHeatmap = async () => {
+    getNFTLocations = async () => {
+        const _DashboardInterface = get(DashboardInterface);
+        const response = await fetch.POSTJSON('getNFTLocations', {});
+        let res;
+        if (response.ok) {
+            res = await response.json();
+            if (res && res.length) {
+                if (_DashboardInterface.getNFTLocationHeatmap.payLoad.locationID) {
+                    _DashboardInterface.getNFTLocations.selectedLocation = res.filter(i => i.id === _DashboardInterface.getNFTLocationHeatmap.payLoad.locationID);
+                    if (_DashboardInterface.getNFTLocations.selectedLocation.length) {
+                        _DashboardInterface.getNFTLocations.selectedLocation = _DashboardInterface.getNFTLocations.selectedLocation[0];
+                    }
+                } else {
+                    _DashboardInterface.getNFTLocations.selectedLocation = res[0];
+                }
+            }
+            multiUpdateStore.store = DashboardInterface;
+            multiUpdateStore.set = [
+                { object: "getNFTLocations.response", value: res},
+                { object: "getNFTLocations.selectedLocation", value: _DashboardInterface.getNFTLocations.selectedLocation},
+            ];
+            multiUpdateStore.update();
+        }
+        return res;
+    }
+
+    getNFTLocationHeatmap = async (locationID?) => {
         const _DashboardInterface = get(DashboardInterface);
         const response = await fetch.POSTJSON('getNFTLocationHeatmap', _DashboardInterface.getNFTLocationHeatmap.payLoad );
         if (response.ok) {
