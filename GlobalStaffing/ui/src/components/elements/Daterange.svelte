@@ -2,32 +2,30 @@
     BBA Daterange Picker
     Developer: Kawsar Ahmed
     Example of use:
-        <Daterange isRange={true/false} maxYear={12} label="From Date" />
+        <Daterange maxYear={12} label="From Date" />
 -->
 <script lang="ts">
 	import Litepicker from 'litepicker';
 	import 'litepicker/dist/plugins/ranges';
 	import 'litepicker/dist/plugins/mobilefriendly';
 	import { onMount } from 'svelte';
-	import { Label, Input } from '../../services/elements';
+	import { Label } from '../../services/elements';
 	import { device } from '../../services/utilities/general';
 
-	export let isRange: boolean = true;
-	export let label: string = '';
-	export let className: string = '';
-	export let componentClass: string = '';
-	export let startDate = null;
-	export let endDate = null;
-	export let maxYear: number = 0;
-	export let size: string = 'lg'; //lg
+	export let label: string = '',
+		className: string = '',
+		componentClass: string = '',
+		startDate = null,
+		endDate = null,
+		maxYear: number = 0,
+		size: string = 'lg'; //lg
 
-	let ref = null;
-	let _startDate = null;
-	let _endDate = null;
-	let _today = new Date();
-	let currentYear = _today.getFullYear();
-
-	let _maxYear = currentYear + maxYear,
+	let ref = null,
+		_startDate = null,
+		_endDate = null,
+		_today = new Date(),
+		currentYear = _today.getFullYear(),
+		_maxYear = currentYear + maxYear,
 		_minYear = currentYear - 100;
 
 	if (_maxYear < currentYear) {
@@ -42,16 +40,12 @@
 
 	onMount(() => {
 		if (ref) {
-			let range = 'ranges';
-			if (!isRange) {
-				_ranges = {};
-			}
+			let range = $device.mobile ? '' : 'ranges';
 			// removing left side ranges for mobile
-			if ($device.mobile || !isRange) range = '';
 
 			_startDate = startDate;
 			_endDate = endDate;
-			debugger;
+			// debugger;
 
 			const picker = new Litepicker({
 				element: document.getElementById('litepicker'),
@@ -97,7 +91,7 @@
 	{#if label}
 		<Label text={label} />
 	{/if}
-	<!-- <Input bind:this={ref} type="daterange" id="litepicker" {...$$restProps} /> -->
+
 	<input class="form-control {componentClass} {size}" bind:this={ref} type="daterange" id="litepicker" {...$$restProps} />
 </div>
 
