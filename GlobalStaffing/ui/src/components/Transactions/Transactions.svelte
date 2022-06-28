@@ -301,11 +301,11 @@
 											{ text: 'Any', value: '' },
 											{ text: 'Attached All', value: '1' },
 											{ text: 'Attached Internal', value: '2' },
-											{ text: 'Attached Public', value: '3' },
 											{ text: 'Attached Private', value: '4' },
+											{ text: 'Attached Public', value: '3' },
 											{ text: 'Pending Internal', value: '5' },
-											{ text: 'Pending Public', value: '6' },
 											{ text: 'Pending Private', value: '7' },
+											{ text: 'Pending Public', value: '6' },
 										]}
 										bind:selectedValue={$TransactionsInterface.ui.cboInvoice} />
 								</div>
