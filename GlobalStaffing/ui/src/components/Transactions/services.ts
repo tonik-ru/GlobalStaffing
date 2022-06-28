@@ -234,13 +234,21 @@ export class Transactions {
         let source = undefined;
         
         if (type === 1) {
-            _TransactionsInterface.data.scheduled.searched = true;
+            _TransactionsInterface.data.scheduled.searched = false;
+            _TransactionsInterface.data.scheduled.transactions = [];
+            _TransactionsInterface.data.scheduled.totalTransactions = 0;
+            _TransactionsInterface.data.scheduled.totalMoney = 0;
             sendObj['scheduleOnly'] = true;
             sendObj['fromDate'] = _TransactionsInterface.ui.txtScheduleFromDate;
             sendObj['toDate'] = _TransactionsInterface.ui.txtScheduleToDate;
             sendObj['profileID'] = _TransactionsInterface.ui.choScheduleProfile;
         } else if (type === 2) {
-            _TransactionsInterface.data.debit.searched = true;
+            _TransactionsInterface.data.debit.searched = false;
+            _TransactionsInterface.data.debit.transactions = [];
+            _TransactionsInterface.data.debit.pendingRefund = 0;
+            _TransactionsInterface.data.debit.totalTransactions = 0;
+            _TransactionsInterface.data.debit.totalCredits = 0;
+            _TransactionsInterface.data.debit.totalDebits = 0;
             sendObj['fromDate'] = _TransactionsInterface.ui.txtFromDate;
             sendObj['toDate'] = _TransactionsInterface.ui.txtToDate;
             sendObj['type'] = _TransactionsInterface.ui.cboType;
@@ -264,10 +272,16 @@ export class Transactions {
 
             await this.switchAccount();
         } else if (type === 3) {
-            _TransactionsInterface.data.quickBooks.searched = true;
+            _TransactionsInterface.data.quickBooks.searched = false;
+            _TransactionsInterface.data.quickBooks.transactions = [];
+            _TransactionsInterface.data.quickBooks.checkedRows = [];
             _TransactionsInterface.data.quickBooks.requestQboStatus = _TransactionsInterface.ui.cboQBStatus;
             sendObj['qboSyncStatus'] = _TransactionsInterface.ui.cboQBStatus;
         }
+
+        updateStore.store = TransactionsInterface;
+        updateStore.value = _TransactionsInterface;
+        updateStore.update();
 
         const response = await fetch.POSTJSON('GetTransactions', sendObj);
         if (response.ok) {
@@ -323,6 +337,14 @@ export class Transactions {
                 _TransactionsInterface.data.quickBooks.transactions = transactions;
                 _TransactionsInterface.data.quickBooks.checkedRows = transactions.map((item) => Object.assign({ id: item['id'], checked: false, lock: item["lock"] }));
             }
+        }
+
+        if (type === 1) {
+            _TransactionsInterface.data.scheduled.searched = true;
+        } else if (type === 2) {
+            _TransactionsInterface.data.debit.searched = true;
+        } else if (type === 3) {
+            _TransactionsInterface.data.quickBooks.searched = true;
         }
         updateStore.store = TransactionsInterface;
         updateStore.value = _TransactionsInterface;
