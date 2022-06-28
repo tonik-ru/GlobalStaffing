@@ -1238,7 +1238,7 @@ Public Class siteTransfer
             Dim balance As Decimal = item.availableCoin
             Dim usdcBalanceReserved As Decimal = 0
             Dim balanceReserved As Decimal = 0
-            If WalletFrom.CoinCode = "ETH" OrElse WalletFrom.CoinCode = "BTC" Then
+            If WalletFrom.Provider = eNetworkProvider.Blockchain AndAlso (WalletFrom.CoinCode = "ETH" OrElse WalletFrom.CoinCode = "BTC") Then
                 Dim networkFee As Decimal
                 If CoinFrom.isBtcBlockchain Then
                     If WalletFrom.IsBB Then
