@@ -1038,3 +1038,60 @@ export class Credits {
     }
 
 }
+
+
+
+const DashboardMethods= {
+	ui: {
+        something: false,
+    },
+    getNFTLocations: {
+        payLoad: {
+            powerType: undefined,
+            State: undefined,
+            Country: undefined
+        },
+        response: undefined
+    },
+    getNFTLocationHeatmap: {
+        payLoad: {
+            locationID: undefined,
+            fromDt: "6/2/2022",
+            toDt: "6/18/2022",
+            reportID: 2 // 1-hashrate / 2-uptime / 3-interruptions / 4-tickets
+        },
+        response: undefined
+    }
+};
+
+
+export const DashboardInterface = writable(clone(DashboardMethods));
+
+export class Dashboard {
+
+    getNFTLocations = async () => {
+        const response = await fetch.POSTJSON('getNFTLocations', {});
+        if (response.ok) {
+            let res = await response.json();
+            updateStore.store = DashboardInterface;
+            updateStore.object = "getNFTLocations.response"
+            updateStore.value = res;
+            updateStore.update();
+            return res;
+        }
+    }
+
+    getNFTLocationHeatmap = async () => {
+        const _DashboardInterface = get(DashboardInterface);
+        const response = await fetch.POSTJSON('getNFTLocationHeatmap', _DashboardInterface.getNFTLocationHeatmap.payLoad );
+        if (response.ok) {
+            let res = await response.json();
+            updateStore.store = DashboardInterface;
+            updateStore.object = "getNFTLocationHeatmap.response"
+            updateStore.value = res;
+            updateStore.update();
+            return res;
+        }
+    }
+
+}

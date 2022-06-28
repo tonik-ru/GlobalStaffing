@@ -23,6 +23,7 @@
 
 	let ref = null;
 	let _startDate = null;
+	let _endDate = null;
 	let _today = new Date();
 	let currentYear = _today.getFullYear();
 
@@ -48,11 +49,16 @@
 			// removing left side ranges for mobile
 			if ($device.mobile || !isRange) range = '';
 
+			_startDate = startDate;
+			_endDate = endDate;
+			debugger;
+
 			const picker = new Litepicker({
 				element: document.getElementById('litepicker'),
 				format: 'MM/DD/YYYY',
 				plugins: ['mobilefriendly', range],
 				startDate: _startDate ? _startDate : _today,
+				endDate: _endDate ? _endDate : undefined,
 				autoApply: true,
 				dropdowns: {
 					minYear: _minYear,
@@ -73,12 +79,16 @@
 
 	$: {
 		if (startDate) {
-			let { dateInstance } = startDate;
-			startDate = new Date(dateInstance).toLocaleDateString('us-en');
+			if (typeof startDate == 'object' && startDate.dateInstance) {
+				startDate = startDate.dateInstance;
+			}
+			startDate = new Date(startDate).toLocaleDateString('us-en');
 		}
 		if (endDate) {
-			let { dateInstance } = endDate;
-			endDate = new Date(dateInstance).toLocaleDateString('us-en');
+			if (typeof endDate == 'object' && endDate.dateInstance) {
+				endDate = endDate.dateInstance;
+			}
+			endDate = new Date(endDate).toLocaleDateString('us-en');
 		}
 	}
 </script>

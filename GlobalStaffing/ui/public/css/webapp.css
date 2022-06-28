@@ -449,6 +449,8 @@ span.smaller, p.smaller, label.smaller { font-size: 12px; }
 span.smaller > a { font-size: 12px; }
 td > span.muted.smaller { display: inline-block; padding: 0.25em 0.4em; font-size: 80%; font-weight: 600; line-height: 1; text-align: center; white-space: nowrap; vertical-align: baseline; border-radius: 0.25rem; }
 
+
+
 /* image sources */
 
 img { -ms-interpolation-mode: bicubic; border: 0; }

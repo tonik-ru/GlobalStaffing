@@ -2,9 +2,10 @@
 	import { onDestroy, onMount } from 'svelte';
 	import { Tabs } from '../../../services/elements';
 	import PageTitle from '../../PageTitle.svelte';
-	import MinersDashboard from './MinersDashboard.svelte';
 	import { menus } from '../../../services/utilities/stores';
+	import Workers from './Workers.svelte';
 	import Credits from './Credits.svelte';
+	import Dashboard from './Dashboard.svelte';
 
 	let tab;
 </script>
@@ -17,14 +18,17 @@
 			bind:activeComponent={tab}
 			preselect
 			tabs={[
+				{ title: 'Dashboard', name: 'Dashboard' },
 				{ title: 'Workers', name: 'Workers' },
 				{ title: 'Credits', name: 'Credits', disabled: !$menus['Transaction'] },
 			]} />
 	</svelte:fragment>
 </PageTitle>
 
-{#if tab == 'Workers'}
-	<MinersDashboard />
+{#if tab == 'Dashboard'}
+	<Dashboard />
+{:else if tab == 'Workers'}
+	<Workers />
 {:else if tab == 'Credits'}
 	<Credits />
 {/if}
