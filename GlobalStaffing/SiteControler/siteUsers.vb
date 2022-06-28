@@ -1595,6 +1595,11 @@ Public Class siteUsers
         params.Add(New SqlParameter("@appID", appID))
         DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
 
+        If output.entryWallet.Provider = eNetworkProvider.Wyre Then
+            Dim wcwSvc = Biz.Services.ServiceFactory.GetWyreCustomerWalletService()
+            wcwSvc.ResetCache()
+        End If
+
         Return output
     End Function
     Public Class NewCustomerInfo

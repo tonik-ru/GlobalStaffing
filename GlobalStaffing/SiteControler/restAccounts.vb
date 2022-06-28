@@ -443,6 +443,7 @@ Public Class restAccounts
                 groupID = R("groupID").ToString
             End If
 
+            Dim isWyreCustomer = False
             If createWallet Then
                 Dim newAccountName = app.name
                 Dim createdWallets = New Dictionary(Of String, WalletBasket)()
@@ -467,6 +468,8 @@ Public Class restAccounts
 
                     If newWallet Is Nothing Then Continue For
 
+                    isWyreCustomer = (newWallet.Provider = eNetworkProvider.Wyre)
+
                     app.id = -1
                     app.name = newAccountName & If(app.coins.Count > 1, $" {coin.CoinCode}", "")
                     app.bankID = newWallet.Address
@@ -482,6 +485,12 @@ Public Class restAccounts
             Else
                 SaveApp(app, groupID, balanceAdjustment, clearSecretKey, eAccountType.None, "")
             End If
+
+            If isWyreCustomer Then
+                Dim wcwSvc = Biz.Services.ServiceFactory.GetWyreCustomerWalletService()
+                wcwSvc.ResetCache()
+            End If
+
 
             If app.status <> eStatus.Deleted Then
                 SessionBasket.Profiles = Nothing

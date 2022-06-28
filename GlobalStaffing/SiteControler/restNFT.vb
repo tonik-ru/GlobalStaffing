@@ -381,6 +381,10 @@ Public Class restNFT
                 DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
                 Dim appID As Integer = DT.Rows(0).Item("id")
 
+                If depositWallet.Provider = eNetworkProvider.Wyre Then
+                    Dim wcwSvc = Biz.Services.ServiceFactory.GetWyreCustomerWalletService()
+                    wcwSvc.ResetCache()
+                End If
                 params.Clear()
                 params.Add(New SqlParameter("@id", -1))
                 params.Add(New SqlParameter("@customerID", dtOwners.Rows(0)("masterCustomerID")))
