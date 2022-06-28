@@ -127,7 +127,7 @@ Public Class restNFT
 
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@locationID", req.locationID))
-        params.Add(New SqlParameter("@reportID", req.reportID))
+        params.Add(New SqlParameter("@reportType", req.reportID))
         params.Add(New SqlParameter("@fromDt", req.fromDt))
         params.Add(New SqlParameter("@toDt", req.toDt))
         Dim DT = DB.ExecuteDT(CN, "spGetNFTLocationHeatmap", params.ToArray)
