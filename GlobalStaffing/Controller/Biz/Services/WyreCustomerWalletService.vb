@@ -15,14 +15,31 @@ Namespace Biz.Services
             cache = ServiceFactory.GetJsonCache()
         End Sub
 
-        Private Async Function FindWalletByAddressImp(address As String) As Task(Of CustomerCryptoWalletInfo)
-            Dim key = $"WyreWallet-{address.ToLower()}"
+        Private Function BuildCacheKey(address As String, coinCode As String) As String
+            If String.IsNullOrEmpty(coinCode) Then
+                Return $"WyreWallet-{address.ToLower()}"
+            Else
+                Return $"WyreWallet-{address.ToLower()}-{coinCode.ToLower()}"
+            End if
+        End Function
+
+        Private Async Function FindWalletByAddressImp(address As String, coinCode As String) As Task(Of CustomerCryptoWalletInfo)
+            Dim key = BuildCacheKey(address, coinCode)
             Dim w = cache.Get(Of CustomerCryptoWalletInfo)(key)
             If w IsNot Nothing Then Return w
+
+            Dim poolKey = $"WyreWalletsLoaded"
+            Dim poolLoaded = cache.Contains(poolKey)
+            'if pool is loaded, do not load it once more
+            'this is done to avoid "empty" runs. we may request values for non-existing (in db) keys
+            If poolLoaded Then Return w
 
             Using Await cache.UseLockAsync("lock-load_wallets", 50, 100).ConfigureAwait(False)
                 w = cache.Get(Of CustomerCryptoWalletInfo)(key)
                 If w IsNot Nothing Then Return w
+
+                poolLoaded = cache.Contains(poolKey)
+                If poolLoaded Then Return w
 
                 Await PopulateCache().ConfigureAwait(False)
                 w = cache.Get(Of CustomerCryptoWalletInfo)(key)
@@ -34,14 +51,22 @@ Namespace Biz.Services
             Dim wallets = Await LoadItems().ConfigureAwait(False)
             Dim policy = New Soss.Client.CreatePolicy(TimeSpan.FromMinutes(1440), True)
 
-            Dim d = wallets.GroupBy(Function(w) w.Address, StringComparer.OrdinalIgnoreCase) _
-                .ToDictionary(Function(x) $"WyreWallet-{x.Key.ToLower()}", Function(x) New Soss.Client.SossObjDescriptor(x.First(), policy, Nothing))
-            cache.Add(d)
+            For Each w In wallets
+                cache.Insert(BuildCacheKey(w.Address, Nothing), w, policy, True, False)
+                cache.Insert(BuildCacheKey(w.Address, w.CoinCode), w, policy, True, False)
+            Next
 
-            Dim bySrn = wallets.Where(Function(x) x.WalletData IsNot Nothing) _
-                .GroupBy(Function(w) w.WalletData.Srn, StringComparer.OrdinalIgnoreCase) _
-                .ToDictionary(Function(x) $"WyreWallet-{x.Key.ToLower()}", Function(x) New Soss.Client.SossObjDescriptor(x.First(), policy, Nothing))
-            cache.Add(bySrn)
+            Dim poolKey = $"WyreWalletsLoaded"
+            cache.Insert(poolKey, True, New Soss.Client.CreatePolicy(1439, True), True, False)
+
+            'Dim d = wallets.GroupBy(Function(w) w.Address, StringComparer.OrdinalIgnoreCase) _
+            '    .ToDictionary(Function(x) $"WyreWallet-{x.Key.ToLower()}", Function(x) New Soss.Client.SossObjDescriptor(x.First(), policy, Nothing))
+            'cache.Add(d)
+
+            'Dim bySrn = wallets.Where(Function(x) x.WalletData IsNot Nothing) _
+            '    .GroupBy(Function(w) w.WalletData.Srn, StringComparer.OrdinalIgnoreCase) _
+            '    .ToDictionary(Function(x) $"WyreWallet-{x.Key.ToLower()}", Function(x) New Soss.Client.SossObjDescriptor(x.First(), policy, Nothing))
+            'cache.Add(bySrn)
         End Function
 
         Private Async Function LoadItems() As Task(Of List(Of CustomerCryptoWalletInfo))
@@ -56,8 +81,16 @@ Namespace Biz.Services
             Return allWallets
         End Function
 
-        Public Function FindWalletByAddress(address As String) As Task(Of CustomerCryptoWalletInfo) Implements IWyreWalletService.FindWalletByAddress
-            Return FindWalletByAddressImp(address)
+        Public Function FindWalletByAddress(address As String, coinCode As String) As Task(Of CustomerCryptoWalletInfo) Implements IWyreWalletService.FindWalletByAddress
+            Return FindWalletByAddressImp(address, coinCode)
         End Function
+        Public Function FindWalletByAddress(address As String) As Task(Of CustomerCryptoWalletInfo) Implements IWyreWalletService.FindWalletByAddress
+            Return FindWalletByAddressImp(address, Nothing)
+        End Function
+
+        Public Sub ResetCache()
+            Dim poolKey = $"WyreWalletsLoaded"
+            cache.Remove(poolKey)
+        End Sub
     End Class
 End Namespace

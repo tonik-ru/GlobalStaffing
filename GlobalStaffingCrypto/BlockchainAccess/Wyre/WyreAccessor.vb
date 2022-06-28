@@ -244,7 +244,10 @@ Namespace BlockchainAccess.Wyre
                             te.Amount = t.SourceAmount * CDec(Math.Pow(10, te.Coin.Decimals))
                         End If
 
-                        If te.Direction = eTransferEventDirection.Incoming AndAlso t.DestCurrency.ToLower() <> w.CoinCode.ToLower() Then Continue For
+                        If te.Direction = eTransferEventDirection.Incoming Then
+                            w = Await walletService.FindWalletByAddress(a, t.DestCurrency).ConfigureAwait(False)
+                            If w Is Nothing OrElse t.DestCurrency.ToLower() <> w.CoinCode.ToLower() Then Continue For
+                        End If
 
                         'te.Direction = If(t.Type = "INCOMING", eTransferEventDirection.Incoming, eTransferEventDirection.Outgoing)
                         If te.Direction = eTransferEventDirection.Incoming Then

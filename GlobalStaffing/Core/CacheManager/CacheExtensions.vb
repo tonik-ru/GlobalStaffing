@@ -156,7 +156,11 @@ Namespace Core.CacheManager
                 Dim r = jo.ToObject(Of T)
                 Return r
             End If
-            Return CType(cache(key), T)
+            Try
+                Return CType(x, T)
+            Catch ex As Exception
+                Throw New ApplicationException($"Failed to restore cached value: {x}", ex)
+            End Try
         End Function
     End Module
 End Namespace
