@@ -11,6 +11,7 @@
 		search: boolean | Array<number> = false, // [0,1,2] will only allow to search TD indexes from this array
 		className: string = '',
 		componentClass: string = '',
+		thClass: string = '',
 		kind = '', // minimal
 		flex = false,
 		col = false,
@@ -501,7 +502,7 @@
 				{#each dynamicHeaders as header}
 					{#if header}
 						<div
-							class="g-c {col ? `col-${header.col}` : ''} {header[headerTextKey] && header[headerTextKey].toLowerCase() == 'action' ? 'action' : ''} {header[headerClassKey]
+							class="g-c {thClass} {col ? `col-${header.col}` : ''} {header[headerTextKey] && header[headerTextKey].toLowerCase() == 'action' ? 'action' : ''} {header[headerClassKey]
 								? header[headerClassKey]
 								: ''}"
 							class:sortable={sortable && header.id}

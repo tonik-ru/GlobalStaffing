@@ -35,6 +35,7 @@
 	import { ActivityLoader } from '../../../services/loaders';
 	import { FormatString } from '../../../services/utilities/format';
 	import AuthCheck from '../../modals/AuthCheck.svelte';
+	import { bind } from 'svelte/internal';
 
 	let mounted = false;
 	const core = new Dashboard();
@@ -62,7 +63,7 @@
 
 <div class="container">
 	{#if mounted}
-		<div id="bbMinersStatsSearch" class="d-flex {$device.desktop ? 'flex-row gap-1' : 'flex-column gap-2'}  bg-white ss p-3 b-r mt-3">
+		<div id="bbMinersStatsSearch" class="d-flex {$device.desktop ? 'flex-row gap-1' : 'flex-column gap-2'}  bg-white ss p-3 b-r mt-3 mb-4">
 			{#if $DashboardInterface.getNFTLocations.response}
 				<div class="flex-1 row g-3">
 					<div class="col-12 col-md-3">
@@ -96,23 +97,143 @@
 		</div>
 
 		{#if $DashboardInterface.getNFTLocations.selectedLocation}
-			<div class="d-flex flex-column gap-1 p-3 b-r bg-white ss ">
-				<h6>Assets</h6>
-				<PieMinimal
-					total={$DashboardInterface.getNFTLocations.selectedLocation.totalUnits}
-					categories={['Assets']}
-					width={120}
-					height={120}
-					series={[
-						{ name: 'Online', data: $DashboardInterface.getNFTLocations.selectedLocation.online },
-						{ name: 'Offline', data: $DashboardInterface.getNFTLocations.selectedLocation.offline },
-					]} />
-				<div>
-					<span class="db">Installed: {$DashboardInterface.getNFTLocations.selectedLocation.totalUnits}</span>
-					<span class="db">Online: {$DashboardInterface.getNFTLocations.selectedLocation.online}</span>
-					<span class="db">Offline: {$DashboardInterface.getNFTLocations.selectedLocation.offline}</span>
+			<div class="row g-3 mb-4">
+				<div class="col-3">
+					<div class="d-flex flex-column gap-1 p-3 b-r bg-white ss">
+						<h6>Assets</h6>
+						<PieMinimal
+							className="AlignCenter mb-2"
+							total={$DashboardInterface.getNFTLocations.selectedLocation.totalUnits}
+							categories={['Assets']}
+							width={135}
+							height={135}
+							series={[
+								{ name: 'Online', data: $DashboardInterface.getNFTLocations.selectedLocation.online },
+								{ name: 'Offline', data: $DashboardInterface.getNFTLocations.selectedLocation.offline },
+							]} />
+						<div>
+							<span class="db"><span class="text-muted">Installed: </span><b>{$DashboardInterface.getNFTLocations.selectedLocation.totalUnits}</b></span>
+							<span class="db"><span class="text-muted">Online: </span><b class="text-success">{$DashboardInterface.getNFTLocations.selectedLocation.online}</b></span>
+							<span class="db"><span class="text-muted">Offline: </span><b class="text-danger">{$DashboardInterface.getNFTLocations.selectedLocation.offline}</b></span>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-3 d-flex flex-column flex-stretch gap-3">
+					<div class="d-flex flex-column gap-1 p-3 b-r bg-white ss align-items-center justify-content-center flex-1">
+						<span class="text-center t-6" style="font-size:35px;">{$DashboardInterface.getNFTLocations.selectedLocation.repair}</span>
+						<span class="fs110 text-muted text-center">In Repair</span>
+					</div>
+					<div class="d-flex flex-column gap-1 p-3 b-r bg-white ss align-items-center justify-content-center flex-1">
+						<span class="text-center t-6" style="font-size:35px;">{$DashboardInterface.getNFTLocations.selectedLocation.hostingSpaces}</span>
+						<span class="fs110 text-muted text-center">Hosting Spaces</span>
+					</div>
+				</div>
+
+				<div class="col-6 d-flex flex-column">
+					<div class="d-flex flex-column gap-1 p-3 b-r bg-white ss  flex-1">
+						<h6>Location Information</h6>
+						<span class="db"><span class="text-muted">Name: </span><b>{$DashboardInterface.getNFTLocations.selectedLocation.name}</b></span>
+						<span class="db"
+							><span class="text-muted">Country/State: </span><b
+								>{$DashboardInterface.getNFTLocations.selectedLocation.country}
+								{$DashboardInterface.getNFTLocations.selectedLocation.state ? ' / ' + $DashboardInterface.getNFTLocations.selectedLocation.state : ''}</b
+							></span>
+						<span class="db"><span class="text-muted">Average Cost: </span><b>{$DashboardInterface.getNFTLocations.selectedLocation.avgCost}</b></span>
+						<span class="db"><span class="text-muted">Power Type: </span><b>{$DashboardInterface.getNFTLocations.selectedLocation.powerType}</b></span>
+					</div>
 				</div>
 			</div>
+		{/if}
+
+		{#if $DashboardInterface.getNFTLocationHeatmap.response}
+			{#each $DashboardInterface.getNFTLocationHeatmap.response as podGroup}
+				<h5>Pod {podGroup.name}</h5>
+
+				{#each podGroup.data as pod, i}
+					<DataGrid
+						componentClass="tlf"
+						dynamicHeaders={[
+							{ text: '' },
+							{ text: '1' },
+							{ text: '2' },
+							{ text: '3' },
+							{ text: '4' },
+							{ text: '5' },
+							{ text: '6' },
+							{ text: '7' },
+							{ text: '8' },
+							{ text: '9' },
+							{ text: '11' },
+							{ text: '12' },
+							{ text: '13' },
+							{ text: '14' },
+							{ text: '15' },
+							{ text: '16' },
+							{ text: '17' },
+							{ text: '18' },
+							{ text: '19' },
+							{ text: '20' },
+							{ text: '21' },
+							{ text: '22' },
+							{ text: '23' },
+							{ text: '24' },
+							{ text: '25' },
+							{ text: '26' },
+							{ text: '27' },
+						]}
+						thClass="text-center p0">
+						{#each pod.data as shelf, si}
+							<div class="g-r p0" style="width:calc(100% / 28)">
+								<div class="g-c p0 text-center align-vm" style="height:40px;">
+									{si + 1}
+								</div>
+								{#each Array(26) as bin, bi}
+									{#if shelf.data[bi]}
+										<div
+											class="g-c bl-1 p-1 text-center align-vm overflow-h {!shelf.data[bi].value && !shelf.data[bi].empty
+												? 'bg-danger-light'
+												: shelf.data[bi].empty
+												? ''
+												: 'bg-success-light'}"
+											style="width:calc(100% / 28)">
+											{#if !shelf.data[bi].empty}
+												{shelf.data[bi].value}
+											{/if}
+										</div>
+									{:else}
+										<div class="g-c text-center align-vm bl-1 p-1" style="width:calc(100% / 28)" />
+									{/if}
+								{/each}
+							</div>
+						{/each}
+					</DataGrid>
+				{/each}
+
+				<!-- {#each podGroup.data as pod, i}
+					<div class="d-flex flex-column gap-1 bg-white b-r ss p-3">
+						{#each pod.data as shelf, si}
+							<div class="d-flex flex-1">
+								<div class="d-flex me-4 text-muted-light align-items-center">
+									{si + 1}
+								</div>
+								{#each shelf.data as bin, bi}
+									<div class="d-flex flex-column flex-1">
+										{#if si == 0}
+											<div class="p-a">
+												{bi + 1}
+											</div>
+										{/if}
+										<div class="d-flex flex-1">
+											{bin.name}
+										</div>
+									</div>
+								{/each}
+							</div>
+						{/each}
+					</div>
+				{/each} -->
+			{/each}
 		{/if}
 	{:else}
 		<ActivityLoader />

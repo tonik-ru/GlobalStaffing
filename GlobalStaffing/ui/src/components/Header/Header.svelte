@@ -143,7 +143,7 @@
                         <a href="{menus["Gift Cards"]}">Gift Cards</a>
                         {/if} -->
 
-									{#if $menus['NFT Assets']}
+									{#if $menus['NFT Assets'] && $accountInformation.cid == 195}
 										<span class="link" on:click={() => location.replace('/wattum')}>Wattum</span>
 									{/if}
 
