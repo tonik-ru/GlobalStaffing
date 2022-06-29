@@ -185,8 +185,10 @@
 			<div id="reg_3" class="w100 flex-column  {$RegisterInterface.states.activeStep == 'verification' ? 'd-flex' : 'd-none'}">
 				<p class="fs100 mb-4 text-center w80 AlignCenter">{_.GetHelp('emailCodeInfo')}</p>
 
-				<Input required placeholder="Email Code" size="xl" componentClass="text-center" className="align-self-center mb-3" style="max-width:200px" bind:value={core.emailCode} />
-				<Input required placeholder="SMS Code" size="xl" componentClass="text-center" className="align-self-center mb-4" style="max-width:200px" bind:value={core.smsCode} />
+				<div class="d-flex gap-2 flex-column AlignCenter mb-4">
+					<Input required placeholder="Email Code" size="xl" componentClass="text-center" className="align-self-center" style="max-width:200px" bind:value={core.emailCode} />
+					<Input required placeholder="SMS Code" size="xl" componentClass="text-center" className="align-self-center" style="max-width:200px" bind:value={core.smsCode} />
+				</div>
 
 				<div class="d-flex gap-2 AlignCenter">
 					<Button text="Back" kind="default" icon="arrow-left" size="lg" className="round btn-w2" validate="_terms" onClick={() => core.registerWizardStep(2)} />
