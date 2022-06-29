@@ -49,6 +49,7 @@
     --table-th-bg: #f7f8fa;
     --table-th-border-color: #dfe2ef;
     --table-th-text-color: #6a7286;
+    --table-zebra-even:#fcfcfc;
     --menu-button-bg: #EEF1F6;
     --menu-button-bg-hover: #d3d6e0;
     --dropdown-option-select-bg: #91b99a;
@@ -81,7 +82,7 @@
 } 
 
 [data-theme="dark"] {
-    --body-bg: #1A1927;
+    --body-bg: #16161e;
     --text-color: #dfe1e3;
     --bg-default:#2f2e3a;
     --bg-white: #272633;
@@ -92,9 +93,10 @@
     --menu-button-bg:#464954;
     --shadow-menu:0 14px 26px rgb(0 0 0 / 28%);
 
-    --table-th-bg: #272633;
+    --table-th-bg: #1b1b24;
     --table-th-border-color: #dfe2ef;
     --table-th-text-color: #6a7286;
+    --table-zebra-even:#201f2c;
 
     --input-bg: #1b1b24;
     --loader-primary: #272633;

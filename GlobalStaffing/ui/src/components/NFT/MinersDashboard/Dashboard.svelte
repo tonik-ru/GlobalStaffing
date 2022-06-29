@@ -102,6 +102,8 @@
 					<div class="d-flex flex-column gap-1 p-3 b-r bg-white ss">
 						<h6>Assets</h6>
 						<PieMinimal
+							colorASuccess
+							colorBDanger
 							className="AlignCenter mb-2"
 							total={$DashboardInterface.getNFTLocations.selectedLocation.totalUnits}
 							categories={['Assets']}

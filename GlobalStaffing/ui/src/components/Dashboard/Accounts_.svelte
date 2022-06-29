@@ -421,7 +421,7 @@
 										{#if a.nftStore && !$AccountsInterface.ui.dashSettings}
 											<Button kind="default" className="nftStatsBtn gsContextMenu" icon="invest" iconSize={45} onClick={() => core.details(a)} />
 										{/if}
-										{#if a.multiCoin}
+										{#if a.multiCoin && !$AccountsInterface.ui.dashSettings}
 											<div class="d-flex align-items-center justify-content-center" style="width:40px;">
 												<SvgIcon icon={a.showSubAccounts ? 'arrow-up' : 'arrow-down'} size={16} />
 											</div>

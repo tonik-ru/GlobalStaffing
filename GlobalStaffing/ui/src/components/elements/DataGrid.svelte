@@ -609,10 +609,10 @@
 		width: 100%;
 		display: table-row;
 		vertical-align: middle;
-		border-top: 1px solid #dfe2ef;
-		border-bottom: 1px solid #dfe2ef;
-		background: #f7f8fa;
-		color: #6a7286;
+		border-top: 1px solid var(--table-th-border-color);
+		border-bottom: 1px solid var(--table-th-border-color);
+		background: var(--table-th-bg);
+		color: var(--table-th-text-color);
 		font-weight: bold;
 	}
 
@@ -639,7 +639,7 @@
 			box-shadow: 0 0 26px -8px rgb(16 61 138 / 13%);
 		}
 		:global(.g-r:nth-child(2n + 1)) {
-			background: #fcfcfc;
+			background: var(--table-zebra-even);
 		}
 		:global(.g-r .g-c:first-child) {
 			padding-left: 20px;

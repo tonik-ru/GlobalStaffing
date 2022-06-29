@@ -12,6 +12,10 @@
 	export let className: string = '';
 	export let width: number = 80;
 	export let height: number = 80;
+	export let colorASuccess: boolean = false;
+	export let colorADanger: boolean = false;
+	export let colorBSuccess: boolean = false;
+	export let colorBDanger: boolean = false;
 
 	let ref;
 	let chart;
@@ -55,7 +59,7 @@
 	};
 </script>
 
-<div bind:this={ref} class="bbPieMin {size} {className}" style="width:{width}px;height:{height}px;" />
+<div bind:this={ref} class="bbPieMin {size} {className}" class:colorASuccess class:colorADanger class:colorBSuccess class:colorBDanger style="width:{width}px;height:{height}px;" />
 
 <style>
 	.bbChartsMin {
@@ -104,5 +108,28 @@
 	}
 	:global(.ct-series-a .ct-bar, .ct-series-a .ct-line, .ct-series-a .ct-point, .ct-series-a .ct-slice-donut) {
 		stroke: var(--bba-primary);
+	}
+
+	:global(.colorASuccess .ct-series-a .ct-area, .colorASuccess .ct-series-a .ct-slice-donut-solid, .colorASuccess .ct-series-a .ct-slice-pie, .colorBSuccess .ct-series-b .ct-area, .colorBSuccess
+			.ct-series-b
+			.ct-slice-donut-solid, .colorBSuccess .ct-series-b .ct-slice-pie) {
+		fill: var(--color-success);
+	}
+	:global(.colorADanger .ct-series-a .ct-area, .colorADanger .ct-series-a .ct-slice-donut-solid, .colorADanger .ct-series-a .ct-slice-pie, .colorBDanger .ct-series-b .ct-area, .colorBDanger
+			.ct-series-b
+			.ct-slice-donut-solid, .colorBDanger .ct-series-b .ct-slice-pie) {
+		fill: var(--color-danger);
+	}
+
+	:global(.colorASuccess .ct-series-a .ct-bar, .colorASuccess .ct-series-a .ct-line, .colorASuccess .ct-series-a .ct-point, .colorASuccess .ct-series-a .ct-slice-donut, .colorBSuccess
+			.ct-series-b
+			.ct-bar, .colorBSuccess .ct-series-b .ct-line, .colorBSuccess .ct-series-b .ct-point, .colorBSuccess .ct-series-b .ct-slice-donut) {
+		stroke: var(--color-success);
+	}
+
+	:global(.colorADanger .ct-series-a .ct-bar, .colorADanger .ct-series-a .ct-line, .colorADanger .ct-series-a .ct-point, .colorADanger .ct-series-a .ct-slice-donut, .colorBDanger
+			.ct-series-b
+			.ct-bar, .colorBDanger .ct-series-b .ct-line, .colorBDanger .ct-series-b .ct-point, .colorBDanger .ct-series-b .ct-slice-donut) {
+		stroke: var(--color-danger);
 	}
 </style>
