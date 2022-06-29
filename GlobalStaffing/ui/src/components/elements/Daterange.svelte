@@ -18,7 +18,8 @@
 		startDate = null,
 		endDate = null,
 		maxYear: number = 0,
-		size: string = 'lg'; //lg
+		size: string = 'lg', // lg, md
+		preset: string | number = null;
 
 	let ref = null,
 		_startDate = null,
@@ -31,11 +32,19 @@
 	if (_maxYear < currentYear) {
 		_startDate = _today.getMonth() + 1 + '/' + _today.getDate() + '/' + _maxYear;
 	}
-	let _ranges: object = {
-		singleMode: false,
-		numberOfMonths: 2,
-		numberOfColumns: 2,
-		resetButton: true,
+
+	const firstDayPrevMonth = new Date(_today.getFullYear(), _today.getMonth() - 1, 1),
+		lastDayPrevMonth = new Date(_today.getFullYear(), _today.getMonth(), 0),
+		firstDayThisMonth = new Date(new Date().setDate(1)),
+		lastDayThisMonth = new Date(new Date().setMonth(new Date().getMonth() + 1, 0));
+
+	let presets: object = {
+		today: _today,
+		yesterday: new Date(new Date().setDate(_today.getDate() - 1)),
+		'last 7 days': [new Date(new Date().setDate(_today.getDate() - 6)), new Date()],
+		'last 30 days': [new Date(new Date().setDate(_today.getDate() - 29)), new Date()],
+		'this month': [firstDayThisMonth, lastDayThisMonth],
+		'last month': [firstDayPrevMonth, lastDayPrevMonth],
 	};
 
 	onMount(() => {
@@ -60,14 +69,20 @@
 					years: true,
 					months: true,
 				},
+				singleMode: false,
+				numberOfMonths: 2,
+				numberOfColumns: 2,
+				resetButton: true,
 				setup: (picker) => {
 					picker.on('selected', (date1, date2) => {
 						startDate = date1;
 						endDate = date2;
 					});
 				},
-				..._ranges,
 			});
+			if (preset && typeof preset != 'number' && presets[preset]) {
+				picker.setDateRange(presets[preset][0], presets[preset][1]);
+			}
 		}
 	});
 
