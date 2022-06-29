@@ -83,6 +83,9 @@
 			if (preset && typeof preset != 'number' && presets[preset]) {
 				picker.setDateRange(presets[preset][0], presets[preset][1]);
 			}
+			if (preset && typeof preset == 'number') {
+				picker.setDateRange(_today, new Date(new Date().setDate(_today.getDate() + preset)));
+			}
 		}
 	});
 
