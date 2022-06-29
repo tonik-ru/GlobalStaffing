@@ -605,7 +605,8 @@ img.img-40 { width:40px !important; height:40px !important;}
 .bg-primary-text {color:var(--bg-primary-text) !important;}
 .bg-primary-hover-text {color:var(--bg-primary-hover-text) !important;}
 .bg-white { background: var(--bg-white) !important; }
-.bg-lightgrey { /*background: #f7f7f7;*/ background: #F8F9FA; }
+.bg-lightgrey { background: #F8F9FA; }
+[data-theme="dark"] .bg-lightgrey {background: #1b1a24;}
 .bg-grey {background: #E5E8EC; }
 .bg-default {background: var(--bg-default); }
 .bg-danger-light {background: var(--bg-danger-light) !important;}
@@ -671,6 +672,9 @@ select[readonly] { touch-action: none !important; user-select: none !important; 
 
 /* BTN BOOTSTRAP ALTER*/
 .btn { font-size: 14px; line-height: 20px; font-weight: 600; user-select: none !important; -webkit-user-select: none !important; -webkit-user-select: none !important; -moz-user-select: none !important; -ms-user-select: none !important; white-space: nowrap; min-width: 45px; text-overflow: ellipsis; white-space: nowrap; display: inline-flex; -webkit-box-align: center; align-items: center; -webkit-box-pack: center; justify-content: center; -webkit-justify-content: center; }
+.btn:hover {
+    color: var(--text-color);
+}
 .btn.iconOnly {min-width: 20px;}
 .btn-xs, .btn-group-xs > .btn { padding: 0.15rem 0.4rem; font-size: 0.8rem; line-height: 1.4; }
 .btn-xxs, .btn-group-xxs > .btn { padding: 3.5px 5px; font-size: 12px; line-height: 15px; }
@@ -882,7 +886,7 @@ html.no-touch .modRadioCards > input[type="radio"] + label:hover { box-shadow: 0
 .modCheckBox > input { display: none; }
 .modCheckBox > label { display: block; position: relative; cursor: pointer; font-size: 13px; line-height: 25px; margin-bottom: 0; user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; }
 .modCheckBox.small > label { font-size: 12px; line-height: 22px; }
-.modCheckBox > label:before { width: 42px; height: 25px; background: #E1E1E1; border-radius: 90px; display: block; content: ""; float: right; clear: none; margin: 0 0 0 9px; }
+.modCheckBox > label:before { width: 42px; height: 25px; background: var(--border-color); border-radius: 90px; display: block; content: ""; float: right; clear: none; margin: 0 0 0 9px; }
 .modCheckBox.small > label:before { width: 40px; height: 22px; }
 .modCheckBox > label:after { width: 21px; height: 21px; display: block; content: ""; background: var(--bg-white); position: absolute; top: 2px; right: 19px; transition: all 0.3s ease; border-radius: 50%; }
 .modCheckBox.small > label:after { width: 18px; height: 18px; right: 20px; }
@@ -2662,6 +2666,10 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
    ========================================================================== */
 @media (min-width: 768px) {
 
+    .btn-default:hover {
+            background: var(--bg-default-hover);
+            color: var(--bg-default-hover-text);
+        }
 
     /* .main_hdr { color: White; background: var(--header-bg-primary); } */
     .main_nav_wrp { background: var(--header-bg-secondary); }

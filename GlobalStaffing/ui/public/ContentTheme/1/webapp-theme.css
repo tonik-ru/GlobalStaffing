@@ -29,6 +29,7 @@
     --bg-primary-hover-text: white;
     --bg-default: #EEF1F6;
     --bg-default-hover: #e1e3e5;
+    --bg-default-hover-text: #13171E;
     --default-wire-border: #e1e3e5;
     --bg-danger-text: white;
     --bg-danger-light: #fb0d0d29;
@@ -43,9 +44,6 @@
     --hamburger-bg: #18489a;
     --hamburger-boxbg:#0000006e;
     --hamburger-icons-primary: #c2dcff69;
-    --icon-fill-primary: #4471dc;
-    --icon-fill-primary-alt: #1A3157;
-    --icon-fill-accent: #f9be18;
     --table-th-bg: #f7f8fa;
     --table-th-border-color: #dfe2ef;
     --table-th-text-color: #6a7286;
@@ -79,18 +77,25 @@
     --input-bg: #fff;
     --loader-primary: #efefef;
     --loader-secondary: #e5e5e5;
+
+    --icon-fill-primary: #4471dc;
+    --icon-fill-primary-alt: #1A3157;
+    --icon-fill-accent: #f9be18;
 } 
 
 [data-theme="dark"] {
     --body-bg: #16161e;
     --text-color: #dfe1e3;
-    --bg-default:#2f2e3a;
+    --bg-default:#272633;
+    --bg-default-hover: #030304;
+    --bg-default-hover-text: #e1e3e5;
     --bg-white: #272633;
     --bg-whitesmoke: #1b1b24;
     --border-color:#11111a;
     --border-color-light :#2a2a38;
     --link-color:#3c7eef;
     --menu-button-bg:#464954;
+    --menu-button-bg-hover: #030304;
     --shadow-menu:0 14px 26px rgb(0 0 0 / 28%);
 
     --table-th-bg: #1b1b24;
@@ -224,8 +229,6 @@ table.modv2 > thead > tr > th { border-top: 1px solid #dfe2ef; border-bottom: 1p
 
     a.hamTgl { background: #1a3d78; }
     a.hamTgl:hover { background: #20356a; }
-
-    .btn-default:hover { background: #e2e2e2; }
 }
 
 

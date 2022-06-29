@@ -77,8 +77,8 @@
 		/* margin-right: 10px; */
 		width: 42px;
 		height: 24px;
-		background: #e1e1e1;
-		border: 1px solid #eee;
+		background: var(--border-color);
+		border: 1px solid var(--border-color);
 		border-radius: 50px;
 		transition: all 0.18s ease-in-out;
 	}

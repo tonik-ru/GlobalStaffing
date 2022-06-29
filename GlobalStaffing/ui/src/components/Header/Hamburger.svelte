@@ -343,7 +343,7 @@
 	}
 	.hamMenuGrid > div:hover {
 		box-shadow: var(--shadow-ss);
-		background-color: white;
+		background-color: var(--bg-white);
 	}
 	.hamMenuGrid > div > span {
 		text-align: center;
