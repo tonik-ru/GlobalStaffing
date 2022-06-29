@@ -296,7 +296,6 @@
 									<Dropdown
 										label={_.GetLabel('Invoice')}
 										id="cboInvoice"
-										search
 										items={[
 											{ text: 'Any', value: '' },
 											{ text: 'Attached All', value: '1' },
