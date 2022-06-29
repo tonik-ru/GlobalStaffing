@@ -663,6 +663,14 @@
 			}
 		}
 	};
+
+	const onFocus = () => {
+		if (picker) picker.show();
+	};
+
+	const onBlur = () => {
+		if (picker) picker.hide();
+	};
 </script>
 
 <div class="bbInput w100 {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length > 0}>
@@ -683,6 +691,8 @@
 			use:setType
 			on:focus={highlightOnFocus || undefined}
 			on:focus={handleACStart}
+			on:focus={onFocus}
+			on:blur={onBlur}
 			on:blur={errorOnBlur || undefined}
 			class="form-control{componentClass != '' ? ' ' + componentClass : ''} {size}"
 			class:error
