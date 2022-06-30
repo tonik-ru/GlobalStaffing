@@ -20,6 +20,7 @@ delegate('body', {
 			instance.destroy();
 			return;
 		}
+		instance.setContent(instance.reference.dataset.tip);
 		if (instance.props.content == '') {
 			instance.hide(); // hide if no text value has in target
 		}
