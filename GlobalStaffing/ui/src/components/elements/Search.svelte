@@ -16,6 +16,8 @@
 		element: string = '',
 		child: string = '', // child elements class name
 		size: string = '', // child elements class name
+		onFocus = undefined,
+		onBlur = undefined,
 		autoFocus = undefined,
 		searchString = '',
 		isExpanded = true, // for SearchExpand
@@ -165,6 +167,8 @@
 			componentClass="{searchCategories.length == 0 ? 'pl40' : 'bl-0 bbl0 btl0 nofocus'} {componentClass}"
 			bind:value={searchString}
 			onInput={handleSearch}
+			{onFocus}
+			{onBlur}
 			placeholder="Search..."
 			autocomplete="off" />
 

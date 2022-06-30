@@ -733,6 +733,15 @@
 		let type = $device.mobile ? fly(node, { y: 200, duration: 600, easing: expoOut, opacity: 1 }) : fade(node, { duration: 250, easing: expoOut });
 		return type;
 	}
+
+	let focus = false;
+	const onFocus = () => {
+		focus = true;
+	};
+
+	const onBlur = () => {
+		focus = false;
+	};
 </script>
 
 <div class="bbDD{className != '' ? ' ' + className : ''}" style={style ? style : undefined}>
@@ -743,6 +752,7 @@
 		{id}
 		data-dropdown
 		bind:this={ref}
+		tabindex="0"
 		class="gsContextMenu{componentClass != '' ? ' ' + componentClass : ''} {size} {flags ? 'flags' : ''}"
 		class:disabled={disabled != undefined && disabled != false}
 		class:active={open}
@@ -756,10 +766,13 @@
 		on:click|self={({ target }) => {
 			ddClickOpen(target);
 		}}
+		on:focus={onFocus}
+		on:blur={onBlur}
 		{...$$restProps}>
 		{#if selectedItem}
 			<span
 				class="d-flex gap-2 flex-row justify-content-start align-items-center {elementClass}"
+				class:b-1={focus && !open}
 				style={height ? 'height:' + height + 'px' : undefined}
 				on:click={({ target }) => {
 					ddClickOpen(target);
