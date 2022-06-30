@@ -360,6 +360,9 @@ Public Class restReports
         Dim output As New StringBuilder
         output.Append("<!doctype html><html><head><meta charset ='utf-8'><title>Export</title></head><body>")
         For Each list In breakdownList
+            Dim aggregateVals As New Dictionary(Of String, Decimal)
+            Dim prevValue As String = ""
+
             If breakdownList.Count > 1 Then
                 output.Append("<div style='page-break-before: always; page-break-after: always; width: 100%; text-align: center'>")
             End If
@@ -370,13 +373,67 @@ Public Class restReports
             Next
             output.Append("</thead><tbody>")
 
-            For Each R In list
-                output.Append("<tr>")
-                For Each C As DataColumn In list(0).Table.Columns
-                    output.Append("<td align='left' valign='top' style='padding: 5px 10px; border-bottom: 1px solid #ccc;'>" & R.Item(C).ToString & "</td>")
+            If groupCols Is Nothing OrElse groupCols.Count = 0 Then
+                For Each R In list
+                    output.Append("<tr>")
+                    For Each C As DataColumn In list(0).Table.Columns
+                        output.Append("<td align='left' valign='top' style='padding: 5px 10px; border-bottom: 1px solid #ccc;'>" & R.Item(C).ToString & "</td>")
+                    Next
+                    output.Append("</tr>")
                 Next
-                output.Append("</tr>")
-            Next
+            Else
+                For i = 0 To list.Count - 1
+                    Dim item As DataRow = list(i)
+
+                    Dim key As String = ""
+                    For Each C As DataColumn In item.Table.Columns
+                        If groupCols.Contains(C.ColumnName) Then
+                            key &= item(C).ToString
+                        End If
+                    Next
+
+                    If i > 0 OrElse i = list.Count - 1 Then
+                        If prevValue <> key Then
+                            output.Append("<tr>")
+                            For Each C As DataColumn In item.Table.Columns
+                                If aggregateCols.Contains(C.ColumnName) Then
+                                    output.Append("<th align='left' style='font-size: 15px; line-height: 17px; border-top: 2px  solid #ccc; padding: 10px 0px 10px;' width='45%'>" & aggregateVals(C.ColumnName) & "</th>")
+                                ElseIf item.Table.Columns(0) Is C Then
+                                    output.Append("<th align='left' style='font-size: 15px; line-height: 17px; border-top: 2px  solid #ccc; padding: 10px 0px 10px;' width='45%'>Total</th>")
+                                Else
+                                    output.Append("<th align='left' style='font-size: 15px; line-height: 17px; border-top: 2px  solid #ccc; padding: 10px 0px 10px;' width='45%'>&nbsp;</th>")
+                                End If
+                            Next
+                            output.Append("</tr>")
+                            prevValue = ""
+                            aggregateVals.Clear()
+                        End If
+                    End If
+
+                    output.Append("<tr>")
+                    For Each C As DataColumn In item.Table.Columns
+                        If groupCols.Contains(C.ColumnName) AndAlso prevValue <> "" Then
+                            output.Append("<td align='left' valign='top' style='padding: 5px 10px; border-bottom: 1px solid #ccc;'>&nbsp;</td>")
+                        Else
+                            output.Append("<td align='left' valign='top' style='padding: 5px 10px; border-bottom: 1px solid #ccc;'>" & item(C).ToString & "</td>")
+                        End If
+                    Next
+                    output.Append("</tr>")
+
+                    For Each C As DataColumn In item.Table.Columns
+                        If aggregateCols.Contains(C.ColumnName) Then
+                            If aggregateVals.ContainsKey(C.ColumnName) Then
+                                aggregateVals(C.ColumnName) += item(C)
+                            Else
+                                aggregateVals.Add(C.ColumnName, item(C))
+                            End If
+                        End If
+                    Next
+
+                    prevValue = key
+                Next
+            End If
+
 
             output.Append("</tbody></table>")
             If breakdownList.Count > 1 Then
@@ -399,6 +456,9 @@ Public Class restReports
 
         Using package = New ExcelPackage()
             For Each list In breakdownList
+                Dim aggregateVals As New Dictionary(Of String, Decimal)
+                Dim prevValue As String = ""
+
                 Dim title As String
                 If breakdownList.Count > 0 AndAlso DateColumn IsNot Nothing Then
                     title = New DateTime(CDate(list(0).Item(DateColumn)).Year, CDate(list(0)(DateColumn)).Month, 1).ToShortDateString
@@ -416,14 +476,71 @@ Public Class restReports
                     col += 1
                 Next
 
-                For Each R In list
-                    row += 1
-                    col = 1
-                    For Each C As DataColumn In list(0).Table.Columns
-                        sheet.Cells(row, col).Value = R.Item(C).ToString
-                        col += 1
+                If groupCols Is Nothing OrElse groupCols.Count = 0 Then
+                    For Each R In list
+                        row += 1
+                        col = 1
+                        For Each C As DataColumn In list(0).Table.Columns
+                            sheet.Cells(row, col).Value = R.Item(C).ToString
+                            col += 1
+                        Next
                     Next
-                Next
+                Else
+                    For i = 0 To list.Count - 1
+                        Dim item As DataRow = list(i)
+
+                        Dim key As String = ""
+                        For Each C As DataColumn In item.Table.Columns
+                            If groupCols.Contains(C.ColumnName) Then
+                                key &= item(C).ToString
+                            End If
+                        Next
+
+                        If i > 0 OrElse i = list.Count - 1 Then
+                            If prevValue <> key Then
+                                row += 1
+                                col = 1
+                                For Each C As DataColumn In item.Table.Columns
+                                    If aggregateCols.Contains(C.ColumnName) Then
+                                        sheet.Cells(row, col).Value = aggregateVals(C.ColumnName)
+                                    ElseIf item.Table.Columns(0) Is C Then
+                                        sheet.Cells(row, col).Value = "Total"
+                                    Else
+                                        sheet.Cells(row, col).Value = ""
+                                    End If
+                                    col += 1
+                                Next
+                                prevValue = ""
+                                aggregateVals.Clear()
+                            End If
+                        End If
+
+                        row += 1
+                        col = 1
+                        For Each C As DataColumn In item.Table.Columns
+                            If groupCols.Contains(C.ColumnName) AndAlso prevValue <> "" Then
+                                sheet.Cells(row, col).Value = ""
+                            Else
+                                sheet.Cells(row, col).Value = item(C).ToString
+                            End If
+                            col += 1
+                        Next
+
+                        For Each C As DataColumn In item.Table.Columns
+                            If aggregateCols.Contains(C.ColumnName) Then
+                                If aggregateVals.ContainsKey(C.ColumnName) Then
+                                    aggregateVals(C.ColumnName) += item(C)
+                                Else
+                                    aggregateVals.Add(C.ColumnName, item(C))
+                                End If
+                            End If
+                        Next
+
+                        prevValue = key
+
+                    Next
+                End If
+
             Next
             output = package.GetAsByteArray()
         End Using
@@ -437,14 +554,14 @@ Public Class restReports
             Return ""
         End If
 
-        Dim aggregateVals As New Dictionary(Of String, Decimal)
-        Dim prevValue As String = ""
         For Each list In breakdownList
-                Dim s = New ExportSheet With {.Name = "Sheet" & output.Count + 1}
-                Dim cols As DataColumn()
-                ReDim cols(list(0).Table.Columns.Count - 1)
-                list(0).Table.Columns.CopyTo(cols, 0)
-                s.Columns = cols.Select(Function(x) New ExportColumn With {.Name = x.ColumnName, .DataType = x.DataType.ToString}).ToList
+            Dim aggregateVals As New Dictionary(Of String, Decimal)
+            Dim prevValue As String = ""
+            Dim s = New ExportSheet With {.Name = "Sheet" & output.Count + 1}
+            Dim cols As DataColumn()
+            ReDim cols(list(0).Table.Columns.Count - 1)
+            list(0).Table.Columns.CopyTo(cols, 0)
+            s.Columns = cols.Select(Function(x) New ExportColumn With {.Name = x.ColumnName, .DataType = x.DataType.ToString}).ToList
 
             If groupCols Is Nothing OrElse groupCols.Count = 0 Then
                 s.Items = list.Select(Function(x)
@@ -485,7 +602,11 @@ Public Class restReports
 
                     Dim row = New ExportRow With {.Values = New List(Of ExportValue)}
                     For Each C As DataColumn In item.Table.Columns
-                        row.Values.Add(New ExportValue With {.ColumnName = C.ColumnName, .DataType = C.DataType.ToString, .Value = item(C).ToString})
+                        If groupCols.Contains(C.ColumnName) AndAlso prevValue <> "" Then
+                            row.Values.Add(New ExportValue With {.ColumnName = C.ColumnName, .DataType = "System.String", .Value = ""})
+                        Else
+                            row.Values.Add(New ExportValue With {.ColumnName = C.ColumnName, .DataType = C.DataType.ToString, .Value = item(C).ToString})
+                        End If
                     Next
                     For Each C As DataColumn In item.Table.Columns
                         If aggregateCols.Contains(C.ColumnName) Then
