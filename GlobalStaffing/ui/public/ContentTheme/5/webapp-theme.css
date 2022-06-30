@@ -69,6 +69,7 @@
     --border-color-dark :#9aa1a9;
     --border-color-dark-hover :#5d6773;
     --border-radius: 5px;
+    --outline-color: #80bdff;
     --btn-glow: 0 4px 14px rgb(228 202 94 / 48%);
     --hb-bg:#ffd527;
     --hb-msg-bg:#fff5cc;
@@ -116,7 +117,7 @@
 body { background: var(--body-bg); font-size: 14px; color: var(--text-color); transition:background 0.3s ease; }
 [data-theme="dark"] body {background:var(--body-bg); color:var(--text-color);}
 
-.form-control:focus { border-color: #80bdff !important; box-shadow: none; }
+.form-control:focus { border-color: #80bdff; box-shadow: none; }
 .modRadioCards > input[type="radio"]:checked + label { border-color: #f5d432; }
 
 /* states */

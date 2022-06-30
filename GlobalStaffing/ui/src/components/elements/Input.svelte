@@ -666,11 +666,15 @@
 		}
 	};
 
+	let focus = false;
 	const handleFocus = () => {
+		focus = true;
 		if ($device.desktop && picker) picker.show();
 	};
 
-	const handleBlur = () => {};
+	const handleBlur = () => {
+		focus = false;
+	};
 
 	const handleKeyDown = (evt) => {
 		if (evt.keyCode === 9 && $device.desktop && picker) picker.hide();
@@ -701,6 +705,7 @@
 			class="form-control{componentClass != '' ? ' ' + componentClass : ''} {size}"
 			class:error
 			class:t-i={placeholder && !value}
+			class:o-1={focus}
 			bind:this={ref}
 			bind:value
 			on:input={format != '' && ref != null ? formatFix : undefined}

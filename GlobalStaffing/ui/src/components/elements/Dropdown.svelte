@@ -772,7 +772,7 @@
 		{#if selectedItem}
 			<span
 				class="d-flex gap-2 flex-row justify-content-start align-items-center {elementClass}"
-				class:b-1={focus && !open}
+				class:o-1={focus && !open}
 				style={height ? 'height:' + height + 'px' : undefined}
 				on:click={({ target }) => {
 					ddClickOpen(target);
