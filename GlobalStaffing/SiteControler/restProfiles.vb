@@ -197,7 +197,7 @@ Public Class restProfiles
             params.Add(New SqlParameter("@toCoinCode", P.toCoinCode))
             params.Add(New SqlParameter("@fiatLimit7day", P.fiatLimit7Day))
             params.Add(New SqlParameter("@fiatLimit30day", P.fiatLimit30Day))
-            params.Add(New SqlParameter("@exchangeDelay", P.exchangeDelay))
+            params.Add(New SqlParameter("@exchangeDelay", P.exchangeDelay.TotalSeconds))
             params.Add(New SqlParameter("@exchangeSplit", P.exchangeSplit))
             params.Add(New SqlParameter("@AnonymousType", P.Anonymous))
             params.Add(New SqlParameter("@accountingCompanySale", P.accountingCompanySale))

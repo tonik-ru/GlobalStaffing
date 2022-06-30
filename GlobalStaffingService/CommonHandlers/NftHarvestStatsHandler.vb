@@ -93,7 +93,8 @@ Public Class NftHarvestStatsHandler
                                     End Select
                                     datapoints.Add(New dataPoint With {.dt = chartStart.AddHours(count),
                                                                 .hashrate = viaBTCChartRes.data.hashrate(count) * multiplier,
-                                                                .rejectrate = viaBTCChartRes.data.reject_rate(count)})
+                                                                .rejectrate = viaBTCChartRes.data.reject_rate(count),
+                                                                .unitOfMesure = presentationUnit})
                                 Next
 
                                 Await Task.Delay(1000).ConfigureAwait(False)
@@ -103,10 +104,10 @@ Public Class NftHarvestStatsHandler
                             Dim formatSettings As New JsonSerializerSettings With {.DateFormatString = "yyyy-MM-dd HH:00"}
                             Dim jsonStats = Newtonsoft.Json.JsonConvert.SerializeObject(datapoints, formatSettings)
                             Dim jsonWorkers = Newtonsoft.Json.JsonConvert.SerializeObject(workerData, formatSettings)
-                            Dim pList = ParametersList.Create("nftID", rNFT("id")) _
-                                .Add("total", totalUnits) _
-                                .Add("active", activeUnits) _
-                                .Add("stats", jsonStats) _
+                            Dim pList = ParametersList.Create("@nftID", rNFT("id")) _
+                                .Add("@total", totalUnits) _
+                                .Add("@active", activeUnits) _
+                                .Add("@stats", jsonStats) _
                                 .Add("@workers", jsonWorkers)
                             If downUnits <> "" Then pList.Add("@inactiveWorkers", downUnits)
                             Dim DTStat = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveNFTMiningStat", pList.ToArray).ConfigureAwait(False)
@@ -272,6 +273,7 @@ Public Class NftHarvestStatsHandler
         Public Property dt As DateTime
         Public Property hashrate As Decimal
         Public Property rejectrate As Decimal
+        Public Property unitOfMesure As String
     End Class
     Public Class viaBTCWorkerResponse
         Public Property code As Integer
