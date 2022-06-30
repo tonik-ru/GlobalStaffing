@@ -28,7 +28,7 @@
     Public Property accountingCompanySaleProxyID As Integer
     Public Property preferredNetwork As String
     Public Property incomingWallet As String
-    Public Property acitve As Boolean
+    Public Property active As Boolean
     Public Property status As eStatus
 
     Private withdrawSecretKeyID As String
@@ -40,7 +40,7 @@
         If FillDefault Then
             id = -1
             status = eStatus.NewAdded
-            acitve = True
+            active = True
         End If
     End Sub
 
@@ -73,7 +73,7 @@
         addressName = R("addressName").ToString
         publicAddressName = R("publicAddressName").ToString
         incomingWallet = R("incomingWallet").ToString
-        acitve = Common.ConvertBoolean(R.Item("active"))
+        active = Common.ConvertBoolean(R.Item("active"))
 
         Dim rows = R.GetChildRows("bankSettings")
         If rows IsNot Nothing AndAlso rows.Count > 0 AndAlso withdrawBankID = "" Then
