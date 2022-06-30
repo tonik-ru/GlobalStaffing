@@ -34,6 +34,8 @@
 	export let decimals = undefined;
 	export let selectAll = undefined;
 	export let onInput = undefined;
+	export let onFocus = undefined;
+	export let onBlur = undefined;
 	export let onKeyPress = undefined;
 	export let onKeyUp = undefined;
 	export let onKeyDown = undefined;
@@ -664,12 +666,14 @@
 		}
 	};
 
-	const onFocus = () => {
-		if (picker) picker.show();
+	const handleFocus = () => {
+		if ($device.desktop && picker) picker.show();
 	};
 
-	const onBlur = () => {
-		if (picker) picker.hide();
+	const handleBlur = () => {};
+
+	const handleKeyDown = (evt) => {
+		if (evt.keyCode === 9 && $device.desktop && picker) picker.hide();
 	};
 </script>
 
@@ -691,8 +695,8 @@
 			use:setType
 			on:focus={highlightOnFocus || undefined}
 			on:focus={handleACStart}
-			on:focus={onFocus}
-			on:blur={onBlur}
+			on:focus={onFocus || handleFocus}
+			on:blur={onBlur || handleBlur}
 			on:blur={errorOnBlur || undefined}
 			class="form-control{componentClass != '' ? ' ' + componentClass : ''} {size}"
 			class:error
@@ -710,6 +714,7 @@
 			on:keyup={autoComplete.length > 0 ? (node) => handleKeyUp(node) : undefined || undefined}
 			on:keyup={onKeyUp || undefined}
 			on:keydown={onKeyDown || undefined}
+			on:keydown={handleKeyDown}
 			disabled={disabled || undefined}
 			{placeholder}
 			{pattern}
