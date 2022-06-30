@@ -71,9 +71,9 @@ a.bbLink:hover, span.bbLink:hover {text-decoration: underline;}
 
 /* positions and alignments */
 
-.AlignLeft { text-align: left; }
-.AlignCenter, .btn.AlignCenter { text-align: center; display: table; margin-left: auto; margin-right: auto; }
-.AlignRight, .btn.AlignRight { text-align: right; margin-left: auto; margin-right: 0; display: table; }
+.AlignLeft {text-align: left; display: flex; justify-content: start; margin-left:0; margin-right: auto; }
+.AlignCenter, .btn.AlignCenter { text-align: center; display: flex; justify-content: center; margin-left:auto; margin-right: auto; }
+.AlignRight, .btn.AlignRight { text-align: right; display: flex;justify-content: end; margin-left: auto; margin-right: 0; }
 
 .basis-0 {
     flex-basis: 0 !important;
@@ -672,7 +672,7 @@ select[readonly] { touch-action: none !important; user-select: none !important; 
 
 /* BTN BOOTSTRAP ALTER*/
 .btn { font-size: 14px; line-height: 20px; font-weight: 600; user-select: none !important; -webkit-user-select: none !important; -webkit-user-select: none !important; -moz-user-select: none !important; -ms-user-select: none !important; white-space: nowrap; min-width: 45px; text-overflow: ellipsis; white-space: nowrap; display: inline-flex; -webkit-box-align: center; align-items: center; -webkit-box-pack: center; justify-content: center; -webkit-justify-content: center; }
-.btn:hover {
+.btn-default:hover {
     color: var(--text-color);
 }
 .btn.iconOnly {min-width: 20px;}
@@ -1960,9 +1960,9 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .mcb { clear: both; }
     .mcn { clear: none; }
 
-    .mAlignLeft { text-align: left; }
-    .mAlignCenter, .btn.mAlignCenter { text-align: center; display: table; margin-left: auto; margin-right: auto; }
-    .mAlignRight, .btn.mAlignRight { text-align: right; margin-left: auto; margin-right: 0; display: table; }
+    .mAlignLeft {text-align: left; display: flex; justify-content: start; margin-left:0; margin-right: auto; }
+    .mAlignCenter, .btn.mAlignCenter { text-align: center; display: flex; justify-content: center; margin-left:auto; margin-right: auto; }
+    .mAlignRight, .btn.mAlignRight { text-align: right; display: flex;justify-content: end; margin-left: auto; margin-right: 0; }
 
    .mor1 {order:1 !important;}
    .mor2 {order:2 !important;}
@@ -2947,9 +2947,9 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     body.rd-d.desktop .pageWrap { padding-top:30px;}
     body.altStyle .pageWrap { padding-top:0;}
 
-    .tAlignLeft { text-align: left; }
-    .tAlignCenter, .btn.tAlignCenter { text-align: center; display: table; margin-left: auto; margin-right: auto; }
-    .tAlignRight, .btn.tAlignRight { text-align: right; margin-left: auto; margin-right: 0; display: table; }
+    .tAlignLeft {text-align: left; display: flex; justify-content: start; margin-left:0; margin-right: auto; }
+    .tAlignCenter, .btn.tAlignCenter { text-align: center; display: flex; justify-content: center; margin-left:auto; margin-right: auto; }
+    .tAlignRight, .btn.tAlignRight { text-align: right; display: flex;justify-content: end; margin-left: auto; margin-right: 0; }
 
    .tor1 {order:1 !important;}
    .tor2 {order:2 !important;}
@@ -3182,9 +3182,10 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
 @media (min-width:992px) {
 
     body {overflow-y: scroll;}
-    .dAlignLeft { text-align: left; }
-    .dAlignCenter, .btn.dAlignCenter { text-align: center; display: table; margin-left: auto; margin-right: auto; }
-    .dAlignRight, .btn.dAlignRight { text-align: right; margin-left: auto; margin-right: 0; display: table; }
+
+    .dAlignLeft {text-align: left; display: flex; justify-content: start; margin-left:0; margin-right: auto; }
+    .dAlignCenter, .btn.dAlignCenter { text-align: center; display: flex; justify-content: center; margin-left:auto; margin-right: auto; }
+    .dAlignRight, .btn.dAlignRight { text-align: right; display: flex;justify-content: end; margin-left: auto; margin-right: 0; }
 
     /* backgrounds */
     .dbg-white { background: var(--bg-white); }

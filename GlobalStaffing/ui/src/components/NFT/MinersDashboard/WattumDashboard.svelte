@@ -6,8 +6,31 @@
 	import Workers from './Workers.svelte';
 	import Credits from './Credits.svelte';
 	import Dashboard from './Dashboard.svelte';
+	import { URLParams } from '../../../services/utilities/general';
 
 	let tab;
+	let _URLParams = new URLParams();
+
+	onMount(async () => {
+		let param = _URLParams.getParam('t');
+		if (param) {
+			if (param.toLowerCase() == 'workers') {
+				tab = 'Workers';
+			} else if (param.toLowerCase() == 'credits') {
+				tab = 'Credits';
+			} else {
+				tab = 'Dashboard';
+			}
+		} else {
+			tab = 'Dashboard';
+		}
+	});
+
+	const setParam = async () => {
+		_URLParams.deleteAll();
+		_URLParams.set('t', tab);
+		_URLParams.push();
+	};
 </script>
 
 <PageTitle title="Wattum Dashboard">
@@ -21,7 +44,8 @@
 				{ title: 'Dashboard', name: 'Dashboard' },
 				{ title: 'Workers', name: 'Workers' },
 				{ title: 'Credits', name: 'Credits', disabled: !$menus['Transaction'] },
-			]} />
+			]}
+			on:select={setParam} />
 	</svelte:fragment>
 </PageTitle>
 

@@ -46,7 +46,7 @@
 	import { SvgIcon } from '../../services/elements';
 	import Device from '../helpers/Device.svelte';
 	import { src } from '../../services/utilities/general';
-	import { onDestroy, onMount } from 'svelte';
+	import { onDestroy, onMount, createEventDispatcher } from 'svelte';
 
 	export let tabs = [],
 		sub: boolean = false,
@@ -57,6 +57,7 @@
 		activeComponent = null,
 		className = '';
 
+	let dispatch = createEventDispatcher();
 	let history = [];
 
 	function handleActiveTab(tab) {
@@ -69,6 +70,7 @@
 			window.location.href = tab.url;
 		}
 		history.push(tab);
+		dispatch('select');
 	}
 
 	const toggleAccordionActive = (tab) => {
@@ -77,6 +79,7 @@
 		} else {
 			activeComponent = tab.name;
 		}
+		dispatch('select');
 	};
 
 	onMount(async () => {

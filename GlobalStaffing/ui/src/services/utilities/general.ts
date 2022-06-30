@@ -208,8 +208,12 @@ export class URLParams {
 	params = new URLSearchParams(window.location.search);
 
 	getParams = () => {
-		this.params = new URLSearchParams(window.location.search);
-	};
+        this.params = new URLSearchParams(window.location.search);
+    };
+    
+    getParam = (key) => {
+        return this.params.get(key);
+    }
 
 	set = (key, value) => {
 		if (Array.isArray(value) && value.length && typeof value[0] === 'string' && value[0].indexOf(',') > -1) {
@@ -245,7 +249,19 @@ export class URLParams {
 
 	delete = (key) => {
 		this.params.delete(key);
-	};
+    };
+    
+    deleteAll = () => {
+        let keysForDel = [];
+        this.params.forEach((value, key) => {
+            keysForDel.push(key);
+        });
+
+        keysForDel.forEach(key => {
+            this.params.delete(key);
+        });
+        this.push();
+    }
 
 	entries = () => {
 		let entries = [];

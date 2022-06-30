@@ -1044,7 +1044,7 @@ export class Credits {
 
 const DashboardMethods= {
 	ui: {
-        something: false,
+        somehting: false,
     },
     getNFTLocations: {
         payLoad: {
@@ -1058,8 +1058,8 @@ const DashboardMethods= {
     getNFTLocationHeatmap: {
         payLoad: {
             locationID: undefined,
-            fromDt: "6/2/2022",
-            toDt: "6/18/2022",
+            fromDt: undefined,
+            toDt: undefined,
             reportID: 1 // 1-hashrate / 2-uptime / 3-interruptions / 4-tickets
         },
         response: undefined

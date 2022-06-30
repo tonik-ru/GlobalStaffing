@@ -61,7 +61,7 @@
 	{/if}
 </div> -->
 
-<div class="container">
+<div class="container mb-5">
 	{#if mounted}
 		<div id="bbMinersStatsSearch" class="d-flex {$device.desktop ? 'flex-row gap-1' : 'flex-column gap-2'}  bg-white ss p-3 b-r mt-3 mb-4">
 			{#if $DashboardInterface.getNFTLocations.response}
@@ -87,7 +87,11 @@
 					</div>
 
 					<div class="col-12 col-md-3">
-						<Daterange label="Date Range" bind:startDate={$DashboardInterface.getNFTLocationHeatmap.payLoad.fromDt} bind:endDate={$DashboardInterface.getNFTLocationHeatmap.payLoad.toDt} />
+						<Daterange
+							label="Date Range"
+							preset="last 30 days"
+							bind:startDate={$DashboardInterface.getNFTLocationHeatmap.payLoad.fromDt}
+							bind:endDate={$DashboardInterface.getNFTLocationHeatmap.payLoad.toDt} />
 					</div>
 				</div>
 				<div class="d-flex align-items-end justify-content-end">
@@ -236,6 +240,12 @@
 					</div>
 				{/each} -->
 			{/each}
+
+			{#if Array.isArray($DashboardInterface.getNFTLocationHeatmap.response) && !$DashboardInterface.getNFTLocationHeatmap.response.length}
+				<h5 class="AlignCenter my-5">No Data</h5>
+			{/if}
+		{:else}
+			<h5 class="AlignCenter my-5">No Data</h5>
 		{/if}
 	{:else}
 		<ActivityLoader />
