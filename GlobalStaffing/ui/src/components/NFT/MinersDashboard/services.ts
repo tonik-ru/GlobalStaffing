@@ -1066,6 +1066,22 @@ const DashboardMethods= {
     }
 };
 
+export const powerType = (type:number) => {
+    let obj = {
+        0: "None"
+    }
+}
+/*
+   Public Enum ePowerType
+        None = 0
+        Grid = 1
+        Coal = 2
+        Gas = 3
+        Hydro = 4
+        Solar = 5
+    End Enum
+*/
+
 
 export const DashboardInterface = writable(clone(DashboardMethods));
 
@@ -1107,6 +1123,24 @@ export class Dashboard {
         const response = await fetch.POSTJSON('getNFTLocationHeatmap', _DashboardInterface.getNFTLocationHeatmap.payLoad );
         if (response.ok) {
             let res = await response.json();
+
+            let resParsed = [];
+            for (let pod of res) {
+                for (let isle of pod.data) {
+                    let shelfDict = {}
+                    for (let shelf of isle.data) {
+                        let binDict = {}
+                        for (let bin of shelf.data) {
+                            binDict[bin.name] = bin;
+                        }
+                        shelf["data"] = binDict;
+                        shelfDict[shelf.name] = shelf["data"];
+                    }
+                    isle["data"] = shelfDict;
+                }
+                resParsed.push(pod)
+            }
+            res = resParsed;
             updateStore.store = DashboardInterface;
             updateStore.object = "getNFTLocationHeatmap.response"
             updateStore.value = res;

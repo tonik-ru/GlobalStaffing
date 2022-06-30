@@ -144,9 +144,21 @@ const newRecipientMethod = {
     linkedCustomerID: 0,
     status: 2,
     accountingVendorNewName: "",
-    accountingCategoryNewName: ""
+    accountingCategoryNewName: "",
+    receipt: []
 }
 export const NewRecipient = writable(clone(newRecipientMethod));
+
+/*
+receipt: Public Class InvoiceV2Item
+    Public Property id As Integer -1
+    Public Property item As String note
+    Public Property price As String
+    Public Property qty As Integer
+    Public Property status As eStatus 2
+End Class
+*/
+
 
 const newProfileMethod = {
     type: 1, // None = 0 Wallet = 1 Exchange = 2 BitPay = 4 Withdraw = 5 BitRefill = 6
@@ -175,8 +187,9 @@ const newProfileMethod = {
     accountingCompanySale : "",
     accountingCompanySaleProxyID : 0,
     preferredNetwork : "",
-    incomingWallet : "",
-    status : 2
+    incomingWallet : "", // customer mapping (manual mapping from transactions, not used in wizard)
+    status: 2,
+    active:true // will make profile active // 0 is deactivated
 }
 export const NewProfile = writable(clone(newProfileMethod));
 
@@ -452,6 +465,7 @@ export class Payments {
         if (response.ok) {
             res = await response.json();
             _PaymentsInterface.objects.transactionSettings.transferEstimate = res;
+            _PaymentsInterface.transactionInput.fees = res.fromFees;
         }
         return res;
     }

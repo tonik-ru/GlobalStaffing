@@ -16,6 +16,10 @@ delegate('body', {
 	allowHTML: false,
 	appendTo: document.body,
 	onMount(instance, reference) {
+		if (!instance.reference.dataset.tip && !instance.reference.dataset.btip) {
+			instance.destroy();
+			return;
+		}
 		if (instance.props.content == '') {
 			instance.hide(); // hide if no text value has in target
 		}

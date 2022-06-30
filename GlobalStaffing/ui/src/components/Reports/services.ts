@@ -65,19 +65,20 @@ export class Reports {
         if (request.ok) {
             let res = await request.json();
             let resParsed = undefined;
-            if (res) {
-                resParsed = JSON.parse(res);
-                if (Array.isArray(resParsed)) {
-                    resParsed = resParsed[0];
-                }
-    
-                if (resParsed.Items && resParsed.Items.length) {
-                    resParsed.Items = resParsed.Items.map(i => i.Values);
-                }
-                
-            } else {
-                resParsed = ""
+            resParsed = JSON.parse(res);
+            if (Array.isArray(resParsed)) {
+                resParsed = resParsed[0];
             }
+            // if (res) {
+            //     resParsed = JSON.parse(res);
+    
+            //     if (resParsed.Items && resParsed.Items.length) {
+            //         resParsed.Items = resParsed.Items.map(i => i.Values);
+            //     }
+                
+            // } else {
+            //     resParsed = ""
+            // }
             console.log(resParsed);
             multiUpdateStore.store = ReportsInterface;
             multiUpdateStore.set = [

@@ -202,7 +202,7 @@ Public Class restProfiles
             params.Add(New SqlParameter("@AnonymousType", P.Anonymous))
             params.Add(New SqlParameter("@accountingCompanySale", P.accountingCompanySale))
             params.Add(New SqlParameter("@accountingCompanySaleProxyID", P.accountingCompanySaleProxyID))
-            params.Add(New SqlParameter("@active", If(P.acitve, 1, 0)))
+            params.Add(New SqlParameter("@active", If(P.active, 1, 0)))
             'params.Add(New SqlParameter("@incomingCategoryID", incomingCategoryID))
             If String.IsNullOrEmpty(P.preferredNetwork) = False Then params.Add(New SqlParameter("@preferredNetwork", P.preferredNetwork))
 

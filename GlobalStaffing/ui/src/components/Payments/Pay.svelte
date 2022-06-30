@@ -324,7 +324,7 @@
 									</div>
 								{/if}
 								<div class="col-12">
-									<Input label="Wallet Address *" required bind:value={$NewProfile.incomingWallet} />
+									<Input label="Wallet Address *" required bind:value={$NewProfile.toAddress} />
 								</div>
 								<div class="col-12">
 									<Input label="Name" bind:value={$NewProfile.name} />

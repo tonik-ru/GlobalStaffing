@@ -153,12 +153,14 @@
 		{/if}
 
 		{#if $DashboardInterface.getNFTLocationHeatmap.response}
-			{#each $DashboardInterface.getNFTLocationHeatmap.response as podGroup}
-				<h5>Pod {podGroup.name}</h5>
+			{#each $DashboardInterface.getNFTLocationHeatmap.response as pod}
+				<h5>Pod {pod.name}</h5>
 
-				{#each podGroup.data as pod, i}
+				{#each pod.data as isle, i}
+					<span class="db t-6 fs110 mb-2">Isle {i + 1}</span>
 					<DataGrid
 						componentClass="tlf"
+						allowHorizontalScroll={isle.binPerShelfCount > 26}
 						dynamicHeaders={[
 							{ text: '' },
 							{ text: '1' },
@@ -189,28 +191,50 @@
 							{ text: '27' },
 						]}
 						thClass="text-center p0">
-						{#each pod.data as shelf, si}
+						{#each Array(isle.shelfCount > 8 ? isle.shelfCount : 8) as shelf, si}
 							<div class="g-r p0" style="width:calc(100% / 28)">
-								<div class="g-c p0 text-center align-vm" style="height:40px;">
+								<div class="g-c p0 text-center align-vm" style="height:40px;" data-tip="Shelf {si + 1}">
 									{si + 1}
 								</div>
-								{#each Array(26) as bin, bi}
-									{#if shelf.data[bi]}
-										<div
-											class="g-c bl-1 p-1 text-center align-vm overflow-h {!shelf.data[bi].value && !shelf.data[bi].empty
-												? 'bg-danger-light'
-												: shelf.data[bi].empty
-												? ''
-												: 'bg-success-light'}"
-											style="width:calc(100% / 28)">
-											{#if !shelf.data[bi].empty}
-												{shelf.data[bi].value}
-											{/if}
-										</div>
-									{:else}
+								{#if isle.data && isle.data[si + 1]}
+									{#each Array(isle.binPerShelfCount > 26 ? isle.binPerShelfCount : 26) as bin, bi}
+										{#if isle.data[si + 1] && isle.data[si + 1][bi + 1]}
+											<div
+												data-tip={isle.data[si + 1][bi + 1].value ? isle.data[si + 1][bi + 1].value : undefined}
+												class="g-c fs80 bl-1 p-1 text-center align-vm overflow-h {!isle.data[si + 1][bi + 1].value && !isle.data[si + 1][bi + 1].empty
+													? 'bg-danger-light'
+													: isle.data[si + 1][bi + 1].empty
+													? ''
+													: 'bg-success-light'}"
+												style="width:calc(100% / 28)">
+												{#if !isle.data[si + 1][bi + 1].empty}
+													{isle.data[si + 1][bi + 1].value}
+												{/if}
+											</div>
+										{:else}
+											<div class="g-c text-center align-vm bl-1 p-1" style="width:calc(100% / 28)" />
+										{/if}
+										<!-- {#if 1 != 1}
+											<div
+                                                class="g-c bl-1 p-1 text-center align-vm overflow-h {!shelf.data[bi].value && !shelf.data[bi].empty
+                                                    ? 'bg-danger-light'
+                                                    : shelf.data[bi].empty
+                                                    ? ''
+                                                    : 'bg-success-light'}"
+                                                style="width:calc(100% / 28)">
+                                                {#if !shelf.data[bi].empty}
+                                                    {shelf.data[bi].value}
+                                                {/if}
+                                            </div>
+										{:else}
+											<div class="g-c text-center align-vm bl-1 p-1" style="width:calc(100% / 28)" />
+										{/if} -->
+									{/each}
+								{:else}
+									{#each Array(26) as bin, bi}
 										<div class="g-c text-center align-vm bl-1 p-1" style="width:calc(100% / 28)" />
-									{/if}
-								{/each}
+									{/each}
+								{/if}
 							</div>
 						{/each}
 					</DataGrid>

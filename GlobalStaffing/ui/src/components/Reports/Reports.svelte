@@ -97,33 +97,37 @@
 				</div>
 			</div>
 
-			<DataGrid allowHorizontalScroll stickyHead dynamicHeaders={$ReportsInterface.generatedReports.Columns} headerConstructor="text:Name,type:DataType">
-				<VirtualList
-					itemClass="ffff"
-					className="g-r c-p"
-					topElementClass="g-r"
-					bottomElementClass="g-r"
-					items={$ReportsInterface.generatedReports.Items}
-					extraLoadOffset={700}
-					let:item
-					let:index>
-					<div class="ffff g-r c-p">
-						{#each item as column}
-							<div class="g-c">
-								{#if column.DataType}
-									{#if column.DataType == 'System.DateTime'}
-										{FormatString.Date(column.Value)}
-									{:else}
-										{column.Value}
-									{/if}
-								{:else}
-									{column.Value}
-								{/if}
+			{#if $ReportsInterface.generatedReports && $ReportsInterface.generatedReports.Items}
+				<DataGrid allowHorizontalScroll stickyHead dynamicHeaders={$ReportsInterface.generatedReports.Columns} headerConstructor="text:Name,type:DataType">
+					<VirtualList
+						itemClass="ffff"
+						className="g-r"
+						topElementClass="g-r"
+						bottomElementClass="g-r"
+						items={$ReportsInterface.generatedReports.Items}
+						extraLoadOffset={700}
+						let:item
+						let:index>
+						{#if item && item.Values}
+							<div class="ffff g-r">
+								{#each item.Values as column}
+									<div class="g-c {item.Type == '2' ? 't-6 fs110' : ''}">
+										{#if column.DataType}
+											{#if column.Value && column.DataType == 'System.DateTime'}
+												{FormatString.Date(column.Value)}
+											{:else if column.Value}
+												{column.Value}
+											{/if}
+										{:else if column.Value}
+											{column.Value}
+										{/if}
+									</div>
+								{/each}
 							</div>
-						{/each}
-					</div>
-				</VirtualList>
-			</DataGrid>
+						{/if}
+					</VirtualList>
+				</DataGrid>
+			{/if}
 		{:else if $ReportsInterface.generatedReports === ''}
 			<h4 class="w100 db p-4 text-center">No Results</h4>
 		{/if}
