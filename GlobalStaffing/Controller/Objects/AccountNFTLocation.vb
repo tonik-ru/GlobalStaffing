@@ -121,11 +121,20 @@
     End Enum
 
     Public Class heatmapPod
+        Public Sub New()
+            type = "pod"
+        End Sub
+        Public type As String
+
         Public Property name As String
         Public Property data As List(Of heatmapAisle)
     End Class
 
     Public Class heatmapAisle
+        Public Sub New()
+            type = "aisle"
+        End Sub
+        Public type As String
         Public Property name As String
         Public Property data As List(Of heatmapShelf)
 
@@ -133,12 +142,27 @@
         Public Property binPerShelfCount As Integer
         Public Property binMinValue As Decimal
         Public Property binMaxValue As Decimal
+
+        Public Property shelfStart As Integer
+        Public Property shelfEnd As Integer
+        Public Property binStart As Integer
+        Public Property binEnd As Integer
     End Class
     Public Class heatmapShelf
+        Public Sub New()
+            type = "shelf"
+        End Sub
+        Public type As String
         Public Property name As String
         Public Property data As List(Of heatmapBin)
+        Public Property binStart As Integer
+        Public Property binEnd As Integer
     End Class
     Public Class heatmapBin
+        Public Sub New()
+            type = "bin"
+        End Sub
+        Public type As String
         Public Property name As String
         Public Property value As Decimal
         Public Property address As String

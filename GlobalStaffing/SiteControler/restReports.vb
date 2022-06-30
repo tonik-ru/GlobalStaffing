@@ -473,9 +473,10 @@ Public Class restReports
                                 If aggregateCols.Contains(C.ColumnName) Then
                                     gRow.Values.Add(New ExportValue With {.ColumnName = C.ColumnName, .DataType = C.DataType.ToString, .Value = aggregateVals(C.ColumnName)})
                                 Else
-                                    gRow.Values.Add(New ExportValue With {.ColumnName = C.ColumnName, .DataType = C.DataType.ToString})
+                                    gRow.Values.Add(New ExportValue With {.ColumnName = C.ColumnName, .DataType = "System.String", .Value = ""})
                                 End If
                             Next
+                            If gRow.Values(0).Value = "" Then gRow.Values(0).Value = "Total"
                             s.Items.Add(gRow)
                             prevValue = ""
                             aggregateVals.Clear()
@@ -496,6 +497,7 @@ Public Class restReports
                         End If
                     Next
 
+                    prevValue = key
                     s.Items.Add(row)
                 Next
             End If
