@@ -71,9 +71,11 @@ a.bbLink:hover, span.bbLink:hover {text-decoration: underline;}
 
 /* positions and alignments */
 
-.AlignLeft {text-align: left; display: flex; justify-content: start; margin-left:0; margin-right: auto; }
-.AlignCenter, .btn.AlignCenter { text-align: center; display: flex; justify-content: center; margin-left:auto; margin-right: auto; }
-.AlignRight, .btn.AlignRight { text-align: right; display: flex;justify-content: end; margin-left: auto; margin-right: 0; }
+.AlignLeft {text-align: left; display: table; margin-left:0; margin-right: auto; }
+.AlignCenter, .btn.AlignCenter { text-align: center; display: table; margin-left:auto; margin-right: auto; }
+.btn.AlignCenter {display: flex; justify-content: center;}
+.AlignRight, .btn.AlignRight { text-align: right; display: table; margin-left: auto; margin-right: 0; }
+.btn.AlignRight {display: flex; justify-content: end;}
 
 .basis-0 {
     flex-basis: 0 !important;
@@ -1960,9 +1962,11 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .mcb { clear: both; }
     .mcn { clear: none; }
 
-    .mAlignLeft {text-align: left; display: flex; justify-content: start; margin-left:0; margin-right: auto; }
-    .mAlignCenter, .btn.mAlignCenter { text-align: center; display: flex; justify-content: center; margin-left:auto; margin-right: auto; }
-    .mAlignRight, .btn.mAlignRight { text-align: right; display: flex;justify-content: end; margin-left: auto; margin-right: 0; }
+    .mAlignLeft {text-align: left; display: table; margin-left:0; margin-right: auto; }
+    .mAlignCenter, .btn.mAlignCenter { text-align: center; display: table; margin-left:auto; margin-right: auto; }
+    .btn.mAlignCenter {display: flex; justify-content: center;}
+    .mAlignRight, .btn.mAlignRight { text-align: right; display: table; margin-left: auto; margin-right: 0; }
+    .btn.mAlignRight {display: flex; justify-content: end;}
 
    .mor1 {order:1 !important;}
    .mor2 {order:2 !important;}
@@ -2947,9 +2951,11 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     body.rd-d.desktop .pageWrap { padding-top:30px;}
     body.altStyle .pageWrap { padding-top:0;}
 
-    .tAlignLeft {text-align: left; display: flex; justify-content: start; margin-left:0; margin-right: auto; }
-    .tAlignCenter, .btn.tAlignCenter { text-align: center; display: flex; justify-content: center; margin-left:auto; margin-right: auto; }
-    .tAlignRight, .btn.tAlignRight { text-align: right; display: flex;justify-content: end; margin-left: auto; margin-right: 0; }
+    .tAlignLeft {text-align: left; display: table; margin-left:0; margin-right: auto; }
+    .tAlignCenter, .btn.tAlignCenter { text-align: center; display: table; margin-left:auto; margin-right: auto; }
+    .btn.tAlignCenter {display: flex; justify-content: center;}
+    .tAlignRight, .btn.tAlignRight { text-align: right; display: table; margin-left: auto; margin-right: 0; }
+    .btn.tAlignRight {display: flex; justify-content: end;}
 
    .tor1 {order:1 !important;}
    .tor2 {order:2 !important;}
@@ -3183,9 +3189,11 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
 
     body {overflow-y: scroll;}
 
-    .dAlignLeft {text-align: left; display: flex; justify-content: start; margin-left:0; margin-right: auto; }
-    .dAlignCenter, .btn.dAlignCenter { text-align: center; display: flex; justify-content: center; margin-left:auto; margin-right: auto; }
-    .dAlignRight, .btn.dAlignRight { text-align: right; display: flex;justify-content: end; margin-left: auto; margin-right: 0; }
+    .dAlignLeft {text-align: left; display: table; margin-left:0; margin-right: auto; }
+    .dAlignCenter, .btn.dAlignCenter { text-align: center; display: table; margin-left:auto; margin-right: auto; }
+    .btn.dAlignCenter {display: flex; justify-content: center;}
+    .dAlignRight, .btn.dAlignRight { text-align: right; display: table; margin-left: auto; margin-right: 0; }
+    .btn.dAlignRight {display: flex; justify-content: end;}
 
     /* backgrounds */
     .dbg-white { background: var(--bg-white); }
