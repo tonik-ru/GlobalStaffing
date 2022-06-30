@@ -1,5 +1,5 @@
 ﻿<script lang="ts">
-	import { onMount, createEventDispatcher, onDestroy } from 'svelte';
+	import { onMount, createEventDispatcher, onDestroy, tick } from 'svelte';
 	import { FormatString } from '../../services/utilities/format';
 	import Header from '../Header/Header.svelte';
 	import { Table, Device, SvgIcon, Dropdown, CheckboxBasic } from './../../services/elements';
@@ -72,13 +72,11 @@
 	let pageHeaderH = 0;
 	onMount(async () => {
 		await runConstructors();
-
 		if (selectable && !dynamicData) {
 			setTimeout(() => {
 				slotSelectable();
 			}, 2000); // temp change to async
 		}
-
 		collectTHs();
 
 		if (noApiSorting && sortableColumnsIndex && sortableColumnsIndex.length) {
@@ -89,6 +87,7 @@
 		}
 
 		if (allowHorizontalScroll) {
+			console.log('allowHorizontalScroll');
 			ref.addEventListener('wheel', wheelScroll);
 			resetWindow();
 			checkScroll();

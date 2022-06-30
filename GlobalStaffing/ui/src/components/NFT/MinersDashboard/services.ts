@@ -1128,19 +1128,32 @@ export class Dashboard {
             for (let pod of res) {
                 for (let isle of pod.data) {
                     let shelfDict = {}
+                    let allBinNames = []
+                    let allShelfNames = []
                     for (let shelf of isle.data) {
                         let binDict = {}
                         for (let bin of shelf.data) {
                             binDict[bin.name] = bin;
+                            let nB = Number(bin.name);
+                            if (!allBinNames.includes(nB))
+                            allBinNames.push(nB)
                         }
                         shelf["data"] = binDict;
+                        let nS = Number(shelf.name);
+                        if (!allShelfNames.includes(nS)) {
+                            allShelfNames.push(nS)
+                        }
+                        // shelf["allBinNames"] = allBinNames
                         shelfDict[shelf.name] = shelf["data"];
                     }
                     isle["data"] = shelfDict;
+                    isle["allBinNames"] = allBinNames;
+                    isle["allShelfNames"] = allShelfNames;
                 }
                 resParsed.push(pod)
             }
             res = resParsed;
+            console.log(res);
             updateStore.store = DashboardInterface;
             updateStore.object = "getNFTLocationHeatmap.response"
             updateStore.value = res;
