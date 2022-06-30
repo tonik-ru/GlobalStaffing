@@ -25,14 +25,14 @@
 					</div>
 					<div class="col-8 d-flex">
 						<div class="mb-3 row">
-							<div class="col-sm-4 text-secondary">SMS</div>
+							<div class="col-sm-4">SMS</div>
 							<div class="col-sm-8">
 								<ToggleSwitch bind:checked={$SettingsInterface.data.notifications.NotifyPaymentSMS} />
 							</div>
 						</div>
 
 						<div class="mb-3 row">
-							<div class="col-sm-4 text-secondary">Email</div>
+							<div class="col-sm-4">Email</div>
 							<div class="col-sm-8">
 								<ToggleSwitch bind:checked={$SettingsInterface.data.notifications.NotifyPaymentEmail} />
 							</div>

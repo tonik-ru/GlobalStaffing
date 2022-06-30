@@ -667,17 +667,18 @@ select[readonly] { touch-action: none !important; user-select: none !important; 
 .g-cb { position: relative; padding-right:18px; }
 .g-cb > a { position:absolute; top:calc(50% - 8px); right:0px; cursor: pointer; color: var(--text-muted); }
 
-.transitionAll02 {transition: all 0.2s ease;;}
+.transitionAll02 {transition: all 0.2s ease;}
 
 /* BTN BOOTSTRAP ALTER*/
-.btn { font-size: 14px; line-height: 20px; font-weight: 600; user-select: none !important; -webkit-user-select: none !important; -webkit-user-select: none !important; -moz-user-select: none !important; -ms-user-select: none !important; white-space: nowrap; min-width: 45px; text-overflow: ellipsis; white-space: nowrap; display: inline-flex; -webkit-box-align: center; align-items: center; -webkit-box-pack: center; justify-content: center; -webkit-justify-content: center; }
+.btn { font-size: 14px; line-height: 20px; padding:0.6rem .75rem; font-weight: 600; user-select: none !important; -webkit-user-select: none !important; -webkit-user-select: none !important; -moz-user-select: none !important; -ms-user-select: none !important; white-space: nowrap; min-width: 45px; text-overflow: ellipsis; white-space: nowrap; display: inline-flex; -webkit-box-align: center; align-items: center; -webkit-box-pack: center; justify-content: center; -webkit-justify-content: center; }
 .btn-default:hover {
     color: var(--text-color);
 }
 .btn.iconOnly {min-width: 20px;}
-.btn-xs, .btn-group-xs > .btn { padding: 0.15rem 0.4rem; font-size: 0.8rem; line-height: 1.4; }
-.btn-xxs, .btn-group-xxs > .btn { padding: 3.5px 5px; font-size: 12px; line-height: 15px; }
-.btn-xxxs, .btn-group-xxxs > .btn { padding: 3px 10px; font-size: 12px; line-height: 15px; }
+.btn-sm, .btn-group-sm > .btn {padding: 0.4rem 0.5rem;font-size: 0.875rem;border-radius: var(--border-radius);}
+.btn-xs, .btn-group-xs > .btn { padding: 0.25rem 0.4rem; font-size: 0.8rem; line-height: 1.4;border-radius: var(--border-radius); }
+.btn-xxs, .btn-group-xxs > .btn { padding: 3.5px 5px; font-size: 12px; line-height: 15px;border-radius: var(--border-radius); }
+.btn-xxxs, .btn-group-xxxs > .btn { padding: 3px 10px; font-size: 12px; line-height: 15px;border-radius: var(--border-radius); }
 
 .btn.round { border-radius: 50px; padding-left: 12px; padding-right: 12px; }
 .btn.round.btn-lg { font-size: 16px; line-height: 16px; padding: 13px 40px; }
@@ -1044,14 +1045,14 @@ html.no-touch .gsContextMenu[data-dropdown] > span:hover { box-shadow: 0 5px 15p
 .grid_regular table thead th a, table.styled thead th a { display: block; position: relative; text-decoration: none !important; padding-right:20px; }
 .grid_regular table thead th a:after, table.styled thead th a:after { width: 16px; height: 16px; background: url(/ui/public/content/icons/sort-down.svg) center center no-repeat; background-size: 16px; display: block; content: ""; position: absolute; top: 4px; right: 0; opacity: 0.4; }
 .grid_regular table th a:hover:after, table.styled th a:hover:after { opacity: 1; }
-.grid_regular table tr td, table.styled tr td { vertical-align: top; padding: 17px 9px; border-bottom: 1px solid #eaecef; font-size: 13px; line-height: 16px; }
+.grid_regular table tr td, table.styled tr td { vertical-align: top; padding: 17px 9px; border-bottom: 1px solid var(--table-th-border-color); font-size: 13px; line-height: 16px; }
 /* .grid_regular table:not(.nostrip) tr:not(.tempTR):nth-child(2n) td, table.styled:not(.nostrip) tr:not(.tempTR):nth-child(2n) td { background: #fcfcfc; } */
 .grid_regular table tr:not(.tempTR):nth-child(2n) td table tr td, table.styled tr:not(.tempTR):nth-child(2n) td table tr td { background: none; }
 .grid_regular table tr td:first-of-type, table.styled tr td:first-of-type { padding-left: 20px; }
 .grid_regular table tr td:last-of-type, table.styled tr td:last-of-type, .grid_regular table tr td.action.noContext, table.styled tr td.action.noContext { padding-right: 20px; }
 .grid_regular table tr td.action, table.styled tr td.action { text-align: right; padding: 0 5px; }
 .grid_regular table tr td.action .d-flex, table.styled tr td.action .d-flex { align-items: center; justify-content: flex-end; }
-.grid_regular table tr td.action svg, table.styled tr td.action svg { fill: black; }
+.grid_regular table tr td.action svg, table.styled tr td.action svg { fill: var(--text-color); }
 
 .grid_regular table.noAction > thead th:last-of-type, table.styled.noAction > thead th:last-of-type { width: auto; }
 

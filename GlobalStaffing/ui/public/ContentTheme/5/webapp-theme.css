@@ -99,7 +99,7 @@
     --shadow-menu:0 14px 26px rgb(0 0 0 / 28%);
 
     --table-th-bg: #1b1b24;
-    --table-th-border-color: #dfe2ef;
+    --table-th-border-color: #16171a;
     --table-th-text-color: #6a7286;
     --table-zebra-even:#201f2c;
 
@@ -144,19 +144,19 @@ input.match_context_dd, input.form-control.match_context_dd { border: 1px solid 
 
 /* data styles */
 /*grid*/
-.grid_regular table th, table.styled th { border-top: 1px solid #dfe2ef; border-bottom: 1px solid #dfe2ef; background: #f7f8fa; color: #6a7286; }
-.grid_regular table th a, table.styled th a { color: #13171E; }
+.grid_regular table th, table.styled th { border-top: 1px solid var(--table-th-border-color); border-bottom: 1px solid var(--table-th-border-color); background: var(--table-th-bg); color: var(--table-th-text-color); }
+.grid_regular table th a, table.styled th a { color: var(--link-color); }
 /* modv2 table */
-table.modv2 > thead > tr > th { border-top: 1px solid #dfe2ef; border-bottom: 1px solid #dfe2ef; background: #f7f8fa; color: #6a7286; }
+table.modv2 > thead > tr > th { border-top: 1px solid var(--table-th-border-color); border-bottom: 1px solid var(--table-th-border-color); background: var(--table-th-bg); color: var(--table-th-text-color); }
 
 /* content */
-.content_title.wMod span.wModWrp b { color: #13171E; }
+.content_title.wMod span.wModWrp b { color: var(--text-color); }
 
 /*pay bill 2fa confirmation*/
-.payeeInfo_cp .payeeInfo_w, .payeeInfo_cp .payeeInfo_wn, .payeeInfo_cp .payeeInfo_wd, .payeeInfo_cp .payeeInfo_a, .paybill-close { color: #13171E; }
+.payeeInfo_cp .payeeInfo_w, .payeeInfo_cp .payeeInfo_wn, .payeeInfo_cp .payeeInfo_wd, .payeeInfo_cp .payeeInfo_a, .paybill-close { color: var(--text-color); }
 
 /* gift cards */
-.divCards .gcBox:hover, .divCards .gcBox.active { border-color: #f5d432; }
+.divCards .gcBox:hover, .divCards .gcBox.active { border-color: var(--color-primary); }
 
 
 
@@ -168,7 +168,7 @@ table.modv2 > thead > tr > th { border-top: 1px solid #dfe2ef; border-bottom: 1p
 .qrDepoAddressTtl a:hover { color: #f5d432; }
 
 /* DASHBOARD WALLETS */
-.walletBox .title-bar { color: #13171E; }
+.walletBox .title-bar { color: var(--text-color); }
 
 /* FOOT */
 

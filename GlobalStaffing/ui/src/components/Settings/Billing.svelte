@@ -46,47 +46,49 @@
 		bind:activeComponent />
 
 	<div class={activeComponent == 'History' ? '' : 'dn'}>
-		<div class="billing_acc_info p30 mp0 mb-4">
-			<div class="form_regular mb-0 borderRadius shadow-normal msn p-r pt-4 pb-4" style="max-width: 400px; z-index: 2;">
-				<span class="h2 t-6 db mb-0 text-center">
-					<span>{FormatString.Currency($escrow)}</span>
-				</span>
-				<span class="db text-center">{_.GetLabel('Gas Account Balance')}</span>
-			</div>
+		<div class="AlignCenter w100" style="max-width: 400px;">
+			<div class="billing_acc_info my-4">
+				<div class="mb-0 b-r shadow-normal msn p-r p-4 w100" style="z-index: 2;">
+					<span class="h2 t-6 db mb-0 text-center">
+						<span>{FormatString.Currency($escrow)}</span>
+					</span>
+					<span class="db text-center">{_.GetLabel('Gas Account Balance')}</span>
+				</div>
 
-			{#if !permissions || (permissions && permissions.Users)}
-				<div class="form_regular mt-0 borderRadius shadow-normal msn pt-3 pb-3 mb-4" style="max-width:400px; background:#F9FAFC;">
-					<div class="form-row align-items-center justify-content-center">
-						<div class="col-auto">
-							<label class="form-check-label t-6" for="inlineFormInput">Auto Replenish</label>
-						</div>
-						<div class="col-auto">
-							{#if $SettingsInterface.data.customer}
-								<Dropdown
-									items={[
-										{ text: 'Off', value: '0' },
-										{ text: '$20.00', value: '20' },
-										{ text: '$30.00', value: '30' },
-										{ text: '$40.00', value: '40' },
-										{ text: '$50.00', value: '50' },
-										{ text: '$100.00', value: '100' },
-									]}
-									on:select={() => coreSettings.saveReplenishAmount()}
-									bind:selectedValue={$SettingsInterface.data.customer.feeReplenishAmount} />
-							{/if}
+				{#if !permissions || (permissions && permissions.Users)}
+					<div class="mt-0 b-r shadow-normal msn p-4 mb-4 bg-lightgrey w100">
+						<div class="form-row align-items-center justify-content-center">
+							<div class="col-auto">
+								<label class="form-check-label t-6" for="inlineFormInput">Auto Replenish</label>
+							</div>
+							<div class="col-auto">
+								{#if $SettingsInterface.data.customer}
+									<Dropdown
+										items={[
+											{ text: 'Off', value: '0' },
+											{ text: '$20.00', value: '20' },
+											{ text: '$30.00', value: '30' },
+											{ text: '$40.00', value: '40' },
+											{ text: '$50.00', value: '50' },
+											{ text: '$100.00', value: '100' },
+										]}
+										on:select={() => coreSettings.saveReplenishAmount()}
+										bind:selectedValue={$SettingsInterface.data.customer.feeReplenishAmount} />
+								{/if}
+							</div>
 						</div>
 					</div>
-				</div>
 
-				<div class="w100 dt AlignCenter text-center" style="max-width:340px;">
-					<p class="smaller">
-						In order not to delay settlement of transactions, system needs to have available funds in Gas Account. Otherwise your transaction will take longer to complete.
-					</p>
-					<Button text="Fund Manually" className="round btn-w1" size="sm" onClick={() => coreSettings.openModal('fundManual')} />
-				</div>
-			{/if}
+					<div class="w100 dt AlignCenter text-center" style="max-width:340px;">
+						<p class="smaller">
+							In order not to delay settlement of transactions, system needs to have available funds in Gas Account. Otherwise your transaction will take longer to complete.
+						</p>
+						<Button text="Fund Manually" className="round btn-w1" size="sm" onClick={() => coreSettings.openModal('fundManual')} />
+					</div>
+				{/if}
+			</div>
 		</div>
-		<div class="form_regular w100 maxW100 borderRadius shadow-normal mb-0 mp0 msn mmb-2">
+		<div class="form_regular w100 maxW100 b-r shadow-normal mb-0 mp0 msn mmb-2">
 			<div class="float-end">
 				<button
 					type="button"

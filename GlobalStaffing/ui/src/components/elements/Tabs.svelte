@@ -300,7 +300,7 @@
 		border: none;
 		font-size: 14px;
 		border-radius: 5px;
-		background: white;
+		background: var(--bg-white);
 		margin-bottom: 10px;
 		box-shadow: 0px 3px 7px -3px rgb(8 21 64 / 12%);
 	}
@@ -374,9 +374,9 @@
 	.bbTabBox.active > .switch_tab_box_inr {
 		display: table;
 		width: 100%;
-		border: 1px solid #ececec;
+		border: 1px solid var(--border-color);
 		padding: 30px 15px;
-		background: white;
+		background: var(--bg-white);
 		margin-bottom: 15px;
 	}
 	.bbTabBox.active > .bbTabMobTitle {
@@ -395,8 +395,8 @@
 		font-size: 15px;
 		line-height: 16px;
 		font-weight: 600;
-		background: white;
-		border: 1px solid #ececec;
+		background: var(--bg-white);
+		border: 1px solid var(--border-color);
 		border-radius: 5px;
 		box-shadow: 0 7px 24px -12px rgba(40, 77, 165, 0.3);
 		margin-bottom: 5px;

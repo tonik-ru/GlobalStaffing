@@ -254,7 +254,7 @@
 	}
 
 	:global(tr.gridRowToggled, .tempWeb) {
-		background: white;
+		background: var(--bg-white);
 	}
 	:global(.tbl_row_focused > tbody > tr) {
 		opacity: 0.5;

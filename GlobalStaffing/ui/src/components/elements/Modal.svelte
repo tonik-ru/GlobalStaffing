@@ -473,7 +473,7 @@
 
 	/* full page modal version */
 	.OBBG.full {
-		background: white;
+		background: var(--bg-white);
 	}
 
 	.OBoxWrapper.full {

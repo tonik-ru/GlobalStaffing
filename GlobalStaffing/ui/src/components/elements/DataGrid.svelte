@@ -783,7 +783,7 @@
 			height: 40px;
 		}
 		:global(.g-r) {
-			background: white;
+			background: var(--bg-white);
 			border-radius: var(--border-radius);
 			padding: 2px;
 			box-shadow: var(--shadow-m);
