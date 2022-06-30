@@ -522,7 +522,7 @@ img.img-40 { width:40px !important; height:40px !important;}
 
 .b-0 {border:none !important;}
 .b-h {border-color: transparent !important;}
-.b-1 { border: 1px solid var(--border-color); }
+.b-1 { border: 1px solid var(--border-color-primary) !important; }
 .bt-1 {
     border-top: 1px solid var(--border-color);
 }
@@ -534,9 +534,6 @@ img.img-40 { width:40px !important; height:40px !important;}
 }
 .br-1 {
     border-right: 1px solid var(--border-color);
-}
-.b-1 {
-    border: 1px solid var(--border-color);
 }
 
 .b-2 { border: 2px solid var(--border-color); }
