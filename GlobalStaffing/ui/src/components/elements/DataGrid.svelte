@@ -327,6 +327,8 @@
 		refGridHeader,
 		refGridHeaderH = 0;
 
+	$: scrollParentWidth = ref && ref.offsetWidth;
+
 	const resetWindow = () => {
 		clearTimeout(rwTmr);
 		rwTmr = setTimeout(() => {
@@ -347,6 +349,7 @@
 				 * this ensure bottom scrollbar only visible when DataGrid into the viewport
 				 */
 				floatScroll = windowHeight < rowsBottom && ref.getBoundingClientRect().top + 50 < windowHeight;
+				scrollParentWidth = ref.offsetWidth;
 
 				if (cloneHdr) {
 					cloneHdr.style.width = ref.offsetWidth + 'px';
@@ -431,11 +434,6 @@
 		touchendX = 0,
 		touchDirection = '';
 
-	const checkDirection = () => {
-		if (touchendX < touchstartX) touchDirection = 'left';
-		if (touchendX > touchstartX) touchDirection = 'right';
-	};
-
 	const handleTouch = (e) => {
 		let touchScroll = {
 			right: (a, b) => a - b,
@@ -449,8 +447,6 @@
 		}, 10);
 
 		ref.scrollLeft = touchDirection && touchScroll[touchDirection](ref.scrollLeft, 5);
-
-		// checkDirection();
 	};
 </script>
 
@@ -543,7 +539,7 @@
 </div>
 
 {#if allowHorizontalScroll && !$device.mobile}
-	<div class="scrollable-content" class:floatScroll transition:scale={{ duration: 400 }} id="scrollcontainer" on:scroll={() => passScroll()} style="width: {ref && ref.offsetWidth}px;">
+	<div class="scrollable-content" class:floatScroll transition:scale={{ duration: 400 }} id="scrollcontainer" on:scroll={() => passScroll()} style="width: {scrollParentWidth}px;">
 		<div class="dt" style="width: {scrollDivWidth}px; height:1px;" />
 	</div>
 {/if}
