@@ -221,6 +221,7 @@ Namespace BlockchainAccess.Wyre
                     Dim usedWallet = New HashSet(Of String)()
                     For Each a In tmpAddrList
                         Dim w = Await walletService.FindWalletByAddress(a).ConfigureAwait(False)
+                        If w Is Nothing Then Continue For
                         If t.Source <> w.WalletData.Srn AndAlso t.Dest <> w.WalletData.Srn Then Continue For
 
                         If usedWallet.Contains(w.WalletData.Srn) Then Continue For
