@@ -25,7 +25,7 @@
 		Tabs,
 		PieMinimal,
 	} from '../../../services/elements';
-	import { DashboardInterface, Dashboard } from './services';
+	import { DashboardInterface, Dashboard, powerType } from './services';
 	import { menus } from '../../../services/utilities/stores';
 	import PageTitle from '../../PageTitle.svelte';
 	import { delegate } from 'tippy.js';
@@ -147,7 +147,7 @@
 								{$DashboardInterface.getNFTLocations.selectedLocation.state ? ' / ' + $DashboardInterface.getNFTLocations.selectedLocation.state : ''}</b
 							></span>
 						<span class="db"><span class="text-muted">Average Cost: </span><b>{$DashboardInterface.getNFTLocations.selectedLocation.avgCost}</b></span>
-						<span class="db"><span class="text-muted">Power Type: </span><b>{$DashboardInterface.getNFTLocations.selectedLocation.powerType}</b></span>
+						<span class="db"><span class="text-muted">Power Type: </span><b>{powerType($DashboardInterface.getNFTLocations.selectedLocation.powerType)}</b></span>
 					</div>
 				</div>
 			</div>
@@ -170,7 +170,7 @@
 							thClass="text-center p0">
 							{#each Array(isle.shelfCount) as shelf, si}
 								<div class="g-r p0" style="width:calc(100% / 28)">
-									<div class="g-c p0 text-center align-vm" style="height:40px;" data-tip="Shelf {si + 1}">
+									<div class="g-c  p0 text-center align-vm" style="height:40px; background: var(--table-th-bg);color: var(--table-th-text-color);" data-tip="Shelf {si + 1}">
 										{isle.allShelfNames[si]}
 									</div>
 									{#each Array(isle.binPerShelfCount > 21 ? isle.binPerShelfCount : 21) as bin, bi}

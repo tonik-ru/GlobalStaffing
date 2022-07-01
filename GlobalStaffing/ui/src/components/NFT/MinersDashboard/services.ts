@@ -1068,8 +1068,14 @@ const DashboardMethods= {
 
 export const powerType = (type:number) => {
     let obj = {
-        0: "None"
+        0: "None",
+        1: "Grid",
+        2: "Coal",
+        3: "Gas",
+        4: "Hydro",
+        5: "Solar",
     }
+    return obj[type]
 }
 /*
    Public Enum ePowerType
@@ -1120,7 +1126,7 @@ export class Dashboard {
 
     getNFTLocationHeatmap = async (locationID?) => {
         const _DashboardInterface = get(DashboardInterface);
-        const response = await fetch.POSTJSON('getNFTLocationHeatmap', _DashboardInterface.getNFTLocationHeatmap.payLoad );
+        const response = await fetch.POSTJSON('getNFTLocationHeatmap', _DashboardInterface.getNFTLocationHeatmap.payLoad);
         if (response.ok) {
             let res = await response.json();
 

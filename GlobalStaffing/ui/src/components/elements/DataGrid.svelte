@@ -468,7 +468,7 @@
 	class:d-flex={allowHorizontalScroll}
 	class:mb-1={allowHorizontalScroll}
 	class:hScr={allowHorizontalScroll}
-	class:shadow-normal={!$device.mobile && kind != 'minimal'}>
+	class:shadow-ticket={!$device.mobile && kind != 'minimal'}>
 	{#if search && id}
 		<!-- id is mendatory for search feature -->
 		<div class="dgSearch d-flex flex-row gap-1 p-3">
