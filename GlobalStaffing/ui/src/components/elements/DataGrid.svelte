@@ -540,13 +540,15 @@
 
 {#if allowHorizontalScroll && !$device.mobile}
 	<div class="scrollable-content" class:floatScroll id="scrollcontainer" on:scroll={() => passScroll()} style="width: {scrollParentWidth}px;">
-		<div class="dt" style="width: {scrollDivWidth}px;" />
+		<div class="dt height-1" style="width: {scrollDivWidth}px;" />
 	</div>
 {/if}
 
 <style>
-	.sb-s {
-		scroll-behavior: smooth;
+	@-moz-document url-prefix() {
+		:global(.height-1) {
+			height: 1px;
+		}
 	}
 	.floatScroll {
 		position: fixed;
