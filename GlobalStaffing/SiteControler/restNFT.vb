@@ -141,6 +141,11 @@ Public Class restNFT
 
             For Each aisleName In data.Where(Function(x) x.Pod = podName AndAlso x.Bin > 0).Select(Function(x) x.Aisle).Distinct
                 Dim aisle = New AccountNFTLocation.heatmapAisle With {.name = aisleName.ToString, .data = New List(Of AccountNFTLocation.heatmapShelf)}
+                Select Case req.reportID
+                    Case 3, 4
+                        aisle.greaterBetter = True
+                End Select
+
                 pod.data.Add(aisle)
 
                 Dim allUnits = data.Where(Function(x) x.Pod = podName AndAlso x.Aisle = aisleName AndAlso x.Bin > 0).ToList

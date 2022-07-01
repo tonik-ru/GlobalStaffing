@@ -135,6 +135,7 @@
             type = "aisle"
         End Sub
         Public type As String
+        Public Property greaterBetter As Boolean
         Public Property name As String
         Public Property data As List(Of heatmapShelf)
 
