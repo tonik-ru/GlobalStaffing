@@ -19,7 +19,8 @@ const ReportsMethods = {
         buildType: undefined,
         buildUI: undefined,
         generateType: 3,
-        downloadType: 3
+        downloadType: 3,
+        selectedType: "1",
         
     },
     generatedReports : undefined,
@@ -48,7 +49,19 @@ export class Reports {
     }
 
     buildUI = async () => {
+        const _ReportsMethods = clone(ReportsMethods);
         const _ReportsInterface = get(ReportsInterface);
+
+        multiUpdateStore.store = ReportsInterface;
+		multiUpdateStore.set = [
+            { object: 'generatedReports', value: _ReportsMethods.generatedReports },
+        ];
+		multiUpdateStore.update();
+
+
+
+     
+        
         const reportTypeIndex = _ReportsInterface.reports.buildType;
 
         updateStore.store = ReportsInterface;
@@ -57,7 +70,15 @@ export class Reports {
         updateStore.value = _ReportsInterface.reports.types[reportTypeIndex];
         updateStore.update();
 
-        
+        let index = _ReportsInterface.reports.buildUI.creterias.findIndex((e) => { return e.dataType == 4 });
+        if (index >= 0){
+            _ReportsInterface.reports.buildUI.creterias[index].value = _ReportsInterface.reports.buildUI.creterias[index].dataValues[0].ID;
+            updateStore.store = ReportsInterface;
+            updateStore.object = "reports";
+            updateStore.key = "buildUI.creterias";
+            updateStore.value = _ReportsInterface.reports.buildUI.creterias;
+            updateStore.update();
+        }
     }
 
     generate = async () => {
@@ -110,14 +131,16 @@ export class Reports {
         if (request.ok) {
             let res = await request.json();
             let type = _ReportsInterface.reports.downloadType;
+            let filename = "Report - "+_ReportsInterface.reports.types[_ReportsInterface.reports.buildType]['name'];
+
              if (type == 2) {
-                generatePDFfromBlob(res, "Report");
+                generatePDFfromBlob(res, filename);         
             } else if (type == 3) {
                 generateCSVFile(res);
             } else if (type == 4) {
                 generateCSVFile(res);
             } else if (type == 5) {
-                generateExcelFile(res, "Report");
+                generateExcelFile(res, filename);
             }
         }
     }

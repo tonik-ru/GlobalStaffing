@@ -8,6 +8,7 @@
 	import { FormatString } from '../../services/utilities/format';
 
 	const core = new Reports();
+	let type = 1;
 
 	let isMounted = false;
 	onMount(async () => {
@@ -79,7 +80,7 @@
 		{#if $ReportsInterface.ui.loading}
 			<ActivityLoader />
 		{:else if $ReportsInterface.generatedReports}
-			<div class=" d-flex justify-content-between align-items-center gap-1 mt-5 mb-3">
+			<div class=" d-flex justify-content-between align-items-center gap-1 mt-5 bg-white ss p-3">
 				<div>
 					<h5 class="mb-0 lh-1">Generated Report</h5>
 					<span class="t-6 lh-1 fs90">{$ReportsInterface.reports.types[$ReportsInterface.reports.buildType]['name']}</span>
@@ -100,7 +101,7 @@
 			</div>
 
 			{#if $ReportsInterface.generatedReports && $ReportsInterface.generatedReports.Items}
-				<DataGrid allowHorizontalScroll stickyHead dynamicHeaders={$ReportsInterface.generatedReports.Columns} headerConstructor="text:Name,type:DataType">
+				<DataGrid allowHorizontalScrollHead allowHorizontalScroll stickyHead dynamicHeaders={$ReportsInterface.generatedReports.Columns} headerConstructor="text:Name,type:DataType">
 					<VirtualList
 						itemClass="ffff"
 						className="g-r"

@@ -24,6 +24,7 @@
 		noApiSorting: boolean = false,
 		sortableColumnsIndex = undefined,
 		allowHorizontalScroll = false,
+		allowHorizontalScrollHead = false,
 		stickyHead = false,
 		// dynamic tables
 		dynamicData = [],
@@ -420,13 +421,22 @@
 		e.preventDefault();
 	};
 
-	const passScroll = () => {
+	const passScroll = (e) => {
 		if (ref) {
-			let bottomScrollBar = document.querySelector('#scrollcontainer' + id).scrollLeft,
-				gridHeader = document.querySelector('#gridHeader.hdr_stick');
+			let x;
+			if (e == 'head') {
+				x = document.querySelector('#scrollcontainerTop' + id).scrollLeft;
+				document.querySelector('#scrollcontainer' + id).scrollLeft = document.querySelector('#scrollcontainerTop' + id).scrollLeft;
+			} else {
+				x = document.querySelector('#scrollcontainer' + id).scrollLeft;
+				document.querySelector('#scrollcontainerTop' + id).scrollLeft = document.querySelector('#scrollcontainer' + id).scrollLeft;
+			}
 
-			ref.scrollLeft = bottomScrollBar;
-			if (gridHeader) gridHeader.scrollLeft = bottomScrollBar;
+			// let bottomScrollBar = document.querySelector('#scrollcontainer').scrollLeft,
+			let gridHeader = document.querySelector('#gridHeader.hdr_stick');
+
+			ref.scrollLeft = x;
+			if (gridHeader) gridHeader.scrollLeft = x;
 		}
 	};
 
@@ -456,7 +466,11 @@
 	on:touchend={() => (touchendX = 0)}
 	on:touchmove={handleTouch}
 	on:touchstart={(e) => (touchstartX = e.changedTouches[0].screenX)} />
-
+{#if allowHorizontalScrollHead && !$device.mobile}
+	<div class="scrollHead scrollable-content" id="scrollcontainerTop{id}" on:scroll={() => passScroll('head')} style="width: {scrollParentWidth}px;">
+		<div class="height-1 innerscrollbar" style="width: {scrollDivWidth}px;" />
+	</div>
+{/if}
 <div
 	{id}
 	bind:this={ref}
@@ -539,8 +553,8 @@
 </div>
 
 {#if allowHorizontalScroll && !$device.mobile}
-	<div class="scrollable-content" class:floatScroll id="scrollcontainer{id}" on:scroll={() => passScroll()} style="width: {scrollParentWidth}px;">
-		<div class="dt height-1" style="width: {scrollDivWidth}px;" />
+	<div class="scrollable-content" class:floatScroll id="scrollcontainer{id}" on:scroll={() => passScroll('footer')} style="width: {scrollParentWidth}px;">
+		<div class="height-1 innerscrollbar" style="width: {scrollDivWidth}px;" />
 	</div>
 {/if}
 
@@ -550,6 +564,21 @@
 			height: 1px;
 		}
 	}
+	.innerscrollbar {
+		display: inline-block;
+	}
+	.scrollHead {
+		display: table-caption;
+		position: relative;
+		top: 0;
+		bottom: auto;
+		height: 11px;
+		overflow-x: auto;
+	}
+	.dataGrid {
+		position: relative;
+	}
+
 	.floatScroll {
 		position: fixed;
 		bottom: 3px;
