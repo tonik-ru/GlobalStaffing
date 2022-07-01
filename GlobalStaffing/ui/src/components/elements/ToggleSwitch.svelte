@@ -8,12 +8,12 @@
 <script lang="ts">
 	//import { onDestroy } from "svelte";
 	import { Tip } from '../../services/elements';
-	import { createEventDispatcher } from 'svelte';
+	import { createEventDispatcher, onMount } from 'svelte';
 
 	export let label: string = '';
 	export let subText: string = '';
 	export let checked: boolean = false;
-	export let value: number = 0; // 0 or 1
+	export let value: number | string = 0; // 0 or 1
 	export let disabled: boolean = false;
 	export let className = '';
 	export let tip = undefined;
@@ -22,6 +22,14 @@
 	let ref;
 	let randomN = Math.floor(Math.random() * 10000);
 	const dispatch = createEventDispatcher();
+
+	onMount(async () => {
+		if (value && value !== '0' && value !== 0) {
+			checked = true;
+		} else {
+			checked = false;
+		}
+	});
 
 	const handleChange = () => {
 		if (!ref) return;

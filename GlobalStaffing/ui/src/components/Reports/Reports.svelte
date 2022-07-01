@@ -76,7 +76,9 @@
 			</div>
 		{/if}
 
-		{#if $ReportsInterface.generatedReports}
+		{#if $ReportsInterface.ui.loading}
+			<ActivityLoader />
+		{:else if $ReportsInterface.generatedReports}
 			<div class=" d-flex justify-content-between align-items-center gap-1 mt-5 mb-3">
 				<div>
 					<h5 class="mb-0 lh-1">Generated Report</h5>

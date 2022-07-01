@@ -12,6 +12,7 @@ const modal = new ModalCreate;
 
 const ReportsMethods = {
     ui: {
+        loading:false
     },
     reports: {
         types: [],
@@ -61,13 +62,22 @@ export class Reports {
 
     generate = async () => {
         const _ReportsInterface = get(ReportsInterface);
+        multiUpdateStore.store = ReportsInterface;
+        multiUpdateStore.set = [
+            {object: "ui.loading", value:true}
+        ];
+        multiUpdateStore.update();
         let request = await fetch.POSTJSON("runReport", { responseType: 1, Report: _ReportsInterface.reports.buildUI });
         if (request.ok) {
             let res = await request.json();
             let resParsed = undefined;
-            resParsed = JSON.parse(res);
-            if (Array.isArray(resParsed)) {
-                resParsed = resParsed[0];
+            if (res) {
+                resParsed = JSON.parse(res);
+                if (Array.isArray(resParsed)) {
+                    resParsed = resParsed[0];
+                }
+            } else {
+                resParsed = "";
             }
             // if (res) {
             //     resParsed = JSON.parse(res);
@@ -82,9 +92,15 @@ export class Reports {
             console.log(resParsed);
             multiUpdateStore.store = ReportsInterface;
             multiUpdateStore.set = [
-                {object: "generatedReports", value:resParsed}
+                { object: "generatedReports", value: resParsed },
+                { object: "ui.loading", value: false }
             ];
             multiUpdateStore.update();
+        } else {
+            multiUpdateStore.store = ReportsInterface;
+            multiUpdateStore.set = [
+                {object: "ui.loading", value:false}
+            ];
         }
     }
 
