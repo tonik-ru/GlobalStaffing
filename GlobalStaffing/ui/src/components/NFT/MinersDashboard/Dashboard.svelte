@@ -85,7 +85,7 @@
 		}
 
 		let returnColor = '';
-		if (percentage < 0) {
+		if (percentage < 0 || (lowerBetter && percentage <= 0)) {
 			returnColor = obj[0];
 		} else if (percentage >= 0 && percentage < 25) {
 			returnColor = obj[1];

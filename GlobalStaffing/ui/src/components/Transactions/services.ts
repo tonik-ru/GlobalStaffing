@@ -175,6 +175,9 @@ export class Transactions {
                 if (id.length > 20) {
                     let findAccount = _accountsIncludingSub.filter(i => i.address == id);
                     if (findAccount.length) {
+                        if (findAccount.length > 1) {
+                            findAccount = findAccount.filter(i => i.isPaymentAllowed || i.isTransferAllowed);
+                        }
                         _TransactionsInterface.ui.accountID = findAccount[0].id;
                         _TransactionsInterface.ui.walletAddress = findAccount[0].address;
                         _TransactionsInterface.ui.accountType = findAccount[0].type;
