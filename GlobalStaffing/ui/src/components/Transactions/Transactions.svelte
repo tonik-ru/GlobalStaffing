@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { Input, Button, Context, Table, ModalHandler, DataGrid, Daterange } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
+	import { device } from '../../services/utilities/general';
 	import _ from '../../services/utilities/languages';
 	import { accountInformation, accountsIncludingSub } from '../../services/utilities/stores';
 	import { getAccounts } from '../Dashboard/services';
@@ -47,6 +48,11 @@
 	};
 
 	const publicTransactionTypeIDs = [5, 6, 7, 9];
+	let isShown = false;
+
+	function toggleShow() {
+		isShown = !isShown;
+	}
 </script>
 
 {#if isMounted}
@@ -235,59 +241,64 @@
 								</div>
 							</div>
 						</div>
-						<div class="row tight scheduleBoxWrp" id="trans_advtfilters1">
-							<div class="col col-sm-4">
-								<div class="fg mb-3">
-									<Dropdown
-										label={_.GetLabel('Vendor')}
-										id="cboProfile"
-										search
-										itemsConstructor="text:name,value:id"
-										items={[{ name: 'Any', id: '' }, ...$TransactionsInterface.data.profiles]}
-										bind:selectedValue={$TransactionsInterface.ui.cboProfile} />
+						{#if !$device.mobile || ($device.mobile && isShown)}
+							<div class="row tight scheduleBoxWrp">
+								<div class="col col-sm-4">
+									<div class="fg mb-3">
+										<Dropdown
+											label={_.GetLabel('Vendor')}
+											id="cboProfile"
+											search
+											itemsConstructor="text:name,value:id"
+											items={[{ name: 'Any', id: '' }, ...$TransactionsInterface.data.profiles]}
+											bind:selectedValue={$TransactionsInterface.ui.cboProfile} />
+									</div>
+								</div>
+								<div class="col col-sm-4">
+									<div class="fg mb-3">
+										<Dropdown
+											label={_.GetLabel('Status')}
+											id="cboStatus"
+											items={[
+												{ text: 'Any', value: '' },
+												{ text: 'Almost Complete', value: '8' },
+												{ text: 'Cancelled', value: '3' },
+												{ text: 'Cleanup', value: '9' },
+												{ text: 'Complete', value: '2' },
+												{ text: 'Pending', value: '1' },
+												{ text: 'Preparing Reserve', value: '6' },
+												{ text: 'Processing', value: '4' },
+												{ text: 'Processing', value: '7' },
+												{ text: 'Processing Int', value: '5' },
+												{ text: 'unknown', value: '0' },
+												{ text: 'waiting admin confirmation', value: '-1' },
+											]}
+											bind:selectedValue={$TransactionsInterface.ui.cboStatus} />
+									</div>
+								</div>
+								<div class="col col-sm-4">
+									<div class="fg mb-3">
+										<Dropdown
+											label={_.GetLabel('Invoice')}
+											id="cboInvoice"
+											items={[
+												{ text: 'Any', value: '' },
+												{ text: 'Attached All', value: '1' },
+												{ text: 'Attached Internal', value: '2' },
+												{ text: 'Attached Private', value: '4' },
+												{ text: 'Attached Public', value: '3' },
+												{ text: 'Pending Internal', value: '5' },
+												{ text: 'Pending Private', value: '7' },
+												{ text: 'Pending Public', value: '6' },
+											]}
+											bind:selectedValue={$TransactionsInterface.ui.cboInvoice} />
+									</div>
 								</div>
 							</div>
-							<div class="col col-sm-4">
-								<div class="fg mb-3">
-									<Dropdown
-										label={_.GetLabel('Status')}
-										id="cboStatus"
-										items={[
-											{ text: 'Any', value: '' },
-											{ text: 'Almost Complete', value: '8' },
-											{ text: 'Cancelled', value: '3' },
-											{ text: 'Cleanup', value: '9' },
-											{ text: 'Complete', value: '2' },
-											{ text: 'Pending', value: '1' },
-											{ text: 'Preparing Reserve', value: '6' },
-											{ text: 'Processing', value: '4' },
-											{ text: 'Processing', value: '7' },
-											{ text: 'Processing Int', value: '5' },
-											{ text: 'unknown', value: '0' },
-											{ text: 'waiting admin confirmation', value: '-1' },
-										]}
-										bind:selectedValue={$TransactionsInterface.ui.cboStatus} />
-								</div>
-							</div>
-							<div class="col col-sm-4">
-								<div class="fg mb-3">
-									<Dropdown
-										label={_.GetLabel('Invoice')}
-										id="cboInvoice"
-										items={[
-											{ text: 'Any', value: '' },
-											{ text: 'Attached All', value: '1' },
-											{ text: 'Attached Internal', value: '2' },
-											{ text: 'Attached Private', value: '4' },
-											{ text: 'Attached Public', value: '3' },
-											{ text: 'Pending Internal', value: '5' },
-											{ text: 'Pending Private', value: '7' },
-											{ text: 'Pending Public', value: '6' },
-										]}
-										bind:selectedValue={$TransactionsInterface.ui.cboInvoice} />
-								</div>
-							</div>
-						</div>
+						{/if}
+						{#if $device.mobile}
+							<Button text={'Advanced Filters'} kind="default" icon={isShown ? 'close' : 'add-plus'} size="sm" className="mb-3 mt-1 mw100" onClick={() => toggleShow()} />
+						{/if}
 						<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => core.search(2)} />
 
 						{#if $TransactionsInterface.data.debit.transactions.length === 0}
