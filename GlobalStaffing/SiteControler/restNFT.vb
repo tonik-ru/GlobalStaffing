@@ -143,7 +143,7 @@ Public Class restNFT
                 Dim aisle = New AccountNFTLocation.heatmapAisle With {.name = aisleName.ToString, .data = New List(Of AccountNFTLocation.heatmapShelf)}
                 Select Case req.reportID
                     Case 3, 4
-                        aisle.greaterBetter = True
+                        aisle.lowerBetter = True
                 End Select
 
                 pod.data.Add(aisle)

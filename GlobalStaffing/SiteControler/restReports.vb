@@ -97,6 +97,7 @@ Public Class restReports
             R.creterias.Add(New ReportCriteria With {.id = 1, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1)})
             R.creterias.Add(New ReportCriteria With {.id = 2, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
             R.creterias.Add(New ReportCriteria With {.id = 3, .name = "Client Name", .dataType = ReportCriteria.eCriteriaDataType.Text, .value = "", .required = False})
+            R.creterias.Add(New ReportCriteria With {.id = 4, .name = "Show Totals", .dataType = ReportCriteria.eCriteriaDataType.Checkbox, .value = 1})
 
             R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
 
@@ -108,6 +109,7 @@ Public Class restReports
             R.creterias.Add(New ReportCriteria With {.id = 1, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1)})
             R.creterias.Add(New ReportCriteria With {.id = 2, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
             R.creterias.Add(New ReportCriteria With {.id = 3, .name = "Client Name", .dataType = ReportCriteria.eCriteriaDataType.Text, .value = "", .required = False})
+            R.creterias.Add(New ReportCriteria With {.id = 4, .name = "Show Totals", .dataType = ReportCriteria.eCriteriaDataType.Checkbox, .value = 1})
 
             R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
 
@@ -266,6 +268,7 @@ Public Class restReports
                 Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
                 Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
                 Dim clientName = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
+                Dim showTotal = CBool(req.Report.creterias.FirstOrDefault(Function(x) x.id = 4).value)
 
                 params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
                 If fromDt <> "" Then params.Add(New SqlParameter("@fromDt", fromDt))
@@ -273,13 +276,16 @@ Public Class restReports
                 If clientName <> "" Then params.Add(New SqlParameter("@clientName", clientName))
                 Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportNFTclients", params.ToArray)
                 breakdownList.Add(dt.Select())
-                groupCols.Add("Client")
-                aggregateCols.Add("Units")
+                If showTotal Then
+                    groupCols.Add("Client")
+                    aggregateCols.Add("Units")
+                End If
 
             Case 6 'NFT Income
                 Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
                 Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
                 Dim clientName = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
+                Dim showTotal = CBool(req.Report.creterias.FirstOrDefault(Function(x) x.id = 4).value)
 
                 params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
                 If fromDt <> "" Then params.Add(New SqlParameter("@fromDt", fromDt))
@@ -287,8 +293,10 @@ Public Class restReports
                 If clientName <> "" Then params.Add(New SqlParameter("@clientName", clientName))
                 Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportNFTIncome", params.ToArray)
                 breakdownList.Add(dt.Select())
-                groupCols.AddRange(New String() {"Client", "NFT", "Location"})
-                aggregateCols.AddRange(New String() {"Hosting", "Management", "Credits", "Coupons", "Total Income", "Total Paid"})
+                If showTotal Then
+                    groupCols.AddRange(New String() {"Client", "NFT", "Location"})
+                    aggregateCols.AddRange(New String() {"Hosting", "Management", "Credits", "Coupons", "Total Income", "Total Paid"})
+                End If
         End Select
 
 
