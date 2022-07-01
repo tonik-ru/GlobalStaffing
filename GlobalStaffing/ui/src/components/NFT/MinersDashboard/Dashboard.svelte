@@ -74,6 +74,7 @@
 								{ text: 'Uptime', value: 2 },
 								{ text: 'Interruptions', value: 3 },
 								{ text: 'Tickets', value: 4 },
+								{ text: 'Online', value: 5 },
 							]}
 							bind:selectedValue={$DashboardInterface.getNFTLocationHeatmap.payLoad.reportID} />
 					</div>
