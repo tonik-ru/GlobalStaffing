@@ -161,7 +161,7 @@
 					<DataGrid
 						className="w_dsb_podtbl"
 						componentClass="tlf"
-						allowHorizontalScroll={isle.binPerShelfCount > 21}
+						allowHorizontalScroll
 						dynamicHeaders={Array(isle.binPerShelfCount > 21 ? isle.binPerShelfCount + 1 : 22)
 							.fill(isle.binPerShelfCount > 21 ? isle.binPerShelfCount + 1 : 22)
 							.map((i, index) => (i = { text: index == 0 ? '' : String(isle.allBinNames[index - 1] ? isle.allBinNames[index - 1] : '') }))}
