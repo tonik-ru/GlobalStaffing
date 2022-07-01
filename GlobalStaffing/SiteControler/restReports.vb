@@ -295,7 +295,7 @@ Public Class restReports
                 breakdownList.Add(dt.Select())
                 If showTotal Then
                     groupCols.AddRange(New String() {"Client", "NFT", "Location"})
-                    aggregateCols.AddRange(New String() {"Hosting", "Management", "Credits", "Coupons", "Total Income", "Total Paid"})
+                    aggregateCols.AddRange(New String() {"Hosting", "Management", "Credits", "Coupons", "Balance", "Paid", "Owed"})
                 End If
         End Select
 
@@ -400,7 +400,7 @@ Public Class restReports
                         End If
                     Next
 
-                    If i > 0 OrElse i = list.Count - 1 Then
+                    If aggregateVals.Count > 0 AndAlso (i > 0 OrElse i = list.Count - 1) Then
                         If prevValue <> key Then
                             output.Append("<tr>")
                             For Each C As DataColumn In item.Table.Columns
@@ -504,7 +504,7 @@ Public Class restReports
                             End If
                         Next
 
-                        If i > 0 OrElse i = list.Count - 1 Then
+                        If aggregateVals.Count > 0 AndAlso (i > 0 OrElse i = list.Count - 1) Then
                             If prevValue <> key Then
                                 row += 1
                                 col = 1
@@ -591,7 +591,7 @@ Public Class restReports
                         End If
                     Next
 
-                    If i > 0 OrElse i = list.Count - 1 Then
+                    If aggregateVals.Count > 0 AndAlso (i > 0 OrElse i = list.Count - 1) Then
                         If prevValue <> key Then
                             Dim gRow = New ExportRow With {.Values = New List(Of ExportValue), .Type = eExportRowType.Footer}
                             For Each C As DataColumn In item.Table.Columns
