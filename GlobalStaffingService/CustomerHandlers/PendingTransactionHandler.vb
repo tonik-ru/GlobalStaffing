@@ -649,7 +649,7 @@ Public Class PendingTransactionHandler
             'but for user transactions force TokensExchange
             Dim isSameCoinTransfer = (T.fromCoinCode = T.toCoinCode AndAlso T.fromNetwork = T.Network) OrElse (toCoin.CoinCode.ToLower = fromCoin.bbCoinCode.ToLower)
             Dim forceExchange = (Wfrom.Provider = eNetworkProvider.Wyre AndAlso Not T.type = eTransactionType.Consolidation _
-                AndAlso (Not isSameCoinTransfer Or Not isSameReservePool))
+                AndAlso (Not isSameCoinTransfer OrElse Not isSameReservePool OrElse wal Is Nothing))
 
             Dim rtList = Await ReservePoolMgr.GetReserveTransactions(T.id).ConfigureAwait(False)
             If rtList.Where(Function(x) x.confirmStatus = eTransactionStatus.Complete OrElse x.confirmStatus = eTransactionStatus.Processing).Count = 0 AndAlso T.cancelBy > 0 And T.type <> eTransactionType.VendorAutoPay Then
