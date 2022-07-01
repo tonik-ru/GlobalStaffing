@@ -152,57 +152,55 @@
 				</div>
 			</div>
 		{/if}
-
 		{#if $DashboardInterface.getNFTLocationHeatmap.response}
-			{#key $DashboardInterface.getNFTLocationHeatmap.response}
-				{#each $DashboardInterface.getNFTLocationHeatmap.response as pod}
-					<h5>Pod {pod.name}</h5>
+			{#each $DashboardInterface.getNFTLocationHeatmap.response as pod}
+				<h5>Pod {pod.name}</h5>
 
-					{#each pod.data as isle, i}
-						<span class="db t-6 fs110 mb-2">Aisle {isle.name}</span>
-						<DataGrid
-							className="w_dsb_podtbl"
-							componentClass="tlf"
-							allowHorizontalScroll={isle.binPerShelfCount > 21}
-							dynamicHeaders={Array(isle.binPerShelfCount > 21 ? isle.binPerShelfCount + 1 : 22)
-								.fill(isle.binPerShelfCount > 21 ? isle.binPerShelfCount + 1 : 22)
-								.map((i, index) => (i = { text: index == 0 ? '' : String(isle.allBinNames[index - 1] ? isle.allBinNames[index - 1] : '') }))}
-							thClass="text-center p0">
-							{#each Array(isle.shelfCount) as shelf, si}
-								<div class="g-r p0" style="width:calc(100% / 28)">
-									<div class="g-c  p0 text-center align-vm" style="height:40px; background: var(--table-th-bg);color: var(--table-th-text-color);" data-tip="Shelf {si + 1}">
-										{isle.allShelfNames[si]}
-									</div>
-									{#each Array(isle.binPerShelfCount > 21 ? isle.binPerShelfCount : 21) as bin, bi}
-										{#if isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]]}
-											<div
-												data-tip={isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].value ? isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].value : undefined}
-												class="g-c fs80 bl-1 p-1 text-center align-vm overflow-h {!isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].value &&
-												!isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].empty
-													? 'bg-danger-light'
-													: isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].empty
-													? ''
-													: 'bg-success-light'}">
-												{#if !isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].empty}
-													{isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].value}
-												{/if}
-											</div>
-										{:else}
-											<div class="g-c text-center align-vm bl-1 p-1" style="width:calc(100% / 28)" />
-										{/if}
-									{/each}
+				{#each pod.data as isle, i}
+					<span class="db t-6 fs110 mb-2">Aisle {isle.name}</span>
+					<DataGrid
+						className="w_dsb_podtbl"
+						componentClass="tlf"
+						allowHorizontalScroll={isle.binPerShelfCount > 21}
+						dynamicHeaders={Array(isle.binPerShelfCount > 21 ? isle.binPerShelfCount + 1 : 22)
+							.fill(isle.binPerShelfCount > 21 ? isle.binPerShelfCount + 1 : 22)
+							.map((i, index) => (i = { text: index == 0 ? '' : String(isle.allBinNames[index - 1] ? isle.allBinNames[index - 1] : '') }))}
+						thClass="text-center p0">
+						{#each Array(isle.shelfCount) as shelf, si}
+							<div class="g-r p0" style="width:calc(100% / 28)">
+								<div class="g-c  p0 text-center align-vm" style="height:40px; background: var(--table-th-bg);color: var(--table-th-text-color);" data-tip="Shelf {si + 1}">
+									{isle.allShelfNames[si]}
+								</div>
+								{#each Array(isle.binPerShelfCount > 21 ? isle.binPerShelfCount : 21) as bin, bi}
+									{#if isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]]}
+										<div
+											data-tip={isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].value ? isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].value : undefined}
+											class="g-c fs80 bl-1 p-1 text-center align-vm overflow-h {!isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].value &&
+											!isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].empty
+												? 'bg-danger-light'
+												: isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].empty
+												? ''
+												: 'bg-success-light'}">
+											{#if !isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].empty}
+												{isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].value}
+											{/if}
+										</div>
+									{:else}
+										<div class="g-c text-center align-vm bl-1 p-1" style="width:calc(100% / 28)" />
+									{/if}
+								{/each}
 
-									<!-- {#each Array(isle.binPerShelfCount > 21 ? isle.binPerShelfCount + 1 : 22) as bin, bi}
+								<!-- {#each Array(isle.binPerShelfCount > 21 ? isle.binPerShelfCount + 1 : 22) as bin, bi}
 										{#if bi + 1 >= isle.binStart}
 											<div class="g-c text-center align-vm bl-1 p-1" style="width:calc(100% / 28)" />
 										{/if}
 									{/each} -->
-								</div>
-							{/each}
-						</DataGrid>
-					{/each}
+							</div>
+						{/each}
+					</DataGrid>
+				{/each}
 
-					<!-- {#each podGroup.data as pod, i}
+				<!-- {#each podGroup.data as pod, i}
 					<div class="d-flex flex-column gap-1 bg-white b-r ss p-3">
 						{#each pod.data as shelf, si}
 							<div class="d-flex flex-1">
@@ -225,12 +223,11 @@
 						{/each}
 					</div>
 				{/each} -->
-				{/each}
+			{/each}
 
-				{#if Array.isArray($DashboardInterface.getNFTLocationHeatmap.response) && !$DashboardInterface.getNFTLocationHeatmap.response.length}
-					<h5 class="AlignCenter my-5">No Data</h5>
-				{/if}
-			{/key}
+			{#if Array.isArray($DashboardInterface.getNFTLocationHeatmap.response) && !$DashboardInterface.getNFTLocationHeatmap.response.length}
+				<h5 class="AlignCenter my-5">No Data</h5>
+			{/if}
 		{:else}
 			<h5 class="AlignCenter my-5">No Data</h5>
 		{/if}

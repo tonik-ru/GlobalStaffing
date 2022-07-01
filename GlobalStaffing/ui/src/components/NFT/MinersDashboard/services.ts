@@ -1117,6 +1117,7 @@ export class Dashboard {
             multiUpdateStore.store = DashboardInterface;
             multiUpdateStore.set = [
                 { object: "getNFTLocations.response", value: res},
+                { object: "getNFTLocationHeatmap.response", value: undefined},
                 { object: "getNFTLocations.selectedLocation", value: _DashboardInterface.getNFTLocations.selectedLocation},
             ];
             multiUpdateStore.update();
@@ -1127,10 +1128,12 @@ export class Dashboard {
     getNFTLocationHeatmap = async (locationID?) => {
         const _DashboardInterface = get(DashboardInterface);
         const response = await fetch.POSTJSON('getNFTLocationHeatmap', _DashboardInterface.getNFTLocationHeatmap.payLoad);
+        _DashboardInterface.getNFTLocationHeatmap.response = undefined;
+
+        let resParsed = [];
         if (response.ok) {
             let res = await response.json();
 
-            let resParsed = [];
             for (let pod of res) {
                 for (let isle of pod.data) {
                     let shelfDict = {}
@@ -1164,7 +1167,6 @@ export class Dashboard {
             updateStore.object = "getNFTLocationHeatmap.response"
             updateStore.value = res;
             updateStore.update();
-            return res;
         }
     }
 

@@ -424,7 +424,7 @@ export class Payments {
                             _PaymentsInterface.ui.profileAvailableNetworks = [];
                             updateStore.store = NewProfile;
                             updateStore.value = clone(newProfileMethod);
-                            await updateStore.update();
+                            updateStore.update();
                             if (!_PaymentsInterface.ui.ignoreRecipient && _PaymentsInterface.recipient.associatedProfiles.length) {
                                 keepStep = true;
                             }
