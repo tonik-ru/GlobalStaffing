@@ -540,7 +540,7 @@
 
 {#if allowHorizontalScroll && !$device.mobile}
 	<div class="scrollable-content" class:floatScroll id="scrollcontainer" on:scroll={() => passScroll()} style="width: {scrollParentWidth}px;">
-		<div class="dt" style="width: {scrollDivWidth}px; height:1px;" />
+		<div class="dt" style="width: {scrollDivWidth}px;" />
 	</div>
 {/if}
 
