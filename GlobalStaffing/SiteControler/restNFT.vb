@@ -172,9 +172,13 @@ Public Class restNFT
                     shelf.binStart = shelf.data.Min(Function(x) Val(x.name))
                     shelf.binEnd = shelf.data.Max(Function(x) Val(x.name))
                 Next
-                Dim temp = allUnits.Where(Function(x) x.Value > 0)
-                If temp.Count > 0 Then
-                    aisle.binMinValue = temp.Min(Function(x) x.Value)
+                If aisle.lowerBetter Then
+                    aisle.binMinValue = allUnits.Min(Function(x) x.Value)
+                Else
+                    Dim temp = allUnits.Where(Function(x) x.Value > 0)
+                    If temp.Count > 0 Then
+                        aisle.binMinValue = temp.Min(Function(x) x.Value)
+                    End If
                 End If
                 aisle.binMaxValue = allUnits.Max(Function(x) x.Value)
                 aisle.shelfCount = aisle.data.Count
