@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Input, Button, Context, Table, ModalHandler, DataGrid } from '../../services/elements';
+	import { Input, Button, Context, Table, ModalHandler, DataGrid, Daterange } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
 	import _ from '../../services/utilities/languages';
 	import { accountInformation, accountsIncludingSub } from '../../services/utilities/stores';
@@ -195,7 +195,7 @@
 					</div>
 					<div id="sw_debit" class="switch_tab_box {$TransactionsInterface.ui.activeComponent === 'Debit' ? 'active' : ''}">
 						<div class="row tight scheduleBoxWrp">
-							<div class="col col-sm-3">
+							<div class="col col-sm-4">
 								<div class="fg mb-3">
 									<Dropdown
 										label={_.GetLabel('Type')}
@@ -216,35 +216,13 @@
 										bind:selectedValue={$TransactionsInterface.ui.cboType} />
 								</div>
 							</div>
-							<div class="col col-sm-3">
+							<div class="col col-sm-4">
 								<div class="fg mb-3">
-									<Input
-										type="date"
-										size="lg"
-										label={_.GetLabel('From')}
-										autocomplete="off"
-										placeholder={_.GetLabel('pFromDate')}
-										min={$TransactionsInterface.ui.minTxtFromDate}
-										max={$TransactionsInterface.ui.maxTxtFromDate}
-										bind:value={$TransactionsInterface.ui.txtFromDate}
-										onInput={() => core.onDateChange(1)} />
+									<Daterange label="Date Range" bind:startDate={$TransactionsInterface.ui.txtFromDate} bind:endDate={$TransactionsInterface.ui.txtToDate} preset="last 30 days" />
 								</div>
 							</div>
-							<div class="col col-sm-3">
-								<div class="fg mb-3">
-									<Input
-										type="date"
-										size="lg"
-										label={_.GetLabel('To')}
-										autocomplete="off"
-										placeholder={_.GetLabel('pToDate')}
-										min={$TransactionsInterface.ui.minTxtToDate}
-										max={$TransactionsInterface.ui.maxTxtToDate}
-										bind:value={$TransactionsInterface.ui.txtToDate}
-										onInput={() => core.onDateChange(2)} />
-								</div>
-							</div>
-							<div class="col col-sm-3">
+
+							<div class="col col-sm-4">
 								<div class="fg mb-3">
 									<Input
 										type="text"

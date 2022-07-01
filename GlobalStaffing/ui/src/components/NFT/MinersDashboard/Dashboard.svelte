@@ -53,6 +53,55 @@
 		mounted = true;
 		await core.getNFTLocationHeatmap();
 	});
+
+	const gridStatusColors = (min, max, value, lowerBetter = false) => {
+		let percentage = Math.round(((value - min) * 100) / (max - min));
+		if (isNaN(percentage)) {
+			percentage = 0;
+		} else if (percentage < 0) {
+			percentage = -1;
+		} else if (percentage > 100) {
+			percentage = 100;
+		}
+		let obj = {
+			0: '#ffa2a2',
+			1: '#ffe1ad',
+			2: '#ffeca9',
+			3: '#fff6ac',
+			4: '#f8fda8',
+			5: '#edfeb8',
+			6: '#c0fac2',
+		};
+		if (lowerBetter == true) {
+			obj = {
+				0: '#c0fac2',
+				1: '#edfeb8',
+				2: '#f8fda8',
+				3: '#fff6ac',
+				4: '#ffeca9',
+				5: '#ffe1ad',
+				6: '#ffa2a2',
+			};
+		}
+
+		let returnColor = '';
+		if (percentage < 0) {
+			returnColor = obj[0];
+		} else if (percentage >= 0 && percentage < 25) {
+			returnColor = obj[1];
+		} else if (percentage > 25 && percentage < 35) {
+			returnColor = obj[2];
+		} else if (percentage > 35 && percentage < 50) {
+			returnColor = obj[3];
+		} else if (percentage > 50 && percentage < 65) {
+			returnColor = obj[4];
+		} else if (percentage > 65 && percentage < 90) {
+			returnColor = obj[5];
+		} else if (percentage > 90) {
+			returnColor = obj[6];
+		}
+		return returnColor;
+	};
 </script>
 
 <!-- <div id="w_pt_btns">
@@ -175,12 +224,15 @@
 									{#if isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]]}
 										<div
 											data-tip={isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].value ? isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].value : undefined}
-											class="g-c fs80 bl-1 p-1 text-center align-vm overflow-h {!isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].value &&
-											!isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].empty
-												? 'bg-danger-light'
-												: isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].empty
+											class="g-c fs80 bl-1 p-1 text-center align-vm overflow-h"
+											style={isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].empty
 												? ''
-												: 'bg-success-light'}">
+												: `background-color:${gridStatusColors(
+														isle.binMinValue,
+														isle.binMaxValue,
+														isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].value,
+														isle.lowerBetter
+												  )}`}>
 											{#if !isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].empty}
 												{isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].value}
 											{/if}
