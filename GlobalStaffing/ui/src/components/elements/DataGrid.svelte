@@ -406,7 +406,7 @@
 	const wheelScroll = (e) => {
 		if (!e.shiftKey) return;
 		const race = Math.abs(e.deltaY) * 4,
-			scrollbar = document.querySelector('#scrollcontainer'),
+			scrollbar = document.querySelector('#scrollcontainer' + id),
 			gridHeader = document.querySelector('#gridHeader.hdr_stick');
 		let direction = e.deltaY > 0 ? 'right' : 'left',
 			scrollDirection = {
@@ -422,7 +422,7 @@
 
 	const passScroll = () => {
 		if (ref) {
-			let bottomScrollBar = document.querySelector('#scrollcontainer').scrollLeft,
+			let bottomScrollBar = document.querySelector('#scrollcontainer' + id).scrollLeft,
 				gridHeader = document.querySelector('#gridHeader.hdr_stick');
 
 			ref.scrollLeft = bottomScrollBar;
@@ -539,7 +539,7 @@
 </div>
 
 {#if allowHorizontalScroll && !$device.mobile}
-	<div class="scrollable-content" class:floatScroll id="scrollcontainer" on:scroll={() => passScroll()} style="width: {scrollParentWidth}px;">
+	<div class="scrollable-content" class:floatScroll id="scrollcontainer{id}" on:scroll={() => passScroll()} style="width: {scrollParentWidth}px;">
 		<div class="dt height-1" style="width: {scrollDivWidth}px;" />
 	</div>
 {/if}
