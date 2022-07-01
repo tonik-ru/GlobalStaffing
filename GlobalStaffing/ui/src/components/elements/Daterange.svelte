@@ -127,6 +127,11 @@
 		font-family: inherit;
 	}
 
+	@-moz-document url-prefix() {
+		:global(.litepicker .container__months .month-item-header div) {
+			display: flex;
+		}
+	}
 	:global(.litepicker[data-plugins*='ranges'] > .container__main > .container__predefined-ranges) {
 		width: 100px !important;
 	}
