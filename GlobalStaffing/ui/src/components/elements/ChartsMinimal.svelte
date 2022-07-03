@@ -2,27 +2,26 @@
 	import Chartist from 'chartist';
 	import 'chartist/dist/chartist.min.css';
 	import { onMount } from 'svelte';
-	import Data from '../../services/utilities/data';
 	import { device } from '../../services/utilities/general';
 
-	export let categories = [];
-	export let series = [];
-	export let size: string = 'tiny';
-	export let className: string = '';
-	export let width: number = 80;
-	export let height: number = 70;
-	export let showPoint: boolean = false;
-	export let showLine: boolean = true;
-	export let showArea: boolean = true;
-	export let showLabel: boolean = false;
-	export let showGrid: boolean = false;
-	export let chartPadding: number = 3;
-	export let lineSmooth: number = 2;
+	export let categories = [],
+		series = [],
+		size: string = 'tiny',
+		className: string = '',
+		width: number = 80,
+		height: number = 70,
+		showPoint: boolean = false,
+		showLine: boolean = true,
+		showArea: boolean = true,
+		showLabel: boolean = false,
+		showGrid: boolean = false,
+		chartPadding: number = 3,
+		lineSmooth: number = 2;
 
-	let ref;
+	let ref, chart, chartData;
+
 	$: isFocused = false;
-	let chart;
-	let chartData;
+
 	function ctPointLabels(options) {
 		return function ctPointLabels(chart) {
 			let tmr;

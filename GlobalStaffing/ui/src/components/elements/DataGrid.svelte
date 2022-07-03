@@ -1,10 +1,7 @@
 ﻿<script lang="ts">
-	import { onMount, createEventDispatcher, onDestroy, tick } from 'svelte';
-	import { FormatString } from '../../services/utilities/format';
-	import Header from '../Header/Header.svelte';
-	import { Table, Device, SvgIcon, Dropdown, CheckboxBasic } from './../../services/elements';
+	import { onMount, createEventDispatcher, onDestroy } from 'svelte';
+	import { SvgIcon, Dropdown, CheckboxBasic } from './../../services/elements';
 	import { device } from './../../services/utilities/general';
-	import { scale } from 'svelte/transition';
 
 	let randomN = Math.floor(Math.random() * 10000);
 	export let id: string = 'dg-' + randomN,
@@ -28,6 +25,7 @@
 		stickyHead = false,
 		// dynamic tables
 		dynamicData = [],
+		dynamicHeaders: Array<header> = [],
 		headerConstructor = '',
 		columnConstructor = '';
 
@@ -49,7 +47,7 @@
 		component?: any;
 		class?: string;
 	}
-	export let dynamicHeaders: Array<header> = [];
+	// export let dynamicHeaders: Array<header> = [];
 	// export let dynamicColumns: Array<column> = []; // must match desired key names from data object to create columns of the grid
 
 	const dispatch = createEventDispatcher();

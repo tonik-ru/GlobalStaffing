@@ -9,22 +9,21 @@
 	import { colors } from '../../services/misc/tagsColors';
 
 	let randomN = Math.floor(Math.random() * 10000);
-	export let id = 'bbCB-' + randomN;
-	export let text = '';
-	export let checked = false;
-	export let className = '';
-	export let componentClass = '';
-	export let align = 'center';
-	export let required = false;
-	export let disabled = false;
-	export let size = ''; // nothing = default, sm
-	export let pill = false;
-	export let bgColor = '';
-	export let textColor = '';
-
-	export let name = '';
-	export let group: any = '';
-	export let value = undefined;
+	export let id = 'bbCB-' + randomN,
+		text = '',
+		checked = false,
+		className = '',
+		componentClass = '',
+		align = 'center',
+		required = false,
+		disabled = false,
+		size = '', // nothing = default, sm
+		pill = false,
+		bgColor = '',
+		textColor = '',
+		name = '',
+		group: any = '',
+		value = undefined;
 
 	const dispatch = createEventDispatcher();
 	if (disabled) required = false;
