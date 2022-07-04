@@ -665,20 +665,6 @@
 			}
 		}
 	};
-
-	let focus = false;
-	const handleFocus = () => {
-		focus = true;
-		if ($device.desktop && picker) picker.show();
-	};
-
-	const handleBlur = () => {
-		focus = false;
-	};
-
-	const handleKeyDown = (evt) => {
-		if (evt.keyCode === 9 && $device.desktop && picker) picker.hide();
-	};
 </script>
 
 <div class="bbInput w100 {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length > 0}>
@@ -699,13 +685,10 @@
 			use:setType
 			on:focus={highlightOnFocus || undefined}
 			on:focus={handleACStart}
-			on:focus={onFocus || handleFocus}
-			on:blur={onBlur || handleBlur}
 			on:blur={errorOnBlur || undefined}
 			class="form-control{componentClass != '' ? ' ' + componentClass : ''} {size}"
 			class:error
 			class:t-i={placeholder && !value}
-			class:o-1={focus}
 			bind:this={ref}
 			bind:value
 			on:input={format != '' && ref != null ? formatFix : undefined}
@@ -719,7 +702,6 @@
 			on:keyup={autoComplete.length > 0 ? (node) => handleKeyUp(node) : undefined || undefined}
 			on:keyup={onKeyUp || undefined}
 			on:keydown={onKeyDown || undefined}
-			on:keydown={handleKeyDown}
 			disabled={disabled || undefined}
 			{placeholder}
 			{pattern}
