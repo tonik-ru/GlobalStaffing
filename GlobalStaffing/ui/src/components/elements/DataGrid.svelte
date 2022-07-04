@@ -348,6 +348,18 @@
 				floatScroll = windowHeight < rowsBottom && ref.getBoundingClientRect().top + 50 < windowHeight;
 				scrollParentWidth = ref.offsetWidth;
 
+				let windowWidth = window.innerWidth;
+
+				if (windowWidth >= 1200) {
+					if (scrollParentWidth == scrollDivWidth) {
+						allowHorizontalScroll = false;
+					} else {
+						allowHorizontalScroll = true;
+					}
+				} else {
+					allowHorizontalScroll = true;
+				}
+
 				if (cloneHdr) {
 					cloneHdr.style.width = ref.offsetWidth + 'px';
 					cloneHdr.style.top = pageHeaderH + 'px';
@@ -535,8 +547,8 @@
 </div>
 
 {#if allowHorizontalScroll && !$device.mobile}
-	<div class="scrollable-content" class:floatScroll id="scrollcontainer{id}" on:scroll={() => passScroll()} style="width: {scrollParentWidth}px;">
-		<div class="display-block-s height-1" style="width: {scrollDivWidth}px;" />
+	<div class="scrollable-content mb-5" class:floatScroll id="scrollcontainer{id}" on:scroll={() => passScroll()} style="width: {scrollParentWidth}px;">
+		<div class="innerscrollbar height-1" style="width: {scrollDivWidth}px;" />
 	</div>
 {/if}
 
@@ -545,6 +557,9 @@
 		:global(.height-1) {
 			height: 1px;
 		}
+	}
+	.innerscrollbar {
+		display: inline-block;
 	}
 	@media (width: 1920px) {
 		.display-block-s {
@@ -557,6 +572,7 @@
 	}
 	.scrollable-content {
 		overflow-x: auto;
+		overflow-y: hidden;
 		height: 11px;
 	}
 	.scrollable-content::-webkit-scrollbar {

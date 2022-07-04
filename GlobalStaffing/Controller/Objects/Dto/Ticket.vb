@@ -8,6 +8,7 @@
     Public Property createDate As DateTime
     Public Property statusName As String
     Public Property id As Integer
+    Public Property id_ As Integer
     Public Property impactName As String
     Public Property lastUpdateDate As DateTime
     Public Property customValue1 As String
@@ -19,6 +20,8 @@
     Public Property summary As String
     Public Property boardID As Integer
     Public Property taskID As Integer
+    Public Property taskID_ As Integer
+    Public Property zammadSubCategory As Integer
     Public Property projectID As Integer
     Public Property prioirtyID As Integer
     Public Property isClosed As Boolean
