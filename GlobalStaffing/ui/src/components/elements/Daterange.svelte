@@ -12,6 +12,7 @@
 	import { Label } from '../../services/elements';
 	import { device } from '../../services/utilities/general';
 
+	let randomN = Math.floor(Math.random() * 10000);
 	export let label: string = '',
 		className: string = '',
 		componentClass: string = '',
@@ -22,6 +23,7 @@
 		preset: string | number = null;
 
 	let ref = null,
+		id = 'datepicker-' + randomN,
 		_startDate = null,
 		_endDate = null,
 		_today = new Date(),
@@ -32,6 +34,8 @@
 	if (_maxYear < currentYear) {
 		_startDate = _today.getMonth() + 1 + '/' + _today.getDate() + '/' + _maxYear;
 	}
+
+	if (typeof preset == 'string') preset = preset.toLowerCase();
 
 	const firstDayPrevMonth = new Date(_today.getFullYear(), _today.getMonth() - 1, 1),
 		lastDayPrevMonth = new Date(_today.getFullYear(), _today.getMonth(), 0),
@@ -57,7 +61,7 @@
 			// debugger;
 
 			const picker = new Litepicker({
-				element: document.getElementById('litepicker'),
+				element: document.getElementById(id),
 				format: 'MM/DD/YYYY',
 				plugins: ['mobilefriendly', range],
 				startDate: _startDate ? _startDate : _today,
@@ -110,7 +114,7 @@
 		<Label text={label} />
 	{/if}
 
-	<input class="form-control {componentClass} {size}" bind:this={ref} type="daterange" id="litepicker" {...$$restProps} />
+	<input {id} class="form-control {componentClass} {size}" bind:this={ref} type="daterange" {...$$restProps} />
 </div>
 
 <style>
