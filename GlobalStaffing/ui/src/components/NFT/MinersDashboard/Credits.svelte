@@ -1,36 +1,8 @@
 <script lang="ts">
-	import { onDestroy, onMount } from 'svelte';
-	import {
-		SvgIcon,
-		Modal,
-		Dropzone,
-		Checkbox,
-		CheckboxBasic,
-		Input,
-		ChartsMinimal,
-		Charts,
-		ToggleButton,
-		Tags,
-		Dropdown,
-		Label,
-		Button,
-		ImageGallery,
-		VirtualList,
-		DataGrid,
-		Search,
-		ColorSelector,
-		TextArea,
-		Link,
-		ToggleSwitch,
-		Tabs,
-	} from '../../../services/elements';
+	import { onMount } from 'svelte';
+	import { SvgIcon, Modal, Input, ToggleButton, Dropdown, Label, Button, VirtualList, DataGrid } from '../../../services/elements';
 	import { CreditsInterface, Credits } from './services';
 	import { menus } from '../../../services/utilities/stores';
-	import PageTitle from '../../PageTitle.svelte';
-	import { delegate } from 'tippy.js';
-	import { fly } from 'svelte/transition';
-	import { device } from '../../../services/utilities/general';
-	import Data from '../../../services/utilities/data';
 	import { ActivityLoader } from '../../../services/loaders';
 	import { FormatString } from '../../../services/utilities/format';
 	import AuthCheck from '../../modals/AuthCheck.svelte';
