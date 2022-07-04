@@ -86,9 +86,27 @@ Public Class InterestWalletHandler
             Catch ex As Exception
                 Logger.Log("InterestWalletHandler.RunAsync", ex)
             End Try
+            Try
+                For Each W In Wallets.Where(Function(x) x.typeID = GlobalStaffing.eAccountType.InterestWalet AndAlso x.App IsNot Nothing)
+                    If Await isInvestProviderEnabled(W.App.InvestTypeID).ConfigureAwait(False) = False Then
+                        Await EmptyAccount(W).ConfigureAwait(False)
+                    End If
+                Next
+            Catch ex As Exception
+                Logger.Log("InterestWalletHandler.RunAsync", ex)
+            End Try
         Finally
             SubTask.Exit()
         End Try
+    End Function
+
+    Private Async Function isInvestProviderEnabled(provider As eInvestAccountType) As Task(Of Boolean)
+        'todo check in db. for now it is hardcoded
+        If provider = eInvestAccountType.CoinLoan OrElse
+            provider = eInvestAccountType.SendWyre Then
+            Return False
+        End If
+        Return True
     End Function
 
     Private Function FindInterestWallet(currentTransaction As InvestTransaction) As CustomerAccount
@@ -143,9 +161,29 @@ Public Class InterestWalletHandler
         End Try
     End Function
 
+    Private Async Function EmptyAccount(W As CustomerAccount) As Task
+        SubTask.Enter("EmptyAccount")
+        Try
+            Select Case W.App.InvestTypeID
+                Case eInvestAccountType.CoinLoan
+                    Await EmptyCoinLoan(W).ConfigureAwait(False)
+                Case eInvestAccountType.SendWyre
+                    Await EmptySendWyre(W).ConfigureAwait(False)
+                Case Else
+                    Throw New NotImplementedException
+            End Select
+        Finally
+            SubTask.Exit()
+        End Try
+    End Function
+
     Private Async Function ProcessTransaction(T As InvestTransaction, A As CustomerApp) As Task
         SubTask.Enter("ProcessTransaction")
         Try
+            If T.typeID = eInvestTransactionType.Deposit AndAlso Await isInvestProviderEnabled(A.InvestTypeID) = False Then
+                Await CancelTransactionWithError(T, A, Nothing, "This interest wallet provider is disabled now").ConfigureAwait(False)
+                Return
+            End If
             Select Case A.InvestTypeID
                 Case eInvestAccountType.CoinLoan
                     Await ProcessCoinLoan(T, A).ConfigureAwait(False)
@@ -220,6 +258,10 @@ Public Class InterestWalletHandler
 
 #Region "CoinLoan part"
 
+    Private Async Function EmptyCoinLoan(W As CustomerAccount) As Task
+        ' since we already have no this type of accounts it is not implemented
+        Throw New NotImplementedException
+    End Function
     Private Async Function ProcessCoinLoan(T As InvestTransaction, A As CustomerApp) As Task
         SubTask.Enter("ProcessCoinLoan")
         Try
@@ -463,6 +505,68 @@ Public Class InterestWalletHandler
     End Function
 #End Region
 #Region "SendWyre part"
+    Private Async Function EmptySendWyre(W As CustomerAccount) As Task
+        SubTask.Enter("EmptySendWyre")
+        Try
+            Dim api = New WyreApi.ApiClient(W.App.InvestAccessKey, W.App.InvestSecretKey)
+            Dim acc = Await api.GetWallet(W.App.InvestAccountID).ConfigureAwait(False)
+            Dim notEmpty = acc.Balances.Where(Function(x) x.Value > 0).ToList
+            If notEmpty.Count > 0 Then
+                For Each coin In notEmpty
+                    Dim fiatAmount = Await GlobalStaffing.CoinRates.ConvertAmountAsync(coin.Key, FiatCode, coin.Value).ConfigureAwait(False)
+                    If fiatAmount > 20 Then
+                        Dim pList As New List(Of SqlParameter)
+                        pList.Add(New SqlParameter("@customerID", CustomerID))
+                        pList.Add(New SqlParameter("@status", -1))
+                        pList.Add(New SqlParameter("@type", -1))
+                        pList.Add(New SqlParameter("@walletAddress", W.address))
+                        Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", pList.ToArray).ConfigureAwait(False)
+                        If DS.Tables(0).Rows.Count > 0 Then
+                            Return
+                        End If
+                        Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
+                        Dim profileID = dsProfiles.Tables(0).Select("incomingTransfer=1").FirstOrDefault()?.Item("id")
+
+                        'DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
+                        'todo create new transaction
+                        pList.Clear()
+                        pList.Add(New SqlParameter("@id", -1))
+                        pList.Add(New SqlParameter("@customerID", CustomerID))
+                        pList.Add(New SqlParameter("@fromWallet", W.address))
+                        pList.Add(New SqlParameter("@toWallet", IncomingAddress))
+                        pList.Add(New SqlParameter("@fromCoinCode", coin.Key))
+                        pList.Add(New SqlParameter("@toCoinCode", coin.Key))
+                        pList.Add(New SqlParameter("@fromAmount", coin.Value))
+                        pList.Add(New SqlParameter("@toAmount", coin.Value))
+                        pList.Add(New SqlParameter("@fromAmountFixed", 1))
+                        pList.Add(New SqlParameter("@fromAmountFiat", fiatAmount))
+                        pList.Add(New SqlParameter("@toAmountFiat", fiatAmount))
+                        pList.Add(New SqlParameter("@network", CheckingWallet.network))
+                        pList.Add(New SqlParameter("@fromNetwork", W.App.Network))
+                        'pList.Add(New SqlParameter("@txID", t.TxID))
+                        pList.Add(New SqlParameter("@type", eTransactionType.Transfer))
+                        pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
+                        pList.Add(New SqlParameter("@confirmDate", Now))
+                        pList.Add(New SqlParameter("@notes", "Auto withdraw from interest account"))
+                        'pList.Add(New SqlParameter("@parentTransactionID", T.id))
+                        pList.Add(New SqlParameter("@destinationProfileID", If(profileID, DBNull.Value)))
+                        pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                        pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto))
+                        Dim bbW = Await WalletPoolMgr.bbWallet(IncomingAddress, coin.Key).ConfigureAwait(False)
+                        If bbW IsNot Nothing Then
+                            pList.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
+                        End If
+                        DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+                        Dim tID = CInt(DS.Tables(0).Rows(0)("id"))
+
+                    End If
+                Next
+            End If
+        Finally
+            SubTask.Exit()
+        End Try
+    End Function
+
     Private Async Function UpdateBalanceSendWyre(W As CustomerAccount, A As InvestBalance) As Task
         SubTask.Enter("UpdateBalanceSendWyre")
         Try
