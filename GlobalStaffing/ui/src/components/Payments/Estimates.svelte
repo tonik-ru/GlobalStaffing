@@ -54,7 +54,7 @@
 				{:else if $PaymentsInterface.ui.wizardType == 1}
 					<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo.coinCode} />
 					<div class="d-flex flex-column">
-						<span class="fs110 lh-1 mb-1">{$PaymentsInterface.profile.data.addressName}</span>
+						<span class="fs110 lh-1 mb-1">{$PaymentsInterface.profile.data.name}</span>
 						<span class="fs80 lh-1">{$PaymentsInterface.profile.data.toAddress}</span>
 					</div>
 					<div class="d-flex flex-column ms-auto text-end p-r mt--3 nowrap">

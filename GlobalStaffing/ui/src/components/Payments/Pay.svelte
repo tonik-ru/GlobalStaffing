@@ -326,9 +326,11 @@
 								<div class="col-12">
 									<Input label="Wallet Address *" required bind:value={$NewProfile.toAddress} />
 								</div>
-								<div class="col-12">
-									<Input label="Name" bind:value={$NewProfile.name} />
-								</div>
+								{#if !$PaymentsInterface.ui.ignoreRecipient}
+									<div class="col-12">
+										<Input label="Name" bind:value={$NewProfile.name} />
+									</div>
+								{/if}
 
 								{#if !$PaymentsInterface.ui.ignoreRecipient}
 									<SectionReveal text="Advanced Options" size="lg" className="mt-3" bind:reveal={$PaymentsInterface.ui.newProfileAdvanced}>
@@ -382,7 +384,6 @@
 						</div>
 					{:else}
 						<Label text="Stored recipient's destinations" />
-						<!-- on:destroy={() => payments.getProfile()} -->
 						<TicketsGroup group={$PaymentsInterface.recipient.id} bind:value={$PaymentsInterface.profile.id} className="d-flex flex-column gap-2">
 							{#each $PaymentsInterface.objects.profiles as profile}
 								<Ticket value={profile.id} selectable group={$PaymentsInterface.recipient.id} bind:groupSelectedValue={$PaymentsInterface.profile.id}>
