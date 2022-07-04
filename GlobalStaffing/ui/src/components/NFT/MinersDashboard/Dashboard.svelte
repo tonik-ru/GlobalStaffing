@@ -1,41 +1,9 @@
 <script lang="ts">
-	import { onDestroy, onMount } from 'svelte';
-	import {
-		SvgIcon,
-		Modal,
-		Dropzone,
-		Checkbox,
-		CheckboxBasic,
-		Input,
-		ChartsMinimal,
-		Charts,
-		ToggleButton,
-		Daterange,
-		Dropdown,
-		Label,
-		Button,
-		ImageGallery,
-		VirtualList,
-		DataGrid,
-		Search,
-		ColorSelector,
-		TextArea,
-		Link,
-		ToggleSwitch,
-		Tabs,
-		PieMinimal,
-	} from '../../../services/elements';
+	import { onMount } from 'svelte';
+	import { Daterange, Dropdown, Button, DataGrid, PieMinimal } from '../../../services/elements';
 	import { DashboardInterface, Dashboard, powerType } from './services';
-	import { menus } from '../../../services/utilities/stores';
-	import PageTitle from '../../PageTitle.svelte';
-	import { delegate } from 'tippy.js';
-	import { fly } from 'svelte/transition';
 	import { device } from '../../../services/utilities/general';
-	import Data from '../../../services/utilities/data';
 	import { ActivityLoader } from '../../../services/loaders';
-	import { FormatString } from '../../../services/utilities/format';
-	import AuthCheck from '../../modals/AuthCheck.svelte';
-	import { bind } from 'svelte/internal';
 
 	let mounted = false;
 	const core = new Dashboard();

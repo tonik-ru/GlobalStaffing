@@ -26,7 +26,6 @@
 	} from '../../../services/elements';
 	import { Miners, MinersInterface, Assets } from './services';
 	import { menus } from '../../../services/utilities/stores';
-	import PageTitle from '../../PageTitle.svelte';
 	import { delegate } from 'tippy.js';
 	import { fly } from 'svelte/transition';
 	import { device } from '../../../services/utilities/general';
@@ -34,7 +33,6 @@
 	import Storage from '../../../services/utilities/storage';
 	import { ActivityLoader } from '../../../services/loaders';
 	import { FormatString } from '../../../services/utilities/format';
-	import { itemsTotal } from '../../Invoices/services';
 
 	const core = new Miners();
 	let data = new Data();
