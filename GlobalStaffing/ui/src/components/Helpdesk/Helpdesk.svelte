@@ -395,7 +395,7 @@
 						<ol>
 							{#each $HelpdeskInterface.objects.ticketAttachment.accepted as item, i}
 								{#if item.Value2}
-									<li class="d-flex align-items-center justify-content-between gap-2">
+									<li class="d-flex align-items-center justify-content-between gap-2 mb-1">
 										<span class="text-muted">{item.Value2}</span>
 										{#if item.Value3 == 'True'}
 											<SvgIcon icon="check-circle-green" size="xxs" data-tip="Verified" />
@@ -404,7 +404,7 @@
 										{/if}
 									</li>
 								{:else}
-									<li class="d-flex align-items-center justify-content-between gap-2">
+									<li class="d-flex align-items-center justify-content-between gap-2 mb-1">
 										<span>{item.name}</span>
 										<Button icon="trash-o" kind="danger" size="xs" onClick={(e) => core.handleRemoveFile(e, i)} />
 									</li>
@@ -441,7 +441,7 @@
 					<ol>
 						{#each $HelpdeskInterface.objects.ticketAttachment.accepted as item, i}
 							{#if item.Value2}
-								<li class="d-flex align-items-center justify-content-between gap-2">
+								<li class="d-flex align-items-center justify-content-between gap-2 mb-1">
 									<span class="text-muted">{item.Value2}</span>
 									{#if item.Value3 == 'True'}
 										<SvgIcon icon="check-circle-green" size="xxs" data-tip="Verified" />
@@ -450,7 +450,7 @@
 									{/if}
 								</li>
 							{:else}
-								<li class="d-flex align-items-center justify-content-between gap-2">
+								<li class="d-flex align-items-center justify-content-between gap-2 mb-1">
 									<span>{item.name}</span>
 									<Button icon="trash-o" kind="danger" size="xs" onClick={(e) => core.handleRemoveFile(e, i)} />
 								</li>
