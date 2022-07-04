@@ -117,16 +117,14 @@
 		{#if $InvoicesInterface.states.hasOutgoing && $InvoicesInterface.objects.outgoingInvoices.length > 0}
 			<h6 class="mb-0 mb-md-3">Outgoing Invoices</h6>
 			<DataGrid search sortable>
-				<Device type="desktop,tablet">
-					<div class="g-h">
-						<div class="g-c">Invoice Date</div>
-						<div class="g-c">ID</div>
-						<div class="g-c">Client</div>
-						<div class="g-c">Amount</div>
-						<div class="g-c">Status</div>
-						<div class="g-c action" />
-					</div>
-				</Device>
+				<div class="g-h">
+					<div class="g-c">Invoice Date</div>
+					<div class="g-c">ID</div>
+					<div class="g-c">Client</div>
+					<div class="g-c">Amount</div>
+					<div class="g-c">Status</div>
+					<div class="g-c action" />
+				</div>
 				{#each $InvoicesInterface.objects.outgoingInvoices as invoice}
 					<div class="g-r flex-wrap" on:mouseenter={(event) => rowActions(event, true)} on:mouseleave={(event) => rowActions(event, false)}>
 						<div class="g-c mor3 flex-1">
