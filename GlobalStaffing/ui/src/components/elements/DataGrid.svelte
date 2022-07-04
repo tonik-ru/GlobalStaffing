@@ -547,7 +547,7 @@
 </div>
 
 {#if allowHorizontalScroll && !$device.mobile}
-	<div class="scrollable-content mb-5" class:floatScroll id="scrollcontainer{id}" on:scroll={() => passScroll()} style="width: {scrollParentWidth}px;">
+	<div class="scrollable-content" class:floatScroll id="scrollcontainer{id}" on:scroll={() => passScroll()} style="width: {scrollParentWidth}px;">
 		<div class="innerscrollbar height-1" style="width: {scrollDivWidth}px;" />
 	</div>
 {/if}
