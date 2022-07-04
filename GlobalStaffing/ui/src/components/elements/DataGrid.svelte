@@ -363,7 +363,11 @@
 		clearTimeout(cScrTmr);
 		cScrTmr = setTimeout(() => {
 			if (ref) {
+				let rowsBottom = ref.getBoundingClientRect().bottom + 20,
+					windowHeight = window.innerHeight;
 				gridRowsTop = ref.offsetTop;
+				floatScroll = windowHeight < rowsBottom && ref.getBoundingClientRect().top + 50 < windowHeight;
+
 				if (window.scrollY + pageHeaderH > gridRowsTop + refGridHeaderH) {
 					stickHead(true);
 				} else {
@@ -447,12 +451,7 @@
 	};
 </script>
 
-<svelte:window
-	on:resize={resetWindow}
-	on:scroll={stickyHead ? checkScroll : undefined}
-	on:touchend={() => (touchendX = 0)}
-	on:touchmove={handleTouch}
-	on:touchstart={(e) => (touchstartX = e.changedTouches[0].screenX)} />
+<svelte:window on:resize={resetWindow} on:scroll={checkScroll} on:touchend={() => (touchendX = 0)} on:touchmove={handleTouch} on:touchstart={(e) => (touchstartX = e.changedTouches[0].screenX)} />
 
 <div
 	{id}
@@ -537,7 +536,7 @@
 
 {#if allowHorizontalScroll && !$device.mobile}
 	<div class="scrollable-content" class:floatScroll id="scrollcontainer{id}" on:scroll={() => passScroll()} style="width: {scrollParentWidth}px;">
-		<div class="dt height-1" style="width: {scrollDivWidth}px;" />
+		<div class="display-block-s height-1" style="width: {scrollDivWidth}px;" />
 	</div>
 {/if}
 
@@ -545,6 +544,11 @@
 	@-moz-document url-prefix() {
 		:global(.height-1) {
 			height: 1px;
+		}
+	}
+	@media (width: 1920px) {
+		.display-block-s {
+			display: inline-block;
 		}
 	}
 	.floatScroll {
