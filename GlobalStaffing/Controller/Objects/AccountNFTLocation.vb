@@ -62,10 +62,10 @@
 
         Public Sub New()
         End Sub
-        Public Sub New(address As String, value As Decimal)
+        Public Sub New(address As String, value As Decimal, level As Integer)
             Me.Value = value
             Me.address = address.Replace("x", "-")
-
+            Me.level = level
             Dim parts = Split(Me.address, "-")
             If parts.Count < 4 Then
                 Exit Sub
@@ -83,6 +83,7 @@
         Public Property Bin As Integer
         Public Property Value As Decimal
         Public Property address As String
+        Public Property level As Integer
 
         Public Function CompareTo(other As HeatMapItem) As Integer Implements IComparable(Of HeatMapItem).CompareTo
             If Me.Pod < other.Pod Then
@@ -168,5 +169,6 @@
         Public Property value As Decimal
         Public Property address As String
         Public Property empty As Boolean
+        Public Property level As Integer
     End Class
 End Class

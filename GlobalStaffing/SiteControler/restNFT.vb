@@ -131,7 +131,7 @@ Public Class restNFT
         params.Add(New SqlParameter("@fromDt", req.fromDt))
         params.Add(New SqlParameter("@toDt", req.toDt))
         Dim DT = DB.ExecuteDT(CN, "spGetNFTLocationHeatmap", params.ToArray)
-        Dim data = DT.Select.Select(Function(x) New AccountNFTLocation.HeatMapItem(x("address").ToString, Common.ConvertDecimal(x("value")))).ToList
+        Dim data = DT.Select.Select(Function(x) New AccountNFTLocation.HeatMapItem(x("address").ToString, Common.ConvertDecimal(x("value")), Common.ConvertInteger(x("level")))).ToList
         data.Sort()
 
         Dim output As New List(Of AccountNFTLocation.heatmapPod)
@@ -164,6 +164,7 @@ Public Class restNFT
                         Dim part = allUnits.Where(Function(x) x.Shelf = shelves(s) AndAlso x.Bin = bins(b)).FirstOrDefault
                         If part IsNot Nothing Then
                             bin.value = part.Value
+                            bin.level = part.level
                         Else
                             bin.empty = True
                         End If
