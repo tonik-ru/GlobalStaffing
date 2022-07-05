@@ -21,7 +21,6 @@
 		noApiSorting: boolean = false,
 		sortableColumnsIndex = undefined,
 		allowHorizontalScroll = false,
-		stickyHead = false,
 		// dynamic tables
 		dynamicData = [],
 		dynamicHeaders: Array<header> = [],
@@ -369,14 +368,7 @@
 		}, 10);
 	};
 
-	let scrollPos = 0;
 	const windowScroll = () => {
-		/* getting scroll direction */
-		let currentPos = document.body.getBoundingClientRect().top,
-			scrollDirection = currentPos > scrollPos ? false : true;
-		scrollPos = document.body.getBoundingClientRect().top;
-		/* end getting scroll direction */
-
 		clearTimeout(cScrTmr);
 		cScrTmr = setTimeout(() => {
 			if (ref) {
@@ -385,13 +377,13 @@
 				gridRowsTop = ref.offsetTop;
 				floatScroll = windowHeight < rowsBottom && ref.getBoundingClientRect().top + 50 < windowHeight;
 
-				if (window.scrollY + pageHeaderH + (scrollDirection ? 70 : 50) > gridRowsTop + refGridHeaderH) {
+				if (window.scrollY + pageHeaderH + refGridHeaderH > gridRowsTop + refGridHeaderH) {
 					stickHead(true);
 				} else {
 					stickHead(false);
 				}
 				// 50px is the height of the sticky header
-				if (ref.getBoundingClientRect().bottom < pageHeaderH + 50) {
+				if (ref.getBoundingClientRect().bottom < pageHeaderH + refGridHeaderH) {
 					stickHead(false);
 				}
 			}
