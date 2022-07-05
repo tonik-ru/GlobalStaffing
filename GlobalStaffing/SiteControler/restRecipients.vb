@@ -15,6 +15,7 @@ Public Class restRecipients
         Dim list As New List(Of Address)
 
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim ActiveUser = SessionBasket.CurrentVisitor.User
 
         If id = -1 Then
             list.Add(New Address(True))
@@ -34,6 +35,18 @@ Public Class restRecipients
             Else
                 list = SessionBasket.Addresses.Select(where, "name").Select(Function(x) New Address(x)).ToList
             End If
+
+            Dim allProfiles As List(Of ProfileView1)
+            If ActiveUser.ProfileRestrictions.Count = 0 Then
+                allProfiles = SessionBasket.Profiles.Select("", "name").Select(Function(x) New ProfileView1(x)).ToList
+            Else
+                Dim restrictions As List(Of Integer) = SessionBasket.CurrentVisitor.User.ProfileRestrictions
+                allProfiles = SessionBasket.Profiles.Select("", "name").Where(Function(x) restrictions.Contains(x("id"))).Select(Function(x) New ProfileView1(x)).ToList
+            End If
+
+            list.ForEach(Sub(x)
+                             x.profiles = allProfiles.Where(Function(p) p.addressID = x.id).ToList
+                         End Sub)
         End If
 
         output.recipients = list

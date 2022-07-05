@@ -5,6 +5,9 @@
     Public Property type As eDestinationProfileType
     Public Property segment As eSegment
     Public Property toAddress As String
+    Public Property toCoinCode As String
+    Public Property preferredNetwork As String
+    Public Property addressID As Integer
 
     Public Sub New()
     End Sub
@@ -14,6 +17,9 @@
         name = GlobalStaffing.Common.ConvertString(R("name"))
         description = R("description").ToString
         toAddress = GlobalStaffing.Common.ConvertString(R("destinationWallet"))
+        toCoinCode = GlobalStaffing.Common.ConvertString(R("toCoinCode"))
+        preferredNetwork = Common.ConvertString(R("preferredNetwork"))
+        addressID = GlobalStaffing.Common.ConvertInteger(R("addressID"))
 
         Dim incomingWallet = R("incomingWallet").ToString
         Dim withdrawExchangeID = GlobalStaffing.Common.ConvertInteger(R("withdrawExchangeID"))

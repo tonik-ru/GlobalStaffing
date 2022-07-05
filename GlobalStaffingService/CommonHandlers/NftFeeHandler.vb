@@ -209,10 +209,10 @@ Public Class NftFeeHandler
                                                                 'units didn't turned on on this hour yet
                                                                 Continue For
                                                             Else
-                                                                Throw New gsException("Active units are not available for calculation of " & newdt.ToShortDateString & " hour: " & countH)
+                                                                Throw New gsException($"Active units are not available for calculation of {newdt.ToShortDateString} hour: {countH} [nft:{rNFT("id")}]")
                                                             End If
                                                         Else
-                                                            Throw New gsException("Active units are not available for calculation of " & newdt.ToShortDateString & " hour: " & countH)
+                                                            Throw New gsException($"Active units are not available for calculation of {newdt.ToShortDateString} hour: {countH} [nft:{rNFT("id")}]")
                                                         End If
                                                     End If
                                                 End If

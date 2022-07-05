@@ -595,6 +595,7 @@ Public Class restNFT
                 DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray)
                 SessionBasket.NFTLookup = Nothing
                 SessionBasket.AppBB("", "") = Nothing
+                SessionBasket.GetNFTClients(DT.Rows(0)("customerID")) = Nothing
             End If
 
 

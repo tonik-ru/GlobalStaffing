@@ -31,6 +31,8 @@
     Public Property accountingVendorNewName As String
     Public Property accountingCategoryNewName As String
 
+    Public Property profiles As List(Of ProfileView1)
+
     Public Sub New()
     End Sub
 
