@@ -15,7 +15,6 @@
 		Label,
 		Button,
 		ImageGallery,
-		VirtualList,
 		DataGrid,
 		Search,
 		ColorSelector,
@@ -23,6 +22,7 @@
 		Link,
 		ToggleSwitch,
 		Tabs,
+		VirtualList,
 	} from '../../../services/elements';
 	import { Miners, MinersInterface, Assets } from './services';
 	import { menus } from '../../../services/utilities/stores';
@@ -422,7 +422,7 @@
 			<span class="fs80 t-6 align-self-center mb-1 ms-1" class:invisible={!checkedRowsCount}>Selected: {checkedRowsCount}</span>
 
 			<Link class="fs80 t-6 ms-auto" onClick={() => core.clearFilters()}>Clear Filters</Link>
-			<Link class="fs80 t-6 ms-auto" onClick={() => core.expandAll()}>Expand All</Link>
+			<!-- <Link class="fs80 t-6 ms-auto" onClick={() => core.expandAll()}>Expand All</Link> -->
 		</div>
 
 		<DataGrid

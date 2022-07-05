@@ -45,9 +45,20 @@
 	// whenever `items` changes, invalidate the current heightmap
 	$: if (mounted) refresh(items, viewport_height, itemHeight);
 
-	export const refreshVirtualList = async () => {
+	export async function refreshVirtualList() {
 		await refresh(items, viewport_height, itemHeight);
+	}
+
+	// case of calling refreshVirtualList from outside:
+	/*
+    script>>
+    let vlBind = [];
+	const handleVLRefresh = (index) => {
+		vlBind[1].refreshVirtualList();
 	};
+
+    and put bind:this={vlBind[1]} on <VirtualList component
+    */
 
 	async function refresh(items, viewport_height, itemHeight) {
 		activeRows = document.getElementsByClassName(activeItemClass);
