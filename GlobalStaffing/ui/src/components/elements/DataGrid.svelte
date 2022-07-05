@@ -320,6 +320,7 @@
 	let rwTmr,
 		cScrTmr,
 		refScoller,
+		refInner,
 		stuckHdr = false,
 		cloneHdr: any,
 		refGridHeader,
@@ -437,7 +438,7 @@
 	const handleScroll = () => {
 		if (ref) {
 			let bottomScrollBar = refScoller && refScoller.scrollLeft;
-			ref.scrollLeft = bottomScrollBar;
+			refInner.scrollLeft = bottomScrollBar;
 
 			if (stickyHeader) {
 				let gridHeader = document.querySelector(`#gridHeader${id}.hdr_stick`);
@@ -471,7 +472,7 @@
 <div
 	{id}
 	bind:this={ref}
-	class="bbDG overflow-x-h {!$device.mobile ? 'grid_regular b-r' : 'dt w100'} {className} {kind ? 'kind-' + kind : ''} {compact ? 'compact' : ''} msn {allowHorizontalScroll
+	class="bbDG {!$device.mobile ? 'grid_regular b-r' : 'dt w100'} {className} {kind ? 'kind-' + kind : ''} {compact ? 'compact' : ''} msn {allowHorizontalScroll
 		? 'd-flex flex-column mb-2 hScr'
 		: ''}"
 	class:shadow-ticket={!$device.mobile && kind != 'minimal'}>
@@ -500,58 +501,60 @@
 			<slot name="additionalToolbar" />
 		</div>
 	{/if}
-
-	<div class="dataGrid {componentClass}" bind:this={gridRows} class:flex class:layout_columns={col}>
-		{#if dynamicHeaders.length}
-			<div id="gridHeader{id}" class="g-h dynamic_h {$device.mobile ? 'd-flex flex-row' : ''}" bind:this={refGridHeader} class:nowrap={allowHorizontalScroll}>
-				{#each dynamicHeaders as header}
-					{#if header}
-						<div
-							class="g-c {thClass} {col ? `col-${header.col}` : ''} {header[headerTextKey] && header[headerTextKey].toLowerCase() == 'action' ? 'action' : ''} {header[headerClassKey]
-								? header[headerClassKey]
-								: ''}"
-							class:sortable={sortable && header.id}
-							class:pt5={$device.mobile}
-							on:click={!noApiSorting && sortable && header.id ? () => handleSorting(header.id) : undefined}>
-							{#if header.component}
-								{#if header.component == 'CheckboxBasic'}
-									<CheckboxBasic bind:checked={headerCheckboxChecked} on:check={() => headerCheckboxHandle(true)} on:uncheck={() => headerCheckboxHandle(false)} />
+	<div class="overflow-x-h" bind:this={refInner}>
+		<div class="dataGrid {componentClass}" bind:this={gridRows} class:flex class:layout_columns={col}>
+			{#if dynamicHeaders.length}
+				<div id="gridHeader{id}" class="g-h dynamic_h {$device.mobile ? 'd-flex flex-row' : ''}" bind:this={refGridHeader} class:nowrap={allowHorizontalScroll}>
+					{#each dynamicHeaders as header}
+						{#if header}
+							<div
+								class="g-c {thClass} {col ? `col-${header.col}` : ''} {header[headerTextKey] && header[headerTextKey].toLowerCase() == 'action' ? 'action' : ''} {header[headerClassKey]
+									? header[headerClassKey]
+									: ''}"
+								class:sortable={sortable && header.id}
+								class:pt5={$device.mobile}
+								on:click={!noApiSorting && sortable && header.id ? () => handleSorting(header.id) : undefined}>
+								{#if header.component}
+									{#if header.component == 'CheckboxBasic'}
+										<CheckboxBasic bind:checked={headerCheckboxChecked} on:check={() => headerCheckboxHandle(true)} on:uncheck={() => headerCheckboxHandle(false)} />
+									{/if}
 								{/if}
-							{/if}
-							{#if header[headerTextKey] && header[headerTextKey].toLowerCase() != 'action'}
-								{header[headerTextKey]}
-								{#if sortable && header.id && sortingID === header.id}
-									<SvgIcon icon="sort-down" size={12} className={sortDecending ? 'r180' : ''} />
+								{#if header[headerTextKey] && header[headerTextKey].toLowerCase() != 'action'}
+									{header[headerTextKey]}
+									{#if sortable && header.id && sortingID === header.id}
+										<SvgIcon icon="sort-down" size={12} className={sortDecending ? 'r180' : ''} />
+									{/if}
 								{/if}
-							{/if}
-						</div>
-					{/if}
-				{/each}
-			</div>
-		{/if}
-		{#if dynamicData && dynamicData.length}
-			<!-- Data processing here -->
-			{#each dynamicData as row}
-				<div class="g-r flex-wrap">
-					{#if Array.isArray(row) && row.length}
-						{#each row as column}
-							<div class="g-c">
-								{column[columnTextKey]}
 							</div>
-						{/each}
-					{/if}
+						{/if}
+					{/each}
 				</div>
-			{/each}
-		{:else}
-			<slot />
-		{/if}
+			{/if}
+			{#if dynamicData && dynamicData.length}
+				<!-- Data processing here -->
+				{#each dynamicData as row}
+					<div class="g-r flex-wrap">
+						{#if Array.isArray(row) && row.length}
+							{#each row as column}
+								<div class="g-c">
+									{column[columnTextKey]}
+								</div>
+							{/each}
+						{/if}
+					</div>
+				{/each}
+			{:else}
+				<slot />
+			{/if}
+		</div>
 	</div>
+
+	{#if allowHorizontalScroll && !$device.mobile}
+		<div bind:this={refScoller} class="scrollable-content" class:floatScroll on:scroll={() => handleScroll()} style="width: {scrollParentWidth}px;">
+			<div class="dib height-1" style="width: {scrollDivWidth}px;" />
+		</div>
+	{/if}
 </div>
-{#if allowHorizontalScroll && !$device.mobile}
-	<div bind:this={refScoller} class="scrollable-content" class:floatScroll on:scroll={() => handleScroll()} style="width: {scrollParentWidth}px;">
-		<div class="dib height-1" style="width: {scrollDivWidth}px;" />
-	</div>
-{/if}
 
 <style>
 	@-moz-document url-prefix() {
