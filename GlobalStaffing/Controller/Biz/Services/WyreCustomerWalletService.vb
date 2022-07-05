@@ -11,7 +11,7 @@ Namespace Biz.Services
         Inherits BaseService
         Implements IWyreWalletService
 
-        'Public Property Log As ILogger
+       Public Property Log As ILogger
 
         Public Sub New()
             cache = ServiceFactory.GetJsonCache()
@@ -30,22 +30,29 @@ Namespace Biz.Services
             Dim w = cache.Get(Of CustomerCryptoWalletInfo)(key)
             If w IsNot Nothing Then Return w
 
-            'Dim poolKey = $"WyreWalletsLoaded"
-            'Dim poolLoaded = cache.Contains(poolKey)
+            Dim poolKey = $"WyreWalletsLoaded"
+            Dim poolLoaded = cache.Contains(poolKey)
             'if pool is loaded, do not load it once more
             'this is done to avoid "empty" runs. we may request values for non-existing (in db) keys
             'If poolLoaded Then Return w
+            Log?.Info("WyreCustomerWalletService.FindWalletByAddressImp", $"Key: {key} not found in cache. poolLoaded: {poolLoaded}")
 
             Using Await cache.UseLockAsync("lock-load_wallets", 50, 100).ConfigureAwait(False)
                 w = cache.Get(Of CustomerCryptoWalletInfo)(key)
                 If w IsNot Nothing Then Return w
 
-                'poolLoaded = cache.Contains(poolKey)
+                poolLoaded = cache.Contains(poolKey)
                 'If poolLoaded Then Return w
+                Log?.Info("WyreCustomerWalletService.FindWalletByAddressImp", $"Key: {key} not found in cache, step 2. poolLoaded: {poolLoaded}, Will populate cache")
 
                 Await PopulateCache().ConfigureAwait(False)
                 w = cache.Get(Of CustomerCryptoWalletInfo)(key)
             End Using
+            If w Is Nothing Then
+                Log?.Info("WyreCustomerWalletService.FindWalletByAddressImp", $"Key: {key} not found in cache, step 3")
+            Else
+                Log?.Info("WyreCustomerWalletService.FindWalletByAddressImp", $"Key: {key} found in cache, step 3")
+            End If
             Return w
         End Function
 
@@ -58,8 +65,8 @@ Namespace Biz.Services
                 cache.Insert(BuildCacheKey(w.Address, w.CoinCode), w, policy, True, False)
             Next
 
-            'Dim poolKey = $"WyreWalletsLoaded"
-            'cache.Insert(poolKey, True, New Soss.Client.CreatePolicy(1439, True), True, False)
+            Dim poolKey = $"WyreWalletsLoaded"
+            cache.Insert(poolKey, True, New Soss.Client.CreatePolicy(1439, True), True, False)
 
             'Dim d = wallets.GroupBy(Function(w) w.Address, StringComparer.OrdinalIgnoreCase) _
             '    .ToDictionary(Function(x) $"WyreWallet-{x.Key.ToLower()}", Function(x) New Soss.Client.SossObjDescriptor(x.First(), policy, Nothing))

@@ -17,7 +17,13 @@ Namespace Biz.Services
             RegisterSingletonService(Of ConsolidationTransactionService)()
             RegisterSingletonService(Of EtherTokenService)()
             RegisterSingletonService(Of Nft.NftTokenService)()
-            RegisterSingletonService(Of WyreCustomerWalletService)()
+            'RegisterSingletonService(Of WyreCustomerWalletService)()
+            RegisterSingletonService(Of WyreCustomerWalletService)(Function()
+                                                                       Dim wcws = New WyreCustomerWalletService()
+                                                                       Dim l = TryGetService(Of ILogger)()
+                                                                       If l IsNot Nothing Then wcws.Log = l
+                                                                       Return wcws
+                                                                   End Function)
             RegisterSingletonService(Of CustomerService)()
 
             jsonCache = CacheFactory.GetCache($"{SessionBasket.CacheName}_js")
@@ -39,6 +45,15 @@ Namespace Biz.Services
         Public Shared Function GetService(Of T)() As T
             Dim l = DirectCast(services(GetType(T)), Lazy(Of T))
             Return l.Value
+        End Function
+
+        Public Shared Function TryGetService(Of T)() As T
+            Dim l As Object
+            If Not services.TryGetValue(GetType(T), l) Then
+                Return Nothing
+            End If
+            Dim lb = DirectCast(l, Lazy(Of T))
+            Return lb.Value
         End Function
 
         Public Shared Function GetCache() As NamedCache

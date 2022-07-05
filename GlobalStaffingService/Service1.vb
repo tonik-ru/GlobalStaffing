@@ -44,6 +44,7 @@ Public Class Service1
         Net.ServicePointManager.ServerCertificateValidationCallback = f
 
         GlobalStaffingCrypto.Services.ServiceFactory.RegisterSingletonService(Of GlobalStaffingCrypto.Services.IWyreWalletService)(Function() GlobalStaffing.Biz.Services.ServiceFactory.GetWyreCustomerWalletService())
+        GlobalStaffing.Biz.Services.ServiceFactory.RegisterSingletonService(Of GlobalStaffing.ILogger)(Function() New Logger())
         mainTimer.Start()
     End Sub
 

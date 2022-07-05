@@ -1,4 +1,7 @@
-﻿Public Class Logger
+﻿Imports GlobalStaffing
+
+Public Class Logger
+    Implements GlobalStaffing.ILogger
     Public Shared Property LogPath As String
 
     Private Shared ReadOnly Rdm As Random = New Random()
@@ -6,7 +9,7 @@
 
     Private Shared errorCache As DataTable
     Private Shared lock As New Object
-    Private Shared isDebugMode = False
+    Private Shared isDebugMode As Boolean = False
 
     Shared Sub New()
         LogPath = "c:\Log\"
@@ -198,7 +201,7 @@
         End Try
     End Sub
 
-    Public Sub Info(where As String, err As String)
+    Public Sub Info(where As String, err As String) Implements ILogger.Info
         Log(where, err, newID(), False)
     End Sub
 

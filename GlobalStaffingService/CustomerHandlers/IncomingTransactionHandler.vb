@@ -620,7 +620,7 @@ Public Class IncomingTransactionHandler
         Dim bbBook = Await FindBBCoinBookByOpTxId(t.TxID)
         If bbBook Is Nothing Then
             Logger.Log("ProcessIncomingTxForNft", $"BBCoinBook not found for tx: {t.TxID}")
-            Return
+            Throw New TaskNotReadyException With {.TxId = t.TxID}
         End If
 
         If bbBook.ParentTransactionID.HasValue = False Then
