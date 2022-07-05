@@ -87,7 +87,7 @@
 		if (allowHorizontalScroll) {
 			ref.addEventListener('wheel', wheelScroll);
 			resetWindow();
-			checkScroll();
+			windowScroll();
 		}
 	});
 
@@ -356,8 +356,6 @@
 					} else {
 						allowHorizontalScroll = true;
 					}
-				} else {
-					allowHorizontalScroll = true;
 				}
 
 				if (cloneHdr) {
@@ -371,7 +369,7 @@
 		}, 10);
 	};
 
-	const checkScroll = () => {
+	const windowScroll = () => {
 		clearTimeout(cScrTmr);
 		cScrTmr = setTimeout(() => {
 			if (ref) {
@@ -433,7 +431,7 @@
 		e.preventDefault();
 	};
 
-	const passScroll = () => {
+	const handleScroll = () => {
 		if (ref) {
 			let bottomScrollBar = document.querySelector('#scrollcontainer' + id).scrollLeft,
 				gridHeader = document.querySelector('#gridHeader.hdr_stick');
@@ -463,7 +461,7 @@
 	};
 </script>
 
-<svelte:window on:resize={resetWindow} on:scroll={checkScroll} on:touchend={() => (touchendX = 0)} on:touchmove={handleTouch} on:touchstart={(e) => (touchstartX = e.changedTouches[0].screenX)} />
+<svelte:window on:resize={resetWindow} on:scroll={windowScroll} on:touchend={() => (touchendX = 0)} on:touchmove={handleTouch} on:touchstart={(e) => (touchstartX = e.changedTouches[0].screenX)} />
 
 <div
 	{id}
@@ -547,8 +545,8 @@
 </div>
 
 {#if allowHorizontalScroll && !$device.mobile}
-	<div class="scrollable-content" class:floatScroll id="scrollcontainer{id}" on:scroll={() => passScroll()} style="width: {scrollParentWidth}px;">
-		<div class="innerscrollbar height-1" style="width: {scrollDivWidth}px;" />
+	<div class="scrollable-content" class:floatScroll id="scrollcontainer{id}" on:scroll={() => handleScroll()} style="width: {scrollParentWidth}px;">
+		<div class="dib height-1" style="width: {scrollDivWidth}px;" />
 	</div>
 {/if}
 
@@ -556,14 +554,6 @@
 	@-moz-document url-prefix() {
 		:global(.height-1) {
 			height: 1px;
-		}
-	}
-	.innerscrollbar {
-		display: inline-block;
-	}
-	@media (width: 1920px) {
-		.display-block-s {
-			display: inline-block;
 		}
 	}
 	.floatScroll {
