@@ -16,6 +16,11 @@
 		isMounted = true;
 	});
 
+	let vlBind = [];
+	const handleVLRefresh = (index) => {
+		vlBind[1].refreshVirtualList();
+	};
+
 	onDestroy(() => {});
 </script>
 
@@ -101,35 +106,37 @@
 			</div>
 
 			{#if $ReportsInterface.generatedReports && $ReportsInterface.generatedReports.Items}
-				<DataGrid allowHorizontalScroll dynamicHeaders={$ReportsInterface.generatedReports.Columns} headerConstructor="text:Name,type:DataType">
-					<VirtualList
-						itemClass="ffff"
-						className="g-r"
-						topElementClass="g-r"
-						bottomElementClass="g-r"
-						items={$ReportsInterface.generatedReports.Items}
-						extraLoadOffset={700}
-						let:item
-						let:index>
-						{#if item && item.Values}
-							<div class="ffff g-r">
-								{#each item.Values as column}
-									<div class="g-c {item.Type == '2' ? 't-6 fs110' : ''}">
-										{#if column.DataType}
-											{#if column.Value && column.DataType == 'System.DateTime'}
-												{FormatString.Date(column.Value)}
+				<DataGrid allowHorizontalScroll dynamicHeaders={$ReportsInterface.generatedReports.Columns} headerConstructor="text:Name,type:DataType" mobileColumnsIndex="0,2,3,4">
+					<div class="g-body">
+						<VirtualList
+							itemClass="ffff"
+							className="g-r"
+							topElementClass="g-r"
+							bottomElementClass="g-r"
+							items={$ReportsInterface.generatedReports.Items}
+							extraLoadOffset={700}
+							bind:this={vlBind[1]}
+							let:item
+							let:index>
+							{#if item && item.Values}
+								<div class="ffff g-r grTr" on:click={() => (!$device.desktop ? handleVLRefresh(1) : '')}>
+									{#each item.Values as column}
+										<div class="g-c grTd {item.Type == '2' ? 't-6 fs110' : ''} {column.Value == '' ? 'emptyVal' : ''}">
+											{#if column.DataType}
+												{#if column.Value && column.DataType == 'System.DateTime'}
+													{FormatString.Date(column.Value)}
+												{:else if column.Value}
+													{column.Value}
+												{/if}
 											{:else if column.Value}
 												{column.Value}
 											{/if}
-										{:else if column.Value}
-											{column.Value}
-										{/if}
-									</div>
-								{/each}
-							</div>
-						{/if}
-					</VirtualList>
-				</DataGrid>
+										</div>
+									{/each}
+								</div>
+							{/if}
+						</VirtualList>
+					</div></DataGrid>
 			{/if}
 		{:else if $ReportsInterface.generatedReports === ''}
 			<h4 class="w100 db p-4 text-center">No Results</h4>

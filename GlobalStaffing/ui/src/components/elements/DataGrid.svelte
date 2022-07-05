@@ -2,6 +2,7 @@
 	import { onMount, createEventDispatcher, onDestroy } from 'svelte';
 	import { SvgIcon, Dropdown, CheckboxBasic } from './../../services/elements';
 	import { device } from './../../services/utilities/general';
+	import { sortTable, filterTable } from '../../services/utilities/tablehandler';
 
 	let randomN = Math.floor(Math.random() * 10000);
 	export let id: string = 'dg-' + randomN,
@@ -26,7 +27,12 @@
 		dynamicData = [],
 		dynamicHeaders: Array<header> = [],
 		headerConstructor = '',
-		columnConstructor = '';
+		columnConstructor = '',
+		mobileColumnsIndex = undefined,
+		filterColumns = undefined,
+		clickable: boolean = false,
+		onClickWeb: any = undefined,
+		clearStoreWeb: any = undefined;
 
 	let headerTextKey = 'text';
 	let headerTypeKey = 'type';
@@ -46,6 +52,17 @@
 		component?: any;
 		class?: string;
 	}
+
+	if (mobileColumnsIndex && mobileColumnsIndex.indexOf(',') > -1) {
+		mobileColumnsIndex = mobileColumnsIndex.split(',');
+	}
+	if (sortableColumnsIndex && sortableColumnsIndex.indexOf(',') > -1) {
+		sortableColumnsIndex = sortableColumnsIndex.split(',');
+	}
+	if (filterColumns && filterColumns.indexOf(',') > -1) {
+		filterColumns = filterColumns.split(',');
+	}
+
 	// export let dynamicHeaders: Array<header> = [];
 	// export let dynamicColumns: Array<column> = []; // must match desired key names from data object to create columns of the grid
 
@@ -61,10 +78,16 @@
 		prevSortingID = undefined,
 		floatScroll = true,
 		scrollDivWidth,
-		gridRowsTop;
+		gridRowsTop,
+		mobileColumnsClass = '';
 
 	if (sortableColumnsIndex && sortableColumnsIndex.indexOf(',') > -1) {
 		sortableColumnsIndex = sortableColumnsIndex.split(',');
+	}
+	if (mobileColumnsIndex) {
+		for (let col of mobileColumnsIndex) {
+			mobileColumnsClass += ' mc-' + col;
+		}
 	}
 
 	let pageHeaderH = 0;
@@ -88,6 +111,10 @@
 			ref.addEventListener('wheel', wheelScroll);
 			resetWindow();
 			windowScroll();
+		}
+
+		if (filterColumns && filterColumns.length) {
+			new filterTable(ref, filterColumns);
 		}
 	});
 
@@ -465,6 +492,98 @@
 
 		ref.scrollLeft = touchDirection && touchScroll[touchDirection](ref.scrollLeft, 5);
 	};
+
+	const handleTableClick = (event) => {
+		if (!mobileColumnsIndex) return;
+		let target = event.target;
+		let tHeads = ref.querySelectorAll('.grHead .g-c');
+		let colCount = tHeads.length;
+
+		if (target) {
+			let parentTR = target.closest('.grTr');
+			let mTable = target.closest('.g-body');
+			let tData = parentTR.querySelectorAll('.grTd');
+
+			// removing .toggled from untracked element
+			mTable.querySelectorAll('.grTr').forEach((element) => {
+				if (element.classList.contains('toggled')) {
+					element.classList.remove('toggled');
+				}
+			});
+
+			if (parentTR.classList.contains('gridRowToggled')) {
+				parentTR.classList.remove('gridRowToggled');
+				mTable.classList.remove('tbl_row_focused');
+				ref.querySelector('.tempTR').remove();
+			} else {
+				if (parentTR.classList.contains('tempTR')) return;
+
+				if (ref.querySelector('.tempTR')) {
+					ref.querySelector('.tempTR').remove();
+
+					if (ref.querySelector('.gridRowToggled')) {
+						ref.querySelector('.gridRowToggled').classList.remove('gridRowToggled');
+					}
+				}
+				mTable.classList.add('tbl_row_focused');
+				parentTR.classList.add('gridRowToggled');
+				parentTR.classList.add('toggled'); // for change icon
+
+				let _table = "<div  class='collapsedFieldData'>";
+				tData.forEach((element, i) => {
+					if (mobileColumnsIndex && !mobileColumnsIndex.includes(i.toString())) {
+						if (!tHeads[i].classList.contains('action')) {
+							_table += "<div class='ffff g-r grid_extra_line'>";
+							_table += '<div class="g-c"><b>' + tHeads[i].textContent + ': </b></div>';
+							_table += '<div class="g-c"><span>' + element.textContent + '</span></div>';
+							_table += '</div>';
+						}
+					}
+				});
+				_table += '</div>';
+				parentTR.insertAdjacentHTML('afterEnd', "<div class='tempTR'><div colspan='" + colCount + "'>" + _table + '</div></div>');
+			}
+		}
+	};
+	const handleTableClickWeb = (event) => {
+		if (!clickable || typeof onClickWeb != 'function') return; // not processing if clickable is false
+		let target = event.target;
+		if (target) {
+			let mTable = target.closest('.g-body');
+			let parentTR = target.closest('.grTr');
+			if (!parentTR.classList.contains('clickable')) return;
+
+			if (!parentTR.classList.contains('toggled')) {
+				// so its dont call api on closing the toggle
+				event.fullTR = parentTR;
+				onClickWeb(event);
+			} else {
+				clearStoreWeb();
+			}
+			// removing .toggled from untracked element
+			mTable.querySelectorAll('.grTr').forEach((element) => {
+				if (element.classList.contains('toggled')) {
+					element.classList.remove('toggled');
+				}
+			});
+
+			if (parentTR.classList.contains('gridRowToggled')) {
+				parentTR.classList.remove('gridRowToggled');
+				mTable.classList.remove('tbl_row_focused');
+			} else {
+				if (parentTR.classList.contains('tempWeb')) return;
+
+				if (ref.querySelector('.tempWeb')) {
+					if (ref.querySelector('tr.gridRowToggled')) {
+						ref.querySelector('tr.gridRowToggled').classList.remove('gridRowToggled');
+					}
+				}
+				mTable.classList.add('tbl_row_focused');
+				parentTR.classList.add('gridRowToggled');
+				parentTR.classList.add('toggled'); // for change icon
+			}
+		}
+	};
 </script>
 
 <svelte:window on:resize={resetWindow} on:scroll={windowScroll} on:touchend={() => (touchendX = 0)} on:touchmove={handleTouch} on:touchstart={(e) => (touchstartX = e.changedTouches[0].screenX)} />
@@ -474,8 +593,11 @@
 	bind:this={ref}
 	class="bbDG {!$device.mobile ? 'grid_regular b-r' : 'dt w100'} {className} {kind ? 'kind-' + kind : ''} {compact ? 'compact' : ''} msn {allowHorizontalScroll
 		? 'd-flex flex-column mb-2 hScr'
-		: ''}"
-	class:shadow-ticket={!$device.mobile && kind != 'minimal'}>
+		: ''}  {mobileColumnsClass}"
+	class:mobileTable={$device.mobile && mobileColumnsIndex}
+	class:isCoulmnIndex={mobileColumnsIndex}
+	class:shadow-ticket={!$device.mobile && kind != 'minimal'}
+	on:click={$device.mobile ? handleTableClick : handleTableClickWeb}>
 	{#if search && id}
 		<!-- id is mendatory for search feature -->
 		<div class="dgSearch d-flex flex-row gap-1 p-3">
@@ -504,7 +626,12 @@
 	<div class="overflow-x-h" bind:this={refInner}>
 		<div class="dataGrid {componentClass}" bind:this={gridRows} class:flex class:layout_columns={col}>
 			{#if dynamicHeaders.length}
-				<div id="gridHeader{id}" class="g-h dynamic_h {$device.mobile ? 'd-flex flex-row' : ''}" bind:this={refGridHeader} class:nowrap={allowHorizontalScroll}>
+				<div
+					id="gridHeader{id}"
+					class="g-h grHead dynamic_h {$device.mobile ? 'd-flex flex-row' : ''}  {mobileColumnsClass}"
+					bind:this={refGridHeader}
+					class:nowrap={allowHorizontalScroll}
+					class:isCoulmnIndex={mobileColumnsIndex}>
 					{#each dynamicHeaders as header}
 						{#if header}
 							<div
@@ -836,6 +963,99 @@
 			position: absolute;
 			top: 10px;
 			right: 10px;
+		}
+	}
+	:global(div.mobileTable .grHead .g-c, div.mobileTable.mc-0 .grTr .grTd) {
+		display: none;
+	}
+	:global(div.mobileTable.mc-0 .grHead .g-c:nth-child(1), div.mobileTable.mc-0 .grTr .grTd:nth-child(1)) {
+		display: table-cell;
+	}
+	:global(div.mobileTable.mc-1 .grHead .g-c:nth-child(2), div.mobileTable.mc-1 .grTr .grTd:nth-child(2)) {
+		display: table-cell;
+	}
+	:global(div.mobileTable.mc-2 .grHead .g-c:nth-child(3), div.mobileTable.mc-2 .grTr .grTd:nth-child(3)) {
+		display: table-cell;
+	}
+	:global(div.mobileTable.mc-3 .grHead .g-c:nth-child(4), div.mobileTable.mc-3 .grTr .grTd:nth-child(4)) {
+		display: table-cell;
+	}
+	:global(div.mobileTable.mc-4 .grHead .g-c:nth-child(5), div.mobileTable.mc-4 .grTr .grTd:nth-child(5)) {
+		display: table-cell;
+	}
+	:global(div.mobileTable.mc-5 .grHead .g-c:nth-child(6), div.mobileTable.mc-5 .grTr .grTd:nth-child(6)) {
+		display: table-cell;
+	}
+	:global(div.mobileTable.mc-6 .grHead .g-c:nth-child(7), div.mobileTable.mc-6 .grTr .grTd:nth-child(7)) {
+		display: table-cell;
+	}
+	:global(div.mobileTable.mc-7 .grHead .g-c:nth-child(8), div.mobileTable.mc-7 .grTr .grTd:nth-child(8)) {
+		display: table-cell;
+	}
+	:global(div.mobileTable.mc-8 .grHead .g-c:nth-child(9), div.mobileTable.mc-8 .grTr .grTd:nth-child(9)) {
+		display: table-cell;
+	}
+	:global(div.mobileTable.mc-9 .grHead .g-c:nth-child(10), div.mobileTable.mc-9 .grTr .grTd:nth-child(10)) {
+		display: table-cell;
+	}
+	:global(div.mobileTable.mc-10 .grHead .g-c:nth-child(11), div.mobileTable.mc-10 .grTr .grTd:nth-child(11)) {
+		display: table-cell;
+	}
+	:global(div.mobileTable.mc-11 .grHead .g-c:nth-child(12), div.mobileTable.mc-11 .grTr .grTd:nth-child(12)) {
+		display: table-cell;
+	}
+	:global(div.mobileTable .grTr:not(.tempTR) .grTd:nth-child(1):before) {
+		content: '';
+		display: inline-block;
+		background: url('/ui/public/content/icons/arrow-down.svg') no-repeat;
+		background-position: 0px 3px;
+		width: 13px;
+		height: 14px;
+		margin-right: 7px;
+	}
+	:global(div.mobileTable .grTr.toggled:not(.tempTR) .grTd:nth-child(1):before) {
+		content: '';
+		display: inline-block;
+		background: url('/ui/public/content/icons/arrow-up.svg') no-repeat;
+		background-position: 0px 3px;
+		width: 13px;
+		height: 14px;
+		margin-right: 7px;
+		/* transform: rotateX(180deg); */
+	}
+	:global(.g-body) {
+		display: table-row-group;
+		width: 100%;
+	}
+
+	@media (max-width: 767px) {
+		:global(.g-body) {
+			display: table;
+			width: 100%;
+		}
+		:global(div.mobileTable .grTr .grTd) {
+			flex: 1;
+		}
+		:global(div.mobileTable .grTr .grTd, .isCoulmnIndex.grHead .g-c) {
+			flex: 1;
+		}
+
+		:global(.collapsedFieldData .g-r .g-c) {
+			flex: 1;
+			white-space: nowrap;
+		}
+
+		:global(.collapsedFieldData .g-r) {
+			display: flex;
+		}
+		:global(.isCoulmnIndex.grHead .g-c, .mc-0 .grTr .grTd) {
+			display: none;
+		}
+		:global(.mc-0.isCoulmnIndex.grHead .g-c:nth-child(1), .mc-1.isCoulmnIndex.grHead .g-c:nth-child(2), .mc-2.isCoulmnIndex.grHead .g-c:nth-child(3), .mc-3.isCoulmnIndex.grHead
+				.g-c:nth-child(4), .mc-4.isCoulmnIndex.grHead .g-c:nth-child(5), .mc-5.isCoulmnIndex.grHead .g-c:nth-child(6), .mc-6.isCoulmnIndex.grHead .g-c:nth-child(7), .mc-7.isCoulmnIndex.grHead
+				.g-c:nth-child(8), .mc-8.isCoulmnIndex.grHead .g-c:nth-child(9), .mc-9.isCoulmnIndex.grHead .g-c:nth-child(10), .mc-10.isCoulmnIndex.grHead
+				.g-c:nth-child(11), .mc-11.isCoulmnIndex.grHead .g-c:nth-child(12)) {
+			display: table-cell;
 		}
 	}
 </style>
