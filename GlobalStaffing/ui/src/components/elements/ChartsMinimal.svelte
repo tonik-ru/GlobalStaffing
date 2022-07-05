@@ -128,7 +128,7 @@
 	<div class="bbChartsMin_ta d-flex flex-row gap-0">
 		{#if $device.desktop && isFocused && chartData && chartData.element && chartData.element._node && chartData.series}
 			{#each chartData.series.data as serie, i}
-				<div data-t="<span class='t-6 fs90 db clear'>${serie} TH</span><span class='t-4 fs80 db clear'>${categories[i]}</span>" />
+				<div data-t="<span class='t-6 fs90 db clear'>${serie} TH</span><span class='t-4 fs80 db clear'>{categories[i]}</span>" />
 			{/each}
 		{/if}
 	</div>
