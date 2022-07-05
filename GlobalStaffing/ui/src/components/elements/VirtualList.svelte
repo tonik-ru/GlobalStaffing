@@ -17,6 +17,7 @@
 	// export let wrapTag = true;
 	export let itemClass = '';
 	export let activeItemClass = '';
+	export let activeTriggerItemClass = 'active';
 
 	// read-only, but visible to consumers via bind:start
 	export let start = 0;
@@ -80,7 +81,7 @@
 
 			let row_height = (height_map[i] = itemHeight || row.offsetHeight);
 			if (activeRows && activeRows.length) {
-				if (row.classList.contains('active')) {
+				if (row.classList.contains(activeTriggerItemClass)) {
 					let activeSibling = row.nextElementSibling;
 					if (activeSibling && activeSibling.classList.contains(activeItemClass)) {
 						let activeSiblingHeight = activeSibling.offsetHeight;
@@ -117,7 +118,7 @@
 			let rowHeight = rows[v].offsetHeight;
 			if (activeRows && activeRows.length) {
 				refresh = true;
-				if (rows[v].classList.contains('active')) {
+				if (rows[v].classList.contains(activeTriggerItemClass)) {
 					let activeSibling = rows[v].nextElementSibling;
 					if (activeSibling && activeSibling.classList.contains(activeItemClass)) {
 						let activeSiblingHeight = activeSibling.offsetHeight;
