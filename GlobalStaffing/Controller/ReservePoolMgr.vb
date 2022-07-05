@@ -802,6 +802,14 @@ Public Class ReservePoolMgr
         Return coin.Network
     End Function
 
+    Public Shared Function GetReserveProvider(customer As Customer) As eNetworkProvider
+        If IsWyreReserveNeeded(customer) Then
+            Return eNetworkProvider.Wyre
+        Else
+            Return eNetworkProvider.Blockchain
+        End If
+    End Function
+
     Public Shared Function IsWyreReserveNeeded(customer As Customer) As Boolean
         If customer Is Nothing Then Return False
         Return customer.ReserveID = GetWyrePoolId()

@@ -256,6 +256,8 @@ Public Class restNFT
             Dim coinCode As String = "BTC"
             Dim network As String = "BTC"
 
+            Dim cs = Biz.Services.ServiceFactory.GetCustomerService()
+
             Dim DT As DataTable
             'validation
             If req.assets.Count = 0 OrElse req.assets.FirstOrDefault(Function(x) x.SerialNumber = "" OrElse x.MinerPower = 0 OrElse x.MinerName = "" OrElse x.Name = "") IsNot Nothing Then
@@ -368,7 +370,6 @@ Public Class restNFT
                 'its not implemented yet, so for now just throw
                 ValidateNftOwners(req, coin).GetAwaiter().GetResult()
                 Dim someOwner = req.owners.First()
-                Dim cs = Biz.Services.ServiceFactory.GetCustomerService()
                 Dim cust = cs.GetById(someOwner.customerID).GetAwaiter().GetResult()
 
                 depositWallet = WalletPoolMgr.GetWalletsV2Async(coin, cust).GetAwaiter().GetResult().First()
@@ -465,6 +466,9 @@ Public Class restNFT
                 Dim owner As New NFTOwner2 With {.customerID = O.customerID, .emailAddress = O.emailAddress}
                 Dim R = dtOwners.Select("customerID=" & O.customerID & " and email='" & O.emailAddress & "'")(0)
 
+                Dim cust = cs.GetById(O.customerID).GetAwaiter().GetResult()
+                Dim reserveProvider = ReservePoolMgr.GetReserveProvider(cust)
+
                 Dim nftStorageApp
                 Dim appID As Integer
                 If Common.ConvertInteger(R("nftID")) = 0 Then
@@ -487,6 +491,7 @@ Public Class restNFT
                     params.Add(New SqlParameter("@locked", 1))
                     params.Add(New SqlParameter("@lockedType", eAppLockType.NftStorage))
                     params.Add(New SqlParameter("@tag", "asset"))
+                    If reserveProvider <> eNetworkProvider.Blockchain Then params.Add(New SqlParameter("@providerId", reserveProvider))
                     Try
                         DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
                     Catch ex As Exception
@@ -549,6 +554,7 @@ Public Class restNFT
                     params.Add(New SqlParameter("@lockedType", eAppLockType.SubApp))
                     params.Add(New SqlParameter("@tag", "asset"))
                     params.Add(New SqlParameter("@createLinkCustomerID", dsNFT.Tables("nft")(0)("vendorCustomerID")))
+                    If reserveProvider <> eNetworkProvider.Blockchain Then params.Add(New SqlParameter("@providerId", reserveProvider))
 
                     DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
                     appID = DT.Rows(0)("id")
