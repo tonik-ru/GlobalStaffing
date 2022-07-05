@@ -729,7 +729,9 @@ export class Payments {
             let res = await response.json();
             if (res && Array.isArray(res.recipients)) {
                 for (let recipient of res.recipients) {
-                    recipient["_addresses"] = recipient.profiles.map(i => i.toAddress).join(" ");
+                    if (recipient.profiles && Array.isArray(recipient.profiles)) {
+                        recipient["_addresses"] = recipient.profiles.map(i => i.toAddress).join(" ");
+                    }
                 }
             }
             updateStore.store = PaymentsInterface;
