@@ -391,6 +391,10 @@
 				} else {
 					stickHead(false);
 				}
+				// 50px is the height of the sticky header
+				if (ref.getBoundingClientRect().bottom < pageHeaderH + 50) {
+					stickHead(false);
+				}
 			}
 		}, 10);
 	};
@@ -552,7 +556,6 @@
 		{/if}
 	</div>
 </div>
-
 {#if allowHorizontalScroll && !$device.mobile}
 	<div class="scrollable-content" class:floatScroll id="scrollcontainer{id}" on:scroll={() => handleScroll()} style="width: {scrollParentWidth}px;">
 		<div class="dib height-1" style="width: {scrollDivWidth}px;" />
