@@ -176,6 +176,7 @@
 				{#each pod.data as isle, i}
 					<span class="db t-6 fs110 mb-2">Aisle {isle.name}</span>
 					<DataGrid
+						search
 						className="w_dsb_podtbl"
 						componentClass="tlf"
 						allowHorizontalScroll

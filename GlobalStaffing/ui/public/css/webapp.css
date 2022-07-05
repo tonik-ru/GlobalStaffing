@@ -2131,7 +2131,8 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .form-control.small-text, .form-select.small-text { height: 36px; }
 
     .btn { min-height: 40px; line-height: 1.88; }
-    .btn-xxxs, .btn.btn-xxs, .btn-xs, .btn-sm, .btn-lg, .mbtn-xxxs, .mbtn-xxs, .mbtn-xxs, .mbtn-xs, .mbtn-lg, .tbtn-lg { height: auto; min-height:30px; min-width:30px;}
+    .btn-xxxs, .btn.btn-xxs, .btn-xs, .mbtn-xxxs, .mbtn-xxs, .mbtn-xxs, .mbtn-xs{ height: auto; min-height:30px; min-width:35px;}
+    .btn-lg {min-height: 50px;}
 
     .mbtn-sm, .mbtn-group-sm > .btn { padding: 0.25rem 0.5rem; font-size: 0.875rem; line-height: 1.88; border-radius: 0.2rem; }
     .mbtn-xs, .mbtn-group-xs > .btn { padding: 0.15rem 0.4rem; font-size: 0.8rem; line-height: 1.88; }

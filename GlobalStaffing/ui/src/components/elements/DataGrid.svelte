@@ -468,10 +468,9 @@
 <div
 	{id}
 	bind:this={ref}
-	class="bbDG overflow-x-h {!$device.mobile ? 'grid_regular b-r' : 'dt w100'} {className} {kind ? 'kind-' + kind : ''} {compact ? 'compact' : ''} msn"
-	class:d-flex={allowHorizontalScroll}
-	class:mb-1={allowHorizontalScroll}
-	class:hScr={allowHorizontalScroll}
+	class="bbDG overflow-x-h {!$device.mobile ? 'grid_regular b-r' : 'dt w100'} {className} {kind ? 'kind-' + kind : ''} {compact ? 'compact' : ''} msn {allowHorizontalScroll
+		? 'd-flex flex-column mb-2 hScr'
+		: ''}"
 	class:shadow-ticket={!$device.mobile && kind != 'minimal'}>
 	{#if search && id}
 		<!-- id is mendatory for search feature -->
