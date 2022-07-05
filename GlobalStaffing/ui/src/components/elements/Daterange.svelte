@@ -37,16 +37,16 @@
 
 	if (typeof preset == 'string') preset = preset.toLowerCase();
 
-	const firstDayPrevMonth = new Date(_today.getFullYear(), _today.getMonth() - 1, 1).toLocaleDateString('us-en'),
-		lastDayPrevMonth = new Date(_today.getFullYear(), _today.getMonth(), 0).toLocaleDateString('us-en'),
-		firstDayThisMonth = new Date(new Date().setDate(1)).toLocaleDateString('us-en'),
-		lastDayThisMonth = new Date(new Date().setMonth(new Date().getMonth() + 1, 0)).toLocaleDateString('us-en');
+	const firstDayPrevMonth = new Date(_today.getFullYear(), _today.getMonth() - 1, 1).toLocaleDateString('en-US'),
+		lastDayPrevMonth = new Date(_today.getFullYear(), _today.getMonth(), 0).toLocaleDateString('en-US'),
+		firstDayThisMonth = new Date(new Date().setDate(1)).toLocaleDateString('en-US'),
+		lastDayThisMonth = new Date(new Date().setMonth(new Date().getMonth() + 1, 0)).toLocaleDateString('en-US');
 
 	let presets: object = {
 		today: _today,
-		yesterday: new Date(new Date().setDate(_today.getDate() - 1)).toLocaleDateString('us-en'),
-		'last 7 days': [new Date(new Date().setDate(_today.getDate() - 6)).toLocaleDateString('us-en'), new Date().toLocaleDateString('us-en')],
-		'last 30 days': [new Date(new Date().setDate(_today.getDate() - 29)).toLocaleDateString('us-en'), new Date().toLocaleDateString('us-en')],
+		yesterday: new Date(new Date().setDate(_today.getDate() - 1)).toLocaleDateString('en-US'),
+		'last 7 days': [new Date(new Date().setDate(_today.getDate() - 6)).toLocaleDateString('en-US'), new Date().toLocaleDateString('en-US')],
+		'last 30 days': [new Date(new Date().setDate(_today.getDate() - 29)).toLocaleDateString('en-US'), new Date().toLocaleDateString('en-US')],
 		'this month': [firstDayThisMonth, lastDayThisMonth],
 		'last month': [firstDayPrevMonth, lastDayPrevMonth],
 	};
@@ -88,7 +88,7 @@
 				picker.setDateRange(presets[preset][0], presets[preset][1]);
 			}
 			if (preset && typeof preset == 'number') {
-				picker.setDateRange(_today, new Date(new Date().setDate(_today.getDate() + preset)).toLocaleDateString('us-en'));
+				picker.setDateRange(_today, new Date(new Date().setDate(_today.getDate() + preset)).toLocaleDateString('en-US'));
 			}
 		}
 	});
@@ -98,13 +98,13 @@
 			if (typeof startDate == 'object' && startDate.dateInstance) {
 				startDate = startDate.dateInstance;
 			}
-			startDate = new Date(startDate).toLocaleDateString('us-en');
+			startDate = new Date(startDate).toLocaleDateString('en-US');
 		}
 		if (endDate) {
 			if (typeof endDate == 'object' && endDate.dateInstance) {
 				endDate = endDate.dateInstance;
 			}
-			endDate = new Date(endDate).toLocaleDateString('us-en');
+			endDate = new Date(endDate).toLocaleDateString('en-US');
 		}
 	}
 </script>

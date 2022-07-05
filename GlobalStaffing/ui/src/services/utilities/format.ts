@@ -221,10 +221,11 @@ export class FormatString {
 	}
 	static Date(string, withTime = false) {
 		const accLocale = get(accountLocale);
-		let locale = accLocale.locale;
-		string = new Date(string).toLocaleDateString(locale);
+        let locale = accLocale.locale;
+		// string = new Date(string).toLocaleDateString(locale);
+		string = new Date(string).toLocaleDateString('en-US');
 		if (withTime) {
-			string = new Date(string).toLocaleString(locale);
+			string = new Date(string).toLocaleString('en-US');
 		}
 		return string;
 	}

@@ -197,7 +197,7 @@
 								<div class="g-c text-center align-items-center justify-content-center">Ownership</div>
 								<div class="g-c text-center align-items-center justify-content-center">QTY</div>
 								<div class="g-c text-center align-items-center justify-content-center">Active Miners</div>
-								<div class="g-c text-center align-items-center justify-content-center">Payments</div>
+								<!-- <div class="g-c text-center align-items-center justify-content-center">Payments</div> -->
 								<div class="g-c text-center" />
 							</div>
 						</Device>
@@ -231,7 +231,7 @@
 								{#if $device.mobile}
 									<div class="flex-break" />
 								{/if}
-								<div class="g-c align-items-center justify-content-center mfs80">
+								<!-- <div class="g-c align-items-center justify-content-center mfs80">
 									{#key nft.poolMinWithdrawAmount}
 										<Button
 											icon="pencil-square-o"
@@ -243,7 +243,7 @@
 											text={nft.poolMinWithdrawAmount + ' ' + nft.coinCode}
 											onClick={() => coreAccounts.changeMinWithdraw(i)} />
 									{/key}
-								</div>
+								</div> -->
 								{#if $device.mobile}
 									<div class="flex-break" />
 								{/if}
