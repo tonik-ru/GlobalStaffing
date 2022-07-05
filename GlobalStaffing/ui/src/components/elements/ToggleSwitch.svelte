@@ -24,7 +24,7 @@
 	const dispatch = createEventDispatcher();
 
 	onMount(async () => {
-		if (value && value !== '0' && value !== 0) {
+		if ((value && value !== '0' && value !== 0) || checked) {
 			checked = true;
 		} else {
 			checked = false;
