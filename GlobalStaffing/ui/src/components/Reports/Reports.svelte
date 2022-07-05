@@ -101,7 +101,7 @@
 			</div>
 
 			{#if $ReportsInterface.generatedReports && $ReportsInterface.generatedReports.Items}
-				<DataGrid allowHorizontalScroll stickyHead dynamicHeaders={$ReportsInterface.generatedReports.Columns} headerConstructor="text:Name,type:DataType">
+				<DataGrid allowHorizontalScroll dynamicHeaders={$ReportsInterface.generatedReports.Columns} headerConstructor="text:Name,type:DataType">
 					<VirtualList
 						itemClass="ffff"
 						className="g-r"
