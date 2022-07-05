@@ -21,6 +21,7 @@
 		noApiSorting: boolean = false,
 		sortableColumnsIndex = undefined,
 		allowHorizontalScroll = false,
+		stickyHeader = true,
 		// dynamic tables
 		dynamicData = [],
 		dynamicHeaders: Array<header> = [],
@@ -371,7 +372,7 @@
 	const windowScroll = () => {
 		clearTimeout(cScrTmr);
 		cScrTmr = setTimeout(() => {
-			if (ref) {
+			if (ref && stickyHeader) {
 				let rowsBottom = ref.getBoundingClientRect().bottom + 20,
 					windowHeight = window.innerHeight;
 				gridRowsTop = ref.offsetTop;
@@ -435,11 +436,13 @@
 
 	const handleScroll = () => {
 		if (ref) {
-			let bottomScrollBar = refScoller && refScoller.scrollLeft,
-				gridHeader = document.querySelector(`#gridHeader${id}.hdr_stick`);
-
+			let bottomScrollBar = refScoller && refScoller.scrollLeft;
 			ref.scrollLeft = bottomScrollBar;
-			if (gridHeader) gridHeader.scrollLeft = bottomScrollBar;
+
+			if (stickyHeader) {
+				let gridHeader = document.querySelector(`#gridHeader${id}.hdr_stick`);
+				if (gridHeader) gridHeader.scrollLeft = bottomScrollBar;
+			}
 		}
 	};
 

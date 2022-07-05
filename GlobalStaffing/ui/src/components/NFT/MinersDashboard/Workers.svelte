@@ -425,6 +425,7 @@
 		</div>
 
 		<DataGrid
+			stickyHeader={false}
 			id="workersGrid"
 			kind="minimal"
 			componentClass="tlf"
