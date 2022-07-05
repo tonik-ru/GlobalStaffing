@@ -319,6 +319,7 @@
 
 	let rwTmr,
 		cScrTmr,
+		refScoller,
 		stuckHdr = false,
 		cloneHdr: any,
 		refGridHeader,
@@ -370,8 +371,6 @@
 
 	let scrollPos = 0;
 	const windowScroll = () => {
-		let gridHeader = document.querySelector(`.dynamic-h.hdr_stick`);
-
 		/* getting scroll direction */
 		let currentPos = document.body.getBoundingClientRect().top,
 			scrollDirection = currentPos > scrollPos ? false : true;
@@ -401,7 +400,7 @@
 
 	const stickHead = (stick) => {
 		if (stick && !stuckHdr && !cloneHdr) {
-			let hdr = document.getElementById('gridHeader' + id);
+			let hdr = refGridHeader;
 			if (!hdr) return;
 
 			stuckHdr = true;
@@ -429,24 +428,22 @@
 
 	const wheelScroll = (e) => {
 		if (!e.shiftKey) return;
-		const race = Math.abs(e.deltaY) * 4,
-			scrollbar = document.querySelector('#scrollcontainer' + id),
-			gridHeader = document.querySelector(`#gridHeader${id}.hdr_stick`);
+		const race = Math.abs(e.deltaY) * 4;
 		let direction = e.deltaY > 0 ? 'right' : 'left',
 			scrollDirection = {
 				right: (a, b) => (a += b),
 				left: (a, b) => (a -= b),
 			};
 		ref.scrollLeft = scrollDirection[direction](ref.scrollLeft, race);
-		if (scrollbar) scrollbar.scrollLeft = scrollDirection[direction](scrollbar.scrollLeft, race);
-		if (gridHeader) gridHeader.scrollLeft = scrollDirection[direction](gridHeader.scrollLeft, race);
+		if (refScoller) refScoller.scrollLeft = scrollDirection[direction](refScoller.scrollLeft, race);
+		if (refGridHeader) refGridHeader.scrollLeft = scrollDirection[direction](refGridHeader.scrollLeft, race);
 
 		e.preventDefault();
 	};
 
 	const handleScroll = () => {
 		if (ref) {
-			let bottomScrollBar = document.querySelector('#scrollcontainer' + id).scrollLeft,
+			let bottomScrollBar = refScoller && refScoller.scrollLeft,
 				gridHeader = document.querySelector(`#gridHeader${id}.hdr_stick`);
 
 			ref.scrollLeft = bottomScrollBar;
@@ -557,7 +554,7 @@
 	</div>
 </div>
 {#if allowHorizontalScroll && !$device.mobile}
-	<div class="scrollable-content" class:floatScroll id="scrollcontainer{id}" on:scroll={() => handleScroll()} style="width: {scrollParentWidth}px;">
+	<div bind:this={refScoller} class="scrollable-content" class:floatScroll on:scroll={() => handleScroll()} style="width: {scrollParentWidth}px;">
 		<div class="dib height-1" style="width: {scrollDivWidth}px;" />
 	</div>
 {/if}
