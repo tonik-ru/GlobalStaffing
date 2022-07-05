@@ -59,6 +59,8 @@ import ColorSelector from './../components/elements/ColorSelector.svelte';
 
 import VirtualList from '../components/elements/VirtualList.svelte';
 
+import RegexMatch from '../components/elements/RegexMatch.svelte';
+
 export {
 	Action,
 	Button,
@@ -113,4 +115,5 @@ export {
 	ColorSelector,
 	VirtualList,
 	GridView,
+	RegexMatch,
 };

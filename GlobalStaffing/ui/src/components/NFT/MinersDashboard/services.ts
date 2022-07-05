@@ -589,7 +589,12 @@ export class Miners {
 		multiUpdateStore.update();
 
 		this.handleActiveRowWidth();
-	};
+    }
+    
+    isExpandAll = false
+    expandAll = async () => {
+        
+    }
 
 	harwTmr;
     handleActiveRowWidth = (resize?) => {

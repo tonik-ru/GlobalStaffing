@@ -229,8 +229,9 @@
 	$: {
 		if ((items.length == 0 && accounts.length > 0) || (items.length > 0 && accounts.length > 0 && (items.length != accounts.length || !arraysEqual(accounts, items)))) {
 			items = accounts;
-			itemTextKey = 'name';
+			itemTextKey = 'displayNameShort';
 			itemValueKey = 'id';
+			itemValue2Key = 'address';
 		}
 
 		// when binded array changes not selectedValue
@@ -838,6 +839,7 @@
 											<SvgIcon icon="bolt" size={11} className="bba-primary bbCoinBolt" />BB
 										</span>
 									{/if}
+									<span class="dn-i">{item[itemValue2Key]}</span>
 								</span>
 								{#if accounts[i].coins[0] && accounts[i].coins[0].balanceFiat != undefined}
 									<div class="d-flex flex-row gap-2 align-items-center">

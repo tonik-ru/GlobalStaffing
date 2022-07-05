@@ -48,7 +48,7 @@
 </script>
 
 <div class="bbToggleSwitch checkbox switcher {className} {size}" class:c-p={!disabled}>
-	<label for="switch{randomN}" class="d-flex flex-row gap-2 align-items-center" class:c-p={!disabled} class:disabled>
+	<label for="switch{randomN}" class="d-inline-flex flex-row gap-2 align-items-center" class:c-p={!disabled} class:disabled>
 		<input type="checkbox" bind:this={ref} id="switch{randomN}" bind:checked {disabled} on:change={handleChange} />
 		<span><small /></span>
 		{#if label}

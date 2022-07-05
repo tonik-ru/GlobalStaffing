@@ -61,6 +61,7 @@
 	let acResults = [];
 	let acTextKey = 'text';
 	let acValueKey = 'value';
+	let acValue2Key = 'value2';
 
 	// export let rejectPattern = undefined;
 	/* End element options */
@@ -588,6 +589,12 @@
 							acValueKey = 'value';
 						}
 						break;
+					case 'value2':
+						acValue2Key = cRepl;
+						if (autoComplete.length > 0 && autoComplete[0][acValue2Key] == undefined) {
+							acValue2Key = 'value2';
+						}
+						break;
 				}
 			}
 		}
@@ -732,6 +739,9 @@
 							<span class="gs_cm_item wfc minW100 d-flex gap-2 flex-row justify-content-start align-items-center" on:click={() => handleAutoCompleteSelect(acItem)}>
 								{#if acConstructor}
 									{acItem[acTextKey]}
+									{#if acItem[acValue2Key]}
+										<span class="dn-i">{acItem[acValue2Key]}</span>
+									{/if}
 								{:else}
 									{acItem}
 								{/if}

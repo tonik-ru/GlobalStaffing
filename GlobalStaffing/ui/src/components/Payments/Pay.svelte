@@ -1,7 +1,7 @@
 <script type="ts">
 	import _ from '../../services/utilities/languages';
 	import { onMount } from 'svelte';
-	import { SvgIcon, Toggle, TextArea, ToggleButton, Input, Dropdown, SectionReveal, Label, Phone, Tip, Button, ModalHandler, Ticket, TicketsGroup } from '../../services/elements';
+	import { SvgIcon, Toggle, TextArea, ToggleButton, Input, Dropdown, SectionReveal, Label, Phone, Tip, Button, ModalHandler, Ticket, TicketsGroup, RegexMatch } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
 	import AmountScreen from './AmountScreen.svelte';
 	import Estimates from './Estimates.svelte';
@@ -46,7 +46,7 @@
 					label="Who are you paying?"
 					size="xl"
 					autoComplete={$PaymentsInterface.objects.recipients.filter((i) => i.name !== 'Generic') || []}
-					acConstructor="text:name,value:id"
+					acConstructor="text:name,value:id,value2:_addresses"
 					required="silent"
 					placeholder="Recipient's name"
 					disabled={$PaymentsInterface.ui.ignoreRecipient}
@@ -57,12 +57,14 @@
 					iconSize={16}>
 					<svelte:fragment slot="acTop">
 						{#if $PaymentsInterface.recipient.name}
-							<div class="d-flex flex-row gap-1 p-3 bg-default h-primary c-p">
-								<SvgIcon icon="user-add" size={20} />
-								<span class="fs110">
-									Pay someone new: <b>{$PaymentsInterface.recipient.name}</b>
-								</span>
-							</div>
+							<RegexMatch regexReject={/^(?=.*[0-9])(?=.*[a-zA-Z])([a-zA-Z0-9]+)$/gi} value={$PaymentsInterface.recipient.name}>
+								<div class="d-flex flex-row gap-1 p-3 bg-default h-primary c-p">
+									<SvgIcon icon="user-add" size={20} />
+									<span class="fs110">
+										Pay someone new: <b>{$PaymentsInterface.recipient.name}</b>
+									</span>
+								</div>
+							</RegexMatch>
 						{/if}
 					</svelte:fragment>
 				</Input>

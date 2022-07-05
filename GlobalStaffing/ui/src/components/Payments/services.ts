@@ -448,6 +448,7 @@ export class Payments {
                             _PaymentsInterface.ui.wizardTitle = "Pay Someone";
                             _PaymentsInterface.ui.wizardSubtitle = "";
                         }
+                        await this.recipientsGet();
                     } else if (activeStep == 3) {
                     } else if (activeStep == 4) {
                         _PaymentsInterface.ui.wizardActionText = "Continue";
@@ -726,6 +727,11 @@ export class Payments {
         let r;
         if (response.ok) {
             let res = await response.json();
+            if (res && Array.isArray(res.recipients)) {
+                for (let recipient of res.recipients) {
+                    recipient["_addresses"] = recipient.profiles.map(i => i.toAddress).join(" ");
+                }
+            }
             updateStore.store = PaymentsInterface;
             updateStore.object = "objects.recipients";
             updateStore.value = res.recipients

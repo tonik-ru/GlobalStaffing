@@ -191,7 +191,7 @@
 								{#each Array(isle.binPerShelfCount > 21 ? isle.binPerShelfCount : 21) as bin, bi}
 									{#if isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]]}
 										<div
-											data-tip={isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].value ? isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].value : undefined}
+											data-tip="Address {isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].address}"
 											class="g-c fs80 bl-1 p-1 text-center align-vm overflow-h"
 											style={isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].empty
 												? ''
