@@ -333,7 +333,8 @@
 				// let bbHeader = document.getElementById('bbHeader');
 				let bbHeader = document.querySelector('header'), // so it will use height without notice of the header
 					rowsBottom = ref.getBoundingClientRect().bottom + 20,
-					windowHeight = window.innerHeight;
+					windowHeight = window.innerHeight,
+					windowWidth = window.innerWidth;
 
 				if (bbHeader) pageHeaderH = $device.mobile ? 2 : bbHeader.offsetHeight;
 				if (gridRows) scrollDivWidth = gridRows.offsetWidth;
@@ -347,8 +348,6 @@
 				 */
 				floatScroll = windowHeight < rowsBottom && ref.getBoundingClientRect().top + 50 < windowHeight;
 				scrollParentWidth = ref.offsetWidth;
-
-				let windowWidth = window.innerWidth;
 
 				if (windowWidth >= 1200) {
 					if (scrollParentWidth == scrollDivWidth) {
@@ -369,7 +368,16 @@
 		}, 10);
 	};
 
+	let scrollPos = 0;
 	const windowScroll = () => {
+		let gridHeader = document.querySelector(`.dynamic-h.hdr_stick`);
+
+		/* getting scroll direction */
+		let currentPos = document.body.getBoundingClientRect().top,
+			scrollDirection = currentPos > scrollPos ? false : true;
+		scrollPos = document.body.getBoundingClientRect().top;
+		/* end getting scroll direction */
+
 		clearTimeout(cScrTmr);
 		cScrTmr = setTimeout(() => {
 			if (ref) {
@@ -378,7 +386,7 @@
 				gridRowsTop = ref.offsetTop;
 				floatScroll = windowHeight < rowsBottom && ref.getBoundingClientRect().top + 50 < windowHeight;
 
-				if (window.scrollY + pageHeaderH > gridRowsTop + refGridHeaderH) {
+				if (window.scrollY + pageHeaderH + (scrollDirection ? 70 : 50) > gridRowsTop + refGridHeaderH) {
 					stickHead(true);
 				} else {
 					stickHead(false);
@@ -389,12 +397,13 @@
 
 	const stickHead = (stick) => {
 		if (stick && !stuckHdr && !cloneHdr) {
-			let hdr = document.getElementById('gridHeader');
+			let hdr = document.getElementById('gridHeader' + id);
 			if (!hdr) return;
 
 			stuckHdr = true;
 			cloneHdr = hdr.cloneNode(true);
 			cloneHdr.className += ' hdr_stick overflow-x-h';
+
 			document.body.appendChild(cloneHdr);
 			cloneHdr.className += ' d-flex align-items-center';
 			let o_gc: any = hdr.querySelectorAll('.g-c'),
@@ -418,7 +427,7 @@
 		if (!e.shiftKey) return;
 		const race = Math.abs(e.deltaY) * 4,
 			scrollbar = document.querySelector('#scrollcontainer' + id),
-			gridHeader = document.querySelector('#gridHeader.hdr_stick');
+			gridHeader = document.querySelector(`#gridHeader${id}.hdr_stick`);
 		let direction = e.deltaY > 0 ? 'right' : 'left',
 			scrollDirection = {
 				right: (a, b) => (a += b),
@@ -434,7 +443,7 @@
 	const handleScroll = () => {
 		if (ref) {
 			let bottomScrollBar = document.querySelector('#scrollcontainer' + id).scrollLeft,
-				gridHeader = document.querySelector('#gridHeader.hdr_stick');
+				gridHeader = document.querySelector(`#gridHeader${id}.hdr_stick`);
 
 			ref.scrollLeft = bottomScrollBar;
 			if (gridHeader) gridHeader.scrollLeft = bottomScrollBar;
@@ -499,7 +508,7 @@
 
 	<div class="dataGrid {componentClass}" bind:this={gridRows} class:flex class:layout_columns={col}>
 		{#if dynamicHeaders.length}
-			<div id="gridHeader" class="g-h dynamic_h {$device.mobile ? 'd-flex flex-row' : ''}" bind:this={refGridHeader} class:nowrap={allowHorizontalScroll}>
+			<div id="gridHeader{id}" class="g-h dynamic_h {$device.mobile ? 'd-flex flex-row' : ''}" bind:this={refGridHeader} class:nowrap={allowHorizontalScroll}>
 				{#each dynamicHeaders as header}
 					{#if header}
 						<div
@@ -594,7 +603,7 @@
 		top: calc(50% - 6px);
 	}
 
-	:global(#gridHeader.hdr_stick) {
+	:global(.dynamic_h.hdr_stick) {
 		position: fixed;
 		top: 0;
 		left: 0;
