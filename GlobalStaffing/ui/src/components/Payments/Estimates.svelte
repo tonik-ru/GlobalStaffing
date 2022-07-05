@@ -15,7 +15,7 @@
 	<div class="wiz_transfer_estimate_ft p0 mx-auto">
 		<div class="d-flex flex-column gap-2 p-4">
 			<span class="lh-1 fs90 t-6">Sending</span>
-			<div class="d-flex flex-row gap-2">
+			<div class="d-flex flex-row gap-2 align-items-center">
 				<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom.coinCode} />
 				<span class="fs110">{$PaymentsInterface.objects.transactionSettings.fromAccount.displayName}</span>
 				<div class="d-flex flex-column ms-auto text-end p-r mt--3 nowrap">
@@ -35,7 +35,7 @@
 		<hr class="p0 m0" />
 		<div class="d-flex flex-column gap-2 p-4">
 			<span class="lh-1 fs90 t-6">Receiving</span>
-			<div class="d-flex flex-row gap-2">
+			<div class="d-flex flex-row gap-2 align-items-center">
 				{#if $PaymentsInterface.ui.wizardType == 0}
 					<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo.coinCode} />
 					<span class="fs110">{$PaymentsInterface.objects.transactionSettings.toAccount.displayName}</span>
@@ -54,7 +54,11 @@
 				{:else if $PaymentsInterface.ui.wizardType == 1}
 					<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo.coinCode} />
 					<div class="d-flex flex-column">
-						<span class="fs110 lh-1 mb-1">{$PaymentsInterface.profile.data.name}</span>
+						{#if $PaymentsInterface.ui.ignoreRecipient}
+							<span class="fs110 lh-1 mb-1">{$PaymentsInterface.profile.data.toCoinCode}</span>
+						{:else}
+							<span class="fs110 lh-1 mb-1">{$PaymentsInterface.profile.data.name}</span>
+						{/if}
 						<span class="fs80 lh-1">{$PaymentsInterface.profile.data.toAddress}</span>
 					</div>
 					<div class="d-flex flex-column ms-auto text-end p-r mt--3 nowrap">

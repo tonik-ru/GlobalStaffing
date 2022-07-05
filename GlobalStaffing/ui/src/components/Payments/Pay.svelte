@@ -45,7 +45,7 @@
 				<Input
 					label="Who are you paying?"
 					size="xl"
-					autoComplete={$PaymentsInterface.objects.recipients || []}
+					autoComplete={$PaymentsInterface.objects.recipients.filter((i) => i.name !== 'Generic') || []}
 					acConstructor="text:name,value:id"
 					required="silent"
 					placeholder="Recipient's name"

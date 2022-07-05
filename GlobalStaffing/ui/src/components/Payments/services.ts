@@ -235,15 +235,13 @@ export class Payments {
         } else if (wizardType == 1) {
             _PaymentsInterface.ui.wizardTitle = "Pay Someone";
             _PaymentsInterface.ui.wizardSubtitle = "";
-            let recipients = await this.recipientsGet();
-            _PaymentsInterface.objects.recipients = recipients.recipients ? recipients.recipients : recipients;
+            await this.recipientsGet();
         }
 
         // UPDATE STORES
         multiUpdateStore.store = PaymentsInterface;
         multiUpdateStore.set = [
-            { object: "ui", value: _PaymentsInterface.ui },
-            { object: "objects", value: _PaymentsInterface.objects }
+            { object: "ui", value: _PaymentsInterface.ui }
         ];
         multiUpdateStore.update();
     }
@@ -428,15 +426,19 @@ export class Payments {
                         _PaymentsInterface.ui.wizardSubtitle = "";
                         if (_PaymentsInterface.ui.newProfile) {
                             // GOES BACK TO PROFILE SELECT // if new profile screen
+                            let _resetProfile = clone(newProfileMethod);
                             _PaymentsInterface.ui.newProfile = false;
                             _PaymentsInterface.ui.newProfileAdvanced = false;
                             _PaymentsInterface.ui.profileAvailableNetworks = [];
                             updateStore.store = NewProfile;
-                            updateStore.value = clone(newProfileMethod);
+                            updateStore.value = _resetProfile;
                             updateStore.update();
-
                             if (_PaymentsInterface.ui.ignoreRecipient) {
-                                
+                                let _PaymentsMethods = clone(PaymentsMethods);
+                                updateStore.store = PaymentsInterface;
+                                updateStore.object = "recipient";
+                                updateStore.value = _PaymentsMethods.recipient;
+                                updateStore.update();
                             }
                             
                             if (!_PaymentsInterface.ui.ignoreRecipient && _PaymentsInterface.recipient.associatedProfiles.length) {
@@ -724,7 +726,10 @@ export class Payments {
         let r;
         if (response.ok) {
             let res = await response.json();
-            // let recipients = res["recipients"];
+            updateStore.store = PaymentsInterface;
+            updateStore.object = "objects.recipients";
+            updateStore.value = res.recipients
+            updateStore.update();
             r = res;
         }
         return r;
@@ -737,20 +742,14 @@ export class Payments {
                 _NewRecipient.company = _NewRecipient.name;
             }
         } else {
-            _NewRecipient.name = "#Generic";
-            _NewRecipient.company = "#Generic";
+            _NewRecipient.name = "Generic";
+            _NewRecipient.company = "Generic";
             _NewRecipient.emailAddress = ""; //email not needed unless outgoing agreement -> special cases for later
         }
         let response = await fetch.POSTJSON("recipientSave", _NewRecipient);
         let res = undefined;
         if (response.ok) {
             res = await response.json();
-            console.log(res);
-            debugger
-            // multiUpdateStore.store = PaymentsInterface;
-            // multiUpdateStore.set = [
-            //     {object: "name", value:res.name}
-            // ];
         }
         return res;
     }
@@ -786,9 +785,8 @@ export class Payments {
     profileSave = async (recipient?) => {
         let _NewProfile = get(NewProfile);
        
-        debugger
-        if (recipient && recipient.name.startsWith("#Generic")) {
-            _NewProfile.name = `#Generic | ${_NewProfile.toCoinCode}`;
+        if (recipient && recipient.name === ("Generic")) {
+            _NewProfile.name = `Generic | ${_NewProfile.toCoinCode}`;
             _NewProfile.active = false;
             _NewProfile.addressID = recipient.id;
         } else {
@@ -811,13 +809,17 @@ export class Payments {
         const _PaymentsInterface = get(PaymentsInterface);
         let _NewProfile = get(NewProfile);
         let success = true;
+        let recipientsList = [];
         if (!_PaymentsInterface.objects.recipients.length) {
-            _PaymentsInterface.objects.recipients = await this.recipientsGet();
-            if (_PaymentsInterface.objects.recipients && Array.isArray(_PaymentsInterface.objects.recipients["recipients"]) ) {
-                _PaymentsInterface.objects.recipients = _PaymentsInterface.objects.recipients["recipients"];
+            recipientsList = await this.recipientsGet();
+            if (recipientsList && Array.isArray(recipientsList["recipients"])) {
+                recipientsList = recipientsList["recipients"]
             }
+        } else {
+            recipientsList = _PaymentsInterface.objects.recipients
         }
-        let genericRecipients = _PaymentsInterface.objects.recipients.filter(i => i.name.startsWith("#Generic"));
+
+        let genericRecipients = recipientsList.filter(i => i.name === ("Generic"));
         let saveProfile = false;
         if (genericRecipients.length) {
             _PaymentsInterface.recipient.id = genericRecipients[0].id;
@@ -831,11 +833,7 @@ export class Payments {
             if (!associatedProfiles.length ||
                 (associatedProfiles.length && !associatedProfiles.filter(i => i.toCoinCode === _NewProfile.toCoinCode).length)) {
                 saveProfile = true;
-            } else {
-                // create a new profile of different coinCode for generic recipient
-                saveProfile = true;
             }
-
             if (saveProfile) {
                 let saveProfile = await this.profileSave(_PaymentsInterface.recipient);
                 if (saveProfile && saveProfile.profile) {
@@ -848,9 +846,21 @@ export class Payments {
                 } else {
                     success = false;
                 }
+            } else {
+                if (associatedProfiles.length) {
+                    // find proper profile by coin
+                    let findProfile = associatedProfiles.filter(i => i.toCoinCode === _NewProfile.toCoinCode);
+                    multiUpdateStore.store = PaymentsInterface;
+                    multiUpdateStore.set = [
+                        { object: "profile.id", value: findProfile[0].id },
+                        { object: "profile.data", value: findProfile[0] }
+                    ]
+                    multiUpdateStore.update();
+                }
             }
         } else {
             let saveRecipient = await this.recipientSave(true);
+            await this.recipientsGet();
             if (saveRecipient && saveRecipient.recipient) {
                 let r = saveRecipient.recipient;
                 _PaymentsInterface.recipient.name = r.name;
