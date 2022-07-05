@@ -508,6 +508,7 @@ Public Class InterestWalletHandler
     Private Async Function EmptySendWyre(W As CustomerAccount) As Task
         SubTask.Enter("EmptySendWyre")
         Try
+            If String.IsNullOrEmpty(W.App.InvestAccountID) Then Return
             Dim api = New WyreApi.ApiClient(W.App.InvestAccessKey, W.App.InvestSecretKey)
             Dim acc = Await api.GetWallet(W.App.InvestAccountID).ConfigureAwait(False)
             Dim notEmpty = acc.Balances.Where(Function(x) x.Value > 0).ToList
