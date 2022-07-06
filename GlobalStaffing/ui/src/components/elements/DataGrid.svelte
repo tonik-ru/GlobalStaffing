@@ -236,7 +236,10 @@
 			if (!el_Head) return;
 			let el_THs = el_Head.querySelectorAll('.g-c');
 			el_THs.forEach((t) => {
-				t.style.width = t.offsetWidth + 'px';
+				let w = t.offsetWidth + 'px';
+				t.style.width = w;
+				t.style.minWidth = w;
+				t.style.maxWidth = w;
 			});
 		}, 30);
 	};
