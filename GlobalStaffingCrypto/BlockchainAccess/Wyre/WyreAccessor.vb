@@ -22,6 +22,14 @@ Namespace BlockchainAccess.Wyre
             Me.walletService = walletService
         End Sub
 
+        Private Sub Log(text As String)
+            Try
+                IO.File.AppendAllText("c:\log\WyreAccessor.txt", Now & vbTab & text & vbCrLf)
+            Catch
+
+            End Try
+        End Sub
+
         Public Async Function GetTransactionByHash(coin As CryptoCoin, txID As String) As Task(Of TransferEvent) Implements IBlockchainAccess.GetTransactionByHash
             Dim t = Await apiClient.GetTransferByCustomId(txID)
 
@@ -221,8 +229,17 @@ Namespace BlockchainAccess.Wyre
                     Dim usedWallet = New HashSet(Of String)()
                     For Each a In tmpAddrList
                         Dim w = Await walletService.FindWalletByAddress(a).ConfigureAwait(False)
-                        If w Is Nothing Then Continue For
-                        If t.Source <> w.WalletData.Srn AndAlso t.Dest <> w.WalletData.Srn Then Continue For
+                        Try
+                            If w Is Nothing Then
+                                Log($"w is nothing. Address: {a}")
+                                Continue For
+                            End If
+                            If t.Source <> w.WalletData.Srn AndAlso t.Dest <> w.WalletData.Srn Then Continue For
+                        Catch ex As Exception
+                            Dim strW = Newtonsoft.Json.JsonConvert.SerializeObject(w)
+                            Log($"Address: {a}, w: {strW}{vbCrLf}{vbTab}{ex}")
+                            Throw
+                        End Try
 
                         If usedWallet.Contains(w.WalletData.Srn) Then Continue For
 
