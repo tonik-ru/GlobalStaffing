@@ -4,40 +4,38 @@
 	import { onMount, tick, createEventDispatcher } from 'svelte';
 
 	let randomN = Math.floor(Math.random() * 10000);
-	export let id = 'bbVL-' + randomN;
-	export let items = [];
-	export let height = '500px';
-	export let itemHeight = undefined;
-	export let extraLoadOffset = 300; // extra pixels for lazyload trigger
-
-	export let className = '';
-	export let topElementClass = '';
-	export let bottomElementClass = '';
-
-	// export let wrapTag = true;
-	export let itemClass = '';
-	export let activeItemClass = '';
-	export let activeTriggerItemClass = 'active';
-
-	// read-only, but visible to consumers via bind:start
-	export let start = 0;
-	export let end = 0;
+	export let id = 'bbVL-' + randomN,
+		items = [],
+		height = '500px',
+		itemHeight = undefined,
+		extraLoadOffset = 300, // extra pixels for lazyload trigger
+		className = '',
+		topElementClass = '',
+		bottomElementClass = '',
+		// export let wrapTag = true;
+		itemClass = '',
+		activeItemClass = '',
+		activeTriggerItemClass = 'active',
+		// read-only, but visible to consumers via bind:start
+		start = 0,
+		end = 0;
 
 	const dispatch = createEventDispatcher();
 
 	// local state
-	let height_map = [];
-	let rows;
-	let activeRows;
-	let viewport = window;
-	let contents;
-	$: viewport_height = window.innerHeight;
-	let visible;
-	let mounted;
+	let height_map = [],
+		rows,
+		activeRows,
+		viewport = window,
+		contents,
+		visible,
+		mounted,
+		top = 0,
+		bottom = 0,
+		average_height,
+		scrollRefreshTmr;
 
-	let top = 0;
-	let bottom = 0;
-	let average_height;
+	$: viewport_height = window.innerHeight;
 
 	$: visible = items.slice(start, end).map((data, i) => {
 		return { index: i + start, data };
@@ -106,7 +104,6 @@
 		}, 0);
 	}
 
-	let scrollRefreshTmr;
 	async function handle_scroll() {
 		const scrollY = viewport.scrollY - contents.offsetTop;
 

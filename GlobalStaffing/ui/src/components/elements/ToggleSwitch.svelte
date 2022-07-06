@@ -10,17 +10,17 @@
 	import { Tip } from '../../services/elements';
 	import { createEventDispatcher, onMount } from 'svelte';
 
-	export let label: string = '';
-	export let subText: string = '';
-	export let checked: boolean = false;
-	export let value: number | string = 0; // 0 or 1
-	export let disabled: boolean = false;
-	export let className = '';
-	export let tip = undefined;
-	export let size = ''; //sm
+	export let label: string = '',
+		subText: string = '',
+		checked: boolean = false,
+		value: number | string = 0, // 0 or 1
+		disabled: boolean = false,
+		className = '',
+		tip = undefined,
+		size = ''; //sm
 
-	let ref;
-	let randomN = Math.floor(Math.random() * 10000);
+	let ref,
+		randomN = Math.floor(Math.random() * 10000);
 	const dispatch = createEventDispatcher();
 
 	onMount(async () => {
