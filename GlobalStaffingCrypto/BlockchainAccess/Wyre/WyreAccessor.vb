@@ -234,6 +234,8 @@ Namespace BlockchainAccess.Wyre
                                 Log($"w is nothing. Address: {a}")
                                 Continue For
                             End If
+                            If w.WalletData Is Nothing Then Continue For
+
                             If t.Source <> w.WalletData.Srn AndAlso t.Dest <> w.WalletData.Srn Then Continue For
                         Catch ex As Exception
                             Dim strW = Newtonsoft.Json.JsonConvert.SerializeObject(w)

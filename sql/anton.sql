@@ -28,7 +28,7 @@ as
 			,a.providerData
 			,a.network
 		FROM customerApp  a
-		WHERE a.deleteDate IS NULL AND a.providerId = 1 AND a.providerData IS NOT NULL 
+		WHERE a.deleteDate IS NULL AND a.providerId = 1
     END
 	else
 	begin
