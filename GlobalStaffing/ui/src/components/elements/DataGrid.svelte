@@ -460,6 +460,8 @@
 					// clone_gc[i].className += ' pt10';
 				}
 			}
+
+			cloneHdr.scrollLeft = refInner && refInner.scrollLeft;
 		} else if (!stick && stuckHdr && cloneHdr) {
 			stuckHdr = false;
 			document.body.removeChild(cloneHdr);
