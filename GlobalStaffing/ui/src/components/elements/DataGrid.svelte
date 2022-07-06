@@ -451,6 +451,7 @@
 
 			document.body.appendChild(cloneHdr);
 			cloneHdr.className += ' d-flex align-items-center';
+			cloneHdr.style.width = ref.offsetWidth + 'px';
 			let o_gc: any = hdr.querySelectorAll('.g-c'),
 				clone_gc: any = cloneHdr.querySelectorAll('.g-c');
 			for (let i in o_gc) {
