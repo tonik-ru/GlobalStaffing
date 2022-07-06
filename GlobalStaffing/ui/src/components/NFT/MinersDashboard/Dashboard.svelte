@@ -22,7 +22,7 @@
 		await core.getNFTLocationHeatmap();
 	});
 
-	const gridStatusColors = (level, lowerBetter = false) => {
+	const gridStatusColors = (level) => {
 		let obj = {
 			1: '#ffa2a2',
 			2: '#ffc0ad',
@@ -35,21 +35,6 @@
 			9: '#ddfac0',
 			10: '#c0fac2',
 		};
-		if (lowerBetter == true) {
-			obj = {
-				10: '#ffa2a2',
-				9: '#ffc0ad',
-				8: '#ffd4ad',
-				7: '#ffd4ad',
-				6: '#ffeca9',
-				5: '#fff6ac',
-				4: '#f8fda8',
-				3: '#edfeb8',
-				2: '#ddfac0',
-				1: '#c0fac2',
-			};
-		}
-
 		return obj[level];
 	};
 </script>
@@ -177,7 +162,7 @@
 											class="g-c fs80 bl-1 p-1 text-center align-vm overflow-h"
 											style={isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].empty
 												? ''
-												: `background-color:${gridStatusColors(isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].level, isle.lowerBetter)}`}>
+												: `background-color:${gridStatusColors(isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].level)}`}>
 											{#if !isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].empty}
 												{isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].value}
 											{/if}
