@@ -23,6 +23,7 @@
 		sortableColumnsIndex = undefined,
 		allowHorizontalScroll = false,
 		stickyHeader = true,
+		fixColWidths = false, // recommended to set to true when using with virtual list
 		// dynamic tables
 		dynamicData = [],
 		dynamicHeaders: Array<header> = [],
@@ -99,6 +100,9 @@
 			}, 2000); // temp change to async
 		}
 		collectTHs();
+		if (fixColWidths) {
+			runFixColWidths();
+		}
 
 		if (noApiSorting && sortableColumnsIndex && sortableColumnsIndex.length) {
 			let THs = ref.querySelectorAll('div.g-h > div.g-c');
@@ -225,6 +229,18 @@
 		return a > b ? -1 : a < b ? 1 : 0;
 	};
 
+	const runFixColWidths = () => {
+		setTimeout(() => {
+			if (!ref) return;
+			let el_Head = ref.querySelector('.g-h');
+			if (!el_Head) return;
+			let el_THs = el_Head.querySelectorAll('.g-c');
+			el_THs.forEach((t) => {
+				t.style.width = t.offsetWidth + 'px';
+			});
+		}, 30);
+	};
+
 	const sortRows = (column, desc = false) => {
 		// get all the rows in this grid:
 		let rows = Array.from(ref.querySelectorAll('div.g-r')),
@@ -260,6 +276,7 @@
 			THs.push({ text: tc, value: i });
 		}
 		THs = THs;
+		return THs;
 	};
 
 	function searchTable() {
@@ -359,6 +376,10 @@
 		clearTimeout(rwTmr);
 		rwTmr = setTimeout(() => {
 			if (ref) {
+				if (fixColWidths) {
+					runFixColWidths();
+				}
+
 				// let bbHeader = document.getElementById('bbHeader');
 				let bbHeader = document.querySelector('header'), // so it will use height without notice of the header
 					rowsBottom = ref.getBoundingClientRect().bottom + 20,
