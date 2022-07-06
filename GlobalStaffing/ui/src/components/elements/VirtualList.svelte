@@ -4,38 +4,40 @@
 	import { onMount, tick, createEventDispatcher } from 'svelte';
 
 	let randomN = Math.floor(Math.random() * 10000);
-	export let id = 'bbVL-' + randomN,
-		items = [],
-		height = '500px',
-		itemHeight = undefined,
-		extraLoadOffset = 300, // extra pixels for lazyload trigger
-		className = '',
-		topElementClass = '',
-		bottomElementClass = '',
-		// export let wrapTag = true;
-		itemClass = '',
-		activeItemClass = '',
-		activeTriggerItemClass = 'active',
-		// read-only, but visible to consumers via bind:start
-		start = 0,
-		end = 0;
+	export let id = 'bbVL-' + randomN;
+	export let items = [];
+	export let height = '500px';
+	export let itemHeight = undefined;
+	export let extraLoadOffset = 300; // extra pixels for lazyload trigger
+
+	export let className = '';
+	export let topElementClass = '';
+	export let bottomElementClass = '';
+
+	// export let wrapTag = true;
+	export let itemClass = '';
+	export let activeItemClass = '';
+	export let activeTriggerItemClass = 'active';
+
+	// read-only, but visible to consumers via bind:start
+	export let start = 0;
+	export let end = 0;
 
 	const dispatch = createEventDispatcher();
 
 	// local state
-	let height_map = [],
-		rows,
-		activeRows,
-		viewport = window,
-		contents,
-		visible,
-		mounted,
-		top = 0,
-		bottom = 0,
-		average_height,
-		scrollRefreshTmr;
-
+	let height_map = [];
+	let rows;
+	let activeRows;
+	let viewport = window;
+	let contents;
 	$: viewport_height = window.innerHeight;
+	let visible;
+	let mounted;
+
+	let top = 0;
+	let bottom = 0;
+	let average_height;
 
 	$: visible = items.slice(start, end).map((data, i) => {
 		return { index: i + start, data };
@@ -59,6 +61,7 @@
     and put bind:this={vlBind[1]} on <VirtualList component
     */
 
+	let rfrTmr;
 	async function refresh(items, viewport_height, itemHeight) {
 		activeRows = document.getElementsByClassName(activeItemClass);
 
@@ -68,6 +71,9 @@
 		let content_height = 0; //top - scrollY;
 		let i = start;
 
+		console.log('refresh');
+		dispatch('refresh');
+		let active_rows_height = 0;
 		while (content_height < viewport_height + extraLoadOffset && i < items.length) {
 			let row = rows && rows.length ? rows[i - start] : undefined;
 
@@ -77,20 +83,22 @@
 				row = rows[i - start];
 			}
 
-			let row_height = (height_map[i] = itemHeight || row.offsetHeight);
+			let row_height = (height_map[i] = itemHeight || row ? row.offsetHeight : 0);
+
 			if (activeRows && activeRows.length) {
 				if (row.classList.contains(activeTriggerItemClass)) {
 					let activeSibling = row.nextElementSibling;
 					if (activeSibling && activeSibling.classList.contains(activeItemClass)) {
 						let activeSiblingHeight = activeSibling.offsetHeight;
 						row_height += activeSiblingHeight;
+						active_rows_height += activeSiblingHeight;
 					}
 				}
 			}
 			content_height += row_height;
 			i += 1;
 		}
-
+		console.log(content_height);
 		end = i;
 
 		const remaining = items.length - end;
@@ -98,12 +106,9 @@
 
 		bottom = remaining * average_height;
 		height_map.length = items.length;
-		setTimeout(() => {
-			console.log('refresh');
-			dispatch('refresh');
-		}, 0);
 	}
 
+	let sTmr;
 	async function handle_scroll() {
 		const scrollY = viewport.scrollY - contents.offsetTop;
 
@@ -111,6 +116,7 @@
 
 		let refresh = false;
 
+		let active_rows_height = 0;
 		for (let v = 0; v < rows.length; v += 1) {
 			let rowHeight = rows[v].offsetHeight;
 			if (activeRows && activeRows.length) {
@@ -120,6 +126,7 @@
 					if (activeSibling && activeSibling.classList.contains(activeItemClass)) {
 						let activeSiblingHeight = activeSibling.offsetHeight;
 						rowHeight += activeSiblingHeight;
+						active_rows_height += activeSiblingHeight;
 					}
 				}
 			}
@@ -127,7 +134,7 @@
 		}
 		let i = 0;
 		let y = 0;
-
+		// console.log(active_rows_height);
 		while (i < items.length) {
 			let row_height = height_map[i] || average_height;
 			if (y + row_height > scrollY - extraLoadOffset) {
@@ -172,11 +179,13 @@
 		}
 
 		if (refresh) {
-			clearTimeout(scrollRefreshTmr);
-			scrollRefreshTmr = setTimeout(() => {
-				refreshVirtualList();
-			}, 20);
+			refreshVirtualList();
 		}
+
+		clearTimeout(sTmr);
+		sTmr = setTimeout(() => {
+			refreshVirtualList();
+		}, 100);
 
 		// TODO if we overestimated the space these
 		// rows would occupy we may need to add some

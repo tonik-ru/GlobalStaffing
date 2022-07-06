@@ -445,7 +445,7 @@
 				{ text: 'Uptime', class: 'w5 nowrap text-center', id: '8' },
 				!compactView ? { text: '', class: '' } : null,
 				{ text: 'Status', class: 'w3' },
-				{ text: '', class: 'w0' },
+				{ text: '', class: 'w1' },
 			]}
 			sortable
 			bind:sortingID={$MinersInterface.search.apiParameters.sortColumn}
@@ -467,7 +467,7 @@
 					topElementClass="g-r"
 					bottomElementClass="g-r"
 					items={$Assets}
-					extraLoadOffset={700}
+					extraLoadOffset={500}
 					let:item
 					let:index
 					bind:start
