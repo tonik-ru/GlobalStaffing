@@ -17,6 +17,7 @@
     Public Property repair As Integer
     Public Property totalUnits As Integer
     Public Property avgCost As Decimal
+    Public Property basePriceMarketPairID As Integer
     Public Property versionStamp As Int64
 
     Public Property attachments As List(Of AccountNFTAttachment)
@@ -45,6 +46,7 @@
         repair = Common.ConvertInteger(R("repair"))
         totalUnits = Common.ConvertInteger(R("totalUnits"))
         avgCost = Common.ConvertDecimal(R("avgCost"))
+        basePriceMarketPairID = Common.ConvertInteger(R("basePriceMarketPairID"))
 
         versionStamp = Common.ConvertLong(R("versionStamp"))
 

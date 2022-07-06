@@ -293,8 +293,11 @@ Public Class restReports
                 If clientName <> "" Then params.Add(New SqlParameter("@clientName", clientName))
                 Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportNFTIncome", params.ToArray)
                 breakdownList.Add(dt.Select())
+                breakdownList(0).ToList.ForEach(Sub(x)
+                                                    x("Pending") &= " [" & FormatCurrency(CoinRates.ConvertAmountAsync("BTC", "USD", Val(x("Pending"))).GetAwaiter.GetResult) & "]"
+                                                End Sub)
                 If showTotal Then
-                    groupCols.AddRange(New String() {"Client", "NFT", "Location"})
+                    groupCols.AddRange(New String() {"Client"})
                     aggregateCols.AddRange(New String() {"Hosting", "Management", "Credits", "Coupons", "Balance", "Paid", "Owed"})
                 End If
         End Select
@@ -401,7 +404,7 @@ Public Class restReports
                     Next
 
                     If aggregateVals.Count > 0 AndAlso (i > 0 OrElse i = list.Count - 1) Then
-                        If prevValue <> key Then
+                        If prevValue <> key OrElse i = list.Count - 1 Then
                             output.Append("<tr>")
                             For Each C As DataColumn In item.Table.Columns
                                 If aggregateCols.Contains(C.ColumnName) Then
@@ -505,7 +508,7 @@ Public Class restReports
                         Next
 
                         If aggregateVals.Count > 0 AndAlso (i > 0 OrElse i = list.Count - 1) Then
-                            If prevValue <> key Then
+                            If prevValue <> key OrElse i = list.Count - 1 Then
                                 row += 1
                                 col = 1
                                 For Each C As DataColumn In item.Table.Columns
@@ -592,7 +595,7 @@ Public Class restReports
                     Next
 
                     If aggregateVals.Count > 0 AndAlso (i > 0 OrElse i = list.Count - 1) Then
-                        If prevValue <> key Then
+                        If prevValue <> key OrElse i = list.Count - 1 Then
                             Dim gRow = New ExportRow With {.Values = New List(Of ExportValue), .Type = eExportRowType.Footer}
                             For Each C As DataColumn In item.Table.Columns
                                 If aggregateCols.Contains(C.ColumnName) Then
@@ -619,9 +622,9 @@ Public Class restReports
                     For Each C As DataColumn In item.Table.Columns
                         If aggregateCols.Contains(C.ColumnName) Then
                             If aggregateVals.ContainsKey(C.ColumnName) Then
-                                aggregateVals(C.ColumnName) += item(C)
+                                aggregateVals(C.ColumnName) += Val(item(C).ToString)
                             Else
-                                aggregateVals.Add(C.ColumnName, item(C))
+                                aggregateVals.Add(C.ColumnName, Val(item(C).ToString))
                             End If
                         End If
                     Next

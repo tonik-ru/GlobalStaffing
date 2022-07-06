@@ -683,7 +683,11 @@ Public Class PendingTransactionHandler
 
                 'Calculate amount
                 Dim amount As Decimal = T.fromAmount ' especially if fromAmountFixed is true
-                If amount >= 0 OrElse amount < -100 Then
+
+                If T.type = eTransactionType.VendorAutoPay Then 'recalcuate coin based on fiat invoice
+                    amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False)
+                    If fromCoin.isStableCoin Then amount = Math.Ceiling(amount * 100) / 100
+                ElseIf amount >= 0 OrElse amount < -100 Then
                     If T.toAmountFixed Then
                         T.fromAmountFiat = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, T.toAmount).ConfigureAwait(False), 2)
                     End If
@@ -739,7 +743,7 @@ Public Class PendingTransactionHandler
                     Dim feeFailed As Boolean = False
 
                     If fromCoin.isEthBlockchain AndAlso T.transactionSpeed <> eTransferSpeed.Urgent AndAlso T.transactionSpeed <> eTransferSpeed.Immediate _
-                        AndAlso String.IsNullOrEmpty(T.fromWalletBB) Then
+                    AndAlso String.IsNullOrEmpty(T.fromWalletBB) Then
                         If GasMgr.NetworkFeeV2(fromCoin, eTransferSpeed.Fast) > ConfigurationManager.AppSettings.Item("EthGasMaxCost") Then
                             pList.Add(New SqlParameter("@lastError", "Gas Price is above allowed threshold"))
                             feeFailed = True
@@ -753,8 +757,8 @@ Public Class PendingTransactionHandler
                             Select Case cf("result")
                                 Case "fail"
                                     If Wto IsNot Nothing AndAlso Wfrom IsNot Nothing AndAlso
-                                        Wto.typeID = eAccountType.IncomeWallet AndAlso
-                                        (Wfrom.typeID = eAccountType.StorageWallet OrElse Wfrom.typeID = eAccountType.InterestWalet OrElse Wfrom.typeID = eAccountType.Exchange) Then
+                                    Wto.typeID = eAccountType.IncomeWallet AndAlso
+                                    (Wfrom.typeID = eAccountType.StorageWallet OrElse Wfrom.typeID = eAccountType.InterestWalet OrElse Wfrom.typeID = eAccountType.Exchange) Then
 
                                         'let it go negaive if funding primary account
                                     ElseIf T.type = eTransactionType.ServiceReplenish Then
@@ -931,13 +935,13 @@ Public Class PendingTransactionHandler
 
                         'send from reserves without conversion (to outside or to a different pool)
                         If newConfirmStatus <> eTransactionStatus.Cancelled AndAlso
-                                Wfrom.IsWalletSource AndAlso (Wto Is Nothing OrElse Wto.IsWalletSource) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso
-                                toCoin.Network.ToLower <> "sol" AndAlso
-                                ((fromCoin.isbbEthBlockchain AndAlso toCoin.bbCoinCode.ToLower = fromCoin.CoinCode.ToLower) OrElse (Not isSameReservePool AndAlso fromCoin.isbbEthBlockchain() AndAlso fromCoin.CoinCode.ToLower() = toCoin.CoinCode.ToLower())) AndAlso
-                                Anonymous = eAnonymousType.None AndAlso
-                                P.exchangeSplit <= 1 AndAlso
-                                P.Type = eDestinationProfileType.Wallet AndAlso
-                                Not forceExchange Then
+                            Wfrom.IsWalletSource AndAlso (Wto Is Nothing OrElse Wto.IsWalletSource) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso
+                            toCoin.Network.ToLower <> "sol" AndAlso
+                            ((fromCoin.isbbEthBlockchain AndAlso toCoin.bbCoinCode.ToLower = fromCoin.CoinCode.ToLower) OrElse (Not isSameReservePool AndAlso fromCoin.isbbEthBlockchain() AndAlso fromCoin.CoinCode.ToLower() = toCoin.CoinCode.ToLower())) AndAlso
+                            Anonymous = eAnonymousType.None AndAlso
+                            P.exchangeSplit <= 1 AndAlso
+                            P.Type = eDestinationProfileType.Wallet AndAlso
+                            Not forceExchange Then
 
                             Dim bp As New BBTransactionProcessor(T, reserveID, T.toAddress, FiatCode, amount)
                             Dim status = Await bp.Process().ConfigureAwait(False)
@@ -949,13 +953,13 @@ Public Class PendingTransactionHandler
                             End If
                             'simple SendAsync
                         ElseIf newConfirmStatus <> eTransactionStatus.Cancelled AndAlso
-                            (Wfrom.isCredit OrElse Wfrom.IsWalletSource AndAlso
-                            ((T.fromCoinCode = T.toCoinCode AndAlso T.fromNetwork = T.Network) OrElse (toCoin.CoinCode.ToLower = fromCoin.bbCoinCode.ToLower)) AndAlso
-                                Anonymous = eAnonymousType.None AndAlso
-                                P.Type = eDestinationProfileType.Wallet AndAlso
-                                P.exchangeSplit <= 1 AndAlso
-                                    (Wto Is Nothing OrElse Wto.IsWalletSource)) AndAlso
-                                Not forceExchange Then
+                        (Wfrom.isCredit OrElse Wfrom.IsWalletSource AndAlso
+                        ((T.fromCoinCode = T.toCoinCode AndAlso T.fromNetwork = T.Network) OrElse (toCoin.CoinCode.ToLower = fromCoin.bbCoinCode.ToLower)) AndAlso
+                            Anonymous = eAnonymousType.None AndAlso
+                            P.Type = eDestinationProfileType.Wallet AndAlso
+                            P.exchangeSplit <= 1 AndAlso
+                                (Wto Is Nothing OrElse Wto.IsWalletSource)) AndAlso
+                            Not forceExchange Then
 
                             If SessionBasket.TransactionCancelPending(T.id) Then
                                 newConfirmStatus = eTransactionStatus.Cancelled
@@ -1057,9 +1061,9 @@ Public Class PendingTransactionHandler
                             End If
                             'Send coins to destination wallet
                         ElseIf newConfirmStatus <> eTransactionStatus.Cancelled AndAlso (Wfrom.typeID = eAccountType.Exchange OrElse
-                            Not String.IsNullOrEmpty(T.fromWalletBB) OrElse
-                            (Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
-                            (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso Anonymous = eAnonymousType.None)) Then
+                        Not String.IsNullOrEmpty(T.fromWalletBB) OrElse
+                        (Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
+                        (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso Anonymous = eAnonymousType.None)) Then
                             'OrElse Wfrom.typeID <> eAccountType.IncomeWallet)
                             Dim rCoin = Coins.FindCoin(T.toCoinCode, T.Network)
                             Dim toAmount As Decimal = If(T.toAmountFixed, T.toAmount, Await GlobalStaffing.CoinRates.ConvertAmountAsync(T.fromCoinCode, T.toCoinCode, T.fromAmount).ConfigureAwait(False))
@@ -1067,9 +1071,9 @@ Public Class PendingTransactionHandler
                             Dim enough = Await ReservePoolMgr.ReserveAvailable(reserveID, rCoin, toAmount, customer).ConfigureAwait(False)
 
                             If Not String.IsNullOrEmpty(T.fromWalletBB) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso P.Type = eDestinationProfileType.Wallet AndAlso
-                                    Anonymous <> eAnonymousType.Monero AndAlso
-                                    (enough = eReserveAvailability.AvailableInSingleWallet OrElse enough = eReserveAvailability.AvailableWithConsolidation AndAlso T.transactionSpeed < eTransferSpeed.Urgent) AndAlso
-                                    Wfrom.Provider = eNetworkProvider.Blockchain Then
+                                Anonymous <> eAnonymousType.Monero AndAlso
+                                (enough = eReserveAvailability.AvailableInSingleWallet OrElse enough = eReserveAvailability.AvailableWithConsolidation AndAlso T.transactionSpeed < eTransferSpeed.Urgent) AndAlso
+                                Wfrom.Provider = eNetworkProvider.Blockchain Then
                                 '((Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
                                 '(Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso Anonymous = eAnonymousType.None)) Then
 
@@ -1096,11 +1100,11 @@ Public Class PendingTransactionHandler
                                     If gasAmount > 0 Then
                                         Dim detail As TransactionDetail = T?.Details.LastOrDefault(Function(x)
                                                                                                        Return String.Compare(x.fromWallet, T.fromAddress, True) = 0 AndAlso
-                                                                          String.Compare(x.toWallet, T.toAddress, True) = 0 AndAlso
-                                                                          x.intermediateID = 0 AndAlso
-                                                                          x.reserveID = 0 AndAlso
-                                                                          x.investID = 0 AndAlso
-                                                                          (x.isGas = False OrElse x.fromAmount = amount)
+                                                                      String.Compare(x.toWallet, T.toAddress, True) = 0 AndAlso
+                                                                      x.intermediateID = 0 AndAlso
+                                                                      x.reserveID = 0 AndAlso
+                                                                      x.investID = 0 AndAlso
+                                                                      (x.isGas = False OrElse x.fromAmount = amount)
                                                                                                    End Function)
 
                                         Dim pDetail As New List(Of SqlParameter)

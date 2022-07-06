@@ -147,6 +147,10 @@ Public Class NftFeeHandler
 
                             If feesDetails.Any(Function(x) x.valueF > 0 OrElse x.valueP > 0) Then
 
+                                If rNFT("baseCost") < 0 Then
+                                    Throw New Exception("NFT " & rNFT("id") & " - base market cost is not available")
+                                End If
+
                                 Dim previousDistribution = GlobalStaffing.Common.ConvertDate(rNFT("lastVendorBillDate"))
                                 previousDistribution = New DateTime(previousDistribution.Year, previousDistribution.Month, previousDistribution.Day)
                                 Dim units = rNFT.GetChildRows("stats").Select(Function(x) New unit() With {
@@ -243,15 +247,15 @@ Public Class NftFeeHandler
                                                                        (latestUnits.hashrate * 1000 * latestUnits.rejectRate / 100) '(latestUnits.rejectRate / 100 * allTH)
 
                                                     Dim kwUsed = Math.Ceiling(hashrateTH * adjustedBase / 1000D)
-
+                                                    Dim cost = CDec(rNFT("locationCost") + rNFT("baseCost"))
                                                     D = New NFTFeeDetail With {
-                                                       .groupName = "Hosting " & newdt.ToShortDateString,
+                                                       .groupName = $"Hosting {newdt.ToShortDateString}",
                                                        .dt = newdt,
                                                        .hr = hour,
-                                                       .Description = CultureInfo.CurrentCulture.TextInfo.ToTitleCase(X.Description) & " " & kwUsed & "kW",
+                                                       .Description = $"{CultureInfo.CurrentCulture.TextInfo.ToTitleCase(X.Description)} {kwUsed}kW  @{FormatCurrency(cost)}",
                                                        .flatHarvestDriven = X.flatHarvestDriven,
                                                        .units = 1,
-                                                       .valueF = Math.Ceiling(rNFT("locationCost") * kwUsed * 10000D) / 10000D}
+                                                       .valueF = Math.Ceiling(cost * kwUsed * 10000D) / 10000D}
                                                     output.Add(D)
 
                                                     If cooling > 0 Then
@@ -263,7 +267,7 @@ Public Class NftFeeHandler
                                                        .Description = "Cooling " & kwUsed2 & "kW",
                                                        .flatHarvestDriven = X.flatHarvestDriven,
                                                        .units = 1,
-                                                       .valueF = Math.Ceiling(rNFT("locationCost") * kwUsed2 * 10000D) / 10000D}
+                                                       .valueF = Math.Ceiling(cost * kwUsed2 * 10000D) / 10000D}
                                                         output.Add(D)
                                                     End If
 
@@ -276,7 +280,7 @@ Public Class NftFeeHandler
                                                        .Description = "Transformer Loss " & kwUsed2 & "kW",
                                                        .flatHarvestDriven = X.flatHarvestDriven,
                                                        .units = 1,
-                                                       .valueF = Math.Ceiling(rNFT("locationCost") * kwUsed2 * 10000D) / 10000D}
+                                                       .valueF = Math.Ceiling(cost * kwUsed2 * 10000D) / 10000D}
                                                         output.Add(D)
                                                     End If
 
@@ -441,6 +445,55 @@ Public Class NftFeeHandler
                                         End If
                                     Else
                                         fromTotalCoin = toTotalCoin
+                                    End If
+
+                                    If coinCode = tranR("toCoinCode").ToString AndAlso fromAddress = tranR("toWallet").ToString AndAlso fromAddressBB = tranR("toWallet").ToString AndAlso network = tranR("network").ToString Then
+                                        'if paying with original source make sure there is enough funds to cover it.  take as much as possible if not enough
+                                        Dim C As CryptoCoin
+                                        If fromAddressBB <> "" Then
+                                            C = Coins.FindCoin(Coins.FindCoin(coinCode, network).bbCoinCode, "BB")
+                                        Else
+                                            C = Coins.FindCoin(coinCode, network)
+                                        End If
+                                        Dim avail = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(fromAddressBB <> "", fromAddressBB, fromAddress), C).ConfigureAwait(False))
+                                        Dim availFiat = Await GlobalStaffing.CoinRates.ConvertAmountAsync(coinCode, fiatCode, avail).ConfigureAwait(False)
+                                        If Math.Floor(availFiat) < Math.Floor(totalFiat) Then
+                                            'take full balance
+                                            pList.Clear()
+                                            pList.Add(New SqlParameter("@id", -1))
+                                            pList.Add(New SqlParameter("@customerID", customerID))
+                                            pList.Add(New SqlParameter("@fromWallet", fromAddress))
+                                            pList.Add(New SqlParameter("@toWallet", rNFT("vendorWallet")))
+                                            pList.Add(New SqlParameter("@fromCoinCode", coinCode))
+                                            pList.Add(New SqlParameter("@toCoinCode", rNFT("vendorCoinCode")))
+                                            pList.Add(New SqlParameter("@fromAmount", avail))
+                                            pList.Add(New SqlParameter("@toAmount", avail))
+                                            pList.Add(New SqlParameter("@fromAmountFiat", availFiat))
+                                            pList.Add(New SqlParameter("@toAmountFiat", availFiat))
+                                            pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.VendorAutoPay))
+                                            pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
+                                            pList.Add(New SqlParameter("@confirmDate", Now))
+                                            pList.Add(New SqlParameter("@parentTransactionID", tID))
+                                            pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                                            pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Urgent))
+                                            pList.Add(New SqlParameter("@destinationProfileID", Profile.ID))
+                                            pList.Add(New SqlParameter("@notes", "hosting"))
+                                            pList.Add(New SqlParameter("@fromNetwork", network))
+                                            pList.Add(New SqlParameter("@network", rNFT("vendorNetwork")))
+                                            pList.Add(New SqlParameter("@fromWalletBB", fromAddressBB))
+                                            If Not String.IsNullOrEmpty(rNFT("vendorWalletBB").ToString) Then
+                                                pList.Add(New SqlParameter("@toWalletBB", rNFT("vendorWalletBB")))
+                                            End If
+                                            pList.Add(New SqlParameter("@externalPrivateInvoiceID", PrivateInvoice.id))
+                                            pList.Add(New SqlParameter("@nftIncomeDistributionIdForFee", lastDistributionID))
+                                            pList.Add(New SqlParameter("@nftIncomeDistributionFeeTypeID", 2))
+                                            dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+                                            vendorTransactionID = dt.Rows(0)("id")
+
+                                            fromTotalCoin -= avail
+                                            toTotalCoin -= avail
+                                            totalFiat -= availFiat
+                                        End If
                                     End If
 
                                     pList.Clear()
