@@ -2874,6 +2874,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .grid_regular table.grid_extraFieldsWrap td { padding:7px 10px !important; border:none !important; vertical-align:top;}
     .grid_regular table.grid_extraFieldsWrap td:first-child { padding-left:0 !important;}
     .grid_regular table.grid_extraFieldsWrap td:last-child { padding-right:0 !important;}
+    .grid_regular table.grid_extraFieldsWrap tr.grid_extra_line td span { word-break: break-all;}
 
     .grid_extra_actions { display: block; float: left; clear: both; margin-top: 10px; }
     .grid_extra_actions > a { display: inline-block; font-size: 14px; line-height: 14px; font-weight: 600; padding: 5px 10px; border: 2px solid black; border-radius: 5px; color: black; text-decoration: none; }
