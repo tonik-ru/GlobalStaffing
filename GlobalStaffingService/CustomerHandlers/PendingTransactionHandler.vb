@@ -2658,18 +2658,20 @@ Public Class PendingTransactionHandler
                             iwa = New ExchangeService.IntermediateWyreAccount()
                             iwa.UserId = P.withdrawUserID 'wyreuserid
                         End If
-                        Dim balanceEnough = (fromWallet Is Nothing OrElse (CDec(Await GetBalanceAsync(If(bbFromCoin IsNot Nothing, T.fromWalletBB, fromWallet.address), If(bbFromCoin, fromCoin)).ConfigureAwait(False)) >= fromAmount))
+                        Dim balanceEnough = (fromWallet Is Nothing OrElse (CDec(Await GetBalanceAsync(If(bbFromCoin IsNot Nothing, T.fromWalletBB, fromWallet.address), If(bbFromCoin, fromCoin)).ConfigureAwait(False)) >= fromAmount * CDec(Math.Pow(10, If(bbFromCoin, fromCoin).Decimals))))
 
                         If SessionBasket.TransactionCancelPending(T.id) OrElse Not balanceEnough Then
                             Dim coin = Coins.FindCoin(T.fromCoinCode, wFrom.network)
-                            If info?.ip IsNot Nothing Then
-                                Await Refund(T, coin, info.ip).ConfigureAwait(False)
-                                Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False)
-                            Else
-                                Await FakeRefund(T).ConfigureAwait(False)
+                            If T.type <> eTransactionType.VendorAutoPay Then
+                                If info?.ip IsNot Nothing Then
+                                    Await Refund(T, coin, info.ip).ConfigureAwait(False)
+                                    Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False)
+                                Else
+                                    Await FakeRefund(T).ConfigureAwait(False)
+                                End If
+                                If reserveWallets IsNot Nothing Then Await SendChangeToReserve(reserveWallets).ConfigureAwait(False)
+                                newConfirmStatus = eTransactionStatus.Cancelled
                             End If
-                            If reserveWallets IsNot Nothing Then Await SendChangeToReserve(reserveWallets).ConfigureAwait(False)
-                            newConfirmStatus = eTransactionStatus.Cancelled
 
                             If Not balanceEnough Then
                                 pList.Add(New SqlParameter("@lastError", "Transfer amount exceeds balance"))
