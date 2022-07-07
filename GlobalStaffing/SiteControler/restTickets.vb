@@ -144,6 +144,8 @@ Public Class restTickets
                     End Try
 
                     list.AddRange(DS.Tables(0).Select.Select(Function(x) New Ticket(x, eTicketPlatform.SCE)))
+                    list(0).id = req.taskId
+                    list(0).sceId = req.Id
                 End If
             End If
 
@@ -158,6 +160,8 @@ Public Class restTickets
                     tlist = fluentClient.GetFullTickets(Now.AddMonths(-1), Now, 1000)
                 End If
                 list.AddRange(tlist.Select(Function(x) New Ticket(x, eTicketPlatform.Zammad)))
+                list(0).id = req.taskId
+                list(0).sceId = req.Id
             End If
         Else
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -255,7 +259,7 @@ Public Class restTickets
                 sceC = sceA.Contacts.First
             End If
 
-            Dim newT As New sceTicket With {.ID = ticket.id,
+            Dim newT As New sceTicket With {.ID = ticket.sceId,
                                         .status = ticket.status,
                                         .Summary = ticket.summary,
                                         .AccountID = sceA.ID,
@@ -267,10 +271,10 @@ Public Class restTickets
                                         .ProjectID = sceProjectID,
                                         .SourceID = 1,
                                         .Attachments = ticket.attachments.Select(Function(x) New sceAttachment With {.id = x.id,
-                                                                                                                         .filename = x.filename,
-                                                                                                                         .name = x.name,
-                                                                                                                         .notes = x.notes,
-                                                                                                                         .data = Convert.FromBase64String(x.data)}).ToArray, ' send a blob
+                                                                                .filename = x.filename,
+                                                                                .name = x.name,
+                                                                                .notes = x.notes,
+                                                                                .data = Convert.FromBase64String(x.data)}).ToArray, ' send a blob
                                         .Notes = ticket.notes.Select(Function(x) New sceTicketNote With {.id = x.id,
                                                                                                              .note = x.note,
                                                                                                              .subject = x.subject,
@@ -305,7 +309,7 @@ Public Class restTickets
                         .Subject = Left(n.note, 200),
                         .Type = "note",
                         .Internal = False,
-                        .TicketId = ticket.id,
+                        .TicketId = ticket.sceId,
                         .Sender = "Customer"
                     }
 
@@ -322,7 +326,7 @@ Public Class restTickets
 
                 If ticket.isClosed Then
                     Dim fluentClient As Zammad.Client.FluentClient = zammadAccess.CreateFluentClient()
-                    fluentClient.UpdateTicketStatus(ticket.taskID, 4)
+                    fluentClient.UpdateTicketStatus(ticket.sceId, 4)
                     ticketId = ticket.id
                 End If
             Else
@@ -359,9 +363,24 @@ Public Class restTickets
 
                 Dim createdTicket = ticketClient.CreateTicket(T, ticketArticle)
 
+                If ticket.notes IsNot Nothing AndAlso ticket.notes.Count > 0 Then
+                    For Each n In ticket.notes.Where(Function(x) x.id <= 0)
+                        Dim ticketCustomerData = New Zammad.Client.Resources.TicketArticle With
+                        {
+                            .Body = n.note,
+                            .Subject = Left(n.note, 200),
+                            .Type = "note",
+                            .Internal = True,
+                            .TicketId = createdTicket.Id,
+                            .Sender = "Customer"
+                        }
+                        Dim createdArticle = ticketClient.CreateTicketArticle(ticketCustomerData)
+                    Next
+                End If
                 ticketId = createdTicket.Id
                 projectID = createdTicket.Number
-                deptID = ticket.taskID
+                deptID = ticket.boardID
+
             End If
         End If
 

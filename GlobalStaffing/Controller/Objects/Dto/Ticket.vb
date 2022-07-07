@@ -8,7 +8,7 @@
     Public Property createDate As DateTime
     Public Property statusName As String
     Public Property id As Integer
-    Public Property id_ As Integer
+    Public Property sceId As Integer
     Public Property impactName As String
     Public Property lastUpdateDate As DateTime
     Public Property customValue1 As String
@@ -20,8 +20,6 @@
     Public Property summary As String
     Public Property boardID As Integer
     Public Property taskID As Integer
-    Public Property taskID_ As Integer
-    Public Property zammadSubCategory As Integer
     Public Property projectID As Integer
     Public Property prioirtyID As Integer
     Public Property isClosed As Boolean
@@ -41,6 +39,7 @@
     Public Sub New(R As DataRow)
         Me.platform = R("platformID")
         Me.id = R.Item("id")
+        Me.sceId = Val(R("taskID").ToString)
         Me.closeDate = Common.ConvertDate(R.Item("closeDate"))
         If closeDate > #1/1/2000# Then
             closeBy = "system"

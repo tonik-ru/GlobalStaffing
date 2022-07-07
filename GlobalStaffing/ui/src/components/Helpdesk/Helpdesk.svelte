@@ -23,7 +23,7 @@
 	let loadingTickets = false;
 	let showReplyForm = false;
 
-	const acc = $accountInformation;
+	// const acc = $accountInformation;
 
 	onMount(async () => {
 		loadingTickets = true;
@@ -35,7 +35,7 @@
 
 	let newTicket = false;
 	let filterTickets = 2;
-	let sortTickets = 1;
+	let sortTickets = 2;
 
 	if (isModal && taskID) {
 		$HelpdeskInterface.ticket.TaskID = $HelpdeskInterface.states.zammadPopup !== true ? taskID : $HelpdeskInterface.ticket.TaskID;
@@ -50,7 +50,13 @@
 
 	const customerName = (e) => {
 		if (e == 'Customer') {
-			return String(acc.customerName);
+			return String($accountInformation.customerName);
+		} else {
+			if (e.includes($accountInformation.customerName)) {
+				return String($accountInformation.customerName);
+			} else {
+				return String(e);
+			}
 		}
 		return String(e);
 	};
@@ -121,7 +127,7 @@
 							</div>
 						</div>
 						{#each $HelpdeskInterface.objects.tickets as ticket, i}
-							{#if filterTickets == 1 || (filterTickets == 2 && ticket.statusName.toLowerCase() != 'resolved') || (filterTickets == 3 && ticket.statusName.toLowerCase() == 'resolved')}
+							{#if filterTickets == 1 || (filterTickets == 2 && !ticket.isClosed) || (filterTickets == 3 && ticket.isClosed)}
 								<div
 									class="ticket d-flex bg-white b-r ss h-shadow-ticket msn p-4 flex-row align-items-center c-p w100 gap-3"
 									data-ticket={ticket.id}
@@ -145,7 +151,7 @@
 											<span class="date text-muted">Ticket Date: {FormatString.Date(ticket.createDate)}</span>
 											<span class="date text-muted">Last Updated: {FormatString.Date(ticket.lastUpdateDate)}</span>
 											<span class="id text-muted">ID: {ticket.id}</span>
-											<span class="text-muted">Status: <span class="t-6 status {ticket.statusName.toString().toLowerCase()}">{ticket.statusName}</span></span>
+											<span class="text-muted">Status: <span class="t-6 status {ticket.isClosed ? 'resolved' : 'open'}">{ticket.isClosed ? 'Resolved' : 'Open'}</span></span>
 										</div>
 									</div>
 									<SvgIcon icon="arrow-right" />
@@ -170,9 +176,7 @@
 								<span class="text-muted">|</span>
 								<span class="date text-muted"
 									>{$HelpdeskInterface.objects.ticket.isClosed ? 'Closed: ' : 'Last Updated: '}<span class="t-6"
-										>{$HelpdeskInterface.objects.ticket.isClosed
-											? FormatString.Date($HelpdeskInterface.objects.ticket.closeDate)
-											: FormatString.Date($HelpdeskInterface.objects.ticket.lastUpdateDate)}</span
+										>{FormatString.Date($HelpdeskInterface.objects.ticket.lastUpdateDate)}</span
 									></span>
 								<span class="text-muted">|</span>
 								<span class="text-muted"
@@ -194,7 +198,7 @@
 									{FormatString.Date($HelpdeskInterface.objects.ticket.createDate)}
 								</div>
 							</div>
-							{$HelpdeskInterface.objects.ticket.summary}
+							{@html $HelpdeskInterface.objects.ticket.summary}
 						</div>
 
 						{#each $HelpdeskInterface.objects.ticket.notes as note}
@@ -202,8 +206,10 @@
 								<div class="ticket d-flex bg-white b-r ss p-4 flex-column align-items-start w100 gap-2">
 									<div class="d-flex flex-row justify-content-between align-items-center w100 mb-3">
 										<div class="d-flex flex-row gap-2 align-items-center">
-											<ColorCircle text={note.createBy ? customerName(note.createBy) : note.subject ? note.subject : 'User'} size={40} />
-											<span class="t-6 fs110">{note.createBy ? customerName(note.createBy) : note.subject ? note.subject : 'User'}</span>
+											{#if note.createBy || note.subject}
+												<ColorCircle text={note.createBy ? customerName(note.createBy) : note.subject ? customerName(note.subject) : 'User'} size={40} />
+											{/if}
+											<span class="t-6 fs110">{note.createBy ? customerName(note.createBy) : note.subject ? customerName(note.subject) : 'User'}</span>
 										</div>
 										<div class="text-muted d-flex flex-column justify-content-end align-items-end">
 											<span class="fs70">Post date</span>
@@ -252,9 +258,14 @@
 				</div>
 			{/if}
 			{#if $HelpdeskInterface.states.viewTicket && !isModal && $HelpdeskInterface.states.viewTicketLoaded}
-				<Modal bind:open={$HelpdeskInterface.states.viewTicket} title="" kind="crystal" message={true} on:close={() => handleClose('fromView')}>
+				<Modal
+					bind:open={$HelpdeskInterface.states.viewTicket}
+					title={!$HelpdeskInterface.objects.ticket.isClosed ? '' : 'Ticket ID: ' + $HelpdeskInterface.objects.ticket.id}
+					kind="crystal"
+					message={true}
+					on:close={() => handleClose('fromView')}>
 					<div slot="subtitle" class="w100">
-						{#if $HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase() != 'resolved'}
+						{#if !$HelpdeskInterface.objects.ticket.isClosed}
 							<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
 								<div class="d-flex i-vc justify-content-between gap-1 w100">
 									<div class="d-flex i-vc justify-content-center justify-content-md-start gap-4 flex-column flex-md-row w100 p-4 p-md-0">
@@ -278,9 +289,7 @@
 									<span class="text-muted">|</span>
 									<span class="date text-muted"
 										>{$HelpdeskInterface.objects.ticket.isClosed ? 'Closed: ' : 'Last Updated: '}<span class="t-6"
-											>{$HelpdeskInterface.objects.ticket.isClosed
-												? FormatString.Date($HelpdeskInterface.objects.ticket.closeDate)
-												: FormatString.Date($HelpdeskInterface.objects.ticket.lastUpdateDate)}</span
+											>{FormatString.Date($HelpdeskInterface.objects.ticket.lastUpdateDate)}</span
 										></span>
 									<span class="text-muted">|</span>
 									<span class="text-muted"
@@ -303,7 +312,7 @@
 										{FormatString.Date($HelpdeskInterface.objects.ticket.createDate)}
 									</div>
 								</div>
-								{$HelpdeskInterface.objects.ticket.summary}
+								{@html $HelpdeskInterface.objects.ticket.summary}
 							</div>
 
 							{#each $HelpdeskInterface.objects.ticket.notes as note}
@@ -311,8 +320,10 @@
 									<div class="ticket d-flex bg-white b-r ss p-4 flex-column align-items-start w100 gap-2">
 										<div class="d-flex flex-row justify-content-between align-items-center w100 mb-3">
 											<div class="d-flex flex-row gap-2 align-items-center">
-												<ColorCircle text={note.createBy ? customerName(note.createBy) : note.subject ? note.subject : 'User'} size={40} />
-												<span class="t-6 fs110">{note.createBy ? customerName(note.createBy) : note.subject ? note.subject : 'User'}</span>
+												{#if note.createBy || note.subject}
+													<ColorCircle text={note.createBy ? customerName(note.createBy) : note.subject ? customerName(note.subject) : 'User'} size={40} />
+												{/if}
+												<span class="t-6 fs110">{note.createBy ? customerName(note.createBy) : note.subject ? customerName(note.subject) : 'User'}</span>
 											</div>
 											<div class="text-muted d-flex flex-column justify-content-end align-items-end">
 												<span class="fs70">Post date</span>
@@ -415,28 +426,37 @@
 				</Modal>
 			{/if}
 			{#if !$HelpdeskInterface.states.zammadPopup && isModal && $HelpdeskInterface.states.newTicket}
-				<Dropdown
-					bind:selectedValue={$HelpdeskInterface.ticket.TaskID}
-					on:select={() => core.handleZammadFeildClick($HelpdeskInterface.ticket.TaskID)}
-					label={'Issue category'}
-					items={$HelpdeskInterface.objects.boards[0].tasks}
-					itemsConstructor="text:Value,value:ID"
-					className={'mb-3'} />
-				{#if $HelpdeskInterface.states.zammadGroup}
-					<Dropdown
-						bind:selectedValue={$HelpdeskInterface.ticket.zammadSubCategory}
-						label={'Issue type'}
-						items={$HelpdeskInterface.objects.boards[1].tasks}
-						itemsConstructor="text:Value,value:ID"
-						className={'mb-3'} />
+				<!-- <Dropdown
+                        bind:selectedValue={$HelpdeskInterface.ticket.TaskID}
+                        on:select={() => core.handleZammadFeildClick($HelpdeskInterface.ticket.TaskID)}
+                        label={'Issue category'}
+                        items={$HelpdeskInterface.objects.boards[0].tasks}
+                        itemsConstructor="text:Value,value:ID"
+                        className={'mb-3'} />
+                    {#if $HelpdeskInterface.states.zammadGroup}
+                        <Dropdown
+                            bind:selectedValue={$HelpdeskInterface.ticket.zammadSubCategory}
+                            label={'Issue type'}
+                            items={$HelpdeskInterface.objects.boards[1].tasks}
+                            itemsConstructor="text:Value,value:ID"
+                            className={'mb-3'} />
+                    {/if} -->
+				{#if $HelpdeskInterface.objects.embeddedData.subtitle !== undefined}
+					<p class="mSleek_title text-center wrap mb-3">
+						<SvgIcon size={24} icon="warning-red" className={'me-2'} />
+						{$HelpdeskInterface.objects.embeddedData.subtitle}
+					</p>
 				{/if}
-				<TextArea bind:value={$HelpdeskInterface.ticket.summary} label="Describe your problem in detail" required className={'mb-3'} />
+				<Input label="Transaction Information" bind:value={$HelpdeskInterface.ticket.minerInformation} disabled={true} className={'mb-3'} />
+				<Input bind:value={$HelpdeskInterface.ticket.summary} placeholder="Comment (not required)" className={'mb-3'} />
+
+				<!-- <TextArea bind:value={$HelpdeskInterface.ticket.summary} label="Comment" placeholder="Describe your problem in detail" required className={'mb-3'} />
 				<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4 mb-3" accept={['image/png', 'image/jpeg']} on:drop={(e) => core.handleFilesSelect(e)}>
 					<div class="p-2 d-flex gap-2 align-items-center ns ni">
 						<SvgIcon icon="upload" className="text-default" size="sm" />
 						<span class="db text-start t-6 text-default">Drag & drop here or <span class="link">click</span> to upload (JPG/PNG)</span>
 					</div>
-				</Dropzone>
+				</Dropzone> -->
 				{#if $HelpdeskInterface.objects.ticketAttachment}
 					<ol>
 						{#each $HelpdeskInterface.objects.ticketAttachment.accepted as item, i}

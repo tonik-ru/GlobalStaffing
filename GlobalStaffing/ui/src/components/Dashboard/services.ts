@@ -718,10 +718,18 @@ export class Transactions {
             ];
             multiUpdateStore.update();
 
+            let transactionDetails = {
+                from: a.fromAddress,
+                to: a.toAddress,
+                id: a.ID,
+                reason: reason,
+            }
             multiUpdateStore.store = HelpdeskInterface;
             multiUpdateStore.set = [
                 {object: 'states', key: 'newTicket', value: true},
-                {object: 'ticket', key: 'TaskID', value: 2}, 
+                {object: 'ticket', key: 'TaskID', value: 2},
+                {object: 'ticket', key: 'minerInformation', value: 'Transaction ID: '+a.ID+' ('+reason +')'},
+                {object: 'objects', key: 'transactionTicketData', value: transactionDetails},
             ];
             multiUpdateStore.update();
         }else{
@@ -764,13 +772,7 @@ export class Transactions {
     helpClickExit = async() => {
 
         let AccountsInterface_ = clone(AccountsInterface);
-
-        multiUpdateStore.store = AccountsInterface;
-        multiUpdateStore.set = [
-            { object: 'modals.HelpDeskModal', value: AccountsInterface_ },            
-        ];  
-        const _HelpdeskInterface = get(HelpdeskInterface);
-       
+        const _HelpdeskInterface = get(HelpdeskInterface);      
         
         
         if (_HelpdeskInterface.states.ticketSubmit){
@@ -790,13 +792,11 @@ export class Transactions {
             ];
             multiUpdateStore.update();
         }
-         
-            
-        
-        
 
-         
-
+        multiUpdateStore.store = AccountsInterface;
+        multiUpdateStore.set = [
+            { object: 'modals.HelpDeskModal', value: AccountsInterface_ },            
+        ];  
      
     }
 }

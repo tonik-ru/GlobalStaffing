@@ -91,7 +91,7 @@
 						<Button text="Receipt" kind="primary round" size="xs" onClick={() => core.getReceipt(data.externalPrivateInvoiceID)} />
 					{/if}
 					{#if data.lastError && data.confirmStatus != 2}
-						<Button kind="default round" size="xs" text="Help" icon="helpdesk" onClick={() => core.helpClick(data, '', 'defaultHelp')} />
+						<Button kind="default round" size="xs" text="Help" icon="helpdesk" onClick={() => core.helpClick(data, 'Recent Transactions', 'defaultHelp')} />
 					{/if}
 				</div>
 			</div>
