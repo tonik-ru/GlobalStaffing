@@ -425,6 +425,8 @@ export class Payments {
                         _PaymentsInterface.profile.data = undefined;
                         _PaymentsInterface.ui.newProfile = _PaymentsInterface.ui.ignoreRecipient;
                         _PaymentsInterface.ui.newProfileAdvanced = false;
+                        
+                        this.resetTransactionInput();
   
                         let recipients = await this.recipientsGet();
                         await this.recipientGet(_PaymentsInterface.recipient.id);
@@ -900,6 +902,22 @@ export class Payments {
         updateStore.value = [];
         updateStore.update();
         return _resetProfile;
+    }
+
+    resetTransactionInput = async () => {
+        const _PaymentsInterface = get(PaymentsInterface);
+        let _PaymentsMethods = clone(PaymentsMethods);
+        let _resetTransactionInput = _PaymentsMethods.transactionInput;
+        
+        // keep from account selected so wizard doesn't crash on reinit from 2nd step
+        _resetTransactionInput.fromAccountID = _PaymentsInterface.transactionInput.fromAccountID;
+        _resetTransactionInput.fromCoin = _PaymentsInterface.transactionInput.fromCoin;
+
+        updateStore.store = PaymentsInterface;
+        updateStore.object = "transactionInput";
+        updateStore.value = _resetTransactionInput;
+        updateStore.update();
+        return _resetTransactionInput;
     }
 
     handleGenericRecipient = async () => {
