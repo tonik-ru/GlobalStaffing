@@ -552,6 +552,50 @@ Public Class SessionBasket
         End Set
     End Property
 
+    Public Shared Property NFTInvoiceAddreessLookup() As DataTable
+        Get
+            Dim DT As DataTable
+
+            Dim key As String = "NFTInvoiceAddreessLookup" & CurrentVisitor.ActiveCustomer.ID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            DT = CType(cache.Retrieve(key, False), DataTable)
+
+            If DT Is Nothing Then
+                Try
+                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                    Try
+                        Dim CN As SqlConnection = SessionBasket.CN
+                        Using CN
+                            DT = DB.ExecuteDT(CN, "spGetNftInvoiceAddreessLookup", New SqlParameter() {New SqlParameter("customerID", CurrentVisitor.ActiveCustomer.ID)})
+                            DT.RemotingFormat = SerializationFormat.Binary
+                            DT.TableName = "lookup"
+                        End Using
+
+                        cache.Insert(key, DT, New CreatePolicy(1440, True), True, False)
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    DT = CType(PollForCachedObj(key), DataTable)
+                Catch ex As Exception
+                    Throw New Exception("Error getting NFTInvoiceAddreessLookup", ex)
+                End Try
+            End If
+
+            Return DT
+        End Get
+        Set(value As DataTable)
+            Dim key As String = "NFTInvoiceAddreessLookup" & CurrentVisitor.ActiveCustomer.ID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            If value Is Nothing Then
+                cache.Remove(key)
+            End If
+        End Set
+    End Property
+
     Public Shared Property NFTLookup() As DataSet
         Get
             Dim DS As DataSet
@@ -598,6 +642,7 @@ Public Class SessionBasket
             End If
         End Set
     End Property
+
     Public Shared Function NFTMapping(DepositAddress As String, HolderAddress As String, NftID As Integer) As List(Of NFTMapping)
         If NftID > 0 Then
             Return NFTLookup.Tables("nft").Select("id='" & NftID & "'").Select(Function(x) New NFTMapping(x)).ToList

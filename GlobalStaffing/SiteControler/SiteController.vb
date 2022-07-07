@@ -742,8 +742,8 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function TransactionsSaveInvoiceV2(<FromBody> Invoice As InvoiceV2) As HttpResponseMessage
-        Return restTransactions.SaveInvoice(Request, Invoice)
+    Public Function TransactionsSaveInvoiceV2(<FromBody> req As transactionsSaveInvoiceV2Input) As HttpResponseMessage
+        Return restTransactions.SaveInvoice(Request, req)
     End Function
 
     <HttpPost>

@@ -95,6 +95,7 @@ Public Class restTransactions
         If details Then
             output.accounts = customer.Accounts.Where(Function(x) x.IsDepositAllowed).Select(Function(x) New Account.AccountView2(x, customer)).ToList
             output.recipient = SessionBasket.Addresses.Select("type=1").Select(Function(X) New Address.AddressView1(X)).ToList
+            output.paymentMapping = SessionBasket.NFTInvoiceAddreessLookup().Select().Select(Function(x) New InvoicePaymentMapping(x)).ToList
         End If
         output.invoices = invoices
         Return output
@@ -114,20 +115,21 @@ Public Class restTransactions
     '    Return r1
     'End Function
 
-    Public Shared Function SaveInvoice(Request As HttpRequestMessage, Invoice As InvoiceV2) As HttpResponseMessage
-        Dim output As SaveInvoiceResult = SaveInvoice(Invoice)
+    Public Shared Function SaveInvoice(Request As HttpRequestMessage, req As transactionsSaveInvoiceV2Input) As HttpResponseMessage
+        Dim output As SaveInvoiceResult = SaveInvoice(req.invoice, req.forcePayment)
 
         Dim res As HttpResponseMessage = Request.CreateResponse(If(output.errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
 
-    Public Shared Function SaveInvoice(Invoice As InvoiceV2) As SaveInvoiceResult
+    Public Shared Function SaveInvoice(Invoice As InvoiceV2, ForcePayment As InvoicePaymentMapping) As SaveInvoiceResult
         'Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
         Dim params As New List(Of SqlParameter)
         Dim errors As New List(Of DataItem)
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim output As New SaveInvoiceResult
 
         If Invoice.status = eStatus.NewAdded Then
             Invoice.id = -1
@@ -147,23 +149,29 @@ Public Class restTransactions
             'If Invoice.paymentMethods Is Nothing OrElse Invoice.paymentMethods.Where(Function(x) x.status <> eStatus.Invalid).Count = 0 Then
             '    errors.Add(New DataItem With {.ID = "critical", .Value = "Payment Method missing"})
             'End If
-            If Invoice.expirationDate < Today Then
-                errors.Add(New DataItem With {.ID = "expirationDate", .Value = "Invalid Expiration Date"})
-            End If
-            If Invoice.toAccountID <= 0 Then
-                errors.Add(New DataItem With {.ID = "toAccountID", .Value = "Destination Account is required"})
-            End If
-            If Invoice.addressID <= 0 Then
-                errors.Add(New DataItem With {.ID = "addressID", .Value = "Recipient is required"})
-            End If
-            If Invoice.dueDate < #1/1/2000# Then
-                errors.Add(New DataItem With {.ID = "dueDate", .Value = "Due Date is required"})
-            End If
-            If Invoice.invoiceDate < #1/1/2000# Then
-                errors.Add(New DataItem With {.ID = "invoiceDate", .Value = "Invoice Date is required"})
-            End If
-            If Invoice.publicURL = "" Then
-                errors.Add(New DataItem With {.ID = "critical", .Value = "data corruption"})
+            If ForcePayment IsNot Nothing AndAlso ForcePayment.clientWallet <> "" Then
+                If ForcePayment.clientNote = "" Then
+                    errors.Add(New DataItem With {.ID = "critical", .Value = "Client Note is missing"})
+                End If
+            Else
+                If Invoice.expirationDate < Today Then
+                    errors.Add(New DataItem With {.ID = "expirationDate", .Value = "Invalid Expiration Date"})
+                End If
+                If Invoice.toAccountID <= 0 Then
+                    errors.Add(New DataItem With {.ID = "toAccountID", .Value = "Destination Account is required"})
+                End If
+                If Invoice.addressID <= 0 Then
+                    errors.Add(New DataItem With {.ID = "addressID", .Value = "Recipient is required"})
+                End If
+                If Invoice.dueDate < #1/1/2000# Then
+                    errors.Add(New DataItem With {.ID = "dueDate", .Value = "Due Date is required"})
+                End If
+                If Invoice.invoiceDate < #1/1/2000# Then
+                    errors.Add(New DataItem With {.ID = "invoiceDate", .Value = "Invoice Date is required"})
+                End If
+                If Invoice.publicURL = "" Then
+                    errors.Add(New DataItem With {.ID = "critical", .Value = "data corruption"})
+                End If
             End If
         End If
 
@@ -235,6 +243,39 @@ Public Class restTransactions
                 Next
             End If
 
+            If ForcePayment IsNot Nothing AndAlso ForcePayment.clientWallet <> "" Then
+                Dim totalFiat = Invoice.Total
+                Dim W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(Invoice.toAccountID)
+                params.Clear()
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@customerID", ForcePayment.customerID))
+                params.Add(New SqlParameter("@fromWallet", ForcePayment.clientWallet))
+                params.Add(New SqlParameter("@toWallet", W.Address))
+                params.Add(New SqlParameter("@fromCoinCode", ForcePayment.clientCoin))
+                params.Add(New SqlParameter("@toCoinCode", W.CoinCode))
+                params.Add(New SqlParameter("@fromAmount", totalFiat))
+                params.Add(New SqlParameter("@toAmount", totalFiat))
+                params.Add(New SqlParameter("@fromAmountFiat", totalFiat))
+                params.Add(New SqlParameter("@toAmountFiat", totalFiat))
+                params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.VendorAutoPay))
+                params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
+                params.Add(New SqlParameter("@confirmDate", Now))
+                params.Add(New SqlParameter("@createBy", DBNull.Value))
+                params.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Urgent))
+                params.Add(New SqlParameter("@destinationProfileID", ForcePayment.clientProfileID))
+                params.Add(New SqlParameter("@notes", ForcePayment.clientNote))
+                params.Add(New SqlParameter("@fromNetwork", ForcePayment.clientNetwork))
+                params.Add(New SqlParameter("@network", W.Network))
+                If Not String.IsNullOrEmpty(ForcePayment.clientWalletBB) Then
+                    params.Add(New SqlParameter("@fromWalletBB", ForcePayment.clientWalletBB))
+                End If
+                If Not String.IsNullOrEmpty(W.bbWallet) Then
+                    params.Add(New SqlParameter("@toWalletBB", W.bbWallet))
+                End If
+                params.Add(New SqlParameter("@externalPrivateInvoiceID", Invoice.id))
+                Dim DT = GlobalStaffing.DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray())
+                output.paymentTransactionID = DT.Rows(0)("id")
+            End If
             '    If Invoice.status <> eStatus.Deleted AndAlso Invoice.paymentMethods IsNot Nothing AndAlso Invoice.paymentMethods.Count > 0 Then
             '        For Each item As InvoicePaymentMethod In Invoice.paymentMethods.ToArray
             '            If item.status = eStatus.NewAdded Then
@@ -275,7 +316,7 @@ Public Class restTransactions
             '        Next
             '    End If
         End If
-        Dim output As New SaveInvoiceResult
+
         output.errors = errors
         output.invoice = If(Invoice.status <> eStatus.Deleted, Invoice, Nothing)
 

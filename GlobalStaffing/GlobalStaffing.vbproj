@@ -482,6 +482,7 @@
     <Compile Include="Controller\Objects\Dto\GetNFTStatsByGroupInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetNFTStatsByGroupResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetTicketsInput.vb" />
+    <Compile Include="Controller\Objects\Dto\InvoicePaymentMapping.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTAssetResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTClientInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTPaymentAccountInput.vb" />
@@ -723,6 +724,7 @@
       <DependentUpon>reports.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
+    <Compile Include="SiteControler\TransactionsSaveInvoiceV2Input.vb" />
     <Compile Include="wattum.aspx.designer.vb">
       <DependentUpon>wattum.aspx</DependentUpon>
     </Compile>

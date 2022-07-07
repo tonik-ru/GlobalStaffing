@@ -289,7 +289,7 @@ Public Class QbTransactionHandler
                                         Next
                                     End If
 
-                                    Dim res = Global.GlobalStaffing.restTransactions.SaveInvoice(inv)
+                                    Dim res = Global.GlobalStaffing.restTransactions.SaveInvoice(inv, Nothing)
                                     If res.errors.Any() Then
                                         Throw New Exception($"Can't save invoice. CustomerID: [{CustomerID}] QbInvoiceId: [{invoice.Id}] Errors - [{String.Join(",", res.errors)}]")
                                     End If
@@ -364,8 +364,8 @@ Public Class QbTransactionHandler
                                                                         .items = invoiceItems
                                                                         }
 
-                            Dim invoiceRes = Global.GlobalStaffing.restTransactions.SaveInvoice(invoiceV2)
-                                If Not invoiceRes.errors.Any() Then
+                            Dim invoiceRes = Global.GlobalStaffing.restTransactions.SaveInvoice(invoiceV2, Nothing)
+                            If Not invoiceRes.errors.Any() Then
                                     Dim sendEmail = invoice.PrivateNote.ToLower().Contains("cryptopay option w/email")
                                     Await UpdateInvoiceAndSendEmail(qbOnline, qbClient, invoice, qbCustomer(0).PrimaryEmailAddr?.Address, invoiceRes.invoice.id, invoiceRes.invoice.publicURL, sendEmail).ConfigureAwait(False)
                                 Else
