@@ -150,6 +150,31 @@ namespace SCE.ViaBtc.Common.Services
             return getAccountBalance;
         }
 
+        public async Task<GetAccountWithdrawalSettingsResponse> GetAccountWithdrawalSettings()
+        {
+            var httpRequestMessage = new HttpRequestMessage()
+            {
+                Method = new HttpMethod("GET"),
+            };
+
+            var response = await SendRequest("/res/wallet/withdraw/address", httpRequestMessage).ConfigureAwait(false);
+            var getAccountWithdrawalSettings = JsonConvert.DeserializeObject<GetAccountWithdrawalSettingsResponse>(ContentToString(response.Content));
+            return getAccountWithdrawalSettings;
+        }
+
+        public async Task<GetAccountWithdrawalHistoryResponse> GetAccountWithdrawalHistory(int page = 1)
+        {
+            var httpRequestMessage = new HttpRequestMessage()
+            {
+                Method = new HttpMethod("GET"),
+            };
+
+            var response = await SendRequest($"/res/wallet/withdraw/history?page={page}&limit=50", httpRequestMessage)
+                .ConfigureAwait(false);
+            var getAccountWithdrawalHistory = JsonConvert.DeserializeObject<GetAccountWithdrawalHistoryResponse>(ContentToString(response.Content));
+            return getAccountWithdrawalHistory;
+        }
+
         #region Help Methods
 
         private async Task<HttpResponseMessage> SendRequest(string url, HttpRequestMessage requestBody)

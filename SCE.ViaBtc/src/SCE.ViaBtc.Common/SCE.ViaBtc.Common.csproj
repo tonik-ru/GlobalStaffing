@@ -110,10 +110,13 @@
     <Compile Include="Models\Settings.cs" />
     <Compile Include="Models\TelegramUser.cs" />
     <Compile Include="Models\ViaBtcUser.cs" />
+    <Compile Include="Models\ViaBtcBBASubAccountDetails.cs" />
     <Compile Include="Models\ViaBtc\BaseResponse.cs" />
     <Compile Include="Models\ViaBtc\CreateSubAccountResponse.cs" />
     <Compile Include="Models\ViaBtc\GetAccountBalanceResponse.cs" />
     <Compile Include="Models\ViaBtc\GetAccountUsersResponse.cs" />
+    <Compile Include="Models\ViaBtc\GetAccountWithdrawalHistoryResponse.cs" />
+    <Compile Include="Models\ViaBtc\GetAccountWithdrawalSettingsResponse.cs" />
     <Compile Include="Models\ViaBtc\GetUserInfoResponse.cs" />
     <Compile Include="Models\ViaBtc\SetMinimalPaymentRequest.cs" />
     <Compile Include="Models\ViaBtc\SetUserIdRequest.cs" />
