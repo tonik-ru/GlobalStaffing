@@ -33,7 +33,8 @@
 		filterColumns = undefined,
 		clickable: boolean = false,
 		onClickWeb: any = undefined,
-		clearStoreWeb: any = undefined;
+		clearStoreWeb: any = undefined,
+		wattumPage: boolean = false;
 
 	let headerTextKey = 'text';
 	let headerTypeKey = 'type';
@@ -597,12 +598,13 @@
 			<slot name="additionalToolbar" />
 		</div>
 	{/if}
-	<div class="overflow-x-h" bind:this={refInner}>
+	<div class={!$device.mobile ? 'overflow-x-h' : 'overflow-s'} bind:this={refInner}>
 		<div class="dataGrid {componentClass}" bind:this={gridRows} class:flex class:layout_columns={col}>
 			{#if dynamicHeaders.length}
 				<div
 					id="gridHeader{id}"
-					class="g-h dynamic_h {$device.mobile ? 'd-flex flex-row' : ''}  {mobileColumnsClass}"
+					class="g-h dynamic_h {$device.mobile ? 'd-flex flex-row' : ''} {mobileColumnsClass}"
+					style={wattumPage ? 'table-layout: fixed; display:table!important' : ''}
 					bind:this={refGridHeader}
 					class:nowrap={allowHorizontalScroll}
 					class:isCoulmnIndex={mobileColumnsIndex}>
