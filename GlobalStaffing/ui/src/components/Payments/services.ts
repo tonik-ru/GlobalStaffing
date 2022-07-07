@@ -322,6 +322,12 @@ export class Payments {
                             if (!recipient || (recipient && recipient.recipients[0] && !recipient.recipients[0].profiles.length)) {
                                 _PaymentsInterface.ui.newProfile = true;
                             }
+                            if (_PaymentsInterface.ui.newRecipient) {
+                                updateStore.store = NewRecipient;
+                                updateStore.object = "name";
+                                updateStore.value = _PaymentsInterface.recipient.name
+                                updateStore.update();
+                            }
                         }
 
 
@@ -340,13 +346,14 @@ export class Payments {
                                     proceed = false;
                                 } else {
                                     _PaymentsInterface.ui.newProfile = true;
+                                    _PaymentsInterface.ui.newRecipient = false;
                                     keepStep = true;
                                 }
                             } else if (_PaymentsInterface.ui.newProfile) {
                                 let saveProfile = await this.profileSave(_PaymentsInterface.recipient);
                                 proceed = saveProfile === undefined ? false :true;
                             }
-                            if (proceed) {
+                            if (proceed && !keepStep) {
                                 await this.wizardPayAccountsSetup();
                             }
                         }
@@ -398,8 +405,9 @@ export class Payments {
                     } else if (activeStep == 2) {
                         _PaymentsInterface.ui.wizardTitle = "Pay Someone";
                         _PaymentsInterface.ui.wizardSubtitle = "";
-                        
-
+                        await this.resetNewProfile();
+                        await this.recipientsGet();
+                        await this.resetNewRecipient();
                         if (_PaymentsInterface.ui.newProfile && !_PaymentsInterface.ui.ignoreRecipient) {
                             // GOES BACK TO PROFILE SELECT // if new profile screen
                             if (!_PaymentsInterface.ui.ignoreRecipient && _PaymentsInterface.recipient.data.recipients[0].profiles.length) {
@@ -410,23 +418,24 @@ export class Payments {
                             _PaymentsInterface.recipient.id = -1;
                             _PaymentsInterface.recipient.data = undefined;
                         }
-                        await this.recipientsGet();
+                        
                         _PaymentsInterface.profile.id = undefined;
                         _PaymentsInterface.profile.data = undefined;
                         _PaymentsInterface.ui.newProfile = false;
                         _PaymentsInterface.ui.newProfileAdvanced = false;
                         _PaymentsInterface.ui.profileAvailableNetworks = [];
+                        _PaymentsInterface.ui.newRecipient = false;
                         _PaymentsInterface.ui.newRecipientBank = false;
                         _PaymentsInterface.ui.newRecipientAccounting = false;
                         _PaymentsInterface.ui.ignoreRecipient = false;
-                        this.resetNewProfile();
+                        
                     } else if (activeStep == 3) {
                         _PaymentsInterface.profile.id = undefined;
                         _PaymentsInterface.profile.data = undefined;
                         _PaymentsInterface.ui.newProfile = _PaymentsInterface.ui.ignoreRecipient;
                         _PaymentsInterface.ui.newProfileAdvanced = false;
                         
-                        this.resetTransactionInput();
+                        await this.resetTransactionInput();
   
                         let recipients = await this.recipientsGet();
                         await this.recipientGet(_PaymentsInterface.recipient.id);
@@ -747,16 +756,16 @@ export class Payments {
                         recipient["_addresses"] = recipient.profiles.map(i => i.toAddress).join(" ");
                     }
                 }
-                recipientData = res
             }
-
+            recipientData = res
             multiUpdateStore.store = PaymentsInterface;
             multiUpdateStore.set = [
-                { object: "recipient.name", value: recipientData ? recipientData.recipients[0].name : "" },
+                id !== -1 ? { object: "recipient.name", value: recipientData && recipientData.recipients.length ? recipientData.recipients[0].name : "" } : null,
                 { object: "recipient.id", value: id },
                 { object: "recipient.data", value: recipientData },
             ];
             multiUpdateStore.update();
+            console.log(recipientData);
 
             r = res;
         }
@@ -765,6 +774,8 @@ export class Payments {
 
     recipientSave = async (generic = false) => {
         let _NewRecipient = get(NewRecipient);
+        const _PaymentsInterface = get(PaymentsInterface);
+
         if (!generic) {
             if (!_NewRecipient.company) {
                 _NewRecipient.company = _NewRecipient.name;
@@ -778,11 +789,14 @@ export class Payments {
         let res = undefined;
         if (response.ok) {
             res = await response.json();
+            res.recipient.profiles = []; // server doesn't bring profiles key, adding jic
+              
+            let dataObj = { ..._PaymentsInterface.recipient.data, recipients: [res.recipient] }
             multiUpdateStore.store = PaymentsInterface;
             multiUpdateStore.set = [
-                {object: "recipient.id", value: res.recipients[0].id},
-                {object: "recipient.name", value: res.recipients[0].name},
-                {object: "recipient.data", value: res}
+                {object: "recipient.id", value: res.recipient.id},
+                {object: "recipient.name", value: res.recipient.name},
+                { object: "recipient.data", value: dataObj }
             ];
             multiUpdateStore.update();
         }
@@ -902,6 +916,14 @@ export class Payments {
         updateStore.value = [];
         updateStore.update();
         return _resetProfile;
+    }
+
+    resetNewRecipient = async () => {
+        let _resetRecipient = clone(newRecipientMethod);
+        updateStore.store = NewRecipient;
+        updateStore.value = _resetRecipient;
+        updateStore.update();
+        return _resetRecipient;
     }
 
     resetTransactionInput = async () => {

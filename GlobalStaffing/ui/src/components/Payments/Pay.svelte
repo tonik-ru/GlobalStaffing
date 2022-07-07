@@ -171,6 +171,15 @@
 							<div class="col-12">
 								<Dropdown
 									required
+									label="Bank Account Currency *"
+									placeholder="Select Currency"
+									items={$PaymentsInterface.recipient.data.bankCurrency.filter((i) => i.ID)}
+									itemsConstructor="text:Value,value:ID"
+									bind:selectedValue={$NewRecipient.bankCurrency} />
+							</div>
+							<div class="col-12">
+								<Dropdown
+									required
 									label="Wire Type *"
 									items={$PaymentsInterface.recipient.data.bankCompanyType}
 									itemsConstructor="text:Value,value:ID"

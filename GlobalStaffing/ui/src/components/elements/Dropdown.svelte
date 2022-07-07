@@ -227,7 +227,10 @@
 
 	let iteration = 0;
 	$: {
-		if ((items.length == 0 && accounts.length > 0) || (items.length > 0 && accounts.length > 0 && (items.length != accounts.length || !arraysEqual(accounts, items)))) {
+		if (
+			(items && items.length == 0 && accounts && accounts.length > 0) ||
+			(items && items.length > 0 && accounts && accounts.length > 0 && (items.length != accounts.length || !arraysEqual(accounts, items)))
+		) {
 			items = accounts;
 			itemTextKey = 'displayNameShort';
 			itemValueKey = 'id';

@@ -5,6 +5,7 @@
 	export let regex: RegExp = undefined;
 	export let regexReject: RegExp = undefined;
 	export let value: any = '';
+	export let minLength = 30;
 	let match = false;
 
 	const dispatch = createEventDispatcher();
@@ -17,20 +18,24 @@
 
 	const checkRegex = () => {
 		let re;
-		if (regex) {
-			re = new RegExp(regex);
-			if (re.test(value)) {
-				match = true;
-			} else {
-				match = false;
+		if (value && value.length >= minLength) {
+			if (regex) {
+				re = new RegExp(regex);
+				if (re.test(value)) {
+					match = true;
+				} else {
+					match = false;
+				}
+			} else if (regexReject) {
+				re = new RegExp(regexReject);
+				if (re.test(value)) {
+					match = false;
+				} else {
+					match = true;
+				}
 			}
-		} else if (regexReject) {
-			re = new RegExp(regexReject);
-			if (re.test(value)) {
-				match = false;
-			} else {
-				match = true;
-			}
+		} else {
+			match = true;
 		}
 	};
 
