@@ -13,7 +13,7 @@ const modal = new ModalCreate();
 
 const HelpdeskMethods = {
 	ticket: {
-        sceId: -1,
+        platformID: -1,
 		id: -1,
 		summary: '',
 		BoardID: 1,
