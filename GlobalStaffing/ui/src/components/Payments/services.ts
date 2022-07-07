@@ -971,6 +971,12 @@ export class Payments {
         const response = await fetch.POSTJSON("availableNetworks", { coinCode });
         if (response.ok) {
             let res = await response.json();
+            let defaultNet = res.filter(i => i.isDefault);
+            updateStore.store = NewProfile;
+            updateStore.object = "preferredNetwork"
+            updateStore.value = defaultNet.length ? defaultNet[0].network : "";
+            updateStore.update();
+
             updateStore.store = PaymentsInterface;
             updateStore.object = "ui.profileAvailableNetworks";
             updateStore.value = res;
