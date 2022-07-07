@@ -78,8 +78,6 @@
 	let prevAutoComplete = [];
 	const dispatch = createEventDispatcher();
 
-	if (disabled) required = false;
-
 	let isPasswordConfirmInput = false;
 	let passwordInput = undefined; //password input before/next to password confirm input, used to compare the value if matches
 	/* SET TYPE */

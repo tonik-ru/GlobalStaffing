@@ -282,7 +282,7 @@
 				</div>
 			{:else}
 				<div class="col-12">
-					{#if $PaymentsInterface.ui.newProfile}
+					{#if $PaymentsInterface.ui.newProfile || !$PaymentsInterface.recipient.data || ($PaymentsInterface.recipient.data && Array.isArray($PaymentsInterface.recipient.data.recipients) && $PaymentsInterface.recipient.data.recipients.length && !$PaymentsInterface.recipient.data.recipients[0].profiles.length)}
 						<!-- NEW PROFILE-->
 						<div class="row g-3">
 							<div class="col-12">
@@ -386,8 +386,8 @@
 						</div>
 					{:else}
 						<Label text="Stored recipient's destinations" />
-						<TicketsGroup group={$PaymentsInterface.recipient.id} bind:value={$PaymentsInterface.profile.id} className="d-flex flex-column gap-2">
-							{#each $PaymentsInterface.objects.profiles as profile}
+						<TicketsGroup required group={$PaymentsInterface.recipient.id} bind:value={$PaymentsInterface.profile.id} className="d-flex flex-column gap-2">
+							{#each $PaymentsInterface.recipient.data.recipients[0].profiles as profile}
 								<Ticket value={profile.id} selectable group={$PaymentsInterface.recipient.id} bind:groupSelectedValue={$PaymentsInterface.profile.id}>
 									<div class="d-flex gap-2 align-items-center">
 										<SvgIcon coinCode={profile.toCoinCode} showCoinCode={false} size={30} />
@@ -398,6 +398,10 @@
 											</span>
 											<span class="db fs110 lh-1 mb-1 text-break">{profile.name}</span>
 											<span class="db fs85 lh-1 nowrap">{profile.toAddress}</span>
+										</div>
+										<div class="d-flex ms-auto align-items-center">
+											<span data-tip="Remove Profile" class="c-p" on:click|preventDefault|stopPropagation={() => payments.wizardRemoveProfile(profile)}
+												><SvgIcon icon="trash-o" size={18} className="text-danger" /></span>
 										</div>
 									</div>
 								</Ticket>
@@ -416,6 +420,7 @@
 								$PaymentsInterface.profile.id = undefined;
 								$PaymentsInterface.profile.data = undefined;
 								$PaymentsInterface.ui.newProfile = !$PaymentsInterface.ui.newProfile;
+								payments.resetNewProfile();
 							}} />
 					{/if}
 				</div>

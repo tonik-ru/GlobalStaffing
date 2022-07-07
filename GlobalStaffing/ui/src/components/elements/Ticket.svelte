@@ -89,8 +89,10 @@
 		if (event) {
 			value = event['detail'] ? event['detail'] : undefined;
 			if (!value) {
-				ref.classList.remove('active');
-				ref.setAttribute('aria-selected', '');
+				if (ref) {
+					ref.classList.remove('active');
+					ref.setAttribute('aria-selected', '');
+				}
 				dispatch('unselect');
 				sharedSelectedValue = value;
 			}
