@@ -746,6 +746,7 @@
 	<div
 		{id}
 		data-dropdown
+		tabindex="0"
 		bind:this={ref}
 		class="gsContextMenu{componentClass != '' ? ' ' + componentClass : ''} {size} {flags ? 'flags' : ''}"
 		class:disabled={disabled != undefined && disabled != false}
