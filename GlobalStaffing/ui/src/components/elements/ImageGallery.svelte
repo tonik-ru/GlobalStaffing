@@ -2,28 +2,30 @@
 	import lightGallery from 'lightgallery';
 	import lgThumbnail from 'lightgallery/plugins/thumbnail';
 	import lgZoom from 'lightgallery/plugins/zoom';
-
 	import { onDestroy, onMount } from 'svelte';
 	import { Button, SvgIcon } from '../../services/elements';
-	export let className = '';
-	export let images = []; // [{src:"", thumb?:"", alt?:""}]
-	export let itemsConstructor = '';
-	export let pathPrefix = '';
-	export let dynamicGallery = false;
-	export let buttonText = 'Open Gallery'; // only if dynamic
-	export let buttonClass = '';
-	export let buttonIcon = '';
-	export let buttonIconSize: string | number = '';
-
-	export let allowRemove = false;
-	export let removedImages = [];
-	export let disallowFirstImageRemoval = false;
 
 	let randomN = Math.floor(Math.random() * 10000);
-	export let id = 'bbIG-' + randomN;
 
-	let itemImageKey = 'image';
-	let itemThumbKey = 'thumb';
+	export let id = 'bbIG-' + randomN,
+		className = '',
+		images = [], // [{src:"", thumb?:"", alt?:""}]
+		itemsConstructor = '',
+		pathPrefix = '',
+		dynamicGallery = false,
+		buttonText = 'Open Gallery', // only if dynamic
+		buttonClass = '',
+		buttonIcon = '',
+		buttonIconSize: string | number = '',
+		allowRemove = false,
+		removedImages = [],
+		disallowFirstImageRemoval = false;
+
+	let itemImageKey = 'image',
+		itemThumbKey = 'thumb',
+		imgArray = [],
+		dynamicArray = [],
+		gallery;
 
 	const handleConstructor = async () => {
 		if (itemsConstructor != '') {
@@ -49,8 +51,6 @@
 		}
 	};
 
-	let imgArray = [];
-	let dynamicArray = [];
 	const processImagesObj = async () => {
 		let newImagesObj = [];
 		if (!images.length) return;
@@ -74,7 +74,6 @@
 		imgArray = newImagesObj;
 	};
 
-	let gallery;
 	onMount(async () => {
 		if (itemsConstructor) {
 			await handleConstructor();

@@ -13,15 +13,19 @@
 	import { createEventDispatcher } from 'svelte';
 	import { scale } from 'svelte/transition';
 
-	export let maxSize: any = 6000000; //bytes 6mb
-	export let accept: object = ['image/png', 'image/jpeg', 'image/heic', 'image/heif'];
-	export let containerClasses: string = '';
-	export let optimizeImage: boolean = true;
-	export let imageFormat: string = 'jpeg'; // file format: png, jpeg, bmp, gif, webp
-	export let dropParent: string = ''; // id or class
-	export let acceptedFiles = [];
-	export let existingFiles = []; // optionally can check for array of existing images and prevent upload
-	let rejectedFiles = [];
+	export let maxSize: any = 6000000, //bytes 6mb
+		accept: object = ['image/png', 'image/jpeg', 'image/heic', 'image/heif'],
+		containerClasses: string = '',
+		optimizeImage: boolean = true,
+		imageFormat: string = 'jpeg', // file format: png, jpeg, bmp, gif, webp
+		dropParent: string = '', // id or class
+		acceptedFiles = [],
+		existingFiles = []; // optionally can check for array of existing images and prevent upload
+
+	let rejectedFiles = [],
+		isParentOver = false,
+		rejectedDueExisting = 0,
+		flashRejectedFiles = false;
 
 	const dispatch = createEventDispatcher();
 
@@ -35,9 +39,6 @@
 			reader.readAsDataURL(file);
 		});
 	};
-
-	let rejectedDueExisting = 0;
-	let flashRejectedFiles = false;
 
 	const handleFileDrop = async (node) => {
 		if (!node) return;
@@ -97,8 +98,6 @@
 		acceptedFiles = [...acceptedFiles];
 		return acceptedFiles;
 	};
-
-	let isParentOver = false;
 
 	const handleWindowDrag = (node) => {
 		if (dropParent) {
