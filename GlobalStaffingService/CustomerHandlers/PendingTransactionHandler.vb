@@ -2679,6 +2679,14 @@ Public Class PendingTransactionHandler
 
                             If Not balanceEnough Then
                                 pList.Add(New SqlParameter("@lastError", "Transfer amount exceeds balance"))
+                                If T.type = eTransactionType.VendorAutoPay Then
+                                    pList.Add(New SqlParameter("@id", T.id))
+                                    pList.Add(New SqlParameter("@customerID", CustomerID))
+                                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                                    pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
+                                    pList.Add(New SqlParameter("@confirmDate", Now))
+                                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                                End If
                             End If
                         Else
                             Dim wa As WalletAccount = Nothing
