@@ -123,6 +123,10 @@ export const removeItemFromArray = (array, item) => {
 	return array.filter((f) => f !== item);
 };
 
+export const sortArray = (array, value) => {
+    return array.sort(function(x,y){ return x == value ? -1 : y == value ? 1 : 0; });
+} 
+
 export const fastCompare = (a, b) => {
 		var lookup = {};
 		let equals = true;

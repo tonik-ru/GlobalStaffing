@@ -10,6 +10,7 @@
 	import { device } from '../../services/utilities/general';
 	import { fly } from 'svelte/transition';
 	import { circOut } from 'svelte/easing';
+	import clone from 'just-clone';
 
 	export let items: any = []; // text, value, onClick
 	export let required = false;
@@ -322,6 +323,30 @@
 	});
 
 	const animate = (node, args) => (args.animateCondition ? fly(node, args) : undefined);
+
+	const toggleShowAll = () => {
+		showingAllItems = !showingAllItems;
+		let rememberItems = clone(items);
+
+		if (!showingAllItems) {
+			if (selectedValue && maxShowItems < items.length) {
+				const foundIdx = items.findIndex((i) => i[itemValueKey] == selectedValue);
+				let itemToFind = items[foundIdx];
+				itemToFind['_opos'] = foundIdx;
+				items.splice(foundIdx, 1);
+				items.unshift(itemToFind);
+				items = items;
+			}
+		} else {
+			for (let i in items) {
+				if (items[i]['_opos'] != undefined) {
+					const element = items.splice(items[i], 1)[0];
+					items.splice(element['_opos'], 0, element);
+				}
+			}
+			items = items;
+		}
+	};
 </script>
 
 {#if items.length > 0}
@@ -408,10 +433,7 @@
 			{/if}
 		</div>
 		{#if ticket && maxShowItems && items.length > maxShowItems}
-			<span
-				class="BBSR_trig c-p ns {moreItemsTop ? 'p-a text-end fs90' : 'p-r mt-2 AlignCenter text-center'}"
-				on:click={() => (showingAllItems = !showingAllItems)}
-				class:active={showingAllItems}>
+			<span class="BBSR_trig c-p ns {moreItemsTop ? 'p-a text-end fs90' : 'p-r mt-2 AlignCenter text-center'}" on:click={toggleShowAll} class:active={showingAllItems}>
 				<span class="AlignCenter br-100 p-r t-6 z2 lh-1 d-inline-flex align-self-center flex-row align-content-center justify-content-center gap-2">
 					<span>{!showingAllItems ? moreItemsText + ' (' + Number(items.length - maxShowItems) + ')' : lessItemsText}</span>
 					<SvgIcon icon="arrow-down" className={showingAllItems ? 'r180' : ''} size={13} />
