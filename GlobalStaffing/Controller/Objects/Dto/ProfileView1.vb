@@ -20,6 +20,7 @@
         toCoinCode = GlobalStaffing.Common.ConvertString(R("toCoinCode"))
         preferredNetwork = Common.ConvertString(R("preferredNetwork"))
         addressID = GlobalStaffing.Common.ConvertInteger(R("addressID"))
+        type = GlobalStaffing.Common.ConvertInteger(R("type"))
 
         Dim incomingWallet = R("incomingWallet").ToString
         Dim withdrawExchangeID = GlobalStaffing.Common.ConvertInteger(R("withdrawExchangeID"))

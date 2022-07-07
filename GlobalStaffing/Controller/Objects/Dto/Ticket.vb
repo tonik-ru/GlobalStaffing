@@ -8,7 +8,7 @@
     Public Property createDate As DateTime
     Public Property statusName As String
     Public Property id As Integer
-    Public Property sceId As Integer
+    Public Property platformID As Integer
     Public Property impactName As String
     Public Property lastUpdateDate As DateTime
     Public Property customValue1 As String
@@ -39,7 +39,7 @@
     Public Sub New(R As DataRow)
         Me.platform = R("platformID")
         Me.id = R.Item("id")
-        Me.sceId = Val(R("taskID").ToString)
+        Me.platformID = Val(R("taskID").ToString)
         Me.closeDate = Common.ConvertDate(R.Item("closeDate"))
         If closeDate > #1/1/2000# Then
             closeBy = "system"
@@ -60,7 +60,7 @@
 
     Friend Sub New(ByVal R As DataRow, platform As eTicketPlatform)
         Me.platform = platform
-        Me.id = R.Item("id")
+        Me.platformID = R.Item("id")
         If Common.ConvertNumeric(R.Item("closeBy")) > 0 Then
             Me.closeBy = Common.ConvertString(R.Item("closeByName"))
             Me.closeDate = Common.ConvertDate(R.Item("closeDate")) 'dataset automatically adjust to local time ConvertToLocal(ConvertToUtcFromServer(ConvertDate(R.Item("closeDate"))))
@@ -104,9 +104,8 @@
         'Case 7 :  // "pending close";
 
         Dim attachments As New List(Of Zammad.Client.Resources.TicketAttachment)
-
         Me.platform = platform
-        Me.id = T.Id
+        Me.platformID = T.Id
         If T.CloseAt.HasValue Then
             Me.closeBy = "system"
             Me.closeDate = T.CloseAt.Value.UtcDateTime.ToLocalTime

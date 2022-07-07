@@ -1167,7 +1167,9 @@ Public Class siteKyc
             If output.ErrorCode <> "" Then
                 output.ErrorText = "Phone number could not be validated. Try again later or contact us for further assistance"
             End If
-            If output.Type <> "mobile" Then
+            If output.Type = "voip" AndAlso output.CarrierName <> "" Then
+                output.CarrierName = "voip; " & output.CarrierName
+            ElseIf output.Type <> "mobile" Then
                 output.ErrorText = "Phone number is not a mobile"
             End If
             If output.CarrierName = "" Then

@@ -46,7 +46,6 @@
 
         withdrawBankName = R("withdrawBankName").ToString
         publicAddressID = GlobalStaffing.Common.ConvertInteger(R("publicAddressID"))
-        type = GlobalStaffing.Common.ConvertInteger(R("type"))
         withdrawApiKey = GlobalStaffing.Common.ConvertString(R("withdrawApiKey"))
         withdrawSecretKeyID = GlobalStaffing.Common.ConvertString(R("withdrawSecretKeyID"))
         withdrawExchangeID = GlobalStaffing.Common.ConvertInteger(R("withdrawExchangeID"))

@@ -143,9 +143,11 @@ Public Class restTickets
                         Throw New Exception(errText)
                     End Try
 
-                    list.AddRange(DS.Tables(0).Select.Select(Function(x) New Ticket(x, eTicketPlatform.SCE)))
-                    list(0).id = req.taskId
-                    list(0).sceId = req.Id
+                    list.AddRange(DS.Tables(0).Select.Select(Function(x)
+                                                                 Dim out = New Ticket(x, eTicketPlatform.SCE)
+                                                                 out.id = req.taskId
+                                                                 Return out
+                                                             End Function))
                 End If
             End If
 
@@ -159,9 +161,11 @@ Public Class restTickets
                 Else
                     tlist = fluentClient.GetFullTickets(Now.AddMonths(-1), Now, 1000)
                 End If
-                list.AddRange(tlist.Select(Function(x) New Ticket(x, eTicketPlatform.Zammad)))
-                list(0).id = req.taskId
-                list(0).sceId = req.Id
+                list.AddRange(tlist.Select(Function(x)
+                                               Dim out = New Ticket(x, eTicketPlatform.Zammad)
+                                               out.id = req.taskId
+                                               Return out
+                                           End Function))
             End If
         Else
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -259,7 +263,7 @@ Public Class restTickets
                 sceC = sceA.Contacts.First
             End If
 
-            Dim newT As New sceTicket With {.ID = ticket.sceId,
+            Dim newT As New sceTicket With {.ID = ticket.platformID,
                                         .status = ticket.status,
                                         .Summary = ticket.summary,
                                         .AccountID = sceA.ID,
@@ -309,7 +313,7 @@ Public Class restTickets
                         .Subject = Left(n.note, 200),
                         .Type = "note",
                         .Internal = False,
-                        .TicketId = ticket.sceId,
+                        .TicketId = ticket.platformID,
                         .Sender = "Customer"
                     }
 
@@ -326,7 +330,7 @@ Public Class restTickets
 
                 If ticket.isClosed Then
                     Dim fluentClient As Zammad.Client.FluentClient = zammadAccess.CreateFluentClient()
-                    fluentClient.UpdateTicketStatus(ticket.sceId, 4)
+                    fluentClient.UpdateTicketStatus(ticket.platformID, 4)
                     ticketId = ticket.id
                 End If
             Else
