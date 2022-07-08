@@ -433,7 +433,7 @@
 				} else {
 					stickHead(false);
 				}
-				// 50px is the height of the sticky header
+				// removing header when table is scrolled to the bottom
 				if (ref.getBoundingClientRect().bottom < pageHeaderH + refGridHeaderH) {
 					stickHead(false);
 				}
@@ -647,7 +647,7 @@
 		</div>
 	</div>
 
-	{#if allowHorizontalScroll && (!$device.mobile || ($device.mobile && !mobileFlex))}
+	{#if allowHorizontalScroll && !$device.mobile && !mobileFlex}
 		<div bind:this={refScoller} class="scrollable-content" class:floatScroll on:scroll={() => handleScroll()} style="width: {scrollParentWidth}px;">
 			<div class="dib height-1" style="width: {scrollDivWidth}px;" />
 		</div>
