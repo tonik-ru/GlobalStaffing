@@ -12,6 +12,7 @@
 		thClass: string = '',
 		kind = '', // minimal
 		flex = false,
+		mobileFlex = true,
 		col = false,
 		compact = false,
 		selectable = false,
@@ -30,11 +31,7 @@
 		headerConstructor = '',
 		columnConstructor = '',
 		mobileColumnsIndex = undefined,
-		filterColumns = undefined,
-		clickable: boolean = false,
-		onClickWeb: any = undefined,
-		clearStoreWeb: any = undefined,
-		wattumPage: boolean = false;
+		filterColumns = undefined;
 
 	let headerTextKey = 'text';
 	let headerTypeKey = 'type';
@@ -566,13 +563,12 @@
 <div
 	{id}
 	bind:this={ref}
-	class="bbDG {!$device.mobile ? 'grid_regular b-r' : 'dt w100'} {className} {kind ? 'kind-' + kind : ''} {compact ? 'compact' : ''} msn {allowHorizontalScroll
-		? 'd-flex flex-column mb-2 hScr'
-		: ''}  {mobileColumnsClass}"
-	class:mobileTable={$device.mobile && mobileColumnsIndex}
-	class:isCoulmnIndex={mobileColumnsIndex}
+	class="bbDG grid_regular b-r {className} {kind ? 'kind-' + kind : ''} {compact ? 'compact' : ''} msn {allowHorizontalScroll ? 'd-flex flex-column mb-2 hScr' : ''}  {mobileColumnsClass}"
+	class:isTable={allowHorizontalScroll || (!flex && !col && (!$device.mobile || !mobileFlex))}
+	class:mTbl_tgl={$device.mobile && !mobileFlex && mobileColumnsIndex}
+	class:mTbl_coli={mobileColumnsIndex}
 	class:shadow-ticket={!$device.mobile && kind != 'minimal'}
-	on:click={$device.mobile ? handleTableClick : undefined}>
+	on:click={$device.mobile && !mobileFlex ? handleTableClick : undefined}>
 	{#if search && id}
 		<!-- id is mendatory for search feature -->
 		<div class="dgSearch d-flex flex-row gap-1 p-3">
@@ -598,16 +594,15 @@
 			<slot name="additionalToolbar" />
 		</div>
 	{/if}
-	<div class={!$device.mobile ? 'overflow-x-h' : 'overflow-s'} bind:this={refInner}>
+	<div class={!$device.mobile || ($device.mobile && !mobileFlex) ? 'overflow-x-h' : 'overflow-s'} bind:this={refInner}>
 		<div class="dataGrid {componentClass}" bind:this={gridRows} class:flex class:layout_columns={col}>
 			{#if dynamicHeaders.length}
 				<div
 					id="gridHeader{id}"
-					class="g-h dynamic_h {$device.mobile ? 'd-flex flex-row' : ''} {mobileColumnsClass}"
-					style={wattumPage ? 'table-layout: fixed; display:table!important' : ''}
+					class="g-h dynamic_h {$device.mobile && mobileFlex && !allowHorizontalScroll ? 'd-flex flex-row' : ''} {mobileColumnsClass}"
 					bind:this={refGridHeader}
 					class:nowrap={allowHorizontalScroll}
-					class:isCoulmnIndex={mobileColumnsIndex}>
+					class:mTbl_coli={mobileColumnsIndex}>
 					{#each dynamicHeaders as header}
 						{#if header}
 							<div
@@ -652,7 +647,7 @@
 		</div>
 	</div>
 
-	{#if allowHorizontalScroll && !$device.mobile}
+	{#if allowHorizontalScroll && (!$device.mobile || ($device.mobile && !mobileFlex))}
 		<div bind:this={refScoller} class="scrollable-content" class:floatScroll on:scroll={() => handleScroll()} style="width: {scrollParentWidth}px;">
 			<div class="dib height-1" style="width: {scrollDivWidth}px;" />
 		</div>
@@ -729,62 +724,63 @@
 		font-weight: bold;
 	}
 
+	.isTable .dataGrid {
+		display: table;
+		width: 100%;
+	}
+	:global(.isTable .g-h) {
+		height: 50px;
+		font-size: 14px;
+	}
+	:global(.isTable .g-h .g-c:first-child) {
+		padding-left: 20px;
+	}
+	:global(.isTable .g-h .flex-column:last-child) {
+		padding-right: 20px;
+	}
+	:global(.isTable .g-r) {
+		width: 100%;
+		display: table-row;
+	}
+
+	:global(.isTable .g-r:nth-child(2n + 1)) {
+		background: var(--table-zebra-even);
+	}
+	:global(.isTable .g-r .g-c:first-child) {
+		padding-left: 20px;
+	}
+	:global(.isTable .g-r .g-c:last-child) {
+		padding-right: 20px;
+	}
+	:global(.isTable .g-r .g-c.action) {
+		padding-right: 5px;
+	}
+	:global(.isTable .g-c) {
+		display: table-cell;
+		padding: 17px 9px;
+	}
+	:global(.isTable .g-r .g-c) {
+		border-bottom: 1px solid var(--border-color-light);
+		vertical-align: top;
+	}
+	:global(.isTable .g-h .g-c) {
+		padding: 0 9px;
+		height: auto;
+		vertical-align: middle;
+	}
+	:global(.isTable .g-h .action) {
+		width: 5%;
+		white-space: nowrap;
+	}
+	:global(.isTable .g-r .action) {
+		padding: 0 5px;
+		vertical-align: middle;
+	}
+
 	@media (min-width: 768px) {
-		.dataGrid {
-			display: table;
-			width: 100%;
-		}
-		:global(.g-h) {
-			height: 50px;
-			font-size: 14px;
-		}
-		:global(.g-h .g-c:first-child) {
-			padding-left: 20px;
-		}
-		:global(.g-h .flex-column:last-child) {
-			padding-right: 20px;
-		}
-		:global(.g-r) {
-			width: 100%;
-			display: table-row;
-		}
 		:global(.g-r:hover) {
 			box-shadow: 0 0 26px -8px rgb(16 61 138 / 13%);
 		}
-		:global(.g-r:nth-child(2n + 1)) {
-			background: var(--table-zebra-even);
-		}
-		:global(.g-r .g-c:first-child) {
-			padding-left: 20px;
-		}
-		:global(.g-r .g-c:last-child) {
-			padding-right: 20px;
-		}
-		:global(.g-r .g-c.action) {
-			padding-right: 5px;
-		}
-		:global(.g-c) {
-			display: table-cell;
-			padding: 17px 9px;
-		}
-		:global(.g-r .g-c) {
-			border-bottom: 1px solid var(--border-color-light);
-			vertical-align: top;
-		}
-		:global(.g-h .g-c) {
-			padding: 0 9px;
-			height: auto;
-			vertical-align: middle;
-		}
-		:global(.g-h .action) {
-			width: 5%;
-			white-space: nowrap;
-		}
-		:global(.g-r .action) {
-			padding: 0 5px;
-			vertical-align: middle;
-		}
-
 		/* flex */
 		:global(.dataGrid.flex) {
 			display: flex;
@@ -892,10 +888,10 @@
 	}
 
 	@media (max-width: 767px) {
-		:global(.g-h) {
-			height: 40px;
+		:global(.bbDG:not(.isTable) .g-h) {
+			height: 50px;
 		}
-		:global(.g-r) {
+		:global(.bbDG:not(.isTable) .g-r) {
 			background: var(--bg-white);
 			border-radius: var(--border-radius);
 			padding: 2px;
@@ -903,84 +899,99 @@
 			position: relative;
 			display: flex;
 		}
-		/* :global(.g-r:not(:last-of-type)) {
-			margin-bottom: 10px;
-		} */
-		:global(.g-c.title) {
+
+		:global(.bbDG:not(.isTable) .g-c.title) {
 			order: 1;
 		}
-		:global(.g-r > div:not(.title)) {
+		:global(.bbDG:not(.isTable) .g-r > div:not(.title)) {
 			order: 2;
 		}
 
-		:global(.g-r .g-c:first-child) {
+		:global(.bbDG:not(.isTable) .g-r .g-c:first-child) {
 			padding-left: 5px;
 		}
-		:global(.g-r .g-c:last-child) {
+		:global(.bbDG:not(.isTable) .g-r .g-c:last-child) {
 			padding-right: 5px;
 		}
 
-		:global(.g-c) {
+		:global(.bbDG:not(.isTable) .g-c) {
 			display: table-cell;
 			padding: 15px 7px;
 		}
 
-		:global(.g-r .g-c) {
+		:global(.bbDG:not(.isTable) .g-r .g-c) {
 			border-bottom: 1px solid var(--border-color-light);
 			vertical-align: top;
 		}
-		:global(.g-h .g-c) {
+		:global(.bbDG:not(.isTable) .g-h .g-c) {
 			padding: 0 9px;
 			height: auto;
 			vertical-align: middle;
 		}
 
-		:global(.g-c.action) {
+		:global(.bbDG:not(.isTable) .g-c.action) {
 			position: absolute;
 			top: 10px;
 			right: 10px;
 		}
+
+		:global(div.mTbl_tgl .g-r .g-c) {
+			flex: 1;
+		}
+		:global(div.mTbl_tgl .g-r .g-c, .mTbl_coli.g-h .g-c) {
+			flex: 1;
+		}
+
+		:global(.mTbl_coli.g-h .g-c, .mc-0 .g-r .g-c) {
+			display: none;
+		}
+		:global(.mc-0.mTbl_coli.g-h .g-c:nth-child(1), .mc-1.mTbl_coli.g-h .g-c:nth-child(2), .mc-2.mTbl_coli.g-h .g-c:nth-child(3), .mc-3.mTbl_coli.g-h .g-c:nth-child(4), .mc-4.mTbl_coli.g-h
+				.g-c:nth-child(5), .mc-5.mTbl_coli.g-h .g-c:nth-child(6), .mc-6.mTbl_coli.g-h .g-c:nth-child(7), .mc-7.mTbl_coli.g-h .g-c:nth-child(8), .mc-8.mTbl_coli.g-h
+				.g-c:nth-child(9), .mc-9.mTbl_coli.g-h .g-c:nth-child(10), .mc-10.mTbl_coli.g-h .g-c:nth-child(11), .mc-11.mTbl_coli.g-h .g-c:nth-child(12)) {
+			display: table-cell;
+		}
 	}
-	:global(div.mobileTable .g-h .g-c, div.mobileTable.mc-0 .g-r .g-c) {
+
+	:global(div.mTbl_tgl .g-h .g-c, div.mTbl_tgl.mc-0 .g-r .g-c) {
 		display: none;
 	}
-	:global(div.mobileTable.mc-0 .g-h .g-c:nth-child(1), div.mobileTable.mc-0 .g-r .g-c:nth-child(1)) {
+	:global(div.mTbl_tgl.mc-0 .g-h .g-c:nth-child(1), div.mTbl_tgl.mc-0 .g-r .g-c:nth-child(1)) {
 		display: table-cell;
 	}
-	:global(div.mobileTable.mc-1 .g-h .g-c:nth-child(2), div.mobileTable.mc-1 .g-r .g-c:nth-child(2)) {
+	:global(div.mTbl_tgl.mc-1 .g-h .g-c:nth-child(2), div.mTbl_tgl.mc-1 .g-r .g-c:nth-child(2)) {
 		display: table-cell;
 	}
-	:global(div.mobileTable.mc-2 .g-h .g-c:nth-child(3), div.mobileTable.mc-2 .g-r .g-c:nth-child(3)) {
+	:global(div.mTbl_tgl.mc-2 .g-h .g-c:nth-child(3), div.mTbl_tgl.mc-2 .g-r .g-c:nth-child(3)) {
 		display: table-cell;
 	}
-	:global(div.mobileTable.mc-3 .g-h .g-c:nth-child(4), div.mobileTable.mc-3 .g-r .g-c:nth-child(4)) {
+	:global(div.mTbl_tgl.mc-3 .g-h .g-c:nth-child(4), div.mTbl_tgl.mc-3 .g-r .g-c:nth-child(4)) {
 		display: table-cell;
 	}
-	:global(div.mobileTable.mc-4 .g-h .g-c:nth-child(5), div.mobileTable.mc-4 .g-r .g-c:nth-child(5)) {
+	:global(div.mTbl_tgl.mc-4 .g-h .g-c:nth-child(5), div.mTbl_tgl.mc-4 .g-r .g-c:nth-child(5)) {
 		display: table-cell;
 	}
-	:global(div.mobileTable.mc-5 .g-h .g-c:nth-child(6), div.mobileTable.mc-5 .g-r .g-c:nth-child(6)) {
+	:global(div.mTbl_tgl.mc-5 .g-h .g-c:nth-child(6), div.mTbl_tgl.mc-5 .g-r .g-c:nth-child(6)) {
 		display: table-cell;
 	}
-	:global(div.mobileTable.mc-6 .g-h .g-c:nth-child(7), div.mobileTable.mc-6 .g-r .g-c:nth-child(7)) {
+	:global(div.mTbl_tgl.mc-6 .g-h .g-c:nth-child(7), div.mTbl_tgl.mc-6 .g-r .g-c:nth-child(7)) {
 		display: table-cell;
 	}
-	:global(div.mobileTable.mc-7 .g-h .g-c:nth-child(8), div.mobileTable.mc-7 .g-r .g-c:nth-child(8)) {
+	:global(div.mTbl_tgl.mc-7 .g-h .g-c:nth-child(8), div.mTbl_tgl.mc-7 .g-r .g-c:nth-child(8)) {
 		display: table-cell;
 	}
-	:global(div.mobileTable.mc-8 .g-h .g-c:nth-child(9), div.mobileTable.mc-8 .g-r .g-c:nth-child(9)) {
+	:global(div.mTbl_tgl.mc-8 .g-h .g-c:nth-child(9), div.mTbl_tgl.mc-8 .g-r .g-c:nth-child(9)) {
 		display: table-cell;
 	}
-	:global(div.mobileTable.mc-9 .g-h .g-c:nth-child(10), div.mobileTable.mc-9 .g-r .g-c:nth-child(10)) {
+	:global(div.mTbl_tgl.mc-9 .g-h .g-c:nth-child(10), div.mTbl_tgl.mc-9 .g-r .g-c:nth-child(10)) {
 		display: table-cell;
 	}
-	:global(div.mobileTable.mc-10 .g-h .g-c:nth-child(11), div.mobileTable.mc-10 .g-r .g-c:nth-child(11)) {
+	:global(div.mTbl_tgl.mc-10 .g-h .g-c:nth-child(11), div.mTbl_tgl.mc-10 .g-r .g-c:nth-child(11)) {
 		display: table-cell;
 	}
-	:global(div.mobileTable.mc-11 .g-h .g-c:nth-child(12), div.mobileTable.mc-11 .g-r .g-c:nth-child(12)) {
+	:global(div.mTbl_tgl.mc-11 .g-h .g-c:nth-child(12), div.mTbl_tgl.mc-11 .g-r .g-c:nth-child(12)) {
 		display: table-cell;
 	}
-	:global(div.mobileTable .g-r:not(.g-r-temp) .g-c:nth-child(1):before) {
+	:global(div.mTbl_tgl .g-r:not(.g-r-temp) .g-c:nth-child(1):before) {
 		content: '';
 		display: inline-block;
 		background: url('/ui/public/content/icons/arrow-down.svg') no-repeat;
@@ -989,7 +1000,7 @@
 		height: 14px;
 		margin-right: 7px;
 	}
-	:global(div.mobileTable .g-r.active:not(.g-r-temp) .g-c:nth-child(1):before) {
+	:global(div.mTbl_tgl .g-r.active:not(.g-r-temp) .g-c:nth-child(1):before) {
 		content: '';
 		display: inline-block;
 		background: url('/ui/public/content/icons/arrow-up.svg') no-repeat;
@@ -998,24 +1009,5 @@
 		height: 14px;
 		margin-right: 7px;
 		/* transform: rotateX(180deg); */
-	}
-
-	@media (max-width: 767px) {
-		:global(div.mobileTable .g-r .g-c) {
-			flex: 1;
-		}
-		:global(div.mobileTable .g-r .g-c, .isCoulmnIndex.g-h .g-c) {
-			flex: 1;
-		}
-
-		:global(.isCoulmnIndex.g-h .g-c, .mc-0 .g-r .g-c) {
-			display: none;
-		}
-		:global(.mc-0.isCoulmnIndex.g-h .g-c:nth-child(1), .mc-1.isCoulmnIndex.g-h .g-c:nth-child(2), .mc-2.isCoulmnIndex.g-h .g-c:nth-child(3), .mc-3.isCoulmnIndex.g-h
-				.g-c:nth-child(4), .mc-4.isCoulmnIndex.g-h .g-c:nth-child(5), .mc-5.isCoulmnIndex.g-h .g-c:nth-child(6), .mc-6.isCoulmnIndex.g-h .g-c:nth-child(7), .mc-7.isCoulmnIndex.g-h
-				.g-c:nth-child(8), .mc-8.isCoulmnIndex.g-h .g-c:nth-child(9), .mc-9.isCoulmnIndex.g-h .g-c:nth-child(10), .mc-10.isCoulmnIndex.g-h .g-c:nth-child(11), .mc-11.isCoulmnIndex.g-h
-				.g-c:nth-child(12)) {
-			display: table-cell;
-		}
 	}
 </style>

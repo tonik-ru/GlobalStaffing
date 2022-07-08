@@ -139,54 +139,48 @@
 		{#if $DashboardInterface.getNFTLocationHeatmap.response}
 			{#each $DashboardInterface.getNFTLocationHeatmap.response as pod}
 				<h5>Pod {pod.name}</h5>
-				{#each pod.data as isle, i}
-					<div class="mb-5">
-						<span class="db t-6 fs110 mb-2">Aisle {isle.name}</span>
-						<DataGrid
-							wattumPage={true}
-							className="w_dsb_podtbl"
-							componentClass="tlf dt"
-							allowHorizontalScroll
-							dynamicHeaders={Array(isle.binPerShelfCount > 21 ? isle.binPerShelfCount + 1 : 22)
-								.fill(isle.binPerShelfCount > 21 ? isle.binPerShelfCount + 1 : 22)
-								.map((i, index) => (i = { text: index == 0 ? '' : String(isle.allBinNames[index - 1] ? isle.allBinNames[index - 1] : '') }))}
-							thClass="text-center p0">
-							{#each Array(isle.shelfCount) as shelf, si}
-								<!-- <div class="g-r p0" style="width:calc(100% / 28)"> -->
-								<div class="dt g-r p0" style="table-layout: fixed;display: table; width: 100%;">
-									<div
-										class="g-c  p0 text-center align-vm"
-										style="height:40px; background: var(--table-th-bg);color: var(--table-th-text-color); width:50px"
-										data-tip="Shelf {si + 1}">
-										{isle.allShelfNames[si]}
-									</div>
-									{#each Array(isle.binPerShelfCount > 21 ? isle.binPerShelfCount : 21) as bin, bi}
-										{#if isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]]}
-											<div
-												data-tip="Address {isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].address}"
-												class="g-c fs80 bl-1 p-1 text-center align-vm overflow-h"
-												style="width:50px; {isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].empty
-													? ''
-													: `background-color:${gridStatusColors(isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].level)}`}">
-												{#if !isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].empty}
-													{isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].value}
-												{/if}
-											</div>
-										{:else}
-											<!-- <div class="g-c text-center align-vm bl-1 p-1" style="width:calc(100% / 28)" /> -->
-											<div class="g-c text-center align-vm bl-1 p-1" style="width:50px" />
-										{/if}
-									{/each}
 
-									<!-- {#each Array(isle.binPerShelfCount > 21 ? isle.binPerShelfCount + 1 : 22) as bin, bi}
+				{#each pod.data as isle, i}
+					<span class="db t-6 fs110 mb-2">Aisle {isle.name}</span>
+					<DataGrid
+						mobileFlex={false}
+						className="w_dsb_podtbl"
+						componentClass="tlf"
+						allowHorizontalScroll
+						dynamicHeaders={Array(isle.binPerShelfCount > 21 ? isle.binPerShelfCount + 1 : 22)
+							.fill(isle.binPerShelfCount > 21 ? isle.binPerShelfCount + 1 : 22)
+							.map((i, index) => (i = { text: index == 0 ? '' : String(isle.allBinNames[index - 1] ? isle.allBinNames[index - 1] : '') }))}
+						thClass="text-center p0">
+						{#each Array(isle.shelfCount) as shelf, si}
+							<div class="g-r p0">
+								<div class="g-c  p0 text-center align-vm" style="height:40px; background: var(--table-th-bg);color: var(--table-th-text-color);" data-tip="Shelf {si + 1}">
+									{isle.allShelfNames[si]}
+								</div>
+								{#each Array(isle.binPerShelfCount > 21 ? isle.binPerShelfCount : 21) as bin, bi}
+									{#if isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]]}
+										<div
+											data-tip="Address {isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].address}"
+											class="g-c fs80 bl-1 p-1 text-center align-vm overflow-h"
+											style={isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].empty
+												? ''
+												: `background-color:${gridStatusColors(isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].level)}`}>
+											{#if !isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].empty}
+												{isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].value}
+											{/if}
+										</div>
+									{:else}
+										<div class="g-c text-center align-vm bl-1 p-1" />
+									{/if}
+								{/each}
+
+								<!-- {#each Array(isle.binPerShelfCount > 21 ? isle.binPerShelfCount + 1 : 22) as bin, bi}
 										{#if bi + 1 >= isle.binStart}
 											<div class="g-c text-center align-vm bl-1 p-1" style="width:calc(100% / 28)" />
 										{/if}
 									{/each} -->
-								</div>
-							{/each}
-						</DataGrid>
-					</div>
+							</div>
+						{/each}
+					</DataGrid>
 				{/each}
 
 				<!-- {#each podGroup.data as pod, i}
@@ -228,5 +222,11 @@
 <style>
 	:global(.w_dsb_podtbl .g-h > .g-c) {
 		width: 50px;
+	}
+
+	@media (max-width: 767px) {
+		:global(.w_dsb_podtbl .g-h > .g-c) {
+			width: 40px;
+		}
 	}
 </style>

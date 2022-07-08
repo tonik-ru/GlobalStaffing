@@ -151,7 +151,7 @@
 	{/if}
 
 	{#if mobileTabStyle == 'normal'}
-		<div class="bbTabs ns wd100 slider {className}" class:sub>
+		<div class="bbTabs ns w100 slider full {className}" class:sub>
 			{#if tabs.length}
 				{#each tabs as tab}
 					{#if tab}
