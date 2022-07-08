@@ -461,7 +461,6 @@
 				if (clone_gc[i] && typeof clone_gc[i] == 'object' && o_gc[i]) {
 					clone_gc[i].style.width = o_gc[i].offsetWidth + 'px';
 					clone_gc[i].style.minWidth = o_gc[i].offsetWidth + 'px';
-					// clone_gc[i].className += ' pt10';
 				}
 			}
 
@@ -501,8 +500,7 @@
 		}
 	};
 
-	let touchstartX = 0,
-		touchendX = 0,
+	let touchendX = 0,
 		touchDirection = '';
 
 	const handleTouch = (e) => {
@@ -517,7 +515,9 @@
 			touchendX = e.changedTouches[0].screenX;
 		}, 10);
 
-		ref.scrollLeft = touchDirection && touchScroll[touchDirection](ref.scrollLeft, 5);
+		if (touchDirection && cloneHdr) {
+			cloneHdr.scrollLeft = refInner.scrollLeft;
+		}
 	};
 
 	const handleTableClick = (event) => {
@@ -560,7 +560,7 @@
 	};
 </script>
 
-<svelte:window on:resize={resetWindow} on:scroll={windowScroll} on:touchend={() => (touchendX = 0)} on:touchmove={handleTouch} on:touchstart={(e) => (touchstartX = e.changedTouches[0].screenX)} />
+<svelte:window on:resize={resetWindow} on:scroll={windowScroll} on:touchend={() => (touchendX = 0)} />
 
 <div
 	{id}
@@ -596,7 +596,7 @@
 			<slot name="additionalToolbar" />
 		</div>
 	{/if}
-	<div class={allowHorizontalScroll ? `${$device.mobile ? 'overflow-s' : 'overflow-x-h'}` : ''} bind:this={refInner}>
+	<div class={allowHorizontalScroll ? `${$device.mobile ? 'overflow-s' : 'overflow-x-h'}` : ''} bind:this={refInner} on:touchmove={handleTouch}>
 		<div class="dataGrid {componentClass}" bind:this={gridRows} class:flex class:layout_columns={col}>
 			{#if dynamicHeaders.length}
 				<div
@@ -649,7 +649,7 @@
 		</div>
 	</div>
 
-	{#if allowHorizontalScroll && !$device.mobile && !mobileFlex}
+	{#if allowHorizontalScroll && !$device.mobile}
 		<div bind:this={refScoller} class="scrollable-content" class:floatScroll on:scroll={() => handleScroll()} style="width: {scrollParentWidth}px;">
 			<div class="dib height-1" style="width: {scrollDivWidth}px;" />
 		</div>
