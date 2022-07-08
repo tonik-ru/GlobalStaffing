@@ -130,7 +130,7 @@ Public Class restTransactions
         Dim errors As New List(Of DataItem)
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim output As New SaveInvoiceResult
-
+        Dim totalFiat = Invoice.items.Sum(Function(x) x.price * x.qty)
         If Invoice.status = eStatus.NewAdded Then
             Invoice.id = -1
         End If
@@ -142,7 +142,7 @@ Public Class restTransactions
                 Dim badItems = Invoice.items.Where(Function(x) x.qty = 0 Or x.item.Trim = "")
                 If badItems.Count > 0 Then
                     errors.Add(New DataItem With {.ID = "critical", .Value = badItems.Count & " item(s) are not valid"})
-                ElseIf Invoice.items.Sum(Function(x) x.price * x.qty) = 0 Then
+                ElseIf totalFiat = 0 Then
                     errors.Add(New DataItem With {.ID = "critical", .Value = "Invoice Total must be greater than 0"})
                 End If
             End If
@@ -176,9 +176,11 @@ Public Class restTransactions
         End If
 
         If errors.Count = 0 Then
+            Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+
             If Invoice.status = eStatus.Deleted Then
                 params.Add(New SqlParameter("@id", Invoice.id))
-                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
                 params.Add(New SqlParameter("@deleteItems", 1))
                 Dim DT = DB.ExecuteDT(CN, "spSaveInvoice", params.ToArray)
             ElseIf Invoice.status <> eStatus.Invalid AndAlso Invoice.status <> eStatus.Existing Then
@@ -244,8 +246,10 @@ Public Class restTransactions
             End If
 
             If ForcePayment IsNot Nothing AndAlso ForcePayment.clientWallet <> "" Then
-                Dim totalFiat = Invoice.Total
-                Dim W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(Invoice.toAccountID)
+                If ForcePayment.clientProfileID = 0 Then
+                    ForcePayment.clientProfileID = GetProfile(ForcePayment.customerID, "Generic", ForcePayment.clientCoin, ForcePayment.clientNetwork, ActiveCustomer.company, ActiveCustomer.address1, ActiveCustomer.address2, ActiveCustomer.city, ActiveCustomer.state, ActiveCustomer.zip, ActiveCustomer.country).ID
+                End If
+                Dim W = ActiveCustomer.Accounts.FindAccount(Invoice.toAccountID)
                 params.Clear()
                 params.Add(New SqlParameter("@id", -1))
                 params.Add(New SqlParameter("@customerID", ForcePayment.customerID))
@@ -2062,4 +2066,68 @@ Public Class restTransactions
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
+
+    Friend Shared Function GetProfile(CustomerID As Integer, Name As String, coinCode As String, network As String, company As String, address1 As String, address2 As String, city As String, state As String, zip As String, country As String) As DestinationProfile
+        Dim DT As DataTable = SessionBasket.ProfilesForCustomerAsync(CustomerID).GetAwaiter.GetResult.Tables(0)
+        Dim rows As DataRow() = DT.Select("name = '" & Name & "'")
+
+        If rows.Count > 0 Then
+            Return New DestinationProfile(rows(0))
+        Else
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+            Dim privateAddressID As Integer = 0
+            Dim params As List(Of SqlParameter)
+
+            rows = SessionBasket.Addresses(CustomerID).Select("type=1 and name = '" & Name & "'")
+            If rows.Count > 0 Then
+                privateAddressID = rows(0)("id")
+            Else
+                params = New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@customerID", CustomerID))
+                params.Add(New SqlParameter("@company", company))
+                params.Add(New SqlParameter("@address1", address1))
+                params.Add(New SqlParameter("@address2", address2))
+                params.Add(New SqlParameter("@city", city))
+                params.Add(New SqlParameter("@state", state))
+                params.Add(New SqlParameter("@zip", zip))
+                params.Add(New SqlParameter("@country", country))
+                params.Add(New SqlParameter("@name", Name))
+                params.Add(New SqlParameter("@emailAddress", ""))
+                params.Add(New SqlParameter("@phone", ""))
+                params.Add(New SqlParameter("@type", 1))
+                params.Add(New SqlParameter("@accountingVendor", ""))
+                params.Add(New SqlParameter("@accountingCategory", ""))
+                params.Add(New SqlParameter("@createBy", DBNull.Value))
+
+                DT = DB.ExecuteDT(CN, "spSaveAddress", params.ToArray)
+                privateAddressID = DT.Rows(0).Item("id")
+
+                SessionBasket.Addresses(CustomerID) = Nothing
+            End If
+
+            params = New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", -1))
+            params.Add(New SqlParameter("@customerID", CustomerID))
+            params.Add(New SqlParameter("@createBy", DBNull.Value))
+            params.Add(New SqlParameter("@name", Name))
+            params.Add(New SqlParameter("@description", ""))
+            params.Add(New SqlParameter("@AddressID", privateAddressID))
+            params.Add(New SqlParameter("@Type", eDestinationProfileType.Wallet))
+            params.Add(New SqlParameter("@destinationWallet", ""))
+            params.Add(New SqlParameter("@toCoinCode", coinCode))
+            params.Add(New SqlParameter("@preferredNetwork", network))
+            params.Add(New SqlParameter("@AnonymousType", 0))
+            params.Add(New SqlParameter("@versionStamp", DBNull.Value))
+
+            DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
+            Dim ID As Integer = DT.Rows(0).Item("id")
+
+            SessionBasket.ResetProfilesForCustomer(CustomerID)
+            rows = SessionBasket.ProfilesForCustomerAsync(CustomerID).GetAwaiter.GetResult.Tables(0).Select("id=" & ID)
+            Return New DestinationProfile(rows(0))
+        End If
+    End Function
+
 End Class
