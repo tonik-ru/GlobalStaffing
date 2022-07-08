@@ -13,16 +13,6 @@
 
 	const invoices = new Invoices();
 
-	// let modalOpen = false;
-	// let modalComponent;
-
-	let passAction = undefined;
-
-	$: if (passAction != undefined) {
-		if (passAction == 'reload') invoices.loadInvoices();
-		passAction = undefined;
-	}
-
 	onMount(async () => {
 		invoices.loadInvoices();
 	});
@@ -169,7 +159,7 @@
 			<MissingData title="No Invoices" text="Add your first invoice." buttonText="New Invoice" onClick={() => invoices.loadInvoice()} />
 		{/if}
 	{:else}
-		<svelte:component this={Invoice} bind:passAction />
+		<svelte:component this={Invoice} />
 	{/if}
 
 	{#if $InvoicesInterface.objects.modal && $InvoicesInterface.objects.modal.modalOpen && $InvoicesInterface.objects.paymentMethods}

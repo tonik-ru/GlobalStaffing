@@ -164,11 +164,6 @@
 	<InvoicePay bind:open={$InvoicesInterface.modal.modalOpen} invoice={$InvoicesInterface.modal.invoice} availableAssets={$InvoicesInterface.modal.payment} {coreInvoices} />
 {/if}
 
-<!-- data={passData}
-        bind:passAction={passAction}
-        on:newRecipient={()=>addNewRecipient()}
-        on:save={()=>reloadRecipients()}
-        on:close={typeof modalCloseEvent == "function" ? ()=>modalCloseEvent() : undefined} -->
 <style>
 	:global(.invoiceQR_sm img) {
 		max-width: 50px;

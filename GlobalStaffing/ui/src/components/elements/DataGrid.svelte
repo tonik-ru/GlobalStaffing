@@ -594,7 +594,7 @@
 			<slot name="additionalToolbar" />
 		</div>
 	{/if}
-	<div class={!$device.mobile || ($device.mobile && !mobileFlex) ? 'overflow-x-h' : 'overflow-s'} bind:this={refInner}>
+	<div class={allowHorizontalScroll ? `${$device.mobile ? 'overflow-s' : 'overflow-x-h'}` : ''} bind:this={refInner}>
 		<div class="dataGrid {componentClass}" bind:this={gridRows} class:flex class:layout_columns={col}>
 			{#if dynamicHeaders.length}
 				<div

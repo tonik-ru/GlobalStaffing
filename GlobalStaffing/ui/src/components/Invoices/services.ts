@@ -39,6 +39,7 @@ const InvoicesMethods = {
         passData: null,
         selectedClient: null,
         recipient: null,
+        recipientMapping: null,
     },
     modal: {
         modalOpen: false,
@@ -58,6 +59,37 @@ const InvoicesMethods = {
 export const InvoicesInterface = writable(clone(InvoicesMethods));
 
 export class Invoices {
+
+    saveInvoice = async () => {
+        const _InvoicesInterface = get(InvoicesInterface);
+
+        let fpObj = {}
+        if (_InvoicesInterface.data.workingData && _InvoicesInterface.data.recipient && _InvoicesInterface.data.workingData.paymentMapping.length) {
+            fpObj = _InvoicesInterface.data.workingData.paymentMapping.find(i => i.receipientID === _InvoicesInterface.data.recipient.id);
+            fpObj["clientNote"] = "Test"
+        }
+        let passObjWorking = {
+            invoice: _InvoicesInterface.data.workingData['invoices'][0],
+            forcePayment: fpObj
+        }
+
+        let passObjInitial = {
+            invoice: _InvoicesInterface.data.initialData['invoices'][0]
+        }
+
+        const response = await fetch.SAVEJSON("transactionsSaveInvoiceV2", passObjWorking, passObjInitial);
+        if (response.ok) {
+            //`Invoice ${$InvoicesInterface.states.invoiceID > -1 ? 'Updated' : 'Created'} Successfully.`
+            modal.modalType = 'Success';
+			modal.modalOpen = true;
+            modal.modalTitle = `Invoice ${_InvoicesInterface.states.invoiceID > -1 ? 'Updated' : 'Created'} Successfully.`
+            modal.modalOnClose = async () => {
+                await this.closeInvoice();
+                await this.loadInvoices();
+            }
+			modal.create();
+        }
+    }
 
     invoiceInitiatedWarning = async (agreeFunction : any) => {
 			modal.modalTitle = 'Invoice already initiated!';
@@ -279,7 +311,7 @@ export class Invoices {
         return undefined;
     }
 
-    closeInvoice = () => {
+    closeInvoice = async () => {
         let _InvoicesInterface = get(InvoicesInterface);
         _InvoicesInterface.states.editInvoice = false;
         _InvoicesInterface.states.warnEditAwaitPayment = false;

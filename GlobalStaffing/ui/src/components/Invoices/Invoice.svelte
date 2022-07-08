@@ -7,8 +7,6 @@
 	import { Invoices, Recipient, InvoicesInterface, itemsTotal } from './services';
 	import { onMount } from 'svelte';
 
-	export let passAction = null;
-
 	let recipient = null;
 	let modalComponent;
 	let modalOpen = false;
@@ -49,19 +47,6 @@
 			} else {
 				passData = '';
 			}
-		});
-	};
-
-	const invoiceSaved = (event) => {
-		import('./InvoiceSaveConfirm.svelte').then((component) => {
-			modalComponent = component.default;
-			modalOpen = true;
-			passData = event.detail.detail;
-			modalCloseEvent = () => {
-				//active = false;
-				coreInvoices.closeInvoice();
-				passAction = 'reload';
-			};
 		});
 	};
 
@@ -246,13 +231,14 @@
 		</div> -->
 
 		<div class="d-flex gap-2 mt-3">
-			<Button
+			<!-- <Button
 				size="lg"
 				text="Save Invoice"
 				validate="invoice"
 				postURL={'transactionsSaveInvoiceV2'}
 				postJSON={[$InvoicesInterface.data.workingData['invoices'][0], $InvoicesInterface.data.initialData['invoices'][0]]}
-				on:submit={invoiceSaved} />
+				on:submit={invoiceSaved} /> -->
+			<Button size="lg" text="Save Invoice" validate="invoice" on:submit={() => coreInvoices.saveInvoice()} />
 			<Button size="lg" kind="default" text={_.GetLabel('cancel')} onClick={() => coreInvoices.closeInvoice()} />
 		</div>
 
@@ -261,7 +247,6 @@
 				this={modalComponent}
 				bind:open={modalOpen}
 				data={passData}
-				bind:passAction
 				on:newRecipient={() => addNewRecipient()}
 				on:save={() => coreRecipient.reloadRecipients($InvoicesInterface.states.invoiceID)}
 				on:close={typeof modalCloseEvent == 'function' ? () => modalCloseEvent() : undefined} />
