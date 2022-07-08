@@ -8,6 +8,7 @@ namespace SCE.ViaBtc.Common.Models
         public int ViaBtcId { get; set; }
         public decimal? NftPendingBalance { get; set; }
         public string NftWallet { get; set; }
+        public string NftWithdrawalSetting { get; set; }
         public string AccountName { get; set; }
         public string BtcWithdrawalWallet { get; set; }
         public string BtcWithdrawalSetting { get; set; }

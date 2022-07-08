@@ -1,19 +1,30 @@
 ﻿Imports System.Data.SqlClient
+Imports System.Text.RegularExpressions
 Imports GlobalStaffing
 Imports SCE.ViaBtc.Common.Models
 Imports SCE.ViaBtc.Common.Models.ViaBtc
 Imports SCE.ViaBtc.Common.Services
 
 Public Class ViaBtc
+
+    Private _accountDetails As List(Of ViaBtcBBASubAccountDetails)
+
     Private Async Function Button1_ClickAsync(sender As Object, e As EventArgs) As Task Handles Button1.Click
         Try
             Dim cn = New SqlConnection(System.Configuration.ConfigurationManager.ConnectionStrings("db").ConnectionString)
-
-            Dim viaBtcToken = "token"
+            'BuildTestData()
+            'Return
+            Dim viaBtcToken = "0b076f3e45bb9ab4e6581beb4c7953b0"
             Dim sql = "spgetnft"
             Dim ds = Await DB.ExecuteDSAsyncV2(cn, sql)
-            Dim accountsDetails = ds.Tables(0).Select().Select(Function(x) New ViaBtcBBASubAccountDetails With
-                                                                   {.NftId = x.Field(Of Integer)("Id"), .NftWallet = x.Field(Of String)("bankID"), .NftPendingBalance = x.Field(Of Decimal?)("pendingBalance")}).ToList()
+            _accountDetails = ds.Tables(0).Select().Select(Function(x) New ViaBtcBBASubAccountDetails With
+                                                                   {.NftId = x.Field(Of Integer)("Id"),
+                                                                   .NftWallet = x.Field(Of String)("bankID"),
+                                                                   .NftPendingBalance = x.Field(Of Decimal?)("pendingBalance"),
+                                                                   .NftWithdrawalSetting = If(x.Field(Of String)("harvestData") IsNot Nothing,
+                                                                                Regex.Match(x.Field(Of String)("harvestData"), "<minimalPaymentAmount>(.+?)<\/minimalPaymentAmount>")?.Groups(1).Value,
+                                                                                Nothing)
+                                                                   }).ToList()
 
             Dim viaBtcClient = New ViaBtcClient(viaBtcToken)
             Dim users = GetViaBtcUsers(viaBtcClient)
@@ -21,7 +32,7 @@ Public Class ViaBtc
             For Each user As AccountInfo In users
                 Dim onlyNumbers = New String(user.account.Where(Function(c) Char.IsDigit(c)).ToArray())
 
-                Dim account = accountsDetails.Find(Function(x) x.NftId.ToString() = onlyNumbers)
+                Dim account = _accountDetails.Find(Function(x) x.NftId.ToString() = onlyNumbers)
                 If account Is Nothing Then
                     Continue For
                 End If
@@ -44,10 +55,10 @@ Public Class ViaBtc
                     account.LastWithdrawalAmount = history.amount
                 End If
 
-                accountsDetails.Add(account)
+                _accountDetails.Add(account)
             Next
 
-            DataGridView1.DataSource = GetResultsTable(accountsDetails)
+            DataGridView1.DataSource = GetResultsTable(_accountDetails)
             DataGridView1.AutoResizeColumns()
         Catch ex As Exception
             MessageBox.Show(ex.ToString())
@@ -55,12 +66,57 @@ Public Class ViaBtc
 
     End Function
 
+    Private Sub BuildTestData()
+        _accountDetails = New List(Of ViaBtcBBASubAccountDetails)
+
+        _accountDetails.Add(New ViaBtcBBASubAccountDetails With {.NftId = 1, .NftWallet = "0x78D6c2363629e0fd8C9c53c32bD441B54E15666"})
+        _accountDetails.Add(New ViaBtcBBASubAccountDetails With {.NftId = 7, .NftWallet = "1LZCNPTQsgFjfdwCUyAo2AQHqf8Uv25sFt", .BtcWithdrawalWallet = "13MULuveo1BY3KH6q82J3DztZ4NESikKpC", .NftWithdrawalSetting = "0.01", .BtcWithdrawalSetting = "0.01", .LastWithdrawalDate = Now, .NftPendingBalance = 0.01361134})
+        _accountDetails.Add(New ViaBtcBBASubAccountDetails With {.NftId = 11, .NftWallet = "13MULuveo1BY3KH6q82J3DztZ4NESikKpC", .BtcWithdrawalWallet = "13MULuveo1BY3KH6q82J3DztZ4NESikKpC", .NftWithdrawalSetting = "0.01", .BtcWithdrawalSetting = "0.01", .LastWithdrawalDate = Now.AddDays(-2), .NftPendingBalance = 0.03154845
+        })
+        _accountDetails.Add(New ViaBtcBBASubAccountDetails With {.NftId = 12, .NftWallet = "1a4SE9nRbwjgoj5ifQHBkN5W46pwkRGyF", .BtcWithdrawalWallet = "1a4SE9nRbwjgoj5ifQHBkN5W46pwkRGyF", .NftWithdrawalSetting = "0.001", .BtcWithdrawalSetting = "0.01", .LastWithdrawalDate = Now, .NftPendingBalance = 0.0140668})
+        _accountDetails.Add(New ViaBtcBBASubAccountDetails With {.NftId = 15, .NftWallet = "0x78D6c2363629e0fd8C9c53c32bD51669B54E15555"})
+
+        DataGridView1.DataSource = GetResultsTable(_accountDetails)
+        DataGridView1.AutoResizeColumns()
+    End Sub
+
+    Private Sub ButtonWalltesMissmatch_Click(sender As Object, e As EventArgs) Handles ButtonWalltesMissmatch.Click
+        If _accountDetails Is Nothing OrElse Not _accountDetails.Any() Then Return
+
+        DataGridView1.DataSource = GetResultsTable(_accountDetails.Where(Function(x) x.BtcWithdrawalWallet <> x.NftWallet).ToList())
+        DataGridView1.AutoResizeColumns()
+    End Sub
+
+    Private Sub ButtonBalanceMoreThanSettings_Click(sender As Object, e As EventArgs) Handles ButtonBalanceMoreThanSettings.Click
+        If _accountDetails Is Nothing OrElse Not _accountDetails.Any() Then Return
+
+        DataGridView1.DataSource = GetResultsTable(_accountDetails.Where(Function(x) (x.NftPendingBalance Is Nothing AndAlso x.BtcWithdrawalSetting IsNot Nothing) OrElse
+                                                                             (x.NftPendingBalance IsNot Nothing AndAlso Decimal.Parse(x.NftPendingBalance) > Decimal.Parse(x.BtcWithdrawalSetting) AndAlso (Now - x.LastWithdrawalDate).TotalHours > 24)
+                                                                         ).ToList())
+        DataGridView1.AutoResizeColumns()
+    End Sub
+
+    Private Sub ButtonWithdrawSettingsMismatch_Click(sender As Object, e As EventArgs) Handles ButtonWithdrawSettingsMismatch.Click
+        If _accountDetails Is Nothing OrElse Not _accountDetails.Any() Then Return
+
+        DataGridView1.DataSource = GetResultsTable(_accountDetails.Where(Function(x) x.NftWithdrawalSetting <> x.BtcWithdrawalSetting).ToList())
+        DataGridView1.AutoResizeColumns()
+    End Sub
+
+    Private Sub ButtonOriginalData_Click(sender As Object, e As EventArgs) Handles ButtonOriginalData.Click
+        If _accountDetails Is Nothing OrElse Not _accountDetails.Any() Then Return
+
+        DataGridView1.DataSource = GetResultsTable(_accountDetails)
+        DataGridView1.AutoResizeColumns()
+    End Sub
+
     Private Function GetResultsTable(accounts As List(Of ViaBtcBBASubAccountDetails)) As DataTable
         Dim table = New DataTable()
         table.Columns.Add("NftId")
         table.Columns.Add("ViaBtcId")
         table.Columns.Add("ViaBtcAccountName")
         table.Columns.Add("NftBalance")
+        table.Columns.Add("NftWithdrawalSetting")
         table.Columns.Add("NftWallet")
         table.Columns.Add("ViaBtcWithdrawalSetting")
         table.Columns.Add("ViaBtcWithdrawalWallet")
@@ -72,6 +128,7 @@ Public Class ViaBtc
             dr("ViaBtcId") = account.ViaBtcId
             dr("ViaBtcAccountName") = account.AccountName
             dr("NftBalance") = account.NftPendingBalance
+            dr("NftWithdrawalSetting") = account.NftWithdrawalSetting
             dr("NftWallet") = account.NftWallet
             dr("ViaBtcWithdrawalSetting") = account.BtcWithdrawalSetting
             dr("ViaBtcWithdrawalWallet") = account.BtcWithdrawalWallet
