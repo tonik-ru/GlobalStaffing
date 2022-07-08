@@ -15,10 +15,11 @@
 
 	export let className = '',
 		label = '',
-		required,
+		required = false,
 		phoneCode = '',
+		phoneCountry = '',
 		phoneNumber = '',
-		selectedValue = '',
+		fullNumber = '',
 		size = 'lg',
 		codePlaceholder = 'Code',
 		placeholder = 'Phone Number',
@@ -28,7 +29,7 @@
 	let countries;
 	onMount(async () => {
 		countries = await getCountries();
-		if (phoneCode && !selectedValue) selectedValue = phoneCode;
+		parseFullNumber();
 	});
 
 	const focusInput = (selectedValue) => {
@@ -36,6 +37,8 @@
 
 		let ddIn = document.querySelector<HTMLInputElement>('.phDDIn');
 		if (ddIn) ddIn.focus();
+
+		combineNumer();
 	};
 
 	let tmr;
@@ -47,7 +50,23 @@
 			} else if (phoneNumber.startsWith('+')) {
 				phoneNumber = '';
 			}
+			combineNumer();
 		}, 100);
+	};
+
+	const combineNumer = () => {
+		fullNumber = '+' + phoneCode + phoneNumber;
+	};
+
+	const parseFullNumber = () => {
+		if (fullNumber && !phoneNumber) {
+			let match: any = fullNumber.matchAll(Regex.phoneFullSplit());
+			let matchArr = [...match];
+			if (matchArr[0][1]) {
+				phoneCode = fullNumber.split(matchArr[0][1])[0];
+				phoneNumber = fullNumber.split(matchArr[0][1])[1];
+			}
+		}
 	};
 </script>
 
@@ -69,10 +88,10 @@
 				flags
 				codes
 				minimal
-				itemsConstructor="text:name,value:code"
-				bind:selectedValue
+				itemsConstructor="text:name,value:code,value2:phoneCode"
+				bind:selectedValue={phoneCountry}
 				bind:selectedValue2={phoneCode}
-				on:select={() => focusInput(selectedValue)} />
+				on:select={() => focusInput(phoneCode)} />
 		{/if}
 		<Input
 			{disabled}

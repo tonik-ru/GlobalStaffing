@@ -57,6 +57,7 @@
 	export let icon = '';
 	export let iconSize: number = 18;
 	export let iconClass = '';
+	export let destroyCleanupValue: any = -999;
 
 	let acResults = [];
 	let acTextKey = 'text';
@@ -328,6 +329,10 @@
 	}
 
 	onDestroy(() => {
+		if (destroyCleanupValue !== -999) {
+			value = destroyCleanupValue;
+			valueUnmasked = destroyCleanupValue;
+		}
 		//value = "";
 		//if (tinyDatePicker!=null) tinyDatePicker.destroy();
 	});

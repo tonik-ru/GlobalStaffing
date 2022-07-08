@@ -133,7 +133,8 @@
 		height: 12px;
 		min-width: 12px;
 	}
-	.button-sm {
+	.button-sm,
+	:global(.btn > svg.sm) {
 		width: auto;
 		max-width: 15px;
 		height: 15px;

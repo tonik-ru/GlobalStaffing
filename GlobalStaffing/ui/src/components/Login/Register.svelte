@@ -132,7 +132,7 @@
 				<Input className="w100 mb-3" size="lg" type="email" label={_.GetLabel('Email Address')} required bind:value={core.email} />
 				<Input className="w100 mb-3" size="lg" label={_.GetLabel('First Name')} required bind:value={core.fName} />
 				<Input className="w100 mb-3" size="lg" label={_.GetLabel('Last Name')} required bind:value={core.lName} />
-				<Phone className="w100 mb-3" size="lg" label={_.GetLabel('Mobile Phone')} required bind:phoneNumber={core.phoneN} bind:phoneCode={core.phoneC} bind:selectedValue={core.countryCode} />
+				<Phone className="w100 mb-3" size="lg" label={_.GetLabel('Mobile Phone')} required bind:phoneNumber={core.phoneN} bind:phoneCode={core.phoneC} bind:phoneCountry={core.countryCode} />
 				<Input className="w100 mb-3" size="lg" label={_.GetLabel('Username')} rejectPattern={Regex.Email()} required bind:value={core.userName} />
 				<Input className="w100 mb-3" size="lg" type="password" label={_.GetLabel('Password')} required bind:value={core.pass} />
 				<Input className="w100 mb-3" size="lg" type="password-confirm" label={_.GetLabel('pConfirmPass')} required bind:value={core.passConfirm} />

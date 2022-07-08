@@ -93,6 +93,8 @@
 	export let addonTitleClass = '';
 	export let addonParentClass = ''; // set class name for
 
+	export let destroyCleanupValue: any = -999;
+
 	/* variables used in items/options loop */
 	let itemTextKey = 'text';
 	let itemValueKey = 'value';
@@ -190,14 +192,16 @@
 
 		if (cityInputID) cityInputID.value = placesData.address.city;
 
-		address_input.dispatchEvent(change);
-		setTimeout(() => {
-			let pc: any = document.querySelector('.pac-container');
-			address_input.blur();
-			if (pc) pc.classList.add('dn-i');
-		}, 10);
-		postcodeInputID.dispatchEvent(change);
-		cityInputID.dispatchEvent(change);
+		if (address_input) {
+			address_input.dispatchEvent(change);
+			setTimeout(() => {
+				let pc: any = document.querySelector('.pac-container');
+				address_input.blur();
+				if (pc) pc.classList.add('dn-i');
+			}, 10);
+			postcodeInputID.dispatchEvent(change);
+			cityInputID.dispatchEvent(change);
+		}
 	};
 
 	const processForceDefault = () => {
@@ -699,6 +703,13 @@
 	onDestroy(() => {
 		// RESEARCH IF THIS SHOULD EXIST OR NOT?
 		sharedItemsObj = [];
+		if (destroyCleanupValue !== -999) {
+			selectedValue = destroyCleanupValue;
+			selectedValue2 = destroyCleanupValue;
+			selectedValue3 = destroyCleanupValue;
+			selectedValue4 = destroyCleanupValue;
+			selectedValueArray = [];
+		}
 		// selectedValue = "";
 		// selectedValue2 = "";
 	});

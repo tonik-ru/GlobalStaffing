@@ -35,6 +35,7 @@ const PaymentsMethods = {
         amountFormat: undefined,
         allowDust: false,
         newRecipient: false,
+        editRecipient: false,
         newRecipientBank: false,
         newRecipientAccounting: false,
         ignoreRecipient:false, // one-time payment
@@ -327,6 +328,16 @@ export class Payments {
                                 updateStore.object = "name";
                                 updateStore.value = _PaymentsInterface.recipient.name
                                 updateStore.update();
+                            } else if (_PaymentsInterface.ui.editRecipient) {
+                                let recipientData = _PaymentsInterface.recipient.data.recipients[0];
+                                _PaymentsInterface.ui.newProfile = false;
+                                _PaymentsInterface.ui.newRecipient = true;
+                                _PaymentsInterface.ui.newRecipientBank = recipientData && recipientData.bankAccountNum ? true : false;
+                                _PaymentsInterface.ui.newRecipientAccounting = recipientData && recipientData.categoryID ? true : false;
+                                recipientData.status = 3; // update status
+                                updateStore.store = NewRecipient;
+                                updateStore.value = recipientData
+                                updateStore.update();
                             }
                         }
 
@@ -340,13 +351,14 @@ export class Payments {
                                 proceed = false;
                             }
                         } else {
-                            if (_PaymentsInterface.ui.newRecipient) {
+                            if (_PaymentsInterface.ui.newRecipient || _PaymentsInterface.ui.editRecipient) {
                                 let saveRecipient = await this.recipientSave();
                                 if (saveRecipient === undefined) { 
                                     proceed = false;
                                 } else {
                                     _PaymentsInterface.ui.newProfile = true;
                                     _PaymentsInterface.ui.newRecipient = false;
+                                    _PaymentsInterface.ui.editRecipient = false;
                                     keepStep = true;
                                 }
                             } else if (_PaymentsInterface.ui.newProfile) {
@@ -425,6 +437,7 @@ export class Payments {
                         _PaymentsInterface.ui.newProfileAdvanced = false;
                         _PaymentsInterface.ui.profileAvailableNetworks = [];
                         _PaymentsInterface.ui.newRecipient = false;
+                        _PaymentsInterface.ui.editRecipient = false;
                         _PaymentsInterface.ui.newRecipientBank = false;
                         _PaymentsInterface.ui.newRecipientAccounting = false;
                         _PaymentsInterface.ui.ignoreRecipient = false;
@@ -801,6 +814,14 @@ export class Payments {
             multiUpdateStore.update();
         }
         return res;
+    }
+
+    recipientEdit = async (id) => {
+        updateStore.store = PaymentsInterface;
+        updateStore.object = "ui.editRecipient";
+        updateStore.value = true;
+        updateStore.update();
+        await this.navigate(true);
     }
 
     profilesGet = async (passObj?) => {
