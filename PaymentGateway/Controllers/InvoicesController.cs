@@ -97,7 +97,7 @@ namespace PaymentGateway.Controllers
                 req.Invoice.publicInvoiceID = invoice.publicInvoiceID;
                 req.Invoice.publicURL = invoice.publicURL;
 
-                var saveInvRes = GS.restTransactions.SaveInvoice(req.Invoice);
+                var saveInvRes = GS.restTransactions.SaveInvoice(req.Invoice,null);
                 return saveInvRes;
             }
             else

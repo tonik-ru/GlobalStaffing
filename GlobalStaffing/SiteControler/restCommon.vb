@@ -101,7 +101,7 @@ Public Class restCommon
             If ActiveCustomer.kycBlockLevel > 0 OrElse ActiveCustomer.KYCMasterUserBlock > 0 Then
                 output.kycLevel = Math.Max(ActiveCustomer.kycBlockLevel, ActiveCustomer.KYCMasterUserBlock)
             End If
-
+            output.reserveID = ActiveCustomer.ReserveID
             output.customerState = ActiveCustomer.ActiveStatus
             If req.availableFunds Then
                 output.availableFunds = SessionBasket.AvailableFunds

@@ -246,10 +246,16 @@ Public Class restTransactions
             End If
 
             If ForcePayment IsNot Nothing AndAlso ForcePayment.clientWallet <> "" Then
-                If ForcePayment.clientProfileID = 0 Then
-                    ForcePayment.clientProfileID = GetProfile(ForcePayment.customerID, "Generic", ForcePayment.clientCoin, ForcePayment.clientNetwork, ActiveCustomer.company, ActiveCustomer.address1, ActiveCustomer.address2, ActiveCustomer.city, ActiveCustomer.state, ActiveCustomer.zip, ActiveCustomer.country).ID
-                End If
                 Dim W = ActiveCustomer.Accounts.FindAccount(Invoice.toAccountID)
+                Dim totalCoinFrom = CoinRates.ConvertAmountAsync(ActiveCustomer.fiatCode, ForcePayment.clientCoin, totalFiat).GetAwaiter.GetResult
+                Dim totalCoinTo = totalCoinFrom
+
+                If W.CoinCode <> ForcePayment.clientCoin Then
+                    totalCoinTo = CoinRates.ConvertAmountAsync(ActiveCustomer.fiatCode, W.CoinCode, totalFiat).GetAwaiter.GetResult
+                End If
+                If ForcePayment.clientProfileID = 0 Then
+                    ForcePayment.clientProfileID = GetProfile(ForcePayment.customerID, ActiveCustomer.Name, ForcePayment.clientCoin, ForcePayment.clientNetwork, ActiveCustomer.company, ActiveCustomer.address1, ActiveCustomer.address2, ActiveCustomer.city, ActiveCustomer.state, ActiveCustomer.zip, ActiveCustomer.country).ID
+                End If
                 params.Clear()
                 params.Add(New SqlParameter("@id", -1))
                 params.Add(New SqlParameter("@customerID", ForcePayment.customerID))
@@ -257,8 +263,8 @@ Public Class restTransactions
                 params.Add(New SqlParameter("@toWallet", W.Address))
                 params.Add(New SqlParameter("@fromCoinCode", ForcePayment.clientCoin))
                 params.Add(New SqlParameter("@toCoinCode", W.CoinCode))
-                params.Add(New SqlParameter("@fromAmount", totalFiat))
-                params.Add(New SqlParameter("@toAmount", totalFiat))
+                params.Add(New SqlParameter("@fromAmount", totalCoinFrom))
+                params.Add(New SqlParameter("@toAmount", totalCoinTo))
                 params.Add(New SqlParameter("@fromAmountFiat", totalFiat))
                 params.Add(New SqlParameter("@toAmountFiat", totalFiat))
                 params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.VendorAutoPay))

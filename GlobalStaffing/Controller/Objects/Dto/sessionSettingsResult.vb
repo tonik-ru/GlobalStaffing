@@ -26,6 +26,7 @@
 
     Public Property customerState As Customer.eActiveStatus
     Public Property publicInvoice As Boolean
+    Public Property reserveID As Integer
     Public Property systemState As Customer.eActiveStatus
     Public Property accountingToken As Boolean
     Public Property kycLevel As Integer

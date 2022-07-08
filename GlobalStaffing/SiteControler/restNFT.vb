@@ -266,6 +266,8 @@ Public Class restNFT
             End If
             If String.IsNullOrWhiteSpace(req.name) OrElse req.name = "" Then
                 Throw New gsException("Name is not valid")
+            ElseIf req.name.ToLower.Contains("wattumone") OrElse req.name.ToLower.Contains("empty") Then
+                Throw New gsException("Name is not proper")
             End If
             If req.legalAgreementPDF Is Nothing OrElse req.legalAgreementPDF.Length = 0 Then
                 Throw New gsException("Agreement is required")

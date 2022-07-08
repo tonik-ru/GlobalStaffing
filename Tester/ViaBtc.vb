@@ -16,7 +16,7 @@ Public Class ViaBtc
             'Return
             Dim viaBtcToken = "0b076f3e45bb9ab4e6581beb4c7953b0"
             Dim sql = "spgetnft"
-            Dim ds = Await DB.ExecuteDSAsyncV2(cn, sql)
+            Dim ds = Await DB.ExecuteDSAsyncV2(cn, sql).ConfigureAwait(False)
             _accountDetails = ds.Tables(0).Select().Select(Function(x) New ViaBtcBBASubAccountDetails With
                                                                    {.NftId = x.Field(Of Integer)("Id"),
                                                                    .NftWallet = x.Field(Of String)("bankID"),
@@ -29,7 +29,11 @@ Public Class ViaBtc
             Dim viaBtcClient = New ViaBtcClient(viaBtcToken)
             Dim users = GetViaBtcUsers(viaBtcClient)
 
-            For Each user As AccountInfo In users
+            For i = 1 To users.Count
+                Dim user = users(i - 1)
+
+                lblStatus.Text = $"{i} of {users.Count } - {user.account }"
+                Application.DoEvents()
                 Dim onlyNumbers = New String(user.account.Where(Function(c) Char.IsDigit(c)).ToArray())
 
                 Dim account = _accountDetails.Find(Function(x) x.NftId.ToString() = onlyNumbers)
@@ -55,8 +59,9 @@ Public Class ViaBtc
                     account.LastWithdrawalAmount = history.amount
                 End If
 
-                _accountDetails.Add(account)
+                '_accountDetails.Add(account)
             Next
+            lblStatus.Text = ""
 
             DataGridView1.DataSource = GetResultsTable(_accountDetails)
             DataGridView1.AutoResizeColumns()
@@ -91,7 +96,7 @@ Public Class ViaBtc
         If _accountDetails Is Nothing OrElse Not _accountDetails.Any() Then Return
 
         DataGridView1.DataSource = GetResultsTable(_accountDetails.Where(Function(x) (x.NftPendingBalance Is Nothing AndAlso x.BtcWithdrawalSetting IsNot Nothing) OrElse
-                                                                             (x.NftPendingBalance IsNot Nothing AndAlso Decimal.Parse(x.NftPendingBalance) > Decimal.Parse(x.BtcWithdrawalSetting) AndAlso (Now - x.LastWithdrawalDate).TotalHours > 24)
+                                                                             (x.NftPendingBalance IsNot Nothing AndAlso Decimal.Parse(x.NftPendingBalance) > Decimal.Parse(x.BtcWithdrawalSetting) AndAlso (Now - x.LastWithdrawalDate).TotalHours > 48)
                                                                          ).ToList())
         DataGridView1.AutoResizeColumns()
     End Sub
