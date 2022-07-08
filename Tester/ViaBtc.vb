@@ -9,14 +9,14 @@ Public Class ViaBtc
 
     Private _accountDetails As List(Of ViaBtcBBASubAccountDetails)
 
-    Private Async Function Button1_ClickAsync(sender As Object, e As EventArgs) As Task Handles Button1.Click
+    Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click
         Try
             Dim cn = New SqlConnection(System.Configuration.ConfigurationManager.ConnectionStrings("db").ConnectionString)
             'BuildTestData()
             'Return
             Dim viaBtcToken = "0b076f3e45bb9ab4e6581beb4c7953b0"
             Dim sql = "spgetnft"
-            Dim ds = Await DB.ExecuteDSAsyncV2(cn, sql).ConfigureAwait(False)
+            Dim ds = DB.ExecuteDSAsyncV2(cn, sql).GetAwaiter.GetResult
             _accountDetails = ds.Tables(0).Select().Select(Function(x) New ViaBtcBBASubAccountDetails With
                                                                    {.NftId = x.Field(Of Integer)("Id"),
                                                                    .NftWallet = x.Field(Of String)("bankID"),
@@ -61,7 +61,7 @@ Public Class ViaBtc
 
                 '_accountDetails.Add(account)
             Next
-            lblStatus.Text = ""
+            lblStatus.Text = "Ready"
 
             DataGridView1.DataSource = GetResultsTable(_accountDetails)
             DataGridView1.AutoResizeColumns()
@@ -69,7 +69,7 @@ Public Class ViaBtc
             MessageBox.Show(ex.ToString())
         End Try
 
-    End Function
+    End Sub
 
     Private Sub BuildTestData()
         _accountDetails = New List(Of ViaBtcBBASubAccountDetails)

@@ -1237,7 +1237,7 @@ Public Class restNFT
             Dim R = DT.NewRow
             R("id") = sourceR("assetID")
             R("Serial Number") = sourceR("serialnumber").ToString
-            R("Address") = sourceR("minerName").ToString
+            R("Address") = sourceR("address").ToString
             R("Internal Name") = sourceR("internalName").ToString
             R("IP Address") = sourceR("ipAddress").ToString
             R("MAC Address") = sourceR("macAddress").ToString

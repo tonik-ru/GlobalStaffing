@@ -35,7 +35,7 @@ Partial Class ViaBtc
         'Button1
         '
         Me.Button1.Location = New System.Drawing.Point(24, 24)
-        Me.Button1.Margin = New System.Windows.Forms.Padding(6, 6, 6, 6)
+        Me.Button1.Margin = New System.Windows.Forms.Padding(6)
         Me.Button1.Name = "Button1"
         Me.Button1.Size = New System.Drawing.Size(138, 42)
         Me.Button1.TabIndex = 0
@@ -49,7 +49,7 @@ Partial Class ViaBtc
         Me.DataGridView1.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
         Me.DataGridView1.Dock = System.Windows.Forms.DockStyle.Bottom
         Me.DataGridView1.Location = New System.Drawing.Point(0, 92)
-        Me.DataGridView1.Margin = New System.Windows.Forms.Padding(6, 6, 6, 6)
+        Me.DataGridView1.Margin = New System.Windows.Forms.Padding(6)
         Me.DataGridView1.Name = "DataGridView1"
         Me.DataGridView1.ReadOnly = True
         Me.DataGridView1.RowHeadersWidth = 72
@@ -59,7 +59,7 @@ Partial Class ViaBtc
         'ButtonWalltesMissmatch
         '
         Me.ButtonWalltesMissmatch.Location = New System.Drawing.Point(601, 24)
-        Me.ButtonWalltesMissmatch.Margin = New System.Windows.Forms.Padding(6, 6, 6, 6)
+        Me.ButtonWalltesMissmatch.Margin = New System.Windows.Forms.Padding(6)
         Me.ButtonWalltesMissmatch.Name = "ButtonWalltesMissmatch"
         Me.ButtonWalltesMissmatch.Size = New System.Drawing.Size(207, 42)
         Me.ButtonWalltesMissmatch.TabIndex = 2
@@ -69,7 +69,7 @@ Partial Class ViaBtc
         'ButtonBalanceMoreThanSettings
         '
         Me.ButtonBalanceMoreThanSettings.Location = New System.Drawing.Point(820, 24)
-        Me.ButtonBalanceMoreThanSettings.Margin = New System.Windows.Forms.Padding(6, 6, 6, 6)
+        Me.ButtonBalanceMoreThanSettings.Margin = New System.Windows.Forms.Padding(6)
         Me.ButtonBalanceMoreThanSettings.Name = "ButtonBalanceMoreThanSettings"
         Me.ButtonBalanceMoreThanSettings.Size = New System.Drawing.Size(266, 42)
         Me.ButtonBalanceMoreThanSettings.TabIndex = 3
@@ -79,7 +79,7 @@ Partial Class ViaBtc
         'ButtonWithdrawSettingsMismatch
         '
         Me.ButtonWithdrawSettingsMismatch.Location = New System.Drawing.Point(1096, 24)
-        Me.ButtonWithdrawSettingsMismatch.Margin = New System.Windows.Forms.Padding(6, 6, 6, 6)
+        Me.ButtonWithdrawSettingsMismatch.Margin = New System.Windows.Forms.Padding(6)
         Me.ButtonWithdrawSettingsMismatch.Name = "ButtonWithdrawSettingsMismatch"
         Me.ButtonWithdrawSettingsMismatch.Size = New System.Drawing.Size(284, 42)
         Me.ButtonWithdrawSettingsMismatch.TabIndex = 4
@@ -89,7 +89,7 @@ Partial Class ViaBtc
         'ButtonOriginalData
         '
         Me.ButtonOriginalData.Location = New System.Drawing.Point(295, 24)
-        Me.ButtonOriginalData.Margin = New System.Windows.Forms.Padding(6, 6, 6, 6)
+        Me.ButtonOriginalData.Margin = New System.Windows.Forms.Padding(6)
         Me.ButtonOriginalData.Name = "ButtonOriginalData"
         Me.ButtonOriginalData.Size = New System.Drawing.Size(295, 42)
         Me.ButtonOriginalData.TabIndex = 5
@@ -101,9 +101,9 @@ Partial Class ViaBtc
         Me.lblStatus.AutoSize = True
         Me.lblStatus.Location = New System.Drawing.Point(1646, 24)
         Me.lblStatus.Name = "lblStatus"
-        Me.lblStatus.Size = New System.Drawing.Size(87, 25)
+        Me.lblStatus.Size = New System.Drawing.Size(68, 25)
         Me.lblStatus.TabIndex = 6
-        Me.lblStatus.Text = "lblStatus"
+        Me.lblStatus.Text = "Ready"
         '
         'ViaBtc
         '
@@ -117,7 +117,7 @@ Partial Class ViaBtc
         Me.Controls.Add(Me.ButtonWalltesMissmatch)
         Me.Controls.Add(Me.DataGridView1)
         Me.Controls.Add(Me.Button1)
-        Me.Margin = New System.Windows.Forms.Padding(6, 6, 6, 6)
+        Me.Margin = New System.Windows.Forms.Padding(6)
         Me.Name = "ViaBtc"
         Me.Text = "ViaBtc"
         CType(Me.DataGridView1, System.ComponentModel.ISupportInitialize).EndInit()
