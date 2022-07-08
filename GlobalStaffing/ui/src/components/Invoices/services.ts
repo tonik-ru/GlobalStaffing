@@ -66,7 +66,6 @@ export class Invoices {
         let fpObj = {}
         if (_InvoicesInterface.data.workingData && _InvoicesInterface.data.recipient && _InvoicesInterface.data.workingData.paymentMapping.length) {
             fpObj = _InvoicesInterface.data.workingData.paymentMapping.find(i => i.receipientID === _InvoicesInterface.data.recipient.id);
-            fpObj["clientNote"] = "Test"
         }
         let passObjWorking = {
             invoice: _InvoicesInterface.data.workingData['invoices'][0],
