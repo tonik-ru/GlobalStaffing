@@ -2,12 +2,12 @@
 	import Accounts from './Accounts_.svelte';
 	import Activity from './Activity.svelte';
 
-	import fetch from '../../services/utilities/fetch';
-	const handleMW = async () => {
-		const response = await fetch.MW('zammadGetTickets');
-		const json = await response.json();
-		console.log('test', json);
-	};
+	// import fetch from '../../services/utilities/fetch';
+	// const handleMW = async () => {
+	// 	const response = await fetch.MW('zammadGetTickets');
+	// 	const json = await response.json();
+	// 	console.log('test', json);
+	// };
 </script>
 
 <div class="container mainContainer">
@@ -16,8 +16,6 @@
 		<div class="dash_activity col col-12 col-sm-12 col-md-12 col-lg-5 col-xl-5 col-xxl-5 body-bg px-2 px-md-0"><Activity /></div>
 	</div>
 </div>
-
-<span class="mdn tdn db c-p" style="position:fixed; bottom:0; left:0; z-index:3; width:20px; height:20px;" on:click={handleMW}>&nbsp;</span>
 
 <style>
 	.mainContainer {

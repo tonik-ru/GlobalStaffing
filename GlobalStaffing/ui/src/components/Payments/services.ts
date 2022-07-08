@@ -6,6 +6,7 @@ import { loadScript } from '../../services/utilities/general';
 import { FormatString, round } from '../../services/utilities/format';
 import { getAccounts} from '../Dashboard/services'
 import { ModalCreate } from '../modals/modalHandler';
+import { Transactions } from '../Dashboard/services';
 
 const updateStore = new UpdateStore;
 const multiUpdateStore = new MultiUpdateStore;
@@ -255,50 +256,49 @@ export class Payments {
         let estimate = _PaymentsInterface.objects.transactionSettings.transferEstimate 
 
         if (next) {
+            if (_PaymentsInterface.ui.transactionSuccess) {
+                await this.resetWizard(_PaymentsInterface.ui.wizardType);
+                return;
+            } 
             switch (wizardType) {
                 case 0:
                     // TRANSFER 
-                    if (_PaymentsInterface.ui.transactionSuccess) {
-                        await this.resetWizard(_PaymentsInterface.ui.wizardType);
-                        return;
-                    } else {
-                        _PaymentsInterface.ui.wizardActionText = "Continue";
-                        if (activeStep == 1) {
-                            //_PaymentsInterface.ui.wizardStep = 2;
-                            let coin = _PaymentsInterface.transactionInput.coinCurrency.coinCode;
-                            if (coin) {
-                                _PaymentsInterface.ui.amountFormat = `currency-${coin}`
-                            }
-                            _PaymentsInterface.objects.availableAssets = await this.extractAssets();
-                        } else if (activeStep == 2) {
-                            estimate = await this.estimateAmount();
-                            if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == "fail") {
-                                proceed = false;
-                                modal.modalType = "Error";
-                                modal.modalOpen = true
-                                modal.modalTitle = estimate.feeConfirmations.message
-                                modal.create();
-                                return;
-                            }
-                            _PaymentsInterface.ui.wizardActionText = "Transfer"
-                        } else if (activeStep == 3) {
-                            if (!estimate) {
-                                return;
-                            };
-                            if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == "confirm") {
-                                proceed = false;
-                                modal.modalType = "Warning";
-                                modal.modalOpen = true
-                                modal.modalTitle = "Fee Charge Confirmation"
-                                modal.modalText = `Please confirm a charge of ${FormatString.Currency(estimate.feeConfirmations.needed)} to replenish your Gas Account and complete this transaction.`
-                                modal.modalOnSubmit = () => this.confirmFees()
-                                modal.modalProps = { width: 450, actionText: "Confirm & Transfer" }
-                                modal.create();
-                                return;
-                            }
-                            let transfer = await this.createTransaction(false);
-                            if (!transfer) return;
+                    _PaymentsInterface.ui.wizardActionText = "Continue";
+                    if (activeStep == 1) {
+                        //_PaymentsInterface.ui.wizardStep = 2;
+                        let coin = _PaymentsInterface.transactionInput.coinCurrency.coinCode;
+                        if (coin) {
+                            _PaymentsInterface.ui.amountFormat = `currency-${coin}`
                         }
+                        _PaymentsInterface.objects.availableAssets = await this.extractAssets();
+                    } else if (activeStep == 2) {
+                        estimate = await this.estimateAmount();
+                        if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == "fail") {
+                            proceed = false;
+                            modal.modalType = "Error";
+                            modal.modalOpen = true
+                            modal.modalTitle = estimate.feeConfirmations.message
+                            modal.create();
+                            return;
+                        }
+                        _PaymentsInterface.ui.wizardActionText = "Transfer"
+                    } else if (activeStep == 3) {
+                        if (!estimate) {
+                            return;
+                        };
+                        if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == "confirm") {
+                            proceed = false;
+                            modal.modalType = "Warning";
+                            modal.modalOpen = true
+                            modal.modalTitle = "Fee Charge Confirmation"
+                            modal.modalText = `Please confirm a charge of ${FormatString.Currency(estimate.feeConfirmations.needed)} to replenish your Gas Account and complete this transaction.`
+                            modal.modalOnSubmit = () => this.confirmFees()
+                            modal.modalProps = { width: 450, actionText: "Confirm & Transfer" }
+                            modal.create();
+                            return;
+                        }
+                        let transfer = await this.createTransaction(false);
+                        if (!transfer) return;
                     }
                     break;
                 case 1: {
@@ -363,7 +363,8 @@ export class Payments {
                                 }
                             } else if (_PaymentsInterface.ui.newProfile) {
                                 let saveProfile = await this.profileSave(_PaymentsInterface.recipient);
-                                proceed = saveProfile === undefined ? false :true;
+                                console.log(saveProfile);
+                                proceed = saveProfile == undefined ? false :true;
                             }
                             if (proceed && !keepStep) {
                                 await this.wizardPayAccountsSetup();
@@ -853,6 +854,7 @@ export class Payments {
         return profile;
     }
 
+    forceSaveProfile = false
     profileSave = async (recipient) => {
         let _NewProfile = get(NewProfile);
         const _PaymentsInterface = get(PaymentsInterface);
@@ -861,11 +863,18 @@ export class Payments {
             let recipientData = _PaymentsInterface.recipient.data.recipients[0]
             if (Array.isArray(recipientData.profiles) && recipientData.profiles.length) {
                 let matchExistingProfile = recipientData.profiles.filter(i=>i.toAddress === _NewProfile.toAddress && i.toCoinCode === _NewProfile.toCoinCode && i.preferredNetwork === _NewProfile.preferredNetwork)
-                if (matchExistingProfile.length) {
+                if (matchExistingProfile.length && !this.forceSaveProfile) {
                     modal.modalType = "Warning";
                     modal.modalOpen = true
                     modal.modalTitle = "Existing destination found"
-                    modal.modalText = "We found a destination with the same wallet address, coin and network. Would you like to use existing or continue creating new one?"
+                    modal.modalText = "We found a destination with the same wallet address, coin and network. Continue with existing destination or add a different one."
+                    modal.modalActionText = "Use existing";
+                    modal.modalCloseOnSubmit = true;
+                    modal.modalOnSubmit = async () => {
+                        this.forceSaveProfile = true;
+                        await this.navigate(true);
+                        this.forceSaveProfile = false;
+                    }
                     modal.create();
                     save = false
                 }
@@ -968,7 +977,6 @@ export class Payments {
         let _NewProfile = get(NewProfile);
         let success = true;
         let recipientsList = [];
-        debugger
         if (!_PaymentsInterface.objects.recipients.length) {
             recipientsList = await this.recipientsGet();
             if (recipientsList && Array.isArray(recipientsList["recipients"])) {
@@ -1045,5 +1053,10 @@ export class Payments {
             return res;
         }
         
+    }
+
+    onCloseWizard = async () => {
+        let _Transactions = new Transactions
+        await _Transactions.dashboardRecentTransactions();
     }
 }

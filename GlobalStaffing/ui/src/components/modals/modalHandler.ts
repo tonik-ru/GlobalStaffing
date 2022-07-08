@@ -13,6 +13,7 @@ class ModalInterface {
     modalActionText?: string = "";
     modalOnClose?: any = undefined;
     modalOnSubmit?: any = undefined;
+    modalCloseOnSubmit?: boolean = false;
 }
 
 
@@ -57,7 +58,8 @@ export class ModalCreate extends ModalInterface {
             modalHTML: this.modalHTML ? this.modalHTML : undefined,
             modalActionText: this.modalActionText ? this.modalActionText : undefined,
             modalOnClose: this.modalOnClose ? this.modalOnClose : undefined,
-            modalOnSubmit: this.modalOnSubmit ? this.modalOnSubmit : undefined
+            modalOnSubmit: this.modalOnSubmit ? this.modalOnSubmit : undefined,
+            modalCloseOnSubmit: this.modalCloseOnSubmit ? this.modalCloseOnSubmit : false
         }
         modalHandler.update(value => value = this._modalObj);
     }

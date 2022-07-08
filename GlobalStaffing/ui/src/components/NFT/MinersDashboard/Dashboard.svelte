@@ -132,6 +132,9 @@
 							></span>
 						<span class="db"><span class="text-muted">Average Cost: </span><b>{$DashboardInterface.getNFTLocations.selectedLocation.avgCost}</b></span>
 						<span class="db"><span class="text-muted">Power Type: </span><b>{powerType($DashboardInterface.getNFTLocations.selectedLocation.powerType)}</b></span>
+						{#if $DashboardInterface.getNFTLocations.selectedLocation.basePriceMarketPairID}
+							<span class="db"><span class="text-muted">Base Price: </span><b>~$DashboardInterface.getNFTLocations.selectedLocation.basePriceMarketPairID</b></span>
+						{/if}
 					</div>
 				</div>
 			</div>

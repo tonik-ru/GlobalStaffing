@@ -9,14 +9,11 @@
 
 -->
 <script lang="ts">
-	import { accountLocale } from '../../services/utilities/stores';
 	import { device } from '../../services/utilities/general';
 	import _ from '../../services/utilities/languages';
 	import { afterUpdate, beforeUpdate, onDestroy, onMount, createEventDispatcher, tick } from 'svelte';
 	import { Regex } from '../../services/utilities/regex';
 	import { Label, SvgIcon } from '../../services/elements';
-	import { FormatString } from '../../services/utilities/format';
-	import { node } from '@roxi/routify';
 
 	/* Element options */
 	let randomN = Math.floor(Math.random() * 10000);
@@ -58,6 +55,7 @@
 	export let iconSize: number = 18;
 	export let iconClass = '';
 	export let destroyCleanupValue: any = -999;
+	export let parentStyle = '';
 
 	let acResults = [];
 	let acTextKey = 'text';
@@ -677,7 +675,7 @@
 	};
 </script>
 
-<div class="bbInput w100 {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length > 0}>
+<div class="bbInput w100 {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length > 0} style={parentStyle}>
 	{#if label != ''}
 		<Label text={label} />
 	{/if}

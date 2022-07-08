@@ -76,7 +76,7 @@
 			{/if}
 		</div>
 
-		{#if !expand && (data.externalPrivateInvoiceID || (data.lastError && data.confirmStatus != 2))}
+		{#if !expand}
 			<div class="transactionExtras d-flex justify-content-between align-items-center">
 				<div class="d-flex align-items-center">
 					<span class="fs80 text-muted lh-1">

@@ -13,6 +13,14 @@
 	const accounts = new Accounts();
 
 	let revealAdvanced = false;
+	let isBBWallet = true;
+	$: {
+		if (isBBWallet) {
+			$AccountsInterface.account.forceOriginalBlockchain = false;
+		} else {
+			$AccountsInterface.account.forceOriginalBlockchain = true;
+		}
+	}
 
 	onDestroy(async () => {
 		accounts.resetWizard();
@@ -196,10 +204,10 @@
 							bind:selectedValue={$AccountsInterface.account.forwardToGroupID} />
 					</div>
 
-					{#if $AccountsInterface.ui.createType == 1}
+					{#if $accountInformation.reserveID != 2 && $AccountsInterface.ui.createType == 1}
 						<div class="col-12 mt-3">
-							<ToggleSwitch label="Force Original Blockchain" bind:checked={$AccountsInterface.account.forceOriginalBlockchain} disabled={$AccountsInterface.account.coins.length > 1} />
-							<span class="fs70 text-muted db mt-1">Forcing original blockchain will create a non-BB wallet!</span>
+							<ToggleSwitch label="Enable BB Wallet" bind:checked={isBBWallet} disabled={$AccountsInterface.account.coins.length > 1} />
+							<span class="fs70 text-muted db mt-1">BB Wallet is faster and has lower transaction fees.<br />Disabling will create a non-BB wallet on coin's original network.</span>
 						</div>
 					{/if}
 				</div>

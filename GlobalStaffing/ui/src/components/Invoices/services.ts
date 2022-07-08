@@ -17,7 +17,8 @@ const InvoicesMethods = {
         hasIncoming: false,
         missingData: false,
         invoiceID: -1,
-        editInvoice : false,
+        editInvoice: false,
+        isNewInvoice : false,
         warnEditAwaitPayment: false,
         invoicePaid : false,
     },
@@ -53,7 +54,9 @@ const InvoicesMethods = {
         invoiceId: undefined,
         transactionId: undefined,
         txId: undefined
-    }
+    },
+    forcePayment: false,
+    clientNote:"" // used for forced payment
 
 }
 export const InvoicesInterface = writable(clone(InvoicesMethods));
@@ -66,6 +69,7 @@ export class Invoices {
         let fpObj = {}
         if (_InvoicesInterface.data.workingData && _InvoicesInterface.data.recipient && _InvoicesInterface.data.workingData.paymentMapping.length) {
             fpObj = _InvoicesInterface.data.workingData.paymentMapping.find(i => i.receipientID === _InvoicesInterface.data.recipient.id);
+            fpObj["clientNote"] = _InvoicesInterface.clientNote
         }
         let passObjWorking = {
             invoice: _InvoicesInterface.data.workingData['invoices'][0],
@@ -292,18 +296,23 @@ export class Invoices {
         
         if (response.ok) {
             let _response = await response.json();
+            let isNewInvoice = true;
             _InvoicesInterface.data.workingData = clone(_response);
             _InvoicesInterface.data.initialData = clone(_response);
+            // edit if recipient then it's edit
             if (_response.invoices[0].recipient) {
+                isNewInvoice = false
                 _InvoicesInterface.data.selectedClient = _response.invoices[0].recipient.id;
                 _RecipientClass.recipientSelect(_response.invoices[0].recipient.id);
             }
 
             await this.calcTotalAll();
-            updateStore.store = InvoicesInterface;
-            updateStore.object = "data";
-            updateStore.value = _InvoicesInterface.data;
-            updateStore.update();     
+            multiUpdateStore.store = InvoicesInterface;
+            multiUpdateStore.set = [
+                {object: "data", value: _InvoicesInterface.data},
+                {object: "states.isNewInvoice", value: isNewInvoice}
+            ];
+            multiUpdateStore.update();     
             
             return _response;
         }

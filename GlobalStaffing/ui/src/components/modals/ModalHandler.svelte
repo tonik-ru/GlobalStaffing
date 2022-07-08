@@ -41,7 +41,9 @@
 	const dispatch = createEventDispatcher();
 
 	let propKind;
+
 	const importModule = async (type) => {
+		propKind = undefined;
 		component = undefined;
 		type = type.toLowerCase();
 		switch (type) {
@@ -71,8 +73,8 @@
 				break;
 		}
 
-		if (kind) {
-			propKind = kind;
+		if (kind || propKind) {
+			propKind = propKind ? propKind : kind;
 		}
 	};
 
@@ -134,6 +136,7 @@
 		html={$modalHandler.modalHTML ? $modalHandler.modalHTML : undefined}
 		actionText={$modalHandler.modalActionText ? $modalHandler.modalActionText : undefined}
 		caller="mh-c"
+		keepOpen={!$modalHandler.modalCloseOnSubmit}
 		kind={propKind || undefined}
 		{...$modalHandler.modalProps}
 		on:close={$modalHandler.modalOnClose ? $modalHandler.modalOnClose : undefined}

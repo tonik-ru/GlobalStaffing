@@ -37,7 +37,8 @@
 	validate="wiz_transfer"
 	hideSubTitle={!$device.desktop}
 	on:submit={() => payments.navigate()}
-	on:open={() => payments.init()}>
+	on:open={() => payments.init()}
+	on:close={() => payments.onCloseWizard()}>
 	<div slot="subtitle" class="mt-2 d-flex w100 flex-column">
 		<div class="d-flex i-vc justify-content-center gap-1">
 			<div class="d-flex i-vc justify-content-center gap-3">

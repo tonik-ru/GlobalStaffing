@@ -25,7 +25,8 @@ export const accountInformation = derived(sessionSettings, ($sessionSettings) =>
 		captchaNeeded: $sessionSettings.captchaNeeded,
 		publicInvoice: $sessionSettings.publicInvoice,
 		pendingInvoices: $sessionSettings.pendingInvoices,
-		accountingToken: $sessionSettings.accountingToken,
+        accountingToken: $sessionSettings.accountingToken,
+        reserveID: $sessionSettings.reserveID
 	};
 	return newObj;
 });

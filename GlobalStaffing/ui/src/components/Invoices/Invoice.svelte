@@ -1,7 +1,7 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
 	import { FormatString } from '../../services/utilities/format';
-	import { Dropdown, Input, TextArea, Button, Link, Label, ModalHandler } from './../../services/elements';
+	import { Dropdown, Input, TextArea, Button, Link, Label, ToggleSwitch } from './../../services/elements';
 	import InvoiceLoader from '../loaders/InvoiceLoader.svelte';
 	import InvoiceStatus from './InvoiceStatus.svelte';
 	import { Invoices, Recipient, InvoicesInterface, itemsTotal } from './services';
@@ -215,11 +215,24 @@
 					<TextArea label={_.GetLabel('AddiNts')} multiline bind:value={$InvoicesInterface.data.workingData['invoices'][0]['memo']} />
 				</div>
 				<div class="col-12 col-md-7">
-					<span class="fr cr t-6">{_.GetLabel('Total')}: {$itemsTotal}</span>
-					<span class="muted f-i fr cr fs80">Total excluding possible fees.</span>
-					{#if $InvoicesInterface.states.warnEditAwaitPayment}
-						<div class="alert alert-warning fs80 fr cb p5 mt-2" style="max-width: 250px;">Invoice payment processing. Changing amount won't show on recipients' invoice.</div>
-					{/if}
+					<div class="row">
+						<div class="col-12">
+							<span class="fr cr t-6">{_.GetLabel('Total')}: {$itemsTotal}</span>
+							<span class="muted f-i fr cr fs80">Total excluding possible fees.</span>
+							{#if $InvoicesInterface.states.warnEditAwaitPayment}
+								<div class="alert alert-warning fs80 fr cb p5 mt-2" style="max-width: 250px;">Invoice payment processing. Changing amount won't show on recipients' invoice.</div>
+							{/if}
+						</div>
+
+						{#if $InvoicesInterface.states.isNewInvoice}
+							<div class="col-12 d-flex align-items-end flex-column gap-1 mt-3">
+								<ToggleSwitch label="Force Payment" size="sm" on:check={() => ($InvoicesInterface.forcePayment = true)} on:uncheck={() => ($InvoicesInterface.forcePayment = false)} />
+								{#if $InvoicesInterface.forcePayment}
+									<Input destroyCleanupValue="" size="sm" className="mb-4" parentStyle="max-width:350px" placeholder="Reason" required bind:value={$InvoicesInterface.clientNote} />
+								{/if}
+							</div>
+						{/if}
+					</div>
 				</div>
 			</div>
 		</div>
