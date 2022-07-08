@@ -229,6 +229,7 @@
 	let windowWidth;
 	let modalWidth;
 	let modalHeight;
+	let obContentHeight;
 	let modalH_gt_windowH = false;
 	let setTopPosition = window ? window.scrollY : 0;
 	$: if (!fullSize && modalBox != null) {
@@ -293,6 +294,7 @@
 			class:full={fullSize}
 			class:mounted
 			class:fixed={!modalH_gt_windowH}
+			class:scrolling={modalHeight > windowHeight || obContentHeight > windowHeight}
 			style="width:100%; max-width:{width}px;
             {!fullSize && modalWidth < windowWidth && windowWidth > 767 ? 'left:calc(50% - ' + modalWidth / 2 + 'px)' : 'left:0;'};
             {!fullSize ? (modalHeight < windowHeight ? 'top:calc(50% - ' + modalHeight / 2 + 'px)' : 'top:' + setTopPosition + 'px;') : 'top:0px'};">
@@ -330,7 +332,8 @@
 						class:flex-jc={widget}
 						class:my-4={fullSize && !hideSubTitle}
 						class:pt0={(title || icon) && !fullSize}
-						class:bg-white={look == 'crystal'}>
+						class:bg-white={look == 'crystal'}
+						bind:offsetHeight={obContentHeight}>
 						<form class="w100" autocomplete="off">
 							{#if text || html}
 								<div class="fs110 text-break" class:mb-3={hasSlots} class:text-center={widget}>

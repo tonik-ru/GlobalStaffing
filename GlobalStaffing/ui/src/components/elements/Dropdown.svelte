@@ -710,6 +710,13 @@
 			selectedValue4 = destroyCleanupValue;
 			selectedValueArray = [];
 		}
+
+		if (initPlaces && window['google']) {
+			let el_pc: any = document.querySelectorAll('.pac-container');
+			el_pc.forEach((el) => {
+				el.remove();
+			});
+		}
 		// selectedValue = "";
 		// selectedValue2 = "";
 	});

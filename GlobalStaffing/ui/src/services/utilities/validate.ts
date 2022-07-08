@@ -171,15 +171,18 @@ export function Validate(parent: string | object) {
 		}
 		if (!valid) {
 			let firstElement: any = parentWrap.querySelectorAll('.error');
-			let bodyHideScroll = document.body.classList.contains('hideScrollBar') ? true : false;
-			if (bodyHideScroll) return;
+            let bodyHideScroll = document.body.classList.contains('hideScrollBar') ? true : false;
+            let modalScrolling = document.querySelector(".OBoxWrapper.scrolling");
+			if (bodyHideScroll && !modalScrolling) return;
 
 			if (firstElement[0]) {
-				const y = firstElement[0].getBoundingClientRect().top + window.pageYOffset - 100;
-				window.scrollTo({ top: y, behavior: 'smooth' });
+                const y = firstElement[0].getBoundingClientRect().top + window.pageYOffset - 100;
+                let scrollinSubject = modalScrolling ? modalScrolling : window;
+				scrollinSubject.scrollTo({ top: y, behavior: 'smooth' });
 			} else {
-				const y = parentWrap.getBoundingClientRect().top + window.pageYOffset - 100;
-				window.scrollTo({ top: y, behavior: 'smooth' });
+                const y = parentWrap.getBoundingClientRect().top + window.pageYOffset - 100;
+                let scrollinSubject = modalScrolling ? modalScrolling : window;
+				scrollinSubject.scrollTo({ top: y, behavior: 'smooth' });
 				//parentWrap.scrollIntoView({behavior: 'smooth'});
 			}
 		}

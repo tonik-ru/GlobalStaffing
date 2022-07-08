@@ -23,18 +23,15 @@ const runPlacesAPI = async (element: any, options = {}) => {
 			e.target.setAttribute('autocomplete', 'new-password' + randomN);
 			let pc: any = document.querySelector('.pac-container');
 			if (pc) pc.classList.remove('dn-i');
-		});
+        });
 	}
 	return autocomplete;
 };
 
-const initPlaces = async (addressInputID: string, callback: Function, country: string) => {
-	await loadPlacesLibrary();
-
-	let addressElement = document.getElementById(addressInputID);
+const initPlacesRun = async (addressInputID: string, callback: Function, country: string) => {
+    let addressElement:any = document.getElementById(addressInputID);
 	if (!addressElement) return;
-
-	autocomplete = await runPlacesAPI(addressElement);
+    autocomplete = await runPlacesAPI(addressElement);
 	if (!autocomplete) return;
 
 	if (country) {
@@ -46,6 +43,14 @@ const initPlaces = async (addressInputID: string, callback: Function, country: s
 		let placeObject = fillInAddress(country ? country.toLowerCase() : undefined);
 		if (callback) callback(placeObject);
 	});
+}
+
+const initPlaces = async (addressInputID: string, callback: Function, country: string) => {
+	await loadPlacesLibrary();
+
+	let addressElement:any = document.getElementById(addressInputID);
+	if (!addressElement) return;
+    addressElement.addEventListener('focus', ()=>initPlacesRun(addressInputID, callback, country), true);
 };
 export default initPlaces;
 
@@ -66,6 +71,7 @@ const fillInAddress = (country) => {
 	// place.address_components are google.maps.GeocoderAddressComponent objects
 	// which are documented at http://goo.gle/3l5i5Mr
 
+    console.log(place);
 	let locality = false;
 	let sublocality = false;
 	for (const component of place.address_components) {

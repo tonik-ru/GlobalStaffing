@@ -62,12 +62,14 @@
 		if (fullNumber && !phoneNumber) {
 			let match: any = fullNumber.matchAll(Regex.phoneFullSplit());
 			let matchArr = [...match];
-			if (matchArr[0][1]) {
+			if ((fullNumber.startsWith('+') || fullNumber.startsWith('00')) && matchArr && matchArr[0] && matchArr[0][1]) {
 				phoneNumber = fullNumber.split(matchArr[0][1])[1];
 				phoneCode = fullNumber.split(phoneNumber)[0];
 				let codeNoPlus = phoneCode.startsWith('+') ? phoneCode.split('+')[1] : phoneCode;
 				phoneCountry = countries.find((i) => i.phoneCode == codeNoPlus);
 				phoneCountry = phoneCountry['code'];
+			} else {
+				phoneNumber = fullNumber;
 			}
 		}
 	};
