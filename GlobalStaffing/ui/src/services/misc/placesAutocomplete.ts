@@ -29,6 +29,7 @@ const runPlacesAPI = async (element: any, options = {}) => {
 };
 
 const initPlacesRun = async (addressInputID: string, callback: Function, country: string) => {
+    debugger
     let addressElement:any = document.getElementById(addressInputID);
 	if (!addressElement) return;
     autocomplete = await runPlacesAPI(addressElement);

@@ -90,8 +90,12 @@
 					<h6 class="w100 text-center m0 p0 lh-1">
 						{#if $PaymentsInterface.ui.wizardStep == 2 && $PaymentsInterface.ui.newRecipient}
 							Recipient's Information
-						{:else if $PaymentsInterface.ui.newProfile}
+						{:else if $PaymentsInterface.ui.newProfile && !$PaymentsInterface.ui.editProfile}
 							New Destination
+						{:else if $PaymentsInterface.ui.editProfile}
+							Edit Destination
+						{:else if $PaymentsInterface.ui.editRecipient}
+							Edit Recipient
 						{:else}
 							Select Destination
 						{/if}

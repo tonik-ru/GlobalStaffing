@@ -60,7 +60,7 @@
 						<svelte:fragment slot="acTop">
 							{#if $PaymentsInterface.recipient.name}
 								<RegexMatch regexReject={/^(?=.*[0-9])(?=.*[a-zA-Z])([a-zA-Z0-9]+)$/gi} value={$PaymentsInterface.recipient.name}>
-									<div class="d-flex flex-row gap-1 p-3 bg-default h-primary c-p">
+									<div class="d-flex flex-row gap-1 p-3 bg-default h-primary c-p" on:click={payments.navigate(true)}>
 										<SvgIcon icon="user-add" size={20} />
 										<span class="fs110">
 											Pay someone new: <b>{$PaymentsInterface.recipient.name}</b>
@@ -87,7 +87,7 @@
 			</div>
 		{:else if $PaymentsInterface.ui.wizardStep == 2}
 			<!-- NEW RECIPIENT -->
-			{#if $PaymentsInterface.ui.newRecipient}
+			{#if $PaymentsInterface.ui.newRecipient || $PaymentsInterface.ui.editRecipient}
 				<div class="row g-1">
 					<div class="col-12">
 						<Input placeholder="Recipient's Name *" required bind:value={$NewRecipient.name} />
@@ -305,7 +305,7 @@
 				</div>
 			{:else}
 				<div class="col-12">
-					{#if $PaymentsInterface.ui.newProfile || !$PaymentsInterface.recipient.data || ($PaymentsInterface.recipient.data && Array.isArray($PaymentsInterface.recipient.data.recipients) && $PaymentsInterface.recipient.data.recipients.length && !$PaymentsInterface.recipient.data.recipients[0].profiles.length)}
+					{#if ($PaymentsInterface.ui.newProfile || $PaymentsInterface.ui.editProfile) && !$PaymentsInterface.ui.selectDestination}
 						<!-- NEW PROFILE-->
 						<div class="row g-3">
 							<div class="col-12">
@@ -407,9 +407,9 @@
 								{/if}
 							{/if}
 						</div>
-					{:else}
+					{:else if $PaymentsInterface.ui.selectDestination}
 						<Label text="Stored recipient's destinations" />
-						<TicketsGroup required group={$PaymentsInterface.recipient.id} bind:value={$PaymentsInterface.profile.id} className="d-flex flex-column gap-2">
+						<TicketsGroup required group={$PaymentsInterface.recipient.id} bind:value={$PaymentsInterface.profile.id} className="d-flex flex-column gap-2 ns">
 							{#each $PaymentsInterface.recipient.data.recipients[0].profiles as profile}
 								<Ticket value={profile.id} selectable group={$PaymentsInterface.recipient.id} bind:groupSelectedValue={$PaymentsInterface.profile.id}>
 									<div class="d-flex gap-2 align-items-center">
@@ -422,16 +422,46 @@
 											<span class="db fs110 lh-1 mb-1 text-break">{profile.name}</span>
 											<span class="db fs85 lh-1 nowrap">{profile.toAddress}</span>
 										</div>
-										<div class="d-flex ms-auto align-items-center">
-											<span data-tip="Remove Profile" class="c-p" on:click|preventDefault|stopPropagation={() => payments.wizardRemoveProfile(profile)}
-												><SvgIcon icon="trash-o" size={18} className="text-danger" /></span>
+										<div class="d-flex ms-auto align-items-center gap-1">
+											<span data-tip="Edit Profile" class="c-p" on:click|preventDefault|stopPropagation={() => payments.wizardEditProfile(profile)}>
+												<SvgIcon icon="pencil-square-o" size={18} />
+											</span>
+											<span data-tip="Remove Profile" class="c-p" on:click|preventDefault|stopPropagation={() => payments.wizardRemoveProfile(profile)}>
+												<SvgIcon icon="trash-o" size={18} className="text-danger" />
+											</span>
 										</div>
 									</div>
 								</Ticket>
 							{/each}
+							<!-- BANK PROFILE -->
+							{#if $PaymentsInterface.recipient.data.recipients[0].bankAccountNum}
+								<Ticket
+									value={$PaymentsInterface.recipient.data.recipients[0].bankAccountNum}
+									selectable
+									group={$PaymentsInterface.recipient.id}
+									bind:groupSelectedValue={$PaymentsInterface.profile.id}>
+									<div class="d-flex gap-2 align-items-center">
+										<SvgIcon icon="app/bank" size={30} />
+										<div class="overflow-h">
+											<span class="db fs70 lh-1 text-muted">
+												Bank Account
+												{#if $PaymentsInterface.recipient.data.recipients[0].bankCurrency}({$PaymentsInterface.recipient.data.recipients[0].bankCurrency}){/if}
+											</span>
+											<span class="db fs110 lh-1 mb-1 text-break">{$PaymentsInterface.recipient.data.recipients[0].bankAccountNum}</span>
+											<span class="db fs85 lh-1 nowrap"
+												>{$PaymentsInterface.recipient.data.recipients[0].bankFirstName} {$PaymentsInterface.recipient.data.recipients[0].bankLastName}</span>
+										</div>
+										<div class="d-flex ms-auto align-items-center">
+											<span data-tip="Edit Recipient" class="c-p" on:click|preventDefault|stopPropagation={() => payments.recipientEdit($PaymentsInterface.recipient.id)}>
+												<SvgIcon icon="pencil-square-o" size={18} />
+											</span>
+										</div>
+									</div>
+								</Ticket>
+							{/if}
 						</TicketsGroup>
 					{/if}
-					{#if !$PaymentsInterface.ui.newProfile}
+					{#if !$PaymentsInterface.ui.newProfile && !$PaymentsInterface.ui.editProfile}
 						<Button
 							text={$PaymentsInterface.ui.newProfile ? 'Select Existing Destintation' : 'Add New Destination'}
 							kind="default"
@@ -443,6 +473,7 @@
 								$PaymentsInterface.profile.id = undefined;
 								$PaymentsInterface.profile.data = undefined;
 								$PaymentsInterface.ui.newProfile = !$PaymentsInterface.ui.newProfile;
+								$PaymentsInterface.ui.selectDestination = false;
 								payments.resetNewProfile();
 							}} />
 					{/if}
