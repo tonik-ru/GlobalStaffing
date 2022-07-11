@@ -52,7 +52,7 @@ Public Class AdjustTransactionHandler
             For Each D In list
                 'TODO add network column to details table to search proper coin
                 'Dim fromCoin = CoinList.FindCoin(D.fromCoinCode, Nothing)
-                If Await LockTransaction(D.transactionID).ConfigureAwait(False) Then
+                If D.Network <> "BB" AndAlso Await LockTransaction(D.transactionID).ConfigureAwait(False) Then
                     Try
                         Dim usedKey = D.fromWallet.ToLower & "-" & D.nonce.ToString & D.transactionID
                         Dim fromCoin = CoinList.FindCoin(D.fromCoinCode, D.Network)
