@@ -2320,7 +2320,6 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
 
     footer { margin-top: 20px; color: black; font-size: 12px; }
     .foot-termLinks a { color: #b0b4b9; }
-    .scheduleBoxWrp { display: block; }
 
     /* data grids */
     #divResultDebit .trans_resLine.left { display: inline-block; width: 50%; margin-right: 0; margin-bottom:10px;}
@@ -3349,3 +3348,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
 /* ==========================================================================
    END DESKTOPS ONLY
    ========================================================================== */
+
+@media (max-width: 576px) {
+    .scheduleBoxWrp { display: block; }
+}
