@@ -317,7 +317,7 @@
 										className="mb-2"
 										items={[
 											{ text: 'Crypto Wallet', value: 1 },
-											{ text: 'Bank Transfer', value: 5 },
+											{ text: 'Wire Transfer', value: 5 },
 											{ text: 'Bitpay', value: 4, disabled: true },
 										]}
 										bind:selectedValue={$NewProfile.type} />
@@ -442,6 +442,7 @@
 								<Ticket
 									value={$PaymentsInterface.recipient.data.recipients[0].bankAccountNum}
 									selectable
+									disabled
 									group={$PaymentsInterface.recipient.id}
 									bind:groupSelectedValue={$PaymentsInterface.profile.id}>
 									<div class="d-flex gap-2 align-items-center">

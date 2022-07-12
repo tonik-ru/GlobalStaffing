@@ -113,8 +113,8 @@ export default class Format {
 		};
 
         ref.onpaste = function (e) {
-            console.log(mask);
-            debugger
+            // console.log(mask);
+            // debugger
 			// mask.value = '';
 			// mask.destroy();
 			// ref.dataset.prepare = true;

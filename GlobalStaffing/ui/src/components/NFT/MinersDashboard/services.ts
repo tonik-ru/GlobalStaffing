@@ -842,7 +842,7 @@ export class Miners {
         const response = await fetch.POSTJSON('ExportNFTAssets', {assetIDs: [...selectedAssetsIDs] ,responseType: type});
         if (response.ok) { 
             let res = await response.json();
-            console.log(res);
+            // console.log(res);
 
             if (type == 2) {
                 generatePDFfromBlob(res, "Assets");
@@ -1167,7 +1167,7 @@ export class Dashboard {
                 resParsed.push(pod)
             }
             res = resParsed;
-            console.log(res);
+            // console.log(res);
             updateStore.store = DashboardInterface;
             updateStore.object = "getNFTLocationHeatmap.response"
             updateStore.value = res;

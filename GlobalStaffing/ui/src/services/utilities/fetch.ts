@@ -236,7 +236,8 @@ const runFetch = async (actionName, config, silent: boolean = false) => {
 			return;
 		}
 
-		let error = await run.clone().json(); // clone response so initial function receives unfulfilled promise
+        let error = await run.clone().json(); // clone response so initial function receives unfulfilled promise
+        console.error("Fetch error", error)
 		if (error && error.Message && error.Message.toLowerCase() == 'token expired') {
 			let rt = await refreshToken();
 			if (rt) {

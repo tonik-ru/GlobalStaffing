@@ -395,7 +395,7 @@ export class Accounts {
 			_AccountsInterface.ui.filteringAssets = false;
 		}
 		// checkFiltering();
-		console.log(_AccountsInterface.ui.filterredAssets);
+		// console.log(_AccountsInterface.ui.filterredAssets);
 		updateStore.store = AccountsInterface;
 		updateStore.object = 'objects';
 		updateStore.value = _AccountsInterface.objects;
@@ -579,7 +579,7 @@ export class Accounts {
 		if (_NFTs && _NFTs[0] && _NFTs[0]['owners'] && _NFTs[0]['owners'].length && _NFTs[0]['owners'][0].paymentAccountID) {
 			selectedID = _NFTs[0]['owners'][0].paymentAccountID;
 		}
-		console.log(_NFTs);
+		// console.log(_NFTs);
 
 		multiUpdateStore.store = AccountsInterface;
 		multiUpdateStore.set = [
@@ -687,7 +687,7 @@ export class Transactions {
 	};
 
     helpClick = async (a, reason, type) => {
-        console.log(a);
+        // console.log(a);
         if (type == 'view'){
             fullPageLoader();
             let ticket = {

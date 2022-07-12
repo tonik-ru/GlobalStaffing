@@ -309,7 +309,7 @@
 
 	$: if (valueUnmasked !== prevValueUnmasked) {
 		if (value === prevValue && prevValueUnmasked !== valueUnmasked && valueUnmasked === '') {
-			console.log('updating input from new unmasked bind');
+			// console.log('updating input from new unmasked bind');
 			value = valueUnmasked;
 		}
 	}

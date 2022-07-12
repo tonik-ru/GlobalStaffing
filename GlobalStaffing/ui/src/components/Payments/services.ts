@@ -372,7 +372,7 @@ export class Payments {
                                 let saveProfile = await this.profileSave(_PaymentsInterface.recipient);
                                 _PaymentsInterface.ui.newProfile = false;
                                 _PaymentsInterface.ui.editProfile = false;
-                                console.log(saveProfile);
+                                // console.log(saveProfile);
                                 proceed = saveProfile == undefined ? false : true;
                             } else if (_PaymentsInterface.ui.selectDestination && _PaymentsInterface.ui.editRecipient) { // DESTINATION LIST->EDIT RECIPIENT (FROM BANK ACCOUNT TICKET)
                                 _PaymentsInterface.ui.selectDestination = false;
@@ -815,7 +815,7 @@ export class Payments {
                 { object: "recipient.data", value: recipientData },
             ];
             multiUpdateStore.update();
-            console.log(recipientData);
+            // console.log(recipientData);
 
             r = res;
         }

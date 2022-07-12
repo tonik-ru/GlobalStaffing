@@ -51,7 +51,19 @@
 			</span>
 		</div>
 
-		<Progress className="trans_p_prog" progress={data.processStateText.toLowerCase() == 'cancelling' ? 75 : 25 || data.processStateText.toLowerCase() == 'waiting admin confirmation' ? 50 : 25} />
+		<Progress
+			className="trans_p_prog"
+			progress={data.processStateText.toLowerCase() == 'cancelling'
+				? 85
+				: data.processStateText.toLowerCase() == 'waiting admin confirmation'
+				? 30
+				: data.processStateText.toLowerCase() == 'preparing'
+				? 50
+				: data.processStateText.toLowerCase() == 'processing'
+				? 70
+				: data.processStateText.toLowerCase() == 'completing'
+				? 90
+				: 25} />
 
 		<div class="d-flex justify-content-between align-items-center transactionExtras">
 			<div>

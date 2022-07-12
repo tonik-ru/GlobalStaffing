@@ -71,7 +71,7 @@
 		let content_height = 0; //top - scrollY;
 		let i = start;
 
-		console.log('refresh');
+		// console.log('refresh');
 		dispatch('refresh');
 		let active_rows_height = 0;
 		while (content_height < viewport_height + extraLoadOffset && i < items.length) {
@@ -98,7 +98,7 @@
 			content_height += row_height;
 			i += 1;
 		}
-		console.log(content_height);
+		// console.log(content_height);
 		end = i;
 
 		const remaining = items.length - end;

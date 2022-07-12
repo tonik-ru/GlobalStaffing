@@ -72,7 +72,7 @@ const fillInAddress = (country) => {
 	// place.address_components are google.maps.GeocoderAddressComponent objects
 	// which are documented at http://goo.gle/3l5i5Mr
 
-    console.log(place);
+    // console.log(place);
 	let locality = false;
 	let sublocality = false;
 	for (const component of place.address_components) {

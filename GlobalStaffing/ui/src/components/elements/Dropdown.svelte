@@ -509,7 +509,7 @@
 			}
 
 			iteration += 1;
-			console.log('dd updated', iteration, selectedValue);
+			// console.log('dd updated', iteration, selectedValue);
 			// prevent hidden infinite loop
 			if (iteration > 1000) {
 				selectedValue = -999;

@@ -36,7 +36,7 @@
 	});
 
 	const runPie = () => {
-		console.log('run pie');
+		// console.log('run pie');
 		if (ref) {
 			let el = ref;
 			var data = {

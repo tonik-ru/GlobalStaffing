@@ -11,7 +11,7 @@
 
 	onMount(async () => {
 		await coreSettings.getMerchantSettings();
-		console.log($SettingsInterface.data.gateway);
+		// console.log($SettingsInterface.data.gateway);
 	});
 </script>
 
