@@ -16,6 +16,7 @@
 		{#if $PaymentsInterface.ui.wizardStep == 1}
 			<div class="col-12">
 				<Dropdown
+					allowInitialRun
 					size="xl"
 					search
 					required
@@ -26,6 +27,7 @@
 					on:select={() => payments.wizardAccounts(1)} />
 			</div>
 			<div class="col-12">
+				{$PaymentsInterface.transactionInput.toAccountID}
 				<Dropdown
 					size="xl"
 					search

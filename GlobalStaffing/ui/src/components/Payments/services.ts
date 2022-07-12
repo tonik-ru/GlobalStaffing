@@ -86,7 +86,8 @@ const PaymentsMethods = {
         transactionSettings: {
             transferEstimate: undefined,
             fromAccount : undefined,
-            toAccount : undefined,
+            toAccount: undefined,
+            feesConfirmed : false
 
         },
         estimate: {
@@ -291,17 +292,19 @@ export class Payments {
                         if (!estimate) {
                             return;
                         };
-                        if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == "confirm") {
+                        if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == "confirm" && !_PaymentsInterface.objects.transactionSettings.feesConfirmed) {
                             proceed = false;
                             modal.modalType = "Warning";
                             modal.modalOpen = true
                             modal.modalTitle = "Fee Charge Confirmation"
                             modal.modalText = `Please confirm a charge of ${FormatString.Currency(estimate.feeConfirmations.needed)} to replenish your Gas Account and complete this transaction.`
-                            modal.modalOnSubmit = () => this.confirmFees()
+                            modal.modalOnSubmit = () => this.confirmFees();
+                            modal.modalCloseOnSubmit = true;
                             modal.modalProps = { width: 450, actionText: "Confirm & Transfer" }
                             modal.create();
                             return;
                         }
+                        _PaymentsInterface.objects.transactionSettings.feesConfirmed = false; // reset
                         let transfer = await this.createTransaction(false);
                         if (!transfer) return;
                     }
@@ -408,7 +411,7 @@ export class Payments {
                          if (!estimate) {
                                 return;
                             };
-                            if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == "confirm") {
+                            if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == "confirm" && !_PaymentsInterface.objects.transactionSettings.feesConfirmed) {
                                 proceed = false;
                                 modal.modalType = "Warning";
                                 modal.modalOpen = true
@@ -418,9 +421,10 @@ export class Payments {
                                 modal.modalProps = { width: 450, actionText: "Confirm & Transfer" }
                                 modal.create();
                                 return;
-                            }
-                            let transfer = await this.createTransaction(false);
-                            if (!transfer) return;
+                        }
+                        _PaymentsInterface.objects.transactionSettings.feesConfirmed = false; // reset
+                        let transfer = await this.createTransaction(false);
+                        if (!transfer) return;
                     }
                 }
             }
@@ -431,6 +435,12 @@ export class Payments {
         } else {
             // BACK
             switch (wizardType) {
+                case 0: {
+                    if (activeStep == 2) {
+                        await this.resetWizard(wizardType);
+                    }
+                    break;
+                }
                 case 1: {
                     if (activeStep == 1) {
                     } else if (activeStep == 2) {
@@ -522,14 +532,25 @@ export class Payments {
         let res;
         if (response.ok) {
             res = await response.json();
-            _PaymentsInterface.objects.transactionSettings.transferEstimate = res;
-            _PaymentsInterface.transactionInput.fees = res.fromFees;
+
+            multiUpdateStore.store = PaymentsInterface;
+            multiUpdateStore.set = [
+                { object: "objects.transactionSettings.transferEstimate", value: res },
+                { object: "transactionInput.fees", value: res.fromFees}
+            ];
+            multiUpdateStore.update();
+            // _PaymentsInterface.objects.transactionSettings.transferEstimate = res;
+            // _PaymentsInterface.transactionInput.fees = res.fromFees;
         }
         return res;
     }
 
     confirmFees = async () => { 
-        alert("confirmed, pay!")
+        updateStore.store = PaymentsInterface;
+        updateStore.object = "objects.transactionSettings.feesConfirmed";
+        updateStore.value = true;
+        updateStore.update();
+        await this.navigate(true);
     }
 
     createTransaction = async (authed) => {
@@ -631,12 +652,13 @@ export class Payments {
                 }
             }
 
-            if (type == 2 && _PaymentsInterface.transactionInput.toAccountID && _PaymentsInterface.transactionInput.toAccountID == a.id) {
+            if (type == 2 && _PaymentsInterface.transactionInput.toAccountID == a.id) {
                 _PaymentsInterface.objects.transactionSettings.toAccount = a;
                 _PaymentsInterface.transactionInput.toCoin.coinCode = a.coins[0] ? a.coins[0].coinCode : "";
                 _PaymentsInterface.transactionInput.toCoin.network = a.coins[0] ? a.coins[0].network : "";
             }
         }
+        debugger
         
         // clear to wallet if from is the same
         if (_PaymentsInterface.transactionInput.toAccountID && _PaymentsInterface.transactionInput.toAccountID == _PaymentsInterface.transactionInput.fromAccountID) {
