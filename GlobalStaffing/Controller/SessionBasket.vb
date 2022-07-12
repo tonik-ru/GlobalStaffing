@@ -2232,17 +2232,17 @@ Public Class SessionBasket
         End If
 
         list = New List(Of KeyValuePair(Of Integer, String))
-        list.Add(New KeyValuePair(Of Integer, String)(-1, "waiting admin confirmation"))
+        list.Add(New KeyValuePair(Of Integer, String)(-1, "Waiting Admin Confirmation"))
         list.Add(New KeyValuePair(Of Integer, String)(0, "unknown"))
-        list.Add(New KeyValuePair(Of Integer, String)(1, "Pending"))
+        list.Add(New KeyValuePair(Of Integer, String)(1, "Preparing"))
         list.Add(New KeyValuePair(Of Integer, String)(2, "Complete"))
         list.Add(New KeyValuePair(Of Integer, String)(3, "Cancelled"))
         list.Add(New KeyValuePair(Of Integer, String)(4, "Processing"))
-        list.Add(New KeyValuePair(Of Integer, String)(5, "Processing Int"))
-        list.Add(New KeyValuePair(Of Integer, String)(6, "Preparing Reserve"))
+        list.Add(New KeyValuePair(Of Integer, String)(5, "Processing"))
+        list.Add(New KeyValuePair(Of Integer, String)(6, "Processing"))
         list.Add(New KeyValuePair(Of Integer, String)(7, "Processing"))
-        list.Add(New KeyValuePair(Of Integer, String)(8, "Almost Complete"))
-        list.Add(New KeyValuePair(Of Integer, String)(9, "Cleanup"))
+        list.Add(New KeyValuePair(Of Integer, String)(8, "Completing"))
+        list.Add(New KeyValuePair(Of Integer, String)(9, "Completing"))
 
         Web.HttpContext.Current.Items("TransactionStatuses") = list
         Return list

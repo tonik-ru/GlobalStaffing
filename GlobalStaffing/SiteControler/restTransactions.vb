@@ -678,9 +678,11 @@ Public Class restTransactions
             If WalletTo.Type = eAccountType.DebitCard Then
                 Profile = restProfiles.GetProfileDebitCart(WalletTo)
                 req.toProfileID = Profile.ID
+                output.profile = Profile
             End If
         ElseIf req.toProfileID > 0 Then
             Profile = New DestinationProfile(SessionBasket.Profiles.Select("id = " & req.toProfileID)(0))
+            output.profile = Profile
         Else
             Throw New gsException("Destination not defined")
         End If
@@ -1074,7 +1076,9 @@ Public Class restTransactions
 
             DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
             Dim transactionID As Integer = DT.Rows(0).Item("id")
-
+            output.transactionID = transactionID
+            output.sourcewallet = WalletFrom.Address
+            output.blockchain = restCommon.BlockchainURL(WalletFrom, WalletFrom.Type, 0)
 
             If req.receipt IsNot Nothing AndAlso req.receipt.Count > 0 Then
                 Dim PrivateInvoice = New Invoice With {.items = New List(Of InvoiceItem)}
