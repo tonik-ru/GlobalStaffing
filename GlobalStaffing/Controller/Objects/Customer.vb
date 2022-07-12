@@ -292,21 +292,9 @@ Public Class Customer
                             code = rr("coinCode").ToString.ToUpper & "-" & rr("network").ToString.ToUpper
                         End If
 
-                        a.Coins = AllCoins.Where(Function(x) x.Key = code).Select(Function(x) New AccountCoin() With {
-                                                                                                            .coinCode = x.Value.CoinCode.ToUpper,
-                                                                                                            .network = x.Value.Network.ToUpper,
-                                                                                                            .bbCoinCode = x.Value.bbCoinCode.ToUpper,
-                                                                                                            .isCredit = x.Value.isCredit,
-                                                                                                            .displayName = x.Value.displayName,
-                                                                                                            .coinCodeDisplayName = x.Value.coinCodeDisplayName}).ToList
+                        a.Coins = AllCoins.Where(Function(x) x.Key = code).Select(Function(x) New AccountCoin(x.Value)).ToList
                     Else
-                        a.Coins = AllCoins.Select(Function(x) New AccountCoin() With {
-                                                                                                            .coinCode = x.Value.CoinCode.ToUpper,
-                                                                                                            .network = x.Value.Network.ToUpper,
-                                                                                                            .bbCoinCode = x.Value.bbCoinCode.ToUpper,
-                                                                                                            .isCredit = x.Value.isCredit,
-                                                                                                            .displayName = x.Value.displayName,
-                                                                                                            .coinCodeDisplayName = x.Value.coinCodeDisplayName}).ToList
+                        a.Coins = AllCoins.Select(Function(x) New AccountCoin(x.Value)).ToList
                     End If
 
                     Me.Accounts.Add(a)

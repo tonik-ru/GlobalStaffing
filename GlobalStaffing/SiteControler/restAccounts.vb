@@ -137,10 +137,10 @@ Public Class restAccounts
                     W.BBSecretKeyID = req.App.bbWalletSecretKey
                     W.bbWallet = req.App.bbWalletAddress
                     W.Address = req.App.bankID
-                    W.Coins.Add(New AccountCoin With {.coinCode = req.App.bankName, .network = req.App.network})
-                    If W.IsBB Then
-                        W.Coins(0).bbCoinCode = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(W.Coins(0).coinCode, W.Coins(0).network).bbCoinCode
-                    End If
+                    'Source.Coins(0).coinCodeDisplayName = ""
+
+                    Dim C As CryptoCoin = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(req.App.bankName, req.App.network)
+                    W.Coins.Add(New AccountCoin(C))
                 ElseIf req.data.appID > 0 Then
                     Dim rows As DataRow() = SessionBasket.Apps.Select("id = " & req.data.appID)
 
@@ -158,8 +158,8 @@ Public Class restAccounts
                     End If
                     If req.data.status = eStatus.NewAdded Then
                         Dim c = W.Coins.FirstOrDefault(Function(x) x.coinCode.ToUpper = rows(0)("bankName").ToString.ToUpper AndAlso x.network.ToUpper = rows(0)("network").ToString.ToUpper)
-                        If c IsNot Nothing Then
-                            W.Coins.Add(New AccountCoin With {.bbCoinCode = rows(0)("bbCoinCode").ToString.ToUpper, .coinCode = rows(0)("bankName").ToString.ToUpper, .network = rows(0)("network").ToString.ToUpper})
+                        If c Is Nothing Then
+                            W.Coins.Add(New AccountCoin(SessionBasket.CurrentVisitor.ActiveCustomer.Coin(rows(0)("bankName").ToString.ToUpper, rows(0)("network").ToString.ToUpper)))
                         End If
                     End If
                 End If
@@ -195,9 +195,10 @@ Public Class restAccounts
 
             If req.App Is Nothing AndAlso (req.data.status = eStatus.Deleted OrElse req.data.status = eStatus.NewAdded) Then
                 SessionBasket.Apps = Nothing
-                SessionBasket.Visitor.IsDirty = True
-                SessionBasket.Visitor = SessionBasket.Visitor
             End If
+
+            SessionBasket.Visitor.IsDirty = True
+            SessionBasket.Visitor = SessionBasket.Visitor
 
 
             If req.data.status <> eStatus.Deleted Then
