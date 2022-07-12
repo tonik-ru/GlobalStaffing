@@ -43,7 +43,22 @@
 		{/if}
 	{:else}
 		<div class="col-12">
-			<SvgIcon icon="animated-success" size={80} className="AlignCenter" />
+			<SvgIcon icon="animated-success" size={90} className="AlignCenter" />
+			<h4 class="mt-3 mb-4 AlignCenter">Transfer Successful</h4>
+
+			<div class="AlignCenter mb-4">
+				<Label text="Transaction Information" className="AlignCenter m0" />
+				<span class="fs110 t-6 db w100 text-center">From account</span>
+				<span class="fs85 t-6 db w100 text-center">walletaddress213231123123</span>
+			</div>
+
+			<Label text="Total Amount" className="AlignCenter m0" />
+			<h5 class="t-6 db w100 text-center mb-4">$199.85</h5>
+
+			<div class="d-flex flex-column gap-2 wfc AlignCenter maxW40">
+				<Button text="Account Activity" kind="default" className="round btn-w2" size="sm" />
+				<Button text="Blockhain Activity" kind="default" className="round btn-w2" size="sm" />
+			</div>
 		</div>
 	{/if}
 </div>

@@ -22,7 +22,7 @@
 	export let valueToArray = false;
 	export let className = '';
 	export let buttonClass = '';
-	export let size = ''; //sm
+	export let size = ''; //sm//lg
 	export let componentClass = '';
 	export let spread = false;
 	export let label = '';
@@ -458,6 +458,11 @@
 
 	.bbTB_w:not(.nav) .bbTB_b {
 		border: 1px solid var(--border-color);
+	}
+
+	.bbTB_b.lg {
+		height: 48px;
+		padding: 12px 15px;
 	}
 
 	.bbTB_b.sm {

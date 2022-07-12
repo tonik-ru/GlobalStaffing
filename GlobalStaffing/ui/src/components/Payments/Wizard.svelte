@@ -53,57 +53,58 @@
 		</div>
 	</div>
 
-	<div class="d-flex flex-row align-items-center justify-content-between mb-4">
-		{#if $PaymentsInterface.ui.wizardStep > 1 && !$PaymentsInterface.ui.transactionSuccess}
-			<!-- WIZARD BACK BUTTON-->
-			<div transition:fly={{ duration: 200, x: -30 }} class="wiz_back p-a z3">
-				<Button icon="arrow-left" kind="link" size="sm" text="Back" onClick={() => payments.navigate(false)} />
-			</div>
-		{/if}
+	{#if !$PaymentsInterface.ui.transactionSuccess}
+		<div class="d-flex flex-row align-items-center justify-content-between mb-4">
+			{#if $PaymentsInterface.ui.wizardStep > 1 && !$PaymentsInterface.ui.transactionSuccess}
+				<!-- WIZARD BACK BUTTON-->
+				<div transition:fly={{ duration: 200, x: -30 }} class="wiz_back p-a z3">
+					<Button icon="arrow-left" kind="link" size="sm" text="Back" onClick={() => payments.navigate(false)} />
+				</div>
+			{/if}
 
-		<!-- WIZARD STEPS BAR-->
-		<div class="wiz_sbar w100 z2 d-flex flex-row align-items-center justify-content-center">
-			{#if $PaymentsInterface.ui.wizardStep == 1}
-				<ToggleButton
-					nav
-					className="AlignCenter"
-					iconPosition="left"
-					iconSize={18}
-					items={$PaymentsInterface.ui.wizardStepsBar.initial}
-					bind:selectedValue={$PaymentsInterface.ui.wizardType}
-					on:select={() => payments.handleType($PaymentsInterface.ui.wizardType)} />
-			{:else if $PaymentsInterface.ui.wizardStep == 2 || ($PaymentsInterface.ui.wizardStep == 3 && $PaymentsInterface.ui.wizardType == 1)}
-				{#if $PaymentsInterface.ui.wizardType == 0 || ($PaymentsInterface.ui.wizardStep == 3 && $PaymentsInterface.ui.wizardType == 1)}
+			<!-- WIZARD STEPS BAR-->
+			<div class="wiz_sbar w100 z2 d-flex flex-row align-items-center justify-content-center">
+				{#if $PaymentsInterface.ui.wizardStep == 1}
 					<ToggleButton
 						nav
 						className="AlignCenter"
 						iconPosition="left"
 						iconSize={18}
-						items={$PaymentsInterface.ui.wizardStepsBar.transfer}
-						bind:selectedValue={$PaymentsInterface.transactionInput.direction}
-						on:select={() => payments.focusAmountInput()} />
-					<!-- <div class="d-flex flex-column gap-1 align-items-center justify-content-center">
+						items={$PaymentsInterface.ui.wizardStepsBar.initial}
+						bind:selectedValue={$PaymentsInterface.ui.wizardType}
+						on:select={() => payments.handleType($PaymentsInterface.ui.wizardType)} />
+				{:else if $PaymentsInterface.ui.wizardStep == 2 || ($PaymentsInterface.ui.wizardStep == 3 && $PaymentsInterface.ui.wizardType == 1)}
+					{#if $PaymentsInterface.ui.wizardType == 0 || ($PaymentsInterface.ui.wizardStep == 3 && $PaymentsInterface.ui.wizardType == 1)}
+						<ToggleButton
+							nav
+							className="AlignCenter"
+							iconPosition="left"
+							iconSize={18}
+							items={$PaymentsInterface.ui.wizardStepsBar.transfer}
+							bind:selectedValue={$PaymentsInterface.transactionInput.direction}
+							on:select={() => payments.focusAmountInput()} />
+						<!-- <div class="d-flex flex-column gap-1 align-items-center justify-content-center">
                     <h6 class="w100 text-center m0 p0 lh-1">Transfer Amount</h6>
                     <span class="t-6 text-muted lh-1">$x available</span>
                 </div> -->
+					{:else}
+						<h6 class="w100 text-center m0 p0 lh-1">
+							{#if $PaymentsInterface.ui.wizardStep == 2 && $PaymentsInterface.ui.newRecipient}
+								Recipient's Information
+							{:else if $PaymentsInterface.ui.newProfile && !$PaymentsInterface.ui.editProfile}
+								New Destination
+							{:else if $PaymentsInterface.ui.editProfile}
+								Edit Destination
+							{:else if $PaymentsInterface.ui.editRecipient}
+								Edit Recipient
+							{:else}
+								Select Destination
+							{/if}
+						</h6>
+					{/if}
 				{:else}
-					<h6 class="w100 text-center m0 p0 lh-1">
-						{#if $PaymentsInterface.ui.wizardStep == 2 && $PaymentsInterface.ui.newRecipient}
-							Recipient's Information
-						{:else if $PaymentsInterface.ui.newProfile && !$PaymentsInterface.ui.editProfile}
-							New Destination
-						{:else if $PaymentsInterface.ui.editProfile}
-							Edit Destination
-						{:else if $PaymentsInterface.ui.editRecipient}
-							Edit Recipient
-						{:else}
-							Select Destination
-						{/if}
-					</h6>
-				{/if}
-			{:else}
-				<div class="d-flex flex-column gap-1 align-items-center justify-content-center">
-					{#if $PaymentsInterface.ui.transactionSuccess}
+					<div class="d-flex flex-column gap-1 align-items-center justify-content-center">
+						<!-- {#if $PaymentsInterface.ui.transactionSuccess}
 						<h6 class="w100 text-center m0 p0 lh-1">
 							{#if $PaymentsInterface.ui.wizardType == 0}
 								Transfer Completed
@@ -111,7 +112,7 @@
 								Payment Completed
 							{/if}
 						</h6>
-					{:else}
+					{:else} -->
 						<h6 class="w100 text-center m0 p0 lh-1">
 							{#if $PaymentsInterface.ui.wizardType == 0}
 								Transfer Estimates
@@ -119,17 +120,17 @@
 								Payment Overview
 							{/if}
 						</h6>
-					{/if}
-					<!-- <span class="t-6 text-muted lh-1">$x available</span> -->
-				</div>
+						<!-- {/if} -->
+					</div>
+				{/if}
+			</div>
+			{#if !isProduction}
+				<span class="db p-f" style="top:50%; left:10px;">
+					type:{$PaymentsInterface.ui.wizardType} step:{$PaymentsInterface.ui.wizardStep}
+				</span>
 			{/if}
 		</div>
-		{#if !isProduction}
-			<span class="db p-f" style="top:50%; left:10px;">
-				type:{$PaymentsInterface.ui.wizardType} step:{$PaymentsInterface.ui.wizardStep}
-			</span>
-		{/if}
-	</div>
+	{/if}
 
 	{#if $PaymentsInterface.ui.wizardType == 0}
 		<Transfer {PaymentsInterface} {payments} />

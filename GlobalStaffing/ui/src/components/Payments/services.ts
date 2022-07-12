@@ -104,7 +104,8 @@ const PaymentsMethods = {
             text    : "",
             type    : "success"
         },
-        authOpen : false
+        authOpen: false,
+        transactionConfirmationData: undefined
     },
     recipient: {
         name: "",
@@ -557,6 +558,7 @@ export class Payments {
                 success ? { object: "transactionInput", value: clone(PaymentsMethods.transactionInput) } : null,
                 success ? { object: "objects", key: "transactionSettings", value: clone(PaymentsMethods.objects.transactionSettings) } : null,
                 success ? { object: "ui", value : _ui } : null,
+                success ? { object: "objects.transactionConfirmationData", value : res } : null,
                 !success && res.authentication ? { object: "transactionInput", key: "authentication", value: res.authentication } : null,
                 !success && res.authentication ? { object: "objects", key: "authOpen", value: true } : null
             ];

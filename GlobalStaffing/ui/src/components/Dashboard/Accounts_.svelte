@@ -338,7 +338,7 @@
 									<div class="acc_n d-flex flex-{accountSmallList ? 'row w100' : 'column'}">
 										{#if !accountSmallList}
 											<span class="{!$AccountsInterface.ui.dashSettings ? 'fs80 mfs70' : 'fs70'} text-muted acc_typename lh-1">
-												{#if a.coins && a.coins.length > 0 && !a.nftStore && a.typeAccount != 'apiconnector' && a.typeAccount != 'rewardswallet' && a.typeAccount != 'bankconnector' && a.typeAccount != 'debitcard' && !a.isCreditAccount}
+												{#if a.coins[0].coinCodeDisplay && a.coins && a.coins.length > 0 && !a.nftStore && a.typeAccount != 'apiconnector' && a.typeAccount != 'rewardswallet' && a.typeAccount != 'bankconnector' && a.typeAccount != 'debitcard' && !a.isCreditAccount}
 													{a.coins[0].coinCodeDisplay}
 												{/if}
 												{a.typeName}

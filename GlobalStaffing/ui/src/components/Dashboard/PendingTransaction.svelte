@@ -51,7 +51,7 @@
 			</span>
 		</div>
 
-		<Progress className="trans_p_prog" progress={data.processStateText.toLowerCase() == 'cancelling' ? 75 : 25 || data.processStateText.toLowerCase() == 'Waiting Admin Confirmation' ? 50 : 25} />
+		<Progress className="trans_p_prog" progress={data.processStateText.toLowerCase() == 'cancelling' ? 75 : 25 || data.processStateText.toLowerCase() == 'waiting admin confirmation' ? 50 : 25} />
 
 		<div class="d-flex justify-content-between align-items-center transactionExtras">
 			<div>
@@ -65,7 +65,7 @@
 				{#if data.allowExpedite}
 					<Button
 						text="Expedite"
-						data-tip="Push this transaction through immediately (higer rates may apply)"
+						data-tip="Push this transaction through immediately (higher rates may apply)"
 						kind="primary round"
 						size="xs"
 						onClick={() => core.expediteTransaction(data.ID)} />

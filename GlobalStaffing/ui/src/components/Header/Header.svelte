@@ -177,10 +177,7 @@
 													<a href={$menus['Send Wire Transfer']}>Send Wire</a>
 												{/if}
 											{/if}
-											<!-- {#if subID == "deposit"}
-                            <a href={menus["Onetime Deposit"]}>Onetime Deposit</a>
-                            <a href={menus["Recurring Deposits"]}>Recurring Deposits</a>
-                        {/if} -->
+
 											{#if subID == 'backoffice'}
 												<div class="row g-5">
 													<div class="col-6">
@@ -339,7 +336,7 @@
 	.bbSubMenu {
 		margin-top: 40px;
 		transition: left 0.15s ease;
-		min-width: 150px;
+		min-width: 250px;
 	}
 	.bbSubMenu a,
 	.bbSubMenu span.link {

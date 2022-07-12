@@ -308,17 +308,21 @@
 					{#if ($PaymentsInterface.ui.newProfile || $PaymentsInterface.ui.editProfile) && !$PaymentsInterface.ui.selectDestination}
 						<!-- NEW PROFILE-->
 						<div class="row g-3">
-							<div class="col-12">
-								<ToggleButton
-									required
-									preselectItem={true}
-									items={[
-										{ text: 'Crypto Wallet', value: 1 },
-										{ text: 'Bank Transfer', value: 5 },
-										{ text: 'Bitpay', value: 4 },
-									]}
-									bind:selectedValue={$NewProfile.type} />
-							</div>
+							{#if !$PaymentsInterface.ui.editProfile}
+								<div class="col-12">
+									<ToggleButton
+										size="lg"
+										required
+										preselectItem={true}
+										className="mb-2"
+										items={[
+											{ text: 'Crypto Wallet', value: 1 },
+											{ text: 'Bank Transfer', value: 5 },
+											{ text: 'Bitpay', value: 4, disabled: true },
+										]}
+										bind:selectedValue={$NewProfile.type} />
+								</div>
+							{/if}
 
 							{#if $NewProfile.type === 1}
 								<div class="col-12">
@@ -441,7 +445,9 @@
 									group={$PaymentsInterface.recipient.id}
 									bind:groupSelectedValue={$PaymentsInterface.profile.id}>
 									<div class="d-flex gap-2 align-items-center">
-										<SvgIcon icon="app/bank" size={30} />
+										<div class="acc_i_c br-100 d-flex align-items-center justify-content-center" style="width:35px; height:35px;">
+											<SvgIcon icon="app/bank" size={16} />
+										</div>
 										<div class="overflow-h">
 											<span class="db fs70 lh-1 text-muted">
 												Bank Account
@@ -486,12 +492,31 @@
 		{/if}
 	{:else}
 		<div class="col-12">
-			<SvgIcon icon="animated-success" size={80} className="AlignCenter" />
+			<SvgIcon icon="animated-success" size={90} className="AlignCenter" />
+			<h4 class="mt-3 mb-4 AlignCenter">Payment Successful</h4>
+
+			<div class="AlignCenter mb-4">
+				<Label text="Recipient Information" className="AlignCenter m0" />
+				<span class="fs110 t-6 db w100 text-center">{$PaymentsInterface.recipient.data.recipients[0].name}</span>
+				<span class="fs85 t-6 db w100 text-center">walletaddress213231123123</span>
+			</div>
+
+			<Label text="Total Amount" className="AlignCenter m0" />
+			<h5 class="t-6 db w100 text-center mb-4">$199.85</h5>
+
+			<div class="d-flex flex-column gap-2 wfc AlignCenter maxW40">
+				<Button text="Account Activity" kind="default" className="round btn-w2" size="sm" />
+				<Button text="Blockhain Activity" kind="default" className="round btn-w2" size="sm" />
+			</div>
 		</div>
 	{/if}
 </div>
 
 <style>
+	.acc_i_c {
+		background-color: #0d64d6;
+	}
+
 	:global(.wiz_am_sw) {
 		position: absolute;
 		top: calc(50% - 25px);
