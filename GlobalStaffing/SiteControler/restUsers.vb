@@ -2021,6 +2021,25 @@ Public Class restUsers
                 verificationFlag &= "phone"
             End If
 
+            output.twoFA = (twoFA = eAuthenticateRequest.Force)
+            output.pin = (Pin = eAuthenticateRequest.Force)
+            output.sms = (SMS = eAuthenticateRequest.Force)
+            output.email = (Email = eAuthenticateRequest.Force)
+            output.question = (Questions = eAuthenticateRequest.Force)
+            output.pass = (Password = eAuthenticateRequest.Force)
+
+            If SessionBasket.CurrentVisitor.LoginAttempts = 1 Then
+                output.twoFA = eAuthenticateRequest.Force
+                output.sms = eAuthenticateRequest.Force
+                output.email = eAuthenticateRequest.Force
+                output.pin = (ActiveUser.Pin <> "")
+                output.question = (ActiveUser.SecretQuestionsID <> "")
+
+                If siteKyc.VerifyStart(ActiveUser.KYCid, "emailphone") = False Then
+                    output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Error sending security code"})
+                End If
+            End If
+
             If (twoFA = eAuthenticateRequest.Force AndAlso req.twoFA = "") OrElse
                 (Pin = eAuthenticateRequest.Force AndAlso req.pin = "") OrElse
                 (SMS = eAuthenticateRequest.Force AndAlso req.sms = "") OrElse
@@ -2035,13 +2054,6 @@ Public Class restUsers
                     End If
                 End If
 
-                output.twoFA = (twoFA = eAuthenticateRequest.Force)
-                output.pin = (Pin = eAuthenticateRequest.Force)
-                output.sms = (SMS = eAuthenticateRequest.Force)
-                output.email = (Email = eAuthenticateRequest.Force)
-                output.question = (Questions = eAuthenticateRequest.Force)
-                output.pass = (Password = eAuthenticateRequest.Force)
-
                 If output.question Then
                     Dim list As List(Of DataItem) = ActiveUser.SecretQuestions
                     Dim outputList As New List(Of String)
@@ -2052,61 +2064,60 @@ Public Class restUsers
                     output.questionList = outputList
                 End If
             Else
-
                 If Pin = eAuthenticateRequest.Force Then '"2fa-pin" 
                     If ActiveUser.Pin = req.pin Then
-                        output.pin = True
+                        output.pinResult = True
                     End If
                 Else
-                    output.pin = True
+                    output.pinResult = True
                 End If
 
-                If output.pin AndAlso twoFA = eAuthenticateRequest.Force Then '"2fa-pin"
+                If output.pinResult AndAlso twoFA = eAuthenticateRequest.Force Then '"2fa-pin"
                     Dim errors = SessionBasket.TwoFA(req.twoFA)
                     If errors.Count = 0 Then
-                        output.twoFA = True
+                        output.twoFAResult = True
                     End If
                 Else
-                    output.twoFA = True
+                    output.twoFAResult = True
                 End If
 
-                If output.twoFA AndAlso Password = eAuthenticateRequest.Force Then
+                If Password = eAuthenticateRequest.Force Then
                     If ActiveUser.Password = req.pass Then
-                        output.pass = True
+                        output.passResult = True
                     End If
                 Else
-                    output.pass = True
+                    output.passResult = True
                 End If
 
-                If output.pass AndAlso Email = eAuthenticateRequest.Force Then
+                If Email = eAuthenticateRequest.Force Then
                     Dim kyc = SessionBasket.KYC(ActiveUser.KYCid)
                     If kyc.EmailVerificationCode = req.email AndAlso kyc.VerificationDate.AddMinutes(5) >= Now Then
-                        output.email = True
+                        output.emailResult = True
                     End If
                 Else
-                    output.email = True
+                    output.emailResult = True
                 End If
 
-                If output.email = True AndAlso SMS = eAuthenticateRequest.Force Then
+                If SMS = eAuthenticateRequest.Force Then
                     Dim kyc = SessionBasket.KYC(ActiveUser.KYCid)
                     If kyc.MobileVerificationCode = req.sms OrElse kyc.VerificationDate.AddMinutes(5) >= Now Then
-                        output.sms = True
+                        output.smsResult = True
                     End If
                 Else
-                    output.sms = True
+                    output.smsResult = True
                 End If
 
-                If output.sms = True AndAlso Questions = eAuthenticateRequest.Force Then
+                If Questions = eAuthenticateRequest.Force Then
                     If ActiveUser.SecretQuestions(0).Value.ToLower.Trim = req.q1.ToLower.Trim AndAlso
                                 ActiveUser.SecretQuestions(1).Value.ToLower.Trim = req.q2.ToLower.Trim OrElse
                                 ActiveUser.SecretQuestions(2).Value.ToLower.Trim = req.q3.ToLower.Trim Then
-                        output.sms = True
+                        output.question = True
                     End If
                 Else
-                    output.sms = True
+                    output.question = True
                 End If
 
-                If output.pin AndAlso output.twoFA AndAlso output.pass AndAlso output.email AndAlso output.sms Then
+                If output.pin AndAlso output.twoFA AndAlso output.pass AndAlso output.email AndAlso output.sms AndAlso output.question Then
                     output.success = True
                 End If
 
@@ -2129,6 +2140,9 @@ Public Class restUsers
                         pList.Add(New SqlParameter("@id", output.eventID))
                         pList.Add(New SqlParameter("@flag", 2))
                         DB.ExecuteDT(CN, "spSaveEventLog", pList.ToArray)
+
+                        SessionBasket.CurrentVisitor.IsDirty = True
+                        SessionBasket.Visitor = SessionBasket.CurrentVisitor
                     End If
                 End If
             End If
