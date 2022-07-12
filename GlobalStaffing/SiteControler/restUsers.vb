@@ -2028,18 +2028,6 @@ Public Class restUsers
             output.question = (Questions = eAuthenticateRequest.Force)
             output.pass = (Password = eAuthenticateRequest.Force)
 
-            If SessionBasket.CurrentVisitor.LoginAttempts = 1 Then
-                output.twoFA = eAuthenticateRequest.Force
-                output.sms = eAuthenticateRequest.Force
-                output.email = eAuthenticateRequest.Force
-                output.pin = (ActiveUser.Pin <> "")
-                output.question = (ActiveUser.SecretQuestionsID <> "")
-
-                If siteKyc.VerifyStart(ActiveUser.KYCid, "emailphone") = False Then
-                    output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Error sending security code"})
-                End If
-            End If
-
             If (twoFA = eAuthenticateRequest.Force AndAlso req.twoFA = "") OrElse
                 (Pin = eAuthenticateRequest.Force AndAlso req.pin = "") OrElse
                 (SMS = eAuthenticateRequest.Force AndAlso req.sms = "") OrElse
@@ -2111,13 +2099,13 @@ Public Class restUsers
                     If ActiveUser.SecretQuestions(0).Value.ToLower.Trim = req.q1.ToLower.Trim AndAlso
                                 ActiveUser.SecretQuestions(1).Value.ToLower.Trim = req.q2.ToLower.Trim OrElse
                                 ActiveUser.SecretQuestions(2).Value.ToLower.Trim = req.q3.ToLower.Trim Then
-                        output.question = True
+                        output.questionResult = True
                     End If
                 Else
-                    output.question = True
+                    output.questionResult = True
                 End If
 
-                If output.pin AndAlso output.twoFA AndAlso output.pass AndAlso output.email AndAlso output.sms AndAlso output.question Then
+                If output.pinResult AndAlso output.twoFAResult AndAlso output.passResult AndAlso output.emailResult AndAlso output.smsResult AndAlso output.questionResult Then
                     output.success = True
                 End If
 
@@ -2143,6 +2131,18 @@ Public Class restUsers
 
                         SessionBasket.CurrentVisitor.IsDirty = True
                         SessionBasket.Visitor = SessionBasket.CurrentVisitor
+
+                        If SessionBasket.CurrentVisitor.LoginAttempts = 2 Then
+                            output.twoFA = eAuthenticateRequest.Force
+                            output.sms = eAuthenticateRequest.Force
+                            output.email = eAuthenticateRequest.Force
+                            output.pin = (ActiveUser.Pin <> "")
+                            output.question = (ActiveUser.SecretQuestionsID <> "")
+
+                            If siteKyc.VerifyStart(ActiveUser.KYCid, "emailphone") = False Then
+                                output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Error sending security code"})
+                            End If
+                        End If
                     End If
                 End If
             End If
