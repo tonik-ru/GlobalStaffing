@@ -136,7 +136,7 @@ Public Class IncomingTransactionHandler
         End If
         Dim SelectedWallets As IEnumerable(Of CustomerAccount)
         If bbCoin Is Nothing Then
-            SelectedWallets = Wallets.Where(Function(x) sameBlockchainCoins.Exists(Function(y) y.CoinCode.ToLower = x.CoinCode.ToLower AndAlso ((y.Network.ToLower = x.network.ToLower AndAlso x.Provider = eNetworkProvider.Blockchain) OrElse (coin.isWyreBlockchain() AndAlso x.Provider = eNetworkProvider.Wyre))))
+            SelectedWallets = Wallets.Where(Function(x) sameBlockchainCoins.Exists(Function(y) y.CoinCode.ToLower = x.CoinCode.ToLower AndAlso ((y.Network.ToLower = x.network.ToLower AndAlso x.Provider = eNetworkProvider.Blockchain) OrElse (coin.isWyreBlockchain() AndAlso x.Provider = eNetworkProvider.Wyre AndAlso Not String.IsNullOrEmpty(x.App.ProviderData)))))
         Else
             SelectedWallets = Wallets.Where(Function(x) sameBlockchainCoins.Exists(Function(y) y.CoinCode.ToLower = If(String.IsNullOrEmpty(x.bbCoinCode), x.CoinCode.ToLower, x.bbCoinCode.ToLower)))
         End If
@@ -261,6 +261,12 @@ Public Class IncomingTransactionHandler
                     If bbCoin IsNot Nothing Then
                         If T.From <> "0x0000000000000000000000000000000000000000" Then
                             pList.Add(New SqlParameter("@fromWalletBB", T.From))
+                        Else
+                            Dim origTx = Await FindOriginalTransactionByMintTxId(T.TxID).ConfigureAwait(False)
+                            If origTx IsNot Nothing Then
+                                pList.Add(New SqlParameter("@fromWalletBB", origTx.fromWalletBB))
+                                pList.Add(New SqlParameter("@fromWallet", origTx.fromAddress))
+                            End If
                         End If
                         pList.Add(New SqlParameter("@toWalletBB", T.To))
                         pList.Add(New SqlParameter("@txIDBB", T.TxID))
@@ -703,9 +709,19 @@ Public Class IncomingTransactionHandler
         Return res.FirstOrDefault()
     End Function
 
+    Private Async Function FindOriginalTransactionByMintTxId(opTxId As String) As Task(Of Transaction)
+        Dim pl = ParametersList.Create("opTxId", opTxId) _
+            .Add("resolveBurnByMint", True)
+        Dim r = Await GlobalStaffing.DB.ExecuteListAsync(Of BBCoinBook)(CN, "spGetBBCoinBook", pl).ConfigureAwait(False)
+        Dim bbBurn = r.FirstOrDefault()
+        If bbBurn Is Nothing Then Return Nothing
+
+        Dim tx = Await FindTransactionById(bbBurn.ParentTransactionID, bbBurn.CustomerID).ConfigureAwait(False)
+        Return tx
+    End Function
     Private Async Function FindBBCoinBookByOpTxId(opTxId As String) As Task(Of BBCoinBook)
         Dim pl = ParametersList.Create("opTxId", opTxId)
-        Dim r = Await GlobalStaffing.DB.ExecuteListAsync(Of BBCoinBook)(CN, "spGetBBCoinBook", pl.ToArray())
+        Dim r = Await GlobalStaffing.DB.ExecuteListAsync(Of BBCoinBook)(CN, "spGetBBCoinBook", pl.ToArray()).ConfigureAwait(False)
         Return r.FirstOrDefault()
     End Function
 

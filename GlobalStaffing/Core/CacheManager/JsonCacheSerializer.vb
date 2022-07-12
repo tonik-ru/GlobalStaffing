@@ -3,12 +3,13 @@ Imports Newtonsoft.Json
 
 Namespace Core.CacheManager
     Public Class JsonCacheSerializer
-        Private Shared serializer As New JsonSerializer()
+        Private Shared serializer As New JsonSerializer With {.TypeNameHandling = TypeNameHandling.Auto}
 
         Public Shared Sub Serialize(stream As Stream, obj As Object)
             Using writer = New StreamWriter(stream, Encoding.Default, 4096, True)
                 Using jsonWriter = New JsonTextWriter(writer)
-                    serializer.Serialize(jsonWriter, obj)
+                    'GetType(Object) - this wlll force $type if .TypeNameHandling = TypeNameHandling.Auto
+                    serializer.Serialize(jsonWriter, obj, GetType(Object))
                     jsonWriter.Flush()
                 End Using
             End Using
