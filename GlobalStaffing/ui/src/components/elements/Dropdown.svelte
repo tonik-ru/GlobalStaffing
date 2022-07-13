@@ -675,7 +675,7 @@
 	};
 	const destroyScrollBar = () => {
 		if (scrollBar != undefined) {
-			scrollBar.detachStyle();
+			// scrollBar.constructor.detachStyle();
 			scrollBar.destroy();
 			scrollBar = undefined;
 		}
