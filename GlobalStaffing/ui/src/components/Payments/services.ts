@@ -532,15 +532,8 @@ export class Payments {
         let res;
         if (response.ok) {
             res = await response.json();
-
-            multiUpdateStore.store = PaymentsInterface;
-            multiUpdateStore.set = [
-                { object: "objects.transactionSettings.transferEstimate", value: res },
-                { object: "transactionInput.fees", value: res.fromFees}
-            ];
-            multiUpdateStore.update();
-            // _PaymentsInterface.objects.transactionSettings.transferEstimate = res;
-            // _PaymentsInterface.transactionInput.fees = res.fromFees;
+            _PaymentsInterface.objects.transactionSettings.transferEstimate = res;
+            _PaymentsInterface.transactionInput.fees = res.fromFees;
         }
         return res;
     }
@@ -576,10 +569,10 @@ export class Payments {
             }
             multiUpdateStore.store = PaymentsInterface;
             multiUpdateStore.set = [
+                success ? { object: "objects.transactionConfirmationData", value: {..._PaymentsInterface.objects.transactionSettings, ...res} } : null,
                 success ? { object: "transactionInput", value: clone(PaymentsMethods.transactionInput) } : null,
                 success ? { object: "objects", key: "transactionSettings", value: clone(PaymentsMethods.objects.transactionSettings) } : null,
                 success ? { object: "ui", value : _ui } : null,
-                success ? { object: "objects.transactionConfirmationData", value : res } : null,
                 !success && res.authentication ? { object: "transactionInput", key: "authentication", value: res.authentication } : null,
                 !success && res.authentication ? { object: "objects", key: "authOpen", value: true } : null
             ];

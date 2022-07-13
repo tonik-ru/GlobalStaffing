@@ -502,7 +502,7 @@
 				<span class="fs85 t-6 db w100 text-center">walletaddress213231123123</span>
 			</div>
 
-			{console.log($PaymentsInterface.objects.transactionSettings.transferEstimate)}
+			{console.log($PaymentsInterface.objects.transactionConfirmationData)}
 
 			<Label text="Total Amount" className="AlignCenter m0" />
 			<h5 class="t-6 db w100 text-center mb-4">$199.85</h5>
