@@ -442,7 +442,6 @@
 								<Ticket
 									value={$PaymentsInterface.recipient.data.recipients[0].bankAccountNum}
 									selectable
-									disabled
 									group={$PaymentsInterface.recipient.id}
 									bind:groupSelectedValue={$PaymentsInterface.profile.id}>
 									<div class="d-flex gap-2 align-items-center">
