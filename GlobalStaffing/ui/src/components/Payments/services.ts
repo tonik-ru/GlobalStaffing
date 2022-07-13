@@ -592,6 +592,8 @@ export class Payments {
         updateStore.store = PaymentsInterface;
         updateStore.value = _PaymentsMethods
         updateStore.update();
+
+        await this.init()
     }
 
     wizardAccounts = async (type?) => {

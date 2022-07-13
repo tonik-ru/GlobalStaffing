@@ -68,8 +68,11 @@
 					className="ms-1 hasTitle"
 					kind="white"
 					items={[
-						{ text: 'Details', onClick: () => core.getReceipt(data.externalPrivateInvoiceID, false) },
-						{ text: 'Receipt', onClick: () => core.getReceipt(data.externalPrivateInvoiceID) },
+						{ text: 'Details', onClick: () => window.open('/transactions', '_blank') },
+						data.externalPrivateInvoiceID ? { text: 'Receipt (simple)', onClick: () => core.getReceipt(data.externalPrivateInvoiceID) } : null,
+						data.externalPrivateInvoiceID && data.externalPrivateInvoiceDetails
+							? { text: 'Receipt (detailed)', onClick: () => core.getReceipt(data.externalPrivateInvoiceID, false) }
+							: null,
 					]}>
 					<span class="gs_cm_title d-flex align-items-center w100">
 						ID: {data.ID}

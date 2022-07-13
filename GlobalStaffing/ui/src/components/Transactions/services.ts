@@ -505,67 +505,6 @@ export class Transactions {
         updateStore.update();
     };
 
-    // transactionDetails = (item) => {
-    //     if (!item) return;
-
-    //     let txID = item.txID;
-    //     let network = item.network;
-
-    //     if (txID.startsWith('Internal transfer')) {
-    //         modal.modalType = 'Error';
-    //         modal.modalTitle = 'Internal Reserve Transaction. No details available';
-    //         modal.modalOpen = true;
-    //         modal.create();
-    //     } else {
-    //         switch (network) {
-    //             case "BTC": {
-    //                 window.open('https://www.blockchain.com/btc/tx/' + txID, '_blank');
-    //                 break;
-    //             }
-    //             case "ETH": {
-    //                 window.open('https://etherscan.io/tx/' + txID, '_blank');
-    //                 break;
-    //             }
-    //             case "TRX": {
-    //                 window.open('https://tronscan.org/#/transaction/' + txID, '_blank');
-    //                 break;
-    //             }
-    //         }
-    //     }
-    // };
-
-    // sourceWallet = (item) => {
-    //     if (!item) return;
-    //     let fromAddress = item.fromAddress;
-    //     let network = item.network;
-    //     let coinCode = item.fromCoinCode
-
-    //     if (coinCode.startsWith("BB")) {
-    //         window.open(`http://144.168.49.239:4000/address/${fromAddress}/token-transfers`, '_blank');
-    //     } else {
-
-    //     }
-    //     switch (network) {
-    //         case "BTC": {
-    //             window.open('https://www.blockchain.com/btc/address/' + fromAddress, '_blank');
-    //             break;
-    //         }
-    //         case "ETH": {
-    //             window.open('https://etherscan.io/address/' + fromAddress, '_blank');
-    //             break;
-    //         }
-    //         case "TRX": {
-    //             window.open('https://tronscan.org/#/address/' + fromAddress, '_blank');
-    //             break;
-    //         }
-    //         case item.fromWalletBB: {
-    //             window.open(`http://144.168.49.239:4000/address/${fromAddress}/token-transfers`, '_blank');
-    //             break;
-    //         }
-            
-    //     }
-    // };
-
     cancelTransaction = async id => {
         fullPageLoader();
         const response = await fetch.POSTJSONSILENT('SaveTransaction', 
@@ -588,6 +527,8 @@ export class Transactions {
             updateStore.store = TransactionsInterface;
             updateStore.value = _TransactionsInterface;
             updateStore.update();
+
+            this.search(2)
         } else {
             modal.modalType = 'Error';
             modal.modalTitle = 'Error occurred';
