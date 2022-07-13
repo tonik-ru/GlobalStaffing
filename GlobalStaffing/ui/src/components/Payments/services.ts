@@ -651,7 +651,6 @@ export class Payments {
                 _PaymentsInterface.transactionInput.toCoin.network = a.coins[0] ? a.coins[0].network : "";
             }
         }
-        debugger
         
         // clear to wallet if from is the same
         if (_PaymentsInterface.transactionInput.toAccountID && _PaymentsInterface.transactionInput.toAccountID == _PaymentsInterface.transactionInput.fromAccountID) {
