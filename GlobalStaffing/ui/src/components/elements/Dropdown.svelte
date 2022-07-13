@@ -625,8 +625,6 @@
 			event.preventDefault();
 			open = false;
 			destroyScrollBar();
-			selectedItem = undefined;
-			selectedValue = undefined;
 		}
 		// Up key
 		if (event.key == 'ArrowUp') {
@@ -677,7 +675,7 @@
 	};
 	const destroyScrollBar = () => {
 		if (scrollBar != undefined) {
-			scrollBar.constructor.detachStyle();
+			scrollBar.detachStyle();
 			scrollBar.destroy();
 			scrollBar = undefined;
 		}
