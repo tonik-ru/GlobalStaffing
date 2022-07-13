@@ -2142,6 +2142,16 @@ Public Class restUsers
                             If siteKyc.VerifyStart(ActiveUser.KYCid, "emailphone") = False Then
                                 output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Error sending security code"})
                             End If
+
+                            If output.question Then
+                                Dim list As List(Of DataItem) = ActiveUser.SecretQuestions
+                                Dim outputList As New List(Of String)
+
+                                outputList.Add(SessionBasket.SecretQuestions(1).FirstOrDefault(Function(x) x.Key = list(0).ID).Value)
+                                outputList.Add(SessionBasket.SecretQuestions(2).FirstOrDefault(Function(x) x.Key = list(1).ID).Value)
+                                outputList.Add(SessionBasket.SecretQuestions(3).FirstOrDefault(Function(x) x.Key = list(2).ID).Value)
+                                output.questionList = outputList
+                            End If
                         End If
                     End If
                 End If
