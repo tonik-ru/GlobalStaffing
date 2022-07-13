@@ -862,16 +862,18 @@ Public Class restTransactions
         End If
 
         If output.errors.Count = 0 Then
-            Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "transactions", 0, "Authentication Needed")
-            output.authentication = auth
-
             If WalletTo IsNot Nothing AndAlso WalletTo.Type = eAccountType.InterestWalet AndAlso WalletTo.InvestType = eInvestAccountType.SendWyre Then
                 If req.authentication.agreement = False Then
                     If SessionBasket.Apps.Select("id=" & WalletTo.AppID)(0)("investAccountID").ToString = "" Then
+                        output.authentication = New UserAuthenticationResult With {.success = False, .errors = New List(Of DataItem)}
                         output.authentication.success = False
                         output.authentication.agreementContent = "By proceeding you agree to the Wyre+ Rewards User Terms <a href='terms.htm' target='_blank'>Terms of Use</a> and Wyre may use account assets pursuant to those terms and some risk and (ii) you agree to Wyre’s Privacy Policy <a href='privacy.htm' target='_blank'>Privacy Policy</a> and authorize Wyre to share your program account information with Cochain.io."
                     End If
                 End If
+            End If
+            If output.authentication Is Nothing Then
+                Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "transactions", 0, "Authentication Needed")
+                output.authentication = auth
             End If
         End If
 
