@@ -2,7 +2,9 @@
 	import { hoverClass } from '../../services/utilities/general';
 	import { FormatString } from '../../services/utilities/format';
 	import { AccountsInterface } from './services';
-	import { SvgIcon, Button, ModalHandler, Context } from '../../services/elements';
+	import { TransactionsInterface } from '../Transactions/services';
+	import { SvgIcon, Button, ModalHandler, Context, Input } from '../../services/elements';
+	import _ from '../../services/utilities/languages';
 
 	export let data = undefined;
 	export let core = undefined;
@@ -75,7 +77,6 @@
 				</Context>
 			{/if}
 		</div>
-
 		{#if !expand}
 			<div class="transactionExtras d-flex justify-content-between align-items-center">
 				<div class="d-flex align-items-center">
@@ -84,15 +85,24 @@
 					</span>
 				</div>
 				<div class="d-flex flex-row gap-1">
-					{#if data.externalPrivateInvoiceID && !data.lastError}
-						{#if data.externalPrivateInvoiceDetails}
-							<Button text="Details" kind="default round" size="xs" onClick={() => core.getReceipt(data.externalPrivateInvoiceID, false)} />
-						{/if}
-						<Button text="Receipt" kind="primary round" size="xs" onClick={() => core.getReceipt(data.externalPrivateInvoiceID)} />
-					{/if}
 					{#if data.lastError && data.confirmStatus != 2}
 						<Button kind="default round" size="xs" text="Help" icon="helpdesk" onClick={() => core.helpClick(data, 'Recent Transactions', 'defaultHelp')} />
 					{/if}
+					<Context
+						className="hasTitle text-start"
+						size="sm"
+						items={[
+							{ text: _.GetLabel('Edit Note'), onClick: () => core.editNote(data) },
+							data.blockchainURL && data.outgoing ? { text: _.GetLabel('Transaction Details'), onClick: () => window.open(data.blockchainURL, '_blank') } : null,
+							data.externalPrivateInvoiceID && !data.lastError ? { text: _.GetLabel('Receipt'), onClick: () => core.getReceipt(data.externalPrivateInvoiceID) } : null,
+							data.externalPrivateInvoiceDetails && data.externalPrivateInvoiceID && !data.lastError
+								? { text: 'Details', onClick: () => core.getReceipt(data.externalPrivateInvoiceID, false) }
+								: null,
+							data.sourceBlockchainURL ? { text: _.GetLabel('Source Wallet'), onClick: () => window.open(data.sourceBlockchainURL, '_blank') } : null,
+							data.destinationBlockchainURL ? { text: 'Destination Wallet', onClick: () => window.open(data.destinationBlockchainURL, '_blank') } : null,
+						]}>
+						<span class="gs_cm_title d-flex align-items-center w100">Transaction ID: {data.ID}</span>
+					</Context>
 				</div>
 			</div>
 		{/if}
@@ -108,6 +118,20 @@
 		addonData={{ transactionID: data.ID, lastError: data.lastError }} />
 {/if}
 
+{#if $AccountsInterface.modals.receiptModal.open && data.ID == $AccountsInterface.modals.receiptModal.id}
+	<ModalHandler
+		title="Edit Note"
+		type="Modal"
+		on:submit={() => core.saveNote()}
+		on:close={() => core.helpClickExit('notes')}
+		bind:open={$AccountsInterface.modals.receiptModal.open}
+		actionText="Confirm">
+		<div class="px-4">
+			<Input type="text" label="Note" bind:value={$TransactionsInterface.modal.notes} />
+		</div>
+	</ModalHandler>
+{/if}
+
 <style>
 	.trans_rec {
 		transition: padding 0.1s ease;
@@ -119,7 +143,7 @@
 		visibility: hidden;
 		position: relative;
 		height: 0px;
-		overflow: hidden;
+		/* overflow: hidden; */
 		transition: height 0.15s ease;
 	}
 	:global(.trans_rec.hover .transactionExtras, .trans_rec.active .transactionExtras) {

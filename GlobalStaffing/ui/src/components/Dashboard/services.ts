@@ -10,6 +10,7 @@ import { ModalCreate } from '../modals/modalHandler';
 import { getSessionSettings } from '../../main-shared';
 import fullPageLoader from '../loaders/FullpageLoader';
 import {HelpdeskInterface} from '../Helpdesk/services';
+import {TransactionsInterface} from '../Transactions/services';
 
 let data = new Data();
 const storage = new Storage();
@@ -71,6 +72,12 @@ const AccountsMethods = {
             open: false,
             action: undefined,
             Id: undefined,
+        },
+        receiptModal:{
+            open: false,
+            type: '',
+            data: {},
+            id: undefined
         }
 	},
 };
@@ -769,35 +776,95 @@ export class Transactions {
         
     };
 
-    helpClickExit = async() => {
-
+    helpClickExit = async(e = 'helpdesk') => {
         let AccountsInterface_ = clone(AccountsInterface);
-        const _HelpdeskInterface = get(HelpdeskInterface);      
         
-        
-        if (_HelpdeskInterface.states.ticketSubmit){
-             const _AccountsInterface = get(AccountsInterface);
-            let _accounts = await getAccounts();
+        if (e == 'helpdesk'){
+            const _HelpdeskInterface = get(HelpdeskInterface);      
+            if (_HelpdeskInterface.states.ticketSubmit){
+                const _AccountsInterface = get(AccountsInterface);
+                let _accounts = await getAccounts();
 
-            let accountIndex = _accounts.findIndex((a) => a.id === _AccountsInterface.objects.detailsData.id);
-			 
+                let accountIndex = _accounts.findIndex((a) => a.id === _AccountsInterface.objects.detailsData.id);
+                
 
 
-            let accClass:Accounts = new Accounts();
-            await accClass.details(_accounts[accountIndex]);
+                let accClass:Accounts = new Accounts();
+                await accClass.details(_accounts[accountIndex]);
 
-            multiUpdateStore.store = HelpdeskInterface;
-		    multiUpdateStore.set = [
-                { object: 'states', key:'ticketSubmit', value: false },
-            ];
-            multiUpdateStore.update();
+                multiUpdateStore.store = HelpdeskInterface;
+                multiUpdateStore.set = [
+                    { object: 'states', key:'ticketSubmit', value: false },
+                ];
+                multiUpdateStore.update();
+            }
+
+            
         }
-
         multiUpdateStore.store = AccountsInterface;
         multiUpdateStore.set = [
-            { object: 'modals.HelpDeskModal', value: AccountsInterface_ },            
+            { object: 'modals', key: 'HelpDeskModal', value: {open: false, action: undefined, Id: undefined} },            
+            { object: 'modals', key: 'receiptModal', value: {open: false, data: {externalPrivateInvoiceID: undefined, externalPrivateInvoiceDetails: undefined,}, id: undefined} },            
         ];  
+        multiUpdateStore.update();
      
+    }
+
+    editNote = async(e) =>{
+        multiUpdateStore.store = TransactionsInterface;
+        multiUpdateStore.set = [
+            { object: "modal.transactionID", value: e.ID },
+            { object: "modal.notes", value: e.notes },            
+        ];
+        multiUpdateStore.update();
+
+
+        let dt = {
+            data: e,
+            open: true,
+            id: e.ID,
+            type: 'notes',
+        }
+        multiUpdateStore.store = AccountsInterface;
+        multiUpdateStore.set = [
+            { object: 'modals', key: 'receiptModal', value: dt },        
+        ];  
+        multiUpdateStore.update();
+
+    }
+    saveNote = async() => {
+        // this.helpClickExit('notes');
+        fullPageLoader();
+        const _TransactionsInterface = get(TransactionsInterface);
+        const {transactionID, notes} = _TransactionsInterface.modal;
+        const response = await fetch.POSTJSONSILENT('SaveTransaction', 
+            { 
+                ID: transactionID, 
+                Note: notes, 
+                ChangeNote: true 
+            }
+        );
+        if (response.ok) {
+            modal.modalType = 'Success';
+            modal.modalTitle = 'Successfully saved!';
+            modal.modalOnClose = () => {
+                this.helpClickExit('notes')
+            }
+            _TransactionsInterface.data.debit.transactions.forEach(item => {
+                if (item.ID === transactionID) {
+                    item.notes = notes;
+                }
+            });
+            updateStore.store = TransactionsInterface;
+            updateStore.value = _TransactionsInterface;
+            updateStore.update();
+        } else {
+            modal.modalType = 'Error';
+            modal.modalTitle = 'Error occurred';
+        }
+        modal.modalOpen = true;
+        modal.create();
+        fullPageLoader(false);
     }
 }
 

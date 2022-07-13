@@ -7,10 +7,10 @@ Imports Soss.Client
 Public Class restTickets
     Private Shared sceProjectID As Integer = 1  'support
     Private Shared sceUrl As String = "https://api.shoppingcartelite.com/master/api/sceapi/"
-    Private Shared zammadAccessURL As String = "https://zammad-prod.wattum.pro"
-    Private Shared zammadAccessKey As String = "HFoItCTq8quBfJ3dmYI5ygSVuiNZzdxG35Y6Fu95t4GKriKKjG-QoDGYSWCLuxLX"
-    'Private Shared zammadAccessURL As String = "https://zammad-staging.wattum.pro"
-    'Private Shared zammadAccessKey As String = "zuCfVdwEkF0eArSGmunTa7Q_l0t_AUQfq58kgD85PdQ"
+    'Private Shared zammadAccessURL As String = "https://zammad-prod.wattum.pro"
+    'Private Shared zammadAccessKey As String = "HFoItCTq8quBfJ3dmYI5ygSVuiNZzdxG35Y6Fu95t4GKriKKjG-QoDGYSWCLuxLX"
+    Private Shared zammadAccessURL As String = "https://zammad-staging.wattum.pro"
+    Private Shared zammadAccessKey As String = "zuCfVdwEkF0eArSGmunTa7Q_l0t_AUQfq58kgD85PdQ"
 
     Private Shared Function sceClient() As WebClient
         'shoppingcartelite - import/update customers
@@ -296,7 +296,7 @@ Public Class restTickets
                 sceT = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(sceTicket))
                 ticketId = sceT.ID
                 projectID = sceT.ProjectID
-                deptID = sceT.BoardID
+                deptID = sceT.TaskID
             Catch ex As WebException
                 Dim errText = New IO.StreamReader(ex.Response.GetResponseStream()).ReadToEnd()
                 Throw New Exception(errText)
