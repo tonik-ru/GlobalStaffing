@@ -14,10 +14,22 @@
 
 	let ref;
 	let modalOpen = false;
+	let hovered = false;
 </script>
 
 {#if data}
-	<div bind:this={ref} class="trans_rec {expand ? 'inDetails b-r' : 'br-100'} bg-default px-3 py-2 p-r flex-column {className}" use:hoverClass class:active={expand}>
+	<div
+		bind:this={ref}
+		id={'trans_' + data.ID}
+		class="trans_rec {expand ? 'inDetails b-r' : 'br-100'} bg-default px-3 py-2 p-r flex-column {className}"
+		use:hoverClass
+		class:active={expand}
+		on:mouseenter={() => {
+			hovered = true;
+		}}
+		on:mouseleave={() => {
+			hovered = false;
+		}}>
 		<div class="d-flex flex-row w100 align-items-center justify-content-lg-between gap-1">
 			<div class="d-flex flex-column w100">
 				<div class="lh-1 mb-1">
@@ -68,7 +80,7 @@
 					className="ms-1 hasTitle"
 					kind="white"
 					items={[
-						{ text: 'Details', onClick: () => window.open('/transactions', '_blank') },
+						{ text: _.GetLabel('Details'), onClick: () => window.open('/transactions', '_blank') },
 						data.externalPrivateInvoiceID ? { text: 'Receipt (simple)', onClick: () => core.getReceipt(data.externalPrivateInvoiceID) } : null,
 						data.externalPrivateInvoiceID && data.externalPrivateInvoiceDetails
 							? { text: 'Receipt (detailed)', onClick: () => core.getReceipt(data.externalPrivateInvoiceID, false) }
@@ -85,27 +97,35 @@
 				<div class="d-flex align-items-center">
 					<span class="fs80 text-muted lh-1">
 						ID: {data.ID}
+						{#if data.notes}
+							| Note: {data.notes}
+						{/if}
 					</span>
 				</div>
 				<div class="d-flex flex-row gap-1">
 					{#if data.lastError && data.confirmStatus != 2}
 						<Button kind="default round" size="xs" text="Help" icon="helpdesk" onClick={() => core.helpClick(data, 'Recent Transactions', 'defaultHelp')} />
 					{/if}
-					<Context
-						className="hasTitle text-start"
-						size="sm"
-						items={[
-							{ text: _.GetLabel('Edit Note'), onClick: () => core.editNote(data) },
-							data.blockchainURL && data.outgoing ? { text: _.GetLabel('Transaction Details'), onClick: () => window.open(data.blockchainURL, '_blank') } : null,
-							data.externalPrivateInvoiceID && !data.lastError ? { text: _.GetLabel('Receipt'), onClick: () => core.getReceipt(data.externalPrivateInvoiceID) } : null,
-							data.externalPrivateInvoiceDetails && data.externalPrivateInvoiceID && !data.lastError
-								? { text: 'Details', onClick: () => core.getReceipt(data.externalPrivateInvoiceID, false) }
-								: null,
-							data.sourceBlockchainURL ? { text: _.GetLabel('Source Wallet'), onClick: () => window.open(data.sourceBlockchainURL, '_blank') } : null,
-							data.destinationBlockchainURL ? { text: 'Destination Wallet', onClick: () => window.open(data.destinationBlockchainURL, '_blank') } : null,
-						]}>
-						<span class="gs_cm_title d-flex align-items-center w100">Transaction ID: {data.ID}</span>
-					</Context>
+
+					{#if hovered == true}
+						<Context
+							open={false}
+							className="hasTitle text-start"
+							size="sm"
+							items={[
+								{ text: _.GetLabel('Details'), onClick: () => window.open('/transactions', '_blank') },
+								{ text: _.GetLabel('Edit Note'), onClick: () => core.editNote(data) },
+								data.blockchainURL ? { text: _.GetLabel('Transaction Details'), onClick: () => window.open(data.blockchainURL, '_blank') } : null,
+								data.externalPrivateInvoiceID && !data.lastError ? { text: 'Receipt (simple)', onClick: () => core.getReceipt(data.externalPrivateInvoiceID) } : null,
+								data.externalPrivateInvoiceDetails && data.externalPrivateInvoiceID && !data.lastError
+									? { text: 'Receipt (detailed)', onClick: () => core.getReceipt(data.externalPrivateInvoiceID, false) }
+									: null,
+								data.sourceBlockchainURL ? { text: _.GetLabel('Source Wallet'), onClick: () => window.open(data.sourceBlockchainURL, '_blank') } : null,
+								data.destinationBlockchainURL ? { text: 'Destination Wallet', onClick: () => window.open(data.destinationBlockchainURL, '_blank') } : null,
+							]}>
+							<span class="gs_cm_title d-flex align-items-center w100">Transaction ID: {data.ID}</span>
+						</Context>
+					{/if}
 				</div>
 			</div>
 		{/if}

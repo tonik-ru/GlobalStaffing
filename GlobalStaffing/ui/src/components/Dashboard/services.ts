@@ -834,10 +834,10 @@ export class Transactions {
     }
     saveNote = async() => {
         // this.helpClickExit('notes');
-        fullPageLoader();
+        // fullPageLoader();
         const _TransactionsInterface = get(TransactionsInterface);
         const {transactionID, notes} = _TransactionsInterface.modal;
-        const response = await fetch.POSTJSONSILENT('SaveTransaction', 
+        const response = await fetch.POSTJSON('SaveTransaction', 
             { 
                 ID: transactionID, 
                 Note: notes, 
@@ -864,7 +864,7 @@ export class Transactions {
         }
         modal.modalOpen = true;
         modal.create();
-        fullPageLoader(false);
+        // fullPageLoader(false);
     }
 }
 
