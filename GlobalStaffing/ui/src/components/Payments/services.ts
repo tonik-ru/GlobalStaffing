@@ -568,6 +568,7 @@ export class Payments {
                 success = false;
                 _ui.transactionSuccess = false;
             }
+            console.log({..._PaymentsInterface.objects.transactionSettings, ...res});
             multiUpdateStore.store = PaymentsInterface;
             multiUpdateStore.set = [
                 success ? { object: "objects.transactionConfirmationData", value: {..._PaymentsInterface.objects.transactionSettings, ...res} } : null,

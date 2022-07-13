@@ -2,7 +2,7 @@
 	import _ from '../../services/utilities/languages';
 	import { onMount } from 'svelte';
 	import { SvgIcon, Toggle, TextArea, ToggleButton, Input, Dropdown, SectionReveal, Label, Phone, Tip, Button, ModalHandler, Ticket, TicketsGroup, RegexMatch } from '../../services/elements';
-	import { FormatString } from '../../services/utilities/format';
+	import Format, { FormatString } from '../../services/utilities/format';
 	import AmountScreen from './AmountScreen.svelte';
 	import Estimates from './Estimates.svelte';
 	import { NewRecipient, NewProfile } from './services';
@@ -498,17 +498,34 @@
 			<div class="AlignCenter mb-4">
 				<Label text="Recipient Information" className="AlignCenter m0" />
 				<span class="fs110 t-6 db w100 text-center">{$PaymentsInterface.recipient.data.recipients[0].name}</span>
-				<span class="fs85 t-6 db w100 text-center">walletaddress213231123123</span>
+				{#if $PaymentsInterface.objects.transactionConfirmationData.profile.toAddress}
+					<span class="fs85 t-6 db w100 text-center">{$PaymentsInterface.objects.transactionConfirmationData.profile.toAddress}</span>
+				{/if}
 			</div>
 
-			{console.log($PaymentsInterface.objects.transactionConfirmationData)}
-
-			<Label text="Total Amount" className="AlignCenter m0" />
-			<h5 class="t-6 db w100 text-center mb-4">$199.85</h5>
+			{#if $PaymentsInterface.objects.transactionConfirmationData.transferEstimate}
+				<div class="mb-5 AlignCenter">
+					<Label text="Total Amount" className="AlignCenter m0" />
+					<h5 class="t-6 db w100 text-center mb-1">{FormatString.Currency($PaymentsInterface.objects.transactionConfirmationData.transferEstimate.toAmountFiat)}</h5>
+					<span class="db w100 lh-1 text-center">Fees: ~{FormatString.Currency($PaymentsInterface.objects.transactionConfirmationData.transferEstimate.fromFees)}</span>
+				</div>
+			{/if}
 
 			<div class="d-flex flex-column gap-2 wfc AlignCenter maxW40">
-				<Button text="Account Activity" kind="default" className="round btn-w2" size="sm" />
-				<Button text="Blockhain Activity" kind="default" className="round btn-w2" size="sm" />
+				<Button
+					text="Account Activity"
+					kind="default"
+					className="round btn-w2"
+					size="sm"
+					onClick={() => window.open(`/transactions?id=${$PaymentsInterface.objects.transactionConfirmationData.sourcewallet}`, '_blank')} />
+				{#if $PaymentsInterface.objects.transactionConfirmationData.blockchain}
+					<Button
+						text="Blockhain Activity"
+						kind="default"
+						className="round btn-w2"
+						size="sm"
+						onClick={() => window.open($PaymentsInterface.objects.transactionConfirmationData.blockchain, '_blank')} />
+				{/if}
 			</div>
 		</div>
 	{/if}

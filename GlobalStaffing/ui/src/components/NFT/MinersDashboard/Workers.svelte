@@ -381,6 +381,7 @@
 								{ text: 'Partially Running', value: 2 },
 								{ text: 'Running with Interruptions', value: 3 },
 								{ text: 'Not Running', value: 4 },
+								{ text: 'Not Connected', value: 0 },
 							]}
 							on:select={() => core.loadAssets()} />
 					</div>

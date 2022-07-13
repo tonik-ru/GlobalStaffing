@@ -45,22 +45,39 @@
 	{:else}
 		<div class="col-12">
 			<SvgIcon icon="animated-success" size={90} className="AlignCenter" />
-			<h4 class="mt-3 mb-4 AlignCenter">Transfer Successful</h4>
+			<h4 class="mt-3 mb-4 AlignCenter">Payment Successful</h4>
 
 			<div class="AlignCenter mb-4">
-				<Label text="Transaction Information" className="AlignCenter m0" />
-				<span class="fs110 t-6 db w100 text-center">From account</span>
-				<span class="fs85 t-6 db w100 text-center">walletaddress213231123123</span>
+				<Label text="Destination Wallet" className="AlignCenter m0" />
+				<span class="fs110 t-6 db w100 text-center">{$PaymentsInterface.objects.transactionConfirmationData.toAccount.displayNameDashboard}</span>
+				{#if $PaymentsInterface.objects.transactionConfirmationData.toAccount.address}
+					<span class="fs85 t-6 db w100 text-center">{$PaymentsInterface.objects.transactionConfirmationData.toAccount.address}</span>
+				{/if}
 			</div>
 
-			{console.log($PaymentsInterface.objects.transactionConfirmationData)}
-
-			<Label text="Total Amount" className="AlignCenter m0" />
-			<h5 class="t-6 db w100 text-center mb-4">$199.85</h5>
+			{#if $PaymentsInterface.objects.transactionConfirmationData.transferEstimate}
+				<div class="mb-5 AlignCenter">
+					<Label text="Total Amount" className="AlignCenter m0" />
+					<h5 class="t-6 db w100 text-center mb-1">{FormatString.Currency($PaymentsInterface.objects.transactionConfirmationData.transferEstimate.toAmountFiat)}</h5>
+					<span class="db w100 lh-1 text-center">Fees: ~{FormatString.Currency($PaymentsInterface.objects.transactionConfirmationData.transferEstimate.fromFees)}</span>
+				</div>
+			{/if}
 
 			<div class="d-flex flex-column gap-2 wfc AlignCenter maxW40">
-				<Button text="Account Activity" kind="default" className="round btn-w2" size="sm" />
-				<Button text="Blockhain Activity" kind="default" className="round btn-w2" size="sm" />
+				<Button
+					text="Account Activity"
+					kind="default"
+					className="round btn-w2"
+					size="sm"
+					onClick={() => window.open(`/transactions?id=${$PaymentsInterface.objects.transactionConfirmationData.sourcewallet}`, '_blank')} />
+				{#if $PaymentsInterface.objects.transactionConfirmationData.blockchain}
+					<Button
+						text="Blockhain Activity"
+						kind="default"
+						className="round btn-w2"
+						size="sm"
+						onClick={() => window.open($PaymentsInterface.objects.transactionConfirmationData.blockchain, '_blank')} />
+				{/if}
 			</div>
 		</div>
 	{/if}

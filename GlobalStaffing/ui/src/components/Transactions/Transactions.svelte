@@ -21,6 +21,10 @@
 		await core.getProfiles();
 		await core.initData();
 		isMounted = true;
+
+		if (location.search) {
+			await core.search(2);
+		}
 	});
 
 	const eTransactionType = {
@@ -381,7 +385,7 @@
 												<div class="g-c">
 													<div class="d-flex flex-column gap-1">
 														<span class="db lh-1">
-															{_.GetLabel(item.processStateText)}
+															{item.processStateText}
 														</span>
 														{#if item.processState != 2 && item.processState != 3}
 															<Progress className="trans_p_prog" progress={item.processState} />
