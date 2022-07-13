@@ -39,7 +39,7 @@ Public MustInherit Class HandlerBase
             instance.StartTime = Now
             instance.EndTime = DateTime.MinValue
             instance.Init(R)
-            instance.CoinList = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb"), .Network = Row("network"), .isCredit = GlobalStaffing.Common.ConvertBoolean(Row("isCredit"))}).ToList() 'Await CommonHandlerBase.GetCoinList.ConfigureAwait(False)
+            instance.CoinList = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb"), .Network = Row("network"), .isCredit = GlobalStaffing.Common.ConvertBoolean(Row("isCredit")), .creditCustomerID = GlobalStaffing.Common.ConvertInteger(Row("creditCustomerID"))}).ToList() 'Await CommonHandlerBase.GetCoinList.ConfigureAwait(False)
             Return instance
         End If
         Return Nothing
@@ -229,7 +229,7 @@ Public MustInherit Class HandlerBase
         Plaids = ds.Tables(1).Select.Select(Function(x) New PlaidAccount(x)).ToList()
         PlaidTokens = ds.Tables(0).Select.Select(Function(x) New PlaidToken(x, Plaids)).ToList()
         Apps = GlobalStaffing.SessionBasket.Apps(CustomerID).Select.Select(Function(x) New CustomerApp(x, "")).ToList()
-        Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb"), .Network = Row("network"), .isCredit = GlobalStaffing.Common.ConvertBoolean(Row("isCredit"))}).ToList()
+        Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb"), .Network = Row("network"), .isCredit = GlobalStaffing.Common.ConvertBoolean(Row("isCredit")), .creditCustomerID = GlobalStaffing.Common.ConvertInteger(Row("creditCustomerID"))}).ToList()
         Wallets = R.GetChildRows("CustomerAccounts").Select(Function(Row) New CustomerAccount(Row, Apps, Plaids)).ToList()
         Dim lbRows = R.GetChildRows("LastBlocks")
         LastBlock = GlobalStaffing.Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "ETH")?("storageLastBlock"))
@@ -240,6 +240,7 @@ Public MustInherit Class HandlerBase
         RefundWalletLastBlock = GlobalStaffing.Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "ETH")?("refundWalletLastBlock"))
         RefundWalletBTCLastBlock = GlobalStaffing.Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "BTC")?("refundWalletLastBlock"))
         LastBlockWyre = GlobalStaffing.Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = CryptoCoin.NetworkWyre)?("storageLastBlock"))
+        masterUserID = GlobalStaffing.Common.ConvertInteger(R("masterUserID"))
 
         'CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
@@ -344,6 +345,8 @@ Public MustInherit Class HandlerBase
             Return CheckingWallet?.SignerKeyID
         End Get
     End Property
+
+    Property masterUserID As Integer
 
     Property TempWallet As String
     Property TempWalletAgreementHook As String

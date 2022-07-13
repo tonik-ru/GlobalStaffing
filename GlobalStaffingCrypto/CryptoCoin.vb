@@ -22,6 +22,7 @@ Public Class CryptoCoin
     Public Property isCredit As Boolean
     Public Property coinCodeDisplayName As String
     Public Property displayName As String
+    Public Property creditCustomerID As Integer
 
     Public Property CoinCode As String
         Get
@@ -171,7 +172,8 @@ Public Class CryptoCoin
             .Decimals = Decimals,
             .isBBNetwork = isBBNetwork,
             .Network = Network,
-            .isCredit = isCredit
+            .isCredit = isCredit,
+            .creditCustomerID = creditCustomerID
         }
         Return r
     End Function

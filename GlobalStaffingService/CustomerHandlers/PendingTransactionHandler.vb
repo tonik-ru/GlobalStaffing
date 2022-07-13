@@ -413,7 +413,7 @@ Public Class PendingTransactionHandler
                         .[To] = detail.toWallet
                     }
 
-                If String.IsNullOrEmpty(te.RawTx) Then
+                If String.IsNullOrEmpty(te.RawTx) OrElse te.GasPrice > If(coin.isBtcBlockchain, GlobalStaffingCrypto.Crypto.RecommendedFeeRate(gasSpeed), GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed)) Then
                     te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(te.From, privateKey, signerKey, te.To, coin, te.Amount, gasSpeed, possibleTxID, If(detail.nonce > 0, New Nethereum.Hex.HexTypes.HexBigInteger(te.Nonce), Nothing), If(gasAmount > 0, New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount), Nothing)).ConfigureAwait(False)
                     If te.LastError IsNot Nothing Then
                         Return te
@@ -1535,7 +1535,7 @@ Public Class PendingTransactionHandler
                                      End Sub)
             End If
             Dim detail = completedLst.LastOrDefault(Function(x) x.isGas = False AndAlso (x.Status.HasValue = False OrElse x.Status = True) AndAlso x.fromCoinCode.ToLower = toCoin.CoinCode.ToLower)
-            Dim TE As New TransferEvent(toCoin, If(detail IsNot Nothing, detail.txID, If(toCoin.isbbEthBlockchain, T.txIDBB, T.txID))) With {.RawTx = detail?.rawTx}
+            Dim TE As New TransferEvent(toCoin, If(detail IsNot Nothing, detail.txID, If(toCoin.isbbEthBlockchain, T.txIDBB, T.txID))) With {.RawTx = detail?.rawTx, .[To] = T.toAddress}
             Dim feeAmount As Decimal = 0
 
             If Wto IsNot Nothing AndAlso Wfrom IsNot Nothing AndAlso (Wto.typeID = GlobalStaffing.eAccountType.InterestWalet OrElse Wfrom.typeID = GlobalStaffing.eAccountType.InterestWalet) Then
@@ -1563,6 +1563,7 @@ Public Class PendingTransactionHandler
                             'forceTransfer = True ' coins now got from interest market into our interest account and ready to transfer. continue with transfer
                             T.txID = iaDT.Rows(0)("txID").ToString()
                             TE.TxID = T.txID
+                            TE.To = iaDT.Rows(0)("toWallet").ToString()
                             T.toAmount = iaDT.Rows(0)("withdrawAmount")
                             T.toAmountFiat = iaDT.Rows(0)("withdrawAmountFiat")
                             pList.Add(New SqlParameter("@txID", T.txID))
@@ -1604,7 +1605,7 @@ Public Class PendingTransactionHandler
             If newConfirmStatus <> eTransactionStatus.Processing Then
                 If newConfirmStatus = eTransactionStatus.Complete AndAlso wal IsNot Nothing AndAlso wal.CustomerID = CustomerID AndAlso Not fromCoin.isbbEthBlockchain Then
                     Dim bbC = Coins.FindCoin(code, "BB")
-                    Dim taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbC, wal.BBaddress, T.toAmount, TE.TxID & ":" & TE.To).ConfigureAwait(False)
+                    Dim taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbC, wal.BBaddress, T.toAmount, (TE.TxID & ":" & TE.To).ToLower).ConfigureAwait(False)
                     Logger.Info("Step4 completed " & T.id.ToString, String.Join(", ", "executed mint BB: " & T.txID, taskID, wal.BBaddress, T.toAmount, bbC.CoinCode, bbC.Network))
                     Dim pLst As New List(Of SqlParameter)
                     pLst.Add(New SqlParameter("@id", -1L))
@@ -2437,7 +2438,7 @@ Public Class PendingTransactionHandler
                                             .Tag = "fromWallet"
                                             }
                             Dim reserve As Decimal = If(fromCoinCode.ToLower = "eth", T.fromAmount, 0)
-                            If P.Type = eDestinationProfileType.BitPay Then
+                            If P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill Then
                                 reserve += CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest")) * 125000
                             End If
                             If bbFromCoin Is Nothing Then
@@ -2464,7 +2465,7 @@ Public Class PendingTransactionHandler
                                             .Tag = "fromWallet"
                                             }
                             Dim reserve As Decimal = If(fromCoinCode.ToLower = "eth", T.fromAmount, 0)
-                            If P.Type = eDestinationProfileType.BitPay Then
+                            If P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill Then
                                 reserve += CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest")) * 125000
                             End If
 
@@ -2723,6 +2724,10 @@ Public Class PendingTransactionHandler
                                     wa.privateKey = If(bp.RT.reserveWalletID = 0, wa.privateKey, Await GlobalStaffing.Common.GetVaultStringAsync(bp.ReservePrivateKeyID).ConfigureAwait(False))
                                     wa.signerKeyID = If(bp.RT.reserveWalletID = 0, wa.signerKeyID, bp.ReserveSignerKeyID)
                                     wa.signerKey = If(bp.RT.reserveWalletID = 0, wa.privateKey, Await GlobalStaffing.Common.GetVaultStringAsync(bp.ReserveSignerKeyID).ConfigureAwait(False))
+                                End If
+                                If P.Type = eDestinationProfileType.BitRefill Then
+                                    fromAmount = 0
+                                    outputAmount = wa.amount
                                 End If
                             ElseIf wFrom.IsWalletSource = False Then
                                 wa = New WalletAccount With {.amount = outputAmount, .coin = toCoin, .Tag = "exchange"}
@@ -3270,7 +3275,7 @@ Public Class PendingTransactionHandler
 
                             If P.Type = eDestinationProfileType.Wallet AndAlso Not String.IsNullOrEmpty(T.toWalletBB) AndAlso ((Wto IsNot Nothing AndAlso Wto.customerID = CustomerID) OrElse reserveDest) Then
                                 Dim bbCoin = Coins.FindCoin(toCoin.bbCoinCode, "BB")
-                                Dim task = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, T.toWalletBB, result.ExchangeAmount, result.txID & ":" & T.toAddress).ConfigureAwait(False)
+                                Dim task = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, T.toWalletBB, result.ExchangeAmount, (result.txID & ":" & T.toAddress).ToLower).ConfigureAwait(False)
                                 Dim pL As New List(Of SqlParameter)
                                 pL.Add(New SqlParameter("@id", -1L))
                                 pL.Add(New SqlParameter("@customerID", CustomerID))
@@ -3381,7 +3386,7 @@ Public Class PendingTransactionHandler
                             ElseIf result.ExchangeAmount > 0 Then
                                 bbAmount = result.ExchangeAmount
                             End If
-                            If bbAmount > 0 Then taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, T.toWalletBB, bbAmount, result.txID & ":" & T.toAddress).ConfigureAwait(False)
+                            If bbAmount > 0 Then taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, T.toWalletBB, bbAmount, (result.txID & ":" & T.toAddress).ToLower).ConfigureAwait(False)
                             If taskID > 0 Then
                                 Dim pL As New List(Of SqlParameter)
                                 pL.Add(New SqlParameter("@id", -1L))

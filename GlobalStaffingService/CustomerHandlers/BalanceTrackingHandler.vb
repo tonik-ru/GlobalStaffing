@@ -114,7 +114,17 @@ Public Class BalanceTrackingHandler
             pList.Add(New SqlParameter("@lastTxID", lastTxID))
             pList.Add(New SqlParameter("@lastBlockNumber", CLng(lastBlockNumber)))
             Dim dtSave As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBalanceTracking", pList.ToArray()).ConfigureAwait(False)
-
+            If CInt(dtSave.Rows(0)("changed")) > 0 AndAlso CInt(dtSave.Rows(0)("isGood")) = 0 Then
+                Dim message As String = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") & " - Wallet balance changed to unsync. customerID: " & CustomerID & ", accID: " & W.ID & ", appID: " & W.App.ID & ", address: " & address & ", coin: " & coin.CoinCode
+                If bcAmount < (DT.Rows(0)("amountCoin") + DT.Rows(0)("amountCoinPending")) Then
+                    message &= ", blockchain amount LESS than db"
+                Else
+                    message &= ", blockchain amount GREATER than db"
+                End If
+                Dim Bot = New Telegram.Bot.TelegramBotClient("5554071629:AAFTEWR-jFfFsK9DNazMXZ33i8yWmJK6SpI") 't.me/BbaMonitorbot
+                'chat "id": -690081445, "title" "BBA Monitor",
+                Await Telegram.Bot.TelegramBotClientExtensions.SendTextMessageAsync(Bot, New Telegram.Bot.Types.ChatId(-690081445), message).ConfigureAwait(False)
+            End If
 
         End If
 

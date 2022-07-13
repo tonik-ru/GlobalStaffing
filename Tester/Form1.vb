@@ -10,6 +10,7 @@ Imports Newtonsoft.Json.Linq
 Imports Nethereum.Hex.HexTypes
 Imports GlobalStaffingService
 Imports System.Configuration
+Imports System.Net.Http
 
 Public Class Form1
     Private mainThread As Thread
@@ -181,7 +182,7 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler), 9)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 55)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 60)
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 40)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 40)
         ' Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.QbTransactionHandler), 163)
 
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 163)
@@ -205,8 +206,27 @@ Public Class Form1
         'Await CheckFeesIntermediate().ConfigureAwait(False)
         'Await CheckSendwyre().ConfigureAwait(False)
         'Await CheckTx().ConfigureAwait(False)
-
+        'Await CheckCoinChange().ConfigureAwait(False)
     End Sub
+
+    Private Async Function CheckCoinChange() As Task
+        Dim c As New CoinChangeApi.ApiClient
+        Try
+            Dim assets = Await c.GetAssetsAsync().ConfigureAwait(False)
+            'Dim products = Await c.GetProducts().ConfigureAwait(False)
+            'products.ToString()
+            Await c.GetBalancesAsync().ConfigureAwait(False)
+            'For Each asset In assets
+            '    'Dim da = Await c.GetDepositAddress(asset.id).ConfigureAwait(False)
+            '    Dim da = Await c.GetWithdrawalAddress(asset.id).ConfigureAwait(False)
+            '    da.ToString()
+            'Next
+
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+    End Function
+
     Private Async Function CheckTx() As Task
         Dim bbUsdcCoin = New CryptoCoin With {.CoinCode = "BBUSDC", .ContractAddress = "0x80550395B8bD32D1B34dc1Bdf3429D28Fe8c645d", .Decimals = 6, .isBBNetwork = True, .Network = "BB"}
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
