@@ -1,0 +1,71 @@
+<script type="ts">
+	import _ from '../../services/utilities/languages';
+	import { onMount } from 'svelte';
+	import { SvgIcon, Toggle, TextArea, ToggleButton, Input, Dropdown, SectionReveal, Label, Phone, Tip, Button, ModalHandler, Ticket, TicketsGroup, RegexMatch } from '../../services/elements';
+
+	export let PaymentsInterface;
+	export let NewRecipient;
+</script>
+
+<div class="d-flex flex-row justify-content-between align-items-center gap-1 mt-4">
+	<span class="db fs100 t-6">Banking Information</span>
+	<Button text="Remove Bank Information" kind="danger round" size="xs" icon="trash-o" onClick={() => (PaymentsInterface.ui.newRecipientBank = false)} />
+</div>
+<div class="row g-3 mt-1 mb-1">
+	<div class="col-12">
+		<Input destroyCleanupValue="" label="Account Number *" required bind:value={NewRecipient.bankAccountNum} />
+	</div>
+	<div class="col-12">
+		<Input destroyCleanupValue="" label="Routing Number" bind:value={NewRecipient.bankRoutingNum} />
+	</div>
+	<div class="col-12">
+		<Input destroyCleanupValue="" label="Swift Number *" required bind:value={NewRecipient.bankSwiftBic} />
+	</div>
+	<div class="col-12">
+		<Dropdown
+			destroyCleanupValue=""
+			required
+			label="Bank Account Currency *"
+			placeholder="Select Currency"
+			items={PaymentsInterface.recipient.data.bankCurrency.filter((i) => i.ID)}
+			itemsConstructor="text:Value,value:ID"
+			bind:selectedValue={NewRecipient.bankCurrency} />
+	</div>
+	<div class="col-12">
+		<Dropdown
+			destroyCleanupValue="0"
+			required
+			label="Wire Type *"
+			items={PaymentsInterface.recipient.data.bankCompanyType}
+			itemsConstructor="text:Value,value:ID"
+			bind:selectedValue={NewRecipient.bankCompanyType} />
+	</div>
+	<div class="col-12">
+		<Dropdown
+			destroyCleanupValue="0"
+			required
+			label="Account Type *"
+			items={PaymentsInterface.recipient.data.bankAccountType}
+			itemsConstructor="text:Value,value:ID"
+			bind:selectedValue={NewRecipient.bankAccountType} />
+	</div>
+	<div class="col-12">
+		<Dropdown
+			destroyCleanupValue=""
+			allowInitialRun
+			required
+			items={PaymentsInterface.recipient.data.sendWyreCountries}
+			placeholder="Bank Country"
+			search
+			flags
+			label="Bank Country *"
+			itemsConstructor="text:Value,value:ID"
+			bind:selectedValue={NewRecipient.bankCountry} />
+	</div>
+	<div class="col-12">
+		<Input destroyCleanupValue="" label="First Name *" required bind:value={NewRecipient.bankFirstName} />
+	</div>
+	<div class="col-12">
+		<Input destroyCleanupValue="" label="Last Name *" required bind:value={NewRecipient.bankLastName} />
+	</div>
+</div>
