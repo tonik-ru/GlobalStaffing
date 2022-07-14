@@ -3,9 +3,7 @@
     Developer: Kawsar Ahmed
     Example of use:
 
-    let isInView = false;
-
-    <InView bind:isInView>
+    <InView let:isInView>
         <Progress
             className="trans_p_prog"
             animated={isInView}
@@ -15,9 +13,10 @@
 <script>
 	import { onMount } from 'svelte';
 
-	export let root = undefined,
+	export let root = undefined;
+	let observer,
+		element,
 		isInView = false;
-	let observer, element;
 
 	$: isInView = isInView;
 

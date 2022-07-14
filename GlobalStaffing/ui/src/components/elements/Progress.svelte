@@ -5,14 +5,15 @@
        
 -->
 <script lang="ts">
-	export const height = 3;
-	export let progress = 25;
-	export const min = 0;
-	export const max = 100;
-	export let className = '';
-	export let kind = 'primary';
-	export let animated = true;
-	export let speed = 4;
+	export const height = 3,
+		min = 0,
+		max = 100;
+
+	export let progress = 25,
+		className = '',
+		kind = 'primary',
+		animated = true,
+		speed = 4;
 
 	let randomSpeed = Number(Math.abs(Math.random() * (0.6 - 0.1 + 0.1) + 0.1).toFixed(2));
 </script>

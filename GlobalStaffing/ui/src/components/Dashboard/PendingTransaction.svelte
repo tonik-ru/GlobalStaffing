@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { hoverClass } from '../../services/utilities/general';
 	import { FormatString } from '../../services/utilities/format';
-	import { Progress, Button, SvgIcon, ModalHandler } from '../../services/elements';
+	import { Progress, Button, SvgIcon, ModalHandler, InView } from '../../services/elements';
 	import { AccountsInterface } from './services';
-	export let data = undefined;
-	export let core = undefined;
-	export let className = '';
 
-	export let expand = false;
+	export let data = undefined,
+		core = undefined,
+		className = '',
+		expand = false;
 
 	let modalOpen = false;
 </script>
@@ -51,20 +51,22 @@
 			</span>
 		</div>
 
-		<Progress
-			className="trans_p_prog"
-			progress={data.processStateText.toLowerCase() == 'cancelling'
-				? 85
-				: data.processStateText.toLowerCase() == 'waiting admin confirmation'
-				? 30
-				: data.processStateText.toLowerCase() == 'preparing'
-				? 50
-				: data.processStateText.toLowerCase() == 'processing'
-				? 70
-				: data.processStateText.toLowerCase() == 'completing'
-				? 90
-				: 25} />
-
+		<InView let:isInView>
+			<Progress
+				className="trans_p_prog"
+				animated={isInView}
+				progress={data.processStateText.toLowerCase() == 'cancelling'
+					? 85
+					: data.processStateText.toLowerCase() == 'waiting admin confirmation'
+					? 30
+					: data.processStateText.toLowerCase() == 'preparing'
+					? 50
+					: data.processStateText.toLowerCase() == 'processing'
+					? 70
+					: data.processStateText.toLowerCase() == 'completing'
+					? 90
+					: 25} />
+		</InView>
 		<div class="d-flex justify-content-between align-items-center transactionExtras">
 			<div>
 				<span class="fs90 text-muted db lh-1">Status: <span class="t-6">{data.processStateText}</span></span>
