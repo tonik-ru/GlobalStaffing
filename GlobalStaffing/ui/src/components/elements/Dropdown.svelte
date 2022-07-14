@@ -672,7 +672,7 @@
 		if (scrollC && scrollBar) {
 			const item = scrollC.querySelector(className);
 			if (item) {
-				scrollBar.scrollTo(0, item.offsetTop - 15, 0);
+				scrollBar.scrollTo(0, item.offsetTop - (search ? 70 : 15), 0);
 			}
 		}
 	};
