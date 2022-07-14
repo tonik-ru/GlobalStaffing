@@ -362,6 +362,7 @@ export class Payments {
                         } else {
                             if (_PaymentsInterface.ui.editRecipientBank && !_PaymentsInterface.ui.editFromDestination) {
                                 _PaymentsInterface.ui.editFromDestination = true;
+                                keepStep = true
                             } else if (!_PaymentsInterface.ui.selectDestination &&
                                 (_PaymentsInterface.ui.newRecipient || _PaymentsInterface.ui.editRecipient) &&
                                 (!_PaymentsInterface.ui.editRecipientBank || (_PaymentsInterface.ui.editRecipientBank && _PaymentsInterface.ui.editFromDestination))) { // FROM INITIAL STEP 2, NOT FROM DESTINATION LIST->EDIT
