@@ -5,6 +5,7 @@
 	import { TransactionsInterface } from '../Transactions/services';
 	import { SvgIcon, Button, ModalHandler, Context, Input } from '../../services/elements';
 	import _ from '../../services/utilities/languages';
+	import AccountDetails from './AccountDetails.svelte';
 
 	export let data = undefined;
 	export let core = undefined;
@@ -115,7 +116,7 @@
 							className="hasTitle text-start"
 							size="sm"
 							items={[
-								{ text: _.GetLabel('Details'), onClick: () => window.open('/transactions', '_blank') },
+								{ text: _.GetLabel('Details'), onClick: () => window.open(`/transactions?id=${data && data.Account ? data.Account.address : 'all'}`, '_blank') },
 								{ text: _.GetLabel('Edit Note'), onClick: () => core.editNote(data) },
 								data.blockchainURL ? { text: _.GetLabel('Transaction Details'), onClick: () => window.open(data.blockchainURL, '_blank') } : null,
 								data.externalPrivateInvoiceID && !data.lastError
