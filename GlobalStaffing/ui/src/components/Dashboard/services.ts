@@ -818,7 +818,6 @@ export class Transactions {
         ];
         multiUpdateStore.update();
 
-
         let dt = {
             data: e,
             open: true,
@@ -858,6 +857,7 @@ export class Transactions {
             updateStore.store = TransactionsInterface;
             updateStore.value = _TransactionsInterface;
             updateStore.update();
+            await this.dashboardRecentTransactions();
         } else {
             modal.modalType = 'Error';
             modal.modalTitle = 'Error occurred';
