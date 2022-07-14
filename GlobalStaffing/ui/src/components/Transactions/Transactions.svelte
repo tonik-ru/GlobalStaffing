@@ -356,7 +356,7 @@
 												</div>
 
 												<div class="g-c">
-													{#if item.type !== 9 && item.toWalletBB !== '' && !item.toWalletBB.startsWith('card:') && !item.toWalletBB.startsWith('DebitCard:')}
+													{#if item.type !== 9 && item.toWalletBB && !item.toWalletBB.startsWith('card:') && !item.toWalletBB.startsWith('DebitCard:')}
 														{eTransactionType[item.type]}<br />
 														( {item.toWalletBB.slice(-4)} )
 													{:else}
