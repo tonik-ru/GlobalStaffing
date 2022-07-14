@@ -69,7 +69,7 @@
 					: 25} />
 		</InView>
 		<div class="d-flex justify-content-between align-items-center transactionExtras">
-			<div>
+			<div class="mt-2">
 				<span class="fs90 text-muted db lh-1">Status: <span class="t-6">{data.processStateText}</span></span>
 				<span class="fs80 text-muted db lh-1 mt-1">ID: {data.ID}</span>
 			</div>
