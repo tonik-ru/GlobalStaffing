@@ -616,9 +616,10 @@
 		// Enter key
 		if (event.key == 'Enter') {
 			event.preventDefault();
-			if (selectedItem) {
-				open = false;
-				destroyScrollBar();
+			open = false;
+			destroyScrollBar();
+			if (hoverItem && hoverItem.value != '') {
+				selectedItem = hoverItem;
 				dispatch('select');
 			}
 		}
