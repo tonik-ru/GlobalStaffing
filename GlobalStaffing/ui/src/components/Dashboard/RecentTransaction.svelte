@@ -120,10 +120,10 @@
 								{ text: _.GetLabel('Edit Note'), onClick: () => core.editNote(data) },
 								data.blockchainURL ? { text: _.GetLabel('Transaction Details'), onClick: () => window.open(data.blockchainURL, '_blank') } : null,
 								data.externalPrivateInvoiceID && !data.lastError
-									? { text: `Receipt${data.externalPrivateInvoiceDetails ? ' (simple)' : ''}`, onClick: () => core.getReceipt(data.externalPrivateInvoiceID) }
+									? { text: _.GetLabel(`Receipt${data.externalPrivateInvoiceDetails ? ' (simple)' : ''}`), onClick: () => core.getReceipt(data.externalPrivateInvoiceID) }
 									: null,
 								data.externalPrivateInvoiceDetails && data.externalPrivateInvoiceID && !data.lastError
-									? { text: 'Receipt (detailed)', onClick: () => core.getReceipt(data.externalPrivateInvoiceID, false) }
+									? { text: _.GetLabel('Receipt (detailed)'), onClick: () => core.getReceipt(data.externalPrivateInvoiceID, false) }
 									: null,
 								data.sourceBlockchainURL ? { text: _.GetLabel('Source Wallet'), onClick: () => window.open(data.sourceBlockchainURL, '_blank') } : null,
 								data.destinationBlockchainURL ? { text: 'Destination Wallet', onClick: () => window.open(data.destinationBlockchainURL, '_blank') } : null,

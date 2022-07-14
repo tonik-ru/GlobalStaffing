@@ -96,6 +96,8 @@ Card To Clipoard	Card To Clipoard
 Cancel Payment	Cancel Payment
 Edit Note	Edit Note
 Receipt	Receipt
+Receipt (detailed)	Receipt (detailed)
+Receipt (simple)	Receipt (simple)
 Sales Invoice	Sales Invoice
 Internal Invoice	Internal Invoice
 Transaction Details	Transaction Details
