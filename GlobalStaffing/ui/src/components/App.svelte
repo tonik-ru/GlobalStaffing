@@ -29,7 +29,7 @@
 			html.setAttribute('data-theme', dark === 'true' ? 'dark' : 'light');
 		}
 
-		if (isProduction) {
+		if (isProduction && firstLoad) {
 			Sentry.init({
 				dsn: 'https://ac5afaa9a46747ba85ccff6011dba6f0@sentry.wphcube.com/18',
 				integrations: [new Integrations.BrowserTracing()],

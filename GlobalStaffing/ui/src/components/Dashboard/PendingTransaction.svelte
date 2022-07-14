@@ -55,6 +55,7 @@
 			<Progress
 				className="trans_p_prog"
 				animated={isInView}
+				kind={data.processStateText.toLowerCase() == 'completing' ? 'success' : data.processStateText.toLowerCase() == 'cancelling' || (data && data.lastError) ? 'danger' : 'primary'}
 				progress={data.processStateText.toLowerCase() == 'cancelling'
 					? 85
 					: data.processStateText.toLowerCase() == 'waiting admin confirmation'
@@ -100,7 +101,7 @@
 	:global(.trans_p) {
 		transition: padding 0.1s ease;
 	}
-	:global(body.desktop .trans_p:not(.active)) {
+	/* :global(body.desktop .trans_p:not(.active)) {
 		transform: scale(0.99);
 		transition: transform 0.2s ease;
 		z-index: 9;
@@ -108,7 +109,7 @@
 	:global(body.desktop .trans_p:not(.inDetails).hover) {
 		transform: scale(1.03);
 		z-index: 10;
-	}
+	} */
 
 	:global(.trans_p:not(.inDetails).hover, .trans_p:not(.inDetails).active) {
 		border-radius: 23px !important;
@@ -116,13 +117,15 @@
 	}
 	:global(.transactionExtras) {
 		visibility: hidden;
+		opacity: 0;
 		position: relative;
 		height: 0px;
 		max-height: 0px;
-		transition: max-height 0.65s ease;
+		transition: max-height 0.65s ease, opacity 0.2s ease;
 	}
 	:global(.trans_p.hover .transactionExtras, .trans_p.active .transactionExtras) {
 		visibility: visible;
+		opacity: 1;
 		height: auto;
 		max-height: 90px;
 		margin-top: 5px;

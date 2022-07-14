@@ -22,7 +22,7 @@
 		bind:this={ref}
 		id={'trans_' + data.ID}
 		class="trans_p recent {expand ? 'inDetails b-r' : 'br-100'} bg-default px-3 py-2 p-r flex-column {className}"
-		use:hoverClass
+		use:hoverClass={{ delay: 0 }}
 		class:active={expand}
 		on:mouseenter={() => {
 			hovered = true;
@@ -81,7 +81,9 @@
 					kind="white"
 					items={[
 						{ text: _.GetLabel('Details'), onClick: () => window.open('/transactions', '_blank') },
-						data.externalPrivateInvoiceID ? { text: 'Receipt (simple)', onClick: () => core.getReceipt(data.externalPrivateInvoiceID) } : null,
+						data.externalPrivateInvoiceID
+							? { text: `Receipt${data.externalPrivateInvoiceDetails ? ' (simple)' : ''}`, onClick: () => core.getReceipt(data.externalPrivateInvoiceID) }
+							: null,
 						data.externalPrivateInvoiceID && data.externalPrivateInvoiceDetails
 							? { text: 'Receipt (detailed)', onClick: () => core.getReceipt(data.externalPrivateInvoiceID, false) }
 							: null,
@@ -116,7 +118,9 @@
 								{ text: _.GetLabel('Details'), onClick: () => window.open('/transactions', '_blank') },
 								{ text: _.GetLabel('Edit Note'), onClick: () => core.editNote(data) },
 								data.blockchainURL ? { text: _.GetLabel('Transaction Details'), onClick: () => window.open(data.blockchainURL, '_blank') } : null,
-								data.externalPrivateInvoiceID && !data.lastError ? { text: 'Receipt (simple)', onClick: () => core.getReceipt(data.externalPrivateInvoiceID) } : null,
+								data.externalPrivateInvoiceID && !data.lastError
+									? { text: `Receipt${data.externalPrivateInvoiceDetails ? ' (simple)' : ''}`, onClick: () => core.getReceipt(data.externalPrivateInvoiceID) }
+									: null,
 								data.externalPrivateInvoiceDetails && data.externalPrivateInvoiceID && !data.lastError
 									? { text: 'Receipt (detailed)', onClick: () => core.getReceipt(data.externalPrivateInvoiceID, false) }
 									: null,

@@ -153,6 +153,7 @@ interface hcOptions {
     setMaxWidth?: boolean;
     delay?: number;
 }
+
 export const hoverClass = (node: HTMLElement, options: hcOptions = { disabled: false, setMaxWidth: false, delay: 0 }) => {
     let hcTmr;
     node.onmouseover = (event) => {
@@ -173,7 +174,7 @@ export const hoverClass = (node: HTMLElement, options: hcOptions = { disabled: f
 				}
 			}
 			node.classList.add('hover');
-		}, options.delay);
+		},  options.delay ? options.delay : 0);
 	};
 	node.onmouseleave = () => {
 		if (options.disabled) return;
