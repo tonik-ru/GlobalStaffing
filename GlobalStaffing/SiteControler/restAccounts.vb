@@ -217,7 +217,7 @@ Public Class restAccounts
     Public Shared Function getApps(Request As HttpRequestMessage) As HttpResponseMessage
         Dim output As List(Of App)
 
-        output = SessionBasket.Apps.Select.Select(Function(x) New App(x))
+        output = SessionBasket.Apps.Select.Select(Function(x) New App(x)).ToList
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
@@ -799,7 +799,7 @@ Public Class restAccounts
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        Dim app = New App(SessionBasket.Apps.Select("id = " & appID).ToList.Item(0))
+        Dim app = New App(SessionBasket.Apps.Select("id = " & appID)(0))
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(app), Encoding.UTF8, "application/json")
         Return res
     End Function
