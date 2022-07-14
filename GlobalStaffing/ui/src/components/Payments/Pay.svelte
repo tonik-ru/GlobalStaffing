@@ -1,7 +1,7 @@
 <script type="ts">
 	import _ from '../../services/utilities/languages';
 	import { onMount } from 'svelte';
-	import { SvgIcon, Toggle, TextArea, ToggleButton, Input, Dropdown, SectionReveal, Label, Phone, Tip, Button, ModalHandler, Ticket, TicketsGroup, RegexMatch } from '../../services/elements';
+	import { SvgIcon, Toggle, Link, ToggleButton, Input, Dropdown, SectionReveal, Label, Phone, Tip, Button, ModalHandler, Ticket, TicketsGroup, RegexMatch } from '../../services/elements';
 	import Format, { FormatString } from '../../services/utilities/format';
 	import AmountScreen from './AmountScreen.svelte';
 	import Estimates from './Estimates.svelte';
@@ -10,6 +10,9 @@
 	import { getCountries, getStates } from '../../services/misc/getCountriesStates';
 	import ToggleSwitch from '../elements/ToggleSwitch.svelte';
 	import { publicTokens } from '../../services/utilities/stores';
+	import BankInformation from './BankInformation.svelte';
+	import { Recipient } from '../Invoices/services';
+	import Data from '../../services/utilities/data';
 
 	export let PaymentsInterface: any = [];
 	export let payments: any = [];
@@ -89,219 +92,162 @@
 			<!-- NEW RECIPIENT -->
 			{#if $PaymentsInterface.ui.newRecipient || $PaymentsInterface.ui.editRecipient}
 				<div class="row g-1">
-					<div class="col-12">
-						<Input placeholder="Recipient's Name *" required bind:value={$NewRecipient.name} />
-					</div>
-					<div class="col-12">
-						<Input placeholder="Company" bind:value={$NewRecipient.company} />
-					</div>
-					<div class="col-12">
-						<Input
-							placeholder="Email Address *"
-							pattern={Regex.Email()}
-							required={$PaymentsInterface.recipient.data.aggreementTrigger.length ? true : false}
-							bind:value={$NewRecipient.emailAddress} />
-					</div>
-					<div class="col-12">
-						<Phone placeholder="Phone number" bind:fullNumber={$NewRecipient.phone} />
-					</div>
-					<div class="col-12">
-						<Input placeholder="EIN" bind:value={$NewRecipient.ein} />
-					</div>
-
-					<div class="col-12 mt-2">
-						<Dropdown
-							allowInitialRun
-							id="kyc_country"
-							addressAutocomplete={{
-								addressInputID: 'kyc_address1',
-								postcodeInputID: 'kyc_zip',
-								stateSelectID: 'kyc_state',
-								cityInputID: 'kyc_city',
-							}}
-							required
-							items={countries}
-							search
-							flags
-							placeholder="Choose Country *"
-							itemsConstructor="text:name,value:code"
-							bind:selectedValue={$NewRecipient.country}
-							on:select={() => requestStates($NewRecipient.country)} />
-					</div>
-					<div class="col-12">
-						<Input id="kyc_address1" required placeholder={_.GetLabel('Address') + ' *'} size="lg" bind:value={$NewRecipient.address1} />
-					</div>
-
-					<div class="col-12">
-						<Input id="kyc_address2" placeholder={_.GetLabel('Address 2')} size="lg" bind:value={$NewRecipient.address2} />
-					</div>
-					<div class="col-12">
-						<Input id="kyc_city" required size="lg" placeholder={_.GetLabel('City') + ' *'} bind:value={$NewRecipient.city} />
-					</div>
-					<!-- states && states[0] && states[0].Value != 'XX' -->
-
-					<div class="row g-1">
-						<div class="col-3">
-							<Input id="kyc_zip" required placeholder={_.GetLabel('Zip') + ' *'} bind:value={$NewRecipient.zip} />
+					{#if !$PaymentsInterface.ui.editRecipientBank}
+						<div class="col-12">
+							<Input placeholder="Recipient's Name *" required bind:value={$NewRecipient.name} />
 						</div>
-						<div class="col-9">
+						<div class="col-12">
+							<Input placeholder="Company" bind:value={$NewRecipient.company} />
+						</div>
+						<div class="col-12">
+							<Input
+								placeholder="Email Address *"
+								pattern={Regex.Email()}
+								required={$PaymentsInterface.recipient.data.aggreementTrigger.length ? true : false}
+								bind:value={$NewRecipient.emailAddress} />
+						</div>
+						<div class="col-12">
+							<Phone placeholder="Phone number" bind:fullNumber={$NewRecipient.phone} />
+						</div>
+						<div class="col-12">
+							<Input placeholder="EIN" bind:value={$NewRecipient.ein} />
+						</div>
+
+						<div class="col-12 mt-2">
 							<Dropdown
-								id="kyc_state"
+								allowInitialRun
+								id="kyc_country"
+								addressAutocomplete={{
+									addressInputID: 'kyc_address1',
+									postcodeInputID: 'kyc_zip',
+									stateSelectID: 'kyc_state',
+									cityInputID: 'kyc_city',
+								}}
 								required
-								allowProgrammaticUpdate
-								preselectItem={states && states[0] && states[0].Value == 'XX' ? 0 : false}
-								placeholder={_.GetLabel('State') + ' *'}
+								items={countries}
 								search
-								items={states}
-								className={states && states[0] && states[0].Value == 'XX' ? 'dn-i' : ''}
-								bind:selectedValue={$NewRecipient.state}
-								itemsConstructor="text:Value,value:ID" />
+								flags
+								placeholder="Choose Country *"
+								itemsConstructor="text:name,value:code"
+								bind:selectedValue={$NewRecipient.country}
+								on:select={() => requestStates($NewRecipient.country)} />
 						</div>
-					</div>
+						<div class="col-12">
+							<Input id="kyc_address1" required placeholder={_.GetLabel('Address') + ' *'} size="lg" bind:value={$NewRecipient.address1} />
+						</div>
 
-					{#if $PaymentsInterface.ui.newRecipientBank}
-						<div class="d-flex flex-row justify-content-between align-items-center gap-1 mt-4">
-							<span class="db fs100 t-6">Banking Information</span>
-							<Button text="Remove Bank Information" kind="danger round" size="xs" icon="trash-o" onClick={() => ($PaymentsInterface.ui.newRecipientBank = false)} />
+						<div class="col-12">
+							<Input id="kyc_address2" placeholder={_.GetLabel('Address 2')} size="lg" bind:value={$NewRecipient.address2} />
 						</div>
-						<div class="row g-3 mt-1 mb-1">
-							<div class="col-12">
-								<Input destroyCleanupValue="" label="Account Number *" required bind:value={$NewRecipient.bankAccountNum} />
+						<div class="col-12">
+							<Input id="kyc_city" required size="lg" placeholder={_.GetLabel('City') + ' *'} bind:value={$NewRecipient.city} />
+						</div>
+						<!-- states && states[0] && states[0].Value != 'XX' -->
+
+						<div class="row g-1">
+							<div class="col-3">
+								<Input id="kyc_zip" required placeholder={_.GetLabel('Zip') + ' *'} bind:value={$NewRecipient.zip} />
 							</div>
-							<div class="col-12">
-								<Input destroyCleanupValue="" label="Routing Number" bind:value={$NewRecipient.bankRoutingNum} />
-							</div>
-							<div class="col-12">
-								<Input destroyCleanupValue="" label="Swift Number *" required bind:value={$NewRecipient.bankSwiftBic} />
-							</div>
-							<div class="col-12">
+							<div class="col-9">
 								<Dropdown
-									destroyCleanupValue=""
+									id="kyc_state"
 									required
-									label="Bank Account Currency *"
-									placeholder="Select Currency"
-									items={$PaymentsInterface.recipient.data.bankCurrency.filter((i) => i.ID)}
-									itemsConstructor="text:Value,value:ID"
-									bind:selectedValue={$NewRecipient.bankCurrency} />
-							</div>
-							<div class="col-12">
-								<Dropdown
-									destroyCleanupValue="0"
-									required
-									label="Wire Type *"
-									items={$PaymentsInterface.recipient.data.bankCompanyType}
-									itemsConstructor="text:Value,value:ID"
-									bind:selectedValue={$NewRecipient.bankCompanyType} />
-							</div>
-							<div class="col-12">
-								<Dropdown
-									destroyCleanupValue="0"
-									required
-									label="Account Type *"
-									items={$PaymentsInterface.recipient.data.bankAccountType}
-									itemsConstructor="text:Value,value:ID"
-									bind:selectedValue={$NewRecipient.bankAccountType} />
-							</div>
-							<div class="col-12">
-								<Dropdown
-									destroyCleanupValue=""
-									allowInitialRun
-									required
-									items={$PaymentsInterface.recipient.data.sendWyreCountries}
-									placeholder="Bank Country"
+									allowProgrammaticUpdate
+									preselectItem={states && states[0] && states[0].Value == 'XX' ? 0 : false}
+									placeholder={_.GetLabel('State') + ' *'}
 									search
-									flags
-									label="Bank Country *"
-									itemsConstructor="text:Value,value:ID"
-									bind:selectedValue={$NewRecipient.bankCountry} />
-							</div>
-							<div class="col-12">
-								<Input destroyCleanupValue="" label="First Name *" required bind:value={$NewRecipient.bankFirstName} />
-							</div>
-							<div class="col-12">
-								<Input destroyCleanupValue="" label="Last Name *" required bind:value={$NewRecipient.bankLastName} />
+									items={states}
+									className={states && states[0] && states[0].Value == 'XX' ? 'dn-i' : ''}
+									bind:selectedValue={$NewRecipient.state}
+									itemsConstructor="text:Value,value:ID" />
 							</div>
 						</div>
 					{/if}
 
-					{#if $PaymentsInterface.ui.newRecipientAccounting}
-						<div class="d-flex flex-row justify-content-between align-items-center gap-1 mt-4">
-							<span class="db fs100 t-6">Accounting Information</span>
-							<Button text="Remove Accounting Information" kind="danger round" size="xs" icon="trash-o" onClick={() => ($PaymentsInterface.ui.newRecipientAccounting = false)} />
-						</div>
-						<div class="row g-3 mt-1">
-							<div class="col-12">
-								<Dropdown
-									destroyCleanupValue="0"
-									label="Category"
-									forceDefault={[{ Value: 'None', ID: '' }]}
-									items={$PaymentsInterface.recipient.data.addressCategories}
-									itemsConstructor="text:Value,value:ID"
-									bind:selectedValue={$NewRecipient.categoryID} />
-							</div>
-							<div class="col-12">
-								<Dropdown
-									destroyCleanupValue="0"
-									label="Agreement"
-									forceDefault={[{ Value: 'None', ID: '' }]}
-									items={$PaymentsInterface.recipient.data.aggreementTrigger}
-									itemsConstructor="text:Value,value:ID"
-									bind:selectedValue={$NewRecipient.triggerID} />
-							</div>
-							<div class="col-12">
-								<Dropdown
-									destroyCleanupValue=""
-									label="QBO Category"
-									forceDefault={[
-										{ Value: 'None', ID: '' },
-										{ Value: 'New', ID: '-1' },
-									]}
-									items={$PaymentsInterface.recipient.data.accountingCategory}
-									itemsConstructor="text:Value,value:ID"
-									bind:selectedValue={$NewRecipient.accountingCategory} />
-							</div>
-							<div class="col-12">
-								<Dropdown
-									destroyCleanupValue=""
-									label="QBO Vendor"
-									forceDefault={[{ Value: 'None', ID: '' }]}
-									items={$PaymentsInterface.recipient.data.accountingVendor}
-									itemsConstructor="text:Value,value:ID"
-									bind:selectedValue={$NewRecipient.accountingVendor} />
-							</div>
-						</div>
+					{#if $PaymentsInterface.ui.newRecipientBank || $PaymentsInterface.ui.editRecipientBank}
+						<BankInformation bind:PaymentsInterface={$PaymentsInterface} bind:NewRecipient={$NewRecipient} />
 					{/if}
 
-					<div class="row g-1 mt-3">
-						{#if !$PaymentsInterface.ui.newRecipientBank}
-							<div class="col-12 mt-3">
-								<Button
-									kind="default round"
-									text="Add Bank Information"
-									sub="Optional"
-									size="md"
-									className="w55 px-4 py-2"
-									textAlign="left"
-									icon="add-plus"
-									iconAlign="right"
-									onClick={() => ($PaymentsInterface.ui.newRecipientBank = !$PaymentsInterface.ui.newRecipientBank)} />
+					{#if !$PaymentsInterface.ui.editRecipientBank}
+						{#if $PaymentsInterface.ui.newRecipientAccounting}
+							<div class="d-flex flex-row justify-content-between align-items-center gap-1 mt-4">
+								<span class="db fs100 t-6">Accounting Information</span>
+								<Button text="Remove Accounting Information" kind="danger round" size="xs" icon="trash-o" onClick={() => ($PaymentsInterface.ui.newRecipientAccounting = false)} />
+							</div>
+							<div class="row g-3 mt-1">
+								<div class="col-12">
+									<Dropdown
+										destroyCleanupValue="0"
+										label="Category"
+										forceDefault={[{ Value: 'None', ID: '' }]}
+										items={$PaymentsInterface.recipient.data.addressCategories}
+										itemsConstructor="text:Value,value:ID"
+										bind:selectedValue={$NewRecipient.categoryID} />
+								</div>
+								<div class="col-12">
+									<Dropdown
+										destroyCleanupValue="0"
+										label="Agreement"
+										forceDefault={[{ Value: 'None', ID: '' }]}
+										items={$PaymentsInterface.recipient.data.aggreementTrigger}
+										itemsConstructor="text:Value,value:ID"
+										bind:selectedValue={$NewRecipient.triggerID} />
+								</div>
+								<div class="col-12">
+									<Dropdown
+										destroyCleanupValue=""
+										label="QBO Category"
+										forceDefault={[
+											{ Value: 'None', ID: '' },
+											{ Value: 'New', ID: '-1' },
+										]}
+										items={$PaymentsInterface.recipient.data.accountingCategory}
+										itemsConstructor="text:Value,value:ID"
+										bind:selectedValue={$NewRecipient.accountingCategory} />
+								</div>
+								<div class="col-12">
+									<Dropdown
+										destroyCleanupValue=""
+										label="QBO Vendor"
+										forceDefault={[{ Value: 'None', ID: '' }]}
+										items={$PaymentsInterface.recipient.data.accountingVendor}
+										itemsConstructor="text:Value,value:ID"
+										bind:selectedValue={$NewRecipient.accountingVendor} />
+								</div>
 							</div>
 						{/if}
-						{#if !$PaymentsInterface.ui.newRecipientAccounting}
-							<div class="col-12">
-								<Button
-									kind="default round"
-									text="Add Accounting Information"
-									sub="Optional"
-									size="md"
-									className="w55 px-4 py-2"
-									textAlign="left"
-									icon="add-plus"
-									iconAlign="right"
-									onClick={() => ($PaymentsInterface.ui.newRecipientAccounting = !$PaymentsInterface.ui.newRecipientAccounting)} />
-							</div>
-						{/if}
-					</div>
+
+						<div class="row g-1 mt-3">
+							{#if !$PaymentsInterface.ui.newRecipientBank}
+								<div class="col-12 mt-3">
+									<Button
+										kind="default round"
+										text="Add Bank Information"
+										sub="Optional"
+										size="md"
+										className="w55 px-4 py-2"
+										textAlign="left"
+										icon="add-plus"
+										iconAlign="right"
+										onClick={() => ($PaymentsInterface.ui.newRecipientBank = !$PaymentsInterface.ui.newRecipientBank)} />
+								</div>
+							{/if}
+							{#if !$PaymentsInterface.ui.newRecipientAccounting}
+								<div class="col-12">
+									<Button
+										kind="default round"
+										text="Add Accounting Information"
+										sub="Optional"
+										size="md"
+										className="w55 px-4 py-2"
+										textAlign="left"
+										icon="add-plus"
+										iconAlign="right"
+										onClick={() => ($PaymentsInterface.ui.newRecipientAccounting = !$PaymentsInterface.ui.newRecipientAccounting)} />
+								</div>
+							{/if}
+						</div>
+					{/if}
 				</div>
 			{:else}
 				<div class="col-12">
@@ -317,7 +263,7 @@
 										className="mb-2"
 										items={[
 											{ text: 'Crypto Wallet', value: 1 },
-											{ text: 'Wire Transfer', value: 5 },
+											{ text: 'Wire Transfer', value: 5, disabled: true },
 											{ text: 'Bitpay', value: 4, disabled: true },
 										]}
 										bind:selectedValue={$NewProfile.type} />
@@ -409,6 +355,32 @@
 										</div>
 									</SectionReveal>
 								{/if}
+							{:else if $NewProfile.type == 5}
+								{#if $PaymentsInterface.recipient.data && $PaymentsInterface.recipient.data.recipients.length && $PaymentsInterface.recipient.data.recipients[0].bankAccountNum}
+									<div class="col-12">
+										<Label text="Recipient's bank information" />
+										<span class="db t-6">{$PaymentsInterface.recipient.data.recipients[0].bankFirstName} {$PaymentsInterface.recipient.data.recipients[0].bankLastName}</span>
+										<span class="db t-6 fs90 lh-sm">Account Number: {$PaymentsInterface.recipient.data.recipients[0].bankAccountNum}</span>
+										<span class="db fs85 lh-sm">Routing: {$PaymentsInterface.recipient.data.recipients[0].bankRoutingNum}</span>
+										<span class="db fs85 lh-sm">BIC/Swift: {$PaymentsInterface.recipient.data.recipients[0].bankSwiftBic}</span>
+										<span class="db fs85 lh-sm">Currency: {$PaymentsInterface.recipient.data.recipients[0].bankCurrency}</span>
+										<span class="db fs85 lh-sm">Country: {$PaymentsInterface.recipient.data.recipients[0].bankCountry}</span>
+										<Link
+											text="Edit Bank Information"
+											className="mt-2 dib"
+											iconSize={16}
+											icon="pencil-square-o"
+											onClick={() => payments.recipientEdit($PaymentsInterface.recipient.id, true)} />
+									</div>
+								{:else}
+									<BankInformation bind:PaymentsInterface={$PaymentsInterface} bind:NewRecipient={$NewRecipient} />
+								{/if}
+
+								{#if $PaymentsInterface.ui.editRecipientBank}
+									<SectionReveal text="Advanced Options" size="lg" className="mt-3">
+										<Dropdown items={$PaymentsInterface.objects.apps} bind:selectedValue={$PaymentsInterface.objects.withdrawAppID} />
+									</SectionReveal>
+								{/if}
 							{/if}
 						</div>
 					{:else if $PaymentsInterface.ui.selectDestination}
@@ -459,8 +431,17 @@
 												>{$PaymentsInterface.recipient.data.recipients[0].bankFirstName} {$PaymentsInterface.recipient.data.recipients[0].bankLastName}</span>
 										</div>
 										<div class="d-flex ms-auto align-items-center">
-											<span data-tip="Edit Recipient" class="c-p" on:click|preventDefault|stopPropagation={() => payments.recipientEdit($PaymentsInterface.recipient.id)}>
+											<span
+												data-tip="Edit Bank Information"
+												class="c-p"
+												on:click|preventDefault|stopPropagation={() => payments.recipientEdit($PaymentsInterface.recipient.id, true)}>
 												<SvgIcon icon="pencil-square-o" size={18} />
+											</span>
+											<span
+												data-tip="Remove Profile"
+												class="c-p"
+												on:click|preventDefault|stopPropagation={() => payments.wizardRemoveBank($PaymentsInterface.recipient.data.recipients[0])}>
+												<SvgIcon icon="trash-o" size={18} className="text-danger" />
 											</span>
 										</div>
 									</div>

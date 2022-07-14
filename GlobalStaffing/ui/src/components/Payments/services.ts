@@ -5,6 +5,7 @@ import { MultiUpdateStore, UpdateStore, accounts, accountsIncludingSub, publicTo
 import { loadScript } from '../../services/utilities/general';
 import { FormatString, round } from '../../services/utilities/format';
 import { getAccounts} from '../Dashboard/services'
+import { Accounts } from '../Accounts/services'
 import { ModalCreate } from '../modals/modalHandler';
 import { Transactions } from '../Dashboard/services';
 
@@ -40,6 +41,7 @@ const PaymentsMethods = {
         editFromDestination: false,
         newRecipient: false,
         editRecipient: false,
+        editRecipientBank: false,
         newRecipientBank: false,
         newRecipientAccounting: false,
         ignoreRecipient:false, // one-time payment
@@ -106,7 +108,9 @@ const PaymentsMethods = {
             type    : "success"
         },
         authOpen: false,
-        transactionConfirmationData: undefined
+        transactionConfirmationData: undefined,
+        apps: [],
+        withdrawAppID: undefined
     },
     recipient: {
         name: "",
@@ -321,15 +325,16 @@ export class Payments {
                         _PaymentsInterface.ui.newProfile = false;
                         _PaymentsInterface.ui.newRecipientBank = false;
                         _PaymentsInterface.ui.newRecipientAccounting = false;
-                       
+                        _PaymentsInterface.ui.selectDestination = false;
+                        debugger
+                        
                         if (_PaymentsInterface.ui.ignoreRecipient) {
                             _PaymentsInterface.ui.newProfile = true;
                             _PaymentsInterface.ui.newRecipient = false;
-                            _PaymentsInterface.ui.selectDestination = false;
                             _PaymentsInterface.ui.wizardTitle = "Quick Pay";
                         } else {
                             let recipient = await this.recipientGet(_PaymentsInterface.ui.newRecipient ? -1 : _PaymentsInterface.recipient.id);
-                            if (!recipient || (recipient && recipient.recipients[0] && !recipient.recipients[0].profiles.length)) {
+                            if (!recipient || !recipient.recipients.length || (recipient && recipient.recipients[0] && !recipient.recipients[0].profiles.length)) {
                                 _PaymentsInterface.ui.newProfile = true;
                             } else {
                                 _PaymentsInterface.ui.selectDestination = true;
@@ -347,7 +352,6 @@ export class Payments {
 
                     } else if (activeStep == 2) {
                         _PaymentsInterface.transactionInput.direction = 2; // force default to "receiving amount" in Pay someone case
-                        _PaymentsInterface.ui.editFromDestination = false;
 
                         if (_PaymentsInterface.ui.ignoreRecipient) {
                             // QUICK PAY, SELECTES/CREATES GENERIC RECIPIENT AND PROFILE(s)
@@ -356,8 +360,13 @@ export class Payments {
                                 proceed = false;
                             }
                         } else {
-                            if (!_PaymentsInterface.ui.selectDestination && (_PaymentsInterface.ui.newRecipient || _PaymentsInterface.ui.editRecipient)) { // FROM INITIAL STEP 2, NOT FROM DESTINATION LIST->EDIT
+                            if (_PaymentsInterface.ui.editRecipientBank && !_PaymentsInterface.ui.editFromDestination) {
+                                _PaymentsInterface.ui.editFromDestination = true;
+                            } else if (!_PaymentsInterface.ui.selectDestination &&
+                                (_PaymentsInterface.ui.newRecipient || _PaymentsInterface.ui.editRecipient) &&
+                                (!_PaymentsInterface.ui.editRecipientBank || (_PaymentsInterface.ui.editRecipientBank && _PaymentsInterface.ui.editFromDestination))) { // FROM INITIAL STEP 2, NOT FROM DESTINATION LIST->EDIT
                                 let saveRecipient = await this.recipientSave();
+                                _PaymentsInterface.ui.editFromDestination = false;
                                 if (saveRecipient === undefined) {
                                     proceed = false;
                                 } else {
@@ -371,13 +380,14 @@ export class Payments {
                                     _PaymentsInterface.ui.editRecipient = false;
                                     keepStep = true;
                                 }
-                            } else if (_PaymentsInterface.ui.newProfile) { // ADD NEW DESTINATION
+                            } else if (_PaymentsInterface.ui.newProfile && !_PaymentsInterface.ui.editRecipientBank) { // ADD NEW DESTINATION
                                 let saveProfile = await this.profileSave(_PaymentsInterface.recipient);
+                                _PaymentsInterface.ui.editFromDestination = false;
                                 _PaymentsInterface.ui.newProfile = false;
                                 _PaymentsInterface.ui.editProfile = false;
                                 // console.log(saveProfile);
                                 proceed = saveProfile == undefined ? false : true;
-                            } else if (_PaymentsInterface.ui.selectDestination && _PaymentsInterface.ui.editRecipient) { // DESTINATION LIST->EDIT RECIPIENT (FROM BANK ACCOUNT TICKET)
+                            } else if (_PaymentsInterface.ui.selectDestination && _PaymentsInterface.ui.editRecipient) { // DESTINATION LIST->EDIT RECIPIENT BANK (FROM DESTINATION SCREEN)
                                 _PaymentsInterface.ui.selectDestination = false;
                                 _PaymentsInterface.ui.editFromDestination = true;
                                 await this.gotoStateEditRecipient();
@@ -445,13 +455,19 @@ export class Payments {
                 case 1: {
                     if (activeStep == 1) {
                     } else if (activeStep == 2) {
+                        debugger
                         if (_PaymentsInterface.ui.editFromDestination) {
-                            _PaymentsInterface.ui.editRecipient = false;
-                            _PaymentsInterface.ui.newRecipient = false;
                             _PaymentsInterface.ui.editFromDestination = false;
-                            _PaymentsInterface.ui.selectDestination = true;
-                            _PaymentsInterface.ui.newProfile = false;
-                            _PaymentsInterface.ui.editProfile = false;
+                            if (_PaymentsInterface.ui.editRecipientBank) {
+                                _PaymentsInterface.ui.editRecipient = false
+                                _PaymentsInterface.ui.editRecipientBank = false
+                            } else {
+                                _PaymentsInterface.ui.editRecipient = false;
+                                _PaymentsInterface.ui.newRecipient = false;
+                                _PaymentsInterface.ui.selectDestination = true;
+                                _PaymentsInterface.ui.newProfile = false;
+                                _PaymentsInterface.ui.editProfile = false;
+                            }
                             await this.recipientGet(_PaymentsInterface.recipient.id);
                             keepStep = true
                         } else {
@@ -461,7 +477,7 @@ export class Payments {
                             await this.recipientsGet();
                             await this.resetNewRecipient();
                             if (_PaymentsInterface.ui.newProfile && !_PaymentsInterface.ui.ignoreRecipient) { // GOES BACK TO PROFILE SELECT // if new profile screen
-                                if (!_PaymentsInterface.ui.ignoreRecipient && _PaymentsInterface.recipient.data.recipients[0].profiles.length) {
+                                if (!_PaymentsInterface.ui.ignoreRecipient && _PaymentsInterface.recipient.data && _PaymentsInterface.recipient.data.recipients[0].profiles &&_PaymentsInterface.recipient.data.recipients[0].profiles.length) {
                                     keepStep = true;
                                 }
                             } else {
@@ -873,26 +889,44 @@ export class Payments {
         return res;
     }
 
-    recipientEdit = async (id) => {
-        updateStore.store = PaymentsInterface;
-        updateStore.object = "ui.editRecipient";
-        updateStore.value = true;
-        updateStore.update();
-        await this.navigate(true);
+    recipientEdit = async (id, bank = false) => {
+        let apps = undefined;
+        if (bank) {
+            let recipient = await this.gotoStateEditRecipient(true); // will populate edit bank fields
+            updateStore.store = NewRecipient;
+            updateStore.value = recipient
+            updateStore.update();
+            let genericWire = await this.createWyreUser();
+            let _Accounts = new Accounts;
+            apps = await _Accounts.getApps();
+            console.log(apps);
+        }
+        if (!bank || (bank && apps)) {
+            multiUpdateStore.store = PaymentsInterface;
+            multiUpdateStore.set = [
+                { object: "ui.editRecipient", value: true },
+                {object: "ui.editRecipientBank", value: bank}
+            ];
+            multiUpdateStore.update();
+            await this.navigate(true);
+        }
     }
 
-    gotoStateEditRecipient = async () => {
+    gotoStateEditRecipient = async (onlyGetRecipient=false) => {
         const _PaymentsInterface = get(PaymentsInterface);
         let recipientData = _PaymentsInterface.recipient.data.recipients[0];
-        _PaymentsInterface.ui.newProfile = false;
-        _PaymentsInterface.ui.newRecipient = false;
-        _PaymentsInterface.ui.editRecipient = true;
-        _PaymentsInterface.ui.newRecipientBank = recipientData && recipientData.bankAccountNum ? true : false;
-        _PaymentsInterface.ui.newRecipientAccounting = recipientData && recipientData.categoryID ? true : false;
         recipientData.status = 3; // update status
-        updateStore.store = NewRecipient;
-        updateStore.value = recipientData
-        updateStore.update();
+        if (!onlyGetRecipient) {
+            _PaymentsInterface.ui.newProfile = false;
+            _PaymentsInterface.ui.newRecipient = false;
+            _PaymentsInterface.ui.editRecipient = true;
+            _PaymentsInterface.ui.newRecipientBank = recipientData && recipientData.bankAccountNum ? true : false;
+            _PaymentsInterface.ui.newRecipientAccounting = recipientData && recipientData.categoryID ? true : false;
+            updateStore.store = NewRecipient;
+            updateStore.value = recipientData
+            updateStore.update();
+        }
+        return recipientData;
     }
 
     profilesGet = async (passObj?) => {
@@ -989,6 +1023,10 @@ export class Payments {
             res = await response.json();
         }
         return res;
+    }
+
+    wizardRemoveBank = async (recipientObj) => {
+
     }
 
     wizardEditProfile = async (profile) => {
@@ -1123,6 +1161,21 @@ export class Payments {
             await this.wizardPayAccountsSetup();
         }
         return success;
+    }
+
+    createWyreUser = async () => {
+        const response = await fetch.POSTJSON("createWyreUser", {});
+        let res;
+        if (response.ok) {
+            res = await response.json();
+            // updateStore.store = PaymentsInterface;
+            // updateStore.object = "objects.apps";
+            // updateStore.value = res;
+            // updateStore.update();
+        } else {
+            res = undefined
+        }
+        return res
     }
 
     availableNetworks = async (coinCode) => {

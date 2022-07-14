@@ -430,6 +430,15 @@ export class Accounts {
         window['linkHandler'] = window['Plaid'].create(configs);
         window['linkHandler'].open();
     };
+
+    getApps = async () => {
+        let response = await fetch.POSTJSON('getApps', {});
+        let res;
+        if (response.ok) {
+            res = await response.json();
+        }
+        return res;
+    }
 }
 
 /* Public Enum eAccountType
