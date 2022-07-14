@@ -51,6 +51,8 @@ import Pie from './../components/elements/Pie.svelte';
 import PieMinimal from './../components/elements/PieMinimal.svelte';
 
 import ImageGallery from './../components/elements/ImageGallery.svelte';
+import InView from './../components/elements/InView.svelte';
+
 // HELPERS
 import Device from './../components/helpers/Device.svelte';
 
@@ -116,4 +118,5 @@ export {
 	VirtualList,
 	GridView,
 	RegexMatch,
+	InView,
 };
