@@ -672,7 +672,8 @@ Public Class restAccounts
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim ActiveUser As User = SessionBasket.CurrentVisitor.User
 
-        Dim rows = SessionBasket.Apps.Select("exchangeID in (3) and isnull(bankName,'') = ''")
+        Dim rows = SessionBasket.Apps.Select("exchangeID in (3) and isnull(bankName,'') = '' and name = 'Generic Wire'")
+        Dim appID As Integer = 0
         If rows.Count = 0 Then
             'no sendwyre app found. need to be created
 
@@ -687,11 +688,11 @@ Public Class restAccounts
             DT = DB.ExecuteDT(CN, "spGetGenericWyreApp", params.ToArray)
 
             If DT.Rows.Count > 0 Then
-                rows = DT.Select("appID > 0 and customerID = " & ActiveCustomer.ID)
+                rows = DT.Select("appID > 0 and name = 'Generic Wire' and customerID = " & ActiveCustomer.ID)
                 If rows.Count = 0 Then
                     'current customer doesn't have wyre user and must be added
 
-                    rows = DT.Select("appID > 0")
+                    rows = DT.Select("appID > 0 and name = 'Generic Wire'")
                     If rows.Count > 0 Then
                         'wyre user app already exists in another customer.  reuse the app
                         params.Clear()
@@ -708,6 +709,7 @@ Public Class restAccounts
                         params.Add(New SqlParameter("@lockedType", eAppLockType.SystemAccount))
 
                         DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+                        appID = DT.Rows(0)("id")
                         SessionBasket.Apps(ActiveCustomer.ID) = Nothing
                     Else
                         'user never had wyre user. create new
@@ -780,19 +782,25 @@ Public Class restAccounts
                         params.Add(New SqlParameter("@lockedType", eAppLockType.SystemAccount))
 
                         DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
-                        Dim Appid = DT.Rows(0).Item("id")
+                        appID = DT.Rows(0).Item("id")
                     End If
 
                     SessionBasket.Profiles = Nothing
                     SessionBasket.DepositSchedule = Nothing
                     SessionBasket.Apps(ActiveCustomer.ID) = Nothing
+                Else
+                    appID = rows(0)("id")
                 End If
             Else
                 Throw New gsException("Only account owner with approved KYC is able to create withdraw link")
             End If
+        Else
+            appID = rows(0)("id")
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Dim app = New App(SessionBasket.Apps.Select("id = " & appID)(0))
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(app), Encoding.UTF8, "application/json")
         Return res
     End Function
 

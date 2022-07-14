@@ -154,7 +154,9 @@ Public MustInherit Class HandlerBase
                 Catch e As Exception
                     lastError = New Exception("unexpected error, customer:" & id & " - " & e.ToString)
                 End Try
-                instance.EndTime = Now
+                If instance IsNot Nothing Then
+                    instance.EndTime = Now
+                End If
 
                 Service1.DecrementWorkingThreads(id)
 
