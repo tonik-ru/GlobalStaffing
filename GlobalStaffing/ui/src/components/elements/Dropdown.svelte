@@ -613,13 +613,22 @@
 		if (!search || items.length < 5) {
 			filteredItems = items;
 		}
+		// Tab key
+		if (event.key == 'Tab' && $device.desktop && open) {
+			open = false;
+			destroyScrollBar();
+		}
 		// Enter key
 		if (event.key == 'Enter') {
 			event.preventDefault();
 			open = false;
 			destroyScrollBar();
-			if (hoverItem && hoverItem.value != '') {
-				handleItemClick(hoverItem.value);
+			if (hoverItem) {
+				if (search && hoverItem[itemValueKey] != undefined) {
+					handleItemClick(hoverItem[itemValueKey]);
+				} else if (!search && hoverItem.value != undefined) {
+					handleItemClick(hoverItem.value);
+				}
 			}
 		}
 		// Escape key
@@ -700,11 +709,6 @@
 		}
 	};
 
-	function ddClickOpen(target) {
-		open = ref.contains(target) ? !open : false;
-		// if (search) searchString = ''; // resetting search value
-	}
-
 	let mountRun = true;
 	onMount(async () => {
 		mountRun = false;
@@ -772,6 +776,31 @@
 		let type = $device.mobile ? fly(node, { y: 200, duration: 600, easing: expoOut, opacity: 1 }) : fade(node, { duration: 250, easing: expoOut });
 		return type;
 	}
+
+	let isMouseClick = false;
+	let searchAutoFocus = false;
+
+	function ddClickOpen(target) {
+		isMouseClick = false;
+		if (!$device.desktop) {
+			open = ref.contains(target) ? !open : false;
+		}
+		// if (search) searchString = ''; // resetting search value
+	}
+
+	function onFocus(event) {
+		if (search && $device.desktop) searchAutoFocus = true;
+		if ($device.desktop && !isMouseClick && !open) {
+			open = true;
+		}
+	}
+
+	function onMouseDown(target) {
+		isMouseClick = true;
+		if ($device.desktop) {
+			open = ref.contains(target) ? !open : false;
+		}
+	}
 </script>
 
 <div class="bbDD{className != '' ? ' ' + className : ''}" style={style ? style : undefined}>
@@ -796,6 +825,10 @@
 		on:click|self={({ target }) => {
 			ddClickOpen(target);
 		}}
+		on:focus={onFocus}
+		on:mousedown|self={({ target }) => {
+			onMouseDown(target);
+		}}
 		{...$$restProps}>
 		{#if selectedItem}
 			<span
@@ -803,6 +836,9 @@
 				style={height ? 'height:' + height + 'px' : undefined}
 				on:click={({ target }) => {
 					ddClickOpen(target);
+				}}
+				on:mousedown|self={({ target }) => {
+					onMouseDown(target);
 				}}>
 				{#if accounts.length > 0 && selectedIndex != undefined}
 					<SvgIcon coinCode={accounts[selectedIndex].coins[0].coinCode} showCoinCode={false} />
@@ -842,6 +878,9 @@
 				style={height ? 'height:' + height + 'px' : undefined}
 				on:click|self={({ target }) => {
 					ddClickOpen(target);
+				}}
+				on:mousedown|self={({ target }) => {
+					onMouseDown(target);
 				}}>
 				{items.length > 0 ? (placeholder != '' ? placeholder : '') : placeholder != '' ? placeholder : ''}
 			</span>
@@ -850,7 +889,7 @@
 			<div class="gs_cmw wfc" class:search={search && items.length > 10} bind:this={dd} in:ddAnimate use:createScrollBar>
 				{#if search && items.length > 5}
 					<div class="p-3">
-						<Search element={id} autoFocus={$device.desktop} size="" child="gs_cm_item" className="" />
+						<Search element={id} autoFocus={searchAutoFocus} size="" child="gs_cm_item" className="" />
 					</div>
 				{/if}
 
