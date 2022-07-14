@@ -21,7 +21,7 @@
 	<div
 		bind:this={ref}
 		id={'trans_' + data.ID}
-		class="trans_rec {expand ? 'inDetails b-r' : 'br-100'} bg-default px-3 py-2 p-r flex-column {className}"
+		class="trans_p recent {expand ? 'inDetails b-r' : 'br-100'} bg-default px-3 py-2 p-r flex-column {className}"
 		use:hoverClass
 		class:active={expand}
 		on:mouseenter={() => {
@@ -156,30 +156,4 @@
 {/if}
 
 <style>
-	.trans_rec {
-		transition: padding 0.1s ease;
-	}
-	:global(.trans_rec:not(.inDetails).hover, .trans_rec:not(.inDetails).active) {
-		border-radius: 23px !important;
-	}
-	.transactionExtras {
-		visibility: hidden;
-		position: relative;
-		height: 0px;
-		/* overflow: hidden; */
-		transition: height 0.15s ease;
-	}
-	:global(.trans_rec.hover .transactionExtras, .trans_rec.active .transactionExtras) {
-		visibility: visible;
-		height: 26px;
-		margin-top: 2px;
-	}
-
-	:global(.trans_p_prog) {
-		margin-top: 2px;
-		top: 2px;
-	}
-	:global(.details .trans_p_prog) {
-		margin-top: 5px;
-	}
 </style>

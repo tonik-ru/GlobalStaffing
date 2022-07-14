@@ -13,7 +13,7 @@
 </script>
 
 {#if data}
-	<div class="trans_p d-flex {expand ? 'inDetails b-r' : 'br-100'} bg-default px-3 py-2 flex-column {className}" use:hoverClass class:active={expand}>
+	<div class="trans_p d-flex {expand ? 'inDetails b-r' : 'br-100'} bg-default px-3 py-2 flex-column {className}" use:hoverClass={{ delay: 0 }} class:active={expand}>
 		<div class="d-flex flex-row w100 align-items-center justify-content-lg-between">
 			<div class="d-flex flex-column w100">
 				<div class="lh-1 mb-1">
@@ -97,23 +97,34 @@
 {/if}
 
 <style>
-	.trans_p {
+	:global(.trans_p) {
 		transition: padding 0.1s ease;
 	}
+	:global(body.desktop .trans_p:not(.active)) {
+		transform: scale(0.99);
+		transition: transform 0.2s ease;
+		z-index: 9;
+	}
+	:global(body.desktop .trans_p:not(.inDetails).hover) {
+		transform: scale(1.03);
+		z-index: 10;
+	}
+
 	:global(.trans_p:not(.inDetails).hover, .trans_p:not(.inDetails).active) {
 		border-radius: 23px !important;
 		padding: 15px !important;
 	}
-	.transactionExtras {
+	:global(.transactionExtras) {
 		visibility: hidden;
 		position: relative;
 		height: 0px;
-		overflow: hidden;
-		transition: height 0.15s ease;
+		max-height: 0px;
+		transition: max-height 0.65s ease;
 	}
 	:global(.trans_p.hover .transactionExtras, .trans_p.active .transactionExtras) {
 		visibility: visible;
-		height: 32px;
+		height: auto;
+		max-height: 90px;
 		margin-top: 5px;
 	}
 

@@ -147,20 +147,23 @@ export const fastCompare = (a, b) => {
 		return equals;
 	};
 
-let hcTmr;
+
 interface hcOptions {
 	disabled?: boolean;
-	setMaxWidth?: boolean;
+    setMaxWidth?: boolean;
+    delay?: number;
 }
-export const hoverClass = (node: HTMLElement, options: hcOptions = { disabled: false, setMaxWidth: false }) => {
-	node.onmouseover = (event) => {
+export const hoverClass = (node: HTMLElement, options: hcOptions = { disabled: false, setMaxWidth: false, delay: 0 }) => {
+    let hcTmr;
+    node.onmouseover = (event) => {
 		if (options.disabled) return;
 		if (event && event.target) {
 			let target: any = event.target;
 			if (target.classList.contains('hc_ignore') || target.closest('.hc_ignore')) {
 				return;
 			}
-		}
+        }
+        clearTimeout(hcTmr);
 		hcTmr = setTimeout(() => {
 			if (options.setMaxWidth) {
 				node.style.maxWidth = node.clientWidth + 'px';
@@ -170,7 +173,7 @@ export const hoverClass = (node: HTMLElement, options: hcOptions = { disabled: f
 				}
 			}
 			node.classList.add('hover');
-		}, 0);
+		}, options.delay);
 	};
 	node.onmouseleave = () => {
 		if (options.disabled) return;
@@ -184,7 +187,7 @@ export const hoverClass = (node: HTMLElement, options: hcOptions = { disabled: f
 				}
 			}
 			node.classList.remove('hover');
-		}, 0);
+        }, options.delay > 0 ? options.delay/2 : 0);
 	};
 };
 
