@@ -619,8 +619,7 @@
 			open = false;
 			destroyScrollBar();
 			if (hoverItem && hoverItem.value != '') {
-				selectedItem = hoverItem;
-				dispatch('select');
+				handleItemClick(hoverItem.value);
 			}
 		}
 		// Escape key
