@@ -3329,7 +3329,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     /* CONTEXT MENU */
     .gsContextMenu:hover { background-color: var(--menu-button-bg-hover); }
     .dashSort:hover, .dashPin:hover { background: var(--menu-button-bg-hover); }
-    .gs_cm_item:hover, .gsSubMenuItem:hover { font-weight: 600; letter-spacing: -0.1px; }
+    .gs_cm_item:hover, .gsSubMenuItem:hover, .gs_cm_item.hover { font-weight: 600; letter-spacing: -0.1px; }
     .gs_cm_item.active:hover { letter-spacing: 0px; }
 
     /* accounts */

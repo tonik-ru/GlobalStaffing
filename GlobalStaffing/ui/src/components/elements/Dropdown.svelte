@@ -525,10 +525,12 @@
 
 	let mBar = document.getElementById('mBar');
 	let firstOpen = false;
+	let hoverItem = undefined;
 	//let searchBar;
 	$: if (open) {
 		processForceDefault();
 
+		hoverItem = undefined;
 		document.addEventListener('click', documentClick, true);
 		document.addEventListener('keydown', documentKeydown, true);
 		document.addEventListener('mousedown', scrollBarClick, true);
@@ -629,30 +631,52 @@
 		// Up key
 		if (event.key == 'ArrowUp') {
 			event.preventDefault();
-			if (!selectedItem) {
-				selectedItem = filteredItems[0];
+			let prevIndex = -1;
+			if (hoverItem) {
+				prevIndex = filteredItems.findIndex((i) => i == hoverItem) - 1;
 			} else {
-				let prevItem = filteredItems.findIndex((i) => i == selectedItem) - 1;
-				if (prevItem >= 0) {
-					selectedItem = filteredItems[prevItem];
+				if (!selectedItem) {
+					prevIndex = 0;
+				} else {
+					prevIndex = filteredItems.findIndex((i) => i == selectedItem) - 1;
 				}
 			}
+			prevIndex = Math.max(prevIndex, 0);
+			hoverItem = filteredItems[prevIndex];
+			scrollTo('.hover');
 		}
 		// Down key
 		if (event.key == 'ArrowDown') {
 			event.preventDefault();
-			if (!selectedItem) {
-				selectedItem = filteredItems[0];
+			let nextIndex = -1;
+			if (hoverItem) {
+				nextIndex = filteredItems.findIndex((i) => i == hoverItem) + 1;
 			} else {
-				let nextItem = filteredItems.findIndex((i) => i == selectedItem) + 1;
-				if (nextItem < filteredItems.length) {
-					selectedItem = filteredItems[nextItem];
+				if (!selectedItem) {
+					nextIndex = 0;
+				} else {
+					nextIndex = filteredItems.findIndex((i) => i == selectedItem) + 1;
 				}
 			}
+			nextIndex = Math.min(nextIndex, filteredItems.length - 1);
+			hoverItem = filteredItems[nextIndex];
+			scrollTo('.hover');
 		}
 	};
 
 	var scrollBar = undefined;
+
+	const scrollTo = (className) => {
+		if (!ref) return;
+		const scrollC = ref.querySelector('.scroll-content');
+		if (scrollC && scrollBar) {
+			const item = scrollC.querySelector(className);
+			if (item) {
+				scrollBar.scrollTo(0, item.offsetTop - 15, 0);
+			}
+		}
+	};
+
 	const createScrollBar = (node) => {
 		if (items.length > 5 || (sharedItems != undefined && sharedItems.length > 5)) {
 			if ($device.desktop || $device.tablet) {
@@ -660,13 +684,8 @@
 					module.default.attachStyle();
 					scrollBar = new module.default(node, { alwaysShowTracks: true });
 					if (items.length > 8) {
-						if (selectedValue != undefined && selectedValue != '-1' && selectedValue != '') {
-							let scrollC = ref.querySelector('.scroll-content');
-							if (!scrollC) return;
-							let activeItem = scrollC.querySelector('.active');
-							if (activeItem && !scrollC.querySelector('.gs_cm_item').classList.contains('active')) {
-								scrollBar.scrollTo(0, activeItem.offsetTop, 0);
-							}
+						if (selectedValue != undefined && selectedValue != '') {
+							scrollTo('.active');
 						}
 					}
 				});
@@ -840,6 +859,7 @@
 						class="gs_cm_item wfc minW100 d-flex {!itemAddonText && itemAddonSubText ? 'flex-column' : 'gap-2 flex-row justify-content-start align-items-center'} "
 						class:active={selectedValue == item[itemValueKey]}
 						class:dn-i={(hideSelectedFromList && selectedItem == item) || item.hidden || (sharedItemsObj && sharedItemsObj[item[itemValueKey]] != undefined)}
+						class:hover={hoverItem == item}
 						value={item[itemValueKey]}
 						on:click={() => handleItemClick(item[itemValueKey])}
 						on:click={item['click'] || undefined}>
