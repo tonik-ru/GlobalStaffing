@@ -799,7 +799,7 @@ Public Class restAccounts
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        Dim app = New App(SessionBasket.Apps.Select("id = " & appID)(0))
+        Dim app = New App(SessionBasket.Apps.Select("id = " & appID).ToList.Item(0))
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(app), Encoding.UTF8, "application/json")
         Return res
     End Function
