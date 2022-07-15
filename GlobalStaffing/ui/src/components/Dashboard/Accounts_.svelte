@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Context, Link, SvgIcon, Button, SearchExpand, Input, Label, Dropdown, Device, Checkbox, ChartsMinimal } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
-	import { device, src } from '../../services/utilities/general';
+	import { device, src, isSafe } from '../../services/utilities/general';
 	import { AccountsInterface, VisibleAccountsCount } from './services';
 	import { accounts } from '../../services/utilities/stores';
 	import WalletLoader from '../loaders/WalletLoader.svelte';
@@ -338,7 +338,7 @@
 									<div class="acc_n d-flex flex-{accountSmallList ? 'row w100' : 'column'}">
 										{#if !accountSmallList}
 											<span class="{!$AccountsInterface.ui.dashSettings ? 'fs80 mfs70' : 'fs70'} text-muted acc_typename lh-1">
-												{#if a.coins[0].coinCodeDisplay && a.coins && a.coins.length > 0 && !a.nftStore && a.typeAccount != 'apiconnector' && a.typeAccount != 'rewardswallet' && a.typeAccount != 'bankconnector' && a.typeAccount != 'debitcard' && !a.isCreditAccount}
+												{#if !a.nftStore && a.typeAccount != 'apiconnector' && a.typeAccount != 'rewardswallet' && a.typeAccount != 'bankconnector' && a.typeAccount != 'debitcard' && !a.isCreditAccount && a.coins && a.coins.length > 0 && a.coins[0].coinCodeDisplay}
 													{a.coins[0].coinCodeDisplay}
 												{/if}
 												{a.typeName}
