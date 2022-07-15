@@ -37,6 +37,7 @@
 		search: boolean = false,
 		id: string = '',
 		className: string = '',
+		tabletColumnsIndex = undefined,
 		mobileColumnsIndex = undefined,
 		clickable: boolean = false,
 		onClickWeb: any = undefined,
@@ -45,6 +46,10 @@
 		filterColumns = undefined;
 
 	//mobileColumnsIndex is those column index show on mobile view
+
+	if ($device.tablet && tabletColumnsIndex) {
+		mobileColumnsIndex = tabletColumnsIndex;
+	}
 
 	if (mobileColumnsIndex && mobileColumnsIndex.indexOf(',') > -1) {
 		mobileColumnsIndex = mobileColumnsIndex.split(',');
@@ -227,8 +232,8 @@
 	<table
 		{id}
 		bind:this={ref}
-		on:click={$device.mobile ? handleTableClick : handleTableClickWeb}
-		class:mobileTable={$device.mobile && mobileColumnsIndex}
+		on:click={$device.tablet || $device.mobile ? handleTableClick : handleTableClickWeb}
+		class:mobileTable={($device.tablet || $device.mobile) && mobileColumnsIndex}
 		class="cell-valignMiddle {tiny ? 'noAction tiny' : ''} {className} {mobileColumnsClass}">
 		<slot />
 	</table>
