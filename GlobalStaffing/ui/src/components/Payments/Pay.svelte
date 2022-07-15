@@ -102,7 +102,7 @@
 						<div class="col-12">
 							<Input
 								placeholder="Email Address *"
-								pattern={Regex.Email()}
+								type="email"
 								required={$PaymentsInterface.recipient.data.aggreementTrigger.length ? true : false}
 								bind:value={$NewRecipient.emailAddress} />
 						</div>
