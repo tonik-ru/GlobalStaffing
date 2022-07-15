@@ -478,7 +478,7 @@ export class Payments {
                             await this.recipientsGet();
                             await this.resetNewRecipient();
                             if (_PaymentsInterface.ui.newProfile && !_PaymentsInterface.ui.ignoreRecipient) { // GOES BACK TO PROFILE SELECT // if new profile screen
-                                if (!_PaymentsInterface.ui.ignoreRecipient && _PaymentsInterface.recipient.data && _PaymentsInterface.recipient.data.recipients[0].profiles &&_PaymentsInterface.recipient.data.recipients[0].profiles.length) {
+                                if (!_PaymentsInterface.ui.ignoreRecipient && _PaymentsInterface.recipient.data && Array.isArray(_PaymentsInterface.recipient.data.recipients) &&_PaymentsInterface.recipient.data.recipients[0].profiles.length) {
                                     keepStep = true;
                                 }
                             } else {
@@ -808,6 +808,7 @@ export class Payments {
             let res = await response.json();
             if (res && Array.isArray(res.recipients)) {
                 for (let recipient of res.recipients) {
+                    if (!recipient) continue;
                     if (recipient.profiles && Array.isArray(recipient.profiles)) {
                         recipient["_addresses"] = recipient.profiles.map(i => i.toAddress).join(" ");
                     }
@@ -943,7 +944,7 @@ export class Payments {
 
     profileGet = async (id) => {
         const _PaymentsInterface = get(PaymentsInterface);
-        let profiles = _PaymentsInterface.recipient.data.recipients[0].profiles;
+        let profiles = _PaymentsInterface.recipient.data && Array.isArray(_PaymentsInterface.recipient.data.recipients) ? _PaymentsInterface.recipient.data.recipients[0].profiles : [];
         let profile = undefined;
         if (profiles.length) {
             profile = profiles.filter(i => i.id === id);
@@ -1122,7 +1123,7 @@ export class Payments {
             _PaymentsInterface.recipient.name = genericRecipients[0].name;
             _PaymentsInterface.recipient.data = {recipients: genericRecipients};
             
-            let profiles = _PaymentsInterface.recipient.data.recipients[0].profiles;
+            let profiles = _PaymentsInterface.recipient.data && Array.isArray(_PaymentsInterface.recipient.data.recipients) ? _PaymentsInterface.recipient.data.recipients[0].profiles : [];
             // if no profiles or profiles don't match coinCode
             if (!profiles.length ||
                 (profiles.length && !profiles.filter(i => i.toCoinCode === _NewProfile.toCoinCode).length)) {

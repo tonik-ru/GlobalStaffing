@@ -7,6 +7,7 @@
 	import { Integrations } from '@sentry/tracing';
 	import { isProduction } from '../services/utilities/general';
 	import Storage from '../services/utilities/storage';
+	import { accountInformation } from '../services/utilities/stores';
 
 	const storage = new Storage();
 
@@ -35,6 +36,10 @@
 				integrations: [new Integrations.BrowserTracing()],
 				tracesSampleRate: 1.0,
 			});
+			if (Sentry && $accountInformation && $accountInformation.uid) {
+				Sentry.setTag('uid', $accountInformation.uid);
+				Sentry.setTag('cid', $accountInformation.cid);
+			}
 		}
 	});
 	// Temp fix untill implemented in Router

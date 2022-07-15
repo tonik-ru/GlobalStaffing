@@ -385,69 +385,71 @@
 						</div>
 					{:else if $PaymentsInterface.ui.selectDestination}
 						<Label text="Stored recipient's destinations" />
-						<TicketsGroup required group={$PaymentsInterface.recipient.id} bind:value={$PaymentsInterface.profile.id} className="d-flex flex-column gap-2 ns">
-							{#each $PaymentsInterface.recipient.data.recipients[0].profiles as profile}
-								<Ticket value={profile.id} selectable group={$PaymentsInterface.recipient.id} bind:groupSelectedValue={$PaymentsInterface.profile.id}>
-									<div class="d-flex gap-2 align-items-center">
-										<SvgIcon coinCode={profile.toCoinCode} showCoinCode={false} size={30} />
-										<div class="overflow-h">
-											<span class="db fs70 lh-1 text-muted">
-												{profile.toCoinCode} Wallet
-												{#if profile.preferredNetwork}({profile.preferredNetwork} network){/if}
-											</span>
-											<span class="db fs110 lh-1 mb-1 text-break">{profile.name}</span>
-											<span class="db fs85 lh-1 nowrap">{profile.toAddress}</span>
+						{#if $PaymentsInterface.recipient.data && Array.isArray($PaymentsInterface.recipient.data.recipients)}
+							<TicketsGroup required group={$PaymentsInterface.recipient.id} bind:value={$PaymentsInterface.profile.id} className="d-flex flex-column gap-2 ns">
+								{#each $PaymentsInterface.recipient.data.recipients[0].profiles as profile}
+									<Ticket value={profile.id} selectable group={$PaymentsInterface.recipient.id} bind:groupSelectedValue={$PaymentsInterface.profile.id}>
+										<div class="d-flex gap-2 align-items-center">
+											<SvgIcon coinCode={profile.toCoinCode} showCoinCode={false} size={30} />
+											<div class="overflow-h">
+												<span class="db fs70 lh-1 text-muted">
+													{profile.toCoinCode} Wallet
+													{#if profile.preferredNetwork}({profile.preferredNetwork} network){/if}
+												</span>
+												<span class="db fs110 lh-1 mb-1 text-break">{profile.name}</span>
+												<span class="db fs85 lh-1 nowrap">{profile.toAddress}</span>
+											</div>
+											<div class="d-flex ms-auto align-items-center gap-1">
+												<span data-tip="Edit Profile" class="c-p" on:click|preventDefault|stopPropagation={() => payments.wizardEditProfile(profile)}>
+													<SvgIcon icon="pencil-square-o" size={18} />
+												</span>
+												<span data-tip="Remove Profile" class="c-p" on:click|preventDefault|stopPropagation={() => payments.wizardRemoveProfile(profile)}>
+													<SvgIcon icon="trash-o" size={18} className="text-danger" />
+												</span>
+											</div>
 										</div>
-										<div class="d-flex ms-auto align-items-center gap-1">
-											<span data-tip="Edit Profile" class="c-p" on:click|preventDefault|stopPropagation={() => payments.wizardEditProfile(profile)}>
-												<SvgIcon icon="pencil-square-o" size={18} />
-											</span>
-											<span data-tip="Remove Profile" class="c-p" on:click|preventDefault|stopPropagation={() => payments.wizardRemoveProfile(profile)}>
-												<SvgIcon icon="trash-o" size={18} className="text-danger" />
-											</span>
+									</Ticket>
+								{/each}
+								<!-- BANK PROFILE -->
+								{#if $PaymentsInterface.recipient.data.recipients[0].bankAccountNum}
+									<Ticket
+										value={$PaymentsInterface.recipient.data.recipients[0].bankAccountNum}
+										selectable
+										disabled
+										group={$PaymentsInterface.recipient.id}
+										bind:groupSelectedValue={$PaymentsInterface.profile.id}>
+										<div class="d-flex gap-2 align-items-center">
+											<div class="acc_i_c br-100 d-flex align-items-center justify-content-center" style="width:35px; height:35px;">
+												<SvgIcon icon="app/bank" size={16} />
+											</div>
+											<div class="overflow-h">
+												<span class="db fs70 lh-1 text-muted">
+													Bank Account
+													{#if $PaymentsInterface.recipient.data.recipients[0].bankCurrency}({$PaymentsInterface.recipient.data.recipients[0].bankCurrency}){/if}
+												</span>
+												<span class="db fs110 lh-1 mb-1 text-break">{$PaymentsInterface.recipient.data.recipients[0].bankAccountNum}</span>
+												<span class="db fs85 lh-1 nowrap"
+													>{$PaymentsInterface.recipient.data.recipients[0].bankFirstName} {$PaymentsInterface.recipient.data.recipients[0].bankLastName}</span>
+											</div>
+											<div class="d-flex ms-auto align-items-center">
+												<span
+													data-tip="Edit Bank Information"
+													class="c-p"
+													on:click|preventDefault|stopPropagation={() => payments.recipientEdit($PaymentsInterface.recipient.id, true)}>
+													<SvgIcon icon="pencil-square-o" size={18} />
+												</span>
+												<span
+													data-tip="Remove Profile"
+													class="c-p"
+													on:click|preventDefault|stopPropagation={() => payments.wizardRemoveBank($PaymentsInterface.recipient.data.recipients[0])}>
+													<SvgIcon icon="trash-o" size={18} className="text-danger" />
+												</span>
+											</div>
 										</div>
-									</div>
-								</Ticket>
-							{/each}
-							<!-- BANK PROFILE -->
-							{#if $PaymentsInterface.recipient.data.recipients[0].bankAccountNum}
-								<Ticket
-									value={$PaymentsInterface.recipient.data.recipients[0].bankAccountNum}
-									selectable
-									disabled
-									group={$PaymentsInterface.recipient.id}
-									bind:groupSelectedValue={$PaymentsInterface.profile.id}>
-									<div class="d-flex gap-2 align-items-center">
-										<div class="acc_i_c br-100 d-flex align-items-center justify-content-center" style="width:35px; height:35px;">
-											<SvgIcon icon="app/bank" size={16} />
-										</div>
-										<div class="overflow-h">
-											<span class="db fs70 lh-1 text-muted">
-												Bank Account
-												{#if $PaymentsInterface.recipient.data.recipients[0].bankCurrency}({$PaymentsInterface.recipient.data.recipients[0].bankCurrency}){/if}
-											</span>
-											<span class="db fs110 lh-1 mb-1 text-break">{$PaymentsInterface.recipient.data.recipients[0].bankAccountNum}</span>
-											<span class="db fs85 lh-1 nowrap"
-												>{$PaymentsInterface.recipient.data.recipients[0].bankFirstName} {$PaymentsInterface.recipient.data.recipients[0].bankLastName}</span>
-										</div>
-										<div class="d-flex ms-auto align-items-center">
-											<span
-												data-tip="Edit Bank Information"
-												class="c-p"
-												on:click|preventDefault|stopPropagation={() => payments.recipientEdit($PaymentsInterface.recipient.id, true)}>
-												<SvgIcon icon="pencil-square-o" size={18} />
-											</span>
-											<span
-												data-tip="Remove Profile"
-												class="c-p"
-												on:click|preventDefault|stopPropagation={() => payments.wizardRemoveBank($PaymentsInterface.recipient.data.recipients[0])}>
-												<SvgIcon icon="trash-o" size={18} className="text-danger" />
-											</span>
-										</div>
-									</div>
-								</Ticket>
-							{/if}
-						</TicketsGroup>
+									</Ticket>
+								{/if}
+							</TicketsGroup>
+						{/if}
 					{/if}
 					{#if !$PaymentsInterface.ui.newProfile && !$PaymentsInterface.ui.editProfile}
 						<Button
