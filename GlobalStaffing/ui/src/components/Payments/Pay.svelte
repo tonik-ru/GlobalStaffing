@@ -13,6 +13,7 @@
 	import BankInformation from './BankInformation.svelte';
 	import { Recipient } from '../Invoices/services';
 	import Data from '../../services/utilities/data';
+	import { isProduction, isSafe } from '../../services/utilities/general';
 
 	export let PaymentsInterface: any = [];
 	export let payments: any = [];
@@ -165,7 +166,7 @@
 					{/if}
 
 					{#if $PaymentsInterface.ui.newRecipientBank || $PaymentsInterface.ui.editRecipientBank}
-						<BankInformation bind:PaymentsInterface={$PaymentsInterface} bind:NewRecipient={$NewRecipient} />
+						<BankInformation bind:PaymentsInterface={$PaymentsInterface} bind:NewRecipient={$NewRecipient} bind:payments />
 					{/if}
 
 					{#if !$PaymentsInterface.ui.editRecipientBank}
@@ -263,13 +264,15 @@
 										className="mb-2"
 										items={[
 											{ text: 'Crypto Wallet', value: 1 },
-											{ text: 'Wire Transfer', value: 5, disabled: true },
-											{ text: 'Bitpay', value: 4, disabled: true },
+											{ text: 'Wire Transfer', value: 5, disabled: isProduction },
+											{ text: 'Bitpay', value: 4, disabled: isProduction },
 										]}
-										bind:selectedValue={$NewProfile.type} />
+										bind:selectedValue={$NewProfile.type}
+										on:select={() => payments.initCreateNewDestination()} />
 								</div>
 							{/if}
 
+							<!-- CRYPTO WALLET -->
 							{#if $NewProfile.type === 1}
 								<div class="col-12">
 									<ToggleButton
@@ -306,13 +309,57 @@
 										<Input label="Name" bind:value={$NewProfile.name} />
 									</div>
 								{/if}
+							{/if}
 
-								{#if !$PaymentsInterface.ui.ignoreRecipient}
-									<SectionReveal text="Advanced Options" size="lg" className="mt-3" bind:reveal={$PaymentsInterface.ui.newProfileAdvanced}>
-										<div class="row g-3">
+							<!-- WIRE TRANSFER -->
+							{#if $NewProfile.type == 5}
+								{#if isSafe(() => $PaymentsInterface.recipient.data.recipients[0].bankAccountNum)}
+									<div class="col-12">
+										<Label text="Recipient's bank information" />
+										<span class="db t-6">{$PaymentsInterface.recipient.data.recipients[0].bankFirstName} {$PaymentsInterface.recipient.data.recipients[0].bankLastName}</span>
+										<span class="db t-6 fs90 lh-sm">Account Number: {$PaymentsInterface.recipient.data.recipients[0].bankAccountNum}</span>
+										<span class="db fs85 lh-sm">Routing: {$PaymentsInterface.recipient.data.recipients[0].bankRoutingNum}</span>
+										<span class="db fs85 lh-sm">BIC/Swift: {$PaymentsInterface.recipient.data.recipients[0].bankSwiftBic}</span>
+										<span class="db fs85 lh-sm">Currency: {$PaymentsInterface.recipient.data.recipients[0].bankCurrency}</span>
+										<span class="db fs85 lh-sm">Country: {$PaymentsInterface.recipient.data.recipients[0].bankCountry}</span>
+										<Link
+											text="Edit Bank Information"
+											className="mt-2 dib"
+											iconSize={16}
+											icon="pencil-square-o"
+											onClick={() => payments.recipientEdit($PaymentsInterface.recipient.id, true)} />
+									</div>
+								{:else}
+									<BankInformation bind:PaymentsInterface={$PaymentsInterface} bind:NewRecipient={$NewRecipient} bind:payments />
+								{/if}
+
+								<div class="col-12">
+									<Input label="Name" bind:value={$NewProfile.name} />
+								</div>
+
+								<div class="col-12">
+									<Dropdown label="Coin" items={[{ text: 'USDC', value: 'USDC' }]} bind:selectedValue={$NewProfile.toCoinCode} />
+								</div>
+							{/if}
+
+							{#if !$PaymentsInterface.ui.ignoreRecipient}
+								<SectionReveal text="Advanced Options" size="lg" className="mt-3" bind:reveal={$PaymentsInterface.ui.newProfileAdvanced}>
+									<div class="row g-3">
+										<div class="col-12">
+											<Input label="Description" bind:value={$NewProfile.description} />
+										</div>
+										{#if $NewProfile.type == 5}
 											<div class="col-12">
-												<Input label="Description" bind:value={$NewProfile.description} />
+												<Label text="API Connector" className="m0" />
+												<span class="db lh-1 fs80 text-muted mb-2">Wire transfer will be sent through selected API Connector</span>
+												<Dropdown
+													items={$PaymentsInterface.objects.apps.filter((i) => i.exchangeID == 3 && !i.bankID)}
+													itemsConstructor="text:name,value:id"
+													bind:selectedValue={$PaymentsInterface.objects.withdrawAppID} />
 											</div>
+										{/if}
+
+										{#if $NewProfile.type == 1}
 											<div class="col-12">
 												<Label text="Limit" />
 												<div class="d-flex flex-row gap-1">
@@ -332,18 +379,19 @@
 													{/if}
 												</div>
 											</div>
+										{/if}
+										<div class="col-12">
+											<Dropdown
+												label="Anonymous"
+												items={[
+													{ text: 'Off', value: 0 },
+													{ text: 'Exchange', value: 1 },
+													{ text: 'Monero', value: 2 },
+												]}
+												bind:selectedValue={$NewProfile.Anonymous} />
+										</div>
 
-											<div class="col-12">
-												<Dropdown
-													label="Anonymous"
-													items={[
-														{ text: 'Off', value: 0 },
-														{ text: 'Exchange', value: 1 },
-														{ text: 'Monero', value: 2 },
-													]}
-													bind:selectedValue={$NewProfile.Anonymous} />
-											</div>
-
+										{#if $NewProfile.type == 1}
 											<div class="col-6">
 												<Label text="Split Transfers" />
 												<Input bind:value={$NewProfile.exchangeSplit} />
@@ -352,35 +400,9 @@
 												<Label text="Split Delay (seconds)" />
 												<Input bind:value={$NewProfile.exchangeDelay} />
 											</div>
-										</div>
-									</SectionReveal>
-								{/if}
-							{:else if $NewProfile.type == 5}
-								{#if $PaymentsInterface.recipient.data && $PaymentsInterface.recipient.data.recipients.length && $PaymentsInterface.recipient.data.recipients[0].bankAccountNum}
-									<div class="col-12">
-										<Label text="Recipient's bank information" />
-										<span class="db t-6">{$PaymentsInterface.recipient.data.recipients[0].bankFirstName} {$PaymentsInterface.recipient.data.recipients[0].bankLastName}</span>
-										<span class="db t-6 fs90 lh-sm">Account Number: {$PaymentsInterface.recipient.data.recipients[0].bankAccountNum}</span>
-										<span class="db fs85 lh-sm">Routing: {$PaymentsInterface.recipient.data.recipients[0].bankRoutingNum}</span>
-										<span class="db fs85 lh-sm">BIC/Swift: {$PaymentsInterface.recipient.data.recipients[0].bankSwiftBic}</span>
-										<span class="db fs85 lh-sm">Currency: {$PaymentsInterface.recipient.data.recipients[0].bankCurrency}</span>
-										<span class="db fs85 lh-sm">Country: {$PaymentsInterface.recipient.data.recipients[0].bankCountry}</span>
-										<Link
-											text="Edit Bank Information"
-											className="mt-2 dib"
-											iconSize={16}
-											icon="pencil-square-o"
-											onClick={() => payments.recipientEdit($PaymentsInterface.recipient.id, true)} />
+										{/if}
 									</div>
-								{:else}
-									<BankInformation bind:PaymentsInterface={$PaymentsInterface} bind:NewRecipient={$NewRecipient} />
-								{/if}
-
-								{#if $PaymentsInterface.ui.editRecipientBank}
-									<SectionReveal text="Advanced Options" size="lg" className="mt-3">
-										<Dropdown items={$PaymentsInterface.objects.apps} bind:selectedValue={$PaymentsInterface.objects.withdrawAppID} />
-									</SectionReveal>
-								{/if}
+								</SectionReveal>
 							{/if}
 						</div>
 					{:else if $PaymentsInterface.ui.selectDestination}
@@ -415,7 +437,7 @@
 									<Ticket
 										value={$PaymentsInterface.recipient.data.recipients[0].bankAccountNum}
 										selectable
-										disabled
+										disabled={isProduction}
 										group={$PaymentsInterface.recipient.id}
 										bind:groupSelectedValue={$PaymentsInterface.profile.id}>
 										<div class="d-flex gap-2 align-items-center">

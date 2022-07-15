@@ -266,8 +266,10 @@
 		if (!modalBox) return;
 		clearTimeout(mTmr);
 		mTmr = setTimeout(() => {
-			modalWidth = modalBox.offsetWidth;
-			modalHeight = modalBox.offsetHeight;
+			if (modalBox) {
+				modalWidth = modalBox.offsetWidth;
+				modalHeight = modalBox.offsetHeight;
+			}
 			setTopPosition = window.scrollY;
 		}, 50);
 	};

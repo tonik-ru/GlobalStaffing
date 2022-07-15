@@ -5,11 +5,16 @@
 
 	export let PaymentsInterface;
 	export let NewRecipient;
+	export let payments;
 </script>
 
 <div class="d-flex flex-row justify-content-between align-items-center gap-1 mt-4">
 	<span class="db fs100 t-6">Banking Information</span>
-	<Button text="Remove Bank Information" kind="danger round" size="xs" icon="trash-o" onClick={() => (PaymentsInterface.ui.newRecipientBank = false)} />
+	{#if !PaymentsInterface.ui.editRecipientBank}
+		<Button text="Remove Bank Information" kind="danger round" size="xs" icon="trash-o" onClick={() => (PaymentsInterface.ui.newRecipientBank = false)} />
+	{:else}
+		<Button text="Clear all" kind="default round" size="xs" onClick={() => payments.clearRecipientBankFields()} />
+	{/if}
 </div>
 <div class="row g-3 mt-1 mb-1">
 	<div class="col-12">

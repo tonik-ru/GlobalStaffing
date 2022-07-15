@@ -123,8 +123,30 @@ export const removeItemFromArray = (array, item) => {
 	return array.filter((f) => f !== item);
 };
 
-export const sortArray = (array, value) => {
-    return array.sort(function(x,y){ return x == value ? -1 : y == value ? 1 : 0; });
+export const sortArray = (array, value: any, key?) => {
+    debugger
+    if (value === true) {
+        return array.sort();
+    } else if (value === false) {
+        return array.sort((a, b) => {
+            if (a > b) {
+                return -1;
+            }
+            if (a < b)
+                return 1;
+            return 0;
+        });
+    } else if (!key) {
+        return array.sort(function (x, y) { return x == value ? -1 : y == value ? 1 : 0; });
+    } else if (key) {
+        return array.sort((a, b) => {
+            if (a[key] == value)
+                return -1;
+            if (a[key] != value)
+                return 1;
+            return 0;
+        });
+    }
 } 
 
 export const fastCompare = (a, b) => {
@@ -403,4 +425,15 @@ function base64toBlob(base64Data, contentType) {
 		byteArrays[sliceIndex] = new Uint8Array(bytes);
 	}
 	return new Blob(byteArrays, { type: contentType });
+}
+
+// $$ method checks if syntax is safe (not undefined and undefined of xx)
+// with this you can skip optional parameters checks in if statements, example:
+// instead of "if (obj && obj.data && obj.data.array)" you call "if ($$(()=>obj.data.array))"
+export const isSafe = (syntax: any) => {
+    try {
+        return syntax();
+  } catch (e) {
+        return false;
+  }
 }

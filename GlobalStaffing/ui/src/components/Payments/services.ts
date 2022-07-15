@@ -2,7 +2,7 @@ import { writable, get } from 'svelte/store';
 import fetch, { refreshToken } from '../../services/utilities/fetch';
 import clone from 'just-clone';
 import { MultiUpdateStore, UpdateStore, accounts, accountsIncludingSub, publicTokens, accountLocale } from '../../services/utilities/stores';
-import { loadScript } from '../../services/utilities/general';
+import { loadScript,isSafe, sortArray } from '../../services/utilities/general';
 import { FormatString, round } from '../../services/utilities/format';
 import { getAccounts} from '../Dashboard/services'
 import { Accounts } from '../Accounts/services'
@@ -891,6 +891,23 @@ export class Payments {
         return res;
     }
 
+    wizardGetApps = async () => {
+        let genericWire = await this.createWyreUser();
+        let _Accounts = new Accounts;
+        let apps = await _Accounts.getApps();
+        if (!apps) return;
+        // if (genericWire && genericWire.id) {
+        //     apps = sortArray(apps,genericWire.id,"id")
+        // }
+        multiUpdateStore.store = PaymentsInterface;
+        multiUpdateStore.set = [
+            {object: "objects.apps", value: apps},
+            genericWire && genericWire.id ? {object: "objects.withdrawAppID", value: genericWire.id} : null,
+        ];
+        multiUpdateStore.update();
+        return apps;
+    }
+
     recipientEdit = async (id, bank = false) => {
         let apps = undefined;
         if (bank) {
@@ -898,10 +915,7 @@ export class Payments {
             updateStore.store = NewRecipient;
             updateStore.value = recipient
             updateStore.update();
-            let genericWire = await this.createWyreUser();
-            let _Accounts = new Accounts;
-            apps = await _Accounts.getApps();
-            console.log(apps);
+            apps = await this.wizardGetApps();            
         }
         if (!bank || (bank && apps)) {
             multiUpdateStore.store = PaymentsInterface;
@@ -1180,6 +1194,30 @@ export class Payments {
         return res
     }
 
+    initCreateNewDestination = async () => {
+        const _NewProfile = get(NewProfile);
+        const _Recipient = get(PaymentsInterface);
+
+        // WIRE TRANSFER
+        if (_NewProfile.type == 5) { 
+
+            await this.wizardGetApps();
+
+            if (isSafe(() => _Recipient.recipient.data.recipients[0])) {
+                let fn = _Recipient.recipient.data.recipients[0].bankFirstName;
+                let ln = _Recipient.recipient.data.recipients[0].bankLastName;
+                if (!_NewProfile.name && fn) {
+                    _NewProfile.name = fn + " " + ln;
+                }
+            }
+        }
+
+        updateStore.store = NewProfile;
+        updateStore.value = _NewProfile;
+        updateStore.update();
+
+    }
+
     availableNetworks = async (coinCode) => {
         if (!coinCode) return;
         const response = await fetch.POSTJSON("availableNetworks", { coinCode });
@@ -1203,5 +1241,27 @@ export class Payments {
     onCloseWizard = async () => {
         let _Transactions = new Transactions
         await _Transactions.dashboardRecentTransactions();
+    }
+
+    clearRecipientBankFields = async () => {
+        let _NewRecipient = clone(NewRecipient);
+
+        if (!isSafe(()=> _NewRecipient)) return;
+
+        let passRecipient = _NewRecipient;
+        passRecipient["bankCompanyType"] = 0;
+        passRecipient["bankAccountType"] = 0;
+        passRecipient["bankCurrency"] = "";
+        passRecipient["bankFirstName"] = "";
+        passRecipient["bankLastName"] = "";
+        passRecipient["bankAccountNum"] = "";
+        passRecipient["bankRoutingNum"] = "";
+        passRecipient["bankSwiftBic"] = "";
+        passRecipient["bankCountry"] = "";
+
+        updateStore.store = NewRecipient;
+        updateStore.value = passRecipient;
+        updateStore.update();
+
     }
 }

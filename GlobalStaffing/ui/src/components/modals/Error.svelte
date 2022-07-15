@@ -17,7 +17,7 @@
 	let replaceTitleWithText = false;
 
 	//let multiSEData = undefined;
-	if (data && data.length > 0 && data[0].ID) {
+	if (data && Array.isArray(data) && data.length && data[0] && data[0].ID) {
 		if (data[0].ID == 'info') {
 			// info error type doesn't show a error box to user, instead it's used by code to handle it uniquely
 			open = false;

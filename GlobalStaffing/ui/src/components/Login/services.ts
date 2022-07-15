@@ -600,15 +600,16 @@ export class Login {
 
             LoginInterface.update((value) => (value = _LoginInterface));
         } else {
-            _LoginInterface.objects.error = await res.json();
-
-            // handle password reset code sent to user // else show error normally
-            if (_LoginInterface.states.reset) {
-                modal.modalType = 'Success';
-                modal.modalOpen = true;
-                modal.modalTitle = 'Password Reset Code Sent';
-                modal.modalText = 'If you have entered a valid email address, check your inbox for a reset code link.';
-                modal.create();
+            let err = _LoginInterface.objects.error = await res.json();
+            if (err && err.errors && Array.isArray(err.errors) && err.errors[0] && err.errors[0].ID === "info") {
+                // handle password reset code sent to user // else show error normally
+                if (_LoginInterface.states.reset) {
+                    modal.modalProps = { message: true};
+                    modal.modalOpen = true;
+                    modal.modalTitle = 'Password Reset Code Sent';
+                    modal.modalHTML = 'If you have entered a <b>valid email address</b>, check your inbox for a reset code link.';
+                    modal.create();
+                }
             }
 
             LoginInterface.update((value) => (value = _LoginInterface));
