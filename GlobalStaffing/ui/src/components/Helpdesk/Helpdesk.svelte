@@ -370,7 +370,7 @@
 					</div>
 				</Modal>
 			{/if}
-			{#if !$HelpdeskInterface.states.zammadPopup && !isModal}
+			{#if !$HelpdeskInterface.states.zammadPopup && !isModal && $HelpdeskInterface.states.newTicket}
 				<Modal
 					bind:open={$HelpdeskInterface.states.newTicket}
 					actionText="Submit a ticket"
