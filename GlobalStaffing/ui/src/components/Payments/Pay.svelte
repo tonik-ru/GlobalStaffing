@@ -1,8 +1,8 @@
 <script type="ts">
 	import _ from '../../services/utilities/languages';
 	import { onMount } from 'svelte';
-	import { SvgIcon, Toggle, Link, ToggleButton, Input, Dropdown, SectionReveal, Label, Phone, Tip, Button, ModalHandler, Ticket, TicketsGroup, RegexMatch } from '../../services/elements';
-	import Format, { FormatString } from '../../services/utilities/format';
+	import { SvgIcon, Link, ToggleButton, Input, Dropdown, SectionReveal, Label, Phone, Button, Ticket, TicketsGroup, RegexMatch } from '../../services/elements';
+	import { FormatString } from '../../services/utilities/format';
 	import AmountScreen from './AmountScreen.svelte';
 	import Estimates from './Estimates.svelte';
 	import { NewRecipient, NewProfile } from './services';
@@ -11,17 +11,12 @@
 	import ToggleSwitch from '../elements/ToggleSwitch.svelte';
 	import { publicTokens } from '../../services/utilities/stores';
 	import BankInformation from './BankInformation.svelte';
-	import { Recipient } from '../Invoices/services';
-	import Data from '../../services/utilities/data';
 	import { isProduction, isSafe } from '../../services/utilities/general';
 
-	export let PaymentsInterface: any = [];
-	export let payments: any = [];
+	export let PaymentsInterface: any = [],
+		payments: any = [];
 
-	let revealAdvanced = false;
-
-	let countries;
-	let states;
+	let countries, states;
 
 	onMount(async () => {
 		countries = await getCountries();

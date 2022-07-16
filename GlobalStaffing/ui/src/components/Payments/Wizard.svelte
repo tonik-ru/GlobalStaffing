@@ -1,9 +1,7 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { SvgIcon, Modal, ToggleButton, Input, Dropdown, SectionReveal, Steps, Step, Tip, Button, ModalHandler, Label, AuthCheck } from '../../services/elements';
-	import { accountInformation, publicTokens } from '../../services/utilities/stores';
+	import { SvgIcon, Modal, ToggleButton, Button, ModalHandler, AuthCheck } from '../../services/elements';
 	import { Payments, PaymentsInterface } from './services';
-	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { fly } from 'svelte/transition';
 	import Transfer from './Transfer.svelte';
 	import Pay from './Pay.svelte';
