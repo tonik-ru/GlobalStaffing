@@ -56,6 +56,7 @@
 		mobileColumnsIndex = mobileColumnsIndex.split(',');
 	}
 	if (sortableColumnsIndex && sortableColumnsIndex.indexOf(',') > -1) {
+		// for using this sortable noApiSorting must be set to true
 		sortableColumnsIndex = sortableColumnsIndex.split(',');
 	}
 	if (filterColumns && filterColumns.indexOf(',') > -1) {
@@ -777,6 +778,29 @@
 	:global(.isTable .g-r .action) {
 		padding: 0 5px;
 		vertical-align: middle;
+	}
+
+	:global(.grid_regular div .gsContextMenu, div.action .gsContextMenu) {
+		width: 40px;
+		height: 30px;
+		background: none;
+		border-radius: 5px;
+		margin-left: 5px;
+	}
+	:global(.grid_regular div .gsContextMenu:hover, div.action .gsContextMenu:hover, .grid_regular .gsContextMenu.active, div.action .gsContextMenu.active) {
+		background: var(--menu-button-bg);
+	}
+	:global(.grid_regular div .gsContextMenu:before, div.action .gsContextMenu:before) {
+		width: 40px;
+		height: 30px;
+	}
+	:global(.grid_regular div .gsContextMenu:after, div.action .gsContextMenu:after) {
+		width: 40px;
+		height: 30px;
+	}
+	:global(.grid_regular div .gs_cmw) {
+		text-align: left;
+		width: 180px;
 	}
 
 	@media (min-width: 768px) {
