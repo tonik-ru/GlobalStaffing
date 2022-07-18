@@ -271,7 +271,7 @@ Public Class restTickets
                                         .BoardID = ticket.boardID,
                                         .TaskID = ticket.taskID,
                                         .StatusID = If(ticket.isClosed, 4, 1),
-                                        .PriorityID = ticket.prioirtyID, ' 3 medium 1-5 (1 is critical)
+                                        .PriorityID = ticket.priorityID, ' 3 medium 1-5 (1 is critical)
                                         .ProjectID = sceProjectID,
                                         .SourceID = 1,
                                         .Attachments = ticket.attachments.Select(Function(x) New sceAttachment With {.id = x.id,
