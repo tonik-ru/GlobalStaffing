@@ -8,7 +8,7 @@ Imports GlobalStaffingCrypto
 Public Class CommissionHandler
     Inherits CommonHandlerBase
 
-    Private Shared _EthReplenishment As EthReplenishment
+    'Private Shared _EthReplenishment As EthReplenishment
     Private Shared _MasterAccount As GlobalStaffing.Account
     Private Shared _MasterCustomer As GlobalStaffing.Customer
 
@@ -99,19 +99,22 @@ Public Class CommissionHandler
         End Try
     End Function
 
-    Public ReadOnly Property EthReplenishment As EthReplenishment
-        Get
-            If _EthReplenishment Is Nothing Then
-                _EthReplenishment = New EthReplenishment
-                _EthReplenishment.AmountFiat = ConfigurationManager.AppSettings.Item("EthReplenishmentAmount")
-                _EthReplenishment.LowLimit = ConfigurationManager.AppSettings.Item("EthReplenishmentLowLimit")
-                _EthReplenishment.FromAddress = ConfigurationManager.AppSettings.Item("EthReplenishmentFromAddress")
-                _EthReplenishment.PrivateKey = ConfigurationManager.AppSettings.Item("EthReplenishmentPrivateKey")
-            End If
+    'Public ReadOnly Property EthReplenishment As EthReplenishment
+    '    Get
+    '        If _EthReplenishment Is Nothing Then
+    '            _EthReplenishment = New EthReplenishment
+    '            _EthReplenishment.AmountFiat = ConfigurationManager.AppSettings.Item("EthReplenishmentAmount")
+    '            _EthReplenishment.LowLimit = ConfigurationManager.AppSettings.Item("EthReplenishmentLowLimit")
+    '            _EthReplenishment.FromAddress = ConfigurationManager.AppSettings.Item("EthReplenishmentFromAddress")
+    '            _EthReplenishment.PrivateKey = ConfigurationManager.AppSettings.Item("EthReplenishmentPrivateKey")
+    '        End If
 
-            Return _EthReplenishment
-        End Get
-    End Property
+    '        Return _EthReplenishment
+    '    End Get
+    'End Property
+
+    Public ReadOnly Property EthReplenishment As ReplenishmentConfig = New ReplenishmentConfig With {.ReplenishmentType = eReplenishmentType.Regular}
+
     Public Async Function MasterAccount() As Task(Of GlobalStaffing.Account)
         If _MasterAccount Is Nothing Then
             Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 0), New SqlParameter("@masterOnly", 1)}).ConfigureAwait(False)

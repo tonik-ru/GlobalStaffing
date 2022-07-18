@@ -8,7 +8,7 @@ namespace Tron.Api.Model
 {
     public class BlockTransactions
     {
-        public int BlockHeight { get; set; }
+        public ulong BlockHeight { get; set; }
         public DateTime Timestamp { get; set; }
         public List<TxLogInfo> Transactions { get; set; }
     }

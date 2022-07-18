@@ -8,7 +8,7 @@ namespace Tron.Api.Model
 {
     public class BlockLoadedEventArgs : EventArgs
     {
-        public int BlockNumber { get; set; }
+        public ulong BlockNumber { get; set; }
         public DateTime BlockTimestamp { get; set; }
     }
 }

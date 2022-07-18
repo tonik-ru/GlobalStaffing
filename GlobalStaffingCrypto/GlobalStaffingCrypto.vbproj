@@ -95,6 +95,9 @@
     <Reference Include="NBitcoin, Version=6.0.18.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\NBitcoin.6.0.18\lib\netstandard2.0\NBitcoin.dll</HintPath>
     </Reference>
+    <Reference Include="NBitcoin.Altcoins, Version=3.0.8.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\NBitcoin.Altcoins.3.0.8\lib\net452\NBitcoin.Altcoins.dll</HintPath>
+    </Reference>
     <Reference Include="Nethereum.ABI, Version=4.0.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
       <HintPath>..\packages\Nethereum.ABI.4.0.5\lib\net461\Nethereum.ABI.dll</HintPath>
     </Reference>
@@ -216,13 +219,16 @@
     <Compile Include="ApiClientFactory.vb" />
     <Compile Include="bbEth.vb" />
     <Compile Include="Bitcoin.vb" />
+    <Compile Include="BlockchainAccess\Bitcoin\BitcoinAccessor.vb" />
     <Compile Include="BlockchainAccess\BlockchainAccessorFactory.vb" />
     <Compile Include="BlockchainAccess\BlockStateManager.vb" />
+    <Compile Include="BlockchainAccess\Litecoin\LitecoinAccessor.vb" />
     <Compile Include="BlockchainAccess\Model\ConfirmationStatus.vb" />
     <Compile Include="BlockchainAccess\Model\CustomerCryptoWalletInfo.vb" />
     <Compile Include="BlockchainAccess\Model\TransactionStatus.vb" />
     <Compile Include="BlockchainAccess\Stellar\ServerType.vb" />
     <Compile Include="BlockchainAccess\Stellar\StellarAccessor.vb" />
+    <Compile Include="BlockchainAccess\Tron\CachedItem.vb" />
     <Compile Include="BlockchainAccess\Tron\TronAccessor.vb" />
     <Compile Include="BlockchainAccess\Tron\TronTxLoader.vb" />
     <Compile Include="BlockchainAccess\Wyre\Model\WalletInfo.vb" />

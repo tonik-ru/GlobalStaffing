@@ -80,7 +80,7 @@ Namespace Core.CacheManager
             If Not forceReload Then
                 Dim obj = cache.Retrieve(key, False)
                 If obj IsNot Nothing Then
-                    Return CType(obj, T)
+                    Return ConvertCacheValue(Of T)(obj)
                 End If
             End If
 
@@ -108,7 +108,7 @@ Namespace Core.CacheManager
             If Not forceReload Then
                 Dim obj = cache.Retrieve(key, False)
                 If obj IsNot Nothing Then
-                    Return CType(obj, T)
+                    Return ConvertCacheValue(Of T)(obj)
                 End If
             End If
 
@@ -139,7 +139,7 @@ Namespace Core.CacheManager
                 System.Threading.Thread.Sleep(SLEEP_INTERVAL_MS)
                 Dim obj = cache.Retrieve(key, False)
                 If obj IsNot Nothing Then
-                    Return CType(obj, T)
+                    Return ConvertCacheValue(Of T)(obj)
                 End If
             Next
 
@@ -151,15 +151,23 @@ Namespace Core.CacheManager
         <Extension()>
         Public Function [Get](Of T)(cache As NamedCache, key As String) As T
             Dim x = cache.Get(key)
-            If TypeOf x Is Newtonsoft.Json.Linq.JObject Then
-                Dim jo = DirectCast(x, Newtonsoft.Json.Linq.JObject)
+            Return ConvertCacheValue(Of T)(x)
+        End Function
+
+        Private Function ConvertCacheValue(Of T)(value As Object) As T
+            If TypeOf value Is Newtonsoft.Json.Linq.JObject Then
+                Dim jo = DirectCast(value, Newtonsoft.Json.Linq.JObject)
+                Dim r = jo.ToObject(Of T)
+                Return r
+            ElseIf TypeOf value Is Newtonsoft.Json.Linq.JArray Then
+                Dim jo = DirectCast(value, Newtonsoft.Json.Linq.JArray)
                 Dim r = jo.ToObject(Of T)
                 Return r
             End If
             Try
-                Return CType(x, T)
+                Return CType(value, T)
             Catch ex As Exception
-                Throw New ApplicationException($"Failed to restore cached value: {x}", ex)
+                Throw New ApplicationException($"Failed to restore cached value: {value}", ex)
             End Try
         End Function
     End Module

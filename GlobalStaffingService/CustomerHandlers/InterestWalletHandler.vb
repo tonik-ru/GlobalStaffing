@@ -302,7 +302,7 @@ Public Class InterestWalletHandler
                     Await CancelTransactionWithError(T, A, W, T.coinCode & " coin not found").ConfigureAwait(False)
                     Return
                 End If
-                If coin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.isEthReplenishmentAvailable Then
+                If coin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.IsEthReplenishmentAvailable(coin) Then
                     Dim reserve As Decimal = 0
                     If coin.CoinCode.ToLower = "eth" Then
                         reserve = T.amount
@@ -697,7 +697,7 @@ Public Class InterestWalletHandler
                             Await CancelTransactionWithError(T, A, W, T.coinCode & " coin not found").ConfigureAwait(False)
                             Return
                         End If
-                        If coin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.isEthReplenishmentAvailable Then
+                        If coin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.IsEthReplenishmentAvailable(coin) Then
                             Dim reserve As Decimal = 0
                             If coin.CoinCode.ToLower = "eth" Then
                                 reserve = T.amount
@@ -719,6 +719,11 @@ Public Class InterestWalletHandler
                                 Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedFeeRate("fastestBTC"))
                                 gasSpeed = "Special" & T.id.ToString()
                                 GlobalStaffingCrypto.Crypto.RecommendedFeeRate(gasSpeed) = gasPrice
+                            Else
+                                Dim netFromCoin = coin
+                                Dim gasPrice = GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(netFromCoin)("fastest")
+                                gasSpeed = $"Special{T.id}"
+                                GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(netFromCoin)(gasSpeed) = gasPrice
                             End If
                         End If
                         'Dim z = Common.GetVaultStringAsync("u6MMGLpRavGkhKQBZsxFPCTQ4Uq4Cv1hET/RuOgv0+PN6EQKWUHf8/JzZlhpVAboFyjNZkjsRuinXCpK0vMeCSdsKKFjyGWay21Pks9Qkep8btSdyXIDfFXvAN4FNeGwipWgFmvxfj+RHXLlblvTw9pQGnimRih4gUc5XMlkv8L9su99dwwt5gwhVOXdmbmqIYrz9DTiuRbIF4VaD1A0ew==").GetAwaiter.GetResult
@@ -967,7 +972,7 @@ Public Class InterestWalletHandler
                     Await CancelTransactionWithError(T, A, W, T.coinCode & " coin not found").ConfigureAwait(False)
                     Return
                 End If
-                If coin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.isEthReplenishmentAvailable Then
+                If coin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.IsEthReplenishmentAvailable(coin) Then
                     Dim reserve As Decimal = 0
                     If coin.CoinCode.ToLower = "eth" Then
                         reserve = T.amount

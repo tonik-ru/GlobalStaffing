@@ -76,8 +76,6 @@
         investTypeID = Common.ConvertInteger(R("investTypeID"))
 
         bbWallet = Common.ConvertString(R("bbWallet"))
-        Provider = Common.ConvertInteger(R("providerId"))
-        ProviderData = Common.ConvertString(R("providerData"))
 
         Dim displayName As String = name
 

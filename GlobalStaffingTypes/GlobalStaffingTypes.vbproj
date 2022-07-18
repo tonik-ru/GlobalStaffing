@@ -136,6 +136,7 @@
     <Compile Include="eMerchantFeeRule.vb" />
     <Compile Include="Encryptor.vb" />
     <Compile Include="eNotificationType.vb" />
+    <Compile Include="eReplenishmentType.vb" />
     <Compile Include="eStatus.vb" />
     <Compile Include="EtherToken.vb" />
     <Compile Include="eTicketPlatform.vb" />

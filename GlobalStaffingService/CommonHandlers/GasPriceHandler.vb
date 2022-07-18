@@ -12,7 +12,10 @@ Public Class GasPriceHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Try
-            Await GlobalStaffing.CoinRates.RefreshRatesAsync.ConfigureAwait(False)
+            Dim _ratesService = GlobalStaffing.Biz.Services.ServiceFactory.GetRatesService()
+            Await _ratesService.RefreshRates().ConfigureAwait(False)
+
+            'Await GlobalStaffing.CoinRates.RefreshRatesAsync.ConfigureAwait(False)
 
             Await GlobalStaffing.GasMgr.RefreshGasPriceAsync().ConfigureAwait(False)
 

@@ -12,20 +12,21 @@ Public Class Crypto
     Protected Shared blockchainAccessors As Dictionary(Of String, IBlockchainAccess) = New Dictionary(Of String, IBlockchainAccess)()
 
     Shared Sub New()
+        SafeRegisterAccessor(CryptoCoin.NetworkTron, Function() BlockchainAccessorFactory.GetTronAccessor())
+        SafeRegisterAccessor(CryptoCoin.NetworkStellar, Function() BlockchainAccessorFactory.GetStellarAccessor())
+        SafeRegisterAccessor(CryptoCoin.NetworkWyre, Function() BlockchainAccessorFactory.GetWyreAccessor())
+        SafeRegisterAccessor(CryptoCoin.NetworkLtc, Function() BlockchainAccessorFactory.GetLitecoinAccessor())
+        'SafeRegisterAccessor(CryptoCoin.NetworkBtc, Function() BlockchainAccessorFactory.GetBitcoinAccessor())
+    End Sub
+
+    Private Shared Sub SafeRegisterAccessor(network As String, accessorFactory As Func(Of IBlockchainAccess))
         Try
-            blockchainAccessors.Add(CryptoCoin.NetworkTron, BlockchainAccessorFactory.GetTronAccessor())
-        Catch
-        End Try
-        Try
-            blockchainAccessors.Add(CryptoCoin.NetworkStellar, BlockchainAccessorFactory.GetStellarAccessor())
-        Catch
-        End Try
-        Try
-            Dim wa = BlockchainAccessorFactory.GetWyreAccessor()
-            If wa IsNot Nothing Then
-                blockchainAccessors.Add(CryptoCoin.NetworkWyre, wa)
+            Dim accessor = accessorFactory()
+            If accessor IsNot Nothing Then
+                blockchainAccessors.Add(network, accessor)
             End If
-        Catch
+        Catch ex As Exception
+
         End Try
     End Sub
 
@@ -221,7 +222,7 @@ Public Class Crypto
     Public Shared Async Function SendTransaction(coin As CryptoCoin, privateKey As String, TE As TransferEvent) As Task(Of TransferEvent)
         Dim accessor = ResolveChainAccessor(coin)
         If accessor IsNot Nothing Then
-            Return Await accessor.SendTransaction(coin, privateKey, TE).ConfigureAwait(False)
+            Return Await accessor.SendTransaction(privateKey, TE).ConfigureAwait(False)
         ElseIf coin.isBtcBlockchain Then
             Return Await Bitcoin.SendTransaction(TE).ConfigureAwait(False)
         ElseIf coin.isbbEthBlockchain Then
@@ -618,12 +619,21 @@ Public Class Crypto
         Return wallet
     End Function
 
+    'we have createWalletS, because Wyre creates addresses for all available networks
+    'and we take FirstOrDefault()
     Public Shared Async Function CreateWallet(coin As CryptoCoin, Optional name As String = Nothing) As Task(Of NewWallet)
-        Dim res = Await CreateWallets(coin, name).ConfigureAwait(False)
-        If res Is Nothing Then Return Nothing
-        Return res.FirstOrDefault()
+        Dim accessor = ResolveChainAccessor(coin)
+        If accessor IsNot Nothing Then
+            Dim res = Await CreateWallets(coin, name).ConfigureAwait(False)
+            If res Is Nothing Then Return Nothing
+            Return res.FirstOrDefault()
+        Else
+            Return CreateWallet(coin.CoinCode)
+        End If
     End Function
 
+    'we have createWalletS, because Wyre creates addresses for all available networks
+    'so we use it for Wyre, but it can work with any accessor
     Public Shared Async Function CreateWallets(coin As CryptoCoin, Optional name As String = Nothing) As Task(Of List(Of NewWallet))
         Dim accessor = ResolveChainAccessor(coin)
         If accessor IsNot Nothing Then

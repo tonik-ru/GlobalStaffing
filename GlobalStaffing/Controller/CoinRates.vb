@@ -1,11 +1,12 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net
 Imports System.Threading.Tasks
+Imports GlobalStaffing.Biz.Services.Rates
 Imports Soss.Client
 
 <Serializable>
 Public Class CoinRates
-
+    Private Shared _ratesService As IRatesService
     Private Shared Property CoinMarketCapApiKey As String
     Private Shared SyncObj As New Threading.SemaphoreSlim(1, 1)
     Private Shared sharedLock As New Object
@@ -17,6 +18,12 @@ Public Class CoinRates
     Shared Sub New()
         Dim reader As New AppSettingsReader()
         CoinMarketCapApiKey = reader.GetValue("CoinMarketCapApiKey", GetType(String))
+
+        _ratesService = Biz.Services.ServiceFactory.GetRatesService()
+    End Sub
+
+    Public Sub New()
+
     End Sub
 
     Public Overrides Function ToString() As String
@@ -74,7 +81,7 @@ Public Class CoinRates
         Return output
     End Function
 
-    Public Shared Function GetRateCoinMarketCap(FromCurrency As String, ToCurrency As String) As Decimal
+    Private Shared Function GetRateCoinMarketCap(FromCurrency As String, ToCurrency As String) As Decimal
         'Return GetRateCoinMarketCapAsync(FromCurrency, ToCurrency).GetAwaiter().GetResult()
         Dim output As Dictionary(Of String, CoinRates) = Nothing
 
@@ -221,6 +228,8 @@ Public Class CoinRates
     End Function
 
     Public Shared Async Function GetAmountFromFiatAsync(coinCode As String, fiatCode As String, fiatAmount As Decimal) As Task(Of Decimal)
+        Return Await _ratesService.GetAmountFromFiatAsync(coinCode, fiatCode, fiatAmount).ConfigureAwait(False)
+
         If coinCode.ToLower = "bbusdc" Then coinCode = "USDC"
         If coinCode.ToLower = "bbusdt" Then coinCode = "USDT"
         If coinCode.ToLower = "bbwatt" Then coinCode = "USDC"
@@ -236,6 +245,8 @@ Public Class CoinRates
     End Function
 
     Public Shared Async Function GetAmountFromCoinAsync(coinCode As String, fiatCode As String, Amount As Decimal) As Task(Of Decimal)
+        Return Await _ratesService.GetAmountFromCoinAsync(coinCode, fiatCode, Amount).ConfigureAwait(False)
+
         If Amount = 0 Then Return 0
 
         If coinCode.ToLower = "bbusdc" Then coinCode = "USDC"
@@ -255,6 +266,8 @@ Public Class CoinRates
     End Function
 
     Public Shared Async Function GetAmountFromCoinAsync(coinCode As String, fiatCode As String, Amount As Decimal, dt As Date) As Task(Of Decimal)
+        Return Await _ratesService.GetAmountFromCoinAsync(coinCode, fiatCode, Amount, dt).ConfigureAwait(False)
+
         If Amount = 0 Then Return 0
 
         If coinCode.ToLower = "bbusdc" Then coinCode = "USDC"
@@ -317,6 +330,8 @@ Public Class CoinRates
     End Function
 
     Public Shared Async Function ConvertAmountAsync(fromCoinCode As String, toCoinCode As String, fromAmount As Decimal) As Task(Of Decimal)
+        Return Await _ratesService.ConvertAmountAsync(fromCoinCode, toCoinCode, fromAmount).ConfigureAwait(False)
+
         If fromAmount = 0 Then Return 0
 
         If fromCoinCode.ToLower = "bbusdc" Then fromCoinCode = "USDC"
@@ -408,20 +423,31 @@ Public Class CoinRates
                     rate = GetRateCoinMarketCap("ETH", toCoinCode) / GetRateCoinMarketCap("ETH", fromCoinCode)
                     'rate = Await GetRateCoinMarketCapAsync("ETH", toCoinCode).ConfigureAwait(False) / Await GetRateCoinMarketCapAsync("ETH", fromCoinCode).ConfigureAwait(False)
                 End If
-            Case "trx"
+            Case "trx", "ltc"
                 rate = GetRateCoinMarketCap(fromCoinCode, toCoinCode) '1D / Await GetRateCoinMarketCapAsync(toCoinCode, fromCoinCode).ConfigureAwait(False)
         End Select
 
-        Select Case toCoinCode.ToLower
-            Case "btc" '1e8
-                Return Math.Floor(fromAmount * rate * 100000000D) / 100000000D
-            Case "eth" '1e18
-                Return Math.Floor(fromAmount * rate * 1000000000000000000D) / 1000000000000000000D
-            Case Else '1e2
-                Return Math.Floor(fromAmount * rate * 100D) / 100D
-        End Select
+        Dim decimals = Await GetCoinRoundingDecimals(toCoinCode).ConfigureAwait(False)
+        Return Math.Floor(fromAmount * rate * CDec(Math.Pow(10, decimals))) / CDec(Math.Pow(10, decimals))
+
+        'Select Case toCoinCode.ToLower
+        '    Case "btc" '1e8
+        '        Return Math.Floor(fromAmount * rate * 100000000D) / 100000000D
+        '    Case "eth" '1e18
+        '        Return Math.Floor(fromAmount * rate * 1000000000000000000D) / 1000000000000000000D
+        '    Case Else '1e2
+        '        Return Math.Floor(fromAmount * rate * 100D) / 100D
+        'End Select
     End Function
 
+    Private Shared Async Function GetCoinRoundingDecimals(coinCode As String) As Task(Of Integer)
+        If String.Compare(coinCode, "USDC", True) = 0 OrElse String.Compare(coinCode, "USDT", True) = 0 Then
+            Return 2
+        End If
 
+        Dim cs = Biz.Services.ServiceFactory.GetCoinService()
+        Dim toCoin = Await cs.GetByCodeAsync(coinCode).ConfigureAwait(False)
+        Return toCoin.Decimals
+    End Function
 
 End Class

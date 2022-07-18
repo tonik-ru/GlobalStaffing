@@ -66,7 +66,7 @@ namespace Tron.Api
             return bi.LongValue;
         }
 
-        public Task<TriggerContractResult> TransferTRC20(string ownerAddress, string contractAddress, string paramStr, int feeLimit)
+        public Task<TriggerContractResult> TransferTRC20(string ownerAddress, string contractAddress, string paramStr, ulong feeLimit)
         {
             //var paramStr = AbiUtils.Encode(new AbiParam("address", toAddress), new AbiParam("uint256", amount));
             var ccr = new CallContractRequest
@@ -100,14 +100,14 @@ namespace Tron.Api
             return ExecuteRequest<Transaction>(req, tx);
         }
 
-        public Task<GetTransactionInfoByBlockNumResult> GetTransactionInfoByBlockNum(int blockHeight)
+        public Task<GetTransactionInfoByBlockNumResult> GetTransactionInfoByBlockNum(ulong blockHeight)
         {
             var tx = new { num = blockHeight };
             var req = new RestRequest($"/wallet/gettransactioninfobyblocknum", Method.POST);
             return ExecuteRequest<GetTransactionInfoByBlockNumResult>(req, tx);
         }
 
-        public Task<BlockInfo> GetBlockByNum(int blockHeight)
+        public Task<BlockInfo> GetBlockByNum(ulong blockHeight)
         {
             var tx = new { num = blockHeight };
             var req = new RestRequest($"/wallet/getblockbynum", Method.POST);

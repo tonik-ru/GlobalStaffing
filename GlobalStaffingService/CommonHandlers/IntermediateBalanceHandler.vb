@@ -77,19 +77,20 @@ Public Class IntermediateBalanceHandler
         Next
     End Function
 
-    Public ReadOnly Property IntermediateReplenishment As EthReplenishment
-        Get
-            If _InterEthReplenishment Is Nothing Then
-                _InterEthReplenishment = New EthReplenishment
-                _InterEthReplenishment.AmountFiat = ConfigurationManager.AppSettings.Item("IntermediateReplenishmentAmount")
-                _InterEthReplenishment.LowLimit = ConfigurationManager.AppSettings.Item("IntermediateReplenishmentLowLimit")
-                _InterEthReplenishment.FromAddress = ConfigurationManager.AppSettings.Item("IntermediateReplenishmentFromAddress")
-                _InterEthReplenishment.PrivateKey = ConfigurationManager.AppSettings.Item("IntermediateReplenishmentPrivateKey")
-            End If
+    'Public ReadOnly Property IntermediateReplenishment As EthReplenishment
+    '    Get
+    '        If _InterEthReplenishment Is Nothing Then
+    '            _InterEthReplenishment = New EthReplenishment
+    '            _InterEthReplenishment.AmountFiat = ConfigurationManager.AppSettings.Item("IntermediateReplenishmentAmount")
+    '            _InterEthReplenishment.LowLimit = ConfigurationManager.AppSettings.Item("IntermediateReplenishmentLowLimit")
+    '            _InterEthReplenishment.FromAddress = ConfigurationManager.AppSettings.Item("IntermediateReplenishmentFromAddress")
+    '            _InterEthReplenishment.PrivateKey = ConfigurationManager.AppSettings.Item("IntermediateReplenishmentPrivateKey")
+    '        End If
 
-            Return _InterEthReplenishment
-        End Get
-    End Property
+    '        Return _InterEthReplenishment
+    '    End Get
+    'End Property
+    Public ReadOnly Property IntermediateReplenishment As ReplenishmentConfig = New ReplenishmentConfig With {.ReplenishmentType = eReplenishmentType.Intermediate}
 
     Private Async Function SendFunds(CN As SqlConnection, P As IntermediateProfile, Amount As Decimal, Coin As CryptoCoin) As Task
         'If ReservePools Is Nothing Then
@@ -98,6 +99,10 @@ Public Class IntermediateBalanceHandler
         'Dim PP = ReservePools.FirstOrDefault(Function(X) X.ID = 1)
         'Dim W As ReserveWallet = PP.Wallets.Where(Function(x) x.coinCode = Coin.CoinCode).OrderByDescending(Function(x) x.WalletBalance).FirstOrDefault()
         'If W IsNot Nothing Then
+        Dim repl = ReplenishmentHandler.GetReplenishment(Coin, eReplenishmentType.Intermediate)
+        If repl Is Nothing Then
+            Throw New ApplicationException($"{IntermediateReplenishment.ReplenishmentType} is not available for {Coin}")
+        End If
 
         Dim transferCoins As Decimal = Amount
         If Coin.CoinCode = "ETH" Then
@@ -111,10 +116,10 @@ Public Class IntermediateBalanceHandler
             End If
         End If
         If transferCoins > 0 Then
-            Debug.Print("From: " & If(Coin.isBtcBlockchain, P.entryWalletBTC, P.entryWallet) & " To: " & IntermediateReplenishment.FromAddress & " Amount:" & transferCoins)
-            Dim te = Await PendingTransactionHandler.SendAsync(CN, Nothing, 0, 0, 0, If(Coin.isBtcBlockchain, P.entryWalletBTC, P.entryWallet), If(Coin.isBtcBlockchain, P.privateKeyBTC, P.privateKey), Nothing, If(Coin.isBtcBlockchain, P.privateKeyIDBTC, P.privateKeyID), Nothing, IntermediateReplenishment.FromAddress, Coin, transferCoins * CDec(Math.Pow(10, Coin.Decimals)), Nothing, Nothing, False, False, "gasBack" & P.ID).ConfigureAwait(False)
+            Debug.Print("From: " & If(Coin.isBtcBlockchain, P.entryWalletBTC, P.entryWallet) & " To: " & repl.FromAddress & " Amount:" & transferCoins)
+            Dim te = Await PendingTransactionHandler.SendAsync(CN, Nothing, 0, 0, 0, If(Coin.isBtcBlockchain, P.entryWalletBTC, P.entryWallet), If(Coin.isBtcBlockchain, P.privateKeyBTC, P.privateKey), Nothing, If(Coin.isBtcBlockchain, P.privateKeyIDBTC, P.privateKeyID), Nothing, repl.FromAddress, Coin, transferCoins * CDec(Math.Pow(10, Coin.Decimals)), Nothing, Nothing, False, False, "gasBack" & P.ID).ConfigureAwait(False)
             If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
-                Logger.Log("IntermediateBalanceHandler.SendETHFunds", "Error in SendAsync From: " & If(Coin.isBtcBlockchain, P.entryWalletBTC, P.entryWallet) & " To: " & IntermediateReplenishment.FromAddress & " Amount:" & transferCoins & " " & te?.LastError.ToString())
+                Logger.Log("IntermediateBalanceHandler.SendETHFunds", "Error in SendAsync From: " & If(Coin.isBtcBlockchain, P.entryWalletBTC, P.entryWallet) & " To: " & repl.FromAddress & " Amount:" & transferCoins & " " & te?.LastError.ToString())
             End If
         End If
         'Else

@@ -1,4 +1,6 @@
 ﻿Option Strict On
+Imports GlobalStaffingCrypto.BlockchainAccess.Bitcoin
+Imports GlobalStaffingCrypto.BlockchainAccess.Litecoin
 Imports GlobalStaffingCrypto.BlockchainAccess.Wyre
 Imports GlobalStaffingCrypto.Services
 
@@ -33,6 +35,32 @@ Namespace BlockchainAccess
             Catch ex As Exception
                 Return Nothing
             End Try
+        End Function
+
+        Public Shared Function GetBitcoinAccessor() As BitcoinAccessor
+            Dim reader = New System.Configuration.AppSettingsReader()
+            Dim nodeUrl = CStr(reader.GetValue("BtcUrl", GetType(String))) ' "http://144.168.49.242:8333/"
+            Dim rpcUrl = CStr(reader.GetValue("BtcRpcUrl", GetType(String))) ' "http://144.168.49.242:8332/"
+            Dim rpcUsername = CStr(reader.GetValue("BtcRpcUsername", GetType(String))) ' "u1"
+            Dim rpcPassword = CStr(reader.GetValue("BtcRpcPassword", GetType(String))) ' "p1"
+            Dim insightUrl = CStr(reader.GetValue("InsightBtcUrl", GetType(String))) ' "http://66.216.18.211:3003/api/BTC/mainnet/"
+            Dim defaultFeeRate = CStr(reader.GetValue("BtcSelectFeeRate", GetType(String)))
+
+            Dim bitcoreClient = ApiClientFactory.GetBitcoreClientFromUrl(insightUrl)
+            Return New BitcoinAccessor(nodeUrl, rpcUrl, rpcUsername, rpcPassword, insightUrl, bitcoreClient, defaultFeeRate)
+        End Function
+
+        Public Shared Function GetLitecoinAccessor() As BitcoinAccessor
+            Dim reader = New System.Configuration.AppSettingsReader()
+            Dim nodeUrl = CStr(reader.GetValue("LtcUrl", GetType(String))) ' "http://144.168.49.242:8333/"
+            Dim rpcUrl = CStr(reader.GetValue("LtcRpcUrl", GetType(String))) ' "http://144.168.49.242:8332/"
+            Dim rpcUsername = CStr(reader.GetValue("LtcRpcUsername", GetType(String))) ' "u1"
+            Dim rpcPassword = CStr(reader.GetValue("LtcRpcPassword", GetType(String))) ' "p1"
+            Dim insightUrl = CStr(reader.GetValue("InsightLtcUrl", GetType(String))) ' "http://172.20.250.192:3000/api/LTC/mainnet"
+            Dim defaultFeeRate = CStr(reader.GetValue("LtcSelectFeeRate", GetType(String)))
+
+            Dim bitcoreClient = ApiClientFactory.GetBitcoreClientFromUrl(insightUrl)
+            Return New LitecoinAccessor(nodeUrl, rpcUrl, rpcUsername, rpcPassword, insightUrl, bitcoreClient, defaultFeeRate)
         End Function
     End Class
 End Namespace

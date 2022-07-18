@@ -434,7 +434,7 @@ Public Class ReservePoolMgr
 
 
         If forceConsolidation Then
-            ForceRunReserveHandler(poolId, coinCode, network, amount, parentTransactionID)
+            Await ForceRunReserveHandler(poolId, coinCode, network, amount, parentTransactionID)
         End If
         Throw New ReserveNotReadyException()
 
@@ -456,9 +456,9 @@ Public Class ReservePoolMgr
         Return consolidationWallet
     End Function
 
-    Public Shared Function ForceRunReserveHandler(poolId As Integer, coinCode As String, network As String, amountCoin As Decimal, txId As Integer) As Boolean
+    Public Shared Async Function ForceRunReserveHandler(poolId As Integer, coinCode As String, network As String, amountCoin As Decimal, txId As Integer) As Task(Of Boolean)
         Dim cache = CacheFactory.GetCache(CacheName)
-        Dim token = Biz.Services.ServiceFactory.GetEtherTokenService().ResolveEtherToken(coinCode, network)
+        Dim token = Await ServiceFactory.GetEtherTokenService().ResolveEtherTokenAsync(coinCode, network).ConfigureAwait(False)
         Dim key = $"Pool_Conversion_Request-{txId}"
 
         Using cache.UseLock($"lock-{key}", 100, 5000)
@@ -478,32 +478,32 @@ Public Class ReservePoolMgr
         End Using
     End Function
 
-    Private Shared Async Function CreateReserveConversionTask(pool As ReservePool, coinCode As String, network As String, amount As Decimal, minAmount As Decimal, parentTransactionID As Integer, destinationProfileID As Integer) As Task
-        Dim cache = CacheFactory.GetCache(CacheName)
+    'Private Shared Async Function CreateReserveConversionTask(pool As ReservePool, coinCode As String, network As String, amount As Decimal, minAmount As Decimal, parentTransactionID As Integer, destinationProfileID As Integer) As Task
+    '    Dim cache = CacheFactory.GetCache(CacheName)
 
-        Dim mainUsdcWallet = Await GetDefaultReserveWallet(pool.ID)
+    '    Dim mainUsdcWallet = Await GetDefaultReserveWallet(pool.ID)
 
-        If mainUsdcWallet Is Nothing Then
-            Throw New ApplicationException($"Main USDC wallet not found for PoolId {pool.ID}")
-        End If
+    '    If mainUsdcWallet Is Nothing Then
+    '        Throw New ApplicationException($"Main USDC wallet not found for PoolId {pool.ID}")
+    '    End If
 
-        Using cache.UseLock($"lockReserve-{pool.ID}", 10, 1000)
-            Dim amountFiat = Await CoinRates.GetAmountFromCoinAsync(coinCode, "USD", amount) * 1.05
-            Dim walletBalanceUsd = Await CoinRates.GetAmountFromCoinAsync(mainUsdcWallet.coinCode, "USD", mainUsdcWallet.Balance)
-            If walletBalanceUsd < amountFiat Then
-                SessionBasket.CurrentTheme("").SendAdminAlert("Reserves depleted", $"Not enough reserves in Main USDC wallet. BalanceUSD: {walletBalanceUsd}, Required: {amountFiat}")
+    '    Using cache.UseLock($"lockReserve-{pool.ID}", 10, 1000)
+    '        Dim amountFiat = Await CoinRates.GetAmountFromCoinAsync(coinCode, "USD", amount) * 1.05
+    '        Dim walletBalanceUsd = Await CoinRates.GetAmountFromCoinAsync(mainUsdcWallet.coinCode, "USD", mainUsdcWallet.Balance)
+    '        If walletBalanceUsd < amountFiat Then
+    '            SessionBasket.CurrentTheme("").SendAdminAlert("Reserves depleted", $"Not enough reserves in Main USDC wallet. BalanceUSD: {walletBalanceUsd}, Required: {amountFiat}")
 
-                Throw New ApplicationException($"Not enough funds in main USDC wallet. BalanceUSD: {walletBalanceUsd}, Required: {amountFiat}")
-            End If
+    '            Throw New ApplicationException($"Not enough funds in main USDC wallet. BalanceUSD: {walletBalanceUsd}, Required: {amountFiat}")
+    '        End If
 
-            Dim amountSrcCoin = Await CoinRates.GetAmountFromFiatAsync(mainUsdcWallet.coinCode, "USD", amountFiat)
+    '        Dim amountSrcCoin = Await CoinRates.GetAmountFromFiatAsync(mainUsdcWallet.coinCode, "USD", amountFiat)
 
-            If Not ForceRunReserveHandler(pool.ID, coinCode, network, amount * 1.2, 0) Then Return
+    '        If Not ForceRunReserveHandler(pool.ID, coinCode, network, amount * 1.2, 0) Then Return
 
-            mainUsdcWallet.PendingBalance += amountSrcCoin
-            CacheWallet(mainUsdcWallet)
-        End Using
-    End Function
+    '        mainUsdcWallet.PendingBalance += amountSrcCoin
+    '        CacheWallet(mainUsdcWallet)
+    '    End Using
+    'End Function
 
     Public Shared Function GetReserveConversionTasks() As List(Of ReserveConversionAmount)
         Dim res = New List(Of ReserveConversionAmount)()

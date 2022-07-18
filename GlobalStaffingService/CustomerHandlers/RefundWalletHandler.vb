@@ -79,11 +79,13 @@ Public Class RefundWalletHandler
                 Dim trans = Await GlobalStaffingCrypto.Crypto.GetNewTransactionsAsync(RefundWallet, Coins.Where(Function(x) x.isEthBlockchain).ToList, StartDate.ToUniversalTime, RefundWalletLastBlock + 1).ConfigureAwait(False)
                 Dim trList = trans.Where(Function(x) CULng(x.BlockNumber) <= lastBlockRead).ToList
                 If trList IsNot Nothing AndAlso trList.Count > 0 Then
-                    Dim ethReplAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(PendingTransactionHandler.RefundReplenishment.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
                     Dim pList As New List(Of SqlParameter)
                     Dim balance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(RefundWallet, Coins.Where(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower AndAlso x.Network.ToLower = CheckingWallet.network.ToLower).First).ConfigureAwait(False))
                     For Each T In trList
                         If Service1.isPaused(CustomerID) Then Return
+                        Dim refRepl = ReplenishmentHandler.GetReplenishment(T.Coin, eReplenishmentType.Refund)
+                        Dim ethReplAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(refRepl.PrivateKey, T.Coin).ToLower
+
                         If T.From.ToLower = ethReplAddr AndAlso T.Coin.CoinCode.ToLower = "eth" Then Continue For
                         If balance < T.Amount Then
                             Logger.Log("RefundWalletHandler.RunAsync", New Exception("Not enough funds to issue refund. refund wallet:" & RefundWallet & " txID: " & T.TxID & " amount: " & T.Amount))
@@ -197,12 +199,15 @@ Public Class RefundWalletHandler
         Try
 
             Dim Coin = Coins.FindCoin(tx.fromCoinCode, tx.fromNetwork)
-            If Not Coin.isBtcBlockchain AndAlso PendingTransactionHandler.isEthReplenishmentAvailable Then
+            If ReplenishmentHandler.IsReplenishmentAvailable(Coin) Then
+                'If Not Coin.isBtcBlockchain AndAlso PendingTransactionHandler.IsEthReplenishmentAvailable Then
                 Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(tx, 0, 0, 0, PendingTransactionHandler.RefundReplenishment, RefundWallet, FiatCode, 0, Coin, "").ConfigureAwait(False)
                 If String.IsNullOrEmpty(id) Then
                     Return
                 End If
+                'End If
             End If
+
             Dim te = Await PendingTransactionHandler.SendAsync(CN, tx, 0, 0, 0, RefundWallet, RefundWalletPrivateKey, Nothing, refundWalletPrivateKeyID, Nothing, IncomingAddress, Coin, tx.fromAmount * CDec(Math.Pow(10, Coin.Decimals)), Nothing, Nothing, False).ConfigureAwait(False)
             If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on Refund Step 1 in SendAsync", te?.LastError)
             If Not String.IsNullOrEmpty(te.TxID) Then
@@ -231,7 +236,8 @@ Public Class RefundWalletHandler
                     Dim detail = tx.Details.LastOrDefault(Function(x) String.Compare(x.txID, tx.refundTxID, True) = 0)
                     Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, If(status = eTransactionStatus.Cancelled, eTransactionStatus.Pending, eTransactionStatus.Complete), detail).ConfigureAwait(False)
 
-                    Await PendingTransactionHandler.SendGasToReserve(PendingTransactionHandler.RefundReplenishment, RefundWallet, RefundWalletPrivateKey, Nothing, refundWalletPrivateKeyID, Nothing, Coin.CoinCode, CustomerID, CN).ConfigureAwait(False)
+                    Dim repl = ReplenishmentHandler.GetReplenishment(Coin, eReplenishmentType.Refund)
+                    Await PendingTransactionHandler.SendGasToReserve(repl, RefundWallet, RefundWalletPrivateKey, Nothing, refundWalletPrivateKeyID, Nothing, Coin.CoinCode, CustomerID, CN).ConfigureAwait(False)
                     Dim newInvoice As New GlobalStaffing.Invoice() With {
                     .ID = -1,
                     .Items = New List(Of GlobalStaffing.InvoiceItem),

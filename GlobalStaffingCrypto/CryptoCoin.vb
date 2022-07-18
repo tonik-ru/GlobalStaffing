@@ -11,6 +11,8 @@ Public Class CryptoCoin
     Public Const NetworkTron As String = "TRX"
     Public Const NetworkStellar As String = "XLM"
     Public Const NetworkWyre As String = "WYRE"
+    Public Const NetworkLtc As String = "LTC"
+    Public Const NetworkBB As String = "BB"
 
     Private _CoinCode As String
     Public Property ContractAddress As String
@@ -79,6 +81,9 @@ Public Class CryptoCoin
         Return String.Compare(Network, NetworkWyre, True) = 0
     End Function
 
+    Public Function isLtcBlockchain() As Boolean
+        Return String.Compare(Network, NetworkLtc, True) = 0
+    End Function
 
     Public Function isStableCoin() As Boolean
         Select Case CoinCode.ToLower
@@ -147,7 +152,8 @@ Public Class CryptoCoin
         Get
             Return ((CoinCode = "ETH" AndAlso isEthBlockchain()) OrElse
                 (CoinCode = "BTC" AndAlso isBtcBlockchain()) OrElse
-                (CoinCode = "TRX" AndAlso isTronBlockchain())) AndAlso
+                (CoinCode = "TRX" AndAlso isTronBlockchain()) OrElse
+                (CoinCode = "LTC" AndAlso isLtcBlockchain())) AndAlso
                 (Not isWyreBlockchain())
         End Get
     End Property
@@ -157,6 +163,7 @@ Public Class CryptoCoin
             If isEthBlockchain() Then Return "ETH"
             If isBtcBlockchain() Then Return "BTC"
             If isTronBlockchain() Then Return "TRX"
+            If isLtcBlockchain() Then Return "LTC"
             'If isbbEthBlockchain() Then Return "???"
             Return Nothing
         End Get

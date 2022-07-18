@@ -21,4 +21,5 @@ Public Class EtherToken
     Public Property Decimals As Byte
     Public Property bbContractAddress As String
     Public Property bbCoinCode As String
+    Public Property IsGasRequired As Boolean
 End Class

@@ -12,7 +12,7 @@ namespace Tron.Api.Model
         public string owner_address { get; set; }
         public string function_selector { get; set; }
         public string parameter { get; set; }
-        public int call_value { get; set; }
-        public int fee_limit { get; set; }
+        public ulong call_value { get; set; }
+        public ulong fee_limit { get; set; }
     }
 }

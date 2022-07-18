@@ -15,24 +15,24 @@ Public Class PendingTransactionHandler
     Inherits HandlerBase
     Shared Sub New()
         Dim reader = New AppSettingsReader()
-        EthReplenishment.AmountFiat = reader.GetValue("EthReplenishmentAmount", GetType(Decimal))
-        EthReplenishment.LowLimit = reader.GetValue("EthReplenishmentLowLimit", GetType(Decimal))
-        EthReplenishment.FromAddress = reader.GetValue("EthReplenishmentFromAddress", GetType(String))
-        'TODO replace read from config by getting from vault
-        EthReplenishment.PrivateKey = reader.GetValue("EthReplenishmentPrivateKey", GetType(String))
-        EthReplenishment.PrivateKeyID = reader.GetValue("EthReplenishmentPrivateKeyID", GetType(String))
-        IntermediateReplenishment.AmountFiat = reader.GetValue("IntermediateReplenishmentAmount", GetType(Decimal))
-        IntermediateReplenishment.LowLimit = reader.GetValue("IntermediateReplenishmentLowLimit", GetType(Decimal))
-        IntermediateReplenishment.FromAddress = reader.GetValue("IntermediateReplenishmentFromAddress", GetType(String))
-        'TODO replace read from config by getting from vault
-        IntermediateReplenishment.PrivateKey = reader.GetValue("IntermediateReplenishmentPrivateKey", GetType(String))
-        IntermediateReplenishment.PrivateKeyID = reader.GetValue("IntermediateReplenishmentPrivateKeyID", GetType(String))
-        RefundReplenishment.AmountFiat = reader.GetValue("RefundReplenishmentAmount", GetType(Decimal))
-        RefundReplenishment.LowLimit = reader.GetValue("RefundReplenishmentLowLimit", GetType(Decimal))
-        RefundReplenishment.FromAddress = reader.GetValue("RefundReplenishmentFromAddress", GetType(String))
-        'TODO replace read from config by getting from vault
-        RefundReplenishment.PrivateKey = reader.GetValue("RefundReplenishmentPrivateKey", GetType(String))
-        RefundReplenishment.PrivateKeyID = reader.GetValue("RefundReplenishmentPrivateKeyID", GetType(String))
+        'EthReplenishment.AmountFiat = reader.GetValue("EthReplenishmentAmount", GetType(Decimal))
+        'EthReplenishment.LowLimit = reader.GetValue("EthReplenishmentLowLimit", GetType(Decimal))
+        'EthReplenishment.FromAddress = reader.GetValue("EthReplenishmentFromAddress", GetType(String))
+        ''TODO replace read from config by getting from vault
+        'EthReplenishment.PrivateKey = reader.GetValue("EthReplenishmentPrivateKey", GetType(String))
+        'EthReplenishment.PrivateKeyID = reader.GetValue("EthReplenishmentPrivateKeyID", GetType(String))
+        'IntermediateReplenishment.AmountFiat = reader.GetValue("IntermediateReplenishmentAmount", GetType(Decimal))
+        'IntermediateReplenishment.LowLimit = reader.GetValue("IntermediateReplenishmentLowLimit", GetType(Decimal))
+        'IntermediateReplenishment.FromAddress = reader.GetValue("IntermediateReplenishmentFromAddress", GetType(String))
+        ''TODO replace read from config by getting from vault
+        'IntermediateReplenishment.PrivateKey = reader.GetValue("IntermediateReplenishmentPrivateKey", GetType(String))
+        'IntermediateReplenishment.PrivateKeyID = reader.GetValue("IntermediateReplenishmentPrivateKeyID", GetType(String))
+        'RefundReplenishment.AmountFiat = reader.GetValue("RefundReplenishmentAmount", GetType(Decimal))
+        'RefundReplenishment.LowLimit = reader.GetValue("RefundReplenishmentLowLimit", GetType(Decimal))
+        'RefundReplenishment.FromAddress = reader.GetValue("RefundReplenishmentFromAddress", GetType(String))
+        ''TODO replace read from config by getting from vault
+        'RefundReplenishment.PrivateKey = reader.GetValue("RefundReplenishmentPrivateKey", GetType(String))
+        'RefundReplenishment.PrivateKeyID = reader.GetValue("RefundReplenishmentPrivateKeyID", GetType(String))
         EthGasPriceForClearGas = reader.GetValue("EthGasPriceForClearGas", GetType(Decimal))
         Rnd = New Random
         Rnd.Next()
@@ -61,22 +61,28 @@ Public Class PendingTransactionHandler
 
     Shared Property ethcoin As New CryptoCoin With {.CoinCode = "ETH", .Decimals = 18, .ContractAddress = "", .Network = "ETH"}
 
-    Public Shared Property EthReplenishment As New EthReplenishment
-    Public Shared Property IntermediateReplenishment As New EthReplenishment
-    Public Shared Property RefundReplenishment As New EthReplenishment
+    Public Shared Property EthReplenishment As ReplenishmentConfig = New ReplenishmentConfig With {.ReplenishmentType = eReplenishmentType.Regular}
+    Public Shared Property IntermediateReplenishment As ReplenishmentConfig = New ReplenishmentConfig With {.ReplenishmentType = eReplenishmentType.Intermediate, .AllowNativeCoinReplenishment = True}
+    Public Shared Property RefundReplenishment As ReplenishmentConfig = New ReplenishmentConfig With {.ReplenishmentType = eReplenishmentType.Refund}
     Public Shared Property EthGasPriceForClearGas As Decimal
 
-    Public Shared ReadOnly Property isEthReplenishmentAvailable As Boolean
-        Get
-            Return EthReplenishment.AmountFiat > 0 AndAlso EthReplenishment.LowLimit > 0 AndAlso Not String.IsNullOrEmpty(EthReplenishment.FromAddress) AndAlso Not String.IsNullOrEmpty(EthReplenishment.PrivateKey)
-        End Get
-    End Property
+    Public Shared Function IsEthReplenishmentAvailable(coin As CryptoCoin) As Boolean
+        Dim repl = ReplenishmentHandler.GetReplenishment(coin, eReplenishmentType.Regular)
+        Return repl IsNot Nothing AndAlso repl.AmountFiat > 0 AndAlso repl.LowLimit > 0 AndAlso Not String.IsNullOrEmpty(repl.FromAddress) AndAlso Not String.IsNullOrEmpty(repl.PrivateKey)
+    End Function
 
-    Public Shared ReadOnly Property isIntermediateReplenishmentAvailable As Boolean
-        Get
-            Return IntermediateReplenishment.AmountFiat > 0 AndAlso IntermediateReplenishment.LowLimit > 0 AndAlso Not String.IsNullOrEmpty(IntermediateReplenishment.FromAddress) AndAlso Not String.IsNullOrEmpty(IntermediateReplenishment.PrivateKey)
-        End Get
-    End Property
+    'Public Shared ReadOnly Property isEthReplenishmentAvailable As Boolean
+    '    Get
+    '        Throw New NotImplementedException()
+    '        'Return EthReplenishment.AmountFiat > 0 AndAlso EthReplenishment.LowLimit > 0 AndAlso Not String.IsNullOrEmpty(EthReplenishment.FromAddress) AndAlso Not String.IsNullOrEmpty(EthReplenishment.PrivateKey)
+    '    End Get
+    'End Property
+
+    'Public Shared ReadOnly Property isIntermediateReplenishmentAvailable As Boolean
+    '    Get
+    '        'Return IntermediateReplenishment.AmountFiat > 0 AndAlso IntermediateReplenishment.LowLimit > 0 AndAlso Not String.IsNullOrEmpty(IntermediateReplenishment.FromAddress) AndAlso Not String.IsNullOrEmpty(IntermediateReplenishment.PrivateKey)
+    '    End Get
+    'End Property
 
     Protected Overrides Async Function RunAsync() As Task
         SubTask.Enter("RunAsync")
@@ -847,6 +853,11 @@ Public Class PendingTransactionHandler
                                 Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedFeeRate("fastestBTC"))
                                 gasSpeed = "Special" & T.id.ToString()
                                 GlobalStaffingCrypto.Crypto.RecommendedFeeRate(gasSpeed) = gasPrice
+                            Else
+                                Dim netFromCoin = Coins.FindCoin(Wfrom.CoinCode, Wfrom.network)
+                                Dim gasPrice = GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(netFromCoin)("fastest")
+                                gasSpeed = $"Special{T.id}"
+                                GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(netFromCoin)(gasSpeed) = gasPrice
                             End If
                         End If
 
@@ -1683,7 +1694,7 @@ Public Class PendingTransactionHandler
                 If fromCoin.isEthBlockchain AndAlso (newConfirmStatus = eTransactionStatus.Complete OrElse newConfirmStatus = eTransactionStatus.Cancelled) AndAlso T.ActiveTransactions = 1 Then 'clear gas
                     Dim fromWallet = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
                     If fromWallet IsNot Nothing AndAlso (fromWallet.App.clearGas = eChoice.Yes OrElse fromWallet.App.clearGas = eChoice.Auto AndAlso CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(Nothing)) <= EthGasPriceForClearGas) Then
-                        Dim gasTxID = Await SendGasToReserve(EthReplenishment, fromWallet.address, fromWallet.PrivateKey, fromWallet.SignerKey, fromWallet.PrivateKeyID, fromWallet.SignerKeyID, T.fromCoinCode, CustomerID, CN).ConfigureAwait(False)
+                        Dim gasTxID = Await SendGasToReserve(ReplenishmentHandler.GetReplenishment(fromCoin), fromWallet.address, fromWallet.PrivateKey, fromWallet.SignerKey, fromWallet.PrivateKeyID, fromWallet.SignerKeyID, T.fromCoinCode, CustomerID, CN).ConfigureAwait(False)
                         If gasTxID <> "" AndAlso fromWallet.App.clearGas = eChoice.Yes Then
                             Dim gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(Nothing)) * GasMgr.GasMultipier("ETH")).ConfigureAwait(False)
                             Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat).Amount * -1, eTransactrionFeeType.Transaction, gasTxID, 0).ConfigureAwait(False)
@@ -2517,8 +2528,8 @@ Public Class PendingTransactionHandler
                         If replenishmentReserveAmountFiat < 10 Then replenishmentReserveAmountFiat = 10
 
                         Dim rWallet As New WalletAccount With {
-                                    .address = IntermediateReplenishment.FromAddress,
-                                    .privateKey = IntermediateReplenishment.PrivateKey,
+                                    .address = ReplenishmentHandler.GetReplenishment(ethcoin, eReplenishmentType.Intermediate).FromAddress,
+                                    .privateKey = ReplenishmentHandler.GetReplenishment(ethcoin, eReplenishmentType.Intermediate).PrivateKey,
                                     .coin = ethcoin,
                                     .Tag = "replenisment",
                                     .amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync("eth", FiatCode, replenishmentReserveAmountFiat).ConfigureAwait(False)
@@ -2846,6 +2857,11 @@ Public Class PendingTransactionHandler
                                                 Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedFeeRate("fastestBTC"))
                                                 gasSpeed = "Special" & T.id.ToString()
                                                 GlobalStaffingCrypto.Crypto.RecommendedFeeRate(gasSpeed) = gasPrice
+                                            Else
+                                                Dim netFromCoin = fromWallet.coin
+                                                Dim gasPrice = GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(netFromCoin)("fastest")
+                                                gasSpeed = $"Special{T.id}"
+                                                GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(netFromCoin)(gasSpeed) = gasPrice
                                             End If
                                         End If
                                         Dim te = Await SendAsync(CN, T, 0, 0, 0, fromWallet.address, fromWallet.privateKey, fromWallet.signerKey, fromWallet.privateKeyID, fromWallet.signerKeyID, toAddress, fromWallet.coin, fromAmount * CDec(Math.Pow(10, fromWallet.coin.Decimals)), gasSpeed, Nothing, False, False, "fundbinance", gasLimit).ConfigureAwait(False)
@@ -3198,7 +3214,7 @@ Public Class PendingTransactionHandler
             If newConfirmStatus = eTransactionStatus.SentToDestination AndAlso T.ActiveTransactions = 1 Then
                 Dim fromWallet = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
                 If fromWallet IsNot Nothing AndAlso (fromWallet.App.clearGas = eChoice.Yes OrElse fromWallet.App.clearGas = eChoice.Auto AndAlso CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(Nothing)) <= EthGasPriceForClearGas) Then
-                    Await SendGasToReserve(EthReplenishment, fromWallet.address, fromWallet.PrivateKey, fromWallet.SignerKey, fromWallet.PrivateKeyID, fromWallet.SignerKeyID, T.fromCoinCode, CustomerID, CN).ConfigureAwait(False)
+                    Await SendGasToReserve(ReplenishmentHandler.EthReplenishment, fromWallet.address, fromWallet.PrivateKey, fromWallet.SignerKey, fromWallet.PrivateKeyID, fromWallet.SignerKeyID, T.fromCoinCode, CustomerID, CN).ConfigureAwait(False)
                 End If
             End If
 
@@ -3884,7 +3900,7 @@ Public Class PendingTransactionHandler
     End Function
 
     Public Shared Async Function SendGasToReserve(replenishment As EthReplenishment, Address As String, privateKey As String, signerKey As String, privateKeyID As String, signerKeyID As String, coinCode As String, CustomerID As Integer, CN As SqlConnection) As Task(Of String)
-
+        If replenishment Is Nothing Then Return Nothing
         If coinCode.ToLower = "btc" Then Return Nothing
         Dim pList As New List(Of SqlParameter)
         pList.Add(New SqlParameter("@customerID", CustomerID))
@@ -4613,4 +4629,14 @@ Public Class EthReplenishment
     Public Property FromAddress As String
     Public Property PrivateKey As String
     Public Property PrivateKeyID As String
+
+    Public Function Clone() As EthReplenishment
+        Return DirectCast(Me.MemberwiseClone(), EthReplenishment)
+    End Function
+End Class
+
+Public Class ReplenishmentConfig
+    Public Property ReplenishmentType As eReplenishmentType
+    Public Property AllowNativeCoinReplenishment As Boolean
+    Public Property Replenishment As EthReplenishment
 End Class

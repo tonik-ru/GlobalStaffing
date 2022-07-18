@@ -51,7 +51,7 @@ Public Class ArchiveAppHandler
                                 currentAppID = App.ID
                                 Dim transfered As New Dictionary(Of String, Decimal)
                                 params.Clear()
-                                For Each coin In coins.Where(Function(x) x.CoinCode.ToLower <> "btc").OrderBy(Function(x) If(x.CoinCode.ToLower = "eth", "ZZZZZZZZZ", x.CoinCode)) 'make sure ETH will be last one processed
+                                For Each coin In coins.Where(Function(x) x.isEthBlockchain()).OrderBy(Function(x) If(x.CoinCode.ToLower = "eth", "ZZZZZZZZZ", x.CoinCode)) 'make sure ETH will be last one processed
                                     Dim Balance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(App.bankID, coin).ConfigureAwait(False))
                                     If Balance = 0 Then
                                         Continue For
@@ -60,6 +60,7 @@ Public Class ArchiveAppHandler
                                     If fiatBalance > 1 Then
                                         Dim gasUsedFiat As Decimal = 0
                                         Dim txID As String = ""
+                                        Dim ethRepl = ReplenishmentHandler.EthReplenishment
 
                                         If coin.CoinCode.ToLower = "eth" Then
                                             Dim ethBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(App.bankID, PendingTransactionHandler.ethcoin).ConfigureAwait(False)) / CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))
@@ -82,7 +83,7 @@ Public Class ArchiveAppHandler
                                                         gasUsedFiat += CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fast")) * GasMgr.GasMultipier(coin.CoinCode)
                                                         transfered(coin.CoinCode) = fiatBalance
                                                     Else 'give back to replenishment
-                                                        Await PendingTransactionHandler.SendAsync(CN, Nothing, 0, 0, 0, App.bankID, App.SecretKey, App.SignerKey, App.secretKeyID, App.signerKeyID, PendingTransactionHandler.EthReplenishment.FromAddress, PendingTransactionHandler.ethcoin, ethBalance * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals)), "fast", Nothing, True, True, "archive" & App.ID & coin.CoinCode).ConfigureAwait(False)
+                                                        Await PendingTransactionHandler.SendAsync(CN, Nothing, 0, 0, 0, App.bankID, App.SecretKey, App.SignerKey, App.secretKeyID, App.signerKeyID, ethRepl.FromAddress, PendingTransactionHandler.ethcoin, ethBalance * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals)), "fast", Nothing, True, True, "archive" & App.ID & coin.CoinCode).ConfigureAwait(False)
                                                     End If
 
                                                     If params.Count = 0 Then
@@ -98,7 +99,7 @@ Public Class ArchiveAppHandler
                                             Dim ethValue = 100000 * gasPrice
                                             Dim ethBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(App.bankID, PendingTransactionHandler.ethcoin).ConfigureAwait(False)) / CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))
                                             If ethBalance < ethValue Then
-                                                Dim ethAmount = Await CoinRates.GetAmountFromFiatAsync("ETH", FiatCode, PendingTransactionHandler.EthReplenishment.AmountFiat).ConfigureAwait(False) * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))
+                                                Dim ethAmount = Await CoinRates.GetAmountFromFiatAsync("ETH", FiatCode, ethRepl.AmountFiat).ConfigureAwait(False) * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))
                                                 If GlobalStaffingCrypto.Crypto.GetWalletAddress(App.SecretKey, coin).HexToByteArray().ToHex(False) <> App.bankID.HexToByteArray().ToHex(False) Then
                                                     Throw New AddressChangeAttackException($"AppID={App.ID.ToString()}")
                                                 End If

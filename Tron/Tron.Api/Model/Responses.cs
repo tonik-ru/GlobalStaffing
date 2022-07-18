@@ -64,7 +64,7 @@ namespace Tron.Api.Model
 
     public class RawData
     {
-        public int number { get; set; }
+        public ulong number { get; set; }
         public string txTrieRoot { get; set; }
         public string witness_address { get; set; }
         public string parentHash { get; set; }
@@ -144,8 +144,8 @@ namespace Tron.Api.Model
     public class TransactionInfo
     {
         public string id { get; set; }
-        public int fee { get; set; }
-        public int blockNumber { get; set; }
+        public ulong fee { get; set; }
+        public ulong blockNumber { get; set; }
         [JsonConverter(typeof(MillisecondsEpochConverter))]
         public DateTime blockTimeStamp { get; set; }
         public string[] contractResult { get; set; }

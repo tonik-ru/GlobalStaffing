@@ -19,7 +19,7 @@ Public Class ReserveHandler
     Private Const consolidationIntervalSeconds = 900
 
 
-    Private Shared _EthReplenishment As EthReplenishment
+    'Private Shared _EthReplenishment As EthReplenishment
     Private Shared _MasterAccount As GlobalStaffing.Account
     Private Shared _MasterCustomer As GlobalStaffing.Customer
     Private Shared Coins As List(Of CryptoCoin)
@@ -376,7 +376,11 @@ Public Class ReserveHandler
     End Function
 
     Private Async Function GetGasFeePercentImp(coin As CryptoCoin) As Task(Of Double)
-        Dim networkFee = GasMgr.GetGasPriceForNetwork(coin, eTransferSpeed.Normal)
+        Dim networkFee = Await GasMgr.GetGasPriceForNetwork(coin, eTransferSpeed.Normal)
+        If coin.isEthBlockchain() Then
+            'we want price in GWei
+            networkFee = networkFee / 1000000000D
+        End If
 
         Dim pl = ParametersList.Create("coinCode", coin.CoinCode) _
             .Add("gasPrice", networkFee) _
@@ -758,19 +762,21 @@ Public Class ReserveHandler
         Await ReservePoolMgr.SaveWalletBalance(w, updatedBalance)
     End Function
 
-    Public ReadOnly Property EthReplenishment As EthReplenishment
-        Get
-            If _EthReplenishment Is Nothing Then
-                _EthReplenishment = New EthReplenishment
-                _EthReplenishment.AmountFiat = CDec(ConfigurationManager.AppSettings.Item("EthReplenishmentAmount"))
-                _EthReplenishment.LowLimit = CDec(ConfigurationManager.AppSettings.Item("EthReplenishmentLowLimit"))
-                _EthReplenishment.FromAddress = ConfigurationManager.AppSettings.Item("EthReplenishmentFromAddress")
-                _EthReplenishment.PrivateKey = ConfigurationManager.AppSettings.Item("EthReplenishmentPrivateKey")
-            End If
+    Public ReadOnly Property EthReplenishment As ReplenishmentConfig = New ReplenishmentConfig With {.ReplenishmentType = eReplenishmentType.Regular}
 
-            Return _EthReplenishment
-        End Get
-    End Property
+    'Public ReadOnly Property EthReplenishment As EthReplenishment
+    '    Get
+    '        If _EthReplenishment Is Nothing Then
+    '            _EthReplenishment = New EthReplenishment
+    '            _EthReplenishment.AmountFiat = CDec(ConfigurationManager.AppSettings.Item("EthReplenishmentAmount"))
+    '            _EthReplenishment.LowLimit = CDec(ConfigurationManager.AppSettings.Item("EthReplenishmentLowLimit"))
+    '            _EthReplenishment.FromAddress = ConfigurationManager.AppSettings.Item("EthReplenishmentFromAddress")
+    '            _EthReplenishment.PrivateKey = ConfigurationManager.AppSettings.Item("EthReplenishmentPrivateKey")
+    '        End If
+
+    '        Return _EthReplenishment
+    '    End Get
+    'End Property
     Public Async Function MasterAccount() As Task(Of GlobalStaffing.Account)
         If _MasterAccount Is Nothing Then
             Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 0), New SqlParameter("@masterOnly", 1)}).ConfigureAwait(False)

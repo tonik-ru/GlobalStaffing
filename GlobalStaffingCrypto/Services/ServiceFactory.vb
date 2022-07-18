@@ -9,11 +9,11 @@ Namespace Services
         End Sub
 
         Public Shared Sub RegisterSingletonService(Of T)()
-            services.Add(GetType(T), New Lazy(Of T))
+            services(GetType(T)) = New Lazy(Of T)
         End Sub
 
         Public Shared Sub RegisterSingletonService(Of T)(valueFactory As Func(Of T))
-            services.Add(GetType(T), New Lazy(Of T)(valueFactory))
+            services(GetType(T)) = New Lazy(Of T)(valueFactory)
         End Sub
 
         Public Shared Function GetService(Of T)() As T

@@ -163,7 +163,7 @@ Public Class BBTransactionProcessor
                     Throw New Exception("Not enough available balance on source wallet")
                 End If
 
-                If PendingTransactionHandler.isEthReplenishmentAvailable Then
+                If PendingTransactionHandler.IsEthReplenishmentAvailable(bbCoin) Then
                     Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, PendingTransactionHandler.EthReplenishment, app.bbWallet, FiatCode, 0, bbCoin, T.toAddress).ConfigureAwait(False)
                 End If
 
@@ -313,7 +313,7 @@ Public Class BBTransactionProcessor
                                 Dim app = wList(0)
 
                                 'Replenish source wallet with eth for gas if needed before sending coins
-                                If PendingTransactionHandler.isEthReplenishmentAvailable Then
+                                If PendingTransactionHandler.IsEthReplenishmentAvailable(rCoin) Then
                                     Dim ethamount As Decimal = If(rCoin.CoinCode.ToLower = "eth", amount, 0)
                                     Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, PendingTransactionHandler.EthReplenishment, app.bankID, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), rCoin, T.toAddress).ConfigureAwait(False)
                                     If rCoin.CoinCode.ToLower <> "btc" AndAlso rCoin.CoinCode.ToLower <> "eth" AndAlso String.IsNullOrEmpty(id) Then
@@ -359,7 +359,7 @@ Public Class BBTransactionProcessor
                             'Dim rw = pool.Wallets.FirstOrDefault(Function(x) x.address.ToLower = RT.fromWallet.ToLower)
                             If rw IsNot Nothing Then
                                 'Replenish source wallet with eth for gas if needed before sending coins
-                                If CoinNeedsGas(rCoin) AndAlso PendingTransactionHandler.isEthReplenishmentAvailable Then
+                                If CoinNeedsGas(rCoin) AndAlso PendingTransactionHandler.IsEthReplenishmentAvailable(rCoin) Then
                                     Dim ethamount As Decimal = If(rCoin.CoinCode.ToLower = "eth", amount, 0)
                                     Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, PendingTransactionHandler.EthReplenishment, rw.address, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), rCoin, T.toAddress).ConfigureAwait(False)
                                     If rCoin.isTronBlockchain() = False AndAlso rCoin.CoinCode.ToLower <> "btc" AndAlso rCoin.CoinCode.ToLower <> "eth" AndAlso String.IsNullOrEmpty(id) Then

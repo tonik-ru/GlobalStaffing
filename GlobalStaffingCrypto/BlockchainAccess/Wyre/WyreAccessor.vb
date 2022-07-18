@@ -53,7 +53,7 @@ Namespace BlockchainAccess.Wyre
             Return Task.FromResult(New BigInteger(ts))
         End Function
 
-        Public Async Function SendTransaction(coin As CryptoCoin, privateKey As String, te As TransferEvent) As Task(Of TransferEvent) Implements IBlockchainAccess.SendTransaction
+        Public Async Function SendTransaction(privateKey As String, te As TransferEvent) As Task(Of TransferEvent) Implements IBlockchainAccess.SendTransaction
             Dim req = ObjectMapper.RestoreFromString(Of WyreApi.Model.TransferRequest)(te.RawTx)
 
             Dim r = Await apiClient.Transfer(req).ConfigureAwait(False)
@@ -91,7 +91,7 @@ Namespace BlockchainAccess.Wyre
             Return te
         End Function
 
-        Public Async Function GetBalanceAsync(address As String, coin As CryptoCoin) As Task(Of BigInteger) Implements IBlockchainAccess.GetBalanceAsync
+        Public Async Function GetBalanceAsync(address As String, coin As CryptoCoin, Optional blockNumber As ULong = 0) As Task(Of BigInteger) Implements IBlockchainAccess.GetBalanceAsync
             Dim w = Await walletService.FindWalletByAddress(address).ConfigureAwait(False)
             Dim r = Await apiClient.GetWallet(w.WalletData.Id).ConfigureAwait(False)
             Dim balance = 0D
@@ -166,7 +166,7 @@ Namespace BlockchainAccess.Wyre
             Return res
         End Function
 
-        Public Function AdjustGasPriceAsync(TE As TransferEvent, privateKey As String, signerKey As String, coin As CryptoCoin, Optional maxGasSpeed As String = Nothing) As Task(Of TransferEvent) Implements IBlockchainAccess.AdjustGasPriceAsync
+        Public Function AdjustGasPriceAsync(TE As TransferEvent, privateKey As String, signerKey As String, coin As CryptoCoin, Optional maxGasSpeed As String = Nothing, Optional allowDecreaseAmount As Boolean = False) As Task(Of TransferEvent) Implements IBlockchainAccess.AdjustGasPriceAsync
             Throw New NotImplementedException()
         End Function
 
@@ -355,6 +355,10 @@ Namespace BlockchainAccess.Wyre
 
         Public Function GetMasterAcc() As Task(Of WyreApi.Model.AccountInfo)
             Return apiClient.GetMasterAccount()
+        End Function
+
+        Public Function GetDefaultSpeed() As String Implements IBlockchainAccess.GetDefaultSpeed
+            Return "average"
         End Function
     End Class
 End Namespace

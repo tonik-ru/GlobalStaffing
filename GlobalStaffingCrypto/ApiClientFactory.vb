@@ -22,4 +22,19 @@ Public Class ApiClientFactory
     Public Shared Function GetNftServiceClient() As NftService.NftServiceClient
         Return New NftService.NftServiceClient()
     End Function
+
+    Public Shared Function GetBitcoreClientFromUrl(bitcoreUrl As String) As BitcoreApiClient
+        'we expect  http://66.216.18.211:3003/api/BTC/mainnet/
+        'we can't have http://66.216.18.211:3003, because for ETC network component will be 'ETH', not 'ETC'
+        Dim p1 = bitcoreUrl.IndexOf("/api")
+        If p1 < 0 Then
+            Throw New ApplicationException($"Invalid bitcore url: {bitcoreUrl}")
+        End If
+        Dim apiUrl = bitcoreUrl.Substring(0, p1)
+        Dim spls = bitcoreUrl.Substring(p1).Split("/"c)
+        If spls.Length > 2 Then
+            Return New BitcoreApiClient(spls(2), apiUrl, spls(3))
+        End If
+        Throw New ApplicationException($"Invalid bitcore url: {bitcoreUrl}")
+    End Function
 End Class

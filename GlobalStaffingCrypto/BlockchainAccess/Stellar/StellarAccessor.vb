@@ -148,7 +148,7 @@ Namespace BlockchainAccess.Stellar
             Return lastBlock.Item1
         End Function
 
-        Public Async Function SendTransaction(coin As CryptoCoin, privateKey As String, TE As TransferEvent) As Task(Of TransferEvent) Implements IBlockchainAccess.SendTransaction
+        Public Async Function SendTransaction(privateKey As String, TE As TransferEvent) As Task(Of TransferEvent) Implements IBlockchainAccess.SendTransaction
             Try
                 Await semaphore.WaitAsync()
                 Dim transaction = stellar_dotnet_sdk.Transaction.FromEnvelopeXdr(TE.RawTx)
@@ -200,7 +200,7 @@ Namespace BlockchainAccess.Stellar
             Return result
         End Function
 
-        Public Async Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin) As Task(Of BigInteger) Implements IBlockchainAccess.GetBalanceAsync
+        Public Async Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin, Optional blockNumber As ULong = 0) As Task(Of BigInteger) Implements IBlockchainAccess.GetBalanceAsync
             Dim accountResponce As AccountResponse = Nothing
             Try
                 Await semaphore.WaitAsync()
@@ -475,7 +475,7 @@ Namespace BlockchainAccess.Stellar
             End Try
 
             If TE IsNot Nothing Then
-                Return Await SendTransaction(New CryptoCoin(), privateKey, TE)
+                Return Await SendTransaction(privateKey, TE)
             End If
 
             Return Nothing
@@ -508,13 +508,13 @@ Namespace BlockchainAccess.Stellar
                 transaction.Sign(KeyPair.FromSecretSeed(privateKey), stellarNetwork)
                 TE.RawTx = transaction.ToEnvelopeXdrBase64()
                 TE.To = destinationAccount
-                Return Await SendTransaction(coin, privateKey, TE)
+                Return Await SendTransaction(privateKey, TE)
             End If
 
             Return Nothing
         End Function
 
-        Public Function AdjustGasPriceAsync(TE As TransferEvent, privateKey As String, signerKey As String, coin As CryptoCoin, Optional maxGasSpeed As String = Nothing) As Task(Of TransferEvent) Implements IBlockchainAccess.AdjustGasPriceAsync
+        Public Function AdjustGasPriceAsync(TE As TransferEvent, privateKey As String, signerKey As String, coin As CryptoCoin, Optional maxGasSpeed As String = Nothing, Optional allowDecreaseAmount As Boolean = False) As Task(Of TransferEvent) Implements IBlockchainAccess.AdjustGasPriceAsync
             Return Task.FromResult(TE)
         End Function
 
@@ -540,6 +540,10 @@ Namespace BlockchainAccess.Stellar
 
         Public Function NormalizeToAddress(toAddress As String, toCoin As CryptoCoin) As String Implements IBlockchainAccess.NormalizeToAddress
             Return toAddress
+        End Function
+
+        Public Function GetDefaultSpeed() As String Implements IBlockchainAccess.GetDefaultSpeed
+            Throw New NotImplementedException()
         End Function
     End Class
 End Namespace

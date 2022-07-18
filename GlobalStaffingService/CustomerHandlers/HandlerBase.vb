@@ -51,6 +51,8 @@ Public MustInherit Class HandlerBase
         Dim startTime As TimeSpan? = Nothing
         Dim type As String = T.FullName
         Try
+            Await ReplenishmentHandler.InitReplenishments().ConfigureAwait(False)
+
             Dim strtTimeArray As DailyStartTimeAttribute() = T.GetCustomAttributes(GetType(DailyStartTimeAttribute), True)
             If strtTimeArray?.Length > 0 Then
                 startTime = strtTimeArray(0).startTime
@@ -241,8 +243,11 @@ Public MustInherit Class HandlerBase
         TempWalletLastBlock = GlobalStaffing.Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "ETH")?("tempWalletLastBlock"))
         RefundWalletLastBlock = GlobalStaffing.Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "ETH")?("refundWalletLastBlock"))
         RefundWalletBTCLastBlock = GlobalStaffing.Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "BTC")?("refundWalletLastBlock"))
-        LastBlockWyre = GlobalStaffing.Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = CryptoCoin.NetworkWyre)?("storageLastBlock"))
         masterUserID = GlobalStaffing.Common.ConvertInteger(R("masterUserID"))
+
+        For Each lbr In lbRows.Where(Function(x) x.Field(Of Integer)("customerId") = CustomerID)
+            LastWalletBlocks(lbr.Field(Of String)("blockchain")) = New WalletFullBlockInfo(lbr)
+        Next
 
         'CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
@@ -384,7 +389,9 @@ Public MustInherit Class HandlerBase
     Property LastBlockBB As ULong
     Property LastBlockBTC As ULong
     Property apiKey As String
-    Property LastBlockWyre As ULong
+
+    Property LastWalletBlocks As Dictionary(Of String, WalletFullBlockInfo) = New Dictionary(Of String, WalletFullBlockInfo)()
+
 
     Private secretKeyID As String
     Private _apiSecretKey As String

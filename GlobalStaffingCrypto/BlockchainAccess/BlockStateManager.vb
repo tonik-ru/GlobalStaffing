@@ -5,8 +5,8 @@ Imports GlobalStaffingCrypto.Core
 
 Namespace BlockchainAccess
     Public Class BlockStateManager
-        Private blockDates As Dictionary(Of Integer, DateTime) = New Dictionary(Of Integer, Date)()
-        Private blockRemoveDates As Dictionary(Of Integer, DateTime) = New Dictionary(Of Integer, Date)()
+        Private blockDates As Dictionary(Of ULong, DateTime) = New Dictionary(Of ULong, Date)()
+        Private blockRemoveDates As Dictionary(Of ULong, DateTime) = New Dictionary(Of ULong, Date)()
         Private blockDatesLock As New SemaphoreSlim(1, 1)
 
         Private chainAccessor As IBlockchainAccess
@@ -15,7 +15,7 @@ Namespace BlockchainAccess
             Me.chainAccessor = chainAccessor
         End Sub
 
-        Public Async Function GetBlockDateAsync(blockNumber As Integer) As Task(Of Date)
+        Public Async Function GetBlockDateAsync(blockNumber As ULong) As Task(Of Date)
             Dim dt As Date
             Using (Await blockDatesLock.UseWaitAsync())
                 If Not blockDates.TryGetValue(blockNumber, dt) Then
@@ -28,7 +28,7 @@ Namespace BlockchainAccess
             End Using
         End Function
 
-        Public Async Sub RegisterBlockTimestamp(blockNumber As Integer, timestamp As DateTime)
+        Public Async Sub RegisterBlockTimestamp(blockNumber As ULong, timestamp As DateTime)
             Using Await blockDatesLock.UseWaitAsync()
                 blockDates(blockNumber) = TimeZoneInfo.ConvertTime(timestamp, TimeZoneInfo.Utc, TimeZoneInfo.Local)
                 blockRemoveDates(blockNumber) = DateTime.Now.AddDays(3)
@@ -49,11 +49,11 @@ Namespace BlockchainAccess
                     For Each item In blockDates
                         If item.Value < startDate Then
                             If lo < item.Key Then
-                                lo = item.Key + 1
+                                lo = item.Key + 1UL
                             End If
                         ElseIf item.Value > startDate Then
                             If hi > item.Key Then
-                                hi = item.Key - 1
+                                hi = item.Key - 1UL
                             End If
                         Else
                             Return item.Key
@@ -63,7 +63,7 @@ Namespace BlockchainAccess
             End If
             While lo < hi
                 Dim pos As BigInteger = lo + ((hi - lo) >> 1)
-                Dim dt = Await GetBlockDateAsync(CInt(pos))
+                Dim dt = Await GetBlockDateAsync(CULng(pos))
                 If dt > startDate Then
                     hi = pos - 1
                 ElseIf dt < startDate Then

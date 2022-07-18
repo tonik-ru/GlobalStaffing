@@ -1,0 +1,12 @@
+﻿
+Imports System.Threading.Tasks
+
+Namespace Biz.Services.Rates
+    Public Interface IRatesService
+        Function GetAmountFromFiatAsync(coinCode As String, fiatCode As String, fiatAmount As Decimal) As Task(Of Decimal)
+        Function GetAmountFromCoinAsync(coinCode As String, fiatCode As String, amount As Decimal) As Task(Of Decimal)
+        Function GetAmountFromCoinAsync(coinCode As String, fiatCode As String, amount As Decimal, dt As DateTime) As Task(Of Decimal)
+        Function ConvertAmountAsync(fromCoinCode As String, toCoinCode As String, amount As Decimal) As Task(Of Decimal)
+        Function RefreshRates() As Task
+    End Interface
+End Namespace

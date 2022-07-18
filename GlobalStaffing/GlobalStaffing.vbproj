@@ -471,8 +471,14 @@
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="Controller\Auth\bbaAuthorizeAttrubute.vb" />
+    <Compile Include="Controller\Biz\Model\BinanceExchangeInfoDto.vb" />
+    <Compile Include="Controller\Biz\Model\BinanceRateDto.vb" />
+    <Compile Include="Controller\Biz\Model\RateInfo.vb" />
+    <Compile Include="Controller\Biz\Model\SymbolInfo.vb" />
     <Compile Include="Controller\Biz\Services\CustomerService.vb" />
     <Compile Include="Controller\Biz\Services\EtherTokenService.vb" />
+    <Compile Include="Controller\Biz\Services\Rates\BinanceRateService.vb" />
+    <Compile Include="Controller\Biz\Services\Rates\IRatesService.vb" />
     <Compile Include="Controller\Biz\Services\WyreCustomerWalletService.vb" />
     <Compile Include="Controller\Objects\Dto\CreateCreditInput.vb" />
     <Compile Include="Controller\Objects\Dto\CreateCreditResult.vb" />
@@ -710,6 +716,7 @@
     <Compile Include="Core\CacheManager\CacheExtensions.vb" />
     <Compile Include="Core\CacheManager\CacheLock.vb" />
     <Compile Include="Controller\Biz\DbConnectionFactory.vb" />
+    <Compile Include="Core\TaskHelper.vb" />
     <Compile Include="Helpdesk.aspx.designer.vb">
       <DependentUpon>Helpdesk.aspx</DependentUpon>
     </Compile>

@@ -9,14 +9,20 @@ namespace Tron.Api.Model
     public class TxLogInfo
     {
         public string TxId { get; set; }
-        public int BlockNum { get; set; }
+        public ulong BlockNum { get; set; }
         public string FromAddress { get; set; }
         public string ToAddress { get; set; }
         public long Amount { get; set; }
         public string ContractAddress { get; set; }
         public DateTime Timestamp { get; set; }
-        public int Fee { get; set; }
+        public ulong Fee { get; set; }
         public string ContractResult { get; set; }
-        public int Confirmations { get; set; }
+        public long Confirmations { get; set; }
+    }
+
+    public class TransactionLogs
+    {
+        public DateTime BlockDate { get; set; }
+        public List<TxLogInfo> TxLogs { get; set; }
     }
 }

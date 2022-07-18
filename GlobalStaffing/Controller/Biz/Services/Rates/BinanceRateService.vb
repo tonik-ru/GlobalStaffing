@@ -1,0 +1,188 @@
+﻿Option Strict On
+Imports System.Threading.Tasks
+Imports System.Net
+Imports GlobalStaffing.Biz.Model
+Imports GlobalStaffing.Core.CacheManager
+Imports GlobalStaffing.Core
+
+Namespace Biz.Services.Rates
+    Public Class BinanceRateService
+        Inherits BaseService
+        Implements IRatesService
+
+        Private _client As Http.HttpClient
+        Private _cs As CoinService
+        Private _ratesMaxAge As TimeSpan = TimeSpan.FromMinutes(5)
+        Private _intermediateAsset As String = "ETH"
+        Private _enUsCulture As Globalization.CultureInfo = Globalization.CultureInfo.GetCultureInfo("en-US")
+
+        Public Sub New()
+            cache = ServiceFactory.GetJsonCache()
+            Net.ServicePointManager.SecurityProtocol = Net.SecurityProtocolType.Tls12
+            _client = New Http.HttpClient()
+            _client.Timeout = TimeSpan.FromSeconds(30)
+
+            _cs = ServiceFactory.GetCoinService()
+        End Sub
+
+        Dim usdcLikeCoins As String() = {"USD", "BBWATT", "BBWCR", "BBWCP"}
+        Private Function NormalizeCoin(coinCode As String) As String
+            coinCode = coinCode.ToUpper()
+            If usdcLikeCoins.Contains(coinCode) Then Return "USDC"
+            If coinCode.StartsWith("BB") Then coinCode = coinCode.Substring(2)
+            Return coinCode
+        End Function
+
+        Public Function GetAmountFromFiatAsync(coinCode As String, fiatCode As String, fiatAmount As Decimal) As Task(Of Decimal) Implements IRatesService.GetAmountFromFiatAsync
+            Return ConvertAmountAsyncImp(fiatCode, coinCode, fiatAmount)
+        End Function
+
+        Public Function GetAmountFromCoinAsync(coinCode As String, fiatCode As String, amount As Decimal) As Task(Of Decimal) Implements IRatesService.GetAmountFromCoinAsync
+            Return ConvertAmountAsyncImp(coinCode, fiatCode, amount)
+        End Function
+
+        Public Function GetAmountFromCoinAsync(coinCode As String, fiatCode As String, amount As Decimal, dt As DateTime) As Task(Of Decimal) Implements IRatesService.GetAmountFromCoinAsync
+            Return ConvertAmountAsyncImp(coinCode, fiatCode, amount, dt)
+        End Function
+
+        Public Function ConvertAmountAsync(fromCoinCode As String, toCoinCode As String, amount As Decimal) As Task(Of Decimal) Implements IRatesService.ConvertAmountAsync
+            Return ConvertAmountAsyncImp(fromCoinCode, toCoinCode, amount, Nothing)
+        End Function
+
+        Private Function CreatePairKey(baseAsset As String, quoteAsset As String) As String
+            Return $"{baseAsset}-{quoteAsset}"
+        End Function
+
+        Private Async Function GetCoinRoundingDecimals(coinCode As String) As Task(Of Integer)
+            If String.Compare(coinCode, "USDC", True) = 0 OrElse String.Compare(coinCode, "USDT", True) = 0 Then
+                Return 2
+            End If
+
+            Dim cs = Biz.Services.ServiceFactory.GetCoinService()
+            Dim toCoin = Await cs.GetByCodeAsync(coinCode).ConfigureAwait(False)
+            Return toCoin.Decimals
+        End Function
+
+        Private Async Function LoadRates(Optional forceReload As Boolean = False) As Task(Of Dictionary(Of String, Decimal))
+            Dim ratesList = Await cache.GetOrAddWithPollingAsync("BinaRates", Function() LoadRatesImp(), CInt(_ratesMaxAge.TotalMinutes), forceReload).ConfigureAwait(False)
+            Return ratesList
+        End Function
+
+        Private Async Function LoadRatesImp() As Task(Of Dictionary(Of String, Decimal))
+            Dim url = "https://api.binance.com/api/v1/ticker/allBookTickers"
+            Dim strResp = Await _client.GetStringAsync(url).ConfigureAwait(False)
+            Dim data = Newtonsoft.Json.JsonConvert.DeserializeObject(Of List(Of BinanceRateDto))(strResp)
+            Dim lstPairs = Await GetAllBinancePairs().ConfigureAwait(False)
+            Dim allPairs = lstPairs.Symbols.ToDictionary(Function(x) x.symbol)
+
+            Dim validRates = data.Where(Function(x) allPairs.ContainsKey(x.symbol)).ToList()
+
+            Dim res2 = New Dictionary(Of String, Decimal)
+            For Each item In validRates
+                'Dim pair = allPairs(item.symbol)
+
+                'res2(CreatePairKey(pair.baseAsset, pair.quoteAsset)) = (item.bidPrice + item.askPrice) / 2D
+                'res2(CreatePairKey(pair.quoteAsset, pair.baseAsset)) = 1 / ((item.bidPrice + item.askPrice) / 2D)
+                res2(item.symbol) = (item.bidPrice + item.askPrice) / 2D
+            Next
+
+            Return res2
+        End Function
+
+        Private Async Function GetAllBinancePairs() As Task(Of SymbolsList)
+            Dim symbols = Await cache.GetOrAddWithPollingAsync("AllBinaSymbols", Function() GetAllBinancePairsImp(), 1440).ConfigureAwait(False)
+            Return symbols
+        End Function
+
+        Private Async Function GetAllBinancePairsImp() As Task(Of SymbolsList)
+            Dim url = "https://api.binance.com/api/v1/exchangeInfo"
+            Dim strResp = Await _client.GetStringAsync(url).ConfigureAwait(False)
+            Dim data = Newtonsoft.Json.JsonConvert.DeserializeObject(Of BinanceExchangeInfoDto)(strResp)
+
+            Dim lstCoins = Await _cs.GetAllItems().ConfigureAwait(False)
+            Dim knownCoins = lstCoins.ToDictionary(Function(x) x.Code)
+
+            Dim knownSymbols = data.symbols.Where(Function(x) knownCoins.ContainsKey(x.baseAsset) AndAlso knownCoins.ContainsKey(x.quoteAsset)).ToList()
+            Dim res = New SymbolsList()
+            res.Symbols = knownSymbols.Select(Function(x) New SymbolInfo With {.symbol = x.symbol, .baseAsset = x.baseAsset, .quoteAsset = x.quoteAsset}).ToList()
+            res.SymbolsByKey = res.Symbols.ToDictionary(Function(x) CreatePairKey(x.baseAsset, x.quoteAsset))
+            Return res
+        End Function
+
+        Private Async Function FindExchangeRoute(fromCoin As String, toCoin As String) As Task(Of List(Of RouteItem))
+            'fromCoin = NormalizeCoin(fromCoin)
+            'toCoin = NormalizeCoin(toCoin)
+            Dim allPairs = Await GetAllBinancePairs().ConfigureAwait(False)
+
+            Dim directPair = GetAvailableSymbol(fromCoin, toCoin, allPairs)
+            If directPair IsNot Nothing Then
+                Return New List(Of RouteItem) From {New RouteItem With {.Symbol = directPair, .FromCoinCode = fromCoin, .ToCoinCode = toCoin}}
+            End If
+
+            Dim p1 = GetAvailableSymbol(fromCoin, _intermediateAsset, allPairs)
+            If p1 Is Nothing Then Throw New ApplicationException($"Pair {fromCoin}->{_intermediateAsset} not found")
+            Dim p2 = GetAvailableSymbol(_intermediateAsset, toCoin, allPairs)
+            If p2 Is Nothing Then Throw New ApplicationException($"Pair {_intermediateAsset}->{toCoin} not found")
+
+            Return New List(Of RouteItem) From {
+                New RouteItem With {.Symbol = p1, .FromCoinCode = fromCoin, .ToCoinCode = _intermediateAsset},
+                New RouteItem With {.Symbol = p2, .FromCoinCode = _intermediateAsset, .ToCoinCode = toCoin}
+                }
+        End Function
+
+        Private Function GetAvailableSymbol(coin1 As String, coin2 As String, symbols As SymbolsList) As SymbolInfo
+            Dim p As SymbolInfo = Nothing
+            If Not symbols.SymbolsByKey.TryGetValue(CreatePairKey(coin1, coin2), p) Then
+                symbols.SymbolsByKey.TryGetValue(CreatePairKey(coin2, coin1), p)
+            End If
+            Return p
+        End Function
+
+        Private Async Function GetHistorySymbolRate(symbol As String, dt As Date) As Task(Of Decimal)
+            Dim udt = TimeZoneInfo.ConvertTimeToUtc(dt)
+            udt = udt.AddTicks(-(udt.Ticks Mod TimeSpan.TicksPerMinute))
+            Dim epoch = New DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+            Dim udtUnix = CLng((udt - epoch).TotalMilliseconds)
+
+            Dim url = $"https://api.binance.com/api/v3/klines?symbol={symbol}&interval=1m&startTime={udtUnix}&limit=1"
+
+            Dim strResp = Await _client.GetStringAsync(url).TimeoutAfter(30000).ConfigureAwait(False)
+            Dim jo = Newtonsoft.Json.JsonConvert.DeserializeObject(Of KLineDto)(strResp)
+            If jo Is Nothing OrElse jo.Count = 0 Then Return 0
+
+            Return Convert.ToDecimal(jo(0)(1), _enUsCulture)
+        End Function
+
+        Private Async Function ConvertAmountAsyncImp(fromCoinCode As String, toCoinCode As String, amount As Decimal, Optional dt As DateTime? = Nothing) As Task(Of Decimal)
+            fromCoinCode = NormalizeCoin(fromCoinCode)
+            toCoinCode = NormalizeCoin(toCoinCode)
+            If fromCoinCode = toCoinCode Then Return amount
+
+            Dim route = Await FindExchangeRoute(fromCoinCode, toCoinCode).ConfigureAwait(False)
+            Dim allRates As Dictionary(Of String, Decimal) = Nothing
+            If Not dt.HasValue Then
+                allRates = Await LoadRates().ConfigureAwait(False)
+            End If
+            Dim rate = 1D
+            For Each r In route
+                Dim curRate = 1D
+                If Not dt.HasValue Then
+                    curRate = allRates(r.Symbol.symbol)
+                Else
+                    curRate = Await GetHistorySymbolRate(r.Symbol.symbol, dt.Value).ConfigureAwait(False)
+                End If
+                If r.FromCoinCode = r.Symbol.quoteAsset Then
+                    curRate = 1D / curRate
+                End If
+                rate = rate * curRate
+            Next
+
+            Dim decimals = Await GetCoinRoundingDecimals(toCoinCode).ConfigureAwait(False)
+            Return Math.Floor(rate * amount * CDec(Math.Pow(10, decimals))) / CDec(Math.Pow(10, decimals))
+        End Function
+
+        Public Function RefreshRates() As Task Implements IRatesService.RefreshRates
+            Return LoadRates(True)
+        End Function
+    End Class
+End Namespace

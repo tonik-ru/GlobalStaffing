@@ -284,6 +284,11 @@ namespace WyreApi
             return ExecuteRequest<UserInfo>(req, null, EndpointSecurityType.Signed);
         }
 
+        public Task ConfirmTransfer(string transferId)
+        {
+            var req = new RestRequest($"/v3/transfers/{transferId}/confirm", Method.POST);
+            return ExecuteRequest<object>(req, null, EndpointSecurityType.Signed);
+        }
 
         protected async Task<T> ExecuteRequest<T>(IRestRequest req, object body, EndpointSecurityType endpointSecurity = EndpointSecurityType.None) where T : new()
         {

@@ -1,5 +1,6 @@
 ﻿Option Strict On
 Imports GlobalStaffing.Biz.Services.Accounting
+Imports GlobalStaffing.Biz.Services.Rates
 Imports GlobalStaffing.Core.CacheManager
 Imports Soss.Client
 
@@ -25,6 +26,8 @@ Namespace Biz.Services
                                                                        Return wcws
                                                                    End Function)
             RegisterSingletonService(Of CustomerService)()
+            RegisterSingletonService(Of BinanceRateService)()
+            RegisterSingletonService(Of IRatesService)(Function() GetService(Of BinanceRateService)())
 
             jsonCache = CacheFactory.GetCache($"{SessionBasket.CacheName}_js")
             jsonCache.SetCustomSerialization(AddressOf JsonCacheSerializer.Serialize, AddressOf JsonCacheSerializer.Deserialize)
@@ -99,5 +102,10 @@ Namespace Biz.Services
         Public Shared Function GetCustomerService() As CustomerService
             Return GetService(Of CustomerService)()
         End Function
+
+        Public Shared Function GetRatesService() As IRatesService
+            Return GetService(Of IRatesService)()
+        End Function
+
     End Class
 End Namespace

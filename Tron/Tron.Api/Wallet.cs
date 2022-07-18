@@ -38,7 +38,7 @@ namespace Tron.Api
             }
         }
 
-        protected virtual void OnBlockLoaded(int blockNum, DateTime blockTimestamp)
+        protected virtual void OnBlockLoaded(ulong blockNum, DateTime blockTimestamp)
         {
             BlockLoaded?.Invoke(this, new BlockLoadedEventArgs { BlockNumber = blockNum, BlockTimestamp = blockTimestamp });
         }
@@ -51,14 +51,14 @@ namespace Tron.Api
             return r2;
         }
 
-        public async Task<BroadcastTransactionResult> TransferTRC20(string contractAddress, string toAddress, long amount, int fee)
+        public async Task<BroadcastTransactionResult> TransferTRC20(string contractAddress, string toAddress, long amount, ulong fee)
         {
             var ptx = await PrepareTransferTRC20(contractAddress, toAddress, amount, fee).ConfigureAwait(false);
             var r2 = await BroadcastTx(ptx).ConfigureAwait(false);
             return r2;
         }
 
-        public async Task<PreparedTransaction> PrepareTransferTRC20(string contractAddress, string toAddress, long amount, int fee)
+        public async Task<PreparedTransaction> PrepareTransferTRC20(string contractAddress, string toAddress, long amount, ulong fee)
         {
             var paramStr = AbiUtils.Encode(new AbiParam("address", toAddress), new AbiParam("uint256", amount));
             var r = await apiClient.TransferTRC20(AddressUtils.ConvertAddressTo42(ownerAddress), AddressUtils.ConvertAddressTo42(contractAddress), paramStr, fee).ConfigureAwait(false);
@@ -125,7 +125,7 @@ namespace Tron.Api
 
         public async Task<long> GetBalance(string contractAddress, string address)
         {
-            if (contractAddress == null)
+            if (string.IsNullOrEmpty(contractAddress))
                 return await GetTRXBalance(address).ConfigureAwait(false);
             return await GetTRC20Balance(contractAddress, address).ConfigureAwait(false);
         }
@@ -135,7 +135,7 @@ namespace Tron.Api
             return apiClient.GetTRC20ContractDecimals(contractAddress);
         }
 
-        public async Task<int> GetNowBlock()
+        public async Task<ulong> GetNowBlock()
         {
             var b = await apiClient.GetNowBlock().ConfigureAwait(false);
             OnBlockLoaded(b.block_header.raw_data.number, b.block_header.raw_data.timestamp);
@@ -173,20 +173,20 @@ namespace Tron.Api
             return res;
         }
 
-        public Task<List<TxLogInfo>> GetTRC20Transactions(IEnumerable<string> addresses, IEnumerable<string> contractAddresses, int blockNum)
+        public Task<List<TxLogInfo>> GetTRC20Transactions(IEnumerable<string> addresses, IEnumerable<string> contractAddresses, ulong blockNum)
         {
             var decodedAddresses = new HashSet<string>(addresses.DefaultIfEmpty().Select(x => AddressUtils.ConvertAddressTo42(x)));
             var hsContracts = contractAddresses != null ? new HashSet<string>(contractAddresses) : new HashSet<string>();
             return GetTRC20Transactions(decodedAddresses, hsContracts, blockNum);
         }
 
-        public Task<List<TxLogInfo>> GetNativeTransactions(IEnumerable<string> addresses, int blockNum)
+        public Task<TransactionLogs> GetNativeTransactions(IEnumerable<string> addresses, ulong blockNum)
         {
             var decodedAddresses = new HashSet<string>(addresses.DefaultIfEmpty().Select(x => AddressUtils.ConvertAddressTo42(x)));
             return GetNativeTransactions(decodedAddresses, blockNum);
         }
 
-        public async Task<List<TxLogInfo>> GetTRC20Transactions(HashSet<string> decodedAddresses, HashSet<string> contractAddresses, int blockNum)
+        public async Task<List<TxLogInfo>> GetTRC20Transactions(HashSet<string> decodedAddresses, HashSet<string> contractAddresses, ulong blockNum)
         {
             var res = new List<TxLogInfo>();
             var txs = await apiClient.GetTransactionInfoByBlockNum(blockNum);
@@ -195,14 +195,14 @@ namespace Tron.Api
                 if (tr.contract_address == null)
                     continue;
                 var c1 = WalletAddress.Encode58Check(Utils.FromHexToByteArray(tr.contract_address));
-                if (contractAddresses != null && contractAddresses.Contains(c1) && contractAddresses.Any())
+                if (contractAddresses != null && contractAddresses.Any() && !contractAddresses.Contains(c1))
                     continue;
                 if (tr.log == null)
                     continue;
 
                 foreach (var l in tr.log)
                 {
-                    if (l.topics[0] != EncodedFunctionNames.Transfer || l.data == null)
+                    if (l.topics[0] != EncodedFunctionNames.Transfer || l.data == null || l.topics.Length != 3)
                         continue;
                     var from = WalletAddress.Encode58CheckPrefix(Utils.FromHexToByteArray(l.topics[1]));
                     var to = WalletAddress.Encode58CheckPrefix(Utils.FromHexToByteArray(l.topics[2]));
@@ -218,11 +218,12 @@ namespace Tron.Api
             return res;
         }
 
-        public async Task<List<TxLogInfo>> GetNativeTransactions(HashSet<string> decodedAddresses, int blockNum)
+        public async Task<TransactionLogs> GetNativeTransactions(HashSet<string> decodedAddresses, ulong blockNum)
         {
-            var res = new List<TxLogInfo>();
+            var res = new TransactionLogs { TxLogs = new List<TxLogInfo>() };
 
             var bi = await apiClient.GetBlockByNum(blockNum);
+            res.BlockDate = bi.block_header.raw_data.timestamp;
             OnBlockLoaded(bi.block_header.raw_data.number, bi.block_header.raw_data.timestamp);
             if (bi.transactions == null)
                 return res;
@@ -240,13 +241,13 @@ namespace Tron.Api
                         && !decodedAddresses.Contains(c.parameter.value.to_address))
                         continue;
 
-                    res.Add(ConvertToTxLogInfo(tr, c, blockNum, bi.block_header.raw_data.timestamp));
+                    res.TxLogs.Add(ConvertToTxLogInfo(tr, c, blockNum, bi.block_header.raw_data.timestamp));
                 }
             }
             return res;
         }
 
-        private TxLogInfo ConvertToTxLogInfo(Transaction2 tr, Contract c, int blockNum, DateTime blockDate)
+        private TxLogInfo ConvertToTxLogInfo(Transaction2 tr, Contract c, ulong blockNum, DateTime blockDate)
         {
             var res = new TxLogInfo
             {
@@ -278,7 +279,7 @@ namespace Tron.Api
             return res;
         }
 
-        public async Task<DateTime> GetBlockTimestampAsync(int blockNum)
+        public async Task<DateTime> GetBlockTimestampAsync(ulong blockNum)
         {
             var r = await apiClient.GetBlockByNum(blockNum);
             OnBlockLoaded(blockNum, r.block_header.raw_data.timestamp);

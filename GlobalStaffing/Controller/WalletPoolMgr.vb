@@ -7,14 +7,16 @@ Public Class WalletPoolMgr
     Public Const CacheName As String = "globalStaffing"
     Public Const CacheNameBB As String = "globalStaffingBBwallet"
 
-    Public Const minWallets As Integer = 120
+    Public Const minWallets As Integer = 2
     Public Const minAge As Integer = 5400 ' 90 min
 
     Shared Function Load() As Threading.Tasks.Task
-        Dim T As Threading.Tasks.Task = Threading.Tasks.Task.Run(Async Function()
-                                                                     Await PrepareWalletsAsync("ETH").ConfigureAwait(False)
-                                                                     Await PrepareWalletsAsync("BTC").ConfigureAwait(False)
-                                                                 End Function)
+        Dim t = Threading.Tasks.Task.Run(Async Function()
+                                             Await PrepareWalletsAsync("ETH").ConfigureAwait(False)
+                                             Await PrepareWalletsAsync("BTC").ConfigureAwait(False)
+                                             'Await PrepareWalletsAsync("LTC").ConfigureAwait(False)
+                                             'Await PrepareWalletsAsync("TRX").ConfigureAwait(False)
+                                         End Function)
 
         Return T
     End Function
@@ -25,22 +27,30 @@ Public Class WalletPoolMgr
         End Get
     End Property
 
-    Public Shared Async Function PrepareWalletsAsync(CoinCode As String, Optional StackLevel As Integer = 1) As Threading.Tasks.Task(Of Boolean)
+    Public Shared Function IsSupportedNetwork(network As String)
+        Return String.Compare(network, CryptoCoin.NetworkBtc, True) = 0 OrElse
+                String.Compare(network, CryptoCoin.NetworkEth, True) = 0 OrElse
+                String.Compare(network, CryptoCoin.NetworkLtc, True) = 0 OrElse
+                String.Compare(network, CryptoCoin.NetworkTron, True) = 0
+    End Function
+
+    Public Shared Function IsWyreSupportedNetwok(network As String)
+        Return String.Compare(network, CryptoCoin.NetworkBtc, True) = 0 OrElse
+            String.Compare(network, CryptoCoin.NetworkEth, True) = 0
+    End Function
+
+    Public Shared Async Function PrepareWalletsAsync(network As String, Optional StackLevel As Integer = 1) As Threading.Tasks.Task(Of Boolean)
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
         Dim retryPull As Boolean = False
 
-        Select Case CoinCode.ToLower
-            Case "eth", "usdc", "usdt"
-                CoinCode = "eth"
-            Case "btc"
-                CoinCode = "btc"
-            Case Else
-                Throw New Exception("coin is not supported")
-        End Select
+        If Not IsSupportedNetwork(network) Then
+            Throw New Exception($"Network {network} is not supported")
+        End If
 
+        network = network.ToLower()
 
         Try
-            cache.Insert("lockWallets-" & CoinCode, sharedLock, New CreatePolicy(2), False, False)
+            cache.Insert("lockWallets-" & network, sharedLock, New CreatePolicy(2), False, False)
 
             Dim vault As New DataManager(Nothing) With {
                     .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
@@ -48,13 +58,13 @@ Public Class WalletPoolMgr
                     .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
             Dim querySpec As FilterCollection = New FilterCollection()
-            querySpec(0) = New IndexValue(CoinCode)
+            querySpec(0) = New IndexValue(network)
             querySpec.MatchOptions = MatchOptions.MatchAll
 
             Dim result As ICollection = cache.Query(querySpec)
             Dim cacheCount As Integer = result.Count
             If cacheCount < minWallets / 2 Then
-                Dim dt = Await DB.ExecuteDTAsync(CN, "spGetWalletLog", New SqlParameter() {New SqlParameter("@coin", CoinCode)}).ConfigureAwait(False)
+                Dim dt = Await DB.ExecuteDTAsync(CN, "spGetWalletLog", New SqlParameter() {New SqlParameter("@coin", network)}).ConfigureAwait(False)
                 For Each R As DataRow In dt.Rows
                     Dim basket As New WalletBasket With {.CreateDate = R("createDate"), .Wallet = New NewWallet}
                     basket.Wallet.address = R("address")
@@ -70,7 +80,7 @@ Public Class WalletPoolMgr
                     cache.Insert(key, basket, New CreatePolicy(1440, False), True, False)
 
                     Dim metadata As New ObjectMetadata()
-                    metadata.IndexCollection(0) = New IndexValue(CoinCode)
+                    metadata.IndexCollection(0) = New IndexValue(network)
                     cache.SetMetadata(key, metadata, True)
                 Next
             End If
@@ -78,13 +88,13 @@ Public Class WalletPoolMgr
             If cacheCount <= minWallets Then
                 For i As Integer = minWallets - cacheCount + 2 To 0 Step -1
                     Dim basket As New WalletBasket With {.CreateDate = Now}
-                    basket.Wallet = GlobalStaffingCrypto.Crypto.CreateWallet(CoinCode)
+                    basket.Wallet = Await GlobalStaffingCrypto.Crypto.CreateWallet(New CryptoCoin With {.Network = network, .CoinCode = network}).ConfigureAwait(False)
                     Dim key1 As IStorageKey = vault.AddString(basket.Wallet.privateKey)
                     basket.EncodedKey = key1.EncodedKey
 
                     Dim pList As New List(Of SqlParameter)
                     pList.Add(New SqlParameter("@address", basket.Wallet.address))
-                    pList.Add(New SqlParameter("@coin", CoinCode))
+                    pList.Add(New SqlParameter("@coin", network))
                     pList.Add(New SqlParameter("@wKey1", Common.Encrypt(basket.Wallet.privateKey)))
                     pList.Add(New SqlParameter("@wID1", basket.EncodedKey))
                     If basket.Wallet.signerKey <> "" Then
@@ -100,7 +110,7 @@ Public Class WalletPoolMgr
                     cache.Insert(key, basket, New CreatePolicy(1440, False), True, False)
 
                     Dim metadata As New ObjectMetadata()
-                    metadata.IndexCollection(0) = New IndexValue(CoinCode)
+                    metadata.IndexCollection(0) = New IndexValue(network)
                     cache.SetMetadata(key, metadata, True)
                 Next
             End If
@@ -111,7 +121,7 @@ Public Class WalletPoolMgr
             Throw New Exception("Error processing PrepareWalletsAsync", ex)
         Finally
             If Not retryPull Then
-                cache.Remove("lockWallets-" & CoinCode)
+                cache.Remove("lockWallets-" & network)
             End If
         End Try
 
@@ -121,7 +131,7 @@ Public Class WalletPoolMgr
             End If
 
             Await Threading.Tasks.Task.Delay(10000).ConfigureAwait(False)
-            Return Await PrepareWalletsAsync(CoinCode, StackLevel + 1).ConfigureAwait(False)
+            Return Await PrepareWalletsAsync(network, StackLevel + 1).ConfigureAwait(False)
         Else
             Return True
         End If
@@ -129,7 +139,11 @@ Public Class WalletPoolMgr
 
     Public Shared Async Function GetWalletsV2Async(coin As CryptoCoin, customer As Customer) As Threading.Tasks.Task(Of List(Of WalletBasket))
         Dim res = New List(Of WalletBasket)()
-        If ReservePoolMgr.IsWyreReserveNeeded(customer) Then
+        If ReservePoolMgr.GetReserveProvider(customer) = eNetworkProvider.Wyre Then
+            If Not IsWyreSupportedNetwok(coin.Network) Then
+                Throw New Exception($"Coin {coin.Network} is not supported")
+            End If
+
             Dim swCoin = coin.Clone()
             swCoin.Network = CryptoCoin.NetworkWyre
 
@@ -146,24 +160,16 @@ Public Class WalletPoolMgr
         Return res
     End Function
 
-    Public Shared Async Function GetWalletsAsync(Coin As CryptoCoin, Optional StackLevel As Integer = 1) As Threading.Tasks.Task(Of WalletBasket)
+    Public Shared Async Function GetWalletsAsync(coin As CryptoCoin, Optional StackLevel As Integer = 1) As Threading.Tasks.Task(Of WalletBasket)
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
         Dim retryPull As Boolean
         Dim retryPulldelay As Integer = 0
         Dim output As WalletBasket = Nothing
 
-        'Select Case Coin.CoinCode.ToLower
-        '    Case "eth", "usdc", "usdt", "bbeth", "bbusdc", "bbusdt"
-        '        CoinCode = "eth"
-        '    Case "btc"
-        '        CoinCode = "btc"
-        '    Case Else
-        '        Throw New Exception("coin is not supported")
-        'End Select
-        If Not Coin.isBtcBlockchain AndAlso Not Coin.isbbEthBlockchain AndAlso Not Coin.isEthBlockchain Then
+        If Not IsSupportedNetwork(coin.Network) Then
             Throw New Exception("coin is not supported")
         End If
-        Dim network = Coin.Network.ToLower  ' If(Coin.isBtcBlockchain, "btc", "eth")
+        Dim network = coin.Network.ToLower  ' If(Coin.isBtcBlockchain, "btc", "eth")
         Try
             cache.Insert("lockWallets-" & network, sharedLock, New CreatePolicy(2), False, False)
 
@@ -216,7 +222,7 @@ Public Class WalletPoolMgr
             End If
 
             Await Threading.Tasks.Task.Delay(retryPulldelay * 1000).ConfigureAwait(False)
-            Return Await GetWalletsAsync(Coin, StackLevel + 1).ConfigureAwait(False)
+            Return Await GetWalletsAsync(coin, StackLevel + 1).ConfigureAwait(False)
         Else
             Dim T As Threading.Tasks.Task = Threading.Tasks.Task.Run(Function() PrepareWalletsAsync(network))
             Return output

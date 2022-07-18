@@ -36,7 +36,9 @@ Public Class IncomingTransactionHandler
             'maybe we should rescan last 10-20 blocks.
             'if we have 3+ sealing nodes, we get many reorgs. and reorgs may be deep
             Await ProcessBlockchain(Function(x) x.isbbEthBlockchain(), LastBlockBB, 0, 0).ConfigureAwait(False)
-            Await ProcessBlockchain(Function(x) x.isWyreBlockchain(), LastBlockWyre, 0, 0).ConfigureAwait(False)
+            Await ProcessBlockchain(Function(x) x.isWyreBlockchain(), GetStorageWalletLastBlock(CryptoCoin.NetworkWyre), 0, 0).ConfigureAwait(False)
+            'Await ProcessBlockchain(Function(x) x.isTronBlockchain(), GetStorageWalletLastBlock(CryptoCoin.NetworkTron), 20, 0).ConfigureAwait(False)
+            'Await ProcessBlockchain(Function(x) x.isLtcBlockchain(), GetStorageWalletLastBlock(CryptoCoin.NetworkLtc), 1, 0).ConfigureAwait(False)
 
             ''*******************************************
             ''* Get new transactions from ETH blockchain
@@ -91,6 +93,12 @@ Public Class IncomingTransactionHandler
         Finally
             SubTask.Exit()
         End Try
+    End Function
+
+    Private Function GetStorageWalletLastBlock(network As String) As ULong
+        Dim wlb As WalletFullBlockInfo = Nothing
+        If LastWalletBlocks.TryGetValue(network, wlb) Then Return wlb.StorageLastBlock
+        Return 0
     End Function
 
     Private Async Function ProcessBlockchain(networkSelector As Func(Of CryptoCoin, Boolean), lastBlock As ULong, skipLastBlocksCount As Integer, repeatLastBlocksCount As Integer) As Task
@@ -153,7 +161,11 @@ Public Class IncomingTransactionHandler
         Dim ethReplAddr2 As String = Nothing
         Dim refAddr As String = Nothing
         If startBlock < 2 Then
-            startBlock = Await GlobalStaffingCrypto.Crypto.GetBlockByDate(sameBlockchainCoins(0), StartDate.ToUniversalTime).ConfigureAwait(False)
+            Dim startDt = StartDate
+            If coin.isTronBlockchain() Then
+                startDt = SelectedWallets.Select(Function(x) x.App.createDate).Min()
+            End If
+            startBlock = Await GlobalStaffingCrypto.Crypto.GetBlockByDate(sameBlockchainCoins(0), startDt.ToUniversalTime).ConfigureAwait(False)
         End If
 
         Dim lastProcessedBlock = startBlock
@@ -216,11 +228,11 @@ Public Class IncomingTransactionHandler
                         Continue For
                     End If
 
-                    If ethReplAddr Is Nothing AndAlso (Not String.IsNullOrEmpty(PendingTransactionHandler.EthReplenishment.PrivateKey)) Then
-                        ethReplAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(PendingTransactionHandler.EthReplenishment.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
+                    If ethReplAddr Is Nothing AndAlso (Not String.IsNullOrEmpty(ReplenishmentHandler.EthReplenishment.PrivateKey)) Then
+                        ethReplAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(ReplenishmentHandler.EthReplenishment.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
                     End If
-                    If ethReplAddr2 Is Nothing AndAlso (Not String.IsNullOrEmpty(PendingTransactionHandler.IntermediateReplenishment.PrivateKey)) Then
-                        ethReplAddr2 = GlobalStaffingCrypto.Crypto.GetWalletAddress(PendingTransactionHandler.IntermediateReplenishment.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
+                    If ethReplAddr2 Is Nothing AndAlso (Not String.IsNullOrEmpty(ReplenishmentHandler.GetReplenishmentForNetwork(CryptoCoin.NetworkEth, eReplenishmentType.Intermediate)?.PrivateKey)) Then
+                        ethReplAddr2 = GlobalStaffingCrypto.Crypto.GetWalletAddress(ReplenishmentHandler.GetReplenishmentForNetwork(CryptoCoin.NetworkEth, eReplenishmentType.Intermediate)?.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
                     End If
                     If refAddr Is Nothing AndAlso (Not String.IsNullOrEmpty(RefundWalletPrivateKey)) Then
                         refAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(RefundWalletPrivateKey, ReplenishmentHandler.ethcoin).ToLower
@@ -530,6 +542,7 @@ Public Class IncomingTransactionHandler
                 'if we didn't load any block from Wyre, do not change block number in database
                 'this is because we don't have 'blockNumber' for wyre, but we use transaction date as blockNumber
                 'and we actually load all new transaction in reverse order (latest to oldest)
+                'also for Wyre we use blocknumber of the last processed block (not current blockchain block!) 
                 If coin.isWyreBlockchain() AndAlso startBlock >= lastProcessedBlock Then
                     Continue While
                 End If

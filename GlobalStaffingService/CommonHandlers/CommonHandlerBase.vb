@@ -20,6 +20,8 @@ Public MustInherit Class CommonHandlerBase
         Dim startTime As TimeSpan? = Nothing
         Dim type As String = T.FullName
         Try
+            Await ReplenishmentHandler.InitReplenishments().ConfigureAwait(False)
+
             Dim strtTimeArray As DailyStartTimeAttribute() = T.GetCustomAttributes(GetType(DailyStartTimeAttribute), True)
             If strtTimeArray?.Length > 0 Then
                 startTime = strtTimeArray(0).startTime
