@@ -272,7 +272,7 @@
 		height: 15px;
 		margin: 4px 5px;
 		cursor: pointer;
-		position: fixed;
+		position: absolute;
 	}
 	:global(span.dots > img) {
 		width: 15px;

@@ -594,7 +594,7 @@
 	{id}
 	bind:this={ref}
 	class="bbDG grid_regular b-r {className} {kind ? 'kind-' + kind : ''} {compact ? 'compact' : ''} msn {allowHorizontalScroll ? 'd-flex flex-column mb-2 hScr' : ''}  {mobileColumnsClass}"
-	class:isTable={allowHorizontalScroll || (!flex && !col && !mobileFlex)}
+	class:isTable={allowHorizontalScroll || (!flex && !col && ($device.desktop || !mobileFlex))}
 	class:mTbl_tgl={($device.tablet || $device.mobile) && !mobileFlex && mobileColumnsIndex}
 	class:mTbl_coli={mobileColumnsIndex}
 	class:shadow-ticket={!$device.mobile && kind != 'minimal'}

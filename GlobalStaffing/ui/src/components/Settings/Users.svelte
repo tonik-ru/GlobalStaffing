@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Button, SvgIcon, Table, Context, ModalHandler, Input, Dropdown } from '../../services/elements';
+	import { Button, SvgIcon, Table, Context, ModalHandler, Input, Dropdown, DataGrid } from '../../services/elements';
 	import EditUserModal from './UserModals/EditUserModal.svelte';
 	import RestrictPayeesModal from './UserModals/RestrictPayeesModal.svelte';
 	import PasswordChangeModal from './UserModals/PasswordChangeModal.svelte';
@@ -52,8 +52,70 @@
 			</div>
 		</div>
 	</div>
-	<!-- <div class="row"> -->
-	<Table tiny id="usersTable" mobileColumnsIndex="0,1,2">
+
+	<DataGrid
+		noApiSorting
+		mobileColumnsIndex="0,1,2"
+		sortableColumnsIndex="0,1,2"
+		dynamicHeaders={[
+			{ text: 'First Name' },
+			{ text: 'Last Name' },
+			{ text: 'Username' },
+			{ text: 'Transfers', class: 'fs80' },
+			{ text: 'Profiles', class: 'fs80' },
+			{ text: 'Recipients', class: 'fs80' },
+			{ text: 'Transactions', class: 'fs80' },
+			{ text: 'Users', class: 'fs80' },
+			{ text: 'Deposits', class: 'fs80' },
+			{ text: '', class: 'action' },
+		]}>
+		{#if $SettingsInterface && $SettingsInterface.data.users}
+			{#each $SettingsInterface.data.users.users as user}
+				<div class="g-r">
+					<div class="g-c pl25">{user.username}</div>
+					<div class="g-c">{user.firstName}</div>
+					<div class="g-c">{user.lastName}</div>
+					<div class="g-c ps-4"><SvgIcon size="xxxxxs" icon={user.allowTransfer ? 'checkmark-round' : ''} /></div>
+					<div class="g-c ps-4"><SvgIcon size="xxxxxs" icon={user.allowProfiles ? 'checkmark-round' : ''} /></div>
+					<div class="g-c ps-4"><SvgIcon size="xxxxxs" icon={user.allowRecipient ? 'checkmark-round' : ''} /></div>
+					<div class="g-c ps-4"><SvgIcon size="xxxxxs" icon={user.allowInvoices ? 'checkmark-round' : ''} /></div>
+					<div class="g-c ps-4"><SvgIcon size="xxxxxs" icon={user.allowUsers ? 'checkmark-round' : ''} /></div>
+					<div class="g-c ps-4"><SvgIcon size="xxxxxs" icon={user.allowDepositSchedule ? 'checkmark-round' : ''} /></div>
+
+					<div class="g-c action">
+						<Context
+							items={[
+								{ text: 'Edit', onClick: () => userSettings.openUser(2, user) },
+								{
+									text: 'Restrict Payees',
+									onClick: () => userSettings.getUserProfiles(user),
+								},
+								{
+									text: 'Change Password',
+									onClick: () => userSettings.changePassword(true),
+								},
+								{
+									text: 'Reset 2FA',
+									onClick: () => userSettings.reset2FA(user),
+								},
+								{
+									text: 'Remove From Here',
+									class: 'text-danger',
+									onClick: () => userSettings.removeUser(user, false, true),
+								},
+								{
+									text: 'Remove From All',
+									class: 'text-danger',
+									onClick: () => userSettings.removeUser(user, true, true),
+								},
+							]} />
+					</div>
+				</div>
+			{/each}
+		{/if}
+	</DataGrid>
+
+	<!-- <Table tiny id="usersTable" mobileColumnsIndex="0,1,2">
 		<thead>
 			<tr>
 				{#each tableHeaders as header}
@@ -76,7 +138,6 @@
 						<td class="ps-4"> <SvgIcon size="xxxxxs" icon={user.allowInvoices ? 'checkmark-round' : ''} /></td>
 						<td class="ps-4"> <SvgIcon size="xxxxxs" icon={user.allowUsers ? 'checkmark-round' : ''} /></td>
 						<td class="ps-4"> <SvgIcon size="xxxxxs" icon={user.allowDepositSchedule ? 'checkmark-round' : ''} /></td>
-						<!-- <td class="ps-4"><SvgIcon size='xxxxxs' icon="{user.allowInternalInvoices? 'checkmark-round' : ''}" /></td> -->
 						<td class="action">
 							<Context
 								items={[
@@ -109,8 +170,7 @@
 				{/each}
 			{/if}
 		</tbody>
-	</Table>
-	<!-- </div> -->
+	</Table> -->
 
 	{#if $accountInformation.isMasterUser}
 		<div class="px-4">
@@ -133,7 +193,37 @@
 	<!-- Pending Users -->
 	{#if $SettingsInterface.data.users && $SettingsInterface.data.users.invites.length}
 		<h5 class="p30">Pending User Invites</h5>
-		<Table tiny id="invitesTable" mobileColumnsIndex="0,1">
+		<DataGrid
+			mobileFlex={false}
+			mobileColumnsIndex="0,1"
+			dynamicHeaders={[{ text: 'First Name', class: 'pl25' }, { text: 'Last Name' }, { text: 'Invited' }, { text: 'Invite Link' }, { text: '', class: 'action' }]}>
+			{#if $SettingsInterface && $SettingsInterface.data.users}
+				{#each $SettingsInterface.data.users.invites as user}
+					<div class="g-r">
+						<div class="g-c pl25">{user.firstName}</div>
+						<div class="g-c">{user.lastName}</div>
+						<div class="g-c">{FormatString.Date(user.createDate)}</div>
+						<div class="g-c"><Input componentClass="form-control-sm" type="text" readonly value="{location.origin}/login?invite={user.inviteData}" /></div>
+
+						<div class="g-c action">
+							<Context
+								items={[
+									{
+										text: 'Email Invite',
+										onClick: () => userSettings.emailInvite(user.id),
+									},
+									{
+										text: 'Remove',
+										onClick: () => userSettings.removeInvite(user, true),
+									},
+								]} />
+						</div>
+					</div>
+				{/each}
+			{/if}
+		</DataGrid>
+
+		<!-- <Table tiny id="invitesTable" mobileColumnsIndex="0,1">
 			<thead>
 				<tr>
 					<th class="pl25">First Name</th>
@@ -169,7 +259,7 @@
 					</tr>
 				{/each}
 			</tbody>
-		</Table>
+		</Table> -->
 	{/if}
 
 	<!-- these are general modals used for all user actions -->
