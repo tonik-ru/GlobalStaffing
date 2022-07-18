@@ -1,10 +1,10 @@
 <script lang="ts">
+	import { Label, Device, Search, Boundary } from '../../services/elements';
 	import { themeID, accountInformation, documentTitle, menus } from '../../services/utilities/stores';
 	import Data from '../../services/utilities/data';
 	import Storage from '../../services/utilities/storage';
 	import CompanySwitch from './CompanySwitch.svelte';
 	import Hamburger from './Hamburger.svelte';
-	import { Label, Device, Search } from '../../services/elements';
 	import { fly } from 'svelte/transition';
 	import { quintOut } from 'svelte/easing';
 	import { device, mobilesearch, src, isProduction } from '../../services/utilities/general';
@@ -94,7 +94,9 @@
 
 <div id="bbHeader" class="container-fluid p0 m0 w100">
 	{#if $accountInformation.isLoggedIn}
-		<Notifications />
+		<Boundary silent onError={console.error}>
+			<Notifications />
+		</Boundary>
 	{/if}
 
 	{#if $menus && $accountInformation.isLoggedIn}
@@ -103,137 +105,141 @@
 		{/if}
 		{#if $device.desktop}
 			<header class="w100 {$mobilesearch.search ? '' : 'd-flex'} align-items-center bg-blur {scrollY < 90 || !$device.desktop ? 'p-r' : 'p-f sticky'} {hamburgerActive ? 'hamActive' : ''}">
-				{#if $mobilesearch.search}
-					<Search autoFocus element={$mobilesearch.searchParent} child={$mobilesearch.searchChild} className="mx-3" />
-				{:else}
-					<Device type="desktop">
-						<div class="flex-1 align-items-center justify-content-start d-flex">
-							<img class="bbLogo c-p" on:click={() => window.location.replace('/')} src="{src}/contenttheme/{$themeID}/logo-icon.svg" alt="logo" style="margin-left:15px;" />
-						</div>
-					</Device>
-					<div class="container">
-						<div class="d-flex justify-content-start gap-2 p-r">
-							<Hamburger className="flex-shrink-0 align-self-center" bind:hamburgerActive menus={$menus} />
-							<Device type="desktop">
-								<div class="bbMenu d-flex gap-4 p-r align-items-center">
-									<!-- MENUS-->
-									<a href="/wallets">Dashboard</a>
+				<Boundary silent onError={console.error}>
+					{#if $mobilesearch.search}
+						<Search autoFocus element={$mobilesearch.searchParent} child={$mobilesearch.searchChild} className="mx-3" />
+					{:else}
+						<Device type="desktop">
+							<div class="flex-1 align-items-center justify-content-start d-flex">
+								<img class="bbLogo c-p" on:click={() => window.location.replace('/')} src="{src}/contenttheme/{$themeID}/logo-icon.svg" alt="logo" style="margin-left:15px;" />
+							</div>
+						</Device>
+						<div class="container">
+							<div class="d-flex justify-content-start gap-2 p-r">
+								<Hamburger className="flex-shrink-0 align-self-center" bind:hamburgerActive menus={$menus} />
+								<Device type="desktop">
+									<div class="bbMenu d-flex gap-4 p-r align-items-center">
+										<!-- MENUS-->
+										<a href="/wallets">Dashboard</a>
 
-									{#if $menus['Transaction']}
-										<a href="/transactions">Activity</a>
-									{/if}
+										{#if $menus['Transaction']}
+											<a href="/transactions">Activity</a>
+										{/if}
 
-									{#if !isProduction || $accountInformation.uid == 14 || $accountInformation.uid == 15 || $accountInformation.uid == 37 || $accountInformation.uid == 167}
-										<span class="link" on:click={() => (openWizard = true)}>Wizard</span>
-									{/if}
+										{#if !isProduction || $accountInformation.uid == 14 || $accountInformation.uid == 15 || $accountInformation.uid == 37 || $accountInformation.uid == 167}
+											<span class="link" on:click={() => (openWizard = true)}>Wizard</span>
+										{/if}
 
-									{#if $menus['Pay Bills'] || $menus['Transfer Funds'] || $menus['Invoices'] || $menus['Withdraw To Bank'] || $menus['Send Wire Transfer']}
-										<span class="link" use:subMenu class:active={showSubMenu && subID == 'payments'} data-id="payments">Payments</span>
-									{/if}
-									<!-- {#if menus["Onetime Deposit"]}
-                        <a href="{menus["Onetime Deposit"]}">Deposit</a>
-                    {/if} -->
-									<!-- {#if menus["Recipients"]}
-                        <a href="{menus["Recipients"]}">Recipients</a>
-                    {/if} -->
-									<!-- {#if menus["Accounts"]}
-                        <a href="{menus["Accounts"]}">Accounts</a>
-                    {/if} -->
-									<!-- {#if menus["Gift Cards"]}
-                        <a href="{menus["Gift Cards"]}">Gift Cards</a>
+										{#if $menus['Pay Bills'] || $menus['Transfer Funds'] || $menus['Invoices'] || $menus['Withdraw To Bank'] || $menus['Send Wire Transfer']}
+											<span class="link" use:subMenu class:active={showSubMenu && subID == 'payments'} data-id="payments">Payments</span>
+										{/if}
+										<!-- {#if menus["Onetime Deposit"]}
+                            <a href="{menus["Onetime Deposit"]}">Deposit</a>
                         {/if} -->
+										<!-- {#if menus["Recipients"]}
+                            <a href="{menus["Recipients"]}">Recipients</a>
+                        {/if} -->
+										<!-- {#if menus["Accounts"]}
+                            <a href="{menus["Accounts"]}">Accounts</a>
+                        {/if} -->
+										<!-- {#if menus["Gift Cards"]}
+                            <a href="{menus["Gift Cards"]}">Gift Cards</a>
+                            {/if} -->
 
-									{#if $menus['NFT Assets'] && $accountInformation.cid == 195}
-										<span class="link" on:click={() => location.replace('/wattum')}>Wattum</span>
-									{/if}
+										{#if $menus['NFT Assets'] && $accountInformation.cid == 195}
+											<span class="link" on:click={() => location.replace('/wattum')}>Wattum</span>
+										{/if}
 
-									{#if $menus['New Customer'] || $menus['Compliance'] || $menus['Reserves'] || $menus['Exchanges'] || $menus['Blocked IPs'] || $menus['Reports'] || $menus['Cashflow']}
-										<span class="link" use:subMenu class:active={showSubMenu && subID == 'backoffice'} data-id="backoffice">Backoffice</span>
-									{/if}
+										{#if $menus['New Customer'] || $menus['Compliance'] || $menus['Reserves'] || $menus['Exchanges'] || $menus['Blocked IPs'] || $menus['Reports'] || $menus['Cashflow']}
+											<span class="link" use:subMenu class:active={showSubMenu && subID == 'backoffice'} data-id="backoffice">Backoffice</span>
+										{/if}
 
-									<!-- SUB MENUS-->
-									{#if showSubMenu}
-										<div
-											use:subMenuEnter
-											in:fly={{ y: 30, duration: 300, easing: quintOut }}
-											on:mouseenter={subMenuEnter}
-											on:mouseleave={subMenuLeave}
-											class="bbSubMenu b-r bg-white shadow-menu msn p20 p-a z5 wfc align-self-start"
-											style="left:{subPositionLeft}px">
-											{#if subID == 'payments'}
-												{#if $menus['Pay Bills']}
-													<a href={$menus['Pay Bills']}>Pay</a>
+										<!-- SUB MENUS-->
+										{#if showSubMenu}
+											<div
+												use:subMenuEnter
+												in:fly={{ y: 30, duration: 300, easing: quintOut }}
+												on:mouseenter={subMenuEnter}
+												on:mouseleave={subMenuLeave}
+												class="bbSubMenu b-r bg-white shadow-menu msn p20 p-a z5 wfc align-self-start"
+												style="left:{subPositionLeft}px">
+												{#if subID == 'payments'}
+													{#if $menus['Pay Bills']}
+														<a href={$menus['Pay Bills']}>Pay</a>
+													{/if}
+													{#if $menus['Transfer Funds']}
+														<a href={$menus['Transfer Funds']}>Transfer</a>
+													{/if}
+													{#if $menus['Invoices']}
+														<a href={$menus['Invoices']}>Invoices</a>
+													{/if}
+													{#if $menus['Withdraw To Bank']}
+														<a href={$menus['Withdraw To Bank']}>Withdraw to Bank</a>
+													{/if}
+													{#if $menus['Send Wire Transfer']}
+														<a href={$menus['Send Wire Transfer']}>Send Wire</a>
+													{/if}
 												{/if}
-												{#if $menus['Transfer Funds']}
-													<a href={$menus['Transfer Funds']}>Transfer</a>
-												{/if}
-												{#if $menus['Invoices']}
-													<a href={$menus['Invoices']}>Invoices</a>
-												{/if}
-												{#if $menus['Withdraw To Bank']}
-													<a href={$menus['Withdraw To Bank']}>Withdraw to Bank</a>
-												{/if}
-												{#if $menus['Send Wire Transfer']}
-													<a href={$menus['Send Wire Transfer']}>Send Wire</a>
-												{/if}
-											{/if}
 
-											{#if subID == 'backoffice'}
-												<div class="row g-5">
-													<div class="col-6">
-														<Label text="System" />
-														{#if $menus['New Customer']}
-															<a href={$menus['New Customer']}>New Customer</a>
-														{/if}
-														{#if $menus['Compliance']}
-															<a href={$menus['Compliance']}>Compliance</a>
-														{/if}
-														{#if $menus['Reserves']}
-															<a href={$menus['Reserves']}>Reserves</a>
-														{/if}
-														{#if $menus['Exchanges']}
-															<a href={$menus['Exchanges']}>Exchanges</a>
-														{/if}
-														{#if $menus['Blocked IPs']}
-															<a href={$menus['Blocked IPs']}>Blocked IPs</a>
-														{/if}
-														{#if $menus['Reports']}
-															<a href={$menus['Reports']}>Reports</a>
-														{/if}
+												{#if subID == 'backoffice'}
+													<div class="row g-5">
+														<div class="col-6">
+															<Label text="System" />
+															{#if $menus['New Customer']}
+																<a href={$menus['New Customer']}>New Customer</a>
+															{/if}
+															{#if $menus['Compliance']}
+																<a href={$menus['Compliance']}>Compliance</a>
+															{/if}
+															{#if $menus['Reserves']}
+																<a href={$menus['Reserves']}>Reserves</a>
+															{/if}
+															{#if $menus['Exchanges']}
+																<a href={$menus['Exchanges']}>Exchanges</a>
+															{/if}
+															{#if $menus['Blocked IPs']}
+																<a href={$menus['Blocked IPs']}>Blocked IPs</a>
+															{/if}
+															{#if $menus['Reports']}
+																<a href={$menus['Reports']}>Reports</a>
+															{/if}
+														</div>
+														<div class="col-6">
+															<Label text="Operation" />
+															{#if $menus['Cashflow']}
+																<a href={$menus['Cashflow']}>Cashflow</a>
+															{/if}
+														</div>
 													</div>
-													<div class="col-6">
-														<Label text="Operation" />
-														{#if $menus['Cashflow']}
-															<a href={$menus['Cashflow']}>Cashflow</a>
-														{/if}
-													</div>
-												</div>
-											{/if}
-										</div>
-									{/if}
-								</div>
-							</Device>
-							<Device type="mobile">
-								<div class="flex-1 align-items-center justify-content-center d-flex" on:click={() => window.location.replace('/')}>
-									<img class="bbLogo" src="{src}/contenttheme/{$themeID}/logo-icon.svg" alt="logo" />
-								</div>
-							</Device>
-							<Device type="desktop">
-								<div class="bbUser ms-auto">
-									<CompanySwitch deviceType={$device} />
-								</div>
-							</Device>
-							<!-- <Device type="desktop">
-                </Device> -->
+												{/if}
+											</div>
+										{/if}
+									</div>
+								</Device>
+								<Device type="mobile">
+									<div class="flex-1 align-items-center justify-content-center d-flex" on:click={() => window.location.replace('/')}>
+										<img class="bbLogo" src="{src}/contenttheme/{$themeID}/logo-icon.svg" alt="logo" />
+									</div>
+								</Device>
+								<Device type="desktop">
+									<div class="bbUser ms-auto">
+										<CompanySwitch deviceType={$device} />
+									</div>
+								</Device>
+								<!-- <Device type="desktop">
+                    </Device> -->
+							</div>
 						</div>
-					</div>
-				{/if}
+					{/if}
+				</Boundary>
 				<div class="flex-1" />
 			</header>
 		{:else}
 			<div class="p-r">
 				<div class="hdr_ham_title d-flex flex-row align-items-center gap-2 pt-3 ps-3">
-					<Hamburger className="flex-shrink-0 align-self-center z5" bind:hamburgerActive menus={$menus} />
+					<Boundary silent onError={console.error}>
+						<Hamburger className="flex-shrink-0 align-self-center z5" bind:hamburgerActive menus={$menus} />
+					</Boundary>
 					<div class="pageName t-6 fs110">{pageTitle}</div>
 				</div>
 			</div>
@@ -242,7 +248,9 @@
 </div>
 
 {#if openWizard}
-	<Wizard bind:open={openWizard} />
+	<Boundary silent onError={console.error}>
+		<Wizard bind:open={openWizard} />
+	</Boundary>
 {/if}
 
 {#if !isProduction && $device.mobile}

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { balanceChange, menus } from '../../services/utilities/stores';
-	import { Button } from '../../services/elements';
+	import { Button, Boundary } from '../../services/elements';
 	import Data from '../../services/utilities/data';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { Transactions, AccountsInterface } from './services';
@@ -25,49 +25,51 @@
 	};
 </script>
 
-<div id="rcTr" class="mb-4">
-	{#if $AccountsInterface.objects.transactions.processed}
-		{#if $AccountsInterface.objects.transactions.transactionsExist}
-			<!-- PENDING TRANSACTIONS -->
-			{#if $AccountsInterface.objects.transactions.pending.length > 0}
-				<span class="t-6 mb-2 dt w100">Pending Transactions</span>
-				<div class="d-flex flex-column gap-2 mb-4">
-					{#each $AccountsInterface.objects.transactions.pending as p}
-						<PendingTransaction data={p} {core} />
-					{/each}
-					{#if $AccountsInterface.objects.transactions.recent.length == 0}
-						<Button text="See All Transactions" kind="default round" onClick={openTransactions} />
-					{/if}
-				</div>
-			{/if}
-
-			<!-- RECENT TRANSACTIONS -->
-			{#if $AccountsInterface.objects.transactions.recent.length > 0}
-				<span class="t-6 mb-2 dt w100">Recent Activity</span>
-				<div class="d-flex flex-column gap-2 mb-4">
-					{#each $AccountsInterface.objects.transactions.recent as p, i}
-						<RecentTransaction className={i > 4 && !showMoreTransactions ? 'd-none' : 'd-flex'} data={p} {core} />
-					{/each}
-					{#if $AccountsInterface.objects.transactions.recent.length > 4}
-						{#if !showMoreTransactions}
-							<Button text="Show More" kind="default round" onClick={() => (showMoreTransactions = true)} />
-						{:else}
+<Boundary onError={console.error}>
+	<div id="rcTr" class="mb-4">
+		{#if $AccountsInterface.objects.transactions.processed}
+			{#if $AccountsInterface.objects.transactions.transactionsExist}
+				<!-- PENDING TRANSACTIONS -->
+				{#if $AccountsInterface.objects.transactions.pending.length > 0}
+					<span class="t-6 mb-2 dt w100">Pending Transactions</span>
+					<div class="d-flex flex-column gap-2 mb-4">
+						{#each $AccountsInterface.objects.transactions.pending as p}
+							<PendingTransaction data={p} {core} />
+						{/each}
+						{#if $AccountsInterface.objects.transactions.recent.length == 0}
 							<Button text="See All Transactions" kind="default round" onClick={openTransactions} />
 						{/if}
-					{/if}
-				</div>
+					</div>
+				{/if}
+
+				<!-- RECENT TRANSACTIONS -->
+				{#if $AccountsInterface.objects.transactions.recent.length > 0}
+					<span class="t-6 mb-2 dt w100">Recent Activity</span>
+					<div class="d-flex flex-column gap-2 mb-4">
+						{#each $AccountsInterface.objects.transactions.recent as p, i}
+							<RecentTransaction className={i > 4 && !showMoreTransactions ? 'd-none' : 'd-flex'} data={p} {core} />
+						{/each}
+						{#if $AccountsInterface.objects.transactions.recent.length > 4}
+							{#if !showMoreTransactions}
+								<Button text="Show More" kind="default round" onClick={() => (showMoreTransactions = true)} />
+							{:else}
+								<Button text="See All Transactions" kind="default round" onClick={openTransactions} />
+							{/if}
+						{/if}
+					</div>
+				{/if}
+			{:else}
+				<span class="t-6 mb-2 dt w100">Recent Transactions</span>
+				<span class="bg-white shadow_s msn br-100 db w100 p5 text-center fs-90 my-2">No Recent Transactions</span>
+				<Button text="See All Transactions" kind="default round" className="w100" onClick={openTransactions} />
 			{/if}
 		{:else}
-			<span class="t-6 mb-2 dt w100">Recent Transactions</span>
-			<span class="bg-white shadow_s msn br-100 db w100 p5 text-center fs-90 my-2">No Recent Transactions</span>
-			<Button text="See All Transactions" kind="default round" className="w100" onClick={openTransactions} />
+			<ActivityLoader height="160" />
 		{/if}
-	{:else}
-		<ActivityLoader height="160" />
-	{/if}
 
-	<GasStation />
-</div>
+		<GasStation />
+	</div>
+</Boundary>
 
 <style>
 	/* .trans_p {
