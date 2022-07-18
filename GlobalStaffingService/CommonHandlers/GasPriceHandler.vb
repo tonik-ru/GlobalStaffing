@@ -15,7 +15,7 @@ Public Class GasPriceHandler
             Dim _ratesService = GlobalStaffing.Biz.Services.ServiceFactory.GetRatesService()
             Await _ratesService.RefreshRates().ConfigureAwait(False)
 
-            'Await GlobalStaffing.CoinRates.RefreshRatesAsync.ConfigureAwait(False)
+            Await GlobalStaffing.CoinRates.RefreshRatesAsync.ConfigureAwait(False)
 
             Await GlobalStaffing.GasMgr.RefreshGasPriceAsync().ConfigureAwait(False)
 
