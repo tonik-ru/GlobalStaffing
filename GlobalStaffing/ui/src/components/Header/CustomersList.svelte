@@ -10,18 +10,19 @@
 	import Storage from '../../services/utilities/storage';
 
 	export let customers = undefined;
+	export let preventCompClose = false;
+	// export let compTimer = subTmr;
 
 	$: preventClose = false;
 	$: subTmr = undefined;
-	export const preventCompClose = preventClose;
-	// export let compTimer = subTmr;
 
 	const storage = new Storage();
-	let renderCustomers = false;
-
-	let companyFilter;
+	let renderCustomers = false,
+		scrollBarClicked = false,
+		companyFilter,
+		ref;
 	var scrollBar;
-	let ref;
+
 	const createScrollBar = (node) => {
 		import('smooth-scrollbar').then((module) => {
 			module.default.attachStyle();
@@ -34,6 +35,8 @@
 		return {
 			destroy() {
 				if (scrollBar) scrollBar.destroy();
+				document.removeEventListener('mousedown', handleMouseDown, true);
+				document.removeEventListener('mouseup', handleMouseUp, true);
 			},
 		};
 	};
@@ -43,6 +46,18 @@
 			scrollBar.scrollTop = 0;
 			scrollBar.update();
 		}
+	};
+
+	const handleMouseDown = (event) => {
+		if (event.target.classList.contains('scrollbar-thumb')) {
+			scrollBarClicked = true;
+			preventCompClose = true;
+		}
+	};
+
+	const handleMouseUp = () => {
+		scrollBarClicked ? '' : (preventCompClose = false);
+		scrollBarClicked = false;
 	};
 
 	const companyPin = async (pin, item, id) => {
@@ -83,6 +98,9 @@
 	let userClipboard = '';
 	let darkActive: any = false;
 	onMount(async () => {
+		document.addEventListener('mousedown', handleMouseDown, true);
+		document.addEventListener('mouseup', handleMouseUp, true);
+
 		userClipboard = await userInformation();
 
 		let html = document.getElementsByTagName('html')[0];
