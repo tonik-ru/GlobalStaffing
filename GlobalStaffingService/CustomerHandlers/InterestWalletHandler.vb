@@ -84,6 +84,8 @@ Public Class InterestWalletHandler
                                     Await UpdateBalanceCoinLoan(W, acc).ConfigureAwait(False)
                                 Case eInvestAccountType.SendWyre
                                     Await UpdateBalanceSendWyre(W, acc).ConfigureAwait(False)
+                                Case eInvestAccountType.CoinChange
+                                    Await UpdateBalanceCoinChange(W, acc).ConfigureAwait(False)
                             End Select
                         End If
                     Next

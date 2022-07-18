@@ -10,10 +10,11 @@ namespace CoinChangeApi
 {
     public class ApiClient
     {
-        private string apiKey; //8h5uY0k1UnRZ
+        private string apiKey; //8h5uY0k1UnRZ    production test: t1H8Gdojvjsk
         private string prefix;
         private Uri baseUri;
-        public ApiClient(string baseUrl = "https://api-gateway.coinchangetest.io", string apiKey = "8h5uY0k1UnRZ")
+//        public ApiClient(string baseUrl = "https://api-gateway.coinchangetest.io", string apiKey = "8h5uY0k1UnRZ")
+        public ApiClient(string baseUrl = "https://api-gateway.coinchange.io", string apiKey = "t1H8Gdojvjsk")
         {
             prefix = "/api/yaas/v1";
             this.apiKey = apiKey;
