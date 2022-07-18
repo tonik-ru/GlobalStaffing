@@ -38,6 +38,7 @@
 			});
 			if (Sentry && $accountInformation && $accountInformation.uid) {
 				Sentry.setTag('uid', $accountInformation.uid);
+				Sentry.setTag('uname', $accountInformation.firstName);
 				Sentry.setTag('cid', $accountInformation.cid);
 			}
 		}
