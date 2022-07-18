@@ -6,6 +6,7 @@
 	import Transfer from './Transfer.svelte';
 	import Pay from './Pay.svelte';
 	import { device, isProduction } from '../../services/utilities/general';
+	import { truncate } from '../../services/utilities/format';
 
 	export let open = false;
 	// export let data: any = {};
@@ -45,7 +46,7 @@
 					<div>
 						<h5 class="p0 m0">{$PaymentsInterface.ui.wizardTitle}</h5>
 						{#if $PaymentsInterface.ui.wizardSubtitle}
-							<span>{$PaymentsInterface.ui.wizardSubtitle}</span>
+							<span class="t-6" data-tip={$PaymentsInterface.ui.wizardSubtitle}>{truncate($PaymentsInterface.ui.wizardSubtitle, 30)}</span>
 						{/if}
 					</div>
 				</div>

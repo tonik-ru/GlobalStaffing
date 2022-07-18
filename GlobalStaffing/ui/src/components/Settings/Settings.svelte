@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Tabs } from '../../services/elements';
+	import { Tabs, Boundary } from '../../services/elements';
 	import Notification from './Notification.svelte';
 	import Security from './Security.svelte';
 	import CustomerInfo from './CustomerInfo.svelte';
@@ -62,54 +62,58 @@
 					},
 				]}
 				bind:activeComponent>
-				<div class={activeComponent == 'Security' ? '' : 'dn'}>
-					<Security />
-				</div>
-				<div class={activeComponent == 'CustomerInfo' ? '' : 'dn'}>
-					<CustomerInfo />
-				</div>
-				<div class={activeComponent == 'Users' ? '' : 'dn'}>
-					<Users />
-				</div>
-				<div class={activeComponent == 'Notifications' ? '' : 'dn'}>
-					<Notification />
-				</div>
-				<div class={activeComponent == 'Billing' ? '' : 'dn'}>
-					<Billing permissions={$menus} />
-				</div>
-				<div class={activeComponent == 'QuickBooks' ? '' : 'dn'}>
-					<QuickBooks />
-				</div>
-				<div class={activeComponent == 'Gateway' ? '' : 'dn'}>
-					<Gateway />
-				</div>
+				<Boundary onError={console.error}>
+					<div class={activeComponent == 'Security' ? '' : 'dn'}>
+						<Security />
+					</div>
+					<div class={activeComponent == 'CustomerInfo' ? '' : 'dn'}>
+						<CustomerInfo />
+					</div>
+					<div class={activeComponent == 'Users' ? '' : 'dn'}>
+						<Users />
+					</div>
+					<div class={activeComponent == 'Notifications' ? '' : 'dn'}>
+						<Notification />
+					</div>
+					<div class={activeComponent == 'Billing' ? '' : 'dn'}>
+						<Billing permissions={$menus} />
+					</div>
+					<div class={activeComponent == 'QuickBooks' ? '' : 'dn'}>
+						<QuickBooks />
+					</div>
+					<div class={activeComponent == 'Gateway' ? '' : 'dn'}>
+						<Gateway />
+					</div>
+				</Boundary>
 			</Tabs>
 		</div>
 		{#if $device.desktop}
-			<div class="col-9">
-				{#if activeComponent == 'Security'}
-					<Security />
-				{/if}
-				{#if activeComponent == 'CustomerInfo'}
-					<CustomerInfo />
-				{/if}
-				{#if activeComponent == 'Users'}
-					<Users />
-				{/if}
+			<Boundary onError={console.error}>
+				<div class="col-9">
+					{#if activeComponent == 'Security'}
+						<Security />
+					{/if}
+					{#if activeComponent == 'CustomerInfo'}
+						<CustomerInfo />
+					{/if}
+					{#if activeComponent == 'Users'}
+						<Users />
+					{/if}
 
-				{#if activeComponent == 'Notifications'}
-					<Notification />
-				{/if}
-				{#if activeComponent == 'Billing'}
-					<Billing permissions={$menus} />
-				{/if}
-				{#if activeComponent == 'QuickBooks'}
-					<QuickBooks />
-				{/if}
-				{#if activeComponent == 'Gateway'}
-					<Gateway />
-				{/if}
-			</div>
+					{#if activeComponent == 'Notifications'}
+						<Notification />
+					{/if}
+					{#if activeComponent == 'Billing'}
+						<Billing permissions={$menus} />
+					{/if}
+					{#if activeComponent == 'QuickBooks'}
+						<QuickBooks />
+					{/if}
+					{#if activeComponent == 'Gateway'}
+						<Gateway />
+					{/if}
+				</div>
+			</Boundary>
 		{/if}
 	{/if}
 </div>

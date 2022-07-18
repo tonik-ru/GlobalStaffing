@@ -69,7 +69,7 @@
 							{/if}
 						</svelte:fragment>
 					</Input>
-					{#if $PaymentsInterface.recipient.name && $PaymentsInterface.recipient.id && !$PaymentsInterface.ui.newRecipient}
+					{#if $PaymentsInterface.recipient.name && $PaymentsInterface.recipient.id && $PaymentsInterface.recipient.id != -1 && !$PaymentsInterface.ui.newRecipient}
 						<Button text="Edit" kind="default" icon="pencil-square-o" onClick={() => payments.recipientEdit($PaymentsInterface.recipient.id)} />
 					{/if}
 				</div>

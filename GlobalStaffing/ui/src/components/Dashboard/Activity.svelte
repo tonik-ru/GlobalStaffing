@@ -49,7 +49,7 @@
 						{#each $AccountsInterface.objects.transactions.recent as p, i}
 							<RecentTransaction className={i > 4 && !showMoreTransactions ? 'd-none' : 'd-flex'} data={p} {core} />
 						{/each}
-						{#if $AccountsInterface.objects.transactions.recent.length > 4}
+						{#if $AccountsInterface.objects.transactions.recent.length}
 							{#if !showMoreTransactions}
 								<Button text="Show More" kind="default round" onClick={() => (showMoreTransactions = true)} />
 							{:else}

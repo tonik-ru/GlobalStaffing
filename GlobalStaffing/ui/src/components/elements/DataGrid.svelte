@@ -693,6 +693,12 @@
 			height: 1px;
 		}
 	}
+
+	/* REMOVE AFTER ROUTER */
+	:global(table.cell-valignMiddle th.action) {
+		width: 65px;
+	}
+
 	.floatScroll {
 		position: fixed;
 		bottom: 3px;

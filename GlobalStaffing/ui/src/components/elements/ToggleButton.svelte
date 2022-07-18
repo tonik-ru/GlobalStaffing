@@ -219,6 +219,12 @@
 			selectedValue = undefined;
 			selectedValue2 = undefined;
 		}
+
+		if (selectedValue || selectedValue2 || selectedValueArray.length) {
+			if (ref && ref.classList.contains('error')) {
+				ref.classList.remove('error');
+			}
+		}
 	}
 
 	let prevMaxSelect = maxSelect;

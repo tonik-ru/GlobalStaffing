@@ -125,9 +125,14 @@ export function Validate(parent: string | object) {
                         }
                     } else if (el.classList.contains('bbToggleButton')) {
                         // TOGGLE BUTTON
-                        if (!el.getAttribute('aria-disabled') && el.querySelectorAll('.bbTB_b.active').length == 0) {
-                            el.classList.add('error');
-                            valid = false;
+                        if (!el.getAttribute('aria-disabled')) {
+                            if (el.querySelectorAll('.bbTB_b.active').length == 0) {
+                                el.classList.add('error');
+                                valid = false;
+                            } else {
+                                el.classList.remove('error');
+                                valid = true;
+                            }
                             continue;
                         }
                     } else if (el.classList.contains('bbCB') && !el.getAttribute('aria-disabled')) {

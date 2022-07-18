@@ -8,6 +8,13 @@
 
 	$: if ($error && onError) onError($error);
 	let help = false;
+
+	/*
+        NOTE FOR VITE AND HMR
+        I’ve also noticed that this package has an issue with Vite and HMR –
+        the error is shown on initial page load but after HMR the error component disappears completely. This won’t affect production though!
+        Needs testing on Vite and if needed removed from the dev env as in reality this is only needed for production!
+    */
 </script>
 
 {#if $error}

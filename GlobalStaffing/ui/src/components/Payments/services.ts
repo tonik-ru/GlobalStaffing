@@ -270,6 +270,7 @@ export class Payments {
                 await this.resetWizard(_PaymentsInterface.ui.wizardType);
                 return;
             } 
+            debugger
             switch (wizardType) {
                 case 0:
                     // TRANSFER 
@@ -326,18 +327,20 @@ export class Payments {
                         _PaymentsInterface.ui.newRecipientBank = false;
                         _PaymentsInterface.ui.newRecipientAccounting = false;
                         _PaymentsInterface.ui.selectDestination = false;
-                        debugger
-                        
+
                         if (_PaymentsInterface.ui.ignoreRecipient) {
                             _PaymentsInterface.ui.newProfile = true;
                             _PaymentsInterface.ui.newRecipient = false;
                             _PaymentsInterface.ui.wizardTitle = "Quick Pay";
                         } else {
+                            if (_PaymentsInterface.recipient.id == -1) {
+                                _PaymentsInterface.ui.newRecipient = true;
+                            }
                             let recipient = await this.recipientGet(_PaymentsInterface.ui.newRecipient ? -1 : _PaymentsInterface.recipient.id);
-                            if (!recipient || !recipient.recipients.length || (recipient && recipient.recipients[0] && !recipient.recipients[0].profiles.length)) {
+                            if (!_PaymentsInterface.ui.newRecipient && (!recipient || !recipient.recipients.length || (recipient && recipient.recipients[0] && !recipient.recipients[0].profiles.length))) {
                                 _PaymentsInterface.ui.newProfile = true;
                             } else {
-                                _PaymentsInterface.ui.selectDestination = true;
+                                _PaymentsInterface.ui.selectDestination = !_PaymentsInterface.ui.newRecipient;
                             }
                             if (_PaymentsInterface.ui.newRecipient) {
                                 updateStore.store = NewRecipient;
@@ -383,9 +386,11 @@ export class Payments {
                                 }
                             } else if (_PaymentsInterface.ui.newProfile && !_PaymentsInterface.ui.editRecipientBank) { // ADD NEW DESTINATION
                                 let saveProfile = await this.profileSave(_PaymentsInterface.recipient);
-                                _PaymentsInterface.ui.editFromDestination = false;
-                                _PaymentsInterface.ui.newProfile = false;
-                                _PaymentsInterface.ui.editProfile = false;
+                                if (saveProfile) {
+                                    _PaymentsInterface.ui.editFromDestination = false;
+                                    _PaymentsInterface.ui.newProfile = false;
+                                    _PaymentsInterface.ui.editProfile = false;
+                                }
                                 // console.log(saveProfile);
                                 proceed = saveProfile == undefined ? false : true;
                             } else if (_PaymentsInterface.ui.selectDestination && _PaymentsInterface.ui.editRecipient) { // DESTINATION LIST->EDIT RECIPIENT BANK (FROM DESTINATION SCREEN)
@@ -399,7 +404,7 @@ export class Payments {
                                     _PaymentsInterface.ui.editFromDestination = true;
                                     keepStep = true;
                             }
-                            
+
                             if (proceed && !keepStep) {
                                 await this.wizardPayAccountsSetup();
                             }
@@ -478,7 +483,7 @@ export class Payments {
                             await this.recipientsGet();
                             await this.resetNewRecipient();
                             if (_PaymentsInterface.ui.newProfile && !_PaymentsInterface.ui.ignoreRecipient) { // GOES BACK TO PROFILE SELECT // if new profile screen
-                                if (!_PaymentsInterface.ui.ignoreRecipient && _PaymentsInterface.recipient.data && Array.isArray(_PaymentsInterface.recipient.data.recipients) &&_PaymentsInterface.recipient.data.recipients[0].profiles.length) {
+                                if (!_PaymentsInterface.ui.ignoreRecipient && isSafe(()=>_PaymentsInterface.recipient.data.recipients[0].profiles.length)) {
                                     keepStep = true;
                                 }
                             } else {
@@ -506,8 +511,8 @@ export class Payments {
                         _PaymentsInterface.profile.data = undefined;
                         _PaymentsInterface.ui.newProfile = _PaymentsInterface.ui.ignoreRecipient;
                         _PaymentsInterface.ui.newProfileAdvanced = false;
-                        _PaymentsInterface.ui.selectDestination = true;
-                        
+                        _PaymentsInterface.ui.selectDestination = !_PaymentsInterface.ui.ignoreRecipient;
+
                         await this.resetTransactionInput();
   
                         let recipients = await this.recipientsGet();
@@ -974,7 +979,7 @@ export class Payments {
         return profile;
     }
 
-    forceSaveProfile = false
+    useExistingAccount = false;
     profileSave = async (recipient) => {
         let _NewProfile = get(NewProfile);
         const _PaymentsInterface = get(PaymentsInterface);
@@ -983,7 +988,7 @@ export class Payments {
             let recipientData = _PaymentsInterface.recipient.data.recipients[0]
             if (Array.isArray(recipientData.profiles) && recipientData.profiles.length) {
                 let matchExistingProfile = recipientData.profiles.filter(i=>i.toAddress === _NewProfile.toAddress && i.toCoinCode === _NewProfile.toCoinCode && i.preferredNetwork === _NewProfile.preferredNetwork)
-                if (matchExistingProfile.length && !this.forceSaveProfile) {
+                if (matchExistingProfile.length && !this.useExistingAccount) {
                     modal.modalType = "Warning";
                     modal.modalOpen = true
                     modal.modalTitle = "Existing destination found"
@@ -991,9 +996,13 @@ export class Payments {
                     modal.modalActionText = "Use existing";
                     modal.modalCloseOnSubmit = true;
                     modal.modalOnSubmit = async () => {
-                        this.forceSaveProfile = true;
+                        this.useExistingAccount = true;
+                        updateStore.store = PaymentsInterface;
+                        updateStore.object = "profile.id";
+                        updateStore.value = matchExistingProfile[0].id; // set profile id so wizardPayAccountsSetup can find it if selection missing
+                        updateStore.update();
                         await this.navigate(true);
-                        this.forceSaveProfile = false;
+                        this.useExistingAccount = false;
                     }
                     modal.create();
                     save = false
@@ -1003,6 +1012,11 @@ export class Payments {
 
         if (_PaymentsInterface.ui.editProfile) {
             _NewProfile.status = 3; // update profile
+        }
+
+        // sometimes server returns recipient.recipient (I think if there is an error)
+        if (recipient && recipient.recipient) {
+            recipient = recipient.recipient;
         }
 
         if (recipient && recipient.name === ("Generic")) {
@@ -1072,7 +1086,8 @@ export class Payments {
         if (!profiles.length) {
             multiUpdateStore.store = PaymentsInterface;
             multiUpdateStore.set = [
-                { object: "ui.newProfile", value: true}
+                { object: "ui.newProfile", value: true},
+                { object: "ui.selectDestination", value: false}
             ];
             multiUpdateStore.update();
             this.resetNewProfile();
@@ -1198,6 +1213,7 @@ export class Payments {
         const _NewProfile = get(NewProfile);
         const _Recipient = get(PaymentsInterface);
 
+
         // WIRE TRANSFER
         if (_NewProfile.type == 5) { 
 
@@ -1215,6 +1231,12 @@ export class Payments {
         updateStore.store = NewProfile;
         updateStore.value = _NewProfile;
         updateStore.update();
+
+        multiUpdateStore.store = PaymentsInterface;
+        multiUpdateStore.set = [
+            {object: "ui.newProfileAdvanced", value: false}
+        ];
+        multiUpdateStore.update();
 
     }
 
