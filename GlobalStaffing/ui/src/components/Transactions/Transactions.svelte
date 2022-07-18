@@ -347,7 +347,7 @@
 									{/if}
 								</div>
 
-								<DataGrid search dynamicHeaders={$TransactionsInterface.data.debit.gridHeaders}>
+								<DataGrid search dynamicHeaders={$TransactionsInterface.data.debit.gridHeaders} mobileFlex={false} tabletColumnsIndex="0,1,2,3,4,5,11" mobileColumnsIndex="0,1,2,11">
 									{#each $TransactionsInterface.data.debit.transactions as item}
 										<div class="g-r">
 											{#if !$TransactionsInterface.data.debit.gridByAccountType || $TransactionsInterface.data.debit.gridByAccountType == 1 || $TransactionsInterface.data.debit.gridByAccountType == 2 || $TransactionsInterface.data.debit.gridByAccountType == 3}
@@ -468,13 +468,13 @@
 													text={_.GetLabel('Approve selected')}
 													kind="primary"
 													size="md"
-													className="dbApproveList wire round white t-6"
+													className="dbApproveList wire round white mt-1 mb-1 t-6"
 													onClick={() => core.saveQBOStatus(1)} />
 												<Button
 													text={_.GetLabel('Skip selected')}
 													kind="primary"
 													size="md"
-													className="dbApproveList wire round white t-6 "
+													className="dbApproveList wire round white mt-1 mb-1 t-6 "
 													onClick={() => core.saveQBOStatus(2)} />
 											</div>
 										</div>
