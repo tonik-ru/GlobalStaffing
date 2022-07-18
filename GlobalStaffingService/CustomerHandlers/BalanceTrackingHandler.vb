@@ -127,7 +127,7 @@ Public Class BalanceTrackingHandler
             pList.Add(New SqlParameter("@lastBlockNumber", CLng(lastBlockNumber)))
             Dim dtSave As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBalanceTracking", pList.ToArray()).ConfigureAwait(False)
             If CInt(dtSave.Rows(0)("changed")) > 0 AndAlso CInt(dtSave.Rows(0)("isGood")) = 0 Then
-                Dim message As String = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") & " - Wallet balance changed to unsync. customerID: " & CustomerID & ", accID: " & W.ID & ", appID: " & A.ID & ", address: " & address & ", coin: " & coin.CoinCode
+                Dim message As String = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") & " - Wallet balance changed to unsync. customerID: " & CustomerID & ", accID: " & If(W Is Nothing, "", W.ID.ToString) & ", appID: " & A.ID & ", address: " & address & ", coin: " & coin.CoinCode
                 If bcAmount < (DT.Rows(0)("amountCoin") + DT.Rows(0)("amountCoinPending")) Then
                     message &= ", blockchain amount LESS than db"
                 Else
