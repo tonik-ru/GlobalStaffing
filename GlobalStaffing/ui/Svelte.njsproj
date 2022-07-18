@@ -96,6 +96,9 @@
     <Content Include="src\services\elements.js" />
     <Content Include="src\services\listComponents.js" />
     <Content Include="src\services\loaders.js" />
+    <Content Include="src\services\misc\Boundary\Boundary.svelte" />
+    <Content Include="src\services\misc\Boundary\createBoundary.js" />
+    <Content Include="src\services\misc\Boundary\DefaultBoundary.js" />
     <Content Include="src\services\utilities\fingerprint.js" />
     <Content Include="src\services\utilities\jsonViewer.js" />
     <Content Include="src\services\utilities\submitform.js" />
@@ -658,6 +661,7 @@
     <Folder Include="src\pages" />
     <Folder Include="src\services" />
     <Folder Include="src\services\misc" />
+    <Folder Include="src\services\misc\Boundary\" />
     <Folder Include="src\services\utilities" />
   </ItemGroup>
   <ItemGroup>
