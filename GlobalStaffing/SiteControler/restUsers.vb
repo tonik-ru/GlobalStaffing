@@ -115,6 +115,14 @@ Public Class restUsers
                     Theme.SendEmail(req.emailAddress, subject, body, "")
 
                     validationError = New DataItem() With {.ID = "info", .Value = "Password Required"}
+                Else
+                    validationError = New DataItem() With {.ID = "info", .Value = "Password Required"}
+                    IO.File.AppendAllText("c:\log\forgotPassword.txt", $"{Now} - {SessionBasket.CurrentVisitor.IPAddress} - {req.emailAddress}{vbCrLf}{vbCrLf}")
+                    'Dim mes = BlockCheck(False, True, False, "", "", "")
+                    'If mes <> "" Then
+                    '    blockError = New DataItem() With {.ID = "critical", .Value = mes}
+                    '    softError = Nothing
+                    'End If
                 End If
             ElseIf validationError Is Nothing AndAlso (V.User Is Nothing OrElse (String.IsNullOrWhiteSpace(req.userid) = False AndAlso V.User.Username.ToLower <> req.userid.ToLower)) Then
                 Dim inviteData As String() = Nothing
@@ -1643,7 +1651,7 @@ Public Class restUsers
         End If
 
         If blockMessage <> "" Then
-            blockMessage &= "<br/><br/>code: " & SessionBasket.CurrentSessionID
+            blockMessage &= "\n\ncode: " & SessionBasket.CurrentSessionID & " ip: " & SessionBasket.CurrentVisitor.IPAddress
         End If
         Return blockMessage
     End Function

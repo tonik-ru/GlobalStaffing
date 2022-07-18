@@ -512,7 +512,7 @@ Public Class QbTransactionHandler
 #End Region
 
     Private Function IsSoftError(message As String) As Boolean
-        If Unauthorized(message) OrElse CommunicationError(message) OrElse StaleError(message) OrElse message.ToLower.Contains("The operation has timed out") Then
+        If Unauthorized(message) OrElse CommunicationError(message) OrElse StaleError(message) OrElse message.ToLower.Contains("the operation has timed out") Then
             Return True
         Else
             Return False
@@ -547,8 +547,8 @@ Public Class QbTransactionHandler
     Private Function CommunicationError(message As String) As Boolean
         SubTask.Enter("CommunicationError")
         Try
-            If String.Equals("There was an error while communicating with the Ids Server.", message, StringComparison.InvariantCulture) OrElse
-               String.Equals("The remote server returned an error: (502) Bad Gateway.", message, StringComparison.InvariantCulture) OrElse
+            If message.ToLower.Contains("the remote server returned an error: (502) bad gateway.") OrElse
+               message.ToLower.Contains("there was an error while communicating with the ids server") OrElse
                message.ToLower.Contains("endpoint was not found") OrElse
                message.ToLower.Contains("few minutes and try again") OrElse
                message.ToLower.Contains("badgateway") Then

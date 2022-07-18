@@ -2659,6 +2659,7 @@ Public Class SessionBasket
                 params.Add("notes", "system login block," & Now)
                 Dim json As String = (New Web.Script.Serialization.JavaScriptSerializer).Serialize(params)
 
+                Dim errMes As String = ""
                 Try
                     wc = New Net.WebClient
                     wc.Headers(Net.HttpRequestHeader.ContentType) = "application/json"
@@ -2668,8 +2669,12 @@ Public Class SessionBasket
                     wc.UploadString("https://api.cloudflare.com/client/v4/accounts/" & accountID & "/firewall/access_rules/rules", "POST", json)
                 Catch ex As WebException
                     Dim sr As New IO.StreamReader(ex.Response.GetResponseStream())
-                    Throw New Exception(sr.ReadToEnd)
+                    errMes = sr.ReadToEnd
                 End Try
+
+                If errMes <> "" Then
+                    Throw New Exception(errMes)
+                End If
             End If
 
         End If

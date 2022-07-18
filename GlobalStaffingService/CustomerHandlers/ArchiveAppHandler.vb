@@ -45,7 +45,7 @@ Public Class ArchiveAppHandler
                     End SyncLock
                     If CheckAllDate.AddDays(1) < Now Then CheckAll = True
 
-                    For Each toApp In Apps.Where(Function(x) x.Archives.Count > 0 AndAlso x.bankName.ToLower <> "btc" AndAlso grpList.Contains(x.groupID))
+                    For Each toApp In Apps.Where(Function(x) x.Provider = eNetworkProvider.Blockchain AndAlso x.Archives.Count > 0 AndAlso x.bankName.ToLower <> "btc" AndAlso grpList.Contains(x.groupID))
                         For Each App In toApp.Archives
                             If CheckAll OrElse activeWallets.FirstOrDefault(Function(x) String.Compare(App.bankID, x, True) = 0) IsNot Nothing Then
                                 currentAppID = App.ID
