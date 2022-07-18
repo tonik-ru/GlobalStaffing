@@ -40,6 +40,7 @@
 				Sentry.setTag('uid', $accountInformation.uid);
 				Sentry.setTag('uname', $accountInformation.firstName);
 				Sentry.setTag('cid', $accountInformation.cid);
+				Sentry.setTag('cname', $accountInformation.customerName);
 			}
 		}
 	});
