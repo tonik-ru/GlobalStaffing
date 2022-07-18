@@ -32,11 +32,13 @@
 	import { SvgIcon } from '../../services/elements';
 	import { device } from '../../services/utilities/general';
 	import { sortTable, filterTable } from '../../services/utilities/tablehandler';
+	import Dropdown from './Dropdown.svelte';
 
 	export let tiny: boolean = false,
 		search: boolean = false,
 		id: string = '',
 		className: string = '',
+		THs = [],
 		tabletColumnsIndex = undefined,
 		mobileColumnsIndex = undefined,
 		clickable: boolean = false,
@@ -65,7 +67,8 @@
 		ref,
 		searchString = '',
 		isSearching = false,
-		recSearchTmr;
+		recSearchTmr,
+		searchIsolate;
 
 	if (mobileColumnsIndex) {
 		for (let col of mobileColumnsIndex) {
@@ -96,7 +99,15 @@
 
 			// Loop through all table rows, and hide those who don't match the search query
 			for (i = 0; i < tr.length; i++) {
-				td = tr[i].querySelectorAll('td');
+				if (filter === '') {
+					tr[i]['style'].display = '';
+					continue;
+				}
+				if (searchIsolate && searchIsolate !== -100) {
+					td = [tr[i].querySelectorAll('td')[searchIsolate]];
+				} else {
+					td = tr[i].querySelectorAll('td');
+				}
 				var found = false;
 				tdsearch: for (let a = 0; a < td.length; a++) {
 					if (td[a]) {
@@ -213,20 +224,36 @@
 			}
 		}
 	};
+
+	const clearSearch = () => {
+		searchString = '';
+		searchTable();
+	};
 </script>
 
 <div class="grid_regular borderRadius shadow-normal msn">
 	{#if search && id}
-		<!-- id is mendatory for search feature -->
-		<div class="recSearchWrp mt-4">
-			<span>
-				{#if isSearching}
-					<SvgIcon icon="animated-fixed-loader" fill="grey" className="svg-16" />
-				{:else}
-					<SvgIcon icon="search-find" fill="grey" className="svg-16" />
+		<div class="dgSearch d-flex flex-row gap-1 p-3">
+			<Dropdown className="wfc minW20" forceDefault={[{ text: 'Any', value: -100 }]} bind:selectedValue={searchIsolate} items={THs} on:select={searchTable} />
+			<div class="flex-1 p-r z2 d-flex">
+				<span class="p-a z3 top-50 translate-middle-y ms-3" style="height:23px">
+					{#if isSearching}
+						<SvgIcon icon="animated-fixed-loader" fill="grey" className="svg-16" />
+					{:else}
+						<SvgIcon icon="search-find" fill="grey" className="svg-16" />
+					{/if}
+				</span>
+				<input type="text" id="recSearchA" class="recSearch form-control pl40 pr40" bind:value={searchString} on:input={searchTable} placeholder="Search..." autocomplete="off" />
+
+				{#if searchString != ''}
+					<span class="p-a z3 top-50 translate-middle-y " style="right: 15px; cursor: pointer;" on:click={clearSearch}>
+						<span class="bg-default p5 br-100 d-flex justify-content-center align-items-center" style="width:24px; height:24px;">
+							<SvgIcon icon="close" className="svg-10 p0 m0" />
+						</span>
+					</span>
 				{/if}
-			</span>
-			<input type="text" id="recSearchA" class="recSearch form-control" bind:value={searchString} on:keyup={searchTable} on:paste={searchTable} placeholder="Search..." autocomplete="off" />
+			</div>
+			<slot name="additionalToolbar" />
 		</div>
 	{/if}
 	<table
@@ -266,7 +293,7 @@
 		transition: opacity 0.2s ease;
 		-webkit-transition: opacity 0.2s ease;
 	}
-	:global(.tbl_row_focused tr.gridRowToggled, .tbl_row_focused tr.tempWeb) {
+	:global(.tbl_row_focused tr.gridRowToggled, .tbl_row_focused tr.tempWeb, .tbl_row_focused tr.tempTR) {
 		opacity: 1;
 	}
 	:global(.tbl_row_focused tr.tempWeb) {
