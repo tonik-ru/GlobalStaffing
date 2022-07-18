@@ -270,8 +270,9 @@
 	:global(span.sort-icon > img) {
 		width: 15px;
 		height: 15px;
-		margin: 0px 5px;
+		margin: 4px 5px;
 		cursor: pointer;
+		position: fixed;
 	}
 	:global(span.dots > img) {
 		width: 15px;

@@ -527,7 +527,7 @@
 	};
 
 	const handleTableClick = (event) => {
-		if (!mobileColumnsIndex) return;
+		if (!mobileColumnsIndex || event.target.closest('.g-h')) return;
 		let target = event.target;
 		let tHeads = ref.querySelectorAll('.g-h .g-c');
 		let colCount = tHeads.length;
@@ -807,7 +807,7 @@
 		vertical-align: middle;
 	}
 
-	/* :global(.grid_regular > div:not(.dgSearch) .gsContextMenu) {
+	:global(.grid_regular > div:not(.dgSearch) .gsContextMenu) {
 		width: 40px;
 		height: 30px;
 		background: none;
@@ -817,7 +817,7 @@
 	:global(.grid_regular > div:not(.dgSearch) .gsContextMenu:hover, .grid_regular > div:not(.dgSearch) .gsContextMenu.active) {
 		background: var(--menu-button-bg);
 	}
-	:global(.grid_regular > div:not(.dgSearch) .gsContextMenu:before) {
+	/* :global(.grid_regular > div:not(.dgSearch) .gsContextMenu:before) {
 		width: 40px;
 		height: 30px;
 	}
