@@ -375,6 +375,7 @@
 		stuckHdr = false,
 		cloneHdr: any,
 		refGridHeader,
+		refSearch,
 		refGridHeaderH = 0;
 
 	$: scrollParentWidth = ref && ref.offsetWidth;
@@ -430,11 +431,13 @@
 		cScrTmr = setTimeout(() => {
 			if (ref && stickyHeader) {
 				let rowsBottom = ref.getBoundingClientRect().bottom + 20,
+					searchDivHeight = 0,
 					windowHeight = window.innerHeight;
 				gridRowsTop = ref.offsetTop;
 				floatScroll = windowHeight < rowsBottom && ref.getBoundingClientRect().top + 50 < windowHeight;
+				if (search && refSearch) searchDivHeight = refSearch.offsetHeight;
 
-				if (window.scrollY + pageHeaderH + refGridHeaderH > gridRowsTop + refGridHeaderH) {
+				if (window.scrollY + pageHeaderH + refGridHeaderH > gridRowsTop + refGridHeaderH + searchDivHeight) {
 					stickHead(true);
 				} else {
 					stickHead(false);
@@ -601,7 +604,7 @@
 	on:click={($device.tablet || $device.mobile) && !mobileFlex ? handleTableClick : undefined}>
 	{#if search && id}
 		<!-- id is mendatory for search feature -->
-		<div class="dgSearch d-flex flex-row gap-1 p-3">
+		<div class="dgSearch d-flex flex-row gap-1 p-3" bind:this={refSearch}>
 			<Dropdown className="wfc minW20" forceDefault={[{ text: 'Any', value: -100 }]} bind:selectedValue={searchIsolate} items={THs} on:select={searchTable} />
 			<div class="flex-1 p-r z2 d-flex">
 				<span class="p-a z3 top-50 translate-middle-y ms-3" style="height:23px">
