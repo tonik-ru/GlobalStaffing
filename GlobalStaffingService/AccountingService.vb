@@ -19,7 +19,7 @@ Public Class AccountingService
         Try
             Await AccountingMintCoinImp(bbRow, AmountFiat, bbCoinCode, amount, toWallet, customerId).ConfigureAwait(False)
         Catch ex As Exception
-            HandlerBase.Logger.Info("Accounting", ex.ToString())
+            HandlerBase.Logger.Info($"Accounting. BBRow: {bbRow}, bbCoinCode: {bbCoinCode}, toWallet: {toWallet}", ex.ToString())
         End Try
     End Function
 
