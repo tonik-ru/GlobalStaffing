@@ -119,7 +119,7 @@ Public Class BalanceTrackingHandler
             pList.Clear()
             pList.Add(New SqlParameter("@id", -1))
             pList.Add(New SqlParameter("@appID", A.ID))
-            pList.Add(New SqlParameter("@accountID", W.ID))
+            If W IsNot Nothing Then pList.Add(New SqlParameter("@accountID", W.ID))
             pList.Add(New SqlParameter("@blockchainBalance", bcAmount))
             pList.Add(New SqlParameter("@dbBalance", DT.Rows(0)("amountCoin")))
             pList.Add(New SqlParameter("@dbPending", DT.Rows(0)("amountCoinPending")))
