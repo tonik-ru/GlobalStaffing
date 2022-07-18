@@ -25,9 +25,7 @@
 <script lang="ts">
 	import { fade, fly } from 'svelte/transition';
 	import { expoOut } from 'svelte/easing';
-	import { getContext, onMount } from 'svelte';
-	import { onDestroy, beforeUpdate, afterUpdate } from 'svelte';
-	import { createEventDispatcher } from 'svelte';
+	import { getContext, onMount, onDestroy, beforeUpdate, afterUpdate, createEventDispatcher } from 'svelte';
 	import { device, arraysEqual } from '../../services/utilities/general';
 	import { Search, SvgIcon } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
@@ -37,85 +35,93 @@
 	let randomN = Math.floor(Math.random() * 10000);
 
 	/* Element options */
-	export let items = [];
-	export let forceDefault = []; // insert item on first position by adding forceDefault={[{name: "User", id: "0"}, {name: "User2", id: "1"}]}
-	export let itemsConstructor: string = ''; // adjust keys of response array keys if not matching the element construct
-	export let keepOpen = false; // if true it will keep context menu open when item is clicked
-	export let id = 'bbDD-' + randomN;
-	export const selected = false;
-	export let required = undefined;
-	export let label = '';
-	export let className: string = '';
-	export let height: number = undefined;
-	export let componentClass: string = '';
-	export let elementClass: string = '';
-	export let disabled = undefined;
-	if (disabled) required = false;
-	export let hideSelectedFromList = false;
-	export let sequential = '';
-	export let size: string = ''; //lg, xl
-	export let style: string = ''; // inline css style attribute applied to bbDD parent element
-	/* End element options */
-	export let selectedValue: string | number = undefined;
-	export let selectedValue2: string | number = undefined; // as value2 (itemValue2Key) or alternative value, example phone area code in countries/flags case
-	export let selectedValue3: string | number = undefined;
-	export let selectedValue4: string | number = undefined;
-	export let createSelectedValueArray = false;
-	export let selectedValueArray: Array<string | number> = undefined;
-	export let prevValueArray: Array<string | number> = undefined;
-	export let placeholder: string = '';
-	export let preselectItem: any = !placeholder ? 0 : false;
+	export let items = [],
+		forceDefault = [], // insert item on first position by adding forceDefault={[{name: "User", id: "0"}, {name: "User2", id: "1"}]}
+		itemsConstructor: string = '', // adjust keys of response array keys if not matching the element construct
+		keepOpen = false, // if true it will keep context menu open when item is clicked
+		id = 'bbDD-' + randomN,
+		selected = false,
+		required = undefined,
+		label = '',
+		className: string = '',
+		height: number = undefined,
+		componentClass: string = '',
+		elementClass: string = '',
+		disabled = undefined,
+		hideSelectedFromList = false,
+		sequential = '',
+		size: string = '', //lg, xl
+		style: string = '', // inline css style attribute applied to bbDD parent element
+		/* End element options */
+		selectedValue: string | number = undefined,
+		selectedValue2: string | number = undefined, // as value2 (itemValue2Key) or alternative value, example phone area code in countries/flags case
+		selectedValue3: string | number = undefined,
+		selectedValue4: string | number = undefined,
+		createSelectedValueArray = false,
+		selectedValueArray: Array<string | number> = undefined,
+		prevValueArray: Array<string | number> = undefined,
+		placeholder: string = '',
+		preselectItem: any = !placeholder ? 0 : false,
+		allowInitialRun = false; //
 
-	export let allowInitialRun = false; //
-	let interacted = false;
-
-	export let flags = undefined; // will render flag icons in dropdown
-	export let codes = undefined; // must pass code object with array of items
-	export let minimal = false;
-
-	export let coins = undefined; // will render asset type (coins) icon
-	export let accounts = [];
+	export let flags = undefined, // will render flag icons in dropdown
+		codes = undefined, // must pass code object with array of items
+		minimal = false,
+		coins = undefined, // will render asset type (coins) icon
+		accounts = [],
+		ref = null /** Obtain a reference to the button HTML element */,
+		open = false,
+		search = false,
+		/* addon on items constructor */
+		itemAddonText = '', //similar to itemsConstructor, set key name for text
+		itemAddonTextClass = '',
+		itemAddonSubText = '', //similar to itemsConstructor, set key name for text
+		itemAddonSubTextClass = '',
+		addonTitle = '', //similar to itemsConstructor, set key name for title/subtitle
+		addonTitleClass = '',
+		addonParentClass = '', // set class name for
+		destroyCleanupValue: any = -999,
+		selectedIndex = undefined;
 
 	export const value: string | number = '';
 	export const onclick: object = {};
 
-	export let ref = null; /** Obtain a reference to the button HTML element */
-
-	export let open = false;
-	export let search = false;
-
-	/* addon on items constructor */
-	export let itemAddonText = ''; //similar to itemsConstructor, set key name for text
-	export let itemAddonTextClass = '';
-	export let itemAddonSubText = ''; //similar to itemsConstructor, set key name for text
-	export let itemAddonSubTextClass = '';
-	export let addonTitle = ''; //similar to itemsConstructor, set key name for title/subtitle
-	export let addonTitleClass = '';
-	export let addonParentClass = ''; // set class name for
-
-	export let destroyCleanupValue: any = -999;
-
 	/* variables used in items/options loop */
-	let itemTextKey = 'text';
-	let itemValueKey = 'value';
-	let itemValue2Key = 'value2';
-	let itemValue3Key = 'value3';
-	let itemValue4Key = 'value4';
-
-	let prevItems = [];
-
-	let sharedItems = undefined;
-	let parentItemsConstructor: string = '';
+	let itemTextKey = 'text',
+		itemValueKey = 'value',
+		itemValue2Key = 'value2',
+		itemValue3Key = 'value3',
+		itemValue4Key = 'value4',
+		prevItems = [],
+		sharedItems = undefined,
+		parentItemsConstructor: string = '';
 	/* items data constructor if server object has different keys that don't match Dropdown element */
 
-	let selectedItem = undefined;
-	export let selectedIndex = undefined;
-	let isArray = false;
+	let selectedItem = undefined,
+		isArray = false,
+		error = false,
+		pass = required ? false : true,
+		interacted = false,
+		// let searchString = '';
+		dd = null, // dropdown ref for getting all text from dropdown
+		deselectedItem = undefined,
+		currentValue: string | number = undefined,
+		dispatchTmr,
+		newItemsObj = [],
+		body = document.body,
+		firstOpen = false,
+		hoverItem = undefined,
+		initPlaces = undefined,
+		ref_i_selectedValue = undefined,
+		iteration = 0,
+		scrollBarClicked = false,
+		mountRun = true,
+		isMouseClick = false,
+		searchAutoFocus = false;
 
-	let error = false;
-	let pass = required ? false : true;
-	// let searchString = '';
-	let dd = null; // dropdown ref for getting all text from dropdown
+	var scrollBar = undefined;
+
+	if (disabled) required = false;
 
 	/* code specific for DropdownGroup parent wrapper */
 	sharedItems = getContext('DDGroup-sharedItems');
@@ -130,14 +136,6 @@
 		sharedItemsGroup = sequential;
 	}
 
-	let deselectedItem = undefined;
-	let currentValue: string | number = undefined;
-
-	let dispatchTmr;
-	let newItemsObj = [];
-
-	let body = document.body;
-
 	/* ///////// START ADDITIONAL GOOGLE PLACES LOGIC ///////// */
 	export let addressAutocomplete = {
 		addressInputID: '',
@@ -145,7 +143,6 @@
 		stateSelectID: '',
 		cityInputID: '',
 	};
-	let initPlaces = undefined;
 	export let allowProgrammaticUpdate = false; // used for programatically updating dropdown
 	export const updateProgrammaticValue = (ref_iID: string, value: string | number) => {
 		let ref_i: any = document.getElementById(ref_iID);
@@ -155,7 +152,7 @@
 		const ref_i_event = new Event('input', { bubbles: true, cancelable: true });
 		ref_i.dispatchEvent(ref_i_event);
 	};
-	let ref_i_selectedValue = undefined;
+
 	const handleRefiInput = () => {
 		// special address case
 		if (selectedValue === 'XX' && items && items.length == 1 && items[0][itemValueKey] && items[0][itemValueKey] === 'XX') return;
@@ -229,7 +226,6 @@
 		selectedValue = selValue;
 	};
 
-	let iteration = 0;
 	$: {
 		if (
 			(items && items.length == 0 && accounts && accounts.length > 0) ||
@@ -524,8 +520,6 @@
 	}
 
 	let mBar = document.getElementById('mBar');
-	let firstOpen = false;
-	let hoverItem = undefined;
 	//let searchBar;
 	$: if (open) {
 		processForceDefault();
@@ -556,7 +550,6 @@
 		}
 	}
 
-	let scrollBarClicked = false;
 	const scrollBarClick = (event) => {
 		if (event.target.classList.contains('scrollbar-thumb')) {
 			scrollBarClicked = true;
@@ -673,8 +666,6 @@
 		}
 	};
 
-	var scrollBar = undefined;
-
 	const scrollTo = (className) => {
 		if (!ref) return;
 		const scrollC = ref.querySelector('.scroll-content');
@@ -709,7 +700,6 @@
 		}
 	};
 
-	let mountRun = true;
 	onMount(async () => {
 		mountRun = false;
 
@@ -776,9 +766,6 @@
 		let type = $device.mobile ? fly(node, { y: 200, duration: 600, easing: expoOut, opacity: 1 }) : fade(node, { duration: 250, easing: expoOut });
 		return type;
 	}
-
-	let isMouseClick = false;
-	let searchAutoFocus = false;
 
 	function ddClickOpen(target) {
 		isMouseClick = false;
