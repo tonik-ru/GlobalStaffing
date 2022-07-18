@@ -30,6 +30,7 @@
 		dynamicHeaders: Array<header> = [],
 		headerConstructor = '',
 		columnConstructor = '',
+		tabletColumnsIndex = undefined,
 		mobileColumnsIndex = undefined,
 		filterColumns = undefined;
 
@@ -50,6 +51,10 @@
 		key: string;
 		component?: any;
 		class?: string;
+	}
+
+	if ($device.tablet && tabletColumnsIndex) {
+		mobileColumnsIndex = tabletColumnsIndex;
 	}
 
 	if (mobileColumnsIndex && mobileColumnsIndex.indexOf(',') > -1) {
@@ -526,9 +531,13 @@
 		let target = event.target;
 		let tHeads = ref.querySelectorAll('.g-h .g-c');
 		let colCount = tHeads.length;
-
 		if (target) {
 			let parentTR = target.closest('.g-r');
+			let closeTD = target.closest('.g-c');
+			if (closeTD && closeTD.classList.contains('action')) {
+				let gsContextMenu = closeTD.querySelectorAll('.gsContextMenu');
+				if (gsContextMenu) return;
+			}
 			let tData = parentTR.querySelectorAll('.g-c');
 			if (parentTR.classList.contains('active')) {
 				if (ref.querySelector('.g-r-temp')) {
@@ -542,7 +551,17 @@
 					ref.querySelector('.g-r-temp').remove();
 				}
 
-				let _table = '';
+				let dataGrid = target.closest('.dataGrid');
+				dataGrid.querySelectorAll('.g-r').forEach((element) => {
+					if (element.classList.contains('active')) {
+						element.classList.remove('active');
+					}
+				});
+
+				const gridHeader = document.getElementById(`gridHeader${id}`);
+				let w = 0;
+				if (gridHeader) w = gridHeader.offsetWidth - 40;
+				let _table = `<div class="w0"><div class="p-r overflow-h" style="width: ${w}px">`;
 				tData.forEach((element, i) => {
 					if (mobileColumnsIndex && !mobileColumnsIndex.includes(i.toString())) {
 						if (!tHeads[i].classList.contains('action')) {
@@ -553,8 +572,16 @@
 						}
 					}
 				});
-				parentTR.insertAdjacentHTML('afterEnd', `<div class="${parentTR.classList.toString()} g-r-temp"><div class="g-c" colspan="${colCount}">${_table}</div></div>`);
-
+				_table += '</div></div>';
+				let colsHtml = '<div class="g-c"></div>';
+				colsHtml = colsHtml.repeat(colCount - 1);
+				parentTR.insertAdjacentHTML(
+					'afterEnd',
+					`<div class="${parentTR.classList.toString()} g-r-temp">
+                        <div class="g-c">${_table}</div>
+                        ${colsHtml}
+                    </div>`
+				);
 				parentTR.classList.add('active'); // for change icon
 			}
 		}
@@ -567,11 +594,11 @@
 	{id}
 	bind:this={ref}
 	class="bbDG grid_regular b-r {className} {kind ? 'kind-' + kind : ''} {compact ? 'compact' : ''} msn {allowHorizontalScroll ? 'd-flex flex-column mb-2 hScr' : ''}  {mobileColumnsClass}"
-	class:isTable={allowHorizontalScroll || (!flex && !col && (!$device.mobile || !mobileFlex))}
-	class:mTbl_tgl={$device.mobile && !mobileFlex && mobileColumnsIndex}
+	class:isTable={allowHorizontalScroll || (!flex && !col && !mobileFlex)}
+	class:mTbl_tgl={($device.tablet || $device.mobile) && !mobileFlex && mobileColumnsIndex}
 	class:mTbl_coli={mobileColumnsIndex}
 	class:shadow-ticket={!$device.mobile && kind != 'minimal'}
-	on:click={$device.mobile && !mobileFlex ? handleTableClick : undefined}>
+	on:click={($device.tablet || $device.mobile) && !mobileFlex ? handleTableClick : undefined}>
 	{#if search && id}
 		<!-- id is mendatory for search feature -->
 		<div class="dgSearch d-flex flex-row gap-1 p-3">
@@ -597,12 +624,12 @@
 			<slot name="additionalToolbar" />
 		</div>
 	{/if}
-	<div class={allowHorizontalScroll ? `${$device.mobile ? 'overflow-s' : 'overflow-x-h'}` : ''} bind:this={refInner} on:touchmove={handleTouch}>
+	<div class={allowHorizontalScroll ? `${$device.tablet || $device.mobile ? 'overflow-s' : 'overflow-x-h'}` : ''} bind:this={refInner} on:touchmove={handleTouch}>
 		<div class="dataGrid {componentClass}" bind:this={gridRows} class:flex class:layout_columns={col}>
 			{#if dynamicHeaders.length}
 				<div
 					id="gridHeader{id}"
-					class="g-h dynamic_h {$device.mobile && mobileFlex && !allowHorizontalScroll ? 'd-flex flex-row' : ''} {mobileColumnsClass}"
+					class="g-h dynamic_h {($device.tablet || $device.mobile) && mobileFlex && !allowHorizontalScroll ? 'd-flex flex-row' : ''} {mobileColumnsClass}"
 					bind:this={refGridHeader}
 					class:nowrap={allowHorizontalScroll}
 					class:mTbl_coli={mobileColumnsIndex}>
@@ -613,7 +640,7 @@
 									? header[headerClassKey]
 									: ''}"
 								class:sortable={sortable && header.id}
-								class:pt5={$device.mobile}
+								class:pt5={$device.tablet || $device.mobile}
 								on:click={!noApiSorting && sortable && header.id ? () => handleSorting(header.id) : undefined}>
 								{#if header.component}
 									{#if header.component == 'CheckboxBasic'}
@@ -650,7 +677,7 @@
 		</div>
 	</div>
 
-	{#if allowHorizontalScroll && !$device.mobile}
+	{#if allowHorizontalScroll && $device.desktop}
 		<div bind:this={refScoller} class="scrollable-content" class:floatScroll on:scroll={() => handleScroll()} style="width: {scrollParentWidth}px;">
 			<div class="dib height-1" style="width: {scrollDivWidth}px;" />
 		</div>
@@ -780,27 +807,34 @@
 		vertical-align: middle;
 	}
 
-	:global(.grid_regular div .gsContextMenu, div.action .gsContextMenu) {
+	/* :global(.grid_regular > div:not(.dgSearch) .gsContextMenu) {
 		width: 40px;
 		height: 30px;
 		background: none;
 		border-radius: 5px;
 		margin-left: 5px;
 	}
-	:global(.grid_regular div .gsContextMenu:hover, div.action .gsContextMenu:hover, .grid_regular .gsContextMenu.active, div.action .gsContextMenu.active) {
+	:global(.grid_regular > div:not(.dgSearch) .gsContextMenu:hover, .grid_regular > div:not(.dgSearch) .gsContextMenu.active) {
 		background: var(--menu-button-bg);
 	}
-	:global(.grid_regular div .gsContextMenu:before, div.action .gsContextMenu:before) {
+	:global(.grid_regular > div:not(.dgSearch) .gsContextMenu:before) {
 		width: 40px;
 		height: 30px;
 	}
-	:global(.grid_regular div .gsContextMenu:after, div.action .gsContextMenu:after) {
+	:global(.grid_regular > div:not(.dgSearch) .gsContextMenu:after) {
 		width: 40px;
 		height: 30px;
-	}
+	} */
 	:global(.grid_regular div .gs_cmw) {
 		text-align: left;
 		width: 180px;
+	}
+	:global(.grid_regular .g-r-temp-c) {
+		display: flex;
+		margin: 5px 0;
+	}
+	:global(.grid_regular .g-r-temp-c > div) {
+		flex: 1;
 	}
 
 	@media (min-width: 768px) {
@@ -968,17 +1002,48 @@
 			flex: 1;
 		}
 
-		:global(.mTbl_coli.g-h .g-c, .mc-0 .g-r .g-c) {
+		:global(.mTbl_coli.g-h .g-c, .mTbl_coli .g-r .g-c) {
 			display: none;
 		}
-		:global(.mc-0.mTbl_coli.g-h .g-c:nth-child(1), .mc-1.mTbl_coli.g-h .g-c:nth-child(2), .mc-2.mTbl_coli.g-h .g-c:nth-child(3), .mc-3.mTbl_coli.g-h .g-c:nth-child(4), .mc-4.mTbl_coli.g-h
-				.g-c:nth-child(5), .mc-5.mTbl_coli.g-h .g-c:nth-child(6), .mc-6.mTbl_coli.g-h .g-c:nth-child(7), .mc-7.mTbl_coli.g-h .g-c:nth-child(8), .mc-8.mTbl_coli.g-h
-				.g-c:nth-child(9), .mc-9.mTbl_coli.g-h .g-c:nth-child(10), .mc-10.mTbl_coli.g-h .g-c:nth-child(11), .mc-11.mTbl_coli.g-h .g-c:nth-child(12)) {
+		:global(div.mTbl_coli.mc-0.g-h .g-c:nth-child(1), div.mTbl_coli.mc-0 .g-r .g-c:nth-child(1)) {
+			display: table-cell;
+		}
+		:global(div.mTbl_coli.mc-1.g-h .g-c:nth-child(2), div.mTbl_coli.mc-1 .g-r .g-c:nth-child(2)) {
+			display: table-cell;
+		}
+		:global(div.mTbl_coli.mc-2.g-h .g-c:nth-child(3), div.mTbl_coli.mc-2 .g-r .g-c:nth-child(3)) {
+			display: table-cell;
+		}
+		:global(div.mTbl_coli.mc-3.g-h .g-c:nth-child(4), div.mTbl_coli.mc-3 .g-r .g-c:nth-child(4)) {
+			display: table-cell;
+		}
+		:global(div.mTbl_coli.mc-4.g-h .g-c:nth-child(5), div.mTbl_coli.mc-4 .g-r .g-c:nth-child(5)) {
+			display: table-cell;
+		}
+		:global(div.mTbl_coli.mc-5.g-h .g-c:nth-child(6), div.mTbl_coli.mc-5 .g-r .g-c:nth-child(6)) {
+			display: table-cell;
+		}
+		:global(div.mTbl_coli.mc-6.g-h .g-c:nth-child(7), div.mTbl_coli.mc-6 .g-r .g-c:nth-child(7)) {
+			display: table-cell;
+		}
+		:global(div.mTbl_coli.mc-7.g-h .g-c:nth-child(8), div.mTbl_coli.mc-7 .g-r .g-c:nth-child(8)) {
+			display: table-cell;
+		}
+		:global(div.mTbl_coli.mc-8.g-h .g-c:nth-child(9), div.mTbl_coli.mc-8 .g-r .g-c:nth-child(9)) {
+			display: table-cell;
+		}
+		:global(div.mTbl_coli.mc-9.g-h .g-c:nth-child(10), div.mTbl_coli.mc-9 .g-r .g-c:nth-child(10)) {
+			display: table-cell;
+		}
+		:global(div.mTbl_coli.mc-10.g-h .g-c:nth-child(11), div.mTbl_coli.mc-10 .g-r .g-c:nth-child(11)) {
+			display: table-cell;
+		}
+		:global(div.mTbl_coli.mc-11.g-h .g-c:nth-child(12), div.mTbl_coli.mc-11 .g-r .g-c:nth-child(12)) {
 			display: table-cell;
 		}
 	}
 
-	:global(div.mTbl_tgl .g-h .g-c, div.mTbl_tgl.mc-0 .g-r .g-c) {
+	:global(div.mTbl_tgl .g-h .g-c, div.mTbl_tgl .g-r .g-c) {
 		display: none;
 	}
 	:global(div.mTbl_tgl.mc-0 .g-h .g-c:nth-child(1), div.mTbl_tgl.mc-0 .g-r .g-c:nth-child(1)) {
