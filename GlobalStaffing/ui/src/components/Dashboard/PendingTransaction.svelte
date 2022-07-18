@@ -8,8 +8,6 @@
 		core = undefined,
 		className = '',
 		expand = false;
-
-	let modalOpen = false;
 </script>
 
 {#if data}
@@ -94,23 +92,13 @@
 {/if}
 
 {#if $AccountsInterface.modals.HelpDeskModal.open && data.ID == $AccountsInterface.modals.HelpDeskModal.Id}
-	<ModalHandler type="helpdesk" taskID={2} bind:open={modalOpen} addonData={{ transactionID: data.ID, lastError: data.lastError }} />
+	<ModalHandler type="helpdesk" taskID={2} bind:open={$AccountsInterface.modals.HelpDeskModal.open} addonData={{ transactionID: data.ID, lastError: data.lastError }} />
 {/if}
 
 <style>
 	:global(.trans_p) {
 		transition: padding 0.1s ease;
 	}
-	/* :global(body.desktop .trans_p:not(.active)) {
-		transform: scale(0.99);
-		transition: transform 0.2s ease;
-		z-index: 9;
-	}
-	:global(body.desktop .trans_p:not(.inDetails).hover) {
-		transform: scale(1.03);
-		z-index: 10;
-	} */
-
 	:global(.trans_p:not(.inDetails).hover, .trans_p:not(.inDetails).active) {
 		border-radius: 23px !important;
 		padding: 15px !important;

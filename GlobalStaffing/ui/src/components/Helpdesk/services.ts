@@ -16,9 +16,9 @@ const HelpdeskMethods = {
         platformID: -1,
 		id: -1,
 		summary: '',
-		BoardID: 1,
-		TaskID: 1,
-		PriorityID: 3,
+		boardID: 1,
+		taskID: 1,
+		priorityID: 3,
 		isClosed: false, // pass true when resolving a ticket
 		notes: [
 			{
@@ -36,7 +36,8 @@ const HelpdeskMethods = {
         platform: "SCE",
         assetID: 0,
 	},    
-	states: {
+    states: {
+        isModal : false,
 		loadingTickets: false,
         viewTicket: false,
         viewTicketLoaded: false,
@@ -49,7 +50,13 @@ const HelpdeskMethods = {
 		tickets: [],
         zammadTickets:[],
 		boards: [],
-		modal: undefined,
+        modal: {
+            id:-1,
+            open: false,
+            type: "",
+            title: "",
+            text: ""
+        },
 		ticketAttachment: undefined,
         groups: [],
         ticket: {
@@ -82,6 +89,22 @@ export const HelpdeskInterface = writable(clone(HelpdeskMethods));
 
 export class Helpdesk {
     themeID = get(themeID);
+
+    init = async () => {
+        const _HelpdeskInterface = get(HelpdeskInterface);
+        if (_HelpdeskInterface.states.isModal) {
+            if (!_HelpdeskInterface.states.newTicket && _HelpdeskInterface.objects.ticket.id == -1) {
+                _HelpdeskInterface.states.newTicket = true;
+            }
+        }
+
+        multiUpdateStore.store = HelpdeskInterface;
+        multiUpdateStore.set = [
+            {object: "states", value: _HelpdeskInterface.states},
+            {object: "objects.modal", value: _HelpdeskInterface.objects.modal},
+        ];
+        multiUpdateStore.update();
+    }
 
     getBoards = async () => {
        
@@ -273,7 +296,7 @@ export class Helpdesk {
 			_HelpdeskInterface.ticket.status = 2;
 
             if (_HelpdeskInterface.ticket.platform == "Zammad"){
-                _HelpdeskInterface.ticket.BoardID = _HelpdeskInterface.ticket.zammadSubCategory;
+                _HelpdeskInterface.ticket.boardID = _HelpdeskInterface.ticket.zammadSubCategory;
             }
 
 			passObj = _HelpdeskInterface.ticket;
@@ -531,9 +554,8 @@ export class Helpdesk {
         }else{
             let data = await this.getBoards();
 			let tasks = data && data.boards[0] ? data.boards[0].tasks : [];
-            
             let subTitle = undefined;
-            let taskIndex = tasks.findIndex((e) => { return Number(e.ID) == Number(_HelpdeskInterface.ticket.TaskID)});
+            let taskIndex = tasks.findIndex((e) => { return Number(e.ID) == Number(_HelpdeskInterface.ticket.taskID)});
             if (taskIndex >= 0){
                 subTitle = tasks[taskIndex].Value
             }

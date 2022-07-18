@@ -12,6 +12,7 @@
         "icons:viewer": "rollup -c rollup.config.iconsViewer.js && sirv iconsViewer --port 5556"
     },
     "devDependencies": {
+        "@crownframework/svelte-error-boundary": "^1.0.3",
         "@rollup/plugin-commonjs": "^22.0.1",
         "@rollup/plugin-node-resolve": "^13.3.0",
         "@rollup/plugin-replace": "^4.0.0",

@@ -228,8 +228,11 @@ const runFetch = async (actionName, config, silent: boolean = false) => {
 	if (!silent) {
 		fullPageLoader();
 	}
-	let run = await fetch(actionName, config);
-	if (!run.ok) {
+    let run = await fetch(actionName, config);
+
+    const contentType = run.headers.get("content-type");
+    if (contentType && contentType.indexOf("application/json") !== -1) {
+        if (!run.ok) {
 		if (!run.headers.get('Content-Type') || !run.headers.get('Content-Type').startsWith('application/json')) {
 			console.log('Server did not return application/json object');
 			fullPageLoader(false);
@@ -237,7 +240,7 @@ const runFetch = async (actionName, config, silent: boolean = false) => {
 		}
 
         let error = await run.clone().json(); // clone response so initial function receives unfulfilled promise
-        console.error("Fetch error", error)
+        console.log("Fetch error", error)
 		if (error && error.Message && error.Message.toLowerCase() == 'token expired') {
 			let rt = await refreshToken();
 			if (rt) {
@@ -258,6 +261,13 @@ const runFetch = async (actionName, config, silent: boolean = false) => {
 			sessionErrorsHandler(error);
 		}
 	}
+    } else {
+        // return response.text().then(text => {
+        // // The response wasn't a JSON object
+        // // Process your text as a String
+        // });
+    }
+	
 	if (!silent) {
 		fullPageLoader(false);
 	}

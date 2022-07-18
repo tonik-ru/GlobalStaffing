@@ -734,7 +734,7 @@ export class Transactions {
             multiUpdateStore.store = HelpdeskInterface;
             multiUpdateStore.set = [
                 {object: 'states', key: 'newTicket', value: true},
-                {object: 'ticket', key: 'TaskID', value: 2},
+                {object: 'ticket', key: 'taskID', value: 2},
                 {object: 'ticket', key: 'minerInformation', value: 'Transaction ID: '+a.ID+' ('+reason +')'},
                 {object: 'objects', key: 'transactionTicketData', value: transactionDetails},
             ];
@@ -763,7 +763,7 @@ export class Transactions {
                 {object: 'states', key: 'newTicket', value: true},
                 {object: 'states', key: 'zammadGroup', value: true},
                 {object: 'states', key: 'zammadPopup', value: true},
-                {object: 'ticket', key: 'TaskID', value: 4},
+                {object: 'ticket', key: 'taskID', value: 4},
                 {object: 'ticket', key: 'assetID', value: a.id},
                 {object: 'ticket', key: 'platform', value: 'Zammad'},
                 {object: 'ticket', key: 'minerInformation', value: a.name + ', S/N: ' + a.serialNumber},

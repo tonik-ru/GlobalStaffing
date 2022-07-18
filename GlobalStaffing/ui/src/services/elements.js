@@ -63,6 +63,8 @@ import VirtualList from '../components/elements/VirtualList.svelte';
 
 import RegexMatch from '../components/elements/RegexMatch.svelte';
 
+import Boundary from '../services/misc/Boundary/DefaultBoundary';
+
 export {
 	Action,
 	Button,
@@ -119,4 +121,5 @@ export {
 	GridView,
 	RegexMatch,
 	InView,
+	Boundary,
 };

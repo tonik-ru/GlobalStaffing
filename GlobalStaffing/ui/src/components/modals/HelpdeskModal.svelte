@@ -9,6 +9,7 @@
 
 	export let open = false;
 	export let taskID = 0; // *see IDs binding below
+	export let priorityID = 3;
 	export let title = '';
 	export let text = '';
 	export let addonData = undefined;
@@ -23,6 +24,9 @@
 	let hidePrimaryButton = true;
 
 	onMount(async () => {
+		$HelpdeskInterface.ticket.taskID = taskID;
+		$HelpdeskInterface.ticket.priorityID = priorityID;
+
 		await core.embeddedHelpDesk();
 		title = $HelpdeskInterface.objects.embeddedData.title;
 		hidePrimaryButton = $HelpdeskInterface.objects.embeddedData.hidePrimaryButton;

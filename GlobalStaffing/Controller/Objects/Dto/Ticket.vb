@@ -21,7 +21,7 @@
     Public Property boardID As Integer
     Public Property taskID As Integer
     Public Property projectID As Integer
-    Public Property prioirtyID As Integer
+    Public Property priorityID As Integer
     Public Property isClosed As Boolean
 
     Public Property loadTimeStamp As DateTime
@@ -69,7 +69,7 @@
         Me.createDate = Common.ConvertDate(R.Item("createDate"))
         Me.statusName = R.Item("statusName").ToString
         Me.impactName = R.Item("impactName").ToString
-        Me.prioirtyID = Common.ConvertInteger(R.Item("priorityID"))
+        Me.priorityID = Common.ConvertInteger(R.Item("priorityID"))
         Me.lastUpdateDate = Common.ConvertDate(R.Item("lastUpdateDate"))
         Me.summary = R.Item("summary").ToString()
 
