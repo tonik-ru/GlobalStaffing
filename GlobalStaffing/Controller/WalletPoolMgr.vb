@@ -7,7 +7,7 @@ Public Class WalletPoolMgr
     Public Const CacheName As String = "globalStaffing"
     Public Const CacheNameBB As String = "globalStaffingBBwallet"
 
-    Public Const minWallets As Integer = 2
+    Public Const minWallets As Integer = 120
     Public Const minAge As Integer = 5400 ' 90 min
 
     Shared Function Load() As Threading.Tasks.Task
@@ -15,7 +15,7 @@ Public Class WalletPoolMgr
                                              Await PrepareWalletsAsync("ETH").ConfigureAwait(False)
                                              Await PrepareWalletsAsync("BTC").ConfigureAwait(False)
                                              'Await PrepareWalletsAsync("LTC").ConfigureAwait(False)
-                                             'Await PrepareWalletsAsync("TRX").ConfigureAwait(False)
+                                             Await PrepareWalletsAsync("TRX").ConfigureAwait(False)
                                          End Function)
 
         Return T
