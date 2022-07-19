@@ -232,7 +232,8 @@ Public Class ReplenishmentHandler
 
         Dim replenishment = If(replenishmentConfig.Replenishment, GetReplenishment(coin, replenishmentConfig.ReplenishmentType))
         If replenishment Is Nothing Then
-            Throw New ApplicationException($"{replenishmentConfig.ReplenishmentType} is not available for {coin}")
+            'Throw New ApplicationException($"{replenishmentConfig.ReplenishmentType} is not available for {coin}")
+            Return Nothing
         End If
 
         'If Not coin.isEthBlockchain OrElse (coin.CoinCode.ToLower = "eth" AndAlso replenishment IsNot PendingTransactionHandler.IntermediateReplenishment) Then Return Nothing
