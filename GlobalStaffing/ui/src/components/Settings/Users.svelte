@@ -54,6 +54,7 @@
 	</div>
 
 	<DataGrid
+		mobileFlex={false}
 		noApiSorting
 		mobileColumnsIndex="0,1,2"
 		sortableColumnsIndex="0,1,2"

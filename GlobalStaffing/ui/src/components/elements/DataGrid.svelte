@@ -541,18 +541,29 @@
 				let gsContextMenu = closeTD.querySelectorAll('.gsContextMenu');
 				if (gsContextMenu) return;
 			}
+
+			// removing .toggled from untracked element
+			gridRows.querySelectorAll('div.g-r').forEach((element) => {
+				if (element.classList.contains('g-r-toggled')) {
+					element.classList.remove('g-r-toggled');
+				}
+			});
+
 			let tData = parentTR.querySelectorAll('.g-c');
 			if (parentTR.classList.contains('active')) {
 				if (ref.querySelector('.g-r-temp')) {
 					ref.querySelector('.g-r-temp').remove();
 				}
 				parentTR.classList.remove('active');
+				gridRows.classList.remove('g-r-focused');
 			} else {
 				if (parentTR.classList.contains('g-r-temp')) return;
 
 				if (ref.querySelector('.g-r-temp')) {
 					ref.querySelector('.g-r-temp').remove();
 				}
+				gridRows.classList.add('g-r-focused');
+				parentTR.classList.add('g-r-toggled');
 
 				let dataGrid = target.closest('.dataGrid');
 				dataGrid.querySelectorAll('.g-r').forEach((element) => {
@@ -1011,7 +1022,7 @@
 			flex: 1;
 		}
 
-		:global(.mTbl_coli.g-h .g-c, .mTbl_coli .g-r .g-c) {
+		:global(.mTbl_coli.g-h .g-c:not(.action), .mTbl_coli .g-r .g-c:not(.action)) {
 			display: none;
 		}
 		:global(div.mTbl_coli.mc-0.g-h .g-c:nth-child(1), div.mTbl_coli.mc-0 .g-r .g-c:nth-child(1)) {
@@ -1050,9 +1061,12 @@
 		:global(div.mTbl_coli.mc-11.g-h .g-c:nth-child(12), div.mTbl_coli.mc-11 .g-r .g-c:nth-child(12)) {
 			display: table-cell;
 		}
+		:global(span.sort-icon > img) {
+			margin-top: 0px !important;
+		}
 	}
 
-	:global(div.mTbl_tgl .g-h .g-c, div.mTbl_tgl .g-r .g-c) {
+	:global(div.mTbl_tgl .g-h .g-c:not(.action), div.mTbl_tgl .g-r .g-c:not(.action)) {
 		display: none;
 	}
 	:global(div.mTbl_tgl.mc-0 .g-h .g-c:nth-child(1), div.mTbl_tgl.mc-0 .g-r .g-c:nth-child(1)) {
@@ -1109,5 +1123,38 @@
 		height: 14px;
 		margin-right: 7px;
 		/* transform: rotateX(180deg); */
+	}
+
+	/*  mobile toggled row style */
+
+	div.g-r-toggled,
+	.g-r-temp {
+		background: white;
+	}
+	.g-r-focused > div {
+		opacity: 0.5;
+		transition: opacity 0.2s ease;
+		-webkit-transition: opacity 0.2s ease;
+	}
+	.g-r-focused div.g-r-toggled,
+	.g-r-focused div.g-r-temp {
+		opacity: 1;
+	}
+	.g-r-focused div.g-r-toggled div.g-c {
+		background: white !important;
+	}
+	.g-r-focused div.g-r-toggled div:first-of-type {
+		border-top-left-radius: 5px;
+	}
+	.g-r-focused div.g-r-toggled div:last-of-type {
+		border-top-right-radius: 5px;
+	}
+	.g-r-focused div.g-r-temp {
+		position: relative;
+		z-index: 5;
+	}
+	.grid_regular .g-r-toggled .gsContextMenu,
+	.g-r-toggled td.action .gsContextMenu {
+		background: var(--menu-button-bg);
 	}
 </style>
