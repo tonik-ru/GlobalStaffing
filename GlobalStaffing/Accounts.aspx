@@ -509,7 +509,7 @@
             var content = "";
             var el = x;
 
-            if (id != null && id.indexOf("-1") <= -1) {
+            if (el && id != null && id.indexOf("-1") <= -1) {
                 if (el.closest(".gridRow")) {
                     el.closest(".gridRow").classList.add("editing");
                 } else if (el.closest(".tempTR")) {
