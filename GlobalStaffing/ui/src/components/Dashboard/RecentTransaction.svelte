@@ -111,7 +111,16 @@
 					{/if}
 
 					{#if hovered == true}
-						<Context
+						{#if data.externalPrivateInvoiceID && !data.lastError}
+							{#if data.externalPrivateInvoiceDetails}
+								<Button text="Details" kind="default round" size="xs" onClick={() => core.getReceipt(data.externalPrivateInvoiceID, false)} />
+							{/if}
+							<Button text="Receipt" kind="primary round" size="xs" onClick={() => core.getReceipt(data.externalPrivateInvoiceID)} />
+						{/if}
+						{#if data.lastError && data.confirmStatus != 2}
+							<Button kind="default round" size="xs" text="Help" icon="helpdesk" onClick={() => core.helpClick(data, 'Recent Transactions', 'defaultHelp')} />
+						{/if}
+						<!-- <Context
 							open={false}
 							className="hasTitle text-start"
 							size="sm"
@@ -129,7 +138,7 @@
 								data.destinationBlockchainURL ? { text: 'Destination Wallet', onClick: () => window.open(data.destinationBlockchainURL, '_blank') } : null,
 							]}>
 							<span class="gs_cm_title d-flex align-items-center w100">Transaction ID: {data.ID}</span>
-						</Context>
+						</Context> -->
 					{/if}
 				</div>
 			</div>
