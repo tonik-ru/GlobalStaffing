@@ -53,7 +53,7 @@
 		class?: string;
 	}
 
-	if ($device.tablet && tabletColumnsIndex) {
+	if (tabletColumnsIndex && ($device.tablet || ($device.mobile && !mobileColumnsIndex))) {
 		mobileColumnsIndex = tabletColumnsIndex;
 	}
 
@@ -89,7 +89,8 @@
 	if (sortableColumnsIndex && sortableColumnsIndex.indexOf(',') > -1) {
 		sortableColumnsIndex = sortableColumnsIndex.split(',');
 	}
-	if (mobileColumnsIndex) {
+
+	if (mobileColumnsIndex && (($device.tablet && tabletColumnsIndex) || $device.mobile)) {
 		for (let col of mobileColumnsIndex) {
 			mobileColumnsClass += ' mc-' + col;
 		}
@@ -572,9 +573,7 @@
 					}
 				});
 
-				const gridHeader = document.getElementById(`gridHeader${id}`);
-				let w = 0;
-				if (gridHeader) w = gridHeader.offsetWidth - 40;
+				const w = parentTR.offsetWidth - 40;
 				let _table = `<div class="w0"><div class="p-r overflow-h" style="width: ${w}px">`;
 				tData.forEach((element, i) => {
 					if (mobileColumnsIndex && !mobileColumnsIndex.includes(i.toString())) {
@@ -609,10 +608,10 @@
 	bind:this={ref}
 	class="bbDG grid_regular b-r {className} {kind ? 'kind-' + kind : ''} {compact ? 'compact' : ''} msn {allowHorizontalScroll ? 'd-flex flex-column mb-2 hScr' : ''}  {mobileColumnsClass}"
 	class:isTable={allowHorizontalScroll || (!flex && !col && ($device.desktop || !mobileFlex))}
-	class:mTbl_tgl={($device.tablet || $device.mobile) && !mobileFlex && mobileColumnsIndex}
-	class:mTbl_coli={mobileColumnsIndex}
+	class:mTbl_tgl={($device.tablet || $device.mobile) && !mobileFlex && mobileColumnsIndex && mobileColumnsClass}
+	class:mTbl_coli={mobileColumnsIndex && mobileColumnsClass}
 	class:shadow-ticket={!$device.mobile && kind != 'minimal'}
-	on:click={($device.tablet || $device.mobile) && !mobileFlex ? handleTableClick : undefined}>
+	on:click={($device.tablet || $device.mobile) && !mobileFlex && mobileColumnsClass ? handleTableClick : undefined}>
 	{#if search && id}
 		<!-- id is mendatory for search feature -->
 		<div class="dgSearch d-flex flex-row gap-1 p-3" bind:this={refSearch}>
@@ -646,7 +645,7 @@
 					class="g-h dynamic_h {($device.tablet || $device.mobile) && mobileFlex && !allowHorizontalScroll ? 'd-flex flex-row' : ''} {mobileColumnsClass}"
 					bind:this={refGridHeader}
 					class:nowrap={allowHorizontalScroll}
-					class:mTbl_coli={mobileColumnsIndex}>
+					class:mTbl_coli={mobileColumnsIndex && mobileColumnsClass}>
 					{#each dynamicHeaders as header}
 						{#if header}
 							<div
@@ -829,7 +828,7 @@
 
 	:global(.grid_regular > div:not(.dgSearch) .gsContextMenu) {
 		width: 40px;
-		height: 30px;
+		height: 40px;
 		background: none;
 		border-radius: 5px;
 		margin-left: 5px;
