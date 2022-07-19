@@ -49,7 +49,7 @@
 
 	//mobileColumnsIndex is those column index show on mobile view
 
-	if ($device.tablet && tabletColumnsIndex) {
+	if (tabletColumnsIndex && ($device.tablet || ($device.mobile && !mobileColumnsIndex))) {
 		mobileColumnsIndex = tabletColumnsIndex;
 	}
 
@@ -70,7 +70,7 @@
 		recSearchTmr,
 		searchIsolate;
 
-	if (mobileColumnsIndex) {
+	if (mobileColumnsIndex && (($device.tablet && tabletColumnsIndex) || $device.mobile)) {
 		for (let col of mobileColumnsIndex) {
 			mobileColumnsClass += ' mc-' + col;
 		}
@@ -259,8 +259,8 @@
 	<table
 		{id}
 		bind:this={ref}
-		on:click={$device.tablet || $device.mobile ? handleTableClick : handleTableClickWeb}
-		class:mobileTable={($device.tablet || $device.mobile) && mobileColumnsIndex}
+		on:click={($device.tablet || $device.mobile) && mobileColumnsClass ? handleTableClick : handleTableClickWeb}
+		class:mobileTable={($device.tablet || $device.mobile) && mobileColumnsIndex && mobileColumnsClass}
 		class="cell-valignMiddle {tiny ? 'noAction tiny' : ''} {className} {mobileColumnsClass}">
 		<slot />
 	</table>
