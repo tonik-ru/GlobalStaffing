@@ -106,7 +106,7 @@
 	{#if !$InvoicesInterface.states.editInvoice}
 		{#if $InvoicesInterface.states.hasOutgoing && $InvoicesInterface.objects.outgoingInvoices.length > 0}
 			<h6 class="mb-0 mb-md-3">Outgoing Invoices</h6>
-			<DataGrid search sortable>
+			<DataGrid search sortable mobileFlex={false} mobileColumnsIndex="0,1,2,5">
 				<div class="g-h">
 					<div class="g-c">Invoice Date</div>
 					<div class="g-c">ID</div>
@@ -118,17 +118,14 @@
 				{#each $InvoicesInterface.objects.outgoingInvoices as invoice}
 					<div class="g-r flex-wrap" on:mouseenter={(event) => rowActions(event, true)} on:mouseleave={(event) => rowActions(event, false)}>
 						<div class="g-c mor3 flex-1">
-							<Device type="mobile"><Label text="Invoice Date" className="fs80 my-1" /></Device>
 							{FormatString.Date(invoice['invoiceDate'])}
 						</div>
 						<div class="g-c mor1 mfs80 mw100"><Link text={invoice['id']} onClick={() => viewInvoice(invoice['publicURL'])} /></div>
 						<div class="g-c mor2 mfs110 mt-6 mw100">{invoice['recipient']['company']}</div>
 						<div class="g-c mor4 flex-1">
-							<Device type="mobile"><Label text="Amount" className="fs80 m0 my-1" /></Device>
 							{FormatString.Currency(invoice['totalValue'])}
 						</div>
 						<div class="g-c mor5 flex-1">
-							<Device type="mobile"><Label text="Status" className="fs80 my-1" /></Device>
 							<Link kind="default" className="db fl cb" onClick={() => invoices.showPaymentMehods(invoice['id'])}><InvoiceStatus status={invoice['invoiceStatus']} /></Link>
 						</div>
 						<div class="g-c action">
