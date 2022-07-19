@@ -962,6 +962,16 @@ Public Class InterestWalletHandler
                         .first_name = GlobalStaffing.Common.ConvertString(dt.Rows(0)("fname")),
                         .last_name = GlobalStaffing.Common.ConvertString(dt.Rows(0)("lname"))}
                     Await api.CreateClientAsync(req).ConfigureAwait(False)
+                    pList.Clear()
+                    pList.Add(New SqlParameter("@id", A.ID))
+                    pList.Add(New SqlParameter("@customerID", A.customerID))
+                    pList.Add(New SqlParameter("@groupID", A.groupID))
+                    pList.Add(New SqlParameter("@investAccountID", req.client_id))
+                    dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerApp", pList.ToArray()).ConfigureAwait(False)
+                    If dt.Rows(0)("id") = A.ID Then
+                        A.InvestAccountID = req.client_id
+                        SessionBasket.Apps(CustomerID) = Nothing
+                    End If
                 End If
                 Dim wlts = Await api.GetClientDepositAddressAsync(A.InvestAccountID, T.coinCode).ConfigureAwait(False)
                 Dim address = wlts.FirstOrDefault(Function(x) x.asset_id.ToLower = T.coinCode.ToLower)?.address
