@@ -608,7 +608,7 @@
 
 	const getHeaderLeft = (node, i) => {
 		setTimeout(() => {
-			if (pinColumnIndex.includes(i.toString())) {
+			if (pinColumnIndex && pinColumnIndex.includes(i.toString())) {
 				pinnedLeftValues[i] = node.offsetLeft;
 			}
 		});
@@ -667,8 +667,8 @@
 								class="g-c {thClass} {col ? `col-${header.col}` : ''} {header[headerTextKey] && header[headerTextKey].toLowerCase() == 'action' ? 'action' : ''} {header[headerClassKey]
 									? header[headerClassKey]
 									: ''}"
-								style="left: {pinColumnIndex.includes(i.toString()) ? pinnedLeftValues[i] : ''}px"
-								class:pinnedHeader={pinColumnIndex.includes(i.toString())}
+								style="left: {pinColumnIndex && pinColumnIndex.includes(i.toString()) ? pinnedLeftValues[i] : ''}px"
+								class:pinnedHeader={pinColumnIndex && pinColumnIndex.includes(i.toString())}
 								class:sortable={sortable && header.id}
 								class:pt5={$device.tablet || $device.mobile}
 								on:click={!noApiSorting && sortable && header.id ? () => handleSorting(header.id) : undefined}>
