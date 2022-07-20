@@ -14,8 +14,8 @@
 	export let expand = false;
 
 	let ref;
-	let modalOpen = false;
-	let hovered = false;
+	let receiptModal = false;
+	// let hovered = false;
 </script>
 
 {#if data}
@@ -24,13 +24,13 @@
 		id={'trans_' + data.ID}
 		class="trans_p recent {expand ? 'inDetails b-r' : 'br-100'} bg-default px-3 py-2 p-r flex-column {className}"
 		use:hoverClass={{ delay: 0 }}
-		class:active={expand}
-		on:mouseenter={() => {
+		class:active={expand}>
+		<!--on:mouseenter={() => {
 			hovered = true;
 		}}
 		on:mouseleave={() => {
 			hovered = false;
-		}}>
+		}}-->
 		<div class="d-flex flex-row w100 align-items-center justify-content-lg-between gap-1">
 			<div class="d-flex flex-column w100">
 				<div class="lh-1 mb-1">
@@ -106,45 +106,44 @@
 					</span>
 				</div>
 				<div class="d-flex flex-row gap-1">
+					<Button text="Details" kind="default round" size="xs" onClick={() => core.goToTransactionDetail(data)} />
+
+					{#if data.externalPrivateInvoiceID && !data.lastError}
+						<Button text="Receipt" kind="primary round" size="xs" onClick={async () => (receiptModal = await core.handleGetReceipt(data))} />
+					{/if}
 					{#if data.lastError && data.confirmStatus != 2}
 						<Button kind="default round" size="xs" text="Help" icon="helpdesk" onClick={() => core.helpClick(data, 'Recent Transactions', 'defaultHelp')} />
 					{/if}
 
-					{#if hovered == true}
-						{#if data.externalPrivateInvoiceID && !data.lastError}
-							{#if data.externalPrivateInvoiceDetails}
-								<Button text="Details" kind="default round" size="xs" onClick={() => core.getReceipt(data.externalPrivateInvoiceID, false)} />
-							{/if}
-							<Button text="Receipt" kind="primary round" size="xs" onClick={() => core.getReceipt(data.externalPrivateInvoiceID)} />
-						{/if}
-						{#if data.lastError && data.confirmStatus != 2}
-							<Button kind="default round" size="xs" text="Help" icon="helpdesk" onClick={() => core.helpClick(data, 'Recent Transactions', 'defaultHelp')} />
-						{/if}
-						<!-- <Context
-							open={false}
-							className="hasTitle text-start"
-							size="sm"
-							items={[
-								{ text: _.GetLabel('Details'), onClick: () => window.open(`/transactions?id=${data && data.Account ? data.Account.address : 'all'}`, '_blank') },
-								{ text: _.GetLabel('Edit Note'), onClick: () => core.editNote(data) },
-								data.blockchainURL ? { text: _.GetLabel('Transaction Details'), onClick: () => window.open(data.blockchainURL, '_blank') } : null,
-								data.externalPrivateInvoiceID && !data.lastError
-									? { text: _.GetLabel(`Receipt${data.externalPrivateInvoiceDetails ? ' (simple)' : ''}`), onClick: () => core.getReceipt(data.externalPrivateInvoiceID) }
-									: null,
-								data.externalPrivateInvoiceDetails && data.externalPrivateInvoiceID && !data.lastError
-									? { text: _.GetLabel('Receipt (detailed)'), onClick: () => core.getReceipt(data.externalPrivateInvoiceID, false) }
-									: null,
-								data.sourceBlockchainURL ? { text: _.GetLabel('Source Wallet'), onClick: () => window.open(data.sourceBlockchainURL, '_blank') } : null,
-								data.destinationBlockchainURL ? { text: 'Destination Wallet', onClick: () => window.open(data.destinationBlockchainURL, '_blank') } : null,
-							]}>
-							<span class="gs_cm_title d-flex align-items-center w100">Transaction ID: {data.ID}</span>
-						</Context> -->
+					{#if data.lastError && data.confirmStatus != 2}
+						<Button kind="default round" size="xs" text="Help" icon="helpdesk" onClick={() => core.helpClick(data, 'Recent Transactions', 'defaultHelp')} />
 					{/if}
 				</div>
 			</div>
 		{/if}
 	</div>
 {/if}
+<!-- {#if hovered == true} -->
+<!-- <Context
+                open={false}
+                className="hasTitle text-start"
+                size="sm"
+                items={[
+                    { text: _.GetLabel('Details'), onClick: () => window.open(`/transactions?id=${data && data.Account ? data.Account.address : 'all'}`, '_blank') },
+                    { text: _.GetLabel('Edit Note'), onClick: () => core.editNote(data) },
+                    data.blockchainURL ? { text: _.GetLabel('Transaction Details'), onClick: () => window.open(data.blockchainURL, '_blank') } : null,
+                    data.externalPrivateInvoiceID && !data.lastError
+                        ? { text: _.GetLabel(`Receipt${data.externalPrivateInvoiceDetails ? ' (simple)' : ''}`), onClick: () => core.getReceipt(data.externalPrivateInvoiceID) }
+                        : null,
+                    data.externalPrivateInvoiceDetails && data.externalPrivateInvoiceID && !data.lastError
+                        ? { text: _.GetLabel('Receipt (detailed)'), onClick: () => core.getReceipt(data.externalPrivateInvoiceID, false) }
+                        : null,
+                    data.sourceBlockchainURL ? { text: _.GetLabel('Source Wallet'), onClick: () => window.open(data.sourceBlockchainURL, '_blank') } : null,
+                    data.destinationBlockchainURL ? { text: 'Destination Wallet', onClick: () => window.open(data.destinationBlockchainURL, '_blank') } : null,
+                ]}>
+                <span class="gs_cm_title d-flex align-items-center w100">Transaction ID: {data.ID}</span>
+            </Context> -->
+<!-- {/if} -->
 
 {#if $AccountsInterface.modals.HelpDeskModal.open && data.ID == $AccountsInterface.modals.HelpDeskModal.Id}
 	<ModalHandler
@@ -165,6 +164,29 @@
 		actionText="Confirm">
 		<div class="px-4">
 			<Input type="text" label="Note" bind:value={$TransactionsInterface.modal.notes} />
+		</div>
+	</ModalHandler>
+{/if}
+
+{#if receiptModal}
+	<ModalHandler title="Select Receipt Type" widget hidePrimaryButton bind:open={receiptModal}>
+		<div class="d-flex flex-row gap-2 align-items-center justify-content-center">
+			<Button
+				text="Simple"
+				kind="primary round"
+				size="lg"
+				onClick={async () => {
+					await core.getReceipt(data.externalPrivateInvoiceID);
+					receiptModal = false;
+				}} />
+			<Button
+				text="Detailed"
+				kind="primary round"
+				size="lg"
+				onClick={async () => {
+					await core.getReceipt(data.externalPrivateInvoiceID, false);
+					receiptModal = false;
+				}} />
 		</div>
 	</ModalHandler>
 {/if}

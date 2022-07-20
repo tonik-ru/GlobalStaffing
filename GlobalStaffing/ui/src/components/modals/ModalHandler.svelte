@@ -42,40 +42,44 @@
 
 	let propKind;
 
+	let armTmr;
 	const importModule = async (type) => {
-		propKind = undefined;
-		component = undefined;
-		type = type.toLowerCase();
-		switch (type) {
-			case 'modal':
-				component = Modal;
-				break;
-			case 'empty':
-			case '':
-				component = Empty;
-				break;
-			case 'error':
-				component = Error;
-				break;
-			case 'success':
-				component = Success;
-				break;
-			case 'pageempty':
-				component = PageEmpty;
-				break;
-			case 'helpdesk':
-				component = HelpdeskModal;
-				break;
-			default:
-				// send kind to modal component in case of no specific component case is called
-				component = Modal;
-				propKind = kind ? kind : type;
-				break;
-		}
+		clearTimeout(armTmr);
+		armTmr = setTimeout(() => {
+			propKind = undefined;
+			component = undefined;
+			type = type.toLowerCase();
+			switch (type) {
+				case 'modal':
+					component = Modal;
+					break;
+				case 'empty':
+				case '':
+					component = Empty;
+					break;
+				case 'error':
+					component = Error;
+					break;
+				case 'success':
+					component = Success;
+					break;
+				case 'pageempty':
+					component = PageEmpty;
+					break;
+				case 'helpdesk':
+					component = HelpdeskModal;
+					break;
+				default:
+					// send kind to modal component in case of no specific component case is called
+					component = Modal;
+					propKind = kind ? kind : type;
+					break;
+			}
 
-		if (kind || propKind) {
-			propKind = propKind ? propKind : kind;
-		}
+			if (kind || propKind) {
+				propKind = propKind ? propKind : kind;
+			}
+		}, 30);
 	};
 
 	$: if (uniqueID && uniqueIDMount == uniqueID && $modalHandler.modalOpen && !beforeMount) {

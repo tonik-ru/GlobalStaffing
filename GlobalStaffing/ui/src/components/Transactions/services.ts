@@ -7,6 +7,7 @@ import { ModalCreate } from '../modals/modalHandler';
 import fullPageLoader from '../loaders/FullpageLoader';
 import _ from '../../services/utilities/languages';
 import { Transactions as DashboardTransactions } from '../Dashboard/services'
+import {URLParams} from '../../services/utilities/general'
 
 const updateStore = new UpdateStore;
 const multiUpdateStore = new MultiUpdateStore;
@@ -20,6 +21,7 @@ const formatDate = date => {
 
 const TransactionsMethods = {
     ui: {
+        id: '',
         cboType: '',
         txtFromDate: '',
         txtToDate: '',
@@ -155,20 +157,61 @@ DebitCard = 6
 InternalUse = 7
 */
 export class Transactions {
+
+    getURL = async () => {
+        let _TransactionsInterface = get(TransactionsInterface);
+
+        let _URLParams = new URLParams;
+        let params = _URLParams.entries();
+        for (let param of params) {
+            let filters = _TransactionsInterface.ui[Object.keys(param)[0]];
+            let parameters = Array.isArray(param) ? param.length == 1 && param[0].indexOf(",") > -1 ? param[0].split(",") : param : typeof param === "object" ? param[Object.keys(param)[0]] : param;
+            if (typeof parameters === "string" && parameters.indexOf(",") > -1) parameters = parameters.split(",") // converts array's or objects value with commas into array
+            if (Array.isArray(filters)) {
+                if (filters.length) {
+                    filters.push(parameters);
+                } else {
+                    filters = Array.isArray(parameters) ? parameters : [parameters]
+                }
+            } else if ((typeof filters == "string" || typeof filters == "number") && typeof parameters === "string") {
+                filters = parameters
+            }
+
+            _TransactionsInterface.ui[Object.keys(param)[0]] = filters;
+        }
+
+        multiUpdateStore.store = TransactionsInterface;
+        multiUpdateStore.set = [
+            { object: "ui", value: _TransactionsInterface.ui }
+        ];
+        multiUpdateStore.update();
+    }
+
+    setURL = async () => {
+        let _TransactionsInterface = get(TransactionsInterface);
+
+        let _URLParams = new URLParams;
+
+        _URLParams.set("id", _TransactionsInterface.ui.id);
+        _URLParams.set("txtID", _TransactionsInterface.ui.txtID);
+        _URLParams.push();
+    }
+
+
     initData = async () => {
         const _TransactionsInterface = get(TransactionsInterface);
-    
         const query = window ? window.location.search : undefined;
         if (query) {
             const params = new URLSearchParams(query)
-            if (query.indexOf('aid') !== -1) {
-                _TransactionsInterface.data.hasAid = true;
-            }
+            // if (query.indexOf('aid') !== -1) {
+            //     _TransactionsInterface.data.hasAid = true;
+            // }
     
             let id = '';
             if (query.indexOf('id') !== -1) {
                 id = params.get('id');
             }
+            await this.getURL();
     
             if (id) {
                 let _accountsIncludingSub = get(accountsIncludingSub);
@@ -235,7 +278,6 @@ export class Transactions {
         const sendObj = {};
 
         let source = undefined;
-        
         if (type === 1) {
             _TransactionsInterface.data.scheduled.searched = false;
             _TransactionsInterface.data.scheduled.transactions = [];
@@ -416,7 +458,13 @@ export class Transactions {
         } else {
             param = id;
         }
-        return window.history.pushState(null, null, `${param ? `?id=${param}` : ``}`);
+        _TransactionsInterface.ui.id = param;
+        updateStore.store = TransactionsInterface;
+        updateStore.object = "ui";
+        updateStore.value = _TransactionsInterface.ui;
+        updateStore.update();
+        // return window.history.pushState(null, null, `${param ? `?id=${param}` : ``}`);
+        await this.setURL();
     };
 
     editNote = async (id, notes) => {

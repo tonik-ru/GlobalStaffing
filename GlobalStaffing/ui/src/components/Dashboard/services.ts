@@ -39,7 +39,8 @@ const AccountsMethods = {
 			filterMod: '>',
 			filterAmount: undefined,
 		},
-		searchString: '',
+        searchString: '',
+        receiptChoiceModal : false
 	},
 	objects: {
 		accounts: [],
@@ -674,7 +675,32 @@ export class Transactions {
 		let transactions = await this.getTransactions(wallet, days);
 		updateAccounts.objects('detailsTransactions', { ...transactions });
 		return transactions;
-	};
+    };
+    
+    goToTransactionDetail = async (data) => {
+        if (!data) return;
+        if (data.Account) {
+            if (data.Account.address) {
+                window.open(`/transactions?id=${data.Account.address}${data.ID? `&txtID=${data.ID}`:''}`,'_self');
+            } else {
+                window.open(`/transactions?aid=${data.Account.id}${data.ID? `&txtID=${data.ID}`:''}`,'_self');
+            }
+        }
+    }
+
+    handleGetReceipt = async (data) => {
+        let openModal = false;
+        if (data.externalPrivateInvoiceDetails) {
+            updateStore.store = AccountsInterface;
+            updateStore.object = "ui.receiptChoiceModal";
+            updateStore.value = true;
+            updateStore.update();
+            openModal = true
+        } else {
+            await this.getReceipt(data.externalPrivateInvoiceID);
+        }
+        return openModal;
+    }
 
 	getReceipt = async (id, groupItems = true) => {
 		const request = await fetch.POSTJSON('GetReciept', { invoiceID: id, renderHTML: false, groupItems });
