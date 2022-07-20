@@ -144,7 +144,7 @@ Public Class siteTransfer
                 Else
                     Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, T.Amount, T.EstimatedFees)
                     If avail < 0 Then
-                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & " " & FormatCurrency(T.Amount + avail)})
+                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & LabelMgr.GetText(LabelMgr.eType.Label, "Maximum Amount") & ": " & FormatCurrency(T.Amount + avail)})
                     End If
                 End If
             End If
@@ -610,7 +610,7 @@ Public Class siteTransfer
                 If WalletFrom.Type = eAccountType.IncomeWallet Then
                     Dim avail As Decimal = SessionBasket.CheckAvailableFunds(ActiveCustomer, WalletFrom, fromAmount, fees)
                     If avail < 0 Then
-                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & Common.FormatAmount(WalletFrom.CoinCode, fromAmount + avail)})
+                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & LabelMgr.GetText(LabelMgr.eType.Label, "Maximum Amount") & ": " & Common.FormatAmount(WalletFrom.CoinCode, fromAmount + avail)})
                     End If
                 Else
                     If WalletFrom.CoinCode.ToLower <> "btc" Then
@@ -626,7 +626,7 @@ Public Class siteTransfer
                     If errors.Count = 0 Then
                         Dim avail As Decimal = SessionBasket.CheckAvailableFunds(ActiveCustomer, WalletFrom, fromAmount, 0)
                         If avail < 0 Then
-                            errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & Common.FormatAmount(WalletFrom.CoinCode, fromAmount + avail) & If(CoinCurrency.isFiat, "", "<br/>" & LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFundsExt") & Common.FormatAmount(WalletFrom.CoinCode, fromAmount))})
+                            errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & LabelMgr.GetText(LabelMgr.eType.Label, "Maximum Amount") & ": " & Common.FormatAmount(WalletFrom.CoinCode, fromAmount + avail) & If(CoinCurrency.isFiat, "", "<br/>" & LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFundsExt") & Common.FormatAmount(WalletFrom.CoinCode, fromAmount))})
                         End If
                     End If
                 End If
@@ -651,10 +651,10 @@ Public Class siteTransfer
 
                 Dim btcFees As Decimal = Math.Round(CoinRates.GetAmountFromFiatAsync(WalletFrom.CoinCode, "USD", GasMgr.NetworkFeeV2(WalletFrom.CoinCode, WalletFrom.Network, eTransferSpeed.Normal)).GetAwaiter.GetResult, 8)
                 If neededAmount > coinAmount Then
-                    errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & coinAmount - btcFees & " " & CoinCurrency.CoinCode})
+                    errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & LabelMgr.GetText(LabelMgr.eType.Label, "Maximum Amount") & ": " & coinAmount - btcFees & " " & CoinCurrency.CoinCode})
                 ElseIf neededAmount > coinAmount - btcFees Then
                     'todo need make warning
-                    errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFundsWFee") & coinAmount - btcFees & " " & CoinCurrency.CoinCode})
+                    errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFundsWFee") & LabelMgr.GetText(LabelMgr.eType.Label, "Maximum Amount") & ": " & coinAmount - btcFees & " " & CoinCurrency.CoinCode})
                 End If
             End If
 
@@ -1026,7 +1026,7 @@ Public Class siteTransfer
             Else
                 Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, usdcAmount, Val(ReqParams("hFee")))
                 If avail < 0 Then
-                    output.Errors.Add(New DataItem With {.ID = "txtInvoiceID", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & FormatCurrency(usdcAmount + avail)})
+                    output.Errors.Add(New DataItem With {.ID = "txtInvoiceID", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & LabelMgr.GetText(LabelMgr.eType.Label, "Maximum Amount") & ": " & FormatCurrency(usdcAmount + avail)})
                 End If
             End If
 

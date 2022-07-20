@@ -398,7 +398,7 @@ Public Class siteWallets
         End If
         Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, totalAmount, Val(Web.HttpContext.Current.Request.Params("hFee")))
         If avail < 0 Then
-            errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & FormatCurrency(totalAmount + avail)})
+            errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & LabelMgr.GetText(LabelMgr.eType.Label, "Maximum Amount") & ": " & FormatCurrency(totalAmount + avail)})
         End If
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -1159,7 +1159,7 @@ Public Class siteWallets
                 If WalletFrom.Type = eAccountType.IncomeWallet Then
                     Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, fromAmount, fees)
                     If avail < 0 Then
-                        errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & Common.FormatAmount(WalletFrom.CoinCode, fromAmount + avail) & If(CoinCurrency.isFiat, "", "<br/>" & LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFundsExt") & Common.FormatAmount(WalletFrom.CoinCode, fromAmount))})
+                        errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & LabelMgr.GetText(LabelMgr.eType.Label, "Maximum Amount") & ": " & Common.FormatAmount(WalletFrom.CoinCode, fromAmount + avail) & If(CoinCurrency.isFiat, "", "<br/>" & LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFundsExt") & Common.FormatAmount(WalletFrom.CoinCode, fromAmount))})
                     End If
                 Else
                     If (WalletTo Is Nothing OrElse WalletTo.Type <> eAccountType.IncomeWallet) AndAlso fees > 0 Then
@@ -1173,7 +1173,7 @@ Public Class siteWallets
                     If errors.Count = 0 Then
                         Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, fromAmount, 0)
                         If avail < 0 Then
-                            errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & Common.FormatAmount(WalletFrom.CoinCode, fromAmount + avail) & If(CoinCurrency.isFiat, "", "<br/>" & LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFundsExt") & Common.FormatAmount(WalletFrom.CoinCode, fromAmount))})
+                            errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & LabelMgr.GetText(LabelMgr.eType.Label, "Maximum Amount") & ": " & Common.FormatAmount(WalletFrom.CoinCode, fromAmount + avail) & If(CoinCurrency.isFiat, "", "<br/>" & LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFundsExt") & Common.FormatAmount(WalletFrom.CoinCode, fromAmount))})
                         End If
                     End If
                 End If
@@ -1205,10 +1205,10 @@ Public Class siteWallets
 
                     Dim btcFees As Decimal = Math.Round(CoinRates.GetAmountFromFiatAsync("BTC", "USD", GasMgr.NetworkFeeV2(WalletFrom.CoinCode, WalletFrom.Network, eTransferSpeed.Normal)).GetAwaiter.GetResult, 8)
                     If neededAmount > coinAmount Then
-                        errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & coinAmount - btcFees & " " & CoinCurrency.CoinCode})
+                        errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & LabelMgr.GetText(LabelMgr.eType.Label, "Maximum Amount") & ": " & coinAmount - btcFees & " " & CoinCurrency.CoinCode})
                     ElseIf neededAmount > coinAmount - btcFees Then
                         'todo need make warning
-                        errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFundsWFee") & coinAmount - btcFees & " " & CoinCurrency.CoinCode})
+                        errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFundsWFee") & LabelMgr.GetText(LabelMgr.eType.Label, "Maximum Amount") & ": " & coinAmount - btcFees & " " & CoinCurrency.CoinCode})
                     End If
                 End If
 

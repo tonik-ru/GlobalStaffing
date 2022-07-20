@@ -1,10 +1,10 @@
 ﻿#common
 Oops	Oops!
 
-notEnoughFunds	Not enough funds to initiate transfer.<br/>Maximum Amount: 
+notEnoughFunds	Not enough funds to initiate transfer.
 notEnoughFundsExt	Trying to initiate: 
 notEnoughForFees	Not enough funds to cover ~FEE~ in fees
-notEnoughFundsWFee	Not enough funds to initiate transfer and cover the fee.<br/>Maximum Amount: 
+notEnoughFundsWFee	Not enough funds to initiate transfer and cover the fee.
 accountTierError	Account Tier Error - 
 Daily Limit exceeded	Daily Limit exceeded
 Weekly Limit exceeded	Weekly Limit exceeded

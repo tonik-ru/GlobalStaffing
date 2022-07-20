@@ -28,6 +28,9 @@
 				bigError = true;
 			} else if (data[0].Value && data[0].Value.length < 100) {
 				title = data[0].Value;
+				if (data[0].Value2) {
+					text = data[0].Value2;
+				}
 				replaceTitleWithText = true;
 			}
 		}
@@ -39,10 +42,16 @@
 	if (!systemError && data['errors'] && data['errors'].length == 1) {
 		if (data['errors'][0].Value && data['errors'][0].Value.length < 80) {
 			title = data['errors'][0].Value;
+			if (data['errors'][0].Value2) {
+				text = data['errors'][0].Value2;
+			}
 		} else {
 			title = 'Error Occurred';
 			if (data['errors'][0].Value) {
 				text = data['errors'][0].Value;
+				if (data['errors'][0].Value2) {
+					text = data['errors'][0].Value2;
+				}
 			}
 		}
 	}

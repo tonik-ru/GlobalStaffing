@@ -467,6 +467,7 @@ Lower Fees Available	Lower Fees Available
 Calculating	Calculating
 Buy Gift Cards	Buy Gift Cards
 RecAcc	Receiving Account
+Maximum Amount	Maximum Amount
 
 #transactions
 Credits	Credits
