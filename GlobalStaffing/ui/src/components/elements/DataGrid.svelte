@@ -32,6 +32,8 @@
 		columnConstructor = '',
 		tabletColumnsIndex = undefined,
 		mobileColumnsIndex = undefined,
+		pinColumnIndex = undefined,
+		pinnedLeftValues = [], // for using value on slotted rows
 		filterColumns = undefined;
 
 	let headerTextKey = 'text';
@@ -88,6 +90,10 @@
 
 	if (sortableColumnsIndex && sortableColumnsIndex.indexOf(',') > -1) {
 		sortableColumnsIndex = sortableColumnsIndex.split(',');
+	}
+
+	if (pinColumnIndex && pinColumnIndex.indexOf(',') > -1) {
+		pinColumnIndex = pinColumnIndex.split(',');
 	}
 
 	if (mobileColumnsIndex && (($device.tablet && tabletColumnsIndex) || $device.mobile)) {
@@ -599,6 +605,14 @@
 			}
 		}
 	};
+
+	const getHeaderLeft = (node, i) => {
+		setTimeout(() => {
+			if (pinColumnIndex.includes(i.toString())) {
+				pinnedLeftValues[i] = node.offsetLeft;
+			}
+		});
+	};
 </script>
 
 <svelte:window on:resize={resetWindow} on:scroll={windowScroll} on:touchend={() => (touchendX = 0)} />
@@ -638,7 +652,7 @@
 		</div>
 	{/if}
 	<div class={allowHorizontalScroll ? `${$device.tablet || $device.mobile ? 'overflow-s' : 'overflow-x-h'}` : ''} bind:this={refInner} on:touchmove={handleTouch}>
-		<div class="dataGrid {componentClass}" bind:this={gridRows} class:flex class:layout_columns={col}>
+		<div class="dataGrid {componentClass}" bind:this={gridRows} class:flex class:layout_columns={col} style="position: relative;">
 			{#if dynamicHeaders.length}
 				<div
 					id="gridHeader{id}"
@@ -646,12 +660,15 @@
 					bind:this={refGridHeader}
 					class:nowrap={allowHorizontalScroll}
 					class:mTbl_coli={mobileColumnsIndex && mobileColumnsClass}>
-					{#each dynamicHeaders as header}
+					{#each dynamicHeaders as header, i}
 						{#if header}
 							<div
+								use:getHeaderLeft={i}
 								class="g-c {thClass} {col ? `col-${header.col}` : ''} {header[headerTextKey] && header[headerTextKey].toLowerCase() == 'action' ? 'action' : ''} {header[headerClassKey]
 									? header[headerClassKey]
 									: ''}"
+								style="left: {pinColumnIndex.includes(i.toString()) ? pinnedLeftValues[i] : ''}px"
+								class:pinnedHeader={pinColumnIndex.includes(i.toString())}
 								class:sortable={sortable && header.id}
 								class:pt5={$device.tablet || $device.mobile}
 								on:click={!noApiSorting && sortable && header.id ? () => handleSorting(header.id) : undefined}>
@@ -702,6 +719,14 @@
 		:global(.height-1) {
 			height: 1px;
 		}
+	}
+	:global(.pinnedHeader) {
+		position: sticky;
+		background-color: var(--table-th-bg);
+	}
+	:global(.pinned) {
+		position: sticky;
+		background-color: var(--table-zebra-even);
 	}
 
 	/* REMOVE AFTER ROUTER */
