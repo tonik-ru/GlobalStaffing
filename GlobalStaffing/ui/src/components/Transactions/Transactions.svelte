@@ -11,6 +11,7 @@
 	import Progress from '../elements/Progress.svelte';
 	import Tabs from '../elements/Tabs.svelte';
 	import VirtualList from '../elements/VirtualList.svelte';
+	import Device from '../helpers/Device.svelte';
 	import { Transactions, TransactionsInterface, eApproveStatus } from './services';
 
 	const core = new Transactions();
@@ -62,39 +63,37 @@
 {#if isMounted}
 	<Boundary onError={console.error}>
 		<div class="w100">
-			<div class="page_top_wTabs">
-				<div class="container">
-					<div class="content_title wMod">
-						<div class="d-flex align-items-center">
-							<h2>{_.GetLabel('Transactions')}</h2>
-							<div class="ms-3">
-								<!-- for multicoin accounts take the parent name and pass first subaccount's wallet address as value, server will merge transactions for a whole multicoin account and show all transactions for all the coins -->
-								<Dropdown
-									search
-									forceDefault={[{ displayNameShort: 'All Wallets', id: 'all' }]}
-									items={$accountsIncludingSub.filter((a) => ((a.isTransferAllowed || a.isPaymentAllowed || a.type == 6 || a.type == 4) && !a.isCreditAccount) || a.subAccount)}
-									itemsConstructor="text:displayNameShort,value:id,value2:address,value3:type"
-									bind:selectedValue={$TransactionsInterface.ui.accountID}
-									bind:selectedValue2={$TransactionsInterface.ui.walletAddress}
-									bind:selectedValue3={$TransactionsInterface.ui.accountType} />
-							</div>
-						</div>
+			<div class="container">
+				<div class="d-flex align-items-center my-3">
+					<Device type="desktop">
+						<h2>{_.GetLabel('Transactions')}</h2>
+					</Device>
+					<div class={$device.desktop ? 'ms-3' : 'w100'}>
+						<!-- for multicoin accounts take the parent name and pass first subaccount's wallet address as value, server will merge transactions for a whole multicoin account and show all transactions for all the coins -->
+						<Dropdown
+							search
+							forceDefault={[{ displayNameShort: 'All Wallets', id: 'all' }]}
+							items={$accountsIncludingSub.filter((a) => ((a.isTransferAllowed || a.isPaymentAllowed || a.type == 6 || a.type == 4) && !a.isCreditAccount) || a.subAccount)}
+							itemsConstructor="text:displayNameShort,value:id,value2:address,value3:type"
+							bind:selectedValue={$TransactionsInterface.ui.accountID}
+							bind:selectedValue2={$TransactionsInterface.ui.walletAddress}
+							bind:selectedValue3={$TransactionsInterface.ui.accountType} />
 					</div>
-					<div class="switch_tabs w100">
-						{#if !$TransactionsInterface.data.hasAid}
-							<Tabs
-								sub
-								full={false}
-								tabs={[
-									{ name: 'Debit', title: _.GetLabel('Credit/Debits'), icon: 'shield' },
-									{ name: 'Schedule', title: _.GetLabel('Scheduled'), icon: 'payees' },
-									{ name: 'Quickbooks', title: _.GetLabel('Quickbooks'), icon: 'payees', visibility: $accountInformation.accountingToken },
-								]}
-								bind:activeComponent={$TransactionsInterface.ui.activeComponent} />
-						{:else}
-							<Tabs sub tabs={[{ name: 'Transactions', title: 'Transactions', icon: 'shield' }]} bind:activeComponent={$TransactionsInterface.ui.activeComponent} />
-						{/if}
-					</div>
+				</div>
+				<div class="switch_tabs w100">
+					{#if !$TransactionsInterface.data.hasAid}
+						<Tabs
+							sub
+							full={false}
+							tabs={[
+								{ name: 'Debit', title: _.GetLabel('Credit/Debits'), icon: 'shield' },
+								{ name: 'Schedule', title: _.GetLabel('Scheduled'), icon: 'payees' },
+								{ name: 'Quickbooks', title: _.GetLabel('Quickbooks'), icon: 'payees', visibility: $accountInformation.accountingToken },
+							]}
+							bind:activeComponent={$TransactionsInterface.ui.activeComponent} />
+					{:else}
+						<Tabs sub tabs={[{ name: 'Transactions', title: 'Transactions', icon: 'shield' }]} bind:activeComponent={$TransactionsInterface.ui.activeComponent} />
+					{/if}
 				</div>
 			</div>
 			<div class="container page_main clearfix">
