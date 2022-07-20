@@ -94,7 +94,7 @@
 								</div>
 							{/if}
 						{/if}
-						<div class="mw100 {$device.mobile ? 'd-flex flex-column align-items-center gap-1' : 'gap-1'}">
+						<div class="mw100 {$device.mobile ? 'd-flex flex-column align-items-center gap-1' : 'gap-1 justify-content-start'}">
 							<h5 class="mb-1">{data.displayName}</h5>
 
 							{#if !data.nftStore && !data.multiCoin}

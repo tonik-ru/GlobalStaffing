@@ -2,7 +2,7 @@
 	import _ from '../../services/utilities/languages';
 	import { accountInformation, themeID } from '../../services/utilities/stores';
 	import { Button, Link, Input, Dropdown, Search, Label, Checkbox, SvgIcon } from './../../services/elements';
-	import { src, removeURLQuery, device } from '../../services/utilities/general';
+	import { src, removeURLQuery, device, isSafe } from '../../services/utilities/general';
 	import { Regex } from '../../services/utilities/regex';
 	import Register from './Register.svelte';
 	import KYC from './KYC.svelte';
@@ -242,7 +242,9 @@
 							<div class="col-12 col-md-4 text-center">
 								<Label text="Step 2" className="mb-1" />
 								<h6 class="db w100">Scan this QR code</h6>
-								<img class="w80 AlignCenter" src={$LoginInterface.objects.loginObj.data.url} alt="Authenticator QR Code" />
+								{#if isSafe(() => $LoginInterface.objects.loginObj.data.url)}
+									<img class="w80 AlignCenter" src={$LoginInterface.objects.loginObj.data.url} alt="Authenticator QR Code" />
+								{/if}
 								<Link text="Can't scan?" className="AlignCenter dib" onClick={() => (showManual2FA = true)} />
 								{#if showManual2FA}
 									<span class="fs100 mt-1 mb-2 db t-6">Enter the code manually</span>

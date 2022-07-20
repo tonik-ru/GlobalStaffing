@@ -45,10 +45,10 @@
 	const handleInput = () => {
 		clearTimeout(tmr);
 		setTimeout(() => {
-			if (phoneNumber.indexOf(phoneCode) > -1) {
-				phoneNumber = phoneNumber.replace(phoneCode, '');
-			} else if (phoneNumber.startsWith('+')) {
-				phoneNumber = '';
+			if (phoneNumber.startsWith('+' + phoneCode)) {
+				phoneNumber = phoneNumber.replace('+' + phoneCode, '');
+			} else if (phoneNumber.startsWith('00' + phoneCode)) {
+				phoneNumber = phoneNumber.replace('00' + phoneCode, '');
 			}
 			combineNumer();
 		}, 100);
@@ -102,6 +102,7 @@
 			{disabled}
 			ID="codeDDIn"
 			type="tel"
+			inputmode="tel"
 			pattern={Regex.Phone()}
 			className="flex-1"
 			{required}

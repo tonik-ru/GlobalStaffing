@@ -142,7 +142,7 @@
 			{:else if $AccountsInterface.ui.createType == 3}
 				<div class="col-12">
 					<ToggleButton
-						label="Coin"
+						label="Coin *"
 						coins
 						required
 						items={$publicTokens}
@@ -164,54 +164,58 @@
 			{/if}
 
 			<div class="col-12">
-				<Input label="Wallet Name" bind:value={$AccountsInterface.account.name} required />
+				<Input label="Wallet Name *" bind:value={$AccountsInterface.account.name} required />
 			</div>
 
-			<SectionReveal bind:reveal={revealAdvanced}>
-				<div class="row g-3">
-					{#if $AccountsInterface.ui.createType == 2}
-						<div class="col-12 mt-4">
-							<ToggleSwitch label="Replenish Gas" bind:checked={$AccountsInterface.account.autoReplenish} />
-						</div>
-						<div class="col-12">
-							<ToggleSwitch label="Proxy Wallet" bind:checked={$AccountsInterface.account.useIntermediate} />
-						</div>
-						<!-- <div class="col-12">
+			{#if $AccountsInterface.ui.createType != 3}
+				<SectionReveal bind:reveal={revealAdvanced}>
+					<div class="row g-3">
+						{#if $AccountsInterface.ui.createType == 2}
+							<div class="col-12 mt-4">
+								<ToggleSwitch label="Replenish Gas" bind:checked={$AccountsInterface.account.autoReplenish} />
+							</div>
+							<div class="col-12">
+								<ToggleSwitch label="Proxy Wallet" bind:checked={$AccountsInterface.account.useIntermediate} />
+							</div>
+							<!-- <div class="col-12">
             <ToggleSwitch label="Threat Monitor" className="mb-2" bind:checked={$AccountsInterface.account.threatMonitor} />
           </div> -->
-						<div class="col-12">
-							<Dropdown
-								label="Floating Wallet"
-								items={[
-									{ text: 'Off', value: '0' },
-									{ text: 'Everyday', value: '1' },
-									{ text: 'Every 3 days', value: '3' },
-									{ text: 'Every 7 days', value: '7' },
-									{ text: 'Every 30 days', value: '30' },
-									{ text: 'Every 60 days', value: '60' },
-									{ text: 'Every 90 days', value: '90' },
-								]}
-								bind:selectedValue={$AccountsInterface.account.recreateInterval} />
-						</div>
-					{/if}
+							<div class="col-12">
+								<Dropdown
+									label="Floating Wallet"
+									items={[
+										{ text: 'Off', value: '0' },
+										{ text: 'Everyday', value: '1' },
+										{ text: 'Every 3 days', value: '3' },
+										{ text: 'Every 7 days', value: '7' },
+										{ text: 'Every 30 days', value: '30' },
+										{ text: 'Every 60 days', value: '60' },
+										{ text: 'Every 90 days', value: '90' },
+									]}
+									bind:selectedValue={$AccountsInterface.account.recreateInterval} />
+							</div>
+						{/if}
 
-					<div class="col-12">
-						<Dropdown
-							label="Auto-Transfer To"
-							forceDefault={[{ name: 'Off', GroupID: 0 }]}
-							items={$AccountsInterface.objects.forwardToWallets}
-							itemsConstructor="text:name,value:GroupID"
-							bind:selectedValue={$AccountsInterface.account.forwardToGroupID} />
+						{#if $AccountsInterface.ui.createType == 1}
+							<div class="col-12">
+								<Dropdown
+									label="Auto-Transfer To"
+									forceDefault={[{ name: 'Off', GroupID: 0 }]}
+									items={$AccountsInterface.objects.forwardToWallets}
+									itemsConstructor="text:name,value:GroupID"
+									bind:selectedValue={$AccountsInterface.account.forwardToGroupID} />
+							</div>
+						{/if}
+
+						{#if $accountInformation.reserveID != 2 && $AccountsInterface.ui.createType == 1}
+							<div class="col-12 mt-3">
+								<ToggleSwitch label="Enable BB Wallet" bind:checked={isBBWallet} disabled={$AccountsInterface.account.coins.length > 1} />
+								<span class="fs70 text-muted db mt-1">BB Wallet is faster and has lower transaction fees.<br />Disabling will create a non-BB wallet on coin's original network.</span>
+							</div>
+						{/if}
 					</div>
-
-					{#if $accountInformation.reserveID != 2 && $AccountsInterface.ui.createType == 1}
-						<div class="col-12 mt-3">
-							<ToggleSwitch label="Enable BB Wallet" bind:checked={isBBWallet} disabled={$AccountsInterface.account.coins.length > 1} />
-							<span class="fs70 text-muted db mt-1">BB Wallet is faster and has lower transaction fees.<br />Disabling will create a non-BB wallet on coin's original network.</span>
-						</div>
-					{/if}
-				</div>
-			</SectionReveal>
+				</SectionReveal>
+			{/if}
 		{/if}
 
 		<!--$$$$$$$ API CONNECTOR ACCOUNT $$$$$$$-->

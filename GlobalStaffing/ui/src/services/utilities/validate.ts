@@ -12,6 +12,7 @@ export function Validate(parent: string | object) {
 	} else {
 		parentWrap = parent;
     }
+    
 	if (parentWrap) {
 		let s = Selectors;
 		let sObj = Object.values(s);
@@ -21,7 +22,6 @@ export function Validate(parent: string | object) {
 				if (!el.getAttribute('aria-required') || el.getAttribute('aria-required') === 'false') continue;
 				let elParent = el.parentElement;
 				let elParentClass;
-
                 if (elParent) {
                     elParentClass = elParent.classList;
                     if (el.classList.contains('error')) {
@@ -131,7 +131,6 @@ export function Validate(parent: string | object) {
                                 valid = false;
                             } else {
                                 el.classList.remove('error');
-                                valid = true;
                             }
                             continue;
                         }
