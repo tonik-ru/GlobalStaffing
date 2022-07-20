@@ -639,6 +639,8 @@ Public Class restAccounts
                 Throw New gsException("This record can't be deleted because a app is connected to it")
             ElseIf ex.ToString.Contains("Recurring Deposit exists from selected app") Then
                 Throw New gsException("This record can't be deleted because a recurring deposit is connected to it")
+            ElseIf ex.ToString.Contains("Account already exists") Then
+                Throw New gsException("Account already exists")
             Else
                 Throw
             End If

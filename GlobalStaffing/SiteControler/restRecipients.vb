@@ -231,17 +231,24 @@ Public Class restRecipients
                 End Select
 
                 Dim client As New QbOnline.QbMain
-                Dim qbClient As QbOnline.Client.Impl.QBOnlineClient = SessionBasket.GetQBclient(comp, token, proxyKey)
-
                 Try
-                    Recipient.accountingCategory = client.CreateCategory(qbClient, QbOnline.QbMain.eAccountType.Expense, Recipient.accountingCategoryNewName, QbOnline.QbMain.eAccountClassification.Expense, "OfficeGeneralAdministrativeExpenses")
+                    Dim qbClient As QbOnline.Client.Impl.QBOnlineClient = SessionBasket.GetQBclient(comp, token, proxyKey)
+
+                    Try
+                        Recipient.accountingCategory = client.CreateCategory(qbClient, QbOnline.QbMain.eAccountType.Expense, Recipient.accountingCategoryNewName, QbOnline.QbMain.eAccountClassification.Expense, "OfficeGeneralAdministrativeExpenses")
+                    Catch ex As Exception
+                        If ex.ToString.Contains("subscription period ended") Then
+                            errors.Add(New DataItem With {.ID = "cboCategoryQBO", .Value = "Category could not be saved - Your Quickbooks billing subscription has expired, please renew it and try again"})
+                        Else
+                            errors.Add(New DataItem With {.ID = "cboCategoryQBO", .Value = "Category could not be saved - " & ex.ToString})
+                        End If
+                    End Try
                 Catch ex As Exception
-                    If ex.ToString.Contains("subscription period ended") Then
-                        errors.Add(New DataItem With {.ID = "cboCategoryQBO", .Value = "Category could not be saved - Your Quickbooks billing subscription has expired, please renew it and try again"})
-                    Else
-                        errors.Add(New DataItem With {.ID = "cboCategoryQBO", .Value = "Category could not be saved - " & ex.ToString})
+                    If ex.ToString.Contains("Token never fetched and refresh token not provided") Then
+                        errors.Add(New DataItem With {.ID = "cboCategoryQBO", .Value = "Quickbooks token is not valid"})
                     End If
                 End Try
+
                 resetQB = True
             End If
         End If

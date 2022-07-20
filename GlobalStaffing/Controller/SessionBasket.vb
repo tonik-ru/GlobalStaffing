@@ -1008,7 +1008,7 @@ Public Class SessionBasket
         End Get
         Set(value As List(Of AccountNFTAssetTag))
             If value Is Nothing Then
-                Dim key As String = "nftclients" & CurrentVisitor.ActiveCustomer.ID
+                Dim key As String = "nftclients" & CustomerID
                 Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
                 cache.Remove(key)
             End If
