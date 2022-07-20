@@ -2,7 +2,7 @@ import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import clone from 'just-clone';
 import { UpdateStore, MultiUpdateStore } from '../../services/utilities/stores'
-import { Unformat, FormatString } from '../../services/utilities/format';
+import { Unformat, FormatString, number } from '../../services/utilities/format';
 import { ModalCreate } from '../modals/modalHandler';
 
 export let itemsTotal : any = writable(FormatString.Currency(0));
@@ -335,10 +335,11 @@ export class Invoices {
     calcTotalAll = async () => {
         const _InvoicesInterface = get(InvoicesInterface);
         let workingData = _InvoicesInterface.data.workingData;
-		let _itemsTotalValue = 0;
+		let _itemsTotalValue:number = 0;
 		if (workingData) {
-			for (let item of workingData.invoices[0].items) {
-				_itemsTotalValue = (Number(Unformat.Currency(item["price"])) * item["qty"]) + Number(_itemsTotalValue);
+            for (let item of workingData.invoices[0].items) {
+                _itemsTotalValue = number(item["price"]) * number(item["qty"]) + number(_itemsTotalValue);
+                console.log(_itemsTotalValue);
 			}
 			if (workingData.invoices[0].invoiceStatus == 6) {
 				_InvoicesInterface.states.warnEditAwaitPayment = true
@@ -359,8 +360,9 @@ export class Invoices {
 	}
 
     calcItemTotal = (qty, price) => {
-
-		let calc = Number(Unformat.Currency(price)) * Number(qty);
+        price = number(price);
+        qty = number(qty);
+		let calc = price * qty;
 		return FormatString.Currency(calc)
     }
     

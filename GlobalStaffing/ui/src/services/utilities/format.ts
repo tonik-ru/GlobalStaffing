@@ -266,6 +266,27 @@ export const round = (number, decimal) => {
 	return Number(fixRounding(number, decimal));
 };
 
+export const number = (value: string | number) => {
+    let num: number = 0;
+    // prevents NaN
+    if (typeof value == "string") {
+        if (value == "." || value == ",") {
+            num = 0;
+        } else {
+            let ston: any = value.replace(/^(-)|[^0-9.,]+/g, '$1');
+            if (ston === "" || ston == "." || ston == "," || ston == "-" ||ston == "+") {
+                ston = 0;
+            } else {
+                num = Number(parseFloat(ston));
+            }
+        }
+    } else {
+        num = value;
+    }
+    console.log(num);
+    return num;
+} 
+
 // Math.fixRounding = function fixRounding(value, precision) {
 //     var power = Math.pow(10, precision || 0);
 //     return Math.round(value * power) / power;

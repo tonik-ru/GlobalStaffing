@@ -159,7 +159,7 @@
 														componentClass="btr0 bbr0 btl0 bbl0 p-r focus-z3"
 														type="number"
 														bind:value={item['qty']}
-														onInput={coreInvoices.calcTotalAll} />
+														onInput={() => coreInvoices.calcTotalAll()} />
 												</div>
 												<div class="col-md-2">
 													<Input
@@ -169,7 +169,7 @@
 														format="currency"
 														componentClass="btl0 bbl0 bbr0 p-r focus-z3"
 														bind:value={item['price']}
-														onInput={coreInvoices.calcTotalAll} />
+														onInput={() => coreInvoices.calcTotalAll()} />
 												</div>
 											</div>
 											<div class="d-flex flex-row">
