@@ -74,7 +74,6 @@
 	let userInteraction = false;
 	const handleSelect = (value, value2 = undefined) => {
 		userInteraction = true;
-
 		if (!multiple && !valueToArray) {
 			selectedValue = value;
 			selectedValue2 = value2;
@@ -93,6 +92,9 @@
 		} else {
 			selectedValue = value;
 			selectedValue2 = value2;
+			if (multiple || valueToArray) {
+				handleValueArray(selectedValue, selectedValue2);
+			}
 		}
 	};
 
@@ -147,11 +149,15 @@
 
 	const handleValueArray = (value, value2 = undefined, initial = false) => {
 		let valueExists = false;
+		let value2Exists = false;
 		let index = selectedValueArray.indexOf(value);
 		if (!hasValue2 && index > -1) {
 			valueExists = true;
 		} else if (hasValue2 && selectedValueArray.length && selectedValueArray.filter((a) => a[itemValueKey] == value).length) {
 			valueExists = true;
+			if (selectedValueArray.filter((a) => a[itemValue2Key] == value2).length) {
+				value2Exists = true;
+			}
 		}
 		let singleValue = hasValue2 ? false : true;
 		if (value === undefined) return;
@@ -164,7 +170,7 @@
 			selectedValueArray.pop();
 		}
 
-		if (!valueExists) {
+		if (!valueExists || !value2Exists) {
 			if (singleValue) {
 				selectedValueArray.push(value);
 			} else {
@@ -173,11 +179,13 @@
 			selectedValueArray = selectedValueArray;
 		}
 		if (valueExists && !initial) {
-			if (!hasValue2) {
+			if (singleValue) {
 				selectedValueArray.splice(index, 1);
 			} else {
-				let findIndex = selectedValueArray.findIndex((a) => a[itemValueKey] == value);
-				selectedValueArray.splice(findIndex, 1);
+				if (value2Exists) {
+					let findIndex = selectedValueArray.findIndex((a) => a[itemValueKey] == value && a[itemValue2Key] == value2);
+					selectedValueArray.splice(findIndex, 1); // removes previously selected item if the same was clicked (toggle)
+				}
 			}
 			selectedValueArray = selectedValueArray;
 		}
@@ -214,7 +222,7 @@
 		// reset userInteraction
 		if (userInteraction) userInteraction = false;
 
-		if (!itemsChanged && (multiple || valueToArray)) {
+		if (itemsChanged && (multiple || valueToArray)) {
 			handleValueArray(selectedValue, selectedValue2);
 			selectedValue = undefined;
 			selectedValue2 = undefined;
@@ -379,7 +387,8 @@
 								: ''} {size} {buttonClass}"
 							class:active={!multiple && !valueToArray
 								? selectedValue == item[itemValueKey]
-								: selectedValueArray.filter((a) => a === item[itemValueKey]).length || (hasValue2 && selectedValueArray.filter((a) => a[itemValueKey] === item[itemValueKey]).length)}
+								: selectedValueArray.filter((a) => a === item[itemValueKey]).length ||
+								  (hasValue2 && selectedValueArray.filter((a) => a[itemValueKey] === item[itemValueKey] && a[itemValue2Key] === item[itemValue2Key]).length)}
 							class:icon={item.icon && !hideIcons}
 							class:pill={pill || undefined}
 							class:disabled={item.disabled}

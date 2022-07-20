@@ -96,7 +96,7 @@ export class Accounts {
     create = async () => {
         const _AccountsInterface = get(AccountsInterface);
         let passObj = { ..._AccountsInterface.account };
-
+debugger
         // WALLET
         if (passObj.type == 1) {
             if (_AccountsInterface.ui.createType == 1) {
