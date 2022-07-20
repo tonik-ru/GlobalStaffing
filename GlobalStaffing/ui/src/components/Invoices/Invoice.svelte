@@ -12,7 +12,6 @@
 	let modalOpen = false;
 	let modalTitle = '';
 	let passData;
-	let modalCloseEvent;
 
 	let coreInvoices = new Invoices();
 	let coreRecipient = new Recipient();
@@ -261,8 +260,7 @@
 				bind:open={modalOpen}
 				data={passData}
 				on:newRecipient={() => addNewRecipient()}
-				on:save={() => coreRecipient.reloadRecipients($InvoicesInterface.states.invoiceID)}
-				on:close={typeof modalCloseEvent == 'function' ? () => modalCloseEvent() : undefined} />
+				on:save={() => coreRecipient.reloadRecipients($InvoicesInterface.states.invoiceID)} />
 		{/if}
 	{:else}
 		<InvoiceLoader />

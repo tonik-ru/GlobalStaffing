@@ -283,7 +283,6 @@ export const number = (value: string | number) => {
     } else {
         num = value;
     }
-    console.log(num);
     return num;
 } 
 
