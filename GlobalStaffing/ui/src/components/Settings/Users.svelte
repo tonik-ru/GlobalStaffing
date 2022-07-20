@@ -7,10 +7,10 @@
 	import { UserSettings, SettingsInterface } from './services';
 	import { FormatString } from '../../services/utilities/format';
 	import { accountInformation } from '../../services/utilities/stores';
-	import { CUSTOM_DOMAIN } from '../../services/utilities/urls';
 	import AuthCheckModal from '../modals/AuthCheck.svelte';
 
-	let userSettings = new UserSettings();
+	let userSettings = new UserSettings(),
+		usersWithoutLogged = null;
 
 	let tableHeaders = [
 		'Username',
@@ -24,7 +24,6 @@
 		'Deposits',
 		// 'Invoices'
 	];
-	let usersWithoutLogged = null;
 
 	onMount(async () => {
 		await userSettings.getUsers();
@@ -32,13 +31,6 @@
 			usersWithoutLogged = $SettingsInterface.data.users.users.filter((user) => user.id != $accountInformation.uid);
 		}
 	});
-
-	let singleModalMessage = null;
-	$: {
-		if ($SettingsInterface.states.emailInvite || $SettingsInterface.states.userInvite) {
-			singleModalMessage = 'User invite was created and sent';
-		}
-	}
 </script>
 
 <div class="bg-white pb20 shadow-ticket msn">
