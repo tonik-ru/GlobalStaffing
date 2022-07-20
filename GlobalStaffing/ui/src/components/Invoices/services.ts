@@ -107,9 +107,8 @@ export class Invoices {
 
     payInvoice = async (confirmed: boolean = false) => {
         const _InvoicesInterface = get(InvoicesInterface);
-
 		if (!confirmed && _InvoicesInterface.objects.loadedInvoice.invoices[0].markPaidDate && !_InvoicesInterface.objects.loadedInvoice.invoices[0].markPaidDate.startsWith('000')) {
-			this.invoiceInitiatedWarning(()=>this.payInvoice(true))
+            await this.invoiceInitiatedWarning(()=>this.payInvoice(true))
 			return;
 		}
 

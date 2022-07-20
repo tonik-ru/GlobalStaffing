@@ -3,7 +3,7 @@
 	import { Button, ModalHandler } from '../../elements';
 
 	export let error = null;
-	export let onError = null;
+	export let onError = console.error;
 	export let silent = false;
 
 	$: if ($error && onError) onError($error);

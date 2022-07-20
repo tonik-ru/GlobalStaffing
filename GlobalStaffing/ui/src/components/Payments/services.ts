@@ -265,6 +265,7 @@ export class Payments {
         let keepStep = false;
         let estimate = _PaymentsInterface.objects.transactionSettings.transferEstimate 
 
+        
         if (next) {
             if (_PaymentsInterface.ui.transactionSuccess) {
                 await this.resetWizard(_PaymentsInterface.ui.wizardType);
@@ -317,6 +318,11 @@ export class Payments {
                 case 1: {
                     // PAY SOMEONE
                     if (activeStep == 1) {
+                        
+                        if (!_PaymentsInterface.transactionInput.fromAccountID) {
+                            return;
+                        }
+
                         _PaymentsInterface.ui.wizardTitle = "Pay";
                         if (_PaymentsInterface.recipient.name) {
                             _PaymentsInterface.ui.wizardSubtitle = _PaymentsInterface.recipient.name;

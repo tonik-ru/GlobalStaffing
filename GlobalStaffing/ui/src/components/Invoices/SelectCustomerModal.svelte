@@ -3,6 +3,7 @@
 	import { Modal, Ticket, Button } from '../../services/elements';
 	import { createEventDispatcher } from 'svelte';
 	import { Recipient } from './services';
+	import { onMount } from 'svelte';
 
 	export let open = false;
 	export let title = 'Link Recipient to Company';
@@ -12,6 +13,12 @@
 	let selectedCompany = '';
 	let coreRecipient = new Recipient();
 	const dispatch = createEventDispatcher();
+
+	onMount(async () => {
+		if (!data.companies.filter((i) => i.company).length) {
+			open = false;
+		}
+	});
 
 	const newRecipient = () => {
 		dispatch('newRecipient');
@@ -44,7 +51,7 @@
 			<!-- <Button kind="primary" icon="add-plus" text="Add New" size="md" onClick={()=> newRecipient()} /> -->
 		</div>
 		<div class="row">
-			{#each data.companies as company}
+			{#each data.companies.filter((i) => i.company) as company}
 				<div class={data.companies.length > 1 ? 'col-12 col-md-6' : 'col-12'}>
 					<Ticket title={company['company']} className="mb-3" value={company['id']} selectable group="a1" on:select={handleTicket}>
 						<span class="db">{company['address1']}</span>
