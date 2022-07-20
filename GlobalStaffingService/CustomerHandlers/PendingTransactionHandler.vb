@@ -2049,6 +2049,24 @@ Public Class PendingTransactionHandler
         SubTask.Enter("InsertInvestTransaction")
         Try
             Dim pList As New List(Of SqlParameter)
+            Dim depositFrom = Wallet.address
+
+            If typeID = eInvestTransactionType.Deposit AndAlso Not String.IsNullOrEmpty(T.fromWalletBB) Then
+                Dim bp As New BBTransactionProcessor(T, reserveID, T.toAddress, FiatCode, T.fromAmount)
+                bp.SendReserves = False
+                Dim status = Await bp.Process().ConfigureAwait(False) ' 1) allocate reserves, setup RT, start bb transaction
+                For i = 0 To 20 ' waiting up to 10 seconds
+                    If status = eTransactionStatus.Processing Then
+                        Await Task.Delay(500)
+                        status = Await bp.Process().ConfigureAwait(False) ' 2) wait completion bb transaction
+                    End If
+                Next
+
+                If status <> eTransactionStatus.Complete Then
+                    Throw New Exception("Failed to start BB transaction")
+                End If
+                depositFrom = bp.RT.fromWallet
+            End If
 
             pList.Add(New SqlParameter("@id", -1))
             pList.Add(New SqlParameter("@customerID", CustomerID))
@@ -2064,14 +2082,18 @@ Public Class PendingTransactionHandler
                 pList.Add(New SqlParameter("@coinCode", T.toCoinCode))
                 pList.Add(New SqlParameter("@amount", T.toAmount))
                 pList.Add(New SqlParameter("@amountFiat", T.toAmountFiat))
-                pList.Add(New SqlParameter("@fromWallet", T.fromAddress))
+                pList.Add(New SqlParameter("@fromWallet", depositFrom))
                 pList.Add(New SqlParameter("@toWallet", Wallet.address))
             ElseIf typeID = eInvestTransactionType.Withdrawal Then
                 pList.Add(New SqlParameter("@amount", T.fromAmount))
                 pList.Add(New SqlParameter("@amountFiat", T.fromAmountFiat))
                 pList.Add(New SqlParameter("@coinCode", T.fromCoinCode))
                 pList.Add(New SqlParameter("@fromWallet", Wallet.address))
-                pList.Add(New SqlParameter("@toWallet", T.toAddress))
+
+                Dim pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(reserveID).ConfigureAwait(False)
+                Dim rwallet = ReservePoolMgr.GetPoolConsolidationWallet(pool, T.toCoinCode, T.Network)
+
+                pList.Add(New SqlParameter("@toWallet", If(rwallet IsNot Nothing, rwallet.address, T.toAddress)))
             End If
             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray()).ConfigureAwait(False)
         Finally

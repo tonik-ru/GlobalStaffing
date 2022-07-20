@@ -73,7 +73,7 @@ Public Class InterestWalletHandler
                     Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetInvestBalances", New SqlParameter() {New SqlParameter("@customerID", CustomerID)})
                     Dim Accounts = DT.Select.Select(Function(x) New InvestBalance(x)).ToList
                     For Each W In Wallets.Where(Function(x) x.typeID = GlobalStaffing.eAccountType.InterestWalet AndAlso x.App IsNot Nothing)
-                        If Not String.IsNullOrEmpty(W.App.InvestAccessKey) AndAlso Not String.IsNullOrEmpty(W.App.InvestAccountID) Then
+                        If (Not String.IsNullOrEmpty(W.App.InvestAccessKey) OrElse Not String.IsNullOrEmpty(W.App.InvestSecretKeyID)) AndAlso Not String.IsNullOrEmpty(W.App.InvestAccountID) Then
                             Dim acc = Accounts.FirstOrDefault(Function(x) x.accountID = W.ID)
                             If acc Is Nothing Then
                                 acc = New InvestBalance() With {.accountID = W.ID, .id = -1, .updateDate = Today.AddDays(-1)}
@@ -957,10 +957,16 @@ Public Class InterestWalletHandler
                         Await CancelTransactionWithError(T, A, W, "User not found").ConfigureAwait(False)
                         Return
                     End If
+                    Dim pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(reserveID).ConfigureAwait(False)
+                    Dim rwallet = ReservePoolMgr.GetPoolConsolidationWallet(pool, A.bankName, A.Network)
                     Dim req As New CoinChangeApi.Model.CreateClientRequest With {
                         .client_id = "C" & CustomerID.ToString & "A" & A.ID.ToString,
                         .first_name = GlobalStaffing.Common.ConvertString(dt.Rows(0)("fname")),
-                        .last_name = GlobalStaffing.Common.ConvertString(dt.Rows(0)("lname"))}
+                        .last_name = GlobalStaffing.Common.ConvertString(dt.Rows(0)("lname")),
+                        .withdrawal_wallets = New List(Of CoinChangeApi.Model.WithdrawalWallet)({
+                            New CoinChangeApi.Model.WithdrawalWallet() With {.address = IncomingAddress, .asset_id = A.bankName},
+                            New CoinChangeApi.Model.WithdrawalWallet() With {.address = rwallet.address, .asset_id = A.bankName}
+                                                                                                })}
                     Await api.CreateClientAsync(req).ConfigureAwait(False)
                     pList.Clear()
                     pList.Add(New SqlParameter("@id", A.ID))
