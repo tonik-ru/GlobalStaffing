@@ -1269,6 +1269,18 @@ export class Payments {
     onCloseWizard = async () => {
         let _Transactions = new Transactions
         await _Transactions.dashboardRecentTransactions();
+
+        updateStore.store = PaymentsInterface;
+        updateStore.value = clone(PaymentsMethods);
+        updateStore.update();
+
+        updateStore.store = NewRecipient;
+        updateStore.value = clone(newRecipientMethod);
+        updateStore.update();
+
+        updateStore.store = NewProfile;
+        updateStore.value = clone(newProfileMethod);
+        updateStore.update();
     }
 
     clearRecipientBankFields = async () => {

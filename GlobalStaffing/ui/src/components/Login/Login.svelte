@@ -558,7 +558,6 @@
 		max-width: 600px;
 	}
 	:global(._login .bbInput input.error) {
-		outline: none !important;
 		background-color: #fff0f0 !important;
 	}
 
