@@ -51,8 +51,11 @@
     <Compile Include="ApiClient.cs" />
     <Compile Include="Model\Asset.cs" />
     <Compile Include="Model\Client.cs" />
+    <Compile Include="Model\CreateClientErrorMsg.cs" />
     <Compile Include="Model\CreateClientRequest.cs" />
     <Compile Include="Model\CreateClientWithdrawalRequest.cs" />
+    <Compile Include="Model\DepositNotifyRequest.cs" />
+    <Compile Include="Model\ErrorDetail.cs" />
     <Compile Include="Model\ErrorMsg.cs" />
     <Compile Include="Model\eTransactionStatus.cs" />
     <Compile Include="Model\eTransactionType.cs" />

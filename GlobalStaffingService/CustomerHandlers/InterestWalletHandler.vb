@@ -1080,6 +1080,14 @@ Public Class InterestWalletHandler
                     'pList.Add(New SqlParameter("@appID", A.ID))
                     pList.Add(New SqlParameter("@accountID", DBNull.Value))
                     If newConfirmStatus = eTransactionStatus.Complete Then
+                        Dim req As New CoinChangeApi.Model.DepositNotifyRequest With {
+                            .txhash = T.txID,
+                            .amount = T.amount,
+                            .asset_id = T.coinCode,
+                            .client_id = A.InvestAccountID,
+                            .tx_timestamp = T.confirmDate
+                            }
+                        Await api.DepositNotifyAsync(req).ConfigureAwait(False)
                         Dim trList = Await api.GetClientTransactionsAsync(A.InvestAccountID).ConfigureAwait(False)
                         Dim tr = trList.FirstOrDefault(Function(x) x.txhash = T.txID)
                         If tr IsNot Nothing AndAlso tr.status = CoinChangeApi.Model.eTransactionStatus.SUCCESS Then

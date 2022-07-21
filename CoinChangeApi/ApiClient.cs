@@ -124,8 +124,8 @@ namespace CoinChangeApi
                 var resp = await c.PostAsync(prefix + "/earn_clients/", content).ConfigureAwait(false);
                 if (!resp.IsSuccessStatusCode)
                 {
-                    var err = JsonConvert.DeserializeObject<Model.ErrorMsg>(await resp.Content.ReadAsStringAsync().ConfigureAwait(false));
-                    throw new Exception(err.message);
+                    var err = JsonConvert.DeserializeObject<Model.CreateClientErrorMsg>(await resp.Content.ReadAsStringAsync().ConfigureAwait(false));
+                    throw new Exception(err.error_details[0].message);
                 }
             }
         }
@@ -182,6 +182,20 @@ namespace CoinChangeApi
                 var resp = await c.GetStringAsync(prefix + "/earn_clients/wallets/withdrawal/?client_id=" + client_id).ConfigureAwait(false);
                 var list = JsonConvert.DeserializeObject<List<Model.WithdrawalWallet>>(resp);
                 return list;
+            }
+        }
+
+        public async Task DepositNotifyAsync(Model.DepositNotifyRequest req)
+        {
+            using (var c = Client)
+            {
+                var content = new StringContent(JsonConvert.SerializeObject(req), Encoding.UTF8, "application/json");
+                var resp = await c.PostAsync(prefix + "/earn_clients/deposit/notify/", content).ConfigureAwait(false);
+                if (!resp.IsSuccessStatusCode)
+                {
+                    var err = JsonConvert.DeserializeObject<Model.ErrorMsg>(await resp.Content.ReadAsStringAsync().ConfigureAwait(false));
+                    throw new Exception(err.message);
+                }
             }
         }
     }
