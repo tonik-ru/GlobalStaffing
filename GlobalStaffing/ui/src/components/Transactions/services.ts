@@ -257,22 +257,6 @@ export class Transactions {
         }
     };
 
-    onDateChange = type => {
-        const _TransactionsInterface = get(TransactionsInterface);
-        if (type === 1) {
-            _TransactionsInterface.ui.minTxtToDate = _TransactionsInterface.ui.txtFromDate;
-        } else if (type === 2) {
-            _TransactionsInterface.ui.maxTxtFromDate = _TransactionsInterface.ui.txtToDate;
-        } else if (type === 3) {
-            _TransactionsInterface.ui.minTxtScheduleToDate = _TransactionsInterface.ui.txtScheduleFromDate;
-        } else if (type === 4) {
-            _TransactionsInterface.ui.maxTxtScheduleFromDate = _TransactionsInterface.ui.txtScheduleToDate;
-        }
-        updateStore.store = TransactionsInterface;
-        updateStore.value = _TransactionsInterface;
-        updateStore.update();
-    };
-
     search = async type => {
         const _TransactionsInterface = get(TransactionsInterface);
         const sendObj = {};
