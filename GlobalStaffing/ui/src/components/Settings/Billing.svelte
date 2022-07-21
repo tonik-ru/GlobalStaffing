@@ -4,7 +4,7 @@
 	import _ from '../../services/utilities/languages';
 	import { Billing, SettingsInterface } from './services';
 	import { FormatString } from '../../services/utilities/format';
-	import { accountInformation, escrow } from '../../services/utilities/stores';
+	import { escrow } from '../../services/utilities/stores';
 	import { LOCATION_ORIGIN } from '../../services/utilities/urls';
 	import { getSessionSettings } from '../../main-shared';
 
@@ -12,14 +12,17 @@
 	const coreSettings = new Billing();
 
 	let activeComponent = 'History',
-		amount;
+		amount,
+		df,
+		de;
+
+	$: !$SettingsInterface.modal.open ? (amount = null) : '';
 
 	onMount(async () => {
 		await getSessionSettings({ escrow: true });
 		await coreSettings.getTransactionFees();
 	});
 
-	let df, de;
 	const downloadHistory = async () => {
 		if (df && de) {
 			let date = df + '-' + de;
@@ -31,6 +34,10 @@
 
 	const formatFee = (value) => {
 		return value < 0 ? '(' + FormatString.Currency(Math.abs(value)) + ')' : FormatString.Currency(Math.abs(value));
+	};
+
+	const selectAmount = (_amount?) => {
+		amount = _amount || null;
 	};
 </script>
 
@@ -201,11 +208,11 @@
 			<span class="db mb-3 t-6">Available Replenish Packages:</span>
 
 			<div class="d-flex justify-content-center gap-2">
-				<Ticket title="$100" className="mb-3" value="100" selectable group="a1" on:select={() => (amount = 100)} />
-				<Ticket title="$500" className="mb-3" value="500" selectable group="a1" on:select={() => (amount = 500)}>
+				<Ticket title="$100" className="mb-3" value="100" selectable group="a1" on:select={() => selectAmount(100)} on:unselect={() => (amount = null)} />
+				<Ticket title="$500" className="mb-3" value="500" selectable group="a1" on:select={() => selectAmount(500)} on:unselect={() => (amount = null)}>
 					<span>+$10 free</span>
 				</Ticket>
-				<Ticket title="$1000" className="mb-3" value="1000" selectable group="a1" on:select={() => (amount = 1000)}>
+				<Ticket title="$1000" className="mb-3" value="1000" selectable group="a1" on:select={() => selectAmount(1000)} on:unselect={() => (amount = null)}>
 					<span>+$30 free</span>
 				</Ticket>
 			</div>
