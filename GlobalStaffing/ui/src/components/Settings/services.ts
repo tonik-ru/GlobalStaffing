@@ -653,7 +653,8 @@ export class UserSettings {
 
 		const response = await fetch.POSTJSON('saveUserProfiles', { userID, ids });
 		if (response.ok) {
-			_SettingsInterface.states.payeesRestrict = true;
+			_SettingsInterface.modal = clone(SettingsMethods.modal);
+			_SettingsInterface.states.saveSuccess = true;
 			_updateStore(_SettingsInterface);
 		}
 	};
