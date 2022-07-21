@@ -18,6 +18,7 @@
 		componentClass: string = '',
 		startDate = null,
 		endDate = null,
+		maxDate = undefined,
 		maxYear: number = 0,
 		size: string = 'lg', // lg, md
 		preset: string | number = null;
@@ -74,9 +75,10 @@
 					months: true,
 				},
 				singleMode: false,
-				numberOfMonths: 2,
-				numberOfColumns: 2,
+				numberOfMonths: $device.desktop ? 2 : 1,
+				numberOfColumns: $device.desktop ? 2 : 1,
 				resetButton: true,
+				maxDate,
 				setup: (picker) => {
 					picker.on('selected', (date1, date2) => {
 						startDate = date1;
