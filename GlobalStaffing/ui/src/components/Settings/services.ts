@@ -564,7 +564,6 @@ export class UserSettings {
 			if (!res.authentication.success) {
 				_SettingsInterface.data.authentication = res.authentication;
 				_SettingsInterface.states.authenticate = true;
-				_SettingsInterface.modal.name = 'changePassword';
 			} else {
 				_SettingsInterface.data.authentication = undefined;
 				_SettingsInterface.states.authenticate = false;
