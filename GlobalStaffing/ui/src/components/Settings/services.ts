@@ -548,6 +548,7 @@ export class UserSettings {
 		if (openModal) {
 			_SettingsInterface.modal.name = 'PasswordChangeModal';
 			_SettingsInterface.modal.title = 'Change Password';
+			_SettingsInterface.data.passwordObj = clone(SettingsMethods.data.passwordObj);
 			_SettingsInterface.modal.open = true;
 
 			_updateStore(_SettingsInterface);

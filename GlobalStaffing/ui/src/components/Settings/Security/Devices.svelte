@@ -76,7 +76,7 @@
 			<div class="popIt_form">
 				<div class="fg mb-3 row flex-vm">
 					<div class="col-sm-12">
-						<Input type="text" placeholder="Name" componentClass="text-center" bind:value={deviceData.deviceName} />
+						<Input type="text" maxlength="30" placeholder="Name" componentClass="text-center" bind:value={deviceData.deviceName} />
 					</div>
 				</div>
 			</div>
