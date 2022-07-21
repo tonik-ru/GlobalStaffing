@@ -520,6 +520,7 @@
 		type="helpdesk"
 		taskID={1}
 		componentClass="shadow-none"
+		kind="crystal"
 		on:close={() => core.helpClickExit()}
 		bind:open={$AccountsInterface.modals.HelpDeskModal.open}
 		addonData={{ transactionID: data.ID, lastError: data.lastError, balanceLastError: data.balanceLastError }} />
