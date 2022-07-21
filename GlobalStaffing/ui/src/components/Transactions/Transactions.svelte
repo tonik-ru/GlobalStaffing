@@ -101,37 +101,17 @@
 					<div class="switch_tabs_content">
 						<div id="sw_schedule" class="switch_tab_box {$TransactionsInterface.ui.activeComponent === 'Schedule' ? 'active' : ''}">
 							<div class="row tight scheduleBoxWrp">
-								<div class="col col-sm-4">
+								<div class="col col-sm-6">
 									<div class="fg mb-3">
-										<Input
-											type="date"
-											id="txtScheduleFromDate"
-											size="lg"
-											label={_.GetLabel('From')}
-											autocomplete="off"
-											placeholder={_.GetLabel('pFromDate')}
-											min={$TransactionsInterface.ui.minTxtScheduleFromDate}
-											max={$TransactionsInterface.ui.maxTxtScheduleFromDate}
-											bind:value={$TransactionsInterface.ui.txtScheduleFromDate}
-											onInput={() => core.onDateChange(3)} />
+										<Daterange
+											label="Date Range"
+											bind:startDate={$TransactionsInterface.ui.minTxtScheduleDate}
+											bind:endDate={$TransactionsInterface.ui.maxTxtScheduleDate}
+											maxDate={new Date()}
+											preset="last 30 days" />
 									</div>
 								</div>
-								<div class="col col-sm-4">
-									<div class="fg mb-3">
-										<Input
-											type="date"
-											id="txtScheduleToDate"
-											size="lg"
-											label={_.GetLabel('To')}
-											autocomplete="off"
-											placeholder={_.GetLabel('pToDate')}
-											min={$TransactionsInterface.ui.minTxtScheduleToDate}
-											max={$TransactionsInterface.ui.maxTxtScheduleToDate}
-											bind:value={$TransactionsInterface.ui.txtScheduleToDate}
-											onInput={() => core.onDateChange(4)} />
-									</div>
-								</div>
-								<div class="col col-sm-4">
+								<div class="col col-sm-6">
 									<div class="fg mb-3">
 										<Dropdown
 											label={_.GetLabel('Recipient')}
@@ -228,7 +208,12 @@
 								</div>
 								<div class="col col-sm-4">
 									<div class="fg mb-3">
-										<Daterange label="Date Range" bind:startDate={$TransactionsInterface.ui.txtFromDate} bind:endDate={$TransactionsInterface.ui.txtToDate} preset="last 30 days" />
+										<Daterange
+											label="Date Range"
+											bind:startDate={$TransactionsInterface.ui.minTxtDebitDate}
+											bind:endDate={$TransactionsInterface.ui.maxTxtDebitDate}
+											maxDate={new Date()}
+											preset="last 30 days" />
 									</div>
 								</div>
 
