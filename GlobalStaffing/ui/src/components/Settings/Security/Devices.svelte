@@ -6,10 +6,9 @@
 	import { FormatString } from '../../../services/utilities/format';
 	import { device } from '../../../services/utilities/general';
 
-	let coerSettings = new Settings();
-
-	let openModal = false;
-	let deviceData = null;
+	let coerSettings = new Settings(),
+		openModal = false,
+		deviceData = null;
 
 	onMount(async () => {
 		await coerSettings.getDevices();
@@ -33,11 +32,9 @@
 	<p>Review devices where you have signed in.</p>
 
 	<div class="row ">
-		<!-- <div class="col-12"> -->
 		{#if $SettingsInterface.data.devices}
 			{#each $SettingsInterface.data.devices as deviceInfo}
 				<div class="bg-white shadow-ticket msn m-2 {$device.desktop ? 'col-5-5' : ''} col-11">
-					<!-- style="width: 49% -->
 					<div class="d-flex justify-content-between p-4 pb-2">
 						<div>
 							<SvgIcon className="md" icon="app/devices/{deviceInfo.deviceIcon}" />
@@ -55,7 +52,8 @@
 							<p class="mb-2">{deviceInfo.lastLogin}</p>
 							<p class="mb-0 fs11">Browser</p>
 							<p class="mb-2">{deviceInfo.browser}</p>
-							<p class="fs11">Location</p>
+							<p class="mb-0 fs11">Location</p>
+							<p class="mb-2">{deviceInfo.location}</p>
 						</div>
 						<div class="col-6">
 							<p class="mb-0 fs11">First Sign in</p>
@@ -67,7 +65,6 @@
 				</div>
 			{/each}
 		{/if}
-		<!-- </div> -->
 	</div>
 </div>
 
