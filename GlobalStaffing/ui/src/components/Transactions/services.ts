@@ -13,32 +13,18 @@ const updateStore = new UpdateStore;
 const multiUpdateStore = new MultiUpdateStore;
 const modal = new ModalCreate;
 
-const formatDate = date => {
-    if (typeof date === 'string') date = new Date(date);
-    return date.getMonth() + 1 + '/' + date.getDate() + '/' + date.getFullYear();
-}
-
-
 const TransactionsMethods = {
     ui: {
         id: '',
         cboType: '',
-        txtFromDate: '',
-        txtToDate: '',
-        minTxtFromDate: '',
-        maxTxtFromDate: formatDate(new Date()),
-        minTxtToDate: '',
-        maxTxtToDate: formatDate(new Date()),
         txtID: '',
         cboProfile: '',
         cboStatus: '',
         cboInvoice: '',
-        txtScheduleFromDate: '',
-        txtScheduleToDate: '',
-        minTxtScheduleFromDate: '',
-        maxTxtScheduleFromDate: formatDate(new Date()),
-        minTxtScheduleToDate: '',
-        maxTxtScheduleToDate: formatDate(new Date()),
+        minTxtDebitDate: '',
+        maxTxtDebitDate: '',
+        minTxtScheduleDate: '',
+        maxTxtScheduleDate: '',
         choScheduleProfile: '',
         cboQBStatus: 0,
         txtIDMobile: '',
@@ -268,8 +254,8 @@ export class Transactions {
             _TransactionsInterface.data.scheduled.totalTransactions = 0;
             _TransactionsInterface.data.scheduled.totalMoney = 0;
             sendObj['scheduleOnly'] = true;
-            sendObj['fromDate'] = _TransactionsInterface.ui.txtScheduleFromDate;
-            sendObj['toDate'] = _TransactionsInterface.ui.txtScheduleToDate;
+            sendObj['fromDate'] = _TransactionsInterface.ui.minTxtScheduleDate;
+            sendObj['toDate'] = _TransactionsInterface.ui.maxTxtScheduleDate;
             sendObj['profileID'] = _TransactionsInterface.ui.choScheduleProfile;
         } else if (type === 2) {
             _TransactionsInterface.data.debit.searched = false;
@@ -278,8 +264,8 @@ export class Transactions {
             _TransactionsInterface.data.debit.totalTransactions = 0;
             _TransactionsInterface.data.debit.totalCredits = 0;
             _TransactionsInterface.data.debit.totalDebits = 0;
-            sendObj['fromDate'] = _TransactionsInterface.ui.txtFromDate;
-            sendObj['toDate'] = _TransactionsInterface.ui.txtToDate;
+            sendObj['fromDate'] = _TransactionsInterface.ui.minTxtDebitDate;
+            sendObj['toDate'] = _TransactionsInterface.ui.maxTxtDebitDate;
             sendObj['type'] = _TransactionsInterface.ui.cboType;
             sendObj['id'] = _TransactionsInterface.ui.txtID;
             sendObj['profileID'] = _TransactionsInterface.ui.cboProfile;
@@ -381,11 +367,11 @@ export class Transactions {
     };
 
     download = type => {
-        const {cboType, txtFromDate, txtToDate, txtID, cboProfile, cboStatus, cboInvoice, walletAddress} = get(TransactionsInterface).ui;
+        const {cboType, minTxtDebitDate, maxTxtDebitDate, txtID, cboProfile, cboStatus, cboInvoice, walletAddress} = get(TransactionsInterface).ui;
         window.open('/Transactions?action=download&type=' + encodeURI(type)
             + '&cboType=' + encodeURI(cboType)
-            + '&txtFromDate=' + encodeURI(txtFromDate)
-            + '&txtToDate=' + encodeURI(txtToDate)
+            + '&txtFromDate=' + encodeURI(minTxtDebitDate)
+            + '&txtToDate=' + encodeURI(maxTxtDebitDate)
             + '&txtID=' + encodeURI(txtID)
             + '&cboProfile=' + encodeURI(cboProfile)
             + '&cboStatus=' + encodeURI(cboStatus)
