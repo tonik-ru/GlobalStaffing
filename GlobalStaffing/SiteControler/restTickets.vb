@@ -348,7 +348,7 @@ Public Class restTickets
                 {
                     .Title = Left(ticket.summary, 200),
                     .CustomerId = u.Id,
-                    .GroupId = ticket.taskID
+                    .GroupId = ticket.boardID
                 }
                 Dim ticketArticle = New Zammad.Client.Resources.TicketArticle With
                 {

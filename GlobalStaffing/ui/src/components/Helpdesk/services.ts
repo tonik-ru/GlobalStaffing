@@ -41,6 +41,7 @@ const HelpdeskMethods = {
 		loadingTickets: false,
         viewTicket: false,
         viewTicketLoaded: false,
+        viewTicketUpdated: false,
         newTicket: false,
         zammadGroup: false,
         zammadPopup: false,
@@ -180,14 +181,25 @@ export class Helpdesk {
 	};
 
     viewTicket = async(e) => {
+        
+        //    callSomeFunc();
+        
+        
+        // return new Error('Test error');
+
         const _HelpdeskInterface = get(HelpdeskInterface);
         const _HelpdeskMethods = clone(HelpdeskMethods);
+
         multiUpdateStore.store = HelpdeskInterface;
 		multiUpdateStore.set = [
             { object: 'objects', key: 'ticket', value: _HelpdeskMethods.objects.ticket },
             { object: 'ticket', value: _HelpdeskMethods.ticket }
 		];
 		multiUpdateStore.update();
+        
+       
+        
+       
         
 
         const response = await fetch.POSTJSON('gettickets', {liveSearch: true, platformId: _HelpdeskInterface.objects.tickets[e].platform, Id: _HelpdeskInterface.objects.tickets[e].taskID, taskID: _HelpdeskInterface.objects.tickets[e].id});
@@ -230,8 +242,9 @@ export class Helpdesk {
         multiUpdateStore.set = [
             {object: "states.viewTicket", value: true},
             {object: "states.viewTicketLoaded", value: true}
+            {object: "states.viewTicketUpdated", value: true}
         ];
-        multiUpdateStore.update();
+        await multiUpdateStore.update();
         
         return _HelpdeskInterface.objects.tickets[e];
     }
