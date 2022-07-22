@@ -506,7 +506,7 @@
 			}
 
 			iteration += 1;
-			console.log('dd updated', iteration, selectedValue);
+			// console.log('dd updated', iteration, selectedValue);
 			// prevent hidden infinite loop
 			if (iteration > 1000) {
 				selectedValue = -999;
@@ -753,7 +753,6 @@
 			errorHandler();
 			hadErrorState = false;
 		}
-		console.log('after update');
 	});
 
 	const errorHandler = () => {
@@ -979,9 +978,9 @@
 
 <style>
 	/* overriding padding value only for .gs_cmw class */
-	.gs_cmw {
+	/* .gs_cmw {
 		padding: 14px 0 !important;
-	}
+	} */
 	.gs_cmw.search {
 		padding-top: 0px;
 	}

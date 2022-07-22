@@ -128,6 +128,7 @@
 						id="toAccountDD"
 						disabled={invoice.invoiceStatus == 6}
 						required
+						search
 						items={$InvoicesInterface.data.workingData['accounts']}
 						className="mb-4"
 						label={_.GetLabel('RecAcc')}

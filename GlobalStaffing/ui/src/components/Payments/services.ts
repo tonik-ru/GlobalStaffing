@@ -227,8 +227,9 @@ export class Payments {
     }
 
     handleType = async (type?) => {
+
         if (type) {
-            await this.resetWizard(type);
+            await this.resetWizard(type,false);
         }
         const _PaymentsInterface = get(PaymentsInterface);
         const wizardType = _PaymentsInterface.ui.wizardType;
@@ -246,6 +247,7 @@ export class Payments {
             _PaymentsInterface.ui.wizardTitle = "Pay Someone";
             _PaymentsInterface.ui.wizardSubtitle = "";
             await this.recipientsGet();
+            console.log("hgyndletype");
         }
 
         // UPDATE STORES
@@ -611,7 +613,7 @@ export class Payments {
         return success;
     }
 
-    resetWizard = async (type?) => {
+    resetWizard = async (type?, reinit=true) => {
         let _PaymentsMethods = clone(PaymentsMethods);
         if (type) {
             _PaymentsMethods.ui.wizardType = type;
@@ -620,8 +622,9 @@ export class Payments {
         updateStore.store = PaymentsInterface;
         updateStore.value = _PaymentsMethods
         updateStore.update();
-
-        await this.init()
+        if (reinit) {
+            await this.init();
+        }
     }
 
     wizardAccounts = async (type?) => {
