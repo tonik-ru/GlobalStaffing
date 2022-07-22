@@ -382,7 +382,7 @@ export const generatePDFfromBlob = (blob, name?) => {
 	var file = new Blob([byteArray], { type: 'application/pdf;base64' });
 	var fileURL: any = URL.createObjectURL(file);
 	let w = window.open(fileURL, '_blank');
-	if (name) {
+	if (typeof w == "object" && name) {
 		setTimeout(function () {
 			w.document.title = name;
 		}, 30);

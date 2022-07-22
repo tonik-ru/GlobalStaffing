@@ -54,12 +54,12 @@
 			{ text: 'Username' },
 			{ text: 'First Name' },
 			{ text: 'Last Name' },
-			{ text: 'Transfers', class: 'fs80' },
-			{ text: 'Profiles', class: 'fs80' },
-			{ text: 'Recipients', class: 'fs80' },
-			{ text: 'Transactions', class: 'fs80' },
-			{ text: 'Users', class: 'fs80' },
-			{ text: 'Deposits', class: 'fs80' },
+			{ text: 'Transfers', class: 'fs80 p0 text-center' },
+			{ text: 'Profiles', class: 'fs80 p0 text-center' },
+			{ text: 'Recipients', class: 'fs80 p0 text-center' },
+			{ text: 'Transactions', class: 'fs80 p0 text-center' },
+			{ text: 'Users', class: 'fs80 p0 text-center' },
+			{ text: 'Deposits', class: 'fs80 p0 text-center' },
 			{ text: '', class: 'action' },
 		]}>
 		{#if $SettingsInterface && $SettingsInterface.data.users}
@@ -68,12 +68,12 @@
 					<div class="g-c pl25">{user.username}</div>
 					<div class="g-c">{user.firstName}</div>
 					<div class="g-c">{user.lastName}</div>
-					<div class="g-c ps-4"><SvgIcon size="xxxxxs" icon={user.allowTransfer ? 'checkmark-round' : ''} /></div>
-					<div class="g-c ps-4"><SvgIcon size="xxxxxs" icon={user.allowProfiles ? 'checkmark-round' : ''} /></div>
-					<div class="g-c ps-4"><SvgIcon size="xxxxxs" icon={user.allowRecipient ? 'checkmark-round' : ''} /></div>
-					<div class="g-c ps-4"><SvgIcon size="xxxxxs" icon={user.allowInvoices ? 'checkmark-round' : ''} /></div>
-					<div class="g-c ps-4"><SvgIcon size="xxxxxs" icon={user.allowUsers ? 'checkmark-round' : ''} /></div>
-					<div class="g-c ps-4"><SvgIcon size="xxxxxs" icon={user.allowDepositSchedule ? 'checkmark-round' : ''} /></div>
+					<div class="g-c p0 text-center align-vm "><SvgIcon size="xxxxxs" icon={user.allowTransfer ? 'checkmark-round' : ''} /></div>
+					<div class="g-c p0 text-center align-vm "><SvgIcon size="xxxxxs" icon={user.allowProfiles ? 'checkmark-round' : ''} /></div>
+					<div class="g-c p0 text-center align-vm "><SvgIcon size="xxxxxs" icon={user.allowRecipient ? 'checkmark-round' : ''} /></div>
+					<div class="g-c p0 text-center align-vm "><SvgIcon size="xxxxxs" icon={user.allowInvoices ? 'checkmark-round' : ''} /></div>
+					<div class="g-c p0 text-center align-vm "><SvgIcon size="xxxxxs" icon={user.allowUsers ? 'checkmark-round' : ''} /></div>
+					<div class="g-c p0 text-center align-vm "><SvgIcon size="xxxxxs" icon={user.allowDepositSchedule ? 'checkmark-round' : ''} /></div>
 
 					<div class="g-c action">
 						<Context
