@@ -51,9 +51,9 @@
 		mobileColumnsIndex="0,1,2"
 		sortableColumnsIndex="0,1,2"
 		dynamicHeaders={[
+			{ text: 'Username' },
 			{ text: 'First Name' },
 			{ text: 'Last Name' },
-			{ text: 'Username' },
 			{ text: 'Transfers', class: 'fs80' },
 			{ text: 'Profiles', class: 'fs80' },
 			{ text: 'Recipients', class: 'fs80' },

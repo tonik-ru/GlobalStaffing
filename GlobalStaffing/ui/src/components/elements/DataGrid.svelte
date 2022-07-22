@@ -34,7 +34,9 @@
 		mobileColumnsIndex = undefined,
 		pinColumnIndex = undefined,
 		pinnedLeftValues = [], // for using value on slotted rows
-		filterColumns = undefined;
+		filterColumns = undefined,
+		pinLast = undefined,
+		pinLastLeft = null;
 
 	let headerTextKey = 'text';
 	let headerTypeKey = 'type';
@@ -611,6 +613,12 @@
 			if (pinColumnIndex && pinColumnIndex.includes(i.toString())) {
 				pinnedLeftValues[i] = node.offsetLeft;
 			}
+
+			if (pinLast) {
+				if (i === parseInt(pinLast) && refInner) {
+					pinLastLeft = refInner.offsetWidth - node.offsetWidth;
+				}
+			}
 		});
 	};
 </script>
@@ -667,8 +675,8 @@
 								class="g-c {thClass} {col ? `col-${header.col}` : ''} {header[headerTextKey] && header[headerTextKey].toLowerCase() == 'action' ? 'action' : ''} {header[headerClassKey]
 									? header[headerClassKey]
 									: ''}"
-								style="left: {pinColumnIndex && pinColumnIndex.includes(i.toString()) ? pinnedLeftValues[i] : ''}px"
-								class:pinnedHeader={pinColumnIndex && pinColumnIndex.includes(i.toString())}
+								style="left: {pinColumnIndex && pinColumnIndex.includes(i.toString()) ? pinnedLeftValues[i] : pinLast && i == parseInt(pinLast) && pinLastLeft}px"
+								class:pinnedHeader={(pinColumnIndex && pinColumnIndex.includes(i.toString())) || (pinLast && i == parseInt(pinLast))}
 								class:sortable={sortable && header.id}
 								class:pt5={$device.tablet || $device.mobile}
 								on:click={!noApiSorting && sortable && header.id ? () => handleSorting(header.id) : undefined}>
