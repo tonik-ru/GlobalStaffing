@@ -11,6 +11,8 @@ const multiUpdateStore = new MultiUpdateStore();
 
 const modal = new ModalCreate();
 
+export const maxFileSize = 9;
+
 const HelpdeskMethods = {
 	ticket: {
         platformID: -1,
@@ -425,42 +427,106 @@ export class Helpdesk {
 
 	handleFilesSelect = async (event) => {
 		const _HelpdeskInterface = get(HelpdeskInterface);
+        
+       
 		let ev = event.detail;
-		const { acceptedFiles, fileRejections } = event.detail;
+        
+        let rejectedFiles = [];
+        let fileSize; 
+        for (let i = 0; i < ev.acceptedFiles.length; i++){
+            fileSize = ev.acceptedFiles[i].size / 1024 / 1024; // in MiB
+            if(fileSize > maxFileSize){
+                rejectedFiles.push(ev.acceptedFiles[i]);
+                delete ev.acceptedFiles[i];               
+            }
+        }
+        ev.acceptedFiles = ev.acceptedFiles.filter(function(element){
+            if (Object.keys(element).length !== 0) {
+                return true;
+            }            
+            return false;    
+        });
 
-		let files = {
-			accepted: undefined,
-			rejected: undefined,
-		};
+        if (ev.acceptedFiles.length > 0){
+            const { acceptedFiles, fileRejections } = event.detail;
 
-		if (_HelpdeskInterface.objects.ticketAttachment && _HelpdeskInterface.objects.ticketAttachment.accepted) {
-			files.accepted = _HelpdeskInterface.objects.ticketAttachment.accepted;
-		}
+            let files = {
+                accepted: undefined,
+                rejected: undefined,
+            };
 
-		if (files && files.accepted) {
-			files.accepted = [...files.accepted, ...acceptedFiles];
-		} else {
-			files.accepted = [...acceptedFiles];
-		}
-		if (files.accepted) {
-			let f;
-			if (ev.event.target.nodeName != 'INPUT') {
-				f = ev.event.target.querySelector('INPUT').files;
-			} else {
-				f = ev.event.target.files;
-			}
-			files.accepted.FILES = event.detail; // WILL ONLY UPLOAD IF "FILES" OBJECT IS ADDED
-		}
+            if (_HelpdeskInterface.objects.ticketAttachment && _HelpdeskInterface.objects.ticketAttachment.accepted) {
+                files.accepted = _HelpdeskInterface.objects.ticketAttachment.accepted;
+            }
 
-		if (files && files.rejected) {
-			files.rejected = [...files.rejected, ...fileRejections];
-		} else {
-			files.rejected = [...fileRejections];
-		}
+            if (files && files.accepted) {
+                files.accepted = [...files.accepted, ...acceptedFiles];
+            } else {
+                files.accepted = [...acceptedFiles];
+            }
+            if (files.accepted) {
+                let f;
+                if (ev.event.target.nodeName != 'INPUT') {
+                    f = ev.event.target.querySelector('INPUT').files;
+                } else {
+                    f = ev.event.target.files;
+                }
+                files.accepted.FILES = event.detail; // WILL ONLY UPLOAD IF "FILES" OBJECT IS ADDED
+            }
 
-		_HelpdeskInterface.objects.ticketAttachment = files;
+            if (files && files.rejected) {
+                files.rejected = [...files.rejected, ...fileRejections];
+            } else {
+                files.rejected = [...fileRejections];
+            }
 
-		HelpdeskInterface.update((value) => (value = _HelpdeskInterface));
+            _HelpdeskInterface.objects.ticketAttachment = files;
+
+            HelpdeskInterface.update((value) => (value = _HelpdeskInterface));
+
+            if (rejectedFiles.length > 0){
+                let text = '';
+                let Title = 'File ';
+                if (rejectedFiles.length > 0){
+                    text = '(';
+                    for(let c =0; c < rejectedFiles.length; c++){
+                        if (c == rejectedFiles.length - 1){
+                            text = text+rejectedFiles[c].name+')'; 
+                        }else{
+                            text = text+rejectedFiles[c].name+', '; 
+                        }
+                    }
+                }
+                if (rejectedFiles.length > 1){
+                    Title = 'Files: ';
+                }
+                modal.modalType = 'Error';
+                modal.modalOpen = true;
+                modal.modalTitle = Title + text + '\n was not uploaded.\n Allowed Max File Size '+maxFileSize+'MB';
+                modal.create();
+            }
+        }else{
+            let text = '';
+            let Title = 'File ';
+            if (rejectedFiles.length > 0){
+                text = '(';
+                for(let c =0; c < rejectedFiles.length; c++){
+                    if (c == rejectedFiles.length - 1){
+                        text = text+rejectedFiles[c].name+')'; 
+                    }else{
+                        text = text+rejectedFiles[c].name+', '; 
+                    }
+                }
+            }
+            if (rejectedFiles.length > 1){
+                Title = 'Files: ';
+            }
+            modal.modalType = 'Error';
+            modal.modalOpen = true;
+            modal.modalTitle = Title + text + 'was not uploaded. Allowed Max File Size '+maxFileSize+'MB';
+            modal.create();
+        }
+		
 		
 
 	};
