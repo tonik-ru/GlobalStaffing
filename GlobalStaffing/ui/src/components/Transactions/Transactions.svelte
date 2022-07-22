@@ -268,7 +268,6 @@
 									<div class="col col-sm-4">
 										<div class="fg mb-3">
 											<Dropdown
-												hideScrollbar
 												label={_.GetLabel('Invoice')}
 												id="cboInvoice"
 												items={[
