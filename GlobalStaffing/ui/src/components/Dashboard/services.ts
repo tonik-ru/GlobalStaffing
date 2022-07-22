@@ -102,7 +102,7 @@ export const updateAccounts = {
 	},
 };
 
-export const getAccounts = async (forceRerender?) => {
+export const getAccounts = async (forceRerender?, loader=false) => {
 	if (forceRerender) {
 		// reset accounts view to recreate after store updates
 		updateStore.store = accounts;
@@ -110,7 +110,7 @@ export const getAccounts = async (forceRerender?) => {
 		updateStore.update();
 	}
 
-	const request = await data.download('getAccounts', { dashboard: true });
+    const request = await data.download('getAccounts', { dashboard: true }, {loader:loader});
 	let d = await processAccounts(request);
 	accountsLength = d.length;
 

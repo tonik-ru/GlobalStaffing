@@ -31,8 +31,15 @@ export default class Data {
             storageName - will replace storage name instead of default name which is taken from actionName
             scope - will look for specific object key in the response and store only this isolated object
             store - will store into storage (default true)
+            loader - will show a loader while pulling accounts // used in cases like wizard
         */
-        const response = await fetch.POSTJSONSILENT(actionName, arg ? arg : {});
+        
+        let response;
+        if (options && options.loader) {
+            response = await fetch.POSTJSON(actionName, arg ? arg : {});
+        } else {
+            response = await fetch.POSTJSONSILENT(actionName, arg ? arg : {});
+        }
 		if (typeof response !== undefined && response.ok) {
 			let r = await response.json();
 			let store = options && options.store != undefined && options.store == false ? false : true;
