@@ -62,8 +62,7 @@
 		prevValueArray: Array<string | number> = undefined,
 		placeholder: string = '',
 		preselectItem: any = !placeholder ? 0 : false,
-		allowInitialRun = false,
-		hideScrollbar = false; //
+		allowInitialRun = false; //
 
 	export let flags = undefined, // will render flag icons in dropdown
 		codes = undefined, // must pass code object with array of items
@@ -679,7 +678,7 @@
 	};
 
 	const createScrollBar = (node) => {
-		if (!hideScrollbar && (items.length > 5 || (sharedItems != undefined && sharedItems.length > 5))) {
+		if (items.length > 5 || (sharedItems != undefined && sharedItems.length > 5)) {
 			if ($device.desktop || $device.tablet) {
 				import('smooth-scrollbar').then((module) => {
 					module.default.attachStyle();

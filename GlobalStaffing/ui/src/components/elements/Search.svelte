@@ -32,7 +32,8 @@
 	let isSearching = false,
 		hasResult = [],
 		recSearchTmr,
-		ref;
+		ref,
+		hasError = false;
 
 	const dispatch = createEventDispatcher();
 
@@ -150,7 +151,7 @@
 	{/if}
 	<div class="p-r d-flex w100">
 		{#if searchCategories.length == 0}
-			<div class="searchIcon p-a ms-3 l-t50 ns z3 c-p" style="width:16px; height:16px;">
+			<div class:top-35={hasError} class="searchIcon p-a ms-3 l-t50 ns z3 c-p" style="width:16px; height:16px;">
 				{#if isSearching}
 					<SvgIcon icon="animated-fixed-loader" className="svg-16 align-vt" />
 				{:else}
@@ -163,9 +164,11 @@
 			{autoFocus}
 			{size}
 			id="recSearchA"
-			className="d-flex w100"
+			className="d-flex w100 flex-column"
 			componentClass="{searchCategories.length == 0 ? 'pl40' : 'bl-0 bbl0 btl0 nofocus'} {componentClass}"
 			bind:value={searchString}
+			on:errorMessage={() => (hasError = true)}
+			on:noErrorMessage={() => (hasError = false)}
 			onInput={handleSearch}
 			{onFocus}
 			{onBlur}
@@ -173,14 +176,14 @@
 			autocomplete="off" />
 
 		{#if isSearching}
-			<span class="p-a z3 top-50 translate-middle-y " style="right: 10px; cursor: pointer;" on:click={clearSearch}>
+			<span class:top-35={hasError} class="p-a z3 top-50 translate-middle-y " style="right: 10px; cursor: pointer;" on:click={clearSearch}>
 				<span class="bg-default p5 br-100 d-flex justify-content-center align-items-center" style="width:24px; height:24px;">
 					<SvgIcon icon="animated-fixed-loader" className="svg-16 align-vt" />
 				</span>
 			</span>
 		{:else}
 			{#if searchString != '' && isExpanded}
-				<span class="p-a z3 top-50 translate-middle-y " style="right: 10px; cursor: pointer;" on:click={clearSearch}>
+				<span class:top-35={hasError} class="p-a z3 top-50 translate-middle-y " style="right: 10px; cursor: pointer;" on:click={clearSearch}>
 					<span class="bg-default p5 br-100 d-flex justify-content-center align-items-center" style="width:24px; height:24px;">
 						<SvgIcon icon="close" className="svg-10 p0 m0" />
 					</span>
@@ -188,7 +191,7 @@
 			{/if}
 
 			{#if searchString == '' && $mobilesearch.search}
-				<span class="p-a z3 top-50 translate-middle-y " style="top:28%; right: 5px; cursor: pointer;" on:click={closeMobileSearch}>
+				<span class:top-35={hasError} class="p-a z3 top-50 translate-middle-y " style="top:28%; right: 5px; cursor: pointer;" on:click={closeMobileSearch}>
 					<span class="bg-default p5 br-100 d-flex justify-content-center align-items-center" style="width:24px; height:24px;">
 						<SvgIcon icon="close" className="svg-13 p0 m0" />
 					</span>
@@ -202,5 +205,8 @@
 	:global(.gs_cmw #recSearchA.form-control) {
 		background: var(--bg-default);
 		border-radius: 25px;
+	}
+	.top-35 {
+		top: 35% !important;
 	}
 </style>
