@@ -378,6 +378,7 @@
 	const errorHandler = () => {
 		if (!value && !rejectPattern && required != 'silent' && required != 'ignorePattern') {
 			error = true;
+			errorMessage = ''; // just resetting error message
 		} else if (typeof value === 'string' && value.includes('  ')) {
 			// preventing multiple spaces in input
 			if (ref) {
