@@ -25,6 +25,16 @@
 		openModal = false;
 		deviceData = null;
 	};
+
+	const compare = (a, b) => {
+		if (a.createDate < b.createDate) {
+			return -1;
+		}
+		if (a.createDate > b.createDate) {
+			return 1;
+		}
+		return 0;
+	};
 </script>
 
 <div class="bg-white">
@@ -33,7 +43,7 @@
 
 	<div class="row ">
 		{#if $SettingsInterface.data.devices}
-			{#each $SettingsInterface.data.devices as deviceInfo}
+			{#each $SettingsInterface.data.devices.sort(compare).reverse() as deviceInfo}
 				<div class="bg-white shadow-ticket msn m-2 {$device.desktop ? 'col-5-5' : ''} col-11">
 					<div class="d-flex justify-content-between p-4 pb-2">
 						<div>

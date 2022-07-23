@@ -9,14 +9,15 @@
 	import { FormatString } from '../../services/utilities/format';
 	import AuthCheckModal from '../modals/AuthCheck.svelte';
 
-	let coreApprovals = new Approvals();
-	let coreSettings = new Settings();
-
-	let ID = '-1';
-	let itemConst = 'text:name,value:id';
-
-	let selectableUsers = null;
-	let toAccountsList = [{ name: 'Any', id: '0', selected: true }];
+	let coreApprovals = new Approvals(),
+		coreSettings = new Settings(),
+		ID = '-1',
+		itemConst = 'text:name,value:id',
+		selectableUsers = null,
+		toAccountsList = [{ name: 'Any', id: '0', selected: true }],
+		/* Remove App */
+		AskRemoveRule = false,
+		cVisRules;
 
 	const selectAccount = () => {
 		if ($SettingsInterface.objects.approval.ToType == 2) {
@@ -35,10 +36,6 @@
 		await coreSettings.getNotifications(); // for ConfirmOutgoing
 		selectableUsers = $SettingsInterface.data.approvalRules ? $SettingsInterface.data.approvalRules['users'] : null;
 	});
-
-	/* Remove App */
-	let AskRemoveRule = false;
-	let cVisRules;
 </script>
 
 {#if !$SettingsInterface.data.approvalRules}
