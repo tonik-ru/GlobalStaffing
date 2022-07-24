@@ -16,10 +16,13 @@ Namespace BlockchainAccess.Wyre
         Private walletService As IWyreWalletService
         Private apiClient As ApiClient
         Private rateLimiter As SemaphoreSlim = New SemaphoreSlim(5, 5)
+        Private _recommendedFeeRate As Dictionary(Of String, Decimal) = New Dictionary(Of String, Decimal)
 
         Public Sub New(walletService As IWyreWalletService, apiKey As String, apiSecret As String, Optional env As WyreApi.Model.ApiEnvironment = WyreApi.Model.ApiEnvironment.Production)
             apiClient = New ApiClient(apiKey, apiSecret, env)
             Me.walletService = walletService
+
+            InitFeeRates()
         End Sub
 
         Private Sub Log(text As String)
@@ -151,7 +154,7 @@ Namespace BlockchainAccess.Wyre
                 .To = StripAddressPrefix(tx.Dest),
                 .txID = If(tx.CustomId, tx.Id),
                 .gasUsed = New BigInteger(tx.TotalFees * CDec(Math.Pow(10, coin.Decimals))),
-                .GasCoinCode = "USDC"
+                .GasCoinCode = coin.CoinCode
             }
 
             If tx.Status = "COMPLETED" Then
@@ -295,7 +298,7 @@ Namespace BlockchainAccess.Wyre
         End Function
 
         Public Function GetRecommendedFeeRates() As IDictionary(Of String, Decimal) Implements IBlockchainAccess.GetRecommendedFeeRates
-            Throw New NotImplementedException()
+            Return _recommendedFeeRate
         End Function
 
         Public Function GetGasMultiplier(coinCode As String) As Decimal Implements IBlockchainAccess.GetGasMultiplier
@@ -360,5 +363,15 @@ Namespace BlockchainAccess.Wyre
         Public Function GetDefaultSpeed() As String Implements IBlockchainAccess.GetDefaultSpeed
             Return "average"
         End Function
+
+        Private Sub InitFeeRates()
+            Dim output = New Dictionary(Of String, Decimal)
+            output.Add("recommended", 1)
+            output.Add("safeLow", 1)
+            output.Add("average", 1)
+            output.Add("fast", 1)
+            output.Add("fastest", 1)
+            _recommendedFeeRate = output
+        End Sub
     End Class
 End Namespace
