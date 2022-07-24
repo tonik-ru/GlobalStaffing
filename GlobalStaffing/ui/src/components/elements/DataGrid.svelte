@@ -201,6 +201,7 @@
 		if (THs.length) {
 			for (let i = 0; i < THs.length; i++) {
 				if (sortableColumnsIndex.includes(i.toString())) {
+					THs[i].style = 'z-index: ' + (THs.length - i);
 					THs[i].insertAdjacentHTML('beforeend', `<span class='sort-icon'><img class='sort-asc' src='/ui/public/content/icons/sort-amount-asc.svg' alt='sort' /></span>`);
 				}
 			}
@@ -710,7 +711,7 @@
 					</div>
 				{/each}
 			{:else}
-				<slot />
+				<slot {pinnedLeftValues} {pinLastLeft} />
 			{/if}
 		</div>
 	</div>
