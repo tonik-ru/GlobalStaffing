@@ -58,7 +58,6 @@
 
 	const setAutoHideZeroAccounts = () => {
 		$AccountsInterface.ui.balanceFilter.isActive = true;
-		$AccountsInterface.ui.balanceFilter.filterAmount = 1;
 		if (balanceFilterRef) {
 			balanceFilterRef.value = $AccountsInterface.ui.balanceFilter.filterAmount;
 		}
