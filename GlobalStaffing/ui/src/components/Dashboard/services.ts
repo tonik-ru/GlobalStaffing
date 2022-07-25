@@ -341,7 +341,7 @@ export class Accounts {
 		if (
 			(a.favorite || uiStore.dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') &&
 			(uiStore.dashSettings ||
-				((!balanceFilter ||
+				((!balanceFilter || !balanceFilterAmount || 
 					(balanceFilterMod == '<' && a.balanceFiat < balanceFilterAmount) ||
 					(balanceFilterMod == '>' && a.balanceFiat > balanceFilterAmount) ||
 					(balanceFilterMod == '=' && a.balanceFiat == balanceFilterAmount)) &&
