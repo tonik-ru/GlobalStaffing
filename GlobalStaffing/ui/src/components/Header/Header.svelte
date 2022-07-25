@@ -186,28 +186,28 @@
 														<div class="col-6">
 															<Label text="System" />
 															{#if $menus['New Customer']}
-																<a href={$menus['New Customer']}>New Customer</a>
+																<a href={$menus['New Customer']} class="pl0">New Customer</a>
 															{/if}
 															{#if $menus['Compliance']}
-																<a href={$menus['Compliance']}>Compliance</a>
+																<a href={$menus['Compliance']} class="pl0">Compliance</a>
 															{/if}
 															{#if $menus['Reserves']}
-																<a href={$menus['Reserves']}>Reserves</a>
+																<a href={$menus['Reserves']} class="pl0">Reserves</a>
 															{/if}
 															{#if $menus['Exchanges']}
-																<a href={$menus['Exchanges']}>Exchanges</a>
+																<a href={$menus['Exchanges']} class="pl0">Exchanges</a>
 															{/if}
 															{#if $menus['Blocked IPs']}
-																<a href={$menus['Blocked IPs']}>Blocked IPs</a>
+																<a href={$menus['Blocked IPs']} class="pl0">Blocked IPs</a>
 															{/if}
 															{#if $menus['Reports']}
-																<a href={$menus['Reports']}>Reports</a>
+																<a href={$menus['Reports']} class="pl0">Reports</a>
 															{/if}
 														</div>
 														<div class="col-6">
 															<Label text="Operation" />
 															{#if $menus['Cashflow']}
-																<a href={$menus['Cashflow']}>Cashflow</a>
+																<a href={$menus['Cashflow']} class="pl0">Cashflow</a>
 															{/if}
 														</div>
 													</div>
