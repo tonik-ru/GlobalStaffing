@@ -243,8 +243,6 @@
 
 	let focusTmr;
 	onMount(async () => {
-		handleFormat();
-
 		if (!value && valueUnmasked) value = valueUnmasked;
 
 		if (icon) {
@@ -270,56 +268,39 @@
 		// }
 	});
 
-	const handleFormat = async () => {
+	const handleFormat = async (clear) => {
 		if (format != '') {
-			let t_format = format;
-			if (prevFormat == t_format) return;
-			prevFormat = t_format;
+			if (!clear && prevFormat == format) return;
+			prevFormat = format;
 			await import('../../services/utilities/format').then((res) => {
-				if (t_format && (t_format == 'currency' || t_format.toLowerCase().startsWith('currency-'))) {
-					if (t_format.toLowerCase() == 'currency') {
-						if (ref.dataset.imask) {
-							const event = new CustomEvent('IMASKUpdate', { detail: { format: t_format, decimals: decimals } });
-							ref.dispatchEvent(event);
-						} else {
-							new res.default().Currency(ref, decimals);
-							//if (valueUnmasked && !value) {
-							// if (value && valueUnmasked) {
-							// 	// value = FormatString.Currency(valueUnmasked);
-							// }
-						}
-					} else if (t_format && t_format.toLowerCase().startsWith('currency-')) {
-						if (ref.dataset.imask) {
-							const event = new CustomEvent('IMASKUpdate', { detail: { format: t_format, decimals: decimals } });
-							ref.dispatchEvent(event);
-						} else {
-							new res.default().Currency(ref, t_format);
-							//if (valueUnmasked && !value) {
-							// if (value) {
-							// 	value = FormatString.Currency(valueUnmasked, t_format);
-							// }
-						}
+				if (format && (format == 'currency' || format.toLowerCase().startsWith('currency-'))) {
+					if (ref.dataset.imask) {
+						const event = new CustomEvent('IMASKUpdate', { detail: { format, clear, update: prevFormat != format } });
+						ref.dispatchEvent(event);
+					} else {
+						new res.default().Currency(ref, format);
 					}
 				}
 			});
-			ref.addEventListener('IMASK_UPDATED_UPDATEREF', (event) => {
-				formatFix();
-				bindUnmasked();
-			});
+			if (ref.getAttribute('listener') !== 'true') {
+				ref.addEventListener('IMASK_UPDATED_UPDATEREF', (event) => {
+					formatFix();
+					bindUnmasked();
+				});
+			}
 		}
 	};
 
 	//format changes ... example currency change
 	$: if (format != '') {
 		setTimeout(async () => {
-			await handleFormat();
+			await handleFormat(false);
 		}, 30);
 	}
 
 	$: if (valueUnmasked !== prevValueUnmasked) {
 		if (value === prevValue && prevValueUnmasked !== valueUnmasked && valueUnmasked === '') {
-			// console.log('updating input from new unmasked bind');
-			value = valueUnmasked;
+			handleFormat(true);
 		}
 	}
 
