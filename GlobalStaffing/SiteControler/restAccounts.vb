@@ -335,7 +335,7 @@ Public Class restAccounts
                         Else
                             For Each coin In app.coins
                                 'If coin.network <> "ETH" AndAlso coin.network <> "BTC" Then
-                                If Not WalletPoolMgr.IsSupportedNetwork(app.network) Then
+                                If Not WalletPoolMgr.IsSupportedNetwork(coin.network) Then
                                     errors.Add(New DataItem With {.ID = "cboNetwork", .Value = "Wallet Network is not valid"})
                                     Exit For
                                 End If
