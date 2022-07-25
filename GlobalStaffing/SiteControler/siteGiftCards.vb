@@ -802,7 +802,7 @@ Public Class siteGiftCards
             "                <td>" & R("name").ToString & "</td>" &
             "                <td class='d-none d-lg-table-cell'>" & R("destinationWallet").ToString & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & R("toCoinCode").ToString & "</td>" &
-            "                <td class='d-none d-lg-table-cell nowrap'>" & limit & "</td>" &
+            "                <td class='d-none d-lg-table-cell nowrap text-center'>" & limit & "</td>" &
             "                <td style='display:none'>" & R("destinationWallet").ToString & "</td>" &
             If(Common.ConvertBoolean(R("locked")) = False,
             "                <td Class=""action wBtn"">" &
