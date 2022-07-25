@@ -73,25 +73,13 @@ export default class Format {
 		}
 
         ref.addEventListener('IMASKUpdate', (event) => {
-			if (event.detail.format) format = event.detail.format;
-			if (event.detail.amount) {
-				mask.value = String(event.detail.amount);
-			} else {
-				if (ref.value) {
-					// only if amount there, otherwise it was cleared
-                    ref.value = mask.unmaskedValue;
-                    
-				} else {
-					mask.value = '';
-				}
-			}
-
-			setTimeout(() => {
-				if (format && !event.detail.amount) {
-					let maskOptions = imaskCurrencyFormat(ref, format);
-					mask.updateOptions(maskOptions);
-				}
-			}, 10);
+            const {format, update, clear} = event.detail;
+            if (clear) mask.value = '';
+            
+            if (format && update) {
+                let maskOptions = imaskCurrencyFormat(ref, format);
+                mask.updateOptions(maskOptions);
+            }
 		});
 
         mask.on('complete', function () {
@@ -102,42 +90,7 @@ export default class Format {
             }
 		});
 
-		mask.on('accept', () => {
-			// console.log(mask);
-			//ref.value = ref.value.replace(/[^0-9.]/g, '');
-			//console.log(mask.value);
-		});
-
-		ref.onfocus = function () {
-			this.select();
-		};
-
-        ref.onpaste = function (e) {
-            // console.log(mask);
-            // debugger
-			// mask.value = '';
-			// mask.destroy();
-			// ref.dataset.prepare = true;
-			// //ref.value = ref.value.replace(/[^0-9.]/g, '');
-			// setTimeout(() => {
-			// 	let maskOptions = imaskCurrencyFormat(ref, format);
-			// 	// mask.updateOptions(maskOptions);
-			// 	mask = IMask(ref, maskOptions);
-			// 	//mask.value = ref.value
-			// 	// mask.updateValue();
-			// 	delete ref.dataset.prepare;
-			// }, 10);
-		};
-
-		// ref.oninput = function (e) {
-		//     console.log("input");
-
-		// };
-
-		// ref.onchange = function (e) {
-		//     console.log("chnaagwe");
-
-		// }
+		mask.on('accept', () => {});
 	}
 }
 
