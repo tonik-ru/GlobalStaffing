@@ -9,7 +9,7 @@
 
 -->
 <script lang="ts">
-	import { device } from '../../services/utilities/general';
+	import { device, hoverClass } from '../../services/utilities/general';
 	import _ from '../../services/utilities/languages';
 	import { afterUpdate, beforeUpdate, onDestroy, onMount, createEventDispatcher, tick } from 'svelte';
 	import { Regex } from '../../services/utilities/regex';
@@ -57,6 +57,10 @@
 	export let destroyCleanupValue: any = -999;
 	export let parentStyle = '';
 
+	export let acItemOptionIcon = '';
+	export let acItemOptionIconSize = 16;
+	export let acItemOptionText = '';
+
 	let acResults = [];
 	let acTextKey = 'text';
 	let acValueKey = 'value';
@@ -65,6 +69,7 @@
 	// export let rejectPattern = undefined;
 	/* End element options */
 
+	let isMounted = false;
 	let ref = undefined;
 	let refIcon = undefined;
 	let acRef = undefined;
@@ -244,11 +249,9 @@
 	let focusTmr;
 	onMount(async () => {
 		if (!value && valueUnmasked) value = valueUnmasked;
-
 		if (icon) {
 			ref.style.paddingLeft = 15 + iconSize + 'px';
 		}
-
 		if (autoFocus && ref) {
 			clearTimeout(focusTmr);
 			focusTmr = setTimeout(() => {
@@ -257,15 +260,12 @@
 				}
 			}, 300);
 		}
-
 		if (ref) {
 			let passFields = ref.parentElement.parentElement.parentElement.querySelectorAll("input[type='password']");
 			passwordInput = passFields[passFields.length - 2]; // takes length - 1 field (2 in count) because sometimes there can be 3 password fields (old,new,confirm). Validate logic also checks the same
 		}
 
-		// if (autoComplete.length > 0) {
-		// 	initAutoComplete();
-		// }
+		isMounted = true;
 	});
 
 	const handleFormat = async (clear) => {
@@ -304,8 +304,10 @@
 		}
 	}
 
-	$: if (autoComplete.length) {
+	$: if (autoComplete.length && prevAutoComplete.length != autoComplete.length) {
 		initAutoComplete();
+		scanAC(everFocused);
+		prevAutoComplete.length = autoComplete.length;
 	}
 
 	$: if (min && picker) {
@@ -467,7 +469,6 @@
 		}
 	};
 
-	let acTmr;
 	const handleKeyUp = (node) => {
 		if (!node) return;
 
@@ -476,6 +477,11 @@
 			return;
 		}
 
+		scanAC();
+	};
+
+	let acTmr;
+	const scanAC = async (open = true) => {
 		clearTimeout(acTmr);
 		acTmr = setTimeout(() => {
 			if (autoComplete.length && value != undefined) {
@@ -495,7 +501,7 @@
 					acItemNoMatch = true;
 					acSelect = undefined;
 				}
-				if (acResults.length || $$slots.acTop) {
+				if (open && (acResults.length || $$slots.acTop)) {
 					acOpen = true;
 				} else {
 					acOpen = false;
@@ -656,13 +662,20 @@
 		document.removeEventListener('mousedown', scrollBarClick, true);
 	}
 
+	let everFocused = false;
 	const handleACStart = () => {
+		everFocused = true;
 		if (autoComplete.length && !acOpen && !value) {
 			acOpen = true;
 			if (!acResults.length) {
 				acResults = autoComplete;
 			}
 		}
+	};
+
+	const handleACOption = async (item) => {
+		dispatch('acItemOptionClick', { ...item });
+		acOpen = true;
 	};
 </script>
 
@@ -718,7 +731,7 @@
 		<span class="db w100 text-danger fs80">{errorMessage}</span>
 	{/if}
 
-	{#if acOpen}
+	{#if isMounted && acOpen}
 		<div bind:this={acRef} class="bbInput_ac gs_cmw wfc minW100 d-flex flex-column gap-0">
 			<!-- wrapped in always existing div because of potential store binds to this slot in a component -->
 			<div class="i_ac_t" class:ni={acItemMatch} style={acItemMatch ? 'display:none;' : ''}>
@@ -728,7 +741,7 @@
 				<div class="flex-1 gs_cmw_inner" use:createScrollBar>
 					<div class="scroll-content">
 						{#each acResults as acItem}
-							<span class="gs_cm_item wfc minW100 d-flex gap-2 flex-row justify-content-start align-items-center" on:click={() => handleAutoCompleteSelect(acItem)}>
+							<span class="gs_cm_item c-p wfc minW100 d-flex gap-2 flex-row justify-content-start align-items-center" on:click={() => handleAutoCompleteSelect(acItem)} use:hoverClass>
 								{#if acConstructor}
 									{acItem[acTextKey]}
 									{#if acItem[acValue2Key]}
@@ -736,6 +749,18 @@
 									{/if}
 								{:else}
 									{acItem}
+								{/if}
+
+								{#if acItemOptionIcon || acItemOptionText}
+									<span class="c-p ms-auto hc-listener">
+										{#if acItemOptionIcon}
+											{#if $device.desktop}
+												<span data-tip={acItemOptionText ? acItemOptionText : undefined} on:click|preventDefault|stopPropagation={() => handleACOption(acItem)}>
+													<SvgIcon icon={acItemOptionIcon} size={acItemOptionIconSize} />
+												</span>
+											{/if}
+										{/if}
+									</span>
 								{/if}
 							</span>
 						{/each}
@@ -814,6 +839,10 @@
 
 		.gs_cmw_inner {
 			padding: 15px 0;
+		}
+
+		.gs_cm_item:hover {
+			background: var(--bg-whitesmoke);
 		}
 	}
 </style>

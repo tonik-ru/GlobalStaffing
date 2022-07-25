@@ -69,6 +69,9 @@ a.bbLink:hover, span.bbLink:hover {text-decoration: underline;}
 .overflow-y-h { overflow-y: hidden; overflow-y: hidden; }
 .f_scroll { overflow-y: auto; }
 
+.hc-listener {visibility: hidden;}
+.hover .hc-listener {visibility: visible;}
+
 /* positions and alignments */
 
 .AlignLeft {text-align: left; display: table; margin-left:0; margin-right: auto; }
@@ -847,7 +850,7 @@ input.match_context_dd, input.form-control.match_context_dd { padding: 10px 25px
 .row.med > .row { margin-left: -12px; margin-right: -12px; }
 
 .form-control.error, .form-select.error, input.error, select.error, textarea.error, .gsContextMenu[data-dropdown].error > span, .custom-checkbox.error, .bbToggleButton.error {
-  outline-width: 2px; outline-color: var(--color-danger); outline-offset: 2px; outline-style: solid; border-radius: var(--border-radius);
+  outline-width: 2px; outline-color: var(--color-danger); outline-offset: 2px; outline-style: solid; border-radius: var(--border-radius); transition: none !important;
 }
 .form-control.xxl.error {outline: none !important; border-bottom-color: var(--color-danger) !important;}
 .dropzone {background-color: var(--bg-whitesmoke) !important;}

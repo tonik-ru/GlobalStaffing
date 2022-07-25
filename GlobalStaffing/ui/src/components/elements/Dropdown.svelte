@@ -999,6 +999,7 @@
 	.gsContextMenu[data-dropdown].bordered .gs_cm_item {
 		border-bottom: 1px solid var(--border-color);
 	}
+
 	.gsContextMenu[data-dropdown].bordered .gs_cm_item:first-of-type {
 		border-top: 1px solid var(--border-color);
 	}
@@ -1040,6 +1041,12 @@
 	@media only screen and (max-width: 767px) {
 		.gs_cmw {
 			opacity: 1 !important;
+		}
+	}
+
+	@media only screen and (min-width: 992px) {
+		.gsContextMenu[data-dropdown].bordered .gs_cm_item:hover {
+			background: var(--bg-whitesmoke);
 		}
 	}
 </style>

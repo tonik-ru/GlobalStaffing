@@ -942,6 +942,17 @@ export class Payments {
         }
     }
 
+    recipientRemove = async (event:any) => {
+        if (!event && !event.id) return;
+        let response = await fetch.POSTJSON("recipientSave", { id: event.id, status: 4 });
+        let res = undefined;
+        if (response.ok) {
+            res = await response.json();
+        }
+        await this.recipientsGet();
+        return res;
+    }
+
     gotoStateEditRecipient = async (onlyGetRecipient=false) => {
         const _PaymentsInterface = get(PaymentsInterface);
         let recipientData = _PaymentsInterface.recipient.data.recipients[0];
