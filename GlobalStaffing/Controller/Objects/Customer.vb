@@ -294,7 +294,7 @@ Public Class Customer
 
                         a.Coins = AllCoins.Where(Function(x) x.Key = code).Select(Function(x) New AccountCoin(x.Value)).ToList
                     Else
-                        a.Coins = AllCoins.Select(Function(x) New AccountCoin(x.Value)).ToList
+                        a.Coins = New List(Of AccountCoin)
                     End If
 
                     Me.Accounts.Add(a)

@@ -44,29 +44,45 @@ Public Class Account
     Public Function CoinCodeDisplayname() As String
         If Type = eAccountType.Exchange Then
             Return ""
-        Else
+        ElseIf Coins.Count > 0 Then
             Return Coins(0).displayName
+        ElseIf subAccounts.Count > 0 Then
+            Return subAccounts(0).Coins(0).displayName
+        Else
+            Return ""
         End If
     End Function
     Public Function CoinCode() As String
         If Type = eAccountType.Exchange Then
             Return ""
-        Else
+        ElseIf Coins.Count > 0 Then
             Return Coins(0).coinCode
+        ElseIf subAccounts.Count > 0 Then
+            Return subAccounts(0).Coins(0).coinCode
+        Else
+            Return ""
         End If
     End Function
     Public Function Network() As String
         If Type = eAccountType.Exchange Then
             Return ""
-        Else
+        ElseIf Coins.Count > 0 Then
             Return Coins(0).network
+        ElseIf subAccounts.Count > 0 Then
+            Return subAccounts(0).Coins(0).network
+        Else
+            Return ""
         End If
     End Function
     Public Function bbCoinCode() As String
         If Type = eAccountType.Exchange Then
             Return ""
-        Else
+        ElseIf Coins.Count > 0 Then
             Return Coins(0).bbCoinCode
+        ElseIf subAccounts.Count > 0 Then
+            Return subAccounts(0).Coins(0).bbCoinCode
+        Else
+            Return ""
         End If
     End Function
 
