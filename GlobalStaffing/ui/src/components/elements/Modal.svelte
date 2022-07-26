@@ -120,12 +120,8 @@
 
 	onDestroy(() => {
 		document.removeEventListener('click', documentClick, true);
-
-		if (!body) body = window ? window['body'] : undefined;
-		if (body && !modals) {
-			console.log('remove hideScrollBar');
-			body.classList.remove('hideScrollBar');
-		}
+		if (addHideScrollBar) body.classList.remove('hideScrollBar');
+		if (removeHideScrollBar) body.classList.add('hideScrollBar');
 
 		if (!closeRan) {
 			close();
@@ -232,12 +228,18 @@
 	let obContentHeight;
 	let modalH_gt_windowH = false;
 	let setTopPosition = window ? window.scrollY : 0;
+	let addHideScrollBar = false;
+	let removeHideScrollBar = false;
 	$: if (!fullSize && modalBox != null) {
 		//modalHeight = modalBox.offsetHeight;
 		//modalWidth = modalBox.offsetWidth;
 
 		if (modalHeight > windowHeight) {
 			modalH_gt_windowH = true;
+			if (body.classList.contains('hideScrollBar')) {
+				body.classList.remove('hideScrollBar');
+				removeHideScrollBar = true;
+			}
 		} else {
 			modalH_gt_windowH = false;
 		}
@@ -258,9 +260,10 @@
 
 	let body = window ? window['body'] : undefined;
 	let bodyScroll = true;
-	if (fullSize && body) {
+	if (fullSize && body && !body.classList.contains('hideScrollBar')) {
 		body.classList.add('hideScrollBar');
 		bodyScroll = false;
+		addHideScrollBar = true;
 	}
 	const setSize = () => {
 		if (!modalBox) return;
