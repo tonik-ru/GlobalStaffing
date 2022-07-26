@@ -183,12 +183,6 @@ export class Helpdesk {
 	};
 
     viewTicket = async(e) => {
-        
-        //    callSomeFunc();
-        
-        
-        // return new Error('Test error');
-
         const _HelpdeskInterface = get(HelpdeskInterface);
         const _HelpdeskMethods = clone(HelpdeskMethods);
 
@@ -243,7 +237,7 @@ export class Helpdesk {
         multiUpdateStore.store = HelpdeskInterface;
         multiUpdateStore.set = [
             {object: "states.viewTicket", value: true},
-            {object: "states.viewTicketLoaded", value: true}
+            {object: "states.viewTicketLoaded", value: true},
             {object: "states.viewTicketUpdated", value: true}
         ];
         await multiUpdateStore.update();
@@ -546,6 +540,8 @@ export class Helpdesk {
         const _HelpdeskMethods = clone(HelpdeskMethods);
        
         if(e !== 'modal'){
+            let body = window ? window['body'] : undefined;
+            body.classList.remove('hideScrollBar');
             await this.loadTickets(false);
         }
         
