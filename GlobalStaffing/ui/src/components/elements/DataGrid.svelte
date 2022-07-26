@@ -787,6 +787,9 @@
 		left: 0;
 		z-index: 10;
 	}
+	:global(.dynamic_h.hdr_stick .g-c:first-child) {
+		padding-left: 20px;
+	}
 
 	.dg-hs {
 		display: flex !important;
