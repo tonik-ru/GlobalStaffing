@@ -253,7 +253,7 @@
 					{#if ($PaymentsInterface.ui.newProfile || $PaymentsInterface.ui.editProfile) && !$PaymentsInterface.ui.selectDestination}
 						<!-- NEW PROFILE-->
 						<div class="row g-3">
-							{#if !$PaymentsInterface.ui.editProfile && $accountInformation.isMasterUser}
+							{#if !$PaymentsInterface.ui.editProfile && $accountInformation.isMasterUser && !$PaymentsInterface.ui.ignoreRecipient}
 								<div class="col-12">
 									<ToggleButton
 										size="lg"
@@ -312,7 +312,11 @@
 							<!-- WIRE TRANSFER -->
 							{#if $NewProfile.type == 5}
 								<div class="col-12">
-									<Dropdown label="Sending Coin" items={[{ text: 'USDC', value: 'USDC' }]} bind:selectedValue={$NewProfile.toCoinCode} />
+									<Dropdown label="Sending Coin *" items={[{ text: 'USDC', value: 'USDC' }]} bind:selectedValue={$NewProfile.toCoinCode} />
+								</div>
+
+								<div class="col-12">
+									<Input label="Destination Name" bind:value={$NewProfile.name} />
 								</div>
 
 								{#if isSafe(() => $PaymentsInterface.recipient.data.recipients[0].bankAccountNum)}
@@ -334,10 +338,6 @@
 								{:else}
 									<BankInformation bind:PaymentsInterface={$PaymentsInterface} bind:NewRecipient={$NewRecipient} bind:payments bind:NewProfile={$NewProfile} />
 								{/if}
-
-								<!-- <div class="col-12">
-									<Input label="Name" bind:value={$NewProfile.name} />
-								</div> -->
 							{/if}
 
 							{#if !$PaymentsInterface.ui.ignoreRecipient}
@@ -410,15 +410,35 @@
 								{#each $PaymentsInterface.recipient.data.recipients[0].profiles as profile}
 									<Ticket value={profile.id} selectable group={$PaymentsInterface.recipient.id} bind:groupSelectedValue={$PaymentsInterface.profile.id}>
 										<div class="d-flex gap-2 align-items-center">
-											<SvgIcon coinCode={profile.toCoinCode} showCoinCode={false} size={30} />
-											<div class="overflow-h">
-												<span class="db fs70 lh-1 text-muted">
-													{profile.toCoinCode} Wallet
-													{#if profile.preferredNetwork}({profile.preferredNetwork} network){/if}
-												</span>
-												<span class="db fs110 lh-1 mb-1 text-break">{profile.name}</span>
-												<span class="db fs85 lh-1 nowrap">{profile.toAddress}</span>
-											</div>
+											<!-- BANK ACCOUNT PROFILE-->
+											{#if profile.type == 5}
+												<div class="acc_i_c br-100 d-flex align-items-center justify-content-center" style="width:35px; height:35px;">
+													<SvgIcon icon="app/bank" size={16} />
+												</div>
+												<div class="overflow-h">
+													<span class="db fs70 lh-1 text-muted">
+														Bank Account
+														{#if $PaymentsInterface.recipient.data.recipients[0].bankCurrency}({$PaymentsInterface.recipient.data.recipients[0].bankCurrency}){/if}
+													</span>
+													<span class="db fs110 lh-1 mb-1 text-break">{profile.name}</span>
+													<span class="db fs85 lh-1 nowrap">
+														{$PaymentsInterface.recipient.data.recipients[0].bankAccountNum} |
+														{$PaymentsInterface.recipient.data.recipients[0].bankFirstName}
+														{$PaymentsInterface.recipient.data.recipients[0].bankLastName}
+													</span>
+												</div>
+											{:else}
+												<!-- CRYPTO WALLET-->
+												<SvgIcon coinCode={profile.toCoinCode} showCoinCode={false} size={30} />
+												<div class="overflow-h">
+													<span class="db fs70 lh-1 text-muted">
+														{profile.toCoinCode} Wallet
+														{#if profile.preferredNetwork}({profile.preferredNetwork} network){/if}
+													</span>
+													<span class="db fs110 lh-1 mb-1 text-break">{profile.name}</span>
+													<span class="db fs85 lh-1 nowrap">{profile.toAddress}</span>
+												</div>
+											{/if}
 											<div class="d-flex ms-auto align-items-center gap-1">
 												<span data-tip="Edit Profile" class="c-p" on:click|preventDefault|stopPropagation={() => payments.wizardEditProfile(profile)}>
 													<SvgIcon icon="pencil-square-o" size={18} />

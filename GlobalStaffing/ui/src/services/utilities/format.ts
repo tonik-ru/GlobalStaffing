@@ -73,9 +73,12 @@ export default class Format {
 		}
 
         ref.addEventListener('IMASKUpdate', (event) => {
-            const {format, update, clear} = event.detail;
+            const { format, update, clear } = event.detail;
+            let amount = event.detail.amount ? number(event.detail.amount) : undefined;
             if (clear) mask.value = '';
-            
+            if (amount) {
+                mask.value = String(amount);
+            }
             if (format && update) {
                 let maskOptions = imaskCurrencyFormat(ref, format);
                 mask.updateOptions(maskOptions);

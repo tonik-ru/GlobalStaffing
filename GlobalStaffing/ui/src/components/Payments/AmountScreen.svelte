@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
 	import { SvgIcon, Modal, ToggleButton, Input, Dropdown, SectionReveal, Steps, Step, Tip, Button, ToggleSwitch, Label, Toggle } from '../../services/elements';
+	import Data from '../../services/utilities/data';
 	import { FormatString } from '../../services/utilities/format';
+	import { isSafe } from '../../services/utilities/general';
 
 	export let PaymentsInterface: any = [];
 	export let payments: any = [];
@@ -66,21 +68,24 @@
 		</div>
 	</div>
 {/if}
-<div class="row mt-4">
-	<div class="col-6">
-		<ToggleSwitch
-			label="Guarantee Rate"
-			bind:checked={$PaymentsInterface.transactionInput.gurantee}
-			tip="System will guarantee conversion rate during fund exchange regardless of market conditions." />
-	</div>
-	{#if $PaymentsInterface.ui.wizardType == 1 || !$PaymentsInterface.objects.transactionSettings.fromAccount.isBB || !$PaymentsInterface.objects.transactionSettings.toAccount.isBB}
+{#if isSafe(() => $PaymentsInterface.profile.data.type) && $PaymentsInterface.profile.data.type != 5}
+	<!-- 5 = BANK TRANSFER-->
+	<div class="row mt-4">
 		<div class="col-6">
 			<ToggleSwitch
-				label="Immediate Transfer"
-				on:check={() => ($PaymentsInterface.transactionInput.speed = 10)}
-				on:uncheck={() => ($PaymentsInterface.transactionInput.speed = 3)}
-				checked={$PaymentsInterface.transactionInput.speed == 10}
-				tip="Immediate as fast as possible (under 2 min). Please note that a faster transaction will require a higher fee." />
+				label="Guarantee Rate"
+				bind:checked={$PaymentsInterface.transactionInput.gurantee}
+				tip="System will guarantee conversion rate during fund exchange regardless of market conditions." />
 		</div>
-	{/if}
-</div>
+		{#if $PaymentsInterface.ui.wizardType == 1 || !$PaymentsInterface.objects.transactionSettings.fromAccount.isBB || !$PaymentsInterface.objects.transactionSettings.toAccount.isBB}
+			<div class="col-6">
+				<ToggleSwitch
+					label="Immediate Transfer"
+					on:check={() => ($PaymentsInterface.transactionInput.speed = 10)}
+					on:uncheck={() => ($PaymentsInterface.transactionInput.speed = 3)}
+					checked={$PaymentsInterface.transactionInput.speed == 10}
+					tip="Immediate as fast as possible (under 2 min). Please note that a faster transaction will require a higher fee." />
+			</div>
+		{/if}
+	</div>
+{/if}

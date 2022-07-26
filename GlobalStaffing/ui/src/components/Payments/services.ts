@@ -431,7 +431,7 @@ export class Payments {
                                 _PaymentsInterface.ui.editFromDestination = true;
                                 await this.gotoStateEditRecipient();
                                 keepStep = true;
-                            } else if (_PaymentsInterface.ui.editProfile) {// DESTINATION LIST->EDIT PROFILE
+                            } else if (_PaymentsInterface.ui.editProfile && _PaymentsInterface.ui.selectDestination) {// DESTINATION LIST->EDIT PROFILE
                                     _PaymentsInterface.ui.newProfile = true;
                                     _PaymentsInterface.ui.selectDestination = false;
                                     _PaymentsInterface.ui.editFromDestination = true;
@@ -508,6 +508,10 @@ export class Payments {
                                 _PaymentsInterface.ui.editProfile = false;
                             }
                             await this.recipientGet(_PaymentsInterface.recipient.id);
+                            keepStep = true
+                        } else if (_PaymentsInterface.ui.editProfile) {
+                            _PaymentsInterface.ui.editProfile = false;
+                            _PaymentsInterface.ui.selectDestination = true;
                             keepStep = true
                         } else {
                             _PaymentsInterface.ui.wizardTitle = "Pay Someone";
@@ -1076,7 +1080,9 @@ export class Payments {
 
         if (_NewProfile.type == 5) {
             let recipientData = _PaymentsInterface.recipient.data.recipients[0];
-            _NewProfile.name = recipientData.bankFirstName + " " + recipientData.bankLastName + `(${recipientData.bankAccountNum.substr(recipientData.bankAccountNum.length - 4)})`
+            if (_NewProfile.name === "") {
+                _NewProfile.name = recipientData.bankFirstName + " " + recipientData.bankLastName + `(${recipientData.bankAccountNum.substr(recipientData.bankAccountNum.length - 4)})`
+            }
             _NewProfile.addressID = recipient ? recipient.id : 0;
             _NewProfile.withdrawAppID = _PaymentsInterface.objects.withdrawAppID; // PROFILE NEEDS WITHDRAWAPPID (APP that will be used to make transfer with, mostly "Generic" unless changed by user in advanced settings of wizard)
             
@@ -1160,7 +1166,7 @@ export class Payments {
         
         multiUpdateStore.store = PaymentsInterface;
         multiUpdateStore.set = [
-            { object: "ui.editProfile", value: true },
+            { object: "ui.editProfile", value: true }
         ];
         multiUpdateStore.update();
         

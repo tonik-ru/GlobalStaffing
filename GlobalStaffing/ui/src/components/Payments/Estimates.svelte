@@ -52,14 +52,28 @@
 						</span>
 					</div>
 				{:else if $PaymentsInterface.ui.wizardType == 1}
-					<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo.coinCode} />
+					{#if $PaymentsInterface.profile.data.type == 5}
+						<div class="acc_i_c br-100 d-flex align-items-center justify-content-center" style="width:35px; height:35px;">
+							<SvgIcon icon="app/bank" size={16} />
+						</div>
+					{:else}
+						<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo.coinCode} />
+					{/if}
 					<div class="d-flex flex-column">
 						{#if $PaymentsInterface.ui.ignoreRecipient}
 							<span class="fs110 lh-1 mb-1">{$PaymentsInterface.profile.data.toCoinCode}</span>
 						{:else}
 							<span class="fs110 lh-1 mb-1">{$PaymentsInterface.profile.data.name}</span>
 						{/if}
-						<span class="fs80 lh-1">{$PaymentsInterface.profile.data.toAddress}</span>
+						{#if $PaymentsInterface.profile.data.type == 5}
+							<span class="db fs85 lh-1 nowrap">
+								{$PaymentsInterface.recipient.data.recipients[0].bankAccountNum} |
+								{$PaymentsInterface.recipient.data.recipients[0].bankFirstName}
+								{$PaymentsInterface.recipient.data.recipients[0].bankLastName}
+							</span>
+						{:else}
+							<span class="fs80 lh-1">{$PaymentsInterface.profile.data.toAddress}</span>
+						{/if}
 					</div>
 					<div class="d-flex flex-column ms-auto text-end p-r mt--3 nowrap">
 						<h6 class="m0 p0">{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toAmountFiatTotal)}</h6>
@@ -126,6 +140,10 @@
 {/if}
 
 <style>
+	.acc_i_c {
+		background-color: #0d64d6;
+	}
+
 	:global(.wiz_am_sw) {
 		position: absolute;
 		top: calc(50% - 25px);
