@@ -114,7 +114,9 @@
 				}, 100);
 			});
 		} else {
-			_sortable.option('disabled', true);
+			if (_sortable) {
+				_sortable.option('disabled', true);
+			}
 			if (sortResults) {
 				await getAccounts(true);
 			}
