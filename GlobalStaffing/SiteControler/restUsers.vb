@@ -239,7 +239,7 @@ Public Class restUsers
 
                     If V.User.NewDeviceUsed OrElse V.ActiveCustomer.SigninAlertSMS Then
                         If V.SendSignInNotification(V.ActiveCustomer, eNotificationType.MasterUserAlert) = False Then
-                            If V.User.NewDeviceUsed Then
+                            If V.User.NewDeviceUsed AndAlso 1 = 0 Then
                                 V.SendSignInNotification(V.ActiveCustomer, eNotificationType.MasterUserCriticalAlert)
                             End If
                         End If
@@ -276,7 +276,7 @@ Public Class restUsers
             ElseIf V.ActiveCustomer IsNot Nothing Then
                 If V.User.NewDeviceUsed OrElse V.ActiveCustomer.SigninAlertSMS Then
                     If V.SendSignInNotification(V.ActiveCustomer, eNotificationType.MasterUserAlert) = False Then
-                        If V.User.NewDeviceUsed Then
+                        If V.User.NewDeviceUsed AndAlso 1 = 0 Then
                             V.SendSignInNotification(V.ActiveCustomer, eNotificationType.MasterUserCriticalAlert)
                         End If
                     End If

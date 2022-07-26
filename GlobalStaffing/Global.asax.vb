@@ -213,7 +213,7 @@ Public Class Global_asax
 
                                     If V.ActiveCustomer IsNot Nothing Then
                                         If V.SendSignInNotification(Cust, eNotificationType.MasterUserAlert) = False Then
-                                            If V.User.NewDeviceUsed Then
+                                            If V.User.NewDeviceUsed And 1 = 0 Then
                                                 V.SendSignInNotification(Cust, eNotificationType.MasterUserCriticalAlert)
                                             End If
                                         End If

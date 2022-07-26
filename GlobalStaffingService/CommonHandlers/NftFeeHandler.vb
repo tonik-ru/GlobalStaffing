@@ -203,7 +203,7 @@ Public Class NftFeeHandler
                                                         Dim startDate = GlobalStaffing.Common.ConvertDate(rNFT("startDate"))
                                                         startDate = New DateTime(startDate.Year, startDate.Month, startDate.Day)
 
-                                                        If startDate.AddDays(1) >= newdt Then
+                                                        If startDate.AddDays(3) >= newdt Then
                                                             'very first distribution. and units turned on later in a day
                                                             Dim u = units.FirstOrDefault(Function(x) x.dt = newdt)
                                                             If u Is Nothing AndAlso units.Where(Function(x) x.hashrate > 0).Min(Function(X) X.dt) > newdt Then
