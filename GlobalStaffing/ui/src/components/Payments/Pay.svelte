@@ -9,7 +9,7 @@
 	import { Regex } from '../../services/utilities/regex';
 	import { getCountries, getStates } from '../../services/misc/getCountriesStates';
 	import ToggleSwitch from '../elements/ToggleSwitch.svelte';
-	import { publicTokens } from '../../services/utilities/stores';
+	import { publicTokens, accountInformation } from '../../services/utilities/stores';
 	import BankInformation from './BankInformation.svelte';
 	import { isProduction, isSafe } from '../../services/utilities/general';
 
@@ -253,7 +253,7 @@
 					{#if ($PaymentsInterface.ui.newProfile || $PaymentsInterface.ui.editProfile) && !$PaymentsInterface.ui.selectDestination}
 						<!-- NEW PROFILE-->
 						<div class="row g-3">
-							{#if !$PaymentsInterface.ui.editProfile}
+							{#if !$PaymentsInterface.ui.editProfile && $accountInformation.isMasterUser}
 								<div class="col-12">
 									<ToggleButton
 										size="lg"

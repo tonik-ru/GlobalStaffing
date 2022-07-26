@@ -392,7 +392,7 @@ export class Payments {
                                     _PaymentsInterface.ui.editRecipient = false;
                                     keepStep = true;
                                 }
-                            } else if (_PaymentsInterface.ui.newProfile && !_PaymentsInterface.ui.editRecipientBank) { // ADD NEW DESTINATION
+                            } else if (_PaymentsInterface.ui.newProfile && !_PaymentsInterface.ui.editRecipientBank && !this.useExistingAccount) { // ADD NEW DESTINATION
                                 let saveProfile = await this.profileSave(_PaymentsInterface.recipient);
                                 if (saveProfile) {
                                     _PaymentsInterface.ui.editFromDestination = false;

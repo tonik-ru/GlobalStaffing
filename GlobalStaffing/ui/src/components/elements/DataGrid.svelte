@@ -787,9 +787,6 @@
 		left: 0;
 		z-index: 10;
 	}
-	:global(.dynamic_h.hdr_stick .g-c:first-child) {
-		padding-left: 20px;
-	}
 
 	.dg-hs {
 		display: flex !important;
@@ -832,10 +829,10 @@
 	:global(.isTable .g-r:nth-child(2n + 1)) {
 		background: var(--table-zebra-even);
 	}
-	:global(.isTable .g-r .g-c:first-child) {
+	:global(.isTable .g-r .g-c:first-child, .dynamic_h.hdr_stick .g-c:first-child) {
 		padding-left: 20px;
 	}
-	:global(.isTable .g-r .g-c:last-child) {
+	:global(.isTable .g-r .g-c:last-child, .dynamic_h.hdr_stick .g-c:last-child) {
 		padding-right: 20px;
 	}
 	:global(.isTable .g-r .g-c.action) {
