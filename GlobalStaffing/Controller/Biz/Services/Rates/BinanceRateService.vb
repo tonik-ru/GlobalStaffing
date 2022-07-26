@@ -25,7 +25,7 @@ Namespace Biz.Services.Rates
             _cs = ServiceFactory.GetCoinService()
         End Sub
 
-        Dim usdcLikeCoins As String() = {"USD", "BBWATT", "BBWCR", "BBWCP"}
+        Dim usdcLikeCoins As String() = {"", "USD", "BBWATT", "BBWCR", "BBWCP"}
         Private Function NormalizeCoin(coinCode As String) As String
             coinCode = coinCode.ToUpper()
             If usdcLikeCoins.Contains(coinCode) Then Return "USDC"
