@@ -212,7 +212,7 @@ export class Transactions {
                         _TransactionsInterface.ui.accountType = findAccount[0].type;
                     }            
                 } else if (id === "all") {
-                    _TransactionsInterface.ui.accountID = undefined;
+                    _TransactionsInterface.ui.accountID = "all";
                     _TransactionsInterface.ui.walletAddress = id;
                     _TransactionsInterface.ui.accountType = undefined
                 } else {
@@ -246,7 +246,6 @@ export class Transactions {
     search = async type => {
         const _TransactionsInterface = get(TransactionsInterface);
         const sendObj = {};
-
         let source = undefined;
         if (type === 1) {
             _TransactionsInterface.data.scheduled.searched = false;

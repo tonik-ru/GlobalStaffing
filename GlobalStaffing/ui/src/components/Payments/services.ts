@@ -374,11 +374,12 @@ export class Payments {
                             if (_PaymentsInterface.ui.editRecipientBank && !_PaymentsInterface.ui.editFromDestination) {
                                 _PaymentsInterface.ui.editFromDestination = true;
                                 keepStep = true
-                            } else if (!_PaymentsInterface.ui.selectDestination &&
-                                (_PaymentsInterface.ui.newRecipient || _PaymentsInterface.ui.editRecipient) &&
-                                (!_PaymentsInterface.ui.editRecipientBank || (_PaymentsInterface.ui.editRecipientBank && _PaymentsInterface.ui.editFromDestination))) { // FROM INITIAL STEP 2, NOT FROM DESTINATION LIST->EDIT
+                            } else if (_PaymentsInterface.ui.editRecipient && !_PaymentsInterface.ui.editFromDestination  ||
+                                (!_PaymentsInterface.ui.selectDestination && (_PaymentsInterface.ui.newRecipient || _PaymentsInterface.ui.editRecipient) &&
+                                (!_PaymentsInterface.ui.editRecipientBank || (_PaymentsInterface.ui.editRecipientBank && _PaymentsInterface.ui.editFromDestination)))
+                                ) { // FROM INITIAL STEP 2, NOT FROM DESTINATION LIST->EDIT
                                 let saveRecipient = await this.recipientSave();
-                                _PaymentsInterface.ui.editFromDestination = false;
+                                
                                 if (saveRecipient === undefined) {
                                     proceed = false;
                                 } else {
@@ -390,17 +391,41 @@ export class Payments {
                                     }
                                     _PaymentsInterface.ui.newRecipient = false;
                                     _PaymentsInterface.ui.editRecipient = false;
+
+                                    if (_PaymentsInterface.ui.editRecipientBank && _PaymentsInterface.ui.editFromDestination) { // EDIT BANK INFORMATION FROM NEW/EDIT PROFILE
+                                        _PaymentsInterface.ui.editRecipientBank = false;
+                                        _PaymentsInterface.ui.editRecipient = false;
+                                        _PaymentsInterface.ui.editProfile = true;
+                                        _PaymentsInterface.ui.newProfile = false;
+                                        _PaymentsInterface.ui.selectDestination = false;
+                                    } 
+
+                                    _PaymentsInterface.ui.editFromDestination = false;
                                     keepStep = true;
                                 }
+                                
                             } else if (_PaymentsInterface.ui.newProfile && !_PaymentsInterface.ui.editRecipientBank && !this.useExistingAccount) { // ADD NEW DESTINATION
-                                let saveProfile = await this.profileSave(_PaymentsInterface.recipient);
-                                if (saveProfile) {
-                                    _PaymentsInterface.ui.editFromDestination = false;
-                                    _PaymentsInterface.ui.newProfile = false;
-                                    _PaymentsInterface.ui.editProfile = false;
+                                
+                                let allowSafeProfile = true;
+                                let _NewProfile = get(NewProfile);
+
+                                if (_NewProfile.type == 5) { // WIRE TRANSFER PROFILE 
+                                    if (!isSafe(() => _PaymentsInterface.recipient.data.recipients[0].bankAccountNum)) { //RECIPIENT DOESN'T HAVE BANK INFO YET - UPDATE BANKING + CREATE PROFILE
+                                        let _NewRecipient = get(NewRecipient);
+                                        let saveRecipient = await this.recipientUpdateBank(_NewRecipient);
+                                        if (!saveRecipient) allowSafeProfile = false;
+                                    }
                                 }
-                                // console.log(saveProfile);
-                                proceed = saveProfile == undefined ? false : true;
+
+                                if (allowSafeProfile) {
+                                    let saveProfile = await this.profileSave(_PaymentsInterface.recipient);
+                                    if (saveProfile) {
+                                        _PaymentsInterface.ui.editFromDestination = false;
+                                        _PaymentsInterface.ui.newProfile = false;
+                                        _PaymentsInterface.ui.editProfile = false;
+                                    }
+                                    proceed = saveProfile == undefined ? false : true;
+                                }
                             } else if (_PaymentsInterface.ui.selectDestination && _PaymentsInterface.ui.editRecipient) { // DESTINATION LIST->EDIT RECIPIENT BANK (FROM DESTINATION SCREEN)
                                 _PaymentsInterface.ui.selectDestination = false;
                                 _PaymentsInterface.ui.editFromDestination = true;
@@ -711,14 +736,18 @@ export class Payments {
         const _PaymentsInterface = get(PaymentsInterface);
         let _accounts = get(accountsIncludingSub);
 
+        
         if (!_accounts || _accounts.length == 0) {
             _accounts = await getAccounts();
         }
-
+        
         let profile = _PaymentsInterface.profile;
         if (profile && !profile.data) {
-            await this.profileGet(profile.id)
+            profile.data = await this.profileGet(profile.id)
         }
+
+        // let isBankTransfer = _PaymentsInterface.
+            
         if (profile.data && !profile.data.preferredNetwork) {
             let toCoinCode = profile.data.toCoinCode;
             let _publickTokens = get(publicTokens);
@@ -905,6 +934,33 @@ export class Payments {
         return res;
     }
 
+    recipientUpdateBank = async (recipientData) => {
+        const _PaymentsInterface = get(PaymentsInterface);
+        let savedRecipient = undefined;
+
+        if (isSafe(() => _PaymentsInterface.recipient.data.recipients[0])) {
+            let selRec = _PaymentsInterface.recipient.data.recipients[0];
+            selRec.bankAccountNum = recipientData.bankAccountNum;
+            selRec.bankAccountType = recipientData.bankAccountType;
+            selRec.bankCompanyType = recipientData.bankCompanyType;
+            selRec.bankCountry = recipientData.bankCountry;
+            selRec.bankCurrency = recipientData.bankCurrency;
+            selRec.bankFirstName = recipientData.bankFirstName;
+            selRec.bankLastName = recipientData.bankLastName;
+            selRec.bankRoutingNum = recipientData.bankRoutingNum;
+            selRec.bankSwiftBic = recipientData.bankSwiftBic;
+            selRec.status = 3;
+
+            let response = await fetch.POSTJSON("recipientSave", selRec);
+            let res = undefined;
+            if (response.ok) {
+                res = await response.json();
+                savedRecipient = res;
+            }
+        }
+        return savedRecipient;
+    }
+
     wizardGetApps = async () => {
         let genericWire = await this.createWyreUser();
         let _Accounts = new Accounts;
@@ -926,6 +982,13 @@ export class Payments {
         let apps = undefined;
         if (bank) {
             let recipient = await this.gotoStateEditRecipient(true); // will populate edit bank fields
+            multiUpdateStore.store = PaymentsInterface;
+            multiUpdateStore.set = [
+                { object: "ui.editRecipientBank", value: true },
+                {object: "ui.editFromDestination", value:false}
+            ];
+            multiUpdateStore.update();
+
             updateStore.store = NewRecipient;
             updateStore.value = recipient
             updateStore.update();
@@ -953,7 +1016,7 @@ export class Payments {
         return res;
     }
 
-    gotoStateEditRecipient = async (onlyGetRecipient=false) => {
+    gotoStateEditRecipient = async (onlyGetRecipient=false, clearSteps = false) => {
         const _PaymentsInterface = get(PaymentsInterface);
         let recipientData = _PaymentsInterface.recipient.data.recipients[0];
         recipientData.status = 3; // update status
@@ -967,6 +1030,7 @@ export class Payments {
             updateStore.value = recipientData
             updateStore.update();
         }
+
         return recipientData;
     }
 
@@ -1004,29 +1068,54 @@ export class Payments {
         let _NewProfile = get(NewProfile);
         const _PaymentsInterface = get(PaymentsInterface);
         let save = true;
-        if (!_PaymentsInterface.ui.editProfile && _PaymentsInterface.recipient && _PaymentsInterface.recipient.data && Array.isArray(_PaymentsInterface.recipient.data.recipients)) {
-            let recipientData = _PaymentsInterface.recipient.data.recipients[0]
-            if (Array.isArray(recipientData.profiles) && recipientData.profiles.length) {
-                let matchExistingProfile = recipientData.profiles.filter(i=>i.toAddress === _NewProfile.toAddress && i.toCoinCode === _NewProfile.toCoinCode && i.preferredNetwork === _NewProfile.preferredNetwork)
-                if (matchExistingProfile.length && !this.useExistingAccount) {
-                    modal.modalType = "Warning";
-                    modal.modalOpen = true
-                    modal.modalTitle = "Existing destination found"
-                    modal.modalText = "We found a destination with the same wallet address, coin and network. Continue with existing destination or add a different one."
-                    modal.modalActionText = "Use existing";
-                    modal.modalCloseOnSubmit = true;
-                    modal.modalOnSubmit = async () => {
-                        this.useExistingAccount = true;
-                        updateStore.store = PaymentsInterface;
-                        updateStore.object = "profile.id";
-                        updateStore.value = matchExistingProfile[0].id; // set profile id so wizardPayAccountsSetup can find it if selection missing
-                        updateStore.update();
-                        await this.navigate(true);
-                        this.useExistingAccount = false;
+
+        // sometimes server returns recipient.recipient (I think if there is an error)
+        if (recipient && recipient.recipient) {
+            recipient = recipient.recipient;
+        }
+
+        if (_NewProfile.type == 5) {
+            let recipientData = _PaymentsInterface.recipient.data.recipients[0];
+            _NewProfile.name = recipientData.bankFirstName + " " + recipientData.bankLastName + `(${recipientData.bankAccountNum.substr(recipientData.bankAccountNum.length - 4)})`
+            _NewProfile.addressID = recipient ? recipient.id : 0;
+            _NewProfile.withdrawAppID = _PaymentsInterface.objects.withdrawAppID; // PROFILE NEEDS WITHDRAWAPPID (APP that will be used to make transfer with, mostly "Generic" unless changed by user in advanced settings of wizard)
+            
+        } else {
+            if (!_PaymentsInterface.ui.editProfile && _PaymentsInterface.recipient && _PaymentsInterface.recipient.data && Array.isArray(_PaymentsInterface.recipient.data.recipients)) {
+                let recipientData = _PaymentsInterface.recipient.data.recipients[0]
+                if (Array.isArray(recipientData.profiles) && recipientData.profiles.length) {
+                    let matchExistingProfile = recipientData.profiles.filter(i=>i.toAddress === _NewProfile.toAddress && i.toCoinCode === _NewProfile.toCoinCode && i.preferredNetwork === _NewProfile.preferredNetwork)
+                    if (matchExistingProfile.length && !this.useExistingAccount) {
+                        modal.modalType = "Warning";
+                        modal.modalOpen = true
+                        modal.modalTitle = "Existing destination found"
+                        modal.modalText = "We found a destination with the same wallet address, coin and network. Continue with existing destination or add a different one."
+                        modal.modalActionText = "Use existing";
+                        modal.modalCloseOnSubmit = true;
+                        modal.modalOnSubmit = async () => {
+                            this.useExistingAccount = true;
+                            updateStore.store = PaymentsInterface;
+                            updateStore.object = "profile.id";
+                            updateStore.value = matchExistingProfile[0].id; // set profile id so wizardPayAccountsSetup can find it if selection missing
+                            updateStore.update();
+                            await this.navigate(true);
+                            this.useExistingAccount = false;
+                        }
+                        modal.create();
+                        save = false
                     }
-                    modal.create();
-                    save = false
                 }
+            }
+
+             if (recipient && recipient.name === ("Generic")) {
+                _NewProfile.name = `Generic | ${_NewProfile.toCoinCode}`;
+                _NewProfile.active = false;
+                _NewProfile.addressID = recipient.id;
+            } else {
+                if (_NewProfile.name == "") {
+                    _NewProfile.name = `${_NewProfile.toCoinCode} (${_NewProfile.preferredNetwork})`;
+                }
+                _NewProfile.addressID = recipient ? recipient.id : 0;
             }
         }
 
@@ -1034,21 +1123,9 @@ export class Payments {
             _NewProfile.status = 3; // update profile
         }
 
-        // sometimes server returns recipient.recipient (I think if there is an error)
-        if (recipient && recipient.recipient) {
-            recipient = recipient.recipient;
-        }
+        
 
-        if (recipient && recipient.name === ("Generic")) {
-            _NewProfile.name = `Generic | ${_NewProfile.toCoinCode}`;
-            _NewProfile.active = false;
-            _NewProfile.addressID = recipient.id;
-        } else {
-            if (_NewProfile.name == "") {
-                _NewProfile.name = `${_NewProfile.toCoinCode} (${_NewProfile.preferredNetwork})`;
-            }
-            _NewProfile.addressID = recipient ? recipient.id : 0;
-        }
+       
 
         let res = undefined;
         if (save) {

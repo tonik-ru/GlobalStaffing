@@ -22,14 +22,15 @@
 	import { isSafe } from '../../services/utilities/general';
 	export let PaymentsInterface;
 	export let NewRecipient;
+	export let NewProfile = undefined;
 	export let payments;
 </script>
 
 <Boundary silent>
 	{#if isSafe(() => PaymentsInterface.recipient.data)}
 		<div class="d-flex flex-row justify-content-between align-items-center gap-1 mt-4">
-			<span class="db fs100 t-6">Banking Information</span>
-			{#if !PaymentsInterface.ui.editRecipientBank}
+			<span class="db fs100 t-6">Recipient's Banking Information</span>
+			{#if !PaymentsInterface.ui.editRecipientBank && (!NewProfile || (NewProfile && NewProfile.type != 5))}
 				<Button text="Remove Bank Information" kind="danger round" size="xs" icon="trash-o" onClick={() => (PaymentsInterface.ui.newRecipientBank = false)} />
 			{:else}
 				<Button text="Clear all" kind="default round" size="xs" onClick={() => payments.clearRecipientBankFields()} />

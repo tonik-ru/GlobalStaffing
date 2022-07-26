@@ -311,6 +311,10 @@
 
 							<!-- WIRE TRANSFER -->
 							{#if $NewProfile.type == 5}
+								<div class="col-12">
+									<Dropdown label="Sending Coin" items={[{ text: 'USDC', value: 'USDC' }]} bind:selectedValue={$NewProfile.toCoinCode} />
+								</div>
+
 								{#if isSafe(() => $PaymentsInterface.recipient.data.recipients[0].bankAccountNum)}
 									<div class="col-12">
 										<Label text="Recipient's bank information" />
@@ -328,16 +332,12 @@
 											onClick={() => payments.recipientEdit($PaymentsInterface.recipient.id, true)} />
 									</div>
 								{:else}
-									<BankInformation bind:PaymentsInterface={$PaymentsInterface} bind:NewRecipient={$NewRecipient} bind:payments />
+									<BankInformation bind:PaymentsInterface={$PaymentsInterface} bind:NewRecipient={$NewRecipient} bind:payments bind:NewProfile={$NewProfile} />
 								{/if}
 
-								<div class="col-12">
+								<!-- <div class="col-12">
 									<Input label="Name" bind:value={$NewProfile.name} />
-								</div>
-
-								<div class="col-12">
-									<Dropdown label="Coin" items={[{ text: 'USDC', value: 'USDC' }]} bind:selectedValue={$NewProfile.toCoinCode} />
-								</div>
+								</div> -->
 							{/if}
 
 							{#if !$PaymentsInterface.ui.ignoreRecipient}
@@ -431,7 +431,7 @@
 									</Ticket>
 								{/each}
 								<!-- BANK PROFILE -->
-								{#if $PaymentsInterface.recipient.data.recipients[0].bankAccountNum}
+								<!-- {#if $PaymentsInterface.recipient.data.recipients[0].bankAccountNum}
 									<Ticket
 										value={$PaymentsInterface.recipient.data.recipients[0].bankAccountNum}
 										selectable
@@ -467,7 +467,7 @@
 											</div>
 										</div>
 									</Ticket>
-								{/if}
+								{/if} -->
 							</TicketsGroup>
 						{/if}
 					{/if}
