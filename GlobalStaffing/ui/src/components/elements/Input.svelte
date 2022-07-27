@@ -646,7 +646,13 @@
 			if (
 				event.target &&
 				ref &&
-				((!scrollBarClicked && ref != event.target && !event.target.closest('#' + id) && !event.target.classList.contains('gs_cmw_inner') && !event.target.closest('.gs_cmw_inner')) ||
+				((!scrollBarClicked &&
+					ref != event.target &&
+					!event.target.closest('#' + id) &&
+					!event.target.classList.contains('gs_cmw_inner') &&
+					!event.target.closest('.gs_cmw_inner') &&
+					!event.target.classList.contains('bbInput_ac_reset') &&
+					!event.target.closest('.bbInput_ac_reset')) ||
 					event.target.classList.contains('gs_cm_item') ||
 					event.target.closest('.gs_cm_item'))
 			) {
@@ -691,6 +697,10 @@
 		dispatch('acItemOptionClick', { ...item });
 		acOpen = true;
 	};
+
+	const resetToACItems = async () => {
+		acResults = autoComplete;
+	};
 </script>
 
 <div class="bbInput w100 {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length > 0} style={parentStyle}>
@@ -705,8 +715,11 @@
 			</div>
 		{/if}
 
-		{#if autoComplete.length && (acResults.length || value)}
-			<span class="d-flex align-items-center justify-content-center h100 p-a c-p h-default b-r-t-l b-r-b-l" style="right:0; width:60px">
+		{#if autoComplete.length && autoComplete.length != acResults.length && (acResults.length || value)}
+			<span
+				class="bbInput_ac_reset d-flex align-items-center justify-content-center h100-b p-a c-p h-default b-r"
+				style="right:1px; top:1px; width:60px"
+				on:click|preventDefault|stopPropagation={resetToACItems}>
 				<SvgIcon icon="arrow-down" size={16} />
 			</span>
 		{/if}

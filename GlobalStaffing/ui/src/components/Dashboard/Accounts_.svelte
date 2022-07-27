@@ -182,7 +182,7 @@
 					<!-- <h5 class:mb0={anyFilter}>My Accounts</h5> -->
 					<div class="text-start ps-lg-0 ps-xl-3">
 						<span class="db fs120 t-6 lh-1 mb-1">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
-						<span class="db text-muted fs80 w100 lh-1 nowrap mt-1">Total Available Balance</span>
+						<span class="db text-muted fs80 w100 lh-1 nowrap mt-1">Total Balance</span>
 					</div>
 				</div>
 			</Device>
@@ -207,7 +207,14 @@
 					</Device>
 
 					<div class="d-flex flex-row bg-white mbg-none p0 ss msn br-100 mor2">
-						<Context className="dashScope hasTitle btn-{anyFilter ? 'primary' : 'white-default'} btr0 bbr0" icon="filter" iconSize="xxxs" keepOpen activate contextClass="mb-0 pb-0">
+						<Context
+							data-tip="Filters"
+							className="dashScope hasTitle btn-{anyFilter ? 'primary' : 'white-default'} btr0 bbr0"
+							icon="filter"
+							iconSize="xxxs"
+							keepOpen
+							activate
+							contextClass="mb-0 pb-0">
 							<span class="gs_cm_title d-flex align-items-center w100">
 								Filters
 								<Button text="Clear All" size="xs" kind="white" className="ms-auto" onClick={() => core.clearFilters()} />
@@ -218,9 +225,9 @@
 								<span
 									class="gs_cm_item"
 									class:active={$AccountsInterface.ui.filterredAssets.length > 0 && $AccountsInterface.ui.filterredAssets.includes(asset)}
-									on:click={() => core.filterAsset(asset)}>
+									on:click={() => core.filterAsset(asset == 'Credit' ? 'BBWCR' : asset == 'Coupon' ? 'BBWCP' : asset)}>
 									<span
-										><SvgIcon coinCode={asset} showCoinCode={false} />
+										><SvgIcon coinCode={asset == 'Credit' ? 'BBWCR' : asset == 'Coupon' ? 'BBWCP' : asset} showCoinCode={false} />
 										<span class="p-a" style="margin-top: 5px; margin-left: 5px;">{asset}</span></span>
 								</span>
 							{/each}
@@ -254,6 +261,7 @@
 							</div>
 						</Context>
 						<Button
+							data-tip="Wallets View Options"
 							kind="white-default"
 							className="p0 br-100 btl0 bbl0 dash_setBtn {$AccountsInterface.ui.dashSettings ? 'active' : ''}"
 							icon="settings"

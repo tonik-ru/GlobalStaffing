@@ -225,6 +225,7 @@ a.bbLink:hover, span.bbLink:hover {text-decoration: underline;}
 
 .ha { height:auto !important;}
 .h100 {height: 100% !important;}
+.h100-b {height: calc(100% - 2px) !important;}
 .hfc {height: fit-content !important; block-size: fit-content !important; height: -moz-fit-content !important;}
 .maxH_1 { max-height: 100px !important; }
 .maxH_2 { max-height: 200px !important; }
