@@ -6,6 +6,7 @@ import { Fullpageloader } from '../../services/loaders';
 import { switchUser } from '../Login/services';
 import { ModalCreate } from '../modals/modalHandler';
 import { getSessionSettings } from '../../main-shared';
+import { Validate } from '../../services/utilities/validate';
 
 const updateStore = new UpdateStore();
 const modal = new ModalCreate();
@@ -370,6 +371,8 @@ export class UserSettings {
 			this.saveUserProfiles(ids);
 		}
 		if (modalName == 'PasswordChangeModal') {
+			let valid = await Validate('changePassword');
+			if (!valid) return;
 			this.changePassword();
 		}
 	};
