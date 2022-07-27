@@ -153,7 +153,9 @@
 					let _today = new Date();
 					let currentYear = _today.getFullYear();
 					let _maxYear = currentYear + maxYear,
-						_minYear = currentYear - 100;
+						_minYear = currentYear - 100,
+						_setTop = true,
+						_windowScroll;
 
 					if (_startDate && !_startDate.startsWith('000') && _maxYear < currentYear) {
 						_startDate = _today.getMonth() + 1 + '/' + _today.getDate() + '/' + _maxYear;
@@ -197,7 +199,11 @@
 								ui.classList.add('position-fixed');
 								clearTimeout(tmrTop);
 								tmrTop = setTimeout(() => {
-									ui.style.top = parseInt(ui.style.top) - window.scrollY + 'px';
+									if (_setTop || _windowScroll != window.scrollY) {
+										ui.style.top = parseInt(ui.style.top) - window.scrollY + 'px';
+										_setTop = false;
+										_windowScroll = window.scrollY;
+									}
 								}, 10);
 
 								div.className = 'container__footer d-flex justify-content-between';
