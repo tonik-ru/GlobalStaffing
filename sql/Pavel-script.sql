@@ -461,7 +461,7 @@ begin
 	  ,[toWallet] = isnull(@toWallet,[toWallet])  -- will change in case of refund
       ,[fromAmountFiat] = isnull(@fromAmountFiat,[fromAmountFiat])
       ,[toAmountFiat] = isnull(@toAmountFiat,[toAmountFiat])
-      ,[fromAmount] = case when fromAmount <0 and @confirmStatus =3 then 0 else isnull(@fromAmount,[fromAmount]) end
+      ,[fromAmount] = case when fromAmount <0 and @confirmStatus =3 then 1 else isnull(@fromAmount,[fromAmount]) end
       ,[toAmount] = isnull(@toAmount,[toAmount])
       ,[txID] = isnull(@txID,[txID])
       ,[confirmStatus] = isnull(@confirmStatus,[confirmStatus])
