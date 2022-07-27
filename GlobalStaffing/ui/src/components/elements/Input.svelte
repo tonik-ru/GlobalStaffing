@@ -154,8 +154,7 @@
 					let currentYear = _today.getFullYear();
 					let _maxYear = currentYear + maxYear,
 						_minYear = currentYear - 100,
-						_setTop = true,
-						_windowScroll;
+						_setTop = true;
 
 					if (_startDate && !_startDate.startsWith('000') && _maxYear < currentYear) {
 						_startDate = _today.getMonth() + 1 + '/' + _today.getDate() + '/' + _maxYear;
@@ -188,7 +187,9 @@
 								let event_input = new Event('input');
 								ref.dispatchEvent(event_input);
 							});
-
+							picker.on('before:click', (target) => {
+								_setTop = false;
+							});
 							picker.on('render', (ui) => {
 								let div = document.createElement('div'),
 									btnToday = document.createElement('button'),
@@ -199,10 +200,8 @@
 								ui.classList.add('position-fixed');
 								clearTimeout(tmrTop);
 								tmrTop = setTimeout(() => {
-									if (_setTop || _windowScroll != window.scrollY) {
+									if (_setTop) {
 										ui.style.top = parseInt(ui.style.top) - window.scrollY + 'px';
-										_setTop = false;
-										_windowScroll = window.scrollY;
 									}
 								}, 10);
 
@@ -237,6 +236,9 @@
 								div.appendChild(btnToday);
 								div.appendChild(btnClose);
 								ui.appendChild(div);
+							});
+							picker.on('hide', () => {
+								_setTop = true;
 							});
 						},
 					});
