@@ -236,10 +236,14 @@
 	};
 
 	const compareValues = (a, b) => {
+		a = a && a.toLowerCase();
+		b = b && b.toLowerCase();
 		return a < b ? -1 : a > b ? 1 : 0;
 	};
 
 	const compareValuesDesc = (a, b) => {
+		a = a && a.toLowerCase();
+		b = b && b.toLowerCase();
 		return a > b ? -1 : a < b ? 1 : 0;
 	};
 
