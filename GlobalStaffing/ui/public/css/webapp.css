@@ -224,6 +224,7 @@ a.bbLink:hover, span.bbLink:hover {text-decoration: underline;}
 
 
 .ha { height:auto !important;}
+.h100 {height: 100% !important;}
 .hfc {height: fit-content !important; block-size: fit-content !important; height: -moz-fit-content !important;}
 .maxH_1 { max-height: 100px !important; }
 .maxH_2 { max-height: 200px !important; }
@@ -603,6 +604,8 @@ img.img-40 { width:40px !important; height:40px !important;}
 .h-primary:hover .muted {color:var(--bg-primary-text) !important; }
 .h-primary:hover .btn-primary {background: var(--bg-primary-hover) !important; color:var(--bg-primary-hover-text) !important;}
 .h-primary:hover svg {fill:var(--bg-primary-text) !important;}
+
+.h-default:hover, .h-default.active {background: var(--bg-default) !important; color:var(--text-color) !important;}
 
 .bba-h-primary:hover, .bba-h-primary.active  { background: var(--bba-primary) !important; color: var(--bba-primary-text) !important; }
 .bba-h-primary:hover .muted {color:var(--bba-primary-text) !important; }

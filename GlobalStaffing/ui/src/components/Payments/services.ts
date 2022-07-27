@@ -216,11 +216,12 @@ export class Payments {
         const response = await fetch.POSTJSON("EstimateTransaction", { transaction: _PaymentsInterface.transactionInput });
         if (response.ok) {
             let res = await response.json();
+            let decimals = res && res["CoinCurrency"] && res["CoinCurrency"]["decimals"] ? res["CoinCurrency"]["decimals"] : 2
             let maxInWallet = res["maxCoinCurrency"];
             let decimal = res.CoinCurrency ? res.CoinCurrency.coinCode.startsWith("USD") ? 2 : res.CoinCurrency.decimals : 6;
             let prefilled = Number((maxInWallet * prefill) / 100);
 
-            const event = new CustomEvent('IMASKUpdate', { detail: {amount:round(prefilled,2)} });
+            const event = new CustomEvent('IMASKUpdate', { detail: {amount:round(prefilled,decimals)} });
             let wiz_amount:any = document.getElementById("wiz_amount")
             wiz_amount.dispatchEvent(event);
         }
@@ -702,7 +703,7 @@ export class Payments {
                 _PaymentsInterface.transactionInput.fromCoin.coinCode = a.coins[0] ? a.coins[0].coinCode : "";
                 _PaymentsInterface.transactionInput.fromCoin.network = a.coins[0] ? a.coins[0].network : "";
 
-                if (['ETH','BTC'].includes(_PaymentsInterface.transactionInput.fromCoin.coinCode) && !a.isBB) {
+                if (['ETH','BTC'].includes(_PaymentsInterface.transactionInput.fromCoin.coinCode)) {
                     _PaymentsInterface.ui.allowDust = true;
                 } else {
                     _PaymentsInterface.ui.allowDust = false;

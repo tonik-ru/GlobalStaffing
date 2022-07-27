@@ -705,6 +705,11 @@
 			</div>
 		{/if}
 
+		{#if autoComplete.length && (acResults.length || value)}
+			<span class="d-flex align-items-center justify-content-center h100 p-a c-p h-default b-r-t-l b-r-b-l" style="right:0; width:60px">
+				<SvgIcon icon="arrow-down" size={16} />
+			</span>
+		{/if}
 		<input
 			{id}
 			name={id != '' && !id.startsWith('bbInput') && name.startsWith('bbInput') ? id : name}

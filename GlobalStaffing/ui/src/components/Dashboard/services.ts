@@ -190,7 +190,7 @@ export const processAccounts = async (accounts) => {
 			if (a['typeAccount'] != 'apiconnector' && a.coins && a.coins.length > 0) {
                 for (let c of a.coins) {
 					if (!_AccountsInterface.objects.availableAssets.includes(c['coinCode'])) {
-						_AccountsInterface.objects.availableAssets.push(c['coinCode']);
+						_AccountsInterface.objects.availableAssets.push(c['coinCodeDisplay'] ? c['coinCodeDisplay'] : c['coinCode']);
 					}
 				}
 			}
