@@ -275,7 +275,7 @@ export class Transactions {
                 sendObj['walletAddress'] = _TransactionsInterface.ui.walletAddress;
                 source = _TransactionsInterface.ui.walletAddress
             } else if (_TransactionsInterface.ui.accountID === "all") {
-                sendObj['recentOnly'] = true;
+                // sendObj['recentOnly'] = true;
                 sendObj['walletAddress'] = "all";
                 source = "all"
             } else {
