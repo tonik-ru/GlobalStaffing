@@ -226,7 +226,7 @@
 			<Label text="From Date:" className="mx-auto w-50 fs-6" />
 			<Input type="date" className="mx-auto w-50 mb-4" bind:value={df} />
 			<Label text="To Date:" className="mx-auto w-50 fs-6" />
-			<Input type="date" className="mx-auto w-50" bind:value={de} />
+			<Input type="date" className="mx-auto w-50" min={df && df} bind:value={de} />
 		</ModalHandler>
 	{/if}
 
