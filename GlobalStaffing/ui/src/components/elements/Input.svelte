@@ -188,13 +188,19 @@
 							});
 
 							picker.on('render', (ui) => {
-								let div = document.createElement('div');
-								let btnToday = document.createElement('button');
-								let btnClear = document.createElement('button');
-								let btnClose = document.createElement('button');
+								let div = document.createElement('div'),
+									btnToday = document.createElement('button'),
+									btnClear = document.createElement('button'),
+									btnClose = document.createElement('button'),
+									tmrTop;
+
+								ui.classList.add('position-fixed');
+								clearTimeout(tmrTop);
+								tmrTop = setTimeout(() => {
+									ui.style.top = parseInt(ui.style.top) - window.scrollY + 'px';
+								}, 10);
 
 								div.className = 'container__footer d-flex justify-content-between';
-
 								btnToday.innerText = 'Today';
 								btnToday.type = 'button';
 								btnToday.className = 'button-today';
