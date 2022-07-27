@@ -56,7 +56,7 @@ Public Class restReports
             Dim creteria = R.creterias.Last
             creteria.dataValues.Add(New LookupItem() With {.ID = "0", .Value = "Any"})
             For Each type As KeyValuePair(Of Integer, String) In SessionBasket.TransactionTypes.Where(Function(x) x.Key > 0).ToList
-                creteria.dataValues.Add(New LookupItem() With {.ID = type.Value, .Value = type.Key})
+                creteria.dataValues.Add(New LookupItem() With {.ID = type.Key, .Value = type.Value})
             Next
             R.creterias.Add(New ReportCriteria With {.id = 5, .name = "Profile", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = False})
             creteria = R.creterias.Last
@@ -68,7 +68,7 @@ Public Class restReports
             creteria = R.creterias.Last
             creteria.dataValues.Add(New LookupItem() With {.ID = "0", .Value = "Any"})
             For Each type As KeyValuePair(Of Integer, String) In SessionBasket.TransactionStatuses
-                creteria.dataValues.Add(New LookupItem() With {.ID = type.Value, .Value = type.Key})
+                creteria.dataValues.Add(New LookupItem() With {.ID = type.Key, .Value = type.Value})
             Next
 
             R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})

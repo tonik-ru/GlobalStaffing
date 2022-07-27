@@ -762,12 +762,14 @@ Public Class siteWallets
             Dim balanceReserved As Decimal = 0
             If hPrefill > 0 AndAlso (WalletFrom.CoinCode = "ETH" OrElse WalletFrom.CoinCode = "BTC") Then
                 Dim networkFee As Decimal
-                If CoinFrom.isBtcBlockchain Then
-                    Dim key = WalletFrom.PrivateKey
-                    networkFee = Bitcoin.EstimateFeeAsync(key, Nothing, item.availableCoin * CDec(Math.Pow(10, CoinFrom.Decimals)), "fastest").GetAwaiter.GetResult()
-                    networkFee = CoinRates.GetAmountFromCoinAsync("btc", ActiveCustomer.fiatCode, networkFee / CDec(Math.Pow(10, CoinFrom.Decimals))).GetAwaiter.GetResult
-                Else
-                    networkFee = GasMgr.NetworkFeeV2(CoinFrom, eTransferSpeed.Immediate)
+                If WalletFrom.Provider = eNetworkProvider.Blockchain Then
+                    If CoinFrom.isBtcBlockchain Then
+                        Dim key = WalletFrom.PrivateKey
+                        networkFee = Bitcoin.EstimateFeeAsync(key, Nothing, item.availableCoin * CDec(Math.Pow(10, CoinFrom.Decimals)), "fastest").GetAwaiter.GetResult()
+                        networkFee = CoinRates.GetAmountFromCoinAsync("btc", ActiveCustomer.fiatCode, networkFee / CDec(Math.Pow(10, CoinFrom.Decimals))).GetAwaiter.GetResult
+                    Else
+                        networkFee = GasMgr.NetworkFeeV2(CoinFrom, eTransferSpeed.Immediate)
+                    End If
                 End If
 
                 usdcBalanceReserved = networkFee * 1.2

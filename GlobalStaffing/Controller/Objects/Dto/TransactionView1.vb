@@ -293,7 +293,7 @@
             End If
         End If
 
-        If fromCoinCode <> ActiveCustomer.coinCode AndAlso fromCoinCode <> ActiveCustomer.fiatCode Then
+        If fromCoinCode <> ActiveCustomer.coinCode AndAlso fromCoinCode <> ActiveCustomer.fiatCode AndAlso fromAmount = 0 Then
             fromAmountCoinPrice = Math.Round(fromAmountFiat / fromAmount, 2)
         End If
 
