@@ -7,6 +7,7 @@
 	import GasStation from './GasStation.svelte';
 	import PendingTransaction from './PendingTransaction.svelte';
 	import RecentTransaction from './RecentTransaction.svelte';
+	import { getAccounts } from '../Dashboard/services';
 	import { onMount } from 'svelte';
 
 	const core = new Transactions();
@@ -15,13 +16,16 @@
 	let isMounted = false;
 
 	onMount(async () => {
-		await core.dashboardRecentTransactions();
-
+		if (!$accountsIncludingSub.length) {
+			$accountsIncludingSub = await getAccounts();
+		}
 		if ($accountsIncludingSub && $accountsIncludingSub.length) {
 			if ($accountsIncludingSub.findIndex((i) => i.nftStore) > -1) {
 				miningComponent = await loadMiningModule();
 			}
 		}
+
+		await core.dashboardRecentTransactions();
 
 		isMounted = true;
 	});
