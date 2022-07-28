@@ -3316,11 +3316,11 @@ document.addEventListener('click', function (e) {
     if (e.target && (e.target.matches(Selector.DISMISS) || e.target.closest(Selector.DISMISS))) {
         e.target.closest(".alert").remove();
     }
-
+    
     /* SWITCH TABS */
     let OverlayBox = x0(".OverlayBox");
     let settingsScreen = window.location.pathname.toLowerCase().startsWith("/settings") || window.location.pathname.toLowerCase().startsWith("/users")|| window.location.pathname.toLowerCase().startsWith("/billing")
-    if (!isMobile || (isMobile && ((OverlayBox && !settingsScreen) || (window.innerWidth > 767 && e.target.classList.contains("switch_tab"))))) {
+    if ((OverlayBox && !settingsScreen) || (window.innerWidth > 767 && e.target.classList.contains("switch_tab"))) {
         if (e.target.classList.contains("switch_tab") && !e.target.classList.contains("active")) {
             if (e.target.getAttribute("onclick") || (e.target.getAttribute("href") && e.target.getAttribute("href").indexOf("javascript:void(") > -1 && e.target.getAttribute("href").indexOf("javascript:void(0") < 0)) {
                 if (e.target.getAttribute("onclick") && e.target.getAttribute("onclick").indexOf("switchTabsClick") > -1) { return false; }
