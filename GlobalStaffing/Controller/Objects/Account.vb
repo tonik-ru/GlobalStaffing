@@ -46,7 +46,7 @@ Public Class Account
             Return ""
         ElseIf Coins.Count > 0 Then
             Return Coins(0).displayName
-        ElseIf subAccounts.Count > 0 Then
+        ElseIf subAccounts?.Count > 0 Then
             Return subAccounts(0).Coins(0).displayName
         Else
             Return ""
@@ -57,7 +57,7 @@ Public Class Account
             Return ""
         ElseIf Coins.Count > 0 Then
             Return Coins(0).coinCode
-        ElseIf subAccounts.Count > 0 Then
+        ElseIf subAccounts?.Count > 0 Then
             Return subAccounts(0).Coins(0).coinCode
         Else
             Return ""
@@ -68,7 +68,7 @@ Public Class Account
             Return ""
         ElseIf Coins.Count > 0 Then
             Return Coins(0).network
-        ElseIf subAccounts.Count > 0 Then
+        ElseIf subAccounts?.Count > 0 Then
             Return subAccounts(0).Coins(0).network
         Else
             Return ""
@@ -79,7 +79,7 @@ Public Class Account
             Return ""
         ElseIf Coins.Count > 0 Then
             Return Coins(0).bbCoinCode
-        ElseIf subAccounts.Count > 0 Then
+        ElseIf subAccounts?.Count > 0 Then
             Return subAccounts(0).Coins(0).bbCoinCode
         Else
             Return ""
@@ -111,17 +111,17 @@ Public Class Account
                 End If
             Else
                 If Name <> "" Then
-                    If subAccount Then
-                        Return Name & " " & CoinCodeDisplayname() & " (" & Right(Address, 4) & ")"
-                    Else
-                        Return Name & " (" & Right(Address, 4) & ")"
-                    End If
+                    'If subAccount Then
+                    '    Return Name & " " & CoinCodeDisplayname() & " (" & Right(Address, 4) & ")"
+                    'Else
+                    Return Name & " (" & Right(Address, 4) & ")"
+                    'End If
                 Else
-                    If subAccount Then
-                        Return TypeName & " " & CoinCodeDisplayname() & " (" & Right(Address, 4) & ")"
-                    Else
-                        Return TypeName & " (" & Right(Address, 4) & ")"
-                    End If
+                    'If subAccount Then
+                    '    Return TypeName & " " & CoinCodeDisplayname() & " (" & Right(Address, 4) & ")"
+                    'Else
+                    Return TypeName & " (" & Right(Address, 4) & ")"
+                    'End If
                 End If
             End If
         End Get
