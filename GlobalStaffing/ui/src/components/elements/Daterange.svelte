@@ -77,7 +77,6 @@
 				singleMode: false,
 				numberOfMonths: $device.desktop ? 2 : 1,
 				numberOfColumns: $device.desktop ? 2 : 1,
-				resetButton: true,
 				maxDate,
 				setup: (picker) => {
 					picker.on('selected', (date1, date2) => {
