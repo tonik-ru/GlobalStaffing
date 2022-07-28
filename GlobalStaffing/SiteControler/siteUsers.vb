@@ -1441,7 +1441,7 @@ Public Class siteUsers
         params.Add(New SqlParameter("@exchangeApiKey", exchangeApiKey))
         'params.Add(New SqlParameter("@exchangeProxy", txtExchangeProxy.Text))
         params.Add(New SqlParameter("@exchangeSecretKeyID", exchangeSecretKeyID))
-        params.Add(New SqlParameter("@signinAlertSMS", 1))
+        params.Add(New SqlParameter("@signinAlertSMS", 0))
         params.Add(New SqlParameter("@updateBy", UserID))
 
 

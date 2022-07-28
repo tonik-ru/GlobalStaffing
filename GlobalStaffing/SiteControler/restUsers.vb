@@ -1272,6 +1272,10 @@ Public Class restUsers
         Dim DT = DB.ExecuteDT(CN, "spGetUserInvite", New SqlParameter() {New SqlParameter("@id", inviteID)})
         Dim R As DataRow = DT.Rows(0)
 
+        If R("expireDate") < Now Then
+            Throw New gsException("Invitation expired")
+        End If
+
         Dim Theme = SessionBasket.CurrentTheme("")
 
         Dim link As String = "https://" & Theme.URL & "/login?invite=" & HttpContext.Current.Server.UrlEncode(Common.Encrypt(R("expireDate") & "," & inviteID))
