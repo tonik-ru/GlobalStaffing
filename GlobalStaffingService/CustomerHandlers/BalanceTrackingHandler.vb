@@ -45,7 +45,11 @@ Public Class BalanceTrackingHandler
             Next
 
             For Each App In Apps
-                If String.IsNullOrEmpty(App.apiKey) AndAlso App.plaidID = 0 AndAlso (Not String.IsNullOrEmpty(App.secretKeyID) OrElse App.Provider = eNetworkProvider.Wyre) AndAlso App.InvestTypeID = eInvestAccountType.Unknown AndAlso Not String.IsNullOrEmpty(App.bankName) AndAlso Not String.IsNullOrEmpty(App.Network) Then
+                If String.IsNullOrEmpty(App.apiKey) AndAlso App.plaidID = 0 AndAlso
+                    ((Not String.IsNullOrEmpty(App.secretKeyID) OrElse App.Provider = eNetworkProvider.Wyre) OrElse (Not String.IsNullOrEmpty(App.bbSecretKeyID) AndAlso Not String.IsNullOrEmpty(App.bbWallet))) AndAlso
+                    App.InvestTypeID = eInvestAccountType.Unknown AndAlso Not String.IsNullOrEmpty(App.bankName) AndAlso
+                    Not String.IsNullOrEmpty(App.Network) Then
+
                     Dim W As CustomerAccount = Wallets.FirstOrDefault(Function(x) x.appGroupID = App.groupID)
                     If (Not String.IsNullOrEmpty(App.secretKeyID) AndAlso Not String.IsNullOrEmpty(App.bankID)) OrElse
                         (Not String.IsNullOrEmpty(App.bbSecretKeyID) AndAlso Not String.IsNullOrEmpty(App.bbWallet)) Then
