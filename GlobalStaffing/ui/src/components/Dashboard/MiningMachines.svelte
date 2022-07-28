@@ -1,0 +1,97 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { SvgIcon, Label, Button } from '../../services/elements';
+	import { accountsIncludingSub } from '../../services/utilities/stores';
+	import { FormatString } from '../../services/utilities/format';
+	import ActivityLoader from '../loaders/ActivityLoader.svelte';
+	import { Accounts } from '../Dashboard/services';
+
+	let isMounted = false;
+	let NFTStorage;
+	let machinesArray = [];
+	let activeMachines = 0;
+	let machinesStatus = 1;
+	let pendingBalance = 0;
+	let pendingBalanceFiat = 0;
+	let nftCoinCode = '';
+
+	let _Accounts = undefined;
+
+	onMount(async () => {
+		if ($accountsIncludingSub && $accountsIncludingSub.length) {
+			let nftAccIndex = $accountsIncludingSub.findIndex((i) => i.nftStore);
+			if (nftAccIndex > -1) {
+				NFTStorage = $accountsIncludingSub[nftAccIndex];
+				console.log(NFTStorage);
+				if (NFTStorage) {
+					for (let nft of NFTStorage.nfts) {
+						machinesArray.push(...nft.assets);
+						pendingBalance += nft.pendingBalance;
+						pendingBalanceFiat += nft.pendingBalanceFiat;
+						nftCoinCode = nft.coinCode; // same for now so it can overwrite, later array
+					}
+
+					for (let machine of machinesArray) {
+						if (machine.activeStatus == 1) {
+							activeMachines += 1;
+						} else {
+							if (machine.activeStatus > machinesStatus) {
+								machinesStatus = machine.activeStatus;
+							}
+						}
+					}
+				}
+			}
+		}
+
+		isMounted = true;
+	});
+
+	const handleDetails = async () => {
+		if (!_Accounts) {
+			_Accounts = new Accounts();
+		}
+		_Accounts.details(NFTStorage);
+	};
+</script>
+
+{#if isMounted}
+	<div class="d_mm_overview d-flex flex-column mt-4">
+		<span class="db t-6 mb-1 dt w100 lh-1">Mining Machines</span>
+		<span class="db text-muted t-6 mb-3 lh-1 fs90">Pending Payout: {FormatString.Currency(pendingBalanceFiat)} ({FormatString.Currency(pendingBalance, nftCoinCode)})</span>
+		{#if NFTStorage}
+			<div class="d-flex flex-row gap-1 align-items-center bg-white shadow-ticket br-100 p-1 c-p h-default" on:click={handleDetails}>
+				<span
+					class="ms-1 br-100 p-1 d-flex align-content-center justify-content-center"
+					class:bg-success={machinesStatus == 1}
+					class:bg-warning={machinesStatus == 3 || machinesStatus == 2}
+					class:bg-danger={machinesStatus == 4}
+					style="width:24px; height:24px;">
+					<SvgIcon className="text-white" icon={machinesStatus == 1 ? 'check-white' : 'warning-black'} size={14} />
+				</span>
+				<span class="t-6 ms-1">
+					<span class="db lh-sm">
+						{#if machinesStatus == 1}
+							Machines running
+						{:else if machinesStatus == 2}
+							Machines running partially
+						{:else if machinesStatus == 3}
+							Machines running - interruption detected
+						{:else if machinesStatus == 4}
+							One or more machines not running
+						{/if}
+					</span>
+					<span class="db lh-1 fs80 text-muted">Active Machines: {activeMachines}</span>
+				</span>
+				<Button text="Details" kind="default" className="round ms-auto" />
+			</div>
+		{:else}
+			No Mining Machines Found
+		{/if}
+	</div>
+{:else}
+	<ActivityLoader height="160" />
+{/if}
+
+<style>
+</style>

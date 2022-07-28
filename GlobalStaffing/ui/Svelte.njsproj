@@ -62,6 +62,7 @@
     <Content Include="public\content\icons\user-add.svg" />
     <Content Include="rollup.config.iconsViewer.js" />
     <Content Include="src\components\Dashboard\Accounts_.svelte" />
+    <Content Include="src\components\Dashboard\MiningMachines.svelte" />
     <Content Include="src\components\elements\CheckboxBasic.svelte" />
     <Content Include="src\components\elements\ColorSelector.svelte" />
     <Content Include="src\components\elements\DropZone.svelte" />
