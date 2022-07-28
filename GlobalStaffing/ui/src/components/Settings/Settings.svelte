@@ -20,6 +20,8 @@
 	const storage = new Storage();
 
 	let activeComponent = '';
+	let subDesktopActiveComponent = '';
+	let subNonDesktopActiveComponent = '';
 	let mounted = false;
 
 	onMount(async () => {
@@ -32,11 +34,36 @@
 		storage.deleteCookie('settingsActiveTab');
 	});
 
+	function adjustTabs() {
+		if (
+			$device.desktop &&
+			((activeComponent == 'Security' && subNonDesktopActiveComponent && subNonDesktopActiveComponent != 'Access') ||
+				(activeComponent == 'CustomerInfo' && subNonDesktopActiveComponent && subNonDesktopActiveComponent != 'CustomerSettings') ||
+				(activeComponent == 'Billing' && subNonDesktopActiveComponent && subNonDesktopActiveComponent != 'History') ||
+				(activeComponent == 'QuickBooks' && subNonDesktopActiveComponent && subNonDesktopActiveComponent != 'Billing') ||
+				(activeComponent == 'Gateway' && subNonDesktopActiveComponent && subNonDesktopActiveComponent != 'Activity'))
+		) {
+			subDesktopActiveComponent = subNonDesktopActiveComponent;
+		}
+		if (
+			$device.tablet &&
+			((activeComponent == 'Security' && subDesktopActiveComponent && subDesktopActiveComponent != 'Access') ||
+				(activeComponent == 'CustomerInfo' && subDesktopActiveComponent && subDesktopActiveComponent != 'CustomerSettings') ||
+				(activeComponent == 'Billing' && subDesktopActiveComponent && subDesktopActiveComponent != 'History') ||
+				(activeComponent == 'QuickBooks' && subDesktopActiveComponent && subDesktopActiveComponent != 'Billing') ||
+				(activeComponent == 'Gateway' && subDesktopActiveComponent && subDesktopActiveComponent != 'Activity'))
+		) {
+			subNonDesktopActiveComponent = subDesktopActiveComponent;
+		}
+	}
+
 	$: {
 		if (storage.getCookie('settingsActiveTab') != activeComponent && activeComponent != '') {
 			storage.setCookie('settingsActiveTab', activeComponent, 0.5);
 		}
 	}
+
+	$: $device, adjustTabs();
 </script>
 
 <div class="row g-1">
@@ -63,38 +90,11 @@
 				]}
 				bind:activeComponent>
 				<Boundary onError={console.error}>
-					<div class={activeComponent == 'Security' ? '' : 'dn'}>
-						<Security />
-					</div>
-					<div class={activeComponent == 'CustomerInfo' ? '' : 'dn'}>
-						<CustomerInfo />
-					</div>
-					<div class={activeComponent == 'Users' ? '' : 'dn'}>
-						<Users />
-					</div>
-					<div class={activeComponent == 'Notifications' ? '' : 'dn'}>
-						<Notification />
-					</div>
-					<div class={activeComponent == 'Billing' ? '' : 'dn'}>
-						<Billing permissions={$menus} />
-					</div>
-					<div class={activeComponent == 'QuickBooks' ? '' : 'dn'}>
-						<QuickBooks />
-					</div>
-					<div class={activeComponent == 'Gateway' ? '' : 'dn'}>
-						<Gateway />
-					</div>
-				</Boundary>
-			</Tabs>
-		</div>
-		{#if $device.desktop}
-			<Boundary onError={console.error}>
-				<div class="col-9">
 					{#if activeComponent == 'Security'}
-						<Security />
+						<Security bind:activeComponent={subNonDesktopActiveComponent} />
 					{/if}
 					{#if activeComponent == 'CustomerInfo'}
-						<CustomerInfo />
+						<CustomerInfo bind:activeComponent={subNonDesktopActiveComponent} />
 					{/if}
 					{#if activeComponent == 'Users'}
 						<Users />
@@ -104,16 +104,44 @@
 						<Notification />
 					{/if}
 					{#if activeComponent == 'Billing'}
-						<Billing permissions={$menus} />
+						<Billing permissions={$menus} bind:activeComponent={subNonDesktopActiveComponent} />
 					{/if}
 					{#if activeComponent == 'QuickBooks'}
-						<QuickBooks />
+						<QuickBooks bind:activeComponent={subNonDesktopActiveComponent} />
 					{/if}
 					{#if activeComponent == 'Gateway'}
-						<Gateway />
+						<Gateway bind:activeComponent={subNonDesktopActiveComponent} />
 					{/if}
-				</div>
-			</Boundary>
+				</Boundary>
+			</Tabs>
+		</div>
+		{#if $device.desktop}
+			<div class="col-9">
+				<Boundary onError={console.error}>
+					{#if activeComponent == 'Security'}
+						<Security bind:activeComponent={subDesktopActiveComponent} />
+					{/if}
+					{#if activeComponent == 'CustomerInfo'}
+						<CustomerInfo bind:activeComponent={subDesktopActiveComponent} />
+					{/if}
+					{#if activeComponent == 'Users'}
+						<Users />
+					{/if}
+
+					{#if activeComponent == 'Notifications'}
+						<Notification />
+					{/if}
+					{#if activeComponent == 'Billing'}
+						<Billing permissions={$menus} bind:activeComponent={subDesktopActiveComponent} />
+					{/if}
+					{#if activeComponent == 'QuickBooks'}
+						<QuickBooks bind:activeComponent={subDesktopActiveComponent} />
+					{/if}
+					{#if activeComponent == 'Gateway'}
+						<Gateway bind:activeComponent={subDesktopActiveComponent} />
+					{/if}
+				</Boundary>
+			</div>
 		{/if}
 	{/if}
 </div>

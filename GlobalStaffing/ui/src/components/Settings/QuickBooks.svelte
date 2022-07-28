@@ -11,8 +11,9 @@
 
 	const coreSettings = new Settings();
 
-	let activeComponent = 'Billing',
-		addCategoryModal = false,
+	export let activeComponent = 'Billing';
+
+	let addCategoryModal = false,
 		categoryName = '',
 		countries,
 		states;

@@ -7,7 +7,7 @@
 	import { Billing, SettingsInterface } from './services';
 
 	const coreSettings = new Billing();
-	let activeComponent = 'Activity';
+	export let activeComponent = 'Activity';
 
 	onMount(async () => {
 		await coreSettings.getMerchantSettings();

@@ -11,10 +11,9 @@
 	export let permissions = undefined;
 	const coreSettings = new Billing();
 
-	let activeComponent = 'History',
-		amount,
-		df,
-		de;
+	export let activeComponent = 'History';
+
+	let amount, df, de;
 
 	$: !$SettingsInterface.modal.open ? (amount = null) : '';
 

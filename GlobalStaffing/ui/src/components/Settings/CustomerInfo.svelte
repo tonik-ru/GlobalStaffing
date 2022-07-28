@@ -7,7 +7,7 @@
 	import { Settings, SettingsInterface } from './services';
 
 	const coreSettings = new Settings();
-	let activeComponent = 'CustomerSettings';
+	export let activeComponent = 'CustomerSettings';
 
 	let customer = null;
 

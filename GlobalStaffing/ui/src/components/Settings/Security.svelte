@@ -1,4 +1,4 @@
-<script lang="ts">
+<script>
 	import { Button, Tabs } from '../../services/elements';
 	import Access from './Security/Access.svelte';
 	import Activity from './Security/Activity.svelte';
@@ -8,7 +8,7 @@
 	import Approval from './Approvals.svelte';
 	import { accountInformation } from '../../services/utilities/stores';
 
-	let activeComponent = 'Access';
+	export let activeComponent = 'Access';
 </script>
 
 <div class="bg-white shadow-ticket msn">
