@@ -104,11 +104,11 @@ Public Class ReplenishmentHandler
             If CustomerID = cID Then
                 Dim pID = CInt(reader.GetValue("EthReplenishmentFromProfile", GetType(Integer)))
                 Await TryCheckRegularGasWallet(CryptoCoin.NetworkEth, pID)
+                'TODO: create profileId for tron and uncomment next lines
                 'pID = CInt(reader.GetValue("TrxReplenishmentFromProfile", GetType(Integer)))
                 'Await TryCheckRegularGasWallet(CryptoCoin.NetworkTron, pID)
             End If
 
-            'TODO: implement TRX
             If isIntermediateReplenishmentAvailable Then
                 For Each App In Apps.Where(Function(x) x.autoReplinish = True AndAlso x.bankName <> "BTC" AndAlso x.Network <> CryptoCoin.NetworkTron AndAlso x.exchangeID = ExchangeService.Exchange.None AndAlso x.cardExternalID = "")
                     If Service1.isPaused(CustomerID) Then Return
@@ -237,7 +237,7 @@ Public Class ReplenishmentHandler
         End If
 
         'If Not coin.isEthBlockchain OrElse (coin.CoinCode.ToLower = "eth" AndAlso replenishment IsNot PendingTransactionHandler.IntermediateReplenishment) Then Return Nothing
-        Dim replCoin = CryptoCoinService.Instance.GetNativeCoin(coin)
+        Dim replCoin = Await CryptoCoinService.Instance.GetNativeCoinAsync(coin)
 
         Dim fiatBalance As Decimal = 0
         If replenishment.LowLimit > 0 Then
@@ -264,7 +264,8 @@ Public Class ReplenishmentHandler
             If intRepl IsNot Nothing AndAlso originalToAddress.ToLower <> replenishment.FromAddress.ToLower AndAlso originalToAddress.ToLower <> intRepl.FromAddress.ToLower Then
                 Dim replBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(replenishment.FromAddress, replCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, replCoin.Decimals))
                 fiatBalance = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(replCoin.CoinCode, FiatCode, replBalance).ConfigureAwait(False)
-                If fiatBalance < If(replenishment.FromAddress.ToLower = intRepl.FromAddress, 400, 200) Then
+                Dim baseFiatAmount = If(replCoin.isTronBlockchain(), 20, 200)
+                If fiatBalance < If(replenishment.FromAddress.ToLower = intRepl.FromAddress.ToLower() AndAlso replCoin.isEthBlockchain(), baseFiatAmount * 2, baseFiatAmount) Then
                     'Await Logger.SendEmailNotificationAsync("Insufficient Gas", $"Need to replenish eth for replenishment source {replenishment.FromAddress}")
                     Throw New Exception($"Need to replenish gas for replenishment source {replenishment.FromAddress}")
                 End If
@@ -282,16 +283,16 @@ Public Class ReplenishmentHandler
             Do
                 Dim receipt = Await PendingTransactionHandler.WaitReceipt(CN, result.TxID, T, tiID, trID, iID, replenishment.FromAddress, replenishment.PrivateKey, Nothing, toAddress, replCoin, amount * CDec(Math.Pow(10, replCoin.Decimals)), True, "").ConfigureAwait(False)
                 If receipt = GlobalStaffing.eTransactionStatus.Complete Then
-                    Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(result.TxID, replCoin).ConfigureAwait(False)
-                    Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(replCoin.CoinCode, FiatCode, details.gasUsedEth).ConfigureAwait(False)
+                    'Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(result.TxID, replCoin).ConfigureAwait(False)
+                    'Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(replCoin.CoinCode, FiatCode, details.gasUsedEth).ConfigureAwait(False)
 
                     Dim detail = T.Details?.LastOrDefault(Function(x) x.transactionID = T.id AndAlso x.intermediateID = tiID AndAlso x.reserveID = trID AndAlso x.investID = iID AndAlso x.isGas)
                     Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, GlobalStaffing.eTransactionStatus.Complete, detail).ConfigureAwait(False)
 
-                    If gasUsedFiat <> 0 AndAlso detail IsNot Nothing Then
+                    If detail IsNot Nothing AndAlso detail.GasFiat <> 0 Then
                         Try
-                            Dim filed As Decimal = -(details.gasUsedEth * SessionBasket.GasReplenishSpendingUnitPrice(replCoin.CoinCode, replCoin.Network) + gasUsedFiat)
-                            Await PendingTransactionHandler.InsertTransactionFeeAsync(detail.customerID, T.id, 0, -gasUsedFiat, filed, GlobalStaffing.eTransactrionFeeType.Gas, result.TxID, 0, 0).ConfigureAwait(False)
+                            Dim filed = -(detail.GasUsed * SessionBasket.GasReplenishSpendingUnitPrice(replCoin.CoinCode, replCoin.Network) + detail.GasFiat)
+                            Await PendingTransactionHandler.InsertTransactionFeeAsync(detail.customerID, T.id, 0, -detail.GasFiat, filed, GlobalStaffing.eTransactrionFeeType.Gas, result.TxID, 0, 0).ConfigureAwait(False)
                         Catch ex As Exception
                             Logger.Log("Replenish", ex)
                             Throw

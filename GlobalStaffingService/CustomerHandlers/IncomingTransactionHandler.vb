@@ -37,7 +37,7 @@ Public Class IncomingTransactionHandler
             'if we have 3+ sealing nodes, we get many reorgs. and reorgs may be deep
             Await ProcessBlockchain(Function(x) x.isbbEthBlockchain(), LastBlockBB, 0, 0).ConfigureAwait(False)
             Await ProcessBlockchain(Function(x) x.isWyreBlockchain(), GetStorageWalletLastBlock(CryptoCoin.NetworkWyre), 0, 0).ConfigureAwait(False)
-            'Await ProcessBlockchain(Function(x) x.isTronBlockchain(), GetStorageWalletLastBlock(CryptoCoin.NetworkTron), 20, 0).ConfigureAwait(False)
+            Await ProcessBlockchain(Function(x) x.isTronBlockchain(), GetStorageWalletLastBlock(CryptoCoin.NetworkTron), 20, 0).ConfigureAwait(False)
             'Await ProcessBlockchain(Function(x) x.isLtcBlockchain(), GetStorageWalletLastBlock(CryptoCoin.NetworkLtc), 1, 0).ConfigureAwait(False)
 
             ''*******************************************

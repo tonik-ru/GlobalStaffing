@@ -228,9 +228,6 @@ Public Class ReserveHandler
             'if we don't load, we will get real balance in WalletBalance, and Old PendingBalance
             Dim p = Await ReservePoolMgr.LoadReservePoolByIdAsync(tmpP.ID)
             For Each r In rulesToProcess
-                'REMOVE NEXT LINE, WHEN spGetBBRestV2 will be fixed
-                If r.CoinCode = "BTC" Then Continue For
-
                 Dim convReq = Await ProcessConsolidationForRule(p, r)
                 transferReq.AddRange(convReq)
             Next

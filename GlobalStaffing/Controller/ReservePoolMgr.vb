@@ -56,12 +56,19 @@ Public Class ReservePoolMgr
     End Function
 
     Public Shared Async Function GetBBMintedAmountRest(coinCode As String, poolId As Integer) As Task(Of BBRest)
-        'Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spGetBBRest", ParametersList.Create("coinCode", $"BB{coinCode}").ToArray())
-        Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spGetBBRestV2", ParametersList.Create("coinCode", $"{coinCode}").Add("poolId", poolId)).ConfigureAwait(False)
-        Dim r = dt.Select().Select(Function(x) New BBRest(x)).FirstOrDefault()
+        Dim cache = CacheFactory.GetCache(CacheName)
+        Dim key = $"bbRests"
+        Dim allBBRests = Await cache.GetOrAddWithPollingAsync(key, Function() LoadBBMintedAmountRests(), 1)
+        Dim r = allBBRests.Where(Function(x) String.Compare(x.CoinCode, coinCode, True) = 0 AndAlso x.PoolId = poolId).FirstOrDefault()
         If r Is Nothing Then
             r = New BBRest()
         End If
+        Return r
+    End Function
+
+    Private Shared Async Function LoadBBMintedAmountRests() As Task(Of List(Of BBRest))
+        Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spGetBBRestV2").ConfigureAwait(False)
+        Dim r = dt.Select().Select(Function(x) New BBRest(x)).ToList()
         Return r
     End Function
 

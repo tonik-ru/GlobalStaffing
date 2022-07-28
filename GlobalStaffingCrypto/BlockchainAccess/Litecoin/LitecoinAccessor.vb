@@ -28,5 +28,8 @@ Namespace BlockchainAccess.Litecoin
             Return tmpFeeRate
         End Function
 
+        Public Overrides Function IsValidCoin(coin As CryptoCoin) As Boolean Implements IBlockchainAccess.IsValidCoin
+            Return coin.isLtcBlockchain()
+        End Function
     End Class
 End Namespace

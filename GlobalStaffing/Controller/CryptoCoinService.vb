@@ -15,10 +15,19 @@ Public Class CryptoCoinService
     Public Function GetCoinList() As List(Of CryptoCoin)
         If _coinList IsNot Nothing Then Return _coinList
 
-        _coinList = Task.Run(Async Function() Await SessionBasket.AllCoins).GetAwaiter.GetResult
+        _coinList = Task.Run(Async Function() Await SessionBasket.AllCoins).GetAwaiter().GetResult()
 
         Return _coinList
     End Function
+
+    Public Async Function GetCoinListAsync() As Task(Of List(Of CryptoCoin))
+        If _coinList IsNot Nothing Then Return _coinList
+
+        _coinList = Await SessionBasket.AllCoins().ConfigureAwait(False)
+
+        Return _coinList
+    End Function
+
 
     Public Function GetNativeCoinForNetwork(network As String) As CryptoCoin
         Dim c = GetCoinList().Where(Function(x) String.Compare(x.Network, network, True) = 0 AndAlso x.IsNative).FirstOrDefault()
@@ -35,7 +44,17 @@ Public Class CryptoCoinService
         Return c
     End Function
 
+    Public Async Function GetNativeCoinAsync(coin As CryptoCoin) As Task(Of CryptoCoin)
+        Dim c = (Await GetCoinListAsync().ConfigureAwait(False)).FindCoin(coin.NativeCoinCode, coin.Network)
+        Return c
+    End Function
+
     Public Function ResolveCoin(coinCode As String, network As String) As CryptoCoin
         Return GetCoinList().FindCoin(coinCode, network)
+    End Function
+
+    Public Async Function ResolveCoinAsync(coinCode As String, network As String) As Task(Of CryptoCoin)
+        Dim cl = Await GetCoinListAsync().ConfigureAwait(False)
+        Return cl.FindCoin(coinCode, network)
     End Function
 End Class

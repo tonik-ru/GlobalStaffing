@@ -113,7 +113,7 @@ Public Class BBTransactionProcessor
     End Sub
 
     Protected Function CoinNeedsGas(coin As CryptoCoin) As Boolean
-        Return coin.isEthBlockchain() OrElse coin.isbbEthBlockchain() OrElse coin.isBtcBlockchain()
+        Return coin.isEthBlockchain() OrElse coin.isbbEthBlockchain() OrElse coin.isTronBlockchain()
     End Function
 
     Public Async Function Process() As Task(Of eTransactionStatus)
@@ -314,9 +314,9 @@ Public Class BBTransactionProcessor
 
                                 'Replenish source wallet with eth for gas if needed before sending coins
                                 If PendingTransactionHandler.IsEthReplenishmentAvailable(rCoin) Then
-                                    Dim ethamount As Decimal = If(rCoin.CoinCode.ToLower = "eth", amount, 0)
-                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, PendingTransactionHandler.EthReplenishment, app.bankID, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), rCoin, T.toAddress).ConfigureAwait(False)
-                                    If rCoin.CoinCode.ToLower <> "btc" AndAlso rCoin.CoinCode.ToLower <> "eth" AndAlso String.IsNullOrEmpty(id) Then
+                                    Dim ethamount As Decimal = If(rCoin.IsNative, amount, 0)
+                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, PendingTransactionHandler.EthReplenishment, app.bankID, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, rCoin.Decimals))), rCoin, T.toAddress).ConfigureAwait(False)
+                                    If Not rCoin.IsNative AndAlso String.IsNullOrEmpty(id) Then
                                         Return eTransactionStatus.Pending
                                     End If
                                 End If
@@ -359,10 +359,10 @@ Public Class BBTransactionProcessor
                             'Dim rw = pool.Wallets.FirstOrDefault(Function(x) x.address.ToLower = RT.fromWallet.ToLower)
                             If rw IsNot Nothing Then
                                 'Replenish source wallet with eth for gas if needed before sending coins
-                                If CoinNeedsGas(rCoin) AndAlso PendingTransactionHandler.IsEthReplenishmentAvailable(rCoin) Then
-                                    Dim ethamount As Decimal = If(rCoin.CoinCode.ToLower = "eth", amount, 0)
-                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, PendingTransactionHandler.EthReplenishment, rw.address, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), rCoin, T.toAddress).ConfigureAwait(False)
-                                    If rCoin.isTronBlockchain() = False AndAlso rCoin.CoinCode.ToLower <> "btc" AndAlso rCoin.CoinCode.ToLower <> "eth" AndAlso String.IsNullOrEmpty(id) Then
+                                If PendingTransactionHandler.IsEthReplenishmentAvailable(rCoin) Then
+                                    Dim ethamount As Decimal = If(rCoin.IsNative, amount, 0)
+                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, PendingTransactionHandler.EthReplenishment, rw.address, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, rCoin.Decimals))), rCoin, T.toAddress).ConfigureAwait(False)
+                                    If Not rCoin.IsNative AndAlso String.IsNullOrEmpty(id) Then
                                         Return eTransactionStatus.Pending
                                     End If
                                 End If
@@ -1135,4 +1135,10 @@ Public Class BBTransactionProcessor
         Await ServiceFactory.GetAccountingRegisterService().AddMovementsAsync(ar).ConfigureAwait(False)
     End Function
 
+    Private Function FindWallet(address As String, coinCode As String, network As String) As CustomerApp
+        Dim w = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "' and bankName='" & T.fromCoinCode & "' and network = '" & T.fromNetwork & "'") _
+            .Select(Function(x) New CustomerApp(x, "")) _
+            .FirstOrDefault()
+        Return w
+    End Function
 End Class

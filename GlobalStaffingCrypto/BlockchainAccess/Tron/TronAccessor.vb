@@ -170,12 +170,12 @@ Namespace BlockchainAccess
                 .From = tx.FromAddress,
                 .To = tx.ToAddress,
                 .txID = tx.TxId,
-                .gasPrice = tx.Fee
+                .gasUsed = tx.Fee
             }
             If res.blockNum > 0 Then
                 res.Confirmations = Math.Max(1UL, CULng(curBlock) - tx.BlockNum)
             End If
-            If res.Confirmations > 10 Then
+            If res.Confirmations > 20 Then
                 res.ConfirmStatus = ConfirmationStatus.Confirmed
             ElseIf res.Confirmations > 0 Then
                 res.ConfirmStatus = ConfirmationStatus.AwaitingMoreConfirmations

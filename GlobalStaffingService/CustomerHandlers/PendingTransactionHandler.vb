@@ -717,7 +717,8 @@ Public Class PendingTransactionHandler
                     End If
                 End If
 
-                If newConfirmStatus <> eTransactionStatus.Cancelled AndAlso amount > -100 AndAlso (Wfrom.typeID = eAccountType.IncomeWallet OrElse Wfrom.typeID = eAccountType.StorageWallet) AndAlso String.IsNullOrEmpty(T.fromWalletBB) AndAlso (T.fromCoinCode = "ETH" OrElse T.fromCoinCode = "BTC") Then
+                If newConfirmStatus <> eTransactionStatus.Cancelled AndAlso amount > -100 AndAlso (Wfrom.typeID = eAccountType.IncomeWallet OrElse Wfrom.typeID = eAccountType.StorageWallet) _
+                        AndAlso String.IsNullOrEmpty(T.fromWalletBB) AndAlso fromCoin.IsNative Then
                     Dim speed As String
                     Select Case T.transactionSpeed
                         Case eTransferSpeed.Safe
@@ -741,7 +742,7 @@ Public Class PendingTransactionHandler
                     Dim awail = Await CoinRates.GetAmountFromCoinAsync(fromCoin.CoinCode, FiatCode, CDec(Await GetBalanceAsync(Wfrom.address, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))).ConfigureAwait(False)
                     If (T.fromAmountFiat + networkFee * 1.5) > awail Then
                         newConfirmStatus = eTransactionStatus.Cancelled
-                        pList.Add(New SqlParameter("@lastError", "Not enough balance to complete the transaction with network fee " & networkFee))
+                        pList.Add(New SqlParameter("@lastError", $"Not enough balance to complete the transaction with network fee: {networkFee}, available: {awail}"))
                     End If
                 End If
 
@@ -3585,7 +3586,7 @@ Public Class PendingTransactionHandler
                             T.fromAmount += gasUsed
                             pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
                         Else
-                            gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(bb.rCoin.NativeCoinCode, FiatCode, gasUsed).ConfigureAwait(False)
+                            gasUsedFiat = Await FeeHelper.GetGasFiat(details, FiatCode).ConfigureAwait(False)
 
                             If T.type = eTransactionType.ServiceReplenish Then
                                 Await InsertTransactionFeeAsync(T.id, 0, T.fromAmountFiat, T.fromAmountFiat - gasUsedFiat, eTransactrionFeeType.Gas, T.txID, 0).ConfigureAwait(False)
@@ -4297,8 +4298,8 @@ Public Class PendingTransactionHandler
         Dim st = Await AccountingStep7Storno3_1(T, arMoves)
         If st IsNot Nothing Then docMoves.Add(st)
 
-        Dim gasUsed = CDec(If(coin.isBtcBlockchain, td.gasUsedBtc, td.gasUsedEth))
-        Dim gasFiat = Await CoinRates.ConvertAmountAsync(coin.NativeCoinCode, FiatCode, gasUsed).ConfigureAwait(False)
+        Dim gasUsed = FeeHelper.GetGasAmount(td, coin)
+        Dim gasFiat = Await FeeHelper.GetGasFiat(td, FiatCode).ConfigureAwait(False)
 
         'for native coin, we already took money. so use 3 for AccountDt
         'and we send to 3 with DestinationAddress, so use T.toAddress
