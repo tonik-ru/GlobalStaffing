@@ -22,11 +22,13 @@
                     <a href="javascript:void(0)" class="btn btn-primary btn-w2 tdn ddn btn-glow btn-lg" data-temporary="replace-on-load" ><svg class="icon-add-plus"><use xlink:href="/ui/public/content/icons/icons.svg#icon-add-plus"></use></svg></a>
                 </div>  
                 <div class="switch_tabs">
-                    <a class="switch_tab" data-id="sw_Account" data-switchrun="search(1)">Accounts</a>
-                    <a class="switch_tab" data-id="sw_Wallet" data-switchrun="search(4)">Wallet</a>
-                    <a class="switch_tab" data-id="sw_App" data-switchrun="search(2)">Apps</a>
-                    <a class="switch_tab" data-id="sw_Debit" data-switchrun="search(5)">Debit Cards</a>
-                    <a class="switch_tab" data-id="sw_Bank" data-switchrun="search(3)">Banks</a>
+                    <a class="switch_tab" data-id="sw_Account" data-switchrun="search(1)">Wallets</a>
+                    <% If HttpContext.Current.Request.Url.Host.ToLower().IndexOf("globaltest") > -1 %>
+                        <a class="switch_tab" data-id="sw_Wallet" data-switchrun="search(4)">Wallets</a>
+                        <a class="switch_tab" data-id="sw_App" data-switchrun="search(2)">Apps</a>
+                        <a class="switch_tab" data-id="sw_Debit" data-switchrun="search(5)">Debit Cards</a>
+                        <a class="switch_tab" data-id="sw_Bank" data-switchrun="search(3)">Banks</a>
+                    <%End If %>
                 </div>
             </div>
         </div>

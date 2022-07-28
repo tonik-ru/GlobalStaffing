@@ -700,6 +700,7 @@
 
 	const resetToACItems = async () => {
 		acResults = autoComplete;
+		acOpen = true;
 	};
 </script>
 

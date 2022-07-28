@@ -8,6 +8,7 @@
 	import { onMount } from 'svelte';
 	import { userInformation } from './services';
 	import Storage from '../../services/utilities/storage';
+	import { isProduction } from '../../services/utilities/general';
 
 	const storage = new Storage();
 
@@ -211,7 +212,7 @@
 						<span class="t-6 fs90">Recipients (BETA)</span>
 					</div>
 				{/if}
-				{#if menus['Accounts']}
+				{#if menus['Accounts'] && !isProduction}
 					<div
 						in:fly={{ y: 15, delay: 270, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "

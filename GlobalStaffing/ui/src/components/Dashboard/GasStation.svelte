@@ -61,7 +61,7 @@
 	};
 </script>
 
-<div class="d-flex flex-column mt-5 gap-2 mb-4">
+<div class="d-flex flex-column mt-4 gap-2 mb-4">
 	<span class="flex-break t-6 mb-1 dt w100"
 		>Gas Station
 		<Tip title="Gas Station" text="Gas Station provides information about blockchains current conditions and transaction fees.">
