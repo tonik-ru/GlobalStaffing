@@ -93,6 +93,8 @@ Public Class ScheduleHandler
                         pList.Add(New SqlParameter("@clonePublicInvoiceID", S.PublicInvoiceID))
                         pList.Add(New SqlParameter("@estimateFee", estimatedFee))
                         pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto))
+                        pList.Add(New SqlParameter("@fromNetwork", CheckingWallet.network))
+                        pList.Add(New SqlParameter("@network", S.Network))
                         If wFrom.IsBB Then
                             pList.Add(New SqlParameter("@fromWalletBB", wFrom.bbWallet))
                         End If
