@@ -147,6 +147,9 @@ export const processAccounts = async (accounts) => {
 	_AccountsInterface.objects.accounts = accounts;
 	_AccountsInterface.objects.accountsTotal = 0;
 
+    let _AccountsMethods = clone(AccountsMethods);
+    _AccountsInterface.objects.machinesPendingBalance = _AccountsMethods.objects.machinesPendingBalance;
+
 	for (let a of _AccountsInterface.objects.accounts) {
 		a.showSubAccounts = true; // currently showing subs, add logic to hide >3 later... add to accounts object to be used to toggle sub accounts on multi wallet accounts
 		if (a.favorite) countDashboardList += 1;
@@ -160,10 +163,8 @@ export const processAccounts = async (accounts) => {
 				a.typeName = 'Mining Machines';
 
 				let nfts = a.nfts;
-				let pendingBalanceCoin;
-				let pendingBalanceFiat;
 				if (nfts && nfts.length > 0) {
-					for (let nft of nfts) {
+                    for (let nft of nfts) {
 						let matchAsset = _AccountsInterface.objects.machinesPendingBalance[nft.coinCode];
 						if (matchAsset) {
 							matchAsset['pendingCoin'] += nft.pendingBalance;
