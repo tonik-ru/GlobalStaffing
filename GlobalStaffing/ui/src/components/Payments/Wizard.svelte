@@ -72,6 +72,7 @@
 							className="AlignCenter"
 							iconPosition="left"
 							iconSize={18}
+							forceInitialRun
 							items={$PaymentsInterface.ui.wizardStepsBar.initial}
 							bind:selectedValue={$PaymentsInterface.ui.wizardType}
 							on:select={() => payments.handleType($PaymentsInterface.ui.wizardType)} />
@@ -82,7 +83,6 @@
 								className="AlignCenter"
 								iconPosition="left"
 								iconSize={18}
-								forceInitialRun
 								items={$PaymentsInterface.ui.wizardStepsBar.transfer}
 								bind:selectedValue={$PaymentsInterface.transactionInput.direction}
 								on:select={() => payments.focusAmountInput()} />
