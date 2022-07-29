@@ -204,6 +204,7 @@
 									{
 										text: 'Email Invite',
 										onClick: () => userSettings.emailInvite(user.id),
+										class: `${new Date(user.expireDate).getTime() < new Date().getTime() ? 'disabled' : ''}`,
 									},
 									{
 										text: 'Remove',
