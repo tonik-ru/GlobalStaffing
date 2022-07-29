@@ -381,12 +381,12 @@
 														{/if}
 													</div>
 													<div class="g-c">
-														<div class="d-flex flex-column gap-1">
-															<span class="db lh-1">
+														<div class="d-flex flex-column">
+															<span class="db lh-1 fs85 text-muted nowrap">
 																{item.processStateText}
 															</span>
 															{#if item.processState != 2 && item.processState != 3}
-																<Progress className="trans_p_prog" progress={item.processState} />
+																<Progress className="trans_p_prog mb-1" progress={item.processState} />
 															{/if}
 															{#if item.allowCancel}
 																<Button

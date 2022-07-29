@@ -9,6 +9,7 @@
 	import { truncate } from '../../services/utilities/format';
 
 	export let open = false;
+	export let startingType = 0;
 	// export let data: any = {};
 
 	const payments = new Payments();
@@ -17,6 +18,7 @@
 
 	onMount(async () => {
 		//payments.init();
+		$PaymentsInterface.ui.wizardType = startingType;
 	});
 
 	onDestroy(async () => {
@@ -80,6 +82,7 @@
 								className="AlignCenter"
 								iconPosition="left"
 								iconSize={18}
+								forceInitialRun
 								items={$PaymentsInterface.ui.wizardStepsBar.transfer}
 								bind:selectedValue={$PaymentsInterface.transactionInput.direction}
 								on:select={() => payments.focusAmountInput()} />
@@ -124,11 +127,11 @@
 						</div>
 					{/if}
 				</div>
-				{#if !isProduction}
+				<!-- {#if !isProduction}
 					<span class="db p-f" style="top:50%; left:10px;">
 						type:{$PaymentsInterface.ui.wizardType} step:{$PaymentsInterface.ui.wizardStep}
 					</span>
-				{/if}
+				{/if} -->
 			</div>
 		{/if}
 

@@ -11,7 +11,7 @@
 	export let permissions = undefined;
 	const coreSettings = new Billing();
 
-	export let activeComponent = 'History';
+	export let activeComponent: any = 'History';
 
 	let amount, df, de;
 
@@ -40,7 +40,7 @@
 	};
 </script>
 
-<div class="bg-white py-2 shadow-ticket msn">
+<div class="bg-white shadow-ticket msn">
 	<h4 class="p-4">Gas Account</h4>
 	<Tabs
 		sub

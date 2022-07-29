@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import { Tabs, ModalHandler } from '../../services/elements';
 	import { onMount } from 'svelte';
 	import CustomerSettings from './CustomerInfo/CustomerSettings.svelte';
@@ -7,7 +7,7 @@
 	import { Settings, SettingsInterface } from './services';
 
 	const coreSettings = new Settings();
-	export let activeComponent = 'CustomerSettings';
+	export let activeComponent: any = 'CustomerSettings';
 
 	let customer = null;
 
@@ -17,7 +17,7 @@
 </script>
 
 <div class="bg-white shadow-ticket msn">
-	<h4 class="p30">Customer Information</h4>
+	<h4 class="p-4">Customer Information</h4>
 
 	{#if $accountInformation.isSuperUser}
 		<Tabs

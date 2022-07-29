@@ -38,7 +38,7 @@
 
 {#if isMounted}
 	<div class="bg-white shadow-ticket msn">
-		<h4 class="p30">Accounting Information</h4>
+		<h4 class="p-4">Accounting Information</h4>
 
 		<Tabs
 			sub

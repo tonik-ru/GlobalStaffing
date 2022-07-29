@@ -12,6 +12,7 @@
 	import { circOut } from 'svelte/easing';
 	import clone from 'just-clone';
 
+	export let forceInitialRun = false;
 	export let items: any = []; // text, value, onClick
 	export let required = false;
 	export let disabled = false;
@@ -246,6 +247,9 @@
 			if (selectedValue && prevValue == selectedValue) {
 				checked = true;
 				navBGSet(selectedValue);
+				if (forceInitialRun) {
+					dispatch('select');
+				}
 				return;
 			}
 			for (let item of items) {

@@ -88,6 +88,8 @@
     <Content Include="src\components\Payments\Estimates.svelte" />
     <Content Include="src\components\Payments\Pay.svelte" />
     <Content Include="src\components\Reports\Reports.svelte" />
+    <Content Include="src\components\Settings\AddressBook.svelte" />
+    <Content Include="src\components\Settings\AddressBook\Recipients.svelte" />
     <Content Include="src\components\Transactions\Transactions.svelte" />
     <Content Include="src\pages\accounts.svelte" />
     <Content Include="src\pages\index.svelte" />
@@ -654,6 +656,7 @@
     <Folder Include="src\components\Payments" />
     <Folder Include="src\components\Reports\" />
     <Folder Include="src\components\Settings" />
+    <Folder Include="src\components\Settings\AddressBook\" />
     <Folder Include="src\components\Settings\CustomerInfo" />
     <Folder Include="src\components\Settings\Gateway" />
     <Folder Include="src\components\Settings\Security" />

@@ -34,7 +34,7 @@
 </script>
 
 <div class="bg-white pb20 shadow-ticket msn">
-	<div class="row p30">
+	<div class="row p-4">
 		<div class="d-flex justify-content-between">
 			<div>
 				<h4 class="">Users</h4>
@@ -167,7 +167,7 @@
 
 	{#if $accountInformation.isMasterUser}
 		<div class="px-4">
-			<div class="db p30 mp10 borderRadius bg-lightgrey" style="max-width: 430px;">
+			<div class="db p-4 mp10 borderRadius bg-lightgrey" style="max-width: 430px;">
 				<h5 class="mb-3">Master User Settings</h5>
 				<p style="margin-bottom: 10px;">Change Master User to:</p>
 				<div class="set_u_mstr d-flex flex-row gap-1" style="max-width:400px;">
@@ -185,7 +185,7 @@
 
 	<!-- Pending Users -->
 	{#if $SettingsInterface.data.users && $SettingsInterface.data.users.invites.length}
-		<h5 class="p30">Pending User Invites</h5>
+		<h5 class="p-4">Pending User Invites</h5>
 		<DataGrid
 			mobileFlex={false}
 			mobileColumnsIndex="0,1"

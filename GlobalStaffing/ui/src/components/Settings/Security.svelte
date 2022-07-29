@@ -12,7 +12,7 @@
 </script>
 
 <div class="bg-white shadow-ticket msn">
-	<h4 class="p30">Security</h4>
+	<h4 class="p-4">Security</h4>
 
 	<Tabs
 		sub

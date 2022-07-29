@@ -10,7 +10,7 @@
             </div>
 
             <div class="switch_tabs">
-                <a class="switch_tab active" data-id="sw_ab" href="/Recipient"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Address Book") %></a>
+                <a class="switch_tab active" data-id="sw_ab" href="/Recipient">Recipients</a>
                 <a class="switch_tab" data-id="sw_customers" href="/Profile/Income"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Customers") %></a>
             </div>
         </div>

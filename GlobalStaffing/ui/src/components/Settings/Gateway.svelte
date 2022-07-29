@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import { onMount } from 'svelte';
 	import { Button, Tabs } from '../../services/elements';
 	import GatewayActivity from './Gateway/GatewayActivity.svelte';
@@ -7,7 +7,7 @@
 	import { Billing, SettingsInterface } from './services';
 
 	const coreSettings = new Billing();
-	export let activeComponent = 'Activity';
+	export let activeComponent: any = 'Activity';
 
 	onMount(async () => {
 		await coreSettings.getMerchantSettings();
@@ -16,7 +16,7 @@
 </script>
 
 <div class="bg-white shadow-ticket msn">
-	<h4 class="p30">Gateway</h4>
+	<h4 class="p-4">Gateway</h4>
 
 	<Tabs
 		sub

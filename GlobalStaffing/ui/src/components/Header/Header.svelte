@@ -16,6 +16,12 @@
 	let hamburgerActive = false;
 
 	let openWizard = false;
+	let startingType = 0;
+
+	const handleWizardOpen = (type) => {
+		startingType = type;
+		openWizard = true;
+	};
 
 	const headerInit = async () => {
 		$menus = await data.get('bbMenus');
@@ -87,6 +93,18 @@
 
 	$: pageTitle = document.title ? document.title.split('-')[0].trim() : '';
 
+	// passFunction TEMPORARY
+	let passFunction = '';
+	$: if (passFunction) {
+		if (passFunction == 'wizard-0') {
+			handleWizardOpen(0);
+		} else if (passFunction == 'wizard-1') {
+			handleWizardOpen(1);
+		}
+		hamburgerActive = false;
+		passFunction = '';
+	}
+
 	onDestroy(() => {
 		documentTitleUnsubscribe();
 	});
@@ -116,7 +134,7 @@
 						</Device>
 						<div class="container">
 							<div class="d-flex justify-content-start gap-2 p-r">
-								<Hamburger className="flex-shrink-0 align-self-center" bind:hamburgerActive menus={$menus} />
+								<Hamburger className="flex-shrink-0 align-self-center" bind:hamburgerActive menus={$menus} bind:passFunction />
 								<Device type="desktop">
 									<div class="bbMenu d-flex gap-4 p-r align-items-center">
 										<!-- MENUS-->
@@ -126,9 +144,9 @@
 											<a href="/transactions">Activity</a>
 										{/if}
 
-										{#if !isProduction || $accountInformation.uid == 14 || $accountInformation.uid == 15 || $accountInformation.uid == 37 || $accountInformation.uid == 167}
-											<span class="link" on:click={() => (openWizard = true)}>Wizard</span>
-										{/if}
+										<!-- {#if !isProduction || $accountInformation.uid == 14 || $accountInformation.uid == 15 || $accountInformation.uid == 37 || $accountInformation.uid == 167}
+											<span class="link" on:click={()=>handleWizardOpen(0)}>Wizard</span>
+										{/if} -->
 
 										{#if $menus['Pay Bills'] || $menus['Transfer Funds'] || $menus['Invoices'] || $menus['Withdraw To Bank'] || $menus['Send Wire Transfer']}
 											<span class="link" use:subMenu class:active={showSubMenu && subID == 'payments'} data-id="payments">Payments</span>
@@ -165,19 +183,29 @@
 												style="left:{subPositionLeft}px">
 												{#if subID == 'payments'}
 													{#if $menus['Pay Bills']}
-														<a href={$menus['Pay Bills']}>Pay</a>
+														<span class="link" on:click={() => handleWizardOpen(1)}>Pay Someone</span>
 													{/if}
 													{#if $menus['Transfer Funds']}
-														<a href={$menus['Transfer Funds']}>Transfer</a>
+														<span class="link" on:click={() => handleWizardOpen(0)}>Internal Transfer</span>
+													{/if}
+													{#if $menus['Send Wire Transfer']}
+														<span class="link" on:click={() => handleWizardOpen(1)}>Send Wire</span>
 													{/if}
 													{#if $menus['Invoices']}
 														<a href={$menus['Invoices']}>Invoices</a>
 													{/if}
+													<hr />
+													{#if $menus['Pay Bills']}
+														<a class="fs85 text-muted" href={$menus['Pay Bills']}>Pay (Legacy)</a>
+													{/if}
+													{#if $menus['Transfer Funds']}
+														<a class="fs85 text-muted" href={$menus['Transfer Funds']}>Transfer (Legacy)</a>
+													{/if}
 													{#if $menus['Withdraw To Bank']}
-														<a href={$menus['Withdraw To Bank']}>Withdraw to Bank</a>
+														<a class="fs85 text-muted" href={$menus['Withdraw To Bank']}>Withdraw (Legacy)</a>
 													{/if}
 													{#if $menus['Send Wire Transfer']}
-														<a href={$menus['Send Wire Transfer']}>Send Wire</a>
+														<a class="fs85 text-muted" href={$menus['Send Wire Transfer']}>Send Wire (Legacy)</a>
 													{/if}
 												{/if}
 
@@ -204,12 +232,14 @@
 																<a href={$menus['Reports']} class="pl0">Reports</a>
 															{/if}
 														</div>
-														<div class="col-6">
-															<Label text="Operation" />
-															{#if $menus['Cashflow']}
-																<a href={$menus['Cashflow']} class="pl0">Cashflow</a>
-															{/if}
-														</div>
+														{#if $menus['Cashflow']}
+															<div class="col-6">
+																<Label text="Operation" />
+																{#if $menus['Cashflow']}
+																	<a href={$menus['Cashflow']} class="pl0">Cashflow</a>
+																{/if}
+															</div>
+														{/if}
 													</div>
 												{/if}
 											</div>
@@ -238,7 +268,7 @@
 			<div class="p-r">
 				<div class="hdr_ham_title d-flex flex-row align-items-center gap-2 pt-3 ps-3">
 					<Boundary silent onError={console.error}>
-						<Hamburger className="flex-shrink-0 align-self-center z5" bind:hamburgerActive menus={$menus} />
+						<Hamburger className="flex-shrink-0 align-self-center z5" bind:hamburgerActive menus={$menus} bind:passFunction />
 					</Boundary>
 					<div class="pageName t-6 fs110">{pageTitle}</div>
 				</div>
@@ -249,12 +279,12 @@
 
 {#if openWizard}
 	<Boundary silent onError={console.error}>
-		<Wizard bind:open={openWizard} />
+		<Wizard bind:open={openWizard} bind:startingType />
 	</Boundary>
 {/if}
 
 {#if !isProduction && $device.mobile}
-	<span class="link p-f" style="bottom:0; right:0; z-index:100000; background:yellow;" on:click={() => (openWizard = true)}>Wizard</span>
+	<span class="link p-f" style="bottom:0; right:0; z-index:100000; background:yellow;" on:click={() => handleWizardOpen(0)}>Wizard</span>
 {/if}
 
 <svelte:window bind:scrollY />

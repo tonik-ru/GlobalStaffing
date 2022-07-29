@@ -47,6 +47,7 @@
 	import Device from '../helpers/Device.svelte';
 	import { src } from '../../services/utilities/general';
 	import { onDestroy, onMount, createEventDispatcher } from 'svelte';
+	import Tags from './Tags.svelte';
 
 	export let tabs = [],
 		sub: boolean = false,
@@ -55,6 +56,8 @@
 		preselect: boolean = true,
 		mobileTabStyle: string = 'normal', // styles are normal and accordion
 		activeComponent = null,
+		group: string = '',
+		url: string = '',
 		className = '';
 
 	let dispatch = createEventDispatcher();
@@ -65,15 +68,18 @@
 		if (tab.name) {
 			activeComponent = tab.name;
 		}
-		if (tab.url && mobileTabStyle != 'accordion') {
+		if (tab.url) {
+			// && mobileTabStyle != 'accordion'
 			// redirecting to the url
 			window.location.href = tab.url;
+		} else {
+			history.push(tab);
+			dispatch('select');
 		}
-		history.push(tab);
-		dispatch('select');
 	}
 
 	const toggleAccordionActive = (tab) => {
+		if (tab.url) return;
 		if (activeComponent == tab.name) {
 			activeComponent = ''; // toggling for accordion style
 		} else {
@@ -84,8 +90,9 @@
 
 	onMount(async () => {
 		if (preselect && !activeComponent) {
-			if (tabs.length && tabs[0].name) {
-				activeComponent = tabs[0].name;
+			let tabsWithComponents = tabs.filter((i) => i.name);
+			if (tabsWithComponents.length && tabsWithComponents[0].name) {
+				activeComponent = tabsWithComponents[0].name;
 			}
 		}
 	});
@@ -101,10 +108,12 @@
 		{#if tabs.length}
 			{#each tabs as tab}
 				{#if tab}
-					{#if tab.visibility == undefined || tab.visibility == true}
+					{#if tab.group && side}
+						<span class="bbTab_gn fs90 t-6 db mb-2">{tab.group}</span>
+					{:else if tab.visibility == undefined || tab.visibility == true}
 						<!-- <div class="bbTabs"> -->
 						<a
-							class="bbTab {activeComponent == tab.name ? 'active' : ''} {side ? 'h-primary' : ''}"
+							class="bbTab {!tab.url && activeComponent == tab.name ? 'active' : ''} {side ? 'h-primary' : ''}"
 							on:click|preventDefault={() => handleActiveTab(tab)}
 							class:disabled={tab.disabled}
 							href={side && tab.url ? tab.url : 'javascript:void(0)'}>
@@ -129,7 +138,7 @@
 				{#each tabs as tab}
 					{#if tab}
 						{#if tab.visibility == undefined || tab.visibility == true}
-							<div class="bbTabBox {activeComponent == tab.name ? 'active' : ''}">
+							<div class="bbTabBox {!tab.url && activeComponent == tab.name ? 'active' : ''}">
 								<a class="bbTabMobTitle msn" on:click|preventDefault={() => toggleAccordionActive(tab)} href={tab.url ? tab.url : '#'}>
 									{#if tab.icon}
 										<SvgIcon icon={tab.icon} className="svg-20" />
@@ -157,7 +166,7 @@
 					{#if tab}
 						{#if tab.visibility == undefined || tab.visibility == true}
 							<!-- <div class="bbTab_w"> -->
-							<a class="bbTab {activeComponent == tab.name ? 'active' : ''}" on:click|preventDefault={() => handleActiveTab(tab)} href={tab.url ? tab.url : '#'}>
+							<a class="bbTab {!tab.url && activeComponent == tab.name ? 'active' : ''}" on:click|preventDefault={() => handleActiveTab(tab)} href={tab.url ? tab.url : '#'}>
 								{#if tab.icon}
 									<SvgIcon icon={tab.icon} className="svg-20" style="padding-bottom: 1px;" iconAlign={tab.iconAlign ? tab.iconAlign : ''} />
 								{/if}
@@ -331,17 +340,12 @@
 		margin-top: -8px;
 	}
 
-	/* .bbTabs.sub { background: #F4F4F7; }
-  .bbTabs.sub .bbTab { color:var(--text-color) !important; }
-  .bbTabs.sub .bbTab.active { color:var(--text-color) !important; } */
-
-	/* .h-primary:hover, .h-primary.active {
-    background: #1c60d6 !important;
-    color: white !important;
-  } */
-
 	.bbTabs.side > a.active:after {
 		border-left-color: var(--bg-primary);
+	}
+
+	.bbTab_gn:not(:first-of-type) {
+		margin-top: 15px;
 	}
 
 	/* ACCORDION style */

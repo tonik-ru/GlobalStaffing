@@ -7,6 +7,7 @@
 	import Users from './Users.svelte';
 	import Billing from './Billing.svelte';
 	import Gateway from './Gateway.svelte';
+	import AddressBook from './AddressBook.svelte';
 	import { device } from '../../services/utilities/general';
 	import Storage from '../../services/utilities/storage';
 	import { menus } from '../../services/utilities/stores';
@@ -19,7 +20,7 @@
 	const data = new Data();
 	const storage = new Storage();
 
-	let activeComponent = '';
+	let activeComponent: any = '';
 	let subDesktopActiveComponent = '';
 	let subNonDesktopActiveComponent = '';
 	let mounted = false;
@@ -73,6 +74,7 @@
 				side
 				mobileTabStyle="accordion"
 				tabs={[
+					{ group: 'Account Settings' },
 					{ title: 'Security', name: 'Security', icon: 'shield' },
 					// {name: 'Users', icon: 'payees', url: '/Users'},
 					//   {title: 'Customer Information', name: 'CustomerInfo', icon: 'customer', visibility: $accountInformation.isSuperUser },
@@ -80,7 +82,13 @@
 					{ title: 'Notifications', name: 'Notifications', icon: 'commenting-o' },
 					// {name: 'Gas Account', icon: 'invest', url: '/Billing'},
 					{ title: 'Gas Account', name: 'Billing', icon: 'invest' },
+					{ group: 'Address Book' },
+					{ title: 'Recipients', url: '/recipient', visibility: $menus && $menus['Recipients'] != undefined, icon: 'payees' },
+					{ title: 'Destinations', url: '/Profile/Vendor', visibility: $menus && $menus['Pay Bills'] != undefined, icon: 'arrow-point-right' },
+					// { title: 'Address Book', name: 'AddressBook', icon: 'shield' },
+					{ group: 'Accounting' },
 					{ title: 'QuickBooks', name: 'QuickBooks', icon: 'table' },
+					{ group: 'Advanced' },
 					{
 						title: 'Processing Gateway',
 						name: 'Gateway',
@@ -103,6 +111,11 @@
 					{#if activeComponent == 'Notifications'}
 						<Notification />
 					{/if}
+
+					{#if activeComponent == 'AddressBook'}
+						<AddressBook />
+					{/if}
+
 					{#if activeComponent == 'Billing'}
 						<Billing permissions={$menus} bind:activeComponent={subNonDesktopActiveComponent} />
 					{/if}
@@ -131,6 +144,11 @@
 					{#if activeComponent == 'Notifications'}
 						<Notification />
 					{/if}
+
+					{#if activeComponent == 'AddressBook'}
+						<AddressBook />
+					{/if}
+
 					{#if activeComponent == 'Billing'}
 						<Billing permissions={$menus} bind:activeComponent={subDesktopActiveComponent} />
 					{/if}
