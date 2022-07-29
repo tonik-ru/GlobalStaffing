@@ -24,7 +24,7 @@
                 <div class="switch_tabs">
                     <a class="switch_tab" data-id="sw_Account" data-switchrun="search(1)">Wallets</a>
                     <% If HttpContext.Current.Request.Url.Host.ToLower().IndexOf("globaltest") > -1 %>
-                        <a class="switch_tab" data-id="sw_Wallet" data-switchrun="search(4)">Wallets</a>
+                        <a class="switch_tab" data-id="sw_Wallet" data-switchrun="search(4)">Wallet Addresses</a>
                         <a class="switch_tab" data-id="sw_App" data-switchrun="search(2)">Apps</a>
                         <a class="switch_tab" data-id="sw_Debit" data-switchrun="search(5)">Debit Cards</a>
                         <a class="switch_tab" data-id="sw_Bank" data-switchrun="search(3)">Banks</a>
@@ -121,7 +121,7 @@
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn p0">
 <%--                                <h2>Accounts</h2>--%>
-                                <a href="javascript:void(0)" id="butAddNewAccountW" onclick="addAccount();" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Account") %>" class="btn btn-primary btn-w2 btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="/ui/public/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Account") %></span></a>
+                                <%--<a href="javascript:void(0)" id="butAddNewAccountW" onclick="addAccount();" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Account") %>" class="btn btn-primary btn-w2 btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="/ui/public/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Account") %></span></a>--%>
                             </div>
                             <div class="recSearchWrp mt-4" id="noAccountsSrchMsg" runat="server" visible="true">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/ui/public/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/ui/public/content/icons/icons.svg#icon-search-find"></use></svg></span>
@@ -129,12 +129,12 @@
                             </div>
                             <div id="divResultAccounts" class="trans_results wSearch"></div>
 
-                            <div class="missingDataMessage mis_payee" id="noAccountsMsg" runat="server" visible="false">
+                            <%--<div class="missingDataMessage mis_payee" id="noAccountsMsg" runat="server" visible="false">
                                 <img src="/ui/public/content/images/modules/missingPayees@2x.png" width="105" alt="Missing Payees" />
                                 <span class="messageTitle"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Your First Account") %>.</span>
                                 <span class="messageText"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "addAccountInfo") %></span>
                                 <a href="javascript:void(0)" id="butAddNewAccountW" onclick="addAccount();" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Account") %>" class="btn btn-primary btn-w2 btn-glow round btn-lg AlignCenter"><svg class='icon-add-plus'><use xlink:href='/ui/public/content/icons/icons.svg#icon-add-plus'</use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Account") %></a>
-                            </div>
+                            </div>--%>
 
                         </div>
                     </div>
@@ -179,9 +179,9 @@
                 if (oBtn) {
                     oBtn.parentNode.removeChild(oBtn);
                 }
-                actionBtn = document.getElementById("butAddNewAccountW").cloneNode(true);
-                ttl.appendChild(actionBtn);
-                ttl.querySelector("h2").textContent = langdict.gl_ManageAccounts;
+                //actionBtn = document.getElementById("butAddNewAccountW").cloneNode(true);
+                //ttl.appendChild(actionBtn);
+                ttl.querySelector("h2").textContent = "Manage Wallets";
             } else if (type == 2) {
                 let oBtn = x0(".content_title a");
                 let ttl = x0(".content_title");
@@ -206,8 +206,8 @@
                 if (oBtn) {
                     oBtn.parentNode.removeChild(oBtn);
                 }
-                actionBtn = document.getElementById("butAddNewWallet").cloneNode(true);
-                ttl.appendChild(actionBtn);
+                //actionBtn = document.getElementById("butAddNewWallet").cloneNode(true);
+                //ttl.appendChild(actionBtn);
                 ttl.querySelector("h2").textContent = langdict.gl_ManageWallets;
             } else if (type == 5) {
                 let oBtn = x0(".content_title a");

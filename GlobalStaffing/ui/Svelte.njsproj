@@ -60,6 +60,7 @@
     <Content Include="public\content\icons\support.svg" />
     <Content Include="public\content\icons\tag.svg" />
     <Content Include="public\content\icons\user-add.svg" />
+    <Content Include="public\css\tiny-date-picker.min.css" />
     <Content Include="rollup.config.iconsViewer.js" />
     <Content Include="src\components\Dashboard\Accounts_.svelte" />
     <Content Include="src\components\Dashboard\MiningMachines.svelte" />

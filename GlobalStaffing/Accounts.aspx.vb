@@ -14,7 +14,7 @@ Public Class Accounts
 
             ' if no accounts
             If SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Count = 0 Then
-                noAccountsMsg.Visible = True
+                'noAccountsMsg.Visible = True
                 noAccountsSrchMsg.Visible = False
             End If
 

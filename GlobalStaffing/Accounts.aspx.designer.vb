@@ -12,7 +12,7 @@ Option Explicit On
 
 
 Partial Public Class Accounts
-    
+
     '''<summary>
     '''hEarnInterestTerms control.
     '''</summary>
@@ -21,7 +21,7 @@ Partial Public Class Accounts
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents hEarnInterestTerms As Global.System.Web.UI.WebControls.HiddenField
-    
+
     '''<summary>
     '''updTransaction control.
     '''</summary>
@@ -30,7 +30,7 @@ Partial Public Class Accounts
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents updTransaction As Global.System.Web.UI.UpdatePanel
-    
+
     '''<summary>
     '''hTabActive control.
     '''</summary>
@@ -39,7 +39,7 @@ Partial Public Class Accounts
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents hTabActive As Global.System.Web.UI.WebControls.HiddenField
-    
+
     '''<summary>
     '''noBanksSrchMsg control.
     '''</summary>
@@ -48,7 +48,7 @@ Partial Public Class Accounts
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents noBanksSrchMsg As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-    
+
     '''<summary>
     '''noBanksMsg control.
     '''</summary>
@@ -57,7 +57,7 @@ Partial Public Class Accounts
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents noBanksMsg As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-    
+
     '''<summary>
     '''noWalletsSrchMsg control.
     '''</summary>
@@ -66,7 +66,7 @@ Partial Public Class Accounts
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents noWalletsSrchMsg As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-    
+
     '''<summary>
     '''noWalletsMsg control.
     '''</summary>
@@ -75,7 +75,7 @@ Partial Public Class Accounts
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents noWalletsMsg As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-    
+
     '''<summary>
     '''noAppsSrchMsg control.
     '''</summary>
@@ -84,7 +84,7 @@ Partial Public Class Accounts
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents noAppsSrchMsg As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-    
+
     '''<summary>
     '''noAppsMsg control.
     '''</summary>
@@ -93,7 +93,7 @@ Partial Public Class Accounts
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents noAppsMsg As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-    
+
     '''<summary>
     '''noDebitSrchMsg control.
     '''</summary>
@@ -102,7 +102,7 @@ Partial Public Class Accounts
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents noDebitSrchMsg As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-    
+
     '''<summary>
     '''noDebitMsg control.
     '''</summary>
@@ -111,7 +111,7 @@ Partial Public Class Accounts
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents noDebitMsg As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-    
+
     '''<summary>
     '''noAccountsSrchMsg control.
     '''</summary>
@@ -120,13 +120,4 @@ Partial Public Class Accounts
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents noAccountsSrchMsg As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-    
-    '''<summary>
-    '''noAccountsMsg control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents noAccountsMsg As Global.System.Web.UI.HtmlControls.HtmlGenericControl
 End Class
