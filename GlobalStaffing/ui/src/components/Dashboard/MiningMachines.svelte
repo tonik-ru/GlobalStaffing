@@ -58,7 +58,9 @@
 {#if isMounted}
 	<div class="d_mm_overview d-flex flex-column mt-4">
 		<span class="db t-6 mb-1 dt w100 lh-1">Mining Machines</span>
-		<span class="db text-muted t-6 mb-3 lh-1 fs90">Pending Payout: {FormatString.Currency(pendingBalanceFiat)} ({FormatString.Currency(pendingBalance, nftCoinCode)})</span>
+		{#if pendingBalanceFiat}
+			<span class="db text-muted t-6 mb-3 lh-1 fs90">Pending Payout: {FormatString.Currency(pendingBalanceFiat)} ({FormatString.Currency(pendingBalance, nftCoinCode)})</span>
+		{/if}
 		{#if NFTStorage}
 			<div class="d-flex flex-row gap-1 align-items-center bg-white shadow-ticket br-100 p-1 c-p h-default" on:click={handleDetails}>
 				<span
@@ -72,13 +74,13 @@
 				<span class="t-6 ms-1">
 					<span class="db lh-sm">
 						{#if machinesStatus == 1}
-							Machines running
+							Machine{machinesArray.length > 1 ? 's' : ''} running
 						{:else if machinesStatus == 2}
-							Machines running partially
+							Machine{machinesArray.length > 1 ? 's' : ''} running partially
 						{:else if machinesStatus == 3}
-							Machines running - interruption detected
+							Machine{machinesArray.length > 1 ? 's' : ''} running - interruption detected
 						{:else if machinesStatus == 4}
-							One or more machines not running
+							{machinesArray.length > 1 ? 'One or more machines' : 'Machine'} not running
 						{/if}
 					</span>
 					<span class="db lh-1 fs80 text-muted">Active Machines: {activeMachines}</span>

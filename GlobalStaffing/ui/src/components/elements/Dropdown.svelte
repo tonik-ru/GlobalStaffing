@@ -534,6 +534,7 @@
 
 		hoverItem = undefined;
 		document.addEventListener('click', documentClick, true);
+		document.addEventListener('mousedown', clickOutsideComponent, true);
 		document.addEventListener('keydown', documentKeydown, true);
 		document.addEventListener('mousedown', scrollBarClick, true);
 
@@ -553,6 +554,7 @@
 		}
 		if (firstOpen) {
 			document.removeEventListener('click', documentClick, true);
+			document.removeEventListener('mousedown', clickOutsideComponent, true);
 			document.removeEventListener('keydown', documentKeydown, true);
 			document.removeEventListener('mousedown', scrollBarClick, true);
 		}
@@ -561,6 +563,14 @@
 	const scrollBarClick = (event) => {
 		if (event.target.classList.contains('scrollbar-thumb')) {
 			scrollBarClicked = true;
+		}
+	};
+
+	const clickOutsideComponent = (event) => {
+		if (!event) return;
+		let t = event.target;
+		if (t && ref && t != ref && t.id != id && !event.target.closest('#' + id)) {
+			open = false;
 		}
 	};
 

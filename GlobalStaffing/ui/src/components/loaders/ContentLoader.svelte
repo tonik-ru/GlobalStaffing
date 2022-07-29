@@ -2,7 +2,7 @@
 	function uid() {
 		return Math.random().toString(36).substring(2);
 	}
-
+	let randomN = Math.floor(Math.random() * 10000);
 	export let preserveAspectRatio = 'xMidYMid meet',
 		secondaryColor = 'var(--loader-primary)',
 		primaryColor = 'var(--loader-secondary)',
@@ -13,7 +13,7 @@
 		height = '150',
 		width = '100%',
 		speed = 2,
-		uniqueKey;
+		uniqueKey = randomN;
 
 	$: idClip = uniqueKey ? `${uniqueKey}-idClip` : uid();
 	$: idGradient = uniqueKey ? `${uniqueKey}-idGradient` : uid();

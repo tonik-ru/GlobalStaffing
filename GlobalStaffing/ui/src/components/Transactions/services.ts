@@ -32,6 +32,7 @@ const TransactionsMethods = {
         accountID: '',
         accountType: 1,
         activeComponent: 'Debit',
+        resultsLoading : false
     },
     data: {
         hasAid: false,
@@ -293,11 +294,13 @@ export class Transactions {
             sendObj['qboSyncStatus'] = _TransactionsInterface.ui.cboQBStatus;
         }
 
+        _TransactionsInterface.ui.resultsLoading = true;
+
         updateStore.store = TransactionsInterface;
         updateStore.value = _TransactionsInterface;
         updateStore.update();
 
-        const response = await fetch.POSTJSON('GetTransactions', sendObj);
+        const response = await fetch.POSTJSONSILENT('GetTransactions', sendObj);
         if (response.ok) {
             const data = await response.json();
             const pendingRefund = data && data.pendingRefund || 0;
@@ -360,6 +363,7 @@ export class Transactions {
         } else if (type === 3) {
             _TransactionsInterface.data.quickBooks.searched = true;
         }
+        _TransactionsInterface.ui.resultsLoading = false
         updateStore.store = TransactionsInterface;
         updateStore.value = _TransactionsInterface;
         updateStore.update();

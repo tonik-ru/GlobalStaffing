@@ -7,7 +7,7 @@
 </script>
 
 <div class="cLoad dt w100">
-	<ContentLoader uniqueKey={2} {width} {height} primaryColor="var(--loader-primary)" secondaryColor="var(--loader-secondary)">
+	<ContentLoader {width} {height} primaryColor="var(--loader-primary)" secondaryColor="var(--loader-secondary)">
 		<rect x="0" y="15" rx="3" ry="3" width="30%" height="10" />
 		<rect x="0" y="35" rx="3" ry="3" width="100%" height="50" />
 		<rect x="0" y="95" rx="3" ry="3" width="100%" height="50" />

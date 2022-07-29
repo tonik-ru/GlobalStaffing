@@ -70,6 +70,7 @@
 	/* End element options */
 
 	let isMounted = false;
+	let refParent = undefined;
 	let ref = undefined;
 	let refIcon = undefined;
 	let acRef = undefined;
@@ -640,6 +641,15 @@
 			scrollBar = undefined;
 		}
 	};
+
+	const clickOutsideComponent = (event) => {
+		if (!event) return;
+		let t = event.target;
+		if (t && ref && t != refParent && t.id != 'bbI' + id && !event.target.closest('#bbI' + id)) {
+			acOpen = false;
+		}
+	};
+
 	/* document event to detect clicks outside element, will close context menu */
 	const documentClick = (event) => {
 		try {
@@ -676,9 +686,11 @@
 	};
 	$: if (acOpen) {
 		document.addEventListener('click', documentClick, true);
+		document.addEventListener('mousedown', clickOutsideComponent, true);
 		document.addEventListener('mousedown', scrollBarClick, true);
 	} else {
 		document.removeEventListener('click', documentClick, true);
+		document.removeEventListener('mousedown', clickOutsideComponent, true);
 		document.removeEventListener('mousedown', scrollBarClick, true);
 	}
 
@@ -704,7 +716,7 @@
 	};
 </script>
 
-<div class="bbInput w100 {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length > 0} style={parentStyle}>
+<div id={'bbI' + id} bind:this={refParent} class="bbInput w100 {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length > 0} style={parentStyle}>
 	{#if label != ''}
 		<Label text={label} />
 	{/if}

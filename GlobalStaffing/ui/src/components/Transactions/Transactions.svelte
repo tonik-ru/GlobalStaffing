@@ -6,13 +6,14 @@
 	import _ from '../../services/utilities/languages';
 	import { accountInformation, accountsIncludingSub } from '../../services/utilities/stores';
 	import { getAccounts } from '../Dashboard/services';
+	import { Transactions, TransactionsInterface, eApproveStatus } from './services';
 	import CheckboxBasic from '../elements/CheckboxBasic.svelte';
 	import Dropdown from '../elements/Dropdown.svelte';
 	import Progress from '../elements/Progress.svelte';
 	import Tabs from '../elements/Tabs.svelte';
 	import VirtualList from '../elements/VirtualList.svelte';
 	import Device from '../helpers/Device.svelte';
-	import { Transactions, TransactionsInterface, eApproveStatus } from './services';
+	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 
 	const core = new Transactions();
 
@@ -23,9 +24,11 @@
 		await core.initData();
 		isMounted = true;
 
-		if (location.search) {
-			await core.search(2);
-		}
+		setTimeout(async () => {
+			if (location.search) {
+				await core.search(2);
+			}
+		}, 300);
 	});
 
 	const eTransactionType = {
@@ -60,45 +63,43 @@
 	}
 </script>
 
-{#if isMounted}
-	<Boundary onError={console.error}>
-		<div class="w100">
-			<div class="container">
-				<div class="d-flex align-items-center my-3">
-					<Device type="desktop">
-						<h2>{_.GetLabel('Transactions')}</h2>
-					</Device>
-					<div class={$device.desktop ? 'ms-3' : 'w100'}>
-						<!-- for multicoin accounts take the parent name and pass first subaccount's wallet address as value, server will merge transactions for a whole multicoin account and show all transactions for all the coins -->
-						<Dropdown
-							search
-							forceDefault={[{ displayNameShort: 'All Wallets', id: 'all' }]}
-							items={$accountsIncludingSub.filter(
-								(a) => ((a.isTransferAllowed || a.isPaymentAllowed || a.type == 6 || a.type == 4) && !a.isCreditAccount && !a.multiCoin) || a.subAccount
-							)}
-							itemsConstructor="text:displayNameShort,value:id,value2:address,value3:type"
-							bind:selectedValue={$TransactionsInterface.ui.accountID}
-							bind:selectedValue2={$TransactionsInterface.ui.walletAddress}
-							bind:selectedValue3={$TransactionsInterface.ui.accountType} />
-					</div>
-				</div>
-				<div class="switch_tabs w100">
-					{#if !$TransactionsInterface.data.hasAid}
-						<Tabs
-							sub
-							full={false}
-							tabs={[
-								{ name: 'Debit', title: _.GetLabel('Credit/Debits'), icon: 'shield' },
-								{ name: 'Schedule', title: _.GetLabel('Scheduled'), icon: 'payees' },
-								{ name: 'Quickbooks', title: _.GetLabel('Quickbooks'), icon: 'payees', visibility: $accountInformation.accountingToken },
-							]}
-							bind:activeComponent={$TransactionsInterface.ui.activeComponent} />
-					{:else}
-						<Tabs sub tabs={[{ name: 'Transactions', title: 'Transactions', icon: 'shield' }]} bind:activeComponent={$TransactionsInterface.ui.activeComponent} />
-					{/if}
+<Boundary onError={console.error}>
+	<div class="w100">
+		<div class="container">
+			<div class="d-flex align-items-center my-3">
+				<Device type="desktop">
+					<h2>{_.GetLabel('Transactions')}</h2>
+				</Device>
+				<div class={$device.desktop ? 'ms-3' : 'w100'}>
+					<!-- for multicoin accounts take the parent name and pass first subaccount's wallet address as value, server will merge transactions for a whole multicoin account and show all transactions for all the coins -->
+					<Dropdown
+						search
+						forceDefault={[{ displayNameShort: 'All Wallets', id: 'all' }]}
+						items={$accountsIncludingSub.filter((a) => ((a.isTransferAllowed || a.isPaymentAllowed || a.type == 6 || a.type == 4) && !a.isCreditAccount && !a.multiCoin) || a.subAccount)}
+						itemsConstructor="text:displayNameShort,value:id,value2:address,value3:type"
+						bind:selectedValue={$TransactionsInterface.ui.accountID}
+						bind:selectedValue2={$TransactionsInterface.ui.walletAddress}
+						bind:selectedValue3={$TransactionsInterface.ui.accountType} />
 				</div>
 			</div>
-			<div class="container page_main clearfix">
+			<div class="switch_tabs w100">
+				{#if !$TransactionsInterface.data.hasAid}
+					<Tabs
+						sub
+						full={false}
+						tabs={[
+							{ name: 'Debit', title: _.GetLabel('Credit/Debits'), icon: 'shield' },
+							{ name: 'Schedule', title: _.GetLabel('Scheduled'), icon: 'payees' },
+							{ name: 'Quickbooks', title: _.GetLabel('Quickbooks'), icon: 'payees', visibility: $accountInformation.accountingToken },
+						]}
+						bind:activeComponent={$TransactionsInterface.ui.activeComponent} />
+				{:else}
+					<Tabs sub tabs={[{ name: 'Transactions', title: 'Transactions', icon: 'shield' }]} bind:activeComponent={$TransactionsInterface.ui.activeComponent} />
+				{/if}
+			</div>
+		</div>
+		<div class="container page_main clearfix">
+			{#if isMounted}
 				<div class="switch_tabs_component">
 					<div class="switch_tabs_content">
 						<div id="sw_schedule" class="switch_tab_box {$TransactionsInterface.ui.activeComponent === 'Schedule' ? 'active' : ''}">
@@ -125,12 +126,15 @@
 								</div>
 							</div>
 							<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => core.search(1)} />
-							{#if $TransactionsInterface.data.scheduled.transactions.length === 0}
-								{#if $TransactionsInterface.data.scheduled.searched}
-									<h6 class="w100 db text-center mt-3">{_.GetLabel('No records were found')}</h6>
-								{/if}
-							{:else}
-								<div id="divResultScheduled" class="trans_results">
+
+							<div id="divResultScheduled" class="trans_results">
+								{#if $TransactionsInterface.ui.resultsLoading}
+									<ActivityLoader />
+								{:else if $TransactionsInterface.data.scheduled.transactions.length === 0}
+									{#if $TransactionsInterface.data.scheduled.searched}
+										<h6 class="w100 db text-center mt-3">{_.GetLabel('No records were found')}</h6>
+									{/if}
+								{:else}
 									<div class="trans_resultsHead">
 										<div class="trans_resLine left">
 											<span>
@@ -182,8 +186,8 @@
 											</div>
 										{/each}
 									</DataGrid>
-								</div>
-							{/if}
+								{/if}
+							</div>
 						</div>
 						<div id="sw_debit" class="switch_tab_box {$TransactionsInterface.ui.activeComponent === 'Debit' ? 'active' : ''}">
 							<div class="row tight scheduleBoxWrp">
@@ -292,12 +296,14 @@
 							{/if}
 							<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => core.search(2)} />
 
-							{#if $TransactionsInterface.data.debit.transactions.length === 0}
-								{#if $TransactionsInterface.data.debit.searched}
-									<h6 class="w100 db text-center mt-3">{_.GetLabel('No records were found')}</h6>
-								{/if}
-							{:else}
-								<div id="divResultDebit" class="trans_results mb-5">
+							<div id="divResultDebit" class="trans_results mb-5">
+								{#if $TransactionsInterface.ui.resultsLoading}
+									<ActivityLoader />
+								{:else if $TransactionsInterface.data.debit.transactions.length === 0}
+									{#if $TransactionsInterface.data.debit.searched}
+										<h6 class="w100 db text-center mt-3">{_.GetLabel('No records were found')}</h6>
+									{/if}
+								{:else}
 									<div class="trans_resultsHead">
 										<div class="trans_resLine left">
 											<span>
@@ -425,8 +431,8 @@
 											</div>
 										{/each}
 									</DataGrid>
-								</div>
-							{/if}
+								{/if}
+							</div>
 						</div>
 						<div id="sw_quickbooks" class="switch_tab_box {$TransactionsInterface.ui.activeComponent === 'Quickbooks' ? 'active' : ''}">
 							<div class="row tight scheduleBoxWrp">
@@ -445,8 +451,11 @@
 								</div>
 							</div>
 							<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => core.search(3)} />
+
 							<div id="divResultQuickBooks" class="trans_results">
-								{#if $TransactionsInterface.data.quickBooks.transactions.length === 0}
+								{#if $TransactionsInterface.ui.resultsLoading}
+									<ActivityLoader />
+								{:else if $TransactionsInterface.data.quickBooks.transactions.length === 0}
 									{#if $TransactionsInterface.data.quickBooks.searched}
 										<h6 class="w100 db text-center mt-3">{_.GetLabel('No records were found')}</h6>
 									{/if}
@@ -557,12 +566,14 @@
 						</div>
 					</div>
 				</div>
-			</div>
+			{:else}
+				<ActivityLoader />
+			{/if}
 		</div>
-		<ModalHandler title="Edit Note" type="Modal" on:submit={() => core.saveTransaction()} on:close={() => core.closeModal()} bind:open={$TransactionsInterface.modal.open} actionText="Confirm">
-			<div class="px-4">
-				<Input type="text" label="Note" bind:value={$TransactionsInterface.modal.notes} />
-			</div>
-		</ModalHandler>
-	</Boundary>
-{/if}
+	</div>
+	<ModalHandler title="Edit Note" type="Modal" on:submit={() => core.saveTransaction()} on:close={() => core.closeModal()} bind:open={$TransactionsInterface.modal.open} actionText="Confirm">
+		<div class="px-4">
+			<Input type="text" label="Note" bind:value={$TransactionsInterface.modal.notes} />
+		</div>
+	</ModalHandler>
+</Boundary>
