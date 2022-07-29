@@ -5,7 +5,7 @@
 	import { userLogoff, switchUser } from '../Login/services';
 	import { accountInformation } from '../../services/utilities/stores';
 	import { FormatString } from '../../services/utilities/format';
-	import { onMount } from 'svelte';
+	import { onMount, onDestroy } from 'svelte';
 	import { userInformation } from './services';
 	import Storage from '../../services/utilities/storage';
 	import { isProduction } from '../../services/utilities/general';
@@ -40,6 +40,16 @@
 		userClipboard = await userInformation();
 	});
 
+	const handleClose = () => {
+		hamburgerActive = false;
+		active = false;
+		if (body) body.classList.remove('ham');
+	};
+
+	onDestroy(async () => {
+		handleClose();
+	});
+
 	const gotoBilling = () => {
 		storage.setCookie('settingsActiveTab', 'Users', 0.5);
 		location.replace('/settings');
@@ -61,7 +71,7 @@
 </div>
 
 {#if hamburgerActive && active && modalComponent && menus}
-	<svelte:component this={modalComponent} bind:open={active} width="700" kind="crystal" message singleAction on:close={() => (hamburgerActive = false)}>
+	<svelte:component this={modalComponent} bind:open={active} width="700" kind="crystal" message singleAction on:close={handleClose}>
 		<div class="ns">
 			<Device type="mobile">
 				<div class="mt-3 mb-4 d-flex justify-content-between align-items-center bg-lightgrey b-r p-3 gap-2 flex-row">
