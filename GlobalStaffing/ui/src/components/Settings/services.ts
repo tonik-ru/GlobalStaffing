@@ -327,17 +327,17 @@ export class UserSettings {
 		_updateStore(_SettingsInterface);
 	};
 
-	saveUser = async (modalName) => {
+	saveUser = async (modalName, userData?) => {
 		const _SettingsInterface = get(SettingsInterface);
 
 		if (modalName == 'EditUserModal' || modalName == 'inviteUserModal') {
-			_SettingsInterface.data.userData.status = modalName == 'EditUserModal' ? 3 : 2;
-			if (modalName == 'inviteUserModal') _SettingsInterface.data.userData.id = -1;
+			let _userData = _SettingsInterface.data.userData || userData;
+			let _userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
 
-			let userData = _SettingsInterface.data.userData;
-			let userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
+			_userData.status = modalName == 'EditUserModal' ? 3 : 2;
+			if (modalName == 'inviteUserModal') _userData.id = -1;
 
-			const response = await fetch.POSTJSON('SaveUser', { user: userData, authentication: userAuth });
+			const response = await fetch.POSTJSON('SaveUser', { user: _userData, authentication: _userAuth });
 			if (response.ok) {
 				let res = await response.json();
 
