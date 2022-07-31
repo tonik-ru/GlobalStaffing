@@ -987,10 +987,6 @@
 </svelte:head>
 
 <style>
-	/* overriding padding value only for .gs_cmw class */
-	/* .gs_cmw {
-		padding: 14px 0 !important;
-	} */
 	.gs_cmw.search {
 		padding-top: 0px;
 	}

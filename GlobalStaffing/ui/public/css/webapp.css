@@ -987,7 +987,7 @@ div:not([id^=bbaSvelte]) .gsContextMenu:not(.active):before {background: url("/u
 .gsContextMenu[data-customicon]:after {display:none !important;}
 .gsContextMenu:after { content: ""; width: 40px; height: 40px;  background-size: 12px 12px; position: absolute; top: 0px; left: 0; display: none; }
 .gsContextMenu.active {background-color:var(--menu-button-bg-hover); z-index:11;}
-.gs_cmw, .gs_sub_cmw {display:none; position:absolute; z-index:99; padding:15px 0; right:100%; top:0; width:300px; border-radius:5px; box-shadow:0 5px 36px rgba(7, 17, 51, 0.18); background:var(--input-bg); overflow:visible !important; }
+.gs_cmw, .gs_sub_cmw {display:none; position:absolute; z-index:99; padding:14px 0; right:100%; top:0; width:300px; border-radius:5px; box-shadow:0 5px 36px rgba(7, 17, 51, 0.18); background:var(--input-bg); overflow:visible !important; }
 .gs_cmw[data-scrollbar] { position:absolute; display:none;}
 .gs_cmw.wScroll { padding: 0; }
 .gs_cmw.wScroll .scroll-content { padding:15px 0; background-color: #fbfbfb;}
