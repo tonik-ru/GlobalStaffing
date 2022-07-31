@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Button, SvgIcon, Table, Context, ModalHandler, Input, Dropdown, DataGrid } from '../../services/elements';
+	import { Button, SvgIcon, Table, Context, ModalHandler, Input, Dropdown, DataGrid, Checkbox } from '../../services/elements';
 	import EditUserModal from './UserModals/EditUserModal.svelte';
 	import RestrictPayeesModal from './UserModals/RestrictPayeesModal.svelte';
 	import PasswordChangeModal from './UserModals/PasswordChangeModal.svelte';
@@ -31,6 +31,11 @@
 			usersWithoutLogged = $SettingsInterface.data.users.users.filter((user) => user.id != $accountInformation.uid);
 		}
 	});
+
+	const resettingEditState = async () => {
+		$SettingsInterface.states.inlineEditUser = null;
+		await userSettings.getUsers();
+	};
 </script>
 
 <div class="bg-white pb20 shadow-ticket msn">
@@ -68,40 +73,59 @@
 					<div class="g-c pl25">{user.username}</div>
 					<div class="g-c">{user.firstName}</div>
 					<div class="g-c">{user.lastName}</div>
-					<div class="g-c p0 text-center align-vm "><SvgIcon size="xxxxxs" icon={user.allowTransfer ? 'checkmark-round' : ''} /></div>
-					<div class="g-c p0 text-center align-vm "><SvgIcon size="xxxxxs" icon={user.allowProfiles ? 'checkmark-round' : ''} /></div>
-					<div class="g-c p0 text-center align-vm "><SvgIcon size="xxxxxs" icon={user.allowRecipient ? 'checkmark-round' : ''} /></div>
-					<div class="g-c p0 text-center align-vm "><SvgIcon size="xxxxxs" icon={user.allowInvoices ? 'checkmark-round' : ''} /></div>
-					<div class="g-c p0 text-center align-vm "><SvgIcon size="xxxxxs" icon={user.allowUsers ? 'checkmark-round' : ''} /></div>
-					<div class="g-c p0 text-center align-vm "><SvgIcon size="xxxxxs" icon={user.allowDepositSchedule ? 'checkmark-round' : ''} /></div>
+					<div class="g-c p0 text-center align-vm ">
+						<Checkbox on:checked={() => ($SettingsInterface.states.inlineEditUser = user)} bind:checked={user.allowTransfer} className="ms-3" />
+					</div>
+					<div class="g-c p0 text-center align-vm ">
+						<Checkbox on:checked={() => ($SettingsInterface.states.inlineEditUser = user)} bind:checked={user.allowProfiles} className="ms-3" />
+					</div>
+					<div class="g-c p0 text-center align-vm ">
+						<Checkbox on:checked={() => ($SettingsInterface.states.inlineEditUser = user)} bind:checked={user.allowRecipient} className="ms-3" />
+					</div>
+					<div class="g-c p0 text-center align-vm ">
+						<Checkbox on:checked={() => ($SettingsInterface.states.inlineEditUser = user)} bind:checked={user.allowInvoices} className="ms-3" />
+					</div>
+					<div class="g-c p0 text-center align-vm ">
+						<Checkbox on:checked={() => ($SettingsInterface.states.inlineEditUser = user)} bind:checked={user.allowUsers} className="ms-3" />
+					</div>
+					<div class="g-c p0 text-center align-vm ">
+						<Checkbox on:checked={() => ($SettingsInterface.states.inlineEditUser = user)} bind:checked={user.allowDepositSchedule} className="ms-3" />
+					</div>
 
 					<div class="g-c action">
-						<Context
-							items={[
-								{ text: 'Edit', onClick: () => userSettings.openUser(2, user) },
-								{
-									text: 'Restrict Payees',
-									onClick: () => userSettings.getUserProfiles(user),
-								},
-								{
-									text: 'Change Password',
-									onClick: () => userSettings.changePassword(true),
-								},
-								{
-									text: 'Reset 2FA',
-									onClick: () => userSettings.reset2FA(user),
-								},
-								{
-									text: 'Remove From Here',
-									class: 'text-danger',
-									onClick: () => userSettings.removeUser(user, false, true),
-								},
-								{
-									text: 'Remove From All',
-									class: 'text-danger',
-									onClick: () => userSettings.removeUser(user, true, true),
-								},
-							]} />
+						{#if $SettingsInterface.states.inlineEditUser && user.id == $SettingsInterface.states.inlineEditUser.id}
+							<div class="d-flex flex-row">
+								<Button size="sm" text="Save" onClick={() => userSettings.saveUser('EditUserModal', user)} />
+								<Button size="sm" iconSize="xxxxs" kind="default" icon="close" iconOnly onClick={() => resettingEditState()} />
+							</div>
+						{:else}
+							<Context
+								items={[
+									{ text: 'Edit', onClick: () => userSettings.openUser(2, user) },
+									{
+										text: 'Restrict Payees',
+										onClick: () => userSettings.getUserProfiles(user),
+									},
+									{
+										text: 'Change Password',
+										onClick: () => userSettings.changePassword(true),
+									},
+									{
+										text: 'Reset 2FA',
+										onClick: () => userSettings.reset2FA(user),
+									},
+									{
+										text: 'Remove From Here',
+										class: 'text-danger',
+										onClick: () => userSettings.removeUser(user, false, true),
+									},
+									{
+										text: 'Remove From All',
+										class: 'text-danger',
+										onClick: () => userSettings.removeUser(user, true, true),
+									},
+								]} />
+						{/if}
 					</div>
 				</div>
 			{/each}

@@ -15,6 +15,7 @@ const SettingsMethods = {
 	states: {
 		authenticate: false,
 		deviceInvalidated: false,
+		inlineEditUser: null,
 		userRemoved: false,
 		emailInvite: false,
 		userInvite: false,
@@ -331,7 +332,11 @@ export class UserSettings {
 		const _SettingsInterface = get(SettingsInterface);
 
 		if (modalName == 'EditUserModal' || modalName == 'inviteUserModal') {
-			let _userData = _SettingsInterface.data.userData || userData;
+			if (userData) {
+				_SettingsInterface.data.userData = userData;
+				_SettingsInterface.modal.name = modalName;
+			}
+			let _userData = _SettingsInterface.data.userData;
 			let _userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
 
 			_userData.status = modalName == 'EditUserModal' ? 3 : 2;
@@ -347,6 +352,7 @@ export class UserSettings {
 				} else {
 					_SettingsInterface.data.authentication = undefined;
 					_SettingsInterface.states.authenticate = false;
+					_SettingsInterface.states.inlineEditUser = null;
 					_SettingsInterface.modal = clone(SettingsMethods.modal);
 					_SettingsInterface.states.saveSuccess = true;
 					this.getUsers();
