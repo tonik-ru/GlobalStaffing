@@ -228,6 +228,9 @@ Public Class ReserveHandler
             'if we don't load, we will get real balance in WalletBalance, and Old PendingBalance
             Dim p = Await ReservePoolMgr.LoadReservePoolByIdAsync(tmpP.ID)
             For Each r In rulesToProcess
+                'DISABLE BTC CONSOLIDATION. FIXES REQUIRED
+                If r.CoinCode = "BTC" Then Continue For
+
                 Dim convReq = Await ProcessConsolidationForRule(p, r)
                 transferReq.AddRange(convReq)
             Next
@@ -632,7 +635,10 @@ Public Class ReserveHandler
             balancePercent >= rcr.BalancePercent AndAlso amountToUse > rcr.MinAmountCoin AndAlso
             gasFeePercent < rcr.GasPricePercent Then
 
-            Logger.Info("Consolidation", $"ToMasterWallet. RCRId: {rcr.Id}, realPoolBalance: {realPoolBalance}, freePoolBalance: {freePoolBalance}, collectedAmount: {collectedAmount}, bbMintedAmountRest: {bbMintedAmountRest}, amountToUse: {amountToUse}")
+            Dim pws = poolWallets.Where(Function(x) x.Balance <> 0).ToList()
+            Dim pwsStr = String.Join(Environment.NewLine, pws.Select(Function(x) $"{vbTab}Id: {x.ID}, Balance: {x.Balance}, Pending: {x.PendingBalance}, WalletBalance: {x.WalletBalance}"))
+
+            Logger.Info("Consolidation", $"ToMasterWallet. RCRId: {rcr.Id}, realPoolBalance: {realPoolBalance}, freePoolBalance: {freePoolBalance}, collectedAmount: {collectedAmount}, bbMintedAmountRest: {bbMintedAmountRest}, amountToUse: {amountToUse}, pws: {Environment.NewLine}{pwsStr}")
             Return amountToUse
         End If
         Return 0D
@@ -684,8 +690,8 @@ Public Class ReserveHandler
             Dim amountRequiredSrcCoin = Await CoinRates.ConvertAmountAsync(reserveRule.CoinCode, masterWallet.coinCode, amountToConvert)
 
             Dim pws = poolWallets.Where(Function(x) x.Balance <> 0).ToList()
-            Dim pwsStr = String.Join(Environment.NewLine, pws.Select(Function(x) $"{Environment.NewLine}{vbTab}Id: {x.ID}, Balance: {x.Balance}, Pending: {x.PendingBalance}, WalletBalance: {x.WalletBalance}"))
-            Logger.Info("GetAmountToConvertFromMasterWallet", $"poolBalanceCoin: {poolBalanceCoin}, totalAmountRequired: {totalAmountRequired}, amountToConvert: {amountToConvert}, freeAmount: {freeAmount}, pws: {pwsStr}")
+            Dim pwsStr = String.Join(Environment.NewLine, pws.Select(Function(x) $"{vbTab}Id: {x.ID}, Balance: {x.Balance}, Pending: {x.PendingBalance}, WalletBalance: {x.WalletBalance}"))
+            Logger.Info("GetAmountToConvertFromMasterWallet", $"poolBalanceCoin: {poolBalanceCoin}, totalAmountRequired: {totalAmountRequired}, amountToConvert: {amountToConvert}, freeAmount: {freeAmount}, pws:{Environment.NewLine}{pwsStr}")
 
             If masterWallet.Balance < amountRequiredSrcCoin Then
                 Logger.Info("GetAmountToConvertFromDefaultCoin", $"Not enough reserves in Main USDC wallet. Balance: {masterWallet.Balance}, Required: {amountRequiredSrcCoin}")
