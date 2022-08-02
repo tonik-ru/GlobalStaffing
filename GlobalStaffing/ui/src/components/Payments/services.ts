@@ -271,11 +271,9 @@ export class Payments {
                 await this.resetWizard(_PaymentsInterface.ui.wizardType);
                 return;
             } 
-            debugger
             switch (wizardType) {
                 case 0:
                     // TRANSFER 
-                    _PaymentsInterface.ui.wizardActionText = "Continue";
                     if (activeStep == 1) {
                         //_PaymentsInterface.ui.wizardStep = 2;
                         let coin = _PaymentsInterface.transactionInput.coinCurrency.coinCode;
@@ -293,7 +291,7 @@ export class Payments {
                             modal.create();
                             return;
                         }
-                        _PaymentsInterface.ui.wizardActionText = "Transfer"
+                        // _PaymentsInterface.ui.wizardActionText = "Transfer"
                     } else if (activeStep == 3) {
                         if (!estimate) {
                             return;
@@ -473,7 +471,7 @@ export class Payments {
                             modal.create();
                             return;
                         }
-                        _PaymentsInterface.ui.wizardActionText = "Pay Now"
+                        // _PaymentsInterface.ui.wizardActionText = "Pay Now"
                     } else if (activeStep == 4) { 
                          if (!estimate) {
                                 return;
@@ -593,7 +591,17 @@ export class Payments {
                 activeStep = 1;
             }
         }
-        
+
+        if (_PaymentsInterface.ui.editProfile || _PaymentsInterface.ui.newProfile || _PaymentsInterface.ui.newRecipient || _PaymentsInterface.ui.editRecipient || _PaymentsInterface.ui.editRecipientBank) {
+            _PaymentsInterface.ui.wizardActionText = "Save & Continue";
+        } else if (wizardType == 0 && activeStep == 3) {
+            _PaymentsInterface.ui.wizardActionText = "Transfer Now"
+        } else if (wizardType == 1 && activeStep == 4) {
+            _PaymentsInterface.ui.wizardActionText = "Pay Now"
+        } else {
+            _PaymentsInterface.ui.wizardActionText = "Continue";
+        }
+
         _PaymentsInterface.ui.wizardStep = activeStep;
 
         multiUpdateStore.store = PaymentsInterface;

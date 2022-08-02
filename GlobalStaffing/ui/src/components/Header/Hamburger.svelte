@@ -8,7 +8,7 @@
 	import { onMount, onDestroy } from 'svelte';
 	import { userInformation } from './services';
 	import Storage from '../../services/utilities/storage';
-	import { isProduction } from '../../services/utilities/general';
+	import { device, isProduction } from '../../services/utilities/general';
 
 	const storage = new Storage();
 
@@ -170,8 +170,10 @@
 						in:fly={{ y: 15, delay: 160, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p-2 gap-1 d-flex flex-row align-items-center justify-content-center "
 						on:click={() => location.replace(menus['Pay Bills'])}>
-						<SvgIcon icon="/app/multicolor/mc-paybills" size={16} />
-						<span class="t-6 fs85">Pay (Legacy)</span>
+						<!-- {#if $device.desktop}
+							<SvgIcon icon="/app/multicolor/mc-paybills" size={16} />
+						{/if} -->
+						<span class="t-6 fs85">Pay<br />(Legacy)</span>
 					</div>
 				{/if}
 
@@ -180,8 +182,10 @@
 						in:fly={{ y: 15, delay: 180, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p-2 gap-1 d-flex flex-row align-items-center justify-content-center "
 						on:click={() => location.replace(menus['Transfer Funds'].toLowerCase())}>
-						<SvgIcon icon="/app/multicolor/mc-transfer" size={16} />
-						<span class="t-6 fs85">Transfer (Legacy)</span>
+						<!-- {#if $device.desktop}
+							<SvgIcon icon="/app/multicolor/mc-transfer" size={16} />
+						{/if} -->
+						<span class="t-6 fs85">Transfer<br />(Legacy)</span>
 					</div>
 				{/if}
 
@@ -190,8 +194,10 @@
 						in:fly={{ y: 15, delay: 200, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p-2 gap-1 d-flex flex-row align-items-center justify-content-center "
 						on:click={() => location.replace(menus['Withdraw To Bank'])}>
-						<SvgIcon icon="/app/multicolor/mc-withdraw" size={16} />
-						<span class="t-6 fs85">Withdraw (Legacy)</span>
+						<!-- {#if $device.desktop}
+							<SvgIcon icon="/app/multicolor/mc-withdraw" size={16} />
+						{/if} -->
+						<span class="t-6 fs85">Withdraw<br />(Legacy)</span>
 					</div>
 				{/if}
 
@@ -200,8 +206,10 @@
 						in:fly={{ y: 15, delay: 210, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p-2 gap-1 d-flex flex-row align-items-center justify-content-center "
 						on:click={() => location.replace(menus['Send Wire Transfer'])}>
-						<SvgIcon icon="/app/multicolor/mc-wire" size={16} />
-						<span class="t-6 fs85">Wire (Legacy)</span>
+						<!-- {#if $device.desktop}
+							<SvgIcon icon="/app/multicolor/mc-wire" size={16} />
+						{/if} -->
+						<span class="t-6 fs85">Wire<br />(Legacy)</span>
 					</div>
 				{/if}
 
@@ -210,8 +218,10 @@
 						in:fly={{ y: 15, delay: 220, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p-2 gap-1 d-flex flex-row align-items-center justify-content-center "
 						on:click={() => location.replace('/Schedule')}>
-						<SvgIcon icon="/app/multicolor/mc-scheduledpay" size={16} />
-						<span class="t-6 fs85">Schedule</span>
+						<!-- {#if $device.desktop}
+							<SvgIcon icon="/app/multicolor/mc-scheduledpay" size={16} />
+						{/if} -->
+						<span class="t-6 fs85">Schedule<br />(Legacy)</span>
 					</div>
 				{/if}
 
@@ -220,8 +230,10 @@
 						in:fly={{ y: 15, delay: 230, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p-2 gap-1 d-flex flex-row align-items-center justify-content-center "
 						on:click={() => location.replace(menus['Onetime Deposit'])}>
-						<SvgIcon icon="/app/multicolor/mc-deposit" size={16} />
-						<span class="t-6 fs85">Deposit (BETA)</span>
+						<!-- {#if $device.desktop}
+							<SvgIcon icon="/app/multicolor/mc-deposit" size={16} />
+						{/if} -->
+						<span class="t-6 fs85">Deposit<br />(BETA)</span>
 					</div>
 				{/if}
 
@@ -230,8 +242,10 @@
 						in:fly={{ y: 15, delay: 250, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p-2 gap-1 d-flex flex-row align-items-center justify-content-center "
 						on:click={() => location.replace(menus['Gift Cards'])}>
-						<SvgIcon icon="/app/multicolor/mc-giftcards" size={16} />
-						<span class="t-6 fs85">Gift Cards (BETA)</span>
+						<!-- {#if $device.desktop}
+							<SvgIcon icon="/app/multicolor/mc-giftcards" size={16} />
+						{/if} -->
+						<span class="t-6 fs85">Gift Cards<br />(BETA)</span>
 					</div>
 				{/if}
 			</div>

@@ -35,6 +35,7 @@
 		kind="crystal"
 		actionText={$PaymentsInterface.ui.wizardActionText}
 		closeButtonText={$PaymentsInterface.ui.wizardCloseText}
+        hideCloseButton={!$PaymentsInterface.ui.transactionSuccess}
 		centerAlign={false}
 		validate="wiz_transfer"
 		hideSubTitle={!$device.desktop}
@@ -86,10 +87,6 @@
 								items={$PaymentsInterface.ui.wizardStepsBar.transfer}
 								bind:selectedValue={$PaymentsInterface.transactionInput.direction}
 								on:select={() => payments.focusAmountInput()} />
-							<!-- <div class="d-flex flex-column gap-1 align-items-center justify-content-center">
-                        <h6 class="w100 text-center m0 p0 lh-1">Transfer Amount</h6>
-                        <span class="t-6 text-muted lh-1">$x available</span>
-                    </div> -->
 						{:else}
 							<h6 class="w100 text-center m0 p0 lh-1">
 								{#if $PaymentsInterface.ui.wizardStep == 2 && $PaymentsInterface.ui.newRecipient}
@@ -107,15 +104,6 @@
 						{/if}
 					{:else}
 						<div class="d-flex flex-column gap-1 align-items-center justify-content-center">
-							<!-- {#if $PaymentsInterface.ui.transactionSuccess}
-                            <h6 class="w100 text-center m0 p0 lh-1">
-                                {#if $PaymentsInterface.ui.wizardType == 0}
-                                    Transfer Completed
-                                {:else}
-                                    Payment Completed
-                                {/if}
-                            </h6>
-                        {:else} -->
 							<h6 class="w100 text-center m0 p0 lh-1">
 								{#if $PaymentsInterface.ui.wizardType == 0}
 									Transfer Estimates
@@ -123,7 +111,6 @@
 									Payment Overview
 								{/if}
 							</h6>
-							<!-- {/if} -->
 						</div>
 					{/if}
 				</div>

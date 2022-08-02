@@ -405,7 +405,12 @@
 														// a.subAccounts && a.subAccounts.length > 0 ? {text: a.showSubAccounts ? "Hide Sub Accounts" : "Show Sub Accounts", value: "99", onClick: () => !a.showSubAccounts ? a.showSubAccounts = true : a.showSubAccounts = false} : null,
 														// a.subAccounts && a.subAccounts.length > 0 ? {} : null,
 														a.typeAccount == 'debitcard' ? { text: 'Fund Card', value: '1', onClick: () => window['prepareFundCard'](a.id) } : null,
-														a.typeAccount != 'apiconnector' && !a.isCreditAccount ? { text: 'Account Activity', value: '0', onClick: () => accountActivity(a) } : null,
+														(a.isTransferAllowed || a.typeAccount == 'debitcard' || a.typeAccount == 'bankconnector') &&
+														!a.multiCoin &&
+														!a.nftStore &&
+														a.typeAccount != 'apiconnector'
+															? { text: 'Account Activity', value: '0', onClick: () => accountActivity(a) }
+															: null,
 														a.isDefault ? { text: 'Pay Bills', value: '1', onClick: () => location.replace('/Pay/Bill') } : null,
 														a.isDepositAllowed ? { text: 'Deposit Funds', value: '2', onClick: () => core.details(a) } : null,
 														a.isTransferAllowed ? { text: 'Transfer Funds', value: '4', onClick: () => transferFromAccount(a.id) } : null,

@@ -53,6 +53,7 @@
 
 	export let actionText: string = message ? 'Close' : kind.toLowerCase() == 'warning' ? 'Confirm' : 'Save';
 	export let closeButtonText: string = 'Cancel';
+	export let hideCloseButton: boolean = false;
 	export let differentiateCloseClick = undefined; // click close will be handled differently from "close" event, with a separate dispatch of "clickclose" event
 	export let validate: any = ''; // ID or Class or parent to validate elements in OR true/false to detect parent automatically
 	export let keepOpen = true;
@@ -106,6 +107,12 @@
 	};
 
 	onMount(async () => {
+		clearTimeout(mTmr);
+		mTmr = setTimeout(() => {
+			mounted = true;
+		}, 500);
+		setSize();
+
 		document.addEventListener('click', documentClick, true);
 		if (ref != null) {
 			document.body.insertAdjacentElement('beforeend', ref);
@@ -116,10 +123,13 @@
 		if (modals == 1) {
 			rememberPositionTop = window.scrollY;
 		}
+
+		document.addEventListener('keydown', escKeyClose, true);
 	});
 
 	onDestroy(() => {
 		document.removeEventListener('click', documentClick, true);
+		document.removeEventListener('keydown', escKeyClose, true);
 		if (addHideScrollBar) body.classList.remove('hideScrollBar');
 		if (removeHideScrollBar) body.classList.add('hideScrollBar');
 
@@ -250,13 +260,6 @@
 
 	let mounted = false;
 	let mTmr;
-	onMount(() => {
-		clearTimeout(mTmr);
-		mTmr = setTimeout(() => {
-			mounted = true;
-		}, 500);
-		setSize();
-	});
 
 	let body = window ? window['body'] : undefined;
 	let bodyScroll = true;
@@ -278,6 +281,19 @@
 	};
 	/* End Modal Size Logic */
 
+	// esc key exit modal
+	const escKeyClose = async (e) => {
+		let activeElement: any = document.activeElement;
+		console.log(activeElement);
+		if (e.key === 'Escape' && activeElement && activeElement.nodeName != 'INPUT' && !activeElement.classList.contains('gsContextMenu')) {
+			open = false;
+		} else if (e.key === 'Escape' && activeElement) {
+			setTimeout(() => {
+				activeElement.blur();
+			}, 100);
+		}
+	};
+
 	const animate = (node, args) => {
 		return fullSize ? fly(node, { y: 100, duration: 500, easing: expoOut, opacity: 1 }) : scale(node, { start: 0.7, duration: 300, easing: expoOut });
 	};
@@ -287,13 +303,15 @@
 	<div {id} class="bbModal {fullSize ? 'full' : ''} kind-{kind}" bind:this={ref} data-count={modals} data-caller={caller || undefined}>
 		<div class="OBBG {fullSize ? 'full' : ''} {look == 'crystal' ? 'bg-blur' : ''}" in:fade={{ duration: 150, easing: quartInOut }} />
 		{#if allowTopClose && fullSize && $device.desktop}
-			<div class="OBClose c-p" on:click={() => close(true)}><SvgIcon icon="close-thin" size={25} /></div>
+			<div class="OBClose c-p" on:click={() => close(true)}><SvgIcon icon="close.svg" size={21} /><span class="text-center db lh-1 my-2 text-muted t-6">esc</span></div>
 		{/if}
 		<div
 			in:fade={{ duration: 100 }}
 			bind:this={modalBox}
-			class="OBoxWrapper p15 d-flex justify-content-center {centerAlign ? 'align-items-center' : 'align-items-start'} {className != '' ? ' ' + className : ''}"
+			class="OBoxWrapper p15 d-flex justify-content-center {className != '' ? ' ' + className : ''}"
 			class:widget
+			class:align-items-center={$device.desktop && centerAlign && fullSize}
+			class:align-items-start={!centerAlign || (!$device.desktop && fullSize)}
 			class:opacity0={!fullSize && !sizeSet}
 			class:hideOBContent={hideContent}
 			class:full={fullSize}
@@ -305,30 +323,44 @@
             {!fullSize ? (modalHeight < windowHeight ? 'top:calc(50% - ' + modalHeight / 2 + 'px)' : 'top:' + setTopPosition + 'px;') : 'top:0px'};">
 			<div
 				in:animate
-				class="OBox d-flex flex-row flex-wrap flex-dc {!fullSize ? 'b-r shadow_l' : ''} msn {look == 'crystal' ? 'bg-transparent' : ''} w100 {componentClass}"
-				class:align-items-center={fullSize && centerAlign}
+				class="OBox d-flex {$device.desktop ? 'flex-row flex-wrap flex-dc' : 'flex-column'} {!fullSize ? 'b-r shadow_l' : ''} msn {look == 'crystal' && $device.desktop
+					? 'bg-transparent'
+					: ''} w100 {componentClass}"
+				class:align-items-center={$device.desktop && fullSize && centerAlign}
+				class:align-items-stretch={!$device.desktop && fullSize}
 				style={fullSize && $device.desktop ? (!centerAlign ? `padding-top:8vh; max-width: ${width}px;` : `max-width:${width}px;`) : undefined}
 				bind:offsetWidth={modalWidth}
 				bind:offsetHeight={modalHeight}>
 				<!-- OB TITLE AND ICON -->
-				{#if icon != '' && icon != undefined}
-					<div class="OBIcons AlignCenter">
-						<SvgIcon {icon} className="AlignCenter" size={iconSize} />
-					</div>
-				{/if}
-				{#if title}
-					<div class="OBTitle df w100 {titleClass}" class:pt0={icon} class:flex-jc={widget} class:justify-content-center={fullSize}>
-						{#if widget}
-							<h4 class="mSleek_title text-center wrap">
-								{title}
-							</h4>
-						{:else}
-							<h2 class="mSleek_title">{title}</h2>
-						{/if}
-					</div>
-				{/if}
-				{#if !hideSubTitle}
-					<slot name="subtitle" />
+				{#if $device.desktop || !fullSize}
+					{#if icon != '' && icon != undefined}
+						<div class="OBIcons AlignCenter">
+							<SvgIcon {icon} className="AlignCenter" size={iconSize} />
+						</div>
+					{/if}
+					{#if title}
+						<div class="OBTitle df w100 {titleClass}" class:pt0={icon} class:flex-jc={widget} class:justify-content-center={fullSize}>
+							{#if widget}
+								<h4 class="mSleek_title text-center wrap">
+									{title}
+								</h4>
+							{:else}
+								<h2 class="mSleek_title">{title}</h2>
+							{/if}
+						</div>
+					{/if}
+					{#if !hideSubTitle}
+						<slot name="subtitle" />
+					{/if}
+				{:else if !$device.desktop && fullSize}
+					{#if title || !hideSubTitle}
+						<div class="m_bar_top w100 d-flex flex-row gap-1">
+							{title}
+							{#if !hideSubTitle}
+								<slot name="subtitle" />
+							{/if}
+						</div>
+					{/if}
 				{/if}
 				<!-- OB CONTENT -->
 				{#if text || html || (hasSlots && !hideContent)}
@@ -369,7 +401,7 @@
 							validate={validate && typeof validate == 'boolean' ? 'bbModal' + randomN : validate || undefined}
 							on:submit={submit} />
 					{/if}
-					{#if !singleAction || hidePrimaryButton}
+					{#if (!singleAction || hidePrimaryButton) && !hideCloseButton}
 						<Button kind="default" className={widget || fullSize ? 'round' : ''} size={widget || fullSize ? 'sm' : 'lg'} text={closeButtonText} onClick={() => close(true)} />
 					{/if}
 				</div>
@@ -537,6 +569,13 @@
 		}
 		.OBoxWrapper.full {
 			overflow-y: scroll;
+		}
+	}
+
+	/* NOT DESKTOP */
+	@media (max-width: 991px) {
+		.m_bar_top {
+			height: 46px;
 		}
 	}
 

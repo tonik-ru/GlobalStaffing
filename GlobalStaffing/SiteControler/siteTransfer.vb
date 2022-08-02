@@ -1654,6 +1654,7 @@ Public Class siteTransfer
                 End If
                 count += 1
             Next
+
             If fromCurrency = "" Then
                 fromCurrency = SessionBasket.CurrentVisitor.ActiveCustomer.coinCode
                 fromCurrencyFull = fromCurrency & If(fromCurrency = "BTC", "BTC", "ETH")

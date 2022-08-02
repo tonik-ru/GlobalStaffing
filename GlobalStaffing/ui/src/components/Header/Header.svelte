@@ -183,18 +183,18 @@
 												style="left:{subPositionLeft}px">
 												{#if subID == 'payments'}
 													{#if $menus['Pay Bills']}
-														<span class="link" on:click={() => handleWizardOpen(1)}>Pay Someone</span>
+														<span class="link" on:click={() => handleWizardOpen(1)}>Pay</span>
 													{/if}
 													{#if $menus['Transfer Funds']}
-														<span class="link" on:click={() => handleWizardOpen(0)}>Internal Transfer</span>
+														<span class="link" on:click={() => handleWizardOpen(0)}>Transfer</span>
 													{/if}
 													{#if $menus['Send Wire Transfer']}
-														<span class="link" on:click={() => handleWizardOpen(1)}>Send Wire</span>
+														<span class="link" on:click={() => handleWizardOpen(1)}>Bank Wire Transfer</span>
 													{/if}
 													{#if $menus['Invoices']}
 														<a href={$menus['Invoices']}>Invoices</a>
 													{/if}
-													<hr />
+													<!-- <hr />
 													{#if $menus['Pay Bills']}
 														<a class="fs85" href={$menus['Pay Bills']}>Pay (Legacy)</a>
 													{/if}
@@ -206,7 +206,7 @@
 													{/if}
 													{#if $menus['Send Wire Transfer']}
 														<a class="fs85" href={$menus['Send Wire Transfer']}>Send Wire (Legacy)</a>
-													{/if}
+													{/if} -->
 												{/if}
 
 												{#if subID == 'backoffice'}
