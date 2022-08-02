@@ -499,7 +499,7 @@
 	const scanAC = async (open = true) => {
 		clearTimeout(acTmr);
 		acTmr = setTimeout(() => {
-			if (autoComplete.length && value != undefined) {
+			if (autoComplete.length && value != undefined && value !== '') {
 				// processedACArray.filter((i) => i.indexOf(value) > -1);
 				let results = Object.keys(processedACDict).filter((key) => processedACDict[key].indexOf(value.toLowerCase()) > -1);
 				acResults = results.map((i) => autoComplete[i]);
@@ -522,6 +522,8 @@
 					acOpen = false;
 				}
 			} else {
+				acItemMatch = false;
+				acItemNoMatch = undefined;
 				acResults = [];
 				acOpen = false;
 			}

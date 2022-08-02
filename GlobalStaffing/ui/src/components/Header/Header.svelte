@@ -196,16 +196,16 @@
 													{/if}
 													<hr />
 													{#if $menus['Pay Bills']}
-														<a class="fs85 text-muted" href={$menus['Pay Bills']}>Pay (Legacy)</a>
+														<a class="fs85" href={$menus['Pay Bills']}>Pay (Legacy)</a>
 													{/if}
 													{#if $menus['Transfer Funds']}
-														<a class="fs85 text-muted" href={$menus['Transfer Funds']}>Transfer (Legacy)</a>
+														<a class="fs85" href={$menus['Transfer Funds']}>Transfer (Legacy)</a>
 													{/if}
 													{#if $menus['Withdraw To Bank']}
-														<a class="fs85 text-muted" href={$menus['Withdraw To Bank']}>Withdraw (Legacy)</a>
+														<a class="fs85" href={$menus['Withdraw To Bank']}>Withdraw (Legacy)</a>
 													{/if}
 													{#if $menus['Send Wire Transfer']}
-														<a class="fs85 text-muted" href={$menus['Send Wire Transfer']}>Send Wire (Legacy)</a>
+														<a class="fs85" href={$menus['Send Wire Transfer']}>Send Wire (Legacy)</a>
 													{/if}
 												{/if}
 

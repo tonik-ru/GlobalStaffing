@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { balanceChange, menus, accountsIncludingSub } from '../../services/utilities/stores';
+	import { balanceChange, menus, accountsIncludingSub, accountInformation } from '../../services/utilities/stores';
 	import { Button, Boundary } from '../../services/elements';
 	import Data from '../../services/utilities/data';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
@@ -50,6 +50,19 @@
 <Boundary onError={console.error}>
 	{#if isMounted}
 		<div id="rcTr" class="mb-4">
+			{#if $accountInformation.pendingInvoices && $accountInformation.pendingInvoices.length}
+				<div class="d-flex flex-row gap-1 align-items-center bg-white shadow-ticket br-100 p-1 c-p h-default mb-4" on:click={() => window.open('/invoices')}>
+					<span class="ms-1 br-100 t-6 d-flex align-items-center justify-content-center bg-warning" style="width:24px; height:24px;">
+						<span class="lh-1">2</span>
+					</span>
+					<span class="t-6 ms-1">
+						<span class="db lh-1">Pending Invoices</span>
+						<!-- <span class="db lh-1 fs80 text-muted">Active Machines: {activeMachines}</span> -->
+					</span>
+					<Button text="Invoices" kind="default" className="round ms-auto" />
+				</div>
+			{/if}
+
 			{#if $AccountsInterface.objects.transactions.processed}
 				{#if $AccountsInterface.objects.transactions.transactionsExist}
 					<!-- PENDING TRANSACTIONS -->

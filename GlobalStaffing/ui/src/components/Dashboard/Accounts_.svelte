@@ -393,8 +393,8 @@
 													iconSize={a.favorite ? 'xxs' : 'xs'}
 													kind="muted"
 													className="text-muted {a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet' ? 'invisible' : ''}"
-													tooltip="{a.favorite ? 'Remove from' : 'Add to'} favorites" />
-												<SvgIcon icon="braille" className="text-muted" size="xxxxs" />
+													data-tip="{a.favorite ? 'Unpin From' : 'Pin to'} Dashboard" />
+												<SvgIcon icon="braille" className="text-muted" size="xxxxs" data-tip="Sort" />
 											</div>
 
 											{#if !$AccountsInterface.ui.dashSettings && !a.nftStore && !a.multiCoin}
@@ -425,7 +425,11 @@
 																	onClick: () => window.open(a.blockchainExternalURL, '_blank'),
 															  }
 															: null,
+														!a.isDefault && a.typeAccount != 'rewardswallet' ? { text: 'Unpin From Dashboard', value: a.id, onClick: () => core.favoriteAccount(a) } : null,
 														!a.isCreditAccount ? { text: 'Edit Account', value: a.id, onClick: () => editAccount(a) } : null,
+														!a.isDefault && a.typeAccount != 'rewardswallet' && !a.isCreditAccount
+															? { text: 'Delete Account', value: a.id, onClick: () => alert(0) }
+															: null,
 													]} />
 											{/if}
 											{#if a.nftStore && !$AccountsInterface.ui.dashSettings}

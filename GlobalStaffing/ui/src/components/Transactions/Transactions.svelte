@@ -254,6 +254,7 @@
 											<Dropdown
 												label={_.GetLabel('Status')}
 												id="cboStatus"
+												search
 												items={[
 													{ text: 'Any', value: '' },
 													{ text: 'Almost Complete', value: '8' },
