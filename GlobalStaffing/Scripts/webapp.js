@@ -3385,7 +3385,7 @@ document.addEventListener('click', function (e) {
                                 if (target.getAttribute("onclick").indexOf("switchTabsClick") > -1) { return false; }
                                 if (e.target.getAttribute("href") && e.target.getAttribute("href").indexOf("javascript:void(") > -1 && e.target.getAttribute("href").indexOf("javascript:void(0") < 0) { return false; }
                             }
-
+                            
                             let jTarget = $(target);
                             let tabIndex = jTarget.index() - 1;
 
@@ -3399,16 +3399,19 @@ document.addEventListener('click', function (e) {
 
                         }, 0);
                     } else {
-                        e.preventDefault();
-                        $(window).bind("scroll.mobTabsDD", function () {
+                        if (!isDesktop) {
+                            e.preventDefault();
+                            $(window).bind("scroll.mobTabsDD", function () {
+                                $("#swTabsMobile_dd").height(window.innerHeight);
+                            });
+                            jtabs.addClass("mobDDActive");
+                            let tc = jtabs.html();
+                            jtabs.append("<div id='swTabsMobile_dd' class='animated fadeIn animated-medium'><div id='swTabsMobile_dd_i' class='animated animated-fast zoomIn'></div></div>");
+                            $("#swTabsMobile_dd_i").html("<div id='mobTabsDDClose'></div>" + tc);
+                            $("#swTabsMobile_dd_i").find(".switch_tab").addClass("animated fadeIn zoomIn animated-fast");
                             $("#swTabsMobile_dd").height(window.innerHeight);
-                        });
-                        jtabs.addClass("mobDDActive");
-                        let tc = jtabs.html();
-                        jtabs.append("<div id='swTabsMobile_dd' class='animated fadeIn animated-medium'><div id='swTabsMobile_dd_i' class='animated animated-fast zoomIn'></div></div>");
-                        $("#swTabsMobile_dd_i").html("<div id='mobTabsDDClose'></div>" + tc);
-                        $("#swTabsMobile_dd_i").find(".switch_tab").addClass("animated fadeIn zoomIn animated-fast");
-                        $("#swTabsMobile_dd").height(window.innerHeight);
+                        }
+
                     }
                 } else {
 
