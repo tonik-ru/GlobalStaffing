@@ -202,7 +202,8 @@ Public Class restReports
                 dtOutput.Columns.Add(New DataColumn("TxID", GetType(String)))
                 dtOutput.Columns.Add(New DataColumn("FromWallet", GetType(String)))
                 dtOutput.Columns.Add(New DataColumn("ToWallet", GetType(String)))
-
+                dtOutput.Columns.Add(New DataColumn("FromAccount", GetType(String)))
+                dtOutput.Columns.Add(New DataColumn("ToAccount", GetType(String)))
                 For Each row As DataRow In DT.Rows
                     Dim privateCat = ""
                     If qbPrivate IsNot Nothing AndAlso row("privateQBcat").ToString <> "" Then
@@ -226,7 +227,8 @@ Public Class restReports
                     newRow("TxID") = row("txID")
                     newRow("FromWallet") = row("fromWallet")
                     newRow("ToWallet") = row("toWallet")
-
+                    newRow("FromAccount") = row("fromAccountName")
+                    newRow("ToAccount") = row("toAccountName")
                     dtOutput.Rows.Add(newRow)
                 Next
                 breakdownList.Add(dtOutput.Select())

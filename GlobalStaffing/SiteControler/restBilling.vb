@@ -109,12 +109,19 @@ Public Class restBilling
         Return res
     End Function
 
-    Public Shared Function ReplenishFeeAccount(Request As HttpRequestMessage, replenishAmount As Decimal) As HttpResponseMessage
+    Public Shared Function ReplenishFeeAccount(Request As HttpRequestMessage, req As ReplenishFeeAccountInput) As HttpResponseMessage
         Dim Customer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim Account As Account
+        If req.fromAccountID > 0 Then
+            Account = Customer.Accounts.FindAccount(req.fromAccountID)
+        Else
+            Account = Customer.EntryWallet
+        End If
 
         Dim errors As New List(Of DataItem)
-        If replenishAmount <= 0 Then errors.Add(New DataItem With {.ID = "chkFund", .Value = "Amount Missing"})
-        If SessionBasket.CheckAvailableFunds(Customer, Customer.EntryWallet, replenishAmount, 0) < 0 Then
+
+        If req.replenishAmount <= 0 Then errors.Add(New DataItem With {.ID = "chkFund", .Value = "Amount Missing"})
+        If SessionBasket.CheckAvailableFunds(Customer, Account, req.replenishAmount, 0) < 0 Then
             errors.Add(New DataItem With {.ID = "chkFund", .Value = "Not enough funds to proceed"})
         End If
 
@@ -127,12 +134,12 @@ Public Class restBilling
 
                 params.Add(New SqlParameter("@id", -1))
                 params.Add(New SqlParameter("@customerID", Customer.ID))
-                params.Add(New SqlParameter("@fromWallet", Customer.EntryWallet.Address))
+                params.Add(New SqlParameter("@fromWallet", Account.Address))
                 params.Add(New SqlParameter("@toWallet", Customer.FeeServiceWallet))
-                params.Add(New SqlParameter("@fromCoinCode", Customer.coinCode))
+                params.Add(New SqlParameter("@fromCoinCode", Account.CoinCode))
                 params.Add(New SqlParameter("@toCoinCode", "USDC"))
-                params.Add(New SqlParameter("@fromAmount", replenishAmount))
-                params.Add(New SqlParameter("@fromAmountFiat", replenishAmount))
+                params.Add(New SqlParameter("@fromAmount", req.replenishAmount))
+                params.Add(New SqlParameter("@fromAmountFiat", req.replenishAmount))
                 params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.ServiceReplenish))
                 params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
                 params.Add(New SqlParameter("@confirmDate", Now))
@@ -142,8 +149,8 @@ Public Class restBilling
                 params.Add(New SqlParameter("@fromNetwork", Customer.Coin.Network))
                 params.Add(New SqlParameter("@network", "ETH"))
 
-                If Customer.EntryWallet.IsBB Then
-                    params.Add(New SqlParameter("@fromWalletBB", Customer.EntryWallet.bbWallet))
+                If Account.IsBB Then
+                    params.Add(New SqlParameter("@fromWalletBB", Account.bbWallet))
                 End If
                 Dim bbW = SessionBasket.AppBB(Customer.FeeServiceWallet, "USDC")
                 If bbW IsNot Nothing Then

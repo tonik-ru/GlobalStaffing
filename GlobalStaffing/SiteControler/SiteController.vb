@@ -193,8 +193,8 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function replenishFeeAccount(<FromBody> replenishAmount As Object) As HttpResponseMessage
-        Return restBilling.ReplenishFeeAccount(Request, Convert.ToDecimal(replenishAmount))
+    Public Function replenishFeeAccount(<FromBody> req As ReplenishFeeAccountInput) As HttpResponseMessage
+        Return restBilling.ReplenishFeeAccount(Request, req)
     End Function
 
 

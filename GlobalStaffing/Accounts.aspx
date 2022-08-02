@@ -23,7 +23,7 @@
                 </div>  
                 <div class="switch_tabs">
                     <a class="switch_tab" data-id="sw_Account" data-switchrun="search(1)">Wallets</a>
-                    <% If HttpContext.Current.Request.Url.Host.ToLower().IndexOf("globaltest") > -1 %>
+                    <% If HttpContext.Current.Request.Url.Host.ToLower().IndexOf("wattum") = -1 %>
                         <a class="switch_tab" data-id="sw_Wallet" data-switchrun="search(4)">Wallet Addresses</a>
                         <a class="switch_tab" data-id="sw_App" data-switchrun="search(2)">Apps</a>
                         <a class="switch_tab" data-id="sw_Debit" data-switchrun="search(5)">Debit Cards</a>
