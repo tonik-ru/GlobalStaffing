@@ -402,10 +402,7 @@ Public Class Customer
 
     Public ReadOnly Property PublicCoins As List(Of CryptoCoin)
         Get
-            Dim debugAllowTron = AllCoins.Any(Function(x) x.Value.isTronBlockchain() AndAlso x.Value.IsNative)
-            Return AllCoins.Where(Function(x) (((x.Value.isBBNetwork = False OrElse x.Value.isCredit) AndAlso Not x.Value.isTronBlockchain()) _
-                                        OrElse (x.Value.isTronBlockchain() AndAlso debugAllowTron)) _
-                                      AndAlso Not x.Value.isWyreBlockchain()).Select(Function(x) x.Value).ToList
+            Return AllCoins.Where(Function(x) (x.Value.isBBNetwork = False OrElse x.Value.isCredit) AndAlso Not x.Value.isWyreBlockchain()).Select(Function(x) x.Value).ToList
         End Get
     End Property
     Public ReadOnly Property bbCoin(coinCode As String) As CryptoCoin
