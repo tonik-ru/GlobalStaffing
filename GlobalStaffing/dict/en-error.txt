@@ -3,8 +3,8 @@ Oops	Oops!
 
 notEnoughFunds	Not enough funds to initiate transfer.
 notEnoughFundsExt	Trying to initiate: 
-notEnoughForFees	Not enough funds to cover ~FEE~ in fees
-notEnoughFundsWFee	Not enough funds to initiate transfer and cover the fee.
+notEnoughForFees	Not enough funds to cover ~FEE~ in fees. Please fund gas station account before continue.
+notEnoughFundsWFee	Not enough funds to initiate transfer and cover the fee. Please fund gas station account before continue.
 accountTierError	Account Tier Error - 
 Daily Limit exceeded	Daily Limit exceeded
 Weekly Limit exceeded	Weekly Limit exceeded

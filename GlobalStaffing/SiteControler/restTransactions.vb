@@ -806,7 +806,7 @@ Public Class restTransactions
                         If avail + Math.Abs(Math.Min(ActiveCustomer.feeReplenishMin, 0)) - req.fees < 0 Then
                             avail = SessionBasket.CheckAvailableFunds(ActiveCustomer, ActiveCustomer.EntryWallet, 0, req.fees)
                             If avail + Math.Abs(Math.Min(ActiveCustomer.feeReplenishMin, 0)) < 0 Then
-                                output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughForFees").Replace("~FEE~", FormatCurrency(req.fees))})
+                                output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughForFees").Replace("~FEE~", FormatCurrency(req.fees)), .Value3 = "<a href='#' onclick=''>Manage Gas Station</a>"})
                             End If
                         End If
                     End If
@@ -853,10 +853,10 @@ Public Class restTransactions
                 If tierDT.Rows(0).Item(0).ToString <> "" Then
                     Dim requestLimit As String = ""
                     If ActiveCustomer.MasterUserID = SessionBasket.CurrentVisitor.User.ID Then
-                        requestLimit = " <a href='#' onclick='requestTierLimit()'>" & LabelMgr.GetText(LabelMgr.eType.Label, "request tier increase") & "</a>"
+                        requestLimit = "<a href='#' onclick='requestTierLimit()'>" & LabelMgr.GetText(LabelMgr.eType.Label, "request tier increase") & "</a>"
                     End If
 
-                    output.errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "accountTierError") & LabelMgr.GetText(LabelMgr.eType.Err, tierDT.Rows(0).Item(0).ToString) & requestLimit})
+                    output.errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "accountTierError") & LabelMgr.GetText(LabelMgr.eType.Err, tierDT.Rows(0).Item(0).ToString), .Value3 = requestLimit})
                 End If
             End If
         End If
