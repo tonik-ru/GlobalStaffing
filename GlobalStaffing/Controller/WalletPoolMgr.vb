@@ -30,8 +30,7 @@ Public Class WalletPoolMgr
     Public Shared Function IsSupportedNetwork(network As String)
         Return String.Compare(network, CryptoCoin.NetworkBtc, True) = 0 OrElse
                 String.Compare(network, CryptoCoin.NetworkEth, True) = 0 OrElse
-                String.Compare(network, CryptoCoin.NetworkLtc, True) = 0 OrElse
-                String.Compare(network, CryptoCoin.NetworkTron, True) = 0
+                String.Compare(network, CryptoCoin.NetworkLtc, True) = 0
     End Function
 
     Public Shared Function IsWyreSupportedNetwok(network As String)
