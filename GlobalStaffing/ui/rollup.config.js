@@ -217,4 +217,19 @@ export default [
 			}),
 		],
 	},
+	...(production
+		? [
+				{
+					input: 'src/sprites.ts',
+					output: {
+						file: 'public/build/sprites.js',
+					},
+					plugins: [
+						svgSprite({
+							outputFolder: 'public/build/',
+						}),
+					],
+				},
+		  ]
+		: []),
 ];
