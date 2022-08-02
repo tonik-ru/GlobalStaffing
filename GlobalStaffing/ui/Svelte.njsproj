@@ -678,6 +678,7 @@
     <TypeScriptCompile Include="src\iconsViewer.ts" />
     <TypeScriptCompile Include="src\services\misc\tagsColors.ts" />
     <TypeScriptCompile Include="src\services\utilities\tablehandler.ts" />
+    <TypeScriptCompile Include="src\sprites.ts" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.Common.targets" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <Import Project="$(VSToolsPath)\Node.js Tools\Microsoft.NodejsToolsV2.targets" />
