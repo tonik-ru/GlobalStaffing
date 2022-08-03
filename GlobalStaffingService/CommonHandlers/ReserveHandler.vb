@@ -672,7 +672,9 @@ Public Class ReserveHandler
         Dim poolWallets = GetPoolWallets(p, reserveRule)
         Dim consolidationWallet = ReservePoolMgr.GetPoolConsolidationWallet(p, reserveRule.CoinCode, reserveRule.Network)
 
-        Dim poolBalanceCoin = poolWallets.Sum(Function(x) x.Balance + x.PendingIncome)
+        'we use WalletBalance instead of Balance, because we don't know if pending transactions finished
+        'so WalletBalance will be >
+        Dim poolBalanceCoin = poolWallets.Sum(Function(x) x.WalletBalance + x.PendingIncome)
         Dim totalAmountRequired = bbMintedAmountRest + reserveRule.TargetBalanceCoin
         Dim freeAmount = poolBalanceCoin - bbMintedAmountRest
         Dim amountToConvert = totalAmountRequired - poolBalanceCoin
