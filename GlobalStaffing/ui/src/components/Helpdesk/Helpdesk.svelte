@@ -2,7 +2,7 @@
 	import { onMount, createEventDispatcher } from 'svelte';
 	import _ from '../../services/utilities/languages';
 	import Dropzone from 'svelte-file-dropzone';
-	import { HelpdeskInterface, Helpdesk, maxFileSize } from './services';
+	import { HelpdeskInterface, Helpdesk, maxFileSize, maxFileCount } from './services';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { FormatString } from '../../services/utilities/format';
 	import { SvgIcon, Button, TextArea, Dropdown, ColorCircle, ModalHandler, Input, Modal, SectionReveal } from '../../services/elements';
@@ -244,14 +244,20 @@
 											{#if $HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase() != 'resolved'}
 												<TextArea bind:value={$HelpdeskInterface.ticket.notes[0].note} required label="Write your reply" className="w100" />
 												<span class="flex-break" />
-												<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-1 mb-2 w100" accept={['image/png', 'image/jpeg']} on:drop={(e) => core.handleFilesSelect(e)}>
-													<div class="p-2 d-flex gap-2 align-items-center ns ni">
-														<SvgIcon icon="upload" className="text-default" size="sm" />
-														<span class="db text-start t-6 text-default"
-															>Drag & drop here or <span class="link">click</span> to upload (JPG/PNG)
-															<span class="text-muted d-block">Max Allowed Size: {maxFileSize}MB</span></span>
-													</div>
-												</Dropzone>
+												{#if $HelpdeskInterface.objects.ticketAttachment == undefined || ($HelpdeskInterface.objects.ticketAttachment !== undefined && $HelpdeskInterface.objects.ticketAttachment.accepted.length < maxFileCount)}
+													<Dropzone
+														multiple={false}
+														containerClasses="b-r-i bg-lightgrey c-p p-1 mb-2 w100"
+														accept={['image/png', 'image/jpeg']}
+														on:drop={(e) => core.handleFilesSelect(e)}>
+														<div class="p-2 d-flex gap-2 align-items-center ns ni">
+															<SvgIcon icon="upload" className="text-default" size="sm" />
+															<span class="db text-start t-6 text-default"
+																>Drag & drop here or <span class="link">click</span> to upload (JPG/PNG)
+																<span class="text-muted d-block">(Max File Size {maxFileSize}MB)</span></span>
+														</div>
+													</Dropzone>
+												{/if}
 												{#if $HelpdeskInterface.objects.ticketAttachment}
 													<ol class="f001">
 														{#each $HelpdeskInterface.objects.ticketAttachment.accepted as item, i}
@@ -398,14 +404,20 @@
 												{#if $HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase() != 'resolved'}
 													<TextArea bind:value={$HelpdeskInterface.ticket.notes[0].note} required label="Write your reply" className="w100" />
 													<span class="flex-break" />
-													<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-1 mb-2 w100" accept={['image/png', 'image/jpeg']} on:drop={(e) => core.handleFilesSelect(e)}>
-														<div class="p-2 d-flex gap-2 align-items-center ns ni">
-															<SvgIcon icon="upload" className="text-default" size="sm" />
-															<span class="db text-start t-6 text-default"
-																>Drag & drop here or <span class="link">click</span> to upload (JPG/PNG)
-																<span class="text-muted d-block">Max Allowed Size: {maxFileSize}MB</span></span>
-														</div>
-													</Dropzone>
+													{#if $HelpdeskInterface.objects.ticketAttachment == undefined || ($HelpdeskInterface.objects.ticketAttachment !== undefined && $HelpdeskInterface.objects.ticketAttachment.accepted.length < maxFileCount)}
+														<Dropzone
+															multiple={false}
+															containerClasses="b-r-i bg-lightgrey c-p p-1 mb-2 w100"
+															accept={['image/png', 'image/jpeg']}
+															on:drop={(e) => core.handleFilesSelect(e)}>
+															<div class="p-2 d-flex gap-2 align-items-center ns ni">
+																<SvgIcon icon="upload" className="text-default" size="sm" />
+																<span class="db text-start t-6 text-default"
+																	>Drag & drop here or <span class="link">click</span> to upload (JPG/PNG)
+																	<span class="text-muted d-block">(Max File Size {maxFileSize}MB)</span></span>
+															</div>
+														</Dropzone>
+													{/if}
 													{#if $HelpdeskInterface.objects.ticketAttachment}
 														<ol class="f001">
 															{#each $HelpdeskInterface.objects.ticketAttachment.accepted as item, i}
@@ -480,13 +492,16 @@
 								className={'mb-3'} />
 						{/if}
 						<TextArea bind:value={$HelpdeskInterface.ticket.summary} label="Describe your problem in detail" required className={'mb-3'} />
-						<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-3 mb-3" accept={['image/png', 'image/jpeg']} on:drop={(e) => core.handleFilesSelect(e)}>
-							<div class="p-2 d-flex gap-2 align-items-center ns ni">
-								<SvgIcon icon="upload" className="text-default" size="sm" />
-								<span class="db text-start t-6 text-default"
-									>Drag & drop here or <span class="link">click</span> to upload (JPG/PNG) <span class="text-muted d-block">Max Allowed Size: {maxFileSize}MB</span></span>
-							</div>
-						</Dropzone>
+						{#if $HelpdeskInterface.objects.ticketAttachment == undefined || ($HelpdeskInterface.objects.ticketAttachment !== undefined && $HelpdeskInterface.objects.ticketAttachment.accepted.length < maxFileCount)}
+							<Dropzone multiple={false} containerClasses="b-r-i bg-lightgrey c-p p-3 mb-3" accept={['image/png', 'image/jpeg']} on:drop={(e) => core.handleFilesSelect(e)}>
+								<div class="p-2 d-flex gap-2 align-items-center ns ni">
+									<SvgIcon icon="upload" className="text-default" size="sm" />
+									<span class="db text-start t-6 text-default"
+										>Drag & drop here or <span class="link">click</span> to upload (JPG/PNG)
+										<span class="text-muted d-block">(Max File Size {maxFileSize}MB)</span></span>
+								</div>
+							</Dropzone>
+						{/if}
 						{#if $HelpdeskInterface.objects.ticketAttachment}
 							<ol class="f001">
 								{#each $HelpdeskInterface.objects.ticketAttachment.accepted as item, i}

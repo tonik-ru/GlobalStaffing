@@ -2,7 +2,7 @@
 	import { fly } from 'svelte/transition';
 	import GridCell from './GridCell.svelte';
 	import { createEventDispatcher } from 'svelte';
-	import { CheckboxBasic } from './../../../services/elements';
+	import { CheckboxBasic, Checkbox } from './../../../services/elements';
 
 	const fire = createEventDispatcher();
 

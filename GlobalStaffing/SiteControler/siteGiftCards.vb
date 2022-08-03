@@ -748,8 +748,8 @@ Public Class siteGiftCards
             "        <thead>" &
             "            <th>Name</th>" &
             "            <th Class=""d-none d-sm-table-cell"">Description</th>" &
-            "            <th Class=""text-center d-none d-lg-table-cell"">To Coin</th>" &
-            "            <th Class=""text-center d-none d-lg-table-cell"">Limit</th>" &
+            "            <th Class=""d-none d-lg-table-cell"">To Coin</th>" &
+            "            <th Class=""d-none d-lg-table-cell"">Limit</th>" &
             "            <th style='display:none'>Wallet</th>" &
             "            <th Class=""action""></th>" &
             "        </thead>" &
@@ -801,8 +801,8 @@ Public Class siteGiftCards
             If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow " & If(Common.ConvertBoolean(R("active")), "", "deactive") & """ onclick=""gridToggleRow(this)"">", "") &
             "                <td>" & R("name").ToString & "</td>" &
             "                <td class='d-none d-lg-table-cell'>" & R("destinationWallet").ToString & "</td>" &
-            "                <td Class=""text-center d-none d-lg-table-cell"">" & R("toCoinCode").ToString & "</td>" &
-            "                <td class='d-none d-lg-table-cell nowrap text-center'>" & limit & "</td>" &
+            "                <td Class=""d-none d-lg-table-cell"">" & R("toCoinCode").ToString & "</td>" &
+            "                <td class='d-none d-lg-table-cell nowrap'>" & limit & "</td>" &
             "                <td style='display:none'>" & R("destinationWallet").ToString & "</td>" &
             If(Common.ConvertBoolean(R("locked")) = False,
             "                <td Class=""action wBtn"">" &

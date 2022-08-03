@@ -579,13 +579,14 @@ export class UserSettings {
 				_SettingsInterface.modal = clone(SettingsMethods.modal);
 				_SettingsInterface.states.saveSuccess = true;
 			}
-		} else {
-			let res = await response.json();
-			_SettingsInterface.modal.text = res.errors[0].Value;
-			_SettingsInterface.modal.type = 'error';
-			_SettingsInterface.modal.open = true;
-			_SettingsInterface.modal.error = true;
-		}
+		} 
+        // else {
+		// 	let res = await response.json();
+		// 	_SettingsInterface.modal.text = res.errors[0].Value;
+		// 	_SettingsInterface.modal.type = 'error';
+		// 	_SettingsInterface.modal.open = true;
+		// 	_SettingsInterface.modal.error = true;
+		// }
 
 		_updateStore(_SettingsInterface);
 	};
