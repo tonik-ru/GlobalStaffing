@@ -242,4 +242,10 @@ Public Class CustomerApp
     Public Overrides Function ToString() As String
         Return ID & ": " & name
     End Function
+
+    Public ReadOnly Property isViewOnly As Boolean
+        Get
+            Return String.IsNullOrEmpty(secretKeyID) AndAlso String.IsNullOrEmpty(bbSecretKeyID) AndAlso String.IsNullOrEmpty(ProviderData) AndAlso Provider = eNetworkProvider.Blockchain
+        End Get
+    End Property
 End Class

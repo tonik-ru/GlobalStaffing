@@ -139,4 +139,10 @@ Public Class CustomerAccount
             Return App?.isCredit
         End Get
     End Property
+
+    Public ReadOnly Property isViewOnly As Boolean
+        Get
+            Return App?.isViewOnly
+        End Get
+    End Property
 End Class

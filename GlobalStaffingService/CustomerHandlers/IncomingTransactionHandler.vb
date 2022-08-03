@@ -144,9 +144,9 @@ Public Class IncomingTransactionHandler
         End If
         Dim SelectedWallets As IEnumerable(Of CustomerAccount)
         If bbCoin Is Nothing Then
-            SelectedWallets = Wallets.Where(Function(x) sameBlockchainCoins.Exists(Function(y) y.CoinCode.ToLower = x.CoinCode.ToLower AndAlso ((y.Network.ToLower = x.network.ToLower AndAlso x.Provider = eNetworkProvider.Blockchain) OrElse (coin.isWyreBlockchain() AndAlso x.Provider = eNetworkProvider.Wyre AndAlso Not String.IsNullOrEmpty(x.App.ProviderData)))))
+            SelectedWallets = Wallets.Where(Function(x) Not x.isViewOnly AndAlso sameBlockchainCoins.Exists(Function(y) y.CoinCode.ToLower = x.CoinCode.ToLower AndAlso ((y.Network.ToLower = x.network.ToLower AndAlso x.Provider = eNetworkProvider.Blockchain) OrElse (coin.isWyreBlockchain() AndAlso x.Provider = eNetworkProvider.Wyre AndAlso Not String.IsNullOrEmpty(x.App.ProviderData)))))
         Else
-            SelectedWallets = Wallets.Where(Function(x) sameBlockchainCoins.Exists(Function(y) y.CoinCode.ToLower = If(String.IsNullOrEmpty(x.bbCoinCode), x.CoinCode.ToLower, x.bbCoinCode.ToLower)))
+            SelectedWallets = Wallets.Where(Function(x) Not x.isViewOnly AndAlso sameBlockchainCoins.Exists(Function(y) y.CoinCode.ToLower = If(String.IsNullOrEmpty(x.bbCoinCode), x.CoinCode.ToLower, x.bbCoinCode.ToLower)))
         End If
         Dim groupIDs = New HashSet(Of Integer)(SelectedWallets.Select(Function(y) y.appGroupID))
         Dim AddressList = Apps.Where(Function(x) groupIDs.Contains(x.groupID) AndAlso skipWallets.Contains(x.bankID.ToLower) = False).Select(Function(z) If(bbCoin IsNot Nothing AndAlso Not String.IsNullOrEmpty(z.bbWallet), z.bbWallet, z.bankID)).ToList
