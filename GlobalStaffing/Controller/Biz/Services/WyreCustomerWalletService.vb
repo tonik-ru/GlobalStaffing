@@ -5,13 +5,14 @@ Imports GlobalStaffingCrypto.BlockchainAccess.Wyre.Model
 Imports GlobalStaffingCrypto.Services
 Imports GlobalStaffing.Core.CacheManager
 Imports GlobalStaffing.DbAccess
+Imports Soss.Client
 
 Namespace Biz.Services
     Public Class WyreCustomerWalletService
         Inherits BaseService
         Implements IWyreWalletService
 
-       Public Property Log As ILogger
+        Public Property Log As ILogger
 
         Public Sub New()
             cache = ServiceFactory.GetJsonCache()
@@ -22,7 +23,7 @@ Namespace Biz.Services
                 Return $"WyreWallet-{address.ToLower()}"
             Else
                 Return $"WyreWallet-{address.ToLower()}-{coinCode.ToLower()}"
-            End if
+            End If
         End Function
 
         Private Async Function FindWalletByAddressImp(address As String, coinCode As String) As Task(Of CustomerCryptoWalletInfo)
@@ -61,8 +62,8 @@ Namespace Biz.Services
             Dim policy = New Soss.Client.CreatePolicy(TimeSpan.FromMinutes(1440), True)
 
             For Each w In wallets
-                cache.Insert(BuildCacheKey(w.Address, Nothing), w, policy, True, False)
-                cache.Insert(BuildCacheKey(w.Address, w.CoinCode), w, policy, True, False)
+                InsertItemInCache(w.Address, Nothing, w, policy)
+                InsertItemInCache(w.Address, w.CoinCode, w, policy)
             Next
 
             Dim poolKey = $"WyreWalletsLoaded"
@@ -77,6 +78,12 @@ Namespace Biz.Services
             '    .ToDictionary(Function(x) $"WyreWallet-{x.Key.ToLower()}", Function(x) New Soss.Client.SossObjDescriptor(x.First(), policy, Nothing))
             'cache.Add(bySrn)
         End Function
+
+        Private Sub InsertItemInCache(address As String, coinCode As String, w As CustomerCryptoWalletInfo, policy As CreatePolicy)
+            Dim key = BuildCacheKey(address, coinCode)
+            cache.Insert(key, w, policy, True, False)
+            Log?.Info("WyreCustomerWalletService.InsertItemInCache", $"Key: {key} inserted")
+        End Sub
 
         Private Async Function LoadItems() As Task(Of List(Of CustomerCryptoWalletInfo))
             Dim dt = Await DB.ExecuteListAsync(Of WyreAppData)(CN, "spGetCustomerApps", ParametersList.Create("customerID", 0).Add("wyreLookup", True)).ConfigureAwait(False)
