@@ -255,6 +255,14 @@ Public Class restAccounts
         Return res
     End Function
 
+    Private Shared Function IsAllowedNetwork(network As String, customer As Customer) As Boolean
+        If String.Compare(network, CryptoCoin.NetworkTron, True) = 0 Then
+            Return customer.ID = 40
+        Else
+            Return True
+        End If
+    End Function
+
     Public Shared Function SaveApp(Request As HttpRequestMessage, req As SaveAppInput) As HttpResponseMessage
         Dim errors As New List(Of DataItem)
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
@@ -325,7 +333,7 @@ Public Class restAccounts
 
                         If app.coins?.Count = 0 Then
                             'If app.network <> "ETH" AndAlso app.network <> "BTC" Then
-                            If Not WalletPoolMgr.IsSupportedNetwork(app.network) Then
+                            If Not WalletPoolMgr.IsSupportedNetwork(app.network) OrElse Not IsAllowedNetwork(app.network, ActiveCustomer) Then
                                 errors.Add(New DataItem With {.ID = "cboNetwork", .Value = "Wallet Network is not valid"})
                             End If
 
@@ -335,7 +343,7 @@ Public Class restAccounts
                         Else
                             For Each coin In app.coins
                                 'If coin.network <> "ETH" AndAlso coin.network <> "BTC" Then
-                                If Not WalletPoolMgr.IsSupportedNetwork(coin.network) Then
+                                If Not WalletPoolMgr.IsSupportedNetwork(coin.network) OrElse Not IsAllowedNetwork(coin.network, ActiveCustomer) Then
                                     errors.Add(New DataItem With {.ID = "cboNetwork", .Value = "Wallet Network is not valid"})
                                     Exit For
                                 End If
@@ -465,7 +473,7 @@ Public Class restAccounts
 
                         'we will get:
                         'w.Network = WYRE, w.Wallet.Network = ETH (for wyre)
-                        'w.Network = ETH (for regualar wallet)
+                        'w.Network = ETH (for regular wallet)
                         newWallets.ForEach(Sub(x) createdWallets(x.Wallet.network) = x)
                     End If
 

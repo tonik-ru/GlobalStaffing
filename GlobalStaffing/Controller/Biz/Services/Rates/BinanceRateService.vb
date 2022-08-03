@@ -70,7 +70,7 @@ Namespace Biz.Services.Rates
 
         Private Async Function LoadRatesImp() As Task(Of Dictionary(Of String, Decimal))
             Dim url = "https://api.binance.com/api/v1/ticker/allBookTickers"
-            Dim strResp = Await _client.GetStringAsync(url).ConfigureAwait(False)
+            Dim strResp = Await _client.GetStringAsync(url).TimeoutAfter(30000).ConfigureAwait(False)
             Dim data = Newtonsoft.Json.JsonConvert.DeserializeObject(Of List(Of BinanceRateDto))(strResp)
             Dim lstPairs = Await GetAllBinancePairs().ConfigureAwait(False)
             Dim allPairs = lstPairs.Symbols.ToDictionary(Function(x) x.symbol)
@@ -96,7 +96,7 @@ Namespace Biz.Services.Rates
 
         Private Async Function GetAllBinancePairsImp() As Task(Of SymbolsList)
             Dim url = "https://api.binance.com/api/v1/exchangeInfo"
-            Dim strResp = Await _client.GetStringAsync(url).ConfigureAwait(False)
+            Dim strResp = Await _client.GetStringAsync(url).TimeoutAfter(30000).ConfigureAwait(False)
             Dim data = Newtonsoft.Json.JsonConvert.DeserializeObject(Of BinanceExchangeInfoDto)(strResp)
 
             Dim lstCoins = Await _cs.GetAllItems().ConfigureAwait(False)

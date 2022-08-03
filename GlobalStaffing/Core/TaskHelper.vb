@@ -9,7 +9,7 @@ Namespace Core
         <Extension()>
         Public Async Function TimeoutAfter(Of TResult)(t As Task(Of TResult), millisecondsTimeout As Integer) As Task(Of TResult)
             If t Is Await Task.WhenAny(t, Task.Delay(millisecondsTimeout)).ConfigureAwait(False) Then
-                Return Await t
+                Return Await t.ConfigureAwait(False)
             Else
                 Throw New TimeoutException()
             End If
@@ -18,7 +18,7 @@ Namespace Core
         <Extension()>
         Public Async Function TimeoutAfter(t As Task, millisecondsTimeout As Integer) As Task
             If t Is Await Task.WhenAny(t, Task.Delay(millisecondsTimeout)).ConfigureAwait(False) Then
-                Await t
+                Await t.ConfigureAwait(False)
             Else
                 Throw New TimeoutException()
             End If
