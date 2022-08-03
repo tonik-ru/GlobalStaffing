@@ -23,6 +23,7 @@
 	export let title: string = '';
 	export let text: string = '';
 	export let html: string = '';
+	export let keepOpen: boolean = false;
 	export let uniqueID = 0;
 
 	let component = undefined;
@@ -91,12 +92,19 @@
 	//     importModule(isInsert ? type : $modalHandler.modalType);
 	// }
 
-	const handleClose = (d) => {
-		modalReset();
+	const handleClose = async (d) => {
+		await modalReset();
 		dispatch(d);
 	};
 
-	onDestroy(() => {
+	const handleSubmit = async (keepOpen = false) => {
+		if (!keepOpen) {
+			await modalReset();
+		}
+		dispatch('submit');
+	};
+
+	onDestroy(async () => {
 		open = false;
 	});
 </script>
@@ -113,7 +121,7 @@
 		html={html ? html : undefined}
 		caller="mh-i"
 		kind={propKind || undefined}
-		on:submit={() => dispatch('submit')}
+		on:submit={handleSubmit}
 		on:clickclose={() => {
 			dispatch('clickclose');
 		}}
@@ -142,7 +150,7 @@
 		on:close={$modalHandler.modalOnClose ? $modalHandler.modalOnClose : undefined}
 		on:close={() => handleClose('close')}
 		on:submit={$modalHandler.modalOnSubmit ? $modalHandler.modalOnSubmit : undefined}
-		on:submit={() => dispatch('submit')}
+		on:submit={() => handleSubmit(!$modalHandler.modalCloseOnSubmit)}
 		on:clickclose={() => handleClose('clickclose')}
 		on:close={() => dispatch('close')} />
 {/if}

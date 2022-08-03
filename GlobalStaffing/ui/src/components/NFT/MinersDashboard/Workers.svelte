@@ -34,6 +34,7 @@
 	import Storage from '../../../services/utilities/storage';
 	import { ActivityLoader } from '../../../services/loaders';
 	import { FormatString } from '../../../services/utilities/format';
+	import { itemsTotal } from '../../Invoices/services';
 
 	const core = new Miners();
 	let data = new Data();
@@ -470,7 +471,7 @@
 						topElementClass="g-r"
 						bottomElementClass="g-r"
 						items={$Assets}
-						extraLoadOffset={500}
+						extraLoadOffset={300}
 						let:item
 						let:index
 						bind:start
@@ -564,9 +565,15 @@
 								</div>
 							</div>
 							<div class="g-c align-vm text-center">
-								<div class="d-flex flex-row align-items-center justify-content-center">
+								<div class="d-flex flex-row align-items-center justify-content-center" on:click={() => core.showHistory(item)}>
 									{#if item.tasksCount != undefined && item.tasksCount > 0}
-										<SvgIcon icon="support" size={14} data-tip="Tasks Assigned" />
+										<!-- {#if item.tasks && item.tasks.length && item.tasks.filter((i) => i.platform !== 1).length > 0}
+											<SvgIcon icon="support" size={14} data-tip="Open Tickets" />
+										{/if}
+										{#if item.tasks && item.tasks.length && item.tasks.filter((i) => i.platform === 1).length > 0}
+											<SvgIcon icon="user-full" size={14} data-tip="Tasks Assigned" />
+										{/if} -->
+										<SvgIcon icon="support" size={14} data-tip="Open Tickets" />
 									{/if}
 								</div>
 							</div>

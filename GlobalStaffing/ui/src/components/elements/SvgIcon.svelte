@@ -60,7 +60,7 @@
 					</svg>
 				{:else}
 					<svg
-						data-cache={'100'}
+						data-cache="disabled"
 						data-src={`${_source}${icon}.svg`}
 						data-unique-ids="disabled"
 						data-css-scoping="enabled"
@@ -87,7 +87,7 @@
 				</svg>
 			{:else}
 				<svg
-					data-cache={'100'}
+					data-cache="disabled"
 					data-src={`${_source}${icon}.svg`}
 					data-unique-ids="disabled"
 					data-css-scoping="enabled"

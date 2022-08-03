@@ -248,7 +248,7 @@ export class Miners {
         let _Assets = get(Assets);
         let checkedRows = _MinersInterface.ui.checkedRows.filter(i => i.checked);
         let checkedRowsIDs = Array.from(checkedRows, i => i.id);
-        _MinersInterface.ui.checkedRows = _Assets.map((item) => Object.assign({ id: item['id'], checked: checkedRowsIDs.includes(item['id']) ? true : false, lock: item["lock"] })); // necessary for svelte value bind to work!
+        _MinersInterface.ui.checkedRows = _Assets.map((item) => Object.assign({ id: item['id'], checked: checkedRowsIDs.includes(item['id']) ? true : false, lock: item["lock"], nftID:item["nftID"] })); // necessary for svelte value bind to work!
 
         multiUpdateStore.store = MinersInterface;
         multiUpdateStore.set = [
@@ -878,23 +878,55 @@ export class Miners {
         }
     }
 
-    saveOwner = async () => {
+    saveOwner = async (confirmed=false) => {
         const _MinersInterface = get(MinersInterface);
-        let assetIDs = _MinersInterface.miners.owner.affectedAssets.map(i => i.id);
-        const response = await fetch.POSTJSON('saveNFTClient', {assetIDs: assetIDs, customerID: _MinersInterface.miners.owner.customerID, nftID: _MinersInterface.miners.owner.nftID});
-        if (response.ok) { 
-            modal.modalType = 'success';
-            modal.modalTitle = 'Asset Moved to a New Owner';
-            modal.modalText = `Asset was moved to new customer ID: ${_MinersInterface.miners.owner.customerID}, NFT ID: ${_MinersInterface.miners.owner.nftID}`
-            modal.modalOpen = true;
-            modal.modalOnClose = () => {
-                multiUpdateStore.store = MinersInterface;
-                multiUpdateStore.set = [
-                    {object: "miners.owner.edit", value: false},
-                ];
-                multiUpdateStore.update();
-                this.loadAssets(true);
+        const _Assets = get(Assets);
+        const _NFTs = get(NFTs);
+        let affectedAssets = _MinersInterface.miners.owner.affectedAssets;
+        let assetIDs = affectedAssets.map(i => i.id);
+        let assetsNFTIDs = affectedAssets.map(i => i.nftID);
+        assetsNFTIDs = [...new Set(assetsNFTIDs)];
+        let newOwnerNFTID = _MinersInterface.miners.owner.nftID;
+        let newOwnerLocation = _NFTs.find(i => i.id == newOwnerNFTID);
+        let newOwnerLocationID = 0;
+        if (newOwnerLocation) {
+            newOwnerLocationID = newOwnerLocation.location.id;
+        }
+        let locationMismatch = false;
+        let findNFTs = _NFTs.filter(i => assetsNFTIDs.includes(i.id));
+        for (let n of findNFTs) {
+            if (n.location && n.location.id != newOwnerLocationID) {
+                locationMismatch = true;
+                break;
             }
+        }
+        
+        if (confirmed || !locationMismatch) {
+            const response = await fetch.POSTJSON('saveNFTClient', { assetIDs: assetIDs, customerID: _MinersInterface.miners.owner.customerID, nftID: newOwnerNFTID });
+            if (response.ok) {
+                modal.modalType = 'success';
+                modal.modalTitle = 'Asset Moved to a New Owner';
+                modal.modalHTML = `<span class="nowrap">Asset was moved to new customer ID: ${_MinersInterface.miners.owner.customerID}, NFT ID: ${_MinersInterface.miners.owner.nftID}</span>`
+                modal.modalProps = { width: 550, actionText: "Close" }
+                modal.modalOpen = true;
+                modal.modalOnClose = () => {
+                    multiUpdateStore.store = MinersInterface;
+                    multiUpdateStore.set = [
+                        { object: "miners.owner.edit", value: false },
+                    ];
+                    multiUpdateStore.update();
+                    this.loadAssets(true);
+                }
+                modal.create();
+            }
+        } else {
+            modal.modalType = "Warning";
+            modal.modalOpen = true
+            modal.modalTitle = "Locations Warning"
+            modal.modalText = `Miners locations mismatch was detected while trying to move ownership. Please confirm to proceed with the moving process.`
+            modal.modalOnSubmit = () => this.saveOwner(true);
+            modal.modalCloseOnSubmit = true;
+            modal.modalProps = { width: 450, actionText: "Confirm" }
             modal.create();
         }
     }

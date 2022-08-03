@@ -286,7 +286,6 @@
 	// esc key exit modal
 	const escKeyClose = async (e) => {
 		let activeElement: any = document.activeElement;
-		console.log(activeElement);
 		if (e.key === 'Escape' && activeElement && activeElement.nodeName != 'INPUT' && !activeElement.classList.contains('gsContextMenu')) {
 			open = false;
 		} else if (e.key === 'Escape' && activeElement) {

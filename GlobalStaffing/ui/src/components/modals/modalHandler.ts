@@ -1,6 +1,7 @@
 import { writable } from 'svelte/store';
 
 class ModalInterface {
+    // IF ADD, DON'T FORGET TO ALSO ADD ON RESET BELOW
     modalID: number = 1;
     modalType:string = ""; // "" or "Empty", "Error", "Success", "PageEmpty"
     modalComponent: object = undefined;
@@ -45,7 +46,8 @@ export class ModalInsert extends ModalInterface {
 export const modalHandler = writable({ ...new ModalInterface });
 export class ModalCreate extends ModalInterface {
     _modalObj: any;
-    create = () => {
+    _origianlMI = { ...new ModalInterface };
+    create = async () => {
         this._modalObj = {
             modalID : Math.floor(Math.random() * 10000),
             modalType : this.modalType,
@@ -62,8 +64,24 @@ export class ModalCreate extends ModalInterface {
             modalCloseOnSubmit: this.modalCloseOnSubmit ? this.modalCloseOnSubmit : false
         }
         modalHandler.update(value => value = this._modalObj);
+        
+        // RESET ModalInterface values
+        let r = this._origianlMI;
+        this.modalID = r.modalID;
+        this.modalType = r.modalType;
+        this.modalComponent = r.modalComponent;
+        this.modalOpen = r.modalOpen;
+        this.modalData = r.modalData;
+        this.modalProps = r.modalProps;
+        this.modalTitle = r.modalTitle;
+        this.modalText = r.modalText;
+        this.modalHTML = r.modalHTML;
+        this.modalActionText = r.modalActionText;
+        this.modalOnClose = r.modalOnClose;
+        this.modalOnSubmit = r.modalOnSubmit;
+        this.modalCloseOnSubmit = r.modalCloseOnSubmit;
     }
 }
-export const modalReset = () => {
+export const modalReset = async () => {
     modalHandler.update(value => value = {...new ModalInterface});
 }

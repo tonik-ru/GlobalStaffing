@@ -71,8 +71,6 @@
 		let content_height = 0; //top - scrollY;
 		let i = start;
 
-		// console.log('refresh');
-		dispatch('refresh');
 		let active_rows_height = 0;
 		while (content_height < viewport_height + extraLoadOffset && i < items.length) {
 			let row = rows && rows.length ? rows[i - start] : undefined;
@@ -106,6 +104,12 @@
 
 		bottom = remaining * average_height;
 		height_map.length = items.length;
+
+		clearTimeout(rfrTmr);
+		rfrTmr = setTimeout(() => {
+			console.log('refresh');
+			dispatch('refresh');
+		}, 0);
 	}
 
 	let sTmr;
