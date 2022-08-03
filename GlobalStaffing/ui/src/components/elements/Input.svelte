@@ -284,12 +284,12 @@
 	});
 
 	const handleFormat = async (clear) => {
+		if (!ref) return;
 		if (format != '') {
 			if (!clear && prevFormat == format) return;
-			prevFormat = format;
 			await import('../../services/utilities/format').then((res) => {
 				if (format && (format == 'currency' || format.toLowerCase().startsWith('currency-'))) {
-					if (ref.dataset.imask) {
+					if (ref && ref.dataset && ref.dataset.imask) {
 						const event = new CustomEvent('IMASKUpdate', { detail: { format, clear, update: prevFormat != format } });
 						ref.dispatchEvent(event);
 					} else {
@@ -297,12 +297,13 @@
 					}
 				}
 			});
-			if (ref.getAttribute('listener') !== 'true') {
+			if (ref && ref.getAttribute('listener') !== 'true') {
 				ref.addEventListener('IMASK_UPDATED_UPDATEREF', (event) => {
 					formatFix();
 					bindUnmasked();
 				});
 			}
+			prevFormat = format;
 		}
 	};
 

@@ -35,10 +35,12 @@
 		kind="crystal"
 		actionText={$PaymentsInterface.ui.wizardActionText}
 		closeButtonText={$PaymentsInterface.ui.wizardCloseText}
-        hideCloseButton={!$PaymentsInterface.ui.transactionSuccess}
+		hideCloseButton={!$PaymentsInterface.ui.transactionSuccess}
 		centerAlign={false}
 		validate="wiz_transfer"
 		hideSubTitle={!$device.desktop}
+		allowFootSlot
+		footClass="p-r"
 		on:submit={() => payments.navigate()}
 		on:open={() => payments.init()}
 		on:close={() => payments.onCloseWizard()}>
@@ -56,12 +58,28 @@
 			</div>
 		</div>
 
+		<svelte:fragment slot="footSlot">
+			{#if $device.desktop && $PaymentsInterface.ui.wizardStep > 1 && !$PaymentsInterface.ui.transactionSuccess}
+				<div transition:fly={{ duration: 200, x: -30, delay: 150 }} class="p-a" style="left:0;">
+					<Button icon="arrow-left" kind="default" size="lg" text="Back" className="btn-w1 round" onClick={() => payments.navigate(false)} />
+				</div>
+			{/if}
+		</svelte:fragment>
+
 		{#if !$PaymentsInterface.ui.transactionSuccess}
 			<div class="d-flex flex-row align-items-center justify-content-between mb-4">
 				{#if $PaymentsInterface.ui.wizardStep > 1 && !$PaymentsInterface.ui.transactionSuccess}
 					<!-- WIZARD BACK BUTTON-->
-					<div transition:fly={{ duration: 200, x: -30 }} class="wiz_back p-a z3">
-						<Button icon="arrow-left" kind="link" size="sm" text="Back" onClick={() => payments.navigate(false)} />
+					{#if !$device.desktop}
+						<div transition:fly={{ duration: 200, x: -30 }} class="wiz_back p-a z3">
+							<Button icon="arrow-left" kind="link" size="sm" text="Back" onClick={() => payments.navigate(false)} />
+						</div>
+					{/if}
+				{/if}
+
+				{#if $PaymentsInterface.ui.showDoneButton && $PaymentsInterface.ui.doneButtonFunction}
+					<div transition:fly={{ duration: 200, x: -30 }} class="wiz_back p-a z3 me-3" style="right:0">
+						<Button kind="link" size="sm" text="Done" onClick={$PaymentsInterface.ui.doneButtonFunction} />
 					</div>
 				{/if}
 
@@ -76,7 +94,7 @@
 							forceInitialRun
 							items={$PaymentsInterface.ui.wizardStepsBar.initial}
 							bind:selectedValue={$PaymentsInterface.ui.wizardType}
-							on:select={() => payments.handleType($PaymentsInterface.ui.wizardType)} />
+							on:select={() => payments.handleType($PaymentsInterface.ui.wizardType, true)} />
 					{:else if $PaymentsInterface.ui.wizardStep == 2 || ($PaymentsInterface.ui.wizardStep == 3 && $PaymentsInterface.ui.wizardType == 1)}
 						{#if $PaymentsInterface.ui.wizardType == 0 || ($PaymentsInterface.ui.wizardStep == 3 && $PaymentsInterface.ui.wizardType == 1)}
 							<ToggleButton
@@ -86,7 +104,7 @@
 								iconSize={18}
 								items={$PaymentsInterface.ui.wizardStepsBar.transfer}
 								bind:selectedValue={$PaymentsInterface.transactionInput.direction}
-								on:select={() => payments.focusAmountInput()} />
+								on:select={() => payments.changeDirection()} />
 						{:else}
 							<h6 class="w100 text-center m0 p0 lh-1">
 								{#if $PaymentsInterface.ui.wizardStep == 2 && $PaymentsInterface.ui.newRecipient}
@@ -98,7 +116,7 @@
 								{:else if $PaymentsInterface.ui.editRecipient}
 									Edit Recipient
 								{:else}
-									Select Destination
+									Payment Destination
 								{/if}
 							</h6>
 						{/if}

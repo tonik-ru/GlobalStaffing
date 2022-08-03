@@ -50,9 +50,10 @@ export default class Format {
 		const accLocale = get(accountLocale);
 		let decimal = accLocale.decimals ? accLocale.decimals : '.';
 		let thousandsSep = decimal == '.' ? ',' : '.';
-		let ref = inputElement;
+        let ref = inputElement;
+        if (!ref) return;
 		let setNew = true;
-		if (ref.dataset.imask) {
+		if (ref && ref.dataset && ref.dataset.imask) {
 			setNew = false;
 		}
 		ref.dataset.imask = true;

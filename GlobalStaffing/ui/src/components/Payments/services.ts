@@ -4,6 +4,7 @@ import clone from 'just-clone';
 import { MultiUpdateStore, UpdateStore, accounts, accountsIncludingSub, publicTokens, accountLocale } from '../../services/utilities/stores';
 import { loadScript,isSafe, sortArray } from '../../services/utilities/general';
 import { FormatString, round } from '../../services/utilities/format';
+import {  Validate } from '../../services/utilities/validate'
 import { getAccounts} from '../Dashboard/services'
 import { Accounts } from '../Accounts/services'
 import { ModalCreate } from '../modals/modalHandler';
@@ -13,6 +14,8 @@ const updateStore = new UpdateStore;
 const multiUpdateStore = new MultiUpdateStore;
 const modal = new ModalCreate;
 
+
+let previousWizardType = 0;
 
 const PaymentsMethods = {
     ui: {
@@ -35,6 +38,8 @@ const PaymentsMethods = {
                 // {text:"Receiving Amount", value:2, sub: "Exact amount to destination"}
             ]
         },
+        showDoneButton: false, // used to save recipient or profile and not continue wizard steps (appears top right of wizard)
+        doneButtonFunction: undefined,
         amountFormat: undefined,
         allowDust: false,
         selectDestination: false,
@@ -51,6 +56,7 @@ const PaymentsMethods = {
         newProfileAdvanced: false,
         profileAvailableNetworks: [],
         profileLimitType: 0,
+        balanceConvertedToWorkingCoin : ""
     },
     transactionInput: {
         authentication  : {},
@@ -205,8 +211,17 @@ export const NewProfile = writable(clone(newProfileMethod));
 
 export class Payments {
 
-    init = async () => {
-        await this.handleType();
+    init = async (keepSources=false) => {
+        await this.handleType(false,keepSources);
+    }
+
+    convertAmount = async (fromAmount, fromCoinCode, fromNetwork, toCoinCode, toNetwork) => {
+        let res = undefined;
+        const response = await fetch.POSTJSON("convertAmount", { fromAmount, fromCoinCode, fromNetwork, toCoinCode, toNetwork });
+        if (response.ok) {
+            res = await response.json();
+        }
+        return res;
     }
 
     prefillAmount = async (prefill) => {
@@ -227,14 +242,20 @@ export class Payments {
         }
     }
 
-    handleType = async (type?) => {
+    handleType = async (type?, keepSources = false) => {
         if (type) {
-            await this.resetWizard(type,false);
+            await this.resetWizard(type,false,keepSources);
         }
         const _PaymentsInterface = get(PaymentsInterface);
         const wizardType = _PaymentsInterface.ui.wizardType;
         const paymentMethods = clone(PaymentsMethods)
-        
+
+        if (keepSources && wizardType == previousWizardType) { // will keep source and desctination wallets selected, but only if the same wizard type, on switch it will force clear
+            paymentMethods.transactionInput.fromAccountID = _PaymentsInterface.transactionInput.fromAccountID
+            paymentMethods.transactionInput.toAccountID = _PaymentsInterface.transactionInput.toAccountID
+            paymentMethods.recipient = _PaymentsInterface.recipient;
+        }
+
         // reset on switch
         _PaymentsInterface.transactionInput = paymentMethods.transactionInput;
         // HANDLE TYPE REQUIREMENTS
@@ -248,10 +269,13 @@ export class Payments {
             await this.recipientsGet();
         }
 
+        previousWizardType = wizardType;
+
         // UPDATE STORES
         multiUpdateStore.store = PaymentsInterface;
         multiUpdateStore.set = [
-            { object: "ui", value: _PaymentsInterface.ui }
+            { object: "ui", value: _PaymentsInterface.ui },
+            { object: "recipient", value: paymentMethods.recipient}
         ];
         multiUpdateStore.update();
     }
@@ -265,6 +289,8 @@ export class Payments {
         let keepStep = false;
         let estimate = _PaymentsInterface.objects.transactionSettings.transferEstimate 
 
+        _PaymentsInterface.ui.showDoneButton = false;
+        _PaymentsInterface.ui.doneButtonFunction = undefined;
         
         if (next) {
             if (_PaymentsInterface.ui.transactionSuccess) {
@@ -502,15 +528,16 @@ export class Payments {
             // BACK
             switch (wizardType) {
                 case 0: {
-                    if (activeStep == 2) {
-                        await this.resetWizard(wizardType);
+                    if (activeStep == 1) {
+                        _PaymentsInterface.ui.balanceConvertedToWorkingCoin = "";
+                    } else if (activeStep == 2) {
+                        await this.resetWizard(wizardType, true, true);
                     }
                     break;
                 }
                 case 1: {
                     if (activeStep == 1) {
                     } else if (activeStep == 2) {
-                        debugger
                         if (_PaymentsInterface.ui.editFromDestination) {
                             _PaymentsInterface.ui.editFromDestination = false;
                             if (_PaymentsInterface.ui.editRecipientBank) {
@@ -534,16 +561,16 @@ export class Payments {
                             _PaymentsInterface.ui.wizardTitle = "Pay Someone";
                             _PaymentsInterface.ui.wizardSubtitle = "";
                             await this.resetNewProfile();
-                            await this.recipientsGet();
+                            // await this.recipientsGet();
                             await this.resetNewRecipient();
                             if (_PaymentsInterface.ui.newProfile && !_PaymentsInterface.ui.ignoreRecipient) { // GOES BACK TO PROFILE SELECT // if new profile screen
                                 if (!_PaymentsInterface.ui.ignoreRecipient && isSafe(()=>_PaymentsInterface.recipient.data.recipients[0].profiles.length)) {
                                     keepStep = true;
                                 }
                             } else {
-                                _PaymentsInterface.recipient.name = "";
-                                _PaymentsInterface.recipient.id = -1;
-                                _PaymentsInterface.recipient.data = undefined;
+                                // _PaymentsInterface.recipient.name = "";
+                                // _PaymentsInterface.recipient.id = -1;
+                                // _PaymentsInterface.recipient.data = undefined;
                             }
                             
                             _PaymentsInterface.ui.selectDestination = _PaymentsInterface.ui.newProfile ? true : false;
@@ -569,11 +596,11 @@ export class Payments {
 
                         await this.resetTransactionInput();
   
-                        let recipients = await this.recipientsGet();
+                        //let recipients = await this.recipientsGet();
                         await this.recipientGet(_PaymentsInterface.recipient.id);
-                        if (recipients) {
-                            _PaymentsInterface.objects.recipients = recipients.recipients;
-                        }
+                        // if (recipients) {
+                        //     _PaymentsInterface.objects.recipients = recipients.recipients;
+                        // }
                     } else if (activeStep == 4) {
                         _PaymentsInterface.ui.wizardActionText = "Continue";
                     }
@@ -669,17 +696,24 @@ export class Payments {
         return success;
     }
 
-    resetWizard = async (type?, reinit=true) => {
+    resetWizard = async (type?, reinit = true, keepSources = false) => {
         let _PaymentsMethods = clone(PaymentsMethods);
         if (type) {
             _PaymentsMethods.ui.wizardType = type;
+        }
+
+        if (keepSources) {
+            const _PaymentsInterface = get(PaymentsInterface);
+            _PaymentsMethods.transactionInput.fromAccountID = _PaymentsInterface.transactionInput.fromAccountID
+            _PaymentsMethods.transactionInput.toAccountID = _PaymentsInterface.transactionInput.toAccountID
+            _PaymentsMethods.recipient = _PaymentsInterface.recipient;
         }
 
         updateStore.store = PaymentsInterface;
         updateStore.value = _PaymentsMethods
         updateStore.update();
         if (reinit) {
-            await this.init();
+            await this.init(keepSources);
         }
     }
 
@@ -826,6 +860,32 @@ export class Payments {
             { object: "ui", value: _PaymentsInterface.ui }
         ];
         multiUpdateStore.update();
+
+        await this.changeCoinCurrency();
+    }
+
+    changeDirection = async () => {
+        const _PaymentsInterface = get(PaymentsInterface);
+
+        let direction = _PaymentsInterface.transactionInput.direction; // sending 1, receiving 2
+        let from = _PaymentsInterface.transactionInput.fromCoin;
+        let to = _PaymentsInterface.transactionInput.toCoin;
+
+        if (direction == 1) {
+            _PaymentsInterface.transactionInput.coinCurrency.coinCode = from.coinCode;
+            _PaymentsInterface.transactionInput.coinCurrency.network = from.network;
+        } else {
+            _PaymentsInterface.transactionInput.coinCurrency.coinCode = to.coinCode;
+            _PaymentsInterface.transactionInput.coinCurrency.network = to.network;
+        }
+
+        updateStore.store = PaymentsInterface;
+        updateStore.object = "transactionInput";
+        updateStore.value = _PaymentsInterface.transactionInput;
+        updateStore.update();
+
+        await this.changeCoinCurrency();
+        this.focusAmountInput();
     }
 
     focusAmountInput = () => {
@@ -859,16 +919,27 @@ export class Payments {
         return assetItems
     }
 
-    changeCoinCurrency = () => {
+    changeCoinCurrency = async () => {
         const _PaymentsInterface = get(PaymentsInterface);
         _PaymentsInterface.transactionInput.amount = "";
         _PaymentsInterface.ui.amountFormat = `currency-${_PaymentsInterface.transactionInput.coinCurrency.coinCode}`;
         
+        if (!_PaymentsInterface.transactionInput.coinCurrency.coinCode.startsWith("USD")) {
+            let fromAmount = _PaymentsInterface.objects.transactionSettings.fromAccount.coins[0].balanceCoin;
+            let convAmount = await this.convertAmount(fromAmount, _PaymentsInterface.transactionInput.fromCoin.coinCode, _PaymentsInterface.transactionInput.fromCoin.network, _PaymentsInterface.transactionInput.coinCurrency.coinCode, _PaymentsInterface.transactionInput.coinCurrency.network)
+            if (convAmount && convAmount.amountCoin) {
+                _PaymentsInterface.ui.balanceConvertedToWorkingCoin = convAmount.amountCoin + " " + _PaymentsInterface.transactionInput.coinCurrency.coinCode;
+            }
+        } else {
+             _PaymentsInterface.ui.balanceConvertedToWorkingCoin = ""   
+        }
+
         // let coinCurrencyNetwork = "";
         // _PaymentsInterface.transactionInput.coinCurrency.network = coinCurrencyNetwork
         multiUpdateStore.store = PaymentsInterface;
         multiUpdateStore.set = [
             { object: "ui", key: "amountFormat", value: _PaymentsInterface.ui.amountFormat },
+            { object: "ui", key: "balanceConvertedToWorkingCoin", value: _PaymentsInterface.ui.balanceConvertedToWorkingCoin },
             { object: "transactionInput", key: "amount", value: _PaymentsInterface.transactionInput.amount },
             { object: "transactionInput", key: "coinCurrency", value: _PaymentsInterface.transactionInput.coinCurrency }
         ];
@@ -933,34 +1004,36 @@ export class Payments {
     }
 
     recipientSave = async (generic = false) => {
-        let _NewRecipient = get(NewRecipient);
-        const _PaymentsInterface = get(PaymentsInterface);
-
-        if (!generic) {
-            if (!_NewRecipient.company) {
-                _NewRecipient.company = _NewRecipient.name;
-            }
-        } else {
-            _NewRecipient.name = "Generic";
-            _NewRecipient.company = "Generic";
-            _NewRecipient.emailAddress = ""; //email not needed unless outgoing agreement -> special cases for later
-        }
-        let response = await fetch.POSTJSON("recipientSave", _NewRecipient);
         let res = undefined;
-        if (response.ok) {
-            res = await response.json();
-            if (res.recipient.profiles === undefined) {
-                res.recipient.profiles = []; // server doesn't bring profiles key, adding jic
+        if (Validate("wiz_transfer")) {
+            let _NewRecipient = get(NewRecipient);
+            const _PaymentsInterface = get(PaymentsInterface);
+            if (!generic) {
+                if (!_NewRecipient.company) {
+                    _NewRecipient.company = _NewRecipient.name;
+                }
+            } else {
+                _NewRecipient.name = "Generic";
+                _NewRecipient.company = "Generic";
+                _NewRecipient.emailAddress = ""; //email not needed unless outgoing agreement -> special cases for later
             }
-              
-            let dataObj = { ..._PaymentsInterface.recipient.data, recipients: [res.recipient] }
-            multiUpdateStore.store = PaymentsInterface;
-            multiUpdateStore.set = [
-                {object: "recipient.id", value: res.recipient.id},
-                {object: "recipient.name", value: res.recipient.name},
-                { object: "recipient.data", value: dataObj }
-            ];
-            multiUpdateStore.update();
+            let response = await fetch.POSTJSON("recipientSave", _NewRecipient);
+            
+            if (response.ok) {
+                res = await response.json();
+                if (res.recipient.profiles === undefined) {
+                    res.recipient.profiles = []; // server doesn't bring profiles key, adding jic
+                }
+             
+                let dataObj = { ..._PaymentsInterface.recipient.data, recipients: [res.recipient] }
+                multiUpdateStore.store = PaymentsInterface;
+                multiUpdateStore.set = [
+                    {object: "recipient.id", value: res.recipient.id},
+                    {object: "recipient.name", value: res.recipient.name},
+                    { object: "recipient.data", value: dataObj }
+                ];
+                multiUpdateStore.update();
+            }
         }
         return res;
     }
@@ -1047,6 +1120,14 @@ export class Payments {
         return res;
     }
 
+    recipientEditDone = async () => {
+        let recSave = await this.recipientSave(false);
+        if (recSave) {
+            await this.navigate(false);
+        }
+
+    }
+
     gotoStateEditRecipient = async (onlyGetRecipient=false, clearSteps = false) => {
         const _PaymentsInterface = get(PaymentsInterface);
         let recipientData = _PaymentsInterface.recipient.data.recipients[0];
@@ -1057,6 +1138,8 @@ export class Payments {
             _PaymentsInterface.ui.editRecipient = true;
             _PaymentsInterface.ui.newRecipientBank = recipientData && recipientData.bankAccountNum ? true : false;
             _PaymentsInterface.ui.newRecipientAccounting = recipientData && recipientData.categoryID ? true : false;
+            _PaymentsInterface.ui.showDoneButton = true;
+            _PaymentsInterface.ui.doneButtonFunction = ()=>this.recipientEditDone();
             updateStore.store = NewRecipient;
             updateStore.value = recipientData
             updateStore.update();

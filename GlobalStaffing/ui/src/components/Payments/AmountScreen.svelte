@@ -18,13 +18,16 @@
 		<div class="w100 text-center mb-3">
 			<h6>
 				Available: {FormatString.Currency($PaymentsInterface.objects.transactionSettings.fromAccount.coins[0].balanceFiat)}
-				{#if !$PaymentsInterface.objects.transactionSettings.fromAccount.coins[0].coinCode.startsWith('USD')}
+				{#if $PaymentsInterface.ui.balanceConvertedToWorkingCoin}
+					<span class="t-4 fs90">({$PaymentsInterface.ui.balanceConvertedToWorkingCoin})</span>
+				{/if}
+				<!-- {#if !$PaymentsInterface.objects.transactionSettings.fromAccount.coins[0].coinCode.startsWith('USD')}
 					<span class="t-4 fs90"
 						>({FormatString.Currency(
 							$PaymentsInterface.objects.transactionSettings.fromAccount.coins[0].balanceCoin,
 							$PaymentsInterface.objects.transactionSettings.fromAccount.coins[0].coinCode
 						)})</span>
-				{/if}
+				{/if} -->
 			</h6>
 		</div>
 	{/if}

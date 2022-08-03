@@ -48,6 +48,7 @@
 	export let disabledAction = false;
 	export let message = false; // message type carries no further action, the only action is to close the modal box // close function will be called as submit
 	export let hidePrimaryButton = false;
+	export let allowFootSlot = false;
 
 	export let allowTopClose = true;
 
@@ -61,6 +62,7 @@
 	export let componentClass: string = '';
 	export let contentClass: string = '';
 	export let titleClass: string = '';
+	export let footClass: string = '';
 	export let icon = undefined;
 	export let iconSize: string | number = 'lg';
 	/* End element options */
@@ -386,9 +388,12 @@
 				{/if}
 				<!-- OB FOOT -->
 				<div
-					class="OBFoot df w100 jc-c i-vc b-r-b-l b-r-b-r {fullSize ? 'gap-2' : 'gap-1'} {fullSize && !$device.desktop ? 'mt-auto px-2 px-md-4 py-2 py-md-3' : ''} "
+					class="OBFoot df w100 jc-c i-vc b-r-b-l b-r-b-r {fullSize ? 'gap-2' : 'gap-1'} {fullSize && !$device.desktop ? 'mt-auto px-2 px-md-4 py-2 py-md-3' : ''} {footClass}"
 					class:flex-dc={widget || fullSize}
 					class:bg-blur={fullSize && !$device.desktop}>
+					{#if allowFootSlot}
+						<slot name="footSlot" />
+					{/if}
 					{#if !hidePrimaryButton}
 						<Button
 							kind={actionKind}

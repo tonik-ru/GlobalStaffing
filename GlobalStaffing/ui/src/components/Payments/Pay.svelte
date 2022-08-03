@@ -405,7 +405,7 @@
 								{/if}
 							</div>
 						{:else if $PaymentsInterface.ui.selectDestination}
-							<Label text="Stored recipient's destinations" />
+							<Label text="Recipient's payment destinations" />
 							{#if $PaymentsInterface.recipient.data && Array.isArray($PaymentsInterface.recipient.data.recipients)}
 								<TicketsGroup required group={$PaymentsInterface.recipient.id} bind:value={$PaymentsInterface.profile.id} className="d-flex flex-column gap-2 ns">
 									{#each $PaymentsInterface.recipient.data.recipients[0].profiles as profile}
