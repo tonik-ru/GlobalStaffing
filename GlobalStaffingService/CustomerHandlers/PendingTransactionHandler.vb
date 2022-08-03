@@ -3331,6 +3331,8 @@ Public Class PendingTransactionHandler
 
                                 Dim bbRow = CInt(DTbook(0)("id"))
                                 Try
+                                    'this is a hack! we need appId here!!! BUT this is app of a different customer
+                                    Dim tmpWTo = If(Wto, New CustomerAccount With {.App = New CustomerApp With {.bbWallet = T.toAddress}})
                                     Await AccountingMintCoin(bbRow, T.fromAmountFiat, bbCoin.CoinCode, result.SentAmount, Wto).ConfigureAwait(False)
                                 Catch ex As Exception
                                     Logger.Info($"Accounting on minting in Step8. T.id: {T.id}", ex.ToString())
