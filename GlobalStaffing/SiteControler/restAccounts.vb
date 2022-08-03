@@ -257,7 +257,7 @@ Public Class restAccounts
 
     Private Shared Function IsAllowedNetwork(network As String, customer As Customer) As Boolean
         If String.Compare(network, CryptoCoin.NetworkTron, True) = 0 Then
-            Return customer.ID = 40
+            Return customer.ID = 40 OrElse customer.ID = 59
         Else
             Return True
         End If
