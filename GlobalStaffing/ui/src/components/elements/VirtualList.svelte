@@ -64,7 +64,7 @@
 	let rfrTmr;
 	async function refresh(items, viewport_height, itemHeight) {
 		activeRows = document.getElementsByClassName(activeItemClass);
-
+		console.log('refresh-run');
 		const scrollY = viewport.scrollY - contents.offsetTop;
 
 		await tick(); // wait until the DOM is up to date
@@ -73,6 +73,7 @@
 
 		let active_rows_height = 0;
 		while (content_height < viewport_height + extraLoadOffset && i < items.length) {
+			console.log('refresh-while');
 			let row = rows && rows.length ? rows[i - start] : undefined;
 
 			if (!row) {
@@ -115,13 +116,14 @@
 	let sTmr;
 	async function handle_scroll() {
 		const scrollY = viewport.scrollY - contents.offsetTop;
-
+		console.log('scroll-run');
 		const old_start = start;
 
 		let refresh = false;
 
 		let active_rows_height = 0;
 		for (let v = 0; v < rows.length; v += 1) {
+			console.log('scroll-for');
 			let rowHeight = rows[v].offsetHeight;
 			if (activeRows && activeRows.length) {
 				refresh = true;
@@ -140,6 +142,7 @@
 		let y = 0;
 		// console.log(active_rows_height);
 		while (i < items.length) {
+			console.log('scroll-while1');
 			let row_height = height_map[i] || average_height;
 			if (y + row_height > scrollY - extraLoadOffset) {
 				start = i;
@@ -151,6 +154,7 @@
 		}
 
 		while (i < items.length) {
+			console.log('scroll-while2');
 			y += height_map[i] || average_height;
 			i += 1;
 			if (y > scrollY + (viewport_height + extraLoadOffset)) break;
@@ -161,7 +165,10 @@
 		const remaining = items.length - end;
 		average_height = y / end;
 
-		while (i < items.length) height_map[i++] = average_height;
+		while (i < items.length) {
+			height_map[i++] = average_height;
+			console.log('scroll-while3');
+		}
 		bottom = remaining * average_height;
 
 		// prevent jumping if we scrolled up into unknown territory
@@ -172,6 +179,7 @@
 			let actual_height = 0;
 
 			for (let i = start; i < old_start; i += 1) {
+				console.log('scroll-while2');
 				if (rows[i - start]) {
 					expected_height += height_map[i];
 					actual_height += itemHeight || rows[i - start].offsetHeight;
