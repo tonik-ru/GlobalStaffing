@@ -207,6 +207,7 @@ Public Class restTickets
         Dim id As Integer = -1
         Dim projectID As String = ""
         Dim deptID As Integer = 0
+        Dim url As String = ""
 
         If ticket.id > 0 Then id = ticket.id
 
@@ -297,6 +298,7 @@ Public Class restTickets
                 ticketId = sceT.ID
                 projectID = sceT.ProjectID
                 deptID = sceT.TaskID
+                url = $"sce-{ticketId}"
             Catch ex As WebException
                 Dim errText = New IO.StreamReader(ex.Response.GetResponseStream()).ReadToEnd()
                 Throw New Exception(errText)
@@ -332,6 +334,7 @@ Public Class restTickets
                     Dim fluentClient As Zammad.Client.FluentClient = zammadAccess.CreateFluentClient()
                     fluentClient.UpdateTicketStatus(ticket.platformID, 4)
                     ticketId = ticket.id
+                    url = $"{zammadAccessURL}/#ticket/zoom/{ticketId}"
                 End If
             Else
                 Dim userClient = zammadAccess.CreateUserClient()
@@ -384,7 +387,7 @@ Public Class restTickets
                 ticketId = createdTicket.Id
                 projectID = createdTicket.Number
                 deptID = ticket.boardID
-
+                url = $"{zammadAccessURL}/#ticket/zoom/{ticketId}"
             End If
         End If
 
@@ -454,7 +457,7 @@ Public Class restTickets
                                                                     .name = req.title,
                                                                     .notes = body,
                                                                     .custom_fields = fields,
-                                                                    .due_at = #6/1/2022#.ToUniversalTime,
+                                                                    .due_at = req.dueDate.ToUniversalTime,
                                                                     .projects = New String() {req.projectID}
                         }})
 
@@ -472,7 +475,7 @@ Public Class restTickets
             params.Add(New SqlParameter("@title", req.title))
             params.Add(New SqlParameter("@platformID", eTicketPlatform.Asana))
             params.Add(New SqlParameter("@statusId", 1))
-            Dim DT = DB.ExecuteDT(CN, "spSaveNftAssetTask", params.ToArray)
+            Dim DT = DB.ExecuteDT(CN, "spSaveHelpDeskTasks", params.ToArray)
 
             output.tasks.Add(New SaveAsanaTaskResult.task With {.id = task.Data.gid, .url = task.Data.permalink_url})
         Next

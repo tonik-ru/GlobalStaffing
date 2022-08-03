@@ -35,6 +35,7 @@
     Public Property historyCount As Integer
     Public Property tasks As List(Of AccountNFTAssetTask)
     Public Property tasksCount As Integer
+    Public Property ticketCount As Integer
 
     Public Property forceSaveTags As Boolean 'write only
     Public Property status As eStatus
@@ -89,7 +90,8 @@
                 End If
                 rows = R.GetChildRows("tasks")
                 If rows.Count > 0 Then
-                    .tasksCount = rows(0)("ct")
+                    .tasksCount = rows(0)("ctTask")
+                    .ticketCount = rows(0)("ctTicket")
                 End If
             Else 'full details
                 .history = R.GetChildRows("history").Select(Function(z) New AccountNFTAssetHistory(z)).ToList
