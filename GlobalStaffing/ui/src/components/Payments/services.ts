@@ -321,7 +321,7 @@ export class Payments {
                             return;
                         }
 
-                        _PaymentsInterface.ui.wizardTitle = "Pay";
+                        _PaymentsInterface.ui.wizardTitle = "Payment to";
                         if (_PaymentsInterface.recipient.name) {
                             _PaymentsInterface.ui.wizardSubtitle = _PaymentsInterface.recipient.name;
                         }
