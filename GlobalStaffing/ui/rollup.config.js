@@ -12,7 +12,7 @@ import postcss from 'rollup-plugin-postcss';
 import autoprefixer from 'autoprefixer';
 import cssnano from 'cssnano';
 import replace from '@rollup/plugin-replace';
-import svgSprite from 'rollup-plugin-svg-sprite';
+import svgSprite from 'rollup-plugin-svg-sprite-deterministic';
 
 const production = !process.env.ROLLUP_WATCH;
 
