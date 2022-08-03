@@ -25,7 +25,7 @@
 	onDestroy(async () => {
 		accounts.resetWizard();
 		const globalAccounts = new GlobalAccounts();
-		await getAccounts(false, true);
+		await getAccounts(true, true);
 	});
 </script>
 

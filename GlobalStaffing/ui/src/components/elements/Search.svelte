@@ -15,7 +15,7 @@
 		componentClass = '',
 		element: string = '',
 		child: string = '', // child elements class name
-		size: string = '', // child elements class name
+		size: string = 'lg', // child elements class name
 		onFocus = undefined,
 		onBlur = undefined,
 		autoFocus = undefined,
@@ -143,6 +143,7 @@
 			elementClass="br-0 btr0 bbr0 fs90"
 			forceDefault={[{ text: 'Any', value: 0 }]}
 			items={searchCategories}
+			{size}
 			bind:selectedValue={selectedCategory}
 			on:select={() => {
 				searchString ? handleSearch() : null;

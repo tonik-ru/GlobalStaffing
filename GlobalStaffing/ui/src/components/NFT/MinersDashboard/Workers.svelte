@@ -647,7 +647,8 @@
 													</div>
 													{#if item.description}
 														<div>
-															<span class="db lh-1 mb-1 d-flex flex-row gap-1"><span class="text-muted">Description:</span>{item.description}</span>
+															<span class="db lh-1 mb-1 d-flex flex-row gap-1"
+																><span class="text-muted">Description:</span><span class="text-break">{item.description}</span></span>
 														</div>
 													{/if}
 												</div>

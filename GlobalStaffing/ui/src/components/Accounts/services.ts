@@ -3,6 +3,7 @@ import fetch from '../../services/utilities/fetch';
 import clone from 'just-clone';
 import { UpdateStore, accounts, accountsIncludingSub, accountInformation } from '../../services/utilities/stores';
 import { loadScript } from '../../services/utilities/general';
+import { getAccounts } from '../Dashboard/services'
 
 const updateStore = new UpdateStore();
 
@@ -96,7 +97,7 @@ export class Accounts {
     create = async () => {
         const _AccountsInterface = get(AccountsInterface);
         let passObj = { ..._AccountsInterface.account };
-debugger
+
         // WALLET
         if (passObj.type == 1) {
             if (_AccountsInterface.ui.createType == 1) {
@@ -204,7 +205,6 @@ debugger
                 updateStore.value = _AccountsInterface;
                 updateStore.update();
             }
-            
         }
     };
 

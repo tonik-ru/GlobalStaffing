@@ -431,6 +431,7 @@
 															  }
 															: null,
 														!a.isDefault && a.typeAccount != 'rewardswallet' ? { text: 'Unpin From Dashboard', value: a.id, onClick: () => core.favoriteAccount(a) } : null,
+														{},
 														!a.isCreditAccount ? { text: 'Edit Account', value: a.id, onClick: () => editAccount(a) } : null,
 														!a.isDefault && a.typeAccount != 'rewardswallet' && !a.isCreditAccount
 															? { text: 'Delete Account', value: a.id, onClick: () => alert(0) }

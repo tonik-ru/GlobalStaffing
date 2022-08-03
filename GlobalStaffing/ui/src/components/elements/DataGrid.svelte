@@ -998,6 +998,9 @@
 		:global(.bbDG.compact .g-r .g-c:first-of-type) {
 			padding-left: 5px;
 		}
+		:global(.bbDG.compact .g-h .g-c:first-of-type) {
+			padding-left: 5px;
+		}
 		:global(.bbDG.compact .dataGrid) {
 			border-collapse: separate;
 			border-spacing: 0 1px;
