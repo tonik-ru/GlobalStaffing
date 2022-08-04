@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { Input, Label, ToggleSwitch, Dropdown } from '../../../services/elements';
 	import { SettingsInterface } from '../services';
+
+	$: disabled = $SettingsInterface.data.userData.id && $SettingsInterface.data.userData.id != -1;
 </script>
 
 {#if $SettingsInterface && $SettingsInterface.data.userData}
@@ -9,7 +11,7 @@
 			<Label text="Email Address:" className="align-middle" />
 		</div>
 		<div class="col-8">
-			<Input type="email" bind:value={$SettingsInterface.data.userData.emailAddress} disabled={$SettingsInterface.data.userData.id ? true : false} />
+			<Input type="email" bind:value={$SettingsInterface.data.userData.emailAddress} {disabled} />
 		</div>
 	</div>
 
@@ -18,7 +20,7 @@
 			<Label text="First Name:" className="align-middle" />
 		</div>
 		<div class="col-8">
-			<Input type="text" bind:value={$SettingsInterface.data.userData.firstName} disabled={$SettingsInterface.data.userData.id ? true : false} />
+			<Input type="text" bind:value={$SettingsInterface.data.userData.firstName} {disabled} />
 		</div>
 	</div>
 
@@ -27,11 +29,11 @@
 			<Label text="Last Name:" className="align-middle" />
 		</div>
 		<div class="col-8">
-			<Input type="text" bind:value={$SettingsInterface.data.userData.lastName} disabled={$SettingsInterface.data.userData.id ? true : false} />
+			<Input type="text" bind:value={$SettingsInterface.data.userData.lastName} {disabled} />
 		</div>
 	</div>
 
-	{#if !$SettingsInterface.data.userData.id}
+	{#if !$SettingsInterface.data.userData.id || $SettingsInterface.data.userData.id == -1}
 		<div class="row mb-2">
 			<div class="col-4 mt-3">
 				<Label text="Invite Expires After:" className="align-middle" />
@@ -47,7 +49,7 @@
 						{ value: '1440', text: '1 day' },
 						{ value: '2880', text: '2 day' },
 					]}
-					disabled={$SettingsInterface.data.userData.id ? true : false}
+					{disabled}
 					bind:selectedValue={$SettingsInterface.data.userData.inviteExpireMin} />
 			</div>
 		</div>
