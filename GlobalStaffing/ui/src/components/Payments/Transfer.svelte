@@ -27,6 +27,7 @@
 					on:select={() => payments.wizardAccounts(1)} />
 			</div>
 			<div class="col-12">
+				<!-- ADD DEBIT CARD HERE AS WELL // TYPE 6-->
 				<Dropdown
 					size="xl"
 					search

@@ -80,6 +80,7 @@
     <Content Include="src\components\elements\VirtualList.svelte" />
     <Content Include="src\components\IconsViewer.svelte" />
     <Content Include="src\components\loaders\SpinLoader.svelte" />
+    <Content Include="src\components\modals\HelpDeskViewTicket.svelte" />
     <Content Include="src\components\NFT\MinersDashboard\Credits.svelte" />
     <Content Include="src\components\NFT\MinersDashboard\Dashboard.svelte" />
     <Content Include="src\components\NFT\MinersDashboard\WattumDashboard.svelte" />

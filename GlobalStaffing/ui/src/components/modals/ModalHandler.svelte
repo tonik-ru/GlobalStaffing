@@ -121,6 +121,7 @@
 		html={html ? html : undefined}
 		caller="mh-i"
 		kind={propKind || undefined}
+		{keepOpen}
 		on:submit={handleSubmit}
 		on:clickclose={() => {
 			dispatch('clickclose');

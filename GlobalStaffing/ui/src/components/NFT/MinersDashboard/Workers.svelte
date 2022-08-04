@@ -476,6 +476,7 @@
 						let:index
 						bind:start
 						bind:end
+						let:width
 						on:refresh={() => core.handleActiveRowWidth(true)}>
 						<div class="ffff g-r c-p" on:click={(event) => handleDetailsClick(event, index, item.id)} class:active={item.ui_active}>
 							<div class="g-c wrkr_cb align-vm">
@@ -566,22 +567,22 @@
 							</div>
 							<div class="g-c align-vm text-center">
 								<div class="d-flex flex-row align-items-center justify-content-center" on:click={() => core.showHistory(item)}>
-									{#if item.tasksCount != undefined && item.tasksCount > 0}
-										<!-- {#if item.tasks && item.tasks.length && item.tasks.filter((i) => i.platform !== 1).length > 0}
-											<SvgIcon icon="support" size={14} data-tip="Open Tickets" />
-										{/if}
-										{#if item.tasks && item.tasks.length && item.tasks.filter((i) => i.platform === 1).length > 0}
-											<SvgIcon icon="user-full" size={14} data-tip="Tasks Assigned" />
-										{/if} -->
+									{#if item.ticketCount > 0}
 										<SvgIcon icon="support" size={14} data-tip="Open Tickets" />
 									{/if}
+									{#if item.tasksCount > 0}
+										<SvgIcon icon="user-mini" size={14} data-tip="Tasks Assigned" />
+									{/if}
+									<!-- {#if item.tasksCount != undefined && (item.tasksCount > 0 || item.ticketCount > 0)}
+										<SvgIcon icon="support" size={14} data-tip="Open Tickets" />
+									{/if} -->
 								</div>
 							</div>
 						</div>
 						{#if item.ui_active}
 							<div in:fly={{ y: -20, duration: 100, opacity: 0 }} class="ffff2 g-r p-r msn g-r-active-temp" style="">
 								<div class="" style="max-width:0px; overflow:visible;">
-									<div class="g-r-active-temp-content px-4 py-2 bg-white">
+									<div class="g-r-active-temp-content px-4 py-2 bg-white" style="width:{width}px">
 										<div class="d-flex flex-row mb-3">
 											{#if $menus['NFT Assets Edit']}
 												<Button
