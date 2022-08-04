@@ -9,7 +9,7 @@
 	import { Regex } from '../../services/utilities/regex';
 	import { getCountries, getStates } from '../../services/misc/getCountriesStates';
 	import ToggleSwitch from '../elements/ToggleSwitch.svelte';
-	import { publicTokens, accountInformation } from '../../services/utilities/stores';
+	import { publicTokens, accountInformation, publicTokensConsolidated } from '../../services/utilities/stores';
 	import BankInformation from './BankInformation.svelte';
 	import { isProduction, isSafe } from '../../services/utilities/general';
 
@@ -263,7 +263,7 @@
 											className="mb-2"
 											items={[
 												{ text: 'Crypto Wallet', value: 1 },
-												{ text: 'Wire Transfer', value: 5, disabled: isProduction },
+												{ text: 'Wire Transfer', value: 5 },
 												{ text: 'Bitpay', value: 4, disabled: isProduction },
 											]}
 											bind:selectedValue={$NewProfile.type}
@@ -279,8 +279,9 @@
 											label="Coin *"
 											required
 											preselectItem={false}
-											items={$publicTokens}
-											itemsConstructor="text:coinCode,value:coinCode"
+											items={$publicTokensConsolidated}
+											forceInitialRun
+											itemsConstructor="text:coinCode,value:coinCode,value2:network"
 											bind:selectedValue={$NewProfile.toCoinCode}
 											on:select={() => payments.availableNetworks($NewProfile.toCoinCode)} />
 									</div>

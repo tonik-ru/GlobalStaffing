@@ -193,8 +193,13 @@ const newProfileMethod = {
     publicAddressName : "",
     withdrawExchangeID : 0,
     withdrawBankID : "",
-    withdrawProxy : "",
+    withdrawProxy: "",
+    // _coin: [{
+    //     coinCode: "",
+    //     network: ""
+    // }],
     toCoinCode : "",
+    preferredNetwork : "",
     fiatLimit7Day : 0,
     fiatLimit30Day : 0,
     Anonymous : 0,
@@ -202,7 +207,6 @@ const newProfileMethod = {
     exchangeSplit : 0,
     accountingCompanySale : "",
     accountingCompanySaleProxyID : 0,
-    preferredNetwork : "",
     incomingWallet : "", // customer mapping (manual mapping from transactions, not used in wizard)
     status: 2,
     active:true // will make profile active // 0 is deactivated
@@ -291,7 +295,7 @@ export class Payments {
 
         _PaymentsInterface.ui.showDoneButton = false;
         _PaymentsInterface.ui.doneButtonFunction = undefined;
-        
+        debugger
         if (next) {
             if (_PaymentsInterface.ui.transactionSuccess) {
                 await this.resetWizard(_PaymentsInterface.ui.wizardType);
@@ -457,6 +461,8 @@ export class Payments {
                                 _PaymentsInterface.ui.newProfile = true;
                                 _PaymentsInterface.ui.selectDestination = false;
                                 _PaymentsInterface.ui.editFromDestination = true;
+                                _PaymentsInterface.ui.showDoneButton = true;
+                                _PaymentsInterface.ui.doneButtonFunction = async () => await this.profileEditDone(_PaymentsInterface.recipient);
                                 keepStep = true;
                             } else if (_PaymentsInterface.ui.selectDestination && !_PaymentsInterface.ui.editProfile && !_PaymentsInterface.ui.editRecipient) { // PREVENT PROFILE SELECT THAT IS BANK LINKED PROFILE BUT USER HAS NO BANKING INFORMATION STORED // case can happen if recipient removed bank information after profile created
                                 let profileID = _PaymentsInterface.profile.id;
@@ -538,7 +544,7 @@ export class Payments {
                 case 1: {
                     if (activeStep == 1) {
                     } else if (activeStep == 2) {
-                        if (_PaymentsInterface.ui.editFromDestination) {
+                        if (_PaymentsInterface.ui.editFromDestination) { // EDIT FROM SELECT DESTINATION
                             _PaymentsInterface.ui.editFromDestination = false;
                             if (_PaymentsInterface.ui.editRecipientBank) {
                                 _PaymentsInterface.ui.editRecipient = false
@@ -549,13 +555,15 @@ export class Payments {
                                 _PaymentsInterface.ui.selectDestination = true;
                                 _PaymentsInterface.ui.newProfile = false;
                                 _PaymentsInterface.ui.editProfile = false;
+                                await this.resetNewProfile();
                             }
                             await this.recipientGet(_PaymentsInterface.recipient.id);
                             keepStep = true
-                        } else if (_PaymentsInterface.ui.editProfile) {
+                        } else if (_PaymentsInterface.ui.editProfile) { //IF EDIT PROFILE
                             _PaymentsInterface.ui.newProfile = false;
                             _PaymentsInterface.ui.editProfile = false;
                             _PaymentsInterface.ui.selectDestination = true;
+                            await this.resetNewProfile();
                             keepStep = true
                         } else {
                             _PaymentsInterface.ui.wizardTitle = "Pay Someone";
@@ -567,6 +575,7 @@ export class Payments {
                                 if (!_PaymentsInterface.ui.ignoreRecipient && isSafe(()=>_PaymentsInterface.recipient.data.recipients[0].profiles.length)) {
                                     keepStep = true;
                                 }
+                                await this.resetNewProfile();
                             } else {
                                 // _PaymentsInterface.recipient.name = "";
                                 // _PaymentsInterface.recipient.id = -1;
@@ -1179,84 +1188,90 @@ export class Payments {
 
     useExistingAccount = false;
     profileSave = async (recipient) => {
-        let _NewProfile = get(NewProfile);
-        const _PaymentsInterface = get(PaymentsInterface);
-        let save = true;
+        let res = undefined;
+        if (Validate("wiz_transfer")) {
+            let _NewProfile = get(NewProfile);
+            const _PaymentsInterface = get(PaymentsInterface);
+            let save = true;
 
-        // sometimes server returns recipient.recipient (I think if there is an error)
-        if (recipient && recipient.recipient) {
-            recipient = recipient.recipient;
-        }
-
-        if (_NewProfile.type == 5) {
-            let recipientData = _PaymentsInterface.recipient.data.recipients[0];
-            if (_NewProfile.name === "") {
-                _NewProfile.name = recipientData.bankFirstName + " " + recipientData.bankLastName + `(${recipientData.bankAccountNum.substr(recipientData.bankAccountNum.length - 4)})`
-            }
-            _NewProfile.addressID = recipient ? recipient.id : 0;
-            _NewProfile.withdrawAppID = _PaymentsInterface.objects.withdrawAppID; // PROFILE NEEDS WITHDRAWAPPID (APP that will be used to make transfer with, mostly "Generic" unless changed by user in advanced settings of wizard)
-            
-        } else {
-            if (!_PaymentsInterface.ui.editProfile && _PaymentsInterface.recipient && _PaymentsInterface.recipient.data && Array.isArray(_PaymentsInterface.recipient.data.recipients)) {
-                let recipientData = _PaymentsInterface.recipient.data.recipients[0]
-                if (Array.isArray(recipientData.profiles) && recipientData.profiles.length) {
-                    let matchExistingProfile = recipientData.profiles.filter(i=>i.toAddress === _NewProfile.toAddress && i.toCoinCode === _NewProfile.toCoinCode && i.preferredNetwork === _NewProfile.preferredNetwork)
-                    if (matchExistingProfile.length && !this.useExistingAccount) {
-                        modal.modalType = "Warning";
-                        modal.modalOpen = true
-                        modal.modalTitle = "Existing destination found"
-                        modal.modalText = "We found a destination with the same wallet address, coin and network. Continue with existing destination or add a different one."
-                        modal.modalActionText = "Use existing";
-                        modal.modalCloseOnSubmit = true;
-                        modal.modalOnSubmit = async () => {
-                            this.useExistingAccount = true;
-                            updateStore.store = PaymentsInterface;
-                            updateStore.object = "profile.id";
-                            updateStore.value = matchExistingProfile[0].id; // set profile id so wizardPayAccountsSetup can find it if selection missing
-                            updateStore.update();
-                            await this.navigate(true);
-                            this.useExistingAccount = false;
-                        }
-                        modal.create();
-                        save = false
-                    }
-                }
+            // sometimes server returns recipient.recipient (I think if there is an error)
+            if (recipient && recipient.recipient) {
+                recipient = recipient.recipient;
             }
 
-             if (recipient && recipient.name === ("Generic")) {
-                _NewProfile.name = `Generic | ${_NewProfile.toCoinCode}`;
-                _NewProfile.active = false;
-                _NewProfile.addressID = recipient.id;
-            } else {
-                if (_NewProfile.name == "") {
-                    _NewProfile.name = `${_NewProfile.toCoinCode} (${_NewProfile.preferredNetwork})`;
+            if (_NewProfile.type == 5) {
+                let recipientData = _PaymentsInterface.recipient.data.recipients[0];
+                if (_NewProfile.name === "") {
+                    _NewProfile.name = recipientData.bankFirstName + " " + recipientData.bankLastName + `(${recipientData.bankAccountNum.substr(recipientData.bankAccountNum.length - 4)})`
                 }
                 _NewProfile.addressID = recipient ? recipient.id : 0;
+                _NewProfile.withdrawAppID = _PaymentsInterface.objects.withdrawAppID; // PROFILE NEEDS WITHDRAWAPPID (APP that will be used to make transfer with, mostly "Generic" unless changed by user in advanced settings of wizard)
+                
+            } else {
+                if (!_PaymentsInterface.ui.editProfile && _PaymentsInterface.recipient && _PaymentsInterface.recipient.data && Array.isArray(_PaymentsInterface.recipient.data.recipients)) {
+                    let recipientData = _PaymentsInterface.recipient.data.recipients[0]
+                    if (Array.isArray(recipientData.profiles) && recipientData.profiles.length) {
+                        let matchExistingProfile = recipientData.profiles.filter(i=>i.toAddress === _NewProfile.toAddress && i.toCoinCode === _NewProfile.toCoinCode && i.preferredNetwork === _NewProfile.preferredNetwork)
+                        if (matchExistingProfile.length && !this.useExistingAccount) {
+                            modal.modalType = "Warning";
+                            modal.modalOpen = true
+                            modal.modalTitle = "Existing destination found"
+                            modal.modalText = "We found a destination with the same wallet address, coin and network. Continue with existing destination or add a different one."
+                            modal.modalActionText = "Use existing";
+                            modal.modalCloseOnSubmit = true;
+                            modal.modalOnSubmit = async () => {
+                                this.useExistingAccount = true;
+                                updateStore.store = PaymentsInterface;
+                                updateStore.object = "profile.id";
+                                updateStore.value = matchExistingProfile[0].id; // set profile id so wizardPayAccountsSetup can find it if selection missing
+                                updateStore.update();
+                                await this.navigate(true);
+                                this.useExistingAccount = false;
+                            }
+                            modal.create();
+                            save = false
+                        }
+                    }
+                }
+
+                if (recipient && recipient.name === ("Generic")) {
+                    _NewProfile.name = `Generic | ${_NewProfile.toCoinCode}`;
+                    _NewProfile.active = false;
+                    _NewProfile.addressID = recipient.id;
+                } else {
+                    if (_NewProfile.name == "") {
+                        _NewProfile.name = `${_NewProfile.toCoinCode} (${_NewProfile.preferredNetwork})`;
+                    }
+                    _NewProfile.addressID = recipient ? recipient.id : 0;
+                }
             }
-        }
 
-        if (_PaymentsInterface.ui.editProfile) {
-            _NewProfile.status = 3; // update profile
-        }
-
-        
-
-       
-
-        let res = undefined;
-        if (save) {
-            let response = await fetch.POSTJSON("saveProfile", { data: _NewProfile });
-            if (response.ok) {
-                res = await response.json();
-                multiUpdateStore.store = PaymentsInterface;
-                multiUpdateStore.set = [
-                    { object: "profile.id", value: res.profile.id },
-                    { object: "profile.data", value: res.profile }
-                ]
-                multiUpdateStore.update();
+            if (_PaymentsInterface.ui.editProfile) {
+                _NewProfile.status = 3; // update profile
             }
+
+            
+            if (save) {
+                let response = await fetch.POSTJSON("saveProfile", { data: _NewProfile });
+                if (response.ok) {
+                    res = await response.json();
+                    multiUpdateStore.store = PaymentsInterface;
+                    multiUpdateStore.set = [
+                        { object: "profile.id", value: res.profile.id },
+                        { object: "profile.data", value: res.profile }
+                    ]
+                    multiUpdateStore.update();
+                }
+                }
         }
         return res;
+    }
+
+    profileEditDone = async (recipient) => {
+        let ps = await this.profileSave(recipient);
+        if (ps) {
+            await this.navigate(false);
+        }
     }
 
     profileRemove = async (profile) => {
@@ -1273,19 +1288,19 @@ export class Payments {
     }
 
     wizardEditProfile = async (profile) => {
-        
+        multiUpdateStore.store = NewProfile;
+        multiUpdateStore.set = [
+            { value: profile },
+        ];
+        multiUpdateStore.update();
+
         multiUpdateStore.store = PaymentsInterface;
         multiUpdateStore.set = [
             { object: "ui.editProfile", value: true }
         ];
         multiUpdateStore.update();
         
-        multiUpdateStore.store = NewProfile;
-        multiUpdateStore.set = [
-            { value: profile },
-        ];
-        multiUpdateStore.update();
-        this.navigate(true);
+        await this.navigate(true);
     }
 
     wizardRemoveProfile = async (profile) => {
@@ -1459,10 +1474,14 @@ export class Payments {
         if (response.ok) {
             let res = await response.json();
             let defaultNet = res.filter(i => i.isDefault);
-            updateStore.store = NewProfile;
-            updateStore.object = "preferredNetwork"
-            updateStore.value = defaultNet.length ? defaultNet[0].network : "";
-            updateStore.update();
+            // DEFAULT SELECTS SHOULD NOT HAPPEN IF THERE ARE MULTIPLE DEFAULTS OR PRESELECTS IN DATA (CASE USDT which has default ETH and TRX networks)
+            if (defaultNet.length > 1) {
+                defaultNet = [];
+            }
+            // updateStore.store = NewProfile;
+            // updateStore.object = "preferredNetwork"
+            // updateStore.value = defaultNet.length ? defaultNet[0].network : "";
+            // updateStore.update();
 
             updateStore.store = PaymentsInterface;
             updateStore.object = "ui.profileAvailableNetworks";

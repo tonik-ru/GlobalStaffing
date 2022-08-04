@@ -60,14 +60,15 @@
 	let itemValueKey = 'value';
 	let itemValue2Key = 'value2';
 	let itemSubKey = 'sub';
-	export let itemSelectedKey = 'selected';
+	export let itemSelectedKey = '';
+	let itemsWPreselectData = [];
 
 	let checked = false;
 	let ref;
 	let isMounted = false;
+	let initialMaxShowItems = maxShowItems;
 
 	let hasValue2 = itemsConstructor && itemsConstructor.indexOf('value2') > -1;
-
 	let showNavSelected = true;
 
 	const dispatch = createEventDispatcher();
@@ -201,11 +202,21 @@
 	};
 
 	let prevValue;
+	let originalDataSelectedValue = undefined;
 	$: {
+		if (itemSelectedKey) {
+			itemsWPreselectData = items.filter((i) => i[itemSelectedKey]);
+		}
 		let itemsChanged = false;
 		if (selectedValue !== undefined) {
 			prevValue = selectedValue;
 		}
+
+		if (!isMounted && selectedValue) {
+			originalDataSelectedValue = selectedValue;
+			// SELECTED VALUE FROM DATA (CASES LIKE EDIT MODES)
+		}
+
 		if (!preserveSelectedValue && !userInteraction && isMounted) {
 			// if items are updated it resets selectedValue and runs as on onMount
 			if (selectedValue != undefined && items.length > 0 && !fastCompare(currentItems, items)) {
@@ -213,13 +224,18 @@
 				selectedValue = undefined;
 				selectedValue2 = undefined;
 				initSelect();
-				// console.log('updating toggles');
 			} else if (preselectItem && selectedValue == undefined) {
 				initSelect();
-				// console.log('updating toggles2');
 			}
 		}
 		currentItems = items;
+
+		if (!userInteraction && itemsWPreselectData.length && itemsChanged && isMounted) {
+			selectedValue = undefined;
+			selectedValue2 = undefined;
+			initSelect();
+		}
+
 		// reset userInteraction
 		if (userInteraction) userInteraction = false;
 
@@ -233,6 +249,10 @@
 			if (ref && ref.classList.contains('error')) {
 				ref.classList.remove('error');
 			}
+		}
+
+		if (ticket && maxShowItems && items.length > maxShowItems && !showingAllItems) {
+			toggleShowAll(true);
 		}
 	}
 
@@ -252,18 +272,33 @@
 				}
 				return;
 			}
-			for (let item of items) {
-				if (item[itemSelectedKey]) {
-					preselected = item[itemValueKey];
-					if (hasValue2 && preselected !== undefined && item[itemValue2Key] !== undefined) {
-						selectedValue2 = item[itemValue2Key];
+			if (preselectItem && !selectedValue) {
+				if (itemsWPreselectData.length == 1) {
+					for (let item of items) {
+						if (item[itemSelectedKey]) {
+							preselected = item[itemValueKey];
+							if (hasValue2 && preselected !== undefined && item[itemValue2Key] !== undefined) {
+								selectedValue2 = item[itemValue2Key];
+							}
+							break;
+						}
 					}
-					break;
+				} else if (itemsWPreselectData.length > 1) {
+					if (originalDataSelectedValue) {
+						preselected = originalDataSelectedValue;
+					} else {
+						preselected = undefined;
+					}
 				}
+			}
+			if (itemsWPreselectData.length > 1 && maxShowItems < itemsWPreselectData.length) {
+				maxShowItems = itemsWPreselectData.length;
+			} else if (itemsWPreselectData.length != maxShowItems && initialMaxShowItems && maxShowItems != initialMaxShowItems) {
+				maxShowItems = initialMaxShowItems;
 			}
 
 			if (preselected !== undefined) selectedValue = preselected;
-			if (preselectItem && !selectedValue) {
+			if (preselectItem && !selectedValue && itemsWPreselectData.length < 2) {
 				// select first item if selectedValue is undefined
 				selectedValue = items.length && items[0][itemValueKey] != undefined ? items[0][itemValueKey] : undefined;
 				if (hasValue2 && items.length && items[0][itemValue2Key] != undefined) {
@@ -277,20 +312,32 @@
 				prevValue = selectedValue;
 				dispatch('select');
 			}
-
 			navBGSet(selectedValue);
 		} else {
 			if (preselectItem) {
 				let hasPreselected = false;
-				for (let item of items) {
-					if (item[itemSelectedKey]) {
-						handleValueArray(item[itemValueKey], item[itemValue2Key], true);
-						hasPreselected = true;
+				if (itemsWPreselectData.length == 1) {
+					for (let item of items) {
+						if (item[itemSelectedKey]) {
+							handleValueArray(item[itemValueKey], item[itemValue2Key], true);
+							hasPreselected = true;
+						}
+					}
+				} else if (itemsWPreselectData.length > 1) {
+					hasPreselected = false;
+					handleValueArray(undefined, undefined);
+				}
+
+				if (itemsWPreselectData.length < 2) {
+					if (!hasPreselected && items.length && items[0][itemValueKey] != undefined) {
+						handleValueArray(items[0][itemValueKey], items[0][itemValue2Key], true);
 					}
 				}
-				if (!hasPreselected && items.length && items[0][itemValueKey] != undefined) {
-					handleValueArray(items[0][itemValueKey], items[0][itemValue2Key], true);
-				}
+			}
+			if (itemsWPreselectData.length > 1 && maxShowItems < itemsWPreselectData.length) {
+				maxShowItems = itemsWPreselectData.length;
+			} else if (itemsWPreselectData.length != maxShowItems && initialMaxShowItems && maxShowItems != initialMaxShowItems) {
+				maxShowItems = initialMaxShowItems;
 			}
 		}
 	};
@@ -342,18 +389,22 @@
 
 	const animate = (node, args) => (args.animateCondition ? fly(node, args) : undefined);
 
-	const toggleShowAll = () => {
-		showingAllItems = !showingAllItems;
+	const toggleShowAll = (initial = false) => {
+		if (!initial) {
+			showingAllItems = !showingAllItems;
+		}
 		let rememberItems = clone(items);
 
-		if (!showingAllItems) {
+		if (!showingAllItems || initial) {
 			if (selectedValue && maxShowItems < items.length) {
 				const foundIdx = items.findIndex((i) => i[itemValueKey] == selectedValue);
-				let itemToFind = items[foundIdx];
-				itemToFind['_opos'] = foundIdx;
-				items.splice(foundIdx, 1);
-				items.unshift(itemToFind);
-				items = items;
+				if (foundIdx > -1) {
+					let itemToFind = items[foundIdx];
+					itemToFind['_opos'] = foundIdx;
+					items.splice(foundIdx, 1);
+					items.unshift(itemToFind);
+					items = items;
+				}
 			}
 		} else {
 			for (let i in items) {
@@ -452,7 +503,7 @@
 			{/if}
 		</div>
 		{#if ticket && maxShowItems && items.length > maxShowItems}
-			<span class="BBSR_trig c-p ns {moreItemsTop ? 'p-a text-end fs90' : 'p-r mt-2 AlignCenter text-center'}" on:click={toggleShowAll} class:active={showingAllItems}>
+			<span class="BBSR_trig c-p ns {moreItemsTop ? 'p-a text-end fs90' : 'p-r mt-2 AlignCenter text-center'}" on:click={() => toggleShowAll(false)} class:active={showingAllItems}>
 				<span class="AlignCenter br-100 p-r t-6 z2 lh-1 d-inline-flex align-self-center flex-row align-content-center justify-content-center gap-2">
 					<span>{!showingAllItems ? moreItemsText + ' (' + Number(items.length - maxShowItems) + ')' : lessItemsText}</span>
 					<SvgIcon icon="arrow-down" className={showingAllItems ? 'r180' : ''} size={13} />

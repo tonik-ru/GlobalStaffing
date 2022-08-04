@@ -79,6 +79,22 @@ export const publicTokens = derived(sessionSettings, ($sessionSettings) => {
 		return publicTokens;
 	}
 });
+export const publicTokensConsolidated = derived(publicTokens, ($publicTokens) => {
+    if ($publicTokens == undefined) {
+		return undefined;
+    }
+    let mergedPT = [];
+    let addedCoinCode = [];
+    if ($publicTokens && $publicTokens.length) {
+        for (let pt of $publicTokens) {
+            if (addedCoinCode.includes(pt.coinCode)) continue;
+            mergedPT.push(pt);
+            addedCoinCode.push(pt.coinCode)
+        }
+    }
+    return mergedPT;
+});
+
 
 export const allTokens = derived(sessionSettings, ($sessionSettings) => {
 	if ($sessionSettings == undefined) {
