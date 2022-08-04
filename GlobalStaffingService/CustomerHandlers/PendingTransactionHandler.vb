@@ -3339,7 +3339,7 @@ Public Class PendingTransactionHandler
                                 Try
                                     'this is a hack! we need appId here!!! BUT this is app of a different customer
                                     Dim tmpWTo = If(Wto, New CustomerAccount With {.App = New CustomerApp With {.bbWallet = T.toAddress}})
-                                    Await AccountingMintCoin(bbRow, T.fromAmountFiat, bbCoin.CoinCode, result.SentAmount, Wto).ConfigureAwait(False)
+                                    Await AccountingMintCoin(bbRow, T.fromAmountFiat, bbCoin.CoinCode, result.SentAmount, tmpWTo).ConfigureAwait(False)
                                 Catch ex As Exception
                                     Logger.Info($"Accounting on minting in Step8. T.id: {T.id}", ex.ToString())
                                 End Try
