@@ -752,6 +752,7 @@
 			bind:this={ref}
 			bind:value
 			on:input={format != '' && ref != null ? formatFix : undefined}
+			on:click={handleACStart}
 			on:input={format && (format == 'currency' || format.startsWith('currency')) && ref ? bindUnmasked : undefined}
 			on:input={(type == 'password' || type == 'password-confirm') && required && required != 'silent' && required != 'ignorePattern' ? handlePassTyping : undefined}
 			on:input={type == 'pin' && required && required != 'silent' ? handlePinTyping : undefined}

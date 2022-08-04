@@ -123,34 +123,57 @@
 			{/if}
 
 			<div class="hamMenuGrid">
-				{#if menus['Pay Bills']}
-					<div
-						in:fly={{ y: 15, delay: 160, duration: 200, easing: quadInOut }}
-						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-						on:click={() => (passFunction = 'wizard-1')}>
-						<SvgIcon icon="/app/multicolor/mc-paybills" className="mb-3" size="sm" />
-						<span class="t-6 fs90">Pay Someone</span>
-					</div>
-				{/if}
+				{#if $device.desktop}
+					<!-- TEMPORARY UNTIL MOBILE WIZARDS ARE POLISHED-->
+					{#if menus['Pay Bills']}
+						<div
+							in:fly={{ y: 15, delay: 160, duration: 200, easing: quadInOut }}
+							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
+							on:click={() => (passFunction = 'wizard-1')}>
+							<SvgIcon icon="/app/multicolor/mc-paybills" className="mb-3" size="sm" />
+							<span class="t-6 fs90">Pay</span>
+						</div>
+					{/if}
 
-				{#if menus['Transfer Funds']}
-					<div
-						in:fly={{ y: 15, delay: 180, duration: 200, easing: quadInOut }}
-						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-						on:click={() => (passFunction = 'wizard-0')}>
-						<SvgIcon icon="/app/multicolor/mc-transfer" className="mb-3" size="sm" />
-						<span class="t-6 fs90">Internal Transfer</span>
-					</div>
-				{/if}
+					{#if menus['Transfer Funds']}
+						<div
+							in:fly={{ y: 15, delay: 180, duration: 200, easing: quadInOut }}
+							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
+							on:click={() => (passFunction = 'wizard-0')}>
+							<SvgIcon icon="/app/multicolor/mc-transfer" className="mb-3" size="sm" />
+							<span class="t-6 fs90">Transfer</span>
+						</div>
+					{/if}
 
-				{#if menus['Send Wire Transfer']}
-					<div
-						in:fly={{ y: 15, delay: 210, duration: 200, easing: quadInOut }}
-						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-						on:click={() => (passFunction = 'wizard-1')}>
-						<SvgIcon icon="/app/multicolor/mc-wire" className="mb-3" size="sm" />
-						<span class="t-6 fs90">Send Wire</span>
-					</div>
+					{#if menus['Send Wire Transfer']}
+						<div
+							in:fly={{ y: 15, delay: 210, duration: 200, easing: quadInOut }}
+							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
+							on:click={() => (passFunction = 'wizard-1')}>
+							<SvgIcon icon="/app/multicolor/mc-wire" className="mb-3" size="sm" />
+							<span class="t-6 fs90">Send Wire</span>
+						</div>
+					{/if}
+				{:else}
+					{#if menus['Pay Bills']}
+						<div
+							in:fly={{ y: 15, delay: 160, duration: 200, easing: quadInOut }}
+							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
+							on:click={() => location.replace(menus['Pay Bills'])}>
+							<SvgIcon icon="/app/multicolor/mc-paybills" className="mb-3" size="sm" />
+							<span class="t-6 fs90">Pay</span>
+						</div>
+					{/if}
+
+					{#if menus['Transfer Funds']}
+						<div
+							in:fly={{ y: 15, delay: 180, duration: 200, easing: quadInOut }}
+							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
+							on:click={() => location.replace(menus['Transfer Funds'].toLowerCase())}>
+							<SvgIcon icon="/app/multicolor/mc-transfer" className="mb-3" size="sm" />
+							<span class="t-6 fs90">Transfer</span>
+						</div>
+					{/if}
 				{/if}
 
 				{#if menus['Invoices']}
