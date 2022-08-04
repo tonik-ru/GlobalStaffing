@@ -1464,6 +1464,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         UAH = 10
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        TRX = 11
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
@@ -3386,6 +3389,9 @@ Namespace ExchangeService
         NewDirect = 2
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        ReadyForDeposit = 3
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
         AwaitingChildTasks = 5
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
@@ -3434,6 +3440,9 @@ Namespace ExchangeService
         WithdrawalToBankCreated = 70
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Refunding = 72
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
         AwaitingBitpayConfirmation = 75
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
@@ -3444,6 +3453,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         Cancelled = 100
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Stuck = 200
     End Enum
     
     <System.Diagnostics.DebuggerStepThroughAttribute(),  _
