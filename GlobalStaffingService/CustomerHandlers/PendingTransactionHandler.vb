@@ -2313,37 +2313,39 @@ Public Class PendingTransactionHandler
                         Dim fromCoin As CryptoCoin = Coins.FindCoin(code, If(Not String.IsNullOrEmpty(wFrom.bbCoinCode), "BB", wFrom.network))
                         Dim originalFromAmount As Decimal = T.fromAmount
 
-                        If (T.fromAmount = -100 OrElse info?.ip IsNot Nothing) AndAlso {"eth", "bbeth", "btc", "bbbtc"}.Contains(fromCoin.CoinCode.ToLower) Then
+                        If (T.fromAmount = -100 OrElse info?.ip IsNot Nothing) Then
                             Dim balance = CDec(Await GetBalanceAsync(If(info?.ip IsNot Nothing, If(fromCoin.CoinCode.ToLower = "btc", info.ip.entryWalletBTC, info.ip.entryWallet), wFrom.address), fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
                             Dim maxGasSpeed As String = "fastest"
                             Dim gasSpeed As String = Nothing
                             Dim gasAmount As BigInteger = Nothing
                             Dim gasPrice As BigInteger = 0
-                            Dim pk = If(info?.ip IsNot Nothing, If(fromCoin.CoinCode.ToLower = "btc", info.ip.privateKeyBTC, info.ip.privateKey), wFrom.PrivateKey)
-                            Dim rcoin As CryptoCoin = fromCoin
-                            If fromCoin.isbbEthBlockchain Then
-                                Try
-                                    Dim bp As New BBTransactionProcessor(T, reserveID, "", FiatCode, balance, False)
-                                    Dim RT = Await bp.GetOrCreateRT().ConfigureAwait(False)
-                                    If RT.reserveWalletID > 0 Then
-                                        Dim rw = Await ReservePoolMgr.GetReserveWalletAsync(RT.reserveWalletID).ConfigureAwait(False)
-                                        pk = rw.PrivateKey
-                                    End If
-                                    rcoin = bp.rCoin
-                                Catch ex As ReserveNotReadyException
-                                    Return False
-                                End Try
-                            End If
-                            Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(pk, If(wTo?.address, T.toAddress), rcoin, balance * CDec(Math.Pow(10, rcoin.Decimals)), maxGasSpeed).ConfigureAwait(False))
-                            If {"btc", "bbbtc"}.Contains(fromCoin.CoinCode.ToLower) Then
-                                balance -= 2 * gas / CDec(Math.Pow(10, fromCoin.Decimals))
-                                gasAmount = gas
-                            ElseIf fromCoin.isEthBlockchain OrElse fromCoin.isbbEthBlockchain Then 'bbbtc excluded and all other are from eth blockchain on reserves
-                                gasPrice = GlobalStaffingCrypto.Crypto.RecommendedGasPrice(maxGasSpeed)
-                                balance -= 2 * gas * CDec(gasPrice) / CDec(Math.Pow(10, fromCoin.Decimals))
-                                gasSpeed = "Special" & T.id.ToString()
-                                GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed) = gasPrice
-                                gasAmount = gas
+                            If {"eth", "bbeth", "btc", "bbbtc"}.Contains(fromCoin.CoinCode.ToLower) Then
+                                Dim pk = If(info?.ip IsNot Nothing, If(fromCoin.CoinCode.ToLower = "btc", info.ip.privateKeyBTC, info.ip.privateKey), wFrom.PrivateKey)
+                                Dim rcoin As CryptoCoin = fromCoin
+                                If fromCoin.isbbEthBlockchain Then
+                                    Try
+                                        Dim bp As New BBTransactionProcessor(T, reserveID, "", FiatCode, balance, False)
+                                        Dim RT = Await bp.GetOrCreateRT().ConfigureAwait(False)
+                                        If RT.reserveWalletID > 0 Then
+                                            Dim rw = Await ReservePoolMgr.GetReserveWalletAsync(RT.reserveWalletID).ConfigureAwait(False)
+                                            pk = rw.PrivateKey
+                                        End If
+                                        rcoin = bp.rCoin
+                                    Catch ex As ReserveNotReadyException
+                                        Return False
+                                    End Try
+                                End If
+                                Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(pk, If(wTo?.address, T.toAddress), rcoin, balance * CDec(Math.Pow(10, rcoin.Decimals)), maxGasSpeed).ConfigureAwait(False))
+                                If {"btc", "bbbtc"}.Contains(fromCoin.CoinCode.ToLower) Then
+                                    balance -= 2 * gas / CDec(Math.Pow(10, fromCoin.Decimals))
+                                    gasAmount = gas
+                                ElseIf fromCoin.isEthBlockchain OrElse fromCoin.isbbEthBlockchain Then 'bbbtc excluded and all other are from eth blockchain on reserves
+                                    gasPrice = GlobalStaffingCrypto.Crypto.RecommendedGasPrice(maxGasSpeed)
+                                    balance -= 2 * gas * CDec(gasPrice) / CDec(Math.Pow(10, fromCoin.Decimals))
+                                    gasSpeed = "Special" & T.id.ToString()
+                                    GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed) = gasPrice
+                                    gasAmount = gas
+                                End If
                             End If
 
                             T.fromAmount = balance '* T.fromAmount / -100D 'T.fromAmount is -100 or intermediate then must use full amount
@@ -2352,20 +2354,20 @@ Public Class PendingTransactionHandler
                             If gasAmount > 0 Then
                                 Dim detail As TransactionDetail = T?.Details.LastOrDefault(Function(x)
                                                                                                Return String.Compare(x.fromWallet, T.fromAddress, True) = 0 AndAlso
-                                                                          String.Compare(x.toWallet, T.toAddress, True) = 0 AndAlso
-                                                                          x.intermediateID = 0 AndAlso
-                                                                          x.reserveID = 0 AndAlso
-                                                                          x.investID = 0 AndAlso
-                                                                          (x.isGas = False OrElse x.fromAmount = T.fromAmount * CDec(Math.Pow(10, fromCoin.Decimals)))
+                                                                      String.Compare(x.toWallet, T.toAddress, True) = 0 AndAlso
+                                                                      x.intermediateID = 0 AndAlso
+                                                                      x.reserveID = 0 AndAlso
+                                                                      x.investID = 0 AndAlso
+                                                                      (x.isGas = False OrElse x.fromAmount = T.fromAmount * CDec(Math.Pow(10, fromCoin.Decimals)))
                                                                                            End Function)
                                 If detail Is Nothing Then
                                     detail = New TransactionDetail With {.fromAmount = T.fromAmount * CDec(Math.Pow(10, fromCoin.Decimals)),
-                                                                          .fromWallet = T.fromAddress,
-                                                                          .gasLimit = gasAmount,
-                                                                          .gasPrice = gasPrice,
-                                                                          .toWallet = T.toAddress,
-                                                                          .fromCoinCode = fromCoin.CoinCode,
-                                                                          .Network = fromCoin.Network}
+                                                                      .fromWallet = T.fromAddress,
+                                                                      .gasLimit = gasAmount,
+                                                                      .gasPrice = gasPrice,
+                                                                      .toWallet = T.toAddress,
+                                                                      .fromCoinCode = fromCoin.CoinCode,
+                                                                      .Network = fromCoin.Network}
                                     T.Details.Add(detail)
                                 End If
                             End If
@@ -2466,15 +2468,15 @@ Public Class PendingTransactionHandler
                                 network = fromCoin.Network
                             End If
                             fromWallet = New WalletAccount With {
-                                            .address = T.fromAddress,
-                                            .coin = Coins.FindCoin(fromCoinCode, network),
-                                            .amount = T.fromAmount,
-                                            .privateKey = wFrom.PrivateKey,
-                                            .signerKey = wFrom.SignerKey,
-                                            .privateKeyID = wFrom.PrivateKeyID,
-                                            .signerKeyID = wFrom.SignerKeyID,
-                                            .Tag = "fromWallet"
-                                            }
+                                        .address = T.fromAddress,
+                                        .coin = Coins.FindCoin(fromCoinCode, network),
+                                        .amount = T.fromAmount,
+                                        .privateKey = wFrom.PrivateKey,
+                                        .signerKey = wFrom.SignerKey,
+                                        .privateKeyID = wFrom.PrivateKeyID,
+                                        .signerKeyID = wFrom.SignerKeyID,
+                                        .Tag = "fromWallet"
+                                        }
                             Dim reserve As Decimal = If(fromCoinCode.ToLower = "eth", T.fromAmount, 0)
                             If P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill Then
                                 reserve += CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest")) * 125000
@@ -2493,15 +2495,15 @@ Public Class PendingTransactionHandler
                             End If
 
                             fromWallet = New WalletAccount With {
-                                            .address = If(info.ip IsNot Nothing, If(fromCoinCode.ToLower = "btc", info.ip.entryWalletBTC, info.ip.entryWallet), T.fromAddress),
-                                            .coin = Coins.FindCoin(fromCoinCode, fromCoin.Network),
-                                            .amount = T.fromAmount,
-                                            .privateKey = If(info.ip IsNot Nothing, If(fromCoinCode.ToLower = "btc", info.ip.privateKeyBTC, info.ip.privateKey), wFrom.PrivateKey),
-                                            .privateKeyID = If(info.ip IsNot Nothing, If(fromCoinCode.ToLower = "btc", info.ip.privateKeyIDBTC, info.ip.privateKeyID), wFrom.PrivateKeyID),
-                                            .signerKey = If(info.ip IsNot Nothing, Nothing, wFrom.SignerKey),
-                                            .signerKeyID = If(info.ip IsNot Nothing, Nothing, wFrom.SignerKeyID),
-                                            .Tag = "fromWallet"
-                                            }
+                                        .address = If(info.ip IsNot Nothing, If(fromCoinCode.ToLower = "btc", info.ip.entryWalletBTC, info.ip.entryWallet), T.fromAddress),
+                                        .coin = Coins.FindCoin(fromCoinCode, fromCoin.Network),
+                                        .amount = T.fromAmount,
+                                        .privateKey = If(info.ip IsNot Nothing, If(fromCoinCode.ToLower = "btc", info.ip.privateKeyBTC, info.ip.privateKey), wFrom.PrivateKey),
+                                        .privateKeyID = If(info.ip IsNot Nothing, If(fromCoinCode.ToLower = "btc", info.ip.privateKeyIDBTC, info.ip.privateKeyID), wFrom.PrivateKeyID),
+                                        .signerKey = If(info.ip IsNot Nothing, Nothing, wFrom.SignerKey),
+                                        .signerKeyID = If(info.ip IsNot Nothing, Nothing, wFrom.SignerKeyID),
+                                        .Tag = "fromWallet"
+                                        }
                             Dim reserve As Decimal = If(fromCoinCode.ToLower = "eth", T.fromAmount, 0)
                             If P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill Then
                                 reserve += CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest")) * 125000
@@ -2555,12 +2557,12 @@ Public Class PendingTransactionHandler
                         If replenishmentReserveAmountFiat < 10 Then replenishmentReserveAmountFiat = 10
 
                         Dim rWallet As New WalletAccount With {
-                                    .address = ReplenishmentHandler.GetReplenishment(ethcoin, eReplenishmentType.Intermediate).FromAddress,
-                                    .privateKey = ReplenishmentHandler.GetReplenishment(ethcoin, eReplenishmentType.Intermediate).PrivateKey,
-                                    .coin = ethcoin,
-                                    .Tag = "replenisment",
-                                    .amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync("eth", FiatCode, replenishmentReserveAmountFiat).ConfigureAwait(False)
-                                }
+                                .address = ReplenishmentHandler.GetReplenishment(ethcoin, eReplenishmentType.Intermediate).FromAddress,
+                                .privateKey = ReplenishmentHandler.GetReplenishment(ethcoin, eReplenishmentType.Intermediate).PrivateKey,
+                                .coin = ethcoin,
+                                .Tag = "replenisment",
+                                .amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync("eth", FiatCode, replenishmentReserveAmountFiat).ConfigureAwait(False)
+                            }
 
                         Dim taskDestination As ExchangeService.TaskDestination = ExchangeService.TaskDestination.Auto
                         Dim cardProvider As ExchangeService.CardProvider = ExchangeService.CardProvider.None
@@ -2592,15 +2594,15 @@ Public Class PendingTransactionHandler
                             If Not String.IsNullOrEmpty(P.withdrawApiKey) Then
 
                                 ExchangeInfo2 = New ExchangeService.ExchangeAccountAuth With {
-                                        .Credentials = New ExchangeService.ExchangeApi With {
-                                            .ApiKey = P.withdrawApiKey,
-                                            .ApiSecret = P.withdrawSecretKey,
-                                            .Email = "profile-" & P.ID
-                                            },
-                                        .Exchange = withdrawExchangeID,
-                                        .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
-                                        .Proxy = If(String.IsNullOrEmpty(P.withdrawProxy), Nothing, New ExchangeService.ProxyAccount With {.RawData = P.withdrawProxy})
-                                }
+                                    .Credentials = New ExchangeService.ExchangeApi With {
+                                        .ApiKey = P.withdrawApiKey,
+                                        .ApiSecret = P.withdrawSecretKey,
+                                        .Email = "profile-" & P.ID
+                                        },
+                                    .Exchange = withdrawExchangeID,
+                                    .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
+                                    .Proxy = If(String.IsNullOrEmpty(P.withdrawProxy), Nothing, New ExchangeService.ProxyAccount With {.RawData = P.withdrawProxy})
+                            }
 
                                 If withdrawExchangeID = ExchangeService.Exchange.BinanceJE Then
                                     taskDestination = ExchangeService.TaskDestination.Exchange2
@@ -2609,22 +2611,22 @@ Public Class PendingTransactionHandler
                             End If
 
                             withdrawToBankExchangeInfo = New ExchangeService.WithdrawToBankInfo With {
-                            .BankAccountId = accountID,
-                            .SendWyreBankPaymentMethod = P.BankSettings,
-                            .Note = T.notes
-                        }
+                        .BankAccountId = accountID,
+                        .SendWyreBankPaymentMethod = P.BankSettings,
+                        .Note = T.notes
+                    }
                         End If
 
                         If Not String.IsNullOrEmpty(ExchangeApiKey) Then
                             ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
-                            .Credentials = New ExchangeService.ExchangeApi() With {
-                                .ApiKey = ExchangeApiKey,
-                                .ApiSecret = ExchangeSecretKey
-                            },
-                            .Exchange = exchangeID,
-                            .ExchangeAccountToUse = ExchangeAccountToUse,
-                            .Proxy = If(Not String.IsNullOrEmpty(ExchangeProxy), New ExchangeService.ProxyAccount With {.RawData = ExchangeProxy}, Nothing)
-                        }
+                        .Credentials = New ExchangeService.ExchangeApi() With {
+                            .ApiKey = ExchangeApiKey,
+                            .ApiSecret = ExchangeSecretKey
+                        },
+                        .Exchange = exchangeID,
+                        .ExchangeAccountToUse = ExchangeAccountToUse,
+                        .Proxy = If(Not String.IsNullOrEmpty(ExchangeProxy), New ExchangeService.ProxyAccount With {.RawData = ExchangeProxy}, Nothing)
+                    }
                         End If
 
                         If forceMasterWyre Then
@@ -2636,64 +2638,64 @@ Public Class PendingTransactionHandler
                             ExchangeInfo2 = Nothing
                         ElseIf (P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill) AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower AndAlso P.Anonymous = eAnonymousType.None Then
                             ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
-                            .Exchange = ExchangeService.Exchange.None
-                        }
+                        .Exchange = ExchangeService.Exchange.None
+                    }
                         End If
 
                         If ExchangeInfo1 Is Nothing Then 'OrElse P.Anonymous <> eAnonymousType.None
                             ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
-                            .Exchange = ExchangeService.Exchange.Binance,
-                            .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
-                        }
+                        .Exchange = ExchangeService.Exchange.Binance,
+                        .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
+                    }
                         End If
 
                         If P.Anonymous = eAnonymousType.Monero AndAlso Not String.IsNullOrEmpty(ExchangeApiKeyA) Then
                             AnonymousExchangeInfo = New ExchangeService.ExchangeAccountAuth With {
-                            .Credentials = New ExchangeService.ExchangeApi() With {
-                                .ApiKey = ExchangeApiKeyA,
-                                .ApiSecret = ExchangeSecretKeyA
-                            },
-                            .Exchange = exchangeID,
-                            .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
-                            .Proxy = If(Not String.IsNullOrEmpty(ExchangeProxyA), New ExchangeService.ProxyAccount With {.RawData = ExchangeProxyA}, Nothing)
-                        }
+                        .Credentials = New ExchangeService.ExchangeApi() With {
+                            .ApiKey = ExchangeApiKeyA,
+                            .ApiSecret = ExchangeSecretKeyA
+                        },
+                        .Exchange = exchangeID,
+                        .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
+                        .Proxy = If(Not String.IsNullOrEmpty(ExchangeProxyA), New ExchangeService.ProxyAccount With {.RawData = ExchangeProxyA}, Nothing)
+                    }
                         End If
 
                         If wFrom IsNot Nothing AndAlso wFrom.typeID = eAccountType.Exchange Then
                             ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
-                            .Credentials = New ExchangeService.ExchangeApi With {
-                                .ApiKey = wFrom.App.apiKey,
-                                .ApiSecret = wFrom.App.SecretKey,
-                                .Email = wFrom.App.Tag
-                                },
-                            .Exchange = wFrom.App.exchangeID,
-                            .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
-                            .Proxy = If(Not String.IsNullOrEmpty(wFrom.App.proxy), New ExchangeService.ProxyAccount With {.RawData = wFrom.App.proxy}, Nothing)
-                        }
+                        .Credentials = New ExchangeService.ExchangeApi With {
+                            .ApiKey = wFrom.App.apiKey,
+                            .ApiSecret = wFrom.App.SecretKey,
+                            .Email = wFrom.App.Tag
+                            },
+                        .Exchange = wFrom.App.exchangeID,
+                        .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
+                        .Proxy = If(Not String.IsNullOrEmpty(wFrom.App.proxy), New ExchangeService.ProxyAccount With {.RawData = wFrom.App.proxy}, Nothing)
+                    }
                         ElseIf wTo IsNot Nothing AndAlso wTo.typeID = eAccountType.Exchange Then
                             ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
-                            .Credentials = New ExchangeService.ExchangeApi With {
-                                .ApiKey = wTo.App.apiKey,
-                                .ApiSecret = wTo.App.SecretKey,
-                                .Email = wTo.App.Tag
-                                },
-                            .Exchange = wTo.App.exchangeID,
-                            .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
-                            .Proxy = If(Not String.IsNullOrEmpty(wTo.App.proxy), New ExchangeService.ProxyAccount With {.RawData = wTo.App.proxy}, Nothing)
-                        }
+                        .Credentials = New ExchangeService.ExchangeApi With {
+                            .ApiKey = wTo.App.apiKey,
+                            .ApiSecret = wTo.App.SecretKey,
+                            .Email = wTo.App.Tag
+                            },
+                        .Exchange = wTo.App.exchangeID,
+                        .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
+                        .Proxy = If(Not String.IsNullOrEmpty(wTo.App.proxy), New ExchangeService.ProxyAccount With {.RawData = wTo.App.proxy}, Nothing)
+                    }
                         End If
                         If wTo IsNot Nothing AndAlso wTo.App.exchangeID = ExchangeService.Exchange.BinanceJE Then
                             useSecondExchange = True
                             ExchangeInfo2 = New ExchangeService.ExchangeAccountAuth With {
-                            .Credentials = New ExchangeService.ExchangeApi With {
-                                .ApiKey = wTo.App.apiKey,
-                                .ApiSecret = wTo.App.SecretKey,
-                                .Email = wTo.App.Tag
-                                },
-                            .Exchange = wTo.App.exchangeID,
-                            .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
-                            .Proxy = If(Not String.IsNullOrEmpty(wTo.App.proxy), New ExchangeService.ProxyAccount With {.RawData = wTo.App.proxy}, Nothing)
-                        }
+                        .Credentials = New ExchangeService.ExchangeApi With {
+                            .ApiKey = wTo.App.apiKey,
+                            .ApiSecret = wTo.App.SecretKey,
+                            .Email = wTo.App.Tag
+                            },
+                        .Exchange = wTo.App.exchangeID,
+                        .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
+                        .Proxy = If(Not String.IsNullOrEmpty(wTo.App.proxy), New ExchangeService.ProxyAccount With {.RawData = wTo.App.proxy}, Nothing)
+                    }
                             taskDestination = ExchangeService.TaskDestination.Exchange2
                         End If
                         Dim iwa As ExchangeService.IntermediateWyreAccount = Nothing
@@ -2733,10 +2735,10 @@ Public Class PendingTransactionHandler
                                 wa = fromWallet
                                 If forceMasterWyre Then
                                     wa = New WalletAccount With
-                                    {
-                                        .Tag = "exchange",
-                                        .address = Await GetWyreWalletForTransaction(T)
-                                    }
+                                {
+                                    .Tag = "exchange",
+                                    .address = Await GetWyreWalletForTransaction(T)
+                                }
                                     iwa = New ExchangeService.IntermediateWyreAccount With {.UserId = FindWyreUserIdForCustomer()}
                                 End If
                                 If bbFromCoin IsNot Nothing Then
@@ -2792,8 +2794,8 @@ Public Class PendingTransactionHandler
                                         speed = ExchangeService.ExchangeUrgency.Level4
                                 End Select
                                 res = Await GlobalStaffingCrypto.Crypto.ExchangeV2(wa, toAddress, fromAmount, outputAmount, CustomerID, fromCoin, toCoin, nominatedCoin, P.Anonymous,
-                            ExchangeInfo1, taskID, P.exchangeSplit, interWallets, reservesAddress, reserveWallets, taskDestination,
-                            speed, withdrawToBank, useSecondExchange, withdrawDelay, ExchangeInfo2, withdrawToBankExchangeInfo, rWallet, AnonymousExchangeInfo, If(ServiceFee > 0, RefundWallet, T.fromAddress), T.fromAmount, T.Network, cardProvider, iwa).ConfigureAwait(False)
+                        ExchangeInfo1, taskID, P.exchangeSplit, interWallets, reservesAddress, reserveWallets, taskDestination,
+                        speed, withdrawToBank, useSecondExchange, withdrawDelay, ExchangeInfo2, withdrawToBankExchangeInfo, rWallet, AnonymousExchangeInfo, If(ServiceFee > 0, RefundWallet, T.fromAddress), T.fromAmount, T.Network, cardProvider, iwa).ConfigureAwait(False)
                             Catch ex As Exception
                                 If ex.ToString.IndexOf("Timestamp for this request is outside of the recvWindow") > 0 Then
                                     'need to retry
@@ -2858,11 +2860,11 @@ Public Class PendingTransactionHandler
                                     Else
                                         Dim detail As TransactionDetail = T?.Details.LastOrDefault(Function(x)
                                                                                                        Return String.Compare(x.fromWallet, T.fromAddress, True) = 0 AndAlso
-                                                                  String.Compare(x.toWallet, T.toAddress, True) = 0 AndAlso
-                                                                  x.intermediateID = 0 AndAlso
-                                                                  x.reserveID = 0 AndAlso
-                                                                  x.investID = 0 AndAlso
-                                                                  (x.isGas = False OrElse x.fromAmount = fromAmount * CDec(Math.Pow(10, fromCoin.Decimals)))
+                                                              String.Compare(x.toWallet, T.toAddress, True) = 0 AndAlso
+                                                              x.intermediateID = 0 AndAlso
+                                                              x.reserveID = 0 AndAlso
+                                                              x.investID = 0 AndAlso
+                                                              (x.isGas = False OrElse x.fromAmount = fromAmount * CDec(Math.Pow(10, fromCoin.Decimals)))
                                                                                                    End Function)
                                         Dim gasLimit As BigInteger = Nothing
                                         Dim gasSpeed As String = Nothing
