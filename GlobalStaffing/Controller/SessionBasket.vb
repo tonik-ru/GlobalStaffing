@@ -3367,7 +3367,7 @@ Public Class SessionBasket
                                     item.Value3 = "True"
                                 End If
                             End If
-                            List = List.OrderBy(Function(x) If(CBool(x.Value3), 0, 1))
+                            List = List.OrderBy(Function(x) If(CBool(x.Value3), 0, 1)).ToList
 
                             'List.Insert(0, New DataItem With {.ID = "BB", .Value = "BB", .Value2 = "^(0x)[0-9A-Fa-f]{40}$", .Value3 = "True"})
 
