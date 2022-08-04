@@ -343,15 +343,17 @@
 	.bbMenu > span.link[data-id]:after {
 		content: '';
 		position: absolute;
-		top: calc(50% - 6px);
+		top: calc(50% - 3px);
 		right: -22px;
 		display: block;
 		width: 12px;
-		height: 12px;
+		height: 7px;
 		transition: all 0.2s ease;
 		background-color: var(--text-color);
 		-webkit-mask-image: url(/ui/public/content/icons/arrow-down.svg);
 		mask-image: url(/ui/public/content/icons/arrow-down.svg);
+		mask-repeat: no-repeat;
+		-webkit-mask-repeat: no-repeat;
 	}
 	.bbMenu > a[data-id]:hover:after,
 	.bbMenu > a[data-id].active:after,
