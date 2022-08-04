@@ -103,7 +103,7 @@
 			<!-- MONITOR WALLET -->
 			{#if $AccountsInterface.ui.createType == 3}
 				<div class="col-12">
-					<Input required label="Wallet Address" placeholder="Wallet Address" bind:value={$AccountsInterface.account.bankID} />
+					<Input required label="Wallet Address *" placeholder="Wallet Address" bind:value={$AccountsInterface.account.bankID} />
 				</div>
 			{/if}
 
