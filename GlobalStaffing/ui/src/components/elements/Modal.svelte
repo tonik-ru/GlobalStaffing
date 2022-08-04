@@ -320,7 +320,7 @@
 			class:fixed={!modalH_gt_windowH}
 			class:scrolling={modalHeight > windowHeight || obContentHeight > windowHeight}
 			style="width:100%; max-width:{width}px;
-            {!fullSize && modalWidth < windowWidth && windowWidth > 767 ? 'left:calc(50% - ' + modalWidth / 2 + 'px)' : 'left:0;'};
+            {!fullSize && (modalWidth < windowWidth || windowWidth > 767) ? 'left:calc(50% - ' + modalWidth / 2 + 'px)' : 'left:0'};
             {!fullSize ? (modalHeight < windowHeight ? 'top:calc(50% - ' + modalHeight / 2 + 'px)' : 'top:' + setTopPosition + 'px;') : 'top:0px'};">
 			<div
 				in:animate
