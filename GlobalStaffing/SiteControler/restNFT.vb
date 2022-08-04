@@ -351,7 +351,7 @@ Public Class restNFT
                 Using strignWriter = New IO.StringWriter
                     Dim writerSettings = New XmlWriterSettings() With {.Indent = False, .OmitXmlDeclaration = True}
                     Using writer = XmlWriter.Create(strignWriter, writerSettings)
-                        xmlserializerA.Serialize(writer, req.assets, emptyNamespaces)
+                        xmlserializerA.Serialize(writer, req.assets.Where(Function(x) x.SerialNumber.ToLower <> "dummyserial").ToList, emptyNamespaces)
                         xmlDetails = strignWriter.ToString()
                     End Using
                 End Using
@@ -583,7 +583,7 @@ Public Class restNFT
                 nft.ContractDate = Now
                 nft.ExternalId = output.nftID
                 nft.NftContract = req.nftType
-                nft.SerialNumbers = req.assets.Select(Function(x) New Models.MintTaskSerialNumber With {.SerialNumber = x.SerialNumber}).ToList
+                nft.SerialNumbers = req.assets.Where(Function(x) x.SerialNumber.ToLower <> "dummyserial").Select(Function(x) New Models.MintTaskSerialNumber With {.SerialNumber = x.SerialNumber}).ToList
                 nft.TokenDistributions = output.owners.Select(Function(x) New Models.MintTaskTokenDistribution With {.Address = x.storageAddress, .Shares = x.ownership}).ToList
                 nft.WaitForResult = True
 

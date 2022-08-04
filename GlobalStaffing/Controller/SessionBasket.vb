@@ -3376,6 +3376,13 @@ Public Class SessionBasket
             Catch ex As Exception
                 Throw New Exception("Error getting AvailableNetworks", ex)
             End Try
+
+            If CoinCode.ToUpper = "USDT" Then
+                Dim item = List.Where(Function(x) x.ID = "TRX").FirstOrDefault
+                If item IsNot Nothing Then
+                    item.Value3 = "True"
+                End If
+            End If
         End If
 
         If Web.HttpContext.Current IsNot Nothing Then
