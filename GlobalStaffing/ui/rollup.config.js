@@ -12,7 +12,7 @@ import postcss from 'rollup-plugin-postcss';
 import autoprefixer from 'autoprefixer';
 import cssnano from 'cssnano';
 import replace from '@rollup/plugin-replace';
-import svgSprite from 'rollup-plugin-svg-sprite-deterministic';
+// import svgSprite from 'rollup-plugin-svg-sprite-deterministic';
 
 const production = !process.env.ROLLUP_WATCH;
 
@@ -218,19 +218,19 @@ export default [
 			}),
 		],
 	},
-	...(production
-		? [
-				{
-					input: 'src/sprites.ts',
-					output: {
-						file: 'public/build/sprites.js',
-					},
-					plugins: [
-						svgSprite({
-							outputFolder: 'public/build/',
-						}),
-					],
-				},
-		  ]
-		: []),
+	// ...(production
+	// 	? [
+	// 			{
+	// 				input: 'src/sprites.ts',
+	// 				output: {
+	// 					file: 'public/build/sprites.js',
+	// 				},
+	// 				plugins: [
+	// 					svgSprite({
+	// 						outputFolder: 'public/build/',
+	// 					}),
+	// 				],
+	// 			},
+	// 	  ]
+	// 	: []),
 ];
