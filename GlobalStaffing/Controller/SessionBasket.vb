@@ -3359,7 +3359,15 @@ Public Class SessionBasket
                                                      }
                                                      )
 
-                            List = res.Networks.OrderBy(Function(x) If(x.IsDefault, 0, 1)).Select(Function(x) New DataItem With {.ID = x.Network, .Value = x.Title, .Value2 = x.AddressRegex, .Value3 = x.IsDefault}).ToList
+                            List = res.Networks.Select(Function(x) New DataItem With {.ID = x.Network, .Value = x.Title, .Value2 = x.AddressRegex, .Value3 = x.IsDefault}).ToList
+
+                            If CoinCode.ToUpper = "USDT" Then
+                                Dim item = List.Where(Function(x) x.ID = "TRX").FirstOrDefault
+                                If item IsNot Nothing Then
+                                    item.Value3 = "True"
+                                End If
+                            End If
+                            List = List.OrderBy(Function(x) If(CBool(x.Value3), 0, 1))
 
                             'List.Insert(0, New DataItem With {.ID = "BB", .Value = "BB", .Value2 = "^(0x)[0-9A-Fa-f]{40}$", .Value3 = "True"})
 
@@ -3376,13 +3384,6 @@ Public Class SessionBasket
             Catch ex As Exception
                 Throw New Exception("Error getting AvailableNetworks", ex)
             End Try
-
-            If CoinCode.ToUpper = "USDT" Then
-                Dim item = List.Where(Function(x) x.ID = "TRX").FirstOrDefault
-                If item IsNot Nothing Then
-                    item.Value3 = "True"
-                End If
-            End If
         End If
 
         If Web.HttpContext.Current IsNot Nothing Then
