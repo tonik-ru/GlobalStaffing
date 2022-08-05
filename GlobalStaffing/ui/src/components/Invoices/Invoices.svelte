@@ -187,7 +187,7 @@
 	{/if}
 
 	{#if $InvoicesInterface.unclaimedTransactions && $InvoicesInterface.unclaimedTransactions.length > 0}
-		<ModalHandler type="Modal" title="Map Transction to Invoice" validate="mapTransactionsList" width="800" bind:open={$InvoicesInterface.unclaimedModal} on:submit={() => invoices.mapUnclaimer()}>
+		<ModalHandler type="Modal" title="Map Transaction to Invoice" validate="mapTransactionsList" width="800" bind:open={$InvoicesInterface.unclaimedModal} on:submit={() => invoices.mapUnclaimer()}>
 			{#if $InvoicesInterface.unclaimedCurrentInvoice}
 				<table class="styled wa tiny ss bg-white mb-5">
 					<tr>
