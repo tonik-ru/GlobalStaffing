@@ -476,7 +476,6 @@
 						let:index
 						bind:start
 						bind:end
-						let:width
 						on:refresh={() => core.handleActiveRowWidth(true)}>
 						<div class="ffff g-r c-p" on:click={(event) => handleDetailsClick(event, index, item.id)} class:active={item.ui_active}>
 							<div class="g-c wrkr_cb align-vm">
@@ -582,7 +581,7 @@
 						{#if item.ui_active}
 							<div in:fly={{ y: -20, duration: 100, opacity: 0 }} class="ffff2 g-r p-r msn g-r-active-temp" style="">
 								<div class="" style="max-width:0px; overflow:visible;">
-									<div class="g-r-active-temp-content px-4 py-2 bg-white" style="width:{width}px">
+									<div class="g-r-active-temp-content px-4 py-2 bg-white">
 										<div class="d-flex flex-row mb-3">
 											{#if $menus['NFT Assets Edit']}
 												<Button

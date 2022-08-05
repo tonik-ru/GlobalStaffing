@@ -29,11 +29,11 @@
 	let height_map = [];
 	let rows;
 	let activeRows;
+	let viewport = window;
 	let contents;
-	let viewport_height;
+	$: viewport_height = window.innerHeight;
 	let visible;
 	let mounted;
-	let scrollTop;
 
 	let top = 0;
 	let bottom = 0;
@@ -44,10 +44,10 @@
 	});
 
 	// whenever `items` changes, invalidate the current heightmap
-	$: if (mounted) refresh(items, viewport_height, itemHeight, false);
+	$: if (mounted) refresh(items, viewport_height, itemHeight);
 
-	export async function refreshVirtualList(click = true) {
-		await refresh(items, viewport_height, itemHeight, click);
+	export async function refreshVirtualList() {
+		await refresh(items, viewport_height, itemHeight);
 	}
 
 	// case of calling refreshVirtualList from outside:
@@ -62,8 +62,10 @@
     */
 
 	let rfrTmr;
-	async function refresh(items, viewport_height, itemHeight, click) {
+	async function refresh(items, viewport_height, itemHeight) {
 		activeRows = document.getElementsByClassName(activeItemClass);
+		console.log('refresh-run');
+		const scrollY = viewport.scrollY - contents.offsetTop;
 
 		await tick(); // wait until the DOM is up to date
 		let content_height = 0; //top - scrollY;
@@ -71,6 +73,7 @@
 
 		let active_rows_height = 0;
 		while (content_height < viewport_height + extraLoadOffset && i < items.length) {
+			console.log('refresh-while');
 			let row = rows && rows.length ? rows[i - start] : undefined;
 
 			if (!row) {
@@ -103,27 +106,24 @@
 		bottom = remaining * average_height;
 		height_map.length = items.length;
 
-		if (click) {
+		clearTimeout(rfrTmr);
+		rfrTmr = setTimeout(() => {
+			console.log('refresh');
 			dispatch('refresh');
-		} else {
-			clearTimeout(rfrTmr);
-			rfrTmr = setTimeout(() => {
-				// console.log('refresh');
-				dispatch('refresh');
-			}, 50);
-		}
+		}, 0);
 	}
 
 	let sTmr;
-
 	async function handle_scroll() {
+		const scrollY = -contents.getBoundingClientRect().top;
+		console.log('scroll-run');
 		const old_start = start;
 
-		let contentPosition = contents.getBoundingClientRect().top + scrollTop;
-		console.log(contentPosition);
 		let refresh = false;
+
 		let active_rows_height = 0;
 		for (let v = 0; v < rows.length; v += 1) {
+			console.log('scroll-for');
 			let rowHeight = rows[v].offsetHeight;
 			if (activeRows && activeRows.length) {
 				refresh = true;
@@ -138,28 +138,26 @@
 			}
 			height_map[start + v] = itemHeight || rowHeight;
 		}
-
 		let i = 0;
 		let y = 0;
-
+		// console.log(active_rows_height);
 		while (i < items.length) {
-			const row_height = height_map[i] || average_height;
-			if (y + row_height > scrollTop - contentPosition) {
+			console.log('scroll-while1');
+			let row_height = height_map[i] || average_height;
+			if (y + row_height > scrollY - extraLoadOffset) {
 				start = i;
 				top = y;
-
 				break;
 			}
-
 			y += row_height;
 			i += 1;
 		}
 
 		while (i < items.length) {
+			console.log('scroll-while2');
 			y += height_map[i] || average_height;
 			i += 1;
-
-			if (y > scrollTop - contentPosition + viewport_height) break;
+			if (y > scrollY + viewport_height + extraLoadOffset) break;
 		}
 
 		end = i;
@@ -167,7 +165,10 @@
 		const remaining = items.length - end;
 		average_height = y / end;
 
-		while (i < items.length) height_map[i++] = average_height;
+		while (i < items.length) {
+			height_map[i++] = average_height;
+			console.log('scroll-while3');
+		}
 		bottom = remaining * average_height;
 
 		// prevent jumping if we scrolled up into unknown territory
@@ -178,28 +179,29 @@
 			let actual_height = 0;
 
 			for (let i = start; i < old_start; i += 1) {
+				console.log('scroll-while2');
 				if (rows[i - start]) {
 					expected_height += height_map[i];
 					actual_height += itemHeight || rows[i - start].offsetHeight;
 				}
 			}
 
-			// const d = actual_height - expected_height;
-			// viewport.scrollTo(0, scrollTop + d);
+			const d = actual_height - expected_height;
+			// viewport.scrollTo(0, scrollY + d);
 		}
 
-		// TODO if we overestimated the space these
-		// rows would occupy we may need to add some
-		// more. maybe we can just call handle_scroll again?
-
 		if (refresh) {
-			refreshVirtualList(false);
+			refreshVirtualList();
 		}
 
 		clearTimeout(sTmr);
 		sTmr = setTimeout(() => {
-			refreshVirtualList(false);
+			refreshVirtualList();
 		}, 100);
+
+		// TODO if we overestimated the space these
+		// rows would occupy we may need to add some
+		// more. maybe we can just call handle_scroll again?
 	}
 
 	const getRows = async () => {
@@ -224,17 +226,17 @@
 
 <!-- <span on:click={refreshVirtualList} style="position:fixed; top:0; left:0; background:green; z-index:100">CLICK TO REFRESH</span> -->
 
-<svelte:window bind:innerHeight={viewport_height} on:scroll={handle_scroll} bind:scrollY={scrollTop} />
+<svelte:window bind:innerHeight={viewport_height} on:scroll={handle_scroll} />
 {#if items.length > 0}
 	<div id={'t-' + id} class={topElementClass} bind:this={contents} style="height:{top}px;" />
 	<!-- <svelte-virtual-list-contents bind:this={contents} style="padding-top: {top}px; padding-bottom: {bottom}px;"> -->
 	{#each visible as row (row.index)}
 		{#if !itemClass}
 			<svelte-virtual-list-row class={className}>
-				<slot width={contents.offsetWidth} item={row.data} index={row.index}>Missing template</slot>
+				<slot item={row.data} index={row.index}>Missing template</slot>
 			</svelte-virtual-list-row>
 		{:else}
-			<slot width={contents.offsetWidth} item={row.data} index={row.index}>Missing template</slot>
+			<slot item={row.data} index={row.index}>Missing template</slot>
 		{/if}
 	{/each}
 	<div id={'b-' + id} class={bottomElementClass} style="height:{bottom}px;" />
