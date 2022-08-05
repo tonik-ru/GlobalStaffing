@@ -26,14 +26,14 @@ export default class Data {
 		}
 	}
 
-	async download(actionName, arg?, options?) {
+    download = async (actionName, arg?, options?) => {
 		/* options
             storageName - will replace storage name instead of default name which is taken from actionName
             scope - will look for specific object key in the response and store only this isolated object
             store - will store into storage (default true)
             loader - will show a loader while pulling accounts // used in cases like wizard
         */
-        
+        let res = undefined;
         let response;
         if (options && options.loader) {
             response = await fetch.POSTJSON(actionName, arg ? arg : {});
@@ -51,10 +51,11 @@ export default class Data {
 				storage.set(actionName, JSON.stringify(options && options.scope ? r[options.scope] : r));
 			}
 			if (options && options.scope) {
-				return r[options.scope];
+				res = r[options.scope];
 			} else {
-				return r;
+				res = r;
 			}
-		}
+        }
+        return res
 	}
 }

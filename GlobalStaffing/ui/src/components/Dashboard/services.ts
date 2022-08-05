@@ -102,15 +102,17 @@ export const updateAccounts = {
 	},
 };
 
-export const getAccounts = async (forceRerender?, loader=false) => {
+export const getAccounts = async (forceRerender=false, loader = false, returnIncludingSubAccounts=false) => {
+    // returnIncludingSubAccounts will return sub accounts in parent list! Not ok for cases like dashboard, but ok and used in dropdowns where all accounts are shown
 	if (forceRerender) {
 		// reset accounts view to recreate after store updates
 		updateStore.store = accounts;
 		updateStore.value = [];
-		updateStore.update();
+		await updateStore.update();
 	}
 
-    const request = await data.download('getAccounts', { dashboard: true }, {loader:loader});
+    let request = await data.download('getAccounts', { dashboard: true }, { loader: loader });
+    console.log(request);
 	let d = await processAccounts(request);
 	accountsLength = d.length;
 
@@ -132,12 +134,12 @@ export const getAccounts = async (forceRerender?, loader=false) => {
     // console.log(d);
 	updateStore.store = accounts;
 	updateStore.value = d;
-	updateStore.update();
+	await updateStore.update();
 
 	updateStore.store = accountsIncludingSub;
 	updateStore.value = as;
-	updateStore.update();
-	return d;
+    await updateStore.update();
+    return returnIncludingSubAccounts ? as : d
 };
 
 export const processAccounts = async (accounts) => {
@@ -209,12 +211,12 @@ export const processAccounts = async (accounts) => {
 	// update global availableassets store
 	updateStore.store = availableAssets;
 	updateStore.value = _AccountsInterface.objects.availableAssets;
-	updateStore.update();
+	await updateStore.update();
 
 	updateStore.store = AccountsInterface;
 	updateStore.object = 'objects';
 	updateStore.value = _AccountsInterface.objects;
-	updateStore.update();
+	await updateStore.update();
 
 	return _AccountsInterface.objects.accounts;
 };

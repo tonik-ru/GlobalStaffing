@@ -17,7 +17,7 @@
 
 	onMount(async () => {
 		if (!$accountsIncludingSub.length) {
-			$accountsIncludingSub = await getAccounts();
+			$accountsIncludingSub = await getAccounts(false, false, true);
 		}
 		if ($accountsIncludingSub && $accountsIncludingSub.length) {
 			if ($accountsIncludingSub.findIndex((i) => i.nftStore) > -1) {

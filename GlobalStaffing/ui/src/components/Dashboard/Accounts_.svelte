@@ -16,11 +16,13 @@
 
 	let isMounted = false;
 	onMount(async () => {
-		let accounts = await getAccounts();
+		if (!$accounts.length) {
+			$accounts = await getAccounts();
+		}
 		let hasFilter = core.getFilters();
 		let autoHideZeroAccounts = false;
 
-		if (accounts.length > 30) {
+		if ($accounts.length > 30) {
 			autoHideZeroAccounts = true;
 		}
 

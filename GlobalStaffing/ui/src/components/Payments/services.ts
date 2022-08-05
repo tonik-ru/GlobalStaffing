@@ -736,7 +736,7 @@ export class Payments {
         }
         let pAccounts = [];
 
-        if (type != 1) {
+        if (type !== 1) {
             _PaymentsInterface.objects.fromAccounts = [];
             _PaymentsInterface.objects.transactionSettings.fromAccount = undefined;
         }
@@ -751,7 +751,7 @@ export class Payments {
             }
             if (!isPush) continue;
 
-            if (type != 1 && a.balanceFiat > 1) {
+            if (type !== 1 && a.balanceFiat > 1) {
                 _PaymentsInterface.objects.fromAccounts.push(a);
             }
 
@@ -779,7 +779,7 @@ export class Payments {
                 }
             }
 
-            if (type == 2 && _PaymentsInterface.transactionInput.toAccountID == a.id) {
+            if (type === 2 && _PaymentsInterface.transactionInput.toAccountID == a.id) {
                 _PaymentsInterface.objects.transactionSettings.toAccount = a;
                 _PaymentsInterface.transactionInput.toCoin.coinCode = a.coins[0] ? a.coins[0].coinCode : "";
                 _PaymentsInterface.transactionInput.toCoin.network = a.coins[0] ? a.coins[0].network : "";
@@ -791,14 +791,13 @@ export class Payments {
             _PaymentsInterface.transactionInput.toAccountID = undefined;
         }
 
-
         _PaymentsInterface.objects.accounts = pAccounts;
 
         multiUpdateStore.store = PaymentsInterface;
         multiUpdateStore.set = [
             { object: "objects", key: "fromAccount", value: _PaymentsInterface.objects.transactionSettings.fromAccount },
             { object: "objects", key: "accounts", value: _PaymentsInterface.objects.accounts },
-            type != 1 ? { object: "objects", key: "fromAccounts", value: _PaymentsInterface.objects.fromAccounts } : undefined,
+            type !== 1 ? { object: "objects", key: "fromAccounts", value: _PaymentsInterface.objects.fromAccounts } : undefined,
             { object: "objects", key:"toAccounts", value: _PaymentsInterface.objects.toAccounts },
             { object: "transactionInput", value: _PaymentsInterface.transactionInput }
         ];
