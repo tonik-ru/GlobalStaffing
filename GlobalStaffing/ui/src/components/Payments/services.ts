@@ -49,14 +49,16 @@ const PaymentsMethods = {
         editRecipientBank: false,
         newRecipientBank: false,
         newRecipientAccounting: false,
-        ignoreRecipient:false, // one-time payment
+        ignoreRecipient: false, // one-time payment
         warnAutomaticNetworkSelect : false,
         newProfile: false,
         editProfile: false,
         newProfileAdvanced: false,
         profileAvailableNetworks: [],
         profileLimitType: 0,
-        balanceConvertedToWorkingCoin : ""
+        balanceConvertedToWorkingCoin: "",
+        enterDynamicWalletAddress: false,
+        dynamicWalletAddress: ""
     },
     transactionInput: {
         authentication  : {},
@@ -209,7 +211,8 @@ const newProfileMethod = {
     accountingCompanySaleProxyID : 0,
     incomingWallet : "", // customer mapping (manual mapping from transactions, not used in wizard)
     status: 2,
-    active:true // will make profile active // 0 is deactivated
+    active:true, // will make profile active // 0 is deactivated
+    _dynamicWallet: false,
 }
 export const NewProfile = writable(clone(newProfileMethod));
 
@@ -288,13 +291,14 @@ export class Payments {
         const _PaymentsInterface = get(PaymentsInterface);
         const wizardType = _PaymentsInterface.ui.wizardType;
         let activeStep = _PaymentsInterface.ui.wizardStep;
-        
         let proceed = true;
         let keepStep = false;
         let estimate = _PaymentsInterface.objects.transactionSettings.transferEstimate 
 
         _PaymentsInterface.ui.showDoneButton = false;
         _PaymentsInterface.ui.doneButtonFunction = undefined;
+        _PaymentsInterface.ui.enterDynamicWalletAddress = false;
+
         debugger
         if (next) {
             if (_PaymentsInterface.ui.transactionSuccess) {
@@ -458,9 +462,13 @@ export class Payments {
                                 await this.gotoStateEditRecipient();
                                 keepStep = true;
                             } else if (_PaymentsInterface.ui.editProfile && _PaymentsInterface.ui.selectDestination) {// DESTINATION LIST->EDIT PROFILE
+                                let _NewProfile = get(NewProfile);
                                 _PaymentsInterface.ui.newProfile = true;
                                 _PaymentsInterface.ui.selectDestination = false;
                                 _PaymentsInterface.ui.editFromDestination = true;
+                                if (_NewProfile.toAddress == "") {
+                                    _NewProfile._dynamicWallet = true;
+                                }
                                 _PaymentsInterface.ui.showDoneButton = true;
                                 _PaymentsInterface.ui.doneButtonFunction = async () => await this.profileEditDone(_PaymentsInterface.recipient);
                                 keepStep = true;
@@ -472,6 +480,8 @@ export class Payments {
                                     if (selectedProfile.length) {
                                         selectedProfile = selectedProfile[0]
                                         _PaymentsInterface.profile.data = selectedProfile; // GET PROFILE AND STORE INTO PROFILE DATA
+                                    } else {
+                                        selectedProfile = undefined
                                     }
                                 }
                                 if (selectedProfile) { // CHECK IF PROFILE IS BANK AND RECIPIENT IS MISSING BANK INFO   
@@ -483,9 +493,19 @@ export class Payments {
                                             keepStep = true;
                                             await this.wizardEditProfile(selectedProfile)
                                         }
+                                    } else if (_PaymentsInterface.ui.selectDestination && _PaymentsInterface.profile && _PaymentsInterface.profile.data && !_PaymentsInterface.profile.data.toAddress) { // DYNAMIC WALLET GO TO WALLET ADDRESSA INPUT SCREEN
+                                        _PaymentsInterface.ui.selectDestination = false;
+                                        _PaymentsInterface.ui.enterDynamicWalletAddress = true;
+                                        keepStep = true;
+                                    }
+                                } else { // PROFILE NOT CLICKED, BUT !ONLY ONE! SO SYSTEM WILL AUTO SELECT PROFILE AND PROCEED
+                                    let recipientProfiles = _PaymentsInterface.recipient.data.recipients[0].profiles;
+                                    if (recipientProfiles.length) {
+                                        _PaymentsInterface.profile.id = recipientProfiles[0].id;
                                     }
                                 }
-                            }
+                            } 
+
                             if (proceed && !keepStep) {
                                 await this.wizardPayAccountsSetup();
                             }
@@ -544,6 +564,8 @@ export class Payments {
                 case 1: {
                     if (activeStep == 1) {
                     } else if (activeStep == 2) {
+                        _PaymentsInterface.ui.dynamicWalletAddress = "";
+
                         if (_PaymentsInterface.ui.editFromDestination) { // EDIT FROM SELECT DESTINATION
                             _PaymentsInterface.ui.editFromDestination = false;
                             if (_PaymentsInterface.ui.editRecipientBank) {
@@ -565,6 +587,10 @@ export class Payments {
                             _PaymentsInterface.ui.selectDestination = true;
                             await this.resetNewProfile();
                             keepStep = true
+                        } else if (_PaymentsInterface.ui.enterDynamicWalletAddress) {
+                            _PaymentsInterface.ui.enterDynamicWalletAddress = false;
+                            _PaymentsInterface.ui.selectDestination = true;
+                            keepStep = true;
                         } else {
                             _PaymentsInterface.ui.wizardTitle = "Pay Someone";
                             _PaymentsInterface.ui.wizardSubtitle = "";
@@ -597,6 +623,7 @@ export class Payments {
                         }
                         
                     } else if (activeStep == 3) {
+                        _PaymentsInterface.ui.dynamicWalletAddress = "";
                         _PaymentsInterface.profile.id = undefined;
                         _PaymentsInterface.profile.data = undefined;
                         _PaymentsInterface.ui.newProfile = _PaymentsInterface.ui.ignoreRecipient;
@@ -674,6 +701,11 @@ export class Payments {
         if (!authed) {
             _PaymentsInterface.transactionInput.authentication = {};
         }
+
+        if (!_PaymentsInterface.transactionInput.toAddress && _PaymentsInterface.ui.dynamicWalletAddress) { // INSERT DYNAMIC WALLET ADDRESS CASE
+            _PaymentsInterface.transactionInput.toAddress = _PaymentsInterface.ui.dynamicWalletAddress
+        }
+
         const response = await fetch.POSTJSON("CreateTransaction",  _PaymentsInterface.transactionInput );
         let success = false;
         if (response.ok) {
@@ -808,7 +840,6 @@ export class Payments {
     wizardPayAccountsSetup = async () => {
         const _PaymentsInterface = get(PaymentsInterface);
         let _accounts = get(accountsIncludingSub);
-
         
         if (!_accounts || _accounts.length == 0) {
             _accounts = await getAccounts();
@@ -849,8 +880,12 @@ export class Payments {
         _PaymentsInterface.transactionInput.fromCoin.network = fromAccount.coins[0].network; 
         _PaymentsInterface.transactionInput.toProfileID = profile.id;
         _PaymentsInterface.transactionInput.toCoin.coinCode = profile.data.toCoinCode;
-        _PaymentsInterface.transactionInput.toCoin.network = profile.data.preferredNetwork; 
-        _PaymentsInterface.transactionInput.toAddress = profile.data.toAddress;
+        _PaymentsInterface.transactionInput.toCoin.network = profile.data.preferredNetwork;
+        let profileToAddress = profile.data.toAddress;
+        if (!profileToAddress && _PaymentsInterface.ui.dynamicWalletAddress) { // INSERT DYNAMIC WALLET ADDRESS CASE
+            profileToAddress = _PaymentsInterface.ui.dynamicWalletAddress;
+        }
+        _PaymentsInterface.transactionInput.toAddress = profileToAddress;
         _PaymentsInterface.transactionInput.toNetwork = profile.data.preferredNetwork;
         
         let coin = _PaymentsInterface.transactionInput.coinCurrency.coinCode;

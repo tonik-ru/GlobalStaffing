@@ -72,7 +72,13 @@
 								{$PaymentsInterface.recipient.data.recipients[0].bankLastName}
 							</span>
 						{:else}
-							<span class="fs80 lh-1">{$PaymentsInterface.profile.data.toAddress}</span>
+							<span class="fs80 lh-1">
+								{#if $PaymentsInterface.profile.data.toAddress}
+									{$PaymentsInterface.profile.data.toAddress}
+								{:else if !$PaymentsInterface.profile.data.toAddress && $PaymentsInterface.ui.dynamicWalletAddress}
+									{$PaymentsInterface.ui.dynamicWalletAddress} (DYNAMIC)
+								{/if}
+							</span>
 						{/if}
 					</div>
 					<div class="d-flex flex-column ms-auto text-end p-r mt--3 nowrap">

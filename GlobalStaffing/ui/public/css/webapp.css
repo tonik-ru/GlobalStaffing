@@ -689,7 +689,7 @@ select[readonly] { touch-action: none !important; user-select: none !important; 
 .btn-default:hover {
     color: var(--text-color);
 }
-.btn.iconOnly {min-width: 20px;}
+.btn.iconOnly, .btn-circle {min-width: 20px; min-height: 20px;}
 .btn-sm, .btn-group-sm > .btn {padding: 0.4rem 0.5rem;font-size: 0.875rem;border-radius: var(--border-radius);}
 .btn-xs, .btn-group-xs > .btn { padding: 0.25rem 0.4rem; font-size: 0.8rem; line-height: 1.4;border-radius: var(--border-radius); }
 .btn-xxs, .btn-group-xxs > .btn { padding: 3.5px 5px; font-size: 12px; line-height: 15px;border-radius: var(--border-radius); }
@@ -853,9 +853,10 @@ input.match_context_dd, input.form-control.match_context_dd { padding: 10px 25px
 .row.med > .col, .row.med > div[class*='col'] { padding-left: 6px; padding-right: 6px; }
 .row.med > .row { margin-left: -12px; margin-right: -12px; }
 
-.form-control.error, .form-select.error, input.error, select.error, textarea.error, .gsContextMenu[data-dropdown].error > span, .custom-checkbox.error, .bbToggleButton.error {
+.form-control.error, .form-select.error, input.error, select.error, textarea.error, .gsContextMenu[data-dropdown].error > span, .custom-checkbox.error, .bbToggleButton.error, .bbTG.error {
   outline-width: 2px; outline-color: var(--color-danger); outline-offset: -2px; outline-style: solid; border-radius: var(--border-radius); transition: none !important;
 }
+.bbToggleButton.error, .bbTG.error  {outline-offset: 2px;}
 .form-control.xxl.error {outline: none !important; border-bottom-color: var(--color-danger) !important;}
 .dropzone {background-color: var(--bg-whitesmoke) !important;}
 .dropzone.error {outline-width: 2px !important; outline-color: var(--color-danger) !important; outline-offset: -2px !important; outline-style: solid !important; border-radius: var(--border-radius) !important;}

@@ -715,7 +715,9 @@ Public Class restTransactions
             End If
 
             If Profile.PreferredNetwork <> "" Then req.toNetwork = Profile.PreferredNetwork
-            req.toAddress = Profile.toAddress
+            If Profile.toAddress <> "" Then
+                req.toAddress = Profile.toAddress
+            End If
 
             If Profile.toAddress.Replace("123", "") = "" AndAlso req.toAddress = "" Then
                 If Profile.withdrawExchangeID > ExchangeService.Exchange.None OrElse Profile.Type = eDestinationProfileType.Withdraw Then

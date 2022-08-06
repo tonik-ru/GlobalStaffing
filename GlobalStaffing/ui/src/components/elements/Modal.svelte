@@ -333,7 +333,7 @@
 				bind:offsetWidth={modalWidth}
 				bind:offsetHeight={modalHeight}>
 				<!-- OB TITLE AND ICON -->
-				{#if $device.desktop || !fullSize}
+				{#if !fullSize}
 					{#if icon != '' && icon != undefined}
 						<div class="OBIcons AlignCenter">
 							<SvgIcon {icon} className="AlignCenter" size={iconSize} />
@@ -350,18 +350,9 @@
 							{/if}
 						</div>
 					{/if}
-					{#if !hideSubTitle}
-						<slot name="subtitle" />
-					{/if}
-				{:else if !$device.desktop && fullSize}
-					{#if title || !hideSubTitle}
-						<div class="m_bar_top w100 d-flex flex-row gap-1">
-							{title}
-							{#if !hideSubTitle}
-								<slot name="subtitle" />
-							{/if}
-						</div>
-					{/if}
+				{/if}
+				{#if !hideSubTitle}
+					<slot name="subtitle" />
 				{/if}
 				<!-- OB CONTENT -->
 				{#if text || html || (hasSlots && !hideContent)}
@@ -592,12 +583,12 @@
 			max-height: 100vh !important;
 			height: 100vh !important;
 		}
-		.OBoxWrapper.full .OBox::after {
+		/* .OBoxWrapper.full .OBox::after { CAUSING ISSUES!
 			content: '';
 			display: block;
 			width: 100%;
 			height: 50px;
-		}
+		} */
 		/* .OBoxWrapper.full .OBContent,
 		.OBoxWrapper.hideOBContent {
 			padding-bottom: 100px !important;

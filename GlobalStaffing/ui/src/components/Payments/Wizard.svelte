@@ -35,7 +35,7 @@
 		kind="crystal"
 		actionText={$PaymentsInterface.ui.wizardActionText}
 		closeButtonText={$PaymentsInterface.ui.wizardCloseText}
-		hideCloseButton={!$PaymentsInterface.ui.transactionSuccess}
+		hideCloseButton={!$PaymentsInterface.ui.transactionSuccess && $device.desktop}
 		centerAlign={false}
 		validate="wiz_transfer"
 		hideSubTitle={!$device.desktop}
@@ -115,8 +115,10 @@
 									Edit Destination
 								{:else if $PaymentsInterface.ui.editRecipient}
 									Edit Recipient
+								{:else if $PaymentsInterface.ui.enterDynamicWalletAddress}
+									Enter Wallet Address
 								{:else}
-									Payment Destination
+									Select Payment Destination
 								{/if}
 							</h6>
 						{/if}

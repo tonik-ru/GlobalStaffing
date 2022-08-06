@@ -75,12 +75,14 @@
 {#if isSafe(() => $PaymentsInterface.profile.data.type) && $PaymentsInterface.profile.data.type != 5}
 	<!-- 5 = BANK TRANSFER-->
 	<div class="row mt-4">
-		<div class="col-6">
-			<ToggleSwitch
-				label="Guarantee Rate"
-				bind:checked={$PaymentsInterface.transactionInput.gurantee}
-				tip="System will guarantee conversion rate during fund exchange regardless of market conditions." />
-		</div>
+		{#if isSafe(() => $PaymentsInterface.transactionInput.fromCoin.coinCode) && (!$PaymentsInterface.transactionInput.fromCoin.coinCode.startsWith('USD') || !$PaymentsInterface.transactionInput.toCoin.coinCode.startsWith('USD'))}
+			<div class="col-6">
+				<ToggleSwitch
+					label="Guarantee Rate"
+					bind:checked={$PaymentsInterface.transactionInput.gurantee}
+					tip="System will guarantee conversion rate during fund exchange regardless of market conditions." />
+			</div>
+		{/if}
 		{#if $PaymentsInterface.ui.wizardType == 1 || !$PaymentsInterface.objects.transactionSettings.fromAccount.isBB || !$PaymentsInterface.objects.transactionSettings.toAccount.isBB}
 			<div class="col-6">
 				<ToggleSwitch

@@ -38,13 +38,13 @@
 		</div>
 		<div class="row g-3 mt-1 mb-1">
 			<div class="col-12">
-				<Input destroyCleanupValue="" label="Account Number *" required bind:value={NewRecipient.bankAccountNum} />
+				<Input destroyCleanupValue="" label="Account Number/IBAN *" required bind:value={NewRecipient.bankAccountNum} />
 			</div>
 			<div class="col-12">
-				<Input destroyCleanupValue="" label="Routing Number" bind:value={NewRecipient.bankRoutingNum} />
+				<Input destroyCleanupValue="" label="Routing{!NewRecipient.bankSwiftBic ? ' *' : ''}" required={!NewRecipient.bankSwiftBic} bind:value={NewRecipient.bankRoutingNum} />
 			</div>
 			<div class="col-12">
-				<Input destroyCleanupValue="" label="Swift Number *" required bind:value={NewRecipient.bankSwiftBic} />
+				<Input destroyCleanupValue="" label="BIC/Swift{!NewRecipient.bankRoutingNum ? ' *' : ''}" required={!NewRecipient.bankRoutingNum} bind:value={NewRecipient.bankSwiftBic} />
 			</div>
 			<div class="col-12">
 				<Dropdown

@@ -650,5 +650,10 @@
 			padding-right: 7px;
 			flex: 1;
 		}
+
+		.bbTB_w.nav .bbTB_b.sm {
+			height: 42px;
+			padding: 6px 12px;
+		}
 	}
 </style>

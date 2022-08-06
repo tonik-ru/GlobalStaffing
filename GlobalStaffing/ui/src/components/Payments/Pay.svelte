@@ -302,7 +302,11 @@
 										</div>
 									{/if}
 									<div class="col-12">
-										<Input label="Wallet Address *" required bind:value={$NewProfile.toAddress} />
+										<span class="d-flex flex-row gap-1 justify-content-between align-items-center">
+											<Label text="Wallet Address{!$NewProfile._dynamicWallet ? ' *' : ''}" />
+											<ToggleSwitch label="Dynamic Wallet" size="sm" tip="Enter wallet address at the time of each transfer." bind:checked={$NewProfile._dynamicWallet} />
+										</span>
+										<Input required={!$NewProfile._dynamicWallet} clearValueOnDisable disabled={$NewProfile._dynamicWallet} bind:value={$NewProfile.toAddress} />
 									</div>
 									{#if !$PaymentsInterface.ui.ignoreRecipient}
 										<div class="col-12">
@@ -408,7 +412,12 @@
 						{:else if $PaymentsInterface.ui.selectDestination}
 							<Label text="Recipient's payment destinations" />
 							{#if $PaymentsInterface.recipient.data && Array.isArray($PaymentsInterface.recipient.data.recipients)}
-								<TicketsGroup required group={$PaymentsInterface.recipient.id} bind:value={$PaymentsInterface.profile.id} className="d-flex flex-column gap-2 ns">
+								<TicketsGroup
+									required={$PaymentsInterface.recipient.data.recipients[0].profiles.length > 1}
+									group={$PaymentsInterface.recipient.id}
+									bind:value={$PaymentsInterface.profile.id}
+									className="d-flex flex-column gap-2 ns"
+									on:select={() => payments.navigate(true)}>
 									{#each $PaymentsInterface.recipient.data.recipients[0].profiles as profile}
 										<Ticket value={profile.id} selectable group={$PaymentsInterface.recipient.id} bind:groupSelectedValue={$PaymentsInterface.profile.id}>
 											<div class="d-flex gap-2 align-items-center">
@@ -438,7 +447,13 @@
 															{#if profile.preferredNetwork}({profile.preferredNetwork} network){/if}
 														</span>
 														<span class="db fs110 lh-1 mb-1 text-break">{profile.name}</span>
-														<span class="db fs85 lh-1 nowrap">{profile.toAddress}</span>
+														<span class="db fs85 lh-1 nowrap">
+															{#if profile.toAddress}
+																{profile.toAddress}
+															{:else}
+																DYNAMIC
+															{/if}
+														</span>
 													</div>
 												{/if}
 												<div class="d-flex ms-auto align-items-center justify-content-center gap-1">
@@ -492,10 +507,12 @@
                                     {/if} -->
 								</TicketsGroup>
 							{/if}
+						{:else if $PaymentsInterface.ui.enterDynamicWalletAddress}
+							<Input label="Wallet Address" required clearValueOnDisable bind:value={$PaymentsInterface.ui.dynamicWalletAddress} />
 						{/if}
-						{#if !$PaymentsInterface.ui.newProfile && !$PaymentsInterface.ui.editProfile}
+						{#if !$PaymentsInterface.ui.newProfile && !$PaymentsInterface.ui.editProfile && !$PaymentsInterface.ui.enterDynamicWalletAddress}
 							<Button
-								text={$PaymentsInterface.ui.newProfile ? 'Select Existing Destintation' : 'Add New Destination'}
+								text={$PaymentsInterface.ui.newProfile ? 'Select Existing Destintation' : 'Change Destination'}
 								kind="default"
 								icon={$PaymentsInterface.ui.newProfile ? 'arrow-left' : 'add-plus'}
 								iconSize={20}

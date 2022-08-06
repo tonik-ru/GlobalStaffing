@@ -45,6 +45,7 @@
 	export let autoFocus = false;
 	export let nativeAutocomplete = true;
 	export let disabled = false;
+	export let clearValueOnDisable = false;
 	export let maxYear: number = 0;
 	export let autoComplete = []; // array to search for auto complete
 	export let acSelect = undefined;
@@ -107,6 +108,14 @@
 			type = 'password';
 		}
 	};
+
+	$: if (!required && error) {
+		error = false;
+	}
+
+	$: if (clearValueOnDisable && disabled && value) {
+		value = '';
+	}
 
 	// checks on cycle update if component was in error state (cases where binded to data object updates it runs a new cycle on all binded components)
 	let hadErrorState = false;

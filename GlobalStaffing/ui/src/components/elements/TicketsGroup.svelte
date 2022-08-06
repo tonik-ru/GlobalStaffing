@@ -15,6 +15,7 @@
 	export let value = undefined;
 	export let required = false;
 	export let className = '';
+	export let preselectIfSingle = false;
 
 	let ref;
 
@@ -25,9 +26,15 @@
 			value = event['detail'] ? event['detail'] : undefined;
 		}
 	};
-
+	let isMounted = false;
 	onMount(() => {
 		document.addEventListener(`tg-${group}`, handleTicketCommunication, false);
+
+		// if (preselectIfSingle && ref && ref.querySelectorAll(".bbTicket").length == 1) {
+
+		// }
+
+		isMounted = true;
 	});
 
 	onDestroy(async () => {
@@ -37,15 +44,24 @@
 
 	let prevValue: any = 'unloaded';
 	$: if (value || !value) {
-		checkForValue();
+		if (isMounted) {
+			checkForValue();
+		}
 	}
 
 	const checkForValue = async () => {
-		if (prevValue !== 'unloaded') {
+		if (prevValue !== 'unloaded' && value && value !== prevValue) {
 			const event = new CustomEvent(`tg-valueChanged-${group}`, { detail: value });
 			document.dispatchEvent(event);
 			dispatch('select');
 			if (ref) ref.classList.remove('error');
+		}
+		/* unselect */
+		if (prevValue !== 'unloaded' && prevValue && !value) {
+			const event = new CustomEvent(`tg-valueChanged-${group}`, { detail: value });
+			document.dispatchEvent(event);
+			dispatch('select');
+			dispatch('unselect');
 		}
 		prevValue = value;
 	};
