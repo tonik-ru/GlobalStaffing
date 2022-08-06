@@ -239,7 +239,7 @@ Public Class PendingTransactionHandler
                 End If
 
 
-                If Await AllowToProceed.ConfigureAwait(False) Then
+                If Await AllowToProceed(CN, CustomerID).ConfigureAwait(False) Then
                     Try
                         DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", 1)}).ConfigureAwait(False)
                         DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
@@ -314,7 +314,7 @@ Public Class PendingTransactionHandler
                  T.type = eTransactionType.VendorAutoPay))
     End Function
 
-    Private Async Function AllowToProceed() As Task(Of Boolean)
+    Friend Shared Async Function AllowToProceed(CN As SqlConnection, CustomerID As Integer) As Task(Of Boolean)
         Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", 10), New SqlParameter("@status", -1)}).ConfigureAwait(False)
         If DS.Tables(0).Rows.Count > 0 Then
             DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))

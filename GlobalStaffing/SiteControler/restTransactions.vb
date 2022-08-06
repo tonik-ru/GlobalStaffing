@@ -715,7 +715,7 @@ Public Class restTransactions
             End If
 
             If Profile.PreferredNetwork <> "" Then req.toNetwork = Profile.PreferredNetwork
-            If Profile.toAddress <> "" Then
+            If req.toAddress = "" AndAlso Profile.toAddress <> "" Then
                 req.toAddress = Profile.toAddress
             End If
 

@@ -361,9 +361,9 @@ Public Class BalanceTrackingHandler
                 End If
 
                 If currentBalance > 0 AndAlso W.App.autoReplinish AndAlso W.App.autoReplinishMinTrigger >= currentBalance Then
-                    If (Await AllowToProceed().ConfigureAwait(False)) = True Then
+                    If (Await PendingTransactionHandler.AllowToProceed(CN, CustomerID).ConfigureAwait(False)) = True Then
                         Logger.Info("BalanceTrackingHandler.ProcessDebitCard", "SUCCES - funding debit card " & W.ToString & " - customerid: " & W.customerID & " - balance: " & currentBalance & " / trigger: " & W.App.autoReplinishMinTrigger)
-                        FundDebitCard(W, W.App.autoReplinishAmount)
+                        Await FundDebitCard(W, W.App.autoReplinishAmount).ConfigureAwait(False)
                     End If
                 End If
 
@@ -429,9 +429,9 @@ Public Class BalanceTrackingHandler
                 Return False
             End If
 
-            Dim tierDT As DataTable = DB.ExecuteDT(CN, "spGetCustomerTierValidation", New SqlParameter() {
+            Dim tierDT As DataTable = Await DB.ExecuteDTAsync(CN, "spGetCustomerTierValidation", New SqlParameter() {
                                                                                                     New SqlParameter("@customerID", Customer.ID),
-                                                                                                    New SqlParameter("@amount", Amount)})
+                                                                                                    New SqlParameter("@amount", Amount)}).ConfigureAwait(False)
             If tierDT.Rows(0).Item(0).ToString <> "" Then
                 Throw New Exception("Account Tier Error - " & tierDT.Rows(0).Item(0).ToString)
             End If
@@ -516,7 +516,7 @@ Public Class BalanceTrackingHandler
             End If
 
 
-            DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+            DT = Await DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray).ConfigureAwait(False)
             Dim transactionID As Integer = DT.Rows(0).Item("id")
 
             'Dim reserves As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.ReserveLock(Customer.ID, Customer.ReserveID)
@@ -549,14 +549,14 @@ Public Class BalanceTrackingHandler
         Return Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerAccountBankBalance", pList.ToArray()).ConfigureAwait(False)
     End Function
 
-    Private Async Function AllowToProceed() As Task(Of Boolean)
-        If Customer.ActiveStatus <> Customer.eActiveStatus.Active Then Return False
-        Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", -1)}).ConfigureAwait(False)
-        If DS.Tables(0).Rows.Count > 0 Then
-            If DS.Tables(0).Select("confirmStatus not in (0,2,3)").Count > 0 Then
-                Return False
-            End If
-        End If
-        Return True
-    End Function
+    'Private Async Function AllowToProceed() As Task(Of Boolean)
+    '    If Customer.ActiveStatus <> Customer.eActiveStatus.Active Then Return False
+    '    Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", -1)}).ConfigureAwait(False)
+    '    If DS.Tables(0).Rows.Count > 0 Then
+    '        If DS.Tables(0).Select("confirmStatus not in (0,2,3)").Count > 0 Then
+    '            Return False
+    '        End If
+    '    End If
+    '    Return True
+    'End Function
 End Class
