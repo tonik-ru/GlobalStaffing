@@ -4184,13 +4184,13 @@ Public Class SessionBasket
                                                                             .Name = x.custom_field.name,
                                                                             .Type = x.custom_field.resource_type,
                                                                             .Required = x.is_important,
-                                                                            .Choices = x.custom_field.enum_options.Where(Function(z) z.enabled).
+                                                                            .Choices = x.custom_field.enum_options?.Where(Function(z) z.enabled)?.
                                                                                 Select(Function(z)
                                                                                            Return New AsanaTeam.CustomFieldChoice With {
                                                                                                 .ID = z.gid,
                                                                                                 .Color = z.color,
                                                                                                 .Name = z.name}
-                                                                                       End Function).ToList
+                                                                                       End Function)?.ToList
                                                                            }
                                                                    End Function).ToList
                                                   })

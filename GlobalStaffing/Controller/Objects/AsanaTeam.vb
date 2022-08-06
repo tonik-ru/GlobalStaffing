@@ -49,15 +49,15 @@ Public Class asanaTeamView
                                                  Return New asanaProject With {.ID = x.ID,
                                                  .Name = x.Name,
                                                  .Fields = x.Fields.Select(Function(z)
-                                                                               Return New CustomField With {.ID = z.ID,
-                                                                               .Name = z.Name,
-                                                                               .Type = z.Type,
-                                                                               .Required = z.Required,
-                                                                               .Choices = z.Choices.Select(Function(y)
-                                                                                                               Return New CustomFieldChoice With {.ID = y.ID,
-                                                                                                               .Color = y.Color,
-                                                                                                               .Name = y.Name}
-                                                                                                           End Function).ToList}
+                                                                               Return New customField With {.id = z.ID,
+                                                                               .name = z.Name,
+                                                                               .type = z.Type,
+                                                                               .required = z.Required,
+                                                                               .choices = z.Choices?.Select(Function(y)
+                                                                                                                Return New customFieldChoice With {.id = y.ID,
+                                                                                                               .color = y.Color,
+                                                                                                               .name = y.Name}
+                                                                                                            End Function)?.ToList}
                                                                            End Function).ToList}
                                              End Function).ToList
     End Sub

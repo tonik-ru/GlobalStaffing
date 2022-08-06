@@ -803,15 +803,18 @@ Public Class restTransactions
                         output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & " " & LabelMgr.GetText(LabelMgr.eType.Label, "Maximum Amount") & ": " & Common.FormatAmount(WalletFrom.CoinCode, fromAmount + avail)})
                     End If
                 Else
-                    If WalletFrom.CoinCode.ToLower <> "btc" Then
-                        Dim avail As Decimal = SessionBasket.AvailableFeeFunds(ActiveCustomer.ID).Value
-                        If avail + Math.Abs(Math.Min(ActiveCustomer.feeReplenishMin, 0)) - req.fees < 0 Then
-                            avail = SessionBasket.CheckAvailableFunds(ActiveCustomer, ActiveCustomer.EntryWallet, 0, req.fees)
-                            If avail + Math.Abs(Math.Min(ActiveCustomer.feeReplenishMin, 0)) < 0 Then
-                                output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughForFees").Replace("~FEE~", FormatCurrency(req.fees)), .Value3 = "<a href='#' onclick=''>Manage Gas Station</a>"})
+                    If (WalletTo Is Nothing OrElse WalletTo.Type <> eAccountType.IncomeWallet) AndAlso req.fees > 0 Then
+                        If WalletFrom.CoinCode.ToLower <> "btc" Then
+                            Dim avail As Decimal = SessionBasket.AvailableFeeFunds(ActiveCustomer.ID).Value
+                            If avail + Math.Abs(Math.Min(ActiveCustomer.feeReplenishMin, 0)) - req.fees < 0 Then
+                                avail = SessionBasket.CheckAvailableFunds(ActiveCustomer, ActiveCustomer.EntryWallet, 0, req.fees)
+                                If avail + Math.Abs(Math.Min(ActiveCustomer.feeReplenishMin, 0)) < 0 Then
+                                    output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughForFees").Replace("~FEE~", FormatCurrency(req.fees)), .Value3 = "<a href='#' onclick=''>Manage Gas Station</a>"})
+                                End If
                             End If
                         End If
                     End If
+
 
                     If output.errors.Count = 0 Then
                         Dim avail As Decimal = SessionBasket.CheckAvailableFunds(ActiveCustomer, WalletFrom, fromAmount, 0)
@@ -947,6 +950,7 @@ Public Class restTransactions
                         End Select
                     End If
 
+                    Dim Coin = ActiveCustomer.Coin(WalletFrom.CoinCode, WalletFrom.Network)
                     If sendWyreWithdraw = False Then
                         If WalletFrom.CoinCode = "ETH" OrElse WalletFrom.CoinCode = "BTC" Then
                             Dim maxGasSpeed As String
@@ -965,7 +969,6 @@ Public Class restTransactions
 
                             Dim privateKey = vault.GetString(0, New VaultClient.StorageKey(WalletFrom.PrivateKeyID))
 
-                            Dim Coin = ActiveCustomer.Coin(WalletFrom.CoinCode, WalletFrom.Network)
                             Dim gas = CDec(GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(privateKey, req.toAddress, Coin, convertedAmount * CDec(Math.Pow(10, Coin.Decimals)), maxGasSpeed).GetAwaiter.GetResult)
                             If Coin.isBtcBlockchain Then
                                 convertedAmount -= gas * 1.1 / CDec(Math.Pow(10, Coin.Decimals))
@@ -976,7 +979,7 @@ Public Class restTransactions
                         End If
                     End If
 
-                    convertedAmount = convertedAmount * req.prefill / 100
+                    convertedAmount = Math.Floor((convertedAmount * req.prefill / 100) * CDec(Math.Pow(10, Coin.Decimals))) / CDec(Math.Pow(10, Coin.Decimals))
                     fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, ActiveCustomer.fiatCode, convertedAmount).GetAwaiter.GetResult())
                 ElseIf req.prefill = 100 Then
                     convertedAmount = -100
