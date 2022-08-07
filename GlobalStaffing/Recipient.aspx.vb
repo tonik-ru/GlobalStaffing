@@ -46,8 +46,8 @@ Public Class Recipient
                     "    <Table id='recipientsTable' Class=""cell-valignMiddle"">" &
                     "        <thead>" &
                     If(SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice, "            <th><a href=""javascript:void(sort('type','" & If(sortColumn <> "type", "asc", If(sortDirection = "asc", "desc", "asc")) & "'))"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Type") & "</a></th>", "") &
-                    "            <th><a href=""javascript:void(sort('name','" & If(sortColumn <> "name", "asc", If(sortDirection = "asc", "desc", "asc")) & "'))"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & "</a></th>" &
-                    "            <th Class=""d-none d-lg-table-cell""><a href=""javascript:void(sort('company','" & If(sortColumn <> "company", "asc", If(sortDirection = "asc", "desc", "asc")) & "'))"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Company") & "</a></th>" &
+                    "            <th><a class=""" & sortDirection & If(sortColumn = "name", " active", "") & """ href=""javascript:void(sort('name','" & If(sortColumn <> "name", "asc", If(sortDirection = "asc", "desc", "asc")) & "'))"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & "</a></th>" &
+                    "            <th Class=""d-none d-lg-table-cell""><a class=""" & sortDirection & If(sortColumn = "company", " active", "") & """ href=""javascript:void(0)"" onclick=""sort('company','" & If(sortColumn <> "company", "asc", If(sortDirection = "asc", "desc", "asc")) & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Company") & "</a></th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Country") & "</th>" &
                     "            <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Address") & "</th>" &
                     If(qboExists, "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Vendor") & "</th>", "") &
