@@ -340,7 +340,11 @@ export class UserSettings {
 			let _userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
 
 			_userData.status = modalName == 'EditUserModal' ? 3 : 2;
-			if (modalName == 'inviteUserModal') _userData.id = -1;
+			if (modalName == 'inviteUserModal') {
+				let valid = await Validate('inviteUser');
+				if (!valid) return;
+				_userData.id = -1;
+			}
 
 			const response = await fetch.POSTJSON('SaveUser', { user: _userData, authentication: _userAuth });
 			if (response.ok) {
@@ -579,8 +583,8 @@ export class UserSettings {
 				_SettingsInterface.modal = clone(SettingsMethods.modal);
 				_SettingsInterface.states.saveSuccess = true;
 			}
-		} 
-        // else {
+		}
+		// else {
 		// 	let res = await response.json();
 		// 	_SettingsInterface.modal.text = res.errors[0].Value;
 		// 	_SettingsInterface.modal.type = 'error';

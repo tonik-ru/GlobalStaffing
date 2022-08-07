@@ -287,6 +287,7 @@
 			type="Modal"
 			on:close={() => userSettings.modalClose(false)}
 			open={true}
+			keepOpen
 			on:submit={() => userSettings.saveUser($SettingsInterface.modal.name)}>
 			{#if ['EditUserModal', 'inviteUserModal'].includes($SettingsInterface.modal.name)}
 				<EditUserModal />
