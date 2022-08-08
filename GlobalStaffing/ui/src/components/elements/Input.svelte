@@ -87,14 +87,6 @@
 	let isPasswordConfirmInput = false;
 	let passwordInput = undefined; //password input before/next to password confirm input, used to compare the value if matches
 
-	$: {
-		// need it for Search component
-		if (errorMessage != '') {
-			dispatch('errorMessage');
-		} else {
-			dispatch('noErrorMessage');
-		}
-	}
 	/* SET TYPE */
 	const setType = (node) => {
 		node.type = type;
