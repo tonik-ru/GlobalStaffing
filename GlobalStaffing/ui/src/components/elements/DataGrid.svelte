@@ -413,7 +413,7 @@
 				/*
 				 * removing stikcy header on mobile devices when its by resizing the window
 				 */
-				if (byScroll.type == 'resize' && document.querySelector('.hdr_stick') && ($device.tablet || $device.mobile)) {
+				if (byScroll && byScroll.type == 'resize' && document.querySelector('.hdr_stick') && ($device.tablet || $device.mobile)) {
 					document.body.removeChild(document.querySelector('.hdr_stick'));
 					cloneHdr = null;
 				}
