@@ -394,7 +394,7 @@
 
 	$: scrollParentWidth = ref && ref.offsetWidth;
 
-	const resetWindow = () => {
+	const resetWindow = (byScroll?) => {
 		clearTimeout(rwTmr);
 		rwTmr = setTimeout(() => {
 			if (ref) {
@@ -410,7 +410,13 @@
 
 				if (bbHeader) pageHeaderH = $device.mobile ? 2 : bbHeader.offsetHeight;
 				if (gridRows) scrollDivWidth = gridRows.offsetWidth;
-
+				/*
+				 * removing stikcy header on mobile devices when its by resizing the window
+				 */
+				if (byScroll.type == 'resize' && document.querySelector('.hdr_stick') && ($device.tablet || $device.mobile)) {
+					document.body.removeChild(document.querySelector('.hdr_stick'));
+					cloneHdr = null;
+				}
 				/*
 				 * windowHeight < rowsBottom
 				 * checks if rows height within the viewport, so it doesn't need float scroll
@@ -434,7 +440,6 @@
 					cloneHdr.style.top = pageHeaderH + 'px';
 					cloneHdr.style.left = ref.getBoundingClientRect().left + 'px';
 				}
-
 				if (refGridHeader) refGridHeaderH = refGridHeader.offsetHeight;
 			}
 		}, 10);
@@ -460,6 +465,7 @@
 				if (ref.getBoundingClientRect().bottom < pageHeaderH + refGridHeaderH) {
 					stickHead(false);
 				}
+				resetWindow(true);
 			}
 		}, 10);
 	};
@@ -486,14 +492,13 @@
 					clone_gc[i].style.minWidth = o_gc[i].offsetWidth + 'px';
 				}
 			}
-
 			cloneHdr.scrollLeft = refInner && refInner.scrollLeft;
 		} else if (!stick && stuckHdr && cloneHdr) {
 			stuckHdr = false;
 			document.body.removeChild(cloneHdr);
 			cloneHdr = null;
 		}
-		resetWindow();
+		// resetWindow(); // redundency, it shouldn't call in this method
 	};
 
 	const wheelScroll = (e) => {
@@ -527,11 +532,6 @@
 		touchDirection = '';
 
 	const handleTouch = (e) => {
-		let touchScroll = {
-			right: (a, b) => a - b,
-			left: (a, b) => a + b,
-		};
-
 		if (touchendX && e.changedTouches[0].screenX < touchendX) touchDirection = 'left';
 		if (touchendX && e.changedTouches[0].screenX > touchendX) touchDirection = 'right';
 		setTimeout(() => {
