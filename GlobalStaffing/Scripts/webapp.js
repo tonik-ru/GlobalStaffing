@@ -6800,7 +6800,7 @@ function getStates() {
             data: "code=" + cboCountry.value,
             success: [{ "renderStates": "data" }]
         });
-        autocompleteActions();
+        //autocompleteActions();
     }
 }
 
@@ -7768,6 +7768,7 @@ function profileNetworkPop(data) {
 
 /* MISC SCRIPTS */
 
+/*
 function autocompleteActions() {
     try {
         if (!document.getElementById("gacScript")) {
@@ -7918,9 +7919,10 @@ function autocompleteActions() {
 
     } catch (ex) { console.log(ex) }
 }
+*/
 
 // Handle page visibility change events
-if (document.visibilityState) {
+/*if (document.visibilityState) {
     document.addEventListener('visibilitychange', handleVisibilityChange, false);
 }
 let unactTmr;
@@ -7937,6 +7939,7 @@ function handleVisibilityChange() {
         }
     }
 }
+*/
 
 /**
 head.load("/Scripts/fastclick.js", function () {

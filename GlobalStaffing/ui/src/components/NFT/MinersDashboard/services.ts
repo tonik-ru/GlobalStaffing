@@ -93,6 +93,7 @@ const MinersMethods = {
     asana: {
         open: false,
         data: [],
+        projects: [],
         apiParameters: {
             assetIDs: [],
             departmentID: undefined,
@@ -102,7 +103,9 @@ const MinersMethods = {
             title: "",
             description: ""
         }, 
-        fields: []
+        fields: [],
+        departmentUsers: [],
+        dataReady: false,
     }
 };
 
@@ -712,16 +715,17 @@ export class Miners {
     viewAsana = async (asset?) => {
         const _MinersInterface = get(MinersInterface);
         const response = await fetch.POSTJSON('getAsanaProjectData', {});
+        let projects = [];
         if (response.ok) {
             let res = await response.json();
             
             if (res && res.length) {
-                for (let item of res) {
-                    for (let project of item.projects) {
-                        project.name = project.name + ` (${item.name})`
+                for (let department of res) {
+                    for (let project of department.projects) {
+                        project.name = project.name + ` (${department.name})`;
+                        projects.push({ name: project.name, id: project.id });
                     }
                 }
-                
             }
             
             if (asset != undefined) {
@@ -735,30 +739,48 @@ export class Miners {
 
             multiUpdateStore.store = MinersInterface;
             multiUpdateStore.set = [
-                {object: "asana.open", value: true},
-                {object: "asana.data", value: res}
+                { object: "asana.open", value: true},
+                { object: "asana.data", value: res },
+                { object: "asana.projects", value: projects}
             ];
             multiUpdateStore.update();
         }
     }
 
-    prepareAsanaProject = async (data) => {
+    prepareAsanaProject = async (projectID) => {
         const _MinersInterface = get(MinersInterface);
-        let projectID = _MinersInterface.asana.apiParameters.projectID;
-        let project = data.projects && data.projects.length ? data.projects.filter(p => p.id === projectID) : []
-        let fields = project[0] && project[0].fields && project[0].fields.length ? project[0].fields : [];
+        let fields = [];
+        let departmentID = 0;
+        let departmentUsers = [];
+        for (let d of _MinersInterface.asana.data) {
+            projectLoop: for (let project of d["projects"]) {
+                
+                if (project["id"] == projectID) {
+                    fields = project["fields"];
+                    departmentID = d["id"];
+                    break projectLoop;
+                }
+            }
+            if (departmentID) {
+                departmentUsers = d["users"];
+                break
+            }
+        }
 
         if (fields.length) {
             multiUpdateStore.store = MinersInterface;
             multiUpdateStore.set = [
-                {object: "asana.apiParameters.departmentID", value:data.id},
+                {object: "asana.apiParameters.departmentID", value:departmentID},
                 {object: "asana.fields", value: fields},
+                { object: "asana.departmentUsers", value: departmentUsers },
+                {object: "asana.dataReady", value: departmentUsers.length ? true : false }
             ];
             multiUpdateStore.update();
         }
     }
 
-    assignAsana = async (ids?:Array<number>) => {
+    assignAsana = async (ids?: Array<number>) => {
+        debugger
         const _MinersInterface = get(MinersInterface);
         let fields = [];
         for (let field of _MinersInterface.asana.fields) {
