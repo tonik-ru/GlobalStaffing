@@ -141,8 +141,8 @@
                                         </tr>
                                     </table>
                                 </div>
-                                <a href="javascript:void(0)" onclick="switchStep()" class="link-icon animate fl cb switchStpBtn"><svg class="icon-angle-down r90"><use xlink:href="/ui/public/content/icons/icons.svg#icon-angle-down"></use></svg> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Choose a different payee") %></a>
-                                <a href="javascript:void(0)" onclick="quickPay('<%=selPrfileID %>',event)" class="link-icon animate fl cb switchStpBtn quickpay"><svg class="icon-angle-down r90"><use xlink:href="/ui/public/content/icons/icons.svg#icon-angle-down"></use></svg> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Switch to") %> <svg class="icon-bolt" style="position: relative;left: 0 !important;width: 14px;height: 14px;display: inline-block;margin-right: -4px;"><use xlink:href="/ui/public/content/icons/icons.svg#icon-bolt"></use></svg> <span class="t-6"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Quick Pay") %></span></a>
+                                <a href="javascript:void(0)" oncontextmenu="return false" onclick="switchStep()" class="link-icon animate fl cb switchStpBtn"><svg class="icon-angle-down r90"><use xlink:href="/ui/public/content/icons/icons.svg#icon-angle-down"></use></svg> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Choose a different payee") %></a>
+                                <a href="javascript:void(0)" oncontextmenu="return false" onclick="quickPay('<%=selPrfileID %>',event)" class="link-icon animate fl cb switchStpBtn quickpay"><svg class="icon-angle-down r90"><use xlink:href="/ui/public/content/icons/icons.svg#icon-angle-down"></use></svg> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Switch to") %> <svg class="icon-bolt" style="position: relative;left: 0 !important;width: 14px;height: 14px;display: inline-block;margin-right: -4px;"><use xlink:href="/ui/public/content/icons/icons.svg#icon-bolt"></use></svg> <span class="t-6"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Quick Pay") %></span></a>
 
                             </div>
 
@@ -558,6 +558,13 @@
                 TinyDatePicker(field, { mode: mode });
             });
         }
+
+        //document.querySelectorAll('.switchStpBtn').forEach(btn => {
+        //    btn.addEventListener('contextmenu', function (e) {
+        //        e.preventDefault();
+        //        return false;
+        //    }, false)
+        //})
 
         function switchStep(id) {
             var step1 = document.querySelector(".payStep.step1");
