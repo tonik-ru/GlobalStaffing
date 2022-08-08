@@ -137,7 +137,9 @@
 			{#if tabs.length}
 				{#each tabs as tab}
 					{#if tab}
-						{#if tab.visibility == undefined || tab.visibility == true}
+						{#if tab.group && side}
+							<span class="bbTab_gn fs90 t-6 db mb-2">{tab.group}</span>
+						{:else if tab.visibility == undefined || tab.visibility == true}
 							<div class="bbTabBox {!tab.url && activeComponent == tab.name ? 'active' : ''}">
 								<a class="bbTabMobTitle msn" on:click|preventDefault={() => toggleAccordionActive(tab)} href={tab.url ? tab.url : '#'}>
 									{#if tab.icon}
