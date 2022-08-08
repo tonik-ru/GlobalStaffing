@@ -8,6 +8,7 @@
     Public Property toCoinCode As String
     Public Property preferredNetwork As String
     Public Property addressID As Integer
+    Public Property withdrawAppID As Integer
 
     Public Sub New()
     End Sub
@@ -21,6 +22,7 @@
         preferredNetwork = Common.ConvertString(R("preferredNetwork"))
         addressID = GlobalStaffing.Common.ConvertInteger(R("addressID"))
         type = GlobalStaffing.Common.ConvertInteger(R("type"))
+        withdrawAppID = GlobalStaffing.Common.ConvertInteger(R("withdrawAppID"))
 
         Dim incomingWallet = R("incomingWallet").ToString
         Dim withdrawExchangeID = GlobalStaffing.Common.ConvertInteger(R("withdrawExchangeID"))

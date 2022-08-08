@@ -619,7 +619,7 @@ Public Class Visitor
             Dim pharse As String = ""
             Dim LetterCode As Integer = 0
 
-            For i = 1 To 7
+            For i = 1 To 15
                 If R.Next(1, 3) = 1 Then
                     LetterCode = Math.Min(R.Next(65, 91), 90)
                 Else
@@ -644,7 +644,7 @@ Public Class Visitor
         End If
 
         Dim authenticator As New Google.Authenticator.TwoFactorAuthenticator
-        Dim result As Google.Authenticator.SetupCode = authenticator.GenerateSetupCode("GlobalStaffing", "GlobalStaffing", Me.User.TwoFactorKey, 300, 300)
+        Dim result As Google.Authenticator.SetupCode = authenticator.GenerateSetupCode(SessionBasket.CurrentTheme("").Name, SessionBasket.CurrentTheme("").Name.Replace(" ", ""), Me.User.TwoFactorKey, False)
 
         If output.exists Then
             output.url = result.QrCodeSetupImageUrl
