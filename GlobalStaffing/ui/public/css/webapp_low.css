@@ -1136,8 +1136,8 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
         .cardInfoBar_name {display: inline-block; vertical-align:top; text-align:left; padding:0 0 0 15px; min-width:200px;}
         .cardInfoBar {right: auto;top: auto;left: calc(100% + 15px);bottom: 0;}
         .gc_cardimg { display:none;}
-        .gc_cardlogoimg { display:block; border-radius:5px;}
-        .gcCardInfo .h3 { font-size:16px;}
+        .gc_cardlogoimg { display:block; border-radius:5px; max-width: 200px;}
+        .gcCardInfo .h3 { font-size:16px; max-width: 250px;}
 
     }
     @media screen and (max-height: 820px) {
