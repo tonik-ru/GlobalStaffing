@@ -52,6 +52,7 @@
 	export let acConstructor = '';
 	export let acItemMatch = false;
 	export let acItemNoMatch = !acItemMatch;
+	export let acItemsLabel = '';
 	export let icon = '';
 	export let iconSize: number = 18;
 	export let iconClass = '';
@@ -790,6 +791,9 @@
 			{#if acResults.length}
 				<div class="flex-1 gs_cmw_inner" use:createScrollBar>
 					<div class="scroll-content">
+						{#if acItemsLabel && acResults.length}
+							<Label text={acItemsLabel} className="gs_cm_ac_lbl fs80" />
+						{/if}
 						{#each acResults as acItem}
 							<span class="gs_cm_item c-p wfc minW100 d-flex gap-2 flex-row justify-content-start align-items-center" on:click={() => handleAutoCompleteSelect(acItem)} use:hoverClass>
 								{#if acConstructor}

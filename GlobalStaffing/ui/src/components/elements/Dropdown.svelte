@@ -850,7 +850,7 @@
 				{/if}
 
 				{#if coins}
-					<span class="wfc nowrap"><SvgIcon showCoinCode={false} coinCode={selectedItem[itemValueKey]} /></span>
+					<span class="wfc nowrap d-flex align-items-center"><SvgIcon showCoinCode={false} coinCode={selectedItem[itemValueKey]} /></span>
 				{/if}
 				{#if flags}
 					<div class="fflag fflag-{selectedItem[itemValueKey].toUpperCase()} db" />
@@ -913,7 +913,7 @@
 								<div class="fflag fflag-{item[itemValueKey].toUpperCase()} db me-2" />
 							{/if}
 							{#if coins}
-								<span class="wfc nowrap"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
+								<span class="wfc nowrap d-flex align-items-center"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
 							{/if}
 
 							{#if accounts.length > 0 && accounts[i]}

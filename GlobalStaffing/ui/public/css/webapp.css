@@ -998,7 +998,7 @@ div:not([id^=bbaSvelte]) .gsContextMenu:not(.active):before {background: url("/u
 .gsContextMenu.active .gs_cmw, .gs_sub_cmw.active {display:block;}
 .gs_cmw.right {right:auto; left:100%;}
 .gs_cmw.top {top:auto; bottom:100%;}
-.gs_cm_item, .gsSubMenuItem { display: block; width: 100%; padding: 10px 15px; font-size: 14px; line-height: 14px; text-decoration: none !important; user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; }
+.gs_cm_item, .gsSubMenuItem, .gs_cm_ac_lbl { display: block; width: 100%; padding: 10px 15px; font-size: 14px; line-height: 14px; text-decoration: none !important; user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; }
 .gs_cm_item > a { text-decoration: none !important; }
 .gs_cm_item > svg, .gs_cm_item > a > svg { max-height: 20px; margin-right: 4px; }
 .gs_cm_item.active { font-weight: 600; }

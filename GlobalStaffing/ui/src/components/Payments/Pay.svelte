@@ -1,7 +1,7 @@
 <script type="ts">
 	import _ from '../../services/utilities/languages';
 	import { onMount } from 'svelte';
-	import { SvgIcon, Link, ToggleButton, Input, Dropdown, SectionReveal, Label, Phone, Button, Ticket, TicketsGroup, RegexMatch, Boundary } from '../../services/elements';
+	import { SvgIcon, Link, ToggleButton, Input, Dropdown, SectionReveal, Label, Phone, Button, Ticket, TicketsGroup, RegexMatch, Boundary, Tip } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
 	import AmountScreen from './AmountScreen.svelte';
 	import Estimates from './Estimates.svelte';
@@ -42,7 +42,10 @@
 						bind:selectedValue={$PaymentsInterface.transactionInput.fromAccountID} />
 				</div>
 				<div class="col-12">
-					<Label text="Who are you paying?" />
+					<span class="d-flex flex-row gap-2 mb-1 align-items-center">
+						<Label text="Who are you paying?" className="m0 p0" />
+						<Tip title="Recipients" tooltip="Enter a new recipient's name or select existing from the list" />
+					</span>
 					<div class="d-flex flex-row gap-1">
 						<Input
 							className="flex-1"
@@ -59,7 +62,8 @@
 							bind:acItemNoMatch={$PaymentsInterface.ui.newRecipient}
 							bind:acSelect={$PaymentsInterface.recipient.id}
 							icon={$PaymentsInterface.ui.newRecipient ? 'user-add' : 'user-full'}
-							iconSize={16}>
+							iconSize={16}
+							acItemsLabel="Recipients in your address book">
 							<svelte:fragment slot="acTop">
 								{#if $PaymentsInterface.recipient.name}
 									<RegexMatch regexReject={/^(?=.*[0-9])(?=.*[a-zA-Z])([a-zA-Z0-9]+)$/gi} value={$PaymentsInterface.recipient.name}>
@@ -314,7 +318,6 @@
 										</div>
 									{/if}
 								{/if}
-
 								<!-- WIRE TRANSFER -->
 								{#if $NewProfile.type == 5}
 									<div class="col-12">
@@ -357,6 +360,7 @@
 													<Label text="API Connector" className="m0" />
 													<span class="db lh-1 fs80 text-muted mb-2">Wire transfer will be sent through selected API Connector</span>
 													<Dropdown
+														placeholder="Select App"
 														items={$PaymentsInterface.objects.apps.filter((i) => i.exchangeID == 3 && !i.bankID)}
 														itemsConstructor="text:name,value:id"
 														bind:selectedValue={$PaymentsInterface.objects.withdrawAppID} />
