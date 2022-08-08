@@ -198,9 +198,11 @@ Namespace BlockchainAccess
         End Function
 
         Public Async Function GetAllTransactionsAsync(addressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent)) Implements IBlockchainAccess.GetAllTransactionsAsync
-            'NOT IMPLEMENTED!!!!
-
             If coins.Count = 0 Then Return New List(Of TransferEvent)()
+
+            If endBlock = 0 OrElse endBlock = ULong.MaxValue Then
+                endBlock = CULng(Await GetLastBlockAsync().ConfigureAwait(False))
+            End If
 
             Dim transferEvents = New List(Of TransferEvent)()
 

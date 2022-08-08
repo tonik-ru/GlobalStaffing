@@ -714,7 +714,7 @@ Public Class ReserveHandler
 
     Private Async Function LoadAllNewIncomingTransactions(pool As ReservePool, network As String) As Task
         Dim blockInfo = walletBlocks.FirstOrDefault(Function(x) x.Blockchain = network)
-        If blockInfo Is Nothing Then
+        If blockInfo Is Nothing OrElse blockInfo.StorageLastBlock < 2 Then
             Return
         End If
 
@@ -728,6 +728,7 @@ Public Class ReserveHandler
         Dim addressList = walletsInNet.Select(Function(x) x.address).Distinct().ToList()
 
         Dim skip = 0
+        Dim curBlock = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(coinsInNet(0)).ConfigureAwait(False)
 
         While True
             Dim addressBatch = addressList.Skip(skip).Take(100).ToList()
@@ -735,7 +736,7 @@ Public Class ReserveHandler
 
             Dim bcc = coinsInNet.First()
             'Dim curBlock = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(bcc)
-            Dim txs = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync(addressBatch, coinsInNet, DateTime.UtcNow.AddDays(-1), blockInfo.StorageLastBlock, ULong.MaxValue, True, False)
+            Dim txs = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync(addressBatch, coinsInNet, DateTime.UtcNow.AddDays(-1), blockInfo.StorageLastBlock, curBlock, True, False)
 
             allNewTxs.AddRange(txs)
 
