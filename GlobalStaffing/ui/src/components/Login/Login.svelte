@@ -248,8 +248,9 @@
 								<Link text="Can't scan?" className="AlignCenter dib" onClick={() => (showManual2FA = true)} />
 								{#if showManual2FA}
 									<span class="fs100 mt-1 mb-2 db t-6">Enter the code manually</span>
-									<div class="d-flex gap-2">
-										<Input value={$LoginInterface.objects.loginObj.data.entryKey} componentClass="round text-center t-6" selectAll readOnly />
+									<div class="d-flex gap-2 align-items-center justify-content-center">
+										<!-- <Input value={$LoginInterface.objects.loginObj.data.entryKey} componentClass="round text-center t-6" selectAll readOnly /> -->
+										<span class="t-6 fs80 nowrap">{$LoginInterface.objects.loginObj.data.entryKey}</span>
 										<Button icon="clipboard" size="sm" kind="default" clipboard={$LoginInterface.objects.loginObj.data.entryKey} />
 									</div>
 								{/if}
@@ -264,6 +265,7 @@
 						</div>
 					</div>
 				</div>
+				<Link text={_.GetLabel('cancel')} kind="white" className="loginNote msn AlignCenter" onClick={() => forceuserLogoff()} />
 			{/if}
 
 			<!-- SELECT COMPANY -->

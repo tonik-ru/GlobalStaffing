@@ -77,6 +77,9 @@
 
 	export let caller = undefined;
 
+	/* mobile specific props */
+	export let mobileNavBar = true;
+
 	let modalBox = null;
 	let sizeSet = false;
 	let fullSize = false;

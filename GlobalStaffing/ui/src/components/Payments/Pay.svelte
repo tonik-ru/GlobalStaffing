@@ -254,7 +254,7 @@
 						{#if ($PaymentsInterface.ui.newProfile || $PaymentsInterface.ui.editProfile) && !$PaymentsInterface.ui.selectDestination}
 							<!-- NEW PROFILE-->
 							<div class="row g-3">
-								{#if !$PaymentsInterface.ui.editProfile && $accountInformation.isMasterUser && !$PaymentsInterface.ui.ignoreRecipient}
+								{#if !$PaymentsInterface.ui.editProfile && $accountInformation.isMasterUser && $accountInformation.kycApproved && !$PaymentsInterface.ui.ignoreRecipient}
 									<div class="col-12">
 										<ToggleButton
 											size="lg"

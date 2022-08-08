@@ -150,7 +150,7 @@ a.bbLink:hover, span.bbLink:hover {text-decoration: underline;}
 
 /* sizes and spacings */
 
-.wfc {width: fit-content !important;block-size: fit-content !important; width: -moz-fit-content !important;}
+.wfc {width: fit-content !important;block-size: inherit !important; width: -moz-fit-content !important;}
 .wa {width:auto !important;}
 .w100 { width: 100% !important; }
 .w95 { width: 95% !important; }

@@ -1322,6 +1322,13 @@ export class Payments {
     }
 
     wizardEditProfile = async (profile) => {
+
+        debugger
+        // WIRE TRANSFER
+        if (profile.type == 5) {
+            await this.wizardGetApps();
+        }
+
         multiUpdateStore.store = NewProfile;
         multiUpdateStore.set = [
             { value: profile },
@@ -1330,7 +1337,8 @@ export class Payments {
 
         multiUpdateStore.store = PaymentsInterface;
         multiUpdateStore.set = [
-            { object: "ui.editProfile", value: true }
+            { object: "ui.editProfile", value: true },
+            profile.withdrawAppID ? { object: "objects.withdrawAppID", value: profile.withdrawAppID} : null
         ];
         multiUpdateStore.update();
         
