@@ -207,9 +207,6 @@ Public Class Crypto
 
                 Return teList
             Catch ex As Net.WebException When (i < 3 AndAlso ex.ToString.Contains("Unable to connect to the remote server"))
-                'do nothing
-            Catch ex As Exception
-                Throw
             End Try
         Next
         Return Nothing
