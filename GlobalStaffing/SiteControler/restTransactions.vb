@@ -722,6 +722,9 @@ Public Class restTransactions
             If Profile.toAddress.Replace("123", "") = "" AndAlso req.toAddress = "" Then
                 If Profile.withdrawExchangeID > ExchangeService.Exchange.None OrElse Profile.Type = eDestinationProfileType.Withdraw Then
                     'wallet not needed
+                    If Profile.withdrawAppID = 0 Then
+                        output.errors.Add(New DataItem With {.ID = "txtToAddress", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "walletRequired2")})
+                    End If
                 Else
                     output.errors.Add(New DataItem With {.ID = "txtToAddress", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "walletRequired2")})
                 End If
