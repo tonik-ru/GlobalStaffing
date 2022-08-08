@@ -61,7 +61,7 @@
 		<svelte:fragment slot="footSlot">
 			{#if $device.desktop && $PaymentsInterface.ui.wizardStep > 1 && !$PaymentsInterface.ui.transactionSuccess}
 				<div transition:fly={{ duration: 200, x: -30, delay: 150 }} class="p-a" style="left:0;">
-					<Button icon="arrow-left" kind="default" size="lg" text="Back" className="btn-w1 round" onClick={() => payments.navigate(false)} />
+					<Button icon="arrow-left" kind="transparent" size="lg" text="Back" className="btn-w1 round" onClick={() => payments.navigate(false)} />
 				</div>
 			{/if}
 		</svelte:fragment>

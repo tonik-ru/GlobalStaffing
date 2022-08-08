@@ -226,11 +226,11 @@
 							{#each $AccountsInterface.objects.availableAssets as asset}
 								<span
 									class="gs_cm_item"
-									class:active={$AccountsInterface.ui.filterredAssets.length > 0 && $AccountsInterface.ui.filterredAssets.includes(asset)}
-									on:click={() => core.filterAsset(asset == 'Credit' ? 'BBWCR' : asset == 'Coupon' ? 'BBWCP' : asset)}>
+									class:active={$AccountsInterface.ui.filterredAssets.length > 0 && $AccountsInterface.ui.filterredAssets.includes(asset.coinCode)}
+									on:click={() => core.filterAsset(asset.coinCode)}>
 									<span
-										><SvgIcon coinCode={asset == 'Credit' ? 'BBWCR' : asset == 'Coupon' ? 'BBWCP' : asset} showCoinCode={false} />
-										<span class="p-a" style="margin-top: 5px; margin-left: 5px;">{asset}</span></span>
+										><SvgIcon coinCode={asset.coinCode} showCoinCode={false} />
+										<span class="p-a" style="margin-top: 5px; margin-left: 5px;">{asset.displayName}</span></span>
 								</span>
 							{/each}
 

@@ -145,6 +145,8 @@ export const getAccounts = async (forceRerender=false, loader = false, returnInc
 export const processAccounts = async (accounts) => {
 	const _AccountsInterface = get(AccountsInterface);
 	let countDashboardList = 0;
+    _AccountsInterface.objects.availableAssets = []
+    let coinsArray = []
 
 	_AccountsInterface.objects.accounts = accounts;
 	_AccountsInterface.objects.accountsTotal = 0;
@@ -192,8 +194,9 @@ export const processAccounts = async (accounts) => {
             
 			if (a['typeAccount'] != 'apiconnector' && a.coins && a.coins.length > 0) {
                 for (let c of a.coins) {
-					if (!_AccountsInterface.objects.availableAssets.includes(c['coinCode'])) {
-						_AccountsInterface.objects.availableAssets.push(c['displayName'] ? c['displayName'] : c['coinCodeDisplay'] ? c['coinCodeDisplay'] : c['coinCode']);
+					if (!coinsArray.includes(c['coinCode'])) {
+                        _AccountsInterface.objects.availableAssets.push(c);
+                        coinsArray.push(c['coinCode']);
 					}
 				}
 			}
@@ -207,7 +210,8 @@ export const processAccounts = async (accounts) => {
 		} else {
 			_AccountsInterface.ui.largeList = false;
 		}
-	}
+    }
+    
 	// update global availableassets store
 	updateStore.store = availableAssets;
 	updateStore.value = _AccountsInterface.objects.availableAssets;

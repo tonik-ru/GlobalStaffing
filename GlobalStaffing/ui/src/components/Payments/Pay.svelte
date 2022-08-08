@@ -508,7 +508,7 @@
 								</TicketsGroup>
 							{/if}
 						{:else if $PaymentsInterface.ui.enterDynamicWalletAddress}
-							<Input label="Wallet Address" required clearValueOnDisable bind:value={$PaymentsInterface.ui.dynamicWalletAddress} />
+							<Input label="Wallet Address *" required clearValueOnDisable bind:value={$PaymentsInterface.ui.dynamicWalletAddress} />
 						{/if}
 						{#if !$PaymentsInterface.ui.newProfile && !$PaymentsInterface.ui.editProfile && !$PaymentsInterface.ui.enterDynamicWalletAddress}
 							<Button

@@ -808,7 +808,7 @@
 	}
 </script>
 
-<div class="bbDD{className != '' ? ' ' + className : ''}" style={style ? style : undefined}>
+<div class="bbDD d-flex flex-column {className != '' ? ' ' + className : ''}" style={style ? style : undefined}>
 	{#if label != ''}
 		<span class="form-label">{label}</span>
 	{/if}
@@ -817,7 +817,7 @@
 		data-dropdown
 		tabindex="0"
 		bind:this={ref}
-		class="gsContextMenu{componentClass != '' ? ' ' + componentClass : ''} {size} {flags ? 'flags' : ''}"
+		class="gsContextMenu d-flex flex-row {componentClass != '' ? ' ' + componentClass : ''} {size} {flags ? 'flags' : ''}"
 		class:disabled={disabled != undefined && disabled != false}
 		class:active={open}
 		class:bordered={accounts.length > 0 || search}

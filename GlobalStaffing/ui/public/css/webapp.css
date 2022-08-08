@@ -2176,7 +2176,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .mcolumns-count2 { column-count: 2; -webkit-column-count: 2; }
     .mcolumns-count3 { column-count: 3; -webkit-column-count: 3; }
 
-    .gsContextMenu[data-dropdown] > span { height: 40px; }
+    .gsContextMenu[data-dropdown] > span { height: 45px; }
     .gsContextMenu:after { background: url("/ui/public/content/icons/menu-dots.svg") center center no-repeat; background-size: 20px 20px; }
     .mBarContextMenuBtn .gsContextMenu:after { background: none; }
     .OverlayBox .gsContextMenu:after { background: url("/ui/public/content/icons/close.svg") center center no-repeat; background-size: 12px 12px; }

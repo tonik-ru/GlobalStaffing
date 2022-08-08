@@ -651,6 +651,10 @@
 			flex: 1;
 		}
 
+		.bbTB_w.nav .bbTB_b {
+			height: 44px;
+			padding: 6px 12px;
+		}
 		.bbTB_w.nav .bbTB_b.sm {
 			height: 42px;
 			padding: 6px 12px;
