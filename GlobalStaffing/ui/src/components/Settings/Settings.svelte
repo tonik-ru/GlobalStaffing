@@ -8,16 +8,15 @@
 	import Billing from './Billing.svelte';
 	import Gateway from './Gateway.svelte';
 	import AddressBook from './AddressBook.svelte';
-	import { device } from '../../services/utilities/general';
+	import { device, URLParams } from '../../services/utilities/general';
 	import Storage from '../../services/utilities/storage';
-	import { menus } from '../../services/utilities/stores';
+	import { menus, accountInformation } from '../../services/utilities/stores';
 	import Data from '../../services/utilities/data';
 	import { onDestroy, onMount } from 'svelte';
 	import { Settings } from './services';
-	import { accountInformation } from '../../services/utilities/stores';
-	import { URLParams } from '../../services/utilities/general';
 
 	let tab,
+		tab_tablet,
 		_URLParams = new URLParams();
 
 	const coreSettings = new Settings(),
@@ -43,6 +42,8 @@
 		} else {
 			tab = 'Access';
 		}
+
+		tab_tablet = tab;
 		mounted = true;
 	});
 
@@ -51,33 +52,20 @@
 	});
 
 	const setParam = async () => {
+		if ($device.tablet) tab = tab_tablet;
+
 		_URLParams.deleteAll();
 		_URLParams.set('st', tab);
 		_URLParams.push();
 	};
 
-	$: if (tab) setParam();
+	$: if (tab && $device.desktop) setParam();
 
 	function adjustTabs() {
-		if (
-			$device.desktop &&
-			((activeComponent == 'Security' && subNonDesktopActiveComponent && subNonDesktopActiveComponent != 'Access') ||
-				(activeComponent == 'CustomerInfo' && subNonDesktopActiveComponent && subNonDesktopActiveComponent != 'CustomerSettings') ||
-				(activeComponent == 'Billing' && subNonDesktopActiveComponent && subNonDesktopActiveComponent != 'History') ||
-				(activeComponent == 'QuickBooks' && subNonDesktopActiveComponent && subNonDesktopActiveComponent != 'Billing') ||
-				(activeComponent == 'Gateway' && subNonDesktopActiveComponent && subNonDesktopActiveComponent != 'Activity'))
-		) {
-			subDesktopActiveComponent = subNonDesktopActiveComponent;
-		}
-		if (
-			$device.tablet &&
-			((activeComponent == 'Security' && subDesktopActiveComponent && subDesktopActiveComponent != 'Access') ||
-				(activeComponent == 'CustomerInfo' && subDesktopActiveComponent && subDesktopActiveComponent != 'CustomerSettings') ||
-				(activeComponent == 'Billing' && subDesktopActiveComponent && subDesktopActiveComponent != 'History') ||
-				(activeComponent == 'QuickBooks' && subDesktopActiveComponent && subDesktopActiveComponent != 'Billing') ||
-				(activeComponent == 'Gateway' && subDesktopActiveComponent && subDesktopActiveComponent != 'Activity'))
-		) {
-			subNonDesktopActiveComponent = subDesktopActiveComponent;
+		if ($device.desktop) {
+			tab = tab_tablet;
+		} else if ($device.tablet) {
+			tab_tablet = tab;
 		}
 	}
 
@@ -122,10 +110,10 @@
 				bind:activeComponent>
 				<Boundary onError={console.error}>
 					{#if activeComponent == 'Security'}
-						<Security bind:activeComponent={subNonDesktopActiveComponent} />
+						<Security on:select={setParam} bind:activeComponent={tab_tablet} />
 					{/if}
 					{#if activeComponent == 'CustomerInfo'}
-						<CustomerInfo bind:activeComponent={subNonDesktopActiveComponent} />
+						<CustomerInfo bind:activeComponent={tab_tablet} />
 					{/if}
 					{#if activeComponent == 'Users'}
 						<Users />
@@ -140,13 +128,13 @@
 					{/if}
 
 					{#if activeComponent == 'Billing'}
-						<Billing permissions={$menus} bind:activeComponent={subNonDesktopActiveComponent} />
+						<Billing on:select={setParam} permissions={$menus} bind:activeComponent={tab_tablet} />
 					{/if}
 					{#if activeComponent == 'QuickBooks'}
-						<QuickBooks bind:activeComponent={subNonDesktopActiveComponent} />
+						<QuickBooks on:select={setParam} bind:activeComponent={tab_tablet} />
 					{/if}
 					{#if activeComponent == 'Gateway'}
-						<Gateway bind:activeComponent={subNonDesktopActiveComponent} />
+						<Gateway on:select={setParam} bind:activeComponent={tab_tablet} />
 					{/if}
 				</Boundary>
 			</Tabs>
@@ -158,7 +146,7 @@
 						<Security on:select={setParam} bind:activeComponent={tab} />
 					{/if}
 					{#if activeComponent == 'CustomerInfo'}
-						<CustomerInfo bind:activeComponent={tab} />
+						<CustomerInfo on:select={setParam} bind:activeComponent={tab} />
 					{/if}
 					{#if activeComponent == 'Users'}
 						<Users />
