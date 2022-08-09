@@ -406,7 +406,7 @@
 													<div class="g-c">{FormatString.Currency(item.subTotal)}</div>
 													<div class="g-c">{`${item.toAmount} ${item.toCoinCode}`}</div>
 													<div class="g-c">{FormatString.Currency(item.runningBalance)}</div>
-													<div class="g-c">{item.notes}</div>
+													<div class="g-c text-break">{item.notes}</div>
 													<div class="g-c action">
 														<Context
 															className="hasTitle"
