@@ -818,7 +818,7 @@ Public Class restAccounts
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Dim app = New App(SessionBasket.Apps.Select("id = " & appID)(0))
-        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(app), Encoding.UTF8, "application/json")
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(SessionBasket.Apps.Select("exchangeID in (3) and isnull(bankName,'') = ''").Select(Function(x) New App(x)).ToList), Encoding.UTF8, "application/json")
         Return res
     End Function
 
