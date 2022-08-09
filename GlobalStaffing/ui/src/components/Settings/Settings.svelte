@@ -15,19 +15,34 @@
 	import { onDestroy, onMount } from 'svelte';
 	import { Settings } from './services';
 	import { accountInformation } from '../../services/utilities/stores';
+	import { URLParams } from '../../services/utilities/general';
 
-	const coreSettings = new Settings();
-	const data = new Data();
-	const storage = new Storage();
+	let tab,
+		_URLParams = new URLParams();
 
-	let activeComponent: any = '';
-	let subDesktopActiveComponent = '';
-	let subNonDesktopActiveComponent = '';
-	let mounted = false;
+	const coreSettings = new Settings(),
+		data = new Data(),
+		storage = new Storage();
+
+	let activeComponent: any = '',
+		subDesktopActiveComponent = '',
+		subNonDesktopActiveComponent = '',
+		mounted = false;
 
 	onMount(async () => {
 		await coreSettings.getSettingsData();
 		activeComponent = storage.getCookie('settingsActiveTab') != null ? storage.getCookie('settingsActiveTab') : 'Security';
+
+		let param = _URLParams.getParam('st');
+		if (param) {
+			if (['access', 'verification', 'devices', 'activity', 'approval', 'history', 'details', 'billing', 'quickbooks', 'activity', 'settings', 'fee settings'].includes(param.toLowerCase())) {
+				tab = param;
+			} else {
+				tab = 'Access';
+			}
+		} else {
+			tab = 'Access';
+		}
 		mounted = true;
 	});
 
@@ -35,28 +50,36 @@
 		storage.deleteCookie('settingsActiveTab');
 	});
 
-	function adjustTabs() {
-		if (
-			$device.desktop &&
-			((activeComponent == 'Security' && subNonDesktopActiveComponent && subNonDesktopActiveComponent != 'Access') ||
-				(activeComponent == 'CustomerInfo' && subNonDesktopActiveComponent && subNonDesktopActiveComponent != 'CustomerSettings') ||
-				(activeComponent == 'Billing' && subNonDesktopActiveComponent && subNonDesktopActiveComponent != 'History') ||
-				(activeComponent == 'QuickBooks' && subNonDesktopActiveComponent && subNonDesktopActiveComponent != 'Billing') ||
-				(activeComponent == 'Gateway' && subNonDesktopActiveComponent && subNonDesktopActiveComponent != 'Activity'))
-		) {
-			subDesktopActiveComponent = subNonDesktopActiveComponent;
-		}
-		if (
-			$device.tablet &&
-			((activeComponent == 'Security' && subDesktopActiveComponent && subDesktopActiveComponent != 'Access') ||
-				(activeComponent == 'CustomerInfo' && subDesktopActiveComponent && subDesktopActiveComponent != 'CustomerSettings') ||
-				(activeComponent == 'Billing' && subDesktopActiveComponent && subDesktopActiveComponent != 'History') ||
-				(activeComponent == 'QuickBooks' && subDesktopActiveComponent && subDesktopActiveComponent != 'Billing') ||
-				(activeComponent == 'Gateway' && subDesktopActiveComponent && subDesktopActiveComponent != 'Activity'))
-		) {
-			subNonDesktopActiveComponent = subDesktopActiveComponent;
-		}
-	}
+	const setParam = async () => {
+		_URLParams.deleteAll();
+		_URLParams.set('st', tab);
+		_URLParams.push();
+	};
+
+	$: if (tab) setParam();
+
+	// function adjustTabs() {
+	// 	if (
+	// 		$device.desktop &&
+	// 		((activeComponent == 'Security' && subNonDesktopActiveComponent && subNonDesktopActiveComponent != 'Access') ||
+	// 			(activeComponent == 'CustomerInfo' && subNonDesktopActiveComponent && subNonDesktopActiveComponent != 'CustomerSettings') ||
+	// 			(activeComponent == 'Billing' && subNonDesktopActiveComponent && subNonDesktopActiveComponent != 'History') ||
+	// 			(activeComponent == 'QuickBooks' && subNonDesktopActiveComponent && subNonDesktopActiveComponent != 'Billing') ||
+	// 			(activeComponent == 'Gateway' && subNonDesktopActiveComponent && subNonDesktopActiveComponent != 'Activity'))
+	// 	) {
+	// 		subDesktopActiveComponent = subNonDesktopActiveComponent;
+	// 	}
+	// 	if (
+	// 		$device.tablet &&
+	// 		((activeComponent == 'Security' && subDesktopActiveComponent && subDesktopActiveComponent != 'Access') ||
+	// 			(activeComponent == 'CustomerInfo' && subDesktopActiveComponent && subDesktopActiveComponent != 'CustomerSettings') ||
+	// 			(activeComponent == 'Billing' && subDesktopActiveComponent && subDesktopActiveComponent != 'History') ||
+	// 			(activeComponent == 'QuickBooks' && subDesktopActiveComponent && subDesktopActiveComponent != 'Billing') ||
+	// 			(activeComponent == 'Gateway' && subDesktopActiveComponent && subDesktopActiveComponent != 'Activity'))
+	// 	) {
+	// 		subNonDesktopActiveComponent = subDesktopActiveComponent;
+	// 	}
+	// }
 
 	$: {
 		if (storage.getCookie('settingsActiveTab') != activeComponent && activeComponent != '') {
@@ -64,7 +87,7 @@
 		}
 	}
 
-	$: $device, adjustTabs();
+	// $: $device, adjustTabs();
 </script>
 
 <div class="row g-1">
@@ -132,10 +155,10 @@
 			<div class="col-9">
 				<Boundary onError={console.error}>
 					{#if activeComponent == 'Security'}
-						<Security bind:activeComponent={subDesktopActiveComponent} />
+						<Security on:select={setParam} bind:activeComponent={tab} />
 					{/if}
 					{#if activeComponent == 'CustomerInfo'}
-						<CustomerInfo bind:activeComponent={subDesktopActiveComponent} />
+						<CustomerInfo bind:activeComponent={tab} />
 					{/if}
 					{#if activeComponent == 'Users'}
 						<Users />
@@ -150,13 +173,13 @@
 					{/if}
 
 					{#if activeComponent == 'Billing'}
-						<Billing permissions={$menus} bind:activeComponent={subDesktopActiveComponent} />
+						<Billing on:select={setParam} permissions={$menus} bind:activeComponent={tab} />
 					{/if}
 					{#if activeComponent == 'QuickBooks'}
-						<QuickBooks bind:activeComponent={subDesktopActiveComponent} />
+						<QuickBooks on:select={setParam} bind:activeComponent={tab} />
 					{/if}
 					{#if activeComponent == 'Gateway'}
-						<Gateway bind:activeComponent={subDesktopActiveComponent} />
+						<Gateway on:select={setParam} bind:activeComponent={tab} />
 					{/if}
 				</Boundary>
 			</div>
