@@ -41,15 +41,19 @@ export const forceuserLogoff = async () => {
 
 export const userLogoff = async (auto = false, refresh = true, force = false) => {
 	let url = location.pathname;
-	if (url == '/invoice') return;
+	if (url == '/invoice') return; // PREVENT LOGOUT ON PUBLIC PAGE INVOICE VIEW (CAUSES REDIRECT ISSUES)
 
 	let account = get(accountInformation);
 
 	if (account && account.loginStatus != 200 && !force) return;
 
 	fullPageLoader();
-	let passObj = {};
-	passObj['lauc'] = storage.getCookie('lauc');
+    let passObj = {};
+    if (!auto) {
+        storage.deleteCookie("lauc");
+    } else {
+        passObj['lauc'] = storage.getCookie('lauc');
+    }
 	passObj['lld'] = storage.getCookie('lld');
 	passObj['switch'] = false;
 	const response = await fetch.POSTJSON('usersLogoff', passObj);

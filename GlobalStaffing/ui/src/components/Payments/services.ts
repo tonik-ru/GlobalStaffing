@@ -487,9 +487,6 @@ export class Payments {
                                 if (selectedProfile) { // CHECK IF PROFILE IS BANK AND RECIPIENT IS MISSING BANK INFO   
                                     if (selectedProfile.type == 5) { //bank
                                         if (!_PaymentsInterface.recipient.data.recipients[0].bankAccountNum) { // MISSING BANK
-                                            // _PaymentsInterface.ui.newProfile = true;
-                                            // _PaymentsInterface.ui.selectDestination = false;
-                                            // _PaymentsInterface.ui.editFromDestination = true;
                                             keepStep = true;
                                             await this.wizardEditProfile(selectedProfile)
                                         } else if (!selectedProfile.withdrawAppID) { // CHECK PROFILE withdrawAppID

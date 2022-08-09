@@ -112,7 +112,7 @@
 				<div
 					in:fly={{ y: 15, delay: 160, duration: 200, easing: quadInOut }}
 					class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center msn"
-					on:click={() => userLogoff()}>
+					on:click={() => userLogoff(false, true, false)}>
 					<SvgIcon icon="/app/multicolor/mc-logoff" className="mb-3" size="sm" />
 					<span class="t-6 fs90">Logoff</span>
 				</div>

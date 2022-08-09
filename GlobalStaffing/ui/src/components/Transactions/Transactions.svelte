@@ -336,7 +336,8 @@
 											{/if}
 
 											<div class="trans_resLine right">
-												<Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => core.download(2)} />
+												<!-- <Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => core.download(2)} /> -->
+												<Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => window.open('/reports')} />
 											</div>
 										{/if}
 									</div>
