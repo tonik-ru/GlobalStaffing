@@ -1,4 +1,5 @@
 ﻿Imports GlobalStaffing
+Imports GlobalStaffing.Biz.Services
 
 Public Class Logger
     Implements GlobalStaffing.ILogger
@@ -6,6 +7,7 @@ Public Class Logger
 
     Private Shared ReadOnly Rdm As Random = New Random()
     Public Prefix As String
+    Private _msgService As MessagesService
 
     Private Shared errorCache As DataTable
     Private Shared lock As New Object
@@ -21,6 +23,7 @@ Public Class Logger
     End Sub
 
     Public Sub New()
+        _msgService = ServiceFactory.GetMessagesService()
         Prefix = "GlobalStaffingService"
         clearLogFiles()
     End Sub
@@ -102,16 +105,8 @@ Public Class Logger
         If isDebugMode Then Return True
 
         Try
-            If message.Contains("SqlError") Then
-                Dim Bot = New Telegram.Bot.TelegramBotClient("5355323607:AAFY1TBJIyNCfoN2n1UXJ8eB0T2q7Erpvqk") 't.me/BbaAlertsSqlBot
-                'chat "id":-708102622, "title" "BBA Alerts SQL",
-                Await Telegram.Bot.TelegramBotClientExtensions.SendTextMessageAsync(Bot, New Telegram.Bot.Types.ChatId(-708102622), message).ConfigureAwait(False)
-            Else
-                Dim Bot = New Telegram.Bot.TelegramBotClient("5376639834:AAFcFz1J1P9Xltg-aXt1_d_ETnKCyNVTMJ0") 't.me/BbbaAlertsBot
-                'chat "id": -722276097, "title" "BBA Alerts",
-                Await Telegram.Bot.TelegramBotClientExtensions.SendTextMessageAsync(Bot, New Telegram.Bot.Types.ChatId(-722276097), message).ConfigureAwait(False)
-            End If
-
+            Dim dst = If(message.Contains("SqlError"), eTelegramDestination.BbaAlertsSql, eTelegramDestination.BbaAlerts)
+            _msgService.EnqueueMessage(dst, message)
         Catch ex As Exception
             If LastNotification.AddSeconds(60) < Now Then
                 Return False

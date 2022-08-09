@@ -1,5 +1,6 @@
 ﻿Imports System.Data.SqlClient
 Imports GlobalStaffing
+Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffingCrypto.extListOfCryptoCoin
 Imports GlobalStaffingService
 
@@ -12,6 +13,11 @@ Public Class BalanceTrackingHandler
     'Protected PlaidTokens As IEnumerable(Of PlaidToken)
     'Protected Deposits As IEnumerable(Of SendWyreDeposit)
     Private profileID As Integer
+    Private _msgService As MessagesService
+
+    Public Sub New()
+        _msgService = ServiceFactory.GetMessagesService()
+    End Sub
 
     Protected Overrides Async Function RunAsync() As Task
         SubTask.Enter("RunAsync")
@@ -137,9 +143,11 @@ Public Class BalanceTrackingHandler
                 Else
                     message &= ", blockchain amount GREATER than db"
                 End If
-                Dim Bot = New Telegram.Bot.TelegramBotClient("5554071629:AAFTEWR-jFfFsK9DNazMXZ33i8yWmJK6SpI") 't.me/BbaMonitorbot
-                'chat "id": -690081445, "title" "BBA Monitor",
-                Await Telegram.Bot.TelegramBotClientExtensions.SendTextMessageAsync(Bot, New Telegram.Bot.Types.ChatId(-690081445), message).ConfigureAwait(False)
+                'Dim Bot = New Telegram.Bot.TelegramBotClient("5554071629:AAFTEWR-jFfFsK9DNazMXZ33i8yWmJK6SpI") 't.me/BbaMonitorbot
+                ''chat "id": -690081445, "title" "BBA Monitor",
+                'Await Telegram.Bot.TelegramBotClientExtensions.SendTextMessageAsync(Bot, New Telegram.Bot.Types.ChatId(-690081445), message).ConfigureAwait(False)
+
+                _msgService.EnqueueMessage(eTelegramDestination.BbaMonitor, message)
             End If
 
         End If

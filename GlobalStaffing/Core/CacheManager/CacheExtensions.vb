@@ -154,6 +154,12 @@ Namespace Core.CacheManager
             Return ConvertCacheValue(Of T)(x)
         End Function
 
+        <Extension()>
+        Public Function [Get](Of T)(cache As NamedCache, key As CachedObjectId) As T
+            Dim x = cache.Get(key)
+            Return ConvertCacheValue(Of T)(x)
+        End Function
+
         Private Function ConvertCacheValue(Of T)(value As Object) As T
             If TypeOf value Is Newtonsoft.Json.Linq.JObject Then
                 Dim jo = DirectCast(value, Newtonsoft.Json.Linq.JObject)

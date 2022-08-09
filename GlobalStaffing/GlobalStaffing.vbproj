@@ -480,6 +480,7 @@
     <Compile Include="Controller\Biz\Model\SymbolInfo.vb" />
     <Compile Include="Controller\Biz\Services\CustomerService.vb" />
     <Compile Include="Controller\Biz\Services\EtherTokenService.vb" />
+    <Compile Include="Controller\Biz\Services\MessagesService.vb" />
     <Compile Include="Controller\Biz\Services\Rates\BinanceRateService.vb" />
     <Compile Include="Controller\Biz\Services\Rates\IRatesService.vb" />
     <Compile Include="Controller\Biz\Services\WyreCustomerWalletService.vb" />

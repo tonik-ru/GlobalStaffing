@@ -195,6 +195,7 @@
     <Compile Include="Reserve\ReserveRule.vb" />
     <Compile Include="Reserve\ReserveTransaction.vb" />
     <Compile Include="Reserve\ReserveWallet.vb" />
+    <Compile Include="TelegramMessage.vb" />
     <Compile Include="Ticker\CandleDto.vb" />
     <Compile Include="Ticker\CandleInfo.vb" />
     <Compile Include="Ticker\Pair.vb" />

@@ -3,12 +3,19 @@ Imports System.Data.SqlClient
 Imports System.Net.Http
 Imports System.Xml.Serialization
 Imports GlobalStaffing
+Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffing.DbAccess
 Imports Newtonsoft.Json
 
 <WorkingPeriod(900, 800)>
 Public Class NftHarvestStatsHandler
     Inherits CommonHandlerBase
+
+    Private _msgService As MessagesService
+
+    Public Sub New()
+        _msgService = ServiceFactory.GetMessagesService()
+    End Sub
 
     Protected Overrides Async Function RunAsync() As Task
         Try
@@ -170,8 +177,10 @@ Public Class NftHarvestStatsHandler
                         Dim txt = Join(batch.ToArray(), vbCrLf)
 
                         If Msg.Length > 0 AndAlso Msg.Length + txt.Length > 4000 Then
-                            Dim Bot = New Telegram.Bot.TelegramBotClient("5303394323:AAFWKp0uYpXFKtjmlXgfhf5-T4cLLHocZtM") 't.me/WattumAlertsBot
-                            Await Telegram.Bot.TelegramBotClientExtensions.SendTextMessageAsync(Bot, New Telegram.Bot.Types.ChatId(-655563338), Left(Msg.ToString, 4095)).ConfigureAwait(False)
+                            'Dim Bot = New Telegram.Bot.TelegramBotClient("5303394323:AAFWKp0uYpXFKtjmlXgfhf5-T4cLLHocZtM") 't.me/WattumAlertsBot
+                            'Await Telegram.Bot.TelegramBotClientExtensions.SendTextMessageAsync(Bot, New Telegram.Bot.Types.ChatId(-655563338), Left(Msg.ToString, 4095)).ConfigureAwait(False)
+
+                            _msgService.EnqueueMessage(eTelegramDestination.WattumAlerts, Left(Msg.ToString, 4095))
 
                             Msg.Clear()
                             alertHeader = False
@@ -198,8 +207,10 @@ Public Class NftHarvestStatsHandler
                 'chatID -655563338
                 'chatTitle "Wattum Alerts"
 
-                Dim Bot = New Telegram.Bot.TelegramBotClient("5303394323:AAFWKp0uYpXFKtjmlXgfhf5-T4cLLHocZtM") 't.me/WattumAlertsBot
-                Await Telegram.Bot.TelegramBotClientExtensions.SendTextMessageAsync(Bot, New Telegram.Bot.Types.ChatId(-655563338), Left(Msg.ToString, 4095)).ConfigureAwait(False)
+                'Dim Bot = New Telegram.Bot.TelegramBotClient("5303394323:AAFWKp0uYpXFKtjmlXgfhf5-T4cLLHocZtM") 't.me/WattumAlertsBot
+                'Await Telegram.Bot.TelegramBotClientExtensions.SendTextMessageAsync(Bot, New Telegram.Bot.Types.ChatId(-655563338), Left(Msg.ToString, 4095)).ConfigureAwait(False)
+
+                _msgService.EnqueueMessage(eTelegramDestination.WattumAlerts, Left(Msg.ToString, 4095))
             End If
 
             Await CollectBlockchainStats().ConfigureAwait(False)

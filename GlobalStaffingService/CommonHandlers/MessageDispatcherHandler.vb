@@ -1,0 +1,61 @@
+﻿Option Strict On
+Imports GlobalStaffing
+Imports GlobalStaffing.Biz.Services
+
+<WorkingPeriod(5)>
+Public Class MessageDispatcherHandler
+    Inherits CommonHandlerBase
+
+    Private _msgService As MessagesService
+    Private Shared waitUntillDate As DateTime
+
+    Public Sub New()
+        _msgService = ServiceFactory.GetMessagesService()
+    End Sub
+
+    Protected Overrides Async Function RunAsync() As Task
+        If waitUntillDate > DateTime.Now Then Return
+        While True
+            Dim msg = _msgService.GetPendingMessage()
+            If msg Is Nothing Then Exit While
+
+            Try
+                Await DispatchMessage(msg).ConfigureAwait(False)
+            Catch ex As Exception
+                Logger.Info("MessageDispatcherHandler.RunAsync", $"Failed to dispatch message {Environment.NewLine}{vbTab}{ex}")
+                _msgService.EnqueueToBeginning(msg)
+                waitUntillDate = DateTime.UtcNow.AddSeconds(10)
+                Exit While
+            End Try
+        End While
+    End Function
+
+    Private Async Function DispatchMessage(msg As TelegramMessage) As Task
+        Logger.Info("MessageDispatcherHandler.RunAsync", $"Dispatching message to {msg.Destination}. Text: {msg.Message}")
+
+        Dim botInfo = GetBotInfo(msg.Destination)
+
+        Dim Bot = New Telegram.Bot.TelegramBotClient(botInfo.Key)
+        Await Telegram.Bot.TelegramBotClientExtensions.SendTextMessageAsync(Bot, New Telegram.Bot.Types.ChatId(botInfo.ChatId), msg.Message).ConfigureAwait(False)
+        _msgService.RemoveMessage(msg)
+    End Function
+
+    Private Function GetBotInfo(dst As eTelegramDestination) As BotInfo
+        If dst = eTelegramDestination.BbaAlerts Then
+            Return New BotInfo With {.Key = "5376639834:AAFcFz1J1P9Xltg-aXt1_d_ETnKCyNVTMJ0", .ChatId = "-722276097"}
+        ElseIf dst = eTelegramDestination.BbaAlertsSql Then
+            Return New BotInfo With {.Key = "5355323607:AAFY1TBJIyNCfoN2n1UXJ8eB0T2q7Erpvqk", .ChatId = "-708102622"}
+        ElseIf dst = eTelegramDestination.BbaMonitor Then
+            Return New BotInfo With {.Key = "5554071629:AAFTEWR-jFfFsK9DNazMXZ33i8yWmJK6SpI", .ChatId = "-690081445"}
+        ElseIf dst = eTelegramDestination.WattumAlerts Then
+            Return New BotInfo With {.Key = "5303394323:AAFWKp0uYpXFKtjmlXgfhf5-T4cLLHocZtM", .ChatId = "-655563338"}
+        Else
+            Return New BotInfo With {.Key = "5376639834:AAFcFz1J1P9Xltg-aXt1_d_ETnKCyNVTMJ0", .ChatId = "-722276097"}
+        End If
+    End Function
+
+    Class BotInfo
+        Public Property ChatId As String
+        Public Property Key As String
+    End Class
+End Class
