@@ -340,7 +340,7 @@
 																? 'credit'
 																: 'nftstore'}
 															fill="white"
-															size={22} />
+															size={a.typeAccount == 'debitcard' ? 18 : 22} />
 													</div>
 												{:else if a.coins && a.coins.length > 0}
 													<SvgIcon icon={`/crypto/${a.coins[0].coinCode.toLowerCase()}`} fill="white" size={35} />

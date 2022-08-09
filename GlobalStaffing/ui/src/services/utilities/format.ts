@@ -16,7 +16,10 @@ export const truncate = (fullStr, strLen = 15, separator = '...') => {
 };
 
 export const isStableCoin = (currency: string) => {
-	let isStableCoin = false;
+    let isStableCoin = false;
+    if (currency.indexOf("-") > -1) {
+        currency = currency.split("-")[1];
+    }
 	if (currency.toLowerCase().startsWith('usd') || currency.toLowerCase().startsWith('eur')) {
 		isStableCoin = true;
 	}
@@ -101,7 +104,8 @@ export default class Format {
 const imaskCurrencyFormat = (ref, format?:string|number) => {
 	const accLocale = get(accountLocale);
 	let forcedCurrency = '';
-	let isStable = true;
+    let isStable = true;
+    debugger
 	if (format && typeof format == "string") {
 		forcedCurrency = handleForceCurrency(format);
 		isStable = isStableCoin(format);
@@ -113,7 +117,8 @@ const imaskCurrencyFormat = (ref, format?:string|number) => {
 	if (ref != undefined && ref.value != undefined && ref.value.indexOf(formatSet.split('x')[0]) > -1) {
 		ref.value = ref.value.replace(formatSet.split('x')[0], '').replace(thousandsSep == '.' ? /./g : /,/g, '');
     }
-    let decimals = typeof format == "number" ? format : 8;
+    
+    let decimals = typeof format == "number" ? format : isStable ? 2 : 8;
     let maskOptions = {
             mask: [
                 { mask: '' },

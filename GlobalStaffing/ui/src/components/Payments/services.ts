@@ -772,8 +772,8 @@ export class Payments {
         }
     }
 
-    wizardAccounts = async (type?) => {
-        // TYPE 1 = FROM ACCOUNT, TYPE 2 = TO ACCOUNT
+    wizardAccounts = async (source?) => {
+        // source 1 = FROM ACCOUNT, source 2 = TO ACCOUNT
         const _PaymentsInterface = get(PaymentsInterface);
         let _accounts = get(accountsIncludingSub);
 
@@ -782,7 +782,7 @@ export class Payments {
         }
         let pAccounts = [];
 
-        if (type !== 1) {
+        if (source !== 1) {
             _PaymentsInterface.objects.fromAccounts = [];
             _PaymentsInterface.objects.transactionSettings.fromAccount = undefined;
         }
@@ -791,13 +791,12 @@ export class Payments {
 
         for (let a of _accounts) {
             let isPush = false;
-            if (a.isTransferAllowed && (!a.nftStore || a.subAccount) && a.typeAccount != "apiconnector" && !a.isCreditAccount && !a.multiCoin) {
+            if ((a.isTransferAllowed && (!a.nftStore || a.subAccount) && a.typeAccount != "apiconnector" && !a.isCreditAccount && !a.multiCoin) || a.type === 6) {
                 pAccounts.push(a);
                 isPush = true;
             }
             if (!isPush) continue;
-
-            if (type !== 1 && a.balanceFiat > 1) {
+            if (source !== 1 && a.balanceFiat > 1 && a.type !== 6) { // type 6 = debit card for fund card functionality
                 _PaymentsInterface.objects.fromAccounts.push(a);
             }
 
@@ -808,6 +807,8 @@ export class Payments {
             } else {
                 _PaymentsInterface.objects.toAccounts.push(a);
             }
+
+            
 
             // set coin currency
             if (_PaymentsInterface.transactionInput.fromAccountID == a.id) {
@@ -825,7 +826,7 @@ export class Payments {
                 }
             }
 
-            if (type === 2 && _PaymentsInterface.transactionInput.toAccountID == a.id) {
+            if (source === 2 && _PaymentsInterface.transactionInput.toAccountID == a.id) {
                 _PaymentsInterface.objects.transactionSettings.toAccount = a;
                 _PaymentsInterface.transactionInput.toCoin.coinCode = a.coins[0] ? a.coins[0].coinCode : "";
                 _PaymentsInterface.transactionInput.toCoin.network = a.coins[0] ? a.coins[0].network : "";
@@ -843,7 +844,7 @@ export class Payments {
         multiUpdateStore.set = [
             { object: "objects", key: "fromAccount", value: _PaymentsInterface.objects.transactionSettings.fromAccount },
             { object: "objects", key: "accounts", value: _PaymentsInterface.objects.accounts },
-            type !== 1 ? { object: "objects", key: "fromAccounts", value: _PaymentsInterface.objects.fromAccounts } : undefined,
+            source !== 1 ? { object: "objects", key: "fromAccounts", value: _PaymentsInterface.objects.fromAccounts } : undefined,
             { object: "objects", key:"toAccounts", value: _PaymentsInterface.objects.toAccounts },
             { object: "transactionInput", value: _PaymentsInterface.transactionInput }
         ];
