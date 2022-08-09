@@ -701,8 +701,13 @@ Public Class restTransactions
 
         If WalletTo IsNot Nothing Then
             CoinTo = ActiveCustomer.Coin(If(WalletTo.CoinCode = "USD" OrElse WalletTo.CoinCode = "", "USDC", WalletTo.CoinCode), WalletTo.Network)
-            If WalletTo.Address <> "" Then req.toAddress = WalletTo.Address
-            If WalletTo.Network <> "" Then req.toNetwork = WalletTo.Network
+            If WalletTo.Type = eAccountType.DebitCard Then
+                req.toAddress = Profile.toAddress
+                If Profile.PreferredNetwork <> "" Then req.toNetwork = Profile.PreferredNetwork
+            Else
+                If WalletTo.Address <> "" Then req.toAddress = WalletTo.Address
+                If WalletTo.Network <> "" Then req.toNetwork = WalletTo.Network
+            End If
         Else
             If {"GBP", "EUR"}.Contains(Profile.toCoinCode.ToUpper) Then
                 CoinTo = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = Profile.toCoinCode.ToUpper, .Decimals = 2, .ContractAddress = "", .Network = "FIAT"}

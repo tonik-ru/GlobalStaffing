@@ -34,6 +34,7 @@
     Public Property forwardToGroupID As Integer
 
     Public Property type As eAppType
+    Public Property withdrawAvailable As Boolean
     Public Property status As eStatus
 
     Public Property secretKey As String 'write only
@@ -84,6 +85,9 @@
             type = eAppType.Wallet
         ElseIf exchangeID > ExchangeService.Exchange.None AndAlso exchangeID <> ExchangeService.Exchange.SendWyreExternal AndAlso locked = False AndAlso archiveDate = DateTime.MinValue Then
             type = eAppType.Exchange
+            If bankName <> "" AndAlso bankName.Length > 6 Then
+                withdrawAvailable = True
+            End If
         ElseIf cardExternalID <> "" Then
             type = eAppType.DebitCard
         ElseIf plaidID > 0 Then
