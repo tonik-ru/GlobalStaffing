@@ -58,28 +58,28 @@
 
 	$: if (tab) setParam();
 
-	// function adjustTabs() {
-	// 	if (
-	// 		$device.desktop &&
-	// 		((activeComponent == 'Security' && subNonDesktopActiveComponent && subNonDesktopActiveComponent != 'Access') ||
-	// 			(activeComponent == 'CustomerInfo' && subNonDesktopActiveComponent && subNonDesktopActiveComponent != 'CustomerSettings') ||
-	// 			(activeComponent == 'Billing' && subNonDesktopActiveComponent && subNonDesktopActiveComponent != 'History') ||
-	// 			(activeComponent == 'QuickBooks' && subNonDesktopActiveComponent && subNonDesktopActiveComponent != 'Billing') ||
-	// 			(activeComponent == 'Gateway' && subNonDesktopActiveComponent && subNonDesktopActiveComponent != 'Activity'))
-	// 	) {
-	// 		subDesktopActiveComponent = subNonDesktopActiveComponent;
-	// 	}
-	// 	if (
-	// 		$device.tablet &&
-	// 		((activeComponent == 'Security' && subDesktopActiveComponent && subDesktopActiveComponent != 'Access') ||
-	// 			(activeComponent == 'CustomerInfo' && subDesktopActiveComponent && subDesktopActiveComponent != 'CustomerSettings') ||
-	// 			(activeComponent == 'Billing' && subDesktopActiveComponent && subDesktopActiveComponent != 'History') ||
-	// 			(activeComponent == 'QuickBooks' && subDesktopActiveComponent && subDesktopActiveComponent != 'Billing') ||
-	// 			(activeComponent == 'Gateway' && subDesktopActiveComponent && subDesktopActiveComponent != 'Activity'))
-	// 	) {
-	// 		subNonDesktopActiveComponent = subDesktopActiveComponent;
-	// 	}
-	// }
+	function adjustTabs() {
+		if (
+			$device.desktop &&
+			((activeComponent == 'Security' && subNonDesktopActiveComponent && subNonDesktopActiveComponent != 'Access') ||
+				(activeComponent == 'CustomerInfo' && subNonDesktopActiveComponent && subNonDesktopActiveComponent != 'CustomerSettings') ||
+				(activeComponent == 'Billing' && subNonDesktopActiveComponent && subNonDesktopActiveComponent != 'History') ||
+				(activeComponent == 'QuickBooks' && subNonDesktopActiveComponent && subNonDesktopActiveComponent != 'Billing') ||
+				(activeComponent == 'Gateway' && subNonDesktopActiveComponent && subNonDesktopActiveComponent != 'Activity'))
+		) {
+			subDesktopActiveComponent = subNonDesktopActiveComponent;
+		}
+		if (
+			$device.tablet &&
+			((activeComponent == 'Security' && subDesktopActiveComponent && subDesktopActiveComponent != 'Access') ||
+				(activeComponent == 'CustomerInfo' && subDesktopActiveComponent && subDesktopActiveComponent != 'CustomerSettings') ||
+				(activeComponent == 'Billing' && subDesktopActiveComponent && subDesktopActiveComponent != 'History') ||
+				(activeComponent == 'QuickBooks' && subDesktopActiveComponent && subDesktopActiveComponent != 'Billing') ||
+				(activeComponent == 'Gateway' && subDesktopActiveComponent && subDesktopActiveComponent != 'Activity'))
+		) {
+			subNonDesktopActiveComponent = subDesktopActiveComponent;
+		}
+	}
 
 	$: {
 		if (storage.getCookie('settingsActiveTab') != activeComponent && activeComponent != '') {
@@ -87,7 +87,7 @@
 		}
 	}
 
-	// $: $device, adjustTabs();
+	$: $device, adjustTabs();
 </script>
 
 <div class="row g-1">
