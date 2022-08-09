@@ -137,6 +137,10 @@
 
 	onDestroy(() => {
 		ref.removeEventListener('wheel', wheelScroll);
+		if (document.querySelector('.hdr_stick')) {
+			document.body.removeChild(document.querySelector('.hdr_stick'));
+			cloneHdr = null;
+		}
 	});
 
 	const runConstructors = async () => {
