@@ -1636,7 +1636,8 @@ Public Class PendingTransactionHandler
                     Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pLst.ToArray).ConfigureAwait(False)
                     Dim bbRow = CInt(DT.Rows(0)("id"))
 
-                    Await AccountingMintCoin(bbRow, T.fromAmountFiat, bbC.CoinCode, T.toAmount, Wto).ConfigureAwait(False)
+                    Dim tmpWTo = If(Wto, New CustomerAccount With {.App = New CustomerApp With {.bbWallet = wal.BBaddress}})
+                    Await AccountingMintCoin(bbRow, T.fromAmountFiat, bbC.CoinCode, T.toAmount, tmpWTo).ConfigureAwait(False)
                     'Else
                     '    Logger.Info("Step4 completed " & T.id.ToString, String.Join(", ", "skipped mint BB: " & newConfirmStatus, If(wal IsNot Nothing, "wal exists", "wal is null"), CustomerID, If(wal IsNot Nothing, wal.CustomerID, 0), fromCoin.CoinCode, fromCoin.Network))
                 End If
@@ -3340,7 +3341,7 @@ Public Class PendingTransactionHandler
                                 Dim bbRow = CInt(DTbook(0)("id"))
                                 Try
                                     'this is a hack! we need appId here!!! BUT this is app of a different customer
-                                    Dim tmpWTo = If(Wto, New CustomerAccount With {.App = New CustomerApp With {.bbWallet = T.toAddress}})
+                                    Dim tmpWTo = If(Wto, New CustomerAccount With {.App = New CustomerApp With {.bbWallet = T.toWalletBB}})
                                     Await AccountingMintCoin(bbRow, T.fromAmountFiat, bbCoin.CoinCode, result.SentAmount, tmpWTo).ConfigureAwait(False)
                                 Catch ex As Exception
                                     Logger.Info($"Accounting on minting in Step8. T.id: {T.id}", ex.ToString())
@@ -3455,7 +3456,8 @@ Public Class PendingTransactionHandler
 
                                 Dim bbRow = CInt(DTbook(0)("id"))
                                 Try
-                                    Await AccountingMintCoin(bbRow, T.fromAmountFiat, bbCoin.CoinCode, result.SentAmount, Wto).ConfigureAwait(False)
+                                    Dim tmpWTo = If(Wto, New CustomerAccount With {.App = New CustomerApp With {.bbWallet = T.toWalletBB}})
+                                    Await AccountingMintCoin(bbRow, T.fromAmountFiat, bbCoin.CoinCode, result.SentAmount, tmpWTo).ConfigureAwait(False)
                                 Catch ex As Exception
                                     Logger.Info($"Accounting on minting in Step8. T.id: {T.id}", ex.ToString())
                                 End Try
