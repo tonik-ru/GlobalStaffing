@@ -363,7 +363,7 @@ Namespace BlockchainAccess.Bitcoin
                 Using Await _nodeAccessLimit.UseWaitAsync().ConfigureAwait(False)
                     rtx = Await client.GetRawTransactionInfoAsync(uint256.Parse(tx("mintTxid").ToObject(Of String))).ConfigureAwait(False)
                 End Using
-                Dim inputs = rtx.Transaction.Inputs.Select(Function(x) x.ScriptSig.GetSignerAddress(Network)).Distinct.ToList
+                Dim inputs = rtx.Transaction.Inputs.Select(Function(x) DecodeAddressFromInput(x)).Distinct.ToList
 
                 Dim te = New TransferEvent(_nativeCoin, "") With {
                         .Amount = tx("value").ToObject(Of Decimal) / 100000000D,
@@ -383,6 +383,15 @@ Namespace BlockchainAccess.Bitcoin
                 ret.Add(te)
             Next
             Return ret
+        End Function
+
+        Private Function DecodeAddressFromInput(input As TxIn) As BitcoinAddress
+            If input.ScriptSig.Length > 0 Then
+                Return input.ScriptSig.GetSignerAddress(Network)
+            Else
+                Return input.WitScript.GetSigner().GetAddress(Network)
+            End If
+            Return Nothing
         End Function
 
         Public Async Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent)) Implements IBlockchainAccess.GetAllTransactionsAsync
@@ -411,7 +420,7 @@ Namespace BlockchainAccess.Bitcoin
                         End Try
                     End Using
 
-                    Dim inputs = rtx.Transaction.Inputs.Select(Function(x) x.ScriptSig.GetSignerAddress(Network)).Distinct.ToList
+                    Dim inputs = rtx.Transaction.Inputs.Select(Function(x) DecodeAddressFromInput(x)).Distinct.ToList
 
                     Dim te = New TransferEvent(_nativeCoin, "") With {
                         .Amount = tx("value").ToObject(Of Decimal) / 100000000D,
@@ -478,7 +487,7 @@ Namespace BlockchainAccess.Bitcoin
                     ret.blockNum = blk.Height
                 End Using
 
-                Dim inputs = tx.Transaction.Inputs.Select(Function(x) x.ScriptSig.GetSignerAddress(Network)).Distinct.ToList
+                Dim inputs = tx.Transaction.Inputs.Select(Function(x) DecodeAddressFromInput(x)).Distinct.ToList
                 Dim outputs = tx.Transaction.Outputs.Where(Function(x) Not inputs.Contains(x.ScriptPubKey.GetDestinationAddress(Network)))
                 Dim ou = outputs.Select(Function(x) New BlockchainDetail.BtcOutput With {.Address = x.ScriptPubKey.GetDestinationAddress(Network).ToString, .Amount = New BigInteger(x.Value.ToDecimal(MoneyUnit.Satoshi))})
                 ret.btcOutputs = ou.ToArray

@@ -374,7 +374,7 @@ Public Class Bitcoin
             Finally
                 NodeAccessLimit.Release(1)
             End Try
-            Dim inputs = rtx.Transaction.Inputs.Select(Function(x) x.ScriptSig.GetSignerAddress(network)).Distinct.ToList
+            Dim inputs = rtx.Transaction.Inputs.Select(Function(x) DecodeAddressFromInput(x)).Distinct.ToList
 
             Dim te = New TransferEvent(btccoin, "") With {
                     .Amount = tx("value").ToObject(Of Decimal) / 100000000D,
@@ -394,6 +394,15 @@ Public Class Bitcoin
             ret.Add(te)
         Next
         Return ret
+    End Function
+
+    Private Shared Function DecodeAddressFromInput(input As TxIn) As BitcoinAddress
+        If input.ScriptSig.Length > 0 Then
+            Return input.ScriptSig.GetSignerAddress(Network)
+        Else
+            Return input.WitScript.GetSigner().GetAddress(Network)
+        End If
+        Return Nothing
     End Function
 
     Public Shared Async Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent))
@@ -422,7 +431,7 @@ Public Class Bitcoin
                 Finally
                     NodeAccessLimit.Release(1)
                 End Try
-                Dim inputs = rtx.Transaction.Inputs.Select(Function(x) x.ScriptSig.GetSignerAddress(network)).Distinct.ToList
+                Dim inputs = rtx.Transaction.Inputs.Select(Function(x) DecodeAddressFromInput(x)).Distinct.ToList
 
                 Dim te = New TransferEvent(btccoin, "") With {
                     .Amount = tx("value").ToObject(Of Decimal) / 100000000D,
@@ -475,7 +484,7 @@ Public Class Bitcoin
             Finally
                 NodeAccessLimit.Release(1)
             End Try
-            Dim inputs = tx.Transaction.Inputs.Select(Function(x) x.ScriptSig.GetSignerAddress(network)).Distinct.ToList
+            Dim inputs = tx.Transaction.Inputs.Select(Function(x) DecodeAddressFromInput(x)).Distinct.ToList
             Dim outputs = tx.Transaction.Outputs.Where(Function(x) Not inputs.Contains(x.ScriptPubKey.GetDestinationAddress(network)))
             Dim ou = outputs.Select(Function(x) New BlockchainDetail.BtcOutput With {.Address = x.ScriptPubKey.GetDestinationAddress(network).ToString, .Amount = x.Value.ToDecimal(MoneyUnit.Satoshi)})
             ret.btcOutputs = ou.ToArray
