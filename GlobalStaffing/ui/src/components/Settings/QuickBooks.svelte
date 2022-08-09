@@ -47,6 +47,7 @@
 				{ name: 'Billing', title: 'Billing' },
 				{ name: 'QuickBooks', title: 'QuickBooks', icon: 'payees' },
 			]}
+			on:select
 			bind:activeComponent />
 
 		<div class="px-4 pb-4">

@@ -29,6 +29,7 @@
 				visibility: $accountInformation.isMasterUser,
 			},
 		]}
+		on:select
 		bind:activeComponent />
 
 	<div class="px-4 pb-4">

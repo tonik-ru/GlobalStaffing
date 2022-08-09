@@ -49,6 +49,7 @@
 			{ name: 'History', title: 'History' },
 			{ name: 'Details', title: 'Details' },
 		]}
+		on:select
 		bind:activeComponent />
 
 	<div class={activeComponent == 'History' ? '' : 'dn'}>

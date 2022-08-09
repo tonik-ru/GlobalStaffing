@@ -25,6 +25,7 @@
 			{ name: 'Settings', title: 'Settings' },
 			{ name: 'Fee Settings', title: 'FeeSettings' },
 		]}
+		on:select
 		bind:activeComponent />
 
 	<div class="px-4 pb-4">
