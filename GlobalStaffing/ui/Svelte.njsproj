@@ -630,6 +630,7 @@
     <Folder Include="public\content\icons\app\devices" />
     <Folder Include="public\content\icons\app\multicolor" />
     <Folder Include="public\content\icons\crypto" />
+    <Folder Include="public\content\icons\nopack\" />
     <Folder Include="public\content\images" />
     <Folder Include="public\content\images\modules" />
     <Folder Include="public\ContentTheme" />
