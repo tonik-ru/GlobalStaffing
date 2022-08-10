@@ -28,7 +28,7 @@
 <div class="{isLoading ? 'bg-lightgrey' : ''} d-flex align-items-center justify-content-center {className}">
 	{#if isLoading}
 		<div class="d-flex w-100 justify-content-center align-self-center p-a">
-			<SvgIcon icon="animated-fixed-loader" size="md" />
+			<SvgIcon icon="/nopack/animated-fixed-loader" size="md" />
 		</div>
 	{/if}
 

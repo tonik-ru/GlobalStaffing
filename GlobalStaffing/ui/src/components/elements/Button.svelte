@@ -185,7 +185,7 @@
 	let originalIcon = icon;
 	const handleClipboard = async () => {
 		navigator.clipboard.writeText(clipboard).then(function () {
-			icon = 'animated-fixed-loader';
+			icon = '/nopack/animated-fixed-loader';
 			clearTimeout(hcTmr);
 			hcTmr = setTimeout(function () {
 				icon = 'check-black';

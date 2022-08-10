@@ -267,7 +267,7 @@
 																	{#if item.Value3 == 'True'}
 																		<SvgIcon icon="check-circle-green" size="xxs" data-tip="Verified" />
 																	{:else}
-																		<SvgIcon icon="animated-loader" size="xxs" data-tip="Pending Verification" />
+																		<SvgIcon icon="/nopack/animated-loader" size="xxs" data-tip="Pending Verification" />
 																	{/if}
 																</li>
 															{:else}
@@ -427,7 +427,7 @@
 																		{#if item.Value3 == 'True'}
 																			<SvgIcon icon="check-circle-green" size="xxs" data-tip="Verified" />
 																		{:else}
-																			<SvgIcon icon="animated-loader" size="xxs" data-tip="Pending Verification" />
+																			<SvgIcon icon="/nopack/animated-loader" size="xxs" data-tip="Pending Verification" />
 																		{/if}
 																	</li>
 																{:else}
@@ -511,7 +511,7 @@
 											{#if item.Value3 == 'True'}
 												<SvgIcon icon="check-circle-green" size="xxs" data-tip="Verified" />
 											{:else}
-												<SvgIcon icon="animated-loader" size="xxs" data-tip="Pending Verification" />
+												<SvgIcon icon="/nopack/animated-loader" size="xxs" data-tip="Pending Verification" />
 											{/if}
 										</li>
 									{:else}
@@ -553,7 +553,7 @@
 										{#if item.Value3 == 'True'}
 											<SvgIcon icon="check-circle-green" size="xxs" data-tip="Verified" />
 										{:else}
-											<SvgIcon icon="animated-loader" size="xxs" data-tip="Pending Verification" />
+											<SvgIcon icon="/nopack/animated-loader" size="xxs" data-tip="Pending Verification" />
 										{/if}
 									</li>
 								{:else}

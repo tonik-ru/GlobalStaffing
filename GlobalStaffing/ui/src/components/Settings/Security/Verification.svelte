@@ -64,7 +64,8 @@
 				{#if $accountInformation.kycApproved}
 					<span class="d-flex flex-row gap-2"><SvgIcon icon="check-circle-green" /> Your KYC is approved!</span>
 				{:else if ($accountInformation.kycSubmitted && !$accountInformation.kycApproved) || (storage.getCookie('kycSubmitted') && !$accountInformation.kycApproved)}
-					<span class="d-flex flex-row gap-2"><SvgIcon icon="animated-fixed-loader" /> Your KYC verification is pending. Please check again in a few minutes or contact our support.</span>
+					<span class="d-flex flex-row gap-2"
+						><SvgIcon icon="/nopack/animated-fixed-loader" /> Your KYC verification is pending. Please check again in a few minutes or contact our support.</span>
 				{:else}
 					<span class="d-flex flex-row gap-2"><SvgIcon icon="warning-red" /> Your KYC is not yet submitted! Please submit it as soon as possible!</span>
 				{/if}

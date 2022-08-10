@@ -153,7 +153,7 @@
 		{#if searchCategories.length == 0}
 			<div class="searchIcon p-a ms-3 l-t50 ns z3 c-p" style="width:16px; height:16px;">
 				{#if isSearching}
-					<SvgIcon icon="animated-fixed-loader" className="svg-16 align-vt" />
+					<SvgIcon icon="/nopack/animated-fixed-loader" className="svg-16 align-vt" />
 				{:else}
 					<SvgIcon icon="search-find" className="svg-16 align-vt" />
 				{/if}
@@ -176,7 +176,7 @@
 		{#if isSearching}
 			<span class="p-a z3 top-50 translate-middle-y " style="right: 10px; cursor: pointer;" on:click={clearSearch}>
 				<span class="bg-default p5 br-100 d-flex justify-content-center align-items-center" style="width:24px; height:24px;">
-					<SvgIcon icon="animated-fixed-loader" className="svg-16 align-vt" />
+					<SvgIcon icon="/nopack/animated-fixed-loader" className="svg-16 align-vt" />
 				</span>
 			</span>
 		{:else}

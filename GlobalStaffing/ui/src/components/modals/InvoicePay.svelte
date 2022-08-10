@@ -174,7 +174,7 @@
 			{:else}
 				<div class="d-flex flex-column align-items-center text-center">
 					{#if $InvoicesInterface.states.invoicePaid}
-						<SvgIcon icon="animated-success" className="mb-3" size={75} />
+						<SvgIcon icon="/nopack/animated-success" className="mb-3" size={75} />
 						<h5>Invoice Paid Successfully</h5>
 					{:else}
 						<h6>Invoice Expired</h6>

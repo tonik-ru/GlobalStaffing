@@ -174,18 +174,18 @@
 			actionKind = 'primary round'; // resets kind into primary so action button is primary color
 		}
 		widget = true;
-		icon = icon != undefined ? icon : 'animated-success';
+		icon = icon != undefined ? icon : '/nopack/animated-success';
 	} else if (kind == 'error') {
 		widget = true;
 		message = true;
 		singleAction = true;
-		icon = icon != undefined ? icon : 'animated-error';
+		icon = icon != undefined ? icon : '/nopack/animated-error';
 		actionKind = 'danger round'; // resets kind into primary so action button is primary color
 		//actionText = "Close";
 	} else if (kind == 'warning') {
 		widget = true;
 		singleAction = false;
-		icon = icon != undefined ? icon : 'animated-warning';
+		icon = icon != undefined ? icon : '/nopack/animated-warning';
 		if (actionKind == 'primary') {
 			actionKind = 'primary round';
 		}

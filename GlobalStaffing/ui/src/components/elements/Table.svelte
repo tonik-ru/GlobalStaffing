@@ -238,7 +238,7 @@
 			<div class="flex-1 p-r z2 d-flex">
 				<span class="p-a z3 top-50 translate-middle-y ms-3" style="height:23px">
 					{#if isSearching}
-						<SvgIcon icon="animated-fixed-loader" fill="grey" className="svg-16" />
+						<SvgIcon icon="/nopack/animated-fixed-loader" fill="grey" className="svg-16" />
 					{:else}
 						<SvgIcon icon="search-find" fill="grey" className="svg-16" />
 					{/if}

@@ -127,7 +127,7 @@
 				{#if switchComponent}
 					<svelte:component this={switchComponent} {customers} bind:preventCompClose={preventClose} bind:compTimer={subTmr} />
 				{:else}
-					<SvgIcon icon="animated-fixed-loader" size="sm" className="AlignCenter my-3" />
+					<SvgIcon icon="/nopack/animated-fixed-loader" size="sm" className="AlignCenter my-3" />
 				{/if}
 			</div>
 		{/if}

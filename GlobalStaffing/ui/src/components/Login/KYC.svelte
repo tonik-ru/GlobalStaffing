@@ -397,7 +397,7 @@
 														{#if item.Value3 == 'True'}
 															<SvgIcon icon="check-circle-green" size="xxs" data-tip="Verified" />
 														{:else}
-															<SvgIcon icon="animated-loader" size="xxs" data-tip="Pending Verification" />
+															<SvgIcon icon="/nopack/animated-loader" size="xxs" data-tip="Pending Verification" />
 														{/if}
 													</li>
 												{:else}
@@ -436,7 +436,7 @@
 														{#if item.Value3 == 'True'}
 															<SvgIcon icon="check-circle-green" size="xxs" data-tip="Verified" />
 														{:else}
-															<SvgIcon icon="animated-loader" size="xxs" data-tip="Pending Verification" />
+															<SvgIcon icon="/nopack/animated-loader" size="xxs" data-tip="Pending Verification" />
 														{/if}
 													</li>
 												{:else}
@@ -476,7 +476,7 @@
 	{:else}
 		<div class="kyc_complete z2 w100 d-flex flex-column align-items-center justify-content-center">
 			<div class="_kycdone d-flex flex-column p30 py-5 align-content-center align-items-center w100 bg-white b-r">
-				<SvgIcon icon="animated-success" size="lg" className="mb-3" />
+				<SvgIcon icon="/nopack/animated-success" size="lg" className="mb-3" />
 				<h5>Thank you for trusting us!</h5>
 				<p class="text-center">
 					Your KYC was submitted successfully. We are waiting for your identity verification.<br />Once it is verified, you will be notified by our team.

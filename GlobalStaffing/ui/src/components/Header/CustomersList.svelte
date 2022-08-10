@@ -213,7 +213,7 @@
 						{/if}
 					</div>
 				{:else}
-					<SvgIcon icon="animated-fixed-loader" className="AlignCenter" size="xs" />
+					<SvgIcon icon="/nopack/animated-fixed-loader" className="AlignCenter" size="xs" />
 				{/if}
 			</div>
 		</div>

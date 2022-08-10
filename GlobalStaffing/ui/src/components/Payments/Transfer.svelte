@@ -45,7 +45,7 @@
 		{/if}
 	{:else}
 		<div class="col-12">
-			<SvgIcon icon="animated-success" size={90} className="AlignCenter" />
+			<SvgIcon icon="/nopack/animated-success" size={90} className="AlignCenter" />
 			<h4 class="mt-3 mb-4 AlignCenter">Payment Successful</h4>
 
 			<div class="AlignCenter mb-4">
