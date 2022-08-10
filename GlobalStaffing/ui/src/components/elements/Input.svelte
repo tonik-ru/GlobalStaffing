@@ -742,6 +742,7 @@
 
 		{#if autoComplete.length}
 			<span
+				class:disabled
 				class="bbInput_ac_reset d-flex align-items-center justify-content-center h100-b p-a c-p h-default b-r"
 				style="right:1px; top:1px; width:60px"
 				on:click|preventDefault|stopPropagation={resetToACItems}>

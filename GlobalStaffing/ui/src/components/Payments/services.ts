@@ -407,12 +407,6 @@ export class Payments {
                     } else if (activeStep == 2) {
                         let _NewProfile = get(NewProfile);
 
-                        if (_NewProfile.type == 1) {
-                            _PaymentsInterface.transactionInput.direction = 1; // cryto wallet transactions to sending direction
-                        } else {
-                            _PaymentsInterface.transactionInput.direction = 2; // force default to "receiving amount" in Pay someone case
-                        }
-
                         if (_PaymentsInterface.ui.ignoreRecipient) {
                             // QUICK PAY, SELECTES/CREATES GENERIC RECIPIENT AND PROFILE(s)
                             let setupQuickPay = await this.handleGenericRecipient();
@@ -508,11 +502,20 @@ export class Payments {
                                     let recipientProfiles = _PaymentsInterface.recipient.data.recipients[0].profiles;
                                     if (recipientProfiles.length) {
                                         _PaymentsInterface.profile.id = recipientProfiles[0].id;
-                                        selectedProfile = recipientProfiles[0]
+                                        selectedProfile = recipientProfiles[0];
+                                        if (!selectedProfile.toAddress) {
+                                            _PaymentsInterface.ui.enterDynamicWalletAddress = true;
+                                            keepStep = true
+                                        }
                                     }
                                 }
 
                                 if (selectedProfile) { // CHECK IF PROFILE IS BANK AND RECIPIENT IS MISSING BANK INFO   
+                                    if (selectedProfile.type == 1) {
+                                        _PaymentsInterface.transactionInput.direction = 1; // cryto wallet transactions to sending direction
+                                    } else {
+                                        _PaymentsInterface.transactionInput.direction = 2; // force default to "receiving amount" in Pay someone case
+                                    }
                                     if (selectedProfile.type == 5) { //bank
                                         let rInfo = _PaymentsInterface.recipient.data.recipients[0];
                                         if (!rInfo.bankAccountNum || !rInfo.bankCountry || !rInfo.address1 || !rInfo.ein || !rInfo.emailAddress || !rInfo.country || !rInfo.company || !rInfo.zip || !rInfo.phone) { // MISSING RECIPIENT DATA
@@ -957,7 +960,8 @@ export class Payments {
         ];
         multiUpdateStore.update();
 
-        await this.changeCoinCurrency();
+        await this.changeDirection();
+        // await this.changeCoinCurrency();
     }
 
     changeDirection = async () => {

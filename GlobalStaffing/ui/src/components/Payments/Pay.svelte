@@ -117,6 +117,7 @@
 										<ToggleButton
 											coins
 											label="Coin *"
+											disabled={$PaymentsInterface.ui.editProfile}
 											required
 											preselectItem={false}
 											items={$publicTokensConsolidated}
@@ -129,6 +130,7 @@
 										<div class="col-12">
 											<ToggleButton
 												required
+												disabled={$PaymentsInterface.ui.editProfile}
 												label="Preferred Network *"
 												items={$PaymentsInterface.ui.profileAvailableNetworks}
 												itemsConstructor="text:title,value:network,sub:network"
@@ -145,9 +147,18 @@
 									<div class="col-12">
 										<span class="d-flex flex-row gap-1 justify-content-between align-items-center">
 											<Label text="Wallet Address{!$NewProfile._dynamicWallet ? ' *' : ''}" />
-											<ToggleSwitch label="Dynamic Wallet" size="sm" tip="Enter wallet address at the time of each transfer." bind:checked={$NewProfile._dynamicWallet} />
+											<ToggleSwitch
+												disabled={$PaymentsInterface.ui.editProfile}
+												label="Dynamic Wallet"
+												size="sm"
+												tip="Enter wallet address at the time of each transfer."
+												bind:checked={$NewProfile._dynamicWallet} />
 										</span>
-										<Input required={!$NewProfile._dynamicWallet} clearValueOnDisable disabled={$NewProfile._dynamicWallet} bind:value={$NewProfile.toAddress} />
+										<Input
+											required={!$NewProfile._dynamicWallet}
+											clearValueOnDisable
+											disabled={$NewProfile._dynamicWallet || $PaymentsInterface.ui.editProfile}
+											bind:value={$NewProfile.toAddress} />
 									</div>
 									{#if !$PaymentsInterface.ui.ignoreRecipient}
 										<div class="col-12">
