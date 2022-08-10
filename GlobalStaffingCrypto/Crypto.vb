@@ -874,6 +874,8 @@ Public Class Crypto
                 ret.Asset = Asset.GBP
             Case "eur"
                 ret.Asset = Asset.EUR
+            Case "trx"
+                ret.Asset = Asset.TRX
             Case Else
                 ret.Asset = Asset.ERC20Token
                 ret.ContractAddress = coin.ContractAddress
