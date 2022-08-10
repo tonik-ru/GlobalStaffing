@@ -27,7 +27,7 @@ Public Class MessageDispatcherHandler
                 If msg.SendAttemptsCount < maxSendAttempts Then
                     _msgService.EnqueueToBeginning(msg)
                 End If
-                waitUntillDate = DateTime.UtcNow.AddSeconds(10)
+                waitUntillDate = DateTime.Now.AddSeconds(10)
                 Exit While
             End Try
         End While
