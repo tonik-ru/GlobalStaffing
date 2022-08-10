@@ -90,7 +90,7 @@
 					{ title: 'Users', name: 'Users', icon: 'payees', visibility: $menus && $menus['Users'] != undefined },
 					{ title: 'Notifications', name: 'Notifications', icon: 'commenting-o' },
 					// {name: 'Gas Account', icon: 'invest', url: '/Billing'},
-					{ title: 'Gas Account', name: 'Billing', icon: 'invest' },
+					{ title: 'Gas Account', name: 'Billing', icon: 'gas' },
 					{ group: 'Address Book' },
 					{ title: 'Recipients', url: '/recipient', visibility: $menus && $menus['Recipients'] != undefined, icon: 'payees' },
 					{ title: 'Destinations', url: '/Profile/Vendor', visibility: $menus && $menus['Pay Bills'] != undefined, icon: 'arrow-point-right' },

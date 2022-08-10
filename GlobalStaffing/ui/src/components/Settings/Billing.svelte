@@ -90,7 +90,7 @@
 						<p class="smaller">
 							In order not to delay settlement of transactions, system needs to have available funds in Gas Account. Otherwise your transaction will take longer to complete.
 						</p>
-						<Button text="Fund Manually" className="round btn-w1" size="sm" onClick={() => coreSettings.openModal('fundManual')} />
+						<Button text="Fund Manually" className="round btn-w1" size="md" onClick={() => coreSettings.openModal('fundManual')} />
 					</div>
 				{/if}
 			</div>
@@ -210,10 +210,10 @@
 			<div class="d-flex justify-content-center gap-2">
 				<Ticket title="$100" className="mb-3" value="100" selectable group="a1" on:select={() => selectAmount(100)} on:unselect={() => (amount = null)} />
 				<Ticket title="$500" className="mb-3" value="500" selectable group="a1" on:select={() => selectAmount(500)} on:unselect={() => (amount = null)}>
-					<span>+$10 free</span>
+					<!-- <span>+$10 free</span> -->
 				</Ticket>
 				<Ticket title="$1000" className="mb-3" value="1000" selectable group="a1" on:select={() => selectAmount(1000)} on:unselect={() => (amount = null)}>
-					<span>+$30 free</span>
+					<!-- <span>+$30 free</span> -->
 				</Ticket>
 			</div>
 			<p>Above amount will be deducted from your account right away. It will appear in your Gas Account within few min</p>

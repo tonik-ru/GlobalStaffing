@@ -5,7 +5,7 @@
 	import { FormatString } from '../../services/utilities/format';
 	import { escrow, gasInfo } from '../../services/utilities/stores';
 	import { ActivityLoader } from '../../services/loaders';
-	import { ModalHandler, Tip } from '../../services/elements';
+	import { ModalHandler, Tip, Button } from '../../services/elements';
 	import Storage from '../../services/utilities/storage';
 	import { getSessionSettings } from '../../main-shared';
 	import { isProduction } from '../../services/utilities/general';
@@ -57,7 +57,7 @@
 
 	const gotoBilling = () => {
 		storage.setCookie('settingsActiveTab', 'Billing', 0.5);
-		location.replace('/settings');
+		location.replace('/settings?st=History');
 	};
 </script>
 
@@ -109,7 +109,7 @@
 					<span class="muted fs80 lh-1">Balance: </span><span class="t-6"> &nbsp; {FormatString.Currency($escrow)}</span>
 				</span>
 				<span class="d-flex">
-					<span class="btn btn-xxxs round btn-default fr mmt--1" on:click={() => gotoBilling()}>Manage</span>
+					<Button onClick={() => gotoBilling()} text="Mange" size="xs" kind="default" className="round btn-w1" icon="gas" />
 				</span>
 			</div>
 		</div>
