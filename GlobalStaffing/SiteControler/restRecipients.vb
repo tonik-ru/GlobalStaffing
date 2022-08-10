@@ -110,8 +110,12 @@ Public Class restRecipients
                 lookup.Add(New LookupItem With {.ID = "2", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Public"), .Selected = If(list(0).typeID = 2, True, False)})
                 lookup.Add(New LookupItem With {.ID = "3", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Internal"), .Selected = If(list(0).typeID = 3, True, False)})
 
-                lookup = SessionBasket.AgreementTriggers.Select.Select(Function(x) New LookupItem With {.ID = x("id").ToString, .Value = x("name").ToString}).ToList
-                output.aggreementTrigger = lookup
+                If ActiveCustomer.OutgoingAgreements Then
+                    lookup = SessionBasket.AgreementTriggers.Select.Select(Function(x) New LookupItem With {.ID = x("id").ToString, .Value = x("name").ToString}).ToList
+                    output.aggreementTrigger = lookup
+                Else
+                    output.aggreementTrigger = New List(Of LookupItem)
+                End If
 
                 lookup = SessionBasket.AddressCategories.Select("typeID=1", "name").Select(Function(x) New LookupItem() With {.ID = x("id"), .Value = x("name").ToString, .Selected = If(x("id").ToString = list(0).categoryID, 1, 0)}).ToList
                 output.addressCategories = lookup

@@ -724,7 +724,6 @@ Public Class restAccounts
 
                             DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
                             appID = DT.Rows(0)("id")
-                            SessionBasket.Apps(ActiveCustomer.ID) = Nothing
                         Else
                             'user never had wyre user. create new
                             Dim kyc = SessionBasket.KYC(ActiveUser.KYCid)
