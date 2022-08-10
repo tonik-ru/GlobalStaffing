@@ -41,7 +41,8 @@
 			placeholder="Amount {$PaymentsInterface.transactionInput.coinCurrency.coinCode}"
 			nativeAutocomplete={false}
 			bind:valueUnmasked={$PaymentsInterface.transactionInput.amount}
-			format={$PaymentsInterface.ui.amountFormat} />
+			format={$PaymentsInterface.ui.amountFormat}
+			onInput={() => payments.clearPrefill()} />
 
 		{#if $PaymentsInterface.objects.availableAssets.length > 1}
 			<Dropdown

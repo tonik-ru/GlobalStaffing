@@ -85,7 +85,7 @@
 			{#if !replaceTitleWithText}
 				<span class="db mb-1 text-wrap text-break {bigError ? 'fs80' : 'text-center'} sysError">{data[0]['Value']}</span>
 			{/if}
-		{:else if data['errors'] && data['errors'].length > 1}
+		{:else if data && data['errors'] && data['errors'].length > 1}
 			{#each data['errors'] as error}
 				<span class="db mb-1 text-wrap text-break text-center">{error['Value']}</span>
 			{/each}

@@ -515,9 +515,16 @@
 						acSelect = acResults[0][acTextKey];
 					}
 				} else {
-					acItemMatch = false;
-					acItemNoMatch = true;
-					acSelect = undefined;
+					/* if input mounted with value existing and matching, pass it */
+					if (acResults && acResults[0] && acResults[0][acTextKey] && value === acResults[0][acTextKey]) {
+						acItemMatch = true;
+						acItemNoMatch = false;
+						acSelect = acResults[0][acValueKey];
+					} else {
+						acItemMatch = false;
+						acItemNoMatch = true;
+						acSelect = undefined;
+					}
 				}
 				if (open && (acResults.length || $$slots.acTop)) {
 					acOpen = true;
@@ -733,7 +740,7 @@
 			</div>
 		{/if}
 
-		{#if autoComplete.length && autoComplete.length != acResults.length && (acResults.length || value)}
+		{#if autoComplete.length}
 			<span
 				class="bbInput_ac_reset d-flex align-items-center justify-content-center h100-b p-a c-p h-default b-r"
 				style="right:1px; top:1px; width:60px"

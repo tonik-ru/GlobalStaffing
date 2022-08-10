@@ -48,6 +48,7 @@ export class ModalCreate extends ModalInterface {
     _modalObj: any;
     _origianlMI = { ...new ModalInterface };
     create = async () => {
+        debugger
         this._modalObj = {
             modalID : Math.floor(Math.random() * 10000),
             modalType : this.modalType,

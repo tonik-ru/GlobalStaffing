@@ -59,6 +59,7 @@
 	};
 
 	const parseFullNumber = () => {
+		debugger;
 		if (fullNumber && !phoneNumber) {
 			let match: any = fullNumber.matchAll(Regex.phoneFullSplit());
 			let matchArr = [...match];
@@ -86,7 +87,7 @@
 				search
 				items={countries}
 				{size}
-				required
+				{required}
 				placeholder={codePlaceholder}
 				elementClass="br-h btr0 bbr0"
 				className="codesDD"

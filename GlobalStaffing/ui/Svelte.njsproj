@@ -89,6 +89,7 @@
     <Content Include="src\components\Payments\BankInformation.svelte" />
     <Content Include="src\components\Payments\Estimates.svelte" />
     <Content Include="src\components\Payments\Pay.svelte" />
+    <Content Include="src\components\Payments\RecipientInformation.svelte" />
     <Content Include="src\components\Reports\Reports.svelte" />
     <Content Include="src\components\Settings\AddressBook.svelte" />
     <Content Include="src\components\Settings\AddressBook\Recipients.svelte" />
@@ -673,6 +674,7 @@
     <Folder Include="src\services\utilities" />
   </ItemGroup>
   <ItemGroup>
+    <TypeScriptCompile Include="src\components\modals\recurringModals.ts" />
     <TypeScriptCompile Include="src\components\NFT\MinersDashboard\services.ts" />
     <TypeScriptCompile Include="src\components\Reports\services.ts" />
     <TypeScriptCompile Include="src\components\Transactions\services.ts" />

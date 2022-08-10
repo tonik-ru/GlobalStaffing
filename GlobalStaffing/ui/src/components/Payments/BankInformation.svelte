@@ -24,16 +24,20 @@
 	export let NewRecipient;
 	export let NewProfile = undefined;
 	export let payments;
+
+	export let profileEditStep = false;
 </script>
 
 <Boundary silent>
 	{#if isSafe(() => PaymentsInterface.recipient.data)}
 		<div class="d-flex flex-row justify-content-between align-items-center gap-1 mt-4">
 			<span class="db fs100 t-6">Recipient's Banking Information</span>
-			{#if !PaymentsInterface.ui.editRecipientBank && (!NewProfile || (NewProfile && NewProfile.type != 5))}
-				<Button text="Remove Bank Information" kind="danger round" size="xs" icon="trash-o" onClick={() => (PaymentsInterface.ui.newRecipientBank = false)} />
-			{:else}
-				<Button text="Clear all" kind="default round" size="xs" onClick={() => payments.clearRecipientBankFields()} />
+			{#if !profileEditStep}
+				{#if !PaymentsInterface.ui.editRecipientBank && (!NewProfile || (NewProfile && NewProfile.type != 5 && NewProfile.type != 55))}
+					<Button text="Remove Bank Information" kind="danger round" size="xs" icon="trash-o" onClick={() => (PaymentsInterface.ui.newRecipientBank = false)} />
+				{:else}
+					<Button text="Clear all" kind="default round" size="xs" onClick={() => payments.clearRecipientBankFields()} />
+				{/if}
 			{/if}
 		</div>
 		<div class="row g-3 mt-1 mb-1">
@@ -41,10 +45,10 @@
 				<Input destroyCleanupValue="" label="Account Number/IBAN *" required bind:value={NewRecipient.bankAccountNum} />
 			</div>
 			<div class="col-12">
-				<Input destroyCleanupValue="" label="Routing{!NewRecipient.bankSwiftBic ? ' *' : ''}" required={!NewRecipient.bankSwiftBic} bind:value={NewRecipient.bankRoutingNum} />
+				<Input destroyCleanupValue="" label="Routing" required={!NewRecipient.bankSwiftBic} bind:value={NewRecipient.bankRoutingNum} />
 			</div>
 			<div class="col-12">
-				<Input destroyCleanupValue="" label="BIC/Swift{!NewRecipient.bankRoutingNum ? ' *' : ''}" required={!NewRecipient.bankRoutingNum} bind:value={NewRecipient.bankSwiftBic} />
+				<Input destroyCleanupValue="" label="BIC/Swift" required={!NewRecipient.bankRoutingNum} bind:value={NewRecipient.bankSwiftBic} />
 			</div>
 			<div class="col-12">
 				<Dropdown

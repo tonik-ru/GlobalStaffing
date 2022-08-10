@@ -1,20 +1,22 @@
 import { writable, get } from 'svelte/store';
 import fetch, { refreshToken } from '../../services/utilities/fetch';
 import clone from 'just-clone';
-import { MultiUpdateStore, UpdateStore, accounts, accountsIncludingSub, publicTokens, accountLocale } from '../../services/utilities/stores';
+import { MultiUpdateStore, UpdateStore, accounts, accountsIncludingSub, publicTokens, accountLocale, menus } from '../../services/utilities/stores';
 import { loadScript,isSafe, sortArray } from '../../services/utilities/general';
 import { FormatString, round } from '../../services/utilities/format';
 import {  Validate } from '../../services/utilities/validate'
 import { getAccounts} from '../Dashboard/services'
 import { Accounts } from '../Accounts/services'
 import { ModalCreate } from '../modals/modalHandler';
+import { RecurringModals } from '../modals/recurringModals';
 import { Transactions } from '../Dashboard/services';
 
 const updateStore = new UpdateStore;
 const multiUpdateStore = new MultiUpdateStore;
 const modal = new ModalCreate;
+const recurringModals = new RecurringModals;
 
-
+let permissions = get(menus);
 let previousWizardType = 0;
 
 const PaymentsMethods = {
@@ -49,6 +51,7 @@ const PaymentsMethods = {
         editRecipientBank: false,
         newRecipientBank: false,
         newRecipientAccounting: false,
+        profileSetRecipientUpdate : false,
         ignoreRecipient: false, // one-time payment
         warnAutomaticNetworkSelect : false,
         newProfile: false,
@@ -118,7 +121,8 @@ const PaymentsMethods = {
         authOpen: false,
         transactionConfirmationData: undefined,
         apps: [],
-        withdrawAppID: 0
+        withdrawAppID: 0,
+        withdrawalApps: []
     },
     recipient: {
         name: "",
@@ -247,6 +251,15 @@ export class Payments {
             let wiz_amount:any = document.getElementById("wiz_amount")
             wiz_amount.dispatchEvent(event);
         }
+    }
+
+    clearPrefill = async () => { 
+        const _PaymentsInterface = get(PaymentsInterface);
+        multiUpdateStore.store = PaymentsInterface;
+        multiUpdateStore.set = [
+            { object: "transactionInput.prefill", value: undefined },
+        ];
+        multiUpdateStore.update();
     }
 
     handleType = async (type?, keepSources = false) => {
@@ -436,18 +449,18 @@ export class Payments {
                                 
                             } else if (_PaymentsInterface.ui.newProfile && !_PaymentsInterface.ui.editRecipientBank && !this.useExistingAccount) { // ADD NEW DESTINATION
                                 
-                                let allowSafeProfile = true;
+                                let allowSaveProfile = true;
                                 let _NewProfile = get(NewProfile);
 
                                 if (_NewProfile.type == 5) { // WIRE TRANSFER PROFILE 
-                                    if (!isSafe(() => _PaymentsInterface.recipient.data.recipients[0].bankAccountNum)) { //RECIPIENT DOESN'T HAVE BANK INFO YET - UPDATE BANKING + CREATE PROFILE
+                                    if (_PaymentsInterface.ui.profileSetRecipientUpdate) { //RECIPIENT DOESN'T HAVE BANK INFO YET - UPDATE BANKING + CREATE PROFILE
                                         let _NewRecipient = get(NewRecipient);
-                                        let saveRecipient = await this.recipientUpdateBank(_NewRecipient);
-                                        if (!saveRecipient) allowSafeProfile = false;
+                                        let saveRecipient = await this.recipientUpdateDuringProfile(_NewRecipient);
+                                        if (!saveRecipient) allowSaveProfile = false;
                                     }
                                 }
 
-                                if (allowSafeProfile) {
+                                if (allowSaveProfile) {
                                     let saveProfile = await this.profileSave(_PaymentsInterface.recipient);
                                     if (saveProfile) {
                                         _PaymentsInterface.ui.editFromDestination = false;
@@ -486,21 +499,27 @@ export class Payments {
                                 }
                                 if (selectedProfile) { // CHECK IF PROFILE IS BANK AND RECIPIENT IS MISSING BANK INFO   
                                     if (selectedProfile.type == 5) { //bank
-                                        if (!_PaymentsInterface.recipient.data.recipients[0].bankAccountNum) { // MISSING BANK
+                                        let rInfo = _PaymentsInterface.recipient.data.recipients[0];
+                                        if (!rInfo.bankAccountNum || !rInfo.bankCountry || !rInfo.address1 || !rInfo.ein || !rInfo.emailAddress || !rInfo.country || !rInfo.company || !rInfo.zip || !rInfo.phone) { // MISSING RECIPIENT DATA
                                             keepStep = true;
                                             await this.wizardEditProfile(selectedProfile)
                                         } else if (!selectedProfile.withdrawAppID) { // CHECK PROFILE withdrawAppID
                                             let genericWire = await this.createWyreUser();
-                                            if (genericWire == undefined) {
-                                                    modal.modalType = "error";
-                                                    modal.modalOpen = true
-                                                    modal.modalTitle = "Missing permissions to link destination with application id"
-                                                    modal.modalText = "Please contact your account owner or customer support for further assistance."
-                                                    modal.create();
+                                            if (genericWire == undefined || !Array.isArray(genericWire) || (Array.isArray(genericWire) && !genericWire.length)) {
+                                                // modal.modalType = "error";
+                                                // modal.modalOpen = true
+                                                // modal.modalTitle = "Missing permissions to link destination with application id"
+                                                // modal.modalText = "Please contact your account owner or customer support for further assistance."
+                                                // modal.create();
                                                 proceed = false;
-                                            } else if (genericWire && genericWire.id) {
-                                                selectedProfile.withdrawAppID = genericWire.id;
-                                                await this.profileUpdateWithdrawalAppID(selectedProfile, genericWire.id);
+                                            } else if (Array.isArray(genericWire) && genericWire.length == 1 && genericWire[0].id) {
+                                                selectedProfile.withdrawAppID = genericWire[0].id;
+                                                _PaymentsInterface.objects.withdrawalApps.push(genericWire[0])
+                                                await this.profileUpdateWithdrawalAppID(selectedProfile, genericWire[0].id);
+                                            } else if (Array.isArray(genericWire) && genericWire.length > 1) {
+                                                _PaymentsInterface.objects.withdrawalApps = genericWire;
+                                                await this.wizardEditProfile(selectedProfile) // FORCE PROFILE EDIT IF WIRE TRANSFER APP ID IS NOT SET AND THERE MULTIPLE APPS FROM CREATEWYREUSER API
+                                                proceed = false;
                                             }
 
                                         }
@@ -533,6 +552,8 @@ export class Payments {
                             modal.modalTitle = estimate.feeConfirmations.message
                             modal.create();
                             return;
+                        } else if (!estimate) {
+                            proceed = false;
                         }
                         // _PaymentsInterface.ui.wizardActionText = "Pay Now"
                     } else if (activeStep == 4) { 
@@ -565,6 +586,7 @@ export class Payments {
             // BACK
 
             _PaymentsInterface.objects.withdrawAppID = 0;
+            _PaymentsInterface.objects.withdrawalApps = [];
 
             switch (wizardType) {
                 case 0: {
@@ -579,6 +601,7 @@ export class Payments {
                     if (activeStep == 1) {
                     } else if (activeStep == 2) {
                         _PaymentsInterface.ui.dynamicWalletAddress = "";
+                        _PaymentsInterface.ui.profileSetRecipientUpdate = false;
 
                         if (_PaymentsInterface.ui.editFromDestination) { // EDIT FROM SELECT DESTINATION
                             _PaymentsInterface.ui.editFromDestination = false;
@@ -643,6 +666,7 @@ export class Payments {
                         _PaymentsInterface.ui.newProfile = _PaymentsInterface.ui.ignoreRecipient;
                         _PaymentsInterface.ui.newProfileAdvanced = false;
                         _PaymentsInterface.ui.selectDestination = !_PaymentsInterface.ui.ignoreRecipient;
+                        _PaymentsInterface.ui.profileSetRecipientUpdate = false;
 
                         await this.resetTransactionInput();
   
@@ -693,7 +717,7 @@ export class Payments {
     estimateAmount = async () => {
         const _PaymentsInterface = get(PaymentsInterface);
         const response = await fetch.POSTJSON("EstimateTransaction", { transaction: _PaymentsInterface.transactionInput });
-        let res;
+        let res = undefined;
         if (response.ok) {
             res = await response.json();
             _PaymentsInterface.objects.transactionSettings.transferEstimate = res;
@@ -1026,6 +1050,16 @@ export class Payments {
         return r;
     }
 
+    recipientGetSettings = async () => { 
+        const response = await fetch.POSTJSON("recipientsGet", { id: -1, details: true });
+        let res;
+        if (response.ok) {
+            res = await response.json();
+            delete res["recipients"];
+        }
+        return res;
+    }
+
     recipientGet = async (id) => {
         const response = await fetch.POSTJSON("recipientsGet", { id, details: true });
         let r;
@@ -1096,21 +1130,13 @@ export class Payments {
         return res;
     }
 
-    recipientUpdateBank = async (recipientData) => {
+    recipientUpdateDuringProfile = async (recipientData) => {
         const _PaymentsInterface = get(PaymentsInterface);
         let savedRecipient = undefined;
 
         if (isSafe(() => _PaymentsInterface.recipient.data.recipients[0])) {
             let selRec = _PaymentsInterface.recipient.data.recipients[0];
-            selRec.bankAccountNum = recipientData.bankAccountNum;
-            selRec.bankAccountType = recipientData.bankAccountType;
-            selRec.bankCompanyType = recipientData.bankCompanyType;
-            selRec.bankCountry = recipientData.bankCountry;
-            selRec.bankCurrency = recipientData.bankCurrency;
-            selRec.bankFirstName = recipientData.bankFirstName;
-            selRec.bankLastName = recipientData.bankLastName;
-            selRec.bankRoutingNum = recipientData.bankRoutingNum;
-            selRec.bankSwiftBic = recipientData.bankSwiftBic;
+            selRec = recipientData;
             selRec.status = 3;
 
             let response = await fetch.POSTJSON("recipientSave", selRec);
@@ -1118,22 +1144,32 @@ export class Payments {
             if (response.ok) {
                 res = await response.json();
                 savedRecipient = res;
+                if (res && res.recipient) {
+                    if (isSafe(() => _PaymentsInterface.recipient.data.recipients[0])) {
+                        _PaymentsInterface.recipient.data.recipients[0] = res.recipient;
+                        updateStore.store = PaymentsInterface;
+                        updateStore.object = "recipient.data";
+                        updateStore.value = _PaymentsInterface.recipient.data;
+                        await updateStore.update();
+                    }
+                }
             }
         }
         return savedRecipient;
     }
 
-    wizardGetApps = async (genericWireID?) => {
+    wizardGetApps = async () => {
         let _Accounts = new Accounts;
         let apps = await _Accounts.getApps();
-        if (!apps) return;
+        if (!apps) return undefined;
+        let bankWithdrawalApps = apps.filter((i) => i.exchangeID == 3 && i.withdrawAvailable);
         multiUpdateStore.store = PaymentsInterface;
         multiUpdateStore.set = [
-            {object: "objects.apps", value: apps},
-            genericWireID ? {object: "objects.withdrawAppID", value: genericWireID} : null,
+            { object: "objects.apps", value: apps },
+            { object: "objects.withdrawalApps", value: bankWithdrawalApps}
         ];
         multiUpdateStore.update();
-        return apps;
+        return {apps,bankWithdrawalApps};
     }
 
     recipientEdit = async (id, bank = false) => {
@@ -1152,7 +1188,7 @@ export class Payments {
             updateStore.update();
             apps = await this.wizardGetApps();            
         }
-        if (!bank || (bank && apps)) {
+        if (!bank || (bank && apps.apps)) {
             multiUpdateStore.store = PaymentsInterface;
             multiUpdateStore.set = [
                 { object: "ui.editRecipient", value: true },
@@ -1244,25 +1280,38 @@ export class Payments {
                 recipient = recipient.recipient;
             }
 
-            if (_NewProfile.type == 5) { // WIRE TRANSFER
-                let recipientData = _PaymentsInterface.recipient.data.recipients[0];
-                if (_NewProfile.name === "") {
-                    _NewProfile.name = recipientData.bankFirstName + " " + recipientData.bankLastName + `(${recipientData.bankAccountNum.substr(recipientData.bankAccountNum.length - 4)})`
-                }
-                _NewProfile.addressID = recipient ? recipient.id : 0;
-                _NewProfile.withdrawAppID = _PaymentsInterface.objects.withdrawAppID; // PROFILE NEEDS WITHDRAWAPPID (APP that will be used to make transfer with, mostly "Generic" unless changed by user in advanced settings of wizard)
-                if (!_NewProfile.withdrawAppID) {
-                    let genericWire = await this.createWyreUser();
-                    if (genericWire == undefined) {
-                        modal.modalType = "error";
-                            modal.modalOpen = true
-                            modal.modalTitle = "Missing permissions to create wire destination"
-                            modal.modalText = "Please contact your account owner or customer support for further assistance."
-                            modal.create();
-                        save = false;
-                    } else if (genericWire && genericWire.id) {
-                        _NewProfile.withdrawAppID = genericWire.id;
+            let withdrawalApps = [];
+
+            if (_NewProfile.type == 5 || _NewProfile.type == 55) { 
+                if (_NewProfile.type == 5) { // WIRE TRANSFER
+                    let recipientData = _PaymentsInterface.recipient.data.recipients[0];
+                    if (!recipientData.bankFirstName) {
+                        let _NewRecipient = get(NewRecipient);
+                        recipientData = _NewRecipient;
                     }
+                    if (_NewProfile.name === "") {
+                        _NewProfile.name = recipientData.bankFirstName + " " + recipientData.bankLastName + `(${recipientData.bankAccountNum.substr(recipientData.bankAccountNum.length - 4)})`
+                    }
+                    _NewProfile.addressID = recipient ? recipient.id : 0;
+                    _NewProfile.withdrawAppID = _PaymentsInterface.objects.withdrawAppID; // PROFILE NEEDS WITHDRAWAPPID (APP that will be used to make transfer with, mostly "Generic" unless changed by user in advanced settings of wizard)
+                    if (!_NewProfile.withdrawAppID) {
+                        let genericWire = await this.createWyreUser();
+                        if (genericWire == undefined || !Array.isArray(genericWire) || (Array.isArray(genericWire) && !genericWire.length)) {
+                            // modal.modalType = "error";
+                            // modal.modalOpen = true
+                            // modal.modalTitle = "Missing permissions to create wire destination"
+                            // modal.modalText = "Please contact your account owner or customer support for further assistance."
+                            // modal.create();
+                            save = false;
+                        } else if (Array.isArray(genericWire) && genericWire.length == 1 && genericWire[0].id) {
+                            _NewProfile.withdrawAppID = genericWire[0].id;
+                            withdrawalApps.push(genericWire[0]);
+                        }
+                    }
+                } else { // BANK WITHDRAWAL
+                    if (!_PaymentsInterface.objects.withdrawAppID) save = false;
+                    _NewProfile.addressID = recipient ? recipient.id : 0;
+                    _NewProfile.withdrawAppID = _PaymentsInterface.objects.withdrawAppID;
                 }
             } else {
                 if (!_PaymentsInterface.ui.editProfile && _PaymentsInterface.recipient && _PaymentsInterface.recipient.data && Array.isArray(_PaymentsInterface.recipient.data.recipients)) {
@@ -1309,15 +1358,24 @@ export class Payments {
 
             
             if (save) {
+                let storeType = _NewProfile.type;
+                if (_NewProfile.type == 55) {
+                    _NewProfile.type = 5 // 55 used by UI only, server reads 5, (wire/withdrawal is very similar, only ui changes)
+                }
                 let response = await fetch.POSTJSON("saveProfile", { data: _NewProfile });
                 if (response.ok) {
                     res = await response.json();
                     multiUpdateStore.store = PaymentsInterface;
                     multiUpdateStore.set = [
                         { object: "profile.id", value: res.profile.id },
-                        { object: "profile.data", value: res.profile }
+                        { object: "profile.data", value: res.profile },
+                        { object: "objects.withdrawalApps", value: withdrawalApps }
                     ]
                     multiUpdateStore.update();
+                } else {
+                    if (storeType == 55) {
+                        _NewProfile.type = 55;
+                    }
                 }
                 }
         }
@@ -1354,18 +1412,33 @@ export class Payments {
     }
 
     wizardEditProfile = async (profile) => {
-
+        let profileSetRecipientUpdate = false;
         // WIRE TRANSFER
+        let withdrawalApps = [];
+        let genericWireID = null;
         if (profile.type == 5) {
             let genericWire = await this.createWyreUser();
-            if (genericWire == undefined) {
+            if (genericWire == undefined || !Array.isArray(genericWire) || (Array.isArray(genericWire) && !genericWire.length)) {
                 return false;
             }
-            let genericWireID = null;
-            if (genericWire && genericWire.id) {
-                genericWireID = genericWire.id;
+            if (genericWire && Array.isArray(genericWire) && genericWire.length == 1 && genericWire[0].id) {
+                withdrawalApps.push(genericWire[0]);
+                genericWireID = genericWire[0].id;
+            } else if (genericWire && Array.isArray(genericWire) && genericWire.length > 1) {
+                withdrawalApps = genericWire;
             }
-            await this.wizardGetApps(genericWireID);
+
+            let _PaymentsInterface = get(PaymentsInterface);
+            let rInfo = _PaymentsInterface.recipient.data.recipients[0];
+            if (!rInfo.bankAccountNum || !rInfo.bankCountry || !rInfo.address1 || !rInfo.ein || !rInfo.emailAddress || !rInfo.country || !rInfo.company || !rInfo.zip || !rInfo.phone) { // MISSING RECIPIENT DAT
+                profileSetRecipientUpdate = true;
+                let _NewRecipient = get(NewRecipient);
+                _NewRecipient = isSafe(() => _PaymentsInterface.recipient.data.recipients[0]) ? _PaymentsInterface.recipient.data.recipients[0] : _NewRecipient;
+                updateStore.store = NewRecipient;
+                updateStore.value = _NewRecipient;
+                await updateStore.update();
+            }
+
         }
 
         multiUpdateStore.store = NewProfile;
@@ -1377,7 +1450,9 @@ export class Payments {
         multiUpdateStore.store = PaymentsInterface;
         multiUpdateStore.set = [
             { object: "ui.editProfile", value: true },
-            { object: "objects.withdrawAppID", value: profile.withdrawAppID}
+            { object: "ui.profileSetRecipientUpdate", value: profileSetRecipientUpdate },
+            { object: "objects.withdrawAppID", value: profile.withdrawAppID ? profile.withdrawAppID : genericWireID },
+            { object: "objects.withdrawalApps", value: withdrawalApps}
         ];
         multiUpdateStore.update();
         
@@ -1518,34 +1593,98 @@ export class Payments {
         return res
     }
 
-    initCreateNewDestination = async () => {
-        const _NewProfile = get(NewProfile);
-        const _Recipient = get(PaymentsInterface);
 
 
+    initCreateNewDestination = async (type?) => {
+        const _newProfileMethod = clone(newProfileMethod)
+        let _NewProfile = get(NewProfile)
+        const _PaymentsInterface = get(PaymentsInterface);
+        let _NewRecipient:any = get(NewRecipient);
+        let profileSetRecipientUpdate = false;
+
+        let withdrawalApps = []
+        
+        let saveType;
+        if (type) {
+            saveType = type;
+        } else {
+            saveType = _NewProfile.type;
+        }
+        _NewProfile = _newProfileMethod
+        _NewProfile.type = saveType;
+
+        let proceed = true;
         // WIRE TRANSFER
-        if (_NewProfile.type == 5) { 
+        if (_NewProfile.type == 5) {
+            // FILL OUT NEWRECIPIENT WITH STORED RECIPIENT DATA
+            _NewRecipient = isSafe(() => _PaymentsInterface.recipient.data.recipients[0]) ? _PaymentsInterface.recipient.data.recipients[0] : _NewRecipient;
+            if (_PaymentsInterface.recipient.data && !_PaymentsInterface.recipient.data.aggreementTrigger) {
+                let recipientSettings = await this.recipientGetSettings();
+                _PaymentsInterface.recipient.data = { ..._PaymentsInterface.recipient.data, ...recipientSettings }
+            }
+            await recurringModals.noRecipientsPermissions();
+            if (!_NewRecipient || (_NewRecipient && (!_NewRecipient.bankAccountNum || !_NewRecipient.bankCountry || !_NewRecipient.address1 || !_NewRecipient.ein || !_NewRecipient.emailAddress || !_NewRecipient.country || !_NewRecipient.company || !_NewRecipient.zip || !_NewRecipient.phone))) {
+                if (permissions["Recipients"]) {
+                    profileSetRecipientUpdate = true;
+                } else {
+                    await recurringModals.noRecipientsPermissions();
+                }
+            
+            }
+            // update NewRecipient right away to avoid recipient inputs data bad bind (bind early)
+            updateStore.store = NewRecipient;
+            updateStore.value = _NewRecipient;
+            await updateStore.update();
 
-            await this.wizardGetApps();
+            let genericWire = await this.createWyreUser();
+            if (genericWire == undefined || !Array.isArray(genericWire) || (Array.isArray(genericWire) && !genericWire.length)) {
+                // modal.modalType = "error";
+                // modal.modalOpen = true
+                // modal.modalTitle = "Missing permissions to create bank withdrawal destination"
+                // modal.modalText = "Please contact your account owner or customer support for further assistance."
+                // modal.create();
+                proceed = false;
+            } else if (Array.isArray(genericWire) && genericWire.length == 1 && genericWire[0].id) {
+                withdrawalApps.push(genericWire[0])
+            } else if (Array.isArray(genericWire) && genericWire.length > 1) {
+                withdrawalApps = genericWire;
+            }
 
-            if (isSafe(() => _Recipient.recipient.data.recipients[0])) {
-                let fn = _Recipient.recipient.data.recipients[0].bankFirstName;
-                let ln = _Recipient.recipient.data.recipients[0].bankLastName;
+            if (isSafe(() => _PaymentsInterface.recipient.data.recipients[0])) {
+                let fn = _PaymentsInterface.recipient.data.recipients[0].bankFirstName;
+                let ln = _PaymentsInterface.recipient.data.recipients[0].bankLastName;
                 if (!_NewProfile.name && fn) {
                     _NewProfile.name = fn + " " + ln;
                 }
             }
+        } else if (_NewProfile.type == 55) {
+            debugger
+            let apps = await this.wizardGetApps(); // also saves objects.withdrawalApps
+            if (!apps || !apps.bankWithdrawalApps || (apps.bankWithdrawalApps && !apps.bankWithdrawalApps.length)) {
+                modal.modalType = "error";
+                modal.modalOpen = true
+                modal.modalTitle = "Missing Withdrawal API or Permissions"
+                modal.modalText = "Please contact your account owner or customer support for further assistance."
+                modal.create();
+                proceed = false;
+            }
         }
 
-        updateStore.store = NewProfile;
-        updateStore.value = _NewProfile;
-        updateStore.update();
-
-        multiUpdateStore.store = PaymentsInterface;
-        multiUpdateStore.set = [
-            {object: "ui.newProfileAdvanced", value: false}
-        ];
-        multiUpdateStore.update();
+        if (proceed) {
+            updateStore.store = NewProfile;
+            updateStore.value = _NewProfile;
+            await updateStore.update();
+    
+            multiUpdateStore.store = PaymentsInterface;
+            multiUpdateStore.set = [
+                { object: "ui.newProfileAdvanced", value: false },
+                {object: "ui.profileSetRecipientUpdate", value:profileSetRecipientUpdate},
+                _NewProfile.type == 5 ? {object: "objects.withdrawalApps", value:withdrawalApps} : null
+            ];
+            multiUpdateStore.update();
+        } else {
+            await this.initCreateNewDestination(1);
+        }
 
     }
 
@@ -1611,4 +1750,6 @@ export class Payments {
         updateStore.update();
 
     }
+
+    
 }

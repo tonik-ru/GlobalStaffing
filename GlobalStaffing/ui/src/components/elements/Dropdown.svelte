@@ -173,10 +173,14 @@
 
 		if (!placesData) {
 			placesData = { address: {} };
-			placesData.address.address1 = '';
-			placesData.address.postcode = '';
-			placesData.address.state = '';
-			placesData.address.city = '';
+			placesData.address.address1 = address_input && address_input.value ? address_input.value : '';
+			placesData.address.postcode = postcodeInputID && postcodeInputID.value ? postcodeInputID.value : '';
+			if (stateSelectID && stateSelectID.getAttribute('data-selected')) {
+				placesData.address.state = stateSelectID.getAttribute('data-selected');
+			} else {
+				placesData.address.state = '';
+			}
+			placesData.address.city = cityInputID && cityInputID.value ? cityInputID.value : '';
 		}
 
 		let change = new Event('input');
@@ -228,6 +232,9 @@
 	};
 
 	$: {
+		// if (items.length && items[0][itemValueKey] == 'USDC') {
+		// 	debugger;
+		// }
 		if (
 			(items && items.length == 0 && accounts && accounts.length > 0) ||
 			(items && items.length > 0 && accounts && accounts.length > 0 && (items.length != accounts.length || !arraysEqual(accounts, items)))
@@ -288,6 +295,15 @@
 			process = true;
 			ddReset = true;
 		}
+
+		// SELECTED VALUE UPDATE AUTOMATICALLY - IF BLANK - RESELECT FIRST WHEN POSSIBLE
+		if (!interacted && !selectedValue && !placeholder && !forceDefault.length && prevItems.length == items.length && items.length) {
+			console.log('dd new update logic, monitor');
+			selectedValue = items[0][itemValueKey];
+			process = true;
+			ddReset = true;
+		}
+
 		if (process && ref && iteration < 1000) {
 			if (selectedValue !== undefined) {
 				currentValue = selectedValue;
@@ -514,6 +530,12 @@
 				selectedValueArray = [];
 				prevValueArray = [];
 			}
+
+			// if (!selectedItem && !selectedValue && !placeholder && !forceDefault.length && items.length && preselectItem == 0) {
+			// 	console.log('dd weird case');
+			// 	selectedValue = items[0][itemValueKey];
+			// }
+
 			/* Save previous items to compare if different to reset selected value */
 			prevItems = items;
 			interacted = false;
