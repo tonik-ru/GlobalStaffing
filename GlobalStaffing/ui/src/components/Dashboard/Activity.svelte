@@ -8,13 +8,14 @@
 	import PendingTransaction from './PendingTransaction.svelte';
 	import RecentTransaction from './RecentTransaction.svelte';
 	import { getAccounts } from '../Dashboard/services';
-	import { onMount } from 'svelte';
+	import { onDestroy, onMount } from 'svelte';
 
 	const core = new Transactions();
 	let data = new Data();
 	let miningComponent;
 	let isMounted = false;
 
+	let refreshInterval;
 	onMount(async () => {
 		if (!$accountsIncludingSub.length) {
 			$accountsIncludingSub = await getAccounts(false, false, true);
@@ -27,12 +28,17 @@
 
 		await core.dashboardRecentTransactions();
 
+		clearInterval(refreshInterval);
+		refreshInterval = window.setInterval(async function () {
+			await core.dashboardRecentTransactions();
+		}, 1000 * 60);
+
 		isMounted = true;
 	});
 
-	$: if ($balanceChange) {
-		core.dashboardRecentTransactions();
-	}
+	onDestroy(() => {
+		clearInterval(refreshInterval);
+	});
 
 	let showMoreTransactions = false;
 	const openTransactions = async () => {
