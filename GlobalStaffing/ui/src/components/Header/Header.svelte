@@ -188,12 +188,12 @@
 													{#if $menus['Transfer Funds']}
 														<span class="link" on:click={() => handleWizardOpen(0)}>Transfer</span>
 													{/if}
-													{#if $menus['Send Wire Transfer']}
+													<!-- {#if $menus['Send Wire Transfer']}
 														<span class="link" on:click={() => handleWizardOpen(1)}>Bank Wire Transfer</span>
 													{/if}
 													{#if $menus['Withdraw To Bank']}
 														<span class="link" on:click={() => handleWizardOpen(1)}>Bank Withdrawal</span>
-													{/if}
+													{/if} -->
 													{#if $menus['Invoices']}
 														<a href={$menus['Invoices']}>Invoices</a>
 													{/if}

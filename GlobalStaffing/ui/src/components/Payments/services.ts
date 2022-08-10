@@ -405,7 +405,13 @@ export class Payments {
 
 
                     } else if (activeStep == 2) {
-                        _PaymentsInterface.transactionInput.direction = 2; // force default to "receiving amount" in Pay someone case
+                        let _NewProfile = get(NewProfile);
+
+                        if (_NewProfile.type == 1) {
+                            _PaymentsInterface.transactionInput.direction = 1; // cryto wallet transactions to sending direction
+                        } else {
+                            _PaymentsInterface.transactionInput.direction = 2; // force default to "receiving amount" in Pay someone case
+                        }
 
                         if (_PaymentsInterface.ui.ignoreRecipient) {
                             // QUICK PAY, SELECTES/CREATES GENERIC RECIPIENT AND PROFILE(s)
@@ -450,8 +456,7 @@ export class Payments {
                             } else if (_PaymentsInterface.ui.newProfile && !_PaymentsInterface.ui.editRecipientBank && !this.useExistingAccount) { // ADD NEW DESTINATION
                                 
                                 let allowSaveProfile = true;
-                                let _NewProfile = get(NewProfile);
-
+                                
                                 if (_NewProfile.type == 5) { // WIRE TRANSFER PROFILE 
                                     if (_PaymentsInterface.ui.profileSetRecipientUpdate) { //RECIPIENT DOESN'T HAVE BANK INFO YET - UPDATE BANKING + CREATE PROFILE
                                         let _NewRecipient = get(NewRecipient);
