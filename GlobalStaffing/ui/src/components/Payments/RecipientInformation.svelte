@@ -48,6 +48,12 @@
 					<h6 class="mb-0 mt-3 p0">Recipient's information</h6>
 				</div>
 			{/if}
+
+			{#if !PaymentsInterface.ui.editRecipientBank}
+				<span class="fs90 text-muted"
+					><span class="t-6">Tip:</span> wallet to wallet payments require only recipient's name/tag, other information is optional and only required when transferring to bank accounts/withdrawals.</span>
+			{/if}
+
 			<div class="col-12">
 				<Input
 					label="Recipient's Name{PaymentsInterface.ui.newRecipientBank || profileEditStep ? ' *' : ''}"

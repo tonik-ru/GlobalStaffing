@@ -33,10 +33,11 @@
 						bind:selectedValue={$PaymentsInterface.transactionInput.fromAccountID} />
 				</div>
 				<div class="col-12">
-					<span class="d-flex flex-row gap-2 mb-1 align-items-center">
+					<span class="d-flex flex-row gap-2 align-items-center">
 						<Label text="Who are you paying?" className="m0 p0" />
-						<Tip title="Recipients" tooltip="Enter a new recipient's name or select existing from the list" />
+						<Tip title="Recipients" tooltip="Give a name/tag to your recipient's destination (wallet, bank etc.) in order to find transactions easier." />
 					</span>
+					<span class="db fs80 text-muted lh-1 mb-2">Enter a new recipient's name or select existing from the list</span>
 					<div class="d-flex flex-row gap-1">
 						<Input
 							className="flex-1"
@@ -75,7 +76,7 @@
 				</div>
 				<div class="col-12">
 					<ToggleSwitch
-						label="Skip Recipient"
+						label="Skip Recipient (Quick Pay)"
 						subText="Fast one-time crypto payments "
 						bind:checked={$PaymentsInterface.ui.ignoreRecipient}
 						on:change={() => {
@@ -173,7 +174,7 @@
 											<span class="db fs85 lh-sm">BIC/Swift: {$PaymentsInterface.recipient.data.recipients[0].bankSwiftBic}</span>
 											<span class="db fs85 lh-sm">Currency: {$PaymentsInterface.recipient.data.recipients[0].bankCurrency}</span>
 											<span class="db fs85 lh-sm">Country: {$PaymentsInterface.recipient.data.recipients[0].bankCountry}</span>
-											{#if menus['Recipients']}
+											{#if $menus['Recipients']}
 												<Link
 													text="Edit Bank Information"
 													className="mt-2 dib"

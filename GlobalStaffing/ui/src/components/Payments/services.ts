@@ -609,6 +609,7 @@ export class Payments {
                 }
                 case 1: {
                     if (activeStep == 1) {
+
                     } else if (activeStep == 2) {
                         _PaymentsInterface.ui.dynamicWalletAddress = "";
                         _PaymentsInterface.ui.profileSetRecipientUpdate = false;
@@ -643,6 +644,9 @@ export class Payments {
                             _PaymentsInterface.ui.wizardSubtitle = "";
                             await this.resetNewProfile();
                             // await this.recipientsGet();
+                            if (!_PaymentsInterface.recipient.id || _PaymentsInterface.recipient.id < 1) {
+                                _PaymentsInterface.recipient.name = ""
+                            }
                             await this.resetNewRecipient();
                             if (_PaymentsInterface.ui.newProfile && !_PaymentsInterface.ui.ignoreRecipient) { // GOES BACK TO PROFILE SELECT // if new profile screen
                                 if (!_PaymentsInterface.ui.ignoreRecipient && isSafe(()=>_PaymentsInterface.recipient.data.recipients[0].profiles.length)) {

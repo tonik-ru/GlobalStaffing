@@ -65,14 +65,16 @@
 	export let footClass: string = '';
 	export let icon = undefined;
 	export let iconSize: string | number = 'lg';
+
+	export let topMargin = 0;
 	/* End element options */
 
 	export let ref = null; /** Obtain a reference to the button HTML element */
 	export let open = false;
 	// export let data = [];
 
-	export let hideContent = undefined;
-	export let hideSubTitle = undefined;
+	export let hideContent = false;
+	export let hideSubTitle = false;
 	export let centerAlign = true;
 
 	export let caller = undefined;
@@ -307,18 +309,18 @@
 		return fullSize ? fly(node, { y: 100, duration: 500, easing: expoOut, opacity: 1 }) : scale(node, { start: 0.7, duration: 300, easing: expoOut });
 	};
 
-	let bbHeaderHeight = 0,
-		bbHeader = document.getElementById('bbHeader');
-	if (bbHeader) {
-		bbHeaderHeight = bbHeader.offsetHeight;
-	}
+	// let bbHeaderHeight = 0,
+	// 	bbHeader = document.getElementById('bbHeader');
+	// if (bbHeader) {
+	// 	bbHeaderHeight = bbHeader.offsetHeight;
+	// }
 </script>
 
 {#if open}
 	<div {id} class="bbModal {fullSize ? 'full' : ''} kind-{kind}" bind:this={ref} data-count={modals} data-caller={caller || undefined}>
 		<div class="OBBG {fullSize ? 'full' : ''} {look == 'crystal' ? 'bg-blur' : ''}" in:fade={{ duration: 150, easing: quartInOut }} />
 		{#if allowTopClose && fullSize && $device.desktop}
-			<div class="OBClose c-p" style:top={bbHeaderHeight + 10 + 'px'} on:click={() => close(true)}>
+			<div class="OBClose c-p" style:top={topMargin ? topMargin + 'px' : undefined} on:click={() => close(true)}>
 				<SvgIcon icon="close.svg" size={21} /><span class="text-center db lh-1 my-2 text-muted t-6">esc</span>
 			</div>
 		{/if}
@@ -337,7 +339,7 @@
 			class:scrolling={modalHeight > windowHeight || obContentHeight > windowHeight}
 			style="width:100%; max-width:{width}px;
             {!fullSize && (modalWidth < windowWidth || windowWidth > 767) ? 'left:calc(50% - ' + modalWidth / 2 + 'px)' : 'left:0'};
-            {!fullSize ? (modalHeight < windowHeight ? 'top:calc(50% - ' + modalHeight / 2 + 'px)' : 'top:' + setTopPosition + 'px;') : 'top:' + (bbHeaderHeight - 35) + 'px'};">
+            {!fullSize ? (modalHeight < windowHeight ? 'top:calc(50% - ' + modalHeight / 2 + 'px)' : 'top:' + setTopPosition + 'px;') : topMargin ? 'top:' + topMargin + 'px' : 'top:0px;'};">
 			<div
 				in:animate
 				class="OBox d-flex {$device.desktop ? 'flex-row flex-wrap flex-dc' : 'flex-column'} {!fullSize ? 'b-r shadow_l' : ''} msn {look == 'crystal' && $device.desktop
@@ -375,7 +377,7 @@
 					<div
 						class="OBContent df w100 {contentClass}"
 						class:flex-jc={widget}
-						class:my-4={fullSize && !hideSubTitle}
+						class:my-4={fullSize && !hideSubTitle && (title || $$slots.subtitle)}
 						class:pt0={(title || icon) && !fullSize}
 						class:bg-white={look == 'crystal'}
 						bind:offsetHeight={obContentHeight}>
@@ -565,6 +567,9 @@
 		z-index: 20;
 		padding: 10px;
 	}
+	.bbModal.full .OBClose {
+		top: 10px;
+	}
 
 	.full .OBClose {
 		position: fixed;
@@ -605,10 +610,12 @@
 			width: 100%;
 			height: 50px;
 		} */
-		/* .OBoxWrapper.full .OBContent,
+
+		/* NEED THIS FOR MOBILE FULL SCREEN MODAL, DON'T REMOVE! */
+		.OBoxWrapper.full .OBContent,
 		.OBoxWrapper.hideOBContent {
 			padding-bottom: 100px !important;
-		} */
+		}
 		.OBoxWrapper.full .OBFoot {
 			position: fixed;
 			bottom: 0;
