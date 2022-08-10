@@ -82,7 +82,6 @@
 
 	$: if (uniqueID && uniqueIDMount == uniqueID && $modalHandler.modalOpen && !beforeMount) {
 		importModule($modalHandler.modalType);
-
 		// if (!beforeMount && $modalHandler.modalOpen) {
 		// 	$modalHandler.modalOpen = false;
 		// }
@@ -135,23 +134,25 @@
 
 <!-- MODAL CREATE VERSION -->
 {#if component && $modalHandler.modalOpen && uniqueID && uniqueIDMount == uniqueID}
-	<svelte:component
-		this={component}
-		bind:open={$modalHandler.modalOpen}
-		{...$$restProps}
-		data={$modalHandler.modalData ? $modalHandler.modalData : undefined}
-		title={$modalHandler.modalTitle ? $modalHandler.modalTitle : undefined}
-		text={$modalHandler.modalText ? $modalHandler.modalText : undefined}
-		html={$modalHandler.modalHTML ? $modalHandler.modalHTML : undefined}
-		actionText={$modalHandler.modalActionText ? $modalHandler.modalActionText : undefined}
-		caller="mh-c"
-		keepOpen={!$modalHandler.modalCloseOnSubmit}
-		kind={propKind || undefined}
-		{...$modalHandler.modalProps}
-		on:close={$modalHandler.modalOnClose ? $modalHandler.modalOnClose : undefined}
-		on:close={() => handleClose('close')}
-		on:submit={$modalHandler.modalOnSubmit ? $modalHandler.modalOnSubmit : undefined}
-		on:submit={() => handleSubmit(!$modalHandler.modalCloseOnSubmit)}
-		on:clickclose={() => handleClose('clickclose')}
-		on:close={() => dispatch('close')} />
+	{#key $modalHandler.modalVersion}
+		<svelte:component
+			this={component}
+			bind:open={$modalHandler.modalOpen}
+			{...$$restProps}
+			data={$modalHandler.modalData ? $modalHandler.modalData : undefined}
+			title={$modalHandler.modalTitle ? $modalHandler.modalTitle : undefined}
+			text={$modalHandler.modalText ? $modalHandler.modalText : undefined}
+			html={$modalHandler.modalHTML ? $modalHandler.modalHTML : undefined}
+			actionText={$modalHandler.modalActionText ? $modalHandler.modalActionText : undefined}
+			caller="mh-c"
+			keepOpen={!$modalHandler.modalCloseOnSubmit}
+			kind={propKind || undefined}
+			{...$modalHandler.modalProps}
+			on:close={$modalHandler.modalOnClose ? $modalHandler.modalOnClose : undefined}
+			on:close={() => handleClose('close')}
+			on:submit={$modalHandler.modalOnSubmit ? $modalHandler.modalOnSubmit : undefined}
+			on:submit={() => handleSubmit(!$modalHandler.modalCloseOnSubmit)}
+			on:clickclose={() => handleClose('clickclose')}
+			on:close={() => dispatch('close')} />
+	{/key}
 {/if}
