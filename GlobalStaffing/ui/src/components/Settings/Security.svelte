@@ -7,8 +7,17 @@
 	import History from './Security/History.svelte';
 	import Approval from './Approvals.svelte';
 	import { accountInformation } from '../../services/utilities/stores';
+	import { onMount } from 'svelte';
 
 	export let activeComponent = 'Access';
+
+	let tabs = ['Access', 'Verification', 'Devices', 'Activity', 'Approval'];
+
+	onMount(() => {
+		if (!tabs.includes(activeComponent)) {
+			activeComponent = 'Access';
+		}
+	});
 </script>
 
 <div class="bg-white shadow-ticket msn">

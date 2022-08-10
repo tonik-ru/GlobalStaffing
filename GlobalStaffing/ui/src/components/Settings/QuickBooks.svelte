@@ -13,7 +13,8 @@
 
 	export let activeComponent = 'Billing';
 
-	let addCategoryModal = false,
+	let tabs = ['Billing', 'QuickBooks'],
+		addCategoryModal = false,
 		categoryName = '',
 		countries,
 		states;
@@ -26,6 +27,9 @@
 		}
 		countries = await getCountries();
 
+		if (!tabs.includes(activeComponent)) {
+			activeComponent = 'Billing';
+		}
 		isMounted = true;
 	});
 

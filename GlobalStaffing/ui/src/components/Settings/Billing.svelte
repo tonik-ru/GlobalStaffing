@@ -13,13 +13,20 @@
 
 	export let activeComponent: any = 'History';
 
-	let amount, df, de;
+	let tabs = ['History', 'Details'],
+		amount,
+		df,
+		de;
 
 	$: !$SettingsInterface.modal.open ? (amount = null) : '';
 
 	onMount(async () => {
 		await getSessionSettings({ escrow: true });
 		await coreSettings.getTransactionFees();
+
+		if (!tabs.includes(activeComponent)) {
+			activeComponent = 'History';
+		}
 	});
 
 	const downloadHistory = async () => {

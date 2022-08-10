@@ -32,7 +32,7 @@
 
 		let param = _URLParams.getParam('st');
 		if (param) {
-			if (['access', 'verification', 'devices', 'activity', 'approval', 'history', 'details', 'billing', 'quickbooks', 'activity', 'settings', 'fee settings'].includes(param.toLowerCase())) {
+			if (['access', 'verification', 'devices', 'activity', 'approval', 'history', 'details', 'billing', 'quickbooks', 'activity', 'settings', 'feesettings'].includes(param.toLowerCase())) {
 				tab = param;
 			} else {
 				tab = 'Access';

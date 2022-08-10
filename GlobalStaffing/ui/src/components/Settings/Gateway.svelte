@@ -8,10 +8,13 @@
 
 	const coreSettings = new Billing();
 	export let activeComponent: any = 'Activity';
-
+	$: console.log(activeComponent);
+	let tabs = ['Activity', 'Settings', 'FeeSettings'];
 	onMount(async () => {
 		await coreSettings.getMerchantSettings();
-		// console.log($SettingsInterface.data.gateway);
+		if (!tabs.includes(activeComponent)) {
+			activeComponent = 'Activity';
+		}
 	});
 </script>
 
@@ -23,7 +26,7 @@
 		tabs={[
 			{ name: 'Activity', title: 'Activity' },
 			{ name: 'Settings', title: 'Settings' },
-			{ name: 'Fee Settings', title: 'FeeSettings' },
+			{ name: 'FeeSettings', title: 'Fee Settings' },
 		]}
 		on:select
 		bind:activeComponent />
@@ -37,7 +40,7 @@
 			<GatewaySettings />
 		{/if}
 
-		{#if activeComponent == 'Fee Settings'}
+		{#if activeComponent == 'FeeSettings'}
 			<GatewayFeeSettings />
 		{/if}
 	</div>
