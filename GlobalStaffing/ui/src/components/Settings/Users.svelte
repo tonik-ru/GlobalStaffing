@@ -6,6 +6,7 @@
 	import PasswordChangeModal from './UserModals/PasswordChangeModal.svelte';
 	import { UserSettings, SettingsInterface } from './services';
 	import { FormatString } from '../../services/utilities/format';
+	import { device } from '../../services/utilities/general';
 	import { accountInformation } from '../../services/utilities/stores';
 	import AuthCheckModal from '../modals/AuthCheck.svelte';
 
@@ -55,6 +56,7 @@
 		noApiSorting
 		mobileColumnsIndex="0,1,2"
 		sortableColumnsIndex="0,1,2"
+		allowHorizontalScroll
 		dynamicHeaders={[
 			{ text: 'Username' },
 			{ text: 'First Name' },

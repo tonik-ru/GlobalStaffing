@@ -669,7 +669,7 @@
 		</div>
 	{/if}
 	<div class={allowHorizontalScroll ? `${$device.tablet || $device.mobile ? 'overflow-s' : 'overflow-x-h'}` : ''} bind:this={refInner} on:touchmove={handleTouch}>
-		<div class="dataGrid {componentClass}" bind:this={gridRows} class:flex class:layout_columns={col} style="position: relative;">
+		<div class="dataGrid {componentClass}" bind:this={gridRows} class:flex class:layout_columns={col} style:position="relative">
 			{#if dynamicHeaders.length}
 				<div
 					id="gridHeader{id}"
@@ -725,8 +725,8 @@
 	</div>
 
 	{#if allowHorizontalScroll && $device.desktop}
-		<div bind:this={refScoller} class="scrollable-content" class:floatScroll on:scroll={() => handleScroll()} style="width: {scrollParentWidth}px;">
-			<div class="dib height-1" style="width: {scrollDivWidth}px;" />
+		<div bind:this={refScoller} class="scrollable-content" class:floatScroll on:scroll={() => handleScroll()} style:width={scrollParentWidth + 'px'}>
+			<div class="dib height-1" style:width={scrollDivWidth + 'px'} />
 		</div>
 	{/if}
 </div>
