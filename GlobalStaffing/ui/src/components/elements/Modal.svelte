@@ -306,13 +306,21 @@
 	const animate = (node, args) => {
 		return fullSize ? fly(node, { y: 100, duration: 500, easing: expoOut, opacity: 1 }) : scale(node, { start: 0.7, duration: 300, easing: expoOut });
 	};
+
+	let bbHeaderHeight = 0,
+		bbHeader = document.getElementById('bbHeader');
+	if (bbHeader) {
+		bbHeaderHeight = bbHeader.offsetHeight;
+	}
 </script>
 
 {#if open}
 	<div {id} class="bbModal {fullSize ? 'full' : ''} kind-{kind}" bind:this={ref} data-count={modals} data-caller={caller || undefined}>
 		<div class="OBBG {fullSize ? 'full' : ''} {look == 'crystal' ? 'bg-blur' : ''}" in:fade={{ duration: 150, easing: quartInOut }} />
 		{#if allowTopClose && fullSize && $device.desktop}
-			<div class="OBClose c-p" on:click={() => close(true)}><SvgIcon icon="close.svg" size={21} /><span class="text-center db lh-1 my-2 text-muted t-6">esc</span></div>
+			<div class="OBClose c-p" style:top={bbHeaderHeight - 20 + 'px'} on:click={() => close(true)}>
+				<SvgIcon icon="close.svg" size={21} /><span class="text-center db lh-1 my-2 text-muted t-6">esc</span>
+			</div>
 		{/if}
 		<div
 			in:fade={{ duration: 100 }}
@@ -329,7 +337,7 @@
 			class:scrolling={modalHeight > windowHeight || obContentHeight > windowHeight}
 			style="width:100%; max-width:{width}px;
             {!fullSize && (modalWidth < windowWidth || windowWidth > 767) ? 'left:calc(50% - ' + modalWidth / 2 + 'px)' : 'left:0'};
-            {!fullSize ? (modalHeight < windowHeight ? 'top:calc(50% - ' + modalHeight / 2 + 'px)' : 'top:' + setTopPosition + 'px;') : 'top:0px'};">
+            {!fullSize ? (modalHeight < windowHeight ? 'top:calc(50% - ' + modalHeight / 2 + 'px)' : 'top:' + setTopPosition + 'px;') : 'top:' + (bbHeaderHeight - 35) + 'px'};">
 			<div
 				in:animate
 				class="OBox d-flex {$device.desktop ? 'flex-row flex-wrap flex-dc' : 'flex-column'} {!fullSize ? 'b-r shadow_l' : ''} msn {look == 'crystal' && $device.desktop

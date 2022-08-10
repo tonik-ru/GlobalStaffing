@@ -24,8 +24,6 @@
 		storage = new Storage();
 
 	let activeComponent: any = '',
-		subDesktopActiveComponent = '',
-		subNonDesktopActiveComponent = '',
 		mounted = false;
 
 	onMount(async () => {
