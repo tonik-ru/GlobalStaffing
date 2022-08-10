@@ -318,7 +318,7 @@
 	<div {id} class="bbModal {fullSize ? 'full' : ''} kind-{kind}" bind:this={ref} data-count={modals} data-caller={caller || undefined}>
 		<div class="OBBG {fullSize ? 'full' : ''} {look == 'crystal' ? 'bg-blur' : ''}" in:fade={{ duration: 150, easing: quartInOut }} />
 		{#if allowTopClose && fullSize && $device.desktop}
-			<div class="OBClose c-p" style:top={bbHeaderHeight - 20 + 'px'} on:click={() => close(true)}>
+			<div class="OBClose c-p" style:top={bbHeaderHeight + 10 + 'px'} on:click={() => close(true)}>
 				<SvgIcon icon="close.svg" size={21} /><span class="text-center db lh-1 my-2 text-muted t-6">esc</span>
 			</div>
 		{/if}
@@ -560,10 +560,10 @@
 
 	.OBClose {
 		position: absolute;
-		right: 15px;
+		right: 30px;
 		top: 0px;
 		z-index: 20;
-		padding: 25px;
+		padding: 10px;
 	}
 
 	.full .OBClose {
