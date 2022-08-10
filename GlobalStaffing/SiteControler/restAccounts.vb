@@ -801,7 +801,7 @@ Public Class restAccounts
 
                         SessionBasket.Profiles = Nothing
                         SessionBasket.DepositSchedule = Nothing
-                        SessionBasket.Apps(ActiveCustomer.ID) = Nothing
+                        SessionBasket.Apps = Nothing
                     Else
                         appID = rows(0)("id")
                     End If
@@ -817,7 +817,7 @@ Public Class restAccounts
 
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        Dim app = New App(SessionBasket.Apps.Select("id = " & appID)(0))
+        'Dim app = New App(SessionBasket.Apps.Select("id = " & appID)(0))
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(SessionBasket.Apps.Select("exchangeID in (3) and isnull(bankName,'') = ''").Select(Function(x) New App(x)).ToList), Encoding.UTF8, "application/json")
         Return res
     End Function
