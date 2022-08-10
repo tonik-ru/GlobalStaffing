@@ -31,7 +31,9 @@ export class ModalInsert extends ModalInterface {
             modalTitle: this.modalTitle ? this.modalTitle : undefined,
             modalText: this.modalText ? this.modalText : undefined,
             modalHTML: this.modalHTML ? this.modalHTML : undefined,
-            modalActionText: this.modalActionText ? this.modalActionText : undefined,
+        }
+        if (this.modalActionText) {
+            this._modalObj.modalActionText = this.modalActionText
         }
         return this._modalObj;
     }
@@ -59,10 +61,12 @@ export class ModalCreate extends ModalInterface {
             modalTitle: this.modalTitle ? this.modalTitle : undefined,
             modalText: this.modalText ? this.modalText : undefined,
             modalHTML: this.modalHTML ? this.modalHTML : undefined,
-            modalActionText: this.modalActionText ? this.modalActionText : undefined,
             modalOnClose: this.modalOnClose ? this.modalOnClose : undefined,
             modalOnSubmit: this.modalOnSubmit ? this.modalOnSubmit : undefined,
             modalCloseOnSubmit: this.modalCloseOnSubmit ? this.modalCloseOnSubmit : false
+        }
+        if (this.modalActionText) {
+            this._modalObj.modalActionText = this.modalActionText
         }
         modalHandler.update(value => value = this._modalObj);
         

@@ -190,7 +190,14 @@
 									{/if}
 								{:else if $NewProfile.type == 55}
 									<div class="col-12">
-										<Dropdown allowInitialRun label="Sending Coin *" items={[{ text: 'USDC', value: 'USDC' }]} bind:selectedValue={$NewProfile.toCoinCode} />
+										<Dropdown
+											allowInitialRun
+											label="Sending Coin *"
+											items={[
+												{ text: 'USDC', value: 'USDC' },
+												{ text: 'EUR', value: 'EUR' },
+											]}
+											bind:selectedValue={$NewProfile.toCoinCode} />
 									</div>
 									<div class="col-12">
 										<Input label="Destination Name *" bind:value={$NewProfile.name} />
@@ -388,7 +395,7 @@
 						{/if}
 						{#if !$PaymentsInterface.ui.newProfile && !$PaymentsInterface.ui.editProfile && !$PaymentsInterface.ui.enterDynamicWalletAddress}
 							<Button
-								text={$PaymentsInterface.ui.newProfile ? 'Select Existing Destintation' : 'Change Destination'}
+								text={$PaymentsInterface.ui.newProfile ? 'Select Existing Destintation' : 'Add Another Destination'}
 								kind="default"
 								icon={$PaymentsInterface.ui.newProfile ? 'arrow-left' : 'add-plus'}
 								iconSize={20}

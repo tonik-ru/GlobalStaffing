@@ -91,6 +91,12 @@
 
 	modals += 1;
 
+	$: if (actionText || !actionText) {
+		if (!actionText) {
+			actionText = message ? 'Close' : kind.toLowerCase() == 'warning' ? 'Confirm' : 'Save';
+		}
+	}
+
 	let closeRan = false;
 	const close = async (click = false) => {
 		closeRan = true;
@@ -117,7 +123,6 @@
 			mounted = true;
 		}, 500);
 		setSize();
-
 		document.addEventListener('click', documentClick, true);
 		if (ref != null) {
 			document.body.insertAdjacentElement('beforeend', ref);

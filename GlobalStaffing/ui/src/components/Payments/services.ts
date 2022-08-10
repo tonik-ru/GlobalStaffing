@@ -1658,7 +1658,6 @@ export class Payments {
                 }
             }
         } else if (_NewProfile.type == 55) {
-            debugger
             let apps = await this.wizardGetApps(); // also saves objects.withdrawalApps
             if (!apps || !apps.bankWithdrawalApps || (apps.bankWithdrawalApps && !apps.bankWithdrawalApps.length)) {
                 modal.modalType = "error";
