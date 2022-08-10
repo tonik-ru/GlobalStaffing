@@ -222,7 +222,7 @@ export default [
 	// ...(production
 	// 	? [
 	// 			{
-	// 				input: 'src/sprites.ts',
+	// 				input: 'src/sprites.js',
 	// 				output: {
 	// 					file: 'public/build/sprites.js',
 	// 				},
