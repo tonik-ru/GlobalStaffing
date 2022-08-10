@@ -502,6 +502,16 @@ export class Payments {
                                         selectedProfile = undefined
                                     }
                                 }
+
+                                if (!selectedProfile) {
+                                    // PROFILE NOT CLICKED, BUT !ONLY ONE! SO SYSTEM WILL AUTO SELECT PROFILE AND PROCEED
+                                    let recipientProfiles = _PaymentsInterface.recipient.data.recipients[0].profiles;
+                                    if (recipientProfiles.length) {
+                                        _PaymentsInterface.profile.id = recipientProfiles[0].id;
+                                        selectedProfile = recipientProfiles[0]
+                                    }
+                                }
+
                                 if (selectedProfile) { // CHECK IF PROFILE IS BANK AND RECIPIENT IS MISSING BANK INFO   
                                     if (selectedProfile.type == 5) { //bank
                                         let rInfo = _PaymentsInterface.recipient.data.recipients[0];
@@ -532,11 +542,6 @@ export class Payments {
                                         _PaymentsInterface.ui.selectDestination = false;
                                         _PaymentsInterface.ui.enterDynamicWalletAddress = true;
                                         keepStep = true;
-                                    }
-                                } else { // PROFILE NOT CLICKED, BUT !ONLY ONE! SO SYSTEM WILL AUTO SELECT PROFILE AND PROCEED
-                                    let recipientProfiles = _PaymentsInterface.recipient.data.recipients[0].profiles;
-                                    if (recipientProfiles.length) {
-                                        _PaymentsInterface.profile.id = recipientProfiles[0].id;
                                     }
                                 }
                             } 

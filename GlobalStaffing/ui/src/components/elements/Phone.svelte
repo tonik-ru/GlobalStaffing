@@ -59,7 +59,6 @@
 	};
 
 	const parseFullNumber = () => {
-		debugger;
 		if (fullNumber && !phoneNumber) {
 			let match: any = fullNumber.matchAll(Regex.phoneFullSplit());
 			let matchArr = [...match];
