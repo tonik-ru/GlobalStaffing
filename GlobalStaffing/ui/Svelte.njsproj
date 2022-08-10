@@ -135,11 +135,11 @@
     <Content Include="public\content\icons\amazon.svg" />
     <Content Include="public\content\icons\time.svg" />
     <Content Include="public\content\icons\angle-double-down.svg" />
-    <Content Include="public\content\icons\animated-error.svg" />
-    <Content Include="public\content\icons\animated-fixed-loader.svg" />
-    <Content Include="public\content\icons\animated-loader.svg" />
-    <Content Include="public\content\icons\animated-success.svg" />
-    <Content Include="public\content\icons\animated-warning.svg" />
+    <Content Include="public\content\icons\nopack\animated-error.svg" />
+    <Content Include="public\content\icons\nopack\animated-fixed-loader.svg" />
+    <Content Include="public\content\icons\nopack\animated-loader.svg" />
+    <Content Include="public\content\icons\nopack\animated-success.svg" />
+    <Content Include="public\content\icons\nopack\animated-warning.svg" />
     <Content Include="public\content\icons\apart.svg" />
     <Content Include="public\content\icons\arrow-down-white.svg" />
     <Content Include="public\content\icons\arrow-down.svg" />
@@ -148,7 +148,7 @@
     <Content Include="public\content\icons\arrow-right.svg" />
     <Content Include="public\content\icons\arrow-up.svg" />
     <Content Include="public\content\icons\at.svg" />
-    <Content Include="public\content\icons\badflag.svg" />
+    <Content Include="public\content\icons\nopack\badflag.svg" />
     <Content Include="public\content\icons\bank.svg" />
     <Content Include="public\content\icons\bars.svg" />
     <Content Include="public\content\icons\bb-confirmed.svg" />
