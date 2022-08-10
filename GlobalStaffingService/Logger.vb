@@ -106,6 +106,7 @@ Public Class Logger
 
         Try
             Dim dst = If(message.Contains("SqlError"), eTelegramDestination.BbaAlertsSql, eTelegramDestination.BbaAlerts)
+            message = message.Substring(0, Math.Min(message.Length, 1024))
             _msgService.EnqueueMessage(dst, message)
         Catch ex As Exception
             If LastNotification.AddSeconds(60) < Now Then
