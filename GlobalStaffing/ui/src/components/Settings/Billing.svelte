@@ -62,7 +62,7 @@
 					<span class="db text-center">{_.GetLabel('Gas Account Balance')}</span>
 				</div>
 
-				{#if !permissions || (permissions && permissions.Users)}
+				{#if !permissions || (permissions && permissions['Transfer Funds'])}
 					<div class="mt-0 b-r shadow-normal msn p-4 mb-4 bg-lightgrey w100">
 						<div class="form-row align-items-center justify-content-center">
 							<div class="col-auto">

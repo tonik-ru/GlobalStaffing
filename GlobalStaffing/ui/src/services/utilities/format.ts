@@ -105,7 +105,6 @@ const imaskCurrencyFormat = (ref, format?:string|number) => {
 	const accLocale = get(accountLocale);
 	let forcedCurrency = '';
     let isStable = true;
-    debugger
 	if (format && typeof format == "string") {
 		forcedCurrency = handleForceCurrency(format);
 		isStable = isStableCoin(format);
