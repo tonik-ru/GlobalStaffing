@@ -173,12 +173,14 @@
 											<span class="db fs85 lh-sm">BIC/Swift: {$PaymentsInterface.recipient.data.recipients[0].bankSwiftBic}</span>
 											<span class="db fs85 lh-sm">Currency: {$PaymentsInterface.recipient.data.recipients[0].bankCurrency}</span>
 											<span class="db fs85 lh-sm">Country: {$PaymentsInterface.recipient.data.recipients[0].bankCountry}</span>
-											<Link
-												text="Edit Bank Information"
-												className="mt-2 dib"
-												iconSize={16}
-												icon="pencil-square-o"
-												onClick={() => payments.recipientEdit($PaymentsInterface.recipient.id, true)} />
+											{#if menus['Recipients']}
+												<Link
+													text="Edit Bank Information"
+													className="mt-2 dib"
+													iconSize={16}
+													icon="pencil-square-o"
+													onClick={() => payments.recipientEdit($PaymentsInterface.recipient.id, true)} />
+											{/if}
 										</div>
 									{:else}
 										<RecipientInformation

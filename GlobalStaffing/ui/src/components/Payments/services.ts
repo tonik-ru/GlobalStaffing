@@ -1622,7 +1622,6 @@ export class Payments {
                 let recipientSettings = await this.recipientGetSettings();
                 _PaymentsInterface.recipient.data = { ..._PaymentsInterface.recipient.data, ...recipientSettings }
             }
-            await recurringModals.noRecipientsPermissions();
             if (!_NewRecipient || (_NewRecipient && (!_NewRecipient.bankAccountNum || !_NewRecipient.bankCountry || !_NewRecipient.address1 || !_NewRecipient.ein || !_NewRecipient.emailAddress || !_NewRecipient.country || !_NewRecipient.company || !_NewRecipient.zip || !_NewRecipient.phone))) {
                 if (permissions["Recipients"]) {
                     profileSetRecipientUpdate = true;
