@@ -7,6 +7,7 @@ Public Class MessageDispatcherHandler
     Inherits CommonHandlerBase
 
     Private _msgService As MessagesService
+    Private Const maxSendAttempts As Integer = 10
     Private Shared waitUntillDate As DateTime
 
     Public Sub New()
@@ -23,7 +24,9 @@ Public Class MessageDispatcherHandler
                 Await DispatchMessage(msg).ConfigureAwait(False)
             Catch ex As Exception
                 Logger.Info("MessageDispatcherHandler.RunAsync", $"Failed to dispatch message {Environment.NewLine}{vbTab}{ex}")
-                _msgService.EnqueueToBeginning(msg)
+                If msg.SendAttemptsCount < maxSendAttempts Then
+                    _msgService.EnqueueToBeginning(msg)
+                End If
                 waitUntillDate = DateTime.UtcNow.AddSeconds(10)
                 Exit While
             End Try
@@ -33,6 +36,7 @@ Public Class MessageDispatcherHandler
     Private Async Function DispatchMessage(msg As TelegramMessage) As Task
         Logger.Info("MessageDispatcherHandler.RunAsync", $"Dispatching message to {msg.Destination}. Text: {msg.Message}")
 
+        msg.SendAttemptsCount += 1
         Dim botInfo = GetBotInfo(msg.Destination)
 
         Dim Bot = New Telegram.Bot.TelegramBotClient(botInfo.Key)

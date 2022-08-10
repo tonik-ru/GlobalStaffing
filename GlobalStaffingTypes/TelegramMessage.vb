@@ -3,6 +3,7 @@
     Public Property Message As String
     Public Property CreateDate As DateTime
     Public Property Destination As eTelegramDestination
+    Public Property SendAttemptsCount As Integer
 End Class
 
 Public Enum eTelegramDestination
