@@ -12,7 +12,8 @@ import postcss from 'rollup-plugin-postcss';
 import autoprefixer from 'autoprefixer';
 import cssnano from 'cssnano';
 import replace from '@rollup/plugin-replace';
-// import svgSprite from 'rollup-plugin-svg-sprite-deterministic';
+import svgSprite from 'rollup-plugin-svg-sprite-deterministic';
+import dynamicImportVars from '@rollup/plugin-dynamic-import-vars';
 
 const production = !process.env.ROLLUP_WATCH;
 
@@ -225,10 +226,13 @@ export default [
 	// 				output: {
 	// 					file: 'public/build/sprites.js',
 	// 				},
+	// 				inlineDynamicImports: true,
 	// 				plugins: [
 	// 					svgSprite({
 	// 						outputFolder: 'public/build/',
+	// 						minify: false,
 	// 					}),
+	// 					dynamicImportVars({}),
 	// 				],
 	// 			},
 	// 	  ]
