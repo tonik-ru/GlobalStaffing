@@ -569,7 +569,7 @@
 {#if $AccountsInterface.modals.modifyNFTPayments.open}
 	<ModalHandler
 		bind:open={$AccountsInterface.modals.modifyNFTPayments.open}
-		title="NFT Payments Account"
+		title="Payments Account"
 		actionText="Confirm"
 		singleAction={false}
 		widget
