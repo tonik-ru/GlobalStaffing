@@ -9,8 +9,6 @@
     Public Property preferredNetwork As String
     Public Property addressID As Integer
     Public Property withdrawAppID As Integer
-    Public Property active As Boolean
-    Public Property incomingWallet As String
 
     Public Sub New()
     End Sub
@@ -26,6 +24,7 @@
         type = GlobalStaffing.Common.ConvertInteger(R("type"))
         withdrawAppID = GlobalStaffing.Common.ConvertInteger(R("withdrawAppID"))
 
+        Dim incomingWallet = R("incomingWallet").ToString
         Dim withdrawExchangeID = GlobalStaffing.Common.ConvertInteger(R("withdrawExchangeID"))
         Dim withdrawBankID = GlobalStaffing.Common.ConvertString(R("withdrawBankID"))
 
