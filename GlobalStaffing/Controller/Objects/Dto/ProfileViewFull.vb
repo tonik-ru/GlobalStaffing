@@ -4,7 +4,6 @@
     Public Property publicAddressID As Integer
     Public Property withdrawApiKey As String
     Public Property withdrawBankName As String
-    Public Property withdrawAppID As Integer
     Public Property lastTransaction As DateTime
     Public Property lastAmount As Decimal
 
@@ -51,7 +50,6 @@
         withdrawExchangeID = GlobalStaffing.Common.ConvertInteger(R("withdrawExchangeID"))
         withdrawBankID = GlobalStaffing.Common.ConvertString(R("withdrawBankID"))
         withdrawProxy = GlobalStaffing.Common.ConvertString(R("withdrawProxy"))
-        withdrawAppID = Common.ConvertInteger(R("withdrawAppID"))
         createDate = GlobalStaffing.Common.ConvertDate(R("createDate"))
         fiatLimit7Day = GlobalStaffing.Common.ConvertDecimal(R("fiatLimit7day"))
         fiatLimit30Day = GlobalStaffing.Common.ConvertDecimal(R("fiatLimit30day"))
