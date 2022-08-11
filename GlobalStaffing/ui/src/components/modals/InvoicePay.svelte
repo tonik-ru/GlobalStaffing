@@ -104,7 +104,7 @@
 			<div slot="subtitle" class="mt-2 d-flex w100 flex-column">
 				<div class="d-flex i-vc justify-content-between gap-1">
 					<div class="d-flex i-vc justify-content-center gap-3">
-						<SvgIcon icon="/app/bill-animated" size="xl" />
+						<SvgIcon icon="/nopack/bill-animated" size="xl" />
 						<div>
 							<h5>{title}</h5>
 							{#if invoice[0].toCustomer.company || invoice[0].toCustomer.name || invoice[0].toCustomer.email}

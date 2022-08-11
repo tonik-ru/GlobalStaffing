@@ -294,7 +294,7 @@
     <Content Include="public\content\icons\app\2fa-icon.svg" />
     <Content Include="public\content\icons\app\accounts.svg" />
     <Content Include="public\content\icons\app\bank.svg" />
-    <Content Include="public\content\icons\app\bill-animated.svg" />
+    <Content Include="public\content\icons\nopack\bill-animated.svg" />
     <Content Include="public\content\icons\app\bill.svg" />
     <Content Include="public\content\icons\app\cactus.svg" />
     <Content Include="public\content\icons\app\card.svg" />
