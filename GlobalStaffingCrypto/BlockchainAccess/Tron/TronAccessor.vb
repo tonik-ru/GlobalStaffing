@@ -265,8 +265,22 @@ Namespace BlockchainAccess
             Else
                 ' we need bandwidth. so when we 1/280*268*1000
                 ' so for GasPrice we get 280 * (1/280)*268*1000=268000 = 0.268 TRX
-                Return 1 / _recommendedFeeRate("recommended") * 268 * 1000
+                Return 1 / GetFeeRateByKey("recommended") * 268 * 1000
             End If
+        End Function
+
+        Private Function GetFeeRateByKey(feeRate As String) As Decimal
+            Dim feeRateKey = feeRate
+            If String.IsNullOrEmpty(feeRateKey) Then
+                feeRateKey = "average"
+            End If
+            If feeRateKey.ToLower.StartsWith("special") = False AndAlso feeRateKey.ToLower.EndsWith("TRX") = False Then
+                feeRateKey &= "TRX"
+            End If
+            If Not _recommendedFeeRate.ContainsKey(feeRateKey) Then
+                feeRateKey = $"averageTRX"
+            End If
+            Return _recommendedFeeRate(feeRateKey)
         End Function
 
         Public Async Function FindStartBlock(dt As Date, zero As BigInteger) As Task(Of BigInteger) Implements IBlockchainAccess.FindStartBlock
