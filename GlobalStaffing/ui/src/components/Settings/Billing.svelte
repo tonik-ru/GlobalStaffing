@@ -225,6 +225,12 @@
 			</div>
 			<p>Above amount will be deducted from your account right away. It will appear in your Gas Account within few min</p>
 			<p>Gas Account is used to pay for future transactions and doesn't expire</p>
+			{#if amount}
+				<span class="d-flex justify-content-between">
+					<p>Current balance: <span class="fw-bold">{FormatString.Currency($escrow)}</span></p>
+					<p>After replenishment: <span class="fw-bold">{FormatString.Currency($escrow + amount)}</span></p>
+				</span>
+			{/if}
 		</ModalHandler>
 	{/if}
 
