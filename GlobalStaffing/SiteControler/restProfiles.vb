@@ -34,9 +34,9 @@ Public Class restProfiles
 
             Dim where As String = ""
             If req.profileType = GetProfilesInput.eProfileType.Payee Then
-                where = "isnull(incomingWallet,'')=''"
+                where = "isnull(incomingWallet,'')='' and isnull(incomingTransfer,0) = 0"
             ElseIf req.profileType = GetProfilesInput.eProfileType.Customer Then
-                where = "incomingWallet <> ''"
+                where = "incomingWallet <> '' or  isnull(incomingTransfer,0) <> 0"
             End If
             If ActiveUser.ProfileRestrictions.Count = 0 Then
                 output = SessionBasket.Profiles.Select(where, req.sortColumn & " " & req.sortDirection).Select(Function(x) New ProfileViewFull(x)).ToList
