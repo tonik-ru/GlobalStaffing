@@ -103,7 +103,7 @@
         'Case 6 :  // "removed";
         'Case 7 :  // "pending close";
 
-        Dim attachments As New List(Of Zammad.Client.Resources.TicketAttachment)
+        Dim attachments As New List(Of TicketAttachment)
         Me.platform = platform
         Me.platformID = T.Id
         If T.CloseAt.HasValue Then
@@ -123,9 +123,8 @@
         End Select
         Me.summary = T.Title
         Me.boardID = T.GroupId
-        Me.notes = T.Articles.Skip(1).Select(Function(x)
-                                                 attachments.AddRange(x.Attachments)
 
+        Me.notes = T.Articles.Skip(1).Select(Function(x)
                                                  Return New TicketNote() With {
                                                    .createBy = x.Sender, 'x.CreatedBy
                                                    .createDate = x.CreatedAt.Value.UtcDateTime.ToLocalTime,
@@ -134,10 +133,16 @@
                                                    .type = 3,
                                                    .id = x.Id}
                                              End Function).ToList
-        Me.attachments = attachments.Select(Function(x) New TicketAttachment With {.id = x.Id,
-                                                                        .filename = x.Filename,
-                                                                        .data = x.Data,
-                                                                        .name = x.Filename}).ToList
+
+        T.Articles.Where(Function(x) x.Attachments?.Count > 0).ToList.ForEach(Sub(x)
+                                                                                  attachments.AddRange(x.Attachments.Select(Function(z) New TicketAttachment With {
+                                                                                    .id = z.Id,
+                                                                                    .filename = z.Filename,
+                                                                                    .data = z.Data,
+                                                                                    .name = z.Filename}))
+                                                                              End Sub)
+
+        Me.attachments = attachments
     End Sub
 
     Public Function CompareTo(other As Ticket) As Integer Implements IComparable(Of Ticket).CompareTo
