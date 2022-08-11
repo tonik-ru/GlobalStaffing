@@ -34,35 +34,39 @@
 	import Storage from '../../../services/utilities/storage';
 	import { ActivityLoader } from '../../../services/loaders';
 	import { FormatString } from '../../../services/utilities/format';
-	import { itemsTotal } from '../../Invoices/services';
 
 	const core = new Miners();
 	let data = new Data();
 	let storage = new Storage();
 
-	let editTags = false;
-	let filters = false;
-	let newEmoji = '';
-	let newTag = '';
-	let newColor = '';
-	let newDate = '';
-	let tippyIntance = [];
-	let mounted = false;
-	let exportAssetsModal = false;
-	let exportAssetstType = 3;
+	let editTags = false,
+		filters = false,
+		newEmoji = '',
+		newTag = '',
+		newColor = '',
+		newDate = '',
+		tippyIntance = [],
+		mounted = false,
+		exportAssetsModal = false,
+		exportAssetstType = 3,
+		tagUpdateTmr,
+		compactView = true,
+		lastClickedCheckbox = undefined,
+		shiftIsHeld = false;
 
 	$: checkedRows = $MinersInterface.ui.checkedRows.filter((i) => i.checked);
 	$: checkedRowsCount = checkedRows.length;
 
 	onMount(async () => {
 		//temp move buttons until router. Use router layout when ready
-		let btns = document.getElementById('w_pt_btns');
-		let pageTitleSlot = document.getElementById('pt_btnSlot');
+		let btns = document.getElementById('w_pt_btns'),
+			pageTitleSlot = document.getElementById('pt_btnSlot'),
+			wd_tm = storage.get('wd_tm');
+
 		if (btns && pageTitleSlot) {
 			pageTitleSlot.appendChild(btns);
 		}
 
-		let wd_tm = storage.get('wd_tm');
 		if (wd_tm) {
 			$MinersInterface.ui.techMode = wd_tm === 'true' ? true : false;
 		}
@@ -91,15 +95,12 @@
 		}
 	});
 
-	let tagUpdateTmr;
 	const handleTagUpdate = async (tag) => {
 		clearTimeout(tagUpdateTmr);
 		tagUpdateTmr = setTimeout(() => {
 			core.updateTag(tag);
 		}, 300);
 	};
-
-	let compactView = true;
 
 	const handleDetailsClick = async (event, i, id) => {
 		if (!event) return;
@@ -160,8 +161,6 @@
 		}
 	};
 
-	let lastClickedCheckbox = undefined;
-	let shiftIsHeld = false;
 	const handleRowCheckboxClicks = (index, checked) => {
 		if (shiftIsHeld && lastClickedCheckbox !== undefined) {
 			let extractRanged = [];
