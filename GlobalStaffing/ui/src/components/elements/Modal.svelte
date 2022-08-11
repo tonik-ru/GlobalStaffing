@@ -308,12 +308,6 @@
 	const animate = (node, args) => {
 		return fullSize ? fly(node, { y: 100, duration: 500, easing: expoOut, opacity: 1 }) : scale(node, { start: 0.7, duration: 300, easing: expoOut });
 	};
-
-	// let bbHeaderHeight = 0,
-	// 	bbHeader = document.getElementById('bbHeader');
-	// if (bbHeader) {
-	// 	bbHeaderHeight = bbHeader.offsetHeight;
-	// }
 </script>
 
 {#if open}
