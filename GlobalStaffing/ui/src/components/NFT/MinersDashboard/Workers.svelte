@@ -801,7 +801,7 @@
 					</span>
 				</div>
 				<Input placeholder="New tag..." className="flex-1" nativeAutocomplete={false} bind:value={newTag} />
-				<Input placeholder="Expire date..." type="date" className="w20" style="min-width:130px" bind:value={newDate} />
+				<Input placeholder="Expire date..." min={new Date().setDate(new Date().getDate())} type="date" className="w20" style="min-width:130px" bind:value={newDate} />
 				<Button
 					text="Add Tag"
 					onClick={() => {
@@ -822,7 +822,15 @@
 						<ColorSelector bind:selectedColor={tag.color} on:select={() => handleTagUpdate(tag)} />
 						<Input bind:value={tag.icon} size="sm" placeholder="Emoji" nativeAutocomplete={false} className="w15" onInput={() => handleTagUpdate(tag)} />
 						<Input bind:value={tag.tag} size="sm" placeholder="Tag" nativeAutocomplete={false} className="flex-2" onKeyUp={() => handleTagUpdate(tag)} />
-						<Input bind:value={tag.dueDate} size="sm" placeholder="Expire date..." type="date" className="w20" style="min-width:130px" onInput={() => handleTagUpdate(tag)} />
+						<Input
+							bind:value={tag.dueDate}
+							min={new Date().setDate(new Date().getDate())}
+							size="sm"
+							placeholder="Expire date..."
+							type="date"
+							className="w20"
+							style="min-width:130px"
+							onInput={() => handleTagUpdate(tag)} />
 						<span class="c-p p-2" on:click={() => core.deleteTag(tag)}>
 							<SvgIcon icon="trash-o" size={18} />
 						</span>
