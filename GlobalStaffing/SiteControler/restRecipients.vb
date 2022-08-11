@@ -37,7 +37,7 @@ Public Class restRecipients
             End If
 
             Dim allProfiles As List(Of ProfileView1)
-            where = "isnull(incomingWallet,'')='' and isnull(incomingTransfer,0)=0 and toCoinCode in ('" & String.Join("','", ActiveCustomer.AllCoins.Where(Function(x) x.Value.isCredit = False).Select(Function(x) x.Value.CoinCode)) & "')"
+            where = "isnull(active,1)=1 and isnull(incomingWallet,'')='' and isnull(incomingTransfer,0)=0 and toCoinCode in ('" & String.Join("','", ActiveCustomer.AllCoins.Where(Function(x) x.Value.isCredit = False).Select(Function(x) x.Value.CoinCode)) & "')"
             If ActiveUser.ProfileRestrictions.Count = 0 Then
                 allProfiles = SessionBasket.Profiles.Select(where, "name").Select(Function(x) New ProfileView1(x)).ToList
             Else
