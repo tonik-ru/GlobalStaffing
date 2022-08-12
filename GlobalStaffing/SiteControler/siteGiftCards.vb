@@ -40,7 +40,7 @@ Public Class siteGiftCards
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
         Dim html As New StringBuilder
-        Dim card As GiftCard = SessionBasket.GiftCards.FirstOrDefault(Function(x) x.name = ReqParams("hcard"))
+        Dim card As GiftCard = SessionBasket.GiftCards.FirstOrDefault(Function(x) x.name = Web.HttpContext.Current.Server.UrlDecode(ReqParams("hcard")))
 
         Dim amountBox As New StringBuilder
         Dim amountBoxInput As String = ""

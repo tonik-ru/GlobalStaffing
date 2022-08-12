@@ -22,7 +22,7 @@ Public Class GiftCards
                 Dim terms As Boolean = Card.terms <> ""
 
                 html.Append("<div class='col col-12 col-sm-12 col-md-6 col-lg-4'>")
-                html.Append("<div class='gcBox' onclick='startCard(this,""" & Card.name & """)'>")
+                html.Append("<div class='gcBox' onclick='startCard(this,""" & Server.UrlEncode(Card.name) & """)'>")
                 'html.Append("<a href='http://" & Card.website & "' class='gclink' target='_blank'><img src='" & Card.icon & "' alt='" & Card.name & "'/>")
                 html.Append("  <span class='gcContent'>")
                 html.Append("       <img src='" & Card.icon & "' alt='" & Card.name & "'/>")

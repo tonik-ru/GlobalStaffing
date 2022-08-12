@@ -220,7 +220,7 @@
             $.ajax({
                 type: "POST",
                 url: "/api/Site/giftCardGetCard",
-                data: "hCard=" + id,
+                data: "hCard=" + encodeURIComponent(id),
                 success: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
 
