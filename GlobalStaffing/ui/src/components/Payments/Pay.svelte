@@ -148,12 +148,14 @@
 									<div class="col-12">
 										<span class="d-flex flex-row gap-1 justify-content-between align-items-center">
 											<Label text="Wallet Address{!$NewProfile._dynamicWallet ? ' *' : ''}" />
-											<ToggleSwitch
-												disabled={$PaymentsInterface.ui.editProfile}
-												label="Dynamic Wallet"
-												size="sm"
-												tip="Enter wallet address at the time of each transfer."
-												bind:checked={$NewProfile._dynamicWallet} />
+											{#if !$PaymentsInterface.ui.ignoreRecipient}
+												<ToggleSwitch
+													disabled={$PaymentsInterface.ui.editProfile}
+													label="Dynamic Wallet"
+													size="sm"
+													tip="Enter wallet address at the time of each transfer."
+													bind:checked={$NewProfile._dynamicWallet} />
+											{/if}
 										</span>
 										<Input
 											required={!$NewProfile._dynamicWallet}

@@ -617,6 +617,7 @@ export class Payments {
                         _PaymentsInterface.ui.dynamicWalletAddress = "";
                         _PaymentsInterface.ui.profileSetRecipientUpdate = false;
 
+
                         if (_PaymentsInterface.ui.editFromDestination) { // EDIT FROM SELECT DESTINATION
                             _PaymentsInterface.ui.editFromDestination = false;
                             if (_PaymentsInterface.ui.editRecipientBank) {
@@ -647,7 +648,7 @@ export class Payments {
                             _PaymentsInterface.ui.wizardSubtitle = "";
                             await this.resetNewProfile();
                             // await this.recipientsGet();
-                            if (!_PaymentsInterface.recipient.id || _PaymentsInterface.recipient.id < 1) {
+                            if (!_PaymentsInterface.recipient.id || _PaymentsInterface.recipient.id < 1 || _PaymentsInterface.recipient.name == "Generic") {
                                 _PaymentsInterface.recipient.name = ""
                             }
                             await this.resetNewRecipient();
