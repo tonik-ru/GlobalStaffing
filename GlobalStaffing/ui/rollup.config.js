@@ -219,22 +219,18 @@ export default [
 			}),
 		],
 	},
-	...(production
-		? [
-				{
-					input: 'src/sprites.js',
-					output: {
-						file: 'public/build/sprites.js',
-					},
-					inlineDynamicImports: true,
-					plugins: [
-						svgSprite({
-							outputFolder: 'public/build/',
-							minify: false,
-						}),
-						dynamicImportVars({}),
-					],
-				},
-		  ]
-		: []),
+	{
+		input: 'src/sprites.js',
+		output: {
+			file: 'public/build/sprites.js',
+		},
+		inlineDynamicImports: true,
+		plugins: [
+			svgSprite({
+				outputFolder: 'public/build/',
+				minify: false,
+			}),
+			dynamicImportVars({}),
+		],
+	},
 ];
