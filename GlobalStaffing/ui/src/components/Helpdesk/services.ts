@@ -13,9 +13,6 @@ const modal = new ModalCreate();
 
 export const maxFileSize = 3;
 export const maxFileCount = 1;
-export const resolutionRule = false;
-export const resolutionWidth = 1500;
-export const resolutionHeight = 1500;
 
 const HelpdeskMethods = {
 	ticket: {
@@ -70,6 +67,7 @@ const HelpdeskMethods = {
             index: -1,
             id: -1,
             summary: '',
+            attachments: [{}],
             statusName: 0,
             notes: [
                 {
@@ -456,13 +454,6 @@ export class Helpdesk {
                 rejectedFiles.push(ev.acceptedFiles[i]);
                 delete ev.acceptedFiles[i];               
             }
-            if (resolutionRule){
-                let validate = await this.resolutionValidation(ev.acceptedFiles[i]);
-                if ( validate == true){
-                    rejectedFiles.push(ev.acceptedFiles[i]);
-                    delete ev.acceptedFiles[i];     
-                }            
-            }
         }
         ev.acceptedFiles = ev.acceptedFiles.filter(function(element){
             if (Object.keys(element).length !== 0) {
@@ -587,28 +578,6 @@ export class Helpdesk {
 		});
 	};
 
-    resolutionValidation = async (file) => {
-		// return new Promise((resolve, reject) => {
-			let reader = new FileReader();
-            let rs; 
-            reader.readAsDataURL(file);
-			await reader.onload = (e) => {     
-                let image = new Image();
-                image.src = e.target.result;
-                image.onload = () => {
-                    console.log(image.width, image.height)
-                    if (image.width > resolutionWidth || image.height > resolutionHeight){
-                        rs = true;
-                    }else{
-                        rs = false;
-                    }
-                };        
-                           
-				
-			};
-            return rs;
-
-	};
 
     switchNewTicket = async() =>{
         // $HelpdeskInterface.states.newTicket

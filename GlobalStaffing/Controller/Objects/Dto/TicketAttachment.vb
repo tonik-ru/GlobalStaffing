@@ -1,6 +1,8 @@
 ﻿Public Class TicketAttachment
     Public Property id As Integer
     Public Property filename As String
+    Public Property createDate As DateTimeOffset
+
     Public Property name As String
     Public Property notes As String
 
@@ -13,6 +15,7 @@
         Me.name = R("name").ToString
         Me.notes = R("notes").ToString
         Me.filename = R("filename").ToString
+        Me.createDate = Common.ConvertDate(R("createDate"))
         Me.id = R("attachID")
     End Sub
 End Class

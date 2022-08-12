@@ -214,7 +214,25 @@
 										{/if}
 									</div>
 								</div>
-								{@html $HelpdeskInterface.objects.ticket.summary}
+								<div>
+									{@html $HelpdeskInterface.objects.ticket.summary}
+								</div>
+								{#if $HelpdeskInterface.objects.ticket.attachments.length > 0}
+									<div class="d-flex pt-4 flex-row justify-content-between align-items-center w100 mb-3">
+										<ol class="pl0 mb-0 f001">
+											{#each $HelpdeskInterface.objects.ticket.attachments as itemAttach}
+												{#if FormatString.DateTimeMinutes($HelpdeskInterface.objects.ticket.createDate) == FormatString.DateTimeMinutes(itemAttach.createDate)}
+													<li class="d-flex align-items-center justify-content-between gap-2 mb-1">
+														<span class="text-muted">
+															<SvgIcon icon="paperclip-1" size={18} className="mr-1" />
+															{itemAttach.name}
+														</span>
+													</li>
+												{/if}
+											{/each}
+										</ol>
+									</div>
+								{/if}
 							</div>
 
 							{#each $HelpdeskInterface.objects.ticket.notes as note}
@@ -233,6 +251,22 @@
 											</div>
 										</div>
 										{@html note.note}
+										{#if $HelpdeskInterface.objects.ticket.attachments.length > 0}
+											<div class="d-flex pt-0 flex-row justify-content-between align-items-center w100 mb-0">
+												<ol class="pl0 mb-0 f001">
+													{#each $HelpdeskInterface.objects.ticket.attachments as itemAttach}
+														{#if Math.abs(new Date(note.createDate).getTime() - new Date(itemAttach.createDate).getTime()) < 1500}
+															<li class="d-flex align-items-center justify-content-between gap-2 mb-1">
+																<span class="text-muted">
+																	<SvgIcon icon="paperclip-1" size={18} className="mr-1" />
+																	{itemAttach.name}
+																</span>
+															</li>
+														{/if}
+													{/each}
+												</ol>
+											</div>
+										{/if}
 									</div>
 								{/if}
 							{/each}
@@ -375,7 +409,25 @@
 												{/if}
 											</div>
 										</div>
-										{@html $HelpdeskInterface.objects.ticket.summary}
+										<div>
+											{@html $HelpdeskInterface.objects.ticket.summary}
+										</div>
+										{#if $HelpdeskInterface.objects.ticket.attachments.length > 0}
+											<div class="d-flex pt-0 flex-row justify-content-between align-items-center w100 mb-0">
+												<ol class="pl0 mb-0 f001">
+													{#each $HelpdeskInterface.objects.ticket.attachments as itemAttach}
+														{#if Math.abs(new Date($HelpdeskInterface.objects.ticket.createDate).getTime() - new Date(itemAttach.createDate).getTime()) < 1500}
+															<li class="d-flex align-items-center justify-content-between gap-2 mb-1">
+																<span class="text-muted">
+																	<SvgIcon icon="paperclip-1" size={18} className="mr-1" />
+																	{itemAttach.name}
+																</span>
+															</li>
+														{/if}
+													{/each}
+												</ol>
+											</div>
+										{/if}
 									</div>
 
 									{#each $HelpdeskInterface.objects.ticket.notes as note}
@@ -394,6 +446,22 @@
 													</div>
 												</div>
 												{@html note.note}
+												{#if $HelpdeskInterface.objects.ticket.attachments.length > 0}
+													<div class="d-flex pt-0 flex-row justify-content-between align-items-center w100 mb-0">
+														<ol class="pl0 mb-0 f001">
+															{#each $HelpdeskInterface.objects.ticket.attachments as itemAttach}
+																{#if Math.abs(new Date(note.createDate).getTime() - new Date(itemAttach.createDate).getTime()) < 1500}
+																	<li class="d-flex align-items-center justify-content-between gap-2 mb-1">
+																		<span class="text-muted">
+																			<SvgIcon icon="paperclip-1" size={18} className="mr-1" />
+																			{itemAttach.name}
+																		</span>
+																	</li>
+																{/if}
+															{/each}
+														</ol>
+													</div>
+												{/if}
 											</div>
 										{/if}
 									{/each}
