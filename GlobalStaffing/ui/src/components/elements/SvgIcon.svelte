@@ -47,7 +47,7 @@
 	{#if showCoinCode || text != '' || coinAmount != undefined}
 		<span class="d-flex i-vc nowrap">
 			{#key icon}
-				{#if isProduction && !icon.includes('nopack')}
+				{#if !icon.includes('nopack')}
 					<svg
 						data-cache={'86400'}
 						data-unique-ids="disabled"
@@ -74,7 +74,7 @@
 		</span>
 	{:else}
 		{#key icon}
-			{#if isProduction && !icon.includes('nopack')}
+			{#if !icon.includes('nopack')}
 				<svg
 					data-cache={'86400'}
 					data-unique-ids="disabled"
