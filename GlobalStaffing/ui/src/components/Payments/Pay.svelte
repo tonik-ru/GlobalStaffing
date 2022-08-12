@@ -247,7 +247,7 @@
 											<div class="col-12">
 												<Input
 													label="Description"
-													tip="Optional description information for your own books, which will be visible on transaction detail."
+													tip="Optional description information for your own bookkeeping, which will be visible on transaction detail."
 													bind:value={$NewProfile.description} />
 											</div>
 											{#if $NewProfile.type == 5 && $PaymentsInterface.objects.withdrawalApps.length <= 1}
