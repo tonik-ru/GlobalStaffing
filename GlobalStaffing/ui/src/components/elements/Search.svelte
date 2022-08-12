@@ -18,7 +18,7 @@
 		size: string = 'lg', // child elements class name
 		onFocus = undefined,
 		onBlur = undefined,
-		autoFocus = undefined,
+		autoFocus = false,
 		searchString = '',
 		isExpanded = true, // for SearchExpand
 		maxWidth = undefined,

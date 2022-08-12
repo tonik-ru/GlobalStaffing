@@ -11,13 +11,12 @@
 <script lang="ts">
 	import { device, hoverClass } from '../../services/utilities/general';
 	import _ from '../../services/utilities/languages';
-	import { afterUpdate, beforeUpdate, onDestroy, onMount, createEventDispatcher, tick } from 'svelte';
+	import { afterUpdate, beforeUpdate, onDestroy, onMount, createEventDispatcher } from 'svelte';
 	import { Regex } from '../../services/utilities/regex';
 	import { Label, SvgIcon } from '../../services/elements';
 
 	/* Element options */
 	let randomN = Math.floor(Math.random() * 10000);
-
 
 	export let id = 'bbInput-' + randomN,
 		name = 'bbInput-' + randomN,
@@ -271,18 +270,16 @@
 		if (icon) {
 			ref.style.paddingLeft = 15 + iconSize + 'px';
 		}
-		debugger;
-		if (autoFocus && ref) {
-			clearTimeout(focusTmr);
-			focusTmr = setTimeout(() => {
-				if (ref) {
-					ref.focus({ preventScroll: true });
-				}
-			}, 50);
-		}
 		if (ref) {
-			let passFields = ref.parentElement.parentElement.parentElement.querySelectorAll("input[type='password']");
-			passwordInput = passFields[passFields.length - 2]; // takes length - 1 field (2 in count) because sometimes there can be 3 password fields (old,new,confirm). Validate logic also checks the same
+			if (autoFocus) {
+				setTimeout(() => {
+					ref.focus({ preventScroll: true });
+				}, 0);
+			}
+			if (ref) {
+				let passFields = ref.parentElement.parentElement.parentElement.querySelectorAll("input[type='password']");
+				passwordInput = passFields[passFields.length - 2]; // takes length - 1 field (2 in count) because sometimes there can be 3 password fields (old,new,confirm). Validate logic also checks the same
+			}
 		}
 
 		isMounted = true;
