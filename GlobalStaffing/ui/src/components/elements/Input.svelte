@@ -17,77 +17,78 @@
 
 	/* Element options */
 	let randomN = Math.floor(Math.random() * 10000);
-	export let id = 'bbInput-' + randomN;
-	export let name = 'bbInput-' + randomN;
-	export let type: string = 'text';
-	export let value: any = null;
-	export let valueUnmasked: any = null;
-	export let label = '';
-	export let tip = '';
-	export let size: string = 'lg'; //lg // xl // xxl will change the style to big borderless number input style
-	export let className: string = '';
-	export let componentClass: string = '';
-	export let placeholder: string = '';
-	export let format: string = ''; // supported: "currency"
-	export let decimals = undefined;
-	export let selectAll = undefined;
-	export let onInput = undefined;
-	export let onFocus = undefined;
-	export let onBlur = undefined;
-	export let onKeyPress = undefined;
-	export let onKeyUp = undefined;
-	export let onKeyDown = undefined;
-	export let required: any = false; // checks if exist or "silent", "ignorePattern" // silent example: used in password field where user is entering  existing password and required message shouldn't show them password characters limitation error
-	export let rejectPattern: RegExp = undefined;
-	export let pattern = undefined;
-	export let hideErrorMessage = undefined;
-	export let min = undefined; // will be used for min number, min date (for expiration date fields)
-	export let max = undefined; // will be used for max number, max date (for expiration date fields)
-	export let autoFocus = false;
-	export let nativeAutocomplete = true;
-	export let disabled = false;
-	export let clearValueOnDisable = false;
-	export let maxYear: number = 0;
-	export let autoComplete = []; // array to search for auto complete
-	export let acSelect = undefined;
-	export let acConstructor = '';
-	export let acItemMatch = false;
-	export let acItemNoMatch = !acItemMatch;
-	export let acItemsLabel = '';
-	export let icon = '';
-	export let iconSize: number = 18;
-	export let iconClass = '';
-	export let destroyCleanupValue: any = -999;
-	export let parentStyle = '';
 
-	export let acItemOptionIcon = '';
-	export let acItemOptionIconSize = 16;
-	export let acItemOptionText = '';
 
-	let acResults = [];
-	let acTextKey = 'text';
-	let acValueKey = 'value';
-	let acValue2Key = 'value2';
+	export let id = 'bbInput-' + randomN,
+		name = 'bbInput-' + randomN,
+		type: string = 'text',
+		value: any = null,
+		valueUnmasked: any = null,
+		label = '',
+		tip = '',
+		size: string = 'lg', //lg // xl // xxl will change the style to big borderless number input style
+		className: string = '',
+		componentClass: string = '',
+		placeholder: string = '',
+		format: string = '', // supported: "currency"
+		decimals = undefined,
+		selectAll = undefined,
+		onInput = undefined,
+		onFocus = undefined,
+		onBlur = undefined,
+		onKeyPress = undefined,
+		onKeyUp = undefined,
+		onKeyDown = undefined,
+		required: any = false, // checks if exist or "silent", "ignorePattern" // silent example: used in password field where user is entering  existing password and required message shouldn't show them password characters limitation error
+		rejectPattern: RegExp = undefined,
+		pattern = undefined,
+		hideErrorMessage = undefined,
+		min = undefined, // will be used for min number, min date (for expiration date fields)
+		max = undefined, // will be used for max number, max date (for expiration date fields)
+		autoFocus = false,
+		nativeAutocomplete = true,
+		disabled = false,
+		clearValueOnDisable = false,
+		maxYear: number = 0,
+		autoComplete = [], // array to search for auto complete
+		acSelect = undefined,
+		acConstructor = '',
+		acItemMatch = false,
+		acItemNoMatch = !acItemMatch,
+		acItemsLabel = '',
+		icon = '',
+		iconSize: number = 18,
+		iconClass = '',
+		destroyCleanupValue: any = -999,
+		parentStyle = '',
+		acItemOptionIcon = '',
+		acItemOptionIconSize = 16,
+		acItemOptionText = '';
+
+	let acResults = [],
+		acTextKey = 'text',
+		acValueKey = 'value',
+		acValue2Key = 'value2';
 
 	// export let rejectPattern = undefined;
 	/* End element options */
 
-	let isMounted = false;
-	let refParent = undefined;
-	let ref = undefined;
-	let refIcon = undefined;
-	let acRef = undefined;
-	let error = false;
-	let errorMessage;
-	let prevFormat = '';
-	let rejectPatternMatch = false;
-	let prevValue: any = null;
-	let prevValueUnmasked: any = null;
-	let prevAutoComplete = [];
-	const dispatch = createEventDispatcher();
+	let isMounted = false,
+		refParent = undefined,
+		ref = undefined,
+		refIcon = undefined,
+		acRef = undefined,
+		error = false,
+		errorMessage,
+		prevFormat = '',
+		rejectPatternMatch = false,
+		prevValue: any = null,
+		prevValueUnmasked: any = null,
+		prevAutoComplete = [],
+		isPasswordConfirmInput = false,
+		passwordInput = undefined; //password input before/next to password confirm input, used to compare the value if matches
 
-	let isPasswordConfirmInput = false;
-	let passwordInput = undefined; //password input before/next to password confirm input, used to compare the value if matches
+	const dispatch = createEventDispatcher();
 
 	/* SET TYPE */
 	const setType = (node) => {
@@ -328,14 +329,6 @@
 		initAutoComplete();
 		scanAC(everFocused);
 		prevAutoComplete.length = autoComplete.length;
-	}
-
-	$: if (min && picker) {
-		picker.setOptions({ minDate: min });
-	}
-
-	$: if (max && picker) {
-		picker.setOptions({ maxDate: max });
 	}
 
 	onDestroy(() => {
@@ -785,6 +778,7 @@
 			aria-valuemin={max || undefined}
 			aria-invalid={rejectPatternMatch || undefined}
 			autocomplete={!nativeAutocomplete || autoComplete.length > 0 ? `off` : undefined}
+			data-formaterror={error}
 			{...$$restProps} />
 	</div>
 
