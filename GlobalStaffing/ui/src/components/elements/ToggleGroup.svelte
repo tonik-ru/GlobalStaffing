@@ -5,7 +5,8 @@
 		className: string = '',
 		required = false,
 		disabled = undefined,
-		label: string = '';
+		label: string = '',
+		tip: string = '';
 
 	let group = '',
 		ref,
@@ -35,7 +36,7 @@
 </script>
 
 {#if label}
-	<Label text={label} />
+	<Label text={label} {tip} />
 {/if}
 <div
 	bind:this={ref}

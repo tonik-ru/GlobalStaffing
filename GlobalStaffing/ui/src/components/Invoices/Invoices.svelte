@@ -41,20 +41,20 @@
 <PageTitle
 	type={'all'}
 	title={!$InvoicesInterface.states.editInvoice
-		? 'Invoices'
+		? 'Requests'
 		: !$InvoicesInterface.states.invoiceID || $InvoicesInterface.states.invoiceID == -1
-		? 'New Invoice'
-		: 'Invoice #' + $InvoicesInterface.states.invoiceID}>
+		? 'New Request'
+		: 'Request #' + $InvoicesInterface.states.invoiceID}>
 	<svelte:fragment slot="button">
 		{#if !$InvoicesInterface.states.editInvoice}
-			<Button text="New Invoice" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={() => invoices.loadInvoice()} />
+			<Button text="New Request" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={() => invoices.loadInvoice()} />
 		{/if}
 	</svelte:fragment>
 </PageTitle>
 
 <div class="container mb-5">
 	{#if $InvoicesInterface.states.hasIncoming && $InvoicesInterface.objects.incomingInvoices.length > 0 && !$InvoicesInterface.states.editInvoice}
-		<h6 class="mb-0 mb-md-3">Received Invoices</h6>
+		<h6 class="mb-0 mb-md-3">Received Requests</h6>
 		<div class="mb-4 dt w100">
 			<DataGrid search sortable>
 				<Device type="desktop,tablet">
@@ -105,7 +105,7 @@
 
 	{#if !$InvoicesInterface.states.editInvoice}
 		{#if $InvoicesInterface.states.hasOutgoing && $InvoicesInterface.objects.outgoingInvoices.length > 0}
-			<h6 class="mb-0 mb-md-3">Outgoing Invoices</h6>
+			<h6 class="mb-0 mb-md-3">Outgoing Requests</h6>
 			<DataGrid search sortable mobileFlex={false} mobileColumnsIndex="0,1,2,5">
 				<div class="g-h">
 					<div class="g-c">Invoice Date</div>
@@ -153,7 +153,7 @@
 			</DataGrid>
 			<br /><br /><br />
 		{:else if $InvoicesInterface.states.missingData}
-			<MissingData title="No Invoices" text="Add your first invoice." buttonText="New Invoice" onClick={() => invoices.loadInvoice()} />
+			<MissingData title="No Requests" text="Add your first request." buttonText="New Request" onClick={() => invoices.loadInvoice()} />
 		{/if}
 	{:else}
 		<svelte:component this={Invoice} />
@@ -187,7 +187,13 @@
 	{/if}
 
 	{#if $InvoicesInterface.unclaimedTransactions && $InvoicesInterface.unclaimedTransactions.length > 0}
-		<ModalHandler type="Modal" title="Map Transaction to Invoice" validate="mapTransactionsList" width="800" bind:open={$InvoicesInterface.unclaimedModal} on:submit={() => invoices.mapUnclaimer()}>
+		<ModalHandler
+			type="Modal"
+			title="Map Transaction to Invoice"
+			validate="mapTransactionsList"
+			width="800"
+			bind:open={$InvoicesInterface.unclaimedModal}
+			on:submit={() => invoices.mapUnclaimer()}>
 			{#if $InvoicesInterface.unclaimedCurrentInvoice}
 				<table class="styled wa tiny ss bg-white mb-5">
 					<tr>

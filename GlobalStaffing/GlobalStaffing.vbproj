@@ -21,9 +21,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -278,7 +281,7 @@
     <Content Include="Login.aspx" />
     <Content Include="UITestWrapped.aspx" />
     <Content Include="invoice.aspx" />
-    <Content Include="invoices.aspx" />
+    <Content Include="request.aspx" />
     <Content Include="Accounts.aspx" />
     <Content Include="accountVerification.aspx" />
     <Content Include="Billing.aspx" />
@@ -758,11 +761,11 @@
       <DependentUpon>invoice.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
-    <Compile Include="invoices.aspx.designer.vb">
-      <DependentUpon>invoices.aspx</DependentUpon>
+    <Compile Include="request.aspx.designer.vb">
+      <DependentUpon>request.aspx</DependentUpon>
     </Compile>
-    <Compile Include="invoices.aspx.vb">
-      <DependentUpon>invoices.aspx</DependentUpon>
+    <Compile Include="request.aspx.vb">
+      <DependentUpon>request.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="kyc.aspx.designer.vb">

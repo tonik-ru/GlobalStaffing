@@ -28,9 +28,10 @@
 						search
 						required
 						placeholder="Select Source"
-						accounts={$PaymentsInterface.objects.fromAccounts}
+						accounts={$PaymentsInterface.objects.fromAccounts.filter((i) => i.type == 1 || i.type == 2)}
 						label="Source of payment"
 						bind:selectedValue={$PaymentsInterface.transactionInput.fromAccountID} />
+					<!-- PAY only allowed to be made from income and storage wallets! type 1 and 2-->
 				</div>
 				<div class="col-12">
 					<span class="d-flex flex-row gap-2 align-items-center">
@@ -156,7 +157,7 @@
 										</span>
 										<Input
 											required={!$NewProfile._dynamicWallet}
-											clearValueOnDisable
+											clearValueOnDisable={!$PaymentsInterface.ui.editProfile}
 											disabled={$NewProfile._dynamicWallet || $PaymentsInterface.ui.editProfile}
 											bind:value={$NewProfile.toAddress} />
 									</div>
@@ -244,7 +245,10 @@
 									<SectionReveal text="Advanced Options" size="lg" className="mt-3" bind:reveal={$PaymentsInterface.ui.newProfileAdvanced}>
 										<div class="row g-3">
 											<div class="col-12">
-												<Input label="Description" bind:value={$NewProfile.description} />
+												<Input
+													label="Description"
+													tip="Optional description information for your own books, which will be visible on transaction detail."
+													bind:value={$NewProfile.description} />
 											</div>
 											{#if $NewProfile.type == 5 && $PaymentsInterface.objects.withdrawalApps.length <= 1}
 												<div class="col-12">
@@ -258,7 +262,7 @@
 												</div>
 											{/if}
 
-											{#if $NewProfile.type == 1}
+											<!-- {#if $NewProfile.type == 1}
 												<div class="col-12">
 													<Label text="Limit" />
 													<div class="d-flex flex-row gap-1">
@@ -299,7 +303,7 @@
 													<Label text="Split Delay (seconds)" />
 													<Input bind:value={$NewProfile.exchangeDelay} />
 												</div>
-											{/if}
+											{/if} -->
 										</div>
 									</SectionReveal>
 								{/if}

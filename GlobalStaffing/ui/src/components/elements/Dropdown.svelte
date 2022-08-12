@@ -27,7 +27,7 @@
 	import { expoOut } from 'svelte/easing';
 	import { getContext, onMount, onDestroy, beforeUpdate, afterUpdate, createEventDispatcher } from 'svelte';
 	import { device, arraysEqual } from '../../services/utilities/general';
-	import { Search, SvgIcon } from '../../services/elements';
+	import { Search, SvgIcon, Label } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
 	import clone from 'just-clone';
 	import SpinLoader from '../loaders/SpinLoader.svelte';
@@ -43,6 +43,7 @@
 		id = 'bbDD-' + randomN,
 		required = undefined,
 		label = '',
+		tip = '',
 		className: string = '',
 		height: number = undefined,
 		componentClass: string = '',
@@ -832,7 +833,7 @@
 
 <div class="bbDD d-flex flex-column {className != '' ? ' ' + className : ''}" style={style ? style : undefined}>
 	{#if label != ''}
-		<span class="form-label">{label}</span>
+		<Label text={label} {tip} />
 	{/if}
 	<div
 		{id}

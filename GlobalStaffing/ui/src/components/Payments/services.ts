@@ -1645,6 +1645,7 @@ export class Payments {
                     profileSetRecipientUpdate = true;
                 } else {
                     await recurringModals.noRecipientsPermissions();
+                    proceed = false;
                 }
             
             }

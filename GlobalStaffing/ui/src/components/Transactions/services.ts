@@ -47,6 +47,11 @@ const TransactionsMethods = {
             searched: false,
             searchSource: undefined,
             gridHeaders: [],
+            headerRules: {
+                showPO:false,
+                showInvoice:false,
+                showNote:false,
+            },
             gridByAccountType : 1,
             transactions: [],
             pendingRefund: 0,
@@ -258,17 +263,21 @@ export class Transactions {
             sendObj['fromDate'] = _TransactionsInterface.ui.minTxtScheduleDate;
             sendObj['toDate'] = _TransactionsInterface.ui.maxTxtScheduleDate;
             sendObj['profileID'] = _TransactionsInterface.ui.choScheduleProfile;
-        } else if (type === 2) {
+        } else if (type === 2) { // credits/debits activity
             _TransactionsInterface.data.debit.searched = false;
             _TransactionsInterface.data.debit.transactions = [];
             _TransactionsInterface.data.debit.pendingRefund = 0;
             _TransactionsInterface.data.debit.totalTransactions = 0;
             _TransactionsInterface.data.debit.totalCredits = 0;
             _TransactionsInterface.data.debit.totalDebits = 0;
+            sendObj['id'] = _TransactionsInterface.ui.txtID;
             sendObj['fromDate'] = _TransactionsInterface.ui.minTxtDebitDate;
             sendObj['toDate'] = _TransactionsInterface.ui.maxTxtDebitDate;
+            if (_TransactionsInterface.ui.txtID) {// search by ID should check all dates
+                sendObj['fromDate'] = "1/1/2018";
+                sendObj['toDate'] = ""
+            }
             sendObj['type'] = _TransactionsInterface.ui.cboType;
-            sendObj['id'] = _TransactionsInterface.ui.txtID;
             sendObj['profileID'] = _TransactionsInterface.ui.cboProfile;
             // sendObj['status'] = _TransactionsInterface.ui.cboStatus;
             sendObj['invoice'] = _TransactionsInterface.ui.cboInvoice;
@@ -286,7 +295,6 @@ export class Transactions {
             }
             _TransactionsInterface.data.debit.searchSource = source;
 
-            await this.switchAccount();
         } else if (type === 3) {
             _TransactionsInterface.data.quickBooks.searched = false;
             _TransactionsInterface.data.quickBooks.transactions = [];
@@ -305,12 +313,18 @@ export class Transactions {
         if (response.ok) {
             const data = await response.json();
             const pendingRefund = data && data.pendingRefund || 0;
+            let headerRulesPO = false;
+            let headerRulesInvoice = false;
+            let headerRulesNote = false;
+
+
             let transactions = [];
             if (Array.isArray(data)) {
                 transactions = data;
             } else if (data.transactions && data.transactions.length) {
                 transactions = data.transactions;
             }
+
             if (type == 1) {
                 let totalTransactions = 0, totalMoney = 0;
                 if (transactions && transactions.length > 0) {
@@ -330,6 +344,15 @@ export class Transactions {
                 if (transactions && transactions.length > 0) {
                     transactions = transactions.filter(item => item.type !== 9 || _TransactionsInterface.ui.txtID !== '' || item.fromAmountFiat !== 0);
                     transactions.forEach(item => {
+                        if (!headerRulesPO && item.po) {
+                            headerRulesPO = true;
+                        }
+                        if (!headerRulesPO && item.invoice) {
+                            headerRulesInvoice = true;
+                        }
+                        if (!headerRulesPO && item.notes) {
+                            headerRulesNote = true;
+                        }
                         if (Array.isArray(data)) {
                             totalTransactions++;
                             totalCredits += Number(item.type == "Credit" ? item.amount : 0);
@@ -351,6 +374,11 @@ export class Transactions {
                 _TransactionsInterface.data.debit.totalTransactions = totalTransactions;
                 _TransactionsInterface.data.debit.totalCredits = round(totalCredits, 2);
                 _TransactionsInterface.data.debit.totalDebits = round(totalDebits, 2);
+
+                _TransactionsInterface.data.debit.headerRules.showPO = headerRulesPO;
+                _TransactionsInterface.data.debit.headerRules.showInvoice = headerRulesInvoice;
+                _TransactionsInterface.data.debit.headerRules.showNote = headerRulesNote;
+
             } else if (type == 3) {
                 _TransactionsInterface.data.quickBooks.transactions = transactions;
                 _TransactionsInterface.data.quickBooks.checkedRows = transactions.map((item) => Object.assign({ id: item['id'], checked: false, lock: item["lock"] }));
@@ -368,6 +396,10 @@ export class Transactions {
         updateStore.store = TransactionsInterface;
         updateStore.value = _TransactionsInterface;
         updateStore.update();
+        
+        if (type === 2) {
+            await this.switchAccount();
+        }
     };
 
     download = type => {
@@ -396,15 +428,15 @@ export class Transactions {
             _TransactionsInterface.data.debit.gridHeaders = [
                 { text: _.GetLabel('Date') },
                 { text: _.GetLabel('Type') },
-                { text: _.GetLabel('Invoice') },
-                { text: _.GetLabel('PO') },
+                _TransactionsInterface.data.debit.headerRules.showInvoice ? { text: _.GetLabel('Invoice') }:null,
+                _TransactionsInterface.data.debit.headerRules.showPO ?{ text: _.GetLabel('PO') }:null,
                 { text: _.GetLabel('Recipient') },
                 { text: _.GetLabel('Status') },
                 { text: _.GetLabel('Sent') },
                 { text: _.GetLabel('Received') },
                 { text: _.GetLabel('Coin') },
                 { text: _.GetLabel('Balance') },
-                { text: _.GetLabel('Note') },
+                _TransactionsInterface.data.debit.headerRules.showNote ?{ text: _.GetLabel('Note') } : null,
                 { text: '', class: 'action' }
             ]
         } else if (_TransactionsInterface.ui.accountType == 4) {

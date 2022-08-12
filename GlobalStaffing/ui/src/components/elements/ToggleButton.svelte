@@ -27,6 +27,7 @@
 	export let componentClass = '';
 	export let spread = false;
 	export let label = '';
+	export let tip = '';
 	export let itemsConstructor = '';
 	export let pill = undefined;
 	export let nav = undefined;
@@ -430,7 +431,7 @@
 		class:disabled
 		aria-disabled={disabled || undefined}>
 		{#if label}
-			<Label text={label} />
+			<Label text={label} {tip} />
 		{/if}
 		<div class="bbTB_w d-flex flex-{ticket ? 'column gap-2' : 'row gap-1'}  ns {size} {nav ? 'nav' : ''} {nav ? 'br-100' : ''} {ticket ? 'ticket' : ''} {componentClass}" {...$$restProps}>
 			{#each items as item, i}

@@ -15,6 +15,7 @@
 
 	export let className = '',
 		label = '',
+		tip = '',
 		required = false,
 		phoneCode = '',
 		phoneCountry = '',
@@ -77,7 +78,7 @@
 
 <div class="bbPhone {className}">
 	{#if label}
-		<Label text={label} />
+		<Label text={label} {tip} />
 	{/if}
 	<div class="d-flex gap-0">
 		{#if !hideCountryCode}

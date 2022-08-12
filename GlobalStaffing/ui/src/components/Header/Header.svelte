@@ -195,7 +195,7 @@
 														<span class="link" on:click={() => handleWizardOpen(1)}>Bank Withdrawal</span>
 													{/if} -->
 													{#if $menus['Invoices']}
-														<a href={$menus['Invoices']}>Invoices</a>
+														<a href={$menus['Invoices']}>Request</a>
 													{/if}
 													<!-- <hr />
 													{#if $menus['Pay Bills']}

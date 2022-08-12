@@ -363,8 +363,12 @@
 															{eTransactionType[item.type]}
 														{/if}
 													</div>
-													<div class="g-c">{item.invoice}</div>
-													<div class="g-c">{item.po}</div>
+													{#if $TransactionsInterface.data.debit.headerRules.showInvoice}
+														<div class="g-c">{item.invoice}</div>
+													{/if}
+													{#if $TransactionsInterface.data.debit.headerRules.showPO}
+														<div class="g-c">{item.po}</div>
+													{/if}
 													<div class="g-c">
 														{#if item.description !== ''}
 															{#if item.agreement !== ''}
@@ -403,10 +407,12 @@
 														</div>
 													</div>
 													<div class="g-c">{FormatString.Currency(item.fromAmountFiat)}</div>
-													<div class="g-c">{FormatString.Currency(item.subTotal)}</div>
+													<div class="g-c">{FormatString.Currency(item.toAmountFiat)}</div>
 													<div class="g-c">{`${item.toAmount} ${item.toCoinCode}`}</div>
 													<div class="g-c">{FormatString.Currency(item.runningBalance)}</div>
-													<div class="g-c text-break">{item.notes}</div>
+													{#if $TransactionsInterface.data.debit.headerRules.showNote}
+														<div class="g-c text-break">{item.notes}</div>
+													{/if}
 													<div class="g-c action">
 														<Context
 															className="hasTitle"

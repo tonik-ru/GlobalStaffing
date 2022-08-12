@@ -133,7 +133,7 @@
 		{/if}
 	</div>
 {:else}
-	<Link icon="/app/multicolor/mc-switch" iconSize="xxs" onClick={mobileSwitchScreen} />
+	<Link icon="/nopack/multicolor/mc-switch" iconSize="xxs" onClick={mobileSwitchScreen} />
 {/if}
 
 {#if $device.mobile && switchComponent}

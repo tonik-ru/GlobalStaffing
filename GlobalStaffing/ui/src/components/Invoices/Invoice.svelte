@@ -251,7 +251,7 @@
 				postURL={'transactionsSaveInvoiceV2'}
 				postJSON={[$InvoicesInterface.data.workingData['invoices'][0], $InvoicesInterface.data.initialData['invoices'][0]]}
 				on:submit={invoiceSaved} /> -->
-			<Button size="lg" text="Save Invoice" validate="invoice" on:submit={() => coreInvoices.saveInvoice()} />
+			<Button size="lg" text="Save Request" validate="invoice" on:submit={() => coreInvoices.saveInvoice()} />
 			<Button size="lg" kind="default" text={_.GetLabel('cancel')} onClick={() => coreInvoices.closeInvoice()} />
 		</div>
 

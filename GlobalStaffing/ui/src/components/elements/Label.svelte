@@ -4,14 +4,37 @@
     Example of use:
         <Label text="Label Text" LabelFor="" />
 -->
-
 <script lang="ts">
-  import {SvgIcon} from '../../services/elements';
+	import { onMount } from 'svelte';
 
-  export let text : string = '';
-  export let className : string = '';
-  export let labelFor : string = '';
+	import { SvgIcon, Tip } from '../../services/elements';
 
+	export let text: string = '';
+	export let className: string = '';
+	export let labelFor: string = '';
+	export let tip = '';
+
+	let includesAsterisk = false;
+	onMount(() => {
+		if (text.includes('*')) {
+			includesAsterisk = true;
+		}
+	});
 </script>
 
-<label class="form-label ns {className}" for="{labelFor}">{text}</label>
+<label class="form-label ns {className}" for={labelFor}>
+	<div class="d-flex flex-row gap-1 align-content-center">
+		{#if !includesAsterisk}
+			{text}
+		{:else}
+			{text.split('*')[0]}
+			<span class="text-danger"> *</span>
+			{#if text.split('*')[1]}
+				{text.split('*')[1]}
+			{/if}
+		{/if}
+		{#if tip}
+			<Tip tooltip={tip.length < 80 ? tip : undefined} title={text} text={tip} />
+		{/if}
+	</div>
+</label>

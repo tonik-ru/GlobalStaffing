@@ -384,7 +384,7 @@ Public Class restCommon
         output.Add("Transfer Funds", If(superUser OrElse UP.AllowTransfer, "/Wallets?tb=1", ""))
         output.Add("Withdraw To Bank", If(superUser OrElse UP.AllowTransfer, "/Pay/Withdraw", ""))
         output.Add("Send Wire Transfer", If(superUser OrElse UP.AllowTransfer, "/Pay/Wire", ""))
-        output.Add("Invoices", If(superUser OrElse UP.AllowInvoices, "/invoices", ""))
+        output.Add("Invoices", If(superUser OrElse UP.AllowInvoices, "/request", ""))
         output.Add("Onetime Deposit", If(superUser OrElse UP.AllowTransfer, "/Deposits", ""))
         output.Add("Recurring Deposits", If(superUser OrElse UP.AllowDepositSchedule, "/DepositSchedule", ""))
         output.Add("Recipients", If(superUser OrElse UP.AllowRecipient, "/Recipient", ""))

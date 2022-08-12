@@ -14,6 +14,7 @@
 
 	let randomN = Math.floor(Math.random() * 10000);
 	export let label: string = '',
+		tip: string = '',
 		className: string = '',
 		componentClass: string = '',
 		startDate = null,
@@ -112,7 +113,7 @@
 
 <div class="bbDaterange {className}">
 	{#if label}
-		<Label text={label} />
+		<Label text={label} {tip} />
 	{/if}
 
 	<input {id} class="form-control {componentClass} {size}" bind:this={ref} type="daterange" {...$$restProps} />
