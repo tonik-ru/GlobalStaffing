@@ -863,10 +863,12 @@ export class Billing {
 		}
 	};
 
-	saveReplenishFeeAmount = async (amount) => {
-		const _SettingsInterface = get(SettingsInterface);
+	saveReplenishFeeAmount = async (amount, fromAccountID) => {
+		let valid = await Validate('replenishModal');
+		if (!valid) return;
 
-		const response = await fetch.POSTJSON('replenishFeeAccount', {replenishAmount: amount, fromAccountID:0});
+		const _SettingsInterface = get(SettingsInterface);
+		const response = await fetch.POSTJSON('replenishFeeAccount', { replenishAmount: amount, fromAccountID });
 
 		if (response.ok) {
 			//   let res = await response.json();

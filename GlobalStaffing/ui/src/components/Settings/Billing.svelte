@@ -7,22 +7,26 @@
 	import { escrow } from '../../services/utilities/stores';
 	import { LOCATION_ORIGIN } from '../../services/utilities/urls';
 	import { getSessionSettings } from '../../main-shared';
+	import { Payments, PaymentsInterface } from '../Payments/services';
+
+	const coreSettings = new Billing();
+	const payments = new Payments();
 
 	export let permissions = undefined;
-	const coreSettings = new Billing();
-
 	export let activeComponent: any = 'History';
 
 	let tabs = ['History', 'Details'],
 		amount,
+		fromAccountID,
 		df,
 		de;
 
-	$: !$SettingsInterface.modal.open ? (amount = null) : '';
+	$: !$SettingsInterface.modal.open ? ((amount = null), (fromAccountID = null)) : '';
 
 	onMount(async () => {
 		await getSessionSettings({ escrow: true });
 		await coreSettings.getTransactionFees();
+		await payments.wizardAccounts();
 
 		if (!tabs.includes(activeComponent)) {
 			activeComponent = 'History';
@@ -211,26 +215,37 @@
 	</div>
 
 	{#if $SettingsInterface.modal.open && $SettingsInterface.modal.name == 'fundManual'}
-		<ModalHandler title="Manual Fee Replenishment" type="Modal" on:submit={() => coreSettings.saveReplenishFeeAmount(amount)} bind:open={$SettingsInterface.modal.open} actionText="Replenish">
-			<span class="db mb-3 t-6">Available Replenish Packages:</span>
+		<ModalHandler
+			title="Manual Fee Replenishment"
+			type="Modal"
+			keepOpen
+			on:submit={() => coreSettings.saveReplenishFeeAmount(amount, fromAccountID)}
+			bind:open={$SettingsInterface.modal.open}
+			actionText="Replenish">
+			<div class="col-12" id="replenishModal">
+				<span class="db mb-3 t-6">From Account:</span>
+				<Dropdown size="md" search required className="mb-2" placeholder="Select Source" accounts={$PaymentsInterface.objects.fromAccounts} bind:selectedValue={fromAccountID} />
 
-			<div class="d-flex justify-content-center gap-2">
-				<Ticket title="$100" className="mb-3" value="100" selectable group="a1" on:select={() => selectAmount(100)} on:unselect={() => (amount = null)} />
-				<Ticket title="$500" className="mb-3" value="500" selectable group="a1" on:select={() => selectAmount(500)} on:unselect={() => (amount = null)}>
-					<!-- <span>+$10 free</span> -->
-				</Ticket>
-				<Ticket title="$1000" className="mb-3" value="1000" selectable group="a1" on:select={() => selectAmount(1000)} on:unselect={() => (amount = null)}>
-					<!-- <span>+$30 free</span> -->
-				</Ticket>
+				<span class="db mb-3 t-6">Available Replenish Packages:</span>
+
+				<div class="d-flex justify-content-center gap-2">
+					<Ticket title="$100" className="mb-3" value="100" selectable group="a1" on:select={() => selectAmount(100)} on:unselect={() => (amount = null)} />
+					<Ticket title="$500" className="mb-3" value="500" selectable group="a1" on:select={() => selectAmount(500)} on:unselect={() => (amount = null)}>
+						<!-- <span>+$10 free</span> -->
+					</Ticket>
+					<Ticket title="$1000" className="mb-3" value="1000" selectable group="a1" on:select={() => selectAmount(1000)} on:unselect={() => (amount = null)}>
+						<!-- <span>+$30 free</span> -->
+					</Ticket>
+				</div>
+				<p>Above amount will be deducted from your account right away. It will appear in your Gas Account within few min</p>
+				<p>Gas Account is used to pay for future transactions and doesn't expire</p>
+				{#if amount}
+					<span class="d-flex justify-content-between">
+						<p>Current balance: <span class="fw-bold">{FormatString.Currency($escrow)}</span></p>
+						<p>After replenishment: <span class="fw-bold">{FormatString.Currency($escrow + amount)}</span></p>
+					</span>
+				{/if}
 			</div>
-			<p>Above amount will be deducted from your account right away. It will appear in your Gas Account within few min</p>
-			<p>Gas Account is used to pay for future transactions and doesn't expire</p>
-			{#if amount}
-				<span class="d-flex justify-content-between">
-					<p>Current balance: <span class="fw-bold">{FormatString.Currency($escrow)}</span></p>
-					<p>After replenishment: <span class="fw-bold">{FormatString.Currency($escrow + amount)}</span></p>
-				</span>
-			{/if}
 		</ModalHandler>
 	{/if}
 
