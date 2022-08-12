@@ -325,7 +325,7 @@
 												<!-- BANK ACCOUNT PROFILE-->
 												{#if profile.type == 5}
 													<div class="acc_i_c br-100 d-flex align-items-center justify-content-center" style="width:35px; height:35px;">
-														<SvgIcon icon="app/bank" size={16} />
+														<SvgIcon icon="app/bank2" size={16} />
 													</div>
 													<div class="overflow-h">
 														<span class="db fs70 lh-1 text-muted">
@@ -380,7 +380,7 @@
                                             bind:groupSelectedValue={$PaymentsInterface.profile.id}>
                                             <div class="d-flex gap-2 align-items-center">
                                                 <div class="acc_i_c br-100 d-flex align-items-center justify-content-center" style="width:35px; height:35px;">
-                                                    <SvgIcon icon="app/bank" size={16} />
+                                                    <SvgIcon icon="app/bank2" size={16} />
                                                 </div>
                                                 <div class="overflow-h">
                                                     <span class="db fs70 lh-1 text-muted">

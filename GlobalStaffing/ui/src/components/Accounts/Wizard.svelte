@@ -67,7 +67,7 @@
 					accounts.handleType(true);
 				}}
 				items={[
-					{ text: 'Wallet', value: 1, icon: 'app/wallet' },
+					{ text: 'Wallet', value: 1, icon: 'app/wallet2' },
 					{ text: 'API Connector', value: 5, icon: 'plug' },
 					{ text: 'Bank Connector', value: 4, icon: 'bank' },
 				]} />
