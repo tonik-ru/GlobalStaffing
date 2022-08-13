@@ -33,64 +33,57 @@
 	export let id = '';
 	let randomN = Math.floor(Math.random() * 10000);
 	if (!id) id = 'bbModal' + randomN;
-	export let title: string = '';
-	export let text: string = '';
-	export let html: string = ''; // BE CAREFUL HOW THIS IS USED, AVOID XSS
-	export let kind: any = '';
-	export let actionKind: any = 'primary';
-	export let look: any = 'default';
-	export let postURL: string = '';
-	export let postData: any = undefined;
-	export let width: number = 600;
+	export let title: string = '',
+		text: string = '',
+		html: string = '', // BE CAREFUL HOW THIS IS USED, AVOID XSS
+		kind: any = '',
+		actionKind: any = 'primary',
+		look: any = 'default',
+		postURL: string = '',
+		postData: any = undefined,
+		width: number = 600,
+		widget = false, // Widget option changes a style of modal with centered text and bigger action buttons // Default is a dialog style
+		singleAction = undefined, // if passed is "false" logic will change, leave this prop default to underfined!
+		disabledAction = false,
+		message = false, // message type carries no further action, the only action is to close the modal box // close function will be called as submit
+		hidePrimaryButton = false,
+		allowFootSlot = false,
+		allowTopClose = true,
+		actionText: string = message ? 'Close' : kind.toLowerCase() == 'warning' ? 'Confirm' : 'Save',
+		closeButtonText: string = 'Cancel',
+		hideCloseButton: boolean = false,
+		differentiateCloseClick = undefined, // click close will be handled differently from "close" event, with a separate dispatch of "clickclose" event
+		validate: any = '', // ID or Class or parent to validate elements in OR true/false to detect parent automatically
+		keepOpen = true,
+		className: string = '',
+		componentClass: string = '',
+		contentClass: string = '',
+		titleClass: string = '',
+		footClass: string = '',
+		icon = undefined,
+		iconSize: string | number = 'lg',
+		topMargin = 0,
+		/* End element options */
 
-	export let widget = false; // Widget option changes a style of modal with centered text and bigger action buttons // Default is a dialog style
-	export let singleAction = undefined; // if passed is "false" logic will change, leave this prop default to underfined!
-	export let disabledAction = false;
-	export let message = false; // message type carries no further action, the only action is to close the modal box // close function will be called as submit
-	export let hidePrimaryButton = false;
-	export let allowFootSlot = false;
+		ref = null /** Obtain a reference to the button HTML element */,
+		open = false,
+		// export let data = [];
 
-	export let allowTopClose = true;
-
-	export let actionText: string = message ? 'Close' : kind.toLowerCase() == 'warning' ? 'Confirm' : 'Save';
-	export let closeButtonText: string = 'Cancel';
-	export let hideCloseButton: boolean = false;
-	export let differentiateCloseClick = undefined; // click close will be handled differently from "close" event, with a separate dispatch of "clickclose" event
-	export let validate: any = ''; // ID or Class or parent to validate elements in OR true/false to detect parent automatically
-	export let keepOpen = true;
-	export let className: string = '';
-	export let componentClass: string = '';
-	export let contentClass: string = '';
-	export let titleClass: string = '';
-	export let footClass: string = '';
-	export let icon = undefined;
-	export let iconSize: string | number = 'lg';
-
-	export let topMargin = 0;
-	/* End element options */
-
-	export let ref = null; /** Obtain a reference to the button HTML element */
-	export let open = false;
-	// export let data = [];
-
-	export let hideContent = false;
-	export let hideSubTitle = false;
-	export let centerAlign = true;
-
-	export let caller = undefined;
-
-	/* mobile specific props */
-	export let mobileNavBar = true;
+		hideContent = false,
+		hideSubTitle = false,
+		centerAlign = true,
+		caller = undefined,
+		/* mobile specific props */
+		mobileNavBar = true;
 
 	let modalBox = null,
-		refBox = null;
-	let sizeSet = false;
-	let fullSize = false;
-	let rememberPositionTop = undefined;
+		refBox = null,
+		sizeSet = false,
+		fullSize = false,
+		rememberPositionTop = undefined,
+		hasSlots = $$slots.default != undefined ? true : false;
 
 	const dispatch = createEventDispatcher();
-
-	let hasSlots = $$slots.default != undefined ? true : false;
 
 	modals += 1;
 
@@ -244,15 +237,16 @@
 	const documentClick = (event) => {};
 
 	/* Modal Size Logic */
-	let windowHeight;
-	let windowWidth;
-	let modalWidth;
-	let modalHeight;
-	let obContentHeight;
-	let modalH_gt_windowH = false;
-	let setTopPosition = window ? window.scrollY : 0;
-	let addHideScrollBar = false;
-	let removeHideScrollBar = false;
+	let windowHeight,
+		windowWidth,
+		modalWidth,
+		modalHeight,
+		obContentHeight,
+		modalH_gt_windowH = false,
+		setTopPosition = window ? window.scrollY : 0,
+		addHideScrollBar = false,
+		removeHideScrollBar = false;
+
 	$: if (!fullSize && modalBox != null) {
 		//modalHeight = modalBox.offsetHeight;
 		//modalWidth = modalBox.offsetWidth;
@@ -337,13 +331,7 @@
 			style="width:100%; max-width:{width}px;
             height: {refBox && refBox.scrollHeight > windowHeight ? '93' : '100'}vh !important;
             {!fullSize && (modalWidth < windowWidth || windowWidth > 767) ? 'left:calc(50% - ' + modalWidth / 2 + 'px)' : 'left:0'};
-            {!fullSize
-				? modalHeight < windowHeight
-					? 'top:calc(50% - ' + modalHeight / 2 + 'px)'
-					: 'top:' + setTopPosition + 'px;'
-				: topMargin && _setTop
-				? 'top:' + topMargin + 'px'
-				: 'top:5px;'};">
+            {!fullSize ? (modalHeight < windowHeight ? 'top:calc(50% - ' + modalHeight / 2 + 'px)' : 'top:' + setTopPosition + 'px;') : topMargin ? 'top:' + topMargin + 'px' : 'top:5px;'};">
 			<div
 				in:animate
 				bind:this={refBox}
