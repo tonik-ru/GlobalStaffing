@@ -327,7 +327,6 @@
 			class:fixed={!modalH_gt_windowH}
 			class:scrolling={modalHeight > windowHeight || obContentHeight > windowHeight}
 			style="width:100%; max-width:{width}px;
-            height: {refBox && refBox.scrollHeight > windowHeight ? '93' : ''}vh !important;
             {!fullSize && (modalWidth < windowWidth || windowWidth > 767) ? 'left:calc(50% - ' + modalWidth / 2 + 'px)' : 'left:0'};
             {!fullSize ? (modalHeight < windowHeight ? 'top:calc(50% - ' + modalHeight / 2 + 'px)' : 'top:' + setTopPosition + 'px;') : topMargin ? 'top:' + topMargin + 'px' : 'top:5px;'};">
 			<div
