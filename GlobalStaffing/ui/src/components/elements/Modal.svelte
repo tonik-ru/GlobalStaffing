@@ -82,7 +82,8 @@
 	/* mobile specific props */
 	export let mobileNavBar = true;
 
-	let modalBox = null;
+	let modalBox = null,
+		refBox = null;
 	let sizeSet = false;
 	let fullSize = false;
 	let rememberPositionTop = undefined;
@@ -308,6 +309,8 @@
 	const animate = (node, args) => {
 		return fullSize ? fly(node, { y: 100, duration: 500, easing: expoOut, opacity: 1 }) : scale(node, { start: 0.7, duration: 300, easing: expoOut });
 	};
+
+	$: _setTop = refBox && refBox.offsetHeight < refBox.scrollHeight;
 </script>
 
 {#if open}
@@ -332,10 +335,18 @@
 			class:fixed={!modalH_gt_windowH}
 			class:scrolling={modalHeight > windowHeight || obContentHeight > windowHeight}
 			style="width:100%; max-width:{width}px;
+            height: {refBox && refBox.scrollHeight > windowHeight ? '93' : '100'}vh !important;
             {!fullSize && (modalWidth < windowWidth || windowWidth > 767) ? 'left:calc(50% - ' + modalWidth / 2 + 'px)' : 'left:0'};
-            {!fullSize ? (modalHeight < windowHeight ? 'top:calc(50% - ' + modalHeight / 2 + 'px)' : 'top:' + setTopPosition + 'px;') : topMargin ? 'top:' + topMargin + 'px' : 'top:0px;'};">
+            {!fullSize
+				? modalHeight < windowHeight
+					? 'top:calc(50% - ' + modalHeight / 2 + 'px)'
+					: 'top:' + setTopPosition + 'px;'
+				: topMargin && _setTop
+				? 'top:' + topMargin + 'px'
+				: 'top:5px;'};">
 			<div
 				in:animate
+				bind:this={refBox}
 				class="OBox d-flex {$device.desktop ? 'flex-row flex-wrap flex-dc' : 'flex-column'} {!fullSize ? 'b-r shadow_l' : ''} msn {look == 'crystal' && $device.desktop
 					? 'bg-transparent'
 					: ''} w100 {componentClass}"
