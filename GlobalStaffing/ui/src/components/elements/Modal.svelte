@@ -303,6 +303,8 @@
 	const animate = (node, args) => {
 		return fullSize ? fly(node, { y: 100, duration: 500, easing: expoOut, opacity: 1 }) : scale(node, { start: 0.7, duration: 300, easing: expoOut });
 	};
+	/* how about this solution for hamburger menu scroll */
+	$: _setHeight = message && singleAction && fullSize && refBox && refBox.scrollHeight > windowHeight ? '93vh' : '';
 </script>
 
 {#if open}
@@ -327,6 +329,7 @@
 			class:fixed={!modalH_gt_windowH}
 			class:scrolling={modalHeight > windowHeight || obContentHeight > windowHeight}
 			style="width:100%; max-width:{width}px;
+            height: {_setHeight} !important;
             {!fullSize && (modalWidth < windowWidth || windowWidth > 767) ? 'left:calc(50% - ' + modalWidth / 2 + 'px)' : 'left:0'};
             {!fullSize ? (modalHeight < windowHeight ? 'top:calc(50% - ' + modalHeight / 2 + 'px)' : 'top:' + setTopPosition + 'px;') : topMargin ? 'top:' + topMargin + 'px' : 'top:5px;'};">
 			<div
