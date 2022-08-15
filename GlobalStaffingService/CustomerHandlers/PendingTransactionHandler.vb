@@ -608,7 +608,10 @@ Public Class PendingTransactionHandler
             Dim Wto = FindWallet(T.toAddress, T.toCoinCode, T.Network)
             Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
             Dim fromCoin As CryptoCoin, toCoin As CryptoCoin
-            If Wfrom Is Nothing AndAlso T.type = eTransactionType.Consolidation Then
+
+            'or maybe we should use FindFromWalletAsync for any consolidation wallet?
+            'it's not OK to have InternalUse account here
+            If (Wfrom Is Nothing OrElse Wfrom.typeID = eAccountType.InternalUse) AndAlso T.type = eTransactionType.Consolidation Then
                 Wfrom = Await FindFromWalletAsync(T).ConfigureAwait(False)
             End If
             If Wfrom Is Nothing AndAlso T.type = eTransactionType.ForwardIncoming Then
