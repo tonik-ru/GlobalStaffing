@@ -3613,11 +3613,11 @@ Public Class PendingTransactionHandler
                         Dim gasUsed = FeeHelper.GetGasAmount(details, bb.rCoin)
                         Dim gasUsedFiat = 0D
 
-                        If bb.rCoin.IsNative AndAlso T.fromCoinCode.ToLower = bb.rCoin.CoinCode.ToLower Then
-                            T.fromAmount += gasUsed
-                            pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
-                        Else
-                            gasUsedFiat = Await FeeHelper.GetGasFiat(details, FiatCode).ConfigureAwait(False)
+                        'If bb.rCoin.IsNative AndAlso T.fromCoinCode.ToLower = bb.rCoin.CoinCode.ToLower Then
+                        '    T.fromAmount += gasUsed
+                        '    pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
+                        'Else
+                        gasUsedFiat = Await FeeHelper.GetGasFiat(details, FiatCode).ConfigureAwait(False)
 
                             If T.type = eTransactionType.ServiceReplenish Then
                                 Await InsertTransactionFeeAsync(T.id, 0, T.fromAmountFiat, T.fromAmountFiat - gasUsedFiat, eTransactrionFeeType.Gas, T.txID, 0).ConfigureAwait(False)
@@ -3625,7 +3625,7 @@ Public Class PendingTransactionHandler
                                 feeAmount = Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat).Amount
                                 Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, feeAmount * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
                             End If
-                        End If
+                        'End If
                     End If
 
                 ElseIf T.type = eTransactionType.ServiceFee Then
