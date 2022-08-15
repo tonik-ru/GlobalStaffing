@@ -4,6 +4,6 @@
     {
         EARN,
         DEPOSIT,
-        WITHDRAWAL
+        WITHDRAW
     }
 }

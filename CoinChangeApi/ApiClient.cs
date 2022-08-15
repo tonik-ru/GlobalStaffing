@@ -92,7 +92,7 @@ namespace CoinChangeApi
                     return tx;
                 }
                 var err = JsonConvert.DeserializeObject<Model.ErrorMsg>(await resp.Content.ReadAsStringAsync().ConfigureAwait(false));
-                throw new Exception(err.message);
+                throw new Exception(err.error_details.FirstOrDefault(x => !string.IsNullOrEmpty(x.message))?.message);
             }
         }
 
@@ -148,8 +148,8 @@ namespace CoinChangeApi
                 var resp = await c.PostAsync(prefix + "/earn_clients/transactions/withdraw/", content).ConfigureAwait(false);
                 if (!resp.IsSuccessStatusCode)
                 {
-                    var err = JsonConvert.DeserializeObject<Model.ErrorMsg>(await resp.Content.ReadAsStringAsync().ConfigureAwait(false));
-                    throw new Exception(err.message);
+                    var err = JsonConvert.DeserializeObject<List<Model.ErrorMsg>>(await resp.Content.ReadAsStringAsync().ConfigureAwait(false));
+                    throw new Exception(err.FirstOrDefault ()?.error_details.FirstOrDefault(x => !string.IsNullOrEmpty(x.message))?.message);
                 }
                 var tx = JsonConvert.DeserializeObject<Model.Transaction>(await resp.Content.ReadAsStringAsync().ConfigureAwait(false));
                 return tx;
@@ -194,7 +194,7 @@ namespace CoinChangeApi
                 if (!resp.IsSuccessStatusCode)
                 {
                     var err = JsonConvert.DeserializeObject<Model.ErrorMsg>(await resp.Content.ReadAsStringAsync().ConfigureAwait(false));
-                    throw new Exception(err.message);
+                    throw new Exception(err.error_details.FirstOrDefault(x=>!string.IsNullOrEmpty(x.message))?.message);
                 }
             }
         }

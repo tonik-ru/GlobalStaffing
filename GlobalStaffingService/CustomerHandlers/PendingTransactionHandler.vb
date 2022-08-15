@@ -2098,11 +2098,16 @@ Public Class PendingTransactionHandler
                 pList.Add(New SqlParameter("@amountFiat", T.fromAmountFiat))
                 pList.Add(New SqlParameter("@coinCode", T.fromCoinCode))
                 pList.Add(New SqlParameter("@fromWallet", Wallet.address))
+                Dim toWallet = T.toAddress
+                If Not String.IsNullOrEmpty(T.toWalletBB) Then
+                    Dim pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(reserveID).ConfigureAwait(False)
+                    Dim rwallet = ReservePoolMgr.GetPoolConsolidationWallet(pool, T.toCoinCode, T.Network)
+                    If rwallet IsNot Nothing Then
+                        toWallet = rwallet.address
+                    End If
+                End If
 
-                Dim pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(reserveID).ConfigureAwait(False)
-                Dim rwallet = ReservePoolMgr.GetPoolConsolidationWallet(pool, T.toCoinCode, T.Network)
-
-                pList.Add(New SqlParameter("@toWallet", If(rwallet IsNot Nothing, rwallet.address, T.toAddress)))
+                pList.Add(New SqlParameter("@toWallet", toWallet))
             End If
             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray()).ConfigureAwait(False)
         Finally

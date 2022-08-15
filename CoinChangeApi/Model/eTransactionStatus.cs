@@ -3,7 +3,7 @@
     public enum eTransactionStatus
     {
         REQUESTED,
-        TRANSFERED_OUT,
+        TRANSFERRED_OUT,
         SENDING,
         SUCCESS,
         FAILED

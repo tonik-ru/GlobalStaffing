@@ -1,9 +1,10 @@
-﻿namespace CoinChangeApi.Model
+﻿using System.Collections.Generic;
+
+namespace CoinChangeApi.Model
 {
     public class ErrorMsg
     {
-        public string error_code { get; set; }
-        public string message { get; set; }
-        public object data { get; set; }
+        public string field_name;
+        public List<ErrorDetail> error_details;
     }
 }
