@@ -252,7 +252,14 @@ Public Class IncomingTransactionHandler
                     Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
                     Dim eCoin As CryptoCoin = T.Coin
                     If bbCoin IsNot Nothing AndAlso Not T.Coin.isCredit Then
-                        eCoin = Coins.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = T.Coin.CoinCode.ToLower)
+                        Dim wl = Wallets.Where(Function(x) x.bbAddress.ToLower = T.To.ToLower)
+                        Dim w = wl.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = T.Coin.CoinCode.ToLower)
+                        If w Is Nothing Then
+                            eCoin = Coins.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = T.Coin.CoinCode.ToLower AndAlso wl.First.network.ToLower = x.Network.ToLower)
+                            If eCoin Is Nothing Then eCoin = Coins.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = T.Coin.CoinCode.ToLower)
+                        Else
+                            eCoin = Coins.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = T.Coin.CoinCode.ToLower AndAlso w.network.ToLower = x.Network.ToLower)
+                        End If
                     End If
 
                     Dim fromAmountFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(If(bbCoin IsNot Nothing, eCoin.CoinCode, T.Coin.CoinCode), FiatCode, CoinAmount).ConfigureAwait(False)
