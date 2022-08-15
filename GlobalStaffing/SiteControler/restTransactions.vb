@@ -772,12 +772,14 @@ Public Class restTransactions
         Dim holdPayment As TransactionsApprovalRule = Nothing
         If Profile Is Nothing Then
             Profile = New DestinationProfile(SessionBasket.Profiles.Select("incomingTransfer=1", "id")(0))
+
+            holdPayment = SessionBasket.CustomerApprovalRule(WalletFrom, ApprovalRule.eRuleType.Account, WalletTo.ID, fiatAmount)
         Else
             holdPayment = SessionBasket.CustomerApprovalRule(WalletFrom, ApprovalRule.eRuleType.Profile, Profile.ID, fiatAmount)
         End If
 
 
-        If req.direction = eTransferDirection.Receiving AndAlso WalletFrom.Type = eAccountType.Exchange Then
+            If req.direction = eTransferDirection.Receiving AndAlso WalletFrom.Type = eAccountType.Exchange Then
             output.errors.Add(New DataItem With {.ID = "cboFrom", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "exchangeDirection")})
         ElseIf usdcAmount = 0 Then
             output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountRequired")})

@@ -66,7 +66,9 @@ Public Class DB
         End Try
 
         If err.ToString.Contains(" outdated") Then
-            Throw New Exception(err.Message)
+            Throw New Exception(err.Message.Replace("UVE:", ""))
+        ElseIf err.ToString.Contains("UVE:") Then
+            Throw New Exception(err.Message.Replace("UVE:", ""))
         Else
             Dim pText As String = ""
             If params IsNot Nothing AndAlso params.Length > 0 Then

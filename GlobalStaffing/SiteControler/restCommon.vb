@@ -50,15 +50,18 @@ Public Class restCommon
     Public Shared Function StatesByCountry(Request As HttpRequestMessage, req As StatesByCountryInput) As HttpResponseMessage
         'Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
-        Dim R As DataRow = SessionBasket.Countries.Tables(0).Select("countryCode='" & req.code & "'")(0)
-
-        Dim list As List(Of LookupItem) = R.GetChildRows("States").Select(Function(x)
-                                                                              Return New LookupItem() With {.ID = x("abbr").ToString,'.Replace("XX", "") nate doesn't want blanks
-                                                                                                            .Value = If(x("state").ToString = "", x("abbr").ToString, x("state").ToString)}
-                                                                          End Function).ToList
-
+        Dim rows = SessionBasket.Countries.Tables(0).Select("countryCode='" & req.code & "'")
         Dim output As New StatesByCountryResult
-        output.states = list
+        If rows.Count > 0 Then
+            Dim R As DataRow = rows(0)
+
+            Dim list As List(Of LookupItem) = R.GetChildRows("States").Select(Function(x)
+                                                                                  Return New LookupItem() With {.ID = x("abbr").ToString,'.Replace("XX", "") nate doesn't want blanks
+                                                                                                            .Value = If(x("state").ToString = "", x("abbr").ToString, x("state").ToString)}
+                                                                              End Function).ToList
+
+            output.states = list
+        End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")

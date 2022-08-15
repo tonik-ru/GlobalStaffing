@@ -319,6 +319,7 @@ Public Class restNFT
 
             Dim ids As String() = dtOwners.Rows.Cast(Of DataRow).Select(Function(x) x("customerID").ToString).Distinct.ToArray
             Dim names As String() = dtOwners.Rows.Cast(Of DataRow).Select(Function(x) x("name").ToString).Distinct.ToArray
+            Dim depositAppId As Integer
 
             'create Cochain deposit wallet
             If dsNFT.Tables("nft").Rows.Count = 0 OrElse dsNFT.Tables("nft")(0)("bankID").ToString = "" Then
@@ -402,7 +403,7 @@ Public Class restNFT
                 params.Add(New SqlParameter("@providerId", depositWallet.Provider))
 
                 DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
-                Dim appID As Integer = DT.Rows(0).Item("id")
+                depositAppId = DT.Rows(0).Item("id")
 
                 If depositWallet.Provider = eNetworkProvider.Wyre Then
                     Dim wcwSvc = Biz.Services.ServiceFactory.GetWyreCustomerWalletService()
@@ -413,7 +414,7 @@ Public Class restNFT
                 params.Add(New SqlParameter("@customerID", dtOwners.Rows(0)("masterCustomerID")))
                 params.Add(New SqlParameter("@typeID", eAccountType.InternalUse))
                 params.Add(New SqlParameter("@name", "nft payout - " & Left(Join(names, ","), 100)))
-                params.Add(New SqlParameter("@appID", appID))
+                params.Add(New SqlParameter("@appID", depositAppId))
                 params.Add(New SqlParameter("@favorite ", 0))
                 DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
 
@@ -421,7 +422,7 @@ Public Class restNFT
 
                 params.Clear()
                 params.Add(New SqlParameter("@id", -1))
-                params.Add(New SqlParameter("@depostAppID", appID))
+                params.Add(New SqlParameter("@depostAppID", depositAppId))
                 params.Add(New SqlParameter("@type", req.nftType))
                 params.Add(New SqlParameter("@name", req.name))
                 params.Add(New SqlParameter("@details", xmlDetails))
@@ -460,6 +461,7 @@ Public Class restNFT
             Else
                 output.depositAddress = dsNFT.Tables("nft")(0)("bankID").ToString
                 output.nftID = dsNFT.Tables("nft")(0)("id")
+                depositAppId = dsNFT.Tables("nft")(0)("depostAppID")
             End If
 
 
@@ -557,6 +559,7 @@ Public Class restNFT
                     params.Add(New SqlParameter("@lockedType", eAppLockType.SubApp))
                     params.Add(New SqlParameter("@tag", "asset"))
                     params.Add(New SqlParameter("@createLinkCustomerID", dsNFT.Tables("nft")(0)("vendorCustomerID")))
+                    params.Add(New SqlParameter("@createLinkNftID", output.nftID))
                     If reserveProvider <> eNetworkProvider.Blockchain Then params.Add(New SqlParameter("@providerId", reserveProvider))
 
                     DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
