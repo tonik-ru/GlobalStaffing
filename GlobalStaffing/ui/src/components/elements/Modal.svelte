@@ -304,8 +304,6 @@
 	const animate = (node, args) => {
 		return fullSize ? fly(node, { y: 100, duration: 500, easing: expoOut, opacity: 1 }) : scale(node, { start: 0.7, duration: 300, easing: expoOut });
 	};
-
-	$: !_modalH && topMargin && modalBox ? (_modalH = modalBox.offsetHeight - topMargin + 10) : '';
 </script>
 
 {#if open}
@@ -330,9 +328,8 @@
 			class:fixed={!modalH_gt_windowH}
 			class:scrolling={modalHeight > windowHeight || obContentHeight > windowHeight}
 			style="width:100%; max-width:{width}px;
-            height: {_modalH}px !important;
             {!fullSize && (modalWidth < windowWidth || windowWidth > 767) ? 'left:calc(50% - ' + modalWidth / 2 + 'px)' : 'left:0'};
-            {!fullSize ? (modalHeight < windowHeight ? 'top:calc(50% - ' + modalHeight / 2 + 'px)' : 'top:' + setTopPosition + 'px;') : topMargin ? 'top:' + topMargin + 'px' : 'top:5px;'};">
+            {!fullSize ? (modalHeight < windowHeight ? 'top:calc(50% - ' + modalHeight / 2 + 'px)' : 'top:' + setTopPosition + 'px;') : topMargin ? 'top:' + topMargin + 'px' : ''};">
 			<div
 				in:animate
 				bind:this={refBox}
