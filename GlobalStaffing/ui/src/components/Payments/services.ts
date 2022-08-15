@@ -50,6 +50,7 @@ const PaymentsMethods = {
         editRecipientBank: false,
         newRecipientBank: false,
         newRecipientAccounting: false,
+        newRecipientDetails: false,
         profileSetRecipientUpdate : false,
         ignoreRecipient: false, // one-time payment
         warnAutomaticNetworkSelect : false,
@@ -152,7 +153,7 @@ const newRecipientMethod = {
     ein: "",
     bankCompanyType: 0,
     bankAccountType: 0,
-    bankCurrency: "",
+    bankCurrency: "USD",
     bankFirstName: "",
     bankLastName: "",
     bankAccountNum: "",
@@ -465,6 +466,11 @@ export class Payments {
                                 if (allowSaveProfile) {
                                     let saveProfile = await this.profileSave(_PaymentsInterface.recipient);
                                     if (saveProfile) {
+                                        if (saveProfile.profile && !saveProfile.profile.toAddress) { // NEW PROFILE IS DYNAMIC WALLET
+                                            _PaymentsInterface.ui.selectDestination = false;
+                                            _PaymentsInterface.ui.enterDynamicWalletAddress = true;
+                                            keepStep = true;
+                                        }
                                         _PaymentsInterface.ui.editFromDestination = false;
                                         _PaymentsInterface.ui.newProfile = false;
                                         _PaymentsInterface.ui.editProfile = false;
@@ -677,6 +683,7 @@ export class Payments {
                             _PaymentsInterface.ui.editRecipient = false;
                             _PaymentsInterface.ui.newRecipientBank = false;
                             _PaymentsInterface.ui.newRecipientAccounting = false;
+                            _PaymentsInterface.ui.newRecipientDetails = false;
                             _PaymentsInterface.ui.ignoreRecipient = false;
                         }
                         
@@ -1116,6 +1123,16 @@ export class Payments {
         if (Validate("wiz_transfer")) {
             let _NewRecipient = get(NewRecipient);
             const _PaymentsInterface = get(PaymentsInterface);
+            if (!_PaymentsInterface.ui.newRecipientDetails) {
+                let _newRecipientMethod = clone(newRecipientMethod);
+                delete _newRecipientMethod.typeID
+                delete _newRecipientMethod.status
+                delete _newRecipientMethod.name
+                delete _newRecipientMethod.company
+                delete _newRecipientMethod.receipt
+                _NewRecipient = {..._NewRecipient, ..._newRecipientMethod}
+            }
+
             if (!generic) {
                 if (!_NewRecipient.company) {
                     _NewRecipient.company = _NewRecipient.name;
@@ -1236,12 +1253,21 @@ export class Payments {
 
     gotoStateEditRecipient = async (onlyGetRecipient=false, clearSteps = false) => {
         const _PaymentsInterface = get(PaymentsInterface);
+        let showRecipientsDetails = false;
         let recipientData = _PaymentsInterface.recipient.data.recipients[0];
         recipientData.status = 3; // update status
+        if (recipientData.profiles && recipientData.profiles.length && recipientData.profiles.filter(i=>i.type == 5).length) {
+            showRecipientsDetails = true;
+        } else {
+            if (recipientData.bankCompanyType == 1 || recipientData.address1 || recipientData.emailAddress || recipientData.phone || recipientData.bankAccountNum || recipientData.accountingCategory || recipientData.accountingVendor) {
+                showRecipientsDetails = true;
+            }
+        }
         if (!onlyGetRecipient) {
             _PaymentsInterface.ui.newProfile = false;
             _PaymentsInterface.ui.newRecipient = false;
             _PaymentsInterface.ui.editRecipient = true;
+            _PaymentsInterface.ui.newRecipientDetails = showRecipientsDetails;
             _PaymentsInterface.ui.newRecipientBank = recipientData && recipientData.bankAccountNum ? true : false;
             _PaymentsInterface.ui.newRecipientAccounting = recipientData && recipientData.categoryID ? true : false;
             _PaymentsInterface.ui.showDoneButton = true;
@@ -1432,7 +1458,9 @@ export class Payments {
         // WIRE TRANSFER
         let withdrawalApps = [];
         let genericWireID = null;
+        let showRecipientsDetails = false;
         if (profile.type == 5) {
+            showRecipientsDetails = true;
             let genericWire = await this.createWyreUser();
             if (genericWire == undefined || !Array.isArray(genericWire) || (Array.isArray(genericWire) && !genericWire.length)) {
                 return false;
@@ -1466,6 +1494,7 @@ export class Payments {
         multiUpdateStore.store = PaymentsInterface;
         multiUpdateStore.set = [
             { object: "ui.editProfile", value: true },
+            { object: "ui.newRecipientDetails", value: showRecipientsDetails },
             { object: "ui.profileSetRecipientUpdate", value: profileSetRecipientUpdate },
             { object: "objects.withdrawAppID", value: profile.withdrawAppID ? profile.withdrawAppID : genericWireID },
             { object: "objects.withdrawalApps", value: withdrawalApps}
@@ -1752,7 +1781,7 @@ export class Payments {
         let passRecipient = _NewRecipient;
         passRecipient["bankCompanyType"] = 0;
         passRecipient["bankAccountType"] = 0;
-        passRecipient["bankCurrency"] = "";
+        passRecipient["bankCurrency"] = "USD";
         passRecipient["bankFirstName"] = "";
         passRecipient["bankLastName"] = "";
         passRecipient["bankAccountNum"] = "";

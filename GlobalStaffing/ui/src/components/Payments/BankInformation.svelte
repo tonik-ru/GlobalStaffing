@@ -42,20 +42,35 @@
 		</div>
 		<div class="row g-3 mt-1 mb-1">
 			<div class="col-12">
-				<Input destroyCleanupValue="" label="Account Number/IBAN *" required bind:value={NewRecipient.bankAccountNum} />
+				<Dropdown
+					destroyCleanupValue=""
+					allowInitialRun
+					required
+					items={PaymentsInterface.recipient.data.sendWyreCountries}
+					placeholder="Bank Country"
+					search
+					flags
+					label="Bank Country *"
+					itemsConstructor="text:Value,value:ID"
+					bind:selectedValue={NewRecipient.bankCountry} />
 			</div>
 			<div class="col-12">
-				<Input destroyCleanupValue="" label="Routing" required={!NewRecipient.bankSwiftBic} bind:value={NewRecipient.bankRoutingNum} />
+				<Input destroyCleanupValue="" label={NewRecipient.bankCountry == 'US' ? 'Account Number *' : 'Account Number/IBAN *'} required bind:value={NewRecipient.bankAccountNum} />
 			</div>
-			<div class="col-12">
-				<Input destroyCleanupValue="" label="BIC/Swift" required={!NewRecipient.bankRoutingNum} bind:value={NewRecipient.bankSwiftBic} />
-			</div>
+			{#if NewRecipient.bankCountry == 'US'}
+				<div class="col-12">
+					<Input destroyCleanupValue="" label="Routing" required={!NewRecipient.bankSwiftBic} bind:value={NewRecipient.bankRoutingNum} />
+				</div>
+			{:else}
+				<div class="col-12">
+					<Input destroyCleanupValue="" label="BIC/Swift" required={!NewRecipient.bankRoutingNum} bind:value={NewRecipient.bankSwiftBic} />
+				</div>
+			{/if}
 			<div class="col-12">
 				<Dropdown
 					destroyCleanupValue=""
 					required
-					label="Bank Account Currency *"
-					placeholder="Select Currency"
+					label="Destination Currency *"
 					items={PaymentsInterface.recipient.data.bankCurrency.filter((i) => i.ID)}
 					itemsConstructor="text:Value,value:ID"
 					bind:selectedValue={NewRecipient.bankCurrency} />
@@ -78,19 +93,7 @@
 					itemsConstructor="text:Value,value:ID"
 					bind:selectedValue={NewRecipient.bankAccountType} />
 			</div>
-			<div class="col-12">
-				<Dropdown
-					destroyCleanupValue=""
-					allowInitialRun
-					required
-					items={PaymentsInterface.recipient.data.sendWyreCountries}
-					placeholder="Bank Country"
-					search
-					flags
-					label="Bank Country *"
-					itemsConstructor="text:Value,value:ID"
-					bind:selectedValue={NewRecipient.bankCountry} />
-			</div>
+
 			<div class="col-12">
 				<Input destroyCleanupValue="" label="First Name *" required bind:value={NewRecipient.bankFirstName} />
 			</div>

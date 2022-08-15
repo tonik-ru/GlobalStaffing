@@ -4,6 +4,8 @@ import 'imask/esm/masked/number';
 import 'imask/esm/masked/dynamic';
 import { accountLocale, publicTokens } from './stores';
 
+let accLocale = get(accountLocale);
+
 export const truncate = (fullStr, strLen = 15, separator = '...') => {
 	if (fullStr.length <= strLen) return fullStr;
 
@@ -75,6 +77,16 @@ export default class Format {
 			// mask = IMask(ref, maskOptions);
 			mask.updateValue();
 		}
+
+
+        ref.addEventListener('paste', (event) => {
+            let clipboardData = event.clipboardData || window["clipboardData"];
+            let pastedData = clipboardData.getData('Text');
+            let stripped:number = number(pastedData)
+            if (typeof stripped == "number" && stripped) {
+                ref.value = stripped;
+            }
+        });
 
         ref.addEventListener('IMASKUpdate', (event) => {
             const { format, update, clear } = event.detail;
@@ -236,6 +248,11 @@ export const number = (value: string | number) => {
             num = 0;
         } else {
             let ston: any = value.replace(/^(-)|[^0-9.,]+/g, '$1');
+            if (!accLocale) accLocale= get(accountLocale);
+            let decimal = accLocale.decimals ? accLocale.decimals : '.';
+            if (ston.indexOf(decimal == "." ? "," : ".") > -1) {
+                ston = ston.replace(decimal == "." ? "," : ".", "");
+            }
             if (ston === "" || ston == "." || ston == "," || ston == "-" ||ston == "+") {
                 ston = 0;
             } else {

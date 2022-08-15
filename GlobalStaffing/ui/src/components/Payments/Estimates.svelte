@@ -17,8 +17,10 @@
 			<span class="lh-1 fs90 t-6">Sending</span>
 			<div class="d-flex flex-row gap-2 align-items-center">
 				<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom.coinCode} />
-				<span class="fs110">{$PaymentsInterface.objects.transactionSettings.fromAccount.displayName}</span>
-				<span class="fs80">Network: {$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom.network}</span>
+				<span class="d-flex flex-column lh-1">
+					<span class="fs110 lh-sm">{$PaymentsInterface.objects.transactionSettings.fromAccount.displayName}</span>
+					<span class="fs80">Network: {$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom.network}</span>
+				</span>
 				<div class="d-flex flex-column ms-auto text-end p-r mt--3 nowrap">
 					<h6 class="m0 p0">{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmountFiatTotal)}</h6>
 					<span class="fs100 t-6 lh-1">
@@ -39,8 +41,10 @@
 			<div class="d-flex flex-row gap-2 align-items-center">
 				{#if $PaymentsInterface.ui.wizardType == 0}
 					<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo.coinCode} />
-					<span class="fs110">{$PaymentsInterface.objects.transactionSettings.toAccount.displayName}</span>
-					<span class="fs80">Network: {$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo.network}</span>
+					<span class="d-flex flex-column lh-1">
+						<span class="fs110 lh-sm">{$PaymentsInterface.objects.transactionSettings.toAccount.displayName}</span>
+						<span class="fs80">Network: {$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo.network}</span>
+					</span>
 					<div class="d-flex flex-column ms-auto text-end p-r mt--3 nowrap">
 						<h6 class="m0 p0">{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toAmountFiatTotal)}</h6>
 						<span class="fs100 t-6 lh-1">
