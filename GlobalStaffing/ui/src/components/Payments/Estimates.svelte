@@ -53,8 +53,8 @@
 					</div>
 				{:else if $PaymentsInterface.ui.wizardType == 1}
 					{#if $PaymentsInterface.profile.data.type == 5}
-						<div class="acc_i_c br-100 d-flex align-items-center justify-content-center flex-shrink-0" style="width:35px; height:35px;">
-							<SvgIcon icon="app/bank2" size={16} />
+						<div class="acc_i_c br-100 d-flex align-items-center justify-content-center flex-shrink-0 text-white" style="width:35px; height:35px;">
+							<SvgIcon icon="bank" size={16} />
 						</div>
 					{:else}
 						<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo.coinCode} />

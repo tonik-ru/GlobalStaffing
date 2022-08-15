@@ -46,15 +46,12 @@
     <Content Include="iconsViewer\index.html" />
     <Content Include="package-lock.json" />
     <Content Include="package.json" />
-    <Content Include="public\content\icons\app\bank2.svg" />
-    <Content Include="public\content\icons\app\card2.svg" />
     <Content Include="public\content\icons\app\saving2.svg" />
-    <Content Include="public\content\icons\app\user-mini2.svg" />
     <Content Include="public\content\icons\app\wallet2.svg" />
     <Content Include="public\content\icons\asana.svg" />
     <Content Include="public\content\icons\credit.svg" />
     <Content Include="public\content\icons\crypto\trx.svg" />
-    <Content Include="public\content\icons\crypto\usd2.svg" />
+    <Content Include="public\content\icons\crypto\usd.svg" />
     <Content Include="public\content\icons\crypto\wcp.svg" />
     <Content Include="public\content\icons\crypto\wcr.svg" />
     <Content Include="public\content\icons\edit-full.svg" />
@@ -281,7 +278,7 @@
     <Content Include="public\content\icons\trash-o.svg" />
     <Content Include="public\content\icons\unlock-alt.svg" />
     <Content Include="public\content\icons\upload.svg" />
-    <Content Include="public\content\icons\usd.svg" />
+    <Content Include="public\content\icons\usd-symbol.svg" />
     <Content Include="public\content\icons\user-full.svg" />
     <Content Include="public\content\icons\user-mini.svg" />
     <Content Include="public\content\icons\wallet.svg" />
