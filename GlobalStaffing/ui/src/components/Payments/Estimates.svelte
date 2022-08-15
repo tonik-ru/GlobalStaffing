@@ -18,6 +18,7 @@
 			<div class="d-flex flex-row gap-2 align-items-center">
 				<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom.coinCode} />
 				<span class="fs110">{$PaymentsInterface.objects.transactionSettings.fromAccount.displayName}</span>
+				<span class="fs80">Network: {$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom.network}</span>
 				<div class="d-flex flex-column ms-auto text-end p-r mt--3 nowrap">
 					<h6 class="m0 p0">{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmountFiatTotal)}</h6>
 					<span class="fs100 t-6 lh-1">
@@ -39,6 +40,7 @@
 				{#if $PaymentsInterface.ui.wizardType == 0}
 					<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo.coinCode} />
 					<span class="fs110">{$PaymentsInterface.objects.transactionSettings.toAccount.displayName}</span>
+					<span class="fs80">Network: {$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo.network}</span>
 					<div class="d-flex flex-column ms-auto text-end p-r mt--3 nowrap">
 						<h6 class="m0 p0">{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toAmountFiatTotal)}</h6>
 						<span class="fs100 t-6 lh-1">
@@ -99,10 +101,14 @@
 	</div>
 	<div class="wfc minW60 mx-auto mt-4">
 		<table class="wiz_t_estimate_tbl w100">
-			<tr>
+			<!-- <tr>
 				<td>Asset:</td>
 				<td class="text-end">
-					<SvgIcon className="ms-auto" size={18} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinCurrency.coinCode} />
+					{#if $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom.coinCode === $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo.coinCode}
+						<SvgIcon className="ms-auto" size={18} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo.coinCode} />
+					{:else}
+						<SvgIcon className="ms-auto" size={18} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinCurrency.coinCode} />
+					{/if}
 				</td>
 			</tr>
 			<tr>
@@ -110,7 +116,7 @@
 				<td class="text-end">
 					{$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinCurrency.network}
 				</td>
-			</tr>
+			</tr> -->
 			<tr>
 				<td>Transfer Speed:</td>
 				<td class="text-end">

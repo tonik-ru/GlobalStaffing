@@ -97,7 +97,8 @@ export default class Format {
             }
 		});
 
-		mask.on('accept', () => {});
+        mask.on('accept', () => {
+        });
 	}
 }
 

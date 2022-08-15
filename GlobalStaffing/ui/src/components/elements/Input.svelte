@@ -11,7 +11,7 @@
 <script lang="ts">
 	import { device, hoverClass } from '../../services/utilities/general';
 	import _ from '../../services/utilities/languages';
-	import { afterUpdate, beforeUpdate, onDestroy, onMount, createEventDispatcher } from 'svelte';
+	import { afterUpdate, beforeUpdate, onDestroy, onMount, createEventDispatcher, tick } from 'svelte';
 	import { Regex } from '../../services/utilities/regex';
 	import { Label, SvgIcon } from '../../services/elements';
 

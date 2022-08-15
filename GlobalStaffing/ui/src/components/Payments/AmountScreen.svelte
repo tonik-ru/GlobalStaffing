@@ -65,11 +65,7 @@
 			<Toggle text="25%" size="xs" kind="pill" onClick={() => payments.prefillAmount(25)} />
 			<Toggle text="50%" size="xs" kind="pill" onClick={() => payments.prefillAmount(50)} />
 			<Toggle text="75%" size="xs" kind="pill" onClick={() => payments.prefillAmount(75)} />
-			{#if $PaymentsInterface.ui.allowDust}
-				<Toggle text="100%" size="xs" kind="pill" onClick={() => payments.prefillAmount(-100)} />
-			{:else}
-				<Toggle text="100%" size="xs" kind="pill" onClick={() => payments.prefillAmount(100)} />
-			{/if}
+			<Toggle text="100%" size="xs" kind="pill" onClick={() => payments.prefillAmount(100)} />
 		</div>
 	</div>
 {/if}

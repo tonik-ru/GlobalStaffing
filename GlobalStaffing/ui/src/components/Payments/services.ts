@@ -43,7 +43,6 @@ const PaymentsMethods = {
         showDoneButton: false, // used to save recipient or profile and not continue wizard steps (appears top right of wizard)
         doneButtonFunction: undefined,
         amountFormat: undefined,
-        allowDust: false,
         selectDestination: false,
         editFromDestination: false,
         newRecipient: false,
@@ -237,7 +236,11 @@ export class Payments {
 
     prefillAmount = async (prefill) => {
         const _PaymentsInterface = get(PaymentsInterface);
-        _PaymentsInterface.transactionInput.prefill = prefill;
+        if (prefill === 100) {
+            _PaymentsInterface.transactionInput.prefill = prefill;
+        } else {
+            _PaymentsInterface.transactionInput.prefill = 0
+        }
         // _PaymentsInterface.transactionInput.amount = "";
         const response = await fetch.POSTJSON("EstimateTransaction", { transaction: _PaymentsInterface.transactionInput });
         if (response.ok) {
@@ -860,12 +863,6 @@ export class Payments {
                 _PaymentsInterface.transactionInput.coinCurrency.network = a.coins[0] ? a.coins[0].network : undefined;
                 _PaymentsInterface.transactionInput.fromCoin.coinCode = a.coins[0] ? a.coins[0].coinCode : "";
                 _PaymentsInterface.transactionInput.fromCoin.network = a.coins[0] ? a.coins[0].network : "";
-
-                if (['ETH','BTC'].includes(_PaymentsInterface.transactionInput.fromCoin.coinCode)) {
-                    _PaymentsInterface.ui.allowDust = true;
-                } else {
-                    _PaymentsInterface.ui.allowDust = false;
-                }
             }
 
             if (source === 2 && _PaymentsInterface.transactionInput.toAccountID == a.id) {

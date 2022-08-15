@@ -78,7 +78,7 @@
 			</div>
 			<div class="col-12">
 				<Input
-					label="EIN (Tax-ID or Employer Identification Number){PaymentsInterface.ui.newRecipientBank || profileEditStep ? ' *' : ''}"
+					label="Tax-ID{PaymentsInterface.ui.newRecipientBank || profileEditStep ? ' *' : ''}"
 					required={PaymentsInterface.ui.newRecipientBank || profileEditStep}
 					bind:value={NewRecipient.ein} />
 			</div>
