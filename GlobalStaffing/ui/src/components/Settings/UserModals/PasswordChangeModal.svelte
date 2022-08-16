@@ -1,32 +1,41 @@
 <script>
-	import { Checkbox, Input } from '../../../services/elements';
+	import { Checkbox, Input, Label } from '../../../services/elements';
 	import { SettingsInterface } from '../services.ts';
+	import { device } from '../../../services/utilities/general';
 </script>
 
 <div class="row" id="changePassword">
 	<div class="mb-3 row">
-		<label for="oldPassword" class="col-sm-4 col-form-label">Old Password *</label>
-		<div class="col">
+		<div class="col-md-4">
+			<Label text="Old Password *" className="col-form-label" />
+		</div>
+		<div class="col-md-8">
 			<Input required="ignorePattern" type="password" className="" bind:value={$SettingsInterface.data.passwordObj.passwordOld} />
 		</div>
 	</div>
 
 	<div class="mb-3 row">
-		<label for="newPassword" class="col-sm-4 col-form-label">New Password *</label>
-		<div class="col">
+		<div class="col-md-4">
+			<Label text="New Password *" className="col-form-label" />
+		</div>
+		<div class="col-md-8">
 			<Input required type="password" className="" bind:value={$SettingsInterface.data.passwordObj.passwordNew} />
 		</div>
 	</div>
 	<div class="mb-3 row">
-		<label for="confirmPassword" class="col-sm-4 col-form-label">Confirm Password *</label>
-		<div class="col">
+		<div class="col-md-4">
+			<Label text="Confirm Password *" className="col-form-label" />
+		</div>
+		<div class="col-md-8">
 			<Input required type="password-confirm" className="" bind:value={$SettingsInterface.data.passwordObj.confirmPassword} />
 		</div>
 	</div>
-	<div class="mb-3 row">
-		<label for="forceReset" class="col-sm-4 col-form-label">Force Reset</label>
-		<div class="col">
-			<Checkbox className="mt-3" bind:checked={$SettingsInterface.data.passwordObj.forceReset} />
+	<div class="mb-3 d-flex flex-row" class:row={$device.desktop}>
+		<div class="col-md-4">
+			<Label text="Force Reset" className="col-form-label" />
+		</div>
+		<div class="col-8">
+			<Checkbox className={$device.desktop ? ' mt-2' : 'mt-1 ms-2'} bind:checked={$SettingsInterface.data.passwordObj.forceReset} />
 		</div>
 	</div>
 </div>
