@@ -3348,6 +3348,8 @@ Public Class SessionBasket
                                     asset = ExchangeService.Asset.USDT
                                 Case "xmr"
                                     asset = ExchangeService.Asset.XMR
+                                Case "trx"
+                                    asset = ExchangeService.Asset.TRX
                                 Case Else
                                     asset = ExchangeService.Asset.ERC20Token
                             End Select
