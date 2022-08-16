@@ -266,8 +266,8 @@
 													{ text: 'Processing', value: '4' },
 													{ text: 'Processing', value: '7' },
 													{ text: 'Processing Int', value: '5' },
-													{ text: 'unknown', value: '0' },
-													{ text: 'waiting admin confirmation', value: '-1' },
+													{ text: 'Unknown', value: '0' },
+													{ text: 'Waiting admin confirmation', value: '-1' },
 												]}
 												bind:selectedValue={$TransactionsInterface.ui.cboStatus} />
 										</div>
