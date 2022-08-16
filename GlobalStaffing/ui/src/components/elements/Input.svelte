@@ -391,6 +391,10 @@
 					error = true;
 				} else {
 					error = false;
+					errorMessage = '';
+					if (ref) {
+						ref.setAttribute('maxlength', null);
+					}
 				}
 			} else {
 				if (!isPasswordConfirmInput) {
