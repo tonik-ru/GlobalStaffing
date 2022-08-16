@@ -2,13 +2,21 @@
 	import { PieChart } from '@toast-ui/chart';
 	import { onDestroy, onMount } from 'svelte';
 
-	export let categories = [];
-	export let series = [];
-	export let title = '';
-	export let className: string = '';
-	export let height: number = 300;
+	export let categories = [],
+		series = [],
+		title = '',
+		className: string = '',
+		height: number = 300;
 
-	let ref;
+	let ref,
+		chart,
+		options: any = {
+			series: {
+				dataLabels: {
+					visible: false,
+				},
+			},
+		};
 
 	const theme = {
 		// series: {
@@ -24,15 +32,6 @@
 		// }
 	};
 
-	let options: any = {
-		series: {
-			dataLabels: {
-				visible: false,
-			},
-		},
-	};
-
-	let chart;
 	onMount(() => {
 		if (ref) {
 			let el = ref;

@@ -13,28 +13,27 @@
 	import { colors } from '../../services/misc/tagsColors';
 	import { FormatString } from '../../services/utilities/format';
 
-	export let className = '';
-	export let availableTags = [];
-	export let selectedTags = [];
-	export let assignedTags = []; // used in case where showing selected is disabled and assigned is collected from "active" tags, ie bulk tags update in workers
-	export let tagsConstructor = '';
-	export let search = true;
-	export let remove = true;
-	export let assign = true;
-	export let showSelectedTags = true;
-	export let size = 'xxxs';
-	export let showLabels = true;
+	export let className = '',
+		availableTags = [],
+		selectedTags = [],
+		assignedTags = [], // used in case where showing selected is disabled and assigned is collected from "active" tags, ie bulk tags update in workers
+		tagsConstructor = '',
+		search = true,
+		remove = true,
+		assign = true,
+		showSelectedTags = true,
+		size = 'xxxs',
+		showLabels = true;
 
-	let itemTextKey = 'text';
-	let itemValueKey = 'value';
-	let itemColorKey = 'color';
-	let itemIconKey = 'icon';
-	let itemDateKey = 'date';
+	let itemTextKey = 'text',
+		itemValueKey = 'value',
+		itemColorKey = 'color',
+		itemIconKey = 'icon',
+		itemDateKey = 'date',
+		mounted = false,
+		_availableTags = [];
 
 	const dispatch = createEventDispatcher();
-
-	let mounted = false;
-	let _availableTags = [];
 
 	onMount(() => {
 		init();

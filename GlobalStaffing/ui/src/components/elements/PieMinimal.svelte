@@ -5,24 +5,23 @@
 	import clone from 'just-clone';
 	import { arraysEqual } from '../../services/utilities/general';
 
-	export let categories = [];
-	export let series;
-	export let total;
-	export let size: string = 'tiny';
-	export let className: string = '';
-	export let width: number = 80;
-	export let height: number = 80;
-	export let colorASuccess: boolean = false;
-	export let colorADanger: boolean = false;
-	export let colorBSuccess: boolean = false;
-	export let colorBDanger: boolean = false;
+	export let categories = [],
+		series,
+		total,
+		size: string = 'tiny',
+		className: string = '',
+		width: number = 80,
+		height: number = 80,
+		colorASuccess: boolean = false,
+		colorADanger: boolean = false,
+		colorBSuccess: boolean = false,
+		colorBDanger: boolean = false;
 
-	let ref;
-	let chart;
+	let ref,
+		chart,
+		prevSeries = [],
+		isMounted = false;
 
-	let prevSeries = [];
-
-	let isMounted = false;
 	onMount(() => {
 		runPie();
 		isMounted = true;

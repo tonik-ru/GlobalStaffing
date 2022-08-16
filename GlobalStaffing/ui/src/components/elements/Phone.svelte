@@ -1,5 +1,5 @@
 <!--
-    BBA Label
+    BBA Phone
     Developer: Nejc Fleimisch Bezlaj
     Example of use:
     <Phone className="w100 mb-3" label={_.GetLabel("Mobile Phone")} required bind:phoneNumber={phoneN} bind:phoneCode={phoneC} bind:selectedValue={countryCode} />
@@ -7,7 +7,6 @@
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
-
 	import { Dropdown, Input, Label } from '../../services/elements';
 	import _ from '../../services/utilities/languages';
 	import { getCountries } from '../../services/misc/getCountriesStates';
@@ -27,7 +26,8 @@
 		disabled = false,
 		hideCountryCode = false;
 
-	let countries;
+	let countries, tmr;
+
 	onMount(async () => {
 		countries = await getCountries();
 		parseFullNumber();
@@ -42,7 +42,6 @@
 		combineNumer();
 	};
 
-	let tmr;
 	const handleInput = () => {
 		clearTimeout(tmr);
 		setTimeout(() => {
