@@ -52,6 +52,7 @@
 		'this month': [firstDayThisMonth, lastDayThisMonth],
 		'last month': [firstDayPrevMonth, lastDayPrevMonth],
 	};
+	let picker;
 
 	onMount(() => {
 		if (ref) {
@@ -62,7 +63,7 @@
 			_endDate = endDate;
 			// debugger;
 
-			const picker = new Litepicker({
+			picker = new Litepicker({
 				element: document.getElementById(id),
 				format: 'MM/DD/YYYY',
 				plugins: ['mobilefriendly', range],
@@ -109,6 +110,16 @@
 			endDate = new Date(endDate).toLocaleDateString('en-US');
 		}
 	}
+
+	const handleFocus = () => {
+		if (picker) picker.show();
+	};
+
+	const handleKeyDown = (event) => {
+		if (event.key == 'Tab') {
+			if (picker) picker.hide();
+		}
+	};
 </script>
 
 <div class="bbDaterange {className}">
@@ -116,7 +127,7 @@
 		<Label text={label} {tip} />
 	{/if}
 
-	<input {id} class="form-control {componentClass} {size}" bind:this={ref} type="daterange" {...$$restProps} />
+	<input {id} tabindex="0" class="form-control {componentClass} {size}" bind:this={ref} type="daterange" on:focus={handleFocus} on:keydown={handleKeyDown} />
 </div>
 
 <style>
