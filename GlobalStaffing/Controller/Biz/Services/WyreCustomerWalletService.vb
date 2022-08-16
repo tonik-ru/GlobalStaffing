@@ -89,6 +89,7 @@ Namespace Biz.Services
             Dim dt = Await DB.ExecuteListAsync(Of WyreAppData)(CN, "spGetCustomerApps", ParametersList.Create("customerID", 0).Add("wyreLookup", True)).ConfigureAwait(False)
             Dim allWallets = dt.Select(Function(x) New CustomerCryptoWalletInfo With
             {
+                .CustomerId = x.CustomerId,
                 .Address = x.Address,
                 .CoinCode = x.CoinCode,
                 .Network = x.Network,
@@ -108,5 +109,9 @@ Namespace Biz.Services
             Dim poolKey = $"WyreWalletsLoaded"
             cache.Remove(poolKey)
         End Sub
+
+        Public Function GetAll() As Task(Of List(Of CustomerCryptoWalletInfo))
+            Return LoadItems()
+        End Function
     End Class
 End Namespace

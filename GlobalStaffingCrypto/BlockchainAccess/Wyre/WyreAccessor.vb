@@ -18,8 +18,8 @@ Namespace BlockchainAccess.Wyre
         Private rateLimiter As SemaphoreSlim = New SemaphoreSlim(5, 5)
         Private _recommendedFeeRate As Dictionary(Of String, Decimal) = New Dictionary(Of String, Decimal)
 
-        Public Sub New(walletService As IWyreWalletService, apiKey As String, apiSecret As String, Optional env As WyreApi.Model.ApiEnvironment = WyreApi.Model.ApiEnvironment.Production)
-            apiClient = New ApiClient(apiKey, apiSecret, env)
+        Public Sub New(walletService As IWyreWalletService, apiClient As WyreApi.ApiClient)
+            Me.apiClient = apiClient
             Me.walletService = walletService
 
             InitFeeRates()
@@ -213,8 +213,8 @@ Namespace BlockchainAccess.Wyre
                         Exit While
                     End If
 
-                    offset = response.position + response.recordsFiltered
-                    If offset >= response.recordsFiltered Then Exit While
+                    offset += response.Data.Count
+                    If offset >= response.recordsTotal Then Exit While
                 End While
 
                 'remove coins that are not in coins list

@@ -377,7 +377,7 @@ Public Class ReservePoolMgr
         Dim coin = New CryptoCoin() With {.Network = network}
         Dim network2 = GetReserveProviderNetwork(coin, customer)
         Dim amount = Await CoinRates.GetAmountFromFiatAsync(coinCode, "USDC", amountUsd)
-        Dim r = Await GetReserveV2(0, poolId, coinCode, network2, amount, amount, False, 0, 0, transferSpeed = eTransferSpeed.Immediate)
+        Dim r = Await GetReserveV2(0, poolId, coinCode, network2, amount, amount, False, 0, 0, False)
         Return r.FirstOrDefault()
     End Function
 

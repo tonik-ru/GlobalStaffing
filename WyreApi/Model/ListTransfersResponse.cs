@@ -7,11 +7,7 @@ using System.Threading.Tasks;
 
 namespace WyreApi.Model
 {
-    public class ListTransfersResponse
+    public class ListTransfersResponse : PagedResponse<TransferResponse>
     {
-        public List<TransferResponse> data { get; set; }
-        public int position { get; set; }
-        public int recordsTotal { get; set; }
-        public int recordsFiltered { get; set; }
     }
 }

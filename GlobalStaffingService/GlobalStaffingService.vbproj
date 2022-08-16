@@ -247,6 +247,7 @@
     <Compile Include="CommonHandlers\ReserveHandler.vb" />
     <Compile Include="CommonHandlers\UnloggedTransactionHandler.vb" />
     <Compile Include="CommonHandlers\WalletConsolidationConfirmationHandler.vb" />
+    <Compile Include="CommonHandlers\WyreWalletNameFixerHandler.vb" />
     <Compile Include="CustomerHandlers\AgreementHandler.vb" />
     <Compile Include="CommonHandlers\DailyAgreementHandler.vb" />
     <Compile Include="CommonHandlers\CommonHandlerBase.vb" />

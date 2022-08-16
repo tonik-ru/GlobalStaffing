@@ -27,11 +27,8 @@ Namespace BlockchainAccess
         Public Shared Function GetWyreAccessor() As WyreAccessor
             Try
                 Dim ws = ServiceFactory.GetService(Of IWyreWalletService)()
-                Dim reader = New Configuration.AppSettingsReader()
-                Dim apiKey = CStr(reader.GetValue("MasterWyreApiKey", GetType(String)))
-                Dim apiSecret = CStr(reader.GetValue("MasterWyreApiSecret", GetType(String)))
-                Dim apiEnv = If(CInt(reader.GetValue("MasterWyreEnv", GetType(Integer))) = 0, WyreApi.Model.ApiEnvironment.Sandbox, WyreApi.Model.ApiEnvironment.Production)
-                Return New WyreAccessor(ws, apiKey, apiSecret, apiEnv)
+                Dim apiClient = ApiClientFactory.GetMasterWyreApiClient()
+                Return New WyreAccessor(ws, apiClient)
             Catch ex As Exception
                 Return Nothing
             End Try

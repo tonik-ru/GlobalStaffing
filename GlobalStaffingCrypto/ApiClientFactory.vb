@@ -37,4 +37,12 @@ Public Class ApiClientFactory
         End If
         Throw New ApplicationException($"Invalid bitcore url: {bitcoreUrl}")
     End Function
+
+    Public Shared Function GetMasterWyreApiClient() As WyreApi.ApiClient
+        Dim reader = New Configuration.AppSettingsReader()
+        Dim apiKey = CStr(reader.GetValue("MasterWyreApiKey", GetType(String)))
+        Dim apiSecret = CStr(reader.GetValue("MasterWyreApiSecret", GetType(String)))
+        Dim apiEnv = If(CInt(reader.GetValue("MasterWyreEnv", GetType(Integer))) = 0, WyreApi.Model.ApiEnvironment.Sandbox, WyreApi.Model.ApiEnvironment.Production)
+        Return New WyreApi.ApiClient(apiKey, apiSecret, apiEnv)
+    End Function
 End Class

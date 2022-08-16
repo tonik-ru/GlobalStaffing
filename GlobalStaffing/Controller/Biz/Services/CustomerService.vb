@@ -28,5 +28,15 @@ Namespace Biz.Services
             Dim customer = New Customer(r, r.GetChildRows("CustomerCoins"), r.GetChildRows("CustomerAccounts"))
             Return customer
         End Function
+
+        Public Async Function GetAll() As Task(Of List(Of Customer))
+            Dim ds = Await DB.ExecuteDSAsyncV2(CN, "spGetCustomers", ParametersList.Create("getAll", 1)).ConfigureAwait(False)
+            ds.Relations.Add(New DataRelation("CustomerCoins", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("customerID")))
+            ds.Relations.Add(New DataRelation("CustomerAccounts", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("customerID")))
+
+            Dim customers = ds.Tables(0).Select().Select(Function(r) New Customer(r, r.GetChildRows("CustomerCoins"), r.GetChildRows("CustomerAccounts"))) _
+                .ToList()
+            Return customers
+        End Function
     End Class
 End Namespace

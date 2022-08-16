@@ -24,14 +24,17 @@ namespace WyreApi.Model
         public string Notes { get; set; }
     }
 
-    public class ListWalletsResponse
+    public class ListWalletsResponse : PagedResponse<WalletInfo>
     {
-        public List<WalletInfo> Data { get; set; }
+    }
+
+    public class PagedResponse<T>
+    {
+        public List<T> Data { get; set; }
         public int Position { get; set; }
         public int RecordsTotal { get; set; }
         public int RecordsFiltered { get; set; }
     }
-
 
     public partial class WalletInfo
     {
