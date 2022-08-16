@@ -273,7 +273,9 @@
 		if (ref) {
 			if (autoFocus) {
 				setTimeout(() => {
-					ref.focus({ preventScroll: true });
+					if (ref) {
+						ref.focus({ preventScroll: true });
+					}
 				}, 0);
 			}
 			if (ref) {

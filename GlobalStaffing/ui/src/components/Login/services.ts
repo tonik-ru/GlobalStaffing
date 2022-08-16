@@ -615,8 +615,9 @@ export class Login {
 					modal.modalTitle = 'Password Reset Code Sent';
 					modal.modalHTML = 'If you have entered a <b>valid email address</b>, check your inbox for a reset code link.';
 					modal.create();
-				}
+                }
 			}
+            this.passObj['emailAddress'] = undefined
 
 			LoginInterface.update((value) => (value = _LoginInterface));
 		}

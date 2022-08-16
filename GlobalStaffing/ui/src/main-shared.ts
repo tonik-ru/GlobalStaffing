@@ -1,7 +1,7 @@
 import Data from './services/utilities/data';
 import Storage from './services/utilities/storage';
 import _ from './services/utilities/languages';
-import { sessionSettings, escrow } from './services/utilities/stores'
+import { sessionSettings, escrow, menus } from './services/utilities/stores'
 import { refreshToken, startSessionExpireCountdown, getToken } from './services/utilities/fetch'
 import { clearSession, userLogoff } from './components/Login/services'
 import { isProduction } from './services/utilities/general';
@@ -17,7 +17,7 @@ export const getSessionSettings = async (payload?:Object) => {
 	// 	prevAvailableFunds = prevSet.availableFunds;
 	// }
 
-	let requestObj: object = payload ? payload : {approvals:true }
+	let requestObj: object = payload ? payload : {approvals:true}
 	// temporary check if dashboard // once we integrate router replace this logic to check for if dashboard component or something along these lines
 	// if (location.pathname.toLowerCase().startsWith("/wallets")) {
 	// 	// requestObj = {escrow: true, gasPrices: isProduction, approvals:true }
@@ -25,6 +25,14 @@ export const getSessionSettings = async (payload?:Object) => {
 	// }
 	let set = await new Data().download("sessionSettings", requestObj);
 	
+        if (set && set.headerMenu) {
+            menus.update(value => value = set.headerMenu);
+            storage.set("bbMenus", JSON.stringify(set.headerMenu) )
+        }
+		// $menus = await data.get('bbMenus');
+		// if ($accountInformation.isLoggedIn && (!$menus || ($menus && !$menus['Accounts']))) {
+		// 	$menus = await data.download('sessionSettings', { menu: true }, { storageName: 'bbMenus', scope: 'headerMenu' });
+		// }
 	if (set && set.tokenDt && !set.tokenDt.startsWith("000")) {
 		const dateNow = new Date().getTime()
 		let tokenDate = null;
@@ -76,7 +84,7 @@ export const getSessionSettings = async (payload?:Object) => {
 export const handleInit = async () => {
 	if (!firstLoad) return;
 
-	let settings = await getSessionSettings();
+	let settings = await getSessionSettings({approvals:true, menu:true });
 	
 	if (settings && settings.Message && settings.Message.toLowerCase() == 'session expired') {
 		if (!location.pathname.toLowerCase().startsWith("/login")) {

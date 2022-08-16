@@ -1,10 +1,11 @@
 <script lang="ts">
 	export let size = 32;
 	export let className = '';
+	export let delay = true;
 </script>
 
 <div class="cLoad_spin {className}" style={`width:${size}px;height:${size}px`}>
-	<div class="inlineLoad p-r" style={`width:${size}px;height:${size}px`} />
+	<div class="inlineLoad p-r" class:instant={!delay} style={`width:${size}px;height:${size}px`} />
 </div>
 
 <style>
@@ -21,5 +22,9 @@
 		right: auto !important;
 		width: 100% !important;
 		height: 100% !important;
+	}
+	:global(.inlineLoad.instant::before, .inlineLoad.instant::after) {
+		animation-delay: 0.01s !important;
+		-webkit-animation-delay: 0.01s !important;
 	}
 </style>

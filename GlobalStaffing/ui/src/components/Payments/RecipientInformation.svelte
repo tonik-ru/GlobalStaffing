@@ -155,7 +155,7 @@
 			{/if}
 
 			{#if !PaymentsInterface.ui.editRecipientBank}
-				{#if PaymentsInterface.ui.newRecipientAccounting}
+				{#if PaymentsInterface.ui.newRecipientAccounting && PaymentsInterface.ui.allowAccounting}
 					<div class="d-flex flex-row justify-content-between align-items-center gap-1 mt-4">
 						<span class="db fs100 t-6">Accounting Information</span>
 						<Button text="Remove Accounting Information" kind="danger round" size="xs" icon="trash-o" onClick={() => (PaymentsInterface.ui.newRecipientAccounting = false)} />
@@ -205,7 +205,7 @@
 				{/if}
 
 				<div class="row g-1 mt-3">
-					{#if !PaymentsInterface.ui.editRecipientBank && !PaymentsInterface.ui.editFromDestination}
+					{#if !PaymentsInterface.ui.editRecipientBank && !PaymentsInterface.ui.editFromDestination && !PaymentsInterface.ui.profileSetRecipientUpdate}
 						<div class="col-12 mt-3">
 							<Button
 								kind="default round"
@@ -233,7 +233,7 @@
 								onClick={() => (PaymentsInterface.ui.newRecipientBank = !PaymentsInterface.ui.newRecipientBank)} />
 						</div>
 					{/if}
-					{#if !PaymentsInterface.ui.newRecipientAccounting}
+					{#if !PaymentsInterface.ui.newRecipientAccounting && PaymentsInterface.ui.allowAccounting}
 						<div class="col-12">
 							<Button
 								kind="default round"

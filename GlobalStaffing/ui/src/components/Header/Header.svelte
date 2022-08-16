@@ -24,11 +24,6 @@
 	};
 
 	const headerInit = async () => {
-		$menus = await data.get('bbMenus');
-		if ($accountInformation.isLoggedIn && (!$menus || ($menus && !$menus['Accounts']))) {
-			$menus = await data.download('sessionSettings', { menu: true }, { storageName: 'bbMenus', scope: 'headerMenu' });
-		}
-
 		setTimeout(() => {
 			const storage = new Storage();
 			const bbHdr = document.getElementById('bbHeader');

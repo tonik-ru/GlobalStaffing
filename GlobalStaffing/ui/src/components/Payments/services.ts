@@ -51,6 +51,7 @@ const PaymentsMethods = {
         newRecipientBank: false,
         newRecipientAccounting: false,
         newRecipientDetails: false,
+        allowAccounting: false,
         profileSetRecipientUpdate : false,
         ignoreRecipient: false, // one-time payment
         warnAutomaticNetworkSelect : false,
@@ -61,7 +62,7 @@ const PaymentsMethods = {
         profileLimitType: 0,
         balanceConvertedToWorkingCoin: "",
         enterDynamicWalletAddress: false,
-        dynamicWalletAddress: ""
+        dynamicWalletAddress: "",
     },
     transactionInput: {
         authentication  : {},
@@ -1254,7 +1255,11 @@ export class Payments {
     gotoStateEditRecipient = async (onlyGetRecipient=false, clearSteps = false) => {
         const _PaymentsInterface = get(PaymentsInterface);
         let showRecipientsDetails = false;
+        let allowAccounting = false;
         let recipientData = _PaymentsInterface.recipient.data.recipients[0];
+        if (_PaymentsInterface.recipient.data.qboExists) {
+            allowAccounting = true;
+        }
         recipientData.status = 3; // update status
         if (recipientData.profiles && recipientData.profiles.length && recipientData.profiles.filter(i=>i.type == 5).length) {
             showRecipientsDetails = true;
@@ -1267,6 +1272,7 @@ export class Payments {
             _PaymentsInterface.ui.newProfile = false;
             _PaymentsInterface.ui.newRecipient = false;
             _PaymentsInterface.ui.editRecipient = true;
+            _PaymentsInterface.ui.allowAccounting = allowAccounting;
             _PaymentsInterface.ui.newRecipientDetails = showRecipientsDetails;
             _PaymentsInterface.ui.newRecipientBank = recipientData && recipientData.bankAccountNum ? true : false;
             _PaymentsInterface.ui.newRecipientAccounting = recipientData && recipientData.categoryID ? true : false;
@@ -1646,7 +1652,7 @@ export class Payments {
         const _PaymentsInterface = get(PaymentsInterface);
         let _NewRecipient:any = get(NewRecipient);
         let profileSetRecipientUpdate = false;
-
+        let newRecipientDetails = false;
         let withdrawalApps = []
         
         let saveType;
@@ -1674,7 +1680,7 @@ export class Payments {
                     await recurringModals.noRecipientsPermissions();
                     proceed = false;
                 }
-            
+                
             }
             // update NewRecipient right away to avoid recipient inputs data bad bind (bind early)
             updateStore.store = NewRecipient;
@@ -1713,8 +1719,11 @@ export class Payments {
                 proceed = false;
             }
         }
-
+        
         if (proceed) {
+            if (_NewProfile.type == 55 || _NewProfile.type == 5) {
+                newRecipientDetails = true;
+            }
             updateStore.store = NewProfile;
             updateStore.value = _NewProfile;
             await updateStore.update();
@@ -1722,6 +1731,7 @@ export class Payments {
             multiUpdateStore.store = PaymentsInterface;
             multiUpdateStore.set = [
                 { object: "ui.newProfileAdvanced", value: false },
+                { object: "ui.newRecipientDetails", value: newRecipientDetails },
                 {object: "ui.profileSetRecipientUpdate", value:profileSetRecipientUpdate},
                 _NewProfile.type == 5 ? {object: "objects.withdrawalApps", value:withdrawalApps} : null
             ];
