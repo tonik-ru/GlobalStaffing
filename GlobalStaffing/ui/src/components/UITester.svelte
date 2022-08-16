@@ -1,8 +1,9 @@
 <script type="ts">
 	import fetch from '../services/utilities/fetch';
-	import Input from '../components/elements/Input.svelte';
-	import Dropdown from '../components/elements/Dropdown.svelte';
-	import Button from '../components/elements/Button.svelte';
+	// import Input from './elements/Input.svelte';
+	// import Dropdown from '../components/elements/Dropdown.svelte';
+	// import Button from '../components/elements/Button.svelte';
+	import { Input, Dropdown, Button } from '../services/elements';
 	import jsonViewer from '../services/utilities/jsonViewer';
 
 	let APIType = 'POSTJSON';
