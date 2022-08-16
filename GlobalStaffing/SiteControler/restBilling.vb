@@ -49,23 +49,23 @@ Public Class restBilling
         output.fees = New List(Of TransactionFeeDetail)
 
         If DS.Tables("fees").Rows.Count > 0 AndAlso DS.Tables("info").Rows(0)("serviceFee") <> 0 Then
-            output.fees.Add(New TransactionFeeDetail With {.Type = "Service Fee", .Cost = Math.Abs(DS.Tables("info").Rows(0)("serviceFee"))})
+            output.transactions.Add(New TransactionFeeDetail With {.Type = "Service Fee", .Cost = Math.Abs(DS.Tables("info").Rows(0)("serviceFee"))})
         End If
 
         If DS.Tables("transactions").Rows.Count > 0 Then
-            output.fees.AddRange(DS.Tables("transactions").Rows.Cast(Of DataRow).Select(Function(x)
-                                                                                            Dim type As String
-                                                                                            If x("isGas") Then : type = "Gas"
-                                                                                            ElseIf Val(x("intermediateID").ToString) > 0 Then : type = "Proxy Transfer"
-                                                                                            ElseIf x("groupID").ToString <> "" Then : type = "Coin Exchange"
-                                                                                            Else : type = "Network Transfer"
-                                                                                            End If
+            output.transactions.AddRange(DS.Tables("transactions").Rows.Cast(Of DataRow).Select(Function(x)
+                                                                                                    Dim type As String
+                                                                                                    If x("isGas") Then : type = "Gas"
+                                                                                                    ElseIf Val(x("intermediateID").ToString) > 0 Then : type = "Proxy Transfer"
+                                                                                                    ElseIf x("groupID").ToString <> "" Then : type = "Coin Exchange"
+                                                                                                    Else : type = "Network Transfer"
+                                                                                                    End If
 
-                                                                                            Return New TransactionFeeDetail With {.Type = type,
+                                                                                                    Return New TransactionFeeDetail With {.Type = type,
                                                                                                         .Cost = Math.Abs(Val(x("gasFiat").ToString)),
                                                                                                         .From = Left(x("fromWallet").ToString, 4) & "..." & Right(x("fromWallet").ToString, 4),
                                                                                                         .[To] = Left(x("toWallet").ToString, 4) & "..." & Right(x("toWallet").ToString, 4)}
-                                                                                        End Function))
+                                                                                                End Function))
         End If
 
         If DS.Tables("fees").Rows.Count > 0 Then

@@ -39,7 +39,7 @@ Public Class BalanceTrackingHandler
                             Await ProcessExchange(CustomerID, W, CN).ConfigureAwait(False)
                         End If
                     Case GlobalStaffing.eAccountType.DebitCard
-                        If W.balanceLastCheckDt.AddMinutes(30) < Now Then
+                        If W.balanceLastCheckDt.AddMinutes(30) < Now AndAlso Customer.ActiveStatus = Customer.eActiveStatus.Active Then
                             Await ProcessDebitCard(CustomerID, W, CN).ConfigureAwait(False)
                         End If
                         'Case eAccountType.IncomeWallet, eAccountType.StorageWallet
