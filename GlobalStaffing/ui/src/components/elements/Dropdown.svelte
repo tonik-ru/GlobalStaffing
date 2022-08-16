@@ -610,7 +610,7 @@
 					destroyScrollBar();
 
 					errorHandler();
-				}, 50);
+				}, 1);
 			}
 			// always set to false on any click
 			scrollBarClicked = false;

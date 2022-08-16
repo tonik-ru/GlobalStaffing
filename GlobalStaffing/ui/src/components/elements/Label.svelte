@@ -23,18 +23,20 @@
 </script>
 
 <label class="form-label ns {className}" for={labelFor}>
-	<div class="d-flex flex-row gap-1 align-content-center">
-		{#if !includesAsterisk}
-			{text}
-		{:else}
-			{text.split('*')[0]}
-			<span class="text-danger"> *</span>
-			{#if text.split('*')[1]}
-				{text.split('*')[1]}
+	<div>
+		<div class="d-flex flex-row gap-1 align-content-center">
+			{#if !includesAsterisk}
+				{text}
+			{:else}
+				{text.split('*')[0]}
+				<span class="text-danger"> *</span>
+				{#if text.split('*')[1]}
+					{text.split('*')[1]}
+				{/if}
 			{/if}
-		{/if}
-		{#if tip}
-			<Tip tooltip={tip.length < 80 ? tip : undefined} title={text} text={tip} />
-		{/if}
+			{#if tip}
+				<Tip tooltip={tip.length < 80 ? tip : undefined} title={text} text={tip} />
+			{/if}
+		</div>
 	</div>
 </label>

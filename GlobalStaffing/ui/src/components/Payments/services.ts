@@ -395,6 +395,12 @@ export class Payments {
                             let recipient = await this.recipientGet(_PaymentsInterface.ui.newRecipient ? -1 : _PaymentsInterface.recipient.id);
                             if (!_PaymentsInterface.ui.newRecipient && (!recipient || !recipient.recipients.length || (recipient && recipient.recipients[0] && !recipient.recipients[0].profiles.length))) {
                                 _PaymentsInterface.ui.newProfile = true;
+                                if (isSafe(() => recipient.recipients[0].bankAccountNum) && recipient.recipients[0].bankAccountNum) { // DEFAULT TO NEW WIRE TRANSFER SCREEN INSTEAD OF NEW WALLET
+                                    updateStore.store = NewProfile;
+                                    updateStore.object = "type";
+                                    updateStore.value = 5
+                                    updateStore.update();
+                                }
                             } else {
                                 _PaymentsInterface.ui.selectDestination = !_PaymentsInterface.ui.newRecipient;
                             }
@@ -467,7 +473,7 @@ export class Payments {
                                 if (allowSaveProfile) {
                                     let saveProfile = await this.profileSave(_PaymentsInterface.recipient);
                                     if (saveProfile) {
-                                        if (saveProfile.profile && !saveProfile.profile.toAddress) { // NEW PROFILE IS DYNAMIC WALLET
+                                        if (saveProfile.profile && saveProfile.profile.type == 1 && !saveProfile.profile.toAddress) { // NEW PROFILE IS DYNAMIC WALLET
                                             _PaymentsInterface.ui.selectDestination = false;
                                             _PaymentsInterface.ui.enterDynamicWalletAddress = true;
                                             keepStep = true;
@@ -488,7 +494,7 @@ export class Payments {
                                 _PaymentsInterface.ui.newProfile = true;
                                 _PaymentsInterface.ui.selectDestination = false;
                                 _PaymentsInterface.ui.editFromDestination = true;
-                                if (_NewProfile.toAddress == "") {
+                                if (_NewProfile.type == 1 && _NewProfile.toAddress == "") {
                                     _NewProfile._dynamicWallet = true;
                                 }
                                 _PaymentsInterface.ui.showDoneButton = true;
@@ -513,7 +519,7 @@ export class Payments {
                                     if (recipientProfiles.length) {
                                         _PaymentsInterface.profile.id = recipientProfiles[0].id;
                                         selectedProfile = recipientProfiles[0];
-                                        if (!selectedProfile.toAddress) {
+                                        if (selectedProfile.type == 1 && !selectedProfile.toAddress) {
                                             _PaymentsInterface.ui.enterDynamicWalletAddress = true;
                                             keepStep = true
                                         }
@@ -551,7 +557,7 @@ export class Payments {
                                             }
 
                                         }
-                                    } else if (_PaymentsInterface.ui.selectDestination && _PaymentsInterface.profile && _PaymentsInterface.profile.data && !_PaymentsInterface.profile.data.toAddress) { // DYNAMIC WALLET GO TO WALLET ADDRESSA INPUT SCREEN
+                                    } else if (_PaymentsInterface.ui.selectDestination && _PaymentsInterface.profile && _PaymentsInterface.profile.data && _PaymentsInterface.profile.data.type == 1 && !_PaymentsInterface.profile.data.toAddress) { // DYNAMIC WALLET GO TO WALLET ADDRESSA INPUT SCREEN
                                         _PaymentsInterface.ui.selectDestination = false;
                                         _PaymentsInterface.ui.enterDynamicWalletAddress = true;
                                         keepStep = true;
@@ -944,7 +950,7 @@ export class Payments {
         _PaymentsInterface.transactionInput.toCoin.coinCode = profile.data.toCoinCode;
         _PaymentsInterface.transactionInput.toCoin.network = profile.data.preferredNetwork;
         let profileToAddress = profile.data.toAddress;
-        if (!profileToAddress && _PaymentsInterface.ui.dynamicWalletAddress) { // INSERT DYNAMIC WALLET ADDRESS CASE
+        if (profile.data.type == 1 && !profileToAddress && _PaymentsInterface.ui.dynamicWalletAddress) { // INSERT DYNAMIC WALLET ADDRESS CASE
             profileToAddress = _PaymentsInterface.ui.dynamicWalletAddress;
         }
         _PaymentsInterface.transactionInput.toAddress = profileToAddress;
@@ -1644,7 +1650,25 @@ export class Payments {
         return res
     }
 
+    addAnotherDestination = async () => {
+        const _PaymentsInterface = get(PaymentsInterface);
 
+        multiUpdateStore.store = PaymentsInterface;
+        multiUpdateStore.set = [
+            { object: "profile.data", value: undefined },
+            { object: "ui.newProfile", value: true },
+            { object: "ui.selectDestination", value: false },
+        ];
+        multiUpdateStore.update();
+        await this.resetNewProfile();
+        if (isSafe(() => _PaymentsInterface.recipient.data.recipients[0]) && _PaymentsInterface.recipient.data.recipients[0].bankAccountNum) {
+            updateStore.store = NewProfile;
+            updateStore.object = "type";
+            updateStore.value = 5
+            await updateStore.update();
+        }
+    
+    }
 
     initCreateNewDestination = async (type?) => {
         const _newProfileMethod = clone(newProfileMethod)
@@ -1654,7 +1678,7 @@ export class Payments {
         let profileSetRecipientUpdate = false;
         let newRecipientDetails = false;
         let withdrawalApps = []
-        
+
         let saveType;
         if (type) {
             saveType = type;
@@ -1769,6 +1793,7 @@ export class Payments {
     onCloseWizard = async () => {
         let _Transactions = new Transactions
         await _Transactions.dashboardRecentTransactions();
+        let _accounts = await getAccounts(true,true);
 
         updateStore.store = PaymentsInterface;
         updateStore.value = clone(PaymentsMethods);

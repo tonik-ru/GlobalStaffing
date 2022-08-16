@@ -92,7 +92,7 @@
 				{:else}
 					<div class="col-12">
 						{#if ($PaymentsInterface.ui.newProfile || $PaymentsInterface.ui.editProfile) && !$PaymentsInterface.ui.selectDestination}
-							<!-- NEW PROFILE-->
+							<!-- NEW PROFILE AND EDIT PROFILE-->
 							<div class="row g-3">
 								{#if !$PaymentsInterface.ui.editProfile && !$PaymentsInterface.ui.ignoreRecipient}
 									<div class="col-12">
@@ -422,11 +422,7 @@
 								className="w100 mt-3"
 								size="xl"
 								onClick={() => {
-									$PaymentsInterface.profile.id = undefined;
-									$PaymentsInterface.profile.data = undefined;
-									$PaymentsInterface.ui.newProfile = !$PaymentsInterface.ui.newProfile;
-									$PaymentsInterface.ui.selectDestination = false;
-									payments.resetNewProfile();
+									payments.addAnotherDestination();
 								}} />
 						{/if}
 					</div>

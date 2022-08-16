@@ -158,15 +158,13 @@
 										<td>To</td>
 									</tr>
 									{#if $SettingsInterface.data.singleTransaction}
-										{#each $SettingsInterface.data.singleTransaction.fees as singleItem}
-											{#if ['Service Fee', 'Network Transfer'].includes(singleItem.Type)}
-												<tr class="grid_extra_line">
-													<td>{singleItem.Type}</td>
-													<td>{singleItem.Cost}</td>
-													<td>{singleItem.From || '--'}</td>
-													<td>{singleItem.To || '--'}</td>
-												</tr>
-											{/if}
+										{#each $SettingsInterface.data.singleTransaction.transactions as singleItem}
+											<tr class="grid_extra_line">
+												<td>{singleItem.Type}</td>
+												<td>{singleItem.Cost}</td>
+												<td>{singleItem.From || '--'}</td>
+												<td>{singleItem.To || '--'}</td>
+											</tr>
 										{/each}
 										<tr>
 											<!-- <td>{$SettingsInterface.data.transactionID}</td> -->
@@ -174,7 +172,7 @@
 									{/if}
 								</table>
 
-								<div class="row mt-2">
+								<!-- <div class="row mt-2">
 									{#if $SettingsInterface.data.singleTransaction}
 										{#each $SettingsInterface.data.singleTransaction.fees as singleItem}
 											{#if !['Service Fee', 'Network Transfer'].includes(singleItem.Type)}
@@ -185,7 +183,7 @@
 											{/if}
 										{/each}
 									{/if}
-								</div>
+								</div> -->
 							</td>
 						</tr>
 						<!-- {/if} -->

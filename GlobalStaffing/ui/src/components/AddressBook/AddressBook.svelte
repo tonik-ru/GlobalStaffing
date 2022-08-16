@@ -12,7 +12,7 @@
 	const core = new AddressBook();
 
 	onMount(async () => {
-		core.loadRecipients();
+		await core.loadRecipients();
 	});
 
 	let activeComponent = 'Recipients';

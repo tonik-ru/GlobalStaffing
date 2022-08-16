@@ -136,7 +136,7 @@ Public Class BBTransactionProcessor
                 pList.Add(New SqlParameter("@id", T.id))
                 pList.Add(New SqlParameter("@customerID", T.CustomerID))
                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                pList.Add(New SqlParameter("@lastError", "It might take up to 1 hour to prepare " & rCoin.CoinCode & " reserve"))
+                pList.Add(New SqlParameter("@lastError", "Processing may take up to 1 hour. Preparing " & rCoin.CoinCode & " reserve."))
                 Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                 Return eTransactionStatus.Pending
             End If
@@ -160,7 +160,7 @@ Public Class BBTransactionProcessor
                 Dim app = wList(0)
                 Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(app.bbWallet, bbCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, bbCoin.Decimals))
                 If amountBB > bal Then
-                    Throw New Exception("Not enough available balance on source wallet")
+                    Throw New Exception("Not enough available funds in the source wallet")
                 End If
 
                 If PendingTransactionHandler.IsEthReplenishmentAvailable(bbCoin) Then

@@ -75,7 +75,7 @@ a.bbLink:hover, span.bbLink:hover {text-decoration: underline;}
 /* positions and alignments */
 
 .AlignLeft {text-align: left; display: table; margin-left:0; margin-right: auto; }
-.AlignCenter, .btn.AlignCenter { text-align: center; display: table; margin-left:auto; margin-right: auto; }
+body .AlignCenter, .btn.AlignCenter { text-align: center; display: table; margin-left:auto; margin-right: auto; }
 .btn.AlignCenter {display: flex; justify-content: center;}
 .AlignRight, .btn.AlignRight { text-align: right; display: table; margin-left: auto; margin-right: 0; }
 .btn.AlignRight {display: flex; justify-content: end;}
