@@ -5,11 +5,13 @@ import { UpdateStore } from '../../services/utilities/stores';
 import { Fullpageloader } from '../../services/loaders';
 import { switchUser } from '../Login/services';
 import { ModalCreate } from '../modals/modalHandler';
+import { RecurringModals } from '../modals/recurringModals'
 import { getSessionSettings } from '../../main-shared';
 import { Validate } from '../../services/utilities/validate';
 
-const updateStore = new UpdateStore();
-const modal = new ModalCreate();
+const updateStore = new UpdateStore;
+const modal = new ModalCreate;
+const recurringModals = new RecurringModals;
 
 const SettingsMethods = {
 	states: {
@@ -863,9 +865,14 @@ export class Billing {
 		}
 	};
 
-	saveReplenishFeeAmount = async (amount, fromAccountID) => {
+	saveReplenishFeeAmount = async (amount, fromAccountID, fromAccountBalanceFiat) => {
 		let valid = await Validate('replenishModal');
-		if (!valid) return;
+		if (!valid || !amount || !fromAccountID) return;
+
+        if (fromAccountBalanceFiat < amount) {
+            await recurringModals.notEnoughFundsToProceed();
+            return;
+        }
 
 		const _SettingsInterface = get(SettingsInterface);
 		const response = await fetch.POSTJSON('replenishFeeAccount', { replenishAmount: amount, fromAccountID });

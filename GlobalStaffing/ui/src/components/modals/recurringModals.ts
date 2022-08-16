@@ -12,4 +12,12 @@ export class RecurringModals {
         modal.create();
     }
 
+    notEnoughFundsToProceed = async () => {
+        modal.modalType = "error";
+        modal.modalOpen = true
+        modal.modalTitle = "Not enough funds in your source wallet"
+        modal.modalText = "Please fund your source wallet or select another to proceed."
+        modal.create();
+    }
+
 }

@@ -18,6 +18,8 @@
 	let tabs = ['History', 'Details'],
 		amount,
 		fromAccountID,
+		fromAccountBalanceFiat,
+		fromAccounts,
 		df,
 		de;
 
@@ -27,6 +29,8 @@
 		await getSessionSettings({ escrow: true });
 		await coreSettings.getTransactionFees();
 		await payments.wizardAccounts();
+
+		fromAccounts = $PaymentsInterface.objects.fromAccounts.filter((i) => i.type == 1 || i.type == 2);
 
 		if (!tabs.includes(activeComponent)) {
 			activeComponent = 'History';
@@ -219,14 +223,23 @@
 			title="Manual Fee Replenishment"
 			type="Modal"
 			keepOpen
-			on:submit={() => coreSettings.saveReplenishFeeAmount(amount, fromAccountID)}
+			on:submit={() => coreSettings.saveReplenishFeeAmount(amount, fromAccountID, fromAccountBalanceFiat)}
 			bind:open={$SettingsInterface.modal.open}
 			actionText="Replenish">
 			<div class="col-12" id="replenishModal">
-				<span class="db mb-3 t-6">From Account:</span>
-				<Dropdown size="md" search required className="mb-2" placeholder="Select Source" accounts={$PaymentsInterface.objects.fromAccounts} bind:selectedValue={fromAccountID} />
+				<span class="db mb-2 t-6">From Account:</span>
+				<Dropdown
+					size="md"
+					search
+					required
+					className="mb-3"
+					placeholder="Select Source"
+					itemsConstructor="value2:balanceFiat"
+					accounts={fromAccounts}
+					bind:selectedValue={fromAccountID}
+					bind:selectedValue2={fromAccountBalanceFiat} />
 
-				<span class="db mb-3 t-6">Available Replenish Packages:</span>
+				<span class="db mb-2 t-6">Available Replenish Packages:</span>
 
 				<div class="d-flex justify-content-center gap-2">
 					<Ticket title="$100" className="mb-3" value="100" selectable group="a1" on:select={() => selectAmount(100)} on:unselect={() => (amount = null)} />
