@@ -17,7 +17,9 @@
 					</div>
 				</div>
 			</div>
-			<slot name="tabs" />
+			{#if !$device.mobile}
+				<slot name="tabs" />
+			{/if}
 		</div>
 	</div>
 </Device>

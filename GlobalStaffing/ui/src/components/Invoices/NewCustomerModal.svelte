@@ -10,6 +10,7 @@
 	export let title = 'New Customer';
 	export let text = '';
 	export let data;
+	export let isClone = false;
 
 	const dispatch = createEventDispatcher();
 
@@ -23,7 +24,7 @@
 	let coreRecipient = new Recipient();
 
 	onMount(async () => {
-		[fullRecipient, recipient] = await coreRecipient.loadNewRecipients(id);
+		[fullRecipient, recipient] = await coreRecipient.loadNewRecipients(id, isClone);
 		countries = await getCountries();
 	});
 
@@ -77,9 +78,17 @@
 				<div class="col-12 col-lg-6">
 					<div class="mb-3">
 						<Dropdown
+							id="rec_country"
 							allowInitialRun
 							required
 							search
+							flags
+							addressAutocomplete={{
+								addressInputID: 'rec_address1',
+								postcodeInputID: 'rec_zip',
+								stateSelectID: 'rec_state',
+								cityInputID: 'rec_city',
+							}}
 							label="Country"
 							bind:selectedValue={recipient.country}
 							placeholder={_.GetLabel('Choose a country')}
@@ -88,19 +97,28 @@
 							itemsConstructor="text:name,value:code" />
 					</div>
 					<div class="mb-3">
-						<Input bind:value={recipient.address1} required label="Address 1" />
+						<Input id="rec_address1" bind:value={recipient.address1} required label="Address 1" />
 					</div>
 					<div class="mb-3">
 						<Input bind:value={recipient.address2} label="Address 2" />
 					</div>
 					<div class="mb-3">
-						<Input bind:value={recipient.city} required label="City" />
+						<Input id="rec_city" bind:value={recipient.city} required label="City" />
 					</div>
 					<div class="mb-3">
-						<Dropdown required search label="State" items={states} bind:selectedValue={recipient.state} placeholder="Choose a state" itemsConstructor="text:Value,value:ID" />
+						<Dropdown
+							id="rec_state"
+							required
+							search
+							label="State"
+							items={states}
+							allowProgrammaticUpdate
+							bind:selectedValue={recipient.state}
+							placeholder="Choose a state"
+							itemsConstructor="text:Value,value:ID" />
 					</div>
 					<div class="mb-3">
-						<Input bind:value={recipient.zip} required label="Zip" />
+						<Input id="rec_zip" bind:value={recipient.zip} required label="Zip" />
 					</div>
 				</div>
 			</div>

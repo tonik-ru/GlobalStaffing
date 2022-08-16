@@ -431,18 +431,23 @@ export class Recipient {
 		});
 	};
 
-	loadNewRecipients = async (id) => {
-		const response = await fetch.POSTJSON('recipientsGet', { id: id, details: 1, status: id == -1 ? 0 : 1 });
-		if (response.ok) {
-			let fullRecipient = await response.json();
-			let recipient = fullRecipient.recipients ? fullRecipient.recipients[0] : undefined;
-			return [fullRecipient, recipient];
-		}
-		return undefined;
-	};
+    loadNewRecipients = async (id, isClone = false) => {
+		const response = await fetch.POSTJSON("recipientsGet", {id:id, details:1, status:id == -1?0:1})
+        if (response.ok) {
+            let fullRecipient = await response.json();
+            let recipient = fullRecipient.recipients ? fullRecipient.recipients[0] : undefined;
+            if (recipient !== undefined){
+                if (isClone){
+                    recipient.id = -1;
+                }
+            }  
+            return [fullRecipient, recipient];
+        }
+        return undefined;
+	}
 
-	searchPublicCompanies = async (recipient) => {
-		let customer = await fetch.POSTJSON('recipientCustomerSearch', { Phrase: recipient.company, PostalCode: recipient.zip });
+    searchPublicCompanies = async (recipient) => {
+		let customer = await fetch.POSTJSON('recipientCustomerSearch', {Phrase: recipient.company, PostalCode: recipient.zip});
 		if (customer.ok) {
 			let cJson = await customer.json();
 			if (cJson.customers.length > 0) {
