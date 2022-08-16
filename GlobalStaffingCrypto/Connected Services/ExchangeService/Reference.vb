@@ -1684,6 +1684,9 @@ Namespace ExchangeService
         Private FundsSourceField As ExchangeService.FundsSource
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private FundsSourceInputField As ExchangeService.FundsSourceInput
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private InputField As ExchangeService.AssetAmount
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -1831,6 +1834,19 @@ Namespace ExchangeService
                 If (Me.FundsSourceField.Equals(value) <> true) Then
                     Me.FundsSourceField = value
                     Me.RaisePropertyChanged("FundsSource")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property FundsSourceInput() As ExchangeService.FundsSourceInput
+            Get
+                Return Me.FundsSourceInputField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.FundsSourceInputField, value) <> true) Then
+                    Me.FundsSourceInputField = value
+                    Me.RaisePropertyChanged("FundsSourceInput")
                 End If
             End Set
         End Property
@@ -2147,6 +2163,69 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.ProxyField, value) <> true) Then
                     Me.ProxyField = value
                     Me.RaisePropertyChanged("Proxy")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="FundsSourceInput", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class FundsSourceInput
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private BlockchainField As ExchangeService.Blockchain
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private FundsSourceField As ExchangeService.FundsSource
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Blockchain() As ExchangeService.Blockchain
+            Get
+                Return Me.BlockchainField
+            End Get
+            Set
+                If (Me.BlockchainField.Equals(value) <> true) Then
+                    Me.BlockchainField = value
+                    Me.RaisePropertyChanged("Blockchain")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property FundsSource() As ExchangeService.FundsSource
+            Get
+                Return Me.FundsSourceField
+            End Get
+            Set
+                If (Me.FundsSourceField.Equals(value) <> true) Then
+                    Me.FundsSourceField = value
+                    Me.RaisePropertyChanged("FundsSource")
                 End If
             End Set
         End Property

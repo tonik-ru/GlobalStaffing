@@ -831,7 +831,7 @@ Public Class Crypto
             .WithdrawToBankExchangeInfo = If(withdrawToBank, withdrawToBankExchangeInfo, Nothing),
             .RefundAddress = RefundAddress,
             .RefundAmount = RefundAmount,
-            .FundsSource = FundsSource,
+            .FundsSourceInput = New FundsSourceInput With {.FundsSource = FundsSource, .Blockchain = GetTesBlockchain(fromCoin)},
             .CardProvider = cardProvider,
             .IntermediateWyreAccount = iwa,
             .UseIntermediateWyreAccount = (iwa IsNot Nothing)
@@ -881,6 +881,18 @@ Public Class Crypto
                 ret.ContractAddress = coin.ContractAddress
         End Select
         Return ret
+    End Function
+
+    Private Shared Function GetTesBlockchain(coin As CryptoCoin) As Blockchain
+        If coin.isBtcBlockchain() Then
+            Return Blockchain.BTC
+        ElseIf coin.isEthBlockchain() Then
+            Return Blockchain.EthereumMainnet
+        ElseIf coin.isTronBlockchain() Then
+            Return Blockchain.Tron
+        Else
+            Return Blockchain.None
+        End If
     End Function
 
     Public Shared Async Function CancelTask(taskID As Integer) As Task
