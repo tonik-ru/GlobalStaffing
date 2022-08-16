@@ -55,6 +55,12 @@ class Components {
 			case 'UITester':
 				LoadComponent = (await import('../components/UITester.svelte')).default;
 				break;
+			case 'Recipient':
+				LoadComponent = (await import('../components/AddressBook/AddressBook.svelte')).default;
+				break;
+			// case 'AddressBook':
+				// LoadComponent = (await import('../components/AddressBook/Customers.svelte')).default;
+				// break;
 			// End Components List
 		}
 
