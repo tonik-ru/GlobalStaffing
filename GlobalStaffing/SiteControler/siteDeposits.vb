@@ -122,7 +122,7 @@ Public Class siteDeposits
             "<div Class='depoQRPopup'>" &
             "    <span Class='h6 t-6 mb-1 db'>Deposit " & workingWallet.CoinCode & " only!</span>" &
             "   <span class='qrDepoInst'>To deposit, scan the QR-code or use the payment address.</span>" &
-            "    <span Class='qrDepoInst'>Use <a href='javascript:void(0)' class='t-6' onclick='exchangeDeposit()'>Exchange & Depost</a> to deposit any other currency.</span>" &
+            "    <span Class='qrDepoInst'>Use <a href='javascript:void(0)' class='t-6' onclick='exchangeDeposit()'>Exchange & Deposit</a> to deposit any other currency.</span>" &
             "    <div id ='divQRCode' class='divQRCode'><img id='cQi' src='/api/Site/qrimg' width='205' height='205'/></div>" &
             "    <div class='qrDepoInfo'>" &
             "        <span class='qrDepoAddressTtl'>" &
