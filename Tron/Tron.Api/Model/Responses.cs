@@ -14,7 +14,7 @@ namespace Tron.Api.Model
         public long balance { get; set; }
         public long create_time { get; set; }
         public long latest_opration_time { get; set; }
-        public int free_net_usage { get; set; }
+        public ulong free_net_usage { get; set; }
         public long latest_consume_free_time { get; set; }
         public AccountResource account_resource { get; set; }
         public OwnerPermission owner_permission { get; set; }
@@ -157,9 +157,9 @@ namespace Tron.Api.Model
 
     public class Receipt
     {
-        public int energy_fee { get; set; }
-        public int energy_usage_total { get; set; }
-        public int net_usage { get; set; }
+        public ulong energy_fee { get; set; }
+        public ulong energy_usage_total { get; set; }
+        public ulong net_usage { get; set; }
         public string result { get; set; }
     }
 

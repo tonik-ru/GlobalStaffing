@@ -19,6 +19,10 @@ Public Class Crypto
         'SafeRegisterAccessor(CryptoCoin.NetworkBtc, Function() BlockchainAccessorFactory.GetBitcoinAccessor())
     End Sub
 
+    Public Shared Sub Test1()
+        Dim str = IO.File.ReadAllText("c:\sce\trx1.txt")
+        Dim r2 = Newtonsoft.Json.JsonConvert.DeserializeObject(Of Tron.Api.Model.GetTransactionInfoByBlockNumResult)(str)
+    End Sub
     Private Shared Sub SafeRegisterAccessor(network As String, accessorFactory As Func(Of IBlockchainAccess))
         Try
             Dim accessor = accessorFactory()
