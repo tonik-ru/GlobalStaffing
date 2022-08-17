@@ -62,16 +62,16 @@
 
 					{#if $SettingsInterface.data.customer}
 						<div class="mb-3">
-							<Input type="text" label="Company" required bind:value={$SettingsInterface.data.customer.company} />
+							<Input type="text" label="Company *" required bind:value={$SettingsInterface.data.customer.company} />
 						</div>
 						<div class="mb-3">
-							<Phone hideCountryCode bind:phoneNumber={$SettingsInterface.data.customer.phone} label={_.GetLabel('Phone')} required />
+							<Phone hideCountryCode bind:phoneNumber={$SettingsInterface.data.customer.phone} label={_.GetLabel('Phone') + '*'} required />
 						</div>
 						<div class="mb-3">
 							<Dropdown
 								required
 								search
-								label="Country"
+								label="Country *"
 								bind:selectedValue={$SettingsInterface.data.customer.country}
 								placeholder={_.GetLabel('Choose a country')}
 								items={countries}
@@ -86,13 +86,13 @@
 							<Input type="text" label="Address 2" bind:value={$SettingsInterface.data.customer.address2} />
 						</div>
 						<div class="mb-3">
-							<Input required type="text" label="City" bind:value={$SettingsInterface.data.customer.city} />
+							<Input required type="text" label="City *" bind:value={$SettingsInterface.data.customer.city} />
 						</div>
 						<div class="mb-3">
 							<Dropdown
 								required
 								search
-								label="State"
+								label="State *"
 								items={states}
 								bind:selectedValue={$SettingsInterface.data.customer.state}
 								placeholder="Choose a state"
@@ -100,7 +100,7 @@
 						</div>
 
 						<div class="mb-3">
-							<Input required type="text" pattern={Regex.Zip()} label="Zip" bind:value={$SettingsInterface.data.customer.zip} />
+							<Input required type="text" pattern={Regex.Zip()} label="Zip *" bind:value={$SettingsInterface.data.customer.zip} />
 						</div>
 
 						<Button validate="billing" text="Save" className="px-5 mt-3" on:submit={() => coreSettings.saveCustomer(true)} />
