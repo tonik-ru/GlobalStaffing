@@ -1,6 +1,8 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
+Imports System.Windows.Controls
 Imports OfficeOpenXml
+Imports Twilio.Rest
 
 Public Class restReports
     Public Shared Function GetReports(Request As HttpRequestMessage) As HttpResponseMessage
@@ -159,9 +161,9 @@ Public Class restReports
                 If wallet <> "0" Then
                     wallet = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = wallet).Address
                 End If
-                output = PandLcontent(fromDt, toDt, wallet, breakdown)
-                mediaType = "text/HTML"
-
+                output = PandLcontentV2(fromDt, toDt, wallet, breakdown)
+                mediaType = "application/json" '"text/HTML"
+                req.responseType = RunReportInput.eResponseType.None
             Case 3 'wallet activity
                 Dim wallet = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
                 Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
@@ -692,6 +694,16 @@ Public Class restReports
         Public Property Values As List(Of ExportValue)
         Public Property Type As eExportRowType
     End Class
+    Private Class ExportRowEx
+        Inherits ExportRow
+        Public Property Category As String
+        Public Property Rows As List(Of ExportRowEx)
+        Public Property dataID1 As Integer
+        Public Property dataName1 As String
+        Public Property dataID2 As Integer
+        Public Property dataName2 As String
+
+    End Class
     Private Class ExportValue
         Public Property ColumnName As String
         Public Property Value As String
@@ -703,6 +715,415 @@ Public Class restReports
         Header = 1
         Footer = 2
     End Enum
+
+    Private Shared Function PandLcontentV2(fromDt As String, toDt As String, wallet As String, monthlyBreakdown As Boolean) As String
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim dtFrom As DateTime
+        Dim dtTo As DateTime
+        If fromDt <> "" Then
+            dtFrom = fromDt
+        Else
+            dtFrom = "1/1/" & Year(Now)
+        End If
+        If toDt <> "" Then
+            dtTo = toDt
+        Else
+            dtTo = Today
+        End If
+
+        Dim entryWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet.Address
+        Dim targetWalletAddress As String = ""
+        If wallet <> "" AndAlso wallet <> "0" Then
+            targetWalletAddress = wallet
+        End If
+        'If targetWalletAddress = "" Then targetWalletAddress = entryWallet
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        params.Add(New SqlParameter("@walletAddress", targetWalletAddress))
+        params.Add(New SqlParameter("@fromDt", dtFrom))
+        params.Add(New SqlParameter("@toDt", dtTo))
+        If monthlyBreakdown Then
+            params.Add(New SqlParameter("@breakdown", 1))
+        End If
+
+        Dim DS As DataSet = DB.ExecuteDS(CN, "spGetPandL", params.ToArray)
+        DS.Tables(0).TableName = "Income"
+        DS.Tables(1).TableName = "Expense"
+        DS.Tables(2).TableName = "Breakdown"
+
+        Dim output = (columns:=New List(Of ExportColumn),
+                    categories:=New List(Of String),
+                    incomeRows:=New List(Of ExportRowEx),
+                    expenseRows:=New List(Of ExportRowEx),
+                    netRows:=New List(Of ExportRowEx))
+
+        If monthlyBreakdown Then
+            Dim totalsI As New Dictionary(Of String, Decimal)
+            Dim totalsE As New Dictionary(Of String, Decimal)
+            Dim totalCat As Dictionary(Of String, Decimal)
+            output.categories = DS.Tables(0).Select("").Select(Function(x) x("cat").ToString).Distinct.ToList
+            Dim vendors As List(Of String) = DS.Tables(1).Select("").Select(Function(x) x("cat").ToString).Distinct.ToList
+            Dim catRows As Dictionary(Of String, List(Of DataRow))
+
+            Dim dt As DateTime = dtFrom
+            Do While dt < dtTo
+                output.columns.Add(New ExportColumn With {.Name = Year(dt) & "-" & Month(dt), .DataType = GetType(Decimal).ToString})
+                dt = DateAdd(DateInterval.Month, 1, dt)
+            Loop
+            output.columns.Add(New ExportColumn With {.Name = "Total", .DataType = GetType(Decimal).ToString})
+
+            For Each cat In output.categories
+                Dim row As New ExportRowEx With {.Category = cat, .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
+                output.incomeRows.Add(row)
+                row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = cat})
+
+                totalCat = New Dictionary(Of String, Decimal)
+                catRows = New Dictionary(Of String, List(Of DataRow))
+                For Each c In output.columns
+                    If c.Name <> "Total" Then
+                        Dim rows = DS.Tables(0).Select("cat = '" & cat.Replace("'", "''") & "' and y = " & Split(c.Name, "-")(0) & " and m = " & Split(c.Name, "-")(1))
+                        Dim value As Decimal = 0
+                        If rows.Count > 0 Then
+                            value = rows(0)("amount")
+                        End If
+                        row.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = value})
+                        If totalsI.ContainsKey(c.Name) Then
+                            totalsI(c.Name) += value
+                        Else
+                            totalsI(c.Name) = value
+                        End If
+                        If totalCat.ContainsKey(c.Name & cat) Then
+                            totalCat(c.Name & cat) += value
+                        Else
+                            totalCat(c.Name & cat) = value
+                        End If
+
+                        catRows.Add(c.Name, DS.Tables("Breakdown").Select("(catId=-1 or cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "') and y = " & Split(c.Name, "-")(0) & " and m = " & Split(c.Name, "-")(1)).ToList)
+                    Else
+                        row.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalsI.Values.ToList.Sum})
+                    End If
+                Next
+
+
+                'expand inner categories
+                Dim tempLists As New List(Of DataRow)
+                For Each item In catRows.Values
+                    tempLists.AddRange(item)
+                Next
+                Dim vendorList = tempLists.Select(Function(x) x("pid").ToString & "||" & x("pname").ToString & "||" & x("aid").ToString & "||" & x("aname").ToString).Distinct.ToList
+                vendorList.Sort()
+
+                For Each vRaw In vendorList
+                    Dim row2 = New ExportRowEx With {.Category = cat, .Values = New List(Of ExportValue)}
+                    Dim parts = Split(vRaw, "||")
+                    Dim pID = parts(0)
+                    Dim pName = parts(1)
+                    Dim aID = parts(2)
+                    Dim aName = parts(3)
+
+                    row2.dataID1 = pID
+                    row2.dataName1 = pName
+                    row2.dataID2 = aID
+                    row2.dataName2 = aName
+                    row2.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = pName & " " & aName})
+
+                    row.Rows.Add(row2)
+
+                    For Each c In output.columns
+                        If c.Name <> "Total" Then
+                            Dim rowsB = catRows(c.Name).Where(Function(x) x("pid") = pID AndAlso x("aid") = aID)
+                            If rowsB.Count > 0 Then
+                                row2.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = rowsB(0)("amount")})
+                            Else
+                                row2.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = 0})
+                            End If
+                        Else
+                            Dim amount = DS.Tables("Breakdown").Select("(catId=-1 or cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "') and pid = " & pID & " and aid = " & aID).Sum(Function(x) Val(x("amount").ToString))
+                            row2.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = amount})
+                        End If
+                    Next
+                Next
+
+                row = New ExportRowEx With {.Category = cat, .Type = eExportRowType.Footer, .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
+                output.incomeRows.Add(row)
+                row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & cat})
+                For Each c In output.columns
+                    If c.Name <> "Total" Then
+                        row.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat(c.Name & cat)})
+                    Else
+                        row.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat.Values.ToList.Sum})
+                    End If
+                Next
+            Next
+
+            Dim iRow = New ExportRowEx With {.Type = eExportRowType.Footer, .Values = New List(Of ExportValue)}
+            output.incomeRows.Add(iRow)
+            iRow.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Total Income")})
+
+            For Each c In output.columns
+                If c.Name <> "Total" Then
+                    Dim value As Decimal
+                    totalsI.TryGetValue(c.Name, value)
+                    iRow.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = value})
+                Else
+                    iRow.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalsI.Values.ToList.Sum})
+                End If
+            Next
+
+
+            'EXPENSE
+            For Each cat In vendors
+                Dim R = DS.Tables(1).Select("cat = '" & cat.Replace("'", "''") & "'")(0)
+
+                Dim catText As String
+                If R("pid") > 0 AndAlso R("aid") > 0 Then
+                    catText = "<a data-aid='" & R("aid") & "' data-pid='" & R("pid") & "'>" & cat & "</a>"
+                ElseIf R("aid") > 0 Then
+                    catText = "<a data-aid='" & R("aid") & "'>" & cat & "</a>"
+                ElseIf R("pid") > 0 Then
+                    catText = "<a data-pid='" & R("pid") & "'>" & cat & "</a>"
+                Else
+                    catText = R("cat")
+                End If
+
+                Dim row As New ExportRowEx With {.Category = cat, .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
+                output.expenseRows.Add(row)
+                row.dataID1 = R("pid")
+                row.dataID2 = R("aid")
+                row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = catText})
+
+                totalCat = New Dictionary(Of String, Decimal)
+                catRows = New Dictionary(Of String, List(Of DataRow))
+                For Each c In output.columns
+                    If c.Name <> "Total" Then
+                        Dim rows = DS.Tables(1).Select("cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "' and y = " & Split(c.Name, "-")(0) & " and m = " & Split(c.Name, "-")(1))
+                        Dim value As Decimal = 0
+                        If rows.Count > 0 Then
+                            value = rows(0)("amount")
+                        End If
+
+                        row.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = value})
+
+                        If totalsE.ContainsKey(c.Name) Then
+                            totalsE(c.Name) += value
+                        Else
+                            totalsE(c.Name) = value
+                        End If
+                        If totalCat.ContainsKey(c.Name & cat) Then
+                            totalCat(c.Name & cat) += value
+                        Else
+                            totalCat(c.Name & cat) = value
+                        End If
+
+                        If cat = "uncategorized" Then
+                            catRows.Add(c.Name, DS.Tables("Breakdown").Select("catId = -2 and y = " & Split(c.Name, "-")(0) & " and m = " & Split(c.Name, "-")(1)).ToList)
+                        Else
+                            catRows.Add(c.Name, DS.Tables("Breakdown").Select("cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "' and y = " & Split(c.Name, "-")(0) & " and m = " & Split(c.Name, "-")(1)).ToList)
+                        End If
+                    Else
+                        row.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat.Values.ToList.Sum})
+                    End If
+                Next
+
+                'expand inner categories
+                Dim tempLists As New List(Of DataRow)
+                For Each item In catRows.Values
+                    tempLists.AddRange(item)
+                Next
+                Dim vendorList = tempLists.Select(Function(x) x("pid").ToString & "||" & x("pname").ToString & "||" & x("aid").ToString & "||" & x("aname").ToString).Distinct.ToList
+                vendorList.Sort()
+
+                For Each vRaw In vendorList
+                    Dim row2 = New ExportRowEx With {.Category = cat, .Values = New List(Of ExportValue)}
+                    Dim parts = Split(vRaw, "||")
+                    Dim pID = parts(0)
+                    Dim pName = parts(1)
+                    Dim aID = parts(2)
+                    Dim aName = parts(3)
+
+                    row2.dataID1 = pID
+                    row2.dataName1 = pName
+                    row2.dataID2 = aID
+                    row2.dataName2 = aName
+                    row2.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = pName & " " & aName})
+                    row.Rows.Add(row2)
+
+                    For Each c In output.columns
+                        If c.Name <> "Total" Then
+                            Dim rowsB = catRows(c.Name).Where(Function(x) x("pid") = pID AndAlso x("aid") = aID)
+
+                            If rowsB.Count > 0 Then
+                                row2.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = rowsB(0)("amount")})
+                            Else
+                                row2.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = 0})
+                            End If
+                        Else
+                            Dim amount = DS.Tables("Breakdown").Select("(catId=-1 or cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "') and pid = " & pID & " and aid = " & aID).Sum(Function(x) Val(x("amount").ToString))
+                            row2.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = amount})
+                        End If
+                    Next
+                Next
+
+                row = New ExportRowEx With {.Category = cat, .Type = eExportRowType.Footer, .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
+                output.expenseRows.Add(row)
+                row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & cat})
+                For Each c In output.columns
+                    If c.Name <> "Total" Then
+                        row.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat(c.Name & cat)})
+                    Else
+                        row.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat.Values.ToList.Sum})
+                    End If
+                Next
+            Next
+
+            iRow = New ExportRowEx With {.Type = eExportRowType.Footer, .Values = New List(Of ExportValue)}
+            output.expenseRows.Add(iRow)
+            iRow.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = "Total Expense"})
+
+            For Each c In output.columns
+                If c.Name <> "Total" Then
+                    Dim value As Decimal
+                    totalsE.TryGetValue(c.Name, value)
+                    iRow.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = value})
+                Else
+                    iRow.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalsE.Values.ToList.Sum})
+                End If
+            Next
+
+            iRow = New ExportRowEx With {.Type = eExportRowType.Footer, .Values = New List(Of ExportValue)}
+            output.netRows.Add(iRow)
+            iRow.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = "NET"})
+
+            For Each c In output.columns
+                If c.Name <> "Total" Then
+                    Dim valueI As Decimal, valueE As Decimal
+                    totalsI.TryGetValue(c.Name, valueI)
+                    totalsE.TryGetValue(c.Name, valueE)
+                    iRow.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = valueI - valueE})
+                Else
+                    iRow.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalsI.Values.ToList.Sum - totalsE.Values.ToList.Sum})
+                End If
+            Next
+        Else
+            Dim totalCat As New Dictionary(Of String, Decimal)
+            Dim rowCounter As Integer = 1
+
+            For Each R As DataRow In DS.Tables(0).Rows
+                Dim dataID As String = ""
+                Dim rowsB = DS.Tables("Breakdown").Select("catID=" & R("catID"))
+
+                Dim row As New ExportRowEx With {.Category = "", .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
+                output.incomeRows.Add(row)
+                row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = R("cat")})
+
+                If totalCat.ContainsKey(R("cat")) Then
+                    totalCat(R("cat")) += R("amount")
+                Else
+                    totalCat(R("cat")) = R("amount")
+                End If
+
+                If rowsB.Count > 0 Then
+                    For Each r2 In rowsB
+                        Dim row2 = New ExportRowEx With {.Category = R("cat"), .Values = New List(Of ExportValue)}
+                        row2.dataID1 = r2("pid")
+                        row2.dataName1 = r2("pname").ToString
+                        row2.dataID2 = r2("aid")
+                        row2.dataName2 = r2("aname").ToString
+                        row2.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = r2("pname").ToString & " " & r2("aname").ToString})
+                        row2.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = r2("amount")})
+
+                        row.Rows.Add(row2)
+                    Next
+
+                    row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & R("cat")})
+                    row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(Decimal).ToString, .Value = (totalCat(R("cat")))})
+                End If
+                rowCounter += 1
+            Next
+            Dim totalIncome As Decimal = totalCat.Values.Sum()
+
+            Dim iRow = New ExportRowEx With {.Type = eExportRowType.Footer, .Values = New List(Of ExportValue)}
+            output.incomeRows.Add(iRow)
+            iRow.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Total Income")})
+            iRow.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(Decimal).ToString, .Value = totalIncome})
+
+
+
+            totalCat = New Dictionary(Of String, Decimal)
+            For Each R As DataRow In DS.Tables(1).Rows
+                Dim rowsB As DataRow() = Nothing
+                Dim cat As String = ""
+                Dim amount As String = ""
+                Dim dataID As String = ""
+
+                If R("pid") > 0 AndAlso R("aid") > 0 Then
+                    cat = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-aid='" & R("aid") & "' data-pid='" & R("pid") & "'>" & R("cat") & "</a>"
+                    amount = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-aid='" & R("aid") & "' data-pid='" & R("pid") & "'>" & reportCurrencyFormat(R("amount")) & "</a>"
+                ElseIf R("aid") > 0 Then
+                    cat = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-aid='" & R("aid") & "'>" & R("cat") & "</a>"
+                    amount = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-aid='" & R("aid") & "'>" & reportCurrencyFormat(R("amount")) & "</a>"
+                ElseIf R("pid") > 0 Then
+                    cat = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-pid='" & R("pid") & "'>" & R("cat") & "</a>"
+                    amount = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-pid='" & R("pid") & "'>" & reportCurrencyFormat(R("amount")) & "</a>"
+                Else
+                    cat = R("cat")
+                    rowsB = DS.Tables("Breakdown").Select("catID=" & R("catID"))
+                    amount = reportCurrencyFormat(R("amount"))
+                    dataID = "data-id='" & rowCounter & "' onclick=""tableCollapseRow(this,'" & rowCounter & "')"""
+                End If
+
+                If totalCat.ContainsKey(R("cat")) Then
+                    totalCat(R("cat")) += R("amount")
+                Else
+                    totalCat(R("cat")) = R("amount")
+                End If
+
+                Dim row As New ExportRowEx With {.Category = cat, .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
+                output.expenseRows.Add(row)
+                row.dataID1 = R("pid")
+                row.dataID2 = R("aid")
+                row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = cat})
+                row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = R("amount")})
+
+                If rowsB IsNot Nothing AndAlso rowsB.Count > 0 Then
+                    For Each r2 In rowsB
+                        Dim row2 = New ExportRowEx With {.Category = R("cat"), .Values = New List(Of ExportValue)}
+                        row2.dataID1 = R("pid")
+                        row2.dataName1 = r2("pname").ToString
+                        row2.dataID2 = R("aid")
+                        row2.dataName2 = r2("aname").ToString
+                        row2.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = r2("pname").ToString & " " & r2("aname").ToString})
+                        row2.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = r2("amount")})
+
+                        row.Rows.Add(row2)
+                    Next
+
+                    row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & R("cat")})
+                    row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(Decimal).ToString, .Value = (totalCat(R("cat")))})
+                End If
+
+                rowCounter += 1
+            Next
+            Dim totalExpense As Decimal = totalCat.Values.Sum
+
+            iRow = New ExportRowEx With {.Type = eExportRowType.Footer, .Values = New List(Of ExportValue)}
+            output.expenseRows.Add(iRow)
+            iRow.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = "Total Expense"})
+            iRow.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(Decimal).ToString, .Value = totalExpense})
+
+            iRow = New ExportRowEx With {.Type = eExportRowType.Footer, .Values = New List(Of ExportValue)}
+            output.netRows.Add(iRow)
+            iRow.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = "NET"})
+            iRow.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(Decimal).ToString, .Value = totalIncome - totalExpense})
+        End If
+
+
+        Return Newtonsoft.Json.JsonConvert.SerializeObject(output)
+    End Function
+
     Private Shared Function PandLcontent(fromDt As String, toDt As String, wallet As String, monthlyBreakdown As Boolean) As String
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
