@@ -692,6 +692,11 @@ export class Payments {
                             _PaymentsInterface.ui.newRecipientAccounting = false;
                             _PaymentsInterface.ui.newRecipientDetails = false;
                             _PaymentsInterface.ui.ignoreRecipient = false;
+
+                            if (_PaymentsInterface.ui.selectDestination) {
+                                await this.recipientGet(_PaymentsInterface.recipient.id);
+                            }
+
                         }
                         
                     } else if (activeStep == 3) {
@@ -1473,15 +1478,26 @@ export class Payments {
         let showRecipientsDetails = false;
         if (profile.type == 5) {
             showRecipientsDetails = true;
-            let genericWire = await this.createWyreUser();
-            if (genericWire == undefined || !Array.isArray(genericWire) || (Array.isArray(genericWire) && !genericWire.length)) {
-                return false;
-            }
-            if (genericWire && Array.isArray(genericWire) && genericWire.length == 1 && genericWire[0].id) {
-                withdrawalApps.push(genericWire[0]);
-                genericWireID = genericWire[0].id;
-            } else if (genericWire && Array.isArray(genericWire) && genericWire.length > 1) {
-                withdrawalApps = genericWire;
+
+            if (profile.segment == 3) { // BANK WITHDRAWAL
+
+                let apps = await this.wizardGetApps(); // also saves objects.withdrawalApps
+                if (apps && apps.bankWithdrawalApps.length) { 
+                    withdrawalApps = apps.bankWithdrawalApps;
+                    genericWireID = profile.withdrawAppID
+                }
+
+            } else if (profile.segment == 4) { // WIRE TRANSFER
+                let genericWire = await this.createWyreUser();
+                if (genericWire == undefined || !Array.isArray(genericWire) || (Array.isArray(genericWire) && !genericWire.length)) {
+                    return false;
+                }
+                if (genericWire && Array.isArray(genericWire) && genericWire.length == 1 && genericWire[0].id) {
+                    withdrawalApps.push(genericWire[0]);
+                    genericWireID = genericWire[0].id;
+                } else if (genericWire && Array.isArray(genericWire) && genericWire.length > 1) {
+                    withdrawalApps = genericWire;
+                }
             }
 
             let _PaymentsInterface = get(PaymentsInterface);
@@ -1652,7 +1668,7 @@ export class Payments {
 
     addAnotherDestination = async () => {
         const _PaymentsInterface = get(PaymentsInterface);
-
+debugger
         multiUpdateStore.store = PaymentsInterface;
         multiUpdateStore.set = [
             { object: "profile.data", value: undefined },
@@ -1661,13 +1677,14 @@ export class Payments {
         ];
         multiUpdateStore.update();
         await this.resetNewProfile();
+        
         if (isSafe(() => _PaymentsInterface.recipient.data.recipients[0]) && _PaymentsInterface.recipient.data.recipients[0].bankAccountNum) {
             updateStore.store = NewProfile;
             updateStore.object = "type";
             updateStore.value = 5
             await updateStore.update();
         }
-    
+        await this.initCreateNewDestination();
     }
 
     initCreateNewDestination = async (type?) => {
@@ -1691,6 +1708,7 @@ export class Payments {
         let proceed = true;
         // WIRE TRANSFER
         if (_NewProfile.type == 5) {
+            debugger
             // FILL OUT NEWRECIPIENT WITH STORED RECIPIENT DATA
             _NewRecipient = isSafe(() => _PaymentsInterface.recipient.data.recipients[0]) ? _PaymentsInterface.recipient.data.recipients[0] : _NewRecipient;
             if (_PaymentsInterface.recipient.data && !_PaymentsInterface.recipient.data.aggreementTrigger) {

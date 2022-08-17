@@ -216,7 +216,8 @@ export const startSessionExpireCountdown = () => {
 const runFetch = async (actionName, config, silent: boolean = false) => {
 	if (
 		!isProduction ||
-		(!actionName.toLowerCase().endsWith('sessionsettings') &&
+        (!actionName.toLowerCase().endsWith('sessionsettings') &&
+            !actionName.toLowerCase().endsWith('gettransactions') &&
 			!actionName.toLowerCase().endsWith('refreshtoken') &&
 			!actionName.toLowerCase().endsWith('gettoken') &&
 			!location.pathname.toLowerCase().startsWith('/login'))

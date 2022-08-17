@@ -233,7 +233,7 @@
 								{#if $NewProfile.type == 5 && $PaymentsInterface.objects.withdrawalApps.length > 1}
 									<div class="col-12">
 										<Label text="API Connector *" className="m0" />
-										<span class="db lh-1 fs80 text-muted mb-2">Wire transfer will be sent through selected API Connector</span>
+										<span class="db lh-1 fs80 text-muted mb-2">{$NewProfile.segment == 3 ? 'Bank withdrawal' : 'Wire transfer'} will be sent through selected API Connector</span>
 										<Dropdown
 											placeholder="Select App"
 											required
@@ -329,7 +329,11 @@
 													</div>
 													<div class="overflow-h">
 														<span class="db fs70 lh-1 text-muted">
-															Bank Account
+															{#if profile.segment == 3}
+																Bank Withdrawal
+															{:else if profile.segment == 4}
+																Wire Transfer
+															{/if}
 															{#if $PaymentsInterface.recipient.data.recipients[0].bankCurrency}({$PaymentsInterface.recipient.data.recipients[0].bankCurrency}){/if}
 														</span>
 														<span class="db fs110 lh-1 mb-1 text-break">{profile.name}</span>
@@ -438,7 +442,7 @@
 				<h4 class="mt-3 mb-4 AlignCenter">Payment Successful</h4>
 
 				<div class="AlignCenter mb-4">
-					<Label text="Recipient Information" className="AlignCenter m0" />
+					<Label text="Recipient Information" className="AlignCenter mb-0" />
 					<span class="fs110 t-6 db w100 text-center">{$PaymentsInterface.recipient.data.recipients[0].name}</span>
 					{#if $PaymentsInterface.objects.transactionConfirmationData.profile.toAddress}
 						<span class="fs85 t-6 db w100 text-center">{$PaymentsInterface.objects.transactionConfirmationData.profile.toAddress}</span>

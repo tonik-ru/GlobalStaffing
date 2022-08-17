@@ -56,8 +56,8 @@
 
 			<div class="col-12">
 				<Input
-					label="Recipient's Name{PaymentsInterface.ui.newRecipientBank || profileEditStep ? ' *' : ''}"
-					required={PaymentsInterface.ui.newRecipientBank || profileEditStep}
+					label="Recipient's Name{PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep ? ' *' : ''}"
+					required={PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep}
 					bind:value={NewRecipient.name} />
 			</div>
 
@@ -67,15 +67,22 @@
 				</div>
 				<div class="col-12">
 					<Input
-						label="Email Address{PaymentsInterface.recipient.data.aggreementTrigger.length || PaymentsInterface.ui.newRecipientBank || profileEditStep ? ' *' : ''}"
+						label="Email Address{PaymentsInterface.recipient.data.aggreementTrigger.length ||
+						PaymentsInterface.ui.newRecipientBank ||
+						PaymentsInterface.ui.newRecipientDetails ||
+						profileEditStep
+							? ' *'
+							: ''}"
 						type="email"
-						required={PaymentsInterface.recipient.data.aggreementTrigger.length || PaymentsInterface.ui.newRecipientBank || profileEditStep ? true : false}
+						required={PaymentsInterface.recipient.data.aggreementTrigger.length || PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep
+							? true
+							: false}
 						bind:value={NewRecipient.emailAddress} />
 				</div>
 				<div class="col-12">
 					<Phone
-						label="Phone number{PaymentsInterface.ui.newRecipientBank || profileEditStep ? ' *' : ''}"
-						required={PaymentsInterface.ui.newRecipientBank || profileEditStep}
+						label="Phone number{PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep ? ' *' : ''}"
+						required={PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep}
 						bind:fullNumber={NewRecipient.phone} />
 				</div>
 				<div class="col-12">
@@ -86,7 +93,7 @@
 					<Dropdown
 						allowInitialRun
 						id="kyc_country"
-						label="Country{PaymentsInterface.ui.newRecipientBank || profileEditStep ? ' *' : ''}"
+						label="Country{PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep ? ' *' : ''}"
 						addressAutocomplete={{
 							addressInputID: 'kyc_address1',
 							postcodeInputID: 'kyc_zip',
@@ -96,8 +103,8 @@
 						items={countries}
 						search
 						flags
-						placeholder="Choose Country{PaymentsInterface.ui.newRecipientBank || profileEditStep ? ' *' : ''}"
-						required={PaymentsInterface.ui.newRecipientBank || profileEditStep}
+						placeholder="Choose Country{PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep ? ' *' : ''}"
+						required={PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep}
 						itemsConstructor="text:name,value:code"
 						bind:selectedValue={NewRecipient.country}
 						on:select={() => requestStates(NewRecipient.country)} />
@@ -105,9 +112,9 @@
 				<div class="col-12">
 					<Input
 						id="kyc_address1"
-						label="{_.GetLabel('Address')} {PaymentsInterface.ui.newRecipientBank || profileEditStep ? ' *' : ''}"
-						placeholder="{_.GetLabel('Address')} {PaymentsInterface.ui.newRecipientBank || profileEditStep ? ' *' : ''}"
-						required={PaymentsInterface.ui.newRecipientBank || profileEditStep}
+						label="{_.GetLabel('Address')} {PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep ? ' *' : ''}"
+						placeholder="{_.GetLabel('Address')} {PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep ? ' *' : ''}"
+						required={PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep}
 						size="lg"
 						bind:value={NewRecipient.address1} />
 				</div>
@@ -119,9 +126,9 @@
 					<Input
 						id="kyc_city"
 						size="lg"
-						label="{_.GetLabel('City')} {PaymentsInterface.ui.newRecipientBank || profileEditStep ? ' *' : ''}"
-						placeholder="{_.GetLabel('City')} {PaymentsInterface.ui.newRecipientBank || profileEditStep ? ' *' : ''}"
-						required={PaymentsInterface.ui.newRecipientBank || profileEditStep}
+						label="{_.GetLabel('City')} {PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep ? ' *' : ''}"
+						placeholder="{_.GetLabel('City')} {PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep ? ' *' : ''}"
+						required={PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep}
 						bind:value={NewRecipient.city} />
 				</div>
 				<!-- states && states[0] && states[0].Value != 'XX' -->
@@ -129,19 +136,19 @@
 				<div class={states && states[0] && states[0].Value == 'XX' ? 'col-12' : 'col-3'}>
 					<Input
 						id="kyc_zip"
-						label="{_.GetLabel('Zip')} {PaymentsInterface.ui.newRecipientBank || profileEditStep ? ' *' : ''}"
-						placeholder="{_.GetLabel('Zip')} {PaymentsInterface.ui.newRecipientBank || profileEditStep ? ' *' : ''}"
-						required={PaymentsInterface.ui.newRecipientBank || profileEditStep}
+						label="{_.GetLabel('Zip')} {PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep ? ' *' : ''}"
+						placeholder="{_.GetLabel('Zip')} {PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep ? ' *' : ''}"
+						required={PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep}
 						bind:value={NewRecipient.zip} />
 				</div>
 				<div class="col-9">
 					<Dropdown
 						id="kyc_state"
-						label="{_.GetLabel('State')} {PaymentsInterface.ui.newRecipientBank || profileEditStep ? ' *' : ''}"
+						label="{_.GetLabel('State')} {PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep ? ' *' : ''}"
 						allowProgrammaticUpdate
 						preselectItem={states && states[0] && states[0].Value == 'XX' ? 0 : false}
-						placeholder="{_.GetLabel('State')} {PaymentsInterface.ui.newRecipientBank || profileEditStep ? ' *' : ''}"
-						required={PaymentsInterface.ui.newRecipientBank || profileEditStep}
+						placeholder="{_.GetLabel('State')} {PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep ? ' *' : ''}"
+						required={PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep}
 						search
 						items={states}
 						className={states && states[0] && states[0].Value == 'XX' ? 'dn-i' : ''}

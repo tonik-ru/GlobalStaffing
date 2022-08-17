@@ -18,7 +18,7 @@ export class Regex {
 		return /^[/a-zA-Z0-9 -]+$/g;
 	}
 	static Phone() {
-		return /^\+?[0-9-()+]+$/g;
+		return /^\+?[0-9-()+ ]+$/g;
 	}
 	static LettersNumbers() {
 		return /^[a-zA-Z0-9 ]+$/g;
