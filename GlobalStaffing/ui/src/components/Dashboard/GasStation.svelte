@@ -109,7 +109,7 @@
 					<span class="muted fs80 lh-1">Balance: </span><span class="t-6"> &nbsp; {FormatString.Currency($escrow)}</span>
 				</span>
 				<span class="d-flex">
-					<Button onClick={() => gotoBilling()} text="Mange" size="xs" kind="default" className="round btn-w1" icon="gas" />
+					<Button onClick={() => gotoBilling()} text="Manage" size="xs" kind="default" className="round btn-w1" icon="gas" />
 				</span>
 			</div>
 		</div>

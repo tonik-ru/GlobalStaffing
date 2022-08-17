@@ -4,6 +4,7 @@ import { CUSTOM_DOMAIN, LOCAL_DOMAIN } from './urls';
 import { userLogoff } from '../../components/Login/services';
 import { isProduction } from './general';
 import { ModalCreate } from '../../components/modals/modalHandler';
+import { latestFetchStatus} from './stores'
 import { MW } from './urls';
 
 const storage = new Storage();
@@ -214,6 +215,7 @@ export const startSessionExpireCountdown = () => {
 };
 
 const runFetch = async (actionName, config, silent: boolean = false) => {
+    latestFetchStatus.update(n => -1); // while pending
 	if (
 		!isProduction ||
         (!actionName.toLowerCase().endsWith('sessionsettings') &&
@@ -234,34 +236,37 @@ const runFetch = async (actionName, config, silent: boolean = false) => {
     const contentType = run.headers.get("content-type");
     if (contentType && contentType.indexOf("application/json") !== -1) {
         if (!run.ok) {
-		if (!run.headers.get('Content-Type') || !run.headers.get('Content-Type').startsWith('application/json')) {
-			console.log('Server did not return application/json object');
-			fullPageLoader(false);
-			return;
-		}
+            if (!run.headers.get('Content-Type') || !run.headers.get('Content-Type').startsWith('application/json')) {
+                console.log('Server did not return application/json object');
+                fullPageLoader(false);
+                return;
+            }
 
-        let error = await run.clone().json(); // clone response so initial function receives unfulfilled promise
-        console.log("Fetch error", error)
-		if (error && error.Message && error.Message.toLowerCase() == 'token expired') {
-			let rt = await refreshToken();
-			if (rt) {
-				storage.set('sid', rt);
-				storage.setCookie('sid', rt, 1);
-				storage.set('sidDt', new Date(new Date().getTime() + 60000 * 15).toUTCString()); // time + 15 minutes
-				window['sid'] = rt;
-				// update config with new sid
-				if (config && config.headers) {
-					config.headers.sid = rt;
-				} else {
-					config = { headers: { sid: rt } };
-				}
-				// rerun initial fetch with new sid
-				run = await runFetch(actionName, config, silent);
-			}
-		} else if (error) {
-			sessionErrorsHandler(error);
-		}
-	}
+            let error = await run.clone().json(); // clone response so initial function receives unfulfilled promise
+            console.log("Fetch error", error)
+            if (error && error.Message && error.Message.toLowerCase() == 'token expired') {
+                let rt = await refreshToken();
+                if (rt) {
+                    storage.set('sid', rt);
+                    storage.setCookie('sid', rt, 1);
+                    storage.set('sidDt', new Date(new Date().getTime() + 60000 * 15).toUTCString()); // time + 15 minutes
+                    window['sid'] = rt;
+                    // update config with new sid
+                    if (config && config.headers) {
+                        config.headers.sid = rt;
+                    } else {
+                        config = { headers: { sid: rt } };
+                    }
+                    // rerun initial fetch with new sid
+                    run = await runFetch(actionName, config, silent);
+                }
+            } else if (error) {
+                sessionErrorsHandler(error);
+            }
+            latestFetchStatus.update(n => 300);
+        } else {
+            latestFetchStatus.update(n => 200);
+        }
     } else {
         // return response.text().then(text => {
         // // The response wasn't a JSON object

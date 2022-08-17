@@ -51,6 +51,8 @@
 		let res = (await import('./MiningMachines.svelte')).default;
 		return res;
 	};
+
+	// let retryC = 0;
 </script>
 
 <Boundary onError={console.error}>
@@ -68,46 +70,54 @@
 					<Button text="Requests" kind="default" className="round ms-auto" />
 				</div>
 			{/if}
-
-			{#if $AccountsInterface.objects.transactions.processed}
-				{#if $AccountsInterface.objects.transactions.transactionsExist}
-					<!-- PENDING TRANSACTIONS -->
-					{#if $AccountsInterface.objects.transactions.pending.length > 0}
-						<span class="t-6 mb-2 dt w100">Pending Transactions</span>
-						<div class="d-flex flex-column gap-2 mb-4">
-							{#each $AccountsInterface.objects.transactions.pending as p}
-								<PendingTransaction data={p} {core} />
-							{/each}
-							{#if $AccountsInterface.objects.transactions.recent.length == 0}
-								<Button text="See All Transactions" kind="default round" onClick={openTransactions} />
-							{/if}
-						</div>
-					{/if}
-
-					<!-- RECENT TRANSACTIONS -->
-					{#if $AccountsInterface.objects.transactions.recent.length > 0}
-						<span class="t-6 mb-2 dt w100">Recent Activity</span>
-						<div class="d-flex flex-column gap-2 mb-4">
-							{#each $AccountsInterface.objects.transactions.recent as p, i}
-								<RecentTransaction className={i > 4 && !showMoreTransactions ? 'd-none' : 'd-flex'} data={p} {core} />
-							{/each}
-							{#if $AccountsInterface.objects.transactions.recent.length}
-								{#if !showMoreTransactions}
-									<Button text="Show More" kind="default round" onClick={() => (showMoreTransactions = true)} />
-								{:else}
+			<!-- {#key retryC} -->
+			<Boundary
+				onError={console.error}
+				allowRetry
+				on:retry={async () => {
+					await core.dashboardRecentTransactions();
+				}}>
+				{#if $AccountsInterface.objects.transactions.processed}
+					{#if $AccountsInterface.objects.transactions.transactionsExist}
+						<!-- PENDING TRANSACTIONS -->
+						{#if $AccountsInterface.objects.transactions.pending.length > 0}
+							<span class="t-6 mb-2 dt w100">Pending Transactions</span>
+							<div class="d-flex flex-column gap-2 mb-4">
+								{#each $AccountsInterface.objects.transactions.pending as p}
+									<PendingTransaction data={p} {core} />
+								{/each}
+								{#if $AccountsInterface.objects.transactions.recent.length == 0}
 									<Button text="See All Transactions" kind="default round" onClick={openTransactions} />
 								{/if}
-							{/if}
-						</div>
+							</div>
+						{/if}
+
+						<!-- RECENT TRANSACTIONS -->
+						{#if $AccountsInterface.objects.transactions.recent.length > 0}
+							<span class="t-6 mb-2 dt w100">Recent Activity</span>
+							<div class="d-flex flex-column gap-2 mb-4">
+								{#each $AccountsInterface.objects.transactions.recent as p, i}
+									<RecentTransaction className={i > 4 && !showMoreTransactions ? 'd-none' : 'd-flex'} data={p} {core} />
+								{/each}
+								{#if $AccountsInterface.objects.transactions.recent.length}
+									{#if !showMoreTransactions}
+										<Button text="Show More" kind="default round" onClick={() => (showMoreTransactions = true)} />
+									{:else}
+										<Button text="See All Transactions" kind="default round" onClick={openTransactions} />
+									{/if}
+								{/if}
+							</div>
+						{/if}
+					{:else}
+						<span class="t-6 mb-2 dt w100">Recent Transactions</span>
+						<span class="bg-white shadow_s msn br-100 db w100 p5 text-center fs-90 my-2">No Recent Transactions</span>
+						<Button text="See All Transactions" kind="default round" className="w100" onClick={openTransactions} />
 					{/if}
 				{:else}
-					<span class="t-6 mb-2 dt w100">Recent Transactions</span>
-					<span class="bg-white shadow_s msn br-100 db w100 p5 text-center fs-90 my-2">No Recent Transactions</span>
-					<Button text="See All Transactions" kind="default round" className="w100" onClick={openTransactions} />
+					<ActivityLoader height="160" />
 				{/if}
-			{:else}
-				<ActivityLoader height="160" />
-			{/if}
+			</Boundary>
+			<!-- {/key} -->
 
 			{#if miningComponent}
 				<svelte:component this={miningComponent} />

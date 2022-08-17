@@ -107,6 +107,8 @@ export const allTokens = derived(sessionSettings, ($sessionSettings) => {
 	}
 });
 
+export const latestFetchStatus = writable(0); // while fetch pending value will be -1
+
 class StoreObjectData {
 	object?: string; // content/object of a store
 	key?: string; // optional key if object of objects
