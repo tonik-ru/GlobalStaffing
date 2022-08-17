@@ -779,7 +779,7 @@ Public Class restTransactions
         End If
 
 
-            If req.direction = eTransferDirection.Receiving AndAlso WalletFrom.Type = eAccountType.Exchange Then
+        If req.direction = eTransferDirection.Receiving AndAlso WalletFrom.Type = eAccountType.Exchange Then
             output.errors.Add(New DataItem With {.ID = "cboFrom", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "exchangeDirection")})
         ElseIf usdcAmount = 0 Then
             output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountRequired")})
@@ -868,7 +868,7 @@ Public Class restTransactions
                 If tierDT.Rows(0).Item(0).ToString <> "" Then
                     Dim requestLimit As String = ""
                     If ActiveCustomer.MasterUserID = SessionBasket.CurrentVisitor.User.ID Then
-                        requestLimit = "<a href='#' onclick='requestTierLimit()'>" & LabelMgr.GetText(LabelMgr.eType.Label, "request tier increase") & "</a>"
+                        requestLimit = "requestTierLimit"
                     End If
 
                     output.errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "accountTierError") & LabelMgr.GetText(LabelMgr.eType.Err, tierDT.Rows(0).Item(0).ToString), .Value3 = requestLimit})

@@ -186,7 +186,11 @@ Public Class restBilling
                 output = LabelMgr.GetText(LabelMgr.eType.Label, "Blockchain cost")
         End Select
         If Min > 0 AndAlso Max > 0 Then
-            output &= " " & LabelMgr.GetText(LabelMgr.eType.Label, "with minimum of") & " " & FormatCurrency(Min) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "and capped at") & " " & FormatCurrency(Max)
+            If Min = Max Then
+                output &= " " & FormatCurrency(Min)
+            Else
+                output &= " " & LabelMgr.GetText(LabelMgr.eType.Label, "with minimum of") & " " & FormatCurrency(Min) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "and capped at") & " " & FormatCurrency(Max)
+            End If
         ElseIf Min > 0 Then
             output &= " " & LabelMgr.GetText(LabelMgr.eType.Label, "with minimum of") & " " & FormatCurrency(Min)
         ElseIf Max > 0 Then

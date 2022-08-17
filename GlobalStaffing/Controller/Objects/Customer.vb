@@ -342,7 +342,7 @@ Public Class Customer
 
         'group similar coins
         Dim removeSubjects As New List(Of Account)
-        Dim groups = Accounts.GroupBy(Function(k) New With {Key .bankID = If(k.IsBB, k.bbWallet, k.Address)})
+        Dim groups = Accounts.Where(Function(x) If(x.IsBB, x.bbWallet, x.Address) <> "").GroupBy(Function(k) New With {Key .bankID = If(k.IsBB, k.bbWallet, k.Address)})
         For Each g In groups.Where(Function(x) x.Count > 1)
             Dim subjects = g.ToArray.OrderBy(Function(x) x.ID).ToList
             Dim source = subjects.First

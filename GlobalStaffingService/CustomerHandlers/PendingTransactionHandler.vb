@@ -103,7 +103,7 @@ Public Class PendingTransactionHandler
                     For Each R As DataRow In DS.Tables(0).Select("", "id")
                         If Service1.isPaused(CustomerID) Then Return
                         currentTransaction = New Transaction(CN, R)
-                        If AllowProceed(currentTransaction) Then
+                        If Await AllowProceed(currentTransaction).ConfigureAwait(False) Then
                             If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
                                 Try
                                     If currentTransaction.type <> eTransactionType.Refund Then
@@ -125,7 +125,7 @@ Public Class PendingTransactionHandler
                     For Each R As DataRow In DS.Tables(0).Select("", "id")
                         If Service1.isPaused(CustomerID) Then Return
                         currentTransaction = New Transaction(CN, R)
-                        If AllowProceed(currentTransaction) Then
+                        If Await AllowProceed(currentTransaction).ConfigureAwait(False) Then
                             If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
                                 Try
                                     If currentTransaction.type <> eTransactionType.Refund Then
@@ -147,7 +147,7 @@ Public Class PendingTransactionHandler
                     For Each R As DataRow In DS.Tables(0).Select("", "id")
                         If Service1.isPaused(CustomerID) Then Return
                         currentTransaction = New Transaction(CN, R)
-                        If AllowProceed(currentTransaction) Then
+                        If Await AllowProceed(currentTransaction).ConfigureAwait(False) Then
                             If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
                                 Try
                                     If currentTransaction.type <> eTransactionType.Refund Then
@@ -170,7 +170,7 @@ Public Class PendingTransactionHandler
                         If Service1.isPaused(CustomerID) Then Return
                         If walletsInProgress.Contains(R("fromWallet").ToString.ToLower) Then Continue For
                         currentTransaction = New Transaction(CN, R)
-                        If AllowProceed(currentTransaction) Then
+                        If Await AllowProceed(currentTransaction).ConfigureAwait(False) Then
                             If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
                                 Try
                                     If currentTransaction.type <> eTransactionType.Refund Then
@@ -195,7 +195,7 @@ Public Class PendingTransactionHandler
                         If Service1.isPaused(CustomerID) Then Return
                         If walletsInProgress.Contains(R("fromWallet").ToString.ToLower) Then Continue For
                         currentTransaction = New Transaction(CN, R)
-                        If AllowProceed(currentTransaction) Then
+                        If Await AllowProceed(currentTransaction).ConfigureAwait(False) Then
                             If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
                                 Try
                                     If currentTransaction.type <> eTransactionType.Refund Then
@@ -220,7 +220,7 @@ Public Class PendingTransactionHandler
                         If Service1.isPaused(CustomerID) Then Return
                         If walletsInProgress.Contains(R("fromWallet").ToString.ToLower) Then Continue For
                         currentTransaction = New Transaction(CN, R)
-                        If AllowProceed(currentTransaction) Then
+                        If Await AllowProceed(currentTransaction).ConfigureAwait(False) Then
                             If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
                                 Try
                                     If currentTransaction.type <> eTransactionType.Refund Then
@@ -254,7 +254,7 @@ Public Class PendingTransactionHandler
                             If Service1.isPaused(CustomerID) Then Return
                             If walletsInProgress.Contains(T.fromAddress.ToLower) Then Continue For
                             currentTransaction = T
-                            If AllowProceed(currentTransaction) Then
+                            If Await AllowProceed(currentTransaction).ConfigureAwait(False) Then
                                 If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
                                     Try
                                         Dim result = Await ProcessStep1(T).ConfigureAwait(False)
@@ -265,6 +265,8 @@ Public Class PendingTransactionHandler
                                         ReleaseTransaction(currentTransaction).GetAwaiter().GetResult()
                                     End Try
                                 End If
+                            Else
+                                lastException = New Exception("UVE: Current Account Status is restricting transaction to complete")
                             End If
                         Next
                         currentTransaction = Nothing
@@ -286,6 +288,8 @@ Public Class PendingTransactionHandler
                 If lastException.ToString.Contains("TES: Validation errors") Then 'crypto.exchange can throw validation error
                     pList.Add(New SqlParameter("@exchangeTicketID", -2)) 'treat as cancel, because Exchange rejected to accept
                     pList.Add(New SqlParameter("@lastError", lastException.Message))
+                ElseIf lastException.ToString.Contains("UVE:") Then
+                    pList.Add(New SqlParameter("@lastError", lastException.Message))
                 Else
                     pList.Add(New SqlParameter("@lastError", "Unexpected error: " & lastException.Message))
                 End If
@@ -305,13 +309,30 @@ Public Class PendingTransactionHandler
 
     End Function
 
-    Private Function AllowProceed(T As Transaction) As Boolean
-        Return Customer.ActiveStatus = Customer.eActiveStatus.Active OrElse
+    Private Async Function AllowProceed(T As Transaction) As Task(Of Boolean)
+        Dim output = Customer.ActiveStatus = Customer.eActiveStatus.Active OrElse
             (Customer.ActiveStatus = Customer.eActiveStatus.ViewOnly AndAlso
                 (T.type = eTransactionType.ServiceReplenish OrElse
                  T.type = eTransactionType.ServiceFee OrElse
                  T.type = eTransactionType.ServiceTax OrElse
                  T.type = eTransactionType.VendorAutoPay))
+
+        If output = True AndAlso T.confirmStatus = eTransactionStatus.Pending Then
+            If Not (T.type = eTransactionType.ServiceReplenish OrElse
+                 T.type = eTransactionType.ServiceFee OrElse
+                 T.type = eTransactionType.ServiceTax OrElse
+                 T.type = eTransactionType.VendorAutoPay) Then
+
+                Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", 6), New SqlParameter("@status", -1)}).ConfigureAwait(False)
+                If DS.Tables(0).Rows.Count > 0 Then
+                    If Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.toAddress.ToLower AndAlso String.IsNullOrEmpty(x.bbAddress) = False) Is Nothing Then
+                        output = False
+                    End If
+                End If
+            End If
+        End If
+
+        Return output
     End Function
 
     Friend Shared Async Function AllowToProceed(CN As SqlConnection, CustomerID As Integer) As Task(Of Boolean)
@@ -2131,7 +2152,7 @@ Public Class PendingTransactionHandler
         If transactionID > 0 Then pList.Add(New SqlParameter("@transactionID", transactionID))
         pList.Add(New SqlParameter("@customerID", CustomerID))
         If userID > 0 Then pList.Add(New SqlParameter("@userID", userID))
-        pList.Add(New SqlParameter("@amount", filedAmount))
+        pList.Add(New SqlParameter("@amount", Math.Floor(filedAmount * 100) / 100))
         pList.Add(New SqlParameter("@spent", realAmount))
         pList.Add(New SqlParameter("@typeID", typeID))
         If Not String.IsNullOrEmpty(txID) Then pList.Add(New SqlParameter("@txID", txID))
