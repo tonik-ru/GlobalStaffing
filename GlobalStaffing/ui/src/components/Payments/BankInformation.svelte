@@ -59,11 +59,11 @@
 			</div>
 			{#if NewRecipient.bankCountry == 'US'}
 				<div class="col-12">
-					<Input destroyCleanupValue="" label="Routing" required={!NewRecipient.bankSwiftBic} bind:value={NewRecipient.bankRoutingNum} />
+					<Input destroyCleanupValue="" label="Routing {!NewRecipient.bankSwiftBic ? '*' : ''}" required={!NewRecipient.bankSwiftBic} bind:value={NewRecipient.bankRoutingNum} />
 				</div>
 			{:else}
 				<div class="col-12">
-					<Input destroyCleanupValue="" label="BIC/Swift" required={!NewRecipient.bankRoutingNum} bind:value={NewRecipient.bankSwiftBic} />
+					<Input destroyCleanupValue="" label="BIC/Swift {!NewRecipient.bankRoutingNum ? '*' : ''}" required={!NewRecipient.bankRoutingNum} bind:value={NewRecipient.bankSwiftBic} />
 				</div>
 			{/if}
 			<div class="col-12">
