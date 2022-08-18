@@ -88,7 +88,7 @@
 						disabled={$InvoicesInterface.data.workingData.invoices[0].invoiceStatus == 6}
 						required
 						placeholder="Select {_.GetLabel('Recipient')}"
-						label={_.GetLabel('Recipient')}
+						label={_.GetLabel('Recipient') + '*'}
 						itemsConstructor="text:name,value:id"
 						bind:selectedValue={$InvoicesInterface.data.selectedClient}
 						on:select={() => recipientSelect()} />
@@ -113,11 +113,11 @@
 			<div class="col-lg-6">
 				{#each $InvoicesInterface.data.workingData['invoices'] as invoice}
 					<div class="d-flex gap-3 mb-4">
-						<Input required label={_.GetLabel('Invoice Date')} size="lg" type="date" placeholder="Invoice Date..." bind:value={invoice['invoiceDate']} />
-						<Input required label={_.GetLabel('Due Date')} size="lg" type="date" placeholder="Due Date..." bind:value={invoice['dueDate']} onInput={fillExpirationDate} />
+						<Input required label={_.GetLabel('Invoice Date') + '*'} size="lg" type="date" placeholder="Invoice Date..." bind:value={invoice['invoiceDate']} />
+						<Input required label={_.GetLabel('Due Date') + '*'} size="lg" type="date" placeholder="Due Date..." bind:value={invoice['dueDate']} onInput={fillExpirationDate} />
 						<Input
 							required
-							label={_.GetLabel('Expiration Date')}
+							label={_.GetLabel('Expiration Date') + '*'}
 							size="lg"
 							type="date"
 							min={invoice['invoiceDate']}
@@ -131,7 +131,7 @@
 						search
 						items={$InvoicesInterface.data.workingData['accounts']}
 						className="mb-4"
-						label={_.GetLabel('RecAcc')}
+						label={_.GetLabel('RecAcc') + '*'}
 						itemsConstructor="text:name,value:id"
 						bind:selectedValue={invoice.toAccountID} />
 				{/each}
@@ -149,12 +149,12 @@
 										<div class="flex-1">
 											<div class="row g-0">
 												<div class="col-md-8">
-													<Input required label={_.GetLabel('ItmN')} className="w100" componentClass="bbl0 btr0 bbr0 p-r focus-z3" bind:value={item['item']} />
+													<Input required label={_.GetLabel('ItmN') + '*'} className="w100" componentClass="bbl0 btr0 bbr0 p-r focus-z3" bind:value={item['item']} />
 												</div>
 												<div class="col-md-2">
 													<Input
 														required
-														label={_.GetLabel('Quantity')}
+														label={_.GetLabel('Quantity') + '*'}
 														className="w100"
 														componentClass="btr0 bbr0 btl0 bbl0 p-r focus-z3"
 														type="number"
@@ -164,7 +164,7 @@
 												<div class="col-md-2">
 													<Input
 														required
-														label={_.GetLabel('Amount')}
+														label={_.GetLabel('Amount') + '*'}
 														className="w100"
 														format="currency"
 														componentClass="btl0 bbl0 bbr0 p-r focus-z3"
