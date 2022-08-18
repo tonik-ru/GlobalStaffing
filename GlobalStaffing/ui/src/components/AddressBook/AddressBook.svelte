@@ -26,8 +26,6 @@
 	const handleClose = async () => {
 		if (activeComponent == 'Recipients') {
 			await core.loadRecipients();
-		} else {
-			await coreCustomers.loadCustomers();
 		}
 		passData = -1;
 		modalOpen = false;
