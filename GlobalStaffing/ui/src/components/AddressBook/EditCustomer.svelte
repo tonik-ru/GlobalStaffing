@@ -1,7 +1,7 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
 	import { Modal, Input, Dropdown, Button, Label, ToggleButton } from '../../services/elements';
-	import { createEventDispatcher, onMount } from 'svelte';
+	import { createEventDispatcher, onMount, onDestroy } from 'svelte';
 	import { Validate } from './../../services/utilities/validate';
 	import { getCountries, getStates } from '../../services/misc/getCountriesStates';
 	import { Customers, AddressBookInterface } from './services';
@@ -25,6 +25,10 @@
 
 	onMount(async () => {
 		[fullRecipient, recipient] = await coreRecipient.loadRecipients();
+	});
+
+	onDestroy(async () => {
+		await coreRecipient.clearStore();
 	});
 
 	const saveRecipient = async () => {
