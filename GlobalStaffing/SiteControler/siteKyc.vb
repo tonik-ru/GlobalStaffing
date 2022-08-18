@@ -1173,7 +1173,7 @@ Public Class siteKyc
             If output.Type = "voip" AndAlso output.CarrierName <> "" Then
                 output.CarrierName = "voip; " & output.CarrierName
             ElseIf output.Type <> "mobile" Then
-                output.ErrorText = "Phone number is not a mobile"
+                output.ErrorText = "Not a valid mobile phone number. Please put a valid number and try again"
             End If
             If output.CarrierName = "" Then
                 output.ErrorText = "Burner numbers are not allowed"
