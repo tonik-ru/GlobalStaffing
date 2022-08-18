@@ -1587,6 +1587,16 @@ Public Class PendingTransactionHandler
                     If iaDT.Rows(0)("typeID") = eInvestTransactionType.Deposit Then
                         If iaDT.Rows(0)("confirmStatus") = eTransactionStatus.Complete Then
                             'forceTransfer = True ' coins now got from interest market into our interest account and ready to transfer. continue with transfer
+                            If fromCoin.isbbEthBlockchain Then
+                                Dim bb = New BBTransactionProcessor(T, reserveID, T.toAddress, FiatCode, T.fromAmount, True)
+                                bb.RT.confirmStatus = eTransactionStatus.Complete
+                                Await bb.RT.SaveAsync(CN).ConfigureAwait(False)
+                                Dim status = Await bb.Process().ConfigureAwait(False)
+                                If status <> eTransactionStatus.Complete Then
+                                    Return True
+                                End If
+                            End If
+
                             newConfirmStatus = eTransactionStatus.Complete
                             T.txID = iaDT.Rows(0)("txID").ToString()
                             TE.TxID = T.txID
@@ -1594,6 +1604,10 @@ Public Class PendingTransactionHandler
 
                         ElseIf iaDT.Rows(0)("confirmStatus") = eTransactionStatus.Cancelled Then
                             pList.Add(New SqlParameter("@lastError", "Interest transaction cancelled."))
+                            If fromCoin.isbbEthBlockchain Then
+                                Dim bb = New BBTransactionProcessor(T, reserveID, T.toAddress, FiatCode, T.fromAmount, True)
+                                Await bb.CancelRefund().ConfigureAwait(False)
+                            End If
                             newConfirmStatus = eTransactionStatus.Cancelled
                         End If
                     Else  'withdrawal
@@ -3640,12 +3654,12 @@ Public Class PendingTransactionHandler
                         'Else
                         gasUsedFiat = Await FeeHelper.GetGasFiat(details, FiatCode).ConfigureAwait(False)
 
-                            If T.type = eTransactionType.ServiceReplenish Then
-                                Await InsertTransactionFeeAsync(T.id, 0, T.fromAmountFiat, T.fromAmountFiat - gasUsedFiat, eTransactrionFeeType.Gas, T.txID, 0).ConfigureAwait(False)
-                            ElseIf gasUsedFiat <> 0 Then
-                                feeAmount = Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat).Amount
-                                Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, feeAmount * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
-                            End If
+                        If T.type = eTransactionType.ServiceReplenish Then
+                            Await InsertTransactionFeeAsync(T.id, 0, T.fromAmountFiat, T.fromAmountFiat - gasUsedFiat, eTransactrionFeeType.Gas, T.txID, 0).ConfigureAwait(False)
+                        ElseIf gasUsedFiat <> 0 Then
+                            feeAmount = Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat).Amount
+                            Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, feeAmount * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
+                        End If
                         'End If
                     End If
 
