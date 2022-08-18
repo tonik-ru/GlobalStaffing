@@ -943,7 +943,19 @@ Public Class InterestWalletHandler
                 Return
             End If
             If T.typeID = eInvestTransactionType.Deposit Then
-                Dim W = Wallets.FirstOrDefault(Function(x) x.address = T.fromWallet)
+                Dim W = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.fromWallet.ToLower AndAlso x.CoinCode.ToLower = T.coinCode.ToLower AndAlso x.network.ToLower = T.network.ToLower)
+                If W Is Nothing Then
+                    Dim pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(reserveID).ConfigureAwait(False)
+                    Dim rwallet = pool.Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.fromWallet.ToLower)
+                    If rwallet IsNot Nothing Then
+                        W = New CustomerAccount() With {
+                            .App = New CustomerApp() With {
+                                .secretKeyID = rwallet.privateKeyID,
+                                .bankID = rwallet.address
+                            }
+                        }
+                    End If
+                End If
                 If W Is Nothing Then
                     Await CancelTransactionWithError(T, A, W, T.fromWallet & " wallet not found").ConfigureAwait(False)
                     Return
@@ -957,16 +969,17 @@ Public Class InterestWalletHandler
                         Await CancelTransactionWithError(T, A, W, "User not found").ConfigureAwait(False)
                         Return
                     End If
-                    Dim pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(reserveID).ConfigureAwait(False)
-                    Dim rwallet = ReservePoolMgr.GetPoolConsolidationWallet(pool, A.bankName, A.Network)
                     Dim req As New CoinChangeApi.Model.CreateClientRequest With {
                         .client_id = "C" & CustomerID.ToString & "A" & A.ID.ToString,
                         .first_name = GlobalStaffing.Common.ConvertString(dt.Rows(0)("fname")),
                         .last_name = GlobalStaffing.Common.ConvertString(dt.Rows(0)("lname")),
                         .withdrawal_wallets = New List(Of CoinChangeApi.Model.WithdrawalWallet)({
-                            New CoinChangeApi.Model.WithdrawalWallet() With {.address = IncomingAddress, .asset_id = A.bankName},
-                            New CoinChangeApi.Model.WithdrawalWallet() With {.address = rwallet.address, .asset_id = A.bankName}
-                                                                                                })}
+                            New CoinChangeApi.Model.WithdrawalWallet() With {.address = IncomingAddress, .asset_id = A.bankName}})}
+                    If A.Provider <> eNetworkProvider.Wyre Then
+                        Dim pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(reserveID).ConfigureAwait(False)
+                        Dim rwallet = ReservePoolMgr.GetPoolConsolidationWallet(pool, A.bankName, A.Network)
+                        req.withdrawal_wallets.Add(New CoinChangeApi.Model.WithdrawalWallet() With {.address = rwallet.address, .asset_id = A.bankName})
+                    End If
                     Await api.CreateClientAsync(req).ConfigureAwait(False)
                     pList.Clear()
                     pList.Add(New SqlParameter("@id", A.ID))
@@ -1018,7 +1031,7 @@ Public Class InterestWalletHandler
                     pList.Add(New SqlParameter("@id", T.id))
                     pList.Add(New SqlParameter("@customerID", CustomerID))
                     'pList.Add(New SqlParameter("@appID", A.ID))
-                    pList.Add(New SqlParameter("@accountID", W.ID))
+                    'If W.ID > 0 Then pList.Add(New SqlParameter("@accountID", W.ID)) 'commented due to ignoring this parameter in sp on update
                     'pList.Add(New SqlParameter("@toWallet", address))
                     pList.Add(New SqlParameter("@txID", te.TxID))
                     pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
