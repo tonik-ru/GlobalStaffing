@@ -4,6 +4,7 @@ import clone from 'just-clone';
 import { UpdateStore, MultiUpdateStore } from '../../services/utilities/stores'
 import { Unformat, FormatString, number } from '../../services/utilities/format';
 import { ModalCreate } from '../modals/modalHandler';
+import { AccountsInterface } from '../Dashboard/services';
 
 
 const updateStore = new UpdateStore;
@@ -18,7 +19,22 @@ const AddressBookMethods = {
         modalOpen: false,
         isNew: false,
     },
-    objects: {},
+    objects: {
+        income: {
+            addressID: 0,
+            name: '',
+            description: '',
+            incomingWallet: '',
+            type: 1,
+            toCoinCode: '',
+            anonymous: 0,
+            status: 2,
+            segment: 2,
+            id: -1,
+            isClone: false,
+            active: true,            
+        }
+    },
     modal: {
         type: undefined,
         title: 'Add Recipient',
@@ -57,7 +73,6 @@ export class Customers {
             updateStore.value = true;
             updateStore.update();
 
-            console.log(customers);
         }    
     }
 
@@ -77,44 +92,107 @@ export class Customers {
 	}
 
 
-    loadRecipients = async (id, isClone = false) => {
+    loadRecipients = async () => {
 		const response = await fetch.POSTJSON("recipientsGet", {id:0})
         if (response.ok) {
             let fullRecipient = await response.json();
             let recipient = fullRecipient.recipients ? fullRecipient.recipients : undefined;
-            if (recipient !== undefined){
-                if (isClone){
-                    recipient.id = -1;
-                }
-            }  
-            console.log(recipient);
             return [fullRecipient, recipient];
         }
         return undefined;
 	}
 
 
-    saveProfile = async(profile) => {
-        // saveProfile
-        console.log(profile);
-        let res = await  fetch.POSTJSON("saveProfile?id=income-1", { data: profile});
-			if (res.ok) {
-				return true;
-			} else {
-				return false;
-			}
-		
-       
-    }
-
-    availableNetwors = async() =>{
-        const response = await fetch.POSTJSON("availableNetworks", {  });
-        if (response.ok) {
-            let res = await response.json();
-            console.log(res);
+    saveProfile = async() => {
+        const _AddressBookInterface = get(AddressBookInterface);
+        let data = _AddressBookInterface.objects.income;
+        let res = await  fetch.POSTJSON("saveProfile", { data });
+        if (res.ok) {
+            modal.modalType = 'success';
+			modal.modalOpen = true;
+			modal.modalTitle = `Customer ${_AddressBookInterface.objects.income.id > -1 ? 'Updated' : 'Created'} Successfully.`;
+			modal.modalOnClose = async () => {
+                await this.clearStore();
+				await this.loadCustomers();				
+			};
+			modal.create();
+        } else {
+            return false;
         }
     }
 
+    clearStore = async() => {
+        const _AddressBookMethods = clone(AddressBookMethods);
+        updateStore.store = AddressBookInterface;
+        updateStore.object = "objects";
+        updateStore.key = "income";
+        updateStore.value = _AddressBookMethods.objects.income;
+        updateStore.update();
+    }
+
+    editCustomer = async(profile) => {
+
+        let data = {
+            addressID: profile.addressID,
+            name:  profile.name,
+            description:  profile.description,
+            incomingWallet:  profile.incomingWallet,
+            type: profile.type,
+            toCoinCode:  profile.toCoinCode,
+            anonymous: profile.anonymous,
+            status: profile.status == 1 ? 3 : 2,
+            segment: profile.segment,
+            id: profile.id, 
+            isClone: profile.isClone !== undefined ? profile.isClone : false,
+            active: profile.active
+        };
+
+        updateStore.store = AddressBookInterface;
+        updateStore.object = "objects";
+        updateStore.key = "income";
+        updateStore.value = data;
+        updateStore.update();
+    }
+
+    availableNetwors = async(coinCode) =>{
+        if (!coinCode) return;
+        const response = await fetch.POSTJSON("availableNetworks", { coinCode });
+        if (response.ok) {
+            let res = await response.json();
+            let defaultNet = res.filter(i => i.isDefault);
+            return defaultNet;
+        }
+        return []; 
+    }
+
+    removeCustomer = async(profile) => {
+        let data = {
+            addressID: profile.addressID,
+            name:  profile.name,
+            description:  profile.description,
+            incomingWallet:  profile.incomingWallet,
+            type: profile.type,
+            toCoinCode:  profile.toCoinCode,
+            anonymous: profile.anonymous,
+            status: profile.status,
+            segment: profile.segment,
+            id: profile.id, 
+            isClone: profile.isClone !== undefined ? profile.isClone : false,
+            active: profile.active
+        };
+        let res = await  fetch.POSTJSON("saveProfile", { data });
+        if (res.ok) {
+            this.loadCustomers();
+        }
+    } 
+
+      destroyCustomers = async() => {
+        updateStore.store = AddressBookInterface;
+        updateStore.object = "states";
+        updateStore.key = "isLoad";
+        updateStore.value = false;
+        updateStore.update();    
+    }
 }
 export class AddressBook {
     loadRecipients = async () => {
@@ -143,7 +221,6 @@ export class AddressBook {
             updateStore.value = true;
             updateStore.update();
 
-            console.log(recipients);
             return recipients;
         }
     }
@@ -152,6 +229,14 @@ export class AddressBook {
         if (response.ok) {
             this.loadRecipients();
         }        
+    }
+
+    destroyRecipients = async() => {
+        updateStore.store = AddressBookInterface;
+        updateStore.object = "states";
+        updateStore.key = "isLoad";
+        updateStore.value = false;
+        updateStore.update();    
     }
 
 

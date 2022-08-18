@@ -37,6 +37,9 @@ export function Validate(parent: string | object) {
                             // el.getAttribute('pattern') is becoming string
                             // making regex string to seperate parts
                             var parts = /\/(.*)\/(.*)/.exec(el.getAttribute('pattern'));
+                            if (parts == null){
+                                parts = /\/(.*)\/(.*)/.exec("/" + el.getAttribute('pattern') + "/g");
+                            }
                             var pattern = new RegExp(parts[1], parts[2]); // making them actual RegexExp object to use test()
 
                             if (!pattern.test(el['value'])) {
@@ -44,6 +47,8 @@ export function Validate(parent: string | object) {
                                 valid = false;
                                 continue;
                             }
+                            
+                            
                         } else if (el['value'] != '' && el['type'] == 'email') {
                             // EMAIL
                             if (!Regex.Email().test(el['value'])) {

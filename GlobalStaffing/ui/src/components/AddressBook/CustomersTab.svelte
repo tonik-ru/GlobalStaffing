@@ -1,0 +1,188 @@
+<script lang="ts">
+	import _ from '../../services/utilities/languages';
+	import { Button, Context, DataGrid, Tip, Label, Link, Device, ModalHandler, Modal, Ticket, Tabs, Input, Dropdown } from './../../services/elements';
+	import ActivityLoader from '../loaders/ActivityLoader.svelte';
+	import PageTitle from './../PageTitle.svelte';
+	import { device } from '../../services/utilities/general';
+	import { AddressBook, Customers, AddressBookInterface } from './services';
+	import { onMount, onDestroy } from 'svelte';
+	import MissingData from '../MissingData.svelte';
+	import NewCustomerModal from '../Invoices/NewCustomerModal.svelte';
+	import { Dates } from '../../services/utilities/Dates';
+	import EditCustomer from './EditCustomer.svelte';
+	const core = new Customers();
+
+	onMount(async () => {
+		await core.loadCustomers();
+	});
+
+	onDestroy(async () => {
+		await core.destroyCustomers();
+	});
+
+	let activeComponent = 'Customers';
+	let modalOpen = false;
+	let modalDialogOpen = false;
+	let passData;
+	let isClone = false;
+	let title = 'New Customer';
+
+	const rowActions = (event, show) => {
+		let target;
+		if (event) {
+			target = event.target.querySelector('.opacity0');
+		}
+		if (target) {
+			show ? target.classList.add('opacity1') : target.classList.remove('opacity1');
+		}
+	};
+
+	const addRecipients = (e = 0) => {
+		if (e == 0) {
+			passData = [];
+			title = 'New Customer';
+			passData.addressID = -1;
+		} else {
+			title = 'Edit Customer';
+			core.editCustomer(e);
+			passData = e;
+		}
+
+		modalOpen = true;
+		isClone = false;
+	};
+
+	const clone = (e) => {
+		e.id = -1;
+		e.isClone = true;
+		e.status = 2;
+		core.editCustomer(e);
+		passData = e;
+		title = 'New Customer';
+		modalOpen = true;
+	};
+
+	const deactive = async (e) => {
+		e.status = 1;
+		e.active = false;
+		await core.editCustomer(e);
+		await core.saveProfile();
+	};
+	const active = async (e) => {
+		e.status = 1;
+		e.active = true;
+		await core.editCustomer(e);
+		await core.saveProfile();
+	};
+
+	const handleClose = async () => {
+		// await core.loadCustomers();
+		passData = -1;
+		modalOpen = false;
+		isClone = false;
+	};
+	const showDialog = async (e) => {
+		e.status = 4;
+		modalDialogOpen = true;
+		passData = e;
+	};
+
+	const viewBlockchain = async (e) => {
+		window.open('https://etherscan.io/address/' + e.incomingWallet, '_blank').focus();
+	};
+</script>
+
+{#if $AddressBookInterface.states.isLoad && $AddressBookInterface.data && $AddressBookInterface.data.length > 0}
+	{#if activeComponent == 'Customers'}
+		<div class="container page_main mb-5">
+			<div class="mb-4 dt w100">
+				<DataGrid search sortable mobileFlex={false} mobileColumnsIndex="0,6">
+					<div class="g-h">
+						<div class="g-c">Name</div>
+						<div class="g-c">Recipient</div>
+						<div class="g-c">Description</div>
+						<div class="g-c">Activity</div>
+						<div class="g-c action" />
+					</div>
+
+					{#each $AddressBookInterface.data as customer}
+						<div
+							class="g-r align-items-center flex-wrap {customer.active ? '' : 'deactive'}"
+							on:mouseenter={(event) => rowActions(event, true)}
+							on:mouseleave={(event) => rowActions(event, false)}>
+							<div class="g-c mor3 flex-1">
+								{customer.name}
+							</div>
+							<div class="g-c mor3 flex-1">
+								<!-- data-tip={$device.desktop ? 'test' : undefined} -->
+								{#if customer.recipient}
+									<span class="recipientTooltip  dt m-auto" data-tip={customer.recipient.name + '\n' + customer.recipient.address1 + ' ' + customer.recipient.city}>Recipient</span>
+								{/if}
+							</div>
+							<div class="g-c mor3 flex-1">
+								{customer.description}
+							</div>
+							<div class="g-c mor3 flex-1">
+								{#if customer.lastAmount}
+									${customer.lastAmount}<br />
+									{Dates.DateText(customer.lastTransaction)}
+								{/if}
+							</div>
+							<div class="g-c action">
+								<div class="d-flex gap-1 justify-content-end">
+									{#if !customer.locked}
+										<Device type="desktop">
+											<div class="d-flex gap-1 opacity0 align-items-center">
+												<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit" onClick={() => addRecipients(customer)} />
+												<Button icon="clipboard" size="sm" kind="default" data-tip="Clone" onClick={() => clone(customer)} />
+											</div>
+										</Device>
+										<Context
+											items={[
+												{ text: 'Edit', onClick: () => addRecipients(customer) },
+												{ text: 'Clone', onClick: () => clone(customer) },
+												customer.active ? { text: 'Deactive', onClick: () => deactive(customer) } : { text: 'Activate', onClick: () => active(customer) },
+												{ text: 'Delete', onClick: () => showDialog(customer), class: 'text-danger' },
+												customer.incomingWallet ? { text: 'View Blockchain', onClick: () => viewBlockchain(customer) } : null,
+											]} />
+									{/if}
+								</div>
+							</div>
+						</div>
+					{/each}
+				</DataGrid>
+			</div>
+		</div>
+	{/if}
+{:else if $AddressBookInterface.states.isLoad && $AddressBookInterface.states.missingData}
+	<MissingData title="No Recipients" text="Add your first recipient." buttonText="Add Recipients" onClick={() => addRecipients()} />
+{:else}
+	<div class="container page_main mb-5">
+		<ActivityLoader />
+	</div>
+{/if}
+
+{#if modalOpen}
+	<EditCustomer open={true} {title} data={passData} on:close={() => handleClose()} />
+{/if}
+
+{#if modalDialogOpen}
+	<ModalHandler
+		type="empty"
+		singleAction={false}
+		bind:open={modalDialogOpen}
+		title={'Are you sure you want to remove customer?'}
+		actionText={'Remove'}
+		actionKind="danger"
+		contentClass="text-center pb0"
+		titleClass="justify-content-center"
+		text={passData.name}
+		on:submit={() => core.removeCustomer(passData)}
+		on:close={() => handleClose()} />
+{/if}
+
+<style>
+	.deactive {
+		color: #ababab;
+	}
+</style>

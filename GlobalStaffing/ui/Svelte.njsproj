@@ -66,6 +66,10 @@
     <Content Include="public\content\icons\user-add.svg" />
     <Content Include="public\css\tiny-date-picker.min.css" />
     <Content Include="rollup.config.iconsViewer.js" />
+    <Content Include="src\components\AddressBook\AddressBook.svelte" />
+    <Content Include="src\components\AddressBook\CustomersTab.svelte" />
+    <Content Include="src\components\AddressBook\EditCustomer.svelte" />
+    <Content Include="src\components\AddressBook\RecipientsTab.svelte" />
     <Content Include="src\components\Dashboard\Accounts_.svelte" />
     <Content Include="src\components\Dashboard\MiningMachines.svelte" />
     <Content Include="src\components\elements\CheckboxBasic.svelte" />
@@ -644,6 +648,7 @@
     <Folder Include="src" />
     <Folder Include="src\components" />
     <Folder Include="src\components\Accounts" />
+    <Folder Include="src\components\AddressBook\" />
     <Folder Include="src\components\Dashboard" />
     <Folder Include="src\components\elements" />
     <Folder Include="src\components\elements\GridView\" />
@@ -674,6 +679,7 @@
     <Folder Include="src\services\utilities" />
   </ItemGroup>
   <ItemGroup>
+    <TypeScriptCompile Include="src\components\AddressBook\services.ts" />
     <TypeScriptCompile Include="src\components\modals\recurringModals.ts" />
     <TypeScriptCompile Include="src\components\NFT\MinersDashboard\services.ts" />
     <TypeScriptCompile Include="src\components\Reports\services.ts" />

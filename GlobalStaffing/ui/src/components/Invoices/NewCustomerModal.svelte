@@ -166,7 +166,12 @@
 			<div class="row w100 {activeComponent == 'Accounting' ? '' : 'dn'}">
 				<div class="col-12 col-lg-6">
 					<div class="mb-3">
-						<Dropdown label="Category" bind:selectedValue={recipient.categoryID} items={fullRecipient.addressCategories} itemsConstructor="text:Value,value:ID" />
+						<Dropdown
+							label="Category 123"
+							forceDefault={[{ Value: 'None', ID: 0 }]}
+							bind:selectedValue={recipient.categoryID}
+							items={fullRecipient.addressCategories}
+							itemsConstructor="text:Value,value:ID" />
 					</div>
 					<div class="mb-3">
 						<Dropdown label="Agreement" bind:selectedValue={recipient.triggerID} items={fullRecipient.aggreementTrigger} itemsConstructor="text:Value,value:ID" />

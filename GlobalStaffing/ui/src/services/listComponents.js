@@ -57,10 +57,7 @@ class Components {
 				break;
 			case 'Recipient':
 				LoadComponent = (await import('../components/AddressBook/AddressBook.svelte')).default;
-				break;
-			// case 'AddressBook':
-				// LoadComponent = (await import('../components/AddressBook/Customers.svelte')).default;
-				// break;
+				break;			
 			// End Components List
 		}
 
