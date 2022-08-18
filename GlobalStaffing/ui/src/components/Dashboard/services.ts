@@ -11,6 +11,7 @@ import { getSessionSettings } from '../../main-shared';
 import fullPageLoader from '../loaders/FullpageLoader';
 import {HelpdeskInterface} from '../Helpdesk/services';
 import {TransactionsInterface} from '../Transactions/services';
+import {FormatString} from '../../services/utilities/format';
 
 let data = new Data();
 const storage = new Storage();
@@ -370,6 +371,26 @@ export class Accounts {
 
 		return visible;
 	};
+
+    deleteApp = async (account, confirmed = false) => {
+        if (confirmed) {
+            debugger
+            let delRes = await fetch.POSTJSON('saveAccount', { data: { id: account.id, status: 4 } });
+            if (delRes.ok) {
+                await getAccounts(true,true)
+            }
+        } else {
+            modal.modalType = "Warning";
+            modal.modalOpen = true
+            modal.modalTitle = "Wallet Deletion"
+            modal.modalHTML = `Please confirm that you would like to delete wallet<br> <b><span class='text-muted'>Name:</span> ${account.displayNameShort}</b><br><b><span class='text-muted'>Balance:</span> ${FormatString.Currency(account.balanceFiat)}</b>`
+            modal.modalOnSubmit = () => this.deleteApp(account,true);
+            modal.modalCloseOnSubmit = true;
+            modal.modalProps = { width: 550, actionText: "Confirm Deletion" }
+            modal.create();
+            return;
+        }
+    }
 
 	countVisibleAccounts = () => {
 		let hasResult = [],
