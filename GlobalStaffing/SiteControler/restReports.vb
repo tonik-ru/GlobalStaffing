@@ -2,6 +2,7 @@
 Imports System.Net.Http
 Imports System.Windows.Controls
 Imports OfficeOpenXml
+Imports OfficeOpenXml.Table.PivotTable
 Imports Twilio.Rest
 
 Public Class restReports
@@ -31,7 +32,7 @@ Public Class restReports
 
         If P.AllowReportPL OrElse U.SuperUser Then
             Dim R = New Report With {.id = 2, .name = "Profits & Losses"}
-            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "Wallet", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = False})
+            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "Wallet", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = True})
             R.creterias(0).dataValues.Add(New LookupItem() With {.ID = "0", .Value = "All"})
             For Each A In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Where(Function(x) x.Type = eAccountType.IncomeWallet OrElse x.Type = eAccountType.StorageWallet)
                 R.creterias(0).dataValues.Add(New LookupItem() With {.ID = A.ID, .Value = A.DisplayName})
@@ -162,6 +163,17 @@ Public Class restReports
                     wallet = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = wallet).Address
                 End If
                 output = PandLcontentV2(fromDt, toDt, wallet, breakdown)
+                mediaType = "application/json" '"text/HTML"
+                req.responseType = RunReportInput.eResponseType.None
+            Case 222 'Profit and Loss Finacials  OLD HTML
+                Dim wallet = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
+                Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
+                Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
+                Dim breakdown = CBool(req.Report.creterias.FirstOrDefault(Function(x) x.id = 4).value)
+                If wallet <> "0" Then
+                    wallet = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = wallet).Address
+                End If
+                output = PandLcontent(fromDt, toDt, wallet, breakdown)
                 mediaType = "application/json" '"text/HTML"
                 req.responseType = RunReportInput.eResponseType.None
             Case 3 'wallet activity
@@ -768,6 +780,7 @@ Public Class restReports
             Dim vendors As List(Of String) = DS.Tables(1).Select("").Select(Function(x) x("cat").ToString).Distinct.ToList
             Dim catRows As Dictionary(Of String, List(Of DataRow))
 
+            output.columns.Add(New ExportColumn With {.Name = "Name", .DataType = GetType(Decimal).ToString})
             Dim dt As DateTime = dtFrom
             Do While dt < dtTo
                 output.columns.Add(New ExportColumn With {.Name = Year(dt) & "-" & Month(dt), .DataType = GetType(Decimal).ToString})
@@ -802,7 +815,7 @@ Public Class restReports
                         End If
 
                         catRows.Add(c.Name, DS.Tables("Breakdown").Select("(catId=-1 or cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "') and y = " & Split(c.Name, "-")(0) & " and m = " & Split(c.Name, "-")(1)).ToList)
-                    Else
+                    ElseIf c.Name <> "Name" Then
                         row.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalsI.Values.ToList.Sum})
                     End If
                 Next
@@ -840,7 +853,7 @@ Public Class restReports
                             Else
                                 row2.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = 0})
                             End If
-                        Else
+                        ElseIf c.Name <> "Name" Then
                             Dim amount = DS.Tables("Breakdown").Select("(catId=-1 or cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "') and pid = " & pID & " and aid = " & aID).Sum(Function(x) Val(x("amount").ToString))
                             row2.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = amount})
                         End If
@@ -853,7 +866,7 @@ Public Class restReports
                 For Each c In output.columns
                     If c.Name <> "Total" Then
                         row.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat(c.Name & cat)})
-                    Else
+                    ElseIf c.Name <> "Name" Then
                         row.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat.Values.ToList.Sum})
                     End If
                 Next
@@ -868,7 +881,7 @@ Public Class restReports
                     Dim value As Decimal
                     totalsI.TryGetValue(c.Name, value)
                     iRow.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = value})
-                Else
+                ElseIf c.Name <> "Name" Then
                     iRow.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalsI.Values.ToList.Sum})
                 End If
             Next
@@ -1008,16 +1021,17 @@ Public Class restReports
                 End If
             Next
         Else
+            output.columns.Add(New ExportColumn With {.Name = "Name", .DataType = GetType(Decimal).ToString})
+            output.columns.Add(New ExportColumn With {.Name = "Amount", .DataType = GetType(Decimal).ToString})
+
             Dim totalCat As New Dictionary(Of String, Decimal)
-            Dim rowCounter As Integer = 1
 
             For Each R As DataRow In DS.Tables(0).Rows
                 Dim dataID As String = ""
                 Dim rowsB = DS.Tables("Breakdown").Select("catID=" & R("catID"))
 
-                Dim row As New ExportRowEx With {.Category = "", .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
+                Dim row As New ExportRowEx With {.Category = R("cat"), .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
                 output.incomeRows.Add(row)
-                row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = R("cat")})
 
                 If totalCat.ContainsKey(R("cat")) Then
                     totalCat(R("cat")) += R("amount")
@@ -1041,7 +1055,6 @@ Public Class restReports
                     row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & R("cat")})
                     row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(Decimal).ToString, .Value = (totalCat(R("cat")))})
                 End If
-                rowCounter += 1
             Next
             Dim totalIncome As Decimal = totalCat.Values.Sum()
 
@@ -1072,7 +1085,6 @@ Public Class restReports
                     cat = R("cat")
                     rowsB = DS.Tables("Breakdown").Select("catID=" & R("catID"))
                     amount = reportCurrencyFormat(R("amount"))
-                    dataID = "data-id='" & rowCounter & "' onclick=""tableCollapseRow(this,'" & rowCounter & "')"""
                 End If
 
                 If totalCat.ContainsKey(R("cat")) Then
@@ -1085,8 +1097,6 @@ Public Class restReports
                 output.expenseRows.Add(row)
                 row.dataID1 = R("pid")
                 row.dataID2 = R("aid")
-                row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = cat})
-                row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = R("amount")})
 
                 If rowsB IsNot Nothing AndAlso rowsB.Count > 0 Then
                     For Each r2 In rowsB
@@ -1103,9 +1113,11 @@ Public Class restReports
 
                     row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & R("cat")})
                     row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(Decimal).ToString, .Value = (totalCat(R("cat")))})
+                Else
+                    row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = cat})
+                    row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = R("amount")})
                 End If
 
-                rowCounter += 1
             Next
             Dim totalExpense As Decimal = totalCat.Values.Sum
 
