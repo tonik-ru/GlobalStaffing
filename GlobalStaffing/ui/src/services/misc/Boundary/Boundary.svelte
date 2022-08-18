@@ -10,6 +10,7 @@
 	export let onError = console.error;
 	export let silent = false;
 	export let allowRetry = false;
+	export let allowHelp = true;
 
 	const dispatch = createEventDispatcher();
 
@@ -66,7 +67,9 @@
 					{#if allowRetry}
 						<Button kind="default round" className="btn-w2 AlignCenter" size="sm" text="Retry" icon="ccw" onClick={handleRetry} />
 					{/if}
-					<Button kind="default round" className="btn-w2 AlignCenter" size="sm" text="Contact Support" icon="helpdesk" onClick={() => (help = !help)} />
+					{#if allowHelp}
+						<Button kind="default round" className="btn-w2 AlignCenter" size="sm" text="Contact Support" icon="helpdesk" onClick={() => (help = !help)} />
+					{/if}
 				</div>
 				{#if !isProduction}
 					<pre class="trace fs80 text-break p0 m0 text-start">

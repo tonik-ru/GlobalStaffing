@@ -55,7 +55,7 @@
 	// let retryC = 0;
 </script>
 
-<Boundary onError={console.error}>
+<Boundary onError={console.error} allowHelp={false}>
 	{#if isMounted}
 		<div id="rcTr" class="mb-4">
 			{#if $accountInformation.pendingInvoices && $accountInformation.pendingInvoices.length}
@@ -74,6 +74,7 @@
 			<Boundary
 				onError={console.error}
 				allowRetry
+				allowHelp={false}
 				on:retry={async () => {
 					await core.dashboardRecentTransactions();
 				}}>

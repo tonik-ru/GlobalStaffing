@@ -60,7 +60,7 @@
 							<svelte:fragment slot="acTop">
 								{#if $PaymentsInterface.recipient.name}
 									<RegexMatch regexReject={/^(?=.*[0-9])(?=.*[a-zA-Z])([a-zA-Z0-9]+)$/gi} value={$PaymentsInterface.recipient.name}>
-										<div class="d-flex flex-row gap-1 p-3 bg-default h-primary c-p" on:click={payments.navigate(true)}>
+										<div class="d-flex flex-row gap-1 p-3 bg-default h-primary c-p" on:click={payments.paySomeoneNew()}>
 											<SvgIcon icon="user-add" size={20} />
 											<span class="fs110">
 												Pay someone new: <b>{$PaymentsInterface.recipient.name}</b>

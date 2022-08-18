@@ -61,7 +61,7 @@
 					bind:value={NewRecipient.name} />
 			</div>
 
-			{#if PaymentsInterface.ui.newRecipientDetails}
+			{#if PaymentsInterface.ui.newRecipientDetails || PaymentsInterface.ui.newRecipientBank}
 				<div class="col-12">
 					<Input label="Company" bind:value={NewRecipient.company} />
 				</div>
@@ -212,7 +212,7 @@
 				{/if}
 
 				<div class="row g-1 mt-3">
-					{#if !PaymentsInterface.ui.editRecipientBank && !PaymentsInterface.ui.editFromDestination && !PaymentsInterface.ui.profileSetRecipientUpdate}
+					{#if !PaymentsInterface.ui.editRecipientBank && !PaymentsInterface.ui.newRecipientBank && !PaymentsInterface.ui.editFromDestination && !PaymentsInterface.ui.profileSetRecipientUpdate}
 						<div class="col-12 mt-3">
 							<Button
 								kind="default round"

@@ -1297,6 +1297,12 @@ export class Payments {
         return recipientData;
     }
 
+    paySomeoneNew = async () => {
+        if (Validate("wiz_transfer")) {
+            await this.navigate(true)
+        }
+    }
+
     profilesGet = async (passObj?) => {
         let pass = passObj ? passObj : {}
         const response = await fetch.POSTJSON("getProfiles", pass);

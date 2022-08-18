@@ -138,37 +138,32 @@
 										{#if $menus['Transaction']}
 											<a href="/transactions">Activity</a>
 										{/if}
-
-										<!-- {#if !isProduction || $accountInformation.uid == 14 || $accountInformation.uid == 15 || $accountInformation.uid == 37 || $accountInformation.uid == 167}
-											<span class="link" on:click={()=>handleWizardOpen(0)}>Wizard</span>
-										{/if} -->
-
-										{#if $menus['Pay Bills'] || $menus['Transfer Funds'] || $menus['Invoices'] || $menus['Withdraw To Bank'] || $menus['Send Wire Transfer']}
+										<!-- {#if $menus['Pay Bills'] || $menus['Transfer Funds'] || $menus['Invoices'] || $menus['Withdraw To Bank'] || $menus['Send Wire Transfer']}
 											<span class="link" use:subMenu class:active={showSubMenu && subID == 'payments'} data-id="payments">Payments</span>
 										{/if}
-										<!-- {#if menus["Onetime Deposit"]}
-                            <a href="{menus["Onetime Deposit"]}">Deposit</a>
-                        {/if} -->
-										<!-- {#if menus["Recipients"]}
-                            <a href="{menus["Recipients"]}">Recipients</a>
-                        {/if} -->
-										<!-- {#if menus["Accounts"]}
-                            <a href="{menus["Accounts"]}">Accounts</a>
-                        {/if} -->
-										<!-- {#if menus["Gift Cards"]}
-                            <a href="{menus["Gift Cards"]}">Gift Cards</a>
-                            {/if} -->
+										 -->
+										{#if $menus['Pay Bills']}
+											<span class="link" on:click={() => handleWizardOpen(1)}>Pay</span>
+										{/if}
+
+										{#if $menus['Transfer Funds']}
+											<span class="link" on:click={() => handleWizardOpen(0)}>Transfer</span>
+										{/if}
+
+										{#if $menus['Invoices']}
+											<a href={$menus['Invoices']}>Request Payment</a>
+										{/if}
 
 										{#if $menus['NFT Assets'] && $accountInformation.cid == 195}
 											<span class="link" on:click={() => location.replace('/wattum')}>Wattum</span>
 										{/if}
 
-										{#if $menus['New Customer'] || $menus['Compliance'] || $menus['Reserves'] || $menus['Exchanges'] || $menus['Blocked IPs'] || $menus['Reports'] || $menus['Cashflow']}
+										<!-- {#if $menus['New Customer'] || $menus['Compliance'] || $menus['Reserves'] || $menus['Exchanges'] || $menus['Blocked IPs'] || $menus['Reports'] || $menus['Cashflow']}
 											<span class="link" use:subMenu class:active={showSubMenu && subID == 'backoffice'} data-id="backoffice">Backoffice</span>
-										{/if}
+										{/if} -->
 
 										<!-- SUB MENUS-->
-										{#if showSubMenu}
+										<!-- {#if showSubMenu}
 											<div
 												use:subMenuEnter
 												in:fly={{ y: 30, duration: 300, easing: quintOut }}
@@ -176,36 +171,6 @@
 												on:mouseleave={subMenuLeave}
 												class="bbSubMenu b-r bg-white shadow-menu msn p20 p-a z5 wfc align-self-start"
 												style="left:{subPositionLeft}px">
-												{#if subID == 'payments'}
-													{#if $menus['Pay Bills']}
-														<span class="link" on:click={() => handleWizardOpen(1)}>Pay</span>
-													{/if}
-													{#if $menus['Transfer Funds']}
-														<span class="link" on:click={() => handleWizardOpen(0)}>Transfer</span>
-													{/if}
-													<!-- {#if $menus['Send Wire Transfer']}
-														<span class="link" on:click={() => handleWizardOpen(1)}>Bank Wire Transfer</span>
-													{/if}
-													{#if $menus['Withdraw To Bank']}
-														<span class="link" on:click={() => handleWizardOpen(1)}>Bank Withdrawal</span>
-													{/if} -->
-													{#if $menus['Invoices']}
-														<a href={$menus['Invoices']}>Request Payment</a>
-													{/if}
-													<!-- <hr />
-													{#if $menus['Pay Bills']}
-														<a class="fs85" href={$menus['Pay Bills']}>Pay (Legacy)</a>
-													{/if}
-													{#if $menus['Transfer Funds']}
-														<a class="fs85" href={$menus['Transfer Funds']}>Transfer (Legacy)</a>
-													{/if}
-													{#if $menus['Withdraw To Bank']}
-														<a class="fs85" href={$menus['Withdraw To Bank']}>Withdraw (Legacy)</a>
-													{/if}
-													{#if $menus['Send Wire Transfer']}
-														<a class="fs85" href={$menus['Send Wire Transfer']}>Send Wire (Legacy)</a>
-													{/if} -->
-												{/if}
 
 												{#if subID == 'backoffice'}
 													<div class="row g-5">
@@ -241,7 +206,7 @@
 													</div>
 												{/if}
 											</div>
-										{/if}
+										{/if} -->
 									</div>
 								</Device>
 								<Device type="mobile">

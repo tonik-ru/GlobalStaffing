@@ -96,6 +96,7 @@
 					{ title: 'Destinations', url: '/Profile/Vendor', visibility: $menus && $menus['Pay Bills'] != undefined, icon: 'arrow-point-right' },
 					// { title: 'Address Book', name: 'AddressBook', icon: 'shield' },
 					{ group: 'Accounting' },
+					{ title: 'Reports', url: $menus['Reports'], icon: 'invest', visibility: $menus && $menus['Reports'] != undefined },
 					{ title: 'QuickBooks', name: 'QuickBooks', icon: 'table' },
 					{ group: 'Advanced' },
 					{
