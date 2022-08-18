@@ -19,7 +19,13 @@
 		<div class="mb-3">
 			<Input type="password-confirm" label={_.GetLabel('pConfirmPass')} bind:value={$SettingsInterface.data.passwordObj.confirmPassword} required />
 		</div>
-		<Button text={_.GetLabel('Change Password')} className="px-5 mt-3" validate="changePassword" onClick={() => coerSettings.changePassword()} />
+		<Button
+			text={_.GetLabel('Change Password')}
+			className="px-5 mt-3"
+			validate="changePassword"
+			onClick={() => {
+				($SettingsInterface.modal.name = 'changePassword'), coerSettings.changePassword();
+			}} />
 	</div>
 
 	<hr />

@@ -71,7 +71,6 @@
 				{/if}
 			</div>
 
-			<!-- TODO: Save api call -->
 			<Button text={_.GetLabel('Save')} className="px-5 mt-3" onClick={() => coreSettings.saveEmailSecret()} />
 		{/if}
 	</div>
