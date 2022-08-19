@@ -163,6 +163,16 @@
 						<span class="t-6 fs90">Gift Cards</span>
 					</div>
 				{/if}
+
+				{#if menus['Onetime Deposit']}
+					<div
+						in:fly={{ y: 15, delay: 160, duration: 200, easing: quadInOut }}
+						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
+						on:click={() => location.replace(menus['Onetime Deposit'])}>
+						<SvgIcon icon="/nopack/multicolor/mc-deposit" className="mb-3" size="sm" />
+						<span class="t-6 fs90">Deposit</span>
+					</div>
+				{/if}
 			</div>
 
 			<Label text="Manage" className="w100 mt-4 dti" />

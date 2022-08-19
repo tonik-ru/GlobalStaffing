@@ -359,7 +359,7 @@
 						{#if mobileBarClose || mobileBarBack}
 							<div class="m_n_b_bb d-flex align-items-center justify-content-center" on:click={handleMobileBarBackClose}>
 								{#if mobileBarBack}
-									<SvgIcon icon="arrow-left" size={16} className="bba-primary" />
+									<SvgIcon icon="arrow-full-left" size={16} className="bba-primary" />
 								{:else if mobileBarClose}
 									<SvgIcon icon="close" size={14} className="bba-primary" />
 								{/if}

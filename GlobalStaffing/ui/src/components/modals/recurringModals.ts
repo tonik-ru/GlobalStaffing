@@ -4,6 +4,14 @@ const modal = new ModalCreate
 
 export class RecurringModals {
 
+    noPermissions = async (page?) => {
+        modal.modalType = "error";
+        modal.modalOpen = true
+        modal.modalTitle = "Missing Permissions"
+        modal.modalText = `${page ? `No permissions to visit ${page}. ` : ""}Please contact your account owner or customer support for further assistance.`
+        modal.create();
+    }
+
     noRecipientsPermissions = async () => {
         modal.modalType = "error";
         modal.modalOpen = true

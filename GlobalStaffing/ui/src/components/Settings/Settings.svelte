@@ -99,6 +99,7 @@
 					{ title: 'Reports', url: $menus['Reports'], icon: 'invest', visibility: $menus && $menus['Reports'] != undefined },
 					{ title: 'QuickBooks', name: 'QuickBooks', icon: 'table' },
 					{ group: 'Advanced' },
+					{ title: 'Manage Wallets/Connectors', url: $menus['Accounts'], icon: 'checking', visibility: $menus && $menus['Accounts'] != undefined },
 					{
 						title: 'Processing Gateway',
 						name: 'Gateway',

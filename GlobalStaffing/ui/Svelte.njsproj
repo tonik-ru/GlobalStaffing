@@ -48,6 +48,7 @@
     <Content Include="package.json" />
     <Content Include="public\content\icons\app\saving2.svg" />
     <Content Include="public\content\icons\app\wallet2.svg" />
+    <Content Include="public\content\icons\arrow-full-left.svg" />
     <Content Include="public\content\icons\asana.svg" />
     <Content Include="public\content\icons\credit.svg" />
     <Content Include="public\content\icons\crypto\trx.svg" />
