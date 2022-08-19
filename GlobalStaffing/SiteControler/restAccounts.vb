@@ -3,6 +3,7 @@ Imports System.Net.Http
 Imports VaultClient
 
 Public Class restAccounts
+
     Public Shared Function getAccounts(Request As HttpRequestMessage, req As AccountsInput) As HttpResponseMessage
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
 
@@ -104,7 +105,6 @@ Public Class restAccounts
             End If
         End If
 
-
         If errors.Count = 0 Then
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
@@ -120,7 +120,6 @@ Public Class restAccounts
             params.Add(New SqlParameter("@autoInvest", If(req.data.autoInvest, 1, 0)))
             If W.Type <> eAccountType.InterestWalet AndAlso W.Type <> eAccountType.IncomeWallet Then params.Add(New SqlParameter("@favorite", If(req.data.favorite, 1, 0)))
             If W.Type <> eAccountType.InterestWalet AndAlso W.Type <> eAccountType.IncomeWallet Then params.Add(New SqlParameter("@checkBalance", If(req.data.checkBalance, 1, 0)))
-
 
             DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
             req.data.id = DT.Rows(0).Item("id") 'refresh if new record
@@ -177,16 +176,24 @@ Public Class restAccounts
                     SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Add(W)
 
                     If req.data.type = eAccountType.StorageWallet Then 'AndAlso checkCurrentBalance Then
-                        Dim C As CryptoCoin
-                        If W.IsBB Then
-                            C = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(W.Coins(0).bbCoinCode, "BB")
-                        Else
-                            C = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(W.Coins(0).coinCode, W.Coins(0).network)
-                        End If
-                        Dim temp As Decimal = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(W.IsBB, W.bbWallet, W.Address), C)).GetAwaiter.GetResult())
-                        Dim coinAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
-                        Dim fiatAmount As Decimal = CoinRates.GetAmountFromCoinAsync(W.CoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, coinAmount).GetAwaiter.GetResult
-                        SessionBasket.SetAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, W.ID, W.Address, W.CoinCode, fiatAmount, coinAmount)
+                        Try
+                            Dim C As CryptoCoin
+                            If W.IsBB Then
+                                C = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(W.Coins(0).bbCoinCode, "BB")
+                            Else
+                                C = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(W.Coins(0).coinCode, W.Coins(0).network)
+                            End If
+                            Dim temp As Decimal = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(W.IsBB, W.bbWallet, W.Address), C)).GetAwaiter.GetResult())
+                            Dim coinAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
+                            Dim fiatAmount As Decimal = CoinRates.GetAmountFromCoinAsync(W.CoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, coinAmount).GetAwaiter.GetResult
+                            SessionBasket.SetAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, W.ID, W.Address, W.CoinCode, fiatAmount, coinAmount)
+                        Catch ex As Exception
+                            If ex.ToString.Contains("Ensure the value is valid for the abi type") Then
+                                Throw New gsException("Wallet address is invalid")
+                            Else
+                                Throw
+                            End If
+                        End Try
                     End If
                 End If
             Else
@@ -199,7 +206,6 @@ Public Class restAccounts
 
             SessionBasket.Visitor.IsDirty = True
             SessionBasket.Visitor = SessionBasket.Visitor
-
 
             If req.data.status <> eStatus.Deleted Then
                 req.data.status = eStatus.Existing
@@ -274,7 +280,6 @@ Public Class restAccounts
             errors.Add(New DataItem With {.ID = "critical", .Value = "Type is not supported"})
         End If
 
-
         Dim app = req.data
         Dim bbwallet As Boolean = False
         Dim clearSecretKey As Boolean = False
@@ -303,7 +308,7 @@ Public Class restAccounts
 
                 Select Case app.type
                     Case eAppType.Wallet
-                        If app.bankName = "" AndAlso app.network = "" AndAlso app.coins?.Count = 1 Then ' in case of update 
+                        If app.bankName = "" AndAlso app.network = "" AndAlso app.coins?.Count = 1 Then ' in case of update
                             app.bankName = app.coins(0).coinCode
                             app.network = app.coins(0).network
                         ElseIf app.bankName <> "" AndAlso app.network <> "" AndAlso (app.coins Is Nothing OrElse app.coins.Count = 0) Then 'old code compatability
@@ -354,7 +359,6 @@ Public Class restAccounts
                                 End If
                             Next
                         End If
-
 
                         If bbwallet = False AndAlso createWallet = True Then
                             If app.status = eStatus.NewAdded AndAlso SessionBasket.Apps.Select("bankID = '" & app.bankID & "' and id <> " & app.id & " and bankName = '" & app.bankName & "'").Count > 0 Then
@@ -502,7 +506,6 @@ Public Class restAccounts
                 wcwSvc.ResetCache()
             End If
 
-
             If app.status <> eStatus.Deleted Then
                 SessionBasket.Profiles = Nothing
                 SessionBasket.DepositSchedule = Nothing
@@ -551,7 +554,6 @@ Public Class restAccounts
                 app.status = eStatus.Existing
             End If
         End If
-
 
         Dim output As New SaveAppResult
         output.errors = errors
@@ -625,17 +627,25 @@ Public Class restAccounts
         End If
 
         If balanceAdjustment Then
-            Dim coin = ActiveCustomer.Coin(app.bankName.ToUpper, app.network)
-            Dim Amount = Threading.Tasks.Task.Run(Async Function() CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(app.bankID, coin))).GetAwaiter.GetResult()
-            'Dim Amount = CDec(GlobalStaffingCrypto.Crypto.GetBalanceAsync(app.bankID, coin).GetAwaiter.GetResult) / CDec(Math.Pow(10, coin.Decimals))
-            If coin.isStableCoin Then
-                Amount = Math.Round(Amount, 2)
-            End If
-            If Amount > 0 Then
-                Dim amountFiat As Decimal = Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(coin.CoinCode, ActiveCustomer.fiatCode, Amount)).GetAwaiter.GetResult
-                params.Add(New SqlParameter("@adjustedBalanceCoin", Amount))
-                params.Add(New SqlParameter("@adjustedBalanceFiat", amountFiat))
-            End If
+            Try
+                Dim coin = ActiveCustomer.Coin(app.bankName.ToUpper, app.network)
+                Dim Amount = Threading.Tasks.Task.Run(Async Function() CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(app.bankID, coin))).GetAwaiter.GetResult()
+                'Dim Amount = CDec(GlobalStaffingCrypto.Crypto.GetBalanceAsync(app.bankID, coin).GetAwaiter.GetResult) / CDec(Math.Pow(10, coin.Decimals))
+                If coin.isStableCoin Then
+                    Amount = Math.Round(Amount, 2)
+                End If
+                If Amount > 0 Then
+                    Dim amountFiat As Decimal = Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(coin.CoinCode, ActiveCustomer.fiatCode, Amount)).GetAwaiter.GetResult
+                    params.Add(New SqlParameter("@adjustedBalanceCoin", Amount))
+                    params.Add(New SqlParameter("@adjustedBalanceFiat", amountFiat))
+                End If
+            Catch ex As Exception
+                If ex.ToString.Contains("Ensure the value is valid for the abi type") Then
+                    Throw New gsException("Wallet address is invalid")
+                Else
+                    Throw
+                End If
+            End Try
         End If
 
         Try
@@ -814,7 +824,6 @@ Public Class restAccounts
             appID = rows(0)("id")
         End If
 
-
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         'Dim app = New App(SessionBasket.Apps.Select("id = " & appID)(0))
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(SessionBasket.Apps.Select("exchangeID in (3) and isnull(bankName,'') = ''").Select(Function(x) New App(x)).ToList), Encoding.UTF8, "application/json")
@@ -919,7 +928,6 @@ Public Class restAccounts
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(errors), Encoding.UTF8, "application/json")
         Return res
     End Function
-
 
     Public Shared Function WalletExport(Request As HttpRequestMessage, req As WalletExportInput) As HttpResponseMessage
         If req.authentication Is Nothing Then
