@@ -4,7 +4,7 @@
 	import { device } from '../../../services/utilities/general';
 </script>
 
-<div class="row" id="changePassword">
+<div class="row" id="changePasswordModal">
 	<div class="mb-3 row">
 		<div class="col-md-4">
 			<Label text="Old Password *" className="col-form-label" />

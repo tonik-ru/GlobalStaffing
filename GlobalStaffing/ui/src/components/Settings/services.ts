@@ -383,8 +383,6 @@ export class UserSettings {
 			this.saveUserProfiles(ids);
 		}
 		if (modalName == 'PasswordChangeModal') {
-			let valid = await Validate('changePassword');
-			if (!valid) return;
 			this.changePassword();
 		}
 	};
@@ -572,6 +570,10 @@ export class UserSettings {
 		let userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
 		_SettingsInterface.data.passwordObj.authentication = userAuth;
 
+		if (_SettingsInterface.modal.name == 'PasswordChangeModal') {
+			let valid = await Validate('changePasswordModal');
+			if (!valid) return;
+		}
 		const response = await fetch.POSTJSON('changePassword', _SettingsInterface.data.passwordObj);
 		if (response.ok) {
 			let res = await response.json();

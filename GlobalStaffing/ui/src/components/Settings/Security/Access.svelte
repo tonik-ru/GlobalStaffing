@@ -24,7 +24,7 @@
 			className="px-5 mt-3"
 			validate="changePassword"
 			onClick={() => {
-				($SettingsInterface.modal.name = 'changePassword'), coerSettings.changePassword();
+				coerSettings.changePassword();
 			}} />
 	</div>
 
