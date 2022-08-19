@@ -721,8 +721,13 @@
 	};
 
 	const resetToACItems = async () => {
-		acResults = autoComplete;
-		acOpen = true;
+		if (acOpen) {
+			acOpen = false;
+			acResults = [];
+		} else {
+			acResults = autoComplete;
+			acOpen = true;
+		}
 	};
 </script>
 
@@ -744,7 +749,7 @@
 				class="bbInput_ac_reset d-flex align-items-center justify-content-center h100-b p-a c-p h-default b-r"
 				style="right:1px; top:1px; width:60px"
 				on:click|preventDefault|stopPropagation={resetToACItems}>
-				<SvgIcon icon="arrow-down" size={16} />
+				<SvgIcon icon={acOpen ? 'arrow-up' : 'arrow-down'} size={16} />
 			</span>
 		{/if}
 		<input
@@ -904,6 +909,17 @@
 
 		.gs_cm_item:hover {
 			background: var(--bg-whitesmoke);
+		}
+	}
+
+	/* ==========================================================================
+   MOBILE ONLY
+   ========================================================================== */
+	@media (max-width: 767px) {
+		.bbInput_ac {
+			bottom: auto !important;
+			top: 100% !important;
+			position: absolute !important;
 		}
 	}
 </style>

@@ -61,7 +61,8 @@
 				<div class="col-12">
 					<Input destroyCleanupValue="" label="Routing {!NewRecipient.bankSwiftBic ? '*' : ''}" required={!NewRecipient.bankSwiftBic} bind:value={NewRecipient.bankRoutingNum} />
 				</div>
-			{:else}
+			{/if}
+			{#if NewRecipient.bankCountry != 'US' || !NewRecipient.bankCountry}
 				<div class="col-12">
 					<Input destroyCleanupValue="" label="BIC/Swift {!NewRecipient.bankRoutingNum ? '*' : ''}" required={!NewRecipient.bankRoutingNum} bind:value={NewRecipient.bankSwiftBic} />
 				</div>

@@ -40,6 +40,9 @@
 		validate="wiz_transfer"
 		hideSubTitle={!$device.desktop}
 		allowFootSlot
+		mobileBarTitle={$PaymentsInterface.ui.wizardTitle}
+		mobileBarBack={$PaymentsInterface.ui.wizardStep > 1}
+		on:back={() => payments.navigate(false)}
 		footClass="p-r"
 		on:submit={() => payments.navigate()}
 		on:open={() => payments.init()}
@@ -68,16 +71,16 @@
 
 		{#if !$PaymentsInterface.ui.transactionSuccess}
 			<div class="d-flex flex-row align-items-center justify-content-between mb-4">
-				{#if $PaymentsInterface.ui.wizardStep > 1 && !$PaymentsInterface.ui.transactionSuccess}
-					<!-- WIZARD BACK BUTTON-->
+				<!-- {#if $PaymentsInterface.ui.wizardStep > 1 && !$PaymentsInterface.ui.transactionSuccess}
+					
 					{#if !$device.desktop}
 						<div transition:fly={{ duration: 200, x: -30 }} class="wiz_back p-a z3">
-							<Button icon="arrow-left" kind="link" size="sm" text="Back" onClick={() => payments.navigate(false)} />
+							<Button icon="arrow-left" kind="link" size="sm" text={$device.desktop ? 'Back' : ''} onClick={() => payments.navigate(false)} />
 						</div>
 					{/if}
-				{/if}
+				{/if} -->
 
-				{#if $PaymentsInterface.ui.showDoneButton && $PaymentsInterface.ui.doneButtonFunction}
+				{#if $device.desktop && $PaymentsInterface.ui.showDoneButton && $PaymentsInterface.ui.doneButtonFunction}
 					<div transition:fly={{ duration: 200, x: -30 }} class="wiz_back p-a z3 me-3" style="right:0">
 						<Button kind="link" size="sm" text="Done" onClick={$PaymentsInterface.ui.doneButtonFunction} />
 					</div>

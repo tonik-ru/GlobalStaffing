@@ -74,7 +74,10 @@
 		centerAlign = true,
 		caller = undefined,
 		/* mobile specific props */
-		mobileNavBar = true;
+		mobileNavBar = kind == 'full' || (kind == 'crystal' && $device.mobile) ? true : false,
+		mobileBarTitle = '',
+		mobileBarClose = true,
+		mobileBarBack = false;
 
 	let modalBox = null,
 		refBox = null,
@@ -304,6 +307,14 @@
 	const animate = (node, args) => {
 		return fullSize ? fly(node, { y: 100, duration: 500, easing: expoOut, opacity: 1 }) : scale(node, { start: 0.7, duration: 300, easing: expoOut });
 	};
+
+	const handleMobileBarBackClose = async () => {
+		if (mobileBarBack) {
+			dispatch('back');
+		} else if (mobileBarClose) {
+			close(true);
+		}
+	};
 </script>
 
 {#if open}
@@ -327,6 +338,7 @@
 			class:mounted
 			class:fixed={!modalH_gt_windowH}
 			class:scrolling={modalHeight > windowHeight || obContentHeight > windowHeight}
+			class:hasMB={mobileNavBar}
 			style="width:100%; max-width:{width}px;
             {!fullSize && (modalWidth < windowWidth || windowWidth > 767) ? 'left:calc(50% - ' + modalWidth / 2 + 'px)' : 'left:0'};
             {!fullSize ? (modalHeight < windowHeight ? 'top:calc(50% - ' + modalHeight / 2 + 'px)' : 'top:' + setTopPosition + 'px;') : topMargin ? 'top:' + topMargin + 'px' : ''};">
@@ -342,6 +354,28 @@
 				bind:offsetWidth={modalWidth}
 				bind:offsetHeight={modalHeight}>
 				<!-- OB TITLE AND ICON -->
+				{#if mobileNavBar && $device.mobile}
+					<div class="mobileNavBar bg-blur d-flex flex-row align-items-center justify-content-between gap-1 p-f z10 top-0 w100">
+						{#if mobileBarClose || mobileBarBack}
+							<div class="m_n_b_bb d-flex align-items-center justify-content-center" on:click={handleMobileBarBackClose}>
+								{#if mobileBarBack}
+									<SvgIcon icon="arrow-left" size={16} className="bba-primary" />
+								{:else if mobileBarClose}
+									<SvgIcon icon="close" size={14} className="bba-primary" />
+								{/if}
+							</div>
+						{/if}
+						<div class="m_n_b_title t-6 fs110">
+							{#if mobileBarTitle}
+								{mobileBarTitle}
+							{:else}
+								{title}
+							{/if}
+						</div>
+
+						<div class="m_n_b_rb d-flex align-items-center justify-content-center" />
+					</div>
+				{/if}
 				{#if !fullSize}
 					{#if icon != '' && icon != undefined}
 						<div class="OBIcons AlignCenter">
@@ -588,6 +622,20 @@
 
 	/* MOBILE */
 	@media (max-width: 767px) {
+		.hasMB .OBox {
+			padding-top: 3rem !important;
+		}
+		.mobileNavBar {
+			height: 3rem;
+			min-height: 3rem;
+			max-height: 3rem;
+		}
+		.m_n_b_bb,
+		.m_n_b_rb {
+			width: 3rem;
+			height: 3rem;
+		}
+
 		.OBContent {
 			padding: 10px;
 		}
