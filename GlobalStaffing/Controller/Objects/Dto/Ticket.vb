@@ -139,7 +139,7 @@
                                                                                     .id = z.Id,
                                                                                     .filename = z.Filename,
                                                                                     .data = z.Data,
-                                                                                    .createDate = x.CreatedAt,
+                                                                                    .createDate = x.CreatedAt.Value.UtcDateTime.ToLocalTime,
                                                                                     .name = z.Filename}))
                                                                               End Sub)
 

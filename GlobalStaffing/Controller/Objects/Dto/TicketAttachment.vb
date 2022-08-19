@@ -1,7 +1,7 @@
 ﻿Public Class TicketAttachment
     Public Property id As Integer
     Public Property filename As String
-    Public Property createDate As DateTimeOffset
+    Public Property createDate As DateTime
 
     Public Property name As String
     Public Property notes As String
