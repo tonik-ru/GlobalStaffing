@@ -251,10 +251,6 @@ Public MustInherit Class HandlerBase
 
         'CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
-        If Coins Is Nothing Then
-            Dim ccr = Newtonsoft.Json.JsonConvert.SerializeObject(R.GetChildRows("CustomerCoins"))
-            HandlerBase.Logger.Log("HandlerBase.Init", $"Coins is nothing{Environment.NewLine}{vbTab}{Newtonsoft.Json.JsonConvert.SerializeObject(R)}{Environment.NewLine}{vbTab}{ccr}")
-        End If
 
     End Sub
 
