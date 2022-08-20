@@ -8,12 +8,19 @@
 	import Approval from './Approvals.svelte';
 	import { accountInformation } from '../../services/utilities/stores';
 	import { onMount } from 'svelte';
+	import { RecurringModals } from '../modals/recurringModals';
+
+	const recurringModals = new RecurringModals();
 
 	export let activeComponent = 'Access';
 
 	let tabs = ['Access', 'Verification', 'Devices', 'Activity', 'Approval'];
 
 	onMount(() => {
+		if (!$accountInformation.isMasterUser && activeComponent == 'Approval') {
+			recurringModals.noPermissions();
+			activeComponent = 'Access';
+		}
 		if (!tabs.includes(activeComponent)) {
 			activeComponent = 'Access';
 		}
