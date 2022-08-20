@@ -16,9 +16,9 @@
 
 	let tabs = ['Access', 'Verification', 'Devices', 'Activity', 'Approval'];
 
-	onMount(() => {
+	onMount(async () => {
 		if (!$accountInformation.isMasterUser && activeComponent == 'Approval') {
-			recurringModals.noPermissions();
+			await recurringModals.noPermissions('Approval');
 			activeComponent = 'Access';
 		}
 		if (!tabs.includes(activeComponent)) {

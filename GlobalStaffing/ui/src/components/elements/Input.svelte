@@ -85,6 +85,7 @@
 		prevValueUnmasked: any = null,
 		prevAutoComplete = [],
 		isPasswordConfirmInput = false,
+		badFormat = false,
 		passwordInput = undefined; //password input before/next to password confirm input, used to compare the value if matches
 
 	const dispatch = createEventDispatcher();
@@ -103,7 +104,7 @@
 		}
 	};
 
-	$: if (!required && error) {
+	$: if (!required && error && !badFormat) {
 		error = false;
 	}
 
@@ -385,6 +386,7 @@
 			error = true;
 		} else if (type == 'email') {
 			error = !Regex.Email().test(value);
+			badFormat = !Regex.Email().test(value);
 		} else if (type == 'pin') {
 			error = !Regex.Pin().test(value);
 		} else if (type == 'password') {
