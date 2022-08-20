@@ -24,8 +24,9 @@
 			className="px-5 mt-3"
 			validate="changePassword"
 			onClick={() => {
-				coerSettings.changePassword();
+				($SettingsInterface.modal.name = 'changePassword'), coerSettings.changePassword();
 			}} />
+		<!-- Setting modal name for again call from Auth modal -->
 	</div>
 
 	<hr />
