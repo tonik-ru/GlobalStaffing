@@ -34,14 +34,14 @@ Namespace BlockchainAccess.Wyre
         End Sub
 
         Public Async Function GetTransactionByHash(coin As CryptoCoin, txID As String) As Task(Of TransferEvent) Implements IBlockchainAccess.GetTransactionByHash
-            Dim t = Await apiClient.GetTransferByCustomId(txID)
+            Dim t = Await apiClient.GetTransferByCustomId(txID).ConfigureAwait(False)
 
             Dim te = New TransferEvent(coin, txID) With
             {
                 .Amount = t.SourceAmount,
                 .From = t.Source,
                 .[To] = t.Dest,
-                .BlockDate = If(t.ClosedAt, t.CreatedAt)
+                .BlockDate = If(t.ClosedAt, t.CreatedAt).ToLocalTime()
             }
             Return te
         End Function
@@ -194,27 +194,36 @@ Namespace BlockchainAccess.Wyre
         End Function
 
         Public Async Function GetAllTransactionsAsync(addressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent)) Implements IBlockchainAccess.GetAllTransactionsAsync
-            Dim pageSize = 100
-            Using Await rateLimiter.UseWaitAsync()
-                Dim allTransfers = New List(Of WyreApi.Model.TransferResponse)()
+            Dim pageSize = 200
+            Dim dt1 = ConvertFromUnixTime(CLng(startBlock))
+            If startBlock > 0 AndAlso (DateTime.Now - dt1).TotalHours > 72 Then startBlock = CULng(ConvertToUnixTime(DateTime.Now.AddHours(-72)))
+            Dim allTransfers = New List(Of WyreApi.Model.TransferResponse)()
+
+            Using Await rateLimiter.UseWaitAsync().ConfigureAwait(False)
 
                 Dim offset = 0
                 While True
-                    Dim response = Await apiClient.ListTransfers(pageSize, offset)
-                    If response.data.Count = 0 Then Exit While
+                    Dim response = Await apiClient.ListTransfers(pageSize, offset).ConfigureAwait(False)
+                    If response.Data.Count = 0 Then Exit While
 
-                    Dim validTxs = response.data.Where(Function(x) ConvertToUnixTime(If(x.ClosedAt, x.CreatedAt)) >= startBlock).ToList()
+                    'just a safety trigger
+                    If allTransfers.Any(Function(x) x.Id = response.Data.Last().Id) Then Exit While
+
+
+                    Dim validTxs = response.Data.Where(Function(x) ConvertToUnixTime(If(x.ClosedAt, x.CreatedAt)) >= startBlock).ToList()
                     'validTxs = validTxs.Where(Function(x) (x.Type = "INCOMING" AndAlso getIncoming) OrElse (x.Type = "OUTGOING" AndAlso getOutgoing)).ToList()
                     'validTxs = validTxs.Where(Function(x) x.Type = "INCOMING" OrElse x.Type ="OUTGOING" OrElse x.Type="TRANSFER")
 
-                    Dim oldestTransfer = response.data.Last()
+                    Dim oldestTransfer = response.Data.Last()
                     allTransfers.AddRange(validTxs)
                     If oldestTransfer.CreatedAt < startDate OrElse ConvertToUnixTime(If(oldestTransfer.ClosedAt, oldestTransfer.CreatedAt)) < startBlock Then
                         Exit While
                     End If
 
                     offset += response.Data.Count
-                    If offset >= response.recordsTotal Then Exit While
+                    If offset >= response.RecordsTotal Then Exit While
+
+                    Exit While
                 End While
 
                 'remove coins that are not in coins list
@@ -252,7 +261,7 @@ Namespace BlockchainAccess.Wyre
                         te.To = StripAddressPrefix(t.Dest)
                         te.From = StripAddressPrefix(t.Source)
                         te.BlockNumber = ConvertToUnixTime(If(t.ClosedAt, t.CreatedAt))
-                        te.BlockDate = If(t.ClosedAt, t.CreatedAt)
+                        te.BlockDate = If(t.ClosedAt, t.CreatedAt).ToLocalTime()
                         If t.Source = w.WalletData.Srn Then
                             te.Direction = eTransferEventDirection.Outgoing
                         Else
