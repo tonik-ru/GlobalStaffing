@@ -751,7 +751,7 @@ Public Class IncomingTransactionHandler
             Logger.Info("IncomingTransactionHandler.runAsync", $"bbCoinBook not found. TxId: {t.TxID}, customerID: { CustomerID}")
 
             'ignore old transactions. something happened with TokensExchange?
-            If (DateTime.Now - t.BlockDate).TotalMinutes > 60 Then Return False
+            If (DateTime.Now - t.BlockDate).TotalMinutes > 3 * 24 * 60 Then Return False
 
             Throw New TaskNotReadyException With {.TxId = t.TxID}
             'Return False
