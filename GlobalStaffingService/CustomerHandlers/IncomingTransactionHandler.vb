@@ -4,6 +4,7 @@ Imports System.Xml.Serialization
 Imports GlobalStaffing
 Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffing.Biz.Services.Accounting
+Imports GlobalStaffing.Core
 Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingService.Dto
@@ -103,6 +104,7 @@ Public Class IncomingTransactionHandler
 
     Private Async Function ProcessBlockchain(networkSelector As Func(Of CryptoCoin, Boolean), lastBlock As ULong, skipLastBlocksCount As Integer, repeatLastBlocksCount As Integer) As Task
         Dim network As String = Nothing
+        Dim sw = Stopwatch.StartNew()
         Try
             Dim sameBlockchainCoins = Coins.Where(Function(x) networkSelector(x)).ToList()
             If Not sameBlockchainCoins.Any() Then Return
@@ -116,6 +118,9 @@ Public Class IncomingTransactionHandler
             Logger.Info("IncomingTransactionHandler.RunAsync - customer ID:" & CustomerID, $"MintTransaction not found: {ex.TxId}")
         Catch ex As Exception
             Logger.Log($"IncomingTransactionHandler.RunAsync - customer ID {CustomerID}, Network: {network}", ex)
+        Finally
+            sw.Stop()
+            Logger.Info($"IncomingTransactionHandler.RunAsync - customer ID {CustomerID}, Network: {network}", $"CompleteIn: {sw.ElapsedMilliseconds} ms")
         End Try
     End Function
 
@@ -280,7 +285,7 @@ Public Class IncomingTransactionHandler
                     If bbCoin IsNot Nothing Then
                         If T.From <> "0x0000000000000000000000000000000000000000" Then
                             If T.Coin.isCredit AndAlso T.Coin.creditCustomerID = CustomerID Then
-                                If Await ExecuteBurnSteps(T).configureAwait(False) Then
+                                If Await ExecuteBurnSteps(T).ConfigureAwait(False) Then
                                     Continue For ' Burn executed. ignore this transaction to maintain wallet balance
                                 Else
                                     Return 0 ' Waiting burn execution
