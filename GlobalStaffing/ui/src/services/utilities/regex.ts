@@ -1,29 +1,29 @@
 export class Regex {
-    static Email(message = false) {
-        let r;
-        if (message) { 
-            r = "Entered text is not an email."
-        }
+	static Email(message = false) {
+		let r;
+		if (message) {
+			r = 'Entered text is not an email.';
+		}
 		r = /^(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/g;
-        return r;
-    }
-    static Password(message=false) {
-        let r;
-        if (message) { 
-            r = "Must contain at least eight characters, at least one number, both lower and uppercase letters and special character."
-        }
+		return r;
+	}
+	static Password(message = false) {
+		let r;
+		if (message) {
+			r = 'Must contain at least eight characters, at least one number, both lower and uppercase letters and special character.';
+		}
 		r = /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{8,}$/g;
 		//must contain at least eight characters, at least one number and both lower and uppercase letters and special characters
-		return r
+		return r;
 	}
-    static Pin(message = false) {
-        let r;
-        if (message) { 
-            r = "Must contain at least 4 numbers."
-        }
+	static Pin(message = false) {
+		let r;
+		if (message) {
+			r = 'Must contain at least 4 numbers.';
+		}
 		r = /^[0-9]{4,6}$/;
 		//must contain at least 4 characters and only numbers
-		return r
+		return r;
 	}
 	static Space() {
 		return /\s/g;
@@ -37,8 +37,8 @@ export class Regex {
 	}
 	static LettersNumbers() {
 		return /^[a-zA-Z0-9 ]+$/g;
-    }
-    static phoneFullSplit() {
-        return /(9[976]\d|8[987530]\d|6[987]\d|5[90]\d|42\d|3[875]\d|2[98654321]\d|9[8543210]|8[6421]|6[6543210]|5[87654321]|4[987654310]|3[9643210]|2[70]|7|1)\d{1,14}$/g;
-    }
+	}
+	static phoneFullSplit() {
+		return /(9[976]\d|8[987530]\d|6[987]\d|5[90]\d|42\d|3[875]\d|2[98654321]\d|9[8543210]|8[6421]|6[6543210]|5[87654321]|4[987654310]|3[9643210]|2[70]|7|1)\d{1,14}$/g;
+	}
 }
