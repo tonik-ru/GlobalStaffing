@@ -75,10 +75,6 @@ Public Class Service1
         Try
             Thread.CurrentThread.Name = "MainLoop"
             HandlerBase.CN = New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-            Dim debug = True
-            While debug
-                Thread.Sleep(500)
-            End While
 
             Dim Handlers As New List(Of Type)
             Dim CommonHandlers As New List(Of Type)
@@ -96,10 +92,7 @@ Public Class Service1
                 End If
             Next
 
-            CommonHandlers.RemoveAll(Function(x) Not x.Name.Contains("GasPrice"))
-            Handlers.RemoveAll(Function(x) Not x.Name.Contains("IncomingTr"))
-
-            'GlobalStaffing.WalletPoolMgr.Load()
+            GlobalStaffing.WalletPoolMgr.Load()
 
             Dim nextMaintenance As Date = Now.AddHours(1)
             While Not ExitRequested
@@ -190,49 +183,49 @@ Public Class Service1
                     End If
                 Next
 
-                'If Not Handlers.Contains(GetType(PendingTransactionHandler)) Then
-                '    Handlers.Add(GetType(PendingTransactionHandler))
-                'End If
-                'If Not Handlers.Contains(GetType(BalanceTrackingHandler)) Then
-                '    Handlers.Add(GetType(BalanceTrackingHandler))
-                'End If
-                'If Not Handlers.Contains(GetType(IncomingTransactionHandler)) Then
-                '    Handlers.Add(GetType(IncomingTransactionHandler))
-                'End If
-                'If Not Handlers.Contains(GetType(InterestWalletHandler)) Then
-                '    Handlers.Add(GetType(InterestWalletHandler))
-                'End If
-                'If Not Handlers.Contains(GetType(ReplenishmentHandler)) Then
-                '    Handlers.Add(GetType(ReplenishmentHandler))
-                'End If
-                'If Not Handlers.Contains(GetType(TempWalletHandler)) Then
-                '    Handlers.Add(GetType(TempWalletHandler))
-                'End If
+                If Not Handlers.Contains(GetType(PendingTransactionHandler)) Then
+                    Handlers.Add(GetType(PendingTransactionHandler))
+                End If
+                If Not Handlers.Contains(GetType(BalanceTrackingHandler)) Then
+                    Handlers.Add(GetType(BalanceTrackingHandler))
+                End If
+                If Not Handlers.Contains(GetType(IncomingTransactionHandler)) Then
+                    Handlers.Add(GetType(IncomingTransactionHandler))
+                End If
+                If Not Handlers.Contains(GetType(InterestWalletHandler)) Then
+                    Handlers.Add(GetType(InterestWalletHandler))
+                End If
+                If Not Handlers.Contains(GetType(ReplenishmentHandler)) Then
+                    Handlers.Add(GetType(ReplenishmentHandler))
+                End If
+                If Not Handlers.Contains(GetType(TempWalletHandler)) Then
+                    Handlers.Add(GetType(TempWalletHandler))
+                End If
 
-                'If Not CommonHandlers.Contains(GetType(AdjustTransactionHandler)) Then
-                '    CommonHandlers.Add(GetType(AdjustTransactionHandler))
-                'End If
-                'If Not CommonHandlers.Contains(GetType(GasPriceHandler)) Then
-                '    CommonHandlers.Add(GetType(GasPriceHandler))
-                'End If
-                'If Not CommonHandlers.Contains(GetType(NftFeeHandler)) Then
-                '    CommonHandlers.Add(GetType(NftFeeHandler))
-                'End If
-                'If Not CommonHandlers.Contains(GetType(NftHarvestStatsHandler)) Then
-                '    CommonHandlers.Add(GetType(NftHarvestStatsHandler))
-                'End If
-                'If Not CommonHandlers.Contains(GetType(NftIncomeHandler)) Then
-                '    CommonHandlers.Add(GetType(NftIncomeHandler))
-                'End If
-                'If Not CommonHandlers.Contains(GetType(ReserveHandler)) Then
-                '    CommonHandlers.Add(GetType(ReserveHandler))
-                'End If
-                'If Not CommonHandlers.Contains(GetType(StorageWalletBalanceHandler)) Then
-                '    CommonHandlers.Add(GetType(StorageWalletBalanceHandler))
-                'End If
-                'If Not CommonHandlers.Contains(GetType(WalletConsolidationConfirmationHandler)) Then
-                '    CommonHandlers.Add(GetType(WalletConsolidationConfirmationHandler))
-                'End If
+                If Not CommonHandlers.Contains(GetType(AdjustTransactionHandler)) Then
+                    CommonHandlers.Add(GetType(AdjustTransactionHandler))
+                End If
+                If Not CommonHandlers.Contains(GetType(GasPriceHandler)) Then
+                    CommonHandlers.Add(GetType(GasPriceHandler))
+                End If
+                If Not CommonHandlers.Contains(GetType(NftFeeHandler)) Then
+                    CommonHandlers.Add(GetType(NftFeeHandler))
+                End If
+                If Not CommonHandlers.Contains(GetType(NftHarvestStatsHandler)) Then
+                    CommonHandlers.Add(GetType(NftHarvestStatsHandler))
+                End If
+                If Not CommonHandlers.Contains(GetType(NftIncomeHandler)) Then
+                    CommonHandlers.Add(GetType(NftIncomeHandler))
+                End If
+                If Not CommonHandlers.Contains(GetType(ReserveHandler)) Then
+                    CommonHandlers.Add(GetType(ReserveHandler))
+                End If
+                If Not CommonHandlers.Contains(GetType(StorageWalletBalanceHandler)) Then
+                    CommonHandlers.Add(GetType(StorageWalletBalanceHandler))
+                End If
+                If Not CommonHandlers.Contains(GetType(WalletConsolidationConfirmationHandler)) Then
+                    CommonHandlers.Add(GetType(WalletConsolidationConfirmationHandler))
+                End If
 
 
                 If nextMaintenance < Now Then

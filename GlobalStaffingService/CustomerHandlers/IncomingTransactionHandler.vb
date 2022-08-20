@@ -10,7 +10,7 @@ Imports GlobalStaffingCrypto
 Imports GlobalStaffingService.Dto
 Imports VaultClient
 
-<WorkingPeriod(60, 2)>
+<WorkingPeriod(60, 180)>
 Public Class IncomingTransactionHandler
     Inherits HandlerBase
 
