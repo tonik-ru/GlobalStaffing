@@ -625,7 +625,6 @@
 			_visible = [],
 			filteredItems = [];
 		_items = ref.querySelectorAll('.gs_cm_item');
-
 		if (_items.length > 0) {
 			for (let i = 0; i < _items.length; i++) {
 				if (!_items[i].classList.contains('dn-i')) {
@@ -633,15 +632,13 @@
 				}
 			}
 		}
-
 		_visible.forEach(function (item, index) {
 			items.forEach((element) => {
-				if (item.getAttribute('value') == element.id) {
+				if (itemValueKey != 'id' || (itemValueKey == 'id' && item.getAttribute('value') == element.id)) {
 					filteredItems.push(element);
 				}
 			});
 		});
-
 		if (!search || items.length < 5) {
 			filteredItems = items;
 		}
@@ -675,12 +672,10 @@
 			let prevIndex = -1;
 			if (hoverItem) {
 				prevIndex = filteredItems.findIndex((i) => i == hoverItem) - 1;
+			} else if (!selectedItem) {
+				prevIndex = 0;
 			} else {
-				if (!selectedItem) {
-					prevIndex = 0;
-				} else {
-					prevIndex = filteredItems.findIndex((i) => i == selectedItem) - 1;
-				}
+				prevIndex = filteredItems.findIndex((i) => i == selectedItem) - 1;
 			}
 			prevIndex = Math.max(prevIndex, 0);
 			hoverItem = filteredItems[prevIndex];
@@ -692,12 +687,10 @@
 			let nextIndex = -1;
 			if (hoverItem) {
 				nextIndex = filteredItems.findIndex((i) => i == hoverItem) + 1;
+			} else if (!selectedItem) {
+				nextIndex = 0;
 			} else {
-				if (!selectedItem) {
-					nextIndex = 0;
-				} else {
-					nextIndex = filteredItems.findIndex((i) => i == selectedItem) + 1;
-				}
+				nextIndex = filteredItems.findIndex((i) => i == selectedItem) + 1;
 			}
 			nextIndex = Math.min(nextIndex, filteredItems.length - 1);
 			hoverItem = filteredItems[nextIndex];
