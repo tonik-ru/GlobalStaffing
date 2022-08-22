@@ -263,9 +263,10 @@ Namespace BlockchainAccess
             If cc = "usdt" Then
                 Return 29631
             Else
-                ' we need bandwidth. so when we 1/280*268*1000
-                ' so for GasPrice we get 280 * (1/280)*268*1000=268000 = 0.268 TRX
-                Return 1 / GetFeeRateByKey("recommended") * 268 * 1000
+                ' we need ~ 275 bandwidth. 1 bandwidth = 0.001 trx = 1000 SUN
+                ' so when we 1/280*275*1000
+                ' for GasPrice we get 280 * (1/280)*275*1000=275000 = 0.275 TRX
+                Return 1 / 280D * 275 * 1000
             End If
         End Function
 
@@ -281,10 +282,6 @@ Namespace BlockchainAccess
                 feeRateKey = $"averageTRX"
             End If
             Dim rate As Decimal = 0
-            If Not _recommendedFeeRate.TryGetValue(feeRateKey, rate) Then
-                Dim allRatesStr = String.Join(", ", _recommendedFeeRate.Keys)
-                Throw New ApplicationException($"FeeRate: '{feeRateKey}' not found. Available rates: {allRatesStr}")
-            End If
             Return _recommendedFeeRate(feeRateKey)
         End Function
 
