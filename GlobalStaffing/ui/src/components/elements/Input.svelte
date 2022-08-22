@@ -401,6 +401,7 @@
 		} else if (type == 'email') {
 			error = !Regex.Email().test(value);
 			badFormat = !Regex.Email().test(value);
+			errorMessage = error ? Regex.Email(true) : '';
 		} else if (type == 'pin') {
 			error = !Regex.Pin().test(value);
 		} else if (type == 'password') {
