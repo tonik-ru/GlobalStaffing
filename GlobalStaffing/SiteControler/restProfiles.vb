@@ -33,10 +33,15 @@ Public Class restProfiles
             End If
 
             Dim where As String = ""
+            If req.id > 0 Then
+                where = "id = " & req.id
+            End If
             If req.profileType = GetProfilesInput.eProfileType.Payee Then
+                If where <> "" Then where &= " and "
                 where = "isnull(incomingWallet,'')='' and isnull(incomingTransfer,0) = 0"
             ElseIf req.profileType = GetProfilesInput.eProfileType.Customer Then
-                where = "incomingWallet <> '' or  isnull(incomingTransfer,0) <> 0"
+                If where <> "" Then where &= " and "
+                where = "(incomingWallet <> '' or  isnull(incomingTransfer,0) <> 0)"
             End If
             If ActiveUser.ProfileRestrictions.Count = 0 Then
                 output = SessionBasket.Profiles.Select(where, req.sortColumn & " " & req.sortDirection).Select(Function(x) New ProfileViewFull(x)).ToList

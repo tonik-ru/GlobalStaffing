@@ -1050,11 +1050,12 @@ Public Class restUsers
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
             DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
-            SessionBasket.CurrentVisitor.IsDirty = True
-            SessionBasket.Visitor = SessionBasket.Visitor
 
             If itself Then
                 SessionBasket.CurrentVisitor.User.SecretQuestions = Nothing
+
+                SessionBasket.CurrentVisitor.IsDirty = True
+                SessionBasket.Visitor = SessionBasket.Visitor
             Else
                 'TODO .. remove old questions from vault
             End If

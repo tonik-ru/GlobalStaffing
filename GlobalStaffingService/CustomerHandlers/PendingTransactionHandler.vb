@@ -717,6 +717,7 @@ Public Class PendingTransactionHandler
                 If T.type = eTransactionType.VendorAutoPay Then 'recalcuate coin based on fiat invoice
                     amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False)
                     If fromCoin.isStableCoin Then amount = Math.Ceiling(amount * 100) / 100
+                    T.fromAmount = amount
                 ElseIf amount >= 0 OrElse amount < -100 Then
                     If T.toAmountFixed Then
                         T.fromAmountFiat = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, T.toAmount).ConfigureAwait(False), 2)
@@ -991,8 +992,8 @@ Public Class PendingTransactionHandler
                             End If
                             'simple SendAsync
                         ElseIf newConfirmStatus <> eTransactionStatus.Cancelled AndAlso
-                        (Wfrom.isCredit OrElse Wfrom.IsWalletSource AndAlso
-                        ((T.fromCoinCode = T.toCoinCode AndAlso T.fromNetwork = T.Network) OrElse (toCoin.CoinCode.ToLower = fromCoin.bbCoinCode.ToLower)) AndAlso
+                                (Wfrom.isCredit OrElse Wfrom.IsWalletSource AndAlso
+                                ((T.fromCoinCode = T.toCoinCode AndAlso T.fromNetwork = T.Network) OrElse (toCoin.CoinCode.ToLower = fromCoin.bbCoinCode.ToLower)) AndAlso
                             Anonymous = eAnonymousType.None AndAlso
                             P.Type = eDestinationProfileType.Wallet AndAlso
                             P.exchangeSplit <= 1 AndAlso
@@ -1099,9 +1100,9 @@ Public Class PendingTransactionHandler
                             End If
                             'Send coins to destination wallet
                         ElseIf newConfirmStatus <> eTransactionStatus.Cancelled AndAlso (Wfrom.typeID = eAccountType.Exchange OrElse
-                        Not String.IsNullOrEmpty(T.fromWalletBB) OrElse
-                        (Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
-                        (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso Anonymous = eAnonymousType.None)) Then
+                                Not String.IsNullOrEmpty(T.fromWalletBB) OrElse
+                                (Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
+                                (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso Anonymous = eAnonymousType.None)) Then
                             'OrElse Wfrom.typeID <> eAccountType.IncomeWallet)
                             Dim rCoin = Coins.FindCoin(T.toCoinCode, T.Network)
                             Dim toAmount As Decimal = If(T.toAmountFixed, T.toAmount, Await GlobalStaffing.CoinRates.ConvertAmountAsync(T.fromCoinCode, T.toCoinCode, T.fromAmount).ConfigureAwait(False))
