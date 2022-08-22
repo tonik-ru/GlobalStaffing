@@ -88,9 +88,9 @@
 					full={false}
 					mobileTabStyle="nav"
 					tabs={[
-						{ name: 'Debit', title: _.GetLabel('Credit/Debits') },
-						{ name: 'Schedule', title: _.GetLabel('Scheduled') },
-						{ name: 'Quickbooks', title: _.GetLabel('Quickbooks'), visibility: $accountInformation.accountingToken },
+						{ name: 'Debit', title: _.GetLabel('Credit/Debits'), icon: 'transaction' },
+						{ name: 'Schedule', title: _.GetLabel('Scheduled'), icon: 'calendar' },
+						{ name: 'Quickbooks', title: _.GetLabel('Quickbooks'), visibility: $accountInformation.accountingToken, icon: 'table' },
 					]}
 					bind:activeComponent={$TransactionsInterface.ui.activeComponent} />
 			{:else}

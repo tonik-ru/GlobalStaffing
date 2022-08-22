@@ -187,13 +187,13 @@
 			<Label text="Manage" className="w100 mt-4 dti" />
 
 			<div class="hamMenuGrid">
-				{#if menus['Accounts'] && !isProduction}
+				{#if menus['Accounts']}
 					<div
 						in:fly={{ y: 15, delay: 270, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
 						on:click={() => location.replace(menus['Accounts'])}>
 						<SvgIcon icon="/nopack/multicolor/mc-accounts" className="mb-3" size="sm" />
-						<span class="t-6 fs90">Accounts</span>
+						<span class="t-6 fs90">Wallets</span>
 					</div>
 				{/if}
 				<div

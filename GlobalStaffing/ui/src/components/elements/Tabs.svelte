@@ -213,7 +213,7 @@
 								: ''}"
 							on:click|preventDefault={() => handleActiveTab(tab)}>
 							{#if tab.icon}
-								<SvgIcon icon={tab.icon} className="svg-20" style="padding-bottom: 1px;" iconAlign={tab.iconAlign ? tab.iconAlign : ''} />
+								<SvgIcon icon={tab.icon} className="svg-16" iconAlign={tab.iconAlign ? tab.iconAlign : ''} />
 							{/if}
 							{tab.title}
 						</span>

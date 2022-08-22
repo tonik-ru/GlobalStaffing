@@ -186,7 +186,6 @@ export class Miners {
 
     spreadAPIData = async (response) => {
         if (!response) return;
-        
         /* testing if this is ok with performance */
         if (response.assets && response.assets.length) {
             let nftsByID = Object.assign({}, ...response.nfts.map((x) => ({ [x.id]: x })));
@@ -780,7 +779,6 @@ export class Miners {
     }
 
     assignAsana = async (ids?: Array<number>) => {
-        debugger
         const _MinersInterface = get(MinersInterface);
         let fields = [];
         for (let field of _MinersInterface.asana.fields) {
