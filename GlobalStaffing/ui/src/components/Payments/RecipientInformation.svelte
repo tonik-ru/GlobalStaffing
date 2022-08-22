@@ -156,106 +156,106 @@
 						itemsConstructor="text:Value,value:ID" />
 				</div>
 			{/if}
+		{/if}
 
-			{#if profileEditStep || PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.editRecipientBank}
-				<BankInformation bind:PaymentsInterface bind:NewRecipient bind:payments {profileEditStep} />
-			{/if}
+		{#if profileEditStep || PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.editRecipientBank}
+			<BankInformation bind:PaymentsInterface bind:NewRecipient bind:payments {profileEditStep} />
+		{/if}
 
-			{#if !PaymentsInterface.ui.editRecipientBank}
-				{#if PaymentsInterface.ui.newRecipientAccounting && PaymentsInterface.ui.allowAccounting}
-					<div class="d-flex flex-row justify-content-between align-items-center gap-1 mt-4">
-						<span class="db fs100 t-6">Accounting Information</span>
-						<Button text="Remove Accounting Information" kind="danger round" size="xs" icon="trash-o" onClick={() => (PaymentsInterface.ui.newRecipientAccounting = false)} />
+		{#if !PaymentsInterface.ui.editRecipientBank}
+			{#if PaymentsInterface.ui.newRecipientAccounting && PaymentsInterface.ui.allowAccounting}
+				<div class="d-flex flex-row justify-content-between align-items-center gap-1 mt-4">
+					<span class="db fs100 t-6">Accounting Information</span>
+					<Button text="Remove Accounting Information" kind="danger round" size="xs" icon="trash-o" onClick={() => (PaymentsInterface.ui.newRecipientAccounting = false)} />
+				</div>
+				<div class="row g-3 mt-1">
+					<div class="col-12">
+						<Dropdown
+							destroyCleanupValue="0"
+							label="Category"
+							forceDefault={[{ Value: 'None', ID: '' }]}
+							items={PaymentsInterface.recipient.data.addressCategories}
+							itemsConstructor="text:Value,value:ID"
+							bind:selectedValue={NewRecipient.categoryID} />
 					</div>
-					<div class="row g-3 mt-1">
-						<div class="col-12">
-							<Dropdown
-								destroyCleanupValue="0"
-								label="Category"
-								forceDefault={[{ Value: 'None', ID: '' }]}
-								items={PaymentsInterface.recipient.data.addressCategories}
-								itemsConstructor="text:Value,value:ID"
-								bind:selectedValue={NewRecipient.categoryID} />
-						</div>
-						<div class="col-12">
-							<Dropdown
-								destroyCleanupValue="0"
-								label="Agreement"
-								disabled
-								forceDefault={[{ Value: 'None', ID: '' }]}
-								items={PaymentsInterface.recipient.data.aggreementTrigger}
-								itemsConstructor="text:Value,value:ID"
-								bind:selectedValue={NewRecipient.triggerID} />
-						</div>
-						<div class="col-12">
-							<Dropdown
-								destroyCleanupValue=""
-								label="QBO Category"
-								forceDefault={[
-									{ Value: 'None', ID: '' },
-									{ Value: 'New', ID: '-1' },
-								]}
-								items={PaymentsInterface.recipient.data.accountingCategory}
-								itemsConstructor="text:Value,value:ID"
-								bind:selectedValue={NewRecipient.accountingCategory} />
-						</div>
-						<div class="col-12">
-							<Dropdown
-								destroyCleanupValue=""
-								label="QBO Vendor"
-								forceDefault={[{ Value: 'None', ID: '' }]}
-								items={PaymentsInterface.recipient.data.accountingVendor}
-								itemsConstructor="text:Value,value:ID"
-								bind:selectedValue={NewRecipient.accountingVendor} />
-						</div>
+					<div class="col-12">
+						<Dropdown
+							destroyCleanupValue="0"
+							label="Agreement"
+							disabled
+							forceDefault={[{ Value: 'None', ID: '' }]}
+							items={PaymentsInterface.recipient.data.aggreementTrigger}
+							itemsConstructor="text:Value,value:ID"
+							bind:selectedValue={NewRecipient.triggerID} />
 					</div>
-				{/if}
-
-				<div class="row g-1 mt-3">
-					{#if !PaymentsInterface.ui.editRecipientBank && !PaymentsInterface.ui.newRecipientBank && !PaymentsInterface.ui.editFromDestination && !PaymentsInterface.ui.profileSetRecipientUpdate}
-						<div class="col-12 mt-3">
-							<Button
-								kind="default round"
-								text={!PaymentsInterface.ui.newRecipientDetails ? "Add Recipient's Details" : "Remove Recipient's Details"}
-								sub={!PaymentsInterface.ui.newRecipientDetails ? 'Optional' : ''}
-								size="md"
-								className="w55 mw100 px-4 py-2"
-								textAlign="left"
-								icon={!PaymentsInterface.ui.newRecipientDetails ? 'add-plus' : 'minus'}
-								iconAlign="right"
-								onClick={() => (PaymentsInterface.ui.newRecipientDetails = !PaymentsInterface.ui.newRecipientDetails)} />
-						</div>
-					{/if}
-					{#if !PaymentsInterface.ui.newRecipientBank && !profileEditStep}
-						<div class="col-12">
-							<Button
-								kind="default round"
-								text="Add Bank Information"
-								sub="Optional"
-								size="md"
-								className="w55 mw100 px-4 py-2"
-								textAlign="left"
-								icon="add-plus"
-								iconAlign="right"
-								onClick={() => (PaymentsInterface.ui.newRecipientBank = !PaymentsInterface.ui.newRecipientBank)} />
-						</div>
-					{/if}
-					{#if !PaymentsInterface.ui.newRecipientAccounting && PaymentsInterface.ui.allowAccounting}
-						<div class="col-12">
-							<Button
-								kind="default round"
-								text="Add Accounting Information"
-								sub="Optional"
-								size="md"
-								className="w55 mw100 px-4 py-2"
-								textAlign="left"
-								icon="add-plus"
-								iconAlign="right"
-								onClick={() => (PaymentsInterface.ui.newRecipientAccounting = !PaymentsInterface.ui.newRecipientAccounting)} />
-						</div>
-					{/if}
+					<div class="col-12">
+						<Dropdown
+							destroyCleanupValue=""
+							label="QBO Category"
+							forceDefault={[
+								{ Value: 'None', ID: '' },
+								{ Value: 'New', ID: '-1' },
+							]}
+							items={PaymentsInterface.recipient.data.accountingCategory}
+							itemsConstructor="text:Value,value:ID"
+							bind:selectedValue={NewRecipient.accountingCategory} />
+					</div>
+					<div class="col-12">
+						<Dropdown
+							destroyCleanupValue=""
+							label="QBO Vendor"
+							forceDefault={[{ Value: 'None', ID: '' }]}
+							items={PaymentsInterface.recipient.data.accountingVendor}
+							itemsConstructor="text:Value,value:ID"
+							bind:selectedValue={NewRecipient.accountingVendor} />
+					</div>
 				</div>
 			{/if}
+
+			<div class="row g-1 mt-3">
+				{#if !PaymentsInterface.ui.editRecipientBank && !PaymentsInterface.ui.newRecipientBank && !PaymentsInterface.ui.editFromDestination && !PaymentsInterface.ui.profileSetRecipientUpdate}
+					<div class="col-12 mt-3">
+						<Button
+							kind="default round"
+							text={!PaymentsInterface.ui.newRecipientDetails ? "Add Recipient's Details" : "Remove Recipient's Details"}
+							sub={!PaymentsInterface.ui.newRecipientDetails ? 'Optional' : ''}
+							size="md"
+							className="w55 mw100 px-4 py-2"
+							textAlign="left"
+							icon={!PaymentsInterface.ui.newRecipientDetails ? 'add-plus' : 'minus'}
+							iconAlign="right"
+							onClick={() => (PaymentsInterface.ui.newRecipientDetails = !PaymentsInterface.ui.newRecipientDetails)} />
+					</div>
+				{/if}
+				{#if !PaymentsInterface.ui.newRecipientBank && !profileEditStep}
+					<div class="col-12">
+						<Button
+							kind="default round"
+							text="Add Bank Information"
+							sub="Optional"
+							size="md"
+							className="w55 mw100 px-4 py-2"
+							textAlign="left"
+							icon="add-plus"
+							iconAlign="right"
+							onClick={() => (PaymentsInterface.ui.newRecipientBank = !PaymentsInterface.ui.newRecipientBank)} />
+					</div>
+				{/if}
+				{#if !PaymentsInterface.ui.newRecipientAccounting && PaymentsInterface.ui.allowAccounting}
+					<div class="col-12">
+						<Button
+							kind="default round"
+							text="Add Accounting Information"
+							sub="Optional"
+							size="md"
+							className="w55 mw100 px-4 py-2"
+							textAlign="left"
+							icon="add-plus"
+							iconAlign="right"
+							onClick={() => (PaymentsInterface.ui.newRecipientAccounting = !PaymentsInterface.ui.newRecipientAccounting)} />
+					</div>
+				{/if}
+			</div>
 		{/if}
 	{/if}
 </Boundary>

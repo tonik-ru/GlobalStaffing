@@ -637,6 +637,8 @@ export class Payments {
                         if (_PaymentsInterface.ui.editFromDestination) { // EDIT FROM SELECT DESTINATION
                             _PaymentsInterface.ui.editFromDestination = false;
                             if (_PaymentsInterface.ui.editRecipientBank) {
+                                let genericWire = await this.createWyreUser();
+                                _PaymentsInterface.objects.withdrawalApps = genericWire;
                                 _PaymentsInterface.ui.editRecipient = false
                                 _PaymentsInterface.ui.editRecipientBank = false
                             } else {
@@ -645,6 +647,7 @@ export class Payments {
                                 _PaymentsInterface.ui.selectDestination = true;
                                 _PaymentsInterface.ui.newProfile = false;
                                 _PaymentsInterface.ui.editProfile = false;
+                                _PaymentsInterface.profile.id = 0;
                                 await this.resetNewProfile();
                             }
                             await this.recipientGet(_PaymentsInterface.recipient.id);
@@ -1225,6 +1228,7 @@ export class Payments {
     }
 
     recipientEdit = async (id, bank = false) => {
+        debugger
         let apps = undefined;
         if (bank) {
             let recipient = await this.gotoStateEditRecipient(true); // will populate edit bank fields
@@ -1493,7 +1497,6 @@ export class Payments {
     }
 
     wizardEditProfile = async (profileID: number | string) => {
-        debugger
         let profile = await this.profileGet(profileID);
         if (!profile || !profile.length) return;
         profile = profile[0];
@@ -1505,8 +1508,7 @@ export class Payments {
         if (profile.type == 5) {
             showRecipientsDetails = true;
 
-            if (profile.segment == 3) { // BANK WITHDRAWAL
-
+            if (profile.segment == 3) { // BANK WITHDRAWAL 
                 let apps = await this.wizardGetApps(); // also saves objects.withdrawalApps
                 if (apps && apps.bankWithdrawalApps.length) { 
                     withdrawalApps = apps.bankWithdrawalApps;
@@ -1693,7 +1695,6 @@ export class Payments {
 
     addAnotherDestination = async () => {
         const _PaymentsInterface = get(PaymentsInterface);
-debugger
         multiUpdateStore.store = PaymentsInterface;
         multiUpdateStore.set = [
             { object: "profile.data", value: undefined },

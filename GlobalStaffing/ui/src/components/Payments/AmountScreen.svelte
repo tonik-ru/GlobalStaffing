@@ -3,7 +3,7 @@
 	import { SvgIcon, Modal, ToggleButton, Input, Dropdown, SectionReveal, Steps, Step, Tip, Button, ToggleSwitch, Label, Toggle } from '../../services/elements';
 	import Data from '../../services/utilities/data';
 	import { FormatString } from '../../services/utilities/format';
-	import { isSafe } from '../../services/utilities/general';
+	import { isSafe, device } from '../../services/utilities/general';
 
 	export let PaymentsInterface: any = [];
 	export let payments: any = [];
@@ -47,6 +47,7 @@
 		{#if $PaymentsInterface.objects.availableAssets.length > 1}
 			<Dropdown
 				coins
+				minimal={$device.mobile}
 				className="p-a wa wiz_cc_dd ghost"
 				height={58}
 				items={$PaymentsInterface.objects.availableAssets}
@@ -71,9 +72,9 @@
 {/if}
 {#if isSafe(() => $PaymentsInterface.profile.data.type) && $PaymentsInterface.profile.data.type != 5}
 	<!-- 5 = BANK TRANSFER-->
-	<div class="row mt-4">
+	<div class="d-flex flex-row gap-3 align-items-center">
 		{#if isSafe(() => $PaymentsInterface.transactionInput.fromCoin.coinCode) && (!$PaymentsInterface.transactionInput.fromCoin.coinCode.startsWith('USD') || !$PaymentsInterface.transactionInput.toCoin.coinCode.startsWith('USD'))}
-			<div class="col-6">
+			<div class="flex-1">
 				<ToggleSwitch
 					label="Guarantee Rate"
 					bind:checked={$PaymentsInterface.transactionInput.gurantee}
@@ -81,7 +82,7 @@
 			</div>
 		{/if}
 		{#if $PaymentsInterface.ui.wizardType == 1 || !$PaymentsInterface.objects.transactionSettings.fromAccount.isBB || !$PaymentsInterface.objects.transactionSettings.toAccount.isBB}
-			<div class="col-6">
+			<div class="flex-1">
 				<ToggleSwitch
 					label="Immediate Transfer"
 					on:check={() => ($PaymentsInterface.transactionInput.speed = 10)}

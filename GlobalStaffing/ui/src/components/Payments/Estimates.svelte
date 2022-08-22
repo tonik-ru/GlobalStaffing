@@ -18,7 +18,7 @@
 			<div class="d-flex flex-row gap-2 align-items-center">
 				<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom.coinCode} />
 				<span class="d-flex flex-column lh-1">
-					<span class="fs110 lh-sm">{$PaymentsInterface.objects.transactionSettings.fromAccount.displayName}</span>
+					<span class="fs110 lh-sm wb-all">{$PaymentsInterface.objects.transactionSettings.fromAccount.displayName}</span>
 					<span class="fs80">Network: {$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom.network}</span>
 				</span>
 				<div class="d-flex flex-column ms-auto text-end p-r mt--3 nowrap">
@@ -42,7 +42,7 @@
 				{#if $PaymentsInterface.ui.wizardType == 0}
 					<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo.coinCode} />
 					<span class="d-flex flex-column lh-1">
-						<span class="fs110 lh-sm">{$PaymentsInterface.objects.transactionSettings.toAccount.displayName}</span>
+						<span class="fs110 lh-sm wb-all">{$PaymentsInterface.objects.transactionSettings.toAccount.displayName}</span>
 						<span class="fs80">Network: {$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo.network}</span>
 					</span>
 					<div class="d-flex flex-column ms-auto text-end p-r mt--3 nowrap">
@@ -69,7 +69,7 @@
 						{#if $PaymentsInterface.ui.ignoreRecipient}
 							<span class="fs110 lh-1 mb-1">{$PaymentsInterface.profile.data.toCoinCode}</span>
 						{:else}
-							<span class="fs110 lh-1 mb-1">{$PaymentsInterface.profile.data.name}</span>
+							<span class="fs110 lh-1 mb-1 wb-all">{$PaymentsInterface.profile.data.name}</span>
 						{/if}
 						{#if $PaymentsInterface.profile.data.type == 5}
 							<span class="db fs85 lh-1 nowrap">
@@ -78,7 +78,7 @@
 								{$PaymentsInterface.recipient.data.recipients[0].bankLastName}
 							</span>
 						{:else}
-							<span class="fs80 lh-1">
+							<span class="fs80 lh-1 wb-all">
 								{#if $PaymentsInterface.profile.data.toAddress}
 									{$PaymentsInterface.profile.data.toAddress}
 								{:else if !$PaymentsInterface.profile.data.toAddress && $PaymentsInterface.ui.dynamicWalletAddress}
@@ -103,7 +103,7 @@
 			</div>
 		</div>
 	</div>
-	<div class="wfc minW60 mx-auto mt-4">
+	<div class="wfc minW60 mminW80 mx-auto mt-4">
 		<table class="wiz_t_estimate_tbl w100">
 			<!-- <tr>
 				<td>Asset:</td>

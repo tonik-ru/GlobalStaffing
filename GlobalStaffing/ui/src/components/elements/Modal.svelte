@@ -75,6 +75,8 @@
 		caller = undefined,
 		/* mobile specific props */
 		mobileNavBar = kind == 'full' || (kind == 'crystal' && $device.mobile) ? true : false,
+		mobileSubBarTitle = '',
+		mobileNavBarTitleSwap = false,
 		mobileBarTitle = '',
 		mobileBarClose = true,
 		mobileBarBack = false;
@@ -367,7 +369,19 @@
 						{/if}
 						<div class="m_n_b_title t-6 fs110">
 							{#if mobileBarTitle}
-								{mobileBarTitle}
+								<span class="lh-1 d-flex flex-column justify-content-center text-center">
+									{#if !mobileNavBarTitleSwap}
+										{mobileBarTitle}
+										{#if mobileSubBarTitle}
+											<span class="fs75 text-muted">{mobileSubBarTitle}</span>
+										{/if}
+									{:else}
+										{#if mobileSubBarTitle}
+											<span class="fs75 text-muted">{mobileBarTitle}</span>
+										{/if}
+										{mobileSubBarTitle}
+									{/if}
+								</span>
 							{:else}
 								{title}
 							{/if}

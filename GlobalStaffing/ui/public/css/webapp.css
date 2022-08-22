@@ -2037,6 +2037,19 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
 
     .mmaxW100 { max-width: 100% !important; }
 
+    .mminW100 { min-width: 100% !important; }
+    .mminW90 { min-width: 90% !important; }
+    .mminW80 { min-width: 80% !important; }
+    .mminW70 { min-width: 70% !important; }
+    .mminW60 { min-width: 60% !important; }
+    .mminW50 { min-width: 50% !important; }
+    .mminW40 { min-width: 40% !important; }
+    .mminW30 { min-width: 30% !important; }
+    .mminW20 { min-width: 20% !important; }
+    .mminW10 { min-width: 10% !important; }
+    .mminW5 { min-width: 5% !important; }
+    .mminWa { min-width: auto !important; }
+
     .mtc { text-align: center !important; }
     .mtl { text-align: left !important; }
     .mtr { text-align: right !important; }

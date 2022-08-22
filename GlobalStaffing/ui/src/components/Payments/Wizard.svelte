@@ -41,7 +41,9 @@
 		hideSubTitle={!$device.desktop}
 		allowFootSlot
 		mobileBarTitle={$PaymentsInterface.ui.wizardTitle}
+		mobileSubBarTitle={$PaymentsInterface.ui.wizardSubtitle}
 		mobileBarBack={$PaymentsInterface.ui.wizardStep > 1}
+		mobileNavBarTitleSwap={$PaymentsInterface.ui.wizardStep > 1}
 		on:back={() => payments.navigate(false)}
 		footClass="p-r"
 		on:submit={() => payments.navigate()}

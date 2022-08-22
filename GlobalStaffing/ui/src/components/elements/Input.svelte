@@ -940,6 +940,12 @@
    MOBILE ONLY
    ========================================================================== */
 	@media (max-width: 767px) {
+		:global(input.form-control.xxl) {
+			font-size: 25px;
+		}
+		:global(input.form-control.xxl::placeholder) {
+			font-size: 22px;
+		}
 		.bbInput_ac {
 			bottom: auto !important;
 			top: 100% !important;
