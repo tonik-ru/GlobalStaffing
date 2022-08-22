@@ -363,7 +363,7 @@
 												{/if}
 												{#if $menus['Pay Bills']}
 													<div class="d-flex ms-auto align-items-center justify-content-center gap-1">
-														<span data-tip="Edit Profile" class="c-p lh-1" on:click|preventDefault|stopPropagation={() => payments.wizardEditProfile(profile)}>
+														<span data-tip="Edit Profile" class="c-p lh-1" on:click|preventDefault|stopPropagation={() => payments.wizardEditProfile(profile.id)}>
 															<SvgIcon icon="pencil-square-o" size={18} />
 														</span>
 														<span data-tip="Remove Profile" class="c-p lh-1" on:click|preventDefault|stopPropagation={() => payments.wizardRemoveProfile(profile)}>

@@ -121,6 +121,14 @@
 					{$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinCurrency.network}
 				</td>
 			</tr> -->
+			{#if $PaymentsInterface.profile.data.type == 5}
+				<tr>
+					<td>Wire Note:</td>
+					<td class="text-end">
+						<Input componentClass="line text-end" placeholder="Add your note..." size="sm" bind:value={$PaymentsInterface.transactionInput.wireNote} />
+					</td>
+				</tr>
+			{/if}
 			<tr>
 				<td>Transfer Speed:</td>
 				<td class="text-end">

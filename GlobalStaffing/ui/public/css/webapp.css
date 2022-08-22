@@ -60,6 +60,7 @@ a.bbLink:hover, span.bbLink:hover {text-decoration: underline;}
 .opacity1 { opacity: 1; }
 
 .overflow-h { overflow: hidden; }
+.overflow-x-a { overflow-x: auto; }
 .overflow-x-h { overflow-x: hidden; }
 .overflow-a { overflow: auto; }
 .overflow-y-a { overflow: visible; overflow-y: auto; }

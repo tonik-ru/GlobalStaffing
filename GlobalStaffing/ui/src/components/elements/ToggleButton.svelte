@@ -433,7 +433,9 @@
 		{#if label}
 			<Label text={label} {tip} />
 		{/if}
-		<div class="bbTB_w d-flex flex-{ticket ? 'column gap-2' : 'row gap-1'}  ns {size} {nav ? 'nav' : ''} {nav ? 'br-100' : ''} {ticket ? 'ticket' : ''} {componentClass}" {...$$restProps}>
+		<div
+			class="bbTB_w overflow-y-h overflow-x-a d-flex flex-{ticket ? 'column gap-2' : 'row gap-1'}  ns {size} {nav ? 'nav' : ''} {nav ? 'br-100' : ''} {ticket ? 'ticket' : ''} {componentClass}"
+			{...$$restProps}>
 			{#each items as item, i}
 				{#if !maxShowItems || showingAllItems || (ticket && maxShowItems && i < maxShowItems)}
 					{#if item[itemValueKey] !== undefined}

@@ -889,6 +889,13 @@
 		color: var(--text-muted-light);
 	}
 
+	:global(input.form-control.line) {
+		border: none !important;
+		border-bottom: 1px solid var(--border-color) !important;
+		border-radius: 0 !important;
+		padding: 1px;
+	}
+
 	/* autocomplete feature */
 	.bbInput.isAC {
 		position: relative;
