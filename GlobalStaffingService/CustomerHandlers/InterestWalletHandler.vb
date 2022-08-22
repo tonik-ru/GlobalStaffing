@@ -1146,6 +1146,8 @@ Public Class InterestWalletHandler
                 Dim mtx = txList?.FirstOrDefault(Function(x) x.id = T.marketTxID)
                 If mtx?.status = CoinChangeApi.Model.eTransactionStatus.SUCCESS Then
                     Dim txID = If(mtx.txhash, T.marketTxID)
+                    Dim d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(txID, coin).ConfigureAwait(False)
+                    Dim bAmount As Decimal = CDec(d.amount) / CDec(Math.Pow(10, coin.Decimals))
                     pList.Add(New SqlParameter("@id", T.id))
                     pList.Add(New SqlParameter("@customerID", CustomerID))
                     'pList.Add(New SqlParameter("@appID", A.ID))
@@ -1154,8 +1156,8 @@ Public Class InterestWalletHandler
                     pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
                     pList.Add(New SqlParameter("@confirmDate", Now))
                     pList.Add(New SqlParameter("@txID", txID))
-                    pList.Add(New SqlParameter("@withdrawAmount", mtx.amount))
-                    pList.Add(New SqlParameter("@withdrawAmountFiat", Decimal.Round(Await CoinRates.ConvertAmountAsync(T.coinCode, FiatCode, mtx.amount).ConfigureAwait(False), 4)))
+                    pList.Add(New SqlParameter("@withdrawAmount", bAmount))
+                    pList.Add(New SqlParameter("@withdrawAmountFiat", Decimal.Round(Await CoinRates.ConvertAmountAsync(T.coinCode, FiatCode, bAmount).ConfigureAwait(False), 4)))
                     'pList.Add(New SqlParameter("@withdrawFeeAmount", mtx.TotalFees))
                     'pList.Add(New SqlParameter("@withdrawFeeAmountFiat", CoinRates.ConvertAmountAsync(T.coinCode, FiatCode, mtx.TotalFees)))
 
