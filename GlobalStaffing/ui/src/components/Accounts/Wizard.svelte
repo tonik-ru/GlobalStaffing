@@ -122,7 +122,7 @@
 				</div> -->
 				<div class="col-12">
 					<ToggleButton
-						label="Coins"
+						label="Coins *"
 						multiple
 						coins
 						required
