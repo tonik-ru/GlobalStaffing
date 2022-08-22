@@ -50,6 +50,7 @@
     <Content Include="public\content\icons\app\wallet2.svg" />
     <Content Include="public\content\icons\arrow-full-left.svg" />
     <Content Include="public\content\icons\asana.svg" />
+    <Content Include="public\content\icons\calendar.svg" />
     <Content Include="public\content\icons\credit.svg" />
     <Content Include="public\content\icons\crypto\trx.svg" />
     <Content Include="public\content\icons\crypto\usd.svg" />
