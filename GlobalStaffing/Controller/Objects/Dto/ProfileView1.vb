@@ -34,7 +34,11 @@
         ElseIf toAddress.StartsWith("DebitCard:") Then
             segment = eSegment.DebitCard
         ElseIf Common.ConvertInteger(R("incomingTransfer")) = 0 AndAlso incomingWallet = "" AndAlso withdrawExchangeID = 0 Then
-            segment = eSegment.Vendor
+            If type = eDestinationProfileType.Withdraw Then
+                segment = eSegment.Wire 'default to wire if app is missing
+            Else
+                segment = eSegment.Vendor
+            End If
         ElseIf (Common.ConvertInteger(R("incomingTransfer")) <> 0 OrElse incomingWallet <> "") AndAlso withdrawExchangeID = 0 Then
             segment = eSegment.Income
         ElseIf withdrawExchangeID = 7 OrElse (withdrawBankID <> "" AndAlso (withdrawExchangeID = 1 OrElse withdrawExchangeID = 2 OrElse withdrawExchangeID = 3 OrElse withdrawExchangeID = 4)) Then
