@@ -1,28 +1,28 @@
 export class Regex {
 	static Email(message = false) {
 		let r;
+		r = /^(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/g;
 		if (message) {
 			r = 'Entered text is not an email.';
 		}
-		r = /^(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/g;
 		return r;
 	}
 	static Password(message = false) {
 		let r;
+		r = /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{8,}$/g;
+		//must contain at least eight characters, at least one number and both lower and uppercase letters and special characters
 		if (message) {
 			r = 'Must contain at least eight characters, at least one number, both lower and uppercase letters and special character.';
 		}
-		r = /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{8,}$/g;
-		//must contain at least eight characters, at least one number and both lower and uppercase letters and special characters
 		return r;
 	}
 	static Pin(message = false) {
 		let r;
+		r = /^[0-9]{4,6}$/;
+		//must contain at least 4 characters and only numbers
 		if (message) {
 			r = 'Must contain at least 4 numbers.';
 		}
-		r = /^[0-9]{4,6}$/;
-		//must contain at least 4 characters and only numbers
 		return r;
 	}
 	static Space() {

@@ -350,22 +350,36 @@
 
 	let fixTmr;
 	let time = 50;
-	let errorOnBlur = undefined;
-	if (required && (required != 'silent' || rejectPattern)) {
-		errorOnBlur = () => {
-			if (type == 'data' || (ref != null && ref.getAttribute('aria-current') == 'date')) {
-				time = 300;
-			}
-			clearTimeout(fixTmr);
-			fixTmr = setTimeout(() => {
-				errorHandler();
+	// let errorOnBlur = undefined;
+	// if (required && (required != 'silent' || rejectPattern)) {
+	// 	errorOnBlur = () => {
+	// 		if (type == 'data' || (ref != null && ref.getAttribute('aria-current') == 'date')) {
+	// 			time = 300;
+	// 		}
+	// 		clearTimeout(fixTmr);
+	// 		fixTmr = setTimeout(() => {
+	// 			errorHandler();
 
-				if (rejectPattern && rejectPatternMatch) {
-					handleRejectPatternError();
-				}
-			}, time);
-		};
-	}
+	// 			if (rejectPattern && rejectPatternMatch) {
+	// 				handleRejectPatternError();
+	// 			}
+	// 		}, time);
+	// 	};
+	// }
+
+	const errorOnBlur = () => {
+		if (type == 'data' || (ref != null && ref.getAttribute('aria-current') == 'date')) {
+			time = 300;
+		}
+		clearTimeout(fixTmr);
+		fixTmr = setTimeout(() => {
+			errorHandler();
+
+			if (rejectPattern && rejectPatternMatch) {
+				handleRejectPatternError();
+			}
+		}, time);
+	};
 
 	const handleRejectPatternError = () => {
 		dispatch('rejectPattern');
