@@ -104,7 +104,6 @@ Public Class IncomingTransactionHandler
 
     Private Async Function ProcessBlockchain(networkSelector As Func(Of CryptoCoin, Boolean), lastBlock As ULong, skipLastBlocksCount As Integer, repeatLastBlocksCount As Integer) As Task
         Dim network As String = Nothing
-        Dim sw = Stopwatch.StartNew()
         Try
             Dim sameBlockchainCoins = Coins.Where(Function(x) networkSelector(x)).ToList()
             If Not sameBlockchainCoins.Any() Then Return
@@ -118,9 +117,6 @@ Public Class IncomingTransactionHandler
             Logger.Info("IncomingTransactionHandler.RunAsync - customer ID:" & CustomerID, $"MintTransaction not found: {ex.TxId}")
         Catch ex As Exception
             Logger.Log($"IncomingTransactionHandler.RunAsync - customer ID {CustomerID}, Network: {network}", ex)
-        Finally
-            sw.Stop()
-            Logger.Info($"IncomingTransactionHandler.RunAsync - customer ID {CustomerID}, Network: {network}", $"CompleteIn: {sw.ElapsedMilliseconds} ms")
         End Try
     End Function
 

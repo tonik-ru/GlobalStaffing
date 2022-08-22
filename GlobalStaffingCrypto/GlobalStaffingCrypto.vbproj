@@ -233,6 +233,7 @@
     <Compile Include="BlockchainAccess\Tron\TronTxLoader.vb" />
     <Compile Include="BlockchainAccess\Wyre\Model\WalletInfo.vb" />
     <Compile Include="BlockchainAccess\Wyre\WyreAccessor.vb" />
+    <Compile Include="BlockchainAccess\Wyre\WyreTxLoader.vb" />
     <Compile Include="Connected Services\ExchangeService\Reference.vb">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
@@ -279,6 +280,7 @@
     <Compile Include="TransactionX.vb" />
     <Compile Include="TransferEvent.vb" />
     <Compile Include="BankSettings.vb" />
+    <Compile Include="Utils\TimeHelper.vb" />
     <Compile Include="WalletAccount.vb" />
   </ItemGroup>
   <ItemGroup>
