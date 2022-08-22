@@ -2,6 +2,7 @@
 	import { onDestroy, onMount } from 'svelte';
 	import { SvgIcon, Modal, ToggleButton, Input, Dropdown, SectionReveal, Steps, Step, Tip, Button, ToggleSwitch, Label, Toggle } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
+	import { isSafe } from '../../services/utilities/general';
 
 	export let PaymentsInterface: any = [];
 	export let payments: any = [];
@@ -121,7 +122,7 @@
 					{$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinCurrency.network}
 				</td>
 			</tr> -->
-			{#if $PaymentsInterface.profile.data.type == 5}
+			{#if isSafe(() => $PaymentsInterface.profile.data.type) && $PaymentsInterface.profile.data.type == 5}
 				<tr>
 					<td>Wire Note:</td>
 					<td class="text-end">
