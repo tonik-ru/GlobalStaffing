@@ -86,7 +86,7 @@
 						bind:fullNumber={NewRecipient.phone} />
 				</div>
 				<div class="col-12">
-					<Input label="Tax-ID" bind:value={NewRecipient.ein} />
+					<Input label="Tax-ID" type="email" bind:value={NewRecipient.ein} />
 				</div>
 
 				<div class="col-12">

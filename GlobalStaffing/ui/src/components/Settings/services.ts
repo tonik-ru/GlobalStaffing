@@ -3,7 +3,7 @@ import clone from 'just-clone';
 import fetch from '../../services/utilities/fetch';
 import { UpdateStore } from '../../services/utilities/stores';
 import { Fullpageloader } from '../../services/loaders';
-import { switchUser } from '../Login/services';
+import { switchUser, userLogoff } from '../Login/services';
 import { ModalCreate } from '../modals/modalHandler';
 import { RecurringModals } from '../modals/recurringModals';
 import { getSessionSettings } from '../../main-shared';
@@ -644,7 +644,7 @@ export class UserSettings {
 				_SettingsInterface.states.authenticate = false;
 				_SettingsInterface.modal = clone(SettingsMethods.modal);
 				// INVALIDATE login, so relogin will ask for Secret Questions again
-				switchUser();
+				userLogoff(false,true,true);
 			}
 			_updateStore(_SettingsInterface);
 		}

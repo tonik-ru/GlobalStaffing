@@ -95,6 +95,15 @@
 					<SvgIcon icon="/nopack/multicolor/mc-wallet" className="mb-3" size="sm" />
 					<span class="t-6 fs90">Dashboard</span>
 				</div>
+				{#if menus['Transaction']}
+					<div
+						in:fly={{ y: 15, delay: 100, duration: 200, easing: quadInOut }}
+						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center msn"
+						on:click={() => location.replace(menus['Transaction'].toLowerCase())}>
+						<SvgIcon icon="/nopack/multicolor/mc-recurringdeposit" className="mb-3" size="sm" />
+						<span class="t-6 fs90">Activity</span>
+					</div>
+				{/if}
 				<div
 					in:fly={{ y: 15, delay: 120, duration: 200, easing: quadInOut }}
 					class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center msn"

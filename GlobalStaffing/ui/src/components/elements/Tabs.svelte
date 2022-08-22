@@ -54,7 +54,7 @@
 		side: boolean = false,
 		full: boolean = true,
 		preselect: boolean = true,
-		mobileTabStyle: string = 'normal', // styles are normal and accordion
+		mobileTabStyle: string = 'normal', // accordion, nav, normal
 		activeComponent = null,
 		group: string = '',
 		url: string = '',
@@ -62,32 +62,37 @@
 
 	let dispatch = createEventDispatcher();
 	let history = [];
+	let ref;
 
 	function handleActiveTab(tab) {
 		activeComponent = null;
+		if (tab.url) {
+			window.location.href = tab.url;
+			return;
+		}
 		if (tab.name) {
 			activeComponent = tab.name;
 		}
-		if (tab.url) {
-			// && mobileTabStyle != 'accordion'
-			// redirecting to the url
-			window.location.href = tab.url;
-		} else {
-			history.push(tab);
-			dispatch('select');
-		}
+		history.push(tab);
+		dispatch('select');
+		navBGSet(tab);
 	}
 
 	const toggleAccordionActive = (tab) => {
-		if (tab.url) return;
-		if (activeComponent == tab.name) {
-			activeComponent = ''; // toggling for accordion style
+		if (tab.url) {
+			window.open(tab.url, '_self');
 		} else {
-			activeComponent = tab.name;
+			if (activeComponent == tab.name) {
+				activeComponent = ''; // toggling for accordion style
+			} else {
+				activeComponent = tab.name;
+			}
+			dispatch('select');
+			navBGSet(tab);
 		}
-		dispatch('select');
 	};
 
+	let isMounted = false;
 	onMount(async () => {
 		if (preselect && !activeComponent) {
 			let tabsWithComponents = tabs.filter((i) => i.name);
@@ -95,16 +100,45 @@
 				activeComponent = tabsWithComponents[0].name;
 			}
 		}
+		isMounted = true;
+		if (preselect) {
+			navBGSet(activeComponent);
+		}
 	});
 
 	onDestroy(() => {
 		activeComponent = null;
 	});
+
+	let showNavSelected = true;
+	const navBGSet = (tab) => {
+		if (!tab) {
+			showNavSelected = false;
+			return;
+		}
+		setTimeout(() => {
+			if (!ref) return;
+			showNavSelected = true;
+			let navBG = ref.querySelector('.nav_active_bg');
+			let tab_active = ref.querySelector('.bbTab.active');
+			if (navBG && tab_active) {
+				let ta_w = tab_active.offsetWidth;
+				let ta_h = tab_active.offsetHeight;
+				let ta_pos_t = tab_active.offsetTop;
+				let ta_pos_l = tab_active.offsetLeft;
+
+				navBG.style.width = ta_w + 'px';
+				navBG.style.height = ta_h + 'px';
+				navBG.style.top = ta_pos_t + 'px';
+				navBG.style.left = ta_pos_l + 'px';
+			}
+		}, 50);
+	};
 </script>
 
 <!-- For Desktop Only -->
 <Device type="desktop">
-	<div class="bbTabs w100 ns {className}" class:side class:sub class:full>
+	<div bind:this={ref} class="bbTabs d-flex flex-row w100 ns {className}" class:side class:sub class:full>
 		{#if tabs.length}
 			{#each tabs as tab}
 				{#if tab}
@@ -112,16 +146,15 @@
 						<span class="bbTab_gn fs90 t-6 db mb-2">{tab.group}</span>
 					{:else if tab.visibility == undefined || tab.visibility == true}
 						<!-- <div class="bbTabs"> -->
-						<a
-							class="bbTab {!tab.url && activeComponent == tab.name ? 'active' : ''} {side ? 'h-primary' : ''}"
+						<span
+							class="bbTab c-p p-r fs110 lh-1 {!tab.url && activeComponent == tab.name && activeComponent ? 'active' : ''} {side ? 'h-primary' : ''}"
 							on:click|preventDefault={() => handleActiveTab(tab)}
-							class:disabled={tab.disabled}
-							href={side && tab.url ? tab.url : 'javascript:void(0)'}>
+							class:disabled={tab.disabled}>
 							{#if side && tab.icon}
 								<SvgIcon icon={tab.icon} className="svg-20 me-1" />
 							{/if}
 							{tab.title}
-						</a>
+						</span>
 						<!-- </div> -->
 					{/if}
 				{/if}
@@ -133,22 +166,22 @@
 <!-- For Tablet and Mobile -->
 <Device type="tablet,mobile">
 	{#if mobileTabStyle == 'accordion'}
-		<div class="bbTabComponent ns w100 sub {className}" class:full>
+		<div bind:this={ref} class="bbTabComponent ns w100 sub {className}" class:full>
 			{#if tabs.length}
 				{#each tabs as tab}
 					{#if tab}
 						{#if tab.group && side}
 							<span class="bbTab_gn fs90 t-6 db mb-2">{tab.group}</span>
 						{:else if tab.visibility == undefined || tab.visibility == true}
-							<div class="bbTabBox {!tab.url && activeComponent == tab.name ? 'active' : ''}">
-								<a class="bbTabMobTitle msn" on:click|preventDefault={() => toggleAccordionActive(tab)} href={tab.url ? tab.url : '#'}>
+							<div class="bbTabBox d-flex flex-column w100 maxW100 {!tab.url && activeComponent == tab.name && activeComponent ? 'active' : ''}">
+								<span class="bbTabMobTitle p-3 bg-white t-6 msn" on:click|preventDefault={() => toggleAccordionActive(tab)}>
 									{#if tab.icon}
 										<SvgIcon icon={tab.icon} className="svg-20" />
 									{/if}
 									{tab.title}
-								</a>
+								</span>
 
-								<div class="switch_tab_box_inr">
+								<div class="switch_tab_box_inr bg-white mb-3 {!tab.url && activeComponent == tab.name && activeComponent ? 'active d-flex' : 'd-none'}">
 									{#if activeComponent == tab.name}
 										<slot />
 									{/if}
@@ -161,48 +194,53 @@
 		</div>
 	{/if}
 
-	{#if mobileTabStyle == 'normal'}
-		<div class="bbTabs ns wd100 slider {className}" class:sub>
-			{#if tabs.length}
-				{#each tabs as tab}
-					{#if tab}
-						{#if tab.visibility == undefined || tab.visibility == true}
-							<!-- <div class="bbTab_w"> -->
-							<a class="bbTab {!tab.url && activeComponent == tab.name ? 'active' : ''}" on:click|preventDefault={() => handleActiveTab(tab)} href={tab.url ? tab.url : '#'}>
-								{#if tab.icon}
-									<SvgIcon icon={tab.icon} className="svg-20" style="padding-bottom: 1px;" iconAlign={tab.iconAlign ? tab.iconAlign : ''} />
-								{/if}
-								{tab.title}
-							</a>
-							<!-- </div> -->
-						{/if}
+	{#if mobileTabStyle == 'normal' || mobileTabStyle == 'nav'}
+		<div
+			bind:this={ref}
+			class="bbTabs d-flex flex-row ns w100 maxW100 {className}"
+			class:sub
+			class:slider={mobileTabStyle == 'normal'}
+			class:nav={mobileTabStyle == 'nav'}
+			class:br-100={mobileTabStyle == 'nav'}
+			class:mount={!isMounted}>
+			{#each tabs as tab}
+				{#if tab}
+					{#if tab.visibility == undefined || tab.visibility == true}
+						<!-- <div class="bbTab_w"> -->
+						<span
+							class="bbTab p-r fs90 lh-1 px-3 py-3 flex-1 d-flex gap-1 align-items-center justify-content-center {!tab.url && activeComponent == tab.name && activeComponent
+								? 'active'
+								: ''}"
+							on:click|preventDefault={() => handleActiveTab(tab)}>
+							{#if tab.icon}
+								<SvgIcon icon={tab.icon} className="svg-20" style="padding-bottom: 1px;" iconAlign={tab.iconAlign ? tab.iconAlign : ''} />
+							{/if}
+							{tab.title}
+						</span>
+						<!-- </div> -->
 					{/if}
-				{/each}
+				{/if}
+			{/each}
+			{#if mobileTabStyle == 'nav'}
+				<span class="nav_active_bg msn" class:opacity-0={!isMounted || !showNavSelected} />
 			{/if}
 		</div>
 	{/if}
 </Device>
 
 <style>
-	.bbTabs {
-		display: flex;
-	}
 	.bbTab_w {
 		display: flex;
 		width: 100%;
 	}
-	.bbTab {
+	.bbTabs:not(.nav) .bbTab {
 		color: var(--text-color) !important;
 		padding: 15px 20px;
-		border-bottom: 3px solid transparent;
-		font-size: 16px;
-		font-weight: 600;
-		line-height: 16px;
 		text-decoration: none !important;
 		font-weight: 600;
 	}
-	.bbTab.active,
-	.bbTab:hover {
+	.bbTab:not(.nav).active,
+	.bbTab:not(.nav):hover {
 		color: var(--bg-primary-text) !important;
 	}
 
@@ -217,13 +255,6 @@
 		position: relative;
 	}
 
-	.bbTabs:not(.side) .bbTab {
-		padding: 18px 20px;
-		text-align: center;
-		border: none !important;
-		position: relative;
-	}
-
 	.bbTabs:not(.side) .bbTab.active,
 	.bbTabs:not(.side) .bbTab:hover,
 	.bbTabs.sub .bbTab.active,
@@ -231,9 +262,8 @@
 		color: var(--text-color) !important;
 	}
 
-	.bbTabs:not(.side) .bbTab:after,
-	.bbTabs.sub .bbTab:after,
-	.bbTabs:not(.full):not(.side):after {
+	.bbTabs:not(.side):not(.nav) .bbTab:after,
+	.bbTabs.sub:not(.nav) .bbTab:after {
 		content: '';
 		width: 100%;
 		height: 1px;
@@ -244,15 +274,9 @@
 		display: block;
 		position: absolute;
 	}
-	.bbTabs:not(.side) .bbTab:hover:after,
-	.bbTabs.sub .bbTab:hover:after {
-		height: 3px;
-		background: var(--bg-primary);
-		bottom: -1px;
-		z-index: 3;
-	}
-	.bbTabs:not(.side) .bbTab.active:after,
-	.bbTabs.sub .bbTab.active:after {
+
+	.bbTabs:not(.side):not(.nav) .bbTab.active:after,
+	.bbTabs.sub:not(.nav) .bbTab.active:after {
 		height: 3px;
 		background: var(--bg-primary);
 		bottom: -1px;
@@ -266,28 +290,20 @@
 	}
 
 	.slider {
-		display: flex;
-		white-space: nowrap;
-		overflow-y: auto;
-	}
-	.slider::-webkit-scrollbar {
-		display: none;
+		overflow-x: auto;
+		overflow-y: hidden;
 	}
 
-	.slider > a {
-		border-bottom: 3px solid transparent;
+	.slider > span:not(.bbTab_gn) {
+		flex-basis: 1;
+		flex-shrink: 0;
 		color: #515b6c !important;
-		clear: none;
-		display: block;
-		float: left;
 		font-size: 14px;
 		font-weight: 600;
-		line-height: 16px;
-		padding: 15px 15px;
 		text-decoration: none !important;
 	}
 
-	.slider > a.active {
+	.slider > span:not(.bbTab_gn).active {
 		border-color: var(--bg-primary);
 	}
 
@@ -301,7 +317,7 @@
 		padding-right: 25px;
 		display: table !important;
 	}
-	.bbTabs.side > a {
+	.bbTabs.side > span:not(.bbTab_gn) {
 		display: block;
 		position: relative;
 		width: 100%;
@@ -315,7 +331,7 @@
 		margin-bottom: 10px;
 		box-shadow: 0px 3px 7px -3px rgb(8 21 64 / 12%);
 	}
-	.bbTabs.side > a.active:after {
+	.bbTabs.side > span:not(.bbTab_gn).active:after {
 		left: 100%;
 		top: 50%;
 		border: solid transparent;
@@ -328,7 +344,7 @@
 		border-width: 8px;
 		margin-top: -8px;
 	}
-	.bbTabs.side > a.active:after {
+	.bbTabs.side > span:not(.bbTab_gn).active:after {
 		left: 100%;
 		top: 50%;
 		border: solid transparent;
@@ -342,7 +358,7 @@
 		margin-top: -8px;
 	}
 
-	.bbTabs.side > a.active:after {
+	.bbTabs.side > span:not(.bbTab_gn).active:after {
 		border-left-color: var(--bg-primary);
 	}
 
@@ -351,13 +367,10 @@
 	}
 
 	/* ACCORDION style */
-	:global(.bbTabComponent .switch_tabs) {
+	/*:global(.bbTabComponent .switch_tabs) {
 		display: none;
-	}
-	.bbTabComponent.sub .bbTabBox {
-		display: table;
-		width: 100%;
-	}
+	}*/
+
 	.bbTabComponent.side {
 		width: 100%;
 		padding: 0;
@@ -367,23 +380,20 @@
 		display: none;
 	}
 	.bbTabBox.active {
-		display: block;
+		display: flex;
 	}
 
 	.bbTabBox.active > .bbTabMobTitle.bbTabMobTitle:after {
 		transform: rotate(180deg);
 		-webkit-transform: rotate(180deg);
 	}
-	.switch_tab_box_inr {
-		display: none;
+
+	:global(.switch_tab_box_inr > div) {
+		max-width: 100%;
 	}
+
 	.bbTabBox.active > .switch_tab_box_inr {
-		display: table;
-		width: 100%;
 		border: 1px solid var(--border-color);
-		padding: 30px 15px;
-		background: var(--bg-white);
-		margin-bottom: 15px;
 	}
 	.bbTabBox.active > .bbTabMobTitle {
 		color: var(--link-color) !important;
@@ -397,11 +407,8 @@
 		color: var(--text-color) !important;
 		display: block;
 		clear: both;
-		padding: 15px;
 		font-size: 15px;
 		line-height: 16px;
-		font-weight: 600;
-		background: var(--bg-white);
 		border: 1px solid var(--border-color);
 		border-radius: 5px;
 		box-shadow: 0 7px 24px -12px rgba(40, 77, 165, 0.3);
@@ -423,5 +430,87 @@
 		-webkit-transform: none;
 		transition: all 0.3s ease;
 		-webkit-transition: all 0.3s ease;
+	}
+
+	/* ==========================================================================
+   DESKTOP ONLY
+   ========================================================================== */
+	@media (min-width: 992px) {
+		.bbTabs:not(.full):not(.side):not(.nav):after {
+			content: '';
+			width: 100%;
+			height: 1px;
+			background: var(--border-color-light);
+			bottom: 0px;
+			left: 0;
+			z-index: 2;
+			display: block;
+			position: absolute;
+		}
+		.bbTabs:not(.side) .bbTab {
+			padding: 18px 20px;
+			text-align: center;
+			border: none !important;
+			position: relative;
+		}
+
+		.bbTabs:not(.side) .bbTab:hover:after,
+		.bbTabs.sub .bbTab:hover:after {
+			height: 3px;
+			background: var(--bg-primary);
+			bottom: -1px;
+			z-index: 3;
+		}
+	}
+
+	/* ==========================================================================
+   MOBILE ONLY
+   ========================================================================== */
+	@media (max-width: 767px) {
+		/* NAV MODE */
+		.bbTabs.nav {
+			position: relative;
+			background: var(--bg-default);
+			padding: 4px;
+		}
+
+		.bbTabs.nav .bbTab {
+			height: 44px;
+			padding: 6px 12px;
+			font-size: 13px;
+			font-weight: 600;
+			overflow: hidden;
+			background: transparent !important;
+			color: var(--text-muted);
+			border-color: transparent;
+			z-index: 2;
+			white-space: nowrap;
+		}
+		.bbTabs.nav .bbTab.active {
+			color: var(--text-color);
+		}
+		:global(.bbTabs.nav .bbTab svg) {
+			transition: all 0.15s ease;
+		}
+		:global(.bbTabs.nav .bbTab.active svg) {
+			fill: var(--bg-primary);
+		}
+
+		.mount .nav_active_bg {
+			transition: none !important;
+		}
+		.nav_active_bg {
+			background: var(--bg-white);
+			box-shadow: var(--shadow-menu);
+			display: block;
+			width: 100px;
+			height: 0;
+			border-radius: 25px;
+			position: absolute;
+			top: 0;
+			left: 0;
+			z-index: 1;
+			transition: left 0.2s ease, width 0.15s ease;
+		}
 	}
 </style>

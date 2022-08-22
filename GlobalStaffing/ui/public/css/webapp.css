@@ -2137,7 +2137,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .mpr { position: relative; }
     .mpf { position: fixed; }
 
-    .form-control, .form-select { height: 40px; padding: 0.5rem 0.75rem; font-size: 0.9rem; }
+    .form-control, .form-select { height: 45px; padding: 0.5rem 0.75rem; font-size: 0.9rem; }
     .form-control.small-text, .form-select.small-text { height: 36px; }
 
     .btn { min-height: 40px; line-height: 1.88; }
@@ -2645,9 +2645,6 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
 .mps-5{
     padding-left:3rem!important
 }
- 
-.scheduleBoxWrp { margin-top: 80px; }
-
 
 }
 /* ==========================================================================
