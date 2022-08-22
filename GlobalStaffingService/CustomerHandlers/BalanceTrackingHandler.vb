@@ -99,7 +99,8 @@ Public Class BalanceTrackingHandler
         pList.Add(New SqlParameter("@u", 0))
         pList.Add(New SqlParameter("@c", A.bankName))
         DT = Await DB.ExecuteTextDTAsync(CN, "SELECT * FROM ftAvailableBalanace (@cid,@a,@u,@c)", pList.ToArray, False).ConfigureAwait(False)
-        Dim dbAmount As Decimal = GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("amountCoin")) + GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("amountCoinPending"))
+        Dim dbAmount As Decimal = GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("amountCoin"))
+        Dim dbPending As Decimal = GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("amountCoinPending"))
 
         Dim address As String = A.bankID
         Dim coinCode As String = A.bankName
@@ -131,8 +132,8 @@ Public Class BalanceTrackingHandler
             pList.Add(New SqlParameter("@appID", A.ID))
             If W IsNot Nothing Then pList.Add(New SqlParameter("@accountID", W.ID))
             pList.Add(New SqlParameter("@blockchainBalance", bcAmount))
-            pList.Add(New SqlParameter("@dbBalance", DT.Rows(0)("amountCoin")))
-            pList.Add(New SqlParameter("@dbPending", DT.Rows(0)("amountCoinPending")))
+            pList.Add(New SqlParameter("@dbBalance", dbAmount))
+            pList.Add(New SqlParameter("@dbPending", dbPending))
             pList.Add(New SqlParameter("@lastTxID", lastTxID))
             pList.Add(New SqlParameter("@lastBlockNumber", CLng(lastBlockNumber)))
             Dim dtSave As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBalanceTracking", pList.ToArray()).ConfigureAwait(False)
