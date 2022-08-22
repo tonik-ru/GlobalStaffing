@@ -108,10 +108,23 @@ Namespace Biz.Services
         Public Sub ResetCache()
             Dim poolKey = $"WyreWalletsLoaded"
             cache.Remove(poolKey)
+            cache.Remove("WyreIdsByAddress")
         End Sub
 
         Public Function GetAll() As Task(Of List(Of CustomerCryptoWalletInfo))
             Return LoadItems()
+        End Function
+
+        Public Async Function GetAllSrnsByAddress() As Task(Of Dictionary(Of String, String)) Implements IWyreWalletService.GetAllSrnsByAddress
+            Return Await cache.GetOrAddWithPollingAsync("WyreIdsByAddress", Function() GetAllSrnsByAddressImp(), 1440).ConfigureAwait(False)
+        End Function
+
+        Private Async Function GetAllSrnsByAddressImp() As Task(Of Dictionary(Of String, String))
+            Dim allWallets = Await LoadItems().ConfigureAwait(False)
+            Dim byAddress = allWallets.Where(Function(x) x.WalletData IsNot Nothing AndAlso Not String.IsNullOrEmpty(x.Network)) _
+                .GroupBy(Function(x) x.Address.ToLower()) _
+                .ToDictionary(Function(x) x.Key, Function(x) x.First().WalletData.Srn)
+            Return byAddress
         End Function
     End Class
 End Namespace
