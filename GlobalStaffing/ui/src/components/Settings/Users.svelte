@@ -96,7 +96,7 @@
 
 					<div class="g-c action">
 						{#if $SettingsInterface.states.inlineEditUser && user.id == $SettingsInterface.states.inlineEditUser.id}
-							<div class="d-flex flex-row">
+							<div class="d-flex flex-row gap-2">
 								<Button size="sm" text="Save" onClick={() => userSettings.saveUser('EditUserModal', user)} />
 								<Button size="sm" iconSize="xxxxs" kind="default" icon="close" iconOnly onClick={() => resettingEditState()} />
 							</div>
