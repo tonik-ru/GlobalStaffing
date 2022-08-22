@@ -280,6 +280,11 @@ Namespace BlockchainAccess
             If Not _recommendedFeeRate.ContainsKey(feeRateKey) Then
                 feeRateKey = $"averageTRX"
             End If
+            Dim rate As Decimal = 0
+            If Not _recommendedFeeRate.TryGetValue(feeRateKey, rate) Then
+                Dim allRatesStr = String.Join(", ", _recommendedFeeRate.Keys)
+                Throw New ApplicationException($"FeeRate: '{feeRateKey}' not found. Available rates: {allRatesStr}")
+            End If
             Return _recommendedFeeRate(feeRateKey)
         End Function
 
