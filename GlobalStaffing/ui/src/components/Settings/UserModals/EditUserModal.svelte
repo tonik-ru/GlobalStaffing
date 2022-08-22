@@ -83,7 +83,7 @@
 		</div>
 		<div class="row mb-4">
 			<div class="col-4">
-				<Label text="Allow Invoices:" className="align-middle" />
+				<Label text="Allow Transactions:" className="align-middle" />
 			</div>
 			<div class="col-8">
 				<ToggleSwitch bind:checked={$SettingsInterface.data.userData.allowInvoices} />
