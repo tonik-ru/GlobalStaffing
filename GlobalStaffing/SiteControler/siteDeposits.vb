@@ -146,7 +146,7 @@ Public Class siteDeposits
     Public Shared Function WyreDepositList(Request As HttpRequestMessage) As HttpResponseMessage
         Dim html As New StringBuilder
 
-        Dim rows = SessionBasket.Apps.Select("exchangeID = " & eExchangeType.SendWyre)
+        Dim rows = SessionBasket.Apps.Select("exchangeID = " & eExchangeType.SendWyre & " and name <> 'Generic Wire'")
         If rows.Count > 0 Then
             Dim vault As New VaultClient.DataManager(Nothing) With {
                         .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),

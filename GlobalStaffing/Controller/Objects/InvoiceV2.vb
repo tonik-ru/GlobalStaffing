@@ -17,6 +17,7 @@ Public Class InvoiceV2
 
     Public Property totalValue As Decimal
     Public Property totalPaid As Decimal
+    Public Property totalSent As Decimal
     Public Property recipient As Address.AddressView1
     Public Property toCustomer As Address.AddressView1
     Public Property toCustonmerCoinCode As String
@@ -109,13 +110,14 @@ Public Class InvoiceV2
 
         isOwner = ActiveCustomer IsNot Nothing AndAlso ActiveCustomer?.ID = toCustomerID
 
-        totalPaid = R.GetChildRows("Payments").Sum(Function(x) x("amountFiat"))
-        totalValue = R.GetChildRows("Items").Sum(Function(x) Val(x("amountFiat"))) + tax + shipping - discount
-        If exchangeFee > 0 Then
-            totalValue += Math.Floor((exchangeFee / 100D * totalValue) * 100D) / 100D + networkFee
-        Else
-            totalValue += networkFee
-        End If
+        totalSent = Common.ConvertDecimal(R("sentAmountFiat"))
+        totalPaid = Common.ConvertDecimal(R("paidAmountFiat")) ' R.GetChildRows("Payments").Sum(Function(x) x("amountFiat"))
+        totalValue = Common.ConvertDecimal(R("totalFiat")) ' R.GetChildRows("Items").Sum(Function(x) Val(x("amountFiat"))) + tax + shipping - discount
+        'If exchangeFee > 0 Then
+        '    totalValue += Math.Floor((exchangeFee / 100D * totalValue) * 100D) / 100D + networkFee
+        'Else
+        '    totalValue += networkFee
+        'End If
 
         If Val(R("addressID")) > 0 Then
             recipient = New Address.AddressView1(SessionBasket.Addresses(Me.toCustomerID).Select("id=" & R("addressID"))(0))
@@ -139,7 +141,9 @@ Public Class InvoiceV2
         If totalPaid >= totalValue Then
             Me.invoiceStatus = eInvoiceStatus.Paid
         ElseIf totalPaid > 0 Then
-            If Me.expirationDate > Me.createDate AndAlso Me.expirationDate < Today Then
+            If totalSent >= totalValue Then
+                Me.invoiceStatus = eInvoiceStatus.PaidWithLoss
+            ElseIf Me.expirationDate > Me.createDate AndAlso Me.expirationDate < Today Then
                 Me.invoiceStatus = eInvoiceStatus.ExpiredPartialPaid
             Else
                 Me.invoiceStatus = eInvoiceStatus.PartialPaid
@@ -219,5 +223,6 @@ Public Class InvoiceV2
         PartialPaid = 4
         ExpiredPartialPaid = 5
         WaitingPayment = 6
+        PaidWithLoss = 7
     End Enum
 End Class

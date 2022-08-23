@@ -430,7 +430,7 @@ Public Class IncomingTransactionHandler
                             pList.Add(New SqlParameter("@network", T.Coin.Network))
                             pList.Add(New SqlParameter("@fromNetwork", T.Coin.Network))
                             pList.Add(New SqlParameter("@txID", burnTxID))
-                            pList.Add(New SqlParameter("@type", eTransactionType.Transfer))
+                            pList.Add(New SqlParameter("@type", eTransactionType.VendorAutoPay))
                             pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
                             pList.Add(New SqlParameter("@confirmDate", Now))
                             pList.Add(New SqlParameter("@parentTransactionID", newID))
