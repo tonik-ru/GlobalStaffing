@@ -206,7 +206,7 @@ Public Class Form1
         'Await CheckFeesIntermediate().ConfigureAwait(False)
         'Await CheckSendwyre().ConfigureAwait(False)
         'Await CheckTx().ConfigureAwait(False)
-        'Await CheckCoinChange().ConfigureAwait(False)
+        Await CheckCoinChange().ConfigureAwait(False)
     End Sub
 
     Private Async Function CheckCoinChange() As Task

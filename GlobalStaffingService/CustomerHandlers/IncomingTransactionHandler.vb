@@ -282,7 +282,7 @@ Public Class IncomingTransactionHandler
                         If T.From <> "0x0000000000000000000000000000000000000000" Then
                             If T.Coin.isCredit AndAlso T.Coin.creditCustomerID = CustomerID Then
                                 If Await ExecuteBurnSteps(T).ConfigureAwait(False) Then
-                                    Continue For ' Burn executed. ignore this transaction to maintain wallet balance
+                                    ' Burn executed. do not ignore this transaction. add burn transaction to maintain wallet balance
                                 Else
                                     Return 0 ' Waiting burn execution
                                 End If
@@ -397,18 +397,58 @@ Public Class IncomingTransactionHandler
                     'End If
 
                     If oldID = -1 Then
+                        dt = (Await SessionBasket.ProfilesForCustomerAsync(CustomerID)).Tables(0)
+                        Dim rows As DataRow() = dt.Select("incomingTransfer = 1 and locked = 1")
+                        Dim IncomingProfile = New DestinationProfile(rows(0))
+
                         Dim forwardWalletApp = ForwardWalletApps.FirstOrDefault(Function(x) x.bankID.ToLower = T.To.ToLower)
-                        If forwardWalletApp IsNot Nothing Then
+
+                        If T.Coin.isCredit AndAlso T.Coin.creditCustomerID = CustomerID Then
+                            pList.Clear()
+                            pList.Add(New SqlParameter("@customerID", CustomerID))
+                            pList.Add(New SqlParameter("@txID", T.TxID))
+                            pList.Add(New SqlParameter("@opCode", eBBOpCode.Burn))
+                            Dim dtBook = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetBBCoinBook", pList.ToArray).ConfigureAwait(False)
+                            Dim burnTxID As String = ""
+                            If dtBook.Rows.Count > 0 Then
+                                Dim task = CInt(dtBook.Rows(0)("taskID"))
+                                Dim result = Await GlobalStaffingCrypto.Crypto.GetBurnTokensTaskResult(task).ConfigureAwait(False)
+                                burnTxID = result.TxId
+                            End If
+
+                            pList.Clear()
+                            pList.Add(New SqlParameter("@id", -1))
+                            pList.Add(New SqlParameter("@customerID", CustomerID))
+                            pList.Add(New SqlParameter("@fromWallet", T.To))
+                            pList.Add(New SqlParameter("@toWallet", "Burn"))
+                            pList.Add(New SqlParameter("@fromCoinCode", T.Coin.CoinCode))
+                            pList.Add(New SqlParameter("@toCoinCode", T.Coin.CoinCode))
+                            pList.Add(New SqlParameter("@fromAmount", CoinAmount))
+                            pList.Add(New SqlParameter("@toAmount", CoinAmount))
+                            pList.Add(New SqlParameter("@fromAmountFiat", fromAmountFiat))
+                            pList.Add(New SqlParameter("@toAmountFiat", fromAmountFiat))
+                            pList.Add(New SqlParameter("@network", T.Coin.Network))
+                            pList.Add(New SqlParameter("@fromNetwork", T.Coin.Network))
+                            pList.Add(New SqlParameter("@txID", burnTxID))
+                            pList.Add(New SqlParameter("@type", eTransactionType.Transfer))
+                            pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
+                            pList.Add(New SqlParameter("@confirmDate", Now))
+                            pList.Add(New SqlParameter("@parentTransactionID", newID))
+                            pList.Add(New SqlParameter("@destinationProfileID", IncomingProfile.ID))
+                            pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                            pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto))
+                            pList.Add(New SqlParameter("@fromWalletBB", T.To))
+                            pList.Add(New SqlParameter("@toWalletBB", "0x0000000000000000000000000000000000000000"))
+                            Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+
+                        ElseIf forwardWalletApp IsNot Nothing Then
                             Dim toWalletApp = Apps.FirstOrDefault(Function(x) x.groupID = forwardWalletApp.forwardToGroupID)
-                            dt = (Await SessionBasket.ProfilesForCustomerAsync(CustomerID)).Tables(0)
-                            Dim rows As DataRow() = dt.Select("incomingTransfer = 1 and locked = 1")
-                            Dim Profile = New DestinationProfile(rows(0))
 
                             Dim params As New List(Of SqlParameter)
                             params.Add(New SqlParameter("@id", -1))
                             params.Add(New SqlParameter("@customerID", Customer.ID))
                             params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Transfer))
-                            params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
+                            params.Add(New SqlParameter("@destinationProfileID", IncomingProfile.ID))
                             params.Add(New SqlParameter("@parentTransactionID", newID))
                             params.Add(New SqlParameter("@fromWallet", T.To.ToLower))
                             If String.IsNullOrEmpty(forwardWalletApp.bbWallet) = False Then
@@ -580,6 +620,7 @@ Public Class IncomingTransactionHandler
     End Function
 
     Private Async Function ExecuteBurnSteps(T As TransferEvent) As Task(Of Boolean)
+        Dim amount = T.Amount / CDec(Math.Pow(10, T.Coin.Decimals))
         Dim pList As New List(Of SqlParameter)
         pList.Add(New SqlParameter("@customerID", CustomerID))
         pList.Add(New SqlParameter("@txID", T.TxID))
@@ -587,7 +628,6 @@ Public Class IncomingTransactionHandler
         Dim dtBook = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetBBCoinBook", pList.ToArray).ConfigureAwait(False)
         If dtBook.Rows.Count = 0 Then
             ' Burn record not found. Initiate burn
-            Dim amount = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
             Dim taskID = Await GlobalStaffingCrypto.Crypto.BurnCoin(T.Coin, T.To, amount, "CrB-" & T.TxID).ConfigureAwait(False)
             pList.Clear()
             pList.Add(New SqlParameter("@id", -1L))
