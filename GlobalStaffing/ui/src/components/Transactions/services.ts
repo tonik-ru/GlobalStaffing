@@ -213,9 +213,11 @@ export class Transactions {
                         if (findAccount.length > 1) {
                             findAccount = findAccount.filter(i => i.isPaymentAllowed || i.isTransferAllowed);
                         }
-                        _TransactionsInterface.ui.accountID = findAccount[0].id;
-                        _TransactionsInterface.ui.walletAddress = findAccount[0].address;
-                        _TransactionsInterface.ui.accountType = findAccount[0].type;
+                        if (findAccount.length) {
+                            _TransactionsInterface.ui.accountID = findAccount[0].id;
+                            _TransactionsInterface.ui.walletAddress = findAccount[0].address;
+                            _TransactionsInterface.ui.accountType = findAccount[0].type;
+                        }
                     }            
                 } else if (id === "all") {
                     _TransactionsInterface.ui.accountID = "all";
