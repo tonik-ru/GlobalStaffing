@@ -165,7 +165,7 @@
             let cboCoin = x0("#cboCoin");
             if (cboWithdrawApp) {
                 let selType = cboWithdrawApp.options[cboWithdrawApp.selectedIndex].getAttribute("data-coin");
-                if (selType.indexOf(",") > -1) {
+                if (selType && selType.indexOf(",") > -1) {
                     let s = selType.split(",");
                     cboCoin.options.length = 0;
                     for (let i = 0; i < s.length; i++) {
