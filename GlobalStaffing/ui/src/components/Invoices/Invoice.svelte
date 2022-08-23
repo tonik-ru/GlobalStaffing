@@ -73,7 +73,13 @@
 						><span class="muted">Paid Amount:</span> <b>{FormatString.Currency($InvoicesInterface.data.workingData.invoices[0].totalPaid)}</b></span>
 				{/if}
 				<span class="db fr cb wa fs110"
-					><span class="muted">Due Amount:</span>
+					><span class="muted">
+						{#if $InvoicesInterface.data.workingData.invoices[0].invoiceStatus == 7}
+							Loss:
+						{:else}
+							Due Amount:
+						{/if}
+					</span>
 					<b>{FormatString.Currency(Number($InvoicesInterface.data.workingData.invoices[0].totalValue) - $InvoicesInterface.data.workingData.invoices[0].totalPaid)}</b></span>
 			</div>
 		{/if}
