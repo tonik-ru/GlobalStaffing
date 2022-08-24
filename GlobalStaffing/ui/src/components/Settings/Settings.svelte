@@ -28,32 +28,39 @@
 
 	onMount(async () => {
 		await coreSettings.getSettingsData();
-		activeComponent = storage.getCookie('settingsActiveTab') != null ? storage.getCookie('settingsActiveTab') : 'Security';
+		// activeComponent = storage.getCookie('settingsActiveTab') != null ? storage.getCookie('settingsActiveTab') : 'Security';
 
-		let param = _URLParams.getParam('st');
-		if (param) {
-			if (['access', 'verification', 'devices', 'activity', 'approval', 'history', 'details', 'billing', 'quickbooks', 'activity', 'settings', 'feesettings'].includes(param.toLowerCase())) {
-				tab = param;
+		let maintab = _URLParams.getParam('mt'),
+			subtab = _URLParams.getParam('st');
+
+		if (subtab) {
+			if (['access', 'verification', 'devices', 'activity', 'approval', 'history', 'details', 'billing', 'quickbooks', 'activity', 'settings', 'feesettings'].includes(subtab.toLowerCase())) {
+				tab = subtab;
 			} else {
 				tab = 'Access';
 			}
 		} else {
 			tab = 'Access';
 		}
+		if (!maintab) maintab = 'Security';
 
+		activeComponent = maintab;
 		tab_tablet = tab;
 		mounted = true;
 	});
 
-	onDestroy(async () => {
-		storage.deleteCookie('settingsActiveTab');
-	});
+	// onDestroy(async () => {
+	// 	storage.deleteCookie('settingsActiveTab');
+	// });
 
 	const setParam = async () => {
 		if ($device.tablet) tab = tab_tablet;
 
 		_URLParams.deleteAll();
-		_URLParams.set('st', tab);
+		_URLParams.set('mt', activeComponent);
+		if (!['Notifications', 'Users'].includes(activeComponent)) {
+			_URLParams.set('st', tab);
+		}
 		_URLParams.push();
 	};
 
@@ -67,11 +74,11 @@
 		}
 	}
 
-	$: {
-		if (storage.getCookie('settingsActiveTab') != activeComponent && activeComponent != '') {
-			storage.setCookie('settingsActiveTab', activeComponent, 0.5);
-		}
-	}
+	// $: {
+	// 	if (storage.getCookie('settingsActiveTab') != activeComponent && activeComponent != '') {
+	// 		storage.setCookie('settingsActiveTab', activeComponent, 0.5);
+	// 	}
+	// }
 
 	$: $device, adjustTabs();
 </script>
@@ -107,6 +114,7 @@
 						visibility: $accountInformation.isSuperUser,
 					},
 				]}
+				on:select={setParam}
 				bind:activeComponent>
 				<Boundary onError={console.error}>
 					{#if activeComponent == 'Security'}
