@@ -112,7 +112,7 @@
 	}
 
 	const handleFocus = () => {
-		if (picker) picker.show();
+		// if (picker) picker.show();
 	};
 
 	const handleKeyDown = (event) => {
