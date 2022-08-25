@@ -158,7 +158,10 @@ Public Class restAccounts
                     If req.data.status = eStatus.NewAdded Then
                         Dim c = W.Coins.FirstOrDefault(Function(x) x.coinCode.ToUpper = rows(0)("bankName").ToString.ToUpper AndAlso x.network.ToUpper = rows(0)("network").ToString.ToUpper)
                         If c Is Nothing Then
-                            W.Coins.Add(New AccountCoin(SessionBasket.CurrentVisitor.ActiveCustomer.Coin(rows(0)("bankName").ToString.ToUpper, rows(0)("network").ToString.ToUpper)))
+                            Dim c2 = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(rows(0)("bankName").ToString.ToUpper, rows(0)("network").ToString.ToUpper)
+                            If c2 IsNot Nothing Then
+                                W.Coins.Add(New AccountCoin(c2))
+                            End If
                         End If
                     End If
                 End If
@@ -583,7 +586,7 @@ Public Class restAccounts
         ElseIf app.bankID <> "" Then
             params.Add(New SqlParameter("@BankID", app.bankID))
         End If
-        If app.bankName.Trim <> "" Then params.Add(New SqlParameter("@BankName", app.bankName))
+        If app.bankName <> "" AndAlso app.bankName.Trim <> "" Then params.Add(New SqlParameter("@BankName", app.bankName))
         If app.network <> "" Then params.Add(New SqlParameter("@network", app.network))
         If app.wyreUserID <> "" Then params.Add(New SqlParameter("@wyreUserID", app.wyreUserID))
         'If Not String.IsNullOrEmpty(app.reserveWalletNetwork) Then params.Add(New SqlParameter("@reserveWalletNetwork", app.reserveWalletNetwork))
@@ -654,7 +657,7 @@ Public Class restAccounts
             If ex.ToString.Contains("Profile exists from selected app") Then
                 Throw New gsException("This record can't be deleted because a profile is connected to it")
             ElseIf ex.ToString.Contains("Account exists from selected app") Then
-                Throw New gsException("This record can't be deleted because a app is connected to it")
+                Throw New gsException("This record can't be deleted because a account is connected to it")
             ElseIf ex.ToString.Contains("Recurring Deposit exists from selected app") Then
                 Throw New gsException("This record can't be deleted because a recurring deposit is connected to it")
             ElseIf ex.ToString.Contains("Account already exists") Then
@@ -778,7 +781,8 @@ Public Class restAccounts
 
                                 resp = client.CreateUser(req).GetAwaiter.GetResult
                             Catch ex As Exception
-                                Debug.Print(ex.ToString)
+                                Throw ex
+                                'Debug.Print(ex.ToString)
                             End Try
 
                             Dim wyreUserId = resp.Id

@@ -1660,7 +1660,7 @@ Public Class SessionBasket
                     cache.Insert(key, accounts, New CreatePolicy(120, True), True, False)
 
                 Catch ex As Exception
-                    Throw New Exception("Error retriving Banks: " & ex.Message, ex)
+                    Throw New gsException("Error retriving Banks: " & ex.Message)
                 Finally
                     cache.Remove("lock-" & key)
                 End Try

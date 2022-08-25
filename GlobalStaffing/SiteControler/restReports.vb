@@ -119,6 +119,15 @@ Public Class restReports
             output.Add(R)
         End If
 
+        If (P.AllowReportTransactions OrElse U.SuperUser) AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.Select(Function(x) x.Value).FirstOrDefault(Function(x) x.isCredit) IsNot Nothing Then
+            Dim R = New Report With {.id = 7, .name = "Credits and Coupons"}
+            R.creterias.Add(New ReportCriteria With {.id = 3, .name = "Client Name", .dataType = ReportCriteria.eCriteriaDataType.Text, .value = "", .required = False})
+
+            R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
+
+            output.Add(R)
+        End If
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
