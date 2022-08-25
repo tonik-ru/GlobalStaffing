@@ -713,6 +713,8 @@ Public Class ReserveHandler
     End Function
 
     Private Async Function LoadAllNewIncomingTransactions(pool As ReservePool, network As String) As Task
+        If network = CryptoCoin.NetworkTron Then Return
+
         Dim blockInfo = walletBlocks.FirstOrDefault(Function(x) x.Blockchain = network)
         If blockInfo Is Nothing OrElse blockInfo.StorageLastBlock < 2 Then
             Return
