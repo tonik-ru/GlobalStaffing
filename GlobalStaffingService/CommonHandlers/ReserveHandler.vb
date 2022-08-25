@@ -560,7 +560,7 @@ Public Class ReserveHandler
 
         'add 5%
         Dim tasksToProcess = immediateTasks.Where(Function(x) Not x.IsFinished).OrderBy(Function(x) x.CreateDate).ToList()
-        Dim minTransferAmount = Await GetMinTransferAmount(token)
+        Dim minTransferAmount = Await GetMinTransferAmount(token, p)
 
         'Dim hardAmountAvailable = cWallet.Balance - hardReserve
         Dim amountRequired = tasksToProcess.Sum(Function(x) x.AmountCoin) - Math.Max(0, cWallet.Balance + cWallet.PendingIncome - softReserve)
@@ -612,9 +612,16 @@ Public Class ReserveHandler
         Next
     End Function
 
-    Private Async Function GetMinTransferAmount(token As EtherToken) As Task(Of Decimal)
-        Dim amountFiat = Await CoinRates.GetAmountFromFiatAsync(token.CoinCode, "USD", 50)
-        Return amountFiat
+    Private Async Function GetMinTransferAmount(token As EtherToken, p As ReservePool) As Task(Of Decimal)
+        Dim minAmount = p.ReserveRules.Where(Function(x) x.CoinCode = token.CoinCode AndAlso x.Network = token.Network) _
+            .SelectMany(Function(x) x.ConsolidationRules) _
+            .Select(Function(x) x.MinAmountCoin) _
+            .DefaultIfEmpty() _
+            .Min()
+        If minAmount > 0 Then Return CDec(minAmount)
+
+        Dim amountCoin = Await CoinRates.GetAmountFromFiatAsync(token.CoinCode, "USD", 50)
+        Return amountCoin
     End Function
 
     Private Async Function GetAmountToConvertToMasterWallet(p As ReservePool, reserveRule As ReserveRule, w As ReserveWallet, rcr As ReserveConsolidationRule, gasFeePercent As Double, collectedAmount As Decimal, bbMintedAmountRest As Decimal) As Task(Of Decimal)
