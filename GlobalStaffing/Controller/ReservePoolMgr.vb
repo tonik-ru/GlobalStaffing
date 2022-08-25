@@ -20,6 +20,11 @@ Public Class ReservePoolMgr
     Const wyrePoolId As Integer = 2
 
     Private Shared tokenService As EtherTokenService = ServiceFactory.GetEtherTokenService()
+    Private Shared _log As ILogger
+
+    Shared Sub New()
+        _log = ServiceFactory.TryGetService(Of ILogger)()
+    End Sub
 
     Public Shared ReadOnly Property CN As SqlConnection
         Get
@@ -362,10 +367,19 @@ Public Class ReservePoolMgr
         End If
 
         Dim poolWallets = pool.Wallets.Where(Function(x) x.coinCode.ToLower() = coin.CoinCode.ToLower() AndAlso x.network.ToLower() = network.ToLower())
-        Dim availableAmount = poolWallets.Select(Function(x) x.Balance).DefaultIfEmpty().Sum() - mintedAmountCoin
-        If availableAmount < amountCoin Then
+        Dim totalAvailableAmount = poolWallets.Select(Function(x) x.Balance).DefaultIfEmpty().Sum() - mintedAmountCoin
+        Dim maxAvailable = poolWallets.Select(Function(x) x.Balance).DefaultIfEmpty().Max()
+        Dim biggestWallet = poolWallets.FirstOrDefault(Function(x) x.Balance = maxAvailable)
+
+        Dim availableInSingleWallet = maxAvailable >= amountCoin
+
+        If coin.isTronBlockchain() AndAlso Not availableInSingleWallet Then
+            _log?.Info($"ReservePoolMgr.ReserveAvailable", $"Reserve not available in single wallet. Requested: {amountCoin}, BestWallet: {biggestWallet}")
+        End If
+
+        If totalAvailableAmount < amountCoin Then
             Return eReserveAvailability.NotAvailable
-        ElseIf poolWallets.Any(Function(x) x.Balance >= amountCoin) Then
+        ElseIf availableInSingleWallet Then
             Return eReserveAvailability.AvailableInSingleWallet
         Else
             Return eReserveAvailability.AvailableWithConsolidation
