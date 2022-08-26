@@ -755,6 +755,7 @@ Public Class ReserveHandler
 
     Private Async Function RefreshBalancesForCoin(pool As ReservePool, coin As CryptoCoin) As Task
         Dim poolWallets = GetPoolWallets(pool, coin)
+        Dim sw = Stopwatch.StartNew()
         For Each w In poolWallets
             Dim unknownIncome = allNewTxs.Where(Function(x) String.Compare(x.To, w.address, True) = 0 AndAlso x.Coin.CoinCode = coin.CoinCode AndAlso x.Coin.Network = coin.Network) _
                 .Select(Function(x) x.Amount * CDec(Math.Pow(10, -x.Coin.Decimals))) _
@@ -763,6 +764,8 @@ Public Class ReserveHandler
 
             Await RefreshWalletBalance(w, coin, unknownIncome)
         Next
+        sw.Stop()
+        Logger.Info("ReserveHandler.RefreshBalancesForCoin", $"Done for {coin} in {sw.ElapsedMilliseconds} ms")
     End Function
 
     Public Shared Async Function RefreshWalletBalance(w As ReserveWallet, coin As CryptoCoin, unkownIncome As Decimal) As Task
