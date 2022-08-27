@@ -61,7 +61,7 @@ Namespace Biz.Services
             Dim wallets = Await LoadItems().ConfigureAwait(False)
             Dim policy = New Soss.Client.CreatePolicy(TimeSpan.FromMinutes(1440), True)
 
-            For Each w In wallets
+            For Each w In wallets.Where(Function(x) Not String.IsNullOrEmpty(x.CoinCode))
                 InsertItemInCache(w.Address, Nothing, w, policy)
                 InsertItemInCache(w.Address, w.CoinCode, w, policy)
             Next
