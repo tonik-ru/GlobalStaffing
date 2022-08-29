@@ -1039,8 +1039,13 @@ Public Class InterestWalletHandler
                     Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
                 End If
             ElseIf T.typeID = eInvestTransactionType.Withdrawal Then
-                Dim lTx = Await api.GetClientTransactionsAsync(A.InvestAccountID).ConfigureAwait(False)
-                Dim mtx = lTx.FirstOrDefault(Function(x) x.external_tx_id = T.ParentTransactionID)
+
+                Dim txPg = Await api.GetClientTransactionsAsync(A.InvestAccountID).ConfigureAwait(False)
+                Dim mtx = txPg.results.FirstOrDefault(Function(x) x.external_tx_id = T.ParentTransactionID)
+                While mtx Is Nothing AndAlso Not String.IsNullOrEmpty(txPg.next) AndAlso txPg.count > 0
+                    txPg = Await api.GetClientTransactionsAsync(nextUrl:=txPg.next).ConfigureAwait(False)
+                    mtx = txPg.results.FirstOrDefault(Function(x) x.external_tx_id = T.ParentTransactionID)
+                End While
                 If mtx Is Nothing Then
                     Dim acc = (Await api.GetClientBalancesAsync(A.InvestAccountID).ConfigureAwait(False))?.FirstOrDefault(Function(x) x.asset_id.ToLower = T.coinCode.ToLower)
                     If acc IsNot Nothing Then
@@ -1109,17 +1114,22 @@ Public Class InterestWalletHandler
                     pList.Add(New SqlParameter("@accountID", DBNull.Value))
                     If newConfirmStatus = eTransactionStatus.Complete Then
                         If T.confirmStatus <> eTransactionStatus.Complete Then ' to call DepositNotify just once and send right timestamp
-                            Dim req As New CoinChangeApi.Model.DepositNotifyRequest With {
+                            Dim req As New CoinChangeApi.Model.ClientDepositNotifyRequest With {
                             .txhash = T.txID,
                             .amount = T.amount,
                             .asset_id = T.coinCode,
                             .client_id = A.InvestAccountID,
                             .tx_timestamp = T.confirmDate
                             }
-                            Await api.DepositNotifyAsync(req).ConfigureAwait(False)
+                            Await api.ClientDepositNotifyAsync(req).ConfigureAwait(False)
                         End If
-                        Dim trList = Await api.GetClientTransactionsAsync(A.InvestAccountID).ConfigureAwait(False)
-                        Dim tr = trList.FirstOrDefault(Function(x) x.txhash = T.txID)
+                        Dim txPg = Await api.GetClientTransactionsAsync(A.InvestAccountID).ConfigureAwait(False)
+                        Dim tr = txPg.results.FirstOrDefault(Function(x) x.txhash = T.txID)
+                        While tr Is Nothing AndAlso Not String.IsNullOrEmpty(txPg.next) AndAlso txPg.count > 0
+                            txPg = Await api.GetClientTransactionsAsync(nextUrl:=txPg.next).ConfigureAwait(False)
+                            tr = txPg.results.FirstOrDefault(Function(x) x.txhash = T.txID)
+                        End While
+
                         If tr IsNot Nothing AndAlso tr.status = CoinChangeApi.Model.eTransactionStatus.SUCCESS Then
                             T.marketTxID = tr.id
                             pList.Add(New SqlParameter("@marketTxID", T.marketTxID))
@@ -1142,8 +1152,12 @@ Public Class InterestWalletHandler
                     Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray()).ConfigureAwait(False)
                 End If
             ElseIf T.typeID = eInvestTransactionType.Withdrawal Then
-                Dim txList = Await api.GetClientTransactionsAsync(A.InvestAccountID).ConfigureAwait(False)
-                Dim mtx = txList?.FirstOrDefault(Function(x) x.id = T.marketTxID)
+                Dim txPg = Await api.GetClientTransactionsAsync(A.InvestAccountID).ConfigureAwait(False)
+                Dim mtx = txPg?.results.FirstOrDefault(Function(x) x.id = T.marketTxID)
+                While mtx Is Nothing AndAlso Not String.IsNullOrEmpty(txPg.next) AndAlso txPg.count > 0
+                    txPg = Await api.GetClientTransactionsAsync(nextUrl:=txPg.next).ConfigureAwait(False)
+                    mtx = txPg.results.FirstOrDefault(Function(x) x.id = T.marketTxID)
+                End While
                 If mtx?.status = CoinChangeApi.Model.eTransactionStatus.SUCCESS Then
                     Dim txID = If(mtx.txhash, T.marketTxID)
                     Dim d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(txID, coin).ConfigureAwait(False)

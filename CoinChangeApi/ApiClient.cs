@@ -13,7 +13,7 @@ namespace CoinChangeApi
         private string apiKey; //8h5uY0k1UnRZ    production test: t1H8Gdojvjsk
         private string prefix;
         private Uri baseUri;
-//        public ApiClient(string baseUrl = "https://api-gateway.coinchangetest.io", string apiKey = "8h5uY0k1UnRZ")
+        //        public ApiClient(string baseUrl = "https://api-gateway.coinchangetest.io", string apiKey = "8h5uY0k1UnRZ")
         public ApiClient(string baseUrl = "https://api-gateway.coinchange.io", string apiKey = "t1H8Gdojvjsk")
         {
             prefix = "/api/yaas/v1";
@@ -96,14 +96,43 @@ namespace CoinChangeApi
             }
         }
 
-        public async Task<List<Model.Transaction>> GetTransactionsAsync(string transaction_id = null)
+        public async Task<Model.TransactionListPage> GetTransactionsAsync(string transaction_id = null, string nextUrl = null)
         {
-            var p = string.IsNullOrEmpty(transaction_id) ? "" : "?transaction_id=" + transaction_id;
+            var url = string.IsNullOrEmpty(transaction_id) ? (string.IsNullOrEmpty(nextUrl) ? prefix + "/organization/transactions/" : nextUrl) : prefix + "/organization/transactions/?transaction_id=" + transaction_id;
             using (var c = Client)
             {
-                var resp = await c.GetStringAsync(prefix + "/organization/transactions/" + p).ConfigureAwait(false);
-                var list = JsonConvert.DeserializeObject<List<Model.Transaction>>(resp);
-                return list;
+                var resp = await c.GetStringAsync(url).ConfigureAwait(false);
+                var page = JsonConvert.DeserializeObject<Model.TransactionListPage>(resp);
+                return page;
+            }
+        }
+        public async Task DepositNotifyAsync(Model.DepositNotifyRequest req)
+        {
+            using (var c = Client)
+            {
+                var content = new StringContent(JsonConvert.SerializeObject(req), Encoding.UTF8, "application/json");
+                var resp = await c.PostAsync(prefix + "/organization/deposit/notify/", content).ConfigureAwait(false);
+                if (!resp.IsSuccessStatusCode)
+                {
+                    var err = JsonConvert.DeserializeObject<Model.ErrorMsg>(await resp.Content.ReadAsStringAsync().ConfigureAwait(false));
+                    throw new Exception(err.error_details.FirstOrDefault(x => !string.IsNullOrEmpty(x.message))?.message);
+                }
+            }
+        }
+
+        public async Task<Model.ValidateWithdrawResponse> ValidateWithdrawAsync(Model.CreateWithdrawRequest req)
+        {
+            using (var c = Client)
+            {
+                var content = new StringContent(JsonConvert.SerializeObject(req), Encoding.UTF8, "application/json");
+                var resp = await c.PostAsync(prefix + "/organization/transactions/validate_withdrawal_request/", content).ConfigureAwait(false);
+                if (resp.IsSuccessStatusCode)
+                {
+                    var rVal = JsonConvert.DeserializeObject<Model.ValidateWithdrawResponse>(await resp.Content.ReadAsStringAsync().ConfigureAwait(false));
+                    return rVal;
+                }
+                var err = JsonConvert.DeserializeObject<Model.ErrorMsg>(await resp.Content.ReadAsStringAsync().ConfigureAwait(false));
+                throw new Exception(err.error_details.FirstOrDefault(x => !string.IsNullOrEmpty(x.message))?.message);
             }
         }
         public async Task<List<Model.Client>> GetClientsAsync()
@@ -124,32 +153,33 @@ namespace CoinChangeApi
                 var resp = await c.PostAsync(prefix + "/earn_clients/", content).ConfigureAwait(false);
                 if (!resp.IsSuccessStatusCode)
                 {
-                    var err = JsonConvert.DeserializeObject<Model.CreateClientErrorMsg>(await resp.Content.ReadAsStringAsync().ConfigureAwait(false));
+                    var err = JsonConvert.DeserializeObject<Model.ErrorMsg>(await resp.Content.ReadAsStringAsync().ConfigureAwait(false));
                     throw new Exception(err.error_details[0].message);
                 }
             }
         }
 
-        public async Task<List<Model.Transaction>> GetClientTransactionsAsync(string client_id)
+        public async Task<Model.TransactionListPage> GetClientTransactionsAsync(string client_id = null, string nextUrl = null)
         {
             using (var c = Client)
             {
-                var resp = await c.GetStringAsync(prefix + "/earn_clients/transactions/?client_id=" + client_id).ConfigureAwait(false);
-                var list = JsonConvert.DeserializeObject<List<Model.Transaction>>(resp);
-                return list;
+                var url = string.IsNullOrEmpty(client_id) ? nextUrl : prefix + "/earn_clients/transactions/?client_id=" + client_id;
+                var resp = await c.GetStringAsync(url).ConfigureAwait(false);
+                var page = JsonConvert.DeserializeObject<Model.TransactionListPage>(resp);
+                return page;
             }
         }
 
         public async Task<Model.Transaction> ClientWithdrawAsync(Model.CreateClientWithdrawalRequest req)
         {
-            using (var c=Client)
+            using (var c = Client)
             {
                 var content = new StringContent(JsonConvert.SerializeObject(req), Encoding.UTF8, "application/json");
                 var resp = await c.PostAsync(prefix + "/earn_clients/transactions/withdraw/", content).ConfigureAwait(false);
                 if (!resp.IsSuccessStatusCode)
                 {
                     var err = JsonConvert.DeserializeObject<List<Model.ErrorMsg>>(await resp.Content.ReadAsStringAsync().ConfigureAwait(false));
-                    throw new Exception(err.FirstOrDefault ()?.error_details.FirstOrDefault(x => !string.IsNullOrEmpty(x.message))?.message);
+                    throw new Exception(err.FirstOrDefault()?.error_details.FirstOrDefault(x => !string.IsNullOrEmpty(x.message))?.message);
                 }
                 var tx = JsonConvert.DeserializeObject<Model.Transaction>(await resp.Content.ReadAsStringAsync().ConfigureAwait(false));
                 return tx;
@@ -160,7 +190,7 @@ namespace CoinChangeApi
         {
             using (var c = Client)
             {
-                var resp = await c.GetStringAsync(prefix + "/earn_clients/balances/?client_id=" + client_id ).ConfigureAwait(false);
+                var resp = await c.GetStringAsync(prefix + "/earn_clients/balances/?client_id=" + client_id).ConfigureAwait(false);
                 var list = JsonConvert.DeserializeObject<List<Model.Balance>>(resp);
                 return list;
             }
@@ -169,7 +199,7 @@ namespace CoinChangeApi
         {
             using (var c = Client)
             {
-                var resp = await c.GetStringAsync(prefix + "/earn_clients/wallets/deposit/?asset_id=" + asset_id + "&client_id=" + client_id ).ConfigureAwait(false);
+                var resp = await c.GetStringAsync(prefix + "/earn_clients/wallets/deposit/?asset_id=" + asset_id + "&client_id=" + client_id).ConfigureAwait(false);
                 var list = JsonConvert.DeserializeObject<List<Model.WithdrawalWallet>>(resp);
                 return list;
             }
@@ -185,7 +215,7 @@ namespace CoinChangeApi
             }
         }
 
-        public async Task DepositNotifyAsync(Model.DepositNotifyRequest req)
+        public async Task ClientDepositNotifyAsync(Model.ClientDepositNotifyRequest req)
         {
             using (var c = Client)
             {
@@ -194,8 +224,23 @@ namespace CoinChangeApi
                 if (!resp.IsSuccessStatusCode)
                 {
                     var err = JsonConvert.DeserializeObject<Model.ErrorMsg>(await resp.Content.ReadAsStringAsync().ConfigureAwait(false));
-                    throw new Exception(err.error_details.FirstOrDefault(x=>!string.IsNullOrEmpty(x.message))?.message);
+                    throw new Exception(err.error_details.FirstOrDefault(x => !string.IsNullOrEmpty(x.message))?.message);
                 }
+            }
+        }
+        public async Task<Model.ValidateWithdrawResponse> ValidateClientWithdrawAsync(Model.CreateClientWithdrawalRequest req)
+        {
+            using (var c = Client)
+            {
+                var content = new StringContent(JsonConvert.SerializeObject(req), Encoding.UTF8, "application/json");
+                var resp = await c.PostAsync(prefix + "/earn_clients/transactions/validate_withdrawal_request/", content).ConfigureAwait(false);
+                if (resp.IsSuccessStatusCode)
+                {
+                    var rVal = JsonConvert.DeserializeObject<Model.ValidateWithdrawResponse>(await resp.Content.ReadAsStringAsync().ConfigureAwait(false));
+                    return rVal;
+                }
+                var err = JsonConvert.DeserializeObject<Model.ErrorMsg>(await resp.Content.ReadAsStringAsync().ConfigureAwait(false));
+                throw new Exception(err.error_details.FirstOrDefault(x => !string.IsNullOrEmpty(x.message))?.message);
             }
         }
     }

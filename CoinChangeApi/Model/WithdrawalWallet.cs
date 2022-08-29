@@ -11,5 +11,6 @@ namespace CoinChangeApi.Model
     {
         public string asset_id { get; set; }
         public string address { get; set; }
+        public string nickname { get; set; }
     }
 }

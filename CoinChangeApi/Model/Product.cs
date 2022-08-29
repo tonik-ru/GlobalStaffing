@@ -8,7 +8,7 @@ namespace CoinChangeApi.Model
 {
     public class Product
     {
-        public string asset_id { get; set; }
-        public string apy_30d { get; set; }
+        public string product { get; set; }
+        public List<Offer> offering { get; set; }
     }
 }

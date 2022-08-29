@@ -8,7 +8,7 @@ namespace CoinChangeApi.Model
 {
     public class Client
     {
-        public string client_idId { get; set; }
+        public string client_id { get; set; }
         public string first_name { get; set; }
         public string last_name { get; set; }
     }

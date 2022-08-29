@@ -10,7 +10,6 @@ namespace CoinChangeApi.Model
     {
         public decimal amount;
         public string asset_id;
-        public string client_id;
         public string product;
         public string txhash;
         public DateTime tx_timestamp;
