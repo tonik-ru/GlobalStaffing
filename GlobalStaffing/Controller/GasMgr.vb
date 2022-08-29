@@ -181,10 +181,14 @@ Public Class GasMgr
         Return output
     End Function
 
-    Private Shared Sub PopulateGasPrices(output As Dictionary(Of String, BigInteger), feeRatesStorage As Dictionary(Of String, Decimal), loadedPrices As Dictionary(Of String, BigInteger))
+    Private Shared Sub PopulateGasPrices(coin As CryptoCoin, output As Dictionary(Of String, BigInteger), feeRatesStorage As Dictionary(Of String, Decimal), loadedPrices As Dictionary(Of String, BigInteger))
         For Each pair In loadedPrices
             If pair.Key.EndsWith("USDC") = False Then
                 feeRatesStorage(pair.Key) = pair.Value
+                If pair.Key.EndsWith(coin.Network) Then
+                    Dim key2 = pair.Key.Replace(coin.Network, "")
+                    feeRatesStorage(key2) = pair.Value
+                End If
             End If
             output(pair.Key) = pair.Value
         Next
@@ -219,12 +223,13 @@ Public Class GasMgr
         Next
 
         Dim feeRate = t2.Result
-        PopulateGasPrices(output, GlobalStaffingCrypto.Bitcoin.RecommendedFeeRate, feeRate)
+        Dim btc = CryptoCoinService.Instance.ResolveCoin("BTC", "BTC")
+        PopulateGasPrices(btc, output, GlobalStaffingCrypto.Bitcoin.RecommendedFeeRate, feeRate)
 
         For Each gr In genericTasks
             Dim grRes = Await gr
             If grRes Is Nothing Then Continue For
-            PopulateGasPrices(output, GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(grRes.Coin), grRes.FeeRates)
+            PopulateGasPrices(grRes.Coin, output, GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(grRes.Coin), grRes.FeeRates)
         Next
 
         Dim cache As NamedCache = CacheFactory.GetCache(SessionBasket.CacheName)
@@ -362,6 +367,8 @@ Public Class GasMgr
 
         Dim output = New Dictionary(Of String, BigInteger)()
         For Each pair In prices
+            'here we return "fastestBTC", but for backward compatibility we need both "fastest" and "fastestBTC" in storage
+            'without btc we will add in PopulateGasPrices
             Dim feeRateKey = pair.Key
             If Not feeRateKey.EndsWith(coin.Network) Then
                 feeRateKey = $"{feeRateKey}{coin.Network}"
