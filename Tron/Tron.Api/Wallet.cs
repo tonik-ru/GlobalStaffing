@@ -236,9 +236,12 @@ namespace Tron.Api
                 {
                     if (c.type != "TransferContract")
                         continue;
+                    var from = WalletAddress.Encode58CheckPrefix(Utils.FromHexToByteArray(c.parameter.value.owner_address));
+                    var to = WalletAddress.Encode58CheckPrefix(Utils.FromHexToByteArray(c.parameter.value.to_address));
+
                     if (decodedAddresses != null && decodedAddresses.Any()
-                        && !decodedAddresses.Contains(c.parameter.value.owner_address)
-                        && !decodedAddresses.Contains(c.parameter.value.to_address))
+                        && !decodedAddresses.Contains(from)
+                        && !decodedAddresses.Contains(to))
                         continue;
 
                     res.TxLogs.Add(ConvertToTxLogInfo(tr, c, blockNum, bi.block_header.raw_data.timestamp));
