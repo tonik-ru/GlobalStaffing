@@ -984,6 +984,9 @@ Public Class PendingTransactionHandler
 
                             Dim bp As New BBTransactionProcessor(T, reserveID, T.toAddress, FiatCode, amount)
                             Dim status = Await bp.Process().ConfigureAwait(False)
+                            If T.fromAmount < 0 Then
+                                pList.Add(New SqlParameter("@fromAmount", amount))
+                            End If
                             newConfirmStatus = eTransactionStatus.bbBurn
                             If status = eTransactionStatus.Complete Then
                             ElseIf status = eTransactionStatus.Cancelled Then
