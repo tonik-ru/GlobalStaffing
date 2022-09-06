@@ -531,6 +531,7 @@ Public Class InterestWalletHandler
 #End Region
 #Region "SendWyre part"
     Private Async Function EmptySendWyre(W As CustomerAccount) As Task
+        Return
         SubTask.Enter("EmptySendWyre")
         Try
             If String.IsNullOrEmpty(W.App.InvestAccountID) Then Return
@@ -594,6 +595,7 @@ Public Class InterestWalletHandler
     End Function
 
     Private Async Function UpdateBalanceSendWyre(W As CustomerAccount, A As InvestBalance) As Task
+        Return
         SubTask.Enter("UpdateBalanceSendWyre")
         Try
             Dim api = New WyreApi.ApiClient(W.App.InvestAccessKey, W.App.InvestSecretKey)
@@ -648,6 +650,7 @@ Public Class InterestWalletHandler
     End Function
 
     Private Async Function ProcessSendWyre(T As InvestTransaction, A As CustomerApp) As Task
+        Return
         SubTask.Enter("ProcessSendWyre")
         Try
             Dim lastException As Exception = Nothing
@@ -813,6 +816,7 @@ Public Class InterestWalletHandler
     End Function
 
     Private Async Function ProcessSendWyre4(T As InvestTransaction, A As CustomerApp) As Task
+        Return
         SubTask.Enter("ProcessSendWyre4")
         Try
 
@@ -829,7 +833,7 @@ Public Class InterestWalletHandler
                     pList.Add(New SqlParameter("@accountID", DBNull.Value))
                     If newConfirmStatus = eTransactionStatus.Complete Then
                         Dim trList = Await api.ListTransfers().ConfigureAwait(False)
-                        Dim tr = trList.data.FirstOrDefault(Function(x) x?.BlockchainTxId = T.txID)
+                        Dim tr = trList.Data.FirstOrDefault(Function(x) x?.BlockchainTxId = T.txID)
                         If tr IsNot Nothing AndAlso tr.Status = "COMPLETED" Then
                             T.marketTxID = tr.Id
                             pList.Add(New SqlParameter("@marketTxID", T.marketTxID))
