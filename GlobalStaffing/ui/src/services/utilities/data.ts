@@ -35,8 +35,8 @@ export default class Data {
         */
         let res = undefined;
         let response;
-        if (options && options.loader) {
-            response = await fetch.POSTJSON(actionName, arg ? arg : {});
+		if (options && options.loader) {
+			response = await fetch.POSTJSON(actionName, arg ? arg : {});
         } else {
             response = await fetch.POSTJSONSILENT(actionName, arg ? arg : {});
         }

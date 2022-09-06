@@ -5,22 +5,22 @@
 	import { isSafe } from '../../services/utilities/general';
 
 	export let PaymentsInterface: any = [];
-	export let payments: any = [];
+	export const payments: any = [];
 
 	onMount(async () => {});
 
 	onDestroy(async () => {});
 </script>
 
-{#if $PaymentsInterface.objects.transactionSettings && $PaymentsInterface.objects.transactionSettings.transferEstimate}
+{#if $PaymentsInterface.objects.transactionSettings?.transferEstimate}
 	<div class="wiz_transfer_estimate_ft p0 mx-auto">
 		<div class="d-flex flex-column gap-2 p-4">
 			<span class="lh-1 fs90 t-6">Sending</span>
 			<div class="d-flex flex-row gap-2 align-items-center">
-				<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom.coinCode} />
+				<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom?.coinCode} />
 				<span class="d-flex flex-column lh-1">
-					<span class="fs110 lh-sm wb-all">{$PaymentsInterface.objects.transactionSettings.fromAccount.displayName}</span>
-					<span class="fs80">Network: {$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom.network}</span>
+					<span class="fs110 lh-sm wb-all">{$PaymentsInterface.objects.transactionSettings.fromAccount?.displayName}</span>
+					<span class="fs80">Network: {$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom?.network}</span>
 				</span>
 				<div class="d-flex flex-column ms-auto text-end p-r mt--3 nowrap">
 					<h6 class="m0 p0">{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmountFiatTotal)}</h6>
@@ -41,17 +41,17 @@
 			<span class="lh-1 fs90 t-6">Receiving</span>
 			<div class="d-flex flex-row gap-2 align-items-center">
 				{#if $PaymentsInterface.ui.wizardType == 0}
-					<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo.coinCode} />
+					<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo?.coinCode} />
 					<span class="d-flex flex-column lh-1">
-						<span class="fs110 lh-sm wb-all">{$PaymentsInterface.objects.transactionSettings.toAccount.displayName}</span>
-						<span class="fs80">Network: {$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo.network}</span>
+						<span class="fs110 lh-sm wb-all">{$PaymentsInterface.objects.transactionSettings.toAccount?.displayName}</span>
+						<span class="fs80">Network: {$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo?.network}</span>
 					</span>
 					<div class="d-flex flex-column ms-auto text-end p-r mt--3 nowrap">
 						<h6 class="m0 p0">{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toAmountFiatTotal)}</h6>
 						<span class="fs100 t-6 lh-1">
 							{FormatString.Currency(
 								$PaymentsInterface.objects.transactionSettings.transferEstimate.toAmount,
-								$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo.coinCode
+								$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo?.coinCode
 							)}
 						</span>
 						<span class="fs85 t-i lh-1 mt-1">
@@ -64,7 +64,7 @@
 							<SvgIcon icon="bank" size={16} />
 						</div>
 					{:else}
-						<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo.coinCode} />
+						<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo?.coinCode} />
 					{/if}
 					<div class="d-flex flex-column">
 						{#if $PaymentsInterface.ui.ignoreRecipient}
@@ -93,7 +93,7 @@
 						<span class="fs100 t-6 lh-1">
 							{FormatString.Currency(
 								$PaymentsInterface.objects.transactionSettings.transferEstimate.toAmount,
-								$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo.coinCode
+								$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo?.coinCode
 							)}
 						</span>
 						<span class="fs85 t-i lh-1 mt-1">
@@ -133,7 +133,7 @@
 			<tr>
 				<td>Transfer Speed:</td>
 				<td class="text-end">
-					{#if $PaymentsInterface.ui.wizardType == 0 && $PaymentsInterface.objects.transactionSettings.fromAccount.isBB && $PaymentsInterface.objects.transactionSettings.toAccount.isBB}
+					{#if $PaymentsInterface.ui.wizardType == 0 && $PaymentsInterface.objects.transactionSettings.fromAccount?.isBB && $PaymentsInterface.objects.transactionSettings.toAccount?.isBB}
 						Instant
 					{:else if $PaymentsInterface.transactionInput.speed == 3}
 						Fast
@@ -150,7 +150,7 @@
 					</td>
 				</tr>
 			{/if}
-			{#if $PaymentsInterface.ui.wizardType == 0 && $PaymentsInterface.objects.transactionSettings.fromAccount.isBB && $PaymentsInterface.objects.transactionSettings.toAccount.isBB}
+			{#if $PaymentsInterface.ui.wizardType == 0 && $PaymentsInterface.objects.transactionSettings.fromAccount?.isBB && $PaymentsInterface.objects.transactionSettings.toAccount?.isBB}
 				<tr>
 					<td style="vertical-align:middle">
 						<SvgIcon size={14} icon="app/pay-bill" />BB Transfer: <Tip title="BB Transfer" text="Making a transfer between two BB powered wallets is fast and cheap." />

@@ -1,7 +1,7 @@
 ﻿<script lang="ts">
 	import { onMount, createEventDispatcher, onDestroy } from 'svelte';
 	import { SvgIcon, Dropdown, CheckboxBasic } from './../../services/elements';
-	import { device } from './../../services/utilities/general';
+	import { device, src } from './../../services/utilities/general';
 	import { sortTable, filterTable } from '../../services/utilities/tablehandler';
 
 	let randomN = Math.floor(Math.random() * 10000);
@@ -136,7 +136,9 @@
 	});
 
 	onDestroy(() => {
-		ref.removeEventListener('wheel', wheelScroll);
+		if (ref) {
+			ref.removeEventListener('wheel', wheelScroll);
+		}
 		if (document.querySelector('.hdr_stick')) {
 			document.body.removeChild(document.querySelector('.hdr_stick'));
 			cloneHdr = null;
@@ -206,7 +208,7 @@
 			for (let i = 0; i < THs.length; i++) {
 				if (sortableColumnsIndex.includes(i.toString())) {
 					THs[i].style = 'z-index: ' + (THs.length - i);
-					THs[i].insertAdjacentHTML('beforeend', `<span class='sort-icon'><img class='sort-asc' src='/ui/public/content/icons/sort-amount-asc.svg' alt='sort' /></span>`);
+					THs[i].insertAdjacentHTML('beforeend', `<span class='sort-icon'><img class='sort-asc' src='${src}/assets/content/icons/sort-amount-asc.svg' alt='sort' /></span>`);
 				}
 			}
 		}
@@ -223,13 +225,13 @@
 			if (!thImg) return;
 
 			if (thImg.classList.contains('sort-asc')) {
-				thImg.setAttribute('src', '/ui/public/content/icons/sort-amount-desc.svg');
+				thImg.setAttribute('src', `${src}/assets/content/icons/sort-amount-desc.svg`);
 				thImg.classList.remove('sort-asc');
 				thImg.classList.add('sort-desc');
 				// sort that column ascending
 				sortRows(_THs.indexOf(th), true);
 			} else {
-				thImg.setAttribute('src', '/ui/public/content/icons/sort-amount-asc.svg');
+				thImg.setAttribute('src', `${src}/assetscontent/icons/sort-amount-asc.svg`);
 				thImg.classList.add('sort-asc');
 				thImg.classList.remove('sort-desc');
 				// sort that column descending
@@ -1189,13 +1191,13 @@
 		top: calc(32% - 4px);
 		left: 4px;
 		position: absolute;
-		background: url('/ui/public/content/icons/arrow-down.svg') no-repeat;
+		background: url('/assets/content/icons/arrow-down.svg') no-repeat;
 		background-position: 0px 3px;
 		width: 9px;
 		height: 9px;
 	}
 	:global(div.mTbl_tgl .g-r.active:not(.g-r-temp) .g-c:nth-child(1):before) {
-		background: url('/ui/public/content/icons/arrow-up.svg') no-repeat;
+		background: url('/assets/content/icons/arrow-up.svg') no-repeat;
 	}
 
 	/*  mobile toggled row style */

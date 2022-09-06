@@ -104,14 +104,14 @@ workbox.routing.registerRoute(
 
 /* PRECACHE */
 workbox.precaching.precacheAndRoute([
-    { url: '/ui/public/content/icons/arrow-down.svg', revision: cacheVersion },
-    { url: '/ui/public/content/icons/arrow-down-white.svg', revision: cacheVersion },
-    { url: '/ui/public/content/icons/search-find.svg', revision: cacheVersion },
-    { url: '/ui/public/content/icons/settings.svg', revision: cacheVersion },
-    { url: '/ui/public/content/icons/add-plus.svg', revision: cacheVersion },
-    { url: '/ui/public/content/icons/animated-fixed-loader.svg', revision: cacheVersion },
-    { url: '/ui/public/content/icons/animated-success.svg', revision: cacheVersion },
-    { url: '/ui/public/content/icons/icons.svg', revision: cacheVersion },
-    { url: '/ui/public/content/icons/close.svg', revision: cacheVersion },
-    { url: '/ui/public/content/icons/close-white.svg', revision: cacheVersion }
+    { url: 'ui/assets/content/icons/arrow-down.svg', revision: cacheVersion },
+    { url: 'ui/assets/content/icons/arrow-down-white.svg', revision: cacheVersion },
+    { url: 'ui/assets/content/icons/search-find.svg', revision: cacheVersion },
+    { url: 'ui/assets/content/icons/settings.svg', revision: cacheVersion },
+    { url: 'ui/assets/content/icons/add-plus.svg', revision: cacheVersion },
+    { url: 'ui/assets/content/icons/animated-fixed-loader.svg', revision: cacheVersion },
+    { url: 'ui/assets/content/icons/animated-success.svg', revision: cacheVersion },
+    { url: 'ui/assets/content/icons/icons.svg', revision: cacheVersion },
+    { url: 'ui/assets/content/icons/close.svg', revision: cacheVersion },
+    { url: 'ui/assets/content/icons/close-white.svg', revision: cacheVersion }
 ]);

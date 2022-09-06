@@ -63,6 +63,7 @@ const PaymentsMethods = {
         balanceConvertedToWorkingCoin: "",
         enterDynamicWalletAddress: false,
         dynamicWalletAddress: "",
+        accountsNeedsReloading: false,
     },
     transactionInput: {
         authentication  : {},
@@ -285,7 +286,6 @@ export class Payments {
         _PaymentsInterface.transactionInput = paymentMethods.transactionInput;
         // HANDLE TYPE REQUIREMENTS
         await this.wizardAccounts();
-        console.log("handleType");
         if (wizardType == 0) {
             _PaymentsInterface.ui.wizardTitle = "Transfer";
         } else if (wizardType == 1) {
@@ -799,6 +799,7 @@ export class Payments {
                 _ui.transactionSuccess = true;
                 _ui.wizardCloseText = "Close";
                 _ui.wizardActionText = "New Transaction";
+                _ui.accountsNeedsReloading = true;
             } else {
                 success = false;
                 _ui.transactionSuccess = false;
@@ -1828,9 +1829,13 @@ export class Payments {
     }
 
     onCloseWizard = async () => {
-        let _Transactions = new Transactions
-        await _Transactions.dashboardRecentTransactions();
-        let _accounts = await getAccounts(true,true);
+        const _PaymentsInterface = get(PaymentsInterface);
+
+        if (_PaymentsInterface.ui.accountsNeedsReloading) {
+            let _Transactions = new Transactions
+            await _Transactions.dashboardRecentTransactions();
+            let _accounts = await getAccounts(true,true);
+        }
 
         updateStore.store = PaymentsInterface;
         updateStore.value = clone(PaymentsMethods);

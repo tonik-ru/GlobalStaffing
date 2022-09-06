@@ -155,7 +155,7 @@
 						<Input bind:value={recipient.bankAccountNum} label="Account Number" />
 					</div>
 					<div class="mb-3">
-						<Input bind:value={recipient.address1} label="Routing Number" />
+						<Input bind:value={recipient.bankRoutingNum} label="Routing Number" />
 					</div>
 					<div class="mb-3">
 						<Input bind:value={recipient.bankSwiftBic} label="Swift" />

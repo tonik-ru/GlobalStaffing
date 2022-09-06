@@ -4,6 +4,7 @@ import clone from 'just-clone';
 import { UpdateStore, accounts, accountsIncludingSub, accountInformation } from '../../services/utilities/stores';
 import { loadScript } from '../../services/utilities/general';
 import { getAccounts } from '../Dashboard/services'
+import {LOCATION_API} from '../../services/utilities/urls'
 
 const updateStore = new UpdateStore();
 
@@ -139,7 +140,7 @@ export class Accounts {
                     replaceID: undefined,
                     name: _AccountsInterface.account.name,
                 };
-                const retrieveToken = await fetch.fetch('/api/PlaidToken/RetrieveToken', {
+                const retrieveToken = await fetch.fetch(`${LOCATION_API}/api/PlaidToken/RetrieveToken`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -396,7 +397,7 @@ export class Accounts {
         const _AccountsInterface = get(AccountsInterface);
 
         const fetchLinkToken = async () => {
-            const response = await fetch.fetch('/api/PlaidToken/CreateLinkToken', { method: 'POST' });
+            const response = await fetch.fetch(`${LOCATION_API}/api/PlaidToken/CreateLinkToken`, { method: 'POST' });
             const responseJSON = await response.json();
             return responseJSON.link_token;
         };

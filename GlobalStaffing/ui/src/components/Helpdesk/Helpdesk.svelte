@@ -221,11 +221,11 @@
 									<div class="d-flex pt-4 flex-row justify-content-between align-items-center w100 mb-3">
 										<ol class="pl0 mb-0 f001">
 											{#each $HelpdeskInterface.objects.ticket.attachments as itemAttach}
-												{#if FormatString.DateTimeMinutes($HelpdeskInterface.objects.ticket.createDate) == FormatString.DateTimeMinutes(itemAttach.createDate)}
+												{#if Math.abs(new Date($HelpdeskInterface.objects.ticket.createDate).getTime() - new Date(itemAttach['createDate']).getTime()) < 1500}
 													<li class="d-flex align-items-center justify-content-between gap-2 mb-1">
 														<span class="text-muted">
 															<SvgIcon icon="paperclip-1" size={18} className="mr-1" />
-															{itemAttach.name}
+															{itemAttach['name']}
 														</span>
 													</li>
 												{/if}
@@ -255,11 +255,11 @@
 											<div class="d-flex pt-0 flex-row justify-content-between align-items-center w100 mb-0">
 												<ol class="pl0 mb-0 f001">
 													{#each $HelpdeskInterface.objects.ticket.attachments as itemAttach}
-														{#if Math.abs(new Date(note.createDate).getTime() - new Date(itemAttach.createDate).getTime()) < 1500}
+														{#if Math.abs(new Date(note.createDate).getTime() - new Date(itemAttach['createDate']).getTime()) < 1500}
 															<li class="d-flex align-items-center justify-content-between gap-2 mb-1">
 																<span class="text-muted">
 																	<SvgIcon icon="paperclip-1" size={18} className="mr-1" />
-																	{itemAttach.name}
+																	{itemAttach['name']}
 																</span>
 															</li>
 														{/if}
@@ -274,7 +274,7 @@
 							{#if $HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase() != 'resolved'}
 								{#if $HelpdeskInterface.objects.zammadTicketData !== undefined && !$HelpdeskInterface.objects.zammadTicketData.hideReply}
 									<SectionReveal bind:reveal={showReplyForm} text="Add Reply">
-										<div class="d-flex flex-row gap-2 flex-wrap mt-3" transition:fade>
+										<div class="d-flex flex-row gap-2 flex-wrap mt-3" transition:fade|local>
 											{#if $HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase() != 'resolved'}
 												<TextArea bind:value={$HelpdeskInterface.ticket.notes[0].note} required label="Write your reply" className="w100" />
 												<span class="flex-break" />
@@ -416,11 +416,11 @@
 											<div class="d-flex pt-0 flex-row justify-content-between align-items-center w100 mb-0">
 												<ol class="pl0 mb-0 f001">
 													{#each $HelpdeskInterface.objects.ticket.attachments as itemAttach}
-														{#if Math.abs(new Date($HelpdeskInterface.objects.ticket.createDate).getTime() - new Date(itemAttach.createDate).getTime()) < 1500}
+														{#if Math.abs(new Date($HelpdeskInterface.objects.ticket.createDate).getTime() - new Date(itemAttach['createDate']).getTime()) < 1500}
 															<li class="d-flex align-items-center justify-content-between gap-2 mb-1">
 																<span class="text-muted">
 																	<SvgIcon icon="paperclip-1" size={18} className="mr-1" />
-																	{itemAttach.name}
+																	{itemAttach['name']}
 																</span>
 															</li>
 														{/if}
@@ -450,11 +450,11 @@
 													<div class="d-flex pt-0 flex-row justify-content-between align-items-center w100 mb-0">
 														<ol class="pl0 mb-0 f001">
 															{#each $HelpdeskInterface.objects.ticket.attachments as itemAttach}
-																{#if Math.abs(new Date(note.createDate).getTime() - new Date(itemAttach.createDate).getTime()) < 1500}
+																{#if Math.abs(new Date(note.createDate).getTime() - new Date(itemAttach['createDate']).getTime()) < 1500}
 																	<li class="d-flex align-items-center justify-content-between gap-2 mb-1">
 																		<span class="text-muted">
 																			<SvgIcon icon="paperclip-1" size={18} className="mr-1" />
-																			{itemAttach.name}
+																			{itemAttach['name']}
 																		</span>
 																	</li>
 																{/if}
@@ -468,7 +468,7 @@
 
 									{#if $HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase() != 'resolved'}
 										<SectionReveal bind:reveal={showReplyForm} text="Add Reply">
-											<div class="d-flex flex-row gap-2 flex-wrap mt-3" transition:fade>
+											<div class="d-flex flex-row gap-2 flex-wrap mt-3" transition:fade|local>
 												{#if $HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase() != 'resolved'}
 													<TextArea bind:value={$HelpdeskInterface.ticket.notes[0].note} required label="Write your reply" className="w100" />
 													<span class="flex-break" />

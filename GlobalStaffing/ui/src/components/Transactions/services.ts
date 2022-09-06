@@ -7,7 +7,7 @@ import { ModalCreate } from '../modals/modalHandler';
 import fullPageLoader from '../loaders/FullpageLoader';
 import _ from '../../services/utilities/languages';
 import { Transactions as DashboardTransactions } from '../Dashboard/services'
-import {URLParams} from '../../services/utilities/general'
+import {URLParams} from '../../services/utilities/urls'
 
 const updateStore = new UpdateStore;
 const multiUpdateStore = new MultiUpdateStore;

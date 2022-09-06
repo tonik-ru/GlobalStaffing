@@ -25,10 +25,10 @@
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn">
                                 <h2><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Deposits") %></h2>
-                                <a href="javascript:void(0)" id="butAddNewDeposit" onclick="gridEditRow(this, '-1', 0, 600, '', '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Deposit") %>');" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Deposit") %>" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/ui/public/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Deposit") %></span></a>
+                                <a href="javascript:void(0)" id="butAddNewDeposit" onclick="gridEditRow(this, '-1', 0, 600, '', '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Deposit") %>');" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Deposit") %>" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="ui/assets/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Deposit") %></span></a>
                             </div>
                             <div class="recSearchWrp">
-                                <span data-icon="<svg class='icon-search-find'><use xlink:href='/ui/public/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/ui/public/content/icons/icons.svg#icon-search-find"></use></svg></span>
+                                <span data-icon="<svg class='icon-search-find'><use xlink:href='ui/assets/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="ui/assets/content/icons/icons.svg#icon-search-find"></use></svg></span>
                                 <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable()" onpaste="searchTable()" placeholder="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pSearchDeposit") %>" autocomplete="off">
                             </div>
                             <div id="divResultDeposits" class="trans_results wSearch"></div>
@@ -77,7 +77,7 @@
 
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/depositScheduleSearch?type=" + type,
+                    url: "api/Site/depositScheduleSearch?type=" + type,
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -168,7 +168,7 @@
 
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/depositScheduleSingleTransfer?id=" + id + "&amount=" + document.getElementById("txtAmount").value,
+                    url: "api/Site/depositScheduleSingleTransfer?id=" + id + "&amount=" + document.getElementById("txtAmount").value,
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -183,7 +183,7 @@
         }
 
 
-        head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/ui/public/css/tiny-date-picker.min.css" }, function () {
+        head.load({ tinypicker: "Scripts/tiny-date-picker.min.js" }, { tinypickercss: "ui/assets/css/tiny-date-picker.min.css" }, function () {
             assignDateFields();
 
         });

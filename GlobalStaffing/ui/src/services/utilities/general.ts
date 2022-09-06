@@ -1,4 +1,3 @@
-import { LOCAL_DOMAIN } from './urls';
 import { get } from 'svelte/store';
 
 export const Selectors = {
@@ -81,7 +80,7 @@ if (window) {
 }
 
 export const isProduction: boolean = process.env.PRODUCTION  ? true : false; // rollup replaces on compile
-const src = process.env.DEVICE === 'mobile' ? './src/assets' : isProduction ? '/ui/public' : location.host.startsWith('localhost') ? 'ui/public' : '/ui/public';
+const src = process.env.DEVICE === 'mobile' ? './src' : isProduction ? '' : '';
 export { src };
 
 export const scrollTo = (top?: number | string, smooth: boolean = true) => {
@@ -213,107 +212,6 @@ export const hoverClass = (node: HTMLElement, options: hcOptions = { disabled: f
         }, options.delay > 0 ? options.delay/2 : 0);
 	};
 };
-
-export const removeURLQuery = (query) => {
-	var url = window.location.href.split('?')[0] + '?';
-	var sPageURL = decodeURIComponent(window.location.search.substring(1)),
-		sURLVariables = sPageURL.split('&'),
-		sParameterName,
-		i;
-
-	for (i = 0; i < sURLVariables.length; i++) {
-		sParameterName = sURLVariables[i].split('=');
-		if (sParameterName[0] != query) {
-			url = url + sParameterName[0] + '=' + sParameterName[1] + '&';
-		}
-	}
-	let newURL = url.substring(0, url.length - 1);
-	if (window.history) {
-		history.pushState({}, null, newURL);
-	}
-	return newURL;
-};
-
-export class URLParams {
-	params = new URLSearchParams(window.location.search);
-
-	getParams = () => {
-        this.params = new URLSearchParams(window.location.search);
-    };
-    
-    getParam = (key) => {
-        return this.params.get(key);
-    }
-
-	set = (key, value) => {
-		if (Array.isArray(value) && value.length && typeof value[0] === 'string' && value[0].indexOf(',') > -1) {
-			let fixArray0 = value[0].split(',');
-			value = value.splice(1);
-			value = [...fixArray0, ...value];
-		}
-		let existing: any = this.params.getAll(key);
-		if (Array.isArray(existing) && existing.length == 1) {
-			existing = existing[0].split(',');
-		}
-
-		// let valueArray = Array.isArray(value) && value.length ? value : [];
-
-		if (typeof value != 'object' && value) {
-			this.params.set(key, value);
-		} else if (Array.isArray(value) && value.length && value.toString() !== '') {
-			value = [...new Set(value)];
-
-			this.params.set(key, value.join(','));
-		} else if ((typeof value != 'object' && !value) || (Array.isArray(value) && !value.length)) {
-			this.delete(key);
-		}
-	};
-
-	append = (key, value) => {
-		if (typeof value != 'object' && value) {
-			this.params.set(key, value);
-		} else if (Array.isArray(value) && value.length && value.toString() !== '') {
-			this.params.set(key, value.join(','));
-		}
-	};
-
-	delete = (key) => {
-		this.params.delete(key);
-    };
-    
-    deleteAll = () => {
-        let keysForDel = [];
-        this.params.forEach((value, key) => {
-            keysForDel.push(key);
-        });
-
-        keysForDel.forEach(key => {
-            this.params.delete(key);
-        });
-        this.push();
-    }
-
-	entries = () => {
-		let entries = [];
-		for (let entry of this.params.entries()) {
-			// console.log(entry[0] + ', ' + entry[1]);
-			// entries.push(entry[0] + ', ' + paentryir[1])
-			// entries[entry[0]] = entry[1]
-			entries.push({ [entry[0]]: entry[1] });
-		}
-		return entries;
-	};
-
-	push = () => {
-		let locationSearch = window.location.search;
-		let newParams = this.params.toString();
-		if (locationSearch) {
-			locationSearch = locationSearch.startsWith('?') ? locationSearch.substring(1) : locationSearch;
-			if (locationSearch === newParams) return;
-		}
-		window.history.pushState({}, '', decodeURIComponent(`${window.location.pathname}${newParams ? '?' : ''}${this.params}`));
-	};
-}
 
 var loadedSrcs = {};
 export const loadScript = async (src, async = true, type = 'text/javascript') => {

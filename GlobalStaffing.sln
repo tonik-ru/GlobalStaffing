@@ -29,6 +29,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CoinLoanApi", "CoinLoanApi\
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "dependancy", "dependancy", "{FE4D84FD-2357-44E2-BBC3-34573B8DB36E}"
 	ProjectSection(SolutionItems) = preProject
+		dependancy\DEV.bat = dependancy\DEV.bat
 		dependancy\ephtmltopdf.dll = dependancy\ephtmltopdf.dll
 		dependancy\ephtmltopdf.xml = dependancy\ephtmltopdf.xml
 		dependancy\evohtmltopdf.dll = dependancy\evohtmltopdf.dll
@@ -88,6 +89,10 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CoinChangeApi", "CoinChangeApi\CoinChangeApi.csproj", "{94A85026-1733-451A-9DD9-4B0241EB1870}"
 EndProject
 Global
+	GlobalSection(SubversionScc) = preSolution
+		Svn-Managed = True
+		Manager = AnkhSVN - Subversion Support for Visual Studio
+	EndGlobalSection
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
 		Debug|x64 = Debug|x64
@@ -437,9 +442,5 @@ Global
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {3D273856-5A73-4B00-B96D-C660962234E3}
-	EndGlobalSection
-	GlobalSection(SubversionScc) = preSolution
-		Svn-Managed = True
-		Manager = AnkhSVN - Subversion Support for Visual Studio
 	EndGlobalSection
 EndGlobal

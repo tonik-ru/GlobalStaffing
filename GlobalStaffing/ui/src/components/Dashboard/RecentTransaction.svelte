@@ -63,8 +63,8 @@
 						: 'Error Occurred'
 					: undefined}
 				class:c-p={data.confirmStatus == 3 || data.lastError}>
-				<span class="d-flex gap-1 align-items-center">
-					<span>
+				<span class="d-flex gap-1 align-items-center nowrap">
+					<span class="nowrap">
 						{data.outgoing ? '-' + FormatString.Currency(data.fromAmountFiat) : FormatString.Currency(data.toAmountFiat)}
 					</span>
 					{#if data.lastError && data.confirmStatus != 2}

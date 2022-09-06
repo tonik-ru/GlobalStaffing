@@ -13,7 +13,6 @@
 <div class="bg-white">
 	<h5 class="my-4">{_.GetLabel('Verification')}</h5>
 	<p>Below information will be used to verify your identity in case you need to regain access to your account.</p>
-
 	<div class="col-8 col-sm-12-mob">
 		{#if $SettingsInterface.data.loggedUser}
 			<div class="mb-3">

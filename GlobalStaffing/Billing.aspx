@@ -37,7 +37,7 @@
                                                     </tr>
                                                     <tr>
                                                         <td><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Pending") %>:&nbsp;&nbsp;</td>
-                                                        <td class="text-right"><b><asp:Label ID="lblPendingBalance" runat="server"></asp:Label></b><span data-tooltip='<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "billingPendingInfo") %>'><svg class='icon-help-circled svg-16 muted  p-r ml-1 db'><use xlink:href='/ui/public/content/icons/icons.svg#icon-help-circled'></use></svg></span></td>
+                                                        <td class="text-right"><b><asp:Label ID="lblPendingBalance" runat="server"></asp:Label></b><span data-tooltip='<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "billingPendingInfo") %>'><svg class='icon-help-circled svg-16 muted  p-r ml-1 db'><use xlink:href='ui/assets/content/icons/icons.svg#icon-help-circled'></use></svg></span></td>
                                                     </tr>
                                                 </table>
                                                 </asp:PlaceHolder> 
@@ -126,7 +126,7 @@
                 }
             }
             function loadCal() {
-                head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/ui/public/css/tiny-date-picker.min.css" }, function () {
+                head.load({ tinypicker: "Scripts/tiny-date-picker.min.js" }, { tinypickercss: "ui/assets/css/tiny-date-picker.min.css" }, function () {
                     var dateFields = document.querySelectorAll(".dlhistfld");
                     dateFields.forEach(function (field) {
                         let mode = 'dp-below';
@@ -144,7 +144,7 @@
                     loading ? loading.classList.add("visible") : void 0;
                     var content = "";
 
-                    postAjax('/api/Site/billingGetFeeDetails', { id: id }, function (data) {
+                    postAjax('api/Site/billingGetFeeDetails', { id: id }, function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
                         
                         let ph = tableCollapseRow(element);
@@ -172,7 +172,7 @@
                 loading ? loading.classList.add("visible") : void 0;
                 var content = "";
 
-                postAjax('/api/Site/billingEditFeeReplenish', {}, function (data) {
+                postAjax('api/Site/billingEditFeeReplenish', {}, function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
                     content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='saveReplenishSettings();' class='btn btn-primary'>"+ langdict.gl_Replenish +"</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + langdict.gl_Cancel + "</a> </div>";
                     overlayBox.setup({
@@ -200,7 +200,7 @@
                 head.ready(["jquery"], function () {
                     $.ajax({
                         type: "POST",
-                        url: "/api/Site/billingSaveFeeReplenish",
+                        url: "api/Site/billingSaveFeeReplenish",
                         data: $(document.forms['frmEdit']).serialize(),
                         success: function (data) {
                             loading ? loading.classList.remove("visible") : void 0;

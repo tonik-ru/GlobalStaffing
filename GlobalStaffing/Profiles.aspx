@@ -42,7 +42,7 @@
                 <div id="sw_profileAll" class="switch_tab_box active">
                     <div Class="grid_regular borderRadius shadow-normal">
                         <div class="recSearchWrp mt-4" id="profileSearch" runat="server">
-                            <span data-icon="<svg class='icon-search-find'><use xlink:href='/ui/public/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/ui/public/content/icons/icons.svg#icon-search-find"></use></svg></span>
+                            <span data-icon="<svg class='icon-search-find'><use xlink:href='ui/assets/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="ui/assets/content/icons/icons.svg#icon-search-find"></use></svg></span>
                             <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable('profilesTable')" onpaste="searchTable('profilesTable')" placeholder="<%=searchPlaceholder %>" autocomplete="off">
                         </div>
 
@@ -85,7 +85,7 @@
                 head.ready(["jquery"], function () {
                     $.ajax({
                         type: "POST",
-                        url: "/api/Site/profilesQBURL?id=" + profileID,
+                        url: "api/Site/profilesQBURL?id=" + profileID,
                         data: $(document.forms['frmEdit']).serialize(),
                         success: function (data) {
                             box.setAttribute("disabled", "disabled");

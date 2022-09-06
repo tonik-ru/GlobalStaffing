@@ -9,6 +9,7 @@
 	import { userInformation } from './services';
 	import Storage from '../../services/utilities/storage';
 	import { device, isProduction } from '../../services/utilities/general';
+	import {goto} from '@roxi/routify'
 
 	const storage = new Storage();
 
@@ -55,6 +56,15 @@
 		location.replace('/settings');
 	};
 
+	const handleGoTo = (path) => {
+		if (Array.isArray(path)) {
+            $goto(path[0],path[1])
+        } else {
+            $goto(path)
+        }
+		hamburgerActive = false;
+	}
+
 	// console.log({ menus });
 </script>
 
@@ -91,7 +101,7 @@
 				<div
 					in:fly={{ y: 15, delay: 100, duration: 200, easing: quadInOut }}
 					class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center msn"
-					on:click={() => location.replace(menus['Dashboard'].toLowerCase())}>
+					on:click={() => handleGoTo("./")}>
 					<SvgIcon icon="/nopack/multicolor/mc-wallet" className="mb-3" size="sm" />
 					<span class="t-6 fs90">Dashboard</span>
 				</div>
@@ -99,7 +109,7 @@
 					<div
 						in:fly={{ y: 15, delay: 100, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center msn"
-						on:click={() => location.replace(menus['Transaction'].toLowerCase())}>
+						on:click={() => handleGoTo("./activity")}>
 						<SvgIcon icon="/nopack/multicolor/mc-recurringdeposit" className="mb-3" size="sm" />
 						<span class="t-6 fs90">Activity</span>
 					</div>
@@ -107,21 +117,21 @@
 				<div
 					in:fly={{ y: 15, delay: 120, duration: 200, easing: quadInOut }}
 					class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center msn"
-					on:click={() => location.replace('/settings')}>
+					on:click={() => handleGoTo("./settings")}>
 					<SvgIcon icon="/nopack/multicolor/mc-settings" className="mb-3" size="sm" />
 					<span class="t-6 fs90">Settings</span>
 				</div>
 				<div
 					in:fly={{ y: 15, delay: 140, duration: 200, easing: quadInOut }}
 					class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center msn"
-					on:click={switchUser}>
+					on:click={()=> {hamburgerActive = false; switchUser()}}>
 					<SvgIcon icon="/nopack/multicolor/mc-switch" className="mb-3" size="sm" />
 					<span class="t-6 fs90">Switch Customer</span>
 				</div>
 				<div
 					in:fly={{ y: 15, delay: 160, duration: 200, easing: quadInOut }}
 					class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center msn"
-					on:click={() => userLogoff(false, true, false)}>
+					on:click={() => {hamburgerActive = false; userLogoff(false, true, false)}}>
 					<SvgIcon icon="/nopack/multicolor/mc-logoff" className="mb-3" size="sm" />
 					<span class="t-6 fs90">Logoff</span>
 				</div>
@@ -137,7 +147,7 @@
 					<div
 						in:fly={{ y: 15, delay: 160, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-						on:click={() => (passFunction = 'wizard-1')}>
+						on:click={() => {hamburgerActive = false; passFunction = 'wizard-1'}}>
 						<SvgIcon icon="/nopack/multicolor/mc-paybills" className="mb-3" size="sm" />
 						<span class="t-6 fs90">Pay</span>
 					</div>
@@ -147,7 +157,7 @@
 					<div
 						in:fly={{ y: 15, delay: 180, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-						on:click={() => (passFunction = 'wizard-0')}>
+						on:click={() => {hamburgerActive = false; passFunction = 'wizard-0'}}>
 						<SvgIcon icon="/nopack/multicolor/mc-transfer" className="mb-3" size="sm" />
 						<span class="t-6 fs90">Transfer</span>
 					</div>
@@ -157,7 +167,7 @@
 					<div
 						in:fly={{ y: 15, delay: 160, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-						on:click={() => location.replace(menus['Invoices'])}>
+						on:click={() => handleGoTo("./invoices")}>
 						<SvgIcon icon="/nopack/multicolor/mc-paybills" className="mb-3" size="sm" />
 						<span class="t-6 fs90">Request</span>
 					</div>
@@ -167,7 +177,7 @@
 					<div
 						in:fly={{ y: 15, delay: 160, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-						on:click={() => location.replace(menus['Gift Cards'])}>
+						on:click={() => handleGoTo(['/v0/[any]', {any: "giftcards"}])}>
 						<SvgIcon icon="/nopack/multicolor/mc-giftcards" className="mb-3" size="sm" />
 						<span class="t-6 fs90">Gift Cards</span>
 					</div>
@@ -177,7 +187,7 @@
 					<div
 						in:fly={{ y: 15, delay: 160, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-						on:click={() => location.replace(menus['Onetime Deposit'])}>
+						on:click={() => handleGoTo(['/v0/[any]', {any: "deposits"}])}>
 						<SvgIcon icon="/nopack/multicolor/mc-deposit" className="mb-3" size="sm" />
 						<span class="t-6 fs90">Deposit</span>
 					</div>
@@ -191,7 +201,7 @@
 					<div
 						in:fly={{ y: 15, delay: 270, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-						on:click={() => location.replace(menus['Accounts'])}>
+						on:click={() => handleGoTo(['/v0/[any]', {any: "accounts"}])}>
 						<SvgIcon icon="/nopack/multicolor/mc-accounts" className="mb-3" size="sm" />
 						<span class="t-6 fs90">Wallets</span>
 					</div>
@@ -199,7 +209,7 @@
 				<div
 					in:fly={{ y: 15, delay: 280, duration: 200, easing: quadInOut }}
 					class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-					on:click={() => gotoBilling()}>
+					on:click={() => handleGoTo("./settings/users")}>
 					<SvgIcon icon="/nopack/multicolor/mc-users" className="mb-3" size="sm" />
 					<span class="t-6 fs90">Users</span>
 				</div>
@@ -207,7 +217,7 @@
 					<div
 						in:fly={{ y: 15, delay: 290, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-						on:click={() => location.replace(menus['New Customer'])}>
+						on:click={() => handleGoTo(['/v0/[any]', {any: "newcustomer"}])}>
 						<SvgIcon icon="/nopack/multicolor/mc-newcustomer" className="mb-3" size="sm" />
 						<span class="t-6 fs90">New Customer</span>
 					</div>
@@ -216,7 +226,7 @@
 					<div
 						in:fly={{ y: 15, delay: 260, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-						on:click={() => location.replace('/wattum')}>
+						on:click={() => handleGoTo("./wattum")}>
 						<SvgIcon icon="/nopack/multicolor/mc-scheduledpay" className="mb-3" size="sm" />
 						<span class="t-6 fs90">Wattum</span>
 					</div>
@@ -229,7 +239,7 @@
 				<div
 					in:fly={{ y: 15, delay: 100, duration: 200, easing: quadInOut }}
 					class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center"
-					on:click={() => location.replace('/helpdesk')}>
+					on:click={() => handleGoTo("./helpdesk")}>
 					<SvgIcon icon="/nopack/multicolor/mc-users" className="mb-3" size="sm" />
 					<span class="t-6 fs90">Help Desk</span>
 				</div>
@@ -243,7 +253,7 @@
 						<div
 							in:fly={{ y: 15, delay: 300, duration: 200, easing: quadInOut }}
 							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-							on:click={() => location.replace(menus['Reports'])}>
+							on:click={() => handleGoTo("./reports")}>
 							<SvgIcon icon="/nopack/multicolor/mc-recurringdeposit" className="mb-3" size="sm" />
 							<span class="t-6 fs90">Reports</span>
 						</div>
@@ -252,7 +262,7 @@
 						<div
 							in:fly={{ y: 15, delay: 300, duration: 200, easing: quadInOut }}
 							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-							on:click={() => location.replace(menus['Exchanges'])}>
+							on:click={() => handleGoTo(['/v0/[any]', {any: "exchanges"}])}>
 							<SvgIcon icon="/nopack/multicolor/mc-exchanges" className="mb-3" size="sm" />
 							<span class="t-6 fs90">Exchanges</span>
 						</div>
@@ -261,7 +271,7 @@
 						<div
 							in:fly={{ y: 15, delay: 305, duration: 200, easing: quadInOut }}
 							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-							on:click={() => location.replace(menus['Reserves'])}>
+							on:click={() => handleGoTo(['/v0/[any]', {any: "reserves"}])}>
 							<SvgIcon icon="/nopack/multicolor/mc-proxies" className="mb-3" size="sm" />
 							<span class="t-6 fs90">Reserves</span>
 						</div>
@@ -270,7 +280,7 @@
 						<div
 							in:fly={{ y: 15, delay: 310, duration: 200, easing: quadInOut }}
 							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-							on:click={() => location.replace(menus['Cashflow'])}>
+							on:click={() => handleGoTo(['/v0/[any]', {any: "cashflow"}])}>
 							<SvgIcon icon="/nopack/multicolor/mc-proxies" className="mb-3" size="sm" />
 							<span class="t-6 fs90">Cashflow</span>
 						</div>
@@ -279,7 +289,7 @@
 						<div
 							in:fly={{ y: 15, delay: 315, duration: 200, easing: quadInOut }}
 							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-							on:click={() => location.replace(menus['Proxies'])}>
+							on:click={() => handleGoTo(['/v0/[any]', {any: "proxies"}])}>
 							<SvgIcon icon="/nopack/multicolor/mc-proxies" className="mb-3" size="sm" />
 							<span class="t-6 fs90">Proxies</span>
 						</div>
@@ -288,7 +298,7 @@
 						<div
 							in:fly={{ y: 15, delay: 320, duration: 200, easing: quadInOut }}
 							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-							on:click={() => location.replace(menus['Compliance'])}>
+							on:click={() => handleGoTo(['/v0/[any]', {any: "kyc"}])}>
 							<SvgIcon icon="/nopack/multicolor/mc-proxies" className="mb-3" size="sm" />
 							<span class="t-6 fs90">Compliance</span>
 						</div>
@@ -297,7 +307,7 @@
 						<div
 							in:fly={{ y: 15, delay: 325, duration: 200, easing: quadInOut }}
 							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-							on:click={() => location.replace(menus['Blocked IPs'])}>
+							on:click={() => handleGoTo(['/v0/[any]', {any: "blockedips"}])}>
 							<SvgIcon icon="/nopack/multicolor/mc-proxies" className="mb-3" size="sm" />
 							<span class="t-6 fs90">Blocked IPs</span>
 						</div>
@@ -306,7 +316,7 @@
 						<div
 							in:fly={{ y: 15, delay: 330, duration: 200, easing: quadInOut }}
 							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-							on:click={() => location.replace(menus['Adhoc Reports'])}>
+							on:click={() => handleGoTo(['/v0/[any]', {any: "ReportAdhoc"}])}>
 							<SvgIcon icon="/nopack/multicolor/mc-proxies" className="mb-3" size="sm" />
 							<span class="t-6 fs90">Adhoc Reports</span>
 						</div>

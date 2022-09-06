@@ -22,7 +22,6 @@
 			let nftAccIndex = $accountsIncludingSub.findIndex((i) => i.nftStore);
 			if (nftAccIndex > -1) {
 				NFTStorage = $accountsIncludingSub[nftAccIndex];
-				console.log(NFTStorage);
 				if (NFTStorage) {
 					for (let nft of NFTStorage.nfts) {
 						machinesArray.push(...nft.assets);

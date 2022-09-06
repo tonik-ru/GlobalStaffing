@@ -275,9 +275,6 @@
 </div>
 
 <style>
-	.invoicePM {
-		max-width: 430px;
-	}
 	:global(.invoiceStatus) {
 		font-size: 18px;
 		line-height: 18px;

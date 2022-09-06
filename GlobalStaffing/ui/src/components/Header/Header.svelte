@@ -10,7 +10,8 @@
 	import { device, mobilesearch, src, isProduction } from '../../services/utilities/general';
 	import Notifications from './Notifications.svelte';
 	import Wizard from '../Payments/Wizard.svelte';
-	import { onDestroy } from 'svelte';
+	import { onDestroy, onMount } from 'svelte';
+	import {goto, afterUrlChange, params} from '@roxi/routify'
 
 	let data = new Data();
 	let hamburgerActive = false;
@@ -24,19 +25,22 @@
 	};
 
 	const headerInit = async () => {
-		setTimeout(() => {
+		setTimeout(async () => {
 			const storage = new Storage();
 			const bbHdr = document.getElementById('bbHeader');
 			if (bbHdr) {
 				const html = bbHdr.outerHTML.toString();
 				storage.set('bbHdr', encodeURI(html));
 			}
+
+			if (!$params.w) {
+				openWizard = false;
+			} else if ($params.w == "pay" || $params.w == "transfer") {
+				startingType = $params.w == "pay" ? 1 : 0
+				openWizard = true;
+			}
 		}, 10);
 	};
-
-	if (!location.pathname.toLowerCase().startsWith('/login')) {
-		headerInit();
-	}
 
 	let scrollY = 0;
 	let showSubMenu = false;
@@ -100,6 +104,23 @@
 		passFunction = '';
 	}
 
+	$afterUrlChange(()=> {
+		if (openWizard && $params.w != "pay" && $params.w != "transfer") {
+			openWizard = false;
+		} else if (!openWizard && $params.w == "pay" || $params.w == "transfer") {
+			openWizard = true;
+			startingType = $params.w == "pay" ? 1 : 0
+		}
+	});
+
+	let isMounted = false;
+	onMount(async ()=> {
+		if (!location.pathname.toLowerCase().startsWith('/login')) {
+			await headerInit();
+		}
+		isMounted = true;
+	});
+
 	onDestroy(() => {
 		documentTitleUnsubscribe();
 	});
@@ -124,7 +145,7 @@
 					{:else}
 						<Device type="desktop">
 							<div class="flex-1 align-items-center justify-content-start d-flex">
-								<img class="bbLogo c-p" on:click={() => window.location.replace('/')} src="{src}/contenttheme/{$themeID}/logo-icon.svg" alt="logo" style="margin-left:15px;" />
+								<img class="bbLogo c-p" on:click={() => window.location.replace('/')} src="{src}/assets/contenttheme/{$themeID}/logo-icon.svg" alt="logo" style="margin-left:15px;" />
 							</div>
 						</Device>
 						<div class="container">
@@ -133,10 +154,10 @@
 								<Device type="desktop">
 									<div class="bbMenu d-flex gap-4 p-r align-items-center">
 										<!-- MENUS-->
-										<a href="/wallets">Dashboard</a>
+										<a href="/">Dashboard</a>
 
 										{#if $menus['Transaction']}
-											<a href="/transactions">Activity</a>
+											<a href="/activity">Activity</a>
 										{/if}
 										<!-- {#if $menus['Pay Bills'] || $menus['Transfer Funds'] || $menus['Invoices'] || $menus['Withdraw To Bank'] || $menus['Send Wire Transfer']}
 											<span class="link" use:subMenu class:active={showSubMenu && subID == 'payments'} data-id="payments">Payments</span>
@@ -151,11 +172,11 @@
 										{/if}
 
 										{#if $menus['Invoices']}
-											<a href={$menus['Invoices']}>Request Payment</a>
+											<a href="/invoices">Request Payment</a>
 										{/if}
 
 										{#if $menus['NFT Assets'] && $accountInformation.cid == 195}
-											<span class="link" on:click={() => location.replace('/wattum')}>Wattum</span>
+											<span class="link" on:click={() => $goto('./wattum')}>Wattum</span>
 										{/if}
 
 										<!-- {#if $menus['New Customer'] || $menus['Compliance'] || $menus['Reserves'] || $menus['Exchanges'] || $menus['Blocked IPs'] || $menus['Reports'] || $menus['Cashflow']}
@@ -211,7 +232,7 @@
 								</Device>
 								<Device type="mobile">
 									<div class="flex-1 align-items-center justify-content-center d-flex" on:click={() => window.location.replace('/')}>
-										<img class="bbLogo" src="{src}/contenttheme/{$themeID}/logo-icon.svg" alt="logo" />
+										<img class="bbLogo" src="{src}/assets/contenttheme/{$themeID}/logo-icon.svg" alt="logo" />
 									</div>
 								</Device>
 								<Device type="desktop">
@@ -240,7 +261,7 @@
 	{/if}
 </div>
 
-{#if openWizard}
+{#if isMounted && openWizard}
 	<Boundary silent onError={console.error}>
 		<Wizard bind:open={openWizard} bind:startingType />
 	</Boundary>
@@ -309,8 +330,8 @@
 		height: 7px;
 		transition: all 0.2s ease;
 		background-color: var(--text-color);
-		-webkit-mask-image: url(/ui/public/content/icons/arrow-down.svg);
-		mask-image: url(/ui/public/content/icons/arrow-down.svg);
+		-webkit-mask-image: url(/assets/content/icons/arrow-down.svg);
+		mask-image: url(/assets/content/icons/arrow-down.svg);
 		mask-repeat: no-repeat;
 		-webkit-mask-repeat: no-repeat;
 	}

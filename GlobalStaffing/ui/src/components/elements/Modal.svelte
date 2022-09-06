@@ -1,5 +1,4 @@
 <svelte:options accessors={true} />
-
 <!--
     BBA Modal
     Developer: Nejc Fleimisch Bezlaj
@@ -18,6 +17,7 @@
 -->
 <script context="module">
 	let modals = 0;
+	let modalsArray = [];
 </script>
 
 <script lang="ts">
@@ -27,12 +27,16 @@
 	import { onDestroy, onMount } from 'svelte';
 	import { Button, SvgIcon } from './../../services/elements';
 	import { createEventDispatcher } from 'svelte';
-	import { device, scrollTo } from '../../services/utilities/general';
+	import { device, scrollTo, removeItemFromArray } from '../../services/utilities/general';
+	import { deleteParams } from '../../services/utilities/urls';
+	import {goto, activeRoute, beforeUrlChange, afterUrlChange, params} from '@roxi/routify';
+	
+	modals += 1;
 
-	/* Element options */
 	export let id = '';
 	let randomN = Math.floor(Math.random() * 10000);
 	if (!id) id = 'bbModal' + randomN;
+	
 	export let title: string = '',
 		text: string = '',
 		html: string = '', // BE CAREFUL HOW THIS IS USED, AVOID XSS
@@ -63,17 +67,21 @@
 		icon = undefined,
 		iconSize: string | number = 'lg',
 		topMargin = 0,
-		/* End element options */
+		uniqueID= 0,
 
 		ref = null /** Obtain a reference to the button HTML element */,
 		open = false,
-		// export let data = [];
+
+		forceCloseOtherModals = false,
 
 		hideContent = false,
 		hideSubTitle = false,
 		centerAlign = true,
 		caller = undefined,
-		/* mobile specific props */
+
+		onMountURLParameter = undefined, // {key:value}
+		onDestroyURLParameter = undefined, // {key:null} 
+
 		mobileNavBar = kind == 'full' || (kind == 'crystal' && $device.mobile) ? true : false,
 		mobileSubBarTitle = '',
 		mobileNavBarTitleSwap = false,
@@ -81,49 +89,44 @@
 		mobileBarClose = true,
 		mobileBarBack = false;
 
+	const dispatch = createEventDispatcher();
+
 	let modalBox = null,
 		refBox = null,
 		sizeSet = false,
 		fullSize = false,
 		rememberPositionTop = undefined,
-		hasSlots = $$slots.default != undefined ? true : false;
-
-	const dispatch = createEventDispatcher();
-
-	modals += 1;
-
+		hasSlots = $$slots.default != undefined ? true : false,
+		body = document.body,
+	 	closeRan = false,
+		mounted = false,
+		mTmr,
+		bodyScroll = true;
+	
 	$: if (actionText || !actionText) {
 		if (!actionText) {
 			actionText = message ? 'Close' : kind.toLowerCase() == 'warning' ? 'Confirm' : 'Save';
 		}
 	}
 
-	let closeRan = false;
-	const close = async (click = false) => {
-		closeRan = true;
-		modals -= 1;
-		if (modals == 0 && rememberPositionTop != undefined) {
-			scrollTo(rememberPositionTop, false);
-		}
-		open = false;
-		if (click && differentiateCloseClick) {
-			dispatch('clickclose');
-		} else {
-			dispatch('close');
-		}
-	};
-
-	const submit = async () => {
-		dispatch('submit');
-		if (!keepOpen) close();
-	};
-
 	onMount(async () => {
-		clearTimeout(mTmr);
-		mTmr = setTimeout(() => {
-			mounted = true;
-		}, 500);
-		setSize();
+		await setSize();
+
+		if (forceCloseOtherModals) {
+			handleForceCloseOthers();
+		}
+
+		if (ref && !modalsArray.includes(ref)) {
+			modalsArray.push(ref);
+			ref.addEventListener('SD', () => {
+				close();
+			});
+		}
+
+		if (onMountURLParameter && typeof onMountURLParameter == "object") {
+			$goto($activeRoute.leaf.node.path, {...$activeRoute.params, [Object.keys(onMountURLParameter)[0]]: Object.values(onMountURLParameter)[0]});
+		}
+
 		document.addEventListener('click', documentClick, true);
 		if (ref != null) {
 			document.body.insertAdjacentElement('beforeend', ref);
@@ -136,18 +139,77 @@
 		}
 
 		document.addEventListener('keydown', escKeyClose, true);
+
+		clearTimeout(mTmr);
+		mTmr = setTimeout(() => {
+			mounted = true;
+		}, 500);
 	});
 
-	onDestroy(() => {
-		document.removeEventListener('click', documentClick, true);
-		document.removeEventListener('keydown', escKeyClose, true);
-		if (addHideScrollBar) body.classList.remove('hideScrollBar');
-		if (removeHideScrollBar) body.classList.add('hideScrollBar');
-
-		if (!closeRan) {
-			close();
+	$afterUrlChange(()=> {
+		if (open && onDestroyURLParameter) {
+			let key = Object.keys(onDestroyURLParameter)[0];
+			if (!$params[key]) {
+				close();
+			}
 		}
 	});
+
+	onDestroy(async () => {
+		document.removeEventListener('click', documentClick, true);
+		document.removeEventListener('keydown', escKeyClose, true);
+		
+		if (!closeRan) {
+			await close();
+		}
+
+		if (onDestroyURLParameter && typeof onDestroyURLParameter == "object") {
+			let key = Object.keys(onDestroyURLParameter)[0];
+			let params = deleteParams({[key]:null}, true);
+			$goto($activeRoute.leaf.node.path, {...params});
+		}
+
+		if (addHideScrollBar || modals <=0) body.classList.remove('hideScrollBar');
+		if (removeHideScrollBar && modals > 0) body.classList.add('hideScrollBar');
+	});
+
+	const close = async (click = false) => {
+		closeRan = true;
+		modals -= 1;
+		if (modals == 0 && rememberPositionTop != undefined) {
+			scrollTo(rememberPositionTop, false);
+		}
+		if (ref) {
+			modalsArray = removeItemFromArray(modalsArray, ref);
+			let rID = id;
+			setTimeout(() => {
+				let rIDel = document.getElementById(rID);
+				if (rIDel) {
+					rIDel.remove();
+				}
+			}, 100);
+		}
+
+		open = false;
+
+		if (click && differentiateCloseClick) {
+			dispatch('clickclose');
+		} else {
+			dispatch('close');
+		}
+	};
+
+	const submit = async () => {
+		dispatch('submit');
+		if (!keepOpen) close();
+	};
+
+	const handleForceCloseOthers = () => {
+		const event = new CustomEvent('SD', {});
+		for (let r of modalsArray) {
+			r.dispatchEvent(event);
+		} 
+	}
 
 	if (!kind) {
 		if (widget) {
@@ -238,9 +300,6 @@
 		}
 	}
 
-	/* document event to detect clicks outside element, will close context menu */
-	const documentClick = (event) => {};
-
 	/* Modal Size Logic */
 	let windowHeight,
 		windowWidth,
@@ -254,8 +313,6 @@
 		_modalH = null;
 
 	$: if (!fullSize && modalBox != null) {
-		//modalHeight = modalBox.offsetHeight;
-		//modalWidth = modalBox.offsetWidth;
 
 		if (modalHeight > windowHeight) {
 			modalH_gt_windowH = true;
@@ -271,20 +328,15 @@
 
 	$: !fullSize && modalBox ? (modalHeight = modalHeight + parseInt(window.getComputedStyle(modalBox).paddingTop) * 2) : undefined;
 
-	let mounted = false,
-		mTmr,
-		body = window ? window['body'] : undefined,
-		bodyScroll = true;
-
 	if (fullSize && body && !body.classList.contains('hideScrollBar')) {
 		body.classList.add('hideScrollBar');
 		bodyScroll = false;
 		addHideScrollBar = true;
 	}
-	const setSize = () => {
+	const setSize = async () => {
 		if (!modalBox) return;
 		clearTimeout(mTmr);
-		mTmr = setTimeout(() => {
+		mTmr = setTimeout(async () => {
 			if (modalBox) {
 				modalWidth = modalBox.offsetWidth;
 				modalHeight = modalBox.offsetHeight;
@@ -293,6 +345,9 @@
 		}, 50);
 	};
 	/* End Modal Size Logic */
+
+	/* document event to detect clicks outside element, will close context menu */
+	const documentClick = (event) => {};
 
 	// esc key exit modal
 	const escKeyClose = async (e) => {
@@ -320,7 +375,7 @@
 </script>
 
 {#if open}
-	<div {id} class="bbModal {fullSize ? 'full' : ''} kind-{kind}" bind:this={ref} data-count={modals} data-caller={caller || undefined}>
+	<div {id} class="bbModal {fullSize ? 'full' : ''} kind-{kind}" bind:this={ref} data-count={modals} data-caller={caller || undefined} data-uniq={uniqueID}>
 		<div class="OBBG {fullSize ? 'full' : ''} {look == 'crystal' ? 'bg-blur' : ''}" in:fade={{ duration: 150, easing: quartInOut }} />
 		{#if allowTopClose && fullSize && $device.desktop}
 			<div class="OBClose c-p" style:top={topMargin ? topMargin + 'px' : undefined} on:click={() => close(true)}>
@@ -341,7 +396,7 @@
 			class:fixed={!modalH_gt_windowH}
 			class:scrolling={modalHeight > windowHeight || obContentHeight > windowHeight}
 			class:hasMB={mobileNavBar}
-			style="width:100%; max-width:{width}px;
+			style="width:100vw; max-width:{width}px;
             {!fullSize && (modalWidth < windowWidth || windowWidth > 767) ? 'left:calc(50% - ' + modalWidth / 2 + 'px)' : 'left:0'};
             {!fullSize ? (modalHeight < windowHeight ? 'top:calc(50% - ' + modalHeight / 2 + 'px)' : 'top:' + setTopPosition + 'px;') : topMargin ? 'top:' + topMargin + 'px' : ''};">
 			<div
@@ -473,7 +528,7 @@
 	.bbModal {
 		position: absolute;
 		z-index: 500;
-		width: 100% !important;
+		width: 100vw !important;
 		height: 100% !important;
 		min-height: 100vh !important;
 		top: 0 !important;
@@ -575,7 +630,7 @@
 		top: 0;
 		width: 100vw !important;
 		height: 100vh !important;
-		max-width: 100% !important;
+		max-width: 100vw !important;
 		max-height: 100% !important;
 		padding: 0 !important;
 		margin: 0 !important;

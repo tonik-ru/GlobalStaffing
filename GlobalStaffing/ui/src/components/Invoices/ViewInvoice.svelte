@@ -20,6 +20,12 @@
 		invoice = await coreInvoices.loadInvoiceByPublicID(url);
 	});
 
+	const showClose = () => {
+        if (document.referrer == ''){
+            return false;
+        }
+        return true;
+    }
 	// const payInvoice = async (confirmed: boolean = false) => {
 	// 	if (!confirmed && invoice.invoices[0].markPaidDate && !invoice.invoices[0].markPaidDate.startsWith('000')) {
 	// 		// render warning popup
@@ -144,10 +150,14 @@
 				<p>Please pay the invoice by {FormatString.Date(invoice['invoices'][0].dueDate)}.</p>
 				<div class="d-flex gap-2 justify-content-md-start justify-content-center flex-column flex-md-row">
 					<Button text="Pay Now" size="lg" onClick={() => coreInvoices.payInvoice()} />
-					<Button text="Close" size="lg" kind="default" onClick={() => window.close()} />
+                        {#if (showClose())}
+					        <Button text="Close" size="lg" kind="default" onClick={() => window.close()} />
+                        {/if}
 				</div>
 			{:else if $accountInformation.isLoggedIn}
-				<Button text="Close" size="lg" kind="primary btn-w1" onClick={() => window.close()} />
+                {#if (showClose())}
+				    <Button text="Close" size="lg" kind="primary btn-w1" onClick={() => window.close()} />
+                {/if}
 			{/if}
 		</div>
 	{:else}

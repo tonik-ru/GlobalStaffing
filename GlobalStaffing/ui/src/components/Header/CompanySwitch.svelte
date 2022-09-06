@@ -125,7 +125,7 @@
 				class="bbSubMenu b-r bg-white shadow-menu msn p0 p-a z5 wfc align-self-start d-flex flex-column"
 				style="top:110%;right:0px">
 				{#if switchComponent}
-					<svelte:component this={switchComponent} {customers} bind:preventCompClose={preventClose} bind:compTimer={subTmr} />
+					<svelte:component this={switchComponent} {customers} bind:preventCompClose={preventClose} bind:compTimer={subTmr} on:closeMenu={()=> showSubMenu = false} />
 				{:else}
 					<SvgIcon icon="/nopack/animated-fixed-loader" size="sm" className="AlignCenter my-3" />
 				{/if}

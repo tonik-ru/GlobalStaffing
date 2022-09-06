@@ -5,6 +5,7 @@
     "module": "esnext",
     "target": "esnext",
     "types": [
+      "vite-plugin-pwa/client",
       "node",
       "svelte"
     ]
@@ -29,5 +30,5 @@
 // },
 
   "include": [ "src/**/*" ],
-  "exclude": [ "node_modules/*", "__sapper__/*", "public/*" ]
+  "exclude": [ "node_modules/*", "__sapper__/*", "public/*", "assets/*" ]
 }

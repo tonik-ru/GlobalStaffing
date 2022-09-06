@@ -1,11 +1,11 @@
 <script>
 	import { Button, Tabs } from '../../services/elements';
 	import Access from './Security/Access.svelte';
-	import Activity from './Security/Activity.svelte';
+	import Activity from './Security/Activity.svelte'
 	import Devices from './Security/Devices.svelte';
 	import Verification from './Security/Verification.svelte';
 	import History from './Security/History.svelte';
-	import Approval from './Approvals.svelte';
+	import Approval from './Security/Approvals.svelte';
 	import { accountInformation } from '../../services/utilities/stores';
 	import { onMount } from 'svelte';
 	import { RecurringModals } from '../modals/recurringModals';

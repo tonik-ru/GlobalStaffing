@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import { createEventDispatcher, onDestroy } from 'svelte';
 	import { tweened } from 'svelte/motion';
 	import { linear as easing } from 'svelte/easing';
@@ -7,69 +7,111 @@
 	const dispatch = createEventDispatcher();
 
 	export let countdown = 60;
+	export let devideFactor = 1;
 	export let className = '';
 	export let componentClass = '';
 	export let circle = true;
+	export let tiny = false;
+	export let restartOnReachEnd = false;
+	export let isClock = false;
+	export let reverse = false;
+	export let pause = false;
+	export let pulse:boolean|number = false;
+	export let timeBasedClass = {timeleft:3, class:""}
+	// supported classes: "danger"
+
+	let timeBasedClassExtract = ""
+	let pulseClass = pulse === true ? "pulse" : ""
+
+	if (isClock) {
+		countdown = 60 / devideFactor;
+	}
 
 	let now = Date.now();
 	let end = now + countdown * 1000;
 
-	$: count = Math.round((end - now) / 1000);
-	$: h = Math.floor(count / 3600);
-	$: m = Math.floor((count - h * 3600) / 60);
-	$: s = count - h * 3600 - m * 60;
+	let count,h,m,s
+	$: {
+		count = Math.round((end - now) / 1000);
+		let t = new Date().getSeconds();
+		if (isClock) {
+			count = countdown - t;
+			if (count < 0) {
+				count = count + countdown
+			}
+			h = Math.floor(count / 3600);
+			m = Math.floor((count - h * 3600) / 60);
+			s = count - h * 3600 - m * 60;
+			if (restartOnReachEnd && s < 1) {
+				s = countdown;
+				offset.set(1, {duration:0})
+				rotation.set(360, {duration:0})
+			}
+		} else {
+			h = Math.floor(count / 3600);
+			m = Math.floor((count - h * 3600) / 60);
+			s = count - h * 3600 - m * 60;
+		}
+		offset.set(Math.max(count - 1, 0) / countdown);
+		rotation.set((Math.max(count - 1 , 0) / countdown) * 360);
 
-	function updateTimer() {
-		now = Date.now();
+		if (timeBasedClass && timeBasedClass.class && count <= timeBasedClass.timeleft) {
+			timeBasedClassExtract = timeBasedClass.class
+		} else {
+			timeBasedClassExtract = ""
+		}
+
+		if (typeof pulse == "number") {
+			if (count <= pulse) {
+				pulseClass = "pulse"
+			} else {
+				pulseClass = ""
+			}
+		}
 	}
 
+	// $:console.log(count);
+
+	let reset = false;
+	function updateTimer() {
+		now = Date.now()
+	}
+	
 	let interval = setInterval(updateTimer, 1000);
-	$: if (count === 0) {
+	$: if (pause) {
+		clearInterval(interval);
+	} else {
+		clearInterval(interval);
+		setInterval(updateTimer, 1000);
+	}
+
+
+	$: if (count === 0 && !pause) {
 		clearInterval(interval);
 		dispatch('done');
+		if (restartOnReachEnd) {
+			timeBasedClassExtract = "";
+			if (typeof pulse == "number") {
+				pulseClass = "";
+			}
+			handleReset();
+		}
 	}
 
-	let isPaused;
-	let isResetting;
 	const duration = 1000;
 
-	let offset = tweened(1, { duration, easing });
-	let rotation = tweened(360, { duration, easing });
+	let offset = tweened(1, { duration });
+	let rotation = tweened(360, { duration });
 
-	$: offset.set(Math.max(count - 1, 0) / countdown);
-	$: rotation.set((Math.max(count - 1, 0) / countdown) * 360);
 
-	//   function handleNew() {
-	//     clearInterval(interval);
-	//     dispatch('new');
-	//   }
-	//   function handleStart() {
-	//     now = Date.now();
-	//     end = now + count * 1000;
-	//     interval = setInterval(updateTimer, 1000);
-	//     offset.set(Math.max(count - 1, 0) / countdown);
-	//     rotation.set((Math.max(count - 1, 0) / countdown) * 360);
-	//     isPaused = false;
-	//   }
-
-	//   function handlePause() {
-	//     offset.set(count / countdown);
-	//     rotation.set((count / countdown) * 360);
-	//     clearInterval(interval);
-	//     isPaused = true;
-	//   }
-
-	//   function handleReset() {
-	//     clearInterval(interval);
-	//     isResetting = true;
-	//     isPaused = false;
-	//     Promise.all([offset.set(1), rotation.set(360)]).then(() => {
-	//       isResetting = false;
-	//       now = Date.now();
-	//       end = now + countdown * 1000;
-	//       interval = setInterval(updateTimer, 1000);
-	//     });
-	//   }
+	  function handleReset() {
+		reset= true;
+		offset.set(1, {duration:0})
+		rotation.set(360, {duration:0})
+		now = Date.now();
+		end = now + countdown * 1000;
+		interval = setInterval(updateTimer, 1000);
+	  }
 
 	function padValue(value, length = 2, char = '0') {
 		const { length: currentLength } = value.toString();
@@ -82,33 +124,37 @@
 	});
 </script>
 
-<main class="{className} {circle ? 'circle' : ''}">
+<main class="{className} {timeBasedClassExtract} {tiny ? "tiny": ""} {pulseClass} {circle ? 'circle' : ''}">
 	{#if circle}
-		<svg in:fly={{ y: -5 }} viewBox="-50 -50 100 100" width={circle ? 250 : 300} height={circle ? 250 : 80} class={componentClass}>
+		<svg in:fly={{ y: -5 }} viewBox={tiny ? "-4 -4 8 8" : "-50 -50 100 100" } preserveAspectRatio="xMaxYMax meet" width={circle ? tiny ? 1 : 250 : 300} height={circle ? tiny ? 1 : 250 : 80} class={componentClass} {...$$restProps}>
 			<title>Remaining: {count}</title>
 			{#if circle}
-				<g fill="none" stroke="currentColor" stroke-width="2">
-					<circle stroke="currentColor" r="46" />
-					<path stroke="hsl(208, 100%, 50%)" d="M 0 -46 a 46 46 0 0 0 0 92 46 46 0 0 0 0 -92" pathLength="1" stroke-dasharray="1" stroke-dashoffset={$offset} />
+				<g fill="none" stroke="currentColor" stroke-width="{tiny ? 1.2 : 2}">
+					<circle class="cd_emptycircle" stroke="currentColor" r={tiny ? "3" : "46"} />
+					<path class="cd_fillcircle" stroke="hsl(208, 100%, 50%)" d={tiny ? "M 0 -3 a 3 3 0 0 0 0 6 3 3 0 0 0 0 -6" : "M 0 -46 a 46 46 0 0 0 0 92 46 46 0 0 0 0 -92" } pathLength="1" stroke-dasharray="1" stroke-dashoffset={$offset} />
 				</g>
-				<g fill="hsl(208, 100%, 50%)" stroke="none">
-					<g transform="rotate({$rotation})">
-						<g transform="translate(0 -46)">
-							<circle r="4" />
+				{#if !tiny}
+					<g fill="hsl(208, 100%, 50%)" stroke="none">
+						<g transform="rotate({$rotation})">
+							<g transform="translate(0 -46)">
+								<circle r="4" />
+							</g>
 						</g>
 					</g>
-				</g>
+				{/if}
 			{/if}
 
-			<g fill="currentColor" text-anchor="middle" dominant-baseline="baseline" font-size={circle ? 13 : 80}>
-				<text x="-3" y={circle ? 6.5 : 10}>
-					{#each Object.entries({ h, m, s }) as [key, value], i}
-						{#if countdown >= 60 ** (2 - i)}
-							<tspan dx="3" font-weight="bold">{padValue(value)}</tspan><tspan dx="0.5" font-size={circle ? 7 : 50}>{key}</tspan>
-						{/if}
-					{/each}
-				</text>
-			</g>
+			{#if !tiny}
+				<g fill="currentColor" text-anchor="middle" dominant-baseline="baseline" font-size={circle ? 13 : 80}>
+					<text x="-3" y={circle ? 6.5 : 10}>
+						{#each Object.entries({ h, m, s }) as [key, value], i}
+							{#if countdown > 60 ** (2 - i)}
+								<tspan dx="3" font-weight="bold">{padValue(value)}</tspan><tspan dx="0.5" font-size={circle ? 7 : 50}>{key}</tspan>
+							{/if}
+						{/each}
+					</text>
+				</g>
+			{/if}
 		</svg>
 	{/if}
 
@@ -116,7 +162,7 @@
 		<div class="countDownTimer d-flex gap-0 align-items-end h4">
 			{#if count > 0}
 				{#each Object.entries({ h, m, s }) as [key, value], i}
-					{#if countdown >= 60 ** (2 - i)}
+					{#if countdown > 60 ** (2 - i)}
 						<span class="fs120 t-8" style="line-height:1em">{padValue(value)}</span>
 						<span class="fs80 t-4" style="line-height:1em; margin-right:1px; position:relative; bottom:1.5px;">{key}</span>
 					{/if}
@@ -168,9 +214,18 @@
 </main>
 
 <style>
-	main.circle {
-		padding: 0rem 1rem;
-	}
+	main.circle {padding: 0rem 1rem;}
+	main svg { transform-origin: center;}
+	main.tiny svg {transform:scale(1.06)}
+	main.danger circle.cd_emptycircle {color:#FFB3B3 !important}
+	main.danger path.cd_fillcircle {stroke:#C81818 !important}
+
+	main.pulse svg {animation-name: pulse;
+            animation-duration: 1s;
+            animation-timing-function:cubic-bezier(0.64,-0.08, 0.13, 1.45);
+            animation-direction:reverse;
+            animation-iteration-count: infinite;
+            animation-play-state: running;}
 
 	main > svg {
 		width: 100%;
@@ -193,4 +248,18 @@
 			justify-items: center;
 		}
 	}
+
+	@keyframes pulse {
+            0% {
+                transform: scale(1.05);
+            }
+  
+            50% {
+                transform: scale(1.2);
+            }
+
+			100% {
+                transform: scale(1.05);
+            }
+        }
 </style>

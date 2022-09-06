@@ -2,7 +2,6 @@ import { writable, get } from 'svelte/store';
 import clone from 'just-clone';
 import fetch from '../../services/utilities/fetch';
 import { UpdateStore } from '../../services/utilities/stores';
-import { Fullpageloader } from '../../services/loaders';
 import { switchUser } from '../Login/services';
 import { ModalCreate } from '../modals/modalHandler';
 import { RecurringModals } from '../modals/recurringModals';
@@ -304,10 +303,9 @@ export class Settings {
 
 export class UserSettings {
 	getUsers = async () => {
-		Fullpageloader();
 		const _SettingsInterface = get(SettingsInterface);
 
-		const response = await fetch.POSTJSON('getUsers', { users: true, invites: true });
+		const response = await fetch.POSTJSONSILENT('getUsers', { users: true, invites: true });
 		if (response.ok) {
 			let res = await response.json();
 			_SettingsInterface.data.users = res;

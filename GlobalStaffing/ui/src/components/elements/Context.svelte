@@ -131,7 +131,7 @@
 
 <div
 	bind:this={ref}
-	class="gsContextMenu cm {className != '' ? ' ' + className : ''} {kind ? 'kind-' + kind : ''} {size}"
+	class="gsContextMenu cm {className != '' ? ' ' + className : ''} {kind ? 'kind-' + kind : ''} {size} svelteContext"
 	class:active={open}
 	on:click|self={({ target }) => {
 		handleOpen(target);

@@ -15,6 +15,7 @@ class ModalInterface {
 	modalOnClose?: any = undefined;
 	modalOnSubmit?: any = undefined;
 	modalCloseOnSubmit?: boolean = false;
+	modalVersion?
 }
 
 export class ModalInsert extends ModalInterface {

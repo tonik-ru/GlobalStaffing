@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { CUSTOM_DOMAIN } from '../services/utilities/urls';
+	import { LOCAL_DOMAIN } from '../services/utilities/urls';
 	const iconFiles = process.env.ICON_FILES;
 
 	function handleMouseOver(event) {
@@ -13,21 +13,32 @@
 	}
 
 	function handleClick(iconFile) {
-		const iconName = iconFile.replace('public/content/icons/', '');
+		const iconName = iconFile.replace('assets/content/icons/', '').replace(".svg", "");
 		if (navigator.clipboard) {
 			navigator.clipboard.writeText(iconName).then(
 				() => {
-					alert('Copied to clipboard successfully.');
+					document.getElementById("note").style.display = "";
+					// alert('Copied to clipboard successfully.');
 				},
 				(err) => {
-					alert('Failed to copy the text to clipboard.');
+					document.getElementById("note").style.display = "";
+					// alert('Failed to copy the text to clipboard.');
 				}
-			);
+				);
+				setTimeout(()=> {
+					document.getElementById("note").style.display = "none";
+				},3000);
 		} else {
 			alert("Browser doesn't support clipboard");
 		}
 	}
 </script>
+
+<div id="note" style="display:none; position:fixed; top:0; left:0; width:100%; background:green; color:white; text-align:center; padding:10px; font-size:15px; font-weight:bold;">
+	<span>
+		Copied to clipboard successfully.
+	</span>
+</div>
 
 <div class="content">
 	<div class="desc">
@@ -39,8 +50,8 @@
 			{#each iconFiles as iconFile}
 				<!-- svelte-ignore a11y-mouse-events-have-key-events -->
 				<span class="icon-results__cell" on:click={() => handleClick(iconFile)} on:mouseover={handleMouseOver} on:mouseleave={handleMouseLeave}>
-					<img src={`${CUSTOM_DOMAIN}/ui/${iconFile}`} alt={`${iconFile.replace('public/content/icons/', '')}`} />
-					<span class="wb-all">{iconFile.replace('public/content/icons/', '')}</span>
+					<img src={`${LOCAL_DOMAIN}/${iconFile}`} alt={`${iconFile.replace('assets/content/icons/', '')}`} />
+					<span class="wb-all">{iconFile.replace('assets/content/icons/', '')}</span>
 				</span>
 			{/each}
 		</div>

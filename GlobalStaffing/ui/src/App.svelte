@@ -1,0 +1,95 @@
+<script lang="ts">
+	import { Router } from '@roxi/routify';
+	import routes from '../.routify/routes.default.js'
+	import { onMount } from 'svelte';
+	import { get } from 'svelte/store';
+	import { themeID } from './services/utilities/stores';
+	import 'external-svg-loader';
+	import * as Sentry from '@sentry/browser';
+	import { Integrations } from '@sentry/tracing';
+	import { ModalHandler } from './services/elements';
+	import { isProduction, src, device } from './services/utilities/general';
+	import Theme from './services/misc/themes';
+	import Storage from './services/utilities/storage';
+	import { accountInformation } from './services/utilities/stores';
+	import { handleInit } from './main-shared'
+	// import _global from '../src/pages/_global.svelte'
+
+	const _device = get(device)
+
+	import './css/bootstrap.css'
+	import './css/webapp.css'
+	import './css/bootstrap_low.css'
+	import './css/webapp_low.css'
+
+	const storage = new Storage();
+	let modalOpen = false;
+
+	let appStarted = false;
+	let hostname = window.location.hostname;
+	let themeSettings;
+
+	onMount(async () => {
+
+		if (_device.desktop) {
+			await import('./tippy').then((res) => {
+			});
+		}
+
+		await handleInit();
+		themeSettings = new Theme($themeID);
+
+		let dark = storage.getCookie('dark');
+		let html = document.getElementsByTagName('html')[0];
+		if (html) {
+			html.setAttribute('data-theme', dark === 'true' ? 'dark' : 'light');
+		}
+
+		if (isProduction && hostname != "localhost" && hostname.indexOf("globaltest") < 0 ) {
+			Sentry.init({
+				dsn: 'https://ac5afaa9a46747ba85ccff6011dba6f0@sentry.wphcube.com/18',
+				integrations: [new Integrations.BrowserTracing()],
+				tracesSampleRate: 1.0,
+			});
+			if (Sentry && $accountInformation && $accountInformation.uid) {
+				Sentry.setTag('uid', $accountInformation.uid);
+				Sentry.setTag('uname', $accountInformation.firstName);
+				Sentry.setTag('cid', $accountInformation.cid);
+				Sentry.setTag('cname', $accountInformation.customerName);
+			}
+		}	
+		appStarted= true;
+	});
+</script>
+
+<svelte:head>
+	<title>BBA Technology</title>
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<meta name="description" content="Chimpion created the first ever online banking for the crypto community. Allowing you to safely and securely centralize all your crypto and bank accounts in one place.">
+
+	{#if isProduction}
+		<link rel="stylesheet" href="{src}/build/bba-bundle.css" />
+	{/if}
+	{#if appStarted}
+		<link rel="stylesheet" href="{src}/assets/ContentTheme/{$themeID}/webapp-theme.css" />
+		<link rel="stylesheet" href="{src}/assets/ContentTheme/{$themeID}/webapp_low-theme.css" />
+
+		<!-- PWA COLORS AND ICONS -->
+		<link rel="apple-touch-icon" sizes="180x180" href="{src}/assets/ContentTheme/{$themeID}/favicon/apple-touch-icon.png">
+		<link rel="icon" type="image/png" sizes="32x32" href="{src}/assets/ContentTheme/{$themeID}/favicon/favicon-32x32.png">
+		<link rel="icon" type="image/png" sizes="16x16" href="{src}/assets/ContentTheme/{$themeID}/favicon/favicon-16x16.png">
+		<link rel="manifest" href="{src}/assets/ContentTheme/{$themeID}/favicon/manifest.json">
+		<link rel="mask-icon" href="{src}/assets/ContentTheme/{$themeID}/favicon/safari-pinned-tab.svg" color={themeSettings.maskIconColor}>
+		<meta name="msapplication-TileColor" content={themeSettings.tileColor}>
+		<meta name="theme-color" content={themeSettings.themeColor}>
+		<!-- END PWA COLORS AND ICONS -->
+	{/if}
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+	<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+	
+</svelte:head>
+{#if appStarted}
+	<Router {routes} />
+	<ModalHandler bind:open={modalOpen} uniqueID={1} />
+{/if}

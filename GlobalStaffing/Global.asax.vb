@@ -99,9 +99,11 @@ Public Class Global_asax
                 '    Dim C_lld = HttpContext.Current.Request.Cookies("lld")
                 '    SessionBasket.Visitor.RecordLogoff(C_lauc?.Value, C_lld?.Value)
                 'End If
+                Dim urlPrefix As String = ConfigurationManager.AppSettings.Item("urlPrefix")
+                Dim AbsolutePath = Request.Url.AbsolutePath.ToLower.Replace(urlPrefix, "")
 
-                If Request.Url.AbsolutePath.ToLower.StartsWith("/api/site/") = False AndAlso
-                    Request.Url.AbsolutePath.ToLower.StartsWith("/api/sumsub/") = False AndAlso
+                If AbsolutePath.StartsWith("/api/site/") = False AndAlso
+                    AbsolutePath.StartsWith("/api/sumsub/") = False AndAlso
                     Request.Params("action") = "" Then
                     Context.Session.Item("hit") = Now
 
@@ -112,7 +114,7 @@ Public Class Global_asax
                     End If
                 End If
 
-                If Request.Url.AbsolutePath.StartsWith("/api/Site/") OrElse Request.Url.AbsolutePath.StartsWith("/api/SumSub/") Then
+                If AbsolutePath.StartsWith("api/Site/") OrElse AbsolutePath.StartsWith("/api/SumSub/") Then
                     'REST API called
                     Exit Sub
                 ElseIf Request.Params("action") <> "" Then
@@ -123,41 +125,41 @@ Public Class Global_asax
                         SessionBasket.Visitor.RecordLogoff(C_lauc?.Value, C_lld?.Value)
                     End If
                 ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
-                    Response.Redirect("~/Login", True)
+                    Response.Redirect($"~/Login", True)
                     Exit Sub
                 End If
 
 
-                If Request.Url.AbsolutePath.ToLower <> "/login" AndAlso SessionBasket.IsIpBlockedUntil() > DateTime.MinValue Then
-                    Response.Redirect("~/Login", True)
+                If AbsolutePath <> "/login" AndAlso SessionBasket.IsIpBlockedUntil() > DateTime.MinValue Then
+                    Response.Redirect($"~/Login", True)
                     Exit Sub
-                ElseIf Request.Url.AbsolutePath.ToLower = "/default.aspx" Then
+                ElseIf AbsolutePath = "/default.aspx" Then
                     If SessionBasket.CurrentVisitor.User IsNot Nothing Then
                         If Request.QueryString("logoff") = "1" Then
                             SessionBasket.CurrentVisitor.User = Nothing
                             SessionBasket.Visitor.IsDirty = True
                             SessionBasket.Visitor = SessionBasket.Visitor
 
-                            Response.Redirect("~/", True)
+                            Response.Redirect($"~/", True)
                             Exit Sub
                         ElseIf Request.QueryString("switchcompany") = "1" Then
                             SessionBasket.CurrentVisitor.ActiveCustomer = Nothing
                             SessionBasket.Visitor.IsDirty = True
                             SessionBasket.Visitor = SessionBasket.Visitor
                             SessionBasket.WaitingURL = "/wallets"
-                            Response.Redirect("/login", True)
+                            Response.Redirect($"~/Login", True)
                         Else
-                            Response.Redirect("/wallets", True)
+                            Response.Redirect($"~/Login", True)
                             Exit Sub
                         End If
                     Else
-                        Response.Redirect("~/Login", True)
+                        Response.Redirect($"~/Login", True)
                         Exit Sub
                     End If
                 End If
 
 
-                Select Case Request.Url.AbsolutePath.ToLower
+                Select Case AbsolutePath
                     Case "/transfer", "/pay/bill", "/pay/withdraw", "/pay/wire", "/profiles", "/profile/vendor", "/profile/income", "/profile/bank", "/profile/wire", "/recipient", "/schedule", "/transactions", "/users", "/deposits", "/settings", "/exchanges", "/reserves", "/proxies", "/blockedips", "/reportadhoc", "/depositschedule", "/giftcards", "/wallets", "/accounts", "/billing", "/accountverification", "/verify/personal", "/verify/business", "/kyc", "/invoices"
 
                         Dim V As Visitor
@@ -174,7 +176,7 @@ Public Class Global_asax
                                 Web.HttpContext.Current.Items("sessionExpire") = 1
                             Else
                                 SessionBasket.WaitingURL = Request.Url.AbsolutePath
-                                Response.Redirect("~/Login", True)
+                                Response.Redirect($"~/Login", True)
                             End If
                             Exit Sub
                         ElseIf SessionBasket.CurrentVisitor.User.ResetPassRequired Then
@@ -182,12 +184,12 @@ Public Class Global_asax
                                 Web.HttpContext.Current.Items("sessionExpire") = 1
                             Else
                                 SessionBasket.WaitingURL = Request.Url.AbsolutePath
-                                Response.Redirect("~/Login?passreset=1", True)
+                                Response.Redirect($"~/Login?passreset=1", True)
                             End If
                             Exit Sub
                         ElseIf SessionBasket.CurrentVisitor.DeviceAuthorized = False Then
                             SessionBasket.WaitingURL = Request.Url.AbsolutePath
-                            Response.Redirect("~/Login?authenticate=1", True)
+                            Response.Redirect($"~/Login?authenticate=1", True)
                             Exit Sub
                         End If
 
@@ -217,9 +219,9 @@ Public Class Global_asax
                                                 V.SendSignInNotification(Cust, eNotificationType.MasterUserCriticalAlert)
                                             End If
                                         End If
-                                        Response.Redirect("/wallets", True)
+                                        Response.Redirect($"~/wallets", True)
                                     Else
-                                        Response.Redirect("/login", True)
+                                        Response.Redirect($"~/login", True)
                                     End If
                                     Exit Select
                                 End If
@@ -229,104 +231,104 @@ Public Class Global_asax
                         Dim UP As UserPermission = SessionBasket.CurrentVisitor.ActiveCustomer.Permission
 
                         If U.SuperUser = False AndAlso UP.AllowProfiles = False Then
-                            Select Case Request.Url.AbsolutePath.ToLower
+                            Select Case AbsolutePath
                                 Case "/profiles", "/profile/vendor", "/profile/income", "/profile/bank", "/profile/wire"
                                     If Request.Params("action") <> "" Then
                                         Web.HttpContext.Current.Items("sessionExpire") = 1
                                     Else
                                         SessionBasket.WaitingURL = ""
-                                        Response.Redirect("~/Login?permission=0", True)
+                                        Response.Redirect($"~/Login?permission=0", True)
                                     End If
                                     Exit Sub
                             End Select
                         End If
 
                         If U.SuperUser = False AndAlso UP.AllowRecipient = False Then
-                            Select Case Request.Url.AbsolutePath.ToLower
+                            Select Case AbsolutePath
                                 Case "/recipient"
                                     If Request.Params("action") <> "" Then
                                         Web.HttpContext.Current.Items("sessionExpire") = 1
                                     Else
                                         SessionBasket.WaitingURL = ""
-                                        Response.Redirect("~/Login?permission=0", True)
+                                        Response.Redirect($"~/Login?permission=0", True)
                                     End If
                                     Exit Sub
                             End Select
                         End If
 
                         If U.SuperUser = False AndAlso UP.AllowTransfer = False Then
-                            Select Case Request.Url.AbsolutePath.ToLower
+                            Select Case AbsolutePath
                                 Case "/transfer", "/pay/bill", "/pay/withdraw", "/pay/wire", "/schedule", "/deposits", "/accounts", "/billing"
                                     If Request.Params("action") <> "" Then
                                         Web.HttpContext.Current.Items("sessionExpire") = 1
                                     Else
                                         SessionBasket.WaitingURL = ""
-                                        Response.Redirect("~/Login?permission=0", True)
+                                        Response.Redirect($"~/Login?permission=0", True)
                                     End If
                                     Exit Sub
                             End Select
                         End If
 
                         If U.SuperUser = False AndAlso UP.AllowDepositSchedule = False Then
-                            Select Case Request.Url.AbsolutePath.ToLower
+                            Select Case AbsolutePath
                                 Case "/depositschedule"
                                     If Request.Params("action") <> "" Then
                                         Web.HttpContext.Current.Items("sessionExpire") = 1
                                     Else
                                         SessionBasket.WaitingURL = ""
-                                        Response.Redirect("~/Login?permission=0", True)
+                                        Response.Redirect($"~/Login?permission=0", True)
                                     End If
                                     Exit Sub
                             End Select
                         End If
 
                         If U.SuperUser = False AndAlso UP.AllowUsers = False Then
-                            Select Case Request.Url.AbsolutePath.ToLower
+                            Select Case AbsolutePath
                                 Case "/users", "/verify/personal", "/verify/business", "/accountverification"
                                     If Request.Params("action") <> "" Then
                                         Web.HttpContext.Current.Items("sessionExpire") = 1
                                     Else
                                         SessionBasket.WaitingURL = ""
-                                        Response.Redirect("~/Login?permission=0", True)
+                                        Response.Redirect($"~/Login?permission=0", True)
                                     End If
                                     Exit Sub
                             End Select
                         End If
 
                         If U.SuperUser = False AndAlso UP.AllowInvoices = False AndAlso UP.AllowInternalInvoices = False Then
-                            Select Case Request.Url.AbsolutePath.ToLower
+                            Select Case AbsolutePath
                                 Case "/transactions", "/invoices"
                                     If Request.Params("action") <> "" Then
                                         Web.HttpContext.Current.Items("sessionExpire") = 1
                                     Else
                                         SessionBasket.WaitingURL = ""
-                                        Response.Redirect("~/Login?permission=0", True)
+                                        Response.Redirect($"~/Login?permission=0", True)
                                     End If
                                     Exit Sub
                             End Select
                         End If
 
                         If U.SuperUser = False AndAlso (UP.AllowProfiles = False OrElse UP.AllowTransfer = False) Then
-                            Select Case Request.Url.AbsolutePath.ToLower
+                            Select Case AbsolutePath
                                 Case "/giftcards"
                                     If Request.Params("action") <> "" Then
                                         Web.HttpContext.Current.Items("sessionExpire") = 1
                                     Else
                                         SessionBasket.WaitingURL = ""
-                                        Response.Redirect("~/Login?permission=0", True)
+                                        Response.Redirect($"~/Login?permission=0", True)
                                     End If
                                     Exit Sub
                             End Select
                         End If
 
                         If SessionBasket.CurrentVisitor.ActiveCustomer.IsMasterCustomer = False AndAlso U.SuperUser = False Then
-                            Select Case Request.Url.AbsolutePath.ToLower
+                            Select Case AbsolutePath
                                 Case "/exchanges", "/proxies", "/reserves", "/kyc", "/blockedips", "/reportadhoc"
                                     If Request.Params("action") <> "" Then
                                         Web.HttpContext.Current.Items("sessionExpire") = 1
                                     Else
                                         SessionBasket.WaitingURL = ""
-                                        Response.Redirect("~/Login?permission=0", True)
+                                        Response.Redirect($"~/Login?permission=0", True)
                                     End If
                                     Exit Sub
                             End Select
@@ -335,7 +337,7 @@ Public Class Global_asax
                         If U.KYCBlockLevel > 1 Then
                             Web.HttpContext.Current.Items("sessionExpire") = 1
                             Web.HttpContext.Current.Items("sessionerror") = U.KYCBlockReason
-                            Response.Redirect("~/Login", True)
+                            Response.Redirect($"~/Login", True)
                             Exit Sub
                         End If
 
@@ -343,19 +345,19 @@ Public Class Global_asax
                     Case "/newcustomer"
                         If SessionBasket.CurrentVisitor.IsLoggedIn = False OrElse SessionBasket.CurrentVisitor.User.SuperUser = False Then
                             SessionBasket.WaitingURL = Request.Url.AbsolutePath
-                            Response.Redirect("~/Login?permission=0", True)
+                            Response.Redirect($"~/Login?permission=0", True)
                             Exit Sub
                         End If
                     Case "/cashflow"
                         If SessionBasket.CurrentVisitor.IsLoggedIn = False OrElse SessionBasket.CurrentVisitor.ActiveCustomer.IsMasterCustomer = False Then
                             SessionBasket.WaitingURL = Request.Url.AbsolutePath
-                            Response.Redirect("~/Login?permission=0", True)
+                            Response.Redirect($"~/Login?permission=0", True)
                             Exit Sub
                         End If
                     Case "/invoice"
                         'do nothing.  open page
                     Case Else
-                        If Request.Url.AbsolutePath.ToLower <> "/login" Then
+                        If AbsolutePath <> "/login" Then
                             SessionBasket.WaitingURL = ""
                         End If
                 End Select

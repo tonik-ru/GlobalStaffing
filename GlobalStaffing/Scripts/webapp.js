@@ -383,7 +383,7 @@ function executePost(options) {
         var a = send[0];
         for (var key in a) {
             if (key == 'action') {
-                apiPoint = "/api/Site/" + a[key];
+                apiPoint = "api/Site/" + a[key];
                 tempEvent = a[key];
             } else {
                 if (sendData != '')
@@ -532,7 +532,7 @@ function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSav
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/" + action +"?id=" + id,
+                    url: "api/Site/" + action +"?id=" + id,
                     data: serialize(document.forms[formID]),
                     beforeSend: function () {
                         if (popup) {
@@ -676,7 +676,7 @@ function gridRowRemoveCall(id, arg1, arg2) {
     head.ready(["jquery"], function () {
         $.ajax({
             type: "POST",
-            url: "/api/Site/" + requestAjaxRemoveUrl() + "?id=" + id,
+            url: "api/Site/" + requestAjaxRemoveUrl() + "?id=" + id,
             data: { arg1: arg1, arg2: arg2 },
             success: function (data) {
                 var tbl = mark.closest("table");
@@ -714,7 +714,7 @@ function removePayeeCall(id) {
     head.ready(["jquery"], function () {
         $.ajax({
             type: "POST",
-            url: "/api/Site/profilesRemove?id=" + id,
+            url: "api/Site/profilesRemove?id=" + id,
             success: function () {
                 if(mark.prev().is('.payeeGroupL') && (mark.next().is('.payeeGroupL') || mark.next().length === 0)) {
                     mark.prev().remove();
@@ -978,9 +978,9 @@ function overlayBoxInnerPopup(text, title, hideClose, minHeight, hideOriginal, s
     box.append("<div id='innerPopupErrorBox' class='innerPopupErrorBox'></div>");
 
     if (hideClose == undefined || hideClose == false) {
-        let closeBtn = "<a href='javascript:void(0)' class='gc-info-close b-primary h-primary " + noTitle + "' onclick='overlayBoxInnerPopupClose()'><svg class='icon-angle-down r90'><use xlink:href='/ui/public/content/icons/icons.svg#icon-angle-down'></use></svg> " + langdict.gl_Close + "</a>";
+        let closeBtn = "<a href='javascript:void(0)' class='gc-info-close b-primary h-primary " + noTitle + "' onclick='overlayBoxInnerPopupClose()'><svg class='icon-angle-down r90'><use xlink:href='ui/assets/content/icons/icons.svg#icon-angle-down'></use></svg> " + langdict.gl_Close + "</a>";
         if (style == "bottom") {
-            closeBtn = "<a href='javascript:void(0)' class='gc-info-close " + noTitle + "' onclick='overlayBoxInnerPopupClose()'><img class='db img-18' src='/ui/public/content/icons/close.svg' /></a>";
+            closeBtn = "<a href='javascript:void(0)' class='gc-info-close " + noTitle + "' onclick='overlayBoxInnerPopupClose()'><img class='db img-18' src='ui/assets/content/icons/close.svg' /></a>";
         }
         box.prepend(closeBtn);
     }
@@ -1246,7 +1246,7 @@ function getQBLookup(x) {
     head.ready(["jquery"], function () {
         $.ajax({
             type: "POST",
-            url: "/api/Site/recipientsGetQBlookup",
+            url: "api/Site/recipientsGetQBlookup",
             data: { type: x.value },
             success: function (data) {
                 var d = JSON.parse(data);
@@ -1302,7 +1302,7 @@ function quickDeposit(account) {
     head.ready(["jquery"], function () {
         $.ajax({
             type: "POST",
-            url: "/api/Site/depositsRenderhtml?wallet=" + account,
+            url: "api/Site/depositsRenderhtml?wallet=" + account,
             data: "",
             success: function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
@@ -1329,9 +1329,9 @@ function quickDeposit(account) {
                 console.log(data)
                 if (data.responseText == "Session Expired" || data.responseText == '{"Message":"Session Expired"}') {
                     if (isMobile) {
-                        window.location.href = "/?logoff=1";
+                        window.location.href = "?logoff=1";
                     } else {
-                        window.location.href = "/Login?timeout=1";
+                        window.location.href = "Login?timeout=1";
                     }
                 }
             }
@@ -1578,7 +1578,7 @@ function gsContextMenu(element, event, option) {
             $(".ac_wrap_tmp").append("<div class='gs_cmw'><div id='ac_popBox' class='ac_popupInr'>" + (cusCount > 1 ? "<div class='inlineLoader-small'></div>": "") + "</div></div>");
             context = $(".ac_wrap_tmp").find(".gs_cmw");
             if (cusCount > 1) {
-                head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
+                head.load({ jquery: "Scripts/smooth-scrollbar.js" }, function () {
                     var Scrollbar = window.Scrollbar;
                     if (context.length > 0) {
                         context.addClass("wScroll");
@@ -1596,7 +1596,7 @@ function gsContextMenu(element, event, option) {
                 cb.focus();
                 $(".ac_wrap_tmp").append("<div class='gs_cmw' data-type='search'><div id='ac_popBox' class='ac_popupInr'><div class='inlineLoader-small'></div></div></div>");
                 context = $(".ac_wrap_tmp").find(".gs_cmw");
-                head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
+                head.load({ jquery: "Scripts/smooth-scrollbar.js" }, function () {
                     var Scrollbar = window.Scrollbar;
                     if (context.length > 0) {
                         context.addClass("wScroll");
@@ -1830,8 +1830,8 @@ function gsContextMenu(element, event, option) {
                                                 ${companyTitle ? `<span class="subTitle">${ companyTitle }</span>`: ''}
                                             </div>
                                             <div class='df flex-hc'>
-                                                <a class="menu-header-icon settings df flex-hc flex-vm" href='/settings' style="margin-right: 5px;" data-tooltip='` + langdict.gl_Settings +`'><svg class='icon-settings'><use xlink:href='/ui/public/content/icons/icons.svg#icon-settings'></use></svg></a>
-                                                <a class="menu-header-icon logoff df flex-hc flex-vm"href='/?logoff=1' data-tooltip='` + langdict.gl_Signout + `'><svg class='icon-power-off'><use xlink:href='/ui/public/content/icons/icons.svg#icon-power-off'></use></svg></a>
+                                                <a class="menu-header-icon settings df flex-hc flex-vm" href='/settings' style="margin-right: 5px;" data-tooltip='` + langdict.gl_Settings +`'><svg class='icon-settings'><use xlink:href='ui/assets/content/icons/icons.svg#icon-settings'></use></svg></a>
+                                                <a class="menu-header-icon logoff df flex-hc flex-vm"href='/?logoff=1' data-tooltip='` + langdict.gl_Signout + `'><svg class='icon-power-off'><use xlink:href='ui/assets/content/icons/icons.svg#icon-power-off'></use></svg></a>
                                             </div>    
                                         </div>`;
 
@@ -1939,14 +1939,14 @@ function gsContextMenu(element, event, option) {
                                                 context.prepend('<div class="p-a df p15 w100 bg-blur z2 shadow_m recSearchBlock">' +
                                                 '<div class="recGroupWrp w20">' +
                                                 '<div class="gsSubMenu p5 w100" onclick="toggleSubMenu(this)">' +
-                                                '<span><svg class=\'icon-filter\'><use xlink:href=\'/ui/public/content/icons/icons.svg#icon-filter\'></use></svg></span>' +
+                                                '<span><svg class=\'icon-filter\'><use xlink:href=\'ui/assets/content/icons/icons.svg#icon-filter\'></use></svg></span>' +
                                                 '</div>'+
                                                 '</div>'+
                                                 
                                                 '<div class="recSearchWrp p-r w80">' +
-                                                '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/ui/public/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/ui/public/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
+                                                '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'ui/assets/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="ui/public/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
                                                     '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="' + langdict.gl_Search + ' ' + langdict.gl_Accounts +'..." autocomplete="off">' +
-                                                    "<a href='/?switchcompany=1' title='" + langdict.gl_Leaveaccount +"' class='leave-account fr cn text-danger'><svg class='icon-sign-in'><use xlink:href='/ui/public/content/icons/icons.svg#icon-sign-in'></use></svg></a>" +
+                                                    "<a href='/?switchcompany=1' title='" + langdict.gl_Leaveaccount +"' class='leave-account fr cn text-danger'><svg class='icon-sign-in'><use xlink:href='ui/assets/content/icons/icons.svg#icon-sign-in'></use></svg></a>" +
                                                 '</div>' +
                                                 '</div>');
 
@@ -1968,7 +1968,7 @@ function gsContextMenu(element, event, option) {
                                                 });
                                             } else {
                                                 context.prepend('<div class="p-a p15 df w100 bg-blur z2 shadow_m recSearchBlock"><div class="recSearchWrp w100 p-r p0">' +
-                                                    '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/ui/public/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/ui/public/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
+                                                    '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'ui/assets/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="ui/public/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
                                                     '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="' + langdict.gl_Search +'..." autocomplete="off">' +
                                                     '</div></div>');
                                             }
@@ -1997,7 +1997,7 @@ function gsContextMenu(element, event, option) {
                     } else {
                         if (search) {
                             context.prepend('<div id="hdrAccSrch" class="recSearchWrp shadow-popup">' +
-                                '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/ui/public/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/ui/public/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
+                                '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'ui/assets/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="ui/public/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
                                 '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="' + langdict.gl_Search +'..." autocomplete="off">' +
                                 '</div>');
                         }
@@ -2076,7 +2076,7 @@ function gsContextMenu(element, event, option) {
                                 scrollTop: cb.offset().top - 30
                             }, 200);
                         }
-                        head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
+                        head.load({ jquery: "Scripts/smooth-scrollbar.js" }, function () {
                             var Scrollbar = window.Scrollbar;
                             var gsCont = cb[0].querySelector('.gs_cmw');
                             if (gsCont) {
@@ -2578,7 +2578,7 @@ function redirectStorage(url, key, val) {
 //    if (hLoggedIn != "") {
 //        $.ajax({
 //            type: "POST",
-//            url: "/api/Site/availbalance?escrow=1&gas=1",
+//            url: "api/Site/availbalance?escrow=1&gas=1",
 //            data: "",
 //            success: function (data) {
 
@@ -2597,19 +2597,19 @@ function redirectStorage(url, key, val) {
 //                document.querySelectorAll(".span_hdr_funds").forEach(function (el) { el.innerHTML = d_avbal });
 
 //                if (parseFloat(prevAmount) > 0 && parseFloat(newAmount) > parseFloat(prevAmount)) {
-//                    head.load({ gs: "/Scripts/growl/growl-notification.min.js" }, { gc: "/Scripts/growl/light-theme.min.css" }, function () {
+//                    head.load({ gs: "Scripts/growl/growl-notification.min.js" }, { gc: "Scripts/growl/light-theme.min.css" }, function () {
 //                        GrowlNotification.notify({
 //                            title: langdict.gl_BalanceUpdated,
 //                            description: langdict.gl_balancenew + ': <b>' + formatter(newAmount) + "</b>.<br/><span class='smaller'>" + langdict.gl_balanceold +": " + formatter.format(prevAmount) + "</span>",
 //                            type: 'alert',
 //                            image: {
 //                                visible: true,
-//                                customImage: '/Scripts/growl/img/warning-outline.svg'
+//                                customImage: 'Scripts/growl/img/warning-outline.svg'
 //                            },
 //                            position: 'top-right',
 //                            closeTimeout: 4500,
 //                        });
-//                        let src = '/ui/public/content/money.mp3';
+//                        let src = 'ui/assets/content/money.mp3';
 //                        let audio = new Audio(src);
 //                        audio.volume = 0.5;
 //                        audio.play();
@@ -2631,9 +2631,9 @@ function redirectStorage(url, key, val) {
 //            error: function (data) {
 //                if (data.responseText == "Session Expired" || data.responseText == '{"Message":"Session Expired"}') {
 //                    if (isMobile) {
-//                        window.location.href = "/?logoff=1";
+//                        window.location.href = "?logoff=1";
 //                    } else {
-//                        window.location.href = "/Login?timeout=1";
+//                        window.location.href = "Login?timeout=1";
 //                    }
 //                }
 //            }
@@ -2665,7 +2665,7 @@ function appRulesNotice() {
 
 function approveRules() {
     loading ? loading.classList.add("visible") : void 0;
-    postAjax('/api/Site/usersTransactionApproval', {}, function (data) {
+    postAjax('api/Site/usersTransactionApproval', {}, function (data) {
         loading ? loading.classList.remove("visible") : void 0;
         let approvals = "";
         if (JSON.parse(data).length <= 0)
@@ -2732,7 +2732,7 @@ function approveRules() {
 //        let el_topNotice = x0(".topNotice");
 //        if (el_topNotice.innerHTML.trim() == "") {
 //            setTimeout(() => {
-//                postAjax('/api/Site/usersTransactionApproval', {}, function (data) {
+//                postAjax('api/Site/usersTransactionApproval', {}, function (data) {
 //                    if (JSON.parse(data).length > 0) {
 //                        appRulesNotice();
 //                    }
@@ -2744,7 +2744,7 @@ function approveRules() {
 
 function approveRule(id, arg) {
     loading ? loading.classList.add("visible") : void 0;
-    postAjax('/api/Site/usersSaveTransactionApproval', { transactionID: id, confirmed: arg}, function (data) {
+    postAjax('api/Site/usersSaveTransactionApproval', { transactionID: id, confirmed: arg}, function (data) {
         loading ? loading.classList.remove("visible") : void 0;
         let el_appReqIDList = x(".appReqID");
         let el_appReqID = x0(".appReqID[data-aid='" + id + "']");
@@ -2790,16 +2790,16 @@ function mBarGo(page) {
             window.location.replace("/");
             break;
         case "gc":
-            window.location.replace("/GiftCards");
+            window.location.replace("GiftCards");
             break;
         case "trans":
             
             break;
         case "depo":
-            window.location.replace("/Deposits");
+            window.location.replace("Deposits");
             break;
         case "set":
-            window.location.replace("/settings");
+            window.location.replace("settings");
             break;
     }
 }
@@ -2845,15 +2845,15 @@ function mBarGo(page) {
 //            break;
 //        case "2":
 //            const settingsContent = x0('.Settings_content');
-//            if (window.location.pathname.toLowerCase().startsWith("/settings")
-//            || window.location.pathname.toLowerCase().startsWith("/users")
-//            || window.location.pathname.toLowerCase().startsWith("/billing")) {
+//            if (window.location.pathname.toLowerCase().startsWith("settings")
+//            || window.location.pathname.toLowerCase().startsWith("users")
+//            || window.location.pathname.toLowerCase().startsWith("billing")) {
 //                controlName = "Settings";
 //                extraTab.innerHTML = "";
 //                //extraTab.insertAdjacentHTML('beforeend', settingsContent.outerHTML);
 //                extraTab.appendChild(settingsContent);
 //                //settingsContent.remove();
-//            } else if (window.location.pathname.toLowerCase().startsWith("/wallets")) {
+//            } else if (window.location.pathname.toLowerCase().startsWith("wallets")) {
 //                controlName = "Dashboard";
 //                exPost = isSlideChanged ? "walletGetRecent" : "";
 //                collectIDs = true;
@@ -3270,7 +3270,7 @@ function tableCollapseRow(element, command) {
 //            //    }
 //            //    let node = document.createElement("DIV");
 //            //    node.className = "hdr_dynamic";
-//            //    node.innerHTML = '<svg class="icon-angle-down hdr_dynamic_back r90"><use xlink:href="/ui/public/content/icons/icons.svg#icon-angle-down"></use></svg>' + element.innerHTML;
+//            //    node.innerHTML = '<svg class="icon-angle-down hdr_dynamic_back r90"><use xlink:href="ui/public/content/icons/icons.svg#icon-angle-down"></use></svg>' + element.innerHTML;
 //            //    hdr.appendChild(node);
 //            //    node.addEventListener('click', mobileHeaderDynamicClose);
 //            //}
@@ -3767,7 +3767,7 @@ function switchTabsClick(a, parent, scroll) {
 
 function openSettingsPanel() {
     let c = "<div class='editModuleBody transfers_ob widget ns no-edge'> <div class='app_pop_wrap'>" +
-        "<div class='app_pop_hdr d-none mdb p-r'><a href='javascript:void(0)' class='p-a' onClick='overlayBoxClose(true)'><svg class='icon-angle-down r90 svg-30'><use xlink:href='/ui/public/content/icons/icons.svg#icon-angle-down'></use></svg></a><h2 class='mSleek_title'>Settings</h2></div>" +
+        "<div class='app_pop_hdr d-none mdb p-r'><a href='javascript:void(0)' class='p-a' onClick='overlayBoxClose(true)'><svg class='icon-angle-down r90 svg-30'><use xlink:href='ui/assets/content/icons/icons.svg#icon-angle-down'></use></svg></a><h2 class='mSleek_title'>Settings</h2></div>" +
         "<div class='app_pop_content p-3'></div>" +
         "</div>" +
         "</div>";
@@ -3811,17 +3811,17 @@ function showAddressQR(address, url, displayname) {
     }
     var content = '<div class="editModuleBody widget text-center"><div class="depoQRPopup">' +
         '   <h2>' + dn +'</h2>' +
-        '    <div runat="server" id="divQRCode" class="divQRCode"><img id="cQi" src="/api/Site/qrimg?wallet=' + address +'" width="205" height="205"/></div>' +
+        '    <div runat="server" id="divQRCode" class="divQRCode"><img id="cQi" src="api/Site/qrimg?wallet=' + address +'" width="205" height="205"/></div>' +
         '        <div class="qrDepoInfo">' +
         '            <span class="qrDepoInst d-none">' + langdict.gh_hScanDepositToFund +'</span>' +
         '            <span class="qrDepoAddressTtl">' +
         '               <b id="pAddLbl" data-text="Wallet Address">' + langdict.gl_pWalletAddress +'</b>' +
-        '               <a href="' + url + '" class="link-icon" target="_blank"><svg class="icon-wallet-money"><use xlink:href="/ui/public/content/icons/icons.svg#icon-wallet-money"></use></svg>' + langdict.gl_ViewBlockchain +'</a>' +
+        '               <a href="' + url + '" class="link-icon" target="_blank"><svg class="icon-wallet-money"><use xlink:href="ui/public/content/icons/icons.svg#icon-wallet-money"></use></svg>' + langdict.gl_ViewBlockchain +'</a>' +
         '            </span>' +
-        '            <div class="qrinput_clip_wrp"><input id="divAddress" class="qrDepoAddress mfs70" value="' + address + '" onclick="selectAll()" readonly /><a href="javascript:void(0)" onclick="copyTextToClipboard(this,\'' + address +'\')"><svg class="icon-files"><use xlink:href="/ui/public/content/icons/icons.svg#icon-files"></use></svg></a></div>' +
+        '            <div class="qrinput_clip_wrp"><input id="divAddress" class="qrDepoAddress mfs70" value="' + address + '" onclick="selectAll()" readonly /><a href="javascript:void(0)" onclick="copyTextToClipboard(this,\'' + address +'\')"><svg class="icon-files"><use xlink:href="ui/public/content/icons/icons.svg#icon-files"></use></svg></a></div>' +
         '    </div>' +
         '</div></div>' +
-        '<div class="editModuleFooter widget"> <a href="/Transactions?w=' + address + '" class="btn btn-primary minW40">' + langdict.gl_AccountActivity + '</a> <a href="javascript:void(0)" onclick="overlayBoxClose()" class="btn btn-danger">' + langdict.gl_Cancel +'</a> </div>';
+        '<div class="editModuleFooter widget"> <a href="Transactions?w=' + address + '" class="btn btn-primary minW40">' + langdict.gl_AccountActivity + '</a> <a href="javascript:void(0)" onclick="overlayBoxClose()" class="btn btn-danger">' + langdict.gl_Cancel +'</a> </div>';
 
     overlayBox.setup({
         content: content,
@@ -3877,7 +3877,7 @@ function feeValidateV2(data) {
                 localStorage.setItem("confirmMessage", JSON.stringify(cStore));
 
                 popIt("form", "single", 420, langdict.gl_RecipientConfirmation, {
-                    icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/ui/public/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
+                    icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='ui/assets/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
                     text: "<span class='db text-center'>" + d1.confirmMessage + "</span>",
                     footlink: [{ name: langdict.gl_Confirm, onclick: "feeValidateV2(\"confirmedMessage\")" }, { name: langdict.gl_Cancel, onclick: "close2fa()", class: "btn btn-danger" }]
                 }, "", true);
@@ -3908,7 +3908,7 @@ function feeValidateV2(data) {
                 popIt("message", "danger", 430, langdict.gl_TransferFailed, langdict.ge_transferReqFailed + ". " + langdict.ge_NotEnoughFunds + ".");
         } else if (result == "confirm") {
             popIt("form", "single", 440, langdict.gl_feeChargeConfirm, {
-                icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/ui/public/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
+                icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='ui/assets/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
                 text: "<span class='db text-center'>" + langdict.gh_hConfirmChargePT1 + " <b>" + formatter(needed) + "</b> " + langdict.gh_hConfirmChargePT2 +"</span>",
                 footlink: [{ name: langdict.gl_Confirm, onclick: "pa(\"" + pass + "\", true)" }, { name: langdict.gl_Cancel, onclick: "close2fa()", class: "btn btn-danger" }]
             }, "", true);
@@ -3946,7 +3946,7 @@ function feeValidate(a) {
                 localStorage.setItem("confirmMessage", JSON.stringify(cStore));
 
                 popIt("form", "single", 440, langdict.gl_RecipientConfirmation, {
-                    icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/ui/public/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
+                    icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='ui/assets/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
                     text: "<span class='db text-center'>" + a.confirmMessage + "</span>",
                     footlink: [{ name: langdict.gl_Confirm, onclick: "feeValidate(\"confirmedMessage\")" }, { name: langdict.gl_Cancel, onclick: "close2fa()", class: "btn btn-danger" }]
                 }, "", true);
@@ -3974,7 +3974,7 @@ function feeValidate(a) {
                 popIt("message", "danger", 430, langdict.gl_TransferFailed, langdict.ge_transferReqFailed + ". " + langdict.ge_NotEnoughFunds);
         } else if (result == "confirm") {
             popIt("form", "single", 440, langdict.gl_feeChargeConfirm, {
-                icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/ui/public/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
+                icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='ui/assets/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
                 text: "<span class='db text-center'>" + hConfirmChargePT1 + " <b>" + formatter(needed) + "</b> " + hConfirmChargePT2 + "</span>",
                 footlink: [{ name: langdict.gl_Confirm, onclick: "show2fa(\"popItPassObject\")" }, { name: langdict.gl_Cancel, onclick: "close2fa()", class: "btn btn-danger" }],
                 passObject: btnDataset
@@ -4379,7 +4379,7 @@ var processAction = {
 
             $.ajax({
                 type: "POST",
-                url: "/api/Site/" + processActionSettings.action,
+                url: "api/Site/" + processActionSettings.action,
                 data: valData,
                 success: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
@@ -4908,7 +4908,7 @@ var transfersCalculate = {
                     if (cboCV != "" && fIDV != "" && el_toID.value != "") {
                         $.ajax({
                             type: "POST",
-                            url: "/api/Site/walletCalcTransferAmount",
+                            url: "api/Site/walletCalcTransferAmount",
                             data: "cboCurrency=" + cboCV + "&cboFrom=" + fIDV + "&cboTo=" + aToID + "&hProfileID=" + hprofID,
                             success: function (data) {
                                 let dMax = data["maxCoinCurrency"] || "";
@@ -4963,7 +4963,7 @@ var transfersCalculate = {
 
                     $.ajax({
                         type: "POST",
-                        url: "/api/Site/walletCalcTransferAmount",
+                        url: "api/Site/walletCalcTransferAmount",
                         data: "cboCurrency=" + cboCV + "&cboFrom=" + fIDV + "&cboTo=" + aToID + "&hProfileID=" + hprofID + "&hPrefill=" + passAmount ,
                         success: function (data) {
                             let dMax = data["maxCoinCurrency"] || "";
@@ -5312,7 +5312,7 @@ var transfersCalculate = {
 
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/" + tcSettings.action,
+                    url: "api/Site/" + tcSettings.action,
                     data: valData,
                     success: function (data) {
                         tcPopulate(data);
@@ -5501,14 +5501,14 @@ function tcPopulate(data) {
 
     }
     if (typeof networks == "object" && networks.length > 1 && ncPnl && ncPnl.children.length > 0) {
-        // el_transfers_summary.append("<a href='' class='btn round btn-xxxs btn-success animate fadeIn feesTipBtn p-a'><svg class='icon-network'><use xlink:href='/ui/public/content/icons/icons.svg#icon-network'></use></svg> Get Lower Fees</a>");
+        // el_transfers_summary.append("<a href='' class='btn round btn-xxxs btn-success animate fadeIn feesTipBtn p-a'><svg class='icon-network'><use xlink:href='ui/assets/content/icons/icons.svg#icon-network'></use></svg> Get Lower Fees</a>");
         let netHTML = "<p>" + langdict.gh_feesTipText + "<br><br> <b class='muted'>" + langdict.gh_feesTipText2 +"</b></p>";
         netHTML += "<table class='styled mt-4'><thead><tr><th class='fs90 nowrap'>" + langdict.gl_Network + "</th><th class='fs90 nowrap'>" + langdict.gl_Discount + "</th><th class='fs90 nowrap'>" + langdict.gl_YourFee + "</th><th class='fs90 nowrap'>" + langdict.gl_RecipientFee +"</th></tr><tbody>";
         networks.forEach(function (net) {
             netHTML += "<tr><td>" + net.ID + "</td><td><span class='text-success t-6'>" + net.Value + "% off</span></td><td>" + formatter(net.Value2) + "</td><td>" + formatter(net.Value3) + "</td></tr>";
         });
         netHTML += "</tbody></table>";
-        ncPnl.insertAdjacentHTML('afterbegin', "<a href='javascript:void(0)' onclick='overlayBoxInnerPopup(\"" + escape(netHTML) + "\", \"" + langdict.gh_feesTipTitle + "\", false, 300, false, \"bottom\")' class='btn round btn-xxxs btn-success animate fadeIn feesTipBtn p-a'><svg class='icon-network svg-13 me-1'><use xlink:href='/ui/public/content/icons/icons.svg#icon-network'></use></svg>" + langdict.gl_lowerFeeAv +"</a>");
+        ncPnl.insertAdjacentHTML('afterbegin', "<a href='javascript:void(0)' onclick='overlayBoxInnerPopup(\"" + escape(netHTML) + "\", \"" + langdict.gh_feesTipTitle + "\", false, 300, false, \"bottom\")' class='btn round btn-xxxs btn-success animate fadeIn feesTipBtn p-a'><svg class='icon-network svg-13 me-1'><use xlink:href='ui/assets/content/icons/icons.svg#icon-network'></use></svg>" + langdict.gl_lowerFeeAv +"</a>");
     }
 
     /* populate from estimate */
@@ -5543,7 +5543,7 @@ function tcPopulate(data) {
     if (el_hPrefill && el_hPrefill.value == "100") {
         el_transfers_summary.classList.add("dn-i");
         let dustWarning = `<div class="dustWarning b-r">
-            <svg class="icon-exclamation-triangle text-warning AlignCenter dt-i"><use xlink:href="/ui/public/content/icons/icons.svg#icon-exclamation-triangle"></use></svg>
+            <svg class="icon-exclamation-triangle text-warning AlignCenter dt-i"><use xlink:href="ui/public/content/icons/icons.svg#icon-exclamation-triangle"></use></svg>
             <h5 class="AlignCenter dt-i">Wallet Dust</h5>
             <p class="text-center fs90 mb0">Please note that by dusting there is no reserved fees and your transaction might need some time to complete.</p>
         </div>`;
@@ -5796,20 +5796,20 @@ function profTestProxy(obj, boxID) {
             obj.children("span").css({ "opacity": 0 });
             $.ajax({
                 type: "POST",
-                url: "/api/Site/checkProxy?value=" + val,
+                url: "api/Site/checkProxy?value=" + val,
                 data: null,
                 success: function (data) {
                     obj.find(".inlineLoader-small").remove();
                     obj.children("span").css({ "opacity": 1 });
                     if (data == 'True') {
-                        obj.find("svg").replaceWith('<svg class="icon-checkmark-round text-success"><use xlink:href="/ui/public/content/icons/icons.svg#icon-checkmark-round"></use></svg>');
+                        obj.find("svg").replaceWith('<svg class="icon-checkmark-round text-success"><use xlink:href="ui/public/content/icons/icons.svg#icon-checkmark-round"></use></svg>');
                     } else {
-                        obj.find("svg").replaceWith('<svg class="icon-exclamation-triangle text-danger"><use xlink:href="/ui/public/content/icons/icons.svg#icon-exclamation-triangle"></use></svg>');
+                        obj.find("svg").replaceWith('<svg class="icon-exclamation-triangle text-danger"><use xlink:href="ui/public/content/icons/icons.svg#icon-exclamation-triangle"></use></svg>');
                     }
                 }, error: function (data) {
                     obj.find(".inlineLoader-small").remove();
                     obj.children("span").css({ "opacity": 1 });
-                    obj.find("svg").replaceWith('<svg class="icon-exclamation-triangle text-danger"><use xlink:href="/ui/public/content/icons/icons.svg#icon-exclamation-triangle"></use></svg>');
+                    obj.find("svg").replaceWith('<svg class="icon-exclamation-triangle text-danger"><use xlink:href="ui/public/content/icons/icons.svg#icon-exclamation-triangle"></use></svg>');
                 }
             });
         }
@@ -5826,20 +5826,20 @@ function profTestAppApi(obj, id, formID) {
         obj.children("span").css({ "opacity": 0 });
         $.ajax({
             type: "POST",
-            url: "/api/Site/checkAppAPI?id=" + id,
+            url: "api/Site/checkAppAPI?id=" + id,
             data: $(document.forms[formID]).serialize(),
             success: function (data) {
                 obj.find(".inlineLoader-small").remove();
                 obj.children("span").css({ "opacity": 1 });
                 if (data == 'True') {
-                    obj.find("svg").replaceWith('<svg class="icon-checkmark-round text-success"><use xlink:href="/ui/public/content/icons/icons.svg#icon-checkmark-round"></use></svg>');
+                    obj.find("svg").replaceWith('<svg class="icon-checkmark-round text-success"><use xlink:href="ui/public/content/icons/icons.svg#icon-checkmark-round"></use></svg>');
                 } else {
-                    obj.find("svg").replaceWith('<svg class="icon-exclamation-triangle text-danger"><use xlink:href="/ui/public/content/icons/icons.svg#icon-exclamation-triangle"></use></svg>');
+                    obj.find("svg").replaceWith('<svg class="icon-exclamation-triangle text-danger"><use xlink:href="ui/public/content/icons/icons.svg#icon-exclamation-triangle"></use></svg>');
                 }
             }, error: function (data) {
                 obj.find(".inlineLoader-small").remove();
                 obj.children("span").css({ "opacity": 1 });
-                obj.find("svg").replaceWith('<svg class="icon-exclamation-triangle text-danger"><use xlink:href="/ui/public/content/icons/icons.svg#icon-exclamation-triangle"></use></svg>');
+                obj.find("svg").replaceWith('<svg class="icon-exclamation-triangle text-danger"><use xlink:href="ui/public/content/icons/icons.svg#icon-exclamation-triangle"></use></svg>');
             }
         });  
     });
@@ -5864,7 +5864,7 @@ function changeActive(o, type, id, flag) {
     head.ready(["jquery"], function () {
         $.ajax({
             type: "POST",
-            url: "/api/Site/" + api + "?id=" + id + '&flag=' + flag,
+            url: "api/Site/" + api + "?id=" + id + '&flag=' + flag,
             data: null,
             success: function (data) {
                 if (flag == 0) {
@@ -5921,9 +5921,9 @@ function popIt(type, style, size, title, content, extra, inner) {
     if (style == "success") {
         icon = "<div class='dt AlignCenter mb-3 mt-4'>"+ iconset.checkanim +"</div>";
     } else if (style == "warning") {
-        icon = "<div class='dt AlignCenter mb-3 mt-4'><svg style='width:40px; height:40px;' class='icon-exclamation-triangle text-warning'><use xlink:href='/ui/public/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></div>";
+        icon = "<div class='dt AlignCenter mb-3 mt-4'><svg style='width:40px; height:40px;' class='icon-exclamation-triangle text-warning'><use xlink:href='ui/assets/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></div>";
     } else if (style == "danger") {
-        icon = "<div class='dt AlignCenter mb-3 mt-4'><svg style='width:40px; height:40px;' class='icon-exclamation-triangle text-danger'><use xlink:href='/ui/public/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></div>";
+        icon = "<div class='dt AlignCenter mb-3 mt-4'><svg style='width:40px; height:40px;' class='icon-exclamation-triangle text-danger'><use xlink:href='ui/assets/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></div>";
     } else if (style == "widget-form") {
         cc += " widget-form"
     } else {
@@ -6150,7 +6150,7 @@ function popItGenericSave(form) {
                 head.ready(["jquery"], function () {
                     $.ajax({
                         type: "POST",
-                        url: "/api/Site/" + postAPI,
+                        url: "api/Site/" + postAPI,
                         data: $(document.forms[form]).serialize(),
                         success: function (data) {
                             loading ? loading.classList.remove("visible") : void 0;
@@ -6238,7 +6238,7 @@ function quickConfirm(title) {
 
 function gasHeat(coinCode) {
     loading ? loading.classList.add("visible") : void 0;
-    postAjax('/api/Site/gasHeatmap', { coinCode: coinCode}, function (data) {
+    postAjax('api/Site/gasHeatmap', { coinCode: coinCode}, function (data) {
         loading ? loading.classList.remove("visible") : void 0;
         let d = JSON.parse(data);
 
@@ -6324,7 +6324,7 @@ function gasHeat(coinCode) {
 }
 
 function maskPhone(id, country) {
-    head.load("/Scripts/textMask/vanillaTextMask.js", "/Scripts/textMask/createNumberMask.js", function () {
+    head.load("Scripts/textMask/vanillaTextMask.js", "Scripts/textMask/createNumberMask.js", function () {
         let c = country || "";
         let phoneMask = [/\d/, /\d/, /\d/, /\d/, /\d/, /\d/, /\d/, /\d/, /\d/, /\d/];
         let guide = false;
@@ -6343,7 +6343,7 @@ function maskPhone(id, country) {
 function formatCurrency() {
     let activeCur = "USDC";
     let inputs = x("[data-format]");
-    head.load("/Scripts/textMask/vanillaTextMask.js", "/Scripts/textMask/createNumberMask.js", function () {
+    head.load("Scripts/textMask/vanillaTextMask.js", "Scripts/textMask/createNumberMask.js", function () {
         inputs.forEach(function (input) {
             let type = input.getAttribute("data-format");
             switch (type) {
@@ -6433,7 +6433,7 @@ function activeLoad() {
                     cb = clip.getAttribute("data-cb");
                 }
                 wrap(clip, "span", "", "g-cb");
-                clip.insertAdjacentHTML('afterend', '<a href="javascript:void(0)" onclick="clipBoard(\'' + cb +'\')"><svg class="icon-clone svg-14"><use xlink:href="/ui/public/content/icons/icons.svg#icon-clone"></use></svg></a>');
+                clip.insertAdjacentHTML('afterend', '<a href="javascript:void(0)" onclick="clipBoard(\'' + cb +'\')"><svg class="icon-clone svg-14"><use xlink:href="ui/public/content/icons/icons.svg#icon-clone"></use></svg></a>');
             }
         });
     }
@@ -6461,7 +6461,7 @@ function pinCustomer(id, pin, element, popupView) {
     event.stopPropagation();
     loading ? loading.classList.add("visible") : void 0;
     let view = popupView || 0;
-    postAjax('/api/Site/usersPinCustomer', { id: id, pin: pin, view: popupView }, function (data) {
+    postAjax('api/Site/usersPinCustomer', { id: id, pin: pin, view: popupView }, function (data) {
         loading ? loading.classList.remove("visible") : void 0;
         let d = JSON.parse(data);
         const searchField = document.querySelector('.loginCompanySelect .recSearch') !== null ? 
@@ -6665,7 +6665,7 @@ head.ready(["jquery"], function () {
         }
 
         //if (!head.touch && isDesktop) {
-        //    head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
+        //    head.load({ jquery: "Scripts/smooth-scrollbar.js" }, function () {
         //        var Scrollbar = window.Scrollbar;
         //        Scrollbar.init(document.querySelector('.hamMid'));
                 
@@ -6754,7 +6754,7 @@ prm.add_endRequest(function (s, e) {
 });
 
 function fancyScroll() {
-    head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
+    head.load({ jquery: "Scripts/smooth-scrollbar.js" }, function () {
         var Scrollbar = window.Scrollbar;
         let fScroll = document.querySelectorAll(".f_scroll");
         if (fScroll) {
@@ -7238,7 +7238,7 @@ function show2fa(x, feeCheck) {
 
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/walletStartTransferValidate",
+                    url: "api/Site/walletStartTransferValidate",
                     data: valData,
                     success: function () {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -7419,7 +7419,7 @@ var show2faPopup = {
 
                 var text = set2fa.header;
                 var form = set2fa.fields;
-                //var icon = "<img src='/ui/public/content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />";
+                //var icon = "<img src='ui/assets/content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />";
 
                 $(".s2fa_bg").remove();
                 $(".s2fa_box").remove();
@@ -7933,7 +7933,7 @@ function handleVisibilityChange() {
         if (typeof unactTmr == "number") {
             let inactiveTime = new Date().getTime() - unactTmr;
             if (inactiveTime > 25 * 1000 * 60) { // 25 minutes
-                //window.location.href = "/Login?timeout=1";
+                //window.location.href = "Login?timeout=1";
                 window.location.reload();
             }
         }
@@ -7942,7 +7942,7 @@ function handleVisibilityChange() {
 */
 
 /**
-head.load("/Scripts/fastclick.js", function () {
+head.load("Scripts/fastclick.js", function () {
     if ('addEventListener' in document) {
         FastClick.attach(document.body);
     }

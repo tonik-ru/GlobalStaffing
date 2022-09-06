@@ -41,6 +41,9 @@ const getCoinDecimalLength = (currency?) => {
 	if (!currency) return 2;
 	let c = currency.split('-')[currency.toLowerCase().startsWith('currency') ? 1 : 0]; // two cases exist: currency-USDC and USDC-ETH (coin-network
 	let _publicTokens = get(publicTokens);
+	if (!_publicTokens.length) {
+		return 2;
+	}
 	let filterredPT = _publicTokens.filter((pt) => pt.coinCode == c);
 	if (filterredPT.length > 0) {
 		return filterredPT[0].decimals;

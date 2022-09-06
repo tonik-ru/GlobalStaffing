@@ -8,6 +8,7 @@
 	export let data;
 	export let open = false;
 	export let width = 430;
+	export let note = '';
 	let storage = new Storage();
 
 	let authentication: any = {};
@@ -168,15 +169,24 @@
 			{/if}
 
 			{#if data.twoFA}
-				<Input
+                   <Input
+                    minLength="6"
+                    maxLength="6"
+                    inputmode="numeric"
+                    pattern="{'^[0-9]{1,6}$'}"
+                    autocomplete="one-time-code"
 					type="text"
 					required="silent"
 					nativeAutocomplete={false}
 					placeholder="2FA Code"
-					autocomplete="off"
 					bind:value={authentication.twoFA}
 					componentClass=" s__2 mx-auto text-center border-round mb-2" />
 			{/if}
+
+			{#if note}
+				<p class="m-3 t-6 text-center">{note}</p>
+			{/if}
+
 		</ModalHandler>
 	{/if}
 {/if}

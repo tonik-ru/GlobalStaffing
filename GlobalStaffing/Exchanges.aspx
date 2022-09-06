@@ -146,7 +146,7 @@
             });  
         }
 
-        head.load({ sticky: "/Scripts/sticky.min.js" }, function () {
+        head.load({ sticky: "Scripts/sticky.min.js" }, function () {
             var sticky = new Sticky('.floatBox');
         });
 

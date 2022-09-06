@@ -1,14 +1,21 @@
 <script type="ts">
-	import { onMount } from 'svelte';
+	import { onMount, createEventDispatcher } from 'svelte';
 	import { SvgIcon, Toggle, ToggleSwitch, ToggleButton, Input, Dropdown, SectionReveal, Steps, Step, Tip, Button, ModalHandler, Label } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
 	import AmountScreen from './AmountScreen.svelte';
 	import Estimates from './Estimates.svelte';
 
+	const dispatch = createEventDispatcher();
+
 	export let PaymentsInterface: any = [];
 	export let payments: any = [];
 
 	let revealAdvanced = false;
+
+	onMount(()=> {
+		dispatch("load");
+	});
+
 </script>
 
 <div id="wiz_transfer" class="row g-3">
@@ -49,7 +56,7 @@
 			<h4 class="mt-3 mb-4 AlignCenter">Payment Successful</h4>
 
 			<div class="AlignCenter mb-4">
-				<Label text="Destination Wallet" className="AlignCenter m0" />
+				<Label text="Destination Wallet" className="AlignCenter mb-0" />
 				<span class="fs110 t-6 db w100 text-center">{$PaymentsInterface.objects.transactionConfirmationData.toAccount.displayNameDashboard}</span>
 				{#if $PaymentsInterface.objects.transactionConfirmationData.toAccount.address}
 					<span class="fs85 t-6 db w100 text-center">{$PaymentsInterface.objects.transactionConfirmationData.toAccount.address}</span>
@@ -58,7 +65,7 @@
 
 			{#if $PaymentsInterface.objects.transactionConfirmationData.transferEstimate}
 				<div class="mb-5 AlignCenter">
-					<Label text="Total Amount" className="AlignCenter m0" />
+					<Label text="Total Amount" className="AlignCenter mb-0" />
 					<h5 class="t-6 db w100 text-center mb-1">{FormatString.Currency($PaymentsInterface.objects.transactionConfirmationData.transferEstimate.toAmountFiat)}</h5>
 					<span class="db w100 lh-1 text-center">Fees: ~{FormatString.Currency($PaymentsInterface.objects.transactionConfirmationData.transferEstimate.fromFees)}</span>
 				</div>

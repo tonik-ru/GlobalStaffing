@@ -47,7 +47,7 @@
                             <div class="col col-sm-4">
                                 <div class="fg mb-3">
                                     <label class="form-label" for="exampleInputEmail1">Customer:</label>
-                                    <asp:TextBox ID="txtCustomer" runat="server" CssClass="form-control" placeholder="Search customers" onkeyup="gsContextMenu(this, event)" onpaste="gsContextMenu(this, event)" data-search="true" data-url="/api/Site/cashflowSearchSuggest" data-update="hCustomerID" data-selectclose="true" autocomplete="off" TextMode="SingleLine" ClientIDMode="Static"></asp:TextBox>
+                                    <asp:TextBox ID="txtCustomer" runat="server" CssClass="form-control" placeholder="Search customers" onkeyup="gsContextMenu(this, event)" onpaste="gsContextMenu(this, event)" data-search="true" data-url="api/Site/cashflowSearchSuggest" data-update="hCustomerID" data-selectclose="true" autocomplete="off" TextMode="SingleLine" ClientIDMode="Static"></asp:TextBox>
                                 </div>
                             </div>
                         </div>
@@ -92,7 +92,7 @@
         function proxyRemove(id) {
             loading ? loading.classList.add("visible") : void 0;
 
-            postAjax("/api/Site/proxyRemove?", { id: id }, function (data) {
+            postAjax("api/Site/proxyRemove?", { id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 overlayBoxClose();
                 let delRow = x0("[data-rowid='" + id + "']");
@@ -107,7 +107,7 @@
 
         function addZone(customerID, defaultValue) {
             popIt('form', 'single', 450, langdict.gl_NewProxyZone, {
-                icon: "<svg class='icon-exchange' style='fill:#214ee2;'><use xlink:href='/ui/public/content/icons/icons.svg#icon-exchange'></use></svg>",
+                icon: "<svg class='icon-exchange' style='fill:#214ee2;'><use xlink:href='ui/assets/content/icons/icons.svg#icon-exchange'></use></svg>",
                 text: langdict.gh_ProxyNameEnter,
                 input: [{ id: "txtZoneName", class: "form-control AlignCenter w100 required ", value: defaultValue, fancy: true, placeholder: langdict.gl_pName }],
                 footlink: [{ name: langdict.gl_Create, onclick: "createZone(" + customerID + ")" }, { name: langdict.gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
@@ -138,7 +138,7 @@
             x0(".n_prox_tmp") ? x0(".n_prox_tmp").classList.remove("n_prox_tmp") : void 0;
             el ? el.closest("tr").classList.add("n_prox_tmp") : void 0;
             popIt('form', 'single', 450, langdict.gl_NewProxy, {
-                icon: "<svg class='icon-exchange' style='fill:#214ee2;'><use xlink:href='/ui/public/content/icons/icons.svg#icon-exchange'></use></svg>",
+                icon: "<svg class='icon-exchange' style='fill:#214ee2;'><use xlink:href='ui/assets/content/icons/icons.svg#icon-exchange'></use></svg>",
                 text: langdict.gh_ProxyNameURLEnter,
                 input: [{ id: "txtProxyName", class: "form-control AlignCenter w100 required ", placeholder: langdict.gl_pName, fancy: true }, { id: "txtProxyURL", class: "form-control AlignCenter w100 required ", placeholder: langdict.gl_URL, fancy: true }],
                 footlink: [{ name: langdict.gl_Create, onclick: "createProxy(" + zoneID + ", " + customerID + ")" }, { name: langdict.gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
@@ -176,7 +176,7 @@
 
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/proxySearch?type=" + type,
+                    url: "api/Site/proxySearch?type=" + type,
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -216,7 +216,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/proxySaveItem?id=" + id + '&value=' + box.value + '&name=' + name,
+                    url: "api/Site/proxySaveItem?id=" + id + '&value=' + box.value + '&name=' + name,
                     data: null,
                     success: function (data) {
                         obj.removeAttribute("disabled");
@@ -268,21 +268,21 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/proxyCheckProxy?id=" + id + "&proxy=" + box.value + '&name=' + name,
+                    url: "api/Site/proxyCheckProxy?id=" + id + "&proxy=" + box.value + '&name=' + name,
                     data: null,
                     success: function (data) {
                         if (data == 'True') {
-                            obj.innerHTML = '<svg class="icon-checkmark-round text-success"><use xlink:href="/ui/public/content/icons/icons.svg#icon-checkmark-round"></use></svg>';
+                            obj.innerHTML = '<svg class="icon-checkmark-round text-success"><use xlink:href="ui/assets/content/icons/icons.svg#icon-checkmark-round"></use></svg>';
                             obj.setAttribute("data-tooltip", langdict.gh_ProxyWorking);
                             if (obj.closest("table").querySelector(".statusTD")) {
-                                obj.closest("table").querySelector(".statusTD").innerHTML = "<span class='statusBadge'><svg class='icon-circle text-success'><use xlink:href='/ui/public/content/icons/icons.svg#icon-circle'></use></svg>Good</span>";
+                                obj.closest("table").querySelector(".statusTD").innerHTML = "<span class='statusBadge'><svg class='icon-circle text-success'><use xlink:href='ui/assets/content/icons/icons.svg#icon-circle'></use></svg>Good</span>";
                             }
                             qTipLoad();
                         } else {
-                            obj.innerHTML = '<svg class="icon-exclamation-triangle text-danger"><use xlink:href="/ui/public/content/icons/icons.svg#icon-exclamation-triangle"></use></svg>';
+                            obj.innerHTML = '<svg class="icon-exclamation-triangle text-danger"><use xlink:href="ui/assets/content/icons/icons.svg#icon-exclamation-triangle"></use></svg>';
                             obj.setAttribute("data-tooltip", langdict.gh_ProxyProblem);
                             if (obj.closest("table").querySelector(".statusTD")) {
-                                obj.closest("table").querySelector(".statusTD").innerHTML = "<span class='statusBadge'><svg class='icon-circle text-danger'><use xlink:href='/ui/public/content/icons/icons.svg#icon-circle'></use></svg>Bad</span>";
+                                obj.closest("table").querySelector(".statusTD").innerHTML = "<span class='statusBadge'><svg class='icon-circle text-danger'><use xlink:href='ui/assets/content/icons/icons.svg#icon-circle'></use></svg>Bad</span>";
                             }
                             qTipLoad();
                         }

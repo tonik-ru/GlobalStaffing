@@ -1,5 +1,4 @@
 <svelte:options accessors />
-
 <!--
     BBA Input
     Developer: Nejc Fleimisch Bezlaj, Kawsar Ahmed
@@ -62,7 +61,9 @@
 		parentStyle = '',
 		acItemOptionIcon = '',
 		acItemOptionIconSize = 16,
-		acItemOptionText = '';
+		acItemOptionText = '',
+        minLength = undefined, 
+        maxLength = undefined;
 
 	let acResults = [],
 		acTextKey = 'text',
@@ -447,7 +448,29 @@
 			} else {
 				error = vDate < mDate ? true : false;
 			}
-		} else {
+		
+
+        } else if (minLength){
+            if (value){
+                if (value.length < minLength){
+                    error = true;
+                    errorMessage = 'Value should be min '+ minLength + ' and max '+ maxLength + ' symbols'
+                }else{
+                    error = false;
+                    errorMessage = '';
+                }
+            }
+        } else if (maxLength){
+            if (value){
+                if (value.length > maxLength){
+                    error = true;
+                    errorMessage = 'Value should be min '+ minLength + ' and max '+ maxLength + ' symbols'
+                }else{
+                    error = false;
+                    errorMessage = '';
+                }
+            }
+        } else {
 			if (value && rejectPattern) {
 				let re = new RegExp(rejectPattern);
 				if (re.test(value)) {
@@ -804,7 +827,9 @@
 			aria-invalid={rejectPatternMatch || undefined}
 			autocomplete={!nativeAutocomplete || autoComplete.length > 0 ? `off` : undefined}
 			data-formaterror={error}
-			{...$$restProps} />
+			{...$$restProps}
+            {minLength}
+            {maxLength} />
 	</div>
 
 	{#if errorMessage && error}

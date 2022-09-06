@@ -48,6 +48,7 @@
 	import { src } from '../../services/utilities/general';
 	import { onDestroy, onMount, createEventDispatcher } from 'svelte';
 	import Tags from './Tags.svelte';
+	import { activeRoute } from '@roxi/routify';
 
 	export let tabs = [],
 		sub: boolean = false,
@@ -56,6 +57,7 @@
 		preselect: boolean = true,
 		mobileTabStyle: string = 'normal', // accordion, nav, normal
 		activeComponent = null,
+		activePath = "",
 		group: string = '',
 		url: string = '',
 		className = '';
@@ -64,7 +66,29 @@
 	let history = [];
 	let ref;
 
-	function handleActiveTab(tab) {
+	let _activeInternal = "";
+	
+	const handleRoute = async () => {
+		let fragments = $activeRoute.url.split("/");
+			if (tabs.length) {
+				let matchingTab = tabs.find(i=> {
+					return fragments.includes(typeof i.name == "string" ? i.name.toLowerCase().replace(/[^0-9a-z]/gi, '') : "_____") || fragments.includes(typeof i.path == "string" ? i.path.toLowerCase().replace(/[^0-9a-z]/gi, '') : "_____") 
+				})
+				if (matchingTab) {
+					if (matchingTab.path) {
+						_activeInternal = matchingTab.path;
+					} else {
+						_activeInternal = matchingTab.name;
+	
+					}
+				}
+			}
+	}
+	$: if ($activeRoute) {
+		handleRoute();
+	}
+
+	async function handleActiveTab(tab) {
 		activeComponent = null;
 		if (tab.url) {
 			window.location.href = tab.url;
@@ -72,13 +96,18 @@
 		}
 		if (tab.name) {
 			activeComponent = tab.name;
+			_activeInternal = tab.name;
+		}
+		if (tab.path) { // to be used with Routify
+			activePath = tab.path;
+			_activeInternal = tab.path;
 		}
 		history.push(tab);
 		dispatch('select');
 		navBGSet(tab);
 	}
 
-	const toggleAccordionActive = (tab) => {
+	const toggleAccordionActive = async (tab) => {
 		if (tab.url) {
 			window.open(tab.url, '_self');
 		} else {
@@ -86,6 +115,11 @@
 				activeComponent = ''; // toggling for accordion style
 			} else {
 				activeComponent = tab.name;
+			}
+			_activeInternal = activeComponent;
+			if (tab.path) { // to be used with Routify
+				activePath = tab.path;
+				_activeInternal = activePath;
 			}
 			dispatch('select');
 			navBGSet(tab);
@@ -98,16 +132,24 @@
 			let tabsWithComponents = tabs.filter((i) => i.name);
 			if (tabsWithComponents.length && tabsWithComponents[0].name) {
 				activeComponent = tabsWithComponents[0].name;
+				_activeInternal = activeComponent;
+				if (tabsWithComponents[0].path) {
+					activePath = tabsWithComponents[0].path;
+					_activeInternal = activePath;
+				}
+				
 			}
 		}
 		isMounted = true;
 		if (preselect) {
-			navBGSet(activeComponent);
+			navBGSet(activePath ? activePath : activeComponent);
 		}
+		await handleRoute();
 	});
 
 	onDestroy(() => {
 		activeComponent = null;
+		activePath = "";
 	});
 
 	let showNavSelected = true;
@@ -147,7 +189,7 @@
 					{:else if tab.visibility == undefined || tab.visibility == true}
 						<!-- <div class="bbTabs"> -->
 						<span
-							class="bbTab c-p p-r fs110 lh-1 {!tab.url && activeComponent == tab.name && activeComponent ? 'active' : ''} {side ? 'h-primary' : ''}"
+							class="bbTab c-p p-r fs110 lh-1 {!tab.url && _activeInternal && (_activeInternal == tab.path || _activeInternal == tab.name) ? 'active' : ''} {side ? 'h-primary' : ''}"
 							on:click|preventDefault={() => handleActiveTab(tab)}
 							class:disabled={tab.disabled}>
 							{#if side && tab.icon}
@@ -173,7 +215,7 @@
 						{#if tab.group && side}
 							<span class="bbTab_gn fs90 t-6 db mb-2">{tab.group}</span>
 						{:else if tab.visibility == undefined || tab.visibility == true}
-							<div class="bbTabBox d-flex flex-column w100 maxW100 {!tab.url && activeComponent == tab.name && activeComponent ? 'active' : ''}">
+							<div class="bbTabBox d-flex flex-column w100 maxW100 {!tab.url && _activeInternal && (_activeInternal == tab.path || _activeInternal == tab.name) ? 'active' : ''}">
 								<span class="bbTabMobTitle p-3 bg-white t-6 msn" on:click|preventDefault={() => toggleAccordionActive(tab)}>
 									{#if tab.icon}
 										<SvgIcon icon={tab.icon} className="svg-20" />
@@ -181,7 +223,7 @@
 									{tab.title}
 								</span>
 
-								<div class="switch_tab_box_inr bg-white mb-3 {!tab.url && activeComponent == tab.name && activeComponent ? 'active d-flex' : 'd-none'}">
+								<div class="switch_tab_box_inr bg-white mb-3 {!tab.url && _activeInternal && (_activeInternal == tab.path || _activeInternal == tab.name) ? 'active d-flex' : 'd-none'}">
 									{#if activeComponent == tab.name}
 										<slot />
 									{/if}
@@ -208,7 +250,7 @@
 					{#if tab.visibility == undefined || tab.visibility == true}
 						<!-- <div class="bbTab_w"> -->
 						<span
-							class="bbTab p-r fs90 lh-1 px-3 py-3 flex-1 d-flex gap-1 align-items-center justify-content-center {!tab.url && activeComponent == tab.name && activeComponent
+							class="bbTab p-r fs90 lh-1 px-3 py-3 flex-1 d-flex gap-1 align-items-center justify-content-center {!tab.url && _activeInternal && (_activeInternal == tab.path || _activeInternal == tab.name)
 								? 'active'
 								: ''}"
 							on:click|preventDefault={() => handleActiveTab(tab)}>
@@ -421,7 +463,7 @@
 		display: block;
 		width: 18px;
 		height: 16px;
-		background: url('/ui/public/content/icons/arrow-down.svg') center center no-repeat;
+		background: url('/assets/content/icons/arrow-down.svg') center center no-repeat;
 		background-size: 14px;
 		position: absolute;
 		top: calc(50% - 7px);

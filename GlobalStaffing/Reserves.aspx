@@ -70,7 +70,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/reserveSendFunds",
+                    url: "api/Site/reserveSendFunds",
                     data: { id : id, amount : amount, coinCode : coinCode, toAccount : toAcc },
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;

@@ -329,7 +329,7 @@
 																			buttonIconSize={24}
 																			buttonClass="btn-circle" />
 																	{:else}
-																		<Image src="{src}/content/icons/app/miner.png" />
+																		<Image src="{src}/assets/content/icons/app/miner.png" />
 																	{/if}
 																</div>
 																<div class="d-flex flex-column gap-1">

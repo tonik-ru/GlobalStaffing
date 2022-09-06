@@ -45,7 +45,7 @@ Public Class restUsers
                 If req.captcha = "" OrElse ReCaptchaClassGS.ValidateV3(req.captcha) = False Then 'Request.Form("g-Recaptcha-Response")
                     Dim mes = BlockCheck(True, False, False, "", "", "")
                     If mes = "" Then
-                        softError = New DataItem() With {.ID = 10, .Value = LabelMgr.GetText(LabelMgr.eType.Err, "loginCaptcha")}
+                        softError = New DataItem() With {.ID = 10, .Value = LabelMgr.GetText(LabelMgr.eType.Err, "loginCaptcha"), .Value3 = "badCaptcha"}
                     Else
                         blockError = New DataItem() With {.ID = "critical", .Value = mes}
                     End If
@@ -140,11 +140,11 @@ Public Class restUsers
                                 inviteID = DT.Rows(0)("id")
                                 SessionBasket.SessionData("inviteData") = DT
                             Else
-                                validationError = New DataItem() With {.ID = "critical", .Value = "Invitation expired"}
+                                validationError = New DataItem() With {.ID = "critical", .Value = "Invitation expired", .Value3 = "InvitationExpired"}
                             End If
                         End If
                     Catch
-                        validationError = New DataItem() With {.ID = "critical", .Value = "Invitation expired"}
+                        validationError = New DataItem() With {.ID = "critical", .Value = "Invitation expired", .Value3 = "InvitationExpired"}
                     End Try
                 End If
 
@@ -431,7 +431,7 @@ Public Class restUsers
                     End If
                 End If
             Catch
-                output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Invitation expired"})
+                output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Invitation expired", .Value3 = "InvitationExpired"})
             End Try
         End If
 

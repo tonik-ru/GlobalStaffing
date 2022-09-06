@@ -88,7 +88,7 @@
 
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/usersSendInvite?id=" + id,
+                    url: "api/Site/usersSendInvite?id=" + id,
                     data: null,
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -112,7 +112,7 @@
 
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/usersEditUserProfiles?id=" + id,
+                    url: "api/Site/usersEditUserProfiles?id=" + id,
                     data: null,
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -145,7 +145,7 @@
 
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/usersSaveUserProfiles?id=" + id + "&ids=" + ids.join(","),
+                    url: "api/Site/usersSaveUserProfiles?id=" + id + "&ids=" + ids.join(","),
                     data: null,
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -167,7 +167,7 @@
             let keyword = obj.value;
             let element = obj.element[0];
 
-            postAjax('/api/Site/usersUserLookup', { email: keyword }, function (data) {
+            postAjax('api/Site/usersUserLookup', { email: keyword }, function (data) {
                 let d = JSON.parse(data);
                 let parsed = "";
                 for (i = 0; i < d.length; i++) {
@@ -225,11 +225,11 @@
                         <div id="sw_ab" class="switch_tab_box active">
                             <div class="content_title wBtn mdn">
                                 <h4 class="t-6">Users</h4>
-                                <a href="javascript:void(0)" onclick="execute(event)" data-f="gridEditRow" data-p="this, -1, 0, 600,inviteComplete(), New Invitation"  data-title="Invite User" class="btn btn-primary btn-glow btn-lg gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/ui/public/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn">Invite User</span></a>
+                                <a href="javascript:void(0)" onclick="execute(event)" data-f="gridEditRow" data-p="this, -1, 0, 600,inviteComplete(), New Invitation"  data-title="Invite User" class="btn btn-primary btn-glow btn-lg gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="ui/assets/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn">Invite User</span></a>
                             </div>
                             
                             <%If isMobile Then %>
-                            <a href="javascript:void(0)" onclick="execute(event)" data-f="gridEditRow" data-p="this, -1, 0, 600,inviteComplete(), New Invitation"  data-title="Invite User" class="btn btn-primary btn-glow btn-lg mb-4 fr cb"><svg class="icon-add-plus"><use xlink:href="/ui/public/content/icons/icons.svg#icon-add-plus"></use></svg><span>Invite User</span></a>
+                            <a href="javascript:void(0)" onclick="execute(event)" data-f="gridEditRow" data-p="this, -1, 0, 600,inviteComplete(), New Invitation"  data-title="Invite User" class="btn btn-primary btn-glow btn-lg mb-4 fr cb"><svg class="icon-add-plus"><use xlink:href="ui/assets/content/icons/icons.svg#icon-add-plus"></use></svg><span>Invite User</span></a>
                             <% End If %>
 
                             <div Class="grid_regular borderRadius shadow-normal">

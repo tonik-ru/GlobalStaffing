@@ -16,7 +16,7 @@
 </script>
 
 <div class="missingDataMessage" class:card>
-	<img src="{src}/content/images/modules/missingPayees@2x.png" width="105" alt="Missing Payees" />
+	<img src="{src}/assets/content/images/modules/missingPayees@2x.png" width="105" alt="Missing Payees" />
 	{#if title != ''}
 		<span class="messageTitle">{title}</span>
 	{/if}

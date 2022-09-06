@@ -1,0 +1,135 @@
+import { viteCommonjs } from '@originjs/vite-plugin-commonjs';
+import routify from '@roxi/routify/vite-plugin';
+import { svelte } from '@sveltejs/vite-plugin-svelte';
+import autoprefixer from 'autoprefixer';
+import cssnano from 'cssnano';
+import path from 'path';
+import postcssNesting from 'postcss-nesting';
+import preprocess from 'svelte-preprocess';
+import { defineConfig } from 'vite';
+import { createSvgIconsPlugin } from 'vite-plugin-svg-icons';
+import { mdsvex } from 'mdsvex'
+import sveltePreprocess from 'svelte-preprocess';
+import dns from 'dns'
+import {webfontDownload} from 'vite-plugin-webfont-dl';
+import { viteStaticCopy } from 'vite-plugin-static-copy'
+import { VitePWA } from 'vite-plugin-pwa'
+
+dns.setDefaultResultOrder('verbatim') // changes dev 127.0.0.1 to localhost -- dev recaptcha doesn't work with 127.0.0.1
+
+const production = process.env.NODE_ENV === 'production';
+console.log(production)
+export default defineConfig({
+	clearScreen: false,
+	server: {
+		port: 5555,
+	},
+	optimizeDeps: {
+		include: ['svelte-qrcode/src/lib/qrcode/index.js'],
+	},
+	plugins: [
+		webfontDownload(),
+		viteCommonjs(),
+		routify({
+			clearRoutifyDir: !production,
+			routesDir: 'src/pages',
+            watch: !production,
+			plugins: [
+				{
+					config: () => ({
+						build: { outDir: "public/build" }
+					})
+				}
+			]
+        }),
+		svelte({
+			extensions: ['.md', '.svelte'],
+			preprocess: [
+				mdsvex({ extension: 'md' }),
+				sveltePreprocess({
+					postcss: {
+						plugins: [
+						autoprefixer(),
+						cssnano({
+							preset: [
+								'default',
+								{
+									normalizeWhitespace: production,
+									minifyParams: production,
+									minifySelectors: production,
+									mergeLonghand: production,
+									uniqueSelectors: production,
+									discardComments: {
+										removeAll: production,
+									},
+								},
+							],
+						}),
+						postcssNesting()
+						]
+					}
+				})
+			],
+			disableDependencyReinclusion: ['@roxi/routify'],
+		}),
+		createSvgIconsPlugin({
+			iconDirs: [path.resolve(process.cwd(), 'assets/content/icons')], // Specify the icon folder to be cached
+			symbolId: '[name]', // Specify symbolId format
+		}),
+		viteStaticCopy({
+			targets: [
+				{
+				src: 'assets',
+				dest: '../'
+				}
+			]
+		}),
+		VitePWA({
+			registerType: 'autoUpdate',
+			manifest: false,
+			// strategies: 'injectManifest',
+			// srcDir: 'src',
+			// filename: 'sw.js',
+			devOptions: {
+				enabled: false
+			}
+		})
+	],
+	root:"",
+	publicDir: false,
+	assetsDir: "assets", // is needed for fonts plugin to not error on dev server
+	build: {
+		minify: production,
+		outDir: "public/build",
+		assetsDir: 'assets',
+		sourcemap: !production,
+		target: 'esnext',
+		rollupOptions: {
+			input: {
+				main: "src/main.ts",
+				// "bba-bundle-top": "assets/css/topCSS.js",
+			  	// "bba-bundle-bottom": "assets/css/bottomCSS.js",
+			},
+			output: {
+				manualChunks: undefined,
+				assetFileNames: (assetInfo) => {
+					if (assetInfo.name === 'style.css') return 'bba-bundle.css';
+					return '[name].[ext]';
+				},
+				chunkFileNames: '[name]-[hash].js',
+				entryFileNames: '[name].js'
+			},
+		},
+		lib: {
+			entry: "src/main.ts",
+			formats: ["es"],
+    		name: 'main',
+      		fileName: 'main'
+		},
+	},
+	define: {
+		'process.env.NODE_ENV': JSON.stringify('development'), // for tippy.js
+		'process.env.DEVICE': JSON.stringify('desktop'),
+		'process.env.PRODUCTION': production
+	},
+});

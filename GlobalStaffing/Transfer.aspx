@@ -7,13 +7,13 @@
 
                 <%If screenMode = "bill" Then%>
                 <h2><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Pay") %></h2>
-                <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Vendor','newpayee','1')" class="btn btn-primary btn-w2 btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="/ui/public/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Payee") %></span></a>
+                <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Vendor','newpayee','1')" class="btn btn-primary btn-w2 btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="ui/assets/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Payee") %></span></a>
                 <%elseIf screenMode = "withdraw" Then%>
                 <h2><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Withdraw") %></h2>
-                <a href="javascript:void(0)" onclick="redirectStorage('/Profile/bank','newbank','1')" class="btn btn-primary btn-w2 btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="/ui/public/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Withdrawal") %></span></a>
+                <a href="javascript:void(0)" onclick="redirectStorage('/Profile/bank','newbank','1')" class="btn btn-primary btn-w2 btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="ui/assets/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Withdrawal") %></span></a>
                 <%else%>
                 <h2><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Wire") %></h2>
-                <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Wire','newwire','1')" class="btn btn-primary btn-w2 btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="/ui/public/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Wire") %></span></a>
+                <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Wire','newwire','1')" class="btn btn-primary btn-w2 btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="ui/assets/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Wire") %></span></a>
                 <%End if%>
             </div>
 
@@ -48,7 +48,7 @@
 
                     <div id="payeeTlbr" class="mod_toolbar tb_payBill walTopTool mmt-1 mmb-4" runat="server" visible="true">
                         <div id="payeeSearch" runat="server" visible="true" class="recSearchWrp gCards toolbar_item mode_icon">
-                            <span data-icon="<svg class='icon-search-find'><use xlink:href='/ui/public/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/ui/public/content/icons/icons.svg#icon-search-find"></use></svg></span>
+                            <span data-icon="<svg class='icon-search-find'><use xlink:href='ui/assets/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="ui/assets/content/icons/icons.svg#icon-search-find"></use></svg></span>
                             <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchGiftCards()" onpaste="searchGiftCards()" placeholder="<%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pPayee") %>" autocomplete="off">
                         </div>
                     </div>
@@ -68,19 +68,19 @@
                     <div class="divPayeesNoRes" style="display:none;"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "No records were found") %></div>
 
                     <div class="missingDataMessage mis_payee" id="mis_payee" runat="server" visible="false">
-                        <img src="/ui/public/content/images/modules/missingPayees@2x.png" width="105" alt="Missing Payees" />
+                        <img src="ui/assets/content/images/modules/missingPayees@2x.png" width="105" alt="Missing Payees" />
                         <%If screenMode = "bill" Then%>
                             <span class="messageTitle"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Your First") %> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Payee") %>.</span>
                             <span class="messageText"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "addPayeeInfo") %>.</span>
-                            <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Vendor','newpayee','1')" class="btn btn-primary btn-lg btn-w2 round btn-glow AlignCenter"><svg class="icon-add-plus"><use xlink:href="/ui/public/content/icons/icons.svg#icon-add-plus"></use></svg> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Payee") %></a>
+                            <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Vendor','newpayee','1')" class="btn btn-primary btn-lg btn-w2 round btn-glow AlignCenter"><svg class="icon-add-plus"><use xlink:href="ui/assets/content/icons/icons.svg#icon-add-plus"></use></svg> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Payee") %></a>
                         <%elseIf screenMode = "wire" Then%>
                             <span class="messageTitle"<%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Your First") %> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Wire Address") %>.</span>
                             <span class="messageText"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "addWireIfno") %></span>
-                            <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Wire','newwire','1')" class="btn btn-primary btn-lg btn-w2 round btn-glow AlignCenter"><svg class="icon-add-plus"><use xlink:href="/ui/public/content/icons/icons.svg#icon-add-plus"></use></svg> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Wire") %></a>
+                            <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Wire','newwire','1')" class="btn btn-primary btn-lg btn-w2 round btn-glow AlignCenter"><svg class="icon-add-plus"><use xlink:href="ui/assets/content/icons/icons.svg#icon-add-plus"></use></svg> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Wire") %></a>
                         <%else%>
                             <span class="messageTitle">Link Your First Withdrawal Address.</span>
                             <span class="messageText">You can create a link to your bank in the bank management settings<br>or by clicking the button below.</span>
-                            <a href="javascript:void(0)" onclick="redirectStorage('/Profile/bank','newbank','1')" class="btn btn-primary btn-lg btn-w2 round btn-glow AlignCenter"><svg class="icon-add-plus"><use xlink:href="/ui/public/content/icons/icons.svg#icon-add-plus"></use></svg> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Link a Bank Account") %></a>
+                            <a href="javascript:void(0)" onclick="redirectStorage('/Profile/bank','newbank','1')" class="btn btn-primary btn-lg btn-w2 round btn-glow AlignCenter"><svg class="icon-add-plus"><use xlink:href="ui/assets/content/icons/icons.svg#icon-add-plus"></use></svg> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Link a Bank Account") %></a>
                         <%End if%>
                     </div>
 
@@ -141,8 +141,8 @@
                                         </tr>
                                     </table>
                                 </div>
-                                <a href="javascript:void(0)" oncontextmenu="return false" onclick="switchStep()" class="link-icon animate fl cb switchStpBtn"><svg class="icon-angle-down r90"><use xlink:href="/ui/public/content/icons/icons.svg#icon-angle-down"></use></svg> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Choose a different payee") %></a>
-                                <a href="javascript:void(0)" oncontextmenu="return false" onclick="quickPay('<%=selPrfileID %>',event)" class="link-icon animate fl cb switchStpBtn quickpay"><svg class="icon-angle-down r90"><use xlink:href="/ui/public/content/icons/icons.svg#icon-angle-down"></use></svg> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Switch to") %> <svg class="icon-bolt" style="position: relative;left: 0 !important;width: 14px;height: 14px;display: inline-block;margin-right: -4px;"><use xlink:href="/ui/public/content/icons/icons.svg#icon-bolt"></use></svg> <span class="t-6"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Quick Pay") %></span></a>
+                                <a href="javascript:void(0)" oncontextmenu="return false" onclick="switchStep()" class="link-icon animate fl cb switchStpBtn"><svg class="icon-angle-down r90"><use xlink:href="ui/assets/content/icons/icons.svg#icon-angle-down"></use></svg> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Choose a different payee") %></a>
+                                <a href="javascript:void(0)" oncontextmenu="return false" onclick="quickPay('<%=selPrfileID %>',event)" class="link-icon animate fl cb switchStpBtn quickpay"><svg class="icon-angle-down r90"><use xlink:href="ui/assets/content/icons/icons.svg#icon-angle-down"></use></svg> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Switch to") %> <svg class="icon-bolt" style="position: relative;left: 0 !important;width: 14px;height: 14px;display: inline-block;margin-right: -4px;"><use xlink:href="ui/assets/content/icons/icons.svg#icon-bolt"></use></svg> <span class="t-6"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Quick Pay") %></span></a>
 
                             </div>
 
@@ -297,7 +297,7 @@
 
                         <div class='dt pSpeedSlider_v2 pg_invoice'>
                             <Label Class='dt w100 text-left muted form-label'><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Transfer Speed") %>:
-                                <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='<%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "Transfer Speed") %>' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/ui/public/content/icons/icons.svg#icon-help-circled'></use></svg></a>
+                                <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='<%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "Transfer Speed") %>' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='ui/assets/content/icons/icons.svg#icon-help-circled'></use></svg></a>
                             </label>
                             <div id='sliderSpeedInvoice' class='dt cb w100'></div>
 
@@ -507,7 +507,7 @@
                 head.ready(["jquery"], function () {
                     $.ajax({
                         type: "POST",
-                        url: "/api/Site/transferRenderLastInvoice?" + "profileID=" + id,
+                        url: "api/Site/transferRenderLastInvoice?" + "profileID=" + id,
                         data: "",
                         success: function (data) {
                             var privateInvoice = document.getElementById("traInvoice1");
@@ -591,7 +591,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "GET",
-                    url: "/api/Site/transferRenderInvoice?id=" + profileID + "",
+                    url: "api/Site/transferRenderInvoice?id=" + profileID + "",
                     data: '',
                     success: function (data) {
                         if (!hClean) return;
@@ -643,7 +643,7 @@
             return false
         }
         
-        head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/ui/public/css/tiny-date-picker.min.css" }, function () {
+        head.load({ tinypicker: "Scripts/tiny-date-picker.min.js" }, { tinypickercss: "ui/assets/css/tiny-date-picker.min.css" }, function () {
             assignDateFields();
         });
 
@@ -707,7 +707,7 @@
             <%End if%>
             loading ? loading.classList.add("visible") : void 0;
 
-            postAjax("/api/Site/profilesEdit", { id: vendor }, function (data) {
+            postAjax("api/Site/profilesEdit", { id: vendor }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 let content = "<div class='editModuleBody'><h2 class='mSleek_title'>Edit </h2>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='payeeSave(\"" + vendor + "\")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
 
@@ -737,7 +737,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/profilesSave?id=" + id,
+                    url: "api/Site/profilesSave?id=" + id,
                     data: $(document.forms["frmEdit"]).serialize(),
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -799,7 +799,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/transferSave",
+                    url: "api/Site/transferSave",
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -840,7 +840,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/transferInitiate?token=" + token,
+                    url: "api/Site/transferInitiate?token=" + token,
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -1176,7 +1176,7 @@
                         if (c) {
                             $.ajax({
                                 type: "POST",
-                                url: "/api/Site/transferTransferETA",
+                                url: "api/Site/transferTransferETA",
                                 data: "txtAmount=" + element.value + "&hProfileID=" + profile + "&cboSpeed=" + cboSpeedInvoice + "&hSendType=1",
                                 success: function (data) {
                                     if (!hClean) return;
@@ -1225,7 +1225,7 @@
 
 
         /* invoice page speed slider */
-        head.load({ sliderjs: "/Scripts/nouiSlider/nouislider.min.js" }, { slidercss: "/Scripts/nouiSlider/nouislider.min.css" }, function () {
+        head.load({ sliderjs: "Scripts/nouiSlider/nouislider.min.js" }, { slidercss: "Scripts/nouiSlider/nouislider.min.css" }, function () {
             var stepSliderInvoice = document.getElementById('sliderSpeedInvoice');
 
             let cboSpeed = x0("#cboSpeedInvoice");

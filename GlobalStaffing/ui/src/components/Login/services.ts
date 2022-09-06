@@ -6,11 +6,12 @@ import { collectFingerprint } from './../../services/utilities/fingerprint';
 import fullPageLoader from '../../components/loaders/FullpageLoader';
 import clone from 'just-clone';
 import { LOCATION_ORIGIN } from '../../services/utilities/urls';
-import { getSessionSettings } from '../../main-shared';
+import { getSessionSettings, saveSessionSettings } from '../../main-shared';
 import { load } from 'recaptcha-v3';
 import { ModalCreate } from '../modals/modalHandler';
 import { accountInformation } from '../../services/utilities/stores';
-import { scrollTo, removeURLQuery } from '../../services/utilities/general';
+import { scrollTo } from '../../services/utilities/general';
+import { goto, getParam, removeURLQuery } from '../../services/utilities/urls'
 
 let invitationKey = '';
 
@@ -20,7 +21,7 @@ const updateStore = new UpdateStore();
 
 /* /////// GENERAL SESSION/USER SERVICES /////// */
 
-export const clearSession = (auto = false) => {
+export const clearSession = async (auto = false) => {
 	if (auto == false) {
 		storage.deleteCookie('lauc');
 	}
@@ -59,18 +60,20 @@ export const userLogoff = async (auto = false, refresh = true, force = false) =>
 	const response = await fetch.POSTJSON('usersLogoff', passObj);
 	clearSession(auto);
 	storage.remove('switchCRecent');
-
+	await getSessionSettings();
 	fullPageLoader(false);
 
 	if (refresh) {
 		if (auto && storage.get('logout') != 'clicked') {
 			location.replace('/login?sessionexpired=1');
 		} else {
-			location.replace('/login');
+			if (force) {
+				location.replace('/login');
+			} else { 
+				await goto("/login");
+			}
 			storage.set('logout', 'clicked');
 		}
-	} else {
-		await getSessionSettings();
 	}
 };
 
@@ -81,19 +84,24 @@ export const switchUser = async () => {
 	passObj['lld'] = storage.getCookie('lld');
 	passObj['switch'] = true;
 	const response = await fetch.POSTJSON('usersLogoff', passObj);
+	await saveSessionSettings();
 	clearSession();
 	fullPageLoader(false);
 	if (!location.pathname.toLowerCase().startsWith('/login')) {
-		location.replace('/login');
+		// location.replace('/login');
+		goto("/login");
 	}
 };
 
 export const handleInvite = async (type) => {
+	let state = getParam("invite");
+	console.log(state);
 	if (type == 'login') {
 		loginScreen('login');
 		loginState('login');
 	} else {
-		loginScreen('register');
+		// loginScreen('register');
+		goto(`/register?invite=${state}`)
 	}
 };
 
@@ -117,17 +125,17 @@ const handlePlaceAutocomplete = (place) => {
 	locality.value = place.address.city;
 };
 
-export const loadState = async (query) => {
-	if (query.indexOf('invite=') > -1) {
-		invitationKey = query.split('invite=')[1];
-		await userLogoff(false, false);
+export const loadState = async (state) => {
+	if (state && state.params && state.params.invite && state.url.indexOf('register') <= -1) {
+		invitationKey = state.params.invite;
+		await userLogoff(false, false, true);
 		loginScreen('invite');
-	} else if (query.indexOf('register=') > -1) {
+	} else if (state && state.url && state.url.indexOf('register') > -1) {
 		await userLogoff(false, false);
 		loginScreen('register');
-	} else if (query.indexOf('reset=') > -1) {
+	} else if (state && state.params && state.params.reset) {
 		loginScreen('login');
-		let resetCode = query.split('reset=')[1];
+		let resetCode = state.params.reset
 		//updateLogin.states("passResetCode", resetCode);
 		await loginState('recover');
 		let _LoginInterface = get(LoginInterface);
@@ -135,8 +143,8 @@ export const loadState = async (query) => {
 		updateStore.store = LoginInterface;
 		updateStore.value = _LoginInterface;
 		updateStore.update();
-	} else if (query.indexOf('temp=') > -1) {
-		let tempData = query.split('temp=')[1];
+	} else if (state && state.params && state.params.temp) {
+		let tempData = state.params.temp;
 		const response = await fetch.POSTJSON('usersTempInfo', tempData);
 		if (response && response.ok) {
 			loginScreen('login');
@@ -150,7 +158,7 @@ export const loadState = async (query) => {
 			loginState('login');
 			removeURLQuery('temp');
 		}
-	} else if (query.indexOf('getKYC') > -1) {
+	} else if (state && state.params && state.params.getKYC !== undefined) {
 		let account = get(accountInformation);
 		if (account.isLoggedIn) {
 			let kyc = new KYC();
@@ -285,10 +293,9 @@ export class Register {
 
 			RegisterInterface.update((value) => (value = _RegisterInterface));
 		} else {
-			_RegisterInterface.objects.error = await response.json();
-
+			let err = (_RegisterInterface.objects.error = await response.json());
 			// decide either to take them back to reg step 1 (user info) or step 2 (security questions)
-			if (_RegisterInterface.objects.error && _RegisterInterface.objects.error['errors'] && this.passObj['wizardStep'] == 3) {
+			if (err && err['errors'] && this.passObj['wizardStep'] == 3) {
 				let eFirstStep;
 				let eSecondStep;
 				for (let er of _RegisterInterface.objects.error['errors']) {
@@ -315,6 +322,12 @@ export class Register {
 				};
 			}
 
+			if (err?.errors[0]?.Value3 == "InvitationExpired") {
+				invitationKey = "";
+				this.passObj['inviteData'] = invitationKey
+				goto(`/login`)
+			}
+
 			if (!this.inviteKey && !this.registerKey) {
 				_RegisterInterface.objects.modal = {
 					..._RegisterInterface.objects.modal,
@@ -338,6 +351,10 @@ export class Register {
 		let regParent = document.getElementById('registerFields');
 		if (regParent) regParent.scrollIntoView({ behavior: 'smooth' });
 		const _RegisterInterface = get(RegisterInterface);
+
+		if (!_RegisterInterface.states.activeStep && !_RegisterInterface.states.regCompleted && !_RegisterInterface.states.registerForm && !_RegisterInterface.states.terms) {
+			_RegisterInterface.states.terms = true;
+		}
 
 		if (step == 1) {
 			this.passObj['wizardStep'] = 1;
@@ -404,6 +421,9 @@ export class Register {
 /* /////// LOGIN SERVICES /////// */
 
 const LoginMethods = {
+	ui: {
+		pause2FACountDown: false
+	},
 	screens: {
 		login: false,
 		register: false,
@@ -512,10 +532,14 @@ export class Login {
 			this.passObj['captcha'] = captcha;
 		}
 
+		_LoginInterface.ui.pause2FACountDown = false;
+
 		const res = await fetch.POSTJSON('usersLogin', this.passObj);
 		if (res.ok) {
 			_LoginInterface.objects.loginObj = await res.json();
 			LoginInterface.update((value) => (value = _LoginInterface));
+
+			this.passObj['captcha'] = undefined;
 
 			// pass lad if received from server response, if no lad, remove it from cookies
 			if (_LoginInterface.objects.loginObj['lad']) {
@@ -617,6 +641,17 @@ export class Login {
 					modal.create();
                 }
 			}
+
+			if (err?.errors[0]?.Value3 == "badCaptcha") {
+				const captcha = await runCaptcha();
+				this.passObj['captcha'] = captcha;
+				console.log("captcha reloaded");
+			} else if (err?.errors[0]?.Value3 == "InvitationExpired") {
+				invitationKey = "";
+				this.passObj['inviteData'] = invitationKey
+				goto(`/login`)
+			}
+
             this.passObj['emailAddress'] = undefined
 
 			LoginInterface.update((value) => (value = _LoginInterface));
@@ -629,6 +664,11 @@ export class Login {
 	};
 
 	submit2FA = async () => {
+		updateStore.store = LoginInterface;
+		updateStore.object = "ui.pause2FACountDown";
+		updateStore.value = true;
+		updateStore.update();
+
 		this.passObj['twoFA'] = this.user2FACode;
 		await this.userLogin(this.passObj);
 		delete this.passObj['twoFA'];
@@ -654,7 +694,7 @@ export class Login {
 		this.authentication.sms = '';
 	};
 
-	cancelLogin = () => {
+	cancelLogin = async () => {
 		let query = window ? window.location.search : undefined;
 		if (query.indexOf('temp=') > -1) {
 			removeURLQuery('temp');
@@ -662,6 +702,14 @@ export class Login {
 		if (query.indexOf('reset=') > -1) {
 			removeURLQuery('reset');
 		}
+
+		let ss = await getSessionSettings();
+		if (ss && ss.captchaNeeded) {
+			const captcha = await runCaptcha();
+			this.passObj['captcha'] = captcha;
+			console.log("captcha reloaded");
+		}
+
 
 		updateStore.store = LoginInterface;
 		updateStore.object = 'objects';
@@ -707,7 +755,7 @@ export class Login {
 				return 0;
 			});
 		}
-		await fetch.POSTJSON('saveCustomerPin', { id: id, pinned: pin });
+		await fetch.POSTJSONSILENT('saveCustomerPin', { id: id, pinned: pin });
 		_LoginInterface.objects.companyList = cList;
 		LoginInterface.update((value) => (value = _LoginInterface));
 	};
@@ -922,7 +970,7 @@ export class KYC {
 				.withConf({
 					lang: 'en',
 					uiConf: {
-						customCss: LOCATION_ORIGIN + `/ui/public/ContentTheme/${_themeID}/sumsub-theme.css`,
+						customCss: LOCATION_ORIGIN + `/assets/ContentTheme/${_themeID}/sumsub-theme.css`,
 					},
 					onMessage: (type, payload) => {
 						console.log('WebSDK onMessage', type, payload);

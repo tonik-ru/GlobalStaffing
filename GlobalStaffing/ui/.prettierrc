@@ -1,10 +1,10 @@
-﻿{
-    "tabWidth": 4,
-    "printWidth": 200,
-    "useTabs": true,
-    "bracketSpacing": true,
-    "bracketSameLine": true,
-    "singleQuote": true,
-    "svelteStrictMode": false,
-    "svelteAllowShorthand": true
+{
+	"tabWidth": 4,
+	"printWidth": 200,
+	"useTabs": true,
+	"bracketSpacing": true,
+	"bracketSameLine": true,
+	"singleQuote": true,
+	"svelteStrictMode": false,
+	"svelteAllowShorthand": true
 }

@@ -8,7 +8,7 @@
 	import { device } from '../../services/utilities/general';
 
 	export let open = false;
-	export let data: any = {};
+	export const data: any = {};
 
 	const accounts = new Accounts();
 
@@ -39,6 +39,9 @@
 	centerAlign={false}
 	validate="nw_wiz"
 	hideSubTitle={!$device.desktop}
+	forceCloseOtherModals
+	onMountURLParameter={{w:"wallet"}}
+	onDestroyURLParameter={{w:null}}
 	on:submit={() => accounts.create()}
 	on:open={() => accounts.init()}>
 	<div slot="subtitle" class="mt-2 d-flex w100 flex-column">

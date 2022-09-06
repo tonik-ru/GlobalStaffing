@@ -4,11 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport"content="height=device-height,width=device-width,initial-scale=1.0,maximum-scale=1.0,minimum-scale=1.0,user-scalable=no,minimal-ui"/>
 
-    <link href="/ui/public/build/bba-bundle-top.css" rel="stylesheet" />
-    <link href="/ui/public/build/bba-bundle.css" rel="stylesheet" />
-    <link href="/ui/public/index.css" rel="stylesheet" />
-    <link href="/ui/public/contentTheme/1/webapp-theme.css" rel="stylesheet" />
-    <script type='module' src='/ui/public/build/main.js<%=cacheVersion%>'></script>
+    <link href="ui/assets/build/bba-bundle-top.css" rel="stylesheet" />
+    <link href="ui/assets/build/bba-bundle.css" rel="stylesheet" />
+    <link href="ui/assets/index.css" rel="stylesheet" />
+    <link href="ui/assets/contentTheme/1/webapp-theme.css" rel="stylesheet" />
+    <script type='module' src='ui/assets/build/main.js<%=cacheVersion%>'></script>
 </head>
 
 
@@ -21,5 +21,5 @@
     <div id="bbaSvelte-Dashboard"></div>
 
 </div>
-<link href="/ui/public/build/bba-bundle-bottom.css" rel="stylesheet" />
-<link href="/ui/public/contentTheme/1/webapp_low-theme.css" rel="stylesheet" />
+<link href="ui/assets/build/bba-bundle-bottom.css" rel="stylesheet" />
+<link href="ui/assets/contentTheme/1/webapp_low-theme.css" rel="stylesheet" />

@@ -277,6 +277,7 @@
     <Content Include="Helpdesk.aspx" />
     <Content Include="reports.aspx" />
     <None Include="Transactions.old" />
+    <Content Include="Scripts\v1temp\bba-bundle.css" />
     <Content Include="wattum.aspx" />
     <Content Include="Login.aspx" />
     <Content Include="UITestWrapped.aspx" />
@@ -346,7 +347,6 @@
     <Content Include="Scripts\growl\img\warning.png" />
     <Content Include="mergeResource.ashx" />
     <None Include="My Project\PublishProfiles\FolderProfile1.pubxml" />
-    <None Include="Scripts\growl\index.html" />
     <Content Include="Scripts\growl\light-theme.min.css" />
     <Content Include="Scripts\hammer.min.js" />
     <Content Include="Scripts\ie-cssvar-poly.min.js" />

@@ -1,8 +1,9 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
 	import { accountInformation, themeID } from '../../services/utilities/stores';
-	import { Button, Link, Input, Dropdown, Search, Label, Checkbox, SvgIcon } from './../../services/elements';
-	import { src, removeURLQuery, device, isSafe } from '../../services/utilities/general';
+	import { Button, Link, Input, Dropdown, Search, Label, Checkbox, SvgIcon, Countdown } from './../../services/elements';
+	import { src, device, isSafe } from '../../services/utilities/general';
+	import { getParam, removeURLQuery } from '../../services/utilities/urls';
 	import { Regex } from '../../services/utilities/regex';
 	import Register from './Register.svelte';
 	import KYC from './KYC.svelte';
@@ -11,6 +12,9 @@
 	import { scale } from 'svelte/transition';
 	import { circOut } from 'svelte/easing';
 	import { ModalCreate } from '../modals/modalHandler';
+	import {goto,url} from '@roxi/routify'
+
+	export let state:any = {}
 
 	const core = new Login();
 	const modalCreate = new ModalCreate();
@@ -19,31 +23,30 @@
 	let sessionExpired = false;
 
 	/* REGISTER AND KYC CONDITIONS PASS */
-	let getURL = '';
+	// let getURL = '';
 
 	onMount(async () => {
-		if (window) getURL = window.location.search;
-		await loadState(getURL);
+		// if (window) getURL = window.location.search;
+		await loadState(state);
 		/* LOAD STATES */
-
 		if ($accountInformation.loginStatus === 200) {
-			if (getURL.indexOf('permission=0') > -1) {
+			if (state && state.params && state.params.permission === 0) {
 				core.waitingUI();
 				userLogoff(false, false);
 				modalCreate.modalType = 'Error';
 				modalCreate.modalTitle = 'No Permissions To Access Account';
 				modalCreate.modalOpen = true;
 				modalCreate.create();
-				loadState(getURL);
+				loadState(state);
 				return;
 			}
 		}
-
 		if (!$LoginInterface.screens.invite && !$LoginInterface.screens.kyc) {
 			if ($accountInformation.loginStatus === 200 && $accountInformation.kycLevel == 0 && $accountInformation.systemState == 1) {
 				// redirect back to dashboard if login state is 200
 				core.waitingUI();
-				location.replace('/');
+				$goto("../../");
+				// location.replace('/');
 			} else if ($accountInformation.loginStatus > 0 && $accountInformation.kycLevel == 0 && $accountInformation.systemState == 1) {
 				// cases: customer switch
 				core.waitingUI();
@@ -75,7 +78,7 @@
 		}
 
 		/* HANDLE SESSION EXPIRED */
-		if (getURL.indexOf('sessionexpired=') > -1) {
+		if (state && state.params && state.params.sessionexpired == 1) {
 			sessionExpired = true;
 			removeURLQuery('sessionexpired');
 		}
@@ -84,10 +87,22 @@
 	const expirationLogin = () => {
 		sessionExpired = false;
 	};
+
+	const handleCancel = (state) => {
+		if (state == "kyc") {
+			location.replace("/login");
+		} else if (state == "register") {
+			if (getParam("invite").length) {
+				location.replace(`/login?invite=${getParam("invite")}`);
+			} else {
+				location.replace(`/login`);
+			}
+		}
+	}
+
 </script>
 
 <!-- ##################### -->
-
 <main
 	class="d-flex justify-content-center i-vc z2 {$device.desktop ? 'p-3' : $LoginInterface.screens.login ? 'p-2' : 'p-1'} p-r flex-column {$LoginInterface.screens.register
 		? 'register'
@@ -97,7 +112,7 @@
 	<div class="logo_w z2 maxW100 d-flex flex-column align-items-center justify-content-center {$device.desktop ? '' : 'p-3'}">
 		<img
 			class="logo {$device.mobile ? 'my-2' : 'my-4'}"
-			src="{src}/ContentTheme/{$themeID}/{$LoginInterface.screens.register || $LoginInterface.screens.kyc ? 'logo-white.png' : 'logo.png'}"
+			src="{src}/assets/ContentTheme/{$themeID}/{$LoginInterface.screens.register || $LoginInterface.screens.kyc ? 'logo-white.png' : 'logo.png'}"
 			alt="Logo" />
 	</div>
 	{#if $LoginInterface.screens.login || $LoginInterface.screens.invite}
@@ -192,17 +207,20 @@
 						<p class="db fs90 text-center">Enter the six-digit token that the app generated for you.</p>
 						<div class="_2faTokenB AlignCenter dt">
 							<div class="d-flex justify-content-center mb-3 align-items-stretch">
-								<Input
-									type="number"
-									selectAll
-									autocomplete="off"
-									placeholder="Your Token"
-									size="xl"
-									componentClass="btr0 bbr0 text-center"
-									bind:value={core.user2FACode}
-									autoFocus
-									className="w50"
-									on:enterKey={() => core.submit2FA()} />
+								<div class="p-r d-flex w60 flex-1">
+									<Input
+										type="number"
+										selectAll
+										autocomplete="off"
+										placeholder="Your Token"
+										size="xl"
+										componentClass="btr0 bbr0 text-center"
+										bind:value={core.user2FACode}
+										autoFocus
+										className="flex-1"
+										on:enterKey={() => core.submit2FA()} />
+									<Countdown isClock restartOnReachEnd devideFactor={2} pulse={4} pause={$LoginInterface.ui.pause2FACountDown} timeBasedClass={{timeleft:3, class:"danger"}} tiny reverse style="width:25px;" className="p-a l-t50 l-r p-2 m-0 text-muted-light" on:done={()=> core.user2FACode = ""}/>
+								</div>
 								<Button text="Login" size="xl" className="btl0 bbl0" onClick={() => core.submit2FA()} />
 							</div>
 							<div class="d-flex align-items-center justify-content-center mmt-2">
@@ -225,27 +243,27 @@
 					<div class="w100 p30">
 						<div class="row g-3">
 							<div class="col-12 col-md-4 text-center">
-								<Label text="Step 1" className="mb-1" />
+								<Label text="Step 1" className="mb-1 AlignCenter" />
 								<h6 class="db w100 mb-3">Get the Authenticator App</h6>
 
-								<img class="w75 mb-4" src="/ui/public/content/images/google-auth.png" alt="Google Authenticator Logo" />
+								<img class="w75 mb-4" src="{src}/assets/content/images/google-auth.png" alt="Google Authenticator Logo" />
 
 								<div class="dt wa AlignCenter">
 									<Link className="fl cl me-1" href="https://apps.apple.com/us/app/google-authenticator/id388497605" target="_new">
-										<img width="80" src="/ui/public/content/images/apple-store.svg" alt="Google Authenticator App - Apple Store" />
+										<img width="80" src="{src}/assets/content/images/apple-store.svg" alt="Google Authenticator App - Apple Store" />
 									</Link>
 									<Link className="fl cr" href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2&hl=sl&gl=US" target="_new">
-										<img width="90" src="/ui/public/content/images/googe-play.svg" alt="Google Authenticator App - Google Play" />
+										<img width="90" src="{src}/assets/content/images/googe-play.svg" alt="Google Authenticator App - Google Play" />
 									</Link>
 								</div>
 							</div>
 							<div class="col-12 col-md-4 text-center">
-								<Label text="Step 2" className="mb-1" />
+								<Label text="Step 2" className="mb-1 AlignCenter" />
 								<h6 class="db w100">Scan this QR code</h6>
 								{#if isSafe(() => $LoginInterface.objects.loginObj.data.url)}
 									<img class="w80 AlignCenter" src={$LoginInterface.objects.loginObj.data.url} alt="Authenticator QR Code" />
 								{/if}
-								<Link text="Can't scan?" className="AlignCenter dib" onClick={() => (showManual2FA = true)} />
+								
 								{#if showManual2FA}
 									<span class="fs100 mt-1 mb-2 db t-6">Enter the code manually</span>
 									<div class="d-flex gap-2 align-items-center justify-content-center">
@@ -253,10 +271,12 @@
 										<span class="t-6 fs80 nowrap">{$LoginInterface.objects.loginObj.data.entryKey}</span>
 										<Button icon="clipboard" size="sm" kind="default" clipboard={$LoginInterface.objects.loginObj.data.entryKey} />
 									</div>
+								{:else}
+									<Link text="Can't scan?" className="AlignCenter dib" onClick={() => (showManual2FA = true)} />
 								{/if}
 							</div>
 							<div class="_2faEnterNew col-12 col-md-4 text-center">
-								<Label text="Step 3" className="mb-1" />
+								<Label text="Step 3" className="mb-1 AlignCenter" />
 								<h6 class="db w100">Set up Authenticator</h6>
 								<p class="mb-4 db">Enter the six-digit token that the app generated for you.</p>
 								<Input size="xl" required componentClass="text-center" className="mb-2" placeholder="Token" bind:value={core.user2FACode} on:enterKey={() => core.submit2FA()} />
@@ -454,24 +474,25 @@
 			<div class="_fullpage_r maxW100 b-r shadow-menu msn bg-white {$device.desktop ? 'p-5' : 'p-4'} d-flex flex-1 flex-column align-items-center justify-content-center">
 				{#if $LoginInterface.screens.register}
 					<Register
-						query={getURL}
+						state={state}
 						on:reject={() => forceuserLogoff()}
 						on:success={() => {
 							loginState('login');
 							loginScreen('login');
 						}} />
+					<Button text={$LoginInterface.screens.kyc ? 'Skip KYC' : 'Cancel'} kind="default round btn-w1" className="mt-2" onClick={() => handleCancel("register")} />
 				{/if}
 				{#if $LoginInterface.screens.kyc}
 					<KYC data={$LoginInterface.objects.loginObj} on:logout={() => forceuserLogoff()} on:complete={() => loginState('kyc_complete')} />
-				{/if}
-				{#if !$LoginInterface.states.kyc_complete}
-					<Button text={$LoginInterface.screens.kyc ? 'Skip KYC' : 'Cancel'} kind="default round btn-w1" className="mt-2" onClick={() => window.location.replace('/login')} />
+					{#if !$LoginInterface.states.kyc_complete}
+						<Button text={$LoginInterface.screens.kyc ? 'Skip KYC' : 'Cancel'} kind="default round btn-w1" className="mt-2" onClick={() => handleCancel("kyc")} />
+					{/if}
 				{/if}
 			</div>
 		</div>
 	{/if}
 	<div class="altBg_w">
-		<div id="altStyleBG" class="altStyle_bg z1" style="background-image:url('{src}/ContentTheme/{$themeID}/altStyle-1.jpg');" />
+		<div id="altStyleBG" class="altStyle_bg z1" style="background-image:url('{src}/assets/ContentTheme/{$themeID}/altStyle-1.jpg');" />
 	</div>
 </main>
 
@@ -593,16 +614,6 @@
 	}
 	.company_btn_i {
 		height: 34px;
-	}
-	:global(.c_pin) {
-		margin-left: 15px;
-		opacity: 0;
-	}
-	:global(.companyList ul li > div:hover .c_pin, .c_pin.active) {
-		opacity: 0.3;
-	}
-	:global(.c_pin:hover) {
-		opacity: 1 !important;
 	}
 
 	._2fa {

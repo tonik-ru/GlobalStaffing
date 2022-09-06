@@ -34,13 +34,12 @@
 			coinCode = coinCode.substring(2);
 		}
 		//made compatible even if icon name passed with/wihtout .svg extension
-		icon = coinCode == '' ? icon.replace(/\.svg+$/g, '') : coinCode ? coinCode.replace(/\.svg+$/g, '').toLowerCase() : coinCode;
-		sprite = icon.split('/').pop().replace('.svg', '');
+		icon = coinCode == '' ? icon.replace(/\.svg+$/g, '') : 'crypto/' + coinCode.replace(/\.svg+$/g, '').toLowerCase();
+		icon = icon.startsWith('/') ? icon.substring(1) : icon;
 	}
 
 	//subfolder icons can be used by mentioning folder name like icon="crypto/btc"
-	let _source = coinCode == '' ? `${src}/content/icons/` : `${src}/content/icons/crypto/`;
-	let sprite = icon.split('/').pop().replace('.svg', '');
+	let _source = coinCode == '' ? `${src}/assets/content/icons/` : `${src}/assets/content/icons/crypto/`;
 </script>
 
 {#if (icon || coinCode) && (!fiatHide || (fiatHide && !isFiat))}
@@ -56,7 +55,7 @@
 						class="flex-shrink-0 {iconAlign} {typeof size == 'string' ? size : ''} {className}"
 						style={typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined}
 						{...$$restProps}>
-						<use xlink:href={`${src}/build/sprites.svg#${sprite}`} />
+						<use href={`#${icon}`} />
 					</svg>
 				{:else}
 					<svg
@@ -83,7 +82,7 @@
 					class="flex-shrink-0 {iconAlign} {typeof size == 'string' ? size : ''} {className}"
 					style={typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined}
 					{...$$restProps}>
-					<use xlink:href={`${src}/build/sprites.svg#${sprite}`} />
+					<use href={`#${icon}`} />
 				</svg>
 			{:else}
 				<svg
@@ -200,6 +199,6 @@
 		margin-left: 5px;
 	}
 	.iconOnly.right {
-		margin-left: 0;
+		margin-left: 1;
 	}
 </style>

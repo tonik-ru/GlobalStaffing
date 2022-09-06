@@ -3,7 +3,8 @@ import fetch from '../../services/utilities/fetch';
 import clone from 'just-clone';
 import { UpdateStore, MultiUpdateStore, themeID } from '../../services/utilities/stores';
 import { accountInformation } from '../../services/utilities/stores';
-import { URLParams, isProduction } from '../../services/utilities/general';
+import { isProduction } from '../../services/utilities/general';
+import { URLParams } from '../../services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
 
 const updateStore = new UpdateStore();
@@ -533,8 +534,7 @@ export class Helpdesk {
         const _HelpdeskMethods = clone(HelpdeskMethods);
        
         if(e !== 'modal'){
-            let body = window ? window['body'] : undefined;
-            body.classList.remove('hideScrollBar');
+            document.body.classList.remove('hideScrollBar');
             await this.loadTickets(false);
         }
         

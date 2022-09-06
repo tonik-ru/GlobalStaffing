@@ -11,7 +11,7 @@
 	export let title = 'New Customer';
 	export let text = '';
 	export let data;
-	export let isClone = false;
+	export const isClone = false;
 
 	const dispatch = createEventDispatcher();
 

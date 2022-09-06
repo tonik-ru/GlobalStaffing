@@ -1,4 +1,4 @@
-﻿head.load({ hammer: "/Scripts/hammer.min.js" }, function () {
+﻿head.load({ hammer: "Scripts/hammer.min.js" }, function () {
     
     if (!body.classList.contains("altStyle")) {
         function isIos() {
@@ -301,7 +301,7 @@ function allowPanCase(ev) {
 }
 //var el_mainContainer = x0("#ptr--plch");
 //var el_triggerElement = x0("#pnlMain > .container");
-//head.load({ ptr: "/Scripts/pulltorefresh.js" }, function () {
+//head.load({ ptr: "Scripts/pulltorefresh.js" }, function () {
 //    let el_pnlMain = x0("#pnlMain");
 //    ptr = PullToRefresh.init({
 //        mainElement: el_mainContainer,
@@ -321,7 +321,7 @@ function allowPanCase(ev) {
 //    console.log("assign")
 //    var el_mainContainer = x0("#pnlMain > .container");
 //    if (typeof ptr == "undefined") {
-//        head.load({ ptr: "/Scripts/pulltorefresh.js" }, function () {
+//        head.load({ ptr: "Scripts/pulltorefresh.js" }, function () {
 //            let el_pnlMain = x0("#pnlMain");
 //            ptr = PullToRefresh.init({
 //                mainElement: el_mainContainer,

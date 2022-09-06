@@ -50,7 +50,7 @@
             var content = "";
             const lblTitle = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Fund Card")%>';
             
-            postAjax('/api/Site/walletPrepareFundCard', { id: id }, function (data) {
+            postAjax('api/Site/walletPrepareFundCard', { id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 content = "<div class='editModuleBody transfers_ob widget ns'>" + data + "</div><div class='editModuleFooter widget minimal'> <a href='javascript:void(0)' onclick='pa(\"fundcard\");' class='btn btn-primary'>" + lblTitle + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + langdict.gl_Cancel + "</a> </div>";
                 overlayBox.setup({
@@ -80,7 +80,7 @@
             loading ? loading.classList.add("visible") : void 0;
             var content = "";
 
-            postAjax('/api/Site/walletPrepareTransfer', { id: id }, function (data) {
+            postAjax('api/Site/walletPrepareTransfer', { id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 content = "<div class='editModuleBody widget ns transfers_ob'>" + data + "</div><div class='editModuleFooter widget minimal'> <a href='javascript:void(0)' onclick='pa(\"transfer\");' class='btn btn-primary'>" + langdict.gl_Transfer + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + langdict.gl_Cancel + "</a> </div>";
                 overlayBox.setup({
@@ -153,7 +153,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/walletForceBalanceRefresh?id=" + id,
+                    url: "api/Site/walletForceBalanceRefresh?id=" + id,
                     data: null,
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -346,7 +346,7 @@
         function walletRemove(id) {
             loading ? loading.classList.add("visible") : void 0;
 
-            postAjax("/api/Site/accountsRemove?", { id: id }, function (data) {
+            postAjax("api/Site/accountsRemove?", { id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 overlayBoxClose();
                 window.location.reload();
@@ -385,7 +385,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/accountsSave?id=dash_" + id,
+                    url: "api/Site/accountsSave?id=dash_" + id,
                     data: "chkPinned=" + cmd,
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -443,7 +443,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/accountsSave?id=dash_" + id,
+                    url: "api/Site/accountsSave?id=dash_" + id,
                     data: "txtWalletName=" + el.value,
                     success: function (data) {
                         const t = document.createElement('table');

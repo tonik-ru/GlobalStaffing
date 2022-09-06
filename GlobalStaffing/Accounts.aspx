@@ -19,7 +19,7 @@
             <div class="container">
                 <div class="content_title wBtn">
                     <h2><%: Title %></h2>
-                    <a href="javascript:void(0)" class="btn btn-primary btn-w2 tdn ddn btn-glow btn-lg" data-temporary="replace-on-load" ><svg class="icon-add-plus"><use xlink:href="/ui/public/content/icons/icons.svg#icon-add-plus"></use></svg></a>
+                    <a href="javascript:void(0)" class="btn btn-primary btn-w2 tdn ddn btn-glow btn-lg" data-temporary="replace-on-load" ><svg class="icon-add-plus"><use xlink:href="ui/assets/content/icons/icons.svg#icon-add-plus"></use></svg></a>
                 </div>  
                 <div class="switch_tabs">
                     <a class="switch_tab" data-id="sw_Account" data-switchrun="search(1)">Wallets</a>
@@ -40,19 +40,19 @@
                     <div id="sw_Bank" class="switch_tab_box">
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn p0">
-                                <a href="javascript:void(0)" id="butAddNewBank" onclick="newPlaidAccount()" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Bank") %>" class="btn btn-primary btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="/ui/public/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Bank") %></span></a>
+                                <a href="javascript:void(0)" id="butAddNewBank" onclick="newPlaidAccount()" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Bank") %>" class="btn btn-primary btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="ui/assets/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Bank") %></span></a>
                             </div>
                             <div class="recSearchWrp mt-4" id="noBanksSrchMsg" runat="server" visible="true">
-                                <span data-icon="<svg class='icon-search-find'><use xlink:href='/ui/public/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/ui/public/content/icons/icons.svg#icon-search-find"></use></svg></span>
+                                <span data-icon="<svg class='icon-search-find'><use xlink:href='ui/assets/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="ui/assets/content/icons/icons.svg#icon-search-find"></use></svg></span>
                                 <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable('linksTable')" onpaste="searchTable('linksTable')" placeholder="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pSearchBanks") %>" autocomplete="off">
                             </div>
                             <div id="divResultBanks" class="trans_results wSearch"></div>
 
                             <div class="missingDataMessage mis_payee" id="noBanksMsg" runat="server" visible="false">
-                                <img src="/ui/public/content/images/modules/missingBank@2x.png" width="96" alt="Missing Payees" />
+                                <img src="ui/assets/content/images/modules/missingBank@2x.png" width="96" alt="Missing Payees" />
                                 <span class="messageTitle"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Your Bank Account") %>.</span>
                                 <span class="messageText"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "addBankInfo") %></span>
-                                <a href="javascript:void(0)" id="butAddNewBank" onclick="newPlaidAccount()" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Bank") %>" class="btn btn-primary btn-w2 btn-glow btn-lg round btn-lg AlignCenter"><svg class='icon-add-plus'><use xlink:href='/ui/public/content/icons/icons.svg#icon-add-plus'</use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Bank") %></a>
+                                <a href="javascript:void(0)" id="butAddNewBank" onclick="newPlaidAccount()" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Bank") %>" class="btn btn-primary btn-w2 btn-glow btn-lg round btn-lg AlignCenter"><svg class='icon-add-plus'><use xlink:href='ui/assets/content/icons/icons.svg#icon-add-plus'</use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Bank") %></a>
                             </div>
                         </div>
                     </div>
@@ -60,19 +60,19 @@
                     <div id="sw_Wallet" class="switch_tab_box">
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn p0">
-                                <a href="javascript:void(0)" id="butAddNewWallet" onclick="gridEditRow(this, 'wallet-1', 0, 660, '', 'Add Wallet');" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Wallet") %>" data-load="accountsEditProp()" class="btn btn-primary btn-w2 btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="/ui/public/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Wallet") %></span></a>
+                                <a href="javascript:void(0)" id="butAddNewWallet" onclick="gridEditRow(this, 'wallet-1', 0, 660, '', 'Add Wallet');" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Wallet") %>" data-load="accountsEditProp()" class="btn btn-primary btn-w2 btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="ui/assets/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Wallet") %></span></a>
                             </div>
                             <div class="recSearchWrp mt-4" id="noWalletsSrchMsg" runat="server" visible="true">
-                                <span data-icon="<svg class='icon-search-find'><use xlink:href='/ui/public/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/ui/public/content/icons/icons.svg#icon-search-find"></use></svg></span>
+                                <span data-icon="<svg class='icon-search-find'><use xlink:href='ui/assets/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="ui/assets/content/icons/icons.svg#icon-search-find"></use></svg></span>
                                 <input type="text" id="recSearchW" class="recSearch form-control" onkeyup="searchTable('walletsTable')" onpaste="searchTable('walletsTable')" placeholder="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pSearchWallets") %>" autocomplete="off">
                             </div>
                             <div id="divResultWallets" class="trans_results wSearch"></div>
 
                             <div class="missingDataMessage mis_payee" id="noWalletsMsg" runat="server" visible="false">
-                                <img src="/ui/public/content/images/modules/missingWallet@2x.png" width="102" alt="Missing Payees" />
+                                <img src="ui/assets/content/images/modules/missingWallet@2x.png" width="102" alt="Missing Payees" />
                                 <span class="messageTitle"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Your First Wallet") %>.</span>
                                 <span class="messageText"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "addWalletInfo") %></span>
-                                <a href="javascript:void(0)" id="butAddNewWallet" onclick="gridEditRow(this, 'wallet-1', 0, 660, '', 'Add Wallet');" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Wallet") %>" data-load="accountsEditProp()" class="btn btn-primary btn-w2 btn-glow btn-lg round btn-lg AlignCenter"><svg class='icon-add-plus'><use xlink:href='/ui/public/content/icons/icons.svg#icon-add-plus'</use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Wallet") %></a>
+                                <a href="javascript:void(0)" id="butAddNewWallet" onclick="gridEditRow(this, 'wallet-1', 0, 660, '', 'Add Wallet');" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Wallet") %>" data-load="accountsEditProp()" class="btn btn-primary btn-w2 btn-glow btn-lg round btn-lg AlignCenter"><svg class='icon-add-plus'><use xlink:href='ui/assets/content/icons/icons.svg#icon-add-plus'</use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Wallet") %></a>
                             </div>
                         </div>
                     </div>
@@ -80,19 +80,19 @@
                     <div id="sw_App" class="switch_tab_box">
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn p0">
-                                <a href="javascript:void(0)" id="butAddNewApp" onclick="gridEditRow(this, 'app-1', 0, 660, '', 'Add App');" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add App") %>" class="btn btn-primary btn-w2 btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="/ui/public/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add App") %></span></a>
+                                <a href="javascript:void(0)" id="butAddNewApp" onclick="gridEditRow(this, 'app-1', 0, 660, '', 'Add App');" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add App") %>" class="btn btn-primary btn-w2 btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="ui/assets/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add App") %></span></a>
                             </div>
                             <div class="recSearchWrp mt-4" id="noAppsSrchMsg" runat="server" visible="true">
-                                <span data-icon="<svg class='icon-search-find'><use xlink:href='/ui/public/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/ui/public/content/icons/icons.svg#icon-search-find"></use></svg></span>
+                                <span data-icon="<svg class='icon-search-find'><use xlink:href='ui/assets/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="ui/assets/content/icons/icons.svg#icon-search-find"></use></svg></span>
                                 <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable('appsTable')" onpaste="searchTable('appsTable')" placeholder="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pSearchApps") %>" autocomplete="off">
                             </div>
                             <div id="divResultApps" class="trans_results wSearch"></div>
 
                             <div class="missingDataMessage mis_payee" id="noAppsMsg" runat="server" visible="false">
-                                <img src="/ui/public/content/images/modules/missingApp@2x.png" width="72" alt="Missing Payees" />
+                                <img src="ui/assets/content/images/modules/missingApp@2x.png" width="72" alt="Missing Payees" />
                                 <span class="messageTitle"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Your First App") %>.</span>
                                 <span class="messageText"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "addAppInfo") %></span>
-                                <a href="javascript:void(0)" id="butAddNewApp" onclick="gridEditRow(this, 'app-1', 0, 660, '', 'Add App');" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add App") %>" class="btn btn-primary btn-w2 btn-glow round btn-lg AlignCenter"><svg class='icon-add-plus'><use xlink:href='/ui/public/content/icons/icons.svg#icon-add-plus'</use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add App") %></a>
+                                <a href="javascript:void(0)" id="butAddNewApp" onclick="gridEditRow(this, 'app-1', 0, 660, '', 'Add App');" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add App") %>" class="btn btn-primary btn-w2 btn-glow round btn-lg AlignCenter"><svg class='icon-add-plus'><use xlink:href='ui/assets/content/icons/icons.svg#icon-add-plus'</use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add App") %></a>
                             </div>
                         </div>
                     </div>
@@ -100,19 +100,19 @@
                     <div id="sw_Debit" class="switch_tab_box">
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn p0">
-                                <a href="javascript:void(0)" id="butAddNewDebit" onclick="addBitPayCard(this)" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Card") %>" class="btn btn-primary btn-w2 btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="/ui/public/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Card") %></span></a>
+                                <a href="javascript:void(0)" id="butAddNewDebit" onclick="addBitPayCard(this)" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Card") %>" class="btn btn-primary btn-w2 btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="ui/assets/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Card") %></span></a>
                             </div>
                             <div class="recSearchWrp mt-4" id="noDebitSrchMsg" runat="server" visible="true">
-                                <span data-icon="<svg class='icon-search-find'><use xlink:href='/ui/public/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/ui/public/content/icons/icons.svg#icon-search-find"></use></svg></span>
+                                <span data-icon="<svg class='icon-search-find'><use xlink:href='ui/assets/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="ui/assets/content/icons/icons.svg#icon-search-find"></use></svg></span>
                                 <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable('appsTable2')" onpaste="searchTable('appsTable2')" placeholder="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pSearchCards") %>" autocomplete="off">
                             </div>
                             <div id="divResultDebit" class="trans_results wSearch"></div>
 
                             <div class="missingDataMessage mis_payee" id="noDebitMsg" runat="server" visible="false">
-                                <img src="/ui/public/content/images/modules/missingCard@2x.png" width="112" alt="Missing Payees" />
+                                <img src="ui/assets/content/images/modules/missingCard@2x.png" width="112" alt="Missing Payees" />
                                 <span class="messageTitle"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Link Your Debit Card") %>.</span>
                                 <span class="messageText"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "addCardInfo") %></span>
-                                <a href="javascript:void(0)" id="butAddNewDebit" onclick="addBitPayCard(this)" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Card") %>" class="btn btn-primary btn-w2 btn-glow round btn-lg AlignCenter"><svg class='icon-add-plus'><use xlink:href='/ui/public/content/icons/icons.svg#icon-add-plus'</use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Card") %></a>
+                                <a href="javascript:void(0)" id="butAddNewDebit" onclick="addBitPayCard(this)" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Card") %>" class="btn btn-primary btn-w2 btn-glow round btn-lg AlignCenter"><svg class='icon-add-plus'><use xlink:href='ui/assets/content/icons/icons.svg#icon-add-plus'</use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Card") %></a>
                             </div>
                         </div>
                     </div>
@@ -121,19 +121,19 @@
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn p0">
 <%--                                <h2>Accounts</h2>--%>
-                                <%--<a href="javascript:void(0)" id="butAddNewAccountW" onclick="addAccount();" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Account") %>" class="btn btn-primary btn-w2 btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="/ui/public/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Account") %></span></a>--%>
+                                <%--<a href="javascript:void(0)" id="butAddNewAccountW" onclick="addAccount();" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Account") %>" class="btn btn-primary btn-w2 btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="ui/assets/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Account") %></span></a>--%>
                             </div>
                             <div class="recSearchWrp mt-4" id="noAccountsSrchMsg" runat="server" visible="true">
-                                <span data-icon="<svg class='icon-search-find'><use xlink:href='/ui/public/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/ui/public/content/icons/icons.svg#icon-search-find"></use></svg></span>
+                                <span data-icon="<svg class='icon-search-find'><use xlink:href='ui/assets/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="ui/assets/content/icons/icons.svg#icon-search-find"></use></svg></span>
                                 <input type="text" id="recSearchA" class="recSearch form-control" onkeyup="searchTable('appsTable')" onpaste="searchTable('appsTable')" placeholder="Search Accounts..." autocomplete="off">
                             </div>
                             <div id="divResultAccounts" class="trans_results wSearch"></div>
 
                             <%--<div class="missingDataMessage mis_payee" id="noAccountsMsg" runat="server" visible="false">
-                                <img src="/ui/public/content/images/modules/missingPayees@2x.png" width="105" alt="Missing Payees" />
+                                <img src="ui/assets/content/images/modules/missingPayees@2x.png" width="105" alt="Missing Payees" />
                                 <span class="messageTitle"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Your First Account") %>.</span>
                                 <span class="messageText"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "addAccountInfo") %></span>
-                                <a href="javascript:void(0)" id="butAddNewAccountW" onclick="addAccount();" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Account") %>" class="btn btn-primary btn-w2 btn-glow round btn-lg AlignCenter"><svg class='icon-add-plus'><use xlink:href='/ui/public/content/icons/icons.svg#icon-add-plus'</use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Account") %></a>
+                                <a href="javascript:void(0)" id="butAddNewAccountW" onclick="addAccount();" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Account") %>" class="btn btn-primary btn-w2 btn-glow round btn-lg AlignCenter"><svg class='icon-add-plus'><use xlink:href='ui/assets/content/icons/icons.svg#icon-add-plus'</use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Account") %></a>
                             </div>--%>
 
                         </div>
@@ -225,7 +225,7 @@
                 loading ? loading.classList.add("visible") : void 0;
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/accountsSearch?type=" + type,
+                    url: "api/Site/accountsSearch?type=" + type,
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -486,7 +486,7 @@
                     if (key != "") {
                         $.ajax({
                             type: "POST",
-                            url: "/api/Site/getWallet?key=" + key,
+                            url: "api/Site/getWallet?key=" + key,
                             data: null,
                             success: function (data) {
                                 loading ? loading.classList.remove("visible") : void 0;
@@ -530,7 +530,7 @@
 
             var popSize = 660;
 
-            postAjax("/api/Site/accountsEdit", { id: id }, function (data) {
+            postAjax("api/Site/accountsEdit", { id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
 
                 let d = data;
@@ -584,7 +584,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/accountsSave?id=" + id,
+                    url: "api/Site/accountsSave?id=" + id,
                     data: $(document.forms['frmEdit']).serialize(),
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -656,7 +656,7 @@
         function walletRemove(id) {
             loading ? loading.classList.add("visible") : void 0;
 
-            postAjax("/api/Site/accountsRemove?", { id: id }, function (data) {
+            postAjax("api/Site/accountsRemove?", { id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 overlayBoxClose();
                 window.location.reload();
@@ -775,7 +775,7 @@
                 head.ready(["jquery"], function () {
                     $.ajax({
                         type: "POST",
-                        url: "/api/Site/accountsBankAccount?id=" + profileID,
+                        url: "api/Site/accountsBankAccount?id=" + profileID,
                         data: $(document.forms['frmEdit']).serialize(),
                         success: function (data) {
                             if (btnAddBank) {
@@ -862,7 +862,7 @@
                 head.ready(["jquery"], function () {
                     $.ajax({
                         type: "POST",
-                        url: "/api/Site/accountsWyreBank?id=" + profileID,
+                        url: "api/Site/accountsWyreBank?id=" + profileID,
                         data: $(document.forms['frmEdit']).serialize(),
                         success: function (data) {
                             overlayBoxInnerPopupClose();
@@ -908,7 +908,7 @@
         function addBitPayCard(x) {
             
             popIt('form', 'single', 450, langdict.gl_linkYourCard, {
-                icon: "<svg class='icon-credit-card' style='fill:#214ee2;'><use xlink:href='/ui/public/content/icons/icons.svg#icon-credit-card'></use></svg>",
+                icon: "<svg class='icon-credit-card' style='fill:#214ee2;'><use xlink:href='ui/assets/content/icons/icons.svg#icon-credit-card'></use></svg>",
                 text: langdict.gl_bitpayUrl +" <a href='https://chrome.google.com/webstore/detail/sce-card-qr-generator/kdjmkoehiambkipdblnfgdighpmlfhhk?hl=en' target='_blank'>"+ langdict.gl_ChromeExt +"</a>",
                 input: [{ id: "bcCardUrl", class: "form-control AlignCenter w100 required ", placeholder: langdict.gl_pBitpayURL, fancy: true }],
                 footlink: [{ name: langdict.gl_Link, onclick: "BPCardCreate()" }, { name: langdict.gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
@@ -964,10 +964,10 @@
             head.ready(["jquery"], function () {
                 var accSelect = "" +
                     "<div class='newAccTypeBox'>" +
-                    '   <a href="javascript:void(0)" onclick="gridEditRow(this,\'accountW-1\', 0, 660,\'\',\''+ langdict.gl_NewWallet +'\')"><svg class="icon-wallet-money"><use xlink:href="/ui/public/content/icons/icons.svg#icon-wallet-money"></use></svg>Wallet</a>' +
-                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountB-1\', 0, 660,\'\',\''+ langdict.gl_NewBankLink +'\')"><svg class="icon-university"><use xlink:href="/ui/public/content/icons/icons.svg#icon-university"></use></svg>Bank</a>' +
-                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountC-1\', 0, 660,\'\',\''+ langdict.gl_NewApp +'\')"><svg class="icon-plug"><use xlink:href="/ui/public/content/icons/icons.svg#icon-plug"></use></svg>Apps</a>' +
-                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountD-1\', 0, 660,\'\',\''+ langdict.gl_NewDebitCard +'\')"><svg class="icon-credit-card"><use xlink:href="/ui/public/content/icons/icons.svg#icon-credit-card"></use></svg>Debit Card</a>' +
+                    '   <a href="javascript:void(0)" onclick="gridEditRow(this,\'accountW-1\', 0, 660,\'\',\''+ langdict.gl_NewWallet +'\')"><svg class="icon-wallet-money"><use xlink:href="ui/assets/content/icons/icons.svg#icon-wallet-money"></use></svg>Wallet</a>' +
+                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountB-1\', 0, 660,\'\',\''+ langdict.gl_NewBankLink +'\')"><svg class="icon-university"><use xlink:href="ui/assets/content/icons/icons.svg#icon-university"></use></svg>Bank</a>' +
+                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountC-1\', 0, 660,\'\',\''+ langdict.gl_NewApp +'\')"><svg class="icon-plug"><use xlink:href="ui/assets/content/icons/icons.svg#icon-plug"></use></svg>Apps</a>' +
+                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountD-1\', 0, 660,\'\',\''+ langdict.gl_NewDebitCard +'\')"><svg class="icon-credit-card"><use xlink:href="ui/assets/content/icons/icons.svg#icon-credit-card"></use></svg>Debit Card</a>' +
                     "</div>";
                 content = "<div class='editModuleBody widget text-center'><h2 class='mSleek_title'>" + langdict.gl_selectAccType + "</h2>" + accSelect + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + langdict.gl_Cancel + "</a> </div>";
                 overlayBox.setup({
@@ -990,7 +990,7 @@
 
         function accountsNew(type) {
             /* accounts screen popup to create a new account (QUICK) */
-            postAjax("/api/Site/accountsEdit", { id: type }, function (data) {
+            postAjax("api/Site/accountsEdit", { id: type }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
 
                 let d = data;
@@ -1043,7 +1043,7 @@
                     loading ? loading.classList.add("visible") : void 0;
                     $.ajax({
                             type: "POST",
-                            url: "/api/Site/accountsSave?id=" + type,
+                            url: "api/Site/accountsSave?id=" + type,
                             data: $(".s2fa_box").find("#frmEdit").serialize(),
                             beforeSend: function () {
                             },
@@ -1081,13 +1081,13 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/accountsGetArchiveWallets?id=" + id,
+                    url: "api/Site/accountsGetArchiveWallets?id=" + id,
                     data: null,
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
 
                         popIt("message", "", 680, langdict.gl_ArchivedWallets +"<br/><span style='text-transform: capitalize;' class='h6 bg-lightgrey p10 px-3 borderRadius t-6 mt-2 mb-4 dt AlignCenter'>" + title + "</span>", {
-                            icon: "<svg class='icon-wallet-money'><use xlink:href='/ui/public/content/icons/icons.svg#icon-wallet-money'></use></svg>",
+                            icon: "<svg class='icon-wallet-money'><use xlink:href='ui/assets/content/icons/icons.svg#icon-wallet-money'></use></svg>",
                             content: data,
                             footlink: [{ name: langdict.gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }]
                         }, "", false);

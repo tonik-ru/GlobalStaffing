@@ -6,33 +6,18 @@ import { refreshToken, startSessionExpireCountdown, getToken } from './services/
 import { clearSession, userLogoff } from './components/Login/services'
 import { isProduction } from './services/utilities/general';
 
-let firstLoad = true;
+// let firstLoad = true;
 let storage = new Storage();
 
-export const getSessionSettings = async (payload?:Object) => {
-	// let prevSet = await new Data().get("sessionSettings");
-	// let prevAvailableFunds;
-	// await balanceChange.update(value => value = false);
-	// if (prevSet && prevSet.availableFunds != undefined) {
-	// 	prevAvailableFunds = prevSet.availableFunds;
-	// }
-
-	let requestObj: object = payload ? payload : {approvals:true}
-	// temporary check if dashboard // once we integrate router replace this logic to check for if dashboard component or something along these lines
-	// if (location.pathname.toLowerCase().startsWith("/wallets")) {
-	// 	// requestObj = {escrow: true, gasPrices: isProduction, approvals:true }
-	// 	requestObj = {approvals:true }
-	// }
+export const getSessionSettings = async (payload?: Object) => {
+	let requestObj: object = payload ? payload : {approvals:true, notifications:true}
 	let set = await new Data().download("sessionSettings", requestObj);
 	
-        if (set && set.headerMenu) {
-            menus.update(value => value = set.headerMenu);
-            storage.set("bbMenus", JSON.stringify(set.headerMenu) )
-        }
-		// $menus = await data.get('bbMenus');
-		// if ($accountInformation.isLoggedIn && (!$menus || ($menus && !$menus['Accounts']))) {
-		// 	$menus = await data.download('sessionSettings', { menu: true }, { storageName: 'bbMenus', scope: 'headerMenu' });
-		// }
+	if (set && set.headerMenu) {
+		menus.update(value => value = set.headerMenu);
+		storage.set("bbMenus", JSON.stringify(set.headerMenu) )
+	}
+
 	if (set && set.tokenDt && !set.tokenDt.startsWith("000")) {
 		const dateNow = new Date().getTime()
 		let tokenDate = null;
@@ -48,7 +33,7 @@ export const getSessionSettings = async (payload?:Object) => {
 			let resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
 			if (resultInMinutes < 3 && resultInMinutes > 0) {
 				await refreshToken();
-			} else if (resultInMinutes < 0 && !location.pathname.toLowerCase().startsWith("/login")) {
+			} else if (resultInMinutes < 0 && !location.pathname.toLowerCase().startsWith("/login") && !location.pathname.toLowerCase().startsWith("/register")) {
 				tokenDate = new Date(set.tokenDt).getTime();
 				resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
 				if (resultInMinutes < 0) {
@@ -58,7 +43,7 @@ export const getSessionSettings = async (payload?:Object) => {
 				}
 			}
 		} else {
-			if (!location.pathname.toLowerCase().startsWith("/login")) {
+			if (!location.pathname.toLowerCase().startsWith("/login") && !location.pathname.toLowerCase().startsWith("/register")) {
 				userLogoff(true);
 			}
 		}
@@ -81,13 +66,17 @@ export const getSessionSettings = async (payload?:Object) => {
 	return set;
 }
 
-export const handleInit = async () => {
-	if (!firstLoad) return;
+export const saveSessionSettings = async (payload?: Object) => {
+	let requestObj: object = payload ? payload : {}
+	let set = await new Data().download("sessionSettings", requestObj);
+	await sessionSettings.update(value => value = set);
+	return set;
+}
 
-	let settings = await getSessionSettings({approvals:true, menu:true });
-	
+export const handleInit = async () => {
+	let settings = await getSessionSettings({approvals:true, menu:true, notifications:true });
 	if (settings && settings.Message && settings.Message.toLowerCase() == 'session expired') {
-		if (!location.pathname.toLowerCase().startsWith("/login")) {
+		if (!location.pathname.toLowerCase().startsWith("/login") && !location.pathname.toLowerCase().startsWith("/register")) {
 			clearSession();
 			location.replace("/login");
 		}
@@ -106,7 +95,7 @@ export const handleInit = async () => {
  		await _.LoadLanguage(true);
 	}
 
-	if (settings && settings.tokenDt && !settings.tokenDt.startsWith("000") && !location.pathname.toLowerCase().startsWith("/login")) {
+	if (settings && settings.tokenDt && !settings.tokenDt.startsWith("000") && !location.pathname.toLowerCase().startsWith("/login") &&  !location.pathname.toLowerCase().startsWith("/register")) {
 		startSessionExpireCountdown(); //will start a countdown of 20 minutes and expire session if met, any api fetch will reset timer unless it's sessionsettings or refreshtoken
 	}
 	// 30sec REFRESH  AVAILABLE BALANCES // SESSIONSETTINGS AND SID TOKEN REFRESH THAT KEEPS SESSION ALIVE
@@ -137,9 +126,7 @@ export const handleInit = async () => {
 			getSessionSettings();
 			startSessionUpdate();
         } else {
-            if (isProduction) {
-                clearInterval(refreshTmr); 
-            }
+            clearInterval(refreshTmr); 
 		}
 	}
 }

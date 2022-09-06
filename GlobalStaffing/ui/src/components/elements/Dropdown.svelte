@@ -26,7 +26,7 @@
 	import { fade, fly } from 'svelte/transition';
 	import { expoOut } from 'svelte/easing';
 	import { getContext, onMount, onDestroy, beforeUpdate, afterUpdate, createEventDispatcher } from 'svelte';
-	import { device, arraysEqual } from '../../services/utilities/general';
+	import { device, arraysEqual, src } from '../../services/utilities/general';
 	import { Search, SvgIcon, Label } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
 	import clone from 'just-clone';
@@ -560,16 +560,12 @@
 		document.addEventListener('mousedown', scrollBarClick, true);
 
 		firstOpen = true;
-		if (body) {
-			body.classList.add('sheetOpen');
-		}
+		document.body.classList.add('sheetOpen');
 		if ($device.mobile && mBar) {
 			mBar.style.display = 'none';
 		}
 	} else {
-		if (body) {
-			body.classList.remove('sheetOpen');
-		}
+		document.body.classList.remove('sheetOpen');
 		if ($device.mobile && mBar) {
 			mBar.style.display = '';
 		}
@@ -1003,7 +999,7 @@
 
 <svelte:head>
 	{#if flags}
-		<link rel="stylesheet" href="/ui/public/content/flags/flags.css" />
+		<link rel="stylesheet" href="{src}/assets/content/flags/flags.css" />
 	{/if}
 </svelte:head>
 

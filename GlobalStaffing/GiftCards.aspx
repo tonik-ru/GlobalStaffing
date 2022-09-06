@@ -39,7 +39,7 @@
                             <select id="gcCategory" class="gcCategory form-select fl cn me-3 w20" onchange="getCategory(this)"></select>--%>
 
                             <div class="recSearchWrp gCards w100">
-                                <span data-icon="<svg class='icon-search-find'><use xlink:href='/ui/public/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/ui/public/content/icons/icons.svg#icon-search-find"></use></svg></span>
+                                <span data-icon="<svg class='icon-search-find'><use xlink:href='ui/assets/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="ui/assets/content/icons/icons.svg#icon-search-find"></use></svg></span>
                                 <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchGiftCards()" onpaste="searchGiftCards()" placeholder="Search Cards..." autocomplete="off">
                             </div>
                         </div>                        
@@ -66,7 +66,7 @@
     rajaxEditURL = "giftCarEdit";
     rajaxRemoveURL = "profilesRemove";
 
-    /*head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
+    /*head.load({ jquery: "Scripts/smooth-scrollbar.js" }, function () {
         var Scrollbar = window.Scrollbar;
         Scrollbar.init(document.querySelector('.divCards'));
 
@@ -172,7 +172,7 @@
         if (lkp != "") {
              $.ajax({
                 type: "POST",
-                url: "/api/Site/giftCardGetCard",
+                url: "api/Site/giftCardGetCard",
                 data: "hCard=" + lkp,
                 success: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
@@ -219,7 +219,7 @@
 
             $.ajax({
                 type: "POST",
-                url: "/api/Site/giftCardGetCard",
+                url: "api/Site/giftCardGetCard",
                 data: "hCard=" + encodeURIComponent(id),
                 success: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
@@ -264,7 +264,7 @@
 
             $.ajax({
                 type: "POST",
-                url: "/api/Site/giftCardSearch?flag=" + flag,
+                url: "api/Site/giftCardSearch?flag=" + flag,
                 data: $(document.forms[0]).serialize(),
                 success: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
@@ -292,7 +292,7 @@
 
             $.ajax({
                 type: "POST",
-                url: "/api/Site/giftCardMark?id=" + id + "&flag=" + flag,
+                url: "api/Site/giftCardMark?id=" + id + "&flag=" + flag,
                 data: $(document.forms[0]).serialize(),
                 success: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;

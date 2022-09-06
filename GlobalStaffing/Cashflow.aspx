@@ -42,7 +42,7 @@
                     <div class="col col-sm-4">
                         <div class="fg mb-3">
                             <label class="form-label" for="exampleInputEmail1">Customer:</label>
-                            <asp:TextBox ID="txtCustomer" runat="server" CssClass="form-control" placeholder="Search customers" onkeyup="gsContextMenu(this, event)" onpaste="gsContextMenu(this, event)" data-search="true" data-url="/api/Site/cashflowSearchSuggest" data-update="hCustomerID" data-selectclose="true" autocomplete="off" TextMode="SingleLine" ClientIDMode="Static"></asp:TextBox>
+                            <asp:TextBox ID="txtCustomer" runat="server" CssClass="form-control" placeholder="Search customers" onkeyup="gsContextMenu(this, event)" onpaste="gsContextMenu(this, event)" data-search="true" data-url="api/Site/cashflowSearchSuggest" data-update="hCustomerID" data-selectclose="true" autocomplete="off" TextMode="SingleLine" ClientIDMode="Static"></asp:TextBox>
                         </div>
                     </div>
                 </div>
@@ -74,7 +74,7 @@
 
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/cashflowSearch?type=" + type,
+                    url: "api/Site/cashflowSearch?type=" + type,
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -112,7 +112,7 @@
             });
         }
 
-        head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/ui/public/css/tiny-date-picker.min.css" }, function () {
+        head.load({ tinypicker: "Scripts/tiny-date-picker.min.js" }, { tinypickercss: "ui/assets/css/tiny-date-picker.min.css" }, function () {
             assignDateFields();
 
         });

@@ -209,9 +209,6 @@
 			itemsWPreselectData = items.filter((i) => i[itemSelectedKey]);
 		}
 		let itemsChanged = false;
-		if (selectedValue !== undefined) {
-			prevValue = selectedValue;
-		}
 
 		if (!isMounted && selectedValue) {
 			originalDataSelectedValue = selectedValue;
@@ -255,6 +252,16 @@
 		if (ticket && maxShowItems && items.length > maxShowItems && !showingAllItems) {
 			toggleShowAll(true);
 		}
+
+		if (prevValue != selectedValue) {
+			navBGSet(selectedValue);
+		}
+		
+		if (selectedValue !== undefined) {
+			prevValue = selectedValue;
+		}
+
+
 	}
 
 	let prevMaxSelect = maxSelect;

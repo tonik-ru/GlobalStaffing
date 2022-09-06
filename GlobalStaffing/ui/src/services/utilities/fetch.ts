@@ -1,25 +1,18 @@
 import fullPageLoader from '../../components/loaders/FullpageLoader';
 import Storage from './storage';
-import { CUSTOM_DOMAIN, LOCAL_DOMAIN } from './urls';
+import { LOCATION_API } from './urls';
 import { userLogoff } from '../../components/Login/services';
 import { isProduction } from './general';
 import { ModalCreate } from '../../components/modals/modalHandler';
 import { latestFetchStatus} from './stores'
-import { MW } from './urls';
+import { MW, goto } from './urls';
 
 const storage = new Storage();
 const modal = new ModalCreate();
 
 function handleURL(actionName = '') {
 	actionName = actionName.startsWith('/api/Site/') ? actionName : '/api/Site/' + (actionName.startsWith('/') ? actionName.split('/')[1] : actionName);
-
-	if (window.location.origin.toLowerCase().indexOf('localhost:5555') > -1 && actionName.indexOf('globaltest') == -1) {
-		actionName = CUSTOM_DOMAIN + actionName;
-	}
-	if (window.location.origin.toLowerCase().indexOf('10.0.2.2:5001') > -1 && actionName.indexOf('globaltest') == -1) {
-		actionName = LOCAL_DOMAIN + actionName;
-	}
-
+	actionName = LOCATION_API + actionName;
 	return actionName;
 }
 
@@ -129,8 +122,15 @@ class Fetch {
 		await this.handleSessionID();
 		actionName = handleURL(actionName);
 		if (stringify) data = JSON.stringify(data);
-
+		
 		return runFetch(actionName, Fetch._config({ body: data }), true);
+	}
+	public async POSTJSONIGNORESID(actionName = '', data = null, stringify = true) {
+		// POSTJSONIGNORESID - IGNORE SESSION ID HANDLER
+		actionName = handleURL(actionName);
+		if (stringify) data = JSON.stringify(data);
+
+		return runFetch(actionName, Fetch._config({ body: data }));
 	}
 
 	public async POSTFILE(actionName = '', data = null) {
@@ -216,8 +216,8 @@ export const startSessionExpireCountdown = () => {
 
 const runFetch = async (actionName, config, silent: boolean = false) => {
     latestFetchStatus.update(n => -1); // while pending
+	// !isProduction ||
 	if (
-		!isProduction ||
         (!actionName.toLowerCase().endsWith('sessionsettings') &&
             !actionName.toLowerCase().endsWith('gettransactions') &&
 			!actionName.toLowerCase().endsWith('refreshtoken') &&
@@ -330,9 +330,10 @@ const sessionErrorsHandler = (error) => {
 	}
 };
 
-const redirectToLogin = () => {
+const redirectToLogin = async () => {
 	if (!location.pathname.toLowerCase().startsWith('/login')) {
-		location.replace('/login');
+		// location.replace('/login');
+		await goto("/login")
 	}
 };
 

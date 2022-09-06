@@ -4,14 +4,17 @@
 	import { switchCustomer, userInformation } from './services';
 	import { userLogoff } from '../Login/services';
 	import { Link, Button, Search, Action, SvgIcon } from '../../services/elements';
-	import { onMount } from 'svelte';
+	import { onMount, createEventDispatcher } from 'svelte';
 	import { scale } from 'svelte/transition';
 	import { quintOut } from 'svelte/easing';
 	import Storage from '../../services/utilities/storage';
+	import {goto} from '@roxi/routify'
 
 	export let customers = undefined;
 	export let preventCompClose = false;
 	// export let compTimer = subTmr;
+
+	const dispatch = createEventDispatcher();
 
 	$: preventClose = false;
 	$: subTmr = undefined;
@@ -126,6 +129,11 @@
 			html.setAttribute('data-theme', darkActive ? 'dark' : 'light');
 		}
 	};
+
+	const handleNavClick= (path) => {
+		$goto(path);
+		dispatch("closeMenu");
+	}
 </script>
 
 {#if $accountInformation}
@@ -147,7 +155,7 @@
 			</div>
 			<div class="flex-1 d-flex gap-1">
 				<Button data-tip="Dark Mode (BETA)" onClick={toggleDarkMode} icon="darkmode" iconSize="xxxs" iconAlign="center" kind="primary" className="bbCSw_sc_i set " />
-				<Button data-tip="Settings" onClick={() => location.replace('/settings')} icon="settings" iconSize="xxxs" iconAlign="center" kind="primary" className="bbCSw_sc_i set " />
+				<Button data-tip="Settings" onClick={() => handleNavClick("/settings")} icon="settings" iconSize="xxxs" iconAlign="center" kind="primary" className="bbCSw_sc_i set " />
 				<Button data-tip="Logoff" onClick={() => userLogoff(false, true, false)} icon="power-off" iconSize="xxxs" iconAlign="center" kind="danger" className="bbCSw_sc_i lout" />
 			</div>
 		</div>

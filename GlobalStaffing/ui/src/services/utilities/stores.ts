@@ -32,9 +32,10 @@ export const accountInformation = derived(sessionSettings, ($sessionSettings) =>
 });
 export const escrow = writable(0);
 export const approvals = derived(sessionSettings, ($sessionSettings) => $sessionSettings.approvals);
+export const notifications = derived(sessionSettings, ($sessionSettings) => $sessionSettings.notifications);		
 export const tokenDate = derived(sessionSettings, ($sessionSettings) => $sessionSettings.tokenDt);
 
-export const themeID = derived(sessionSettings, ($sessionSettings) => $sessionSettings.theme);
+export const themeID = derived(sessionSettings, ($sessionSettings) => $sessionSettings && $sessionSettings.theme || undefined);
 // 1 BBA, 2 GS, 4 CHIMPION, 5 WATTUM
 
 export const dictVersion = derived(sessionSettings, ($sessionSettings) => $sessionSettings.dictDt);
@@ -52,7 +53,7 @@ export const accountLocale = derived(sessionSettings, ($sessionSettings) => {
 	return newObj;
 });
 
-export const menus = writable([]);
+export const menus:any = writable({});
 
 export const gasInfo = derived(sessionSettings, ($sessionSettings) => {
 	if ($sessionSettings == undefined) {

@@ -40,7 +40,7 @@
                     <div class="w100">
                         <label for="" class="dn ddbform-label ">&nbsp;</label>
                         <span class="df flex-vm mdt tdt w100">
-                            <button type="button" value="Search" onclick="searchAdvanced(this);" data-advtrig="kycsearch" class="src_Adv_Trig nowrap svg btn btn-default s__3 mdt tdt dme-2 mmb-3 tmb-3 AlignCenter" data-tooltip="Additional Filters" data-ttdevice="desktop"><svg class="icon-angle-down svg-24 a_all_f_e ml--2px p-r"><use xlink:href="/ui/public/content/icons/icons.svg#icon-angle-down"></use></svg><span class="dn mdib tdib"> Advanced</span></button>
+                            <button type="button" value="Search" onclick="searchAdvanced(this);" data-advtrig="kycsearch" class="src_Adv_Trig nowrap svg btn btn-default s__3 mdt tdt dme-2 mmb-3 tmb-3 AlignCenter" data-tooltip="Additional Filters" data-ttdevice="desktop"><svg class="icon-angle-down svg-24 a_all_f_e ml--2px p-r"><use xlink:href="ui/assets/content/icons/icons.svg#icon-angle-down"></use></svg><span class="dn mdib tdib"> Advanced</span></button>
                             <button type="button" value="Search" onclick="search(1);" class="btn btn-primary btn-block mdt tdt mround tround mbtn-lg tbtn-lg mAlignCenter">Search</button>
                         </span>
                     </div>
@@ -81,7 +81,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/kycDetails?id=" + ID + "&customerID=" + customerID,
+                    url: "api/Site/kycDetails?id=" + ID + "&customerID=" + customerID,
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
                         var content = "<div class='editModuleBody'>" + data + "</div> </div>";
@@ -166,7 +166,7 @@
 
         function kycLightGallery() {
             
-            head.load({ lgjs: "/Scripts/lightgallery/lightgallery.min.js" }, { lgjszoom: "/Scripts/lightgallery/lg-zoom.min.js" }, { lgcss: "/Scripts/lightgallery/css/lightgallery.min.css" }, function () {
+            head.load({ lgjs: "Scripts/lightgallery/lightgallery.min.js" }, { lgjszoom: "Scripts/lightgallery/lg-zoom.min.js" }, { lgcss: "Scripts/lightgallery/css/lightgallery.min.css" }, function () {
                 let kyclg = x0(".kyc_usr_img_w");
                 if (kyclg) {
                     lightGallery(kyclg, {
@@ -192,7 +192,7 @@
             let rPr = element.closest(".modCheckBox");
             rPr.classList.add("inlineLoad");
             //loading ? loading.classList.add("visible") : void 0;
-            postAjax('/api/Site/kycRuleSave', {type:"rule", id: id, ruleID: ruleID, value: active}, function (data) {
+            postAjax('api/Site/kycRuleSave', {type:"rule", id: id, ruleID: ruleID, value: active}, function (data) {
                 //loading ? loading.classList.remove("visible") : void 0;
                 rPr.classList.remove("inlineLoad");
             }, function (data) {
@@ -223,7 +223,7 @@
                 nrSW = 0;
             }
             loading ? loading.classList.add("visible") : void 0;
-             postAjax('/api/Site/kycRuleSave', {type:"rule", id: colID[0], ruleID: colRID.join(","), value: nrSW}, function (data) {
+             postAjax('api/Site/kycRuleSave', {type:"rule", id: colID[0], ruleID: colRID.join(","), value: nrSW}, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
             }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
@@ -233,7 +233,7 @@
 
         function kycAlertsReview(id,element, ruleID) {
             loading ? loading.classList.add("visible") : void 0;
-            postAjax('/api/Site/kycRuleSave', {type:"alert", id: id, ruleID: ruleID, value: 1}, function (data) {
+            postAjax('api/Site/kycRuleSave', {type:"alert", id: id, ruleID: ruleID, value: 1}, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 //alert('done')
             }, function (data) {
@@ -266,7 +266,7 @@
             let id = obj[0];
             let rules = obj[1];
             loading ? loading.classList.add("visible") : void 0;
-            postAjax('/api/Site/kycRuleSave', {type:"alert", id: id, ruleID: rules, value: 1}, function (data) {
+            postAjax('api/Site/kycRuleSave', {type:"alert", id: id, ruleID: rules, value: 1}, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 overlayBoxClose();
                 let kycAlertsTbl = x0("#kyc-alerts");
@@ -279,7 +279,7 @@
 
         function kycAlertsWList(id,element, ruleID) {
             loading ? loading.classList.add("visible") : void 0;
-            postAjax('/api/Site/kycRuleSave', {type:"rule", id: id, ruleID: ruleID, value: 0}, function (data) {
+            postAjax('api/Site/kycRuleSave', {type:"rule", id: id, ruleID: ruleID, value: 0}, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 //alert('done')
             }, function (data) {
@@ -324,7 +324,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/kycMonitorAlerts?customerID=" + customerID,
+                    url: "api/Site/kycMonitorAlerts?customerID=" + customerID,
                     data: $(document.forms["frmEdit"]).serialize(),
                     success: function (data) {
                         let el_kycDetailsTrans = x0("#kycDetailsTransfers");
@@ -347,7 +347,7 @@
         //    head.ready(["jquery"], function () {
         //        $.ajax({
         //            type: "POST",
-        //            url: "/api/Site/kycRejectPrepare?id=" + ID,
+        //            url: "api/Site/kycRejectPrepare?id=" + ID,
         //            success: function (data) {
         //                var content = "<div class='editModuleBody widget ns'><h2 class='mSleek_title'>Reject KYC</h2>" + data + "</div> </div>  <div class='editModuleFooter'> <a href='javascript:void(0)' onclick='rejectKYC(this," + ID + ");' class='btn btn-primary'>Reject</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
 
@@ -372,7 +372,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/kycSaveKYCStatus?flag=2&customerID=" + customerID + "&id=" + ID,
+                    url: "api/Site/kycSaveKYCStatus?flag=2&customerID=" + customerID + "&id=" + ID,
                     data: $(document.forms["frmEdit"]).serialize(),
                     success: function () {
                         overlayBoxClose();
@@ -390,7 +390,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/kycDocMark?id=" + ID + "&doc=" + docid + "&mark=" + mark ,
+                    url: "api/Site/kycDocMark?id=" + ID + "&doc=" + docid + "&mark=" + mark ,
                     success: function () {
                         let liID = x0("#kdoc-" + ID + "-" + docid);
                         if (liID) {
@@ -419,7 +419,7 @@
 
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/kycSearch",
+                    url: "api/Site/kycSearch",
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -445,7 +445,7 @@
         //    loading ? loading.classList.add("visible") : void 0;
         //    var content = "";
 
-        //    postAjax('/api/Site/kycEdit', {id: id}, function (data) {
+        //    postAjax('api/Site/kycEdit', {id: id}, function (data) {
         //        loading ? loading.classList.remove("visible") : void 0;
         //        content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget h'> <a href='javascript:void(0)' onclick='saveKYC(this," + id + ",1);' class='btn btn-primary'>Approve</a> <a href='javascript:void(0)' onclick='saveKYC(this," + id + ",2);' class='btn btn-primary'>Reject</a> <a href='javascript:void(0)' onclick='saveKYC(0);' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
         //        overlayBox.setup({
@@ -485,7 +485,7 @@
         //               removeAll = '1'
         //    }
 
-        //    postAjax('/api/Site/kycSave', {id: id, flag: flag, reason: reason, removeAll: removeAll}, function (data) {
+        //    postAjax('api/Site/kycSave', {id: id, flag: flag, reason: reason, removeAll: removeAll}, function (data) {
         //        loading ? loading.classList.remove("visible") : void 0;
         //        alert('done')
         //    }, function (data) {
@@ -497,7 +497,7 @@
         function kycStatus(id, element) {
             let val = element.value || "";
             loading ? loading.classList.add("visible") : void 0;
-            postAjax('/api/Site/kycStatusChange', {id: id, status: val}, function (data) {
+            postAjax('api/Site/kycStatusChange', {id: id, status: val}, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 //alert('done')
             }, function (data) {
@@ -509,7 +509,7 @@
         function kycTier(id, element) {
             let val = element.value || "";
             loading ? loading.classList.add("visible") : void 0;
-            postAjax('/api/Site/kycTierChange', {id: id, tier: val}, function (data) {
+            postAjax('api/Site/kycTierChange', {id: id, tier: val}, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 //alert('done')
             }, function (data) {
@@ -520,7 +520,7 @@
 
         function kycApprove(customerID, id) {
             loading ? loading.classList.add("visible") : void 0;
-            postAjax('/api/Site/kycSaveKYCStatus', {customerID: customerID, id: id, flag: 1}, function (data) {
+            postAjax('api/Site/kycSaveKYCStatus', {customerID: customerID, id: id, flag: 1}, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 overlayBoxClose();
                 popIt("message", "success", 400, "KYC Approved", "KYC has been successfully approved.");
@@ -532,7 +532,7 @@
 
         function kycReset(customerID, id) {
             loading ? loading.classList.add("visible") : void 0;
-            postAjax('/api/Site/kycSaveKYCStatus', {customerID: customerID, id: id, flag: 3}, function (data) {
+            postAjax('api/Site/kycSaveKYCStatus', {customerID: customerID, id: id, flag: 3}, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 overlayBoxClose();
                 popIt("message", "success", 400, "KYC Reset", "KYC has been reset.");
@@ -553,7 +553,7 @@
             });
         }
 
-        head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/ui/public/css/tiny-date-picker.min.css" }, function () {
+        head.load({ tinypicker: "Scripts/tiny-date-picker.min.js" }, { tinypickercss: "ui/assets/css/tiny-date-picker.min.css" }, function () {
             assignDateFields();
         });
 

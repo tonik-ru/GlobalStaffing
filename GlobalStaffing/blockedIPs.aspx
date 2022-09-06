@@ -4,7 +4,7 @@
         function unblockUser(el, id) {
             loading ? loading.classList.add("visible") : void 0;
 
-            postAjax("/api/Site/usersUnblock?", { userid: id }, function (data) {
+            postAjax("api/Site/usersUnblock?", { userid: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 overlayBoxClose();
                 alert('do something')

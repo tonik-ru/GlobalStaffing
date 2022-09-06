@@ -2,7 +2,8 @@ import { writable, get, derived } from 'svelte/store';
 import fetch from '../../../services/utilities/fetch';
 import clone from 'just-clone';
 import { MultiUpdateStore, UpdateStore, accountInformation, allTokens, accounts } from '../../../services/utilities/stores';
-import { removeItemFromArray, URLParams, generatePDFfromBlob, generateCSVFile, generateExcelFile } from '../../../services/utilities/general';
+import { removeItemFromArray, generatePDFfromBlob, generateCSVFile, generateExcelFile } from '../../../services/utilities/general';
+import { URLParams } from '../../../services/utilities/urls';
 import { getAccounts } from '../../Dashboard/services';
 import Papa from 'papaparse'
 
