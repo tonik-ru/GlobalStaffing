@@ -6,6 +6,7 @@
 		"dev": "vite",
 		"preview": "vite preview",
 		"build": "vite build",
+		"buildserver": "vite build --mode server",
 		"check": "svelte-check --tsconfig ./tsconfig.json --diagnostic-sources 'ts,svelte' & prettier --check --plugin-search-dir=. ./src",
 		"format": "prettier --write --plugin-search-dir=. ./src",
 		"icons:viewer": "vite build --config vite.config.iconsViewer.js && sirv iconsViewer --port 5556"

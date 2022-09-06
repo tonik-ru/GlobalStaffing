@@ -17,8 +17,18 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 dns.setDefaultResultOrder('verbatim') // changes dev 127.0.0.1 to localhost -- dev recaptcha doesn't work with 127.0.0.1
 
-const production = process.env.NODE_ENV === 'production';
+let production = process.env.NODE_ENV === 'production';
+let serverMode = false;
+
+process.argv.forEach((val, index) => {
+	if (val === "server") {
+		serverMode = true;
+		production = true;
+	}
+});
+
 console.log(production)
+console.log(serverMode)
 export default defineConfig({
 	clearScreen: false,
 	server: {
@@ -87,9 +97,7 @@ export default defineConfig({
 		VitePWA({
 			registerType: 'autoUpdate',
 			manifest: false,
-			// strategies: 'injectManifest',
-			// srcDir: 'src',
-			// filename: 'sw.js',
+			injectManifest: false,
 			devOptions: {
 				enabled: false
 			}
@@ -130,6 +138,7 @@ export default defineConfig({
 	define: {
 		'process.env.NODE_ENV': JSON.stringify('development'), // for tippy.js
 		'process.env.DEVICE': JSON.stringify('desktop'),
-		'process.env.PRODUCTION': production
+		'process.env.PRODUCTION': production,
+		'process.env.SERVERMODE': serverMode
 	},
 });

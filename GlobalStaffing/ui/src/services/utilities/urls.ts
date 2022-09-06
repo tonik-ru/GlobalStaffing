@@ -1,7 +1,6 @@
-import { isProduction } from "./general";
+import { isProduction, isServerMode } from "./general";
 
-export const LOCATION_API = isProduction ? '/v1' : 'https://www.globaltest.com/v1' ;
-export const LOCAL_DOMAIN = 'https://www.globaltest.com';
+export const LOCATION_API = isProduction && !isServerMode ? '/v1' : isServerMode ? "https://localhost:44339" : 'https://www.globaltest.com/v1';
 export const LOCALHOST = 'http://localhost:5555';
 export const LOCATION_ORIGIN = location.origin;
 export const MW = isProduction ? 'https://172.20.100.91:5557' : 'http://localhost:5557'; 
