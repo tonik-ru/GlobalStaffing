@@ -934,8 +934,10 @@ Public Class restAccounts
     End Function
 
     Public Shared Function WalletExport(Request As HttpRequestMessage, req As WalletExportInput) As HttpResponseMessage
+        Throw New gsException("Export is disabled")
+
         If req.authentication Is Nothing Then
-            Throw New Exception("Authentication is missing")
+            Throw New gsException("Authentication is missing")
         End If
 
         Dim output As New WalletExportResult

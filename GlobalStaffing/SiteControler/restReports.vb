@@ -121,7 +121,7 @@ Public Class restReports
 
         If (P.AllowReportTransactions OrElse U.SuperUser) AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.Select(Function(x) x.Value).FirstOrDefault(Function(x) x.isCredit) IsNot Nothing Then
             Dim R = New Report With {.id = 7, .name = "Credits and Coupons"}
-            R.creterias.Add(New ReportCriteria With {.id = 3, .name = "Client Name", .dataType = ReportCriteria.eCriteriaDataType.Text, .value = "", .required = False})
+            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "Client Name", .dataType = ReportCriteria.eCriteriaDataType.Text, .value = "", .required = False})
 
             R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
 
@@ -325,6 +325,12 @@ Public Class restReports
                     groupCols.AddRange(New String() {"Client"})
                     aggregateCols.AddRange(New String() {"Hosting", "Management", "Credits", "Coupons", "Balance", "Paid", "Owed"})
                 End If
+            Case 7 'credits and coupons
+                Dim clientName = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
+                If clientName <> "" Then params.Add(New SqlParameter("@clientName", clientName))
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportCredits", params.ToArray)
+                breakdownList.Add(dt.Select())
         End Select
 
 

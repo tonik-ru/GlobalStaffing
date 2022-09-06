@@ -15,6 +15,6 @@
         institutionID = R("institutionID").ToString
         institutionName = R("institutionName").ToString
 
-        accounts = R.GetChildRows("Account").Select(Function(x) New PlaidAccountView1(x))
+        accounts = R.GetChildRows("Account").Select(Function(x) New PlaidAccountView1(x)).ToList
     End Sub
 End Class
