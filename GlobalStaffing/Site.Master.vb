@@ -67,8 +67,8 @@ Public Class SiteMaster
             'End Select
 
             Dim U As User = SessionBasket.CurrentVisitor.User
-
-            ThemePath = "ui/assets/contentTheme/" & CType(Web.HttpContext.Current.Items("themes"), Theme).ID & "/"
+            Dim theme = SessionBasket.CurrentTheme("")
+            ThemePath = "ui/assets/contentTheme/" & theme.ID & "/"
             lnkFavIcon.Href = ThemePath & "/favicon/favicon.ico"
             hTheme.Value = CType(Web.HttpContext.Current.Items("themes"), Theme).ID
 
@@ -357,7 +357,6 @@ Public Class SiteMaster
             '        Body.Attributes("class") &= " accver"
             'End Select
 
-            Dim Theme As Theme = SessionBasket.CurrentTheme("")
             Dim rndNum As Integer = New Random().Next(1000, 9999)
             Dim cacheVersion = ""
             If SessionBasket.IsLocalAccess Then
