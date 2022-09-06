@@ -191,7 +191,7 @@ Public Class restAccounts
                             Dim fiatAmount As Decimal = CoinRates.GetAmountFromCoinAsync(W.CoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, coinAmount).GetAwaiter.GetResult
                             SessionBasket.SetAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, W.ID, W.Address, W.CoinCode, fiatAmount, coinAmount)
                         Catch ex As Exception
-                            If ex.ToString.Contains("Ensure the value is valid for the abi type") Then
+                            If ex.ToString.Contains("Ensure the value is valid for the abi type") OrElse ex.ToString.Contains("An error occurred while sending the request") Then
                                 Throw New gsException("Wallet address is invalid")
                             Else
                                 Throw
@@ -643,7 +643,7 @@ Public Class restAccounts
                     params.Add(New SqlParameter("@adjustedBalanceFiat", amountFiat))
                 End If
             Catch ex As Exception
-                If ex.ToString.Contains("Ensure the value is valid for the abi type") Then
+                If ex.ToString.Contains("Ensure the value is valid for the abi type") OrElse ex.ToString.Contains("An error occurred while sending the request") Then
                     Throw New gsException("Wallet address is invalid")
                 Else
                     Throw

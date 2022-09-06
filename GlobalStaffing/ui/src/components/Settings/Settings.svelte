@@ -118,7 +118,7 @@
 				bind:activeComponent>
 				<Boundary onError={console.error}>
 					{#if activeComponent == 'Security'}
-						<Security on:select={setParam} bind:activeComponent={tab_tablet} />
+						<!-- <Security on:select={setParam} bind:activeComponent={tab_tablet} /> -->
 					{/if}
 					{#if activeComponent == 'CustomerInfo'}
 						<CustomerInfo bind:activeComponent={tab_tablet} />
@@ -151,7 +151,7 @@
 			<div class="col-9">
 				<Boundary onError={console.error}>
 					{#if activeComponent == 'Security'}
-						<Security on:select={setParam} bind:activeComponent={tab} />
+						<!-- <Security on:select={setParam} bind:activeComponent={tab} /> -->
 					{/if}
 					{#if activeComponent == 'CustomerInfo'}
 						<CustomerInfo on:select={setParam} bind:activeComponent={tab} />
