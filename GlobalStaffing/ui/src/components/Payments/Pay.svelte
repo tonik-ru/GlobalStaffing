@@ -10,6 +10,7 @@
 
 	import ToggleSwitch from '../elements/ToggleSwitch.svelte';
 	import { publicTokens, accountInformation, publicTokensConsolidated, menus } from '../../services/utilities/stores';
+	import { permissions } from '../../services/utilities/permissions';
 
 	import RecipientInformation from './RecipientInformation.svelte';
 	import { isProduction, isSafe } from '../../services/utilities/general';
@@ -76,7 +77,7 @@
 								{/if}
 							</svelte:fragment>
 						</Input>
-						{#if $menus['Recipients'] && $PaymentsInterface.recipient.name && $PaymentsInterface.recipient.id && $PaymentsInterface.recipient.id != -1 && !$PaymentsInterface.ui.newRecipient}
+						{#if $permissions.recipients && $PaymentsInterface.recipient.name && $PaymentsInterface.recipient.id && $PaymentsInterface.recipient.id != -1 && !$PaymentsInterface.ui.newRecipient}
 							<Button text="Edit" kind="default" icon="pencil-square-o" onClick={() => payments.recipientEdit($PaymentsInterface.recipient.id)} />
 						{/if}
 					</div>
@@ -194,7 +195,7 @@
 											<span class="db fs85 lh-sm">BIC/Swift: {$PaymentsInterface.recipient.data.recipients[0].bankSwiftBic}</span>
 											<span class="db fs85 lh-sm">Currency: {$PaymentsInterface.recipient.data.recipients[0].bankCurrency}</span>
 											<span class="db fs85 lh-sm">Country: {$PaymentsInterface.recipient.data.recipients[0].bankCountry}</span>
-											{#if $menus['Recipients']}
+											{#if $permissions.recipients}
 												<Link
 													text="Edit Bank Information"
 													className="mt-2 dib"
@@ -367,7 +368,7 @@
 														</span>
 													</div>
 												{/if}
-												{#if $menus['Pay Bills']}
+												{#if $permissions.pay}
 													<div class="d-flex ms-auto align-items-center justify-content-center gap-1">
 														<span data-tip="Edit Profile" class="c-p lh-1" on:click|preventDefault|stopPropagation={() => payments.wizardEditProfile(profile.id)}>
 															<SvgIcon icon="pencil-square-o" size={18} />

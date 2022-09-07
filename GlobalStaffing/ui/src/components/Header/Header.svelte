@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Label, Device, Search, Boundary } from '../../services/elements';
-	import { themeID, accountInformation, documentTitle, menus } from '../../services/utilities/stores';
+	import { themeID, documentTitle } from '../../services/utilities/stores';
+	import { permissions } from '../../services/utilities/permissions';
 	import Data from '../../services/utilities/data';
 	import Storage from '../../services/utilities/storage';
 	import CompanySwitch from './CompanySwitch.svelte';
@@ -79,11 +80,6 @@
 	let thdr = document.getElementById('thdr');
 	if (thdr) thdr.remove();
 
-	/* HELLO BAR CASE
-  todo:
-  if ($accountInformation.systemState == 3) => show hello bar error saying their account is view only // aka annoying error
-
-  */
 	let pageTitle = '';
 
 	const documentTitleUnsubscribe = documentTitle.subscribe((value) => {
@@ -127,13 +123,13 @@
 </script>
 
 <div id="bbHeader" class="container-fluid p0 m0 w100">
-	{#if $accountInformation.isLoggedIn}
+	{#if $permissions.isLoggedIn}
 		<Boundary silent onError={console.error}>
 			<Notifications />
 		</Boundary>
 	{/if}
 
-	{#if $menus && $accountInformation.isLoggedIn}
+	{#if $permissions.isLoggedIn}
 		{#if scrollY > 90}
 			<div class="hdrPh w100 p-r z1" />
 		{/if}
@@ -150,32 +146,29 @@
 						</Device>
 						<div class="container">
 							<div class="d-flex justify-content-start gap-2 p-r">
-								<Hamburger className="flex-shrink-0 align-self-center" bind:hamburgerActive menus={$menus} bind:passFunction />
+								<Hamburger className="flex-shrink-0 align-self-center" bind:hamburgerActive bind:passFunction />
 								<Device type="desktop">
 									<div class="bbMenu d-flex gap-4 p-r align-items-center">
 										<!-- MENUS-->
 										<a href="/">Dashboard</a>
 
-										{#if $menus['Transaction']}
+										{#if $permissions.activity}
 											<a href="/activity">Activity</a>
 										{/if}
-										<!-- {#if $menus['Pay Bills'] || $menus['Transfer Funds'] || $menus['Invoices'] || $menus['Withdraw To Bank'] || $menus['Send Wire Transfer']}
-											<span class="link" use:subMenu class:active={showSubMenu && subID == 'payments'} data-id="payments">Payments</span>
-										{/if}
-										 -->
-										{#if $menus['Pay Bills']}
+
+										{#if $permissions.pay}
 											<span class="link" on:click={() => handleWizardOpen(1)}>Pay</span>
 										{/if}
 
-										{#if $menus['Transfer Funds']}
+										{#if $permissions.transfer}
 											<span class="link" on:click={() => handleWizardOpen(0)}>Transfer</span>
 										{/if}
 
-										{#if $menus['Invoices']}
+										{#if $permissions.invoices}
 											<a href="/invoices">Request Payment</a>
 										{/if}
 
-										{#if $menus['NFT Assets'] && $accountInformation.cid == 195}
+										{#if $permissions.NFTView || $permissions.NFTEdit}
 											<span class="link" on:click={() => $goto('./wattum')}>Wattum</span>
 										{/if}
 
@@ -252,7 +245,7 @@
 			<div class="p-r">
 				<div class="hdr_ham_title d-flex flex-row align-items-center gap-2 pt-3 ps-3">
 					<Boundary silent onError={console.error}>
-						<Hamburger className="flex-shrink-0 align-self-center z5" bind:hamburgerActive menus={$menus} bind:passFunction />
+						<Hamburger className="flex-shrink-0 align-self-center z5" bind:hamburgerActive bind:passFunction />
 					</Boundary>
 					<div class="pageName t-6 fs110">{pageTitle}</div>
 				</div>

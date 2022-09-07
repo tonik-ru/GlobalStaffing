@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { Tabs } from '../../services/elements';
 	import { menus, accountInformation } from '../../services/utilities/stores';
+	import { permissions } from '../../services/utilities/permissions';
 	import { Settings } from '../../components/Settings/services';
 	import { url, goto } from '@roxi/routify';
 	import ActivityLoader from '../../components/loaders/ActivityLoader.svelte';
 	import { onMount } from 'svelte';
+import A from '../../../.routify/components/[...404].svelte';
 
 	export let context;
 	const { node } = context;
@@ -33,19 +35,19 @@
 			tabs={[
 				{ group: 'Account Settings' },
 				{ title: 'Security', name: 'Security', path: './security/access', icon: 'shield' },
-				{ title: 'Users', name: 'Users', path: './users', icon: 'payees', visibility: Boolean($menus['Users']) },
+				{ title: 'Users', name: 'Users', path: './users', icon: 'payees', visibility: Boolean($permissions.users) },
 				{ title: 'Notifications', path: './notifications', icon: 'commenting-o' },
 				// {name: 'Gas Account', icon: 'invest', url: '/Billing'},
 				{ title: 'Gas Account', name: 'Gas', path: './gas', icon: 'gas' },
 				{ group: 'Address Book' },
-				{ name: 'Recipients', title: 'Recipients', path: './recipients', visibility: Boolean($menus['Recipients']), icon: 'payees' },
-				{ name: 'Destinations', title: 'Destinations', path: ['/v0/[any]', { any: 'profiles' }], visibility: Boolean($menus['Pay Bills']), icon: 'arrow-point-right' },
+				{ name: 'Recipients', title: 'Recipients', path: './recipients', visibility: Boolean($permissions.recipients), icon: 'payees' },
+				{ name: 'Destinations', title: 'Destinations', path: ['/v0/[any]', { any: 'profiles' }], visibility: Boolean($permissions.pay), icon: 'arrow-point-right' },
 				// { title: 'Address Book', name: 'AddressBook', icon: 'shield' },
 				{ group: 'Accounting' },
-				{ name: 'Reports', title: 'Reports', path: '../reports', icon: 'invest', visibility: Boolean($menus['Reports']) },
+				{ name: 'Reports', title: 'Reports', path: '../reports', icon: 'invest', visibility: Boolean($permissions.reports) },
 				{ title: 'QuickBooks', name: 'Quickbooks', path: './quickbooks/billing', icon: 'table' },
 				{ group: 'Advanced' },
-				{ name: 'Wallets', title: 'Manage Wallets/Connectors', path: "../accounts", icon: 'checking', visibility: Boolean($menus['Accounts']) },
+				{ name: 'Wallets', title: 'Manage Wallets/Connectors', path: "../accounts", icon: 'checking', visibility: Boolean($permissions.accounts) },
 				{
 					title: 'Processing Gateway',
 					name: 'Gateway',

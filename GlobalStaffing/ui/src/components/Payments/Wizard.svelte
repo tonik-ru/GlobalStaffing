@@ -8,6 +8,7 @@
 	import { device } from '../../services/utilities/general';
 	import { deleteParam, getAllParams, deleteParams } from '../../services/utilities/urls';
 	import { menus } from '../../services/utilities/stores';
+	import { permissions } from '../../services/utilities/permissions';
 	import { truncate } from '../../services/utilities/format';
 	import {goto, activeRoute, afterUrlChange, params} from '@roxi/routify'
 
@@ -54,7 +55,7 @@
 
 </script>
 
-{#if isMounted && (($PaymentsInterface.ui.wizardType == 1 && $menus["Pay Bills"]) || ($PaymentsInterface.ui.wizardType == 0 && $menus["Transfer Funds"]))}
+{#if isMounted && (($PaymentsInterface.ui.wizardType == 1 && $permissions.pay) || ($PaymentsInterface.ui.wizardType == 0 && $permissions.transfer))}
 	<Boundary silent onError={console.error}>
 		<svelte:component
 			this={Modal}

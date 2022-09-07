@@ -4,6 +4,7 @@
 	import { quadInOut } from 'svelte/easing';
 	import { userLogoff, switchUser } from '../Login/services';
 	import { accountInformation } from '../../services/utilities/stores';
+	import { permissions } from '../../services/utilities/permissions';
 	import { FormatString } from '../../services/utilities/format';
 	import { onMount, onDestroy } from 'svelte';
 	import { userInformation } from './services';
@@ -15,7 +16,6 @@
 
 	export let className = '';
 	export let hamburgerActive = false;
-	export let menus;
 	export let passFunction = undefined;
 
 	let active = false;
@@ -65,7 +65,6 @@
 		hamburgerActive = false;
 	}
 
-	// console.log({ menus });
 </script>
 
 <div class="bbHam {className}">
@@ -80,7 +79,7 @@
 	</svg>
 </div>
 
-{#if hamburgerActive && active && modalComponent && menus}
+{#if hamburgerActive && active && modalComponent}
 	<svelte:component this={modalComponent} bind:open={active} width="700" kind="crystal" topMargin={$device.desktop ? 70 : 0} message singleAction on:close={handleClose}>
 		<div class="ns">
 			<Device type="mobile">
@@ -105,7 +104,7 @@
 					<SvgIcon icon="/nopack/multicolor/mc-wallet" className="mb-3" size="sm" />
 					<span class="t-6 fs90">Dashboard</span>
 				</div>
-				{#if menus['Transaction']}
+				{#if $permissions.activity}
 					<div
 						in:fly={{ y: 15, delay: 100, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center msn"
@@ -137,13 +136,13 @@
 				</div>
 			</div>
 
-			{#if menus['Pay Bills'] || menus['Transfer Funds'] || menus['Invoices'] || menus['Withdraw To Bank'] || menus['Send Wire Transfer'] || menus['Onetime Deposit'] || menus['Gift Cards']}
+			{#if $permissions.pay || $permissions.transfer || $permissions.invoices || $permissions.bankWithdrawal || $permissions.wire || $permissions.deposit || $permissions.giftCards}
 				<Label text="Payments & Transfers" className="w100 mt-4 dti" />
 			{/if}
 
 			<div class="hamMenuGrid">
 				<!-- TEMPORARY UNTIL MOBILE WIZARDS ARE POLISHED-->
-				{#if menus['Pay Bills']}
+				{#if $permissions.pay}
 					<div
 						in:fly={{ y: 15, delay: 160, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
@@ -153,7 +152,7 @@
 					</div>
 				{/if}
 
-				{#if menus['Transfer Funds']}
+				{#if $permissions.transfer}
 					<div
 						in:fly={{ y: 15, delay: 180, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
@@ -163,7 +162,7 @@
 					</div>
 				{/if}
 
-				{#if menus['Invoices']}
+				{#if $permissions.invoices}
 					<div
 						in:fly={{ y: 15, delay: 160, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
@@ -173,7 +172,7 @@
 					</div>
 				{/if}
 
-				{#if menus['Gift Cards']}
+				{#if $permissions.giftCards}
 					<div
 						in:fly={{ y: 15, delay: 160, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
@@ -183,7 +182,7 @@
 					</div>
 				{/if}
 
-				{#if menus['Onetime Deposit']}
+				{#if $permissions.deposit}
 					<div
 						in:fly={{ y: 15, delay: 160, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
@@ -197,7 +196,7 @@
 			<Label text="Manage" className="w100 mt-4 dti" />
 
 			<div class="hamMenuGrid">
-				{#if menus['Accounts']}
+				{#if $permissions.accounts}
 					<div
 						in:fly={{ y: 15, delay: 270, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
@@ -213,7 +212,7 @@
 					<SvgIcon icon="/nopack/multicolor/mc-users" className="mb-3" size="sm" />
 					<span class="t-6 fs90">Users</span>
 				</div>
-				{#if menus['New Customer']}
+				{#if $permissions.newCustomer}
 					<div
 						in:fly={{ y: 15, delay: 290, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
@@ -222,7 +221,7 @@
 						<span class="t-6 fs90">New Customer</span>
 					</div>
 				{/if}
-				{#if menus['NFT Assets'] && $accountInformation.cid == 195}
+				{#if $permissions.NFTView || $permissions.NFTEdit}
 					<div
 						in:fly={{ y: 15, delay: 260, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
@@ -245,11 +244,11 @@
 				</div>
 			</div>
 
-			{#if menus['Reports'] || menus['Exchanges'] || menus['Proxies'] || menus['Compliance'] || menus['Blocked IPs'] || menus['Reserves'] || menus['Cashflow'] || menus['Adhoc Reports']}
+			{#if $permissions.reports || $permissions.exchanges || $permissions.proxies || $permissions.compliance || $permissions.blockedIPs || $permissions.reserves || $permissions.cashflow || $permissions.adhoc}
 				<Label text="Backoffice" className="w100 mt-4 dti" />
 
 				<div class="hamMenuGrid">
-					{#if menus['Reports']}
+					{#if $permissions.reports}
 						<div
 							in:fly={{ y: 15, delay: 300, duration: 200, easing: quadInOut }}
 							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
@@ -258,7 +257,7 @@
 							<span class="t-6 fs90">Reports</span>
 						</div>
 					{/if}
-					{#if menus['Exchanges']}
+					{#if $permissions.exchanges}
 						<div
 							in:fly={{ y: 15, delay: 300, duration: 200, easing: quadInOut }}
 							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
@@ -267,7 +266,7 @@
 							<span class="t-6 fs90">Exchanges</span>
 						</div>
 					{/if}
-					{#if menus['Reserves']}
+					{#if $permissions.reserves}
 						<div
 							in:fly={{ y: 15, delay: 305, duration: 200, easing: quadInOut }}
 							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
@@ -276,7 +275,7 @@
 							<span class="t-6 fs90">Reserves</span>
 						</div>
 					{/if}
-					{#if menus['Cashflow']}
+					{#if $permissions.cashflow}
 						<div
 							in:fly={{ y: 15, delay: 310, duration: 200, easing: quadInOut }}
 							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
@@ -285,7 +284,7 @@
 							<span class="t-6 fs90">Cashflow</span>
 						</div>
 					{/if}
-					{#if menus['Proxies']}
+					{#if $permissions.proxies}
 						<div
 							in:fly={{ y: 15, delay: 315, duration: 200, easing: quadInOut }}
 							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
@@ -294,7 +293,7 @@
 							<span class="t-6 fs90">Proxies</span>
 						</div>
 					{/if}
-					{#if menus['Compliance']}
+					{#if $permissions.compliance}
 						<div
 							in:fly={{ y: 15, delay: 320, duration: 200, easing: quadInOut }}
 							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
@@ -303,7 +302,7 @@
 							<span class="t-6 fs90">Compliance</span>
 						</div>
 					{/if}
-					{#if menus['Blocked IPs']}
+					{#if $permissions.blockedIPs}
 						<div
 							in:fly={{ y: 15, delay: 325, duration: 200, easing: quadInOut }}
 							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
@@ -312,7 +311,7 @@
 							<span class="t-6 fs90">Blocked IPs</span>
 						</div>
 					{/if}
-					{#if menus['Adhoc Reports']}
+					{#if $permissions.adhoc}
 						<div
 							in:fly={{ y: 15, delay: 330, duration: 200, easing: quadInOut }}
 							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "

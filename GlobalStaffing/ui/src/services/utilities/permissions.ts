@@ -6,7 +6,31 @@ const _m = get(menus)
 
 const setPermissions = {
 	// GENERAL
-	
+	isLoggedIn: _ai.isLoggedIn,
+	dashboard: _m['Dashboard'],
+	activity: _m['Transaction'],
+	pay: _m['Pay Bills'],
+	transfer: _m['Transfer Funds'],
+	wire: _m['Send Wire Transfer'],
+	bankWithdrawal: _m['Withdraw To Bank'],
+	accounts: _m['Accounts'],
+	recipients: _m['Recipients'],
+	giftCards: _m['Gift Cards'],
+	invoices: _m['Invoices'],
+	deposit: _m['Onetime Deposit'],
+	recurringDeposits: _m['Recurring Deposits'],
+	reports: _m['Reports'],
+	users: _m['Users'],
+
+	// BACKOFFICE
+	adhoc: _m['Adhoc Reports'],
+	blockedIPs: _m['Blocked IPs'],
+	cashflow: _m['Cashflow'],
+	compliance: _m['Compliance'],
+	exchanges: _m['Exchanges'],
+	newCustomer: _m['New Customer'],
+	proxies: _m['Proxies'],
+	reserves: _m['Reserves'],
 
 	// WATTUM
 	NFTView: _m['NFT Assets'] && _ai.cid == 195,

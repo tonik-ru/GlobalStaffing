@@ -39,12 +39,6 @@
 	};
 </script>
 
-<!-- <div id="w_pt_btns">
-	{#if $menus['Transfer Funds']}
-		<Button text="Issue Credit" size="lg" className="btn-glow btn-w2" onClick={() => core.issueNewCredit()} />
-	{/if}
-</div> -->
-
 <div class="container mb-5">
 	{#if mounted}
 		<div id="bbMinersStatsSearch" class="d-flex {$device.desktop ? 'flex-row gap-1' : 'flex-column gap-2'}  bg-white ss p-3 b-r mt-3 mb-4">

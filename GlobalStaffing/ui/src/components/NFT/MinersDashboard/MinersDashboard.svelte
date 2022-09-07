@@ -24,6 +24,7 @@
 	} from '../../../services/elements';
 	import { Miners, MinersInterface, Assets } from './services';
 	import { menus } from '../../../services/utilities/stores';
+	import { permissions } from '../../../services/utilities/permissions';
 	import { delegate } from 'tippy.js';
 	import { fly } from 'svelte/transition';
 	import { device } from '../../../services/utilities/general';
@@ -193,7 +194,7 @@
 			{#if checkedRowsCount > 0}
 				<Button text="Download" size="lg" className="btn-glow btn-w2" onClick={() => (exportAssetsModal = true)} />
 			{/if}
-			{#if $menus['NFT Assets Edit']}
+			{#if $permissions.NFTEdit}
 				<label id="" for="w_csvFile">
 					<span class="btn btn-lg btn-primary btn-glow btn-w2 ">Upload CSV</span>
 					<input
@@ -219,7 +220,7 @@
 			<div class="d-flex ms-auto gap-1">
 				{#if checkedRowsCount}
 					<div class="d-flex me-2">
-						{#if $menus['NFT Assets Edit']}
+						{#if $permissions.NFTEdit}
 							<Button
 								icon={checkedRows.length && checkedRows[0].lock.LockBy ? 'unlock-alt' : 'lock'}
 								size="md"
@@ -237,7 +238,7 @@
 				{/if}
 
 				<Button text="Filters" kind={filters ? 'primary' : 'default'} icon="filter" iconSize="sm" size="sm" onClick={() => (filters = !filters)} />
-				{#if $menus['NFT Assets Edit']}
+				{#if $permissions.NFTEdit}
 					<Button
 						text="Tags"
 						kind={editTags ? 'primary' : 'default'}
@@ -529,7 +530,7 @@
 							<div class="" style="max-width:0px; overflow:visible;">
 								<div class="g-r-active-temp-content px-4 py-2 bg-white">
 									<div class="d-flex flex-row mb-3">
-										{#if $menus['NFT Assets Edit']}
+										{#if $permissions.NFTEdit}
 											<Button
 												icon={!item.lock.LockBy ? 'lock' : 'unlock-alt'}
 												size="sm"

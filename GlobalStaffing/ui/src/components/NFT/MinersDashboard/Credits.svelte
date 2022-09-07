@@ -3,6 +3,7 @@
 	import { SvgIcon, Modal, Input, ToggleButton, Dropdown, Label, Button, VirtualList, DataGrid } from '../../../services/elements';
 	import { CreditsInterface, Credits } from './services';
 	import { menus } from '../../../services/utilities/stores';
+	import { permissions } from '../../../services/utilities/permissions';
 	import { ActivityLoader } from '../../../services/loaders';
 	import { FormatString } from '../../../services/utilities/format';
 	import AuthCheck from '../../modals/AuthCheck.svelte';
@@ -26,7 +27,7 @@
 </script>
 
 <div id="w_pt_btns">
-	{#if $menus['Transfer Funds']}
+	{#if $permissions.transfer}
 		<Button text="Issue Credit" size="lg" className="btn-glow btn-w2" onClick={() => core.issueNewCredit()} />
 	{/if}
 </div>

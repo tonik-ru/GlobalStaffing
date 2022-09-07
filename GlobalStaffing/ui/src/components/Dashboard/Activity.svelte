@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { balanceChange, menus, accountsIncludingSub, accountInformation } from '../../services/utilities/stores';
+	import { permissions } from '../../services/utilities/permissions';
 	import { Button, Boundary } from '../../services/elements';
 	import Data from '../../services/utilities/data';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
@@ -9,6 +10,7 @@
 	import RecentTransaction from './RecentTransaction.svelte';
 	import { getAccounts } from '../Dashboard/services';
 	import { onDestroy, onMount } from 'svelte';
+	import {goto} from '@roxi/routify'
 
 	const core = new Transactions();
 	let data = new Data();
@@ -42,8 +44,8 @@
 
 	let showMoreTransactions = false;
 	const openTransactions = async () => {
-		if ($menus && $menus['Transaction']) {
-			location.replace($menus['Transaction']);
+		if ($permissions.activity) {
+			$goto("../activity")
 		}
 	};
 
