@@ -57,8 +57,8 @@ Public Class Profiles
 
                 Dim DT As DataTable = SessionBasket.Profiles
                 Dim rows As DataRow() = Nothing
-                If String.IsNullOrEmpty(Page.RouteData.Values("type")) = False Then
-                    If screenMode = "vendor" Then
+                'If String.IsNullOrEmpty(Page.RouteData.Values("type")) = False Then
+                If screenMode = "vendor" Then
                         rows = DT.Select("isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and isnull(withdrawExchangeID,0) = 0 and isnull(destinationWallet,'') not like 'card:%'", "active desc,  name")
                     ElseIf screenMode = "income" Then
                         rows = DT.Select("(isnull(incomingTransfer,0) <> 0 or isnull(incomingWallet,'') <> '') and isnull(withdrawExchangeID,0) = 0", "active desc,  name")
@@ -67,7 +67,7 @@ Public Class Profiles
                     ElseIf screenMode = "wire" Then
                         rows = DT.Select("isnull(withdrawExchangeID,0) in (3,5) and isnull(withdrawBankID,'') = ''", "active desc, name")
                     End If
-                End If
+                'End If
 
                 If rows IsNot Nothing AndAlso rows.Count > 0 Then
                     profileSearch.Visible = True

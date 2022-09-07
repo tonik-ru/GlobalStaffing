@@ -13,7 +13,7 @@ Public Module RouteConfig
 
 
         routes.MapPageRoute("InvoiceAddress", "Addresses/{type}", "~/Address.aspx", False)
-        routes.MapPageRoute("", "Profile/{type}", "~/Profiles.aspx", False)
+        routes.MapPageRoute("", "{type}", "~/Profiles.aspx", False)
         routes.MapPageRoute("", "Pay/{type}", "~/Transfer.aspx", False)
         routes.MapPageRoute("", "Verify/{type}", "~/accountVerification.aspx", False)
 
