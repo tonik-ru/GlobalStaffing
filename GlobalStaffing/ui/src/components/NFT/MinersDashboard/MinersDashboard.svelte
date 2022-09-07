@@ -24,7 +24,6 @@
 	} from '../../../services/elements';
 	import { Miners, MinersInterface, Assets } from './services';
 	import { menus } from '../../../services/utilities/stores';
-	import PageTitle from '../../PageTitle.svelte';
 	import { delegate } from 'tippy.js';
 	import { fly } from 'svelte/transition';
 	import { device } from '../../../services/utilities/general';
@@ -32,6 +31,7 @@
 	import { ActivityLoader } from '../../../services/loaders';
 	import { FormatString } from '../../../services/utilities/format';
 	import Tabs from '../../elements/Tabs.svelte';
+	import {afterUrlChange} from '@roxi/routify'
 
 	const core = new Miners();
 	let data = new Data();
@@ -75,6 +75,11 @@
 		}
 	});
 
+	$afterUrlChange(async()=> {
+		console.log("asdsa");
+		// await core.getURL();
+	});
+
 	let tagUpdateTmr;
 	const handleTagUpdate = async (tag) => {
 		clearTimeout(tagUpdateTmr);
@@ -88,12 +93,8 @@
 	const handleDetailsClick = async (event, i, id) => {
 		if (!event) return;
 		let target = event.target;
-
 		if (target.classList.contains('bbCB_b') || target.closest('.bbCB_b')) return;
-		// let startTime = performance.now();
 		await core.showDetails(i, id);
-		// let endTime = performance.now();
-		// console.log(`Call to doSomething took ${endTime - startTime} milliseconds`);
 	};
 
 	let start, end, _sortable, sortResults;
@@ -184,28 +185,26 @@
 	};
 </script>
 
-<PageTitle title="Mining Workers">
-	<svelte:fragment slot="button">
-		{#if checkedRowsCount > 0}
-			<Button text="Download" size="lg" className="btn-glow btn-w2" onClick={() => (exportAssetsModal = true)} />
-		{/if}
-		{#if $menus['NFT Assets Edit']}
-			<label id="" for="w_csvFile">
-				<span class="btn btn-lg btn-primary btn-glow btn-w2 ">Upload CSV</span>
-				<input
-					id="w_csvFile"
-					type="file"
-					class="dn-i"
-					on:change={() => core.uploadCSV()}
-					bind:files={$MinersInterface.csv.files}
-					accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" />
-			</label>
-		{/if}
-	</svelte:fragment>
-</PageTitle>
 
 <div class="container">
 	{#if mounted}
+		<div class="d-flex justify-content-end mb-3 gap-2">
+			{#if checkedRowsCount > 0}
+				<Button text="Download" size="lg" className="btn-glow btn-w2" onClick={() => (exportAssetsModal = true)} />
+			{/if}
+			{#if $menus['NFT Assets Edit']}
+				<label id="" for="w_csvFile">
+					<span class="btn btn-lg btn-primary btn-glow btn-w2 ">Upload CSV</span>
+					<input
+						id="w_csvFile"
+						type="file"
+						class="dn-i"
+						on:change={() => core.uploadCSV()}
+						bind:files={$MinersInterface.csv.files}
+						accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" />
+				</label>
+			{/if}
+		</div>
 		<div class="d-flex gap-1 mb-2">
 			<Search
 				className="w35"

@@ -142,21 +142,26 @@ export class Miners {
 
         let _URLParams = new URLParams;
         let params = _URLParams.entries();
-        for (let param of params) {
-            let filters = _MinersInterface.search.apiParameters[Object.keys(param)[0]];
-            let parameters = Array.isArray(param) ? param.length == 1 && param[0].indexOf(",") > -1 ? param[0].split(",") : param : typeof param === "object" ? param[Object.keys(param)[0]] : param;
-            if (typeof parameters === "string" && parameters.indexOf(",") > -1) parameters = parameters.split(",") // converts array's or objects value with commas into array
-            if (Array.isArray(filters)) {
-                if (filters.length) {
-                    filters.push(parameters);
-                } else {
-                    filters = Array.isArray(parameters) ? parameters : [parameters]
+        if (params.length) {
+            for (let param of params) {
+                let filters = _MinersInterface.search.apiParameters[Object.keys(param)[0]];
+                let parameters = Array.isArray(param) ? param.length == 1 && param[0].indexOf(",") > -1 ? param[0].split(",") : param : typeof param === "object" ? param[Object.keys(param)[0]] : param;
+                if (typeof parameters === "string" && parameters.indexOf(",") > -1) parameters = parameters.split(",") // converts array's or objects value with commas into array
+                if (Array.isArray(filters)) {
+                    if (filters.length) {
+                        filters.push(parameters);
+                    } else {
+                        filters = Array.isArray(parameters) ? parameters : [parameters]
+                    }
+                } else if ((typeof filters == "string" || typeof filters == "number") && typeof parameters === "string") {
+                    filters = parameters
                 }
-            } else if ((typeof filters == "string" || typeof filters == "number") && typeof parameters === "string") {
-                filters = parameters
+    
+                _MinersInterface.search.apiParameters[Object.keys(param)[0]] = filters;
             }
-
-            _MinersInterface.search.apiParameters[Object.keys(param)[0]] = filters;
+        } else {
+            let _MinersMethods = clone(MinersMethods);
+            _MinersInterface.search.apiParameters = _MinersMethods.search.apiParameters;
         }
 
         multiUpdateStore.store = MinersInterface;

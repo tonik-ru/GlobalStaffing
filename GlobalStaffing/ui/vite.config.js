@@ -18,7 +18,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 dns.setDefaultResultOrder('verbatim') // changes dev 127.0.0.1 to localhost -- dev recaptcha doesn't work with 127.0.0.1
 
 let production = process.env.NODE_ENV === 'production';
-let serverMode = false;
+let serverMode = false; // used to handle differnt API endpoints // localhost:44339 or globaltest.com // will also set PRODUCTION to TRUE!
 
 process.argv.forEach((val, index) => {
 	if (val === "server") {

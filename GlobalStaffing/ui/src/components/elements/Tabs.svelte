@@ -56,32 +56,31 @@
 		full: boolean = true,
 		preselect: boolean = true,
 		mobileTabStyle: string = 'normal', // accordion, nav, normal
-		activeComponent = null,
-		activePath = "",
+		activeComponent:any = null,
+		activePath:string = "",
 		group: string = '',
 		url: string = '',
-		className = '';
+		className:string = '',
+		title:string = "";
 
 	let dispatch = createEventDispatcher();
-	let history = [];
+	// let history = [];
 	let ref;
 
 	let _activeInternal = "";
 	
 	const handleRoute = async () => {
 		let fragments = $activeRoute.url.split("/");
-			if (tabs.length) {
-				let matchingTab = tabs.find(i=> {
-					return fragments.includes(typeof i.name == "string" ? i.name.toLowerCase().replace(/[^0-9a-z]/gi, '') : "_____") || fragments.includes(typeof i.path == "string" ? i.path.toLowerCase().replace(/[^0-9a-z]/gi, '') : "_____") 
-				})
-				if (matchingTab) {
-					if (matchingTab.path) {
-						_activeInternal = matchingTab.path;
-					} else {
-						_activeInternal = matchingTab.name;
-	
-					}
+		if (tabs.length) {
+			let matchingTab:any = tabs.filter(i=> fragments.includes(typeof i.name == "string" ? i.name.toLowerCase().replace(/[^0-9a-z]/gi, '') : "_____") || fragments.includes(typeof i.path == "string" ? i.path.toLowerCase().replace(/[^0-9a-z]/gi, '') : "_____") )
+			matchingTab = matchingTab[matchingTab.length-1]
+			if (matchingTab) {
+				if (matchingTab.path) {
+					_activeInternal = matchingTab.path;
+				} else {
+					_activeInternal = matchingTab.name;
 				}
+			}
 			}
 	}
 	$: if ($activeRoute) {
@@ -102,7 +101,12 @@
 			activePath = tab.path;
 			_activeInternal = tab.path;
 		}
-		history.push(tab);
+		if (tab.pageTitle) {
+			title = tab.pageTitle;
+		} else if (tab.title) {
+			title = tab.title;
+		}
+		// history.push(tab);
 		dispatch('select');
 		navBGSet(tab);
 	}
@@ -120,6 +124,11 @@
 			if (tab.path) { // to be used with Routify
 				activePath = tab.path;
 				_activeInternal = activePath;
+			}
+			if (tab.pageTitle) {
+				title = tab.pageTitle;
+			} else if (tab.title) {
+				title = tab.title;
 			}
 			dispatch('select');
 			navBGSet(tab);
@@ -139,7 +148,10 @@
 				}
 				
 			}
+		} else if (activeComponent) {
+			_activeInternal = activeComponent;
 		}
+		
 		isMounted = true;
 		if (preselect) {
 			navBGSet(activePath ? activePath : activeComponent);
@@ -182,7 +194,7 @@
 <Device type="desktop">
 	<div bind:this={ref} class="bbTabs d-flex flex-row w100 ns {className}" class:side class:sub class:full>
 		{#if tabs.length}
-			{#each tabs as tab}
+		{#each tabs as tab}
 				{#if tab}
 					{#if tab.group && side}
 						<span class="bbTab_gn fs90 t-6 db mb-2">{tab.group}</span>

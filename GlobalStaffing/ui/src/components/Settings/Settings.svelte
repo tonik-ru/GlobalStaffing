@@ -8,7 +8,8 @@
 	import Billing from './Billing.svelte';
 	import Gateway from './Gateway.svelte';
 	import AddressBook from './AddressBook.svelte';
-	import { device, URLParams } from '../../services/utilities/general';
+	import { device } from '../../services/utilities/general';
+	import { URLParams } from '../../services/utilities/urls';
 	import Storage from '../../services/utilities/storage';
 	import { menus, accountInformation } from '../../services/utilities/stores';
 	import Data from '../../services/utilities/data';
