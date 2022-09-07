@@ -7,12 +7,6 @@ class Components {
 			// When new component is created, please add it as a case here
 			// case name ie "GiftCards" is extract from ID that calls it from outside svelte app
 			// example <div id="bbaSvelte-GiftCards"></div> splits ID "bbaSvelte-" "GiftCards" and takes second part as case
-			case 'DevDocs':
-				LoadComponent = (await import('../components/DevDocs.svelte')).default;
-				break;
-			case 'ViewInvoice':
-				LoadComponent = (await import('../components/Invoices/ViewInvoice.svelte')).default;
-				break;
 			case 'UITester':
 				LoadComponent = (await import('../components/UITester.svelte')).default;
 				break;

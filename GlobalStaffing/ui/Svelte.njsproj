@@ -429,6 +429,7 @@
     <Content Include="src\pages\activity.svelte" />
     <Content Include="src\pages\helpdesk.svelte" />
     <Content Include="src\pages\index.svelte" />
+    <Content Include="src\pages\invoice.svelte" />
     <Content Include="src\pages\invoices.svelte" />
     <Content Include="src\pages\login\index.svelte" />
     <Content Include="src\pages\login\_module.svelte" />
@@ -504,7 +505,6 @@
     <Content Include="src\components\Dashboard\NFTType.svelte" />
     <Content Include="src\components\Dashboard\PendingTransaction.svelte" />
     <Content Include="src\components\Dashboard\RecentTransaction.svelte" />
-    <Content Include="src\components\DevDocs.svelte" />
     <Content Include="src\components\elements\Action.svelte" />
     <Content Include="src\components\elements\Alert.svelte" />
     <Content Include="src\components\elements\BottomSheet.svelte" />
