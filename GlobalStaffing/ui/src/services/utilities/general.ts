@@ -9,8 +9,8 @@ export const Selectors = {
 	bbToggleButton: '.bbToggleButton',
 	bbCB: '.bbCB',
 	bbCustomValidator: '.bbCustomValidator',
-    bbTicket: '.bbTicket',
-    bbTG: '.bbTG'
+	bbTicket: '.bbTicket',
+	bbTG: '.bbTG',
 };
 
 import { writable } from 'svelte/store';
@@ -79,7 +79,7 @@ if (window) {
 	);
 }
 
-export const isProduction: boolean = process.env.PRODUCTION  ? true : false; // rollup replaces on compile
+export const isProduction: boolean = process.env.PRODUCTION ? true : false; // rollup replaces on compile
 export const isServerMode: boolean = process.env.SERVERMODE ? true : false; // used to handle differnt API endpoints // localhost:44339 or globaltest.com
 const src = process.env.DEVICE === 'mobile' ? './src' : isProduction ? '' : '';
 export { src };
@@ -124,93 +124,97 @@ export const removeItemFromArray = (array, item) => {
 };
 
 export const sortArray = (array, value: any, key?) => {
-    debugger
-    if (value === true) {
-        return array.sort();
-    } else if (value === false) {
-        return array.sort((a, b) => {
-            if (a > b) {
-                return -1;
-            }
-            if (a < b)
-                return 1;
-            return 0;
-        });
-    } else if (!key) {
-        return array.sort(function (x, y) { return x == value ? -1 : y == value ? 1 : 0; });
-    } else if (key) {
-        return array.sort((a, b) => {
-            if (a[key] == value)
-                return -1;
-            if (a[key] != value)
-                return 1;
-            return 0;
-        });
-    }
-} 
+	debugger;
+	if (value === true) {
+		return array.sort();
+	} else if (value === false) {
+		return array.sort((a, b) => {
+			if (a > b) {
+				return -1;
+			}
+			if (a < b) return 1;
+			return 0;
+		});
+	} else if (!key) {
+		return array.sort(function (x, y) {
+			return x == value ? -1 : y == value ? 1 : 0;
+		});
+	} else if (key) {
+		return array.sort((a, b) => {
+			if (a[key] == value) return -1;
+			if (a[key] != value) return 1;
+			return 0;
+		});
+	}
+};
 
 export const fastCompare = (a, b) => {
-		var lookup = {};
-		let equals = true;
-		for (var j in b) {
-			lookup[b[j]] = b[j];
+	var lookup = {};
+	let equals = true;
+	for (var j in b) {
+		lookup[b[j]] = b[j];
+	}
+
+	if (a.length != b.length) return false;
+
+	for (var i in a) {
+		if (typeof lookup[a[i]] != 'undefined') {
+		} else {
+			equals = false;
 		}
+		break;
+	}
 
-		if (a.length != b.length) return false;
-
-		for (var i in a) {
-			if (typeof lookup[a[i]] != 'undefined') {
-			} else {
-				equals = false;
-			}
-			break;
-		}
-
-		return equals;
-	};
-
+	return equals;
+};
 
 interface hcOptions {
 	disabled?: boolean;
-    setMaxWidth?: boolean;
-    delay?: number;
+	setMaxWidth?: boolean;
+	delay?: number;
 }
 
 export const hoverClass = (node: HTMLElement, options: hcOptions = { disabled: false, setMaxWidth: false, delay: 0 }) => {
-    let hcTmr;
-    node.onmouseover = (event) => {
+	let hcTmr;
+	node.onmouseover = (event) => {
 		if (options.disabled) return;
 		if (event && event.target) {
 			let target: any = event.target;
 			if (target.classList.contains('hc_ignore') || target.closest('.hc_ignore')) {
 				return;
 			}
-        }
-        clearTimeout(hcTmr);
-		hcTmr = setTimeout(() => {
-			if (options.setMaxWidth) {
-				node.style.maxWidth = node.clientWidth + 'px';
-				for (let i = 0; i < node.children.length; i++) {
-					let el: any = node.children[i];
-					el.style.maxWidth = el.clientWidth + 'px';
+		}
+		clearTimeout(hcTmr);
+		hcTmr = setTimeout(
+			() => {
+				if (options.setMaxWidth) {
+					node.style.maxWidth = node.clientWidth + 'px';
+					for (let i = 0; i < node.children.length; i++) {
+						let el: any = node.children[i];
+						el.style.maxWidth = el.clientWidth + 'px';
+					}
 				}
-			}
-			node.classList.add('hover');
-		},  options.delay ? options.delay : 0);
+				node.classList.add('hover');
+			},
+			options.delay ? options.delay : 0
+		);
 	};
 	node.onmouseleave = () => {
 		if (options.disabled) return;
 		clearTimeout(hcTmr);
-		hcTmr = setTimeout(() => {
-			if (options.setMaxWidth) {
-				node.style.maxWidth = '';
-				for (let i = 0; i < node.children.length; i++) {
-					let el: any = node.children[i];
-					el.style.maxWidth = '';
+		hcTmr = setTimeout(
+			() => {
+				if (options.setMaxWidth) {
+					node.style.maxWidth = '';
+					for (let i = 0; i < node.children.length; i++) {
+						let el: any = node.children[i];
+						el.style.maxWidth = '';
+					}
 				}
-			}
-			node.classList.remove('hover');
-        }, options.delay > 0 ? options.delay/2 : 0);
+				node.classList.remove('hover');
+			},
+			options.delay > 0 ? options.delay / 2 : 0
+		);
 	};
 };
 
@@ -281,7 +285,7 @@ export const generatePDFfromBlob = (blob, name?) => {
 	var file = new Blob([byteArray], { type: 'application/pdf;base64' });
 	var fileURL: any = URL.createObjectURL(file);
 	let w = window.open(fileURL, '_blank');
-	if (typeof w == "object" && name) {
+	if (typeof w == 'object' && name) {
 		setTimeout(function () {
 			w.document.title = name;
 		}, 30);
@@ -291,7 +295,7 @@ export const generatePDFfromBlob = (blob, name?) => {
 
 export const generateCSVFile = (csvString) => {
 	var encodedUri = 'data:text/csv;charset=utf-8,' + encodeURI(csvString);
-	window.open(encodedUri, '_blank');
+	window.open(encodedUri, '_self');
 };
 
 export const generateExcelFile = (csvString, fileName?) => {
@@ -330,9 +334,9 @@ function base64toBlob(base64Data, contentType) {
 // with this you can skip optional parameters checks in if statements, example:
 // instead of "if (obj && obj.data && obj.data.array)" you call "if ($$(()=>obj.data.array))"
 export const isSafe = (syntax: any) => {
-    try {
-        return syntax();
-  } catch (e) {
-        return false;
-  }
-}
+	try {
+		return syntax();
+	} catch (e) {
+		return false;
+	}
+};
