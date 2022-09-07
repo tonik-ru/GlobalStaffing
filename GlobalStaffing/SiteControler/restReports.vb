@@ -73,7 +73,7 @@ Public Class restReports
             For Each type As KeyValuePair(Of Integer, String) In SessionBasket.TransactionStatuses
                 creteria.dataValues.Add(New LookupItem() With {.ID = type.Key, .Value = type.Value})
             Next
-            R.creterias.Add(New ReportCriteria With {.id = 7, .name = "Transaction ID", .dataType = ReportCriteria.eCriteriaDataType.Text, .value = "", .required = False})
+            R.creterias.Add(New ReportCriteria With {.id = 7, .name = "Transaction ID", .dataType = ReportCriteria.eCriteriaDataType.Text, .value = 0, .required = False})
 
             R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
 
@@ -194,7 +194,9 @@ Public Class restReports
                 Dim profile = req.Report.creterias.FirstOrDefault(Function(x) x.id = 5).value
                 Dim status = req.Report.creterias.FirstOrDefault(Function(x) x.id = 6).value
                 Dim txID = req.Report.creterias.FirstOrDefault(Function(x) x.id = 7).value
-
+                If String.IsNullOrEmpty(txID) Then
+                    txID = 0
+                End If
                 If wallet <> "0" Then
                     wallet = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = wallet).Address
                 End If
@@ -206,7 +208,7 @@ Public Class restReports
                 If profile > 0 Then params.Add(New SqlParameter("@profileID", profile))
                 If status > 0 Then params.Add(New SqlParameter("@status", status))
 
-                If txID > 0 Then params.Add(New SqlParameter("@id", txID))
+                If Convert.ToInt32(txID) > 0 Then params.Add(New SqlParameter("@id", txID))
 
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
                 Dim qbPrivate As List(Of DataItem) = SessionBasket.QBcategories(1)
