@@ -7,6 +7,7 @@
 	import { accountInformation, accountsIncludingSub } from '../../services/utilities/stores';
 	import { getAccounts } from '../Dashboard/services';
 	import { Transactions, TransactionsInterface, eApproveStatus } from './services';
+	import { ReportsInterface } from '../Reports/services';
 	import CheckboxBasic from '../elements/CheckboxBasic.svelte';
 	import Dropdown from '../elements/Dropdown.svelte';
 	import Progress from '../elements/Progress.svelte';
@@ -302,7 +303,6 @@
 										<span class="trans_res_value">{$TransactionsInterface.data.debit.totalTransactions}</span>
 									</span>
 								</div>
-
 								{#if $TransactionsInterface.data.debit.searchSource != 'all'}
 									<div class="trans_resLine left">
 										<span>
@@ -326,8 +326,18 @@
 									{/if}
 
 									<div class="trans_resLine right">
-										<!-- <Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => core.download(2)} /> -->
-										<Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => window.open('/reports')} />
+										<div class="d-flex align-items-end gap-1">
+											<Dropdown
+												className="wfc"
+												bind:selectedValue={$ReportsInterface.reports.downloadType}
+												items={[
+													{ text: 'CSV', value: 3 },
+													{ text: 'PDF', value: 2 },
+													{ text: 'Tab', value: 4 },
+													{ text: 'Excel', value: 5 },
+												]} />
+											<Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => core.dl()} />			
+										</div>
 									</div>
 								{/if}
 							</div>

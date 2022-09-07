@@ -7,7 +7,9 @@ import { ModalCreate } from '../modals/modalHandler';
 import fullPageLoader from '../loaders/FullpageLoader';
 import _ from '../../services/utilities/languages';
 import { Transactions as DashboardTransactions } from '../Dashboard/services'
-import {URLParams} from '../../services/utilities/urls'
+
+import { Reports, ReportsInterface } from '../Reports/services'
+import { URLParams } from '../../services/utilities/urls'
 
 const updateStore = new UpdateStore;
 const multiUpdateStore = new MultiUpdateStore;
@@ -417,6 +419,49 @@ export class Transactions {
             + '&w=' + walletAddress
         );
     };
+
+    dl = async() =>{
+        let reports = new Reports();
+        await reports.init();
+        let _ReportsInterface = get(ReportsInterface);
+        let _TransactionsInterface = get(TransactionsInterface);
+        let index = _ReportsInterface.reports.types.findIndex((e) => {return (e.name == 'Activity')});
+        updateStore.store = ReportsInterface;
+        updateStore.object = "reports";
+        updateStore.key = "buildType";
+        updateStore.value = index;
+        updateStore.update();
+
+        await reports.buildUI();
+
+        let walletIndex = _ReportsInterface.reports.buildUI.creterias.findIndex((e) => {return (e.name == 'Wallet')});
+        _ReportsInterface.reports.buildUI.creterias[walletIndex].value = _TransactionsInterface.ui.accountID;
+        
+        let fromIndex = _ReportsInterface.reports.buildUI.creterias.findIndex((e) => {return (e.name == 'From')});
+        _ReportsInterface.reports.buildUI.creterias[fromIndex].value = _TransactionsInterface.ui.minTxtScheduleDate;
+        
+        let toIndex = _ReportsInterface.reports.buildUI.creterias.findIndex((e) => {return (e.name == 'To')});
+        _ReportsInterface.reports.buildUI.creterias[toIndex].value = _TransactionsInterface.ui.maxTxtScheduleDate;
+        
+        let typeIndex = _ReportsInterface.reports.buildUI.creterias.findIndex((e) => {return (e.name == 'Type')});
+        _ReportsInterface.reports.buildUI.creterias[typeIndex].value = _TransactionsInterface.ui.cboType == "" ? 0 :  _TransactionsInterface.ui.cboType;
+        
+        let profileIndex = _ReportsInterface.reports.buildUI.creterias.findIndex((e) => {return (e.name == 'Profile')});
+        _ReportsInterface.reports.buildUI.creterias[profileIndex].value = _TransactionsInterface.ui.choScheduleProfile == "" ? 0 : _TransactionsInterface.ui.choScheduleProfile;
+        
+        let statusIndex = _ReportsInterface.reports.buildUI.creterias.findIndex((e) => {return (e.name == 'Status')});
+        _ReportsInterface.reports.buildUI.creterias[statusIndex].value = _TransactionsInterface.ui.cboStatus == "" ? 0 : _TransactionsInterface.ui.cboStatus;
+        
+        let transactionID = _ReportsInterface.reports.buildUI.creterias.findIndex((e) => {return (e.name == 'Transaction ID')});
+        _ReportsInterface.reports.buildUI.creterias[transactionID].value = _TransactionsInterface.ui.txtID == "" ? 0 : _TransactionsInterface.ui.txtID;
+        
+
+        console.log(_ReportsInterface.reports.buildUI);
+        // window.open('/reports'); 
+
+        await reports.generate();
+        await reports.download();
+    }
 
     switchAccount = async() => {
         const _TransactionsInterface = get(TransactionsInterface);
