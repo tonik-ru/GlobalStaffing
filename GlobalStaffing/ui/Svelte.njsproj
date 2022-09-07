@@ -432,7 +432,10 @@
     <Content Include="src\pages\settings\gateway.svelte" />
     <Content Include="src\pages\settings\index.svelte" />
     <Content Include="src\pages\settings\notifications.svelte" />
-    <Content Include="src\pages\settings\quickbooks.svelte" />
+    <Content Include="src\pages\settings\quickbooks\billing.svelte" />
+    <Content Include="src\pages\settings\quickbooks\index.svelte" />
+    <Content Include="src\pages\settings\quickbooks\quickbooks.svelte" />
+    <Content Include="src\pages\settings\quickbooks\_module.svelte" />
     <Content Include="src\pages\settings\recipients.svelte" />
     <Content Include="src\pages\settings\security\access.svelte" />
     <Content Include="src\pages\settings\security\activity.svelte" />
@@ -672,6 +675,7 @@
     <Folder Include="src\pages\login\" />
     <Folder Include="src\pages\register\" />
     <Folder Include="src\pages\settings\" />
+    <Folder Include="src\pages\settings\quickbooks\" />
     <Folder Include="src\pages\settings\security\" />
     <Folder Include="src\pages\settings\users\" />
     <Folder Include="src\pages\v0\" />
