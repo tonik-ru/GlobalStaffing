@@ -31,7 +31,7 @@
 	import { ActivityLoader } from '../../../services/loaders';
 	import { FormatString } from '../../../services/utilities/format';
 	import Tabs from '../../elements/Tabs.svelte';
-	import {afterUrlChange} from '@roxi/routify'
+	import {afterUrlChange, beforeUrlChange} from '@roxi/routify'
 
 	const core = new Miners();
 	let data = new Data();
@@ -75,9 +75,10 @@
 		}
 	});
 
-	$afterUrlChange(async()=> {
-		console.log("asdsa");
-		// await core.getURL();
+	$afterUrlChange(async(event)=> {
+		if (event?.route?.mode == "popState") {
+			core.clearFilters();
+		}
 	});
 
 	let tagUpdateTmr;

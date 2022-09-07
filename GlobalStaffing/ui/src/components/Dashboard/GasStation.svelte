@@ -9,6 +9,7 @@
 	import Storage from '../../services/utilities/storage';
 	import { getSessionSettings } from '../../main-shared';
 	import { isProduction } from '../../services/utilities/general';
+	import {goto} from '@roxi/routify'
 
 	const storage = new Storage();
 	const gas = new Gas();
@@ -56,8 +57,7 @@
 	};
 
 	const gotoBilling = () => {
-		storage.setCookie('settingsActiveTab', 'Billing', 0.5);
-		location.replace('/settings?st=History');
+		$goto("../settings/gas")
 	};
 </script>
 

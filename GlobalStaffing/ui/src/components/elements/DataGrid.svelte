@@ -231,7 +231,7 @@
 				// sort that column ascending
 				sortRows(_THs.indexOf(th), true);
 			} else {
-				thImg.setAttribute('src', `${src}/assetscontent/icons/sort-amount-asc.svg`);
+				thImg.setAttribute('src', `${src}/assets/content/icons/sort-amount-asc.svg`);
 				thImg.classList.add('sort-asc');
 				thImg.classList.remove('sort-desc');
 				// sort that column descending
