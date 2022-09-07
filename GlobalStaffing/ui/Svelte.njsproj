@@ -586,7 +586,6 @@
     <Content Include="src\components\Settings\Security\Devices.svelte" />
     <Content Include="src\components\Settings\Security\History.svelte" />
     <Content Include="src\components\Settings\Security\Verification.svelte" />
-    <Content Include="src\components\Settings\Settings.svelte" />
     <Content Include="src\components\Settings\UserModals\EditUserModal.svelte" />
     <Content Include="src\components\Settings\UserModals\PasswordChangeModal.svelte" />
     <Content Include="src\components\Settings\UserModals\RestrictPayeesModal.svelte" />

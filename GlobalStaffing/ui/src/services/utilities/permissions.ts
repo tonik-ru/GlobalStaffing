@@ -5,6 +5,10 @@ const _ai = get(accountInformation)
 const _m = get(menus)
 
 const setPermissions = {
+	// GENERAL
+	
+
+	// WATTUM
 	NFTView: _m['NFT Assets'] && _ai.cid == 195,
 	NFTEdit: _m['NFT Assets Edit'] && _ai.cid == 195,
 };

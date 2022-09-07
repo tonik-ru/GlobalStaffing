@@ -39,7 +39,7 @@
                 { title: 'Gas Account', name: 'Gas', path: './gas', icon: 'gas' },
                 { group: 'Address Book' },
                 { name: "Recipients", title: 'Recipients', path: './recipients', visibility: Boolean($menus['Recipients']), icon: 'payees' },
-                { name: "Destinations", title: 'Destinations', path: ['/v0/[any]', {any: "Profile/Vendor"}], visibility: Boolean($menus['Pay Bills']), icon: 'arrow-point-right' },
+                { name: "Destinations", title: 'Destinations', path: ['/v0/[any]', {any: "profiles"}], visibility: Boolean($menus['Pay Bills']), icon: 'arrow-point-right' },
                 // { title: 'Address Book', name: 'AddressBook', icon: 'shield' },
                 { group: 'Accounting' },
                 { name:"Reports", title: 'Reports', path:"../reports", icon: 'invest', visibility: Boolean($menus['Reports']) },

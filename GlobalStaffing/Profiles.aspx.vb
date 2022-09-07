@@ -31,7 +31,7 @@ Public Class Profiles
             End Try
 
             Select Case screenMode
-                Case "vendor"
+                Case "vendor", ""
                     screenTitle = LabelMgr.GetText(LabelMgr.eType.Label, "Payees")
                     addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'vendor-1', 0, 600);"" data-title='" & LabelMgr.GetText(LabelMgr.eType.Label, "Add a Payee") & "' class='btn btn-primary btn-w2 btn-glow btn-lg AlignCenter'><svg class='icon-add-plus'><use xlink:href='ui/assets/content/icons/icons.svg#icon-add-plus'</use></svg><span class='mdn'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Add a Payee") & "</span></a>"
                     searchPlaceholder = LabelMgr.GetText(LabelMgr.eType.Label, "pPayee")
