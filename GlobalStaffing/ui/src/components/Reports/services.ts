@@ -70,15 +70,15 @@ export class Reports {
         updateStore.value = _ReportsInterface.reports.types[reportTypeIndex];
         updateStore.update();
 
-        let index = _ReportsInterface.reports.buildUI.creterias.findIndex((e) => { return e.dataType == 4 });
-        if (index >= 0){
-            _ReportsInterface.reports.buildUI.creterias[index].value = _ReportsInterface.reports.buildUI.creterias[index].dataValues[0].ID;
-            updateStore.store = ReportsInterface;
-            updateStore.object = "reports";
-            updateStore.key = "buildUI.creterias";
-            updateStore.value = _ReportsInterface.reports.buildUI.creterias;
-            updateStore.update();
-        }
+        // let index = _ReportsInterface.reports.buildUI.creterias.findIndex((e) => { return e.dataType == 4 });
+        // if (index >= 0){
+        //     _ReportsInterface.reports.buildUI.creterias[index].value = _ReportsInterface.reports.buildUI.creterias[index].dataValues[0].ID;
+        //     updateStore.store = ReportsInterface;
+        //     updateStore.object = "reports";
+        //     updateStore.key = "buildUI.creterias";
+        //     updateStore.value = _ReportsInterface.reports.buildUI.creterias;
+        //     updateStore.update();
+        // }
     }
 
     generate = async () => {

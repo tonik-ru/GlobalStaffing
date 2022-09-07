@@ -59,10 +59,11 @@
 											search
 											label={criteria.name}
 											required={criteria.required}
-											items={criteria.dataValues}
+											items={criteria.dataValues.slice(1)}
 											placeholder="Select {criteria.name}"
 											itemsConstructor="text:Value,value:ID"
-											bind:selectedValue={criteria.value} />
+											bind:selectedValue={criteria.value}
+											forceDefault={[{ ID: criteria.dataValues[0].ID, Value: criteria.dataValues[0].Value }]} />
 									{:else if criteria.dataType == 5}
 										m
 									{:else if criteria.dataType == 6}
