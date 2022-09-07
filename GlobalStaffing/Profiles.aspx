@@ -9,7 +9,7 @@
                 <%=addButton  %>
             </div>
 
-            <div class="switch_tabs">
+            <%--<div class="switch_tabs">
                 <%If screenMode = "vendor" Then %>
                 <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("pay/bill"), "active", "") %>" data-id="sw_ab" href="/Pay/Bill"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Pay Bills") %></a>
                 <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("schedule"), "active", "") %>" data-id="sw_ab" href="/Schedule"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Schedule") %></a>
@@ -24,7 +24,7 @@
                 <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("recipient"), "active", "") %>" data-id="sw_ab" href="/Recipient"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Address Book") %></a>
                 <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/income"), "active", "") %>" data-id="sw_profile" href="/Profile/Income"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Customers") %></a>
 
-                <%end if %>
+                <%end if %>--%>
 <!--
                 <a class="switch_tab" data-id="sw_ab" href="/Recipient">Address Book</a>
                 <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/vendor"), "active", "") %>" data-id="sw_profile" href="/Profile/Vendor">Payees</a>
