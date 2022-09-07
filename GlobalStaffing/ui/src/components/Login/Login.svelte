@@ -315,7 +315,11 @@
 										<li>
 											<div class="br mb-2 p-r company_btn msn" on:click|preventDefault={() => core.selectCustomer(company['id'])}>
 												<div class="w100 db company_btn_i d-flex flex-column justify-content-center align-items-center">
-													<Link icon="pin-unset" className="text-muted p-a l0 l-l c_pin active" iconSize="xs" onClick={() => core.companyPin(false, i, company['id'])} />
+													<Link
+														icon="pin-unset"
+														className="text-muted p-a l0 l-l c_pin pin-unset active d-flex justify-content-center align-items-center"
+														iconSize="xs"
+														onClick={() => core.companyPin(false, i, company['id'])} />
 													<span class="tag db t-6 fs80 text-muted w100">{company['tag']}</span>
 													<span class="name db t-6 w100 text-muted">{company['name']}</span>
 												</div>
@@ -615,7 +619,11 @@
 	.company_btn_i {
 		height: 34px;
 	}
-
+	:global(.c_pin.pin-unset) {
+		width: 32px;
+		height: 32px;
+		margin-left: 18px;
+	}
 	._2fa {
 		max-width: 500px;
 	}
