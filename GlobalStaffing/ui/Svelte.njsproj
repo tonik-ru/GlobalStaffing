@@ -400,7 +400,6 @@
     <Content Include="src\components\NFT\MinersDashboard\Credits.svelte" />
     <Content Include="src\components\NFT\MinersDashboard\Dashboard.svelte" />
     <Content Include="src\components\NFT\MinersDashboard\MinersDashboard.svelte" />
-    <Content Include="src\components\NFT\MinersDashboard\WattumDashboard.svelte" />
     <Content Include="src\components\NFT\MinersDashboard\Workers.svelte" />
     <Content Include="src\components\Payments\AmountScreen.svelte" />
     <Content Include="src\components\Payments\BankInformation.svelte" />
@@ -447,6 +446,10 @@
     <Content Include="src\pages\transfer.svelte" />
     <Content Include="src\pages\v0\[any].svelte" />
     <Content Include="src\pages\v0\_module.svelte" />
+    <Content Include="src\pages\wattum\credits.svelte" />
+    <Content Include="src\pages\wattum\index.svelte" />
+    <Content Include="src\pages\wattum\workers.svelte" />
+    <Content Include="src\pages\wattum\_module.svelte" />
     <Content Include="src\pages\_global.svelte" />
     <Content Include="src\pages\_module.svelte" />
     <Content Include="src\services\approvals.js" />
@@ -673,6 +676,7 @@
     <Folder Include="src\pages\settings\security\" />
     <Folder Include="src\pages\settings\users\" />
     <Folder Include="src\pages\v0\" />
+    <Folder Include="src\pages\wattum\" />
     <Folder Include="src\services" />
     <Folder Include="src\services\misc" />
     <Folder Include="src\services\misc\Boundary\" />
