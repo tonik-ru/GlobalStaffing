@@ -6,7 +6,9 @@
     import ActivityLoader from '../loaders/ActivityLoader.svelte';
     import { device } from '../../services/utilities/general';
 
+    export let open = false;
 	export let title = 'Transactions Approval';
+    export let data;
     export let text = '';
 
     let aprovals;

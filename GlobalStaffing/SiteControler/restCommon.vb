@@ -141,7 +141,7 @@ Public Class restCommon
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spGetInvoiceForPayment", params.ToArray)
                 output.pendingInvoices = DT.Rows(0).Item("count")
             End If
-
+            output.notifications = siteUsers.GetTransactionApprovals
             output.publicTokens = SessionBasket.CurrentVisitor.ActiveCustomer.PublicCoins.Select(Function(x) New CryptoCoinView1(x)).ToList
             output.startDate = ActiveCustomer.StartDate
             output.accountingToken = (ActiveCustomer.AccountingTokenPrivate <> "")

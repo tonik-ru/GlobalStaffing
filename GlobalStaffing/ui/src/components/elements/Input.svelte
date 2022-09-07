@@ -62,8 +62,12 @@
 		acItemOptionIcon = '',
 		acItemOptionIconSize = 16,
 		acItemOptionText = '',
-        minLength = undefined, 
-        maxLength = undefined;
+		minLength = undefined,
+		maxLength = undefined,
+		actionIcon = '',
+		actionIconClass = '',
+		actionIconTip = '',
+		actionIconFunction = undefined;
 
 	let acResults = [],
 		acTextKey = 'text',
@@ -448,29 +452,27 @@
 			} else {
 				error = vDate < mDate ? true : false;
 			}
-		
-
-        } else if (minLength){
-            if (value){
-                if (value.length < minLength){
-                    error = true;
-                    errorMessage = 'Value should be min '+ minLength + ' and max '+ maxLength + ' symbols'
-                }else{
-                    error = false;
-                    errorMessage = '';
-                }
-            }
-        } else if (maxLength){
-            if (value){
-                if (value.length > maxLength){
-                    error = true;
-                    errorMessage = 'Value should be min '+ minLength + ' and max '+ maxLength + ' symbols'
-                }else{
-                    error = false;
-                    errorMessage = '';
-                }
-            }
-        } else {
+		} else if (minLength) {
+			if (value) {
+				if (value.length < minLength) {
+					error = true;
+					errorMessage = 'Value should be min ' + minLength + ' and max ' + maxLength + ' symbols';
+				} else {
+					error = false;
+					errorMessage = '';
+				}
+			}
+		} else if (maxLength) {
+			if (value) {
+				if (value.length > maxLength) {
+					error = true;
+					errorMessage = 'Value should be min ' + minLength + ' and max ' + maxLength + ' symbols';
+				} else {
+					error = false;
+					errorMessage = '';
+				}
+			}
+		} else {
 			if (value && rejectPattern) {
 				let re = new RegExp(rejectPattern);
 				if (re.test(value)) {
@@ -782,6 +784,11 @@
 				<SvgIcon {icon} size={iconSize || undefined} />
 			</div>
 		{/if}
+		{#if actionIcon && actionIconFunction}
+			<div class="bbInput_iconAction d-flex p-a {actionIconClass} transform-y--50" on:click={actionIconFunction} style="top:50%;">
+				<SvgIcon data-tip={actionIconTip} icon={actionIcon} size={iconSize || undefined} />
+			</div>
+		{/if}
 
 		{#if autoComplete.length}
 			<span
@@ -799,7 +806,7 @@
 			on:focus={highlightOnFocus || undefined}
 			on:focus={handleACStart}
 			on:blur={errorOnBlur || undefined}
-			class="form-control{componentClass != '' ? ' ' + componentClass : ''} {size}"
+			class="form-control{componentClass != '' ? ' ' + componentClass : ''} {size}  {actionIcon !== '' ? 'bbInput_withActionIcon' : ''}"
 			class:error
 			class:t-i={placeholder && !value}
 			bind:this={ref}
@@ -828,8 +835,8 @@
 			autocomplete={!nativeAutocomplete || autoComplete.length > 0 ? `off` : undefined}
 			data-formaterror={error}
 			{...$$restProps}
-            {minLength}
-            {maxLength} />
+			{minLength}
+			{maxLength} />
 	</div>
 
 	{#if errorMessage && error}
@@ -932,6 +939,17 @@
 
 	.bbInput_icon {
 		left: 10px;
+	}
+	.bbInput_iconAction {
+		right: 10px;
+		transition: 0.5s ease;
+		cursor: pointer;
+	}
+	.bbInput_iconAction:hover {
+		opacity: 0.8;
+	}
+	.bbInput_withActionIcon {
+		padding-right: 28px !important;
 	}
 
 	/* ==========================================================================

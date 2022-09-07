@@ -21,8 +21,7 @@ const ApprovalMethods = {
         modalSuccessOpen: false,
     }
 }
-
-export const ApprovalsInterface = writable(clone(ApprovalMethods));		 
+export const ApprovalsInterface = writable(clone(ApprovalMethods));
 
 export const switchCustomer = async (id) => {
 	let obj = [];

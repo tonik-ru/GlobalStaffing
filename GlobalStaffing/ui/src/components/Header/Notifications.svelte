@@ -7,11 +7,12 @@
     import ApprovalsModal from './ApprovalsModal.svelte';
 	// import { approvals } from '../../services/utilities/stores';
     
-    let core = new Approvals();																   
+    let core = new Approvals();
+
 	let core_notify = new Notifications();
 	let notifications;
 	let actionLink;
-	let modalOpen = false;
+    let modalOpen = false;
 
 	let isMounted = false;
 	onMount(async () => {
@@ -72,7 +73,7 @@
 	</div>
 {/if}
 {#if $ApprovalsInterface.states.modalOpen}
-	<ApprovalsModal />
+<ApprovalsModal open={$ApprovalsInterface.states.modalOpen} />
 {/if}
 <style>
 	:global(body > form > .topNotice) {

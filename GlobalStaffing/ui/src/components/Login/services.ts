@@ -527,10 +527,10 @@ export class Login {
 			this.passObj['lauc'] = this.lauc ? this.lauc : storage.getCookie('lauc');
 		}
 
-		if ((_LoginInterface.objects.error && _LoginInterface.objects.error.captcha) || _account.captchaNeeded) {
+       	// if ((_LoginInterface.objects.error && _LoginInterface.objects.error.captcha) || _account.captchaNeeded) {
 			const captcha = await runCaptcha();
 			this.passObj['captcha'] = captcha;
-		}
+		// }
 
 		_LoginInterface.ui.pause2FACountDown = false;
 

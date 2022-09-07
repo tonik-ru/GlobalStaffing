@@ -21,4 +21,7 @@
     Public Property emailResult As Boolean
     Public Property questionResult As Boolean
     Public Property passResult As Boolean
+
+    Public Property attempts As Integer
+
 End Class

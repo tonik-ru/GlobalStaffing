@@ -419,6 +419,13 @@
     <Content Include="src\css\webapp.css" />
     <Content Include="src\css\webapp_low.css" />
     <Content Include="src\global.css" />
+    <Content Include="src\pages\accounts\addresses.svelte" />
+    <Content Include="src\pages\accounts\apps.svelte" />
+    <Content Include="src\pages\accounts\banks.svelte" />
+    <Content Include="src\pages\accounts\cards.svelte" />
+    <Content Include="src\pages\accounts\index.svelte" />
+    <Content Include="src\pages\accounts\wallets.svelte" />
+    <Content Include="src\pages\accounts\_module.svelte" />
     <Content Include="src\pages\activity.svelte" />
     <Content Include="src\pages\helpdesk.svelte" />
     <Content Include="src\pages\index.svelte" />
@@ -675,6 +682,7 @@
     <Folder Include="src\content\giftcards" />
     <Folder Include="src\css\" />
     <Folder Include="src\pages" />
+    <Folder Include="src\pages\accounts\" />
     <Folder Include="src\pages\login\" />
     <Folder Include="src\pages\register\" />
     <Folder Include="src\pages\settings\" />

@@ -2121,7 +2121,7 @@ Public Class restUsers
                 If output.pinResult AndAlso output.twoFAResult AndAlso output.passResult AndAlso output.emailResult AndAlso output.smsResult AndAlso output.questionResult Then
                     output.success = True
                 End If
-
+                output.attempts = SessionBasket.CurrentVisitor.LoginAttempts
                 If output.success Then
                     If output.eventID > 0 Then
                         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
