@@ -793,15 +793,15 @@ export class Accounts {
         // https://www.globaltest.com/api/Site/accountsExport
     }
 
-    appsAddPopup = async() => {
-        await this.getProxies();
-        updateStore.store = AccountsInterface;
-        updateStore.object = "states";
-        updateStore.key = "appAdd";
-        updateStore.value = true;
-        updateStore.update();
+    // appsAddPopup = async() => {
+    //     await this.getProxies();
+    //     updateStore.store = AccountsInterface;
+    //     updateStore.object = "states";
+    //     updateStore.key = "appAdd";
+    //     updateStore.value = true;
+    //     updateStore.update();
        
-    }
+    // }
 
     // https://www.globaltest.com/api/Site/saveApp
 }

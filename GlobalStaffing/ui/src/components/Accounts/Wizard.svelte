@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onDestroy } from 'svelte';
+	import { onDestroy, createEventDispatcher, onMount } from 'svelte';
 	import { SvgIcon, Modal, ToggleButton, Input, Dropdown, SectionReveal, ToggleSwitch, Tip, Button, ModalHandler } from '../../services/elements';
 	import { accountInformation, publicTokens } from '../../services/utilities/stores';
 	import { Accounts, AccountsInterface } from './services';
@@ -9,6 +9,12 @@
 
 	export let open = false;
 	export const data: any = {};
+	export let reinitAccountsOnDestroy = true;
+	export let startingType = 1;
+	export let onMountURLParameter = {w:"wallet"}
+	export let onDestroyURLParameter = {w:null}
+
+	const dispatch = createEventDispatcher();
 
 	const accounts = new Accounts();
 
@@ -22,288 +28,299 @@
 		}
 	}
 
+	let isMounted = false;
+	onMount(async()=> {
+		$AccountsInterface.account.type = startingType;
+		isMounted = true;
+	});
+
 	onDestroy(async () => {
+		dispatch("close");
 		accounts.resetWizard();
-		const globalAccounts = new GlobalAccounts();
-		await getAccounts(true, true);
+		if (reinitAccountsOnDestroy) {
+			const globalAccounts = new GlobalAccounts();
+			await getAccounts(true, true);
+		}
 	});
 </script>
 
-<svelte:component
-	this={Modal}
-	bind:open
-	title=""
-	width="600"
-	kind="crystal"
-	actionText="Complete"
-	centerAlign={false}
-	validate="nw_wiz"
-	hideSubTitle={!$device.desktop}
-	forceCloseOtherModals
-	onMountURLParameter={{w:"wallet"}}
-	onDestroyURLParameter={{w:null}}
-	on:submit={() => accounts.create()}
-	on:open={() => accounts.init()}>
-	<div slot="subtitle" class="mt-2 d-flex w100 flex-column">
-		<div class="d-flex i-vc justify-content-center gap-1">
-			<div class="d-flex i-vc justify-content-center gap-3">
-				<SvgIcon icon="/nopack/bill-animated" size={80} />
-				<div>
-					<h5>{$AccountsInterface.ui.wizardTitle}</h5>
+{#if isMounted}
+	<svelte:component
+		this={Modal}
+		bind:open
+		title=""
+		width="600"
+		kind="crystal"
+		actionText="Complete"
+		centerAlign={false}
+		validate="nw_wiz"
+		hideSubTitle={!$device.desktop}
+		forceCloseOtherModals
+		onMountURLParameter={onMountURLParameter}
+		onDestroyURLParameter={onDestroyURLParameter}
+		on:submit={() => accounts.create()}
+		on:open={() => accounts.init()}>
+		<div slot="subtitle" class="mt-2 d-flex w100 flex-column">
+			<div class="d-flex i-vc justify-content-center gap-1">
+				<div class="d-flex i-vc justify-content-center gap-3">
+					<SvgIcon icon="/nopack/bill-animated" size={80} />
+					<div>
+						<h5>{$AccountsInterface.ui.wizardTitle}</h5>
+					</div>
 				</div>
 			</div>
 		</div>
-	</div>
 
-	<div id="nw_wiz" class="row g-3">
-		<div class="col-12">
-			<ToggleButton
-				nav
-				iconPosition="left"
-				iconSize={18}
-				spread
-				hideIcons={$device.mobile}
-				bind:selectedValue={$AccountsInterface.account.type}
-				className="w100"
-				on:select={() => {
-					accounts.resetWizard(1);
-					accounts.handleType(true);
-				}}
-				items={[
-					{ text: 'Wallet', value: 1, icon: 'app/wallet2' },
-					{ text: 'API Connector', value: 5, icon: 'plug' },
-					{ text: 'Bank Connector', value: 4, icon: 'bank' },
-				]} />
-		</div>
-
-		<!-- <Button text="test" onClick={() => accounts.test()} /> -->
-
-		<!--$$$$$$$ WALLET ACCOUNT $$$$$$$-->
-		{#if $AccountsInterface.account.type == 1}
+		<div id="nw_wiz" class="row g-3">
 			<div class="col-12">
 				<ToggleButton
-					bind:selectedValue={$AccountsInterface.ui.createType}
-					className="mt-3"
-					preselectItem
+					nav
+					iconPosition="left"
+					iconSize={18}
+					spread
+					hideIcons={$device.mobile}
+					bind:selectedValue={$AccountsInterface.account.type}
+					className="w100"
 					on:select={() => {
+						accounts.resetWizard(1);
 						accounts.handleType(true);
-						revealAdvanced = false;
 					}}
 					items={[
-						{ text: 'Create Wallet', value: 1 },
-						{ text: 'Monitor Wallet', value: 3 },
-						{ text: 'Import Wallet', value: 2, disabled: true },
+						{ text: 'Wallet', value: 1, icon: 'app/wallet2' },
+						{ text: 'API Connector', value: 5, icon: 'plug' },
+						{ text: 'Bank Connector', value: 4, icon: 'bank' },
 					]} />
 			</div>
 
-			<!-- IMPORT WALLET -->
-			{#if $AccountsInterface.ui.createType == 2}
-				<div class="col-12">
-					<Input label="Private Key" required placeholder="Private Key" bind:value={$AccountsInterface.account.secretKey} />
-				</div>
-			{/if}
+			<!-- <Button text="test" onClick={() => accounts.test()} /> -->
 
-			<!-- MONITOR WALLET -->
-			{#if $AccountsInterface.ui.createType == 3}
+			<!--$$$$$$$ WALLET ACCOUNT $$$$$$$-->
+			{#if $AccountsInterface.account.type == 1}
 				<div class="col-12">
-					<Input required label="Wallet Address *" placeholder="Wallet Address" bind:value={$AccountsInterface.account.bankID} />
-				</div>
-			{/if}
-
-			<!-- ONLY IF NEW WALLET -->
-			{#if $AccountsInterface.ui.createType == 1}
-				<!-- <div class="col-12">
 					<ToggleButton
-						label="Wallet Type"
-						bind:selectedValue={$AccountsInterface.ui.newMultiCoinWallet}
-						className="mt-1"
+						bind:selectedValue={$AccountsInterface.ui.createType}
+						className="mt-3"
 						preselectItem
-						items={[
-							{ text: 'Single Coin', value: false },
-							{ text: 'Multi Coin', value: true },
-						]} />
-				</div> -->
-				<div class="col-12">
-					<ToggleButton
-						label="Coins *"
-						multiple
-						coins
-						required
-						preselectItem={false}
-						items={$publicTokens}
-						itemsConstructor="text:coinCode,value:coinCode,value2:network,sub:network"
-						bind:selectedValueArray={$AccountsInterface.account.coins}
 						on:select={() => {
-							accounts.handleType();
-						}} />
+							accounts.handleType(true);
+							revealAdvanced = false;
+						}}
+						items={[
+							{ text: 'Create Wallet', value: 1 },
+							{ text: 'Monitor Wallet', value: 3 },
+							{ text: 'Import Wallet', value: 2, disabled: true },
+						]} />
 				</div>
-				{#if $AccountsInterface.account.coins.length > 1}
-					<div class="col-12 mt-0">
-						<span class="db fs80 t-i mt-2">Multi-coin wallet will be created.</span>
+
+				<!-- IMPORT WALLET -->
+				{#if $AccountsInterface.ui.createType == 2}
+					<div class="col-12">
+						<Input label="Private Key" required placeholder="Private Key" bind:value={$AccountsInterface.account.secretKey} />
 					</div>
 				{/if}
-			{:else if $AccountsInterface.ui.createType == 3}
-				<div class="col-12">
-					<ToggleButton
-						label="Coin *"
-						coins
-						required
-						items={$publicTokens}
-						itemsConstructor="text:coinCode,value:coinCode,value2:network,sub:network"
-						valueToArray
-						bind:selectedValueArray={$AccountsInterface.account.coins} />
-				</div>
-				<!-- {#if $AccountsInterface.objects.monitorWallet.coinCode && $AccountsInterface.objects.monitorWallet.availableNetworks.length}
+
+				<!-- MONITOR WALLET -->
+				{#if $AccountsInterface.ui.createType == 3}
+					<div class="col-12">
+						<Input required label="Wallet Address *" placeholder="Wallet Address" bind:value={$AccountsInterface.account.bankID} />
+					</div>
+				{/if}
+
+				<!-- ONLY IF NEW WALLET -->
+				{#if $AccountsInterface.ui.createType == 1}
+					<!-- <div class="col-12">
+						<ToggleButton
+							label="Wallet Type"
+							bind:selectedValue={$AccountsInterface.ui.newMultiCoinWallet}
+							className="mt-1"
+							preselectItem
+							items={[
+								{ text: 'Single Coin', value: false },
+								{ text: 'Multi Coin', value: true },
+							]} />
+					</div> -->
 					<div class="col-12">
 						<ToggleButton
-							label="Network"
+							label="Coins *"
+							multiple
+							coins
 							required
-							preserveSelectedValue
-							items={$AccountsInterface.objects.monitorWallet.availableNetworks}
-							itemsConstructor="text:network,value:network"
-							bind:selectedValue={$AccountsInterface.objects.monitorWallet.network} />
+							preselectItem={false}
+							items={$publicTokens}
+							itemsConstructor="text:coinCode,value:coinCode,value2:network,sub:network"
+							bind:selectedValueArray={$AccountsInterface.account.coins}
+							on:select={() => {
+								accounts.handleType();
+							}} />
 					</div>
-				{/if} -->
-			{/if}
-
-			<div class="col-12">
-				<Input label="Wallet Name *" bind:value={$AccountsInterface.account.name} required />
-			</div>
-
-			{#if $AccountsInterface.ui.createType != 3}
-				<SectionReveal bind:reveal={revealAdvanced}>
-					<div class="row g-3">
-						{#if $AccountsInterface.ui.createType == 2}
-							<div class="col-12 mt-4">
-								<ToggleSwitch label="Replenish Gas" bind:checked={$AccountsInterface.account.autoReplenish} />
-							</div>
-							<div class="col-12">
-								<ToggleSwitch label="Proxy Wallet" bind:checked={$AccountsInterface.account.useIntermediate} />
-							</div>
-							<!-- <div class="col-12">
-            <ToggleSwitch label="Threat Monitor" className="mb-2" bind:checked={$AccountsInterface.account.threatMonitor} />
-          </div> -->
-							<div class="col-12">
-								<Dropdown
-									label="Floating Wallet"
-									items={[
-										{ text: 'Off', value: '0' },
-										{ text: 'Everyday', value: '1' },
-										{ text: 'Every 3 days', value: '3' },
-										{ text: 'Every 7 days', value: '7' },
-										{ text: 'Every 30 days', value: '30' },
-										{ text: 'Every 60 days', value: '60' },
-										{ text: 'Every 90 days', value: '90' },
-									]}
-									bind:selectedValue={$AccountsInterface.account.recreateInterval} />
-							</div>
-						{/if}
-
-						{#if $AccountsInterface.ui.createType == 1}
-							<div class="col-12">
-								<Dropdown
-									label="Auto-Transfer To"
-									forceDefault={[{ name: 'Off', GroupID: 0 }]}
-									items={$AccountsInterface.objects.forwardToWallets}
-									itemsConstructor="text:name,value:GroupID"
-									bind:selectedValue={$AccountsInterface.account.forwardToGroupID} />
-							</div>
-						{/if}
-
-						{#if $accountInformation.reserveID != 2 && $AccountsInterface.ui.createType == 1}
-							<div class="col-12 mt-3">
-								<ToggleSwitch label="Enable BB Wallet" bind:checked={isBBWallet} disabled={$AccountsInterface.account.coins.length > 1} />
-								<span class="fs70 text-muted db mt-1">BB Wallet is faster and has lower transaction fees.<br />Disabling will create a non-BB wallet on coin's original network.</span>
-							</div>
-						{/if}
-					</div>
-				</SectionReveal>
-			{/if}
-		{/if}
-
-		<!--$$$$$$$ API CONNECTOR ACCOUNT $$$$$$$-->
-		{#if $AccountsInterface.account.type == 5}
-			<div class="col-12">
-				<ToggleButton
-					bind:selectedValue={$AccountsInterface.account.exchangeID}
-					className="mt-3"
-					on:select={() => {
-						accounts.handleType(true);
-						revealAdvanced = false;
-					}}
-					items={$AccountsInterface.ui.apiConnectors} />
-			</div>
-
-			{#if $AccountsInterface.account.exchangeID}
-				{#if $AccountsInterface.objects.proxyList.length > 0}
-					<div class="col-12">
-						<Dropdown
-							label="Proxy"
-							items={$AccountsInterface.objects.proxyList}
-							forceDefault={[{ name: 'Default', id: 0 }]}
-							itemsConstructor="text:name,value:id"
-							bind:selectedValue={$AccountsInterface.account.proxyID}
-							on:select={() => accounts.extractProxyName($AccountsInterface.account.proxyID, $AccountsInterface.objects.proxyList)} />
-					</div>
-				{/if}
-
-				<div class="col-12">
-					<Input label="API Key" required bind:value={$AccountsInterface.account.apiKey} onInput={() => accounts.handleAPIInput()} />
-				</div>
-
-				<div class="col-12">
-					<Input label="Secret Key:" bind:value={$AccountsInterface.account.secretKey} onInput={() => accounts.handleAPIInput()} required />
-				</div>
-
-				{#if $AccountsInterface.objects.bankAccounts.length > 0}
-					<div class="col-12">
-						<Dropdown label="Bank Account" items={$AccountsInterface.objects.bankAccounts} itemsConstructor="text:Value,value:ID" bind:selectedValue={$AccountsInterface.account.bankID} />
-					</div>
-				{/if}
-
-				<div class="col-12">
-					<Input label="Connector Name" bind:value={$AccountsInterface.account.name} required />
-				</div>
-
-				<SectionReveal bind:reveal={revealAdvanced}>
-					<div class="row g-3">
-						{#if $accountInformation.isSuperUser}
-							<div class="col-12">
-								<Dropdown label="Coin Exchange" items={$AccountsInterface.objects.coinExchanges} bind:selectedValue={$AccountsInterface.account.lockedType} />
-							</div>
-						{/if}
-						<div class="col-12">
-							<Input label="Tag" bind:value={$AccountsInterface.account.tag} />
+					{#if $AccountsInterface.account.coins.length > 1}
+						<div class="col-12 mt-0">
+							<span class="db fs80 t-i mt-2">Multi-coin wallet will be created.</span>
 						</div>
+					{/if}
+				{:else if $AccountsInterface.ui.createType == 3}
+					<div class="col-12">
+						<ToggleButton
+							label="Coin *"
+							coins
+							required
+							items={$publicTokens}
+							itemsConstructor="text:coinCode,value:coinCode,value2:network,sub:network"
+							valueToArray
+							bind:selectedValueArray={$AccountsInterface.account.coins} />
 					</div>
-				</SectionReveal>
-			{/if}
-		{/if}
+					<!-- {#if $AccountsInterface.objects.monitorWallet.coinCode && $AccountsInterface.objects.monitorWallet.availableNetworks.length}
+						<div class="col-12">
+							<ToggleButton
+								label="Network"
+								required
+								preserveSelectedValue
+								items={$AccountsInterface.objects.monitorWallet.availableNetworks}
+								itemsConstructor="text:network,value:network"
+								bind:selectedValue={$AccountsInterface.objects.monitorWallet.network} />
+						</div>
+					{/if} -->
+				{/if}
 
-		<!--$$$$$$$ BANK CONNECTOR $$$$$$$-->
-		{#if $AccountsInterface.account.type == 4}
-			{#if !$AccountsInterface.objects.plaid.plaidLoaded}
 				<div class="col-12">
-					<ActivityLoader height="160" />
+					<Input label="Wallet Name *" bind:value={$AccountsInterface.account.name} required />
 				</div>
-			{:else if $AccountsInterface.objects.plaid.plaidError}
+
+				{#if $AccountsInterface.ui.createType != 3}
+					<SectionReveal bind:reveal={revealAdvanced}>
+						<div class="row g-3">
+							{#if $AccountsInterface.ui.createType == 2}
+								<div class="col-12 mt-4">
+									<ToggleSwitch label="Replenish Gas" bind:checked={$AccountsInterface.account.autoReplenish} />
+								</div>
+								<div class="col-12">
+									<ToggleSwitch label="Proxy Wallet" bind:checked={$AccountsInterface.account.useIntermediate} />
+								</div>
+								<!-- <div class="col-12">
+				<ToggleSwitch label="Threat Monitor" className="mb-2" bind:checked={$AccountsInterface.account.threatMonitor} />
+			</div> -->
+								<div class="col-12">
+									<Dropdown
+										label="Floating Wallet"
+										items={[
+											{ text: 'Off', value: '0' },
+											{ text: 'Everyday', value: '1' },
+											{ text: 'Every 3 days', value: '3' },
+											{ text: 'Every 7 days', value: '7' },
+											{ text: 'Every 30 days', value: '30' },
+											{ text: 'Every 60 days', value: '60' },
+											{ text: 'Every 90 days', value: '90' },
+										]}
+										bind:selectedValue={$AccountsInterface.account.recreateInterval} />
+								</div>
+							{/if}
+
+							{#if $AccountsInterface.ui.createType == 1}
+								<div class="col-12">
+									<Dropdown
+										label="Auto-Transfer To"
+										forceDefault={[{ name: 'Off', GroupID: 0 }]}
+										items={$AccountsInterface.objects.forwardToWallets}
+										itemsConstructor="text:name,value:GroupID"
+										bind:selectedValue={$AccountsInterface.account.forwardToGroupID} />
+								</div>
+							{/if}
+
+							{#if $accountInformation.reserveID != 2 && $AccountsInterface.ui.createType == 1}
+								<div class="col-12 mt-3">
+									<ToggleSwitch label="Enable BB Wallet" bind:checked={isBBWallet} disabled={$AccountsInterface.account.coins.length > 1} />
+									<span class="fs70 text-muted db mt-1">BB Wallet is faster and has lower transaction fees.<br />Disabling will create a non-BB wallet on coin's original network.</span>
+								</div>
+							{/if}
+						</div>
+					</SectionReveal>
+				{/if}
+			{/if}
+
+			<!--$$$$$$$ API CONNECTOR ACCOUNT $$$$$$$-->
+			{#if $AccountsInterface.account.type == 5}
 				<div class="col-12">
-					<h6 class="mt-3">Plaid Error</h6>
-					<p>{$AccountsInterface.objects.plaid.plaidError}</p>
-					<Button kind="default" size="sm" text="Reload Plaid" onClick={() => accounts.loadPlaid()} />
+					<ToggleButton
+						bind:selectedValue={$AccountsInterface.account.exchangeID}
+						className="mt-3"
+						on:select={() => {
+							accounts.handleType(true);
+							revealAdvanced = false;
+						}}
+						items={$AccountsInterface.ui.apiConnectors} />
 				</div>
-			{:else if $AccountsInterface.objects.plaid.plaidMeta && !$AccountsInterface.objects.plaid.plaidError}
+
+				{#if $AccountsInterface.account.exchangeID}
+					{#if $AccountsInterface.objects.proxyList.length > 0}
+						<div class="col-12">
+							<Dropdown
+								label="Proxy"
+								items={$AccountsInterface.objects.proxyList}
+								forceDefault={[{ name: 'Default', id: 0 }]}
+								itemsConstructor="text:name,value:id"
+								bind:selectedValue={$AccountsInterface.account.proxyID}
+								on:select={() => accounts.extractProxyName($AccountsInterface.account.proxyID, $AccountsInterface.objects.proxyList)} />
+						</div>
+					{/if}
+
+					<div class="col-12">
+						<Input label="API Key" required bind:value={$AccountsInterface.account.apiKey} onInput={() => accounts.handleAPIInput()} />
+					</div>
+
+					<div class="col-12">
+						<Input label="Secret Key:" bind:value={$AccountsInterface.account.secretKey} onInput={() => accounts.handleAPIInput()} required />
+					</div>
+
+					{#if $AccountsInterface.objects.bankAccounts.length > 0}
+						<div class="col-12">
+							<Dropdown label="Bank Account" items={$AccountsInterface.objects.bankAccounts} itemsConstructor="text:Value,value:ID" bind:selectedValue={$AccountsInterface.account.bankID} />
+						</div>
+					{/if}
+
+					<div class="col-12">
+						<Input label="Connector Name" bind:value={$AccountsInterface.account.name} required />
+					</div>
+
+					<SectionReveal bind:reveal={revealAdvanced}>
+						<div class="row g-3">
+							{#if $accountInformation.isSuperUser}
+								<div class="col-12">
+									<Dropdown label="Coin Exchange" items={$AccountsInterface.objects.coinExchanges} bind:selectedValue={$AccountsInterface.account.lockedType} />
+								</div>
+							{/if}
+							<div class="col-12">
+								<Input label="Tag" bind:value={$AccountsInterface.account.tag} />
+							</div>
+						</div>
+					</SectionReveal>
+				{/if}
+			{/if}
+
+			<!--$$$$$$$ BANK CONNECTOR $$$$$$$-->
+			{#if $AccountsInterface.account.type == 4}
+				{#if !$AccountsInterface.objects.plaid.plaidLoaded}
+					<div class="col-12">
+						<ActivityLoader height="160" />
+					</div>
+				{:else if $AccountsInterface.objects.plaid.plaidError}
+					<div class="col-12">
+						<h6 class="mt-3">Plaid Error</h6>
+						<p>{$AccountsInterface.objects.plaid.plaidError}</p>
+						<Button kind="default" size="sm" text="Reload Plaid" onClick={() => accounts.loadPlaid()} />
+					</div>
+				{:else if $AccountsInterface.objects.plaid.plaidMeta && !$AccountsInterface.objects.plaid.plaidError}
+					<div class="col-12">
+						<h6 class="mt-3">Plaid Linked Successfully</h6>
+						<p class="mb-0">Plaid link to your bank account has been created. Assign a name and click on complete button to save your connector.</p>
+					</div>
+				{/if}
 				<div class="col-12">
-					<h6 class="mt-3">Plaid Linked Successfully</h6>
-					<p class="mb-0">Plaid link to your bank account has been created. Assign a name and click on complete button to save your connector.</p>
+					<Input label="Bank Connector Name" bind:value={$AccountsInterface.account.name} required />
 				</div>
 			{/if}
-			<div class="col-12">
-				<Input label="Bank Connector Name" bind:value={$AccountsInterface.account.name} required />
-			</div>
-		{/if}
-	</div>
-</svelte:component>
+		</div>
+	</svelte:component>
+{/if}
 
 {#if $AccountsInterface.objects.modal.open}
 	<ModalHandler

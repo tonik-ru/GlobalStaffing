@@ -70,7 +70,7 @@
 	let _activeInternal = "";
 	
 	const handleRoute = async () => {
-		let fragments = $activeRoute.url.split("/");
+		let fragments:any = $activeRoute.url.split("?")[0].split("/");
 		if (tabs.length) {
 			let matchingTab:any = tabs.filter(i=> fragments.includes(typeof i.name == "string" ? i.name.toLowerCase().replace(/[^0-9a-z]/gi, '') : "_____") || fragments.includes(typeof i.path == "string" ? i.path.toLowerCase().replace(/[^0-9a-z]/gi, '') : "_____") )
 			matchingTab = matchingTab[matchingTab.length-1]
@@ -80,10 +80,15 @@
 				} else {
 					_activeInternal = matchingTab.name;
 				}
+				if (matchingTab.pageTitle) {
+					title = matchingTab.pageTitle
+				} else if (matchingTab.title) {
+					title = matchingTab.title
+				}
 			}
-			}
+		}
 	}
-	$: if ($activeRoute) {
+	$: if ($activeRoute && isMounted) {
 		handleRoute();
 	}
 
@@ -138,25 +143,24 @@
 	let isMounted = false;
 	onMount(async () => {
 		if (preselect && !activeComponent) {
-			let tabsWithComponents = tabs.filter((i) => i.name);
-			if (tabsWithComponents.length && tabsWithComponents[0].name) {
+			let tabsWithComponents = tabs.filter((i) => i.name || i.path);
+			if (tabsWithComponents.length && (tabsWithComponents[0].name || tabsWithComponents[0].path)) {
 				activeComponent = tabsWithComponents[0].name;
 				_activeInternal = activeComponent;
 				if (tabsWithComponents[0].path) {
 					activePath = tabsWithComponents[0].path;
 					_activeInternal = activePath;
 				}
-				
 			}
 		} else if (activeComponent) {
 			_activeInternal = activeComponent;
 		}
-		
+		await handleRoute();
 		isMounted = true;
+
 		if (preselect) {
 			navBGSet(activePath ? activePath : activeComponent);
 		}
-		await handleRoute();
 	});
 
 	onDestroy(() => {

@@ -3,87 +3,100 @@
 	import _ from '../../services/utilities/languages';
 	import { Button, Tabs, Modal, ToggleButton, Dropdown, Input, SectionReveal, SvgIcon } from './../../services/elements';
 	import PageTitle from '../../components/PageTitle.svelte';
-	// import WalletsTab from '../../components/Accounts/Tabs/WalletsTab.svelte';
-	// import AddressesTab from '../../components/Accounts/Tabs/AddressesTab.svelte';
-	// import AppsTab from '../../components/Accounts/Tabs/AppsTab.svelte';
-	// import CardsTab from '../../components/Accounts/Tabs/CardsTab.svelte';
-	// import BanksTab from '../../components/Accounts/Tabs/BanksTab.svelte';
 	import { AccountsInterface, Accounts } from '../../components/Accounts/services';
 	import { accountInformation, publicTokens } from '../../services/utilities/stores';
 	import { device } from '../../services/utilities/general';
     import { url,goto, isActive, meta, activeRoute  } from '@roxi/routify';
 	import { onMount, onDestroy } from 'svelte';
+	import Wizard from '../../components/Accounts/Wizard.svelte';
+
     export let context
     const {node} = context
-	// let activeComponent = 'Wallets';
-    console.log($activeRoute)
-    let activeComponent = 'Wallets';  // $activeRoute.fragments.pop().node.name
+
+	let pageTitle = ""
     let activePath;
+	let openWizard = false;
+	let startingType = 1;
+
     const handleTabNav = () => {
         $goto(activePath)
     }
 
+	let isMounted = false;
 	onMount(async () => {
-		// console.log($activeRoute)
-		activeComponent = $activeRoute.fragments.pop().node.name;
+		activePath = $activeRoute.leaf.node.name;
+		isMounted = true;
 	});
 
 	let title = 'Manage Wallets';
 	let revealAdvancedApps = false;
 
-	let success = false;
-	let text = '';
-
 	const core = new Accounts();
 
-	const handleClose = async (e = true) => {
-		text = '';
-		success = false;
-		// await core.close();
-		await core.resetWizard();
-		// if (e == true) {
+	const handleStartWizard = type => {
+		startingType = type;
+		openWizard = true;
+	}
+
+	const handleClose = async () => {
 		await core.getApps();
-		// }
 	};
 
-	const saveApp = async () => {
-		$AccountsInterface.account.type = 5;
-		// await core.create();
-		let result = await core.saveApp($AccountsInterface.account);
-		if (result) {
-			success = true;
-			text = '';
-		}
-	};
+	// const saveApp = async () => {
+	// 	$AccountsInterface.account.type = 5;
+	// 	// await core.create();
+	// 	let result = await core.saveApp($AccountsInterface.account);
+	// 	if (result) {
+	// 		success = true;
+	// 		text = '';
+	// 	}
+	// };
 </script>
-<PageTitle type={'all'} title={'Manage ' + activeComponent}>
-	<svelte:fragment slot="button">
-		{#if activeComponent == 'Apps'}
-			<Button text="Add App" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={() => core.appsAddPopup()} />
-		{:else if activeComponent == 'Debit Cards'}
-			<!-- <Button text="Link New Debit Card" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={() => console.log('ee')} /> -->
-		{:else if activeComponent == 'Banks'}
-			<Button text="Add Bank" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={() => console.log('ee')} />
-		{/if}
-	</svelte:fragment>
-	<svelte:fragment slot="tabs">
-		<Tabs
-			full={false}
-			tabs={[
-				{ title: 'Wallets', path:"./wallets", name: 'Wallets' },
-				{ title: 'Wallet Addresses', path: "./addresses", name: 'Wallet Addresses' },
-				{ title: 'Apps', name: 'Apps', path: "./apps" },
-				{ title: 'Debit Cards', name: 'Debit Cards', path: "./cards" },
-				{ title: 'Banks', name: 'Banks', path: "./banks" },
-			]}
-			bind:activeComponent
-            bind:activePath
-            on:select={handleTabNav} />
-	</svelte:fragment>
-</PageTitle>
 
-<slot/>
-{#if success}
+{#if isMounted}
+	<PageTitle type={'all'} title={'Manage ' + pageTitle}>
+		<svelte:fragment slot="button">
+			{#if pageTitle == 'Wallets' || pageTitle == "Wallet Addresses"}
+				<Button text="Add Wallet" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={() => handleStartWizard(1)} />
+			{:else if pageTitle == 'Apps'}
+				<Button text="Add App" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={() => handleStartWizard(5)} />
+			{:else if pageTitle == 'Debit Cards'}
+				<!-- <Button text="Link New Debit Card" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={() => console.log('ee')} /> -->
+			{:else if pageTitle == 'Banks'}
+				<Button text="Add Bank" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={() => handleStartWizard(4)} />
+			{/if}
+		</svelte:fragment>
+		<svelte:fragment slot="tabs">
+			<Tabs
+				full={false}
+				preselect
+				tabs={[
+					{ title: 'Wallets', path:"./wallets", pageTitle: 'Wallets' },
+					{ title: 'Wallet Addresses', path: "./addresses", pageTitle: 'Wallet Addresses' },
+					{ title: 'Apps', pageTitle: 'Apps', path: "./apps" },
+					{ title: 'Debit Cards', pageTitle: 'Debit Cards', path: "./cards" },
+					{ title: 'Banks', pageTitle: 'Banks', path: "./banks" },
+				]}
+				bind:title={pageTitle}
+				bind:activePath
+				on:select={handleTabNav} />
+		</svelte:fragment>
+	</PageTitle>
+
+	<slot/>
+{/if}
+
+{#if openWizard}
+	<Wizard
+		reinitAccountsOnDestroy={false}
+		onMountURLParameter={null}
+		onDestroyURLParameter={null}
+		bind:open={openWizard}
+		on:close={handleClose}
+		bind:startingType={startingType} />
+{/if}
+
+<!-- {#if success}
 	<Modal
 		open={success}
 		kind={success ? 'success' : 'error'}
@@ -91,9 +104,9 @@
 		on:close={() => {
 			success ? handleClose(true) : null;
 		}} />
-{/if}
+{/if} -->
 
-{#if $AccountsInterface.states.appAdd}
+<!-- {#if $AccountsInterface.states.appAdd}
 <Modal
 	title="New"
 	kind="crystal"
@@ -189,4 +202,4 @@
 		{/if}
 	</div>
 </Modal>
-{/if}
+{/if} -->
