@@ -801,12 +801,13 @@ Public Class ReservePoolMgr
     Public Shared Async Function RefreshWalletBalance(w As ReserveWallet, coin As CryptoCoin) As Task
         If coin Is Nothing Then Return
 
+        Dim blockNumber = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(coin).ConfigureAwait(False)
         Dim newBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(w.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
 
-        Await SaveWalletBalance(w, newBalance)
+        Await SaveWalletBalance(w, newBalance, blockNumber)
     End Function
 
-    Public Shared Async Function SaveWalletBalance(w As ReserveWallet, newBalance As Decimal) As Task
+    Public Shared Async Function SaveWalletBalance(w As ReserveWallet, newBalance As Decimal, Optional balanceBlock As ULong = 0) As Task
         If newBalance <> w.WalletBalance Then
             Await ReservePoolMgr.SetWalletBalanceV2(w, newBalance).ConfigureAwait(False)
         End If
@@ -814,6 +815,7 @@ Public Class ReservePoolMgr
         Dim pl = ParametersList.Create("id", w.ID) _
                 .Add("balance", w.WalletBalance) _
                 .Add("balanceLastcheck", DateTime.Now)
+        If balanceBlock > 0 Then pl.Add("balanceBlock", CLng(balanceBlock))
 
         Await DB.ExecuteNonQueryAsync(CN, "spSaveCustomerReserveWallet", pl.ToArray()).ConfigureAwait(False)
     End Function

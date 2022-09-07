@@ -23,6 +23,7 @@ Public Class ReserveWallet
         If R.Table.Columns.Contains("WalletData") Then
             WalletData = Common.ConvertString(R("WalletData"))
         End If
+        BalanceBlock = Common.ConvertULong(R("balanceBlock"))
     End Sub
 
     Public Property ID As Integer
@@ -40,6 +41,7 @@ Public Class ReserveWallet
     Property ReplenishProfileID As Integer
     Public Property PendingIncome As Decimal
     Public Property WalletData As String
+    Public Property BalanceBlock As ULong
 
     Public ReadOnly Property Balance As Decimal
         Get

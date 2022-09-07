@@ -31,6 +31,7 @@ Public Class ReserveHandler
     Private etherTokenService As EtherTokenService = ServiceFactory.GetEtherTokenService()
     Private walletBlocks As List(Of WalletBlockInfo)
     Private allNewTxs As List(Of TransferEvent) = New List(Of TransferEvent)()
+    Private pendingRefreshWalletsByNetwork As New Dictionary(Of String, List(Of CustomerReserveWalletPendingRefresh))
 
     Protected Overrides Async Function RunAsync() As Task
 
@@ -710,14 +711,14 @@ Public Class ReserveHandler
 
     End Function
 
-    Private Async Function RefreshBalances(pool As ReservePool) As Task
-        For Each w In pool.Wallets
-            Dim coin = CoinList.FindCoin(w.coinCode, w.network)
-            If coin Is Nothing Then Continue For
+    'Private Async Function RefreshBalances(pool As ReservePool) As Task
+    '    For Each w In pool.Wallets
+    '        Dim coin = CoinList.FindCoin(w.coinCode, w.network)
+    '        If coin Is Nothing Then Continue For
 
-            Await ReservePoolMgr.RefreshWalletBalance(w, coin).ConfigureAwait(False)
-        Next
-    End Function
+    '        Await ReservePoolMgr.RefreshWalletBalance(w, coin).ConfigureAwait(False)
+    '    Next
+    'End Function
 
     Private Async Function LoadAllNewIncomingTransactions(pool As ReservePool, network As String) As Task
         If network = CryptoCoin.NetworkTron Then Return
@@ -754,7 +755,8 @@ Public Class ReserveHandler
     End Function
 
     Private Async Function RefreshBalancesForCoin(pool As ReservePool, coin As CryptoCoin) As Task
-        Dim poolWallets = GetPoolWallets(pool, coin)
+        'Dim poolWallets = GetPoolWallets(pool, coin)
+        Dim poolWallets = Await GetWalletsToRefresh(pool, coin).ConfigureAwait(False)
         Dim sw = Stopwatch.StartNew()
         For Each w In poolWallets
             Dim unknownIncome = allNewTxs.Where(Function(x) String.Compare(x.To, w.address, True) = 0 AndAlso x.Coin.CoinCode = coin.CoinCode AndAlso x.Coin.Network = coin.Network) _
@@ -765,19 +767,20 @@ Public Class ReserveHandler
             Await RefreshWalletBalance(w, coin, unknownIncome).ConfigureAwait(False)
         Next
         sw.Stop()
-        Logger.Info("ReserveHandler.RefreshBalancesForCoin", $"Done for {coin} in {sw.ElapsedMilliseconds} ms")
+        Logger.Info("ReserveHandler.RefreshBalancesForCoin", $"Done {poolWallets.Count} wallets for {coin} in {sw.ElapsedMilliseconds} ms")
     End Function
 
     Public Shared Async Function RefreshWalletBalance(w As ReserveWallet, coin As CryptoCoin, unkownIncome As Decimal) As Task
         If coin Is Nothing Then Return
 
+        Dim blockNumber = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(coin).ConfigureAwait(False)
         Dim newBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(w.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
         Dim updatedBalance = Math.Max(0, newBalance - unkownIncome)
         If unkownIncome <> 0 Then
             Logger.Info("RefreshWalletBalance", $"Wallet: {w.address} {w.coinCode}@{w.network}, OldBalance: {w.Balance}, ChainBalance: {newBalance}, UnknownIncome: {unkownIncome}")
         End If
 
-        Await ReservePoolMgr.SaveWalletBalance(w, updatedBalance).ConfigureAwait(False)
+        Await ReservePoolMgr.SaveWalletBalance(w, updatedBalance, blockNumber).ConfigureAwait(False)
     End Function
 
     Public ReadOnly Property EthReplenishment As ReplenishmentConfig = New ReplenishmentConfig With {.ReplenishmentType = eReplenishmentType.Regular}
@@ -905,4 +908,23 @@ Public Class ReserveHandler
         Dim r = Await DB.ExecuteListAsync(Of KnownTxInfo)(CN, "spGetKnownTransactions", pl).ConfigureAwait(False)
         Return r
     End Function
+
+    Private Async Function GetPendingWalletsToRefresh(network As String) As Task(Of List(Of CustomerReserveWalletPendingRefresh))
+        Dim res As List(Of CustomerReserveWalletPendingRefresh) = Nothing
+        If pendingRefreshWalletsByNetwork.TryGetValue(network, res) Then
+            Return res
+        End If
+
+        Dim prws = Await DB.ExecuteListAsync(Of CustomerReserveWalletPendingRefresh)(CN, "spGetReserveWalletsAwaitingRefresh", ParametersList.Create("network", network)).ConfigureAwait(False)
+        pendingRefreshWalletsByNetwork(network) = prws
+        Return prws
+    End Function
+
+    Private Async Function GetWalletsToRefresh(pool As ReservePool, coin As CryptoCoin) As Task(Of List(Of ReserveWallet))
+        Dim prws = Await GetPendingWalletsToRefresh(coin.Network).ConfigureAwait(False)
+        Dim poolWallets = GetPoolWallets(pool, coin)
+        Dim res = poolWallets.Where(Function(x) prws.Any(Function(y) String.Compare(x.address, y.Address, True) = 0 AndAlso String.Compare(x.coinCode, y.CoinCode, True) = 0)).ToList()
+        Return res
+    End Function
+
 End Class
