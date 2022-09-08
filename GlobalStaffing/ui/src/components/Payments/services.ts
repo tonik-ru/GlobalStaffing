@@ -736,7 +736,7 @@ export class Payments {
             }
         }
 
-        if (_PaymentsInterface.ui.editProfile || _PaymentsInterface.ui.newProfile || _PaymentsInterface.ui.newRecipient || _PaymentsInterface.ui.editRecipient || _PaymentsInterface.ui.editRecipientBank) {
+        if (!_PaymentsInterface.ui.ignoreRecipient && (_PaymentsInterface.ui.editProfile || _PaymentsInterface.ui.newProfile || _PaymentsInterface.ui.newRecipient || _PaymentsInterface.ui.editRecipient || _PaymentsInterface.ui.editRecipientBank)) {
             _PaymentsInterface.ui.wizardActionText = "Save & Continue";
         } else if (wizardType == 0 && activeStep == 3) {
             _PaymentsInterface.ui.wizardActionText = "Transfer Now"
@@ -841,6 +841,7 @@ export class Payments {
     }
 
     wizardAccounts = async (source?) => {
+        
         // source 1 = FROM ACCOUNT, source 2 = TO ACCOUNT
         const _PaymentsInterface = get(PaymentsInterface);
         let _accounts = get(accountsIncludingSub);
@@ -894,7 +895,6 @@ export class Payments {
                 _PaymentsInterface.transactionInput.toCoin.network = a.coins[0] ? a.coins[0].network : "";
             }
         }
-        
         // clear to wallet if from is the same
         if (_PaymentsInterface.transactionInput.toAccountID && _PaymentsInterface.transactionInput.toAccountID == _PaymentsInterface.transactionInput.fromAccountID) {
             _PaymentsInterface.transactionInput.toAccountID = undefined;

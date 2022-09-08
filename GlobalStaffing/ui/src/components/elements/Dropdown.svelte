@@ -232,9 +232,6 @@
 	};
 
 	$: {
-		// if (items.length && items[0][itemValueKey] == 'USDC') {
-		// 	debugger;
-		// }
 		if (
 			(items && items.length == 0 && accounts && accounts.length > 0) ||
 			(items && items.length > 0 && accounts && accounts.length > 0 && (items.length != accounts.length || !arraysEqual(accounts, items)))
@@ -266,11 +263,12 @@
 		if (currentValue != undefined && selectedValue == undefined && !selectedItem) {
 			selectedValue = currentValue;
 		}
-
+		
 		/* RESET Dropdown if prevItems exists and not match new items - means dropdown data was changed */
+		/* test cases: tranfer source/destination accounts switching */
 		if (forceDefault.length == 0 && prevItems && prevItems.length > 0 && items && items.length > 0 && (prevItems.length != items.length || !arraysEqual(prevItems, items))) {
 			process = true;
-			selectedValue = '';
+			selectedValue = undefined;
 		}
 
 		// sometimes API brings object instead of array (dictionary). Convert to array in this case otherwise html render will fail
@@ -464,9 +462,9 @@
 			}
 
 			/* TIMEOUT TO PREVENT TIMING ISSUE WHEN DATA BINDED FROM A FUNCTION DEPENDED ON ANOTHER DROPDOWN SELECTED VALUE (example getting states from country dd) */
-			if (selectedValue == undefined && !selectedItem) dispatchSelect = false;
-			if (!dispatchSelect && selectedValue != undefined && (!mountRun || (mountRun && allowInitialRun))) dispatchSelect = true;
-			if (selectedValue != undefined && mountRun && !allowInitialRun) dispatchSelect = false;
+			if ((selectedValue == undefined || selectedValue === "") && !selectedItem) dispatchSelect = false;
+			if (!dispatchSelect && selectedValue != undefined && selectedValue !== "" && (!mountRun || (mountRun && allowInitialRun))) dispatchSelect = true;
+			if (selectedValue != undefined && selectedValue !== "" && mountRun && !allowInitialRun) dispatchSelect = false;
 
 			if (!allowInitialRun && !interacted) dispatchSelect = false;
 
@@ -477,7 +475,7 @@
 				dispatchTmr = setTimeout(() => {
 					// CONFIRM A SELECTION
 					dispatch('select');
-
+					
 					// reinit google places logic
 					if (addressAutocomplete.addressInputID && initPlaces) {
 						handleAutocomplete(null);
