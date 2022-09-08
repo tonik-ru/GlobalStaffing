@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Input, Button, SvgIcon, Link, Dropdown, Phone } from '../../../services/elements';
+	import { RecurringModals } from '../../modals/recurringModals';
 	import _ from '../../../services/utilities/languages';
 	import { UserSettings, SettingsInterface } from '../services';
 	import AuthCheckModal from '../../modals/AuthCheck.svelte';
@@ -8,12 +9,29 @@
 
 	const coreSettings = new UserSettings();
 	const storage = new Storage();
+	const _RecurringModals = new RecurringModals;
 </script>
 
 <div class="bg-white">
-	<h5 class="my-4">{_.GetLabel('Verification')}</h5>
-	<p>Below information will be used to verify your identity in case you need to regain access to your account.</p>
+
 	<div class="col-8 col-sm-12-mob">
+
+		<div class="mb-4 mt-4 bg-white shadow-ticket p-3 w100">
+			<h6>KYC Status</h6>
+			{#if $accountInformation.kycApproved}
+				<span class="d-flex flex-row gap-2"><SvgIcon icon="check-circle-green" /> Your KYC is approved!</span>
+			{:else if ($accountInformation.kycSubmitted && !$accountInformation.kycApproved) || (storage.getCookie('kycSubmitted') && !$accountInformation.kycApproved)}
+				<span class="d-flex flex-row gap-2"
+					><SvgIcon icon="/nopack/animated-fixed-loader" /> Your KYC verification is pending. Please check again in a few minutes or contact our support.</span>
+			{:else}
+				<span class="d-flex flex-row gap-2"><SvgIcon icon="warning-red" /> Your KYC is not yet submitted! Please submit it as soon as possible!</span>
+				<Button kind="default mt-3" text="Submit KYC" onClick={()=>location.replace('/login?getKYC')} />
+			{/if}
+		</div>
+
+		<h5 class="mt-3 mb-1">Verification Information</h5>
+		<p class="mb-4">Below information will be used to verify your identity in case you need to regain access to your account.</p>
+
 		{#if $SettingsInterface.data.loggedUser}
 			<div class="mb-3">
 				<Input type="text" label={_.GetLabel('First Name')} disabled bind:value={$SettingsInterface.data.loggedUser.firstName} />
@@ -26,7 +44,7 @@
 				<!-- Nick said there will no need to verify -->
 			</div>
 
-			<div class="mb-3 input-group">
+			<div class="mb-2 input-group">
 				<div class="p-r">
 					<Phone
 						phoneCode={$SettingsInterface.data.loggedUser.mobileCountryCode}
@@ -36,6 +54,11 @@
 						disabled />
 				</div>
 			</div>
+			<div class="mb-3">
+				<Link text="Reset Phone Number" icon="refresh" iconSize="xxxs" onClick={()=>_RecurringModals.featureNotAvailable()} />
+			</div>
+
+
 
 			<div class="mb-3">
 				<Input type="text" label="Secret Question 1:" disabled={true} placeholder="hidden" />
@@ -44,7 +67,7 @@
 			<div class="mb-3">
 				<Input type="text" label="Secret Question 2:" disabled={true} placeholder="hidden" />
 			</div>
-			<div class="mb-3">
+			<div class="mb-2">
 				<Input type="text" label="Secret Question 3:" disabled={true} placeholder="hidden" />
 			</div>
 			<div class="mb-3">
@@ -60,19 +83,7 @@
 			
 			<Button text={_.GetLabel('Save')} className="px-5 mt-3" onClick={() => coreSettings.saveEmailSecret()} />
 
-			<div class="mb-3 mt-4">
-				<h6>KYC Status</h6>
-				{#if $accountInformation.kycApproved}
-					<span class="d-flex flex-row gap-2"><SvgIcon icon="check-circle-green" /> Your KYC is approved!</span>
-				{:else if ($accountInformation.kycSubmitted && !$accountInformation.kycApproved) || (storage.getCookie('kycSubmitted') && !$accountInformation.kycApproved)}
-					<span class="d-flex flex-row gap-2"
-						><SvgIcon icon="/nopack/animated-fixed-loader" /> Your KYC verification is pending. Please check again in a few minutes or contact our support.</span>
-				{:else}
-					<span class="d-flex flex-row gap-2"><SvgIcon icon="warning-red" /> Your KYC is not yet submitted! Please submit it as soon as possible!</span>
-					<Button kind="default mt-3" text="Submit KYC" onClick={()=>location.replace('/login?getKYC')} />
-				{/if}
-			</div>
-
+		
 		{/if}
 	</div>
 </div>

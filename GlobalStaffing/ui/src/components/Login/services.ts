@@ -6,7 +6,7 @@ import { collectFingerprint } from './../../services/utilities/fingerprint';
 import fullPageLoader from '../../components/loaders/FullpageLoader';
 import clone from 'just-clone';
 import { LOCATION_ORIGIN } from '../../services/utilities/urls';
-import { getSessionSettings, saveSessionSettings } from '../../main-shared';
+import { getSessionSettings, saveSessionSettings, handleInit } from '../../main-shared';
 import { load } from 'recaptcha-v3';
 import { ModalCreate } from '../modals/modalHandler';
 import { accountInformation } from '../../services/utilities/stores';
@@ -496,7 +496,7 @@ export class Login {
 	};
 
 	userLogin = async (object?) => {
-		const _LoginInterface = get(LoginInterface);
+		let _LoginInterface = get(LoginInterface);
 		const _account = get(accountInformation);
 
 		if (object) {
@@ -620,11 +620,15 @@ export class Login {
 					storage.setCookie('lad', _LoginInterface.objects.loginObj['lad'], 30);
 				}
 				if (window.location.pathname.toLowerCase().startsWith('/login')) {
+					// fullPageLoader();
+					await handleInit();
+					_LoginInterface = clone(LoginMethods)
 					LoginInterface.update((value) => (value = _LoginInterface));
-					fullPageLoader();
-					setTimeout(() => {
-						window.location.href = _LoginInterface.objects.loginObj.waitingURL;
-					}, 200);
+					goto("/")
+					return;
+					// setTimeout(async () => {
+					// 	// window.location.href = _LoginInterface.objects.loginObj.waitingURL;
+					// }, 200);
 				}
 			}
 

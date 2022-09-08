@@ -25,10 +25,12 @@
 	/* REGISTER AND KYC CONDITIONS PASS */
 	// let getURL = '';
 
+	let isMounted = false;
 	onMount(async () => {
 		// if (window) getURL = window.location.search;
 		await loadState(state);
 		/* LOAD STATES */
+
 		if ($accountInformation.loginStatus === 200) {
 			if (state && state.params && state.params.permission === 0) {
 				core.waitingUI();
@@ -82,6 +84,8 @@
 			sessionExpired = true;
 			removeURLQuery('sessionexpired');
 		}
+
+		isMounted = true;
 	});
 
 	const expirationLogin = () => {
@@ -103,6 +107,7 @@
 </script>
 
 <!-- ##################### -->
+{#if isMounted}
 <main
 	class="d-flex justify-content-center i-vc z2 {$device.desktop ? 'p-3' : $LoginInterface.screens.login ? 'p-2' : 'p-1'} p-r flex-column {$LoginInterface.screens.register
 		? 'register'
@@ -500,6 +505,7 @@
 		<div id="altStyleBG" class="altStyle_bg z1" style="background-image:url('{src}/assets/ContentTheme/{$themeID}/altStyle-1.jpg');" />
 	</div>
 </main>
+{/if}
 
 <style>
 	main {

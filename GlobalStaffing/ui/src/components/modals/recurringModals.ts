@@ -28,4 +28,12 @@ export class RecurringModals {
         modal.create();
     }
 
+    featureNotAvailable = async () => {
+        modal.modalType = "error";
+        modal.modalOpen = true
+        modal.modalTitle = "This action is currently not available"
+        modal.modalText = "Please contact customer support for further assistance."
+        modal.create();
+    }
+
 }

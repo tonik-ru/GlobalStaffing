@@ -96,7 +96,6 @@
 			{text}
 			title=""
 			width="600"
-			allowTopClose={false}
 			kind="full"
 			closeButtonText="Close"
 			hidePrimaryButton

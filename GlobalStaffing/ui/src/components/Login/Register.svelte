@@ -48,6 +48,7 @@
 		core.registerKey = regKey
 		await core.registerWizardStep(1); //OPEN TERMS FIRST STEP
 		isMounted = true;
+
 	});
 
 
@@ -115,22 +116,24 @@
 				{_.GetLabel('New User Information')}
 			{:else if $RegisterInterface.states.activeStep == 'security'}
 				Security Questions
-			{:else if $RegisterInterface.states.activeStep == 'verification'}
+			{:else if $RegisterInterface.states.activeStep == 'verification' && !$RegisterInterface.states.regCompleted}
 				{_.GetLabel('Enter Your Verification Codes')}
 			{:else if $RegisterInterface.states.regCompleted}
 				Registration Successful
 			{/if}
 		</h5>
 
-		<StepsBar
-			className="mb-5 mt-4"
-			steps={[
-				{ step: 'user', name: _.GetLabel('User') },
-				{ step: 'security', name: _.GetLabel('Security') },
-				{ step: 'verification', name: _.GetLabel('Verification') },
-			]}
-			completed={$RegisterInterface.states.regCompleted}
-			bind:activeStep />
+		{#if !$RegisterInterface.states.regCompleted}
+			<StepsBar
+				className="mb-5 mt-4"
+				steps={[
+					{ step: 'user', name: _.GetLabel('User') },
+					{ step: 'security', name: _.GetLabel('Security') },
+					{ step: 'verification', name: _.GetLabel('Verification') },
+				]}
+				completed={$RegisterInterface.states.regCompleted}
+				bind:activeStep />
+		{/if}
 
 		<div id="registerFields" class="_register d-flex flex-column align-content-center align-items-center w100">
 			<div id="reg_1" class="w100 flex-column  {$RegisterInterface.states.activeStep == 'user' ? 'd-flex' : 'd-none'}">
