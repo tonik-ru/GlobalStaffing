@@ -92,14 +92,15 @@
 		sessionExpired = false;
 	};
 
-	const handleCancel = (state) => {
+	const handleCancel = async (state) => {
+		await core.resetLoginScreen();
 		if (state == "kyc") {
-			location.replace("/login");
+			$goto("/login");
 		} else if (state == "register") {
 			if (getParam("invite").length) {
-				location.replace(`/login?invite=${getParam("invite")}`);
+				$goto(`/login?invite=${getParam("invite")}`);
 			} else {
-				location.replace(`/login`);
+				$goto("/login");
 			}
 		}
 	}

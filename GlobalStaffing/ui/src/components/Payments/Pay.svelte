@@ -7,6 +7,7 @@
 	import Estimates from './Estimates.svelte';
 	import { NewRecipient, NewProfile } from './services';
 	import { Regex } from '../../services/utilities/regex';
+	import { goto } from '@roxi/routify';
 
 	import ToggleSwitch from '../elements/ToggleSwitch.svelte';
 	import { publicTokens, accountInformation, publicTokensConsolidated, menus } from '../../services/utilities/stores';
@@ -470,7 +471,7 @@
 						kind="default"
 						className="round btn-w2"
 						size="sm"
-						onClick={() => window.open(`/transactions?id=${$PaymentsInterface.objects.transactionConfirmationData.sourcewallet}`, '_blank')} />
+						onClick={() => $goto(`../activity?id=${$PaymentsInterface.objects.transactionConfirmationData.sourcewallet}`)} />
 					{#if $PaymentsInterface.objects.transactionConfirmationData.blockchain}
 						<Button
 							text="Blockhain Activity"

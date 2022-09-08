@@ -9,4 +9,4 @@
 {#if isRoot}
     <ModalHandler bind:open={modalOpen} uniqueID={1} />
 {/if}
-<slot/>
+<slot options={{noScroll: true}} />

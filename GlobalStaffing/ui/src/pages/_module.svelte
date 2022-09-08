@@ -18,13 +18,13 @@
         <Header/>
         <main class="{$activeRoute.leaf?.node?.meta?.wide ? "mt-0 mb-4" : "my-4"}">
             <div class="{$activeRoute.leaf?.node?.meta?.wide ? "container-fluid p-0" : "container"} mainContainer">
-                <slot />
+                <slot options={{noScroll: true}} />
             </div>
         </main>
     {:else if isPublicPage}
         <main class="{$activeRoute.leaf?.node?.meta?.wide ? "mt-0 mb-4" : "my-4"}">
             <div class="{$activeRoute.leaf?.node?.meta?.wide ? "container-fluid p-0" : "container"} mainContainer">
-                <slot />
+                <slot options={{noScroll: true}} />
             </div>
         </main>
     {/if}

@@ -25,7 +25,7 @@
 		on:select={handleTabNav} />
 
 	<div class="px-4 pb-4">
-		<slot />
+		<slot options={{noScroll: true}} />
 	</div>
 
 	<!-- {#if $SettingsInterface.states.saveSuccess}

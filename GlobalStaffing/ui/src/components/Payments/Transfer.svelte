@@ -4,6 +4,7 @@
 	import { FormatString } from '../../services/utilities/format';
 	import AmountScreen from './AmountScreen.svelte';
 	import Estimates from './Estimates.svelte';
+	import { goto } from '@roxi/routify';
 
 	const dispatch = createEventDispatcher();
 
@@ -77,7 +78,7 @@
 					kind="default"
 					className="round btn-w2"
 					size="sm"
-					onClick={() => window.open(`/transactions?id=${$PaymentsInterface.objects.transactionConfirmationData.sourcewallet}`, '_blank')} />
+					onClick={() => $goto(`../activity?id=${$PaymentsInterface.objects.transactionConfirmationData.sourcewallet}`)} />
 				{#if $PaymentsInterface.objects.transactionConfirmationData.blockchain}
 					<Button
 						text="Blockhain Activity"

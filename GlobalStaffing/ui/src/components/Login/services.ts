@@ -662,6 +662,12 @@ export class Login {
 		}
 	};
 
+	resetLoginScreen = async () => {
+		const _LoginInterface = clone(LoginMethods)
+		LoginInterface.update((value) => (value = _LoginInterface));
+		return _LoginInterface;
+	}
+
 	waitingUI = () => {
 		const _LoginInterface = get(LoginInterface);
 		loginState('waiting');

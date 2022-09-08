@@ -6,6 +6,7 @@ import { Regex } from '../../services/utilities/regex';
 import Storage from '../../services/utilities/storage';
 import { accountInformation, accounts, accountsIncludingSub, UpdateStore, MultiUpdateStore, availableAssets,  } from '../../services/utilities/stores';
 import { generatePDFfromBlob, scrollTo } from '../../services/utilities/general';
+import { goto } from '../../services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
 import { getSessionSettings } from '../../main-shared';
 import fullPageLoader from '../loaders/FullpageLoader';
@@ -709,9 +710,9 @@ export class Transactions {
         if (!data) return;
         if (data.Account) {
             if (data.Account.address) {
-                window.open(`/transactions?id=${data.Account.address}${data.ID? `&txtID=${data.ID}`:''}`,'_self');
+				goto(`/activity?id=${data.Account.address}${data.ID ? `&txtID=${data.ID}` : ''}`)
             } else {
-                window.open(`/transactions?aid=${data.Account.id}${data.ID? `&txtID=${data.ID}`:''}`,'_self');
+				goto(`/activity?aid=${data.Account.id}${data.ID ? `&txtID=${data.ID}` : ''}`);
             }
         }
     }
@@ -957,8 +958,8 @@ export const accountActivity = (object) => {
 		id = object.address;
 	}
 	if (id) {
-		location.replace(`Transactions?${t}=${id}`);
+		goto(`/activity?${t}=${id}`);
 	} else {
-		location.replace(`/Transactions`);
+		goto(`/activity`);
 	}
 };

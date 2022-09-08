@@ -40,7 +40,7 @@
 	"devDependencies": {
 		"@crownframework/svelte-error-boundary": "^1.0.3",
 		"@originjs/vite-plugin-commonjs": "^1.0.3",
-		"@roxi/routify": "^3.0.0-next.116",
+		"@roxi/routify": "^3.0.0-next.118",
 		"@sveltejs/vite-plugin-svelte": "^1.0.0-next.13",
 		"@tsconfig/svelte": "^3.0.0",
 		"autoprefixer": "^10.4.7",

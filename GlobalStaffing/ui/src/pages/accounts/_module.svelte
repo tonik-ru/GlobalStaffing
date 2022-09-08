@@ -83,7 +83,7 @@
 		</svelte:fragment>
 	</PageTitle>
 
-	<slot/>
+	<slot options={{noScroll: true}} />
 {/if}
 
 {#if openWizard}

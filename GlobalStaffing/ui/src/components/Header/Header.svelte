@@ -141,7 +141,7 @@
 					{:else}
 						<Device type="desktop">
 							<div class="flex-1 align-items-center justify-content-start d-flex">
-								<img class="bbLogo c-p" on:click={() => window.location.replace('/')} src="{src}/assets/contenttheme/{$themeID}/logo-icon.svg" alt="logo" style="margin-left:15px;" />
+								<img class="bbLogo c-p" on:click={() => $goto('./')} src="{src}/assets/contenttheme/{$themeID}/logo-icon.svg" alt="logo" style="margin-left:15px;" />
 							</div>
 						</Device>
 						<div class="container">
@@ -224,7 +224,7 @@
 									</div>
 								</Device>
 								<Device type="mobile">
-									<div class="flex-1 align-items-center justify-content-center d-flex" on:click={() => window.location.replace('/')}>
+									<div class="flex-1 align-items-center justify-content-center d-flex" on:click={() => $goto("./")}>
 										<img class="bbLogo" src="{src}/assets/contenttheme/{$themeID}/logo-icon.svg" alt="logo" />
 									</div>
 								</Device>

@@ -6,6 +6,7 @@
 	import { SvgIcon, Button, ModalHandler, Context, Input } from '../../services/elements';
 	import _ from '../../services/utilities/languages';
 	import AccountDetails from './AccountDetails.svelte';
+	import {goto} from '@roxi/routify'
 
 	export let data = undefined;
 	export let core = undefined;
@@ -81,7 +82,7 @@
 					className="ms-1 hasTitle"
 					kind="white"
 					items={[
-						{ text: _.GetLabel('Details'), onClick: () => window.open('/transactions', '_blank') },
+						{ text: _.GetLabel('Details'), onClick: () => core.goToTransactionDetail(data) },
 						data.externalPrivateInvoiceID
 							? { text: `Receipt${data.externalPrivateInvoiceDetails ? ' (simple)' : ''}`, onClick: () => core.getReceipt(data.externalPrivateInvoiceID) }
 							: null,
@@ -123,27 +124,6 @@
 		{/if}
 	</div>
 {/if}
-<!-- {#if hovered == true} -->
-<!-- <Context
-                open={false}
-                className="hasTitle text-start"
-                size="sm"
-                items={[
-                    { text: _.GetLabel('Details'), onClick: () => window.open(`/transactions?id=${data && data.Account ? data.Account.address : 'all'}`, '_blank') },
-                    { text: _.GetLabel('Edit Note'), onClick: () => core.editNote(data) },
-                    data.blockchainURL ? { text: _.GetLabel('Transaction Details'), onClick: () => window.open(data.blockchainURL, '_blank') } : null,
-                    data.externalPrivateInvoiceID && !data.lastError
-                        ? { text: _.GetLabel(`Receipt${data.externalPrivateInvoiceDetails ? ' (simple)' : ''}`), onClick: () => core.getReceipt(data.externalPrivateInvoiceID) }
-                        : null,
-                    data.externalPrivateInvoiceDetails && data.externalPrivateInvoiceID && !data.lastError
-                        ? { text: _.GetLabel('Receipt (detailed)'), onClick: () => core.getReceipt(data.externalPrivateInvoiceID, false) }
-                        : null,
-                    data.sourceBlockchainURL ? { text: _.GetLabel('Source Wallet'), onClick: () => window.open(data.sourceBlockchainURL, '_blank') } : null,
-                    data.destinationBlockchainURL ? { text: 'Destination Wallet', onClick: () => window.open(data.destinationBlockchainURL, '_blank') } : null,
-                ]}>
-                <span class="gs_cm_title d-flex align-items-center w100">Transaction ID: {data.ID}</span>
-            </Context> -->
-<!-- {/if} -->
 
 {#if $AccountsInterface.modals.HelpDeskModal.open && data.ID == $AccountsInterface.modals.HelpDeskModal.Id}
 	<ModalHandler

@@ -407,17 +407,17 @@ export class Transactions {
     };
 
     download = type => {
-        const {cboType, minTxtDebitDate, maxTxtDebitDate, txtID, cboProfile, cboStatus, cboInvoice, walletAddress} = get(TransactionsInterface).ui;
-        window.open('/Transactions?action=download&type=' + encodeURI(type)
-            + '&cboType=' + encodeURI(cboType)
-            + '&txtFromDate=' + encodeURI(minTxtDebitDate)
-            + '&txtToDate=' + encodeURI(maxTxtDebitDate)
-            + '&txtID=' + encodeURI(txtID)
-            + '&cboProfile=' + encodeURI(cboProfile)
-            + '&cboStatus=' + encodeURI(cboStatus)
-            + '&cboInvoice=' + encodeURI(cboInvoice)
-            + '&w=' + walletAddress
-        );
+        // const {cboType, minTxtDebitDate, maxTxtDebitDate, txtID, cboProfile, cboStatus, cboInvoice, walletAddress} = get(TransactionsInterface).ui;
+        // window.open('/Transactions?action=download&type=' + encodeURI(type)
+        //     + '&cboType=' + encodeURI(cboType)
+        //     + '&txtFromDate=' + encodeURI(minTxtDebitDate)
+        //     + '&txtToDate=' + encodeURI(maxTxtDebitDate)
+        //     + '&txtID=' + encodeURI(txtID)
+        //     + '&cboProfile=' + encodeURI(cboProfile)
+        //     + '&cboStatus=' + encodeURI(cboStatus)
+        //     + '&cboInvoice=' + encodeURI(cboInvoice)
+        //     + '&w=' + walletAddress
+        // );
     };
 
     dl = async() =>{

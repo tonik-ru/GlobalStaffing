@@ -4,4 +4,4 @@
     import Login from '../../components/Login/Login.svelte';
 </script>
 
-<slot/>
+<slot options={{noScroll: true}} />

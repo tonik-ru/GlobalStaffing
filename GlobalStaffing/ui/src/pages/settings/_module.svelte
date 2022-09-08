@@ -61,6 +61,6 @@ import A from '../../../.routify/components/[...404].svelte';
 			on:select={handleTabNav} />
 	</div>
 	<div class="col-9">
-		<slot />
+		<slot options={{noScroll: true}} />
 	</div>
 </div>

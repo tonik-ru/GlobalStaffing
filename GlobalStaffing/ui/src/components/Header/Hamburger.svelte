@@ -49,12 +49,7 @@
 
 	onDestroy(async () => {
 		handleClose();
-	});
-
-	const gotoBilling = () => {
-		storage.setCookie('settingsActiveTab', 'Users', 0.5);
-		location.replace('/settings');
-	};
+	});;
 
 	const handleGoTo = (path) => {
 		if (Array.isArray(path)) {

@@ -5,4 +5,4 @@
 
 </script>
 
-<slot/>
+<slot options={{noScroll: true}} />

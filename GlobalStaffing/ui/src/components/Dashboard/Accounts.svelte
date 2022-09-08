@@ -47,7 +47,7 @@
 	});
 
 	const transferFromAccount = (id) => {
-		window['prepareTransfer']('', id);
+		$goto("../transfer")
 	};
 	const editAccount = (object) => {
 		let type = 'accountW';
@@ -58,7 +58,8 @@
 		} else if (object.typeAccount == 'apiconnector') {
 			type = 'accountC';
 		}
-		window['redirectStorage']('/Accounts', 'editAcc', type + object.id);
+		// window['redirectStorage']('/Accounts', 'editAcc', type + object.id);
+		$goto("../accounts")
 	};
 
 	/* ---------- FILTERS ---------- */
@@ -418,14 +419,14 @@
 														// a.typeAccount != "apiconnector" ? {text: "Account Overview", value: "0", onClick: () => core.details(a)} : null,
 														// a.subAccounts && a.subAccounts.length > 0 ? {text: a.showSubAccounts ? "Hide Sub Accounts" : "Show Sub Accounts", value: "99", onClick: () => !a.showSubAccounts ? a.showSubAccounts = true : a.showSubAccounts = false} : null,
 														// a.subAccounts && a.subAccounts.length > 0 ? {} : null,
-														a.typeAccount == 'debitcard' ? { text: 'Fund Card', value: '1', onClick: () => window['prepareFundCard'](a.id) } : null,
+														a.typeAccount == 'debitcard' ? { text: 'Fund Card', value: '1', onClick: () => $goto("../transfer") } : null,
 														(a.isTransferAllowed || a.typeAccount == 'debitcard' || a.typeAccount == 'bankconnector') &&
 														!a.multiCoin &&
 														!a.nftStore &&
 														a.typeAccount != 'apiconnector'
 															? { text: 'Account Activity', value: '0', onClick: () => accountActivity(a) }
 															: null,
-														a.isDefault ? { text: 'Pay Bills', value: '1', onClick: () => location.replace('/Pay/Bill') } : null,
+														a.isDefault ? { text: 'Pay Bills', value: '1', onClick: () => $goto("../pay") } : null,
 														a.isDepositAllowed ? { text: 'Deposit Funds', value: '2', onClick: () => core.details(a) } : null,
 														a.isTransferAllowed ? { text: 'Transfer Funds', value: '4', onClick: () => transferFromAccount(a.id) } : null,
 														// a.type == 3 ? {text: "Withdraw", value: "3", onClick: () => withdrawAccount(a.id)} : null,
@@ -553,7 +554,7 @@
 																		items={[
 																			// sub.typeAccount != "apiconnector" ? {text: "Account Overview", value: "0", onClick: () => core.details(sub)} : null,
 																			sub.typeAccount != 'apiconnector' ? { text: 'Account Activity', value: '0', onClick: () => accountActivity(sub) } : null,
-																			sub.isDefault ? { text: 'Pay Bills', value: '1', onClick: () => location.replace('/Pay/Bill') } : null,
+																			sub.isDefault ? { text: 'Pay Bills', value: '1', onClick: () => $goto("../pay") } : null,
 																			sub.isDepositAllowed ? { text: 'Deposit Funds', value: '2', onClick: () => core.details(sub) } : null,
 																			sub.isTransferAllowed ? { text: 'Transfer Funds', value: '4', onClick: () => transferFromAccount(sub.id) } : null,
 																			{},

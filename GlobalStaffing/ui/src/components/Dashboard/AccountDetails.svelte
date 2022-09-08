@@ -13,6 +13,7 @@
 	import { accounts, accountsIncludingSub } from '../../services/utilities/stores';
 	import { fly } from 'svelte/transition';
 	import { delegate } from 'tippy.js';
+	import { goto } from '@roxi/routify';
 
 	export let open = false;
 	export let data = undefined;
@@ -162,7 +163,7 @@
 							{/if}
 						{/if}
 						{#if data.typeAccount == 'debitcard'}
-							<Button text="Fund Card" size="md" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={() => window['prepareFundCard'](data.id)} />
+							<Button text="Fund Card" size="md" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={() => $goto("../transfer")} />
 						{/if}
 					{/if}
 					{#if data.nftStore}
@@ -484,7 +485,7 @@
 											size="md"
 											icon="graph"
 											kind="default round btn-w1 mt-2 dAlignCenter"
-											onClick={() => location.replace(`Transactions?id=${data.address}`)} />
+											onClick={() => $goto(`../activity?id=${data.address}`)} />
 									{/if}
 								</div>
 							{:else}
@@ -497,15 +498,10 @@
 										className="btn-md-sm"
 										icon="graph"
 										kind="white round btn-w1"
-										onClick={() => location.replace(`Transactions?id=${data.address}`)} />
+										onClick={() => $goto(`../activity?id=${data.address}`)} />
 								</div>
 							{/if}
 						</div>
-						<!-- <div class="col col-12 col-md-4">
-                        <h6 class="mb-4">Recent Payments</h6>
-                        <p class="text-muted">Feature Coming Soon.</p>
-                        <Button text="New Payment" size="md" icon="transaction" kind="primary round btn-w1 w100" onClick={()=>location.replace("/Pay/Bill")} />
-                    </div> -->
 					</div>
 				</div>
 			{:catch error}
