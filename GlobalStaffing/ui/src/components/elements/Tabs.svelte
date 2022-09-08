@@ -56,24 +56,35 @@
 		full: boolean = true,
 		preselect: boolean = true,
 		mobileTabStyle: string = 'normal', // accordion, nav, normal
-		activeComponent:any = null,
-		activePath:string = "",
+		activeComponent: any = null,
+		activePath: string = '',
 		group: string = '',
 		url: string = '',
-		className:string = '',
-		title:string = "";
+		className: string = '',
+		title: string = '';
 
 	let dispatch = createEventDispatcher();
 	// let history = [];
 	let ref;
 
-	let _activeInternal = "";
-	
+	let _activeInternal = '';
+
 	const handleRoute = async () => {
-		let fragments:any = $activeRoute.url.split("?")[0].split("/");
+		let fragments: any = $activeRoute.url.split('?')[0].split('/');
 		if (tabs.length) {
-			let matchingTab:any = tabs.filter(i=> fragments.includes(typeof i.name == "string" ? i.name.toLowerCase().replace(/[^0-9a-z]/gi, '') : "_____") || fragments.includes(typeof i.path == "string" ? i.path.toLowerCase().replace(/[^0-9a-z]/gi, '') : "_____") )
-			matchingTab = matchingTab[matchingTab.length-1]
+			let matchingTab: any = tabs.filter(
+				(i) =>
+					fragments.includes(typeof i.name == 'string' ? i.name.toLowerCase().replace(/[^0-9a-z]/gi, '') : '_____') ||
+					fragments.includes(typeof i.path == 'string' ? i.path.toLowerCase().replace(/[^0-9a-z]/gi, '') : '_____')
+			);
+			/*
+			sometimes we have matching fragments into several tabs, there matchingTab has both elements.
+			so the tab will be from reverse url
+			 */
+			matchingTab = matchingTab.reverse();
+			/* did for fixing quickbooks and billing active tab issue on settings */
+
+			matchingTab = matchingTab[matchingTab.length - 1];
 			if (matchingTab) {
 				if (matchingTab.path) {
 					_activeInternal = matchingTab.path;
@@ -81,13 +92,13 @@
 					_activeInternal = matchingTab.name;
 				}
 				if (matchingTab.pageTitle) {
-					title = matchingTab.pageTitle
+					title = matchingTab.pageTitle;
 				} else if (matchingTab.title) {
-					title = matchingTab.title
+					title = matchingTab.title;
 				}
 			}
 		}
-	}
+	};
 	$: if ($activeRoute && isMounted) {
 		handleRoute();
 	}
@@ -102,7 +113,8 @@
 			activeComponent = tab.name;
 			_activeInternal = tab.name;
 		}
-		if (tab.path) { // to be used with Routify
+		if (tab.path) {
+			// to be used with Routify
 			activePath = tab.path;
 			_activeInternal = tab.path;
 		}
@@ -126,7 +138,8 @@
 				activeComponent = tab.name;
 			}
 			_activeInternal = activeComponent;
-			if (tab.path) { // to be used with Routify
+			if (tab.path) {
+				// to be used with Routify
 				activePath = tab.path;
 				_activeInternal = activePath;
 			}
@@ -165,7 +178,7 @@
 
 	onDestroy(() => {
 		activeComponent = null;
-		activePath = "";
+		activePath = '';
 	});
 
 	let showNavSelected = true;
@@ -198,7 +211,7 @@
 <Device type="desktop">
 	<div bind:this={ref} class="bbTabs d-flex flex-row w100 ns {className}" class:side class:sub class:full>
 		{#if tabs.length}
-		{#each tabs as tab}
+			{#each tabs as tab}
 				{#if tab}
 					{#if tab.group && side}
 						<span class="bbTab_gn fs90 t-6 db mb-2">{tab.group}</span>
@@ -239,7 +252,8 @@
 									{tab.title}
 								</span>
 
-								<div class="switch_tab_box_inr bg-white mb-3 {!tab.url && _activeInternal && (_activeInternal == tab.path || _activeInternal == tab.name) ? 'active d-flex' : 'd-none'}">
+								<div
+									class="switch_tab_box_inr bg-white mb-3 {!tab.url && _activeInternal && (_activeInternal == tab.path || _activeInternal == tab.name) ? 'active d-flex' : 'd-none'}">
 									{#if activeComponent == tab.name}
 										<slot />
 									{/if}
@@ -266,7 +280,9 @@
 					{#if tab.visibility == undefined || tab.visibility == true}
 						<!-- <div class="bbTab_w"> -->
 						<span
-							class="bbTab p-r fs90 lh-1 px-3 py-3 flex-1 d-flex gap-1 align-items-center justify-content-center {!tab.url && _activeInternal && (_activeInternal == tab.path || _activeInternal == tab.name)
+							class="bbTab p-r fs90 lh-1 px-3 py-3 flex-1 d-flex gap-1 align-items-center justify-content-center {!tab.url &&
+							_activeInternal &&
+							(_activeInternal == tab.path || _activeInternal == tab.name)
 								? 'active'
 								: ''}"
 							on:click|preventDefault={() => handleActiveTab(tab)}>
