@@ -226,6 +226,7 @@
     <Compile Include="AccountingService.vb" />
     <Compile Include="BBTransactionProcessor.vb" />
     <Compile Include="CommonHandlers\AdjustTransactionHandler.vb" />
+    <Compile Include="CommonHandlers\CommonPendingTransactionHandler.vb" />
     <Compile Include="CommonHandlers\HelpDeskHandler.vb" />
     <Compile Include="CommonHandlers\BatchHandler.vb" />
     <Compile Include="CommonHandlers\CreditHandler.vb" />

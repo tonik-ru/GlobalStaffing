@@ -83,7 +83,219 @@ Public Class PendingTransactionHandler
     '        'Return IntermediateReplenishment.AmountFiat > 0 AndAlso IntermediateReplenishment.LowLimit > 0 AndAlso Not String.IsNullOrEmpty(IntermediateReplenishment.FromAddress) AndAlso Not String.IsNullOrEmpty(IntermediateReplenishment.PrivateKey)
     '    End Get
     'End Property
+    Friend Async Function Run2Async(DS As DataSet) As Task
+        SubTask.Enter("Run2Async")
+        Try
+            Dim currentTransaction As Transaction = Nothing
+            Dim lastException As Exception = Nothing
+            If Not GasPriceHandler.GasPriceReady Then Return
 
+            Try
+                Dim walletsInProgress As New HashSet(Of String)
+
+                Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
+                Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).ToList
+
+                Dim Rows = DS.Tables(0).Select("customerID=" & CustomerID.ToString() & " and confirmStatus=9", "id")
+                If Rows.Length > 0 Then
+                    For Each R As DataRow In Rows
+                        If Service1.isPaused(CustomerID) Then Return
+                        currentTransaction = New Transaction(CN, R)
+                        If Await AllowProceed(currentTransaction, DS).ConfigureAwait(False) Then
+                            If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
+                                Try
+                                    If currentTransaction.type <> eTransactionType.Refund Then
+                                        Await ProcessStep9(currentTransaction).ConfigureAwait(False)
+                                    End If
+                                Finally
+                                    ReleaseTransaction(currentTransaction).GetAwaiter().GetResult()
+                                End Try
+
+                            End If
+                        End If
+                    Next
+                    currentTransaction = Nothing
+                End If
+
+                Rows = DS.Tables(0).Select("customerID=" & CustomerID.ToString() & " and confirmStatus=8", "id")
+                If Rows.Length > 0 Then
+                    For Each R As DataRow In Rows
+                        If Service1.isPaused(CustomerID) Then Return
+                        currentTransaction = New Transaction(CN, R)
+                        If Await AllowProceed(currentTransaction, DS).ConfigureAwait(False) Then
+                            If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
+                                Try
+                                    If currentTransaction.type <> eTransactionType.Refund Then
+                                        Await ProcessStep8(currentTransaction).ConfigureAwait(False)
+                                    End If
+                                Finally
+                                    ReleaseTransaction(currentTransaction).GetAwaiter().GetResult()
+                                End Try
+
+                            End If
+                        End If
+                    Next
+                    currentTransaction = Nothing
+                End If
+
+                Rows = DS.Tables(0).Select("customerID=" & CustomerID.ToString() & " and confirmStatus=7", "id")
+                If Rows.Length > 0 Then
+                    For Each R As DataRow In Rows
+                        If Service1.isPaused(CustomerID) Then Return
+                        currentTransaction = New Transaction(CN, R)
+                        If Await AllowProceed(currentTransaction, DS).ConfigureAwait(False) Then
+                            If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
+                                Try
+                                    If currentTransaction.type <> eTransactionType.Refund Then
+                                        Await ProcessStep7(currentTransaction).ConfigureAwait(False)
+                                    End If
+                                Finally
+                                    ReleaseTransaction(currentTransaction).GetAwaiter().GetResult()
+                                End Try
+
+                            End If
+                        End If
+                    Next
+                    currentTransaction = Nothing
+                End If
+
+                Rows = DS.Tables(0).Select("customerID=" & CustomerID.ToString() & " and confirmStatus=6", "id")
+                If Rows.Length > 0 Then
+                    For Each R As DataRow In Rows
+                        If Service1.isPaused(CustomerID) Then Return
+                        If walletsInProgress.Contains(R("fromWallet").ToString.ToLower) Then Continue For
+                        currentTransaction = New Transaction(CN, R)
+                        If Await AllowProceed(currentTransaction, DS).ConfigureAwait(False) Then
+                            If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
+                                Try
+                                    If currentTransaction.type <> eTransactionType.Refund Then
+                                        Dim result = Await ProcessStep6(currentTransaction).ConfigureAwait(False)
+                                        If result = False Then
+                                            walletsInProgress.Add(R("fromWallet").ToString.ToLower)
+                                        End If
+                                    End If
+                                Finally
+                                    ReleaseTransaction(currentTransaction).GetAwaiter().GetResult()
+                                End Try
+                            End If
+                        End If
+                    Next
+                    currentTransaction = Nothing
+                End If
+
+                Rows = DS.Tables(0).Select("customerID=" & CustomerID.ToString() & " and confirmStatus=5", "id")
+                If Rows.Length > 0 Then
+                    For Each R As DataRow In Rows
+                        If Service1.isPaused(CustomerID) Then Return
+                        If walletsInProgress.Contains(R("fromWallet").ToString.ToLower) Then Continue For
+                        currentTransaction = New Transaction(CN, R)
+                        If Await AllowProceed(currentTransaction, DS).ConfigureAwait(False) Then
+                            If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
+                                Try
+                                    If currentTransaction.type <> eTransactionType.Refund Then
+                                        Dim result = Await ProcessStep5(currentTransaction).ConfigureAwait(False)
+                                        If result = False Then
+                                            walletsInProgress.Add(R("fromWallet").ToString.ToLower)
+                                        End If
+                                    End If
+                                Finally
+                                    ReleaseTransaction(currentTransaction).GetAwaiter().GetResult()
+                                End Try
+                            End If
+                        End If
+                    Next
+                    currentTransaction = Nothing
+                End If
+
+                Rows = DS.Tables(0).Select("customerID=" & CustomerID.ToString() & " and confirmStatus=4", "id")
+                If Rows.Length > 0 Then
+                    For Each R As DataRow In Rows
+                        If Service1.isPaused(CustomerID) Then Return
+                        If walletsInProgress.Contains(R("fromWallet").ToString.ToLower) Then Continue For
+                        currentTransaction = New Transaction(CN, R)
+                        If Await AllowProceed(currentTransaction, DS).ConfigureAwait(False) Then
+                            If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
+                                Try
+                                    If currentTransaction.type <> eTransactionType.Refund Then
+                                        Dim result = Await ProcessStep4(currentTransaction).ConfigureAwait(False)
+                                        If result = False Then
+                                            walletsInProgress.Add(R("fromWallet").ToString.ToLower)
+                                        End If
+                                    End If
+                                Finally
+                                    ReleaseTransaction(currentTransaction).GetAwaiter().GetResult()
+                                End Try
+                            End If
+                        End If
+                    Next
+                    currentTransaction = Nothing
+                End If
+
+
+
+                Rows = DS.Tables(0).Select("customerID=" & CustomerID.ToString() & " and confirmStatus=1 and type<>8 and createDate<'" & Now.ToString("yyyy-MM-dd HH:mm:ss.fff") & "'", "id")
+                If Rows.Length > 0 AndAlso Await AllowToProceed(CN, CustomerID, DS).ConfigureAwait(False) Then
+
+                    Dim reserve As Decimal = 0
+                    Dim transactions = Rows.Select(Function(x) New Transaction(CN, x))
+
+                    For Each T As Transaction In transactions
+                        If Service1.isPaused(CustomerID) Then Return
+                        If walletsInProgress.Contains(T.fromAddress.ToLower) Then Continue For
+                        currentTransaction = T
+                        If Await AllowProceed(currentTransaction, DS).ConfigureAwait(False) Then
+                            If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
+                                Try
+                                    Dim result = Await ProcessStep1(T).ConfigureAwait(False)
+                                    If T.confirmStatus = eTransactionStatus.Pending Then
+                                        walletsInProgress.Add(T.fromAddress.ToString.ToLower) 'one transaction per wallet in single iteration to make sure there are enough gas and fee available
+                                    End If
+                                Finally
+                                    ReleaseTransaction(currentTransaction).GetAwaiter().GetResult()
+                                End Try
+                            End If
+                        Else
+                            lastException = New Exception("UVE: Current Account Status is restricting transaction to complete")
+                        End If
+                    Next
+                    currentTransaction = Nothing
+                End If
+
+            Catch ex As Exception
+                If ex.Message.Contains("Sending Fees") Then
+                    Return
+                ElseIf ex.ToString.Contains("There was no endpoint listening at") Then
+                    Logger.Log("PendingTransactionHandler.RunAsync", ex)
+                Else
+                    Logger.Log("PendingTransactionHandler.RunAsync", New Exception("error on processing transaction " & currentTransaction?.id, ex))
+                End If
+                lastException = ex
+            End Try
+            If lastException IsNot Nothing AndAlso currentTransaction IsNot Nothing Then
+                Dim pList As New List(Of SqlParameter)
+
+                If lastException.ToString.Contains("TES: Validation errors") Then 'crypto.exchange can throw validation error
+                    pList.Add(New SqlParameter("@exchangeTicketID", -2)) 'treat as cancel, because Exchange rejected to accept
+                    pList.Add(New SqlParameter("@lastError", lastException.Message))
+                ElseIf lastException.ToString.Contains("UVE:") Then
+                    pList.Add(New SqlParameter("@lastError", lastException.Message))
+                Else
+                    pList.Add(New SqlParameter("@lastError", "Unexpected error: " & lastException.Message))
+                End If
+
+                Try
+                    pList.Add(New SqlParameter("@id", currentTransaction.id))
+                    pList.Add(New SqlParameter("@customerID", CustomerID))
+                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                    Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+                Catch ex As Exception
+                    Logger.Log("PendingTransactionHandler.RunAsync.ExceptionHandler", ex)
+                End Try
+            End If
+        Finally
+            SubTask.Exit()
+        End Try
+    End Function
     Protected Overrides Async Function RunAsync() As Task
         SubTask.Enter("RunAsync")
         Try
@@ -309,7 +521,7 @@ Public Class PendingTransactionHandler
 
     End Function
 
-    Private Async Function AllowProceed(T As Transaction) As Task(Of Boolean)
+    Private Async Function AllowProceed(T As Transaction, Optional DS As DataSet = Nothing) As Task(Of Boolean)
         Dim output = Customer.ActiveStatus = Customer.eActiveStatus.Active OrElse
             (Customer.ActiveStatus = Customer.eActiveStatus.ViewOnly AndAlso
                 (T.type = eTransactionType.ServiceReplenish OrElse
@@ -323,8 +535,10 @@ Public Class PendingTransactionHandler
                  T.type = eTransactionType.ServiceTax OrElse
                  T.type = eTransactionType.VendorAutoPay) Then
 
-                Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", 6), New SqlParameter("@status", -1)}).ConfigureAwait(False)
-                If DS.Tables(0).Rows.Count > 0 Then
+                If DS Is Nothing Then
+                    DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", 6), New SqlParameter("@status", -1)}).ConfigureAwait(False)
+                End If
+                If DS.Tables(0).Select("customerID=" + CustomerID.ToString() + " and type=6").Length > 0 Then
                     If Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.toAddress.ToLower AndAlso String.IsNullOrEmpty(x.bbAddress) = False) Is Nothing Then
                         output = False
                     End If
@@ -335,10 +549,12 @@ Public Class PendingTransactionHandler
         Return output
     End Function
 
-    Friend Shared Async Function AllowToProceed(CN As SqlConnection, CustomerID As Integer) As Task(Of Boolean)
-        Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", 10), New SqlParameter("@status", -1)}).ConfigureAwait(False)
-        If DS.Tables(0).Rows.Count > 0 Then
+    Friend Shared Async Function AllowToProceed(CN As SqlConnection, CustomerID As Integer, Optional DS As DataSet = Nothing) As Task(Of Boolean)
+        If DS Is Nothing Then
+            DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", 10), New SqlParameter("@status", -1)}).ConfigureAwait(False)
             DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
+        End If
+        If DS.Tables(0).Select("customerID=" + CustomerID.ToString() + " and type=10").Length > 0 Then
             For Each R As DataRow In DS.Tables(0).Rows
                 If R.GetChildRows("Details").Count > 0 Then
                     Return False
