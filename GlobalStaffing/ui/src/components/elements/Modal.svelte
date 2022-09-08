@@ -110,7 +110,7 @@
 	}
 
 	onMount(async () => {
-		await setSize();
+		
 		if (forceCloseOtherModals) {
 			handleForceCloseOthers();
 		}
@@ -144,7 +144,7 @@
 			mounted = true;
 			// await setSize();
 		}, 500);
-
+		await setSize();
 	});
 
 	$afterUrlChange(()=> {
@@ -338,10 +338,8 @@
 	const setSize = async () => {
 		if (!modalBox) return;
 		/* temp find proper fix for mobile setsize issue (calculates left position where it should leave left:0,) */
-		if (modalBox) {
-			modalWidth = modalBox.offsetWidth;
-			modalHeight = modalBox.offsetHeight;
-		}
+		modalWidth = modalBox.offsetWidth;
+		modalHeight = modalBox.offsetHeight;
 		setTopPosition = window.scrollY;
 		/* temp */
 		clearTimeout(mTmr);

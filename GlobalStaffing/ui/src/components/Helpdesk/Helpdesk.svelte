@@ -603,7 +603,7 @@
 					{#if $HelpdeskInterface.ticket.taskID == 2}
 						<Input label="Transaction Information" bind:value={$HelpdeskInterface.ticket.minerInformation} disabled={true} className={'mb-3'} />
 					{/if}
-					<Input bind:value={$HelpdeskInterface.ticket.summary} placeholder="Comment (not required)" className={'mb-3'} />
+					<Input bind:value={$HelpdeskInterface.ticket.summary} placeholder="Comment (optional)" className={'mb-3'} />
 
 					<!-- <TextArea bind:value={$HelpdeskInterface.ticket.summary} label="Comment" placeholder="Describe your problem in detail" required className={'mb-3'} />
 				<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-3 mb-3" accept={['image/png', 'image/jpeg']} on:drop={(e) => core.handleFilesSelect(e)}>
@@ -644,7 +644,7 @@
 						</p>
 					{/if}
 					<Input label="Miner Information" bind:value={$HelpdeskInterface.ticket.minerInformation} disabled={true} className={'mb-3'} />
-					<Input bind:value={$HelpdeskInterface.ticket.summary} placeholder="Comment (not required)" className={'mb-3'} />
+					<Input bind:value={$HelpdeskInterface.ticket.summary} placeholder="Comment (optional)" className={'mb-3'} />
 				{/if}
 
 				<!-- {#if !isModal}
