@@ -1875,7 +1875,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
 		100% { background-position: 0% 50%; }
 	}
 
-
+.grecaptcha-badge{display: none !important;}
 
 
 

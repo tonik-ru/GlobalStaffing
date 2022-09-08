@@ -9,7 +9,7 @@
 	import PageTitle from '../PageTitle.svelte';
 	import MissingData from '../MissingData.svelte';
 	import { accountInformation, themeID } from '../../services/utilities/stores';
-	import { isProduction } from '../../services/utilities/general';
+	import { isProduction, device } from '../../services/utilities/general';
 	import Ticket from '../elements/Ticket.svelte';
 	import { fade } from 'svelte/transition';
 
@@ -103,7 +103,7 @@
 {/if}
 
 {#if isMounted}
-	<div class="container mainContainer">
+	<div class="container mainContainer {$device.mobile ? "p-0" : ""}">
 		<div class="row g-3 g-lg-4 g-xl-5" class:pb-5={!isModal}>
 			<div id="sup_ticket" class="col col-12">
 				{#if !isModal}

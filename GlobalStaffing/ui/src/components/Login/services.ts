@@ -128,8 +128,7 @@ const handlePlaceAutocomplete = (place) => {
 export const loadState = async (state) => {
 	if (state && state.params && state.params.invite && state.url.indexOf('register') <= -1) {
 		invitationKey = state.params.invite;
-		invitationKey = encodeURIComponent(invitationKey)
-		debugger
+		invitationKey = encodeURIComponent(invitationKey);
 		await userLogoff(false, false, true);
 		loginScreen('invite');
 	} else if (state && state.url && state.url.indexOf('register') > -1) {
@@ -138,6 +137,7 @@ export const loadState = async (state) => {
 	} else if (state && state.params && state.params.reset) {
 		loginScreen('login');
 		let resetCode = state.params.reset
+		resetCode = encodeURIComponent(resetCode);
 		//updateLogin.states("passResetCode", resetCode);
 		await loginState('recover');
 		let _LoginInterface = get(LoginInterface);
@@ -147,6 +147,7 @@ export const loadState = async (state) => {
 		updateStore.update();
 	} else if (state && state.params && state.params.temp) {
 		let tempData = state.params.temp;
+		tempData = encodeURIComponent(tempData);
 		const response = await fetch.POSTJSON('usersTempInfo', tempData);
 		if (response && response.ok) {
 			loginScreen('login');

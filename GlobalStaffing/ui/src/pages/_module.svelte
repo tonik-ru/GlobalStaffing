@@ -2,6 +2,7 @@
     import { goto, activeRoute } from '@roxi/routify'
     import Header from "../components/Header/Header.svelte";
     import {accountInformation} from '../services/utilities/stores'
+    import MobileMaintenance from '../components/MobileMaintenance.svelte'
 
     let isPublicPage = false;
 
@@ -14,6 +15,7 @@
     }
 
 </script>
+    <MobileMaintenance />
     {#if $accountInformation && $accountInformation.loginStatus === 200}
         <Header/>
         <main class="{$activeRoute.leaf?.node?.meta?.wide ? "mt-0 mb-4" : "my-4"}">

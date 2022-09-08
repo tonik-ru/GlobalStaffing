@@ -47,7 +47,7 @@
 		postData: any = undefined,
 		width: number = 600,
 		widget = false, // Widget option changes a style of modal with centered text and bigger action buttons // Default is a dialog style
-		singleAction = undefined, // if passed is "false" logic will change, leave this prop default to underfined!
+		singleAction = undefined, // if passed is false logic will change, leave this prop default to underfined!
 		disabledAction = false,
 		message = false, // message type carries no further action, the only action is to close the modal box // close function will be called as submit
 		hidePrimaryButton = false,
@@ -111,7 +111,6 @@
 
 	onMount(async () => {
 		await setSize();
-
 		if (forceCloseOtherModals) {
 			handleForceCloseOthers();
 		}
@@ -141,9 +140,11 @@
 		document.addEventListener('keydown', escKeyClose, true);
 
 		clearTimeout(mTmr);
-		mTmr = setTimeout(() => {
+		mTmr = setTimeout(async () => {
 			mounted = true;
+			// await setSize();
 		}, 500);
+
 	});
 
 	$afterUrlChange(()=> {
@@ -247,7 +248,7 @@
 		//actionText = "Close";
 	} else if (kind == 'warning') {
 		widget = true;
-		singleAction = false;
+		// singleAction = false;
 		icon = icon != undefined ? icon : '/nopack/animated-warning';
 		if (actionKind == 'primary') {
 			actionKind = 'primary round';
@@ -333,8 +334,16 @@
 		bodyScroll = false;
 		addHideScrollBar = true;
 	}
+
 	const setSize = async () => {
 		if (!modalBox) return;
+		/* temp find proper fix for mobile setsize issue (calculates left position where it should leave left:0,) */
+		if (modalBox) {
+			modalWidth = modalBox.offsetWidth;
+			modalHeight = modalBox.offsetHeight;
+		}
+		setTopPosition = window.scrollY;
+		/* temp */
 		clearTimeout(mTmr);
 		mTmr = setTimeout(async () => {
 			if (modalBox) {

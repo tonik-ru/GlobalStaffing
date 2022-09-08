@@ -13,7 +13,6 @@
 	import Storage from './services/utilities/storage';
 	import { accountInformation } from './services/utilities/stores';
 	import { handleInit } from './main-shared'
-	// import _global from '../src/pages/_global.svelte'
 
 	const _device = get(device)
 
@@ -57,9 +56,13 @@
 				Sentry.setTag('cid', $accountInformation.cid);
 				Sentry.setTag('cname', $accountInformation.customerName);
 			}
-		}	
+		}
+
 		appStarted= true;
+
 	});
+
+
 </script>
 
 <svelte:head>
