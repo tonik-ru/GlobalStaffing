@@ -703,6 +703,9 @@ select[readonly] { touch-action: none !important; user-select: none !important; 
 .btn-default:hover {
     color: var(--text-color);
 }
+.btn:hover {
+  color: var(--text-color);
+}
 .btn.iconOnly, .btn-circle {min-width: 20px; min-height: 20px;}
 .btn-sm, .btn-group-sm > .btn {padding: 0.4rem 0.5rem;font-size: 0.875rem;border-radius: var(--border-radius);}
 .btn-xs, .btn-group-xs > .btn { padding: 0.25rem 0.4rem; font-size: 0.8rem; line-height: 1.4;border-radius: var(--border-radius); }

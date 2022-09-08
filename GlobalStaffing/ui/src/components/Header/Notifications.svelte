@@ -57,7 +57,7 @@
 				</Link>
 			{/if} -->
 			{#if notifications && notifications.kycNeeded}
-				<Link className="tn_msg d-flex flex-row justify-content-between align-items-center gap-2 td-n c-p b-r" kind="white" onClick={() => window.location.replace('/login?getKYC')}>
+				<Link className="tn_msg d-flex flex-row justify-content-between align-items-center gap-2 td-n c-p b-r" kind="white" onClick={() => location.replace('/login?getKYC')}>
 					<span class="d-flex flex-{$device.mobile ? 'column align-items-start' : 'row align-items-center'} gap-2 lh-sm mfs80">
 						<span class="t-6 d-flex flex-row align-items-center gap-2"><SvgIcon icon="warning-black" size={14} /> <span>Action Required:</span></span>
 						{#if notifications.kycRejectReasons}
@@ -73,7 +73,7 @@
 	</div>
 {/if}
 {#if $ApprovalsInterface.states.modalOpen}
-<ApprovalsModal open={$ApprovalsInterface.states.modalOpen} />
+	<ApprovalsModal bind:open={$ApprovalsInterface.states.modalOpen} />
 {/if}
 <style>
 	:global(body > form > .topNotice) {

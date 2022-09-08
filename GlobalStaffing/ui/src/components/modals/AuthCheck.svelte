@@ -126,7 +126,7 @@
 								autocomplete="off"
 								nativeAutocomplete={false}
 								bind:value={answers['q' + (index + 1)]}
-								className="w100 maxW70"
+								className="w100 maxW70 mx-auto"
 								componentClass=" s__2 w100 mx-auto text-center border-round mb-2" />
 						</div>
 					{/each}
@@ -142,7 +142,7 @@
 					placeholder="PIN Code"
 					autocomplete="off"
 					bind:value={authentication.pin}
-					className="w100 maxW70"
+					className="w100 maxW70 mx-auto"
 					componentClass=" s__2 w100 mx-auto text-center border-round mb-2" />
 			{/if}
 
@@ -154,7 +154,7 @@
 					placeholder="SMS Code"
 					autocomplete="off"
 					bind:value={authentication.sms}
-					className="w100 maxW70"
+					className="w100 maxW70 mx-auto"
 					componentClass=" s__2 w100 mx-auto text-center border-round mb-2" />
 			{/if}
 
@@ -166,7 +166,7 @@
 					placeholder="Email Code"
 					autocomplete="off"
 					bind:value={authentication.email}
-					className="w100 maxW70"
+					className="w100 maxW70 mx-auto"
 					componentClass=" s__2 w100 mx-auto text-center border-round mb-2" />
 			{/if}
 			{#if data.pass}
@@ -177,7 +177,7 @@
 					placeholder="Password"
 					autocomplete="off"
 					bind:value={authentication.pass}
-					className="w100 maxW70"
+					className="w100 maxW70 mx-auto"
 					componentClass=" s__2 w100 mx-auto text-center border-round mb-2" />
 			{/if}
 

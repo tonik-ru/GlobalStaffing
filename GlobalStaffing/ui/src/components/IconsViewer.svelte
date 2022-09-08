@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { LOCAL_DOMAIN } from '../services/utilities/urls';
+	import { LOCALHOST } from '../services/utilities/urls';
 	const iconFiles = process.env.ICON_FILES;
 
 	function handleMouseOver(event) {
@@ -50,7 +50,7 @@
 			{#each iconFiles as iconFile}
 				<!-- svelte-ignore a11y-mouse-events-have-key-events -->
 				<span class="icon-results__cell" on:click={() => handleClick(iconFile)} on:mouseover={handleMouseOver} on:mouseleave={handleMouseLeave}>
-					<img src={`${LOCAL_DOMAIN}/${iconFile}`} alt={`${iconFile.replace('assets/content/icons/', '')}`} />
+					<img src={`${LOCALHOST}/${iconFile}`} alt={`${iconFile.replace('assets/content/icons/', '')}`} />
 					<span class="wb-all">{iconFile.replace('assets/content/icons/', '')}</span>
 				</span>
 			{/each}

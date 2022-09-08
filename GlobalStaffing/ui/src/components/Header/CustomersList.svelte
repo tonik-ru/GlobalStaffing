@@ -142,7 +142,19 @@
 			<div class="w100 mb-1">
 				<div class="d-flex flex-column">
 					<span class="db t-6 fs110 d-flex flex-row gap-x-2 lh-1 mb-0 align-items-center" on:mouseover={() => (clipboard = true)} on:focus on:mouseleave={() => (clipboard = false)}>
-						{$accountInformation.firstName}
+						<span class="d-flex flex-row gap-1 align-items-center">
+							{$accountInformation.firstName}
+							{#if $accountInformation.kycApproved}
+								<SvgIcon icon="check-circle-green" size={12} data-tip="KYC Approved" />
+							{:else if !$accountInformation.kycApproved && $accountInformation.kycSubmitted}
+								<SvgIcon icon="nopack/animated-fixed-loader" size={14} data-tip="KYC Approval Pending" />
+							{:else}
+								<span class="c-p" style="height:19px" on:click|preventDefault={()=>location.replace('/login?getKYC')}>
+									<SvgIcon icon="warning-red" size={14} data-tip="KYC Not Submitted" />
+								</span>
+							{/if}
+						</span>
+						<!-- {$accountInformation.firstName} -->
 
 						<Button icon="clipboard" size="xs" kind="default" clipboard={userClipboard} className={clipboard ? 'opacity-1' : 'opacity-0'} />
 					</span>
@@ -154,7 +166,7 @@
 				</div>
 			</div>
 			<div class="flex-1 d-flex gap-1">
-				<Button data-tip="Dark Mode (BETA)" onClick={toggleDarkMode} icon="darkmode" iconSize="xxxs" iconAlign="center" kind="primary" className="bbCSw_sc_i set " />
+				<Button data-tip="Dark Mode (BETA)" onClick={toggleDarkMode} icon="darkmode" iconSize="xxxs" iconAlign="center" kind="white" className="bbCSw_sc_i  " />
 				<Button data-tip="Settings" onClick={() => handleNavClick("/settings")} icon="settings" iconSize="xxxs" iconAlign="center" kind="primary" className="bbCSw_sc_i set " />
 				<Button data-tip="Logoff" onClick={() => userLogoff(false, true, false)} icon="power-off" iconSize="xxxs" iconAlign="center" kind="danger" className="bbCSw_sc_i lout" />
 			</div>

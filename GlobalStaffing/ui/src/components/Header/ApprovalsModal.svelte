@@ -8,7 +8,7 @@
 
     export let open = false;
 	export let title = 'Transactions Approval';
-    export let data;
+    export let data = undefined;
     export let text = '';
 
     let aprovals;

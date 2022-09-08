@@ -54,11 +54,13 @@
 			<div class="mb-3">
 				<Input type="text" label={_.GetLabel('Email Secret Code')} bind:value={$SettingsInterface.data.loggedUser.emailCode} />
 			</div>
-			<p class="fs11 db mb-5">
+			<p class="fs11 db mb-4">
 				Anti-phishing code can protect you from phishing attempts and frauds. When set, this code will be included in emails from us. Any other emails without this code are scams.
 			</p>
+			
+			<Button text={_.GetLabel('Save')} className="px-5 mt-3" onClick={() => coreSettings.saveEmailSecret()} />
 
-			<div class="mb-3">
+			<div class="mb-3 mt-4">
 				<h6>KYC Status</h6>
 				{#if $accountInformation.kycApproved}
 					<span class="d-flex flex-row gap-2"><SvgIcon icon="check-circle-green" /> Your KYC is approved!</span>
@@ -67,10 +69,10 @@
 						><SvgIcon icon="/nopack/animated-fixed-loader" /> Your KYC verification is pending. Please check again in a few minutes or contact our support.</span>
 				{:else}
 					<span class="d-flex flex-row gap-2"><SvgIcon icon="warning-red" /> Your KYC is not yet submitted! Please submit it as soon as possible!</span>
+					<Button kind="default mt-3" text="Submit KYC" onClick={()=>location.replace('/login?getKYC')} />
 				{/if}
 			</div>
 
-			<Button text={_.GetLabel('Save')} className="px-5 mt-3" onClick={() => coreSettings.saveEmailSecret()} />
 		{/if}
 	</div>
 </div>
