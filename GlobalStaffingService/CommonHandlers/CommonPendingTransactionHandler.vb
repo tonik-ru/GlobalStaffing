@@ -9,11 +9,15 @@ Public Class CommonPendingTransactionHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Try
-            Dim DS As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetPendingTransactions", New SqlParameter() {}).ConfigureAwait(False)
+            Dim pList As New List(Of SqlParameter)
+            pList.Add(New SqlParameter("@customerID", -1))
+            pList.Add(New SqlParameter("@type", -1))
+            pList.Add(New SqlParameter("@status", -1))
+            Dim DS As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", pList.ToArray).ConfigureAwait(False)
             If DS.Tables.Count > 1 Then
                 DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
                 Dim customerIDs As String = String.Join(",", DS.Tables(0).Select().Select(Function(x) x("customerID").ToString()).Distinct())
-                Dim pList As New List(Of SqlParameter)
+                pList.Clear()
                 pList.Add(New SqlParameter("@getAll", 0))
                 pList.Add(New SqlParameter("@ids", customerIDs))
                 Dim dsCust = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", pList.ToArray).ConfigureAwait(False)
