@@ -79,7 +79,7 @@
 								{$PaymentsInterface.recipient.data.recipients[0].bankLastName}
 							</span>
 						{:else}
-							<span class="fs80 lh-1 wb-all">
+							<span class="fs80 lh-1 wb-all overflow-y-h" style="max-height:24px;">
 								{#if $PaymentsInterface.profile.data.toAddress}
 									{$PaymentsInterface.profile.data.toAddress}
 								{:else if !$PaymentsInterface.profile.data.toAddress && $PaymentsInterface.ui.dynamicWalletAddress}
