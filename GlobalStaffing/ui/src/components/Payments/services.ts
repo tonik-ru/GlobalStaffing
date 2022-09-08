@@ -667,7 +667,7 @@ export class Payments {
                             _PaymentsInterface.ui.wizardSubtitle = "";
                             await this.resetNewProfile();
                             // await this.recipientsGet();
-                            if (!_PaymentsInterface.recipient.id || _PaymentsInterface.recipient.id < 1 || _PaymentsInterface.recipient.name == "Generic") {
+                            if (_PaymentsInterface.ui.ignoreRecipient) {
                                 _PaymentsInterface.recipient.name = ""
                             }
                             await this.resetNewRecipient();
@@ -683,6 +683,11 @@ export class Payments {
                             }
                             
                             _PaymentsInterface.ui.selectDestination = _PaymentsInterface.ui.newProfile ? true : false;
+                            
+                            if (_PaymentsInterface.ui.selectDestination && !_PaymentsInterface.ui.ignoreRecipient) {
+                                await this.recipientGet(_PaymentsInterface.recipient.id);
+                            }
+
                             _PaymentsInterface.profile.id = undefined;
                             _PaymentsInterface.profile.data = undefined;
                             _PaymentsInterface.ui.newProfile = false;
@@ -696,9 +701,6 @@ export class Payments {
                             _PaymentsInterface.ui.newRecipientDetails = false;
                             _PaymentsInterface.ui.ignoreRecipient = false;
 
-                            if (_PaymentsInterface.ui.selectDestination) {
-                                await this.recipientGet(_PaymentsInterface.recipient.id);
-                            }
 
                         }
                         
