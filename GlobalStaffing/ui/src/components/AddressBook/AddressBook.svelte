@@ -48,34 +48,39 @@
 		isClone = false;
 	};
 </script>
+<div class="bg-white shadow-ticket msn">
 
-<PageTitle type={'all'} title={activeComponent}>
-	<svelte:fragment slot="button">
+	<PageTitle type={'all'} title={activeComponent}>
+		<svelte:fragment slot="button">
+			{#if activeComponent == 'Recipients'}
+				<Button text="Add Recipient" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={() => addRecipients()} />
+			{:else}
+				<Button text="Add Customer" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={() => addCustomer()} />
+			{/if}
+		</svelte:fragment>
+		<svelte:fragment slot="tabs">
+			<Tabs
+				full={false}
+				tabs={[
+					{ title: 'Recipients', name: 'Recipients' },
+					{ title: 'Customers', name: 'Customers' },
+				]}
+				bind:activeComponent />
+		</svelte:fragment>
+	</PageTitle>
+
+	<div class="p-4 pt-0">
 		{#if activeComponent == 'Recipients'}
-			<Button text="Add Recipient" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={() => addRecipients()} />
+			<RecipientsTab />
+			{#if modalOpen}
+				<NewCustomerModal open={true} title={'Add Recipient'} data={passData} on:close={() => handleClose()} {isClone} />
+			{/if}
 		{:else}
-			<Button text="Add Customer" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={() => addCustomer()} />
+			<CustomersTab />
+			{#if modalOpen}
+				<EditCustomer open={true} {title} data={passData} on:close={() => handleClose()} />
+			{/if}
 		{/if}
-	</svelte:fragment>
-	<svelte:fragment slot="tabs">
-		<Tabs
-			full={false}
-			tabs={[
-				{ title: 'Recipients', name: 'Recipients' },
-				{ title: 'Customers', name: 'Customers' },
-			]}
-			bind:activeComponent />
-	</svelte:fragment>
-</PageTitle>
+	</div>
 
-{#if activeComponent == 'Recipients'}
-	<RecipientsTab />
-	{#if modalOpen}
-		<NewCustomerModal open={true} title={'Add Recipient'} data={passData} on:close={() => handleClose()} {isClone} />
-	{/if}
-{:else}
-	<CustomersTab />
-	{#if modalOpen}
-		<EditCustomer open={true} {title} data={passData} on:close={() => handleClose()} />
-	{/if}
-{/if}
+</div>

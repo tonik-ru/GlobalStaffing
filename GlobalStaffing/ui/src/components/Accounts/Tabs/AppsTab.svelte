@@ -57,6 +57,7 @@
 		data = e;
 		proxyList = await core.getProxies();
 		modalOpen = true;
+		deleteProccess = false;
 	};
 
 	const deleteDialog = async (e) => {

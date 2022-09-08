@@ -374,7 +374,6 @@
     <Content Include="public\web.config" />
     <Content Include="README.md" />
     <Content Include="src\App.svelte" />
-    <Content Include="src\components\Accounts\AccountsDetails.svelte" />
     <Content Include="src\components\Accounts\Tabs\AddressesTab.svelte" />
     <Content Include="src\components\Accounts\Tabs\AppsTab.svelte" />
     <Content Include="src\components\Accounts\Tabs\BanksTab.svelte" />

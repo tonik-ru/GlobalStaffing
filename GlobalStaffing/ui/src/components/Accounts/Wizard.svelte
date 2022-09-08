@@ -13,6 +13,7 @@
 	export let startingType = 1;
 	export let onMountURLParameter = {w:"wallet"}
 	export let onDestroyURLParameter = {w:null}
+	export let showTabs = true;
 
 	const dispatch = createEventDispatcher();
 
@@ -32,6 +33,9 @@
 	onMount(async()=> {
 		$AccountsInterface.account.type = startingType;
 		isMounted = true;
+		if (startingType !== 1){
+			await accounts.handleType(true);
+		}
 	});
 
 	onDestroy(async () => {
@@ -72,6 +76,7 @@
 		</div>
 
 		<div id="nw_wiz" class="row g-3">
+			{#if (showTabs)}
 			<div class="col-12">
 				<ToggleButton
 					nav
@@ -91,6 +96,7 @@
 						{ text: 'Bank Connector', value: 4, icon: 'bank' },
 					]} />
 			</div>
+			{/if}
 
 			<!-- <Button text="test" onClick={() => accounts.test()} /> -->
 

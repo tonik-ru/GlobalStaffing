@@ -94,9 +94,9 @@
 
 {#if $AddressBookInterface.states.isLoad && $AddressBookInterface.data && $AddressBookInterface.data.length > 0}
 	{#if activeComponent == 'Customers'}
-		<div class="container page_main mb-5">
-			<div class="mb-4 dt w100">
-				<DataGrid search sortable mobileFlex={false} mobileColumnsIndex="0,6">
+		<div class="container page_main">
+			<div class="dt w100">
+				<DataGrid search sortable mobileFlex={false} mobileColumnsIndex="0,6" className="mb-0">
 					<div class="g-h">
 						<div class="g-c">Name</div>
 						<div class="g-c">Recipient</div>

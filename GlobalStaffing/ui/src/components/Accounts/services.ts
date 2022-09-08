@@ -329,26 +329,20 @@ export class Accounts {
         console.log(res);
         return res;
     };
-    getAccounts = async () => {
-        
+    getAccounts = async (saveTostore = true) => {
         const response = await fetch.POSTJSON('getAccounts', {all: true});
         let res = undefined;
         if (response.ok) {
             res = await response.json();
-            updateStore.store = AccountsInterface;
-            updateStore.object = "objects";
-            updateStore.key = "accounts";
-            updateStore.value = res;
-            updateStore.update();
+            if  (saveTostore){
 
-            updateStore.store = AccountsInterface;
-            updateStore.object = "states";
-            updateStore.key = "isLoad";
-            updateStore.value = true;
-            updateStore.update();
-
-            
-
+                multiUpdateStore.store = AccountsInterface;
+                multiUpdateStore.set = [
+                    {object: "objects",  key: "accounts", value: res },
+                    {object: "states", key: "isLoad", value: true},
+                ];
+                multiUpdateStore.update();
+            }
         }
         console.log(res);
         return res;
@@ -483,130 +477,89 @@ export class Accounts {
         window['linkHandler'].open();
     };
 
-    getApps = async () => {
+    getApps = async (saveToStore = true) => {
  
         let response = await fetch.POSTJSON('getApps', {});
         let res;
         if (response.ok) {
             res = await response.json();
 
-            let accs =  await this.getAccounts();
+            let accs =  await this.getAccounts(false);
 
             for (let i = 0; i < res.length; i++){
                 res[i].usage = accs.filter((e) => { return e.appID == res[i].id});
             }
-
-            updateStore.store = AccountsInterface;
-            updateStore.object = "objects";
-            updateStore.key = "apps";
-            updateStore.value = res;
-            updateStore.update();
-
-            console.log(res);
-
-            updateStore.store = AccountsInterface;
-            updateStore.object = "states";
-            updateStore.key = "isLoadApps";
-            updateStore.value = true;
-            updateStore.update();
+            if (saveToStore){
+                multiUpdateStore.store = AccountsInterface;
+                multiUpdateStore.set = [
+                    {object: "objects",  key: "apps", value: res },
+                    {object: "states", key: "isLoadApps", value: true},
+                ];
+                multiUpdateStore.update();
+            }
         }
         return res;
     }
 
-    getWallets = async () => {
-        await this.getApps();
-        let _AccountsInterface = get(AccountsInterface);
-        if (_AccountsInterface.objects.apps.length > 0){
-            let wallets = _AccountsInterface.objects.apps.filter(e => { return e.exchangeID == 0 && e.plaidID == 0 && e.cardExternalID == '' && e.archiveDate == "0001-01-01T00:00:00"})
-            console.log(wallets);
-            updateStore.store = AccountsInterface;
-            updateStore.object = "objects";
-            updateStore.key = "wallets";
-            updateStore.value = wallets;
-            updateStore.update();
+    getWallets = async (saveToStore = true) => {
+        let apps = await this.getApps(false);
+        // let _AccountsInterface = get(AccountsInterface);
+        let wallets;
+        if (apps.length > 0){
+            wallets = apps.filter(e => { return e.exchangeID == 0 && e.plaidID == 0 && e.cardExternalID == '' && e.archiveDate == "0001-01-01T00:00:00"})
 
-            updateStore.store = AccountsInterface;
-            updateStore.object = "objects";
-            updateStore.key = "apps";
-            updateStore.value = [];
-            await updateStore.update();
-
-            updateStore.store = AccountsInterface;
-            updateStore.object = "states";
-            updateStore.key = "isLoadWallets";
-            updateStore.value = true;
-            updateStore.update();
+            if(saveToStore){
+                multiUpdateStore.store = AccountsInterface;
+                multiUpdateStore.set = [
+                    {object: "objects",  key: "wallets", value: wallets },
+                    {object: "states", key: "isLoadWallets", value: true},
+                ];
+                multiUpdateStore.update();
+            }      
         }
-
-       
+        return wallets;
     }
-    getCards = async () => {
-        await this.getApps();
-        let _AccountsInterface = get(AccountsInterface);
-        if (_AccountsInterface.objects.apps.length > 0){
-            let cards = _AccountsInterface.objects.apps.filter(e => { return e.cardExternalID !== ''})
-            updateStore.store = AccountsInterface;
-            updateStore.object = "objects";
-            updateStore.key = "cards";
-            updateStore.value = cards;
-            updateStore.update();
-
-            updateStore.store = AccountsInterface;
-            updateStore.object = "objects";
-            updateStore.key = "apps";
-            updateStore.value = [];
-            await updateStore.update();
-
-            updateStore.store = AccountsInterface;
-            updateStore.object = "states";
-            updateStore.key = "isLoadCards";
-            updateStore.value = true;
-            updateStore.update();
+    getCards = async (saveToStore = true) => {
+        let apps = await this.getApps(false);
+        let cards;
+        if (apps.length > 0){
+            cards = apps.filter(e => { return e.cardExternalID !== ''})
+            if(saveToStore){
+                multiUpdateStore.store = AccountsInterface;
+                multiUpdateStore.set = [
+                    {object: "objects",  key: "cards", value: cards },
+                    {object: "states", key: "isLoadCards", value: true},
+                ];
+                multiUpdateStore.update();
+            }            
         }
 
-        console.log(_AccountsInterface.objects);
+        return cards;
     }
     getBanks = async () => {
         let response = await fetch.POSTJSON('getPlaids', {id: 0});
         let res;
         if (response.ok) {
             res = await response.json();
-            updateStore.store = AccountsInterface;
-            updateStore.object = "objects";
-            updateStore.key = "banks";
-            updateStore.value = res;
-            updateStore.update();
-
-            updateStore.store = AccountsInterface;
-            updateStore.object = "states";
-            updateStore.key = "isLoadBanks";
-            updateStore.value = true;
-            updateStore.update();
+            multiUpdateStore.store = AccountsInterface;
+            multiUpdateStore.set = [
+                {object: "objects",  key: "banks", value: res },
+                {object: "states", key: "isLoadBanks", value: true},
+            ];
+            multiUpdateStore.update();
         }
     }
 
     close = async() =>{
         const _AccountsMethods = clone(AccountsMethods);
-        updateStore.store = AccountsInterface;
-        updateStore.object = "objects";
-        updateStore.value = _AccountsMethods.objects;
-        updateStore.update();
 
-        updateStore.store = AccountsInterface;
-        updateStore.object = "states";
-        updateStore.value = _AccountsMethods.states;
-        updateStore.update();
-
-        updateStore.store = AccountsInterface;
-        updateStore.object = "account";
-        updateStore.value = _AccountsMethods.account;
-        updateStore.update();
-
-        updateStore.store = AccountsInterface;
-        updateStore.object = "objects";
-        updateStore.key = "proxyList";
-        updateStore.value = _AccountsMethods.objects.proxyList;
-        updateStore.update();
+        multiUpdateStore.store = AccountsInterface;
+        multiUpdateStore.set = [
+            {object: "objects",  value: _AccountsMethods.objects },
+            {object: "states",  value: _AccountsMethods.states },
+            {object: "account",  value: _AccountsMethods.account },
+            {object: "states", key: "isLoadBanks", value: true},
+        ];
     }
 
     saveAccount = async(e) => {
@@ -641,7 +594,6 @@ export class Accounts {
             updateStore.value = res;
             updateStore.update();
 
-            console.log(res);
             return res;
         }
         return []; 
@@ -746,7 +698,6 @@ export class Accounts {
         if (response.ok) {
             res = await response.json();
             if (res.errors.length == 0 ){
-                console.log('ok ->');
                 return true;
             }
         }
