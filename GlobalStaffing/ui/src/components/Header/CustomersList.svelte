@@ -145,12 +145,12 @@
 						<span class="d-flex flex-row gap-1 align-items-center">
 							{$accountInformation.firstName}
 							{#if $accountInformation.kycApproved}
-								<SvgIcon icon="check-circle-green" size={12} data-tip="KYC Approved" />
+								<SvgIcon icon="check-circle-green" size={12} data-tip="KYC approved" />
 							{:else if !$accountInformation.kycApproved && $accountInformation.kycSubmitted}
-								<SvgIcon icon="nopack/animated-fixed-loader" size={14} data-tip="KYC Approval Pending" />
+								<SvgIcon icon="nopack/animated-fixed-loader" size={14} data-tip="KYC approval pending" />
 							{:else}
 								<span class="c-p" style="height:19px" on:click|preventDefault={()=>location.replace('/login?getKYC')}>
-									<SvgIcon icon="warning-red" size={14} data-tip="KYC Not Submitted" />
+									<SvgIcon icon="warning-red" size={14} data-tip="KYC not aubmitted" />
 								</span>
 							{/if}
 						</span>

@@ -128,6 +128,8 @@ const handlePlaceAutocomplete = (place) => {
 export const loadState = async (state) => {
 	if (state && state.params && state.params.invite && state.url.indexOf('register') <= -1) {
 		invitationKey = state.params.invite;
+		invitationKey = encodeURIComponent(invitationKey)
+		debugger
 		await userLogoff(false, false, true);
 		loginScreen('invite');
 	} else if (state && state.url && state.url.indexOf('register') > -1) {
