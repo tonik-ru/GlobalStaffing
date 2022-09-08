@@ -98,7 +98,7 @@
 			$goto("/login");
 		} else if (state == "register") {
 			if (getParam("invite").length) {
-				$goto(`/login?invite=${getParam("invite")}`);
+				$goto(`/login?`, {invite:getParam("invite").toString()});
 			} else {
 				$goto("/login");
 			}

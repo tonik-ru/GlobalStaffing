@@ -20,6 +20,7 @@
 </script>
 
 <div id="wiz_transfer" class="row g-3">
+	<Button text="test" onClick={()=>$goto(`/activity`, {id:"0xB21950C90DFade443479BF589c338a4e1580b0b2"})} />
 	{#if !$PaymentsInterface.ui.transactionSuccess}
 		{#if $PaymentsInterface.ui.wizardStep == 1}
 			<div class="col-12">
@@ -78,7 +79,7 @@
 					kind="default"
 					className="round btn-w2"
 					size="sm"
-					onClick={() => $goto(`/activity?id=${$PaymentsInterface.objects.transactionConfirmationData.sourcewallet}`)} />
+					onClick={() => $goto(`/activity`, {id:$PaymentsInterface.objects.transactionConfirmationData.sourcewallet})} />
 				{#if $PaymentsInterface.objects.transactionConfirmationData.blockchain}
 					<Button
 						text="Blockhain Activity"

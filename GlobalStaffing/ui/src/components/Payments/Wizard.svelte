@@ -10,7 +10,7 @@
 	import { menus } from '../../services/utilities/stores';
 	import { permissions } from '../../services/utilities/permissions';
 	import { truncate } from '../../services/utilities/format';
-	import {goto, activeRoute, afterUrlChange, params} from '@roxi/routify'
+	import {goto, activeRoute, afterUrlChange, params, url} from '@roxi/routify'
 
 	export let open = false;
 	export let startingType = 0;
@@ -27,8 +27,10 @@
 		if (payments) {
 			await payments.resetWizard();
 		}
-		let params = deleteParams({w:["pay","transfer"]}, true)
-		$goto($activeRoute.leaf.node.path, {...params});
+		setTimeout(()=> { // timeout because sometimes link is pressed in wizard which $goto other page with possible other param and this $goto was overwritting that redirect
+			let params = deleteParams({w:["pay","transfer"]}, true)
+			$goto($activeRoute.leaf.node.path, {...params});
+		}, 100)
 	});
 
 	$afterUrlChange(async ()=> {

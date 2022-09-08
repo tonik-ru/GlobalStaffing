@@ -113,7 +113,7 @@
 												{ text: 'Crypto Wallet', value: 1 },
 												{ text: 'Wire Transfer', value: 5 },
 												{ text: 'Bank Withdrawal', value: 55 },
-												{ text: 'Bitpay', value: 4, disabled: isProduction },
+												{ text: 'Bitpay', value: 4, disabled: true },
 											]}
 											bind:selectedValue={$NewProfile.type}
 											on:select={() => payments.initCreateNewDestination()} />
@@ -211,7 +211,7 @@
 											bind:PaymentsInterface={$PaymentsInterface}
 											bind:NewRecipient={$NewRecipient}
 											bind:payments
-											bind:NewProfile={$NewProfile} />
+											/>
 									{/if}
 								{:else if $NewProfile.type == 55}
 									<div class="col-12">
@@ -471,7 +471,7 @@
 						kind="default"
 						className="round btn-w2"
 						size="sm"
-						onClick={() => $goto(`/activity?id=${$PaymentsInterface.objects.transactionConfirmationData.sourcewallet}`)} />
+						onClick={() => $goto(`/activity`, {id:$PaymentsInterface.objects.transactionConfirmationData.sourcewallet})} />
 					{#if $PaymentsInterface.objects.transactionConfirmationData.blockchain}
 						<Button
 							text="Blockhain Activity"

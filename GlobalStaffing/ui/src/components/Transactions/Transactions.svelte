@@ -15,6 +15,7 @@
 	import VirtualList from '../elements/VirtualList.svelte';
 	import Device from '../helpers/Device.svelte';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
+
 	const core = new Transactions();
 
 	let isMounted = false;

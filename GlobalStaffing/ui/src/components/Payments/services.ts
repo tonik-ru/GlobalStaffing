@@ -1715,6 +1715,7 @@ export class Payments {
     }
 
     initCreateNewDestination = async (type?) => {
+        debugger
         const _newProfileMethod = clone(newProfileMethod)
         let _NewProfile = get(NewProfile)
         const _PaymentsInterface = get(PaymentsInterface);
@@ -1735,7 +1736,6 @@ export class Payments {
         let proceed = true;
         // WIRE TRANSFER
         if (_NewProfile.type == 5) {
-            debugger
             // FILL OUT NEWRECIPIENT WITH STORED RECIPIENT DATA
             _NewRecipient = isSafe(() => _PaymentsInterface.recipient.data.recipients[0]) ? _PaymentsInterface.recipient.data.recipients[0] : _NewRecipient;
             if (_PaymentsInterface.recipient.data && !_PaymentsInterface.recipient.data.aggreementTrigger) {

@@ -485,7 +485,7 @@
 											size="md"
 											icon="graph"
 											kind="default round btn-w1 mt-2 dAlignCenter"
-											onClick={() => $goto(`/activity?id=${data.address}`)} />
+											onClick={() => $goto(`/activity`, {id:data.address})} />
 									{/if}
 								</div>
 							{:else}
@@ -498,7 +498,7 @@
 										className="btn-md-sm"
 										icon="graph"
 										kind="white round btn-w1"
-										onClick={() => $goto(`/activity?id=${data.address}`)} />
+										onClick={() => $goto(`/activity`, {id:data.address})} />
 								</div>
 							{/if}
 						</div>

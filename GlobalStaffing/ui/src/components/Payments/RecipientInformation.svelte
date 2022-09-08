@@ -25,8 +25,7 @@
 	export let PaymentsInterface;
 	export let payments;
 	export let NewRecipient;
-	export const NewProfile = undefined;
-
+	
 	export let profileEditStep = false;
 
 	let countries, states;
