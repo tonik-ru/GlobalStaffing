@@ -52,8 +52,9 @@
 			m = Math.floor((count - h * 3600) / 60);
 			s = count - h * 3600 - m * 60;
 		}
-		offset.set(Math.max(count - 1, 0) / countdown);
-		rotation.set((Math.max(count - 1 , 0) / countdown) * 360);
+		
+		offset.set(Math.max(count - 1, 0) / countdown + (reverse ? 1 : 0));
+		rotation.set((Math.max(count - 1 , 0) / countdown + (reverse ? 1 : 0)) * 360);
 
 		if (timeBasedClass && timeBasedClass.class && count <= timeBasedClass.timeleft) {
 			timeBasedClassExtract = timeBasedClass.class
@@ -124,7 +125,7 @@
 	});
 </script>
 
-<main class="{className} {timeBasedClassExtract} {tiny ? "tiny": ""} {pulseClass} {circle ? 'circle' : ''}">
+<main class="{className} {timeBasedClassExtract} {tiny ? "tiny": ""} {reverse ? "reverse" : ""} {pulseClass} {circle ? 'circle' : ''}">
 	{#if circle}
 		<svg in:fly={{ y: -5 }} viewBox={tiny ? "-4 -4 8 8" : "-50 -50 100 100" } preserveAspectRatio="xMaxYMax meet" width={circle ? tiny ? 1 : 250 : 300} height={circle ? tiny ? 1 : 250 : 80} class={componentClass} {...$$restProps}>
 			<title>Remaining: {count}</title>
@@ -217,8 +218,9 @@
 	main.circle {padding: 0rem 1rem;}
 	main svg { transform-origin: center;}
 	main.tiny svg {transform:scale(1.06)}
-	main.danger circle.cd_emptycircle {color:#FFB3B3 !important}
-	main.danger path.cd_fillcircle {stroke:#C81818 !important}
+	main.tiny.reverse:not(.danger) circle.cd_emptycircle {color:var(--bg-default) !important}
+	main.danger circle.cd_emptycircle {color:#ff666635 !important}
+	main.danger path.cd_fillcircle {stroke:#c11d1de0 !important}
 
 	main.pulse svg {animation-name: pulse;
             animation-duration: 1s;

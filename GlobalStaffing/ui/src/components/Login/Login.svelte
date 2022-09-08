@@ -209,7 +209,8 @@
 							<div class="d-flex justify-content-center mb-3 align-items-stretch">
 								<div class="p-r d-flex w60 flex-1">
 									<Input
-										type="number"
+										type="search"
+										inputmode="numeric"
 										selectAll
 										autocomplete="off"
 										placeholder="Your Token"

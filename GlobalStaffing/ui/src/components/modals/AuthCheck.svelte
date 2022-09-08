@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
-	import { Input, ModalHandler, SvgIcon } from '../../services/elements';
+	import { Input, ModalHandler, SvgIcon, Countdown } from '../../services/elements';
 	import Storage from '../../services/utilities/storage';
 
 	const dispatch = createEventDispatcher();
@@ -15,10 +15,12 @@
 	let message = 'Please enter ';
 	let answers = {};
 	let userAgreement = false;
+	let pauseCountDowns = false;
 
 	const handleAuthReturn = () => {
 		authentication = { ...authentication, ...answers };
 		data = authentication;
+		pauseCountDowns = true;
 		dispatch('submit');
 	};
 
@@ -35,6 +37,8 @@
 	};
 
 	onMount(() => {
+		pauseCountDowns = false;
+
 		if (storage.getCookie('fiatBankAgreement') == '1') {
 			userAgreement = true;
 		}
@@ -105,7 +109,11 @@
 			validate
 			on:close
 			on:submit={handleAuthReturn}>
-			<p>{message || ''}</p>
+
+			{#if message}
+				<p>{message}</p>
+			{/if}
+
 			{#if data.question}
 				{#if data.questionList}
 					{#each data.questionList as question, index}
@@ -118,7 +126,8 @@
 								autocomplete="off"
 								nativeAutocomplete={false}
 								bind:value={answers['q' + (index + 1)]}
-								componentClass=" s__2 mx-auto text-center border-round mb-2" />
+								className="w100 maxW70"
+								componentClass=" s__2 w100 mx-auto text-center border-round mb-2" />
 						</div>
 					{/each}
 					<hr />
@@ -133,7 +142,8 @@
 					placeholder="PIN Code"
 					autocomplete="off"
 					bind:value={authentication.pin}
-					componentClass=" s__2 mx-auto text-center border-round mb-2" />
+					className="w100 maxW70"
+					componentClass=" s__2 w100 mx-auto text-center border-round mb-2" />
 			{/if}
 
 			{#if data.sms}
@@ -144,7 +154,8 @@
 					placeholder="SMS Code"
 					autocomplete="off"
 					bind:value={authentication.sms}
-					componentClass=" s__2 mx-auto text-center border-round mb-2" />
+					className="w100 maxW70"
+					componentClass=" s__2 w100 mx-auto text-center border-round mb-2" />
 			{/if}
 
 			{#if data.email}
@@ -155,7 +166,8 @@
 					placeholder="Email Code"
 					autocomplete="off"
 					bind:value={authentication.email}
-					componentClass=" s__2 mx-auto text-center border-round mb-2" />
+					className="w100 maxW70"
+					componentClass=" s__2 w100 mx-auto text-center border-round mb-2" />
 			{/if}
 			{#if data.pass}
 				<Input
@@ -165,22 +177,28 @@
 					placeholder="Password"
 					autocomplete="off"
 					bind:value={authentication.pass}
-					componentClass=" s__2 mx-auto text-center border-round mb-2" />
+					className="w100 maxW70"
+					componentClass=" s__2 w100 mx-auto text-center border-round mb-2" />
 			{/if}
 
 			{#if data.twoFA}
-                   <Input
-                    minLength="6"
-                    maxLength="6"
-                    inputmode="numeric"
-                    pattern="{'^[0-9]{1,6}$'}"
-                    autocomplete="one-time-code"
-					type="text"
+				<div class="p-r mx-auto mb-2 w100 maxW70">
+					<Input
+					minLength="6"
+					maxLength="6"
+					type="search"
+					inputmode="numeric"
+					pattern="{'^[0-9]{1,6}$'}"
 					required="silent"
 					nativeAutocomplete={false}
 					placeholder="2FA Code"
+					name="2fa"
 					bind:value={authentication.twoFA}
-					componentClass=" s__2 mx-auto text-center border-round mb-2" />
+					componentClass=" s__2 mx-auto w100 text-center border-round" />
+					<div class="p-a l-r" style="top:2px;">
+						<Countdown isClock restartOnReachEnd devideFactor={2} pulse={4} pause={pauseCountDowns} timeBasedClass={{timeleft:3, class:"danger"}} tiny reverse style="width:25px;" className="p-2 m-0 text-muted-light" on:done={()=> authentication.twoFA = ""}/>
+					</div>
+				</div>
 			{/if}
 
 			{#if note}

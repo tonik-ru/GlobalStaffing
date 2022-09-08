@@ -906,88 +906,89 @@
 				{#if loading}
 					<SpinLoader delay={false} className="AlignCenter my-2" />
 				{:else}
-					{#await wait(accounts.length > 100 || items.length > 300 ? 700 : 0)}
+					{#if search && items.length > 5}
+						<div class="p-3">
+							<Search element={id} autoFocus={$device.desktop} size="" child="gs_cm_item" className="" />
+						</div>
+					{/if}
+					<div class="gs_cmw_i w100 h100" use:createScrollBar>
+						{#each items as item, i}
+							<span
+								class="gs_cm_item wfc minW100 d-flex {!itemAddonText && itemAddonSubText ? 'flex-column' : 'gap-2 flex-row justify-content-start align-items-center'} "
+								class:active={selectedValue == item[itemValueKey]}
+								class:dn-i={(hideSelectedFromList && selectedItem == item) || item.hidden || (sharedItemsObj && sharedItemsObj[item[itemValueKey]] != undefined)}
+								class:hover={hoverItem == item}
+								value={item[itemValueKey]}
+								on:click={() => handleItemClick(item[itemValueKey])}
+								on:click={item['click'] || undefined}>
+								{#if flags}
+									<div class="fflag fflag-{item[itemValueKey].toUpperCase()} db me-2" />
+								{/if}
+								{#if coins}
+									<span class="wfc nowrap d-flex align-items-center"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
+								{/if}
+
+								{#if accounts.length > 0 && accounts[i]}
+									<span class="d-flex flex-column gap-1">
+										<span class="d-flex flex-row gap-2 align-items-center">
+											{item[itemTextKey]}
+											{#if accounts[i].isBB}
+												<span class="d-flex flex-row gap-0 fs70 align-items-center">
+													<SvgIcon icon="bolt" size={11} className="bba-primary bbCoinBolt" />BB
+												</span>
+											{/if}
+											<span class="dn-i">{item[itemValue2Key]}</span>
+										</span>
+										{#if accounts[i].coins[0] && accounts[i].coins[0].balanceFiat != undefined}
+											<div class="d-flex flex-row gap-2 align-items-center">
+												<span class="text-muted fs90 t-6">
+													{FormatString.Currency(accounts[i].coins[0].balanceFiat)}
+												</span>
+												<span class="text-muted fs100">
+													<SvgIcon fiatAmountHide size={16} coinCode={accounts[i].coins[0].coinCode} coinAmount={accounts[i].coins[0].balanceCoin} />
+												</span>
+											</div>
+										{/if}
+									</span>
+								{:else}
+									<!-- GENERAL ITEM DISPLAY -->
+									<span class="wfc text-break" class:nowrap={!$device.mobile}>
+										{item[itemTextKey]}
+									</span>
+								{/if}
+
+								{#if flags && codes && item['phoneCode']}
+									<span class="muted-light ms-2">+{item['phoneCode']}</span>
+								{/if}
+
+								<!-- ADDON -->
+								{#if (itemAddonText && item[itemAddonText]) || (itemAddonSubText && item[itemAddonSubText])}
+									<div class="BBdd_addon {!itemAddonText && itemAddonSubText ? '' : 'ms-auto text-end'} d-flex flex-column {addonParentClass}">
+										{#if item[itemAddonText]}
+											<span class="BBdd_addon_title fs90 {item[itemAddonTextClass] || undefined}">
+												{item[itemAddonText]}
+											</span>
+										{/if}
+										{#if itemAddonSubText && item[itemAddonSubText]}
+											<span class="BBdd_addon_subtitle fs80 {item[itemAddonSubTextClass] || undefined}">
+												{item[itemAddonSubText]}
+											</span>
+										{/if}
+										{#if addonTitle}
+											<span class="BBdd_addon_title fs70 {addonTitleClass || undefined}">
+												{addonTitle}
+											</span>
+										{/if}
+									</div>
+								{/if}
+							</span>
+						{/each}
+					</div>
+					<!-- AWAIT CAUSING INFINITE LOOP!!!-->
+					<!-- {#await wait(accounts.length > 100 || items.length > 300 ? 700 : 10)}
 						<SpinLoader delay={false} className="AlignCenter my-2" />
 					{:then a}
-						{#if search && items.length > 5}
-							<div class="p-3">
-								<Search element={id} autoFocus={$device.desktop} size="" child="gs_cm_item" className="" />
-							</div>
-						{/if}
-						<div class="gs_cmw_i w100 h100" use:createScrollBar>
-							{#each items as item, i}
-								<span
-									class="gs_cm_item wfc minW100 d-flex {!itemAddonText && itemAddonSubText ? 'flex-column' : 'gap-2 flex-row justify-content-start align-items-center'} "
-									class:active={selectedValue == item[itemValueKey]}
-									class:dn-i={(hideSelectedFromList && selectedItem == item) || item.hidden || (sharedItemsObj && sharedItemsObj[item[itemValueKey]] != undefined)}
-									class:hover={hoverItem == item}
-									value={item[itemValueKey]}
-									on:click={() => handleItemClick(item[itemValueKey])}
-									on:click={item['click'] || undefined}>
-									{#if flags}
-										<div class="fflag fflag-{item[itemValueKey].toUpperCase()} db me-2" />
-									{/if}
-									{#if coins}
-										<span class="wfc nowrap d-flex align-items-center"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
-									{/if}
-
-									{#if accounts.length > 0 && accounts[i]}
-										<span class="d-flex flex-column gap-1">
-											<span class="d-flex flex-row gap-2 align-items-center">
-												{item[itemTextKey]}
-												{#if accounts[i].isBB}
-													<span class="d-flex flex-row gap-0 fs70 align-items-center">
-														<SvgIcon icon="bolt" size={11} className="bba-primary bbCoinBolt" />BB
-													</span>
-												{/if}
-												<span class="dn-i">{item[itemValue2Key]}</span>
-											</span>
-											{#if accounts[i].coins[0] && accounts[i].coins[0].balanceFiat != undefined}
-												<div class="d-flex flex-row gap-2 align-items-center">
-													<span class="text-muted fs90 t-6">
-														{FormatString.Currency(accounts[i].coins[0].balanceFiat)}
-													</span>
-													<span class="text-muted fs100">
-														<SvgIcon fiatAmountHide size={16} coinCode={accounts[i].coins[0].coinCode} coinAmount={accounts[i].coins[0].balanceCoin} />
-													</span>
-												</div>
-											{/if}
-										</span>
-									{:else}
-										<!-- GENERAL ITEM DISPLAY -->
-										<span class="wfc text-break" class:nowrap={!$device.mobile}>
-											{item[itemTextKey]}
-										</span>
-									{/if}
-
-									{#if flags && codes && item['phoneCode']}
-										<span class="muted-light ms-2">+{item['phoneCode']}</span>
-									{/if}
-
-									<!-- ADDON -->
-									{#if (itemAddonText && item[itemAddonText]) || (itemAddonSubText && item[itemAddonSubText])}
-										<div class="BBdd_addon {!itemAddonText && itemAddonSubText ? '' : 'ms-auto text-end'} d-flex flex-column {addonParentClass}">
-											{#if item[itemAddonText]}
-												<span class="BBdd_addon_title fs90 {item[itemAddonTextClass] || undefined}">
-													{item[itemAddonText]}
-												</span>
-											{/if}
-											{#if itemAddonSubText && item[itemAddonSubText]}
-												<span class="BBdd_addon_subtitle fs80 {item[itemAddonSubTextClass] || undefined}">
-													{item[itemAddonSubText]}
-												</span>
-											{/if}
-											{#if addonTitle}
-												<span class="BBdd_addon_title fs70 {addonTitleClass || undefined}">
-													{addonTitle}
-												</span>
-											{/if}
-										</div>
-									{/if}
-								</span>
-							{/each}
-						</div>
-					{/await}
+					{/await} -->
 				{/if}
 			</div>
 		{/if}

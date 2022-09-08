@@ -681,6 +681,12 @@ html.no-touch *[data-ta-arrow]:hover:after { transform: translateY(2px); -webkit
 input[type="number"]::-webkit-outer-spin-button,
 input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 input[type="number"] { -moz-appearance: textfield; }
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-results-button,
+input[type="search"]::-webkit-search-results-decoration {
+  display: none;
+}
 select[readonly] { touch-action: none !important; user-select: none !important; pointer-events: none !important; }
 
 .mc-c1 { fill: var(--icon-fill-primary); }
