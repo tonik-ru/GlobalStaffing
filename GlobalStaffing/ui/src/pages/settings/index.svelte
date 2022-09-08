@@ -1,11 +1,5 @@
 <script lang="ts">
-  import { url,goto } from '@roxi/routify';
-
-  // export let context
-  // const {node} = context
-
-  // console.log(node.children);
-
+  import { goto } from '@roxi/routify';
   $goto("../security/access")
 
 </script>

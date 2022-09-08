@@ -10,7 +10,7 @@
     }
 
     if ((!$accountInformation || $accountInformation.loginStatus != 200) && !isPublicPage) {
-        $goto("./login")
+        $goto("/login")
     }
 
 </script>

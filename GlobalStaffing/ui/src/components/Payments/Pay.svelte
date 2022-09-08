@@ -471,7 +471,7 @@
 						kind="default"
 						className="round btn-w2"
 						size="sm"
-						onClick={() => $goto(`../activity?id=${$PaymentsInterface.objects.transactionConfirmationData.sourcewallet}`)} />
+						onClick={() => $goto(`/activity?id=${$PaymentsInterface.objects.transactionConfirmationData.sourcewallet}`)} />
 					{#if $PaymentsInterface.objects.transactionConfirmationData.blockchain}
 						<Button
 							text="Blockhain Activity"

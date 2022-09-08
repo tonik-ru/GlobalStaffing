@@ -5,7 +5,7 @@
 	import {accountInformation} from '../services/utilities/stores';
 
 	if (!$accountInformation || $accountInformation.loginStatus != 200) {
-        $goto("./login")
+        $goto("/login")
     }
 
 </script>

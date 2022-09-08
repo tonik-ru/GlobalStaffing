@@ -11,7 +11,7 @@
     import { onMount } from 'svelte';
 
     if (!$accountInformation || $accountInformation.loginStatus != 200) {
-        $goto("./login")
+        $goto("/login")
     }
 
     $headerH = 117;

@@ -57,7 +57,7 @@
 	};
 
 	const gotoBilling = () => {
-		$goto("../settings/gas")
+		$goto("/settings/gas")
 	};
 </script>
 

@@ -21,7 +21,7 @@
         if (!$permissions.NFTView && !$permissions.NFTEdit) {
             isMounted = false;
             _RecurringModals.noPermissions("Wattum");
-            $goto("../");
+            $goto("/");
             return;
         }
         isMounted = true;

@@ -483,7 +483,7 @@
 					Your KYC was submitted successfully. We are waiting for your identity verification.<br />Once it is verified, you will be notified by our team.
 				</p>
 				{#if $accountInformation && ($accountInformation.customerState == 1 || $accountInformation.customerState == 3)}
-					<Button text="Continue To Dashboard" kind="primary round mb-2" size="lg" onClick={() => $goto("./")} />
+					<Button text="Continue To Dashboard" kind="primary round mb-2" size="lg" onClick={() => $goto("/")} />
 					<Button text="Close" kind="default round" size="sm" className="btn-w1" onClick={() => dispatch('logout')} />
 				{:else}
 					<Button text="Close" kind="primary round" size="lg" onClick={() => dispatch('logout')} />

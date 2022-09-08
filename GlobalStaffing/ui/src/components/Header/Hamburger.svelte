@@ -95,7 +95,7 @@
 				<div
 					in:fly={{ y: 15, delay: 100, duration: 200, easing: quadInOut }}
 					class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center msn"
-					on:click={() => handleGoTo("./")}>
+					on:click={() => handleGoTo("/")}>
 					<SvgIcon icon="/nopack/multicolor/mc-wallet" className="mb-3" size="sm" />
 					<span class="t-6 fs90">Dashboard</span>
 				</div>
@@ -103,7 +103,7 @@
 					<div
 						in:fly={{ y: 15, delay: 100, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center msn"
-						on:click={() => handleGoTo("./activity")}>
+						on:click={() => handleGoTo("/activity")}>
 						<SvgIcon icon="/nopack/multicolor/mc-recurringdeposit" className="mb-3" size="sm" />
 						<span class="t-6 fs90">Activity</span>
 					</div>
@@ -111,7 +111,7 @@
 				<div
 					in:fly={{ y: 15, delay: 120, duration: 200, easing: quadInOut }}
 					class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center msn"
-					on:click={() => handleGoTo("./settings")}>
+					on:click={() => handleGoTo("/settings")}>
 					<SvgIcon icon="/nopack/multicolor/mc-settings" className="mb-3" size="sm" />
 					<span class="t-6 fs90">Settings</span>
 				</div>
@@ -161,7 +161,7 @@
 					<div
 						in:fly={{ y: 15, delay: 160, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-						on:click={() => handleGoTo("./invoices")}>
+						on:click={() => handleGoTo("/invoices")}>
 						<SvgIcon icon="/nopack/multicolor/mc-paybills" className="mb-3" size="sm" />
 						<span class="t-6 fs90">Request</span>
 					</div>
@@ -195,7 +195,7 @@
 					<div
 						in:fly={{ y: 15, delay: 270, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-						on:click={() => handleGoTo("./accounts")}>
+						on:click={() => handleGoTo("/accounts")}>
 						<SvgIcon icon="/nopack/multicolor/mc-accounts" className="mb-3" size="sm" />
 						<span class="t-6 fs90">Wallets</span>
 					</div>
@@ -203,7 +203,7 @@
 				<div
 					in:fly={{ y: 15, delay: 280, duration: 200, easing: quadInOut }}
 					class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-					on:click={() => handleGoTo("./settings/users")}>
+					on:click={() => handleGoTo("/settings/users")}>
 					<SvgIcon icon="/nopack/multicolor/mc-users" className="mb-3" size="sm" />
 					<span class="t-6 fs90">Users</span>
 				</div>
@@ -220,7 +220,7 @@
 					<div
 						in:fly={{ y: 15, delay: 260, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-						on:click={() => handleGoTo("./wattum")}>
+						on:click={() => handleGoTo("/wattum")}>
 						<SvgIcon icon="/nopack/multicolor/mc-scheduledpay" className="mb-3" size="sm" />
 						<span class="t-6 fs90">Wattum</span>
 					</div>
@@ -233,7 +233,7 @@
 				<div
 					in:fly={{ y: 15, delay: 100, duration: 200, easing: quadInOut }}
 					class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center"
-					on:click={() => handleGoTo("./helpdesk")}>
+					on:click={() => handleGoTo("/helpdesk")}>
 					<SvgIcon icon="/nopack/multicolor/mc-users" className="mb-3" size="sm" />
 					<span class="t-6 fs90">Help Desk</span>
 				</div>
@@ -247,7 +247,7 @@
 						<div
 							in:fly={{ y: 15, delay: 300, duration: 200, easing: quadInOut }}
 							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-							on:click={() => handleGoTo("./reports")}>
+							on:click={() => handleGoTo("/reports")}>
 							<SvgIcon icon="/nopack/multicolor/mc-recurringdeposit" className="mb-3" size="sm" />
 							<span class="t-6 fs90">Reports</span>
 						</div>
