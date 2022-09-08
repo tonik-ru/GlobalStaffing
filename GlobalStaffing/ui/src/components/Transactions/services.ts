@@ -23,8 +23,8 @@ const TransactionsMethods = {
         cboProfile: '',
         cboStatus: '',
         cboInvoice: '',
-        minTxtDebitDate: '',
-        maxTxtDebitDate: '',
+        minTxtDebitDate: "01/01/2018",
+        maxTxtDebitDate: new Date(),
         minTxtScheduleDate: '',
         maxTxtScheduleDate: '',
         choScheduleProfile: '',
@@ -157,6 +157,7 @@ export class Transactions {
 
         let _URLParams = new URLParams;
         let params = _URLParams.entries();
+        // for (let param of params) {
         for (let param of params) {
             let filters = _TransactionsInterface.ui[Object.keys(param)[0]];
             let parameters = Array.isArray(param) ? param.length == 1 && param[0].indexOf(",") > -1 ? param[0].split(",") : param : typeof param === "object" ? param[Object.keys(param)[0]] : param;
@@ -170,10 +171,10 @@ export class Transactions {
             } else if ((typeof filters == "string" || typeof filters == "number") && typeof parameters === "string") {
                 filters = parameters
             }
-
             _TransactionsInterface.ui[Object.keys(param)[0]] = filters;
         }
 
+        _TransactionsInterface.ui.txtID = _TransactionsInterface.ui.txtID !== "" ? _TransactionsInterface.ui.txtID.replace(/\D/g,'') : "";
         multiUpdateStore.store = TransactionsInterface;
         multiUpdateStore.set = [
             { object: "ui", value: _TransactionsInterface.ui }
@@ -279,7 +280,15 @@ export class Transactions {
             sendObj['toDate'] = _TransactionsInterface.ui.maxTxtDebitDate;
             if (_TransactionsInterface.ui.txtID) {// search by ID should check all dates
                 sendObj['fromDate'] = "1/1/2018";
-                sendObj['toDate'] = ""
+                sendObj['toDate'] = "";
+
+                multiUpdateStore.store = TransactionsInterface;
+                multiUpdateStore.set = [
+                    { object: "ui", key: "minTxtDebitDate", value: "01/01/2018" },
+                    { object: "ui", key: "maxTxtDebitDate", value: this.toCorrectDateFormat(new Date()) },
+                ];
+                multiUpdateStore.update();
+
             }
             sendObj['type'] = _TransactionsInterface.ui.cboType;
             sendObj['profileID'] = _TransactionsInterface.ui.cboProfile;
@@ -432,37 +441,50 @@ export class Transactions {
         updateStore.value = index;
         updateStore.update();
 
+        
         await reports.buildUI();
-
+     
         let walletIndex = _ReportsInterface.reports.buildUI.creterias.findIndex((e) => {return (e.name == 'Wallet')});
-        _ReportsInterface.reports.buildUI.creterias[walletIndex].value = _TransactionsInterface.ui.accountID;
+        _ReportsInterface.reports.buildUI.creterias[walletIndex].value = String(_TransactionsInterface.ui.accountID  == "all" ? 0 : _TransactionsInterface.ui.accountID);
         
         let fromIndex = _ReportsInterface.reports.buildUI.creterias.findIndex((e) => {return (e.name == 'From')});
-        _ReportsInterface.reports.buildUI.creterias[fromIndex].value = _TransactionsInterface.ui.minTxtScheduleDate;
+        _ReportsInterface.reports.buildUI.creterias[fromIndex].value = this.toCorrectDateFormat(_TransactionsInterface.ui.minTxtDebitDate);
         
         let toIndex = _ReportsInterface.reports.buildUI.creterias.findIndex((e) => {return (e.name == 'To')});
-        _ReportsInterface.reports.buildUI.creterias[toIndex].value = _TransactionsInterface.ui.maxTxtScheduleDate;
+        _ReportsInterface.reports.buildUI.creterias[toIndex].value = this.toCorrectDateFormat(_TransactionsInterface.ui.maxTxtDebitDate);
         
         let typeIndex = _ReportsInterface.reports.buildUI.creterias.findIndex((e) => {return (e.name == 'Type')});
-        _ReportsInterface.reports.buildUI.creterias[typeIndex].value = _TransactionsInterface.ui.cboType == "" ? 0 :  _TransactionsInterface.ui.cboType;
+        _ReportsInterface.reports.buildUI.creterias[typeIndex].value = _TransactionsInterface.ui.cboType == "" ? "0" :  String(_TransactionsInterface.ui.cboType);
         
         let profileIndex = _ReportsInterface.reports.buildUI.creterias.findIndex((e) => {return (e.name == 'Profile')});
-        _ReportsInterface.reports.buildUI.creterias[profileIndex].value = _TransactionsInterface.ui.choScheduleProfile == "" ? 0 : _TransactionsInterface.ui.choScheduleProfile;
+        _ReportsInterface.reports.buildUI.creterias[profileIndex].value = _TransactionsInterface.ui.choScheduleProfile == "" ? "0" : String(_TransactionsInterface.ui.choScheduleProfile);
         
         let statusIndex = _ReportsInterface.reports.buildUI.creterias.findIndex((e) => {return (e.name == 'Status')});
-        _ReportsInterface.reports.buildUI.creterias[statusIndex].value = _TransactionsInterface.ui.cboStatus == "" ? 0 : _TransactionsInterface.ui.cboStatus;
+        _ReportsInterface.reports.buildUI.creterias[statusIndex].value = _TransactionsInterface.ui.cboStatus == "" ? "0" : String(_TransactionsInterface.ui.cboStatus);
         
         let transactionID = _ReportsInterface.reports.buildUI.creterias.findIndex((e) => {return (e.name == 'Transaction ID')});
-        _ReportsInterface.reports.buildUI.creterias[transactionID].value = _TransactionsInterface.ui.txtID == "" ? 0 : _TransactionsInterface.ui.txtID;
+        _ReportsInterface.reports.buildUI.creterias[transactionID].value = _TransactionsInterface.ui.txtID == "" ? "0" : String(_TransactionsInterface.ui.txtID.replace(/\D/g,''));
         
 
         console.log(_ReportsInterface.reports.buildUI);
         // window.open('/reports'); 
 
-        await reports.generate();
+        // await reports.generate();
         await reports.download();
     }
 
+    toCorrectDateFormat = (e) => {
+
+        let dt = new Date(e);
+
+
+        let date = dt.getDate() <= 9 ? '0'+dt.getDate() : dt.getDate();
+        let month = dt.getMonth()+1 <= 9 ? '0'+(dt.getMonth()+1) : (dt.getMonth()+1);
+        let year = dt.getFullYear();
+
+        return month+'/'+date+'/'+year;
+
+    }
     switchAccount = async() => {
         const _TransactionsInterface = get(TransactionsInterface);
         let id = _TransactionsInterface.ui.accountID;

@@ -88,7 +88,7 @@ export class Reports {
             {object: "ui.loading", value:true}
         ];
         multiUpdateStore.update();
-        let request = await fetch.POSTJSON("runReport", { responseType: 1, Report: _ReportsInterface.reports.buildUI });
+        let request = await fetch.POSTJSON("runReport", { responseType: 1, Report: _ReportsInterface.reports.buildUI});
         if (request.ok) {
             let res = await request.json();
             let resParsed = undefined;

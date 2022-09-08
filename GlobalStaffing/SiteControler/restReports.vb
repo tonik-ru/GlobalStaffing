@@ -73,7 +73,7 @@ Public Class restReports
             For Each type As KeyValuePair(Of Integer, String) In SessionBasket.TransactionStatuses
                 creteria.dataValues.Add(New LookupItem() With {.ID = type.Key, .Value = type.Value})
             Next
-            R.creterias.Add(New ReportCriteria With {.id = 7, .name = "Transaction ID", .dataType = ReportCriteria.eCriteriaDataType.Text, .value = 0, .required = False})
+            R.creterias.Add(New ReportCriteria With {.id = 7, .name = "Transaction ID", .dataType = ReportCriteria.eCriteriaDataType.Text, .value = "", .required = False})
 
             R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
 

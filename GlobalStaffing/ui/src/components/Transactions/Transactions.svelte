@@ -15,7 +15,6 @@
 	import VirtualList from '../elements/VirtualList.svelte';
 	import Device from '../helpers/Device.svelte';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
-
 	const core = new Transactions();
 
 	let isMounted = false;
@@ -61,6 +60,13 @@
 
 	function toggleShow() {
 		isShown = !isShown;
+	}
+	const trasactionIdInputHandeler = (e) =>{
+		if (e.target.value !== "") { 
+			// console.log(e.target.value, $TransactionsInterface.ui.minTxtDebitDate); 
+			$TransactionsInterface.ui.minTxtDebitDate = "01/01/2018";
+			$TransactionsInterface.ui.txtID = $TransactionsInterface.ui.txtID.replace(/\D/g,'');
+		}
 	}
 </script>
 
@@ -212,18 +218,22 @@
 						</div>
 						<div class="col col-sm-4">
 							<div class="fg mb-3">
+								{#if ($TransactionsInterface.ui.txtID == "")}
 								<Daterange
 									label="Date Range"
 									bind:startDate={$TransactionsInterface.ui.minTxtDebitDate}
 									bind:endDate={$TransactionsInterface.ui.maxTxtDebitDate}
 									maxDate={new Date()}
-									preset="last 30 days" />
+									preset="last 30 days"/>
+								{:else}
+									<Input value={$TransactionsInterface.ui.minTxtDebitDate+' - '+$TransactionsInterface.ui.maxTxtDebitDate} label="Date Range" disabled />
+								{/if}
 							</div>
 						</div>
 
 						<div class="col col-sm-4">
-							<div class="fg mb-3">
-								<Input type="text" id="txtID" size="lg" label={_.GetLabel('ID')} autocomplete="off" placeholder={_.GetLabel('pTranID')} bind:value={$TransactionsInterface.ui.txtID} />
+							<div class="fg mb-3">								
+								<Input type="text" id="txtID" size="lg" label={_.GetLabel('ID')} autocomplete="off" placeholder={_.GetLabel('pTranID')} bind:value={$TransactionsInterface.ui.txtID} onInput={(e) => { trasactionIdInputHandeler(e); }}/>
 							</div>
 						</div>
 					</div>
@@ -324,7 +334,7 @@
 											</span>
 										</div>
 									{/if}
-
+								{/if}
 									<div class="trans_resLine right">
 										<div class="d-flex align-items-end gap-1">
 											<Dropdown
@@ -339,7 +349,7 @@
 											<Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => core.dl()} />			
 										</div>
 									</div>
-								{/if}
+								
 							</div>
 
 							<DataGrid search dynamicHeaders={$TransactionsInterface.data.debit.gridHeaders} mobileFlex={false} tabletColumnsIndex="0,1,2,3,4,5,11" mobileColumnsIndex="0,1,2,11">

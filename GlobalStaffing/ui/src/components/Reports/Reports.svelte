@@ -6,6 +6,7 @@
 	import { ActivityLoader } from '../../services/loaders';
 	import { device } from '../../services/utilities/general';
 	import { FormatString } from '../../services/utilities/format';
+	import _ from '../../services/utilities/languages';
 
 	const core = new Reports();
 	let type = 1;
@@ -22,6 +23,7 @@
 	};
 
 	onDestroy(() => {});
+
 </script>
 
 <PageTitle title="Reports">
@@ -49,7 +51,11 @@
 							{#each $ReportsInterface.reports.buildUI.creterias as criteria}
 								<div class="reports_cols col-md-3 col-12 d-flex flex-1">
 									{#if criteria.dataType == 1}
-										<Input label={criteria.name} required={criteria.required} bind:value={criteria.value} />
+										{#if criteria.name == "Transaction ID"}
+											<Input placeholder={_.GetLabel('pTranID')} label={criteria.name} required={criteria.required} bind:value={criteria.value} onInput={(e) => { e.target.value = e.target.value !== "" ? e.target.value.replace(/\D/g,'') : e.target.value; }}/>
+										{:else}
+											<Input label={criteria.name} required={criteria.required} bind:value={criteria.value} />
+										{/if}
 									{:else if criteria.dataType == 2}
 										m
 									{:else if criteria.dataType == 3}
