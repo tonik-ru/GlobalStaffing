@@ -10,6 +10,7 @@ import { Accounts } from '../Accounts/services'
 import { ModalCreate } from '../modals/modalHandler';
 import { RecurringModals } from '../modals/recurringModals';
 import { Transactions } from '../Dashboard/services';
+import { getSessionSettings } from '../../main-shared';
 
 const updateStore = new UpdateStore;
 const multiUpdateStore = new MultiUpdateStore;
@@ -66,6 +67,7 @@ const PaymentsMethods = {
         accountsNeedsReloading: false,
     },
     transactionInput: {
+        authentication_atempt: 0,
         authentication  : {},
         fromAccountID   : undefined,
         toAccountID     : undefined,
@@ -807,6 +809,14 @@ export class Payments {
                 _ui.transactionSuccess = false;
             }
             console.log({..._PaymentsInterface.objects.transactionSettings, ...res});
+            // if (!_PaymentsInterface.objects.authOpen){
+                updateStore.store = PaymentsInterface;
+                updateStore.object = 'transactionInput';
+                updateStore.key = 'authentication_atempt';
+                updateStore.value = _PaymentsInterface.transactionInput.authentication_atempt + 1;
+                updateStore.update();
+            // }
+
             multiUpdateStore.store = PaymentsInterface;
             multiUpdateStore.set = [
                 success ? { object: "objects.transactionConfirmationData", value: {..._PaymentsInterface.objects.transactionSettings, ...res} } : null,
@@ -814,9 +824,29 @@ export class Payments {
                 success ? { object: "objects", key: "transactionSettings", value: clone(PaymentsMethods.objects.transactionSettings) } : null,
                 success ? { object: "ui", value : _ui } : null,
                 !success && res.authentication ? { object: "transactionInput", key: "authentication", value: res.authentication } : null,
-                !success && res.authentication ? { object: "objects", key: "authOpen", value: true } : null
+                _PaymentsInterface.transactionInput.authentication_atempt < 2 && !success && res.authentication ? { object: "objects", key: "authOpen", value: true } : null
             ];
             multiUpdateStore.update();
+
+            console.log('Attempt', _PaymentsInterface.transactionInput.authentication_atempt);
+
+            if (!success && res.authentication  && _PaymentsInterface.transactionInput.authentication_atempt  >= 2){
+                modal.modalType = "Error";
+                modal.modalOpen = true;
+                modal.modalTitle = "Authentication Failed";
+                modal.modalOnClose = async () => {
+                    multiUpdateStore.store = PaymentsInterface;
+                    multiUpdateStore.set = [
+                        { object: "transactionInput", key: "authentication", value: res.authentication },
+                        { object: "transactionInput", key: "authentication_atempt", value: 0 },
+                        res.authentication.attempts >= 2 ? { object: "objects", key: "authOpen", value: true } : null
+                    ];
+                    multiUpdateStore.update();
+                }
+                modal.create();
+            }
+            
+            
         }
         return success;
     }
@@ -838,6 +868,7 @@ export class Payments {
         updateStore.value = _PaymentsMethods
         updateStore.update();
         if (reinit) {
+            await getSessionSettings({notifications:true });
             await this.init(keepSources);
         }
     }
@@ -927,7 +958,7 @@ export class Payments {
         let profile = _PaymentsInterface.profile;
         if (profile && !profile.data) {
             profile.data = await this.profileGet(profile.id);
-             if (profile.data && profile.data.length) {
+            if (profile.data && profile.data.length) {
                 profile = profile[0];
                 updateStore.store = PaymentsInterface;
                 updateStore.object = "profile.data";
@@ -1369,7 +1400,7 @@ export class Payments {
 
             _NewProfile.active = true;
 
-            if (_NewProfile.type == 5 || _NewProfile.type == 55) { 
+            if (_NewProfile.type == 5 || _NewProfile.type == 55) {
                 if (_NewProfile.type == 5) { // WIRE TRANSFER
                     let recipientData = _PaymentsInterface.recipient.data.recipients[0];
                     if (!recipientData.bankFirstName) {
@@ -1440,8 +1471,8 @@ export class Payments {
 
             if (_PaymentsInterface.ui.editProfile) {
                 _NewProfile.status = 3; // update profile
-            } 
-            
+            }
+
             if (save) {
                 let storeType = _NewProfile.type;
                 if (_NewProfile.type == 55) {
@@ -1462,7 +1493,7 @@ export class Payments {
                         _NewProfile.type = 55;
                     }
                 }
-                }
+            }
         }
         return res;
     }
@@ -1513,7 +1544,7 @@ export class Payments {
 
             if (profile.segment == 3) { // BANK WITHDRAWAL 
                 let apps = await this.wizardGetApps(); // also saves objects.withdrawalApps
-                if (apps && apps.bankWithdrawalApps.length) { 
+                if (apps && apps.bankWithdrawalApps.length) {
                     withdrawalApps = apps.bankWithdrawalApps;
                     genericWireID = profile.withdrawAppID
                 }
@@ -1526,7 +1557,7 @@ export class Payments {
                 withdrawalApps = genericWire;
                 if (genericWire && Array.isArray(genericWire) && genericWire.length == 1 && genericWire[0].id) {
                     genericWireID = genericWire[0].id;
-                } 
+                }
             }
 
             let _PaymentsInterface = get(PaymentsInterface);
@@ -1558,7 +1589,7 @@ export class Payments {
             { object: "objects.withdrawalApps", value: withdrawalApps}
         ];
         multiUpdateStore.update();
-        
+
         await this.navigate(true);
     }
 
@@ -1606,7 +1637,7 @@ export class Payments {
         const _PaymentsInterface = get(PaymentsInterface);
         let _PaymentsMethods = clone(PaymentsMethods);
         let _resetTransactionInput = _PaymentsMethods.transactionInput;
-        
+
         // keep from account selected so wizard doesn't crash on reinit from 2nd step
         _resetTransactionInput.fromAccountID = _PaymentsInterface.transactionInput.fromAccountID;
         _resetTransactionInput.fromCoin = _PaymentsInterface.transactionInput.fromCoin;
@@ -1638,7 +1669,7 @@ export class Payments {
             _PaymentsInterface.recipient.id = genericRecipients[0].id;
             _PaymentsInterface.recipient.name = genericRecipients[0].name;
             _PaymentsInterface.recipient.data = {recipients: genericRecipients};
-            
+
             let profiles = _PaymentsInterface.recipient.data && Array.isArray(_PaymentsInterface.recipient.data.recipients) ? _PaymentsInterface.recipient.data.recipients[0].profiles : [];
             // if no profiles or profiles don't match coinCode
             if (!profiles.length ||
@@ -1706,7 +1737,7 @@ export class Payments {
         ];
         multiUpdateStore.update();
         await this.resetNewProfile();
-        
+
         if (isSafe(() => _PaymentsInterface.recipient.data.recipients[0]) && _PaymentsInterface.recipient.data.recipients[0].bankAccountNum) {
             updateStore.store = NewProfile;
             updateStore.object = "type";
@@ -1751,7 +1782,7 @@ export class Payments {
                     await recurringModals.noRecipientsPermissions();
                     proceed = false;
                 }
-                
+
             }
             // update NewRecipient right away to avoid recipient inputs data bad bind (bind early)
             updateStore.store = NewRecipient;
@@ -1763,7 +1794,7 @@ export class Payments {
                 proceed = false;
             } else {
                 withdrawalApps = genericWire;
-            } 
+            }
 
             if (isSafe(() => _PaymentsInterface.recipient.data.recipients[0])) {
                 let fn = _PaymentsInterface.recipient.data.recipients[0].bankFirstName;
@@ -1783,7 +1814,7 @@ export class Payments {
                 proceed = false;
             }
         }
-        
+
         if (proceed) {
             if (_NewProfile.type == 55 || _NewProfile.type == 5) {
                 newRecipientDetails = true;
@@ -1791,7 +1822,7 @@ export class Payments {
             updateStore.store = NewProfile;
             updateStore.value = _NewProfile;
             await updateStore.update();
-    
+
             multiUpdateStore.store = PaymentsInterface;
             multiUpdateStore.set = [
                 { object: "ui.newProfileAdvanced", value: false },
@@ -1827,7 +1858,7 @@ export class Payments {
             updateStore.update();
             return res;
         }
-        
+
     }
 
     onCloseWizard = async () => {
@@ -1874,5 +1905,5 @@ export class Payments {
 
     }
 
-    
+
 }
