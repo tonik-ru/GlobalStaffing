@@ -22,9 +22,9 @@
                     <a href="javascript:void(0)" class="btn btn-primary btn-w2 tdn ddn btn-glow btn-lg" data-temporary="replace-on-load" ><svg class="icon-add-plus"><use xlink:href="ui/assets/content/icons/icons.svg#icon-add-plus"></use></svg></a>
                 </div>  
                 <div class="switch_tabs">
-                    <a class="switch_tab" data-id="sw_Account" data-switchrun="search(1)">Wallets</a>
+                    <a class="switch_tab" data-id="sw_Account" data-switchrun="search(1)">Dashboard Items</a>
                     <% If HttpContext.Current.Request.Url.Host.ToLower().IndexOf("wattum") = -1 %>
-                        <a class="switch_tab" data-id="sw_Wallet" data-switchrun="search(4)">Wallet Addresses</a>
+                        <a class="switch_tab" data-id="sw_Wallet" data-switchrun="search(4)">Wallets</a>
                         <a class="switch_tab" data-id="sw_App" data-switchrun="search(2)">Apps</a>
                         <a class="switch_tab" data-id="sw_Debit" data-switchrun="search(5)">Debit Cards</a>
                         <a class="switch_tab" data-id="sw_Bank" data-switchrun="search(3)">Banks</a>
@@ -121,7 +121,7 @@
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn p0">
 <%--                                <h2>Accounts</h2>--%>
-                                <%--<a href="javascript:void(0)" id="butAddNewAccountW" onclick="addAccount();" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Account") %>" class="btn btn-primary btn-w2 btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="ui/assets/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Account") %></span></a>--%>
+                                <a href="javascript:void(0)" id="butAddNewAccountW" onclick="addAccount();" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Account") %>" class="btn btn-primary btn-w2 btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="ui/assets/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Account") %></span></a>
                             </div>
                             <div class="recSearchWrp mt-4" id="noAccountsSrchMsg" runat="server" visible="true">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='ui/assets/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="ui/assets/content/icons/icons.svg#icon-search-find"></use></svg></span>
@@ -179,8 +179,8 @@
                 if (oBtn) {
                     oBtn.parentNode.removeChild(oBtn);
                 }
-                //actionBtn = document.getElementById("butAddNewAccountW").cloneNode(true);
-                //ttl.appendChild(actionBtn);
+                actionBtn = document.getElementById("butAddNewAccountW").cloneNode(true);
+                ttl.appendChild(actionBtn);
                 ttl.querySelector("h2").textContent = "Manage Wallets";
             } else if (type == 2) {
                 let oBtn = x0(".content_title a");
