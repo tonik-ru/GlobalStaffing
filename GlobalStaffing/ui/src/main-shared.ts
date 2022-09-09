@@ -66,7 +66,7 @@ export const getSessionSettings = async (payload?: Object) => {
 	return set;
 }
 
-export const saveSessionSettings = async (payload?: Object) => {
+export const storeSessionSettings = async (payload?: Object) => {
 	let requestObj: object = payload ? payload : {}
 	let set = await new Data().download("sessionSettings", requestObj);
 	await sessionSettings.update(value => value = set);

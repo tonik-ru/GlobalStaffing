@@ -6,7 +6,7 @@ import { collectFingerprint } from './../../services/utilities/fingerprint';
 import fullPageLoader from '../../components/loaders/FullpageLoader';
 import clone from 'just-clone';
 import { LOCATION_ORIGIN } from '../../services/utilities/urls';
-import { getSessionSettings, saveSessionSettings, handleInit } from '../../main-shared';
+import { getSessionSettings, storeSessionSettings, handleInit } from '../../main-shared';
 import { load } from 'recaptcha-v3';
 import { ModalCreate } from '../modals/modalHandler';
 import { accountInformation } from '../../services/utilities/stores';
@@ -61,21 +61,23 @@ export const userLogoff = async (auto = false, refresh = true, force = false) =>
 	clearSession(auto);
 	storage.remove('switchCRecent');
 	storage.deleteCookie("mobileMaint"); // temp remove after mobile is polished
-	await getSessionSettings();
-	fullPageLoader(false);
-
+	await storeSessionSettings();
+	
 	if (refresh) {
-		if (auto && storage.get('logout') != 'clicked') {
+		if (auto) {
 			location.replace('/login?sessionexpired=1');
+			// await goto('/login?sessionexpired=1')
 		} else {
 			if (force) {
 				location.replace('/login');
+				// await goto("/login");
 			} else { 
-				await goto("/login");
+				location.replace('/login');
+				// await goto("/login");
 			}
-			storage.set('logout', 'clicked');
 		}
 	}
+	fullPageLoader(false);
 };
 
 export const switchUser = async () => {
@@ -85,7 +87,7 @@ export const switchUser = async () => {
 	passObj['lld'] = storage.getCookie('lld');
 	passObj['switch'] = true;
 	const response = await fetch.POSTJSON('usersLogoff', passObj);
-	await saveSessionSettings();
+	await storeSessionSettings();
 	clearSession();
 	fullPageLoader(false);
 	if (!location.pathname.toLowerCase().startsWith('/login')) {
@@ -605,8 +607,6 @@ export class Login {
 
 			// LOGIN SUCCESSFUL
 			if (_LoginInterface.objects.loginObj.status == 200) {
-				storage.remove('logout'); // just resetting the logout flag
-
 				if (window.location.search.indexOf('getKYC') > -1) {
 					LoginInterface.update((value) => (value = _LoginInterface));
 					await getSessionSettings(); // loadState will check for user logged in so session needs to be checked before

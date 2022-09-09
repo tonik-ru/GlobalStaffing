@@ -1,4 +1,5 @@
 import fullPageLoader from '../../components/loaders/FullpageLoader';
+import topPageLoader from '../../components/loaders/topPageLoader';
 import Storage from './storage';
 import { LOCATION_API } from './urls';
 import { userLogoff } from '../../components/Login/services';
@@ -230,15 +231,22 @@ const runFetch = async (actionName, config, silent: boolean = false) => {
 
 	if (!silent) {
 		fullPageLoader();
+	} else {
+		topPageLoader();
 	}
+
     let run = await fetch(actionName, config);
 
     const contentType = run.headers.get("content-type");
     if (contentType && contentType.indexOf("application/json") !== -1) {
         if (!run.ok) {
             if (!run.headers.get('Content-Type') || !run.headers.get('Content-Type').startsWith('application/json')) {
-                console.log('Server did not return application/json object');
-                fullPageLoader(false);
+				console.log('Server did not return application/json object');
+				if (!silent) {
+					fullPageLoader(false);
+				} else {
+					topPageLoader(false);
+				}
                 return;
             }
 
@@ -276,6 +284,8 @@ const runFetch = async (actionName, config, silent: boolean = false) => {
 	
 	if (!silent) {
 		fullPageLoader(false);
+	} else {
+		topPageLoader(false);
 	}
 	return run;
 };

@@ -38,7 +38,7 @@ export default defineConfig({
 		include: ['svelte-qrcode/src/lib/qrcode/index.js'],
 	},
 	esbuild: {
-      drop: ['console', 'debugger'],
+      drop: production ? ['console', 'debugger'] : [],
     },
 	plugins: [
 		webfontDownload(),
@@ -98,11 +98,13 @@ export default defineConfig({
 			]
 		}),
 		VitePWA({
+			filename: "sw.js",
+			outDir: "public",
 			registerType: 'autoUpdate',
 			manifest: false,
 			injectManifest: false,
 			devOptions: {
-				enabled: false
+				enabled: true
 			}
 		})
 	],

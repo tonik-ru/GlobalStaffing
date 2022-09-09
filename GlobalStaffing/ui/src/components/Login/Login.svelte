@@ -95,7 +95,7 @@
 	const handleCancel = async (state) => {
 		await core.resetLoginScreen();
 		if (state == "kyc") {
-			$goto("/login");
+			$goto("/");
 		} else if (state == "register") {
 			if (getParam("invite").length) {
 				$goto(`/login?`, {invite:getParam("invite").toString()});
@@ -488,8 +488,9 @@
 						state={state}
 						on:reject={() => forceuserLogoff()}
 						on:success={() => {
-							loginState('login');
-							loginScreen('login');
+							location.replace("login")
+							// loginState('login');
+							// loginScreen('login');
 						}} />
 					<Button text={$LoginInterface.screens.kyc ? 'Skip KYC' : 'Cancel'} kind="default round btn-w1" className="mt-2" onClick={() => handleCancel("register")} />
 				{/if}
