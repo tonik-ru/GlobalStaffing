@@ -106,11 +106,12 @@ export class Customers {
     saveProfile = async() => {
         const _AddressBookInterface = get(AddressBookInterface);
         let data = _AddressBookInterface.objects.income;
+        console.log(data);
         let res = await  fetch.POSTJSON("saveProfile", { data });
         if (res.ok) {
             modal.modalType = 'success';
 			modal.modalOpen = true;
-			modal.modalTitle = `Customer ${_AddressBookInterface.objects.income.id > -1 ? 'Updated' : 'Created'} Successfully.`;
+			modal.modalTitle = `Customer ${data.id > -1 ? 'Updated' : 'Created'} Successfully.`;
 			modal.modalOnClose = async () => {
                 await this.clearStore();
 				await this.loadCustomers();				
