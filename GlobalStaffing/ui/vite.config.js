@@ -17,6 +17,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 dns.setDefaultResultOrder('verbatim') // changes dev 127.0.0.1 to localhost -- dev recaptcha doesn't work with 127.0.0.1
 
+const appVersion = process.env.npm_package_version
 let production = process.env.NODE_ENV === 'production';
 let serverMode = false; // used to handle differnt API endpoints // localhost:44339 or globaltest.com // will also set PRODUCTION to TRUE!
 
@@ -130,7 +131,7 @@ export default defineConfig({
 					return '[name].[ext]';
 				},
 				chunkFileNames: '[name]-[hash].js',
-				entryFileNames: '[name].js'
+				entryFileNames: `[name].js`
 			},
 		},
 		lib: {
@@ -144,6 +145,7 @@ export default defineConfig({
 		'process.env.NODE_ENV': JSON.stringify('development'), // for tippy.js
 		'process.env.DEVICE': JSON.stringify('desktop'),
 		'process.env.PRODUCTION': production,
-		'process.env.SERVERMODE': serverMode
+		'process.env.SERVERMODE': serverMode,
+		'$$AppVersion$$' : appVersion
 	},
 });

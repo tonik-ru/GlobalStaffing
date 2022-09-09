@@ -83,6 +83,7 @@
 
 	{#if isProduction}
 		<link rel="stylesheet" href="{src}/build/bba-bundle.css" />
+		<meta name="appVersion" content="$$AppVersion$$" >
 	{/if}
 	{#if appStarted}
 		<link rel="stylesheet" href="{src}/assets/ContentTheme/{$themeID}/webapp-theme.css" />
