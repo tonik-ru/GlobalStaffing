@@ -191,9 +191,9 @@ namespace QbOnline
             return client.GetLoginLinkUri(null, redirectUrlSuffix);
         }
 
-        public List<SyncOrder> ConvertDsToSyncOrders(System.Data.DataSet ds)
+        public List<SyncOrder> ConvertDsToSyncOrders(System.Data.DataSet ds, int CustomerID )
         {
-            return SyncOrder.ConvertDtToSyncOrders(ds);
+            return SyncOrder.ConvertDtToSyncOrders(ds, CustomerID);
         }
 
         public void TestMethod(QBOnlineClient qbOnlineClient, string filePath = "")

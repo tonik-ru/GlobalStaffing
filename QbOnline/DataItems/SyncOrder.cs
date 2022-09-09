@@ -35,11 +35,11 @@ namespace QbOnline.DataItems
         #endregion
 
 
-        public static List<SyncOrder> ConvertDtToSyncOrders(DataSet ds)
+        public static List<SyncOrder> ConvertDtToSyncOrders(DataSet ds, int CustomerID)
         {
             List<SyncOrder> syncOrders = new List<SyncOrder>();
 
-            foreach (DataRow dataRow in ds.Tables[0].Rows)
+            foreach (DataRow dataRow in ds.Tables[0].Select("customerID=" + CustomerID.ToString()))
             {
                 var syncOrder = new SyncOrder
                 {

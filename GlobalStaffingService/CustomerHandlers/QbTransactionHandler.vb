@@ -5,6 +5,18 @@ Imports System.Security.Cryptography
 Public Class QbTransactionHandler
     Inherits HandlerBase
 
+    Friend Async Function Run2Async(DS As DataSet) As Task
+        SubTask.Enter("Run2Async")
+        Try
+            Await ProcessOutgoingOrders(DS).ConfigureAwait(False)
+            Await ProcessIncomingOrders().ConfigureAwait(False)
+        Catch ex As Exception
+            Logger.Log("QbTransactionHandler.RunAsync CustomerID: " & CustomerID, ex)
+        Finally
+            SubTask.Exit()
+        End Try
+    End Function
+
     Protected Overrides Async Function RunAsync() As Task
         SubTask.Enter("RunAsync")
         Try
@@ -18,21 +30,23 @@ Public Class QbTransactionHandler
     End Function
 
 #Region "Outgoing Transactions"
-    Private Async Function ProcessOutgoingOrders() As Task
+    Private Async Function ProcessOutgoingOrders(Optional ds As DataSet = Nothing) As Task
         SubTask.Enter("ProcessOutgoingOrders")
         Try
-            Dim ds As DataSet = Await GlobalStaffing.Invoice.LoadData(CN, CustomerID, 0, GlobalStaffing.InvoiceBase.eApproveStatus.Approved).ConfigureAwait(False)
+            If ds Is Nothing Then
+                ds = Await GlobalStaffing.Invoice.LoadData(CN, CustomerID, 0, GlobalStaffing.InvoiceBase.eApproveStatus.Approved).ConfigureAwait(False)
+            End If
 
             If ds Is Nothing OrElse ds.Tables(0).Rows.Count = 0 Then
                 Return
             End If
 
             Dim qbOnline As Global.QbOnline.QbMain = New Global.QbOnline.QbMain()
-            Dim orders = qbOnline.ConvertDsToSyncOrders(ds)
+            Dim orders = qbOnline.ConvertDsToSyncOrders(ds, CustomerID)
 
             Dim expenseOrders = orders.Where(Function(order) order.TransactionType <> 1 AndAlso order.TransactionType <> 100 _
-                                         AndAlso Not String.IsNullOrEmpty(order.Customer.AccountingCategory) _
-                                         AndAlso Not String.IsNullOrEmpty(order.Customer.AccountingVendor)).ToList()
+                                     AndAlso Not String.IsNullOrEmpty(order.Customer.AccountingCategory) _
+                                     AndAlso Not String.IsNullOrEmpty(order.Customer.AccountingVendor)).ToList()
             If expenseOrders.Any() Then
                 Await ProcessExpenseOrders(expenseOrders).ConfigureAwait(False)
             End If
@@ -366,12 +380,12 @@ Public Class QbTransactionHandler
 
                             Dim invoiceRes = Global.GlobalStaffing.restTransactions.SaveInvoice(invoiceV2, Nothing)
                             If Not invoiceRes.errors.Any() Then
-                                    Dim sendEmail = invoice.PrivateNote.ToLower().Contains("cryptopay option w/email")
-                                    Await UpdateInvoiceAndSendEmail(qbOnline, qbClient, invoice, qbCustomer(0).PrimaryEmailAddr?.Address, invoiceRes.invoice.id, invoiceRes.invoice.publicURL, sendEmail).ConfigureAwait(False)
-                                Else
-                                    Throw New Exception($"Can't save invoice. CustomerID: [{CustomerID}] QbInvoiceId: [{invoice.Id}] Errors - [{String.Join(",", invoiceRes.errors)}]")
-                                End If
+                                Dim sendEmail = invoice.PrivateNote.ToLower().Contains("cryptopay option w/email")
+                                Await UpdateInvoiceAndSendEmail(qbOnline, qbClient, invoice, qbCustomer(0).PrimaryEmailAddr?.Address, invoiceRes.invoice.id, invoiceRes.invoice.publicURL, sendEmail).ConfigureAwait(False)
+                            Else
+                                Throw New Exception($"Can't save invoice. CustomerID: [{CustomerID}] QbInvoiceId: [{invoice.Id}] Errors - [{String.Join(",", invoiceRes.errors)}]")
                             End If
+                        End If
                     Catch ex As Exception
                         If Not IsSoftError(ex.ToString) Then
                             Logger.Log($"QbTransactionHandler.ImportInvoices CustomerID: {CustomerID} QboInvoiceId: {invoice.Id}", ex) 'Do we need this error?
