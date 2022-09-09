@@ -150,7 +150,7 @@
 								<SvgIcon icon="nopack/animated-fixed-loader" size={14} data-tip="KYC approval pending" />
 							{:else}
 								<span class="c-p" style="height:19px" on:click|preventDefault={()=>location.replace('/login?getKYC')}>
-									<SvgIcon icon="warning-red" size={14} data-tip="KYC not aubmitted" />
+									<SvgIcon icon="warning-red" size={14} data-tip="KYC not submitted" />
 								</span>
 							{/if}
 						</span>

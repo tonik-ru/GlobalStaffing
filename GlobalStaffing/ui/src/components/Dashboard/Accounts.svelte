@@ -204,7 +204,7 @@
 
 			<div class={$device.mobile ? 'w100 flex-1' : 'pe-lg-0 pe-xl-3'}>
 				<Device type="mobile">
-					<div class="dash_m_balance d-flex flex-column justify-content-center align-items-center bg-primary py-5 pt-7">
+					<div class="dash_m_balance d-flex flex-column justify-content-center align-items-center bg-primary pb-5 pt-4">
 						<span class="db fs120 mfs160 t-bold lh-1 mb-1 bg-primary-text">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
 						<span class="db text-muted fs70 w100 lh-1 nowrap text-center text-md-start bg-primary-text">Total Available Balance</span>
 					</div>

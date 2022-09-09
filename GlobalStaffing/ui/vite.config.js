@@ -37,6 +37,9 @@ export default defineConfig({
 	optimizeDeps: {
 		include: ['svelte-qrcode/src/lib/qrcode/index.js'],
 	},
+	esbuild: {
+      drop: ['console', 'debugger'],
+    },
 	plugins: [
 		webfontDownload(),
 		viteCommonjs(),

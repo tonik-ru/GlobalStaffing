@@ -319,7 +319,6 @@ export class Payments {
         _PaymentsInterface.ui.doneButtonFunction = undefined;
         _PaymentsInterface.ui.enterDynamicWalletAddress = false;
 
-        debugger
         if (next) {
             if (_PaymentsInterface.ui.transactionSuccess) {
                 await this.resetWizard(_PaymentsInterface.ui.wizardType);
@@ -1262,7 +1261,6 @@ export class Payments {
     }
 
     recipientEdit = async (id, bank = false) => {
-        debugger
         let apps = undefined;
         if (bank) {
             let recipient = await this.gotoStateEditRecipient(true); // will populate edit bank fields
@@ -1748,7 +1746,6 @@ export class Payments {
     }
 
     initCreateNewDestination = async (type?) => {
-        debugger
         const _newProfileMethod = clone(newProfileMethod)
         let _NewProfile = get(NewProfile)
         const _PaymentsInterface = get(PaymentsInterface);

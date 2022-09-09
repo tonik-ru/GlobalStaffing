@@ -128,7 +128,7 @@
 	});
 </script>
 
-<div id="bbHeader" class="container-fluid p0 m0 w100  {isDashboard && $device.mobile ? "bbH_dash p-a" : ""}">
+<div id="bbHeader" class="container-fluid p0 m0 w100  {isDashboard && $device.mobile ? "bbH_dash" : ""}">
 	{#if $permissions.isLoggedIn}
 		<Boundary silent onError={console.error}>
 			<Notifications />
@@ -372,8 +372,9 @@
 	========================================================================== */
 	@media (max-width: 767px) {
 		#bbHeader {
-			height:3rem;
+			min-height:3rem;
 		}
+		#bbHeader.bbH_dash {background: var(--bg-primary);}
 	}
 
 
