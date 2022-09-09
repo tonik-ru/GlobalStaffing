@@ -10,6 +10,7 @@ Public Class CommonQbTransactionHandler
     Protected Overrides Async Function RunAsync() As Task
         Try
             Dim ds = Await GlobalStaffing.Invoice.LoadData(CN, -1, 0, GlobalStaffing.InvoiceBase.eApproveStatus.Approved).ConfigureAwait(False)
+            If ds Is Nothing Then Return
             Dim customerIDs As String = String.Join(",", ds.Tables(0).Select().Select(Function(x) x("customerID").ToString()).Distinct())
             Dim pList As New List(Of SqlParameter)
             pList.Add(New SqlParameter("@getAll", 0))
