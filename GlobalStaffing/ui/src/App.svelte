@@ -28,6 +28,8 @@
 	let deviceName = "d";
 	let webName = "BBA Technology";
 
+	import { registerSW } from "virtual:pwa-register";
+	
 	onMount(async () => {
 
 		if ($device.desktop) {
@@ -61,6 +63,10 @@
 				Sentry.setTag('cid', $accountInformation.cid);
 				Sentry.setTag('cname', $accountInformation.customerName);
 			}
+		}
+
+		if (isProduction && "serviceWorker" in navigator) {
+			registerSW();
 		}
 
 		appStarted= true;
