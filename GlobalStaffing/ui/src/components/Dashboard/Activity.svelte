@@ -59,7 +59,7 @@
 
 <Boundary onError={console.error} allowHelp={false}>
 	{#if isMounted}
-		<div id="rcTr" class="mb-4">
+		<div id="rcTr" class="mb-4 px-3 px-md-0">
 			{#if $accountInformation.pendingInvoices && $accountInformation.pendingInvoices.length}
 				<div class="d-flex flex-row gap-1 align-items-center bg-white shadow-ticket br-100 p-1 c-p h-default mb-4" on:click={() => $goto('/request')}>
 					<span class="ms-1 br-100 t-6 d-flex align-items-center justify-content-center bg-warning" style="width:24px; height:24px;">

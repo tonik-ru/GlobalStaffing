@@ -534,7 +534,7 @@ export class Payments {
                                     }
                                     if (selectedProfile.type == 5) { //bank
                                         let rInfo = _PaymentsInterface.recipient.data.recipients[0];
-                                        if (!rInfo.bankAccountNum || !rInfo.bankCountry || !rInfo.address1 || !rInfo.ein || !rInfo.emailAddress || !rInfo.country || !rInfo.company || !rInfo.zip || !rInfo.phone) { // MISSING RECIPIENT DATA
+                                        if (!rInfo.bankAccountNum || !rInfo.bankCountry || !rInfo.address1 || !rInfo.ein || !rInfo.emailAddress || !rInfo.country || !rInfo.company || !rInfo.zip) { // MISSING RECIPIENT DATA
                                             keepStep = true;
                                             await this.wizardEditProfile(selectedProfile.id)
                                         } else if (!selectedProfile.withdrawAppID) { // CHECK PROFILE withdrawAppID
@@ -1289,7 +1289,7 @@ export class Payments {
         if (recipientData.profiles && recipientData.profiles.length && recipientData.profiles.filter(i=>i.type == 5).length) {
             showRecipientsDetails = true;
         } else {
-            if (recipientData.bankCompanyType == 1 || recipientData.address1 || recipientData.emailAddress || recipientData.phone || recipientData.bankAccountNum || recipientData.accountingCategory || recipientData.accountingVendor) {
+            if (recipientData.bankCompanyType == 1 || recipientData.address1 || recipientData.emailAddress || recipientData.bankAccountNum || recipientData.accountingCategory || recipientData.accountingVendor) {
                 showRecipientsDetails = true;
             }
         }
@@ -1531,7 +1531,7 @@ export class Payments {
 
             let _PaymentsInterface = get(PaymentsInterface);
             let rInfo = _PaymentsInterface.recipient.data.recipients[0];
-            if (!rInfo.bankAccountNum || !rInfo.bankCountry || !rInfo.address1 || !rInfo.ein || !rInfo.emailAddress || !rInfo.country || !rInfo.company || !rInfo.zip || !rInfo.phone) { // MISSING RECIPIENT DAT
+            if (!rInfo.bankAccountNum || !rInfo.bankCountry || !rInfo.address1 || !rInfo.ein || !rInfo.emailAddress || !rInfo.country || !rInfo.company || !rInfo.zip) { // MISSING RECIPIENT DAT
                 profileSetRecipientUpdate = true;
                 let _NewRecipient = get(NewRecipient);
                 _NewRecipient = isSafe(() => _PaymentsInterface.recipient.data.recipients[0]) ? _PaymentsInterface.recipient.data.recipients[0] : _NewRecipient;
@@ -1744,7 +1744,7 @@ export class Payments {
                 let recipientSettings = await this.recipientGetSettings();
                 _PaymentsInterface.recipient.data = { ..._PaymentsInterface.recipient.data, ...recipientSettings }
             }
-            if (!_NewRecipient || (_NewRecipient && (!_NewRecipient.bankAccountNum || !_NewRecipient.bankCountry || !_NewRecipient.address1 || !_NewRecipient.emailAddress || !_NewRecipient.country || !_NewRecipient.company || !_NewRecipient.zip || !_NewRecipient.phone))) {
+            if (!_NewRecipient || (_NewRecipient && (!_NewRecipient.bankAccountNum || !_NewRecipient.bankCountry || !_NewRecipient.address1 || !_NewRecipient.emailAddress || !_NewRecipient.country || !_NewRecipient.company || !_NewRecipient.zip))) {
                 if (permissions["Recipients"]) {
                     profileSetRecipientUpdate = true;
                 } else {

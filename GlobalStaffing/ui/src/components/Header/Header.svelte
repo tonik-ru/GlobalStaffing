@@ -12,7 +12,7 @@
 	import Notifications from './Notifications.svelte';
 	import Wizard from '../Payments/Wizard.svelte';
 	import { onDestroy, onMount } from 'svelte';
-	import {goto, afterUrlChange, params} from '@roxi/routify'
+	import {goto, afterUrlChange, params, activeRoute} from '@roxi/routify'
 
 	let data = new Data();
 	let hamburgerActive = false;
@@ -80,25 +80,32 @@
 	let thdr = document.getElementById('thdr');
 	if (thdr) thdr.remove();
 
-	let pageTitle = '';
+	let routeName, pageTitle;
+	let passFunction = '';
+	let isDashboard = false;
 
-	const documentTitleUnsubscribe = documentTitle.subscribe((value) => {
-		pageTitle = value;
-	});
+	$: {
+		routeName = $activeRoute.leaf.node.meta?.title ? $activeRoute.leaf.node.meta.title : $activeRoute.leaf.node.name;
+		pageTitle = routeName
+		if ($activeRoute.leaf.urlFragment == "" && $activeRoute.leaf.node.name == "index") {
+			isDashboard = true;
+		} else {
+			isDashboard = false;
+		}
+		if (isDashboard) pageTitle = ""; 
 
-	$: pageTitle = document.title ? document.title.split('-')[0].trim() : '';
+		if (passFunction) {
+			if (passFunction == 'wizard-0') {
+				handleWizardOpen(0);
+			} else if (passFunction == 'wizard-1') {
+				handleWizardOpen(1);
+			}
+			hamburgerActive = false;
+			passFunction = '';
+		}
+	}
 
 	// passFunction TEMPORARY
-	let passFunction = '';
-	$: if (passFunction) {
-		if (passFunction == 'wizard-0') {
-			handleWizardOpen(0);
-		} else if (passFunction == 'wizard-1') {
-			handleWizardOpen(1);
-		}
-		hamburgerActive = false;
-		passFunction = '';
-	}
 
 	$afterUrlChange(()=> {
 		if (openWizard && $params.w != "pay" && $params.w != "transfer") {
@@ -118,11 +125,10 @@
 	});
 
 	onDestroy(() => {
-		documentTitleUnsubscribe();
 	});
 </script>
 
-<div id="bbHeader" class="container-fluid p0 m0 w100">
+<div id="bbHeader" class="container-fluid p0 m0 w100  {isDashboard && $device.mobile ? "bbH_dash p-a" : ""}">
 	{#if $permissions.isLoggedIn}
 		<Boundary silent onError={console.error}>
 			<Notifications />
@@ -358,6 +364,19 @@
 		white-space: nowrap;
 		word-break: keep-all;
 	}
+
+	.pageName {text-transform: capitalize;}
+
+	/* ==========================================================================
+	MOBILE ONLY
+	========================================================================== */
+	@media (max-width: 767px) {
+		#bbHeader {
+			height:3rem;
+		}
+	}
+
+
 
 	@media only screen and (max-width: 991px) {
 		#bbHeader header {

@@ -14,8 +14,6 @@
 	import { accountInformation } from './services/utilities/stores';
 	import { handleInit } from './main-shared'
 
-	const _device = get(device)
-
 	import './css/bootstrap.css'
 	import './css/webapp.css'
 	import './css/bootstrap_low.css'
@@ -27,12 +25,17 @@
 	let appStarted = false;
 	let hostname = window.location.hostname;
 	let themeSettings;
+	let deviceName = "d";
 
 	onMount(async () => {
 
-		if (_device.desktop) {
+		if ($device.desktop) {
 			await import('./tippy').then((res) => {
 			});
+		} else if ($device.mobile) {
+			deviceName = "m";
+		} else {
+			deviceName = "t";
 		}
 
 		await handleInit();
@@ -67,7 +70,7 @@
 
 <svelte:head>
 	<title>BBA Technology</title>
-	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<meta id="viewport" name="viewport"content="height=device-height,width=device-width,initial-scale=1.0,maximum-scale=1.0,minimum-scale=1.0,user-scalable=no"/>
 	<meta name="description" content="Chimpion created the first ever online banking for the crypto community. Allowing you to safely and securely centralize all your crypto and bank accounts in one place.">
 
 	{#if isProduction}
@@ -93,6 +96,19 @@
 	
 </svelte:head>
 {#if appStarted}
-	<Router {routes} />
-	<ModalHandler bind:open={modalOpen} uniqueID={1} />
+	<div id="bba" class="device_{deviceName}">
+		<Router {routes} />
+		<ModalHandler bind:open={modalOpen} uniqueID={1} />
+	</div>
 {/if}
+
+<style>
+	.device_m {width:100%; overflow-x: hidden; display:flex; flex-direction: column;}
+	
+	/* ==========================================================================
+	MOBILE ONLY
+	========================================================================== */
+	@media (max-width: 767px) {
+		:global(body) {overflow-x: hidden;}
+	}
+</style>

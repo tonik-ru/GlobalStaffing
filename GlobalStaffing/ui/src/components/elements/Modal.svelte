@@ -369,7 +369,19 @@
 	};
 
 	const animate = (node, args) => {
-		return fullSize ? fly(node, { y: 100, duration: 500, easing: expoOut, opacity: 1 }) : scale(node, { start: 0.7, duration: 300, easing: expoOut });
+		if ($device.mobile) {
+			return fullSize ? scale(node, { delay:0, start: 0.93, opacity:0, duration: 300, easing: expoOut }) : scale(node, { start: 0.9, duration: 300, easing: expoOut });
+		} else {
+			return fullSize ? fly(node, { y: 100, duration: 400, easing: expoOut, opacity: 1 }) : scale(node, { start: 0.9, duration: 300, easing: expoOut });
+		}
+	};
+
+	const animateBG = (node, args) => {
+		if ($device.mobile) {
+			return scale(node, {delay:300, start:1, opacity:0, duration: 150, easing: quartInOut });
+		} else {
+			return fade(node, {  duration: 150, easing: quartInOut });
+		}
 	};
 
 	const handleMobileBarBackClose = async () => {
@@ -383,14 +395,16 @@
 
 {#if open}
 	<div {id} class="bbModal {fullSize ? 'full' : ''} kind-{kind}" bind:this={ref} data-count={modals} data-caller={caller || undefined} data-uniq={uniqueID}>
-		<div class="OBBG {fullSize ? 'full' : ''} {look == 'crystal' ? 'bg-blur' : ''}" in:fade={{ duration: 150, easing: quartInOut }} />
+		{#if (!$device.mobile && fullSize) || !$device.mobile}
+			<div class="OBBG {fullSize ? 'full' : ''} {look == 'crystal' ? 'bg-blur' : ''}" in:animateBG />
+		{/if}
 		{#if allowTopClose && fullSize && $device.desktop}
 			<div class="OBClose c-p" style:top={topMargin ? topMargin + 'px' : undefined} on:click={() => close(true)}>
 				<SvgIcon icon="close.svg" size={21} /><span class="text-center db lh-1 my-2 text-muted t-6">esc</span>
 			</div>
 		{/if}
+		<!-- in:fade={{ duration: 100 }} -->
 		<div
-			in:fade={{ duration: 100 }}
 			bind:this={modalBox}
 			class="OBoxWrapper p15 d-flex justify-content-center {className != '' ? ' ' + className : ''}"
 			class:widget

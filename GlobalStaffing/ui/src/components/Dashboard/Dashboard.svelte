@@ -12,6 +12,8 @@
 
 	/* MOBILE ONLY */
 	@media (max-width: 767px) {
+		.dash_accounts {background: var(--bg-body);}
+
 		:global(body.dashboard .page_main) {
 			position: relative;
 		}

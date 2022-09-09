@@ -204,12 +204,12 @@
 
 			<div class={$device.mobile ? 'w100 flex-1' : 'pe-lg-0 pe-xl-3'}>
 				<Device type="mobile">
-					<div class="d-flex flex-column justify-content-center align-items-center mb-4 mt-5">
+					<div class="dash_m_balance d-flex flex-column justify-content-center align-items-center bg-primary py-5 pt-7">
 						<span class="db fs120 mfs160 t-bold lh-1 mb-1 bg-primary-text">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
-						<span class="db text-muted fs70 w100 lh-1 nowrap text-center text-md-start bg-primary-text opacity-75">Total Available Balance</span>
+						<span class="db text-muted fs70 w100 lh-1 nowrap text-center text-md-start bg-primary-text">Total Available Balance</span>
 					</div>
 				</Device>
-				<div class="d-flex flex-row gap-2 dash_settings_tb justify-content-between justify-content-md-end px-2 px-md-0 mb-3 mb-md-0">
+				<div class="dash_toolbar d-flex flex-row gap-2 dash_settings_tb justify-content-between justify-content-md-end px-3 px-md-2 px-md-0 mb-2 mb-md-3 mb-md-0">
 					<Device type="desktop">
 						<SearchExpand
 							on:complete={() => core.countVisibleAccounts()}
@@ -292,7 +292,7 @@
 							iconSize="xxs"
 							onClick={() => (accountSmallList = !accountSmallList)} />
 					{/if}
-
+					
 					<Button
 						kind={$device.mobile ? 'white' : 'primary'}
 						className="p0 br-100 newAccountWizard_btn mor-1 dash_setBtn ss"
@@ -309,8 +309,9 @@
 		{#if $accounts.length > 0}
 			<div
 				id="accountsList"
-				class="d-flex {$AccountsInterface.ui.dashSettings || $AccountsInterface.ui.largeList ? 'gap-2' : 'gap-3'} flex-column accounts_w mb-4"
-				class:px-2={$device.mobile}
+				class="d-flex {$AccountsInterface.ui.dashSettings || $AccountsInterface.ui.largeList ? $device.mobile ? 'gap-0' : 'gap-2' : $device.mobile ? 'gap-0' : 'gap-3'} flex-column accounts_w mb-4"
+				class:px-={$device.mobile}
+				class:py-1={$device.mobile}
 				class:dashSettings={$AccountsInterface.ui.dashSettings}
 				class:ns={$AccountsInterface.ui.dashSettings}>
 				{#each $accounts as a, i}
@@ -472,8 +473,10 @@
 								</div>
 
 								{#if a.typeAccount == 'rewardswallet'}
-									<hr class="m0 p0" />
-									<div class="d-flex {$AccountsInterface.ui.largeList ? 'px20 py-2' : 'p20'} flex-wrap acc_psec">
+									<Device type="desktop,tablet">
+										<hr class="m0 p0" />
+									</Device>
+									<div class="d-flex {$AccountsInterface.ui.largeList ? $device.mobile ? 'px-3 pb-3' : 'px20 py-2' : $device.mobile ? 'px-3 pb-3' : 'p20'} flex-wrap acc_psec">
 										{#if a.typeAccount == 'rewardswallet'}
 											<div class="d-flex flex-{$device.mobile ? 'column' : 'row'} justify-content-around w100 align-items-start">
 												<div class="d-flex flex-row justify-content-start {$device.mobile ? 'w100' : 'flex-2'}">
@@ -756,6 +759,12 @@
 
 	/* MOBILE ONLY */
 	@media (max-width: 767px) {
+		.accounts_w {background: var(--bg-white); border-radius: 25px;}
+		.dash_toolbar {background: var(--bg-primary); position: relative;}
+		.dash_toolbar::after {content: ""; width:100%; height: 30px; background: var(--bg-primary); position: absolute; top:100%; left:0; z-index: -1;}
+		.account_w {border-bottom: 1px solid var(--border-color);}
+		.account_wrp:first-of-type .account_w {border-top-left-radius: 25px; border-top-right-radius: 25px;}
+		.account_wrp:last-of-type .account_w {border-bottom: none;}
 		.mw_wrp {
 			width: 100%;
 		}

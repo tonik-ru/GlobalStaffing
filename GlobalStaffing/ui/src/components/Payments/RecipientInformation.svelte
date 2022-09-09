@@ -2,30 +2,18 @@
 	import _ from '../../services/utilities/languages';
 	import { onMount } from 'svelte';
 	import {
-		SvgIcon,
-		Toggle,
-		TextArea,
-		ToggleButton,
 		Input,
 		Dropdown,
-		SectionReveal,
-		Label,
 		Phone,
-		Tip,
 		Button,
-		ModalHandler,
-		Ticket,
-		TicketsGroup,
-		RegexMatch,
 		Boundary,
 	} from '../../services/elements';
-	import { isSafe } from '../../services/utilities/general';
 	import { getCountries, getStates } from '../../services/misc/getCountriesStates';
 	import BankInformation from './BankInformation.svelte';
+	
 	export let PaymentsInterface;
 	export let payments;
 	export let NewRecipient;
-	
 	export let profileEditStep = false;
 
 	let countries, states;
@@ -80,8 +68,7 @@
 				</div>
 				<div class="col-12">
 					<Phone
-						label="Phone number{PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep ? ' *' : ''}"
-						required={PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep}
+						label="Phone number"
 						bind:fullNumber={NewRecipient.phone} />
 				</div>
 				<div class="col-12">
