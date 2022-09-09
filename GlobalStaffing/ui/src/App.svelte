@@ -26,6 +26,7 @@
 	let hostname = window.location.hostname;
 	let themeSettings;
 	let deviceName = "d";
+	let webName = "BBA Technology";
 
 	onMount(async () => {
 
@@ -40,7 +41,8 @@
 
 		await handleInit();
 		themeSettings = new Theme($themeID);
-
+		webName = themeSettings.themeName;
+		
 		let dark = storage.getCookie('dark');
 		let html = document.getElementsByTagName('html')[0];
 		if (html) {
@@ -69,7 +71,7 @@
 </script>
 
 <svelte:head>
-	<title>BBA Technology</title>
+	<title>{webName}</title>
 	<meta id="viewport" name="viewport"content="height=device-height,width=device-width,initial-scale=1.0,maximum-scale=1.0,minimum-scale=1.0,user-scalable=no"/>
 	<meta name="description" content="Chimpion created the first ever online banking for the crypto community. Allowing you to safely and securely centralize all your crypto and bank accounts in one place.">
 

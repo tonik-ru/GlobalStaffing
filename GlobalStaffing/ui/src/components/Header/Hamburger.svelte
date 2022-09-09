@@ -108,6 +108,15 @@
 						<span class="t-6 fs90">Activity</span>
 					</div>
 				{/if}
+				{#if $permissions.reports}
+					<div
+						in:fly={{ y: 15, delay: 300, duration: 200, easing: quadInOut }}
+						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
+						on:click={() => handleGoTo("/reports")}>
+						<SvgIcon icon="/nopack/multicolor/mc-recurringdeposit" className="mb-3" size="sm" />
+						<span class="t-6 fs90">Reports</span>
+					</div>
+				{/if}
 				<div
 					in:fly={{ y: 15, delay: 120, duration: 200, easing: quadInOut }}
 					class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center msn"
@@ -239,19 +248,11 @@
 				</div>
 			</div>
 
-			{#if $permissions.reports || $permissions.exchanges || $permissions.proxies || $permissions.compliance || $permissions.blockedIPs || $permissions.reserves || $permissions.cashflow || $permissions.adhoc}
+			{#if $permissions.exchanges || $permissions.proxies || $permissions.compliance || $permissions.blockedIPs || $permissions.reserves || $permissions.cashflow || $permissions.adhoc}
 				<Label text="Backoffice" className="w100 mt-4 dti" />
 
 				<div class="hamMenuGrid">
-					{#if $permissions.reports}
-						<div
-							in:fly={{ y: 15, delay: 300, duration: 200, easing: quadInOut }}
-							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-							on:click={() => handleGoTo("/reports")}>
-							<SvgIcon icon="/nopack/multicolor/mc-recurringdeposit" className="mb-3" size="sm" />
-							<span class="t-6 fs90">Reports</span>
-						</div>
-					{/if}
+					
 					{#if $permissions.exchanges}
 						<div
 							in:fly={{ y: 15, delay: 300, duration: 200, easing: quadInOut }}
