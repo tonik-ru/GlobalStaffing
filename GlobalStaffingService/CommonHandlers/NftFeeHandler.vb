@@ -1,5 +1,6 @@
 ﻿Imports System.Configuration
 Imports System.Data.SqlClient
+Imports System.Diagnostics.Eventing.Reader
 Imports System.Globalization
 Imports System.Xml.Serialization
 Imports GlobalStaffing
@@ -216,7 +217,12 @@ Public Class NftFeeHandler
                                                                 Throw New gsException($"Active units are not available for calculation of {newdt.ToShortDateString} hour: {countH} [nft:{rNFT("id")}]")
                                                             End If
                                                         Else
-                                                            Throw New gsException($"Active units are not available for calculation of {newdt.ToShortDateString} hour: {countH} [nft:{rNFT("id")}]")
+                                                            If units.FirstOrDefault(Function(x) x.dt = newdt) IsNot Nothing AndAlso units.FirstOrDefault(Function(x) x.dt = newdt.AddDays(-1)) IsNot Nothing Then
+                                                                'data is there . but units were turned off during this day
+                                                                Continue For
+                                                            Else
+                                                                Throw New gsException($"Active units are not available for calculation of {newdt.ToShortDateString} hour: {countH} [nft:{rNFT("id")}]")
+                                                            End If
                                                         End If
                                                     End If
                                                 End If

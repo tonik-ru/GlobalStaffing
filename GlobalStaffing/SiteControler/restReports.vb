@@ -588,9 +588,9 @@ Public Class restReports
                         For Each C As DataColumn In item.Table.Columns
                             If aggregateCols.Contains(C.ColumnName) Then
                                 If aggregateVals.ContainsKey(C.ColumnName) Then
-                                    aggregateVals(C.ColumnName) += item(C)
+                                    aggregateVals(C.ColumnName) += Val(item(C))
                                 Else
-                                    aggregateVals.Add(C.ColumnName, item(C))
+                                    aggregateVals.Add(C.ColumnName, Val(item(C)))
                                 End If
                             End If
                         Next

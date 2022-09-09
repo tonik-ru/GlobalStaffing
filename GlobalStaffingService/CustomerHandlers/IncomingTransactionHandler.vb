@@ -655,10 +655,7 @@ Public Class IncomingTransactionHandler
             .Add("network", coin.Network) _
             .Add("isGas", 0) _
             .Add("status", eTransactionStatus.Complete) _
-            .Add("blockNumber", CLng(t.BlockNumber)) _
-            .Add("gasLimit", 0) _
-            .Add("gasPrice", 0) _
-            .Add("nonce", 0)
+            .Add("blockNumber", CLng(t.BlockNumber))
 
         If coin.isBtcBlockchain AndAlso t.From.Contains(","c) Then
             pl.Add("fromWallet", "Multiple addresses")

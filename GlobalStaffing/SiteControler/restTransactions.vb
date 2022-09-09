@@ -934,7 +934,11 @@ Public Class restTransactions
             params = New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", 0))
             params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
-            params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Vendor)) 'vendor
+            If req.toAccountID > 0 Then
+                params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Transfer))
+            Else
+                params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Vendor)) 'vendor
+            End If
             If scheduleID > 0 Then params.Add(New SqlParameter("@scheduleID", scheduleID))
             params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
             params.Add(New SqlParameter("@fromWallet", If(WalletFrom.Type = eAccountType.Exchange, "accID: " & WalletFrom.ID, WalletFrom.Address)))

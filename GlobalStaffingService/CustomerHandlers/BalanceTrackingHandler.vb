@@ -1,6 +1,7 @@
 ﻿Imports System.Data.SqlClient
 Imports GlobalStaffing
 Imports GlobalStaffing.Biz.Services
+Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.extListOfCryptoCoin
 Imports GlobalStaffingService
 
@@ -111,7 +112,12 @@ Public Class BalanceTrackingHandler
             coinCode = A.bbCoinCode
             network = "BB"
         End If
-        Dim coin = Coins.FindCoin(coinCode, network)
+        Dim coin As CryptoCoin
+        Try
+            coin = Coins.FindCoin(coinCode, network)
+        Catch ex As Exception
+            Throw New Exception($"Error getting coin for appID:{A.ID} / accID:{W.ID}", ex)
+        End Try
         Dim bcAmount As Decimal
         If coin IsNot Nothing Then
 
@@ -267,7 +273,10 @@ Public Class BalanceTrackingHandler
                     If Coin IsNot Nothing Then
                         Dim currentBalance As Decimal = a.Balance
                         If Coin.CoinCode = "USDC" Then 'add USD amount to it as well
-                            currentBalance += res.Balances.FirstOrDefault(Function(x) x.Asset = "USD")?.Balance
+                            Dim b = res.Balances.FirstOrDefault(Function(x) x.Asset = "USD")
+                            If b IsNot Nothing Then
+                                currentBalance += b.Balance
+                            End If
                         End If
                         Dim amount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(Coin.CoinCode, "USD", currentBalance).ConfigureAwait(False)
 
@@ -291,7 +300,11 @@ Public Class BalanceTrackingHandler
                     GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, W.App.apiKey, W.CoinCode)
                 End If
             Catch ex As Exception
-                errText = ex.ToString()
+                If ex.Message.Contains("TES: ") Then
+                    errText = ex.Message
+                Else
+                    errText = ex.ToString()
+                End If
             End Try
 
             Dim pList As New List(Of SqlParameter)
