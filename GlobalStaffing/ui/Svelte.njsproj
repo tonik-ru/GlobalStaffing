@@ -705,6 +705,7 @@
   </ItemGroup>
   <ItemGroup>
     <TypeScriptCompile Include="src\components\AddressBook\services.ts" />
+    <TypeScriptCompile Include="src\components\loaders\topPageLoader.ts" />
     <TypeScriptCompile Include="src\components\modals\recurringModals.ts" />
     <TypeScriptCompile Include="src\components\NFT\MinersDashboard\services.ts" />
     <TypeScriptCompile Include="src\components\Reports\services.ts" />
