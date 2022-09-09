@@ -47,7 +47,7 @@ import A from '../../../.routify/components/[...404].svelte';
 				{ name: 'Reports', title: 'Reports', path: '../reports', icon: 'invest', visibility: Boolean($permissions.reports) },
 				{ title: 'QuickBooks', name: 'Quickbooks', path: './quickbooks/billing', icon: 'table' },
 				{ group: 'Advanced' },
-				{ name: 'Wallets', title: 'Manage Wallets', path: ['/v0/[any]', { any: 'Vendor' }], icon: 'checking', visibility: Boolean($permissions.accounts) },
+				{ name: 'Wallets', title: 'Manage Wallets', path: ['/v0/[any]', { any: 'accounts' }], icon: 'checking', visibility: Boolean($permissions.accounts) },
 				{
 					title: 'Processing Gateway',
 					name: 'Gateway',

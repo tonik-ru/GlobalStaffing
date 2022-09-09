@@ -60,6 +60,7 @@ export const userLogoff = async (auto = false, refresh = true, force = false) =>
 	const response = await fetch.POSTJSON('usersLogoff', passObj);
 	clearSession(auto);
 	storage.remove('switchCRecent');
+	storage.deleteCookie("mobileMaint"); // temp remove after mobile is polished
 	await getSessionSettings();
 	fullPageLoader(false);
 

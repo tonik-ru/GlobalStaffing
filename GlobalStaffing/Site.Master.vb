@@ -379,18 +379,14 @@ Public Class SiteMaster
 
             'phCSSTop.Controls.Add(New LiteralControl("<script type='module' src='ui/assets/build/main.js" & cacheVersion & "'></script>"))
 
-            If SessionBasket.IsLocalAccess Then
-                phCSSTop.Controls.Add(New LiteralControl("<script src='mergeResource.ashx?type=" & mergeResource.ResourceType.TopJS & "&lang=" & Web.HttpContext.Current.Items("dictlanguage") & cacheVersion.Replace("?", "&") & "'></script>"))
-
-                phCSSBottom.Controls.Add(New LiteralControl("<script src='Scripts/overlaybox.js" & cacheVersion & "'></script>"))
-                phCSSBottom.Controls.Add(New LiteralControl("<script src='Scripts/webapp.js" & cacheVersion & "'></script>"))
-                'If isMobile Then
-                '    phCSSBottom.Controls.Add(New LiteralControl("<script src='Scripts/mFingerControl.js'></script>"))
-                'End If
-            Else
-                phCSSTop.Controls.Add(New LiteralControl("<script src='mergeResource.ashx?type=" & mergeResource.ResourceType.TopJS & "&lang=" & Web.HttpContext.Current.Items("dictlanguage") & cacheVersion.Replace("?", "&") & "'></script>"))
-                'phCSSBottom.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.BottomJS & cacheVersion.Replace("?", "&") & "'></script>"))
-            End If
+            'If SessionBasket.IsLocalAccess Then
+            phCSSTop.Controls.Add(New LiteralControl("<script src='mergeResource.ashx?type=" & mergeResource.ResourceType.TopJS & "&lang=" & Web.HttpContext.Current.Items("dictlanguage") & cacheVersion.Replace("?", "&") & "'></script>"))
+            phCSSBottom.Controls.Add(New LiteralControl("<script src='Scripts/overlaybox.js" & cacheVersion & "'></script>"))
+            phCSSBottom.Controls.Add(New LiteralControl("<script src='Scripts/webapp.js" & cacheVersion & "'></script>"))
+            'Else
+            'phCSSTop.Controls.Add(New LiteralControl("<script src='mergeresource.ashx?type=" & mergeResource.ResourceType.TopJS & "&lang=" & Web.HttpContext.Current.Items("dictlanguage") & cacheVersion.Replace("?", "&") & "'></script>"))
+            'phCSSBottom.Controls.Add(New LiteralControl("<script src='/mergeresource.ashx?type=" & mergeResource.ResourceType.BottomJS & cacheVersion.Replace("?", "&") & "'></script>"))
+            'End If
 
 
             'If SessionBasket.IsLocalAccess Then
