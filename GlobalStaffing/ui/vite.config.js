@@ -101,6 +101,7 @@ export default defineConfig({
 		VitePWA({
 			filename: "sw.js",
 			outDir: "public",
+			manifestFilename: "manifest.json",
 			registerType: 'autoUpdate',
 			manifest: false,
 			injectManifest: false,

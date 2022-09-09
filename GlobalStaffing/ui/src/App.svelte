@@ -27,6 +27,7 @@
 	let themeSettings;
 	let deviceName = "d";
 	let webName = "BBA Technology";
+	let tID = 1;
 
 	import { registerSW } from "virtual:pwa-register";
 	
@@ -42,7 +43,8 @@
 		}
 
 		await handleInit();
-		themeSettings = new Theme($themeID);
+		tID = $themeID;
+		themeSettings = new Theme(tID);
 		webName = themeSettings.themeName;
 		
 		let dark = storage.getCookie('dark');
@@ -86,23 +88,23 @@
 		<meta name="appVersion" content="$$AppVersion$$" >
 	{/if}
 	{#if appStarted}
-		<link rel="stylesheet" href="{src}/assets/ContentTheme/{$themeID}/webapp-theme.css" />
-		<link rel="stylesheet" href="{src}/assets/ContentTheme/{$themeID}/webapp_low-theme.css" />
+		<link rel="stylesheet" href="{src}/assets/ContentTheme/{tID}/webapp-theme.css" />
+		<link rel="stylesheet" href="{src}/assets/ContentTheme/{tID}/webapp_low-theme.css" />
 
 		<!-- PWA COLORS AND ICONS -->
-		<link rel="apple-touch-icon" sizes="180x180" href="{src}/assets/ContentTheme/{$themeID}/favicon/apple-touch-icon.png">
-		<link rel="icon" type="image/png" sizes="32x32" href="{src}/assets/ContentTheme/{$themeID}/favicon/favicon-32x32.png">
-		<link rel="icon" type="image/png" sizes="16x16" href="{src}/assets/ContentTheme/{$themeID}/favicon/favicon-16x16.png">
-		<link rel="manifest" href="{src}/assets/ContentTheme/{$themeID}/favicon/manifest.json">
-		<link rel="mask-icon" href="{src}/assets/ContentTheme/{$themeID}/favicon/safari-pinned-tab.svg" color={themeSettings.maskIconColor}>
+		<link rel="apple-touch-icon" sizes="180x180" href="{src}/assets/ContentTheme/{tID}/favicon/apple-touch-icon.png">
+		<link rel="icon" type="image/png" sizes="32x32" href="{src}/assets/ContentTheme/{tID}/favicon/favicon-32x32.png">
+		<link rel="icon" type="image/png" sizes="16x16" href="{src}/assets/ContentTheme/{tID}/favicon/favicon-16x16.png">
+		<link rel="mask-icon" href="{src}/assets/ContentTheme/{tID}/favicon/safari-pinned-tab.svg" color={themeSettings.maskIconColor}>
 		<meta name="msapplication-TileColor" content={themeSettings.tileColor}>
 		<meta name="theme-color" content={themeSettings.themeColor}>
 		<!-- END PWA COLORS AND ICONS -->
-	{/if}
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-	<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
-	
+		{/if}
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+		<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+		
+		<link rel="manifest" href="{src}/assets/ContentTheme/{tID}/favicon/manifest.json">
 </svelte:head>
 {#if appStarted}
 	<div id="bba" class="device_{deviceName}">
