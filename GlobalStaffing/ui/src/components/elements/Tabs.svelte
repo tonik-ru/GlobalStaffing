@@ -75,7 +75,7 @@
 			let matchingTab: any = tabs.filter(
 				(i) =>
 					fragments.includes(typeof i.name == 'string' ? i.name.toLowerCase().replace(/[^0-9a-z]/gi, '') : '_____') ||
-					fragments.includes(typeof i.path == 'string' ? i.path.toLowerCase().replace(/[^0-9a-z]/gi, '') : '_____')
+					fragments.includes(typeof i.path == 'string' && i.path != './' ? i.path.toLowerCase().replace(/[^0-9a-z]/gi, '') : '_____')
 			);
 			/*
 			sometimes we have matching fragments into several tabs, there matchingTab has both elements.
