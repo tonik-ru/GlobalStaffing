@@ -58,7 +58,7 @@
 </script>
 
 {#if isMounted && (($PaymentsInterface.ui.wizardType == 1 && $permissions.pay) || ($PaymentsInterface.ui.wizardType == 0 && $permissions.transfer))}
-	<Boundary silent onError={console.error}>
+	<!-- <Boundary silent onError={console.error}> -->
 		<svelte:component
 			this={Modal}
 			bind:open
@@ -206,7 +206,7 @@
 		{#if $PaymentsInterface.objects.authOpen}
 			<AuthCheck bind:open={$PaymentsInterface.objects.authOpen} bind:data={$PaymentsInterface.transactionInput.authentication} on:submit={() => payments.createTransaction(true)} />
 		{/if}
-	</Boundary>
+	<!-- </Boundary> -->
 {/if}
 
 <style>

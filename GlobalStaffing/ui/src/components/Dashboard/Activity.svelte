@@ -57,7 +57,7 @@
 	// let retryC = 0;
 </script>
 
-<Boundary onError={console.error} allowHelp={false}>
+<!-- <Boundary onError={console.error} allowHelp={false}> -->
 	{#if isMounted}
 		<div id="rcTr" class="mb-4 px-3 px-md-0">
 			{#if $accountInformation.pendingInvoices && $accountInformation.pendingInvoices.length}
@@ -131,7 +131,7 @@
 	{:else}
 		<ActivityLoader height="160" />
 	{/if}
-</Boundary>
+<!-- </Boundary> -->
 
 <style>
 	/* .trans_p {

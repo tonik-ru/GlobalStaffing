@@ -26,7 +26,7 @@
 	});
 </script>
 
-<Boundary silent>
+<!-- <Boundary silent> -->
 	<div id="wiz_transfer" class="row g-3">
 		{#if !$PaymentsInterface.ui.transactionSuccess}
 			{#if $PaymentsInterface.ui.wizardStep == 1}
@@ -484,7 +484,7 @@
 			</div>
 		{/if}
 	</div>
-</Boundary>
+<!-- </Boundary> -->
 
 <style>
 	.acc_i_c {

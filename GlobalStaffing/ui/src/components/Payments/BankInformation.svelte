@@ -28,7 +28,7 @@
 	export let profileEditStep = false;
 </script>
 
-<Boundary silent>
+<!-- <Boundary silent> -->
 	{#if isSafe(() => PaymentsInterface.recipient.data)}
 		<div class="d-flex flex-row justify-content-between align-items-center gap-1 mt-4">
 			<span class="db fs100 t-6">Recipient's Banking Information</span>
@@ -103,4 +103,4 @@
 			</div>
 		</div>
 	{/if}
-</Boundary>
+<!-- </Boundary> -->

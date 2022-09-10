@@ -32,7 +32,7 @@
 	</svelte:fragment> -->
 </PageTitle>
 
-<Boundary onError={console.error}>
+<!-- <Boundary onError={console.error}> -->
 	<div class="container">
 		{#if isMounted}
 			<div class:col-4={$device.desktop}>
@@ -153,7 +153,7 @@
 			<ActivityLoader />
 		{/if}
 	</div>
-</Boundary>
+<!-- </Boundary> -->
 
 <style>
 </style>

@@ -71,7 +71,7 @@
 	}
 </script>
 
-<Boundary onError={console.error}>
+<!-- <Boundary onError={console.error}> -->
 	<div class="w100">
 		<div class="container">
 			<div class="d-flex align-items-center my-3">
@@ -586,4 +586,4 @@
 			<Input type="text" label="Note" bind:value={$TransactionsInterface.modal.notes} />
 		</div>
 	</ModalHandler>
-</Boundary>
+<!-- </Boundary> -->

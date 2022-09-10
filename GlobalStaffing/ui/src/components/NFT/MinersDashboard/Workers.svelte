@@ -220,7 +220,7 @@
 	{/if}
 </div>
 
-<Boundary onError={console.error}>
+<!-- <Boundary onError={console.error}> -->
 	<div class="container">
 		{#if mounted}
 			<ToggleSwitch
@@ -1056,7 +1056,7 @@
 			{/key}
 		</Modal>
 	{/if}
-</Boundary>
+<!-- </Boundary> -->
 <svelte:window on:resize={() => core.handleActiveRowWidth(true)} on:keydown={handleKeydown} on:keyup={handleKeyup} />
 
 <style>

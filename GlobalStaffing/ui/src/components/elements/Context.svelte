@@ -11,7 +11,7 @@
         </Context>
 -->
 <script lang="ts">
-	import { fade, fly } from 'svelte/transition';
+	// import { fade, fly } from 'svelte/transition';
 	import { expoOut } from 'svelte/easing';
 	import { SvgIcon } from '../../services/elements';
 	import { device } from '../../services/utilities/general';
@@ -124,11 +124,12 @@
 	};
 
 	function ddAnimate(node, params) {
-		let type = $device.mobile ? fly(node, { y: 200, duration: 600, easing: expoOut, opacity: 1 }) : fade(node, { duration: 250, easing: expoOut });
-		return type;
+		// let type = $device.mobile ? fly(node, { y: 200, duration: 600, easing: expoOut, opacity: 1 }) : fade(node, { duration: 250, easing: expoOut });
+		// return type;
 	}
 </script>
 
+<!-- in:fade={{ duration: 300 }} -->
 <div
 	bind:this={ref}
 	class="gsContextMenu cm {className != '' ? ' ' + className : ''} {kind ? 'kind-' + kind : ''} {size} svelteContext"
@@ -136,11 +137,10 @@
 	on:click|self={({ target }) => {
 		handleOpen(target);
 	}}
-	in:fade={{ duration: 300 }}
 	{...$$restProps}>
 	<SvgIcon icon={open ? 'close' : icon} size={open ? 'xxxxxs' : iconSize} className="ns ni" />
 	{#if open}
-		<div class="gs_cmw animated animated-fast {contextClass}" in:ddAnimate>
+		<div class="gs_cmw animated animated-fast {contextClass}" > <!--in:ddAnimate-->
 			<slot />
 			{#if items.length > 0}
 				{#each items as item}

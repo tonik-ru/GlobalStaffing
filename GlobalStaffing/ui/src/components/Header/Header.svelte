@@ -130,9 +130,9 @@
 
 <div id="bbHeader" class="container-fluid p0 m0 w100  {isDashboard && $device.mobile ? "bbH_dash" : ""}">
 	{#if $permissions.isLoggedIn}
-		<Boundary silent onError={console.error}>
+		<!-- <Boundary silent onError={console.error}> -->
 			<Notifications />
-		</Boundary>
+		<!-- </Boundary> -->
 	{/if}
 
 	{#if $permissions.isLoggedIn}
@@ -141,7 +141,7 @@
 		{/if}
 		{#if $device.desktop}
 			<header class="w100 {$mobilesearch.search ? '' : 'd-flex'} align-items-center bg-blur {scrollY < 90 || !$device.desktop ? 'p-r' : 'p-f sticky'} {hamburgerActive ? 'hamActive' : ''}">
-				<Boundary silent onError={console.error}>
+				<!-- <Boundary silent onError={console.error}> -->
 					{#if $mobilesearch.search}
 						<Search autoFocus element={$mobilesearch.searchParent} child={$mobilesearch.searchChild} className="mx-3" />
 					{:else}
@@ -244,15 +244,15 @@
 							</div>
 						</div>
 					{/if}
-				</Boundary>
+				<!-- </Boundary> -->
 				<div class="flex-1" />
 			</header>
 		{:else}
 			<div class="p-r">
 				<div class="hdr_ham_title d-flex flex-row align-items-center gap-2 pt-3 ps-3">
-					<Boundary silent onError={console.error}>
+					<!-- <Boundary silent onError={console.error}> -->
 						<Hamburger className="flex-shrink-0 align-self-center z5" bind:hamburgerActive bind:passFunction />
-					</Boundary>
+					<!-- </Boundary> -->
 					<div class="pageName t-6 fs110">{pageTitle}</div>
 				</div>
 			</div>
@@ -261,9 +261,9 @@
 </div>
 
 {#if isMounted && openWizard}
-	<Boundary silent onError={console.error}>
+	<!-- <Boundary silent onError={console.error}> -->
 		<Wizard bind:open={openWizard} bind:startingType />
-	</Boundary>
+	<!-- </Boundary> -->
 {/if}
 
 <svelte:window bind:scrollY />

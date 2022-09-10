@@ -88,7 +88,7 @@
 </script>
 
 {#if open}
-	<Boundary>
+	<!-- <Boundary> -->
 		<svelte:component
 			this={Modal}
 			bind:open
@@ -221,7 +221,7 @@
 				</span>
 			{/if}
 		</svelte:component>
-	</Boundary>
+	<!-- </Boundary> -->
 {/if}
 
 <style>

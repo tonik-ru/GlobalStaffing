@@ -114,7 +114,7 @@ export default defineConfig({
 	publicDir: false,
 	assetsDir: "assets", // is needed for fonts plugin to not error on dev server
 	build: {
-		minify: production,
+		minify: false,
 		outDir: "public/build",
 		assetsDir: 'assets',
 		sourcemap: !production,

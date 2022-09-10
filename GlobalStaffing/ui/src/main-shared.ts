@@ -8,6 +8,7 @@ import { isProduction } from './services/utilities/general';
 
 // let firstLoad = true;
 let storage = new Storage();
+let autoLogoff = false;
 
 export const getSessionSettings = async (payload?: Object) => {
 	let requestObj: object = payload ? payload : {approvals:true, notifications:true}
@@ -44,7 +45,8 @@ export const getSessionSettings = async (payload?: Object) => {
 			}
 		} else {
 			if (!location.pathname.toLowerCase().startsWith("/login") && !location.pathname.toLowerCase().startsWith("/register")) {
-				userLogoff(true);
+				userLogoff(autoLogoff ? true : false);
+				autoLogoff = false;
 			}
 		}
 
@@ -111,23 +113,24 @@ export const handleInit = async () => {
 		
 	const startSessionUpdate = () => {
 		repeat(30000, () => {
-			if (settings && !settings.isLoggedIn) { clearInterval(refreshTmr); return false}
+			if (settings && !settings.isLoggedIn) { clearInterval(refreshTmr); return false }
+			autoLogoff = true;
 			Promise.all([getSessionSettings()]);
 		});
 	}
 
 	startSessionUpdate();
 
-	if (document.visibilityState) {
-		document.addEventListener('visibilitychange', handleVisibilityChange, false);
-	}
-    function handleVisibilityChange() {
-		if (document.visibilityState == "visible") {
-			getSessionSettings();
-			startSessionUpdate();
-        } else {
-            clearInterval(refreshTmr); 
-		}
-	}
+	// if (document.visibilityState) {
+	// 	document.addEventListener('visibilitychange', handleVisibilityChange, false);
+	// }
+    // function handleVisibilityChange() {
+	// 	if (document.visibilityState == "visible") {
+	// 		getSessionSettings();
+	// 		startSessionUpdate();
+    //     } else {
+    //         clearInterval(refreshTmr); 
+	// 	}
+	// }
 }
 

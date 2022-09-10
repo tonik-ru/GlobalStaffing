@@ -27,7 +27,7 @@
 	};
 </script>
 
-<Boundary silent>
+<!-- <Boundary silent> -->
 	{#if PaymentsInterface.recipient.data}
 		{#if !PaymentsInterface.ui.editRecipientBank}
 			{#if profileEditStep}
@@ -244,4 +244,4 @@
 			</div>
 		{/if}
 	{/if}
-</Boundary>
+<!-- </Boundary> -->

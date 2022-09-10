@@ -5,7 +5,7 @@
 	import { AccountsInterface, VisibleAccountsCount } from './services';
 	import { accounts } from '../../services/utilities/stores';
 	import WalletLoader from '../loaders/WalletLoader.svelte';
-	import { scale, fly } from 'svelte/transition';
+	// import { scale, fly } from 'svelte/transition';
 	import { Accounts, accountActivity, getAccounts } from './services';
 	import { onMount } from 'svelte';
 	import AccountDetails from './AccountDetails.svelte';
@@ -15,20 +15,24 @@
 	let core = new Accounts();
 	let _sortable;
 
+	let _ai = $AccountsInterface;
+	let _d = $device;
+	let _accounts = $accounts;
+
 	let isMounted = false;
 	onMount(async () => {
-		if (!$accounts.length) {
-			$accounts = await getAccounts();
+		if (!_accounts.length) {
+			_accounts = await getAccounts();
 		}
 		let hasFilter = core.getFilters();
 		let autoHideZeroAccounts = false;
 
-		if ($accounts.length > 30) {
+		if (_accounts.length > 30) {
 			autoHideZeroAccounts = true;
 		}
 
 		if (hasFilter) {
-			$AccountsInterface.ui.rememberFilter = true;
+			_ai.ui.rememberFilter = true;
 			if (hasFilter.balanceFilter && hasFilter.balanceFilterAmount) {
 				autoHideZeroAccounts = false;
 			}
@@ -65,25 +69,25 @@
 	/* ---------- FILTERS ---------- */
 
 	const setAutoHideZeroAccounts = () => {
-		$AccountsInterface.ui.balanceFilter.isActive = true;
+		_ai.ui.balanceFilter.isActive = true;
 		if (balanceFilterRef) {
-			balanceFilterRef.value = $AccountsInterface.ui.balanceFilter.filterAmount;
+			balanceFilterRef.value = _ai.ui.balanceFilter.filterAmount;
 		}
 	};
 
 	let accountSmallList = false;
 	let balanceFilterRef;
 
-	$: if (!$AccountsInterface.ui.dashSettings) {
+	$: if (!_ai.ui.dashSettings) {
 		accountSmallList = false;
 	}
 
 	let sortResults;
 
 	const enableSortable = async () => {
-		$AccountsInterface.ui.dashSettings = !$AccountsInterface.ui.dashSettings;
+		_ai.ui.dashSettings = !_ai.ui.dashSettings;
 
-		if ($AccountsInterface.ui.dashSettings) {
+		if (_ai.ui.dashSettings) {
 			import('sortablejs').then((module) => {
 				let Sortable = module.default;
 				setTimeout(() => {
@@ -101,7 +105,7 @@
 							scroll: document.body, // or HTMLElement
 							forceFallback: true,
 							dragoverBubble: true,
-							fallbackTolerance: $device.desktop ? 30 : 0,
+							fallbackTolerance: _d.desktop ? 30 : 0,
 							scrollSensitivity: 150, // px, how near the mouse must be to an edge to start scrolling.
 							scrollSpeed: 200, // px
 							onEnd: async () => {
@@ -135,18 +139,18 @@
 	const handleBalanceFilter = () => {
 		clearTimeout(unmaskTmr);
 		unmaskTmr = setTimeout(() => {
-			if ($AccountsInterface.ui.balanceFilter.filterAmount) {
-				$AccountsInterface.ui.balanceFilter.isActive = true;
+			if (_ai.ui.balanceFilter.filterAmount) {
+				_ai.ui.balanceFilter.isActive = true;
 			} else {
-				$AccountsInterface.ui.balanceFilter.isActive = false;
+				_ai.ui.balanceFilter.isActive = false;
 			}
 			core.handleFilters();
 		}, 50);
 	};
 
-	$: if ($AccountsInterface.ui.balanceFilter.filterMod && $AccountsInterface.ui.rememberFilter) core.handleFilters();
+	$: if (_ai.ui.balanceFilter.filterMod && _ai.ui.rememberFilter) core.handleFilters();
 
-	$: anyFilter = $AccountsInterface.ui.filteringAssets || $AccountsInterface.ui.balanceFilter.isActive;
+	$: anyFilter = _ai.ui.filteringAssets || _ai.ui.balanceFilter.isActive;
 	/* ---------- END FILTERS ---------- */
 
 	const accountClick = (node, account) => {
@@ -163,7 +167,7 @@
 			} else {
 				account.showSubAccounts = true;
 			}
-			$accounts = $accounts;
+			_accounts = _accounts;
 		} else {
 			core.details(account);
 		}
@@ -185,27 +189,26 @@
 {#if openWizard}
 	<Wizard bind:open={openWizard} />
 {/if}
-<Boundary onError={console.error}>
-	<!-- Boundary test: && $AccountsInterface.objects.detailsTransactions._2faTokenB == '23'-->
+<!-- <Boundary onError={console.error}> -->
 	{#if isMounted}
 		<!-- WALLETS TOP BAR WITH BALANCE AND FILTERS-->
 		<div
-			class="dash_hdr_w d-flex {$device.mobile ? 'flex-column gap-0 justify-content-center' : 'flex-row mb-3 gap-3'} align-items-center w100"
-			class:dashSettings={$AccountsInterface.ui.dashSettings}>
+			class="dash_hdr_w d-flex {_d.mobile ? 'flex-column gap-0 justify-content-center' : 'flex-row mb-3 gap-3'} align-items-center w100"
+			class:dashSettings={_ai.ui.dashSettings}>
 			<Device type="desktop,tablet">
 				<div class="d-flex flex-column flex-1">
 					<!-- <h5 class:mb0={anyFilter}>My Accounts</h5> -->
 					<div class="text-start ps-lg-0 ps-xl-3">
-						<span class="db fs120 t-6 lh-1 mb-1">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
+						<span class="db fs120 t-6 lh-1 mb-1">{FormatString.Currency(_ai.objects.accountsTotal)}</span>
 						<span class="db text-muted fs80 w100 lh-1 nowrap mt-1">Total Balance</span>
 					</div>
 				</div>
 			</Device>
 
-			<div class={$device.mobile ? 'w100 flex-1' : 'pe-lg-0 pe-xl-3'}>
+			<div class={_d.mobile ? 'w100 flex-1' : 'pe-lg-0 pe-xl-3'}>
 				<Device type="mobile">
 					<div class="dash_m_balance d-flex flex-column justify-content-center align-items-center bg-primary pb-5 pt-4">
-						<span class="db fs120 mfs160 t-bold lh-1 mb-1 bg-primary-text">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
+						<span class="db fs120 mfs160 t-bold lh-1 mb-1 bg-primary-text">{FormatString.Currency(_ai.objects.accountsTotal)}</span>
 						<span class="db text-muted fs70 w100 lh-1 nowrap text-center text-md-start bg-primary-text">Total Available Balance</span>
 					</div>
 				</Device>
@@ -213,8 +216,8 @@
 					<Device type="desktop">
 						<SearchExpand
 							on:complete={() => core.countVisibleAccounts()}
-							bind:searchString={$AccountsInterface.ui.searchString}
-							expanded={$device.desktop}
+							bind:searchString={_ai.ui.searchString}
+							expanded={_d.desktop}
 							element="accounts_w"
 							child="account_wrp"
 							side="right"
@@ -236,10 +239,10 @@
 							</span>
 
 							<Label text="Asset" className="px-3 mt-3" />
-							{#each $AccountsInterface.objects.availableAssets as asset}
+							{#each _ai.objects.availableAssets as asset}
 								<span
 									class="gs_cm_item"
-									class:active={$AccountsInterface.ui.filterredAssets.length > 0 && $AccountsInterface.ui.filterredAssets.includes(asset.coinCode)}
+									class:active={_ai.ui.filterredAssets.length > 0 && _ai.ui.filterredAssets.includes(asset.coinCode)}
 									on:click={() => core.filterAsset(asset.coinCode)}>
 									<span
 										><SvgIcon coinCode={asset.coinCode} showCoinCode={false} />
@@ -258,33 +261,33 @@
 										{ text: 'Show =', value: '=' },
 									]}
 									size="sm"
-									bind:selectedValue={$AccountsInterface.ui.balanceFilter.filterMod} />
+									bind:selectedValue={_ai.ui.balanceFilter.filterMod} />
 								<Input
 									size="md"
-									autoFocus={$device.desktop}
+									autoFocus={_d.desktop}
 									className="w100"
 									format="currency"
 									placeholder="Amount..."
-									bind:valueUnmasked={$AccountsInterface.ui.balanceFilter.filterAmount}
+									bind:valueUnmasked={_ai.ui.balanceFilter.filterAmount}
 									bind:this={balanceFilterRef}
 									onInput={handleBalanceFilter} />
 							</div>
 
 							<!-- <span class="gs_cm_item" on:click={()=> {hideEmpty = !hideEmpty; checkFiltering()}} class:active={hideEmpty} >Hide Empty Accounts</span> -->
 							<div class="d-flex w100 align-items-center justify-content-center p-2 bg-default mt-4">
-								<Checkbox text="Remember" className="AlignCenter" size="sm" on:checked={() => core.handleFilters()} bind:checked={$AccountsInterface.ui.rememberFilter} />
+								<Checkbox text="Remember" className="AlignCenter" size="sm" on:checked={() => core.handleFilters()} bind:checked={_ai.ui.rememberFilter} />
 							</div>
 						</Context>
 						<Button
 							data-tip="Wallets View Options"
 							kind="white-default"
-							className="p0 br-100 btl0 bbl0 dash_setBtn {$AccountsInterface.ui.dashSettings ? 'active' : ''}"
+							className="p0 br-100 btl0 bbl0 dash_setBtn {_ai.ui.dashSettings ? 'active' : ''}"
 							icon="settings"
 							iconSize="xxs"
 							onClick={enableSortable} />
 					</div>
 
-					{#if $AccountsInterface.ui.dashSettings && $device.desktop && $accounts.length > 10}
+					{#if _ai.ui.dashSettings && _d.desktop && _accounts.length > 10}
 						<Button
 							kind="white-default"
 							className="p0 br-100 dash_setBtn ss {accountSmallList ? 'active' : ''}"
@@ -294,7 +297,7 @@
 					{/if}
 					
 					<Button
-						kind={$device.mobile ? 'white' : 'primary'}
+						kind={_d.mobile ? 'white' : 'primary'}
 						className="p0 br-100 newAccountWizard_btn mor-1 dash_setBtn ss"
 						icon="add-plus"
 						iconSize="xxxxs"
@@ -306,37 +309,37 @@
 
 		<!-- LIST OF ACCOUNTS-->
 
-		{#if $accounts.length > 0}
+		{#if _accounts.length > 0}
 			<div
 				id="accountsList"
-				class="d-flex {$AccountsInterface.ui.dashSettings || $AccountsInterface.ui.largeList ? $device.mobile ? 'gap-0' : 'gap-2' : $device.mobile ? 'gap-0' : 'gap-3'} flex-column accounts_w mb-4"
-				class:px-={$device.mobile}
-				class:py-1={$device.mobile}
-				class:dashSettings={$AccountsInterface.ui.dashSettings}
-				class:ns={$AccountsInterface.ui.dashSettings}>
-				{#each $accounts as a, i}
-					<!-- {#if (a.favorite || dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') && (dashSettings || ((!$AccountsInterface.ui.balanceFilter.isActive || ($AccountsInterface.ui.balanceFilter.filterMod == '<' && a.balanceFiat < $AccountsInterface.ui.balanceFilter.filterAmount) || ($AccountsInterface.ui.balanceFilter.filterMod == '>' && a.balanceFiat > $AccountsInterface.ui.balanceFilter.filterAmount) || ($AccountsInterface.ui.balanceFilter.filterMod == '=' && a.balanceFiat == $AccountsInterface.ui.balanceFilter.filterAmount)) && a.balanceFiat != 0 && (!$AccountsInterface.ui.filteringAssets || (a.coins && a.coins.length == 1 ? $AccountsInterface.ui.filterredAssets.includes(a.coins[0].coinCode) : a.coins.some((ac) => ac.balanceCoin > 0 && $AccountsInterface.ui.filterredAssets.includes(ac.coinCode))))))} -->
-					{#if core.showAccount(a, $AccountsInterface.ui, i)}
+				class="d-flex {_ai.ui.dashSettings || _ai.ui.largeList ? _d.mobile ? 'gap-0' : 'gap-2' : _d.mobile ? 'gap-0' : 'gap-3'} flex-column accounts_w mb-4"
+				class:px-={_d.mobile}
+				class:py-1={_d.mobile}
+				class:dashSettings={_ai.ui.dashSettings}
+				class:ns={_ai.ui.dashSettings}>
+				{#each _accounts as a, i}
+					<!-- {#if (a.favorite || dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') && (dashSettings || ((!_ai.ui.balanceFilter.isActive || (_ai.ui.balanceFilter.filterMod == '<' && a.balanceFiat < _ai.ui.balanceFilter.filterAmount) || (_ai.ui.balanceFilter.filterMod == '>' && a.balanceFiat > _ai.ui.balanceFilter.filterAmount) || (_ai.ui.balanceFilter.filterMod == '=' && a.balanceFiat == _ai.ui.balanceFilter.filterAmount)) && a.balanceFiat != 0 && (!_ai.ui.filteringAssets || (a.coins && a.coins.length == 1 ? _ai.ui.filterredAssets.includes(a.coins[0].coinCode) : a.coins.some((ac) => ac.balanceCoin > 0 && _ai.ui.filterredAssets.includes(ac.coinCode))))))} -->
+					{#if core.showAccount(a, _ai.ui, i)}
 						<div class="account_wrp">
+							<!-- in:scale={{ duration: 150 + (i > 5 ? 250 : i * 50), start: 0.95 }} -->
 							<div
 								data-id={a.id}
-								in:scale={{ duration: 150 + (i > 5 ? 250 : i * 50), start: 0.95 }}
 								class="account_w shadow-ticket msn d-flex flex-column bg-white b-r type-{a.typeAccount} account-item p-r"
 								class:type-nft={a.nftStore}
 								class:type-credit={a.isCreditAccount}
-								class:shadow-fly={a.coins && a.coins.length > 1 && !$AccountsInterface.ui.dashSettings}
-								class:z10={a.coins && a.coins.length > 1 && !$AccountsInterface.ui.dashSettings}
+								class:shadow-fly={a.coins && a.coins.length > 1 && !_ai.ui.dashSettings}
+								class:z10={a.coins && a.coins.length > 1 && !_ai.ui.dashSettings}
 								class:isBB={a.isBB}
-								class:minimal={$AccountsInterface.ui.dashSettings && accountSmallList}
-								class:c-p={a.subAccounts && a.subAccounts.length > 0 && !$AccountsInterface.ui.dashSettings}>
+								class:minimal={_ai.ui.dashSettings && accountSmallList}
+								class:c-p={a.subAccounts && a.subAccounts.length > 0 && !_ai.ui.dashSettings}>
 								<div class="account_i d-flex flex-row align-items-center w100 gap-2 w100 px-3 justify-content-between c-p" on:click={(el) => accountClick(el, a)}>
 									<!-- ACCOUNT LEFT SECTION | ASSET ICON AND NAMES -->
 									<div
-										class="d-flex acc_tl flex-row align-items-center gap-2 {$AccountsInterface.ui.dashSettings
+										class="d-flex acc_tl flex-row align-items-center gap-2 {_ai.ui.dashSettings
 											? accountSmallList
 												? 'py-2'
 												: 'py-3'
-											: $AccountsInterface.ui.largeList
+											: _ai.ui.largeList
 											? 'py-3'
 											: 'py-4'}">
 										<div class="acc_i">
@@ -363,7 +366,7 @@
 										</div>
 										<div class="acc_n d-flex flex-{accountSmallList ? 'row w100' : 'column'}">
 											{#if !accountSmallList}
-												<span class="{!$AccountsInterface.ui.dashSettings ? 'fs80 mfs70' : 'fs70'} text-muted acc_typename lh-1">
+												<span class="{!_ai.ui.dashSettings ? 'fs80 mfs70' : 'fs70'} text-muted acc_typename lh-1">
 													{#if !a.nftStore && a.typeAccount != 'apiconnector' && a.typeAccount != 'rewardswallet' && a.typeAccount != 'bankconnector' && a.typeAccount != 'debitcard' && !a.isCreditAccount && a.coins && a.coins.length > 0 && a.coins[0].coinCodeDisplay}
 														{a.coins[0].coinCodeDisplay}
 													{/if}
@@ -375,18 +378,18 @@
 													{/if}
 												</span>
 											{/if}
-											<span class="t-6 {!$AccountsInterface.ui.dashSettings ? 'fs100' : 'fs90'} mfs90 lh-sm acc_name">{a.displayNameDashboard}</span>
+											<span class="t-6 {!_ai.ui.dashSettings ? 'fs100' : 'fs90'} mfs90 lh-sm acc_name">{a.displayNameDashboard}</span>
 											<span class="dn-i">{a.address}</span>
 										</div>
 									</div>
 
 									<!-- ACCOUNT RIGHT SECTION | BALANCE AND OPTIONS -->
-									<div class="d-flex acc_tr flex-row {!$AccountsInterface.ui.dashSettings ? 'gap-2 gap-md-3' : 'gap-2'} align-self-stretch align-items-center">
+									<div class="d-flex acc_tr flex-row {!_ai.ui.dashSettings ? 'gap-2 gap-md-3' : 'gap-2'} align-self-stretch align-items-center">
 										<div class="acc_balance d-flex flex-column align-items-end flex-wrap gap-1 ms-auto nowrap text-end">
 											<span
 												class="fs125 mfs100 t-6 p0 m0 lh-1"
-												class:fs100={$AccountsInterface.ui.dashSettings}
-												class:fs110={$AccountsInterface.ui.largeList && !$AccountsInterface.ui.dashSettings}>
+												class:fs100={_ai.ui.dashSettings}
+												class:fs110={_ai.ui.largeList && !_ai.ui.dashSettings}>
 												{#if a.balanceLastError}
 													<SvgIcon icon="warning-red" size={14} data-tip="Balance Error. Click for more information and help." />
 												{/if}
@@ -402,7 +405,7 @@
 
 										<!-- ACCOUNT OPTIONS AND SETTINGS-->
 										<div class="ms-auto nowrap d-flex align-self-stretch align-items-center">
-											<div class="ms-auto nowrap" class:dn-i={!$AccountsInterface.ui.dashSettings} class:ps-2={accountSmallList}>
+											<div class="ms-auto nowrap" class:dn-i={!_ai.ui.dashSettings} class:ps-2={accountSmallList}>
 												<Link
 													onClick={() => core.favoriteAccount(a)}
 													icon={a.favorite ? 'pin-unset' : 'pin-set'}
@@ -413,7 +416,7 @@
 												<SvgIcon icon="braille" className="text-muted" size="xxxxs" data-tip="Sort" />
 											</div>
 
-											{#if !$AccountsInterface.ui.dashSettings && !a.nftStore && !a.multiCoin}
+											{#if !_ai.ui.dashSettings && !a.nftStore && !a.multiCoin}
 												<Context
 													className="ms-auto"
 													items={[
@@ -454,7 +457,7 @@
 															: null,
 													]} />
 											{/if}
-											{#if a.nftStore && !$AccountsInterface.ui.dashSettings}
+											{#if a.nftStore && !_ai.ui.dashSettings}
 												<Button
 													kind="default"
 													data-tip="Mining Machines Details"
@@ -463,7 +466,7 @@
 													iconSize={45}
 													onClick={() => core.details(a)} />
 											{/if}
-											{#if a.multiCoin && !$AccountsInterface.ui.dashSettings}
+											{#if a.multiCoin && !_ai.ui.dashSettings}
 												<div class="d-flex align-items-center justify-content-center" style="width:40px;">
 													<SvgIcon icon={a.showSubAccounts ? 'arrow-up' : 'arrow-down'} size={16} />
 												</div>
@@ -476,21 +479,21 @@
 									<Device type="desktop,tablet">
 										<hr class="m0 p0" />
 									</Device>
-									<div class="d-flex {$AccountsInterface.ui.largeList ? $device.mobile ? 'px-3 pb-3' : 'px20 py-2' : $device.mobile ? 'px-3 pb-3' : 'p20'} flex-wrap acc_psec">
+									<div class="d-flex {_ai.ui.largeList ? _d.mobile ? 'px-3 pb-3' : 'px20 py-2' : _d.mobile ? 'px-3 pb-3' : 'p20'} flex-wrap acc_psec">
 										{#if a.typeAccount == 'rewardswallet'}
-											<div class="d-flex flex-{$device.mobile ? 'column' : 'row'} justify-content-around w100 align-items-start">
-												<div class="d-flex flex-row justify-content-start {$device.mobile ? 'w100' : 'flex-2'}">
-													<div class="d-flex flex-row {$device.mobile ? 'gap-x-1 w100 justify-content-between mt-2' : 'gap-x-5 justify-content-start'}">
+											<div class="d-flex flex-{_d.mobile ? 'column' : 'row'} justify-content-around w100 align-items-start">
+												<div class="d-flex flex-row justify-content-start {_d.mobile ? 'w100' : 'flex-2'}">
+													<div class="d-flex flex-row {_d.mobile ? 'gap-x-1 w100 justify-content-between mt-2' : 'gap-x-5 justify-content-start'}">
 														<div class="d-flex flex-column justify-content-start">
-															<span class="{$AccountsInterface.ui.largeList ? 'fs110' : 'fs120'} mfs100">{a.investAPR}%</span>
+															<span class="{_ai.ui.largeList ? 'fs110' : 'fs120'} mfs100">{a.investAPR}%</span>
 															<span class="text-muted fs70 w100">Reward</span>
 														</div>
 														<div class="d-flex flex-column justify-content-start">
-															<span class="{$AccountsInterface.ui.largeList ? 'fs110' : 'fs120'} mfs100">{FormatString.Currency(a.coins[0].investedEarnedFiat)}</span>
+															<span class="{_ai.ui.largeList ? 'fs110' : 'fs120'} mfs100">{FormatString.Currency(a.coins[0].investedEarnedFiat)}</span>
 															<span class="text-muted fs70 w100">Life-time Earnings</span>
 														</div>
 														<div class="d-flex flex-column justify-content-start">
-															<span class="{$AccountsInterface.ui.largeList ? 'fs110' : 'fs120'} mfs100">{FormatString.Currency(a.coins[0].investedUnpaidFiat)}</span>
+															<span class="{_ai.ui.largeList ? 'fs110' : 'fs120'} mfs100">{FormatString.Currency(a.coins[0].investedUnpaidFiat)}</span>
 															<span class="text-muted fs70 w100">
 																Unpaid Earnings
 																{#if a.coins[0].investedUnpaidFiat > 0}
@@ -507,15 +510,15 @@
 							</div>
 
 							<!-- SUB ACCOUNTS MULTI WALLETS -->
-							{#if a.subAccounts && a.subAccounts.length > 0 && !$AccountsInterface.ui.dashSettings}
+							{#if a.subAccounts && a.subAccounts.length > 0 && !_ai.ui.dashSettings}
 								<div class="mw_wrp d-flex flex-column gap-2 algn-self-center justify-content-between AlignCenter text-start align-items-center p-r" class:active={a.showSubAccounts}>
 									{#if a.showSubAccounts}
 										<div class="d-flex w100 flex-column gap-2">
 											{#each a.subAccounts as sub, i}
 												{#if sub.coins && sub.coins.length}
+												<!-- transition:fly|local={{ duration: 160 + (i > 5 ? 250 : i * 50), y: -25 }} -->
 													<div
 														class="mw_i dt bg-white ss br-100 p-1 ps-2 w100 c-p"
-														transition:fly|local={{ duration: 160 + (i > 5 ? 250 : i * 50), y: -25 }}
 														on:click={(el) => accountClick(el, sub)}>
 														<div class="row align-items-center nowrap">
 															<div class="col-4">
@@ -530,15 +533,15 @@
 															</div>
 															{#if !sub.multiCoin}
 																<div class="col-4 mfs70">
-																	{#if $AccountsInterface.objects.machinesPendingBalance[sub.coins[0].coinCode]}
+																	{#if _ai.objects.machinesPendingBalance[sub.coins[0].coinCode]}
 																		<div class="d-flex flex-row align-items-center justify-content-center gap-1" data-tip="Pending Balance (Auto Withdrawal)">
 																			<SvgIcon icon="time-left" className="me-1" size={18} />
 																			<div class="d-flex flex-column">
 																				<span class="fs90 t-6 lh-1" style="margin-bottom: 1px;">
-																					{FormatString.Currency($AccountsInterface.objects.machinesPendingBalance[sub.coins[0].coinCode].pendingFiat)}
+																					{FormatString.Currency(_ai.objects.machinesPendingBalance[sub.coins[0].coinCode].pendingFiat)}
 																				</span>
 																				<span class="fs80 lh-1"
-																					>{$AccountsInterface.objects.machinesPendingBalance[sub.coins[0].coinCode].pendingCoin}
+																					>{_ai.objects.machinesPendingBalance[sub.coins[0].coinCode].pendingCoin}
 																					{sub.coins[0].coinCodeDisplay}</span>
 																			</div>
 																		</div>
@@ -598,10 +601,10 @@
 					{/if}
 				{/each}
 
-				<!-- {#if $VisibleAccountsCount < $accounts.filter((a) => a.favorite || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet').length}
+				<!-- {#if $VisibleAccountsCount < _accounts.filter((a) => a.favorite || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet').length}
 				<div class="d-flex flex-column gap-0 justify-content-center align-items-center">
 					<p class="text-center fs80 text-muted-light t-6 mt-2 mb-2">
-						Showing {$VisibleAccountsCount} out of {$accounts.filter((a) => a.favorite || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet').length} Wallets
+						Showing {$VisibleAccountsCount} out of {_accounts.filter((a) => a.favorite || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet').length} Wallets
 					</p>
 					<Button text="Show All" kind="default" size="xs" className="round btn-w1 AlignCenter" onClick={() => core.clearFilters(true)} />
 				</div>
@@ -618,10 +621,10 @@
 		<WalletLoader width="100%" />
 	{/if}
 
-	{#if $AccountsInterface.objects.details}
-		<AccountDetails open={$AccountsInterface.objects.details} data={$AccountsInterface.objects.detailsData} on:close={core.detailsClose} />
+	{#if _ai.objects.details}
+		<AccountDetails open={_ai.objects.details} data={_ai.objects.detailsData} on:close={core.detailsClose} />
 	{/if}
-</Boundary>
+<!-- </Boundary> -->
 
 <style>
 	.dashSettings .acc_i_c {
