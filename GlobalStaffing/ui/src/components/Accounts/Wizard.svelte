@@ -7,39 +7,33 @@
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { device } from '../../services/utilities/general';
 
-	export let open = false;
-	export const data: any = {};
-	export let reinitAccountsOnDestroy = true;
-	export let startingType = 1;
-	export let onMountURLParameter = {w:"wallet"}
-	export let onDestroyURLParameter = {w:null}
-	export let showTabs = true;
+	export let open = false,
+		data: any = {},
+		reinitAccountsOnDestroy = true,
+		startingType = 1,
+		onMountURLParameter = { w: 'wallet' },
+		onDestroyURLParameter = { w: null },
+		showTabs = true;
 
-	const dispatch = createEventDispatcher();
+	const dispatch = createEventDispatcher(),
+		accounts = new Accounts();
 
-	const accounts = new Accounts();
+	let revealAdvanced = false,
+		isBBWallet = true,
+		isMounted = false;
 
-	let revealAdvanced = false;
-	let isBBWallet = true;
-	$: {
-		if (isBBWallet) {
-			$AccountsInterface.account.forceOriginalBlockchain = false;
-		} else {
-			$AccountsInterface.account.forceOriginalBlockchain = true;
-		}
-	}
+	$: $AccountsInterface.account.forceOriginalBlockchain = !isBBWallet;
 
-	let isMounted = false;
-	onMount(async()=> {
+	onMount(async () => {
 		$AccountsInterface.account.type = startingType;
 		isMounted = true;
-		if (startingType !== 1){
+		if (startingType !== 1) {
 			await accounts.handleType(true);
 		}
 	});
 
 	onDestroy(async () => {
-		dispatch("close");
+		dispatch('close');
 		accounts.resetWizard();
 		if (reinitAccountsOnDestroy) {
 			const globalAccounts = new GlobalAccounts();
@@ -60,8 +54,8 @@
 		validate="nw_wiz"
 		hideSubTitle={!$device.desktop}
 		forceCloseOtherModals
-		onMountURLParameter={onMountURLParameter}
-		onDestroyURLParameter={onDestroyURLParameter}
+		{onMountURLParameter}
+		{onDestroyURLParameter}
 		on:submit={() => accounts.create()}
 		on:open={() => accounts.init()}>
 		<div slot="subtitle" class="mt-2 d-flex w100 flex-column">
@@ -76,26 +70,26 @@
 		</div>
 
 		<div id="nw_wiz" class="row g-3">
-			{#if (showTabs)}
-			<div class="col-12">
-				<ToggleButton
-					nav
-					iconPosition="left"
-					iconSize={18}
-					spread
-					hideIcons={$device.mobile}
-					bind:selectedValue={$AccountsInterface.account.type}
-					className="w100"
-					on:select={() => {
-						accounts.resetWizard(1);
-						accounts.handleType(true);
-					}}
-					items={[
-						{ text: 'Wallet', value: 1, icon: 'app/wallet2' },
-						{ text: 'API Connector', value: 5, icon: 'plug' },
-						{ text: 'Bank Connector', value: 4, icon: 'bank' },
-					]} />
-			</div>
+			{#if showTabs}
+				<div class="col-12">
+					<ToggleButton
+						nav
+						iconPosition="left"
+						iconSize={18}
+						spread
+						hideIcons={$device.mobile}
+						bind:selectedValue={$AccountsInterface.account.type}
+						className="w100"
+						on:select={() => {
+							accounts.resetWizard(1);
+							accounts.handleType(true);
+						}}
+						items={[
+							{ text: 'Wallet', value: 1, icon: 'app/wallet2' },
+							{ text: 'API Connector', value: 5, icon: 'plug' },
+							{ text: 'Bank Connector', value: 4, icon: 'bank' },
+						]} />
+				</div>
 			{/if}
 
 			<!-- <Button text="test" onClick={() => accounts.test()} /> -->
@@ -235,7 +229,8 @@
 							{#if $accountInformation.reserveID != 2 && $AccountsInterface.ui.createType == 1}
 								<div class="col-12 mt-3">
 									<ToggleSwitch label="Enable BB Wallet" bind:checked={isBBWallet} disabled={$AccountsInterface.account.coins.length > 1} />
-									<span class="fs70 text-muted db mt-1">BB Wallet is faster and has lower transaction fees.<br />Disabling will create a non-BB wallet on coin's original network.</span>
+									<span class="fs70 text-muted db mt-1"
+										>BB Wallet is faster and has lower transaction fees.<br />Disabling will create a non-BB wallet on coin's original network.</span>
 								</div>
 							{/if}
 						</div>
@@ -279,7 +274,11 @@
 
 					{#if $AccountsInterface.objects.bankAccounts.length > 0}
 						<div class="col-12">
-							<Dropdown label="Bank Account" items={$AccountsInterface.objects.bankAccounts} itemsConstructor="text:Value,value:ID" bind:selectedValue={$AccountsInterface.account.bankID} />
+							<Dropdown
+								label="Bank Account"
+								items={$AccountsInterface.objects.bankAccounts}
+								itemsConstructor="text:Value,value:ID"
+								bind:selectedValue={$AccountsInterface.account.bankID} />
 						</div>
 					{/if}
 
