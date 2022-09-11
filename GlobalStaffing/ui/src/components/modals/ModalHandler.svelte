@@ -33,7 +33,6 @@
 
 	let uniqueIDMount;
 	onMount(async () => {
-		console.log("modalHandler init");
 		isInsert = true;
 		await importModule(type);
 		uniqueIDMount = uniqueID;

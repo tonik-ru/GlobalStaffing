@@ -372,7 +372,7 @@
 		if ($device.mobile) {
 			return fullSize ? scale(node, { delay:0, start: 0.93, opacity:0, duration: 300, easing: expoOut }) : scale(node, { start: 0.9, duration: 300, easing: expoOut });
 		} else {
-			return fullSize ? fly(node, { y: 100, duration: 400, easing: expoOut, opacity: 1 }) : scale(node, { start: 0.9, duration: 300, easing: expoOut });
+			return fullSize ? fly(node, { delay:0, y: 100, duration: 350, easing: expoOut, opacity: 1 }) : scale(node, { start: 0.9, duration: 300, easing: expoOut });
 		}
 	};
 
@@ -380,7 +380,7 @@
 		if ($device.mobile) {
 			return scale(node, {delay:300, start:1, opacity:0, duration: 150, easing: quartInOut });
 		} else {
-			return fade(node, {  duration: 150, easing: quartInOut });
+			return fade(node, {delay:0, duration: 150, easing: quartInOut });
 		}
 	};
 

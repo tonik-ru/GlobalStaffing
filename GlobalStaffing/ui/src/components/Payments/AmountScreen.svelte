@@ -21,13 +21,6 @@
 				{#if $PaymentsInterface.ui.balanceConvertedToWorkingCoin}
 					<span class="t-4 fs90">({$PaymentsInterface.ui.balanceConvertedToWorkingCoin})</span>
 				{/if}
-				<!-- {#if !$PaymentsInterface.objects.transactionSettings.fromAccount.coins[0].coinCode.startsWith('USD')}
-					<span class="t-4 fs90"
-						>({FormatString.Currency(
-							$PaymentsInterface.objects.transactionSettings.fromAccount.coins[0].balanceCoin,
-							$PaymentsInterface.objects.transactionSettings.fromAccount.coins[0].coinCode
-						)})</span>
-				{/if} -->
 			</h6>
 		</div>
 	{/if}

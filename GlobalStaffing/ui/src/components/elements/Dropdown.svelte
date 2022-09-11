@@ -295,7 +295,7 @@
 		}
 
 		// SELECTED VALUE UPDATE AUTOMATICALLY - IF BLANK - RESELECT FIRST WHEN POSSIBLE
-		if (!interacted && !selectedValue && !placeholder && !forceDefault.length && prevItems.length == items.length && items.length) {
+		if (!interacted && !selectedValue && !placeholder && !forceDefault.length && prevItems.length == items.length && items.length && items[0][itemValueKey] !== selectedValue) {
 			console.log('dd new update logic, monitor');
 			selectedValue = items[0][itemValueKey];
 			process = true;

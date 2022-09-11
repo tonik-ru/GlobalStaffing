@@ -14,7 +14,6 @@
 
 	export let open = false;
 	export let startingType = 0;
-
 	const payments = new Payments();
 
 	let isMounted = false;
@@ -25,18 +24,18 @@
 
 	onDestroy(async () => {
 		if (payments) {
-			await payments.resetWizard();
+			await payments.resetWizard($PaymentsInterface.ui.wizardType,false,false);
 		}
 		setTimeout(()=> { // timeout because sometimes link is pressed in wizard which $goto other page with possible other param and this $goto was overwritting that redirect
 			let params = deleteParams({w:["pay","transfer"]}, true)
 			$goto($activeRoute.leaf.node.path, {...params});
-		}, 100)
+		}, 50)
 	});
 
 	$afterUrlChange(async ()=> {
 		if (open && $params.w != "pay" && $params.w != "transfer") {
 			open = false;
-		} else if ($params.w == "pay" || $params.w == "transfer") {
+		} else if (!open && ($params.w == "pay" || $params.w == "transfer")) {
 			open = true;
 			if ($params.w == "pay") {
 				$PaymentsInterface.ui.wizardType = 1;
@@ -80,8 +79,8 @@
 			on:back={() => payments.navigate(false)}
 			footClass="p-r"
 			on:submit={() => payments.navigate()}
-			on:open={() => payments.init()}
 			on:close={() => payments.onCloseWizard()}>
+			<!-- on:open={() => payments.init()} -->
 			<div slot="subtitle" class="mt-2 d-flex w100 flex-column">
 				<div class="d-flex i-vc justify-content-center gap-1">
 					<div class="d-flex i-vc justify-content-center gap-3">
@@ -106,14 +105,6 @@
 
 			{#if !$PaymentsInterface.ui.transactionSuccess}
 				<div class="d-flex flex-row align-items-center justify-content-between mb-4">
-					<!-- {#if $PaymentsInterface.ui.wizardStep > 1 && !$PaymentsInterface.ui.transactionSuccess}
-						
-						{#if !$device.desktop}
-							<div transition:fly|local={{ duration: 200, x: -30 }} class="wiz_back p-a z3">
-								<Button icon="arrow-left" kind="link" size="sm" text={$device.desktop ? 'Back' : ''} onClick={() => payments.navigate(false)} />
-							</div>
-						{/if}
-					{/if} -->
 
 					{#if $device.desktop && $PaymentsInterface.ui.showDoneButton && $PaymentsInterface.ui.doneButtonFunction}
 						<div transition:fly|local={{ duration: 200, x: -30 }} class="wiz_back p-a z3 me-3" style="right:0">

@@ -593,7 +593,6 @@
 										class="mw_exp w100 db text-center fs75 t-6 text-muted-light ns c-p d-flex justify-content-center align-content-center gap-2"
 										on:click={() => (!a.showSubAccounts ? (a.showSubAccounts = true) : (a.showSubAccounts = false))}>
 										<span>{!a.showSubAccounts ? 'Expand Wallets' : 'Collapse Wallets'}</span>
-										<!-- <SvgIcon icon="arrow-down" size={12} className={a.showSubAccounts ? "r180" : ""} /> -->
 									</span>
 								</div>
 							{/if}

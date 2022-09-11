@@ -22,10 +22,11 @@ let previousWizardType = 0;
 
 const PaymentsMethods = {
     ui: {
+        startingType: 0,
         wizardType: 0,
         wizardStep: 1,
         transactionSuccess: false,
-        wizardTitle: "Transfer",
+        wizardTitle: "",
         wizardSubtitle: "",
         wizardActionText: "Continue",
         wizardCloseText: "Cancel",
@@ -226,8 +227,8 @@ export const NewProfile = writable(clone(newProfileMethod));
 
 export class Payments {
 
-    init = async (keepSources=false) => {
-        await this.handleType(false,keepSources);
+    init = async (keepSources = false, type=0) => {
+        await this.handleType(type,keepSources);
     }
 
     convertAmount = async (fromAmount, fromCoinCode, fromNetwork, toCoinCode, toNetwork) => {
@@ -271,14 +272,16 @@ export class Payments {
     }
 
     handleType = async (type?, keepSources = false) => {
-        if (type) {
+        if (type != undefined) {
             await this.resetWizard(type,false,keepSources);
         }
         const _PaymentsInterface = get(PaymentsInterface);
         const wizardType = _PaymentsInterface.ui.wizardType;
+        _PaymentsInterface.ui.wizardTitle = _PaymentsInterface.ui.wizardStepsBar.initial[wizardType].text;
+
         const paymentMethods = clone(PaymentsMethods)
 
-        if (keepSources && wizardType == previousWizardType) { // will keep source and desctination wallets selected, but only if the same wizard type, on switch it will force clear
+        if (keepSources && wizardType === previousWizardType) { // will keep source and desctination wallets selected, but only if the same wizard type, on switch it will force clear
             paymentMethods.transactionInput.fromAccountID = _PaymentsInterface.transactionInput.fromAccountID
             paymentMethods.transactionInput.toAccountID = _PaymentsInterface.transactionInput.toAccountID
             paymentMethods.recipient = _PaymentsInterface.recipient;
@@ -318,7 +321,7 @@ export class Payments {
         _PaymentsInterface.ui.showDoneButton = false;
         _PaymentsInterface.ui.doneButtonFunction = undefined;
         _PaymentsInterface.ui.enterDynamicWalletAddress = false;
-
+debugger
         if (next) {
             if (_PaymentsInterface.ui.transactionSuccess) {
                 await this.resetWizard(_PaymentsInterface.ui.wizardType);
@@ -623,7 +626,8 @@ export class Payments {
                     if (activeStep == 1) {
                         _PaymentsInterface.ui.balanceConvertedToWorkingCoin = "";
                     } else if (activeStep == 2) {
-                        await this.resetWizard(wizardType, true, true);
+                        const _PaymentsInterfaceReset = await this.resetWizard(wizardType, true, false);
+                        _PaymentsInterface.objects = _PaymentsInterfaceReset.objects;
                     }
                     break;
                 }
@@ -852,8 +856,9 @@ export class Payments {
 
     resetWizard = async (type?, reinit = true, keepSources = false) => {
         let _PaymentsMethods = clone(PaymentsMethods);
-        if (type) {
+        if (type != undefined) {
             _PaymentsMethods.ui.wizardType = type;
+            _PaymentsMethods.ui.wizardTitle = _PaymentsMethods.ui.wizardStepsBar.initial[type].text;
         }
 
         if (keepSources) {
@@ -861,6 +866,7 @@ export class Payments {
             _PaymentsMethods.transactionInput.fromAccountID = _PaymentsInterface.transactionInput.fromAccountID
             _PaymentsMethods.transactionInput.toAccountID = _PaymentsInterface.transactionInput.toAccountID
             _PaymentsMethods.recipient = _PaymentsInterface.recipient;
+            await this.wizardAccounts(2); // make sure to reselect toCoin | needs refresh because from/to accounts lists are updated dynamically preventing from/to acc to be equal
         }
 
         updateStore.store = PaymentsInterface;
@@ -868,12 +874,13 @@ export class Payments {
         updateStore.update();
         if (reinit) {
             await getSessionSettings({notifications:true });
-            await this.init(keepSources);
+            await this.init(keepSources,type);
         }
+        return _PaymentsMethods
     }
 
     wizardAccounts = async (source?) => {
-        
+        debugger
         // source 1 = FROM ACCOUNT, source 2 = TO ACCOUNT
         const _PaymentsInterface = get(PaymentsInterface);
         let _accounts = get(accountsIncludingSub);
@@ -883,7 +890,7 @@ export class Payments {
         }
         let pAccounts = [];
 
-        if (source !== 1) {
+        if (source === 2) {
             _PaymentsInterface.objects.fromAccounts = [];
             _PaymentsInterface.objects.transactionSettings.fromAccount = undefined;
         }
@@ -936,11 +943,11 @@ export class Payments {
 
         multiUpdateStore.store = PaymentsInterface;
         multiUpdateStore.set = [
-            { object: "objects", key: "fromAccount", value: _PaymentsInterface.objects.transactionSettings.fromAccount },
             { object: "objects", key: "accounts", value: _PaymentsInterface.objects.accounts },
-            source !== 1 ? { object: "objects", key: "fromAccounts", value: _PaymentsInterface.objects.fromAccounts } : undefined,
-            { object: "objects", key:"toAccounts", value: _PaymentsInterface.objects.toAccounts },
-            { object: "transactionInput", value: _PaymentsInterface.transactionInput }
+            { object: "objects.fromAccounts", value: _PaymentsInterface.objects.fromAccounts },
+            { object: "objects.toAccounts", value: _PaymentsInterface.objects.toAccounts },
+            source !== undefined ? { object: "objects.transactionSettings.fromAccount", value: _PaymentsInterface.objects.transactionSettings.fromAccount } : null,
+            source !== undefined ? { object: "transactionInput", value: _PaymentsInterface.transactionInput } : null
         ];
         multiUpdateStore.update();
         return pAccounts;

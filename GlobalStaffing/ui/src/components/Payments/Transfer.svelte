@@ -11,8 +11,6 @@
 	export let PaymentsInterface: any = [];
 	export let payments: any = [];
 
-	let revealAdvanced = false;
-
 	onMount(()=> {
 		dispatch("load");
 	});

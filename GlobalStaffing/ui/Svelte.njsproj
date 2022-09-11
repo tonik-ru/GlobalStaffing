@@ -349,7 +349,6 @@
     <Content Include="assets\css\sumsub.css" />
     <Content Include="assets\css\tiny-date-picker.css" />
     <Content Include="assets\css\tiny-date-picker.min.css" />
-    <Content Include="assets\index.css" />
     <Content Include="ExpressJS\.env.development" />
     <Content Include="ExpressJS\.env.production" />
     <Content Include="ExpressJS\app.mjs" />

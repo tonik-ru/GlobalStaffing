@@ -2,7 +2,7 @@
 
 let fplTmr;
 export default function fullPageLoader(open = true) {
-    var loaderElement = document.querySelector(".topPageLoader");
+    var loaderElement:any = document.querySelector(".topPageLoader");
     if (!loaderElement) {
         let le = document.createElement('div');
         le.className = "topPageLoader";
@@ -13,11 +13,10 @@ export default function fullPageLoader(open = true) {
     clearTimeout(fplTmr);
     fplTmr = setTimeout(function() {
         if (loaderElement) {
-            console.log(open);
             if (open) {
-                loaderElement.classList.add("db-i");
+                loaderElement.style.display = ""
             } else {
-                loaderElement.classList.remove("db-i");
+                loaderElement.style.display = "none"
             }
         }
     }, 100);

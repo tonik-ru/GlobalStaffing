@@ -11,7 +11,7 @@ import { createSvgIconsPlugin } from 'vite-plugin-svg-icons';
 import { mdsvex } from 'mdsvex'
 import sveltePreprocess from 'svelte-preprocess';
 import dns from 'dns'
-import {webfontDownload} from 'vite-plugin-webfont-dl';
+import { ViteWebfontDownload } from 'vite-plugin-webfont-dl';
 import { viteStaticCopy } from 'vite-plugin-static-copy'
 import { VitePWA } from 'vite-plugin-pwa'
 
@@ -42,7 +42,13 @@ export default defineConfig({
       drop: production ? ['console', 'debugger'] : [],
     },
 	plugins: [
-		webfontDownload(),
+		ViteWebfontDownload([
+			'https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap'
+		],
+		{
+			injectAsStyleTag: true,
+			async: true
+		}),
 		viteCommonjs(),
 		routify({
 			clearRoutifyDir: !production,
@@ -106,7 +112,7 @@ export default defineConfig({
 			manifest: false,
 			injectManifest: false,
 			devOptions: {
-				enabled: true
+				enabled: false
 			}
 		})
 	],
