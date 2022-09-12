@@ -44,9 +44,10 @@
 	});
 
 	const getWalletAddrPattern = async () => {
-		if ($AccountsInterface.account.coins) {
-			// walletAddrPattern = await accounts.availableNetworks($AccountsInterface.account.coins[0].coinCode);
-			// console.log(walletAddrPattern);
+		if ($AccountsInterface.account.coins.length) {
+			let { coinCode, network } = $AccountsInterface.account.coins[0];
+			walletAddrPattern = await accounts.availableNetworks(coinCode);
+			walletAddrPattern = walletAddrPattern && walletAddrPattern[network == 'TRX' ? 1 : 0].regex;
 		}
 	};
 </script>
