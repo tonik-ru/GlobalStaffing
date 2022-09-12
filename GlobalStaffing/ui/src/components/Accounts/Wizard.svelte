@@ -2,10 +2,11 @@
 	import { onDestroy, createEventDispatcher, onMount } from 'svelte';
 	import { SvgIcon, Modal, ToggleButton, Input, Dropdown, SectionReveal, ToggleSwitch, Tip, Button, ModalHandler } from '../../services/elements';
 	import { accountInformation, publicTokens } from '../../services/utilities/stores';
-	import { Accounts, AccountsInterface, accountType, walletType } from './services';
+	import { Accounts, AccountsInterface } from './services';
 	import { Accounts as GlobalAccounts, getAccounts } from '../Dashboard/services';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { device } from '../../services/utilities/general';
+	import { walletType, accountType } from '../../services/misc/types';
 
 	export let open = false,
 		data: any = {},

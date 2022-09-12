@@ -22,7 +22,6 @@
 	import ActivityLoader from '../../loaders/ActivityLoader.svelte';
 	import { onMount, onDestroy } from 'svelte';
 	import { AccountsInterface, Accounts } from '../services';
-	import { exchangesTypes, findById } from '../../../services/misc/types';
 	import { publicTokens, accountInformation, publicTokensConsolidated, menus } from '../../../services/utilities/stores';
 
 	import { device } from '../../../services/utilities/general';

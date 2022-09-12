@@ -4,7 +4,7 @@
 	import ActivityLoader from '../../loaders/ActivityLoader.svelte';
 	import { onMount, onDestroy } from 'svelte';
 	import { AccountsInterface, Accounts } from '../services';
-	import { exchangesTypes, findById } from '../../../services/misc/types';
+	import { exchangeTypesArray, exchangeTypes, getKeyByValue } from '../../../services/misc/types';
 	import { device } from '../../../services/utilities/general';
 	import { accountInformation, publicTokens } from '../../../services/utilities/stores';
 	// import MissingData from '../MissingData.svelte';
@@ -94,7 +94,7 @@
 								{app.name}
 							</div>
 							<div class="g-c mor3 flex-1">
-								{findById(app.exchangeID, exchangesTypes)}
+								{getKeyByValue(exchangeTypes, app.exchangeID)}
 							</div>
 							<div class="g-c mor3 flex-1">
 								{app.apiKey}
@@ -160,7 +160,7 @@
 								core.handleType(true);
 							}}
 							itemsConstructor="text:name,value:id"
-							items={exchangesTypes} />
+							items={exchangeTypesArray} />
 					</div>
 				</div>
 				<div class="fg mb-3 row">

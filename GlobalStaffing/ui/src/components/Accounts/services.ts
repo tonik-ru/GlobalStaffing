@@ -9,17 +9,6 @@ import { LOCATION_API } from '../../services/utilities/urls';
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
 
-export const accountType = {
-		WALLET: 1,
-		API_CONNECTOR: 5,
-		BANK_CONNECTOR: 4,
-	},
-	walletType = {
-		DEFAULT_WALLET: 1,
-		MONITOR_WALLET: 3,
-		IMPORT_WALLET: 2,
-	};
-
 const AccountsMethods = {
 	ui: {
 		createType: 1, // used on UI to determine what account type is being created
