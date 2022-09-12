@@ -21,7 +21,6 @@
 
 	let isMounted = false;
 	onMount(async () => {
-		debugger;
 		if (!$accounts.length) {
 			_accounts = await getAccounts();
 		}

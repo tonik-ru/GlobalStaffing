@@ -11,11 +11,17 @@
 	if (!$accountInformation || $accountInformation.loginStatus != 200) {
 		$goto('/login');
 	}
+
+	$: walletsMounted = false;
 </script>
 
 <div class="row g-0 gy-sm-3 g-lg-4 g-xl-5 pb-5">
-	<div class="dash_accounts p-r col col-12 col-sm-12 col-md-12 col-lg-7 col-xl-7 col-xxl-7"><Wallets /></div>
-	<div class="dash_activity col col-12 col-sm-12 col-md-12 col-lg-5 col-xl-5 col-xxl-5 body-bg"><Activity /></div>
+	<div class="dash_accounts p-r col col-12 col-sm-12 col-md-12 col-lg-7 col-xl-7 col-xxl-7"><Wallets bind:walletsMounted /></div>
+	<div class="dash_activity col col-12 col-sm-12 col-md-12 col-lg-5 col-xl-5 col-xxl-5 body-bg">
+		{#if walletsMounted}
+			<Activity />
+		{/if}
+	</div>
 </div>
 
 <style>

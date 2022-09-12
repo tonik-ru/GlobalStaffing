@@ -19,7 +19,6 @@
 
 	let refreshInterval;
 	onMount(async () => {
-		debugger;
 		if (!$accountsIncludingSub.length) {
 			$accountsIncludingSub = await getAccounts(false, false, true);
 		}

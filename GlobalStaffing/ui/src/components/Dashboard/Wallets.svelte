@@ -4,6 +4,8 @@
 	import { accounts } from '../../services/utilities/stores';
 	import { getAccounts } from './services';
 
+	export let walletsMounted = false;
+
 	// DYNAMIC LOAD OF COMPONENT
 	let Component;
 	const loadComponent = async () => {
@@ -14,12 +16,12 @@
 	// EXECUTE DYNAMIC IMPORT
 	let isMounted = false;
 	onMount(async () => {
-		debugger;
 		if (!$accounts.length) {
 			await getAccounts();
 		}
 		await loadComponent();
 		isMounted = true;
+		walletsMounted = true;
 	});
 </script>
 
