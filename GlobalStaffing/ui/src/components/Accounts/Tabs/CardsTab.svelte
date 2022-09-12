@@ -221,7 +221,7 @@
 	<div class="container page_main mb-5">
 		<div class="mb-4 dt w100 grid_regular">
 			<div id="MainContent_noDebitMsg" class="missingDataMessage mis_payee">
-				<img src="/ui/public/content/images/modules/missingCard@2x.png" width="112" alt="Missing Payees" />
+				<img src="/assets/content/images/modules/missingCard@2x.png" width="112" alt="Missing Payees" />
 				<span class="messageTitle">Link Your Debit Card.</span>
 				<span class="messageText">Please link your debit cards by clicking on the "Link New Debit Card" button.</span>
 				<Button icon="add-plus" text="Link New Debit Card" className="round btn-lg AlignCenter" />

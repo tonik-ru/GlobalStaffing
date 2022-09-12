@@ -266,7 +266,7 @@
 	<div class="container page_main mb-5">
 		<div class="mb-4 dt w100 grid_regular">
 			<div id="MainContent_noDebitMsg" class="missingDataMessage mis_payee">
-				<img src="/ui/public/content/images/modules/missingApp@2x.png" width="72" alt="Missing Payees" />
+				<img src="/assets/content/images/modules/missingApp@2x.png" width="72" alt="Missing Payees" />
 				<span class="messageTitle">Add Your First App.</span>
 				<span class="messageText">Please add an app by clicking on the "Add App" button.</span>
 				<Button icon="add-plus" text="Add App" className="round btn-lg AlignCenter" />
