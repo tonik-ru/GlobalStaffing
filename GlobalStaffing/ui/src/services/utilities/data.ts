@@ -3,6 +3,16 @@ import fetch from './fetch';
 
 const storage = new Storage();
 
+// type seconds = number;
+interface opt {
+	storageName?: string; // will replace storage name instead of default name which is taken from actionName
+	scope?: string; // will look for specific object key in the response and store only this isolated object
+	store?: boolean; // will store into storage (default true)
+	loader?: boolean; // will show a full screen loader, if false a top loading line will be shown
+	// cache?: seconds; // cache in seconds
+	// cachedStore?: any; // store that will return instead endpoint while cache time is valid
+}
+
 export default class Data {
 	get(name: string) {
 		let wObj = window[name];
@@ -26,20 +36,14 @@ export default class Data {
 		}
 	}
 
-    download = async (actionName, arg?, options?) => {
-		/* options
-            storageName - will replace storage name instead of default name which is taken from actionName
-            scope - will look for specific object key in the response and store only this isolated object
-            store - will store into storage (default true)
-            loader - will show a loader while pulling accounts // used in cases like wizard
-        */
-        let res = undefined;
-        let response;
+	download = async (actionName, arg?, options?: opt) => {
+		let res = undefined;
+		let response;
 		if (options && options.loader) {
 			response = await fetch.POSTJSON(actionName, arg ? arg : {});
-        } else {
-            response = await fetch.POSTJSONSILENT(actionName, arg ? arg : {});
-        }
+		} else {
+			response = await fetch.POSTJSONSILENT(actionName, arg ? arg : {});
+		}
 		if (typeof response !== undefined && response.ok) {
 			let r = await response.json();
 			let store = options && options.store != undefined && options.store == false ? false : true;
@@ -55,7 +59,7 @@ export default class Data {
 			} else {
 				res = r;
 			}
-        }
-        return res
-	}
+		}
+		return res;
+	};
 }

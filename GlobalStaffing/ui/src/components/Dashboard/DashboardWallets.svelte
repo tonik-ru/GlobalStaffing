@@ -21,7 +21,8 @@
 
 	let isMounted = false;
 	onMount(async () => {
-		if (!_accounts.length) {
+		debugger;
+		if (!$accounts.length) {
 			_accounts = await getAccounts();
 		}
 		let hasFilter = core.getFilters();

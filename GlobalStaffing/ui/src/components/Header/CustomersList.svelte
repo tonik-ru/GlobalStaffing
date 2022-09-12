@@ -8,7 +8,7 @@
 	import { scale } from 'svelte/transition';
 	import { quintOut } from 'svelte/easing';
 	import Storage from '../../services/utilities/storage';
-	import {goto} from '@roxi/routify'
+	import { goto } from '@roxi/routify';
 
 	export let customers = undefined;
 	export let preventCompClose = false;
@@ -130,10 +130,10 @@
 		}
 	};
 
-	const handleNavClick= (path) => {
+	const handleNavClick = (path) => {
 		$goto(path);
-		dispatch("closeMenu");
-	}
+		dispatch('closeMenu');
+	};
 </script>
 
 {#if $accountInformation}
@@ -149,7 +149,7 @@
 							{:else if !$accountInformation.kycApproved && $accountInformation.kycSubmitted}
 								<SvgIcon icon="nopack/animated-fixed-loader" size={14} data-tip="KYC approval pending" />
 							{:else}
-								<span class="c-p" style="height:19px" on:click|preventDefault={()=>location.replace('/login?getKYC')}>
+								<span class="c-p" style="height:19px" on:click|preventDefault={() => location.replace('/login?getKYC')}>
 									<SvgIcon icon="warning-red" size={14} data-tip="KYC not submitted" />
 								</span>
 							{/if}
@@ -167,7 +167,7 @@
 			</div>
 			<div class="flex-1 d-flex gap-1">
 				<Button data-tip="Dark Mode (BETA)" onClick={toggleDarkMode} icon="darkmode" iconSize="xxxs" iconAlign="center" kind="white" className="bbCSw_sc_i  " />
-				<Button data-tip="Settings" onClick={() => handleNavClick("/settings")} icon="settings" iconSize="xxxs" iconAlign="center" kind="primary" className="bbCSw_sc_i set " />
+				<Button data-tip="Settings" onClick={() => handleNavClick('/settings')} icon="settings" iconSize="xxxs" iconAlign="center" kind="primary" className="bbCSw_sc_i set " />
 				<Button data-tip="Logoff" onClick={() => userLogoff(false, true, false)} icon="power-off" iconSize="xxxs" iconAlign="center" kind="danger" className="bbCSw_sc_i lout" />
 			</div>
 		</div>
@@ -188,7 +188,7 @@
 							<ul>
 								{#each customers['pinned'] as company, i}
 									{#if !companyFilter || (companyFilter && companyFilter == company['tag'])}
-										<li in:scale={{ start: 0.5, duration: i < 8 ? 250 + i * 80 : 500, opacity: 0, easing: quintOut, delay: 50 }}>
+										<li>
 											<Action
 												className="br mb-2 p-r company_btn"
 												POSTURL="usersLogin"

@@ -4,15 +4,15 @@ import Data from '../../services/utilities/data';
 import clone from 'just-clone';
 import { Regex } from '../../services/utilities/regex';
 import Storage from '../../services/utilities/storage';
-import { accountInformation, accounts, accountsIncludingSub, UpdateStore, MultiUpdateStore, availableAssets,  } from '../../services/utilities/stores';
+import { accountInformation, accounts, accountsIncludingSub, UpdateStore, MultiUpdateStore, availableAssets } from '../../services/utilities/stores';
 import { generatePDFfromBlob, scrollTo } from '../../services/utilities/general';
 import { goto } from '../../services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
 import { getSessionSettings } from '../../main-shared';
 import fullPageLoader from '../loaders/FullpageLoader';
-import {HelpdeskInterface} from '../Helpdesk/services';
-import {TransactionsInterface} from '../Transactions/services';
-import {FormatString} from '../../services/utilities/format';
+import { HelpdeskInterface } from '../Helpdesk/services';
+import { TransactionsInterface } from '../Transactions/services';
+import { FormatString } from '../../services/utilities/format';
 
 let data = new Data();
 const storage = new Storage();
@@ -41,8 +41,8 @@ const AccountsMethods = {
 			filterMod: '>',
 			filterAmount: undefined,
 		},
-        searchString: '',
-        receiptChoiceModal : false
+		searchString: '',
+		receiptChoiceModal: false,
 	},
 	objects: {
 		accounts: [],
@@ -71,17 +71,17 @@ const AccountsMethods = {
 			selectedID: 0,
 			owners: [],
 		},
-        HelpDeskModal:{
-            open: false,
-            action: undefined,
-            Id: undefined,
-        },
-        receiptModal:{
-            open: false,
-            type: '',
-            data: {},
-            id: undefined
-        }
+		HelpDeskModal: {
+			open: false,
+			action: undefined,
+			Id: undefined,
+		},
+		receiptModal: {
+			open: false,
+			type: '',
+			data: {},
+			id: undefined,
+		},
 	},
 };
 export const AccountsInterface = writable(clone(AccountsMethods));
@@ -104,8 +104,8 @@ export const updateAccounts = {
 	},
 };
 
-export const getAccounts = async (forceRerender=false, loader = false, returnIncludingSubAccounts=false) => {
-    // returnIncludingSubAccounts will return sub accounts in parent list! Not ok for cases like dashboard, but ok and used in dropdowns where all accounts are shown
+export const getAccounts = async (forceRerender = false, loader = false, returnIncludingSubAccounts = false) => {
+	// returnIncludingSubAccounts will return sub accounts in parent list! Not ok for cases like dashboard, but ok and used in dropdowns where all accounts are shown
 	if (forceRerender) {
 		// reset accounts view to recreate after store updates
 		updateStore.store = accounts;
@@ -113,19 +113,18 @@ export const getAccounts = async (forceRerender=false, loader = false, returnInc
 		await updateStore.update();
 	}
 
-    let request = await data.download('getAccounts', { dashboard: true }, { loader: loader });
-    console.log(request);
+	let request = await data.download('getAccounts', { dashboard: true }, { loader: loader });
 	let d = await processAccounts(request);
 	accountsLength = d.length;
 
 	// preprocess accounts list with subaccounts
 	let as = [];
-    for (let account of d) {
-        if (account.nftStore) {
-            account.isPaymentAllowed = false;
-            account.isTransferAllowed = false;
-            account.isDepositAllowed = false;
-        }
+	for (let account of d) {
+		if (account.nftStore) {
+			account.isPaymentAllowed = false;
+			account.isTransferAllowed = false;
+			account.isDepositAllowed = false;
+		}
 		as.push(account);
 		if (account.subAccounts) {
 			for (let sub of account.subAccounts) {
@@ -133,28 +132,28 @@ export const getAccounts = async (forceRerender=false, loader = false, returnInc
 			}
 		}
 	}
-    // console.log(d);
+	// console.log(d);
 	updateStore.store = accounts;
 	updateStore.value = d;
 	await updateStore.update();
 
 	updateStore.store = accountsIncludingSub;
 	updateStore.value = as;
-    await updateStore.update();
-    return returnIncludingSubAccounts ? as : d
+	await updateStore.update();
+	return returnIncludingSubAccounts ? as : d;
 };
 
 export const processAccounts = async (accounts) => {
 	const _AccountsInterface = get(AccountsInterface);
 	let countDashboardList = 0;
-    _AccountsInterface.objects.availableAssets = []
-    let coinsArray = []
+	_AccountsInterface.objects.availableAssets = [];
+	let coinsArray = [];
 
 	_AccountsInterface.objects.accounts = accounts;
 	_AccountsInterface.objects.accountsTotal = 0;
 
-    let _AccountsMethods = clone(AccountsMethods);
-    _AccountsInterface.objects.machinesPendingBalance = _AccountsMethods.objects.machinesPendingBalance;
+	let _AccountsMethods = clone(AccountsMethods);
+	_AccountsInterface.objects.machinesPendingBalance = _AccountsMethods.objects.machinesPendingBalance;
 
 	for (let a of _AccountsInterface.objects.accounts) {
 		a.showSubAccounts = true; // currently showing subs, add logic to hide >3 later... add to accounts object to be used to toggle sub accounts on multi wallet accounts
@@ -170,7 +169,7 @@ export const processAccounts = async (accounts) => {
 
 				let nfts = a.nfts;
 				if (nfts && nfts.length > 0) {
-                    for (let nft of nfts) {
+					for (let nft of nfts) {
 						let matchAsset = _AccountsInterface.objects.machinesPendingBalance[nft.coinCode];
 						if (matchAsset) {
 							matchAsset['pendingCoin'] += nft.pendingBalance;
@@ -186,19 +185,19 @@ export const processAccounts = async (accounts) => {
 			}
 			if (a.multiCoin) {
 				let sumMultiCoins = 0;
-                for (let sub of a.subAccounts) {
+				for (let sub of a.subAccounts) {
 					if (sub.coins[0].balanceFiat) {
 						sumMultiCoins += sub.coins[0].balanceFiat;
 					}
 				}
-                a.balanceFiat = sumMultiCoins;
+				a.balanceFiat = sumMultiCoins;
 			}
-            
+
 			if (a['typeAccount'] != 'apiconnector' && a.coins && a.coins.length > 0) {
-                for (let c of a.coins) {
+				for (let c of a.coins) {
 					if (!coinsArray.includes(c['coinCode'])) {
-                        _AccountsInterface.objects.availableAssets.push(c);
-                        coinsArray.push(c['coinCode']);
+						_AccountsInterface.objects.availableAssets.push(c);
+						coinsArray.push(c['coinCode']);
 					}
 				}
 			}
@@ -212,8 +211,8 @@ export const processAccounts = async (accounts) => {
 		} else {
 			_AccountsInterface.ui.largeList = false;
 		}
-    }
-    
+	}
+
 	// update global availableassets store
 	updateStore.store = availableAssets;
 	updateStore.value = _AccountsInterface.objects.availableAssets;
@@ -350,7 +349,8 @@ export class Accounts {
 		if (
 			(a.favorite || uiStore.dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') &&
 			(uiStore.dashSettings ||
-				((!balanceFilter || !balanceFilterAmount || 
+				((!balanceFilter ||
+					!balanceFilterAmount ||
 					(balanceFilterMod == '<' && a.balanceFiat < balanceFilterAmount) ||
 					(balanceFilterMod == '>' && a.balanceFiat > balanceFilterAmount) ||
 					(balanceFilterMod == '=' && a.balanceFiat == balanceFilterAmount)) &&
@@ -373,25 +373,27 @@ export class Accounts {
 		return visible;
 	};
 
-    deleteApp = async (account, confirmed = false) => {
-        if (confirmed) {
-            debugger
-            let delRes = await fetch.POSTJSON('saveAccount', { data: { id: account.id, status: 4 } });
-            if (delRes.ok) {
-                await getAccounts(true,true)
-            }
-        } else {
-            modal.modalType = "Warning";
-            modal.modalOpen = true
-            modal.modalTitle = "Wallet Deletion"
-            modal.modalHTML = `Please confirm that you would like to delete wallet<br> <b><span class='text-muted'>Name:</span> ${account.displayNameShort}</b><br><b><span class='text-muted'>Balance:</span> ${FormatString.Currency(account.balanceFiat)}</b>`
-            modal.modalOnSubmit = () => this.deleteApp(account,true);
-            modal.modalCloseOnSubmit = true;
-            modal.modalProps = { width: 550, actionText: "Confirm Deletion" }
-            modal.create();
-            return;
-        }
-    }
+	deleteApp = async (account, confirmed = false) => {
+		if (confirmed) {
+			debugger;
+			let delRes = await fetch.POSTJSON('saveAccount', { data: { id: account.id, status: 4 } });
+			if (delRes.ok) {
+				await getAccounts(true, true);
+			}
+		} else {
+			modal.modalType = 'Warning';
+			modal.modalOpen = true;
+			modal.modalTitle = 'Wallet Deletion';
+			modal.modalHTML = `Please confirm that you would like to delete wallet<br> <b><span class='text-muted'>Name:</span> ${
+				account.displayNameShort
+			}</b><br><b><span class='text-muted'>Balance:</span> ${FormatString.Currency(account.balanceFiat)}</b>`;
+			modal.modalOnSubmit = () => this.deleteApp(account, true);
+			modal.modalCloseOnSubmit = true;
+			modal.modalProps = { width: 550, actionText: 'Confirm Deletion' };
+			modal.create();
+			return;
+		}
+	};
 
 	countVisibleAccounts = () => {
 		let hasResult = [],
@@ -704,32 +706,32 @@ export class Transactions {
 		let transactions = await this.getTransactions(wallet, days);
 		updateAccounts.objects('detailsTransactions', { ...transactions });
 		return transactions;
-    };
-    
-    goToTransactionDetail = async (data) => {
-        if (!data) return;
-        if (data.Account) {
-            if (data.Account.address) {
-				goto(`/activity?id=${data.Account.address}${data.ID ? `&txtID=${data.ID}` : ''}`)
-            } else {
-				goto(`/activity?aid=${data.Account.id}${data.ID ? `&txtID=${data.ID}` : ''}`);
-            }
-        }
-    }
+	};
 
-    handleGetReceipt = async (data) => {
-        let openModal = false;
-        if (data.externalPrivateInvoiceDetails) {
-            updateStore.store = AccountsInterface;
-            updateStore.object = "ui.receiptChoiceModal";
-            updateStore.value = true;
-            updateStore.update();
-            openModal = true
-        } else {
-            await this.getReceipt(data.externalPrivateInvoiceID);
-        }
-        return openModal;
-    }
+	goToTransactionDetail = async (data) => {
+		if (!data) return;
+		if (data.Account) {
+			if (data.Account.address) {
+				goto(`/activity?id=${data.Account.address}${data.ID ? `&txtID=${data.ID}` : ''}`);
+			} else {
+				goto(`/activity?aid=${data.Account.id}${data.ID ? `&txtID=${data.ID}` : ''}`);
+			}
+		}
+	};
+
+	handleGetReceipt = async (data) => {
+		let openModal = false;
+		if (data.externalPrivateInvoiceDetails) {
+			updateStore.store = AccountsInterface;
+			updateStore.object = 'ui.receiptChoiceModal';
+			updateStore.value = true;
+			updateStore.update();
+			openModal = true;
+		} else {
+			await this.getReceipt(data.externalPrivateInvoiceID);
+		}
+		return openModal;
+	};
 
 	getReceipt = async (id, groupItems = true) => {
 		const request = await fetch.POSTJSON('GetReciept', { invoiceID: id, renderHTML: false, groupItems });
@@ -748,179 +750,161 @@ export class Transactions {
 		}
 	};
 
-    helpClick = async (a, reason, type) => {
-        // console.log(a);
-        if (type == 'view'){
-            fullPageLoader();
-            let ticket = {
-                id: a.id,
-                type: 'viewTicket',
-                hideReply: false,
-            }
-            multiUpdateStore.store = AccountsInterface;
-            multiUpdateStore.set = [
-                { object: 'modals.HelpDeskModal.open', value: true },
-                { object: 'modals.HelpDeskModal.action', value: type },
-                // { object: 'modals.HelpDeskModal.assetId', value: ticket },
-            ];
-            multiUpdateStore.update();
+	helpClick = async (a, reason, type) => {
+		// console.log(a);
+		if (type == 'view') {
+			fullPageLoader();
+			let ticket = {
+				id: a.id,
+				type: 'viewTicket',
+				hideReply: false,
+			};
+			multiUpdateStore.store = AccountsInterface;
+			multiUpdateStore.set = [
+				{ object: 'modals.HelpDeskModal.open', value: true },
+				{ object: 'modals.HelpDeskModal.action', value: type },
+				// { object: 'modals.HelpDeskModal.assetId', value: ticket },
+			];
+			multiUpdateStore.update();
 
-            multiUpdateStore.store = HelpdeskInterface;
-            multiUpdateStore.set = [
-                {object: 'objects', key: 'zammadTicketData', value: ticket}
-            ];
-            multiUpdateStore.update();
-            
-        }else if (type == 'defaultHelp'){
-            multiUpdateStore.store = AccountsInterface;
-            multiUpdateStore.set = [
-                { object: 'modals.HelpDeskModal.open', value: true },
-                { object: 'modals.HelpDeskModal.action', value: type },
-                { object: 'modals.HelpDeskModal.Id', value: a.ID },
-            ];
-            multiUpdateStore.update();
+			multiUpdateStore.store = HelpdeskInterface;
+			multiUpdateStore.set = [{ object: 'objects', key: 'zammadTicketData', value: ticket }];
+			multiUpdateStore.update();
+		} else if (type == 'defaultHelp') {
+			multiUpdateStore.store = AccountsInterface;
+			multiUpdateStore.set = [
+				{ object: 'modals.HelpDeskModal.open', value: true },
+				{ object: 'modals.HelpDeskModal.action', value: type },
+				{ object: 'modals.HelpDeskModal.Id', value: a.ID },
+			];
+			multiUpdateStore.update();
 
-            let transactionDetails = {
-                from: a.fromAddress,
-                to: a.toAddress,
-                id: a.ID,
-                reason: reason,
-            }
-            multiUpdateStore.store = HelpdeskInterface;
-            multiUpdateStore.set = [
-                {object: 'states', key: 'newTicket', value: true},
-                {object: 'ticket', key: 'taskID', value: 2},
-                {object: 'ticket', key: 'minerInformation', value: 'Transaction ID: '+a.ID+' ('+reason +')'},
-                {object: 'objects', key: 'transactionTicketData', value: transactionDetails},
-            ];
-            multiUpdateStore.update();
-        }else{
-            let zammadTicketInfo = {
-                name: a.name,
-                serial: a.serialNumber,
-                minerName: a.minerName,
-                reason: reason,
-                type: type,
-                id: a.id,
-            };
+			let transactionDetails = {
+				from: a.fromAddress,
+				to: a.toAddress,
+				id: a.ID,
+				reason: reason,
+			};
+			multiUpdateStore.store = HelpdeskInterface;
+			multiUpdateStore.set = [
+				{ object: 'states', key: 'newTicket', value: true },
+				{ object: 'ticket', key: 'taskID', value: 2 },
+				{ object: 'ticket', key: 'minerInformation', value: 'Transaction ID: ' + a.ID + ' (' + reason + ')' },
+				{ object: 'objects', key: 'transactionTicketData', value: transactionDetails },
+			];
+			multiUpdateStore.update();
+		} else {
+			let zammadTicketInfo = {
+				name: a.name,
+				serial: a.serialNumber,
+				minerName: a.minerName,
+				reason: reason,
+				type: type,
+				id: a.id,
+			};
 
-            multiUpdateStore.store = AccountsInterface;
-            multiUpdateStore.set = [
-                { object: 'modals.HelpDeskModal.open', value: true },
-                { object: 'modals.HelpDeskModal.action', value: type },
-                // { object: 'modals.HelpDeskModal.assetId', value: zammadTicketInfo },
-            ];
-            multiUpdateStore.update();
+			multiUpdateStore.store = AccountsInterface;
+			multiUpdateStore.set = [
+				{ object: 'modals.HelpDeskModal.open', value: true },
+				{ object: 'modals.HelpDeskModal.action', value: type },
+				// { object: 'modals.HelpDeskModal.assetId', value: zammadTicketInfo },
+			];
+			multiUpdateStore.update();
 
-            multiUpdateStore.store = HelpdeskInterface;
-            multiUpdateStore.set = [
-                {object: 'objects', key: 'zammadTicketData', value: zammadTicketInfo},
-                {object: 'states', key: 'newTicket', value: true},
-                {object: 'states', key: 'zammadGroup', value: true},
-                {object: 'states', key: 'zammadPopup', value: true},
-                {object: 'ticket', key: 'taskID', value: 4},
-                {object: 'ticket', key: 'assetID', value: a.id},
-                {object: 'ticket', key: 'platform', value: 'Zammad'},
-                {object: 'ticket', key: 'minerInformation', value: a.name + ', S/N: ' + a.serialNumber},
-                {object: 'ticket', key: 'zammadSubCategory', value: 4},
-            ];
-            multiUpdateStore.update();
-             
-        }
-        
-        
-    };
+			multiUpdateStore.store = HelpdeskInterface;
+			multiUpdateStore.set = [
+				{ object: 'objects', key: 'zammadTicketData', value: zammadTicketInfo },
+				{ object: 'states', key: 'newTicket', value: true },
+				{ object: 'states', key: 'zammadGroup', value: true },
+				{ object: 'states', key: 'zammadPopup', value: true },
+				{ object: 'ticket', key: 'taskID', value: 4 },
+				{ object: 'ticket', key: 'assetID', value: a.id },
+				{ object: 'ticket', key: 'platform', value: 'Zammad' },
+				{ object: 'ticket', key: 'minerInformation', value: a.name + ', S/N: ' + a.serialNumber },
+				{ object: 'ticket', key: 'zammadSubCategory', value: 4 },
+			];
+			multiUpdateStore.update();
+		}
+	};
 
-    helpClickExit = async(e = 'helpdesk') => {
-        let AccountsInterface_ = clone(AccountsInterface);
-        
-        if (e == 'helpdesk'){
-            const _HelpdeskInterface = get(HelpdeskInterface);      
-            if (_HelpdeskInterface.states.ticketSubmit){
-                const _AccountsInterface = get(AccountsInterface);
-                let _accounts = await getAccounts();
+	helpClickExit = async (e = 'helpdesk') => {
+		let AccountsInterface_ = clone(AccountsInterface);
 
-                let accountIndex = _accounts.findIndex((a) => a.id === _AccountsInterface.objects.detailsData.id);
-                
+		if (e == 'helpdesk') {
+			const _HelpdeskInterface = get(HelpdeskInterface);
+			if (_HelpdeskInterface.states.ticketSubmit) {
+				const _AccountsInterface = get(AccountsInterface);
+				let _accounts = await getAccounts();
 
+				let accountIndex = _accounts.findIndex((a) => a.id === _AccountsInterface.objects.detailsData.id);
 
-                let accClass:Accounts = new Accounts();
-                await accClass.details(_accounts[accountIndex]);
+				let accClass: Accounts = new Accounts();
+				await accClass.details(_accounts[accountIndex]);
 
-                multiUpdateStore.store = HelpdeskInterface;
-                multiUpdateStore.set = [
-                    { object: 'states', key:'ticketSubmit', value: false },
-                ];
-                multiUpdateStore.update();
-            }
+				multiUpdateStore.store = HelpdeskInterface;
+				multiUpdateStore.set = [{ object: 'states', key: 'ticketSubmit', value: false }];
+				multiUpdateStore.update();
+			}
+		}
+		multiUpdateStore.store = AccountsInterface;
+		multiUpdateStore.set = [
+			{ object: 'modals', key: 'HelpDeskModal', value: { open: false, action: undefined, Id: undefined } },
+			{ object: 'modals', key: 'receiptModal', value: { open: false, data: { externalPrivateInvoiceID: undefined, externalPrivateInvoiceDetails: undefined }, id: undefined } },
+		];
+		multiUpdateStore.update();
+	};
 
-            
-        }
-        multiUpdateStore.store = AccountsInterface;
-        multiUpdateStore.set = [
-            { object: 'modals', key: 'HelpDeskModal', value: {open: false, action: undefined, Id: undefined} },            
-            { object: 'modals', key: 'receiptModal', value: {open: false, data: {externalPrivateInvoiceID: undefined, externalPrivateInvoiceDetails: undefined,}, id: undefined} },            
-        ];  
-        multiUpdateStore.update();
-     
-    }
+	editNote = async (e) => {
+		multiUpdateStore.store = TransactionsInterface;
+		multiUpdateStore.set = [
+			{ object: 'modal.transactionID', value: e.ID },
+			{ object: 'modal.notes', value: e.notes },
+		];
+		multiUpdateStore.update();
 
-    editNote = async(e) =>{
-        multiUpdateStore.store = TransactionsInterface;
-        multiUpdateStore.set = [
-            { object: "modal.transactionID", value: e.ID },
-            { object: "modal.notes", value: e.notes },            
-        ];
-        multiUpdateStore.update();
-
-        let dt = {
-            data: e,
-            open: true,
-            id: e.ID,
-            type: 'notes',
-        }
-        multiUpdateStore.store = AccountsInterface;
-        multiUpdateStore.set = [
-            { object: 'modals', key: 'receiptModal', value: dt },        
-        ];  
-        multiUpdateStore.update();
-
-    }
-    saveNote = async() => {
-        // this.helpClickExit('notes');
-        // fullPageLoader();
-        const _TransactionsInterface = get(TransactionsInterface);
-        const {transactionID, notes} = _TransactionsInterface.modal;
-        const response = await fetch.POSTJSON('SaveTransaction', 
-            { 
-                ID: transactionID, 
-                Note: notes, 
-                ChangeNote: true 
-            }
-        );
-        if (response.ok) {
-            modal.modalType = 'Success';
-            modal.modalTitle = 'Successfully saved!';
-            modal.modalOnClose = () => {
-                this.helpClickExit('notes')
-            }
-            _TransactionsInterface.data.debit.transactions.forEach(item => {
-                if (item.ID === transactionID) {
-                    item.notes = notes;
-                }
-            });
-            updateStore.store = TransactionsInterface;
-            updateStore.value = _TransactionsInterface;
-            updateStore.update();
-            await this.dashboardRecentTransactions();
-        } else {
-            modal.modalType = 'Error';
-            modal.modalTitle = 'Error occurred';
-        }
-        modal.modalOpen = true;
-        modal.create();
-        // fullPageLoader(false);
-    }
+		let dt = {
+			data: e,
+			open: true,
+			id: e.ID,
+			type: 'notes',
+		};
+		multiUpdateStore.store = AccountsInterface;
+		multiUpdateStore.set = [{ object: 'modals', key: 'receiptModal', value: dt }];
+		multiUpdateStore.update();
+	};
+	saveNote = async () => {
+		// this.helpClickExit('notes');
+		// fullPageLoader();
+		const _TransactionsInterface = get(TransactionsInterface);
+		const { transactionID, notes } = _TransactionsInterface.modal;
+		const response = await fetch.POSTJSON('SaveTransaction', {
+			ID: transactionID,
+			Note: notes,
+			ChangeNote: true,
+		});
+		if (response.ok) {
+			modal.modalType = 'Success';
+			modal.modalTitle = 'Successfully saved!';
+			modal.modalOnClose = () => {
+				this.helpClickExit('notes');
+			};
+			_TransactionsInterface.data.debit.transactions.forEach((item) => {
+				if (item.ID === transactionID) {
+					item.notes = notes;
+				}
+			});
+			updateStore.store = TransactionsInterface;
+			updateStore.value = _TransactionsInterface;
+			updateStore.update();
+			await this.dashboardRecentTransactions();
+		} else {
+			modal.modalType = 'Error';
+			modal.modalTitle = 'Error occurred';
+		}
+		modal.modalOpen = true;
+		modal.create();
+		// fullPageLoader(false);
+	};
 }
 
 let gasObject = {

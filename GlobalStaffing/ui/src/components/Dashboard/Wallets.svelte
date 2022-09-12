@@ -1,6 +1,8 @@
 <script lang="ts">
 	import WalletLoader from '../loaders/WalletLoader.svelte';
 	import { onMount } from 'svelte';
+	import { accounts } from '../../services/utilities/stores';
+	import { getAccounts } from './services';
 
 	// DYNAMIC LOAD OF COMPONENT
 	let Component;
@@ -12,6 +14,10 @@
 	// EXECUTE DYNAMIC IMPORT
 	let isMounted = false;
 	onMount(async () => {
+		debugger;
+		if (!$accounts.length) {
+			await getAccounts();
+		}
 		await loadComponent();
 		isMounted = true;
 	});

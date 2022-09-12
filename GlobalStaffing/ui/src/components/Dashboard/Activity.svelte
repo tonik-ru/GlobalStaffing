@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { balanceChange, menus, accountsIncludingSub, accountInformation } from '../../services/utilities/stores';
+	import { balanceChange, menus, accounts, accountsIncludingSub, accountInformation } from '../../services/utilities/stores';
 	import { permissions } from '../../services/utilities/permissions';
 	import { Button, Boundary } from '../../services/elements';
 	import Data from '../../services/utilities/data';
@@ -10,7 +10,7 @@
 	import RecentTransaction from './RecentTransaction.svelte';
 	import { getAccounts } from '../Dashboard/services';
 	import { onDestroy, onMount } from 'svelte';
-	import {goto} from '@roxi/routify'
+	import { goto } from '@roxi/routify';
 
 	const core = new Transactions();
 	let data = new Data();
@@ -19,6 +19,7 @@
 
 	let refreshInterval;
 	onMount(async () => {
+		debugger;
 		if (!$accountsIncludingSub.length) {
 			$accountsIncludingSub = await getAccounts(false, false, true);
 		}
@@ -45,7 +46,7 @@
 	let showMoreTransactions = false;
 	const openTransactions = async () => {
 		if ($permissions.activity) {
-			$goto("/activity")
+			$goto('/activity');
 		}
 	};
 
@@ -58,81 +59,81 @@
 </script>
 
 <!-- <Boundary onError={console.error} allowHelp={false}> -->
-	{#if isMounted}
-		<div id="rcTr" class="mb-4 px-3 px-md-0">
-			{#if $accountInformation.pendingInvoices && $accountInformation.pendingInvoices.length}
-				<div class="d-flex flex-row gap-1 align-items-center bg-white shadow-ticket br-100 p-1 c-p h-default mb-4" on:click={() => $goto('/request')}>
-					<span class="ms-1 br-100 t-6 d-flex align-items-center justify-content-center bg-warning" style="width:24px; height:24px;">
-						<span class="lh-1">2</span>
-					</span>
-					<span class="t-6 ms-1">
-						<span class="db lh-1">Pending Requests</span>
-						<!-- <span class="db lh-1 fs80 text-muted">Active Machines: {activeMachines}</span> -->
-					</span>
-					<Button text="Requests" kind="default" className="round ms-auto" />
-				</div>
-			{/if}
-			<!-- {#key retryC} -->
-			<Boundary
-				onError={console.error}
-				allowRetry
-				allowHelp={false}
-				on:retry={async () => {
-					await core.dashboardRecentTransactions();
-				}}>
-				{#if $AccountsInterface.objects.transactions.processed}
-					{#if $AccountsInterface.objects.transactions.transactionsExist}
-						<!-- PENDING TRANSACTIONS -->
-						{#if $AccountsInterface.objects.transactions.pending.length > 0}
-							<span class="t-6 mb-2 dt w100">Pending Transactions</span>
-							<div class="d-flex flex-column gap-2 mb-4">
-								{#each $AccountsInterface.objects.transactions.pending as p}
-									<PendingTransaction data={p} {core} />
-								{/each}
-								{#if $AccountsInterface.objects.transactions.recent.length == 0}
+{#if isMounted}
+	<div id="rcTr" class="mb-4 px-3 px-md-0">
+		{#if $accountInformation.pendingInvoices && $accountInformation.pendingInvoices.length}
+			<div class="d-flex flex-row gap-1 align-items-center bg-white shadow-ticket br-100 p-1 c-p h-default mb-4" on:click={() => $goto('/request')}>
+				<span class="ms-1 br-100 t-6 d-flex align-items-center justify-content-center bg-warning" style="width:24px; height:24px;">
+					<span class="lh-1">2</span>
+				</span>
+				<span class="t-6 ms-1">
+					<span class="db lh-1">Pending Requests</span>
+					<!-- <span class="db lh-1 fs80 text-muted">Active Machines: {activeMachines}</span> -->
+				</span>
+				<Button text="Requests" kind="default" className="round ms-auto" />
+			</div>
+		{/if}
+		<!-- {#key retryC} -->
+		<Boundary
+			onError={console.error}
+			allowRetry
+			allowHelp={false}
+			on:retry={async () => {
+				await core.dashboardRecentTransactions();
+			}}>
+			{#if $AccountsInterface.objects.transactions.processed}
+				{#if $AccountsInterface.objects.transactions.transactionsExist}
+					<!-- PENDING TRANSACTIONS -->
+					{#if $AccountsInterface.objects.transactions.pending.length > 0}
+						<span class="t-6 mb-2 dt w100">Pending Transactions</span>
+						<div class="d-flex flex-column gap-2 mb-4">
+							{#each $AccountsInterface.objects.transactions.pending as p}
+								<PendingTransaction data={p} {core} />
+							{/each}
+							{#if $AccountsInterface.objects.transactions.recent.length == 0}
+								<Button text="See All Transactions" kind="default round" onClick={openTransactions} />
+							{/if}
+						</div>
+					{/if}
+
+					<!-- RECENT TRANSACTIONS -->
+					{#if $AccountsInterface.objects.transactions.recent.length > 0}
+						<span class="t-6 mb-2 dt w100">Recent Activity</span>
+						<div class="d-flex flex-column gap-2 mb-4">
+							{#each $AccountsInterface.objects.transactions.recent as p, i}
+								<RecentTransaction className={i > 4 && !showMoreTransactions ? 'd-none' : 'd-flex'} data={p} {core} />
+							{/each}
+							{#if $AccountsInterface.objects.transactions.recent.length}
+								{#if !showMoreTransactions}
+									<Button text="Show More" kind="default round" onClick={() => (showMoreTransactions = true)} />
+								{:else}
 									<Button text="See All Transactions" kind="default round" onClick={openTransactions} />
 								{/if}
-							</div>
-						{/if}
-
-						<!-- RECENT TRANSACTIONS -->
-						{#if $AccountsInterface.objects.transactions.recent.length > 0}
-							<span class="t-6 mb-2 dt w100">Recent Activity</span>
-							<div class="d-flex flex-column gap-2 mb-4">
-								{#each $AccountsInterface.objects.transactions.recent as p, i}
-									<RecentTransaction className={i > 4 && !showMoreTransactions ? 'd-none' : 'd-flex'} data={p} {core} />
-								{/each}
-								{#if $AccountsInterface.objects.transactions.recent.length}
-									{#if !showMoreTransactions}
-										<Button text="Show More" kind="default round" onClick={() => (showMoreTransactions = true)} />
-									{:else}
-										<Button text="See All Transactions" kind="default round" onClick={openTransactions} />
-									{/if}
-								{/if}
-							</div>
-						{/if}
-					{:else}
-						<span class="t-6 mb-2 dt w100">Recent Transactions</span>
-						<span class="bg-white shadow_s msn br-100 db w100 p5 text-center fs-90 my-2">No Recent Transactions</span>
-						<Button text="See All Transactions" kind="default round" className="w100" onClick={openTransactions} />
+							{/if}
+						</div>
 					{/if}
 				{:else}
-					<ActivityLoader height="160" />
+					<span class="t-6 mb-2 dt w100">Recent Transactions</span>
+					<span class="bg-white shadow_s msn br-100 db w100 p5 text-center fs-90 my-2">No Recent Transactions</span>
+					<Button text="See All Transactions" kind="default round" className="w100" onClick={openTransactions} />
 				{/if}
-			</Boundary>
-			<!-- {/key} -->
-
-			{#if miningComponent}
-				<svelte:component this={miningComponent} />
+			{:else}
+				<ActivityLoader height="160" />
 			{/if}
+		</Boundary>
+		<!-- {/key} -->
 
-			<GasStation />
-		</div>
-	{:else}
-		<ActivityLoader height="160" />
-	{/if}
+		{#if miningComponent}
+			<svelte:component this={miningComponent} />
+		{/if}
+
+		<GasStation />
+	</div>
+{:else}
+	<ActivityLoader height="160" />
+{/if}
+
 <!-- </Boundary> -->
-
 <style>
 	/* .trans_p {
 		transition: border-radius 0.19s ease, padding 0.2s ease;
