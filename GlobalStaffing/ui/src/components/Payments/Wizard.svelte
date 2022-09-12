@@ -34,7 +34,6 @@
 	});
 
 	$afterUrlChange(async () => {
-		debugger;
 		if (open && $params.w != 'pay' && $params.w != 'transfer') {
 			open = false;
 		} else if (!open && ($params.w == 'pay' || $params.w == 'transfer')) {
@@ -51,7 +50,6 @@
 	});
 
 	const handleTypeLoad = (type) => {
-		debugger;
 		if (($params.w != 'pay' && $params.w != 'transfer') || ($params.w == 'pay' && type != 1) || ($params.w == 'transfer' && type != 0)) {
 			$goto($activeRoute.leaf.node.path, { ...$activeRoute.params, w: type == 1 ? 'pay' : 'transfer' });
 		}

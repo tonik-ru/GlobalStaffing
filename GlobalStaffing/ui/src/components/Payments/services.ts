@@ -916,7 +916,10 @@ export class Payments {
 
 		for (let a of _accounts) {
 			let isPush = false;
-			if ((a.isTransferAllowed && (!a.nftStore || a.subAccount) && a.typeAccount != 'apiconnector' && !a.isCreditAccount && !a.multiCoin) || a.type === 6) {
+			if (
+				(a.isTransferAllowed && (!a.nftStore || a.subAccount) && (a.typeAccount != 'apiconnector' || a.isTransferAllowed || a.isPaymentAllowed) && !a.isCreditAccount && !a.multiCoin) ||
+				a.type === 6
+			) {
 				pAccounts.push(a);
 				isPush = true;
 			}
