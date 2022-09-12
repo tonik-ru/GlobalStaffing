@@ -104,7 +104,7 @@
 	};
 
 	const loadNetworks = async (e) => {
-		networks = await core.availableNetwors(e.bankName);
+		networks = await core.availableNetworks(e.bankName);
 	};
 
 	const openBlank = (e) => {

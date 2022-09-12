@@ -20,7 +20,8 @@
 
 	let revealAdvanced = false,
 		isBBWallet = true,
-		isMounted = false;
+		isMounted = false,
+		walletAddrPattern = null;
 
 	$: $AccountsInterface.account.forceOriginalBlockchain = !isBBWallet;
 
@@ -40,6 +41,13 @@
 			await getAccounts(true, true);
 		}
 	});
+
+	const getWalletAddrPattern = async () => {
+		if ($AccountsInterface.account.coins) {
+			// walletAddrPattern = await accounts.availableNetworks($AccountsInterface.account.coins[0].coinCode);
+			// console.log(walletAddrPattern);
+		}
+	};
 </script>
 
 {#if isMounted}
@@ -104,6 +112,7 @@
 						on:select={() => {
 							accounts.handleType(true);
 							revealAdvanced = false;
+							$AccountsInterface.account.coins = [];
 						}}
 						items={[
 							{ text: 'Create Wallet', value: walletType.DEFAULT_WALLET },
@@ -129,10 +138,11 @@
 							items={$publicTokens}
 							itemsConstructor="text:coinCode,value:coinCode,value2:network,sub:network"
 							valueToArray
-							bind:selectedValueArray={$AccountsInterface.account.coins} />
+							bind:selectedValueArray={$AccountsInterface.account.coins}
+							on:select={getWalletAddrPattern} />
 					</div>
 					<div class="col-12">
-						<Input required label="Wallet Address *" placeholder="Wallet Address" bind:value={$AccountsInterface.account.bankID} />
+						<Input required label="Wallet Address *" pattern={walletAddrPattern} placeholder="Wallet Address" bind:value={$AccountsInterface.account.bankID} />
 					</div>
 				{/if}
 
