@@ -5,17 +5,12 @@
 	import { menus, accountInformation } from '../../../services/utilities/stores';
 	import { url, goto, isActive, meta, activeRoute } from '@roxi/routify';
 
-	import Access from '../../../components/Settings/Security/Access.svelte';
-
 	export let context;
 	const { node } = context;
 
 	let activeComponent = $activeRoute.fragments.pop().node.name;
 	let activePath;
-
-	console.log($activeRoute);
 	onMount(async () => {});
-
 	const handleTabNav = () => {
 		$goto(activePath);
 	};
@@ -40,7 +35,6 @@
 				visibility: $accountInformation.isMasterUser,
 			},
 		]}
-		on:select
 		bind:activeComponent
 		bind:activePath
 		on:select={handleTabNav} />

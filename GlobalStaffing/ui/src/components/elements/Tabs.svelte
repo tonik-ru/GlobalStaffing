@@ -48,7 +48,7 @@
 	import { src } from '../../services/utilities/general';
 	import { onDestroy, onMount, createEventDispatcher } from 'svelte';
 	import Tags from './Tags.svelte';
-	import { activeRoute } from '@roxi/routify';
+	import { activeRoute, goto, afterUrlChange} from '@roxi/routify';
 
 	export let tabs = [],
 		sub: boolean = false,
@@ -81,7 +81,7 @@
 			sometimes we have matching fragments into several tabs, there matchingTab has both elements.
 			so the tab will be from reverse url
 			 */
-			matchingTab = matchingTab.reverse();
+			matchingTab = matchingTab?.reverse();
 			/* did for fixing quickbooks and billing active tab issue on settings */
 
 			matchingTab = matchingTab[matchingTab.length - 1];
@@ -99,9 +99,13 @@
 			}
 		}
 	};
-	$: if ($activeRoute && isMounted) {
+	// $: if ($activeRoute && isMounted) {
+	// 	handleRoute();
+	// }
+
+	$afterUrlChange(()=> {
 		handleRoute();
-	}
+	})
 
 	async function handleActiveTab(tab) {
 		activeComponent = null;
@@ -163,6 +167,7 @@
 				if (tabsWithComponents[0].path) {
 					activePath = tabsWithComponents[0].path;
 					_activeInternal = activePath;
+					await $goto(activePath);
 				}
 			}
 		} else if (activeComponent) {

@@ -1,4 +1,4 @@
 <script lang="ts">
 	import { goto } from '@roxi/routify';
-	$goto('../billing');
+	// $goto('../billing');
 </script>

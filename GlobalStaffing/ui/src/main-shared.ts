@@ -121,16 +121,16 @@ export const handleInit = async () => {
 
 	startSessionUpdate();
 
-	// if (document.visibilityState) {
-	// 	document.addEventListener('visibilitychange', handleVisibilityChange, false);
-	// }
-    // function handleVisibilityChange() {
-	// 	if (document.visibilityState == "visible") {
-	// 		getSessionSettings();
-	// 		startSessionUpdate();
-    //     } else {
-    //         clearInterval(refreshTmr); 
-	// 	}
-	// }
+	if (document.visibilityState) {
+		document.addEventListener('visibilitychange', handleVisibilityChange, false);
+	}
+    function handleVisibilityChange() {
+		if (document.visibilityState == "visible") {
+			getSessionSettings();
+			startSessionUpdate();
+        } else {
+            clearInterval(refreshTmr); 
+		}
+	}
 }
 

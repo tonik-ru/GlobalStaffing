@@ -1,6 +1,6 @@
 <script lang="ts">
   import { goto } from '@roxi/routify';
-  $goto("../security/access")
+  // $goto("../security/access")
 
 </script>
 

@@ -6,8 +6,7 @@
 	import { url, goto } from '@roxi/routify';
 	import ActivityLoader from '../../components/loaders/ActivityLoader.svelte';
 	import { onMount } from 'svelte';
-import A from '../../../.routify/components/[...404].svelte';
-
+	
 	export let context;
 	const { node } = context;
 
@@ -31,6 +30,7 @@ import A from '../../../.routify/components/[...404].svelte';
 	<div class="col-3">
 		<Tabs
 			side
+			preselect
 			mobileTabStyle="accordion"
 			tabs={[
 				{ group: 'Account Settings' },
