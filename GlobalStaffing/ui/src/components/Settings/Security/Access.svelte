@@ -6,11 +6,6 @@
 	import { activeRoute } from '@roxi/routify';
 	import { onMount } from 'svelte';
 
-	onMount(() => {
-		console.log($activeRoute);
-		debugger;
-	});
-
 	let coerSettings = new UserSettings();
 </script>
 
