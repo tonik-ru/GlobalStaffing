@@ -117,11 +117,11 @@ export default defineConfig({
 	publicDir: false,
 	assetsDir: 'assets', // is needed for fonts plugin to not error on dev server
 	build: {
-		minify: false,
+		minify: production,
 		outDir: 'public/build',
 		assetsDir: 'assets',
 		sourcemap: !production,
-		target: 'modules',
+		target: 'esnext',
 		rollupOptions: {
 			input: {
 				main: 'src/main.ts',
