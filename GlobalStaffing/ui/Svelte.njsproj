@@ -25,6 +25,7 @@
     <Content Include=".gitignore" />
     <Content Include=".prettierignore" />
     <Content Include=".prettierrc" />
+    <Content Include=".vscode\extensions.json" />
     <Content Include="assets\ContentTheme\1\altStyle-1.jpg" />
     <Content Include="assets\ContentTheme\1\altStyle-2.jpg" />
     <Content Include="assets\ContentTheme\1\favicon\android-chrome-192x192.png" />
@@ -626,6 +627,7 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include=".routify\" />
+    <Folder Include=".vscode\" />
     <Folder Include="assets\" />
     <Folder Include="assets\ContentTheme\" />
     <Folder Include="assets\ContentTheme\1\" />
