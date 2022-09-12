@@ -9,8 +9,7 @@
 	// DYNAMIC LOAD OF COMPONENT
 	let Component;
 	const loadComponent = async () => {
-		const component = './DashboardWallets.svelte';
-		await import(component).then((res) => (Component = res.default));
+		Component = (await import('./DashboardWallets.svelte')).default;
 	};
 
 	// EXECUTE DYNAMIC IMPORT
