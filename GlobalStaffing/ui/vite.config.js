@@ -8,28 +8,28 @@ import postcssNesting from 'postcss-nesting';
 import preprocess from 'svelte-preprocess';
 import { defineConfig } from 'vite';
 import { createSvgIconsPlugin } from 'vite-plugin-svg-icons';
-import { mdsvex } from 'mdsvex'
+import { mdsvex } from 'mdsvex';
 import sveltePreprocess from 'svelte-preprocess';
-import dns from 'dns'
+import dns from 'dns';
 import { ViteWebfontDownload } from 'vite-plugin-webfont-dl';
-import { viteStaticCopy } from 'vite-plugin-static-copy'
-import { VitePWA } from 'vite-plugin-pwa'
+import { viteStaticCopy } from 'vite-plugin-static-copy';
+import { VitePWA } from 'vite-plugin-pwa';
 
-dns.setDefaultResultOrder('verbatim') // changes dev 127.0.0.1 to localhost -- dev recaptcha doesn't work with 127.0.0.1
+dns.setDefaultResultOrder('verbatim'); // changes dev 127.0.0.1 to localhost -- dev recaptcha doesn't work with 127.0.0.1
 
-const appVersion = process.env.npm_package_version
+const appVersion = process.env.npm_package_version;
 let production = process.env.NODE_ENV === 'production';
 let serverMode = false; // used to handle differnt API endpoints // localhost:44339 or globaltest.com // will also set PRODUCTION to TRUE!
 
 process.argv.forEach((val, index) => {
-	if (val === "server") {
+	if (val === 'server') {
 		serverMode = true;
 		production = true;
 	}
 });
 
-console.log(production)
-console.log(serverMode)
+console.log(production);
+console.log(serverMode);
 export default defineConfig({
 	clearScreen: false,
 	server: {
@@ -39,29 +39,26 @@ export default defineConfig({
 		include: ['svelte-qrcode/src/lib/qrcode/index.js'],
 	},
 	esbuild: {
-      drop: production ? ['console', 'debugger'] : [],
-    },
+		drop: production ? ['console', 'debugger'] : [],
+	},
 	plugins: [
-		ViteWebfontDownload([
-			'https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap'
-		],
-		{
+		ViteWebfontDownload(['https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap'], {
 			injectAsStyleTag: true,
-			async: true
+			async: true,
 		}),
 		viteCommonjs(),
 		routify({
 			clearRoutifyDir: !production,
 			routesDir: 'src/pages',
-            watch: !production,
+			watch: !production,
 			plugins: [
 				{
 					config: () => ({
-						build: { outDir: "public/build" }
-					})
-				}
-			]
-        }),
+						build: { outDir: 'public/build' },
+					}),
+				},
+			],
+		}),
 		svelte({
 			extensions: ['.md', '.svelte'],
 			preprocess: [
@@ -69,26 +66,26 @@ export default defineConfig({
 				sveltePreprocess({
 					postcss: {
 						plugins: [
-						autoprefixer(),
-						cssnano({
-							preset: [
-								'default',
-								{
-									normalizeWhitespace: production,
-									minifyParams: production,
-									minifySelectors: production,
-									mergeLonghand: production,
-									uniqueSelectors: production,
-									discardComments: {
-										removeAll: production,
+							autoprefixer(),
+							cssnano({
+								preset: [
+									'default',
+									{
+										normalizeWhitespace: production,
+										minifyParams: production,
+										minifySelectors: production,
+										mergeLonghand: production,
+										uniqueSelectors: production,
+										discardComments: {
+											removeAll: production,
+										},
 									},
-								},
-							],
-						}),
-						postcssNesting()
-						]
-					}
-				})
+								],
+							}),
+							postcssNesting(),
+						],
+					},
+				}),
 			],
 			disableDependencyReinclusion: ['@roxi/routify'],
 		}),
@@ -99,37 +96,37 @@ export default defineConfig({
 		viteStaticCopy({
 			targets: [
 				{
-				src: 'assets',
-				dest: '../'
-				}
-			]
+					src: 'assets',
+					dest: '../',
+				},
+			],
 		}),
 		VitePWA({
-			filename: "sw.js",
-			outDir: "public",
-			manifestFilename: "manifest.json",
+			filename: 'sw.js',
+			outDir: 'public',
+			manifestFilename: 'manifest.json',
 			registerType: 'autoUpdate',
 			manifest: false,
 			injectManifest: false,
 			devOptions: {
-				enabled: false
-			}
-		})
+				enabled: false,
+			},
+		}),
 	],
-	root:"",
+	root: '',
 	publicDir: false,
-	assetsDir: "assets", // is needed for fonts plugin to not error on dev server
+	assetsDir: 'assets', // is needed for fonts plugin to not error on dev server
 	build: {
 		minify: false,
-		outDir: "public/build",
+		outDir: 'public/build',
 		assetsDir: 'assets',
 		sourcemap: !production,
-		target: 'esnext',
+		target: 'modules',
 		rollupOptions: {
 			input: {
-				main: "src/main.ts",
+				main: 'src/main.ts',
 				// "bba-bundle-top": "assets/css/topCSS.js",
-			  	// "bba-bundle-bottom": "assets/css/bottomCSS.js",
+				// "bba-bundle-bottom": "assets/css/bottomCSS.js",
 			},
 			output: {
 				manualChunks: undefined,
@@ -138,14 +135,14 @@ export default defineConfig({
 					return '[name].[ext]';
 				},
 				chunkFileNames: '[name]-[hash].js',
-				entryFileNames: `[name].js`
+				entryFileNames: `[name].js`,
 			},
 		},
 		lib: {
-			entry: "src/main.ts",
-			formats: ["es"],
-    		name: 'main',
-      		fileName: 'main'
+			entry: 'src/main.ts',
+			formats: ['es'],
+			name: 'main',
+			fileName: 'main',
 		},
 	},
 	define: {
@@ -153,6 +150,6 @@ export default defineConfig({
 		'process.env.DEVICE': JSON.stringify('desktop'),
 		'process.env.PRODUCTION': production,
 		'process.env.SERVERMODE': serverMode,
-		'$$AppVersion$$' : appVersion
+		$$AppVersion$$: appVersion,
 	},
 });
