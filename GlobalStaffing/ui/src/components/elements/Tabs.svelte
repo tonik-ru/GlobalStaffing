@@ -88,8 +88,12 @@
 			// preselect first tab if allowed
 			if (preselect && !matchingTab.length && tabs.length) {
 				matchingTab = tabs.find((i) => i.path);
-				$goto(matchingTab.path);
+				if (matchingTab) {
+					$goto(matchingTab.path);
+				}
 			}
+
+			if (!matchingTab || (matchingTab && !matchingTab.length)) return;
 
 			matchingTab = matchingTab[matchingTab.length - 1];
 			if (matchingTab) {

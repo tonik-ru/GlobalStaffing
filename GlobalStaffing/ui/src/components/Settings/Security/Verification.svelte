@@ -9,23 +9,21 @@
 
 	const coreSettings = new UserSettings();
 	const storage = new Storage();
-	const _RecurringModals = new RecurringModals;
+	const _RecurringModals = new RecurringModals();
 </script>
 
 <div class="bg-white">
-
 	<div class="col-8 col-sm-12-mob">
-
 		<div class="mb-4 mt-4 bg-white shadow-ticket p-3 w100">
 			<h6>KYC Status</h6>
 			{#if $accountInformation.kycApproved}
-				<span class="d-flex flex-row gap-2"><SvgIcon icon="check-circle-green" /> Your KYC is approved!</span>
+				<span class="d-flex flex-row gap-2"><SvgIcon icon="check-circle-green" /> Your KYC is approved.</span>
 			{:else if ($accountInformation.kycSubmitted && !$accountInformation.kycApproved) || (storage.getCookie('kycSubmitted') && !$accountInformation.kycApproved)}
 				<span class="d-flex flex-row gap-2"
 					><SvgIcon icon="/nopack/animated-fixed-loader" /> Your KYC verification is pending. Please check again in a few minutes or contact our support.</span>
 			{:else}
-				<span class="d-flex flex-row gap-2"><SvgIcon icon="warning-red" /> Your KYC is not yet submitted! Please submit it as soon as possible!</span>
-				<Button kind="default mt-3" text="Submit KYC" onClick={()=>location.replace('/login?getKYC')} />
+				<span class="d-flex flex-row gap-2"><SvgIcon icon="warning-red" /> Your KYC is not yet submitted! Please submit it as soon as possible.</span>
+				<Button kind="default mt-3" text="Submit KYC" onClick={() => location.replace('/login?getKYC')} />
 			{/if}
 		</div>
 
@@ -55,10 +53,8 @@
 				</div>
 			</div>
 			<div class="mb-3">
-				<Link text="Reset Phone Number" icon="refresh" iconSize="xxxs" onClick={()=>_RecurringModals.featureNotAvailable()} />
+				<Link text="Reset Phone Number" icon="refresh" iconSize="xxxs" onClick={() => _RecurringModals.featureNotAvailable()} />
 			</div>
-
-
 
 			<div class="mb-3">
 				<Input type="text" label="Secret Question 1:" disabled={true} placeholder="hidden" />
@@ -80,10 +76,8 @@
 			<p class="fs11 db mb-4">
 				Anti-phishing code can protect you from phishing attempts and frauds. When set, this code will be included in emails from us. Any other emails without this code are scams.
 			</p>
-			
-			<Button text={_.GetLabel('Save')} className="px-5 mt-3" onClick={() => coreSettings.saveEmailSecret()} />
 
-		
+			<Button text={_.GetLabel('Save')} className="px-5 mt-3" onClick={() => coreSettings.saveEmailSecret()} />
 		{/if}
 	</div>
 </div>
