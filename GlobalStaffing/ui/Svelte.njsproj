@@ -382,7 +382,9 @@
     <Content Include="src\components\AddressBook\CustomersTab.svelte" />
     <Content Include="src\components\AddressBook\EditCustomer.svelte" />
     <Content Include="src\components\AddressBook\RecipientsTab.svelte" />
+    <Content Include="src\components\Dashboard\DashboardWallets.svelte" />
     <Content Include="src\components\Dashboard\MiningMachines.svelte" />
+    <Content Include="src\components\Dashboard\Wallets.svelte" />
     <Content Include="src\components\elements\CheckboxBasic.svelte" />
     <Content Include="src\components\elements\ColorSelector.svelte" />
     <Content Include="src\components\elements\DropZone.svelte" />
@@ -502,9 +504,7 @@
     <None Include="src\components\Settings\services.ts" />
     <Content Include="src\components\Accounts\Wizard.svelte" />
     <Content Include="src\components\Dashboard\AccountDetails.svelte" />
-    <Content Include="src\components\Dashboard\Accounts.svelte" />
     <Content Include="src\components\Dashboard\Activity.svelte" />
-    <Content Include="src\components\Dashboard\Dashboard.svelte" />
     <Content Include="src\components\Dashboard\GasStation.svelte" />
     <Content Include="src\components\Dashboard\HeatCharts.svelte" />
     <Content Include="src\components\Dashboard\NFTType.svelte" />

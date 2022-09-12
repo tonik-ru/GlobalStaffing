@@ -1,34 +1,33 @@
 <script lang="ts">
-    import { goto, activeRoute } from '@roxi/routify'
-    import Header from "../components/Header/Header.svelte";
-    import {accountInformation} from '../services/utilities/stores'
-    import {device} from '../services/utilities/general'
-    import MobileMaintenance from '../components/MobileMaintenance.svelte'
+	import { goto, activeRoute } from '@roxi/routify';
+	import Header from '../components/Header/Header.svelte';
+	import { accountInformation } from '../services/utilities/stores';
+	import { device } from '../services/utilities/general';
+	import MobileMaintenance from '../components/MobileMaintenance.svelte';
 
-    let isPublicPage = false;
+	let isPublicPage = false;
 
-    if ($activeRoute.leaf.node.name === "invoice") {
-        isPublicPage = true;
-    }
+	if ($activeRoute.leaf.node.name === 'invoice') {
+		isPublicPage = true;
+	}
 
-    if ((!$accountInformation || $accountInformation.loginStatus != 200) && !isPublicPage) {
-        $goto("/login")
-    }
-
+	if ((!$accountInformation || $accountInformation.loginStatus != 200) && !isPublicPage) {
+		$goto('/login');
+	}
 </script>
 
 <MobileMaintenance />
 {#if $accountInformation && $accountInformation.loginStatus === 200}
-    <Header/>
-    <main class="{$activeRoute.leaf?.node?.meta?.wide ? "mt-0 mb-4" : "my-0 my-md-4"}">
-        <div class="{$activeRoute.leaf?.node?.meta?.wide ? "container-fluid p-0" : "container"} mainContainer">
-            <slot options={{noScroll: true}} />
-        </div>
-    </main>
+	<Header />
+	<main class={$activeRoute.leaf?.node?.meta?.wide ? 'mt-0 mb-4' : 'my-0 my-md-4'}>
+		<div class="{$activeRoute.leaf?.node?.meta?.wide ? 'container-fluid p-0' : 'container'} mainContainer">
+			<slot options={{ noScroll: true }} />
+		</div>
+	</main>
 {:else if isPublicPage}
-    <main class="{$activeRoute.leaf?.node?.meta?.wide ? "mt-0 mb-4" : "my-4"}">
-        <div class="{$activeRoute.leaf?.node?.meta?.wide ? "container-fluid p-0" : "container"} mainContainer">
-            <slot options={{noScroll: true}} />
-        </div>
-    </main>
+	<main class={$activeRoute.leaf?.node?.meta?.wide ? 'mt-0 mb-4' : 'my-4'}>
+		<div class="{$activeRoute.leaf?.node?.meta?.wide ? 'container-fluid p-0' : 'container'} mainContainer">
+			<slot options={{ noScroll: true }} />
+		</div>
+	</main>
 {/if}
