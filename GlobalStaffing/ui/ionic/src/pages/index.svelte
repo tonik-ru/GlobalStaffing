@@ -1,8 +1,10 @@
 <script lang="ts">
 	import { goto } from '@roxi/routify';
 
-	$goto('/wallets');
+	// $goto('/wallets');
 </script>
+
+Index Page
 
 <style>
 </style>

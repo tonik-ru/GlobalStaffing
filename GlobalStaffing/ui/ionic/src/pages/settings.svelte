@@ -1,9 +1,9 @@
 <script lang="ts">
-	import Settings from '../../../src/components/Settings/Settings.svelte';
+	// import Settings from '../../../src/components/Settings/Settings.svelte';
 </script>
 
 <div class="container mt-4">
-	<Settings />
+	<!-- <Settings /> -->
 </div>
 
 <style>

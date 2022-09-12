@@ -1,8 +1,8 @@
 <script lang="ts">
-	import Dashboard from '../../../src/components/Dashboard/Dashboard.svelte';
+	// import Dashboard from '../../../src/components/Dashboard/Dashboard.svelte';
 </script>
 
-<Dashboard />
+<!-- <Dashboard /> -->
 
 <style>
 </style>
