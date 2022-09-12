@@ -116,6 +116,7 @@
 
 	$afterUrlChange(() => {
 		handleRoute();
+		console.log($activeRoute);
 	});
 
 	async function handleActiveTab(tab) {

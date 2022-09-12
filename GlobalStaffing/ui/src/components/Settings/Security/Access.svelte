@@ -3,6 +3,13 @@
 	import _ from '../../../services/utilities/languages';
 	import { UserSettings, SettingsInterface } from '../services';
 	import AuthCheckModal from '../../modals/AuthCheck.svelte';
+	import { activeRoute } from '@roxi/routify';
+	import { onMount } from 'svelte';
+
+	onMount(() => {
+		console.log($activeRoute);
+		debugger;
+	});
 
 	let coerSettings = new UserSettings();
 </script>
@@ -59,7 +66,7 @@
 		on:submit={() => ($SettingsInterface.modal.name == 'changePassword' ? coerSettings.changePassword() : undefined)}
 		on:submit={() => ($SettingsInterface.modal.name == 'changePin' ? coerSettings.changePin() : undefined)}
 		on:submit={() => ($SettingsInterface.modal.name == 'Reset2FA' ? coerSettings.reset2FA() : undefined)}
-		note={$SettingsInterface.modal.name === 'Reset2FA' ? 'After confirmation, relogin will be promted!' : ''} />													
+		note={$SettingsInterface.modal.name === 'Reset2FA' ? 'After confirmation, relogin will be promted!' : ''} />
 {/if}
 
 {#if $SettingsInterface.states.saveSuccess}

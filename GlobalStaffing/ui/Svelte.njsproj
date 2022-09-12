@@ -459,7 +459,6 @@
     <Content Include="src\pages\settings\security\activity.svelte" />
     <Content Include="src\pages\settings\security\approval.svelte" />
     <Content Include="src\pages\settings\security\devices.svelte" />
-    <Content Include="src\pages\settings\security\index.svelte" />
     <Content Include="src\pages\settings\security\verification.svelte" />
     <Content Include="src\pages\settings\security\_module.svelte" />
     <Content Include="src\pages\settings\users\index.svelte" />

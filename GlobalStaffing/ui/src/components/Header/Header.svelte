@@ -12,7 +12,7 @@
 	import Notifications from './Notifications.svelte';
 	import Wizard from '../Payments/Wizard.svelte';
 	import { onDestroy, onMount } from 'svelte';
-	import {goto, afterUrlChange, params, activeRoute} from '@roxi/routify'
+	import { goto, afterUrlChange, params, activeRoute } from '@roxi/routify';
 
 	let data = new Data();
 	let hamburgerActive = false;
@@ -36,8 +36,8 @@
 
 			if (!$params.w) {
 				openWizard = false;
-			} else if ($params.w == "pay" || $params.w == "transfer") {
-				startingType = $params.w == "pay" ? 1 : 0
+			} else if ($params.w == 'pay' || $params.w == 'transfer') {
+				startingType = $params.w == 'pay' ? 1 : 0;
 				openWizard = true;
 			}
 		}, 10);
@@ -86,13 +86,13 @@
 
 	$: {
 		routeName = $activeRoute.leaf.node.meta?.title ? $activeRoute.leaf.node.meta.title : $activeRoute.leaf.node.name;
-		pageTitle = routeName
-		if ($activeRoute.leaf.urlFragment == "" && $activeRoute.leaf.node.name == "index") {
+		pageTitle = routeName;
+		if ($activeRoute.leaf.urlFragment == '' && $activeRoute.leaf.node.name == 'index') {
 			isDashboard = true;
 		} else {
 			isDashboard = false;
 		}
-		if (isDashboard) pageTitle = ""; 
+		if (isDashboard) pageTitle = '';
 
 		if (passFunction) {
 			if (passFunction == 'wizard-0') {
@@ -107,31 +107,30 @@
 
 	// passFunction TEMPORARY
 
-	$afterUrlChange(()=> {
-		if (openWizard && $params.w != "pay" && $params.w != "transfer") {
+	$afterUrlChange(() => {
+		if (openWizard && $params.w != 'pay' && $params.w != 'transfer') {
 			openWizard = false;
-		} else if (!openWizard && $params.w == "pay" || $params.w == "transfer") {
+		} else if ((!openWizard && $params.w == 'pay') || $params.w == 'transfer') {
 			openWizard = true;
-			startingType = $params.w == "pay" ? 1 : 0
+			startingType = $params.w == 'pay' ? 1 : 0;
 		}
 	});
 
 	let isMounted = false;
-	onMount(async ()=> {
+	onMount(async () => {
 		if (!location.pathname.toLowerCase().startsWith('/login')) {
 			await headerInit();
 		}
 		isMounted = true;
 	});
 
-	onDestroy(() => {
-	});
+	onDestroy(() => {});
 </script>
 
-<div id="bbHeader" class="container-fluid p0 m0 w100  {isDashboard && $device.mobile ? "bbH_dash" : ""}">
+<div id="bbHeader" class="container-fluid p0 m0 w100  {isDashboard && $device.mobile ? 'bbH_dash' : ''}">
 	{#if $permissions.isLoggedIn}
 		<!-- <Boundary silent onError={console.error}> -->
-			<Notifications />
+		<Notifications />
 		<!-- </Boundary> -->
 	{/if}
 
@@ -142,48 +141,48 @@
 		{#if $device.desktop}
 			<header class="w100 {$mobilesearch.search ? '' : 'd-flex'} align-items-center bg-blur {scrollY < 90 || !$device.desktop ? 'p-r' : 'p-f sticky'} {hamburgerActive ? 'hamActive' : ''}">
 				<!-- <Boundary silent onError={console.error}> -->
-					{#if $mobilesearch.search}
-						<Search autoFocus element={$mobilesearch.searchParent} child={$mobilesearch.searchChild} className="mx-3" />
-					{:else}
-						<Device type="desktop">
-							<div class="flex-1 align-items-center justify-content-start d-flex">
-								<img class="bbLogo c-p" on:click={() => $goto('/')} src="{src}/assets/contenttheme/{$themeID}/logo-icon.svg" alt="logo" style="margin-left:15px;" />
-							</div>
-						</Device>
-						<div class="container">
-							<div class="d-flex justify-content-start gap-2 p-r">
-								<Hamburger className="flex-shrink-0 align-self-center" bind:hamburgerActive bind:passFunction />
-								<Device type="desktop">
-									<div class="bbMenu d-flex gap-4 p-r align-items-center">
-										<!-- MENUS-->
-										<a href="/">Dashboard</a>
+				{#if $mobilesearch.search}
+					<Search autoFocus element={$mobilesearch.searchParent} child={$mobilesearch.searchChild} className="mx-3" />
+				{:else}
+					<Device type="desktop">
+						<div class="flex-1 align-items-center justify-content-start d-flex">
+							<img class="bbLogo c-p" on:click={() => $goto('/')} src="{src}/assets/contenttheme/{$themeID}/logo-icon.svg" alt="logo" style="margin-left:15px;" />
+						</div>
+					</Device>
+					<div class="container">
+						<div class="d-flex justify-content-start gap-2 p-r">
+							<Hamburger className="flex-shrink-0 align-self-center" bind:hamburgerActive bind:passFunction />
+							<Device type="desktop">
+								<div class="bbMenu d-flex gap-4 p-r align-items-center">
+									<!-- MENUS-->
+									<a href="/">Dashboard</a>
 
-										{#if $permissions.activity}
-											<a href="/activity">Activity</a>
-										{/if}
+									{#if $permissions.activity}
+										<a href="/activity">Activity</a>
+									{/if}
 
-										{#if $permissions.pay}
-											<span class="link" on:click={() => handleWizardOpen(1)}>Pay</span>
-										{/if}
+									{#if $permissions.pay}
+										<span class="link" on:click={() => handleWizardOpen(1)}>Pay</span>
+									{/if}
 
-										{#if $permissions.transfer}
-											<span class="link" on:click={() => handleWizardOpen(0)}>Transfer</span>
-										{/if}
+									{#if $permissions.transfer}
+										<span class="link" on:click={() => handleWizardOpen(0)}>Transfer</span>
+									{/if}
 
-										{#if $permissions.invoices}
-											<a href="/invoices">Request Payment</a>
-										{/if}
+									{#if $permissions.invoices}
+										<a href="/invoices">Request Payment</a>
+									{/if}
 
-										{#if $permissions.NFTView || $permissions.NFTEdit}
-											<span class="link" on:click={() => $goto('/wattum')}>Wattum</span>
-										{/if}
+									{#if $permissions.NFTView || $permissions.NFTEdit}
+										<span class="link" on:click={() => $goto('/wattum')}>Wattum</span>
+									{/if}
 
-										<!-- {#if $menus['New Customer'] || $menus['Compliance'] || $menus['Reserves'] || $menus['Exchanges'] || $menus['Blocked IPs'] || $menus['Reports'] || $menus['Cashflow']}
+									<!-- {#if $menus['New Customer'] || $menus['Compliance'] || $menus['Reserves'] || $menus['Exchanges'] || $menus['Blocked IPs'] || $menus['Reports'] || $menus['Cashflow']}
 											<span class="link" use:subMenu class:active={showSubMenu && subID == 'backoffice'} data-id="backoffice">Backoffice</span>
 										{/if} -->
 
-										<!-- SUB MENUS-->
-										<!-- {#if showSubMenu}
+									<!-- SUB MENUS-->
+									<!-- {#if showSubMenu}
 											<div
 												use:subMenuEnter
 												in:fly={{ y: 30, duration: 300, easing: quintOut }}
@@ -227,23 +226,23 @@
 												{/if}
 											</div>
 										{/if} -->
-									</div>
-								</Device>
-								<Device type="mobile">
-									<div class="flex-1 align-items-center justify-content-center d-flex" on:click={() => $goto("/")}>
-										<img class="bbLogo" src="{src}/assets/contenttheme/{$themeID}/logo-icon.svg" alt="logo" />
-									</div>
-								</Device>
-								<Device type="desktop">
-									<div class="bbUser ms-auto">
-										<CompanySwitch deviceType={$device} />
-									</div>
-								</Device>
-								<!-- <Device type="desktop">
+								</div>
+							</Device>
+							<Device type="mobile">
+								<div class="flex-1 align-items-center justify-content-center d-flex" on:click={() => $goto('/')}>
+									<img class="bbLogo" src="{src}/assets/contenttheme/{$themeID}/logo-icon.svg" alt="logo" />
+								</div>
+							</Device>
+							<Device type="desktop">
+								<div class="bbUser ms-auto">
+									<CompanySwitch deviceType={$device} />
+								</div>
+							</Device>
+							<!-- <Device type="desktop">
                     </Device> -->
-							</div>
 						</div>
-					{/if}
+					</div>
+				{/if}
 				<!-- </Boundary> -->
 				<div class="flex-1" />
 			</header>
@@ -251,7 +250,7 @@
 			<div class="p-r">
 				<div class="hdr_ham_title d-flex flex-row align-items-center gap-2 pt-3 ps-3">
 					<!-- <Boundary silent onError={console.error}> -->
-						<Hamburger className="flex-shrink-0 align-self-center z5" bind:hamburgerActive bind:passFunction />
+					<Hamburger className="flex-shrink-0 align-self-center z5" bind:hamburgerActive bind:passFunction />
 					<!-- </Boundary> -->
 					<div class="pageName t-6 fs110">{pageTitle}</div>
 				</div>
@@ -262,7 +261,7 @@
 
 {#if isMounted && openWizard}
 	<!-- <Boundary silent onError={console.error}> -->
-		<Wizard bind:open={openWizard} bind:startingType />
+	<Wizard bind:open={openWizard} bind:startingType />
 	<!-- </Boundary> -->
 {/if}
 
@@ -365,19 +364,21 @@
 		word-break: keep-all;
 	}
 
-	.pageName {text-transform: capitalize;}
+	.pageName {
+		text-transform: capitalize;
+	}
 
 	/* ==========================================================================
 	MOBILE ONLY
 	========================================================================== */
 	@media (max-width: 767px) {
 		#bbHeader {
-			min-height:3rem;
+			min-height: 3rem;
 		}
-		#bbHeader.bbH_dash {background: var(--bg-primary);}
+		#bbHeader.bbH_dash {
+			background: var(--bg-primary);
+		}
 	}
-
-
 
 	@media only screen and (max-width: 991px) {
 		#bbHeader header {
