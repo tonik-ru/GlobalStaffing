@@ -8,7 +8,7 @@
 	export let context;
 	const { node } = context;
 
-	let activeComponent = $activeRoute.fragments.pop().node.name;
+	let activeComponent = $activeRoute.leaf.node.name;
 	let activePath;
 	onMount(async () => {});
 	const handleTabNav = () => {
@@ -40,6 +40,6 @@
 		on:select={handleTabNav} />
 
 	<div class="px-4 pb-4">
-		<slot options={{noScroll: true}} />
+		<slot options={{ noScroll: true }} />
 	</div>
 </div>

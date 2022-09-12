@@ -89,6 +89,7 @@
 			if (preselect && !matchingTab.length && tabs.length) {
 				matchingTab = tabs.find((i) => i.path);
 				if (matchingTab) {
+					console.log('AAAAA', matchingTab.path);
 					$goto(matchingTab.path);
 				}
 			}
