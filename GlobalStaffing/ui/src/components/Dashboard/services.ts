@@ -247,7 +247,7 @@ export class Accounts {
 		const _accounts: object = get(accounts);
 		let accountsStore: any = clone(_accounts);
 		let ids = AccountsInterfaceAccounts.length ? AccountsInterfaceAccounts : [];
-		await fetch.POSTJSONSILENT('saveAccountSortOrder', { IDs: ids });
+		await fetch.POSTJSON('saveAccountSortOrder', { IDs: ids });
 		// data.remove('getAccounts');
 
 		let result = accountsStore
