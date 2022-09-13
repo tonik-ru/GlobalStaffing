@@ -263,7 +263,7 @@
 		if (currentValue != undefined && selectedValue == undefined && !selectedItem) {
 			selectedValue = currentValue;
 		}
-		
+
 		/* RESET Dropdown if prevItems exists and not match new items - means dropdown data was changed */
 		/* test cases: tranfer source/destination accounts switching */
 		if (forceDefault.length == 0 && prevItems && prevItems.length > 0 && items && items.length > 0 && (prevItems.length != items.length || !arraysEqual(prevItems, items))) {
@@ -462,9 +462,9 @@
 			}
 
 			/* TIMEOUT TO PREVENT TIMING ISSUE WHEN DATA BINDED FROM A FUNCTION DEPENDED ON ANOTHER DROPDOWN SELECTED VALUE (example getting states from country dd) */
-			if ((selectedValue == undefined || selectedValue === "") && !selectedItem) dispatchSelect = false;
-			if (!dispatchSelect && selectedValue != undefined && selectedValue !== "" && (!mountRun || (mountRun && allowInitialRun))) dispatchSelect = true;
-			if (selectedValue != undefined && selectedValue !== "" && mountRun && !allowInitialRun) dispatchSelect = false;
+			if ((selectedValue == undefined || selectedValue === '') && !selectedItem) dispatchSelect = false;
+			if (!dispatchSelect && selectedValue != undefined && selectedValue !== '' && (!mountRun || (mountRun && allowInitialRun))) dispatchSelect = true;
+			if (selectedValue != undefined && selectedValue !== '' && mountRun && !allowInitialRun) dispatchSelect = false;
 
 			if (!allowInitialRun && !interacted) dispatchSelect = false;
 
@@ -475,7 +475,7 @@
 				dispatchTmr = setTimeout(() => {
 					// CONFIRM A SELECTION
 					dispatch('select');
-					
+
 					// reinit google places logic
 					if (addressAutocomplete.addressInputID && initPlaces) {
 						handleAutocomplete(null);

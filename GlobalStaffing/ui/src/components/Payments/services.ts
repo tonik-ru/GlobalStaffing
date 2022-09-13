@@ -685,8 +685,13 @@ export class Payments {
 							_PaymentsInterface.ui.wizardTitle = 'Pay Someone';
 							_PaymentsInterface.ui.wizardSubtitle = '';
 							await this.resetNewProfile();
-							// await this.recipientsGet();
+
+							if (_PaymentsInterface.recipient.id == -1) {
+								// NEW RECIPIENT CANCELLED
+								_PaymentsInterface.recipient.name = '';
+							}
 							if (_PaymentsInterface.ui.ignoreRecipient) {
+								// QUICK PAYMENT BACK
 								_PaymentsInterface.recipient.name = '';
 							}
 							await this.resetNewRecipient();
@@ -696,12 +701,7 @@ export class Payments {
 									keepStep = true;
 								}
 								await this.resetNewProfile();
-							} else {
-								// _PaymentsInterface.recipient.name = "";
-								// _PaymentsInterface.recipient.id = -1;
-								// _PaymentsInterface.recipient.data = undefined;
 							}
-
 							_PaymentsInterface.ui.selectDestination = _PaymentsInterface.ui.newProfile ? true : false;
 
 							if (_PaymentsInterface.ui.selectDestination && !_PaymentsInterface.ui.ignoreRecipient) {
@@ -831,14 +831,12 @@ export class Payments {
 				success = false;
 				_ui.transactionSuccess = false;
 			}
-			console.log({ ..._PaymentsInterface.objects.transactionSettings, ...res });
-			// if (!_PaymentsInterface.objects.authOpen){
+
 			updateStore.store = PaymentsInterface;
 			updateStore.object = 'transactionInput';
 			updateStore.key = 'authentication_atempt';
 			updateStore.value = _PaymentsInterface.transactionInput.authentication_atempt + 1;
 			updateStore.update();
-			// }
 
 			multiUpdateStore.store = PaymentsInterface;
 			multiUpdateStore.set = [
@@ -851,12 +849,11 @@ export class Payments {
 			];
 			multiUpdateStore.update();
 
-			console.log('Attempt', _PaymentsInterface.transactionInput.authentication_atempt);
-
 			if (!success && res.authentication && _PaymentsInterface.transactionInput.authentication_atempt >= 2) {
 				modal.modalType = 'Error';
 				modal.modalOpen = true;
 				modal.modalTitle = 'Authentication Failed';
+				modal.modalText = 'Please try again. Tip: code can only be used one time. In this case, please wait for a new one to be generated before trying again.';
 				modal.modalOnClose = async () => {
 					multiUpdateStore.store = PaymentsInterface;
 					multiUpdateStore.set = [
@@ -867,6 +864,17 @@ export class Payments {
 					multiUpdateStore.update();
 				};
 				modal.create();
+			}
+		} else {
+			let res = await response.json();
+			if (Array.isArray(res) && res.length) {
+				// SERVER ERRORED (ERRORS LIKE CODE ALREADY USED ETC)
+				multiUpdateStore.store = PaymentsInterface;
+				multiUpdateStore.set = [
+					{ object: 'transactionInput', key: 'authentication', value: {} },
+					{ object: 'transactionInput', key: 'authentication_atempt', value: 0 },
+				];
+				multiUpdateStore.update();
 			}
 		}
 		return success;
@@ -1802,6 +1810,10 @@ export class Payments {
 		}
 		_NewProfile = _newProfileMethod;
 		_NewProfile.type = saveType;
+
+		if (_PaymentsInterface.recipient.name) {
+			_NewProfile.name = _PaymentsInterface.recipient.name;
+		}
 
 		let proceed = true;
 		// WIRE TRANSFER

@@ -688,10 +688,12 @@ export class Transactions {
 		let transactions = await this.getTransactions();
 		updateAccounts.objects('transactions', transactions);
 	};
+
 	cancelTransaction = async (id) => {
 		const request = await fetch.POSTJSONSILENT('SaveTransaction', { ID: id, Cancel: true });
 		if (request.ok) {
-			this.dashboardRecentTransactions();
+			await this.dashboardRecentTransactions();
+			await getAccounts(true, true);
 		}
 	};
 

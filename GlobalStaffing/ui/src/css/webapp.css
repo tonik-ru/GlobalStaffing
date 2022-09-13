@@ -582,7 +582,7 @@ img.img-40 { width:40px !important; height:40px !important;}
 .divide-center:before {content:""; height:100%; width:1px; background: var(--border-color); position:absolute; top:0; bottom: 0; left:50%;}
 
 /* shadows */
-.no-shadow { box-shadow: none !important; }
+.no-shadow, .shadow_n { box-shadow: none !important; }
 .shadow-normal { box-shadow: var(--shadow-normal); }
 .shadow-popup { box-shadow: var(--shadow-popup); }
 .shadow-menu { box-shadow: var(--shadow-menu); }
@@ -620,6 +620,7 @@ img.img-40 { width:40px !important; height:40px !important;}
 .bba-h-primary:hover svg {fill:var(--bba-primary-text) !important;}
 
 /* backgrounds */
+body .bg-none {background: none !important;}
 .bg-primary { background: var(--bg-primary) !important; }
 .bg-primary-hover { background: var(--bg-primary-hover) !important; }
 .bg-primary-text {color:var(--bg-primary-text) !important;}
@@ -698,7 +699,7 @@ select[readonly] { touch-action: none !important; user-select: none !important; 
 
 /* BTN BOOTSTRAP ALTER*/
 .btn { font-size: 14px; line-height: 20px; padding:0.6rem .75rem; font-weight: 600; user-select: none !important; -webkit-user-select: none !important; -webkit-user-select: none !important; -moz-user-select: none !important; -ms-user-select: none !important; white-space: nowrap; min-width: 45px; text-overflow: ellipsis; white-space: nowrap; display: inline-flex; -webkit-box-align: center; align-items: center; -webkit-box-pack: center; justify-content: center; -webkit-justify-content: center; }
-.btn:not(.btn-danger,.btn-warning,.btn-primary,.btn-secondary):hover {
+.btn:not(.btn-danger,.btn-warning,.btn-primary,.btn-secondary,.btn-success):hover {
   color: var(--text-color);
 }
 .btn-default:hover {

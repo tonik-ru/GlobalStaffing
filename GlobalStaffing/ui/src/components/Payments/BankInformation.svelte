@@ -26,9 +26,18 @@
 	export let payments;
 
 	export let profileEditStep = false;
+
+	let isMounted = false;
+	onMount(async () => {
+		if (NewRecipient.country) {
+			NewRecipient.bankCountry = NewRecipient.country;
+		}
+		isMounted = true;
+	});
 </script>
 
 <!-- <Boundary silent> -->
+{#if isMounted}
 	{#if isSafe(() => PaymentsInterface.recipient.data)}
 		<div class="d-flex flex-row justify-content-between align-items-center gap-1 mt-4">
 			<span class="db fs100 t-6">Recipient's Banking Information</span>
@@ -103,4 +112,5 @@
 			</div>
 		</div>
 	{/if}
+{/if}
 <!-- </Boundary> -->

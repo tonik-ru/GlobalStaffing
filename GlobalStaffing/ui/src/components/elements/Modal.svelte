@@ -1,4 +1,5 @@
 <svelte:options accessors={true} />
+
 <!--
     BBA Modal
     Developer: Nejc Fleimisch Bezlaj
@@ -29,14 +30,14 @@
 	import { createEventDispatcher } from 'svelte';
 	import { device, scrollTo, removeItemFromArray } from '../../services/utilities/general';
 	import { deleteParams } from '../../services/utilities/urls';
-	import {goto, activeRoute, beforeUrlChange, afterUrlChange, params} from '@roxi/routify';
-	
+	import { goto, activeRoute, beforeUrlChange, afterUrlChange, params } from '@roxi/routify';
+
 	modals += 1;
 
 	export let id = '';
 	let randomN = Math.floor(Math.random() * 10000);
 	if (!id) id = 'bbModal' + randomN;
-	
+
 	export let title: string = '',
 		text: string = '',
 		html: string = '', // BE CAREFUL HOW THIS IS USED, AVOID XSS
@@ -67,21 +68,16 @@
 		icon = undefined,
 		iconSize: string | number = 'lg',
 		topMargin = 0,
-		uniqueID= 0,
-
+		uniqueID = 0,
 		ref = null /** Obtain a reference to the button HTML element */,
 		open = false,
-
 		forceCloseOtherModals = false,
-
 		hideContent = false,
 		hideSubTitle = false,
 		centerAlign = true,
 		caller = undefined,
-
 		onMountURLParameter = undefined, // {key:value}
-		onDestroyURLParameter = undefined, // {key:null} 
-
+		onDestroyURLParameter = undefined, // {key:null}
 		mobileNavBar = kind == 'full' || (kind == 'crystal' && $device.mobile) ? true : false,
 		mobileSubBarTitle = '',
 		mobileNavBarTitleSwap = false,
@@ -98,11 +94,11 @@
 		rememberPositionTop = undefined,
 		hasSlots = $$slots.default != undefined ? true : false,
 		body = document.body,
-	 	closeRan = false,
+		closeRan = false,
 		mounted = false,
 		mTmr,
 		bodyScroll = true;
-	
+
 	$: if (actionText || !actionText) {
 		if (!actionText) {
 			actionText = message ? 'Close' : kind.toLowerCase() == 'warning' ? 'Confirm' : 'Save';
@@ -110,7 +106,6 @@
 	}
 
 	onMount(async () => {
-		
 		if (forceCloseOtherModals) {
 			handleForceCloseOthers();
 		}
@@ -122,8 +117,8 @@
 			});
 		}
 
-		if (onMountURLParameter && typeof onMountURLParameter == "object") {
-			$goto($activeRoute.leaf.node.path, {...$activeRoute.params, [Object.keys(onMountURLParameter)[0]]: Object.values(onMountURLParameter)[0]});
+		if (onMountURLParameter && typeof onMountURLParameter == 'object') {
+			$goto($activeRoute.leaf.node.path, { ...$activeRoute.params, [Object.keys(onMountURLParameter)[0]]: Object.values(onMountURLParameter)[0] });
 		}
 
 		document.addEventListener('click', documentClick, true);
@@ -147,7 +142,7 @@
 		await setSize();
 	});
 
-	$afterUrlChange(()=> {
+	$afterUrlChange(() => {
 		if (open && onDestroyURLParameter) {
 			let key = Object.keys(onDestroyURLParameter)[0];
 			if (!$params[key]) {
@@ -159,18 +154,18 @@
 	onDestroy(async () => {
 		document.removeEventListener('click', documentClick, true);
 		document.removeEventListener('keydown', escKeyClose, true);
-		
+
 		if (!closeRan) {
 			await close();
 		}
 
-		if (onDestroyURLParameter && typeof onDestroyURLParameter == "object") {
+		if (onDestroyURLParameter && typeof onDestroyURLParameter == 'object') {
 			let key = Object.keys(onDestroyURLParameter)[0];
-			let params = deleteParams({[key]:null}, true);
-			$goto($activeRoute.leaf.node.path, {...params});
+			let params = deleteParams({ [key]: null }, true);
+			$goto($activeRoute.leaf.node.path, { ...params });
 		}
 
-		if (addHideScrollBar || modals <=0) body.classList.remove('hideScrollBar');
+		if (addHideScrollBar || modals <= 0) body.classList.remove('hideScrollBar');
 		if (removeHideScrollBar && modals > 0) body.classList.add('hideScrollBar');
 	});
 
@@ -209,8 +204,8 @@
 		const event = new CustomEvent('SD', {});
 		for (let r of modalsArray) {
 			r.dispatchEvent(event);
-		} 
-	}
+		}
+	};
 
 	if (!kind) {
 		if (widget) {
@@ -314,7 +309,6 @@
 		_modalH = null;
 
 	$: if (!fullSize && modalBox != null) {
-
 		if (modalHeight > windowHeight) {
 			modalH_gt_windowH = true;
 			if (body.classList.contains('hideScrollBar')) {
@@ -370,17 +364,17 @@
 
 	const animate = (node, args) => {
 		if ($device.mobile) {
-			return fullSize ? scale(node, { delay:0, start: 0.93, opacity:0, duration: 300, easing: expoOut }) : scale(node, { start: 0.9, duration: 300, easing: expoOut });
+			return fullSize ? scale(node, { delay: 0, start: 0.93, opacity: 0, duration: 300, easing: expoOut }) : scale(node, { start: 0.9, duration: 300, easing: expoOut });
 		} else {
-			return fullSize ? fly(node, { delay:0, y: 100, duration: 350, easing: expoOut, opacity: 1 }) : scale(node, { start: 0.9, duration: 300, easing: expoOut });
+			return fullSize ? fly(node, { delay: 0, y: 100, duration: 350, easing: expoOut, opacity: 1 }) : scale(node, { start: 0.9, duration: 300, easing: expoOut });
 		}
 	};
 
 	const animateBG = (node, args) => {
 		if ($device.mobile) {
-			return scale(node, {delay:300, start:1, opacity:0, duration: 150, easing: quartInOut });
+			return scale(node, { delay: 300, start: 1, opacity: 0, duration: 150, easing: quartInOut });
 		} else {
-			return fade(node, {delay:0, duration: 150, easing: quartInOut });
+			return fade(node, { delay: 0, duration: 150, easing: quartInOut });
 		}
 	};
 
@@ -395,9 +389,7 @@
 
 {#if open}
 	<div {id} class="bbModal {fullSize ? 'full' : ''} kind-{kind}" bind:this={ref} data-count={modals} data-caller={caller || undefined} data-uniq={uniqueID}>
-		{#if (!$device.mobile && fullSize) || !$device.mobile}
-			<div class="OBBG {fullSize ? 'full' : ''} {look == 'crystal' ? 'bg-blur' : ''}" in:animateBG />
-		{/if}
+		<div class="OBBG {fullSize ? 'full' : ''} {look == 'crystal' ? 'bg-blur' : ''}" in:animateBG />
 		{#if allowTopClose && fullSize && $device.desktop}
 			<div class="OBClose c-p" style:top={topMargin ? topMargin + 'px' : undefined} on:click={() => close(true)}>
 				<SvgIcon icon="close.svg" size={21} /><span class="text-center db lh-1 my-2 text-muted t-6">esc</span>

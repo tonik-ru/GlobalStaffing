@@ -72,7 +72,7 @@
 						<Input bind:value={recipient.phone} label="Phone" />
 					</div>
 					<div class="mb-3">
-						<Input bind:value={recipient.ein} label="EIN" />
+						<Input bind:value={recipient.ein} label="Tax ID" />
 					</div>
 				</div>
 				<div class="col-12 col-lg-6">
