@@ -81,7 +81,7 @@
 					<div class="mt-0 b-r shadow-normal msn p-4 mb-4 bg-lightgrey w100">
 						<div class="form-row align-items-center justify-content-center">
 							<div class="col-auto">
-								<label class="form-check-label t-6" for="inlineFormInput">Auto Replenish</label>
+								<Label text="Auto Replenish" />
 							</div>
 							<div class="col-auto">
 								{#if $SettingsInterface.data.customer}
