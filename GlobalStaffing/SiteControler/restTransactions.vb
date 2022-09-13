@@ -694,7 +694,7 @@ Public Class restTransactions
             Throw New gsException("Destination not defined")
         End If
 
-        Dim CoinFrom = ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode & "-" & WalletFrom.Network OrElse (x.Key = "USDC-ETH" AndAlso WalletFrom.Type = eAccountType.Exchange AndAlso WalletFrom.CoinCode.Length > 6)).Value
+        Dim CoinFrom = ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode & "-" & WalletFrom.Network OrElse (x.Key = "USDC-ETH" AndAlso WalletFrom.Type = eAccountType.Exchange)).Value 'wyre account (Exchange) need to extract USDC
         Dim CoinTo As GlobalStaffingCrypto.CryptoCoin
         Dim CoinCurrency As GlobalStaffingCrypto.CryptoCoin
 
@@ -1161,7 +1161,7 @@ Public Class restTransactions
             Throw New gsException("Destination not defined")
         End If
 
-        Dim CoinFrom = ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode & "-" & WalletFrom.Network OrElse (x.Key = "USDC-ETH" AndAlso WalletFrom.Type = eAccountType.Exchange AndAlso WalletFrom.CoinCode.Length > 6)).Value
+        Dim CoinFrom = ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode & "-" & WalletFrom.Network OrElse (x.Key = "USDC-ETH" AndAlso WalletFrom.Type = eAccountType.Exchange)).Value 'wyre account (Exchange) need to extract USDC
         Dim CoinTo As GlobalStaffingCrypto.CryptoCoin
         Dim CoinCurrency As GlobalStaffingCrypto.CryptoCoin
 
