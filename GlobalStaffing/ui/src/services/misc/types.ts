@@ -67,6 +67,23 @@ export const exchangeTypesArray = [
 		'3': 'Exmo / Wallet',
 		'4': 'Bitpay',
 		'5': 'Wallet / Withdraw',
+	},
+	destinationTypes = {
+		None: 0,
+		Wallet: 1,
+		Exchange: 2,
+		BitPay: 4,
+		Withdraw: 5,
+		BitRefill: 6,
+	},
+	profileSegments = {
+		None: 0,
+		Vendor: 1,
+		Income: 2,
+		Bank: 3,
+		Wire: 4,
+		GiftCard: 5,
+		DebitCard: 6,
 	};
 
 export const findById = (id, array) => {
