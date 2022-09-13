@@ -3203,6 +3203,12 @@ Public Class PendingTransactionHandler
                                     pList.Add(New SqlParameter("@fromAmountFiat", Await CoinRates.ConvertAmountAsync(fromWallet.coin.CoinCode, FiatCode, fromAmount).ConfigureAwait(False)))
                                 End If
                             End If
+                            If newConfirmStatus = eTransactionStatus.Step7 AndAlso originalFromAmount <> fromAmount AndAlso pList.FirstOrDefault(Function(x) x.ParameterName = "@fromAmount") Is Nothing Then
+                                pList.Add(New SqlParameter("@fromAmount", fromAmount))
+                                If pList.FirstOrDefault(Function(x) x.ParameterName = "@fromAmountFiat") Is Nothing Then
+                                    pList.Add(New SqlParameter("@fromAmountFiat", Await CoinRates.ConvertAmountAsync(fromWallet.coin.CoinCode, FiatCode, fromAmount).ConfigureAwait(False)))
+                                End If
+                            End If
 
                         End If
 
