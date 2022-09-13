@@ -1,6 +1,7 @@
 {
     "name": "svelte_ionic_capacitor",
     "version": "1.0.0",
+    "type": "module",
     "scripts": {
         "npm run dev:android": "npm run dev:android",
         "#Build: Core": "Thesee scripts build the core application (routing logic, and views)",
