@@ -42,6 +42,7 @@ Namespace BlockchainAccess.Wyre
 
         Private Async Function LoadTransactionsImp() As Task
             Dim pageSize = 20
+            Dim oldTxsCount = 0
 
             Dim offset = 0
             While True
@@ -61,11 +62,11 @@ Namespace BlockchainAccess.Wyre
                         dbTx.Value = tx
                         dbTx.LastAccessDate = DateTime.Now
                     Else 'if nothing changed, do not check other transactions as they are not changed also
-                        loadMore = False
-                        Exit For
+                        oldTxsCount += 1
                     End If
                 Next
 
+                If oldTxsCount > pageSize * 2 Then loadMore = False
                 If Not loadMore Then Exit While
 
                 offset += response.Data.Count
