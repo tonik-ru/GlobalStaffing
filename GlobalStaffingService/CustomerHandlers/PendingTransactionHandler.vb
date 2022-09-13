@@ -1048,7 +1048,7 @@ Public Class PendingTransactionHandler
                                 End If
                             End If
                             If balance > 0 Then
-                                If amount = -100 AndAlso {"eth", "btc", "bbeth", "bbbtc"}.Contains(fromCoin.CoinCode.ToLower) Then
+                                If amount = -100 AndAlso {"eth", "btc"}.Contains(fromCoin.CoinCode.ToLower) Then
                                     Dim maxGasSpeed As String = "fastest"
                                     'TODO: include case when fromcoin is bbbtc or bbeth
                                     Dim pk = Wfrom.PrivateKey
@@ -1067,7 +1067,7 @@ Public Class PendingTransactionHandler
                                         End Try
                                     End If
                                     Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(pk, If(Wto?.address, T.toAddress), rcoin, balance * CDec(Math.Pow(10, rcoin.Decimals)), maxGasSpeed).ConfigureAwait(False))
-                                    If {"btc", "bbbtc"}.Contains(fromCoin.CoinCode.ToLower) Then
+                                    If {"btc"}.Contains(fromCoin.CoinCode.ToLower) Then
                                         balance -= 2 * gas / CDec(Math.Pow(10, fromCoin.Decimals))
                                         gasAmount = gas
                                     Else
