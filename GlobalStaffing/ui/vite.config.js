@@ -111,6 +111,9 @@ export default defineConfig({
 			devOptions: {
 				enabled: false,
 			},
+			workbox: {
+				cleanupOutdatedCaches: true,
+			},
 		}),
 	],
 	root: '',
