@@ -15,6 +15,7 @@
 	import VirtualList from '../elements/VirtualList.svelte';
 	import Device from '../helpers/Device.svelte';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
+import { eTransactionType, profileTypes } from '../../services/misc/types';
 
 	const core = new Transactions();
 
@@ -31,30 +32,6 @@
 			}
 		}, 300);
 	});
-
-	const eTransactionType = {
-		'0': 'Unknown',
-		'1': 'Incoming',
-		'2': 'ServiceFee',
-		'3': 'ServiceTax',
-		'4': 'ExchangeFee',
-		'5': 'Vendor',
-		'6': 'VendorAutoPay',
-		'7': 'Reserved_NonTaxable',
-		'8': 'Refund',
-		'9': 'Transfer',
-		'10': 'ServiceReplenish',
-		'11': 'Consolidation',
-		'12': 'ForwardIncoming',
-	};
-
-	const profileTypes = {
-		'1': 'Wallet / Wallet',
-		'2': 'Exchange / Wallet',
-		'3': 'Exmo / Wallet',
-		'4': 'Bitpay',
-		'5': 'Wallet / Withdraw',
-	};
 
 	const publicTransactionTypeIDs = [5, 6, 7, 9];
 	let isShown = false;

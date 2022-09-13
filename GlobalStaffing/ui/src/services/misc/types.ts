@@ -45,6 +45,28 @@ export const exchangeTypesArray = [
 		SendWyreExternal: 5,
 		Kuna: 6,
 		BinanceJE: 7,
+	},
+	eTransactionType = {
+		'0': 'Unknown',
+		'1': 'Incoming',
+		'2': 'ServiceFee',
+		'3': 'ServiceTax',
+		'4': 'ExchangeFee',
+		'5': 'Vendor',
+		'6': 'VendorAutoPay',
+		'7': 'Reserved_NonTaxable',
+		'8': 'Refund',
+		'9': 'Transfer',
+		'10': 'ServiceReplenish',
+		'11': 'Consolidation',
+		'12': 'ForwardIncoming',
+	},
+	profileTypes = {
+		'1': 'Wallet / Wallet',
+		'2': 'Exchange / Wallet',
+		'3': 'Exmo / Wallet',
+		'4': 'Bitpay',
+		'5': 'Wallet / Withdraw',
 	};
 
 export const findById = (id, array) => {
