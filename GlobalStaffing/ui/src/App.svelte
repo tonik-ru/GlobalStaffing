@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Router } from '@roxi/routify';
-	import routes from '../.routify/routes.default.js'
+	import routes from '../.routify/routes.default.js';
 	import { onMount } from 'svelte';
 	import { get } from 'svelte/store';
 	import { themeID } from './services/utilities/stores';
@@ -12,12 +12,12 @@
 	import Theme from './services/misc/themes';
 	import Storage from './services/utilities/storage';
 	import { accountInformation } from './services/utilities/stores';
-	import { handleInit } from './main-shared'
+	import { handleInit } from './main-shared';
 
-	import './css/bootstrap.css'
-	import './css/webapp.css'
-	import './css/bootstrap_low.css'
-	import './css/webapp_low.css'
+	import './css/bootstrap.css';
+	import './css/webapp.css';
+	import './css/bootstrap_low.css';
+	import './css/webapp_low.css';
 
 	const storage = new Storage();
 	let modalOpen = false;
@@ -25,86 +25,83 @@
 	let appStarted = false;
 	let hostname = window.location.hostname;
 	let themeSettings;
-	let deviceName = "d";
-	let webName = "BBA Technology";
+	let deviceName = 'd';
+	let webName = 'BBA Technology';
 	let tID = 1;
 
-	import { registerSW } from "virtual:pwa-register";
-	
-	onMount(async () => {
+	import { registerSW } from 'virtual:pwa-register';
 
+	onMount(async () => {
 		if ($device.desktop) {
-			await import('./tippy').then((res) => {
-			});
+			await import('./tippy').then((res) => {});
 		} else if ($device.mobile) {
-			deviceName = "m";
+			deviceName = 'm';
 		} else {
-			deviceName = "t";
+			deviceName = 't';
 		}
 
 		await handleInit();
 		tID = $themeID;
 		themeSettings = new Theme(tID);
 		webName = themeSettings.themeName;
-		
+
 		let dark = storage.getCookie('dark');
 		let html = document.getElementsByTagName('html')[0];
 		if (html) {
 			html.setAttribute('data-theme', dark === 'true' ? 'dark' : 'light');
 		}
 
-		if (isProduction && hostname != "localhost" && hostname.indexOf("globaltest") < 0 ) {
-			Sentry.init({
-				dsn: 'https://ac5afaa9a46747ba85ccff6011dba6f0@sentry.wphcube.com/18',
-				integrations: [new Integrations.BrowserTracing()],
-				tracesSampleRate: 1.0,
-			});
-			if (Sentry && $accountInformation && $accountInformation.uid) {
-				Sentry.setTag('uid', $accountInformation.uid);
-				Sentry.setTag('uname', $accountInformation.firstName);
-				Sentry.setTag('cid', $accountInformation.cid);
-				Sentry.setTag('cname', $accountInformation.customerName);
-			}
-		}
+		// if (isProduction && hostname != "localhost" && hostname.indexOf("globaltest") < 0 ) {
+		// 	Sentry.init({
+		// 		dsn: 'https://ac5afaa9a46747ba85ccff6011dba6f0@sentry.wphcube.com/18',
+		// 		integrations: [new Integrations.BrowserTracing()],
+		// 		tracesSampleRate: 1.0,
+		// 	});
+		// 	if (Sentry && $accountInformation && $accountInformation.uid) {
+		// 		Sentry.setTag('uid', $accountInformation.uid);
+		// 		Sentry.setTag('uname', $accountInformation.firstName);
+		// 		Sentry.setTag('cid', $accountInformation.cid);
+		// 		Sentry.setTag('cname', $accountInformation.customerName);
+		// 	}
+		// }
 
-		if (isProduction && "serviceWorker" in navigator) {
+		if (isProduction && 'serviceWorker' in navigator) {
 			registerSW();
 		}
 
-		appStarted= true;
-
+		appStarted = true;
 	});
-
-
 </script>
 
 <svelte:head>
 	<title>{webName}</title>
-	<meta id="viewport" name="viewport"content="height=device-height,width=device-width,initial-scale=1.0,maximum-scale=1.0,minimum-scale=1.0,user-scalable=no"/>
-	<meta name="description" content="Chimpion created the first ever online banking for the crypto community. Allowing you to safely and securely centralize all your crypto and bank accounts in one place.">
+	<meta id="viewport" name="viewport" content="height=device-height,width=device-width,initial-scale=1.0,maximum-scale=1.0,minimum-scale=1.0,user-scalable=no" />
+	<meta
+		name="description"
+		content="Chimpion created the first ever online banking for the crypto community. Allowing you to safely and securely centralize all your crypto and bank accounts in one place." />
 
 	{#if isProduction}
 		<link rel="stylesheet" href="{src}/build/bba-bundle.css" />
-		<meta name="appVersion" content="$$AppVersion$$" >
+		<meta name="appVersion" content="$$AppVersion$$" />
 	{/if}
 	{#if appStarted}
 		<link rel="stylesheet" href="{src}/assets/ContentTheme/{tID}/webapp-theme.css" />
 		<link rel="stylesheet" href="{src}/assets/ContentTheme/{tID}/webapp_low-theme.css" />
 
 		<!-- PWA COLORS AND ICONS -->
-		<link rel="apple-touch-icon" sizes="180x180" href="{src}/assets/ContentTheme/{tID}/favicon/apple-touch-icon.png">
-		<link rel="icon" type="image/png" sizes="32x32" href="{src}/assets/ContentTheme/{tID}/favicon/favicon-32x32.png">
-		<link rel="icon" type="image/png" sizes="16x16" href="{src}/assets/ContentTheme/{tID}/favicon/favicon-16x16.png">
-		<link rel="mask-icon" href="{src}/assets/ContentTheme/{tID}/favicon/safari-pinned-tab.svg" color={themeSettings.maskIconColor}>
-		<meta name="msapplication-TileColor" content={themeSettings.tileColor}>
-		<meta name="theme-color" content={themeSettings.themeColor}>
+		<link rel="apple-touch-icon" sizes="180x180" href="{src}/assets/ContentTheme/{tID}/favicon/apple-touch-icon.png" />
+		<link rel="icon" type="image/png" sizes="32x32" href="{src}/assets/ContentTheme/{tID}/favicon/favicon-32x32.png" />
+		<link rel="icon" type="image/png" sizes="16x16" href="{src}/assets/ContentTheme/{tID}/favicon/favicon-16x16.png" />
+		<link rel="mask-icon" href="{src}/assets/ContentTheme/{tID}/favicon/safari-pinned-tab.svg" color={themeSettings.maskIconColor} />
+		<meta name="msapplication-TileColor" content={themeSettings.tileColor} />
+		<meta name="theme-color" content={themeSettings.themeColor} />
 		<!-- END PWA COLORS AND ICONS -->
-		{/if}
-		<link rel="preconnect" href="https://fonts.googleapis.com">
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-		<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
-		
-		<link rel="manifest" href="{src}/assets/ContentTheme/{tID}/favicon/manifest.json">
+	{/if}
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+	<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+
+	<link rel="manifest" href="{src}/assets/ContentTheme/{tID}/favicon/manifest.json" />
 </svelte:head>
 {#if appStarted}
 	<div id="bba" class="device_{deviceName}">
@@ -114,12 +111,19 @@
 {/if}
 
 <style>
-	.device_m {width:100%; overflow-x: hidden; display:flex; flex-direction: column;}
-	
+	.device_m {
+		width: 100%;
+		overflow-x: hidden;
+		display: flex;
+		flex-direction: column;
+	}
+
 	/* ==========================================================================
 	MOBILE ONLY
 	========================================================================== */
 	@media (max-width: 767px) {
-		:global(body) {overflow-x: hidden;}
+		:global(body) {
+			overflow-x: hidden;
+		}
 	}
 </style>
