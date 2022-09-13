@@ -36,13 +36,13 @@
 
 	const publicTransactionTypeIDs = [5, 6, 7, 9];
 
-	const trasactionIdInputHandeler = (e) => {
-		if (e.target.value !== '') {
-			// console.log(e.target.value, $TransactionsInterface.ui.minTxtDebitDate);
-			$TransactionsInterface.ui.minTxtDebitDate = '01/01/2018';
-			$TransactionsInterface.ui.txtID = $TransactionsInterface.ui.txtID.replace(/\D/g, '');
-		}
-	};
+	// const trasactionIdInputHandeler = (e) => {
+	// 	if (e.target.value !== '') {
+	// 		// console.log(e.target.value, $TransactionsInterface.ui.minTxtDebitDate);
+	// 		$TransactionsInterface.ui.minTxtDebitDate = '01/01/2018';
+	// 		$TransactionsInterface.ui.txtID = $TransactionsInterface.ui.txtID.replace(/\D/g, '');
+	// 	}
+	// };
 </script>
 
 <!-- <Boundary onError={console.error}> -->
@@ -193,7 +193,13 @@
 					</div>
 					<div class="col col-sm-4">
 						<div class="fg mb-3">
-							{#if $TransactionsInterface.ui.txtID == ''}
+							<Daterange
+								label="Date Range"
+								bind:startDate={$TransactionsInterface.ui.minTxtDebitDate}
+								bind:endDate={$TransactionsInterface.ui.maxTxtDebitDate}
+								maxDate={new Date()}
+								preset="last 30 days" />
+							<!-- {#if $TransactionsInterface.ui.txtID == ''}
 								<Daterange
 									label="Date Range"
 									bind:startDate={$TransactionsInterface.ui.minTxtDebitDate}
@@ -201,24 +207,17 @@
 									maxDate={new Date()}
 									preset="last 30 days" />
 							{:else}
-								<Input value={$TransactionsInterface.ui.minTxtDebitDate + ' - ' + $TransactionsInterface.ui.maxTxtDebitDate} label="Date Range" disabled />
-							{/if}
+								<Input value={$TransactionsInterface.ui.minTxtDebitDate + ' - ' + $TransactionsInterface.ui.maxTxtDebitDate} label="Date Range" />
+							{/if} -->
 						</div>
 					</div>
 
 					<div class="col col-sm-4">
 						<div class="fg mb-3">
-							<Input
-								type="text"
-								id="txtID"
-								size="lg"
-								label={_.GetLabel('ID')}
-								autocomplete="off"
-								placeholder={_.GetLabel('pTranID')}
-								bind:value={$TransactionsInterface.ui.txtID}
-								onInput={(e) => {
+							<Input type="text" id="txtID" size="lg" label={_.GetLabel('ID')} autocomplete="off" placeholder={_.GetLabel('pTranID')} bind:value={$TransactionsInterface.ui.txtID} />
+							<!-- onInput={(e) => {
 									trasactionIdInputHandeler(e);
-								}} />
+								}} -->
 						</div>
 					</div>
 				</div>
