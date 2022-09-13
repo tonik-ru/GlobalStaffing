@@ -11,16 +11,16 @@
 	export let PaymentsInterface: any = [];
 	export let payments: any = [];
 
-	onMount(()=> {
-		dispatch("load");
+	onMount(() => {
+		dispatch('load');
 	});
-
 </script>
 
 <div id="wiz_transfer" class="row g-3">
 	{#if !$PaymentsInterface.ui.transactionSuccess}
 		{#if $PaymentsInterface.ui.wizardStep == 1}
 			<div class="col-12">
+				{$PaymentsInterface.transactionInput.fromAccountID}
 				<Dropdown
 					allowInitialRun
 					size="xl"
@@ -34,6 +34,7 @@
 			</div>
 			<div class="col-12">
 				<!-- ADD DEBIT CARD HERE AS WELL // TYPE 6-->
+				{JSON.stringify($PaymentsInterface.transactionInput.toAccountID)}
 				<Dropdown
 					size="xl"
 					search
@@ -44,6 +45,9 @@
 					bind:selectedValue={$PaymentsInterface.transactionInput.toAccountID}
 					on:select={() => payments.wizardAccounts(2)} />
 			</div>
+			<!-- {JSON.stringify($PaymentsInterface.objects.fromAccounts)} -->
+
+			{JSON.stringify($PaymentsInterface.objects.transactionSettings.toAccount)}
 		{:else if $PaymentsInterface.ui.wizardStep == 2}
 			<AmountScreen {PaymentsInterface} {payments} />
 		{:else if $PaymentsInterface.ui.wizardStep == 3 && $PaymentsInterface.objects.transactionSettings.transferEstimate && $PaymentsInterface.objects.transactionSettings.fromAccount && $PaymentsInterface.objects.transactionSettings.toAccount}
@@ -76,7 +80,7 @@
 					kind="default"
 					className="round btn-w2"
 					size="sm"
-					onClick={() => $goto(`/activity`, {id:$PaymentsInterface.objects.transactionConfirmationData.sourcewallet})} />
+					onClick={() => $goto(`/activity`, { id: $PaymentsInterface.objects.transactionConfirmationData.sourcewallet })} />
 				{#if $PaymentsInterface.objects.transactionConfirmationData.blockchain}
 					<Button
 						text="Blockhain Activity"

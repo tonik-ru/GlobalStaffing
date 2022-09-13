@@ -910,17 +910,18 @@ export class Payments {
 		const _PaymentsInterface = get(PaymentsInterface);
 		let _accounts = get(accountsIncludingSub);
 
-		if (!_accounts || _accounts.length == 0) {
+		if (!_accounts || !_accounts.length) {
 			_accounts = await getAccounts();
 		}
 		let pAccounts = [];
 
-		if (source === 2) {
-			_PaymentsInterface.objects.fromAccounts = [];
-			_PaymentsInterface.objects.transactionSettings.fromAccount = undefined;
-		}
+		_PaymentsInterface.objects.fromAccounts = [];
 		_PaymentsInterface.objects.toAccounts = [];
-		_PaymentsInterface.objects.transactionSettings.toAccount = undefined;
+
+		// if (source === 2) {
+		// 	_PaymentsInterface.objects.transactionSettings.fromAccount = undefined;
+		// // }
+		// _PaymentsInterface.objects.transactionSettings.toAccount = undefined;
 
 		for (let a of _accounts) {
 			let isPush = false;
@@ -932,7 +933,7 @@ export class Payments {
 				isPush = true;
 			}
 			if (!isPush) continue;
-			if (source !== 1 && a.balanceFiat > 1 && a.type !== 6) {
+			if (a.balanceFiat > 1 && a.type !== 6) {
 				// type 6 = debit card for fund card functionality
 				_PaymentsInterface.objects.fromAccounts.push(a);
 			}
@@ -962,7 +963,11 @@ export class Payments {
 			}
 		}
 		// clear to wallet if from is the same
-		if (_PaymentsInterface.transactionInput.toAccountID && _PaymentsInterface.transactionInput.toAccountID == _PaymentsInterface.transactionInput.fromAccountID) {
+		if (
+			(_PaymentsInterface.transactionInput.fromAccountID || _PaymentsInterface.transactionInput.toAccountID) &&
+			_PaymentsInterface.transactionInput.toAccountID == _PaymentsInterface.transactionInput.fromAccountID
+		) {
+			_PaymentsInterface.objects.transactionSettings.toAccount = undefined;
 			_PaymentsInterface.transactionInput.toAccountID = undefined;
 		}
 
@@ -973,8 +978,8 @@ export class Payments {
 			{ object: 'objects', key: 'accounts', value: _PaymentsInterface.objects.accounts },
 			{ object: 'objects.fromAccounts', value: _PaymentsInterface.objects.fromAccounts },
 			{ object: 'objects.toAccounts', value: _PaymentsInterface.objects.toAccounts },
-			source !== undefined ? { object: 'objects.transactionSettings.fromAccount', value: _PaymentsInterface.objects.transactionSettings.fromAccount } : null,
-			source !== undefined ? { object: 'transactionInput', value: _PaymentsInterface.transactionInput } : null,
+			source != undefined ? { object: 'objects.transactionSettings.fromAccount', value: _PaymentsInterface.objects.transactionSettings.fromAccount } : null,
+			source != undefined ? { object: 'transactionInput', value: _PaymentsInterface.transactionInput } : null,
 		];
 		multiUpdateStore.update();
 		return pAccounts;

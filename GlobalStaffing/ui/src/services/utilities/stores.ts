@@ -25,17 +25,17 @@ export const accountInformation = derived(sessionSettings, ($sessionSettings) =>
 		captchaNeeded: $sessionSettings.captchaNeeded,
 		publicInvoice: $sessionSettings.publicInvoice,
 		pendingInvoices: $sessionSettings.pendingInvoices,
-        accountingToken: $sessionSettings.accountingToken,
-        reserveID: $sessionSettings.reserveID
+		accountingToken: $sessionSettings.accountingToken,
+		reserveID: $sessionSettings.reserveID,
 	};
 	return newObj;
 });
 export const escrow = writable(0);
 export const approvals = derived(sessionSettings, ($sessionSettings) => $sessionSettings.approvals);
-export const notifications = derived(sessionSettings, ($sessionSettings) => $sessionSettings.notifications);		
+export const notifications = derived(sessionSettings, ($sessionSettings) => $sessionSettings.notifications);
 export const tokenDate = derived(sessionSettings, ($sessionSettings) => $sessionSettings.tokenDt);
 
-export const themeID = derived(sessionSettings, ($sessionSettings) => $sessionSettings && $sessionSettings.theme || undefined);
+export const themeID = derived(sessionSettings, ($sessionSettings) => ($sessionSettings && $sessionSettings.theme) || undefined);
 // 1 BBA, 2 GS, 4 CHIMPION, 5 WATTUM
 
 export const dictVersion = derived(sessionSettings, ($sessionSettings) => $sessionSettings.dictDt);
@@ -53,7 +53,7 @@ export const accountLocale = derived(sessionSettings, ($sessionSettings) => {
 	return newObj;
 });
 
-export const menus:any = writable({});
+export const menus: any = writable({});
 
 export const gasInfo = derived(sessionSettings, ($sessionSettings) => {
 	if ($sessionSettings == undefined) {
@@ -81,21 +81,20 @@ export const publicTokens = derived(sessionSettings, ($sessionSettings) => {
 	}
 });
 export const publicTokensConsolidated = derived(publicTokens, ($publicTokens) => {
-    if ($publicTokens == undefined) {
+	if ($publicTokens == undefined) {
 		return undefined;
-    }
-    let mergedPT = [];
-    let addedCoinCode = [];
-    if ($publicTokens && $publicTokens.length) {
-        for (let pt of $publicTokens) {
-            if (addedCoinCode.includes(pt.coinCode)) continue;
-            mergedPT.push(pt);
-            addedCoinCode.push(pt.coinCode)
-        }
-    }
-    return mergedPT;
+	}
+	let mergedPT = [];
+	let addedCoinCode = [];
+	if ($publicTokens && $publicTokens.length) {
+		for (let pt of $publicTokens) {
+			if (addedCoinCode.includes(pt.coinCode)) continue;
+			mergedPT.push(pt);
+			addedCoinCode.push(pt.coinCode);
+		}
+	}
+	return mergedPT;
 });
-
 
 export const allTokens = derived(sessionSettings, ($sessionSettings) => {
 	if ($sessionSettings == undefined) {

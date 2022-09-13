@@ -232,6 +232,7 @@
 	};
 
 	$: {
+		console.log('dd-init');
 		if (
 			(items && items.length == 0 && accounts && accounts.length > 0) ||
 			(items && items.length > 0 && accounts && accounts.length > 0 && (items.length != accounts.length || !arraysEqual(accounts, items)))
@@ -248,7 +249,9 @@
 			if (selectedValueArray && selectedValueArray.length && selectedValue !== selectedValueArray[0]) {
 				selectedValue = selectedValueArray[0];
 			} else if (selectedValueArray && !selectedValueArray.length && prevValueArray && prevValueArray.length) {
+				console.log('dd-254');
 				selectedValue = undefined;
+				currentValue = undefined;
 			}
 		}
 
@@ -261,14 +264,20 @@
 
 		// prevents infinite loop when data object reloaded and binded selectedValue could go into loop, debug later example function reloadRecipients
 		if (currentValue != undefined && selectedValue == undefined && !selectedItem) {
+			console.log('dd-270');
 			selectedValue = currentValue;
 		}
 
 		/* RESET Dropdown if prevItems exists and not match new items - means dropdown data was changed */
 		/* test cases: tranfer source/destination accounts switching */
 		if (forceDefault.length == 0 && prevItems && prevItems.length > 0 && items && items.length > 0 && (prevItems.length != items.length || !arraysEqual(prevItems, items))) {
+			let findValueInItems = items.filter((i) => i[itemValueKey] === selectedValue);
+			if (!findValueInItems.length) {
+				selectedValue = undefined;
+				currentValue = undefined;
+				console.log('dd-280');
+			}
 			process = true;
-			selectedValue = undefined;
 		}
 
 		// sometimes API brings object instead of array (dictionary). Convert to array in this case otherwise html render will fail
@@ -375,6 +384,7 @@
 			// }
 			// IF NOT PLACEHOLDER SELECT FIRST ITEM IF SELECTION IS NULL
 			if (preselectItem !== false && (selectedValue == undefined || selectedValue === '') && placeholder == '' && items.length > 0) {
+				debugger;
 				selectedValue = preselectItem !== false && preselectItem > 0 && items[preselectItem] ? items[preselectItem][itemValueKey] : items[0][itemValueKey];
 			}
 
