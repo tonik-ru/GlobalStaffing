@@ -659,6 +659,7 @@ Public Class restTransactions
         Dim WalletTo As Account = Nothing
         Dim Profile As DestinationProfile = Nothing
         Dim allReceivingFee As Boolean
+        Dim type As GlobalStaffing.eTransactionType
 
         If req.fromAccountID > 0 Then
             WalletFrom = ActiveCustomer.Accounts.FindAccount(req.fromAccountID)
@@ -679,10 +680,16 @@ Public Class restTransactions
                 Profile = restProfiles.GetProfileDebitCart(WalletTo)
                 req.toProfileID = Profile.ID
                 output.profile = Profile
+
+                type = eTransactionType.Vendor
+            Else
+                type = eTransactionType.Transfer
             End If
         ElseIf req.toProfileID > 0 Then
             Profile = New DestinationProfile(SessionBasket.Profiles.Select("id = " & req.toProfileID)(0))
             output.profile = Profile
+
+            type = eTransactionType.Vendor
         Else
             Throw New gsException("Destination not defined")
         End If
@@ -934,11 +941,7 @@ Public Class restTransactions
             params = New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", 0))
             params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
-            If req.toAccountID > 0 Then
-                params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Transfer))
-            Else
-                params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Vendor)) 'vendor
-            End If
+            params.Add(New SqlParameter("@type", type)) 'vendor
             If scheduleID > 0 Then params.Add(New SqlParameter("@scheduleID", scheduleID))
             params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
             params.Add(New SqlParameter("@fromWallet", If(WalletFrom.Type = eAccountType.Exchange, "accID: " & WalletFrom.ID, WalletFrom.Address)))

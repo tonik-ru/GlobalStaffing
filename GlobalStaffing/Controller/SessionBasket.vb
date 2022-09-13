@@ -4729,8 +4729,9 @@ Public Class SessionBasket
         Dim usedCode As String = CType(cache.Retrieve("twoFAcode-" & User.ID, False), Integer)
 
         If String.Compare(usedCode, code, True) = 0 Then
-            errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "tokenWait")})
-            Return errors
+            Throw New gsException("Submitted Code was already used")
+            'errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "tokenWait")})
+            'Return errors
         End If
 
         Dim authenticator As New Google.Authenticator.TwoFactorAuthenticator

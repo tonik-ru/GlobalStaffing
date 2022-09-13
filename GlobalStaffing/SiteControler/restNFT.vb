@@ -461,7 +461,7 @@ Public Class restNFT
             Else
                 output.depositAddress = dsNFT.Tables("nft")(0)("bankID").ToString
                 output.nftID = dsNFT.Tables("nft")(0)("id")
-                depositAppId = dsNFT.Tables("nft")(0)("depostAppID")
+                depositAppId = dsNFT.Tables("nft")(0)("depositAppID")
             End If
 
 
