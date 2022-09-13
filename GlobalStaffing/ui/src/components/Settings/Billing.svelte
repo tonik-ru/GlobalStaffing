@@ -41,7 +41,7 @@
 		if (df && de) {
 			let date = df + '-' + de;
 			// let url = window.location.href + "?date=" + date;
-			let url = LOCATION_ORIGIN + '/Billing?date=' + date;
+			let url = LOCATION_ORIGIN + '/v0/Billing?date=' + encodeURIComponent(date);
 			window.open(url, '_blank');
 		}
 	};
@@ -262,10 +262,8 @@
 
 	{#if $SettingsInterface.modal.open && $SettingsInterface.modal.name == 'download'}
 		<ModalHandler title="Download Your Transaction History" type="Modal" on:submit={downloadHistory} bind:open={$SettingsInterface.modal.open} actionText="Download">
-			<Label text="From Date:" className="mx-auto w-50 fs-6" />
-			<Input type="date" className="mx-auto w-50 mb-4" bind:value={df} />
-			<Label text="To Date:" className="mx-auto w-50 fs-6" />
-			<Input type="date" className="mx-auto w-50" min={df && df} bind:value={de} />
+			<Input label="From Date" type="date" className="mx-auto w-50 mb-4" bind:value={df} />
+			<Input label="To Date" type="date" className="mx-auto w-50" min={df && df} bind:value={de} />
 		</ModalHandler>
 	{/if}
 
