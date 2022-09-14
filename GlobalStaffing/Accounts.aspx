@@ -300,7 +300,7 @@
 
         async function initPlaid(replaceID) {
             const fetchLinkToken = async () => {
-                const response = await fetch('/api/PlaidToken/CreateLinkToken', { method: 'POST' });
+                const response = await fetch('api/PlaidToken/CreateLinkToken', { method: 'POST' });
                 const responseJSON = await response.json();
                 return responseJSON.link_token;
             };
@@ -396,7 +396,7 @@
                 if (document.getElementById("bankAddName"))
                      bankName = document.getElementById("bankAddName").value;
 
-                $.post(window.location.protocol + "//" + window.location.host + '/api/PlaidToken/RetrieveToken', {
+                $.post('api/PlaidToken/RetrieveToken', {
                     public_token: token,
                     institution_id: popItPassObject["institution"].institution_id,
                     institution_name: popItPassObject["institution"].name,

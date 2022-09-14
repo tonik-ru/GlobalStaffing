@@ -6,8 +6,8 @@
 	let isMounted = false;
 	onMount(() => {
 		isMounted = true;
-		console.log($params);
 	});
+	$: console.log($params);
 	$: hh = $headerH;
 	$: url = $params.any ? $params.any.replace('v0', '') + ($params.date ? '?date=' + $params.date : '') : '';
 	// path needs to be set to /v0/ and NOT /v1/ because v1 will be rewritten by ASP.NET for its purposes. To stay in svelte it has to be v0
