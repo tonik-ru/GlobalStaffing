@@ -398,6 +398,7 @@ Public Class ReservePoolMgr
     Public Shared Async Function GetReserveV2(customerID As Integer, poolId As Integer, coinCode As String, network As String, amount As Decimal, minAmount As Decimal, lockAmount As Boolean, parentTransactionID As Integer, destinationProfileID As Integer, Optional forceConsolidation As Boolean = False) As Task(Of List(Of ReserveAmount))
         Dim collectedAmount As Decimal = 0
         If poolId = 2 Then Return New List(Of ReserveAmount)
+        Dim coin = Await CryptoCoinService.Instance.ResolveCoinAsync(coinCode, network).ConfigureAwait(False)
 
         Dim cache = CacheFactory.GetCache(CacheName)
         Using cache.UseLock($"lockReserve-{poolId}", 10, 1000)
@@ -446,6 +447,10 @@ Public Class ReservePoolMgr
                 'Dim token = Await tokenService.ResolveEtherTokenAsync(coinCode, network)
                 RemoveReserveConversionTask(parentTransactionID)
 
+                If coin.isTronBlockchain() Then
+                    Dim idsStr = String.Join(",", res.Select(Function(x) x.Transaction.id))
+                    _log?.Info("ReservePoolMgr.GetReserveV2", $"Reserve issued. Wallet: {w}, Amount: {amount}, RTIds: {idsStr}")
+                End If
                 Return res
             End If
         End Using
