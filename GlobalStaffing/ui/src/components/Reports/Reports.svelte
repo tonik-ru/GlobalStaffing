@@ -22,7 +22,9 @@
 		vlBind[1].refreshVirtualList();
 	};
 
-	onDestroy(() => {});
+	onDestroy(() => {
+		core.clearStore();
+	});
 
 </script>
 

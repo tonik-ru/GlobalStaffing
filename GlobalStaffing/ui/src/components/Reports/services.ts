@@ -145,6 +145,11 @@ export class Reports {
         }
     }
 
-
+    clearStore = async () => {
+        const _ReportsMethods = clone(ReportsMethods);
+        updateStore.store = ReportsInterface;
+           updateStore.value = _ReportsMethods;
+        updateStore.update();
+    }
    
 }
