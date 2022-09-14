@@ -37,6 +37,7 @@
 		$SettingsInterface.states.inlineEditUser = null;
 		await userSettings.getUsers();
 	};
+
 </script>
 
 <div class="bg-white pb20 shadow-ticket msn">
@@ -223,8 +224,11 @@
 						<div class="g-c">{user.lastName}</div>
 						<div class="g-c">{FormatString.Date(user.createDate)}</div>
 						<div class="g-c">
-							<!-- <Input componentClass="form-control-sm" type="text" readonly value="{location.origin}/login?invite={user.inviteData}" /> -->
-							<a href="{location.origin}/login?invite={user.inviteData}" target="_blank">{user.inviteData}</a><Button clipboard={location.origin+"/login?invite="+user.inviteData} size="sm" icon="clipboard" kind="default" className="ml-2"></Button>
+							<div class="d-flex">
+								<Input componentClass="form-control-sm" type="text" readonly value="{location.origin}/login?invite={user.inviteData}" />
+								<Button clipboard={location.origin+"/login?invite="+user.inviteData} size="sm" icon="clipboard" kind="default" className="ml-1 form-control-sm"></Button>
+
+							</div>
 							
 						</div>
 
@@ -354,7 +358,7 @@
 	{/if}
 </div>
 <style>
-	:global(.ml-2){
-		margin-left: 0.55rem !important;
+	:global(.ml-1){
+		margin-left: 0.25rem !important;
 	}
 </style>

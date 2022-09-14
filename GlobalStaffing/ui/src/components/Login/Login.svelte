@@ -13,6 +13,7 @@
 	import { circOut } from 'svelte/easing';
 	import { ModalCreate } from '../modals/modalHandler';
 	import {goto,url} from '@roxi/routify'
+import A from '../../../.routify/components/[...404].svelte';
 
 	export let state:any = {}
 
@@ -24,7 +25,7 @@
 
 	/* REGISTER AND KYC CONDITIONS PASS */
 	// let getURL = '';
-
+	let pinprocess = false;
 	let isMounted = false;
 	onMount(async () => {
 		// if (window) getURL = window.location.search;
@@ -103,6 +104,15 @@
 				$goto("/login");
 			}
 		}
+	}
+
+	const companyPin = async (a, b, c) => {
+		pinprocess = true;
+		await core.companyPin(a, b, c);
+		setTimeout(() => {
+			pinprocess = false;
+		}, 500)
+		
 	}
 
 </script>
@@ -322,12 +332,13 @@
 										<li>
 											<div class="br mb-2 p-r company_btn msn" on:click|preventDefault={() => core.selectCustomer(company['id'])}>
 												<div class="w100 db company_btn_i d-flex flex-column justify-content-center align-items-center">
-													<Link
-														icon="pin-unset"
-														className="text-muted p-a l0 l-l c_pin pin-unset active d-flex justify-content-center align-items-center"
-														iconSize="xs"
-														onClick={() => core.companyPin(false, i, company['id'])} />
-													<span class="tag db t-6 fs80 text-muted w100">{company['tag']}</span>
+														<Link
+															icon="pin-unset"
+															className="text-muted p-a l0 l-l c_pin pin-unset active d-flex justify-content-center align-items-center"
+															iconSize="xs"
+															onClick={() => !pinprocess ? companyPin(false, i, company['id']) : void(0) } />
+													
+													<span class="tag db t-6 fs80 text-muted w100">{company['tag'] ? company['tag'] : ''}</span>
 													<span class="name db t-6 w100 text-muted">{company['name']}</span>
 												</div>
 											</div>
@@ -346,7 +357,7 @@
 										<li>
 											<div class="br mb-2 p-r company_btn" on:click|preventDefault={() => core.selectCustomer(company['id'])}>
 												<div class="w100 db company_btn_i d-flex flex-column justify-content-center align-items-center">
-													<Link icon="pin-set" className="text-muted p-a l0 l-l c_pin" iconSize="sm" onClick={() => core.companyPin(true, i, company['id'])} />
+													<Link icon="pin-set" className="text-muted p-a l0 l-l c_pin" iconSize="sm" onClick={() => !pinprocess ? companyPin(true, i, company['id']) : void(0)} />
 													<span class="tag db t-6 fs80 text-muted w100">{company['tag']}</span>
 													<span class="name db t-6 w100 text-muted">{company['name']}</span>
 												</div>
