@@ -1327,7 +1327,7 @@ export class Payments {
 		let _Accounts = new Accounts();
 		let apps = await _Accounts.getApps();
 		if (!apps) return undefined;
-		let bankWithdrawalApps = apps.filter((i) => i.exchangeID == 3 && i.withdrawAvailable);
+		let bankWithdrawalApps = apps.filter((i) => i.withdrawAvailable); // i.exchangeID == 3 && check why it was limited to exchangeID == 3 (SendWyre)
 		multiUpdateStore.store = PaymentsInterface;
 		multiUpdateStore.set = [
 			{ object: 'objects.apps', value: apps },
@@ -1919,6 +1919,7 @@ export class Payments {
 			}
 		} else if (_NewProfile.type == 55) {
 			let apps = await this.wizardGetApps(); // also saves objects.withdrawalApps
+			debugger;
 			if (!apps || !apps.bankWithdrawalApps || (apps.bankWithdrawalApps && !apps.bankWithdrawalApps.length)) {
 				modal.modalType = 'error';
 				modal.modalOpen = true;
