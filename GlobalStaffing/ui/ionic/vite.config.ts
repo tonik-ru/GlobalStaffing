@@ -10,14 +10,14 @@ import sveltePreprocess from 'svelte-preprocess';
 const production = process.env.NODE_ENV === 'production';
 
 export default defineConfig({
-  clearScreen: false,
-  optimizeDeps: { exclude: ["@roxi/routify", "@urql/svelte"] },
-  esbuild: {
+  	clearScreen: false,
+  	optimizeDeps: { exclude: ["@roxi/routify", "@urql/svelte"] },
+  	esbuild: {
 		drop: production ? ['console', 'debugger'] : [],
 	},
-  root: '',
+  	root: '',
 	publicDir: 'public/assets',
-  build: {
+  	build: {
 		minify: false,
 		outDir: 'public/build',
 		assetsDir: 'assets',
@@ -43,13 +43,13 @@ export default defineConfig({
 			fileName: 'main',
 		},
 	},
-  define: {
-    'process.env.DEVICE': JSON.stringify('mobile'),
-    'process.env.PRODUCTION': production
-  },
-  plugins: [
-    viteCommonjs(),
-    routify({
+  	define: {
+    	'process.env.DEVICE': JSON.stringify('mobile'),
+    	'process.env.PRODUCTION': production
+  	},
+  	plugins: [
+    	viteCommonjs(),
+    	routify({
 			clearRoutifyDir: !production,
 			routesDir: 'src/pages',
 			watch: !production,
@@ -61,7 +61,7 @@ export default defineConfig({
 				},
 			],
 		}),
-    svelte({
+    	svelte({
 			extensions: ['.md', '.svelte'],
 			preprocess: [
 				sveltePreprocess({
@@ -90,5 +90,5 @@ export default defineConfig({
 			],
 			disableDependencyReinclusion: ['@roxi/routify'],
 		}),
-  ],
+  	],
 })
