@@ -384,7 +384,6 @@
 			// }
 			// IF NOT PLACEHOLDER SELECT FIRST ITEM IF SELECTION IS NULL
 			if (preselectItem !== false && (selectedValue == undefined || selectedValue === '') && placeholder == '' && items.length > 0) {
-				debugger;
 				selectedValue = preselectItem !== false && preselectItem > 0 && items[preselectItem] ? items[preselectItem][itemValueKey] : items[0][itemValueKey];
 			}
 
