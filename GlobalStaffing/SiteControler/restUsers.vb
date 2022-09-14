@@ -1518,7 +1518,7 @@ Public Class restUsers
             If visitorAttemps >= 7 OrElse V.BlockLevel = 2 OrElse V.NewBlockLevel = 2 Then
                 blockMessage = LabelMgr.GetText(LabelMgr.eType.Err, "loginHold")
                 If V.BlockLevel <> 2 Then
-                    blockReason = "password 7 attemps"
+                    blockReason = "password 7 attempts"
                     blockLevel = 2
                     smsMessage = visitorAttemps & " invalid login attempts detected"
                 End If
@@ -1531,7 +1531,7 @@ Public Class restUsers
                         blockMessage = LabelMgr.GetText(LabelMgr.eType.Err, "loginHold")
                     Else
                         blockMessage = LabelMgr.GetText(LabelMgr.eType.Err, "loginHold2")
-                        blockReason = "password 5 attemps"
+                        blockReason = "password 5 attempts"
                         blockLevel = 1
                         smsMessage = visitorAttemps & " invalid login attempts detected"
                     End If
@@ -1549,7 +1549,7 @@ Public Class restUsers
                     blockMessage = LabelMgr.GetText(LabelMgr.eType.Err, "loginHold")
                 Else
                     blockMessage = LabelMgr.GetText(LabelMgr.eType.Err, "loginHold2")
-                    blockReason = "2fa 3 attemps"
+                    blockReason = "2fa 3 attempts"
                     blockLevel = 1
                     smsMessage = visitorAttemps & " invalid authentication attempts detected"
                 End If
