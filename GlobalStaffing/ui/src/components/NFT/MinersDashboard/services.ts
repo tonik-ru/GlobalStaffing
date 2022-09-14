@@ -8,7 +8,6 @@ import { getAccounts } from '../../Dashboard/services';
 import Papa from 'papaparse';
 
 import { ModalCreate } from '../../modals/modalHandler';
-import { resolve } from '@sentry/utils';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();

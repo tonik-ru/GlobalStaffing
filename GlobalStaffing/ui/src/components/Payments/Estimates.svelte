@@ -1,11 +1,15 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
 	import { SvgIcon, Modal, ToggleButton, Input, Dropdown, SectionReveal, Steps, Step, Tip, Button, ToggleSwitch, Label, Toggle } from '../../services/elements';
+	import { destinationTypes, profileSegments } from '../../services/misc/types';
 	import { FormatString } from '../../services/utilities/format';
-	import { isSafe } from '../../services/utilities/general';
 
 	export let PaymentsInterface: any = [];
 	export const payments: any = [];
+
+	$: isBankWithdraw =
+		$PaymentsInterface.profile.data?.type == destinationTypes.Withdraw ||
+		($PaymentsInterface.profile.data?.type == destinationTypes.Exchange && $PaymentsInterface.profile.data?.segment == profileSegments.Bank);
 
 	onMount(async () => {});
 
@@ -15,6 +19,7 @@
 {#if $PaymentsInterface.objects.transactionSettings?.transferEstimate}
 	<div class="wiz_transfer_estimate_ft p0 mx-auto">
 		<div class="d-flex flex-column gap-2 p-4">
+			<!-- SENDING -->
 			<span class="lh-1 fs90 t-6">Sending</span>
 			<div class="d-flex flex-row gap-2 align-items-center">
 				<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom?.coinCode} />
@@ -38,6 +43,7 @@
 		</div>
 		<hr class="p0 m0" />
 		<div class="d-flex flex-column gap-2 p-4">
+			<!-- RECEIVING -->
 			<span class="lh-1 fs90 t-6">Receiving</span>
 			<div class="d-flex flex-row gap-2 align-items-center">
 				{#if $PaymentsInterface.ui.wizardType == 0}
@@ -59,7 +65,7 @@
 						</span>
 					</div>
 				{:else if $PaymentsInterface.ui.wizardType == 1}
-					{#if $PaymentsInterface.profile.data.type == 5}
+					{#if isBankWithdraw}
 						<div class="acc_i_c br-100 d-flex align-items-center justify-content-center flex-shrink-0 text-white" style="width:35px; height:35px;">
 							<SvgIcon icon="bank" size={16} />
 						</div>
@@ -72,7 +78,7 @@
 						{:else}
 							<span class="fs110 lh-1 mb-1 wb-all">{$PaymentsInterface.profile.data.name}</span>
 						{/if}
-						{#if $PaymentsInterface.profile.data.type == 5}
+						{#if isBankWithdraw}
 							<span class="db fs85 lh-1 nowrap">
 								{$PaymentsInterface.recipient.data.recipients[0].bankAccountNum} |
 								{$PaymentsInterface.recipient.data.recipients[0].bankFirstName}
@@ -106,23 +112,7 @@
 	</div>
 	<div class="wfc minW60 mminW80 mx-auto mt-4">
 		<table class="wiz_t_estimate_tbl w100">
-			<!-- <tr>
-				<td>Asset:</td>
-				<td class="text-end">
-					{#if $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom.coinCode === $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo.coinCode}
-						<SvgIcon className="ms-auto" size={18} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo.coinCode} />
-					{:else}
-						<SvgIcon className="ms-auto" size={18} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinCurrency.coinCode} />
-					{/if}
-				</td>
-			</tr>
-			<tr>
-				<td>Network:</td>
-				<td class="text-end">
-					{$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinCurrency.network}
-				</td>
-			</tr> -->
-			{#if isSafe(() => $PaymentsInterface.profile.data.type) && $PaymentsInterface.profile.data.type == 5}
+			{#if isBankWithdraw}
 				<tr>
 					<td>Wire Note:</td>
 					<td class="text-end">

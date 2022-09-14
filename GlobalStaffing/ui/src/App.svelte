@@ -5,8 +5,8 @@
 	import { get } from 'svelte/store';
 	import { themeID } from './services/utilities/stores';
 	import 'external-svg-loader';
-	import * as Sentry from '@sentry/browser';
-	import { Integrations } from '@sentry/tracing';
+	// import * as Sentry from '@sentry/browser';
+	// import { Integrations } from '@sentry/tracing';
 	import { ModalHandler } from './services/elements';
 	import { isProduction, src, device } from './services/utilities/general';
 	import Theme from './services/misc/themes';

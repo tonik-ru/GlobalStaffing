@@ -96,6 +96,7 @@ export default defineConfig({
 		viteStaticCopy({
 			targets: [
 				{
+					preserveTimestamps: true,
 					src: 'assets',
 					dest: '../',
 				},
