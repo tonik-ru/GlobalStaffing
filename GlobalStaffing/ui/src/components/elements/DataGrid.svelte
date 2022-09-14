@@ -837,7 +837,7 @@
 
 	:global(.isTable .g-r .g-c) {
 		border-bottom: 1px solid var(--border-color-light);
-		vertical-align: top;
+		vertical-align: middle;
 	}
 	:global(.isTable .g-h .g-c) {
 		padding: 0 9px;
