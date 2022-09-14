@@ -411,6 +411,10 @@
     <Content Include="src\components\NFT\MinersDashboard\Workers.svelte" />
     <Content Include="src\components\Payments\AmountScreen.svelte" />
     <Content Include="src\components\Payments\BankInformation.svelte" />
+    <Content Include="src\components\Payments\Components\ExchangeConfig.svelte" />
+    <Content Include="src\components\Payments\Components\WalletConfig.svelte" />
+    <Content Include="src\components\Payments\Components\WireConfig.svelte" />
+    <Content Include="src\components\Payments\Components\WithdrawConfig.svelte" />
     <Content Include="src\components\Payments\Estimates.svelte" />
     <Content Include="src\components\Payments\Pay.svelte" />
     <Content Include="src\components\Payments\RecipientInformation.svelte" />
@@ -676,6 +680,7 @@
     <Folder Include="src\components\NFT\" />
     <Folder Include="src\components\NFT\MinersDashboard\" />
     <Folder Include="src\components\Payments" />
+    <Folder Include="src\components\Payments\Components\" />
     <Folder Include="src\components\Reports\" />
     <Folder Include="src\components\Settings" />
     <Folder Include="src\components\Settings\AddressBook\" />
