@@ -6,7 +6,9 @@
 	import { getCountries, getStates } from '../../services/misc/getCountriesStates';
 	import { Customers, AddressBookInterface } from './services';
 	import { publicTokens, accountInformation, publicTokensConsolidated, menus } from '../../services/utilities/stores';
-
+	
+	import {Accounts} from '../Accounts/services';
+	
 	export let open = false;
 	export let title = 'New Customer';
 	export let text = '';
@@ -19,6 +21,7 @@
 	let fullRecipient;
 	let categories;
 	let coreRecipient = new Customers();
+	let coreAccounts = new Accounts();
 	let id = data ? data : -1;
 
 	let addressPattern = '';
@@ -50,7 +53,7 @@
 
 	const getPattern = async (e) => {
 		if (e == '') return;
-		let resp = await coreRecipient.availableNetwors(e);
+		let resp = await coreAccounts.availableNetworks(e);
 		addressPattern = resp[0].regex;
 	};
 
@@ -129,10 +132,17 @@
 								required
 								pattern={addressPattern}
 								placeholder="Wallet"
-								className="col-8" />
+								className="col-8"
+
+								actionIcon={$AddressBookInterface.objects.income.incomingWallet !== '' && $AddressBookInterface.objects.income.id !== -1 ? "eye" : null}
+								actionIconTip="View"
+								actionIconFunction={() => { $AddressBookInterface.objects.income.incomingWallet !== '' && $AddressBookInterface.objects.income.id !== -1 ? openBlank($AddressBookInterface.objects.income.incomingWallet) : void(0)}} 
+								
+								
+								/>
 						</div>
 						{#if $AddressBookInterface.objects.income.incomingWallet !== '' && $AddressBookInterface.objects.income.id !== -1}
-							<div class="px-1">
+							<!-- <div class="px-1">
 								<Button
 									onClick={() => {
 										openBlank($AddressBookInterface.objects.income.incomingWallet);
@@ -141,8 +151,8 @@
 									size="lg"
 									iconSize="s"
 									kind="default" />
-							</div>
-							<div class="px-1">
+							</div> -->
+							<div class="px-1 pr0">
 								<Button icon="clipboard" size="lg" iconSize="s" clipboard={$AddressBookInterface.objects.income.incomingWallet} kind="default" />
 							</div>
 						{/if}

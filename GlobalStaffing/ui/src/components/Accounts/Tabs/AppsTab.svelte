@@ -35,12 +35,12 @@
 	};
 
 	const handleClose = async (e = true) => {
+		modalOpen = false;
+		modalInfo = false;
 		if (e == true) {
 			await core.close();
 			await core.getApps();
 		}
-		modalOpen = false;
-		modalInfo = false;
 		success = undefined;
 		data = undefined;
 		deleteProccess = false;
@@ -77,9 +77,9 @@
 </script>
 
 {#if $AccountsInterface.objects.apps.length > 0 && $AccountsInterface.states.isLoadApps}
-	<div class="container page_main mb-5">
+	<div class="container page_main mb-3">
 		<div class="mb-4 dt w100">
-			<DataGrid search sortable mobileFlex={false} mobileColumnsIndex="0,6">
+			<DataGrid search sortable mobileFlex={false} mobileColumnsIndex="0,6"  className="mb-0">
 				<div class="g-h">
 					<div class="g-c">Name</div>
 					<div class="g-c">Type</div>

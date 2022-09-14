@@ -153,18 +153,7 @@ export class Customers {
         updateStore.key = "income";
         updateStore.value = data;
         updateStore.update();
-    }
-
-    availableNetwors = async(coinCode) =>{
-        if (!coinCode) return;
-        const response = await fetch.POSTJSON("availableNetworks", { coinCode });
-        if (response.ok) {
-            let res = await response.json();
-            let defaultNet = res.filter(i => i.isDefault);
-            return defaultNet;
-        }
-        return []; 
-    }
+    }  
 
     removeCustomer = async(profile) => {
         let data = {
