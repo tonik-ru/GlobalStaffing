@@ -1,4 +1,6 @@
 {
+  "extends": "@tsconfig/svelte/tsconfig.json",
+
   "compilerOptions": {
     "moduleResolution": "node",
     "target": "esnext",
@@ -55,5 +57,5 @@
     "src/**/*.ts",
     "src/**/*.js",
     "src/**/*.svelte"
-  ],
+  ]
 }

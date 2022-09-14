@@ -1,11 +1,12 @@
 import routify from '@roxi/routify/vite-plugin';
-import { defineConfig } from 'vite'
 import { viteCommonjs } from '@originjs/vite-plugin-commonjs';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import autoprefixer from 'autoprefixer';
 import cssnano from 'cssnano';
+import { resolve } from 'path'
 import postcssNesting from 'postcss-nesting';
 import sveltePreprocess from 'svelte-preprocess';
+import { defineConfig } from 'vite'
 
 const production = process.env.NODE_ENV === 'production';
 
@@ -16,7 +17,7 @@ export default defineConfig({
 		drop: production ? ['console', 'debugger'] : [],
 	},
   	root: '',
-	publicDir: 'public/assets',
+	publicDir: 'src/assets',
   	build: {
 		minify: false,
 		outDir: 'public/build',
@@ -47,6 +48,14 @@ export default defineConfig({
     	'process.env.DEVICE': JSON.stringify('mobile'),
     	'process.env.PRODUCTION': production
   	},
+	resolve: {
+		alias: {
+			$assets: resolve('./src/assets'),
+		  	$components: resolve('./src/components'),
+			  $pages: resolve('./src/pages'),
+		  	$services: resolve('./src/services')
+		}
+	},
   	plugins: [
     	viteCommonjs(),
     	routify({
