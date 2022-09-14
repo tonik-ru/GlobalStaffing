@@ -450,7 +450,8 @@ export class Transactions {
 		let fromIndex = _ReportsInterface.reports.buildUI.creterias.findIndex((e) => {
 			return e.name == 'From';
 		});
-		_ReportsInterface.reports.buildUI.creterias[fromIndex].value = this.toCorrectDateFormat(_TransactionsInterface.ui.minTxtDebitDate);
+		_ReportsInterface.reports.buildUI.creterias[fromIndex].value = 
+        _TransactionsInterface.ui.txtID == '' ? this.toCorrectDateFormat(_TransactionsInterface.ui.minTxtDebitDate) : this.toCorrectDateFormat('1/1/2018');
 
 		let toIndex = _ReportsInterface.reports.buildUI.creterias.findIndex((e) => {
 			return e.name == 'To';
