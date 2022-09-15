@@ -268,7 +268,7 @@ Public Class restUsers
                     output.data = restCommon.CustomerList(V.Customers)
 
                     If output.data("pinned").count = 0 AndAlso output.data("notpinned").count = 0 Then
-                        Throw New gsException("Account is not available at this time")
+                        Throw New gsException("Account is not available at this time. Please contact your account administrator or customer support.")
                     End If
                 End If
             ElseIf req.emailAddress <> "" Then

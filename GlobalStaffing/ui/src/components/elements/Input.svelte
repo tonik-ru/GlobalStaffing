@@ -1,4 +1,5 @@
 <svelte:options accessors />
+
 <!--
     BBA Input
     Developer: Nejc Fleimisch Bezlaj, Kawsar Ahmed
@@ -835,8 +836,8 @@
 			autocomplete={!nativeAutocomplete || autoComplete.length > 0 ? `off` : undefined}
 			data-formaterror={error}
 			{...$$restProps}
-			{minLength}
-			{maxLength} />
+			minlength={minLength}
+			maxlength={maxLength} />
 	</div>
 
 	{#if errorMessage && error}
