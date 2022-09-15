@@ -62,7 +62,7 @@
 		this={Modal}
 		bind:open
 		title=""
-		width="600"
+		width={600}
 		kind="crystal"
 		actionText={$PaymentsInterface.ui.wizardActionText}
 		closeButtonText={$PaymentsInterface.ui.wizardCloseText}
@@ -153,11 +153,7 @@
 					{:else}
 						<div class="d-flex flex-column gap-1 align-items-center justify-content-center">
 							<h6 class="w100 text-center m0 p0 lh-1">
-								{#if $PaymentsInterface.ui.wizardType == 0}
-									Transfer Estimates
-								{:else}
-									Payment Overview
-								{/if}
+								{$PaymentsInterface.ui.wizardType == 0 ? 'Transfer Estimates' : 'Payment Overview'}
 							</h6>
 						</div>
 					{/if}

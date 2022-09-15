@@ -6,7 +6,7 @@
 	import { url, goto } from '@roxi/routify';
 	import ActivityLoader from '../../components/loaders/ActivityLoader.svelte';
 	import { onMount } from 'svelte';
-	
+
 	export let context;
 	const { node } = context;
 
@@ -63,6 +63,6 @@
 			on:select={handleTabNav} />
 	</div>
 	<div class="col-9">
-		<slot options={{noScroll: true}} />
+		<slot options={{ noScroll: true }} />
 	</div>
 </div>

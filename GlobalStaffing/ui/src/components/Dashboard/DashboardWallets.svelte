@@ -12,10 +12,10 @@
 	import Wizard from '../Accounts/Wizard.svelte';
 	import { goto, afterUrlChange, params } from '@roxi/routify';
 
-	let core = new Accounts();
-	let _sortable;
+	let core = new Accounts(),
+		_sortable,
+		isMounted = false;
 
-	let isMounted = false;
 	onMount(async () => {
 		if (!$accounts.length) {
 			await getAccounts();
@@ -64,21 +64,20 @@
 
 	/* ---------- FILTERS ---------- */
 
-	const setAutoHideZeroAccounts = () => {
-		$AccountsInterface.ui.balanceFilter.isActive = true;
-		if (balanceFilterRef) {
-			balanceFilterRef.value = $AccountsInterface.ui.balanceFilter.filterAmount;
-		}
-	};
-
-	let accountSmallList = false;
-	let balanceFilterRef;
+	let accountSmallList = false,
+		balanceFilterRef,
+		sortResults,
+		unmaskTmr,
+		cAnim = 0,
+		openWizard = false;
 
 	$: if (!$AccountsInterface.ui.dashSettings) {
 		accountSmallList = false;
 	}
 
-	let sortResults;
+	$: if ($AccountsInterface.ui.balanceFilter.filterMod && $AccountsInterface.ui.rememberFilter) core.handleFilters();
+
+	$: anyFilter = $AccountsInterface.ui.filteringAssets || $AccountsInterface.ui.balanceFilter.isActive;
 
 	const enableSortable = async () => {
 		$AccountsInterface.ui.dashSettings = !$AccountsInterface.ui.dashSettings;
@@ -131,7 +130,7 @@
 			sortResults = undefined;
 		}
 	};
-	let unmaskTmr;
+
 	const handleBalanceFilter = () => {
 		clearTimeout(unmaskTmr);
 		unmaskTmr = setTimeout(() => {
@@ -144,9 +143,13 @@
 		}, 50);
 	};
 
-	$: if ($AccountsInterface.ui.balanceFilter.filterMod && $AccountsInterface.ui.rememberFilter) core.handleFilters();
+	const setAutoHideZeroAccounts = () => {
+		$AccountsInterface.ui.balanceFilter.isActive = true;
+		if (balanceFilterRef) {
+			balanceFilterRef.value = $AccountsInterface.ui.balanceFilter.filterAmount;
+		}
+	};
 
-	$: anyFilter = $AccountsInterface.ui.filteringAssets || $AccountsInterface.ui.balanceFilter.isActive;
 	/* ---------- END FILTERS ---------- */
 
 	const accountClick = (node, account) => {
@@ -169,8 +172,7 @@
 		}
 	};
 
-	let cAnim = 0;
-	const animateWallet = (node, args) => {
+	const animateWallet = (node, args?) => {
 		cAnim += 1;
 		if ($accounts.length < 20) {
 			return scale(node, { duration: 150 + (cAnim > 5 ? 250 : cAnim * 50), start: 0.95 });
@@ -179,7 +181,6 @@
 		}
 	};
 
-	let openWizard = false;
 	const handleNewAccount = () => {
 		openWizard = true;
 	};
@@ -517,7 +518,6 @@
 								</div>
 							{/if}
 						</div>
-
 						<!-- SUB ACCOUNTS MULTI WALLETS -->
 						{#if a.subAccounts && a.subAccounts.length > 0 && !$AccountsInterface.ui.dashSettings}
 							<div class="mw_wrp d-flex flex-column gap-2 algn-self-center justify-content-between AlignCenter text-start align-items-center p-r" class:active={a.showSubAccounts}>

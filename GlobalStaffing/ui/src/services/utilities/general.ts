@@ -340,3 +340,21 @@ export const isSafe = (syntax: any) => {
 		return false;
 	}
 };
+
+/* this is the observer for single element.
+ example usage:
+ import {inView} from 'general.ts'
+ inView.observe(element);
+
+ TODO: handle multiple intances, like we used Context menu and SvgIcon
+*/
+export const inView = new IntersectionObserver((element) => {
+	if (element[0].intersectionRatio > 0) {
+		// visible
+		if (element[0].target.classList.contains('dn-i')) {
+			element[0].target.classList.remove('dn-i');
+		}
+	} else {
+		element[0].target.classList.add('dn-i');
+	}
+});
