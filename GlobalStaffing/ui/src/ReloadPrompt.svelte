@@ -23,6 +23,7 @@
 
 	$: if ($needRefresh) {
 		if (window.location.pathname == '/login') {
+			console.log('auto update cache');
 			updateServiceWorker(true);
 			close();
 		}

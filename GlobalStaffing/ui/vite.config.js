@@ -106,17 +106,19 @@ export default defineConfig({
 			filename: 'sw.js',
 			outDir: 'public',
 			manifestFilename: 'manifest.json',
-			registerType: 'autoUpdate',
+			registerType: 'prompt',
 			manifest: false,
 			injectManifest: false,
 			devOptions: {
 				enabled: false,
 			},
 			workbox: {
+				globPatterns: ['**/*.{js,css,html}'],
+				globIgnores: ["**\/node_modules\/**\/*", "**\/assets\/ContentTheme\/**\/*"],
 				cleanupOutdatedCaches: true,
 				cacheId: appVersion,
 				skipWaiting: true, // observer this as warning are given here https://web.dev/service-worker-lifecycle/#skip_the_waiting_phase
-			},
+			}, 
 		}),
 	],
 	root: '',

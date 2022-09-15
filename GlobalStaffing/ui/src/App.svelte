@@ -81,13 +81,11 @@
 		name="description"
 		content="Chimpion created the first ever online banking for the crypto community. Allowing you to safely and securely centralize all your crypto and bank accounts in one place." />
 
-	{#if isProduction}
-		<link rel="stylesheet" href="{src}/build/bba-bundle.css" />
-		<meta name="appVersion" content="$$AppVersion$$" />
-	{/if}
+	<meta name="appVersion" content="$$AppVersion$$" />
+
 	{#if appStarted}
-		<link rel="stylesheet" href="{src}/assets/ContentTheme/{tID}/webapp-theme.css" />
-		<link rel="stylesheet" href="{src}/assets/ContentTheme/{tID}/webapp_low-theme.css" />
+		<link rel="stylesheet" href="{src}/assets/ContentTheme/{tID}/webapp-theme.css?v=$$AppVersion$$" />
+		<link rel="stylesheet" href="{src}/assets/ContentTheme/{tID}/webapp_low-theme.css?v=$$AppVersion$$" />
 
 		<!-- PWA COLORS AND ICONS -->
 		<link rel="apple-touch-icon" sizes="180x180" href="{src}/assets/ContentTheme/{tID}/favicon/apple-touch-icon.png" />
@@ -108,7 +106,7 @@
 	<div id="bba" class="device_{deviceName}">
 		<Router {routes} />
 		<ModalHandler bind:open={modalOpen} uniqueID={1} />
-		<!-- <ReloadPrompt /> -->
+		<ReloadPrompt />
 	</div>
 {/if}
 
