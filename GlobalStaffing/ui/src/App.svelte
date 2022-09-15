@@ -67,7 +67,7 @@
 		// }
 
 		if (isProduction && 'serviceWorker' in navigator) {
-			registerSW({ immediate: true });
+			registerSW();
 		}
 
 		appStarted = true;
@@ -108,7 +108,7 @@
 	<div id="bba" class="device_{deviceName}">
 		<Router {routes} />
 		<ModalHandler bind:open={modalOpen} uniqueID={1} />
-		<ReloadPrompt />
+		<!-- <ReloadPrompt /> -->
 	</div>
 {/if}
 

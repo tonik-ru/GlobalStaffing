@@ -106,7 +106,7 @@ export default defineConfig({
 			filename: 'sw.js',
 			outDir: 'public',
 			manifestFilename: 'manifest.json',
-			registerType: 'prompt',
+			registerType: 'autoUpdate',
 			manifest: false,
 			injectManifest: false,
 			devOptions: {
