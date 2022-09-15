@@ -7,6 +7,7 @@ const _m = get(menus)
 const setPermissions = {
 	// GENERAL
 	isLoggedIn: _ai.isLoggedIn,
+	isMasterUser: _ai.isMasterUser,
 	dashboard: _m['Dashboard'],
 	activity: _m['Transaction'],
 	pay: _m['Pay Bills'],

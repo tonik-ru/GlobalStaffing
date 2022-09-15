@@ -12,13 +12,15 @@ import { RecurringModals } from '../modals/recurringModals';
 import { Transactions } from '../Dashboard/services';
 import { getSessionSettings } from '../../main-shared';
 import { destinationTypes, profileSegments } from '../../services/misc/types';
+import { permissions } from '../../services/utilities/permissions';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
 const modal = new ModalCreate();
 const recurringModals = new RecurringModals();
 
-let permissions = get(menus);
+const _permissions = get(permissions);
+
 let previousWizardType = 0;
 
 const PaymentsMethods = {
@@ -1839,7 +1841,7 @@ export class Payments {
 		multiUpdateStore.update();
 		await this.resetNewProfile();
 
-		if (isSafe(() => _PaymentsInterface.recipient.data.recipients[0]) && _PaymentsInterface.recipient.data.recipients[0].bankAccountNum) {
+		if (isSafe(() => _PaymentsInterface.recipient.data.recipients[0]) && _PaymentsInterface.recipient.data.recipients[0].bankAccountNum && _permissions.isMasterUser) {
 			updateStore.store = NewProfile;
 			updateStore.object = 'type';
 			updateStore.value = 5;
@@ -1891,7 +1893,7 @@ export class Payments {
 						!_NewRecipient.company ||
 						!_NewRecipient.zip))
 			) {
-				if (permissions['Recipients']) {
+				if (_permissions.recipients) {
 					profileSetRecipientUpdate = true;
 				} else {
 					await recurringModals.noRecipientsPermissions();
