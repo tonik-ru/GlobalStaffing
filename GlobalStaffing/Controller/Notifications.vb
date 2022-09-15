@@ -314,7 +314,7 @@ Public Class Notifications
             Dim body As String = "<h4>New" & EntityType & " was create</h4>
                             <ul>
                                 <li><b>Name:</b> " & Name & "</li>
-                                <li><b>Created By:</b> " & username & " (estimated)</li>
+                                <li><b>Created By:</b> " & username & " </li>
                                 <li><b>Location:</b> " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated)</li>
                                 <li><b>IP address:</b> " & ipAddress & "</li>
                             </ul>

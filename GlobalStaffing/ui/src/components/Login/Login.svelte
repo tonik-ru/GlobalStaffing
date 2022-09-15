@@ -233,6 +233,10 @@
 											bind:value={core.user2FACode}
 											autoFocus
 											className="flex-1"
+											required="silent"
+											minLength="6"
+											maxLength="6"
+											pattern="{'^[0-9]{1,6}$'}"
 											on:enterKey={() => core.submit2FA()} />
 										<Countdown
 											isClock
@@ -244,7 +248,7 @@
 											tiny
 											reverse
 											style="width:25px;"
-											className="p-a l-t50 l-r p-2 m-0 text-muted-light"
+											className="p-a  l-r p-2 m-0 text-muted-light ctd"
 											on:done={() => (core.user2FACode = '')} />
 									</div>
 									<Button text="Login" size="xl" className="btl0 bbl0" onClick={() => core.submit2FA()} />
@@ -699,5 +703,9 @@
 		._fullpage {
 			width: 100%;
 		}
+	}
+
+	:global(.ctd){ /* instead l-t50 */
+		top:4.5px;
 	}
 </style>
