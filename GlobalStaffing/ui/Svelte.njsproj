@@ -479,6 +479,7 @@
     <Content Include="src\pages\wattum\_module.svelte" />
     <Content Include="src\pages\_global.svelte" />
     <Content Include="src\pages\_module.svelte" />
+    <Content Include="src\ReloadPrompt.svelte" />
     <Content Include="src\services\approvals.js" />
     <Content Include="src\services\elements.js" />
     <Content Include="src\services\listComponents.js" />
