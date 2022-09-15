@@ -2,7 +2,7 @@
 	"name": "routify-starter",
 	"private": true,
 	"type": "module",
-	"version": "1.08",
+	"version": "1.09",
 	"scripts": {
 		"dev": "vite",
 		"preview": "vite preview",
