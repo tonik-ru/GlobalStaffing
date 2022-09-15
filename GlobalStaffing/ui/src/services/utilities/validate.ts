@@ -106,7 +106,18 @@ export function Validate(parent: string | object) {
                             el.classList.add('error');
                             valid = false;
                             continue;
+                        }else{
+                            el['value'] = el['value'].replace(/^\s+|\s+$/gm,''); // trim spaces
+                            if (el['value'] == "") {
+                                el.classList.add('error');
+                                valid = false;
+                                continue;
+                            }
                         }
+
+                        
+
+                        
                     } else if (elParentClass.contains('bbDD') && !el.getAttribute('aria-disabled')) {
                         // DROPDOWN
                         if (!el.getAttribute('aria-selected') || el.getAttribute('aria-selected') == 'false' || !el.getAttribute('data-selected')) {
