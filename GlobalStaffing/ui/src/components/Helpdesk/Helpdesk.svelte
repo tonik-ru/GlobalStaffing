@@ -103,6 +103,7 @@
 {/if}
 
 {#if isMounted}
+	<div class="container">
 		<div class="row g-3 g-lg-4 g-xl-5" class:pb-5={!isModal}>
 			<div id="sup_ticket" class="col col-12">
 				{#if !isModal}
@@ -343,7 +344,7 @@
 						kind="crystal"
 						message={true}
 						on:close={() => handleClose('fromView')}>
-						<div slot="subtitle" class="w100">
+						<div slot="subtitle" class="w100 mt-4">
 							{#if !$HelpdeskInterface.objects.ticket.isClosed}
 								<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
 									<div class="d-flex i-vc justify-content-between gap-1 w100">
@@ -652,6 +653,7 @@
 				{/if} -->
 			</div>
 		</div>
+	</div>
 {:else}
 	<ActivityLoader />
 {/if}
