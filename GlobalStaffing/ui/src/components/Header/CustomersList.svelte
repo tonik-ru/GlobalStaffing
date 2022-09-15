@@ -63,7 +63,7 @@
 		scrollBarClicked = false;
 	};
 
-	const companyPin = async (pin, item, id) => {
+	const customerPin = async (pin, item, id) => {
 		event.preventDefault();
 		event.stopPropagation();
 		let cList = customers;
@@ -196,7 +196,7 @@
 												on:submit={() => switchCustomer(company['link'])}
 												bind:modalOpen={preventClose}>
 												<div class="w100 db company_btn_i d-flex flex-column justify-content-center align-items-center">
-													<Link icon="pin-unset" className="text-muted p-a l0 l-l c_pin active" iconSize="xs" onClick={() => companyPin(false, i, company['id'])} />
+													<Link icon="pin-unset" className="text-muted p-a l0 l-l c_pin active" iconSize="xs" onClick={() => customerPin(false, i, company['id'])} />
 													<span class="tag db t-6 fs80 text-muted w100">{company['tag']}</span>
 													<span class="name db t-6 w100">{company['name']}</span>
 												</div>
@@ -221,7 +221,7 @@
 												on:submit={() => switchCustomer(company['link'])}
 												bind:modalOpen={preventClose}>
 												<div class="w100 db company_btn_i d-flex flex-column justify-content-center align-items-center">
-													<Link icon="pin-set" className="text-muted p-a l0 l-l c_pin" iconSize="sm" onClick={() => companyPin(true, i, company['id'])} />
+													<Link icon="pin-set" className="text-muted p-a l0 l-l c_pin" iconSize="sm" onClick={() => customerPin(true, i, company['id'])} />
 													<span class="tag db t-6 fs80 text-muted w100">{company['tag']}</span>
 													<span class="name db t-6 w100">{company['name']}</span>
 												</div>

@@ -11,7 +11,7 @@ import { load } from 'recaptcha-v3';
 import { ModalCreate } from '../modals/modalHandler';
 import { accountInformation } from '../../services/utilities/stores';
 import { scrollTo } from '../../services/utilities/general';
-import { goto, getParam, removeURLQuery } from '../../services/utilities/urls'
+import { goto, getParam, removeURLQuery } from '../../services/utilities/urls';
 
 let invitationKey = '';
 
@@ -49,20 +49,20 @@ export const userLogoff = async (auto = false, refresh = true, force = false) =>
 	if (account && account.loginStatus != 200 && !force) return;
 
 	fullPageLoader();
-    let passObj = {};
-    if (!auto) {
-        storage.deleteCookie("lauc");
-    } else {
-        passObj['lauc'] = storage.getCookie('lauc');
-    }
+	let passObj = {};
+	if (!auto) {
+		storage.deleteCookie('lauc');
+	} else {
+		passObj['lauc'] = storage.getCookie('lauc');
+	}
 	passObj['lld'] = storage.getCookie('lld');
 	passObj['switch'] = false;
 	const response = await fetch.POSTJSON('usersLogoff', passObj);
 	clearSession(auto);
 	storage.remove('switchCRecent');
-	storage.deleteCookie("mobileMaint"); // temp remove after mobile is polished
+	storage.deleteCookie('mobileMaint'); // temp remove after mobile is polished
 	await storeSessionSettings();
-	
+
 	if (refresh) {
 		if (auto) {
 			location.replace('/login?sessionexpired=1');
@@ -71,7 +71,7 @@ export const userLogoff = async (auto = false, refresh = true, force = false) =>
 			if (force) {
 				location.replace('/login');
 				// await goto("/login");
-			} else { 
+			} else {
 				location.replace('/login');
 				// await goto("/login");
 			}
@@ -92,19 +92,19 @@ export const switchUser = async () => {
 	fullPageLoader(false);
 	if (!location.pathname.toLowerCase().startsWith('/login')) {
 		// location.replace('/login');
-		goto("/login");
+		goto('/login');
 	}
 };
 
 export const handleInvite = async (type) => {
-	let state = getParam("invite");
+	let state = getParam('invite');
 	console.log(state);
 	if (type == 'login') {
 		loginScreen('login');
 		loginState('login');
 	} else {
 		// loginScreen('register');
-		goto(`/register?invite=${state}`)
+		goto(`/register?invite=${state}`);
 	}
 };
 
@@ -139,7 +139,7 @@ export const loadState = async (state) => {
 		loginScreen('register');
 	} else if (state && state.params && state.params.reset) {
 		loginScreen('login');
-		let resetCode = state.params.reset
+		let resetCode = state.params.reset;
 		resetCode = encodeURIComponent(resetCode);
 		//updateLogin.states("passResetCode", resetCode);
 		await loginState('recover');
@@ -328,10 +328,10 @@ export class Register {
 				};
 			}
 
-			if (err?.errors[0]?.Value3 == "InvitationExpired") {
-				invitationKey = "";
-				this.passObj['inviteData'] = invitationKey
-				goto(`/login`)
+			if (err?.errors[0]?.Value3 == 'InvitationExpired') {
+				invitationKey = '';
+				this.passObj['inviteData'] = invitationKey;
+				goto(`/login`);
 			}
 
 			if (!this.inviteKey && !this.registerKey) {
@@ -428,7 +428,7 @@ export class Register {
 
 const LoginMethods = {
 	ui: {
-		pause2FACountDown: false
+		pause2FACountDown: false,
 	},
 	screens: {
 		login: false,
@@ -533,9 +533,9 @@ export class Login {
 			this.passObj['lauc'] = this.lauc ? this.lauc : storage.getCookie('lauc');
 		}
 
-       	// if ((_LoginInterface.objects.error && _LoginInterface.objects.error.captcha) || _account.captchaNeeded) {
-			const captcha = await runCaptcha();
-			this.passObj['captcha'] = captcha;
+		// if ((_LoginInterface.objects.error && _LoginInterface.objects.error.captcha) || _account.captchaNeeded) {
+		const captcha = await runCaptcha();
+		this.passObj['captcha'] = captcha;
 		// }
 
 		_LoginInterface.ui.pause2FACountDown = false;
@@ -626,9 +626,9 @@ export class Login {
 				if (window.location.pathname.toLowerCase().startsWith('/login')) {
 					// fullPageLoader();
 					await handleInit();
-					_LoginInterface = clone(LoginMethods)
+					_LoginInterface = clone(LoginMethods);
 					LoginInterface.update((value) => (value = _LoginInterface));
-					goto("/")
+					goto('/');
 					return;
 					// setTimeout(async () => {
 					// 	// window.location.href = _LoginInterface.objects.loginObj.waitingURL;
@@ -647,30 +647,30 @@ export class Login {
 					modal.modalTitle = 'Password Reset Code Sent';
 					modal.modalHTML = 'If you have entered a <b>valid email address</b>, check your inbox for a reset code link.';
 					modal.create();
-                }
+				}
 			}
 
-			if (err?.errors[0]?.Value3 == "badCaptcha") {
+			if (err?.errors[0]?.Value3 == 'badCaptcha') {
 				const captcha = await runCaptcha();
 				this.passObj['captcha'] = captcha;
-				console.log("captcha reloaded");
-			} else if (err?.errors[0]?.Value3 == "InvitationExpired") {
-				invitationKey = "";
-				this.passObj['inviteData'] = invitationKey
-				goto(`/login`)
+				console.log('captcha reloaded');
+			} else if (err?.errors[0]?.Value3 == 'InvitationExpired') {
+				invitationKey = '';
+				this.passObj['inviteData'] = invitationKey;
+				goto(`/login`);
 			}
 
-            this.passObj['emailAddress'] = undefined
+			this.passObj['emailAddress'] = undefined;
 
 			LoginInterface.update((value) => (value = _LoginInterface));
 		}
 	};
 
 	resetLoginScreen = async () => {
-		const _LoginInterface = clone(LoginMethods)
+		const _LoginInterface = clone(LoginMethods);
 		LoginInterface.update((value) => (value = _LoginInterface));
 		return _LoginInterface;
-	}
+	};
 
 	waitingUI = () => {
 		const _LoginInterface = get(LoginInterface);
@@ -679,7 +679,7 @@ export class Login {
 
 	submit2FA = async () => {
 		updateStore.store = LoginInterface;
-		updateStore.object = "ui.pause2FACountDown";
+		updateStore.object = 'ui.pause2FACountDown';
 		updateStore.value = true;
 		updateStore.update();
 
@@ -721,9 +721,8 @@ export class Login {
 		if (ss && ss.captchaNeeded) {
 			const captcha = await runCaptcha();
 			this.passObj['captcha'] = captcha;
-			console.log("captcha reloaded");
+			console.log('captcha reloaded');
 		}
-
 
 		updateStore.store = LoginInterface;
 		updateStore.object = 'objects';
@@ -739,7 +738,7 @@ export class Login {
 		this.userLogin(this.passObj);
 	};
 
-	companyPin = async (pin, item, id) => {
+	customerPin = async (pin, item, id) => {
 		event.preventDefault();
 		event.stopPropagation();
 		const _LoginInterface = get(LoginInterface);
