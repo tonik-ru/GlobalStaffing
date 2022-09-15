@@ -13,6 +13,7 @@
 	import Storage from './services/utilities/storage';
 	import { accountInformation } from './services/utilities/stores';
 	import { handleInit } from './main-shared';
+	import ReloadPrompt from './ReloadPrompt.svelte';
 
 	import './css/bootstrap.css';
 	import './css/webapp.css';
@@ -66,7 +67,7 @@
 		// }
 
 		if (isProduction && 'serviceWorker' in navigator) {
-			registerSW();
+			registerSW({ immediate: true });
 		}
 
 		appStarted = true;
@@ -107,6 +108,7 @@
 	<div id="bba" class="device_{deviceName}">
 		<Router {routes} />
 		<ModalHandler bind:open={modalOpen} uniqueID={1} />
+		<ReloadPrompt />
 	</div>
 {/if}
 

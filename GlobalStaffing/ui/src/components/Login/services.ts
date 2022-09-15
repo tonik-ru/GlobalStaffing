@@ -81,6 +81,7 @@ export const userLogoff = async (auto = false, refresh = true, force = false) =>
 };
 
 export const switchUser = async () => {
+	debugger;
 	fullPageLoader();
 	let passObj = {};
 	passObj['lauc'] = storage.getCookie('lauc');
@@ -91,8 +92,8 @@ export const switchUser = async () => {
 	clearSession();
 	fullPageLoader(false);
 	if (!location.pathname.toLowerCase().startsWith('/login')) {
-		// location.replace('/login');
-		goto('/login');
+		location.replace('/login');
+		// goto('/login'); // issues with stores clearance, just do full refresh for now
 	}
 };
 

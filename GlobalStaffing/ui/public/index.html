@@ -4,10 +4,19 @@
 	<meta charset='utf-8'>
 	<meta name='viewport' content='width=device-width,initial-scale=1'>
 	<title></title>
-	<!-- <link rel='stylesheet' href='/build/bba-bundle-top.css'> -->
-	<!-- <link rel='stylesheet' href='/build/bba-bundle.css'> -->
+	<script>
+		var __rnd = Math.ceil(Math.random() * 10000);
+		var __src = "build/main.js?v=" + __rnd;
 
+		window.onload = function() {
+			var script = document.createElement('script');
+			script.src = __src;
+			script.type = "module";
+			script.defer = true;
+			document.body.appendChild(script);
+		}
+	</script>
 <body>
 </body>
-<script defer type="module" src='/build/main.js'></script>
+
 </html>
