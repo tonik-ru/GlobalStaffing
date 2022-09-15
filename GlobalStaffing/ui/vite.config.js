@@ -110,7 +110,7 @@ export default defineConfig({
 			manifest: false,
 			injectManifest: false,
 			devOptions: {
-				enabled: true,
+				enabled: false,
 			},
 			workbox: {
 				cleanupOutdatedCaches: true,
