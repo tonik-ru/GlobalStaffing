@@ -156,6 +156,6 @@ export default defineConfig({
 		'process.env.DEVICE': JSON.stringify('desktop'),
 		'process.env.PRODUCTION': production,
 		'process.env.SERVERMODE': serverMode,
-		$$AppVersion$$: appVersion,
+		"$$AppVersion$$": appVersion
 	},
 });
