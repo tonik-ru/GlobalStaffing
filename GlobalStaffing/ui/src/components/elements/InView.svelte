@@ -13,7 +13,6 @@
 <script>
 	import { onMount } from 'svelte';
 
-	export let root = undefined;
 	let observer,
 		element,
 		isInView = false;
@@ -25,12 +24,15 @@
 	};
 
 	onMount(() => {
-		let options = {
-			root: root,
-		};
-
-		observer = new IntersectionObserver(onChangeVisibility, options);
+		observer = new IntersectionObserver(onChangeVisibility);
 		observer.observe(element);
+
+		return () => {
+			if (observer) {
+				observer.disconnect();
+				observer = null;
+			}
+		};
 	});
 </script>
 

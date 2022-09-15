@@ -8,6 +8,14 @@
 		core = undefined,
 		className = '',
 		expand = false;
+
+	const transaction_progress = {
+		'waiting admin confirmation': 30,
+		preparing: 50,
+		processing: 70,
+		cancelling: 85,
+		completing: 90,
+	};
 </script>
 
 {#if data}
@@ -54,17 +62,7 @@
 				className="trans_p_prog"
 				animated={isInView}
 				kind={data.processStateText.toLowerCase() == 'completing' ? 'success' : data.processStateText.toLowerCase() == 'cancelling' || (data && data.lastError) ? 'danger' : 'primary'}
-				progress={data.processStateText.toLowerCase() == 'cancelling'
-					? 85
-					: data.processStateText.toLowerCase() == 'waiting admin confirmation'
-					? 30
-					: data.processStateText.toLowerCase() == 'preparing'
-					? 50
-					: data.processStateText.toLowerCase() == 'processing'
-					? 70
-					: data.processStateText.toLowerCase() == 'completing'
-					? 90
-					: 25} />
+				progress={transaction_progress[data.processStateText.toLowerCase()] || 25} />
 		</InView>
 		<div class="d-flex justify-content-between align-items-center transactionExtras">
 			<div class="mt-2">
