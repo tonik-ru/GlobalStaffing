@@ -145,3 +145,10 @@
 		on:submit={() => core.removeRecipient(passData.id)}
 		on:close={() => handleClose()} />
 {/if}
+<style>
+	@media (min-width: 992px) and (max-width: 1200px){
+		:global(.isTable .g-r .g-c) {			
+			word-break: break-all;
+		}
+	}
+</style>

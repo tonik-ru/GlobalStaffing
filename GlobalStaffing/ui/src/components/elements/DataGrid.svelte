@@ -1233,9 +1233,5 @@
 		background: var(--menu-button-bg);
 	}
 
-	@media (min-width: 992px) and (max-width: 1200px){
-		:global(.isTable .g-r .g-c) {			
-			word-break: break-all;
-		}
-	}
+	
 </style>
