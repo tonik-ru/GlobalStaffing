@@ -763,35 +763,35 @@
             moveErrorBox();
         }
 
-        window.isUpdateAvailable = new Promise(function(resolve, reject) {
-            // lazy way of disabling service workers while developing
-            if ('serviceWorker' in navigator && location.host != "www.globaltest.com") {
-                // register service worker file
-                navigator.serviceWorker.register('/sw.js')
-                    .then(function(reg) {
-                        console.log('SW Loaded', reg);
-                        reg.onupdatefound = function() {
-                            const installingWorker = reg.installing;
-                            installingWorker.onstatechange = () => {
-                                switch (installingWorker.state) {
-                                    case 'installed':
-                                        if (navigator.serviceWorker.controller) {
-                                            // new update available
-                                            resolve(true);
-                                        } else {
-                                            // no update available
-                                            resolve(false);
-                                        }
-                                        break;
-                                }
-                            };
-                        };
-                    })
-                    .catch(function(err) {
-                        console.warn('SW Problem', err);
-                    });
-            }
-        });
+        //window.isUpdateAvailable = new Promise(function(resolve, reject) {
+        //    // lazy way of disabling service workers while developing
+        //    if ('serviceWorker' in navigator && location.host != "www.globaltest.com") {
+        //        // register service worker file
+        //        navigator.serviceWorker.register('/sw.js')
+        //            .then(function(reg) {
+        //                console.log('SW Loaded', reg);
+        //                reg.onupdatefound = function() {
+        //                    const installingWorker = reg.installing;
+        //                    installingWorker.onstatechange = () => {
+        //                        switch (installingWorker.state) {
+        //                            case 'installed':
+        //                                if (navigator.serviceWorker.controller) {
+        //                                    // new update available
+        //                                    resolve(true);
+        //                                } else {
+        //                                    // no update available
+        //                                    resolve(false);
+        //                                }
+        //                                break;
+        //                        }
+        //                    };
+        //                };
+        //            })
+        //            .catch(function(err) {
+        //                console.warn('SW Problem', err);
+        //            });
+        //    }
+        //});
 
         //window['isUpdateAvailable']
         //    .then(isAvailable => {

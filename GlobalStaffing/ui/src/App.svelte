@@ -13,7 +13,8 @@
 	import Storage from './services/utilities/storage';
 	import { accountInformation } from './services/utilities/stores';
 	import { handleInit } from './main-shared';
-	import ReloadPrompt from './ReloadPrompt.svelte';
+	import { bbaRegisterSW } from './registerSW.js';
+	// import ReloadPrompt from './ReloadPrompt.svelte';
 
 	import './css/bootstrap.css';
 	import './css/webapp.css';
@@ -29,8 +30,6 @@
 	let deviceName = 'd';
 	let webName = 'BBA Technology';
 	let tID = 1;
-
-	import { registerSW } from 'virtual:pwa-register';
 
 	onMount(async () => {
 		if ($device.desktop) {
@@ -52,6 +51,10 @@
 			html.setAttribute('data-theme', dark === 'true' ? 'dark' : 'light');
 		}
 
+		if (isProduction) {
+			await bbaRegisterSW();
+		}
+
 		// if (isProduction && hostname != "localhost" && hostname.indexOf("globaltest") < 0 ) {
 		// 	Sentry.init({
 		// 		dsn: 'https://ac5afaa9a46747ba85ccff6011dba6f0@sentry.wphcube.com/18',
@@ -65,10 +68,6 @@
 		// 		Sentry.setTag('cname', $accountInformation.customerName);
 		// 	}
 		// }
-
-		if (isProduction && 'serviceWorker' in navigator) {
-			registerSW();
-		}
 
 		appStarted = true;
 	});
@@ -106,7 +105,7 @@
 	<div id="bba" class="device_{deviceName}">
 		<Router {routes} />
 		<ModalHandler bind:open={modalOpen} uniqueID={1} />
-		<ReloadPrompt />
+		<!-- <ReloadPrompt /> -->
 	</div>
 {/if}
 
