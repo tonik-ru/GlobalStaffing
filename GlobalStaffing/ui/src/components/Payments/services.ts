@@ -5,11 +5,10 @@ import { MultiUpdateStore, UpdateStore, accounts, accountsIncludingSub, publicTo
 import { loadScript, isSafe, sortArray } from '../../services/utilities/general';
 import { FormatString, round } from '../../services/utilities/format';
 import { Validate } from '../../services/utilities/validate';
-import { getAccounts } from '../Dashboard/services';
 import { Accounts } from '../Accounts/services';
 import { ModalCreate } from '../modals/modalHandler';
 import { RecurringModals } from '../modals/recurringModals';
-import { Transactions } from '../Dashboard/services';
+import { getAccounts, Transactions } from '../Dashboard/services';
 import { getSessionSettings } from '../../main-shared';
 import { destinationTypes, profileSegments } from '../../services/misc/types';
 import { permissions } from '../../services/utilities/permissions';
@@ -1955,14 +1954,15 @@ export class Payments {
 
 	availableNetworks = async (coinCode) => {
 		if (!coinCode) return;
-		const response = await fetch.POSTJSON('availableNetworks', { coinCode });
-		if (response.ok) {
-			let res = await response.json();
-			let defaultNet = res.filter((i) => i.isDefault);
+		let _Accounts = new Accounts();
+		const response = await _Accounts.availableNetworks(coinCode, false);
+
+		if (response) {
+			// let defaultNet = response.filter((i) => i.isDefault);
 			// DEFAULT SELECTS SHOULD NOT HAPPEN IF THERE ARE MULTIPLE DEFAULTS OR PRESELECTS IN DATA (CASE USDT which has default ETH and TRX networks)
-			if (defaultNet.length > 1) {
-				defaultNet = [];
-			}
+			// if (defaultNet.length > 1) {
+			// 	defaultNet = [];
+			// }
 			// updateStore.store = NewProfile;
 			// updateStore.object = "preferredNetwork"
 			// updateStore.value = defaultNet.length ? defaultNet[0].network : "";
@@ -1970,9 +1970,9 @@ export class Payments {
 
 			updateStore.store = PaymentsInterface;
 			updateStore.object = 'ui.profileAvailableNetworks';
-			updateStore.value = res;
+			updateStore.value = response;
 			updateStore.update();
-			return res;
+			return response;
 		}
 	};
 

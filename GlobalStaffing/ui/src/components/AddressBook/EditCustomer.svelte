@@ -6,9 +6,9 @@
 	import { getCountries, getStates } from '../../services/misc/getCountriesStates';
 	import { Customers, AddressBookInterface } from './services';
 	import { publicTokens, accountInformation, publicTokensConsolidated, menus } from '../../services/utilities/stores';
-	
-	import {Accounts} from '../Accounts/services';
-	
+
+	import { Accounts } from '../Accounts/services';
+
 	export let open = false;
 	export let title = 'New Customer';
 	export let text = '';
@@ -65,7 +65,7 @@
 </script>
 
 {#if open && recipient != undefined}
-	<svelte:component this={Modal} bind:open kind="form" width="600" {title} {text} on:close={() => dispatch('close')} on:submit={() => saveRecipient()}>
+	<svelte:component this={Modal} bind:open kind="form" width={600} {title} {text} on:close={() => dispatch('close')} on:submit={() => saveRecipient()}>
 		<div id="newCustomer">
 			<div class="row mb-3">
 				<div class="col-4 mt-2">
@@ -133,13 +133,13 @@
 								pattern={addressPattern}
 								placeholder="Wallet"
 								className="col-8"
-
-								actionIcon={$AddressBookInterface.objects.income.incomingWallet !== '' && $AddressBookInterface.objects.income.id !== -1 ? "eye" : null}
+								actionIcon={$AddressBookInterface.objects.income.incomingWallet !== '' && $AddressBookInterface.objects.income.id !== -1 ? 'eye' : null}
 								actionIconTip="View"
-								actionIconFunction={() => { $AddressBookInterface.objects.income.incomingWallet !== '' && $AddressBookInterface.objects.income.id !== -1 ? openBlank($AddressBookInterface.objects.income.incomingWallet) : void(0)}} 
-								
-								
-								/>
+								actionIconFunction={() => {
+									$AddressBookInterface.objects.income.incomingWallet !== '' && $AddressBookInterface.objects.income.id !== -1
+										? openBlank($AddressBookInterface.objects.income.incomingWallet)
+										: void 0;
+								}} />
 						</div>
 						{#if $AddressBookInterface.objects.income.incomingWallet !== '' && $AddressBookInterface.objects.income.id !== -1}
 							<!-- <div class="px-1">

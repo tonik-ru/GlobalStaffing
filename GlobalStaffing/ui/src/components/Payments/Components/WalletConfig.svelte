@@ -1,10 +1,28 @@
 <script lang="ts">
-	import { SvgIcon, Link, ToggleButton, Input, Dropdown, SectionReveal, Label, Phone, Button, Ticket, TicketsGroup, RegexMatch, Boundary, Tip, ToggleSwitch } from '../../../services/elements';
-	import { publicTokens, accountInformation, publicTokensConsolidated, menus } from '../../../services/utilities/stores';
+	import { ToggleButton, Input, Dropdown, Label, ToggleSwitch } from '../../../services/elements';
+	import { publicTokensConsolidated } from '../../../services/utilities/stores';
+	import { tick } from 'svelte';
 
 	export let PaymentsInterface;
 	export let NewProfile;
 	export let payments;
+
+	let walletAddrPattern;
+
+	$: network = NewProfile.preferredNetwork;
+
+	const getNetworksPattern = async (getNetworks = true) => {
+		walletAddrPattern = null;
+		if (NewProfile.toCoinCode && getNetworks) {
+			await payments.availableNetworks(NewProfile.toCoinCode);
+		}
+		await tick();
+		if (PaymentsInterface.ui.profileAvailableNetworks.length && network) {
+			PaymentsInterface.ui.profileAvailableNetworks.forEach((element) => {
+				if (element.network == network) walletAddrPattern = element.regex;
+			});
+		}
+	};
 </script>
 
 <div class="col-12">
@@ -18,7 +36,7 @@
 		forceInitialRun
 		itemsConstructor="text:coinCode,value:coinCode,value2:network"
 		bind:selectedValue={NewProfile.toCoinCode}
-		on:select={() => payments.availableNetworks(NewProfile.toCoinCode)} />
+		on:select={() => getNetworksPattern()} />
 </div>
 {#if NewProfile.toCoinCode && PaymentsInterface.ui.profileAvailableNetworks.length}
 	<div class="col-12">
@@ -35,6 +53,7 @@
 			lessItemsText="Show less networks"
 			moreItemsTop
 			ticket
+			on:select={() => getNetworksPattern(false)}
 			bind:selectedValue={NewProfile.preferredNetwork} />
 	</div>
 {/if}
@@ -51,6 +70,7 @@
 		{/if}
 	</span>
 	<Input
+		pattern={walletAddrPattern}
 		required={!NewProfile._dynamicWallet}
 		clearValueOnDisable={!PaymentsInterface.ui.editProfile}
 		disabled={NewProfile._dynamicWallet || PaymentsInterface.ui.editProfile}

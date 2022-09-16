@@ -58,7 +58,7 @@
 		this={Modal}
 		bind:open
 		title=""
-		width="600"
+		width={600}
 		kind="crystal"
 		actionText="Complete"
 		centerAlign={false}

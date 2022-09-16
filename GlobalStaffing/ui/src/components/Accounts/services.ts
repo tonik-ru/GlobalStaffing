@@ -573,13 +573,13 @@ export class Accounts {
 		return false;
 	};
 
-	availableNetworks = async (coinCode) => {
+	availableNetworks = async (coinCode, defaultOnly = true) => {
 		if (!coinCode) return;
 		const response = await fetch.POSTJSON('availableNetworks', { coinCode });
 		if (response.ok) {
 			let res = await response.json(),
 				defaultNet = res.filter((i) => i.isDefault);
-			return defaultNet;
+			return defaultOnly ? defaultNet : res;
 		}
 		return [];
 	};
