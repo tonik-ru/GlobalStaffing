@@ -47,7 +47,7 @@
 		if ($AccountsInterface.account.coins.length) {
 			let { coinCode, network } = $AccountsInterface.account.coins[0];
 			walletAddrPattern = await accounts.availableNetworks(coinCode);
-			walletAddrPattern = walletAddrPattern && walletAddrPattern[network == 'TRX' ? 1 : 0].regex;
+			walletAddrPattern = walletAddrPattern && walletAddrPattern[coinCode == 'USDT' && network == 'TRX' ? 1 : 0].regex;
 			// USDT returns two of pattern 'ETH' and 'TRX'
 		}
 	};
