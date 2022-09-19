@@ -3458,16 +3458,16 @@ Public Class SessionBasket
     Public Shared Function CheckFeeFunds(Customer As Customer, EstimateFees As Decimal, TransactionAmount As Decimal, FromAccountID As Integer, ToAccountID As Integer) As Dictionary(Of String, String)
         Dim availableForFee As Decimal = CDec(SessionBasket.AvailableFeeFunds(Customer.ID).Value) - CDec(SessionBasket.AvailableFeeFunds(Customer.ID).Value2)
         Dim output As New Dictionary(Of String, String)
-        Dim fromWallet As Account = Customer.EntryWallet ' Customer.Accounts.FirstOrDefault(Function(x) x.ID = FromAccountID)
+        Dim entryWallet As Account = Customer.EntryWallet ' Customer.Accounts.FirstOrDefault(Function(x) x.ID = FromAccountID)
         Dim fees As Decimal = EstimateFees 'Math.Floor(EstimateFees * 1.15 * 100) / 100
 
-        If FromAccountID <> fromWallet.ID Then
+        If FromAccountID <> entryWallet.ID Then
             TransactionAmount = 0 'only check if enough fee in primary, if fromAccount is not primary
         End If
 
         Dim need As Decimal = 0
-        Dim availableWallet As Decimal = SessionBasket.AvailableFunds(Customer.ID, fromWallet.Address, fromWallet.CoinCode).availableFiat
-        Dim availableUSDC As Decimal = CoinRates.ConvertAmountAsync(fromWallet.CoinCode, "USDC", availableWallet).GetAwaiter.GetResult
+        Dim availableWallet As Decimal = SessionBasket.AvailableFunds(Customer.ID, entryWallet.Address, entryWallet.CoinCode).availableFiat
+        Dim availableUSDC As Decimal = CoinRates.ConvertAmountAsync(entryWallet.CoinCode, "USDC", availableWallet).GetAwaiter.GetResult
 
         Dim gasPrice As Decimal = 0 'GasMgr.NetworkFee("USDC", eTransferSpeed.Fast)
         If fees < 5 Then
@@ -3505,7 +3505,7 @@ Public Class SessionBasket
             If TransactionAmount > availableWallet Then
                 output.Add("result", "fail")
                 output.Add("message", "Not Enough Available Funds")
-            ElseIf ToAccountID = 0 OrElse fromWallet.ID <> ToAccountID Then  'alow to move money to primary account without fees
+            ElseIf (ToAccountID = 0 OrElse entryWallet.ID <> ToAccountID) AndAlso need > Customer.feeReplenishAmount Then  'alow to move money to primary account without fees
                 output.Add("result", "fail")
                 output.Add("message", "Not Enough Funds to replenish Fee Account")
             Else

@@ -516,14 +516,14 @@ Public Class restAccounts
 
             SessionBasket.Apps = Nothing
 
-            If app.status = eStatus.Deleted AndAlso String.IsNullOrEmpty(extKey) = False Then
-                Dim vault As New DataManager(Nothing) With {
-                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+            'If app.status = eStatus.Deleted AndAlso String.IsNullOrEmpty(extKey) = False Then
+            '    Dim vault As New DataManager(Nothing) With {
+            '        .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+            '        .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+            '        .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
-                vault.RemoveData(New StorageKey(extKey))
-            End If
+            '    vault.RemoveData(New StorageKey(extKey))
+            'End If
 
             If app.status = eStatus.NewAdded Then
                 Dim Entity As String = ""
