@@ -6,17 +6,20 @@
 	import Transfer from './Transfer.svelte';
 	import Pay from './Pay.svelte';
 	import { device } from '../../services/utilities/general';
-	import { deleteParam, getAllParams, deleteParams } from '../../services/utilities/urls';
-	import { menus } from '../../services/utilities/stores';
+	import { deleteParams } from '../../services/utilities/urls';
 	import { permissions } from '../../services/utilities/permissions';
 	import { truncate } from '../../services/utilities/format';
 	import { goto, activeRoute, afterUrlChange, params, url } from '@roxi/routify';
+	import { Transactions } from '../Dashboard/services';
 
-	export let open = false;
-	export let startingType = 0;
-	const payments = new Payments();
+	export let open = false,
+		startingType = 0;
+
+	const payments = new Payments(),
+		transactions = new Transactions();
 
 	let isMounted = false;
+
 	onMount(async () => {
 		$PaymentsInterface.ui.wizardType = startingType;
 		isMounted = true;
@@ -185,8 +188,11 @@
 				on:submit={() => {
 					payments.resetWizard();
 					payments.init();
+					transactions.dashboardRecentTransactions();
 				}}
-				on:clickclose={() => (open = false)} />
+				on:clickclose={() => {
+					(open = false), transactions.dashboardRecentTransactions();
+				}} />
 		{/if}
 
 		{#if $PaymentsInterface.objects.authOpen}
