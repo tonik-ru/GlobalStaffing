@@ -402,7 +402,7 @@
 			}
 			error = true;
 			errorMessage = 'Multiple spaces are not allowed';
-		} else if (pattern && !value.match(pattern)) {
+		} else if (pattern && value && !value.match(pattern)) {
 			error = true;
 		} else if (type == 'email') {
 			error = !Regex.Email().test(value);
@@ -457,9 +457,9 @@
 			if (value) {
 				if (value.length < minLength) {
 					error = true;
-					if (minLength == maxLength){
-						errorMessage = 'Value must be '+minLength+' digits long.';
-					}else{
+					if (minLength == maxLength) {
+						errorMessage = 'Value must be ' + minLength + ' digits long.';
+					} else {
 						errorMessage = 'Value should be min ' + minLength + ' and max ' + maxLength + ' symbols';
 					}
 				} else {
@@ -471,9 +471,9 @@
 			if (value) {
 				if (value.length > maxLength) {
 					error = true;
-					if (minLength == maxLength){
-						errorMessage = 'Value must be '+minLength+' digits long.';
-					}else{
+					if (minLength == maxLength) {
+						errorMessage = 'Value must be ' + minLength + ' digits long.';
+					} else {
 						errorMessage = 'Value should be min ' + minLength + ' and max ' + maxLength + ' symbols';
 					}
 				} else {
