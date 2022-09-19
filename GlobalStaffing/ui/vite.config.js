@@ -39,7 +39,7 @@ export default defineConfig({
 		include: ['svelte-qrcode/src/lib/qrcode/index.js'],
 	},
 	esbuild: {
-		drop: production ? ['console', 'debugger'] : [],
+		// drop: production ? ['console', 'debugger'] : [],
 	},
 	plugins: [
 		ViteWebfontDownload(['https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap'], {
@@ -106,18 +106,18 @@ export default defineConfig({
 			filename: 'sw.js',
 			outDir: 'public',
 			manifestFilename: 'manifest.json',
-			registerType: 'autoUpdate',
+			registerType: 'prompt',
 			manifest: false,
 			injectManifest: false,
 			devOptions: {
-				enabled: false,
+				enabled: true,
 			},
 			workbox: {
 				globPatterns: ['**/*.{js,css,html}'],
 				globIgnores: ["**\/node_modules\/**\/*", "**\/assets\/ContentTheme\/**\/*"],
 				cleanupOutdatedCaches: true,
 				cacheId: appVersion,
-				skipWaiting: true, // observer this as warning are given here https://web.dev/service-worker-lifecycle/#skip_the_waiting_phase
+				skipWaiting: false, // observer this as warning are given here https://web.dev/service-worker-lifecycle/#skip_the_waiting_phase
 			}, 
 		}),
 	],
@@ -158,6 +158,6 @@ export default defineConfig({
 		'process.env.DEVICE': JSON.stringify('desktop'),
 		'process.env.PRODUCTION': production,
 		'process.env.SERVERMODE': serverMode,
-		"$$AppVersion$$": appVersion
+		"__AppVersion__": appVersion
 	},
 });

@@ -35,14 +35,12 @@
 		}
 		return tipText;
 	};
-
-
 </script>
 
 {#if $AccountsInterface.objects.banks.length > 0 && $AccountsInterface.states.isLoadBanks}
 	<div class="container page_main mb-3">
 		<div class="mb-4 dt w100">
-			<DataGrid search sortable mobileFlex={false} mobileColumnsIndex="0,6"  className="mb-0">
+			<DataGrid search sortable mobileFlex={false} mobileColumnsIndex="0,6" className="mb-0">
 				<div class="g-h">
 					<div class="g-c">Name</div>
 					<div class="g-c">API Key</div>
@@ -61,8 +59,8 @@
 						</div>
 						<div class="g-c mor3 flex-1">
 							<span class="dgrid_usage_rel" data-tip={generateTip(app.accounts)}>
-							{app.accounts.length}
-						</span>
+								{app.accounts.length}
+							</span>
 						</div>
 						<div class="g-c action">
 							<div class="d-flex gap-1 justify-content-end">
@@ -93,7 +91,7 @@
 	<div class="container page_main mb-5">
 		<div class="mb-4 dt w100 grid_regular">
 			<div id="MainContent_noDebitMsg" class="missingDataMessage mis_payee">
-				<img src="/ui/public/content/images/modules/missingBank@2x.png" width="96" alt="Missing Payees" />
+				<img src="/assets/content/images/modules/missingBank@2x.png" width="96" alt="Missing Payees" />
 				<span class="messageTitle">Add Your Bank Account.</span>
 				<span class="messageText">Please add a bank by clicking on the "Add Bank" button.</span>
 				<Button icon="add-plus" text="Add Bank" className="round btn-lg AlignCenter" />

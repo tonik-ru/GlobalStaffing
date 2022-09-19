@@ -6,10 +6,10 @@
 	const { offlineReady, needRefresh, updateServiceWorker } = useRegisterSW({
 		onRegistered(swr) {
 			console.log(`SW registered: ${swr}`);
-			swr &&
-				setInterval(() => {
-					swr.update();
-				}, 5 * 60 * 1000); // 5 minutes
+			// swr &&
+			// 	setInterval(() => {
+			// 		swr.update();
+			// 	}, 5 * 60 * 1000); // 5 minutes
 		},
 		onRegisterError(error) {
 			console.log('SW registration error', error);
@@ -21,13 +21,15 @@
 		needRefresh.set(false);
 	}
 
-	$: if ($needRefresh) {
-		if (window.location.pathname == '/login') {
-			console.log('auto update cache');
-			updateServiceWorker(true);
-			close();
-		}
-	}
+	$: console.log($needRefresh);
+
+	// $: if ($needRefresh) {
+	// 	if (window.location.pathname == '/login') {
+	// 		console.log('auto update cache');
+	// 		updateServiceWorker(true);
+	// 		close();
+	// 	}
+	// }
 </script>
 
 {#if $needRefresh}

@@ -14,7 +14,7 @@
 	import { accountInformation } from './services/utilities/stores';
 	import { handleInit } from './main-shared';
 	import { bbaRegisterSW } from './registerSW.js';
-	// import ReloadPrompt from './ReloadPrompt.svelte';
+	import ReloadPrompt from './ReloadPrompt.svelte';
 
 	import './css/bootstrap.css';
 	import './css/webapp.css';
@@ -51,9 +51,9 @@
 			html.setAttribute('data-theme', dark === 'true' ? 'dark' : 'light');
 		}
 
-		if (isProduction) {
-			await bbaRegisterSW();
-		}
+		// if (isProduction) {
+		await bbaRegisterSW();
+		// }
 
 		// if (isProduction && hostname != "localhost" && hostname.indexOf("globaltest") < 0 ) {
 		// 	Sentry.init({
@@ -80,11 +80,11 @@
 		name="description"
 		content="Chimpion created the first ever online banking for the crypto community. Allowing you to safely and securely centralize all your crypto and bank accounts in one place." />
 
-	<meta name="appVersion" content="$$AppVersion$$" />
+	<meta name="appVersion" content="__AppVersion__" />
 
 	{#if appStarted}
-		<link rel="stylesheet" href="{src}/assets/ContentTheme/{tID}/webapp-theme.css?v=$$AppVersion$$" />
-		<link rel="stylesheet" href="{src}/assets/ContentTheme/{tID}/webapp_low-theme.css?v=$$AppVersion$$" />
+		<link rel="stylesheet" href="{src}/assets/ContentTheme/{tID}/webapp-theme.css?v=__AppVersion__" />
+		<link rel="stylesheet" href="{src}/assets/ContentTheme/{tID}/webapp_low-theme.css?v=__AppVersion__" />
 
 		<!-- PWA COLORS AND ICONS -->
 		<link rel="apple-touch-icon" sizes="180x180" href="{src}/assets/ContentTheme/{tID}/favicon/apple-touch-icon.png" />
@@ -103,9 +103,9 @@
 </svelte:head>
 {#if appStarted}
 	<div id="bba" class="device_{deviceName} __t2">
+		<ReloadPrompt />
 		<Router {routes} />
 		<ModalHandler bind:open={modalOpen} uniqueID={1} />
-		<!-- <ReloadPrompt /> -->
 	</div>
 {/if}
 
