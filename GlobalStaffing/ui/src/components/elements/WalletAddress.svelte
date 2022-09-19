@@ -8,15 +8,19 @@
 	import { SvgIcon } from '../../services/elements';
 	import { device } from '../../services/utilities/general';
 	import { truncate } from '../../services/utilities/format';
-	export let address = '';
-	export let className = '';
-	export let shorten = false;
-	export let shortenMobile = true;
+
+	export let address = '',
+		className = '',
+		shorten = false,
+		shortenMobile = true;
 	// export let tiny = false;
 
-	let ref;
-	let copied = false;
-	let walletAddress = address;
+	let ref,
+		copied = false,
+		walletAddress = address,
+		minW = undefined,
+		minH = undefined;
+
 	if (shorten || (shortenMobile && $device.mobile)) {
 		walletAddress = truncate(address);
 	}
@@ -29,8 +33,6 @@
 		el.setSelectionRange(length, length);
 	};
 
-	let minW = undefined;
-	let minH = undefined;
 	const handleCopy = () => {
 		navigator.clipboard.writeText(address).then(function () {
 			minW = ref.clientWidth;

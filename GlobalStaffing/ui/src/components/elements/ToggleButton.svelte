@@ -12,69 +12,70 @@
 	import { circOut } from 'svelte/easing';
 	import clone from 'just-clone';
 
-	export let forceInitialRun = false;
-	export let items: any = []; // text, value, onClick
-	export let required = false;
-	export let disabled = false;
-	export let selectedValue = undefined;
-	export let selectedValue2 = undefined;
-	export let multiple = false;
-	export let maxSelect = 999;
-	export let valueToArray = false;
-	export let className = '';
-	export let buttonClass = '';
-	export let size = ''; //sm//lg
-	export let componentClass = '';
-	export let spread = false;
-	export let label = '';
-	export let tip = '';
-	export let itemsConstructor = '';
-	export let pill = undefined;
-	export let nav = undefined;
-	export let ticket = undefined;
-	export let preselectItem: boolean | number = nav ? true : false;
-	export let preserveSelectedValue = false;
-	export let coins = false;
-	export let iconPosition: string = nav ? 'left' : ''; //left
-	export let iconSize: number = nav ? 18 : 22;
-	export let hideIcons: boolean = false;
-	export let maxShowItems: number = undefined;
-	export let moreItemsText: string = 'Show More';
-	export let lessItemsText: string = 'Show Less';
-	export let moreItemsTop = false;
-	export let selectedValueArray = [];
-
-	/* addon on items constructor */
-	export let itemAddonText = ''; //similar to itemsConstructor, set your object KEY
-	export let itemAddonTextClass = '';
-	export let itemAddonSubText = ''; //similar to itemsConstructor, set your object KEY
-	export let itemAddonSubTextClass = '';
-	export let addonTitle = ''; //similar to itemsConstructor, set object KEY for title/subtitle
-	export let addonTitleClass = '';
-	export let addonParentClass = ''; // set class name for
+	export let forceInitialRun = false,
+		items: any = [], // text, value, onClick
+		required = false,
+		disabled = false,
+		selectedValue = undefined,
+		selectedValue2 = undefined,
+		multiple = false,
+		maxSelect = 999,
+		valueToArray = false,
+		className = '',
+		buttonClass = '',
+		size = '', //sm//lg
+		componentClass = '',
+		spread = false,
+		label = '',
+		tip = '',
+		itemsConstructor = '',
+		pill = undefined,
+		nav = undefined,
+		ticket = undefined,
+		preselectItem: boolean | number = nav ? true : false,
+		preserveSelectedValue = false,
+		coins = false,
+		iconPosition: string = nav ? 'left' : '', //left
+		iconSize: number = nav ? 18 : 22,
+		hideIcons: boolean = false,
+		maxShowItems: number = undefined,
+		moreItemsText: string = 'Show More',
+		lessItemsText: string = 'Show Less',
+		moreItemsTop = false,
+		selectedValueArray = [],
+		/* addon on items constructor */
+		itemAddonText = '', //similar to itemsConstructor, set your object KEY
+		itemAddonTextClass = '',
+		itemAddonSubText = '', //similar to itemsConstructor, set your object KEY
+		itemAddonSubTextClass = '',
+		addonTitle = '', //similar to itemsConstructor, set object KEY for title/subtitle
+		addonTitleClass = '',
+		addonParentClass = '', // set class name for
+		itemSelectedKey = '';
 
 	if (multiple) nav = false; // nav not allowed with multiple
 
-	let showingAllItems = false;
-
-	let itemTextKey = 'text';
-	let itemValueKey = 'value';
-	let itemValue2Key = 'value2';
-	let itemSubKey = 'sub';
-	export let itemSelectedKey = '';
-	let itemsWPreselectData = [];
-
-	let checked = false;
-	let ref;
-	let isMounted = false;
-	let initialMaxShowItems = maxShowItems;
-
-	let hasValue2 = itemsConstructor && itemsConstructor.indexOf('value2') > -1;
-	let showNavSelected = true;
+	let showingAllItems = false,
+		itemTextKey = 'text',
+		itemValueKey = 'value',
+		itemValue2Key = 'value2',
+		itemSubKey = 'sub',
+		itemsWPreselectData = [],
+		checked = false,
+		ref,
+		isMounted = false,
+		initialMaxShowItems = maxShowItems,
+		hasValue2 = itemsConstructor && itemsConstructor.indexOf('value2') > -1,
+		showNavSelected = true,
+		userInteraction = false,
+		prevValue,
+		originalDataSelectedValue = undefined,
+		preselected = undefined,
+		currentItems: any = [],
+		prevMaxSelect = maxSelect;
 
 	const dispatch = createEventDispatcher();
 
-	let userInteraction = false;
 	const handleSelect = (value, value2 = undefined) => {
 		userInteraction = true;
 		if (!multiple && !valueToArray) {
@@ -100,9 +101,6 @@
 			}
 		}
 	};
-
-	let preselected = undefined;
-	let currentItems: any = [];
 
 	const navBGSet = (selValue?) => {
 		if (!nav) return;
@@ -202,8 +200,6 @@
 		dispatch('select');
 	};
 
-	let prevValue;
-	let originalDataSelectedValue = undefined;
 	$: {
 		if (itemSelectedKey) {
 			itemsWPreselectData = items.filter((i) => i[itemSelectedKey]);
@@ -256,15 +252,12 @@
 		if (prevValue != selectedValue) {
 			navBGSet(selectedValue);
 		}
-		
+
 		if (selectedValue !== undefined) {
 			prevValue = selectedValue;
 		}
-
-
 	}
 
-	let prevMaxSelect = maxSelect;
 	$: if (isMounted && multiple && maxSelect && maxSelect !== prevMaxSelect) {
 		selectedValueArray = [];
 		prevMaxSelect = maxSelect;

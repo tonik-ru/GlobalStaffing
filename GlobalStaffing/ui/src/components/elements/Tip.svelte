@@ -11,17 +11,17 @@
 
 	export const className = '';
 	export const size: string | number = $device.mobile ? 20 : 16;
-	export let title: string = '';
-	export let text: string = '';
-	export let tooltip: string = '';
+	export let title: string = '',
+		text: string = '',
+		tooltip: string = '';
 
 	if (tooltip && !text) {
 		text = tooltip;
 	}
 
-	let hasSlots = $$slots.default != undefined ? true : false;
+	let hasSlots = $$slots.default != undefined ? true : false,
+		openModal = false;
 
-	let openModal = false;
 	const handleClick = () => {
 		openModal = true;
 	};
