@@ -457,7 +457,11 @@
 			if (value) {
 				if (value.length < minLength) {
 					error = true;
-					errorMessage = 'Value should be min ' + minLength + ' and max ' + maxLength + ' symbols';
+					if (minLength == maxLength){
+						errorMessage = 'Value must be '+minLength+' digits long.';
+					}else{
+						errorMessage = 'Value should be min ' + minLength + ' and max ' + maxLength + ' symbols';
+					}
 				} else {
 					error = false;
 					errorMessage = '';
@@ -467,7 +471,11 @@
 			if (value) {
 				if (value.length > maxLength) {
 					error = true;
-					errorMessage = 'Value should be min ' + minLength + ' and max ' + maxLength + ' symbols';
+					if (minLength == maxLength){
+						errorMessage = 'Value must be '+minLength+' digits long.';
+					}else{
+						errorMessage = 'Value should be min ' + minLength + ' and max ' + maxLength + ' symbols';
+					}
 				} else {
 					error = false;
 					errorMessage = '';
