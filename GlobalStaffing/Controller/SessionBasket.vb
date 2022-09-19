@@ -4750,7 +4750,7 @@ Public Class SessionBasket
             If V.RecentLoginAttempts < 3 Then
                 If CurrentVisitor.ActiveCustomer IsNot Nothing Then
                     CurrentTheme("").SendSMS(SMSNotifications(CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert), "Invalid 2fa was used in your " & CurrentTheme("").Name & " account")
-                    CurrentTheme("").SendEmail(EmailNotifications(CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert), "Invalid 2fa was used in your " & CurrentTheme("").Name & " account", "Invalid two-factor authentication token was used in your " & CurrentTheme("").Name & " account.  If this was not you. You must change your password immidiatly or contact us for futher assistance", "")
+                    CurrentTheme("").SendEmail(EmailNotifications(CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert), "Invalid 2fa was used in your " & CurrentTheme("").Name & " account", "Invalid two-factor authentication token was used in your " & CurrentTheme("").Name & " account.  If this was not you, you must change your password immediately or contact us for further assistance", "")
                 End If
             Else
                 Dim params As New List(Of SqlParameter)
