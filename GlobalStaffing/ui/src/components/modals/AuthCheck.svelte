@@ -136,7 +136,7 @@
 
 			{#if data.pin}
 				<Input
-					type="text"
+					type="pin"
 					nativeAutocomplete={false}
 					required="silent"
 					placeholder="PIN Code"

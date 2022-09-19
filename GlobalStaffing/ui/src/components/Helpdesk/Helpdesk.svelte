@@ -655,7 +655,9 @@
 		</div>
 	</div>
 {:else}
-	<ActivityLoader />
+	<div class="container">
+		<ActivityLoader />
+	</div>
 {/if}
 
 {#if $HelpdeskInterface.objects.modal && $HelpdeskInterface.objects.modal.open}
