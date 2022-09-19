@@ -76,10 +76,10 @@
 
 					{#each $AddressBookInterface.data as recipient}
 						<div class="g-r flex-wrap" on:mouseenter={(event) => rowActions(event, true)} on:mouseleave={(event) => rowActions(event, false)}>
-							<div class="g-c mor3 flex-1">
+							<div class="g-c mor3 flex-1 short">
 								{recipient.name}
 							</div>
-							<div class="g-c mor3 flex-1">
+							<div class="g-c mor3 flex-1 short">
 								{recipient.company}
 							</div>
 							<div class="g-c mor3 flex-1">
@@ -146,9 +146,22 @@
 		on:close={() => handleClose()} />
 {/if}
 <style>
+	@media (min-width: 1401px){
+		:global(.short){
+			max-width: 215px;
+		}
+	}
+	@media (min-width: 1201px) and (max-width: 1400px){
+		:global(.short){
+			max-width: 150px;
+		}
+	}
 	@media (min-width: 992px) and (max-width: 1200px){
 		:global(.isTable .g-r .g-c) {			
 			word-break: break-all;
+		}
+		:global(.short){
+			max-width: 151px;
 		}
 	}
 </style>

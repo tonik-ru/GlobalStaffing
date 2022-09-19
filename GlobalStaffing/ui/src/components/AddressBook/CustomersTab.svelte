@@ -110,7 +110,7 @@
 							class="g-r align-items-center flex-wrap {customer.active ? '' : 'deactive'}"
 							on:mouseenter={(event) => rowActions(event, true)}
 							on:mouseleave={(event) => rowActions(event, false)}>
-							<div class="g-c mor3 flex-1">
+							<div class="g-c mor3 flex-1 short">
 								{customer.name}
 							</div>
 							<div class="g-c mor3 flex-1">
@@ -184,5 +184,21 @@
 <style>
 	.deactive {
 		color: #ababab;
+	}
+
+	@media (min-width: 1201px) {
+		:global(.short){
+			max-width: 150px;
+			word-break: break-all;
+    		width: 100%;
+		}
+	}
+	@media (min-width: 992px) and (max-width: 1200px){
+		:global(.isTable .g-r .g-c) {			
+			word-break: break-all;
+		}
+		:global(.short){
+			max-width: 151px;
+		}
 	}
 </style>
