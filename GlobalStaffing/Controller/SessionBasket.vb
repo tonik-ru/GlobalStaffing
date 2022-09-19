@@ -3558,7 +3558,7 @@ Public Class SessionBasket
 
 
 
-    Public Shared Function GetTransferFeeWithProfit(Customer As Customer, Fees As ExchangeService.Fee(), fiatGrossAmount As Decimal, fiatReserveAmount As Decimal, Anonymous As eAnonymousType, CardFill As Boolean, TransactionID As Integer, WithdrawExchange As ExchangeService.Exchange, toCoinCode As String, Direction As eTransferDirection) As FeeAmount
+    Public Shared Function GetTransferFeeWithProfit(Customer As Customer, Fees As IEnumerable(Of ExchangeService.Fee), fiatGrossAmount As Decimal, fiatReserveAmount As Decimal, Anonymous As eAnonymousType, CardFill As Boolean, TransactionID As Integer, WithdrawExchange As ExchangeService.Exchange, toCoinCode As String, Direction As eTransferDirection) As FeeAmount
         Dim tempFees As Decimal = fiatReserveAmount
         Dim withdrawFees As Decimal = 0
 

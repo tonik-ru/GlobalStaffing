@@ -181,7 +181,7 @@ Public Class Form1
         ' IZKBbf5FjMtBSmrXvLffT7ozRXO/DYjyUa/PLRJuMLFjbLsoyqyco8GZPjPk5Qfw5wlma/LWaISDqgDqxihIr3EYyUf2PKISuKG5YpRzNx1QjwJwcKxBnwJa0esHacunWPWcjmtRH7sJHBL0fj9LdxD+YG3kU3glg1yUtPf3xOOtyH0tg/FHKCLwudE8JX/qOgPzLRtAU2pwKNB3A0etXw==
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommissionHandler))
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.InterestWalletHandler), 60)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.InterestWalletHandler), 60)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 6)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ReplenishmentHandler), 33)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.TempWalletHandler), 15)
@@ -193,7 +193,7 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 195)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.QbTransactionHandler), 163)
 
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 163)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 40)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.FiatAmountHandler)).ConfigureAwait(False)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.NftFeeHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.NftHarvestStatsHandler))
@@ -296,7 +296,7 @@ Public Class Form1
                 Dim Total As New Dictionary(Of Integer, Decimal)
                 For Each T In trlist
                     Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
-                    Dim es = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID).ConfigureAwait(False)
+                    Dim es = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID, True).ConfigureAwait(False)
                     Dim Direction As eTransferDirection = IIf(T.toAmountFixed, eTransferDirection.Receiving, eTransferDirection.Sending)
                     Dim isDebitCard As Boolean = T.toAddress.StartsWith("DebitCard:") OrElse T.toAddress.StartsWith("card:")
                     Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, es.Fees, T.fromAmountFiat, 0, P.Anonymous, isDebitCard, T.id, P.withdrawExchangeID, T.toCoinCode, Direction).Amount

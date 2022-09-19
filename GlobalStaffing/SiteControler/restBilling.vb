@@ -49,7 +49,7 @@ Public Class restBilling
         output.fees = New List(Of TransactionFeeDetail)
         output.transactions = New List(Of TransactionFeeDetail)
 
-        If DS.Tables("fees").Rows.Count > 0 AndAlso DS.Tables("info").Rows(0)("serviceFee") <> 0 Then
+        If DS.Tables("info").Rows.Count > 0 AndAlso DS.Tables("info").Rows(0)("serviceFee") <> 0 Then
             output.transactions.Add(New TransactionFeeDetail With {.Type = "Service Fee", .Cost = Math.Abs(DS.Tables("info").Rows(0)("serviceFee"))})
         End If
 

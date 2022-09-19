@@ -549,7 +549,7 @@ Public Class ConsistencyCheckingHandler
             If T.exchangeTicketID <= 0 Then
                 Info(T, "Wrong exchange task ID: " & T.exchangeTicketID.ToString)
             Else
-                es = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID).ConfigureAwait(False)
+                es = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID, True).ConfigureAwait(False)
             End If
             'intermediate address
             If DS.Tables("interProfile").Rows.Count <> 1 Then Throw New Exception("Wrong intermediate profile count: " & DS.Tables("interProfile").Rows.Count.ToString)
@@ -706,7 +706,7 @@ Public Class ConsistencyCheckingHandler
             If T.exchangeTicketID <= 0 Then
                 Info(T, "Wrong exchange task ID: " & T.exchangeTicketID.ToString)
             Else
-                es = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID).ConfigureAwait(False)
+                es = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID, True).ConfigureAwait(False)
             End If
             If Not String.IsNullOrEmpty(T.fromWalletBB) OrElse Not String.IsNullOrEmpty(T.txIDBB) Then
                 'BB with FinalDestination=false sends to Exchange service and then service withdraw toCoin to destination
@@ -1126,7 +1126,7 @@ Public Class ConsistencyCheckingHandler
             If det.To.ToLower <> T.toAddress.ToLower Then
                 Dim flag As Boolean = True
                 If T.exchangeTicketID > 0 Then
-                    Dim status = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID).ConfigureAwait(False)
+                    Dim status = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID, True).ConfigureAwait(False)
                     If det.To.EnsureHexPrefix.ToLower = status.DepositAddress.EnsureHexPrefix.ToLower Then
                         flag = False
                     End If

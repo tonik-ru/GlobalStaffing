@@ -2399,7 +2399,7 @@ Public Class PendingTransactionHandler
         Return DT.Rows(0).Item("id")
     End Function
 
-    Private Async Function InsertTransactionFeeDetailsAsync(feeID As Integer, transactionID As Integer, fiatGrossAmount As Decimal, Fees As ExchangeService.Fee(), Direction As eTransferDirection) As Task
+    Private Async Function InsertTransactionFeeDetailsAsync(feeID As Integer, transactionID As Integer, fiatGrossAmount As Decimal, Fees As IEnumerable(Of ExchangeService.Fee), Direction As eTransferDirection) As Task
         If Fees Is Nothing Then
             Return
         End If
@@ -2421,8 +2421,8 @@ Public Class PendingTransactionHandler
                         Else
                             amount = amount / 3000 * fiatGrossAmount
                         End If
-                    ElseIf type = ExchangeService.FeeType.Withdrawal AndAlso Direction = eTransferDirection.Sending Then
-                        Continue For 'sender is not paying for the loss of receiver
+                        'ElseIf type = ExchangeService.FeeType.Withdrawal AndAlso Direction = eTransferDirection.Sending Then
+                        '    Continue For 'sender is not paying for the loss of receiver
                     End If
 
 
@@ -2509,6 +2509,13 @@ Public Class PendingTransactionHandler
         Finally
             SubTask.Exit()
         End Try
+    End Function
+
+    Private Function ChargeNetworkFee(T As Transaction, fromWallet As CustomerAccount) As Boolean
+        Dim Direction As eTransferDirection = IIf(T.toAmountFixed, eTransferDirection.Receiving, eTransferDirection.Sending)
+        Dim code = If(Not String.IsNullOrEmpty(fromWallet.bbCoinCode), fromWallet.bbCoinCode, T.fromCoinCode)
+        Dim fromCoin As CryptoCoin = Coins.FindCoin(code, If(Not String.IsNullOrEmpty(fromWallet.bbCoinCode), "BB", fromWallet.network))
+        Return fromCoin.isbbEthBlockchain OrElse fromCoin.IsNative = False OrElse (fromCoin.IsNative AndAlso Direction = eTransferDirection.Receiving)
     End Function
 
     Private Async Function ProcessStep6(T As Transaction) As Task(Of Boolean)
@@ -3038,7 +3045,7 @@ Public Class PendingTransactionHandler
                             End If
                             Dim res As ExchangeTaskResult = Nothing
                             If T.exchangeTicketID > 0 Then
-                                res = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID).ConfigureAwait(False)
+                                res = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID, ChargeNetworkFee(T, wFrom)).ConfigureAwait(False)
                                 If res.Status = ExchangeTaskStatus.StatusCompleted Then
                                     newConfirmStatus = eTransactionStatus.Step7
                                 End If
@@ -3281,7 +3288,7 @@ Public Class PendingTransactionHandler
                 If Not String.IsNullOrEmpty(Wfrom.bbAddress) Then
                     Dim toAddress = Nothing
                     If T.exchangeTicketID > 0 Then
-                        Dim rslt As ExchangeTaskResult = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID).ConfigureAwait(False)
+                        Dim rslt As ExchangeTaskResult = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID, ChargeNetworkFee(T, Wfrom)).ConfigureAwait(False)
                         toAddress = rslt?.DepositAddress
                         If rslt.Status = ExchangeTaskStatus.StatusCancelled Then
                             newConfirmStatus = eTransactionStatus.Cancelled
@@ -3402,7 +3409,7 @@ Public Class PendingTransactionHandler
                 If T.exchangeTicketID = -2 Then 'must be cancelled due to validation error during submit
                     result = New ExchangeTaskResult With {.State = ExchangeTaskState.Cancelled}
                 Else
-                    result = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID).ConfigureAwait(False)
+                    result = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID, ChargeNetworkFee(T, Wfrom)).ConfigureAwait(False)
                 End If
                 If result.Status = ExchangeTaskStatus.StatusInProgress Then
                     If T.cancelBy > 0 OrElse SessionBasket.TransactionCancelPending(T.id) Then
@@ -3561,7 +3568,7 @@ Public Class PendingTransactionHandler
                 If T.exchangeTicketID = -2 Then 'must be cancelled due to validation error during submit
                     result = New ExchangeTaskResult With {.State = ExchangeTaskState.Cancelled}
                 Else
-                    result = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID).ConfigureAwait(False)
+                    result = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID, ChargeNetworkFee(T, Wfrom)).ConfigureAwait(False)
                 End If
                 Dim newConfirmStatus = eTransactionStatus.SentToDestination
                 Dim pList As New List(Of SqlParameter)

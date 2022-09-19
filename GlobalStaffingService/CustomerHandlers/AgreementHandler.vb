@@ -47,7 +47,7 @@ Public Class AgreementHandler
                                 Logger.Log("AgreementHandler.RunAsync", lastError & R("id"))
                             End If
                         Else 'from exchange
-                            Dim result = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(R("exchangeTask")).ConfigureAwait(False)
+                            Dim result = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(R("exchangeTask"), True).ConfigureAwait(False)
                             If Not String.IsNullOrEmpty(result.txID) Then
                                 pList.Clear()
                                 pList.Add(New SqlParameter("@id", R("id")))

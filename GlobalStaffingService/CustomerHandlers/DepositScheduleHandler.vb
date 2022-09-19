@@ -196,7 +196,7 @@ Public Class DepositScheduleHandler
                 Dim newConfirmStatus = eTransactionStatus.Processing
                 Dim pList As New List(Of SqlParameter)
                 If T.exchangeTicketID > 0 Then
-                    Dim result = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID).ConfigureAwait(False)
+                    Dim result = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID, True).ConfigureAwait(False)
                     If result.Status = ExchangeTaskStatus.StatusCancelled Then
                         newConfirmStatus = eTransactionStatus.Cancelled
                     ElseIf result.Status = ExchangeTaskStatus.StatusCompleted AndAlso Not String.IsNullOrEmpty(result.txID) Then

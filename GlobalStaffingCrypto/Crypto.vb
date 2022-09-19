@@ -492,7 +492,7 @@ Public Class Crypto
         Return -1
     End Function
 
-    Public Shared Async Function GetExchangeStatusAsync(exchangeTaskID As Integer) As Task(Of ExchangeTaskResult)
+    Public Shared Async Function GetExchangeStatusAsync(exchangeTaskID As Integer, chargeNetworkFee As Boolean) As Task(Of ExchangeTaskResult)
         Dim ec As New ExchangeService.TokensExchangeServiceClient()
         Dim status = Await ec.GetExchangeTaskStatusAsync(exchangeTaskID).ConfigureAwait(False)
         Dim ret As New ExchangeTaskResult
@@ -506,9 +506,14 @@ Public Class Crypto
         ret.LockedAmount = status.LockedAmount
         ret.ProcessedAmount = status.ProcessedAmount
         ret.outTxID = status.WalletTxId
-        ret.Fees = status.Fees
+        ret.Fees = New List(Of Fee)(status.Fees)
         ret.PurchasedGiftCard = status.PurchasedGiftCard
         ret.SentToDestination = status.CoinsSentToDestination
+
+        If Not chargeNetworkFee Then
+            Dim amountUSD = ret.Fees.Where(Function(x) x.FeeType = FeeType.Network).Sum(Function(x) x.AmountUSD)
+            ret.Fees.Add(New Fee() With {.FeeType = FeeType.Network, .AmountUSD = -amountUSD})
+        End If
 
         If status.AmountUserWillReceive IsNot Nothing Then
             ret.OutputAmountUSDC = status.AmountUserWillReceive.AmountUSDC
