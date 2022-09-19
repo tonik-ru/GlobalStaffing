@@ -25,6 +25,8 @@ Public Class GasStationCollectionHandler
 
                 Dim flag As eUrgencyFlag = Val(R("flag"))
 
+                Dim profile = (Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(R("customerID")).ConfigureAwait(False))?.Tables(0).Select("incomingTransfer=1")?.FirstOrDefault()?.Field(Of Integer)("id")
+
                 Dim params As New List(Of SqlParameter)
 
                 params.Add(New SqlParameter("@id", -1))
@@ -49,7 +51,9 @@ Public Class GasStationCollectionHandler
                 If bbW IsNot Nothing Then
                     params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
                 End If
-
+                If profile.HasValue AndAlso profile.Value > 0 Then
+                    params.Add(New SqlParameter("@destinationProfileID", profile))
+                End If
                 Await DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray).ConfigureAwait(False)
             Next
         Catch ex As Exception
