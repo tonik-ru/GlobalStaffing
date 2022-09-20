@@ -7,14 +7,13 @@
 	import { Invoices, Recipient, InvoicesInterface, itemsTotal } from './services';
 	import { onMount } from 'svelte';
 
-	let recipient = null;
-	let modalComponent;
-	let modalOpen = false;
-	let modalTitle = '';
-	let passData;
+	let recipient = null,
+		modalComponent,
+		modalOpen = false,
+		passData;
 
-	let coreInvoices = new Invoices();
-	let coreRecipient = new Recipient();
+	const coreInvoices = new Invoices(),
+		coreRecipient = new Recipient();
 
 	onMount(async () => {
 		let invoice = await coreInvoices.loadNewInvoice();
@@ -41,11 +40,7 @@
 		import('./NewCustomerModal.svelte').then((component) => {
 			modalComponent = component.default;
 			modalOpen = true;
-			if (id) {
-				passData = id;
-			} else {
-				passData = '';
-			}
+			passData = (id && id) || '';
 		});
 	};
 
@@ -53,8 +48,8 @@
 		let invoice = $InvoicesInterface.data.workingData['invoices'][0];
 		if (!invoice) return;
 
-		const dueDate = invoice.dueDate;
-		const expirationDate = invoice.expirationDate;
+		const dueDate = invoice.dueDate,
+			expirationDate = invoice.expirationDate;
 
 		if (!expirationDate || expirationDate.startsWith('000') || new Date(dueDate).getTime() > new Date(expirationDate).getTime()) {
 			invoice.expirationDate = dueDate;
@@ -63,7 +58,7 @@
 </script>
 
 <!-- ##################### -->
-<div id="invoice" class="container">
+<div id="invoice" class="container" on:dragstart|preventDefault={() => null}>
 	{#if $InvoicesInterface.data.workingData && $InvoicesInterface.data.workingData.invoices[0] && $InvoicesInterface.states.editInvoice}
 		{#if $InvoicesInterface.states.invoiceID > -1}
 			<div class="row justify-content-end align-items-end flex-column mb-5">
@@ -234,7 +229,15 @@
 							<div class="col-12 d-flex align-items-end flex-column gap-1 mt-3" class:disabled={!$InvoicesInterface.states.isNewInvoice}>
 								<ToggleSwitch label="Force Payment" size="sm" on:check={() => ($InvoicesInterface.forcePayment = true)} on:uncheck={() => ($InvoicesInterface.forcePayment = false)} />
 								{#if $InvoicesInterface.forcePayment}
-									<Input destroyCleanupValue="" size="sm" className="mb-4" disabled={!$InvoicesInterface.states.isNewInvoice} parentStyle="max-width:350px" placeholder="Reason" required bind:value={$InvoicesInterface.clientNote} />
+									<Input
+										destroyCleanupValue=""
+										size="sm"
+										className="mb-4"
+										disabled={!$InvoicesInterface.states.isNewInvoice}
+										parentStyle="max-width:350px"
+										placeholder="Reason"
+										required
+										bind:value={$InvoicesInterface.clientNote} />
 								{/if}
 							</div>
 						{/if}
