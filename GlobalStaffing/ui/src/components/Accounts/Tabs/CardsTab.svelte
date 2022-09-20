@@ -88,7 +88,7 @@
 {#if $AccountsInterface.objects.cards.length > 0 && $AccountsInterface.states.isLoadCards}
 	<div class="container page_main mb-3">
 		<div class="mb-4 dt w100">
-			<DataGrid search sortable mobileFlex={false} mobileColumnsIndex="0,6"  className="mb-0">
+			<DataGrid search sortable mobileFlex={false} mobileColumnsIndex="0,6" className="mb-0">
 				<div class="g-h">
 					<div class="g-c">Name</div>
 					<div class="g-c">Type</div>
@@ -138,12 +138,7 @@
 	</div>
 
 	{#if modalOpen}
-		<EditAccount 
-		editType = "cards"
-		data={data}
-		handleClose={() => handleClose()}
-		saveAccount={() => saveAccount(data)}
-		/>
+		<EditAccount editType="cards" {data} handleClose={() => handleClose()} saveAccount={() => saveAccount(data)} />
 	{/if}
 
 	{#if modalInfo}

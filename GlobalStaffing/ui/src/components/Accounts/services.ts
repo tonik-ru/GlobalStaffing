@@ -600,44 +600,29 @@ export class Accounts {
 	};
 
 	checkProxy = async (e) => {
+		const _AccountsInterface = get(AccountsInterface);
+		_AccountsInterface.states.proxyState = 'load';
 		updateStore.store = AccountsInterface;
-		updateStore.object = 'states';
-		updateStore.key = 'proxyState';
-		updateStore.value = 'load';
-		updateStore.update();
+		updateStore.value = _AccountsInterface;
+		updateStore.update(); // instant update for loading icon
 
 		const response = await fetch.POSTJSONSILENT('checkProxy?value=' + e, {});
 		if (response.ok) {
 			let res = await response.text();
-			if (res == 'False') {
-				updateStore.store = AccountsInterface;
-				updateStore.object = 'states';
-				updateStore.key = 'proxyState';
-				updateStore.value = 'failed';
-				updateStore.update();
-			} else {
-				updateStore.store = AccountsInterface;
-				updateStore.object = 'states';
-				updateStore.key = 'proxyState';
-				updateStore.value = 'success';
-				updateStore.update();
-			}
+			_AccountsInterface.states.proxyState = res == 'False' ? 'failed' : 'success';
 		} else {
 			console.log('failed');
-			setTimeout(() => {
-				updateStore.store = AccountsInterface;
-				updateStore.object = 'states';
-				updateStore.key = 'proxyState';
-				updateStore.value = 'failed';
-				updateStore.update();
-			}, 2500);
+			_AccountsInterface.states.proxyState = 'failed';
 		}
 
+		updateStore.store = AccountsInterface;
+		updateStore.value = _AccountsInterface;
+		updateStore.update();
+
 		setTimeout(() => {
+			_AccountsInterface.states.proxyState = 'default';
 			updateStore.store = AccountsInterface;
-			updateStore.object = 'states';
-			updateStore.key = 'proxyState';
-			updateStore.value = 'default';
+			updateStore.value = _AccountsInterface;
 			updateStore.update();
 		}, 5500);
 	};

@@ -44,7 +44,7 @@
 		modalOpen = true;
 	};
 
-	const handleClose = async (e = true) => {		
+	const handleClose = async (e = true) => {
 		modalOpen = false;
 		modalInfo = false;
 		if (e == true) {
@@ -54,7 +54,6 @@
 		success = undefined;
 		data = undefined;
 		deleteProccess = false;
-		
 	};
 
 	const saveAccount = async (dt) => {
@@ -130,12 +129,7 @@
 	</div>
 
 	{#if modalOpen}
-		<EditAccount 
-		editType = "wallet"		
-		data={data}
-		handleClose={() => handleClose()}
-		saveAccount={() => saveAccount(data)}
-		/>
+		<EditAccount editType="wallet" {data} handleClose={() => handleClose()} saveAccount={() => saveAccount(data)} />
 	{/if}
 
 	{#if modalInfo}
