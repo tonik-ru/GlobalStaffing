@@ -378,6 +378,7 @@
     <Content Include="src\components\Accounts\Tabs\AppsTab.svelte" />
     <Content Include="src\components\Accounts\Tabs\BanksTab.svelte" />
     <Content Include="src\components\Accounts\Tabs\CardsTab.svelte" />
+    <Content Include="src\components\Accounts\Tabs\EditAccount.svelte" />
     <Content Include="src\components\Accounts\Tabs\WalletsTab.svelte" />
     <Content Include="src\components\AddressBook\AddressBook.svelte" />
     <Content Include="src\components\AddressBook\CustomersTab.svelte" />

@@ -6,6 +6,7 @@
 	import { AccountsInterface, Accounts } from '../services';
 	import { appTypes, findById } from '../../../services/misc/types';
 	import { device } from '../../../services/utilities/general';
+	import EditAccount from './EditAccount.svelte';
 	const core = new Accounts();
 
 	let modalOpen = false;
@@ -137,58 +138,12 @@
 	</div>
 
 	{#if modalOpen}
-		<Modal
-			title="Edit"
-			kind="crystal"
-			open={modalOpen}
-			width={600}
-			on:submit={() => saveAccount(data)}
-			on:close={() => {
-				handleClose(false);
-			}}>
-			<div slot="subtitle" class="w100 {$device.mobile ? 'd-none' : ''}">
-				<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
-					<div class="d-flex i-vc justify-content-between gap-1 w100">
-						<div class="d-flex i-vc justify-content-center gap-4 flex-column flex-md-row w100 p-4 p-md-0">
-							<div class="mw100 gap-1">
-								<h5 class="mb-1">Edit {data.name}</h5>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-			<div>
-				<div class="fg mb-3 row">
-					<div class="col-12">
-						<Input bind:value={data.bankName} label="Card" disabled />
-					</div>
-				</div>
-				<div class="fg mb-3 row">
-					<div class="col-12">
-						<Input bind:value={data.name} label="Name" />
-					</div>
-				</div>
-				<div class="fg mb-3 row rowSeparatorTitle"><span>Card Auto Replenish Settings</span></div>
-				<div class="fg mb-3 row">
-					<div class="col-12">
-						<Label
-							text="Auto Replenish"
-							tip={`This feature will ensure that your debit card always funded.  System will fund the card with amount of your choice once card's balance falls below choosen threshold. Prinmary Account will be used to fund your card and must have enough funds to settle transaction.  Fees may apply.`} />
-						<ToggleSwitch bind:checked={data.autoReplenish} />
-					</div>
-				</div>
-				<div class="fg mb-3 row">
-					<div class="col-12">
-						<Input format="currency" bind:value={data.autoReplinishMinTrigger} disabled={!data.autoReplenish} label="Minimal Balance" />
-					</div>
-				</div>
-				<div class="fg mb-3 row">
-					<div class="col-12">
-						<Input format="currency" bind:value={data.autoReplinishAmount} disabled={!data.autoReplenish} label="Replenish Amount" />
-					</div>
-				</div>
-			</div>
-		</Modal>
+		<EditAccount 
+		editType = "cards"
+		data={data}
+		handleClose={() => handleClose()}
+		saveAccount={() => saveAccount(data)}
+		/>
 	{/if}
 
 	{#if modalInfo}

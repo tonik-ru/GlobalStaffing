@@ -11,6 +11,7 @@
 	import AccountDetails from './AccountDetails.svelte';
 	import Wizard from '../Accounts/Wizard.svelte';
 	import { goto, afterUrlChange, params } from '@roxi/routify';
+	import EditAccount from '../Accounts/Tabs/EditAccount.svelte';
 
 	let core = new Accounts(),
 		_sortable,
@@ -49,17 +50,51 @@
 	const transferFromAccount = (id) => {
 		$goto('/transfer');
 	};
+
+	let editType = '';
+	let modalOpen = false;
+	let data;
 	const editAccount = (object) => {
 		let type = 'accountW';
+		console.log(object, object.typeAccount);
+		// return;
+		data = object;
+
 		if (object.typeAccount == 'debitcard') {
 			type = 'accountD';
+			editType = 'cards';
+			modalOpen = true;
 		} else if (object.typeAccount == 'bankconnector') {
 			type = 'accountB';
+			return $goto('/settings/accounts/banks');
 		} else if (object.typeAccount == 'apiconnector') {
 			type = 'accountC';
+			editType = 'apps';
+			modalOpen = true;
+		}else{
+			editType = 'wallet';
+			modalOpen = true;
 		}
 		// window['redirectStorage']('/Accounts', 'editAcc', type + object.id);
-		$goto('/accounts');
+		// $goto('/settings/accounts');
+	};
+
+	const handleClose = async (e = true) => {
+		console.log('closing', data);
+		editType = '';
+		modalOpen = false;
+		data = undefined;
+	}
+
+	const saveAccount = async (dt) => {
+		console.log(dt);
+		// dt.status = 3;
+		// dt.forceOriginalBlockchain = !dt.forceOriginalBlockchain;
+		// let result = await core.saveApp(dt);
+		// if (result) {
+		// 	success = true;
+		// 	modalInfo = true;
+		// }
 	};
 
 	/* ---------- FILTERS ---------- */
@@ -630,8 +665,18 @@
 	{#if $AccountsInterface.objects.details}
 		<AccountDetails open={$AccountsInterface.objects.details} data={$AccountsInterface.objects.detailsData} on:close={core.detailsClose} />
 	{/if}
-</Boundary>
 
+	
+</Boundary>
+{#if modalOpen}
+		<EditAccount 
+		isDashboard={true} 
+		editType = {editType}		
+		data={data}
+		handleClose={() => handleClose()}
+		saveAccount={() => saveAccount(data)}
+		/>
+	{/if}
 <style>
 	.dashSettings .acc_i_c {
 		zoom: 0.7;

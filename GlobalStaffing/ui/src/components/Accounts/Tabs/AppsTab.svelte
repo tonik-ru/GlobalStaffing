@@ -7,6 +7,7 @@
 	import { exchangeTypesArray, exchangeTypes, getKeyByValue } from '../../../services/misc/types';
 	import { device } from '../../../services/utilities/general';
 	import { accountInformation, publicTokens } from '../../../services/utilities/stores';
+	import EditAccount from './EditAccount.svelte';
 	// import MissingData from '../MissingData.svelte';
 	const core = new Accounts();
 
@@ -55,7 +56,7 @@
 	};
 	const edit = async (e) => {
 		data = e;
-		proxyList = await core.getProxies();
+		// proxyList = await core.getProxies();
 		modalOpen = true;
 		deleteProccess = false;
 	};
@@ -129,111 +130,14 @@
 		</div>
 	</div>
 	{#if modalOpen}
-		<Modal
-			title="Edit"
-			kind="crystal"
-			open={modalOpen}
-			width={600}
-			on:submit={() => saveAccount(data)}
-			on:close={() => {
-				handleClose(false);
-			}}>
-			<div slot="subtitle" class="w100 {$device.mobile ? 'd-none' : ''}">
-				<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
-					<div class="d-flex i-vc justify-content-between gap-1 w100">
-						<div class="d-flex i-vc justify-content-center gap-4 flex-column flex-md-row w100 p-4 p-md-0">
-							<div class="mw100 gap-1">
-								<h5 class="mb-1">Edit {data.name}</h5>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-			<div>
-				<div class="fg mb-3 row">
-					<div class="col-12">
-						<ToggleButton
-							disabled
-							bind:selectedValue={data.exchangeID}
-							className="mt-3"
-							on:select={() => {
-								core.handleType(true);
-							}}
-							itemsConstructor="text:name,value:id"
-							items={exchangeTypesArray} />
-					</div>
-				</div>
-				<div class="fg mb-3 row">
-					<div class="col-12 d-flex">
-						<div class="flex-1">
-							<Dropdown label="Proxy" forceDefault={[{ name: 'Default', id: 0 }]} items={proxyList} itemsConstructor="text:name,value:id" bind:selectedValue={data.proxyID} />
-						</div>
-						<div class="px-1 mt-4">
-							<Button
-								disabled={data.proxyID == 0 ? true : false}
-								icon={$AccountsInterface.states.proxyState == 'default'
-									? 'exchange'
-									: $AccountsInterface.states.proxyState == 'load'
-									? 'nopack/animated-fixed-loader'
-									: $AccountsInterface.states.proxyState == 'success'
-									? 'nopack/animated-success'
-									: 'warning-red'}
-								text="Test"
-								size="lg"
-								iconSize="s"
-								onClick={() => core.checkProxy(data.proxyID)}
-								kind="default" />
-						</div>
-					</div>
-				</div>
-
-				<div class="fg mb-3 row">
-					<div class="col-12 d-flex">
-						<div class="flex-1">
-							<Input bind:value={data.apiKey} label="API Key" />
-						</div>
-						<div class="px-1 mt-4">
-							<Button
-								disabled={data.apiKey == '' ? true : false}
-								icon={$AccountsInterface.states.appState == 'default'
-									? 'exchange'
-									: $AccountsInterface.states.appState == 'load'
-									? 'nopack/animated-fixed-loader'
-									: $AccountsInterface.states.appState == 'success'
-									? 'nopack/animated-success'
-									: 'warning-red'}
-								text="Test"
-								size="lg"
-								iconSize="s"
-								onClick={() => core.checkApp(data)}
-								kind="default" />
-						</div>
-					</div>
-				</div>
-				<div class="fg mb-3 row">
-					<div class="col-12">
-						<Input bind:value={data.secretKey} label="Secret Key" />
-					</div>
-				</div>
-				<div class="fg mb-3 row">
-					<div class="col-12">
-						<Input bind:value={data.name} label="Connector Name" />
-					</div>
-				</div>
-				{#if $accountInformation.isSuperUser}
-					<div class="fg mb-3 row">
-						<div class="col-12">
-							<Dropdown label="Coin Exchange" items={$AccountsInterface.objects.coinExchanges} bind:selectedValue={data.lockedType} />
-						</div>
-					</div>
-				{/if}
-				<div class="fg mb-3 row">
-					<div class="col-12">
-						<Input bind:value={data.tag} label="Tag" />
-					</div>
-				</div>
-			</div>
-		</Modal>
+	
+		<EditAccount 
+			editType = "apps"
+			data={data}
+			handleClose={() => handleClose()}
+			saveAccount={() => saveAccount(data)}
+		/>
+		
 	{/if}
 	{#if modalInfo}
 		<Modal

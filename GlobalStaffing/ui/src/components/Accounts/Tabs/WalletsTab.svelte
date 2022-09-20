@@ -5,6 +5,7 @@
 	import { onMount, onDestroy } from 'svelte';
 	import { AccountsInterface, Accounts } from '../services';
 	import { device } from '../../../services/utilities/general';
+	import EditAccount from './EditAccount.svelte';
 
 	// import MissingData from '../MissingData.svelte';
 	const core = new Accounts();
@@ -129,60 +130,12 @@
 	</div>
 
 	{#if modalOpen}
-		<Modal
-			allowFootSlot={true}
-			kind="crystal"
-			title="Edit"
-			open={modalOpen}
-			on:submit={() => saveAccount(data)}
-			on:close={() => {
-				handleClose(false);
-			}}>
-			<div slot="subtitle" class="w100 {$device.mobile ? 'd-none' : ''}">
-				<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
-					<div class="d-flex i-vc justify-content-between gap-1 w100">
-						<div class="d-flex i-vc justify-content-center gap-4 flex-column flex-md-row w100 p-4 p-md-0">
-							<div class="mw100 gap-1">
-								<h5 class="mb-1">Edit {data.name}</h5>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-			<div>
-				<div class="fg mb-3 row">
-					{#if data.type == 1 || data.type == 2 || data.type == 3}
-						<Dropdown label="Wallet" disabled readonly items={$AccountsInterface.objects.wallets} itemsConstructor="text:name,value:id" bind:selectedValue={data.appID} />
-					{/if}
-					{#if data.type == 6}
-						<Dropdown label="Debit Card" items={$AccountsInterface.objects.cards} itemsConstructor="text:name,value:id" bind:selectedValue={data.appID} />
-					{/if}
-				</div>
-				<div class="fg mb-3 row">
-					<Input bind:value={data.name} label="Name" />
-				</div>
-				{#if $device.mobile && (data.type == 6 || data.type == 2)}
-					<div class="fg mb-3 row">
-						<ToggleSwitch label="Pin on Dashboard" bind:checked={data.favorite} />
-					</div>
-				{/if}
-			</div>
-			<div slot="footSlot" class="w100 {$device.mobile ? 'd-none' : ''}">
-				<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
-					<div class="d-flex i-vc justify-content-between gap-1 w100">
-						<div class="d-flex i-vc justify-content-center gap-4 flex-column flex-md-row w100 p-4 p-md-0">
-							<div class="mw100 gap-1">
-								{#if data.type == 6 || data.type == 2}
-									<div class="fg mb-3 row">
-										<ToggleSwitch label="Pin on Dashboard" bind:checked={data.favorite} />
-									</div>
-								{/if}
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</Modal>
+		<EditAccount 
+		editType = "wallet"		
+		data={data}
+		handleClose={() => handleClose()}
+		saveAccount={() => saveAccount(data)}
+		/>
 	{/if}
 
 	{#if modalInfo}
