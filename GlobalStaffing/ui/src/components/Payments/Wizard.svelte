@@ -57,6 +57,7 @@
 			$goto($activeRoute.leaf.node.path, { ...$activeRoute.params, w: type == 1 ? 'pay' : 'transfer' });
 		}
 	};
+	$: dashboardUrl = $activeRoute.url && $activeRoute.url.substring(0, $activeRoute.url.indexOf('?')) == '/';
 </script>
 
 {#if isMounted && (($PaymentsInterface.ui.wizardType == 1 && $permissions.pay) || ($PaymentsInterface.ui.wizardType == 0 && $permissions.transfer))}
@@ -188,10 +189,10 @@
 				on:submit={() => {
 					payments.resetWizard();
 					payments.init();
-					transactions.dashboardRecentTransactions();
+					dashboardUrl ? transactions.dashboardRecentTransactions() : '';
 				}}
 				on:clickclose={() => {
-					(open = false), transactions.dashboardRecentTransactions();
+					(open = false), dashboardUrl ? transactions.dashboardRecentTransactions() : '';
 				}} />
 		{/if}
 
