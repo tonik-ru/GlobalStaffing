@@ -7,4 +7,5 @@
     Public Property notifications As Boolean
     Public Property escrow As Boolean
     Public Property pendingInvoices As Boolean
+    Public Property announcements As Boolean
 End Class

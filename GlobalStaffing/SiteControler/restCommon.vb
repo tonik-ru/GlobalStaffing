@@ -141,6 +141,14 @@ Public Class restCommon
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spGetInvoiceForPayment", params.ToArray)
                 output.pendingInvoices = DT.Rows(0).Item("count")
             End If
+            If req.announcements Then
+                Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+                Dim params As New List(Of SqlParameter)
+                params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+                params.Add(New SqlParameter("@userID", U.ID))
+                Dim DT As DataTable = DB.ExecuteDT(CN, "spGetAnnouncement", params.ToArray)
+                output.announcements = DT.Select.Select(Function(x) New LookupItemEx() With {.ID = x("id"), .Data1 = x("title").ToString, .Data2 = x("text").ToString}).ToList
+            End If
             output.notifications = siteUsers.GetTransactionApprovals
             output.publicTokens = SessionBasket.CurrentVisitor.ActiveCustomer.PublicCoins.Select(Function(x) New CryptoCoinView1(x)).ToList
             output.startDate = ActiveCustomer.StartDate

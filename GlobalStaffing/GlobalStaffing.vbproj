@@ -21,12 +21,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -496,6 +493,7 @@
     <Compile Include="Controller\Objects\Dto\GetTicketsInput.vb" />
     <Compile Include="Controller\Objects\Dto\InvoicePaymentMapping.vb" />
     <Compile Include="Controller\Objects\Dto\ReplenishFeeAccountInput.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveAnnouncementInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTAssetResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTClientInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTPaymentAccountInput.vb" />

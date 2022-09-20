@@ -1191,6 +1191,13 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveAnnouncement(<FromBody> req As SaveAnnouncementInput) As HttpResponseMessage
+        Return restUsers.SaveAnnouncement(Request, req)
+    End Function
+
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function usersEdit() As HttpResponseMessage
         Return siteUsers.Edit(Request)
     End Function

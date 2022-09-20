@@ -24,6 +24,7 @@
     Public Property customerList As Dictionary(Of String, Object)
     Public Property pendingInvoices As Integer
     Public Property gasPrices As List(Of LookupItem)
+    Public Property announcements As List(Of LookupItemEx)
 
     Public Property customerState As Customer.eActiveStatus
     Public Property publicInvoice As Boolean
