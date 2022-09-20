@@ -1,8 +1,1 @@
-<?xml version="1.0" encoding="utf-8"?>
-
-<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" 
-	 viewBox="0 0 512 512"  xml:space="preserve" >
-
-<path d="m272 128l-32 0l0 112l-112 0l0 32l112 0l0 112l32 0l0-112l112 0l0-32l-112 0z m-16-128c-141 0-256 115-256 256c0 141 115 256 256 256c141 0 256-115 256-256c0-141-115-256-256-256z m0 472c-119 0-216-97-216-216c0-119 97-216 216-216c119 0 216 97 216 216c0 119-97 216-216 216z"/>
- 
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" viewBox="0 0 512 512"><path d="M272 128h-32v112H128v32h112v112h32V272h112v-32H272zM256 0C115 0 0 115 0 256s115 256 256 256 256-115 256-256S397 0 256 0zm0 472c-119 0-216-97-216-216S137 40 256 40s216 97 216 216-97 216-216 216z"/></svg>
