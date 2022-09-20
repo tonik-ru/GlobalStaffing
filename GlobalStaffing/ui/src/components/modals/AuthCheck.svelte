@@ -2,7 +2,7 @@
 	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
 	import { Input, ModalHandler, SvgIcon, Countdown } from '../../services/elements';
 	import Storage from '../../services/utilities/storage';
-
+	import { Regex } from '../../services/utilities/regex';
 	const dispatch = createEventDispatcher();
 
 	export let data;
@@ -188,7 +188,7 @@
 					maxLength="6"
 					type="search"
 					inputmode="numeric"
-					pattern="{'^[0-9]{1,6}$'}"
+					rejectPattern={Regex.twoFa()}
 					required="silent"
 					nativeAutocomplete={false}
 					placeholder="2FA Code"

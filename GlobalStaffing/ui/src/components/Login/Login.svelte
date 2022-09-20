@@ -236,7 +236,7 @@
 											required="silent"
 											minLength="6"
 											maxLength="6"
-											pattern="{'^[0-9]{1,6}$'}"
+											rejectPattern={Regex.twoFa()}
 											on:enterKey={() => core.submit2FA()} />
 										<Countdown
 											isClock
