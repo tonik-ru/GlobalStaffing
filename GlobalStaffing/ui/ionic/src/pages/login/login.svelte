@@ -1,5 +1,11 @@
 <script>
-  // import Login from '../../../src/components/Login/Login.svelte';
-</script>
+	import Login from '../../../../src/components/Login/Login.svelte';
+	import {params, url} from '@roxi/routify'
 
-<!-- <Login /> -->
+	let state= {
+		url: $url("."),
+		params: $params
+	};
+
+</script>
+<Login state={state} />
