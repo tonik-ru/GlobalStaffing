@@ -4,7 +4,19 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width,initial-scale=1" />
 		<link rel="stylesheet" href="/build/bba-bundle.css" />
+		<script>
+			// TEMPORARY UNTIL ALL USERS ARE UNREGISTERED FROM OLD SERVICE WORKERS
+			if ('serviceWorker' in navigator) {
+				caches.keys().then((cacheNames) => {
+					if (cacheNames.length > 1) {
+						cacheNames.forEach((cacheName) => {
+							caches.delete(cacheName);
+						});
+					}
+				});
+			}
+		</script>
 	</head>
 	<body></body>
-	<script defer type="module" src="/build/main.js?"></script>
+	<script defer type="module" src="/build/main.js"></script>
 </html>

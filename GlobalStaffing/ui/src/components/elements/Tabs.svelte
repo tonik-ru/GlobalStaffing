@@ -80,9 +80,19 @@
 			/*
 			sometimes we have matching fragments into several tabs, there matchingTab has both elements.
 			so the tab will be from reverse url
-			 */
+			*/
 			if (matchingTab.length) {
 				matchingTab = matchingTab?.reverse();
+			}
+			/* scoping if multi match case */
+			if (matchingTab.length > 1) {
+				for (let mt of matchingTab) {
+					if (mt.path && tabs.filter((i) => i.path === mt.path)) {
+						matchingTab = [];
+						matchingTab.push(mt);
+						break;
+					}
+				}
 			}
 			/* did for fixing quickbooks and billing active tab issue on settings */
 			// preselect first tab if allowed

@@ -6,6 +6,7 @@
 	import { url, goto } from '@roxi/routify';
 	import ActivityLoader from '../../components/loaders/ActivityLoader.svelte';
 	import { onMount } from 'svelte';
+	import { isProduction } from '../../services/utilities/general';
 
 	export let context;
 	const { node } = context;
@@ -49,6 +50,7 @@
 				{ title: 'QuickBooks', name: 'Quickbooks', path: './quickbooks/billing', icon: 'table' },
 				{ group: 'Advanced' },
 				{ name: 'Wallets', title: 'Manage Wallets', path: ['/v0/[any]', { any: 'Vendor' }], icon: 'checking', visibility: Boolean($permissions.accounts) },
+				{ name: 'Wallets New', title: 'Manage Wallets New', path: './accounts', icon: 'checking', visibility: Boolean($permissions.accounts) && !isProduction },
 				// { name: 'Wallets', title: 'Manage Wallets', path: './accounts', icon: 'checking', visibility: Boolean($permissions.accounts) },
 				{
 					title: 'Processing Gateway',
