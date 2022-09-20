@@ -55,7 +55,7 @@
 		side: boolean = false,
 		full: boolean = true,
 		preselect: boolean = true,
-		mobileTabStyle: string = 'normal', // accordion, nav, normal
+		mobileTabStyle: string = 'normal', // accordion, nav, normal, pages
 		activeComponent: any = null,
 		activePath: string = '',
 		group: string = '',
@@ -277,8 +277,7 @@
 									{tab.title}
 								</span>
 
-								<div
-									class="switch_tab_box_inr bg-white mb-3 {!tab.url && _activeInternal && (_activeInternal == tab.path || _activeInternal == tab.name) ? 'active d-flex' : 'd-none'}">
+								<div class="bbTabBox_i bg-white mb-3 {!tab.url && _activeInternal && (_activeInternal == tab.path || _activeInternal == tab.name) ? 'active d-flex' : 'd-none'}">
 									{#if activeComponent == tab.name}
 										<slot />
 									{/if}
@@ -289,9 +288,35 @@
 				{/each}
 			{/if}
 		</div>
-	{/if}
+	{:else if mobileTabStyle == 'pages'}
+		<div bind:this={ref} class="bbTabComponent ns w100 pages {className}">
+			{#if tabs.length}
+				{#each tabs as tab}
+					{#if tab}
+						{#if tab.group}
+							<span class="bbTab_gn fs90 t-6 db mb-2">{tab.group}</span>
+						{:else if tab.visibility == undefined || tab.visibility == true}
+							<div class="bbTabBox d-flex flex-column w100 maxW100 {!tab.url && _activeInternal && (_activeInternal == tab.path || _activeInternal == tab.name) ? 'active' : ''}">
+								<span class="bbTabMobTitle p-3 bg-white t-6 msn" on:click|preventDefault={() => toggleAccordionActive(tab)}>
+									{#if tab.icon}
+										<SvgIcon icon={tab.icon} className="svg-20" />
+									{/if}
+									{tab.title}
+								</span>
 
-	{#if mobileTabStyle == 'normal' || mobileTabStyle == 'nav'}
+								<!-- <div
+									class="bbTabBox_i bg-white mb-3 {!tab.url && _activeInternal && (_activeInternal == tab.path || _activeInternal == tab.name) ? 'active d-flex' : 'd-none'}">
+									{#if activeComponent == tab.name}
+										<slot />
+									{/if}
+								</div> -->
+							</div>
+						{/if}
+					{/if}
+				{/each}
+			{/if}
+		</div>
+	{:else if mobileTabStyle == 'normal' || mobileTabStyle == 'nav'}
 		<div
 			bind:this={ref}
 			class="bbTabs d-flex flex-row ns w100 maxW100 {className}"
@@ -482,53 +507,11 @@
 		display: flex;
 	}
 
-	.bbTabBox.active > .bbTabMobTitle.bbTabMobTitle:after {
-		transform: rotate(180deg);
-		-webkit-transform: rotate(180deg);
-	}
-
 	:global(.switch_tab_box_inr > div) {
 		max-width: 100%;
 	}
-
-	.bbTabBox.active > .switch_tab_box_inr {
+	.bbTabComponent:not(.pages) .bbTabBox.active > .switch_tab_box_inr {
 		border: 1px solid var(--border-color);
-	}
-	.bbTabBox.active > .bbTabMobTitle {
-		color: var(--link-color) !important;
-		margin-bottom: 0;
-		border-bottom: none;
-		border-bottom-left-radius: 0;
-		border-bottom-right-radius: 0;
-	}
-
-	.bbTabMobTitle {
-		color: var(--text-color) !important;
-		display: block;
-		clear: both;
-		font-size: 15px;
-		line-height: 16px;
-		border: 1px solid var(--border-color);
-		border-radius: 5px;
-		box-shadow: 0 7px 24px -12px rgba(40, 77, 165, 0.3);
-		margin-bottom: 5px;
-		position: relative;
-		text-decoration: none !important;
-	}
-	.bbTabMobTitle:after {
-		content: '';
-		display: block;
-		width: 18px;
-		height: 16px;
-		background: url('/assets/content/icons/arrow-down.svg') center center no-repeat;
-		background-size: 14px;
-		position: absolute;
-		top: calc(50% - 7px);
-		right: 15px;
-		transform: none;
-		-webkit-transform: none;
-		transition: all 0.3s ease;
-		-webkit-transition: all 0.3s ease;
 	}
 
 	/* ==========================================================================
@@ -610,6 +593,67 @@
 			left: 0;
 			z-index: 1;
 			transition: left 0.2s ease, width 0.15s ease;
+		}
+
+		.bbTabMobTitle {
+			color: var(--text-color) !important;
+			display: block;
+			clear: both;
+			font-size: 15px;
+			line-height: 16px;
+			border: 1px solid var(--border-color);
+			border-radius: 5px;
+			box-shadow: 0 7px 24px -12px rgba(40, 77, 165, 0.3);
+			margin-bottom: 5px;
+			position: relative;
+			text-decoration: none !important;
+		}
+
+		/* ACCORDIONS */
+		.bbTabComponent:not(.pages) .bbTabBox.active > .bbTabMobTitle.bbTabMobTitle:after {
+			transform: rotate(180deg);
+			-webkit-transform: rotate(180deg);
+		}
+		.bbTabComponent:not(.pages) .bbTabBox.active > .bbTabMobTitle {
+			color: var(--link-color) !important;
+			margin-bottom: 0;
+			border-bottom: none;
+			border-bottom-left-radius: 0;
+			border-bottom-right-radius: 0;
+		}
+
+		.bbTabComponent:not(.pages) .bbTabMobTitle:after {
+			content: '';
+			display: block;
+			width: 18px;
+			height: 16px;
+			background: url('/assets/content/icons/arrow-down.svg') center center no-repeat;
+			background-size: 14px;
+			position: absolute;
+			top: calc(50% - 7px);
+			right: 15px;
+			transform: none;
+			-webkit-transform: none;
+			transition: all 0.3s ease;
+			-webkit-transition: all 0.3s ease;
+		}
+
+		/* PAGES */
+
+		.bbTabComponent.pages .bbTabMobTitle:after {
+			content: '';
+			display: block;
+			width: 18px;
+			height: 16px;
+			background: url('/assets/content/icons/arrow-right.svg') center center no-repeat;
+			background-size: 14px;
+			position: absolute;
+			top: calc(50% - 7px);
+			right: 15px;
+			transform: none;
+			-webkit-transform: none;
+			transition: all 0.3s ease;
+			-webkit-transition: all 0.3s ease;
 		}
 	}
 </style>

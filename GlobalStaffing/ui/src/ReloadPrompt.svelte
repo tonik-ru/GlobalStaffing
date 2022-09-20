@@ -6,6 +6,13 @@
 	const { offlineReady, needRefresh, updateServiceWorker } = useRegisterSW({
 		onRegistered(swr) {
 			console.log(`SW registered: ${swr}`);
+			if ($needRefresh) {
+				if (window.location.pathname == '/login') {
+					console.log('auto update cache');
+					updateServiceWorker(true);
+					close();
+				}
+			}
 			// swr &&
 			// 	setInterval(() => {
 			// 		swr.update();
@@ -22,14 +29,6 @@
 	}
 
 	$: console.log($needRefresh);
-
-	// $: if ($needRefresh) {
-	// 	if (window.location.pathname == '/login') {
-	// 		console.log('auto update cache');
-	// 		updateServiceWorker(true);
-	// 		close();
-	// 	}
-	// }
 </script>
 
 {#if $needRefresh}

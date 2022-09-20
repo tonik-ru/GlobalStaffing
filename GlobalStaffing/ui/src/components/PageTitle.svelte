@@ -6,11 +6,12 @@
 </script>
 
 <Device type={type === 'all' ? ($device.mobile ? 'mobile' : $device.tablet ? 'tablet' : 'desktop') : type}>
-	<div class="container-fluid pageTitleBar msn bg-white d-flex w100 mb-5">
+	<div class="container-fluid pageTitleBar msn bg-white d-flex w100 mb-5 mt-1">
 		<div class="container">
-			<div class="pageTB_c d-flex justify-content-between i-vc w100 mt-4 {$$slots.tabs ? 'mb-2' : 'mb-4'}">
+			<div class="pageTB_c d-flex justify-content-start i-vc w100 mt-4 gap-x-4 {$$slots.tabs ? 'mb-2' : 'mb-4'}">
 				<h2 class="m0 p0 t-6">{title}</h2>
-				<div class="justify-content-end">
+				<slot name="afterTitle" />
+				<div class="justify-content-end ms-auto">
 					<!-- <Button icon="plus" size="lg" text="Add New" className="btn-glow btn-w2"/> -->
 					<div id="pt_btnSlot">
 						<slot name="button" />
@@ -19,12 +20,17 @@
 			</div>
 			{#if !$device.mobile}
 				<slot name="tabs" />
+				<slot name="afterTabs" />
 			{/if}
 		</div>
 	</div>
 </Device>
+
 <Device type="mobile">
-	<slot name="tabs" />
+	<div class="container">
+		<slot name="tabs" />
+		<slot name="afterTabs" />
+	</div>
 </Device>
 
 <style>

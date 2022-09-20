@@ -110,6 +110,9 @@
 {/if}
 
 <style>
+	#bba {
+		min-height: 100vh;
+	}
 	.device_m {
 		width: 100%;
 		overflow-x: hidden;

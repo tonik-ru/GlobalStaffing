@@ -84,6 +84,12 @@ export const exchangeTypesArray = [
 		Wire: 4,
 		GiftCard: 5,
 		DebitCard: 6,
+	},
+	// ACTIVITY TYPES
+	activityType = {
+		Credits: 0,
+		Scheduled: 1,
+		Quickbooks: 2,
 	};
 
 export const findById = (id, array) => {

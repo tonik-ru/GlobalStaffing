@@ -87,12 +87,12 @@
 	$: {
 		routeName = $activeRoute.leaf.node.meta?.title ? $activeRoute.leaf.node.meta.title : $activeRoute.leaf.node.name;
 		pageTitle = routeName;
-		if ($activeRoute.leaf.urlFragment == '' && $activeRoute.leaf.node.name == 'index') {
+		if ($activeRoute.leaf.urlFragment == '' && $activeRoute.leaf.node.name == 'index' && $activeRoute.leaf.route.url === '/') {
 			isDashboard = true;
 		} else {
 			isDashboard = false;
 		}
-		if (isDashboard) pageTitle = '';
+		if (isDashboard || $activeRoute.leaf.node.name == 'index') pageTitle = '';
 
 		if (passFunction) {
 			if (passFunction == 'wizard-0') {

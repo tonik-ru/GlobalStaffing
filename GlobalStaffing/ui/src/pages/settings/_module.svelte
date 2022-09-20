@@ -6,7 +6,7 @@
 	import { url, goto } from '@roxi/routify';
 	import ActivityLoader from '../../components/loaders/ActivityLoader.svelte';
 	import { onMount } from 'svelte';
-	import { isProduction } from '../../services/utilities/general';
+	import { device, isProduction } from '../../services/utilities/general';
 
 	export let context;
 	const { node } = context;
@@ -28,11 +28,11 @@
 </script>
 
 <div class="row g-1">
-	<div class="col-3">
+	<div class={$device.desktop ? 'col-3' : 'col-12'}>
 		<Tabs
 			side
 			preselect
-			mobileTabStyle="accordion"
+			mobileTabStyle="pages"
 			tabs={[
 				{ group: 'Account Settings' },
 				{ title: 'Security', name: 'Security', path: './security/access', icon: 'shield' },
@@ -64,7 +64,9 @@
 			bind:activePath
 			on:select={handleTabNav} />
 	</div>
-	<div class="col-9">
-		<slot options={{ noScroll: true }} />
-	</div>
+	{#if $device.desktop}
+		<div class="col-9">
+			<slot options={{ noScroll: true }} />
+		</div>
+	{/if}
 </div>

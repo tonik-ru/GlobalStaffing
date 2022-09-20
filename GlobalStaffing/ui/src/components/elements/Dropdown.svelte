@@ -232,7 +232,6 @@
 	};
 
 	$: {
-		console.log('dd-init');
 		if (
 			(items && items.length == 0 && accounts && accounts.length > 0) ||
 			(items && items.length > 0 && accounts && accounts.length > 0 && (items.length != accounts.length || !arraysEqual(accounts, items)))
@@ -312,6 +311,7 @@
 		}
 
 		if (process && ref && iteration < 1000) {
+			console.log('dd-init');
 			if (selectedValue !== undefined) {
 				currentValue = selectedValue;
 			}
@@ -797,7 +797,7 @@
 		}
 	};
 
-	function ddAnimate(node, params) {
+	function ddAnimate(node) {
 		let type = $device.mobile ? fly(node, { y: 200, duration: 600, easing: expoOut, opacity: 1 }) : fade(node, { duration: 250, easing: expoOut });
 		return type;
 	}

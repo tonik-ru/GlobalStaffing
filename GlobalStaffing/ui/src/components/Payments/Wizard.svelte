@@ -58,6 +58,7 @@
 		}
 	};
 	$: dashboardUrl = $activeRoute.url && $activeRoute.url.substring(0, $activeRoute.url.indexOf('?')) == '/';
+	$: console.log($activeRoute.leaf.node.path);
 </script>
 
 {#if isMounted && (($PaymentsInterface.ui.wizardType == 1 && $permissions.pay) || ($PaymentsInterface.ui.wizardType == 0 && $permissions.transfer))}
