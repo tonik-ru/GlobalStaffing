@@ -3821,6 +3821,10 @@ Public Class PendingTransactionHandler
                     End If
                 End If
 
+                If newConfirmStatus = eTransactionStatus.Complete AndAlso T.type = eTransactionType.ServiceReplenish Then
+                    Dim amount = Await GlobalStaffing.CoinRates.ConvertAmountAsync(T.fromCoinCode, FiatCode, result.SentAmount).ConfigureAwait(False)
+                    Await InsertTransactionFeeAsync(T.id, 0, amount, amount, eTransactrionFeeType.Gas, T.txID, 0).ConfigureAwait(False)
+                End If
 
                 pList.Add(New SqlParameter("@id", T.id))
                 pList.Add(New SqlParameter("@customerID", CustomerID))
