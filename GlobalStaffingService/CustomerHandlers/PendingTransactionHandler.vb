@@ -3073,6 +3073,7 @@ Public Class PendingTransactionHandler
                                         Case eTransferSpeed.Urgent, eTransferSpeed.Immediate
                                             speed = ExchangeService.ExchangeUrgency.Level4
                                     End Select
+                                    Await SaveExchangeState(T, ExchangeTaskState.ExchangeTaskCreate)
                                     res = Await GlobalStaffingCrypto.Crypto.ExchangeV2(wa, toAddress, fromAmount, outputAmount, CustomerID, fromCoin, toCoin, nominatedCoin, P.Anonymous,
                             ExchangeInfo1, taskID, P.exchangeSplit, interWallets, reservesAddress, reserveWallets, taskDestination,
                             speed, withdrawToBank, useSecondExchange, withdrawDelay, ExchangeInfo2, withdrawToBankExchangeInfo, rWallet, AnonymousExchangeInfo, If(ServiceFee > 0, RefundWallet, T.fromAddress), T.fromAmount, T.Network, cardProvider, iwa).ConfigureAwait(False)
@@ -3101,6 +3102,7 @@ Public Class PendingTransactionHandler
                                 pList.Add(New SqlParameter("@customerID", CustomerID))
                                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
                                 pList.Add(New SqlParameter("@confirmDate", Now))
+                                pList.Add(New SqlParameter("@exchangeState", ExchangeTaskState.GotExchangeTask))
                                 pList.Add(New SqlParameter("@exchangeTicketID", res.TaskID))
                                 Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                                 pList.Clear()
@@ -4959,6 +4961,16 @@ Public Class PendingTransactionHandler
 
     '    End If
     'End Function
+
+    Protected Async Function SaveExchangeState(T As Transaction, state As ExchangeTaskState) As Task
+        Dim pList As New List(Of SqlParameter)
+        pList.Add(New SqlParameter("@id", T.id))
+        pList.Add(New SqlParameter("@customerID", T.CustomerID))
+        pList.Add(New SqlParameter("@createBy", DBNull.Value))
+        pList.Add(New SqlParameter("@exchangeState", state))
+        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+
+    End Function
 End Class
 
 Public Class EthReplenishment

@@ -274,3 +274,25 @@ from customer c
 
 SET NOCOUNT OFF;
 GO
+ALTER proc [dbo].[spGetAgreements]
+@customerID int,
+@pending bit = null,
+@fromDt datetime = null,
+@toDt datetime = null,
+@status int = null,
+@source int = null
+as
+
+if isnull(@pending,0) <> 0
+	select [source],'amount' = sum(amount) from agreement 
+	where customerID = @customerID 
+	and @fromDt > DATEADD(day,-5,getdate()) and status != 4
+	group by [source]
+else
+	select * from agreement 
+	where ((@customerID = -1 and customerID is not null) or customerID = @customerID)
+	and (@fromDt is null or createDate >= @fromDt)
+	and (@toDt is null or createDate <= @toDt)
+	and (@status is null or (@status=-1 and status in (2,3)) or (status<>-1 and status = @status))  
+	and (@source is null or source = @source)
+GO

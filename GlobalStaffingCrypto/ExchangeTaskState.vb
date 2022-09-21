@@ -9,6 +9,8 @@
     TransferingBB = 13
     TransferingReserve = 14
     BurnBB = 15
+    ExchangeTaskCreate = 17
+    GotExchangeTask = 18
     MoneySentFromWallet = 20
     MoneySentFromWalletNetConfirmed = 25
     MoneyArrivedToExchange = 30
