@@ -46,6 +46,7 @@
 	import { Modal } from '../../services/elements';
 	import { SvgIcon } from '../../services/elements';
 	import Device from '../helpers/Device.svelte';
+	import { device } from '../../services/utilities/general';
 	import { onDestroy, onMount, createEventDispatcher } from 'svelte';
 	import { activeRoute, goto, afterUrlChange, resolveNode } from '@roxi/routify';
 
@@ -103,7 +104,10 @@
 				}
 			}
 
-			if (!matchingTab || (matchingTab && !matchingTab.length)) return;
+			if (!matchingTab || (matchingTab && !matchingTab.length)) {
+				mobilePageModal = false;
+				return;
+			}
 
 			matchingTab = matchingTab[matchingTab.length - 1];
 			if (matchingTab) {
@@ -118,6 +122,10 @@
 					title = matchingTab.title;
 				}
 			}
+		}
+
+		if (_activeInternal && !$device.desktop && mobileTabStyle == 'pages') {
+			mobilePageModal = true;
 		}
 	};
 
@@ -201,6 +209,7 @@
 	onDestroy(() => {
 		activeComponent = null;
 		activePath = '';
+		mobilePageModal = false;
 	});
 
 	let showNavSelected = true;
@@ -241,9 +250,9 @@
 		if (arFragments.length) {
 			returnToPath = arFragments.slice(-1);
 		}
-
 		if (returnToPath[0]?.node?.path) {
 			$goto(returnToPath[0]?.node?.path);
+			mobilePageModal = false;
 		}
 	};
 </script>
@@ -328,7 +337,7 @@
 
 		<!-- TO USE THIS CASE MAKE SURE YOU WRAP <Tabs> around a slot  // <Tabs><slot options={{ noScroll: true }} /></Tabs>-->
 		{#if _activeInternal}
-			<Modal open={Boolean(_activeInternal)} kind="page" bind:mobileBarTitle={title} on:close={handleMobilePageRoute}>
+			<Modal bind:open={mobilePageModal} kind="page" bind:mobileBarTitle={title} on:close={handleMobilePageRoute}>
 				<slot options={{ noScroll: true }} />
 			</Modal>
 		{/if}
