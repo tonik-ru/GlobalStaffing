@@ -147,7 +147,7 @@ Public Class restCommon
                 params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
                 params.Add(New SqlParameter("@userID", U.ID))
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spGetAnnouncement", params.ToArray)
-                output.announcements = DT.Select.Select(Function(x) New LookupItemEx() With {.ID = x("id"), .Value = CDate(x("announce")).ToShortDateString, .Data1 = x("title").ToString, .Data2 = x("text").ToString}).ToList
+                output.announcements = DT.Select.Select(Function(x) New LookupItemEx() With {.ID = x("id"), .Value = CDate(x("announceDate")).ToShortDateString, .Data1 = x("title").ToString, .Data2 = x("text").ToString}).ToList
             End If
             output.notifications = siteUsers.GetTransactionApprovals
             output.publicTokens = SessionBasket.CurrentVisitor.ActiveCustomer.PublicCoins.Select(Function(x) New CryptoCoinView1(x)).ToList
