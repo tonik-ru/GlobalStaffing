@@ -842,7 +842,7 @@ Public Class restTransactions
                 End If
             End If
 
-            If CoinFrom.CoinCode.ToLower = "btc" Then
+            If CoinFrom.CoinCode.ToLower = "btc" AndAlso req.prefill <> 100 Then
                 Dim C As CryptoCoin
                 If WalletFrom.IsBB Then
                     C = ActiveCustomer.Coin("BBBTC", "BB")

@@ -229,7 +229,9 @@ Public Class NftHarvestStatsHandler
             client.Headers.Add("authorization", "Apikey 1edba5e6aab1036a24f703b4cc8bce44febac19cb79ff5b153afc65023c9d797")
             Dim wresult As String = Await client.DownloadStringTaskAsync("https://min-api.cryptocompare.com/data/blockchain/mining/calculator?fsyms=BTC,ETH,LTC&tsyms=USD").ConfigureAwait(False)
             obj = Newtonsoft.Json.JsonConvert.DeserializeObject(Of cryptoRootobject)(wresult)
-
+            If obj.Response = "Error" Then
+                Return
+            End If
             wresult = Await client.DownloadStringTaskAsync("https://min-api.cryptocompare.com/data/blockchain/latest?fsym=btc").ConfigureAwait(False)
             obj2 = Newtonsoft.Json.JsonConvert.DeserializeObject(Of cryptoRootobject2)(wresult)
         End Using
