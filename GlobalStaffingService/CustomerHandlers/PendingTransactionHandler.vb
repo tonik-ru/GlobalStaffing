@@ -554,8 +554,9 @@ Public Class PendingTransactionHandler
             DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", 10), New SqlParameter("@status", -1)}).ConfigureAwait(False)
             DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
         End If
-        If DS.Tables(0).Select("customerID=" + CustomerID.ToString() + " and type=10").Length > 0 Then
-            For Each R As DataRow In DS.Tables(0).Rows
+        Dim Rows = DS.Tables(0).Select("customerID=" + CustomerID.ToString() + " and type=10")
+        If Rows.Length > 0 Then
+            For Each R As DataRow In Rows
                 If R.GetChildRows("Details").Count > 0 Then
                     Return False
                 End If
