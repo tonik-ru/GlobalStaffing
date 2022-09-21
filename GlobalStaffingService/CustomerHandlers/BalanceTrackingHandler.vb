@@ -89,7 +89,9 @@ Public Class BalanceTrackingHandler
         End Try
     End Function
 
+    Private Shared lostGoodnessCache As New Dictionary(Of Integer, Date)
     Private Async Function CheckWalletBalance(A As CustomerApp, W As CustomerAccount) As Task
+
         Dim pList As New List(Of SqlParameter)
         pList.Add(New SqlParameter("@g", A.groupID))
         Dim DT = Await DB.ExecuteTextDTAsync(CN, "SELECT isnull(max(id),0) FROM transactions where fromGroupID=@g or toGroupID=@g", pList.ToArray, False).ConfigureAwait(False)
@@ -133,31 +135,35 @@ Public Class BalanceTrackingHandler
                 Await Task.Delay(500).ConfigureAwait(False)
             Next
             Dim lastBlockNumber = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(coin).ConfigureAwait(False)
+            Dim isGood = bcAmount = dbAmount OrElse bcAmount = (dbAmount + dbPending)
 
-            pList.Clear()
-            pList.Add(New SqlParameter("@id", -1))
-            pList.Add(New SqlParameter("@appID", A.ID))
-            If W IsNot Nothing Then pList.Add(New SqlParameter("@accountID", W.ID))
-            pList.Add(New SqlParameter("@blockchainBalance", bcAmount))
-            pList.Add(New SqlParameter("@dbBalance", dbAmount))
-            pList.Add(New SqlParameter("@dbPending", dbPending))
-            pList.Add(New SqlParameter("@lastTxID", lastTxID))
-            pList.Add(New SqlParameter("@lastBlockNumber", CLng(lastBlockNumber)))
-            Dim dtSave As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBalanceTracking", pList.ToArray()).ConfigureAwait(False)
-            If CInt(dtSave.Rows(0)("changed")) > 0 AndAlso CInt(dtSave.Rows(0)("isGood")) = 0 Then
-                Dim message As String = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") & " - Wallet balance changed to unsync. customerID: " & CustomerID & ", accID: " & If(W Is Nothing, "", W.ID.ToString) & ", appID: " & A.ID & ", address: " & address & ", coin: " & coin.CoinCode
-                If bcAmount < (DT.Rows(0)("amountCoin") + DT.Rows(0)("amountCoinPending")) Then
-                    message &= ", blockchain amount LESS than db"
-                Else
-                    message &= ", blockchain amount GREATER than db"
-                End If
-                'Dim Bot = New Telegram.Bot.TelegramBotClient("5554071629:AAFTEWR-jFfFsK9DNazMXZ33i8yWmJK6SpI") 't.me/BbaMonitorbot
-                ''chat "id": -690081445, "title" "BBA Monitor",
-                'Await Telegram.Bot.TelegramBotClientExtensions.SendTextMessageAsync(Bot, New Telegram.Bot.Types.ChatId(-690081445), message).ConfigureAwait(False)
-
-                _msgService.EnqueueMessage(eTelegramDestination.BbaMonitor, message)
+            If Not isGood AndAlso Not lostGoodnessCache.ContainsKey(A.ID) Then
+                lostGoodnessCache(A.ID) = Now
+            ElseIf isGood Then
+                lostGoodnessCache.Remove(A.ID)
             End If
 
+            If isGood OrElse lostGoodnessCache(A.ID).AddMinutes(5) < Now Then
+                pList.Clear()
+                pList.Add(New SqlParameter("@id", -1))
+                pList.Add(New SqlParameter("@appID", A.ID))
+                If W IsNot Nothing Then pList.Add(New SqlParameter("@accountID", W.ID))
+                pList.Add(New SqlParameter("@blockchainBalance", bcAmount))
+                pList.Add(New SqlParameter("@dbBalance", dbAmount))
+                pList.Add(New SqlParameter("@dbPending", dbPending))
+                pList.Add(New SqlParameter("@lastTxID", lastTxID))
+                pList.Add(New SqlParameter("@lastBlockNumber", CLng(lastBlockNumber)))
+                Dim dtSave As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBalanceTracking", pList.ToArray()).ConfigureAwait(False)
+                If CInt(dtSave.Rows(0)("changed")) > 0 AndAlso CInt(dtSave.Rows(0)("isGood")) = 0 Then
+                    Dim message As String = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") & " - Wallet balance changed to unsync. customerID: " & CustomerID & ", accID: " & If(W Is Nothing, "", W.ID.ToString) & ", appID: " & A.ID & ", address: " & address & ", coin: " & coin.CoinCode
+                    If bcAmount < (DT.Rows(0)("amountCoin") + DT.Rows(0)("amountCoinPending")) Then
+                        message &= ", blockchain amount LESS than db"
+                    Else
+                        message &= ", blockchain amount GREATER than db"
+                    End If
+                    _msgService.EnqueueMessage(eTelegramDestination.BbaMonitor, message)
+                End If
+            End If
         End If
 
     End Function
