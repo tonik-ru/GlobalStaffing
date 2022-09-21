@@ -426,6 +426,10 @@
     <Content Include="src\components\Settings\QuickBooks\Billing.svelte" />
     <Content Include="src\components\Settings\QuickBooks\QuickBook.svelte" />
     <Content Include="src\components\Settings\Security\Approvals.svelte" />
+    <Content Include="src\components\Transactions\Credits.svelte" />
+    <Content Include="src\components\Transactions\elements\WalletsDropDown.svelte" />
+    <Content Include="src\components\Transactions\Quickbooks.svelte" />
+    <Content Include="src\components\Transactions\Scheduled.svelte" />
     <Content Include="src\components\Transactions\Transactions.svelte" />
     <Content Include="src\css\bootstrap.css" />
     <Content Include="src\css\bootstrap_low.css" />
@@ -433,6 +437,10 @@
     <Content Include="src\css\webapp_low.css" />
     <Content Include="src\global.css" />
     <Content Include="src\pages\activity.svelte" />
+    <Content Include="src\pages\activity\index.svelte" />
+    <Content Include="src\pages\activity\quickbooks.svelte" />
+    <Content Include="src\pages\activity\scheduled.svelte" />
+    <Content Include="src\pages\activity\_module.svelte" />
     <Content Include="src\pages\helpdesk.svelte" />
     <Content Include="src\pages\index.svelte" />
     <Content Include="src\pages\invoice.svelte" />
@@ -695,10 +703,12 @@
     <Folder Include="src\components\Settings\Security" />
     <Folder Include="src\components\Settings\UserModals" />
     <Folder Include="src\components\Transactions\" />
+    <Folder Include="src\components\Transactions\elements\" />
     <Folder Include="src\content" />
     <Folder Include="src\content\giftcards" />
     <Folder Include="src\css\" />
     <Folder Include="src\pages" />
+    <Folder Include="src\pages\activity\" />
     <Folder Include="src\pages\login\" />
     <Folder Include="src\pages\register\" />
     <Folder Include="src\pages\settings\" />

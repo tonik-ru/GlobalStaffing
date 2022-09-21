@@ -1,4 +1,8 @@
+<!-- routify:meta title="Settings" -->
 <script lang="ts">
 	import { goto } from '@roxi/routify';
-	$goto('/settings/security/access');
+	import { device } from '../../services/utilities/general';
+	if ($device.desktop) {
+		$goto('/settings/security/access');
+	}
 </script>

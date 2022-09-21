@@ -37,15 +37,16 @@
 		$SettingsInterface.states.inlineEditUser = null;
 		await userSettings.getUsers();
 	};
-
 </script>
 
 <div class="bg-white pb20 shadow-ticket msn">
 	<div class="row p-4">
 		<div class="d-flex justify-content-between">
-			<div>
-				<h4 class="">Users</h4>
-			</div>
+			{#if $device.desktop}
+				<div>
+					<h4 class="">Users</h4>
+				</div>
+			{/if}
 			<div>
 				<Button size="lg" text="Invite User" icon="add-plus" iconSize="xxxxs" onClick={() => userSettings.openUser(1)} />
 			</div>
@@ -226,10 +227,8 @@
 						<div class="g-c">
 							<div class="d-flex">
 								<Input componentClass="form-control-sm" type="text" readonly value="{location.origin}/login?invite={user.inviteData}" />
-								<Button clipboard={location.origin+"/login?invite="+user.inviteData} size="sm" icon="clipboard" kind="default" className="ml-1 form-control-sm"></Button>
-
+								<Button clipboard={location.origin + '/login?invite=' + user.inviteData} size="sm" icon="clipboard" kind="default" className="ml-1 form-control-sm" />
 							</div>
-							
 						</div>
 
 						<div class="g-c action">
@@ -357,8 +356,9 @@
 			componentClass="text-center" />
 	{/if}
 </div>
+
 <style>
-	:global(.ml-1){
+	:global(.ml-1) {
 		margin-left: 0.25rem !important;
 	}
 </style>

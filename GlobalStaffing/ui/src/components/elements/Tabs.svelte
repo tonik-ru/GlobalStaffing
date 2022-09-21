@@ -43,11 +43,10 @@
         </Tabs>
 -->
 <script lang="ts">
+	import { Modal } from '../../services/elements';
 	import { SvgIcon } from '../../services/elements';
 	import Device from '../helpers/Device.svelte';
-	import { src } from '../../services/utilities/general';
 	import { onDestroy, onMount, createEventDispatcher } from 'svelte';
-	import Tags from './Tags.svelte';
 	import { activeRoute, goto, afterUrlChange, resolveNode } from '@roxi/routify';
 
 	export let tabs = [],
@@ -66,10 +65,11 @@
 	let dispatch = createEventDispatcher();
 	// let history = [];
 	let ref;
-
 	let _activeInternal = '';
+	let mobilePageModal = false;
 
 	const handleRoute = async () => {
+		console.log('handleRoute');
 		let fragments: any = $activeRoute.url.split('?')[0].split('/');
 		if (tabs.length) {
 			let matchingTab: any = tabs.filter(
@@ -120,9 +120,6 @@
 			}
 		}
 	};
-	// $: if ($activeRoute && isMounted) {
-	// 	handleRoute();
-	// }
 
 	$afterUrlChange(() => {
 		handleRoute();
@@ -230,6 +227,25 @@
 			}
 		}, 50);
 	};
+
+	const handleMobilePageRoute = () => {
+		if (!_activeInternal) return;
+		let paths = _activeInternal
+			.toLowerCase()
+			.replace(/[^0-9a-z/]/gi, '')
+			.split('/');
+
+		let arFragments = [...$activeRoute.fragments];
+		let returnToPath;
+		arFragments = arFragments.filter((i) => !paths.includes(i.node.name));
+		if (arFragments.length) {
+			returnToPath = arFragments.slice(-1);
+		}
+
+		if (returnToPath[0]?.node?.path) {
+			$goto(returnToPath[0]?.node?.path);
+		}
+	};
 </script>
 
 <!-- For Desktop Only -->
@@ -303,19 +319,19 @@
 									{/if}
 									{tab.title}
 								</span>
-
-								<!-- <div
-									class="bbTabBox_i bg-white mb-3 {!tab.url && _activeInternal && (_activeInternal == tab.path || _activeInternal == tab.name) ? 'active d-flex' : 'd-none'}">
-									{#if activeComponent == tab.name}
-										<slot />
-									{/if}
-								</div> -->
 							</div>
 						{/if}
 					{/if}
 				{/each}
 			{/if}
 		</div>
+
+		<!-- TO USE THIS CASE MAKE SURE YOU WRAP <Tabs> around a slot  // <Tabs><slot options={{ noScroll: true }} /></Tabs>-->
+		{#if _activeInternal}
+			<Modal open={Boolean(_activeInternal)} kind="page" bind:mobileBarTitle={title} on:close={handleMobilePageRoute}>
+				<slot options={{ noScroll: true }} />
+			</Modal>
+		{/if}
 	{:else if mobileTabStyle == 'normal' || mobileTabStyle == 'nav'}
 		<div
 			bind:this={ref}

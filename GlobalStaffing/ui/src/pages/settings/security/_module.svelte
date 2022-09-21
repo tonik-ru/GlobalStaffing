@@ -4,6 +4,7 @@
 	import { onMount } from 'svelte';
 	import { menus, accountInformation } from '../../../services/utilities/stores';
 	import { url, goto, isActive, meta, activeRoute } from '@roxi/routify';
+	import { device } from '../../../services/utilities/general';
 
 	export let context;
 	const { node } = context;
@@ -17,7 +18,9 @@
 </script>
 
 <div class="bg-white shadow-ticket msn">
-	<h4 class="p-4">Security</h4>
+	{#if $device.desktop}
+		<h4 class="p-4">Security</h4>
+	{/if}
 
 	<Tabs
 		sub

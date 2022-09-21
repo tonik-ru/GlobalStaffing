@@ -27,46 +27,50 @@
 	};
 </script>
 
-<div class="row g-1">
-	<div class={$device.desktop ? 'col-3' : 'col-12'}>
-		<Tabs
-			side
-			preselect
-			mobileTabStyle="pages"
-			tabs={[
-				{ group: 'Account Settings' },
-				{ title: 'Security', name: 'Security', path: './security/access', icon: 'shield' },
-				{ title: 'Users', name: 'Users', path: './users', icon: 'payees', visibility: Boolean($permissions.users) },
-				{ title: 'Notifications', path: './notifications', icon: 'commenting-o' },
-				// {name: 'Gas Account', icon: 'invest', url: '/Billing'},
-				{ title: 'Gas Account', name: 'Gas', path: './gas', icon: 'gas' },
-				{ group: 'Address Book' },
-				// { name: 'Recipients', title: 'Recipients', path: './recipients', visibility: Boolean($permissions.recipients), icon: 'payees' },
-				{ name: 'Recipients', title: 'Recipients', path: './addressbook', visibility: Boolean($permissions.recipients), icon: 'payees' },
-				{ name: 'Destinations', title: 'Destinations', path: ['/v0/[any]', { any: 'profiles' }], visibility: Boolean($permissions.pay), icon: 'arrow-point-right' },
-				// { title: 'Address Book', name: 'AddressBook', icon: 'shield' },
-				{ group: 'Accounting' },
-				{ name: 'Reports', title: 'Reports', path: '../reports', icon: 'invest', visibility: Boolean($permissions.reports) },
-				{ title: 'QuickBooks', name: 'Quickbooks', path: './quickbooks/billing', icon: 'table' },
-				{ group: 'Advanced' },
-				{ name: 'Wallets', title: 'Manage Wallets', path: ['/v0/[any]', { any: 'Vendor' }], icon: 'checking', visibility: Boolean($permissions.accounts) },
-				{ name: 'Wallets New', title: 'Manage Wallets New', path: './accounts', icon: 'checking', visibility: Boolean($permissions.accounts) && !isProduction },
-				// { name: 'Wallets', title: 'Manage Wallets', path: './accounts', icon: 'checking', visibility: Boolean($permissions.accounts) },
-				{
-					title: 'Processing Gateway',
-					name: 'Gateway',
-					path: './gateway',
-					icon: 'cart',
-					visibility: Boolean($accountInformation.isSuperUser),
-				},
-			]}
-			bind:activeComponent
-			bind:activePath
-			on:select={handleTabNav} />
-	</div>
-	{#if $device.desktop}
-		<div class="col-9">
-			<slot options={{ noScroll: true }} />
+<div class="container">
+	<div class="row g-1">
+		<div class={$device.desktop ? 'col-3' : 'col-12'}>
+			<Tabs
+				side
+				preselect={$device.desktop}
+				mobileTabStyle="pages"
+				tabs={[
+					{ group: 'Account Settings' },
+					{ title: 'Security', name: 'Security', path: './security/access', icon: 'shield' },
+					{ title: 'Users', name: 'Users', path: './users', icon: 'payees', visibility: Boolean($permissions.users) },
+					{ title: 'Notifications', path: './notifications', icon: 'commenting-o' },
+					// {name: 'Gas Account', icon: 'invest', url: '/Billing'},
+					{ title: 'Gas Account', name: 'Gas', path: './gas', icon: 'gas' },
+					{ group: 'Address Book' },
+					// { name: 'Recipients', title: 'Recipients', path: './recipients', visibility: Boolean($permissions.recipients), icon: 'payees' },
+					{ name: 'Recipients', title: 'Recipients', path: './addressbook', visibility: Boolean($permissions.recipients), icon: 'payees' },
+					{ name: 'Destinations', title: 'Destinations', path: ['/v0/[any]', { any: 'profiles' }], visibility: Boolean($permissions.pay), icon: 'arrow-point-right' },
+					// { title: 'Address Book', name: 'AddressBook', icon: 'shield' },
+					{ group: 'Accounting' },
+					{ name: 'Reports', title: 'Reports', path: '../reports', icon: 'invest', visibility: Boolean($permissions.reports) },
+					{ title: 'QuickBooks', name: 'Quickbooks', path: './quickbooks/billing', icon: 'table' },
+					{ group: 'Advanced' },
+					{ name: 'Wallets', title: 'Manage Wallets', path: ['/v0/[any]', { any: 'Vendor' }], icon: 'checking', visibility: Boolean($permissions.accounts) },
+					{ name: 'Wallets New', title: 'Manage Wallets New', path: './accounts', icon: 'checking', visibility: Boolean($permissions.accounts) && !isProduction },
+					// { name: 'Wallets', title: 'Manage Wallets', path: './accounts', icon: 'checking', visibility: Boolean($permissions.accounts) },
+					{
+						title: 'Processing Gateway',
+						name: 'Gateway',
+						path: './gateway',
+						icon: 'cart',
+						visibility: Boolean($accountInformation.isSuperUser),
+					},
+				]}
+				bind:activeComponent
+				bind:activePath
+				on:select={handleTabNav}>
+				<slot options={{ noScroll: true }} />
+			</Tabs>
 		</div>
-	{/if}
+		{#if $device.desktop}
+			<div class="col-9">
+				<slot options={{ noScroll: true }} />
+			</div>
+		{/if}
+	</div>
 </div>

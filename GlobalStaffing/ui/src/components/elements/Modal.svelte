@@ -78,7 +78,7 @@
 		caller = undefined,
 		onMountURLParameter = undefined, // {key:value}
 		onDestroyURLParameter = undefined, // {key:null}
-		mobileNavBar = kind == 'full' || (kind == 'crystal' && $device.mobile) ? true : false,
+		mobileNavBar = kind == 'full' || kind == 'page' || (kind == 'crystal' && $device.mobile) ? true : false,
 		mobileSubBarTitle = '',
 		mobileNavBarTitleSwap = false,
 		mobileBarTitle = '',
@@ -277,6 +277,11 @@
 				}
 			}
 		}
+	} else if (kind == 'page') {
+		fullSize = true;
+		look = 'light';
+		kind = 'default round';
+		hidePrimaryButton = true;
 	} else if (kind == 'crystal') {
 		fullSize = true;
 		look = 'crystal';
@@ -362,7 +367,7 @@
 		}
 	};
 
-	const animate = (node, args) => {
+	const animate = (node) => {
 		if ($device.mobile) {
 			return fullSize ? scale(node, { delay: 0, start: 0.93, opacity: 0, duration: 300, easing: expoOut }) : scale(node, { start: 0.9, duration: 300, easing: expoOut });
 		} else {
@@ -370,7 +375,7 @@
 		}
 	};
 
-	const animateBG = (node, args) => {
+	const animateBG = (node) => {
 		if ($device.mobile) {
 			return scale(node, { delay: 300, start: 1, opacity: 0, duration: 150, easing: quartInOut });
 		} else {

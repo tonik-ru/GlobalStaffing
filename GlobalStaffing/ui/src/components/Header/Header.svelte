@@ -13,6 +13,7 @@
 	import Wizard from '../Payments/Wizard.svelte';
 	import { onDestroy, onMount } from 'svelte';
 	import { goto, afterUrlChange, params, activeRoute } from '@roxi/routify';
+	import Dashboard from '../NFT/MinersDashboard/Dashboard.svelte';
 
 	let data = new Data();
 	let hamburgerActive = false;
@@ -92,7 +93,7 @@
 		} else {
 			isDashboard = false;
 		}
-		if (isDashboard || $activeRoute.leaf.node.name == 'index') pageTitle = '';
+		if (isDashboard || ($activeRoute.leaf.node.name == 'index' && !routeName)) pageTitle = '';
 
 		if (passFunction) {
 			if (passFunction == 'wizard-0') {
@@ -127,7 +128,7 @@
 	onDestroy(() => {});
 </script>
 
-<div id="bbHeader" class="container-fluid p0 m0 w100  {isDashboard && $device.mobile ? 'bbH_dash' : ''}">
+<div id="bbHeader" class="container-fluid p0 w100  {isDashboard && $device.mobile ? 'bbH_dash' : ''}">
 	{#if $permissions.isLoggedIn}
 		<Notifications />
 	{/if}
@@ -367,7 +368,7 @@
 	========================================================================== */
 	@media (max-width: 767px) {
 		#bbHeader {
-			min-height: 3rem;
+			min-height: 4rem;
 		}
 		#bbHeader.bbH_dash {
 			background: var(--bg-primary);
