@@ -9,7 +9,6 @@
 	import Storage from '../../src/services/utilities/storage';
 	import { accountInformation } from '../../src/services/utilities/stores';
 	import { handleInit } from '../../src/main-shared';
-	import ReloadPrompt from '../../src/ReloadPrompt.svelte';
 
 	import '../../src/css/bootstrap.css';
 	import '../../src/css/webapp.css';
@@ -79,7 +78,6 @@
 
 {#if appStarted}
 	<div id="bba" class="device_{deviceName} __t2">
-		<ReloadPrompt />
 		<Router {routes} />
 		<ModalHandler bind:open={modalOpen} uniqueID={1} />
 	</div>

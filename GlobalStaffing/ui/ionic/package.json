@@ -18,7 +18,7 @@
     "#Dev: Core": "These allow the code to be developed with HMR",
     "dev:preview": "vite preview",
     "dev:start": "run-p dev:vite",
-    "dev:vite": "vite --host --port 5001",
+    "dev:vite": "vite --host --port 5555",
     "#Utilities": "Various utilities",
     "validate": "svelte-check"
   },
