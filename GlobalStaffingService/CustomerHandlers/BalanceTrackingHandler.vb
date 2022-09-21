@@ -143,7 +143,7 @@ Public Class BalanceTrackingHandler
                 lostGoodnessCache.Remove(A.ID)
             End If
 
-            If isGood OrElse lostGoodnessCache(A.ID).AddMinutes(5) < Now Then
+            If isGood OrElse lostGoodnessCache(A.ID).AddMinutes(8) < Now Then
                 pList.Clear()
                 pList.Add(New SqlParameter("@id", -1))
                 pList.Add(New SqlParameter("@appID", A.ID))
