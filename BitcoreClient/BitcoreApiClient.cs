@@ -38,7 +38,7 @@ namespace BitcoreClient
 
         public Task<AddressBalance> GetAddressBalance(string address, ulong blockNumber = 0)
         {
-            var req = new RestRequest($"/address/{address}/balance", Method.GET, DataFormat.Json);
+            var req = new RestRequest($"/api/{chain}/{network}/address/{address}/balance", Method.GET, DataFormat.Json);
             if (blockNumber > 0)
                 req.AddQueryParameter("blockId", $"{blockNumber}");
             return ExecuteRequest<AddressBalance>(req);
