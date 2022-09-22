@@ -90,6 +90,12 @@ export const exchangeTypesArray = [
 		Credits: 0,
 		Scheduled: 1,
 		Quickbooks: 2,
+	},
+	fileTypes = {
+		PDF: 2,
+		CSV: 3,
+		TAB: 4,
+		EXCEL: 5,
 	};
 
 export const findById = (id, array) => {
