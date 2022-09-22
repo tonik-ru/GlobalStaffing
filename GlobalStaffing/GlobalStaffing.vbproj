@@ -483,6 +483,7 @@
     <Compile Include="Controller\Biz\Services\Rates\BinanceRateService.vb" />
     <Compile Include="Controller\Biz\Services\Rates\IRatesService.vb" />
     <Compile Include="Controller\Biz\Services\WyreCustomerWalletService.vb" />
+    <Compile Include="Controller\Objects\Dto\Announcement.vb" />
     <Compile Include="Controller\Objects\Dto\CreateCreditInput.vb" />
     <Compile Include="Controller\Objects\Dto\CreateCreditResult.vb" />
     <Compile Include="Controller\Objects\Dto\ExportNFTAssetsInput.vb" />

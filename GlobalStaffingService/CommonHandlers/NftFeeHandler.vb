@@ -47,6 +47,8 @@ Public Class NftFeeHandler
 
                 For Each rNFT As DataRow In rC.GetChildRows("nfts")
 
+                    Dim notEnoughWarning As Boolean = False
+                    Dim mayRunOutWarning As Boolean = False
                     Dim tranR = rNFT.GetChildRows("trans")(0)
                     Dim origCoinCode = tranR("toCoinCode").ToString
                     Dim origNetwork = tranR("network").ToString
@@ -420,6 +422,14 @@ Public Class NftFeeHandler
                                     dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
                                     vendorTransactionID = dt.Rows(0)("id")
 
+                                    If totalFiat - total > 0 Then
+                                        notEnoughWarning = True
+                                    Else
+                                        If totalFiat * 2.1 > GlobalStaffing.Common.ConvertDecimal(creditRow("balance")) Then
+                                            mayRunOutWarning = True
+                                        End If
+                                    End If
+
                                     totalFiat -= total
                                 End If
 
@@ -448,6 +458,12 @@ Public Class NftFeeHandler
                                             fromAddressBB = tranR("toWallet").ToString
 
                                             fromTotalCoin = toTotalCoin
+
+                                            notEnoughWarning = True
+                                        Else
+                                            If fromTotalCoin * 2.1 > avail Then
+                                                mayRunOutWarning = True
+                                            End If
                                         End If
                                     Else
                                         fromTotalCoin = toTotalCoin
@@ -548,6 +564,22 @@ Public Class NftFeeHandler
                             pList.Add(New SqlParameter("@feeIssued", 1))
                             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveNftIncomeDistribution", pList.ToArray()).ConfigureAwait(False)
                         Next
+                    End If
+
+                    If mayRunOutWarning OrElse notEnoughWarning Then
+                        Dim themeURL = rC("url").ToString
+                        Dim theme = Global.GlobalStaffing.SessionBasket.CurrentTheme(themeURL)
+                        Dim subject As String = ""
+                        Dim body As String = ""
+
+                        If notEnoughWarning Then
+                            subject = "You Hosting Account needs attention"
+                            body = $"<p>Your Hosting account ran out of funds and recent invoice was covered by mined coin.  Please replenish your hosting account if you would like to continue to pay your hosting bill with different coin.</p><p>We appreciate your business And thank you For being a loyal customer Of Wattum Management Inc.</p><p>Sincerely,<br/>Wattum Management Team</p>"
+                        ElseIf mayRunOutWarning Then
+                            subject = "You Hosting Account may ran out of funds soon"
+                            body = $"<p>Your Hosting account balance is low and might not be enough to cover next hosting invoice.  Please replenish your hosting account if you would like to continue to pay your hosting bill with different coin.</p><p>We appreciate your business And thank you For being a loyal customer Of Wattum Management Inc.</p><p>Sincerely,<br/>Wattum Management Team</p>"
+                        End If
+                        theme.SendEmail(rC("emailAddress").ToString, subject, body, "")
                     End If
                 Next
 

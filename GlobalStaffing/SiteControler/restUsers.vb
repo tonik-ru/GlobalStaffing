@@ -789,6 +789,23 @@ Public Class restUsers
         Return res
     End Function
 
+    Public Shared Function GetAnnouncement(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim ActiveUser = SessionBasket.CurrentVisitor.User
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+        params.Add(New SqlParameter("@userID", ActiveUser.ID))
+        params.Add(New SqlParameter("@includeViewed", 1))
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetAnnouncement", params.ToArray)
+
+        Dim output = DT.Select.Select(Function(x) New Announcement(x)).ToList
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
     Public Shared Function SaveAnnouncement(Request As HttpRequestMessage, req As SaveAnnouncementInput) As HttpResponseMessage
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim ActiveUser = SessionBasket.CurrentVisitor.User
@@ -796,7 +813,7 @@ Public Class restUsers
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
         Dim params As New List(Of SqlParameter)
-        params.Add(New SqlParameter("@id", req.id))
+        params.Add(New SqlParameter("@ids", Join(req.id.Cast(Of String).ToArray, ",")))
         params.Add(New SqlParameter("@viewUserID", ActiveUser.ID))
         params.Add(New SqlParameter("@viewCustomerID", ActiveCustomer.ID))
         Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveAnnouncement", params.ToArray)
