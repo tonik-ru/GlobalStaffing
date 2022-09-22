@@ -26,7 +26,7 @@
         ACCORDION style example
         
         <Tabs     
-    			mobileTabStyle="accordion"
+    			mobileKind="accordion"
           tabs={[
                   {name: 'Notification', title: 'Notification', icon: 'commenting-o'}, 
                   {name: 'Wallet', title: 'Wallet', icon: 'wallet' }
@@ -55,7 +55,7 @@
 		side: boolean = false,
 		full: boolean = true,
 		preselect: boolean = true,
-		mobileTabStyle: string = 'normal', // accordion, nav, normal, pages
+		mobileKind: string = 'normal', // accordion, nav, normal, pages
 		activeComponent: any = null,
 		activePath: string = '',
 		group: string = '',
@@ -70,7 +70,6 @@
 	let mobilePageModal = false;
 
 	const handleRoute = async () => {
-		console.log('handleRoute');
 		let fragments: any = $activeRoute.url.split('?')[0].split('/');
 		if (tabs.length) {
 			let matchingTab: any = tabs.filter(
@@ -124,14 +123,10 @@
 			}
 		}
 
-		if (_activeInternal && !$device.desktop && mobileTabStyle == 'pages') {
+		if (_activeInternal && !$device.desktop && mobileKind == 'pages') {
 			mobilePageModal = true;
 		}
 	};
-
-	$afterUrlChange(() => {
-		handleRoute();
-	});
 
 	async function handleActiveTab(tab) {
 		activeComponent = null;
@@ -183,35 +178,6 @@
 		}
 	};
 
-	let isMounted = false;
-	onMount(async () => {
-		if (preselect && !activeComponent) {
-			let tabsWithComponents = tabs.filter((i) => i.name || i.path);
-			if (tabsWithComponents.length && (tabsWithComponents[0].name || tabsWithComponents[0].path)) {
-				activeComponent = tabsWithComponents[0].name;
-				_activeInternal = activeComponent;
-				if (tabsWithComponents[0].path) {
-					activePath = tabsWithComponents[0].path;
-					_activeInternal = activePath;
-				}
-			}
-		} else if (activeComponent) {
-			_activeInternal = activeComponent;
-		}
-		await handleRoute();
-		isMounted = true;
-
-		if (preselect) {
-			navBGSet(activePath ? activePath : activeComponent);
-		}
-	});
-
-	onDestroy(() => {
-		activeComponent = null;
-		activePath = '';
-		mobilePageModal = false;
-	});
-
 	let showNavSelected = true;
 	const navBGSet = (tab) => {
 		if (!tab) {
@@ -255,6 +221,39 @@
 			mobilePageModal = false;
 		}
 	};
+
+	let isMounted = false;
+	onMount(async () => {
+		if (preselect && !activeComponent) {
+			let tabsWithComponents = tabs.filter((i) => i.name || i.path);
+			if (tabsWithComponents.length && (tabsWithComponents[0].name || tabsWithComponents[0].path)) {
+				activeComponent = tabsWithComponents[0].name;
+				_activeInternal = activeComponent;
+				if (tabsWithComponents[0].path) {
+					activePath = tabsWithComponents[0].path;
+					_activeInternal = activePath;
+				}
+			}
+		} else if (activeComponent) {
+			_activeInternal = activeComponent;
+		}
+		await handleRoute();
+		isMounted = true;
+
+		if (preselect) {
+			navBGSet(activePath ? activePath : activeComponent);
+		}
+	});
+
+	onDestroy(() => {
+		activeComponent = null;
+		activePath = '';
+		mobilePageModal = false;
+	});
+
+	$afterUrlChange(() => {
+		handleRoute();
+	});
 </script>
 
 <!-- For Desktop Only -->
@@ -286,7 +285,7 @@
 
 <!-- For Tablet and Mobile -->
 <Device type="tablet,mobile">
-	{#if mobileTabStyle == 'accordion'}
+	{#if mobileKind == 'accordion'}
 		<div bind:this={ref} class="bbTabComponent ns w100 sub {className}" class:full>
 			{#if tabs.length}
 				{#each tabs as tab}
@@ -313,7 +312,7 @@
 				{/each}
 			{/if}
 		</div>
-	{:else if mobileTabStyle == 'pages'}
+	{:else if mobileKind == 'pages'}
 		<div bind:this={ref} class="bbTabComponent ns w100 pages {className}">
 			{#if tabs.length}
 				{#each tabs as tab}
@@ -341,14 +340,14 @@
 				<slot options={{ noScroll: true }} />
 			</Modal>
 		{/if}
-	{:else if mobileTabStyle == 'normal' || mobileTabStyle == 'nav'}
+	{:else if mobileKind == 'normal' || mobileKind == 'nav'}
 		<div
 			bind:this={ref}
 			class="bbTabs d-flex flex-row ns w100 maxW100 {className}"
 			class:sub
-			class:slider={mobileTabStyle == 'normal'}
-			class:nav={mobileTabStyle == 'nav'}
-			class:br-100={mobileTabStyle == 'nav'}
+			class:slider={mobileKind == 'normal'}
+			class:nav={mobileKind == 'nav'}
+			class:br-100={mobileKind == 'nav'}
 			class:mount={!isMounted}>
 			{#each tabs as tab}
 				{#if tab}
@@ -370,7 +369,7 @@
 					{/if}
 				{/if}
 			{/each}
-			{#if mobileTabStyle == 'nav'}
+			{#if mobileKind == 'nav'}
 				<span class="nav_active_bg msn" class:opacity-0={!isMounted || !showNavSelected} />
 			{/if}
 		</div>

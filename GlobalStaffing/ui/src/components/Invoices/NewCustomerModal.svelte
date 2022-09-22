@@ -45,7 +45,7 @@
 </script>
 
 {#if open && recipient != undefined}
-	<svelte:component this={Modal} bind:open kind="form" width="900" {title} {text} on:close={() => dispatch('close')} on:submit={() => saveRecipient()}>
+	<svelte:component this={Modal} bind:open kind="form" width={900} {title} {text} on:close={() => dispatch('close')} on:submit={() => saveRecipient()}>
 		<Tabs
 			full
 			className="mb-4"
@@ -63,16 +63,16 @@
 						<Input bind:value={recipient.name} required label="Name" />
 					</div>
 					<div class="mb-3">
-						<Input bind:value={recipient.emailAddress} type="email" required label="Email Address" />
+						<Input bind:value={recipient.emailAddress} type="email" label="Email Address" required={recipient.bankAccountNum} />
 					</div>
 					<div class="mb-3">
-						<Input bind:value={recipient.company} required label="Company or Full Name" />
+						<Input bind:value={recipient.company} label="Company or Full Name" required={recipient.bankAccountNum} />
 					</div>
 					<div class="mb-3">
 						<Input bind:value={recipient.phone} label="Phone" />
 					</div>
 					<div class="mb-3">
-						<Input bind:value={recipient.ein} label="Tax ID" />
+						<Input bind:value={recipient.ein} label="Tax ID" required={recipient.bankAccountNum} />
 					</div>
 				</div>
 				<div class="col-12 col-lg-6">
@@ -80,7 +80,7 @@
 						<Dropdown
 							id="rec_country"
 							allowInitialRun
-							required
+							required={recipient.bankAccountNum}
 							search
 							flags
 							addressAutocomplete={{
@@ -97,18 +97,18 @@
 							itemsConstructor="text:name,value:code" />
 					</div>
 					<div class="mb-3">
-						<Input id="rec_address1" bind:value={recipient.address1} required label="Address 1" />
+						<Input id="rec_address1" bind:value={recipient.address1} required={recipient.bankAccountNum} label="Address 1" />
 					</div>
 					<div class="mb-3">
 						<Input bind:value={recipient.address2} label="Address 2" />
 					</div>
 					<div class="mb-3">
-						<Input id="rec_city" bind:value={recipient.city} required label="City" />
+						<Input id="rec_city" bind:value={recipient.city} required={recipient.bankAccountNum} label="City" />
 					</div>
 					<div class="mb-3">
 						<Dropdown
 							id="rec_state"
-							required
+							required={recipient.bankAccountNum}
 							search
 							label="State"
 							items={states}
@@ -118,7 +118,7 @@
 							itemsConstructor="text:Value,value:ID" />
 					</div>
 					<div class="mb-3">
-						<Input id="rec_zip" bind:value={recipient.zip} required label="Zip" />
+						<Input id="rec_zip" bind:value={recipient.zip} required={recipient.bankAccountNum} label="Zip" />
 					</div>
 				</div>
 			</div>
@@ -132,7 +132,12 @@
 						<Dropdown label="Account Type" bind:selectedValue={recipient.bankAccountType} items={fullRecipient.bankAccountType} itemsConstructor="text:Value,value:ID" />
 					</div>
 					<div class="mb-3">
-						<Dropdown required label="Currency" bind:selectedValue={recipient.bankCurrency} items={fullRecipient.bankCurrency} itemsConstructor="text:Value,value:ID" />
+						<Dropdown
+							required={recipient.bankAccountNum}
+							label="Currency"
+							bind:selectedValue={recipient.bankCurrency}
+							items={fullRecipient.bankCurrency}
+							itemsConstructor="text:Value,value:ID" />
 					</div>
 					<div class="mb-3">
 						<Dropdown

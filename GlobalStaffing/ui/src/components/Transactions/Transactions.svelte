@@ -68,7 +68,7 @@
 			<Tabs
 				sub
 				full={false}
-				mobileTabStyle="nav"
+				mobileKind="nav"
 				tabs={[
 					{ name: 'Debit', title: _.GetLabel('Credit/Debits'), icon: 'transaction' },
 					{ name: 'Schedule', title: _.GetLabel('Scheduled'), icon: 'calendar' },

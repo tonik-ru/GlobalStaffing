@@ -39,7 +39,7 @@
 	<svelte:fragment slot="tabs">
 		<Tabs
 			full={false}
-			mobileTabStyle="nav"
+			mobileKind="nav"
 			tabs={[
 				{ name: 'Debit', path: './index', title: _.GetLabel('Credit/Debits') },
 				{ name: 'Schedule', path: './scheduled', title: _.GetLabel('Scheduled') },

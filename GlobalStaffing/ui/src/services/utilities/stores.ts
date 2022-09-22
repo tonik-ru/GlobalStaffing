@@ -33,6 +33,7 @@ export const accountInformation = derived(sessionSettings, ($sessionSettings) =>
 export const escrow = writable(0);
 export const approvals = derived(sessionSettings, ($sessionSettings) => $sessionSettings.approvals);
 export const notifications = derived(sessionSettings, ($sessionSettings) => $sessionSettings.notifications);
+export const announcements = derived(sessionSettings, ($sessionSettings) => $sessionSettings.announcements || []);
 export const tokenDate = derived(sessionSettings, ($sessionSettings) => $sessionSettings.tokenDt);
 
 export const themeID = derived(sessionSettings, ($sessionSettings) => ($sessionSettings && $sessionSettings.theme) || undefined);

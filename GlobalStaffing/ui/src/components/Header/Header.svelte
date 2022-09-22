@@ -13,7 +13,7 @@
 	import Wizard from '../Payments/Wizard.svelte';
 	import { onDestroy, onMount } from 'svelte';
 	import { goto, afterUrlChange, params, activeRoute } from '@roxi/routify';
-	import Dashboard from '../NFT/MinersDashboard/Dashboard.svelte';
+	import Announcements from '../../Announcements.svelte';
 
 	let data = new Data();
 	let hamburgerActive = false;
@@ -127,6 +127,8 @@
 
 	onDestroy(() => {});
 </script>
+
+<Announcements />
 
 <div id="bbHeader" class="container-fluid p0 w100  {isDashboard && $device.mobile ? 'bbH_dash' : ''}">
 	{#if $permissions.isLoggedIn}

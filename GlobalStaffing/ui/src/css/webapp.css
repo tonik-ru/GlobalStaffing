@@ -1037,16 +1037,6 @@ html.no-touch .gsContextMenu[data-dropdown] > span:hover { box-shadow: 0 5px 15p
 .progress.thin { height: 6px; }
 .tippy-content {word-break:keep-all;}
 
-@keyframes animatedgradient {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-}
-@-webkit-keyframes animatedgradient {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-}
 .grecaptcha-badge{display: none !important;}
 
 

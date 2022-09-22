@@ -66,6 +66,7 @@
 		titleClass: string = '',
 		footClass: string = '',
 		icon = undefined,
+		iconClass = '',
 		iconSize: string | number = 'lg',
 		topMargin = 0,
 		uniqueID = 0,
@@ -466,7 +467,7 @@
 				{#if !fullSize}
 					{#if icon != '' && icon != undefined}
 						<div class="OBIcons AlignCenter">
-							<SvgIcon {icon} className="AlignCenter" size={iconSize} />
+							<SvgIcon {icon} className="AlignCenter {iconClass}" size={iconSize} />
 						</div>
 					{/if}
 					{#if title}
@@ -520,7 +521,7 @@
 							text={actionText}
 							size="lg"
 							disabled={disabledAction}
-							onClick={postURL == '' && !validate ? (singleAction != false && (message || singleAction) ? () => close(false) : submit) : undefined}
+							onClick={!postURL && !validate ? (singleAction && message ? () => close(true) : submit) : undefined}
 							postURL={postURL || undefined}
 							postData={postData || undefined}
 							validate={validate && typeof validate == 'boolean' ? 'bbModal' + randomN : validate || undefined}
@@ -546,7 +547,7 @@
 	.bbModal {
 		position: absolute;
 		z-index: 500;
-		width: 100vw !important;
+		width: 100% !important;
 		height: 100% !important;
 		min-height: 100vh !important;
 		top: 0 !important;
@@ -646,9 +647,9 @@
 		z-index: 2;
 		position: fixed;
 		top: 0;
-		width: 100vw !important;
+		width: 100% !important;
 		height: 100vh !important;
-		max-width: 100vw !important;
+		max-width: 100% !important;
 		max-height: 100% !important;
 		padding: 0 !important;
 		margin: 0 !important;

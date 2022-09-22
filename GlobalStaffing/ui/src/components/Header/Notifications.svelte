@@ -4,15 +4,15 @@
 	import { Link, SvgIcon } from '../../services/elements';
 	import { device } from '../../services/utilities/general';
 	import { notifications as nt } from '../../services/utilities/stores';
-    import ApprovalsModal from './ApprovalsModal.svelte';
+	import ApprovalsModal from './ApprovalsModal.svelte';
 	// import { approvals } from '../../services/utilities/stores';
-    
-    let core = new Approvals();
+
+	let core = new Approvals();
 
 	let core_notify = new Notifications();
 	let notifications;
 	let actionLink;
-    let modalOpen = false;
+	let modalOpen = false;
 
 	let isMounted = false;
 	onMount(async () => {
@@ -26,12 +26,12 @@
 		// console.log(notifications);
 		// console.log($nt);
 	});
-	
-	const showApprovalsPopup = async() =>{
-        //  window['approveRules']();
-         await core.getApprovals();
-         modalOpen = true;
-    }
+
+	const showApprovalsPopup = async () => {
+		//  window['approveRules']();
+		await core.getApprovals();
+		modalOpen = true;
+	};
 </script>
 
 {#if ($nt && $nt.length > 0) || (notifications && notifications.showNotifications && notifications.kycNeeded)}
@@ -75,6 +75,7 @@
 {#if $ApprovalsInterface.states.modalOpen}
 	<ApprovalsModal bind:open={$ApprovalsInterface.states.modalOpen} />
 {/if}
+
 <style>
 	:global(body > form > .topNotice) {
 		display: none;

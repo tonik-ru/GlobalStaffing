@@ -33,7 +33,7 @@
 			<Tabs
 				side
 				preselect={$device.desktop}
-				mobileTabStyle="pages"
+				mobileKind="pages"
 				tabs={[
 					{ group: 'Account Settings' },
 					{ title: 'Security', name: 'Security', path: './security/access', icon: 'shield' },

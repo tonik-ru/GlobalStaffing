@@ -1,9 +1,9 @@
 import Data from './services/utilities/data';
 import Storage from './services/utilities/storage';
 import _ from './services/utilities/languages';
-import { sessionSettings, escrow, menus } from './services/utilities/stores'
-import { refreshToken, startSessionExpireCountdown, getToken } from './services/utilities/fetch'
-import { clearSession, userLogoff } from './components/Login/services'
+import { sessionSettings, escrow, menus } from './services/utilities/stores';
+import { refreshToken, startSessionExpireCountdown, getToken } from './services/utilities/fetch';
+import { clearSession, userLogoff } from './components/Login/services';
 import { isProduction } from './services/utilities/general';
 
 // let firstLoad = true;
@@ -11,30 +11,30 @@ let storage = new Storage();
 let autoLogoff = false;
 
 export const getSessionSettings = async (payload?: Object) => {
-	let requestObj: object = payload ? payload : {approvals:true, notifications:true}
-	let set = await new Data().download("sessionSettings", requestObj);
-	
+	let requestObj: object = payload ? payload : { approvals: true, notifications: true };
+	let set = await new Data().download('sessionSettings', requestObj);
+
 	if (set && set.headerMenu) {
-		menus.update(value => value = set.headerMenu);
-		storage.set("bbMenus", JSON.stringify(set.headerMenu) )
+		menus.update((value) => (value = set.headerMenu));
+		storage.set('bbMenus', JSON.stringify(set.headerMenu));
 	}
 
-	if (set && set.tokenDt && !set.tokenDt.startsWith("000")) {
-		const dateNow = new Date().getTime()
+	if (set && set.tokenDt && !set.tokenDt.startsWith('000')) {
+		const dateNow = new Date().getTime();
 		let tokenDate = null;
-		let sidDt = storage.get("sidDt");
-		if (sidDt && sidDt != "undefined") {
+		let sidDt = storage.get('sidDt');
+		if (sidDt && sidDt != 'undefined') {
 			tokenDate = new Date(sidDt).getTime();
 		} else {
 			tokenDate = new Date(set.tokenDt).getTime();
 		}
-		
+
 		// SESSION EXPIRATION TIMER IF LOGGED IN
 		if (set.loginStatus == 200) {
 			let resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
 			if (resultInMinutes < 3 && resultInMinutes > 0) {
 				await refreshToken();
-			} else if (resultInMinutes < 0 && !location.pathname.toLowerCase().startsWith("/login") && !location.pathname.toLowerCase().startsWith("/register")) {
+			} else if (resultInMinutes < 0 && !location.pathname.toLowerCase().startsWith('/login') && !location.pathname.toLowerCase().startsWith('/register')) {
 				tokenDate = new Date(set.tokenDt).getTime();
 				resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
 				if (resultInMinutes < 0) {
@@ -44,93 +44,88 @@ export const getSessionSettings = async (payload?: Object) => {
 				}
 			}
 		} else {
-			if (!location.pathname.toLowerCase().startsWith("/login") && !location.pathname.toLowerCase().startsWith("/register")) {
+			if (!location.pathname.toLowerCase().startsWith('/login') && !location.pathname.toLowerCase().startsWith('/register')) {
 				userLogoff(autoLogoff ? true : false);
 				autoLogoff = false;
 			}
 		}
+	} else if (set && set.tokenDt && set.tokenDt.startsWith('000')) {
+		let sid = storage.get('sid');
 
-	} else if (set && set.tokenDt && set.tokenDt.startsWith("000")) {
-		let sid = storage.get("sid");
-		
-		if (sid && sid != "undefined") {
-			storage.remove("sid");
-			storage.deleteCookie("sid");
+		if (sid && sid != 'undefined') {
+			storage.remove('sid');
+			storage.deleteCookie('sid');
 			userLogoff();
 		} else {
 			await getToken();
 		}
-    }
-    if (requestObj && requestObj["escrow"]) {
-        await escrow.update(value => value = set.escrow)
-    }
-	await sessionSettings.update(value => value = set);
+	}
+	if (requestObj && requestObj['escrow']) {
+		await escrow.update((value) => (value = set.escrow));
+	}
+	await sessionSettings.update((value) => (value = set));
 	return set;
-}
+};
 
 export const storeSessionSettings = async (payload?: Object) => {
-	let requestObj: object = payload ? payload : {}
-	let set = await new Data().download("sessionSettings", requestObj);
-	await sessionSettings.update(value => value = set);
+	let requestObj: object = payload ? payload : {};
+	let set = await new Data().download('sessionSettings', requestObj);
+	await sessionSettings.update((value) => (value = set));
 	return set;
-}
+};
 
 export const handleInit = async () => {
-	let settings = await getSessionSettings({approvals:true, menu:true, notifications:true });
+	let settings = await getSessionSettings({ approvals: true, menu: true, notifications: true, announcements: true });
 	if (settings && settings.Message && settings.Message.toLowerCase() == 'session expired') {
-		if (!location.pathname.toLowerCase().startsWith("/login") && !location.pathname.toLowerCase().startsWith("/register")) {
+		if (!location.pathname.toLowerCase().startsWith('/login') && !location.pathname.toLowerCase().startsWith('/register')) {
 			clearSession();
-			location.replace("/login");
+			location.replace('/login');
 		}
 	}
 
 	// HANDLE LANGUAGES
-	let storeddictDt = storage.get("dictDt") && storage.get("dictDt") != null && storage.get("dictDt") != "undefined" ? storage.get("dictDt") : undefined;
+	let storeddictDt = storage.get('dictDt') && storage.get('dictDt') != null && storage.get('dictDt') != 'undefined' ? storage.get('dictDt') : undefined;
 	if (settings && settings.dictDt && storeddictDt && settings.dictDt == storeddictDt) {
 		// console.log("dates match")
 		await _.LoadLanguage(false);
 	} else {
 		if (settings && settings.dictDt) {
-			storage.set("dictDt", settings.dictDt);
+			storage.set('dictDt', settings.dictDt);
 		}
 		// console.log("downloading dictionary");
- 		await _.LoadLanguage(true);
+		await _.LoadLanguage(true);
 	}
 
-	if (settings && settings.tokenDt && !settings.tokenDt.startsWith("000") && !location.pathname.toLowerCase().startsWith("/login") &&  !location.pathname.toLowerCase().startsWith("/register")) {
+	if (settings && settings.tokenDt && !settings.tokenDt.startsWith('000') && !location.pathname.toLowerCase().startsWith('/login') && !location.pathname.toLowerCase().startsWith('/register')) {
 		startSessionExpireCountdown(); //will start a countdown of 20 minutes and expire session if met, any api fetch will reset timer unless it's sessionsettings or refreshtoken
 	}
 	// 30sec REFRESH  AVAILABLE BALANCES // SESSIONSETTINGS AND SID TOKEN REFRESH THAT KEEPS SESSION ALIVE
 	let refreshTmr;
-	let wait = ms => new Promise(r => setTimeout(r, ms));
-	let repeat = 
-		(ms, func) => new Promise(
-			r => (
-				refreshTmr = setInterval(func, ms), 
-				wait(ms).then(r)
-			)
-		);
-		
+	let wait = (ms) => new Promise((r) => setTimeout(r, ms));
+	let repeat = (ms, func) => new Promise((r) => ((refreshTmr = setInterval(func, ms)), wait(ms).then(r)));
+
 	const startSessionUpdate = () => {
 		repeat(30000, () => {
-			if (settings && !settings.isLoggedIn) { clearInterval(refreshTmr); return false }
+			if (settings && !settings.isLoggedIn) {
+				clearInterval(refreshTmr);
+				return false;
+			}
 			autoLogoff = true;
 			Promise.all([getSessionSettings()]);
 		});
-	}
+	};
 
 	startSessionUpdate();
 
 	if (document.visibilityState) {
 		document.addEventListener('visibilitychange', handleVisibilityChange, false);
 	}
-    function handleVisibilityChange() {
-		if (document.visibilityState == "visible") {
+	function handleVisibilityChange() {
+		if (document.visibilityState == 'visible') {
 			getSessionSettings();
 			startSessionUpdate();
-        } else {
-            clearInterval(refreshTmr); 
+		} else {
+			clearInterval(refreshTmr);
 		}
 	}
-}
-
+};
