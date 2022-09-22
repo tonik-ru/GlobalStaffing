@@ -3,40 +3,39 @@
 	import { SvgIcon } from '../../services/elements';
 	import { createEventDispatcher, onMount } from 'svelte';
 
-	export let text: any = '';
-	export let textAlign = 'center'; // left, center
-	export let sub: any = '';
-	export let disabled: boolean = false;
-	export let onClick: any = [];
-	export let postURL: string = ''; // API URL where to submit serialized string after validating included form elements // checks automatically
-	export let postForm: string = ''; // Either class name or ID to identify parent element of form elements // parses and validates automatically // if empty, logic will try to get it automatically for general cases
-	export let postData: any = undefined;
-	export let postJSON: object = undefined;
-	export let response: object = undefined;
-	export let kind: any = 'primary';
-	export let size: string = '';
-	export let className: string = '';
-	export let successMessage: string = '';
-	export let icon: string = '';
-	export let iconAlign: string = 'left';
-	export let iconSize: string | number = 'sm';
-	export let iconSizeH: number = undefined;
-	export let iconOnly = undefined;
-	export let iconClass: string = '';
-	export let coinCode: string = '';
-	export let showCoinCode = false;
-	export let clipboard: string = '';
-	export let validate: any = ''; // pass id or class of parent that wraps fields to validate before save !! OR element object
-	let valid = true; // default set to valid unless validate function returns false
+	export let text: any = '',
+		textAlign = 'center', // left, center
+		sub: any = '',
+		disabled: boolean = false,
+		onClick: any = [],
+		postURL: string = '', // API URL where to submit serialized string after validating included form elements // checks automatically
+		postForm: string = '', // Either class name or ID to identify parent element of form elements // parses and validates automatically // if empty, logic will try to get it automatically for general cases
+		postData: any = undefined,
+		postJSON: object = undefined,
+		response: object = undefined,
+		kind: any = 'primary',
+		size: string = '',
+		className: string = '',
+		successMessage: string = '',
+		icon: string = '',
+		iconAlign: string = 'left',
+		iconSize: string | number = 'sm',
+		iconSizeH: number = undefined,
+		iconOnly = undefined,
+		iconClass: string = '',
+		coinCode: string = '',
+		showCoinCode = false,
+		clipboard: string = '',
+		validate: any = ''; // pass id or class of parent that wraps fields to validate before save !! OR element object
 
-	let postFunction: any = undefined;
-	let validateFunction = undefined;
-	let modalComponent;
-	let modalOpen = false;
-	let modalProps = {};
-	let responseData = [];
-
-	let responseOK = false;
+	let valid = true, // default set to valid unless validate function returns false
+		postFunction: any = undefined,
+		validateFunction = undefined,
+		modalComponent,
+		modalOpen = false,
+		modalProps = {},
+		responseData = [],
+		responseOK = false;
 
 	const dispatch = createEventDispatcher();
 

@@ -34,6 +34,7 @@ const TransactionsMethods = {
 		accountID: '',
 		accountType: 1,
 		resultsLoading: false,
+		activeComponent: '',
 	},
 	data: {
 		hasAid: false,
