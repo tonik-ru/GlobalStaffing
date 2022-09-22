@@ -534,7 +534,7 @@
 							validate={validate && typeof validate == 'boolean' ? 'bbModal' + randomN : validate || undefined}
 							on:submit={submit} />
 					{/if}
-					{#if (!singleAction || hidePrimaryButton) && !hideCloseButton}
+					{#if (!singleAction || hidePrimaryButton) && !hideCloseButton && ((!mobileBarTitle && $device.desktop) || $device.desktop)}
 						<Button kind="default" className={widget || fullSize ? 'round' : ''} size={widget || fullSize ? 'sm' : 'lg'} text={closeButtonText} onClick={() => close(true)} />
 					{/if}
 				</div>
