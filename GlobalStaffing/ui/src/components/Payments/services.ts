@@ -27,6 +27,7 @@ const PaymentsMethods = {
 		startingType: 0,
 		wizardType: 0,
 		wizardStep: 1,
+		wizardGlobalStepsBar: 1, // used for visual step bar on wizard top, steps are slightly altered
 		transactionSuccess: false,
 		wizardTitle: '',
 		wizardSubtitle: '',
@@ -560,7 +561,6 @@ export class Payments {
 											(!rInfo.bankRoutingNum && !rInfo.bankSwiftBic) ||
 											!rInfo.bankCountry ||
 											!rInfo.address1 ||
-											!rInfo.ein ||
 											!rInfo.emailAddress ||
 											!rInfo.country ||
 											!rInfo.company ||
@@ -804,6 +804,12 @@ export class Payments {
 		}
 
 		_PaymentsInterface.ui.wizardStep = activeStep;
+
+		let wizardGlobalStepsBar = activeStep;
+		if (wizardGlobalStepsBar == 2 && _PaymentsInterface.ui.editRecipient) {
+			wizardGlobalStepsBar = 1;
+		}
+		_PaymentsInterface.ui.wizardGlobalStepsBar = wizardGlobalStepsBar;
 
 		multiUpdateStore.store = PaymentsInterface;
 		multiUpdateStore.set = [
@@ -1920,7 +1926,6 @@ export class Payments {
 			}
 		} else if (_NewProfile.type == 55) {
 			let apps = await this.wizardGetApps(); // also saves objects.withdrawalApps
-			debugger;
 			if (!apps || !apps.bankWithdrawalApps || (apps.bankWithdrawalApps && !apps.bankWithdrawalApps.length)) {
 				modal.modalType = 'error';
 				modal.modalOpen = true;

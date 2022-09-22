@@ -485,6 +485,13 @@
 				{#if !hideSubTitle}
 					<slot name="subtitle" />
 				{/if}
+
+				{#if $$slots.aboveContent}
+					<!-- <div class="bbStepsBar d-flex flex-row gap-1"> -->
+					<slot name="aboveContent" />
+					<!-- </div> -->
+				{/if}
+
 				<!-- OB CONTENT -->
 				{#if text || html || (hasSlots && !hideContent)}
 					<div
@@ -687,6 +694,45 @@
 	.full .OBClose {
 		position: fixed;
 	}
+
+	/* steps */
+	/* .bbmodal_steps {
+		line-height: 1.4;
+		font-size: 12px;
+		letter-spacing: 0.1px;
+		font-weight: 600;
+		color: var(--text-muted-light);
+	}
+	:global(.bbmodal_steps span) {
+		padding-left: 25px;
+		position: relative;
+	}
+	:global(.bbmodal_steps span:before) {
+		background: none;
+		border: 2px solid var(--border-color);
+		border-radius: 25px;
+		width: 21px;
+		height: 21px;
+		position: absolute;
+		top: calc(50% - 11px);
+		left: 0;
+		content: '';
+	}
+	:global(.bbmodal_steps .active) {
+		color: var(--color-primary);
+	}
+	:global(.bbmodal_steps span.active:before) {
+		border-color: var(--color-primary);
+	}
+	:global(.bbmodal_steps span.done:before) {
+		border-color: var(--color-success);
+		background-color: var(--color-success);
+		background-image: url(/assets/content/icons/check-white.svg);
+		background-repeat: no-repeat;
+		background-position: center center;
+		background-size: 11px;
+	} */
+	/* end steps */
 
 	/* DESKTOP */
 	@media (min-width: 992px) {

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { SvgIcon, Modal, ToggleButton, Button, ModalHandler, AuthCheck, Boundary } from '../../services/elements';
+	import { SvgIcon, Modal, ToggleButton, Button, ModalHandler, AuthCheck, Boundary, StepsBar } from '../../services/elements';
 	import { Payments, PaymentsInterface } from './services';
 	import { fly } from 'svelte/transition';
 	import Transfer from './Transfer.svelte';
@@ -85,6 +85,25 @@
 			footClass="p-r"
 			on:submit={() => payments.navigate()}
 			on:close={() => payments.onCloseWizard()}>
+			<svelte:fragment slot="aboveContent">
+				<StepsBar
+					className="mt-5 mb--2"
+					completed={$PaymentsInterface.ui.transactionSuccess}
+					steps={$PaymentsInterface.ui.wizardType === 0
+						? [
+								{ step: 1, name: 'From/To' },
+								{ step: 2, name: 'Amount' },
+								{ step: 3, name: 'Confirm' },
+						  ]
+						: [
+								{ step: 1, name: 'Recipient' },
+								{ step: 2, name: 'Destination' },
+								{ step: 3, name: 'Amount' },
+								{ step: 4, name: 'Confirm' },
+						  ]}
+					bind:activeStep={$PaymentsInterface.ui.wizardGlobalStepsBar} />
+			</svelte:fragment>
+
 			<!-- on:open={() => payments.init()} -->
 			<div slot="subtitle" class="mt-2 d-flex w100 flex-column">
 				<div class="d-flex i-vc justify-content-center gap-1">

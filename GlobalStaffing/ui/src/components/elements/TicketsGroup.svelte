@@ -50,6 +50,7 @@
 	}
 
 	const checkForValue = async () => {
+		debugger;
 		if (prevValue !== 'unloaded' && value && value !== prevValue) {
 			const event = new CustomEvent(`tg-valueChanged-${group}`, { detail: value });
 			document.dispatchEvent(event);
@@ -60,7 +61,7 @@
 		if (prevValue !== 'unloaded' && prevValue && !value) {
 			const event = new CustomEvent(`tg-valueChanged-${group}`, { detail: value });
 			document.dispatchEvent(event);
-			dispatch('select');
+			// dispatch('select');?????
 			dispatch('unselect');
 		}
 		prevValue = value;

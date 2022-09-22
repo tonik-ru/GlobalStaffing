@@ -131,6 +131,7 @@
 	});
 	afterUpdate(async () => {
 		// console.log('updated input');
+		handleMultiSpace();
 		prevValue = value;
 		prevValueUnmasked = valueUnmasked;
 
@@ -397,9 +398,9 @@
 			errorMessage = ''; // just resetting error message
 		} else if (typeof value === 'string' && value.includes('  ')) {
 			// preventing multiple spaces in input
-			if (ref) {
-				ref.setAttribute('maxlength', ref.value.length - 1);
-			}
+			// if (ref) { WHAT IS THIS??
+			// 	ref.setAttribute('maxlength', ref.value.length - 1);
+			// }
 			error = true;
 			errorMessage = 'Multiple spaces are not allowed';
 		} else if (pattern && value && !value.match(pattern)) {
@@ -501,6 +502,14 @@
 		}
 
 		return error;
+	};
+
+	// FORCE CLEAN MULTISPACE
+	const handleMultiSpace = () => {
+		if (!required && !autoComplete.length && value && !disabled && value.includes('  ')) {
+			// required already has it's own checks for this. only for non-required inputs
+			value = value.replace(/\s\s+/g, ' ');
+		}
 	};
 
 	function formatFix() {

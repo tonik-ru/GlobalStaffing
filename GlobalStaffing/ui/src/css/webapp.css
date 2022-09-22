@@ -314,6 +314,13 @@ body .AlignCenter, .btn.AlignCenter { text-align: center; display: table; margin
 .mt--4 { margin-top: -1.5rem !important; }
 .mt--5 { margin-top: -3rem !important; }
 
+.mb--1 { margin-bottom: -0.25rem !important; }
+.mb--2 { margin-bottom: -0.5rem !important; }
+.mb--2-5 { margin-bottom: -0.75rem !important; }
+.mb--3 { margin-bottom: -1rem !important; }
+.mb--4 { margin-bottom: -1.5rem !important; }
+.mb--5 { margin-bottom: -3rem !important; }
+
 .ms--1 { margin-left: -0.25rem !important; }
 .ms--1px { margin-left: -1px !important; }
 .ms--2px { margin-left: -2px !important; }
@@ -1031,6 +1038,17 @@ html.no-touch .gsContextMenu[data-dropdown] > span:hover { box-shadow: 0 5px 15p
 .missingDataMessage img { display:table; margin:0 auto 30px auto;}
 .missingDataMessage span.messageTitle { display: block; width: 100%; text-align: center; font-size: 38px; line-height: 38px; font-weight: 600; margin-bottom: 30px; }
 .missingDataMessage span.messageText{ display: block; width: 100%; text-align: center; font-size: 19px; line-height: 30px; font-weight: 400; margin-bottom: 30px; }
+
+/* SVELTE COMPONENTS GLOBALS */
+/* SVELTE COMPONENTS GLOBALS */
+/* SVELTE COMPONENTS GLOBALS */
+
+/* STEPBAR */
+
+/* END SVELTE COMPONENTS GLOBALS */
+/* END SVELTE COMPONENTS GLOBALS */
+/* END SVELTE COMPONENTS GLOBALS */
+
 
 
 /* MISC */

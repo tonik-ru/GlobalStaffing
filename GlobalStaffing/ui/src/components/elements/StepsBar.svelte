@@ -41,7 +41,7 @@
 		display: table-cell;
 		text-align: center;
 		vertical-align: middle;
-		padding-top: 5px;
+		padding-top: 2px;
 		color: #bec6d0;
 	}
 	.bbStepsBar > span::before {
@@ -70,10 +70,10 @@
 		color: #51af2b;
 	}
 	.bbStepsBar > span.done::before {
-		width: 24px;
-		height: 24px;
-		top: -24px;
-		left: calc(50% - 12px);
+		width: 19px;
+		height: 19px;
+		top: -20px;
+		left: calc(50% - 10px);
 		background: url(/assets/content/icons/check-white.svg) center center no-repeat #77d351;
 		background-size: 13px 13px;
 	}
@@ -108,10 +108,10 @@
 	.bbStepsBar > span.active i::after {
 		content: '';
 		position: absolute;
-		top: -2px;
-		left: -2px;
-		width: 24px;
-		height: 24px;
+		top: 0px;
+		left: 0px;
+		width: 20px;
+		height: 20px;
 		background: linear-gradient(60deg, #f79533, #f37055, #ef4e7b, #a166ab, #5073b8, #1098ad, #07b39b, #6fba82);
 		border-radius: 50%;
 		z-index: -1;
