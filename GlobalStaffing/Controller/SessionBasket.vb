@@ -662,9 +662,10 @@ Public Class SessionBasket
     Public Shared Function LoadNFTs(ownerCustomerID As Integer, depositCustomerID As Integer, CustomerAppID As Integer, IncludeCharts As Boolean, IncludeFilters As Boolean, IncludeHistory As Boolean,
                                     searchType As GetNFTAssetInput.eSearchType, searchPhrase As String, tagIDs As List(Of Integer), logicalOperator As GetNFTAssetInput.eLogicalOperator,
                                     locations As List(Of String), brands As List(Of String), models As List(Of String), clients As List(Of Integer), assets As List(Of Integer),
-                                    activeStatus As List(Of Integer), lockState As GetNFTAssetInput.eLock, taskState As AccountNFTAsset.eTaskState) As DataSet
+                                    activeStatus As List(Of Integer), lockState As GetNFTAssetInput.eLock, taskState As AccountNFTAsset.eTaskState, id As Integer) As DataSet
         Dim params As New List(Of SqlParameter)
 
+        If id > 0 Then params.Add(New SqlParameter("@id", id))
         If ownerCustomerID > 0 Then params.Add(New SqlParameter("@ownerCustomerID", ownerCustomerID))
         If depositCustomerID > 0 Then params.Add(New SqlParameter("@depositCustomerID", depositCustomerID))
         If CustomerAppID > 0 Then params.Add(New SqlParameter("@appID", CustomerAppID))
@@ -745,7 +746,7 @@ Public Class SessionBasket
                     Try
                         Dim r = SessionBasket.Apps.Select("lockedType=" & eAppLockType.NftStorage).FirstOrDefault
                         If r IsNot Nothing Then
-                            DS = LoadNFTs(CurrentVisitor.ActiveCustomer.ID, 0, r("id"), False, False, False, 0, "", Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, 0, 0)
+                            DS = LoadNFTs(CurrentVisitor.ActiveCustomer.ID, 0, r("id"), False, False, False, 0, "", Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, 0, 0, 0)
                         End If
 
                         cache.Insert(key, DS, New CreatePolicy(60, True), True, False)

@@ -63,7 +63,15 @@ Public Class restNFT
         Return res
     End Function
     Public Shared Function GetNFTDocument(Request As HttpRequestMessage, req As GetNFTDocumentInput) As HttpResponseMessage
-        Dim NFT = SessionBasket.NFTs().FirstOrDefault(Function(X) X.id = req.id)
+        Dim NFT As AccountNFT
+        If req.anotherOwner = False Then
+            NFT = SessionBasket.NFTs().FirstOrDefault(Function(X) X.id = req.id)
+        Else
+            Dim activeCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            Dim DS = SessionBasket.LoadNFTs(0, activeCustomer.ID, 0, False, False, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, GetNFTAssetInput.eLock.None, AccountNFTAsset.eTaskState.None, req.id)
+            NFT = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, x.GetChildRows("customers").ToList)).ToList.FirstOrDefault
+        End If
 
         If req.type = AccountNFTAttachment.eType.NftAgreement OrElse req.type = AccountNFTAttachment.eType.NFtAgreementAmendment Then
             Dim output As New List(Of AccountNFTAttachment)
@@ -671,7 +679,7 @@ Public Class restNFT
     Public Shared Function GetNFTs(req As GetNFTsInput) As GetNFTsResult
         Dim output As New GetNFTsResult
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim DS = SessionBasket.LoadNFTs(0, 0, 0, False, False, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, (New Integer() {req.customerID}).ToList, Nothing, Nothing, GetNFTAssetInput.eLock.None, AccountNFTAsset.eTaskState.None)
+        Dim DS = SessionBasket.LoadNFTs(0, 0, 0, False, False, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, (New Integer() {req.customerID}).ToList, Nothing, Nothing, GetNFTAssetInput.eLock.None, AccountNFTAsset.eTaskState.None, 0)
         output.nfts = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, x.GetChildRows("customers").ToList)).ToList
         Return output
     End Function
@@ -1087,7 +1095,7 @@ Public Class restNFT
 
     Public Shared Function GetNFTAssetDetails(Request As HttpRequestMessage, req As GetNFTAssetDetailsInput) As HttpResponseMessage
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
-        Dim DS = SessionBasket.LoadNFTs(0, ActiveCustomer.ID, 0, req.includeStats, True, True, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, (New Integer() {req.assetID}).ToList, Nothing, GetNFTAssetInput.eLock.None, AccountNFTAsset.eTaskState.None)
+        Dim DS = SessionBasket.LoadNFTs(0, ActiveCustomer.ID, 0, req.includeStats, True, True, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, (New Integer() {req.assetID}).ToList, Nothing, GetNFTAssetInput.eLock.None, AccountNFTAsset.eTaskState.None, 0)
 
         Dim nfts = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, x.GetChildRows("customers").ToList)).ToList
         Dim assets = nfts.SelectMany(Function(x) x.assets).ToList
@@ -1121,7 +1129,7 @@ Public Class restNFT
         End If
         If basket Is Nothing Then
             Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
-            DS = SessionBasket.LoadNFTs(0, ActiveCustomer.ID, 0, req.includeStats, True, False, req.searchType, req.searchPhrase, req.tagIDs, req.logicalOperator, req.locations, req.brands, req.models, req.clients, req.assets, req.activeStatus, req.lockState, req.taskState)
+            DS = SessionBasket.LoadNFTs(0, ActiveCustomer.ID, 0, req.includeStats, True, False, req.searchType, req.searchPhrase, req.tagIDs, req.logicalOperator, req.locations, req.brands, req.models, req.clients, req.assets, req.activeStatus, req.lockState, req.taskState, 0)
 
             basket = New AccountNFTBasket With {.reqCode = req.CompareCode,
                                                 .DS = DS,
@@ -1247,7 +1255,7 @@ Public Class restNFT
 
     Public Shared Function ExportNFTAssets(Request As HttpRequestMessage, req As ExportNFTAssetsInput) As HttpResponseMessage
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
-        Dim DS = SessionBasket.LoadNFTs(0, ActiveCustomer.ID, 0, False, False, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, req.assetIDs, Nothing, GetNFTAssetInput.eLock.None, AccountNFTAsset.eTaskState.None)
+        Dim DS = SessionBasket.LoadNFTs(0, ActiveCustomer.ID, 0, False, False, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, req.assetIDs, Nothing, GetNFTAssetInput.eLock.None, AccountNFTAsset.eTaskState.None, 0)
 
         Dim DT As New DataTable
         DT.Columns.Add(New DataColumn("ID", GetType(Integer)))

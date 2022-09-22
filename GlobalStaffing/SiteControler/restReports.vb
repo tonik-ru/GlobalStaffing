@@ -123,6 +123,8 @@ Public Class restReports
         If (P.AllowReportTransactions OrElse U.SuperUser) AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.Select(Function(x) x.Value).FirstOrDefault(Function(x) x.isCredit) IsNot Nothing Then
             Dim R = New Report With {.id = 7, .name = "Credits and Coupons"}
             R.creterias.Add(New ReportCriteria With {.id = 1, .name = "Client Name", .dataType = ReportCriteria.eCriteriaDataType.Text, .value = "", .required = False})
+            R.creterias.Add(New ReportCriteria With {.id = 2, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1)})
+            R.creterias.Add(New ReportCriteria With {.id = 3, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
 
             R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
 
@@ -333,7 +335,12 @@ Public Class restReports
                 End If
             Case 7 'credits and coupons
                 Dim clientName = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
+                Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
+                Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
+
                 If clientName <> "" Then params.Add(New SqlParameter("@clientName", clientName))
+                If fromDt <> "" Then params.Add(New SqlParameter("@fromIssueDt", fromDt))
+                If toDt <> "" Then params.Add(New SqlParameter("@toIssueDt", toDt))
                 params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
                 Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportCredits", params.ToArray)
                 breakdownList.Add(dt.Select())

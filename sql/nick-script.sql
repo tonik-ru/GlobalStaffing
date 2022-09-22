@@ -123,3 +123,36 @@ where (a.applyToAllCustomers = 1 or ac.customerID is not null)
 	and isnull(a.expireDate,getdate()) >= getdate()
 group by a.id,a.type,a.title,a.text,a.announceDate
 GO
+
+create or alter proc [dbo].[spGetReportCredits]
+@customerID int,
+@clientName nvarchar(300) = null,
+@fromIssueDt datetime = null,
+@toIssueDt datetime = null
+as
+select issued.name,issued.coinCode, issued.issued, isnull(spent.spent,0) 'spent', isnull(spent.used,0) 'used', issued.issued - isnull(spent.spent,0) 'remaining'
+from
+	(select p.id,p.name, token.coinCode,  sum(tIssue.fromamountfiat) 'issued'
+	from transactions tIssue
+		inner join etherToken token on tIssue.fromCoinCode = token.coinCode and token.isCredit = 1
+		inner join destinationProfile p on p.id = tIssue.destinationProfileID 
+	where tIssue.customerID = @customerID 
+	and tIssue.type = 6 
+	and toWallet != 'Burn'
+	and (@clientName is null or p.name like '%' + @clientName + '%')
+	and (@fromIssueDt is null or tIssue.createDate >= @fromIssueDt)
+	and (@toIssueDt is null or tIssue.createDate <= dateadd(day,1,@toIssueDt) )
+	group by p.id, p.name, token.coinCode
+	having sum(tIssue.fromamountfiat) >0 
+	) as issued
+	left join
+	(select p.id, token.coinCode,isnull(sum(tSpent.fromAmountFiat),0) 'spent', isnull(count(*),0) 'used'
+	from transactions tSpent
+		inner join etherToken token on tSpent.fromCoinCode = token.coinCode and token.isCredit = 1
+		inner join destinationProfile p on p.id = tSpent.destinationProfileID 
+	where tSpent.customerID = 195 
+	and tSpent.type = 1 
+	and tSpent.fromWallet is not null
+	group by p.id, p.name, token.coinCode
+	) as spent on issued.id = spent.id and issued.coinCode = spent.coinCode 
+GO
