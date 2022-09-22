@@ -1022,7 +1022,10 @@ Public Class PendingTransactionHandler
                                     End If
                                 Case "confirm", "success"
                                     If CDec(cf("needed")) > 0 Then
-                                        Dim res = Await SendFee(T, CDec(cf("needed"))).ConfigureAwait(False)
+                                        Try
+                                            Await SendFee(T, CDec(cf("needed"))).ConfigureAwait(False)
+                                        Catch
+                                        End Try
                                         Throw New Exception("Sending Fees")
                                     End If
                             End Select
