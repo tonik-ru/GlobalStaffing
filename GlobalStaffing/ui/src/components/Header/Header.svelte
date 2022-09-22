@@ -13,7 +13,7 @@
 	import Wizard from '../Payments/Wizard.svelte';
 	import { onDestroy, onMount } from 'svelte';
 	import { goto, afterUrlChange, params, activeRoute } from '@roxi/routify';
-	import Announcements from '../../Announcements.svelte';
+	import Announcements from './Announcements.svelte';
 
 	let data = new Data();
 	let hamburgerActive = false;
@@ -128,8 +128,6 @@
 	onDestroy(() => {});
 </script>
 
-<Announcements />
-
 <div id="bbHeader" class="container-fluid p0 w100  {isDashboard && $device.mobile ? 'bbH_dash' : ''}">
 	{#if $permissions.isLoggedIn}
 		<Notifications />
@@ -234,8 +232,13 @@
 								</div>
 							</Device>
 							<Device type="desktop">
-								<div class="bbUser ms-auto">
-									<CompanySwitch deviceType={$device} />
+								<div class="ms-auto d-flex flex-row gap-3 align-items-center justify-content-end">
+									<div class="bbAnnouncements">
+										<Announcements />
+									</div>
+									<div class="bbUser">
+										<CompanySwitch deviceType={$device} />
+									</div>
 								</div>
 							</Device>
 							<!-- <Device type="desktop">

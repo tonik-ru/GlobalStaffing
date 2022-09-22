@@ -8,6 +8,20 @@ export class Dates {
 		return 'Due in ' + dueD + ' day' + (dueD > 1 ? 's' : '');
 	}
 
+	static TimeAgo(pastDate) {
+		const now: any = new Date().getTime();
+		const pasTime: any = new Date(pastDate).getTime();
+		const difference: any = now - pasTime;
+		const diffDate = new Date(difference);
+		const [sec, min, hr, day, month] = [diffDate.getSeconds(), diffDate.getMinutes(), diffDate.getHours(), diffDate.getDate() - 1, diffDate.getMonth()];
+		const f = (property, end) => {
+			// console.log(property,end)
+			return `${property} ${end}${property > 1 ? 's' : ''} ago`;
+		};
+		// console.log(diffDate.toLocaleString());
+		return month >= 1 ? f(month, 'month') : day >= 1 ? f(day, 'day') : hr >= 1 ? f(hr, 'hr') : min >= 1 ? f(min, 'min') : day >= 1 ? f(sec, 'sec') : '';
+	}
+
 	static DateText(dt, showTime = 0) {
 		const oneDay = 24 * 60 * 60 * 1000;
 		const oneHour = 60 * 60 * 1000;
