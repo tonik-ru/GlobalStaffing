@@ -77,6 +77,10 @@ begin
 	if isnull(@type,0) = 0
 		throw 50000, 'UVE:Announcement Type is required',1
 
+	if @onePerUser is null
+		set @onePerUser = 0
+	if @applyToAllCustomers is null
+		set @applyToAllCustomers = 0
 
 	insert into announcement (type,title,text,announceDate,expireDate,onePerUser,applyToAllCustomers)
 	select @type,@title,@text,isnull(@announceDate,getdate()),@expireDate,@onePerUser,@applyToAllCustomers 
@@ -103,6 +107,9 @@ create or alter proc spGetAnnouncement
 	@customerID int,
 	@includeViewed bit = null
 as
+
+if @includeViewed is null 
+	set @includeViewed = 0
 
 select a.id,a.type,a.title,a.text,a.announceDate,
 	'lastView' = max(isnull(auc.viewDate,au.viewDate))

@@ -164,7 +164,7 @@ Namespace Controller.Auth
                     Case "userslogin", "userslogoff", "usersregister", "savecustomerpin", "savecustomergroup", "savekyc", "sessionsettings", "savekycdoc", "usersgetkyc", "userstempinfo"
                         'users new - open permissions
                         Return True
-                    Case "changepassword", "resetpin", "reset2fa", "resetquestions", "saveemailsecuritycode", "verifyphoneemail", "saveannouncement"
+                    Case "changepassword", "resetpin", "reset2fa", "resetquestions", "saveemailsecuritycode", "verifyphoneemail", "getannouncement", "saveannouncement"
                         'users new - check inside logic
                         Return True
                     Case "getusers", "saveuser", "savecustomermaster", "sendinvite", "saveuserprofiles"
@@ -224,7 +224,7 @@ Namespace Controller.Auth
                         End If
                     Case "gettickets", "getticketboards", "addticket", "createwyreuser", "getcustomersbyemail"
                         Return True
-                    Case "savenft", "savenftwithdrawamount", "getnftdocument", "getnftstats", "getnfts", "savenftpaymentaccount"
+                    Case "savenft", "savenftwithdrawamount", "getnftdocument", "savenftdocument", "getnftstats", "getnfts", "savenftpaymentaccount"
                         Return True
                     Case "getnftasset", "getnftassetdetails", "getnftassettags", "getasanaprojectdata", "saveasanatask", "getnftstatsbygroup", "getnftlocations", "getnftlocationheatmap"
                         If p.IsInRole("AllowNftAssets") Then

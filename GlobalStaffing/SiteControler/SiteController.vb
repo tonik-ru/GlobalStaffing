@@ -903,6 +903,12 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveNFTDocument(<FromBody> req As SaveNFTDocumentInput) As HttpResponseMessage
+        Return restNFT.SaveNFTDocument(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function mintNFT(<FromBody> req As MintNFTInput) As HttpResponseMessage
         Throw New Exception("not available through json")
         restNFT.MintNFT(req)
@@ -1194,6 +1200,12 @@ Public Class SiteController
     Public Function saveAnnouncement(<FromBody> req As SaveAnnouncementInput) As HttpResponseMessage
         Return restUsers.SaveAnnouncement(Request, req)
     End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getAnnouncement() As HttpResponseMessage
+        Return restUsers.GetAnnouncement(Request)
+    End Function
+
 
 
     <HttpPost>

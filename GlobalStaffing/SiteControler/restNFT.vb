@@ -37,15 +37,46 @@ Public Class restNFT
 
         Return output
     End Function
+    Public Shared Function SaveNFTDocument(Request As HttpRequestMessage, req As SaveNFTDocumentInput) As HttpResponseMessage
+        Dim NFT = SessionBasket.NFTs().FirstOrDefault(Function(X) X.id = req.nftID)
+
+        If req.attachment.status = eStatus.NewAdded Then
+            Dim attachmentPath As String = ConfigurationManager.AppSettings.Item("nftContractPath")
+            If Not IO.Directory.Exists(attachmentPath) Then
+                IO.Directory.CreateDirectory(attachmentPath)
+            End If
+            Dim filename As String = $"{req.attachment.name}.{NFT.attachments.Count}.{NFT.id}.pdf"
+
+            Dim attachment = New AccountNFTAttachment With {
+                            .id = -1,
+                            .filename = attachmentPath & filename,
+                            .name = req.attachment.name,
+                            .type = req.attachment.type,
+                            .bytes = req.attachment.bytes
+                        }
+            attachment.Save(NFT.id, 0)
+
+            SessionBasket.NFTs = Nothing
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
     Public Shared Function GetNFTDocument(Request As HttpRequestMessage, req As GetNFTDocumentInput) As HttpResponseMessage
         Dim NFT = SessionBasket.NFTs().FirstOrDefault(Function(X) X.id = req.id)
 
-        If req.type = eNFTDocumentType.LegalContract Then
-            Dim filename As String = ConfigurationManager.AppSettings.Item("nftContractPath") & NFT.name & "." & NFT.id & ".pdf"
-            Dim content = Convert.ToBase64String(IO.File.ReadAllBytes(filename))
+        If req.type = AccountNFTAttachment.eType.NftAgreement OrElse req.type = AccountNFTAttachment.eType.NFtAgreementAmendment Then
+            Dim output As New List(Of AccountNFTAttachment)
+
+            NFT.attachments.ForEach(Sub(x)
+                                        Dim filename As String = ConfigurationManager.AppSettings.Item("nftContractPath") & x.filename
+                                        Dim a = x.Clone
+                                        a.data = Convert.ToBase64String(IO.File.ReadAllBytes(filename))
+                                        output.Add(a)
+                                    End Sub)
 
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-            res.Content = New StringContent(content)
+            res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
             Return res
         Else
             Throw New gsException("invalid request")
@@ -627,11 +658,6 @@ Public Class restNFT
                                 .bytes = req.legalAgreementPDF
                             }
                 attachment.Save(output.nftID, 0)
-
-                Using file = New IO.FileStream(attachmentPath & filename, IO.FileMode.Create, IO.FileAccess.Write)
-                    Dim ms = New IO.MemoryStream(req.legalAgreementPDF)
-                    ms.CopyTo(file)
-                End Using
             End If
 
 

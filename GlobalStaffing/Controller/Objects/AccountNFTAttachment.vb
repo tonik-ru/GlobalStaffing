@@ -74,12 +74,25 @@ Public Class AccountNFTAttachment
         End If
         Return True
     End Function
+    Public Function Clone() As AccountNFTAttachment
+        Dim x = Me.MemberwiseClone
+        x.data = ""
+        x.bytes = Nothing
+
+        Return x
+    End Function
 
     Public Enum eType
         General = 0
         NftAgreement = 1
-        Shipping = 2
-        Facility = 3
-        Customer = 4
+        NFtAgreementAmendment = 2
+        NftAgreementReserved1 = 3
+        NftAgreementReserved2 = 4
+        NftAgreementReserved3 = 5
+        NftAgreementReserved4 = 6
+        NftAgreementReserved5 = 7
+        Shipping = 8
+        Facility = 9
+        Customer = 10
     End Enum
 End Class
