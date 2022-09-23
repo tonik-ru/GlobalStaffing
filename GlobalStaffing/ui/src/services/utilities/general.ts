@@ -174,6 +174,22 @@ interface hcOptions {
 	delay?: number;
 }
 
+export const hover = (node: HTMLElement, answer: any) => {
+	let subTmr;
+	node.onmouseover = () => {
+		clearTimeout(subTmr);
+		subTmr = setTimeout(() => {
+			answer(true);
+		}, 100);
+	};
+	node.onmouseout = (event) => {
+		clearTimeout(subTmr);
+		subTmr = setTimeout(() => {
+			answer(false);
+		}, 150);
+	};
+};
+
 export const hoverClass = (node: HTMLElement, options: hcOptions = { disabled: false, setMaxWidth: false, delay: 0 }) => {
 	let hcTmr;
 	node.onmouseover = (event) => {

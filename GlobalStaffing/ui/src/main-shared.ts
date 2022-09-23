@@ -83,6 +83,12 @@ export const handleInit = async () => {
 		}
 	}
 
+	// HANDLE ANNOUNCEMENTS
+	if (settings && Array.isArray(settings.announcements)) {
+		let a = settings.announcements;
+		storage.set('announcements', JSON.stringify(a));
+	}
+
 	// HANDLE LANGUAGES
 	let storeddictDt = storage.get('dictDt') && storage.get('dictDt') != null && storage.get('dictDt') != 'undefined' ? storage.get('dictDt') : undefined;
 	if (settings && settings.dictDt && storeddictDt && settings.dictDt == storeddictDt) {

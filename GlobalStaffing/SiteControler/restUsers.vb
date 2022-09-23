@@ -813,7 +813,7 @@ Public Class restUsers
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
         Dim params As New List(Of SqlParameter)
-        params.Add(New SqlParameter("@ids", Join(req.id.Cast(Of String).ToArray, ",")))
+        params.Add(New SqlParameter("@ids", String.Join(",", req.id.ToArray)))
         params.Add(New SqlParameter("@viewUserID", ActiveUser.ID))
         params.Add(New SqlParameter("@viewCustomerID", ActiveCustomer.ID))
         Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveAnnouncement", params.ToArray)
