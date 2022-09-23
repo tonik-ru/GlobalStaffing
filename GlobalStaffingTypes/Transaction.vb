@@ -68,11 +68,11 @@
             sendTxDate = createDate
         End If
         ActiveTransactions = 0 'Common.ConvertInteger(R("activeTransactions"))
-        inv = Nothing
-        If externalPrivateInvoiceID > 0 AndAlso CN IsNot Nothing Then
-            inv = New GlobalStaffing.InvoiceBase()
-            inv.Load(CN, externalPrivateInvoiceID, 0)
-        End If
+        'inv = Nothing
+        'If externalPrivateInvoiceID > 0 AndAlso CN IsNot Nothing Then
+        '    inv = New GlobalStaffing.InvoiceBase()
+        '    inv.Load(CN, externalPrivateInvoiceID, 0)
+        'End If
 
         Details = R.GetChildRows("Details").Select(Function(x) New TransactionDetail(R("customerID"), Me.transactionSpeed, x)).OrderBy(Function(x) x.id).ToList
 
@@ -128,7 +128,7 @@
     Public Property transactionSpeed As eTransferSpeed
     Public Property ProfileType As Integer
     Public Property replenishAmountFiat As Decimal
-    Public Property inv As InvoiceBase
+    'Public Property inv As InvoiceBase
     Public Property exchangeTicketID As Integer
     Public Property agreementID As Integer
     Public Property NetworkTransactionID As Integer

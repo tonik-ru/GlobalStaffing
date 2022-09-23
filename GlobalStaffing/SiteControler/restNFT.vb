@@ -38,7 +38,11 @@ Public Class restNFT
         Return output
     End Function
     Public Shared Function SaveNFTDocument(Request As HttpRequestMessage, req As SaveNFTDocumentInput) As HttpResponseMessage
-        Dim NFT = SessionBasket.NFTs().FirstOrDefault(Function(X) X.id = req.nftID)
+        Dim NFT As AccountNFT
+        Dim activeCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim DS = SessionBasket.LoadNFTs(0, activeCustomer.ID, 0, False, False, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, GetNFTAssetInput.eLock.None, AccountNFTAsset.eTaskState.None, req.nftID)
+        NFT = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, x.GetChildRows("customers").ToList)).ToList.FirstOrDefault
 
         If req.attachment.status = eStatus.NewAdded Then
             Dim attachmentPath As String = ConfigurationManager.AppSettings.Item("nftContractPath")
@@ -55,8 +59,6 @@ Public Class restNFT
                             .bytes = req.attachment.bytes
                         }
             attachment.Save(NFT.id, 0)
-
-            SessionBasket.NFTs = Nothing
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

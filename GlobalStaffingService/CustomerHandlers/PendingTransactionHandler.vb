@@ -34,7 +34,6 @@ Public Class PendingTransactionHandler
         'RefundReplenishment.PrivateKey = reader.GetValue("RefundReplenishmentPrivateKey", GetType(String))
         'RefundReplenishment.PrivateKeyID = reader.GetValue("RefundReplenishmentPrivateKeyID", GetType(String))
         EthGasPriceForClearGas = reader.GetValue("EthGasPriceForClearGas", GetType(Decimal))
-        intermediateProfileIdForWyre = CInt(If(ConfigurationManager.AppSettings.Item("IntermediateProfileIdForWyre"), "0"))
         Rnd = New Random
         Rnd.Next()
         Rnd.Next()
@@ -56,7 +55,7 @@ Public Class PendingTransactionHandler
     Protected cs As CoinService
     Protected customerService As CustomerService
     Protected wcws As WyreCustomerWalletService
-    Private Shared intermediateProfileIdForWyre As Integer
+    'Private Shared intermediateProfileIdForWyre As Integer
     Property accountingService As AccountingService
 
     Shared Property Rnd As Random
@@ -1593,7 +1592,11 @@ Public Class PendingTransactionHandler
             For i As Integer = 0 To exchangeSplit - 1
                 Dim ip As IntermediateProfile = Nothing
                 If T.ProfileType = eDestinationProfileType.BitPay OrElse T.ProfileType = eDestinationProfileType.BitRefill Then
-                    ip = Await GetIntermediateProfileObject(intermediateProfileIdForWyre).ConfigureAwait(False)
+                    If ConfigurationManager.AppSettings.Item("TempMovementWalletAddress") = "" Then
+                        Throw New Exception("TempMovementWalletAddress was not defined")
+                    End If
+                    ip = New IntermediateProfile
+                    ip.SetWallet(ConfigurationManager.AppSettings.Item("TempMovementWalletAddress"), ConfigurationManager.AppSettings.Item("TempMovementWalletPrivateKey"), "")
                 Else
                     ip = Await SelectIntermediate().ConfigureAwait(False)
                 End If
