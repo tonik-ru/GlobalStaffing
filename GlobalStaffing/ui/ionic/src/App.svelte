@@ -57,14 +57,14 @@
 	<meta name="appVersion" content="__AppVersion__" />
 
 	{#if appStarted}
-		<link rel="stylesheet" href="{src}/assets/ContentTheme/{tID}/webapp-theme.css?v=__AppVersion__" />
-		<link rel="stylesheet" href="{src}/assets/ContentTheme/{tID}/webapp_low-theme.css?v=__AppVersion__" />
+		<link rel="stylesheet" href="src/assets/ContentTheme/{tID}/webapp-theme.css?v=__AppVersion__" />
+		<link rel="stylesheet" href="src/assets/ContentTheme/{tID}/webapp_low-theme.css?v=__AppVersion__" />
 
 		<!-- PWA COLORS AND ICONS -->
-		<link rel="apple-touch-icon" sizes="180x180" href="{src}/assets/ContentTheme/{tID}/favicon/apple-touch-icon.png" />
-		<link rel="icon" type="image/png" sizes="32x32" href="{src}/assets/ContentTheme/{tID}/favicon/favicon-32x32.png" />
-		<link rel="icon" type="image/png" sizes="16x16" href="{src}/assets/ContentTheme/{tID}/favicon/favicon-16x16.png" />
-		<link rel="mask-icon" href="{src}/assets/ContentTheme/{tID}/favicon/safari-pinned-tab.svg" color={themeSettings.maskIconColor} />
+		<link rel="apple-touch-icon" sizes="180x180" href="src/assets/ContentTheme/{tID}/favicon/apple-touch-icon.png" />
+		<link rel="icon" type="image/png" sizes="32x32" href="src/assets/ContentTheme/{tID}/favicon/favicon-32x32.png" />
+		<link rel="icon" type="image/png" sizes="16x16" href="src/assets/ContentTheme/{tID}/favicon/favicon-16x16.png" />
+		<link rel="mask-icon" href="src/assets/ContentTheme/{tID}/favicon/safari-pinned-tab.svg" color={themeSettings.maskIconColor} />
 		<meta name="msapplication-TileColor" content={themeSettings.tileColor} />
 		<meta name="theme-color" content={themeSettings.themeColor} />
 		<!-- END PWA COLORS AND ICONS -->
@@ -79,9 +79,9 @@
 {#if appStarted}
 	<div id="bba" class="device_{deviceName} __t2">
 		<Router {routes} />
-		<ModalHandler bind:open={modalOpen} uniqueID={1} />
 	</div>
 {/if}
+
 
 <style>
 	.device_m {

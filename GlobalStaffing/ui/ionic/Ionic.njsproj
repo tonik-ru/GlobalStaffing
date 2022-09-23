@@ -366,10 +366,12 @@
     <Content Include="src\pages\helpdesk.svelte" />
     <Content Include="src\pages\index.svelte" />
     <Content Include="src\pages\invoices.svelte" />
+    <Content Include="src\pages\login\_module.svelte" />
     <Content Include="src\pages\settings.svelte" />
     <Content Include="src\pages\users.svelte" />
     <Content Include="src\pages\wallets.svelte" />
     <Content Include="src\pages\_fallback.svelte" />
+    <Content Include="src\pages\_module.svelte" />
     <Content Include="tsconfig.json" />
   </ItemGroup>
   <ItemGroup>
@@ -407,6 +409,7 @@
     <Folder Include="src\components\Login" />
     <Folder Include="src\components\modals" />
     <Folder Include="src\pages" />
+    <Folder Include="src\pages\login\" />
     <Folder Include="src\services" />
     <Folder Include="src\utilities" />
   </ItemGroup>
