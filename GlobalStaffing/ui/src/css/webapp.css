@@ -1384,6 +1384,13 @@ html.mobile .stickytable_wrp > table { zoom:0.7;} */
     .mmt--4 { margin-top: -1.5rem !important; }
     .mmt--5 { margin-top: -3rem !important; }
 
+    .mmb--1 { margin-bottom: -0.25rem !important; }
+    .mmb--2 { margin-bottom: -0.5rem !important; }
+    .mmb--2-5 { margin-bottom: -0.75rem !important; }
+    .mmb--3 { margin-bottom: -1rem !important; }
+    .mmb--4 { margin-bottom: -1.5rem !important; }
+    .mmb--5 { margin-bottom: -3rem !important; }
+
     .mp0 { padding: 0 !important; }
 
     .mp5 { padding: 5px !important; }
@@ -2575,6 +2582,13 @@ html.mobile .stickytable_wrp > table { zoom:0.7;} */
     .dmt--3 { margin-top: -1rem !important; }
     .dmt--4 { margin-top: -1.5rem !important; }
     .dmt--5 { margin-top: -3rem !important; }
+
+    .dmb--1 { margin-bottom: -0.25rem !important; }
+    .dmb--2 { margin-bottom: -0.5rem !important; }
+    .dmb--2-5 { margin-bottom: -0.75rem !important; }
+    .dmb--3 { margin-bottom: -1rem !important; }
+    .dmb--4 { margin-bottom: -1.5rem !important; }
+    .dmb--5 { margin-bottom: -3rem !important; }
 
     .dp0 { padding: 0 !important; }
     .dp5 { padding: 5px !important; }

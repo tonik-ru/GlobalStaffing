@@ -128,7 +128,7 @@
 	onDestroy(() => {});
 </script>
 
-<div id="bbHeader" class="container-fluid p0 w100  {isDashboard && $device.mobile ? 'bbH_dash' : ''}">
+<div id="bbHeader" class="container-fluid p0 w100 {isDashboard && $device.mobile ? 'bbH_dash' : ''}">
 	{#if $permissions.isLoggedIn}
 		<Notifications />
 	{/if}
@@ -249,11 +249,11 @@
 				<div class="flex-1" />
 			</header>
 		{:else}
-			<div class="p-r">
-				<div class="hdr_ham_title d-flex flex-row align-items-center gap-2 pt-3 ps-3">
+			<div class="hdr_ham_title w100 d-flex align-items-center justify-content-center p-r">
+				<div class="p-a l-l">
 					<Hamburger className="flex-shrink-0 align-self-center z5" bind:hamburgerActive bind:passFunction />
-					<div class="pageName t-6 fs110">{pageTitle}</div>
 				</div>
+				<div class="pageName t-6 fs110 d-flex align-items-center justify-content-center">{pageTitle}</div>
 			</div>
 		{/if}
 	{/if}

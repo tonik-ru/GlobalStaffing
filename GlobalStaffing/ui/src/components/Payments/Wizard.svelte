@@ -87,7 +87,7 @@
 			on:close={() => payments.onCloseWizard()}>
 			<svelte:fragment slot="aboveContent">
 				<StepsBar
-					className="mt-5 mb--2"
+					className="mt-5 dmb--2 mmb-3"
 					completed={$PaymentsInterface.ui.transactionSuccess}
 					steps={$PaymentsInterface.ui.wizardType === 0
 						? [
