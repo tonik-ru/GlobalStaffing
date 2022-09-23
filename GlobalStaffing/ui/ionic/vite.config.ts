@@ -48,7 +48,7 @@ export default defineConfig({
 	},
   	define: {
 		'process.env.NODE_ENV': JSON.stringify('development'), // for tippy.js
-		'process.env.DEVICE': JSON.stringify('desktop'),
+		'process.env.DEVICE': JSON.stringify('mobile'),
 		'process.env.PRODUCTION': production,
 		'process.env.SERVERMODE': serverMode,
   	},
