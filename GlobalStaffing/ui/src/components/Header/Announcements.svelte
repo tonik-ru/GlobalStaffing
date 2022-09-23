@@ -7,6 +7,7 @@
 	import { Dates } from '../../services/utilities/dates';
 	import Storage from '../../services/utilities/storage';
 	import SvgIcon from '../elements/SvgIcon.svelte';
+	import SmoothScrollbar from 'smooth-scrollbar';
 	import { node } from '@roxi/routify';
 	// import sanitizeHtml from 'sanitize-html';
 
@@ -15,6 +16,9 @@
 	let list = [];
 	let showMenu = false;
 	const storage = new Storage();
+	const useScrollbar = (node) => {
+		SmoothScrollbar.init(node, {});
+	};
 
 	onMount(async () => {
 		let ann = storage.get('announcements');
@@ -56,15 +60,15 @@
 		<div class="bbAnn_w b-r bg-white shadow-menu msn p0 p-a z5 align-self-start d-flex flex-column" in:fly={{ y: 25, duration: 200, easing: quadIn }}>
 			<div class="d-flex flex-row align-items-center justify-content-between">
 				<h6 class="p-3 m-0">Notifications</h6>
-				<span class="fs90 link pe-3">Clear all</span>
+				<span class="fs90 link pe-3" on:click={() => discardAnnouncements('all')}>Clear all</span>
 			</div>
 			<hr class="m-0 p-0" />
-			<div class="d-flex flex-column">
+			<div class="d-flex flex-column" use:useScrollbar>
 				{#if list.length}
 					{#each list as announce, index}
 						<div class="p-3">
 							<div class="d-flex flex-row gap-2">
-								<SvgIcon icon={announce.type == 1 ? 'warning-black' : 'warning-black'} size={18} className="mt-1 {announce.type == 1 ? 'text-warning' : ''}" />
+								<SvgIcon icon={announce.type == 1 ? 'info' : 'warning-black'} size={18} className="mt-1 {announce.type == 1 ? 'text-muted-light' : 'text-warning'}" />
 								<div class="d-flex flex-column">
 									<span>{announce.text}</span>
 									<span class="fs75 text-muted mt-2">{Dates.TimeAgo(announce.dt)}</span>
@@ -76,6 +80,8 @@
 						</div>
 						<hr class="m-0 p-0" />
 					{/each}
+				{:else}
+					<div class="p-3 text-center">You have no new notifications.</div>
 				{/if}
 			</div>
 		</div>
@@ -93,5 +99,6 @@
 		top: 110%;
 		right: 0px;
 		width: 440px;
+		max-height: 80vh;
 	}
 </style>

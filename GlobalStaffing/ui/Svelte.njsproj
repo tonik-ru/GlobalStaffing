@@ -198,7 +198,6 @@
     <Content Include="assets\content\icons\cw.svg" />
     <Content Include="assets\content\icons\darkmode.svg" />
     <Content Include="assets\content\icons\debitcard.svg" />
-    <Content Include="assets\content\icons\demo.html" />
     <Content Include="assets\content\icons\deposit-full.svg" />
     <Content Include="assets\content\icons\document.svg" />
     <Content Include="assets\content\icons\dot-3.svg" />
@@ -229,6 +228,7 @@
     <Content Include="assets\content\icons\history.svg" />
     <Content Include="assets\content\icons\icons.svg" />
     <Content Include="assets\content\icons\image-full.svg" />
+    <Content Include="assets\content\icons\info.svg" />
     <Content Include="assets\content\icons\invest.svg" />
     <Content Include="assets\content\icons\ios-circle-filled.svg" />
     <Content Include="assets\content\icons\ios-circle-outline.svg" />
