@@ -34,6 +34,7 @@ Public Class PendingTransactionHandler
         'RefundReplenishment.PrivateKey = reader.GetValue("RefundReplenishmentPrivateKey", GetType(String))
         'RefundReplenishment.PrivateKeyID = reader.GetValue("RefundReplenishmentPrivateKeyID", GetType(String))
         EthGasPriceForClearGas = reader.GetValue("EthGasPriceForClearGas", GetType(Decimal))
+        intermediateProfileIdForWyre = CInt(If(ConfigurationManager.AppSettings.Item("IntermediateProfileIdForWyre"), "0"))
         Rnd = New Random
         Rnd.Next()
         Rnd.Next()
@@ -55,6 +56,7 @@ Public Class PendingTransactionHandler
     Protected cs As CoinService
     Protected customerService As CustomerService
     Protected wcws As WyreCustomerWalletService
+    Private Shared intermediateProfileIdForWyre As Integer
     Property accountingService As AccountingService
 
     Shared Property Rnd As Random
@@ -1589,7 +1591,12 @@ Public Class PendingTransactionHandler
             'commented out by Pavel. Let Anton replenish gas if he uses intermediate wallet
             'Dim checkSubjects As New List(Of String)
             For i As Integer = 0 To exchangeSplit - 1
-                Dim ip = Await SelectIntermediate().ConfigureAwait(False)
+                Dim ip As IntermediateProfile = Nothing
+                If T.ProfileType = eDestinationProfileType.BitPay OrElse T.ProfileType = eDestinationProfileType.BitRefill Then
+                    ip = Await GetIntermediateProfileObject(intermediateProfileIdForWyre).ConfigureAwait(False)
+                Else
+                    ip = Await SelectIntermediate().ConfigureAwait(False)
+                End If
 
                 If (Not toCoin.isBtcBlockchain AndAlso String.IsNullOrEmpty(ip.entryWallet)) OrElse (toCoin.isBtcBlockchain AndAlso String.IsNullOrEmpty(ip.entryWalletBTC)) Then
                     Await CreateWallet(ip, toCoin).ConfigureAwait(False)
@@ -2081,6 +2088,11 @@ Public Class PendingTransactionHandler
         Finally
             SubTask.Exit()
         End Try
+    End Function
+
+    Private Async Function GetIntermediateProfileObject(profileID As Integer) As Task(Of IntermediateProfile)
+        Dim dt = Await GetIntermediateProfile(profileID).ConfigureAwait(False)
+        Return New IntermediateProfile(dt.Rows(0))
     End Function
 
     Private Async Function ProcessStep5(T As Transaction) As Task(Of Boolean)
@@ -2813,7 +2825,7 @@ Public Class PendingTransactionHandler
                             exchangeID = P.withdrawExchangeID
                             useSecondExchange = False
                         End If
-                        If P.Anonymous = eAnonymousType.None AndAlso (P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill) AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower Then
+                        If P.Anonymous = eAnonymousType.None AndAlso (P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill) AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower AndAlso Not forceMasterWyre Then
                             exchangeID = eExchangeType.None
                         End If
                         Dim interWallets As List(Of GlobalStaffingCrypto.WalletAccount) = Nothing
@@ -2911,7 +2923,7 @@ Public Class PendingTransactionHandler
                         If P.Type = eDestinationProfileType.Withdraw AndAlso withdrawExchangeID <> ExchangeService.Exchange.BinanceJE Then
                             ExchangeInfo1 = ExchangeInfo2
                             ExchangeInfo2 = Nothing
-                        ElseIf (P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill) AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower AndAlso P.Anonymous = eAnonymousType.None Then
+                        ElseIf (P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill) AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower AndAlso P.Anonymous = eAnonymousType.None AndAlso Not forceMasterWyre Then
                             ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                         .Exchange = ExchangeService.Exchange.None
                     }
