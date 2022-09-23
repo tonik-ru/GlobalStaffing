@@ -650,12 +650,11 @@ export class Login {
 					modal.create();
 				}
 			}
-
-			if (err?.errors[0]?.Value3 == 'badCaptcha') {
+			if (err?.errors && err.errors[0]?.Value3 == 'badCaptcha') {
 				const captcha = await runCaptcha();
 				this.passObj['captcha'] = captcha;
 				console.log('captcha reloaded');
-			} else if (err?.errors[0]?.Value3 == 'InvitationExpired') {
+			} else if (err?.errors && err.errors[0]?.Value3 == 'InvitationExpired') {
 				invitationKey = '';
 				this.passObj['inviteData'] = invitationKey;
 				goto(`/login`);
