@@ -373,7 +373,6 @@
     <Content Include="package.json" />
     <Content Include="public\web.config" />
     <Content Include="README.md" />
-    <Content Include="src\Announcements.svelte" />
     <Content Include="src\App.svelte" />
     <Content Include="src\components\Accounts\Tabs\AddressesTab.svelte" />
     <Content Include="src\components\Accounts\Tabs\AppsTab.svelte" />

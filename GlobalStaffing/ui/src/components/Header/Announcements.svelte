@@ -8,7 +8,7 @@
 	import Storage from '../../services/utilities/storage';
 	import SvgIcon from '../elements/SvgIcon.svelte';
 	import SmoothScrollbar from 'smooth-scrollbar';
-	import { node } from '@roxi/routify';
+	import { node, goto } from '@roxi/routify';
 	// import sanitizeHtml from 'sanitize-html';
 
 	let open = false;
@@ -69,7 +69,7 @@
 						<div class="p-3">
 							<div class="d-flex flex-row gap-2">
 								<SvgIcon icon={announce.type == 1 ? 'info' : 'warning-black'} size={18} className="mt-1 {announce.type == 1 ? 'text-muted-light' : 'text-warning'}" />
-								<div class="d-flex flex-column">
+								<div class="d-flex flex-column c-p" on:click={() => $goto(`/announcements/`, { id: announce.id })}>
 									<span>{announce.text}</span>
 									<span class="fs75 text-muted mt-2">{Dates.TimeAgo(announce.dt)}</span>
 								</div>
