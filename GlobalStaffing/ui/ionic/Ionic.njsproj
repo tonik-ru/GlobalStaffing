@@ -370,7 +370,6 @@
     <Content Include="src\pages\users.svelte" />
     <Content Include="src\pages\wallets.svelte" />
     <Content Include="src\pages\_fallback.svelte" />
-    <Content Include="src\pages\_layout.svelte" />
     <Content Include="tsconfig.json" />
   </ItemGroup>
   <ItemGroup>
