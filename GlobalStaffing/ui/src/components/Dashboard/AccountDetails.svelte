@@ -1,6 +1,22 @@
 <script lang="ts">
 	import PageEmpty from '../modals/PageEmpty.svelte';
-	import { SvgIcon, Label, Button, WalletAddress, Device, Image, DataGrid, Dropdown, ToggleButton, Charts, ChartsMinimal, Link, ModalHandler, ImageGallery } from '../../services/elements';
+	import {
+		SvgIcon,
+		Label,
+		Button,
+		WalletAddress,
+		Device,
+		Image,
+		DataGrid,
+		Dropdown,
+		ToggleButton,
+		Charts,
+		ChartsMinimal,
+		Link,
+		ModalHandler,
+		ImageGallery,
+		HoverMenu,
+	} from '../../services/elements';
 	import { device, src } from '../../services/utilities/general';
 	import { FormatString, round } from '../../services/utilities/format';
 	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
@@ -163,7 +179,7 @@
 							{/if}
 						{/if}
 						{#if data.typeAccount == 'debitcard'}
-							<Button text="Fund Card" size="md" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={() => $goto("/transfer")} />
+							<Button text="Fund Card" size="md" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={() => $goto('/transfer')} />
 						{/if}
 					{/if}
 					{#if data.nftStore}
@@ -190,14 +206,14 @@
 				<div class="nftCollection mt-4 {$device.mobile ? '' : 'p-4'} p-md-0 mb-4">
 					<h6 class="mb-3 mpx-3">Mining Machines</h6>
 
-					<DataGrid kind="minimal" flex={true} className="mb-0" componentClass="tlf gap-2">
+					<DataGrid kind="minimal" flex={true} className="mb-0" componentClass="tlf">
 						<Device type="desktop,tablet">
 							<div class="g-h">
 								<div class="g-c w15 nowrap">Type</div>
 								<div class="g-c flex-2">Name</div>
-								<div class="g-c text-center align-items-center justify-content-center">Ownership</div>
-								<div class="g-c text-center align-items-center justify-content-center">QTY</div>
-								<div class="g-c text-center align-items-center justify-content-center">Active Miners</div>
+								<div class="g-c justify-content-center">Ownership</div>
+								<div class="g-c  justify-content-center">QTY</div>
+								<div class="g-c justify-content-center">Active Miners</div>
 								<!-- <div class="g-c text-center align-items-center justify-content-center">Payments</div> -->
 								<div class="g-c text-center" />
 							</div>
@@ -249,7 +265,19 @@
 									<div class="flex-break" />
 								{/if}
 								<div class="g-c align-items-center nft_contract_btn mps-3 mpt-3 p-r z3">
-									<Button icon="pdf" iconSize={20} size="xs" kind="default" className="round nft_c_btn" text="Contract" onClick={() => core.getNFTContract(nft)} />
+									<HoverMenu
+										on:select={() => core.getNFTContract(nft)}
+										items={[
+											{ text: 'Contract 1', value: 1 },
+											{ text: 'Contract 2', value: 2 },
+										]}>
+										<svelte:fragment slot="trigger">
+											<Button icon="pdf" iconSize={20} size="xs" kind="default" className="round nft_c_btn" text="Contracts" />
+										</svelte:fragment>
+										<svelte:fragment slot="menu">
+											<Button icon="pdf" iconSize={20} size="xs" kind="default" className="round nft_c_btn" text="Contracts" onClick={() => core.getNFTContract(nft)} />
+										</svelte:fragment>
+									</HoverMenu>
 								</div>
 
 								<div class="flex-break" />
@@ -485,7 +513,7 @@
 											size="md"
 											icon="graph"
 											kind="default round btn-w1 mt-2 dAlignCenter"
-											onClick={() => $goto(`/activity`, {id:data.address})} />
+											onClick={() => $goto(`/activity`, { id: data.address })} />
 									{/if}
 								</div>
 							{:else}
@@ -498,7 +526,7 @@
 										className="btn-md-sm"
 										icon="graph"
 										kind="white round btn-w1"
-										onClick={() => $goto(`/activity`, {id:data.address})} />
+										onClick={() => $goto(`/activity`, { id: data.address })} />
 								</div>
 							{/if}
 						</div>

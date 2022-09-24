@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Context, Link, SvgIcon, Button, SearchExpand, Input, Label, Dropdown, Device, Checkbox, Boundary } from '../../services/elements';
+	import { Context, Link, SvgIcon, Button, SearchExpand, Input, Label, Dropdown, Device, Checkbox, Boundary, BottomSheet } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
 	import { device, src, isSafe } from '../../services/utilities/general';
 	import { AccountsInterface, VisibleAccountsCount } from './services';
@@ -71,7 +71,7 @@
 			type = 'accountC';
 			editType = 'apps';
 			modalOpen = true;
-		}else{
+		} else {
 			editType = 'wallet';
 			modalOpen = true;
 		}
@@ -84,7 +84,7 @@
 		editType = '';
 		modalOpen = false;
 		data = undefined;
-	}
+	};
 
 	const saveAccount = async (dt) => {
 		console.log(dt);
@@ -225,6 +225,7 @@
 			openWizard = true;
 		}
 	});
+	let showPane = false;
 </script>
 
 {#if openWizard}
@@ -665,18 +666,11 @@
 	{#if $AccountsInterface.objects.details}
 		<AccountDetails open={$AccountsInterface.objects.details} data={$AccountsInterface.objects.detailsData} on:close={core.detailsClose} />
 	{/if}
-
-	
 </Boundary>
 {#if modalOpen}
-		<EditAccount 
-		isDashboard={true} 
-		editType = {editType}		
-		data={data}
-		handleClose={() => handleClose()}
-		saveAccount={() => saveAccount(data)}
-		/>
-	{/if}
+	<EditAccount isDashboard={true} {editType} {data} handleClose={() => handleClose()} saveAccount={() => saveAccount(data)} />
+{/if}
+
 <style>
 	.dashSettings .acc_i_c {
 		zoom: 0.7;

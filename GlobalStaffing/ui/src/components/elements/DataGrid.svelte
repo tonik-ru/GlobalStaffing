@@ -639,11 +639,14 @@
 <div
 	{id}
 	bind:this={ref}
-	class="bbDG grid_regular b-r {className} {kind ? 'kind-' + kind : ''} {compact ? 'compact' : ''} msn {allowHorizontalScroll ? 'd-flex flex-column mb-2 hScr' : ''}  {mobileColumnsClass}"
+	class="bbDG grid_regular b-r {className} {kind ? 'kind-' + kind : ''} {flex ? 'mode_flex' : ''} {mobileFlex ? 'mode_mobileFlex' : ''} {col ? 'mode_col' : ''} {compact
+		? 'compact'
+		: ''} msn {allowHorizontalScroll ? 'd-flex flex-column mb-2 hScr' : ''}  {mobileColumnsClass}"
 	class:isTable={allowHorizontalScroll || (!flex && !col && ($device.desktop || !mobileFlex))}
 	class:mTbl_tgl={($device.tablet || $device.mobile) && !mobileFlex && mobileColumnsIndex && mobileColumnsClass}
 	class:mTbl_coli={mobileColumnsIndex && mobileColumnsClass}
 	class:shadow-ticket={!$device.mobile && kind != 'minimal'}
+	class:bg-none={flex || mobileFlex}
 	on:click={($device.tablet || $device.mobile) && !mobileFlex && mobileColumnsClass ? handleTableClick : undefined}>
 	{#if search && id}
 		<!-- id is mendatory for search feature -->
@@ -1232,6 +1235,4 @@
 	.g-r-toggled td.action .gsContextMenu {
 		background: var(--menu-button-bg);
 	}
-
-	
 </style>

@@ -176,18 +176,31 @@ interface hcOptions {
 
 export const hover = (node: HTMLElement, answer: any) => {
 	let subTmr;
-	node.onmouseover = () => {
-		clearTimeout(subTmr);
-		subTmr = setTimeout(() => {
-			answer(true);
-		}, 100);
-	};
-	node.onmouseout = (event) => {
-		clearTimeout(subTmr);
-		subTmr = setTimeout(() => {
-			answer(false);
-		}, 150);
-	};
+	let _DeviceMethods = get(device);
+	if (_DeviceMethods.desktop) {
+		node.onmouseover = () => {
+			clearTimeout(subTmr);
+			subTmr = setTimeout(() => {
+				answer(true);
+			}, 100);
+		};
+		node.onmouseout = (event) => {
+			clearTimeout(subTmr);
+			subTmr = setTimeout(() => {
+				answer(false);
+			}, 150);
+		};
+	} else {
+		node.onclick = () => {
+			if (node.classList.contains('active')) {
+				node.classList.remove('active');
+				answer(false);
+			} else {
+				node.classList.add('active');
+				answer(true);
+			}
+		};
+	}
 };
 
 export const hoverClass = (node: HTMLElement, options: hcOptions = { disabled: false, setMaxWidth: false, delay: 0 }) => {

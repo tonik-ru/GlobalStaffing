@@ -14,6 +14,7 @@
 	import { accountInformation } from './services/utilities/stores';
 	import { handleInit } from './main-shared';
 	import { bbaRegisterSW } from './registerSW.js';
+	import BSHandler from './components/modals/BSHandler.svelte';
 	import ReloadPrompt from './ReloadPrompt.svelte';
 
 	import './css/bootstrap.css';
@@ -106,6 +107,9 @@
 		<ReloadPrompt />
 		<Router {routes} />
 		<ModalHandler bind:open={modalOpen} uniqueID={1} />
+		{#if !$device.desktop}
+			<BSHandler className="app_BSH" />
+		{/if}
 	</div>
 {/if}
 

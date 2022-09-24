@@ -32,7 +32,7 @@
 	import { ActivityLoader } from '../../../services/loaders';
 	import { FormatString } from '../../../services/utilities/format';
 	import Tabs from '../../elements/Tabs.svelte';
-	import {afterUrlChange, beforeUrlChange} from '@roxi/routify'
+	import { afterUrlChange, beforeUrlChange } from '@roxi/routify';
 
 	const core = new Miners();
 	let data = new Data();
@@ -76,8 +76,8 @@
 		}
 	});
 
-	$afterUrlChange(async(event)=> {
-		if (event?.route?.mode == "popState") {
+	$afterUrlChange(async (event) => {
+		if (event?.route?.mode == 'popState') {
 			core.clearFilters();
 		}
 	});
@@ -187,7 +187,6 @@
 	};
 </script>
 
-
 <div class="container">
 	{#if mounted}
 		<div class="d-flex justify-content-end mb-3 gap-2">
@@ -257,6 +256,7 @@
 						{ text: 100, value: 100 },
 						{ text: 300, value: 300 },
 						{ text: 1000, value: 1000 },
+						{ text: 10000, value: 10000 },
 					]}
 					bind:selectedValue={$MinersInterface.search.apiParameters.itemPerPage}
 					on:select={() => core.loadAssets()} />

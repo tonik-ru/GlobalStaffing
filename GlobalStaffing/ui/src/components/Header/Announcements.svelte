@@ -2,8 +2,8 @@
 	import { onMount } from 'svelte';
 	import { fly } from 'svelte/transition';
 	import { quadIn } from 'svelte/easing';
-	import fetch from '../../services/utilities/fetch';
 	import { hover } from '../../services/utilities/general';
+	import fetch from '../../services/utilities/fetch';
 	import { Dates } from '../../services/utilities/dates';
 	import Storage from '../../services/utilities/storage';
 	import SvgIcon from '../elements/SvgIcon.svelte';

@@ -15,7 +15,7 @@ class ModalInterface {
 	modalOnClose?: any = undefined;
 	modalOnSubmit?: any = undefined;
 	modalCloseOnSubmit?: boolean = false;
-	modalVersion?
+	modalVersion?;
 }
 
 export class ModalInsert extends ModalInterface {
@@ -86,4 +86,42 @@ export class ModalCreate extends ModalInterface {
 }
 export const modalReset = async () => {
 	modalHandler.update((value) => (value = { ...new ModalInterface() }));
+};
+
+class BSInterface {
+	id: number = 1;
+	open: boolean = false;
+	items: any = [];
+	onSelect: any = undefined;
+	selectedValue: any = undefined;
+	version?;
+}
+export const BSHandler = writable({ ...new BSInterface() });
+export class BSCreate extends BSInterface {
+	_modalObj: any;
+	_origianlMI = { ...new BSInterface() };
+	create = async () => {
+		// debugger
+		let randomN = Math.floor(Math.random() * 10000);
+		this._modalObj = {
+			id: Math.floor(Math.random() * 10000),
+			open: this.open,
+			items: this.items,
+			onSelect: this.onSelect,
+			selectedValue: this.selectedValue,
+			version: randomN,
+		};
+		BSHandler.update((value) => (value = this._modalObj));
+
+		// RESET ModalInterface values
+		let r = this._origianlMI;
+		this.id = r.id;
+		this.open = r.open;
+		this.items = r.items;
+		this.onSelect = r.onSelect;
+		this.selectedValue = r.selectedValue;
+	};
+}
+export const BSReset = async () => {
+	BSHandler.update((value) => (value = { ...new BSInterface() }));
 };

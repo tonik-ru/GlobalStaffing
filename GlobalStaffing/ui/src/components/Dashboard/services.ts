@@ -745,7 +745,7 @@ export class Transactions {
 
 	getNFTContract = async (nft) => {
 		let id = nft.id;
-		const request = await fetch.POSTJSON('getNFTDocument', { id: id, type: 1 });
+		const request = await fetch.POSTJSON('getNFTDocument', { id: id, type: 1, anotherOwner: false });
 		if (request.ok) {
 			let contract = await request.text();
 			generatePDFfromBlob(contract, `Contract ${id}`);

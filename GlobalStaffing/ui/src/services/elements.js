@@ -3,6 +3,7 @@ import Action from './../components/elements/Action.svelte';
 import Button from './../components/elements/Button.svelte';
 import Input from './../components/elements/Input.svelte';
 import Context from './../components/elements/Context.svelte';
+import HoverMenu from './../components/elements/HoverMenu.svelte';
 import Dropdown from './../components/elements/Dropdown.svelte';
 import DropdownGroup from './../components/elements/DropdownGroup.svelte';
 import TextArea from './../components/elements/TextArea.svelte';
@@ -70,6 +71,7 @@ export {
 	Button,
 	Input,
 	Context,
+	HoverMenu,
 	Dropdown,
 	DropdownGroup,
 	Modal,
