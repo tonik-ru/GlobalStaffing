@@ -91,7 +91,7 @@
 					completed={$PaymentsInterface.ui.transactionSuccess}
 					steps={$PaymentsInterface.ui.wizardType === 0
 						? [
-								{ step: 1, name: 'From/To' },
+								{ step: 1, name: 'Destination' },
 								{ step: 2, name: 'Amount' },
 								{ step: 3, name: 'Confirm' },
 						  ]

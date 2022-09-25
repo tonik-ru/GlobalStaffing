@@ -27,7 +27,7 @@
 					required
 					placeholder="Select Source"
 					accounts={$PaymentsInterface.objects.fromAccounts}
-					label="From"
+					label="Source"
 					bind:selectedValue={$PaymentsInterface.transactionInput.fromAccountID}
 					on:select={() => payments.wizardAccounts(1)} />
 			</div>
@@ -39,7 +39,7 @@
 					required
 					placeholder="Select Destination"
 					accounts={$PaymentsInterface.objects.toAccounts}
-					label="To"
+					label="Destination"
 					bind:selectedValue={$PaymentsInterface.transactionInput.toAccountID}
 					on:select={() => payments.wizardAccounts(2)} />
 			</div>

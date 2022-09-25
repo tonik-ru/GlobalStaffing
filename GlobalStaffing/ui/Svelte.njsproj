@@ -393,6 +393,7 @@
     <Content Include="src\components\elements\GridView\GridCell.svelte" />
     <Content Include="src\components\elements\GridView\GridRow.svelte" />
     <Content Include="src\components\elements\GridView\GridView.svelte" />
+    <Content Include="src\components\elements\HoverMenu.svelte" />
     <Content Include="src\components\elements\ImageGallery.svelte" />
     <Content Include="src\components\elements\InView.svelte" />
     <Content Include="src\components\elements\Pie.svelte" />
@@ -406,6 +407,7 @@
     <Content Include="src\components\IconsViewer.svelte" />
     <Content Include="src\components\loaders\SpinLoader.svelte" />
     <Content Include="src\components\MobileMaintenance.svelte" />
+    <Content Include="src\components\modals\BSHandler.svelte" />
     <Content Include="src\components\modals\HelpDeskViewTicket.svelte" />
     <Content Include="src\components\NFT\MinersDashboard\Credits.svelte" />
     <Content Include="src\components\NFT\MinersDashboard\Dashboard.svelte" />
