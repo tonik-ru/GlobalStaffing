@@ -172,7 +172,7 @@
 				<div class="col-12 col-lg-6">
 					<div class="mb-3">
 						<Dropdown
-							label="Category 123"
+							label="Category"
 							forceDefault={[{ Value: 'None', ID: 0 }]}
 							bind:selectedValue={recipient.categoryID}
 							items={fullRecipient.addressCategories}
