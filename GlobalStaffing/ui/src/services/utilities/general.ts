@@ -370,20 +370,40 @@ export const isSafe = (syntax: any) => {
 	}
 };
 
-/* this is the observer for single element.
- example usage:
- import {inView} from 'general.ts'
- inView.observe(element);
+const intersectionObserver = new IntersectionObserver((entries) => entries.forEach((entry) => entry.target.dispatchEvent(new CustomEvent('intersect', { detail: entry }))));
 
- TODO: handle multiple intances, like we used Context menu and SvgIcon
-*/
-export const inView = new IntersectionObserver((element) => {
-	if (element[0].intersectionRatio > 0) {
-		// visible
-		if (element[0].target.classList.contains('dn-i')) {
-			element[0].target.classList.remove('dn-i');
-		}
-	} else {
-		element[0].target.classList.add('dn-i');
-	}
-});
+const mutationObserver = new MutationObserver((mutations) =>
+	mutations.forEach((m) => {
+		m.addedNodes.forEach((node) => {
+			if (node instanceof HTMLElement && node.dataset.intersect != null && node.dataset.intersectInitialized == null) {
+				intersectionObserver.observe(node);
+				node.dataset.intersectInitialized = 'true';
+			}
+		});
+		m.removedNodes.forEach((node) => {
+			if (node instanceof HTMLElement) {
+				intersectionObserver.unobserve(node);
+			}
+		});
+	})
+);
+
+export const runInViewObserver = () => {
+	// any <div> we set with data-intersect, it will be bind to intersection observer method.
+	[...document.querySelectorAll('[data-intersect]')].forEach((node) => {
+		intersectionObserver.observe(node);
+		node.dataset.intersectInitialized = 'true';
+	});
+
+	mutationObserver.observe(document.body, { childList: true, subtree: true });
+	/*
+	Example of use:
+	let visible = false;
+
+	<div data-intersect on:intersect={(e) => (visible = e.detail.isIntersecting)}>
+		{#if visible}
+			<slot /> or component here
+		{/if}
+	</div>
+	*/
+};
