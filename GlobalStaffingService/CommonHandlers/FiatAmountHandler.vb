@@ -10,10 +10,10 @@ Public Class FiatAmountHandler
 From transactions t
 	inner join customer c on t.customerID=c.id
 	left join transactions tp on t.parentTransactionID = tp.id
-where ((abs(t.fromamount-t.fromamountfiat)<0.001 and t.fromcoincode!='usdc' and t.fromCoinCode !='usdt' and t.fromAmount >0) or
-	(t.toCoinCode !='usdc' and t.toCoinCode !='usdt' and  abs(t.toAmount-t.toAmountFiat)<0.001) and t.toAmount >0) or 
+where t.id>73000 and (((abs(t.fromamount-t.fromamountfiat)<0.001 and t.fromcoincode!='usdc' and t.fromCoinCode !='usdt' and t.fromAmount >0 and t.fromCoinCode !='bbwcr' and t.fromCoinCode !='bbwcp') or
+	(t.toCoinCode !='usdc' and t.toCoinCode !='usdt' and t.toCoinCode !='bbwcr' and t.toCoinCode !='bbwcp' and  abs(t.toAmount-t.toAmountFiat)<0.001) and t.toAmount >0) or 
 	(t.fromAmountFiat is null and t.fromCoinCode !='usdc') or
-	(t.toAmountFiat is null and t.toCoinCode !='usdc')", Nothing).ConfigureAwait(False)
+	(t.toAmountFiat is null and t.toCoinCode !='usdc'))", Nothing).ConfigureAwait(False)
         If DT.Rows.Count > 0 Then
             For Each R As DataRow In DT.Rows
                 Dim pLst As New List(Of SqlParameter)
