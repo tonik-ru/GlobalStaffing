@@ -19,13 +19,13 @@ Public Class ReplenishmentHandler
 
     Shared sendLock As New Threading.SemaphoreSlim(1, 1)
 
-    Private Shared _replenishments As Dictionary(Of String, EthReplenishment)
-    Private Shared _initDone As Boolean
-    Private Shared _initLock As SemaphoreSlim = New SemaphoreSlim(1, 1)
+    'Private Shared _replenishments As Dictionary(Of String, EthReplenishment)
+    'Private Shared _initDone As Boolean
+    'Private Shared _initLock As SemaphoreSlim = New SemaphoreSlim(1, 1)
 
-    Shared ReadOnly Property EthReplenishment As EthReplenishment
+    Shared ReadOnly Property EthReplenishment(ThemeURL As String) As Replenishment
         Get
-            Return GetReplenishmentForNetwork(CryptoCoin.NetworkEth, eReplenishmentType.Regular)
+            Return GetReplenishmentForNetwork(ThemeURL, CryptoCoin.NetworkEth, eReplenishmentType.Regular)
         End Get
     End Property
 
@@ -33,65 +33,82 @@ Public Class ReplenishmentHandler
         Return $"{network}_{replType}"
     End Function
 
-    Public Shared Async Function InitReplenishments() As Task
-        If _initDone Then Return
+    'Public Shared Async Function InitReplenishments() As Task
+    'If _initDone Then Return
 
-        Using Await _initLock.UseWaitAsync().ConfigureAwait(False)
-            If _initDone Then Return
+    'Using Await _initLock.UseWaitAsync().ConfigureAwait(False)
+    '    If _initDone Then Return
 
-            _replenishments = New Dictionary(Of String, EthReplenishment)()
+    '    _replenishments = New Dictionary(Of String, EthReplenishment)()
 
-            Dim ethReplenishment = New EthReplenishment()
-            ethReplenishment.AmountFiat = CDec(ConfigurationManager.AppSettings.Item("EthReplenishmentAmount"))
-            ethReplenishment.LowLimit = CDec(ConfigurationManager.AppSettings.Item("EthReplenishmentLowLimit"))
-            ethReplenishment.FromAddress = ConfigurationManager.AppSettings.Item("EthReplenishmentFromAddress")
-            ethReplenishment.PrivateKeyID = ConfigurationManager.AppSettings.Item("EthReplenishmentPrivateKeyID")
-            ethReplenishment.PrivateKey = Await GlobalStaffing.Common.GetVaultStringAsync(ethReplenishment.PrivateKeyID).ConfigureAwait(False)
-            _replenishments(BuildReplKey(CryptoCoin.NetworkEth, eReplenishmentType.Regular)) = ethReplenishment
+    '    Dim ethReplenishment = New EthReplenishment()
+    '    ethReplenishment.AmountFiat = CDec(ConfigurationManager.AppSettings.Item("EthReplenishmentAmount"))
+    '    ethReplenishment.LowLimit = CDec(ConfigurationManager.AppSettings.Item("EthReplenishmentLowLimit"))
+    '    ethReplenishment.FromAddress = ConfigurationManager.AppSettings.Item("EthReplenishmentFromAddress")
+    '    ethReplenishment.PrivateKeyID = ConfigurationManager.AppSettings.Item("EthReplenishmentPrivateKeyID")
+    '    ethReplenishment.PrivateKey = Await GlobalStaffing.Common.GetVaultStringAsync(ethReplenishment.PrivateKeyID).ConfigureAwait(False)
+    '    _replenishments(BuildReplKey(CryptoCoin.NetworkEth, eReplenishmentType.Regular)) = ethReplenishment
 
-            Dim intermediateEthReplenishment = New EthReplenishment()
-            intermediateEthReplenishment.AmountFiat = CDec(ConfigurationManager.AppSettings.Item("IntermediateReplenishmentAmount"))
-            intermediateEthReplenishment.LowLimit = CDec(ConfigurationManager.AppSettings.Item("IntermediateReplenishmentLowLimit"))
-            intermediateEthReplenishment.FromAddress = ConfigurationManager.AppSettings.Item("IntermediateReplenishmentFromAddress")
-            intermediateEthReplenishment.PrivateKeyID = ConfigurationManager.AppSettings.Item("IntermediateReplenishmentPrivateKeyID")
-            intermediateEthReplenishment.PrivateKey = Await GlobalStaffing.Common.GetVaultStringAsync(intermediateEthReplenishment.PrivateKeyID).ConfigureAwait(False)
-            _replenishments(BuildReplKey(CryptoCoin.NetworkEth, eReplenishmentType.Intermediate)) = intermediateEthReplenishment
+    '    Dim intermediateEthReplenishment = New EthReplenishment()
+    '    intermediateEthReplenishment.AmountFiat = CDec(ConfigurationManager.AppSettings.Item("IntermediateReplenishmentAmount"))
+    '    intermediateEthReplenishment.LowLimit = CDec(ConfigurationManager.AppSettings.Item("IntermediateReplenishmentLowLimit"))
+    '    intermediateEthReplenishment.FromAddress = ConfigurationManager.AppSettings.Item("IntermediateReplenishmentFromAddress")
+    '    intermediateEthReplenishment.PrivateKeyID = ConfigurationManager.AppSettings.Item("IntermediateReplenishmentPrivateKeyID")
+    '    intermediateEthReplenishment.PrivateKey = Await GlobalStaffing.Common.GetVaultStringAsync(intermediateEthReplenishment.PrivateKeyID).ConfigureAwait(False)
+    '    _replenishments(BuildReplKey(CryptoCoin.NetworkEth, eReplenishmentType.Intermediate)) = intermediateEthReplenishment
 
-            Dim refundReplenishment = New EthReplenishment()
-            refundReplenishment.AmountFiat = CDec(ConfigurationManager.AppSettings.Item("RefundReplenishmentAmount"))
-            refundReplenishment.LowLimit = CDec(ConfigurationManager.AppSettings.Item("RefundReplenishmentLowLimit"))
-            refundReplenishment.FromAddress = ConfigurationManager.AppSettings.Item("RefundReplenishmentFromAddress")
-            refundReplenishment.PrivateKeyID = ConfigurationManager.AppSettings.Item("RefundReplenishmentPrivateKeyID")
-            refundReplenishment.PrivateKey = Await GlobalStaffing.Common.GetVaultStringAsync(refundReplenishment.PrivateKeyID).ConfigureAwait(False)
-            _replenishments(BuildReplKey(CryptoCoin.NetworkEth, eReplenishmentType.Refund)) = refundReplenishment
+    '    Dim refundReplenishment = New EthReplenishment()
+    '    refundReplenishment.AmountFiat = CDec(ConfigurationManager.AppSettings.Item("RefundReplenishmentAmount"))
+    '    refundReplenishment.LowLimit = CDec(ConfigurationManager.AppSettings.Item("RefundReplenishmentLowLimit"))
+    '    refundReplenishment.FromAddress = ConfigurationManager.AppSettings.Item("RefundReplenishmentFromAddress")
+    '    refundReplenishment.PrivateKeyID = ConfigurationManager.AppSettings.Item("RefundReplenishmentPrivateKeyID")
+    '    refundReplenishment.PrivateKey = Await GlobalStaffing.Common.GetVaultStringAsync(refundReplenishment.PrivateKeyID).ConfigureAwait(False)
+    '    _replenishments(BuildReplKey(CryptoCoin.NetworkEth, eReplenishmentType.Refund)) = refundReplenishment
 
-            Try
-                Dim trxReplenishment = New EthReplenishment()
-                trxReplenishment.AmountFiat = CDec(ConfigurationManager.AppSettings.Item("TrxReplenishmentAmount"))
-                trxReplenishment.LowLimit = CDec(ConfigurationManager.AppSettings.Item("TrxReplenishmentLowLimit"))
-                trxReplenishment.FromAddress = ConfigurationManager.AppSettings.Item("TrxReplenishmentFromAddress")
-                trxReplenishment.PrivateKeyID = ConfigurationManager.AppSettings.Item("TrxReplenishmentPrivateKeyID")
-                trxReplenishment.PrivateKey = Await GlobalStaffing.Common.GetVaultStringAsync(trxReplenishment.PrivateKeyID).ConfigureAwait(False)
-                _replenishments(BuildReplKey(CryptoCoin.NetworkTron, eReplenishmentType.Regular)) = trxReplenishment
+    '    Try
+    '        Dim trxReplenishment = New EthReplenishment()
+    '        trxReplenishment.AmountFiat = CDec(ConfigurationManager.AppSettings.Item("TrxReplenishmentAmount"))
+    '        trxReplenishment.LowLimit = CDec(ConfigurationManager.AppSettings.Item("TrxReplenishmentLowLimit"))
+    '        trxReplenishment.FromAddress = ConfigurationManager.AppSettings.Item("TrxReplenishmentFromAddress")
+    '        trxReplenishment.PrivateKeyID = ConfigurationManager.AppSettings.Item("TrxReplenishmentPrivateKeyID")
+    '        trxReplenishment.PrivateKey = Await GlobalStaffing.Common.GetVaultStringAsync(trxReplenishment.PrivateKeyID).ConfigureAwait(False)
+    '        _replenishments(BuildReplKey(CryptoCoin.NetworkTron, eReplenishmentType.Regular)) = trxReplenishment
 
-                _replenishments(BuildReplKey(CryptoCoin.NetworkTron, eReplenishmentType.Intermediate)) = trxReplenishment.Clone()
-                _replenishments(BuildReplKey(CryptoCoin.NetworkTron, eReplenishmentType.Refund)) = trxReplenishment.Clone()
-            Catch
-            End Try
-            _initDone = True
-        End Using
-    End Function
+    '        _replenishments(BuildReplKey(CryptoCoin.NetworkTron, eReplenishmentType.Intermediate)) = trxReplenishment.Clone()
+    '        _replenishments(BuildReplKey(CryptoCoin.NetworkTron, eReplenishmentType.Refund)) = trxReplenishment.Clone()
+    '    Catch
+    '    End Try
+    '    _initDone = True
+    'End Using
+    'End Function
 
-    Public Shared Function GetReplenishmentForNetwork(network As String, replType As eReplenishmentType) As EthReplenishment
-        Dim repl As EthReplenishment = Nothing
+    Public Shared Function GetReplenishmentForNetwork(themeURL As String, network As String, replType As eReplenishmentType) As Replenishment
+        Dim repl As Replenishment = Nothing
         If network = CryptoCoin.NetworkBB Then network = CryptoCoin.NetworkEth
-        Dim key = BuildReplKey(network, replType)
-        _replenishments.TryGetValue(key, repl)
+
+        Dim Theme = SessionBasket.CurrentTheme(themeURL)
+        Select Case replType
+            Case eReplenishmentType.Regular
+                If network = CryptoCoin.NetworkEth AndAlso Theme.ethReplenishKey <> "" Then
+                    repl = New Replenishment(Theme, network, replType)
+                ElseIf network = CryptoCoin.NetworkTron AndAlso Theme.trxReplenishKey <> "" Then
+                    repl = New Replenishment(Theme, network, replType)
+                End If
+            Case eReplenishmentType.Refund
+                If Theme.ethRefundReplenishKey <> "" Then
+                    repl = New Replenishment(Theme, network, replType)
+                End If
+            Case eReplenishmentType.Intermediate
+                If Theme.ethInterReplenishKey <> "" Then
+                    repl = New Replenishment(Theme, network, replType)
+                End If
+        End Select
+
         Return repl
     End Function
 
-    Public Shared Function GetReplenishment(coin As CryptoCoin, Optional replType As eReplenishmentType = eReplenishmentType.Regular) As EthReplenishment
-        Return GetReplenishmentForNetwork(coin.Network, replType)
+    Public Shared Function GetReplenishment(themeURL As String, coin As CryptoCoin, Optional replType As eReplenishmentType = eReplenishmentType.Regular) As Replenishment
+        Return GetReplenishmentForNetwork(themeURL, coin.Network, replType)
     End Function
 
     Protected Overrides Async Function RunAsync() As Task
@@ -99,17 +116,18 @@ Public Class ReplenishmentHandler
         Try
             If Not GasPriceHandler.GasPriceReady Then Return
 
-            Dim reader = New AppSettingsReader()
-            Dim cID As Integer = CInt(reader.GetValue("EthReplenishmentFromCustomer", GetType(Integer)))
+            Dim Theme = SessionBasket.CurrentTheme(Me.Customer.themeURL)
+
+            Dim cID As Integer = Theme.masterCustomerID
             If CustomerID = cID Then
-                Dim pID = CInt(reader.GetValue("EthReplenishmentFromProfile", GetType(Integer)))
-                Await TryCheckRegularGasWallet(CryptoCoin.NetworkEth, pID)
+                Dim pID = Theme.ethReplenishProfileId
+                Await TryCheckRegularGasWallet(Me.Customer.themeURL, CryptoCoin.NetworkEth, pID)
                 'TODO: create profileId for tron and uncomment next lines
                 'pID = CInt(reader.GetValue("TrxReplenishmentFromProfile", GetType(Integer)))
                 'Await TryCheckRegularGasWallet(CryptoCoin.NetworkTron, pID)
             End If
 
-            If isIntermediateReplenishmentAvailable Then
+            If isIntermediateReplenishmentAvailable(Me.Customer.themeURL) Then
                 For Each App In Apps.Where(Function(x) x.autoReplinish = True AndAlso x.bankName <> "BTC" AndAlso x.Network <> CryptoCoin.NetworkTron AndAlso x.exchangeID = ExchangeService.Exchange.None AndAlso x.cardExternalID = "")
                     If Service1.isPaused(CustomerID) Then Return
                     Dim ethamount As Decimal = 0
@@ -121,19 +139,18 @@ Public Class ReplenishmentHandler
                     End If
                     Dim replenishAmount As Decimal = GlobalStaffing.SessionBasket.ReplenishmentNeeded(gasCoin, 1, address)
                     If replenishAmount > 0 Then
-                        Await ReplenishGasIfNeeded(Nothing, 0, 0, 0, PendingTransactionHandler.IntermediateReplenishment, address, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), gasCoin, "", True).ConfigureAwait(False)
+                        Await ReplenishGasIfNeeded(Me.Customer.themeURL, Nothing, 0, 0, 0, PendingTransactionHandler.IntermediateReplenishment, address, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), gasCoin, "", True).ConfigureAwait(False)
                     End If
                 Next
 
                 'check if intermidiate wallet needs to be refilled
-                cID = CInt(reader.GetValue("IntermediateReplenishmentFromCustomer", GetType(Integer)))
                 If CustomerID = cID Then
-                    Dim pID As Integer = CInt(reader.GetValue("IntermediateReplenishmentFromProfile", GetType(Integer)))
-                    Dim intRepl = GetReplenishmentForNetwork(CryptoCoin.NetworkEth, eReplenishmentType.Intermediate)
+                    Dim pID As Integer = Theme.ethInterReplenishProfileId
+                    Dim intRepl = GetReplenishmentForNetwork(Me.Customer.themeURL, CryptoCoin.NetworkEth, eReplenishmentType.Intermediate)
                     Await CheckGasWallet(intRepl.FromAddress, pID, ethcoin).ConfigureAwait(False)
                 End If
 
-
+                Dim reader = New AppSettingsReader()
                 cID = CInt(reader.GetValue("ExchangeReserveReplinishFromCustomer", GetType(Integer)))
                 If CustomerID = cID Then
                     Dim pID As Integer = CInt(reader.GetValue("ExchangeReserveReplinishFromProfile", GetType(Integer)))
@@ -147,22 +164,22 @@ Public Class ReplenishmentHandler
         SubTask.Exit()
     End Function
 
-    Public Shared ReadOnly Property isIntermediateReplenishmentAvailable As Boolean
+    Public Shared ReadOnly Property isIntermediateReplenishmentAvailable(themeURL As String) As Boolean
         Get
-            Dim repl = GetReplenishmentForNetwork(CryptoCoin.NetworkEth, eReplenishmentType.Intermediate)
+            Dim repl = GetReplenishmentForNetwork(themeURL, CryptoCoin.NetworkEth, eReplenishmentType.Intermediate)
             Return repl IsNot Nothing AndAlso repl.AmountFiat > 0 AndAlso repl.LowLimit > 0 AndAlso Not String.IsNullOrEmpty(repl.FromAddress) AndAlso Not String.IsNullOrEmpty(repl.PrivateKey)
         End Get
     End Property
 
-    Public Shared Async Function ReplenishBBGasIfNeeded(T As GlobalStaffing.Transaction, tiID As Integer, trID As Integer, iID As Integer, replenishmentConfig As ReplenishmentConfig, toAddress As String, FiatCode As String, reserve As Numerics.BigInteger, coinCode As String, originalToAddress As String, Optional WaitComplete As Boolean = False) As Task(Of String)
+    Public Shared Async Function ReplenishBBGasIfNeeded(ThemeURL As String, T As GlobalStaffing.Transaction, tiID As Integer, trID As Integer, iID As Integer, replenishmentConfig As ReplenishmentConfig, toAddress As String, FiatCode As String, reserve As Numerics.BigInteger, coinCode As String, originalToAddress As String, Optional WaitComplete As Boolean = False) As Task(Of String)
         If coinCode.ToLower.StartsWith("bb") = False Then Return Nothing
         ' hardcoded replenishment for bb eth
         Dim bbLowLimit = 0.0001D
         Dim replenishmentAmount = 0.0005D
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim replenishment = If(replenishmentConfig.Replenishment, GetReplenishmentForNetwork(CryptoCoin.NetworkBB, replenishmentConfig.ReplenishmentType))
-        Dim intReplenishment = GetReplenishmentForNetwork(CryptoCoin.NetworkBB, eReplenishmentType.Intermediate)
+        Dim replenishment = If(replenishmentConfig.Replenishment, GetReplenishmentForNetwork(ThemeURL, CryptoCoin.NetworkBB, replenishmentConfig.ReplenishmentType))
+        Dim intReplenishment = GetReplenishmentForNetwork(ThemeURL, CryptoCoin.NetworkBB, eReplenishmentType.Intermediate)
 
         Dim ethBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(toAddress, bbethcoin).ConfigureAwait(False) - reserve) / CDec(Math.Pow(10, bbethcoin.Decimals))
         If ethBalance < bbLowLimit Then
@@ -222,15 +239,15 @@ Public Class ReplenishmentHandler
         End If
     End Function
 
-    Public Shared Async Function ReplenishGasIfNeeded(T As GlobalStaffing.Transaction, tiID As Integer, trID As Integer, iID As Integer, replenishmentConfig As ReplenishmentConfig, toAddress As String, FiatCode As String, reserve As Numerics.BigInteger, coin As CryptoCoin, originalToAddress As String, Optional WaitComplete As Boolean = False) As Task(Of String)
+    Public Shared Async Function ReplenishGasIfNeeded(ThemeURL As String, T As GlobalStaffing.Transaction, tiID As Integer, trID As Integer, iID As Integer, replenishmentConfig As ReplenishmentConfig, toAddress As String, FiatCode As String, reserve As Numerics.BigInteger, coin As CryptoCoin, originalToAddress As String, Optional WaitComplete As Boolean = False) As Task(Of String)
         If coin.isbbEthBlockchain Then
-            Return Await ReplenishBBGasIfNeeded(T, tiID, trID, iID, replenishmentConfig, toAddress, FiatCode, reserve, coin.CoinCode, originalToAddress, WaitComplete).ConfigureAwait(False)
+            Return Await ReplenishBBGasIfNeeded(ThemeURL, T, tiID, trID, iID, replenishmentConfig, toAddress, FiatCode, reserve, coin.CoinCode, originalToAddress, WaitComplete).ConfigureAwait(False)
         End If
 
         'we replenish native (ETH, TRX) only for intermediate wallets
         If coin.IsNative AndAlso Not replenishmentConfig.AllowNativeCoinReplenishment Then Return Nothing
 
-        Dim replenishment = If(replenishmentConfig.Replenishment, GetReplenishment(coin, replenishmentConfig.ReplenishmentType))
+        Dim replenishment = If(replenishmentConfig.Replenishment, GetReplenishment(ThemeURL, coin, replenishmentConfig.ReplenishmentType))
         If replenishment Is Nothing Then
             'Throw New ApplicationException($"{replenishmentConfig.ReplenishmentType} is not available for {coin}")
             Return Nothing
@@ -259,7 +276,7 @@ Public Class ReplenishmentHandler
         End If
 
         If lowLimit <= 0 OrElse fiatBalance < lowLimit Then
-            Dim intRepl = GetReplenishmentForNetwork(coin.Network, eReplenishmentType.Intermediate)
+            Dim intRepl = GetReplenishmentForNetwork(ThemeURL, coin.Network, eReplenishmentType.Intermediate)
             Dim amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(replCoin.CoinCode, FiatCode, amountFiat).ConfigureAwait(False)
             If intRepl IsNot Nothing AndAlso originalToAddress.ToLower <> replenishment.FromAddress.ToLower AndAlso originalToAddress.ToLower <> intRepl.FromAddress.ToLower Then
                 Dim replBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(replenishment.FromAddress, replCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, replCoin.Decimals))
@@ -273,7 +290,7 @@ Public Class ReplenishmentHandler
 
             Dim result As TransferEvent = Nothing
             Using Await sendLock.UseWaitAsync().ConfigureAwait(False)
-                result = Await PendingTransactionHandler.SendAsync(CN, T, tiID, trID, iID, replenishment.FromAddress, replenishment.PrivateKey, Nothing, replenishment.PrivateKeyID, Nothing, toAddress, replCoin, amount * CDec(Math.Pow(10, replCoin.Decimals)), If(T Is Nothing, "fast", Nothing), Nothing, True).ConfigureAwait(False)
+                result = Await PendingTransactionHandler.SendAsync(CN, T, tiID, trID, iID, replenishment.FromAddress, replenishment.PrivateKey, Nothing, replenishment.PrivateKeyId, Nothing, toAddress, replCoin, amount * CDec(Math.Pow(10, replCoin.Decimals)), If(T Is Nothing, "fast", Nothing), Nothing, True).ConfigureAwait(False)
                 If result Is Nothing OrElse result.LastError IsNot Nothing OrElse String.IsNullOrEmpty(result.TxID) Then
                     Throw New Exception("Got error on gas replenishment attempt", result?.LastError)
                 End If
@@ -318,9 +335,9 @@ Public Class ReplenishmentHandler
         End If
     End Function
 
-    Protected Async Function TryCheckRegularGasWallet(network As String, sourceProfileId As Integer) As Task
+    Protected Async Function TryCheckRegularGasWallet(themeURL As String, network As String, sourceProfileId As Integer) As Task
         Try
-            Dim repl = GetReplenishmentForNetwork(network, eReplenishmentType.Regular)
+            Dim repl = GetReplenishmentForNetwork(themeURL, network, eReplenishmentType.Regular)
             If repl Is Nothing Then Return
 
             Dim gasCoin = CryptoCoinService.Instance.GetNativeCoinForNetwork(network)
@@ -660,8 +677,8 @@ Public Class ReplenishmentHandler
 
     End Function
 
-    Public Shared Function IsReplenishmentAvailable(coin As CryptoCoin) As Boolean
-        Dim repl = GetReplenishmentForNetwork(coin.Network, eReplenishmentType.Regular)
+    Public Shared Function IsReplenishmentAvailable(themeURL As String, coin As CryptoCoin) As Boolean
+        Dim repl = GetReplenishmentForNetwork(themeURL, coin.Network, eReplenishmentType.Regular)
         Return repl IsNot Nothing
 
         'Dim ets = Biz.Services.ServiceFactory.GetEtherTokenService()
@@ -669,9 +686,69 @@ Public Class ReplenishmentHandler
         'Return t.IsGasRequired
     End Function
 
-    Public Shared Function IsReplenishmentAvailable(network As String, replType As eReplenishmentType) As Task(Of Boolean)
-        Dim repl = GetReplenishmentForNetwork(network, eReplenishmentType.Regular)
+    Public Shared Function IsReplenishmentAvailable(themeURL As String, network As String, replType As eReplenishmentType) As Task(Of Boolean)
+        Dim repl = GetReplenishmentForNetwork(themeURL, network, eReplenishmentType.Regular)
         Return Task.FromResult(repl IsNot Nothing)
     End Function
 
+End Class
+
+Public Class Replenishment
+    Public Property AmountFiat As Decimal
+    Public Property LowLimit As Decimal
+    Public Property FromAddress As String
+    Public Property PrivateKeyId As String
+    Public Property PrivateKey As String
+    Public Property CustomerId As Integer
+    Public Property ProfileId As Integer
+
+    Public Property Type As eReplenishmentType
+    Public Property Network As String
+
+    Public Sub New(Theme As GlobalStaffing.Theme, Network As String, Type As eReplenishmentType)
+        Me.Type = Type
+        Me.Network = Network
+        Me.CustomerId = Theme.masterCustomerID
+
+        If Network = CryptoCoin.NetworkEth Then
+            Select Case Type
+                Case eReplenishmentType.Regular
+                    Me.AmountFiat = CDec(ConfigurationManager.AppSettings.Item("EthReplenishmentAmount"))
+                    Me.LowLimit = CDec(ConfigurationManager.AppSettings.Item("EthReplenishmentLowLimit"))
+                    Me.FromAddress = Theme.ethReplenishAddress
+                    Me.PrivateKeyId = Theme.ethReplenishKeyID
+                    Me.PrivateKey = Theme.ethReplenishKey
+
+                    Me.ProfileId = Theme.ethReplenishProfileId
+                Case eReplenishmentType.Intermediate
+                    Me.AmountFiat = CDec(ConfigurationManager.AppSettings.Item("IntermediateReplenishmentAmount"))
+                    Me.LowLimit = CDec(ConfigurationManager.AppSettings.Item("IntermediateReplenishmentLowLimit"))
+                    Me.FromAddress = Theme.ethInterReplenishAddress
+                    Me.PrivateKeyId = Theme.ethInterReplenishKeyID
+                    Me.PrivateKey = Theme.ethInterReplenishKey
+                    Me.ProfileId = Theme.ethInterReplenishProfileId
+                Case eReplenishmentType.Refund
+                    Me.AmountFiat = CDec(ConfigurationManager.AppSettings.Item("RefundReplenishmentAmount"))
+                    Me.LowLimit = CDec(ConfigurationManager.AppSettings.Item("RefundReplenishmentLowLimit"))
+                    Me.FromAddress = Theme.ethRefundReplenishAddress
+                    Me.PrivateKeyId = Theme.ethRefundReplenishKeyID
+                    Me.PrivateKey = Theme.ethRefundReplenishKey
+            End Select
+        ElseIf Network = CryptoCoin.NetworkTron Then
+            Me.AmountFiat = CDec(ConfigurationManager.AppSettings.Item("TrxReplenishmentAmount"))
+            Me.LowLimit = CDec(ConfigurationManager.AppSettings.Item("TrxReplenishmentLowLimit"))
+            Me.FromAddress = Theme.trxReplenishAddress
+            Me.PrivateKeyId = Theme.trxReplenishKeyID
+            Me.PrivateKey = Theme.trxReplenishKey
+            Me.ProfileId = Theme.trxReplenishProfileId
+        End If
+
+    End Sub
+
+End Class
+
+Public Class ReplenishmentConfig
+    Public Property ReplenishmentType As eReplenishmentType
+    Public Property AllowNativeCoinReplenishment As Boolean
+    Public Property Replenishment As Replenishment
 End Class

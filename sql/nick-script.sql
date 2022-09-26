@@ -47,6 +47,28 @@ begin
 end
 GO
 
+if not exists(select top 1 1 from sys.columns where name = 'ethReplenishAddress' AND object_id = object_id ('theme'))
+begin
+	alter table intermediateProfile add themeID int null
+	alter table theme add masterCustomerID int null
+
+	alter table theme add ethReplenishAddress nvarchar(100) null
+	alter table theme add ethReplenishKeyId nvarchar(300) null
+	alter table theme add ethReplenishProfileId int null
+
+	alter table theme add ethInterReplenishAddress nvarchar(100) null
+	alter table theme add ethInterReplenishKeyId nvarchar(300) null
+	alter table theme add ethInterReplenishProfileId int null
+
+	alter table theme add trxReplenishAddress nvarchar(100) null
+	alter table theme add trxReplenishKeyId nvarchar(300) null
+	alter table theme add trxReplenishProfileId int null
+
+	alter table theme add ethRefundReplenishAddress nvarchar(100) null
+	alter table theme add ethRefundReplenishKeyId nvarchar(300) null
+end
+GO
+
 create or alter proc spSaveAnnouncement
 	@id int = null,
 	@ids nvarchar(max) = null,
@@ -1576,4 +1598,105 @@ where @status=0 and userid = @id
 select * 
 from userDestinationProfile 
 where @status=0 and userid = @id
+GO
+
+ALTER proc [dbo].[spGetIntermediateProfile]
+	@id int
+as
+	if @id > 0
+		select p.*, t.url 'themeURL'  
+		from intermediateProfile p inner join theme t on t.id = p.themeid 
+		where p.id=@id
+	else
+		select p.id, p.entryWallet, p.privateKeyID, entryWalletBTC, privateKeyIDBTC, 'lastTransaction' = max(t.dt), tt.url 'themeURL'
+		from intermediateProfile p 
+			inner join theme tt on tt.id = p.themeid 
+			left join intermediateTransaction t on p.id = t.intermediateProfileID 
+			left join intermediateBalance b on p.id =  b.profileID 
+		where (entryWallet is not null or entryWalletBTC is not null)
+	--	and p.id = 22357
+		group by p.id, p.entryWallet, p.privateKeyID, entryWalletBTC, privateKeyIDBTC, tt.url
+		having 	dateadd(day,2,isnull(max(t.dt), getdate())) < getdate()
+			and dateadd(day,5,isnull(max(t.dt), '1/1/2000')) > getdate()
+			and dateadd(day,1,isnull(max(b.lastCheckDate), max(t.dt))) < getdate() 
+GO
+
+ALTER proc [dbo].[spGetCommission]
+@customerID int = null,
+@fromDt datetime = null,
+@toDt datetime = null,
+@forPayout bit = null,
+@forDashboard bit = null,
+@sourceWallet nvarchar(500) = null
+as
+
+if @forPayout = 1
+begin
+	select com.customerID, 
+			round(sum(com.amount),2) 'amount', 
+			STRING_AGG(com.id, ',') AS ids, 
+			app.bankID, 
+			app.bbWallet, 
+			th.url 'themeURL',
+			min(payoutTransactionID) 'payoutTransactionID', 
+			min(p.id) 'incomeProfileID',
+			min(p3.addressID) 'incomeAddessID',
+			min(p3.publicAddressID) 'incomePublicAddressID',
+			th.masterCustomerID,
+			pMaster.id 'masterProfileID'
+	from commission com
+		inner join customer c on c.id = com.customerID 
+		inner join theme th on th.id = c.themeID 
+		inner join destinationProfile pMaster on pMaster.customerID = th.masterCustomerID and pMaster.incomingTransfer = 1 and pMaster.deleteDate is null
+		inner join customerAccount w on com.customerID = w.customerID and w.typeID = 1
+		inner join vCustomerApp app on w.appGroupID = app.groupID 
+		left join (select min(id) 'id',customerID from destinationProfile where incomingWallet = @sourceWallet and deleteDate is null group by customerID) as p on com.customerID = p.customerID 
+		left join (select min(id) 'id',customerID from destinationProfile where incomingTransfer = 1 and deleteDate is null group by customerID) as p2 on com.customerID = p2.customerID 
+		left join destinationProfile p3 on p2.id = p3.id
+	where status = 1
+	group by com.customerID, app.bankID,app.bbWallet, th.url,th.masterCustomerID,pMaster.id
+	having sum(com.amount) > 500
+
+	select id from destinationProfile where customerid = (select masterCustomerID from config) and incomingTransfer = 1
+end
+else if @forDashboard = 1
+begin
+	select 'pending' = isnull((select sum(amount)
+						from commission
+						where status = 1
+						and customerid = @customerID),0),
+		   'lifetime' = isnull((select sum(amount)
+						from commission
+						where status = 2
+						and customerid = @customerID),0),
+		   'referral' = isnull((select count(*)
+						from customer 
+						where activeStatus = 1
+						and referredby = @customerID),0)
+						+
+						isnull((select count(*)
+						from customer c inner join theme t on t.id = c.themeID
+						where t.profitShareCustomerID = @customerID 
+						and c.activeStatus = 1),0)
+end
+else
+begin
+	select c1.id, c1.name, c1.tag,
+		'paid' = sum(case when com.status=2 then com.amount else 0 end),
+		'pending' = sum(case when com.status=1 then com.amount else 0 end),
+		'transactions' = count(com.id)
+	from commission com inner join customer c1 on c1.id = com.customerID 
+	where (@customerID is null or c1.id = @customerID)
+	and (@fromDt is null or com.createDate >= @fromDt)
+	and (@toDt is null or com.createDate <= @toDt)  
+	group by c1.id, c1.name, c1.tag
+	order by sum(com.amount) desc
+
+	select com.id,com.createDate, com.customerID, com.transactionAmount, com.amount, c.name, com.status
+	from commission com left join customer c on c.id = com.transactionCustomerID 
+	where (@customerID is null or com.customerID = @customerID)
+	and (@fromDt is null or com.createDate >= @fromDt)
+	and (@toDt is null or com.createDate <= @toDt)  
+	order by com.createDate desc
+end
 GO

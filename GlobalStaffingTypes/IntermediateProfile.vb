@@ -19,6 +19,7 @@
         privateKeyID = GlobalStaffing.Common.ConvertString(R("privateKeyID"))
         entryWalletBTC = GlobalStaffing.Common.ConvertString(R("entryWalletBTC"))
         privateKeyIDBTC = GlobalStaffing.Common.ConvertString(R("privateKeyIDBTC"))
+        themeURL = R("themeURL").ToString
     End Sub
 
     Public Sub SetWallet(Address As String, privateKey As String, EncodedKey As String)
@@ -48,6 +49,7 @@
     Public Property entryWalletBTC As String
     Public Property privateKeyIDBTC As String
     Public Property lastTransaction As DateTime
+    Public Property themeURL As String
 
     Public privateKeyID As String
     Private _privateKey As String

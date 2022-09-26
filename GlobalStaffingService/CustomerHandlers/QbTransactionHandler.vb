@@ -418,7 +418,7 @@ Public Class QbTransactionHandler
             If String.IsNullOrEmpty(invoice.CustomerMemo?.Value) = False Then
                 customerMemo = invoice.CustomerMemo?.Value & vbCrLf & vbCrLf
             End If
-            customerMemo &= $"PAY WITH CRYPTO {vbCrLf}https://{ThemeURL}/invoice?url={bbaInvoicePublicUrl}"
+            customerMemo &= $"PAY WITH CRYPTO {vbCrLf}https://{Customer.themeURL}/invoice?url={bbaInvoicePublicUrl}"
 
             Dim privateNote As String = If(String.IsNullOrEmpty(invoice.PrivateNote),
                  $"Synced date {DateTime.Now:MM/dd/yyyy HH:mm}",
@@ -435,9 +435,9 @@ Public Class QbTransactionHandler
                         attachmentFilePath = inv.RenderPDF(ds.Tables(0).Rows(0), GetWebFolderPath(), GlobalStaffing.Invoice.eRender.File, True)
                     End If
 
-                    Dim theme = Global.GlobalStaffing.SessionBasket.CurrentTheme(ThemeURL)
+                    Dim theme = Global.GlobalStaffing.SessionBasket.CurrentTheme(Customer.themeURL)
                     Dim attachments As String() = {attachmentFilePath}
-                    theme.SendEmail(qbEmailAddress, "Invoice Due", $"<p>Please issue a payment using URL below<br><a href='https://{ThemeURL}/invoice?url={bbaInvoicePublicUrl}'>{ThemeURL}/invoice?url={bbaInvoicePublicUrl}</a></p><p>Invoice details attached</p>Thank you for your business", "", attachments)
+                    theme.SendEmail(qbEmailAddress, "Invoice Due", $"<p>Please issue a payment using URL below<br><a href='https://{Customer.themeURL}/invoice?url={bbaInvoicePublicUrl}'>{Customer.themeURL}/invoice?url={bbaInvoicePublicUrl}</a></p><p>Invoice details attached</p>Thank you for your business", "", attachments)
                 End If
                 updateParams.Add(New SqlParameter("@accountingError", ""))
 

@@ -304,12 +304,12 @@ Public Class InterestWalletHandler
                     Await CancelTransactionWithError(T, A, W, T.coinCode & " coin not found").ConfigureAwait(False)
                     Return
                 End If
-                If coin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.IsEthReplenishmentAvailable(coin) Then
+                If coin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.IsEthReplenishmentAvailable(Me.Customer.themeURL, coin) Then
                     Dim reserve As Decimal = 0
                     If coin.CoinCode.ToLower = "eth" Then
                         reserve = T.amount
                     End If
-                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, T.id, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, reserve, coin, "", True).ConfigureAwait(False)
+                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, Nothing, 0, 0, T.id, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, reserve, coin, "", True).ConfigureAwait(False)
                     If String.IsNullOrEmpty(id) Then
                         Return
                     End If
@@ -677,7 +677,7 @@ Public Class InterestWalletHandler
                     Dim acc = Await api.GetWallet(A.InvestAccountID).ConfigureAwait(False)
                     Dim address = acc.DepositAddresses(If(T.coinCode.ToLower = "btc", "BTC", "ETH")) ' Deposit address for USDC is in ETH blockchain
                     If Not String.IsNullOrEmpty(T.ParentTransaction.fromWalletBB) Then
-                        Dim BB As New BBTransactionProcessor(T.ParentTransaction, reserveID, address, FiatCode, T.amount)
+                        Dim BB As New BBTransactionProcessor(Me.Customer.themeURL, T.ParentTransaction, reserveID, address, FiatCode, T.amount)
                         Dim status = Await BB.Process().ConfigureAwait(False)
                         If status = eTransactionStatus.Cancelled Then
                             Await CancelTransactionWithError(T, A, Nothing, "Cancelled on bb processing").ConfigureAwait(False)
@@ -702,13 +702,13 @@ Public Class InterestWalletHandler
                             Await CancelTransactionWithError(T, A, W, T.coinCode & " coin not found").ConfigureAwait(False)
                             Return
                         End If
-                        If coin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.IsEthReplenishmentAvailable(coin) Then
+                        If coin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.IsEthReplenishmentAvailable(Me.Customer.themeURL, coin) Then
                             Dim reserve As Decimal = 0
                             If coin.CoinCode.ToLower = "eth" Then
                                 reserve = T.amount
                             End If
                             Dim x = New GlobalStaffing.Transaction With {.id = 0, .Details = New List(Of GlobalStaffing.TransactionDetail), .transactionSpeed = T.transactionSpeed}
-                            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, T.id, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, reserve, coin, "", True).ConfigureAwait(False)
+                            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, Nothing, 0, 0, T.id, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, reserve, coin, "", True).ConfigureAwait(False)
                             If String.IsNullOrEmpty(id) Then
                                 Return
                             End If
@@ -1007,12 +1007,12 @@ Public Class InterestWalletHandler
                     Await CancelTransactionWithError(T, A, W, T.coinCode & " coin not found").ConfigureAwait(False)
                     Return
                 End If
-                If coin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.IsEthReplenishmentAvailable(coin) Then
+                If coin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.IsEthReplenishmentAvailable(Me.Customer.themeURL, coin) Then
                     Dim reserve As Decimal = 0
                     If coin.CoinCode.ToLower = "eth" Then
                         reserve = T.amount
                     End If
-                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, T.id, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, reserve, coin, "", True).ConfigureAwait(False)
+                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, Nothing, 0, 0, T.id, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, reserve, coin, "", True).ConfigureAwait(False)
                     If String.IsNullOrEmpty(id) Then
                         Await SaveTransactionError(T, "Waiting gas replenishment available").ConfigureAwait(False)
                         Return

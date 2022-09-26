@@ -121,7 +121,7 @@ Public Class DepositScheduleHandler
                     Dim toCoin = Coins.FindCoin(S.toApp.bankName, S.toApp.Network)
                     'Dim privateKey = Service1.GetVaultString(S.fromApp.SecretKey)
                     Dim amount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(fromCoin.CoinCode, FiatCode, T.transferAmount).ConfigureAwait(False)
-                    Dim regularRepl = ReplenishmentHandler.GetReplenishment(fromCoin)
+                    Dim regularRepl = ReplenishmentHandler.GetReplenishment(Me.Customer.themeURL, fromCoin)
                     If fromCoin IsNot toCoin Then
                         Dim res = Await GlobalStaffingCrypto.Crypto.Exchange(S.fromApp.bankID, S.fromApp.SecretKey, S.toApp.bankID, fromCoin, toCoin, Now.AddHours(4), 0, amount, -1, Nothing, Nothing, False, "", False, regularRepl.FromAddress, regularRepl.PrivateKey, "", 0, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, 1D, Nothing, 0, Nothing, TimeSpan.Zero, 0, "", 1, "D" + T.ID.ToString(), 0).ConfigureAwait(False)
                         If res IsNot Nothing Then
@@ -133,19 +133,13 @@ Public Class DepositScheduleHandler
 
                         End If
                     Else
-                        If fromCoin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.IsEthReplenishmentAvailable(fromCoin) Then
-                            Dim repl As New EthReplenishment
-                            repl.FromAddress = regularRepl.FromAddress
-                            repl.PrivateKey = regularRepl.PrivateKey
-                            repl.PrivateKeyID = regularRepl.PrivateKeyID
-                            repl.LowLimit = 0.5D
-                            repl.AmountFiat = 1D
+                        If fromCoin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.IsEthReplenishmentAvailable(Me.Customer.themeURL, fromCoin) Then
                             Dim reserve As Decimal = 0
                             If fromCoin.CoinCode.ToLower = "eth" Then
                                 reserve = amount
                             End If
-                            Dim replConfig = New ReplenishmentConfig With {.ReplenishmentType = eReplenishmentType.Regular, .Replenishment = repl}
-                            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, 0, replConfig, S.fromApp.bankID, FiatCode, reserve, fromCoin, "").ConfigureAwait(False)
+                            Dim replConfig = New ReplenishmentConfig With {.ReplenishmentType = eReplenishmentType.Regular}
+                            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, Nothing, 0, 0, 0, replConfig, S.fromApp.bankID, FiatCode, reserve, fromCoin, "").ConfigureAwait(False)
                             If String.IsNullOrEmpty(id) Then
                                 Return
                             End If

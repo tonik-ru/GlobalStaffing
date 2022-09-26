@@ -84,7 +84,7 @@ Public Class RefundWalletHandler
                         Dim balance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(RefundWallet, Coins.Where(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower AndAlso x.Network.ToLower = CheckingWallet.network.ToLower).First).ConfigureAwait(False))
                         For Each T In trList
                             If Service1.isPaused(CustomerID) Then Return
-                            Dim refRepl = ReplenishmentHandler.GetReplenishment(T.Coin, eReplenishmentType.Refund)
+                            Dim refRepl = ReplenishmentHandler.GetReplenishment(Me.Customer.themeURL, T.Coin, eReplenishmentType.Refund)
                             Dim ethReplAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(refRepl.PrivateKey, T.Coin).ToLower
 
                             If T.From.ToLower = ethReplAddr AndAlso T.Coin.CoinCode.ToLower = "eth" Then Continue For
@@ -267,7 +267,7 @@ Public Class RefundWalletHandler
                     Dim balance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(RefundWallet, Coins.Where(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower AndAlso x.Network.ToLower = CheckingWallet.network.ToLower).First).ConfigureAwait(False))
                     For Each T In trList
                         If Service1.isPaused(CustomerID) Then Return
-                        Dim refRepl = ReplenishmentHandler.GetReplenishment(T.Coin, eReplenishmentType.Refund)
+                        Dim refRepl = ReplenishmentHandler.GetReplenishment(Me.Customer.themeURL, T.Coin, eReplenishmentType.Refund)
                         Dim ethReplAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(refRepl.PrivateKey, T.Coin).ToLower
 
                         If T.From.ToLower = ethReplAddr AndAlso T.Coin.CoinCode.ToLower = "eth" Then Continue For
@@ -383,9 +383,9 @@ Public Class RefundWalletHandler
         Try
 
             Dim Coin = Coins.FindCoin(tx.fromCoinCode, tx.fromNetwork)
-            If ReplenishmentHandler.IsReplenishmentAvailable(Coin) Then
+            If ReplenishmentHandler.IsReplenishmentAvailable(Me.Customer.themeURL, Coin) Then
                 'If Not Coin.isBtcBlockchain AndAlso PendingTransactionHandler.IsEthReplenishmentAvailable Then
-                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(tx, 0, 0, 0, PendingTransactionHandler.RefundReplenishment, RefundWallet, FiatCode, 0, Coin, "").ConfigureAwait(False)
+                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, tx, 0, 0, 0, PendingTransactionHandler.RefundReplenishment, RefundWallet, FiatCode, 0, Coin, "").ConfigureAwait(False)
                 If String.IsNullOrEmpty(id) Then
                     Return
                 End If
@@ -420,7 +420,7 @@ Public Class RefundWalletHandler
                     Dim detail = tx.Details.LastOrDefault(Function(x) String.Compare(x.txID, tx.refundTxID, True) = 0)
                     Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, If(status = eTransactionStatus.Cancelled, eTransactionStatus.Pending, eTransactionStatus.Complete), detail).ConfigureAwait(False)
 
-                    Dim repl = ReplenishmentHandler.GetReplenishment(Coin, eReplenishmentType.Refund)
+                    Dim repl = ReplenishmentHandler.GetReplenishment(Me.Customer.themeURL, Coin, eReplenishmentType.Refund)
                     Await PendingTransactionHandler.SendGasToReserve(repl, RefundWallet, RefundWalletPrivateKey, Nothing, refundWalletPrivateKeyID, Nothing, Coin.CoinCode, CustomerID, CN).ConfigureAwait(False)
                     Dim newInvoice As New GlobalStaffing.Invoice() With {
                     .id = -1,

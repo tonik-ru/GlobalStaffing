@@ -188,7 +188,7 @@ Public Class FloatingWalletHandler
                                     balance -= CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest") * GasMgr.GasMultipier(coin.CoinCode))
                                     gasUsedFiat += CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest")) * GasMgr.GasMultipier(coin.CoinCode)
                                 ElseIf coin.CoinCode.ToLower <> "btc" Then
-                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, 0, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, 0, coin, "").ConfigureAwait(False)
+                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(R("themeURL").ToString, Nothing, 0, 0, 0, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, 0, coin, "").ConfigureAwait(False)
                                     If String.IsNullOrEmpty(id) Then
                                         Continue For
                                     End If

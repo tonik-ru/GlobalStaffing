@@ -377,9 +377,9 @@ Public Class BalanceTrackingHandler
                             Dim tran = goodList.First
                             If tran.Merchant.Name.ToLower.Contains("deny code") Then
                                 Dim index = tran.Merchant.Name.LastIndexOf("<br>")
-                                Notifications.SendCardDeclineNotification(ThemeURL, CustomerID, tran.Merchant.Name.Substring(0, index - 1), FormatCurrency(tran.Amount * -1))
+                                Notifications.SendCardDeclineNotification(Me.Customer.themeURL, CustomerID, tran.Merchant.Name.Substring(0, index - 1), FormatCurrency(tran.Amount * -1))
                             Else
-                                Notifications.SendCardChargeNotification(ThemeURL, CustomerID, tran.Merchant.Name, FormatCurrency(tran.Amount * -1))
+                                Notifications.SendCardChargeNotification(Me.Customer.themeURL, CustomerID, tran.Merchant.Name, FormatCurrency(tran.Amount * -1))
                             End If
                         End If
                     End If

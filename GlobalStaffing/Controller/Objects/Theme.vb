@@ -19,6 +19,22 @@ Public Class Theme
 
     Public Property masterWyreApiKey As String
     Public Property masterWyreApiSecret As String
+    Public Property masterCustomerID As Integer
+    Public Property ethReplenishAddress As String
+    Public Property ethReplenishKeyID As String
+    Public Property ethReplenishKey As String
+    Public Property ethReplenishProfileId As Integer
+    Public Property ethInterReplenishAddress As String
+    Public Property ethInterReplenishKeyID As String
+    Public Property ethInterReplenishKey As String
+    Public Property ethInterReplenishProfileId As Integer
+    Public Property trxReplenishAddress As String
+    Public Property trxReplenishKeyID As String
+    Public Property trxReplenishKey As String
+    Public Property trxReplenishProfileId As Integer
+    Public Property ethRefundReplenishAddress As String
+    Public Property ethRefundReplenishKeyID As String
+    Public Property ethRefundReplenishKey As String
 
     Public Property Terms As String
     Public Property Privacy As String
@@ -44,6 +60,23 @@ Public Class Theme
 
         masterWyreApiKey = R("masterWyreApiKey").ToString
         masterWyreApiSecret = R("masterWyreApiSecret").ToString
+        masterCustomerID = Val(R("masterCustomerID").ToString)
+
+        ethReplenishAddress = R("ethReplenishAddress").ToString
+        ethReplenishKeyID = R("ethReplenishKeyId").ToString
+        If ethReplenishKeyID <> "" Then ethReplenishKey = Common.GetVaultStringAsync(ethReplenishKeyID).GetAwaiter().GetResult()
+        ethReplenishProfileId = Val(R("ethReplenishProfileId").ToString)
+        ethInterReplenishAddress = R("ethInterReplenishAddress").ToString
+        ethInterReplenishKeyID = R("ethInterReplenishKeyId").ToString
+        If ethInterReplenishKeyID <> "" Then ethInterReplenishKey = Common.GetVaultStringAsync(ethInterReplenishKeyID).GetAwaiter().GetResult()
+        ethInterReplenishProfileId = Val(R("ethInterReplenishProfileId").ToString)
+        trxReplenishAddress = R("trxReplenishAddress").ToString
+        trxReplenishKeyID = R("trxReplenishKeyId").ToString
+        If trxReplenishKeyID <> "" Then trxReplenishKey = Common.GetVaultStringAsync(trxReplenishKeyID).GetAwaiter().GetResult()
+        trxReplenishProfileId = Val(R("trxReplenishProfileId").ToString)
+        ethRefundReplenishAddress = R("ethRefundReplenishAddress").ToString
+        ethRefundReplenishKey = R("ethRefundReplenishKeyId").ToString
+        If ethRefundReplenishKey <> "" Then ethRefundReplenishKey = Common.GetVaultStringAsync(ethRefundReplenishKey).GetAwaiter().GetResult()
 
         Dim temp As New StringBuilder
         If WriteCompressedFile("text/css", "terms.htm", temp) Then

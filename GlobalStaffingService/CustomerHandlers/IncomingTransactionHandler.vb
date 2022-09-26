@@ -189,11 +189,13 @@ Public Class IncomingTransactionHandler
                     Continue For
                 End If
 
-                If ethReplAddr Is Nothing AndAlso (Not String.IsNullOrEmpty(ReplenishmentHandler.EthReplenishment.PrivateKey)) Then
-                    ethReplAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(ReplenishmentHandler.EthReplenishment.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
+                Dim repl = ReplenishmentHandler.GetReplenishmentForNetwork(Me.Customer.themeURL, CryptoCoin.NetworkEth, eReplenishmentType.Regular)
+                If ethReplAddr Is Nothing AndAlso (Not String.IsNullOrEmpty(repl.PrivateKey)) Then
+                    ethReplAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(repl.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
                 End If
-                If ethReplAddr2 Is Nothing AndAlso (Not String.IsNullOrEmpty(ReplenishmentHandler.GetReplenishmentForNetwork(CryptoCoin.NetworkEth, eReplenishmentType.Intermediate)?.PrivateKey)) Then
-                    ethReplAddr2 = GlobalStaffingCrypto.Crypto.GetWalletAddress(ReplenishmentHandler.GetReplenishmentForNetwork(CryptoCoin.NetworkEth, eReplenishmentType.Intermediate)?.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
+                repl = ReplenishmentHandler.GetReplenishmentForNetwork(Me.Customer.themeURL, CryptoCoin.NetworkEth, eReplenishmentType.Intermediate)
+                If ethReplAddr2 Is Nothing AndAlso (Not String.IsNullOrEmpty(repl?.PrivateKey)) Then
+                    ethReplAddr2 = GlobalStaffingCrypto.Crypto.GetWalletAddress(repl?.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
                 End If
                 If refAddr Is Nothing AndAlso (Not String.IsNullOrEmpty(RefundWalletPrivateKey)) Then
                     refAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(RefundWalletPrivateKey, ReplenishmentHandler.ethcoin).ToLower

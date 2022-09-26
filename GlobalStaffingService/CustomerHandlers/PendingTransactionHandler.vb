@@ -9,6 +9,7 @@ Imports System.Linq
 Imports System.Numerics
 Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffing.Biz.Services.Accounting
+Imports System.Web.SessionState
 
 <WorkingPeriod(15.0)>
 Public Class PendingTransactionHandler
@@ -67,8 +68,8 @@ Public Class PendingTransactionHandler
     Public Shared Property RefundReplenishment As ReplenishmentConfig = New ReplenishmentConfig With {.ReplenishmentType = eReplenishmentType.Refund}
     Public Shared Property EthGasPriceForClearGas As Decimal
 
-    Public Shared Function IsEthReplenishmentAvailable(coin As CryptoCoin) As Boolean
-        Dim repl = ReplenishmentHandler.GetReplenishment(coin, eReplenishmentType.Regular)
+    Public Shared Function IsEthReplenishmentAvailable(themeURL As String, coin As CryptoCoin) As Boolean
+        Dim repl = ReplenishmentHandler.GetReplenishment(themeURL, coin, eReplenishmentType.Regular)
         Return repl IsNot Nothing AndAlso repl.AmountFiat > 0 AndAlso repl.LowLimit > 0 AndAlso Not String.IsNullOrEmpty(repl.FromAddress) AndAlso Not String.IsNullOrEmpty(repl.PrivateKey)
     End Function
 
@@ -1000,7 +1001,8 @@ Public Class PendingTransactionHandler
                         End If
                     End If
                     If Not feeFailed AndAlso T.feeStatus = eTransactionStatus.Unknown AndAlso Customer.RunBatch = False AndAlso T.type <> eTransactionType.ServiceReplenish AndAlso fromCoin.isCredit = False Then
-                        Dim cID = (New AppSettingsReader()).GetValue("EthReplenishmentFromCustomer", GetType(Integer))
+                        Dim Theme = SessionBasket.CurrentTheme(Me.Customer.themeURL)
+                        Dim cID = Theme.masterCustomerID
                         If T.CustomerID <> cID Then 'skip check if sending from master account. example: replenishing fees
                             Dim amountFiat As Decimal = 0 '  amount is already part of waitingTransactions sum '' If(T.fromAddress = IncomingAddress, T.fromAmountFiat, 0)
                             Dim cf = SessionBasket.CheckFeeFunds(Customer, T.estimateFee, amountFiat, 0, 0)
@@ -1060,7 +1062,7 @@ Public Class PendingTransactionHandler
                                     Dim rcoin As CryptoCoin = fromCoin
                                     If fromCoin.isbbEthBlockchain Then
                                         Try
-                                            Dim bp As New BBTransactionProcessor(T, reserveID, "", FiatCode, balance, False)
+                                            Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, "", FiatCode, balance, False)
                                             Dim RT = Await bp.GetOrCreateRT().ConfigureAwait(False)
                                             If RT.reserveWalletID > 0 Then
                                                 Dim rw = Await ReservePoolMgr.GetReserveWalletAsync(RT.reserveWalletID).ConfigureAwait(False)
@@ -1203,7 +1205,7 @@ Public Class PendingTransactionHandler
                             P.Type = eDestinationProfileType.Wallet AndAlso
                             Not forceExchange Then
 
-                            Dim bp As New BBTransactionProcessor(T, reserveID, T.toAddress, FiatCode, amount)
+                            Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, T.toAddress, FiatCode, amount)
                             Dim status = Await bp.Process().ConfigureAwait(False)
                             If originalFromAmount < 0 Then
                                 pList.Add(New SqlParameter("@fromAmount", amount))
@@ -1231,14 +1233,14 @@ Public Class PendingTransactionHandler
 
                                 Dim te As TransferEvent
                                 If fromCoin.isbbEthBlockchain AndAlso fromCoin.isCredit = False Then
-                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, EthReplenishment, T.fromWalletBB, FiatCode, 0, fromCoin, T.toAddress, True).ConfigureAwait(False)
+                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, T, 0, 0, 0, EthReplenishment, T.fromWalletBB, FiatCode, 0, fromCoin, T.toAddress, True).ConfigureAwait(False)
                                     te = Await SendAsync(CN, T, 0, 0, 0, T.fromWalletBB, Wfrom.PrivateKeyBB, Nothing, Wfrom.bbPrivateKeyID, Nothing, T.toWalletBB, fromCoin, amount, gasSpeed, T.lostTxID, False, False, Nothing, gasAmount).ConfigureAwait(False)
                                 Else
                                     Dim reserve As Decimal = 0
                                     If fromCoin.isEthBlockchain AndAlso fromCoin.CoinCode.ToLower = "eth" Then
                                         reserve = amount
                                     End If
-                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, EthReplenishment, T.fromAddress, FiatCode, reserve, fromCoin, T.toAddress, True).ConfigureAwait(False)
+                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, T, 0, 0, 0, EthReplenishment, T.fromAddress, FiatCode, reserve, fromCoin, T.toAddress, True).ConfigureAwait(False)
                                     te = Await SendAsync(CN, T, 0, 0, 0, T.fromAddress, Wfrom.PrivateKey, Wfrom.SignerKey, Wfrom.PrivateKeyID, Wfrom.SignerKeyID, T.toAddress, fromCoin, amount, gasSpeed, T.lostTxID, False, False, Nothing, gasAmount).ConfigureAwait(False)
                                 End If
 
@@ -1347,7 +1349,7 @@ Public Class PendingTransactionHandler
                                     pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
                                     pList.Add(New SqlParameter("@toAmount", T.toAmount))
                                     pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
-                                    Dim bp As New BBTransactionProcessor(T, reserveID, T.toAddress, FiatCode)
+                                    Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, T.toAddress, FiatCode)
                                     Dim status = Await bp.Process().ConfigureAwait(False)
                                     If status = eTransactionStatus.Cancelled Then
                                         newConfirmStatus = eTransactionStatus.Cancelled
@@ -1424,7 +1426,7 @@ Public Class PendingTransactionHandler
                                     toAddress = info.ip.entryWalletBTC
                                 End If
 
-                                Dim bp As New BBTransactionProcessor(T, reserveID, toAddress, FiatCode, amount, False)
+                                Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, toAddress, FiatCode, amount, False)
                                 Dim status = Await bp.Process().ConfigureAwait(False)
                                 If status = eTransactionStatus.Cancelled Then
                                     newConfirmStatus = eTransactionStatus.Cancelled
@@ -1466,7 +1468,7 @@ Public Class PendingTransactionHandler
                             If SessionBasket.TransactionCancelPending(T.id) Then
                                 newConfirmStatus = eTransactionStatus.Cancelled
                                 If fromCoin.isbbEthBlockchain Then
-                                    Await RefundBB(T, amount, fromCoin, FiatCode).ConfigureAwait(False)
+                                    Await RefundBB(Me.Customer.themeURL, T, amount, fromCoin, FiatCode).ConfigureAwait(False)
                                 End If
                             ElseIf newConfirmStatus <> eTransactionStatus.Cancelled Then
                                 newConfirmStatus = eTransactionStatus.ProcessingInt
@@ -1480,7 +1482,7 @@ Public Class PendingTransactionHandler
                                 If fromCoin.isEthBlockchain AndAlso fromCoin.CoinCode.ToLower = "eth" Then
                                     reserve = amount
                                 End If
-                                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, info.it.ID, 0, 0, EthReplenishment, T.fromAddress, FiatCode, reserve, fromCoin, T.toAddress, True).ConfigureAwait(False)
+                                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, T, info.it.ID, 0, 0, EthReplenishment, T.fromAddress, FiatCode, reserve, fromCoin, T.toAddress, True).ConfigureAwait(False)
                                 Dim te = Await SendAsync(CN, T, info.it.ID, 0, 0, T.fromAddress, Wfrom.PrivateKey, Wfrom.SignerKey, Wfrom.PrivateKeyID, Wfrom.SignerKeyID, toAddress, fromCoin, amount, gasSpeed, T.lostTxID, False, False, Nothing, gasAmount).ConfigureAwait(False)
 
                                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
@@ -1828,7 +1830,7 @@ Public Class PendingTransactionHandler
                         If iaDT.Rows(0)("confirmStatus") = eTransactionStatus.Complete Then
                             'forceTransfer = True ' coins now got from interest market into our interest account and ready to transfer. continue with transfer
                             If fromCoin.isbbEthBlockchain Then
-                                Dim bb = New BBTransactionProcessor(T, reserveID, T.toAddress, FiatCode, T.fromAmount, True)
+                                Dim bb = New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, T.toAddress, FiatCode, T.fromAmount, True)
                                 bb.RT.confirmStatus = eTransactionStatus.Complete
                                 Await bb.RT.SaveAsync(CN).ConfigureAwait(False)
                                 Dim status = Await bb.Process().ConfigureAwait(False)
@@ -1845,7 +1847,7 @@ Public Class PendingTransactionHandler
                         ElseIf iaDT.Rows(0)("confirmStatus") = eTransactionStatus.Cancelled Then
                             pList.Add(New SqlParameter("@lastError", "Interest transaction cancelled."))
                             If fromCoin.isbbEthBlockchain Then
-                                Dim bb = New BBTransactionProcessor(T, reserveID, T.toAddress, FiatCode, T.fromAmount, True)
+                                Dim bb = New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, T.toAddress, FiatCode, T.fromAmount, True)
                                 Await bb.CancelRefund().ConfigureAwait(False)
                             End If
                             newConfirmStatus = eTransactionStatus.Cancelled
@@ -1976,7 +1978,7 @@ Public Class PendingTransactionHandler
                 If fromCoin.isEthBlockchain AndAlso (newConfirmStatus = eTransactionStatus.Complete OrElse newConfirmStatus = eTransactionStatus.Cancelled) AndAlso T.ActiveTransactions = 1 Then 'clear gas
                     Dim fromWallet = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
                     If fromWallet IsNot Nothing AndAlso (fromWallet.App.clearGas = eChoice.Yes OrElse fromWallet.App.clearGas = eChoice.Auto AndAlso CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(Nothing)) <= EthGasPriceForClearGas) Then
-                        Dim gasTxID = Await SendGasToReserve(ReplenishmentHandler.GetReplenishment(fromCoin), fromWallet.address, fromWallet.PrivateKey, fromWallet.SignerKey, fromWallet.PrivateKeyID, fromWallet.SignerKeyID, T.fromCoinCode, CustomerID, CN).ConfigureAwait(False)
+                        Dim gasTxID = Await SendGasToReserve(ReplenishmentHandler.GetReplenishment(Me.Customer.themeURL, fromCoin), fromWallet.address, fromWallet.PrivateKey, fromWallet.SignerKey, fromWallet.PrivateKeyID, fromWallet.SignerKeyID, T.fromCoinCode, CustomerID, CN).ConfigureAwait(False)
                         If gasTxID <> "" AndAlso fromWallet.App.clearGas = eChoice.Yes Then
                             Dim gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(Nothing)) * GasMgr.GasMultipier("ETH")).ConfigureAwait(False)
                             Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat).Amount * -1, eTransactrionFeeType.Transaction, gasTxID, 0).ConfigureAwait(False)
@@ -2341,7 +2343,7 @@ Public Class PendingTransactionHandler
             Dim depositFrom = Wallet.address
 
             If typeID = eInvestTransactionType.Deposit AndAlso Not String.IsNullOrEmpty(T.fromWalletBB) Then
-                Dim bp As New BBTransactionProcessor(T, reserveID, T.toAddress, FiatCode, T.fromAmount)
+                Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, T.toAddress, FiatCode, T.fromAmount)
                 bp.SendReserves = False
                 Dim status = Await bp.Process().ConfigureAwait(False) ' 1) allocate reserves, setup RT, start bb transaction
                 For i = 0 To 20 ' waiting up to 10 seconds
@@ -2620,7 +2622,7 @@ Public Class PendingTransactionHandler
                                 Dim rcoin As CryptoCoin = fromCoin
                                 If fromCoin.isbbEthBlockchain Then
                                     Try
-                                        Dim bp As New BBTransactionProcessor(T, reserveID, "", FiatCode, balance, False)
+                                        Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, "", FiatCode, balance, False)
                                         Dim RT = Await bp.GetOrCreateRT().ConfigureAwait(False)
                                         If RT.reserveWalletID > 0 Then
                                             Dim rw = Await ReservePoolMgr.GetReserveWalletAsync(RT.reserveWalletID).ConfigureAwait(False)
@@ -2778,7 +2780,7 @@ Public Class PendingTransactionHandler
                                 reserve += CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest")) * 125000
                             End If
                             If bbFromCoin Is Nothing Then
-                                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, EthReplenishment, T.fromAddress, FiatCode, reserve, fromCoin, T.toAddress).ConfigureAwait(False)
+                                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, T, 0, 0, 0, EthReplenishment, T.fromAddress, FiatCode, reserve, fromCoin, T.toAddress).ConfigureAwait(False)
                                 If fromCoinCode.ToLower <> "btc" AndAlso fromCoinCode.ToLower <> "eth" AndAlso String.IsNullOrEmpty(id) Then
                                     Return False
                                 End If
@@ -2805,7 +2807,7 @@ Public Class PendingTransactionHandler
                                 reserve += CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest")) * 125000
                             End If
 
-                            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, IntermediateReplenishment, fromWallet.address, FiatCode, reserve, fromWallet.coin, T.toAddress).ConfigureAwait(False)
+                            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, T, 0, 0, 0, IntermediateReplenishment, fromWallet.address, FiatCode, reserve, fromWallet.coin, T.toAddress).ConfigureAwait(False)
                             If fromCoin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
                                 Return False
                             End If
@@ -2852,9 +2854,10 @@ Public Class PendingTransactionHandler
                         Dim replenishmentReserveAmountFiat = T.fromAmountFiat * ReplenishmentReserve ' 0.0015
                         If replenishmentReserveAmountFiat < 10 Then replenishmentReserveAmountFiat = 10
 
+                        Dim repl = ReplenishmentHandler.GetReplenishment(Me.Customer.themeURL, ethcoin, eReplenishmentType.Intermediate)
                         Dim rWallet As New WalletAccount With {
-                                .address = ReplenishmentHandler.GetReplenishment(ethcoin, eReplenishmentType.Intermediate).FromAddress,
-                                .privateKey = ReplenishmentHandler.GetReplenishment(ethcoin, eReplenishmentType.Intermediate).PrivateKey,
+                                .address = repl.FromAddress,
+                                .privateKey = repl.PrivateKey,
                                 .coin = ethcoin,
                                 .Tag = "replenisment",
                                 .amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync("eth", FiatCode, replenishmentReserveAmountFiat).ConfigureAwait(False)
@@ -3038,7 +3041,7 @@ Public Class PendingTransactionHandler
                                     iwa = New ExchangeService.IntermediateWyreAccount With {.UserId = FindWyreUserIdForCustomer()}
                                 End If
                                 If bbFromCoin IsNot Nothing Then
-                                    Dim bp As New BBTransactionProcessor(T, reserveID, toAddress, FiatCode, fromAmount)
+                                    Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, toAddress, FiatCode, fromAmount)
                                     bp.SendReserves = False
                                     Dim status = Await bp.Process().ConfigureAwait(False) ' 1) allocate reserves, setup RT, start bb transactuion
                                     For i = 0 To 20 ' waiting up to 10 seconds
@@ -3147,7 +3150,7 @@ Public Class PendingTransactionHandler
                                     toAddress = res.DepositAddress
                                     If wa Is Nothing AndAlso Not String.IsNullOrEmpty(toAddress) AndAlso wFrom.IsWalletSource Then
                                         If bbFromCoin IsNot Nothing Then
-                                            Dim bp As New BBTransactionProcessor(T, reserveID, toAddress, FiatCode, fromAmount, False)
+                                            Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, toAddress, FiatCode, fromAmount, False)
                                             bp.rtList.Clear()
                                             Dim status = Await bp.Process().ConfigureAwait(False)
                                             If status = eTransactionStatus.Cancelled Then
@@ -3322,7 +3325,7 @@ Public Class PendingTransactionHandler
                         End If
                     End If
 
-                    Dim bp As New BBTransactionProcessor(T, reserveID, toAddress, FiatCode, 0, False)
+                    Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, toAddress, FiatCode, 0, False)
                     If newConfirmStatus = eTransactionStatus.Cancelled Then
                         Await bp.CancelRefund().ConfigureAwait(False)
                     Else
@@ -3400,7 +3403,7 @@ Public Class PendingTransactionHandler
                         ' check if Anton really didn't get coins
                         Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
                         If info.ip IsNot Nothing Then
-                            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, info?.it?.ID, 0, 0, IntermediateReplenishment, If(coin.isBtcBlockchain, info.ip.entryWalletBTC, info.ip.entryWallet), FiatCode, 0, coin, "").ConfigureAwait(False)
+                            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, T, info?.it?.ID, 0, 0, IntermediateReplenishment, If(coin.isBtcBlockchain, info.ip.entryWalletBTC, info.ip.entryWallet), FiatCode, 0, coin, "").ConfigureAwait(False)
                             If coin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
                                 Return
                             End If
@@ -3415,7 +3418,7 @@ Public Class PendingTransactionHandler
                             If dtip.Rows.Count > 0 Then
                                 info.ip = New IntermediateProfile(dtip.Rows(0))
                                 Dim reserveCoin = Coins.FindCoin(T.toCoinCode, T.Network)
-                                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, IntermediateReplenishment, If(coin.isBtcBlockchain, info.ip.entryWalletBTC, info.ip.entryWallet), FiatCode, 0, coin, "").ConfigureAwait(False)
+                                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, T, 0, 0, 0, IntermediateReplenishment, If(coin.isBtcBlockchain, info.ip.entryWalletBTC, info.ip.entryWallet), FiatCode, 0, coin, "").ConfigureAwait(False)
                                 If coin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
                                     Return
                                 End If
@@ -3457,7 +3460,7 @@ Public Class PendingTransactionHandler
                                 fromAddress = list.First.fromWallet
                             End If
                         End If
-                        Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, EthReplenishment, fromAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), fromCoin, T.toAddress).ConfigureAwait(False)
+                        Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, T, 0, 0, 0, EthReplenishment, fromAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), fromCoin, T.toAddress).ConfigureAwait(False)
                     End If
                 End If
                 If P.Anonymous <> eAnonymousType.None AndAlso T.toCoinCode.ToLower <> "btc" Then
@@ -3487,7 +3490,7 @@ Public Class PendingTransactionHandler
                         If String.IsNullOrEmpty(result.txID) Then
                             Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
                             If info.ip IsNot Nothing Then
-                                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, info?.it?.ID, 0, 0, IntermediateReplenishment, If(coin.isBtcBlockchain, info.ip.entryWalletBTC, info.ip.entryWallet), FiatCode, 0, coin, "").ConfigureAwait(False)
+                                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, T, info?.it?.ID, 0, 0, IntermediateReplenishment, If(coin.isBtcBlockchain, info.ip.entryWalletBTC, info.ip.entryWallet), FiatCode, 0, coin, "").ConfigureAwait(False)
                                 If coin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
                                     Return
                                 End If
@@ -3497,7 +3500,7 @@ Public Class PendingTransactionHandler
                             ElseIf String.IsNullOrEmpty(T.txID) Then
                                 Await FakeRefund(T.id).ConfigureAwait(False)
                             ElseIf Not String.IsNullOrEmpty(Wfrom.bbAddress) Then
-                                Dim bp As New BBTransactionProcessor(T, reserveID, Nothing, FiatCode, 0, False)
+                                Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, Nothing, FiatCode, 0, False)
                                 Await bp.CancelRefund().ConfigureAwait(False)
                             End If
                             If T.reserveProfileID <> 0 Then
@@ -3505,7 +3508,7 @@ Public Class PendingTransactionHandler
                                 If dtip.Rows.Count > 0 Then
                                     info.ip = New IntermediateProfile(dtip.Rows(0))
                                     Dim reserveCoin = Coins.FindCoin(T.toCoinCode, T.Network)
-                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, IntermediateReplenishment, If(coin.isBtcBlockchain, info.ip.entryWalletBTC, info.ip.entryWallet), FiatCode, 0, coin, "").ConfigureAwait(False)
+                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, T, 0, 0, 0, IntermediateReplenishment, If(coin.isBtcBlockchain, info.ip.entryWalletBTC, info.ip.entryWallet), FiatCode, 0, coin, "").ConfigureAwait(False)
                                     If coin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
                                         Return
                                     End If
@@ -3523,7 +3526,7 @@ Public Class PendingTransactionHandler
                 If newConfirmStatus = eTransactionStatus.Complete OrElse newConfirmStatus = eTransactionStatus.SentToDestination Then
                     newConfirmStatus = eTransactionStatus.SentToDestination
                     If Not String.IsNullOrEmpty(T.txIDBB) Then
-                        Dim bp As New BBTransactionProcessor(T, reserveID, Nothing, FiatCode)
+                        Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, Nothing, FiatCode)
                         If bp.RT.txID <> result.txID Then
                             Await bp.SetReserveTransactionHash(result.txID).ConfigureAwait(False)
                         End If
@@ -3560,7 +3563,8 @@ Public Class PendingTransactionHandler
             If newConfirmStatus = eTransactionStatus.SentToDestination AndAlso T.ActiveTransactions = 1 Then
                 Dim fromWallet = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
                 If fromWallet IsNot Nothing AndAlso (fromWallet.App.clearGas = eChoice.Yes OrElse fromWallet.App.clearGas = eChoice.Auto AndAlso CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(Nothing)) <= EthGasPriceForClearGas) Then
-                    Await SendGasToReserve(ReplenishmentHandler.EthReplenishment, fromWallet.address, fromWallet.PrivateKey, fromWallet.SignerKey, fromWallet.PrivateKeyID, fromWallet.SignerKeyID, T.fromCoinCode, CustomerID, CN).ConfigureAwait(False)
+                    Dim repl = ReplenishmentHandler.GetReplenishmentForNetwork(Me.Customer.themeURL, CryptoCoin.NetworkEth, eReplenishmentType.Regular)
+                    Await SendGasToReserve(repl, fromWallet.address, fromWallet.PrivateKey, fromWallet.SignerKey, fromWallet.PrivateKeyID, fromWallet.SignerKeyID, T.fromCoinCode, CustomerID, CN).ConfigureAwait(False)
                 End If
             End If
 
@@ -3913,7 +3917,7 @@ Public Class PendingTransactionHandler
             Dim feeAmount As Decimal = 0
 
             Dim newConfirmStatus As eTransactionStatus = eTransactionStatus.bbBurn
-            Dim bb = New BBTransactionProcessor(T, reserveID, T.toAddress, FiatCode)
+            Dim bb = New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, T.toAddress, FiatCode)
             Dim status = Await bb.Process().ConfigureAwait(False)
             If status = eTransactionStatus.Complete Then
                 newConfirmStatus = eTransactionStatus.Complete
@@ -3974,7 +3978,7 @@ Public Class PendingTransactionHandler
 
     End Function
 
-    Public Shared Async Function RefundBB(T As Transaction, amount As Decimal, bbCoin As CryptoCoin, FiatCode As String) As Task
+    Public Shared Async Function RefundBB(ThemeURL As String, T As Transaction, amount As Decimal, bbCoin As CryptoCoin, FiatCode As String) As Task
         'SubTask.Enter("Refund")
         Try
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -4015,7 +4019,7 @@ Public Class PendingTransactionHandler
                 Dim txID = dt.Rows(0)("txID").ToString
                 If txID = "" Then
                     Dim rT As New Transaction With {.id = tID, .Details = New List(Of TransactionDetail)}
-                    Await ReplenishmentHandler.ReplenishBBGasIfNeeded(rT, 0, 0, 0, EthReplenishment, bbWalletAddress, FiatCode, 0, T.fromCoinCode, T.toAddress, True).ConfigureAwait(False)
+                    Await ReplenishmentHandler.ReplenishBBGasIfNeeded(ThemeURL, rT, 0, 0, 0, EthReplenishment, bbWalletAddress, FiatCode, 0, T.fromCoinCode, T.toAddress, True).ConfigureAwait(False)
                     Dim te = Await SendAsync(CN, rT, 0, 0, 0, bbWalletAddress, bbWalletPrivateKey, Nothing, Nothing, Nothing, T.fromWalletBB, bbCoin, amount * CDec(Math.Pow(10, bbCoin.Decimals)), Nothing, Nothing, False, False, "refundBB" & T.id)
                     If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on RefundBB in SendAsync", te?.LastError)
                     If Not String.IsNullOrEmpty(te.TxID) Then
@@ -4059,7 +4063,7 @@ Public Class PendingTransactionHandler
             balance -= CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(Nothing)) * GasMgr.GasMultipier(coin.CoinCode)
         ElseIf coin.CoinCode.ToLower <> "btc" AndAlso balance > 0 Then
             Try
-                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, 0, IntermediateReplenishment, If(coin.isBtcBlockchain, ip.entryWalletBTC, ip.entryWallet), FiatCode, 0, coin, "", True).ConfigureAwait(False)
+                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, Nothing, 0, 0, 0, IntermediateReplenishment, If(coin.isBtcBlockchain, ip.entryWalletBTC, ip.entryWallet), FiatCode, 0, coin, "", True).ConfigureAwait(False)
                 If coin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
                     Return
                 End If
@@ -4171,7 +4175,7 @@ Public Class PendingTransactionHandler
             If txID = "" Then
                 If txs.Count > 0 Then
                     If Not String.IsNullOrEmpty(fT.fromWalletBB) AndAlso String.IsNullOrEmpty(fT.toWalletBB) Then
-                        Dim bb = New BBTransactionProcessor(fT, reserveID, fT.toAddress, FiatCode)
+                        Dim bb = New BBTransactionProcessor(Me.Customer.themeURL, fT, reserveID, fT.toAddress, FiatCode)
                         Await bb.Process().ConfigureAwait(False)
                         pList.Clear()
                         pList.Add(New SqlParameter("@id", tID))
@@ -4201,7 +4205,7 @@ Public Class PendingTransactionHandler
                             sk = W.SignerKey
                             skID = W.SignerKeyID
                         End If
-                        Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, EthReplenishment, fromAddress, FiatCode, 0, coin, toAddress).ConfigureAwait(False)
+                        Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, T, 0, 0, 0, EthReplenishment, fromAddress, FiatCode, 0, coin, toAddress).ConfigureAwait(False)
                         If coin.CoinCode.ToLower <> "btc" AndAlso coin.CoinCode.ToLower <> "eth" AndAlso String.IsNullOrEmpty(id) Then
                             Return False
                         End If
@@ -4263,7 +4267,7 @@ Public Class PendingTransactionHandler
 
     End Function
 
-    Public Shared Async Function SendGasToReserve(replenishment As EthReplenishment, Address As String, privateKey As String, signerKey As String, privateKeyID As String, signerKeyID As String, coinCode As String, CustomerID As Integer, CN As SqlConnection) As Task(Of String)
+    Public Shared Async Function SendGasToReserve(replenishment As Replenishment, Address As String, privateKey As String, signerKey As String, privateKeyID As String, signerKeyID As String, coinCode As String, CustomerID As Integer, CN As SqlConnection) As Task(Of String)
         If replenishment Is Nothing Then Return Nothing
         If coinCode.ToLower = "btc" Then Return Nothing
         Dim pList As New List(Of SqlParameter)
@@ -4997,20 +5001,16 @@ Public Class PendingTransactionHandler
     End Function
 End Class
 
-Public Class EthReplenishment
-    Public Property AmountFiat As Decimal
-    Public Property LowLimit As Decimal
-    Public Property FromAddress As String
-    Public Property PrivateKey As String
-    Public Property PrivateKeyID As String
+'Public Class EthReplenishment
+'    Public Property AmountFiat As Decimal
+'    Public Property LowLimit As Decimal
+'    Public Property FromAddress As String
+'    Public Property PrivateKey As String
+'    Public Property PrivateKeyID As String
 
-    Public Function Clone() As EthReplenishment
-        Return DirectCast(Me.MemberwiseClone(), EthReplenishment)
-    End Function
-End Class
+'    Public Function Clone() As EthReplenishment
+'        Return DirectCast(Me.MemberwiseClone(), EthReplenishment)
+'    End Function
+'End Class
 
-Public Class ReplenishmentConfig
-    Public Property ReplenishmentType As eReplenishmentType
-    Public Property AllowNativeCoinReplenishment As Boolean
-    Public Property Replenishment As EthReplenishment
-End Class
+

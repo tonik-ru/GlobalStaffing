@@ -5,6 +5,7 @@ Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.extListOfCryptoCoin
+Imports Zammad.Client.Resources.Internal
 
 Public Class BBTransactionProcessor
     'Protected CustomerID As Integer
@@ -21,8 +22,10 @@ Public Class BBTransactionProcessor
     Protected toAddress As String
     Protected FiatCode As String
     Public SendReserves As Boolean
+    Protected themeURL As String
 
-    Public Sub New(T As Transaction, reserveID As Integer, toAddress As String, FiatCode As String, Optional amount As Decimal = 0, Optional finalDestination As Boolean = True)
+    Public Sub New(ThemeURL As String, T As Transaction, reserveID As Integer, toAddress As String, FiatCode As String, Optional amount As Decimal = 0, Optional finalDestination As Boolean = True)
+        Me.themeURL = ThemeURL
         'CustomerID = T.CustomerID
         CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Me.T = T
@@ -163,8 +166,8 @@ Public Class BBTransactionProcessor
                     Throw New Exception("Not enough available funds in the source wallet")
                 End If
 
-                If PendingTransactionHandler.IsEthReplenishmentAvailable(bbCoin) Then
-                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, PendingTransactionHandler.EthReplenishment, app.bbWallet, FiatCode, 0, bbCoin, T.toAddress).ConfigureAwait(False)
+                If PendingTransactionHandler.IsEthReplenishmentAvailable(themeURL, bbCoin) Then
+                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, PendingTransactionHandler.EthReplenishment, app.bbWallet, FiatCode, 0, bbCoin, T.toAddress).ConfigureAwait(False)
                 End If
 
                 Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, 0, 0, app.bbWallet, app.bbSecretKey, Nothing, app.bbSecretKeyID, Nothing, HandlerBase.bbWalletAddress, bbCoin, amountBB * CDec(Math.Pow(10, bbCoin.Decimals)), "fastest", Nothing, False).ConfigureAwait(False)
@@ -313,9 +316,9 @@ Public Class BBTransactionProcessor
                                 Dim app = wList(0)
 
                                 'Replenish source wallet with eth for gas if needed before sending coins
-                                If PendingTransactionHandler.IsEthReplenishmentAvailable(rCoin) Then
+                                If PendingTransactionHandler.IsEthReplenishmentAvailable(themeURL, rCoin) Then
                                     Dim ethamount As Decimal = If(rCoin.IsNative, amount, 0)
-                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, PendingTransactionHandler.EthReplenishment, app.bankID, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, rCoin.Decimals))), rCoin, T.toAddress).ConfigureAwait(False)
+                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, PendingTransactionHandler.EthReplenishment, app.bankID, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, rCoin.Decimals))), rCoin, T.toAddress).ConfigureAwait(False)
                                     If Not rCoin.IsNative AndAlso String.IsNullOrEmpty(id) Then
                                         Return eTransactionStatus.Pending
                                     End If
@@ -323,7 +326,7 @@ Public Class BBTransactionProcessor
 
                                 Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, RT.id, 0, app.bankID, app.SecretKey, app.SignerKey, app.secretKeyID, app.signerKeyID, RT.toWallet, rCoin, RT.amount * CDec(Math.Pow(10, rCoin.Decimals)), gasSpeed, Nothing, False).ConfigureAwait(False)
                                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
-                                    Await PendingTransactionHandler.RefundBB(T, amountBB, bbCoin, FiatCode).ConfigureAwait(False)
+                                    Await PendingTransactionHandler.RefundBB(themeURL, T, amountBB, bbCoin, FiatCode).ConfigureAwait(False)
                                     If te?.LastError IsNot Nothing Then
                                         pList.Clear()
                                         pList.Add(New SqlParameter("@id", T.id))
@@ -359,9 +362,9 @@ Public Class BBTransactionProcessor
                             'Dim rw = pool.Wallets.FirstOrDefault(Function(x) x.address.ToLower = RT.fromWallet.ToLower)
                             If rw IsNot Nothing Then
                                 'Replenish source wallet with eth for gas if needed before sending coins
-                                If PendingTransactionHandler.IsEthReplenishmentAvailable(rCoin) Then
+                                If PendingTransactionHandler.IsEthReplenishmentAvailable(themeURL, rCoin) Then
                                     Dim ethamount As Decimal = If(rCoin.IsNative, amount, 0)
-                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, PendingTransactionHandler.EthReplenishment, rw.address, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, rCoin.Decimals))), rCoin, T.toAddress).ConfigureAwait(False)
+                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, PendingTransactionHandler.EthReplenishment, rw.address, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, rCoin.Decimals))), rCoin, T.toAddress).ConfigureAwait(False)
                                     If Not rCoin.IsNative AndAlso String.IsNullOrEmpty(id) Then
                                         Return eTransactionStatus.Pending
                                     End If
@@ -369,7 +372,7 @@ Public Class BBTransactionProcessor
 
                                 Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, RT.id, 0, rw.address, rw.PrivateKey, rw.SignerKey, rw.privateKeyID, rw.signerKeyID, RT.toWallet, rCoin, amount * CDec(Math.Pow(10, rCoin.Decimals)), gasSpeed, Nothing, False, False, "reserveWithdrawal" & T.id.ToString).ConfigureAwait(False)
                                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
-                                    Await PendingTransactionHandler.RefundBB(T, amountBB, bbCoin, FiatCode).ConfigureAwait(False)
+                                    Await PendingTransactionHandler.RefundBB(themeURL, T, amountBB, bbCoin, FiatCode).ConfigureAwait(False)
                                     If te?.LastError IsNot Nothing Then
                                         pList.Clear()
                                         pList.Add(New SqlParameter("@id", T.id))
@@ -521,7 +524,7 @@ Public Class BBTransactionProcessor
                         ElseIf Status = eTransactionStatus.Cancelled Then
                             Dim lastErr = "Reserve transaction was failed"
                             Try
-                                Await PendingTransactionHandler.RefundBB(T, amountBB, bbCoin, FiatCode).ConfigureAwait(False)
+                                Await PendingTransactionHandler.RefundBB(themeURL, T, amountBB, bbCoin, FiatCode).ConfigureAwait(False)
                             Catch ex As Exception
                                 If ex.ToString.IndexOf("Transaction stuck id") < 0 Then
                                     lastErr += ": " & ex.Message
@@ -566,7 +569,7 @@ Public Class BBTransactionProcessor
         If Not String.IsNullOrEmpty(T.txIDBB) Then
             Dim Status As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(bbCoin, T.txIDBB), Nothing, bbCoin, 0).ConfigureAwait(False)
             If Status = eTransactionStatus.Complete Then
-                Await PendingTransactionHandler.RefundBB(T, amountBB, bbCoin, FiatCode).ConfigureAwait(False)
+                Await PendingTransactionHandler.RefundBB(themeURL, T, amountBB, bbCoin, FiatCode).ConfigureAwait(False)
             ElseIf Status = eTransactionStatus.Processing Then
                 'TODO wait completion and then refund
             Else

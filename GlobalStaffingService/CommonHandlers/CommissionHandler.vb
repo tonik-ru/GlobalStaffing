@@ -46,7 +46,7 @@ Public Class CommissionHandler
 
                     Dim coin = CoinList.FindCoin(Account.CoinCode, Account.Network)
 
-                    Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, 0, EthReplenishment, Account.Address, "USD", New Numerics.BigInteger(0 * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), coin, "", True).ConfigureAwait(False)
+                    Await ReplenishmentHandler.ReplenishGasIfNeeded(R("themeURL").ToString, Nothing, 0, 0, 0, EthReplenishment, Account.Address, "USD", New Numerics.BigInteger(0 * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), coin, "", True).ConfigureAwait(False)
 
                     Dim pList As New List(Of SqlParameter)
                     pList.Add(New SqlParameter("@id", -1))
@@ -61,7 +61,7 @@ Public Class CommissionHandler
                     pList.Add(New SqlParameter("@type", eTransactionType.Vendor))
                     pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
                     pList.Add(New SqlParameter("@confirmDate", Now))
-                    pList.Add(New SqlParameter("@destinationProfileID", DS.Tables(1).Rows(0).Item("id")))
+                    pList.Add(New SqlParameter("@destinationProfileID", R("masterProfileID")))
                     pList.Add(New SqlParameter("@createBy", DBNull.Value))
                     pList.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Normal))
                     If _MasterAccount.IsBB Then

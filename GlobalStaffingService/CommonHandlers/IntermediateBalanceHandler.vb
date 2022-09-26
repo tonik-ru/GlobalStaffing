@@ -10,7 +10,7 @@ Public Class IntermediateBalanceHandler
 
     Private Shared sync As New SemaphoreSlim(1, 1)
     Public Shared ReservePools As List(Of GlobalStaffing.ReservePool) = Nothing
-    Private Shared _InterEthReplenishment As EthReplenishment
+    'Private Shared _InterEthReplenishment As EthReplenishment
 
 
     Protected Overrides Async Function RunAsync() As Task
@@ -99,7 +99,7 @@ Public Class IntermediateBalanceHandler
         'Dim PP = ReservePools.FirstOrDefault(Function(X) X.ID = 1)
         'Dim W As ReserveWallet = PP.Wallets.Where(Function(x) x.coinCode = Coin.CoinCode).OrderByDescending(Function(x) x.WalletBalance).FirstOrDefault()
         'If W IsNot Nothing Then
-        Dim repl = ReplenishmentHandler.GetReplenishment(Coin, eReplenishmentType.Intermediate)
+        Dim repl = ReplenishmentHandler.GetReplenishment(P.themeURL, Coin, eReplenishmentType.Intermediate)
         If repl Is Nothing Then
             Throw New ApplicationException($"{IntermediateReplenishment.ReplenishmentType} is not available for {Coin}")
         End If
@@ -110,7 +110,7 @@ Public Class IntermediateBalanceHandler
         ElseIf Coin.CoinCode.ToLower = "btc" Then
             transferCoins -= Bitcoin.RecommendedFeeRate("fast") * GasMgr.GasMultipier(Coin.CoinCode)
         Else
-            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, 0, IntermediateReplenishment, P.entryWallet, "USD", New Numerics.BigInteger(0 * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), Coin, "", True).ConfigureAwait(False)
+            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(P.themeURL, Nothing, 0, 0, 0, IntermediateReplenishment, P.entryWallet, "USD", New Numerics.BigInteger(0 * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), Coin, "", True).ConfigureAwait(False)
             If String.IsNullOrEmpty(id) Then
                 Return
             End If

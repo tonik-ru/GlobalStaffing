@@ -816,82 +816,82 @@ Public Class ReserveHandler
     End Function
 
     Private Async Function ReplenishReserve(AmountFiat As Decimal, ProfileID As Integer, ToAddress As String, ToCoinCode As String) As Task(Of Boolean)
-        Dim Account As Account = Await MasterAccount.ConfigureAwait(False)
+        'Dim Account As Account = Await MasterAccount.ConfigureAwait(False)
 
-        Dim DT = (Await SessionBasket.ProfilesForCustomerAsync(_MasterCustomer.ID).ConfigureAwait(False)).Tables(0)
-        Dim rows As DataRow() = DT.Select("id=" & ProfileID)
-        Dim Profile = New DestinationProfile(rows(0))
+        'Dim DT = (Await SessionBasket.ProfilesForCustomerAsync(_MasterCustomer.ID).ConfigureAwait(False)).Tables(0)
+        'Dim rows As DataRow() = DT.Select("id=" & ProfileID)
+        'Dim Profile = New DestinationProfile(rows(0))
 
-        Dim coin As CryptoCoin = Coins.FindCoin(Account.CoinCode, Account.Network)
-        Dim bal As Decimal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(Account.Address, coin).ConfigureAwait(False))
-        bal = bal / CDec(Math.Pow(10, coin.Decimals))
+        'Dim coin As CryptoCoin = Coins.FindCoin(Account.CoinCode, Account.Network)
+        'Dim bal As Decimal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(Account.Address, coin).ConfigureAwait(False))
+        'bal = bal / CDec(Math.Pow(10, coin.Decimals))
 
-        If AmountFiat > bal Then
-            Return False
-        End If
-        Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, 0, EthReplenishment, Account.Address, "USD", New Numerics.BigInteger(0 * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), coin, "", True).ConfigureAwait(False)
+        'If AmountFiat > bal Then
+        '    Return False
+        'End If
+        'Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, 0, EthReplenishment, Account.Address, "USD", New Numerics.BigInteger(0 * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), coin, "", True).ConfigureAwait(False)
 
-        Dim pList As New List(Of SqlParameter)
-        pList.Add(New SqlParameter("@id", -1))
-        pList.Add(New SqlParameter("@customerID", _MasterCustomer.ID))
-        pList.Add(New SqlParameter("@fromWallet", _MasterAccount.Address))
-        pList.Add(New SqlParameter("@toWallet", ToAddress))
-        pList.Add(New SqlParameter("@fromCoinCode", coin.CoinCode))
-        pList.Add(New SqlParameter("@toCoinCode", ToCoinCode))
-        pList.Add(New SqlParameter("@fromAmount", AmountFiat))
-        pList.Add(New SqlParameter("@fromAmountFixed", 1))
-        pList.Add(New SqlParameter("@toAmount", 0))
-        pList.Add(New SqlParameter("@type", eTransactionType.Vendor))
-        pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
-        pList.Add(New SqlParameter("@confirmDate", Now))
-        pList.Add(New SqlParameter("@destinationProfileID", Profile.ID))
-        pList.Add(New SqlParameter("@createBy", DBNull.Value))
-        pList.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Fast))
+        'Dim pList As New List(Of SqlParameter)
+        'pList.Add(New SqlParameter("@id", -1))
+        'pList.Add(New SqlParameter("@customerID", _MasterCustomer.ID))
+        'pList.Add(New SqlParameter("@fromWallet", _MasterAccount.Address))
+        'pList.Add(New SqlParameter("@toWallet", ToAddress))
+        'pList.Add(New SqlParameter("@fromCoinCode", coin.CoinCode))
+        'pList.Add(New SqlParameter("@toCoinCode", ToCoinCode))
+        'pList.Add(New SqlParameter("@fromAmount", AmountFiat))
+        'pList.Add(New SqlParameter("@fromAmountFixed", 1))
+        'pList.Add(New SqlParameter("@toAmount", 0))
+        'pList.Add(New SqlParameter("@type", eTransactionType.Vendor))
+        'pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
+        'pList.Add(New SqlParameter("@confirmDate", Now))
+        'pList.Add(New SqlParameter("@destinationProfileID", Profile.ID))
+        'pList.Add(New SqlParameter("@createBy", DBNull.Value))
+        'pList.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Fast))
 
-        DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
-        Dim tID = CInt(DT.Rows(0)("id"))
+        'DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+        'Dim tID = CInt(DT.Rows(0)("id"))
 
-        Dim PublicInvoice = New Invoice With {.items = New List(Of InvoiceItem)}
-        Dim PrivateInvoice = New Invoice With {.items = New List(Of InvoiceItem)}
-        Dim SalesInvoice = New Invoice With {.items = New List(Of InvoiceItem)}
+        'Dim PublicInvoice = New Invoice With {.items = New List(Of InvoiceItem)}
+        'Dim PrivateInvoice = New Invoice With {.items = New List(Of InvoiceItem)}
+        'Dim SalesInvoice = New Invoice With {.items = New List(Of InvoiceItem)}
 
-        PrivateInvoice.addressID = Profile.addressID
-        PrivateInvoice.exchangeFee = 0
-        PrivateInvoice.networkFee = 0
-        Dim newItem As New InvoiceItem
-        newItem.Item = Profile.Name
-        newItem.Price = AmountFiat
-        newItem.Qty = 1
-        newItem.Description = ""
-        PrivateInvoice.items.Add(newItem)
-
-
-        PublicInvoice.addressID = Profile.publicAddressID
-        PublicInvoice.exchangeFee = 0
-        PublicInvoice.networkFee = 0
-        newItem = New InvoiceItem
-        newItem.Item = Profile.Name
-        newItem.Price = AmountFiat
-        newItem.Qty = 1
-        newItem.Description = ""
-        PublicInvoice.items.Add(newItem)
+        'PrivateInvoice.addressID = Profile.addressID
+        'PrivateInvoice.exchangeFee = 0
+        'PrivateInvoice.networkFee = 0
+        'Dim newItem As New InvoiceItem
+        'newItem.Item = Profile.Name
+        'newItem.Price = AmountFiat
+        'newItem.Qty = 1
+        'newItem.Description = ""
+        'PrivateInvoice.items.Add(newItem)
 
 
-        SalesInvoice.addressID = Profile.publicAddressID
-        SalesInvoice.exchangeFee = 0
-        SalesInvoice.networkFee = 0
-        newItem = New InvoiceItem
-        newItem.Item = Profile.Name
-        newItem.Price = AmountFiat
-        newItem.Qty = 1
-        newItem.Description = ""
-        SalesInvoice.items.Add(newItem)
+        'PublicInvoice.addressID = Profile.publicAddressID
+        'PublicInvoice.exchangeFee = 0
+        'PublicInvoice.networkFee = 0
+        'newItem = New InvoiceItem
+        'newItem.Item = Profile.Name
+        'newItem.Price = AmountFiat
+        'newItem.Qty = 1
+        'newItem.Description = ""
+        'PublicInvoice.items.Add(newItem)
 
-        Await PrivateInvoice.SaveAsync(CN, _MasterCustomer.ID, 1, tID).ConfigureAwait(False)
-        If _MasterCustomer.HasPublicInvoice Then
-            Await PublicInvoice.SaveAsync(CN, _MasterCustomer.ID, 2, tID).ConfigureAwait(False)
-            Await SalesInvoice.SaveAsync(CN, _MasterCustomer.ID, 3, tID).ConfigureAwait(False)
-        End If
+
+        'SalesInvoice.addressID = Profile.publicAddressID
+        'SalesInvoice.exchangeFee = 0
+        'SalesInvoice.networkFee = 0
+        'newItem = New InvoiceItem
+        'newItem.Item = Profile.Name
+        'newItem.Price = AmountFiat
+        'newItem.Qty = 1
+        'newItem.Description = ""
+        'SalesInvoice.items.Add(newItem)
+
+        'Await PrivateInvoice.SaveAsync(CN, _MasterCustomer.ID, 1, tID).ConfigureAwait(False)
+        'If _MasterCustomer.HasPublicInvoice Then
+        '    Await PublicInvoice.SaveAsync(CN, _MasterCustomer.ID, 2, tID).ConfigureAwait(False)
+        '    Await SalesInvoice.SaveAsync(CN, _MasterCustomer.ID, 3, tID).ConfigureAwait(False)
+        'End If
 
         Return True
     End Function
