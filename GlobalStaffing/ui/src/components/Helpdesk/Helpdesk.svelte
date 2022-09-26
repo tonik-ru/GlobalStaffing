@@ -96,7 +96,7 @@
 	<PageTitle type={'all'} title={$HelpdeskInterface.states.newTicket ? 'New Ticket' : 'Help desk'}>
 		<svelte:fragment slot="button">
 			{#if !$HelpdeskInterface.states.newTicket}
-				<Button text="Open New Tickets" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={() => core.switchNewTicket()} />
+				<Button text="Open New Ticket" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={() => core.switchNewTicket()} />
 			{/if}
 		</svelte:fragment>
 	</PageTitle>
