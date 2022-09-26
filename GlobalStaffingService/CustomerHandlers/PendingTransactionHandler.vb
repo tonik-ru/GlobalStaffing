@@ -1356,6 +1356,12 @@ Public Class PendingTransactionHandler
                                     End If
                                 Catch ex As ReserveNotReadyException
                                     Return False
+                                Catch ex As Exception
+                                    If ex.Message.IndexOf("Not enough available funds") >= 0 OrElse ex.Message.IndexOf("Insufficient balance") Then
+                                        Return False
+                                    Else
+                                        Throw New Exception("BBProcessor error", ex)
+                                    End If
                                 End Try
                             Else
 
