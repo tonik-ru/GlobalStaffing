@@ -404,7 +404,7 @@
 		<!-- in:fade={{ duration: 100 }} -->
 		<div
 			bind:this={modalBox}
-			class="OBoxWrapper p15 d-flex justify-content-center {className != '' ? ' ' + className : ''}"
+			class="OBoxWrapper p15 d-flex justify-content-center {className != '' ? ' ' + className : ''} overflow-x-h"
 			class:widget
 			class:align-items-center={$device.desktop && centerAlign && fullSize}
 			class:align-items-start={!centerAlign || (!$device.desktop && fullSize)}

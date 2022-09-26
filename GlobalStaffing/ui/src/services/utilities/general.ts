@@ -212,10 +212,13 @@ export const hover = (node) => {
 		};
 	} else {
 		const nodeCLick = (event) => {
-			if (!node.classList.contains('active')) {
-				node.dispatchEvent(new CustomEvent('in'));
-				node.classList.add('active');
-			}
+			node.dispatchEvent(new CustomEvent('in'));
+			// if (!node.classList.contains('active')) {
+			// 	node.classList.add('active');
+			// } else {
+			// 	node.dispatchEvent(new CustomEvent('out'));
+			// 	node.classList.remove('active');
+			// }
 		};
 		node.addEventListener('click', nodeCLick);
 

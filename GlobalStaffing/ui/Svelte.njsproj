@@ -405,6 +405,7 @@
     <Content Include="src\components\Header\Announcements.svelte" />
     <Content Include="src\components\Header\ApprovalsModal.svelte" />
     <Content Include="src\components\IconsViewer.svelte" />
+    <Content Include="src\components\loaders\LineLoader.svelte" />
     <Content Include="src\components\loaders\SpinLoader.svelte" />
     <Content Include="src\components\MobileMaintenance.svelte" />
     <Content Include="src\components\modals\BSHandler.svelte" />

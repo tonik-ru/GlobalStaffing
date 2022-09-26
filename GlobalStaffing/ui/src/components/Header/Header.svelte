@@ -250,7 +250,7 @@
 			</header>
 		{:else}
 			<div class="hdr_ham_title w100 d-flex align-items-center justify-content-center p-r">
-				<div class="p-a l-l">
+				<div class="p-a l-l hdr_ham_tb d-flex align-items-center justify-content-center">
 					<Hamburger className="flex-shrink-0 align-self-center z5" bind:hamburgerActive bind:passFunction />
 				</div>
 				<div class="pageName t-6 fs110 d-flex align-items-center justify-content-center">{pageTitle}</div>
@@ -374,6 +374,13 @@
 	@media (max-width: 767px) {
 		#bbHeader {
 			min-height: 4rem;
+		}
+		.hdr_ham_title {
+			height: 4rem;
+		}
+		.hdr_ham_tb {
+			width: 4rem;
+			height: 4rem;
 		}
 		#bbHeader.bbH_dash {
 			background: var(--bg-primary);
