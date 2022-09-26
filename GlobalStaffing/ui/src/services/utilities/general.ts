@@ -416,7 +416,7 @@ const mutationObserver = new MutationObserver((mutations) =>
 
 export const runInViewObserver = () => {
 	// any <div> we set with data-intersect, it will be bind to intersection observer method.
-	[...document.querySelectorAll('[data-intersect]')].forEach((node) => {
+	[...document.querySelectorAll('[data-intersect]')].forEach((node: HTMLElement) => {
 		intersectionObserver.observe(node);
 		node.dataset.intersectInitialized = 'true';
 	});
