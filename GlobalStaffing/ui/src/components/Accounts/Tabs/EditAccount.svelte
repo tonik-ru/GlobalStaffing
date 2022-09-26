@@ -22,27 +22,28 @@
 	onMount(async () => {
 		if (editType == 'apps') {
 			proxyList = await core.getProxies();
-		} else if (editType == 'addresses') {
-			let ac = await core.getAccounts();
-			accounts_ = ac.filter((x) => {
-				return x.isDepositAllowed;
-			});
-		} else if (editType == 'wallet') {
-			if (data.type == 1 || data.type == 2 || data.type == 3) {
-				await core.getWallets();
-			}
-			if (data.type == 6) {
-				await core.getCards();
-			}
-		} else if (editType == 'cards') {
-			if (isDashboard) {
-				let d = await core.getCards();
-				console.log(d, data);
-				data = d.filter((e) => {
-					return e.id == data.appID;
-				})[0];
-			}
 		}
+		// else if (editType == 'addresses') {
+		// 	let ac = await core.getAccounts();
+		// 	accounts_ = ac.filter((x) => {
+		// 		return x.isDepositAllowed;
+		// 	});
+		// } else if (editType == 'wallet') {
+		// 	if (data.type == 1 || data.type == 2 || data.type == 3) {
+		// 		await core.getWallets();
+		// 	}
+		// 	if (data.type == 6) {
+		// 		await core.getCards();
+		// 	}
+		// } else if (editType == 'cards') {
+		// 	if (isDashboard) {
+		// 		let d = await core.getCards();
+		// 		console.log(d, data);
+		// 		data = d.filter((e) => {
+		// 			return e.id == data.appID;
+		// 		})[0];
+		// 	}
+		// }
 		mounted = true;
 		console.log(data);
 	});
@@ -78,7 +79,7 @@
 			<div>
 				<div class="fg mb-3 row">
 					{#if data.type == 1 || data.type == 2 || data.type == 3}
-						<Dropdown label="Wallet" disabled readonly items={$AccountsInterface.objects.wallets} itemsConstructor="text:name,value:id" bind:selectedValue={data.appID} />
+						<Dropdown label="Wallet" disabled readonly items={$AccountsInterface.objects.apps_all} itemsConstructor="text:name,value:id" bind:selectedValue={data.appID} />
 					{/if}
 					{#if data.type == 6}
 						<Dropdown label="Debit Card" items={$AccountsInterface.objects.cards} itemsConstructor="text:name,value:id" bind:selectedValue={data.appID} />
@@ -149,7 +150,7 @@
 					<div class="col-12">
 						<ToggleButton
 							disabled
-							bind:selectedValue={data.exchangeID}
+							bind:selectedValue={data.app[0].exchangeID}
 							className="mt-3"
 							on:select={() => {
 								core.handleType(true);
@@ -161,11 +162,11 @@
 				<div class="fg mb-3 row">
 					<div class="col-12 d-flex">
 						<div class="flex-1">
-							<Dropdown label="Proxy" forceDefault={[{ name: 'Default', id: 0 }]} items={proxyList} itemsConstructor="text:name,value:id" bind:selectedValue={data.proxyID} />
+							<Dropdown label="Proxy" forceDefault={[{ name: 'Default', id: 0 }]} items={proxyList} itemsConstructor="text:name,value:id" bind:selectedValue={data.app[0].proxyID} />
 						</div>
 						<div class="px-1 mt-4">
 							<Button
-								disabled={data.proxyID == 0 ? true : false}
+								disabled={data.app[0].proxyID == 0 ? true : false}
 								icon={$AccountsInterface.states.proxyState == 'default'
 									? 'exchange'
 									: $AccountsInterface.states.proxyState == 'load'
@@ -176,7 +177,7 @@
 								text="Test"
 								size="lg"
 								iconSize="s"
-								onClick={() => core.checkProxy(data.proxyID)}
+								onClick={() => core.checkProxy(data.app[0].proxyID)}
 								kind="default" />
 						</div>
 					</div>
@@ -185,11 +186,11 @@
 				<div class="fg mb-3 row">
 					<div class="col-12 d-flex">
 						<div class="flex-1">
-							<Input bind:value={data.apiKey} label="API Key" />
+							<Input bind:value={data.app[0].apiKey} label="API Key" />
 						</div>
 						<div class="px-1 mt-4">
 							<Button
-								disabled={data.apiKey == '' ? true : false}
+								disabled={data.app[0].apiKey == '' ? true : false}
 								icon={$AccountsInterface.states.appState == 'default'
 									? 'exchange'
 									: $AccountsInterface.states.appState == 'load'
@@ -200,7 +201,7 @@
 								text="Test"
 								size="lg"
 								iconSize="s"
-								onClick={() => core.checkApp(data)}
+								onClick={() => core.checkApp(data.app[0])}
 								kind="default" />
 						</div>
 					</div>
@@ -232,7 +233,7 @@
 			<div>
 				<div class="fg mb-3 row">
 					<div class="col-12">
-						<Input bind:value={data.bankName} label="Card" disabled />
+						<Input bind:value={data.app[0].bankName} label="Card" disabled />
 					</div>
 				</div>
 				<div class="fg mb-3 row">
@@ -246,17 +247,17 @@
 						<Label
 							text="Auto Replenish"
 							tip={`This feature will ensure that your debit card always funded.  System will fund the card with amount of your choice once card's balance falls below choosen threshold. Prinmary Account will be used to fund your card and must have enough funds to settle transaction.  Fees may apply.`} />
-						<ToggleSwitch bind:checked={data.autoReplenish} />
+						<ToggleSwitch bind:checked={data.app[0].autoReplenish} />
 					</div>
 				</div>
 				<div class="fg mb-3 row">
 					<div class="col-12">
-						<Input format="currency" bind:value={data.autoReplinishMinTrigger} disabled={!data.autoReplenish} label="Minimal Balance" />
+						<Input format="currency" bind:value={data.app[0].autoReplinishMinTrigger} disabled={!data.app[0].autoReplenish} label="Minimal Balance" />
 					</div>
 				</div>
 				<div class="fg mb-3 row">
 					<div class="col-12">
-						<Input format="currency" bind:value={data.autoReplinishAmount} disabled={!data.autoReplenish} label="Replenish Amount" />
+						<Input format="currency" bind:value={data.app[0].autoReplinishAmount} disabled={!data.app[0].autoReplenish} label="Replenish Amount" />
 					</div>
 				</div>
 			</div>

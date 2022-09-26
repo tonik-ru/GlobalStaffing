@@ -13,7 +13,7 @@ import fullPageLoader from '../loaders/FullpageLoader';
 import { HelpdeskInterface } from '../Helpdesk/services';
 import { TransactionsInterface } from '../Transactions/services';
 import { FormatString } from '../../services/utilities/format';
-
+import { Accounts as AccountSettings } from '../Accounts/services';
 let data = new Data();
 const storage = new Storage();
 const updateStore = new UpdateStore();
@@ -374,11 +374,16 @@ export class Accounts {
 		return visible;
 	};
 
-	deleteApp = async (account, confirmed = false) => {
+	deleteApp = async (account, settings = false, confirmed = false) => {
 		if (confirmed) {
 			let delRes = await fetch.POSTJSON('saveAccount', { data: { id: account.id, status: 4 } });
 			if (delRes.ok) {
-				await getAccounts(true, true);
+				if (!settings) {
+					await getAccounts(true, true);
+				} else {
+					let ac = new AccountSettings();
+					await ac.initPage();
+				}
 			}
 		} else {
 			modal.modalType = 'Warning';
@@ -387,7 +392,7 @@ export class Accounts {
 			modal.modalHTML = `Please confirm that you would like to delete wallet<br> <b><span class='text-muted'>Name:</span> ${
 				account.displayNameShort
 			}</b><br><b><span class='text-muted'>Balance:</span> ${FormatString.Currency(account.balanceFiat)}</b>`;
-			modal.modalOnSubmit = () => this.deleteApp(account, true);
+			modal.modalOnSubmit = () => this.deleteApp(account, settings, true);
 			modal.modalCloseOnSubmit = true;
 			modal.modalProps = { width: 550, actionText: 'Confirm Deletion' };
 			modal.create();

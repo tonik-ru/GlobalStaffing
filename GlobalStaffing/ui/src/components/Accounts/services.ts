@@ -5,6 +5,7 @@ import { UpdateStore, MultiUpdateStore, accounts, accountsIncludingSub, accountI
 import { loadScript } from '../../services/utilities/general';
 import { getAccounts } from '../Dashboard/services';
 import { LOCATION_API } from '../../services/utilities/urls';
+import { ModalCreate } from '../modals/modalHandler';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -20,7 +21,11 @@ const AccountsMethods = {
 			{ text: 'Wyre', value: 3 },
 			{ text: 'Bitpay Card', value: 99, disabled: true },
 		],
-		//allowCreate : false
+		//allowCreate : false,
+		w_count: 0,
+		a_count: 0,
+		c_count: 0,
+		b_count: 0,
 	},
 	account: {
 		type: 1,
@@ -77,11 +82,15 @@ const AccountsMethods = {
 		accounts: [],
 		wallets: [],
 		apps: [],
+		apps_all: [],
 		cards: [],
 		banks: [],
 		authentication_atempt: 0,
 		authentication: {},
 		wallet_id: 0,
+
+		editItem: {},
+		editType: undefined,
 	},
 	states: {
 		isLoad: false,
@@ -94,9 +103,19 @@ const AccountsMethods = {
 		cardAdd: false,
 		proxyState: 'default',
 		appState: 'default',
+		showEdit: false,
+		showWallets: true,
+		showApps: true,
+		showBanks: true,
+		showCards: true,
+		showEmpty: false,
 	},
 };
+
+export let VisibleAccountsCount = writable(0);
+
 export const AccountsInterface = writable(clone(AccountsMethods));
+const modal = new ModalCreate();
 
 let handleAPIInput_tmr;
 export class Accounts {
@@ -293,28 +312,6 @@ export class Accounts {
 		updateStore.update();
 	};
 
-	// availableNetwork = async () => {
-	//     const _AccountsInterface = get(AccountsInterface);
-	//     const response = await fetch.POSTJSON('availableNetworks', { coinCode: _AccountsInterface.objects.monitorWallet.coinCode });
-	//     if (response.ok) {
-	//         const res = await response.json();
-	//         res.sort((a, b) => b.isDefault - a.isDefault);
-	//         let defaultNetwork = undefined;
-	//         for (let network of res) {
-	//             if (network.isDefault) {
-	//                 defaultNetwork = network.network;
-	//                 break;
-	//             }
-	//         }
-	//         _AccountsInterface.objects.monitorWallet.availableNetworks = res;
-	//         _AccountsInterface.objects.monitorWallet.network = defaultNetwork;
-	//         updateStore.store = AccountsInterface;
-	//         updateStore.value = _AccountsInterface;
-	//         updateStore.update();
-	//         return defaultNetwork;
-	//     }
-	// };
-
 	getWallet = async (key?) => {
 		let passObj = {};
 		if (key) passObj = { key: key };
@@ -326,23 +323,24 @@ export class Accounts {
 		console.log(res);
 		return res;
 	};
-	getAccounts = async (saveTostore = true) => {
-		const response = await fetch.POSTJSON('getAccounts', { all: true });
-		let res = undefined;
-		if (response.ok) {
-			res = await response.json();
-			if (saveTostore) {
-				multiUpdateStore.store = AccountsInterface;
-				multiUpdateStore.set = [
-					{ object: 'objects', key: 'accounts', value: res },
-					{ object: 'states', key: 'isLoad', value: true },
-				];
-				multiUpdateStore.update();
-			}
-		}
-		console.log(res);
-		return res;
-	};
+	// getAccounts = async (saveTostore = true) => {
+	// 	// const response = await fetch.POSTJSON('getAccounts', { all: true });
+	// 	const response = await fetch.POSTJSON('getAccounts', { dashboard: true });
+	// 	let res = undefined;
+	// 	if (response.ok) {
+	// 		res = await response.json();
+	// 		if (saveTostore) {
+	// 			multiUpdateStore.store = AccountsInterface;
+	// 			multiUpdateStore.set = [
+	// 				{ object: 'objects', key: 'accounts', value: res },
+	// 				{ object: 'states', key: 'isLoad', value: true },
+	// 			];
+	// 			multiUpdateStore.update();
+	// 		}
+	// 	}
+	// 	console.log(res);
+	// 	return res;
+	// };
 
 	resetWizard = async (type?) => {
 		const _AccountsInterface = get(AccountsInterface);
@@ -473,70 +471,45 @@ export class Accounts {
 		window['linkHandler'].open();
 	};
 
-	getApps = async (saveToStore = true) => {
-		let response = await fetch.POSTJSON('getApps', {});
-		let res;
-		if (response.ok) {
-			res = await response.json();
+	// getApps = async (saveToStore = true) => {
+	// 	let response = await fetch.POSTJSON('getApps', {});
 
-			let accs = await this.getAccounts(false);
+	// 	let acc = await this.getAccounts(false);
+	// 	let apps;
 
-			for (let i = 0; i < res.length; i++) {
-				res[i].usage = accs.filter((e) => {
-					return e.appID == res[i].id;
-				});
-			}
-			if (saveToStore) {
-				multiUpdateStore.store = AccountsInterface;
-				multiUpdateStore.set = [
-					{ object: 'objects', key: 'apps', value: res },
-					{ object: 'states', key: 'isLoadApps', value: true },
-				];
-				multiUpdateStore.update();
-			}
-		}
-		return res;
-	};
+	// 	let res;
+	// 	if (response.ok) {
+	// 		res = await response.json();
 
-	getWallets = async (saveToStore = true) => {
-		let apps = await this.getApps(false);
-		// let _AccountsInterface = get(AccountsInterface);
-		let wallets;
-		if (apps.length > 0) {
-			wallets = apps.filter((e) => {
-				return e.exchangeID == 0 && e.plaidID == 0 && e.cardExternalID == '' && e.archiveDate == '0001-01-01T00:00:00';
-			});
+	// 		if (acc.length > 0) {
+	// 			apps = acc.filter((e) => {
+	// 				return e.type == 5;
+	// 			});
+	// 			apps = apps.sort((a, b) => {
+	// 				return b.favorite - a.favorite;
+	// 			});
 
-			if (saveToStore) {
-				multiUpdateStore.store = AccountsInterface;
-				multiUpdateStore.set = [
-					{ object: 'objects', key: 'wallets', value: wallets },
-					{ object: 'states', key: 'isLoadWallets', value: true },
-				];
-				multiUpdateStore.update();
-			}
-		}
-		return wallets;
-	};
-	getCards = async (saveToStore = true) => {
-		let apps = await this.getApps(false);
-		let cards;
-		if (apps.length > 0) {
-			cards = apps.filter((e) => {
-				return e.cardExternalID !== '';
-			});
-			if (saveToStore) {
-				multiUpdateStore.store = AccountsInterface;
-				multiUpdateStore.set = [
-					{ object: 'objects', key: 'cards', value: cards },
-					{ object: 'states', key: 'isLoadCards', value: true },
-				];
-				multiUpdateStore.update();
-			}
-		}
+	// 			for (let index = 0; index < apps.length; index++) {
+	// 				apps[index].apps = res.filter((e) => {
+	// 					return e.id == apps[index].appID;
+	// 				});
+	// 			}
 
-		return cards;
-	};
+	// 			console.log('APps', apps);
+
+	// 			if (saveToStore) {
+	// 				multiUpdateStore.store = AccountsInterface;
+	// 				multiUpdateStore.set = [
+	// 					{ object: 'objects', key: 'apps', value: apps },
+	// 					{ object: 'states', key: 'isLoadApps', value: true },
+	// 				];
+	// 				multiUpdateStore.update();
+	// 			}
+	// 		}
+	// 	}
+	// 	return apps;
+	// };
+
 	getBanks = async () => {
 		let response = await fetch.POSTJSON('getPlaids', { id: 0 });
 		let res;
@@ -546,6 +519,7 @@ export class Accounts {
 			multiUpdateStore.set = [
 				{ object: 'objects', key: 'banks', value: res },
 				{ object: 'states', key: 'isLoadBanks', value: true },
+				{ object: 'ui', key: 'b_count', value: res.length },
 			];
 			multiUpdateStore.update();
 		}
@@ -628,11 +602,11 @@ export class Accounts {
 	};
 
 	checkApp = async (e) => {
+		const _AccountsInterface = get(AccountsInterface);
+		_AccountsInterface.states.appState = 'load';
 		updateStore.store = AccountsInterface;
-		updateStore.object = 'states';
-		updateStore.key = 'appState';
-		updateStore.value = 'load';
-		updateStore.update();
+		updateStore.value = _AccountsInterface;
+		updateStore.update(); // instant update for loading icon
 
 		let postData = {
 			cboProxy: e.proxyID,
@@ -643,35 +617,19 @@ export class Accounts {
 		const response = await fetch.POSTJSONSILENT('checkAppAPI?id=app' + e.id, postData);
 		if (response.ok) {
 			let res = await response.text();
-			if (res == 'False') {
-				updateStore.store = AccountsInterface;
-				updateStore.object = 'states';
-				updateStore.key = 'appState';
-				updateStore.value = 'failed';
-				updateStore.update();
-			} else {
-				updateStore.store = AccountsInterface;
-				updateStore.object = 'states';
-				updateStore.key = 'appState';
-				updateStore.value = 'success';
-				updateStore.update();
-			}
+			_AccountsInterface.states.appState = res == 'False' ? 'failed' : 'success';
 		} else {
-			console.log('failed');
-			setTimeout(() => {
-				updateStore.store = AccountsInterface;
-				updateStore.object = 'states';
-				updateStore.key = 'appState';
-				updateStore.value = 'failed';
-				updateStore.update();
-			}, 2500);
+			_AccountsInterface.states.appState = 'failed';
 		}
 
+		updateStore.store = AccountsInterface;
+		updateStore.value = _AccountsInterface;
+		updateStore.update();
+
 		setTimeout(() => {
+			_AccountsInterface.states.appState = 'default';
 			updateStore.store = AccountsInterface;
-			updateStore.object = 'states';
-			updateStore.key = 'appState';
-			updateStore.value = 'default';
+			updateStore.value = _AccountsInterface;
 			updateStore.update();
 		}, 5500);
 	};
@@ -688,42 +646,251 @@ export class Accounts {
 		return false;
 	};
 
-	exportW = async (id) => {
-		updateStore.store = AccountsInterface;
-		updateStore.object = 'objects';
-		updateStore.key = 'wallet_id';
-		updateStore.value = id;
-		updateStore.update();
+	// exportW = async (id) => {
+	// 	updateStore.store = AccountsInterface;
+	// 	updateStore.object = 'objects';
+	// 	updateStore.key = 'wallet_id';
+	// 	updateStore.value = id;
+	// 	updateStore.update();
 
+	// 	const _AccountsInterface = get(AccountsInterface);
+	// 	let passData = {
+	// 		id: id,
+	// 		authentication: _AccountsInterface.objects.authentication,
+	// 	};
+
+	// 	console.log(passData);
+	// 	let response = await fetch.POSTJSON('WalletExport', passData);
+	// 	let res;
+	// 	let success = false;
+	// 	if (response.ok) {
+	// 		res = await response.json();
+	// 		if (res && res.authentication && res.authentication.success) {
+	// 			success = true;
+	// 			return true;
+	// 		} else {
+	// 			success = false;
+
+	// 			multiUpdateStore.store = AccountsInterface;
+	// 			multiUpdateStore.set = [
+	// 				{ object: 'states', key: 'authOpen', value: true },
+	// 				{ object: 'objects', key: 'authentication', value: res.authentication },
+	// 				{ object: 'objects', key: 'authentication_atempt', value: 0 },
+	// 			];
+	// 			multiUpdateStore.update();
+	// 		}
+	// 	}
+	// 	return false;
+	// 	// https://www.globaltest.com/api/Site/accountsExport
+	// };
+
+	initPage = async () => {
+		// await this.getAccounts();
+		// await this.getApps();
+		// await this.getWallets();
+		// await this.getBanks();
+		// await this.getCards();
 		const _AccountsInterface = get(AccountsInterface);
-		let passData = {
-			id: id,
-			authentication: _AccountsInterface.objects.authentication,
-		};
-
-		console.log(passData);
-		let response = await fetch.POSTJSON('WalletExport', passData);
-		let res;
-		let success = false;
+		const response = await fetch.POSTJSON('getAccounts', { dashboard: true });
+		let res = undefined;
 		if (response.ok) {
 			res = await response.json();
-			if (res && res.authentication && res.authentication.success) {
-				success = true;
-				return true;
-			} else {
-				success = false;
+			res = res.sort((a, b) => {
+				return b.favorite - a.favorite;
+			});
 
-				multiUpdateStore.store = AccountsInterface;
-				multiUpdateStore.set = [
-					{ object: 'states', key: 'authOpen', value: true },
-					{ object: 'objects', key: 'authentication', value: res.authentication },
-					{ object: 'objects', key: 'authentication_atempt', value: 0 },
-				];
-				multiUpdateStore.update();
+			// Filtering Wallets from Accounts
+			let wallets;
+			wallets = res.filter((e) => {
+				return (e.type == 1 || e.type == 2) && !e.nftStore;
+			});
+			for (let index = 0; index < wallets.length; index++) {
+				wallets[index].showSubAccounts = true;
+			}
+
+			let apps;
+			let cards;
+			let responseApps = await fetch.POSTJSON('getApps', {});
+			let resApps;
+			if (responseApps.ok) {
+				// Filtering apps
+				resApps = await responseApps.json();
+				apps = res.filter((e) => {
+					return e.type == 5;
+				});
+				for (let index = 0; index < apps.length; index++) {
+					apps[index].app = resApps.filter((e) => {
+						return e.id == apps[index].appID;
+					});
+				}
+
+				// Filtering Cards
+				cards = res.filter((e) => {
+					return e.type == 6;
+				});
+
+				for (let index = 0; index < cards.length; index++) {
+					cards[index].app = resApps.filter((e) => {
+						return e.id == cards[index].appID;
+					});
+				}
+			}
+
+			await this.getBanks();
+
+			multiUpdateStore.store = AccountsInterface;
+			multiUpdateStore.set = [
+				{ object: 'objects', key: 'wallets', value: wallets },
+				{ object: 'objects', key: 'apps', value: apps },
+				{ object: 'objects', key: 'apps_all', value: resApps },
+				{ object: 'objects', key: 'cards', value: cards },
+				{ object: 'objects', key: 'accounts', value: res },
+				{ object: 'states', key: 'isLoad', value: true },
+				{ object: 'states', key: 'showEmpty', value: _AccountsInterface.objects.banks.length == 0 && wallets.length == 0 && apps.length == 0 && cards.length == 0 ? true : false },
+				{ object: 'ui', key: 'w_count', value: wallets.length },
+				{ object: 'ui', key: 'a_count', value: apps.length },
+				{ object: 'ui', key: 'c_count', value: cards.length },
+			];
+			multiUpdateStore.update();
+		}
+	};
+
+	unpin = async (e) => {
+		e.favorite = !e.favorite;
+		e.status = 3;
+		await this.saveAccount(e);
+		await this.initPage();
+	};
+
+	edit = async (item, type) => {
+		multiUpdateStore.store = AccountsInterface;
+		multiUpdateStore.set = [
+			{ object: 'objects', key: 'editType', value: type },
+			{ object: 'objects', key: 'editItem', value: item },
+			{ object: 'states', key: 'showEdit', value: true },
+		];
+		multiUpdateStore.update();
+	};
+
+	updateAccount = async () => {
+		const _AccountsInterface = get(AccountsInterface);
+		if (_AccountsInterface.objects.editType == 'wallet') {
+			_AccountsInterface.objects.editItem['status'] = 3;
+			let result = await this.saveAccount(_AccountsInterface.objects.editItem);
+			if (result) {
+				modal.modalType = 'Success';
+				modal.modalOpen = true;
+				modal.modalTitle = 'Account Updated Successfully';
+				modal.modalOnClose = async () => {
+					await this.close();
+					await this.initPage();
+					this.closeModal();
+				};
+				modal.create();
 			}
 		}
-		return false;
-		// https://www.globaltest.com/api/Site/accountsExport
+	};
+
+	closeModal = async () => {
+		multiUpdateStore.store = AccountsInterface;
+		multiUpdateStore.set = [
+			{ object: 'states.showEdit', value: false },
+			{ object: 'objects.editType', value: undefined },
+			{ object: 'objects.editItem', value: {} },
+		];
+		multiUpdateStore.update();
+	};
+
+	afterSearch = () => {
+		const _AccountsInterface = get(AccountsInterface);
+
+		if (_AccountsInterface.objects.wallets.length > 0) {
+			_AccountsInterface.ui.w_count = document.querySelectorAll('.wallets .account_wrp:not(.dn-i)').length;
+			if (_AccountsInterface.ui.w_count == 0) {
+				document.querySelector('.wallets_title').classList.add('dn-i');
+				document.querySelector('.wallets').classList.add('dn-i');
+			} else {
+				document.querySelector('.wallets_title').classList.remove('dn-i');
+				document.querySelector('.wallets').classList.remove('dn-i');
+				_AccountsInterface.states.showWallets = true;
+			}
+		}
+
+		if (_AccountsInterface.objects.apps.length > 0) {
+			_AccountsInterface.ui.a_count = document.querySelectorAll('.apps .account_wrp:not(.dn-i)').length;
+			if (_AccountsInterface.ui.a_count == 0) {
+				document.querySelector('.apps_title').classList.add('dn-i');
+				document.querySelector('.apps').classList.add('dn-i');
+			} else {
+				document.querySelector('.apps_title').classList.remove('dn-i');
+				document.querySelector('.apps').classList.remove('dn-i');
+				_AccountsInterface.states.showApps = true;
+			}
+		}
+		if (_AccountsInterface.objects.cards.length > 0) {
+			_AccountsInterface.ui.c_count = document.querySelectorAll('.cards .account_wrp:not(.dn-i)').length;
+			if (_AccountsInterface.ui.c_count == 0) {
+				document.querySelector('.cards_title').classList.add('dn-i');
+				document.querySelector('.cards').classList.add('dn-i');
+			} else {
+				document.querySelector('.cards_title').classList.remove('dn-i');
+				document.querySelector('.cards').classList.remove('dn-i');
+				_AccountsInterface.states.showCards = true;
+			}
+		}
+		if (_AccountsInterface.objects.banks.length > 0) {
+			_AccountsInterface.ui.b_count = document.querySelectorAll('.banks .account_wrp:not(.dn-i)').length;
+			if (_AccountsInterface.ui.b_count == 0) {
+				document.querySelector('.banks_title').classList.add('dn-i');
+				document.querySelector('.banks').classList.add('dn-i');
+			} else {
+				document.querySelector('.banks_title').classList.remove('dn-i');
+				document.querySelector('.banks').classList.remove('dn-i');
+				_AccountsInterface.states.showBanks = true;
+			}
+		}
+
+		if (!_AccountsInterface.ui.w_count && !_AccountsInterface.ui.a_count && !_AccountsInterface.ui.c_count && !_AccountsInterface.ui.b_count) {
+			_AccountsInterface.states.showEmpty = true;
+		} else {
+			_AccountsInterface.states.showEmpty = false;
+		}
+
+		updateStore.store = AccountsInterface;
+		updateStore.value = _AccountsInterface;
+		updateStore.update();
+	};
+
+	toggleList = (e) => {
+		const _AccountsInterface = get(AccountsInterface);
+		console.log(e);
+		switch (e) {
+			case 1:
+			case 2:
+			case 3:
+			case 4:
+			case 5:
+				_AccountsInterface.states.showWallets = true;
+				_AccountsInterface.states.showApps = true;
+				_AccountsInterface.states.showBanks = true;
+				_AccountsInterface.states.showCards = true;
+				break;
+			case 'wallets':
+				_AccountsInterface.states.showWallets = !_AccountsInterface.states.showWallets;
+				break;
+			case 'apps':
+				_AccountsInterface.states.showApps = !_AccountsInterface.states.showApps;
+				break;
+			case 'banks':
+				_AccountsInterface.states.showBanks = !_AccountsInterface.states.showBanks;
+				break;
+			case 'cards':
+				_AccountsInterface.states.showCards = !_AccountsInterface.states.showCards;
+				break;
+		}
+		updateStore.store = AccountsInterface;
+		updateStore.value = _AccountsInterface;
+		updateStore.update();
 	};
 
 	// appsAddPopup = async() => {

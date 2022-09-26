@@ -374,6 +374,7 @@
     <Content Include="public\web.config" />
     <Content Include="README.md" />
     <Content Include="src\App.svelte" />
+    <Content Include="src\components\Accounts\ManageAccounts.svelte" />
     <Content Include="src\components\Accounts\Tabs\AddressesTab.svelte" />
     <Content Include="src\components\Accounts\Tabs\AppsTab.svelte" />
     <Content Include="src\components\Accounts\Tabs\BanksTab.svelte" />
@@ -456,13 +457,7 @@
     <Content Include="src\pages\register\_module.svelte" />
     <Content Include="src\pages\reports.svelte" />
     <Content Include="src\pages\request.svelte" />
-    <Content Include="src\pages\settings\accounts\addresses.svelte" />
-    <Content Include="src\pages\settings\accounts\apps.svelte" />
-    <Content Include="src\pages\settings\accounts\banks.svelte" />
-    <Content Include="src\pages\settings\accounts\cards.svelte" />
     <Content Include="src\pages\settings\accounts\index.svelte" />
-    <Content Include="src\pages\settings\accounts\wallets.svelte" />
-    <Content Include="src\pages\settings\accounts\_module.svelte" />
     <Content Include="src\pages\settings\addressbook\customers.svelte" />
     <Content Include="src\pages\settings\addressbook\index.svelte" />
     <Content Include="src\pages\settings\addressbook\recipient.svelte" />
