@@ -154,7 +154,9 @@ Namespace Biz.Services.Rates
             Dim jo = Newtonsoft.Json.JsonConvert.DeserializeObject(Of KLineDto)(strResp)
             If jo Is Nothing OrElse jo.Count = 0 Then Return 0
 
-            Return Convert.ToDecimal(jo(0)(1), _enUsCulture)
+            Dim rate = Convert.ToDecimal(jo(0)(1), _enUsCulture)
+            If rate = 0 AndAlso symbol = "USDCUSDT" Then rate = 1
+            Return rate
         End Function
 
         Private Async Function ConvertAmountAsyncImp(fromCoinCode As String, toCoinCode As String, amount As Decimal, Optional dt As DateTime? = Nothing) As Task(Of Decimal)
