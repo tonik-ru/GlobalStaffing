@@ -460,3 +460,429 @@ else
 	and (@status is null or (@status=-1 and status in (2,3)) or (status<>-1 and status = @status))  
 	and (@source is null or source = @source)
 GO
+
+ALTER   proc [dbo].[spGetReportNFTIncome]
+@customerID int,
+@userID int = null,
+@fromDt datetime = null,
+@toDt datetime = null,
+@clientName nvarchar(300) = null
+as
+select u.fname + ' ' + u.lname 'Client', n.name 'NFT', loc.name 'Location'
+	,'Units' = max(units.units)
+	,'Hosting' = cast(sum(data.Hosting) as numeric(9,2) )
+	,'Management' = cast(sum(data.Management) as numeric(9,2))
+	,'Sent' = cast(sum(data.Hosting) + sum(data.Management) as numeric(9,2))
+	,'Credits' = cast(sum(isnull(tCR.toAmountFiat,0)) as numeric(9,2))
+	,'Coupons' = cast(sum(isnull(tCP.toAmountFiat,0)) as numeric(9,2))
+	,'Balance' = cast(sum(isnull(tCoin.toAmountFiat,0) ) as numeric(9,2)) --+ isnull(tCR.toAmountFiat,0) + isnull(tCP.toAmountFiat,0)
+	,'Paid' = cast(sum(
+				isnull(case when tCoin.confirmstatus=2 then tCoin.toAmountFiat end,0)
+				--+ isnull(case when tCR.confirmstatus=2 then tCR.toAmountFiat end,0)
+				--+ isnull(case when tCP.confirmstatus=2 then tCP.toAmountFiat end,0)
+				) as numeric(9,2))
+	,'Past Due' = cast(sum(isnull(tCoin.toAmountFiat,0) + isnull(tCR.toAmountFiat,0) + isnull(tCP.toAmountFiat,0))
+				-
+			  sum(
+				isnull(case when tCoin.confirmstatus=2 then tCoin.toAmountFiat end,0)
+				+ isnull(case when tCR.confirmstatus=2 then tCR.toAmountFiat end,0)
+				+ isnull(case when tCP.confirmstatus=2 then tCP.toAmountFiat end,0)
+				) as numeric(9,2))
+	,'Received' = cast(sum(isnull(tIncome.toAmountFiat,0)) as numeric(9,2)) 
+	,'Profile' = p.name 
+	,'Pending' = cast(cast(round(sum(n.pendingBalance),5) as decimal(10,5)) as varchar(50))
+from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
+	inner join customer c on c.id = appn.customerID 
+	inner join users u on u.id = c.masterUserID
+	inner join (select nftID, 'units' = count(*) from customerNftAsset where deleteDate is null group by nftID) as units on n.id = units.nftID 
+	left join customerAccount a on a.id = appN.preferredFeeAccountID
+	inner join customerNftLocation loc on loc.id = n.locationID 
+	left join nftIncomeDistributionFees dist on n.id = dist.nftID and dist.feeTypeID = 2
+	left join (select min(id) 'id', externalPrivateInvoiceID from transactions group by externalPrivateInvoiceID) tPrep on tPrep.id = dist.feeTransactionID  
+	left join payoutInvoice i on i.id = tPrep.externalPrivateInvoiceID 
+	left join (select i2.id,'Hosting' = sum(case when items2.groupName like 'Management%' then 0 else qty * amountFiat  end)
+					  ,'Management' = sum(case when items2.groupName like 'Management%' then qty * amountFiat else 0 end)
+				from payoutInvoice i2 inner join payoutInvoiceitem items2 on items2.invoiceID = i2.id
+				where 
+					 (@fromDt is null or (createDate >= @fromDt))
+					and (@toDt is null or (createDate < dateadd(day,1,@toDt) ))
+				group by i2.id 
+			   ) as data on data.id = i.id
+	inner join customerApp appC1prep on appC1prep.id = appN.appID
+	left join customerApp appC1 on appC1.customerid = c.id and appC1.bankID = appC1prep.bankID and appC1.deleteDate is null and appC1.archiveDate is null and appC1.bankName != ''
+left join customerApp appC2 on appC2.groupID = a.appGroupID and appC2.deleteDate is null and appC2.archiveDate is null and appC2.bankName != ''
+left join customerApp appCCR on appCCR.customerID = appN.customerID and appCCR.deleteDate is null and appCCR.archiveDate is null and appCCR.bankName = 'BBWCR'
+left join customerApp appCCP on appCCP.customerID = appN.customerID and appCCP.deleteDate is null and appCCP.archiveDate is null and appCCP.bankName = 'BBWCP'
+left join customerApp appVCR on appVCR.customerID = @customerID and appVCR.deleteDate is null and appVCR.archiveDate is null and appVCR.bankName = 'BBWCR'
+left join customerApp appVCP on appVCP.customerID = @customerID and appVCP.deleteDate is null and appVCP.archiveDate is null and appVCP.bankName = 'BBWCP'
+left join transactions tCoin on tCoin.externalPrivateInvoiceID = i.id and tCoin.customerID = c.id and tCoin.confirmStatus not in (3,8) and tCoin.type = 6 and (tCoin.fromGroupID = appC1.groupID or tCoin.fromGroupID = appC2.groupID) and tCoin.notes ='hosting'
+left join transactions tCR on tCR.externalPrivateInvoiceID = i.id and tCR.customerID = c.id and tCR.confirmStatus not in (3,8) and tCR.type = 6 and tCR.fromGroupID = appCCR.groupID and tCR.notes ='hosting'
+left join transactions tCP on tCP.externalPrivateInvoiceID = i.id and tCP.customerID = c.id and tCP.confirmStatus not in (3,8) and tCP.type = 6 and tCP.fromGroupID = appCCP.groupID and tCP.notes ='hosting'
+left join transactions tIncome on tIncome.externalPrivateInvoiceID = i.id and tIncome.customerID = @customerID and tIncome.type = 1 
+left join destinationProfile p on tIncome.destinationProfileID = p.id 
+
+where n.customerID = @customerID
+	and (@fromDt is null or tIncome.createDate >= @fromDt) --dist.id is null or (dist.createDate >= @fromDt and i.createDate >= @fromDt))
+	and (@toDt is null or tIncome.createDate < dateadd(day,1,@toDt))--dist.id is null or (dist.createDate < dateadd(day,1,@toDt) and i.createDate < dateadd(day,1,@toDt) ))
+	and (@userID is null or u.id = @userID)
+	and (@clientName is null or u.fname like @clientName + '%' or u.lname like @clientName + '%')
+group by u.fname + ' ' + u.lname, n.id, n.name, loc.name,p.name 
+GO
+
+ALTER proc [dbo].[spGetNFT]
+@depositCustomerID int = null,
+@serialNumbers nvarchar(max) = null,
+@serialNum nvarchar(100) = null,
+@tokenID int = null,
+@name nvarchar(100) = null,
+@id int = null,
+@appID int = null,
+@ownerCustomerID int = null,
+@ownerCustomerIDs nvarchar(max) = null,
+@tagIDs nvarchar(max) = null,
+@logicalOperator tinyint = null,
+@lockState int = null,
+@taskState int = null,
+@locations nvarchar(max) = null,
+@brands nvarchar(max) = null,
+@models nvarchar(max) = null,
+@clientApps nvarchar(max) = null,
+@assets nvarchar(max) = null,
+@assetID int = null,
+@searchType tinyint = null,
+@searchPhrase nvarchar(max) = null,
+@activeStatus nvarchar(max) = null,
+
+@includeHashrate bit = null,
+@includeFilters bit = null,
+@includeHistory bit = null,
+@operatorUerId int = null
+as
+	declare @aIDtags table (id int) 
+	declare @aIDtags2 table (id int) 
+
+	--declare @aIDhash table (id int, activeStatus tinyint, currentHashrate bigint, avgHashrate bigint)
+
+	declare @nids table (id int)
+	declare @aids table (id int, nftID int, activeStatus tinyint, currentHashrate bigint, avgHashrate bigint, upTimeMinutes int)
+
+	if @tagIDs is not null
+	begin
+		--get all assets for all tags
+		declare @tID int
+		declare cur CURSOR FORWARD_ONLY FOR 
+			SELECT cast(value as int) from string_split(@tagIDs,',')
+		open cur
+		FETCH NEXT FROM cur into @tID
+		WHILE @@FETCH_STATUS = 0
+		BEGIN		
+			insert into @aIDtags 
+			select assetID 
+			from nftTag where tagID = @tid
+
+			FETCH NEXT FROM cur into @tID
+		end
+		close cur
+		deallocate cur
+
+		--segment tags by logical operator
+		declare @totalTags int
+		select @totalTags = (SELECT count(*) from string_split(@tagIDs,','))
+		if @logicalOperator = 1 -- AND
+			insert into @aIDtags2
+			select distinct id
+			from @aIDtags 
+			group by id
+			having count(*) = @totalTags 
+		else if @logicalOperator = 3 --NOT
+			insert into @aIDtags2
+			select distinct c.id
+			from customerNftAsset c left join @aIDtags as ids on c.id = ids.id
+			where ids.id is null
+			and c.deleteDate is null
+		else if @logicalOperator = 2 --OR
+			insert into @aIDtags2
+			select distinct id
+			from @aIDtags 
+	end
+
+	/*
+	insert into @aIDhash
+	select a.id, case 
+				when max(wLong.assetID) is null and max(wShort.assetID) is null then 0 --unknown
+				when max(wShort.assetID) is not null and avg(wShort.hourHashrate) < avg(wVeryLong.hourHashrate) * .8 then 2 --partial 
+				when min(isnull(wShort.assetID,0)) is null and max(isnull(wMed.assetID,0)) is not null then 3 --interruption
+				when min(isnull(wShort.assetID,0)) is null and max(isnull(wMed.assetID,0)) is null then 4 --inactive
+				else 1 --active
+			 end
+			,avg(wShort.hourHashrate),avg(wLong.hourHashrate)
+	from customerNftAsset a 
+		left join (select assetID, max(createDate) dt from nftMininStatsWorkers group by assetID) as wShortPrep on a.id = wShortPrep.assetID 
+		left join nftMininStatsWorkers wShort on wShort.createDate = wShortPrep.dt and wShort.assetID = wShortPrep.assetID and a.id = wShort.assetID 
+		left join nftMininStatsWorkers wMed on wMed.createDate > dateadd(hour,-1,getdate()) and  a.id = wMed.assetID 
+		left join nftMininStatsWorkers wLong on wLong.createDate > dateadd(hour,-3,getdate()) and  a.id = wLong.assetID 
+		left join nftMininStatsWorkers wVeryLong on wVeryLong.createDate > dateadd(day,-3,getdate()) and a.id = wVeryLong.assetID 
+	group by a.id
+	*/
+
+
+	insert into @aids (id,nftID,activeStatus,currentHashrate,avgHashrate,upTimeMinutes) 
+	SELECT distinct a.id, n.id,isnull(w.activeStatus,0), w.hourHashrate, w.hour3Hashrate,w.upTimeMinutes 
+	FROM customerNft n inner join customerNftAsset a on n.id = a.nftID 
+		inner join customerAppNft app on n.id = app.nftID 
+		left join @aIDtags2 as tags on a.id = tags.id 
+		left join (select nftID, max(createDate) 'dt' from nftMininStatsWorkers group by nftID) as dts on n.id = dts.nftID 
+		left join nftMininStatsWorkers w on w.assetID = a.id and w.createDate = dts.dt 
+		left join customerNftAssetLock l on a.id = l.assetID 
+		left join helpDeskTasks task on a.id = task.assetID and task.createDate > dateadd(month,-2,getdate()) and task.platformID = 1
+		left join helpDeskTasks ticket on a.id = ticket.assetID and ticket.createDate > dateadd(month,-2,getdate()) and ticket.platformID != 1
+	where
+		a.deleteDate is null
+		and (@serialNum is null or a.serialNumber = @serialNum)
+		and (@id is null or n.id = @id)
+		and (@tokenID is null or n.contractTokenID = @tokenID)
+		and (@name is null or n.name = @name)
+		and (@serialNumbers is null or a.serialNumber in (select value from string_split(@serialNumbers,',')))
+		and (@appID is null or app.appID = @appID)
+		and (@depositCustomerID is null or n.customerID = @depositCustomerID)
+		and (@ownerCustomerID is null or app.customerID = @ownerCustomerID)
+		and (@ownerCustomerIDs is null or app.customerID in (select value from string_split(@ownerCustomerIDs,',')))
+		and (@tagIDs is null or tags.id is not null)
+		and (@locations is null or n.locationID in (select cast(value as int) from string_split(@locations,',')))
+		and (@brands is null or a.brand in (select value from string_split(@brands,',')))
+		and (@models is  null or a.name in (select value from string_split(@models,',')))
+		and (@clientApps is null or n.depositAppID in (select cast(value as int) from string_split(@clientApps,',')))
+		and (@assetID is null or a.id = @assetID)
+		and (@assets is null or a.id in (select cast(value as int) from string_split(@assets,',')))
+		and (@activeStatus is null or isnull(activeStatus,0) in (select cast(value as int) from string_split(@activeStatus,',')))
+		and (@searchType is null 
+				or (@searchType in(0,1) and (a.name like @searchPhrase + '%' or a.brand like @searchPhrase + '%'))
+				or (@searchType in(0,2) and cast(a.output as nvarchar(20)) like @searchPhrase + '%')
+				or (@searchType in(0,3) and a.address like @searchPhrase + '%')
+				or (@searchType in(0,4) and (a.ipAddress like @searchPhrase + '%' or a.macAddress like @searchPhrase + '%'))
+				or (@searchType in(0,5) and a.internalName like @searchPhrase + '%')
+				or (@searchType in(0,9) and (a.serialNumber like @searchPhrase + '%' or a.psuSerialNumber like @searchPhrase + '%'))
+			)
+		and (@lockState is null
+				or (@lockState = 1 and l.assetID is null) --not locked
+				or (@lockState = 2 and l.lockBy = @operatorUerId) --locked by me
+				or (@lockState = 3 and l.lockBy is not null) --locked by anybody
+				or (@lockState = 4 and l.lockBy is not null and l.lockBy != @operatorUerId) --locked by me
+			)
+		and (@taskState is null
+				or (@taskState = 1 and task.id is null) --no task
+				or (@taskState = 2 and task.id is not null and task.closeDate is null) --open task
+				or (@taskState = 3 and task.id is not null and task.closeDate is not null) --closed task
+				or (@taskState = 4 and ticket.id is not null and task.closeDate is null) --open ticket
+				or (@taskState = 5 and ticket.id is not null and task.closeDate is not null) --closed ticket
+			)
+
+	if @id is not null --during nft create process assets might not be available yet
+		insert into @nids select @id
+	else
+		insert into @nids
+		SELECT distinct nftID 
+		FROM @aids 
+
+
+	SELECT n.id,n.createDate,n.startDate,n.type,n.tokenID,n.contractTokenID,n.contractAddress,n.mintTaskID,
+		n.depositAppID,n.name,n.serviceAppID,n.serviceFee,n.vendorAppID,vApp.customerid 'vendorCustomerID', n.vendorFees, dApp.bankID, n.harvestData,
+		loc.name 'locationName',locationCost,loc.basePriceMarketPairID, 'locationID' = loc.id, 
+		n.harvestData, n.pendingBalance, n.pendingBalanceCheckDt   
+	FROM customerNft n inner join @nids as ids on n.id = ids.id
+		inner join customerNftLocation loc on loc.id = n.locationID  
+		left join customerapp dApp on dapp.id = n.depositAppID 
+		left join customerapp vApp on vApp.id = n.vendorAppID 
+
+	SELECT 'id' = a.nftID,
+		'assetID' = a.id,
+		a.serialNumber,
+		a.brand, 
+		a.name,
+		a.description,
+		'MinerName' = a.internalName,
+		'MinerPower' = a.power,
+		'OutputTH' =  a.output,
+		a.address,
+		a.createDate,
+		a.internalName,
+		a.ipAddress,
+		a.macAddress,
+		a.psuSerialNumber,
+		ids.activeStatus,
+		ids.currentHashrate,
+		ids.avgHashrate,
+		ids.upTimeMinutes,
+		l.lockBy,
+		'lockByName' = u.fname + ' ' + u.lname, 
+		l.lockByDate,
+		'versionStamp' = convert(bigint,l.versionStamp),
+		'locationId' = loc.id,
+		'locationName' = loc.name,
+		a.hostingType,
+		a.sellerwarrantydate,
+		a.manufwarrantydate 
+	FROM customerNftAsset a
+		inner join @aids as ids on a.id = ids.id
+		inner join customerNft n on n.id = a.nftID 
+		inner join customerNftLocation loc on loc.id = n.locationID  
+		--inner join @aIDhash as h on a.id = h.id 
+		left join customerNftAssetLock l on a.id = l.assetID 
+		left join users u on l.lockBy = u.id 
+
+	SELECT n.id, n.preferredFeeAccountID, n.nftID, n.customerID,n.appID,n.ownership, n.createDate , c.coinCode,c.fiatCode, c.name, 'user' = u.fname + ' ' + u.lname
+	from customerAppNft n inner join @nids ids on n.nftID = ids.id 
+		inner join customer c on c.id = n.customerID 
+		inner join users u on c.masterUserID = u.id
+
+	SELECT n.id,
+		fees.value('(Description/text())[1]', 'nvarchar(100)') AS Description,
+		fees.value('(valueP/text())[1]', 'money') AS valueP,
+		fees.value('(valueF/text())[1]', 'money') AS valueF
+	FROM customerNft n
+		inner join @nids as ids on n.id = ids.id
+		cross apply vendorFees.nodes('/ArrayOfNFTFeeDetail/NFTFeeDetail') AS a(fees)
+
+	SELECT n.id,
+		fees.value('(name/text())[1]', 'nvarchar(100)') AS name,
+		fees.value('(value/text())[1]', 'decimal(8,4)') AS value
+	FROM customerNft n
+		inner join @nids as ids on n.id = ids.id
+		cross apply vendorFees.nodes('/ArrayOfNFTFeeDetail/NFTFeeDetail/extras/NFTFeeDetailExtra') AS a(fees)
+
+	select t.assetID,t.tagID, ts.tag, ts.color, ts.icon, ts.dueDate
+	from nftTag t inner join customerNftAsset a on t.assetID = a.id 
+		inner join @aids as ids on a.id = ids.id
+		inner join nftTags ts on ts.id = t.tagID 
+
+	select att.id, att.type, att.nftId, att.assetID, att.name, att.filename, att.startDate,att.endDate,att.renewInterval,att.createDate 
+		,'createBy' =  u.fname + ' ' + u.lname
+	from customerNftAttachment att 
+		inner join @nids as ids on att.nftID = ids.id
+		inner join users u on u.id = att.createBy 
+	where att.deleteDate is null
+	UNION
+	select att.id, att.type, att.nftId, att.assetID, att.name, att.filename, att.startDate,att.endDate,att.renewInterval,att.createDate 
+		,'createBy' =  u.fname + ' ' + u.lname
+	from customerNftAttachment att 
+		inner join @aids ids on ids.id = att.assetID
+		inner join users u on u.id = att.createBy 
+	where att.deleteDate is null
+
+	if @includeHashrate=1
+		select a.id, stamp, 'workerName' = a.internalName,  'hashrate' = avg(isnull(hourHashrate,0) / 10000000) * 10000000, 'minHashrate' = min(hourHashrate)
+		from nftMininStatsWorkers w inner join customerNftAsset a on a.id = w.assetID 
+			inner join @aids as ids on a.id = ids.id
+		where stamp >= dateadd(HOUR,-72,getdate())
+		group by  a.id, a.internalName, stamp
+		order by  a.id, a.internalName, stamp
+	else
+		select null 'id' where 1=0
+
+	if @includeFilters=1
+	begin
+		select distinct type=1,brand 'id', brand 'value','parent'='','tag2'='' 
+		from customerNftAsset a 
+			inner join customerNft n on n.id = a.nftID 
+			inner join customerAppNft app on n.id = app.nftID 
+		where isnull(brand,'') != ''
+			and n.customerID = @depositCustomerID
+			and (@models is  null or a.name in (select value from string_split(@models,',')))
+			and (@locations is null or n.locationID in (select cast(value as int) from string_split(@locations,',')))
+			and (@ownerCustomerID is null or app.customerID = @ownerCustomerID)
+			and (@ownerCustomerIDs is null or app.customerID in (select value from string_split(@ownerCustomerIDs,',')))
+			and a.deleteDate is null
+		union
+
+		select distinct type=2,a.name 'id',a.name 'value','parent'=brand,'tag2'='' 
+		from customerNftAsset a 
+			inner join customerNft n on n.id = a.nftID 
+			inner join customerAppNft app on n.id = app.nftID 
+		where isnull(brand,'') != ''
+			and n.customerID = @depositCustomerID
+			and (@brands is null or a.brand in (select value from string_split(@brands,',')))
+			and (@locations is null or n.locationID in (select cast(value as int) from string_split(@locations,',')))
+			and (@ownerCustomerID is null or app.customerID = @ownerCustomerID)
+			and (@ownerCustomerIDs is null or app.customerID in (select value from string_split(@ownerCustomerIDs,',')))
+			and a.deleteDate is null
+		union
+
+		select distinct type=3,cast(loc.id as varchar(50)), loc.name 'value','parent'='','tag2'='' 
+		from customerNftAsset a 
+			inner join customerNft n on n.id = a.nftID 
+			inner join customerAppNft app on n.id = app.nftID 
+			inner join customerNftLocation loc on loc.id = n.locationID  
+		where n.customerID = @depositCustomerID
+			and (@brands is null or a.brand in (select value from string_split(@brands,',')))
+			and (@models is  null or a.name in (select value from string_split(@models,',')))
+			and (@ownerCustomerID is null or app.customerID = @ownerCustomerID)
+			and (@ownerCustomerIDs is null or app.customerID in (select value from string_split(@ownerCustomerIDs,',')))
+			and a.deleteDate is null
+		union
+
+		select distinct type=4,cast(c.id as varchar(20)), 'user' = u.fname + ' ' + u.lname, 'parent'='','tag2'=isnull(clientAdd.name,c.name  )
+		from customerApp app 
+			inner join customerNft n on n.depositAppID = app.id 
+			inner join customerNftAsset a on n.id = a.nftID 
+			inner join customerAppNft an on n.id = an.nftID 
+			--inner join customerNftLocation loc on loc.id = n.locationID  
+			inner join customer c on c.id = an.customerID 
+			inner join users u on c.masterUserID = u.id 
+			left join customerApp clientApp on clientApp.id = an.appID 
+			left join destinationProfile clientP on clientP.customerID = @depositCustomerID and clientP.incomingWallet = clientApp.bankID 
+			left join customerAddress clientAdd on clientAdd.id = clientP.addressID 
+		where n.customerID = @depositCustomerID
+			and (@brands is null or a.brand in (select value from string_split(@brands,',')))
+			and (@models is  null or a.name in (select value from string_split(@models,',')))
+			and (@locations is null or n.locationID in (select cast(value as int) from string_split(@locations,',')))
+			and a.deleteDate is null
+
+	end
+	else
+		select null 'type' where 1=0
+
+	if @includeHistory=1
+	begin
+		select h.id,h.assetID, h.changeType, h.createDate, 'createBy' = u.fname + ' ' + u.lname, notes, h.changeReason, h.cost , h.fromAddress, h.toAddress, 
+			h.poNumber, h.salesNumber, h.shippingCost, h.taxCost, h.trackingNumber 
+		from customerNftAssetHistory h inner join @aids ids on ids.id = h.assetID 
+			left join users u on u.id= h.createBy
+		where h.createDate > dateadd(month,-6,getdate())
+			and systemLock is null
+		order by h.createDate desc
+
+		select att.id, att.type, att.nftId, att.historyID, att.name, att.filename, att.startDate,att.endDate,att.renewInterval,att.createDate 
+		,'createBy' =  u.fname + ' ' + u.lname
+		from customerNftAssetHistory h inner join @aids ids on ids.id = h.assetID
+		inner join customerNftAttachment att on h.id = att.historyID 
+		inner join users u on u.id = att.createBy 
+		where att.deleteDate is null
+		order by att.createDate desc
+
+		select t.assetID, 'createBy' = u.fname + ' ' + u.lname,t.createDate,t.closeDate,'title' = t.summary, t.url, t.platformID
+		from helpDeskTasks t inner join @aids ids on ids.id = t.assetID 
+			left join users u on u.id= t.createBy
+		where t.createDate > dateadd(month,-6,getdate())
+		order by t.createDate desc
+	end
+	else
+	begin
+		select 'id'=h.assetID,h.assetID, 'ct'=count(*) 
+		from customerNftAssetHistory h inner join @aids ids on ids.id = h.assetID --id=hassetID is dummy data to make it unique
+		where h.createDate > dateadd(month,-6,getdate())
+			and systemLock is null
+		group by h.assetID 
+
+		select att.historyID, 'ct'=0
+		from customerNftAttachment att
+		where 1=0
+		
+		select t.assetID, 'ct'=0,
+			'ctTask'= sum(case when t.platformID=1 then 1 else 0 end),
+			'ctTicket' = sum(case when t.platformID !=1 then 1 else 0 end)
+		from helpDeskTasks t inner join @aids ids on ids.id = t.assetID 
+		where t.createDate > dateadd(month,-6,getdate())
+		and t.closeDate is null
+		group by t.assetID 
+	end
+GO

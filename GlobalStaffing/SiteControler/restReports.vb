@@ -333,7 +333,7 @@ Public Class restReports
                                                 End Sub)
                 If showTotal Then
                     groupCols.AddRange(New String() {"Client"})
-                    aggregateCols.AddRange(New String() {"Hosting", "Management", "Credits", "Coupons", "Balance", "Paid", "Owed"})
+                    aggregateCols.AddRange(New String() {"Hosting", "Management", "Credits", "Coupons", "Balance", "Paid", "Received"})
                 End If
             Case 7 'credits and coupons
                 Dim clientName = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
