@@ -19,9 +19,19 @@
 		transactions = new Transactions();
 
 	let isMounted = false;
+	let startingSourceID = null;
+	let startingDestinationID = null;
 
 	onMount(async () => {
 		$PaymentsInterface.ui.wizardType = startingType;
+		if ($params.s || $params.d) {
+			startingSourceID = $params.s || null;
+			startingDestinationID = $params.d || null;
+			let newParams = $params;
+			delete newParams['s'];
+			delete newParams['d'];
+			$goto($activeRoute.leaf.node.path, newParams);
+		}
 		isMounted = true;
 	});
 
@@ -190,9 +200,9 @@
 			{/if}
 
 			{#if $PaymentsInterface.ui.wizardType == 0}
-				<Transfer {PaymentsInterface} {payments} on:load={() => handleTypeLoad(0)} />
+				<Transfer {PaymentsInterface} {payments} on:load={() => handleTypeLoad(0)} {startingSourceID} {startingDestinationID} />
 			{:else if $PaymentsInterface.ui.wizardType == 1}
-				<Pay {PaymentsInterface} {payments} on:load={() => handleTypeLoad(1)} />
+				<Pay {PaymentsInterface} {payments} on:load={() => handleTypeLoad(1)} {startingSourceID} />
 			{/if}
 		</svelte:component>
 

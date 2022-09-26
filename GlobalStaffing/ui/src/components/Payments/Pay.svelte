@@ -21,12 +21,17 @@
 	import RecipientInformation from './RecipientInformation.svelte';
 	import { isProduction, isSafe } from '../../services/utilities/general';
 
-	const dispatch = createEventDispatcher();
-
 	export let PaymentsInterface: any = [],
 		payments: any = [];
+	export let startingSourceID = undefined;
+
+	const dispatch = createEventDispatcher();
 
 	onMount(() => {
+		if (startingSourceID) {
+			$PaymentsInterface.transactionInput.fromAccountID = startingSourceID;
+			startingSourceID = undefined;
+		}
 		dispatch('load');
 	});
 </script>

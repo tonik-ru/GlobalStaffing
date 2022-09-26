@@ -445,6 +445,7 @@
     <Content Include="src\pages\activity\quickbooks.svelte" />
     <Content Include="src\pages\activity\scheduled.svelte" />
     <Content Include="src\pages\activity\_module.svelte" />
+    <Content Include="src\pages\announcements.svelte" />
     <Content Include="src\pages\helpdesk.svelte" />
     <Content Include="src\pages\index.svelte" />
     <Content Include="src\pages\invoice.svelte" />

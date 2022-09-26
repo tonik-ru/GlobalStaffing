@@ -21,7 +21,7 @@ const updateStore = new UpdateStore();
 
 /* /////// GENERAL SESSION/USER SERVICES /////// */
 
-export const clearSession = async (auto = false) => {
+export const clearSession = async (auto: boolean | string = false) => {
 	if (auto == false) {
 		storage.deleteCookie('lauc');
 	}
@@ -40,7 +40,7 @@ export const forceuserLogoff = async () => {
 	userLogoff(false, true, true);
 };
 
-export const userLogoff = async (auto = false, refresh = true, force = false) => {
+export const userLogoff = async (auto: boolean | string = false, refresh = true, force = false) => {
 	let url = location.pathname;
 	if (url == '/invoice') return; // PREVENT LOGOUT ON PUBLIC PAGE INVOICE VIEW (CAUSES REDIRECT ISSUES)
 
@@ -66,8 +66,12 @@ export const userLogoff = async (auto = false, refresh = true, force = false) =>
 	if (refresh) {
 		if (auto) {
 			let locationStore = location.href;
-			storage.setCookie('ral', locationStore, 0.003);
-			location.replace('/login?sessionexpired=1');
+			storage.setCookie('ral', locationStore, auto === 'expired' ? 0.05 : 0.003);
+			if (auto === 'expired') {
+				location.replace('/login?sessionexpired=1');
+			} else {
+				location.replace('/login');
+			}
 			// await goto('/login?sessionexpired=1')
 		} else {
 			if (force) {

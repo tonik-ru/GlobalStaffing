@@ -6,12 +6,23 @@
 	import Estimates from './Estimates.svelte';
 	import { goto } from '@roxi/routify';
 
-	const dispatch = createEventDispatcher();
-
 	export let PaymentsInterface: any = [];
 	export let payments: any = [];
 
+	export let startingSourceID = undefined;
+	export let startingDestinationID = undefined;
+
+	const dispatch = createEventDispatcher();
+
 	onMount(() => {
+		if (startingSourceID) {
+			$PaymentsInterface.transactionInput.fromAccountID = startingSourceID;
+			startingSourceID = undefined;
+		}
+		if (startingDestinationID) {
+			$PaymentsInterface.transactionInput.toAccountID = startingDestinationID;
+			startingDestinationID = undefined;
+		}
 		dispatch('load');
 	});
 </script>

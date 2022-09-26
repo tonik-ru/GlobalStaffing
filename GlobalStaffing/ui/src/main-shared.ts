@@ -8,7 +8,7 @@ import { isProduction } from './services/utilities/general';
 
 // let firstLoad = true;
 let storage = new Storage();
-let autoLogoff = false;
+let autoLogoff: boolean | string = false;
 
 export const getSessionSettings = async (payload?: Object) => {
 	let requestObj: object = payload ? payload : { approvals: true, notifications: true };
@@ -117,7 +117,7 @@ export const handleInit = async () => {
 				clearInterval(refreshTmr);
 				return false;
 			}
-			autoLogoff = true;
+			autoLogoff = 'expired';
 			Promise.all([getSessionSettings()]);
 		});
 	};
