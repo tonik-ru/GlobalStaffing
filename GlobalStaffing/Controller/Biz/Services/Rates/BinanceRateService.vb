@@ -83,7 +83,11 @@ Namespace Biz.Services.Rates
 
                 'res2(CreatePairKey(pair.baseAsset, pair.quoteAsset)) = (item.bidPrice + item.askPrice) / 2D
                 'res2(CreatePairKey(pair.quoteAsset, pair.baseAsset)) = 1 / ((item.bidPrice + item.askPrice) / 2D)
-                res2(item.symbol) = (item.bidPrice + item.askPrice) / 2D
+                Dim rate = (item.bidPrice + item.askPrice) / 2D
+                If rate = 0 AndAlso item.symbol = "USDCUSDT" Then
+                    rate = 1
+                End If
+                res2(item.symbol) = rate
             Next
 
             Return res2
