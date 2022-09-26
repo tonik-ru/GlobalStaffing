@@ -89,6 +89,7 @@ export let VisibleAccountsCount = writable(0);
 
 export const MachinesData = writable([]);
 export const NFTs = writable([]);
+export const NFTContracts = writable({});
 
 export const updateAccounts = {
 	objects: (key: string = '', object) => {
@@ -585,6 +586,39 @@ export class Accounts {
 		updateStore.update();
 	};
 
+	getNFTContracts = async (nft) => {
+		let id = nft.id;
+		const _NFTContracts = get(NFTContracts);
+		if (_NFTContracts && _NFTContracts[id]) {
+			return _NFTContracts[id];
+		}
+
+		const request = await fetch.POSTJSON('getNFTDocument', { id: id, type: 1, anotherOwner: false });
+		if (request.ok) {
+			let res = await request.json();
+			_NFTContracts[id] = res;
+
+			updateStore.store = NFTContracts;
+			updateStore.value = _NFTContracts;
+			updateStore.update();
+
+			return res;
+			// let contract = await request.text();
+			// generatePDFfromBlob(contract, `Contract ${id}`);
+		}
+	};
+
+	getNFTContract = async (nft, id) => {
+		const _NFTContracts = get(NFTContracts);
+		let _NFT = _NFTContracts[nft.id];
+		if (_NFT && _NFT.length) {
+			let contract = _NFT.filter((i) => i.id === id);
+			if (contract.length) {
+				generatePDFfromBlob(contract[0].data, `Contract ${id}`);
+			}
+		}
+	};
+
 	currentMinWithdraw: number;
 	changeMinWithdraw = (nftIndex) => {
 		let _AccountsInterface = get(AccountsInterface);
@@ -740,15 +774,6 @@ export class Transactions {
 		if (request.ok) {
 			let invoice = await request.text();
 			generatePDFfromBlob(invoice, `Receipt ${id}`);
-		}
-	};
-
-	getNFTContract = async (nft) => {
-		let id = nft.id;
-		const request = await fetch.POSTJSON('getNFTDocument', { id: id, type: 1, anotherOwner: false });
-		if (request.ok) {
-			let contract = await request.text();
-			generatePDFfromBlob(contract, `Contract ${id}`);
 		}
 	};
 

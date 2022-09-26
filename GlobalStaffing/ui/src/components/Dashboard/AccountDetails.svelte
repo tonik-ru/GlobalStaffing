@@ -21,7 +21,7 @@
 	import { FormatString, round } from '../../services/utilities/format';
 	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
 	import QR from '../Invoices/QR.svelte';
-	import { Accounts, Transactions, accountActivity, NFTs, MachinesData, AccountsInterface } from './services';
+	import { Accounts, Transactions, accountActivity, NFTs, MachinesData, AccountsInterface, NFTContracts } from './services';
 	import NFTType from './NFTType.svelte';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import PendingTransaction from './PendingTransaction.svelte';
@@ -266,17 +266,17 @@
 								{/if}
 								<div class="g-c align-items-center nft_contract_btn mps-3 mpt-3 p-r z3">
 									<HoverMenu
-										on:select={() => core.getNFTContract(nft)}
-										items={[
-											{ text: 'Contract 1', value: 1 },
-											{ text: 'Contract 2', value: 2 },
-										]}>
+										beforeOpen={async () => coreAccounts.getNFTContracts(nft)}
+										items={$NFTContracts[nft.id] || []}
+										itemsConstructor="text:name,value:id"
+										on:select={(e) => coreAccounts.getNFTContract(nft, e.detail.selectedValue)}
+										title="Contracts">
 										<svelte:fragment slot="trigger">
 											<Button icon="pdf" iconSize={20} size="xs" kind="default" className="round nft_c_btn" text="Contracts" />
 										</svelte:fragment>
-										<svelte:fragment slot="menu">
+										<!-- <svelte:fragment slot="menu">
 											<Button icon="pdf" iconSize={20} size="xs" kind="default" className="round nft_c_btn" text="Contracts" onClick={() => core.getNFTContract(nft)} />
-										</svelte:fragment>
+										</svelte:fragment> -->
 									</HoverMenu>
 								</div>
 

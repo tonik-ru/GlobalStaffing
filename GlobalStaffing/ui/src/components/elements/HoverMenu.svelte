@@ -12,62 +12,167 @@
 	export let triggerClass = '';
 	export let menuClass = '';
 	export let title = '';
+	export let itemsConstructor = '';
+	export let beforeOpen: Function = undefined;
+	export let allowReselect = true; // will to select item with same value, same item
 
 	let itemTextKey = 'text',
 		itemValueKey = 'value';
 
+	let prevSelectedValue = undefined;
+
+	let ref;
 	let showMenu = false;
 	let mouseDown = false;
 	let mouseOver = false;
+	let innerWidth, innerHeight;
+	let refOffset;
+	let refOffsetTop = 0;
+	let refOffsetLeft = 0;
+	let maxMenuHeight = 400;
+
+	let clientPosition = 'right';
 
 	const dispatch = createEventDispatcher();
 	const _BSCreate = new BSCreate();
 
-	onMount(async () => {});
+	onMount(async () => {
+		handleItemsConstructor();
+	});
+
+	const setSize = () => {
+		if (ref) {
+			refOffset = ref.getBoundingClientRect();
+			refOffsetTop = refOffset.top;
+			refOffsetLeft = refOffset.left;
+			maxMenuHeight = innerHeight - refOffsetTop - ref.clientHeight - 30;
+			if (maxMenuHeight > innerHeight * 0.8) maxMenuHeight = innerHeight * 0.8;
+			if (refOffsetLeft > innerWidth / 2) {
+				clientPosition = 'right';
+			} else {
+				clientPosition = 'left';
+			}
+		}
+	};
 
 	const useScrollbar = (node) => {
 		SmoothScrollbar.init(node, {});
 	};
 
-	const showMenuFunc = (answer) => {
-		showMenu = answer;
-		if (items.length && !$device.desktop) {
+	const showMenuFunc = async (show) => {
+		if (beforeOpen) {
+			await beforeOpen();
+		}
+		showMenu = show;
+		if (!$device.desktop) {
 			handleBSHandler();
+		}
+		setSize();
+		if (showMenu) {
+			dispatch('open');
+			console.log('open');
+		}
+	};
+
+	const handleItemSelect = (item) => {
+		selectedValue = item[itemValueKey];
+		if (selectedValue) {
+			if (!allowReselect && prevSelectedValue === selectedValue) return;
+			prevSelectedValue = selectedValue;
+			selectedValue = item[itemValueKey];
+			dispatch('select', { selectedValue });
 		}
 	};
 
 	const handleBSHandler = () => {
 		if (showMenu) {
 			_BSCreate.open = true;
+			_BSCreate.title = title;
 			_BSCreate.items = items;
+			_BSCreate.itemsConstructor = itemsConstructor;
 			_BSCreate.onSelect = (selectedValue) => handleBSItemSelect(selectedValue);
 			_BSCreate.create();
 		} else {
 			_BSCreate.open = false;
 		}
 	};
-
 	const handleBSItemSelect = (selectedValue) => {
 		selectedValue = selectedValue;
 		dispatch('select', { detail: { selectedValue } });
 	};
+
+	const handleItemsConstructor = () => {
+		if (itemsConstructor != '') {
+			let icArr = itemsConstructor.split(',');
+			for (let c of icArr) {
+				let cRepl = c.split(':')[1];
+				c = c.split(':')[0];
+				switch (c) {
+					case 'text':
+						itemTextKey = cRepl;
+						if (items.length > 0 && items[items.length - 1][itemTextKey] == undefined) {
+							itemTextKey = 'text';
+						}
+						break;
+					case 'value':
+						itemValueKey = cRepl;
+						if (items.length > 0 && items[items.length - 1][itemValueKey] == undefined) {
+							itemValueKey = 'value';
+						}
+						break;
+				}
+			}
+		}
+	};
 </script>
 
-<div id="bbHM" class="bbHM p-r" use:hover={showMenuFunc}>
+<div id="bbHM" class="bbHM p-r pos_{clientPosition}" bind:this={ref} use:hover on:in={() => showMenuFunc(true)} on:out={() => showMenuFunc(false)}>
 	<div class="bbHM_slot c-p {triggerClass}">
 		<slot name="trigger" />
 	</div>
 	{#if showMenu}
 		{#if $device.desktop}
-			<div class="bbHM_menu b-r bg-white shadow-menu p0 p-a z5 {menuClass}" in:fly={{ y: 25, duration: 200, easing: quadIn }} use:useScrollbar>
-				<slot name="menu" />
+			<div class="bbHM_menu b-r bg-white shadow-menu wfc p0 p-a z5 d-flex flex-column {menuClass}" in:fly={{ y: 25, duration: 200, easing: quadIn }} style="max-height:{maxMenuHeight}px">
+				{#if title}
+					<span class="px-3 pt-3 pb-3 fs110 t-6 nowrap">{title}</span>
+				{/if}
+				<div class="bbHM_i overflow-y-a flex-1" use:useScrollbar>
+					<slot name="menu" />
+					{#if items.length}
+						<div class="bbHM_items d-flex flex-column py-2" class:pt-0={title}>
+							{#each items as item}
+								<span class="bbHM_item d-flex flex-column align-items-start justify-content-center px-3 py-2 lh-sm c-p" on:click={() => handleItemSelect(item)}>
+									{item[itemTextKey]}
+								</span>
+							{/each}
+						</div>
+					{/if}
+				</div>
 			</div>
 		{/if}
 	{/if}
 </div>
+
+<svelte:window bind:innerWidth bind:innerHeight />
 
 <!-- {#if !$device.desktop}
 	<BottomSheet bind:open={showMenu} {title} {items} on:select={(node) => handleBSItemSelect(node)}>
 		<slot name="menu" />
 	</BottomSheet>
 {/if} -->
+<style>
+	.bbHM_menu {
+		min-width: 250px;
+		max-height: 80vh;
+	}
+
+	.bbHM.pos_right .bbHM_menu {
+		right: 0;
+		left: auto;
+	}
+
+	.bbHM_item:hover {
+		font-weight: 600;
+		letter-spacing: -0.2px;
+	}
+</style>

@@ -174,31 +174,55 @@ interface hcOptions {
 	delay?: number;
 }
 
-export const hover = (node: HTMLElement, answer: any) => {
-	let subTmr;
+export const hover = (node) => {
 	let _DeviceMethods = get(device);
 	if (_DeviceMethods.desktop) {
-		node.onmouseover = () => {
-			clearTimeout(subTmr);
-			subTmr = setTimeout(() => {
-				answer(true);
-			}, 100);
+		let tmr;
+		const nodeMouseOver = (event) => {
+			clearTimeout(tmr);
+			tmr = setTimeout(() => {
+				if (!node.classList.contains('active')) {
+					node.dispatchEvent(new CustomEvent('in'));
+					node.classList.add('active');
+				}
+			}, 80);
 		};
-		node.onmouseout = (event) => {
-			clearTimeout(subTmr);
-			subTmr = setTimeout(() => {
-				answer(false);
+
+		const nodeMouseLeave = (event) => {
+			clearTimeout(tmr);
+			tmr = setTimeout(() => {
+				if (node.classList.contains('active')) {
+					node.dispatchEvent(new CustomEvent('out'));
+					node.classList.remove('active');
+				}
 			}, 150);
 		};
+
+		node.addEventListener('mouseover', nodeMouseOver);
+		node.addEventListener('mouseleave', nodeMouseLeave);
+
+		return {
+			// update(test) {
+			// 	console.log(test);
+			// },
+			destroy() {
+				node.removeEventListener('mouseover', nodeMouseOver);
+				node.removeEventListener('mouseleave', nodeMouseLeave);
+			},
+		};
 	} else {
-		node.onclick = () => {
-			if (node.classList.contains('active')) {
-				node.classList.remove('active');
-				answer(false);
-			} else {
+		const nodeCLick = (event) => {
+			if (!node.classList.contains('active')) {
+				node.dispatchEvent(new CustomEvent('in'));
 				node.classList.add('active');
-				answer(true);
 			}
+		};
+		node.addEventListener('click', nodeCLick);
+
+		return {
+			destroy() {
+				node.removeEventListener('click', nodeCLick);
+			},
 		};
 	}
 };
@@ -316,7 +340,9 @@ export const generatePDFfromBlob = (blob, name?) => {
 	let w = window.open(fileURL, '_blank');
 	if (typeof w == 'object' && name) {
 		setTimeout(function () {
-			w.document.title = name;
+			if (w && w.document) {
+				w.document.title = name;
+			}
 		}, 30);
 	}
 	return fileURL;

@@ -1,34 +1,30 @@
 {
-  "extends": "@tsconfig/svelte/tsconfig.json",
+	"extends": "@tsconfig/svelte/tsconfig.json",
 
-  "compilerOptions": {
-    "module": "esnext",
-    "target": "esnext",
-    "types": [
-      "vite-plugin-pwa/client",
-      "node",
-      "svelte"
-    ]
-  },
+	"compilerOptions": {
+		"module": "esnext",
+		"target": "esnext",
+		"types": ["vite-plugin-pwa/client", "node", "svelte"]
+	},
 
-// "compilerOptions": {
-//     "target": "ESNEXT",
-//     "lib": [
-//         "ESNEXT",
-//         "dom"
-//     ],
-//     "module": "ESNEXT",
-//     "moduleResolution": "node",
-//     "esModuleInterop": true,
-//     "allowSyntheticDefaultImports": true,
-//     "strict": true,
-//     "forceConsistentCasingInFileNames": true,
-//     "resolveJsonModule": true,
-//     "isolatedModules": true,
-//     "noEmit": true,
-//     "strictNullChecks": true
-// },
+	// "compilerOptions": {
+	//     "target": "ESNEXT",
+	//     "lib": [
+	//         "ESNEXT",
+	//         "dom"
+	//     ],
+	//     "module": "ESNEXT",
+	//     "moduleResolution": "node",
+	//     "esModuleInterop": true,
+	//     "allowSyntheticDefaultImports": true,
+	//     "strict": true,
+	//     "forceConsistentCasingInFileNames": true,
+	//     "resolveJsonModule": true,
+	//     "isolatedModules": true,
+	//     "noEmit": true,
+	//     "strictNullChecks": true
+	// },
 
-  "include": [ "src/**/*" ],
-  "exclude": [ "node_modules/*", "__sapper__/*", "public/*", "assets/*" ]
+	"include": ["src/**/*"],
+	"exclude": ["node_modules/*", "__sapper__/*", "public/*", "assets/*"]
 }

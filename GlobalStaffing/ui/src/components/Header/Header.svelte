@@ -233,10 +233,10 @@
 							</Device>
 							<Device type="desktop">
 								<div class="ms-auto d-flex flex-row gap-3 align-items-center justify-content-end">
-									<div class="bbAnnouncements">
+									<div class="">
 										<Announcements />
 									</div>
-									<div class="bbUser">
+									<div class="">
 										<CompanySwitch deviceType={$device} />
 									</div>
 								</div>

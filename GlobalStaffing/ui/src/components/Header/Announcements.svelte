@@ -4,8 +4,8 @@
 	import { quadIn } from 'svelte/easing';
 	import { hover } from '../../services/utilities/general';
 	import fetch from '../../services/utilities/fetch';
-	import { Dates } from '../../services/utilities/dates';
 	import Storage from '../../services/utilities/storage';
+	import { Dates } from '../../services/utilities/dates';
 	import SvgIcon from '../elements/SvgIcon.svelte';
 	import SmoothScrollbar from 'smooth-scrollbar';
 	import { node, goto } from '@roxi/routify';
@@ -30,6 +30,7 @@
 
 	const showMenuFunc = (answer) => {
 		showMenu = answer;
+		console.log(showMenu);
 	};
 
 	// const sanitize = (html) => {
@@ -50,7 +51,7 @@
 	};
 </script>
 
-<div class="bbAnnouncements p-r" use:hover={showMenuFunc}>
+<div class="bbAnnouncements p-r" use:hover on:in={() => showMenuFunc(true)} on:out={() => showMenuFunc(false)}>
 	{#if list && list.length}
 		<span class="bg-danger br-100 d-flex lh-1 bg-danger-text align-items-center justify-content-center t-6 fs75 p-a c-p">{list.length}</span>
 	{/if}

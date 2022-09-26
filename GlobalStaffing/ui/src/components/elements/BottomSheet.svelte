@@ -7,7 +7,8 @@
 	export let open: boolean = false,
 		className: string = '',
 		title: string = '',
-		componentClass: string = '';
+		componentClass: string = '',
+		itemsConstructor: string = '';
 
 	export let items = [];
 	export let selectedValue = undefined;
@@ -34,6 +35,7 @@
 	});
 
 	const showPane = () => {
+		handleItemsConstructor();
 		if (!pane) return;
 		pane.present({ animate: true });
 	};
@@ -59,6 +61,30 @@
 			dispatch('select', { detail: { item, selectedValue } });
 		}
 	};
+
+	const handleItemsConstructor = () => {
+		if (itemsConstructor != '') {
+			let icArr = itemsConstructor.split(',');
+			for (let c of icArr) {
+				let cRepl = c.split(':')[1];
+				c = c.split(':')[0];
+				switch (c) {
+					case 'text':
+						itemTextKey = cRepl;
+						if (items.length > 0 && items[items.length - 1][itemTextKey] == undefined) {
+							itemTextKey = 'text';
+						}
+						break;
+					case 'value':
+						itemValueKey = cRepl;
+						if (items.length > 0 && items[items.length - 1][itemValueKey] == undefined) {
+							itemValueKey = 'value';
+						}
+						break;
+				}
+			}
+		}
+	};
 </script>
 
 <!--
@@ -79,7 +105,7 @@
 		{#if title}
 			<h2>{title}</h2>
 		{/if}
-		<div class="content">
+		<div class="content" overflow-y hide-on-bottom>
 			<slot />
 			{#if items.length}
 				<div class="bbHM_items d-flex flex-column">

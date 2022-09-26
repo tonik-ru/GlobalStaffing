@@ -13,7 +13,9 @@
 		<BottomSheet
 			bind:open={$BSHandler.open}
 			{className}
+			bind:title={$BSHandler.title}
 			bind:items={$BSHandler.items}
+			bind:itemsConstructor={$BSHandler.itemsConstructor}
 			on:select={() => $BSHandler.onSelect($BSHandler.selectedValue)}
 			bind:selectedValue={$BSHandler.selectedValue} />
 		<!-- <svelte:component

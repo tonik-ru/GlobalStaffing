@@ -91,7 +91,9 @@ export const modalReset = async () => {
 class BSInterface {
 	id: number = 1;
 	open: boolean = false;
+	title: string = '';
 	items: any = [];
+	itemsConstructor: string = '';
 	onSelect: any = undefined;
 	selectedValue: any = undefined;
 	version?;
@@ -106,7 +108,9 @@ export class BSCreate extends BSInterface {
 		this._modalObj = {
 			id: Math.floor(Math.random() * 10000),
 			open: this.open,
+			title: this.title,
 			items: this.items,
+			itemsConstructor: this.itemsConstructor,
 			onSelect: this.onSelect,
 			selectedValue: this.selectedValue,
 			version: randomN,
@@ -117,7 +121,9 @@ export class BSCreate extends BSInterface {
 		let r = this._origianlMI;
 		this.id = r.id;
 		this.open = r.open;
+		this.title = r.title;
 		this.items = r.items;
+		this.itemsConstructor = r.itemsConstructor;
 		this.onSelect = r.onSelect;
 		this.selectedValue = r.selectedValue;
 	};
