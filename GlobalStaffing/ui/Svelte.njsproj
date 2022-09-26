@@ -440,7 +440,6 @@
     <Content Include="src\css\webapp.css" />
     <Content Include="src\css\webapp_low.css" />
     <Content Include="src\global.css" />
-    <Content Include="src\pages\activity.svelte" />
     <Content Include="src\pages\activity\index.svelte" />
     <Content Include="src\pages\activity\quickbooks.svelte" />
     <Content Include="src\pages\activity\scheduled.svelte" />
