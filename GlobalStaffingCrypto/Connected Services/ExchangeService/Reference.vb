@@ -3230,6 +3230,9 @@ Namespace ExchangeService
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private WithdrawStatusField As ExchangeService.WithdrawStatus
         
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private WithdrawTypeField As ExchangeService.WithdrawType
+        
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
             Get
@@ -3366,6 +3369,19 @@ Namespace ExchangeService
                 If (Me.WithdrawStatusField.Equals(value) <> true) Then
                     Me.WithdrawStatusField = value
                     Me.RaisePropertyChanged("WithdrawStatus")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property WithdrawType() As ExchangeService.WithdrawType
+            Get
+                Return Me.WithdrawTypeField
+            End Get
+            Set
+                If (Me.WithdrawTypeField.Equals(value) <> true) Then
+                    Me.WithdrawTypeField = value
+                    Me.RaisePropertyChanged("WithdrawType")
                 End If
             End Set
         End Property
@@ -3724,6 +3740,29 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         Completed = 6
+    End Enum
+    
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="WithdrawType", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model")>  _
+    Public Enum WithdrawType As Integer
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        None = 0
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        FromExchange = 1
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        FromBankDirect = 2
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        ToIntermediateWyreAccount = 3
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        FromIntermediateWyreAccount = 4
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Refund = 5
     End Enum
     
     <System.Diagnostics.DebuggerStepThroughAttribute(),  _

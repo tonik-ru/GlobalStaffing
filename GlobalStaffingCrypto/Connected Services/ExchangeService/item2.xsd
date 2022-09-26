@@ -671,6 +671,7 @@
       <xs:element minOccurs="0" name="ToAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="TxId" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="WithdrawStatus" type="tns:WithdrawStatus" />
+      <xs:element minOccurs="0" name="WithdrawType" type="tns:WithdrawType" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="WithdrawInfo" nillable="true" type="tns:WithdrawInfo" />
@@ -686,6 +687,17 @@
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="WithdrawStatus" nillable="true" type="tns:WithdrawStatus" />
+  <xs:simpleType name="WithdrawType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="None" />
+      <xs:enumeration value="FromExchange" />
+      <xs:enumeration value="FromBankDirect" />
+      <xs:enumeration value="ToIntermediateWyreAccount" />
+      <xs:enumeration value="FromIntermediateWyreAccount" />
+      <xs:enumeration value="Refund" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="WithdrawType" nillable="true" type="tns:WithdrawType" />
   <xs:complexType name="ArrayOfWithdrawInfo">
     <xs:sequence>
       <xs:element minOccurs="0" maxOccurs="unbounded" name="WithdrawInfo" nillable="true" type="tns:WithdrawInfo" />
