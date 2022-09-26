@@ -24,6 +24,7 @@
 		let ann = storage.get('announcements');
 		if (ann && ann !== 'undefined') {
 			list = JSON.parse(ann);
+			list = list.filter((i) => i.lastViewed.startsWith('000'));
 			open = true;
 		}
 	});
@@ -46,7 +47,7 @@
 		}
 		let response = await fetch.POSTJSONSILENT('saveAnnouncement', { id: ids });
 		if (response.ok) {
-			list = list.filter((i) => i.id != id);
+			list = list.filter((i) => i.id != id && i.lastViewed.startsWith('000'));
 		}
 	};
 </script>

@@ -10,7 +10,7 @@
 	import { onMount } from 'svelte';
 	import AccountDetails from './AccountDetails.svelte';
 	import Wizard from '../Accounts/Wizard.svelte';
-	import { goto, afterUrlChange, params } from '@roxi/routify';
+	import { goto, afterUrlChange, params, activeRoute } from '@roxi/routify';
 	import EditAccount from '../Accounts/Tabs/EditAccount.svelte';
 
 	let core = new Accounts(),
@@ -48,7 +48,10 @@
 	});
 
 	const transferFromAccount = (id) => {
-		$goto('/transfer', { s: id });
+		$goto($activeRoute.leaf.node.path, { w: 'transfer', s: id });
+	};
+	const payFromAccount = (id) => {
+		$goto($activeRoute.leaf.node.path, { w: 'pay', s: id });
 	};
 
 	let editType = '';
@@ -476,7 +479,7 @@
 														a.typeAccount != 'apiconnector'
 															? { text: 'Account Activity', value: '0', onClick: () => accountActivity(a) }
 															: null,
-														a.isDefault ? { text: 'Pay Bills', value: '1', onClick: () => $goto('/pay', { s: a.id }) } : null,
+														a.isDefault ? { text: 'Pay Bills', value: '1', onClick: () => payFromAccount(a.id) } : null,
 														a.isTransferAllowed ? { text: 'Transfer Funds', value: '4', onClick: () => transferFromAccount(a.id) } : null,
 														a.isDepositAllowed ? { text: 'Deposit Funds', value: '2', onClick: () => core.details(a) } : null,
 														// a.type == 3 ? {text: "Withdraw", value: "3", onClick: () => withdrawAccount(a.id)} : null,
@@ -603,7 +606,7 @@
 																		items={[
 																			// sub.typeAccount != "apiconnector" ? {text: "Account Overview", value: "0", onClick: () => core.details(sub)} : null,
 																			sub.typeAccount != 'apiconnector' ? { text: 'Account Activity', value: '0', onClick: () => accountActivity(sub) } : null,
-																			sub.isDefault ? { text: 'Pay Bills', value: '1', onClick: () => $goto('/pay', { d: sub.id }) } : null,
+																			sub.isDefault ? { text: 'Pay Bills', value: '1', onClick: () => payFromAccount(sub.id) } : null,
 																			sub.isDepositAllowed ? { text: 'Deposit Funds', value: '2', onClick: () => core.details(sub) } : null,
 																			sub.isTransferAllowed ? { text: 'Transfer Funds', value: '4', onClick: () => transferFromAccount(sub.id) } : null,
 																			{},

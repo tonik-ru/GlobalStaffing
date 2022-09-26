@@ -376,7 +376,6 @@ export class Accounts {
 
 	deleteApp = async (account, confirmed = false) => {
 		if (confirmed) {
-			debugger;
 			let delRes = await fetch.POSTJSON('saveAccount', { data: { id: account.id, status: 4 } });
 			if (delRes.ok) {
 				await getAccounts(true, true);

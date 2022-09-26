@@ -31,9 +31,11 @@ export const clearSession = async (auto: boolean | string = false) => {
 	updateStore.value = [];
 	updateStore.update();
 
-	storage.remove('bbHdr');
 	storage.remove('sessionSettings');
 	storage.remove('getAccounts');
+	storage.remove('announcements');
+	storage.remove('bbHdr'); // TEMP REMOVE AFTER A MONTH (ANY RELEASE AFTER 10/10/2022)
+	storage.remove('logout'); // TEMP REMOVE AFTER A MONTH (ANY RELEASE AFTER 10/10/2022)
 };
 
 export const forceuserLogoff = async () => {

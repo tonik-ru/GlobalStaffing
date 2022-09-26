@@ -61,7 +61,8 @@
 	const documentClick = (event) => {
 		try {
 			let bbSubMenu = document.querySelector('.bbSubMenu');
-			if (event.target != bbSubMenu && !event.target.closest('.bbSubMenu') && !event.target.closest('.bbUser')) {
+			let target = event.target;
+			if (target != bbSubMenu && !target.closest('.bbSubMenu') && !target.closest('.bbUser') && !target.closest('.bbCSw')) {
 				if (preventClose) return;
 				showSubMenu = false;
 			}
@@ -125,7 +126,7 @@
 				class="bbSubMenu b-r bg-white shadow-menu msn p0 p-a z5 wfc align-self-start d-flex flex-column"
 				style="top:110%;right:0px">
 				{#if switchComponent}
-					<svelte:component this={switchComponent} {customers} bind:preventCompClose={preventClose} bind:compTimer={subTmr} on:closeMenu={()=> showSubMenu = false} />
+					<svelte:component this={switchComponent} {customers} bind:preventCompClose={preventClose} bind:compTimer={subTmr} on:closeMenu={() => (showSubMenu = false)} />
 				{:else}
 					<SvgIcon icon="/nopack/animated-fixed-loader" size="sm" className="AlignCenter my-3" />
 				{/if}

@@ -29,11 +29,6 @@
 	const headerInit = async () => {
 		setTimeout(async () => {
 			const storage = new Storage();
-			const bbHdr = document.getElementById('bbHeader');
-			if (bbHdr) {
-				const html = bbHdr.outerHTML.toString();
-				storage.set('bbHdr', encodeURI(html));
-			}
 
 			if (!$params.w) {
 				openWizard = false;
