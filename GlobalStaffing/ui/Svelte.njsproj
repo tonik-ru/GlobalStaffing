@@ -384,6 +384,7 @@
     <Content Include="src\components\AddressBook\CustomersTab.svelte" />
     <Content Include="src\components\AddressBook\EditCustomer.svelte" />
     <Content Include="src\components\AddressBook\RecipientsTab.svelte" />
+    <Content Include="src\components\Announcements\Announcements.svelte" />
     <Content Include="src\components\Dashboard\DashboardWallets.svelte" />
     <Content Include="src\components\Dashboard\MiningMachines.svelte" />
     <Content Include="src\components\Dashboard\Wallets.svelte" />
@@ -434,7 +435,6 @@
     <Content Include="src\components\Transactions\elements\WalletsDropDown.svelte" />
     <Content Include="src\components\Transactions\Quickbooks.svelte" />
     <Content Include="src\components\Transactions\Scheduled.svelte" />
-    <Content Include="src\components\Transactions\Transactions.svelte" />
     <Content Include="src\css\bootstrap.css" />
     <Content Include="src\css\bootstrap_low.css" />
     <Content Include="src\css\webapp.css" />
@@ -683,6 +683,7 @@
     <Folder Include="src\components\Accounts" />
     <Folder Include="src\components\Accounts\Tabs\" />
     <Folder Include="src\components\AddressBook\" />
+    <Folder Include="src\components\Announcements\" />
     <Folder Include="src\components\Dashboard" />
     <Folder Include="src\components\elements" />
     <Folder Include="src\components\elements\GridView\" />

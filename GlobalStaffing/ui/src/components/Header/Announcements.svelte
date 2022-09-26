@@ -70,8 +70,8 @@
 						<div class="p-3">
 							<div class="d-flex flex-row gap-2">
 								<SvgIcon icon={announce.type == 1 ? 'info' : 'warning-black'} size={18} className="mt-1 {announce.type == 1 ? 'text-muted-light' : 'text-warning'}" />
-								<div class="d-flex flex-column c-p" on:click={() => $goto(`/announcements/`, { id: announce.id })}>
-									<span>{announce.text}</span>
+								<div class="d-flex flex-column c-p flex-1" on:click={() => $goto(`/announcements/`, { id: announce.id })}>
+									<span class="h-link-text">{announce.text}</span>
 									<span class="fs75 text-muted mt-2">{Dates.TimeAgo(announce.dt)}</span>
 								</div>
 								<span class="p-1 c-p mt--1 ms-auto" data-tip="Clear" on:click={() => discardAnnouncements(announce.id)}>

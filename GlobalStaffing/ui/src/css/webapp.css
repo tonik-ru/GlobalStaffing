@@ -613,17 +613,7 @@ img.img-40 { width:40px !important; height:40px !important;}
 .z10 { z-index:10;}
 
 /* colors */
-.h-primary:hover, .h-primary.active  { background: var(--bg-primary) !important; color: var(--bg-primary-text) !important; }
-.h-primary:hover .muted {color:var(--bg-primary-text) !important; }
-.h-primary:hover .btn-primary {background: var(--bg-primary-hover) !important; color:var(--bg-primary-hover-text) !important;}
-.h-primary:hover svg {fill:var(--bg-primary-text) !important;}
 
-.h-default:hover, .h-default.active {background: var(--bg-default) !important; color:var(--text-color) !important;}
-
-.bba-h-primary:hover, .bba-h-primary.active  { background: var(--bba-primary) !important; color: var(--bba-primary-text) !important; }
-.bba-h-primary:hover .muted {color:var(--bba-primary-text) !important; }
-.bba-h-primary:hover .btn-primary {background: var(--bba-primary-hover) !important; color:var(--bba-primary-hover-text) !important;}
-.bba-h-primary:hover svg {fill:var(--bba-primary-text) !important;}
 
 /* backgrounds */
 body .bg-none {background: none !important;}
@@ -2613,6 +2603,21 @@ html.mobile .stickytable_wrp > table { zoom:0.7;} */
     .dpb30 { padding-bottom: 30px !important; }
     .dpb40 { padding-bottom: 40px !important; }
     .dpb50 { padding-bottom: 50px !important; }
+
+    /* colors */
+    .h-primary:hover, .h-primary.active  { background: var(--bg-primary) !important; color: var(--bg-primary-text) !important; }
+    .h-primary:hover .muted {color:var(--bg-primary-text) !important; }
+    .h-primary:hover .btn-primary {background: var(--bg-primary-hover) !important; color:var(--bg-primary-hover-text) !important;}
+    .h-primary:hover svg {fill:var(--bg-primary-text) !important;}
+
+    .h-link-text:hover {color:var(--link-color)};
+
+    .h-default:hover, .h-default.active {background: var(--bg-default) !important; color:var(--text-color) !important;}
+
+    .bba-h-primary:hover, .bba-h-primary.active  { background: var(--bba-primary) !important; color: var(--bba-primary-text) !important; }
+    .bba-h-primary:hover .muted {color:var(--bba-primary-text) !important; }
+    .bba-h-primary:hover .btn-primary {background: var(--bba-primary-hover) !important; color:var(--bba-primary-hover-text) !important;}
+    .bba-h-primary:hover svg {fill:var(--bba-primary-text) !important;}
 
     /* borders */
     .dborderRadius, .db-r { border-radius: 5px; }
