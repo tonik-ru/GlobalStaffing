@@ -372,6 +372,15 @@
 	MOBILE ONLY
 	========================================================================== */
 	@media (max-width: 767px) {
+	}
+
+	/* ==========================================================================
+	MOBILE  AND TABLET ONLY
+	========================================================================== */
+	@media only screen and (max-width: 991px) {
+		#bbHeader.bbH_dash {
+			background: var(--bg-primary);
+		}
 		#bbHeader {
 			min-height: 4rem;
 		}
@@ -382,12 +391,7 @@
 			width: 4rem;
 			height: 4rem;
 		}
-		#bbHeader.bbH_dash {
-			background: var(--bg-primary);
-		}
-	}
 
-	@media only screen and (max-width: 991px) {
 		#bbHeader header {
 			min-height: 0;
 		}

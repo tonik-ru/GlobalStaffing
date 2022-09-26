@@ -79,7 +79,7 @@
 		caller = undefined,
 		onMountURLParameter = undefined, // {key:value}
 		onDestroyURLParameter = undefined, // {key:null}
-		mobileNavBar = kind == 'full' || kind == 'page' || (kind == 'crystal' && $device.mobile) ? true : false,
+		mobileNavBar = kind == 'full' || kind == 'page' || (kind == 'crystal' && !$device.desktop) ? true : false,
 		mobileSubBarTitle = '',
 		mobileNavBarTitleSwap = false,
 		mobileBarTitle = '',
@@ -369,7 +369,7 @@
 	};
 
 	const animate = (node) => {
-		if ($device.mobile) {
+		if (!$device.desktop) {
 			return fullSize ? scale(node, { delay: 0, start: 0.93, opacity: 0, duration: 300, easing: expoOut }) : scale(node, { start: 0.9, duration: 300, easing: expoOut });
 		} else {
 			return fullSize ? fly(node, { delay: 0, y: 100, duration: 350, easing: expoOut, opacity: 1 }) : scale(node, { start: 0.9, duration: 300, easing: expoOut });
@@ -377,7 +377,7 @@
 	};
 
 	const animateBG = (node) => {
-		if ($device.mobile) {
+		if (!$device.desktop) {
 			return scale(node, { delay: 300, start: 1, opacity: 0, duration: 150, easing: quartInOut });
 		} else {
 			return fade(node, { delay: 0, duration: 150, easing: quartInOut });
@@ -430,7 +430,7 @@
 				bind:offsetWidth={modalWidth}
 				bind:offsetHeight={modalHeight}>
 				<!-- OB TITLE AND ICON -->
-				{#if mobileNavBar && $device.mobile}
+				{#if mobileNavBar && !$device.desktop}
 					<div class="mobileNavBar bg-blur d-flex flex-row align-items-center justify-content-between gap-1 p-f z10 top-0 w100">
 						{#if mobileBarClose || mobileBarBack}
 							<div class="m_n_b_bb d-flex align-items-center justify-content-center" on:click={handleMobileBarBackClose}>
@@ -752,10 +752,7 @@
 		.m_bar_top {
 			height: 46px;
 		}
-	}
 
-	/* MOBILE */
-	@media (max-width: 767px) {
 		.hasMB .OBox {
 			padding-top: 3rem !important;
 		}
@@ -793,5 +790,9 @@
 			position: fixed;
 			bottom: 0;
 		}
+	}
+
+	/* MOBILE */
+	@media (max-width: 767px) {
 	}
 </style>

@@ -5,6 +5,8 @@
         
 -->
 <script lang="ts">
+	import { scale } from 'svelte/transition';
+	import { onMount } from 'svelte';
 	export let steps = [];
 	export let activeStep = null;
 	export let className = '';
@@ -13,6 +15,11 @@
 	$: active = activeStep ? activeStep : '';
 
 	$: activeIndex = steps ? steps.findIndex((step) => step.step == active) : 0;
+
+	let isMounted = false;
+	onMount(() => {
+		isMounted = true;
+	});
 
 	function handleActiveTab(step) {
 		activeStep = null;
@@ -26,7 +33,8 @@
 
 <div class="bbStepsBar w100 d-flex flex-row align-items-center {className}">
 	{#each steps as step, i}
-		<span class="flex-1 {!completed && i == activeIndex ? 'active' : i < activeIndex ? 'done' : !completed ? '' : 'done'}"><i />{step.name}</span>
+		<span in:scale={{ duration: 500, start: isMounted ? 0.8 : 1 }} class="flex-1 {!completed && i == activeIndex ? 'active' : i < activeIndex ? 'done' : !completed ? '' : 'done'}"
+			><i />{step.name}</span>
 	{/each}
 </div>
 

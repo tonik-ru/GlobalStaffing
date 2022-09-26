@@ -44,6 +44,7 @@ export const getSessionSettings = async (payload?: Object) => {
 				}
 			}
 		} else {
+			autoLogoff = true;
 			if (!location.pathname.toLowerCase().startsWith('/login') && !location.pathname.toLowerCase().startsWith('/register')) {
 				userLogoff(autoLogoff ? true : false);
 				autoLogoff = false;

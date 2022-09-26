@@ -27,8 +27,6 @@
 		offlineReady.set(false);
 		needRefresh.set(false);
 	}
-
-	$: console.log($needRefresh);
 </script>
 
 {#if $needRefresh}

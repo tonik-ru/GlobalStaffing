@@ -65,6 +65,8 @@ export const userLogoff = async (auto = false, refresh = true, force = false) =>
 
 	if (refresh) {
 		if (auto) {
+			let locationStore = location.href;
+			storage.setCookie('ral', locationStore, 0.003);
 			location.replace('/login?sessionexpired=1');
 			// await goto('/login?sessionexpired=1')
 		} else {
@@ -629,7 +631,15 @@ export class Login {
 					await handleInit();
 					_LoginInterface = clone(LoginMethods);
 					LoginInterface.update((value) => (value = _LoginInterface));
-					goto('/');
+
+					/* try recover previous session location or requested path location */
+					let ral = storage.getCookie('ral');
+					if (ral) {
+						storage.deleteCookie('ral');
+						location.replace(ral);
+					} else {
+						goto('/');
+					}
 					return;
 					// setTimeout(async () => {
 					// 	// window.location.href = _LoginInterface.objects.loginObj.waitingURL;
