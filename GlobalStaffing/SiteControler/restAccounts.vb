@@ -744,8 +744,9 @@ Public Class restAccounts
                                 Throw New gsException("KYC is required")
                             End If
 
-                            Dim apiKey As String = ConfigurationManager.AppSettings("MasterWyreApiKey")
-                            Dim apiSecret As String = ConfigurationManager.AppSettings("MasterWyreApiSecret")
+                            Dim Theme = SessionBasket.CurrentTheme("")
+                            Dim apiKey As String = Theme.masterWyreApiKey
+                            Dim apiSecret As String = Theme.masterWyreApiSecret
                             Dim apiEnv As String = ConfigurationManager.AppSettings("MasterWyreEnv")
 
                             'apiEnv = "1"

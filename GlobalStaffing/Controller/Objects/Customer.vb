@@ -106,6 +106,8 @@ Public Class Customer
     Public Property MerchantApiKey As String
     Public Property MerchantApiSecret As String
     Public Property RunBatch As Boolean
+    Public Property themeID As Integer
+    Public Property themeURL As String
 
     Public Property kycBlockReason As String
     Public Property kycBlockLevel As Integer
@@ -118,6 +120,8 @@ Public Class Customer
             .Name = R.Item("name").ToString
             .Tag = R.Item("tag").ToString
             .ActiveStatus = Val(R.Item("ActiveStatus"))
+            .themeID = Val(R("themeID").ToString)
+            .themeURL = R("themeURL").ToString
             .TempWallet = R.Item("tempWallet").ToString
             .TempWalletPrivateKeyID = R.Item("tempWalletPrivateKeyID").ToString
             .TempWalletAgreementHook = R.Item("tempWalletAgreementHook").ToString

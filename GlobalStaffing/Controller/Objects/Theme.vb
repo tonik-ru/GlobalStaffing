@@ -17,6 +17,9 @@ Public Class Theme
     Public Property ProfitShareCustomerID As Integer
     Public Property ProfitShareFriendAmount As Decimal
 
+    Public Property masterWyreApiKey As String
+    Public Property masterWyreApiSecret As String
+
     Public Property Terms As String
     Public Property Privacy As String
 
@@ -38,6 +41,9 @@ Public Class Theme
 
         ProfitShareCustomerID = Val(R("ProfitShareCustomerID").ToString)
         ProfitShareFriendAmount = Val(R("ProfitShareFriendAmount").ToString)
+
+        masterWyreApiKey = R("masterWyreApiKey").ToString
+        masterWyreApiSecret = R("masterWyreApiSecret").ToString
 
         Dim temp As New StringBuilder
         If WriteCompressedFile("text/css", "terms.htm", temp) Then

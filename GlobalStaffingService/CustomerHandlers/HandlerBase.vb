@@ -227,7 +227,7 @@ Public MustInherit Class HandlerBase
         refundWalletBTCPrivateKeyID = GlobalStaffing.Common.ConvertString(R("refundWalletBTCPrivateKeyID"))
         'RefundWalletBTCLastBlock = GlobalStaffing.Common.ConvertLong(R("refundWalletBTCLastBlock"))
         reserveID = GlobalStaffing.Common.ConvertLong(R("reserveID"))
-        ThemeURL = GlobalStaffing.Common.ConvertString(R("themeURL"))
+        'ThemeURL = GlobalStaffing.Common.ConvertString(R("themeURL"))
         Customer = New Customer(R, R.GetChildRows("CustomerCoins"), R.GetChildRows("CustomerAccounts"))
         Dim ds = GlobalStaffing.SessionBasket.Plaids(CustomerID)
         Plaids = ds.Tables(1).Select.Select(Function(x) New PlaidAccount(x)).ToList()
@@ -303,7 +303,6 @@ Public MustInherit Class HandlerBase
     Property Plaids As List(Of PlaidAccount)
     Property PlaidTokens As List(Of PlaidToken)
     Property CustomerID As Integer
-    Property ThemeURL As String
     Property IntermediateSegmentID As Integer
     'Property Name As String
     ReadOnly Property IncomingAddress As String

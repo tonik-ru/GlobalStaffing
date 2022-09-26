@@ -2998,7 +2998,7 @@ Public Class SessionBasket
             End If
 
             If ReservePoolMgr.IsWyreReserveNeeded(fromAppO) AndAlso ExchangeInfo1 Is Nothing Then
-                ExchangeInfo1 = ReservePoolMgr.GetMasterWyreExchangeAcc()
+                ExchangeInfo1 = ReservePoolMgr.GetMasterWyreExchangeAcc(Customer.themeURL)
                 NeedWalletTransfer = False
             End If
 

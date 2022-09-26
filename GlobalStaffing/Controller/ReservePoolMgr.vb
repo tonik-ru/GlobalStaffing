@@ -847,10 +847,10 @@ Public Class ReservePoolMgr
         Return customerApp.Provider = eNetworkProvider.Wyre
     End Function
 
-    Public Shared Function GetMasterWyreExchangeAcc() As ExchangeService.ExchangeAccountAuth
-        Dim reader = New AppSettingsReader()
-        Dim apiKey = CStr(reader.GetValue("MasterWyreApiKey", GetType(String)))
-        Dim apiSecret = CStr(reader.GetValue("MasterWyreApiSecret", GetType(String)))
+    Public Shared Function GetMasterWyreExchangeAcc(themeURL As String) As ExchangeService.ExchangeAccountAuth
+        Dim Theme = SessionBasket.CurrentTheme(themeURL)
+        Dim apiKey As String = Theme.masterWyreApiKey
+        Dim apiSecret As String = Theme.masterWyreApiSecret
 
         Dim acc = New ExchangeService.ExchangeAccountAuth With
         {

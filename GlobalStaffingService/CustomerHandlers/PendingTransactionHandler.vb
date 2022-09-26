@@ -1182,7 +1182,7 @@ Public Class PendingTransactionHandler
                                 Try
                                     If newConfirmStatus = eTransactionStatus.Cancelled Then Await FakeRefund(T).ConfigureAwait(False)
                                     If SkipNotification(T) = False Then
-                                        GlobalStaffing.Notifications.SendPaymentStatusNotification(ThemeURL, CustomerID, T.type, P?.ID, Wfrom?.appGroupID, Wto?.appGroupID, T.fromAmountFiat, newConfirmStatus)
+                                        GlobalStaffing.Notifications.SendPaymentStatusNotification(Customer.themeURL, CustomerID, T.type, P?.ID, Wfrom?.appGroupID, Wto?.appGroupID, T.fromAmountFiat, newConfirmStatus)
                                     End If
                                 Catch ex As Exception
                                     Logger.Log("PendingTransactionHandler.runAsync ProcessStep1 customerID: " & CustomerID & " / tID: " & T.id, ex)
@@ -1267,7 +1267,7 @@ Public Class PendingTransactionHandler
                                             Await FakeRefund(T).ConfigureAwait(False)
                                             GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.fromAddress, T.fromCoinCode)
                                             Try
-                                                GlobalStaffing.Notifications.SendPaymentStatusNotification(ThemeURL, CustomerID, T.type, P?.ID, Wfrom?.appGroupID, Wto?.appGroupID, T.fromAmountFiat, eTransactionStatus.Cancelled)
+                                                GlobalStaffing.Notifications.SendPaymentStatusNotification(Customer.themeURL, CustomerID, T.type, P?.ID, Wfrom?.appGroupID, Wto?.appGroupID, T.fromAmountFiat, eTransactionStatus.Cancelled)
                                             Catch ex As Exception
                                                 Logger.Log("PendingTransactionHandler.runAsync ProcessStep1 customerID: " & CustomerID & " / tID: " & T.id, ex)
                                             End Try
@@ -1287,7 +1287,7 @@ Public Class PendingTransactionHandler
                                         Await FakeRefund(T).ConfigureAwait(False)
                                         GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.fromAddress, T.fromCoinCode)
                                         Try
-                                            GlobalStaffing.Notifications.SendPaymentStatusNotification(ThemeURL, CustomerID, T.type, P?.ID, Wfrom?.appGroupID, Wto?.appGroupID, T.fromAmountFiat, eTransactionStatus.Cancelled)
+                                            GlobalStaffing.Notifications.SendPaymentStatusNotification(Customer.themeURL, CustomerID, T.type, P?.ID, Wfrom?.appGroupID, Wto?.appGroupID, T.fromAmountFiat, eTransactionStatus.Cancelled)
                                         Catch ex As Exception
                                             Logger.Log("PendingTransactionHandler.runAsync ProcessStep1 customerID: " & CustomerID & " / tID: " & T.id, ex)
                                         End Try
@@ -1440,7 +1440,7 @@ Public Class PendingTransactionHandler
                                     If String.IsNullOrEmpty(T.toAddress) = False Then
                                         GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.toAddress, T.toCoinCode)
                                     End If
-                                    GlobalStaffing.Notifications.SendPaymentStatusNotification(ThemeURL, CustomerID, T.type, P?.ID, Wfrom?.appGroupID, Wto?.appGroupID, T.fromAmountFiat, newConfirmStatus)
+                                    GlobalStaffing.Notifications.SendPaymentStatusNotification(Customer.themeURL, CustomerID, T.type, P?.ID, Wfrom?.appGroupID, Wto?.appGroupID, T.fromAmountFiat, newConfirmStatus)
                                     Return True
                                 ElseIf status = eTransactionStatus.Complete Then
                                     newConfirmStatus = eTransactionStatus.ProcessingInt
@@ -1498,7 +1498,7 @@ Public Class PendingTransactionHandler
                                         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                                         Await FakeRefund(T).ConfigureAwait(False)
                                         Try
-                                            GlobalStaffing.Notifications.SendPaymentStatusNotification(ThemeURL, CustomerID, T.type, P?.ID, Wfrom?.appGroupID, Wto?.appGroupID, T.fromAmountFiat, eTransactionStatus.Cancelled)
+                                            GlobalStaffing.Notifications.SendPaymentStatusNotification(Customer.themeURL, CustomerID, T.type, P?.ID, Wfrom?.appGroupID, Wto?.appGroupID, T.fromAmountFiat, eTransactionStatus.Cancelled)
                                         Catch ex As Exception
                                             Logger.Log("PendingTransactionHandler.runAsync ProcessStep1 customerID: " & CustomerID & " / tID: " & T.id, ex)
                                         End Try
@@ -1560,7 +1560,7 @@ Public Class PendingTransactionHandler
                 If String.IsNullOrEmpty(T.toAddress) = False Then
                     GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.toAddress, T.toCoinCode)
                 End If
-                GlobalStaffing.Notifications.SendPaymentStatusNotification(ThemeURL, CustomerID, T.type, P?.ID, Wfrom?.appGroupID, Wto?.appGroupID, T.fromAmountFiat, newConfirmStatus)
+                GlobalStaffing.Notifications.SendPaymentStatusNotification(Customer.themeURL, CustomerID, T.type, P?.ID, Wfrom?.appGroupID, Wto?.appGroupID, T.fromAmountFiat, newConfirmStatus)
             End If
 
             Return (newConfirmStatus = eTransactionStatus.Cancelled OrElse newConfirmStatus = eTransactionStatus.Pending)
@@ -2019,7 +2019,7 @@ Public Class PendingTransactionHandler
                 Try
                     If SkipNotification(T) = False Then
                         Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
-                        GlobalStaffing.Notifications.SendPaymentStatusNotification(ThemeURL, CustomerID, T.type, P?.ID, Wfrom?.appGroupID, Wto?.appGroupID, T.fromAmountFiat, newConfirmStatus)
+                        GlobalStaffing.Notifications.SendPaymentStatusNotification(Customer.themeURL, CustomerID, T.type, P?.ID, Wfrom?.appGroupID, Wto?.appGroupID, T.fromAmountFiat, newConfirmStatus)
                     End If
                 Catch ex As Exception
                     Logger.Log("PendingTransactionHandler.runAsync ProcessStep4 customerID: " & CustomerID & " / tID: " & T.id, ex)
@@ -2218,7 +2218,7 @@ Public Class PendingTransactionHandler
 
             If newConfirmStatus = eTransactionStatus.Cancelled Then
                 Try
-                    GlobalStaffing.Notifications.SendPaymentStatusNotification(ThemeURL, CustomerID, T.type, P?.ID, Wfrom?.appGroupID, Wto?.appGroupID, T.fromAmountFiat, newConfirmStatus)
+                    GlobalStaffing.Notifications.SendPaymentStatusNotification(Customer.themeURL, CustomerID, T.type, P?.ID, Wfrom?.appGroupID, Wto?.appGroupID, T.fromAmountFiat, newConfirmStatus)
                 Catch ex As Exception
                     Logger.Log("PendingTransactionHandler.runAsync ProcessStep5 customerID: " & CustomerID & " / tID: " & T.id, ex)
                 End Try
@@ -2926,7 +2926,7 @@ Public Class PendingTransactionHandler
                         End If
 
                         If forceMasterWyre Then
-                            ExchangeInfo1 = ReservePoolMgr.GetMasterWyreExchangeAcc()
+                            ExchangeInfo1 = ReservePoolMgr.GetMasterWyreExchangeAcc(Customer.themeURL)
                         End If
 
                         If P.Type = eDestinationProfileType.Withdraw AndAlso withdrawExchangeID <> ExchangeService.Exchange.BinanceJE Then
@@ -3278,7 +3278,7 @@ Public Class PendingTransactionHandler
 
             If newConfirmStatus = eTransactionStatus.Cancelled Then
                 Try
-                    GlobalStaffing.Notifications.SendPaymentStatusNotification(ThemeURL, CustomerID, T.type, P?.ID, wFrom?.appGroupID, wTo?.appGroupID, T.fromAmountFiat, newConfirmStatus)
+                    GlobalStaffing.Notifications.SendPaymentStatusNotification(Customer.themeURL, CustomerID, T.type, P?.ID, wFrom?.appGroupID, wTo?.appGroupID, T.fromAmountFiat, newConfirmStatus)
                 Catch ex As Exception
                     Logger.Log("PendingTransactionHandler.runAsync ProcessStep6 customerID: " & CustomerID & " / tID: " & T.id, ex)
                 End Try
@@ -3550,7 +3550,7 @@ Public Class PendingTransactionHandler
             If newConfirmStatus = eTransactionStatus.Cancelled OrElse newConfirmStatus = eTransactionStatus.Complete Then
                 Try
                     If SkipNotification(T) = False Then
-                        GlobalStaffing.Notifications.SendPaymentStatusNotification(ThemeURL, CustomerID, T.type, P?.ID, Wfrom?.appGroupID, Wto?.appGroupID, T.fromAmountFiat, newConfirmStatus)
+                        GlobalStaffing.Notifications.SendPaymentStatusNotification(Customer.themeURL, CustomerID, T.type, P?.ID, Wfrom?.appGroupID, Wto?.appGroupID, T.fromAmountFiat, newConfirmStatus)
                     End If
                 Catch ex As Exception
                     Logger.Log("PendingTransactionHandler.runAsync ProcessStep7 customerID: " & CustomerID & " / tID: " & T.id, ex)
@@ -3720,7 +3720,7 @@ Public Class PendingTransactionHandler
                             Await AccountingStep8(T, coin, toCoin, Wfrom, realFee - filedGasAmount, filedFee - filedGasAmount, Wto).ConfigureAwait(False)
                             Try
                                 If SkipNotification(T) = False Then
-                                    GlobalStaffing.Notifications.SendPaymentCompleteNotification(ThemeURL, CustomerID, P.Name, FormatCurrency(T.fromAmountFiat))
+                                    GlobalStaffing.Notifications.SendPaymentCompleteNotification(Customer.themeURL, CustomerID, P.Name, FormatCurrency(T.fromAmountFiat))
                                 End If
                             Catch ex As Exception
                                 Logger.Log("PendingTransactionHandler.runAsync ProcessStep8 customerID: " & CustomerID & " / tID: " & T.id, ex)
@@ -3880,7 +3880,7 @@ Public Class PendingTransactionHandler
                 If newConfirmStatus = eTransactionStatus.Cancelled OrElse newConfirmStatus = eTransactionStatus.Complete Then
                     Try
                         If SkipNotification(T) = False Then
-                            GlobalStaffing.Notifications.SendPaymentStatusNotification(ThemeURL, CustomerID, T.type, P?.ID, Wfrom?.appGroupID, Wto?.appGroupID, T.fromAmountFiat, newConfirmStatus)
+                            GlobalStaffing.Notifications.SendPaymentStatusNotification(Customer.themeURL, CustomerID, T.type, P?.ID, Wfrom?.appGroupID, Wto?.appGroupID, T.fromAmountFiat, newConfirmStatus)
                         End If
                     Catch ex As Exception
                         Logger.Log("PendingTransactionHandler.runAsync ProcessStep8 customerID: " & CustomerID & " / tID: " & T.id, ex)
@@ -3961,7 +3961,7 @@ Public Class PendingTransactionHandler
                     Dim Wfrom = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
                     Dim Wto = FindWallet(T.toAddress, T.toCoinCode, T.Network)
                     Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
-                    GlobalStaffing.Notifications.SendPaymentStatusNotification(ThemeURL, CustomerID, T.type, P?.ID, Wfrom?.appGroupID, Wto?.appGroupID, T.fromAmountFiat, newConfirmStatus)
+                    GlobalStaffing.Notifications.SendPaymentStatusNotification(Customer.themeURL, CustomerID, T.type, P?.ID, Wfrom?.appGroupID, Wto?.appGroupID, T.fromAmountFiat, newConfirmStatus)
                 Catch ex As Exception
                     Logger.Log("PendingTransactionHandler.runAsync ProcessStep8 customerID: " & CustomerID & " / tID: " & T.id, ex)
                 End Try
