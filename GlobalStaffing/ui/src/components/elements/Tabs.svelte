@@ -271,7 +271,7 @@
 							on:click|preventDefault={() => handleActiveTab(tab)}
 							class:disabled={tab.disabled}>
 							{#if side && tab.icon}
-								<SvgIcon icon={tab.icon} className="svg-20 me-1" />
+								<SvgIcon icon={tab.icon} className="svg-20 me-1" size={tab.iconSize} />
 							{/if}
 							{tab.title}
 						</span>
@@ -296,7 +296,7 @@
 							<div class="bbTabBox d-flex flex-column w100 maxW100 {!tab.url && _activeInternal && (_activeInternal == tab.path || _activeInternal == tab.name) ? 'active' : ''}">
 								<span class="bbTabMobTitle p-3 bg-white t-6 msn" on:click|preventDefault={() => toggleAccordionActive(tab)}>
 									{#if tab.icon}
-										<SvgIcon icon={tab.icon} className="svg-20" />
+										<SvgIcon icon={tab.icon} className="svg-20" size={tab.iconSize} />
 									{/if}
 									{tab.title}
 								</span>
@@ -323,7 +323,7 @@
 							<div class="bbTabBox d-flex flex-column w100 maxW100 {!tab.url && _activeInternal && (_activeInternal == tab.path || _activeInternal == tab.name) ? 'active' : ''}">
 								<span class="bbTabMobTitle p-3 bg-white t-6 msn" on:click|preventDefault={() => toggleAccordionActive(tab)}>
 									{#if tab.icon}
-										<SvgIcon icon={tab.icon} className="svg-20" />
+										<SvgIcon icon={tab.icon} className="svg-20" size={tab.iconSize} />
 									{/if}
 									{tab.title}
 								</span>
@@ -361,7 +361,7 @@
 								: ''}"
 							on:click|preventDefault={() => handleActiveTab(tab)}>
 							{#if tab.icon}
-								<SvgIcon icon={tab.icon} className="svg-16" iconAlign={tab.iconAlign ? tab.iconAlign : ''} />
+								<SvgIcon icon={tab.icon} className="svg-16" iconAlign={tab.iconAlign ? tab.iconAlign : ''} size={tab.iconSize} />
 							{/if}
 							{tab.title}
 						</span>
@@ -477,7 +477,7 @@
 		border-radius: 5px;
 		background: var(--bg-white);
 		margin-bottom: 10px;
-		box-shadow: 0px 3px 7px -3px rgb(8 21 64 / 12%);
+		box-shadow: var(--shadow-ticket);
 	}
 	.bbTabs.side > span:not(.bbTab_gn).active:after {
 		left: 100%;
@@ -511,7 +511,7 @@
 	}
 
 	.bbTab_gn:not(:first-of-type) {
-		margin-top: 15px;
+		margin-top: 20px;
 	}
 
 	/* ACCORDION style */

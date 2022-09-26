@@ -30,7 +30,7 @@
 			let newParams = $params;
 			delete newParams['s'];
 			delete newParams['d'];
-			$goto($activeRoute.leaf.node.path, newParams);
+			$goto($activeRoute.leaf.node.path, newParams, { mode: 'replace' });
 		}
 		isMounted = true;
 	});
@@ -64,7 +64,7 @@
 
 	const handleTypeLoad = (type) => {
 		if (($params.w != 'pay' && $params.w != 'transfer') || ($params.w == 'pay' && type != 1) || ($params.w == 'transfer' && type != 0)) {
-			$goto($activeRoute.leaf.node.path, { ...$activeRoute.params, w: type == 1 ? 'pay' : 'transfer' });
+			$goto($activeRoute.leaf.node.path, { ...$activeRoute.params, w: type == 1 ? 'pay' : 'transfer' }, { mode: 'replace' });
 		}
 	};
 	$: dashboardUrl = $activeRoute.url && $activeRoute.url.substring(0, $activeRoute.url.indexOf('?')) == '/';
@@ -91,7 +91,7 @@
 			mobileBarBack={$PaymentsInterface.ui.wizardStep > 1}
 			mobileNavBarTitleSwap={$PaymentsInterface.ui.wizardStep > 1}
 			on:back={() => payments.navigate(false)}
-			footClass="p-r"
+			footClass={$device.desktop ? 'p-r' : ''}
 			on:submit={() => payments.navigate()}
 			on:close={() => payments.onCloseWizard()}>
 			<svelte:fragment slot="aboveContent">
