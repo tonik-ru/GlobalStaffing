@@ -5,6 +5,7 @@
 	import { FormatString } from '../../services/utilities/format';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { Accounts } from '../Dashboard/services';
+	import { device } from '../../services/utilities/general';
 
 	let isMounted = false;
 	let NFTStorage;
@@ -71,7 +72,7 @@
 					<SvgIcon className="text-white" icon={machinesStatus == 1 ? 'check-white' : 'warning-black'} size={14} />
 				</span>
 				<span class="t-6 ms-1">
-					<span class="db lh-sm">
+					<span class="db lh-sm mfs90">
 						{#if machinesStatus == 1}
 							Machine{machinesArray.length > 1 ? 's' : ''} running
 						{:else if machinesStatus == 2}
@@ -84,7 +85,7 @@
 					</span>
 					<span class="db lh-1 fs80 text-muted">Active Machines: {activeMachines}</span>
 				</span>
-				<Button text="Details" kind="default" className="round ms-auto" />
+				<Button text={$device.desktop ? 'Details' : ''} kind="default" className="round ms-auto {!$device.desktop ? 'btn-circle' : ''}" icon={!$device.desktop ? 'arrow-right' : ''} />
 			</div>
 		{:else}
 			No Mining Machines Found
