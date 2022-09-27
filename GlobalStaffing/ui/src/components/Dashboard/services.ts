@@ -705,10 +705,12 @@ export class Accounts {
 	};
 
 	transferFromAccount = (id) => {
-		goto(`/?w=transfer&s=${id}`);
+		let loc = location.pathname;
+		goto(`${loc}/?w=transfer&s=${id}`);
 	};
 	payFromAccount = (id) => {
-		goto(`/?w=pay&s=${id}`);
+		let loc = location.pathname;
+		goto(`${loc}/?w=pay&s=${id}`);
 	};
 
 	generateAccountContextItems = (account) => {

@@ -297,6 +297,7 @@
 			items.filter((i) => i[itemValueKey] == selectedValue).length == 0 &&
 			forceDefault.filter((i) => i[itemValueKey] == selectedValue).length == 0
 		) {
+			console.log('dd 300');
 			selectedValue = undefined;
 			process = true;
 			ddReset = true;
@@ -310,8 +311,8 @@
 			ddReset = true;
 		}
 
-		if (process && ref && iteration < 1000) {
-			console.log('dd-init');
+		if (process && ref && iteration < 500) {
+			console.log(`dd-init`);
 			if (selectedValue !== undefined) {
 				currentValue = selectedValue;
 			}
@@ -483,7 +484,10 @@
 				clearTimeout(dispatchTmr);
 				dispatchTmr = setTimeout(() => {
 					// CONFIRM A SELECTION
-					dispatch('select');
+					if (selectedValue && selectedItem) {
+						// ONLY DISPATCH SELECT IF ITEM SELECTED ACTUALLY EXISTS, OTHER IT WILL GO INTO INFINITE LOOP!
+						dispatch('select');
+					}
 
 					// reinit google places logic
 					if (addressAutocomplete.addressInputID && initPlaces) {
