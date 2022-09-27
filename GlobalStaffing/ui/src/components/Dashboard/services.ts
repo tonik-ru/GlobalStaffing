@@ -788,8 +788,8 @@ export class Accounts {
 			_editModalInterface.open = true;
 		}
 
-		updateStore.store = AccountSettings;
-		updateStore.key = 'modals.editAccountModal';
+		updateStore.store = AccountsInterface;
+		updateStore.object = 'modals.editAccountModal';
 		updateStore.value = _editModalInterface;
 		updateStore.update();
 	};
@@ -805,8 +805,8 @@ export class Accounts {
 	};
 	resetEditAccount = () => {
 		let _editModalInterface = clone(AccountsMethods.modals.editAccountModal);
-		updateStore.store = AccountSettings;
-		updateStore.key = 'modals.editAccountModal';
+		updateStore.store = AccountsInterface;
+		updateStore.object = 'modals.editAccountModal';
 		updateStore.value = _editModalInterface;
 		updateStore.update();
 	};
