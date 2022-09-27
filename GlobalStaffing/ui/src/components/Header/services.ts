@@ -43,6 +43,7 @@ export class Notifications {
 	getNotifications = async () => {
 		let userInfo = get(accountInformation);
 		let getApprovals = get(approvals);
+
 		if (location.pathname.toLowerCase().startsWith('/login')) {
 			return undefined;
 		}

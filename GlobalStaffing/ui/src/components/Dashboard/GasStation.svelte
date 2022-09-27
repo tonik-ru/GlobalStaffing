@@ -83,6 +83,27 @@
 	</span>
 	<!-- <span class="flex-break t-6 mb-1 dt w100 muted fs90">Blockchain Gas Prices</span> -->
 
+	{#if isMounted}
+		<div class="d-flex flex-row mp0 mb-3">
+			<div class="col shadow-ticket msn br-100 d-flex justify-content-start align-items-center bg-white p-1 gap-2 c-p" on:click={() => gotoBilling()}>
+				<span class="bg-default br-100 d-flex align-items-center justify-content-center ms-1" style="width:26px; height:26px">
+					<SvgIcon icon="gas" size={14} className="bba-primary" />
+				</span>
+				<span class="d-flex flex-column">
+					<span class="t-6 fs110 lh-1">{FormatString.Currency($escrow)}</span>
+					<span class="t-4 text-muted-light fs80 lh-sm">Gas Account Balance</span>
+				</span>
+				<span class="d-flex ms-auto">
+					<Button onClick={() => gotoBilling()} text="Manage" kind="default" className="round " />
+				</span>
+			</div>
+		</div>
+	{:else}
+		<ActivityLoader height="80" />
+	{/if}
+
+	<span class="flex-break t-6 mb-1 dt w100 muted fs90">Gas Prices Tracker</span>
+
 	{#if hasGasPrices && ERC20usdc && BTCusdc}
 		<div class="d-flex flex-row mp0 mb-3">
 			<div class="d-flex flex-fill shadow-ticket msn b-r d-flex flex-column bg-white p-4 me-2 cursor-p h-primary" on:click={() => getGas('ETH')}>
@@ -100,26 +121,6 @@
 		</div>
 	{:else}
 		<ActivityLoader height="160" />
-	{/if}
-	<span class="flex-break t-6 mb-1 dt w100 muted fs90">Your Gas Account</span>
-
-	{#if isMounted}
-		<div class="d-flex flex-row mp0">
-			<div class="col shadow-ticket msn br-100 d-flex justify-content-start align-items-center bg-white p-1 gap-2">
-				<span class="bg-default br-100 d-flex align-items-center justify-content-center ms-1" style="width:26px; height:26px">
-					<SvgIcon icon="gas" size={14} className="bba-primary" />
-				</span>
-				<span class="d-flex flex-column">
-					<span class="t-6 fs110 lh-1">{FormatString.Currency($escrow)}</span>
-					<span class="t-4 text-muted-light fs80 lh-sm">Gas Account Balance</span>
-				</span>
-				<span class="d-flex ms-auto">
-					<Button onClick={() => gotoBilling()} text="Manage" kind="default" className="round " />
-				</span>
-			</div>
-		</div>
-	{:else}
-		<ActivityLoader height="80" />
 	{/if}
 </div>
 

@@ -691,34 +691,34 @@ div.pac-container { z-index: 1001; }
 .topPageLoader {position: fixed; width:100vw; height:4px; z-index: 99999; top:0; left:0; display: none; opacity: 0; transition: opacity 0.3s ease;}
 .topPageLoader.db-i {opacity: 1;}
 .topPageLoader, .topPageLoader:before {
-          height: 4px;
-          width: 100%;
-          margin: 0;
-          position:fixed; z-index:9999; top:0; left:0;
-        }
-        .topPageLoader {
-            background-color: transparent;
-        }
-        .topPageLoader:before {
-          background-color: #2f70f7;
-          content: '';
-          -webkit-animation: running-progress 2.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-          animation: running-progress 2.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-        }
-        @-webkit-keyframes running-progress {
-          0% { margin-left: 0%; margin-right: 100%; left:-200%; }
-          20% { margin-left: 0%; margin-right: 100%; left:-100%; }
-          50% { margin-left: 50%; margin-right: 0%; }
-          100% { margin-left: 100%; margin-right: 0%; left:0;}
-        }
-        @keyframes running-progress {
-          0% { margin-left: 0%; margin-right: 100%; left:-200%; }
-          20% { margin-left: 0%; margin-right: 100%; left:-100%; }
-          50% { margin-left: 50%; margin-right: 0%; }
-          100% { margin-left: 100%; margin-right: 0%; left:0;}
-        }
+    height: 4px;
+    width: 100%;
+    margin: 0;
+    position:fixed; z-index:9999; top:0; left:0;
+}
+.topPageLoader {
+    background-color: transparent;
+}
+.topPageLoader:before {
+    background-color: #2f70f7;
+    content: '';
+    -webkit-animation: running-progress 2.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    animation: running-progress 2.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
 
 
+@-webkit-keyframes running-progress {
+    0% { margin-left: 0%; margin-right: 100%; left:-200%; }
+    20% { margin-left: 0%; margin-right: 100%; left:-100%; }
+    50% { margin-left: 50%; margin-right: 0%; }
+    100% { margin-left: 100%; margin-right: 0%; left:0;}
+}
+@keyframes running-progress {
+    0% { margin-left: 0%; margin-right: 100%; left:-200%; }
+    20% { margin-left: 0%; margin-right: 100%; left:-100%; }
+    50% { margin-left: 50%; margin-right: 0%; }
+    100% { margin-left: 100%; margin-right: 0%; left:0;}
+}
 
 @keyframes rotating {
     100% { transform: rotate(360deg); -webkit-transform: rotate(360deg); }

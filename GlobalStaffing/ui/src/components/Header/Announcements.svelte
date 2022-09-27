@@ -56,7 +56,9 @@
 	{#if list && list.length}
 		<span class="bg-danger br-100 d-flex lh-1 bg-danger-text align-items-center justify-content-center t-6 fs75 p-a c-p">{list.length}</span>
 	{/if}
-	<SvgIcon icon="bell-o" size={18} className="c-p" />
+	<span on:click={() => $goto('/announcements')}>
+		<SvgIcon icon="bell-o" size={18} className="c-p" />
+	</span>
 
 	{#if showMenu}
 		<div class="bbAnn_w b-r bg-white shadow-menu msn p0 p-a z5 align-self-start d-flex flex-column" in:fly={{ y: 25, duration: 200, easing: quadIn }}>
@@ -71,7 +73,7 @@
 						<div class="p-3">
 							<div class="d-flex flex-row gap-2">
 								<SvgIcon icon={announce.type == 1 ? 'info' : 'warning-black'} size={18} className="mt-1 {announce.type == 1 ? 'text-muted-light' : 'text-warning'}" />
-								<div class="d-flex flex-column c-p flex-1" on:click={() => $goto(`/announcements/`, { id: announce.id })}>
+								<div class="d-flex flex-column c-p flex-1" on:click={() => $goto(`/announcements`, { id: announce.id })}>
 									<span class="h-link-text">{announce.text}</span>
 									<span class="fs75 text-muted mt-2">{Dates.TimeAgo(announce.dt)}</span>
 								</div>

@@ -98,7 +98,7 @@
 	};
 	const handleBSItemSelect = (selectedValue) => {
 		selectedValue = selectedValue;
-		dispatch('select', { detail: { selectedValue } });
+		dispatch('select', { selectedValue });
 	};
 
 	const handleItemsConstructor = () => {
