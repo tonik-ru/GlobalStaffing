@@ -45,6 +45,7 @@ export const accountLocale = derived(sessionSettings, ($sessionSettings) => {
 		return undefined;
 	}
 	const newObj = {
+		countryCode: $sessionSettings.countryCode,
 		locale: $sessionSettings.locale,
 		currency: $sessionSettings.currency,
 		cryptoDefault: $sessionSettings.cryptoDefault,

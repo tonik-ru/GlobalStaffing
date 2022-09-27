@@ -24,12 +24,16 @@
 		codePlaceholder = 'Code',
 		placeholder = 'Phone Number',
 		disabled = false,
-		hideCountryCode = false;
+		hideCountryCode = false,
+		defaultPhoneCountry = '';
 
 	let countries, tmr;
 
 	onMount(async () => {
 		countries = await getCountries();
+		if (defaultPhoneCountry) {
+			phoneCountry = defaultPhoneCountry;
+		}
 		parseFullNumber();
 	});
 

@@ -1,8 +1,9 @@
 <script type="ts">
 	import _ from '../../services/utilities/languages';
 	import { onMount } from 'svelte';
-	import { Input, Dropdown, Phone, Button, Boundary } from '../../services/elements';
+	import { Input, Dropdown, Phone, Button, Label } from '../../services/elements';
 	import { getCountries, getStates } from '../../services/misc/getCountriesStates';
+	import { accountLocale } from '../../services/utilities/stores';
 	import BankInformation from './BankInformation.svelte';
 
 	export let PaymentsInterface;
@@ -14,6 +15,10 @@
 
 	onMount(async () => {
 		countries = await getCountries();
+
+		if (NewRecipient && !NewRecipient.country) {
+			NewRecipient.country = $accountLocale.countryCode;
+		}
 	});
 
 	const requestStates = async (country) => {
@@ -61,10 +66,11 @@
 					bind:value={NewRecipient.emailAddress} />
 			</div>
 			<div class="col-12">
-				<Phone label="Phone number" bind:fullNumber={NewRecipient.phone} />
+				<Phone label="Phone number" defaultPhoneCountry={NewRecipient.country} bind:fullNumber={NewRecipient.phone} />
 			</div>
 			<div class="col-12">
-				<Input label="Tax ID" bind:value={NewRecipient.ein} />
+				<Label text="Tax ID" subText="Required only for wire transfers or withdrawals" />
+				<Input bind:value={NewRecipient.ein} />
 			</div>
 
 			<div class="col-12">

@@ -10,6 +10,7 @@
 	import { SvgIcon, Tip } from '../../services/elements';
 
 	export let text: string = '';
+	export let subText: string = '';
 	export let className: string = '';
 	export let labelFor: string = '';
 	export let tip = '';
@@ -34,9 +35,15 @@
 					{text.split('*')[1]}
 				{/if}
 			{/if}
+
 			{#if tip}
 				<Tip tooltip={tip.length < 80 ? tip : undefined} title={text} text={tip} />
 			{/if}
 		</div>
+		{#if subText}
+			<span class="fs80 lh-1 d-flex flex-1">
+				{subText}
+			</span>
+		{/if}
 	</div>
 </label>

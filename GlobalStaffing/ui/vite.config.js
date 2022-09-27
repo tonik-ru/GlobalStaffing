@@ -28,6 +28,7 @@ process.argv.forEach((val, index) => {
 	}
 });
 
+console.log("REMINDER: UPDATE VERSION in package and index.html!")
 console.log(production);
 console.log(serverMode);
 export default defineConfig({

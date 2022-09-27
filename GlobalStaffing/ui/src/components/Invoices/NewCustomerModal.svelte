@@ -52,7 +52,7 @@
 			tabs={[
 				{ title: 'Contact', name: 'Contact' },
 				{ title: 'Banking', name: 'Banking' },
-				{ title: 'Accounting', name: 'Accounting' },
+				{ title: 'Accounting', name: 'Accounting', visibility: Boolean(fullRecipient.qboExists) },
 			]}
 			bind:activeComponent />
 
@@ -168,29 +168,31 @@
 				</div>
 			</div>
 
-			<div class="row w100 {activeComponent == 'Accounting' ? '' : 'dn'}">
-				<div class="col-12 col-lg-6">
-					<div class="mb-3">
-						<Dropdown
-							label="Category"
-							forceDefault={[{ Value: 'None', ID: 0 }]}
-							bind:selectedValue={recipient.categoryID}
-							items={fullRecipient.addressCategories}
-							itemsConstructor="text:Value,value:ID" />
+			{#if fullRecipient.qboExists}
+				<div class="row w100 {activeComponent == 'Accounting' ? '' : 'dn'}">
+					<div class="col-12 col-lg-6">
+						<div class="mb-3">
+							<Dropdown
+								label="Category"
+								forceDefault={[{ Value: 'None', ID: 0 }]}
+								bind:selectedValue={recipient.categoryID}
+								items={fullRecipient.addressCategories}
+								itemsConstructor="text:Value,value:ID" />
+						</div>
+						<div class="mb-3">
+							<Dropdown label="QBO Vendor" bind:selectedValue={recipient.accountingVendor} items={fullRecipient.accountingVendor} itemsConstructor="text:Value,value:ID" />
+						</div>
+						<div class="mb-3">
+							<Dropdown label="QBO Category" bind:selectedValue={recipient.accountingCategory} items={fullRecipient.accountingCategory} itemsConstructor="text:Value,value:ID" />
+						</div>
+						<!-- <div class="mb-3">
+							<Dropdown label="Agreement" bind:selectedValue={recipient.triggerID} items={fullRecipient.aggreementTrigger} itemsConstructor="text:Value,value:ID" />
+						</div> -->
 					</div>
-					<div class="mb-3">
-						<Dropdown label="Agreement" bind:selectedValue={recipient.triggerID} items={fullRecipient.aggreementTrigger} itemsConstructor="text:Value,value:ID" />
-					</div>
+					<!-- <div class="col-12 col-lg-6">
+					</div> -->
 				</div>
-				<div class="col-12 col-lg-6">
-					<div class="mb-3">
-						<Dropdown label="QBO Vendor" bind:selectedValue={recipient.accountingVendor} items={fullRecipient.accountingVendor} itemsConstructor="text:Value,value:ID" />
-					</div>
-					<div class="mb-3">
-						<Dropdown label="QBO Category" bind:selectedValue={recipient.accountingCategory} items={fullRecipient.accountingCategory} itemsConstructor="text:Value,value:ID" />
-					</div>
-				</div>
-			</div>
+			{/if}
 		</div>
 	</svelte:component>
 {/if}
