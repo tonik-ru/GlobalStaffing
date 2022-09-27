@@ -8,7 +8,7 @@
 	import PageTitle from '../PageTitle.svelte';
 	import { FormatString } from '../../services/utilities/format';
 	import { goto, afterUrlChange, params } from '@roxi/routify';
-	import EditAccount from './Tabs/EditAccount.svelte';
+	import EditAccount from './EditAccount.svelte';
 	import { Accounts as DashboardAccounts, accountActivity, AccountsInterface as AccountsDashboard } from '../Dashboard/services';
 	import AccountDetails from '../Dashboard/AccountDetails.svelte';
 	import { exchangeTypesArray, exchangeTypes, getKeyByValue, findById, appTypes } from '../../services/misc/types';

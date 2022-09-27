@@ -1531,6 +1531,10 @@ html.mobile .stickytable_wrp > table { zoom:0.7;} */
    .desktop .switch_tabs.side { padding-right: 25px; }
    .switch_tabs.side > a.active:after { left: 100%; top: 50%; border: solid transparent; content: " "; height: 0; width: 0; position: absolute; pointer-events: none; border-color: none; border-width: 8px; margin-top: -8px; }
 
+   @keyframes a { from { -webkit-transform: scale(0.5); transform: scale(0.5); opacity:0;}
+   to { -webkit-transform: scale(1); transform: scale(1); opacity:1;}
+}
+
     @-webkit-keyframes a { from { -webkit-transform: scale(0.5); transform: scale(0.5); opacity:0;}
         to { -webkit-transform: scale(1); transform: scale(1); opacity:1;}
     }
@@ -1628,7 +1632,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;} */
 
     .usrGCInnr > img { max-width: 60px; }
     .usrGCInnr { padding-left:70px;}
-    .usrGCContent .usrGCCol { display:block; vertical-align:top;}
+    .usrGCContent .usrGCCol { display:block;}
     .usrGCContent .usrGCCol.col1, .usrGCContent .usrGCCol.col2 { width: 100%; margin-bottom: 10px; zoom: 0.85; }
     .usrGCContent .usrGCCol.col3 { width:100%; zoom:0.9;}
     .usrGCBox .gsContextMenu { top: 0; zoom:1.1; }

@@ -11,7 +11,7 @@
 	import AccountDetails from './AccountDetails.svelte';
 	import Wizard from '../Accounts/Wizard.svelte';
 	import { goto, afterUrlChange, params, activeRoute } from '@roxi/routify';
-	import EditAccount from '../Accounts/Tabs/EditAccount.svelte';
+	import EditAccount from '../Accounts/EditAccount.svelte';
 
 	let core = new Accounts(),
 		_sortable,

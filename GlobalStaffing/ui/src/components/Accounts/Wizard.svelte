@@ -9,7 +9,7 @@
 	import { walletType, accountType } from '../../services/misc/types';
 
 	export let open = false,
-		data: any = {},
+		// data: any = {},
 		reinitAccountsOnDestroy = true,
 		startingType = 1,
 		onMountURLParameter = { w: 'wallet' },
