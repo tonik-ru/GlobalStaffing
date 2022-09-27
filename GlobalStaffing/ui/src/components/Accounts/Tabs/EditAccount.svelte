@@ -10,8 +10,6 @@
 
 	export let editType = '';
 	export let data;
-	export let handleClose;
-	export let saveAccount;
 	export let isDashboard = false;
 	let accounts_ = [{}],
 		proxyList = [],
@@ -55,15 +53,7 @@
 </script>
 
 {#if mounted}
-	<Modal
-		allowFootSlot={true}
-		kind="crystal"
-		title="Edit"
-		open={mounted}
-		on:submit={() => saveAccount(data)}
-		on:close={() => {
-			handleClose(false);
-		}}>
+	<Modal allowFootSlot={true} kind="crystal" title="Edit" open={mounted}>
 		<div slot="subtitle" class="w100 {$device.mobile ? 'd-none' : ''}">
 			<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
 				<div class="d-flex i-vc justify-content-between gap-1 w100">

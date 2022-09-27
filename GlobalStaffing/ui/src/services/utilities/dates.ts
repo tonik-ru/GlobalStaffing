@@ -1,4 +1,4 @@
-export class Dates {
+export default class Dates {
 	static DueDays(initDate, dueDate) {
 		const oneDay = 24 * 60 * 60 * 1000; // hours*minutes*seconds*milliseconds
 		const firstDate = new Date(dueDate).getTime();

@@ -47,59 +47,6 @@
 		isMounted = true;
 	});
 
-	const transferFromAccount = (id) => {
-		$goto($activeRoute.leaf.node.path, { w: 'transfer', s: id });
-	};
-	const payFromAccount = (id) => {
-		$goto($activeRoute.leaf.node.path, { w: 'pay', s: id });
-	};
-
-	let editType = '';
-	let modalOpen = false;
-	let data;
-	const editAccount = (object) => {
-		let type = 'accountW';
-		console.log(object, object.typeAccount);
-		// return;
-		data = object;
-
-		if (object.typeAccount == 'debitcard') {
-			type = 'accountD';
-			editType = 'cards';
-			modalOpen = true;
-		} else if (object.typeAccount == 'bankconnector') {
-			type = 'accountB';
-			return $goto('/settings/accounts/banks');
-		} else if (object.typeAccount == 'apiconnector') {
-			type = 'accountC';
-			editType = 'apps';
-			modalOpen = true;
-		} else {
-			editType = 'wallet';
-			modalOpen = true;
-		}
-		// window['redirectStorage']('/Accounts', 'editAcc', type + object.id);
-		// $goto('/settings/accounts');
-	};
-
-	const handleClose = async (e = true) => {
-		console.log('closing', data);
-		editType = '';
-		modalOpen = false;
-		data = undefined;
-	};
-
-	const saveAccount = async (dt) => {
-		console.log(dt);
-		// dt.status = 3;
-		// dt.forceOriginalBlockchain = !dt.forceOriginalBlockchain;
-		// let result = await core.saveApp(dt);
-		// if (result) {
-		// 	success = true;
-		// 	modalInfo = true;
-		// }
-	};
-
 	/* ---------- FILTERS ---------- */
 
 	let accountSmallList = false,
@@ -466,45 +413,7 @@
 											</div>
 
 											{#if !$AccountsInterface.ui.dashSettings && !a.nftStore && !a.multiCoin}
-												<Context
-													className="ms-auto"
-													items={[
-														// a.typeAccount != "apiconnector" ? {text: "Account Overview", value: "0", onClick: () => core.details(a)} : null,
-														// a.subAccounts && a.subAccounts.length > 0 ? {text: a.showSubAccounts ? "Hide Sub Accounts" : "Show Sub Accounts", value: "99", onClick: () => !a.showSubAccounts ? a.showSubAccounts = true : a.showSubAccounts = false} : null,
-														// a.subAccounts && a.subAccounts.length > 0 ? {} : null,
-														a.typeAccount == 'debitcard' ? { text: 'Fund Card', value: '1', onClick: () => $goto('/transfer', { d: a.id }) } : null,
-														(a.isTransferAllowed || a.typeAccount == 'debitcard' || a.typeAccount == 'bankconnector') &&
-														!a.multiCoin &&
-														!a.nftStore &&
-														a.typeAccount != 'apiconnector'
-															? { text: 'Account Activity', value: '0', onClick: () => accountActivity(a) }
-															: null,
-														a.isDefault ? { text: 'Pay Bills', value: '1', onClick: () => payFromAccount(a.id) } : null,
-														a.isTransferAllowed ? { text: 'Transfer Funds', value: '4', onClick: () => transferFromAccount(a.id) } : null,
-														a.isDepositAllowed ? { text: 'Deposit Funds', value: '2', onClick: () => core.details(a) } : null,
-														// a.type == 3 ? {text: "Withdraw", value: "3", onClick: () => withdrawAccount(a.id)} : null,
-														{},
-														a.typeAccount != 'bankconnector' && a.typeAccount != 'apiconnector' && a.blockchainInternalURL && a.isBB && !a.isCreditAccount
-															? {
-																	text: 'Internal Blockchain',
-																	value: '5',
-																	onClick: () => window.open(a.blockchainInternalURL, '_blank'),
-															  }
-															: null,
-														a.typeAccount != 'bankconnector' && a.typeAccount != 'apiconnector' && a.blockchainExternalURL && !a.isCreditAccount
-															? {
-																	text: a.isBB ? 'External Blockchain' : 'View Blockchain',
-																	value: '6',
-																	onClick: () => window.open(a.blockchainExternalURL, '_blank'),
-															  }
-															: null,
-														!a.isDefault && a.typeAccount != 'rewardswallet' ? { text: 'Unpin From Dashboard', value: a.id, onClick: () => core.favoriteAccount(a) } : null,
-														{},
-														!a.isCreditAccount ? { text: 'Edit Account', value: a.id, onClick: () => editAccount(a) } : null,
-														!a.isDefault && a.typeAccount != 'rewardswallet' && !a.isCreditAccount
-															? { text: 'Delete Account', value: a.id, onClick: () => core.deleteApp(a) }
-															: null,
-													]} />
+												<Context className="ms-auto" items={core.generateAccountContextItems(a)} />
 											{/if}
 											{#if a.nftStore && !$AccountsInterface.ui.dashSettings}
 												<Button
@@ -600,32 +509,7 @@
 																		<span class="fs110 mfs80 t-6 lh-1" style="margin-bottom: 2px;">{FormatString.Currency(sub.coins[0].balanceFiat)}</span>
 																		<span class="fs90 mfs70 lh-1 mfs80">{sub.coins[0].balanceCoin} {sub.coins[0].coinCodeDisplay}</span>
 																	</div>
-																	<Context
-																		className="text-start"
-																		kind="white"
-																		items={[
-																			// sub.typeAccount != "apiconnector" ? {text: "Account Overview", value: "0", onClick: () => core.details(sub)} : null,
-																			sub.typeAccount != 'apiconnector' ? { text: 'Account Activity', value: '0', onClick: () => accountActivity(sub) } : null,
-																			sub.isDefault ? { text: 'Pay Bills', value: '1', onClick: () => payFromAccount(sub.id) } : null,
-																			sub.isDepositAllowed ? { text: 'Deposit Funds', value: '2', onClick: () => core.details(sub) } : null,
-																			sub.isTransferAllowed ? { text: 'Transfer Funds', value: '4', onClick: () => transferFromAccount(sub.id) } : null,
-																			{},
-																			sub.typeAccount != 'bankconnector' && sub.typeAccount != 'apiconnector' && sub.blockchainInternalURL && sub.isBB
-																				? {
-																						text: 'Internal Blockchain',
-																						value: '5',
-																						onClick: () => window.open(sub.blockchainInternalURL, '_blank'),
-																				  }
-																				: null,
-																			sub.typeAccount != 'bankconnector' && sub.typeAccount != 'apiconnector' && sub.blockchainExternalURL
-																				? {
-																						text: sub.isBB ? 'External Blockchain' : 'View Blockchain',
-																						value: '6',
-																						onClick: () => window.open(sub.blockchainExternalURL, '_blank'),
-																				  }
-																				: null,
-																			{ text: 'Edit Account', value: sub.id, onClick: () => editAccount(sub) },
-																		]} />
+																	<Context className="text-start" kind="white" items={core.generateSubAccountContextItems(sub)} />
 																</div>
 															</div>
 														</div>
@@ -670,8 +554,14 @@
 		<AccountDetails open={$AccountsInterface.objects.details} data={$AccountsInterface.objects.detailsData} on:close={core.detailsClose} />
 	{/if}
 </Boundary>
-{#if modalOpen}
-	<EditAccount isDashboard={true} {editType} {data} handleClose={() => handleClose()} saveAccount={() => saveAccount(data)} />
+
+{#if $AccountsInterface.modals.editAccountModal.open}
+	<EditAccount
+		isDashboard={true}
+		bind:editType={$AccountsInterface.modals.editAccountModal.editType}
+		bind:data={$AccountsInterface.modals.editAccountModal.data}
+		on:close={() => core.resetEditAccount()}
+		on:submit={() => core.saveEditAccount()} />
 {/if}
 
 <style>
