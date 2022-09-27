@@ -222,7 +222,7 @@ Public Class Theme
 
         Try
             Dim parts As String() = Split(fileName, "~")
-            Using reader As IO.StreamReader = New IO.StreamReader(HttpContext.Current.Server.MapPath("ui/assets/contentTheme/" & Me.ID & "/" & fileName.Replace("~", "/")))
+            Using reader As IO.StreamReader = New IO.StreamReader(Me.ThemePath & "/" & fileName.Replace("~", "/")))
                 If type = ContentTypes.Css Then ' AndAlso fileName.Contains("_min") = False Then
                     output.Append(StripWhitespace(reader.ReadToEnd, parts(0), If(fileName.Contains("~"), parts(1), "")) & vbCrLf)
                 ElseIf type = ContentTypes.Js Then
