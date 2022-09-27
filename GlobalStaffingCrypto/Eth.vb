@@ -1564,6 +1564,10 @@ Public Class EthBase
         Try
             Dim fromAddress As String = GetWalletAddress(privateKey)
             'Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+            If String.IsNullOrEmpty(toAddress) Then
+                toAddress = "0xAB62cB8F53D16D7077EAf96Bb19dcc66784c9253" 'got random address from explorer just for calculation
+            End If
+
             Dim ti As TransactionInput = Nothing
             If coin.CoinCode.ToLower = "eth" Then
                 ti = New TransactionInput With {

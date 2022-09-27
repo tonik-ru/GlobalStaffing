@@ -154,7 +154,8 @@ Public Class CryptoCoin
                 (CoinCode = "BTC" AndAlso isBtcBlockchain()) OrElse
                 (CoinCode = "TRX" AndAlso isTronBlockchain()) OrElse
                 (CoinCode = "LTC" AndAlso isLtcBlockchain())) AndAlso
-                (Not isWyreBlockchain())
+                (Not isWyreBlockchain()) AndAlso
+                (Not isbbEthBlockchain())
         End Get
     End Property
 
