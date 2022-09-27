@@ -101,7 +101,7 @@ Public Class BalanceTrackingHandler
         pList.Add(New SqlParameter("@a", A.bankID))
         pList.Add(New SqlParameter("@u", 0))
         pList.Add(New SqlParameter("@c", A.bankName))
-        DT = Await DB.ExecuteTextDTAsync(CN, "SELECT * FROM ftAvailableBalanace (@cid,@a,@u,@c)", pList.ToArray, False).ConfigureAwait(False)
+        DT = Await DB.ExecuteTextDTAsync(CN, "SELECT * FROM ftAvailableBalanaceV2 (@cid,@a,@u,@c)", pList.ToArray, False).ConfigureAwait(False)
         Dim dbAmount As Decimal = GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("amountCoin"))
         Dim dbPending As Decimal = GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("amountCoinPending")) +
                                    GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("toAmountCoinPending"))

@@ -69,6 +69,201 @@ begin
 end
 GO
 
+create or ALTER FUNCTION [dbo].[fAvailableBalanaceV2]
+(
+	@customerID int,
+	@walletAddress nvarchar(500),
+	@upToID int = 0,
+	@coinCode nvarchar(10) = ''
+)
+RETURNS money
+AS
+BEGIN
+	declare @accountID int, @typeID int, @appID int, @amount money, @groupID int = null
+	if @walletAddress like 'plaid%'
+		select @accountID = a.id, @typeID = typeID, @appID = app.id, @coinCode = ''
+		from vCustomerApp app inner join customerAccount a on a.appGroupID = app.groupID 
+		where app.customerID = @customerID and app.plaidID = replace(@walletAddress,'plaid','')
+				and app.deleteDate is null and a.deleteDate is null
+	else if @walletAddress like 'exchange%'
+		select @accountID = a.id, @typeID = typeID, @coinCode = ''
+		from vCustomerApp app inner join customerAccount a on a.appGroupID = app.groupID 
+		where app.customerID = @customerID and app.id = replace(@walletAddress,'exchange','')
+				and app.deleteDate is null and a.deleteDate is null
+	else
+		if @coinCode = ''
+			select top 1 @accountID = a.id, @typeID = typeID, @appID = app.id, @coinCode = isnull(app.bankName,'USDC'), @groupID = app.groupID 
+			from customerApp app inner join customerAccount a on a.appGroupID = app.groupID 
+			where app.customerID = @customerID and bankID = @walletAddress and network != ''
+					and app.deleteDate is null and a.deleteDate is null and app.archiveDate is null
+		else
+			select top 1 @accountID = a.id, @typeID = case when isnull(secretKeyID,'') = '' then 5 else  typeID end, @appID = app.id, @groupID = app.groupID 
+			from customerApp app inner join customerAccount a on a.appGroupID = app.groupID 
+			where app.customerID = @customerID and bankID = @walletAddress  and network != ''
+					and app.deleteDate is null and a.deleteDate is null and app.archiveDate is null
+					and isnull(app.bankName,'USDC') = @coinCode
+
+	
+	if @typeID in (1,2)
+	begin
+		if exists(select 1 from transactions where customerID = @customerID and fromWallet = @walletAddress and fromCoinCode = @coinCode and fromAmount = -100)
+			select @amount=0
+		else
+		begin
+			select @amount = balanceFiat 
+			from customerAppBalance where appId = @appID
+
+			set @amount = FLOOR(@amount * 100) / 100
+		end
+	end
+	else if @typeID = 5
+		select @amount =
+		isnull(
+			(select sum(amountFiat) from customerAccountBankBalance 
+					where accountID = @accountID and createDate = (select top 1 createDate from customerAccountBankBalance where accountID = @accountID order by id desc))
+		,0)
+	else
+		select @amount =
+		isnull(
+			(select top 1 amountFiat from customerAccountBankBalance where accountID = @accountID and currency = @coinCode order by id desc)
+		,0)
+
+	return isnull(@amount,0)
+END
+GO
+
+create or ALTER FUNCTION [dbo].[ftAvailableBalanaceV2]
+(
+	@customerID int,
+	@walletAddress nvarchar(500),
+	@upToID int = 0,
+	@coinCode nvarchar(10) = ''
+)
+RETURNS @balance TABLE (
+        amountCoin decimal(38, 18),
+        amountFiat money,
+		amountCoinPending decimal(38, 18),
+		amountFiatPending money,
+		amountFiatTotal money,
+		interestFiatPending money,
+		dt datetime,
+		amountEarned money,
+		toAmountCoinPending decimal(38, 18)
+    )
+AS
+BEGIN
+	declare @accountID int, @typeID int, @appID int, @amountFiat money, @amountCoin decimal(38, 18), @amountCoinPending decimal(38, 18), @amountFiatPending money, @amountFiatTotal money, @interestFiatPending money, @dt datetime, @amountEarned money, @toAmountCoinPending decimal(38, 18)
+
+	if @walletAddress like 'plaid%'
+		select @accountID = a.id, @typeID = typeID, @appID = app.id, @coinCode = ''
+		from vCustomerApp app inner join customerAccount a on a.appGroupID = app.groupID 
+		where app.customerID = @customerID and app.plaidID = replace(@walletAddress,'plaid','')
+				and app.deleteDate is null and a.deleteDate is null
+	else if @walletAddress like 'exchange%'
+		select @accountID = a.id, @typeID = typeID, @appID = app.id, @coinCode =  case when app.exchangeID in (3,5) then 'USDC' else '' end
+		from vCustomerApp app inner join customerAccount a on a.appGroupID = app.groupID 
+		where app.customerID = @customerID and app.id = replace(@walletAddress,'exchange','')
+				and app.deleteDate is null and a.deleteDate is null
+	else
+		if @coinCode = '' or @typeID in(4,5)  --bank/exchange
+			select @accountID = a.id, @typeID = typeID, @appID = app.id, @coinCode = isnull(app.bankName,'USDC') 
+			from customerApp app inner join customerAccount a on a.appGroupID = app.groupID 
+			where app.customerID = @customerID and bankID = @walletAddress 
+					and app.deleteDate is null and a.deleteDate is null and app.archiveDate is null
+		else
+			select @accountID = a.id, @typeID = case when isnull(secretKeyID,'') = '' and isnull(bbSecretKeyID,'') = '' then 5 else  typeID end, @appID = app.id
+			from customerApp app inner join customerAccount a on a.appGroupID = app.groupID 
+			where app.customerID = @customerID and bankID = @walletAddress 
+					and app.deleteDate is null and a.deleteDate is null and app.archiveDate is null
+					and (typeID in (4,5) 
+						or isnull(app.bankName,'USDC') = @coinCode
+						or (app.bankName='USD' and @coinCode = 'USDC'))
+
+	
+	if @typeID in (1,2) --primary/storage
+	begin
+		if exists(select 1 from transactions where customerID = @customerID and fromWallet = @walletAddress and fromCoinCode = @coinCode and fromAmount = -100)
+			select @amountCoin = 0,
+				@amountFiat=0,
+				@dt = 0,
+				@amountFiatPending = 0,
+				@amountCoinPending = 0
+		else
+		begin
+			select @amountCoin = balance,
+				@amountFiat = balanceFiat 
+			from customerAppBalance 
+			where appId = @appID
+	
+			set @amountFiat = FLOOR(@amountCoin * 100) / 100
+
+			set @dt = getdate() 
+
+			select 
+				@amountFiatPending = sum(isnull(fromAmountFiat,0)),
+				@amountCoinPending = sum(isnull(fromAmount,0))
+			from transactions where customerID = @customerID and fromWallet = @walletAddress  and confirmStatus not in (2,3,8)  and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode 
+
+			select
+				@toAmountCoinPending = sum(isnull(toAmount,0))	
+			from transactions where customerID = @customerID and toWallet = @walletAddress  and confirmStatus not in (2,3)  and (@uptoID = 0 or id < @upToID) and toCoinCode = @coinCode 
+		end
+	end
+	else if @typeID = 3 --saving interest
+	begin
+		select @amountCoin = balance,
+			 @amountFiat = balance,
+			 @interestFiatPending = marketPendingAccrual,
+			 @amountFiatTotal = accrued,
+			 @amountEarned = accrued
+		from customerAccountInvestBalance
+		where accountID = @accountID
+
+		select @amountFiatTotal = @amountFiatTotal + sum(case when typeID = 1 then amountFiat else amountFiat * -1 end)
+		from investTransaction 
+		where accountID = @accountID 
+		and confirmStatus in (2,4)
+
+		select @amountFiatPending = 0,--sum(isnull(estimateFee,0)) from transactions where customerID = @customerID and fromWallet = @walletAddress  and confirmStatus not in (2,3,8)  and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode 
+			@amountCoinPending=0
+
+		set @dt = getdate() 
+	end
+	else if @typeID = 5 --exchange/bank app
+	begin
+		if @coinCode = ''
+		begin
+			select top 1 @dt=createDate from customerAccountBankBalance where accountID = @accountID order by id desc
+
+			select @amountFiat = sum(amountFiat),
+				@amountCoin =sum(amountCoin)
+			from customerAccountBankBalance where accountID = @accountID and createDate=@dt
+		end
+		else
+			select top 1 @amountFiat = amountFiat,
+				@amountCoin =amountCoin,
+				@dt = createDate  
+			from customerAccountBankBalance where accountID = @accountID and (currency = @coinCode or (currency='USD' and @coinCode='USDC')) order by id desc
+
+		select 
+			@amountFiatPending = sum(isnull(fromAmountFiat,0) + isnull(estimateFee,0)) ,
+			@amountCoinPending=sum(isnull(fromAmount,0)) 
+		from transactions where customerID = @customerID and fromWallet = @walletAddress and confirmStatus in (-1,1,4,5,6)  and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode 
+	end
+	else
+	begin
+		select top 1 @amountFiat = amountFiat,
+			@amountCoin = 0,
+			@dt = createDate  
+		from customerAccountBankBalance where accountID = @accountID and currency = @coinCode order by id desc
+	end
+
+	insert into @balance select isnull(@amountCoin,0),  isnull(@amountFiat,0), isnull(@amountCoinPending,0), isnull(@amountFiatPending,0), isnull(@amountFiatTotal,0), isnull(@interestFiatPending,0), @dt, isnull(@amountEarned,0), isnull(@toAmountCoinPending,0)
+
+	return 
+END
+GO
+
 create or alter proc spSaveAnnouncement
 	@id int = null,
 	@ids nvarchar(max) = null,
@@ -153,7 +348,7 @@ where (a.applyToAllCustomers = 1 or ac.customerID is not null)
 group by a.id,a.type,a.title,a.text,a.announceDate
 GO
 
-create or alter proc [dbo].[spGetReportCredits]
+create or alter proc [spGetReportCredits]
 @customerID int,
 @clientName nvarchar(300) = null,
 @fromIssueDt datetime = null,
@@ -1049,7 +1244,7 @@ from
 group by Client,NFT,Location,Profile
 GO
 
-ALTER   proc [dbo].[spLoginUser]
+ALTER proc [dbo].[spLoginUser]
 
 	@username nvarchar(100)=null,
 	@password nvarchar(100)=null,
@@ -1698,5 +1893,307 @@ begin
 	and (@fromDt is null or com.createDate >= @fromDt)
 	and (@toDt is null or com.createDate <= @toDt)  
 	order by com.createDate desc
+end
+GO
+
+ALTER proc [dbo].[spGetAvailable]
+@customerID int,
+@walletAddress nvarchar(500),
+@coinCode nvarchar(50) = ''
+as
+
+
+select 'availableFiat' = avail.amountFiat,
+	'availableCoin' = avail.amountCoin,
+	'waitingTransaction' =  avail.amountFiatPending,
+	'amountFiatTotal' = avail.amountFiatTotal,
+	'interestFiatPending' = avail.interestFiatPending,
+	'dt' = avail.dt,
+	'amountEarned' = avail.amountEarned
+from dbo.ftAvailableBalanaceV2(@customerID, @walletAddress, 0, @coinCode) as avail
+GO
+
+ALTER proc [dbo].[spGetGasCollection]
+@gasPrice money
+as
+select info.customerID,
+	'amount' = info.amount * -1,
+	info.dt,
+	'walletAddress' = app.bankID,
+	'coinCode' = isnull(app.bankName,'USDC'),
+	'network' = isnull(app.network,'ETH'),
+	c.feeServiceWallet,
+	ab.amountCoin ,
+	'flag' = case 
+				when daysWait = 0 then 0
+				when dateadd(day,daysWait,info.dt) < getdate() then 1
+				when dateadd(day,1,info.dt) < getdate() then 2
+			end
+
+from (
+		select f.customerID, 'amount' = sum(amount), 'dt' = max(trans.createDate )
+		from transactionFees f 
+			inner join (select customerID, max(createDate) 'createDate' 
+						from transactions 
+						where type != 1 and confirmStatus !=3 
+						group by customerid) as trans on f.customerID = trans.customerID 
+			left join (select distinct customerID 
+						from transactions 
+						where type = 10 and confirmStatus in (1,4,5,6,7,8)) as sTrans on f.customerID = sTrans.customerID 
+		where sTrans.customerID is null
+		group by f.customerid
+		having sum(amount) < 0
+	) as info
+	inner join customer c on c.id = info.customerID 
+	inner join customerAccount w on c.id = w.customerID and w.typeID = 1
+	inner join vCustomerApp app on w.appGroupID = app.groupID 
+	cross apply gasStationSetting
+	cross apply dbo.ftAvailableBalanaceV2(c.id,app.bankID,0,app.bankName) as ab
+where 
+	(
+	(dateadd(day,daysWait,info.dt) < getdate() and amount < 0 )
+	OR
+	(dateadd(day,1,info.dt) < getdate() and amount < minAmount)
+	)
+	and (maxGasCost > @gasPrice or app.bbWallet is not null)
+	and (amount * -1) > @gasPrice * 2
+GO
+
+ALTER proc [dbo].[spGetNFTforFee]
+as
+	declare @nfts table (nftID int, customerID int, totalCoin decimal(38, 18), totalFiat money, 
+						lastServiceBillDate datetime, lastVendorBillDate datetime, lastDepositID int, extServiceFeeID int, extHostingFeeID int, extHostingFeeMinCoin nvarchar(6), extHostingFeeMaxCoin nvarchar(6),
+						prefFromWallet nvarchar(50), prefFromWalletBB nvarchar(50), prefFromCoinCode nvarchar(20), prefFromNetwork nvarchar(20), prefFromAccounID int )
+
+	insert into @nfts (nftID,customerID,totalCoin,totalFiat,lastServiceBillDate,lastVendorBillDate,lastDepositID,extServiceFeeID,extHostingFeeID)
+	select 'nftID' = i.tokenId, tC.customerID,
+		'totalCoin'=sum(d.amountCoin), 'totalFiat'=sum(d.amountFiat),
+		'lastServiceBillDate' = isnull(
+								(select max(f.createDate) from nftIncomeDistributionFees f inner join transactions t on f.feeTransactionID = t.id and t.confirmStatus != 3 and t.customerID = tc.customerID where f.nftID =i.tokenId and f.feeTypeID=1), --new way
+								(select max(createDate) from transactions where type = 6 and confirmStatus != 3 and notes = 'service' and customerid = tC.customerID) --old way
+								),
+		'lastVendorBillDate' =  isnull(
+								(select max(f.createDate) from nftIncomeDistributionFees f inner join transactions t on f.feeTransactionID = t.id and t.confirmStatus != 3 and t.customerID = tc.customerID where f.nftID =i.tokenId and f.feeTypeID=2), --new way
+								(select max(createDate) from transactions where type = 6 and confirmStatus != 3 and notes = 'hosting' and customerid = tC.customerID) --old way
+								),
+		'lastDepositID' = max(tc.ID),
+		'extServiceFeeID' = case when max(tc.ID) > max(tService.id) then null else max(tService.id) end,
+		'extHostingFeeID' = case when max(tc.ID) > max(tHosting.id) then null else max(tHosting.id) end
+	from nftIncomeDistribution d 
+		inner join nftIncome i on i.id = d.nftIncomeId 
+		inner join transactions tD on d.transactionId = tD.id
+		inner join transactions tC on tD.txIDBB = tC.txIDBB and tC.type=1 and tC.confirmStatus != 3
+		left join transactions tHosting on tHosting.parentTransactionID = tC.id and tHosting.notes = 'hosting' and tHosting.confirmStatus != 3 and tHosting.id > d.transactionId 
+		left join transactions tService on tService.parentTransactionID = tC.id and tService.notes = 'service' and tService.confirmStatus != 3 and tService.id > d.transactionId 
+	where feeIssued is null
+	and d.status = 100
+	group by i.tokenId, tC.customerID
+
+	update @nfts set
+		prefFromAccounID = app.preferredFeeAccountID,
+		prefFromWallet = payApp.bankID, 
+		prefFromWalletBB = payApp.bbWallet, 
+		prefFromCoinCode = payApp.bankName, 
+		prefFromNetwork = payApp.network
+	from @nfts as ids inner join customerAppNft app on app.customerID = ids.customerID and app.nftID = ids.nftID 
+		left join customerAccount acc on acc.id = app.preferredFeeAccountID 
+		left join vCustomerApp payApp on payApp.customerID = acc.customerID and payApp.groupID = acc.appGroupID 
+
+	update @nfts set
+		extHostingFeeMinCoin = c1,
+		extHostingFeeMaxCoin = c2
+	from 
+		(select t.parentTransactionID, min(t.fromCoinCode) c1 , max(t.fromCoinCode ) c2
+		from transactions t inner join @nfts nfts on t.parentTransactionID = nfts.lastDepositID and t.notes = 'hosting' and t.confirmStatus != 3 and t.type = 6
+		group by t.parentTransactionID) data 
+		inner join @nfts nfts on nfts.lastDepositID =  data.parentTransactionID 
+
+	select ids.customerID, u.fname, u.lname, u.emailAddress, u.phoneMobileCountryCode, u.phoneMobile, t.id, t.url      
+	from (select distinct customerid from @nfts) ids 
+		inner join customer c on c.id = ids.customerID 
+		inner join users u on u.id = c.masterUserID 
+		inner join theme t on t.id = c.themeID 
+
+	select distinct cc.*, et.contractAddress, et.decimals, et.bbCoinCode, et.bbContractAddress, et.isCredit, et.creditCustomerID 
+	from dbo.customerCoinCode cc inner join @nfts nfts on cc.customerID = nfts.customerID 
+	inner join etherToken et on cc.coinCode = et.coinCode and cc.network = et.network  
+
+	select n.id, n.serviceFee, n.serviceAppID, 'serviceWallet' = sapp.bankID, 'serviceWalletBB' = sapp.bbWallet, 'serviceCoinCode' = sApp.bankName, 'serviceNetwork' = sApp.network,
+			n.vendorFees,n.vendorAppID, 'vendorWallet' = vapp.bankID, 'vendorWalletBB' =vapp.bbWallet, 'vendorCoinCode' = vApp.bankName, 'vendorNetwork' = vApp.network,
+			'lastServiceBillDate' = isnull(case when n.startDate > lastServiceBillDate then n.startDate else lastServiceBillDate end ,isnull(n.startDate,n.createDate)),
+			'lastVendorBillDate' = isnull(case when n.startDate > lastVendorBillDate then n.startDate else lastVendorBillDate end,isnull(n.startDate,n.createDate)),
+			'startDate' = isnull(n.startDate,n.createDate),
+			extServiceFeeID,extHostingFeeID,extHostingFeeMinCoin,extHostingFeeMaxCoin,
+			nfts.customerID, totalCoin, totalFiat,
+			c.fiatCode,
+			locationCost,
+			prefFromAccounID,
+			prefFromWallet,
+			prefFromWalletBB,
+			prefFromCoinCode,
+			prefFromNetwork,
+			'vendorWalletCredit' = cAppCredit.bankID,
+			'baseCost' = case when loc.basePriceMarketPairID is null then 0 else isnull(
+																				(select avg([close]) 
+																					from marketCandle 
+																					where pairID = loc.basePriceMarketPairID 
+																					and [date] >=  isnull(case when n.startDate > lastVendorBillDate then n.startDate else lastVendorBillDate end,isnull(n.startDate,n.createDate))
+																				),-1) end			
+	from customerNft n inner join @nfts nfts on n.id = nfts.nftID
+		inner join customerNftLocation loc on loc.id = n.locationID 
+		inner join customer c on c.id = nfts.customerID 
+		left join customerApp sApp on sApp.id = n.serviceAppID 
+		left join customerApp vApp on vApp.id = n.vendorAppID 
+		left join (select distinct customerid, bankID from vCustomerApp where isCredit=1) as cAppCredit on n.customerID = cAppCredit.customerID 
+
+	select nfts.nftID, t.createDate,  t.id, t.fromWallet,t.fromWalletBB,t.fromNetwork,t.fromCoinCode,t.toCoinCode,t.toWallet,t.toWalletBB,t.network,t.toGroupID     
+	from transactions t inner join @nfts nfts on t.id = nfts.lastDepositID 
+
+	select s.nftID, s.stamp, 'dt'=convert(datetime,Convert(date, s.stamp )), 'hr' = datepart(HOUR,s.stamp), 'active'=activeMiners, 'total'=totalMiners, 'inactive' = s.inactiveWorkers, 'registredWorkers' = w.total, 'hashrate' = isnull(s.hashrate,-1), 'rejectrate' = isnull(s.rejectRate,0)
+	from nftMiningStats s inner join @nfts nfts on s.nftID = nfts.nftID 
+		inner join (select max(id) 'id'
+					from nftMiningStats ss inner join @nfts nfts on ss.nftID = nfts.nftID 
+					where createDate >= isnull(dateadd(day,-1,lastVendorBillDate),dateadd(month,-6,getdate()))
+					group by ss.nftID, ss.stamp) as ids on s.id = ids.id 
+		left join (select nftID,stamp,count(*) 'total' 
+					from nftMininStatsWorkers 
+					where hourHashrate > 0 
+					group by nftID,stamp) as w on w.nftID = s.nftID and w.stamp = s.stamp 
+	order by s.nftID, s.stamp
+
+
+
+	select 'nftID' = i.tokenId, d.id 
+	from nftIncomeDistribution d 
+		inner join nftIncome i on i.id = d.nftIncomeId 
+		inner join @nfts nfts on i.tokenId = nfts.nftID 
+	where feeIssued is null
+	--and d.createDate < Convert(date, getdate() )
+
+	SELECT [id]
+		  ,a.[nftID]
+		  ,[createDate]
+		  ,[name]
+		  ,[serialNumber]
+		  ,[internalName] 'minerName'
+		  ,[description]
+		  ,[power] 'minerpower'
+		  ,[output] 'outputTH'
+		  ,[psuSerialNumber]
+		  ,[ipAddress]
+		  ,[macAddress]
+		  ,[address]
+		  ,[brand]
+	from customerNftAsset a
+		inner join @nfts as ids on a.nftID = ids.nftID
+	where a.deleteDate is null
+
+	select app.customerID, app.bankID, app.bankName, app.groupID
+		,'balance' = b.amountCoin 
+	from customerapp app inner join customer c on c.id = app.customerID
+		inner join @nfts as ids on ids.customerID = c.id 
+		inner join etherToken t on t.coinCode = app.bankName and t.isCredit = 1
+		cross apply dbo.ftAvailableBalanaceV2(app.customerID,app.bankID,0,app.bankName) b
+GO
+
+ALTER proc [dbo].[spGetReport]
+@type int 
+as
+
+if @type = 1 --ledger vs blockchain
+begin
+	select a.id 'aid', c.id 'cid', c.name 'Customer', cast(cast(a.balanceLastCheckDt as date) as varchar(30)) 'check date', a.balanceLastError 'mismatch' 
+	from customerAccount a inner join customer c on c.id = a.customerID 
+	where a.typeid=1 and a.balanceLastError != ''
+end
+else if @type = 2 --gas station balance
+begin
+	select c.id 'cid', c.name 'Customer', sum(amount) 'balance', cast(cast(max(case when spent < 0 then createDate else null end) as date) as varchar(30)) 'last transaction'
+	from transactionFees f inner join customer c on c.id = f.customerID 
+	group by c.id, c.name
+	order by sum(amount)
+end
+else if @type = 3 --NFT Distribution
+begin
+	select --nft.id, inc.amountCoin 'incomeCoin', tInc.id 'incTid', dist.amountCoin 'distCoin',dist.transactionId 'distTid',tHosting.fromAmount 'hostingCoin',tService.fromAmount 'serviceCoin',
+		nft.name 'nft', c.name,  cast(cast(inc.createDate as date) as varchar(30)) 'createDate', inc.amountFiat 'incomeFiat',
+		dist.amountFiat 'distFiat', 
+		 tHosting.fromAmountFiat 'hostingFiat',
+		 tService.fromAmountFiat 'serviceFiat'
+	from customerNft nft inner join nftIncome inc on nft.id = inc.tokenId 
+		inner join nftIncomeDistribution dist on inc.id = dist.nftIncomeId 
+		inner join customerApp app on app.id = dist.customerAppID 
+		inner join customer c on c.id = app.customerID 
+		left join transactions tDist on tDist.id = dist.transactionId 
+		left join transactions tInc on tInc.type = 1 and tDist.txIDBB = tInc.txIDBB 
+		left join transactions tHosting on tHosting.parentTransactionID = tInc.id and tHosting.notes = 'hosting' and tHosting.confirmStatus != 3
+		left join transactions tService on tService.parentTransactionID = tInc.id and tService.notes = 'service' and tService.confirmStatus != 3
+	where dist.createDate >= dateadd(month,-2,getdate())
+	order by inc.createDate 
+end
+else if @type = 4 --running totals
+begin
+	declare @fromDt datetime = dateadd(month,-2,getdate()),
+			@toDt datetime = getdate()
+
+	select countryCode, count(userid) 'users' 
+	from kycField 
+	where approveDate is not null and approveDate >= '4/11/2022'
+	group by countryCode
+	order by 1
+
+	select countryCode
+		,DATEADD(dd, 7-(DATEPART(dw, convert(date,approveDate))), convert(date,approveDate)) 'weekEnd'
+		, count(userid)
+			+ (select count(userid) from kycField where countryCode = k.countryCode and convert(date,approveDate) <= DATEADD(dd, 7-(DATEPART(dw, convert(date,k.approveDate))), convert(date,k.approveDate)))  'users' 
+	from kycField k
+	where approveDate is not null 
+	group by countryCode, DATEADD(dd, 7-(DATEPART(dw, convert(date,approveDate))), convert(date,approveDate))
+	order by 1,2
+
+	select kyc.countryCode,
+		'in-EUR' = sum(case when t.customerid != 33 and type in (1) then toAmountFiat else 0 end),
+		'out-EUR' = sum(case when t.customerid != 33 and type in (2,3,5,6,10) then fromAmountFiat else 0 end),
+		'cochainIn-EUR' = sum(case when t.customerid = 33 and type in (1) then toAmountFiat else 0 end),
+		'cochainOut-EUR' = sum(case when t.customerid = 33 and type in (2,3,5,6,10) then fromAmountFiat else 0 end)
+	From transactions t 
+		inner join customer c on c.id = t.customerID 
+		inner join kycField kyc on kyc.userID = c.masterUserID 
+	where t.createDate >= '4/11/2022'
+	and confirmStatus=2 and type not in (8)
+	and (kyc.approveDate is not null or c.id = 33)
+	group by kyc.countryCode 
+	order by 1
+
+	select kyc.countryCode,
+		'weekStart' = DATEADD(dd, -(DATEPART(dw, convert(date,t.createDate))-1), convert(date,t.createDate)),
+		'weekEnd' = DATEADD(dd, 7-(DATEPART(dw, convert(date,t.createDate))), convert(date,t.createDate)),
+		'in-EUR' = sum(case when t.customerid != 33 and type in (1) then toAmountFiat else 0 end),
+		'out-EUR' = sum(case when t.customerid != 33 and type in (2,3,5,6,10) then fromAmountFiat else 0 end),
+		'cochainIn-EUR' = sum(case when t.customerid = 33 and type in (1) then toAmountFiat else 0 end),
+		'cochainOut-EUR' = sum(case when t.customerid = 33 and type in (2,3,5,6,10) then fromAmountFiat else 0 end)
+	From transactions t 
+		inner join customer c on c.id = t.customerID 
+		inner join kycField kyc on kyc.userID = c.masterUserID 
+	where t.createDate >= @fromDt and t.createDate < @toDt 
+	and confirmStatus=2 and type not in (8)
+	and (kyc.approveDate is not null or c.id = 33)
+	group by kyc.countryCode ,
+		DATEADD(dd, -(DATEPART(dw, convert(date,t.createDate))-1), convert(date,t.createDate)),
+		DATEADD(dd, 7-(DATEPART(dw, convert(date,t.createDate))), convert(date,t.createDate))
+	order by 1,2
+
+	select sum(avail.amountCoin) 'coin', bankName 
+	from customerapp app
+		cross apply dbo.ftAvailableBalanaceV2(app.customerID,app.bankID,0,app.bankName) avail
+	where customerId in (select id from customer where id !=33 and  masterUserID in (select userid from kycField where approveDate is not null))
+	and deleteDate is null
+	and exchangeID is null
+	and plaidID is null
+	and investTypeID is null
+	and secretKeyID is not null
+	and bankName != ''
+	group by bankName 
+	order by 1
 end
 GO
