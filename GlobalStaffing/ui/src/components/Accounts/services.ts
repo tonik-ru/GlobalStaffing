@@ -6,6 +6,7 @@ import { loadScript } from '../../services/utilities/general';
 import { getAccounts } from '../Dashboard/services';
 import { LOCATION_API } from '../../services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
+import { exchangeTypes } from '../../services/misc/types';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -16,10 +17,10 @@ const AccountsMethods = {
 		wizardTitle: 'New Wallet',
 		newMultiCoinWallet: false,
 		apiConnectors: [
-			{ text: 'Binance', value: 1 },
-			{ text: 'Coinbase', value: 2 },
-			{ text: 'Wyre', value: 3 },
-			{ text: 'Bitpay Card', value: 99, disabled: true },
+			{ text: 'Binance', value: exchangeTypes.Binance },
+			{ text: 'Coinbase', value: exchangeTypes.Coinbase },
+			{ text: 'Wyre', value: exchangeTypes.SendWyre },
+			{ text: 'Bitpay Card', value: exchangeTypes.BitPay, disabled: true },
 		],
 		//allowCreate : false,
 		w_count: 0,
@@ -906,17 +907,7 @@ export class Accounts {
 	// https://www.globaltest.com/api/Site/saveApp
 }
 
-/* Public Enum eAccountType
-    None = 0
-    IncomeWallet = 1
-    StorageWallet = 2
-    InterestWalet = 3
-    Bank = 4
-    Exchange = 5
-    DebitCard = 6
-    InternalUse = 7
-End Enum
-
+/*
 Public Enum eAppType
     None = 0
     Wallet = 1

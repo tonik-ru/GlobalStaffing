@@ -27,9 +27,14 @@ export const exchangeTypesArray = [
 		{ name: 'DebitCard', id: 6 },
 	],
 	accountType = {
-		WALLET: 1,
-		API_CONNECTOR: 5,
-		BANK_CONNECTOR: 4,
+		None: 0,
+		IncomeWallet: 1,
+		StorageWallet: 2,
+		InterestWalet: 3,
+		Bank: 4,
+		Exchange: 5,
+		DebitCard: 6,
+		InternalUse: 7,
 	},
 	walletType = {
 		DEFAULT_WALLET: 1,

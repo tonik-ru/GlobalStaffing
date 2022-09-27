@@ -96,9 +96,9 @@
 							accounts.handleType(true);
 						}}
 						items={[
-							{ text: 'Wallet', value: accountType.WALLET, icon: 'app/wallet2' },
-							{ text: 'API Connector', value: accountType.API_CONNECTOR, icon: 'plug' },
-							{ text: 'Bank Connector', value: accountType.BANK_CONNECTOR, icon: 'bank' },
+							{ text: 'Wallet', value: accountType.IncomeWallet, icon: 'app/wallet2' },
+							{ text: 'API Connector', value: accountType.Exchange, icon: 'plug' },
+							{ text: 'Bank Connector', value: accountType.Bank, icon: 'bank' },
 						]} />
 				</div>
 			{/if}
@@ -106,7 +106,7 @@
 			<!-- <Button text="test" onClick={() => accounts.test()} /> -->
 
 			<!--$$$$$$$ WALLET ACCOUNT $$$$$$$-->
-			{#if $AccountsInterface.account.type == accountType.WALLET}
+			{#if $AccountsInterface.account.type == accountType.IncomeWallet}
 				<div class="col-12">
 					<ToggleButton
 						bind:selectedValue={$AccountsInterface.ui.createType}
@@ -251,7 +251,7 @@
 			{/if}
 
 			<!--$$$$$$$ API CONNECTOR ACCOUNT $$$$$$$-->
-			{#if $AccountsInterface.account.type == accountType.API_CONNECTOR}
+			{#if $AccountsInterface.account.type == accountType.Exchange}
 				<div class="col-12">
 					<ToggleButton
 						bind:selectedValue={$AccountsInterface.account.exchangeID}
@@ -314,7 +314,7 @@
 			{/if}
 
 			<!--$$$$$$$ BANK CONNECTOR $$$$$$$-->
-			{#if $AccountsInterface.account.type == accountType.BANK_CONNECTOR}
+			{#if $AccountsInterface.account.type == accountType.Bank}
 				{#if !$AccountsInterface.objects.plaid.plaidLoaded}
 					<div class="col-12">
 						<ActivityLoader height="160" />
