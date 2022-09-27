@@ -113,8 +113,9 @@ export default defineConfig({
 				enabled: false,
 			},
 			workbox: {
-				globPatterns: ['**/*.{js,css,html}'],
-				globIgnores: ["**\/node_modules\/**\/*", "**\/assets\/ContentTheme\/**\/*"],
+				globPatterns: ['**/*.{js,css}'],
+				globIgnores: ["**\/node_modules\/**\/*", "**\/assets\/ContentTheme\/**\/*", "**\/index.html"],
+				navigateFallback: null,
 				cleanupOutdatedCaches: true,
 				cacheId: appVersion,
 				skipWaiting: false, // observer this as warning are given here https://web.dev/service-worker-lifecycle/#skip_the_waiting_phase
