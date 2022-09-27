@@ -8,40 +8,19 @@
 	import { publicTokens, accountInformation, publicTokensConsolidated, menus } from '../../../services/utilities/stores';
 	import { exchangeTypesArray, exchangeTypes, getKeyByValue } from '../../../services/misc/types';
 
+	export let open = false;
 	export let editType = '';
 	export let data;
-	export let isDashboard = false;
+
 	let accounts_ = [{}],
 		proxyList = [],
 		mounted = false;
-	// networks = [];
 	const core = new Accounts();
 
 	onMount(async () => {
 		if (editType == 'apps') {
 			proxyList = await core.getProxies();
 		}
-		// else if (editType == 'addresses') {
-		// 	let ac = await core.getAccounts();
-		// 	accounts_ = ac.filter((x) => {
-		// 		return x.isDepositAllowed;
-		// 	});
-		// } else if (editType == 'wallet') {
-		// 	if (data.type == 1 || data.type == 2 || data.type == 3) {
-		// 		await core.getWallets();
-		// 	}
-		// 	if (data.type == 6) {
-		// 		await core.getCards();
-		// 	}
-		// } else if (editType == 'cards') {
-		// 	if (isDashboard) {
-		// 		let d = await core.getCards();
-		// 		console.log(d, data);
-		// 		data = d.filter((e) => {
-		// 			return e.id == data.appID;
-		// 		})[0];
-		// 	}
-		// }
 		mounted = true;
 		console.log(data);
 	});
@@ -53,7 +32,7 @@
 </script>
 
 {#if mounted}
-	<Modal allowFootSlot={true} kind="crystal" title="Edit" open={mounted}>
+	<Modal bind:open allowFootSlot={true} kind="crystal" title="Edit">
 		<div slot="subtitle" class="w100 {$device.mobile ? 'd-none' : ''}">
 			<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
 				<div class="d-flex i-vc justify-content-between gap-1 w100">

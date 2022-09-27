@@ -557,7 +557,7 @@
 
 {#if $AccountsInterface.modals.editAccountModal.open}
 	<EditAccount
-		isDashboard={true}
+		bind:open={$AccountsInterface.modals.editAccountModal.open}
 		bind:editType={$AccountsInterface.modals.editAccountModal.editType}
 		bind:data={$AccountsInterface.modals.editAccountModal.data}
 		on:close={() => core.resetEditAccount()}
