@@ -113,7 +113,7 @@
 					</div>
 				{/if}
 			</div>
-		{:else if editType == 'apps'}
+		{:else if editType == 'apps' && Array.isArray(data.app)}
 			<div>
 				<div class="fg mb-3 row">
 					<div class="col-12">
@@ -135,7 +135,7 @@
 						</div>
 						<div class="px-1 mt-4">
 							<Button
-								disabled={data.app[0].proxyID == 0 ? true : false}
+								disabled={data?.app?.app[0].proxyID == 0 ? true : false}
 								icon={$AccountsInterface.states.proxyState == 'default'
 									? 'exchange'
 									: $AccountsInterface.states.proxyState == 'load'
@@ -146,7 +146,7 @@
 								text="Test"
 								size="lg"
 								iconSize="s"
-								onClick={() => core.checkProxy(data.app[0].proxyID)}
+								onClick={() => core.checkProxy(data?.app?.app[0].proxyID)}
 								kind="default" />
 						</div>
 					</div>
@@ -159,7 +159,7 @@
 						</div>
 						<div class="px-1 mt-4">
 							<Button
-								disabled={data.app[0].apiKey == '' ? true : false}
+								disabled={data?.app?.app[0]?.apiKey == '' ? true : false}
 								icon={$AccountsInterface.states.appState == 'default'
 									? 'exchange'
 									: $AccountsInterface.states.appState == 'load'
@@ -170,7 +170,7 @@
 								text="Test"
 								size="lg"
 								iconSize="s"
-								onClick={() => core.checkApp(data.app[0])}
+								onClick={() => core.checkApp(data?.app?.app[0])}
 								kind="default" />
 						</div>
 					</div>
@@ -198,7 +198,7 @@
 					</div>
 				</div>
 			</div>
-		{:else if editType == 'cards'}
+		{:else if editType == 'cards' && Array.isArray(data.app)}
 			<div>
 				<div class="fg mb-3 row">
 					<div class="col-12">
@@ -221,12 +221,12 @@
 				</div>
 				<div class="fg mb-3 row">
 					<div class="col-12">
-						<Input format="currency" bind:value={data.app[0].autoReplinishMinTrigger} disabled={!data.app[0].autoReplenish} label="Minimal Balance" />
+						<Input format="currency" bind:value={data.app[0].autoReplinishMinTrigger} disabled={!data?.app?.app[0].autoReplenish} label="Minimal Balance" />
 					</div>
 				</div>
 				<div class="fg mb-3 row">
 					<div class="col-12">
-						<Input format="currency" bind:value={data.app[0].autoReplinishAmount} disabled={!data.app[0].autoReplenish} label="Replenish Amount" />
+						<Input format="currency" bind:value={data.app[0].autoReplinishAmount} disabled={!data?.app?.app[0].autoReplenish} label="Replenish Amount" />
 					</div>
 				</div>
 			</div>
