@@ -4620,7 +4620,7 @@ Public Class SessionBasket
                 output(4) = "What was your childhood nickname?"
                 output(5) = "Who is your childhood sports hero?"
                 output(6) = "Who was your favorite film star or character in school?"
-                output(7) = "What was your favorite singer Or band in high school?"
+                output(7) = "What was your favorite singer or band in high school?"
                 output(8) = "What city or town does your nearest sibling live in?"
                 output(9) = "What city did your parents meet in?"
             Case 3
