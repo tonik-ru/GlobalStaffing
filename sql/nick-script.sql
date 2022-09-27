@@ -69,6 +69,16 @@ begin
 end
 GO
 
+if not exists(select top 1 1 from sys.columns where name = 'reserveReplenishProfileIDUSDC' AND object_id = object_id ('theme'))
+begin
+	alter table theme add reserveReplenishProfileIDETH int null
+	alter table theme add reserveReplenishProfileIDUSDC int null
+	alter table theme add reserveReplenishProfileIDUSDT int null
+	alter table theme add reserveReplenishProfileIDBTC int null
+	alter table theme add nftDistributionProfileID int null
+end
+go
+
 create or ALTER FUNCTION [dbo].[fAvailableBalanaceV2]
 (
 	@customerID int,
@@ -1681,7 +1691,7 @@ select c.*,
 	'kycID' = kyc.id,
 	'kycMasterUserBlock' = masterU.kycBlockLevel,
 	'masterUserBlock' = masterU.blockLevel,
-	'masterCustomerID' = config.masterCustomerID,
+	'masterCustomerID' = th.masterCustomerID,
 	'newProfiles' = profiles.ct,
 	'avgPayment' = avgPayment.amount,
 	'giftCards' = giftCards.ct 
@@ -1720,7 +1730,6 @@ from customer c
 					and p.name like 'Gift Card %'
 					group by t.customerID) as giftCards on c.id = giftCards.customerID  
 	left join kycField kyc on c.id = kyc.customerID
-	left join config on c.id = config.masterCustomerID 
 where @status=0 and uc.userID = @id
 order by c.name 
 
@@ -1852,7 +1861,7 @@ begin
 	group by com.customerID, app.bankID,app.bbWallet, th.url,th.masterCustomerID,pMaster.id
 	having sum(com.amount) > 500
 
-	select id from destinationProfile where customerid = (select masterCustomerID from config) and incomingTransfer = 1
+	--select id from destinationProfile where customerid = (select masterCustomerID from config) and incomingTransfer = 1
 end
 else if @forDashboard = 1
 begin
@@ -2196,4 +2205,1377 @@ begin
 	group by bankName 
 	order by 1
 end
+GO
+
+ALTER proc [dbo].[spGetCustomerByEmail]
+@emailList nvarchar(max),
+@customerIDs nvarchar(max) = null
+as
+
+select data.*, c.name, app.id 'nftID', t.masterCustomerID, t.url    
+from
+	(
+		select list.value 'email', u.id 'userID', c.id 'customerID', u.username,u.password 
+		from string_split(@emailList,',') as list 
+			left join users u on list.value = u.emailAddress 
+			left join userCustomer uc on u.id = uc.userID 
+			left join customer c on c.id = uc.customerID and c.masterUserID = u.id
+		where u.deleteDate is null 
+		and (@customerIDs is null or c.id in (select value from string_split(@customerIDs,',')))
+	) as data
+	inner join customer c on data.customerID = c.id 
+	inner join theme t on t.id = c.themeID 
+	left join customerapp app on c.id=app.customerID and lockedType = 4 and deleteDate is null --nft storage
+GO
+
+ALTER PROC [dbo].[spGetCustomers]
+	@getAll as integer=1,
+	@masterOnly bit = null,
+	@id int = null,
+	@includeBalances bit = null,
+	@ids nvarchar(max) = null
+AS
+SET NOCOUNT ON;
+
+	declare @customerSubject table (customerID int, checkingAppID int, checkingAccID int, runBatch bit, primary key (customerID,checkingAppID) )
+	declare @apps table (customerID int, groupID int, appID int)
+
+	--CREATE TABLE #customerSubject (customerID int, checkingAppID int, checkingAccID int, runBatch bit, primary key (customerID,checkingAppID) )
+	--CREATE TABLE #apps (customerID int, groupID int, appID int)
+	
+	declare @idTable table (id int)
+	if @ids is not null
+		insert @idTable 
+		select convert(int, value) from string_split(@ids,',')
+
+	insert @customerSubject
+	select c.id, app.id, w.id, runBatch   
+	from customer c inner join customerAccount w on c.id = w.customerID and w.typeID = 1
+		inner join vCustomerApp app on w.appGroupID = app.groupID 
+		left join theme th on c.id = th.masterCustomerID 
+	where (@getAll>0 or (((DATALENGTH (app.bankID)>0 and DATALENGTH (app.secretKeyID)>0) or app.providerId = 1) and DATALENGTH (serviceWallet)>0))
+	and (@masterOnly is null or th.id is not null)
+	and ((@id is null and c.id > 1) or c.id = @id)
+	and (@masterOnly is not null or @ids is null or c.id in (select id from @idTable))
+	--and c.activeStatus = 1
+	and exists(select 1 from config where systemState = 1)
+
+	if @id is null or not exists(select 1 from @customerSubject where runBatch = 1)
+		insert into @apps
+		select app.customerID, app.groupID, max(app.id) 
+		from @customerSubject s inner join CustomerApp app on s.customerID = app.customerID 
+		where app.deleteDate is null
+		and (exchangeId is not null or (exchangeId is null and bankName !=''))
+		group by app.customerID, app.groupID 
+	else
+		insert into @apps
+		select s.customerID, app.groupID, max(app.id) 
+		from CustomerApp app inner join  (select distinct appGroupID from customerAccount where typeID = 1 and deleteDate is null) as a on a.appGroupID = app.groupID 
+		cross apply @customerSubject s
+		where app.deleteDate is null
+		and (exchangeId is not null or (exchangeId is null and bankName !=''))
+		group by s.customerID, app.groupID 
+
+
+
+	select c.*,
+	'timeStamp' = isnull(convert(bigInt,c.versionStamp),-1),
+	'serviceKeyID' = (select secretKeyID from customerApp where bankID = c.serviceWallet),
+	'entryWallet' = app.bankID, 
+	'privateKeyID' = app.secretKeyID,
+	'signerKeyID' = app.signerKeyID,
+	'exchangeApiKey' = binanceApps.apiKey,
+	'exchangeSecretKeyID' = binanceApps.secretKeyID,
+	'exchangeProxy' = binanceApps.proxy,
+	'exchangeApiKeyA' = binanceAppsA.apiKey,
+	'exchangeSecretKeyIDA' = binanceAppsA.secretKeyID,
+	'exchangeProxyA' = binanceAppsA.proxy,
+	'secretKeyID' = coinbaseApps.secretKeyID,
+	'apiKey' = coinbaseApps.apiKey,
+	'proxy' = coinbaseApps.proxy,
+	'kycApprove' = '1/1/2000',
+	'kycID' = 0,
+	'kycMasterUserBlock' = 0,
+	'masterUserBlock' = 0,
+	'masterCustomerID' = th.masterCustomerID,
+	'newProfiles' = 0,
+	'avgPayment' = 0,
+	'giftCards' = 0, 
+	'themeID' = th.id,
+	'themeURL' = th.url   
+	from customer c
+	inner join @customerSubject s on c.id = s.customerID 
+	inner join customerApp app on s.checkingAppID = app.id   
+	inner join theme th on th.id = c.themeID 
+	left join (select customerID,apiKey,secretKeyID,zi.proxy
+					from customerApp 
+						left join proxyZoneItem zi on customerApp.proxyID = zi.id 
+					where customerApp.id in (select min(id) id from customerApp where exchangeID = 1 and locked = 1 and lockedType = 1 and deleteDate is null group by customerID)) as binanceApps on c.id = binanceApps.customerID 
+	left join (select customerID,apiKey,secretKeyID,zi.proxy 
+					from customerApp 
+						left join proxyZoneItem zi on customerApp.proxyID = zi.id 
+					where customerApp.id in (select min(id) id from customerApp where exchangeID = 1 and locked = 1 and lockedType = 2 and deleteDate is null group by customerID)) as binanceAppsA on c.id = binanceAppsA.customerID 
+	left join (select customerID,apiKey,secretKeyID,zi.proxy 
+					from customerApp 
+						left join proxyZoneItem zi on customerApp.proxyID = zi.id 
+					where customerApp.id in (select min(id) id from customerApp where exchangeID = 2 and deleteDate is null group by customerID)) as coinbaseApps on c.id = coinbaseApps.customerID 
+
+	select cc.*, et.contractAddress, et.decimals, et.bbCoinCode, et.bbContractAddress, et.isCredit, et.creditCustomerID  
+	from dbo.customerCoinCode cc
+	inner join @customerSubject s on cc.customerID = s.customerID
+	inner join etherToken et on cc.coinCode = et.coinCode and cc.network = et.network  
+
+	select 
+		w.[id]
+		,'customerID' = case when s.runBatch = 1 then s.customerID else w.[customerID] end
+		,w.[typeID]
+		,w.[name]
+		,w.[investAPR]
+		,w.[autoInvest]
+		,w.[autoInvestStartDate]
+		,app.[lastBlock]
+		,w.[deleteDate]
+		,w.[updateBy]
+		,w.[updateDate]
+		,w.[favorite]
+		,w.appGroupID
+		,'appID' = app.id
+		,'plaidID' = app.[plaidID]
+		,app.cardExternalID 
+		,w.[checkBalance]
+		,w.[balanceLastCheckDt]
+		,w.[balanceLastError]
+		,'address' = app.bankID
+		,'privateKeyID' = app.secretKeyID
+		,'signerKeyID' = app.signerKeyID  
+		,'coinCode' = isnull(app.bankName,'USDC')
+		,app.apiKey 
+		,app.exchangeID 
+		,w.displayOrder
+		,app.autoReplinish
+		,app.autoReplinishMinTrigger
+		,app.autoReplinishAmount
+		,app.recreateInterval 
+		,app.multisig 
+		,app.useIntermediate
+		,app.clearGas
+		,app.tag
+		,app.bbWallet
+		,app.bbSecretKeyID
+		,app.secretKeyExposedDate
+		,app.investTypeID
+		,isnull(app.network, 'ETH') network
+		,t.bbCoinCode
+		,app.lockedType 
+		,app.iscredit
+		,app.providerId
+		,app.providerData
+	from customerAccount w 
+		inner join @customerSubject s on ((s.runBatch = 1 and w.typeID = 1) or w.customerID = s.customerID )
+		inner join @apps apps on apps.groupID = w.appGroupID 
+		inner join vCustomerApp app on apps.appID = app.id 
+		left join etherToken t on app.bankName = t.coinCode and app.network=t.network and isnull(bbWallet,'') != ''
+	where w.deleteDate is null
+	and app.deleteDate is null
+
+
+	select bb.accountID, bb.amountCoin 
+	from customerAccountBankBalance bb with (nolock) inner join
+		(select max(b.id) balanceid
+		from customerAccountBankBalance b with (nolock)
+			inner join customerAccount w on w.id = b.accountID  
+			inner join @customerSubject s on w.customerID = s.customerID 
+			inner join customerApp app on app.groupID = w.appGroupID 
+		where @includeBalances = 1
+			and w.deleteDate is null
+			and app.deleteDate is null
+			and amountCoin > 0
+		group by w.id) as ids on bb.id = ids.balanceid
+
+	select * from walletBlocks w
+	inner join @customerSubject s on w.customerID = s.customerID
+GO
+
+ALTER proc [dbo].[spSaveNFT]
+@id int,
+@type int = null,
+@tokenID int = null,
+@contractTokenID int = null,
+@contractAddress nvarchar(64) = null,
+@mintTaskID int = null,
+@depostAppID int = null,
+@name nvarchar(200) = null,
+@details xml = null,
+@vendorAppID int = null,
+@vendorFees xml = null,
+@harvestData xml = null,
+@bbWallet nvarchar(200) = null,
+@coinCode nvarchar(20) = null,
+@startDate datetime = null,
+@locationName nvarchar(150) = null,
+@locationID int = null,
+@locationCost decimal(38,12)=null,
+@pendingBalance decimal(38,18)=null,
+@pendingBalanceCheckDt datetime=null
+as
+
+if @id <= 0
+begin
+	if @vendorAppID is null and @vendorFees is not null
+	begin
+		if @type=1 --wattum
+		begin
+			select @vendorAppID = 1967 --wattumone gross services bbBTC wallet
+		end
+	end 
+	declare @serviceFee decimal(8,4), @serviceAppID int, @customerID int
+	if @type=1 --wattum
+		select @serviceFee=0,@serviceAppID=1980, @customerID=195 --wattumOne
+
+	if isnull(@locationID,0)=0 and @locationName != ''
+		select @locationID = id from customerNftLocation where name = @locationName 
+	if isnull(@locationID,0)=0
+		THROW 50000,'Location not supplied',1
+
+	if @details is not null
+	begin
+		if exists (select 1 from customerNftAsset a inner join
+						(SELECT assets.value('(SerialNumber/text())[1]', 'nvarchar(100)') AS SerialNumber
+						FROM  @details.nodes('/ArrayOfNFTAsset/NFTAsset') AS a(assets)) as data on a.serialNumber = data.SerialNumber)
+			THROW 50000,'One or more serial numbers already exists',1
+		if exists (select * from 
+						(SELECT assets.value('(SerialNumber/text())[1]', 'nvarchar(100)') AS SerialNumber,
+							assets.value('(MinerPower/text())[1]', 'decimal(38,12)') AS MinerPower
+						FROM  @details.nodes('/ArrayOfNFTAsset/NFTAsset') AS a(assets)) as data
+						WHERE data.MinerPower > 5)
+			THROW 50000,'One or more items have wrong power consumption',1
+	end
+
+
+	insert into customerNft (createDate,type,tokenID, contractTokenID,contractAddress,mintTaskID,depositAppID,name,vendorAppID,vendorFees,serviceFee,serviceAppID,startDate,locationId,locationCost, customerID)
+	select getdate(), @type, @tokenID, @contractTokenID, @contractAddress, @mintTaskID, @depostAppID, @name, @vendorAppID,@vendorFees,@serviceFee,@serviceAppID,@startDate,@locationID,@locationCost, @customerID
+	
+	select @id = SCOPE_IDENTITY()  
+
+	if @id > 0
+	begin
+		if @bbWallet is not null and @vendorFees is not null
+		begin
+			declare @masterCustomerID int, @masterAddressID int, @masterCustomerName nvarchar(200)
+			select @masterCustomerID = masterCustomerID 
+			from theme
+			where id = (select themeID from customer where id = @customerID)
+
+			select @masterCustomerName = name from customer where id = @masterCustomerID 
+
+			insert into customerAddress(customerID, company, name,createDate,type) 
+			select @masterCustomerID,'nft fee - ' + @masterCustomerName,'nft fee - ' + @masterCustomerName,getdate(),1
+
+			select @masterAddressID = SCOPE_IDENTITY()
+
+			insert into destinationProfile(customerID,addressID,profileType,name,destinationWallet,toCoinCode,createDate,incomingWallet)      
+			select @masterCustomerID,@masterAddressID,1,'client nft - ' + @name,@bbWallet,@coinCode,getdate(),@bbWallet
+		end
+
+		if @details is not null
+		begin
+			insert into customerNftAsset (nftID,createDate,name,serialNumber,internalName,description,power,output,brand,address,ipAddress,macAddress)
+			SELECT @id,
+				getdate(),
+				assets.value('(Name/text())[1]', 'nvarchar(100)') AS Name,
+				assets.value('(SerialNumber/text())[1]', 'nvarchar(100)') AS SerialNumber,
+				assets.value('(MinerName/text())[1]', 'nvarchar(100)') AS MinerName,
+				assets.value('(Description/text())[1]', 'nvarchar(100)') AS Description,
+				assets.value('(MinerPower/text())[1]', 'decimal(38,12)') AS MinerPower,
+				assets.value('(OutputTH/text())[1]', 'decimal(8,2)') AS OutputTH,
+				assets.value('(Brand/text())[1]', 'nvarchar(100)') AS Brand,
+				assets.value('(Address/text())[1]', 'nvarchar(50)') AS Address,
+				assets.value('(IP/text())[1]', 'nvarchar(50)') AS IP,
+				assets.value('(Mac/text())[1]', 'nvarchar(50)') AS Mac
+			FROM  @details.nodes('/ArrayOfNFTAsset/NFTAsset') AS a(assets)
+		end
+	end
+end
+else
+	update customerNft set
+		TokenID = isnull(@tokenID,TokenID),
+		contractTokenID  = isnull(@contractTokenID,contractTokenID),
+		contractAddress = isnull(@contractAddress,contractAddress), 
+		mintTaskID = isnull(@mintTaskID,mintTaskID),
+		depositAppID = isnull(@depostAppID,depositAppID),
+		name = isnull(@name,name),
+		vendorFees = isnull(@vendorFees,vendorFees),
+		harvestData = isnull(@harvestData,harvestData),
+		startDate = isnull(@startDate,startDate),
+		locationID = isnull(@locationID,locationID),
+		locationCost = isnull(@locationCost,locationCost),
+		pendingBalance = isnull(@pendingBalance,pendingBalance),
+		pendingBalanceCheckDt = isnull(@pendingBalanceCheckDt,pendingBalanceCheckDt)
+	where id = @id 
+
+
+select id, customerID from customerNFT where id  = @id
+GO
+
+ALTER proc [dbo].[spSaveNFTmapping]
+@id int,
+@customerID int = null,
+@appID int = null,
+@nftID int = null,
+@ownership int = null,
+@preferredFeeAccountID int = null
+as
+
+if @customerID is null 
+	select @customerID = customerID from customerAppNft where id = @id
+
+if @id <= 0
+begin
+	insert into [customerAppNft] (customerID,appID,createDate,nftID,ownership)
+	select
+		@customerID,
+		@appID,
+		getdate(),
+		@nftID,
+		@ownership    
+
+	select @id = SCOPE_IDENTITY()
+end
+else
+begin
+	update customerAppNft set
+		ownership = isnull(@ownership,ownership),
+		preferredFeeAccountID = case when @preferredFeeAccountID = 0 then null else  isnull(@preferredFeeAccountID,preferredFeeAccountID) end
+	where id = @id
+
+	if @preferredFeeAccountID > 0 --add incoming profile vendor and service providers
+	begin
+		declare @cName nvarchar(100), @vendorAddressID int, @vendorCustomerID int, @appName nvarchar(200), @bbWallet nvarchar(200),@bankName nvarchar(200)
+
+		select @cName = c.name, 
+			@appName = app2.name,
+			@bbWallet = app2.bbWallet, 
+			@bankName = app2.bankName,
+			@vendorCustomerID = n.customerID 
+		from customerAppNft a inner join customerapp app1 on a.appID = app1.id
+			inner join customerApp app2 on app1.bbWallet = app2.bbWallet 
+			inner join customernft n on n.id = a.nftid
+			inner join customer c on c.id = n.customerID 
+		where app2.bankName = case when n.type = 1 then 'BTC' else 'UNKNOWN' end
+		and a.id = @id
+
+		if not exists(select 1 from destinationProfile where customerid = @vendorCustomerID and incomingWallet = @bbWallet)
+		begin
+			insert into customerAddress(customerID, company, name,createDate,type,linkedCustomerID) 
+			select @vendorCustomerID,'client Service - ' + @cName,'client Service - ' + @cName,getdate(),1,@customerID
+
+			select @vendorAddressID = SCOPE_IDENTITY()
+
+			insert into destinationProfile(customerID,addressID,profileType,name,destinationWallet,toCoinCode,createDate,incomingWallet)      
+			select @vendorCustomerID,@vendorAddressID,1,'client ' + @cName + ' - ' + @appName,@bbWallet,@bankName,getdate(),@bbWallet
+		end
+
+
+		declare @masterCustomerID int
+		select @masterCustomerID = masterCustomerID 
+		from theme
+		where id = (select themeID from customer where id = @vendorCustomerID)
+		if not exists(select 1 from destinationProfile where customerid = @vendorCustomerID and incomingWallet = @bbWallet)
+		begin
+			insert into customerAddress(customerID, company, name,createDate,type,linkedCustomerID) 
+			select @vendorCustomerID,'nft fee - ' + @cName,'nft fee - ' + @cName,getdate(),1,@customerID
+
+			select @vendorAddressID = SCOPE_IDENTITY()
+
+			insert into destinationProfile(customerID,addressID,profileType,name,destinationWallet,toCoinCode,createDate,incomingWallet)      
+			select @vendorCustomerID,@vendorAddressID,1,'client nft - ' + @appName,@bbWallet,@bankName,getdate(),@bbWallet
+		end
+	end
+end
+
+
+if not exists(select 1 from customerCoinCode where customerid = @customerID and coinCode = 'BBWCR')
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @customerID, 'BBWCR','BB Wattum Credit','BB'
+if not exists(select 1 from customerCoinCode where customerid = @customerID and coinCode = 'BBWCP')
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @customerID, 'BBWCP','BB Wattum Coupon','BB'
+
+
+select 'id' = @id
+GO
+
+ALTER proc [dbo].[spSaveTransaction]
+@id int,
+@customerID int,
+@scheduleID int = null,
+@parentTransactionID int = null,
+@destinationProfileID int = null,
+@fromWallet nvarchar(50) = null,
+@toWallet nvarchar(600) = null,
+@fromCoinCode nvarchar(20) = null,
+@toCoinCode nvarchar(20) = null,
+@fromAmount decimal(38,18) = null,
+@fromAmountFiat money = null,
+@fromAmountFixed bit = null,
+@toAmount decimal(38,18) = null,
+@toAmountFiat money = null,
+@toAmountFixed bit = null,
+@txID nvarchar(300) = null,
+@confirmStatus int = null,
+@confirmDate datetime = null,
+@type int = null,
+@createDate datetime = null, -- can be in the future
+@createBy int,
+@notes nvarchar(max) = null,
+@externalPrivateInvoiceID int = null,
+@externalPublicInvoiceID int = null,
+@clonePrivateInvoiceID int = null,
+@clonePublicInvoiceID int = null,
+@externalSalesInvoiceID int = null,
+@internalInvoiceID int = null,
+@po nvarchar(100) = null,
+@invoice nvarchar(100) = null,
+@invoiceDate datetime = null,
+@transactionSpeeed tinyint = null,
+@exchangeTicketID int = null,
+@exchangeState tinyint = null,
+@lastError nvarchar(max) = null,
+@agreementID int = null,
+@timeToComplete bigint = null,
+@replenishAmountFiat money = null,
+@withdrawAmount money = null,
+@withdrawCurrency nvarchar(5) = null,
+@withdrawInvoiceID nvarchar(100) = null,
+@exchangePauseReason int = null,
+@exchangeData nvarchar(max) = null,
+@refundTxID nvarchar(300) = null,
+@outTxID nvarchar(300) = null,
+@archiveDate datetime = null,
+@estimateFee money = null,
+@fromNetwork nvarchar(10) = null,
+@network nvarchar(10) = null,
+@reserveProfileID int = null,
+@reserveAmount decimal(38,18) = null,
+@lostTxID nvarchar(300) = null,
+@dangerScore int = null,
+@dangerScoreReason nvarchar(100) = null,
+@sendTxDate datetime = null,
+@fromWalletBB nvarchar(100) = null, 
+@toWalletBB nvarchar(100) = null, 
+@txIDBB nvarchar(300) = null, 
+@confirmStatusBB int = null,
+
+@approveRuleId int = null,
+@approveById int = null,
+@nftIncomeDistributionId int = null,
+@nftIncomeDistributionIdForFee int = null,
+@nftIncomeDistributionFeeTypeID int = null
+as
+
+--SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+
+declare @runningBalanceDeposit money = null, @runningBalanceDepositCoin money = null, @depositWalletID int = null, @depositTypeID int = NULL, @depositAppId INT
+declare @runningBalanceWithdraw money = null, @runningBalanceWithdrawCoin money = null, @withdrawWalletID int = null, @withdrawTypeID int = NULL, @withdrawAppId INT
+DECLARE @availableBalanceDeposit DECIMAL(36,18), @availableBalanceWithdraw DECIMAL(36, 18), @availableBalanceFiatDeposit MONEY, @availableBalanceFiatWithdraw MONEY
+
+declare @fromGroupID int = null, @toGroupID int = null
+
+--return existing pending-refund record if exists
+if @id <= 0 and @type=8 and @parentTransactionID is not null and exists(select 1 from transactions where parentTransactionID = @parentTransactionID and confirmStatus = 0 and type = 8)
+begin
+	select id,txID,fromAmount from transactions where parentTransactionID = @parentTransactionID and confirmStatus = 0 and type = 8
+	return
+end
+--return existing pending-service fee replenishment record if exists
+if @id <= 0 and @type=10 and @parentTransactionID is not null and exists(select 1 from transactions where parentTransactionID = @parentTransactionID and type = 10 and (confirmStatus in (0,4) or (confirmStatus = 2 and DATEDIFF(SECOND,confirmDate,getdate()) < 10)))
+begin
+	select id,txID,fromAmount from transactions where parentTransactionID = @parentTransactionID and type = 10 and (confirmStatus in (0,4) or (confirmStatus = 2 and DATEDIFF(SECOND,confirmDate,getdate()) < 10))
+	return
+end
+--return existing pending-reserve replenish record if exists
+if @id <= 0 and exists(select 1 from transactions t
+								inner join customer c on c.id = t.customerID 
+								inner join theme th on th.id = c.themeID 
+								where confirmStatus not in (2,3,8) 
+								and destinationProfileID = @destinationProfileID 
+								and @destinationProfileID = case when @toCoinCode = 'ETH' then th.reserveReplenishProfileIDETH
+																 when @toCoinCode = 'USDC' then th.reserveReplenishProfileIDUSDC
+																 when @toCoinCode = 'USDT' then th.reserveReplenishProfileIDUSDT
+																 when @toCoinCode = 'BTC' then th.reserveReplenishProfileIDBTC
+															end)
+begin
+	select top 1 t.id,txID,fromAmount from transactions t
+								inner join customer c on c.id = t.customerID 
+								inner join theme th on th.id = c.themeID 
+								where confirmStatus not in (2,3,8) 
+								and destinationProfileID = @destinationProfileID 
+								and @destinationProfileID = case when @toCoinCode = 'ETH' then th.reserveReplenishProfileIDETH
+																 when @toCoinCode = 'USDC' then th.reserveReplenishProfileIDUSDC
+																 when @toCoinCode = 'USDT' then th.reserveReplenishProfileIDUSDT
+																 when @toCoinCode = 'BTC' then th.reserveReplenishProfileIDBTC
+															end
+	return
+end
+
+if @id > 0 and (@fromWallet is null or @toWallet is null)
+	select @fromWallet = isnull(@fromWallet,fromwallet),
+		@toWallet = isnull(@towallet,toWallet),
+		@fromCoinCode = isnull(@fromCoinCode,fromCoinCode),
+		@toCoinCode = isnull(@toCoinCode,toCoinCode)  
+	from transactions
+	where id = @id
+	
+if @fromWallet not like 'accID:%'
+	select @fromGroupID = groupID from customerApp where customerID = @customerID and bankID = @fromWallet and bankName = @fromCoinCode
+else
+	select @fromGroupID = appGroupID from customerAccount where customerID = @customerID and id = cast(replace(@fromWallet,'accID:','') as int)
+if @toWallet not like 'accID:%'
+	select @toGroupID = groupID from customerApp where customerID = @customerID and bankID = @toWallet and bankName = @toCoinCode
+else
+	select @toGroupID = appGroupID from customerAccount where customerID = @customerID and id = cast(replace(@toWallet,'accID:','') as int)
+
+	
+begin transaction
+
+if isnull(@clonePrivateInvoiceID,0) > 0
+begin
+	insert into payoutInvoice (customerID,addressID,exchangeFee,networkFee,discount,shipping,tax,createDate) 
+	select customerID,addressID,exchangeFee,networkFee,discount,shipping,tax,getdate() 
+	from payoutInvoice 
+	where id = @clonePrivateInvoiceID
+
+	select @externalPrivateInvoiceID = SCOPE_IDENTITY()
+
+	insert into payoutInvoiceItem (invoiceID,description,qty,note,amountFiat)
+	select @externalPrivateInvoiceID,description,qty,note,amountFiat 
+	from payoutInvoiceItem 
+	where invoiceID = @clonePrivateInvoiceID
+end
+
+if isnull(@clonePublicInvoiceID,0) > 0
+begin
+	insert into payoutInvoice (customerID,addressID,exchangeFee,networkFee,discount,shipping,tax,createDate) 
+	select customerID,addressID,exchangeFee,networkFee,discount,shipping,tax,getdate() 
+	from payoutInvoice 
+	where id = @clonePublicInvoiceID
+
+	select @externalPublicInvoiceID = SCOPE_IDENTITY()
+
+	insert into payoutInvoiceItem (invoiceID,description,qty,note,amountFiat)
+	select @externalPublicInvoiceID,description,qty,note,amountFiat 
+	from payoutInvoiceItem 
+	where invoiceID = @clonePublicInvoiceID
+end
+
+if @toCoinCode is null and @id > 0
+	select @toCoinCode = toCoinCode from transactions with (nolock) where id = @id
+if @fromCoinCode is null and @id > 0
+	select @fromCoinCode = fromCoinCode from transactions with (nolock) where id = @id
+
+select top 1 @depositWalletID = id, @depositTypeID = typeID  from customerAccount with (nolock) where appGroupID = (select top 1 groupID from customerApp where customerID = @customerID and bankID = @toWallet and isnull(bankName,'USDC') = @toCoinCode and deleteDate is null) and deleteDate is null
+select top 1 @withdrawWalletID = id, @withdrawTypeID = typeID  from customerAccount with (nolock) where appGroupID = (select top 1 groupID from customerApp where customerID = @customerID and bankID = @fromWallet and isnull(bankName,'USDC') = @fromCoinCode and deleteDate is null) and deleteDate is null
+
+select @depositAppId = (select top 1 a.id from customerApp a WHERE a.customerID = @customerID and a.bankID = @toWallet and isnull(a.bankName,'USDC') = @toCoinCode AND a.bbWallet IS NOT NULL AND ISNULL(a.network, '') <> '' AND a.deleteDate is NULL)
+select @withdrawAppId = (select top 1 a.id from customerApp a WHERE a.customerID = @customerID and a.bankID = @fromWallet and isnull(a.bankName,'USDC') = @fromCoinCode AND a.bbWallet IS NOT NULL AND ISNULL(a.network, '') <> '' AND a.deleteDate is NULL)
+
+IF @depositWalletID = @withdrawWalletID
+	set @withdrawWalletID = null --in case of refund depost and withdrawal wallets are the same, only one record needed 
+
+if @id <= 0
+begin
+	declare @mes nvarchar(500) 
+	if @destinationProfileID is null and @type in  (1,8)
+		select @destinationProfileID = id from destinationProfile with (nolock) where customerID = @customerID  and incomingTransfer =1
+	else if  @destinationProfileID is null and @type in (2,3)
+	begin
+		select @destinationProfileID = id from destinationProfile with (nolock) where customerID = @customerID  and incomingTransfer =2
+		if @destinationProfileID is null
+			select @destinationProfileID = id from destinationProfile with (nolock) where customerID = @customerID  and incomingTransfer =1
+		else if @fromAmountFiat > 500 and exists(select 1 from destinationProfile with (nolock) where id = @destinationProfileID and dateadd(day,1,createDate) > getdate())
+		begin
+			rollback transaction
+			set @mes = 'UVE:Payee was recently added.  Payments may be processed in 24 hours after change took place';
+			THROW 50000,@mes,1
+		end
+	end
+
+	if @fromAmount = -100 and exists(select 1 from transactions where fromGroupID = @fromGroupID and confirmStatus not in (2,3) )
+	begin
+		rollback transaction
+		set @mes = 'UVE:DUST is not allowed while another transaction from selected wallet in progress';
+		THROW 50000,@mes,1
+	end
+
+	if isnull(@toWallet,'') = '' and not exists(select 1 from destinationProfile where id = @destinationProfileID and withdrawAppID > 0)
+	begin
+		rollback transaction
+		set @mes = 'UVE:WITHDRAW APP was not defined';
+		THROW 50000,@mes,1
+	end
+	/*
+	if @depositWalletID is not null
+		select @runningBalanceDeposit = amountFiat, @runningBalanceDepositCoin = amountCoin from ftAvailableBalanace(@customerID,@toWallet,0,@toCoinCode)
+	if @withdrawWalletID is not null
+		select @runningBalanceWithdraw = amountFiat, @runningBalanceWithdrawCoin = amountCoin from ftAvailableBalanace(@customerID,@fromWallet,0,@fromCoinCode)
+	*/
+
+	--replace From Wallet in case refund came from tokenService or refund wallet
+	if @type = 8 and isnull(@parentTransactionID,0) > 0
+		select @fromWallet = left(toWallet,50) from transactions where id = @parentTransactionID 
+
+	-- replace toAmount in case it is -100 in refund transaction
+	if @type = 8 and @toAmount < 0 and isnull(@parentTransactionID,0) > 0
+		select @toAmount = case when fromAmount>=0 then fromAmount else 1 end from transactions where id = @parentTransactionID 
+
+	--add service and tax fees to the batch
+	declare @batchID int = null
+/*
+	if @type = 2 or @type = 3
+	begin
+		select @batchID = id from transactionBatch with (nolock) where customerID = @customerID and cast(createDate as date) = cast(getdate() as date) and execDate is null and towallet = @toWallet
+		
+		if @batchID is null
+		begin
+			insert into transactionBatch (customerID,createDate,toWallet) select @customerID, getdate(),@toWallet 
+			select @batchID = SCOPE_IDENTITY()
+		end
+	end
+*/
+
+	INSERT INTO [dbo].[transactions]
+           ([customerID]
+           ,[scheduleID]
+           ,[parentTransactionID]
+           ,[destinationProfileID]
+           ,[fromWallet]
+           ,[toWallet]
+		   ,[fromGroupID] 
+		   ,[toGroupID]
+           ,[fromCoinCode]
+           ,[toCoinCode]
+           ,[fromAmount]
+           ,[fromAmountFiat]
+		   ,[fromAmountFixed]
+           ,[toAmount]
+           ,[toAmountFiat]
+		   ,[toAmountFixed]
+           ,[txID]
+           ,[confirmStatus]
+           ,[confirmDate]
+           ,[type]
+           ,[createDate]
+           ,[createBy]
+           ,[notes]
+			,externalPrivateInvoiceID
+			,externalPublicInvoiceID
+			,externalSalesInvoiceID
+			,internalInvoiceID
+			,po
+			,invoice
+			,invoiceDate
+			,transactionSpeeed 
+			,exchangeTicketID
+			,exchangeState
+			,updateBy
+			,updateDate
+			,lastError
+			,lastErrorDate 
+			,agreementID
+			,timeToComplete
+			,replenishAmountFiat
+			,withdrawAmount
+			,withdrawCurrency
+			,withdrawInvoiceID
+			,exchangePauseReason
+			,exchangeData
+			,refundTxID
+			,outTxID
+			,estimateFee
+			,fromNetwork
+			,network
+			,reserveProfileID
+			,reserveAmount
+			,lostTxID
+			,sendTxDate
+			,fromWalletBB
+			,toWalletBB
+			,txIDBB
+			,confirmStatusBB
+			,batchID
+			,exchangeStateDate)
+	select	@customerID,
+			@scheduleID,
+			@parentTransactionID,
+			@destinationProfileID,
+			@fromWallet,
+			@toWallet,
+			@fromGroupID,
+			@toGroupID, 
+			@fromCoinCode,
+			@toCoinCode,
+			@fromAmount,
+			@fromAmountFiat,
+			@fromAmountFixed,
+			@toAmount,
+			@toAmountFiat,
+			@toAmountFixed,
+			@txID,
+			@confirmStatus,
+			@confirmDate,
+			@type,
+			isnull(@createDate,getdate()),
+			@createBy,
+			@notes,
+			@externalPrivateInvoiceID,
+			@externalPublicInvoiceID,
+			@externalSalesInvoiceID,
+			@internalInvoiceID,
+			@po,
+			@invoice,
+			@invoiceDate,
+			@transactionSpeeed,
+			@exchangeTicketID,
+			@exchangeState, 
+			@createBy,
+			getdate(), 
+			@lastError,
+			case when isnull(@lastError,'') = '' then null else getdate() end,
+			@agreementID,
+			@timeToComplete,
+			@replenishAmountFiat,
+			@withdrawAmount,
+			@withdrawCurrency,
+			@withdrawInvoiceID,
+			@exchangePauseReason,
+			@exchangeData,
+			@refundTxID,
+			@outTxID,
+			@estimateFee,
+			@fromNetwork,
+			@network,
+			@reserveProfileID,
+			@reserveAmount,
+			@lostTxID,
+			@sendTxDate,
+			@fromWalletBB, 
+			@toWalletBB, 
+			@txIDBB, 
+			@confirmStatusBB,
+			@batchID,
+			GETDATE()
+	select @id = SCOPE_IDENTITY()
+
+	insert into globalStaffingAudit.dbo.eventLog (dt,typeid,createdBy,customerID,transactionID,profileID,details,dangerScore,dangerScoreReason)
+	select getdate(), case when @type = 1 then 2 else 1 end, @createBy, @customerID,@id, @destinationProfileID,'',@dangerScore,@dangerScoreReason  
+
+	if @approveRuleId is not null
+		insert into transactionsApproval (customerID,transactionID,ruleID,approveBy1aID,approveBy1bID,approveBy1cID,approveBy2aID,approveBy2bID,approveBy2cID,approveBy3ID,approveBy4ID,approveBy5ID)
+		select @customerID,@id,@approveRuleId, isnull(@approveById, approveBy1a),approveBy1b,approveBy1c,approveBy2a,approveBy2b,approveBy2c,approveBy3,approveBy4,approveBy5  
+		from customerApprovalRule 
+		where id = @approveRuleId 
+	else if @approveById is not null
+		insert into transactionsApproval (customerID,transactionID,approveBy1aID)
+		select @customerID,@id, @approveById
+
+	if @nftIncomeDistributionId is not null
+        UPDATE dbo.nftIncomeDistribution
+        SET status = 20
+           ,transactionId = @id
+        WHERE id = @nftIncomeDistributionId	
+
+	if @nftIncomeDistributionIdForFee is not null
+		insert into nftIncomeDistributionFees (nftID,incomeID,distributionID,createDate,feeTypeID,feeTransactionID)
+		select i.tokenId,i.id,d.id,GETDATE(),@nftIncomeDistributionFeeTypeID, @id 
+		from nftIncomeDistribution d inner join nftIncome i on i.id = d.nftIncomeId 
+		where d.id = @nftIncomeDistributionIdForFee
+
+	--IF @depositAppId IS NOT NULL
+	--	SELECT @availableBalanceDeposit = b.amountCoin, @availableBalanceFiatDeposit = b.amountFiat FROM dbo.ftAvailableBalanace(@customerID, @toWallet, 0, @toCoinCode) b
+	--IF @withdrawAppId IS NOT NULL
+	--	SELECT @availableBalanceWithdraw = b.amountCoin, @availableBalanceFiatWithdraw = b.amountFiat FROM dbo.ftAvailableBalanace(@customerID, @fromWallet, 0, @toCoinCode) b
+
+	--if @depositWalletID is not null
+	--begin
+	--	if @depositTypeID in (1,2)
+	--		insert into customerAccountBalance (accountID,transactionID,balance)
+	--		select @depositWalletID,@id, @availableBalanceFiatDeposit 
+	--end
+	--if @withdrawWalletID is not null
+	--begin
+	--	if @withdrawTypeID in (1,2)
+	--		insert into customerAccountBalance (accountID,transactionID,balance)
+	--		select @withdrawWalletID,@id, @availableBalanceFiatWithdraw 
+	--END
+    
+	--IF @depositAppId IS NOT NULL
+	--	EXEC spSaveCustomerAppBalance @appId = @depositAppId, @balance = @availableBalanceDeposit, @balanceFiat = @availableBalanceFiatDeposit
+
+	--IF @withdrawAppId IS NOT NULL
+	--	EXEC spSaveCustomerAppBalance @appId = @withdrawAppId, @balance = @availableBalanceWithdraw, @balanceFiat = @availableBalanceFiatWithdraw
+    
+end
+else
+begin
+	declare @extfromAmountFiat money, @extToAmountFiat money, @extfromAmountCoin money, @extToAmountCoin money, @extConfirmStatus int, @extFromWallet nvarchar(200)
+	select  @extfromAmountFiat = isnull(fromAmountFiat,0), 
+			@extfromAmountCoin = isnull(fromAmount,0),
+			@extToAmountFiat = isnull(toAmountFiat,isnull(fromAmountFiat,0)),
+			@extToAmountCoin = isnull(toAmount,isnull(toAmount,0)),
+			@extConfirmStatus = confirmStatus,
+			@type = isnull(type,@type),
+			@parentTransactionID = isnull(parentTransactionID,@parentTransactionID)
+	from [transactions] where id = @id
+
+	if @extConfirmStatus = 2 and @confirmStatus != 2
+	begin
+		rollback transaction;
+		THROW 50000,'UVE:Completed Transaction cannot be changed',1 
+	end
+	if @extConfirmStatus != 3 and @confirmStatus = 3 and @type = 6
+	begin
+		rollback transaction;
+		THROW 50000,'UVE:Vendor Forced Transactions cannot be cancelled',1 
+	end
+	if @confirmStatus > 1 and @fromWallet != @extFromWallet
+	begin
+		rollback transaction;
+		THROW 50000,'UVE:Source Wallet cannot be changed once transaction started processing',1 
+	end
+
+	--if @extConfirmStatus <>2 and @confirmStatus =2
+	--begin
+	--	if @depositWalletID is not null
+	--	begin
+	--		if @depositTypeID != 1
+	--			insert into customerAccountBankBalance (accountID,createDate,amountFiat,amountCoin,currency,pending)
+	--			select @depositWalletID, 
+	--					getdate(), 
+	--					amountFiat +  isnull(@toAmountFiat,isnull(@fromAmountFiat,isnull(@extToAmountFiat,0))), 
+	--					amountCoin + isnull(@toAmount,isnull(@fromAmount,isnull(@extToAmountCoin,0))),
+	--					@toCoinCode, 0 			
+	--			from ftAvailableBalanace(@customerID, @toWallet,@id, @toCoinCode) 
+	--	end
+	--	if @withdrawWalletID is not null
+	--	begin
+	--		if @withdrawTypeID != 1
+	--			insert into customerAccountBankBalance (accountID,createDate,amountFiat,amountCoin,currency,pending)
+	--			select @withdrawWalletID, 
+	--					getdate(), 
+	--					amountFiat + isnull( @fromAmountFiat,isnull(@extfromAmountFiat,0)),
+	--					amountCoin + isnull( @fromAmount,isnull(@extfromAmountCoin,0)), 
+	--					@fromCoinCode,0 
+	--			from ftAvailableBalanace(@customerID,@fromWallet,@id, @fromCoinCode)
+	--	end
+	--end
+
+	if @confirmStatus=2 and @txID is not null --find possible incoming transactions that insterted before status updated
+	begin
+		declare @extraID int 
+		select @extraID = id 
+		from transactions
+		where txID = @txID 
+		and type = 1
+
+		if @extraID is not null
+		begin
+			declare @dependID int 
+			select @dependID = id from transactions where parentTransactionID = @extraID and type = 11 
+			if @dependID is not null
+			begin
+				update transactions set parentTransactionID = @id where id = @dependID 
+				update transactions set parentTransactionID = null where id = @extraID
+			end
+
+			declare @invoiceIDs table (id int)
+
+			insert into @invoiceIDs 
+			select externalPrivateInvoiceID from transactions where id = @extraID and externalPrivateInvoiceID is not null
+			insert into @invoiceIDs 
+			select internalInvoiceID from transactions where id = @extraID and internalInvoiceID is not null
+			insert into @invoiceIDs 
+			select externalSalesInvoiceID from transactions where id = @extraID and externalSalesInvoiceID is not null
+			insert into @invoiceIDs 
+			select externalPrivateInvoiceID from transactions where confirmStatus = 1 and type in (2,3) and parentTransactionID = @extraID and externalPrivateInvoiceID is not null
+
+			update transactionDetails set transactionID = @id where transactionid = @extraID
+
+			delete from customerAccountBalance where transactionid in (select id from transactions where confirmStatus = 1 and type in (2,3) and parentTransactionID = @extraID )
+			delete from transactions where confirmStatus = 1 and type in (2,3) and parentTransactionID = @extraID 
+
+			delete from customerAccountBalance where transactionID = @extraID 
+			delete from transactions where id = @extraID 
+
+			delete from payoutInvoiceItem where invoiceID in (select id from @invoiceIDs)
+			delete from payoutInvoice where id in (select id from @invoiceIDs)
+		end
+	end
+	
+
+	UPDATE [dbo].[transactions]
+		SET 
+		[scheduleID] = isnull(@scheduleID,[scheduleID])
+	  ,[toWallet] = isnull(@toWallet,[toWallet])  -- will change in case of refund
+      ,[fromAmountFiat] = isnull(@fromAmountFiat,[fromAmountFiat])
+      ,[toAmountFiat] = isnull(@toAmountFiat,[toAmountFiat])
+      ,[fromAmount] = case when fromAmount <0 and @confirmStatus =3 then 1 else isnull(@fromAmount,[fromAmount]) end
+      ,[toAmount] = isnull(@toAmount,[toAmount])
+      ,[txID] = isnull(@txID,[txID])
+      ,[confirmStatus] = isnull(@confirmStatus,[confirmStatus])
+      ,[confirmDate] = isnull(@confirmDate,[confirmDate])
+      ,[notes] = isnull(@notes,[notes])
+	  ,externalPrivateInvoiceID = isnull(@externalPrivateInvoiceID,externalPrivateInvoiceID)
+	  ,externalPublicInvoiceID = isnull(@externalPublicInvoiceID,externalPublicInvoiceID)
+	  ,externalSalesInvoiceID = isnull(@externalSalesInvoiceID,externalSalesInvoiceID)
+	  ,internalInvoiceID = isnull(@internalInvoiceID,internalInvoiceID)
+	  ,po = isnull(@po,po)
+	  ,invoice = isnull(@invoice,invoice)
+	  ,invoiceDate = isnull(@invoiceDate,invoiceDate)
+	  ,transactionSpeeed = isnull(@transactionSpeeed,transactionSpeeed)
+	  ,exchangeTicketID = isnull(@exchangeTicketID,exchangeTicketID)
+	  ,exchangeState = isnull(@exchangeState,exchangeState)
+	  ,agreementID = isnull(@agreementID,agreementID)
+	  ,replenishAmountFiat = isnull(@replenishAmountFiat,replenishAmountFiat)
+	  ,withdrawAmount = isnull(@withdrawAmount,withdrawAmount)
+	  ,withdrawCurrency = isnull(@withdrawCurrency,withdrawCurrency)
+	  ,withdrawInvoiceID = isnull(@withdrawInvoiceID,withdrawInvoiceID)
+	  ,exchangePauseReason = isnull(@exchangePauseReason,exchangePauseReason)
+	  ,exchangeData = isnull(@exchangeData,exchangeData)
+	  ,refundTxID = isnull(@refundTxID,refundTxID)
+	  ,outTxID = isnull(@outTxID,outTxID) 
+	  ,archiveDate = case when @archiveDate = '1/1/2000' then null else isnull(@archiveDate, archiveDate) end
+	  ,reserveProfileID = isnull(@reserveProfileID,reserveProfileID)
+	  ,reserveAmount = isnull(@reserveAmount,reserveAmount)
+	  ,updateBy = @createBy
+	  ,updateDate = getdate() 
+	  ,createDate = case when createDate > getdate() and confirmStatus = 1 and @createDate > getdate() then @createDate else createDate end
+	  ,lastError = case when @lastError = '' then null 
+						when @confirmStatus = 2 or @extConfirmStatus = 2 then @lastError 
+						when @confirmStatus != 3 and @extConfirmStatus != 3 and @confirmStatus > @extConfirmStatus then @lastError 
+						else isnull(@lastError,lastError) end
+      ,lastErrorDate = case when isnull(@lastError,'') = '' then null else getdate() end
+	  ,lostTxID = case when @txID is null then isnull(@lostTxID,lostTxID) else null end
+	  ,sendTxDate = isnull(@sendTxDate,sendTxDate)
+	  ,fromWalletBB = isnull(@fromWalletBB,fromWalletBB)
+	  ,toWalletBB = isnull(@toWalletBB,toWalletBB)
+	  ,txIDBB = isnull(@txIDBB,txIDBB)
+	  ,confirmStatusBB = isnull(@confirmStatusBB,confirmStatusBB)
+	  ,exchangeStateDate = CASE WHEN exchangeState = ISNULL(@exchangeState, exchangeState) THEN exchangeStateDate ELSE GETDATE() END
+	WHERE id = @id
+
+	--IF @depositAppId IS NOT NULL
+	--	SELECT @availableBalanceDeposit = b.amountCoin, @availableBalanceFiatDeposit = b.amountFiat FROM dbo.ftAvailableBalanace(@customerID, @toWallet, 0, @toCoinCode) b
+	--IF @withdrawAppId IS NOT NULL
+	--	SELECT @availableBalanceWithdraw = b.amountCoin, @availableBalanceFiatWithdraw = b.amountFiat FROM dbo.ftAvailableBalanace(@customerID, @fromWallet, 0, @toCoinCode) b
+
+
+	----record running balance
+	--if (@extConfirmStatus != 2 and @confirmStatus = 2) or (@extConfirmStatus !=3 and @confirmStatus = 3)
+	--begin
+	--	if @depositWalletID is not null
+	--	begin
+	--		if @depositTypeID in (1,2) and not exists(select 1 from customerAccountBalance where accountid = @depositWalletID and transactionid = @id)
+	--			insert into customerAccountBalance (accountID,transactionID,balance)
+	--			select @depositWalletID,@id, @availableBalanceFiatDeposit 
+	--	end
+	--	if @withdrawWalletID is not null
+	--	begin
+	--		if @withdrawTypeID in (1,2) and not exists(select 1 from customerAccountBalance where accountid = @withdrawWalletID and transactionid = @id)
+	--			insert into customerAccountBalance (accountID,transactionID,balance)
+	--			select @withdrawWalletID,@id, @availableBalanceFiatWithdraw 
+	--	end
+	--end
+
+	--IF @depositAppId IS NOT NULL AND @extConfirmStatus <> @confirmStatus
+	--	EXEC spSaveCustomerAppBalance @appId = @depositAppId, @balance = @availableBalanceDeposit, @balanceFiat = @availableBalanceFiatDeposit
+
+	--IF @withdrawAppId IS NOT NULL AND @extConfirmStatus <> @confirmStatus
+	--	EXEC spSaveCustomerAppBalance @appId = @withdrawAppId, @balance = @availableBalanceWithdraw, @balanceFiat = @availableBalanceFiatWithdraw
+
+
+	--manual funding of fee account
+	if @extConfirmStatus != 2 and @confirmStatus = 2 and @type = 2 and @parentTransactionID is null
+	begin
+		INSERT transactionFees(transactionID,customerID,createDate,amount,spent,typeID,txID,transactionAmount,toCoinCode)
+		SELECT id
+			,customerID
+			,getdate()
+			,case 
+				when fromAmountFiat = 1000 then fromAmountFiat * 1.03 
+				when fromAmountFiat = 500 then fromAmountFiat * 1.02
+				else fromAmountFiat
+			end
+			,fromAmountFiat
+			,3
+			,txID
+			,fromAmountFiat 
+			,toCoinCode 
+		from [transactions]
+		where id = @id
+	end
+
+	--refund fees for cancelled transaction
+	if @extConfirmStatus != 3 and @confirmStatus = 3
+	begin
+		update transactionFees set amount=0, transactionAmount=0  where transactionID = @id and amount < 0
+	end
+
+	--zero out child service fee transaction that might be lost
+	if @extConfirmStatus != 3 and @confirmStatus = 3
+	begin
+		update transactions set fromAmount = 0,toAmount=0, fromAmountFiat=0,toAmountFiat=0,confirmStatus=3, confirmDate=getdate() 
+		where type=10 and parentTransactionID = @id and confirmStatus < 2
+	end
+
+	--commission payout
+	if @extConfirmStatus != 2 and @confirmStatus = 2 and @type in (5,6,7) and @parentTransactionID is null
+	begin
+		declare @themeCommission decimal(18,4),@themeCommissionTo int
+			,@friendCommission decimal(18,4),@friendCommissionTo int
+			,@profit decimal(18,4)
+		
+		select @themeCommission = t.profitShareCustomerAmount
+			,@themeCommissionTo = t.profitShareCustomerID 
+			,@friendCommission = case when c.referredby is not null then t.profitShareFriendAmount else null end
+			,@friendCommissionTo = c.referredby 
+		from customer c inner join theme t on t.id = c.themeID 
+		where c.id = @customerID 
+
+		if @friendCommissionTo = @themeCommissionTo 
+			set @friendCommissionTo = null
+
+		if @friendCommissionTo is not null or @themeCommissionTo is not null
+			select @profit = sum(amount - spent) * -1 from transactionFees where transactionID = @id and spent < 0
+			 
+		if @friendCommissionTo is not null and @friendCommission > 0 and @profit > 0
+		begin
+			insert into commission (createDate,customerID,typeID,transactionID, transactionAmount,transactionCustomerID, status,amount) select getdate()
+			,@friendCommissionTo,1,@id,@extfromAmountFiat, @customerID,1,round(@profit * @friendCommission / 100,2)
+
+			set @themeCommission = @themeCommission - @friendCommission
+		end
+		if @themeCommissionTo is not null and @themeCommission > 0 and @profit > 0
+		begin
+			insert into commission (createDate,customerID,typeID,transactionID,transactionAmount,transactionCustomerID,status,amount) select getdate()
+			,@themeCommissionTo,2,@id,@extfromAmountFiat,@customerID,2,round(@profit * @themeCommission / 100,2)
+		end
+	end
+
+	
+	--create invoice for service fee replenishment (gas station)
+	if @extConfirmStatus != 2 and @confirmStatus = 2 and @type=10
+	begin
+		declare @invoiceAddressID int
+		select @invoiceAddressID = addressID from destinationProfile with (nolock) where customerID = @customerID  and incomingTransfer =2
+		if @invoiceAddressID is null
+			select @invoiceAddressID = addressID from destinationProfile with (nolock) where customerID = @customerID  and incomingTransfer =1
+
+		insert into payoutInvoice (customerID,exchangeFee,networkFee,discount,shipping,tax,createDate,addressID ) 
+		select @customerID,0,0,0,0,0,getdate(),@invoiceAddressID 
+
+		select @externalPrivateInvoiceID = SCOPE_IDENTITY()
+
+		insert into payoutInvoiceItem (invoiceID,description,qty,note,amountFiat)
+		select @externalPrivateInvoiceID,'service fee replenishment',1,'',(select fromAmountFiat from transactions where id = @id) 
+
+		update transactions set externalPrivateInvoiceID = @externalPrivateInvoiceID where id = @id
+	end
+	
+	--adjust fromFiatAmount in case fromAmount was different
+	if @fromAmount > 0 and exists(select 1 from transactions where id = @id and fromAmount != fromAmountFiat and fromcoinCode = 'USDC')
+	begin
+		update payoutInvoiceItem set
+			amountFiat = @fromAmount 
+		from payoutInvoiceItem i inner join transactions t on t.externalPrivateInvoiceID = i.invoiceID 
+															or t.externalPublicInvoiceID = i.invoiceID 
+															or t.externalSalesInvoiceID = i.invoiceID 
+		where t.id = @id		
+		and amountFiat = t.fromAmountFiat 											
+
+		update transactions set fromAmountFiat = @fromAmount where id = @id
+	end
+
+	--record system spending when replenishing system gas wallet
+	if @extConfirmStatus != 2 and @confirmStatus = 2 and exists(select 1 from transactions where id = @id and notes like 'gas replenish:%')
+	begin
+		declare @fees money
+		select @fees = isnull(
+							(select sum(abs(amount)) from transactionFees where transactionid= @id),
+							(select sum(isnull(gasFiat,0)) from transactionDetails where transactionID = @id)
+							)
+		insert into gasReplenishSpending (dt,coinCode,network,parentTransactionID,amountFiat)
+		select getdate(), 
+			toCoinCode,
+			isnull(network,'eth'),
+			id,
+			(fromamountfiat - toamountfiat + isnull(@fees,0)) / toAmount
+		from transactions where id = @id
+	end
+end
+
+commit transaction
+
+select id, txID, fromAmount 
+from transactions 
+where id = @id
+
+select d.* 
+from transactionDetails d inner join transactions t on t.id = d.transactionID 
+where t.id = @id
+order by d.id 
+GO
+
+ALTER proc [dbo].[spGetTransactionFees]
+@customerID int = null,
+@fromDt datetime = null,
+@toDt datetime = null,
+@type tinyint = null,
+@masterCustomerID int = null
+as
+
+
+if @type = 1 --earnings
+begin
+	select 'dt' = max(f.createdate),
+		'amount' = sum(f.amount),
+		'fees' = sum(case when f.spent < 0 then f.spent else 0 end),
+		'commissions' = min(isnull(com.amount,0)),
+		'spent' = sum(case when f.typeid = 2 and spent > 0 then 0 else isnull(spent,0) end),
+		'reserveSpent' = isnull(sum(case when f.typeid = 2 and spent < 0 then spent else 0 end),0),
+		'transactionAmount' = max(f.transactionAmount), 
+		f.transactionID,
+		f.customerID,
+		c.name 
+	from transactionFees f inner join customer c on c.id = f.customerID 
+		left join (select transactionID, sum(amount) 'amount'
+					from commission 
+					group by transactionID) as com on f.transactionID = com.transactionID  
+	where (@customerID is null or f.customerID = @customerID)
+	    and (@fromDt is null or f.createDate >= @fromDt)
+		and (@toDt is null or f.createDate <= @toDt)  
+	group by f.transactionID, f.customerID, c.name 
+	order by 1 desc
+
+	--total liability
+	select	'amount' = isnull((select sum(amount) from transactionFees),0),
+		    'reserveSpent' = isnull((select sum(spent) from transactionFees where typeID = 2 and spent < 0),0) * -1 -
+										isnull((select sum(toAmountFiat) from transactions where confirmStatus = 2 and destinationProfileID in ((select top 1 reserveReplenishProfileIDETH from theme where masterCustomerID = @masterCustomerID ),(select top 1 reserveReplenishProfileIDUSDC from theme where masterCustomerID = @masterCustomerID),(select top 1 reserveReplenishProfileIDUSDT from theme where masterCustomerID = @masterCustomerID),(select top 1reserveReplenishProfileIDBTC from theme where masterCustomerID = @masterCustomerID))),0),
+			'pendingCommission' = isnull((select sum(amount)  from commission where status = 1),0)
+		 
+end
+else
+	select distinct
+		amount,
+		transactionID,
+		'createDate' = fees.dt, 
+		'fromAmountFiat' = fees.transactionAmount, 
+		'fromCoinCode' = isnull(t.fromCoinCode,''),
+		'type' = isnull(t.type,0),
+		'toWallet' = isnull(t.toWallet,''),
+		t.createDate,
+		'name' = case when t.type != 9 then p.name 
+					when w1.id is not null then 'To'
+					when w2.id is not null then 'From'
+					else 'unknown'
+				end,
+		'description' = case when t.type != 9 then left(p.description,20)
+							when w2.id is not null then isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
+							when w1.id is not null then isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4)))
+							else 'unknown'
+					end
+	from ( 
+			select 'dt' = max(f.createdate),
+				'amount' = sum(f.amount),
+				f.transactionID,
+				'transactionAmount' = max(f.transactionAmount)
+			from transactionFees f
+			where (@customerID is null or f.customerID = @customerID)
+				and (@fromDt is null or f.createDate >= @fromDt)
+				and (@toDt is null or f.createDate <= @toDt)  
+			group by transactionID
+		) as fees
+		left join transactions t on t.id = fees.transactionID 
+		left join [destinationProfile] p on p.id = t.destinationProfileID 
+		left join customerApp w1 on w1.customerID = t.customerID and t.fromGroupID = w1.groupID and t.fromCoinCode = isnull(w1.bankName,'USDC') --and t.fromWallet = @walletAddress 
+		left join customerApp w2 on w2.customerID = t.customerID and t.toGroupID = w2.groupID and t.toCoinCode = isnull(w2.bankName,'USDC')  --and t.toWallet = @walletAddress 
+		left join customerAccount ca1 on w1.groupID = ca1.appGroupID 
+		left join customerAccount ca2 on w2.groupID = ca2.appGroupID 
+	order by t.createDate desc
+GO
+
+ALTER PROCEDURE [dbo].[spGetReservePool]
+	@customerID int=-1,
+	@poolID int = -1,
+	@walletID int = -1
+AS
+	DECLARE @minDate DATETIME
+	SET @minDate = DATEADD(HOUR, -24, GETDATE())
+	
+	IF @poolID > 0
+	begin
+		select * from customerReserve where id = @poolID 
+		SELECT w.*,
+			  'pendingBalance' = (select ISNULL(SUM(amount), 0.0) from reserveTransactions where reserveWalletID = w.id AND confirmStatus<>3 AND ( (ISNULL(confirmStatus,0) not in (2) and confirmDate > @minDate) OR confirmDate > w.balanceLastCheck))  + (SELECT ISNULL(SUM(ct.amount), 0.0) FROM dbo.consolidationTransaction ct WHERE ct.fromWalletId=w.id AND ct.confirmStatus <> 3 AND ((ct.confirmStatus NOT IN (2) AND ct.confirmDate > @minDate) OR ct.confirmDate>w.balanceLastCheck) AND NOT EXISTS (SELECT * FROM dbo.transactionDetails td WHERE td.transactionID=ct.transactionId AND td.status = 2))
+			  ,'pendingIncome' = (SELECT ISNULL(SUM(ct.amount), 0.0) FROM dbo.consolidationTransaction ct WHERE ct.toWalletId=w.id AND ct.amount > 0 AND ct.confirmStatus<>3 AND ((ct.confirmStatus NOT IN (2) AND ct.confirmDate > @minDate) OR ct.confirmDate>w.balanceLastCheck))
+		  FROM [dbo].[customerReserveWallet] w
+			inner join customerReserve r on r.id = w.reserveID 
+		where r.id = @poolID 
+		
+		SELECT * FROM dbo.customerReserveRule r WHERE r.reserveId = @poolID --and r.coinCode != 'BTC'
+		
+		SELECT cr.* FROM dbo.customerReserveRule r 
+		INNER JOIN dbo.customerReserveConsolidationRule cr ON cr.customerReserveRuleId = r.id
+		WHERE r.reserveId = @poolID --and r.coinCode != 'BTC'
+	end
+	else if @walletID > 0
+	begin
+		SELECT w.*,
+			  'pendingBalance' = (select ISNULL(SUM(amount), 0.0) from reserveTransactions where reserveWalletID = w.id AND confirmStatus<>3 AND ( (ISNULL(confirmStatus,0) not in (2) and confirmDate > @minDate) OR confirmDate > w.balanceLastCheck))  + (SELECT ISNULL(SUM(ct.amount), 0.0) FROM dbo.consolidationTransaction ct WHERE ct.fromWalletId=w.id AND ct.confirmStatus <> 3 AND ((ct.confirmStatus NOT IN (2) AND ct.confirmDate > @minDate) OR ct.confirmDate>w.balanceLastCheck) AND NOT EXISTS (SELECT * FROM dbo.transactionDetails td WHERE td.transactionID=ct.transactionId AND td.status = 2))
+			  ,'pendingIncome' = (SELECT ISNULL(SUM(ct.amount), 0.0) FROM dbo.consolidationTransaction ct WHERE ct.toWalletId=w.id AND ct.amount > 0 AND ct.confirmStatus<>3 AND ((ct.confirmStatus NOT IN (2) AND ct.confirmDate > @minDate) OR ct.confirmDate>w.balanceLastCheck))
+		  FROM [dbo].[customerReserveWallet] w
+		where w.id = @walletID 
+	END
+	ELSE IF @customerID <=0
+	BEGIN
+		SELECT r.*,
+				'reserveUSDC' = 20000.0,
+				'reserveUsedUSDC' = ISNULL((SELECT SUM(amount) FROM transactionFees f INNER JOIN customer c ON c.id = f.customerID WHERE typeID = 2 AND f.toCoinCode='USDC' AND r.id = c.reserveID ),0) * -1,
+				'reserveReplenishUSDC' = ISNULL((SELECT SUM(toAmountFiat) FROM transactions t INNER JOIN customer c ON c.id = t.customerID WHERE r.id = c.reserveID AND confirmStatus = 2 AND destinationProfileID = th.reserveReplenishProfileIDUSDC),0),
+				'reserveUSDT' = 500.0,
+				'reserveUsedUSDT' = ISNULL((SELECT SUM(amount) FROM transactionFees f INNER JOIN customer c ON c.id = f.customerID WHERE typeID = 2 AND f.toCoinCode='USDT' AND r.id = c.reserveID ),0) * -1,
+				'reserveReplenishUSDT' = ISNULL((SELECT SUM(toAmountFiat) FROM transactions t INNER JOIN customer c ON c.id = t.customerID WHERE r.id = c.reserveID AND confirmStatus = 2  AND destinationProfileID = th.reserveReplenishProfileIDUSDT),0),
+				'reserveETH' = 3000.0,
+				'reserveUsedETH' = ISNULL((SELECT SUM(amount) FROM transactionFees f INNER JOIN customer c ON c.id = f.customerID WHERE typeID = 2 AND f.toCoinCode='ETH' AND r.id = c.reserveID ),0) * -1,
+				'reserveReplenishETH' = ISNULL((SELECT SUM(toAmountFiat) FROM transactions t INNER JOIN customer c ON c.id = t.customerID WHERE r.id = c.reserveID AND confirmStatus = 2 AND destinationProfileID = th.reserveReplenishProfileIDETH),0),
+				'reserveBTC' = 0.0,
+				'reserveUsedBTC' = ISNULL((SELECT SUM(amount) FROM transactionFees f INNER JOIN customer c ON c.id = f.customerID WHERE typeID = 2 AND f.toCoinCode='BTC' AND r.id = c.reserveID ),0) * -1,
+				'reserveReplenishBTC' = ISNULL((SELECT SUM(toAmountFiat) FROM transactions t INNER JOIN customer c ON c.id = t.customerID WHERE r.id = c.reserveID AND confirmStatus = 2 AND destinationProfileID = th.reserveReplenishProfileIDBTC),0)
+		FROM customerReserve r
+			inner join (select min(id) 'id', masterCustomerID from theme th group by masterCustomerID) as t on r.masterCustomerID = t.masterCustomerID 
+			inner join theme th on th.id = t.id 
+
+		SELECT w.*,
+			  'pendingBalance' = (SELECT ISNULL(SUM(amount), 0.0) FROM reserveTransactions WHERE reserveWalletID = w.id AND confirmStatus<>3 AND ( (ISNULL(confirmStatus,0) NOT IN (2) AND confirmDate > @minDate) OR confirmDate > w.balanceLastCheck))  + (SELECT ISNULL(SUM(ct.amount), 0.0) FROM dbo.consolidationTransaction ct WHERE ct.fromWalletId=w.id AND ct.confirmStatus <> 3 AND ((ct.confirmStatus NOT IN (2) AND ct.confirmDate > @minDate) OR ct.confirmDate>w.balanceLastCheck) AND NOT EXISTS (SELECT * FROM dbo.transactionDetails td WHERE td.transactionID=ct.transactionId AND td.status = 2))
+			  ,'pendingIncome' = (SELECT ISNULL(SUM(ct.amount), 0.0) FROM dbo.consolidationTransaction ct WHERE ct.toWalletId=w.id AND ct.amount > 0 AND ct.confirmStatus<>3 AND ((ct.confirmStatus NOT IN (2) AND ct.confirmDate > @minDate) OR ct.confirmDate>w.balanceLastCheck))
+			  ,'replenishCustomerID' = th.masterCustomerID,
+			  'replenishProfileID' = case when w.coinCode = 'ETH' then th.reserveReplenishProfileIDETH
+																 when w.coinCode = 'USDC' then th.reserveReplenishProfileIDUSDC
+																 when w.coinCode = 'USDT' then th.reserveReplenishProfileIDUSDT
+																 when w.coinCode = 'BTC' then th.reserveReplenishProfileIDBTC
+															end
+		  FROM [dbo].[customerReserveWallet] w
+			inner join customerReserve r on r.id = w.reserveID 
+			inner join (select min(id) 'id', masterCustomerID from theme th group by masterCustomerID) as t on r.masterCustomerID = t.masterCustomerID 
+			inner join theme th on th.id = t.id 
+		
+		SELECT * FROM dbo.customerReserveRule r --where r.coinCode != 'BTC'
+		
+		SELECT cr.* FROM dbo.customerReserveRule r 
+		INNER JOIN dbo.customerReserveConsolidationRule cr ON cr.customerReserveRuleId = r.id
+		--where r.coinCode != 'BTC'
+	end
+	else
+	begin
+		select cr.* from customerReserve cr
+		inner join customer c on c.reserveID = cr.id
+		where c.id = @customerID
+
+		select * from customerReserveWallet w
+		inner join  customerReserve r on r.id = w.reserveID
+		inner join customer c on c.reserveID = r.id
+		where c.id = @customerID
+
+		SELECT r.* FROM dbo.customerReserve cr
+		INNER JOIN dbo.customer c ON c.reserveID = cr.id
+		INNER JOIN dbo.customerReserveRule  r ON cr.id = r.reserveId
+		WHERE c.id = @customerID
+
+		SELECT cr.* FROM dbo.customerReserve cr
+		INNER JOIN dbo.customer c ON c.reserveID = cr.id
+		INNER JOIN dbo.customerReserveRule  r ON cr.id = r.reserveId
+		INNER JOIN  dbo.customerReserveConsolidationRule crcr ON crcr.customerReserveRuleId = r.id
+		WHERE c.id = @customerID
+	end
+GO
+
+ALTER PROCEDURE [dbo].[spCreateTransactionForNftIncomeDistribution] @nftIncomeDistributionId INT
+AS
+BEGIN
+    DECLARE @customerID INT
+       ,@type INT
+       ,@destinationProfileID INT
+       ,@fromWallet NVARCHAR(50)
+       ,@toWallet NVARCHAR(50)
+       ,@fromCoinCode NVARCHAR(20)
+       ,@toCoinCode NVARCHAR(20)
+       ,@network NVARCHAR(10)
+	   ,@fromNetwork nvarchar(10)
+       ,@transactionSpeeed TINYINT
+       ,@fromAmount DECIMAL(38, 18)
+       ,@fromAmountFixed BIT
+       ,@confirmStatus INT
+       ,@notes NVARCHAR(MAX)
+       ,@fromWalletBB NVARCHAR(100)
+       ,@toWalletBB NVARCHAR(100);
+
+    SET NOCOUNT ON;
+
+    SELECT TOP 1 @customerID = appFrom.customerID
+       ,@type = 5
+       ,@destinationProfileID =  th.id 
+       ,@fromWallet = appfrom.bankID
+       ,@toWallet = appto.bankID 
+       ,@fromCoinCode = t.coinCode
+       ,@toCoinCode = t.coinCode
+	   ,@fromNetwork = appFrom.network 
+       ,@network = appFrom.network 
+       ,@transactionSpeeed = 4
+       ,@fromAmount = nid.amountCoin
+       ,@fromAmountFixed = 1
+       ,@confirmStatus = 1
+       ,@notes = CONCAT('NFT income distribution. Id: ', nid.id)
+       ,@fromWalletBB = appFrom.bbWallet
+       ,@toWalletBB = appTo.bbWallet 
+    FROM dbo.nftIncome ni
+        INNER JOIN dbo.nftIncomeDistribution nid ON nid.nftIncomeId = ni.id
+        INNER JOIN dbo.customerNft n ON n.id = ni.tokenId
+		inner join (select masterCustomerID, min(nftDistributionProfileID) id from theme group by masterCustomerID) as th on th.masterCustomerID = ni.serviceCustomerId 
+        INNER JOIN vCustomerApp appFrom ON appFrom.id = n.depositAppID
+		INNER JOIN vCustomerApp appTo ON appTo.id = nid.customerAppID 
+        INNER JOIN dbo.etherToken t ON t.id = ni.etherTokenId
+    WHERE nid.id = @nftIncomeDistributionId
+          AND nid.transactionId IS NULL;
+
+
+    IF @customerID IS NOT NULL
+    BEGIN
+        BEGIN TRAN;
+        EXEC dbo.spSaveTransaction @id = 0
+           ,@customerID = @customerID
+           ,@type = @type
+           ,@destinationProfileID = @destinationProfileID
+           ,@fromWallet = @fromWallet
+           ,@toWallet = @toWallet
+           ,@fromCoinCode = @fromCoinCode
+           ,@toCoinCode = @toCoinCode
+           ,@network = @network
+		   ,@fromNetwork = @fromNetwork
+           ,@transactionSpeeed = @transactionSpeeed
+           ,@fromAmount = @fromAmount
+           ,@fromAmountFixed = @fromAmountFixed
+           ,@confirmStatus = @confirmStatus
+           ,@notes = @notes
+           ,@fromWalletBB = @fromWalletBB
+           ,@toWalletBB = @toWalletBB
+		   ,@createBy = null
+           ,@nftIncomeDistributionId = @nftIncomeDistributionId;
+
+
+
+        UPDATE dbo.nftIncomeDistribution
+        SET status = 20
+        WHERE id = @nftIncomeDistributionId;
+
+        COMMIT;
+    END;
+
+END;
 GO

@@ -542,12 +542,12 @@ Public Class IncomingTransactionHandler
 
             Next
             If trans.Count > 0 Then
-                    refreshsubject.ToList.ForEach(Sub(x) GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, x.address, x.CoinCode))
-                End If
+                refreshsubject.ToList.ForEach(Sub(x) GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, x.address, x.CoinCode))
+            End If
 
-                'startBlock = CULng(trans.Max(Function(x) x.BlockNumber))
+            'startBlock = CULng(trans.Max(Function(x) x.BlockNumber))
 
-                If skipWallets.Count = 0 Then
+            If skipWallets.Count = 0 Then
                 'if we didn't load any block from Wyre, do not change block number in database
                 'this is because we don't have 'blockNumber' for wyre, but we use transaction date as blockNumber
                 'and we actually load all new transaction in reverse order (latest to oldest)

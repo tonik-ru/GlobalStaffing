@@ -177,7 +177,7 @@ Public Class restCommon
             Else
                 output.loginStatus = eLoginStatus.Success
             End If
-
+            output.countryCode = U.PhoneCountryCode
             output.firstName = U.Fname
             output.emailAddress = U.Email
             output.kycLevel = Math.Max(output.kycLevel, U.KYCBlockLevel)
