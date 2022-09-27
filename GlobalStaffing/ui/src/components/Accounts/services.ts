@@ -130,8 +130,14 @@ const AccountsMethods = {
 };
 
 export let VisibleAccountsCount = writable(0);
-
 export const AccountsInterface = writable(clone(AccountsMethods));
+
+const AccountEditMethods = {
+	open: false,
+	data: undefined,
+};
+export const AccountsEditInterface = writable(clone(AccountEditMethods));
+
 const modal = new ModalCreate();
 
 let handleAPIInput_tmr;
@@ -736,15 +742,15 @@ export class Accounts {
 		await this.initPage();
 	};
 
-	edit = async (item, type) => {
-		multiUpdateStore.store = AccountsInterface;
-		multiUpdateStore.set = [
-			{ object: 'objects', key: 'editType', value: type },
-			{ object: 'objects', key: 'editItem', value: item },
-			{ object: 'states', key: 'showEdit', value: true },
-		];
-		multiUpdateStore.update();
-	};
+	// edit = async (item, type) => {
+	// 	multiUpdateStore.store = AccountsInterface;
+	// 	multiUpdateStore.set = [
+	// 		{ object: 'objects', key: 'editType', value: type },
+	// 		{ object: 'objects', key: 'editItem', value: item },
+	// 		{ object: 'states', key: 'showEdit', value: true },
+	// 	];
+	// 	multiUpdateStore.update();
+	// };
 
 	updateAccount = async () => {
 		const _AccountsInterface = get(AccountsInterface);
@@ -879,6 +885,15 @@ export class Accounts {
 
 	// https://www.globaltest.com/api/Site/saveApp
 }
+
+export const accountEdit = (account) => {
+	multiUpdateStore.store = AccountsEditInterface;
+	multiUpdateStore.set = [
+		{ object: 'open', value: true },
+		{ object: 'data', value: account },
+	];
+	multiUpdateStore.update();
+};
 
 /*
 Public Enum eAppType

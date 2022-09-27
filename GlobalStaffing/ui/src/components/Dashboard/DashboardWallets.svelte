@@ -2,13 +2,13 @@
 	import { Context, Link, SvgIcon, Button, SearchExpand, Input, Label, Dropdown, Device, Checkbox, Boundary, BottomSheet } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
 	import { device, src, isSafe } from '../../services/utilities/general';
-	import { AccountsInterface, VisibleAccountsCount } from './services';
 	import { accounts } from '../../services/utilities/stores';
 	import WalletLoader from '../loaders/WalletLoader.svelte';
 	import { scale, fly } from 'svelte/transition';
-	import { Accounts, accountActivity, getAccounts } from './services';
+	import { Accounts, accountActivity, getAccounts, AccountsInterface } from './services';
 	import { onMount } from 'svelte';
 	import AccountDetails from './AccountDetails.svelte';
+	import { AccountsEditInterface } from '../Accounts/services';
 	import Wizard from '../Accounts/Wizard.svelte';
 	import { goto, afterUrlChange, params, activeRoute } from '@roxi/routify';
 	import EditAccount from '../Accounts/EditAccount.svelte';
@@ -551,13 +551,8 @@
 	{/if}
 </Boundary>
 
-{#if $AccountsInterface.modals.editAccountModal.open}
-	<EditAccount
-		bind:open={$AccountsInterface.modals.editAccountModal.open}
-		bind:editType={$AccountsInterface.modals.editAccountModal.editType}
-		bind:data={$AccountsInterface.modals.editAccountModal.data}
-		on:close={() => core.resetEditAccount()}
-		on:submit={() => core.saveEditAccount()} />
+{#if $AccountsEditInterface.open}
+	<EditAccount bind:open={$AccountsEditInterface.open} bind:data={$AccountsEditInterface.data} />
 {/if}
 
 <style>

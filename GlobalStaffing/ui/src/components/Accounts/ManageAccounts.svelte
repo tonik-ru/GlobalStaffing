@@ -3,7 +3,7 @@
 	import { Button, SearchExpand, Context, ColorCircle, DataGrid, Label, Link, Device, ModalHandler, Modal, Ticket, Tabs, Input, Dropdown, SvgIcon, ToggleSwitch } from './../../services/elements';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { onMount, onDestroy, getContext } from 'svelte';
-	import { AccountsInterface, Accounts } from './services';
+	import { AccountsInterface, Accounts, AccountsEditInterface } from './services';
 	import { device } from '../../services/utilities/general';
 	import PageTitle from '../PageTitle.svelte';
 	import { FormatString } from '../../services/utilities/format';
@@ -69,39 +69,39 @@
 		}
 	};
 
-	const getContextMenu = (a, type) => {
-		let array = [
-			a.typeAccount == 'debitcard' ? { text: 'Fund Card', value: '1', onClick: () => $goto('/transfer') } : null,
-			(a.isTransferAllowed || a.typeAccount == 'debitcard' || a.typeAccount == 'aconnector') && !a.multiCoin && !a.nftStore && a.typeAccount != 'apiconnector'
-				? { text: 'Account Activity', value: '0', onClick: () => accountActivity(a) }
-				: null,
-			a.isDefault ? { text: 'Pay Bills', value: '1', onClick: () => $goto('/pay') } : null,
-			a.isDepositAllowed ? { text: 'Deposit Funds', value: '2', onClick: () => coreDashboard.details(a) } : null,
-			a.isTransferAllowed ? { text: 'Transfer Funds', value: '4', onClick: () => transferFromAccount(a.id) } : null,
+	// const getContextMenu = (a, type) => {
+	// 	let array = [
+	// 		a.typeAccount == 'debitcard' ? { text: 'Fund Card', value: '1', onClick: () => $goto('/transfer') } : null,
+	// 		(a.isTransferAllowed || a.typeAccount == 'debitcard' || a.typeAccount == 'aconnector') && !a.multiCoin && !a.nftStore && a.typeAccount != 'apiconnector'
+	// 			? { text: 'Account Activity', value: '0', onClick: () => accountActivity(a) }
+	// 			: null,
+	// 		a.isDefault ? { text: 'Pay Bills', value: '1', onClick: () => $goto('/pay') } : null,
+	// 		a.isDepositAllowed ? { text: 'Deposit Funds', value: '2', onClick: () => coreDashboard.details(a) } : null,
+	// 		a.isTransferAllowed ? { text: 'Transfer Funds', value: '4', onClick: () => transferFromAccount(a.id) } : null,
 
-			a.typeAccount != 'aconnector' && a.typeAccount != 'apiconnector' && a.blockchainInternalURL && a.isBB && !a.isCreditAccount
-				? {
-						text: 'Internal Blockchain',
-						value: '5',
-						onClick: () => window.open(a.blockchainInternalURL, '_blank'),
-				  }
-				: null,
-			a.typeAccount != 'aconnector' && a.typeAccount != 'apiconnector' && a.blockchainExternalURL && !a.isCreditAccount && a.type != 6
-				? {
-						text: a.isBB ? 'External Blockchain' : 'View Blockchain',
-						value: '6',
-						onClick: () => window.open(a.blockchainExternalURL, '_blank'),
-				  }
-				: null,
-			{},
-			!a.isCreditAccount ? { text: 'Edit Account', value: a.id, onClick: () => core.edit(a, type) } : null,
-			!a.isDefault && a.typeAccount != 'rewardsa' && !a.isCreditAccount
-				? // ? { text: 'Delete Account', value: a.id, onClick: () => core.deleteAccount(a), class: 'text-danger' }
-				  { text: 'Delete Account', value: a.id, onClick: () => coreDashboard.deleteApp(a, true), class: 'text-danger' }
-				: null,
-		];
-		return array;
-	};
+	// 		a.typeAccount != 'aconnector' && a.typeAccount != 'apiconnector' && a.blockchainInternalURL && a.isBB && !a.isCreditAccount
+	// 			? {
+	// 					text: 'Internal Blockchain',
+	// 					value: '5',
+	// 					onClick: () => window.open(a.blockchainInternalURL, '_blank'),
+	// 			  }
+	// 			: null,
+	// 		a.typeAccount != 'aconnector' && a.typeAccount != 'apiconnector' && a.blockchainExternalURL && !a.isCreditAccount && a.type != 6
+	// 			? {
+	// 					text: a.isBB ? 'External Blockchain' : 'View Blockchain',
+	// 					value: '6',
+	// 					onClick: () => window.open(a.blockchainExternalURL, '_blank'),
+	// 			  }
+	// 			: null,
+	// 		{},
+	// 		!a.isCreditAccount ? { text: 'Edit Account', value: a.id, onClick: () => core.edit(a, type) } : null,
+	// 		!a.isDefault && a.typeAccount != 'rewardsa' && !a.isCreditAccount
+	// 			? // ? { text: 'Delete Account', value: a.id, onClick: () => core.deleteAccount(a), class: 'text-danger' }
+	// 			  { text: 'Delete Account', value: a.id, onClick: () => coreDashboard.deleteApp(a, true), class: 'text-danger' }
+	// 			: null,
+	// 	];
+	// 	return array;
+	// };
 
 	const getCategories = () => {
 		let categories = [{ text: 'All', value: 1 }];
@@ -245,7 +245,7 @@
 																	</div>
 																{/if}
 																{#if !wallet.nftStore && !wallet.multiCoin}
-																	<Context items={getContextMenu(wallet, 'wallet')} />
+																	<Context items={coreDashboard.generateAccountContextItems(wallet)} />
 																{/if}
 															</div>
 														</div>
@@ -282,38 +282,7 @@
 																							className="text-start"
 																							kind="white"
 																							size="xs"
-																							items={[
-																								// sub.typeAccount != "apiconnector" ? {text: "Account Overview", value: "0", onClick: () => core.details(sub)} : null,
-																								sub.typeAccount != 'apiconnector'
-																									? { text: 'Account Activity', value: '0', onClick: () => accountActivity(sub) }
-																									: null,
-																								sub.isDefault ? { text: 'Pay Bills', value: '1', onClick: () => $goto('/pay') } : null,
-																								sub.isDepositAllowed
-																									? { text: 'Deposit Funds', value: '2', onClick: () => coreDashboard.details(sub) }
-																									: null,
-																								sub.isTransferAllowed
-																									? { text: 'Transfer Funds', value: '4', onClick: () => transferFromAccount(sub.id) }
-																									: null,
-																								{},
-																								sub.typeAccount != 'bankconnector' &&
-																								sub.typeAccount != 'apiconnector' &&
-																								sub.blockchainInternalURL &&
-																								sub.isBB
-																									? {
-																											text: 'Internal Blockchain',
-																											value: '5',
-																											onClick: () => window.open(sub.blockchainInternalURL, '_blank'),
-																									  }
-																									: null,
-																								sub.typeAccount != 'bankconnector' && sub.typeAccount != 'apiconnector' && sub.blockchainExternalURL
-																									? {
-																											text: sub.isBB ? 'External Blockchain' : 'View Blockchain',
-																											value: '6',
-																											onClick: () => window.open(sub.blockchainExternalURL, '_blank'),
-																									  }
-																									: null,
-																								{ text: 'Edit Account', value: sub.id, onClick: () => core.edit(wallet, 'wallet') },
-																							]} />
+																							items={coreDashboard.generateSubAccountContextItems(sub)} />
 																					</div>
 																				</div>
 																			</div>
@@ -383,7 +352,7 @@
 													</div>
 													<div class="g-c action">
 														<div class="d-flex gap-1 justify-content-end">
-															<Context items={getContextMenu(app, 'apps')} />
+															<Context items={coreDashboard.generateAccountContextItems(app)} />
 														</div>
 													</div>
 												</div>
@@ -487,7 +456,7 @@
 													</div>
 													<div class="g-c action">
 														<div class="d-flex gap-1 justify-content-end">
-															<Context items={getContextMenu(bank, 'cards')} />
+															<Context items={coreDashboard.generateAccountContextItems(bank)} />
 														</div>
 													</div>
 												</div>
@@ -535,8 +504,9 @@
 	</div>
 {/if}
 
-{#if $AccountsInterface.states.showEdit}
-	<EditAccount editType={$AccountsInterface.objects.editType} data={$AccountsInterface.objects.editItem} handleClose={() => handleClose(false)} saveAccount={() => core.updateAccount()} />
+{#if $AccountsEditInterface.open}
+	<EditAccount bind:open={$AccountsEditInterface.open} bind:data={$AccountsEditInterface.data} />
+	<!-- on:close={() => handleClose(false)} on:submit={() => core.updateAccount()} -->
 {/if}
 
 <style>

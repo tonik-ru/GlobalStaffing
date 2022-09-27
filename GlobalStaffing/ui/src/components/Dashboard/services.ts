@@ -13,7 +13,7 @@ import fullPageLoader from '../loaders/FullpageLoader';
 import { HelpdeskInterface } from '../Helpdesk/services';
 import { TransactionsInterface } from '../Transactions/services';
 import { FormatString } from '../../services/utilities/format';
-import { Accounts as AccountSettings } from '../Accounts/services';
+import { Accounts as AccountSettings, accountEdit } from '../Accounts/services';
 let data = new Data();
 const storage = new Storage();
 const updateStore = new UpdateStore();
@@ -715,7 +715,7 @@ export class Accounts {
 			a.isTransferAllowed ? { text: 'Transfer Funds', value: '4', onClick: () => this.transferFromAccount(a.id) } : null,
 			a.isDepositAllowed ? { text: 'Deposit Funds', value: '2', onClick: () => this.details(a) } : null,
 			// a.type == 3 ? {text: "Withdraw", value: "3", onClick: () => withdrawAccount(a.id)} : null,
-			{},
+			// {},
 			a.typeAccount != 'bankconnector' && a.typeAccount != 'apiconnector' && a.blockchainInternalURL && a.isBB && !a.isCreditAccount
 				? {
 						text: 'Internal Blockchain',
@@ -731,8 +731,9 @@ export class Accounts {
 				  }
 				: null,
 			!a.isDefault && a.typeAccount != 'rewardswallet' ? { text: 'Unpin From Dashboard', value: a.id, onClick: () => this.favoriteAccount(a) } : null,
-			{},
-			!a.isCreditAccount ? { text: 'Edit Account', value: a.id, onClick: () => this.editAccount(a) } : null,
+			!a.favorite && !a.isDefault && a.typeAccount != 'rewardswallet' ? { text: 'Pin To Dashboard', value: a.id, onClick: () => this.favoriteAccount(a) } : null,
+			// {},
+			!a.isCreditAccount ? { text: 'Edit Account', value: a.id, onClick: () => accountEdit(a) } : null,
 			!a.isDefault && a.typeAccount != 'rewardswallet' && !a.isCreditAccount ? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a), class: 'text-danger' } : null,
 		];
 
@@ -747,7 +748,7 @@ export class Accounts {
 			sub.isDefault ? { text: 'Pay Bills', value: '1', onClick: () => this.payFromAccount(sub.id) } : null,
 			sub.isDepositAllowed ? { text: 'Deposit Funds', value: '2', onClick: () => this.details(sub) } : null,
 			sub.isTransferAllowed ? { text: 'Transfer Funds', value: '4', onClick: () => this.transferFromAccount(sub.id) } : null,
-			{},
+			// {},
 			sub.typeAccount != 'bankconnector' && sub.typeAccount != 'apiconnector' && sub.blockchainInternalURL && sub.isBB
 				? {
 						text: 'Internal Blockchain',
@@ -762,54 +763,54 @@ export class Accounts {
 						onClick: () => window.open(sub.blockchainExternalURL, '_blank'),
 				  }
 				: null,
-			{ text: 'Edit Account', value: sub.id, onClick: () => this.editAccount(sub) },
+			{ text: 'Edit Account', value: sub.id, onClick: () => accountEdit(sub) },
 		];
 		return items;
 	};
 
-	editAccount = (object) => {
-		let _editModalInterface = clone(AccountsMethods.modals.editAccountModal);
+	// editAccount = (object) => {
+	// 	let _editModalInterface = clone(AccountsMethods.modals.editAccountModal);
 
-		_editModalInterface.data = object;
-		_editModalInterface.open = false;
-		if (object.typeAccount == 'debitcard') {
-			_editModalInterface.type = 'accountD';
-			_editModalInterface.editType = 'cards';
-			_editModalInterface.open = true;
-		} else if (object.typeAccount == 'bankconnector') {
-			_editModalInterface.type = 'accountB';
-			// return $goto('/settings/accounts/banks');
-		} else if (object.typeAccount == 'apiconnector') {
-			_editModalInterface.type = 'accountC';
-			_editModalInterface.editType = 'apps';
-			_editModalInterface.open = true;
-		} else {
-			_editModalInterface.editType = 'wallet';
-			_editModalInterface.open = true;
-		}
+	// 	_editModalInterface.data = object;
+	// 	_editModalInterface.open = false;
+	// 	if (object.typeAccount == 'debitcard') {
+	// 		_editModalInterface.type = 'accountD';
+	// 		_editModalInterface.editType = 'cards';
+	// 		_editModalInterface.open = true;
+	// 	} else if (object.typeAccount == 'bankconnector') {
+	// 		_editModalInterface.type = 'accountB';
+	// 		// return $goto('/settings/accounts/banks');
+	// 	} else if (object.typeAccount == 'apiconnector') {
+	// 		_editModalInterface.type = 'accountC';
+	// 		_editModalInterface.editType = 'apps';
+	// 		_editModalInterface.open = true;
+	// 	} else {
+	// 		_editModalInterface.editType = 'wallet';
+	// 		_editModalInterface.open = true;
+	// 	}
 
-		updateStore.store = AccountsInterface;
-		updateStore.object = 'modals.editAccountModal';
-		updateStore.value = _editModalInterface;
-		updateStore.update();
-	};
-	saveEditAccount = () => {
-		// missing logic
-		// dt.status = 3;
-		// dt.forceOriginalBlockchain = !dt.forceOriginalBlockchain;
-		// let result = await core.saveApp(dt);
-		// if (result) {
-		// 	success = true;
-		// 	modalInfo = true;
-		// }
-	};
-	resetEditAccount = () => {
-		let _editModalInterface = clone(AccountsMethods.modals.editAccountModal);
-		updateStore.store = AccountsInterface;
-		updateStore.object = 'modals.editAccountModal';
-		updateStore.value = _editModalInterface;
-		updateStore.update();
-	};
+	// 	updateStore.store = AccountsInterface;
+	// 	updateStore.object = 'modals.editAccountModal';
+	// 	updateStore.value = _editModalInterface;
+	// 	updateStore.update();
+	// };
+	// saveEditAccount = () => {
+	// 	// missing logic
+	// 	// dt.status = 3;
+	// 	// dt.forceOriginalBlockchain = !dt.forceOriginalBlockchain;
+	// 	// let result = await core.saveApp(dt);
+	// 	// if (result) {
+	// 	// 	success = true;
+	// 	// 	modalInfo = true;
+	// 	// }
+	// };
+	// resetEditAccount = () => {
+	// 	let _editModalInterface = clone(AccountsMethods.modals.editAccountModal);
+	// 	updateStore.store = AccountsInterface;
+	// 	updateStore.object = 'modals.editAccountModal';
+	// 	updateStore.value = _editModalInterface;
+	// 	updateStore.update();
+	// };
 }
 
 /* TRANSACTIONS SERVICES */
