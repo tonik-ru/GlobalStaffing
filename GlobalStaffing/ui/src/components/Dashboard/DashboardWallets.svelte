@@ -47,8 +47,6 @@
 		isMounted = true;
 	});
 
-	/* ---------- FILTERS ---------- */
-
 	let accountSmallList = false,
 		balanceFilterRef,
 		sortResults,
@@ -134,8 +132,6 @@
 			balanceFilterRef.value = $AccountsInterface.ui.balanceFilter.filterAmount;
 		}
 	};
-
-	/* ---------- END FILTERS ---------- */
 
 	const accountClick = (node, account) => {
 		let target = node ? node.target : '';
