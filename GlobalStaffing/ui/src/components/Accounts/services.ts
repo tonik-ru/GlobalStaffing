@@ -1,7 +1,7 @@
 import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import clone from 'just-clone';
-import { UpdateStore, MultiUpdateStore, accounts, accountsIncludingSub, accountInformation } from '../../services/utilities/stores';
+import { UpdateStore, MultiUpdateStore, accounts, accountsIncludingSub, accountInformation, apps } from '../../services/utilities/stores';
 import { loadScript } from '../../services/utilities/general';
 import { getAccounts } from '../Dashboard/services';
 import { LOCATION_API } from '../../services/utilities/urls';
@@ -10,6 +10,23 @@ import { exchangeTypes } from '../../services/misc/types';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
+
+// GLOBAL GET APPS
+export const getApps = async (forcePull = false) => {
+	let _apps = get(apps);
+	if (_apps.length && !forcePull) {
+		return _apps;
+	}
+	let responseApps = await fetch.POSTJSON('getApps', {});
+	let res = [];
+	if (responseApps.ok) {
+		res = await responseApps.json();
+	}
+	if (res.length) {
+		apps.update((value) => (value = res));
+	}
+	return res;
+};
 
 const AccountsMethods = {
 	ui: {
@@ -83,7 +100,6 @@ const AccountsMethods = {
 		accounts: [],
 		wallets: [],
 		apps: [],
-		apps_all: [],
 		cards: [],
 		banks: [],
 		authentication_atempt: 0,
@@ -472,45 +488,6 @@ export class Accounts {
 		window['linkHandler'].open();
 	};
 
-	// getApps = async (saveToStore = true) => {
-	// 	let response = await fetch.POSTJSON('getApps', {});
-
-	// 	let acc = await this.getAccounts(false);
-	// 	let apps;
-
-	// 	let res;
-	// 	if (response.ok) {
-	// 		res = await response.json();
-
-	// 		if (acc.length > 0) {
-	// 			apps = acc.filter((e) => {
-	// 				return e.type == 5;
-	// 			});
-	// 			apps = apps.sort((a, b) => {
-	// 				return b.favorite - a.favorite;
-	// 			});
-
-	// 			for (let index = 0; index < apps.length; index++) {
-	// 				apps[index].apps = res.filter((e) => {
-	// 					return e.id == apps[index].appID;
-	// 				});
-	// 			}
-
-	// 			console.log('APps', apps);
-
-	// 			if (saveToStore) {
-	// 				multiUpdateStore.store = AccountsInterface;
-	// 				multiUpdateStore.set = [
-	// 					{ object: 'objects', key: 'apps', value: apps },
-	// 					{ object: 'states', key: 'isLoadApps', value: true },
-	// 				];
-	// 				multiUpdateStore.update();
-	// 			}
-	// 		}
-	// 	}
-	// 	return apps;
-	// };
-
 	getBanks = async () => {
 		let response = await fetch.POSTJSON('getPlaids', { id: 0 });
 		let res;
@@ -711,16 +688,13 @@ export class Accounts {
 
 			let apps;
 			let cards;
-			let responseApps = await fetch.POSTJSON('getApps', {});
-			let resApps;
-			if (responseApps.ok) {
-				// Filtering apps
-				resApps = await responseApps.json();
+			let responseApps = await getApps();
+			if (responseApps.length) {
 				apps = res.filter((e) => {
 					return e.type == 5;
 				});
 				for (let index = 0; index < apps.length; index++) {
-					apps[index].app = resApps.filter((e) => {
+					apps[index].app = responseApps.filter((e) => {
 						return e.id == apps[index].appID;
 					});
 				}
@@ -731,7 +705,7 @@ export class Accounts {
 				});
 
 				for (let index = 0; index < cards.length; index++) {
-					cards[index].app = resApps.filter((e) => {
+					cards[index].app = responseApps.filter((e) => {
 						return e.id == cards[index].appID;
 					});
 				}
@@ -743,7 +717,6 @@ export class Accounts {
 			multiUpdateStore.set = [
 				{ object: 'objects', key: 'wallets', value: wallets },
 				{ object: 'objects', key: 'apps', value: apps },
-				{ object: 'objects', key: 'apps_all', value: resApps },
 				{ object: 'objects', key: 'cards', value: cards },
 				{ object: 'objects', key: 'accounts', value: res },
 				{ object: 'states', key: 'isLoad', value: true },

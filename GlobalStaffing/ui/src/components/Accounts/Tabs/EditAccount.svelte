@@ -3,9 +3,9 @@
 	import { Button, ToggleButton, Context, DataGrid, Label, Link, Device, ModalHandler, Modal, Ticket, Tabs, Input, Dropdown, SvgIcon, ToggleSwitch } from './../../../services/elements';
 	import ActivityLoader from '../../loaders/ActivityLoader.svelte';
 	import { onMount, onDestroy } from 'svelte';
-	import { AccountsInterface, Accounts } from '../services';
+	import { AccountsInterface, Accounts, getApps } from '../services';
 	import { device } from '../../../services/utilities/general';
-	import { publicTokens, accountInformation, publicTokensConsolidated, menus } from '../../../services/utilities/stores';
+	import { publicTokens, accountInformation, publicTokensConsolidated, apps } from '../../../services/utilities/stores';
 	import { exchangeTypesArray, exchangeTypes, getKeyByValue } from '../../../services/misc/types';
 
 	export let open = false;
@@ -18,6 +18,7 @@
 	const core = new Accounts();
 
 	onMount(async () => {
+		await getApps();
 		if (editType == 'apps') {
 			proxyList = await core.getProxies();
 		}
@@ -48,7 +49,7 @@
 			<div>
 				<div class="fg mb-3 row">
 					{#if data.type == 1 || data.type == 2 || data.type == 3}
-						<Dropdown label="Wallet" disabled readonly items={$AccountsInterface.objects.apps_all} itemsConstructor="text:name,value:id" bind:selectedValue={data.appID} />
+						<Dropdown label="Wallet" disabled readonly items={$apps} itemsConstructor="text:name,value:id" bind:selectedValue={data.appID} />
 					{/if}
 					{#if data.type == 6}
 						<Dropdown label="Debit Card" items={$AccountsInterface.objects.cards} itemsConstructor="text:name,value:id" bind:selectedValue={data.appID} />
