@@ -1,12 +1,11 @@
 <script lang="ts">
-	import _ from '../../../services/utilities/languages';
-	import { Button, ToggleButton, Context, DataGrid, Label, Link, Device, ModalHandler, Modal, Ticket, Tabs, Input, Dropdown, SvgIcon, ToggleSwitch } from './../../../services/elements';
-	import ActivityLoader from '../../loaders/ActivityLoader.svelte';
+	import _ from '../../services/utilities/languages';
+	import { Button, ToggleButton, Context, DataGrid, Label, Link, Device, ModalHandler, Modal, Ticket, Tabs, Input, Dropdown, SvgIcon, ToggleSwitch } from '../../services/elements';
 	import { onMount, onDestroy } from 'svelte';
-	import { AccountsInterface, Accounts, getApps } from '../services';
-	import { device } from '../../../services/utilities/general';
-	import { publicTokens, accountInformation, publicTokensConsolidated, apps } from '../../../services/utilities/stores';
-	import { exchangeTypesArray, exchangeTypes, getKeyByValue } from '../../../services/misc/types';
+	import { AccountsInterface, Accounts, getApps } from './services';
+	import { device } from '../../services/utilities/general';
+	import { publicTokens, accountInformation, publicTokensConsolidated, apps } from '../../services/utilities/stores';
+	import { exchangeTypesArray, exchangeTypes, getKeyByValue } from '../../services/misc/types';
 
 	export let open = false;
 	export let editType = '';
