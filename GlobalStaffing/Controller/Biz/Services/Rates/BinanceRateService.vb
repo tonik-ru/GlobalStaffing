@@ -25,11 +25,11 @@ Namespace Biz.Services.Rates
             _cs = ServiceFactory.GetCoinService()
         End Sub
 
-        Dim usdcLikeCoins As String() = {"", "USD", "BBWATT", "BBWCR", "BBWCP"}
+        Dim busdLikeCoins As String() = {"", "USD", "BBWATT", "BBWCR", "BBWCP", "USDC"}
         Private Function NormalizeCoin(coinCode As String) As String
             coinCode = coinCode.ToUpper()
-            If usdcLikeCoins.Contains(coinCode) Then Return "USDC"
             If coinCode.StartsWith("BB") Then coinCode = coinCode.Substring(2)
+            If busdLikeCoins.Contains(coinCode) Then Return "BUSD"
             Return coinCode
         End Function
 
@@ -54,7 +54,7 @@ Namespace Biz.Services.Rates
         End Function
 
         Private Async Function GetCoinRoundingDecimals(coinCode As String) As Task(Of Integer)
-            If String.Compare(coinCode, "USDC", True) = 0 OrElse String.Compare(coinCode, "USDT", True) = 0 Then
+            If String.Compare(coinCode, "BUSD", True) = 0 OrElse String.Compare(coinCode, "USDT", True) = 0 Then
                 Return 2
             End If
 
@@ -84,9 +84,6 @@ Namespace Biz.Services.Rates
                 'res2(CreatePairKey(pair.baseAsset, pair.quoteAsset)) = (item.bidPrice + item.askPrice) / 2D
                 'res2(CreatePairKey(pair.quoteAsset, pair.baseAsset)) = 1 / ((item.bidPrice + item.askPrice) / 2D)
                 Dim rate = (item.bidPrice + item.askPrice) / 2D
-                If rate = 0 AndAlso item.symbol = "USDCUSDT" Then
-                    rate = 1
-                End If
                 res2(item.symbol) = rate
             Next
 
@@ -155,7 +152,6 @@ Namespace Biz.Services.Rates
             If jo Is Nothing OrElse jo.Count = 0 Then Return 0
 
             Dim rate = Convert.ToDecimal(jo(0)(1), _enUsCulture)
-            If rate = 0 AndAlso symbol = "USDCUSDT" Then rate = 1
             Return rate
         End Function
 
