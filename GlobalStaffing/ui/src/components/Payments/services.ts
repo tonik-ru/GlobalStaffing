@@ -5,7 +5,7 @@ import { MultiUpdateStore, UpdateStore, accounts, accountsIncludingSub, publicTo
 import { loadScript, isSafe, sortArray } from '../../services/utilities/general';
 import { FormatString, round } from '../../services/utilities/format';
 import { Validate } from '../../services/utilities/validate';
-import { Accounts } from '../Accounts/services';
+import { Accounts, getApps } from '../Accounts/services';
 import { ModalCreate } from '../modals/modalHandler';
 import { RecurringModals } from '../modals/recurringModals';
 import { getAccounts, Transactions } from '../Dashboard/services';
@@ -1331,9 +1331,8 @@ export class Payments {
 	};
 
 	wizardGetApps = async () => {
-		let _Accounts = new Accounts();
-		let apps = await _Accounts.getApps();
-		if (!apps) return undefined;
+		let apps = await getApps();
+		if (!apps.length) return undefined;
 		let bankWithdrawalApps = apps.filter((i) => i.withdrawAvailable); // i.exchangeID == 3 && check why it was limited to exchangeID == 3 (SendWyre)
 		multiUpdateStore.store = PaymentsInterface;
 		multiUpdateStore.set = [
