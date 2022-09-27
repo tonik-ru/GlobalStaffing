@@ -607,11 +607,11 @@ Public Class QbTransactionHandler
         End Try
     End Function
 
-    Public Function GetWebFolderPath(Optional sandbox As Boolean = False) As String
+    Public Function GetWebFolderPath() As String
         SubTask.Enter("GetWebFolderPath")
         Try
             Dim reader = New System.Configuration.AppSettingsReader()
-            Return If(sandbox, reader.GetValue("WebFolderPathTest", GetType(String)), reader.GetValue("WebFolderPath", GetType(String)))
+            Return reader.GetValue("websitePath", GetType(String))
         Finally
             SubTask.Exit()
         End Try
