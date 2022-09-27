@@ -295,7 +295,7 @@ Public Class IncomingTransactionHandler
                     End If
                 End If
                 pList.Add(New SqlParameter("@amount", CoinAmount))
-                If fromAmountFiat <> CoinAmount OrElse Customer.coinCode = If(bbCoin IsNot Nothing, eCoin.CoinCode, T.Coin.CoinCode) OrElse T.Coin.isCredit Then
+                If Customer.coinCode = If(bbCoin IsNot Nothing, eCoin.CoinCode, T.Coin.CoinCode) OrElse T.Coin.isCredit Then
                     pList.Add(New SqlParameter("@amountFiat", fromAmountFiat))
                 Else
                     pList.Add(New SqlParameter("@amountFiat", DBNull.Value))
