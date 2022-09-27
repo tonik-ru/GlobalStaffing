@@ -16,6 +16,7 @@
 		ModalHandler,
 		ImageGallery,
 		HoverMenu,
+		Context,
 	} from '../../services/elements';
 	import { device, src } from '../../services/utilities/general';
 	import { FormatString, round } from '../../services/utilities/format';
@@ -182,9 +183,6 @@
 							<Button text="Fund Card" size="md" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={() => $goto('/transfer')} />
 						{/if}
 					{/if}
-					{#if data.nftStore}
-						<Button text="Change Payments Account" size="md" className="btn-md-sm" kind="default round btn-w1" onClick={() => coreAccounts.modifyNFTPaymentsAccount()} />
-					{/if}
 				</div>
 			</div>
 
@@ -278,6 +276,10 @@
 											<Button icon="pdf" iconSize={20} size="xs" kind="default" className="round nft_c_btn" text="Contracts" onClick={() => core.getNFTContract(nft)} />
 										</svelte:fragment> -->
 									</HoverMenu>
+									<Context items={[{ text: 'Change Payments Account', onClick: () => coreAccounts.modifyNFTPaymentsAccount(nft, data) }]} size="xs" />
+									<!-- {#if data.nftStore}
+						<Button text="Change Payments Account" size="md" className="btn-md-sm" kind="default round btn-w1" onClick={() => coreAccounts.modifyNFTPaymentsAccount()} />
+					{/if} -->
 								</div>
 
 								<div class="flex-break" />
@@ -598,7 +600,7 @@
 		singleAction={false}
 		widget
 		width={450}
-		on:submit={() => coreAccounts.saveNFTPaymentsAccount()}>
+		on:submit={() => coreAccounts.saveNFTPaymentsAccount(data)}>
 		<div class="d-flex flex-column gap-2 flex-wrap">
 			<Dropdown
 				label="Receiving Account"

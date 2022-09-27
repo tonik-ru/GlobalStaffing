@@ -1,7 +1,7 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
 	import { FormatString } from '../../services/utilities/format';
-	import { Dates } from '../../services/utilities/Dates';
+	import { Dates } from '../../services/utilities/dates';
 	import { Button, Context, DataGrid, Label, Link, Device, ModalHandler, Ticket } from './../../services/elements';
 	import Invoice from './Invoice.svelte';
 	import InvoiceStatus from './InvoiceStatus.svelte';

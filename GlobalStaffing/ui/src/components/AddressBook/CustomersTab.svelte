@@ -8,7 +8,7 @@
 	import { onMount, onDestroy } from 'svelte';
 	import MissingData from '../MissingData.svelte';
 	import NewCustomerModal from '../Invoices/NewCustomerModal.svelte';
-	import { Dates } from '../../services/utilities/Dates';
+	import { Dates } from '../../services/utilities/dates';
 	import EditCustomer from './EditCustomer.svelte';
 	const core = new Customers();
 
@@ -187,17 +187,17 @@
 	}
 
 	@media (min-width: 1201px) {
-		:global(.short){
+		:global(.short) {
 			max-width: 150px;
 			word-break: break-all;
-    		width: 100%;
+			width: 100%;
 		}
 	}
-	@media (min-width: 992px) and (max-width: 1200px){
-		:global(.isTable .g-r .g-c) {			
+	@media (min-width: 992px) and (max-width: 1200px) {
+		:global(.isTable .g-r .g-c) {
 			word-break: break-all;
 		}
-		:global(.short){
+		:global(.short) {
 			max-width: 151px;
 		}
 	}

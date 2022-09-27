@@ -866,18 +866,7 @@
 	:global(.grid_regular > div:not(.dgSearch) .gsContextMenu:hover, .grid_regular > div:not(.dgSearch) .gsContextMenu.active) {
 		background: var(--menu-button-bg);
 	}
-	/* :global(.grid_regular > div:not(.dgSearch) .gsContextMenu:before) {
-		width: 40px;
-		height: 30px;
-	}
-	:global(.grid_regular > div:not(.dgSearch) .gsContextMenu:after) {
-		width: 40px;
-		height: 30px;
-	} */
-	:global(.grid_regular div .gs_cmw) {
-		text-align: left;
-		width: 180px;
-	}
+
 	:global(.grid_regular .g-r-temp-c) {
 		display: flex;
 		margin: 5px 0;

@@ -404,7 +404,7 @@
 		<!-- in:fade={{ duration: 100 }} -->
 		<div
 			bind:this={modalBox}
-			class="OBoxWrapper p15 d-flex justify-content-center {className != '' ? ' ' + className : ''} overflow-x-h"
+			class="OBoxWrapper p15 d-flex justify-content-center {className != '' ? ' ' + className : ''}"
 			class:widget
 			class:align-items-center={$device.desktop && centerAlign && fullSize}
 			class:align-items-start={!centerAlign || (!$device.desktop && fullSize)}
@@ -415,6 +415,7 @@
 			class:fixed={!modalH_gt_windowH}
 			class:scrolling={modalHeight > windowHeight || obContentHeight > windowHeight}
 			class:hasMB={mobileNavBar}
+			class:overflow-x-h={!$device.desktop}
 			style="width:100vw; max-width:{width}px;
             {!fullSize && (modalWidth < windowWidth || windowWidth > 767) ? 'left:calc(50% - ' + modalWidth / 2 + 'px)' : 'left:0'};
             {!fullSize ? (modalHeight < windowHeight ? 'top:calc(50% - ' + modalHeight / 2 + 'px)' : 'top:' + setTopPosition + 'px;') : topMargin ? 'top:' + topMargin + 'px' : ''};">
@@ -528,7 +529,7 @@
 							text={actionText}
 							size="lg"
 							disabled={disabledAction}
-							onClick={!postURL && !validate ? (singleAction && message ? () => close(true) : !postURL && !validate ? () => close(true) : submit) : undefined}
+							onClick={!postURL && !validate ? (singleAction && message ? () => close(true) : !postURL && !validate && singleAction ? () => close(true) : submit) : undefined}
 							postURL={postURL || undefined}
 							postData={postData || undefined}
 							validate={validate && typeof validate == 'boolean' ? 'bbModal' + randomN : validate || undefined}
