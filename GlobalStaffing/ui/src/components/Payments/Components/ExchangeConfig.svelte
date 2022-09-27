@@ -25,8 +25,12 @@
 			<Label text="Recipient's bank information" />
 			<span class="db t-6">{PaymentsInterface.recipient.data.recipients[0].bankFirstName} {PaymentsInterface.recipient.data.recipients[0].bankLastName}</span>
 			<span class="db t-6 fs90 lh-sm">Account Number: {PaymentsInterface.recipient.data.recipients[0].bankAccountNum}</span>
-			<span class="db fs85 lh-sm">Routing: {PaymentsInterface.recipient.data.recipients[0].bankRoutingNum}</span>
-			<span class="db fs85 lh-sm">BIC/Swift: {PaymentsInterface.recipient.data.recipients[0].bankSwiftBic}</span>
+			{#if PaymentsInterface.recipient.data.recipients[0].bankRoutingNum}
+				<span class="db fs85 lh-sm">Routing: {PaymentsInterface.recipient.data.recipients[0].bankRoutingNum}</span>
+			{/if}
+			{#if PaymentsInterface.recipient.data.recipients[0].bankSwiftBic}
+				<span class="db fs85 lh-sm">BIC/Swift: {PaymentsInterface.recipient.data.recipients[0].bankSwiftBic}</span>
+			{/if}
 			<span class="db fs85 lh-sm">Currency: {PaymentsInterface.recipient.data.recipients[0].bankCurrency}</span>
 			<span class="db fs85 lh-sm">Country: {PaymentsInterface.recipient.data.recipients[0].bankCountry}</span>
 			{#if $permissions.recipients}

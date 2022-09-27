@@ -863,6 +863,7 @@ export class Transactions {
 	dashboardRecentTransactions = async () => {
 		let transactions = await this.getTransactions();
 		updateAccounts.objects('transactions', transactions);
+		return transactions;
 	};
 
 	cancelTransaction = async (id) => {

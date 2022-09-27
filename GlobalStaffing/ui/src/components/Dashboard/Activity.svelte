@@ -18,6 +18,7 @@
 	let isMounted = false;
 
 	let refreshInterval;
+	let previousTransactions = undefined;
 	onMount(async () => {
 		if (!$accountsIncludingSub.length) {
 			$accountsIncludingSub = await getAccounts(false, false, true);
@@ -32,7 +33,15 @@
 
 		clearInterval(refreshInterval);
 		refreshInterval = window.setInterval(async function () {
-			await core.dashboardRecentTransactions();
+			let transactions = await core.dashboardRecentTransactions();
+			if (previousTransactions != undefined && transactions) {
+				/* REFRESH DASHBOARD ACCOUNTS IF NEW TRANSACTION FOUND */
+				if (transactions.recent.length !== previousTransactions.recent.length || transactions.recent[0]?.ID !== previousTransactions.recent[0]?.ID) {
+					console.log('refreshing getAccounts');
+					await getAccounts(true);
+				}
+			}
+			previousTransactions = transactions;
 		}, 1000 * 60);
 
 		isMounted = true;
