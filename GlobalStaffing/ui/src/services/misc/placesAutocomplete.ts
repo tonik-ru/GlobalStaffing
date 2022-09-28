@@ -51,6 +51,17 @@ const initPlaces = async (addressInputID: string, callback: Function, country: s
 	let addressElement:any = document.getElementById(addressInputID);
 	if (!addressElement) return;
     addressElement.addEventListener('focus', ()=>initPlacesRun(addressInputID, callback, country), true);
+	document.querySelector(".OBoxWrapper").addEventListener('scroll', (event) => {
+		const p: any = document.querySelector('.pac-container');
+		const targetInput = document.getElementById(addressInputID);
+		if (p) {
+			setTimeout(() => {
+				const {top, height} = targetInput.getBoundingClientRect();
+				let topValue = (top + height) + 'px';
+			  p.style.top = topValue;
+			}, 180);
+		}
+	});
 };
 export default initPlaces;
 
