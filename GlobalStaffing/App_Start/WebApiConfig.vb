@@ -9,7 +9,7 @@ Public Module WebApiConfig
         config.Services.Add(GetType(IExceptionLogger), New CommonExceptionLogger())
         config.Services.Replace(GetType(IExceptionHandler), New CommonExceptionHandler())
 
-        Dim cors = New EnableCorsAttribute("http://localhost:3000,https://localhost:44339,http://localhost:44339,http://10.0.2.2:5001,http://127.0.0.1:5555,http://localhost:5555,https://www.globaltest.com,http://www.globaltest.com", "*", "*")
+        Dim cors = New EnableCorsAttribute("http://localhost:3000,https://localhost:44339,http://localhost:44339,http://10.0.2.2:5001,http://127.0.0.1:5555,http://localhost:5555,http://localhost:5001,https://www.globaltest.com,http://www.globaltest.com", "*", "*")
         cors.SupportsCredentials = True
         config.EnableCors(cors)
     End Sub
