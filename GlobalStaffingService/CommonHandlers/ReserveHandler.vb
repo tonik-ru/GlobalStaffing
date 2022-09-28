@@ -20,8 +20,8 @@ Public Class ReserveHandler
 
 
     'Private Shared _EthReplenishment As EthReplenishment
-    Private Shared _MasterAccount As GlobalStaffing.Account
-    Private Shared _MasterCustomer As GlobalStaffing.Customer
+    'Private Shared _MasterAccount As GlobalStaffing.Account
+    'Private Shared _MasterCustomer As GlobalStaffing.Customer
     Private Shared Coins As List(Of CryptoCoin)
     Private Shared lastRunDate As DateTime
 
@@ -798,22 +798,22 @@ Public Class ReserveHandler
     '        Return _EthReplenishment
     '    End Get
     'End Property
-    Public Async Function MasterAccount() As Task(Of GlobalStaffing.Account)
-        If _MasterAccount Is Nothing Then
-            Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 0), New SqlParameter("@masterOnly", 1)}).ConfigureAwait(False)
-            DS.Relations.Add(New DataRelation("CustomerCoins", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("customerID")))
-            DS.Relations.Add(New DataRelation("CustomerAccounts", DS.Tables(0).Columns("id"), DS.Tables(2).Columns("customerID")))
+    'Public Async Function MasterAccount() As Task(Of GlobalStaffing.Account)
+    '    If _MasterAccount Is Nothing Then
+    '        Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 0), New SqlParameter("@masterOnly", 1)}).ConfigureAwait(False)
+    '        DS.Relations.Add(New DataRelation("CustomerCoins", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("customerID")))
+    '        DS.Relations.Add(New DataRelation("CustomerAccounts", DS.Tables(0).Columns("id"), DS.Tables(2).Columns("customerID")))
 
-            Dim R As DataRow = DS.Tables(0).Rows(0)
+    '        Dim R As DataRow = DS.Tables(0).Rows(0)
 
-            _MasterCustomer = New GlobalStaffing.Customer(R, R.GetChildRows("CustomerCoins"), R.GetChildRows("CustomerAccounts"))
-            Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertInteger(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb"), .Network = GlobalStaffing.Common.ConvertString(Row("network")), .isCredit = GlobalStaffing.Common.ConvertBoolean(Row("isCredit")), .creditCustomerID = GlobalStaffing.Common.ConvertInteger(Row("creditCustomerID"))}).ToList()
+    '        _MasterCustomer = New GlobalStaffing.Customer(R, R.GetChildRows("CustomerCoins"), R.GetChildRows("CustomerAccounts"))
+    '        Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertInteger(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb"), .Network = GlobalStaffing.Common.ConvertString(Row("network")), .isCredit = GlobalStaffing.Common.ConvertBoolean(Row("isCredit")), .creditCustomerID = GlobalStaffing.Common.ConvertInteger(Row("creditCustomerID"))}).ToList()
 
-            _MasterAccount = _MasterCustomer.EntryWallet
-            _MasterAccount.Address = R("entryWallet").ToString
-        End If
-        Return _MasterAccount
-    End Function
+    '        _MasterAccount = _MasterCustomer.EntryWallet
+    '        _MasterAccount.Address = R("entryWallet").ToString
+    '    End If
+    '    Return _MasterAccount
+    'End Function
 
     Private Async Function ReplenishReserve(AmountFiat As Decimal, ProfileID As Integer, ToAddress As String, ToCoinCode As String) As Task(Of Boolean)
         'Dim Account As Account = Await MasterAccount.ConfigureAwait(False)

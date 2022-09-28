@@ -2252,9 +2252,9 @@ SET NOCOUNT ON;
 	select c.id, app.id, w.id, runBatch   
 	from customer c inner join customerAccount w on c.id = w.customerID and w.typeID = 1
 		inner join vCustomerApp app on w.appGroupID = app.groupID 
-		left join theme th on c.id = th.masterCustomerID 
+		left join (select distinct masterCustomerID from theme) th on c.id = th.masterCustomerID 
 	where (@getAll>0 or (((DATALENGTH (app.bankID)>0 and DATALENGTH (app.secretKeyID)>0) or app.providerId = 1) and DATALENGTH (serviceWallet)>0))
-	and (@masterOnly is null or th.id is not null)
+	and (@masterOnly is null or th.masterCustomerID is not null)
 	and ((@id is null and c.id > 1) or c.id = @id)
 	and (@masterOnly is not null or @ids is null or c.id in (select id from @idTable))
 	--and c.activeStatus = 1

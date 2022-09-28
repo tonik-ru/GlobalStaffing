@@ -306,7 +306,7 @@ Public Class restRecipients
             Recipient.id = DT.Rows(0).Item("id") 'refresh if new record
 
             SessionBasket.Addresses = Nothing
-
+            SessionBasket.Profiles = Nothing
         Else
             output.errors = errors
         End If

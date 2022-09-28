@@ -81,7 +81,7 @@
         Dim displayName As String = name
 
 
-        If exchangeID = ExchangeService.Exchange.None AndAlso plaidID <= 0 AndAlso archiveDate = DateTime.MinValue Then
+        If exchangeID = ExchangeService.Exchange.None AndAlso plaidID <= 0 AndAlso archiveDate = DateTime.MinValue AndAlso cardExternalID <> "" Then
             type = eAppType.Wallet
         ElseIf exchangeID > ExchangeService.Exchange.None AndAlso exchangeID <> ExchangeService.Exchange.SendWyreExternal AndAlso locked = False AndAlso archiveDate = DateTime.MinValue Then
             type = eAppType.Exchange
