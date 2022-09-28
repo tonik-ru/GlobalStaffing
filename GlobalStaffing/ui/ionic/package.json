@@ -18,13 +18,13 @@
     "#Dev: Core": "These allow the code to be developed with HMR",
     "dev:preview": "vite preview",
     "dev:start": "run-p dev:vite",
-    "dev:vite": "vite --host --port 5555",
+    "dev:vite": "vite --host --port 5001",
     "#Utilities": "Various utilities",
     "validate": "svelte-check"
   },
   "devDependencies": {
     "@originjs/vite-plugin-commonjs": "^1.0.3",
-    "@roxi/routify": "^3.0.0-next.121",
+    "@roxi/routify": "^3.0.0-next.123",
     "@sveltejs/vite-plugin-svelte": "^1.0.5",
     "@tsconfig/svelte": "^3.0.0",
     "npm-run-all": "^4.1.5",
@@ -36,6 +36,7 @@
     "tslib": "^2.4.0",
     "typescript": "^4.7.4",
     "vite": "^3.0.9",
+    "vite-plugin-svg-icons": "^2.0.1",
     "vite-plugin-webfont-dl": "^3.1.1"
   },
   "dependencies": {
