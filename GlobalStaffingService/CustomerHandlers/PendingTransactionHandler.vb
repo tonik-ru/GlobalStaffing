@@ -2634,7 +2634,7 @@ Public Class PendingTransactionHandler
                                         Return False
                                     End Try
                                 End If
-                                Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(pk, If(wTo?.address, T.toAddress), rcoin, balance * CDec(Math.Pow(10, rcoin.Decimals)), maxGasSpeed).ConfigureAwait(False))
+                                Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(pk, Nothing, rcoin, balance * CDec(Math.Pow(10, rcoin.Decimals)), maxGasSpeed).ConfigureAwait(False))
                                 If {"btc", "bbbtc"}.Contains(fromCoin.CoinCode.ToLower) Then
                                     balance -= 2 * gas / CDec(Math.Pow(10, fromCoin.Decimals))
                                     gasAmount = gas
