@@ -2618,7 +2618,7 @@ Public Class PendingTransactionHandler
                             Dim gasSpeed As String = Nothing
                             Dim gasAmount As BigInteger = Nothing
                             Dim gasPrice As BigInteger = 0
-                            If {"eth", "bbeth", "btc", "bbbtc"}.Contains(fromCoin.CoinCode.ToLower) Then
+                            If fromCoin.IsNative Then
                                 Dim pk = If(info?.ip IsNot Nothing, If(fromCoin.CoinCode.ToLower = "btc", info.ip.privateKeyBTC, info.ip.privateKey), wFrom.PrivateKey)
                                 Dim rcoin As CryptoCoin = fromCoin
                                 If fromCoin.isbbEthBlockchain Then
