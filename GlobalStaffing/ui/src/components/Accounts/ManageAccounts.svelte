@@ -1,26 +1,27 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
-	import { Button, SearchExpand, Context, ColorCircle, DataGrid, Label, Link, Device, ModalHandler, Modal, Ticket, Tabs, Input, Dropdown, SvgIcon, ToggleSwitch } from './../../services/elements';
+	import { Button, SearchExpand, Context, ColorCircle, DataGrid, Device, Dropdown, SvgIcon } from './../../services/elements';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
-	import { onMount, onDestroy, getContext } from 'svelte';
+	import { onMount } from 'svelte';
 	import { AccountsInterface, Accounts, AccountsEditInterface } from './services';
 	import { device } from '../../services/utilities/general';
-	import PageTitle from '../PageTitle.svelte';
 	import { FormatString } from '../../services/utilities/format';
 	import { goto, afterUrlChange, params } from '@roxi/routify';
 	import EditAccount from './EditAccount.svelte';
 	import { Accounts as DashboardAccounts, accountActivity, AccountsInterface as AccountsDashboard } from '../Dashboard/services';
 	import AccountDetails from '../Dashboard/AccountDetails.svelte';
 	import { exchangeTypesArray, exchangeTypes, getKeyByValue, findById, appTypes } from '../../services/misc/types';
-	import Wizard from '../../components/Accounts/Wizard.svelte';
-	const core = new Accounts();
-	let coreDashboard = new DashboardAccounts();
-	let filterAccounts = 1;
-	let isMounted = false;
-	let emptyResults = false;
-	let search = '';
+	import Wizard from './Wizard.svelte';
 
 	export let showWizard = false;
+
+	const core = new Accounts();
+
+	let coreDashboard = new DashboardAccounts(),
+		filterAccounts = 1,
+		isMounted = false,
+		emptyResults = false,
+		search = '';
 
 	onMount(async () => {
 		await core.initPage();
