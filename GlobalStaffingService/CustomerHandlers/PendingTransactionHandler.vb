@@ -1056,8 +1056,8 @@ Public Class PendingTransactionHandler
                             End If
                             If balance > 0 Then
                                 'If amount = -100 AndAlso {"eth", "btc"}.Contains(fromCoin.CoinCode.ToLower) Then
-                                If amount = -100 AndAlso fromCoin.IsNative ) Then
-                                        Dim maxGasSpeed As String = "fastest"
+                                If amount = -100 AndAlso fromCoin.IsNative Then
+                                    Dim maxGasSpeed As String = "fastest"
                                     'TODO: include case when fromcoin is bbbtc or bbeth
                                     Dim pk = Wfrom.PrivateKey
                                     Dim rcoin As CryptoCoin = fromCoin
