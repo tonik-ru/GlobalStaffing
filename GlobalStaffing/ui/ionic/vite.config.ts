@@ -3,10 +3,11 @@ import { viteCommonjs } from '@originjs/vite-plugin-commonjs';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import autoprefixer from 'autoprefixer';
 import cssnano from 'cssnano';
-import { resolve } from 'path'
+import path from 'path';
 import postcssNesting from 'postcss-nesting';
 import sveltePreprocess from 'svelte-preprocess';
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vite';
+import { createSvgIconsPlugin } from 'vite-plugin-svg-icons';
 import { ViteWebfontDownload } from 'vite-plugin-webfont-dl';
 
 const production = process.env.NODE_ENV === 'production';
@@ -54,10 +55,10 @@ export default defineConfig({
   	},
 	resolve: {
 		alias: {
-			$assets: resolve('./src/assets'),
-		  	$components: resolve('./src/components'),
-			$pages: resolve('./src/pages'),
-		  	$services: resolve('./src/services')
+			$assets: path.resolve('./src/assets'),
+		  	$components: path.resolve('./src/components'),
+			$pages: path.resolve('./src/pages'),
+		  	$services: path.resolve('./src/services')
 		}
 	},
   	plugins: [
@@ -66,6 +67,10 @@ export default defineConfig({
 			async: true,
 		}),
     	viteCommonjs(),
+		createSvgIconsPlugin({
+			iconDirs: [path.resolve(process.cwd(), '../assets/content/icons')], // Specify the icon folder to be cached
+			symbolId: '[name]', // Specify symbolId format
+		}),
     	routify({
 			clearRoutifyDir: !production,
 			routesDir: 'src/pages',

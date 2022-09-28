@@ -1,4 +1,5 @@
 <script lang="ts">
+	import 'external-svg-loader';
 	import { Router } from '@roxi/routify';
 	import { onMount } from 'svelte';
 	import routes from '../.routify/routes.default.js'
