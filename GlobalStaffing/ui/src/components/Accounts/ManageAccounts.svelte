@@ -12,8 +12,7 @@
 	import AccountDetails from '../Dashboard/AccountDetails.svelte';
 	import { exchangeTypesArray, exchangeTypes, getKeyByValue, findById, appTypes } from '../../services/misc/types';
 	import Wizard from './Wizard.svelte';
-
-	export let showWizard = false;
+	import app from '../../main';
 
 	const core = new Accounts();
 
@@ -26,7 +25,6 @@
 	onMount(async () => {
 		await core.initPage();
 		console.log($AccountsInterface.states.showWallets);
-		isMounted = true;
 
 		if (
 			$AccountsInterface.objects.banks.length == 0 &&
@@ -36,6 +34,7 @@
 		) {
 			emptyResults = true;
 		}
+		isMounted = true;
 	});
 
 	const handleClose = async (reload = true) => {
@@ -53,8 +52,6 @@
 
 	const accountClick = (node, account, type) => {
 		let target = node ? node.target : '';
-		console.log(target);
-
 		if (target && (target.classList.contains('gsContextMenu') || target.closest('.gsContextMenu') || target.classList.contains('iconOnly') || target.classList.contains('pinButton'))) {
 			return;
 		} else if ($AccountsInterface.objects.wallets[account].typeAccount == 'apiconnector') {
@@ -172,7 +169,7 @@
 									</h5>
 								</div>
 								<div class="{$AccountsInterface.states.showWallets == true ? '' : 'd-none'} wallets">
-									<DataGrid mobileFlex={false} mobileColumnsIndex="0,6" kind="minimal" flex={true} className="mb-3" componentClass="tlf gap-2">
+									<DataGrid mobileFlex={true} mobileColumnsIndex="0,1,2" kind="minimal" flex={true} className="mb-3" componentClass="tlf gap-2">
 										<Device type="desktop,tablet">
 											<div class="g-h">
 												<div class="g-c w10 nowrap">Pinned</div>
@@ -246,7 +243,7 @@
 																	</div>
 																{/if}
 																{#if !wallet.nftStore && !wallet.multiCoin}
-																	<Context items={coreDashboard.generateAccountContextItems(wallet)} />
+																	<Context items={coreDashboard.generateAccountContextItems(wallet, true)} />
 																{/if}
 															</div>
 														</div>
@@ -321,7 +318,7 @@
 									</h5>
 								</div>
 								<div class="{$AccountsInterface.states.showApps ? '' : 'd-none'} apps">
-									<DataGrid mobileFlex={false} mobileColumnsIndex="0,6" kind="minimal" flex={true} className="mb-3" componentClass="tlf gap-2">
+									<DataGrid mobileFlex={false} mobileColumnsIndex="0,1,2" kind="minimal" flex={true} className="mb-3" componentClass="tlf gap-2">
 										<Device type="desktop,tablet">
 											<div class="g-h">
 												<div class="g-c w10 nowrap">Pinned</div>
@@ -343,17 +340,21 @@
 													<div class="g-c mor3 flex-2">
 														<div class="acc_n d-flex flex-column">
 															<span class="fs80 mfs70 text-muted acc_typename lh-1">
-																{getKeyByValue(exchangeTypes, app.app[0].exchangeID)}
+																{#if app && app.app && app.app[0]}
+																	{getKeyByValue(exchangeTypes, app.app[0].exchangeID)}
+																{/if}
 															</span>
 															<span class="t-6 fs100 mfs90 lh-sm acc_name">{app.displayName}</span>
 														</div>
 													</div>
 													<div class="g-c mor3 flex-1">
-														{app.app[0].apiKey}
+														{#if app && app.app && app.app[0]}
+															{app.app[0].apiKey}
+														{/if}
 													</div>
 													<div class="g-c action">
 														<div class="d-flex gap-1 justify-content-end">
-															<Context items={coreDashboard.generateAccountContextItems(app)} />
+															<Context items={coreDashboard.generateAccountContextItems(app, true)} />
 														</div>
 													</div>
 												</div>
@@ -378,7 +379,7 @@
 									</h5>
 								</div>
 								<div class="{$AccountsInterface.states.showBanks ? '' : 'd-none'} banks">
-									<DataGrid mobileFlex={false} mobileColumnsIndex="0,6" kind="minimal" flex={true} className="mb-3" componentClass="tlf gap-2">
+									<DataGrid mobileFlex={false} mobileColumnsIndex="0,1,2" kind="minimal" flex={true} className="mb-3" componentClass="tlf gap-2">
 										<Device type="desktop,tablet">
 											<div class="g-h">
 												<div class="g-c flex-1">Name</div>
@@ -391,15 +392,23 @@
 												<div class="g-r flex-wrap align-items-center ss">
 													<div class="g-c mor3 flex-1 banks_item">
 														<div class="acc_n d-flex flex-column ps-3">
-															<span class="t-6 fs100 mfs90 lh-sm acc_name">{bank.name}</span>
+															<span class="t-6 fs100 mfs90 lh-sm acc_name">
+																{#if bank.app && bank.app[0]}
+																	{bank.app[0].name}
+																{:else}
+																	{bank.name}
+																{/if}
+															</span>
 														</div>
 													</div>
 													<div class="g-c mor3 flex-1 banks_item">
-														{bank.institutionName}
+														{#if bank.app && bank.app[0]}
+															{bank.app[0].apiKey}
+														{/if}
 													</div>
 													<div class="g-c action">
 														<div class="d-flex gap-1 justify-content-end">
-															<!-- <Context items={getContextMenu(bank, 'banks')} /> -->
+															<Context items={coreDashboard.generateAccountContextItems(bank, true)} />
 														</div>
 													</div>
 												</div>
@@ -424,7 +433,7 @@
 									</h5>
 								</div>
 								<div class="{$AccountsInterface.states.showCards ? '' : 'd-none'} cards">
-									<DataGrid mobileFlex={false} mobileColumnsIndex="0,6" kind="minimal" flex={true} className="mb-3" componentClass="tlf gap-2">
+									<DataGrid mobileFlex={true} mobileColumnsIndex="0,1,2" kind="minimal" flex={true} className="mb-3" componentClass="tlf gap-2">
 										<Device type="desktop,tablet">
 											<div class="g-h">
 												<div class="g-c w10 nowrap">Pinned</div>
@@ -457,7 +466,7 @@
 													</div>
 													<div class="g-c action">
 														<div class="d-flex gap-1 justify-content-end">
-															<Context items={coreDashboard.generateAccountContextItems(bank)} />
+															<Context items={coreDashboard.generateAccountContextItems(bank, true)} />
 														</div>
 													</div>
 												</div>
@@ -478,7 +487,7 @@
 										text="Add Account"
 										className="round btn-lg AlignCenter"
 										onClick={() => {
-											showWizard = true;
+											core.showWizard();
 										}} />
 								</div>
 							</div>
@@ -488,25 +497,27 @@
 			</div>
 		</div>
 	</div>
-	{#if showWizard}
-		<Wizard
-			reinitAccountsOnDestroy={false}
-			onMountURLParameter={null}
-			onDestroyURLParameter={null}
-			bind:open={showWizard}
-			on:close={() => {
-				handleClose(false);
-			}}
-			showTabs={true} />
-	{/if}
 {:else}
 	<div class="container">
 		<ActivityLoader />
 	</div>
 {/if}
 
+{#if $AccountsInterface.ui.showWizard}
+	<Wizard
+		isSetting={true}
+		reinitAccountsOnDestroy={false}
+		onMountURLParameter={null}
+		onDestroyURLParameter={null}
+		bind:open={$AccountsInterface.ui.showWizard}
+		on:close={() => {
+			handleClose(false);
+		}}
+		showTabs={true} />
+{/if}
+
 {#if $AccountsEditInterface.open}
-	<EditAccount bind:open={$AccountsEditInterface.open} bind:data={$AccountsEditInterface.data} />
+	<EditAccount bind:open={$AccountsEditInterface.open} bind:data={$AccountsEditInterface.data} dataBanks={$AccountsEditInterface.data.type == 4 ? $AccountsInterface.objects.banks : ''} />
 	<!-- on:close={() => handleClose(false)} on:submit={() => core.updateAccount()} -->
 {/if}
 

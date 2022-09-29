@@ -17,7 +17,7 @@
 	let pageTitle = '';
 	let activePath;
 	let showWizard = false;
-	let openWizard = false;
+	// let openWizard = false;
 	let startingType = 1;
 
 	const handleTabNav = () => {
@@ -35,10 +35,10 @@
 
 	const core = new Accounts();
 
-	const handleStartWizard = (type) => {
-		startingType = type;
-		openWizard = true;
-	};
+	// const handleStartWizard = (type) => {
+	// 	startingType = type;
+	// 	openWizard = true;
+	// };
 </script>
 
 {#if isMounted}
@@ -55,13 +55,13 @@
 						className="btn-glow btn-w2"
 						icon="add-plus"
 						onClick={() => {
-							showWizard = true;
+							core.showWizard();
 						}} />
 				</div>
 			</div>
 		</div>
-		<div class="px-4 pb-4">
-			<ManageAccounts {showWizard} />
+		<div class="pb-4" class:px-4={$device.desktop}>
+			<ManageAccounts />
 			<!-- <slot options={{ noScroll: true, showWizard: showWizard }} /> -->
 		</div>
 	</div>

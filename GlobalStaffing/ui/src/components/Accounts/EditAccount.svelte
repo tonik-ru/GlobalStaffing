@@ -10,6 +10,7 @@
 	export let open = false;
 	export let editType = '';
 	export let data;
+	export let dataBanks;
 
 	let accounts_ = [{}],
 		proxyList = [],
@@ -18,21 +19,28 @@
 
 	onMount(async () => {
 		await getApps();
-		if (editType == 'apps') {
+
+		if (data.type == 5) {
 			proxyList = await core.getProxies();
 		}
 		mounted = true;
-		console.log(data);
 	});
 
-	const openBlank = (e) => {
-		let url = 'https://etherscan.io/address/' + e;
-		window.open(url, '_blank').focus();
-	};
+	onDestroy(() => {
+		mounted = false;
+		proxyList = [];
+	});
 </script>
 
 {#if mounted}
-	<Modal bind:open allowFootSlot={true} kind="crystal" title="Edit">
+	<Modal
+		bind:open
+		allowFootSlot={true}
+		kind="crystal"
+		title="Edit"
+		on:submit={() => {
+			core.updateAccount();
+		}}>
 		<div slot="subtitle" class="w100 {$device.mobile ? 'd-none' : ''}">
 			<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
 				<div class="d-flex i-vc justify-content-between gap-1 w100">
@@ -44,20 +52,15 @@
 				</div>
 			</div>
 		</div>
-		{#if editType == 'wallet'}
+		{#if data.type == 1 || data.type == 2 || data.type == 3}
 			<div>
 				<div class="fg mb-3 row">
-					{#if data.type == 1 || data.type == 2 || data.type == 3}
-						<Dropdown label="Wallet" disabled readonly items={$apps} itemsConstructor="text:name,value:id" bind:selectedValue={data.appID} />
-					{/if}
-					{#if data.type == 6}
-						<Dropdown label="Debit Card" items={$AccountsInterface.objects.cards} itemsConstructor="text:name,value:id" bind:selectedValue={data.appID} />
-					{/if}
+					<Dropdown label="Wallet" disabled readonly items={$apps} itemsConstructor="text:name,value:id" bind:selectedValue={data.appID} />
 				</div>
 				<div class="fg mb-3 row">
 					<Input bind:value={data.name} label="Name" />
 				</div>
-				{#if $device.mobile && (data.type == 6 || data.type == 2)}
+				{#if $device.mobile && data.type == 2}
 					<div class="fg mb-3 row">
 						<ToggleSwitch label="Pin on Dashboard" bind:checked={data.favorite} />
 					</div>
@@ -84,7 +87,19 @@
 				<div class="fg mb-3 row">
 					<div class="col-12 d-flex">
 						<div class="flex-1">
-							<Input actionIcon="eye" actionIconTip="View" actionIconFunction={() => openBlank(data.bankID)} bind:value={data.bankID} label="Wallet" disabled />
+							<Input
+								actionIcon="eye"
+								actionIconTip="View"
+								actionIconFunction={() =>
+									window.open(
+										data.typeAccount != 'bankconnector' && data.typeAccount != 'apiconnector' && data.blockchainInternalURL && data.isBB && !data.isCreditAccount
+											? data.blockchainInternalURL
+											: data.blockchainExternalURL,
+										'_blank'
+									)}
+								bind:value={data.bankID}
+								label="Wallet"
+								disabled />
 						</div>
 						<div class="px-1 mt-4">
 							<Button icon="clipboard" size="lg" iconSize="s" clipboard={data.bankID} kind="default" />
@@ -113,7 +128,16 @@
 					</div>
 				{/if}
 			</div>
-		{:else if editType == 'apps' && Array.isArray(data.app)}
+		{:else if data.type == 4}
+			<div>
+				<div class="fg mb-3 row">
+					<Dropdown label="Bank" disabled readonly items={dataBanks} itemsConstructor="text:name,value:id" bind:selectedValue={data.appID} />
+				</div>
+				<div class="fg mb-3 row">
+					<Input bind:value={data.app[0].name} label="Name" />
+				</div>
+			</div>
+		{:else if data.type == 5 && Array.isArray(data.app)}
 			<div>
 				<div class="fg mb-3 row">
 					<div class="col-12">
@@ -133,22 +157,24 @@
 						<div class="flex-1">
 							<Dropdown label="Proxy" forceDefault={[{ name: 'Default', id: 0 }]} items={proxyList} itemsConstructor="text:name,value:id" bind:selectedValue={data.app[0].proxyID} />
 						</div>
-						<div class="px-1 mt-4">
-							<Button
-								disabled={data?.app?.app[0].proxyID == 0 ? true : false}
-								icon={$AccountsInterface.states.proxyState == 'default'
-									? 'exchange'
-									: $AccountsInterface.states.proxyState == 'load'
-									? 'nopack/animated-fixed-loader'
-									: $AccountsInterface.states.proxyState == 'success'
-									? 'nopack/animated-success'
-									: 'warning-red'}
-								text="Test"
-								size="lg"
-								iconSize="s"
-								onClick={() => core.checkProxy(data?.app?.app[0].proxyID)}
-								kind="default" />
-						</div>
+						{#if data && data.app && data.app[0] && data.app[0]}
+							<div class="px-1 mt-4">
+								<Button
+									disabled={data.app[0].proxyID == 0 ? true : false}
+									icon={$AccountsInterface.states.proxyState == 'default'
+										? 'exchange'
+										: $AccountsInterface.states.proxyState == 'load'
+										? 'nopack/animated-fixed-loader'
+										: $AccountsInterface.states.proxyState == 'success'
+										? 'nopack/animated-success'
+										: 'warning-red'}
+									text="Test"
+									size="lg"
+									iconSize="s"
+									onClick={() => core.checkProxy(data.app[0].proxyID)}
+									kind="default" />
+							</div>
+						{/if}
 					</div>
 				</div>
 
@@ -157,22 +183,24 @@
 						<div class="flex-1">
 							<Input bind:value={data.app[0].apiKey} label="API Key" />
 						</div>
-						<div class="px-1 mt-4">
-							<Button
-								disabled={data?.app?.app[0]?.apiKey == '' ? true : false}
-								icon={$AccountsInterface.states.appState == 'default'
-									? 'exchange'
-									: $AccountsInterface.states.appState == 'load'
-									? 'nopack/animated-fixed-loader'
-									: $AccountsInterface.states.appState == 'success'
-									? 'nopack/animated-success'
-									: 'warning-red'}
-								text="Test"
-								size="lg"
-								iconSize="s"
-								onClick={() => core.checkApp(data?.app?.app[0])}
-								kind="default" />
-						</div>
+						{#if data && data.app && data.app[0] && data.app[0]}
+							<div class="px-1 mt-4">
+								<Button
+									disabled={data.app[0].apiKey == '' ? true : false}
+									icon={$AccountsInterface.states.appState == 'default'
+										? 'exchange'
+										: $AccountsInterface.states.appState == 'load'
+										? 'nopack/animated-fixed-loader'
+										: $AccountsInterface.states.appState == 'success'
+										? 'nopack/animated-success'
+										: 'warning-red'}
+									text="Test"
+									size="lg"
+									iconSize="s"
+									onClick={() => core.checkApp(data.app[0])}
+									kind="default" />
+							</div>
+						{/if}
 					</div>
 				</div>
 				<div class="fg mb-3 row">
@@ -198,7 +226,7 @@
 					</div>
 				</div>
 			</div>
-		{:else if editType == 'cards' && Array.isArray(data.app)}
+		{:else if data.type == 6 && Array.isArray(data.app)}
 			<div>
 				<div class="fg mb-3 row">
 					<div class="col-12">
@@ -221,19 +249,19 @@
 				</div>
 				<div class="fg mb-3 row">
 					<div class="col-12">
-						<Input format="currency" bind:value={data.app[0].autoReplinishMinTrigger} disabled={!data?.app?.app[0].autoReplenish} label="Minimal Balance" />
+						<Input format="currency" bind:value={data.app[0].autoReplinishMinTrigger} disabled={data && data.app && data.app[0] && !data.app[0].autoReplenish} label="Minimal Balance" />
 					</div>
 				</div>
 				<div class="fg mb-3 row">
 					<div class="col-12">
-						<Input format="currency" bind:value={data.app[0].autoReplinishAmount} disabled={!data?.app?.app[0].autoReplenish} label="Replenish Amount" />
+						<Input format="currency" bind:value={data.app[0].autoReplinishAmount} disabled={data && data.app && data.app[0] && !data.app[0].autoReplenish} label="Replenish Amount" />
 					</div>
 				</div>
 			</div>
 		{/if}
 
-		<div slot="footSlot" class="w100 {$device.mobile || editType !== 'wallet' ? 'd-none' : ''}">
-			{#if editType == 'wallet'}
+		<div slot="footSlot" class="w100 {$device.mobile || (data.type !== 1 && data.type !== 2 && data.type !== 3) ? 'd-none' : ''}">
+			{#if data.type == 6 || data.type == 2}
 				<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
 					<div class="d-flex i-vc justify-content-between gap-1 w100">
 						<div class="d-flex i-vc justify-content-center gap-4 flex-column flex-md-row w100 p-4 p-md-0">

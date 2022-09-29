@@ -14,7 +14,8 @@
 		startingType = 1,
 		onMountURLParameter = { w: 'wallet' },
 		onDestroyURLParameter = { w: null },
-		showTabs = true;
+		showTabs = true,
+		isSetting = false;
 
 	const dispatch = createEventDispatcher(),
 		accounts = new Accounts();
@@ -67,7 +68,7 @@
 		forceCloseOtherModals
 		{onMountURLParameter}
 		{onDestroyURLParameter}
-		on:submit={() => accounts.create()}
+		on:submit={() => accounts.create(isSetting)}
 		on:open={() => accounts.init()}>
 		<div slot="subtitle" class="mt-2 d-flex w100 flex-column">
 			<div class="d-flex i-vc justify-content-center gap-1">
