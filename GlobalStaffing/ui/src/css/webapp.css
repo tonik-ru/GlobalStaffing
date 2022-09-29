@@ -148,6 +148,7 @@ body .AlignCenter, .btn.AlignCenter { text-align: center; display: table; margin
 .cb { clear: both; }
 .cn { clear: none; }
 
+.transform-animate {transition: transform 0.2s ease;}
 .r45 { -ms-transform: rotate(45deg); /* IE 9 */ -webkit-transform: rotate(45deg); /* Safari */ transform: rotate(45deg); }
 .r90 { -ms-transform: rotate(90deg); /* IE 9 */ -webkit-transform: rotate(90deg); /* Safari */ transform: rotate(90deg); }
 .r180 { -ms-transform: rotate(180deg); /* IE 9 */ -webkit-transform: rotate(180deg); /* Safari */ transform: rotate(180deg); }
