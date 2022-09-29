@@ -7,6 +7,7 @@
 	import { ReportsInterface } from '../Reports/services';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { eTransactionType } from '../../services/misc/types';
+	import { Regex } from '../../services/utilities/regex';
 
 	const core = new Transactions();
 
@@ -40,7 +41,16 @@
 		</div>
 
 		<div class="col col-12 col-md-4 mb-2">
-			<Input type="text" id="txtID" size="lg" label={_.GetLabel('ID')} autocomplete="off" placeholder={_.GetLabel('pTranID')} bind:value={$TransactionsInterface.ui.txtID} />
+			<Input
+				type="number"
+				onKeyDown={(evt) => ['e', 'E', '+', '-'].includes(evt.key) && evt.preventDefault()}
+				inputmode="numeric"
+				id="txtID"
+				size="lg"
+				label={_.GetLabel('ID')}
+				autocomplete="off"
+				placeholder={_.GetLabel('pTranID')}
+				bind:value={$TransactionsInterface.ui.txtID} />
 		</div>
 	</div>
 	<SectionReveal bind:reveal={advanced} preventHide={$device.desktop}>

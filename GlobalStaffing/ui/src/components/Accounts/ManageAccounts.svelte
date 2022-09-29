@@ -304,16 +304,13 @@
 						{#if filterAccounts == 1 || filterAccounts == 3}
 							{#if $AccountsInterface.objects.apps.length > 0}
 								<div class="mb-1 d-flex justify-content-between apps_title" class:mb-4={!$AccountsInterface.states.showApps}>
-									<h5 class="flex-2 mb-0">
-										<Button
-											kind="default round"
-											className="p0 br-100 newAccountWizard_btn dash_setBtn me-1"
-											size="14px"
-											icon={$AccountsInterface.states.showApps ? 'minus' : 'add-plus'}
-											iconSize="8px"
-											onClick={() => core.toggleList('apps')} />
-										API Connectors <small class="text-muted">({$AccountsInterface.ui.a_count})</small>
-									</h5>
+									<span class="d-flex flex-row c-p align-items-center gap-2" on:click={() => core.toggleList('apps')}>
+										<span class="bg-default p-1 br-100 lh-1 d-flex align-items-center justify-content-center" style="width:26px; height:26px;">
+											<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsInterface.states.showApps ? 'r45' : ''}" />
+										</span>
+										<span class="t-6 fs120 lh-1">API Connectors</span>
+										<small class="text-muted">({$AccountsInterface.ui.a_count})</small>
+									</span>
 								</div>
 								<div class="{$AccountsInterface.states.showApps ? '' : 'd-none'} apps">
 									<DataGrid mobileFlex={false} mobileColumnsIndex="0,1,2" kind="minimal" flex={true} className="mb-3" componentClass="tlf gap-2">
@@ -365,16 +362,13 @@
 						{#if filterAccounts == 1 || filterAccounts == 4}
 							{#if $AccountsInterface.objects.banks.length > 0}
 								<div class="mb-1 d-flex justify-content-between banks_title" class:mb-4={!$AccountsInterface.states.showBanks}>
-									<h5 class="flex-2 mb-0">
-										<Button
-											kind="default round"
-											className="p0 br-100 newAccountWizard_btn dash_setBtn me-1"
-											size="14px"
-											icon={$AccountsInterface.states.showBanks ? 'minus' : 'add-plus'}
-											iconSize="8px"
-											onClick={() => core.toggleList('banks')} />
-										Bank Connectors <small class="text-muted">({$AccountsInterface.ui.b_count})</small>
-									</h5>
+									<span class="d-flex flex-row c-p align-items-center gap-2" on:click={() => core.toggleList('banks')}>
+										<span class="bg-default p-1 br-100 lh-1 d-flex align-items-center justify-content-center" style="width:26px; height:26px;">
+											<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsInterface.states.showBanks ? 'r45' : ''}" />
+										</span>
+										<span class="t-6 fs120 lh-1">Bank Connectors</span>
+										<small class="text-muted">({$AccountsInterface.ui.b_count})</small>
+									</span>
 								</div>
 								<div class="{$AccountsInterface.states.showBanks ? '' : 'd-none'} banks">
 									<DataGrid mobileFlex={false} mobileColumnsIndex="0,1,2" kind="minimal" flex={true} className="mb-3" componentClass="tlf gap-2">
@@ -419,16 +413,13 @@
 						{#if filterAccounts == 1 || filterAccounts == 5}
 							{#if $AccountsInterface.objects.cards.length > 0}
 								<div class="mb-1 d-flex justify-content-between cards_title" class:mb-4={!$AccountsInterface.states.showCards}>
-									<h5 class="flex-2 mb-0">
-										<Button
-											kind="default round"
-											className="p0 br-100 newAccountWizard_btn dash_setBtn me-1"
-											size="14px"
-											icon={$AccountsInterface.states.showCards ? 'minus' : 'add-plus'}
-											iconSize="8px"
-											onClick={() => core.toggleList('cards')} />
-										Debit Cards <small class="text-muted">({$AccountsInterface.ui.c_count})</small>
-									</h5>
+									<span class="d-flex flex-row c-p align-items-center gap-2" on:click={() => core.toggleList('cards')}>
+										<span class="bg-default p-1 br-100 lh-1 d-flex align-items-center justify-content-center" style="width:26px; height:26px;">
+											<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsInterface.states.showCards ? 'r45' : ''}" />
+										</span>
+										<span class="t-6 fs120 lh-1">Debit Cards</span>
+										<small class="text-muted">({$AccountsInterface.ui.c_count})</small>
+									</span>
 								</div>
 								<div class="{$AccountsInterface.states.showCards ? '' : 'd-none'} cards">
 									<DataGrid mobileFlex={true} mobileColumnsIndex="0,1,2" kind="minimal" flex={true} className="mb-3" componentClass="tlf gap-2">
