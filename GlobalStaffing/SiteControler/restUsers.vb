@@ -1714,7 +1714,7 @@ Public Class restUsers
         End If
 
         If blockMessage <> "" Then
-            blockMessage &= "\n\ncode: " & SessionBasket.CurrentSessionID & " ip: " & SessionBasket.CurrentVisitor.IPAddress
+            blockMessage &= ". Code: " & SessionBasket.CurrentSessionID & " IP: " & SessionBasket.CurrentVisitor.IPAddress
         End If
         Return blockMessage
     End Function

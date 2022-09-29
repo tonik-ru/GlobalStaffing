@@ -2674,6 +2674,7 @@ Public Class SessionBasket
                 End Try
 
                 If errMes <> "" Then
+                    IO.File.AppendAllText("c:\log\CFipBlock.txt", Now & " IP: " & IpAddress & vbCrLf & errMes & vbCrLf)
                     Throw New Exception(errMes)
                 End If
             End If

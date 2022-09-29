@@ -150,12 +150,12 @@ Public Class ReplenishmentHandler
                     Await CheckGasWallet(intRepl.FromAddress, pID, ethcoin).ConfigureAwait(False)
                 End If
 
-                Dim reader = New AppSettingsReader()
-                cID = CInt(reader.GetValue("ExchangeReserveReplinishFromCustomer", GetType(Integer)))
-                If CustomerID = cID Then
-                    Dim pID As Integer = CInt(reader.GetValue("ExchangeReserveReplinishFromProfile", GetType(Integer)))
-                    Await CheckExchangeReserve(pID).ConfigureAwait(False)
-                End If
+                'Dim reader = New AppSettingsReader()
+                'cID = CInt(reader.GetValue("ExchangeReserveReplinishFromCustomer", GetType(Integer)))
+                'If CustomerID = cID Then
+                '    Dim pID As Integer = CInt(reader.GetValue("ExchangeReserveReplinishFromProfile", GetType(Integer)))
+                '    Await CheckExchangeReserve(pID).ConfigureAwait(False)
+                'End If
             End If
 
         Catch ex As Exception

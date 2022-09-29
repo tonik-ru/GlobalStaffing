@@ -125,13 +125,15 @@ Public Class Global_asax
                         SessionBasket.Visitor.RecordLogoff(C_lauc?.Value, C_lld?.Value)
                     End If
                 ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
-                    Response.Redirect($"~/Login", True)
+                    Throw New gsExceptionEx("Session Expired", "", "logoff")
+                    'Response.Redirect($"~/Login", True)
                     Exit Sub
                 End If
 
 
                 If AbsolutePath <> "/login" AndAlso SessionBasket.IsIpBlockedUntil() > DateTime.MinValue Then
-                    Response.Redirect($"~/Login", True)
+                    Throw New gsExceptionEx("IP Blocked", "", "logoff")
+                    'Response.Redirect($"~/Login", True)
                     Exit Sub
                 ElseIf AbsolutePath = "/default.aspx" Then
                     If SessionBasket.CurrentVisitor.User IsNot Nothing Then

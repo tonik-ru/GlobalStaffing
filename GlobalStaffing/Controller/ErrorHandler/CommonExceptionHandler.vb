@@ -20,6 +20,8 @@ Namespace Controller.ErrorHandler
                 errors.Add(New DataItem With {.ID = "critical", .Value = ex.Message})
             ElseIf TypeOf ex Is ApplicationException Then
                 errors.Add(New DataItem With {.ID = "critical", .Value = ex.Message})
+            ElseIf TypeOf ex Is gsExceptionEx Then
+                errors.Add(New DataItem With {.ID = "critical", .Value = ex.Message, .Value2 = DirectCast(ex, gsExceptionEx).Data1, .Value3 = DirectCast(ex, gsExceptionEx).Data2})
             ElseIf ex.Message.StartsWith("UVE:") Then
                 errors.Add(New DataItem With {.ID = "critical", .Value = ex.Message.Replace("UVE:", "")})
             ElseIf SessionBasket.IsLocalAccess OrElse ConfigurationManager.AppSettings.Item("showErrorStack") = "1" Then
