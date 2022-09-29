@@ -412,7 +412,7 @@ Public Class ReserveHandler
             .Add("network", tr.Network) _
             .Add("transactionSpeeed", eTransferSpeed.Immediate) _
             .Add("fromAmount", fromAmount) _
-            .Add("fromAmountFixed", True) _
+            .Add("fromAmountFixed", Not tr.SendFullAmount) _
             .Add("createBy", DBNull.Value) _
             .Add("confirmStatus", eTransactionStatus.Pending) _
             .Add("notes", $"wallet consolidation for Pool {tr.PoolId}")
