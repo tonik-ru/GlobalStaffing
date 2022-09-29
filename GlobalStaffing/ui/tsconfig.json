@@ -4,7 +4,8 @@
 	"compilerOptions": {
 		"module": "esnext",
 		"target": "esnext",
-		"types": ["vite-plugin-pwa/client", "node", "svelte"]
+		"types": ["vite-plugin-pwa/client", "node", "svelte"],
+		"lib": ["ESNext", "DOM", "WebWorker"]
 	},
 
 	// "compilerOptions": {

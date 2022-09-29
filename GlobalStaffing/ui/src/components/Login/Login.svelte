@@ -172,6 +172,7 @@
 							<!-- NORMAL LOGIN SCREEN -->
 							{#if !$accountInformation.isLoggedIn}
 								<div class="w100">
+									__AppVersion__
 									<Input
 										required="silent"
 										rejectPattern={Regex.Email()}
@@ -705,7 +706,8 @@
 		}
 	}
 
-	:global(.ctd){ /* instead l-t50 */
-		top:4.5px;
+	:global(.ctd) {
+		/* instead l-t50 */
+		top: 4.5px;
 	}
 </style>

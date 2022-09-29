@@ -28,7 +28,7 @@ process.argv.forEach((val, index) => {
 	}
 });
 
-console.log("REMINDER: UPDATE VERSION in package and index.html!")
+console.warn("REMINDER: UPDATE VERSION in package and index.html!")
 console.log(production);
 console.log(serverMode);
 export default defineConfig({
@@ -40,7 +40,7 @@ export default defineConfig({
 		include: ['svelte-qrcode/src/lib/qrcode/index.js'],
 	},
 	esbuild: {
-		drop: production ? ['console', 'debugger'] : [],
+		// drop: production ? ['console', 'debugger'] : [],
 	},
 	plugins: [
 		ViteWebfontDownload(['https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap'], {
@@ -104,6 +104,7 @@ export default defineConfig({
 			],
 		}),
 		VitePWA({
+			injectRegister: "auto",
 			filename: 'sw.js',
 			outDir: 'public',
 			manifestFilename: 'manifest.json',
@@ -111,17 +112,54 @@ export default defineConfig({
 			manifest: false,
 			injectManifest: false,
 			devOptions: {
-				enabled: false,
+				enabled: true,
+				type: production ? "classic" : "module"
 			},
 			workbox: {
-				globPatterns: ['**/*.{js,css}'],
-				globIgnores: ["**\/node_modules\/**\/*", "**\/assets\/ContentTheme\/**\/*", "**\/index.html"],
-				navigateFallback: null,
+				// globPatterns: ['**/*.{js,css,html}'],
+				globIgnores: ["**\/node_modules\/**\/*"],
+				navigateFallback: null,//production ? null  : "/index.html",
 				cleanupOutdatedCaches: true,
 				cacheId: appVersion,
 				skipWaiting: false, // observer this as warning are given here https://web.dev/service-worker-lifecycle/#skip_the_waiting_phase
+				// runtimeCaching: [
+				// 	{
+				// 		urlPattern: /(.*?)\.(js|css|ts)/, // js /css /ts Static resource cache 
+				// 		handler: 'CacheFirst',
+				// 		options: {
+				// 		  cacheName: appVersion + '-critical',
+				// 		},
+				// 	  },
+				// 	  {
+				// 		urlPattern: /(.*?)\.(png|jpe?g|svg|gif|bmp|psd|tiff|tga|eps)/, //  Image caching 
+				// 		handler: 'StaleWhileRevalidate',
+				// 		options: {
+				// 		  cacheName: 'image-cache',
+				// 		},
+				// 	  },
+				// 	// {
+				// 	// 	urlPattern: ({ request }) => request.destination === 'image',
+				// 	// 	handler: 'CacheFirst',
+				// 	// 	options: {
+				// 	// 		cacheName: 'images-cache',
+				// 	// 		expiration: {
+				// 	// 			maxEntries: 30,
+				// 	// 		},
+				// 	// 	},
+				// 	// }
+				// ]
 			}, 
 		}),
+		// VitePWA({
+		// 	strategies: 'injectManifest',
+		// 	srcDir: 'src',
+		// 	outDir: 'public',
+		// 	filename: 'bba-sw.ts',
+		// 	devOptions: {
+        //         enabled: true,
+        //         type: 'module'
+        //     }
+		//   })
 	],
 	root: '',
 	publicDir: false,

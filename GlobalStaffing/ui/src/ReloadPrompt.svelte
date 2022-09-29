@@ -7,45 +7,56 @@
 		onRegistered(swr) {
 			console.log(`SW registered: ${swr}`);
 			if ($needRefresh) {
-				if (window.location.pathname == '/login') {
-					console.log('auto update cache');
-					updateServiceWorker(true);
-					close();
-				}
+				autoUpdateSW();
 			}
-			// swr &&
-			// 	setInterval(() => {
-			// 		swr.update();
-			// 	}, 5 * 60 * 1000); // 5 minutes
+			swr &&
+				setInterval(() => {
+					swr.update();
+					console.log('auto');
+				}, 5 * 60 * 10); // 5 minutes
 		},
 		onRegisterError(error) {
 			console.log('SW registration error', error);
 		},
 	});
 
+	const autoUpdateSW = () => {
+		if (window.location.pathname == '/login') {
+			console.log('auto update cache');
+			updateServiceWorker(true);
+			close();
+		}
+	};
+
 	function close() {
 		offlineReady.set(false);
 		needRefresh.set(false);
 	}
+
+	$: if ($needRefresh) {
+		autoUpdateSW();
+	}
 </script>
 
-{#if $needRefresh}
-	<div class="pwa-toast" role="alert">
-		<div class="message fs100 d-flex flex-row gap-3 align-items-center lh-1">
-			<span class="">A new version is available</span>
-			<span
-				class="t-6 fs110 c-p lh-1"
-				style="color:#a1c2fa !important;"
-				on:click={() => {
-					updateServiceWorker(true);
-					close();
-				}}>REFRESH</span>
-			<span on:click={close} class="ms-1 c-p lh-1">
-				<SvgIcon icon="close" size={12} />
-			</span>
+{#key $needRefresh}
+	{#if $needRefresh}
+		<div class="pwa-toast" role="alert">
+			<div class="message fs100 d-flex flex-row gap-3 align-items-center lh-1">
+				<span class="">A new version is available</span>
+				<span
+					class="t-6 fs110 c-p lh-1"
+					style="color:#a1c2fa !important;"
+					on:click={() => {
+						updateServiceWorker(true);
+						close();
+					}}>REFRESH</span>
+				<span on:click={close} class="ms-1 c-p lh-1">
+					<SvgIcon icon="close" size={12} />
+				</span>
+			</div>
 		</div>
-	</div>
-{/if}
+	{/if}
+{/key}
 
 <style>
 	.pwa-toast {
