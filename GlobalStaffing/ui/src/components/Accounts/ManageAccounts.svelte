@@ -158,7 +158,7 @@
 						{#if filterAccounts == 1 || filterAccounts == 2}
 							{#if $AccountsInterface.objects.wallets.length > 0}
 								<div class="mb-1 d-flex justify-content-between align-items-center wallets_title" class:mb-4={$AccountsInterface.states.showWallets == false}>
-									<span class="d-flex flex-row c-p align-items-center gap-2" on:click={() => core.toggleList('wallets')}>
+									<span class="d-flex flex-row c-p align-items-center gap-2 ns" on:click={() => core.toggleList('wallets')}>
 										<span class="bg-default p-1 br-100 lh-1 d-flex align-items-center justify-content-center" style="width:26px; height:26px;">
 											<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsInterface.states.showWallets ? 'r45' : ''}" />
 										</span>
