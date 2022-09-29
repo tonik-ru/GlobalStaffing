@@ -35,12 +35,8 @@
 				bind:selectedValue={$TransactionsInterface.ui.cboType} />
 		</div>
 		<div class="col col-12 col-md-4 mb-2">
-			<Daterange
-				label="Date Range"
-				bind:startDate={$TransactionsInterface.ui.minTxtDebitDate}
-				bind:endDate={$TransactionsInterface.ui.maxTxtDebitDate}
-				maxDate={new Date()}
-				preset="last 30 days" />
+			<Daterange label="Date Range" bind:startDate={$TransactionsInterface.ui.minTxtDebitDate} bind:endDate={$TransactionsInterface.ui.maxTxtDebitDate} preset="last 30 days" />
+			<!-- maxDate={new Date()} -->
 		</div>
 
 		<div class="col col-12 col-md-4 mb-2">

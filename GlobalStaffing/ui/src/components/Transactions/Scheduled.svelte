@@ -16,12 +16,7 @@
 <div class="maxW70 mmaxW100">
 	<div class="row">
 		<div class="col col-12 col-md-4 mb-2">
-			<Daterange
-				label="Date Range"
-				bind:startDate={$TransactionsInterface.ui.minTxtScheduleDate}
-				bind:endDate={$TransactionsInterface.ui.maxTxtScheduleDate}
-				maxDate={new Date()}
-				preset="last 30 days" />
+			<Daterange label="Date Range" bind:startDate={$TransactionsInterface.ui.minTxtScheduleDate} bind:endDate={$TransactionsInterface.ui.maxTxtScheduleDate} preset="last 30 days" />
 		</div>
 		<div class="col col-12 col-md-4 mb-2">
 			<Dropdown

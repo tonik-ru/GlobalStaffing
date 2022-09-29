@@ -177,6 +177,9 @@
 {#if openWizard}
 	<Wizard bind:open={openWizard} />
 {/if}
+
+<Input pattern="[0-9]+" />
+
 <Boundary onError={console.error}>
 	{#if isMounted}
 		<!-- WALLETS TOP BAR WITH BALANCE AND FILTERS-->
