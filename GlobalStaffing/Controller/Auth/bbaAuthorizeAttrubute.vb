@@ -172,6 +172,12 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowUsers") Then
                             Return True
                         End If
+                    Case "unblockuser"
+                        'kyc new
+                        If p.IsInRole("master") Then
+                            Return True
+                        End If
+
                     Case "usersedit", "userssave", "userspassword", "usersresetpin", "usersreset2fa", "userssavenotifications", "userssaveconfirmpayment", "usersremopve", "userschangemaster", "userschangegroup",
                          "userspincustomer", "usersavailablecompanies", "usersinvalidatedevice", "usersunblock", "usersedituserprofiles", "userssaveuserprofiles", "usersavedevice", "userssendinvite",
                          "usersuserlookup", "userstransactionapprovalrules", "userssavecustomerapprovalrule", "userstransactionapproval", "userssavetransactionapproval", "usersgeneratemerchantapi",

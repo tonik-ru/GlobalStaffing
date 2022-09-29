@@ -492,7 +492,7 @@ Public Class Visitor
                 If status = 1 Then
                     errorOut = New DataItem() With {.ID = 1, .Value = "Invalid Credentials."} 'bad username
                 ElseIf status = 2 Then
-                    errorOut = New DataItem() With {.ID = 2, .Value = "Invalid Credentials.", .Value2 = 5 - Me.LoginAttempts & " attempts remaining."} 'bad password
+                    errorOut = New DataItem() With {.ID = 2, .Value = "Invalid Credentials."} 'bad password
                 ElseIf status = 3 Then
                     errorOut = New DataItem() With {.ID = 3, .Value = "Restricted IP Address."}
                 Else
@@ -505,7 +505,7 @@ Public Class Visitor
                 Me.RecentLoginAttempts = 0
 
                 If 5 - Me.LoginAttempts > 0 Then
-                    errorOut.Value &= " " & 5 - Me.LoginAttempts & " attempts remaining."
+                    errorOut.Value2 = 5 - Me.LoginAttempts & " attempts remaining."
                 End If
 
             Case Else

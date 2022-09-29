@@ -2,6 +2,7 @@
 Imports System.Net.Http
 Imports System.Xml
 Imports System.Xml.Serialization
+Imports Soss.Client
 Imports VaultClient
 
 Public Class restUsers
@@ -1534,6 +1535,31 @@ Public Class restUsers
         Return res
     End Function
 
+    Public Shared Function UnblockUser(Request As HttpRequestMessage, req As UnblockUserInput) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", req.userID))
+        params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
+
+        Dim cache As NamedCache = CacheFactory.GetCache(SessionBasket.CacheName)
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim DS As DataSet = DB.ExecuteDS(CN, "spSaveUserUnblock", params.ToArray)
+
+        For Each R As DataRow In DS.Tables(1).Rows
+            Dim key As String = "block" & R("ipAddress").ToString
+            cache.Remove(key)
+            SessionBasket.IpAddressLoginAttempts(R("ipAddress")) = Nothing
+        Next
+
+        If req.ipAddress <> "" Then
+            Dim key As String = "block" & req.ipAddress
+            cache.Remove(key)
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
 
     '---------------------------------------
 #Region "Private"

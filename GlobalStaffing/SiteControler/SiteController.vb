@@ -1205,7 +1205,11 @@ Public Class SiteController
     Public Function getAnnouncement() As HttpResponseMessage
         Return restUsers.GetAnnouncement(Request)
     End Function
-
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function unblockUser(<FromBody> req As UnblockUserInput) As HttpResponseMessage
+        Return restUsers.UnblockUser(Request, req)
+    End Function
 
 
     <HttpPost>

@@ -575,8 +575,6 @@ Public Class siteUsers
     End Function
 
     Public Shared Function Unblock(Request As HttpRequestMessage) As HttpResponseMessage
-        'WASNT MOVED TO REST YET
-
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim UserID As Integer = Val(ReqParams("userid"))
 
