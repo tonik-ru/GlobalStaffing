@@ -713,7 +713,7 @@ export class Accounts {
 		goto(`${loc}/?w=pay&s=${id}`);
 	};
 
-	generateAccountContextItems = (account, isSettings = false) => {
+	generateAccountContextItems = (account, advancedMode = false) => {
 		let a = account;
 		let items = [
 			a.typeAccount == 'debitcard' ? { text: 'Fund Card', value: '1', onClick: () => goto(`/transfer?d=${a.id}`) } : null,
@@ -739,15 +739,15 @@ export class Accounts {
 						onClick: () => window.open(a.blockchainExternalURL, '_blank'),
 				  }
 				: null,
-			!isSettings && !a.isDefault && a.typeAccount != 'rewardswallet' && a.type !== 4 ? { text: 'Unpin From Dashboard', value: a.id, onClick: () => this.favoriteAccount(a) } : null,
-			!isSettings && !a.favorite && !a.isDefault && a.typeAccount != 'rewardswallet' && a.type !== 4 ? { text: 'Pin To Dashboard', value: a.id, onClick: () => this.favoriteAccount(a) } : null,
+			!a.isDefault && a.typeAccount != 'rewardswallet' && a.type !== 4 ? { text: 'Unpin From Dashboard', value: a.id, onClick: () => this.favoriteAccount(a) } : null,
+			!a.favorite && !a.isDefault && a.typeAccount != 'rewardswallet' && a.type !== 4 ? { text: 'Pin To Dashboard', value: a.id, onClick: () => this.favoriteAccount(a) } : null,
 			// {},
 			!a.isCreditAccount ? { text: 'Edit Account', value: a.id, onClick: () => accountEdit(a) } : null,
-			!isSettings && !a.isDefault && a.typeAccount != 'rewardswallet' && !a.isCreditAccount && a.type !== 4
+			!advancedMode && !a.isDefault && a.typeAccount != 'rewardswallet' && !a.isCreditAccount && a.type !== 4
 				? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a), class: 'text-danger' }
 				: null,
 			// isSettings && a.type == 4 ? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a.app[0]), class: 'text-danger' } : null,
-			isSettings && (a.type == 1 || a.type == 2 || a.type == 3 || a.type == 5 || a.type == 6)
+			advancedMode && (a.type == 1 || a.type == 2 || a.type == 3 || a.type == 5 || a.type == 6)
 				? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a, true), class: 'text-danger' }
 				: null,
 		];

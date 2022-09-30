@@ -126,11 +126,11 @@
 		<Table id="transactionHistory" clickable onClickWeb={(e) => coreSettings.getTransactionFeeDetails(e)} clearStoreWeb={() => coreSettings.clearTransactionID()} mobileColumnsIndex="0,1,2,3">
 			<thead>
 				<tr>
-					<th>Date</th>
-					<th>ID</th>
+					<th>Fee Date</th>
+					<th>Transaction ID</th>
 					<th>Type</th>
 					<th>Recipient</th>
-					<th>Amount</th>
+					<th>Transaction Amount</th>
 					<th>Fee</th>
 				</tr>
 			</thead>

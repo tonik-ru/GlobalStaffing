@@ -6,7 +6,7 @@ import { loadScript } from '../../services/utilities/general';
 import { getAccounts } from '../Dashboard/services';
 import { LOCATION_API } from '../../services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
-import { exchangeTypes } from '../../services/misc/types';
+import { exchangeTypes, accountType } from '../../services/misc/types';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -159,12 +159,12 @@ export class Accounts {
 		updateStore.update();
 	};
 
-	create = async (setting = false) => {
+	create = async (advancedMode = false) => {
 		const _AccountsInterface = get(AccountsInterface);
 		let passObj = { ..._AccountsInterface.account };
 
 		// WALLET
-		if (passObj.type == 1) {
+		if (passObj.type == accountType.IncomeWallet) {
 			if (_AccountsInterface.ui.createType == 1) {
 				passObj.bankID = '< NEW >';
 			} else if (_AccountsInterface.ui.createType == 2) {
@@ -181,7 +181,7 @@ export class Accounts {
 		}
 
 		// BANK
-		if (passObj.type == 4) {
+		if (passObj.type == accountType.Bank) {
 			if (!_AccountsInterface.objects.plaid.plaidMeta) {
 				_AccountsInterface.objects.plaid.plaidError = 'Plaid bank connection missing. Please connect your Plaid before saving a bank connector.';
 				updateStore.store = AccountsInterface;
@@ -190,7 +190,7 @@ export class Accounts {
 				return false;
 			}
 
-			if (_AccountsInterface.account.type == 4 && _AccountsInterface.objects.plaid.plaidMeta) {
+			if (_AccountsInterface.account.type == accountType.Bank && _AccountsInterface.objects.plaid.plaidMeta) {
 				let meta = _AccountsInterface.objects.plaid.plaidMeta;
 				let _accountInformation = get(accountInformation);
 				let passObj = {
@@ -231,21 +231,21 @@ export class Accounts {
 		}
 
 		let createAccount = undefined;
-		if (passObj.type == 1 && _AccountsInterface.ui.createType == 1) {
+		if (passObj.type == accountType.IncomeWallet && _AccountsInterface.ui.createType == 1) {
 			createAccount = { createAccount: 2 }; // storagewallet
 		}
 
 		const response = await fetch.POSTJSON('saveApp', { data: passObj, ...createAccount });
 		if (response.ok) {
 			// IF NOT WALLET ACCOUNT (WALLETS ACCOUNT DON'T NEED RUNNING saveAccount SEPARATLY, SERVER DOES IT AUTOMATICALLY BASED ON API FLAG )
-			if (passObj.type != 1 || (passObj.type == 1 && _AccountsInterface.ui.createType != 1)) {
+			if (passObj.type != accountType.IncomeWallet || (passObj.type == accountType.IncomeWallet && _AccountsInterface.ui.createType != 1)) {
 				// NOT NEW WALLET (ALL OTHERS AND IMPORT/MONITOR WALLET)
 				let appResponse = await response.json();
 
 				// CREATE ACCOUNT FOR JUST CREATED APP
 				let accountObj: any = {};
 				accountObj.id = -1;
-				accountObj.type = _AccountsInterface.account.type == 1 ? 2 : _AccountsInterface.account.type;
+				accountObj.type = _AccountsInterface.account.type == accountType.IncomeWallet ? 2 : _AccountsInterface.account.type;
 				accountObj.appID = appResponse.app.id;
 				accountObj.name = appResponse.app.name;
 				accountObj.favorite = _AccountsInterface.account.favorite;
@@ -271,7 +271,7 @@ export class Accounts {
 				updateStore.update();
 			}
 
-			if (setting) {
+			if (advancedMode) {
 				await this.initPage(true);
 			}
 		}
@@ -285,7 +285,7 @@ export class Accounts {
 			_AccountsInterface.account.coins = [];
 		}
 
-		if (_AccountsInterface.account.type == 1) {
+		if (_AccountsInterface.account.type == accountType.IncomeWallet) {
 			// IF WALLET
 			if (_AccountsInterface.ui.createType == 1) {
 				_AccountsInterface.ui.wizardTitle = 'New Wallet';
@@ -307,7 +307,7 @@ export class Accounts {
 				_AccountsInterface.account.name = '';
 				_AccountsInterface.ui.wizardTitle = 'Monitor Wallet';
 			}
-		} else if (_AccountsInterface.account.type == 5) {
+		} else if (_AccountsInterface.account.type == accountType.Exchange) {
 			// IF API CONNECTOR
 			_AccountsInterface.ui.wizardTitle = 'New API Connector';
 			const selectedAPI: any = _AccountsInterface.ui.apiConnectors.filter((type) => type.value == _AccountsInterface.account.exchangeID);
@@ -329,7 +329,7 @@ export class Accounts {
 					_AccountsInterface.objects.proxyList = await response.json();
 				}
 			}
-		} else if (_AccountsInterface.account.type == 4) {
+		} else if (_AccountsInterface.account.type == accountType.Bank) {
 			// BANK
 			this.loadPlaid();
 			_AccountsInterface.ui.wizardTitle = 'New Bank Connector';

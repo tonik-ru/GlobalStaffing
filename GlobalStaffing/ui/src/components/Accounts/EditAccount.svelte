@@ -10,7 +10,6 @@
 	export let open = false;
 	export let editType = '';
 	export let data;
-	export let dataBanks;
 
 	let accounts_ = [{}],
 		proxyList = [],
@@ -131,7 +130,7 @@
 		{:else if data.type == 4}
 			<div>
 				<div class="fg mb-3 row">
-					<Dropdown label="Bank" disabled readonly items={dataBanks} itemsConstructor="text:name,value:id" bind:selectedValue={data.appID} />
+					<Dropdown label="Bank" disabled readonly items={$AccountsInterface.objects.banks} itemsConstructor="text:name,value:id" bind:selectedValue={data.appID} />
 				</div>
 				<div class="fg mb-3 row">
 					<Input bind:value={data.app[0].name} label="Name" />

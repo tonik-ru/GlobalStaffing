@@ -494,19 +494,18 @@
 
 {#if $AccountsInterface.ui.showWizard}
 	<Wizard
-		isSetting={true}
+		advancedMode
 		reinitAccountsOnDestroy={false}
 		onMountURLParameter={null}
 		onDestroyURLParameter={null}
 		bind:open={$AccountsInterface.ui.showWizard}
 		on:close={() => {
 			handleClose(false);
-		}}
-		showTabs={true} />
+		}} />
 {/if}
 
 {#if $AccountsEditInterface.open}
-	<EditAccount bind:open={$AccountsEditInterface.open} bind:data={$AccountsEditInterface.data} dataBanks={$AccountsEditInterface.data.type == 4 ? $AccountsInterface.objects.banks : ''} />
+	<EditAccount bind:open={$AccountsEditInterface.open} bind:data={$AccountsEditInterface.data} />
 	<!-- on:close={() => handleClose(false)} on:submit={() => core.updateAccount()} -->
 {/if}
 

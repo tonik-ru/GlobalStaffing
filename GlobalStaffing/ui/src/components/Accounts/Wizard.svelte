@@ -14,8 +14,7 @@
 		startingType = 1,
 		onMountURLParameter = { w: 'wallet' },
 		onDestroyURLParameter = { w: null },
-		showTabs = true,
-		isSetting = false;
+		advancedMode = false;
 
 	const dispatch = createEventDispatcher(),
 		accounts = new Accounts();
@@ -68,7 +67,7 @@
 		forceCloseOtherModals
 		{onMountURLParameter}
 		{onDestroyURLParameter}
-		on:submit={() => accounts.create(isSetting)}
+		on:submit={() => accounts.create(advancedMode)}
 		on:open={() => accounts.init()}>
 		<div slot="subtitle" class="mt-2 d-flex w100 flex-column">
 			<div class="d-flex i-vc justify-content-center gap-1">
@@ -82,7 +81,7 @@
 		</div>
 
 		<div id="nw_wiz" class="row g-3">
-			{#if showTabs}
+			{#if !advancedMode}
 				<div class="col-12">
 					<ToggleButton
 						nav
