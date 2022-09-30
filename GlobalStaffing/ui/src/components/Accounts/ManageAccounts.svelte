@@ -6,13 +6,12 @@
 	import { AccountsInterface, Accounts, AccountsEditInterface } from './services';
 	import { device } from '../../services/utilities/general';
 	import { FormatString } from '../../services/utilities/format';
-	import { goto, afterUrlChange, params } from '@roxi/routify';
+	import { goto } from '@roxi/routify';
 	import EditAccount from './EditAccount.svelte';
-	import { Accounts as DashboardAccounts, accountActivity, AccountsInterface as AccountsDashboard } from '../Dashboard/services';
+	import { Accounts as DashboardAccounts, AccountsInterface as AccountsDashboard } from '../Dashboard/services';
 	import AccountDetails from '../Dashboard/AccountDetails.svelte';
 	import { exchangeTypes, getKeyByValue } from '../../services/misc/types';
 	import Wizard from './Wizard.svelte';
-	import app from '../../main';
 
 	const core = new Accounts();
 
@@ -66,40 +65,6 @@
 			coreDashboard.details(dt);
 		}
 	};
-
-	// const getContextMenu = (a, type) => {
-	// 	let array = [
-	// 		a.typeAccount == 'debitcard' ? { text: 'Fund Card', value: '1', onClick: () => $goto('/transfer') } : null,
-	// 		(a.isTransferAllowed || a.typeAccount == 'debitcard' || a.typeAccount == 'aconnector') && !a.multiCoin && !a.nftStore && a.typeAccount != 'apiconnector'
-	// 			? { text: 'Account Activity', value: '0', onClick: () => accountActivity(a) }
-	// 			: null,
-	// 		a.isDefault ? { text: 'Pay Bills', value: '1', onClick: () => $goto('/pay') } : null,
-	// 		a.isDepositAllowed ? { text: 'Deposit Funds', value: '2', onClick: () => coreDashboard.details(a) } : null,
-	// 		a.isTransferAllowed ? { text: 'Transfer Funds', value: '4', onClick: () => transferFromAccount(a.id) } : null,
-
-	// 		a.typeAccount != 'aconnector' && a.typeAccount != 'apiconnector' && a.blockchainInternalURL && a.isBB && !a.isCreditAccount
-	// 			? {
-	// 					text: 'Internal Blockchain',
-	// 					value: '5',
-	// 					onClick: () => window.open(a.blockchainInternalURL, '_blank'),
-	// 			  }
-	// 			: null,
-	// 		a.typeAccount != 'aconnector' && a.typeAccount != 'apiconnector' && a.blockchainExternalURL && !a.isCreditAccount && a.type != 6
-	// 			? {
-	// 					text: a.isBB ? 'External Blockchain' : 'View Blockchain',
-	// 					value: '6',
-	// 					onClick: () => window.open(a.blockchainExternalURL, '_blank'),
-	// 			  }
-	// 			: null,
-	// 		{},
-	// 		!a.isCreditAccount ? { text: 'Edit Account', value: a.id, onClick: () => core.edit(a, type) } : null,
-	// 		!a.isDefault && a.typeAccount != 'rewardsa' && !a.isCreditAccount
-	// 			? // ? { text: 'Delete Account', value: a.id, onClick: () => core.deleteAccount(a), class: 'text-danger' }
-	// 			  { text: 'Delete Account', value: a.id, onClick: () => coreDashboard.deleteApp(a, true), class: 'text-danger' }
-	// 			: null,
-	// 	];
-	// 	return array;
-	// };
 
 	const getCategories = () => {
 		let categories = [{ text: 'All', value: 1 }];

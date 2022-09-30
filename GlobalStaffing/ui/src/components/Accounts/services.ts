@@ -351,24 +351,6 @@ export class Accounts {
 		console.log(res);
 		return res;
 	};
-	// getAccounts = async (saveTostore = true) => {
-	// 	// const response = await fetch.POSTJSON('getAccounts', { all: true });
-	// 	const response = await fetch.POSTJSON('getAccounts', { dashboard: true });
-	// 	let res = undefined;
-	// 	if (response.ok) {
-	// 		res = await response.json();
-	// 		if (saveTostore) {
-	// 			multiUpdateStore.store = AccountsInterface;
-	// 			multiUpdateStore.set = [
-	// 				{ object: 'objects', key: 'accounts', value: res },
-	// 				{ object: 'states', key: 'isLoad', value: true },
-	// 			];
-	// 			multiUpdateStore.update();
-	// 		}
-	// 	}
-	// 	console.log(res);
-	// 	return res;
-	// };
 
 	resetWizard = async (type?) => {
 		const _AccountsInterface = get(AccountsInterface);
@@ -661,7 +643,7 @@ export class Accounts {
 			// Filtering Wallets from Accounts
 			let wallets;
 			wallets = res.filter((e) => {
-				return (e.type == 1 || e.type == 2 || e.type == 3) && !e.nftStore;
+				return (e.type === accountType.IncomeWallet || e.type === accountType.StorageWallet || e.type === accountType.InterestWalet) && !e.nftStore;
 			});
 			for (let index = 0; index < wallets.length; index++) {
 				wallets[index].showSubAccounts = true;
@@ -674,7 +656,7 @@ export class Accounts {
 			let responseApps = await getApps(forcePull);
 			if (responseApps.length) {
 				apps = res.filter((e) => {
-					return e.type == 5;
+					return e.type === accountType.Exchange;
 				});
 				for (let index = 0; index < apps.length; index++) {
 					apps[index].app = responseApps.filter((e) => {
@@ -684,7 +666,7 @@ export class Accounts {
 
 				// Filtering Cards
 				cards = res.filter((e) => {
-					return e.type == 6;
+					return e.type === accountType.DebitCard;
 				});
 
 				for (let index = 0; index < cards.length; index++) {
@@ -693,7 +675,7 @@ export class Accounts {
 					});
 				}
 				for (let index = 0; index < banks.length; index++) {
-					banks[index].type = 4;
+					banks[index].type = accountType.Bank;
 					banks[index].app = responseApps.filter((x) => {
 						return x.plaidID == banks[index].id;
 					});
@@ -731,12 +713,17 @@ export class Accounts {
 	updateAccount = async () => {
 		let result;
 		const _AccountsEditInterface = get(AccountsEditInterface);
-		if (_AccountsEditInterface.data.type == 1 || _AccountsEditInterface.data.type == 2 || _AccountsEditInterface.data.type == 3) {
+		if (
+			_AccountsEditInterface.data.type === accountType.IncomeWallet ||
+			_AccountsEditInterface.data.type === accountType.StorageWallet ||
+			_AccountsEditInterface.data.type === accountType.InterestWalet
+		) {
 			_AccountsEditInterface.data.status = 3;
 			result = await this.saveAccount(_AccountsEditInterface.data);
 		}
 
-		if (_AccountsEditInterface.data.type == 4 || _AccountsEditInterface.data.type == 5 || _AccountsEditInterface.data.type == 6) {
+		// THIS CODE NEEDS TO BE REPLACED COMPLETELY - THERE MUST NEVER BE ANY LOGIC THAT LOOKS FOR HARDCODED CURRENCY SYMBOL! SERVER MUST BRING STRIPPED UNFORMATTED DATA
+		if (_AccountsEditInterface.data.type === accountType.Bank || _AccountsEditInterface.data.type === accountType.Exchange || _AccountsEditInterface.data.type == accountType.DebitCard) {
 			_AccountsEditInterface.data.app[0].autoReplinishMinTrigger = !_AccountsEditInterface.data.app[0].autoReplenish
 				? 0
 				: String(_AccountsEditInterface.data.app[0].autoReplinishMinTrigger).includes('$')
@@ -752,7 +739,7 @@ export class Accounts {
 			_AccountsEditInterface.data.app[0].status = 3;
 			_AccountsEditInterface.data.app[0].coins = _AccountsEditInterface.data.app[0].coins !== null ? _AccountsEditInterface.data.app[0].coins : [];
 			let res;
-			if (_AccountsEditInterface.data.type !== 4) {
+			if (_AccountsEditInterface.data.type !== accountType.Bank) {
 				res = await this.saveAccount(_AccountsEditInterface.data);
 			} else {
 				res = true;
