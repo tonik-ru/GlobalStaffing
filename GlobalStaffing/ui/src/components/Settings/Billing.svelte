@@ -240,6 +240,8 @@
 				<span class="db mb-2 t-6">Available Replenish Packages:</span>
 
 				<div class="d-flex jc-c gap-2">
+					<Ticket title="$25" className="mb-3" value="25" selectable group="a1" on:select={() => selectAmount(25)} on:unselect={() => (amount = null)} />
+					<Ticket title="$50" className="mb-3" value="50" selectable group="a1" on:select={() => selectAmount(50)} on:unselect={() => (amount = null)} />
 					<Ticket title="$100" className="mb-3" value="100" selectable group="a1" on:select={() => selectAmount(100)} on:unselect={() => (amount = null)} />
 					<Ticket title="$500" className="mb-3" value="500" selectable group="a1" on:select={() => selectAmount(500)} on:unselect={() => (amount = null)}>
 						<!-- <span>+$10 free</span> -->
