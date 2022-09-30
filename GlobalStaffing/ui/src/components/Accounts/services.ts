@@ -28,6 +28,13 @@ export const getApps = async (forcePull = false) => {
 	return res;
 };
 
+export const proxyStateTypes = {
+	initial: 0,
+	loading: 1,
+	fail: 2,
+	success: 3,
+};
+
 const AccountsMethods = {
 	ui: {
 		createType: 1, // used on UI to determine what account type is being created
@@ -119,7 +126,7 @@ const AccountsMethods = {
 		authOpen: false,
 		appAdd: false,
 		cardAdd: false,
-		proxyState: 'default',
+		proxyState: proxyStateTypes.initial,
 		appState: 'default',
 		showEdit: false,
 		showWallets: true,
@@ -557,7 +564,7 @@ export class Accounts {
 
 	checkProxy = async (e) => {
 		const _AccountsInterface = get(AccountsInterface);
-		_AccountsInterface.states.proxyState = 'load';
+		_AccountsInterface.states.proxyState = proxyStateTypes.loading;
 		updateStore.store = AccountsInterface;
 		updateStore.value = _AccountsInterface;
 		updateStore.update(); // instant update for loading icon
@@ -565,22 +572,23 @@ export class Accounts {
 		const response = await fetch.POSTJSONSILENT('checkProxy?value=' + e, {});
 		if (response.ok) {
 			let res = await response.text();
-			_AccountsInterface.states.proxyState = res == 'False' ? 'failed' : 'success';
+			_AccountsInterface.states.proxyState = res == 'False' ? proxyStateTypes.fail : proxyStateTypes.success;
 		} else {
 			console.log('failed');
-			_AccountsInterface.states.proxyState = 'failed';
+			_AccountsInterface.states.proxyState = proxyStateTypes.fail;
 		}
 
 		updateStore.store = AccountsInterface;
 		updateStore.value = _AccountsInterface;
 		updateStore.update();
 
-		setTimeout(() => {
-			_AccountsInterface.states.proxyState = 'default';
-			updateStore.store = AccountsInterface;
-			updateStore.value = _AccountsInterface;
-			updateStore.update();
-		}, 5500);
+		// logic like this should be done differently. Error states don't revert automatically, they should clear themselves either on next check with different status or once field is changed, etc.
+		// setTimeout(() => {
+		// 	_AccountsInterface.states.proxyState = proxyStateTypes.initial;
+		// 	updateStore.store = AccountsInterface;
+		// 	updateStore.value = _AccountsInterface;
+		// 	updateStore.update();
+		// }, 5500);
 	};
 
 	checkApp = async (e) => {

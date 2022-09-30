@@ -2,7 +2,7 @@
 	import _ from '../../services/utilities/languages';
 	import { Button, ToggleButton, Context, DataGrid, Label, Link, Device, ModalHandler, Modal, Ticket, Tabs, Input, Dropdown, SvgIcon, ToggleSwitch } from '../../services/elements';
 	import { onMount, onDestroy } from 'svelte';
-	import { AccountsInterface, Accounts, getApps } from './services';
+	import { AccountsInterface, Accounts, getApps, proxyStateTypes } from './services';
 	import { device } from '../../services/utilities/general';
 	import { accountInformation, publicTokensConsolidated, apps } from '../../services/utilities/stores';
 	import { exchangeTypes, accountType } from '../../services/misc/types';
@@ -160,11 +160,11 @@
 							<div class="px-1 mt-4">
 								<Button
 									disabled={data.app[0].proxyID == 0 ? true : false}
-									icon={$AccountsInterface.states.proxyState == 'default'
+									icon={$AccountsInterface.states.proxyState === proxyStateTypes.initial
 										? 'exchange'
-										: $AccountsInterface.states.proxyState == 'load'
+										: $AccountsInterface.states.proxyState === proxyStateTypes.loading
 										? 'nopack/animated-fixed-loader'
-										: $AccountsInterface.states.proxyState == 'success'
+										: $AccountsInterface.states.proxyState === proxyStateTypes.success
 										? 'nopack/animated-success'
 										: 'warning-red'}
 									text="Test"
