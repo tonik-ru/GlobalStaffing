@@ -1,25 +1,19 @@
 <script type="ts">
 	import _ from '../../services/utilities/languages';
 	import { onMount, createEventDispatcher } from 'svelte';
-	import { SvgIcon, Link, ToggleButton, Input, Dropdown, SectionReveal, Label, Phone, Button, Ticket, TicketsGroup, RegexMatch, Boundary, Tip, ToggleSwitch } from '../../services/elements';
+	import { SvgIcon, ToggleButton, Input, Dropdown, SectionReveal, Label, Button, Ticket, TicketsGroup, RegexMatch, Boundary, Tip, ToggleSwitch } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
 	import AmountScreen from './AmountScreen.svelte';
 	import Estimates from './Estimates.svelte';
 	import { NewRecipient, NewProfile } from './services';
-	import { Regex } from '../../services/utilities/regex';
-	import { destinationTypes, profileTypes, profileSegments } from '../../services/misc/types';
+	import { destinationTypes, profileSegments } from '../../services/misc/types';
 	import { goto } from '@roxi/routify';
-
 	import WalletConfig from './Components/WalletConfig.svelte';
 	import WireConfig from './Components/WireConfig.svelte';
 	import WithdrawConfig from './Components/WithdrawConfig.svelte';
 	import ExchangeConfig from './Components/ExchangeConfig.svelte';
-
-	import { publicTokens, accountInformation, publicTokensConsolidated, menus } from '../../services/utilities/stores';
 	import { permissions } from '../../services/utilities/permissions';
-
 	import RecipientInformation from './RecipientInformation.svelte';
-	import { isProduction, isSafe } from '../../services/utilities/general';
 
 	export let PaymentsInterface: any = [],
 		payments: any = [];

@@ -4,8 +4,8 @@
 	import { onMount, onDestroy } from 'svelte';
 	import { AccountsInterface, Accounts, getApps } from './services';
 	import { device } from '../../services/utilities/general';
-	import { publicTokens, accountInformation, publicTokensConsolidated, apps } from '../../services/utilities/stores';
-	import { exchangeTypes } from '../../services/misc/types';
+	import { accountInformation, publicTokensConsolidated, apps } from '../../services/utilities/stores';
+	import { exchangeTypes, accountType } from '../../services/misc/types';
 
 	export let open = false;
 	export let editType = '';
@@ -19,7 +19,7 @@
 	onMount(async () => {
 		await getApps();
 
-		if (data.type == 5) {
+		if (data.type === accountType.Exchange) {
 			proxyList = await core.getProxies();
 		}
 		mounted = true;
@@ -51,7 +51,7 @@
 				</div>
 			</div>
 		</div>
-		{#if data.type == 1 || data.type == 2 || data.type == 3}
+		{#if data.type === accountType.IncomeWallet || data.type === accountType.StorageWallet || data.type === accountType.InterestWalet}
 			<div>
 				<div class="fg mb-3 row">
 					<Dropdown label="Wallet" disabled readonly items={$apps} itemsConstructor="text:name,value:id" bind:selectedValue={data.appID} />
@@ -59,7 +59,7 @@
 				<div class="fg mb-3 row">
 					<Input bind:value={data.name} label="Name" />
 				</div>
-				{#if $device.mobile && data.type == 2}
+				{#if $device.mobile && data.type === accountType.StorageWallet}
 					<div class="fg mb-3 row">
 						<ToggleSwitch label="Pin on Dashboard" bind:checked={data.favorite} />
 					</div>
@@ -127,7 +127,7 @@
 					</div>
 				{/if}
 			</div>
-		{:else if data.type == 4}
+		{:else if data.type === accountType.Bank}
 			<div>
 				<div class="fg mb-3 row">
 					<Dropdown label="Bank" disabled readonly items={$AccountsInterface.objects.banks} itemsConstructor="text:name,value:id" bind:selectedValue={data.appID} />
@@ -136,7 +136,7 @@
 					<Input bind:value={data.app[0].name} label="Name" />
 				</div>
 			</div>
-		{:else if data.type == 5 && Array.isArray(data.app)}
+		{:else if data.type === accountType.Exchange && Array.isArray(data.app)}
 			<div>
 				<div class="fg mb-3 row">
 					<div class="col-12">
@@ -225,7 +225,7 @@
 					</div>
 				</div>
 			</div>
-		{:else if data.type == 6 && Array.isArray(data.app)}
+		{:else if data.type === accountType.DebitCard && Array.isArray(data.app)}
 			<div>
 				<div class="fg mb-3 row">
 					<div class="col-12">
@@ -260,16 +260,14 @@
 		{/if}
 
 		<div slot="footSlot" class="w100 {$device.mobile || (data.type !== 1 && data.type !== 2 && data.type !== 3) ? 'd-none' : ''}">
-			{#if data.type == 6 || data.type == 2}
+			{#if data.type === accountType.DebitCard || data.type === accountType.StorageWallet}
 				<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
 					<div class="d-flex i-vc justify-content-between gap-1 w100">
 						<div class="d-flex i-vc justify-content-center gap-4 flex-column flex-md-row w100 p-4 p-md-0">
 							<div class="mw100 gap-1">
-								{#if data.type == 6 || data.type == 2}
-									<div class="fg mb-3 row">
-										<ToggleSwitch label="Pin on Dashboard" bind:checked={data.favorite} />
-									</div>
-								{/if}
+								<div class="fg mb-3 row">
+									<ToggleSwitch label="Pin on Dashboard" bind:checked={data.favorite} />
+								</div>
 							</div>
 						</div>
 					</div>
