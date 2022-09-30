@@ -39,17 +39,17 @@
 			<h6 class="w100 db text-center mt-3">{_.GetLabel('No records were found')}</h6>
 		{/if}
 	{:else}
-		<div class="d-flex align-items-center gap-4 mb-2">
-			<div class="d-flex flex-column gap-1 align-items-center">
+		<div class="d-flex ai-c gap-4 mb-2">
+			<div class="d-flex flex-column gap-1 ai-c">
 				<Label text={_.GetLabel('Transactions')} className="mb-0" />
 				<h5>{$TransactionsInterface.data.scheduled.totalTransactions}</h5>
 			</div>
-			<div class="d-flex flex-column gap-1 align-items-center">
+			<div class="d-flex flex-column gap-1 ai-c">
 				<Label text={_.GetLabel('Total')} className="mb-0" />
 				<h5>{FormatString.Currency($TransactionsInterface.data.scheduled.totalMoney)}</h5>
 			</div>
 
-			<div class="d-flex ms-auto align-items-end gap-1">
+			<div class="d-flex ms-auto ai-e gap-1">
 				<Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => core.download(1)} />
 			</div>
 		</div>
@@ -82,7 +82,7 @@
 					<div class="g-c">{item.lastTransaction}</div>
 					<div class="g-c action">
 						<Context className="hasTitle" items={[{ text: _.GetLabel('Remove'), onClick: () => {} }]}>
-							<span class="gs_cm_title d-flex align-items-center w100">ID: {item.ID}</span>
+							<span class="gs_cm_title d-flex ai-c w100">ID: {item.ID}</span>
 						</Context>
 					</div>
 				</div>

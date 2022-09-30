@@ -46,7 +46,7 @@
 					<!-- PAY only allowed to be made from income and storage wallets! type 1 and 2-->
 				</div>
 				<div class="col-12">
-					<span class="d-flex flex-row gap-2 align-items-center">
+					<span class="d-flex flex-row gap-2 ai-c">
 						<Label text="Who are you paying?" className="m0 p0" />
 						<Tip title="Recipients" tooltip="Give a name/tag to your recipient's destination (wallet, bank etc.) in order to find transactions easier." />
 					</span>
@@ -173,10 +173,10 @@
 									on:select={() => payments.navigate(true)}>
 									{#each $PaymentsInterface.recipient.data.recipients[0].profiles as profile}
 										<Ticket value={profile.id} selectable group={$PaymentsInterface.recipient.id} bind:groupSelectedValue={$PaymentsInterface.profile.id}>
-											<div class="d-flex gap-2 align-items-center">
+											<div class="d-flex gap-2 ai-c">
 												<!-- BANK ACCOUNT PROFILE-->
 												{#if profile.type == destinationTypes.Withdraw}
-													<div class="acc_i_c br-100 d-flex align-items-center justify-content-center text-white" style="width:35px; height:35px;">
+													<div class="acc_i_c br-100 d-flex ai-c jc-c text-white" style="width:35px; height:35px;">
 														<SvgIcon icon="bank" size={16} />
 													</div>
 													<div class="overflow-h">
@@ -214,7 +214,7 @@
 													</div>
 												{:else if profile.type == destinationTypes.Exchange}
 													{#if profile.segment == profileSegments.Bank}
-														<div class="acc_i_c br-100 d-flex align-items-center justify-content-center text-white" style="width:35px; height:35px;">
+														<div class="acc_i_c br-100 d-flex ai-c jc-c text-white" style="width:35px; height:35px;">
 															<SvgIcon icon="bank" size={16} />
 														</div>
 														<div class="overflow-h">
@@ -230,7 +230,7 @@
 															</span>
 														</div>
 													{:else}
-														<div class="acc_i_c br-100 d-flex align-items-center justify-content-center text-white" style="width:35px; height:35px;">
+														<div class="acc_i_c br-100 d-flex ai-c jc-c text-white" style="width:35px; height:35px;">
 															<SvgIcon icon="plug" size={16} />
 														</div>
 														<div class="overflow-h">
@@ -246,7 +246,7 @@
 													{/if}
 												{/if}
 												{#if $permissions.pay}
-													<div class="d-flex ms-auto align-items-center justify-content-center gap-1">
+													<div class="d-flex ms-auto ai-c jc-c gap-1">
 														<span data-tip="Edit Profile" class="c-p lh-1" on:click|preventDefault|stopPropagation={() => payments.wizardEditProfile(profile.id)}>
 															<SvgIcon icon="pencil-square-o" size={18} />
 														</span>

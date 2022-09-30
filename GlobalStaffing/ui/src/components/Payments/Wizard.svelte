@@ -115,8 +115,8 @@
 
 			<!-- on:open={() => payments.init()} -->
 			<div slot="subtitle" class="mt-2 d-flex w100 flex-column">
-				<div class="d-flex i-vc justify-content-center gap-1">
-					<div class="d-flex i-vc justify-content-center gap-3">
+				<div class="d-flex ai-c jc-c gap-1">
+					<div class="d-flex ai-c jc-c gap-3">
 						<SvgIcon icon="/nopack/bill-animated" size={80} />
 						<div>
 							<h5 class="p0 m0">{$PaymentsInterface.ui.wizardTitle}</h5>
@@ -137,7 +137,7 @@
 			</svelte:fragment>
 
 			{#if !$PaymentsInterface.ui.transactionSuccess}
-				<div class="d-flex flex-row align-items-center justify-content-between mb-4">
+				<div class="d-flex flex-row ai-c jc-between mb-4">
 					{#if $device.desktop && $PaymentsInterface.ui.showDoneButton && $PaymentsInterface.ui.doneButtonFunction}
 						<div transition:fly|local={{ duration: 200, x: -30 }} class="wiz_back p-a z3 me-3" style="right:0">
 							<Button kind="link" size="sm" text="Done" onClick={$PaymentsInterface.ui.doneButtonFunction} />
@@ -145,7 +145,7 @@
 					{/if}
 
 					<!-- WIZARD STEPS BAR-->
-					<div class="wiz_sbar w100 z2 d-flex flex-row align-items-center justify-content-center">
+					<div class="wiz_sbar w100 z2 d-flex flex-row ai-c jc-c">
 						{#if $PaymentsInterface.ui.wizardStep == 1}
 							<ToggleButton
 								nav
@@ -184,7 +184,7 @@
 								</h6>
 							{/if}
 						{:else}
-							<div class="d-flex flex-column gap-1 align-items-center justify-content-center">
+							<div class="d-flex flex-column gap-1 ai-c jc-c">
 								<h6 class="w100 text-center m0 p0 lh-1">
 									{$PaymentsInterface.ui.wizardType == 0 ? 'Transfer Estimates' : 'Payment Overview'}
 								</h6>

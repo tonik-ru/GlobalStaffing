@@ -283,7 +283,7 @@ export class Accounts {
 		// updateStore.update();
 	};
 
-	details = (account) => {
+	details = async (account) => {
 		if (account.multiCoin) {
 			const _accounts = get(accounts);
 			let accountIndex = _accounts.findIndex((a) => a.id === account.id);
@@ -291,7 +291,7 @@ export class Accounts {
 				_accounts[accountIndex].showSubAccounts = !_accounts[accountIndex].showSubAccounts;
 				updateStore.store = accounts;
 				updateStore.value = _accounts;
-				updateStore.update();
+				await updateStore.update();
 			}
 		} else {
 			const _AccountsInterface = get(AccountsInterface);
@@ -306,7 +306,7 @@ export class Accounts {
 				}
 				updateStore.store = NFTs;
 				updateStore.value = _NFTs;
-				updateStore.update();
+				await updateStore.update();
 
 				this.loadMachineStats(obj);
 			}
@@ -317,7 +317,7 @@ export class Accounts {
 		}
 	};
 
-	detailsClose = () => {
+	detailsClose = async () => {
 		let _AccountsInterface = get(AccountsInterface);
 		let _NFTs = get(NFTs);
 		let _MachinesData = get(MachinesData);
@@ -328,12 +328,12 @@ export class Accounts {
 		if (_NFTs.length > 0) {
 			updateStore.store = NFTs;
 			updateStore.value = [];
-			updateStore.update();
+			await updateStore.update();
 		}
 		if (_MachinesData.length > 0) {
 			updateStore.store = MachinesData;
 			updateStore.value = [];
-			updateStore.update();
+			await updateStore.update();
 		}
 	};
 
@@ -596,7 +596,7 @@ export class Accounts {
 
 		updateStore.store = NFTs;
 		updateStore.value = _NFTs;
-		updateStore.update();
+		await updateStore.update();
 	};
 
 	getNFTContracts = async (nft) => {

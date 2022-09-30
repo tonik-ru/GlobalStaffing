@@ -68,7 +68,7 @@
 <div style="width: 100%; display:inline-block;">
 	<div
 		bind:this={ref}
-		class="bbSearchMini p-r d-flex justify-content-center align-items-center {className} {side == 'right' ? 'float-end' : ''}"
+		class="bbSearchMini p-r d-flex jc-c ai-c {className} {side == 'right' ? 'float-end' : ''}"
 		class:active={open && !$mobilesearch.search}
 		style="width:{width}px; height:{width}px;"
 		on:click={() => (open = true)}>

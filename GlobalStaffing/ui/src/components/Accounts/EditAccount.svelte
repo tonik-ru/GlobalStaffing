@@ -50,8 +50,8 @@
 		}}>
 		<div slot="subtitle" class="w100 {$device.mobile ? 'd-none' : ''}">
 			<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
-				<div class="d-flex i-vc justify-content-between gap-1 w100">
-					<div class="d-flex i-vc justify-content-center gap-4 flex-column flex-md-row w100 p-4 p-md-0">
+				<div class="d-flex ai-c jc-between gap-1 w100">
+					<div class="d-flex ai-c jc-c gap-4 flex-column flex-md-row w100 p-4 p-md-0">
 						<div class="mw100 gap-1">
 							<h5 class="mb-1">Edit {data.name}</h5>
 						</div>
@@ -258,8 +258,8 @@
 		<div slot="footSlot" class="w100 {$device.mobile || (data.type !== 1 && data.type !== 2 && data.type !== 3) ? 'd-none' : ''}">
 			{#if data.type === accountType.DebitCard || data.type === accountType.StorageWallet}
 				<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
-					<div class="d-flex i-vc justify-content-between gap-1 w100">
-						<div class="d-flex i-vc justify-content-center gap-4 flex-column flex-md-row w100 p-4 p-md-0">
+					<div class="d-flex ai-c jc-between gap-1 w100">
+						<div class="d-flex ai-c jc-c gap-4 flex-column flex-md-row w100 p-4 p-md-0">
 							<div class="mw100 gap-1">
 								<div class="fg mb-3 row">
 									<ToggleSwitch label="Pin on Dashboard" bind:checked={data.favorite} />

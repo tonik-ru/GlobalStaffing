@@ -85,8 +85,8 @@
 
 	{#if isMounted}
 		<div class="d-flex flex-row mp0 mb-3">
-			<div class="col shadow-ticket msn br-100 d-flex justify-content-start align-items-center bg-white p-1 gap-2 c-p" on:click={() => gotoBilling()}>
-				<span class="bg-default br-100 d-flex align-items-center justify-content-center ms-1" style="width:26px; height:26px">
+			<div class="col shadow-ticket msn br-100 d-flex jc-s ai-c bg-white p-1 gap-2 c-p" on:click={() => gotoBilling()}>
+				<span class="bg-default br-100 d-flex ai-c jc-c ms-1" style="width:26px; height:26px">
 					<SvgIcon icon="gas" size={14} className="bba-primary" />
 				</span>
 				<span class="d-flex flex-column">

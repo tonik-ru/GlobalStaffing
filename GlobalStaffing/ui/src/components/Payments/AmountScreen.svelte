@@ -55,7 +55,7 @@
 </div>
 {#if $PaymentsInterface.transactionInput.direction == 1}
 	<div class="col-12 mb-1">
-		<div class="d-flex flex-row gap-1 align-items-center justify-content-center">
+		<div class="d-flex flex-row gap-1 ai-c jc-c">
 			<Toggle text="25%" size="xs" kind="pill" onClick={() => payments.prefillAmount(25)} />
 			<Toggle text="50%" size="xs" kind="pill" onClick={() => payments.prefillAmount(50)} />
 			<Toggle text="75%" size="xs" kind="pill" onClick={() => payments.prefillAmount(75)} />
@@ -65,7 +65,7 @@
 {/if}
 {#if isSafe(() => $PaymentsInterface.profile.data.type) && $PaymentsInterface.profile.data.type != 5}
 	<!-- 5 = BANK TRANSFER-->
-	<div class="d-flex flex-row gap-3 align-items-center">
+	<div class="d-flex flex-row gap-3 ai-c">
 		{#if isSafe(() => $PaymentsInterface.transactionInput.fromCoin.coinCode) && (!$PaymentsInterface.transactionInput.fromCoin.coinCode.startsWith('USD') || !$PaymentsInterface.transactionInput.toCoin.coinCode.startsWith('USD'))}
 			<div class="flex-1">
 				<ToggleSwitch

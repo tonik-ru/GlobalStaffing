@@ -118,29 +118,29 @@
 			<h6 class="w100 db text-center mt-3">{_.GetLabel('No records were found')}</h6>
 		{/if}
 	{:else}
-		<div class="d-flex align-items-center gap-4 mb-2">
-			<div class="d-flex flex-column gap-1 align-items-center">
+		<div class="d-flex ai-c gap-4 mb-2">
+			<div class="d-flex flex-column gap-1 ai-c">
 				<Label text={_.GetLabel('Transactions')} className="mb-0" />
 				<h5>{$TransactionsInterface.data.debit.totalTransactions}</h5>
 			</div>
 			{#if $TransactionsInterface.data.debit.searchSource != 'all'}
-				<div class="d-flex flex-column gap-1 align-items-center">
+				<div class="d-flex flex-column gap-1 ai-c">
 					<Label text={_.GetLabel('Credits')} className="mb-0" />
 					<h5>{FormatString.Currency($TransactionsInterface.data.debit.totalCredits)}</h5>
 				</div>
 
-				<div class="d-flex flex-column gap-1 align-items-center">
+				<div class="d-flex flex-column gap-1 ai-c">
 					<Label text={_.GetLabel('Debits')} className="mb-0" />
 					<h5 class="trans_res_value">{FormatString.Currency($TransactionsInterface.data.debit.totalDebits)}</h5>
 				</div>
 				{#if $TransactionsInterface.data.debit.pendingRefund}
-					<div class="d-flex flex-column gap-1 align-items-center">
+					<div class="d-flex flex-column gap-1 ai-c">
 						<Label text={_.GetLabel('Pending Refund')} className="mb-0" />
 						<h5 class="trans_res_value">{FormatString.Currency($TransactionsInterface.data.debit.pendingRefund)}</h5>
 					</div>
 				{/if}
 			{/if}
-			<div class="d-flex ms-auto align-items-end gap-1">
+			<div class="d-flex ms-auto ai-e gap-1">
 				<Dropdown
 					className="wfc"
 					bind:selectedValue={$ReportsInterface.reports.downloadType}
@@ -231,7 +231,7 @@
 									item.sourceBlockchainURL ? { text: _.GetLabel('Source Wallet'), onClick: () => window.open(item.sourceBlockchainURL, '_blank') } : null,
 									item.destinationBlockchainURL ? { text: 'Destination Wallet', onClick: () => window.open(item.destinationBlockchainURL, '_blank') } : null,
 								]}>
-								<span class="gs_cm_title d-flex align-items-center w100">ID: {item.ID}</span>
+								<span class="gs_cm_title d-flex ai-c w100">ID: {item.ID}</span>
 							</Context>
 						</div>
 					{:else if $TransactionsInterface.data.debit.gridByAccountType == 6}

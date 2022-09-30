@@ -49,9 +49,9 @@
 		kind="crystal"
 		actionText="Approve All ({aprovals.length})"
 		hidePrimaryButton={aprovals.length <= 1 ? true : false}
-		titleClass={'justify-content-center'}
+		titleClass={'jc-c'}
 		open={$ApprovalsInterface.states.modalOpen}
-		width="950"
+		width={950}
 		contentClass="bg-none shadow_n p-0"
 		{title}
 		{text}
@@ -59,8 +59,8 @@
 		on:submit={() => approveAll(aprovals)}>
 		<div slot="subtitle" class="w100 {$device.mobile ? 'd-none' : ''}">
 			<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
-				<div class="d-flex i-vc justify-content-between gap-1 w100">
-					<div class="d-flex i-vc justify-content-center gap-4 flex-column flex-md-row w100 p-4 p-md-0">
+				<div class="d-flex ai-c jc-between gap-1 w100">
+					<div class="d-flex ai-c jc-c gap-4 flex-column flex-md-row w100 p-4 p-md-0">
 						<div class="mw100 gap-1">
 							<h5 class="mb-1">{title}</h5>
 						</div>
@@ -87,7 +87,7 @@
 							</Device>
 							{#each $ApprovalsInterface.data as aproval}
 								<div
-									class="g-r align-items-center flex-wrap  {$device.mobile ? 'flex-column' : ''} {$device.mobile && $ApprovalsInterface.data.length > 1 ? 'mb-2' : ''}"
+									class="g-r ai-c flex-wrap  {$device.mobile ? 'flex-column' : ''} {$device.mobile && $ApprovalsInterface.data.length > 1 ? 'mb-2' : ''}"
 									on:mouseenter={(event) => rowActions(event, true)}
 									on:mouseleave={(event) => rowActions(event, false)}>
 									<div class="g-c mor1 va-middle flex-1 mw100">
@@ -122,8 +122,8 @@
 													{ text: 'Reject', onClick: () => approve(0, aproval.transactionID), class: 'text-danger' },
 												]} />
 										{:else}
-											<div class="d-flex gap-1 {$device.mobile ? '' : 'justify-content-end'}  mw100">
-												<div class="d-flex gap-1 opacity1 align-items-center mw100 flex-row">
+											<div class="d-flex gap-1 {$device.mobile ? '' : 'jc-e'}  mw100">
+												<div class="d-flex gap-1 opacity1 ai-c mw100 flex-row">
 													<Button
 														text={$device.desktop ? '' : 'Approve'}
 														icon="check-black"

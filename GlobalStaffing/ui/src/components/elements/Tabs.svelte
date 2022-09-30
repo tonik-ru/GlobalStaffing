@@ -354,9 +354,7 @@
 					{#if tab.visibility == undefined || tab.visibility == true}
 						<!-- <div class="bbTab_w"> -->
 						<span
-							class="bbTab p-r fs90 lh-1 px-3 py-3 flex-1 d-flex gap-1 align-items-center justify-content-center {!tab.url &&
-							_activeInternal &&
-							(_activeInternal == tab.path || _activeInternal == tab.name)
+							class="bbTab p-r fs90 lh-1 px-3 py-3 flex-1 d-flex gap-1 ai-c jc-c {!tab.url && _activeInternal && (_activeInternal == tab.path || _activeInternal == tab.name)
 								? 'active'
 								: ''}"
 							on:click|preventDefault={() => handleActiveTab(tab)}>

@@ -126,14 +126,14 @@
 
 <Dropzone containerClasses="b-r-i bg-lightgrey c-p p-1 mb-2 w100 {containerClasses}" {accept} {maxSize} on:drop={(e) => handleFileDrop(e)}>
 	{#if isParentOver}
-		<div class="parentDragOverEl d-flex align-items-center justify-content-center">
-			<div class="p-2 d-flex gap-2 align-items-center ns flex-column">
+		<div class="parentDragOverEl d-flex ai-c jc-c">
+			<div class="p-2 d-flex gap-2 ai-c ns flex-column">
 				<SvgIcon icon="upload" className="text-default" size={45} />
 				<span class="db text-start t-6 text-default">Drag & drop here to upload (JPG/PNG)</span>
 			</div>
 		</div>
 	{/if}
-	<div class="p-2 d-flex gap-2 align-items-center ns ni">
+	<div class="p-2 d-flex gap-2 ai-c ns ni">
 		<SvgIcon icon="upload" className="text-default" size="sm" />
 		<span class="db text-start t-6 text-default">Drag & drop here or <span class="link">click</span> to upload (JPG/PNG)</span>
 	</div>
@@ -141,7 +141,7 @@
 {#if acceptedFiles && acceptedFiles.length > 0}
 	<ol class="m0 p0">
 		{#each acceptedFiles as item, i}
-			<li class="d-flex align-items-center justify-content-between gap-2">
+			<li class="d-flex ai-c jc-between gap-2">
 				<span>{item.file.name}</span>
 				<Button icon="trash-o" kind="danger" size="xs" onClick={(e) => handleRemoveFile(e, i)} />
 			</li>

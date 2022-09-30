@@ -41,7 +41,7 @@
 
 <div class="bg-white pb20 shadow-ticket msn">
 	<div class="row p-4">
-		<div class="d-flex justify-content-between">
+		<div class="d-flex jc-between">
 			{#if $device.desktop}
 				<div>
 					<h4 class="">Users</h4>

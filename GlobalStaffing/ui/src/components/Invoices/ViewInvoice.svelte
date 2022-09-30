@@ -21,11 +21,11 @@
 	});
 
 	const showClose = () => {
-        if (document.referrer == ''){
-            return false;
-        }
-        return true;
-    }
+		if (document.referrer == '') {
+			return false;
+		}
+		return true;
+	};
 	// const payInvoice = async (confirmed: boolean = false) => {
 	// 	if (!confirmed && invoice.invoices[0].markPaidDate && !invoice.invoices[0].markPaidDate.startsWith('000')) {
 	// 		// render warning popup
@@ -55,17 +55,17 @@
 
 <div class="container page_main clearfix">
 	{#if invoice && invoice.invoices.length}
-		<div class="d-flex mb-3 flex-column flex-md-row align-items-center justify-content-between">
+		<div class="d-flex mb-3 flex-column flex-md-row ai-c jc-between">
 			<h5 class="t-6 fl cl">Invoice #{invoice.invoices[0].id}</h5>
-			<div class="d-flex flex-column align-items-center align-items-md-end">
+			<div class="d-flex flex-column ai-c align-items-md-end">
 				<span class="invoiceStatus t-6 fr cr clearfix mz8 mb-2 mb-lg-0">
 					<InvoiceStatus status={invoice.invoices[0].invoiceStatus} />
 				</span>
 			</div>
 		</div>
 
-		<div class="w100 d-flex gap-5 justify-content-between mb-4">
-			<div class="d-flex align-items-start flex-column">
+		<div class="w100 d-flex gap-5 jc-between mb-4">
+			<div class="d-flex ai-s flex-column">
 				<Label text="Invoice Information" />
 				<div>{invoice.invoices[0].toCustomer.company}</div>
 				<div>{invoice.invoices[0].toCustomer.address1}</div>
@@ -77,7 +77,7 @@
 					<div>{invoice.invoices[0].toCustomer.email}</div>
 				{/if}
 			</div>
-			<div class="d-flex align-items-end flex-column">
+			<div class="d-flex ai-e flex-column">
 				<span class="db fr cb wa mfs90"><span class="muted">Due Date:</span> {FormatString.Date(invoice.invoices[0].dueDate)}</span>
 				<span class="db fr cb wa mb-0 mb-lg-2 mfs90"><span class="muted">Expiration Date:</span> {FormatString.Date(invoice.invoices[0].expirationDate)}</span>
 				{#if invoice.invoices[0].invoiceStatus == 4}
@@ -101,7 +101,7 @@
 								<span class="db fs90">{item['description']}</span>
 							</div>
 							<div class="col-12 col-md-6 mt-2 mt-md-0">
-								<div class="d-flex justify-content-md-end justify-content-between gap-5">
+								<div class="d-flex justify-content-md-end jc-between gap-5">
 									<div class="minW20">
 										<Label text="Quantity" />
 										<span>{item['qty']}</span>
@@ -148,16 +148,16 @@
 			{#if invoice['invoices'][0].invoiceStatus == 0 || invoice['invoices'][0].invoiceStatus == 2 || invoice['invoices'][0].invoiceStatus == 4 || invoice['invoices'][0].invoiceStatus == 6}
 				<h6 class="t-6">Unpaid Invoice</h6>
 				<p>Please pay the invoice by {FormatString.Date(invoice['invoices'][0].dueDate)}.</p>
-				<div class="d-flex gap-2 justify-content-md-start justify-content-center flex-column flex-md-row">
+				<div class="d-flex gap-2 justify-content-md-start jc-c flex-column flex-md-row">
 					<Button text="Pay Now" size="lg" onClick={() => coreInvoices.payInvoice()} />
-                        {#if (showClose())}
-					        <Button text="Close" size="lg" kind="default" onClick={() => window.close()} />
-                        {/if}
+					{#if showClose()}
+						<Button text="Close" size="lg" kind="default" onClick={() => window.close()} />
+					{/if}
 				</div>
 			{:else if $accountInformation.isLoggedIn}
-                {#if (showClose())}
-				    <Button text="Close" size="lg" kind="primary btn-w1" onClick={() => window.close()} />
-                {/if}
+				{#if showClose()}
+					<Button text="Close" size="lg" kind="primary btn-w1" onClick={() => window.close()} />
+				{/if}
 			{/if}
 		</div>
 	{:else}

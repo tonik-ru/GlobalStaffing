@@ -92,7 +92,7 @@
 						{/each}
 					</div>
 				</div>
-				<div class=" d-flex align-items-end justify-content-end gap-1" style="min-width:210px">
+				<div class=" d-flex ai-e jc-e gap-1" style="min-width:210px">
 					<Button text="Generate" size="lg" className={$device.desktop ? '' : 'flex-1'} validate="bbReport" on:submit={() => core.generate()} />
 				</div>
 			</div>
@@ -101,13 +101,13 @@
 		{#if $ReportsInterface.ui.loading}
 			<ActivityLoader />
 		{:else if $ReportsInterface.generatedReports}
-			<div class=" d-flex justify-content-between align-items-center gap-1 mt-5 bg-white ss p-3">
+			<div class=" d-flex jc-between ai-c gap-1 mt-5 bg-white ss p-3">
 				<div>
 					<h5 class="mb-0 lh-1">Generated Report</h5>
 					<span class="t-6 lh-1 fs90">{$ReportsInterface.reports.types[$ReportsInterface.reports.buildType]['name']}</span>
 				</div>
 
-				<div class="d-flex align-items-end gap-1">
+				<div class="d-flex ai-e gap-1">
 					<Dropdown
 						className="wfc"
 						bind:selectedValue={$ReportsInterface.reports.downloadType}

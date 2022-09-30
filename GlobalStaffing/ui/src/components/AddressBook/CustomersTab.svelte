@@ -106,10 +106,7 @@
 					</div>
 
 					{#each $AddressBookInterface.data as customer}
-						<div
-							class="g-r align-items-center flex-wrap {customer.active ? '' : 'deactive'}"
-							on:mouseenter={(event) => rowActions(event, true)}
-							on:mouseleave={(event) => rowActions(event, false)}>
+						<div class="g-r ai-c flex-wrap {customer.active ? '' : 'deactive'}" on:mouseenter={(event) => rowActions(event, true)} on:mouseleave={(event) => rowActions(event, false)}>
 							<div class="g-c mor3 flex-1 short">
 								{customer.name}
 							</div>
@@ -129,10 +126,10 @@
 								{/if}
 							</div>
 							<div class="g-c action">
-								<div class="d-flex gap-1 justify-content-end">
+								<div class="d-flex gap-1 jc-e">
 									{#if !customer.locked}
 										<Device type="desktop">
-											<div class="d-flex gap-1 opacity0 align-items-center">
+											<div class="d-flex gap-1 opacity0 ai-c">
 												<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit" onClick={() => addRecipients(customer)} />
 												<Button icon="clipboard" size="sm" kind="default" data-tip="Clone" onClick={() => clone(customer)} />
 											</div>
@@ -175,7 +172,7 @@
 		actionText={'Remove'}
 		actionKind="danger"
 		contentClass="text-center pb0"
-		titleClass="justify-content-center"
+		titleClass="jc-c"
 		text={passData.name}
 		on:submit={() => core.removeCustomer(passData)}
 		on:close={() => handleClose()} />

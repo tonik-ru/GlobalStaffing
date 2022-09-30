@@ -38,7 +38,7 @@
 	{:else}
 		<div id="divResultDebit" class="trans_results mb-5">
 			{#if $TransactionsInterface.data.quickBooks.checkedRows.filter((item) => item.checked == true).length > 0}
-				<div class="trans_db_floatHdr d-flex justify-content-between borderRadius">
+				<div class="trans_db_floatHdr d-flex jc-between borderRadius">
 					<div class="fs120 mt-2 ">
 						{$TransactionsInterface.data.quickBooks.checkedRows.filter((item) => item.checked == true).length} items selected
 					</div>

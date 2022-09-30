@@ -44,7 +44,7 @@
 
 {#if (icon || coinCode) && (!fiatHide || (fiatHide && !isFiat))}
 	{#if showCoinCode || text != '' || coinAmount != undefined}
-		<span class="d-flex i-vc nowrap">
+		<span class="d-flex ai-c nowrap">
 			{#key icon}
 				{#if !icon.includes('nopack')}
 					<svg

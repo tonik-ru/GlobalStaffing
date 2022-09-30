@@ -77,8 +77,8 @@
 	<svelte:component this={modalComponent} bind:open={active} width="700" kind="crystal" topMargin={$device.desktop ? 70 : 0} message singleAction on:close={handleClose}>
 		<div class="ns">
 			<Device type="mobile">
-				<div class="mt-3 mb-4 d-flex justify-content-between align-items-center bg-lightgrey b-r p-3 gap-2 flex-row">
-					<span class="d-flex flex-row align-items-center gap-2">
+				<div class="mt-3 mb-4 d-flex jc-between ai-c bg-lightgrey b-r p-3 gap-2 flex-row">
+					<span class="d-flex flex-row ai-c gap-2">
 						<div class="d-flex flex-column gap-x-2">
 							<span class="t-6">{$accountInformation.firstName}</span>
 							<span class="fs70 db w100 text-muted text-start lh-1">{$accountInformation.customerName}</span>
@@ -91,41 +91,29 @@
 			<Label text="Account" className="w100" />
 
 			<div class="hamMenuGrid">
-				<div
-					in:fly={{ y: 15, delay: 100, duration: 200, easing: quadInOut }}
-					class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center msn"
-					on:click={() => handleGoTo('/')}>
+				<div in:fly={{ y: 15, delay: 100, duration: 200, easing: quadInOut }} class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c msn" on:click={() => handleGoTo('/')}>
 					<SvgIcon icon="/nopack/multicolor/mc-wallet" className="mb-3" size="sm" />
 					<span class="t-6 fs90">Dashboard</span>
 				</div>
 				{#if $permissions.activity}
-					<div
-						in:fly={{ y: 15, delay: 100, duration: 200, easing: quadInOut }}
-						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center msn"
-						on:click={() => handleGoTo('/activity')}>
+					<div in:fly={{ y: 15, delay: 100, duration: 200, easing: quadInOut }} class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c msn" on:click={() => handleGoTo('/activity')}>
 						<SvgIcon icon="/nopack/multicolor/mc-recurringdeposit" className="mb-3" size="sm" />
 						<span class="t-6 fs90">Activity</span>
 					</div>
 				{/if}
 				{#if $permissions.reports}
-					<div
-						in:fly={{ y: 15, delay: 300, duration: 200, easing: quadInOut }}
-						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-						on:click={() => handleGoTo('/reports')}>
+					<div in:fly={{ y: 15, delay: 300, duration: 200, easing: quadInOut }} class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c " on:click={() => handleGoTo('/reports')}>
 						<SvgIcon icon="/nopack/multicolor/mc-recurringdeposit" className="mb-3" size="sm" />
 						<span class="t-6 fs90">Reports</span>
 					</div>
 				{/if}
-				<div
-					in:fly={{ y: 15, delay: 120, duration: 200, easing: quadInOut }}
-					class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center msn"
-					on:click={() => handleGoTo('/settings')}>
+				<div in:fly={{ y: 15, delay: 120, duration: 200, easing: quadInOut }} class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c msn" on:click={() => handleGoTo('/settings')}>
 					<SvgIcon icon="/nopack/multicolor/mc-settings" className="mb-3" size="sm" />
 					<span class="t-6 fs90">Settings</span>
 				</div>
 				<div
 					in:fly={{ y: 15, delay: 140, duration: 200, easing: quadInOut }}
-					class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center msn"
+					class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c msn"
 					on:click={() => {
 						hamburgerActive = false;
 						switchUser();
@@ -135,7 +123,7 @@
 				</div>
 				<div
 					in:fly={{ y: 15, delay: 160, duration: 200, easing: quadInOut }}
-					class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center msn"
+					class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c msn"
 					on:click={() => {
 						hamburgerActive = false;
 						userLogoff(false, true, false);
@@ -154,7 +142,7 @@
 				{#if $permissions.pay}
 					<div
 						in:fly={{ y: 15, delay: 160, duration: 200, easing: quadInOut }}
-						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
+						class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
 						on:click={() => {
 							hamburgerActive = false;
 							passFunction = 'wizard-1';
@@ -167,7 +155,7 @@
 				{#if $permissions.transfer}
 					<div
 						in:fly={{ y: 15, delay: 180, duration: 200, easing: quadInOut }}
-						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
+						class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
 						on:click={() => {
 							hamburgerActive = false;
 							passFunction = 'wizard-0';
@@ -178,10 +166,7 @@
 				{/if}
 
 				{#if $permissions.invoices}
-					<div
-						in:fly={{ y: 15, delay: 160, duration: 200, easing: quadInOut }}
-						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-						on:click={() => handleGoTo('/invoices')}>
+					<div in:fly={{ y: 15, delay: 160, duration: 200, easing: quadInOut }} class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c " on:click={() => handleGoTo('/invoices')}>
 						<SvgIcon icon="/nopack/multicolor/mc-paybills" className="mb-3" size="sm" />
 						<span class="t-6 fs90">Request</span>
 					</div>
@@ -190,7 +175,7 @@
 				{#if $permissions.giftCards}
 					<div
 						in:fly={{ y: 15, delay: 160, duration: 200, easing: quadInOut }}
-						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
+						class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
 						on:click={() => handleGoTo(['/v0/[any]', { any: 'giftcards' }])}>
 						<SvgIcon icon="/nopack/multicolor/mc-giftcards" className="mb-3" size="sm" />
 						<span class="t-6 fs90">Gift Cards</span>
@@ -200,7 +185,7 @@
 				{#if $permissions.deposit}
 					<div
 						in:fly={{ y: 15, delay: 160, duration: 200, easing: quadInOut }}
-						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
+						class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
 						on:click={() => handleGoTo(['/v0/[any]', { any: 'deposits' }])}>
 						<SvgIcon icon="/nopack/multicolor/mc-deposit" className="mb-3" size="sm" />
 						<span class="t-6 fs90">Deposit</span>
@@ -214,34 +199,28 @@
 				{#if $permissions.accounts}
 					<div
 						in:fly={{ y: 15, delay: 270, duration: 200, easing: quadInOut }}
-						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
+						class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
 						on:click={() => handleGoTo(['/v0/[any]', { any: 'accounts' }])}>
 						<!-- on:click={() => handleGoTo("/accounts")}> -->
 						<SvgIcon icon="/nopack/multicolor/mc-accounts" className="mb-3" size="sm" />
 						<span class="t-6 fs90">Wallets</span>
 					</div>
 				{/if}
-				<div
-					in:fly={{ y: 15, delay: 280, duration: 200, easing: quadInOut }}
-					class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-					on:click={() => handleGoTo('/settings/users')}>
+				<div in:fly={{ y: 15, delay: 280, duration: 200, easing: quadInOut }} class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c " on:click={() => handleGoTo('/settings/users')}>
 					<SvgIcon icon="/nopack/multicolor/mc-users" className="mb-3" size="sm" />
 					<span class="t-6 fs90">Users</span>
 				</div>
 				{#if $permissions.newCustomer}
 					<div
 						in:fly={{ y: 15, delay: 290, duration: 200, easing: quadInOut }}
-						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
+						class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
 						on:click={() => handleGoTo(['/v0/[any]', { any: 'newcustomer' }])}>
 						<SvgIcon icon="/nopack/multicolor/mc-newcustomer" className="mb-3" size="sm" />
 						<span class="t-6 fs90">New Customer</span>
 					</div>
 				{/if}
 				{#if $permissions.NFTView || $permissions.NFTEdit}
-					<div
-						in:fly={{ y: 15, delay: 260, duration: 200, easing: quadInOut }}
-						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-						on:click={() => handleGoTo('/wattum')}>
+					<div in:fly={{ y: 15, delay: 260, duration: 200, easing: quadInOut }} class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c " on:click={() => handleGoTo('/wattum')}>
 						<SvgIcon icon="/nopack/multicolor/mc-scheduledpay" className="mb-3" size="sm" />
 						<span class="t-6 fs90">Wattum</span>
 					</div>
@@ -251,10 +230,7 @@
 			<Label text="Help" className="w100" />
 
 			<div class="hamMenuGrid">
-				<div
-					in:fly={{ y: 15, delay: 100, duration: 200, easing: quadInOut }}
-					class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center"
-					on:click={() => handleGoTo('/helpdesk')}>
+				<div in:fly={{ y: 15, delay: 100, duration: 200, easing: quadInOut }} class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c" on:click={() => handleGoTo('/helpdesk')}>
 					<SvgIcon icon="/nopack/multicolor/mc-users" className="mb-3" size="sm" />
 					<span class="t-6 fs90">Help Desk</span>
 				</div>
@@ -267,7 +243,7 @@
 					{#if $permissions.exchanges}
 						<div
 							in:fly={{ y: 15, delay: 300, duration: 200, easing: quadInOut }}
-							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
+							class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
 							on:click={() => handleGoTo(['/v0/[any]', { any: 'exchanges' }])}>
 							<SvgIcon icon="/nopack/multicolor/mc-exchanges" className="mb-3" size="sm" />
 							<span class="t-6 fs90">Exchanges</span>
@@ -276,7 +252,7 @@
 					{#if $permissions.reserves}
 						<div
 							in:fly={{ y: 15, delay: 305, duration: 200, easing: quadInOut }}
-							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
+							class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
 							on:click={() => handleGoTo(['/v0/[any]', { any: 'reserves' }])}>
 							<SvgIcon icon="/nopack/multicolor/mc-proxies" className="mb-3" size="sm" />
 							<span class="t-6 fs90">Reserves</span>
@@ -285,7 +261,7 @@
 					{#if $permissions.cashflow}
 						<div
 							in:fly={{ y: 15, delay: 310, duration: 200, easing: quadInOut }}
-							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
+							class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
 							on:click={() => handleGoTo(['/v0/[any]', { any: 'cashflow' }])}>
 							<SvgIcon icon="/nopack/multicolor/mc-proxies" className="mb-3" size="sm" />
 							<span class="t-6 fs90">Cashflow</span>
@@ -294,7 +270,7 @@
 					{#if $permissions.proxies}
 						<div
 							in:fly={{ y: 15, delay: 315, duration: 200, easing: quadInOut }}
-							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
+							class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
 							on:click={() => handleGoTo(['/v0/[any]', { any: 'proxies' }])}>
 							<SvgIcon icon="/nopack/multicolor/mc-proxies" className="mb-3" size="sm" />
 							<span class="t-6 fs90">Proxies</span>
@@ -303,7 +279,7 @@
 					{#if $permissions.compliance}
 						<div
 							in:fly={{ y: 15, delay: 320, duration: 200, easing: quadInOut }}
-							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
+							class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
 							on:click={() => handleGoTo(['/v0/[any]', { any: 'kyc' }])}>
 							<SvgIcon icon="/nopack/multicolor/mc-proxies" className="mb-3" size="sm" />
 							<span class="t-6 fs90">Compliance</span>
@@ -312,7 +288,7 @@
 					{#if $permissions.blockedIPs}
 						<div
 							in:fly={{ y: 15, delay: 325, duration: 200, easing: quadInOut }}
-							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
+							class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
 							on:click={() => handleGoTo(['/v0/[any]', { any: 'blockedips' }])}>
 							<SvgIcon icon="/nopack/multicolor/mc-proxies" className="mb-3" size="sm" />
 							<span class="t-6 fs90">Blocked IPs</span>
@@ -321,7 +297,7 @@
 					{#if $permissions.adhoc}
 						<div
 							in:fly={{ y: 15, delay: 330, duration: 200, easing: quadInOut }}
-							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
+							class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
 							on:click={() => handleGoTo(['/v0/[any]', { any: 'ReportAdhoc' }])}>
 							<SvgIcon icon="/nopack/multicolor/mc-proxies" className="mb-3" size="sm" />
 							<span class="t-6 fs90">Adhoc Reports</span>

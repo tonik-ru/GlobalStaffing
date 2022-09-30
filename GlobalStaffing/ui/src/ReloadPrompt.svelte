@@ -41,7 +41,7 @@
 {#key $needRefresh}
 	{#if $needRefresh}
 		<div class="pwa-toast" role="alert">
-			<div class="message fs100 d-flex flex-row gap-3 align-items-center lh-1">
+			<div class="message fs100 d-flex flex-row gap-3 ai-c lh-1">
 				<span class="">A new version is available</span>
 				<span
 					class="t-6 fs110 c-p lh-1"

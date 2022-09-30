@@ -44,7 +44,7 @@
 {#if isMounted}
 	<div class="bg-white shadow-ticket msn">
 		<div class="row p-4">
-			<div class="d-flex justify-content-between">
+			<div class="d-flex jc-between">
 				<div>
 					<h4 class="">Manage Wallets & Connectors</h4>
 				</div>

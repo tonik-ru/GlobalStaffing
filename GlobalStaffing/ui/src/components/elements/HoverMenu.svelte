@@ -141,7 +141,7 @@
 					{#if items.length}
 						<div class="bbHM_items d-flex flex-column py-2" class:pt-0={title}>
 							{#each items as item}
-								<span class="bbHM_item d-flex flex-column align-items-start justify-content-center px-3 py-2 lh-sm c-p" on:click={() => handleItemSelect(item)}>
+								<span class="bbHM_item d-flex flex-column ai-s jc-c px-3 py-2 lh-sm c-p" on:click={() => handleItemSelect(item)}>
 									{item[itemTextKey]}
 								</span>
 							{/each}

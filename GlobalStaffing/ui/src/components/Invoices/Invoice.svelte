@@ -61,7 +61,7 @@
 <div id="invoice" class="container" on:dragstart|preventDefault={() => null}>
 	{#if $InvoicesInterface.data.workingData && $InvoicesInterface.data.workingData.invoices[0] && $InvoicesInterface.states.editInvoice}
 		{#if $InvoicesInterface.states.invoiceID > -1}
-			<div class="row justify-content-end align-items-end flex-column mb-5">
+			<div class="row jc-e ai-e flex-column mb-5">
 				<span class="db fr cb wa invoiceStatus t-6 mb-2"> <InvoiceStatus status={$InvoicesInterface.data.workingData.invoices[0].invoiceStatus} /></span>
 				{#if $InvoicesInterface.data.workingData.invoices[0].invoiceStatus == 4}
 					<span class="db fr cb wa text-success fs110"
@@ -81,7 +81,7 @@
 
 		<div class="row mb-3 g-4">
 			<div class="col-lg-6">
-				<div class="d-flex align-items-end mb-3 gap-1">
+				<div class="d-flex ai-e mb-3 gap-1">
 					<Dropdown
 						id="invoiceRecipient"
 						search
@@ -226,7 +226,7 @@
 						</div>
 
 						{#if $InvoicesInterface?.data?.workingData?.paymentMapping?.length && ($InvoicesInterface.states.isNewInvoice || ($InvoicesInterface.states.editInvoice && $InvoicesInterface.forcePayment))}
-							<div class="col-12 d-flex align-items-end flex-column gap-1 mt-3" class:disabled={!$InvoicesInterface.states.isNewInvoice}>
+							<div class="col-12 d-flex ai-e flex-column gap-1 mt-3" class:disabled={!$InvoicesInterface.states.isNewInvoice}>
 								<ToggleSwitch label="Force Payment" size="sm" on:check={() => ($InvoicesInterface.forcePayment = true)} on:uncheck={() => ($InvoicesInterface.forcePayment = false)} />
 								{#if $InvoicesInterface.forcePayment}
 									<Input

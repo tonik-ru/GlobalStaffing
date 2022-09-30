@@ -48,12 +48,12 @@
 </script>
 
 <div class="bbToggleSwitch checkbox switcher {className} {size}" class:c-p={!disabled}>
-	<label for="switch{randomN}" class="d-inline-flex flex-row gap-2 align-items-center" class:c-p={!disabled} class:disabled>
+	<label for="switch{randomN}" class="d-inline-flex flex-row gap-2 ai-c" class:c-p={!disabled} class:disabled>
 		<input type="checkbox" bind:this={ref} id="switch{randomN}" bind:checked {disabled} on:change={handleChange} />
 		<span><small /></span>
 		{#if label}
-			<span class="{tip ? 'd-flex flex-row gap-1 align-items-center' : ''} ns lh-1">
-				<span class="d-flex flex-row gap-1 align-items-center">
+			<span class="{tip ? 'd-flex flex-row gap-1 ai-c' : ''} ns lh-1">
+				<span class="d-flex flex-row gap-1 ai-c">
 					{label}
 					{#if tip}
 						<Tip title={label} text={tip} />

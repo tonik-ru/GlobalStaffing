@@ -133,20 +133,20 @@
 			<div class="hdrPh w100 p-r z1" />
 		{/if}
 		{#if $device.desktop}
-			<header class="w100 {$mobilesearch.search ? '' : 'd-flex'} align-items-center bg-blur {scrollY < 90 || !$device.desktop ? 'p-r' : 'p-f sticky'} {hamburgerActive ? 'hamActive' : ''}">
+			<header class="w100 {$mobilesearch.search ? '' : 'd-flex'} ai-c bg-blur {scrollY < 90 || !$device.desktop ? 'p-r' : 'p-f sticky'} {hamburgerActive ? 'hamActive' : ''}">
 				{#if $mobilesearch.search}
 					<Search autoFocus element={$mobilesearch.searchParent} child={$mobilesearch.searchChild} className="mx-3" />
 				{:else}
 					<Device type="desktop">
-						<div class="flex-1 align-items-center justify-content-start d-flex">
+						<div class="flex-1 ai-c jc-s d-flex">
 							<img class="bbLogo c-p" on:click={() => $goto('/')} src="{src}/assets/contenttheme/{$themeID}/logo-icon.svg" alt="logo" style="margin-left:15px;" />
 						</div>
 					</Device>
 					<div class="container">
-						<div class="d-flex justify-content-start gap-2 p-r">
+						<div class="d-flex jc-s gap-2 p-r">
 							<Hamburger className="flex-shrink-0 align-self-center" bind:hamburgerActive bind:passFunction />
 							<Device type="desktop">
-								<div class="bbMenu d-flex gap-4 p-r align-items-center">
+								<div class="bbMenu d-flex gap-4 p-r ai-c">
 									<!-- MENUS-->
 									<a href="/">Dashboard</a>
 
@@ -222,12 +222,12 @@
 								</div>
 							</Device>
 							<Device type="mobile">
-								<div class="flex-1 align-items-center justify-content-center d-flex" on:click={() => $goto('/')}>
+								<div class="flex-1 ai-c jc-c d-flex" on:click={() => $goto('/')}>
 									<img class="bbLogo" src="{src}/assets/contenttheme/{$themeID}/logo-icon.svg" alt="logo" />
 								</div>
 							</Device>
 							<Device type="desktop">
-								<div class="ms-auto d-flex flex-row gap-3 align-items-center justify-content-end">
+								<div class="ms-auto d-flex flex-row gap-3 ai-c jc-e">
 									<div>
 										<Announcements />
 									</div>
@@ -244,11 +244,11 @@
 				<div class="flex-1" />
 			</header>
 		{:else}
-			<div class="hdr_ham_title w100 d-flex align-items-center justify-content-center p-r">
-				<div class="p-a l-l hdr_ham_tb d-flex align-items-center justify-content-center">
+			<div class="hdr_ham_title w100 d-flex ai-c jc-c p-r">
+				<div class="p-a l-l hdr_ham_tb d-flex ai-c jc-c">
 					<Hamburger className="flex-shrink-0 align-self-center z5" bind:hamburgerActive bind:passFunction />
 				</div>
-				<div class="pageName t-6 fs110 d-flex align-items-center justify-content-center">{pageTitle}</div>
+				<div class="pageName t-6 fs110 d-flex ai-c jc-c">{pageTitle}</div>
 			</div>
 		{/if}
 	{/if}

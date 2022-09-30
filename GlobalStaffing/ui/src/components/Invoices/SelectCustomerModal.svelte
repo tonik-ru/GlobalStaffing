@@ -45,8 +45,8 @@
 </script>
 
 {#if open}
-	<svelte:component this={Modal} bind:open {title} width="850" kind="form" {text} on:close={() => dispatch('close')} on:submit={() => saveRecipient()}>
-		<div class="d-flex w100 i-vc mb-3">
+	<svelte:component this={Modal} bind:open {title} width={850} kind="form" {text} on:close={() => dispatch('close')} on:submit={() => saveRecipient()}>
+		<div class="d-flex w100 ai-c mb-3">
 			<label for="" class="form-label mb0 flex-1">List of Public Companies</label>
 			<!-- <Button kind="primary" icon="add-plus" text="Add New" size="md" onClick={()=> newRecipient()} /> -->
 		</div>

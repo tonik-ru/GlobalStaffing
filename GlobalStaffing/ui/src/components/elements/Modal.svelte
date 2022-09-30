@@ -404,10 +404,10 @@
 		<!-- in:fade={{ duration: 100 }} -->
 		<div
 			bind:this={modalBox}
-			class="OBoxWrapper p15 d-flex justify-content-center {className != '' ? ' ' + className : ''}"
+			class="OBoxWrapper p15 d-flex jc-c {className != '' ? ' ' + className : ''}"
 			class:widget
-			class:align-items-center={$device.desktop && centerAlign && fullSize}
-			class:align-items-start={!centerAlign || (!$device.desktop && fullSize)}
+			class:ai-c={$device.desktop && centerAlign && fullSize}
+			class:ai-s={!centerAlign || (!$device.desktop && fullSize)}
 			class:opacity0={!fullSize && !sizeSet}
 			class:hideOBContent={hideContent}
 			class:full={fullSize}
@@ -425,16 +425,16 @@
 				class="OBox d-flex {$device.desktop ? 'flex-row flex-wrap flex-dc' : 'flex-column'} {!fullSize ? 'b-r shadow_l' : ''} msn {look == 'crystal' && $device.desktop
 					? 'bg-transparent'
 					: ''} w100 {componentClass}"
-				class:align-items-center={$device.desktop && fullSize && centerAlign}
-				class:align-items-stretch={!$device.desktop && fullSize}
+				class:ai-c={$device.desktop && fullSize && centerAlign}
+				class:ai-stretch={!$device.desktop && fullSize}
 				style={fullSize && $device.desktop ? (!centerAlign ? `padding-top:8vh; max-width: ${width}px;` : `max-width:${width}px;`) : undefined}
 				bind:offsetWidth={modalWidth}
 				bind:offsetHeight={modalHeight}>
 				<!-- OB TITLE AND ICON -->
 				{#if mobileNavBar && !$device.desktop}
-					<div class="mobileNavBar bg-blur d-flex flex-row align-items-center justify-content-between gap-1 p-f z10 top-0 w100">
+					<div class="mobileNavBar bg-blur d-flex flex-row ai-c jc-between gap-1 p-f z10 top-0 w100">
 						{#if mobileBarClose || mobileBarBack}
-							<div class="m_n_b_bb d-flex align-items-center justify-content-center" on:click={handleMobileBarBackClose}>
+							<div class="m_n_b_bb d-flex ai-c jc-c" on:click={handleMobileBarBackClose}>
 								{#if mobileBarBack}
 									<SvgIcon icon="arrow-full-left" size={16} className="bba-primary" />
 								{:else if mobileBarClose}
@@ -444,7 +444,7 @@
 						{/if}
 						<div class="m_n_b_title t-6 fs110">
 							{#if mobileBarTitle}
-								<span class="lh-1 d-flex flex-column justify-content-center text-center">
+								<span class="lh-1 d-flex flex-column jc-c text-center">
 									{#if !mobileNavBarTitleSwap}
 										{mobileBarTitle}
 										{#if mobileSubBarTitle}
@@ -462,7 +462,7 @@
 							{/if}
 						</div>
 
-						<div class="m_n_b_rb d-flex align-items-center justify-content-center" />
+						<div class="m_n_b_rb d-flex ai-c jc-c" />
 					</div>
 				{/if}
 				{#if !fullSize}
@@ -472,7 +472,7 @@
 						</div>
 					{/if}
 					{#if title}
-						<div class="OBTitle df w100 {titleClass}" class:pt0={icon} class:flex-jc={widget} class:justify-content-center={fullSize}>
+						<div class="OBTitle df w100 {titleClass}" class:pt0={icon} class:flex-jc={widget} class:jc-c={fullSize}>
 							{#if widget}
 								<h4 class="mSleek_title text-center wrap">
 									{title}
@@ -517,7 +517,7 @@
 				{/if}
 				<!-- OB FOOT -->
 				<div
-					class="OBFoot df w100 jc-c i-vc b-r-b-l b-r-b-r {fullSize ? 'gap-2' : 'gap-1'} {fullSize && !$device.desktop ? 'mt-auto px-2 px-md-4 py-2 py-md-3' : ''} {footClass}"
+					class="OBFoot df w100 jc-c ai-c b-r-b-l b-r-b-r {fullSize ? 'gap-2' : 'gap-1'} {fullSize && !$device.desktop ? 'mt-auto px-2 px-md-4 py-2 py-md-3' : ''} {footClass}"
 					class:flex-dc={widget || fullSize}
 					class:bg-blur={fullSize && !$device.desktop}>
 					{#if allowFootSlot}

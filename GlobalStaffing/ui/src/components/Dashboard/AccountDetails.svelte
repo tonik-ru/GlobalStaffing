@@ -99,11 +99,11 @@
 		on:close={() => dispatch('close')}>
 		<div slot="subtitle" class="">
 			<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
-				<div class="d-flex i-vc justify-content-between gap-1 w100">
-					<div class="d-flex i-vc justify-content-center justify-content-md-start gap-4 flex-column flex-md-row w100 p-4 p-md-0">
+				<div class="d-flex ai-c jc-between gap-1 w100">
+					<div class="d-flex ai-c jc-c justify-content-md-start gap-4 flex-column flex-md-row w100 p-4 p-md-0">
 						{#if data.typeAccount != 'debitcard' && data.typeAccount != 'bankconnector' && data.typeAccount != 'apiconnector' && !data.nftStore && !data.multiCoin}
 							{#if data.isDepositAllowed}
-								<div class="d-flex flex-column align-items-center {$device.desktop ? 'bg-white p-3 b-r ss maxW_2' : 'mz8'}">
+								<div class="d-flex flex-column ai-c {$device.desktop ? 'bg-white p-3 b-r ss maxW_2' : 'mz8'}">
 									<QR value={data.address} size={$device.mobile ? '80' : '150'} title={data.name} text="Deposit {coins.join(', ')} only!" />
 									<span class="fs80 text-center w90 nowrap"
 										>Deposit <span class="t-6">
@@ -112,37 +112,37 @@
 								</div>
 							{/if}
 						{/if}
-						<div class="mw100 {$device.mobile ? 'd-flex flex-column align-items-center gap-1' : 'gap-1 justify-content-start'}">
+						<div class="mw100 {$device.mobile ? 'd-flex flex-column ai-c gap-1' : 'gap-1 jc-s'}">
 							<h5 class="mb-1">{data.displayName}</h5>
 
 							{#if !data.nftStore && !data.multiCoin}
 								{#if data.isDepositAllowed && data.typeAccount != 'debitcard' && data.typeAccount != 'bankconnector' && data.typeAccount != 'apiconnector'}
 									<WalletAddress address={data.address} className="mb-2" />
 								{/if}
-								<span class="d-flex gap-2 align-items-center">
+								<span class="d-flex gap-2 ai-c">
 									{#if data.typeAccount == 'apiconnector'}
 										<span class="fs90 text-muted">{coins.join(', ')}</span>
 									{:else if data.coins.length > 1}
-										<span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted">Asset: </span>{coins.join(', ')}</span>
+										<span class="d-flex gap-2 ai-c"><span class="fs90 text-muted">Asset: </span>{coins.join(', ')}</span>
 									{:else}
-										<span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted">Asset: </span><SvgIcon coinCode={data.coins[0].coinCodeDisplay} size={18} /></span>
+										<span class="d-flex gap-2 ai-c"><span class="fs90 text-muted">Asset: </span><SvgIcon coinCode={data.coins[0].coinCodeDisplay} size={18} /></span>
 									{/if}
 								</span>
-								<span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted jc-c">Network:</span> {networks.join(', ')}</span>
-								<span class="d-flex gap-2 align-items-center"
+								<span class="d-flex gap-2 ai-c"><span class="fs90 text-muted jc-c">Network:</span> {networks.join(', ')}</span>
+								<span class="d-flex gap-2 ai-c"
 									><span class="fs90 text-muted jc-c">Fiat Balance:</span>
 									<span class="t-6">{FormatString.Currency(data.balanceFiat)}</span></span>
 								{#if data.coins.length > 1}
-									<!-- <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted jc-c">Coin Balance:</span>  <span class="t-6">{data.coins[0].balanceCoin} {data.coins[0].coinCode}</span></span> -->
+									<!-- <span class="d-flex gap-2 ai-c"><span class="fs90 text-muted jc-c">Coin Balance:</span>  <span class="t-6">{data.coins[0].balanceCoin} {data.coins[0].coinCode}</span></span> -->
 								{:else}
-									<span class="d-flex gap-2 align-items-center">
+									<span class="d-flex gap-2 ai-c">
 										<span class="fs90 text-muted jc-c">Coin Balance:</span>
 										<span class="t-6">{data.coins[0].balanceCoin} {data.coins[0].coinCodeDisplay}</span>
 									</span>
 								{/if}
 
 								{#if $AccountsInterface.objects.machinesPendingBalance && $AccountsInterface.objects.machinesPendingBalance[data.coins[0].coinCode]}
-									<span class="d-flex gap-2 align-items-center">
+									<span class="d-flex gap-2 ai-c">
 										<span class="fs90 text-muted jc-c">Pending Balance:</span>
 										<span class="t-6">
 											{FormatString.Currency($AccountsInterface.objects.machinesPendingBalance[data.coins[0].coinCode].pendingFiat)}
@@ -154,7 +154,7 @@
 						</div>
 					</div>
 				</div>
-				<div class="d-flex justify-content-center flex-column gap-2 px-4 p-md-0 px-md-0">
+				<div class="d-flex jc-c flex-column gap-2 px-4 p-md-0 px-md-0">
 					{#if !data.nftStore && !data.multiCoin}
 						{#if data.typeAccount != 'apiconnector'}
 							<Button text="Account Activity" size="md" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={() => accountActivity(data)} />
@@ -188,7 +188,7 @@
 
 			{#if data.balanceLastError}
 				<div class="m_balanceError bg-white p-3 shadow-ticket msn b-r mt-3">
-					<div class="d-flex flex-row justify-content-between align-items-center mb-3">
+					<div class="d-flex flex-row jc-between ai-c mb-3">
 						<h6 class="m0 p0"><SvgIcon icon="warning-red" size={14} /> Balance Error</h6>
 						<Button kind="danger round" size="xs" text="Help" icon="helpdesk" onClick={() => (modalOpen = true)} />
 					</div>
@@ -209,35 +209,35 @@
 							<div class="g-h">
 								<div class="g-c w15 nowrap">Type</div>
 								<div class="g-c flex-2">Name</div>
-								<div class="g-c justify-content-center">Ownership</div>
-								<div class="g-c  justify-content-center">QTY</div>
-								<div class="g-c justify-content-center">Active Miners</div>
-								<!-- <div class="g-c text-center align-items-center justify-content-center">Payments</div> -->
+								<div class="g-c jc-c">Ownership</div>
+								<div class="g-c  jc-c">QTY</div>
+								<div class="g-c jc-c">Active Miners</div>
+								<!-- <div class="g-c text-center ai-c jc-c">Payments</div> -->
 								<div class="g-c text-center" />
 							</div>
 						</Device>
 						{#each $NFTs as nft, i}
 							<div in:fly={{ duration: 500, y: 100 }} class="g-r flex-wrap mp0 nft_machine_row mmb-4">
 								{#if !$device.mobile}
-									<div class="g-c align-items-center"><NFTType type={nft.nftType} /></div>
+									<div class="g-c ai-c"><NFTType type={nft.nftType} /></div>
 								{/if}
-								<div class="g-c flex-2 align-items-center justify-content-center fs90 mps-3 mpt-3 mor1 mfs110 mt-6">{nft.name}</div>
+								<div class="g-c flex-2 ai-c jc-c fs90 mps-3 mpt-3 mor1 mfs110 mt-6">{nft.name}</div>
 								{#if $device.mobile}
 									<div class="flex-break" />
 								{/if}
-								<div class="g-c align-items-center justify-content-center mps-3 mfs80 mpe-1">
+								<div class="g-c ai-c jc-c mps-3 mfs80 mpe-1">
 									{#if $device.mobile}
 										<span class="text-muted">Ownership: </span>
 									{/if}
 									{nft.owners[0].ownershipPercent}%
 								</div>
-								<div class="g-c align-items-center justify-content-center mfs80 mpe-1">
+								<div class="g-c ai-c jc-c mfs80 mpe-1">
 									{#if $device.mobile}
 										<span class="text-muted">QTY: </span>
 									{/if}
 									{nft.assets.length}
 								</div>
-								<div class="g-c align-items-center justify-content-center mfs80">
+								<div class="g-c ai-c jc-c mfs80">
 									{#if $device.mobile}
 										<span class="text-muted">Active Miners: </span>
 									{/if}
@@ -246,7 +246,7 @@
 								{#if $device.mobile}
 									<div class="flex-break" />
 								{/if}
-								<!-- <div class="g-c align-items-center justify-content-center mfs80">
+								<!-- <div class="g-c ai-c jc-c mfs80">
 									{#key nft.poolMinWithdrawAmount}
 										<Button
 											icon="pencil-square-o"
@@ -262,7 +262,7 @@
 								{#if $device.mobile}
 									<div class="flex-break" />
 								{/if}
-								<div class="g-c align-items-center nft_contract_btn mps-3 mpt-3 p-r z3">
+								<div class="g-c ai-c nft_contract_btn mps-3 mpt-3 p-r z3">
 									<HoverMenu
 										beforeOpen={async () => coreAccounts.getNFTContracts(nft)}
 										items={$NFTContracts[nft.id] || []}
@@ -299,7 +299,7 @@
 									{/if}
 									{#if $MachinesData.length > 0}
 										<div class="ss b-r p-3 w100 mb-2 {$device.mobile ? '' : 'bg-white'}">
-											<div class="d-flex align-items-center justify-content-between gap-3 gap-md-1  mb-3 mt-3 mt-md-0 ">
+											<div class="d-flex ai-c jc-between gap-3 gap-md-1  mb-3 mt-3 mt-md-0 ">
 												<div class="mdn">
 													<h6>Machines Stats</h6>
 												</div>
@@ -346,7 +346,7 @@
 												<div class="nft_asset bg-white ss b-r p-3">
 													<div class="row g-2">
 														<div class="col-12 col-md-8">
-															<div class="d-flex flex-row gap-2 align-items-center">
+															<div class="d-flex flex-row gap-2 ai-c">
 																<div class="p-r">
 																	{#if asset.images && asset.images.length > 0}
 																		<ImageGallery
@@ -373,8 +373,8 @@
 														</div>
 
 														{#if $MachinesData[i] && $MachinesData[i].workers && $MachinesData[i].workers.length > 0}
-															<div class="col-12 col-md-4 d-flex align-items-center">
-																<div class="d-flex flex-row gap-2 align-items-center justify-content-between justify-content-md-end w100">
+															<div class="col-12 col-md-4 d-flex ai-c">
+																<div class="d-flex flex-row gap-2 ai-c jc-between justify-content-md-end w100">
 																	<div class="d-flex flex-row gap-4">
 																		<div class="d-flex flex-column">
 																			<Label text="Current Hash Rate" className="mb-0 nowrap" />
@@ -396,7 +396,7 @@
 																		</div>
 																	</div>
 
-																	<div class="d-flex flex-column justify-content-center align-items-center" style="min-width:42px">
+																	<div class="d-flex flex-column jc-c ai-c" style="min-width:42px">
 																		{#if !$MachinesData[i].workers[assetIndex].active}
 																			--
 																		{:else if $MachinesData[i].workers[assetIndex].active == 1}
@@ -436,7 +436,7 @@
 																		{/if}
 																		<!-- <Link text="Help" kind="default" className="fs90" onClick={() => core.helpClick(asset, 'Machine is down', 'Repairs')} /> -->
 																	</div>
-																	<!-- <div class="d-flex flex-column justify-content-center align-items-center" style="min-width:42px">
+																	<!-- <div class="d-flex flex-column jc-c ai-c" style="min-width:42px">
 																			<SvgIcon icon="warning-red" data-tip="Machine is down" />
 																			<Link text="Support" className="fs70" />
 																		</div> -->
@@ -571,11 +571,11 @@
 		on:clickclose={() => {
 			$NFTs[$AccountsInterface.modals.NFTModal.nftIndex].poolMinWithdrawAmount = coreAccounts.currentMinWithdraw;
 		}}>
-		<div class="d-flex justify-content-between gap-2 mb-2">
+		<div class="d-flex jc-between gap-2 mb-2">
 			<div class="text-muted text-start">Min. Payment</div>
 			<div class="t-6 text-end">0.001 BTC</div>
 		</div>
-		<div class="d-flex justify-content-between gap-2 mb-4">
+		<div class="d-flex jc-between gap-2 mb-4">
 			<div class="text-muted text-start">Current Payment</div>
 			<div class="t-6 text-end">{coreAccounts.currentMinWithdraw} {$NFTs[$AccountsInterface.modals.NFTModal.nftIndex].coinCode}</div>
 		</div>

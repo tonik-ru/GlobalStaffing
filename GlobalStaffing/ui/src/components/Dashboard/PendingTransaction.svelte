@@ -20,7 +20,7 @@
 
 {#if data}
 	<div class="trans_p d-flex {expand ? 'inDetails b-r' : 'br-100'} bg-default px-3 py-2 flex-column {className}" use:hoverClass={{ delay: 0 }} class:active={expand}>
-		<div class="d-flex flex-row w100 align-items-center justify-content-lg-between">
+		<div class="d-flex flex-row w100 ai-c justify-content-lg-between">
 			<div class="d-flex flex-column w100">
 				<div class="lh-1 mb-1">
 					<span class="text-muted fs80 lh-1">{FormatString.Date(data.createDate)}</span>
@@ -43,7 +43,7 @@
 						: 'Error Occurred'
 					: undefined}
 				class:c-p={data.confirmStatus == 3 || data.lastError}>
-				<span class="d-flex gap-1 align-items-center">
+				<span class="d-flex gap-1 ai-c">
 					<span>
 						{data.outgoing ? '-' + FormatString.Currency(data.fromAmountFiat) : FormatString.Currency(data.toAmountFiat)}
 					</span>
@@ -64,7 +64,7 @@
 				kind={data.processStateText.toLowerCase() == 'completing' ? 'success' : data.processStateText.toLowerCase() == 'cancelling' || (data && data.lastError) ? 'danger' : 'primary'}
 				progress={transaction_progress[data.processStateText.toLowerCase()] || 25} />
 		</InView>
-		<div class="d-flex justify-content-between align-items-center transactionExtras">
+		<div class="d-flex jc-between ai-c transactionExtras">
 			<div class="mt-2">
 				<span class="fs90 text-muted db lh-1">Status: <span class="t-6">{data.processStateText}</span></span>
 				<span class="fs80 text-muted db lh-1 mt-1">ID: {data.ID}</span>

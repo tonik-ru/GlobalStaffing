@@ -73,7 +73,7 @@
 							bind:endDate={$DashboardInterface.getNFTLocationHeatmap.payLoad.toDt} />
 					</div>
 				</div>
-				<div class="d-flex align-items-end justify-content-end">
+				<div class="d-flex ai-e jc-e">
 					<Button text="Show" size="lg" className={$device.desktop ? '' : 'flex-1'} validate="bbReport" on:submit={() => core.getStats()} />
 				</div>
 			{/if}
@@ -105,11 +105,11 @@
 				</div>
 
 				<div class="col-12 col-md-3 d-flex {$device.mobile ? 'flex-row' : 'flex-column'} flex-stretch gap-3">
-					<div class="d-flex flex-column gap-1 p-3 b-r bg-white ss align-items-center justify-content-center flex-1">
+					<div class="d-flex flex-column gap-1 p-3 b-r bg-white ss ai-c jc-c flex-1">
 						<span class="text-center t-6" style="font-size:35px;">{$DashboardInterface.getNFTLocations.selectedLocation.repair}</span>
 						<span class="fs110 text-muted text-center">In Repair</span>
 					</div>
-					<div class="d-flex flex-column gap-1 p-3 b-r bg-white ss align-items-center justify-content-center flex-1">
+					<div class="d-flex flex-column gap-1 p-3 b-r bg-white ss ai-c jc-c flex-1">
 						<span class="text-center t-6" style="font-size:35px;">{$DashboardInterface.getNFTLocations.selectedLocation.hostingSpaces}</span>
 						<span class="fs110 text-muted text-center">Hosting Spaces</span>
 					</div>
@@ -184,7 +184,7 @@
 					<div class="d-flex flex-column gap-1 bg-white b-r ss p-3">
 						{#each pod.data as shelf, si}
 							<div class="d-flex flex-1">
-								<div class="d-flex me-4 text-muted-light align-items-center">
+								<div class="d-flex me-4 text-muted-light ai-c">
 									{si + 1}
 								</div>
 								{#each shelf.data as bin, bi}

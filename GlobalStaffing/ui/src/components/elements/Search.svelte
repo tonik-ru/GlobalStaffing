@@ -175,14 +175,14 @@
 
 		{#if isSearching}
 			<span class="p-a z3 top-50 translate-middle-y " style="right: 10px; cursor: pointer;" on:click={clearSearch}>
-				<span class="bg-default p5 br-100 d-flex justify-content-center align-items-center" style="width:24px; height:24px;">
+				<span class="bg-default p5 br-100 d-flex jc-c ai-c" style="width:24px; height:24px;">
 					<SvgIcon icon="/nopack/animated-fixed-loader" className="svg-16 align-vt" />
 				</span>
 			</span>
 		{:else}
 			{#if searchString != '' && isExpanded}
 				<span class="p-a z3 top-50 translate-middle-y " style="right: 10px; cursor: pointer;" on:click={clearSearch}>
-					<span class="bg-default p5 br-100 d-flex justify-content-center align-items-center" style="width:24px; height:24px;">
+					<span class="bg-default p5 br-100 d-flex jc-c ai-c" style="width:24px; height:24px;">
 						<SvgIcon icon="close" className="svg-10 p0 m0" />
 					</span>
 				</span>
@@ -190,7 +190,7 @@
 
 			{#if searchString == '' && $mobilesearch.search}
 				<span class="p-a z3 top-50 translate-middle-y " style="top:28%; right: 5px; cursor: pointer;" on:click={closeMobileSearch}>
-					<span class="bg-default p5 br-100 d-flex justify-content-center align-items-center" style="width:24px; height:24px;">
+					<span class="bg-default p5 br-100 d-flex jc-c ai-c" style="width:24px; height:24px;">
 						<SvgIcon icon="close" className="svg-13 p0 m0" />
 					</span>
 				</span>

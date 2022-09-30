@@ -100,10 +100,10 @@
 </script>
 
 {#if deviceType.desktop || deviceType.tablet}
-	<div class="bbCSw d-flex align-items-center round bg-white shadow-ticket msn br-100 ps-1 pe-4 py-1 p-r" use:subMenu>
+	<div class="bbCSw d-flex ai-c round bg-white shadow-ticket msn br-100 ps-1 pe-4 py-1 p-r" use:subMenu>
 		{#if $accountInformation}
-			<div class="w100 d-flex flex-row align-items-center gap-2">
-				<span class="bbCSw_usr_ic bg-default br-100 d-flex align-items-center justify-content-center">
+			<div class="w100 d-flex flex-row ai-c gap-2">
+				<span class="bbCSw_usr_ic bg-default br-100 d-flex ai-c jc-c">
 					<SvgIcon icon="user-full" size={12} className="text-muted" />
 				</span>
 				<span class="db w100 t-8 bbCSw_fn flex-1">
@@ -113,7 +113,7 @@
 					{/if}
 				</span>
 			</div>
-			<div class="bbCSw_ar_w flex-1 d-flex align-items-center">
+			<div class="bbCSw_ar_w flex-1 d-flex ai-c">
 				<SvgIcon className="bbCSw_ar" icon="arrow-down" size="xxxxs" />
 			</div>
 		{/if}

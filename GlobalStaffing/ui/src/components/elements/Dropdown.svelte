@@ -887,7 +887,7 @@
 		{...$$restProps}>
 		{#if selectedItem}
 			<span
-				class="d-flex gap-2 flex-row justify-content-start align-items-center {elementClass}"
+				class="d-flex gap-2 flex-row jc-s ai-c {elementClass}"
 				style={height ? 'height:' + height + 'px' : undefined}
 				on:click={({ target }) => {
 					ddClickOpen(target);
@@ -900,7 +900,7 @@
 				{/if}
 
 				{#if coins}
-					<span class="wfc nowrap d-flex align-items-center"><SvgIcon showCoinCode={false} coinCode={selectedItem[itemValueKey]} /></span>
+					<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} coinCode={selectedItem[itemValueKey]} /></span>
 				{/if}
 				{#if flags}
 					<div class="fflag fflag-{selectedItem[itemValueKey].toUpperCase()} db" />
@@ -913,7 +913,7 @@
 				{/if}
 
 				{#if accounts.length > 0 && selectedIndex != undefined && accounts[selectedIndex].coins[0] && accounts[selectedIndex].coins[0].balanceFiat != undefined}
-					<div class="bDD_i_r d-flex flex-column ms-auto align-items-end justify-content-center">
+					<div class="bDD_i_r d-flex flex-column ms-auto ai-e jc-c">
 						<span class="text-muted fs90 t-6 lh-1">
 							{FormatString.Currency(accounts[selectedIndex].coins[0].balanceFiat)}
 						</span>
@@ -927,7 +927,7 @@
 			</span>
 		{:else}
 			<span
-				class="{elementClass} d-flex flex-row align-items-center"
+				class="{elementClass} d-flex flex-row ai-c"
 				class:t-i={placeholder != ''}
 				class:text-muted={placeholder != ''}
 				style={height ? 'height:' + height + 'px' : undefined}
@@ -953,7 +953,7 @@
 					<div class="gs_cmw_i w100 h100" use:createScrollBar>
 						{#each items as item, i}
 							<span
-								class="gs_cm_item wfc minW100 d-flex {!itemAddonText && itemAddonSubText ? 'flex-column' : 'gap-2 flex-row justify-content-start align-items-center'} "
+								class="gs_cm_item wfc minW100 d-flex {!itemAddonText && itemAddonSubText ? 'flex-column' : 'gap-2 flex-row jc-s ai-c'} "
 								class:active={selectedValue == item[itemValueKey]}
 								class:dn-i={(hideSelectedFromList && selectedItem == item) || item.hidden || (sharedItemsObj && sharedItemsObj[item[itemValueKey]] != undefined)}
 								class:hover={hoverItem == item}
@@ -964,22 +964,22 @@
 									<div class="fflag fflag-{item[itemValueKey].toUpperCase()} db me-2" />
 								{/if}
 								{#if coins}
-									<span class="wfc nowrap d-flex align-items-center"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
+									<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
 								{/if}
 
 								{#if accounts.length > 0 && accounts[i]}
 									<span class="d-flex flex-column gap-1">
-										<span class="d-flex flex-row gap-2 align-items-center">
+										<span class="d-flex flex-row gap-2 ai-c">
 											{item[itemTextKey]}
 											{#if accounts[i].isBB}
-												<span class="d-flex flex-row gap-0 fs70 align-items-center">
+												<span class="d-flex flex-row gap-0 fs70 ai-c">
 													<SvgIcon icon="bolt" size={11} className="bba-primary bbCoinBolt" />BB
 												</span>
 											{/if}
 											<span class="dn-i">{item[itemValue2Key]}</span>
 										</span>
 										{#if accounts[i].coins[0] && accounts[i].coins[0].balanceFiat != undefined}
-											<div class="d-flex flex-row gap-2 align-items-center">
+											<div class="d-flex flex-row gap-2 ai-c">
 												<span class="text-muted fs90 t-6">
 													{FormatString.Currency(accounts[i].coins[0].balanceFiat)}
 												</span>

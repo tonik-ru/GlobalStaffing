@@ -73,7 +73,7 @@
 	<script async src="https://static.sumsub.com/idensic/static/sns-websdk-builder.js"></script>
 </svelte:head>
 
-<div class="registerPage_i z2 w100 d-flex flex-column align-items-center justify-content-center">
+<div class="registerPage_i z2 w100 d-flex flex-column ai-c jc-c">
 	{#if !$KYCInterface.states.kycComplete}
 		{#if $KYCInterface.objects.kycData.kycMode == 'user'}
 			<h5 class="mt-3">User Verification</h5>
@@ -96,19 +96,19 @@
 
 	{#if !$KYCInterface.states.kycComplete}
 		{#if $KYCInterface.objects.kycData && $KYCInterface.objects.kycDataNew && activeStep == 'information'}
-			<div class="_kyc d-flex flex-column p-4 mpx-2 pb-0 align-content-center align-items-start w100 bg-white b-r">
+			<div class="_kyc d-flex flex-column p-4 mpx-2 pb-0 ac-c ai-s w100 bg-white b-r">
 				<div class="w100">
 					{#if $KYCInterface.states.preStep}
 						<h4>User Information & Documents</h4>
 						<p>In order to sucessfully complete your KYC, you will need to provide the following:</p>
 						<ul class="kyc_dpc_info mb-4">
 							<li>
-								<div class="d-flex align-items-start gap-2">
+								<div class="d-flex ai-s gap-2">
 									<SvgIcon size={24} sizeH={17} icon="user-mini" />Basic user information
 								</div>
 							</li>
 							<li>
-								<div class="d-flex align-items-start gap-2">
+								<div class="d-flex ai-s gap-2">
 									<SvgIcon className="flex-shrink-0" size={24} sizeH={21} icon="passport" />
 									<div class="d-flex flex-column gap-0">
 										<span class="lh-1">Identity document</span>
@@ -117,12 +117,12 @@
 								</div>
 							</li>
 							<li>
-								<div class="d-flex align-items-start gap-2">
+								<div class="d-flex ai-s gap-2">
 									<SvgIcon size={24} icon="location" />Address information
 								</div>
 							</li>
 							<li>
-								<div class="d-flex align-items-start gap-2">
+								<div class="d-flex ai-s gap-2">
 									<SvgIcon className="flex-shrink-0" size={24} sizeH={21} icon="document" />
 									<div class="d-flex flex-column gap-0">
 										<span class="lh-1"> Proof of residence </span>
@@ -382,7 +382,7 @@
 								<div class="col-12 col-md-6">
 									<CustomValidator selected={$KYCInterface.objects.businessDocuments && $KYCInterface.objects.businessDocuments.accepted ? true : false} />
 									<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4" accept={['image/*', '.pdf']} on:drop={(e) => core.handleFilesSelect(e, 5)}>
-										<div class="p-2 d-flex gap-2 align-items-center ns ni">
+										<div class="p-2 d-flex gap-2 ai-c ns ni">
 											<SvgIcon icon="upload" className="text-default" size="sm" />
 											<span class="db text-start t-6 text-default"
 												>Drag & drop here or <span class="link">click</span>
@@ -393,7 +393,7 @@
 										<ol>
 											{#each $KYCInterface.objects.businessDocuments.accepted as item, i}
 												{#if item.Value2}
-													<li class="d-flex align-items-center justify-content-between gap-2">
+													<li class="d-flex ai-c jc-between gap-2">
 														<span class="text-muted">{item.Value2}</span>
 														{#if item.Value3 == 'True'}
 															<SvgIcon icon="check-circle-green" size="xxs" data-tip="Verified" />
@@ -402,7 +402,7 @@
 														{/if}
 													</li>
 												{:else}
-													<li class="d-flex align-items-center justify-content-between gap-2">
+													<li class="d-flex ai-c jc-between gap-2">
 														<span>{item.name}</span>
 														<Button icon="trash-o" kind="danger" size="xs" onClick={(e) => core.handleRemoveFile(e, i, 5)} />
 													</li>
@@ -421,7 +421,7 @@
 								<div class="col-12 col-md-6">
 									<CustomValidator selected={$KYCInterface.objects.EINDocument && $KYCInterface.objects.EINDocument.accepted ? true : false} />
 									<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4" accept={['image/*', '.pdf']} on:drop={(e) => core.handleFilesSelect(e, 4)}>
-										<div class="p-2 d-flex gap-2 align-items-center ns ni">
+										<div class="p-2 d-flex gap-2 ai-c ns ni">
 											<SvgIcon icon="upload" className="text-default" size="sm" />
 											<span class="db text-start t-6 text-default"
 												>Drag & drop here or <span class="link">click</span>
@@ -432,7 +432,7 @@
 										<ol>
 											{#each $KYCInterface.objects.EINDocument.accepted as item, i}
 												{#if item.Value2}
-													<li class="d-flex align-items-center justify-content-between gap-2">
+													<li class="d-flex ai-c jc-between gap-2">
 														<span class="text-muted">{item.Value2}</span>
 														{#if item.Value3 == 'True'}
 															<SvgIcon icon="check-circle-green" size="xxs" data-tip="Verified" />
@@ -441,7 +441,7 @@
 														{/if}
 													</li>
 												{:else}
-													<li class="d-flex align-items-center justify-content-between gap-2">
+													<li class="d-flex ai-c jc-between gap-2">
 														<span>{item.name}</span>
 														<Button icon="trash-o" kind="danger" size="xs" onClick={(e) => core.handleRemoveFile(e, i, 5)} />
 													</li>
@@ -475,15 +475,15 @@
 			<div id="sumSubPanel" class="w100 loadingBlock" />
 		{/if}
 	{:else}
-		<div class="kyc_complete z2 w100 d-flex flex-column align-items-center justify-content-center">
-			<div class="_kycdone d-flex flex-column p30 py-5 align-content-center align-items-center w100 bg-white b-r">
+		<div class="kyc_complete z2 w100 d-flex flex-column ai-c jc-c">
+			<div class="_kycdone d-flex flex-column p30 py-5 ac-c ai-c w100 bg-white b-r">
 				<SvgIcon icon="/nopack/animated-success" size="lg" className="mb-3" />
 				<h5>Thank you for trusting us!</h5>
 				<p class="text-center">
 					Your KYC was submitted successfully. We are waiting for your identity verification.<br />Once it is verified, you will be notified by our team.
 				</p>
 				{#if $accountInformation && ($accountInformation.customerState == 1 || $accountInformation.customerState == 3)}
-					<Button text="Continue To Dashboard" kind="primary round mb-2" size="lg" onClick={() => $goto("/")} />
+					<Button text="Continue To Dashboard" kind="primary round mb-2" size="lg" onClick={() => $goto('/')} />
 					<Button text="Close" kind="default round" size="sm" className="btn-w1" onClick={() => dispatch('logout')} />
 				{:else}
 					<Button text="Close" kind="primary round" size="lg" onClick={() => dispatch('logout')} />

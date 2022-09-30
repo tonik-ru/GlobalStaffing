@@ -189,7 +189,7 @@
 
 <div class="container">
 	{#if mounted}
-		<div class="d-flex justify-content-end mb-3 gap-2">
+		<div class="d-flex jc-e mb-3 gap-2">
 			{#if checkedRowsCount > 0}
 				<Button text="Download" size="lg" className="btn-glow btn-w2" onClick={() => (exportAssetsModal = true)} />
 			{/if}
@@ -268,9 +268,9 @@
 			<div class="d-flex gap-3 mt-4 mb-3 flex-column" in:fly={{ y: -50, duration: 150, opacity: 0 }}>
 				{#if $MinersInterface.search.userTags[0].Tags.length}
 					<div>
-						<div class="d-flex flex-row justify-content-between align-items-center mb-2">
+						<div class="d-flex flex-row jc-between ai-c mb-2">
 							<Label text="User Tags" className="m0 p0" />
-							<div class="d-flex flex-row gap-2 align-items-center">
+							<div class="d-flex flex-row gap-2 ai-c">
 								<span class="fs80 t-6 text-muted">Tags Operator</span>
 								<Dropdown
 									size="xs"
@@ -466,7 +466,7 @@
 							{/each}
 						</div>
 						<div class="g-c align-vm fs90 text-center nowrap">
-							<div class="d-flex align-items-center">
+							<div class="d-flex ai-c">
 								{#each item.tags.filter((i) => i.dueDate && !i.dueDate.startsWith('000')) as tag, i}
 									{#if i == 0}
 										<div class="d-flex flex-row flex-wrap">
@@ -503,7 +503,7 @@
 							</div>
 						{/if}
 						<div class="g-c align-vm text-center">
-							<div class="d-flex gap-1 flex-row align-items-center justify-content-center">
+							<div class="d-flex gap-1 flex-row ai-c jc-c">
 								{#if item.activeStatus == 0}
 									--
 								{:else if item.activeStatus == 1}
@@ -518,7 +518,7 @@
 							</div>
 						</div>
 						<div class="g-c align-vm text-center">
-							<div class="d-flex flex-row align-items-center justify-content-center">
+							<div class="d-flex flex-row ai-c jc-c">
 								{#if item.tasksCount != undefined && item.tasksCount > 0}
 									<SvgIcon icon="screwdriver" size={14} data-tip="Asana Task Assigned" />
 								{/if}
@@ -747,7 +747,7 @@
 		<br />
 		<div class="d-flex flex-column gap-1 ns" id="tags">
 			{#each $MinersInterface.search.userTags[0].Tags as tag}
-				<div data-id={tag.id} class="d-flex flex-row gap-1 align-items-center">
+				<div data-id={tag.id} class="d-flex flex-row gap-1 ai-c">
 					<span class="c-p p-2">
 						<SvgIcon icon="bars" size={18} />
 					</span>

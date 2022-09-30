@@ -152,7 +152,7 @@
 
 	{#if !PaymentsInterface.ui.editRecipientBank}
 		{#if PaymentsInterface.ui.newRecipientAccounting && PaymentsInterface.ui.allowAccounting}
-			<div class="d-flex flex-row justify-content-between align-items-center gap-1 mt-4">
+			<div class="d-flex flex-row jc-between ai-c gap-1 mt-4">
 				<span class="db fs100 t-6">Accounting Information</span>
 				<Button text="Remove Accounting Information" kind="danger round" size="xs" icon="trash-o" onClick={() => (PaymentsInterface.ui.newRecipientAccounting = false)} />
 			</div>

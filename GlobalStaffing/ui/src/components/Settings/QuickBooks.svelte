@@ -114,7 +114,7 @@
 					<p>Accounting Company ID:</p>
 
 					{#if $SettingsInterface.data.customer}
-						<div class="d-flex gap-2 align-items-stretch ddAccountingCompany">
+						<div class="d-flex gap-2 ai-stretch ddAccountingCompany">
 							<Input
 								className="flex-1 "
 								nativeAutocomplete={false}
@@ -139,7 +139,7 @@
 								className="btn-w1"
 								on:submit={() => coreSettings.qbGetToken()} />
 						</div>
-						<div class="d-flex justify-content-between gap-2 mt-5 mb-5 ddAccountingCompany">
+						<div class="d-flex jc-between gap-2 mt-5 mb-5 ddAccountingCompany">
 							{#if $SettingsInterface.data.initialCustomerData.accountingCompanyPrivate != ''}
 								<Button kind="default" text="New Income Category" onClick={() => (addCategoryModal = true)} className={$device.mobile ? 'p5' : ''} />
 							{/if}

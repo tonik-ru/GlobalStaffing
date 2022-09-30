@@ -199,7 +199,7 @@
 </script>
 
 <button
-	class="btn btn-{kind}{size != '' ? ' btn-' + size : ''}{className != '' ? ' ' + className : ''}{text == '' ? ' iconOnly' : ''} {textAlign != 'center' ? 'justify-content-between' : ''}"
+	class="btn btn-{kind}{size != '' ? ' btn-' + size : ''}{className != '' ? ' ' + className : ''}{text == '' ? ' iconOnly' : ''} {textAlign != 'center' ? 'jc-between' : ''}"
 	class:disabled
 	on:click|preventDefault={!validate ? onClick : handleValidateOnClick}
 	on:click|preventDefault={postFunction}
@@ -216,7 +216,7 @@
 			className="{iconSize != 'sm' ? '' : 'button-' + size}{text == '' ? ' iconOnly' : ''} {iconClass}" />
 	{/if}
 	{#if icon == '' || ((icon != '' || coinCode != '') && iconOnly == undefined)}
-		<span class="d-flex flex-column {textAlign == 'center' ? 'justify-content-center align-items-center' : 'justify-content-start align-items-start'} lh-1">
+		<span class="d-flex flex-column {textAlign == 'center' ? 'jc-c ai-c' : 'jc-s ai-s'} lh-1">
 			{text}
 			{#if sub}
 				<span class="fs80 lh-1">{sub}</span>

@@ -92,7 +92,7 @@
 		<div class="row g-3 g-lg-4 g-xl-5">
 			<div class="col col-12">
 				<div class="d-flex flex-column gap-4">
-					<div class="d-flex flex-row justify-content-between align-items-center w100">
+					<div class="d-flex flex-row jc-between ai-c w100">
 						<div class="d-flex">
 							{#if !emptyResults}
 								<Dropdown
@@ -122,9 +122,9 @@
 					<div class="accounts_w">
 						{#if filterAccounts == 1 || filterAccounts == 2}
 							{#if $AccountsInterface.objects.wallets.length > 0}
-								<div class="mb-1 d-flex justify-content-between align-items-center wallets_title" class:mb-4={$AccountsInterface.states.showWallets == false}>
-									<span class="d-flex flex-row c-p align-items-center gap-2 ns" on:click={() => core.toggleList('wallets')}>
-										<span class="bg-default p-1 br-100 lh-1 d-flex align-items-center justify-content-center" style="width:26px; height:26px;">
+								<div class="mb-1 d-flex jc-between ai-c wallets_title" class:mb-4={$AccountsInterface.states.showWallets == false}>
+									<span class="d-flex flex-row c-p ai-c gap-2 ns" on:click={() => core.toggleList('wallets')}>
+										<span class="bg-default p-1 br-100 lh-1 d-flex ai-c jc-c" style="width:26px; height:26px;">
 											<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsInterface.states.showWallets ? 'r45' : ''}" />
 										</span>
 										<span class="t-6 fs120 lh-1">Wallets</span>
@@ -138,15 +138,15 @@
 												<div class="g-c w10 nowrap">Pinned</div>
 												<div class="g-c flex-2">Name</div>
 												<div class="g-c">Coin</div>
-												<div class="g-c justify-content-center">Transfers</div>
-												<div class="g-c justify-content-end">Balance</div>
+												<div class="g-c jc-c">Transfers</div>
+												<div class="g-c jc-e">Balance</div>
 												<div class="g-c action" />
 											</div>
 										</Device>
 										{#each $AccountsInterface.objects.wallets as wallet, i}
 											<div class="account_wrp">
 												<div class="accounts_w">
-													<div class="g-r flex-wrap account_i align-items-center ss c-p" class:mb-0={wallet.multiCoin} on:click={(el) => accountClick(el, i, 'wallet')}>
+													<div class="g-r flex-wrap account_i ai-c ss c-p" class:mb-0={wallet.multiCoin} on:click={(el) => accountClick(el, i, 'wallet')}>
 														<div class="g-c w10 nowrap">
 															<Button
 																className="pinButton"
@@ -183,25 +183,25 @@
 																	-
 																{/if}
 															{:else}
-																<div class="d-flex align-items-center">
+																<div class="d-flex ai-c">
 																	<ColorCircle text={'Multi Coin'} size={26} />
 																	<span class="ms-1 nowrap lh-1 fs90 mfs80">MultiCoin</span>
 																</div>
 															{/if}
 														</div>
-														<div class="g-c mor3 flex-1 justify-content-center">
+														<div class="g-c mor3 flex-1 jc-c">
 															<SvgIcon className={wallet.isTransferAllowed ? 'text-success' : 'text-warning'} icon={wallet.isTransferAllowed ? 'check' : 'cross'} />
 														</div>
-														<div class="g-c mor3 flex-1 justify-content-end">
+														<div class="g-c mor3 flex-1 jc-e">
 															<span class="t-6">
 																{FormatString.Currency(wallet.balanceFiat)}
 															</span>
 															<!-- <SvgIcon className={wallet.checkBalance ? 'text-success' : 'text-warning'} icon={wallet.checkBalance ? 'check' : 'cross'} /> -->
 														</div>
 														<div class="g-c action">
-															<div class="d-flex gap-1 justify-content-end ">
+															<div class="d-flex gap-1 jc-e ">
 																{#if wallet.multiCoin}
-																	<div class="d-flex align-items-center justify-content-center" style="width:40px;margin-left: 5px;">
+																	<div class="d-flex ai-c jc-c" style="width:40px;margin-left: 5px;">
 																		<SvgIcon icon={wallet.showSubAccounts ? 'arrow-up' : 'arrow-down'} size={16} />
 																	</div>
 																{/if}
@@ -214,7 +214,7 @@
 													<!-- SUB ACCOUNTS MULTI WALLETS -->
 													{#if wallet.subAccounts && wallet.subAccounts.length > 0}
 														<div
-															class="mw_wrp d-flex flex-column gap-2 algn-self-center justify-content-between AlignCenter text-start align-items-center p-r {wallet.showSubAccounts
+															class="mw_wrp d-flex flex-column gap-2 algn-self-center jc-between AlignCenter text-start ai-c p-r {wallet.showSubAccounts
 																? 'w100'
 																: 'w98'}"
 															class:active={wallet.showSubAccounts}>
@@ -224,19 +224,19 @@
 																		{#if sub.coins && sub.coins.length}
 																			<!-- transition:fly|local={{ duration: 160 + (i > 5 ? 250 : i * 50), y: -25 }} -->
 																			<div class="mw_i dt bg-white ss br-100 p-1 ps-2 pe-3 w100 c-p" on:click={(el) => console.log(el, sub)}>
-																				<div class="d-flex justify-content-around align-items-center gap-3">
-																					<div class="d-flex flex-row align-items-center gap-2 w25">
+																				<div class="d-flex jc-around ai-c gap-3">
+																					<div class="d-flex flex-row ai-c gap-2 w25">
 																						<span on:click={() => console.log(sub)}>
 																							<SvgIcon coinCode={sub.coins[0].coinCode} showCoinCode={false} size={26} />
 																						</span>
-																						<div class="d-flex flex-column align-items-start">
+																						<div class="d-flex flex-column ai-s">
 																							<span class="lh-1 t-6">{sub.displayNameDashboard}</span>
 																						</div>
 																					</div>
 																					<div class="flex-1">
 																						<span class="lh-1" style="margin-bottom: 2px;">{sub.address}</span>
 																					</div>
-																					<div class="d-flex flex-row align-items-center justify-content-center">
+																					<div class="d-flex flex-row ai-c jc-c">
 																						<span class="t-6 lh-1" style="margin-bottom: 2px;">{FormatString.Currency(sub.coins[0].balanceFiat)}</span>
 																						<!-- <span class="lh-1">{sub.coins[0].balanceCoin} {sub.coins[0].coinCodeDisplay}</span> -->
 																						<Context
@@ -253,7 +253,7 @@
 															{/if}
 
 															<span
-																class="mw_exp w100 db text-center fs75 t-6 text-muted-light ns c-p d-flex justify-content-center align-content-center gap-2"
+																class="mw_exp w100 db text-center fs75 t-6 text-muted-light ns c-p d-flex jc-c ac-c gap-2"
 																on:click={() => (!wallet.showSubAccounts ? (wallet.showSubAccounts = true) : (wallet.showSubAccounts = false))}>
 																<span>{!wallet.showSubAccounts ? 'Expand Wallets' : 'Collapse Wallets'}</span>
 															</span>
@@ -268,9 +268,9 @@
 						{/if}
 						{#if filterAccounts == 1 || filterAccounts == 3}
 							{#if $AccountsInterface.objects.apps.length > 0}
-								<div class="mb-1 d-flex justify-content-between apps_title" class:mb-4={!$AccountsInterface.states.showApps}>
-									<span class="d-flex flex-row c-p align-items-center gap-2" on:click={() => core.toggleList('apps')}>
-										<span class="bg-default p-1 br-100 lh-1 d-flex align-items-center justify-content-center" style="width:26px; height:26px;">
+								<div class="mb-1 d-flex jc-between apps_title" class:mb-4={!$AccountsInterface.states.showApps}>
+									<span class="d-flex flex-row c-p ai-c gap-2" on:click={() => core.toggleList('apps')}>
+										<span class="bg-default p-1 br-100 lh-1 d-flex ai-c jc-c" style="width:26px; height:26px;">
 											<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsInterface.states.showApps ? 'r45' : ''}" />
 										</span>
 										<span class="t-6 fs120 lh-1">API Connectors</span>
@@ -289,7 +289,7 @@
 										</Device>
 										{#each $AccountsInterface.objects.apps as app}
 											<div class="account_wrp">
-												<div class="g-r flex-wrap align-items-center ss c-p account_i">
+												<div class="g-r flex-wrap ai-c ss c-p account_i">
 													<div class="g-c w10 nowrap">
 														<Button
 															icon={app.favorite ? 'pin-unset' : 'pin-set'}
@@ -313,7 +313,7 @@
 														{/if}
 													</div>
 													<div class="g-c action">
-														<div class="d-flex gap-1 justify-content-end">
+														<div class="d-flex gap-1 jc-e">
 															<Context items={coreDashboard.generateAccountContextItems(app, true)} />
 														</div>
 													</div>
@@ -326,9 +326,9 @@
 						{/if}
 						{#if filterAccounts == 1 || filterAccounts == 4}
 							{#if $AccountsInterface.objects.banks.length > 0}
-								<div class="mb-1 d-flex justify-content-between banks_title" class:mb-4={!$AccountsInterface.states.showBanks}>
-									<span class="d-flex flex-row c-p align-items-center gap-2" on:click={() => core.toggleList('banks')}>
-										<span class="bg-default p-1 br-100 lh-1 d-flex align-items-center justify-content-center" style="width:26px; height:26px;">
+								<div class="mb-1 d-flex jc-between banks_title" class:mb-4={!$AccountsInterface.states.showBanks}>
+									<span class="d-flex flex-row c-p ai-c gap-2" on:click={() => core.toggleList('banks')}>
+										<span class="bg-default p-1 br-100 lh-1 d-flex ai-c jc-c" style="width:26px; height:26px;">
 											<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsInterface.states.showBanks ? 'r45' : ''}" />
 										</span>
 										<span class="t-6 fs120 lh-1">Bank Connectors</span>
@@ -346,7 +346,7 @@
 										</Device>
 										{#each $AccountsInterface.objects.banks as bank}
 											<div class="account_wrp">
-												<div class="g-r flex-wrap align-items-center ss">
+												<div class="g-r flex-wrap ai-c ss">
 													<div class="g-c mor3 flex-1 banks_item">
 														<div class="acc_n d-flex flex-column ps-3">
 															<span class="t-6 fs100 mfs90 lh-sm acc_name">
@@ -364,7 +364,7 @@
 														{/if}
 													</div>
 													<div class="g-c action">
-														<div class="d-flex gap-1 justify-content-end">
+														<div class="d-flex gap-1 jc-e">
 															<Context items={coreDashboard.generateAccountContextItems(bank, true)} />
 														</div>
 													</div>
@@ -377,9 +377,9 @@
 						{/if}
 						{#if filterAccounts == 1 || filterAccounts == 5}
 							{#if $AccountsInterface.objects.cards.length > 0}
-								<div class="mb-1 d-flex justify-content-between cards_title" class:mb-4={!$AccountsInterface.states.showCards}>
-									<span class="d-flex flex-row c-p align-items-center gap-2" on:click={() => core.toggleList('cards')}>
-										<span class="bg-default p-1 br-100 lh-1 d-flex align-items-center justify-content-center" style="width:26px; height:26px;">
+								<div class="mb-1 d-flex jc-between cards_title" class:mb-4={!$AccountsInterface.states.showCards}>
+									<span class="d-flex flex-row c-p ai-c gap-2" on:click={() => core.toggleList('cards')}>
+										<span class="bg-default p-1 br-100 lh-1 d-flex ai-c jc-c" style="width:26px; height:26px;">
 											<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsInterface.states.showCards ? 'r45' : ''}" />
 										</span>
 										<span class="t-6 fs120 lh-1">Debit Cards</span>
@@ -398,7 +398,7 @@
 										</Device>
 										{#each $AccountsInterface.objects.cards as bank, i}
 											<div class="account_wrp">
-												<div class="g-r flex-wrap align-items-center ss c-p account_i" on:click={(el) => accountClick(el, i, 'card')}>
+												<div class="g-r flex-wrap ai-c ss c-p account_i" on:click={(el) => accountClick(el, i, 'card')}>
 													<div class="g-c w10 nowrap">
 														<Button
 															icon={bank.favorite ? 'pin-unset' : 'pin-set'}
@@ -419,7 +419,7 @@
 														{bank.app[0].bankID}
 													</div>
 													<div class="g-c action">
-														<div class="d-flex gap-1 justify-content-end">
+														<div class="d-flex gap-1 jc-e">
 															<Context items={coreDashboard.generateAccountContextItems(bank, true)} />
 														</div>
 													</div>

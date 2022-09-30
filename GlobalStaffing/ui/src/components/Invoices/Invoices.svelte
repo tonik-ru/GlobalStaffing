@@ -85,8 +85,8 @@
 							<Link kind="default" className="db fl cb" onClick={() => invoices.showPaymentMehods(invoice['id'])}><InvoiceStatus status={invoice['invoiceStatus']} /></Link>
 						</div>
 						<div class="g-c action">
-							<div class="d-flex gap-1 justify-content-end">
-								<div class="d-flex gap-1 {$device.mobile ? '' : 'opacity0'} align-items-center">
+							<div class="d-flex gap-1 jc-e">
+								<div class="d-flex gap-1 {$device.mobile ? '' : 'opacity0'} ai-c">
 									<Button
 										size="sm"
 										text={invoice['invoiceStatus'] == 2 || invoice['invoiceStatus'] == 4 ? 'Pay' : 'View'}
@@ -129,9 +129,9 @@
 							<Link kind="default" className="db fl cb" onClick={() => invoices.showPaymentMehods(invoice['id'])}><InvoiceStatus status={invoice['invoiceStatus']} /></Link>
 						</div>
 						<div class="g-c action">
-							<div class="d-flex gap-1 justify-content-end">
+							<div class="d-flex gap-1 jc-e">
 								<Device type="desktop">
-									<div class="d-flex gap-1 opacity0 align-items-center">
+									<div class="d-flex gap-1 opacity0 ai-c">
 										<Button icon="eye" size="sm" kind="default" data-tip="View Invoice" onClick={() => viewInvoice(invoice['publicURL'])} />
 										<Button icon="clipboard" size="sm" kind="default" data-tip="Copy Invoice Link" clipboard={String(invoiceURL(invoice['publicURL']))} />
 										{#if invoice['invoiceStatus'] != 1 && invoice['invoiceStatus'] != 6}
@@ -173,7 +173,7 @@
 					<span class="db">{$InvoicesInterface.objects.paymentMethods['recipient'].email}</span>
 				</div>
 				<div class="col-12 col-lg-6 text-end">
-					<span class="fs100 t-6 d-flex justify-content-end mb-1">
+					<span class="fs100 t-6 d-flex jc-e mb-1">
 						<InvoiceStatus className="fs90 db" status={$InvoicesInterface.objects.paymentMethods['invoiceStatus']} />
 					</span>
 					<span class="fs90 db">Invoice Total: {FormatString.Currency($InvoicesInterface.objects.paymentMethods['totalValue'])}</span>

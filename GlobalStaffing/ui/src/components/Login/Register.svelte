@@ -5,8 +5,8 @@
 	import { RegisterInterface, Register } from './services';
 	import { Regex } from '../../services/utilities/regex';
 
-	let regKey = "EtkjEzD3nTOL8q";
-	export let state:any = {}
+	let regKey = 'EtkjEzD3nTOL8q';
+	export let state: any = {};
 
 	/*
 	Public Enum eRegisterStep As Integer
@@ -41,16 +41,14 @@
 	let modalProps = {};
 	let modalComponent;
 	let isMounted = false;
-	onMount(async ()=> {
+	onMount(async () => {
 		// core.inviteKey = query && query.indexOf('invite=') > -1 ? query.split('invite=')[1] : '';
 		// core.registerKey = query && query.indexOf('register=') > -1 ? query.split('register=')[1] : '';
 		core.inviteKey = state && state.params && state.params.invite ? state.params.invite : '';
-		core.registerKey = regKey
+		core.registerKey = regKey;
 		await core.registerWizardStep(1); //OPEN TERMS FIRST STEP
 		isMounted = true;
-
 	});
-
 
 	$: activeStep = $RegisterInterface.states.activeStep;
 	$: trackDispatch = $RegisterInterface.objects.modal ? $RegisterInterface.objects.modal.dispatch : undefined;
@@ -90,8 +88,8 @@
 <!-- ##################### -->
 
 {#if isMounted}
-{#if $RegisterInterface.states.terms}
-		<div class="_terms d-flex flex-column align-content-center align-items-center w100 bg-white b-r">
+	{#if $RegisterInterface.states.terms}
+		<div class="_terms d-flex flex-column ac-c ai-c w100 bg-white b-r">
 			<h5 class="db text-center mb-4">{_.GetLabel('Terms of Use')}</h5>
 			<div class="w100 mb-4">
 				<Checkbox required className="mb-4" align="start">
@@ -135,13 +133,20 @@
 				bind:activeStep />
 		{/if}
 
-		<div id="registerFields" class="_register d-flex flex-column align-content-center align-items-center w100">
+		<div id="registerFields" class="_register d-flex flex-column ac-c ai-c w100">
 			<div id="reg_1" class="w100 flex-column  {$RegisterInterface.states.activeStep == 'user' ? 'd-flex' : 'd-none'}">
 				{#if $RegisterInterface.states.registerForm}
 					<Input className="w100 mb-3" size="lg" type="email" label={_.GetLabel('Email Address')} required bind:value={core.email} />
 					<Input className="w100 mb-3" size="lg" label={_.GetLabel('First Name')} required bind:value={core.fName} />
 					<Input className="w100 mb-3" size="lg" label={_.GetLabel('Last Name')} required bind:value={core.lName} />
-					<Phone className="w100 mb-3" size="lg" label={_.GetLabel('Mobile Phone')} required bind:phoneNumber={core.phoneN} bind:phoneCode={core.phoneC} bind:phoneCountry={core.countryCode} />
+					<Phone
+						className="w100 mb-3"
+						size="lg"
+						label={_.GetLabel('Mobile Phone')}
+						required
+						bind:phoneNumber={core.phoneN}
+						bind:phoneCode={core.phoneC}
+						bind:phoneCountry={core.countryCode} />
 					<Input className="w100 mb-3" size="lg" label={_.GetLabel('Username')} rejectPattern={Regex.Email()} required bind:value={core.userName} />
 					<Input className="w100 mb-3" size="lg" type="password" label={_.GetLabel('Password')} required bind:value={core.pass} />
 					<Input className="w100 mb-3" size="lg" type="password-confirm" label={_.GetLabel('pConfirmPass')} required bind:value={core.passConfirm} />

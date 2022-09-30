@@ -128,10 +128,8 @@
 			{#if !removedImages.includes(image.name)}
 				<a href={image.src} class="p-r db">
 					{#if allowRemove && (!disallowFirstImageRemoval || (disallowFirstImageRemoval && imgArray.length - removedImages.length > 1))}
-						<span
-							class="p-a bg-white br-100 d-flex align-items-center justify-content-center"
-							style="width:22px; height:22px; bottom:0; right:0; z-index:5;"
-							on:click|preventDefault={(e) => handleDelete(image.name, e)}><SvgIcon icon="trash-o" className="text-danger" size={15} /></span>
+						<span class="p-a bg-white br-100 d-flex ai-c jc-c" style="width:22px; height:22px; bottom:0; right:0; z-index:5;" on:click|preventDefault={(e) => handleDelete(image.name, e)}
+							><SvgIcon icon="trash-o" className="text-danger" size={15} /></span>
 					{/if}
 					<img src={image.thumb ? image.thumb : image.src} alt={image.alt ? image.alt : 'Gallery Image'} />
 				</a>

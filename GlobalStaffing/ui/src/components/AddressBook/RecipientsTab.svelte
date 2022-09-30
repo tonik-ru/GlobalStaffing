@@ -98,9 +98,9 @@
 								{recipient.accountingCategory}
 							</div>
 							<div class="g-c action">
-								<div class="d-flex gap-1 justify-content-end">
+								<div class="d-flex gap-1 jc-e">
 									<Device type="desktop">
-										<div class="d-flex gap-1 opacity0 align-items-center">
+										<div class="d-flex gap-1 opacity0 ai-c">
 											<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit" onClick={() => addRecipients(recipient.id)} />
 											<Button icon="clipboard" size="sm" kind="default" data-tip="Clone" onClick={() => clone(recipient.id)} />
 										</div>
@@ -140,27 +140,28 @@
 		actionText={'Remove'}
 		actionKind="danger"
 		contentClass="text-center pb0"
-		titleClass="justify-content-center"
+		titleClass="jc-c"
 		text={passData.name}
 		on:submit={() => core.removeRecipient(passData.id)}
 		on:close={() => handleClose()} />
 {/if}
+
 <style>
-	@media (min-width: 1401px){
-		:global(.short){
+	@media (min-width: 1401px) {
+		:global(.short) {
 			max-width: 215px;
 		}
 	}
-	@media (min-width: 1201px) and (max-width: 1400px){
-		:global(.short){
+	@media (min-width: 1201px) and (max-width: 1400px) {
+		:global(.short) {
 			max-width: 150px;
 		}
 	}
-	@media (min-width: 992px) and (max-width: 1200px){
-		:global(.isTable .g-r .g-c) {			
+	@media (min-width: 992px) and (max-width: 1200px) {
+		:global(.isTable .g-r .g-c) {
 			word-break: break-all;
 		}
-		:global(.short){
+		:global(.short) {
 			max-width: 151px;
 		}
 	}

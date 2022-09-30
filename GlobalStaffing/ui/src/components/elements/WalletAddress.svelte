@@ -54,13 +54,13 @@
 		class:active={copied}
 		on:click|preventDefault|stopPropagation={handleCopy}
 		style="{minW ? `min-width:${minW}px;` : ''} {minH ? `min-height:${minH}px; max-height:${minH}px;` : ''}">
-		<div class="d-flex flex-row justify-content-center align-items-center msn">
-			<div class="fs90 d-flex flex-row align-items-center gap-2">
+		<div class="d-flex flex-row jc-c ai-c msn">
+			<div class="fs90 d-flex flex-row ai-c gap-2">
 				{walletAddress}
 				<SvgIcon icon={!copied ? 'clipboard' : 'check-black'} size={14} />
 				<!-- {#if !copied}
 			{:else}
-				<span class="fs80 t-6 d-flex flex-row gap-2 align-items-center justify-content-center"><SvgIcon icon="clipboard" size={10} /> Address Copied</span>
+				<span class="fs80 t-6 d-flex flex-row gap-2 ai-c jc-c"><SvgIcon icon="clipboard" size={10} /> Address Copied</span>
 			{/if} -->
 			</div>
 			<!-- {#if !showFull} 

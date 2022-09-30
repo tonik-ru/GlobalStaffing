@@ -486,7 +486,7 @@
 			cloneHdr.className += ' hdr_stick overflow-x-h';
 
 			document.body.appendChild(cloneHdr);
-			cloneHdr.className += ' d-flex align-items-center';
+			cloneHdr.className += ' d-flex ai-c';
 			cloneHdr.style.width = ref.offsetWidth + 'px';
 			cloneHdr.style.height = refGridHeader.offsetHeight + 'px';
 
@@ -664,7 +664,7 @@
 
 				{#if searchString != ''}
 					<span class="p-a z3 top-50 translate-middle-y " style="right: 15px; cursor: pointer;" on:click={clearSearch}>
-						<span class="bg-default p5 br-100 d-flex justify-content-center align-items-center" style="width:24px; height:24px;">
+						<span class="bg-default p5 br-100 d-flex jc-c ai-c" style="width:24px; height:24px;">
 							<SvgIcon icon="close" className="svg-10 p0 m0" />
 						</span>
 					</span>

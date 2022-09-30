@@ -25,9 +25,9 @@
 	};
 </script>
 
-<div class="{isLoading ? 'bg-lightgrey' : ''} d-flex align-items-center justify-content-center {className}">
+<div class="{isLoading ? 'bg-lightgrey' : ''} d-flex ai-c jc-c {className}">
 	{#if isLoading}
-		<div class="d-flex w-100 justify-content-center align-self-center p-a">
+		<div class="d-flex w-100 jc-c align-self-center p-a">
 			<SvgIcon icon="/nopack/animated-fixed-loader" size="md" />
 		</div>
 	{/if}

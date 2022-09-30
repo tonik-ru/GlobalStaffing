@@ -16,12 +16,12 @@
 	export let isClock = false;
 	export let reverse = false;
 	export let pause = false;
-	export let pulse:boolean|number = false;
-	export let timeBasedClass = {timeleft:3, class:""}
+	export let pulse: boolean | number = false;
+	export let timeBasedClass = { timeleft: 3, class: '' };
 	// supported classes: "danger"
 
-	let timeBasedClassExtract = ""
-	let pulseClass = pulse === true ? "pulse" : ""
+	let timeBasedClassExtract = '';
+	let pulseClass = pulse === true ? 'pulse' : '';
 
 	if (isClock) {
 		countdown = 60 / devideFactor;
@@ -30,43 +30,43 @@
 	let now = Date.now();
 	let end = now + countdown * 1000;
 
-	let count,h,m,s
+	let count, h, m, s;
 	$: {
 		count = Math.round((end - now) / 1000);
 		let t = new Date().getSeconds();
 		if (isClock) {
 			count = countdown - t;
 			if (count < 0) {
-				count = count + countdown
+				count = count + countdown;
 			}
 			h = Math.floor(count / 3600);
 			m = Math.floor((count - h * 3600) / 60);
 			s = count - h * 3600 - m * 60;
 			if (restartOnReachEnd && s < 1) {
 				s = countdown;
-				offset.set(1, {duration:0})
-				rotation.set(360, {duration:0})
+				offset.set(1, { duration: 0 });
+				rotation.set(360, { duration: 0 });
 			}
 		} else {
 			h = Math.floor(count / 3600);
 			m = Math.floor((count - h * 3600) / 60);
 			s = count - h * 3600 - m * 60;
 		}
-		
+
 		offset.set(Math.max(count - 1, 0) / countdown + (reverse ? 1 : 0));
-		rotation.set((Math.max(count - 1 , 0) / countdown + (reverse ? 1 : 0)) * 360);
+		rotation.set((Math.max(count - 1, 0) / countdown + (reverse ? 1 : 0)) * 360);
 
 		if (timeBasedClass && timeBasedClass.class && count <= timeBasedClass.timeleft) {
-			timeBasedClassExtract = timeBasedClass.class
+			timeBasedClassExtract = timeBasedClass.class;
 		} else {
-			timeBasedClassExtract = ""
+			timeBasedClassExtract = '';
 		}
 
-		if (typeof pulse == "number") {
+		if (typeof pulse == 'number') {
 			if (count <= pulse) {
-				pulseClass = "pulse"
+				pulseClass = 'pulse';
 			} else {
-				pulseClass = ""
+				pulseClass = '';
 			}
 		}
 	}
@@ -75,9 +75,9 @@
 
 	let reset = false;
 	function updateTimer() {
-		now = Date.now()
+		now = Date.now();
 	}
-	
+
 	let interval = setInterval(updateTimer, 1000);
 	$: if (pause) {
 		clearInterval(interval);
@@ -86,14 +86,13 @@
 		setInterval(updateTimer, 1000);
 	}
 
-
 	$: if (count === 0 && !pause) {
 		clearInterval(interval);
 		dispatch('done');
 		if (restartOnReachEnd) {
-			timeBasedClassExtract = "";
-			if (typeof pulse == "number") {
-				pulseClass = "";
+			timeBasedClassExtract = '';
+			if (typeof pulse == 'number') {
+				pulseClass = '';
 			}
 			handleReset();
 		}
@@ -104,15 +103,14 @@
 	let offset = tweened(1, { duration });
 	let rotation = tweened(360, { duration });
 
-
-	  function handleReset() {
-		reset= true;
-		offset.set(1, {duration:0})
-		rotation.set(360, {duration:0})
+	function handleReset() {
+		reset = true;
+		offset.set(1, { duration: 0 });
+		rotation.set(360, { duration: 0 });
 		now = Date.now();
 		end = now + countdown * 1000;
 		interval = setInterval(updateTimer, 1000);
-	  }
+	}
 
 	function padValue(value, length = 2, char = '0') {
 		const { length: currentLength } = value.toString();
@@ -125,14 +123,27 @@
 	});
 </script>
 
-<main class="{className} {timeBasedClassExtract} {tiny ? "tiny": ""} {reverse ? "reverse" : ""} {pulseClass} {circle ? 'circle' : ''}">
+<main class="{className} {timeBasedClassExtract} {tiny ? 'tiny' : ''} {reverse ? 'reverse' : ''} {pulseClass} {circle ? 'circle' : ''}">
 	{#if circle}
-		<svg in:fly={{ y: -5 }} viewBox={tiny ? "-4 -4 8 8" : "-50 -50 100 100" } preserveAspectRatio="xMaxYMax meet" width={circle ? tiny ? 1 : 250 : 300} height={circle ? tiny ? 1 : 250 : 80} class={componentClass} {...$$restProps}>
+		<svg
+			in:fly={{ y: -5 }}
+			viewBox={tiny ? '-4 -4 8 8' : '-50 -50 100 100'}
+			preserveAspectRatio="xMaxYMax meet"
+			width={circle ? (tiny ? 1 : 250) : 300}
+			height={circle ? (tiny ? 1 : 250) : 80}
+			class={componentClass}
+			{...$$restProps}>
 			<title>Remaining: {count}</title>
 			{#if circle}
-				<g fill="none" stroke="currentColor" stroke-width="{tiny ? 1.2 : 2}">
-					<circle class="cd_emptycircle" stroke="currentColor" r={tiny ? "3" : "46"} />
-					<path class="cd_fillcircle" stroke="hsl(208, 100%, 50%)" d={tiny ? "M 0 -3 a 3 3 0 0 0 0 6 3 3 0 0 0 0 -6" : "M 0 -46 a 46 46 0 0 0 0 92 46 46 0 0 0 0 -92" } pathLength="1" stroke-dasharray="1" stroke-dashoffset={$offset} />
+				<g fill="none" stroke="currentColor" stroke-width={tiny ? 1.2 : 2}>
+					<circle class="cd_emptycircle" stroke="currentColor" r={tiny ? '3' : '46'} />
+					<path
+						class="cd_fillcircle"
+						stroke="hsl(208, 100%, 50%)"
+						d={tiny ? 'M 0 -3 a 3 3 0 0 0 0 6 3 3 0 0 0 0 -6' : 'M 0 -46 a 46 46 0 0 0 0 92 46 46 0 0 0 0 -92'}
+						pathLength="1"
+						stroke-dasharray="1"
+						stroke-dashoffset={$offset} />
 				</g>
 				{#if !tiny}
 					<g fill="hsl(208, 100%, 50%)" stroke="none">
@@ -160,7 +171,7 @@
 	{/if}
 
 	{#if !circle}
-		<div class="countDownTimer d-flex gap-0 align-items-end h4">
+		<div class="countDownTimer d-flex gap-0 ai-e h4">
 			{#if count > 0}
 				{#each Object.entries({ h, m, s }) as [key, value], i}
 					{#if countdown > 60 ** (2 - i)}
@@ -215,19 +226,33 @@
 </main>
 
 <style>
-	main.circle {padding: 0rem 1rem;}
-	main svg { transform-origin: center;}
-	main.tiny svg {transform:scale(1.06)}
-	main.tiny.reverse:not(.danger) circle.cd_emptycircle {color:var(--bg-default) !important}
-	main.danger circle.cd_emptycircle {color:#ff666635 !important}
-	main.danger path.cd_fillcircle {stroke:#c11d1de0 !important}
+	main.circle {
+		padding: 0rem 1rem;
+	}
+	main svg {
+		transform-origin: center;
+	}
+	main.tiny svg {
+		transform: scale(1.06);
+	}
+	main.tiny.reverse:not(.danger) circle.cd_emptycircle {
+		color: var(--bg-default) !important;
+	}
+	main.danger circle.cd_emptycircle {
+		color: #ff666635 !important;
+	}
+	main.danger path.cd_fillcircle {
+		stroke: #c11d1de0 !important;
+	}
 
-	main.pulse svg {animation-name: pulse;
-            animation-duration: 1s;
-            animation-timing-function:cubic-bezier(0.64,-0.08, 0.13, 1.45);
-            animation-direction:reverse;
-            animation-iteration-count: infinite;
-            animation-play-state: running;}
+	main.pulse svg {
+		animation-name: pulse;
+		animation-duration: 1s;
+		animation-timing-function: cubic-bezier(0.64, -0.08, 0.13, 1.45);
+		animation-direction: reverse;
+		animation-iteration-count: infinite;
+		animation-play-state: running;
+	}
 
 	main > svg {
 		width: 100%;
@@ -252,16 +277,16 @@
 	}
 
 	@keyframes pulse {
-            0% {
-                transform: scale(1.05);
-            }
-  
-            50% {
-                transform: scale(1.2);
-            }
+		0% {
+			transform: scale(1.05);
+		}
 
-			100% {
-                transform: scale(1.05);
-            }
-        }
+		50% {
+			transform: scale(1.2);
+		}
+
+		100% {
+			transform: scale(1.05);
+		}
+	}
 </style>

@@ -217,7 +217,7 @@
 									}
 								}, 10);
 
-								div.className = 'container__footer d-flex justify-content-between';
+								div.className = 'container__footer d-flex jc-between';
 								btnToday.innerText = 'Today';
 								btnToday.type = 'button';
 								btnToday.className = 'button-today';
@@ -809,11 +809,7 @@
 		{/if}
 
 		{#if autoComplete.length}
-			<span
-				class:disabled
-				class="bbInput_ac_reset d-flex align-items-center justify-content-center h100-b p-a c-p h-default b-r"
-				style="right:1px; top:1px; width:60px"
-				on:click|preventDefault|stopPropagation={resetToACItems}>
+			<span class:disabled class="bbInput_ac_reset d-flex ai-c jc-c h100-b p-a c-p h-default b-r" style="right:1px; top:1px; width:60px" on:click|preventDefault|stopPropagation={resetToACItems}>
 				<SvgIcon icon={acOpen ? 'arrow-up' : 'arrow-down'} size={16} />
 			</span>
 		{/if}
@@ -874,7 +870,7 @@
 							<Label text={acItemsLabel} className="gs_cm_ac_lbl fs80 m0" />
 						{/if}
 						{#each acResults as acItem}
-							<span class="gs_cm_item c-p wfc minW100 d-flex gap-2 flex-row justify-content-start align-items-center" on:click={() => handleAutoCompleteSelect(acItem)} use:hoverClass>
+							<span class="gs_cm_item c-p wfc minW100 d-flex gap-2 flex-row jc-s ai-c" on:click={() => handleAutoCompleteSelect(acItem)} use:hoverClass>
 								{#if acConstructor}
 									{acItem[acTextKey]}
 									{#if acItem[acValue2Key]}

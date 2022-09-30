@@ -21,7 +21,7 @@
 		<div class="d-flex flex-column gap-2 p-4">
 			<!-- SENDING -->
 			<span class="lh-1 fs90 t-6">Sending</span>
-			<div class="d-flex flex-row gap-2 align-items-center">
+			<div class="d-flex flex-row gap-2 ai-c">
 				<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom?.coinCode} />
 				<span class="d-flex flex-column lh-1">
 					<span class="fs110 lh-sm wb-all">{$PaymentsInterface.objects.transactionSettings.fromAccount?.displayName}</span>
@@ -45,7 +45,7 @@
 		<div class="d-flex flex-column gap-2 p-4">
 			<!-- RECEIVING -->
 			<span class="lh-1 fs90 t-6">Receiving</span>
-			<div class="d-flex flex-row gap-2 align-items-center">
+			<div class="d-flex flex-row gap-2 ai-c">
 				{#if $PaymentsInterface.ui.wizardType == 0}
 					<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo?.coinCode} />
 					<span class="d-flex flex-column lh-1">
@@ -66,7 +66,7 @@
 					</div>
 				{:else if $PaymentsInterface.ui.wizardType == 1}
 					{#if isBankWithdraw}
-						<div class="acc_i_c br-100 d-flex align-items-center justify-content-center flex-shrink-0 text-white" style="width:35px; height:35px;">
+						<div class="acc_i_c br-100 d-flex ai-c jc-c flex-shrink-0 text-white" style="width:35px; height:35px;">
 							<SvgIcon icon="bank" size={16} />
 						</div>
 					{:else}

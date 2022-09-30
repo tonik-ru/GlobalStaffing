@@ -25,7 +25,7 @@
 
 <label class="form-label ns {className}" for={labelFor}>
 	<div>
-		<div class="d-flex flex-row gap-1 align-content-center">
+		<div class="d-flex flex-row gap-1 ac-c">
 			{#if !includesAsterisk}
 				{text}
 			{:else}

@@ -8,10 +8,10 @@
 <Device type={type === 'all' ? ($device.mobile ? 'mobile' : $device.tablet ? 'tablet' : 'desktop') : type}>
 	<div class="container-fluid pageTitleBar msn bg-white d-flex w100 mb-5 pt-1">
 		<div class="container">
-			<div class="pageTB_c d-flex justify-content-start i-vc w100 mt-4 gap-x-4 {$$slots.tabs ? 'mb-2' : 'mb-4'}">
+			<div class="pageTB_c d-flex jc-s ai-c w100 mt-4 gap-x-4 {$$slots.tabs ? 'mb-2' : 'mb-4'}">
 				<h2 class="m0 p0 t-6">{title}</h2>
 				<slot name="afterTitle" />
-				<div class="justify-content-end ms-auto">
+				<div class="jc-e ms-auto">
 					<!-- <Button icon="plus" size="lg" text="Add New" className="btn-glow btn-w2"/> -->
 					<div id="pt_btnSlot">
 						<slot name="button" />

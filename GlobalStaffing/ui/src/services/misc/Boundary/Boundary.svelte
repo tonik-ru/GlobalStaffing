@@ -63,7 +63,7 @@
 		{#if !silent}
 			<div class="error bg-white ss p-3 b-r d-flex w100 flex-column gap-2 text-center">
 				<b>{!isProduction ? $error.message : 'Problem loading data'}</b>
-				<div class="d-flex flex-row gap-1 align-items-center justify-content-center align-self-center AlignCenter">
+				<div class="d-flex flex-row gap-1 ai-c jc-c align-self-center AlignCenter">
 					{#if allowRetry}
 						<Button kind="default round" className="btn-w2 AlignCenter" size="sm" text="Retry" icon="ccw" onClick={handleRetry} />
 					{/if}

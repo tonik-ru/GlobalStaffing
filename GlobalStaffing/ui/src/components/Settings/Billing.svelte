@@ -79,7 +79,7 @@
 
 				{#if !permissions || (permissions && permissions['Transfer Funds'])}
 					<div class="mt-0 b-r shadow-normal msn p-4 mb-4 bg-lightgrey w100">
-						<div class="form-row align-items-center justify-content-center">
+						<div class="form-row ai-c jc-c">
 							<div class="col-auto">
 								<Label text="Auto Replenish" />
 							</div>
@@ -239,7 +239,7 @@
 
 				<span class="db mb-2 t-6">Available Replenish Packages:</span>
 
-				<div class="d-flex justify-content-center gap-2">
+				<div class="d-flex jc-c gap-2">
 					<Ticket title="$100" className="mb-3" value="100" selectable group="a1" on:select={() => selectAmount(100)} on:unselect={() => (amount = null)} />
 					<Ticket title="$500" className="mb-3" value="500" selectable group="a1" on:select={() => selectAmount(500)} on:unselect={() => (amount = null)}>
 						<!-- <span>+$10 free</span> -->
@@ -251,7 +251,7 @@
 				<p>Above amount will be deducted from your account right away. It will appear in your Gas Account within few min</p>
 				<p>Gas Account is used to pay for future transactions and doesn't expire</p>
 				{#if amount}
-					<span class="d-flex justify-content-between">
+					<span class="d-flex jc-between">
 						<p>Current balance: <span class="fw-bold">{FormatString.Currency($escrow)}</span></p>
 						<p>After replenishment: <span class="fw-bold">{FormatString.Currency($escrow + amount)}</span></p>
 					</span>

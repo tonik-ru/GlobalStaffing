@@ -6,7 +6,7 @@
 	import { SvgIcon, Button, ModalHandler, Context, Input } from '../../services/elements';
 	import _ from '../../services/utilities/languages';
 	import AccountDetails from './AccountDetails.svelte';
-	import {goto} from '@roxi/routify'
+	import { goto } from '@roxi/routify';
 
 	export let data = undefined;
 	export let core = undefined;
@@ -32,7 +32,7 @@
 		on:mouseleave={() => {
 			hovered = false;
 		}}-->
-		<div class="d-flex flex-row w100 align-items-center justify-content-lg-between gap-1">
+		<div class="d-flex flex-row w100 ai-c justify-content-lg-between gap-1">
 			<div class="d-flex flex-column w100">
 				<div class="lh-1 mb-1">
 					<span class="text-muted fs80 lh-1">{FormatString.Date(data.createDate)}</span>
@@ -64,7 +64,7 @@
 						: 'Error Occurred'
 					: undefined}
 				class:c-p={data.confirmStatus == 3 || data.lastError}>
-				<span class="d-flex gap-1 align-items-center nowrap">
+				<span class="d-flex gap-1 ai-c nowrap">
 					<span class="nowrap">
 						{data.outgoing ? '-' + FormatString.Currency(data.fromAmountFiat) : FormatString.Currency(data.toAmountFiat)}
 					</span>
@@ -90,15 +90,15 @@
 							? { text: 'Receipt (detailed)', onClick: () => core.getReceipt(data.externalPrivateInvoiceID, false) }
 							: null,
 					]}>
-					<span class="gs_cm_title d-flex align-items-center w100">
+					<span class="gs_cm_title d-flex ai-c w100">
 						ID: {data.ID}
 					</span>
 				</Context>
 			{/if}
 		</div>
 		{#if !expand}
-			<div class="transactionExtras d-flex justify-content-between align-items-center">
-				<div class="d-flex align-items-center">
+			<div class="transactionExtras d-flex jc-between ai-c">
+				<div class="d-flex ai-c">
 					<span class="fs80 text-muted lh-1">
 						ID: {data.ID}
 						{#if data.notes}
@@ -150,7 +150,7 @@
 
 {#if receiptModal}
 	<ModalHandler title="Select Receipt Type" widget hidePrimaryButton bind:open={receiptModal}>
-		<div class="d-flex flex-row gap-2 align-items-center justify-content-center">
+		<div class="d-flex flex-row gap-2 ai-c jc-c">
 			<Button
 				text="Simple"
 				kind="primary round"

@@ -58,7 +58,7 @@
 	</div>
 {/if}
 <div class="col-12">
-	<span class="d-flex flex-row gap-1 justify-content-between align-items-center">
+	<span class="d-flex flex-row gap-1 jc-between ai-c">
 		<Label text="Wallet Address{!NewProfile._dynamicWallet ? ' *' : ''}" />
 		{#if !PaymentsInterface.ui.ignoreRecipient}
 			<ToggleSwitch

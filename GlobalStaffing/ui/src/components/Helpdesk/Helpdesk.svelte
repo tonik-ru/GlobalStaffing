@@ -111,7 +111,7 @@
 						<ActivityLoader />
 					{:else if $HelpdeskInterface.objects.tickets && $HelpdeskInterface.objects.tickets.length > 0}
 						<div class="tickets d-flex flex-column gap-4">
-							<div class="d-flex flex-row justify-content-between align-items-center w100">
+							<div class="d-flex flex-row jc-between ai-c w100">
 								<h5 class="mb-3">My Tickets</h5>
 								<div class="d-flex">
 									<!-- <Dropdown
@@ -132,15 +132,12 @@
 							</div>
 							{#each $HelpdeskInterface.objects.tickets as ticket, i}
 								{#if filterTickets == 1 || (filterTickets == 2 && !ticket.isClosed) || (filterTickets == 3 && ticket.isClosed)}
-									<div
-										class="ticket d-flex bg-white b-r ss h-shadow-ticket msn p-4 flex-row align-items-center c-p w100 gap-3"
-										data-ticket={ticket.id}
-										on:click={() => core.viewTicket(i)}>
+									<div class="ticket d-flex bg-white b-r ss h-shadow-ticket msn p-4 flex-row ai-c c-p w100 gap-3" data-ticket={ticket.id} on:click={() => core.viewTicket(i)}>
 										<div class="d-flex flex-column flex-1">
 											<div class="summary">
 												<span>{getSummary(ticket.summary)}</span>
 											</div>
-											<div class="d-flex w100 flex-row align-items-center fs90 gap-3 mt-2">
+											<div class="d-flex w100 flex-row ai-c fs90 gap-3 mt-2">
 												<span class="category text-muted">
 													{#if ticket.platform == 3}
 														{$HelpdeskInterface.objects.boards[1].tasks.length
@@ -172,7 +169,7 @@
 				{/if}
 				{#if $HelpdeskInterface.states.viewTicket && isModal}
 					<div id="viewTicket2">
-						<div class="d-flex flex-row justify-content-center nav-tabs pb-3 align-items-center w100 mb-4">
+						<div class="d-flex flex-row jc-c nav-tabs pb-3 ai-c w100 mb-4">
 							<div class="d-flex flex-column gap-1">
 								<!-- <h5 class="mb-1">Ticket ID: {viewTicket.id}</h5> -->
 								<div class="d-flex flex-row gap-2">
@@ -201,13 +198,13 @@
 						</div>
 
 						<div class="d-flex flex-column gap-4">
-							<div class="ticket d-flex bg-white b-r ss p-4 flex-column align-items-start w100 gap-2">
-								<div class="d-flex flex-row justify-content-between align-items-center w100 mb-3">
-									<div class="d-flex flex-row gap-2 align-items-center">
+							<div class="ticket d-flex bg-white b-r ss p-4 flex-column ai-s w100 gap-2">
+								<div class="d-flex flex-row jc-between ai-c w100 mb-3">
+									<div class="d-flex flex-row gap-2 ai-c">
 										<ColorCircle text={$accountInformation.customerName} size={40} />
 										<span class="t-6 fs110">{$accountInformation.customerName}</span>
 									</div>
-									<div class="text-muted d-flex flex-column justify-content-end align-items-end">
+									<div class="text-muted d-flex flex-column jc-e ai-e">
 										<span class="fs70">Post date</span>
 										{#if $HelpdeskInterface.objects.ticket.createDate !== ''}
 											{FormatString.Date($HelpdeskInterface.objects.ticket.createDate)}
@@ -218,11 +215,11 @@
 									{@html $HelpdeskInterface.objects.ticket.summary}
 								</div>
 								{#if $HelpdeskInterface.objects.ticket.attachments.length > 0}
-									<div class="d-flex pt-4 flex-row justify-content-between align-items-center w100 mb-3">
+									<div class="d-flex pt-4 flex-row jc-between ai-c w100 mb-3">
 										<ol class="pl0 mb-0 f001">
 											{#each $HelpdeskInterface.objects.ticket.attachments as itemAttach}
 												{#if Math.abs(new Date($HelpdeskInterface.objects.ticket.createDate).getTime() - new Date(itemAttach['createDate']).getTime()) < 1500}
-													<li class="d-flex align-items-center justify-content-between gap-2 mb-1">
+													<li class="d-flex ai-c jc-between gap-2 mb-1">
 														<span class="text-muted">
 															<SvgIcon icon="paperclip-1" size={18} className="mr-1" />
 															{itemAttach['name']}
@@ -237,26 +234,26 @@
 
 							{#each $HelpdeskInterface.objects.ticket.notes as note}
 								{#if note.subject != 'Customer Information' && note.note !== ''}
-									<div class="ticket d-flex bg-white b-r ss p-4 flex-column align-items-start w100 gap-2">
-										<div class="d-flex flex-row justify-content-between align-items-center w100 mb-3">
-											<div class="d-flex flex-row gap-2 align-items-center">
+									<div class="ticket d-flex bg-white b-r ss p-4 flex-column ai-s w100 gap-2">
+										<div class="d-flex flex-row jc-between ai-c w100 mb-3">
+											<div class="d-flex flex-row gap-2 ai-c">
 												{#if note.createBy || note.subject}
 													<ColorCircle text={note.createBy ? customerName(note.createBy) : note.subject ? customerName(note.subject) : 'User'} size={40} />
 												{/if}
 												<span class="t-6 fs110">{note.createBy ? customerName(note.createBy) : note.subject ? customerName(note.subject) : 'User'}</span>
 											</div>
-											<div class="text-muted d-flex flex-column justify-content-end align-items-end">
+											<div class="text-muted d-flex flex-column jc-e ai-e">
 												<span class="fs70">Post date</span>
 												{FormatString.Date(note.createDate)}
 											</div>
 										</div>
 										{@html note.note}
 										{#if $HelpdeskInterface.objects.ticket.attachments.length > 0}
-											<div class="d-flex pt-0 flex-row justify-content-between align-items-center w100 mb-0">
+											<div class="d-flex pt-0 flex-row jc-between ai-c w100 mb-0">
 												<ol class="pl0 mb-0 f001">
 													{#each $HelpdeskInterface.objects.ticket.attachments as itemAttach}
 														{#if Math.abs(new Date(note.createDate).getTime() - new Date(itemAttach['createDate']).getTime()) < 1500}
-															<li class="d-flex align-items-center justify-content-between gap-2 mb-1">
+															<li class="d-flex ai-c jc-between gap-2 mb-1">
 																<span class="text-muted">
 																	<SvgIcon icon="paperclip-1" size={18} className="mr-1" />
 																	{itemAttach['name']}
@@ -284,7 +281,7 @@
 														containerClasses="b-r-i bg-lightgrey c-p p-1 mb-2 w100"
 														accept={['image/png', 'image/jpeg']}
 														on:drop={(e) => core.handleFilesSelect(e)}>
-														<div class="p-2 d-flex gap-2 align-items-center ns ni">
+														<div class="p-2 d-flex gap-2 ai-c ns ni">
 															<SvgIcon icon="upload" className="text-default" size="sm" />
 															<span class="db text-start t-6 text-default"
 																>Drag & drop here or <span class="link">click</span> to upload (JPG/PNG)
@@ -296,7 +293,7 @@
 													<ol class="f001">
 														{#each $HelpdeskInterface.objects.ticketAttachment.accepted as item, i}
 															{#if item.Value2}
-																<li class="d-flex align-items-center justify-content-between gap-2 mb-1">
+																<li class="d-flex ai-c jc-between gap-2 mb-1">
 																	<span class="text-muted">{item.Value2}</span>
 																	{#if item.Value3 == 'True'}
 																		<SvgIcon icon="check-circle-green" size="xxs" data-tip="Verified" />
@@ -305,7 +302,7 @@
 																	{/if}
 																</li>
 															{:else}
-																<li class="d-flex align-items-center justify-content-between gap-2 mb-1">
+																<li class="d-flex ai-c jc-between gap-2 mb-1">
 																	<span>{item.name}</span>
 																	<Button icon="trash-o" kind="danger" size="xs" onClick={(e) => core.handleRemoveFile(e, i)} />
 																</li>
@@ -314,7 +311,7 @@
 													</ol>
 												{/if}
 												<span class="flex-break" />
-												<div class="d-flex align-items-center justify-content-center w100">
+												<div class="d-flex ai-c jc-c w100">
 													<Button
 														size="lg"
 														kind="primary round"
@@ -347,14 +344,14 @@
 						<div slot="subtitle" class="w100 mt-4">
 							{#if !$HelpdeskInterface.objects.ticket.isClosed}
 								<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
-									<div class="d-flex i-vc justify-content-between gap-1 w100">
-										<div class="d-flex i-vc justify-content-center justify-content-md-start gap-4 flex-column flex-md-row w100 p-4 p-md-0">
+									<div class="d-flex ai-c jc-between gap-1 w100">
+										<div class="d-flex ai-c jc-c justify-content-md-start gap-4 flex-column flex-md-row w100 p-4 p-md-0">
 											<div class="mw100 gap-1">
 												<h5 class="mb-1">{'Ticket ID: ' + ($HelpdeskInterface.objects.ticket.id > 0 ? $HelpdeskInterface.objects.ticket.id : '')}</h5>
 											</div>
 										</div>
 									</div>
-									<div class="d-flex justify-content-center flex-column gap-2 px-4 p-md-0 px-md-0">
+									<div class="d-flex jc-c flex-column gap-2 px-4 p-md-0 px-md-0">
 										<Button
 											text="Mark Resolved"
 											size="md"
@@ -367,7 +364,7 @@
 						</div>
 						{#if $HelpdeskInterface.states.viewTicketUpdated}
 							<div id="viewTicket">
-								<div class="d-flex flex-row justify-content-center nav-tabs pb-3 align-items-center w100 mb-4">
+								<div class="d-flex flex-row jc-c nav-tabs pb-3 ai-c w100 mb-4">
 									<div class="d-flex flex-column gap-1">
 										<!-- <h5 class="mb-1">Ticket ID: {viewTicket.id}</h5> -->
 										<div class="d-flex flex-row gap-2">
@@ -396,13 +393,13 @@
 								</div>
 
 								<div class="d-flex flex-column gap-4">
-									<div class="ticket d-flex bg-white b-r ss p-4 flex-column align-items-start w100 gap-2">
-										<div class="d-flex flex-row justify-content-between align-items-center w100 mb-3">
-											<div class="d-flex flex-row gap-2 align-items-center">
+									<div class="ticket d-flex bg-white b-r ss p-4 flex-column ai-s w100 gap-2">
+										<div class="d-flex flex-row jc-between ai-c w100 mb-3">
+											<div class="d-flex flex-row gap-2 ai-c">
 												<ColorCircle text={$accountInformation.customerName} size={40} />
 												<span class="t-6 fs110">{$accountInformation.customerName}</span>
 											</div>
-											<div class="text-muted d-flex flex-column justify-content-end align-items-end">
+											<div class="text-muted d-flex flex-column jc-e ai-e">
 												<span class="fs70">Post date</span>
 												{#if $HelpdeskInterface.objects.ticket.createDate !== ''}
 													{FormatString.Date($HelpdeskInterface.objects.ticket.createDate)}
@@ -413,11 +410,11 @@
 											{@html $HelpdeskInterface.objects.ticket.summary}
 										</div>
 										{#if $HelpdeskInterface.objects.ticket.attachments.length > 0}
-											<div class="d-flex pt-0 flex-row justify-content-between align-items-center w100 mb-0">
+											<div class="d-flex pt-0 flex-row jc-between ai-c w100 mb-0">
 												<ol class="pl0 mb-0 f001">
 													{#each $HelpdeskInterface.objects.ticket.attachments as itemAttach}
 														{#if Math.abs(new Date($HelpdeskInterface.objects.ticket.createDate).getTime() - new Date(itemAttach['createDate']).getTime()) < 1500}
-															<li class="d-flex align-items-center justify-content-between gap-2 mb-1">
+															<li class="d-flex ai-c jc-between gap-2 mb-1">
 																<span class="text-muted">
 																	<SvgIcon icon="paperclip-1" size={18} className="mr-1" />
 																	{itemAttach['name']}
@@ -432,26 +429,26 @@
 
 									{#each $HelpdeskInterface.objects.ticket.notes as note}
 										{#if note.subject != 'Customer Information' && note.note !== ''}
-											<div class="ticket d-flex bg-white b-r ss p-4 flex-column align-items-start w100 gap-2">
-												<div class="d-flex flex-row justify-content-between align-items-center w100 mb-3">
-													<div class="d-flex flex-row gap-2 align-items-center">
+											<div class="ticket d-flex bg-white b-r ss p-4 flex-column ai-s w100 gap-2">
+												<div class="d-flex flex-row jc-between ai-c w100 mb-3">
+													<div class="d-flex flex-row gap-2 ai-c">
 														{#if note.createBy || note.subject}
 															<ColorCircle text={note.createBy ? customerName(note.createBy) : note.subject ? customerName(note.subject) : 'User'} size={40} />
 														{/if}
 														<span class="t-6 fs110">{note.createBy ? customerName(note.createBy) : note.subject ? customerName(note.subject) : 'User'}</span>
 													</div>
-													<div class="text-muted d-flex flex-column justify-content-end align-items-end">
+													<div class="text-muted d-flex flex-column jc-e ai-e">
 														<span class="fs70">Post date</span>
 														{FormatString.Date(note.createDate)}
 													</div>
 												</div>
 												{@html note.note}
 												{#if $HelpdeskInterface.objects.ticket.attachments.length > 0}
-													<div class="d-flex pt-0 flex-row justify-content-between align-items-center w100 mb-0">
+													<div class="d-flex pt-0 flex-row jc-between ai-c w100 mb-0">
 														<ol class="pl0 mb-0 f001">
 															{#each $HelpdeskInterface.objects.ticket.attachments as itemAttach}
 																{#if Math.abs(new Date(note.createDate).getTime() - new Date(itemAttach['createDate']).getTime()) < 1500}
-																	<li class="d-flex align-items-center justify-content-between gap-2 mb-1">
+																	<li class="d-flex ai-c jc-between gap-2 mb-1">
 																		<span class="text-muted">
 																			<SvgIcon icon="paperclip-1" size={18} className="mr-1" />
 																			{itemAttach['name']}
@@ -478,7 +475,7 @@
 															containerClasses="b-r-i bg-lightgrey c-p p-1 mb-2 w100"
 															accept={['image/png', 'image/jpeg']}
 															on:drop={(e) => core.handleFilesSelect(e)}>
-															<div class="p-2 d-flex gap-2 align-items-center ns ni">
+															<div class="p-2 d-flex gap-2 ai-c ns ni">
 																<SvgIcon icon="upload" className="text-default" size="sm" />
 																<span class="db text-start t-6 text-default"
 																	>Drag & drop here or <span class="link">click</span> to upload (JPG/PNG)
@@ -490,7 +487,7 @@
 														<ol class="f001">
 															{#each $HelpdeskInterface.objects.ticketAttachment.accepted as item, i}
 																{#if item.Value2}
-																	<li class="d-flex align-items-center justify-content-between gap-2 mb-1">
+																	<li class="d-flex ai-c jc-between gap-2 mb-1">
 																		<span class="text-muted">{item.Value2}</span>
 																		{#if item.Value3 == 'True'}
 																			<SvgIcon icon="check-circle-green" size="xxs" data-tip="Verified" />
@@ -499,7 +496,7 @@
 																		{/if}
 																	</li>
 																{:else}
-																	<li class="d-flex align-items-center justify-content-between gap-2 mb-1">
+																	<li class="d-flex ai-c jc-between gap-2 mb-1">
 																		<span>{item.name}</span>
 																		<Button icon="trash-o" kind="danger" size="xs" onClick={(e) => core.handleRemoveFile(e, i)} />
 																	</li>
@@ -508,7 +505,7 @@
 														</ol>
 													{/if}
 													<span class="flex-break" />
-													<div class="d-flex align-items-center justify-content-center w100">
+													<div class="d-flex ai-c jc-c w100">
 														<Button
 															size="lg"
 															kind="primary round"
@@ -562,7 +559,7 @@
 						<TextArea bind:value={$HelpdeskInterface.ticket.summary} label="Describe your problem in detail" required className={'mb-3'} />
 						{#if $HelpdeskInterface.objects.ticketAttachment == undefined || ($HelpdeskInterface.objects.ticketAttachment !== undefined && $HelpdeskInterface.objects.ticketAttachment.accepted.length < maxFileCount)}
 							<Dropzone multiple={false} containerClasses="b-r-i bg-lightgrey c-p p-3 mb-3" accept={['image/png', 'image/jpeg']} on:drop={(e) => core.handleFilesSelect(e)}>
-								<div class="p-2 d-flex gap-2 align-items-center ns ni">
+								<div class="p-2 d-flex gap-2 ai-c ns ni">
 									<SvgIcon icon="upload" className="text-default" size="sm" />
 									<span class="db text-start t-6 text-default"
 										>Drag & drop here or <span class="link">click</span> to upload (JPG/PNG)
@@ -574,7 +571,7 @@
 							<ol class="f001">
 								{#each $HelpdeskInterface.objects.ticketAttachment.accepted as item, i}
 									{#if item.Value2}
-										<li class="d-flex align-items-center justify-content-between gap-2 mb-1">
+										<li class="d-flex ai-c jc-between gap-2 mb-1">
 											<span class="text-muted">{item.Value2}</span>
 											{#if item.Value3 == 'True'}
 												<SvgIcon icon="check-circle-green" size="xxs" data-tip="Verified" />
@@ -583,7 +580,7 @@
 											{/if}
 										</li>
 									{:else}
-										<li class="d-flex align-items-center justify-content-between gap-2 mb-1">
+										<li class="d-flex ai-c jc-between gap-2 mb-1">
 											<span>{item.name}</span>
 											<Button icon="trash-o" kind="danger" size="xs" onClick={(e) => core.handleRemoveFile(e, i)} />
 										</li>
@@ -607,7 +604,7 @@
 
 					<!-- <TextArea bind:value={$HelpdeskInterface.ticket.summary} label="Comment" placeholder="Describe your problem in detail" required className={'mb-3'} />
 				<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-3 mb-3" accept={['image/png', 'image/jpeg']} on:drop={(e) => core.handleFilesSelect(e)}>
-					<div class="p-2 d-flex gap-2 align-items-center ns ni">
+					<div class="p-2 d-flex gap-2 ai-c ns ni">
 						<SvgIcon icon="upload" className="text-default" size="sm" />
 						<span class="db text-start t-6 text-default">Drag & drop here or <span class="link">click</span> to upload (JPG/PNG)</span>
 					</div>
@@ -616,7 +613,7 @@
 						<ol>
 							{#each $HelpdeskInterface.objects.ticketAttachment.accepted as item, i}
 								{#if item.Value2}
-									<li class="d-flex align-items-center justify-content-between gap-2 mb-1">
+									<li class="d-flex ai-c jc-between gap-2 mb-1">
 										<span class="text-muted">{item.Value2}</span>
 										{#if item.Value3 == 'True'}
 											<SvgIcon icon="check-circle-green" size="xxs" data-tip="Verified" />
@@ -625,7 +622,7 @@
 										{/if}
 									</li>
 								{:else}
-									<li class="d-flex align-items-center justify-content-between gap-2 mb-1">
+									<li class="d-flex ai-c jc-between gap-2 mb-1">
 										<span>{item.name}</span>
 										<Button icon="trash-o" kind="danger" size="xs" onClick={(e) => core.handleRemoveFile(e, i)} />
 									</li>
