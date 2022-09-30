@@ -6,7 +6,7 @@ import { loadScript } from '../../services/utilities/general';
 import { getAccounts } from '../Dashboard/services';
 import { LOCATION_API } from '../../services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
-import { exchangeTypes, accountType } from '../../services/misc/types';
+import { exchangeTypes, accountType, walletType } from '../../services/misc/types';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -172,9 +172,9 @@ export class Accounts {
 
 		// WALLET
 		if (passObj.type == accountType.IncomeWallet) {
-			if (_AccountsInterface.ui.createType == 1) {
+			if (_AccountsInterface.ui.createType == walletType.DEFAULT_WALLET) {
 				passObj.bankID = '< NEW >';
-			} else if (_AccountsInterface.ui.createType == 2) {
+			} else if (_AccountsInterface.ui.createType == walletType.IMPORT_WALLET) {
 				let getWallet = await fetch.POSTJSON('getWallet', { key: passObj.secretKey });
 				if (getWallet.ok) {
 					let gwRes = await getWallet.json();
@@ -182,7 +182,7 @@ export class Accounts {
 				} else {
 					return;
 				}
-			} else if (_AccountsInterface.ui.createType == 3) {
+			} else if (_AccountsInterface.ui.createType == walletType.MONITOR_WALLET) {
 				_AccountsInterface.account.coins = [{ coinCode: _AccountsInterface.objects.monitorWallet.coinCode, network: _AccountsInterface.objects.monitorWallet.network }];
 			}
 		}
@@ -264,19 +264,15 @@ export class Accounts {
 				if (accountRes.ok && _AccountsInterface.objects.modal) {
 					_AccountsInterface.objects.modal.open = true;
 					_AccountsInterface.objects.modal.title = `${_AccountsInterface.ui.wizardTitle} Created`;
-
-					updateStore.store = AccountsInterface;
-					updateStore.value = _AccountsInterface;
-					updateStore.update();
 				}
 			} else {
 				_AccountsInterface.objects.modal.open = true;
 				_AccountsInterface.objects.modal.title = `${_AccountsInterface.ui.wizardTitle} Created`;
-
-				updateStore.store = AccountsInterface;
-				updateStore.value = _AccountsInterface;
-				updateStore.update();
 			}
+
+			updateStore.store = AccountsInterface;
+			updateStore.value = _AccountsInterface;
+			updateStore.update();
 
 			if (advancedMode) {
 				await this.initPage(true);
@@ -294,7 +290,7 @@ export class Accounts {
 
 		if (_AccountsInterface.account.type == accountType.IncomeWallet) {
 			// IF WALLET
-			if (_AccountsInterface.ui.createType == 1) {
+			if (_AccountsInterface.ui.createType == walletType.DEFAULT_WALLET) {
 				_AccountsInterface.ui.wizardTitle = 'New Wallet';
 				if (_AccountsInterface.account.name == '' || (_AccountsInterface.account.name.startsWith('My') && _AccountsInterface.account.name.endsWith('Wallet'))) {
 					// _AccountsInterface.account.name = `My ${_AccountsInterface.account.bankName} Wallet`;
@@ -307,7 +303,7 @@ export class Accounts {
 						}
 					}
 				}
-			} else if (_AccountsInterface.ui.createType == 2) {
+			} else if (_AccountsInterface.ui.createType == walletType.IMPORT_WALLET) {
 				_AccountsInterface.account.name = '';
 				_AccountsInterface.ui.wizardTitle = 'Import Wallet';
 			} else {
