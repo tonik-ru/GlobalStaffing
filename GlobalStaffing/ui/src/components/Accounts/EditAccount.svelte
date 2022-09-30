@@ -5,7 +5,7 @@
 	import { AccountsInterface, Accounts, getApps } from './services';
 	import { device } from '../../services/utilities/general';
 	import { publicTokens, accountInformation, publicTokensConsolidated, apps } from '../../services/utilities/stores';
-	import { exchangeTypesArray, exchangeTypes, getKeyByValue } from '../../services/misc/types';
+	import { exchangeTypes } from '../../services/misc/types';
 
 	export let open = false;
 	export let editType = '';
@@ -148,7 +148,7 @@
 								core.handleType(true);
 							}}
 							itemsConstructor="text:name,value:id"
-							items={exchangeTypesArray} />
+							items={Object.keys(exchangeTypes).map((k) => ({ name: k, id: exchangeTypes[k] }))} />
 					</div>
 				</div>
 				<div class="fg mb-3 row">

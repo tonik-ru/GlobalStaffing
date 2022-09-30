@@ -10,7 +10,7 @@
 	import EditAccount from './EditAccount.svelte';
 	import { Accounts as DashboardAccounts, accountActivity, AccountsInterface as AccountsDashboard } from '../Dashboard/services';
 	import AccountDetails from '../Dashboard/AccountDetails.svelte';
-	import { exchangeTypesArray, exchangeTypes, getKeyByValue, findById, appTypes } from '../../services/misc/types';
+	import { exchangeTypes, getKeyByValue } from '../../services/misc/types';
 	import Wizard from './Wizard.svelte';
 	import app from '../../main';
 
