@@ -556,15 +556,17 @@
 		loading = false;
 	}
 
-	let mBar = document.getElementById('mBar');
-	//let searchBar;
+	let mBar = document.getElementById('mBar'),
+		posTmr;
 	$: if (open) {
 		if (!items || (items && !items.length && !accounts.length)) {
 			loading = true;
 		}
 		processForceDefault();
 
-		dd &&
+		clearTimeout(posTmr);
+		posTmr =
+			dd &&
 			setTimeout(() => {
 				let context = dd,
 					contextPosition = context.getBoundingClientRect();
@@ -838,8 +840,22 @@
 		}
 	}
 
+	const resetListPosition = () => {
+		dd &&
+			setTimeout(() => {
+				let context = dd,
+					contextPosition = context.getBoundingClientRect();
+				// top to bottom resize
+				if (window.innerHeight > contextPosition.bottom && contextPosition.top < ref.getBoundingClientRect().bottom) {
+					let topPosition = window.innerHeight - contextPosition.bottom;
+					context.style.top = parseInt(context.style.top) + topPosition + 'px';
+				}
+			}, 50);
+	};
 	const wait = (ms = 1000) => new Promise((res) => setTimeout(res, ms));
 </script>
+
+<svelte:window on:resize={resetListPosition} />
 
 <div class="bbDD d-flex flex-column {className != '' ? ' ' + className : ''}" style={style ? style : undefined}>
 	{#if label != ''}
