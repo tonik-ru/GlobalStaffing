@@ -81,27 +81,27 @@
 		</div>
 
 		<div id="nw_wiz" class="row g-3">
-			{#if !advancedMode}
-				<div class="col-12">
-					<ToggleButton
-						nav
-						iconPosition="left"
-						iconSize={18}
-						spread
-						hideIcons={$device.mobile}
-						bind:selectedValue={$AccountsInterface.account.type}
-						className="w100"
-						on:select={() => {
-							accounts.resetWizard(1);
-							accounts.handleType(true);
-						}}
-						items={[
-							{ text: 'Wallet', value: accountType.IncomeWallet, icon: 'app/wallet2' },
-							{ text: 'API Connector', value: accountType.Exchange, icon: 'plug' },
-							{ text: 'Bank Connector', value: accountType.Bank, icon: 'bank' },
-						]} />
-				</div>
-			{/if}
+			<!-- {#if !advancedMode} -->
+			<div class="col-12">
+				<ToggleButton
+					nav
+					iconPosition="left"
+					iconSize={18}
+					spread
+					hideIcons={$device.mobile}
+					bind:selectedValue={$AccountsInterface.account.type}
+					className="w100"
+					on:select={() => {
+						accounts.resetWizard(1);
+						accounts.handleType(true);
+					}}
+					items={[
+						{ text: 'Wallet', value: accountType.IncomeWallet, icon: 'app/wallet2' },
+						{ text: 'API Connector', value: accountType.Exchange, icon: 'plug' },
+						{ text: 'Bank Connector', value: accountType.Bank, icon: 'bank' },
+					]} />
+			</div>
+			<!-- {/if} -->
 
 			<!-- <Button text="test" onClick={() => accounts.test()} /> -->
 

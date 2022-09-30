@@ -14,6 +14,7 @@
 	import Wizard from './Wizard.svelte';
 
 	const core = new Accounts();
+	let ref;
 
 	let coreDashboard = new DashboardAccounts(),
 		filterAccounts = 1,
@@ -122,7 +123,7 @@
 					<div class="accounts_w">
 						{#if filterAccounts == 1 || filterAccounts == 2}
 							{#if $AccountsInterface.objects.wallets.length > 0}
-								<div class="mb-1 d-flex jc-between ai-c wallets_title" class:mb-4={$AccountsInterface.states.showWallets == false}>
+								<div class="mb-1 d-flex jc-between ai-c wallets_title" class:mb-4={$AccountsInterface.states.showWallets == false} class:dn-i={$AccountsInterface.ui.w_count == 0}>
 									<span class="d-flex flex-row c-p ai-c gap-2 ns" on:click={() => core.toggleList('wallets')}>
 										<span class="bg-default p-1 br-100 lh-1 d-flex ai-c jc-c" style="width:26px; height:26px;">
 											<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsInterface.states.showWallets ? 'r45' : ''}" />
@@ -131,7 +132,7 @@
 										<small class="text-muted">({$AccountsInterface.ui.w_count})</small>
 									</span>
 								</div>
-								<div class="{$AccountsInterface.states.showWallets == true ? '' : 'd-none'} wallets">
+								<div class="{$AccountsInterface.states.showWallets == true ? '' : 'd-none'} wallets" class:dn-i={$AccountsInterface.ui.w_count == 0}>
 									<DataGrid mobileFlex={true} mobileColumnsIndex="0,1,2" kind="minimal" flex={true} className="mb-3" componentClass="tlf gap-2">
 										<Device type="desktop,tablet">
 											<div class="g-h">
@@ -144,7 +145,7 @@
 											</div>
 										</Device>
 										{#each $AccountsInterface.objects.wallets as wallet, i}
-											<div class="account_wrp">
+											<div class="account_wrp" bind:this={$AccountsInterface.ui.ref.wallets[i]}>
 												<div class="accounts_w">
 													<div class="g-r flex-wrap account_i ai-c ss c-p" class:mb-0={wallet.multiCoin} on:click={(el) => accountClick(el, i, 'wallet')}>
 														<div class="g-c w10 nowrap">
@@ -268,7 +269,7 @@
 						{/if}
 						{#if filterAccounts == 1 || filterAccounts == 3}
 							{#if $AccountsInterface.objects.apps.length > 0}
-								<div class="mb-1 d-flex jc-between apps_title" class:mb-4={!$AccountsInterface.states.showApps}>
+								<div class="mb-1 d-flex jc-between apps_title" class:mb-4={!$AccountsInterface.states.showApps} class:dn-i={$AccountsInterface.ui.a_count == 0}>
 									<span class="d-flex flex-row c-p ai-c gap-2" on:click={() => core.toggleList('apps')}>
 										<span class="bg-default p-1 br-100 lh-1 d-flex ai-c jc-c" style="width:26px; height:26px;">
 											<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsInterface.states.showApps ? 'r45' : ''}" />
@@ -277,7 +278,7 @@
 										<small class="text-muted">({$AccountsInterface.ui.a_count})</small>
 									</span>
 								</div>
-								<div class="{$AccountsInterface.states.showApps ? '' : 'd-none'} apps">
+								<div class="{$AccountsInterface.states.showApps ? '' : 'd-none'} apps" class:dn-i={$AccountsInterface.ui.a_count == 0}>
 									<DataGrid mobileFlex={false} mobileColumnsIndex="0,1,2" kind="minimal" flex={true} className="mb-3" componentClass="tlf gap-2">
 										<Device type="desktop,tablet">
 											<div class="g-h">
@@ -287,8 +288,8 @@
 												<div class="g-c action" />
 											</div>
 										</Device>
-										{#each $AccountsInterface.objects.apps as app}
-											<div class="account_wrp">
+										{#each $AccountsInterface.objects.apps as app, i}
+											<div class="account_wrp" bind:this={$AccountsInterface.ui.ref.apps[i]}>
 												<div class="g-r flex-wrap ai-c ss c-p account_i">
 													<div class="g-c w10 nowrap">
 														<Button
@@ -326,7 +327,7 @@
 						{/if}
 						{#if filterAccounts == 1 || filterAccounts == 4}
 							{#if $AccountsInterface.objects.banks.length > 0}
-								<div class="mb-1 d-flex jc-between banks_title" class:mb-4={!$AccountsInterface.states.showBanks}>
+								<div class="mb-1 d-flex jc-between banks_title" class:mb-4={!$AccountsInterface.states.showBanks} class:dn-i={$AccountsInterface.ui.b_count == 0}>
 									<span class="d-flex flex-row c-p ai-c gap-2" on:click={() => core.toggleList('banks')}>
 										<span class="bg-default p-1 br-100 lh-1 d-flex ai-c jc-c" style="width:26px; height:26px;">
 											<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsInterface.states.showBanks ? 'r45' : ''}" />
@@ -335,7 +336,7 @@
 										<small class="text-muted">({$AccountsInterface.ui.b_count})</small>
 									</span>
 								</div>
-								<div class="{$AccountsInterface.states.showBanks ? '' : 'd-none'} banks">
+								<div class="{$AccountsInterface.states.showBanks ? '' : 'd-none'} banks" class:dn-i={$AccountsInterface.ui.b_count == 0}>
 									<DataGrid mobileFlex={false} mobileColumnsIndex="0,1,2" kind="minimal" flex={true} className="mb-3" componentClass="tlf gap-2">
 										<Device type="desktop,tablet">
 											<div class="g-h">
@@ -344,8 +345,8 @@
 												<div class="g-c action" />
 											</div>
 										</Device>
-										{#each $AccountsInterface.objects.banks as bank}
-											<div class="account_wrp">
+										{#each $AccountsInterface.objects.banks as bank, i}
+											<div class="account_wrp" bind:this={$AccountsInterface.ui.ref.banks[i]}>
 												<div class="g-r flex-wrap ai-c ss">
 													<div class="g-c mor3 flex-1 banks_item">
 														<div class="acc_n d-flex flex-column ps-3">
@@ -377,7 +378,7 @@
 						{/if}
 						{#if filterAccounts == 1 || filterAccounts == 5}
 							{#if $AccountsInterface.objects.cards.length > 0}
-								<div class="mb-1 d-flex jc-between cards_title" class:mb-4={!$AccountsInterface.states.showCards}>
+								<div class="mb-1 d-flex jc-between cards_title" class:mb-4={!$AccountsInterface.states.showCards} class:dn-i={$AccountsInterface.ui.c_count == 0}>
 									<span class="d-flex flex-row c-p ai-c gap-2" on:click={() => core.toggleList('cards')}>
 										<span class="bg-default p-1 br-100 lh-1 d-flex ai-c jc-c" style="width:26px; height:26px;">
 											<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsInterface.states.showCards ? 'r45' : ''}" />
@@ -386,7 +387,7 @@
 										<small class="text-muted">({$AccountsInterface.ui.c_count})</small>
 									</span>
 								</div>
-								<div class="{$AccountsInterface.states.showCards ? '' : 'd-none'} cards">
+								<div class="{$AccountsInterface.states.showCards ? '' : 'd-none'} cards" class:dn-i={$AccountsInterface.ui.c_count == 0}>
 									<DataGrid mobileFlex={true} mobileColumnsIndex="0,1,2" kind="minimal" flex={true} className="mb-3" componentClass="tlf gap-2">
 										<Device type="desktop,tablet">
 											<div class="g-h">
@@ -396,31 +397,31 @@
 												<div class="g-c action" />
 											</div>
 										</Device>
-										{#each $AccountsInterface.objects.cards as bank, i}
-											<div class="account_wrp">
+										{#each $AccountsInterface.objects.cards as cards, i}
+											<div class="account_wrp" bind:this={$AccountsInterface.ui.ref.cards[i]}>
 												<div class="g-r flex-wrap ai-c ss c-p account_i" on:click={(el) => accountClick(el, i, 'card')}>
 													<div class="g-c w10 nowrap">
 														<Button
-															icon={bank.favorite ? 'pin-unset' : 'pin-set'}
+															icon={cards.favorite ? 'pin-unset' : 'pin-set'}
 															className="pinButton"
-															kind={bank.favorite ? 'success' : 'default'}
+															kind={cards.favorite ? 'success' : 'default'}
 															iconSize="xs"
-															onClick={() => core.unpin(bank)} />
+															onClick={() => core.unpin(cards)} />
 													</div>
 													<div class="g-c mor3 flex-2">
 														<div class="acc_n d-flex flex-column">
 															<span class="fs80 mfs70 text-muted acc_typename lh-1">
-																{bank.app[0].bankName}
+																{cards.app[0].bankName}
 															</span>
-															<span class="t-6 fs100 mfs90 lh-sm acc_name">{bank.name}</span>
+															<span class="t-6 fs100 mfs90 lh-sm acc_name">{cards.name}</span>
 														</div>
 													</div>
 													<div class="g-c mor3 flex-1">
-														{bank.app[0].bankID}
+														{cards.app[0].bankID}
 													</div>
 													<div class="g-c action">
 														<div class="d-flex gap-1 jc-e">
-															<Context items={coreDashboard.generateAccountContextItems(bank, true)} />
+															<Context items={coreDashboard.generateAccountContextItems(cards, true)} />
 														</div>
 													</div>
 												</div>
@@ -470,7 +471,7 @@
 {/if}
 
 {#if $AccountsEditInterface.open}
-	<EditAccount bind:open={$AccountsEditInterface.open} bind:data={$AccountsEditInterface.data} />
+	<EditAccount bind:open={$AccountsEditInterface.open} />
 	<!-- on:close={() => handleClose(false)} on:submit={() => core.updateAccount()} -->
 {/if}
 

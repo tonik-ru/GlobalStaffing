@@ -52,6 +52,12 @@ const AccountsMethods = {
 		c_count: 0,
 		b_count: 0,
 		showWizard: false,
+		ref: {
+			wallets: [{}],
+			apps: [{}],
+			cards: [{}],
+			banks: [{}],
+		},
 	},
 	account: {
 		type: 1,
@@ -719,20 +725,8 @@ export class Accounts {
 
 		// THIS CODE NEEDS TO BE REPLACED COMPLETELY - THERE MUST NEVER BE ANY LOGIC THAT LOOKS FOR HARDCODED CURRENCY SYMBOL! SERVER MUST BRING STRIPPED UNFORMATTED DATA
 		if (_AccountsEditInterface.data.type === accountType.Bank || _AccountsEditInterface.data.type === accountType.Exchange || _AccountsEditInterface.data.type == accountType.DebitCard) {
-			_AccountsEditInterface.data.app[0].autoReplinishMinTrigger = !_AccountsEditInterface.data.app[0].autoReplenish
-				? 0
-				: String(_AccountsEditInterface.data.app[0].autoReplinishMinTrigger).includes('$')
-				? _AccountsEditInterface.data.app[0].autoReplinishMinTrigger.replace('$', '')
-				: _AccountsEditInterface.data.app[0].autoReplinishMinTrigger;
-			_AccountsEditInterface.data.app[0].autoReplinishAmount = !_AccountsEditInterface.data.app[0].autoReplenish
-				? 0
-				: String(_AccountsEditInterface.data.app[0].autoReplinishAmount).includes('$')
-				? _AccountsEditInterface.data.app[0].autoReplinishAmount.replace('$', '')
-				: _AccountsEditInterface.data.app[0].autoReplinishAmount;
-
 			_AccountsEditInterface.data.status = 3;
 			_AccountsEditInterface.data.app[0].status = 3;
-			_AccountsEditInterface.data.app[0].coins = _AccountsEditInterface.data.app[0].coins !== null ? _AccountsEditInterface.data.app[0].coins : [];
 			let res;
 			if (_AccountsEditInterface.data.type !== accountType.Bank) {
 				res = await this.saveAccount(_AccountsEditInterface.data);
@@ -770,47 +764,39 @@ export class Accounts {
 		const _AccountsInterface = get(AccountsInterface);
 
 		if (_AccountsInterface.objects.wallets.length > 0) {
-			_AccountsInterface.ui.w_count = document.querySelectorAll('.wallets .account_wrp:not(.dn-i)').length;
-			if (_AccountsInterface.ui.w_count == 0) {
-				document.querySelector('.wallets_title').classList.add('dn-i');
-				document.querySelector('.wallets').classList.add('dn-i');
-			} else {
-				document.querySelector('.wallets_title').classList.remove('dn-i');
-				document.querySelector('.wallets').classList.remove('dn-i');
+			let w_count = Object(_AccountsInterface.ui.ref.wallets).filter((e) => {
+				return e && e.className && !e.className.includes('dn-i');
+			});
+			_AccountsInterface.ui.w_count = w_count.length;
+			if (_AccountsInterface.ui.w_count !== 0) {
 				_AccountsInterface.states.showWallets = true;
 			}
 		}
 
 		if (_AccountsInterface.objects.apps.length > 0) {
-			_AccountsInterface.ui.a_count = document.querySelectorAll('.apps .account_wrp:not(.dn-i)').length;
-			if (_AccountsInterface.ui.a_count == 0) {
-				document.querySelector('.apps_title').classList.add('dn-i');
-				document.querySelector('.apps').classList.add('dn-i');
-			} else {
-				document.querySelector('.apps_title').classList.remove('dn-i');
-				document.querySelector('.apps').classList.remove('dn-i');
+			let a_count = Object(_AccountsInterface.ui.ref.apps).filter((e) => {
+				return e && e.className && !e.className.includes('dn-i');
+			});
+			_AccountsInterface.ui.a_count = a_count.length;
+			if (_AccountsInterface.ui.a_count !== 0) {
 				_AccountsInterface.states.showApps = true;
 			}
 		}
 		if (_AccountsInterface.objects.cards.length > 0) {
-			_AccountsInterface.ui.c_count = document.querySelectorAll('.cards .account_wrp:not(.dn-i)').length;
-			if (_AccountsInterface.ui.c_count == 0) {
-				document.querySelector('.cards_title').classList.add('dn-i');
-				document.querySelector('.cards').classList.add('dn-i');
-			} else {
-				document.querySelector('.cards_title').classList.remove('dn-i');
-				document.querySelector('.cards').classList.remove('dn-i');
+			let c_count = Object(_AccountsInterface.ui.ref.cards).filter((e) => {
+				return e && e.className && !e.className.includes('dn-i');
+			});
+			_AccountsInterface.ui.c_count = c_count.length;
+			if (_AccountsInterface.ui.c_count !== 0) {
 				_AccountsInterface.states.showCards = true;
 			}
 		}
 		if (_AccountsInterface.objects.banks.length > 0) {
-			_AccountsInterface.ui.b_count = document.querySelectorAll('.banks .account_wrp:not(.dn-i)').length;
-			if (_AccountsInterface.ui.b_count == 0) {
-				document.querySelector('.banks_title').classList.add('dn-i');
-				document.querySelector('.banks').classList.add('dn-i');
-			} else {
-				document.querySelector('.banks_title').classList.remove('dn-i');
-				document.querySelector('.banks').classList.remove('dn-i');
+			let b_count = Object(_AccountsInterface.ui.ref.banks).filter((e) => {
+				return e && e.className && !e.className.includes('dn-i');
+			});
+			_AccountsInterface.ui.b_count = b_count.length;
+			if (_AccountsInterface.ui.b_count !== 0) {
 				_AccountsInterface.states.showBanks = true;
 			}
 		}
@@ -864,6 +850,20 @@ export class Accounts {
 		updateStore.key = 'showWizard';
 		updateStore.value = true;
 		updateStore.update();
+	};
+
+	toggleAutoReplanish = (data) => {
+		if (!data.app[0].autoReplenish) {
+			data.app[0].autoReplinishMinTrigger = 0;
+			data.app[0].autoReplinishMinTrigger_ = 0;
+			data.app[0].autoReplinishAmount = 0;
+			data.app[0].autoReplinishAmount_ = 0;
+
+			updateStore.store = AccountsEditInterface;
+			updateStore.object = 'data';
+			updateStore.value = data;
+			updateStore.update();
+		}
 	};
 
 	// appsAddPopup = async() => {
