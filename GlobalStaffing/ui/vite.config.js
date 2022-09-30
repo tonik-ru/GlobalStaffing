@@ -104,13 +104,15 @@ export default defineConfig({
 			],
 		}),
 		VitePWA({
+			srcDir: 'src',
 			injectRegister: "auto",
-			filename: 'sw.js',
+			filename: 'sw.ts',
 			outDir: 'public',
 			manifestFilename: 'manifest.json',
 			registerType: 'prompt',
 			manifest: false,
 			injectManifest: false,
+			strategies: 'injectManifest',
 			devOptions: {
 				enabled: false,
 				type: production ? "classic" : "module"

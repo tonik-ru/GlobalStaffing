@@ -732,6 +732,7 @@
     <TypeScriptCompile Include="src\services\utilities\permissions.ts" />
     <TypeScriptCompile Include="src\services\utilities\tablehandler.ts" />
     <TypeScriptCompile Include="src\svelte-shim.d.ts" />
+    <TypeScriptCompile Include="src\sw.ts" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.Common.targets" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <Import Project="$(VSToolsPath)\Node.js Tools\Microsoft.NodejsToolsV2.targets" />
