@@ -75,6 +75,14 @@ export const exchangeTypes = {
 		CSV: 3,
 		TAB: 4,
 		EXCEL: 5,
+	},
+	stateTypes = {
+		SUCCESS: 1,
+		FAILED: 2,
+		LOADING: 3,
+		WARNING: 4,
+		PENDING: 5,
+		PROCESSING: 6,
 	};
 
 export const findById = (id, array) => {

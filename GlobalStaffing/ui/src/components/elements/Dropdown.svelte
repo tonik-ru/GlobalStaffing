@@ -564,24 +564,25 @@
 		}
 		processForceDefault();
 
-		clearTimeout(posTmr);
-		posTmr =
-			dd &&
-			setTimeout(() => {
-				let context = dd,
-					contextPosition = context.getBoundingClientRect();
-				if (window.innerHeight < contextPosition.bottom) {
-					let topPosition = contextPosition.bottom - window.innerHeight;
-					topPosition -= 45; // this placed the list to bottom
-					context.style.top = -topPosition + 'px';
-				}
-			}, 50);
-
 		hoverItem = undefined;
 		document.addEventListener('click', documentClick, true);
 		document.addEventListener('mousedown', clickOutsideComponent, true);
 		document.addEventListener('keydown', documentKeydown, true);
 		document.addEventListener('mousedown', scrollBarClick, true);
+
+		if (dd && dd != null) {
+			clearTimeout(posTmr);
+			posTmr = setTimeout(() => {
+				let contextPosition = dd && dd.getBoundingClientRect();
+				if (dd && contextPosition) {
+					if (window.innerHeight < contextPosition.bottom) {
+						let topPosition = contextPosition.bottom - window.innerHeight;
+						topPosition -= 45; // this placed the list to bottom
+						dd.style.top = -topPosition + 'px';
+					}
+				}
+			}, 50);
+		}
 
 		firstOpen = true;
 		document.body.classList.add('sheetOpen');
