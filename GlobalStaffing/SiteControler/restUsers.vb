@@ -67,6 +67,8 @@ Public Class restUsers
                 If mes <> "" Then
                     validationError = New DataItem() With {.ID = "critical", .Value = mes}
                 End If
+            ElseIf req.resetfa Then 'reset 2fa
+                V.User.TwoFactorKeyID = ""
             End If
 
             If req.tempData <> "" AndAlso req.tempData <> "" Then
@@ -194,7 +196,7 @@ Public Class restUsers
 
             If V.User.ResetPassRequired Then
                 output.status = eLoginStatus.passReset
-            ElseIf V.DeviceAuthorized = False Then
+            ElseIf V.DeviceAuthorized = False OrElse req.resetFA Then
                 output.status = eLoginStatus.need2fa
                 output.data = V.Render2faCode
             ElseIf V.User.SecretQuestionsID = "" Then

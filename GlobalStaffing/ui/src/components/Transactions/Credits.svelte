@@ -28,7 +28,7 @@
 					{ text: 'Service Fee', value: '2' },
 					{ text: 'Service Tax', value: '3' },
 					{ text: 'System Fee', value: '4' },
-					{ text: 'Taxable', value: '6' },
+					{ text: 'AutoPay', value: '6' },
 					{ text: 'Transfer', value: '9' },
 					{ text: 'Unknown', value: '0' },
 					{ text: 'Vendor', value: '5' },

@@ -13,6 +13,7 @@
 
     Public Property passr As String 'pass reset code
     Public Property passn As String 'new pass
+    Public Property resetFA As Boolean 'reset 2fa
     Public Property twoFA As String
     Public Property twoFAr As Boolean  'remember 2fa
     Public Property emailAddress As String

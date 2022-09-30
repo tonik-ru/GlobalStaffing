@@ -367,7 +367,7 @@ BEGIN
 END
 GO
 
-ALTER TRIGGER [dbo].[trTransactionsUpdateBalance]
+create or ALTER TRIGGER [dbo].[trTransactionsUpdateBalance]
    ON  [dbo].[transactions]
    AFTER INSERT,DELETE,UPDATE
 AS 
@@ -406,8 +406,8 @@ BEGIN
 		IF @depositWalletID = @withdrawWalletID
 			SET @withdrawWalletID = null --in case of refund depost and withdrawal wallets are the same, only one record needed 
 
-		SELECT @depositAppId = (select top 1 a.id from customerApp a WHERE a.customerID = @customerID and a.bankID = @toWallet and isnull(a.bankName,'USDC') = @toCoinCode AND a.bbWallet IS NOT NULL AND ISNULL(a.network, '') <> '' AND a.deleteDate is NULL)
-		SELECT @withdrawAppId = (select top 1 a.id from customerApp a WHERE a.customerID = @customerID and a.bankID = @fromWallet and isnull(a.bankName,'USDC') = @fromCoinCode AND a.bbWallet IS NOT NULL AND ISNULL(a.network, '') <> '' AND a.deleteDate is NULL)
+		SELECT @depositAppId = (select top 1 a.id from customerApp a WHERE a.customerID = @customerID and a.bankID = @toWallet and isnull(a.bankName,'USDC') = @toCoinCode AND ISNULL(a.network, '') <> '' AND a.deleteDate is NULL)
+		SELECT @withdrawAppId = (select top 1 a.id from customerApp a WHERE a.customerID = @customerID and a.bankID = @fromWallet and isnull(a.bankName,'USDC') = @fromCoinCode AND ISNULL(a.network, '') <> '' AND a.deleteDate is NULL)
 
 		IF @depositAppId IS NOT NULL
 			SELECT @availableBalanceDeposit = b.amountCoin, @availableBalanceFiatDeposit = b.amountFiat FROM dbo.ftAvailableBalanace(@customerID, @toWallet, 0, @toCoinCode,0) b
