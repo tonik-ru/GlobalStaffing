@@ -127,7 +127,7 @@ const AccountsMethods = {
 		appAdd: false,
 		cardAdd: false,
 		proxyState: proxyStateTypes.initial,
-		appState: 'default',
+		appState: proxyStateTypes.initial,
 		showEdit: false,
 		showWallets: true,
 		showApps: true,
@@ -528,9 +528,7 @@ export class Accounts {
 
 	saveAccount = async (e) => {
 		let response = await fetch.POSTJSON('SaveAccount', { data: e });
-		let res;
 		if (response.ok) {
-			res = await response.json();
 			return true;
 		}
 		return false;
@@ -593,7 +591,7 @@ export class Accounts {
 
 	checkApp = async (e) => {
 		const _AccountsInterface = get(AccountsInterface);
-		_AccountsInterface.states.appState = 'load';
+		_AccountsInterface.states.appState = proxyStateTypes.loading;
 		updateStore.store = AccountsInterface;
 		updateStore.value = _AccountsInterface;
 		updateStore.update(); // instant update for loading icon
@@ -607,21 +605,14 @@ export class Accounts {
 		const response = await fetch.POSTJSONSILENT('checkAppAPI?id=app' + e.id, postData);
 		if (response.ok) {
 			let res = await response.text();
-			_AccountsInterface.states.appState = res == 'False' ? 'failed' : 'success';
+			_AccountsInterface.states.appState = res == 'False' ? proxyStateTypes.fail : proxyStateTypes.success;
 		} else {
-			_AccountsInterface.states.appState = 'failed';
+			_AccountsInterface.states.appState = proxyStateTypes.fail;
 		}
 
 		updateStore.store = AccountsInterface;
 		updateStore.value = _AccountsInterface;
 		updateStore.update();
-
-		setTimeout(() => {
-			_AccountsInterface.states.appState = 'default';
-			updateStore.store = AccountsInterface;
-			updateStore.value = _AccountsInterface;
-			updateStore.update();
-		}, 5500);
 	};
 
 	saveApp = async (e) => {

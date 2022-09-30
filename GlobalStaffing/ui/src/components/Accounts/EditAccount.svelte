@@ -7,14 +7,22 @@
 	import { accountInformation, publicTokensConsolidated, apps } from '../../services/utilities/stores';
 	import { exchangeTypes, accountType } from '../../services/misc/types';
 
-	export let open = false;
-	export let editType = '';
-	export let data;
+	export let open = false,
+		editType = '',
+		data;
 
 	let accounts_ = [{}],
 		proxyList = [],
 		mounted = false;
 	const core = new Accounts();
+
+	// state key are copied from types.ts
+	const stateIcons = {
+		0: 'exchange',
+		1: 'nopack/animated-fixed-loader',
+		2: 'warning-red',
+		3: 'nopack/animated-success',
+	};
 
 	onMount(async () => {
 		await getApps();
@@ -160,13 +168,7 @@
 							<div class="px-1 mt-4">
 								<Button
 									disabled={data.app[0].proxyID == 0 ? true : false}
-									icon={$AccountsInterface.states.proxyState === proxyStateTypes.initial
-										? 'exchange'
-										: $AccountsInterface.states.proxyState === proxyStateTypes.loading
-										? 'nopack/animated-fixed-loader'
-										: $AccountsInterface.states.proxyState === proxyStateTypes.success
-										? 'nopack/animated-success'
-										: 'warning-red'}
+									icon={stateIcons[$AccountsInterface.states.proxyState] || 'exchange'}
 									text="Test"
 									size="lg"
 									iconSize="s"
@@ -186,13 +188,7 @@
 							<div class="px-1 mt-4">
 								<Button
 									disabled={data.app[0].apiKey == '' ? true : false}
-									icon={$AccountsInterface.states.appState == 'default'
-										? 'exchange'
-										: $AccountsInterface.states.appState == 'load'
-										? 'nopack/animated-fixed-loader'
-										: $AccountsInterface.states.appState == 'success'
-										? 'nopack/animated-success'
-										: 'warning-red'}
+									icon={stateIcons[$AccountsInterface.states.appState] || 'exchange'}
 									text="Test"
 									size="lg"
 									iconSize="s"
