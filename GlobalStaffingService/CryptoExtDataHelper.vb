@@ -12,7 +12,6 @@ Public Class CryptoExtDataHelper
 
     Public Shared Function CreateExtData(td As TransactionDetail) As ExtData
         If td Is Nothing Then Return Nothing
-        Throw New NotImplementedException()
         Return New ExtData With
             {
                 .ThemeId = td.ThemeId
@@ -21,7 +20,6 @@ Public Class CryptoExtDataHelper
 
     Public Shared Function CreateExtData(t As Transaction) As ExtData
         If t Is Nothing Then Return Nothing
-        Throw New NotImplementedException()
         Return New ExtData With
             {
                 .ThemeId = t.ThemeId
