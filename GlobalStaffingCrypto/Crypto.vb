@@ -16,7 +16,7 @@ Public Class Crypto
     Shared Sub New()
         SafeRegisterAccessor(CryptoCoin.NetworkTron, Function() BlockchainAccessorFactory.GetTronAccessor())
         SafeRegisterAccessor(CryptoCoin.NetworkStellar, Function() BlockchainAccessorFactory.GetStellarAccessor())
-        SafeRegisterAccessor(CryptoCoin.NetworkWyre, Function() BlockchainAccessorFactory.GetWyreAccessor())
+        'SafeRegisterAccessor(CryptoCoin.NetworkWyre, Function() BlockchainAccessorFactory.GetWyreAccessor())
         SafeRegisterAccessor(CryptoCoin.NetworkLtc, Function() BlockchainAccessorFactory.GetLitecoinAccessor())
         'SafeRegisterAccessor(CryptoCoin.NetworkBtc, Function() BlockchainAccessorFactory.GetBitcoinAccessor())
 

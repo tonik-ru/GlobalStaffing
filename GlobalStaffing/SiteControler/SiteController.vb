@@ -1394,8 +1394,8 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function getEventLog() As HttpResponseMessage
-        Return restSettings.GetEventLog(Request)
+    Public Function getEventLog(<FromBody> req As getEventLogInput) As HttpResponseMessage
+        Return restSettings.GetEventLog(Request, req)
     End Function
 
     <HttpPost>

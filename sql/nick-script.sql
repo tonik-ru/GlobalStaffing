@@ -4543,3 +4543,61 @@ as
 		and @exchangeTicketID is null
 	order by d.id 
 GO
+
+ALTER proc [dbo].[spGetEventLog]
+@customerID int = null,
+@userID int,
+@fromDt datetime = null,
+@toDt datetime = null
+as
+if @fromDt is null
+	select @fromDt = dateadd(MONTH,-1,getdate())
+if @toDt is null
+	select @toDt = getdate()
+
+select 
+	e.id,
+	dt,
+	'type' = case when typeID = 1 and t.type = 9 then 'Transfer Funds'
+				when typeID = 1 and t.type != 9 then 'Outgoing Funds'
+				when typeID = 2 then 'Incoming Funds'
+				when typeID = 3 then 'New Payee'
+				when typeID = 4 then 'New User'
+				when typeID = 5 then 'User Modification'
+				when typeID = 6 then 'User Removed'
+				when typeID = 7 then 'Key Export'
+				when typeId = 8 then 'User Login'
+				when typeId = 9 then 'User Logoff'
+				when typeId = 11 then 'Payment Schedule'
+			end,
+	'detail' = case when typeID = 1 and t.type in (2,3,4) then 'fee'
+				when typeID = 1 then isnull(p.name,'') + ' ' + cast(t.fromAmountFiat as nvarchar(50))
+				when typeID = 3 then p.name 
+				when typeID in (4,5,8) then u.username 
+				when typeID in (5,9) then u.username + ' ' + details 
+				when typeID = 7 then right(a.bankID,4)
+				when typeID = 11 then cast(s.amountFiat as nvarchar(50))
+		   end,
+	'createdBy' = case when typeID in (8,9) then '' else u2.username end, 
+	dangerScore,
+	dangerScoreReason,
+	c.name,
+	c.tag 
+from globalStaffingAudit.dbo.eventLog e
+	left join customer c on c.id = e.customerID 
+	left join transactions t on t.id = e.transactionID 
+	left join users u on u.id = e.userID 
+	left join users u2 on u2.id = e.createdBy 
+	left join customerApp a on a.id = e.appID 
+	left join destinationProfile p on p.id = e.profileID 
+	left join transactionSchedule s on s.id = e.scheduleID 
+where (
+		@customerID is null
+		or (e.userID = @userID and isnull(e.customerID,@customerID) = @customerID)
+		or e.customerID in (select customerID from userCustomer where masterUserID = @userID and customerID = @customerID) 
+		or (e.userID in (select userid from userCustomer where masterUserID = @userID and customerID = @customerID) and e.customerID is null) 
+	)
+	and dt >= @fromDt 
+	and (typeID != 8 or e.customerID is not null)
+order by e.id desc
+GO

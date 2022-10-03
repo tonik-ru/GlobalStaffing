@@ -493,6 +493,7 @@
     <Compile Include="Controller\Objects\Dto\CreateCreditInput.vb" />
     <Compile Include="Controller\Objects\Dto\CreateCreditResult.vb" />
     <Compile Include="Controller\Objects\Dto\ExportNFTAssetsInput.vb" />
+    <Compile Include="Controller\Objects\Dto\getEventLogInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetNFTLocationHeatmapInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetNFTLocationsInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetNFTStatsByGroupInput.vb" />

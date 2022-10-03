@@ -24,15 +24,15 @@ Namespace BlockchainAccess
             Return New TronAccessor(apiUrl, apiSecret)
         End Function
 
-        Public Shared Function GetWyreAccessor() As WyreAccessor
-            Try
-                Dim ws = ServiceFactory.GetService(Of IWyreWalletService)()
-                Dim apiClient = ApiClientFactory.GetMasterWyreApiClient()
-                Return New WyreAccessor(ws, apiClient)
-            Catch ex As Exception
-                Return Nothing
-            End Try
-        End Function
+        'Public Shared Function GetWyreAccessor() As WyreAccessor
+        '    Try
+        '        Dim ws = ServiceFactory.GetService(Of IWyreWalletService)()
+        '        Dim apiClient = ApiClientFactory.GetMasterWyreApiClient()
+        '        Return New WyreAccessor(ws, apiClient)
+        '    Catch ex As Exception
+        '        Return Nothing
+        '    End Try
+        'End Function
 
         Public Shared Function GetWyreAccessor(apiKey As Wyre.Model.WyreApiKeyInfo) As WyreAccessor
             Try

@@ -53,9 +53,24 @@ Public Class restSettings
         Return res
     End Function
 
-    Public Shared Function GetEventLog(Request As HttpRequestMessage) As HttpResponseMessage
+    Public Shared Function GetEventLog(Request As HttpRequestMessage, req As getEventLogInput) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetEventLog", New SqlParameter() {New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID), New SqlParameter("@userID", SessionBasket.CurrentVisitor.User.ID)})
+        Dim params As New List(Of SqlParameter)
+        If req Is Nothing Then req = New getEventLogInput
+
+        If SessionBasket.CurrentVisitor.ActiveCustomer.IsMasterCustomer = False OrElse req.userID <= 0 Then
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            params.Add(New SqlParameter("@userID", SessionBasket.CurrentVisitor.User.ID))
+        Else
+            params.Add(New SqlParameter("@userID", req.userID))
+        End If
+        If req.fromDt > #1/1/2000# Then
+            params.Add(New SqlParameter("@fromDt", req.fromDt))
+        End If
+        If req.toDt > #1/1/2000# Then
+            params.Add(New SqlParameter("@toDt", req.toDt.AddDays(1)))
+        End If
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetEventLog", params.ToArray)
 
         Dim output As List(Of EventLog) = DT.Select.Select(Function(x) New EventLog(x)).ToList
 
