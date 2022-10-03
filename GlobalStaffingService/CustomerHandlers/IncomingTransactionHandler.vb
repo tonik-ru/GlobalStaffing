@@ -365,7 +365,7 @@ Public Class IncomingTransactionHandler
 
                     Dim forwardWalletApp = ForwardWalletApps.FirstOrDefault(Function(x) x.bankID.ToLower = T.To.ToLower)
 
-                    If T.Coin.isCredit AndAlso T.Coin.creditCustomerID = CustomerID Then
+                    If T.Coin.isCredit AndAlso T.Coin.creditCustomerID = CustomerID AndAlso T.From <> "0x0000000000000000000000000000000000000000" Then
                         pList.Clear()
                         pList.Add(New SqlParameter("@customerID", CustomerID))
                         pList.Add(New SqlParameter("@txID", T.TxID))
