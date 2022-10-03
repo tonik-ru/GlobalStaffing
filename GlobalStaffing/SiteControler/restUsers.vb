@@ -67,8 +67,6 @@ Public Class restUsers
                 If mes <> "" Then
                     validationError = New DataItem() With {.ID = "critical", .Value = mes}
                 End If
-            ElseIf req.resetfa Then 'reset 2fa
-                V.User.TwoFactorKeyID = ""
             End If
 
             If req.tempData <> "" AndAlso req.tempData <> "" Then
@@ -76,7 +74,7 @@ Public Class restUsers
 
                 Dim userInfo = V.GetUserInfoFromString(CN, 1, req.tempData)
 
-                Dim U As New User(userInfo("email"))
+                Dim U As New User(userInfo("email"), SessionBasket.CurrentTheme("").ID)
                 Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "welcomeLink", 0, "Welcome", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Skip, Questions:=siteCommon.eAuthenticateRequest.Skip, twoFA:=siteCommon.eAuthenticateRequest.Skip, Pin:=eAuthenticateRequest.Skip, Password:=eAuthenticateRequest.Skip, User:=U)
                 output.authentication = auth
                 If output.authentication.success = False Then
@@ -196,7 +194,7 @@ Public Class restUsers
 
             If V.User.ResetPassRequired Then
                 output.status = eLoginStatus.passReset
-            ElseIf V.DeviceAuthorized = False OrElse req.resetFA Then
+            ElseIf V.DeviceAuthorized = False Then
                 output.status = eLoginStatus.need2fa
                 output.data = V.Render2faCode
             ElseIf V.User.SecretQuestionsID = "" Then
@@ -1177,6 +1175,47 @@ Public Class restUsers
         Return res
     End Function
 
+    Public Shared Function BackofficeGetUsers(Request As HttpRequestMessage, req As BackofficeGetUsersInput) As HttpResponseMessage
+        Dim output As New BackofficeGetUsersResult With {.errors = New List(Of DataItem)}
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@themeID", SessionBasket.CurrentTheme("").ID))
+        If req.blocked Then params.Add(New SqlParameter("@blocked", 1))
+        If req.email <> "" Then params.Add(New SqlParameter("@searchEmail", req.email))
+        If req.name <> "" Then params.Add(New SqlParameter("@searchName", req.name))
+        If req.phone <> "" Then params.Add(New SqlParameter("@searchPhone", req.phone))
+        If req.registerFrom > #1/1/2000# Then params.Add(New SqlParameter("@searchRegisterDtFrom", req.registerFrom))
+        If req.registerTo > #1/1/2000# Then params.Add(New SqlParameter("@searchRegisterDtTo", req.registerTo))
+        If req.active Then params.Add(New SqlParameter("@searchActive", 1))
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim DT = DB.ExecuteDT(CN, "spGetUser", params.ToArray)
+
+        output.users = DT.Select.Select(Function(x) New User.UserViewBackoffice(x)).ToList
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(If(output.errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+    Public Shared Function BackofficeGetUserDetails(Request As HttpRequestMessage, req As BackofficeGetUserDetailsInput) As HttpResponseMessage
+        Dim output As New BackofficeGetUserDetailsResult With {.errors = New List(Of DataItem)}
+
+        Dim KYC = SessionBasket.KYC(req.kycID)
+        Dim sumSubURL As String = If(ConfigurationManager.AppSettings.Item("sumSubEnv") = 0, SumSub.SumSubClient._sumsubTestBaseUrl, SumSub.SumSubClient._sumsubProductionBaseUrl)
+        output.kyc = New kycView1(KYC)
+        output.kyc.sumSubURL = $"{sumSubURL}/checkus/#/applicant/{KYC.ApplicantID}/basicInfo?clientId=chimpion.io"
+
+        Dim appToken = ConfigurationManager.AppSettings.Item("sumSubToken")
+        Dim appSecret = ConfigurationManager.AppSettings.Item("subSubSecret")
+        Dim sumSubClient As SumSub.SumSubClient = New SumSub.SumSubClient(appToken, appSecret, ("0" = ConfigurationManager.AppSettings.Item("sumSubEnv")))
+
+        output.kyc.applicant = New kycApplicant(output.kyc.applicantID, sumSubClient)
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(If(output.errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
     Public Shared Function GetUsers(Request As HttpRequestMessage, req As GetUsersInput) As HttpResponseMessage
         Dim output As New GetUsersResult
         If req.users Then
@@ -1351,15 +1390,15 @@ Public Class restUsers
         Return res
     End Function
 
-    Public Shared Function GetUserByEmail(Request As HttpRequestMessage, emailAddress As String) As HttpResponseMessage
-        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", 0), New SqlParameter("@email", emailAddress), New SqlParameter("@scopeUserID", SessionBasket.CurrentVisitor.User.ID)})
-        Dim output = DT.Select.Select(Function(x) New User.UserLookup(x)).ToList
+    'Public Shared Function GetUserByEmail(Request As HttpRequestMessage, emailAddress As String) As HttpResponseMessage
+    '    Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+    '    Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", 0), New SqlParameter("@email", emailAddress), New SqlParameter("@scopeUserID", SessionBasket.CurrentVisitor.User.ID)})
+    '    Dim output = DT.Select.Select(Function(x) New User.UserLookup(x)).ToList
 
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
-        Return res
-    End Function
+    '    Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+    '    res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+    '    Return res
+    'End Function
 
 
     Public Shared Function CheckUser(Username As String, Mobile As String, Email As String) As String

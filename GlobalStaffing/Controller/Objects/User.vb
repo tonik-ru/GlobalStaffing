@@ -45,11 +45,11 @@ Public Class User
     Public Sub New(staturR As DataRow, uR As DataRow, FingerprintData As Dictionary(Of String, String), ProfileRestrictions As List(Of Integer))
         PopulateUser(staturR, uR, FingerprintData, ProfileRestrictions)
     End Sub
-    Public Sub New(emailAddess As String)
+    Public Sub New(emailAddess As String, ThemeID As Integer)
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
         Dim pList As New List(Of SqlParameter)
-        pList.Add(New SqlParameter("@customerID", 0))
+        pList.Add(New SqlParameter("@themeID", ThemeID))
         pList.Add(New SqlParameter("@email", emailAddess))
         pList.Add(New SqlParameter("@details", 1))
 
@@ -291,6 +291,54 @@ Public Class User
             Me.firstName = R("fname").ToString
             Me.lastName = R("lname").ToString
             Me.emailAddress = R("emailAddress").ToString
+        End Sub
+    End Class
+
+    Public Class UserViewBackoffice
+        Public Property id As Integer
+        Public Property username As String
+        Public Property fname As String
+        Public Property lname As String
+        Public Property emailAddress As String
+        Public Property phoneNumber As String
+        Public Property phoneMobileCountryCode As String
+        Public Property emailAddressVerified As Boolean
+        Public Property phoneMobileVerified As Boolean
+        Public Property kycBlockLevel As Integer
+        Public Property blockLevel As Integer
+        Public Property blockDate As DateTime
+        Public Property createDate As DateTime
+        Public Property kycApprove As DateTime
+        Public Property kycID As Integer
+        Public Property lastLogin As DateTime
+        Public Property loginCount As Integer
+        Public Property customerList As List(Of LookupItem)
+
+        Public Sub New()
+        End Sub
+
+        Public Sub New(R As DataRow)
+            customerList = New List(Of LookupItem)
+            Me.id = R("id")
+            Me.username = R("username").ToString
+            Me.fname = R("fname").ToString
+            Me.emailAddress = R("emailAddress").ToString
+            Me.phoneNumber = R("phoneNumber").ToString
+            Me.phoneMobileCountryCode = R("phoneMobileCountryCode").ToString
+            Me.emailAddressVerified = Common.ConvertBoolean(R("emailAddressVerified"))
+            Me.phoneMobileVerified = Common.ConvertBoolean(R("phoneMobileVerified"))
+            Me.kycBlockLevel = Common.ConvertInteger(R("kycBlockLevel"))
+            Me.blockLevel = Common.ConvertInteger(R("blockLevel"))
+            Me.blockDate = Common.ConvertDate(R("blockDate"))
+            Me.createDate = Common.ConvertDate(R("createDate"))
+            Me.kycApprove = Common.ConvertDate(R("kycApprove"))
+            Me.kycID = Common.ConvertInteger(R("kycID"))
+            Me.lastLogin = Common.ConvertDate(R("lastLogin"))
+            Me.loginCount = Common.ConvertInteger(R("loginCount"))
+            R("customers").ToString.Split(",").ToList.ForEach(Sub(x)
+                                                                  Dim parts = Split(x, "~")
+                                                                  customerList.Add(New LookupItem() With {.ID = parts(1), .Value = parts(0)})
+                                                              End Sub)
         End Sub
     End Class
 End Class

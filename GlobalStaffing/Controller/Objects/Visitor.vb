@@ -215,7 +215,7 @@ Public Class Visitor
                                                         ElseIf String.IsNullOrEmpty(x.EntryWallet.CoinCode) Then
                                                             Throw New Exception("Entry Wallet Coin missing. Customer:" & x.Name & " / Wallet: " & x.EntryWallet.ID)
                                                         End If
-                                                        Return SessionBasket.AvailableFunds(x.ID, x.EntryWallet.Address, x.EntryWallet.CoinCode).availableFiat >= 20
+                                                        Return x.Accounts.Exists(Function(z) SessionBasket.AvailableFunds(x.ID, z.Address, z.CoinCode).availableFiat >= 20)
                                                     End Function) IsNot Nothing Then
                             Return False
                         Else

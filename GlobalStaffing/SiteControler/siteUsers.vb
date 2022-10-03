@@ -867,30 +867,30 @@ Public Class siteUsers
     Public Shared Function UserLookup(Request As HttpRequestMessage) As HttpResponseMessage
         Throw New Exception("Discontinued feature.  too much info going out")
 
-        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
-        Dim email As String = ReqParams("email")
+        'Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        'Dim email As String = ReqParams("email")
 
-        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", 0), New SqlParameter("@email", email), New SqlParameter("@scopeUserID", SessionBasket.CurrentVisitor.User.ID)})
-        Dim output As New List(Of Dictionary(Of String, String))
+        'Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        'Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", 0), New SqlParameter("@email", email), New SqlParameter("@scopeUserID", SessionBasket.CurrentVisitor.User.ID)})
+        'Dim output As New List(Of Dictionary(Of String, String))
 
-        If DT.Rows.Count > 0 Then
-            For Each R As DataRow In DT.Rows
-                Dim u As New Dictionary(Of String, String)
-                u.Add("id", R("id").ToString)
-                u.Add("fname", R("fname").ToString)
-                u.Add("lname", R("lname").ToString)
-                u.Add("emailAddress", R("emailAddress").ToString)
-                u.Add("username", R("username").ToString)
+        'If DT.Rows.Count > 0 Then
+        '    For Each R As DataRow In DT.Rows
+        '        Dim u As New Dictionary(Of String, String)
+        '        u.Add("id", R("id").ToString)
+        '        u.Add("fname", R("fname").ToString)
+        '        u.Add("lname", R("lname").ToString)
+        '        u.Add("emailAddress", R("emailAddress").ToString)
+        '        u.Add("username", R("username").ToString)
 
-                output.Add(u)
-            Next
-        End If
+        '        output.Add(u)
+        '    Next
+        'End If
 
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        Dim js As New Script.Serialization.JavaScriptSerializer()
-        res.Content = New StringContent(js.Serialize(output), Encoding.UTF8, "application/json")
-        Return res
+        'Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        'Dim js As New Script.Serialization.JavaScriptSerializer()
+        'res.Content = New StringContent(js.Serialize(output), Encoding.UTF8, "application/json")
+        'Return res
     End Function
 
     Public Shared Function TransactionApprovalRules(Request As HttpRequestMessage) As HttpResponseMessage

@@ -161,10 +161,10 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowTransfer") Then
                             Return True
                         End If
-                    Case "userslogin", "userslogoff", "usersregister", "savecustomerpin", "savecustomergroup", "savekyc", "sessionsettings", "savekycdoc", "usersgetkyc", "userstempinfo"
+                    Case "userslogin", "userslogoff", "usersregister", "savecustomerpin", "savecustomergroup", "savekyc", "sessionsettings", "savekycdoc", "usersgetkyc", "userstempinfo", "getannouncement", "saveannouncement"
                         'users new - open permissions
                         Return True
-                    Case "changepassword", "resetpin", "reset2fa", "resetquestions", "saveemailsecuritycode", "verifyphoneemail", "getannouncement", "saveannouncement"
+                    Case "changepassword", "resetpin", "reset2fa", "resetquestions", "saveemailsecuritycode", "verifyphoneemail"
                         'users new - check inside logic
                         Return True
                     Case "getusers", "saveuser", "savecustomermaster", "sendinvite", "saveuserprofiles"
@@ -172,7 +172,7 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowUsers") Then
                             Return True
                         End If
-                    Case "unblockuser"
+                    Case "unblockuser", "backofficegetusers", "backofficegetuserdetails"
                         'kyc new
                         If p.IsInRole("master") Then
                             Return True

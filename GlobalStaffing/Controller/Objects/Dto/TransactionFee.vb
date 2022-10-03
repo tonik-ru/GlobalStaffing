@@ -22,7 +22,7 @@
         ElseIf R("type") = 9 AndAlso Val(R("fromAmountFiat").ToString) = 0 Then
             type = "Archive"
             name = R("description").ToString
-            transAmount = ""
+            transAmount = 0
         Else
             If R("Type") <> 9 AndAlso R("toWallet").ToString <> "" AndAlso R("toWallet").ToString.StartsWith("card:") = False AndAlso R("toWallet").ToString.StartsWith("DebitCard:") = False Then
                 type &= " ( " & Right(R("toWallet"), 4) & " )"

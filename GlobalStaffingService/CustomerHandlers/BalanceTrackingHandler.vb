@@ -94,7 +94,7 @@ Public Class BalanceTrackingHandler
 
         Dim pList As New List(Of SqlParameter)
         pList.Add(New SqlParameter("@g", A.groupID))
-        Dim DT = Await DB.ExecuteTextDTAsync(CN, "SELECT isnull(max(id),0) FROM transactions where fromGroupID=@g or toGroupID=@g", pList.ToArray, False).ConfigureAwait(False)
+        Dim DT = Await DB.ExecuteTextDTAsync(CN, "SELECT isnull(max(id),0) FROM transactions with (nolock) where fromGroupID=@g or toGroupID=@g", pList.ToArray, False).ConfigureAwait(False)
         Dim lastTxID = CInt(DT.Rows(0)(0))
         pList.Clear()
         pList.Add(New SqlParameter("@cid", CustomerID))

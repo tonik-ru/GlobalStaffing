@@ -42,7 +42,7 @@ Public Class blockedIPs
 
 
             html.Clear()
-            Dim DT As DataTable = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@blockedOnly", 1), New SqlParameter("@customerID", 0)})
+            Dim DT As DataTable = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@blockedOnly", 1), New SqlParameter("@customerID", 0), New SqlParameter("@themeID", SessionBasket.CurrentTheme("").ID)})
             html.Append(
                     "<div class='grid_regular borderRadius shadow-normal'>" &
                     "    <Table Class=""cell-valignMiddle"">" &

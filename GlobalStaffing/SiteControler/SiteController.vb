@@ -1184,7 +1184,7 @@ Public Class SiteController
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function GetCustomersByEmail(<FromBody> emailAddress As String) As HttpResponseMessage
-        'Throw New Exception("not available through json")
+        Throw New Exception("not available through json")
         restUsers.GetCustomersByEmail(emailAddress)
         Return Nothing
     End Function
@@ -1209,6 +1209,16 @@ Public Class SiteController
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function unblockUser(<FromBody> req As UnblockUserInput) As HttpResponseMessage
         Return restUsers.UnblockUser(Request, req)
+    End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function backofficeGetUsers(<FromBody> req As BackofficeGetUsersInput) As HttpResponseMessage
+        Return restUsers.BackofficeGetUsers(Request, req)
+    End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function backofficeGetUserDetails(<FromBody> req As BackofficeGetUserDetailsInput) As HttpResponseMessage
+        Return restUsers.BackofficeGetUserDetails(Request, req)
     End Function
 
 

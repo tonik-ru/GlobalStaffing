@@ -260,7 +260,7 @@ Public Class NftFeeHandler
                                                        .groupName = $"Hosting {newdt.ToShortDateString}",
                                                        .dt = newdt,
                                                        .hr = hour,
-                                                       .Description = $"{CultureInfo.CurrentCulture.TextInfo.ToTitleCase(X.Description)} {kwUsed}kW  @{FormatCurrency(cost)}",
+                                                       .Description = $"{CultureInfo.CurrentCulture.TextInfo.ToTitleCase(X.Description)} {kwUsed}kW  @{FormatCurrency(cost, 3)}",
                                                        .flatHarvestDriven = X.flatHarvestDriven,
                                                        .units = 1,
                                                        .valueF = Math.Ceiling(cost * kwUsed * 10000D) / 10000D}

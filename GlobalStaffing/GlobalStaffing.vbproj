@@ -486,6 +486,10 @@
     <Compile Include="Controller\Biz\Services\WyreApiKeyService.vb" />
     <Compile Include="Controller\Biz\Services\WyreCustomerWalletService.vb" />
     <Compile Include="Controller\Objects\Dto\Announcement.vb" />
+    <Compile Include="Controller\Objects\Dto\BackofficeGetUserDetailsInput.vb" />
+    <Compile Include="Controller\Objects\Dto\BackofficeGetUserDetailsResult.vb" />
+    <Compile Include="Controller\Objects\Dto\BackofficeGetUsersInput.vb" />
+    <Compile Include="Controller\Objects\Dto\BackofficeGetUsersResult.vb" />
     <Compile Include="Controller\Objects\Dto\CreateCreditInput.vb" />
     <Compile Include="Controller\Objects\Dto\CreateCreditResult.vb" />
     <Compile Include="Controller\Objects\Dto\ExportNFTAssetsInput.vb" />
@@ -503,6 +507,7 @@
     <Compile Include="Controller\Objects\Dto\SaveNFTPaymentAccountInput.vb" />
     <Compile Include="Controller\Objects\Dto\TransactionViewCredit.vb" />
     <Compile Include="Controller\Objects\Dto\UnblockUserInput.vb" />
+    <Compile Include="Controller\Objects\KYCcustomer.vb" />
     <Compile Include="Core\CacheManager\JsonCacheSerializer.vb" />
     <Compile Include="Controller\Biz\Services\Nft\NftTokenService.vb" />
     <Compile Include="Controller\Objects\AccountCoin.vb" />

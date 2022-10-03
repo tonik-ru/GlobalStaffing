@@ -1445,7 +1445,7 @@ Public Class SessionBasket
                                                         .waitingTransaction = DT.Rows(0)("waitingTransaction"), 'value2
                                                         .interestFiatPending = DT.Rows(0)("interestFiatPending"),
                                                         .Total = DT.Rows(0)("amountFiatTotal"),
-                                                        .Dt = Common.ConvertDate(DT.Rows(0)("dt").ToString),
+                                                        .DT = Common.ConvertDate(DT.Rows(0)("dt").ToString),
                                                         .Earned = DT.Rows(0)("amountEarned")
                                                         }
 
@@ -1646,14 +1646,14 @@ Public Class SessionBasket
                         Dim ec As New ExchangeService.TokensExchangeServiceClient()
                         Dim res As ExchangeService.ListBankAccountsResult = ec.ListBankAccounts(New ExchangeService.ListBankAccountsRequest _
                                                                                                 With {.Exchange = ExchangeID,
-                                                                                                      .ExchangeApi = New ExchangeService.ExchangeApi With {.ApiKey = APIKey, .ApiSecret = secretKey},
+                                                                                                      .ExchangeApi = New ExchangeService.ExchangeApi With {.APIKey = APIKey, .ApiSecret = secretKey},
                                                                                                       .Proxy = New ExchangeService.ProxyAccount With {.RawData = Proxy}
                                                                                                 })
 
 
                         For Each a As ExchangeService.BankAccount In res.Accounts
                             accounts.Add(New DataItem With {.Value3 = 2,
-                                                    .ID = a.Id,
+                                                    .id = a.Id,
                                                     .Value = If(a.Status.ToString.ToLower <> "active", "( " & a.Status & ") ", "") & a.Name,
                                                     .Value2 = a.Name})
                         Next
@@ -1728,7 +1728,7 @@ Public Class SessionBasket
                     Dim pending As Decimal = 0
                     Dim rows As DataRow() = DT.Select("source=3")
                     If rows.Count > 0 Then pending = rows(0)("amount")
-                    balance.Add(New DataItem With {.ID = "wallet", .Value = 0, .Value2 = pending})
+                    balance.Add(New DataItem With {.id = "wallet", .Value = 0, .Value2 = pending})
 
 
                     Dim W = CurrentVisitor()?.ActiveCustomer?.Accounts.FirstOrDefault(Function(x) x.Type = eAccountType.IncomeWallet)
@@ -1738,7 +1738,7 @@ Public Class SessionBasket
                         Dim address = If(W.IsBB, W.bbWallet, W.Address)
                         Dim temp As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(address, C)).GetAwaiter.GetResult())
                         Dim usdcAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
-                        balance.Add(New DataItem With {.ID = "usdcWallet" & W.Address, .Value = usdcAmount, .Value2 = 0})
+                        balance.Add(New DataItem With {.id = "usdcWallet" & W.Address, .Value = usdcAmount, .Value2 = 0})
                     End If
 
 
@@ -1755,7 +1755,7 @@ Public Class SessionBasket
                         Try
                             res = ec.GetBalances(New ExchangeService.GetBalancesRequest _
                                     With {.Exchange = ExchangeService.Exchange.Coinbase,
-                                            .ExchangeApi = New ExchangeService.ExchangeApi With {.ApiKey = APIKey, .ApiSecret = secretKey},
+                                            .ExchangeApi = New ExchangeService.ExchangeApi With {.APIKey = APIKey, .ApiSecret = secretKey},
                                             .Proxy = New ExchangeService.ProxyAccount With {.RawData = Proxy}
                                     })
                         Catch ex As Exception
@@ -1768,7 +1768,7 @@ Public Class SessionBasket
                                 pending = 0
                                 If rows.Count > 0 Then pending = rows(0)("amount")
 
-                                balance.Add(New DataItem With {.ID = a.Asset, .Value = Math.Max(0, a.Balance - 1), .Value2 = pending})
+                                balance.Add(New DataItem With {.id = a.Asset, .Value = Math.Max(0, a.Balance - 1), .Value2 = pending})
                             Next
                         End If
 
@@ -1909,7 +1909,7 @@ Public Class SessionBasket
                     End If
 
                     Dim vendors As List(Of QbOnline.DataItems.QBO.QbVendor) = client.GetVendors(qbClient)
-                    output = vendors.Select(Function(x) New DataItem With {.ID = x.Id, .Value = x.Name}).ToList
+                    output = vendors.Select(Function(x) New DataItem With {.id = x.Id, .Value = x.Name}).ToList
 
                     cache.Insert(key, output, New CreatePolicy(1440, True), True, False)
 
@@ -1989,7 +1989,7 @@ Public Class SessionBasket
                     End If
 
                     Dim vendors As List(Of QbOnline.DataItems.QBO.QbAccount) = client.GetCategoriesList(qbClient)
-                    output = vendors.Select(Function(x) New DataItem With {.ID = x.Id, .Value = x.Name}).ToList
+                    output = vendors.Select(Function(x) New DataItem With {.id = x.Id, .Value = x.Name}).ToList
 
                     cache.Insert(key, output, New CreatePolicy(1440, True), True, False)
 
@@ -3077,7 +3077,7 @@ Public Class SessionBasket
                 Dim tempAmount As Decimal
                 If OutputAmountCurrency.isFiat Then
                     tempAmount = CoinRates.GetAmountFromFiatAsync("USDC", OutputAmountCurrency.CoinCode, OutputAmount).GetAwaiter.GetResult
-                    OutputAmountCurrency = New CryptoCoin With {.CoinCode = "USDC", .Network = "ETH"}
+                    OutputAmountCurrency = New CryptoCoin With {.CoinCode = "USDC", .network = "ETH"}
                 Else
                     tempAmount = OutputAmount
                 End If
@@ -3137,7 +3137,7 @@ Public Class SessionBasket
                                                                                                     .Asset = inputAsset,
                                                                                                     .ContractAddress = InputCoin.ContractAddress}
                                                                 },
-                .Output = New ExchangeService.AssetOutput With {.OutputAddress = toAddress,
+                .output = New ExchangeService.AssetOutput With {.OutputAddress = toAddress,
                                                                 .Amount = New ExchangeService.AssetAmount With {.Amount = If(Direction = eTransferDirection.Receiving OrElse feetype = eFeeType.GlossBased, OutputAmount, -1),
                                                                                                                 .Asset = New ExchangeService.AssetInfo With {
                                                                                                                                         .Asset = outputAmountAsset,
@@ -3157,8 +3157,8 @@ Public Class SessionBasket
                 .ReserveExists = ReserveExists,
                 .SendAnonymously = SendAnonymouslyPrivate,
                 .IntermediateWallets = splits,
-                .TaskDestination = taskDestination,
-                .CardProvider = cardProvider
+                .taskDestination = taskDestination,
+                .cardProvider = cardProvider
             }
 
             Dim response As ExchangeService.EstimateTransferResponseV2 = client.EstimateTransferV2(req)
@@ -3359,7 +3359,7 @@ Public Class SessionBasket
 
                             Dim client As New ExchangeService.TokensExchangeServiceClient
                             Dim res = client.GetAssetDetails(New ExchangeService.GetAssetDetailsRequest With {
-                                                     .Asset = New ExchangeService.AssetInfo With {.Asset = asset},
+                                                     .asset = New ExchangeService.AssetInfo With {.asset = asset},
                                                      .ExchangeInfo = New ExchangeService.ExchangeAccountAuth With {.Exchange = ExchangeService.Exchange.Binance, .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel}
                                                      }
                                                      )
@@ -4174,7 +4174,7 @@ Public Class SessionBasket
                             Dim team = New AsanaTeam With {.ID = t.gid,
                                                            .Name = t.name.Replace(" *", ""),
                                                            .Users = asana.GetUsersInTeam(t.gid).Data.Select(Function(x) New AsanaTeam.User With {.ID = x.gid, .Name = x.name}).ToList,
-                                                           .Projects = New List(Of AsanaTeam.AsanaProject)
+                                                           .projects = New List(Of AsanaTeam.AsanaProject)
                                                           }
 
                             Dim projects = asana.GetTeamProjects(team.ID).Data.Where(Function(x) x.name.EndsWith("*")).ToList
@@ -4482,8 +4482,15 @@ Public Class SessionBasket
         End Set
     End Property
 
-
     Public Shared Property KYC(ID As Long) As KYC
+        Get
+            Return KYC(ID, False)
+        End Get
+        Set(value As KYC)
+            KYC(ID, False) = value
+        End Set
+    End Property
+    Public Shared Property KYC(ID As Long, CustomerDetails As Boolean) As KYC
         Get
             Dim key As String = "kyc" & ID
 
@@ -4496,7 +4503,9 @@ Public Class SessionBasket
 
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
             output = CType(cache.Retrieve(key, False), KYC)
-
+            If CustomerDetails AndAlso output IsNot Nothing AndAlso output.ID > 0 AndAlso output.BalanceSet = False Then
+                output = Nothing 'pull new kyc with balance
+            End If
             If output Is Nothing Then
                 Try
                     cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
@@ -4511,6 +4520,8 @@ Public Class SessionBasket
                         Else
                             Dim params As New List(Of SqlParameter)
                             params.Add(New SqlParameter("@id", ID))
+                            If CustomerDetails Then params.Add(New SqlParameter("@customerDetails", 1))
+
                             Dim CN As SqlConnection = SessionBasket.CN
                             Using CN
                                 Dim DS = DB.ExecuteDS(CN, "spGetKYC", params.ToArray)

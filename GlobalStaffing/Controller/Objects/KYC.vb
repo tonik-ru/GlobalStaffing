@@ -1,4 +1,8 @@
 ﻿Imports System.Data.SqlClient
+Imports Org.BouncyCastle.Crypto
+Imports System.Windows.Controls
+Imports PlaidApiClient.Models
+Imports SumSub
 
 <Serializable>
 Public Class KYC
@@ -46,7 +50,7 @@ Public Class KYC
     Public Property Documents As New List(Of KYCdoc)
     Public Property IsDocumentsLoaded As Boolean
     Public Property WhiteListRules As New List(Of DataItem)
-    Public Property CustomerLookup As New Dictionary(Of Integer, DataItem)
+    Public Property CustomerLookup As New Dictionary(Of Integer, KYCcustomer)
 
     Public Property FirstName As String
     Public Property LastName As String
@@ -64,6 +68,7 @@ Public Class KYC
     Public Property MobileVerificationCode As String
     Public Property VerificationDate As DateTime
 
+    Public Property BalanceSet As Boolean
     Public Property Balance As Decimal
     Public Property Total As Decimal
     Public Property Total30 As Decimal
@@ -127,16 +132,24 @@ Public Class KYC
 
             CustomerLookup = R.Table.DataSet.Tables("CustomerLookup").Select.ToDictionary(
                                             Function(x) CInt(x("id")),
-                                            Function(y) New DataItem With
-                                                {.ID = CInt(y("id")),
-                                                 .Value = y("name").ToString,
-                                                 .Value2 = y("activeStatus"),
-                                                 .Value3 = y("tierID")})
+                                            Function(y)
+                                                Dim k = New KYCcustomer With
+                                                    {.id = CInt(y("id")),
+                                                     .name = y("name").ToString,
+                                                     .activeStatus = y("activeStatus"),
+                                                     .tierID = y("tierID")}
+
+                                                If y.Table.Columns.Contains("balance") Then
+                                                    SetBalance(y)
+                                                End If
+
+                                                Return k
+                                            End Function)
         End If
 
         Me.UserID = R("userID")
         Me.CustomerID = Common.ConvertInteger(R("customerID"))
-        Me.businessAccountType = Common.ConvertInteger(R("businessAccountType"))
+        Me.BusinessAccountType = Common.ConvertInteger(R("businessAccountType"))
         Me.FirstName = R("fname").ToString
         Me.LastName = R("lname").ToString
         Me.EmailAddress = R("emailAddress").ToString
@@ -146,15 +159,20 @@ Public Class KYC
         Me.MobileVerified = Common.ConvertInteger(R("phoneMobileVerified"))
 
         If R.Table.Columns.Contains("riskScore") Then
-            Me.Balance = Common.ConvertDecimal(R("balance"))
-            Me.Total = Common.ConvertDecimal(R("total"))
-            Me.Total30 = Common.ConvertDecimal(R("total30"))
-            Me.Total30 = Common.ConvertInteger(R("riskScore"))
+            Me.RiskScore = Common.ConvertInteger(R("riskScore"))
+            SetBalance(R)
         End If
 
         Me.themeURL = Common.ConvertString(R("themeURL"))
         Me.activeCustomerID = Common.ConvertInteger(R("activeCustomerID"))
         Me.activeCustomerName = Common.ConvertString(R("activeCustomerName"))
+    End Sub
+
+    Public Sub SetBalance(R As DataRow)
+        Me.BalanceSet = True
+        Me.Balance = Common.ConvertDecimal(R("balance"))
+        Me.Total = Common.ConvertDecimal(R("total"))
+        Me.Total30 = Common.ConvertDecimal(R("total30"))
     End Sub
 
     Public Sub Save(CN As SqlConnection, Optional lockUser As Integer = -1, Optional lockCustomer As Customer.eActiveStatus = Customer.eActiveStatus.None)
@@ -376,6 +394,7 @@ Enum eKYCMode As Integer
     Customer = 2
 End Enum
 
+
 Public Class kycView1
     Public Property kycMode As String
     Public Property sumSubFlow As String
@@ -386,6 +405,7 @@ Public Class kycView1
 
     Public Property id As Long
     Public Property applicantID As String
+    Public Property applicant As kycApplicant
     Public Property createDate As DateTime
     Public Property rejectDate As DateTime
     Public Property approveDate As DateTime
@@ -436,7 +456,7 @@ Public Class kycView1
     Public Property customerID As Integer
     Public Property customerName As String
     Public Property businessAccountType As Integer
-
+    Public Property customerLookup As List(Of KYCcustomer)
 
     Public Sub New()
     End Sub
@@ -480,9 +500,13 @@ Public Class kycView1
         Me.beneficialOwners = kyc.BeneficialOwners
         Me.operatingAddress = kyc.OperatingAddress
         Me.documents = kyc.Documents.Select(Function(x) New DataItem With {.ID = x.ID, .Value = x.typeID, .Value2 = x.Filename, .Value3 = x.Verified}).ToList
-
         Me.userID = kyc.UserID
-        Me.customerID = kyc.CustomerID
+        If kyc.CustomerID > 0 Then
+            Me.customerID = kyc.CustomerID
+            Me.customerName = kyc.CustomerLookup(customerID).name
+        Else
+            Me.customerLookup = kyc.CustomerLookup.Values.ToList
+        End If
         Me.businessAccountType = kyc.BusinessAccountType
         Me.firstName = kyc.FirstName
         Me.lastName = kyc.LastName
@@ -497,53 +521,53 @@ Public Class kycView1
         Dim out As New KYC
         Dim savedKYC As KYC = SessionBasket.KYC(Me.id)
 
-        out.id = Me.id
-        out.applicantID = Me.applicantID
-        out.createDate = Me.createDate
-        out.rejectDate = Me.rejectDate
+        out.ID = Me.id
+        out.ApplicantID = Me.applicantID
+        out.CreateDate = Me.createDate
+        out.RejectDate = Me.rejectDate
         out.ApproveDate = Me.approveDate
-        out.rejectMessage = Me.rejectMessage
-        out.rejectRequest = Me.rejectRequest
-        out.dob = Me.dob
-        out.ssn = Me.ssn
-        out.countryCode = Me.countryCode
-        out.address1 = Me.address1
-        out.address2 = Me.address2
-        out.city = Me.city
-        out.state = Me.state
-        out.postalCode = Me.postalCode
-        out.occupation = Me.occupation
-        out.grossIncome = Me.grossIncome
-        out.incomeSource = Me.incomeSource
-        out.accountPurpose = Me.accountPurpose
-        out.depositVolume = Me.depositVolume
-        out.depositNumber = Me.depositNumber
-        out.withdrawVolume = Me.withdrawVolume
-        out.withdrawNumber = Me.withdrawNumber
-        out.bankRoutingNum = Me.bankRoutingNum
-        out.bankAccountNum = Me.bankAccountNum
-        out.bankAccounType = Me.bankAccounType
-        out.bankNotes = Me.bankNotes
-        out.electronicSignature1 = Me.electronicSignature1
-        out.electronicSignature2 = Me.electronicSignature2
-        out.legalName = Me.legalName
-        out.companyType = Me.companyType
-        out.taxID = Me.taxID
-        out.website = Me.website
-        out.businessDate = Me.businessDate
-        out.publicBusiness = Me.publicBusiness
-        out.beneficialOwners = Me.beneficialOwners
-        out.operatingAddress = Me.operatingAddress
+        out.RejectMessage = Me.rejectMessage
+        out.RejectRequest = Me.rejectRequest
+        out.Dob = Me.dob
+        out.SSN = Me.ssn
+        out.CountryCode = Me.countryCode
+        out.Address1 = Me.address1
+        out.Address2 = Me.address2
+        out.City = Me.city
+        out.State = Me.state
+        out.PostalCode = Me.postalCode
+        out.Occupation = Me.occupation
+        out.GrossIncome = Me.grossIncome
+        out.IncomeSource = Me.incomeSource
+        out.AccountPurpose = Me.accountPurpose
+        out.DepositVolume = Me.depositVolume
+        out.DepositNumber = Me.depositNumber
+        out.WithdrawVolume = Me.withdrawVolume
+        out.WithdrawNumber = Me.withdrawNumber
+        out.BankRoutingNum = Me.bankRoutingNum
+        out.BankAccountNum = Me.bankAccountNum
+        out.BankAccounType = Me.bankAccounType
+        out.BankNotes = Me.bankNotes
+        out.ElectronicSignature1 = Me.electronicSignature1
+        out.ElectronicSignature2 = Me.electronicSignature2
+        out.LegalName = Me.legalName
+        out.CompanyType = Me.companyType
+        out.TaxID = Me.taxID
+        out.Website = Me.website
+        out.BusinessDate = Me.businessDate
+        out.PublicBusiness = Me.publicBusiness
+        out.BeneficialOwners = Me.beneficialOwners
+        out.OperatingAddress = Me.operatingAddress
         out.Documents = Me.documents.Select(Function(x) New KYCdoc With {.ID = Common.ConvertInteger(x.ID), .typeID = Common.ConvertInteger(x.Value), .Filename = x.Value2, .Verified = Common.ConvertBoolean(x.Value3)}).ToList
 
-        out.userID = Me.userID
-        out.customerID = Me.customerID
-        out.businessAccountType = Me.businessAccountType
-        out.firstName = Me.firstName
-        out.lastName = Me.lastName
-        out.emailAddress = Me.emailAddress
-        out.mobile = Me.mobile
-        out.mobileCountryCode = Me.mobileCountryCode
+        out.UserID = Me.userID
+        out.CustomerID = Me.customerID
+        out.BusinessAccountType = Me.businessAccountType
+        out.FirstName = Me.firstName
+        out.LastName = Me.lastName
+        out.EmailAddress = Me.emailAddress
+        out.Mobile = Me.mobile
+        out.MobileCountryCode = Me.mobileCountryCode
         out.EmailVerified = Me.emailVerified
         out.MobileVerified = Me.mobileVerified
 
@@ -560,4 +584,86 @@ Public Class kycView1
 
         Return out
     End Function
+End Class
+
+Public Class kycApplicant
+    Public Property reviewStatus As String
+    Public Property reviewDate As DateTime
+    Public Property reviewType As String
+    Public Property riskScore As String
+    Public Property riskLevel As String
+    Public Property riskCheckDate As DateTime
+    Public Property riskitems As List(Of LookupItem)
+    Public Property documents As New List(Of ApplicantDoc)
+    Public Sub New()
+    End Sub
+
+    Public Sub New(applicantID As String, sumSubClient As SumSub.SumSubClient)
+        Dim applicant As SumSub.Models.Applicant = Nothing
+        Dim docs As SumSub.Models.RequiredIdDocsStatus = Nothing
+
+        Try
+            docs = sumSubClient.GetApplicantStatus(applicantID)
+            If docs IsNot Nothing AndAlso ((docs.SELFIE IsNot Nothing AndAlso docs.SELFIE.imageIds.Count > 0) OrElse (docs.IDENTITY IsNot Nothing AndAlso docs.IDENTITY.imageIds.Count > 0)) Then
+                applicant = sumSubClient.GetApplicantData(applicantID)
+            End If
+        Catch ex As Exception
+            Debug.Print("applicant not found")
+        End Try
+
+        If applicant Is Nothing Then
+            Return
+        End If
+
+
+        Try
+            Me.reviewStatus = applicant.Review.ReviewResult.ReviewAnswer.ToLower
+        Catch ex As Exception
+            Me.reviewStatus = "unknown"
+        End Try
+        Me.reviewDate = applicant.Review.CreateDate
+        Me.reviewType = If(applicant.Review.AutoChecked, "Auto", "Manual")
+
+
+
+        If applicant.ApplicantRiskLevel IsNot Nothing Then
+            Me.riskScore = applicant.ApplicantRiskLevel.RiskScoreInfo.Answer.ToLower
+            Me.riskLevel = applicant.ApplicantRiskLevel.RiskLevel
+            Me.riskCheckDate = applicant.ApplicantRiskLevel.RiskScoreInfo.ModifiedAt.ToShortDateString()
+            Me.riskitems = applicant.ApplicantRiskLevel.RiskScoreInfo.RiskScoreItems.Select(Function(x)
+                                                                                                Dim statusLight As String = "yellow"
+                                                                                                If x.Answer.ToLower = "green" Then
+                                                                                                    statusLight = "green"
+                                                                                                End If
+                                                                                                Return New LookupItem With {.ID = x.Category, .Value = statusLight}
+                                                                                            End Function).ToList
+        End If
+
+        For Each item In docs.AllDocs
+            For Each id In item.Value.imageIds
+                Dim result = item.Value.imageReviewResults(id)
+                Dim img = sumSubClient.GettingDocumentImages(applicant.InspectionId, id)
+
+                Me.documents.Add(New ApplicantDoc With {
+                                        .id = item.Key,
+                                        .mime = img.Mime,
+                                        .content = img.Content,
+                                        .reviewAnswer = result.ReviewAnswer.ToLower,
+                                        .country = item.Value.country,
+                                        .type = item.Value.idDocType.ToUpper,
+                                        .rejectLabels = If(result.RejectLabels IsNot Nothing, result.RejectLabels.Select(Function(x) x).ToList, New List(Of String))
+                                  })
+            Next
+        Next
+    End Sub
+
+    Public Class ApplicantDoc
+        Public Property id As String
+        Public Property reviewAnswer As String
+        Public Property mime As String
+        Public Property content As String
+        Public Property type As String
+        Public Property country As String
+        Public Property rejectLabels As List(Of String)
+    End Class
 End Class

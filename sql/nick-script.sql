@@ -291,7 +291,7 @@ BEGIN
 				@amountCoinPending = 0
 		else
 		begin
-			select @amountCoin = FLOOR(balance * 100) / 100,
+			select @amountCoin = balance,
 				@amountFiat = FLOOR(balanceFiat * 100) / 100 
 			from customerAppBalance 
 			where appId = @appID
@@ -365,6 +365,39 @@ BEGIN
 
 	return 
 END
+GO
+
+create or alter function ftCustomerActivity
+(@customerID int)
+returns @info table  (		
+	coinBalance money,
+	fiatBalance money,
+	activityTotal money,
+	activity30Days money)
+as 
+begin
+	
+	declare @balance money, @balanceFiat money, @activityTotal money, @activity30Days money
+
+	select  
+		@balance= sum(balance),
+		@balanceFiat= sum(balanceFiat)
+	from customerApp app inner join customerAppBalance b on app.id = b.appId 
+	where app.customerID = @customerID 
+
+	select 
+		@activity30Days= sum(case when dateadd(month,1,createDate) > getdate() then fromAmountFiat else 0 end),
+		@activityTotal= sum(fromAmountFiat)
+	from transactions t 
+	where customerID = @customerID 
+		and type in (1,5,6,7) 
+		and confirmStatus = 2 
+
+	insert into @info
+	select @balance, @balanceFiat, @activityTotal, @activity30Days
+
+	return
+end
 GO
 
 create or ALTER TRIGGER [dbo].[trTransactionsUpdateBalance]
@@ -3836,4 +3869,379 @@ AS
 			where id = (select max(id) from customerAccountBankBalance where accountID = @accountID)
 		end
 	end
+GO
+
+ALTER proc [dbo].[spGetUser]
+@customerID int = null, 
+@themeID int = null,
+@userID int = null,
+@email nvarchar(100) = null,
+@password nvarchar(200) = null,
+@blocked bit = null,
+@searchEmail nvarchar(50) = null,
+@searchName nvarchar(50) = null,
+@searchPhone nvarchar(50) = null,
+@searchRegisterDtFrom datetime = null,
+@searchRegisterDtTo datetime = null,
+@searchActive tinyint = null,
+@details bit = null
+as
+	if isnull(@customerID,0) = 0 and isnull(@themeID,0)= 0 and isnull(@email,'') = ''
+		THROW 55001, 'UVE:User parent required', 1;
+	
+	if @email is not null and isnull(@themeID,0)= 0
+	begin
+		if @details is null
+			select u.id
+			  ,[username]
+			  ,[fname]
+			  ,[lname]
+			  ,u.[emailAddress]
+			  ,u.emailSecurityCode 
+			from users u
+			where emailAddress = @email 
+			and deleteDate is null
+			and (@password is null or password = @password)
+		else
+			select u.* 
+				,'kycApprove' = kyc.approveDate 
+				,'kycID' = kyc.id 
+				,'lastCustomerID' = null
+			from users u left join kycField kyc on u.id = kyc.userID and kyc.customerID is null
+			where emailAddress = @email 
+			and deleteDate is null
+			and (@password is null or password = @password)
+	end
+	else if @email is not null and @themeID > 0
+	begin
+		select distinct 
+		   u.id
+		  ,[username]
+		  ,[fname]
+		  ,[lname]
+		  ,u.[emailAddress]
+		  ,u.emailSecurityCode 
+	    from users u inner join userCustomer uc on u.id = uc.userID 
+			inner join customer c on c.id = uc.customerID 
+		where emailAddress like @email + '%'
+		and deleteDate is null
+		and c.themeID = @themeID 
+		
+	end
+	else if @customerID > 0
+	begin
+		SELECT u.[id]
+		  ,[username]
+		  ,[fname]
+		  ,[lname]
+		  ,u.[emailAddress]
+		  ,[allowTransfer]
+		  ,[allowProfiles]
+		  ,[allowRecipient]
+		  ,[allowInvoices]
+		  ,[allowInternalInvoices]
+		  ,[allowUsers]
+		  ,[allowDepositSchedule] 
+		  ,[allowNftAssets]
+		  ,[allowNftAssetsEdit]
+		  ,[allowReportPL]
+		  ,[allowReportTransactions]
+		  ,[createDate]
+		  ,[superUser]
+		  ,[twoFactorKeyID]
+		  ,c.name
+		  ,'customerID' = c.id
+		FROM [dbo].[users] u inner join userCustomer uc on u.id = uc.userID 
+			inner join customer c on c.id = uc.customerID 
+		where deleteDate is null
+		and (@userID is null or u.id = @userID) 
+		and customerID = @customerID
+
+		select up.* 
+		from users u inner join userDestinationProfile up on u.id = up.userID 
+			inner join userCustomer uc on u.id = uc.userID 
+		where u.deleteDate is null 
+		and (@userID is null or u.id = @userID) 
+		and customerID = @customerID
+	end
+	else
+	begin
+		SELECT u.[id]
+			,[username]
+			,u.fname
+			,u.lname
+			,u.emailAddress
+			,u.phoneMobile
+			,u.phoneMobileCountryCode
+			,u.emailAddressVerified
+			,u.phoneMobileVerified
+			,u.kycBlockLevel 
+			,uc.customers 
+			,blockDate
+			,blockLevel
+			,blockReason
+			,u.createDate 
+			,'kycApprove' = kyc.approveDate 
+			,'kycID' = kyc.id
+			,'lastLogin' = logs.loginDate
+			,'loginCount' = logs.loginCount 
+		FROM [dbo].[users] u 
+			inner join (select uc.userid,STRING_AGG(c.name + '~' + cast(c.id as varchar(10)), ',') 'customers'
+						from userCustomer uc inner join customer c on c.id = uc.customerID
+						where c.themeID = @themeID
+						group by uc.userID) as uc on u.id = uc.userID 
+			left join kycField kyc on kyc.userID = u.id and kyc.customerID is null
+			left join (select userid, 'loginDate' = max(loginDate), 'loginCount' = count(*) 
+						from userLoginLog 
+						where invalidLogin = 0 and loginDate > dateadd(month,-1,getdate()) 
+						group by userid) as logs on u.id = logs.userID 
+		where deleteDate is null 
+			and (isnull(@blocked,0) = 0 or u.blockLevel > 0 or u.kycBlockLevel > 0)
+			and (@searchEmail is null or u.emailAddress like @searchEmail + '%')
+			and (@searchName is null or u.fname like @searchName + '%' or u.lname like @searchName + '%')
+			and (@searchPhone is null or u.phoneMobile like @searchPhone)
+			and (@searchRegisterDtFrom is null or u.createDate >= @searchRegisterDtFrom)
+			and (@searchRegisterDtTo is null or u.createDate < dateadd(day,1,@searchRegisterDtTo))
+			and (@searchActive is null or logs.userID > 0)
+
+	end
+GO
+
+ALTER proc [dbo].[spGetKYC] 
+@id int = null,
+@applicantID nvarchar(100) = null,
+@lname nvarchar(50) = null,
+@fname nvarchar(50) = null,
+@fromDt datetime = null,
+@toDt datetime = null,
+@status int = null,
+@flag int = null,
+@customerDetails bit = null
+as
+
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+
+declare @ids table (id int, userID int, customerID int, riskScore int null, primary key (id, userid, customerID))
+
+if @id > 0
+	insert into @ids (id, userid,customerID) 
+	select @id,userID,isnull(customerID,0)
+	from kycField kyc
+	where id = @id
+else if @applicantID is not null
+	insert into @ids (id, userid,customerID)
+	select id,userID,isnull(customerID,0)
+	from kycField kyc
+	where kyc.applicantID = @applicantID 
+else if isnull(@flag,0) = 0
+	insert into @ids 
+	select kyc.id, u.id, c.id, -1
+	from kycField kyc inner join users u on u.id = kyc.userID 
+		inner join customer c on c.masterUserID = u.id
+	where (@lname is null or u.lname like @lname + '%')
+	and (@fname is null or u.fname like @fname + '%')
+	and (@fromDt is null or kyc.submitDate >= @fromDt)
+	and (@toDt is null or kyc.submitDate <= @toDt)
+	and (@status is null  
+			or (@status = 1 and  approveDate is null and rejectDate is null)
+			or (@status = 2 and  approveDate is not null and rejectDate is null)
+			or (@status = 3 and  approveDate is null and rejectDate is not null)
+		)
+/*else if @flag = 1 --flagged transaction 
+	insert into @ids
+	select kyc.id, u.id, c.id, sum(r.riskScore)
+	from transactionsMonitorRule tR
+		inner join monitorRule r on r.id = tr.ruleID and reviewDate is null
+		inner join customer c on c.id = tr.customerID 
+		inner join kycField kyc on kyc.userID = c.masterUserID 
+		inner join users u on u.id = kyc.userID 
+	where (@lname is null or u.lname like @lname + '%')
+	and (@fname is null or u.fname like @fname + '%')
+	and (@fromDt is null or tR.createDate >= @fromDt)
+	and (@toDt is null or tR.createDate <= @toDt)
+	and (@status is null  
+			or (@status = 1 and  approveDate is null and rejectDate is null)
+			or (@status = 2 and  approveDate is not null and rejectDate is null)
+			or (@status = 3 and  approveDate is null and rejectDate is not null)
+		)
+	group by kyc.id,u.id,c.id*/
+else if @flag > 0 -- = 2 --flagged users/accounts
+	insert into @ids
+	select kyc.id, u.id, c.id, sum(r.riskScore)
+	from customerMonitorRule cR
+		inner join monitorRule r on r.id = cr.ruleID and cr.whitelistDate is null and (cr.reviewDate is null or cr.reviewDate < cr.lastTriggerDate)
+		inner join customer c on c.id = cr.customerID 
+		inner join kycField kyc on kyc.userID = c.masterUserID  
+		inner join users u on u.id = kyc.userID 
+	where (@lname is null or u.lname like @lname + '%')
+	and (@fname is null or u.fname like @fname + '%')
+	and (@fromDt is null or cr.lastCheckDate >= @fromDt)
+	and (@toDt is null or cr.lastCheckDate <= @toDt)
+	and (@status is null  
+			or (@status = 1 and  approveDate is null and rejectDate is null)
+			or (@status = 2 and  approveDate is not null and rejectDate is null)
+			or (@status = 3 and  approveDate is null and rejectDate is not null)
+		)
+	group by kyc.id,u.id,c.id
+
+
+if @id is not null or @applicantID is not null
+begin
+
+	select kyc.[id]
+		,kyc.[userID]
+		,'customerID' = isnull(kyc.[customerID],ids.customerID) 
+		,kyc.[createDate]
+		,[submitDate]
+		,[rejectDate]
+		,[approveDate]
+		,[rejectMessage]
+		,[rejectRequest]
+		,[dob]
+		,[ssn]
+		,[ssnID]
+		,[countryCode]
+		,kyc.[address1]
+		,kyc.[address2]
+		,kyc.[city]
+		,kyc.[state]
+		,[postalCode]
+		,[occupation]
+		,[grossIncome]
+		,[incomeSource]
+		,[accountPurpose]
+		,[depositVolume]
+		,[depositNumber]
+		,[withdrawVolume]
+		,[withdrawNumber]
+		,[bankRoutingNum]
+		,[bankAccountNum]
+		,[bankAccounType]
+		,[bankNotes]
+		,[electronicSignature1]
+		,[electronicSignature2]
+		,[legalName]
+		,[companyType]
+		,[taxID]
+		,[businessDescription]
+		,[website]
+		,[businessDate]
+		,[publicBusiness]
+		,[beneficialOwners]
+		,[operatingAddress]
+		,[applicantID]
+		,u.fname
+		,u.lname
+		,u.emailAddress
+		,u.phoneMobile
+		,u.phoneMobileCountryCode
+		,u.emailAddressVerified
+		,u.phoneMobileVerified
+		,c.businessAccountType
+		,'masterUserKycID' = case when isnull(kyc.customerID,0) = 0 then 0
+						else (select top 1 id from kycField where userID = kyc.userID and customerid is null order by id desc)
+						end 
+		,'themeURL' = t.url
+		,activeCustomerID 
+		,'activeCustomerName' = ac.name 
+	from kycField kyc inner join @ids ids on kyc.id = ids.id
+		inner join users u on kyc.userID = u.id 
+		left join customer c on c.id = kyc.customerID 
+		left join theme t on t.id = kyc.activeThemeID 
+		left join customer ac on ac.id = kyc.activeCustomerID 
+	order by  kyc.submitDate 
+
+	select i.id,
+		kycID,
+		typeID,
+		imgID,
+		filename,
+		verified 
+	 from kycImage i inner join @ids ids on i.kycID = ids.id 
+
+	 select ids.customerID, r.ruleID, max(whitelistDate) 'whitelistDate'
+	 from customerMonitorRule r inner join @ids ids on r.customerID = ids.customerID 
+	 where whitelistDate is not null
+	 group by ids.customerID, r.ruleID
+
+	 if @customerDetails is null
+		 select c.id, c.name, c.activeStatus, c.tierID   
+		 from customer c inner join @ids ids on c.masterUserID = ids.userID 
+	 else
+ 		 select c.id, c.name, c.activeStatus, c.tierID
+			,'balance' = activity.coinBalance 
+			,'total' = activity.activityTotal
+			,'total30' =  activity.activity30Days
+		 from customer c 
+			inner join @ids ids on c.masterUserID = ids.userID 
+			cross apply dbo.ftCustomerActivity(c.id) activity
+
+end
+else
+	select kyc.[id]
+		,kyc.[userID]
+		,'customerID' = isnull(kyc.[customerID],ids.customerID) 
+		,kyc.[createDate]
+		,[submitDate]
+		,[rejectDate]
+		,[approveDate]
+		,[rejectMessage]
+		,[rejectRequest]
+		,[dob]
+		,[ssn]
+		,[ssnID]
+		,[countryCode]
+		,kyc.[address1]
+		,kyc.[address2]
+		,kyc.[city]
+		,kyc.[state]
+		,[postalCode]
+		,[occupation]
+		,[grossIncome]
+		,[incomeSource]
+		,[accountPurpose]
+		,[depositVolume]
+		,[depositNumber]
+		,[withdrawVolume]
+		,[withdrawNumber]
+		,[bankRoutingNum]
+		,[bankAccountNum]
+		,[bankAccounType]
+		,[bankNotes]
+		,[electronicSignature1]
+		,[electronicSignature2]
+		,[legalName]
+		,[companyType]
+		,[taxID]
+		,[businessDescription]
+		,[website]
+		,[businessDate]
+		,[publicBusiness]
+		,[beneficialOwners]
+		,[operatingAddress]
+		,[applicantID]
+		,u.fname
+		,u.lname
+		,u.emailAddress
+		,u.phoneMobile
+		,u.phoneMobileCountryCode
+		,u.emailAddressVerified
+		,u.phoneMobileVerified
+		,c.name
+		,'balance' = activity.coinBalance 
+		,'total' = activity.activityTotal
+		,'total30' =  activity.activity30Days
+		,ids.riskScore
+		,c.startDate  
+		,'themeURL' = t.url
+		,activeCustomerID 
+		,'activeCustomerName' = ac.name 
+	from @ids ids 
+		inner join users u on ids.userID = u.id 
+		inner join customer c on ids.customerID = c.id 
+		inner join kycField kyc on kyc.id = ids.id
+		left join theme t on t.id = kyc.activeThemeID 
+		left join customer ac on ac.id = kyc.activeCustomerID 
+		cross apply dbo.ftCustomerActivity(c.id) activity
+	order by  kyc.submitDate 
 GO
