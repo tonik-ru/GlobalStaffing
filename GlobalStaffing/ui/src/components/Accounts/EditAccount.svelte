@@ -8,6 +8,7 @@
 	import { exchangeTypes, accountType } from '../../services/misc/types';
 
 	export let open = false,
+		dashboard = false,
 		editType = '';
 	// data;
 
@@ -26,15 +27,17 @@
 
 	onMount(async () => {
 		await getApps();
-		console.log($AccountsEditInterface);
-		console.log($AccountsEditInterface.data['type']);
+		if (dashboard) {
+			await core.formatIfDashboard();
+		}
+
 		if ($AccountsEditInterface.data['type'] === accountType.Exchange) {
 			proxyList = await core.getProxies();
 		}
 		mounted = true;
 	});
 
-	onDestroy(() => {
+	onDestroy(async () => {
 		mounted = false;
 		proxyList = [];
 	});
@@ -46,8 +49,11 @@
 		allowFootSlot={true}
 		kind="crystal"
 		title="Edit"
+		on:close={() => {
+			core.closeModal();
+		}}
 		on:submit={() => {
-			core.updateAccount();
+			core.updateAccount(dashboard);
 		}}>
 		<div slot="subtitle" class="w100 {$device.mobile ? 'd-none' : ''}">
 			<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">

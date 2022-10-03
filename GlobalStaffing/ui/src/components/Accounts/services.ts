@@ -165,7 +165,6 @@ export class Accounts {
 			if (account.isDepositAllowed) wallets.push(account);
 		}
 
-		console.log(wallets);
 		_AccountsInterface.objects.forwardToWallets = wallets;
 		updateStore.store = AccountsInterface;
 		updateStore.value = _AccountsInterface;
@@ -357,7 +356,6 @@ export class Accounts {
 		if (response.ok) {
 			res = await response.json();
 		}
-		console.log(res);
 		return res;
 	};
 
@@ -681,7 +679,6 @@ export class Accounts {
 						return x.plaidID == banks[index].id;
 					});
 				}
-				console.log('Bank:->', banks, apps);
 			}
 
 			multiUpdateStore.store = AccountsInterface;
@@ -699,8 +696,6 @@ export class Accounts {
 				{ object: 'ui', key: 'b_count', value: banks.length },
 			];
 			multiUpdateStore.update();
-
-			console.log('Apps', apps, 'Wallets', wallets, 'Banks', banks, 'cards', cards);
 		}
 	};
 
@@ -711,7 +706,7 @@ export class Accounts {
 		await this.initPage();
 	};
 
-	updateAccount = async () => {
+	updateAccount = async (fromDashboard = false) => {
 		let result;
 		const _AccountsEditInterface = get(AccountsEditInterface);
 		if (
@@ -734,7 +729,7 @@ export class Accounts {
 				res = true;
 			}
 			if (res) {
-				result = await this.saveApp(_AccountsEditInterface.data['a'][0]);
+				result = await this.saveApp(_AccountsEditInterface.data['app'][0]);
 			}
 		}
 
@@ -743,9 +738,13 @@ export class Accounts {
 			modal.modalOpen = true;
 			modal.modalTitle = 'Account Updated Successfully';
 			modal.modalOnClose = async () => {
-				await this.close();
-				await this.initPage();
+				if (fromDashboard) {
+					await getAccounts();
+				} else {
+					await this.initPage(true);
+				}
 				await this.closeModal();
+				// await this.close();
 			};
 			modal.create();
 		}
@@ -755,9 +754,9 @@ export class Accounts {
 		multiUpdateStore.store = AccountsEditInterface;
 		multiUpdateStore.set = [
 			{ object: 'open', value: false },
-			{ object: 'data', value: undefined },
+			{ object: 'data', value: [] },
 		];
-		multiUpdateStore.update();
+		await multiUpdateStore.update();
 	};
 
 	afterSearch = () => {
@@ -814,7 +813,6 @@ export class Accounts {
 
 	toggleList = (e) => {
 		const _AccountsInterface = get(AccountsInterface);
-		console.log(e);
 		switch (e) {
 			case 1:
 			case 2:
@@ -866,6 +864,19 @@ export class Accounts {
 		}
 	};
 
+	formatIfDashboard = async () => {
+		await getApps(true);
+		const _AccountsEditInterface = get(AccountsEditInterface);
+
+		let app = get(apps).filter((e) => {
+			return e.id === _AccountsEditInterface.data['appID'];
+		});
+		_AccountsEditInterface.data['app'] = clone(app);
+		updateStore.store = AccountsEditInterface;
+		updateStore.object = 'data';
+		updateStore.value = _AccountsEditInterface.data;
+		updateStore.update();
+	};
 	// appsAddPopup = async() => {
 	//     await this.getProxies();
 	//     updateStore.store = AccountsInterface;
@@ -880,9 +891,10 @@ export class Accounts {
 }
 
 export const accountEdit = async (account) => {
+	let ac = clone(account);
 	multiUpdateStore.store = AccountsEditInterface;
 	multiUpdateStore.set = [
-		{ object: 'data', value: account },
+		{ object: 'data', value: ac },
 		{ object: 'open', value: true },
 	];
 	await multiUpdateStore.update();

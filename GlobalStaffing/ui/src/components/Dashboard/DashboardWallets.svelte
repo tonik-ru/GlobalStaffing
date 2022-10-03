@@ -551,7 +551,7 @@
 </Boundary>
 
 {#if $AccountsEditInterface.open}
-	<EditAccount bind:open={$AccountsEditInterface.open} />
+	<EditAccount bind:open={$AccountsEditInterface.open} dashboard />
 {/if}
 
 <style>

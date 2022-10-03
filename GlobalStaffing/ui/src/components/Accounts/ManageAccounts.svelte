@@ -24,8 +24,6 @@
 
 	onMount(async () => {
 		await core.initPage();
-		console.log($AccountsInterface.states.showWallets);
-
 		if (
 			$AccountsInterface.objects.banks.length == 0 &&
 			$AccountsInterface.objects.wallets.length == 0 &&
@@ -224,10 +222,10 @@
 																	{#each wallet.subAccounts as sub, i}
 																		{#if sub.coins && sub.coins.length}
 																			<!-- transition:fly|local={{ duration: 160 + (i > 5 ? 250 : i * 50), y: -25 }} -->
-																			<div class="mw_i dt bg-white ss br-100 p-1 ps-2 pe-3 w100 c-p" on:click={(el) => console.log(el, sub)}>
+																			<div class="mw_i dt bg-white ss br-100 p-1 ps-2 pe-3 w100 c-p" on:click={(el) => accountClick(el, i, 'wallet')}>
 																				<div class="d-flex jc-around ai-c gap-3">
 																					<div class="d-flex flex-row ai-c gap-2 w25">
-																						<span on:click={() => console.log(sub)}>
+																						<span>
 																							<SvgIcon coinCode={sub.coins[0].coinCode} showCoinCode={false} size={26} />
 																						</span>
 																						<div class="d-flex flex-column ai-s">
