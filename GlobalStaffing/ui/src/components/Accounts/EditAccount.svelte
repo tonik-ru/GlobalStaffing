@@ -261,9 +261,9 @@
 				</div>
 				<div class="fg mb-3 row">
 					<div class="col-12">
+						<!-- bind:value={$AccountsEditInterface.data['app'][0].autoReplinishMinTrigger_} -->
 						<Input
 							format="currency"
-							bind:value={$AccountsEditInterface.data['app'][0].autoReplinishMinTrigger_}
 							bind:valueUnmasked={$AccountsEditInterface.data['app'][0].autoReplinishMinTrigger}
 							disabled={$AccountsEditInterface.data &&
 								$AccountsEditInterface.data['app'] &&
@@ -274,9 +274,9 @@
 				</div>
 				<div class="fg mb-3 row">
 					<div class="col-12">
+						<!-- bind:value={$AccountsEditInterface.data['app'][0].autoReplinishAmount_} -->
 						<Input
 							format="currency"
-							bind:value={$AccountsEditInterface.data['app'][0].autoReplinishAmount_}
 							bind:valueUnmasked={$AccountsEditInterface.data['app'][0].autoReplinishAmount}
 							disabled={$AccountsEditInterface.data &&
 								$AccountsEditInterface.data['app'] &&

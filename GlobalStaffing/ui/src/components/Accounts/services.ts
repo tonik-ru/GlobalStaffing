@@ -855,9 +855,9 @@ export class Accounts {
 	toggleAutoReplanish = (data) => {
 		if (!data.app[0].autoReplenish) {
 			data.app[0].autoReplinishMinTrigger = 0;
-			data.app[0].autoReplinishMinTrigger_ = 0;
+			// data.app[0].autoReplinishMinTrigger_ = 0;
 			data.app[0].autoReplinishAmount = 0;
-			data.app[0].autoReplinishAmount_ = 0;
+			// data.app[0].autoReplinishAmount_ = 0;
 
 			updateStore.store = AccountsEditInterface;
 			updateStore.object = 'data';

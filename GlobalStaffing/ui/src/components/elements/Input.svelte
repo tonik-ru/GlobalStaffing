@@ -116,11 +116,14 @@
 
 	$: if (clearValueOnDisable && disabled && value) {
 		value = '';
+		valueUnmasked = '';
 	}
 
 	// checks on cycle update if component was in error state (cases where binded to data object updates it runs a new cycle on all binded components)
 	let hadErrorState = false;
 	let picker;
+	let userInputInteraction = false; // if user changed the input, not program
+
 	beforeUpdate(() => {
 		if (ref && ref.classList.contains('error')) {
 			hadErrorState = true;
@@ -295,6 +298,15 @@
 		isMounted = true;
 	});
 
+	let uiTmr;
+	const userInteracted = () => {
+		userInputInteraction = true;
+		clearTimeout(uiTmr);
+		uiTmr = setTimeout(() => {
+			userInputInteraction = false;
+		}, 100);
+	};
+
 	const handleFormat = async (clear) => {
 		if (!ref) return;
 		if (format != '') {
@@ -326,9 +338,14 @@
 		}, 30);
 	}
 
+	// Clear if value unmasked set to none
 	$: if (valueUnmasked !== prevValueUnmasked) {
 		if (value === prevValue && prevValueUnmasked !== valueUnmasked && valueUnmasked === '') {
 			handleFormat(true);
+		}
+
+		if (value === prevValue && prevValueUnmasked !== valueUnmasked && !userInputInteraction) {
+			value = valueUnmasked;
 		}
 	}
 
@@ -348,12 +365,14 @@
 	});
 
 	/* HIGHLIGHT ON INPUT FOCUS OPTION */
-	let highlightOnFocus = undefined;
-	if (selectAll != undefined && value != '') {
-		highlightOnFocus = () => {
+	// let highlightOnFocus = undefined;
+	const highlightOnFocus = () => {
+		if ((selectAll && value != '') || valueUnmasked || valueUnmasked === 0 || valueUnmasked === '0') {
 			ref.select();
-		};
-	}
+		}
+	};
+	// if (selectAll != undefined && value != '') {
+	// }
 
 	let fixTmr;
 	let time = 50;
@@ -506,7 +525,7 @@
 
 	// FORCE CLEAN MULTISPACE
 	const handleMultiSpace = () => {
-		if (!required && !autoComplete.length && value && !disabled && value.includes('  ')) {
+		if (!required && !autoComplete.length && value && !disabled && typeof value.includes == 'function' && value.includes('  ')) {
 			// required already has it's own checks for this. only for non-required inputs
 			value = value.replace(/\s\s+/g, ' ');
 		}
@@ -523,6 +542,7 @@
 
 	let unmaskTmr;
 	const bindUnmasked = () => {
+		console.log('bindunmasked');
 		if (!ref) return;
 		clearTimeout(unmaskTmr);
 		unmaskTmr = setTimeout(() => {
@@ -825,7 +845,8 @@
 			class:t-i={placeholder && !value}
 			bind:this={ref}
 			bind:value
-			on:input={format != '' && ref != null ? formatFix : undefined}
+			on:input={ref ? userInteracted : undefined}
+			on:input={format != '' && ref ? formatFix : undefined}
 			on:click={handleACStart}
 			on:input={format && (format == 'currency' || format.startsWith('currency')) && ref ? bindUnmasked : undefined}
 			on:input={(type == 'password' || type == 'password-confirm') && required && required != 'silent' && required != 'ignorePattern' ? handlePassTyping : undefined}
