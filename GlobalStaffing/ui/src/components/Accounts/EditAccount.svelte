@@ -26,6 +26,7 @@
 
 	onMount(async () => {
 		await getApps();
+		console.log($AccountsEditInterface);
 		console.log($AccountsEditInterface.data['type']);
 		if ($AccountsEditInterface.data['type'] === accountType.Exchange) {
 			proxyList = await core.getProxies();

@@ -148,7 +148,7 @@ export const AccountsInterface = writable(clone(AccountsMethods));
 
 const AccountEditMethods = {
 	open: false,
-	data: undefined,
+	data: [],
 };
 export const AccountsEditInterface = writable(clone(AccountEditMethods));
 
@@ -715,26 +715,26 @@ export class Accounts {
 		let result;
 		const _AccountsEditInterface = get(AccountsEditInterface);
 		if (
-			_AccountsEditInterface.data.type === accountType.IncomeWallet ||
-			_AccountsEditInterface.data.type === accountType.StorageWallet ||
-			_AccountsEditInterface.data.type === accountType.InterestWalet
+			_AccountsEditInterface.data['type'] === accountType.IncomeWallet ||
+			_AccountsEditInterface.data['type'] === accountType.StorageWallet ||
+			_AccountsEditInterface.data['type'] === accountType.InterestWalet
 		) {
-			_AccountsEditInterface.data.status = 3;
+			_AccountsEditInterface.data['status'] = 3;
 			result = await this.saveAccount(_AccountsEditInterface.data);
 		}
 
 		// THIS CODE NEEDS TO BE REPLACED COMPLETELY - THERE MUST NEVER BE ANY LOGIC THAT LOOKS FOR HARDCODED CURRENCY SYMBOL! SERVER MUST BRING STRIPPED UNFORMATTED DATA
-		if (_AccountsEditInterface.data.type === accountType.Bank || _AccountsEditInterface.data.type === accountType.Exchange || _AccountsEditInterface.data.type == accountType.DebitCard) {
-			_AccountsEditInterface.data.status = 3;
-			_AccountsEditInterface.data.app[0].status = 3;
+		if (_AccountsEditInterface.data['type'] === accountType.Bank || _AccountsEditInterface.data['type'] === accountType.Exchange || _AccountsEditInterface.data['type'] == accountType.DebitCard) {
+			_AccountsEditInterface.data['status'] = 3;
+			_AccountsEditInterface.data['app'][0].status = 3;
 			let res;
-			if (_AccountsEditInterface.data.type !== accountType.Bank) {
+			if (_AccountsEditInterface.data['type'] !== accountType.Bank) {
 				res = await this.saveAccount(_AccountsEditInterface.data);
 			} else {
 				res = true;
 			}
 			if (res) {
-				result = await this.saveApp(_AccountsEditInterface.data.app[0]);
+				result = await this.saveApp(_AccountsEditInterface.data['a'][0]);
 			}
 		}
 
@@ -879,14 +879,25 @@ export class Accounts {
 	// https://www.globaltest.com/api/Site/saveApp
 }
 
-export const accountEdit = (account) => {
-	console.log(account);
+export const accountEdit = async (ac) => {
+	// let data = {
+	// 	data: ac,
+	// 	open: true,
+	// };
+	// updateStore.store = AccountsEditInterface;
+	// updateStore.value = data;
+	// updateStore.value = data;
+	// await updateStore.update();
+
 	multiUpdateStore.store = AccountsEditInterface;
 	multiUpdateStore.set = [
+		{ object: 'data', value: ac },
 		{ object: 'open', value: true },
-		{ object: 'data', value: account },
 	];
-	multiUpdateStore.update();
+	await multiUpdateStore.update();
+
+	console.log(ac);
+	console.log(get(AccountsEditInterface));
 };
 
 /*
