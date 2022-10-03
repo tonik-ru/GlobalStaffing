@@ -2790,7 +2790,7 @@ Public Class PendingTransactionHandler
                             End If
                             If bbFromCoin Is Nothing Then
                                 Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, T, 0, 0, 0, EthReplenishment, T.fromAddress, FiatCode, reserve, fromCoin, T.toAddress).ConfigureAwait(False)
-                                If fromCoinCode.ToLower <> "btc" AndAlso fromCoinCode.ToLower <> "eth" AndAlso String.IsNullOrEmpty(id) Then
+                                If Not fromCoin.IsNative AndAlso String.IsNullOrEmpty(id) Then
                                     Return False
                                 End If
                             End If
