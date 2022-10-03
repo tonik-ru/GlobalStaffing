@@ -131,10 +131,12 @@
 									</span>
 								</div>
 								<div class="{$AccountsInterface.states.showWallets == true ? '' : 'd-none'} wallets" class:dn-i={$AccountsInterface.ui.w_count == 0}>
-									<DataGrid mobileFlex={true} mobileColumnsIndex="0,1,2" kind="minimal" flex={true} className="mb-3" componentClass="tlf gap-2">
+									<DataGrid mobileFlex={false} kind="minimal" flex={true} className="mb-3" componentClass="tlf gap-2">
 										<Device type="desktop,tablet">
 											<div class="g-h">
+												<!-- {#if $device.desktop} -->
 												<div class="g-c w10 nowrap">Pinned</div>
+												<!-- {/if} -->
 												<div class="g-c flex-2">Name</div>
 												<div class="g-c">Coin</div>
 												<div class="g-c jc-c">Transfers</div>
@@ -146,15 +148,17 @@
 											<div class="account_wrp" bind:this={$AccountsInterface.ui.ref.wallets[i]}>
 												<div class="accounts_w">
 													<div class="g-r flex-wrap account_i ai-c ss c-p" class:mb-0={wallet.multiCoin} on:click={(el) => accountClick(el, i, 'wallet')}>
-														<div class="g-c w10 nowrap">
-															<Button
-																className="pinButton"
-																icon={wallet.favorite ? 'pin-unset' : 'pin-set'}
-																kind={wallet.favorite ? 'success' : 'default'}
-																iconSize="xs"
-																onClick={() => core.unpin(wallet)} />
-														</div>
-														<div class="g-c mor3 flex-2">
+														{#if $device.desktop}
+															<div class="g-c w10 nowrap">
+																<Button
+																	className="pinButton"
+																	icon={wallet.favorite ? 'pin-unset' : 'pin-set'}
+																	kind={wallet.favorite ? 'success' : 'default'}
+																	iconSize="xs"
+																	onClick={() => core.unpin(wallet)} />
+															</div>
+														{/if}
+														<div class="g-c {$device.desktop ? 'flex-2' : 'flex-1'}">
 															<div class="acc_n d-flex flex-column">
 																<span class="fs80 mfs70 text-muted acc_typename lh-1">
 																	{wallet.typeName}
@@ -174,24 +178,26 @@
 															</div>
 														</div>
 
-														<div class="g-c mor3 flex-1">
+														<div class="g-c mor1 flex-1 coinIcon">
 															{#if !wallet.multiCoin}
 																{#if wallet.coins.length > 0}
-																	<SvgIcon coinCode={wallet.coins[0].coinCode} showCoinCode={true} size={26} />
+																	<SvgIcon coinCode={wallet.coins[0].coinCode} showCoinCode={$device.desktop ? true : false} size={26} />
 																{:else}
 																	-
 																{/if}
 															{:else}
 																<div class="d-flex ai-c">
-																	<ColorCircle text={'Multi Coin'} size={26} />
+																	<ColorCircle text={$device.desktop ? 'Multi Coin' : ''} size={26} />
 																	<span class="ms-1 nowrap lh-1 fs90 mfs80">MultiCoin</span>
 																</div>
 															{/if}
 														</div>
-														<div class="g-c mor3 flex-1 jc-c">
-															<SvgIcon className={wallet.isTransferAllowed ? 'text-success' : 'text-warning'} icon={wallet.isTransferAllowed ? 'check' : 'cross'} />
-														</div>
-														<div class="g-c mor3 flex-1 jc-e">
+														{#if $device.desktop}
+															<div class="g-c flex-1 jc-c">
+																<SvgIcon className={wallet.isTransferAllowed ? 'text-success' : 'text-warning'} icon={wallet.isTransferAllowed ? 'check' : 'cross'} />
+															</div>
+														{/if}
+														<div class="g-c flex-1 jc-e total">
 															<span class="t-6">
 																{FormatString.Currency(wallet.balanceFiat)}
 															</span>
@@ -277,7 +283,7 @@
 									</span>
 								</div>
 								<div class="{$AccountsInterface.states.showApps ? '' : 'd-none'} apps" class:dn-i={$AccountsInterface.ui.a_count == 0}>
-									<DataGrid mobileFlex={false} mobileColumnsIndex="0,1,2" kind="minimal" flex={true} className="mb-3" componentClass="tlf gap-2">
+									<DataGrid mobileFlex={false} kind="minimal" flex={true} className="mb-3" componentClass="tlf gap-2">
 										<Device type="desktop,tablet">
 											<div class="g-h">
 												<div class="g-c w10 nowrap">Pinned</div>
@@ -289,27 +295,31 @@
 										{#each $AccountsInterface.objects.apps as app, i}
 											<div class="account_wrp" bind:this={$AccountsInterface.ui.ref.apps[i]}>
 												<div class="g-r flex-wrap ai-c ss c-p account_i">
-													<div class="g-c w10 nowrap">
-														<Button
-															icon={app.favorite ? 'pin-unset' : 'pin-set'}
-															kind={app.favorite ? 'success' : 'default'}
-															iconSize="xs"
-															onClick={() => core.unpin(app)} />
-													</div>
-													<div class="g-c mor3 flex-2">
+													{#if $device.desktop}
+														<div class="g-c w10 nowrap">
+															<Button
+																icon={app.favorite ? 'pin-unset' : 'pin-set'}
+																kind={app.favorite ? 'success' : 'default'}
+																iconSize="xs"
+																onClick={() => core.unpin(app)} />
+														</div>
+													{/if}
+													<div class="g-c mor3 flex-2 app_name">
 														<div class="acc_n d-flex flex-column">
 															<span class="fs80 mfs70 text-muted acc_typename lh-1">
 																{#if app && app.app && app.app[0]}
 																	{getKeyByValue(exchangeTypes, app.app[0].exchangeID)}
 																{/if}
 															</span>
-															<span class="t-6 fs100 mfs90 lh-sm acc_name">{app.displayName}</span>
+															<span class="t-6 fs100 mfs90 lh-sm acc_name ">{app.displayName}</span>
 														</div>
 													</div>
-													<div class="g-c mor3 flex-1">
-														{#if app && app.app && app.app[0]}
-															{app.app[0].apiKey}
-														{/if}
+													<div class="g-c mor3 flex-1 ">
+														<span class="apiKey">
+															{#if app && app.app && app.app[0]}
+																{app.app[0].apiKey}
+															{/if}
+														</span>
 													</div>
 													<div class="g-c action">
 														<div class="d-flex gap-1 jc-e">
@@ -335,7 +345,7 @@
 									</span>
 								</div>
 								<div class="{$AccountsInterface.states.showBanks ? '' : 'd-none'} banks" class:dn-i={$AccountsInterface.ui.b_count == 0}>
-									<DataGrid mobileFlex={false} mobileColumnsIndex="0,1,2" kind="minimal" flex={true} className="mb-3" componentClass="tlf gap-2">
+									<DataGrid mobileFlex={false} kind="minimal" flex={true} className="mb-3" componentClass="tlf gap-2">
 										<Device type="desktop,tablet">
 											<div class="g-h">
 												<div class="g-c flex-1">Name</div>
@@ -358,12 +368,16 @@
 														</div>
 													</div>
 													<div class="g-c mor3 flex-1 banks_item">
-														{#if bank.app && bank.app[0]}
-															{bank.app[0].apiKey}
-														{/if}
+														<span class="apiKey">
+															{#if bank.app && bank.app[0]}
+																{bank.app[0].apiKey}
+															{:else}
+																-
+															{/if}
+														</span>
 													</div>
 													<div class="g-c action">
-														<div class="d-flex gap-1 jc-e">
+														<div class="d-flex gap-1 jc-e totals">
 															<Context items={coreDashboard.generateAccountContextItems(bank, true)} />
 														</div>
 													</div>
@@ -398,14 +412,16 @@
 										{#each $AccountsInterface.objects.cards as cards, i}
 											<div class="account_wrp" bind:this={$AccountsInterface.ui.ref.cards[i]}>
 												<div class="g-r flex-wrap ai-c ss c-p account_i" on:click={(el) => accountClick(el, i, 'card')}>
-													<div class="g-c w10 nowrap">
-														<Button
-															icon={cards.favorite ? 'pin-unset' : 'pin-set'}
-															className="pinButton"
-															kind={cards.favorite ? 'success' : 'default'}
-															iconSize="xs"
-															onClick={() => core.unpin(cards)} />
-													</div>
+													{#if $device.desktop}
+														<div class="g-c w10 nowrap">
+															<Button
+																icon={cards.favorite ? 'pin-unset' : 'pin-set'}
+																className="pinButton"
+																kind={cards.favorite ? 'success' : 'default'}
+																iconSize="xs"
+																onClick={() => core.unpin(cards)} />
+														</div>
+													{/if}
 													<div class="g-c mor3 flex-2">
 														<div class="acc_n d-flex flex-column">
 															<span class="fs80 mfs70 text-muted acc_typename lh-1">
@@ -414,7 +430,7 @@
 															<span class="t-6 fs100 mfs90 lh-sm acc_name">{cards.name}</span>
 														</div>
 													</div>
-													<div class="g-c mor3 flex-1">
+													<div class="g-c mor3 flex-1 total">
 														{cards.app[0].bankID}
 													</div>
 													<div class="g-c action">
@@ -477,9 +493,7 @@
 	:global(.brd025) {
 		border-radius: 0.25rem !important;
 	}
-	:global(.dataGrid.flex .g-r .g-c:not(.banks_item)) {
-		padding: 0 !important;
-	}
+
 	:global(.w10) {
 		max-width: 10% !important;
 	}
@@ -555,7 +569,50 @@
 		transition: padding 0.3s ease;
 	}
 
+	@media (max-width: 768px) {
+		.acc_name {
+			display: block;
+			width: 165px;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		.app_name {
+			width: 100px;
+		}
+		.coinIcon {
+			max-width: 40px;
+		}
+		:global(.g-c.action) {
+			padding-top: 0 !important;
+			padding-bottom: 0 !important;
+			border-bottom: none !important;
+		}
+		.total {
+			line-height: 26px;
+		}
+		.apiKey {
+			width: 65px;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+			line-height: 26px;
+			padding-left: 10px;
+			width: 56px;
+			display: block;
+			min-height: 16px;
+		}
+		:global(.bbDG:not(.isTable) .g-c.action) {
+			position: absolute;
+			right: 0px;
+			top: 10px;
+		}
+	}
 	@media (min-width: 992px) {
+		:global(.dataGrid.flex .g-r .g-c:not(.banks_item)) {
+			padding: 0 !important;
+		}
 		.account_i:hover,
 		.account_i:hover .g-c {
 			background: var(--bg-whitesmoke) !important;
