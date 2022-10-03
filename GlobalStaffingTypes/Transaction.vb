@@ -84,6 +84,10 @@
         feeStatus = Common.ConvertInteger(R("feeStatus"))
         gasStatus = Common.ConvertInteger(R("gasStatus"))
 
+        ExchangeState = CType(Common.ConvertInteger(R("exchangeState")), GlobalStaffingCrypto.ExchangeTaskState)
+        ExchangeStateDate = Common.ConvertDate(R("exchangeStateDate"))
+        LastError = Common.ConvertString(R("lastError"))
+        ThemeId = Common.ConvertInteger(R("themeId"))
     End Sub
 
     Public Property CustomerID As Integer
@@ -155,7 +159,10 @@
 
     Public Property feeStatus As eTransactionStatus
     Public Property gasStatus As eTransactionStatus
-
+    Public Property ExchangeState As GlobalStaffingCrypto.ExchangeTaskState
+    Public Property ExchangeStateDate As DateTime
+    Public Property LastError As String
+    Public Property ThemeId As Integer
     Public Overrides Function ToString() As String
         Return id.ToString & " " & fromAmount
     End Function

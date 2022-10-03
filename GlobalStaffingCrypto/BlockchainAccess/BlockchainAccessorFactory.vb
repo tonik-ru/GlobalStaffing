@@ -34,6 +34,16 @@ Namespace BlockchainAccess
             End Try
         End Function
 
+        Public Shared Function GetWyreAccessor(apiKey As Wyre.Model.WyreApiKeyInfo) As WyreAccessor
+            Try
+                Dim ws = ServiceFactory.GetService(Of IWyreWalletService)()
+                Dim apiClient = ApiClientFactory.GetMasterWyreApiClient(apiKey)
+                Return New WyreAccessor(ws, apiClient)
+            Catch ex As Exception
+                Return Nothing
+            End Try
+        End Function
+
         Public Shared Function GetBitcoinAccessor() As BitcoinAccessor
             Dim reader = New System.Configuration.AppSettingsReader()
             Dim nodeUrl = CStr(reader.GetValue("BtcUrl", GetType(String))) ' "http://144.168.49.242:8333/"

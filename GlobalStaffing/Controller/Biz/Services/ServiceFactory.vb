@@ -29,6 +29,8 @@ Namespace Biz.Services
             RegisterSingletonService(Of BinanceRateService)()
             RegisterSingletonService(Of IRatesService)(Function() GetService(Of BinanceRateService)())
             RegisterSingletonService(Of MessagesService)()
+            RegisterSingletonService(Of StateDurationRulesService)()
+            RegisterSingletonService(Of WyreApiKeyService)()
 
             jsonCache = CacheFactory.GetCache($"{SessionBasket.CacheName}_js")
             jsonCache.SetCustomSerialization(AddressOf JsonCacheSerializer.Serialize, AddressOf JsonCacheSerializer.Deserialize)
@@ -110,6 +112,14 @@ Namespace Biz.Services
 
         Public Shared Function GetMessagesService() As MessagesService
             Return GetService(Of MessagesService)()
+        End Function
+
+        Public Shared Function GetStateDurationRulesService() As StateDurationRulesService
+            Return GetService(Of StateDurationRulesService)()
+        End Function
+
+        Public Shared Function GetWyreApiKeyService() As WyreApiKeyService
+            Return GetService(Of WyreApiKeyService)()
         End Function
     End Class
 End Namespace

@@ -2,19 +2,36 @@
 Imports GlobalStaffing
 Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffingCrypto.BlockchainAccess.Model
+Imports GlobalStaffingCrypto.BlockchainAccess.Wyre.Model
 
 <WorkingPeriod(43200)>
 Public Class WyreWalletNameFixerHandler
     Inherits CommonHandlerBase
 
     Private _wcws As WyreCustomerWalletService
+    Private _allApps As List(Of CustomerCryptoWalletInfo)
 
     Public Sub New()
         _wcws = ServiceFactory.GetWyreCustomerWalletService()
     End Sub
 
     Protected Overrides Async Function RunAsync() As Task
-        Dim apiClient = GlobalStaffingCrypto.ApiClientFactory.GetMasterWyreApiClient()
+        Dim waks = ServiceFactory.GetWyreApiKeyService()
+        Dim wyreVariants = waks.GetAllChainVariants() _
+           .GroupBy(Function(x) $"{x.ApiKey}_{x.ApiSecret}")
+
+        For Each wvG In wyreVariants
+            Dim apiKey = wvG.First()
+            Try
+                Await ProcessApiKey(apiKey).ConfigureAwait(False)
+            Catch ex As Exception
+                Logger.Info("WyreWalletNameFixerHandler", $"ApiKey: {apiKey.ApiKey}{Environment.NewLine}{vbTab}{ex}")
+            End Try
+        Next
+    End Function
+
+    Private Async Function ProcessApiKey(apiKey As WyreApiKeyInfo) As Task
+        Dim apiClient = GlobalStaffingCrypto.ApiClientFactory.GetMasterWyreApiClient(apiKey)
         Dim pageSize = 50
         Dim offset = 0
 
@@ -32,10 +49,12 @@ Public Class WyreWalletNameFixerHandler
 
         If walletsToUpdate.Count = 0 Then Return
 
-        Dim allApps = Await _wcws.GetAll().ConfigureAwait(False)
-        allApps = allApps.Where(Function(x) x.WalletData IsNot Nothing AndAlso Not String.IsNullOrEmpty(x.Network)).ToList()
+        If _allApps Is Nothing Then
+            _allApps = Await _wcws.GetAll().ConfigureAwait(False)
+            _allApps = _allApps.Where(Function(x) x.WalletData IsNot Nothing AndAlso Not String.IsNullOrEmpty(x.Network)).ToList()
+        End If
 
-        Dim appsById = allApps.GroupBy(Function(x) x.WalletData.Id.ToLower()) _
+        Dim appsById = _allApps.GroupBy(Function(x) x.WalletData.Id.ToLower()) _
             .ToDictionary(Function(x) x.Key, Function(x) x.First())
 
         For Each w In walletsToUpdate
@@ -51,6 +70,5 @@ Public Class WyreWalletNameFixerHandler
             Logger.Info("WyreWalletNameFixerHandler", $"Updating wallet name: {w.Id}, CustomerId: {ccwi.CustomerId}, {w.Name} -> {updatedName}")
             Await apiClient.UpdateWallet(w.Id, New WyreApi.Model.UpdateWalletRequest With {.Name = updatedName}).ConfigureAwait(False)
         Next
-
     End Function
 End Class

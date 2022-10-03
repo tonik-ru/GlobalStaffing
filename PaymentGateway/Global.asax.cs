@@ -13,6 +13,7 @@ namespace PaymentGateway
         {
             GlobalConfiguration.Configure(WebApiConfig.Register);
             GlobalStaffingCrypto.Services.ServiceFactory.RegisterSingletonService<GlobalStaffingCrypto.Services.IWyreWalletService>(() => GlobalStaffing.Biz.Services.ServiceFactory.GetWyreCustomerWalletService());
+            GlobalStaffingCrypto.Services.ServiceFactory.RegisterSingletonService<GlobalStaffingCrypto.Services.IWyreApiKeyService>(() => GlobalStaffing.Biz.Services.ServiceFactory.GetWyreApiKeyService());
         }
     }
 }

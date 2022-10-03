@@ -248,9 +248,12 @@
     <Compile Include="AddressChangeAttackException.vb" />
     <Compile Include="CommonHandlers\IntermediateBalanceHandler.vb" />
     <Compile Include="CommonHandlers\ReserveHandler.vb" />
+    <Compile Include="CommonHandlers\TransactionDurationCheckProcessor.vb" />
     <Compile Include="CommonHandlers\UnloggedTransactionHandler.vb" />
     <Compile Include="CommonHandlers\WalletConsolidationConfirmationHandler.vb" />
     <Compile Include="CommonHandlers\WyreWalletNameFixerHandler.vb" />
+    <Compile Include="ConfigHelper.vb" />
+    <Compile Include="CryptoExtDataHelper.vb" />
     <Compile Include="CustomerHandlers\AgreementHandler.vb" />
     <Compile Include="CommonHandlers\DailyAgreementHandler.vb" />
     <Compile Include="CommonHandlers\CommonHandlerBase.vb" />
@@ -266,6 +269,7 @@
     <Compile Include="CommonHandlers\GasPriceHandler.vb" />
     <Compile Include="CustomerHandlers\HandlerBase.vb" />
     <Compile Include="CustomerHandlers\IncomingTransactionHandler.vb" />
+    <Compile Include="DTO\DurationNotification.vb" />
     <Compile Include="DTO\WalletChangeInfo.vb" />
     <Compile Include="DTO\WalletTransferRequest.vb" />
     <Compile Include="FeeHelper.vb" />

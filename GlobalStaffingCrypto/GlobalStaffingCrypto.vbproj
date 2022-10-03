@@ -232,6 +232,7 @@
     <Compile Include="BlockchainAccess\Tron\TronAccessor.vb" />
     <Compile Include="BlockchainAccess\Tron\TronTxLoader.vb" />
     <Compile Include="BlockchainAccess\Wyre\Model\WalletInfo.vb" />
+    <Compile Include="BlockchainAccess\Wyre\Model\WyreApiKeyInfo.vb" />
     <Compile Include="BlockchainAccess\Wyre\WyreAccessor.vb" />
     <Compile Include="BlockchainAccess\Wyre\WyreTxLoader.vb" />
     <Compile Include="Connected Services\ExchangeService\Reference.vb">
@@ -255,6 +256,7 @@
     <Compile Include="ExchangeTaskStatus.vb" />
     <Compile Include="BlockchainAccess\IBlockchainAccess.vb" />
     <Compile Include="LostTransactionException.vb" />
+    <Compile Include="Models\ExtData.vb" />
     <Compile Include="Models\MintNftRequestData.vb" />
     <Compile Include="Models\ObjectMapper.vb" />
     <Compile Include="My Project\AssemblyInfo.vb" />
@@ -274,6 +276,7 @@
     </Compile>
     <Compile Include="NodeNotReadyException.vb" />
     <Compile Include="SendTxLogRecord.vb" />
+    <Compile Include="Services\IWyreApiKeyService.vb" />
     <Compile Include="Services\IWyreWalletService.vb" />
     <Compile Include="Services\ServiceFactory.vb" />
     <Compile Include="TransactionDetail.vb" />

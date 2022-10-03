@@ -3,6 +3,7 @@ Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.BlockchainAccess
 Imports GlobalStaffingCrypto.ExchangeService
 Imports GlobalStaffingCrypto.Models
+Imports GlobalStaffingCrypto.Services
 Imports Nethereum.Hex.HexTypes
 
 Public Class Crypto
@@ -10,6 +11,7 @@ Public Class Crypto
     Protected Shared bbEth As New bbEth
     Protected Shared EthMultiSig As New EthMultiSig
     Protected Shared blockchainAccessors As Dictionary(Of String, IBlockchainAccess) = New Dictionary(Of String, IBlockchainAccess)()
+    Protected Shared wyreApiKeyService As IWyreApiKeyService
 
     Shared Sub New()
         SafeRegisterAccessor(CryptoCoin.NetworkTron, Function() BlockchainAccessorFactory.GetTronAccessor())
@@ -17,6 +19,29 @@ Public Class Crypto
         SafeRegisterAccessor(CryptoCoin.NetworkWyre, Function() BlockchainAccessorFactory.GetWyreAccessor())
         SafeRegisterAccessor(CryptoCoin.NetworkLtc, Function() BlockchainAccessorFactory.GetLitecoinAccessor())
         'SafeRegisterAccessor(CryptoCoin.NetworkBtc, Function() BlockchainAccessorFactory.GetBitcoinAccessor())
+
+        wyreApiKeyService = ServiceFactory.GetService(Of IWyreApiKeyService)()
+        RegisterWyreAccessors()
+    End Sub
+
+    Private Shared Sub RegisterWyreAccessors()
+        Dim wyreVariants = wyreApiKeyService.GetAllChainVariants() _
+            .GroupBy(Function(x) $"{x.ApiKey}_{x.ApiSecret}")
+
+        'if multiple themes have the same wyreApiKey, we create a single accessor
+        'and use it for all others with the same key
+        'we want to reuse accessor because it contains txLoader that caches all transactions
+        For Each wvG In wyreVariants
+            Dim apiKey = wvG.First()
+            If String.IsNullOrEmpty(apiKey.ApiKey) Then Continue For
+
+            Dim accessor = BlockchainAccessorFactory.GetWyreAccessor(apiKey)
+            If accessor Is Nothing Then Continue For
+            For Each wv In wvG
+                Dim chainKey = GetChainVariantKey(CryptoCoin.NetworkWyre, wv.ChainVariant)
+                SafeRegisterAccessor(chainKey, Function() accessor)
+            Next
+        Next
     End Sub
 
     Private Shared Sub SafeRegisterAccessor(network As String, accessorFactory As Func(Of IBlockchainAccess))
@@ -30,14 +55,33 @@ Public Class Crypto
         End Try
     End Sub
 
-    Protected Shared Function ResolveChainAccessor(coin As CryptoCoin) As IBlockchainAccess
-        Return ResolveChainAccessor(coin?.Network)
+    Private Shared Function GetChainVariantKey(network As String, chainVariant As Integer) As String
+        If network = CryptoCoin.NetworkWyre AndAlso chainVariant > 0 Then
+            Return $"{network}_{chainVariant}".ToUpper()
+        Else
+            Return $"{network}".ToUpper()
+        End If
     End Function
 
-    Protected Shared Function ResolveChainAccessor(network As String) As IBlockchainAccess
+    'Private Shared Function GetChainKey(network As String, customerId As Integer) As String
+    '    Dim chainVariant = 0
+    '    If network = CryptoCoin.NetworkWyre AndAlso customerId > 0 Then
+    '        chainVariant = wyreApiKeyService.GetChainVariant(customerId)
+    '    End If
+    '    Return GetChainVariantKey(network, chainVariant)
+    'End Function
+
+    Protected Shared Function ResolveChainAccessor(coin As CryptoCoin, Optional extData As ExtData = Nothing) As IBlockchainAccess
+        Return ResolveChainAccessor(coin?.Network, extData)
+    End Function
+
+    Protected Shared Function ResolveChainAccessor(network As String, Optional extData As ExtData = Nothing) As IBlockchainAccess
         Dim accessor As IBlockchainAccess = Nothing
         If String.IsNullOrEmpty(network) Then Return Nothing
-        blockchainAccessors.TryGetValue(network.ToUpper(), accessor)
+
+        Dim chainKey = GetChainVariantKey(network, If(extData IsNot Nothing, extData.ThemeId, 0))
+
+        blockchainAccessors.TryGetValue(chainKey, accessor)
         Return accessor
     End Function
 
@@ -65,8 +109,8 @@ Public Class Crypto
 
         Return teList
     End Function
-    Public Shared Async Function GetTransactionByHash(coin As CryptoCoin, txID As String) As Task(Of TransferEvent)
-        Dim accessor = ResolveChainAccessor(coin)
+    Public Shared Async Function GetTransactionByHash(coin As CryptoCoin, txID As String, Optional extData As ExtData = Nothing) As Task(Of TransferEvent)
+        Dim accessor = ResolveChainAccessor(coin, extData)
         If accessor IsNot Nothing Then
             Return Await accessor.GetTransactionByHash(coin, txID).ConfigureAwait(False)
         ElseIf coin.isBtcBlockchain Then
@@ -140,8 +184,8 @@ Public Class Crypto
         Return teList
     End Function
 
-    Public Shared Async Function GetBlockByDate(coin As CryptoCoin, dt As Date) As Task(Of BigInteger)
-        Dim accessor = ResolveChainAccessor(coin)
+    Public Shared Async Function GetBlockByDate(coin As CryptoCoin, dt As Date, Optional extData As ExtData = Nothing) As Task(Of BigInteger)
+        Dim accessor = ResolveChainAccessor(coin, extData)
         If accessor IsNot Nothing Then
             Return Await accessor.FindStartBlock(dt, BigInteger.Zero).ConfigureAwait(False)
         ElseIf coin.isBtcBlockchain Then
@@ -216,8 +260,8 @@ Public Class Crypto
         Return Await Eth.GetActiveWalletsAsync(incomingAddresses, startBlock, endBlock).ConfigureAwait(False)
     End Function
 
-    Public Shared Async Function SendTransaction(coin As CryptoCoin, privateKey As String, TE As TransferEvent) As Task(Of TransferEvent)
-        Dim accessor = ResolveChainAccessor(coin)
+    Public Shared Async Function SendTransaction(coin As CryptoCoin, privateKey As String, TE As TransferEvent, Optional extData As ExtData = Nothing) As Task(Of TransferEvent)
+        Dim accessor = ResolveChainAccessor(coin, extData)
         If accessor IsNot Nothing Then
             Return Await accessor.SendTransaction(privateKey, TE).ConfigureAwait(False)
         ElseIf coin.isBtcBlockchain Then
@@ -229,8 +273,8 @@ Public Class Crypto
         End If
     End Function
 
-    Public Shared Async Function PrepareSendAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, Optional Nonce As HexBigInteger = Nothing, Optional gasLimit As HexBigInteger = Nothing) As Task(Of TransferEvent)
-        Dim accessor = ResolveChainAccessor(coin)
+    Public Shared Async Function PrepareSendAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, Optional Nonce As HexBigInteger = Nothing, Optional gasLimit As HexBigInteger = Nothing, Optional extData As ExtData = Nothing) As Task(Of TransferEvent)
+        Dim accessor = ResolveChainAccessor(coin, extData)
         If accessor IsNot Nothing Then
             Return Await accessor.PrepareSendAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, possibleTxID, Nonce?.Value, gasLimit?.Value).ConfigureAwait(False)
         ElseIf coin.isBtcBlockchain Then
@@ -294,8 +338,8 @@ Public Class Crypto
         Await bbEth.PeriodicMaintenance
     End Function
 
-    Public Shared Async Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin, Optional blockNumber As ULong = 0) As Task(Of BigInteger)
-        Dim accessor = ResolveChainAccessor(coin)
+    Public Shared Async Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin, Optional blockNumber As ULong = 0, Optional extData As ExtData = Nothing) As Task(Of BigInteger)
+        Dim accessor = ResolveChainAccessor(coin, extData)
         If accessor IsNot Nothing Then
             Return Await accessor.GetBalanceAsync(incomingAddress, coin).ConfigureAwait(False)
         ElseIf coin.isBtcBlockchain Then
@@ -322,8 +366,8 @@ Public Class Crypto
         End If
     End Function
 
-    Public Shared Async Function GetEstimateTransactionFeeAsync(privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, speed As String) As Task(Of BigInteger)
-        Dim accessor = ResolveChainAccessor(coin)
+    Public Shared Async Function GetEstimateTransactionFeeAsync(privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, speed As String, Optional extData As ExtData = Nothing) As Task(Of BigInteger)
+        Dim accessor = ResolveChainAccessor(coin, extData)
         If accessor IsNot Nothing Then
             Return Await accessor.GetEstimateTransactionFeeAsync(privateKey, toAddress, coin, amount, speed).ConfigureAwait(False)
         ElseIf coin.isEthBlockchain Then
@@ -336,8 +380,8 @@ Public Class Crypto
         Return Nothing
     End Function
 
-    Public Shared Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = 7) As Task(Of Integer)
-        Dim accessor = ResolveChainAccessor(coin)
+    Public Shared Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = 7, Optional extData As ExtData = Nothing) As Task(Of Integer)
+        Dim accessor = ResolveChainAccessor(coin, extData)
         If accessor IsNot Nothing Then
             Return Await accessor.GetTransactionStatusAsync(TE, pk, coin, ConfirmationsNeeded).ConfigureAwait(False)
         ElseIf coin.isBtcBlockchain Then
@@ -574,8 +618,8 @@ Public Class Crypto
         Return ret
     End Function
 
-    Public Shared Async Function GetLastBlockAsync(coin As CryptoCoin) As Task(Of ULong)
-        Dim accessor = ResolveChainAccessor(coin)
+    Public Shared Async Function GetLastBlockAsync(coin As CryptoCoin, Optional extData As ExtData = Nothing) As Task(Of ULong)
+        Dim accessor = ResolveChainAccessor(coin, extData)
         If accessor IsNot Nothing Then
             Return Await accessor.GetLastBlockAsync().ConfigureAwait(False)
         ElseIf coin.isEthBlockchain Then
@@ -623,8 +667,8 @@ Public Class Crypto
 
     'we have createWalletS, because Wyre creates addresses for all available networks
     'and we take FirstOrDefault()
-    Public Shared Async Function CreateWallet(coin As CryptoCoin, Optional name As String = Nothing) As Task(Of NewWallet)
-        Dim accessor = ResolveChainAccessor(coin)
+    Public Shared Async Function CreateWallet(coin As CryptoCoin, Optional name As String = Nothing, Optional extData As ExtData = Nothing) As Task(Of NewWallet)
+        Dim accessor = ResolveChainAccessor(coin, extData)
         If accessor IsNot Nothing Then
             Dim res = Await CreateWallets(coin, name).ConfigureAwait(False)
             If res Is Nothing Then Return Nothing
@@ -636,8 +680,8 @@ Public Class Crypto
 
     'we have createWalletS, because Wyre creates addresses for all available networks
     'so we use it for Wyre, but it can work with any accessor
-    Public Shared Async Function CreateWallets(coin As CryptoCoin, Optional name As String = Nothing) As Task(Of List(Of NewWallet))
-        Dim accessor = ResolveChainAccessor(coin)
+    Public Shared Async Function CreateWallets(coin As CryptoCoin, Optional name As String = Nothing, Optional extData As ExtData = Nothing) As Task(Of List(Of NewWallet))
+        Dim accessor = ResolveChainAccessor(coin, extData)
         If accessor IsNot Nothing Then
             Return Await accessor.CreateWallets(coin, name).ConfigureAwait(False)
         Else
@@ -698,8 +742,8 @@ Public Class Crypto
         Return ret
     End Function
 
-    Public Shared Async Function GetTransactionDetailsAsync(txID As String, coin As CryptoCoin) As Task(Of BlockchainDetail)
-        Dim accessor = ResolveChainAccessor(coin)
+    Public Shared Async Function GetTransactionDetailsAsync(txID As String, coin As CryptoCoin, Optional extData As ExtData = Nothing) As Task(Of BlockchainDetail)
+        Dim accessor = ResolveChainAccessor(coin, extData)
         If accessor IsNot Nothing Then
             Return Await accessor.GetTransactionDetailsAsync(txID, coin).ConfigureAwait(False)
         ElseIf coin.isBtcBlockchain Then
@@ -715,8 +759,8 @@ Public Class Crypto
         End If
     End Function
 
-    Public Shared Async Function AdjustGasPriceAsync(TE As TransferEvent, privateKey As String, signerKey As String, coin As CryptoCoin, Optional maxGasSpeed As String = Nothing) As Task(Of TransferEvent)
-        Dim accessor = ResolveChainAccessor(coin)
+    Public Shared Async Function AdjustGasPriceAsync(TE As TransferEvent, privateKey As String, signerKey As String, coin As CryptoCoin, Optional maxGasSpeed As String = Nothing, Optional extData As ExtData = Nothing) As Task(Of TransferEvent)
+        Dim accessor = ResolveChainAccessor(coin, extData)
         If accessor IsNot Nothing Then
             Return Await accessor.AdjustGasPriceAsync(TE, privateKey, signerKey, coin, maxGasSpeed).ConfigureAwait(False)
         ElseIf coin.isBtcBlockchain Then
@@ -905,8 +949,8 @@ Public Class Crypto
         Await client.CancelTaskAsync(taskID).ConfigureAwait(False)
     End Function
 
-    Public Shared Function GetWalletAddress(pk As String, coin As CryptoCoin) As String
-        Dim accessor = ResolveChainAccessor(coin)
+    Public Shared Function GetWalletAddress(pk As String, coin As CryptoCoin, Optional extData As ExtData = Nothing) As String
+        Dim accessor = ResolveChainAccessor(coin, extData)
         If accessor IsNot Nothing Then
             Return accessor.GetWalletAddress(pk, coin).GetAwaiter().GetResult()
         ElseIf coin.isEthBlockchain Then
@@ -966,20 +1010,20 @@ Public Class Crypto
 
     End Function
 
-    Public Shared Function GetFeeRates(coin As CryptoCoin) As Task(Of Dictionary(Of String, BigInteger))
-        Dim accessor = ResolveChainAccessor(coin)
+    Public Shared Function GetFeeRates(coin As CryptoCoin, Optional extData As ExtData = Nothing) As Task(Of Dictionary(Of String, BigInteger))
+        Dim accessor = ResolveChainAccessor(coin, extData)
         If accessor Is Nothing Then Throw New ApplicationException($"Accessor not found for {coin.Network}")
         Return accessor.GetFeeRates()
     End Function
 
-    Public Shared Function GetRecommendedFeeRates(coin As CryptoCoin) As IDictionary(Of String, Decimal)
-        Dim accessor = ResolveChainAccessor(coin)
+    Public Shared Function GetRecommendedFeeRates(coin As CryptoCoin, Optional extData As ExtData = Nothing) As IDictionary(Of String, Decimal)
+        Dim accessor = ResolveChainAccessor(coin, extData)
         If accessor Is Nothing Then Throw New ApplicationException($"Accessor not found for {coin.Network}")
         Return accessor.GetRecommendedFeeRates()
     End Function
 
-    Public Shared Function GetGasMultiplier(coinCode As String, network As String) As Decimal
-        Dim accessor = ResolveChainAccessor(network)
+    Public Shared Function GetGasMultiplier(coinCode As String, network As String, Optional extData As ExtData = Nothing) As Decimal
+        Dim accessor = ResolveChainAccessor(network, extData)
         If accessor IsNot Nothing Then
             Return accessor.GetGasMultiplier(coinCode)
         End If
@@ -1025,15 +1069,15 @@ Public Class Crypto
             })
     End Function
 
-    Public Shared Function NormalizeDestinationAddress(toAddress As String, toCoin As CryptoCoin, providerNetwork As String) As String
-        Dim accessor = ResolveChainAccessor(providerNetwork)
+    Public Shared Function NormalizeDestinationAddress(toAddress As String, toCoin As CryptoCoin, providerNetwork As String, Optional extData As ExtData = Nothing) As String
+        Dim accessor = ResolveChainAccessor(providerNetwork, extData)
         If accessor Is Nothing Then Return toAddress
 
         Return accessor.NormalizeToAddress(toAddress, toCoin)
     End Function
 
-    Public Shared Async Function GetWyreMasterAcc() As Task(Of String)
-        Dim accessor = DirectCast(ResolveChainAccessor(CryptoCoin.NetworkWyre), Wyre.WyreAccessor)
+    Public Shared Async Function GetWyreMasterAcc(Optional extData As ExtData = Nothing) As Task(Of String)
+        Dim accessor = DirectCast(ResolveChainAccessor(CryptoCoin.NetworkWyre, extData), Wyre.WyreAccessor)
         If accessor Is Nothing Then
             Throw New ApplicationException("WYRE accessor not resolved")
         End If

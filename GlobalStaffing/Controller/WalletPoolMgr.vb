@@ -147,7 +147,7 @@ Public Class WalletPoolMgr
             Dim swCoin = coin.Clone()
             swCoin.Network = CryptoCoin.NetworkWyre
 
-            Dim wallets = Await GlobalStaffingCrypto.Crypto.CreateWallets(swCoin, $"Customer {customer.ID} {Guid.NewGuid()}").ConfigureAwait(False)
+            Dim wallets = Await GlobalStaffingCrypto.Crypto.CreateWallets(swCoin, $"Customer {customer.ID} {Guid.NewGuid()}", New Models.ExtData With {.ThemeId = customer.themeID}).ConfigureAwait(False)
             For Each w In wallets
                 res.Add(New WalletBasket With {.Network = swCoin.Network, .Provider = eNetworkProvider.Wyre, .Wallet = w, .EncodedKey = w.privateKey, .EncodedSignKey = w.signerKey})
             Next

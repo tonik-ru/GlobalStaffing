@@ -585,7 +585,7 @@ Public Class PendingTransactionHandler
         If detail IsNot Nothing Then
             pk = Await GlobalStaffing.Common.GetVaultStringAsync(detail.privateKeyID).ConfigureAwait(False)
         End If
-        Dim receipt As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, 2).ConfigureAwait(False)
+        Dim receipt As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, 2, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
         While receipt = eTransactionStatus.Processing
             If (Now - start).TotalMinutes < 2 Then
                 Await Task.Delay(2000).ConfigureAwait(False)
@@ -595,7 +595,7 @@ Public Class PendingTransactionHandler
 
                 Return eTransactionStatus.Processing
             End If
-            receipt = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, 2).ConfigureAwait(False)
+            receipt = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, 2, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
         End While
 
         If receipt = eTransactionStatus.Cancelled Then
@@ -638,7 +638,7 @@ Public Class PendingTransactionHandler
 
         If detail IsNot Nothing Then
             If detail.txID <> "" Then
-                te = Await GlobalStaffingCrypto.Crypto.GetTransactionByHash(coin, detail.txID).ConfigureAwait(False)
+                te = Await GlobalStaffingCrypto.Crypto.GetTransactionByHash(coin, detail.txID, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
                 If te Is Nothing AndAlso coin.isTronBlockchain Then
                     If detail.dt.AddMinutes(2) > Now Then
                         Throw New Exception("Tron blockchain is not ready")
@@ -660,7 +660,7 @@ Public Class PendingTransactionHandler
                     }
 
                 If String.IsNullOrEmpty(te.RawTx) OrElse te.GasPrice > If(coin.isBtcBlockchain, GlobalStaffingCrypto.Crypto.RecommendedFeeRate(gasSpeed), GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed)) Then
-                    te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(te.From, privateKey, signerKey, te.To, coin, te.Amount, gasSpeed, possibleTxID, If(detail.nonce > 0, New Nethereum.Hex.HexTypes.HexBigInteger(te.Nonce), Nothing), If(gasAmount > 0, New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount), Nothing)).ConfigureAwait(False)
+                    te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(te.From, privateKey, signerKey, te.To, coin, te.Amount, gasSpeed, possibleTxID, If(detail.nonce > 0, New Nethereum.Hex.HexTypes.HexBigInteger(te.Nonce), Nothing), If(gasAmount > 0, New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount), Nothing), CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
                     If te.LastError IsNot Nothing Then
                         Return te
                     End If
@@ -697,7 +697,7 @@ Public Class PendingTransactionHandler
                 End If
 
                 Try
-                    te = Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, privateKey, te).ConfigureAwait(False)
+                    te = Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, privateKey, te, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
                 Catch ex As Exception
                     If ex.ToString.IndexOf("nonce too low") > -1 Then
                         nonceToLow = True
@@ -712,16 +712,16 @@ Public Class PendingTransactionHandler
             If groupID = "fundbinance" AndAlso (T Is Nothing OrElse T.id <= 0) Then
                 Throw New Exception("Transaction ID missing")
             End If
-            Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(fromAddress, coin).ConfigureAwait(False))
+            Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(fromAddress, coin, 0, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False))
             If bal < amount Then
                 Return New TransferEvent(New Exception("Insufficient balance"))
             End If
-            te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, possibleTxID, gasLimit:=If(gasAmount > 0, New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount), Nothing)).ConfigureAwait(False)
+            te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, possibleTxID, Nothing, If(gasAmount > 0, New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount), Nothing), CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
             If te.LastError IsNot Nothing Then
                 Return te
             End If
             If coin.isEthBlockchain Then
-                bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(fromAddress, ethcoin).ConfigureAwait(False))
+                bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(fromAddress, ethcoin, 0, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False))
                 If bal < CDec(te.GasLimit * te.GasPrice) Then
                     Return New TransferEvent(New Exception("Insufficient gas balance"))
                 End If
@@ -801,11 +801,12 @@ Public Class PendingTransactionHandler
                                                       .nonce = te.Nonce,
                                                       .rawTx = te.RawTx,
                                                       .txID = te.TxID,
-                                                      .Network = coin.Network})
+                                                      .Network = coin.Network,
+                                                      .ThemeId = T.ThemeId})
                 End If
             End If
 
-            Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, privateKey, te).ConfigureAwait(False)
+            Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, privateKey, te, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
 
         End If
 
@@ -820,7 +821,7 @@ Public Class PendingTransactionHandler
                     For Each D In Details
                         If Not String.IsNullOrEmpty(D.txID) Then
                             te.TxID = D.txID
-                            res = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(te, privateKey, coin, 2).ConfigureAwait(False)
+                            res = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(te, privateKey, coin, 2, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
                             If res <> GlobalStaffing.eTransactionStatus.Cancelled Then
                                 Exit For
                             End If
@@ -1074,15 +1075,22 @@ Public Class PendingTransactionHandler
                                             Return False
                                         End Try
                                     End If
-                                    Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(pk, Nothing, rcoin, balance * CDec(Math.Pow(10, rcoin.Decimals)), maxGasSpeed).ConfigureAwait(False))
+                                    Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(pk, Nothing, rcoin, balance * CDec(Math.Pow(10, rcoin.Decimals)), maxGasSpeed, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False))
                                     If {"btc"}.Contains(fromCoin.CoinCode.ToLower) Then
                                         balance -= 2 * gas / CDec(Math.Pow(10, fromCoin.Decimals))
                                         gasAmount = gas
-                                    Else
+                                    ElseIf fromCoin.isEthBlockchain() Then
                                         Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(maxGasSpeed))
                                         balance -= 2 * gas * gasPrice / CDec(Math.Pow(10, fromCoin.Decimals))
                                         gasSpeed = "Special" & T.id.ToString()
                                         GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed) = gasPrice
+                                        gasAmount = gas
+                                    Else
+                                        Dim netFromCoin = Coins.FindCoin(Wfrom.CoinCode, Wfrom.network)
+                                        Dim gasPrice = GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(netFromCoin, CryptoExtDataHelper.CreateExtData(Customer))("fastest")
+                                        gasSpeed = $"Special{T.id}"
+                                        GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(netFromCoin, CryptoExtDataHelper.CreateExtData(Customer))(gasSpeed) = gasPrice
+                                        balance -= 2 * gasPrice / CDec(Math.Pow(10, fromCoin.Decimals))
                                         gasAmount = gas
                                     End If
                                 End If
@@ -1105,9 +1113,9 @@ Public Class PendingTransactionHandler
                                 GlobalStaffingCrypto.Crypto.RecommendedFeeRate(gasSpeed) = gasPrice
                             Else
                                 Dim netFromCoin = Coins.FindCoin(Wfrom.CoinCode, Wfrom.network)
-                                Dim gasPrice = GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(netFromCoin)("fastest")
+                                Dim gasPrice = GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(netFromCoin, CryptoExtDataHelper.CreateExtData(Customer))("fastest")
                                 gasSpeed = $"Special{T.id}"
-                                GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(netFromCoin)(gasSpeed) = gasPrice
+                                GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(netFromCoin, CryptoExtDataHelper.CreateExtData(Customer))(gasSpeed) = gasPrice
                             End If
                         End If
 
@@ -1806,7 +1814,7 @@ Public Class PendingTransactionHandler
             Dim completedLst = T.Details.Where(Function(x) x.isGas = False AndAlso (x.Status.HasValue = False OrElse x.Status = True) AndAlso x.fromCoinCode.ToLower = toCoin.CoinCode.ToLower).ToList
             If completedLst.Count > 1 Then
                 completedLst.ForEach(Async Sub(x)
-                                         Dim teTest = Await GlobalStaffingCrypto.Crypto.GetTransactionByHash(toCoin, x.txID).ConfigureAwait(False)
+                                         Dim teTest = Await GlobalStaffingCrypto.Crypto.GetTransactionByHash(toCoin, x.txID, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                                          If teTest IsNot Nothing AndAlso teTest.BlockNumber > 0 Then
                                              x.Status = 2
                                          Else
@@ -1878,7 +1886,7 @@ Public Class PendingTransactionHandler
                 If Not String.IsNullOrEmpty(detail?.privateKeyID) Then
                     pk = Await GlobalStaffing.Common.GetVaultStringAsync(detail.privateKeyID).ConfigureAwait(False)
                 End If
-                newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, TE.Coin).ConfigureAwait(False)
+                newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, TE.Coin, 7, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
             End If
 
             If newConfirmStatus = eTransactionStatus.Unknown Then
@@ -1931,7 +1939,7 @@ Public Class PendingTransactionHandler
 
                 If T.type <> eTransactionType.ServiceFee AndAlso T.type <> eTransactionType.ServiceTax AndAlso newConfirmStatus = eTransactionStatus.Complete Then
                     If TE.Coin.isEthBlockchain OrElse TE.Coin.isbbEthBlockchain Then
-                        Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(TE.TxID, TE.Coin).ConfigureAwait(False)
+                        Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(TE.TxID, TE.Coin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                         If TE.Coin.CoinCode.ToLower = "eth" AndAlso fromCoin.isEthBlockchain AndAlso fromCoin.CoinCode.ToLower = "eth" Then
                             T.fromAmount = CDec(details.amount) / CDec(Math.Pow(10, TE.Coin.Decimals)) + details.gasUsedEth
                             pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
@@ -1946,7 +1954,7 @@ Public Class PendingTransactionHandler
                             End If
                         End If
                     ElseIf TE.Coin.isBtcBlockchain AndAlso fromCoin.isBtcBlockchain Then
-                        Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(TE.TxID, TE.Coin).ConfigureAwait(False)
+                        Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(TE.TxID, TE.Coin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                         T.fromAmount = CDec(details.amount) / CDec(Math.Pow(10, TE.Coin.Decimals)) + details.gasUsedBtc
                         pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
                     End If
@@ -2054,7 +2062,7 @@ Public Class PendingTransactionHandler
                     coin = bbEth.bbethcoin
                 End If
 
-                Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(detail.txID, coin).ConfigureAwait(False)
+                Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(detail.txID, coin, CryptoExtDataHelper.CreateExtData(detail)).ConfigureAwait(False)
                 If details Is Nothing Then
                     Return
                 End If
@@ -2130,7 +2138,7 @@ Public Class PendingTransactionHandler
                 pk = Await GlobalStaffing.Common.GetVaultStringAsync(details.privateKeyID).ConfigureAwait(False)
             End If
 
-            Dim newConfirmStatus As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, 2).ConfigureAwait(False)
+            Dim newConfirmStatus As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, 2, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
             Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
 
             If newConfirmStatus = eTransactionStatus.Unknown Then
@@ -2142,7 +2150,7 @@ Public Class PendingTransactionHandler
                     If Not String.IsNullOrEmpty(details?.privateKeyID) Then
                         pk = Await GlobalStaffing.Common.GetVaultStringAsync(details.privateKeyID).ConfigureAwait(False)
                     End If
-                    newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, 2).ConfigureAwait(False)
+                    newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, 2, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                 End If
             End If
 
@@ -2162,7 +2170,7 @@ Public Class PendingTransactionHandler
             ElseIf newConfirmStatus = eTransactionStatus.Complete Then
                 resetCache = True
                 If coin.isEthBlockchain OrElse coin.isBtcBlockchain Then
-                    Dim txdetails = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(TE.TxID, coin).ConfigureAwait(False)
+                    Dim txdetails = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(TE.TxID, coin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                     Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, txdetails.gasUsedEth).ConfigureAwait(False)
 
                     Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, -gasUsedFiat, eTransactrionFeeType.Transaction, TE.TxID, 0).ConfigureAwait(False)
@@ -2634,7 +2642,7 @@ Public Class PendingTransactionHandler
                                         Return False
                                     End Try
                                 End If
-                                Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(pk, Nothing, rcoin, balance * CDec(Math.Pow(10, rcoin.Decimals)), maxGasSpeed).ConfigureAwait(False))
+                                Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(pk, Nothing, rcoin, balance * CDec(Math.Pow(10, rcoin.Decimals)), maxGasSpeed, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False))
                                 If {"btc", "bbbtc"}.Contains(fromCoin.CoinCode.ToLower) Then
                                     balance -= 2 * gas / CDec(Math.Pow(10, fromCoin.Decimals))
                                     gasAmount = gas
@@ -3200,9 +3208,9 @@ Public Class PendingTransactionHandler
                                                     GlobalStaffingCrypto.Crypto.RecommendedFeeRate(gasSpeed) = gasPrice
                                                 Else
                                                     Dim netFromCoin = fromWallet.coin
-                                                    Dim gasPrice = GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(netFromCoin)("fastest")
+                                                    Dim gasPrice = GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(netFromCoin, CryptoExtDataHelper.CreateExtData(Customer))("fastest")
                                                     gasSpeed = $"Special{T.id}"
-                                                    GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(netFromCoin)(gasSpeed) = gasPrice
+                                                    GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(netFromCoin, CryptoExtDataHelper.CreateExtData(Customer))(gasSpeed) = gasPrice
                                                 End If
                                             End If
                                             Dim te = Await SendAsync(CN, T, 0, 0, 0, fromWallet.address, fromWallet.privateKey, fromWallet.signerKey, fromWallet.privateKeyID, fromWallet.signerKeyID, toAddress, fromWallet.coin, fromAmount * CDec(Math.Pow(10, fromWallet.coin.Decimals)), gasSpeed, Nothing, False, False, "fundbinance", gasLimit).ConfigureAwait(False)
@@ -3348,7 +3356,7 @@ Public Class PendingTransactionHandler
                     Dim completedLst = T.Details.Where(Function(x) x.isGas = False AndAlso (x.Status.HasValue = False OrElse x.Status = True) AndAlso x.intermediateID = 0).ToList
                     If completedLst.Count > 1 Then
                         completedLst.ForEach(Async Sub(x)
-                                                 Dim teTest = Await GlobalStaffingCrypto.Crypto.GetTransactionByHash(coin, x.txID).ConfigureAwait(False)
+                                                 Dim teTest = Await GlobalStaffingCrypto.Crypto.GetTransactionByHash(coin, x.txID, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                                                  If teTest IsNot Nothing AndAlso teTest.BlockNumber > 0 Then
                                                      x.Status = True
                                                  Else
@@ -3364,7 +3372,7 @@ Public Class PendingTransactionHandler
                         pk = Await GlobalStaffing.Common.GetVaultStringAsync(details.privateKeyID).ConfigureAwait(False)
                     End If
 
-                    newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, 2).ConfigureAwait(False)
+                    newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, 2, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                     If newConfirmStatus = eTransactionStatus.Unknown Then
                         Dim adjuster = New AdjustTransactionHandler
                         adjuster.CoinList = Await CommonHandlerBase.GetCoinList.ConfigureAwait(False)
@@ -3378,7 +3386,7 @@ Public Class PendingTransactionHandler
                     ElseIf newConfirmStatus = eTransactionStatus.Complete Then
                         Await GlobalStaffingCrypto.Crypto.SetExchangeTaskDepositDetails(T.exchangeTicketID, TE.TxID)
                         newConfirmStatus = eTransactionStatus.SentToDestination
-                        Dim txdetails = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(TE.TxID, coin).ConfigureAwait(False)
+                        Dim txdetails = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(TE.TxID, coin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                         If coin.isEthBlockchain Then
 
                             If coin.CoinCode.ToLower = "eth" Then
@@ -3924,7 +3932,7 @@ Public Class PendingTransactionHandler
                 newConfirmStatus = eTransactionStatus.Complete
                 If T.type <> eTransactionType.ServiceFee AndAlso T.type <> eTransactionType.ServiceTax Then
                     If bb.RT IsNot Nothing Then
-                        Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(bb.RT.txID, bb.rCoin).ConfigureAwait(False)
+                        Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(bb.RT.txID, bb.rCoin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                         Dim gasUsed = FeeHelper.GetGasAmount(details, bb.rCoin)
                         Dim gasUsedFiat = 0D
 
@@ -4059,7 +4067,7 @@ Public Class PendingTransactionHandler
         Return
 
         Dim reservesAddress As String = FindReserveForChange(coin)
-        Dim balance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(coin.isBtcBlockchain, ip.entryWalletBTC, ip.entryWallet), coin).ConfigureAwait(False))
+        Dim balance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(coin.isBtcBlockchain, ip.entryWalletBTC, ip.entryWallet), coin, 0, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False))
         If coin.CoinCode.ToLower = "eth" Then
             balance -= CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(Nothing)) * GasMgr.GasMultipier(coin.CoinCode)
         ElseIf coin.CoinCode.ToLower <> "btc" AndAlso balance > 0 Then
@@ -4276,7 +4284,7 @@ Public Class PendingTransactionHandler
         pList.Add(New SqlParameter("@fromWallet", Address))
         Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetPendingTransactionsCount", pList.ToArray).ConfigureAwait(False)
         If CInt(DT.Rows(0)("cnt")) = 0 Then
-            Dim ethBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(Address, ethcoin).ConfigureAwait(False))
+            Dim ethBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(Address, ethcoin, 0, CryptoExtDataHelper.CreateExtData(replenishment)).ConfigureAwait(False))
             Dim amount = ethBalance - CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fast")) * CDec(GlobalStaffing.GasMgr.GasMultipier(coinCode))
             If amount > 0 Then
                 Dim result = Await SendAsync(CN, Nothing, 0, 0, 0, Address, privateKey, signerKey, privateKeyID, signerKeyID, replenishment.FromAddress, ethcoin, amount, Nothing, Nothing, True, False, "cg:" & Address).ConfigureAwait(False)
@@ -4290,15 +4298,15 @@ Public Class PendingTransactionHandler
         If coin.isbbEthBlockchain Then
             Dim fromW = Await WalletPoolMgr.bbWallet(fromAddress, coin.CoinCode).ConfigureAwait(False)
             If fromW IsNot Nothing Then
-                Return Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(fromW.BBaddress, coin).ConfigureAwait(False)
+                Return Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(fromW.BBaddress, coin, 0, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
             Else
                 Dim W = Wallets.FirstOrDefault(Function(x) x.address.ToLower = fromAddress.ToLower AndAlso x.bbCoinCode.ToLower = coin.CoinCode.ToLower)
                 If W IsNot Nothing Then
-                    Return Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.bbAddress, coin).ConfigureAwait(False)
+                    Return Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.bbAddress, coin, 0, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                 End If
             End If
         End If
-        Return Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(fromAddress, coin).ConfigureAwait(False)
+        Return Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(fromAddress, coin, 0, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
     End Function
 
     Protected Async Function AccountingStep1(T As Transaction, coin As CryptoCoin, Wfrom As CustomerAccount) As Task

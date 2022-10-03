@@ -25,4 +25,5 @@
     Complete = 90
     FinalSendingFromImmediate = 95
     Cancelled = 100
+    Stuck = 200
 End Enum

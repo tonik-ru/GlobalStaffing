@@ -4,6 +4,7 @@ Imports System.Threading.Tasks
 Imports Soss.Client
 Imports GlobalStaffingCrypto
 Imports System.Numerics
+Imports GlobalStaffing.Core.CacheManager
 
 <Serializable()>
 Public Class SessionBasket
@@ -4837,7 +4838,6 @@ Public Class SessionBasket
         Dim key As String = "themes"
 
         Dim theme As Theme = Nothing
-        Dim List As List(Of Theme) = Nothing
 
         If Web.HttpContext.Current IsNot Nothing Then
             theme = CType(Web.HttpContext.Current.Items(key), Theme)
@@ -4860,32 +4860,7 @@ Public Class SessionBasket
             Throw New Exception("Theme URL cannot be blank")
         End If
 
-        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-        List = CType(cache.Retrieve(key, False), List(Of Theme))
-
-        If List Is Nothing Then
-            Try
-                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
-
-                Try
-                    Dim CN As SqlConnection = SessionBasket.CN
-                    Using CN
-                        Dim DT = DB.ExecuteDT(CN, "spGetThemes", Nothing)
-                        List = DT.Select.Select(Function(x) New Theme(x)).ToList
-                        cache.Insert(key, List, New CreatePolicy(60, True), True, False)
-                    End Using
-
-                Catch ex As Exception
-                    Throw New Exception("Populate Cache Error", ex)
-                Finally
-                    cache.Remove("lock-" & key)
-                End Try
-            Catch ex As Soss.Client.ObjectExistsException
-                List = CType(PollForCachedObj(key), List(Of Theme))
-            Catch ex As Exception
-                Throw New Exception("Error getting Themes", ex)
-            End Try
-        End If
+        Dim List = GetAllThemes()
 
         theme = List.FirstOrDefault(Function(x) String.Compare(x.URL, URL, True) = 0)
         If theme Is Nothing Then
@@ -4901,6 +4876,41 @@ Public Class SessionBasket
             Web.HttpContext.Current.Items(key) = theme
         End If
         Return theme
+    End Function
+
+    Public Shared Function GetAllThemes() As List(Of Theme)
+        Dim key As String = "themes"
+
+        Dim List As List(Of Theme) = Nothing
+
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        List = CType(cache.Retrieve(key, False), List(Of Theme))
+
+        If List IsNot Nothing Then Return List
+
+        Try
+            cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+            Try
+                Dim CN As SqlConnection = SessionBasket.CN
+                Using CN
+                    Dim DT = DB.ExecuteDT(CN, "spGetThemes", Nothing)
+                    List = DT.Select.Select(Function(x) New Theme(x)).ToList
+                    cache.Insert(key, List, New CreatePolicy(60, True), True, False)
+                End Using
+
+            Catch ex As Exception
+                Throw New Exception("Populate Cache Error", ex)
+            Finally
+                cache.Remove("lock-" & key)
+            End Try
+        Catch ex As Soss.Client.ObjectExistsException
+            List = CType(PollForCachedObj(key), List(Of Theme))
+        Catch ex As Exception
+            Throw New Exception("Error getting Themes", ex)
+        End Try
+
+        Return List
     End Function
 
     Public Shared Function IsLocalAccess() As Boolean

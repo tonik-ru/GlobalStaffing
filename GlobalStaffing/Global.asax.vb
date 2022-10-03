@@ -23,6 +23,7 @@ Public Class Global_asax
         WalletPoolMgr.Load()
 
         GlobalStaffingCrypto.Services.ServiceFactory.RegisterSingletonService(Of GlobalStaffingCrypto.Services.IWyreWalletService)(Function() Biz.Services.ServiceFactory.GetWyreCustomerWalletService())
+        GlobalStaffingCrypto.Services.ServiceFactory.RegisterSingletonService(Of GlobalStaffingCrypto.Services.IWyreApiKeyService)(Function() Biz.Services.ServiceFactory.GetWyreApiKeyService())
 
         LabelMgr.MonitorFiles()
     End Sub

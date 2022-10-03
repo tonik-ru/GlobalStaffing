@@ -30,6 +30,7 @@ Public Class TransactionDetail
     Public Property GasFiat As Decimal
     Public Property Network As String
     Public Property BlockNumber As ULong
+    Public Property ThemeId As Integer
     Public Sub New()
     End Sub
     Public Sub New(CustomerID As Integer, transactionSpeed As eTransferSpeed, R As DataRow)
@@ -69,7 +70,9 @@ Public Class TransactionDetail
         GasFiat = Common.ConvertDecimal(R("gasFiat"))
         Network = Common.ConvertString(R("network"))
         BlockNumber = Common.ConvertULong(R("blockNumber"))
-
+        If R.Table.Columns.Contains("themeId") Then
+            ThemeId = Common.ConvertInteger(R("themeId"))
+        End If
         EnsureHexPrefixes()
     End Sub
 

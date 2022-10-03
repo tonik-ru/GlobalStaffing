@@ -197,7 +197,7 @@ Public Class ReplenishmentHandler
             Dim result As TransferEvent = Nothing
             Await sendLock.WaitAsync.ConfigureAwait(False)
             Try
-                result = Await PendingTransactionHandler.SendAsync(CN, T, tiID, trID, iID, replenishment.FromAddress, replenishment.PrivateKey, Nothing, replenishment.PrivateKeyID, Nothing, toAddress, bbethcoin, replenishmentAmount * CDec(Math.Pow(10, bbethcoin.Decimals)), If(T Is Nothing, "fast", Nothing), Nothing, True).ConfigureAwait(False)
+                result = Await PendingTransactionHandler.SendAsync(CN, T, tiID, trID, iID, replenishment.FromAddress, replenishment.PrivateKey, Nothing, replenishment.PrivateKeyId, Nothing, toAddress, bbethcoin, replenishmentAmount * CDec(Math.Pow(10, bbethcoin.Decimals)), If(T Is Nothing, "fast", Nothing), Nothing, True).ConfigureAwait(False)
                 If result Is Nothing OrElse result.LastError IsNot Nothing OrElse String.IsNullOrEmpty(result.TxID) Then
                     Throw New Exception("Got error on gas replenishment attempt", result?.LastError)
                 End If
@@ -704,11 +704,13 @@ Public Class Replenishment
 
     Public Property Type As eReplenishmentType
     Public Property Network As String
+    Public Property ThemeId As Integer
 
     Public Sub New(Theme As GlobalStaffing.Theme, Network As String, Type As eReplenishmentType)
         Me.Type = Type
         Me.Network = Network
         Me.CustomerId = Theme.masterCustomerID
+        Me.ThemeId = Theme.ID
 
         If Network = CryptoCoin.NetworkEth Then
             Select Case Type

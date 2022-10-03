@@ -54,7 +54,7 @@ Public Class MessageDispatcherHandler
         ElseIf dst = eTelegramDestination.WattumAlerts Then
             Return New BotInfo With {.Key = "5303394323:AAFWKp0uYpXFKtjmlXgfhf5-T4cLLHocZtM", .ChatId = "-655563338"}
         Else
-            Return New BotInfo With {.Key = "5376639834:AAFcFz1J1P9Xltg-aXt1_d_ETnKCyNVTMJ0", .ChatId = "-722276097"}
+            Return New BotInfo With {.Key = "5376639834:AAFcFz1J1P9Xltg-aXt1_d_ETnKCyNVTMJ0", .ChatId = "-644722305"}
         End If
     End Function
 

@@ -1370,7 +1370,7 @@ Public Class siteUsers
     End Function
 
     Private Shared Function GetFakeCustomer(reserveId As Integer) As Customer
-        Dim c = New Customer With {.ReserveID = reserveId}
+        Dim c = New Customer With {.ReserveID = reserveId, .themeID = SessionBasket.CurrentTheme("").ID}
         Return c
     End Function
 

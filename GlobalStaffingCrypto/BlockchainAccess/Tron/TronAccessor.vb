@@ -139,8 +139,11 @@ Namespace BlockchainAccess
             End If
         End Function
 
-        Public Function GetEstimateTransactionFeeAsync(privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, speed As String) As Task(Of BigInteger) Implements IBlockchainAccess.GetEstimateTransactionFeeAsync
-            Return Task.FromResult(New BigInteger(0))
+        Public Async Function GetEstimateTransactionFeeAsync(privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, speed As String) As Task(Of BigInteger) Implements IBlockchainAccess.GetEstimateTransactionFeeAsync
+            Dim feeRate = CDec((Await GetFeeRates())(GetDefaultSpeed()))
+            Dim gasMult = GetGasMultiplier(coin.CoinCode)
+            Dim gasNeeded = gasMult * feeRate
+            Return New BigInteger(gasNeeded)
         End Function
 
         Public Function CreateWallet(coin As CryptoCoin, name As String) As Task(Of NewWallet)
@@ -245,10 +248,10 @@ Namespace BlockchainAccess
         Public Function GetFeeRates() As Task(Of Dictionary(Of String, BigInteger)) Implements IBlockchainAccess.GetFeeRates
             Dim output = New Dictionary(Of String, BigInteger)
             output.Add("recommended", New BigInteger(280))
-            output.Add("safeLowTRX", New BigInteger(280))
-            output.Add("averageTRX", New BigInteger(280))
-            output.Add("fastTRX", New BigInteger(280))
-            output.Add("fastestTRX", New BigInteger(280))
+            output.Add("safeLow", New BigInteger(280))
+            output.Add("average", New BigInteger(280))
+            output.Add("fast", New BigInteger(280))
+            output.Add("fastest", New BigInteger(280))
 
             Return Task.FromResult(output)
         End Function

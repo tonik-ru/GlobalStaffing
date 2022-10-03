@@ -122,6 +122,7 @@
     <Compile Include="DepositSchedule.vb" />
     <Compile Include="DepositTransaction.vb" />
     <Compile Include="DestinationProfile.vb" />
+    <Compile Include="DurationCheck\StateDurationCheckRule.vb" />
     <Compile Include="eAccountType.vb" />
     <Compile Include="eAnonymousType.vb" />
     <Compile Include="eAppLockType.vb" />

@@ -482,6 +482,8 @@
     <Compile Include="Controller\Biz\Services\MessagesService.vb" />
     <Compile Include="Controller\Biz\Services\Rates\BinanceRateService.vb" />
     <Compile Include="Controller\Biz\Services\Rates\IRatesService.vb" />
+    <Compile Include="Controller\Biz\Services\StateDurationRulesService.vb" />
+    <Compile Include="Controller\Biz\Services\WyreApiKeyService.vb" />
     <Compile Include="Controller\Biz\Services\WyreCustomerWalletService.vb" />
     <Compile Include="Controller\Objects\Dto\Announcement.vb" />
     <Compile Include="Controller\Objects\Dto\CreateCreditInput.vb" />

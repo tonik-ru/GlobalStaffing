@@ -380,7 +380,7 @@ Public Class GasMgr
             output.Add(feeRateKey & "USDC", Amount)
 
             If pair.Key = defaultSpeed Then
-                output.Add($"recommended{coin.Network}USDC", Amount)
+                output($"recommended{coin.Network}USDC") = amount
             End If
         Next
 

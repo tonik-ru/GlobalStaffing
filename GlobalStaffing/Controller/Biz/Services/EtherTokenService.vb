@@ -1,12 +1,19 @@
 ﻿Option Strict On
 Imports System.Data.SqlClient
+Imports System.Threading
 Imports System.Threading.Tasks
 Imports GlobalStaffing.Core.CacheManager
+Imports GlobalStaffingCrypto.Core
 Imports Soss.Client
 
 Namespace Biz.Services
     Public Class EtherTokenService
         Inherits BaseService
+
+        Private _data As List(Of EtherToken)
+        Private _loadDate As DateTime
+        Private _cacheTimeout As TimeSpan = TimeSpan.FromDays(1)
+        Private _waiter As SemaphoreSlim = New SemaphoreSlim(1, 1)
 
         Public Async Function ResolveEtherTokenAsync(coinCode As String, network As String) As Task(Of EtherToken)
             Dim items = Await LoadItems()
@@ -30,7 +37,18 @@ Namespace Biz.Services
         End Function
 
         Private Async Function LoadItems(Optional forceReload As Boolean = False) As Task(Of List(Of EtherToken))
-            Return Await cache.GetOrAddWithPollingAsync("AllEtherTokens", Function() LoadItemsImp(), 1440, forceReload)
+            If _loadDate + _cacheTimeout > DateTime.Now AndAlso Not forceReload Then
+                Return _data
+            End If
+
+            Using Await _waiter.UseWaitAsync().ConfigureAwait(False)
+                If _loadDate + _cacheTimeout > DateTime.Now AndAlso Not forceReload Then
+                    Return _data
+                End If
+                _data = Await LoadItemsImp().ConfigureAwait(False)
+                _loadDate = DateTime.Now
+            End Using
+            Return _data
         End Function
 
         Private Async Function LoadItemsImp() As Task(Of List(Of EtherToken))

@@ -65,7 +65,7 @@ Public Class IncomingTransactionHandler
             network = sameBlockchainCoins.First().Network
             Dim startBlock = lastBlock + 1
 
-            Dim lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(sameBlockchainCoins.FirstOrDefault).ConfigureAwait(False)) - skipLastBlocksCount
+            Dim lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(sameBlockchainCoins.FirstOrDefault(), CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)) - skipLastBlocksCount
             Dim blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, Math.Max(1, startBlock - repeatLastBlocksCount), lastBlockRead, skipWallets).ConfigureAwait(False)
         Catch ex As TaskNotReadyException
             Logger.Info("IncomingTransactionHandler.RunAsync - customer ID:" & CustomerID, $"MintTransaction not found: {ex.TxId}")
@@ -125,7 +125,7 @@ Public Class IncomingTransactionHandler
             If coin.isTronBlockchain() Then
                 startDt = SelectedWallets.Select(Function(x) x.App.createDate).Min()
             End If
-            startBlock = Await GlobalStaffingCrypto.Crypto.GetBlockByDate(sameBlockchainCoins(0), startDt.ToUniversalTime).ConfigureAwait(False)
+            startBlock = Await GlobalStaffingCrypto.Crypto.GetBlockByDate(sameBlockchainCoins(0), startDt.ToUniversalTime, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
         End If
 
         Dim lastProcessedBlock = startBlock
@@ -637,7 +637,8 @@ Public Class IncomingTransactionHandler
             .toWallet = t.To,
             .fromCoinCode = coin.CoinCode,
             .Network = coin.Network,
-            .FiatCode = FiatCode
+            .FiatCode = FiatCode,
+            .ThemeId = Customer.themeID
         }
         Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, eTransactionStatus.Complete, detail).ConfigureAwait(False)
 
@@ -677,7 +678,7 @@ Public Class IncomingTransactionHandler
             Return wyreMasterAcc
         End If
 
-        wyreMasterAcc = Await GlobalStaffingCrypto.Crypto.GetWyreMasterAcc()
+        wyreMasterAcc = Await GlobalStaffingCrypto.Crypto.GetWyreMasterAcc(CryptoExtDataHelper.CreateExtData(Customer))
         Return wyreMasterAcc
     End Function
 
@@ -1071,7 +1072,7 @@ Public Class IncomingTransactionHandler
                     .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
                     .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
                     basket = New WalletBasket With {.CreateDate = Now}
-                    basket.Wallet = Await GlobalStaffingCrypto.Crypto.CreateWallet(coin).ConfigureAwait(False)
+                    basket.Wallet = Await GlobalStaffingCrypto.Crypto.CreateWallet(coin, Nothing, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                     Dim key1 As IStorageKey = vault.AddString(basket.Wallet.privateKey)
                     basket.EncodedKey = key1.EncodedKey
                 End If

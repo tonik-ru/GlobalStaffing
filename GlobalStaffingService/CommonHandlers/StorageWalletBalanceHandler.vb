@@ -16,7 +16,7 @@ Public Class StorageWalletBalanceHandler
     Dim addresses As List(Of String)
     Dim walletCoins As List(Of CryptoCoin)
     Dim balances As Dictionary(Of Integer, Decimal)
-    Dim btcCheckDate As DateTime = DateTime.MinValue
+    Shared btcCheckDate As DateTime = DateTime.MinValue
 
     Dim entryWalletBalanceCheck As DateTime = DateTime.MinValue
 
@@ -50,7 +50,10 @@ Public Class StorageWalletBalanceHandler
             Dim storageLastBlock As ULong
 
             If refreshNeeded Then
-                wallets = DS.Tables(2).Select("typeID = 2 and isnull(privatekeyid,'') = ''").Select(Function(x) New Wallet(x)).ToList 'all readonly storage wallets
+                'all readonly storage wallets
+                wallets = DS.Tables(2).Select("typeID = 2 and isnull(privatekeyid,'') = ''").Select(Function(x) New Wallet(x)) _
+                    .Where(Function(x) x.Provider = GlobalStaffing.eNetworkProvider.Blockchain) _
+                    .ToList()
                 addresses = wallets.Select(Function(x) x.Address).Distinct.ToList
                 Dim codes = wallets.Select(Function(x) x.CoinCode.ToLower).Distinct.ToList
                 walletCoins = Coins.Where(Function(c) codes.Contains(c.CoinCode.ToLower)).ToList
@@ -262,7 +265,8 @@ Public Class StorageWalletBalanceHandler
         Public Property ID As Integer
         Public Property LastCheck As DateTime
         Public Property LastCheckError As String
-
+        Public Property Provider As GlobalStaffing.eNetworkProvider
+        Public Property BBWallet As String
         Public Sub New(walletR As DataRow)
             ID = walletR("ID")
             CustomerID = walletR("customerID")
@@ -271,7 +275,8 @@ Public Class StorageWalletBalanceHandler
             Network = walletR("network").ToString
             LastCheckError = walletR("balanceLastError").ToString
             DateTime.TryParse(walletR("balanceLastCheckDt").ToString, LastCheck)
-
+            Provider = DirectCast(GlobalStaffing.Common.ConvertInteger(walletR("providerId")), GlobalStaffing.eNetworkProvider)
+            BBWallet = walletR("bbWallet").ToString()
         End Sub
     End Class
 End Class
