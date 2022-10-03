@@ -530,6 +530,7 @@ Public Class ReserveHandler
     'End Function
 
     Private Async Function ProcessForcedConsolidations() As Task(Of Boolean)
+        Dim someWorkDone = False
         Dim tasks = ReservePoolMgr.GetReserveConversionTasks().ToList()
         Dim notFinishedTasks = tasks.Where(Function(x) x.IsFinished = False)
         If Not notFinishedTasks.Any() Then Return False
@@ -541,15 +542,15 @@ Public Class ReserveHandler
 
             Try
                 Dim pool = pools.First(Function(x) x.ID = t.Key.PoolId)
-                Await FulfillImmediateConsolidationRequest(pool, t.Key.TokenId, t.ToList()).ConfigureAwait(False)
+                someWorkDone = someWorkDone Or (Await FulfillImmediateConsolidationRequest(pool, t.Key.TokenId, t.ToList()).ConfigureAwait(False))
             Catch ex As Exception
                 Logger.Log("ProcessReserveConversions", ex)
             End Try
         Next
-        Return True
+        Return someWorkDone
     End Function
 
-    Private Async Function FulfillImmediateConsolidationRequest(p As ReservePool, tokenId As Integer, immediateTasks As List(Of ReserveConversionAmount)) As Task
+    Private Async Function FulfillImmediateConsolidationRequest(p As ReservePool, tokenId As Integer, immediateTasks As List(Of ReserveConversionAmount)) As Task(Of Boolean)
         Dim walletTransferRequests = New List(Of WalletTransferRequest)()
 
         Dim token = Await etherTokenService.GetById(tokenId).ConfigureAwait(False)
@@ -611,6 +612,8 @@ Public Class ReserveHandler
         For Each ric In tasksToProcess.Where(Function(x) x.IsFinished)
             ReservePoolMgr.SaveReserveConversionTask(ric)
         Next
+
+        Return walletTransferRequests.Any()
     End Function
 
     Private Async Function GetMinTransferAmount(token As EtherToken, p As ReservePool) As Task(Of Decimal)
