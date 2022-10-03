@@ -551,7 +551,7 @@
 </Boundary>
 
 {#if $AccountsEditInterface.open}
-	<EditAccount bind:open={$AccountsEditInterface.open} bind:data={$AccountsEditInterface.data} />
+	<EditAccount bind:open={$AccountsEditInterface.open} />
 {/if}
 
 <style>

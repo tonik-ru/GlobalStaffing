@@ -879,25 +879,13 @@ export class Accounts {
 	// https://www.globaltest.com/api/Site/saveApp
 }
 
-export const accountEdit = async (ac) => {
-	// let data = {
-	// 	data: ac,
-	// 	open: true,
-	// };
-	// updateStore.store = AccountsEditInterface;
-	// updateStore.value = data;
-	// updateStore.value = data;
-	// await updateStore.update();
-
+export const accountEdit = async (account) => {
 	multiUpdateStore.store = AccountsEditInterface;
 	multiUpdateStore.set = [
-		{ object: 'data', value: ac },
+		{ object: 'data', value: account },
 		{ object: 'open', value: true },
 	];
 	await multiUpdateStore.update();
-
-	console.log(ac);
-	console.log(get(AccountsEditInterface));
 };
 
 /*
