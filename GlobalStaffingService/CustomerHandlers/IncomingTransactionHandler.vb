@@ -18,7 +18,7 @@ Public Class IncomingTransactionHandler
     Dim cs As CoinService = ServiceFactory.GetCoinService()
     Dim aps As AccountingPlanService = ServiceFactory.GetAccountingPlanService()
 
-    Private Shared wyreMasterAcc As String = Nothing
+    Private wyreMasterAcc As String = Nothing
 
     Private skipWallets As HashSet(Of String)
     Protected Overrides Async Function RunAsync() As Task
