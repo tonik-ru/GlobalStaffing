@@ -154,9 +154,11 @@
 				<div class="fg mb-3 row">
 					<Dropdown label="Bank" disabled readonly items={$AccountsInterface.objects.banks} itemsConstructor="text:name,value:id" bind:selectedValue={$AccountsEditInterface.data['appID']} />
 				</div>
-				<div class="fg mb-3 row">
-					<Input bind:value={$AccountsEditInterface.data['app'][0].name} label="Name" />
-				</div>
+				{#if $AccountsEditInterface.data['app'][0]?.name}
+					<div class="fg mb-3 row">
+						<Input bind:value={$AccountsEditInterface.data['app'][0].name} label="Name" />
+					</div>
+				{/if}
 			</div>
 		{:else if $AccountsEditInterface.data['type'] === accountType.Exchange && Array.isArray($AccountsEditInterface.data['app'])}
 			<div>
