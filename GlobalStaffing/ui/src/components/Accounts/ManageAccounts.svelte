@@ -155,7 +155,7 @@
 																	icon={wallet.favorite ? 'pin-unset' : 'pin-set'}
 																	kind={wallet.favorite ? 'success' : 'default'}
 																	iconSize="xs"
-																	disaled={wallet.isDefault && wallet.type == accountType.InterestWalet}
+																	disabled={wallet.isDefault || wallet.type == accountType.InterestWalet}
 																	onClick={() => core.unpin(wallet)} />
 															</div>
 														{/if}
