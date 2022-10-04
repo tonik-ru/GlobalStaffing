@@ -47,6 +47,13 @@ begin
 end
 GO
 
+if not exists(select top 1 1 from sys.columns where name = 'exchangeStateDate' AND object_id = object_id ('transactions'))
+	alter table transactions add exchangeStateDate datetime null
+GO
+if not exists(select top 1 1 from sys.columns where name = 'masterCustomerID' AND object_id = object_id ('customerReserve'))
+	alter table customerReserve add masterCustomerID int null
+GO
+
 if not exists(select top 1 1 from sys.columns where name = 'ethReplenishAddress' AND object_id = object_id ('theme'))
 begin
 	alter table intermediateProfile add themeID int null
