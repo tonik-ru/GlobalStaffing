@@ -852,7 +852,7 @@ Public Class PendingTransactionHandler
 
             'or maybe we should use FindFromWalletAsync for any consolidation wallet?
             'it's not OK to have InternalUse account here
-            If (Wfrom Is Nothing OrElse Wfrom.typeID = eAccountType.InternalUse) AndAlso T.type = eTransactionType.Consolidation Then
+            If T.type = eTransactionType.Consolidation Then
                 Wfrom = Await FindFromWalletAsync(T).ConfigureAwait(False)
             End If
             If Wfrom Is Nothing AndAlso T.type = eTransactionType.ForwardIncoming Then
@@ -1340,9 +1340,10 @@ Public Class PendingTransactionHandler
                                 (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso Anonymous = eAnonymousType.None)) Then
                             'OrElse Wfrom.typeID <> eAccountType.IncomeWallet)
                             Dim rCoin = Coins.FindCoin(T.toCoinCode, T.Network)
-                            Dim toAmount As Decimal = If(T.toAmountFixed, T.toAmount, Await GlobalStaffing.CoinRates.ConvertAmountAsync(T.fromCoinCode, T.toCoinCode, T.fromAmount).ConfigureAwait(False))
+                            T.toAmount = If(T.toAmountFixed, T.toAmount, Await GlobalStaffing.CoinRates.ConvertAmountAsync(T.fromCoinCode, T.toCoinCode, T.fromAmount).ConfigureAwait(False))
+                            T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
                             Dim customer = Await customerService.GetById(Wfrom.customerID)
-                            Dim enough = Await ReservePoolMgr.ReserveAvailable(reserveID, rCoin, toAmount, customer).ConfigureAwait(False)
+                            Dim enough = Await ReservePoolMgr.ReserveAvailable(reserveID, rCoin, T.toAmount, customer).ConfigureAwait(False)
 
                             If Not String.IsNullOrEmpty(T.fromWalletBB) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso P.Type = eDestinationProfileType.Wallet AndAlso
                                 Anonymous <> eAnonymousType.Monero AndAlso
@@ -1352,8 +1353,6 @@ Public Class PendingTransactionHandler
                                 '(Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso Anonymous = eAnonymousType.None)) Then
 
                                 Try
-                                    T.toAmount = toAmount
-                                    T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
                                     pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
                                     pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
                                     pList.Add(New SqlParameter("@toAmount", T.toAmount))
@@ -2567,7 +2566,7 @@ Public Class PendingTransactionHandler
             pList.Clear()
 
             Dim wFrom = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
-            If wFrom Is Nothing AndAlso T.type = eTransactionType.Consolidation Then
+            If T.type = eTransactionType.Consolidation Then
                 wFrom = Await FindFromWalletAsync(T).ConfigureAwait(False)
             End If
             Dim wTo = FindWallet(T.toAddress, T.toCoinCode, T.Network)
