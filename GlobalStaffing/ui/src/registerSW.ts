@@ -11,11 +11,10 @@ export const bbaRegisterSW = async () => {
 	// }
 	if ('serviceWorker' in navigator) {
 		if (!forceDestorySW) {
-			caches.keys().then((cacheNames) => {
-				if (cacheNames.length > 2) {
-					forceDestorySW = true;
-				}
-			});
+			const cacheNames = await caches.keys();
+			if (cacheNames.length > 1) {
+				forceDestorySW = true;
+			}
 		}
 		if (forceDestorySW) {
 			console.log('force reset');

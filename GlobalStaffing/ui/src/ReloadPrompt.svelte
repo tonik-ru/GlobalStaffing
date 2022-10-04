@@ -1,31 +1,37 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onDestroy } from 'svelte';
 	import { useRegisterSW } from 'virtual:pwa-register/svelte';
 	import { SvgIcon } from './services/elements';
 
+	let swrInterval = null;
+
+	onDestroy(() => {
+		if (swrInterval) clearInterval(swrInterval);
+	});
+	
 	const { offlineReady, needRefresh, updateServiceWorker } = useRegisterSW({
 		onRegistered(swr) {
 			console.log(`SW registered: ${swr}`);
-			if ($needRefresh) {
+			if ($needRefresh || $offlineReady) {
 				autoUpdateSW();
 			}
-			swr &&
-				setInterval(() => {
-					swr.update();
+			if (swr) {
+				swrInterval = setInterval(async () => {
+					close();
+					await swr.update();
 					console.log('auto');
-				}, 5 * 60 * 10); // 5 minutes
+				}, 5 * 60 * 1000); // 5 minutes
+			}
 		},
 		onRegisterError(error) {
 			console.log('SW registration error', error);
 		},
 	});
 
-	const autoUpdateSW = () => {
-		if (window.location.pathname == '/login') {
-			console.log('auto update cache');
-			updateServiceWorker(true);
-			close();
-		}
+	const autoUpdateSW = async () => {
+		console.log('auto update cache');
+		close();
+		await updateServiceWorker(true);
 	};
 
 	function close() {
@@ -33,23 +39,20 @@
 		needRefresh.set(false);
 	}
 
-	$: if ($needRefresh) {
-		autoUpdateSW();
+	$: if ($needRefresh || $offlineReady) {
+		if (window.location.pathname == '/login') autoUpdateSW();
 	}
 </script>
 
-{#key $needRefresh}
-	{#if $needRefresh}
+{#key $needRefresh || $offlineReady}
+	{#if $needRefresh || $offlineReady}
 		<div class="pwa-toast" role="alert">
 			<div class="message fs100 d-flex flex-row gap-3 ai-c lh-1">
 				<span class="">A new version is available</span>
 				<span
 					class="t-6 fs110 c-p lh-1"
 					style="color:#a1c2fa !important;"
-					on:click={() => {
-						updateServiceWorker(true);
-						close();
-					}}>REFRESH</span>
+					on:click={() => autoUpdateSW()}>REFRESH</span>
 				<span on:click={close} class="ms-1 c-p lh-1">
 					<SvgIcon icon="close" size={12} />
 				</span>
