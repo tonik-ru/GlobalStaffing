@@ -1246,11 +1246,11 @@ Public Class SiteController
         Return siteUsers.ResetPin(Request)
     End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function usersReset2fa() As HttpResponseMessage
-        Return siteUsers.Reset2fa(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function usersReset2fa() As HttpResponseMessage
+    '    Return siteUsers.Reset2fa(Request)
+    'End Function
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>

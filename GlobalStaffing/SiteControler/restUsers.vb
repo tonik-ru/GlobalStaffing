@@ -1,9 +1,12 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
+Imports System.Windows.Controls
 Imports System.Xml
 Imports System.Xml.Serialization
+Imports GlobalStaffing.SessionBasket
 Imports Soss.Client
 Imports VaultClient
+Imports WyreApi.Model
 
 Public Class restUsers
     Public Const captchaAttempts As Integer = 1
@@ -18,7 +21,12 @@ Public Class restUsers
         Dim validationError As DataItem = Nothing
 
         If V.User IsNot Nothing AndAlso req.twoFA <> "" Then
-            Dim mes As String = V.Authonticate2FA(CN, req.twoFA)
+            Dim reset2fa As Boolean = False
+            If String.IsNullOrWhiteSpace(req.twoFArr) = False Then
+                reset2fa = True
+            End If
+
+            Dim mes As String = V.Authonticate2FA(CN, req.twoFA, reset2fa)
             If mes <> "" Then
                 Dim bmes = BlockCheck(False, False, True, V.User.Mobile, V.User.Email, V.User.emailSecurityCode)
                 If bmes = "" Then
@@ -182,6 +190,16 @@ Public Class restUsers
                 SessionBasket.Visitor = V
             End If
 
+            Dim reset2fa As Boolean = False
+            If String.IsNullOrWhiteSpace(req.twoFArr) = False Then
+                Dim userInfo = V.GetUserInfoFromString(CN, 2, req.twoFArr)
+                reset2fa = True
+                V.authorizedDevice = False
+                V.authorizedDeviceDate = DateTime.MinValue
+                V.IsDirty = True
+                SessionBasket.Visitor = V
+            End If
+
             SessionBasket.IpAddressLoginAttempts(V.IPAddress) = Nothing
 
             output.lauc = Common.Encrypt(V.User.ID & "~" & 0)
@@ -194,9 +212,9 @@ Public Class restUsers
 
             If V.User.ResetPassRequired Then
                 output.status = eLoginStatus.passReset
-            ElseIf V.DeviceAuthorized = False Then
+            ElseIf V.DeviceAuthorized = False OrElse reset2fa Then
                 output.status = eLoginStatus.need2fa
-                output.data = V.Render2faCode
+                output.data = V.Render2faCode(reset2fa)
             ElseIf V.User.SecretQuestionsID = "" Then
                 output.status = eLoginStatus.missingQuestions
                 output.data = SecretQuestionList()
@@ -981,63 +999,40 @@ Public Class restUsers
     Public Shared Function Reset2fa(Request As HttpRequestMessage, req As reset2faInput) As HttpResponseMessage
         Dim errors As New List(Of DataItem)
         Dim output As New ChangePasswordResult
+        Dim activeUser = SessionBasket.CurrentVisitor.User
 
-        Dim itself As Boolean
-        If req.userID <= 0 Then
-            itself = True
-            req.userID = SessionBasket.CurrentVisitor.User.ID
-        ElseIf req.userID = SessionBasket.CurrentVisitor.User.ID Then
-            itself = True
+        If req.userID > 0 AndAlso req.userID <> activeUser.ID Then
+            Throw New gsException("Not allowed")
+        ElseIf req.userID <= 0 Then
+            req.userID = activeUser.ID
         End If
 
-        If Not itself Then
-            If Not Request.GetRequestContext.Principal.IsInRole("AllowUsers") Then
-                errors.Add(New DataItem With {.ID = "critical", .Value = "Not allowed"})
-            End If
-        End If
-
-        If itself Then
-            Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "Reset2fa", 0, "Authentication Needed", twoFA:=eAuthenticateRequest.Skip, SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
-            output.authentication = auth
-        Else
-            Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "Reset2fa", 0, "Authentication Needed")
-            output.authentication = auth
-        End If
+        Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "Reset2fa", 0, "Authentication Needed", twoFA:=eAuthenticateRequest.Skip, SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+        output.authentication = auth
 
         If output.authentication.success Then
-            Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+            Dim theme = SessionBasket.CurrentTheme("")
+            Dim V = SessionBasket.CurrentVisitor
+            Dim ipLocation As SessionBasket.IpLocation = SessionBasket.GetLocation(V.IPAddress)
 
-            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-
-            Dim params As New List(Of SqlParameter)
-            params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
-            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-            params.Add(New SqlParameter("@id", req.userID))
-            params.Add(New SqlParameter("@twoFactorKeyID", ""))
-            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
-            params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
-
-            DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
-
-            DB.ExecuteDT(CN, "spSaveUserDeviceInvalidate", New SqlParameter() {New SqlParameter("@userID", ReqParams("id"))})
-
-            If itself Then
-                If SessionBasket.CurrentVisitor.User.TwoFactorKeyID <> "" Then
-                    Dim vault As New DataManager(Nothing) With {
-                                  .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                                  .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                                  .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
-                    vault.RemoveData(New StorageKey(SessionBasket.CurrentVisitor.User.TwoFactorKeyID))
-                End If
-
-                SessionBasket.CurrentVisitor.User.TwoFactorKeyID = ""
-                SessionBasket.CurrentVisitor.IsDirty = True
-                SessionBasket.Visitor = SessionBasket.Visitor
-
-                Notifications.SendUserNotification("2fa")
-            Else
-                'TODO .. remove old 2fa from vault
-            End If
+            Dim link As String = "https://" & theme.URL & "/login?reset2fa=" & HttpUtility.UrlEncode(Common.Encrypt(Now.AddHours(1) & "," & activeUser.ID & "," & activeUser.Username & "," & activeUser.Email))
+            Dim subject As String
+            Dim body As String
+            subject = "Two Factor Authentication reset request for " & theme.Name & " account"
+            body = "<h3>Did you lose your Two Factor Authentication code?</h3><h4><a href='" & link & "'>Click here</a> to reset the code. This link is valid for 1 hour. The request was made from:</h4>
+                                    <ul>
+                                        <li><b>Location:</b> " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated)</li>
+                                        <li><b>IP address:</b> " & V.IPAddress & "</li>
+                                    </ul>
+                                    <p>If you don't recognize this activity, we recommend that you <a rel='nofollow' target='_blank' href='https://" & theme.URL & "/settings'>change your password</a> immediately to secure your account.</p>
+                                    <br>
+                                    <p>
+                                    </p><center>
+                                        <b><a rel='nofollow' target='_blank' href='https://" & theme.URL & "/settings'>Manage your account</a></b>
+                                        </center>
+                                    <p></p>
+                                    " & If(activeUser.emailSecurityCode <> "", "<p>Email Security Code: " & activeUser.emailSecurityCode & "</p>", "")
+            theme.SendEmail(activeUser.Email, subject, body, "")
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(If(errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))

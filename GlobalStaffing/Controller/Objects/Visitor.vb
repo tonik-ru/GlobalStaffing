@@ -1,4 +1,5 @@
 ﻿Imports System.Data.SqlClient
+Imports VaultClient
 
 <Serializable()>
 Public Class Visitor
@@ -605,10 +606,10 @@ Public Class Visitor
     End Sub
 
 
-    Public Function Render2faCode() As twoFA
+    Public Function Render2faCode(Reset As Boolean) As twoFA
         Dim output As New twoFA
 
-        If Me.User.TwoFactorKeyID = "" Then
+        If Me.User.TwoFactorKeyID = "" OrElse Reset Then
             output.exists = True
 
             Dim R As Random = New Random(Now.Millisecond)
@@ -833,7 +834,7 @@ Public Class Visitor
         Return ""
     End Function
 
-    Public Function Authonticate2FA(CN As SqlConnection, Token As String) As String
+    Public Function Authonticate2FA(CN As SqlConnection, Token As String, Reset As Boolean) As String
         Dim authenticator As New Google.Authenticator.TwoFactorAuthenticator
 
         Dim IsValid As Boolean = SessionBasket.TwoFA(Token).Count = 0
@@ -849,11 +850,15 @@ Public Class Visitor
             Me.authorizedDeviceDate = Now
             Me.User.DeviceStatus = 2
 
-            If Me.User.TwoFactorKeyID = "" Then
+            If Me.User.TwoFactorKeyID = "" OrElse Reset Then
                 Dim vault As New VaultClient.DataManager(Nothing) With {
                   .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
                   .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
                   .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+                If Me.User.TwoFactorKeyID <> "" Then
+                    vault.RemoveData(New StorageKey(Me.User.TwoFactorKeyID))
+                End If
 
                 Dim temp As VaultClient.IStorageKey = vault.AddString(Me.User.TwoFactorKey)
                 Me.User.TwoFactorKeyID = temp.EncodedKey
@@ -870,6 +875,9 @@ Public Class Visitor
                 DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
             End If
 
+            If Reset Then
+                Notifications.SendUserNotification("2fa")
+            End If
 
             Me.IsDirty = True
             SessionBasket.Visitor = Me
