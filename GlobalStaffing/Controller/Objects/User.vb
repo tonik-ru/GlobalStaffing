@@ -323,7 +323,7 @@ Public Class User
             Me.username = R("username").ToString
             Me.fname = R("fname").ToString
             Me.emailAddress = R("emailAddress").ToString
-            Me.phoneNumber = R("phoneNumber").ToString
+            Me.phoneNumber = R("phoneMobile").ToString
             Me.phoneMobileCountryCode = R("phoneMobileCountryCode").ToString
             Me.emailAddressVerified = Common.ConvertBoolean(R("emailAddressVerified"))
             Me.phoneMobileVerified = Common.ConvertBoolean(R("phoneMobileVerified"))

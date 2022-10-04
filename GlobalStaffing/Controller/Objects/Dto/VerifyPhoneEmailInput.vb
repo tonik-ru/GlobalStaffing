@@ -6,4 +6,6 @@
 
     Public Property emailCode As String
     Public Property phoneCode As String
+
+    Public Property userID As Integer
 End Class

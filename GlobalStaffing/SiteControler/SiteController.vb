@@ -1197,6 +1197,12 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function verifyIdentity(<FromBody> req As VerifyIdentityInput) As HttpResponseMessage
+        Return restUsers.VerifyIdentity(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function verifyPhoneEmail(<FromBody> req As VerifyPhoneEmailInput) As HttpResponseMessage
         Return restUsers.VerifyPhoneEmail(Request, req)
     End Function

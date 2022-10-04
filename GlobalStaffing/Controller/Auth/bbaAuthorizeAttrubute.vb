@@ -172,7 +172,7 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowUsers") Then
                             Return True
                         End If
-                    Case "unblockuser", "backofficegetusers", "backofficegetuserdetails", "themes"
+                    Case "unblockuser", "backofficegetusers", "backofficegetuserdetails", "themes", "verifyidentity"
                         'kyc new
                         If p.IsInRole("master") Then
                             Return True

@@ -1013,7 +1013,7 @@ Public Class restUsers
                 errors.Add(New DataItem With {.ID = "critical", .Value = "Not allowed"})
             Else
                 changeSomeone = True
-                Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@userid", req.userID)})
+                Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@userid", req.userID), New SqlParameter("@masterCustomerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID)})
                 Dim R = DT.Rows(0)
                 activeUser = New User With {.ID = R("id"),
                                     .Username = R("username").ToString,
@@ -1079,7 +1079,7 @@ Public Class restUsers
                 errors.Add(New DataItem With {.ID = "critical", .Value = "Not allowed"})
             Else
                 changeSomeone = True
-                Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@userid", req.userID)})
+                Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@userid", req.userID), New SqlParameter("@masterCustomerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID)})
                 Dim R = DT.Rows(0)
                 activeUser = New User With {.ID = R("id"),
                                     .Username = R("username").ToString,
@@ -1452,13 +1452,65 @@ Public Class restUsers
         End If
     End Function
 
+    Public Shared Function VerifyIdentity(Request As HttpRequestMessage, req As VerifyIdentityInput) As HttpResponseMessage
+        Dim KYC = SessionBasket.KYC(req.kycID)
+        Dim verifyFlag As String = ""
+        Dim errors As New List(Of DataItem)
+
+        If req.emailCode <> "" Then
+            If KYC.EmailVerificationCode = req.emailCode AndAlso KYC.VerificationDate.AddMinutes(15) > Now Then
+                'passed
+            Else
+                errors.Add(New DataItem() With {.ID = "critical", .Value = "Email Verification code is incorrect"})
+            End If
+        End If
+        If req.phoneCode <> "" Then
+            If KYC.MobileVerificationCode = req.phoneCode AndAlso KYC.VerificationDate.AddMinutes(15) > Now Then
+                'passed
+            Else
+                errors.Add(New DataItem() With {.ID = "critical", .Value = "Mobile Verification code is incorrect"})
+            End If
+        End If
+
+        If req.emailCode = "" AndAlso req.phoneCode = "" Then
+            If req.phone <> "" AndAlso req.email <> "" Then
+                verifyFlag = "emailphone"
+            ElseIf req.phone <> "" Then
+                verifyFlag = "phone"
+            ElseIf req.email <> "" Then
+                verifyFlag = "email"
+            End If
+        End If
+
+        If verifyFlag <> "" Then
+            If siteKyc.VerifyStart(req.kycID, verifyFlag) = False Then
+                errors.Add(New DataItem() With {.ID = "critical", .Value = "Error sending security code"})
+            End If
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(If(errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(errors), Encoding.UTF8, "application/json")
+        Return res
+    End Function
 
     Public Shared Function VerifyPhoneEmail(Request As HttpRequestMessage, req As VerifyPhoneEmailInput) As HttpResponseMessage
-        Dim ActiveUser = SessionBasket.CurrentVisitor.User
-        Dim KYC = SessionBasket.KYC(ActiveUser.KYCid)
-
         Dim output As New VerifyPhoneEmailResult
         Dim errors As New List(Of DataItem)
+        Dim ActiveUser = SessionBasket.CurrentVisitor.User
+        Dim changeSomeone As Boolean
+
+        If req.userID > 0 AndAlso req.userID <> ActiveUser.ID Then
+            If Not SessionBasket.CurrentVisitor.ActiveCustomer.IsMasterCustomer OrElse Not Request.GetRequestContext.Principal.IsInRole("master") Then
+                errors.Add(New DataItem With {.ID = "critical", .Value = "Not allowed"})
+            Else
+                changeSomeone = True
+                Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@userid", req.userID), New SqlParameter("@masterCustomerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID)})
+                Dim R = DT.Rows(0)
+                ActiveUser = New User(Nothing, R, Nothing, Nothing)
+            End If
+        End If
+
+        Dim KYC = SessionBasket.KYC(ActiveUser.KYCid)
 
         Dim email = req.emailAddress
         Dim phone = req.phone.Replace(" ", "").Replace("(", "").Replace(")", "").Replace("-", "").Trim
@@ -1470,7 +1522,7 @@ Public Class restUsers
         ElseIf phone <> "" AndAlso req.phoneCountry = "" Then
             errors.Add(New DataItem With {.ID = "critical", .Value = "Phone Country missing"})
         Else
-            If phone <> "" AndAlso phone <> ActiveUser.Mobile AndAlso ActiveUser.MobileVerified Then
+            If Not changeSomeone AndAlso phone <> "" AndAlso phone <> ActiveUser.Mobile AndAlso ActiveUser.MobileVerified Then
                 If email <> "" Then
                     errors.Add(New DataItem With {.ID = "critical", .Value = "Changed Phone and Email at the same time is not allowed"})
                 Else
@@ -1490,7 +1542,7 @@ Public Class restUsers
                         End If
                     End If
                 End If
-            ElseIf email <> "" AndAlso email.ToLower <> ActiveUser.Email.ToLower AndAlso ActiveUser.EmailVerified Then
+            ElseIf Not changeSomeone AndAlso email <> "" AndAlso email.ToLower <> ActiveUser.Email.ToLower AndAlso ActiveUser.EmailVerified Then
                 If phone <> "" Then
                     errors.Add(New DataItem With {.ID = "critical", .Value = "Changed Phone and Email at the same time is not allowed"})
                 Else
