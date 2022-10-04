@@ -13,6 +13,7 @@
 	import _ from '../../services/utilities/languages';
 	import { afterUpdate, beforeUpdate, onDestroy, onMount, createEventDispatcher, tick } from 'svelte';
 	import { Regex } from '../../services/utilities/regex';
+	import Format from '../../services/utilities/format';
 	import { Label, SvgIcon } from '../../services/elements';
 
 	/* Element options */
@@ -92,8 +93,8 @@
 		prevAutoComplete = [],
 		isPasswordConfirmInput = false,
 		badFormat = false,
-		passwordInput = undefined; //password input before/next to password confirm input, used to compare the value if matches
-
+		passwordInput = undefined,
+		inputType = 'text'; //password input before/next to password confirm input, used to compare the value if matches
 	const dispatch = createEventDispatcher();
 
 	/* SET TYPE */
@@ -101,12 +102,17 @@
 		node.type = type;
 		if (type == 'pin') {
 			node.type = 'password';
+			inputType = 'number';
 		}
 
 		if (type == 'password-confirm') {
 			isPasswordConfirmInput = true;
 			node.type = 'password';
 			type = 'password';
+		}
+
+		if (format && (format == 'currency' || format.toLowerCase().startsWith('currency-'))) {
+			inputType = 'number';
 		}
 	};
 
@@ -123,6 +129,7 @@
 	let hadErrorState = false;
 	let picker;
 	let userInputInteraction = false; // if user changed the input, not program
+	let programmaticUpdate = false; // if user changed the input, not program
 
 	beforeUpdate(() => {
 		if (ref && ref.classList.contains('error')) {
@@ -286,6 +293,11 @@
 				setTimeout(() => {
 					if (ref) {
 						ref.focus({ preventScroll: true });
+						if (inputType == 'number' && (value || valueUnmasked)) {
+							setTimeout(() => {
+								ref.select();
+							}, 100); // timeout so imask can initiate safely, which will deselect automatically
+						}
 					}
 				}, 0);
 			}
@@ -300,27 +312,37 @@
 
 	let uiTmr;
 	const userInteracted = () => {
+		// USER WAS TYPING INTO INPUT
 		userInputInteraction = true;
 		clearTimeout(uiTmr);
 		uiTmr = setTimeout(() => {
 			userInputInteraction = false;
 		}, 100);
 	};
+	let piTmr;
+	const programUpdate = () => {
+		// USER DID NOT TYPE INTO INPUT. INPUT WAS UPDATED PROGRAMATICALLY
+		programmaticUpdate = true;
+		clearTimeout(piTmr);
+		piTmr = setTimeout(() => {
+			programmaticUpdate = false;
+		}, 100);
+	};
 
-	const handleFormat = async (clear) => {
+	let mask;
+	const handleFormat = async (clear, reformat = false) => {
 		if (!ref) return;
 		if (format != '') {
-			if (!clear && prevFormat == format) return;
-			await import('../../services/utilities/format').then((res) => {
-				if (format && (format == 'currency' || format.toLowerCase().startsWith('currency-'))) {
-					if (ref && ref.dataset && ref.dataset.imask) {
-						const event = new CustomEvent('IMASKUpdate', { detail: { format, clear, update: prevFormat != format } });
-						ref.dispatchEvent(event);
-					} else {
-						new res.default().Currency(ref, format);
-					}
+			if (!clear && prevFormat == format && mask && !reformat) return;
+			console.log('handleFormat run');
+			if (format && (format == 'currency' || format.toLowerCase().startsWith('currency-'))) {
+				if (ref && ref.dataset && ref.dataset.imask) {
+					const event = new CustomEvent('IMASKUpdate', { detail: { format, clear, update: prevFormat != format } });
+					ref.dispatchEvent(event);
+				} else {
+					mask = new Format().Currency(ref, format);
 				}
-			});
+			}
 			if (ref && ref.getAttribute('listener') !== 'true') {
 				ref.addEventListener('IMASK_UPDATED_UPDATEREF', (event) => {
 					formatFix();
@@ -339,13 +361,15 @@
 	}
 
 	// Clear if value unmasked set to none
-	$: if (valueUnmasked !== prevValueUnmasked) {
+	$: if (valueUnmasked !== prevValueUnmasked && ref && !programmaticUpdate) {
+		programUpdate();
 		if (value === prevValue && prevValueUnmasked !== valueUnmasked && valueUnmasked === '') {
 			handleFormat(true);
 		}
 
-		if (value === prevValue && prevValueUnmasked !== valueUnmasked && !userInputInteraction) {
-			value = valueUnmasked;
+		if (ref && value === prevValue && prevValueUnmasked !== valueUnmasked && !userInputInteraction) {
+			ref.value = valueUnmasked;
+			handleFormat(false, true);
 		}
 	}
 
@@ -360,38 +384,17 @@
 			value = destroyCleanupValue;
 			valueUnmasked = destroyCleanupValue;
 		}
-		//value = "";
-		//if (tinyDatePicker!=null) tinyDatePicker.destroy();
 	});
 
 	/* HIGHLIGHT ON INPUT FOCUS OPTION */
-	// let highlightOnFocus = undefined;
 	const highlightOnFocus = () => {
 		if ((selectAll && value != '') || valueUnmasked || valueUnmasked === 0 || valueUnmasked === '0') {
 			ref.select();
 		}
 	};
-	// if (selectAll != undefined && value != '') {
-	// }
 
 	let fixTmr;
 	let time = 50;
-	// let errorOnBlur = undefined;
-	// if (required && (required != 'silent' || rejectPattern)) {
-	// 	errorOnBlur = () => {
-	// 		if (type == 'data' || (ref != null && ref.getAttribute('aria-current') == 'date')) {
-	// 			time = 300;
-	// 		}
-	// 		clearTimeout(fixTmr);
-	// 		fixTmr = setTimeout(() => {
-	// 			errorHandler();
-
-	// 			if (rejectPattern && rejectPatternMatch) {
-	// 				handleRejectPatternError();
-	// 			}
-	// 		}, time);
-	// 	};
-	// }
 
 	const errorOnBlur = () => {
 		if (type == 'data' || (ref != null && ref.getAttribute('aria-current') == 'date')) {
@@ -542,10 +545,10 @@
 
 	let unmaskTmr;
 	const bindUnmasked = () => {
-		console.log('bindunmasked');
 		if (!ref) return;
 		clearTimeout(unmaskTmr);
 		unmaskTmr = setTimeout(() => {
+			console.log('bindunmasked');
 			if (!ref) return;
 			valueUnmasked = ref.getAttribute('value-nomask');
 		}, 10);
@@ -869,6 +872,7 @@
 			aria-invalid={rejectPatternMatch || undefined}
 			autocomplete={!nativeAutocomplete || autoComplete.length > 0 ? `off` : undefined}
 			data-formaterror={error}
+			data-type={inputType}
 			{...$$restProps}
 			minlength={minLength}
 			maxlength={maxLength} />

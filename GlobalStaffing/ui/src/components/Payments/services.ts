@@ -256,9 +256,16 @@ export class Payments {
 			let decimal = res.CoinCurrency ? (res.CoinCurrency.coinCode.startsWith('USD') ? 2 : res.CoinCurrency.decimals) : 6;
 			let prefilled = Number((maxInWallet * prefill) / 100);
 
-			const event = new CustomEvent('IMASKUpdate', { detail: { amount: round(prefilled, decimals) } });
-			let wiz_amount: any = document.getElementById('wiz_amount');
-			wiz_amount.dispatchEvent(event);
+			// const event = new CustomEvent('IMASKUpdate', { detail: { amount: round(prefilled, decimals) } });
+			// let wiz_amount: any = document.getElementById('wiz_amount');
+			// wiz_amount.dispatchEvent(event);
+			debugger;
+			_PaymentsInterface.transactionInput.amount = round(prefilled, decimals);
+
+			updateStore.store = PaymentsInterface;
+			updateStore.object = 'transactionInput';
+			updateStore.value = _PaymentsInterface.transactionInput;
+			updateStore.update();
 		}
 	};
 
@@ -320,7 +327,7 @@ export class Payments {
 		_PaymentsInterface.ui.showDoneButton = false;
 		_PaymentsInterface.ui.doneButtonFunction = undefined;
 		_PaymentsInterface.ui.enterDynamicWalletAddress = false;
-		debugger;
+
 		if (next) {
 			if (_PaymentsInterface.ui.transactionSuccess) {
 				await this.resetWizard(_PaymentsInterface.ui.wizardType);

@@ -14,6 +14,7 @@ import { scrollTo } from '../../services/utilities/general';
 import { goto, getParam, removeURLQuery } from '../../services/utilities/urls';
 
 let invitationKey = '';
+let reset2faKey = '';
 
 export const storage = new Storage();
 const modal = new ModalCreate();
@@ -138,6 +139,9 @@ const handlePlaceAutocomplete = (place) => {
 };
 
 export const loadState = async (state) => {
+	let proceed = true;
+	let account = get(accountInformation);
+
 	if (state && state.params && state.params.invite && state.url.indexOf('register') <= -1) {
 		invitationKey = state.params.invite;
 		invitationKey = encodeURIComponent(invitationKey);
@@ -173,8 +177,18 @@ export const loadState = async (state) => {
 			loginState('login');
 			removeURLQuery('temp');
 		}
+	} else if (state && state.params && state.params.reset2fa !== undefined) {
+		reset2faKey = encodeURIComponent(state.params.reset2fa);
+		if (account.isLoggedIn) {
+			let _Login = new Login();
+			await _Login.userLogin();
+			removeURLQuery('reset2fa');
+		} else {
+			loginScreen('login');
+			loginState('login');
+		}
+		proceed = false;
 	} else if (state && state.params && state.params.getKYC !== undefined) {
-		let account = get(accountInformation);
 		if (account.isLoggedIn) {
 			let kyc = new KYC();
 			let get = await kyc.getKYC();
@@ -192,6 +206,7 @@ export const loadState = async (state) => {
 		loginScreen('login');
 		loginState('login');
 	}
+	return proceed;
 };
 
 /* /////// REGISTRATION SERVICES /////// */
@@ -531,6 +546,11 @@ export class Login {
 			removeURLQuery('invite');
 		}
 
+		if (reset2faKey) {
+			this.passObj['twoFArr'] = reset2faKey;
+			removeURLQuery('reset2fa');
+		}
+
 		// pass lad if exists in storage and is login process
 		if (_LoginInterface.screens.login && (storage.getCookie('lad') || this.lad)) {
 			this.passObj['lad'] = this.lad ? this.lad : storage.getCookie('lad');
@@ -577,6 +597,7 @@ export class Login {
 
 			// 2FA
 			if (_LoginInterface.objects.loginObj.status == 20) {
+				loginScreen('login');
 				if (_LoginInterface.objects.loginObj.data && _LoginInterface.objects.loginObj.data.entryKey) {
 					// add this when done testin:  && !loginObj.data.exists
 					loginState('create2fa');
@@ -655,6 +676,7 @@ export class Login {
 
 			LoginInterface.update((value) => (value = _LoginInterface));
 		} else {
+			debugger;
 			let err = (_LoginInterface.objects.error = await res.json());
 			if (err && err.errors && Array.isArray(err.errors) && err.errors[0] && err.errors[0].ID === 'info') {
 				// handle password reset code sent to user // else show error normally
@@ -674,6 +696,9 @@ export class Login {
 				invitationKey = '';
 				this.passObj['inviteData'] = invitationKey;
 				goto(`/login`);
+			} else {
+				loadState('login');
+				loginScreen('login');
 			}
 
 			this.passObj['emailAddress'] = undefined;

@@ -25,6 +25,7 @@
 		</div>
 	{/if}
 	<div class="w100 p-r">
+		{$PaymentsInterface.transactionInput.amount}
 		<Input
 			id="wiz_amount"
 			type="text"

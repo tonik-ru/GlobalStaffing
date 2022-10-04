@@ -28,54 +28,55 @@
 	let pinprocess = false;
 	let isMounted = false;
 	onMount(async () => {
-		// if (window) getURL = window.location.search;
-		await loadState(state);
-		/* LOAD STATES */
+		let proceed = await loadState(state);
 
-		if ($accountInformation.loginStatus === 200) {
-			if (state && state.params && state.params.permission === 0) {
-				core.waitingUI();
-				userLogoff(false, false);
-				modalCreate.modalType = 'Error';
-				modalCreate.modalTitle = 'No Permissions To Access Account';
-				modalCreate.modalOpen = true;
-				modalCreate.create();
-				loadState(state);
-				return;
-			}
-		}
-		if (!$LoginInterface.screens.invite && !$LoginInterface.screens.kyc) {
-			if ($accountInformation.loginStatus === 200 && $accountInformation.kycLevel == 0 && $accountInformation.systemState == 1) {
-				// redirect back to dashboard if login state is 200
-				core.waitingUI();
-				$goto('/');
-				// location.replace('/');
-			} else if ($accountInformation.loginStatus > 0 && $accountInformation.kycLevel == 0 && $accountInformation.systemState == 1) {
-				// cases: customer switch
-				core.waitingUI();
-				core.userLogin();
-			} else if (
-				!$accountInformation.isLoggedIn &&
-				$accountInformation.loginStatus > 0 &&
-				$accountInformation.loginStatus < 200 &&
-				$accountInformation.uid &&
-				$accountInformation.systemState == 1
-			) {
-				// state in the middle
-				core.waitingUI();
-				core.userLogin();
-			} else if ($accountInformation.kycLevel != 0) {
-				// reopen KYC form if kyc level not 0
-				//core.waitingUI();
-				core.userLogin();
-			} else if ($accountInformation.systemState == 2) {
-				// todo: show error on the login page and login form
-				core.waitingUI();
-				alert('System Offline');
-			} else {
-				if ($accountInformation.customerState == 2) {
+		if (proceed) {
+			/* LOAD STATES */
+			if ($accountInformation.loginStatus === 200) {
+				if (state && state.params && state.params.permission === 0) {
 					core.waitingUI();
-					alert('Account is locked/hold');
+					userLogoff(false, false);
+					modalCreate.modalType = 'Error';
+					modalCreate.modalTitle = 'No Permissions To Access Account';
+					modalCreate.modalOpen = true;
+					modalCreate.create();
+					loadState(state);
+					return;
+				}
+			}
+			if (!$LoginInterface.screens.invite && !$LoginInterface.screens.kyc) {
+				if ($accountInformation.loginStatus === 200 && $accountInformation.kycLevel == 0 && $accountInformation.systemState == 1) {
+					// redirect back to dashboard if login state is 200
+					core.waitingUI();
+					$goto('/');
+					// location.replace('/');
+				} else if ($accountInformation.loginStatus > 0 && $accountInformation.kycLevel == 0 && $accountInformation.systemState == 1) {
+					// cases: customer switch
+					core.waitingUI();
+					core.userLogin();
+				} else if (
+					!$accountInformation.isLoggedIn &&
+					$accountInformation.loginStatus > 0 &&
+					$accountInformation.loginStatus < 200 &&
+					$accountInformation.uid &&
+					$accountInformation.systemState == 1
+				) {
+					// state in the middle
+					core.waitingUI();
+					core.userLogin();
+				} else if ($accountInformation.kycLevel != 0) {
+					// reopen KYC form if kyc level not 0
+					//core.waitingUI();
+					core.userLogin();
+				} else if ($accountInformation.systemState == 2) {
+					// todo: show error on the login page and login form
+					core.waitingUI();
+					alert('System Offline');
+				} else {
+					if ($accountInformation.customerState == 2) {
+						core.waitingUI();
+						alert('Account is locked/hold');
+					}
 				}
 			}
 		}

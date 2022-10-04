@@ -546,9 +546,9 @@ export class UserSettings {
 				_SettingsInterface.states.saveSuccess = true;
 
 				// INVALIDATE the login only if user is the current user. id = -1 means current user
-				if (id === '-1') {
-					switchUser(); // method from login services
-				}
+				// if (id === '-1') {
+				// 	switchUser(); // method from login services
+				// }
 			}
 			_updateStore(_SettingsInterface);
 		}

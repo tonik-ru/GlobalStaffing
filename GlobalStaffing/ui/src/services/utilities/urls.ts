@@ -89,6 +89,7 @@ export const removeURLQuery = (query) => {
 		i;
 
 	for (i = 0; i < sURLVariables.length; i++) {
+		if (!sURLVariables[i]) continue;
 		sParameterName = sURLVariables[i].split('=');
 		if (sParameterName[0] != query) {
 			url = url + sParameterName[0] + '=' + sParameterName[1] + '&';
