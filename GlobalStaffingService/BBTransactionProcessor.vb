@@ -201,7 +201,7 @@ Public Class BBTransactionProcessor
         ElseIf rtList.Count = 1 OrElse bbCoinTo IsNot Nothing Then
             ' wait BB sequеnce step (4)
             Dim bbdetails = T.Details.LastOrDefault(Function(x) x.txID = T.txIDBB)
-            Dim Status As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(bbCoin, T.txIDBB), Nothing, bbCoin, 0).ConfigureAwait(False)
+            Dim Status As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(bbCoin, T.txIDBB), Nothing, bbCoin, 0, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
             If Status = eTransactionStatus.Complete Then
                 If T.confirmStatusBB <> eTransactionStatus.Complete AndAlso bbdetails IsNot Nothing Then
                     Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, Status, bbdetails).ConfigureAwait(False)
@@ -415,7 +415,7 @@ Public Class BBTransactionProcessor
                         End If
 
                         ' wait reserve sequеnce step (6)
-                        Status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, rCoin).ConfigureAwait(False)
+                        Status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, rCoin, 7, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
                         If Status = eTransactionStatus.Unknown OrElse Status = eTransactionStatus.Cancelled Then
                             Dim adjuster = New AdjustTransactionHandler
                             adjuster.CoinList = Await CommonHandlerBase.GetCoinList.ConfigureAwait(False)
@@ -424,7 +424,7 @@ Public Class BBTransactionProcessor
                                 RT.txID = details.txID
                                 Await RT.SaveAsync(CN).ConfigureAwait(False)
                                 TE.TxID = details.txID
-                                Status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, rCoin).ConfigureAwait(False)
+                                Status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, rCoin, 7, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
                             End If
                         End If
                         If Status = eTransactionStatus.Complete Then
@@ -567,7 +567,7 @@ Public Class BBTransactionProcessor
             Await RT.SaveAsync(CN).ConfigureAwait(False)
         End If
         If Not String.IsNullOrEmpty(T.txIDBB) Then
-            Dim Status As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(bbCoin, T.txIDBB), Nothing, bbCoin, 0).ConfigureAwait(False)
+            Dim Status As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(bbCoin, T.txIDBB), Nothing, bbCoin, 0, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
             If Status = eTransactionStatus.Complete Then
                 Await PendingTransactionHandler.RefundBB(themeURL, T, amountBB, bbCoin, FiatCode).ConfigureAwait(False)
             ElseIf Status = eTransactionStatus.Processing Then
