@@ -79,6 +79,13 @@ begin
 end
 go
 
+if not exists(select top 1 1 from sys.columns where name = 'consolidationCustomerId' AND object_id = object_id ('theme'))
+begin
+	alter table theme add consolidationCustomerId int null
+	alter table theme add consolidationProfileId int null
+end
+go
+
 IF NOT EXISTS (SELECT * FROM sys.tables t WHERE t.name='stateDurationCheckRule')
 BEGIN
 CREATE TABLE [dbo].[stateDurationCheckRule](
