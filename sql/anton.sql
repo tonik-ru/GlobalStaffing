@@ -1,105 +1,84 @@
+CREATE OR ALTER  proc [dbo].[spGetTransactionsForAgreement]
+as
+
+insert transactionAgreements(dt,agreementID,transactionID,amount)
+select t.createDate,tap.agreementID,t.id,-t.fromAmountFiat from transactions t 
+inner join transactions tp on t.parentTransactionID =tp.id 
+left outer join (select distinct transactionid,agreementid from transactionAgreements) as ta on t.id=ta.transactionID
+left outer join (select transactionid,max(agreementid) 'agreementid' from transactionAgreements group by transactionID) as  tap on tp.id=tap.transactionID
+where t.type=8 and ta.agreementID is null and t.parentTransactionID >0 and tap.agreementID >0 and t.destinationProfileID>0
+
+/*
+select 'createDate' =  convert(date,t.createDate)
+	,ca.triggerID 
+	,'company' = tr.signerName  --min(ca.company)
+	,'emailAddress' = min(ca.emailAddress)
+	,'amount' = sum(fromAmountFiat)
+	,tr.url
+	,tr.rightSignatureAPI 
+	,tr.ratio
+from transactions t inner join destinationProfile p on t.destinationProfileID = p.id
+	inner join customerAddress ca on p.addressID = ca.id 
+	inner join agreementTrigger tr on tr.id = ca.triggerID 
+	left join agreement a on t.agreementID = a.id 
+where t.type in (5,6,7)
+	and ca.triggerID is not null
+	and a.id is null
+	and t.createDate < convert(date,getdate())
+	and ca.emailAddress != ''
+	and ca.company != ''
+	and t.destinationProfileID >0
+group by convert(date,t.createDate), ca.triggerID , tr.url, tr.rightSignatureAPI, tr.signerName, tr.ratio   
+*/
+
+select t.*, ca.triggerID, ca.emailAddress, tr.url, tr.rightSignatureAPI, tr.signerName, isnull(ta.agreementAmount,0) agreementAmount,tr.ratio 
+	,'additionalReserve' = 0
+	,'feeStatus' = 0
+	,'gasStatus' = 0
+	,c.themeID
+from transactions t
+	inner join destinationProfile p on t.destinationProfileID = p.id
+	inner join customerAddress ca on p.addressID = ca.id 
+	inner join agreementTrigger tr on tr.id = ca.triggerID 
+	left outer join (select transactionID, sum(amount) agreementAmount from transactionAgreements group by transactionID ) ta on t.id = ta.transactionID 
+	LEFT JOIN dbo.customer c ON c.id = t.customerID
+where t.type in (5,6,7) 
+	and t.createDate < convert(date,getdate())
+	and t.fromAmountFiat <> isnull(ta.agreementAmount,0)
+	and t.createDate >= isnull(tr.startDate, '1/1/2000') 
+	and confirmStatus not in (1,3)
+
+select a.triggerID, agreementID, sum(ta.amount) s, min(a.amount) a
+from transactionAgreements ta
+left outer join agreement a on ta.agreementID = a.id 
+group by a.triggerID, ta.agreementID 
+having sum(ta.amount) <> min(a.amount)
 
 
-ALTER   TRIGGER [dbo].[trTransactionsUpdateBalance]
-   ON  [dbo].[transactions]
-   AFTER INSERT,DELETE,UPDATE
-AS 
-BEGIN
-	SET NOCOUNT ON;
+select 'dt' = min(t.createDate)
+	,a.id 
+	,a.counterID 
+	,a.amount
+	,a.triggerID   
+	,tr.ratio 
+	,tr.rightSignatureAPI 
+	,tr.url 
+	,tr.signerName
+	,'email' = min(ca.emailAddress)
+from agreement a inner join agreementTrigger tr on tr.id = a.triggerID 
+	inner join transactionAgreements ta on a.id = ta.agreementID 
+	inner join transactions t on t.id = ta.transactionID 
+	inner join destinationProfile p on t.destinationProfileID = p.id
+	inner join customerAddress ca on p.addressID = ca.id 
+where a.documentID is null and a.status is null and a.lastError like 'retry%'
+group by a.id 
+	,a.counterID 
+	,a.amount
+	,a.triggerID   
+	,tr.ratio 
+	,tr.rightSignatureAPI 
+	,tr.url 
+	,tr.signerName
 
-    --IF NOT UPDATE(confirmStatus)
-	--	RETURN
-
-	declare @depositWalletID int = null, @depositTypeID int = NULL, @depositAppId INT
-	DECLARE @withdrawWalletID int = null, @withdrawTypeID int = NULL, @withdrawAppId INT
-	DECLARE @availableBalanceDeposit DECIMAL(36,18), @availableBalanceWithdraw DECIMAL(36, 18), @availableBalanceFiatDeposit MONEY, @availableBalanceFiatWithdraw MONEY
-
-	
-	/* declare variables */
-	DECLARE @id INT, @customerId INT, @confirmStatus INT, @fromWallet NVARCHAR(64), @toWallet NVARCHAR(64), @fromCoinCode NVARCHAR(20), @toCoinCode NVARCHAR(20), @toAmountFiat MONEY, @fromAmountFiat MONEY, @fromAmount DECIMAL(38, 18), @toAmount DECIMAL(38, 18)
-			declare @extfromAmountFiat money, @extToAmountFiat money, @extFromAmountCoin money, @extToAmountCoin money, @extConfirmStatus INT = 0
-
-	DECLARE cur_trx CURSOR FAST_FORWARD LOCAL READ_ONLY FOR 
-	SELECT ISNULL(t.id, d.id), ISNULL(t.customerID, d.customerID), t.confirmStatus, ISNULL(t.fromWallet, d.fromWallet), ISNULL(t.toWallet, d.toWallet), ISNULL(t.fromCoinCode, d.fromCoinCode), ISNULL(t.toCoinCode, d.toCoinCode), t.fromAmount, t.fromAmountFiat, t.toAmount, t.toAmountFiat
-		, ISNULL(d.confirmStatus, 0), ISNULL(d.fromAmountFiat, 0), ISNULL(d.toAmountFiat, 0), ISNULL(d.fromAmount, 0), ISNULL(d.toAmount, 0)
-		FROM inserted t
-	FULL JOIN deleted d ON t.id = d.id
-	WHERE ISNULL(t.confirmStatus, 0) <> ISNULL(d.confirmStatus, 0)
-	AND ((ISNULL(t.confirmStatus, 0) IN (2, 3) OR ISNULL(d.confirmStatus, 0) IN (2, 3)) OR t.confirmStatus IS NULL)
-
-	OPEN cur_trx
-	
-	FETCH NEXT FROM cur_trx INTO @id, @customerId, @confirmStatus, @fromWallet, @toWallet, @fromCoinCode, @toCoinCode, @fromAmount, @fromAmountFiat, @toAmount, @toAmountFiat
-		,@extConfirmStatus, @extfromAmountFiat, @extToAmountFiat, @extFromAmountCoin, @extToAmountCoin
-
-	WHILE @@FETCH_STATUS = 0
-	BEGIN
-		SELECT top 1 @depositWalletID = id, @depositTypeID = typeID  from customerAccount with (nolock) where appGroupID = (select top 1 groupID from customerApp where customerID = @customerID and bankID = @toWallet and isnull(bankName,'USDC') = @toCoinCode and deleteDate is null) and deleteDate is null
-		SELECT top 1 @withdrawWalletID = id, @withdrawTypeID = typeID  from customerAccount with (nolock) where appGroupID = (select top 1 groupID from customerApp where customerID = @customerID and bankID = @fromWallet and isnull(bankName,'USDC') = @fromCoinCode and deleteDate is null) and deleteDate is null
-
-		IF @depositWalletID = @withdrawWalletID
-			SET @withdrawWalletID = null --in case of refund depost and withdrawal wallets are the same, only one record needed 
-
-		SELECT @depositAppId = (select top 1 a.id from customerApp a WHERE a.customerID = @customerID and a.bankID = @toWallet and isnull(a.bankName,'USDC') = @toCoinCode AND ISNULL(a.network, '') <> '' AND a.deleteDate is NULL)
-		SELECT @withdrawAppId = (select top 1 a.id from customerApp a WHERE a.customerID = @customerID and a.bankID = @fromWallet and isnull(a.bankName,'USDC') = @fromCoinCode AND ISNULL(a.network, '') <> '' AND a.deleteDate is NULL)
-
-		IF @depositAppId IS NOT NULL
-			SELECT @availableBalanceDeposit = b.amountCoin, @availableBalanceFiatDeposit = b.amountFiat FROM dbo.ftAvailableBalanace(@customerID, @toWallet, 0, @toCoinCode,0) b
-		IF @withdrawAppId IS NOT NULL
-			SELECT @availableBalanceWithdraw = b.amountCoin, @availableBalanceFiatWithdraw = b.amountFiat FROM dbo.ftAvailableBalanace(@customerID, @fromWallet, 0, @fromCoinCode,0) b
-
-		IF @depositAppId IS NOT NULL
-			EXEC dbo.spSaveCustomerAppBalance @appId = @depositAppId, @balance = @availableBalanceDeposit, @balanceFiat = @availableBalanceFiatDeposit
-
-		IF @withdrawAppId IS NOT NULL
-			EXEC dbo.spSaveCustomerAppBalance @appId = @withdrawAppId, @balance = @availableBalanceWithdraw, @balanceFiat = @availableBalanceFiatWithdraw	    
-	
-		if (@extConfirmStatus <> 2 and @confirmStatus = 2) or (@extConfirmStatus <> 3 and @confirmStatus = 3)
-		begin
-			if @depositWalletID is not null
-			begin
-				if @depositTypeID in (1,2) and not exists(select 1 from customerAccountBalance where accountid = @depositWalletID and transactionid = @id)
-					insert into customerAccountBalance (accountID,transactionID,balance)
-					select @depositWalletID,@id, @availableBalanceFiatDeposit 
-			end
-			if @withdrawWalletID is not null
-			begin
-				if @withdrawTypeID in (1,2) and not exists(select 1 from customerAccountBalance where accountid = @withdrawWalletID and transactionid = @id)
-					insert into customerAccountBalance (accountID,transactionID,balance)
-					select @withdrawWalletID,@id, @availableBalanceFiatWithdraw 
-			end
-		end
-
-		if @extConfirmStatus <> 0 AND @extConfirmStatus <> 2 and @confirmStatus = 2
-		begin
-			if @depositWalletID is not null
-			begin
-				if @depositTypeID not in (1,2)
-					insert into customerAccountBankBalance (accountID,createDate,amountFiat,amountCoin,currency,pending)
-					select @depositWalletID, 
-							getdate(), 
-							@availableBalanceFiatDeposit +  isnull(@toAmountFiat,isnull(@fromAmountFiat,isnull(@extToAmountFiat,0))), 
-							@availableBalanceDeposit + isnull(@toAmount,isnull(@fromAmount,isnull(@extToAmountCoin,0))),
-							@toCoinCode, 0 			
-			end
-			if @withdrawWalletID is not null
-			begin
-				if @withdrawTypeID not in (1,2)
-					insert into customerAccountBankBalance (accountID,createDate,amountFiat,amountCoin,currency,pending)
-					select @withdrawWalletID, 
-							getdate(), 
-							@availableBalanceFiatWithdraw + isnull( @fromAmountFiat,isnull(@extfromAmountFiat,0)),
-							@availableBalanceWithdraw + isnull( @fromAmount,isnull(@extfromAmountCoin,0)), 
-							@fromCoinCode,0 
-			end
-		end
-
-	    FETCH NEXT FROM cur_trx INTO @id, @customerId, @confirmStatus, @fromWallet, @toWallet, @fromCoinCode, @toCoinCode, @fromAmount, @fromAmountFiat, @toAmount, @toAmountFiat
-			,@extConfirmStatus, @extfromAmountFiat, @extToAmountFiat, @extFromAmountCoin, @extToAmountCoin
-	END
-	
-	CLOSE cur_trx
-	DEALLOCATE cur_trx
-
-END
 GO
+
