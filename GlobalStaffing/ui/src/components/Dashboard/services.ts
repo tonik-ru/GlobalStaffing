@@ -14,6 +14,7 @@ import { HelpdeskInterface } from '../Helpdesk/services';
 import { TransactionsInterface } from '../Transactions/services';
 import { FormatString } from '../../services/utilities/format';
 import { Accounts as AccountSettings, accountEdit } from '../Accounts/services';
+
 let data = new Data();
 const storage = new Storage();
 const updateStore = new UpdateStore();
@@ -324,6 +325,9 @@ export class Accounts {
 		_AccountsInterface.objects.detailsData = undefined;
 		_AccountsInterface.objects.details = false;
 		updateAccounts.objects('', _AccountsInterface.objects);
+
+		// this doesn't effect if api call is complete
+		fetch.abortFetchCall();
 
 		if (_NFTs.length > 0) {
 			updateStore.store = NFTs;

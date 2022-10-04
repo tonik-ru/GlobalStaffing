@@ -33,7 +33,22 @@ export const getToken = async () => {
 	return sid;
 };
 
-class Fetch {
+export class abortFetch {
+	fetchController = new AbortController();
+	signal = this.fetchController.signal;
+
+	public newController() {
+		this.fetchController = new AbortController();
+		this.signal = this.fetchController.signal; // resetting signal
+	}
+
+	public abortFetchCall() {
+		this.fetchController.abort();
+		this.newController(); // without calling this won't able to call aborted API again
+	}
+}
+
+class Fetch extends abortFetch {
 	async handleSessionID() {
 		let sid;
 		let forceGetSid = false;
@@ -124,7 +139,7 @@ class Fetch {
 		actionName = handleURL(actionName);
 		if (stringify) data = JSON.stringify(data);
 
-		return runFetch(actionName, Fetch._config({ body: data }), true);
+		return runFetch(actionName, Fetch._config({ body: data, signal: this.signal }), true);
 	}
 	public async POSTJSONIGNORESID(actionName = '', data = null, stringify = true) {
 		// POSTJSONIGNORESID - IGNORE SESSION ID HANDLER
