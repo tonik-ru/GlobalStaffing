@@ -170,6 +170,10 @@
 										<span class="link" on:click={() => $goto('/wattum')}>Wattum</span>
 									{/if}
 
+									{#if $permissions.clients}
+										<span class="link" on:click={() => $goto('/backoffice')}>Backoffice</span>
+									{/if}
+
 									<!-- {#if $menus['New Customer'] || $menus['Compliance'] || $menus['Reserves'] || $menus['Exchanges'] || $menus['Blocked IPs'] || $menus['Reports'] || $menus['Cashflow']}
 											<span class="link" use:subMenu class:active={showSubMenu && subID == 'backoffice'} data-id="backoffice">Backoffice</span>
 										{/if} -->

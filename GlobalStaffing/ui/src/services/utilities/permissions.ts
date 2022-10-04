@@ -1,8 +1,8 @@
 import { writable, derived, get } from 'svelte/store';
 import { accountInformation, menus } from './stores';
 
-const _ai = get(accountInformation)
-const _m = get(menus)
+const _ai = get(accountInformation);
+const _m = get(menus);
 
 const setPermissions = {
 	// GENERAL
@@ -24,6 +24,7 @@ const setPermissions = {
 	users: _m['Users'],
 
 	// BACKOFFICE
+	clients: _m['Clients'],
 	adhoc: _m['Adhoc Reports'],
 	blockedIPs: _m['Blocked IPs'],
 	cashflow: _m['Cashflow'],

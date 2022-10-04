@@ -381,6 +381,7 @@
     <Content Include="src\components\AddressBook\EditCustomer.svelte" />
     <Content Include="src\components\AddressBook\RecipientsTab.svelte" />
     <Content Include="src\components\Announcements\Announcements.svelte" />
+    <Content Include="src\components\Backoffice\Users.svelte" />
     <Content Include="src\components\Dashboard\DashboardWallets.svelte" />
     <Content Include="src\components\Dashboard\MiningMachines.svelte" />
     <Content Include="src\components\Dashboard\Wallets.svelte" />
@@ -441,6 +442,9 @@
     <Content Include="src\pages\activity\scheduled.svelte" />
     <Content Include="src\pages\activity\_module.svelte" />
     <Content Include="src\pages\announcements.svelte" />
+    <Content Include="src\pages\backoffice\index.svelte" />
+    <Content Include="src\pages\backoffice\users.svelte" />
+    <Content Include="src\pages\backoffice\_module.svelte" />
     <Content Include="src\pages\helpdesk.svelte" />
     <Content Include="src\pages\index.svelte" />
     <Content Include="src\pages\invoice.svelte" />
@@ -672,6 +676,7 @@
     <Folder Include="src\components\Accounts" />
     <Folder Include="src\components\AddressBook\" />
     <Folder Include="src\components\Announcements\" />
+    <Folder Include="src\components\Backoffice\" />
     <Folder Include="src\components\Dashboard" />
     <Folder Include="src\components\elements" />
     <Folder Include="src\components\elements\GridView\" />
@@ -701,6 +706,7 @@
     <Folder Include="src\css\" />
     <Folder Include="src\pages" />
     <Folder Include="src\pages\activity\" />
+    <Folder Include="src\pages\backoffice\" />
     <Folder Include="src\pages\login\" />
     <Folder Include="src\pages\register\" />
     <Folder Include="src\pages\settings\" />
@@ -718,6 +724,7 @@
   </ItemGroup>
   <ItemGroup>
     <TypeScriptCompile Include="src\components\AddressBook\services.ts" />
+    <TypeScriptCompile Include="src\components\Backoffice\services.ts" />
     <TypeScriptCompile Include="src\components\loaders\topPageLoader.ts" />
     <TypeScriptCompile Include="src\components\modals\recurringModals.ts" />
     <TypeScriptCompile Include="src\components\NFT\MinersDashboard\services.ts" />

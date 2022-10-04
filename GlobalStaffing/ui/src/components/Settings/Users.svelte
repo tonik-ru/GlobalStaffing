@@ -111,14 +111,6 @@
 										onClick: () => userSettings.getUserProfiles(user),
 									},
 									{
-										text: 'Change Password',
-										onClick: () => userSettings.changePassword(true),
-									},
-									{
-										text: 'Reset 2FA',
-										onClick: () => userSettings.reset2FA(user),
-									},
-									{
 										text: 'Remove From Here',
 										class: 'text-danger',
 										onClick: () => userSettings.removeUser(user, false, true),
