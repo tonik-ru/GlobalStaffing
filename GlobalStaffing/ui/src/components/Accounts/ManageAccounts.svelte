@@ -366,7 +366,7 @@
 																iconSize="xs"
 																onClick={() => core.unpin(bank)} />
 														</div>
-													{/if}s
+													{/if}
 													<div class="g-c mor3 flex-1 ">
 														<div class="acc_n d-flex flex-column">
 															<span class="t-6 fs100 mfs90 lh-sm acc_name">
