@@ -3928,7 +3928,7 @@ as
 	if isnull(@customerID,0) = 0 and isnull(@themeID,0)= 0 and isnull(@email,'') = ''
 		THROW 55001, 'UVE:User parent required', 1;
 	
-	if @email is not null and isnull(@themeID,0)= 0
+	if (@email is not null or @userID is not null) and isnull(@themeID,0)= 0
 	begin
 		if @details is null
 			select u.id
@@ -3938,7 +3938,8 @@ as
 			  ,u.[emailAddress]
 			  ,u.emailSecurityCode 
 			from users u
-			where emailAddress = @email 
+			where (@email is null or emailAddress = @email)
+			and (@userID is null or id = @userID)
 			and deleteDate is null
 			and (@password is null or password = @password)
 		else
@@ -3947,7 +3948,8 @@ as
 				,'kycID' = kyc.id 
 				,'lastCustomerID' = null
 			from users u left join kycField kyc on u.id = kyc.userID and kyc.customerID is null
-			where emailAddress = @email 
+			where (@email is null or emailAddress = @email)
+			and (@userID is null or u.id = @userID)
 			and deleteDate is null
 			and (@password is null or password = @password)
 	end
@@ -4607,4 +4609,327 @@ where (
 	and dt >= @fromDt 
 	and (typeID != 8 or e.customerID is not null)
 order by e.id desc
+GO
+
+ALTER proc [dbo].[spSaveUser]
+	@operatorUserID int,
+	@customerID int,
+	@id int,
+	@username nvarchar(50) = null,
+	@password nvarchar(50) = null,
+	@pin nvarchar(10) = null,
+	@fname nvarchar(50) = null,
+	@lname nvarchar(50) = null,
+	@emailAddress nvarchar(50) = null,
+	@emailAddressVerified bit = null,
+	@phoneMobileCarrier nvarchar(100) = null,
+	@phoneMobileCountryCode nvarchar(10) = null,
+	@phoneMobile nvarchar(50) = null,
+	@phoneMobileVerified bit = null,
+	@emailSecurityCode nvarchar(100) = null,
+	@allowTransfer bit = null,
+	@allowProfiles bit = null,
+	@allowRecipient bit = null,
+	@allowInvoices bit = null,
+	@allowUsers bit = null,
+	@allowDepositSchedule bit = null,
+	@allowInternalInvoices bit = null,
+	@allowNftAssets bit = NULL,
+	@allowNftAssetsEdit bit = null,
+	@allowReportPL bit = NULL,
+	@allowReportTransactions bit = NULL,
+	@twoFactorKeyID nvarchar(500) = null,
+	@passResetRequired bit = null,
+	@blockLevel tinyint = null,
+	@blockReason nvarchar(150) = null,
+	@lastContactVerificationDate datetime = null,
+	@secretQuestionsID nvarchar(500) = NULL,
+	@removeFlag tinyint = null,
+	@dangerScore int = null,
+	@dangerScoreReason nvarchar(100) = null,
+	@kycBlockDate datetime = null,
+	@kycBlockReason nvarchar(500) = null,
+	@kycBlockLevel tinyint = null,
+	@returnExisting bit = null
+as
+
+declare @newRecord bit = 0
+
+if @username != '' and exists(select 1 from users where deleteDate is null and username = @username and id != @id)
+begin
+	/*
+	if @id = -1  --try to add existing user to new company
+	begin
+		select @id = id from users where deleteDate is null and username = @username and exists(select * from users where superUser = 1 and id = @operatorUserID) 
+		if not exists(select 1 from userCustomer where customerID = @customerID and userid = @id)
+		begin
+			insert into userCustomer (userID, customerID) select @id,@customerID   
+		end
+		else
+		begin
+			select @id = -1
+		end
+	end
+	*/
+	if exists(select 1 from users where deleteDate is null and username = @username and id != @id)
+		if @returnExisting = 1
+			select 'id' = id, 'newRecord' = @newRecord from users where deleteDate is null and username = @username and id != @id 
+		else
+			THROW 50000,'Username already exists',1
+end
+if @phoneMobile != '' and exists(select 1 from users where deleteDate is null and phoneMobile = @phoneMobile and id != @id)
+	THROW 50000,'Phone number already exists',1
+if @id <= 0 and exists(select 1 from users where deleteDate is null and emailAddress = @emailAddress)
+	THROW 50000,'Email address already exists',1
+
+if @password != '' and @id > 0
+begin
+	insert into userPasswords(userID,[password],createDate)
+	select id, [password], getdate()
+	from users
+	where id = @id
+
+	update users set
+		[password] = @password,
+		passResetRequired = @passResetRequired,
+		updateBy = @operatorUserID,
+		updateDate = getdate() 
+	where id = @id
+
+	insert into globalStaffingAudit.dbo.eventLog (dt,typeid,createdBy,customerID,userID,details,dangerScore,dangerScoreReason)
+	select getdate(), 5, @operatorUserID, null,@id, 'password reset',@dangerScore,@dangerScoreReason 
+end
+else if @username = ''
+begin
+	if @removeFlag = 1
+	begin
+		if exists(select 1 from customer where isnull(activeStatus,0) > 0 and masterUserID = @id)
+			delete from userCustomer 
+			where userid = @id and customerID not in (select id from customer where masterUserID = @id)
+			and customerID in (select id from customer where masterUserID = (select masteruserid from customer where id = @customerID))
+		else
+			update users set 
+				deleteDate = getdate(),
+				updateBy = @operatorUserID,
+				updateDate = getdate() 
+			 where id = @id
+	end
+	else
+		delete from userCustomer 
+		where userid = @id and customerID = @customerID  
+
+	insert into globalStaffingAudit.dbo.eventLog (dt,typeid,createdBy,customerID,userID,details,dangerScore,dangerScoreReason)
+	select getdate(), 6, @operatorUserID, null,@id, '',@dangerScore,@dangerScoreReason
+end
+else if @twoFactorKeyID is not null and @id > 0
+begin
+	update users set
+		twoFactorKeyID = isnull(@twoFactorKeyID,twoFactorKeyID),
+		updateBy = @operatorUserID,
+		updateDate = getdate() 
+	where id = @id
+	insert into globalStaffingAudit.dbo.eventLog (dt,typeid,createdBy,customerID,userID,details,dangerScore,dangerScoreReason)
+	select getdate(), 5, @operatorUserID, null,@id, '2fa reset',@dangerScore,@dangerScoreReason
+end
+else if @pin is not null and @id > 0
+begin
+	update users set
+		pin = isnull(@pin,pin),
+		updateBy = @operatorUserID,
+		updateDate = getdate() 
+	where id = @id
+
+	insert into globalStaffingAudit.dbo.eventLog (dt,typeid,createdBy,customerID,userID,details,dangerScore,dangerScoreReason)
+	select getdate(), 5, @operatorUserID, null,@id, 'pin reset',@dangerScore,@dangerScoreReason
+end
+else if @secretQuestionsID is not null and @id > 0
+begin
+	update users set
+		secretQuestionsID = isnull(@secretQuestionsID,secretQuestionsID),
+		updateBy = @operatorUserID,
+		updateDate = getdate() 
+	where id = @id
+
+	insert into globalStaffingAudit.dbo.eventLog (dt,typeid,createdBy,customerID,userID,details,dangerScore,dangerScoreReason)
+	select getdate(), 5, @operatorUserID, null,@id, 'questions reset',@dangerScore,@dangerScoreReason
+end
+
+else if @username is null and @emailAddressVerified is not null and @id > 0
+begin
+	update users set
+		emailAddressVerified = @emailAddressVerified,
+		updateBy = @operatorUserID,
+		updateDate = getdate() 
+	where id = @id
+
+	insert into globalStaffingAudit.dbo.eventLog (dt,typeid,createdBy,customerID,userID,details,dangerScore,dangerScoreReason)
+	select getdate(), 5, @operatorUserID, null,@id, 'email validated',@dangerScore,@dangerScoreReason
+end
+else if @username is null and @phoneMobileVerified is not null and @id > 0
+begin
+	update users set
+		phoneMobileVerified = @phoneMobileVerified,
+		phoneMobileCarrier = isnull(@phoneMobileCarrier,phoneMobileCarrier),
+		phoneMobileCountryCode = isnull(@phoneMobileCountryCode,phoneMobileCountryCode),
+		updateBy = @operatorUserID,
+		updateDate = getdate() 
+	where id = @id
+
+	insert into globalStaffingAudit.dbo.eventLog (dt,typeid,createdBy,customerID,userID,details,dangerScore,dangerScoreReason)
+	select getdate(), 5, @operatorUserID, null,@id, 'phone validated',@dangerScore,@dangerScoreReason
+end
+else if @username is null and @blockReason is not null and @id > 0
+begin
+	update users set 
+		blockLevel = @blockLevel,
+		blockDate = case when isnull(@blockLevel,0) = 0 then null else @blockLevel end, 
+		blockReason = @blockReason, 
+		lastContactVerificationDate = @lastContactVerificationDate 
+	where id = @id
+
+	insert into globalStaffingAudit.dbo.eventLog (dt,typeid,createdBy,customerID,userID,details,dangerScore,dangerScoreReason)
+	select getdate(), 5, @operatorUserID, null,@id, 'blocked: ' + @blockReason ,@dangerScore,@dangerScoreReason
+end
+else if @username is null and @kycBlockReason is not null and @id > 0
+begin
+	update users set 
+		kycBlockDate = @kycBlockDate, 
+		kycBlockReason = @kycBlockReason,
+		kycBlockLevel = @kycBlockLevel
+	where id = @id
+
+	insert into globalStaffingAudit.dbo.eventLog (dt,typeid,createdBy,customerID,userID,details,dangerScore,dangerScoreReason)
+	select getdate(), 5, @operatorUserID, null,@id, 'kyc blocked: ' + @kycBlockReason ,@dangerScore,@dangerScoreReason
+end
+else if @id <= 0
+begin
+
+	INSERT INTO [dbo].[users]
+           ([username]
+           ,[password]
+		   ,[twoFactorKeyID] 
+           ,[fname]
+           ,[lname]
+		   ,[emailAddress]
+		   ,emailAddressVerified
+		   ,[phoneMobile] 
+		   ,phoneMobileVerified 
+		   ,[phoneMobileCarrier]
+		   ,[phoneMobileCountryCode]
+		   ,secretQuestionsID
+           ,[createDate]
+		   ,[updateBy]
+		   ,[updateDate]
+			)
+	select @username,
+		@password,
+		@twoFactorKeyID,
+		@fname,
+		@lname,
+		@emailAddress,
+		@emailAddressVerified,
+		@phoneMobile,  
+		@phoneMobileVerified, 
+		@phoneMobileCarrier,
+		@phoneMobileCountryCode,
+		@secretQuestionsID,
+		getdate(),
+		@operatorUserID,
+		getdate() 
+
+	select @id = SCOPE_IDENTITY()
+
+	insert into kycField (userID, createDate)
+	select @id, getdate()
+	 
+	if @customerID > 0
+	begin
+		insert into userCustomer 
+				(userID
+				,customerID 	 
+			   ,[allowTransfer]
+			   ,[allowProfiles]
+			   ,[allowRecipient]
+			   ,[allowInvoices]
+			   ,[allowUsers]
+			   ,[allowDepositSchedule]
+			   ,[allowInternalInvoices]
+			   ,[allowNftAssets]
+			   ,[allowNftAssetsEdit] 
+			   ,[allowReportPL]
+	           ,[allowReportTransactions]
+				)
+		select @id,
+			@customerID, 
+			@allowTransfer,
+			@allowProfiles,
+			@allowRecipient,
+			@allowInvoices,
+			@allowUsers,
+			@allowDepositSchedule,
+			@allowInternalInvoices,
+			@allowNftAssets,
+			@allowNftAssetsedit,
+			@allowReportPL,
+			@allowReportTransactions
+
+		insert into globalStaffingAudit.dbo.eventLog (dt,typeid,createdBy,customerID,userID,details,dangerScore,dangerScoreReason)
+		select getdate(), 4, @operatorUserID, @customerID,@id, '',@dangerScore,@dangerScoreReason
+	end
+	else
+	begin
+		insert into globalStaffingAudit.dbo.eventLog (dt,typeid,createdBy,customerID,userID,details,dangerScore,dangerScoreReason)
+		select getdate(), 4, @operatorUserID, null,@id, '',@dangerScore,@dangerScoreReason
+	end
+
+	set @newRecord = 1
+end		       
+else
+begin
+	update users set
+		username = @username,
+		fname = isnull(@fname,fname),
+		lname = isnull(@lname,lname),
+		emailAddress = isnull(@emailAddress,emailAddress),
+		emailAddressVerified = isnull(@emailAddressVerified,emailAddressVerified),
+		phoneMobile = isnull(@phoneMobile,phoneMobile),
+		phoneMobileVerified = isnull(@phoneMobileVerified,phoneMobileVerified),
+		phoneMobileCarrier = isnull(@phoneMobileCarrier,phoneMobileCarrier),
+		phoneMobileCountryCode = isnull(@phoneMobileCountryCode,phoneMobileCountryCode),
+		twoFactorKeyID = isnull(@twoFactorKeyID,twoFactorKeyID),
+		emailSecurityCode = isnull(@emailSecurityCode,emailSecurityCode),
+		secretQuestionsID = isnull(@secretQuestionsID,secretQuestionsID),
+		updateBy = @operatorUserID,
+		updateDate = getdate()
+	where id = @id
+
+	if @allowTransfer is not null
+	begin
+		update userCustomer set
+			allowTransfer = @allowTransfer,
+			allowProfiles = @allowProfiles,
+			allowRecipient = @allowRecipient,
+			allowInvoices = @allowInvoices,
+			allowUsers = @allowUsers,
+			allowDepositSchedule = @allowDepositSchedule,
+			allowInternalInvoices = @allowInternalInvoices,
+			allowNftAssets = @allowNftAssets,
+			allowNftAssetsEdit = @allowNftAssetsEdit,
+			allowReportPL = @allowReportPL,
+			allowReportTransactions = @allowReportTransactions,
+			updateBy = @operatorUserID,
+			updateDate = getdate()
+		where userid = @id and customerID = @customerID 
+
+		insert into globalStaffingAudit.dbo.eventLog (dt,typeid,createdBy,customerID,userID,details,dangerScore,dangerScoreReason)
+		select getdate(), 5, @operatorUserID, @customerID,@id, '',@dangerScore,@dangerScoreReason
+	end
+	else
+	begin
+		insert into globalStaffingAudit.dbo.eventLog (dt,typeid,createdBy,customerID,userID,details,dangerScore,dangerScoreReason)
+		select getdate(), 5, @operatorUserID, null,@id, '',@dangerScore,@dangerScoreReason
+	end
+end
+
+select 'id' = @id, 'newRecord' = @newRecord
 GO

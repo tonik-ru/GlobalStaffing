@@ -1228,11 +1228,11 @@ Public Class SiteController
         Return siteUsers.Edit(Request)
     End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function usersSave() As HttpResponseMessage
-        Return siteUsers.Save(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function usersSave() As HttpResponseMessage
+    '    Return siteUsers.Save(Request)
+    'End Function
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>

@@ -200,6 +200,12 @@ Public Class restUsers
                 SessionBasket.Visitor = V
             End If
 
+            Dim resetQuestions As Boolean = False
+            If String.IsNullOrWhiteSpace(req.qr) = False Then
+                Dim userInfo = V.GetUserInfoFromString(CN, 2, req.qr)
+                resetQuestions = True
+            End If
+
             SessionBasket.IpAddressLoginAttempts(V.IPAddress) = Nothing
 
             output.lauc = Common.Encrypt(V.User.ID & "~" & 0)
@@ -215,7 +221,7 @@ Public Class restUsers
             ElseIf V.DeviceAuthorized = False OrElse reset2fa Then
                 output.status = eLoginStatus.need2fa
                 output.data = V.Render2faCode(reset2fa)
-            ElseIf V.User.SecretQuestionsID = "" Then
+            ElseIf V.User.SecretQuestionsID = "" OrElse resetQuestions Then
                 output.status = eLoginStatus.missingQuestions
                 output.data = SecretQuestionList()
             ElseIf V.ActiveCustomer Is Nothing Then
@@ -1000,30 +1006,52 @@ Public Class restUsers
         Dim errors As New List(Of DataItem)
         Dim output As New ChangePasswordResult
         Dim activeUser = SessionBasket.CurrentVisitor.User
+        Dim changeSomeone As Boolean
 
         If req.userID > 0 AndAlso req.userID <> activeUser.ID Then
-            Throw New gsException("Not allowed")
+            If Not SessionBasket.CurrentVisitor.ActiveCustomer.IsMasterCustomer OrElse Not Request.GetRequestContext.Principal.IsInRole("master") Then
+                errors.Add(New DataItem With {.ID = "critical", .Value = "Not allowed"})
+            Else
+                changeSomeone = True
+                Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@userid", req.userID)})
+                Dim R = DT.Rows(0)
+                activeUser = New User With {.ID = R("id"),
+                                    .Username = R("username").ToString,
+                                    .Email = R("emailAddress").ToString,
+                                    .emailSecurityCode = R("emailSecurityCode").ToString}
+            End If
         ElseIf req.userID <= 0 Then
             req.userID = activeUser.ID
         End If
 
-        Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "Reset2fa", 0, "Authentication Needed", twoFA:=eAuthenticateRequest.Skip, SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
-        output.authentication = auth
+        If changeSomeone = False AndAlso errors.Count = 0 Then
+            Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "Reset2fa", 0, "Authentication Needed", twoFA:=eAuthenticateRequest.Skip, SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+            output.authentication = auth
+        End If
 
-        If output.authentication.success Then
+        If errors.Count = 0 AndAlso (changeSomeone OrElse output.authentication.success) Then
             Dim theme = SessionBasket.CurrentTheme("")
             Dim V = SessionBasket.CurrentVisitor
-            Dim ipLocation As SessionBasket.IpLocation = SessionBasket.GetLocation(V.IPAddress)
 
             Dim link As String = "https://" & theme.URL & "/login?reset2fa=" & HttpUtility.UrlEncode(Common.Encrypt(Now.AddHours(1) & "," & activeUser.ID & "," & activeUser.Username & "," & activeUser.Email))
             Dim subject As String
             Dim body As String
+            Dim requestOrigin As String
+            If changeSomeone Then
+                requestOrigin = "<ul>
+                                    <li><b>Location:</b> " & theme.Name & " Office</li>
+                                    <li><b>Representative:</b> " & SessionBasket.CurrentVisitor.User.Fname & " " & SessionBasket.CurrentVisitor.User.Lname & "</li>
+                                </ul>"
+            Else
+                Dim ipLocation As SessionBasket.IpLocation = SessionBasket.GetLocation(V.IPAddress)
+                requestOrigin = "<ul>
+                                    <li><b>Location:</b> " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated)</li>
+                                    <li><b>IP address:</b> " & V.IPAddress & "</li>
+                                </ul>"
+            End If
             subject = "Two Factor Authentication reset request for " & theme.Name & " account"
             body = "<h3>Did you lose your Two Factor Authentication code?</h3><h4><a href='" & link & "'>Click here</a> to reset the code. This link is valid for 1 hour. The request was made from:</h4>
-                                    <ul>
-                                        <li><b>Location:</b> " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated)</li>
-                                        <li><b>IP address:</b> " & V.IPAddress & "</li>
-                                    </ul>
+                                    " & requestOrigin & "
                                     <p>If you don't recognize this activity, we recommend that you <a rel='nofollow' target='_blank' href='https://" & theme.URL & "/settings'>change your password</a> immediately to secure your account.</p>
                                     <br>
                                     <p>
@@ -1042,51 +1070,64 @@ Public Class restUsers
 
     Public Shared Function ResetQuestions(Request As HttpRequestMessage, req As ResetQuestionsInput) As HttpResponseMessage
         Dim errors As New List(Of DataItem)
-        Dim output As New ResetQuestionsResult
+        Dim output As New ChangePasswordResult
+        Dim activeUser = SessionBasket.CurrentVisitor.User
+        Dim changeSomeone As Boolean
 
-        Dim itself As Boolean
-        If req.userID <= 0 Then
-            itself = True
-            req.userID = SessionBasket.CurrentVisitor.User.ID
-        ElseIf req.userID = SessionBasket.CurrentVisitor.User.ID Then
-            itself = True
-        End If
-
-        If Not itself Then
-            If Not Request.GetRequestContext.Principal.IsInRole("AllowUsers") Then
+        If req.userID > 0 AndAlso req.userID <> activeUser.ID Then
+            If Not SessionBasket.CurrentVisitor.ActiveCustomer.IsMasterCustomer OrElse Not Request.GetRequestContext.Principal.IsInRole("master") Then
                 errors.Add(New DataItem With {.ID = "critical", .Value = "Not allowed"})
+            Else
+                changeSomeone = True
+                Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@userid", req.userID)})
+                Dim R = DT.Rows(0)
+                activeUser = New User With {.ID = R("id"),
+                                    .Username = R("username").ToString,
+                                    .Email = R("emailAddress").ToString,
+                                    .emailSecurityCode = R("emailSecurityCode").ToString}
             End If
+        ElseIf req.userID <= 0 Then
+            req.userID = activeUser.ID
         End If
 
-        If itself Then
+        If changeSomeone = False AndAlso errors.Count = 0 Then
             Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "ResetQuestions", 0, "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Skip)
             output.authentication = auth
-        Else
-            Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "ResetQuestions", 0, "Authentication Needed")
-            output.authentication = auth
         End If
 
-        If output.authentication.success Then
-            Dim params As New List(Of SqlParameter)
-            params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
-            params.Add(New SqlParameter("@customerID", 0))
-            params.Add(New SqlParameter("@id", req.userID))
-            params.Add(New SqlParameter("@secretQuestionsID", ""))
-            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
-            params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 
-            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-            DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+        If errors.Count = 0 AndAlso (changeSomeone OrElse output.authentication.success) Then
+            Dim theme = SessionBasket.CurrentTheme("")
+            Dim V = SessionBasket.CurrentVisitor
 
-
-            If itself Then
-                SessionBasket.CurrentVisitor.User.SecretQuestions = Nothing
-
-                SessionBasket.CurrentVisitor.IsDirty = True
-                SessionBasket.Visitor = SessionBasket.Visitor
+            Dim link As String = "https://" & theme.URL & "/login?resetq=" & HttpUtility.UrlEncode(Common.Encrypt(Now.AddHours(1) & "," & activeUser.ID & "," & activeUser.Username & "," & activeUser.Email))
+            Dim subject As String
+            Dim body As String
+            Dim requestOrigin As String
+            If changeSomeone Then
+                requestOrigin = "<ul>
+                                    <li><b>Location:</b> " & theme.Name & " Office</li>
+                                    <li><b>Representative:</b> " & SessionBasket.CurrentVisitor.User.Fname & " " & SessionBasket.CurrentVisitor.User.Lname & "</li>
+                                </ul>"
             Else
-                'TODO .. remove old questions from vault
+                Dim ipLocation As SessionBasket.IpLocation = SessionBasket.GetLocation(V.IPAddress)
+                requestOrigin = "<ul>
+                                    <li><b>Location:</b> " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated)</li>
+                                    <li><b>IP address:</b> " & V.IPAddress & "</li>
+                                </ul>"
             End If
+            subject = "Personal Questions reset request for " & theme.Name & " account"
+            body = "<h3>Did you forget your Personal Questions?</h3><h4><a href='" & link & "'>Click here</a> to reset questions. This link is valid for 1 hour. The request was made from:</h4>
+                                    " & requestOrigin & "
+                                    <p>If you don't recognize this activity, we recommend that you <a rel='nofollow' target='_blank' href='https://" & theme.URL & "/settings'>change your password</a> immediately to secure your account.</p>
+                                    <br>
+                                    <p>
+                                    </p><center>
+                                        <b><a rel='nofollow' target='_blank' href='https://" & theme.URL & "/settings'>Manage your account</a></b>
+                                        </center>
+                                    <p></p>
+                                    " & If(activeUser.emailSecurityCode <> "", "<p>Email Security Code: " & activeUser.emailSecurityCode & "</p>", "")
+            theme.SendEmail(activeUser.Email, subject, body, "")
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(If(errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
