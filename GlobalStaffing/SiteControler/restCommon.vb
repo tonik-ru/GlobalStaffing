@@ -79,6 +79,16 @@ Public Class restCommon
         Return res
     End Function
 
+    Public Shared Function Themes(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim output =
+            SessionBasket.GetAllThemes().
+               Where(Function(x) x.masterCustomerID = SessionBasket.CurrentVisitor.ActiveCustomer.ID).
+               Select(Function(x) New LookupItem With {.ID = x.ID, .Value = x.Name}).ToList
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
 
     Public Shared Function getBankAccount(Request As HttpRequestMessage, req As getBankAccountInput) As HttpResponseMessage
         Dim proxy As String = SessionBasket.GetProxy(SessionBasket.CurrentVisitor.ActiveCustomer.ID, req.proxyID, True)

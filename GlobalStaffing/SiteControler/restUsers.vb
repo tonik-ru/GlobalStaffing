@@ -1215,7 +1215,8 @@ Public Class restUsers
         Dim output As New BackofficeGetUsersResult With {.errors = New List(Of DataItem)}
 
         Dim params As New List(Of SqlParameter)
-        params.Add(New SqlParameter("@themeID", SessionBasket.CurrentTheme("").ID))
+        params.Add(New SqlParameter("@masterCustomerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        If req.themeID > 0 Then params.Add(New SqlParameter("@themeID", req.themeID))
         If req.blocked Then params.Add(New SqlParameter("@blocked", 1))
         If req.email <> "" Then params.Add(New SqlParameter("@searchEmail", req.email))
         If req.name <> "" Then params.Add(New SqlParameter("@searchName", req.name))

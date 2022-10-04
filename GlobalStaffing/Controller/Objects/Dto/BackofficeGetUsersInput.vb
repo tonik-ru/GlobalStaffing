@@ -6,4 +6,5 @@
     Public Property registerTo As DateTime
     Public Property blocked As Boolean
     Public Property active As Boolean
+    Public Property themeID As Integer
 End Class

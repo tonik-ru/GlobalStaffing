@@ -3920,6 +3920,7 @@ GO
 ALTER proc [dbo].[spGetUser]
 @customerID int = null, 
 @themeID int = null,
+@masterCustomerID int = null,
 @userID int = null,
 @email nvarchar(100) = null,
 @password nvarchar(200) = null,
@@ -3932,10 +3933,10 @@ ALTER proc [dbo].[spGetUser]
 @searchActive tinyint = null,
 @details bit = null
 as
-	if isnull(@customerID,0) = 0 and isnull(@themeID,0)= 0 and isnull(@email,'') = ''
+	if isnull(@customerID,0) = 0 and isnull(@themeID,0)= 0 and isnull(@masterCustomerID,0)= 0 and isnull(@email,'') = ''
 		THROW 55001, 'UVE:User parent required', 1;
 	
-	if (@email is not null or @userID is not null) and isnull(@themeID,0)= 0
+	if @email is not null and isnull(@themeID,0)= 0
 	begin
 		if @details is null
 			select u.id
@@ -3945,8 +3946,7 @@ as
 			  ,u.[emailAddress]
 			  ,u.emailSecurityCode 
 			from users u
-			where (@email is null or emailAddress = @email)
-			and (@userID is null or id = @userID)
+			where emailAddress = @email 
 			and deleteDate is null
 			and (@password is null or password = @password)
 		else
@@ -3955,8 +3955,7 @@ as
 				,'kycID' = kyc.id 
 				,'lastCustomerID' = null
 			from users u left join kycField kyc on u.id = kyc.userID and kyc.customerID is null
-			where (@email is null or emailAddress = @email)
-			and (@userID is null or u.id = @userID)
+			where emailAddress = @email 
 			and deleteDate is null
 			and (@password is null or password = @password)
 	end
@@ -4034,9 +4033,11 @@ as
 			,'lastLogin' = logs.loginDate
 			,'loginCount' = logs.loginCount 
 		FROM [dbo].[users] u 
-			inner join (select uc.userid,STRING_AGG(c.name + '~' + cast(c.id as varchar(10)), ',') 'customers'
+			inner join (select uc.userid,STRING_AGG(CONVERT(NVARCHAR(max),c.name + '~' + cast(c.id as varchar(10))), ',') 'customers'
 						from userCustomer uc inner join customer c on c.id = uc.customerID
-						where c.themeID = @themeID
+							inner join theme th on th.id = c.themeID
+						where (@themeID is null or c.themeID = @themeID)
+							and (@masterCustomerID is null or th.masterCustomerID = @masterCustomerID) 
 						group by uc.userID) as uc on u.id = uc.userID 
 			left join kycField kyc on kyc.userID = u.id and kyc.customerID is null
 			left join (select userid, 'loginDate' = max(loginDate), 'loginCount' = count(*) 

@@ -166,6 +166,12 @@ Public Class SiteController
         Return restCommon.GetWallet(Request, req)
     End Function
 
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getThemes() As HttpResponseMessage
+        Return restCommon.Themes(Request)
+    End Function
+
     '<HttpPost> <ActionName("2fa")>
     'Public Function TwoFactorAuthonticate() As HttpResponseMessage
     '    Return SafeFunction(Function() siteCommon.TwoFactorAuthonticate(Request))
