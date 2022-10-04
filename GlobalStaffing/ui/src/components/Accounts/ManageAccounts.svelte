@@ -10,7 +10,7 @@
 	import EditAccount from './EditAccount.svelte';
 	import { Accounts as DashboardAccounts, AccountsInterface as AccountsDashboard } from '../Dashboard/services';
 	import AccountDetails from '../Dashboard/AccountDetails.svelte';
-	import { exchangeTypes, getKeyByValue } from '../../services/misc/types';
+	import { exchangeTypes, getKeyByValue, accountType } from '../../services/misc/types';
 	import Wizard from './Wizard.svelte';
 
 	const core = new Accounts();
@@ -155,6 +155,7 @@
 																	icon={wallet.favorite ? 'pin-unset' : 'pin-set'}
 																	kind={wallet.favorite ? 'success' : 'default'}
 																	iconSize="xs"
+																	disaled={wallet.isDefault && wallet.type == accountType.InterestWalet}
 																	onClick={() => core.unpin(wallet)} />
 															</div>
 														{/if}
@@ -348,6 +349,7 @@
 									<DataGrid mobileFlex={false} kind="minimal" flex={true} className="mb-3" componentClass="tlf gap-2">
 										<Device type="desktop,tablet">
 											<div class="g-h">
+												<div class="g-c w10 nowrap">Pinned</div>
 												<div class="g-c flex-1">Name</div>
 												<div class="g-c">API Key</div>
 												<div class="g-c action" />
@@ -356,14 +358,19 @@
 										{#each $AccountsInterface.objects.banks as bank, i}
 											<div class="account_wrp" bind:this={$AccountsInterface.ui.ref.banks[i]}>
 												<div class="g-r flex-wrap ai-c ss">
-													<div class="g-c mor3 flex-1 banks_item">
-														<div class="acc_n d-flex flex-column ps-3">
+													{#if $device.desktop}
+														<div class="g-c w10 nowrap">
+															<Button
+																icon={bank.favorite ? 'pin-unset' : 'pin-set'}
+																kind={bank.favorite ? 'success' : 'default'}
+																iconSize="xs"
+																onClick={() => core.unpin(bank)} />
+														</div>
+													{/if}s
+													<div class="g-c mor3 flex-1 ">
+														<div class="acc_n d-flex flex-column">
 															<span class="t-6 fs100 mfs90 lh-sm acc_name">
-																{#if bank.app && bank.app[0]}
-																	{bank.app[0].name}
-																{:else}
-																	{bank.name}
-																{/if}
+																{bank.name}
 															</span>
 														</div>
 													</div>
@@ -425,7 +432,7 @@
 													<div class="g-c mor3 flex-2">
 														<div class="acc_n d-flex flex-column">
 															<span class="fs80 mfs70 text-muted acc_typename lh-1">
-																{cards.app[0].bankName}
+																{cards.app[0]?.bankName}
 															</span>
 															<span class="t-6 fs100 mfs90 lh-sm acc_name">{cards.name}</span>
 														</div>

@@ -34,6 +34,9 @@
 		if ($AccountsEditInterface.data['type'] === accountType.Exchange) {
 			proxyList = await core.getProxies();
 		}
+		if ($AccountsEditInterface.data['type'] === accountType.Bank) {
+			await core.getBanks();
+		}
 		mounted = true;
 	});
 
@@ -152,21 +155,25 @@
 		{:else if $AccountsEditInterface.data['type'] === accountType.Bank}
 			<div>
 				<div class="fg mb-3 row">
-					<Dropdown label="Bank" disabled readonly items={$AccountsInterface.objects.banks} itemsConstructor="text:name,value:id" bind:selectedValue={$AccountsEditInterface.data['appID']} />
+					<Dropdown
+						label="Bank"
+						disabled
+						readonly
+						items={$AccountsInterface.objects.plaids}
+						itemsConstructor="text:name,value:id"
+						bind:selectedValue={$AccountsEditInterface.data['plaidID']} />
 				</div>
-				{#if $AccountsEditInterface.data['app'][0]?.name}
-					<div class="fg mb-3 row">
-						<Input bind:value={$AccountsEditInterface.data['app'][0].name} label="Name" />
-					</div>
-				{/if}
+				<div class="fg mb-3 row">
+					<Input bind:value={$AccountsEditInterface.data['name']} label="Name" />
+				</div>
 			</div>
-		{:else if $AccountsEditInterface.data['type'] === accountType.Exchange && Array.isArray($AccountsEditInterface.data['app'])}
+		{:else if $AccountsEditInterface.data['type'] === accountType.Exchange && $AccountsEditInterface.app}
 			<div>
 				<div class="fg mb-3 row">
 					<div class="col-12">
 						<ToggleButton
 							disabled
-							bind:selectedValue={$AccountsEditInterface.data['app'][0].exchangeID}
+							bind:selectedValue={$AccountsEditInterface.app.exchangeID}
 							className="mt-3"
 							on:select={() => {
 								core.handleType(true);
@@ -183,40 +190,37 @@
 								forceDefault={[{ name: 'Default', id: 0 }]}
 								items={proxyList}
 								itemsConstructor="text:name,value:id"
-								bind:selectedValue={$AccountsEditInterface.data['app'][0].proxyID} />
+								bind:selectedValue={$AccountsEditInterface.app.proxyID} />
 						</div>
-						{#if $AccountsEditInterface.data && $AccountsEditInterface.data['app'] && $AccountsEditInterface.data['app'][0] && $AccountsEditInterface.data['app'][0]}
-							<div class="px-1 mt-4">
-								<Button
-									disabled={$AccountsEditInterface.data['app'][0].proxyID == 0 ? true : false}
-									icon={stateIcons[$AccountsInterface.states.proxyState] || 'exchange'}
-									text="Test"
-									size="lg"
-									iconSize="s"
-									onClick={() => core.checkProxy($AccountsEditInterface.data['app'][0].proxyID)}
-									kind="default" />
-							</div>
-						{/if}
+
+						<div class="px-1 mt-4">
+							<Button
+								disabled={$AccountsEditInterface.app.proxyID == 0 ? true : false}
+								icon={stateIcons[$AccountsInterface.states.proxyState] || 'exchange'}
+								text="Test"
+								size="lg"
+								iconSize="s"
+								onClick={() => core.checkProxy($AccountsEditInterface.app.proxyID)}
+								kind="default" />
+						</div>
 					</div>
 				</div>
 
 				<div class="fg mb-3 row">
 					<div class="col-12 d-flex">
 						<div class="flex-1">
-							<Input bind:value={$AccountsEditInterface.data['app'][0].apiKey} label="API Key" />
+							<Input bind:value={$AccountsEditInterface.app.apiKey} label="API Key" />
 						</div>
-						{#if $AccountsEditInterface.data && $AccountsEditInterface.data['app'] && $AccountsEditInterface.data['app'][0] && $AccountsEditInterface.data['app'][0]}
-							<div class="px-1 mt-4">
-								<Button
-									disabled={$AccountsEditInterface.data['app'][0].apiKey == '' ? true : false}
-									icon={stateIcons[$AccountsInterface.states.appState] || 'exchange'}
-									text="Test"
-									size="lg"
-									iconSize="s"
-									onClick={() => core.checkApp($AccountsEditInterface.data['app'][0])}
-									kind="default" />
-							</div>
-						{/if}
+						<div class="px-1 mt-4">
+							<Button
+								disabled={$AccountsEditInterface.app.apiKey == '' ? true : false}
+								icon={stateIcons[$AccountsInterface.states.appState] || 'exchange'}
+								text="Test"
+								size="lg"
+								iconSize="s"
+								onClick={() => core.checkApp($AccountsEditInterface.app)}
+								kind="default" />
+						</div>
 					</div>
 				</div>
 				<div class="fg mb-3 row">
@@ -242,11 +246,11 @@
 					</div>
 				</div>
 			</div>
-		{:else if $AccountsEditInterface.data['type'] === accountType.DebitCard && Array.isArray($AccountsEditInterface.data['app'])}
+		{:else if $AccountsEditInterface.data['type'] === accountType.DebitCard && $AccountsEditInterface.app}
 			<div>
 				<div class="fg mb-3 row">
 					<div class="col-12">
-						<Input bind:value={$AccountsEditInterface.data['app'][0].bankName} label="Card" disabled />
+						<Input bind:value={$AccountsEditInterface.app.bankName} label="Card" disabled />
 					</div>
 				</div>
 				<div class="fg mb-3 row">
@@ -261,7 +265,7 @@
 							text="Auto Replenish"
 							tip={`This feature will ensure that your debit card always funded.  System will fund the card with amount of your choice once card's balance falls below choosen threshold. Prinmary Account will be used to fund your card and must have enough funds to settle transaction.  Fees may apply.`} />
 						<ToggleSwitch
-							bind:checked={$AccountsEditInterface.data['app'][0].autoReplenish}
+							bind:checked={$AccountsEditInterface.app.autoReplenish}
 							on:change={() => {
 								core.toggleAutoReplanish($AccountsEditInterface.data);
 							}} />
@@ -269,28 +273,14 @@
 				</div>
 				<div class="fg mb-3 row">
 					<div class="col-12">
-						<!-- bind:value={$AccountsEditInterface.data['app'][0].autoReplinishMinTrigger_} -->
-						<Input
-							format="currency"
-							bind:valueUnmasked={$AccountsEditInterface.data['app'][0].autoReplinishMinTrigger}
-							disabled={$AccountsEditInterface.data &&
-								$AccountsEditInterface.data['app'] &&
-								$AccountsEditInterface.data['app'][0] &&
-								!$AccountsEditInterface.data['app'][0].autoReplenish}
-							label="Minimal Balance" />
+						<!-- bind:value={$AccountsEditInterface.app.autoReplinishMinTrigger_} -->
+						<Input format="currency" bind:valueUnmasked={$AccountsEditInterface.app.autoReplinishMinTrigger} disabled={!$AccountsEditInterface.app.autoReplenish} label="Minimal Balance" />
 					</div>
 				</div>
 				<div class="fg mb-3 row">
 					<div class="col-12">
-						<!-- bind:value={$AccountsEditInterface.data['app'][0].autoReplinishAmount_} -->
-						<Input
-							format="currency"
-							bind:valueUnmasked={$AccountsEditInterface.data['app'][0].autoReplinishAmount}
-							disabled={$AccountsEditInterface.data &&
-								$AccountsEditInterface.data['app'] &&
-								$AccountsEditInterface.data['app'][0] &&
-								!$AccountsEditInterface.data['app'][0].autoReplenish}
-							label="Replenish Amount" />
+						<!-- bind:value={$AccountsEditInterface.app.autoReplinishAmount_} -->
+						<Input format="currency" bind:valueUnmasked={$AccountsEditInterface.app.autoReplinishAmount} disabled={!$AccountsEditInterface.app.autoReplenish} label="Replenish Amount" />
 					</div>
 				</div>
 			</div>
@@ -298,7 +288,12 @@
 
 		<div
 			slot="footSlot"
-			class="w100 {$device.mobile || ($AccountsEditInterface.data['type'] !== 1 && $AccountsEditInterface.data['type'] !== 2 && $AccountsEditInterface.data['type'] !== 3) ? 'd-none' : ''}">
+			class="w100 {$device.mobile ||
+			($AccountsEditInterface.data['type'] !== accountType.IncomeWallet &&
+				$AccountsEditInterface.data['type'] !== accountType.StorageWallet &&
+				$AccountsEditInterface.data['type'] !== accountType.InterestWalet)
+				? 'd-none'
+				: ''}">
 			{#if $AccountsEditInterface.data['type'] === accountType.DebitCard || $AccountsEditInterface.data['type'] === accountType.StorageWallet}
 				<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
 					<div class="d-flex ai-c jc-between gap-1 w100">

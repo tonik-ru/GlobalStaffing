@@ -116,6 +116,7 @@ const AccountsMethods = {
 		apps: [],
 		cards: [],
 		banks: [],
+		plaids: [],
 		authentication_atempt: 0,
 		authentication: {},
 		wallet_id: 0,
@@ -149,6 +150,16 @@ export const AccountsInterface = writable(clone(AccountsMethods));
 const AccountEditMethods = {
 	open: false,
 	data: [],
+	app: {
+		apiKey: '',
+		exchangeID: -1,
+		name: '',
+		proxyID: -1,
+		bankName: '',
+		autoReplenish: false,
+		autoReplinishMinTrigger: 0,
+		autoReplinishAmount: 0,
+	},
 };
 export const AccountsEditInterface = writable(clone(AccountEditMethods));
 
@@ -504,11 +515,7 @@ export class Accounts {
 		if (response.ok) {
 			res = await response.json();
 			multiUpdateStore.store = AccountsInterface;
-			multiUpdateStore.set = [
-				{ object: 'objects', key: 'banks', value: res },
-				{ object: 'states', key: 'isLoadBanks', value: true },
-				{ object: 'ui', key: 'b_count', value: res.length },
-			];
+			multiUpdateStore.set = [{ object: 'objects', key: 'plaids', value: res }];
 			multiUpdateStore.update();
 		}
 		return res;
@@ -650,8 +657,7 @@ export class Accounts {
 
 			let apps;
 			let cards;
-			let banks = [];
-			banks = await this.getBanks();
+			let banks;
 			let responseApps = await getApps(forcePull);
 			if (responseApps.length) {
 				apps = res.filter((e) => {
@@ -673,10 +679,14 @@ export class Accounts {
 						return e.id == cards[index].appID;
 					});
 				}
+
+				// Filtering Banks
+				banks = res.filter((e) => {
+					return e.type === accountType.Bank;
+				});
 				for (let index = 0; index < banks.length; index++) {
-					banks[index].type = accountType.Bank;
-					banks[index].app = responseApps.filter((x) => {
-						return x.plaidID == banks[index].id;
+					banks[index].app = responseApps.filter((e) => {
+						return e.id == banks[index].appID;
 					});
 				}
 			}
@@ -712,16 +722,17 @@ export class Accounts {
 		if (
 			_AccountsEditInterface.data['type'] === accountType.IncomeWallet ||
 			_AccountsEditInterface.data['type'] === accountType.StorageWallet ||
-			_AccountsEditInterface.data['type'] === accountType.InterestWalet
+			_AccountsEditInterface.data['type'] === accountType.InterestWalet ||
+			_AccountsEditInterface.data['type'] === accountType.Bank
 		) {
 			_AccountsEditInterface.data['status'] = 3;
 			result = await this.saveAccount(_AccountsEditInterface.data);
 		}
 
 		// THIS CODE NEEDS TO BE REPLACED COMPLETELY - THERE MUST NEVER BE ANY LOGIC THAT LOOKS FOR HARDCODED CURRENCY SYMBOL! SERVER MUST BRING STRIPPED UNFORMATTED DATA
-		if (_AccountsEditInterface.data['type'] === accountType.Bank || _AccountsEditInterface.data['type'] === accountType.Exchange || _AccountsEditInterface.data['type'] == accountType.DebitCard) {
+		if (_AccountsEditInterface.data['type'] === accountType.Exchange || _AccountsEditInterface.data['type'] == accountType.DebitCard) {
 			_AccountsEditInterface.data['status'] = 3;
-			_AccountsEditInterface.data['app'][0].status = 3;
+			_AccountsEditInterface.app['status'] = 3;
 			let res;
 			if (_AccountsEditInterface.data['type'] !== accountType.Bank) {
 				res = await this.saveAccount(_AccountsEditInterface.data);
@@ -729,20 +740,20 @@ export class Accounts {
 				res = true;
 			}
 			if (res) {
-				result = await this.saveApp(_AccountsEditInterface.data['app'][0]);
+				result = await this.saveApp(_AccountsEditInterface.app);
 			}
 		}
 
 		if (result) {
+			if (fromDashboard) {
+				await getAccounts();
+			} else {
+				await this.initPage(true);
+			}
 			modal.modalType = 'Success';
 			modal.modalOpen = true;
 			modal.modalTitle = 'Account Updated Successfully';
 			modal.modalOnClose = async () => {
-				if (fromDashboard) {
-					await getAccounts();
-				} else {
-					await this.initPage(true);
-				}
 				await this.closeModal();
 				// await this.close();
 			};
@@ -751,12 +762,10 @@ export class Accounts {
 	};
 
 	closeModal = async () => {
-		multiUpdateStore.store = AccountsEditInterface;
-		multiUpdateStore.set = [
-			{ object: 'open', value: false },
-			{ object: 'data', value: [] },
-		];
-		await multiUpdateStore.update();
+		const _AccountEditMethods = clone(AccountEditMethods);
+		updateStore.store = AccountsEditInterface;
+		updateStore.value = _AccountEditMethods;
+		await updateStore.update();
 	};
 
 	afterSearch = () => {
@@ -865,16 +874,16 @@ export class Accounts {
 	};
 
 	formatIfDashboard = async () => {
-		await getApps(true);
 		const _AccountsEditInterface = get(AccountsEditInterface);
+		await getApps(true);
 
 		let app = get(apps).filter((e) => {
 			return e.id === _AccountsEditInterface.data['appID'];
 		});
-		_AccountsEditInterface.data['app'] = clone(app);
+
 		updateStore.store = AccountsEditInterface;
-		updateStore.object = 'data';
-		updateStore.value = _AccountsEditInterface.data;
+		updateStore.object = 'app';
+		updateStore.value = app;
 		updateStore.update();
 	};
 	// appsAddPopup = async() => {
@@ -892,9 +901,14 @@ export class Accounts {
 
 export const accountEdit = async (account) => {
 	let ac = clone(account);
+	let app;
+
+	app = account.app && account.app[0] ? clone(account.app[0]) : clone(AccountEditMethods.app);
+
 	multiUpdateStore.store = AccountsEditInterface;
 	multiUpdateStore.set = [
 		{ object: 'data', value: ac },
+		{ object: 'app', value: app },
 		{ object: 'open', value: true },
 	];
 	await multiUpdateStore.update();
