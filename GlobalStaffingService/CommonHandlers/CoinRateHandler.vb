@@ -19,7 +19,8 @@ Public Class CoinRateHandler
 
         Dim rates = Await rateService.LoadRatesAndCacheResult().ConfigureAwait(False)
 
-        Dim res = rates.Rates.Select(Function(x) New CoinRateDto With
+        Dim res = rates.Rates.Where(Function(x) x.Rate > 0) _
+            .Select(Function(x) New CoinRateDto With
             {
                 .BaseAsset = x.BaseAsset,
                 .QuoteAsset = x.QuoteAsset,
