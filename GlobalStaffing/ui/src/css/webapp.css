@@ -7,7 +7,7 @@ body {
     font-family: 'Noto Sans', sans-serif !important;
 }
 body > form {height:100%; overflow:visible !important; min-height:100vh;}
-body.hideScrollBar, html.hideScrollBar { overflow: hidden !important; margin-right: 16px; }
+
 
 .body-bg, .bg-body {background: var(--body-bg) !important;}
 
@@ -2540,6 +2540,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;} */
 @media (min-width:992px) {
 
     body {overflow-y: scroll;}
+    body.hideScrollBar { overflow: hidden !important; margin-right: 16px; }
 
     .dAlignLeft {text-align: left; display: table; margin-left:0; margin-right: auto; }
     .dAlignCenter, .btn.dAlignCenter { text-align: center; display: table; margin-left:auto; margin-right: auto; }
