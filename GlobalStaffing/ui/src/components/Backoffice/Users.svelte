@@ -1,7 +1,8 @@
 <script>
-	import { Dropdown, Input, Button, Daterange, ToggleSwitch, Label } from '../../services/elements';
+	import { Dropdown, Input, Button, Daterange, ToggleSwitch, Label, DataGrid, SvgIcon, Context, Modal } from '../../services/elements';
 	import { onMount } from 'svelte';
-	import { BackofficeInterface, Backoffice } from './services';
+	import { FormatString } from '../../services/utilities/format';
+	import { BackofficeInterface, Backoffice, UsersResult, UserDetails } from './services';
 
 	let core = new Backoffice();
 
@@ -14,13 +15,13 @@
 	<div id="bo_getUsers" class="p-4">
 		<div class="row g-3 mb-4">
 			<div class="col-12 col-md-3">
-				<Input label="Name" bind:value={$BackofficeInterface.name} />
+				<Input label="Name" bind:value={$BackofficeInterface.name} on:enterKey={() => core.getUsers()} />
 			</div>
 			<div class="col-12 col-md-3">
-				<Input label="Phone" bind:value={$BackofficeInterface.phone} />
+				<Input label="Phone" bind:value={$BackofficeInterface.phone} on:enterKey={() => core.getUsers()} />
 			</div>
 			<div class="col-12 col-md-3">
-				<Input type="email" label="Email" bind:value={$BackofficeInterface.email} />
+				<Input type="email" label="Email" bind:value={$BackofficeInterface.email} on:enterKey={() => core.getUsers()} />
 			</div>
 			<div class="col-12 col-md-3">
 				<Daterange label="Registered Date Range" bind:startDate={$BackofficeInterface.registerFrom} bind:endDate={$BackofficeInterface.registerTo} />
@@ -43,5 +44,79 @@
 				<Button text="Search" size="lg btn-w2" validate="bo_getUsers" on:submit={() => core.getUsers()} />
 			</div>
 		</div>
+		{#if $UsersResult.ui_searchTriggered}
+			<div class="mt-4">
+				{#if $UsersResult.users.length}
+					<DataGrid
+						search
+						dynamicHeaders={[{ text: 'Name' }, { text: 'Phone' }, { text: 'Email' }, { text: 'KYC' }, { text: 'Last Activity' }, { text: 'Disabled' }, { text: 'Accounts' }, {}]}>
+						{#each $UsersResult.users as user}
+							<div class="g-r">
+								<div class="g-c">
+									<span class="db">
+										{user.fname}
+										{user.lname ? user.lname : ''}
+									</span>
+									<span class="db fs80">{user.username}</span>
+								</div>
+								<div class="g-c">
+									{user.phoneMobileCountryCode}{user.phoneNumber}
+								</div>
+								<div class="g-c">
+									<SvgIcon icon={user.emailAddressVerified ? 'check-circle-green' : 'warning-red'} size={14} data-tip="Email {!user.emailAddressVerified ? 'not' : ''} verified" />
+									{user.emailAddress}
+								</div>
+								<div class="g-c">
+									<SvgIcon
+										icon={user.kycApprove && !user.kycApprove.startsWith('000') ? 'check-circle-green' : 'warning-red'}
+										size={14}
+										data-tip="KYC {!user.kycApprove || user.kycApprove.startsWith('000') ? 'not' : ''} verified" />
+									{#if user.kycApprove && !user.kycApprove.startsWith('000')}
+										{FormatString.Date(user.kycApprove)}
+									{/if}
+								</div>
+								<div class="g-c text-center">
+									{FormatString.Date(user.lastLogin)}
+								</div>
+								<div class="g-c text-center">
+									{#if user.blockLevel === 0}
+										No
+									{:else}
+										<SvgIcon icon="flag" size={14} data-tip="Blocked" className="text-danger" />
+										<span class="fs85">{FormatString.Date(user.blockDate)}</span>
+									{/if}
+								</div>
+								<div class="g-c text-center">
+									{user.customerList.length}
+								</div>
+								<div class="g-c">
+									<Context
+										items={[
+											{ text: 'Details', onClick: () => core.userDetails(user.id) },
+											{ text: 'Change Email' },
+											{ text: 'Change Phone' },
+											{ text: 'Reset Questions' },
+											{ text: 'Reset Password' },
+											{ text: 'Verify With Code' },
+										]} />
+								</div>
+							</div>
+						{/each}
+					</DataGrid>
+				{:else if $UsersResult.user}
+					{$UsersResult.user}
+				{:else}
+					<div class="p-3 text-center w100 bg-default">
+						<h6>No Results Found</h6>
+					</div>
+				{/if}
+			</div>
+		{/if}
 	</div>
 </div>
+
+{#if $UserDetails.open}
+	<Modal bind:open={$UserDetails.open}>
+		{JSON.stringify($UserDetails.data)}
+	</Modal>
+{/if}
