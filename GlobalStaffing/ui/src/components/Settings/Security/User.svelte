@@ -19,7 +19,6 @@
 		isMounted = true;
 	});
 
-	$SettingsInterface.data.loggedUser.twoFAExists = false;
 	let ui_resetPassword = false;
 	let ui_resetPIN = false;
 	let ui_pinExists = $SettingsInterface.data?.loggedUser?.pinExists;
