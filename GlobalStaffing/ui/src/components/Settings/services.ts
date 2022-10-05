@@ -633,12 +633,16 @@ export class UserSettings {
 				_SettingsInterface.data.authentication = res.authentication;
 				_SettingsInterface.states.authenticate = true;
 				_SettingsInterface.modal.open = true;
+				_SettingsInterface.modal.name = 'resetQuestions';
 			} else {
 				_SettingsInterface.data.authentication = undefined;
 				_SettingsInterface.states.authenticate = false;
-				_SettingsInterface.modal = clone(SettingsMethods.modal);
-				// INVALIDATE login, so relogin will ask for Secret Questions again
-				switchUser();
+				const ai = get(accountInformation);
+				modal.modalOpen = true;
+				modal.modalType = 'success';
+				modal.modalTitle = 'Secret Questions Reset Link Sent';
+				modal.modalText = `Link to reset your secret questions was sent to ${ai.emailAddress || 'your inbox'}. `;
+				modal.create();
 			}
 			_updateStore(_SettingsInterface);
 		}

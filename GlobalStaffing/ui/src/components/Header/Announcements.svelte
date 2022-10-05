@@ -56,7 +56,7 @@
 	{#if list && list.length}
 		<span class="bg-danger br-100 d-flex lh-1 bg-danger-text ai-c jc-c t-6 fs75 p-a c-p">{list.length}</span>
 	{/if}
-	<span on:click={() => $goto('/announcements')}>
+	<span>
 		<SvgIcon icon="bell-o" size={18} className="c-p" />
 	</span>
 

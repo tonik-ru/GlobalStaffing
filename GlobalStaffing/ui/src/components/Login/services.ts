@@ -131,7 +131,6 @@ export const runCaptcha = async () => {
 export const loadState = async (state) => {
 	let proceed = true;
 	let account = get(accountInformation);
-
 	if (state && state.params && state.params.invite && state.url.indexOf('register') <= -1) {
 		// INVITE LINK
 		// invitationKey = state.params.invite;
@@ -170,13 +169,17 @@ export const loadState = async (state) => {
 			loginState('login');
 			removeURLQuery('temp');
 		}
-	} else if (state && state.params && state.params.reset2fa !== undefined) {
+	} else if ((state && state.params && state.params.reset2fa !== undefined) || state.params.resetq !== undefined) {
 		// RESET 2FA BY LINK
 		// reset2faKey = encodeURIComponent(state.params.reset2fa);
 		if (account.isLoggedIn) {
 			let _Login = new Login();
 			await _Login.userLogin();
-			removeURLQuery('reset2fa');
+			if (state.params.reset2fa) {
+				removeURLQuery('reset2fa');
+			} else {
+				removeURLQuery('resetq');
+			}
 		} else {
 			loginScreen('login');
 			loginState('login');
@@ -544,6 +547,11 @@ export class Login {
 			removeURLQuery('reset2fa');
 		}
 
+		if (params.resetq) {
+			this.passObj['qr'] = encodeURIComponent(params.resetq);
+			removeURLQuery('resetq');
+		}
+
 		// pass lad if exists in storage and is login process
 		if (_LoginInterface.screens.login && (storage.getCookie('lad') || this.lad)) {
 			this.passObj['lad'] = this.lad ? this.lad : storage.getCookie('lad');
@@ -601,6 +609,7 @@ export class Login {
 
 			// SECURITY QUESTIONS
 			if (_LoginInterface.objects.loginObj.status == 35) {
+				loginScreen('login');
 				loginState('questions');
 			}
 
@@ -754,6 +763,11 @@ export class Login {
 			const captcha = await runCaptcha();
 			this.passObj['captcha'] = captcha;
 			console.log('captcha reloaded');
+		}
+
+		if (ss.isLoggedIn && ss.loginStatus === 200 && ss.systemState === 1) {
+			goto('/');
+			return;
 		}
 
 		updateStore.store = LoginInterface;

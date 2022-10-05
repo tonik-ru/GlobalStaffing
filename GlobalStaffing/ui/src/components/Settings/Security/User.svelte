@@ -214,6 +214,7 @@
 		on:submit={() => ($SettingsInterface.modal.name == 'changePassword' ? coreSettings.changePassword() : undefined)}
 		on:submit={() => ($SettingsInterface.modal.name == 'changePin' ? coreSettings.changePin() : undefined)}
 		on:submit={() => ($SettingsInterface.modal.name == 'Reset2FA' ? coreSettings.reset2FA() : undefined)}
+		on:submit={() => ($SettingsInterface.modal.name == 'resetQuestions' ? coreSettings.resetQuestions() : undefined)}
 		differentiateCloseClick
 		on:clickclose={$SettingsInterface.modal.name == 'Reset2FA' ? () => (ui_twoFAExists = $SettingsInterface.data.loggedUser.twoFAExists ? true : false) : undefined} />
 {/if}
