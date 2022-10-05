@@ -55,7 +55,7 @@ Namespace BlockchainAccess
                 .BlockNumber = tx.BlockNum,
                 .From = tx.FromAddress,
                 .[To] = tx.ToAddress,
-                .BlockDate = tx.Timestamp
+                .BlockDate = tx.Timestamp.ToLocalTime()
             }
         End Function
 
@@ -223,7 +223,7 @@ Namespace BlockchainAccess
                 Dim te = New TransferEvent(coin, tx.TxId)
                 te.Amount = tx.Amount
                 te.BlockNumber = tx.BlockNum
-                te.BlockDate = tx.Timestamp
+                te.BlockDate = tx.Timestamp.ToLocalTime()
                 te.From = tx.FromAddress
                 te.To = tx.ToAddress
                 res.Add(te)
