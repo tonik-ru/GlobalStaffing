@@ -4492,6 +4492,10 @@ Public Class SessionBasket
     End Property
     Public Shared Property KYC(ID As Long, CustomerDetails As Boolean) As KYC
         Get
+            If ID <= 0 Then
+                Throw New gsException("ID is missing")
+            End If
+
             Dim key As String = "kyc" & ID
 
             Dim output As KYC = Nothing
