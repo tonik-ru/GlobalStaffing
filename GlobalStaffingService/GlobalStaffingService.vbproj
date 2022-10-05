@@ -226,7 +226,7 @@
     <Compile Include="AccountingService.vb" />
     <Compile Include="BBTransactionProcessor.vb" />
     <Compile Include="CommonHandlers\AdjustTransactionHandler.vb" />
-    <Compile Include="CommonHandlers\CoinRateProcessor.vb" />
+    <Compile Include="CommonHandlers\CoinRateHandler.vb" />
     <Compile Include="CommonHandlers\CoinRateProviders\CoinRateDto.vb" />
     <Compile Include="CommonHandlers\CommonPendingTransactionHandler.vb" />
     <Compile Include="CommonHandlers\CommonQbTransactionHandler.vb" />

@@ -7,7 +7,7 @@ Imports GlobalStaffingService.CoinRateProviders
 Imports GlobalStaffing.Biz.Services
 
 <WorkingPeriod(60, 20)>
-Public Class CoinRateProcessor
+Public Class CoinRateHandler
     Inherits CommonHandlerBase
 
     Protected Overrides Function RunAsync() As Task
@@ -25,6 +25,19 @@ Public Class CoinRateProcessor
                 .QuoteAsset = x.QuoteAsset,
                 .Rate = x.Rate
             }).ToList()
+
+        'if we dont have any USDC rates, take all BUSD rates and clone them to USDC
+        If Not res.Any(Function(x) x.QuoteAsset = "USDC" OrElse x.BaseAsset = "USDC") Then
+            Dim busdRates = res.Where(Function(x) x.QuoteAsset = "BUSD" OrElse x.BaseAsset = "BUSD").ToList()
+            For Each r In busdRates
+                res.Add(New CoinRateDto With
+                        {
+                            .BaseAsset = If(r.BaseAsset = "BUSD", "USDC", r.BaseAsset),
+                            .QuoteAsset = If(r.QuoteAsset = "BUSD", "USDC", r.QuoteAsset),
+                            .Rate = r.Rate
+                        })
+            Next
+        End If
 
         Dim dataStr = Newtonsoft.Json.JsonConvert.SerializeObject(res)
         Dim pl = ParametersList.Create("date", DateTime.Now).Add("json", dataStr)
