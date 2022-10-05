@@ -44,6 +44,7 @@ AS
 BEGIN
 	SET NOCOUNT ON;
 
+	 /*
 	 INSERT INTO dbo.coinHistoryRate
 	 (
 	     baseAsset,
@@ -61,7 +62,7 @@ BEGIN
             (BaseAsset NVARCHAR(10)
             ,QuoteAsset NVARCHAR(10)
             ,Rate DECIMAL(38, 18)) j;
-
+	*/
 	
 	MERGE dbo.coinRate AS cr
     USING ( SELECT j.BaseAsset
