@@ -4235,6 +4235,7 @@ Public Class PendingTransactionHandler
                             pList.Add(New SqlParameter("@fromAmount", 0))
                             pList.Add(New SqlParameter("@toAmount", 0))
                             pList.Add(New SqlParameter("@confirmDate", Now))
+                            If te?.LastError IsNot Nothing Then pList.Add(New SqlParameter("@lastError", te?.LastError.Message))
                             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                             'TODO ask Nick if we need status cancelled notification here
                             Throw New Exception("Error on process fee replenisment transaction in SendAsync", te?.LastError)
