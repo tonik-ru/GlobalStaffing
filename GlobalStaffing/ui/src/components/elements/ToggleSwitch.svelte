@@ -15,6 +15,7 @@
 		checked: boolean = false,
 		value: number | string = 0, // 0 or 1
 		disabled: boolean = false,
+		disabledGrayscale: boolean = true,
 		className = '',
 		tip = undefined,
 		size = ''; //sm
@@ -47,8 +48,8 @@
 	// });
 </script>
 
-<div class="bbToggleSwitch checkbox switcher {className} {size}" class:c-p={!disabled}>
-	<label for="switch{randomN}" class="d-inline-flex flex-row gap-2 ai-c" class:c-p={!disabled} class:disabled>
+<div class="bbToggleSwitch checkbox switcher {className} {size}" class:c-p={!disabled} {...$$restProps}>
+	<label for="switch{randomN}" class="d-inline-flex flex-row gap-2 ai-c" class:c-p={!disabled} class:disabled={disabled && disabledGrayscale} class:disabled-alt={disabled && !disabledGrayscale}>
 		<input type="checkbox" bind:this={ref} id="switch{randomN}" bind:checked {disabled} on:change={handleChange} />
 		<span><small /></span>
 		{#if label}

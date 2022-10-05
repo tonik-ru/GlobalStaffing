@@ -89,7 +89,8 @@
 			differentiateCloseClick
 			on:clickclose={rejectAgreement}
 			on:close
-			on:submit={handleAgreement}>
+			on:submit={handleAgreement}
+			{...$$restProps}>
 			<div class="overflow-y-a db w100 text-start" style="max-height:40vh;">
 				{data.agreementContent}
 			</div>
@@ -108,8 +109,9 @@
 			keepOpen={false}
 			validate
 			on:close
-			on:submit={handleAuthReturn}>
-
+			on:clickclose
+			on:submit={handleAuthReturn}
+			{...$$restProps}>
 			{#if message}
 				<p>{message}</p>
 			{/if}
@@ -184,19 +186,30 @@
 			{#if data.twoFA}
 				<div class="p-r mx-auto mb-2 w100 maxW70">
 					<Input
-					minLength="6"
-					maxLength="6"
-					type="search"
-					inputmode="numeric"
-					rejectPattern={Regex.twoFa()}
-					required="silent"
-					nativeAutocomplete={false}
-					placeholder="2FA Code"
-					name="2fa"
-					bind:value={authentication.twoFA}
-					componentClass=" s__2 mx-auto w100 text-center border-round" />
+						minLength="6"
+						maxLength="6"
+						type="search"
+						inputmode="numeric"
+						rejectPattern={Regex.twoFa()}
+						required="silent"
+						nativeAutocomplete={false}
+						placeholder="2FA Code"
+						name="2fa"
+						bind:value={authentication.twoFA}
+						componentClass=" s__2 mx-auto w100 text-center border-round" />
 					<div class="p-a l-r" style="top:2px;">
-						<Countdown isClock restartOnReachEnd devideFactor={2} pulse={4} pause={pauseCountDowns} timeBasedClass={{timeleft:3, class:"danger"}} tiny reverse style="width:25px;" className="p-2 m-0 text-muted-light" on:done={()=> authentication.twoFA = ""}/>
+						<Countdown
+							isClock
+							restartOnReachEnd
+							devideFactor={2}
+							pulse={4}
+							pause={pauseCountDowns}
+							timeBasedClass={{ timeleft: 3, class: 'danger' }}
+							tiny
+							reverse
+							style="width:25px;"
+							className="p-2 m-0 text-muted-light"
+							on:done={() => (authentication.twoFA = '')} />
 					</div>
 				</div>
 			{/if}
@@ -204,7 +217,6 @@
 			{#if note}
 				<p class="m-3 t-6 text-center">{note}</p>
 			{/if}
-
 		</ModalHandler>
 	{/if}
 {/if}

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { useRegisterSW } from 'virtual:pwa-register/svelte';
+	import { getAllParams } from './services/utilities/urls';
 	import { SvgIcon } from './services/elements';
 
 	let swrInterval = null;
@@ -8,7 +9,7 @@
 	onDestroy(() => {
 		if (swrInterval) clearInterval(swrInterval);
 	});
-	
+
 	const { offlineReady, needRefresh, updateServiceWorker } = useRegisterSW({
 		onRegistered(swr) {
 			console.log(`SW registered: ${swr}`);
@@ -40,7 +41,7 @@
 	}
 
 	$: if ($needRefresh || $offlineReady) {
-		if (window.location.pathname == '/login') autoUpdateSW();
+		if (window.location.pathname == '/login' && window.location.search == '') autoUpdateSW();
 	}
 </script>
 
@@ -49,10 +50,7 @@
 		<div class="pwa-toast" role="alert">
 			<div class="message fs100 d-flex flex-row gap-3 ai-c lh-1">
 				<span class="">A new version is available</span>
-				<span
-					class="t-6 fs110 c-p lh-1"
-					style="color:#a1c2fa !important;"
-					on:click={() => autoUpdateSW()}>REFRESH</span>
+				<span class="t-6 fs110 c-p lh-1" style="color:#a1c2fa !important;" on:click={() => autoUpdateSW()}>REFRESH</span>
 				<span on:click={close} class="ms-1 c-p lh-1">
 					<SvgIcon icon="close" size={12} />
 				</span>

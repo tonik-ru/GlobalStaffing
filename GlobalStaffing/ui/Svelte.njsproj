@@ -283,6 +283,7 @@
     <Content Include="assets\content\icons\payees.svg" />
     <Content Include="assets\content\icons\pdf.svg" />
     <Content Include="assets\content\icons\pencil-square-o.svg" />
+    <Content Include="assets\content\icons\pin-code.svg" />
     <Content Include="assets\content\icons\pin-set.svg" />
     <Content Include="assets\content\icons\pin-unset.svg" />
     <Content Include="assets\content\icons\pin.svg" />
@@ -428,6 +429,7 @@
     <Content Include="src\components\Settings\QuickBooks\Billing.svelte" />
     <Content Include="src\components\Settings\QuickBooks\QuickBook.svelte" />
     <Content Include="src\components\Settings\Security\Approvals.svelte" />
+    <Content Include="src\components\Settings\Security\User.svelte" />
     <Content Include="src\components\Transactions\Credits.svelte" />
     <Content Include="src\components\Transactions\elements\WalletsDropDown.svelte" />
     <Content Include="src\components\Transactions\Quickbooks.svelte" />
@@ -473,6 +475,7 @@
     <Content Include="src\pages\settings\security\activity.svelte" />
     <Content Include="src\pages\settings\security\approval.svelte" />
     <Content Include="src\pages\settings\security\devices.svelte" />
+    <Content Include="src\pages\settings\security\user.svelte" />
     <Content Include="src\pages\settings\security\verification.svelte" />
     <Content Include="src\pages\settings\security\_module.svelte" />
     <Content Include="src\pages\settings\users\index.svelte" />

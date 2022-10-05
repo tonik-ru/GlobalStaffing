@@ -199,6 +199,7 @@ Public Class User
         Public Property mobileCountryCode As String
         Public Property mobileVerified As Boolean
 
+        Public Property twoFAExists As Boolean
         Public Property pinExists As Boolean
         Public Property questionsExists As Boolean
         Public Property emailSecretCodeExists As Boolean
@@ -215,6 +216,7 @@ Public Class User
             Me.mobileCountryCode = U.MobileCountryCode
             Me.mobileVerified = U.MobileVerified
 
+            Me.twoFAExists = (U.TwoFactorKeyID <> "")
             Me.pinExists = (U.Pin <> "")
             Me.questionsExists = (U.SecretQuestionsID <> "")
             Me.emailSecretCodeExists = (U.emailSecurityCode <> "")

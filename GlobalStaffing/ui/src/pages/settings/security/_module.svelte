@@ -25,8 +25,8 @@
 	<Tabs
 		sub
 		tabs={[
-			{ name: 'Access', path: './access', title: 'Access', icon: 'shield' },
-			{ name: 'Verification', path: './verification', title: 'Verification', icon: 'payees' },
+			{ name: 'User', path: './user', title: 'User', icon: 'shield' },
+			// { name: 'Verification', path: './verification', title: 'Verification', icon: 'payees' },
 			// { name: 'History', title: 'History', icon: 'commenting-o' },
 			{ name: 'Devices', path: './devices', title: 'Devices', icon: 'invest' },
 			{ name: 'Activity', path: './activity', title: 'Activity', icon: 'table' },

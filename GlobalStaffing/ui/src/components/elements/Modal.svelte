@@ -54,7 +54,7 @@
 		hidePrimaryButton = false,
 		allowFootSlot = false,
 		allowTopClose = true,
-		actionText: string = message ? 'Close' : kind.toLowerCase() == 'warning' ? 'Confirm' : 'Save',
+		actionText: string = '',
 		closeButtonText: string = 'Cancel',
 		hideCloseButton: boolean = false,
 		differentiateCloseClick = undefined, // click close will be handled differently from "close" event, with a separate dispatch of "clickclose" event
@@ -102,7 +102,15 @@
 
 	$: if (actionText || !actionText) {
 		if (!actionText) {
-			actionText = message ? 'Close' : kind.toLowerCase() == 'warning' ? 'Confirm' : 'Save';
+			if (message && singleAction) {
+				actionText = 'Close';
+			} else if (kind.toLowerCase() == 'warning') {
+				actionText = 'Confirm';
+			} else if (widget && !singleAction) {
+				actionText = 'Submit';
+			} else {
+				actionText = 'Save';
+			}
 		}
 	}
 

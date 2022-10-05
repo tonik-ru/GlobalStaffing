@@ -3,6 +3,6 @@
 	import { goto } from '@roxi/routify';
 	import { device } from '../../services/utilities/general';
 	if ($device.desktop) {
-		$goto('/settings/security/access');
+		$goto('/settings/security/user');
 	}
 </script>

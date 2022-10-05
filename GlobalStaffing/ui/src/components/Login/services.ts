@@ -11,10 +11,10 @@ import { load } from 'recaptcha-v3';
 import { ModalCreate } from '../modals/modalHandler';
 import { accountInformation } from '../../services/utilities/stores';
 import { scrollTo } from '../../services/utilities/general';
-import { goto, getParam, removeURLQuery } from '../../services/utilities/urls';
+import { goto, getParam, getAllParams, removeURLQuery } from '../../services/utilities/urls';
 
-let invitationKey = '';
-let reset2faKey = '';
+// let invitationKey = '';
+// let reset2faKey = '';
 
 export const storage = new Storage();
 const modal = new ModalCreate();
@@ -37,6 +37,9 @@ export const clearSession = async (auto: boolean | string = false) => {
 	storage.remove('announcements');
 	storage.remove('bbHdr'); // TEMP REMOVE AFTER A MONTH (ANY RELEASE AFTER 10/10/2022)
 	storage.remove('logout'); // TEMP REMOVE AFTER A MONTH (ANY RELEASE AFTER 10/10/2022)
+
+	storage.remove('switchCRecent');
+	storage.deleteCookie('mobileMaint'); // temp remove after mobile is polished
 };
 
 export const forceuserLogoff = async () => {
@@ -48,10 +51,10 @@ export const userLogoff = async (auto: boolean | string = false, refresh = true,
 	if (url == '/invoice') return; // PREVENT LOGOUT ON PUBLIC PAGE INVOICE VIEW (CAUSES REDIRECT ISSUES)
 
 	let account = get(accountInformation);
-
 	if (account && account.loginStatus != 200 && !force) return;
 
 	fullPageLoader();
+
 	let passObj = {};
 	if (!auto) {
 		storage.deleteCookie('lauc');
@@ -61,9 +64,8 @@ export const userLogoff = async (auto: boolean | string = false, refresh = true,
 	passObj['lld'] = storage.getCookie('lld');
 	passObj['switch'] = false;
 	const response = await fetch.POSTJSON('usersLogoff', passObj);
+
 	clearSession(auto);
-	storage.remove('switchCRecent');
-	storage.deleteCookie('mobileMaint'); // temp remove after mobile is polished
 	await storeSessionSettings();
 
 	if (refresh) {
@@ -126,35 +128,25 @@ export const runCaptcha = async () => {
 	return token;
 };
 
-const handlePlaceAutocomplete = (place) => {
-	let address1: any = document.getElementById('kyc_address1');
-	let postcode: any = document.getElementById('kyc_zip');
-	let state: any = document.getElementById('kyc_state');
-	let locality: any = document.getElementById('kyc_city');
-
-	address1.value = place.address.address1;
-	postcode.value = place.address.postcode;
-	state.value = place.address.state;
-	locality.value = place.address.city;
-};
-
 export const loadState = async (state) => {
 	let proceed = true;
 	let account = get(accountInformation);
 
 	if (state && state.params && state.params.invite && state.url.indexOf('register') <= -1) {
-		invitationKey = state.params.invite;
-		invitationKey = encodeURIComponent(invitationKey);
+		// INVITE LINK
+		// invitationKey = state.params.invite;
+		// invitationKey = encodeURIComponent(invitationKey);
 		await userLogoff(false, false, true);
 		loginScreen('invite');
 	} else if (state && state.url && state.url.indexOf('register') > -1) {
+		// REGISTER
 		await userLogoff(false, false);
 		loginScreen('register');
 	} else if (state && state.params && state.params.reset) {
+		// PASSWORD RESET
 		loginScreen('login');
 		let resetCode = state.params.reset;
 		resetCode = encodeURIComponent(resetCode);
-		//updateLogin.states("passResetCode", resetCode);
 		await loginState('recover');
 		let _LoginInterface = get(LoginInterface);
 		_LoginInterface.states.passResetCode = resetCode;
@@ -162,6 +154,7 @@ export const loadState = async (state) => {
 		updateStore.value = _LoginInterface;
 		updateStore.update();
 	} else if (state && state.params && state.params.temp) {
+		// LOGIN WITH TEMPORARY CREDENTIALS (BY LINK)
 		let tempData = state.params.temp;
 		tempData = encodeURIComponent(tempData);
 		const response = await fetch.POSTJSON('usersTempInfo', tempData);
@@ -178,7 +171,8 @@ export const loadState = async (state) => {
 			removeURLQuery('temp');
 		}
 	} else if (state && state.params && state.params.reset2fa !== undefined) {
-		reset2faKey = encodeURIComponent(state.params.reset2fa);
+		// RESET 2FA BY LINK
+		// reset2faKey = encodeURIComponent(state.params.reset2fa);
 		if (account.isLoggedIn) {
 			let _Login = new Login();
 			await _Login.userLogin();
@@ -189,6 +183,7 @@ export const loadState = async (state) => {
 		}
 		proceed = false;
 	} else if (state && state.params && state.params.getKYC !== undefined) {
+		// KYC BY GETKYC PARAM
 		if (account.isLoggedIn) {
 			let kyc = new KYC();
 			let get = await kyc.getKYC();
@@ -203,6 +198,7 @@ export const loadState = async (state) => {
 			loginState('login');
 		}
 	} else {
+		// REGULAR LOGIN STATE
 		loginScreen('login');
 		loginState('login');
 	}
@@ -235,8 +231,8 @@ export const registerState = (state) => {
 };
 
 export class Register {
-	inviteKey: string;
-	registerKey: string;
+	// inviteKey: string;
+	// registerKey: string;
 	passObj: object = {};
 	tempID: string;
 	email: string;
@@ -260,15 +256,14 @@ export class Register {
 
 	userRegister = async (object?) => {
 		const _RegisterInterface = get(RegisterInterface);
+		const params = getAllParams(true);
 
 		if (object) {
 			this.passObj = object;
 		}
-		if (this.inviteKey) {
-			this.passObj['inviteData'] = this.inviteKey;
-		} else if (this.registerKey) {
-			this.passObj['registerKey'] = this.registerKey;
-		}
+
+		this.passObj['registerKey'] = 'EtkjEzD3nTOL8q';
+
 		if (this.tempID) {
 			this.passObj['tempID'] = this.tempID;
 		}
@@ -276,9 +271,8 @@ export class Register {
 			this.passObj['phoneDetails'] = this.phoneDetails;
 		}
 
-		if (invitationKey) {
-			this.passObj['inviteData'] = invitationKey;
-			this.passObj['registerKey'] = 'EtkjEzD3nTOL8q';
+		if (params.invite) {
+			this.passObj['inviteData'] = encodeURIComponent(params.invite);
 		}
 
 		const response = await fetch.POSTJSON('usersRegister', this.passObj);
@@ -353,12 +347,11 @@ export class Register {
 			}
 
 			if (err?.errors[0]?.Value3 == 'InvitationExpired') {
-				invitationKey = '';
-				this.passObj['inviteData'] = invitationKey;
+				this.passObj['inviteData'] = undefined;
 				goto(`/login`);
 			}
 
-			if (!this.inviteKey && !this.registerKey) {
+			if (!params.invite) {
 				_RegisterInterface.objects.modal = {
 					..._RegisterInterface.objects.modal,
 					dispatch: 'reject',
@@ -473,7 +466,6 @@ const LoginMethods = {
 		questions: false,
 		kyc_complete: false,
 		passResetCode: '',
-		inviteKey: '',
 	},
 	objects: {
 		loginObj: undefined,
@@ -528,6 +520,7 @@ export class Login {
 	userLogin = async (object?) => {
 		let _LoginInterface = get(LoginInterface);
 		const _account = get(accountInformation);
+		const params = getAllParams(true);
 
 		if (object) {
 			this.passObj = object;
@@ -541,13 +534,13 @@ export class Login {
 			this.passObj['fingerprint'] = this.fp;
 		}
 
-		if (invitationKey) {
-			this.passObj['inviteData'] = invitationKey;
+		if (params.invite) {
+			this.passObj['inviteData'] = encodeURIComponent(params.invite);
 			removeURLQuery('invite');
 		}
 
-		if (reset2faKey) {
-			this.passObj['twoFArr'] = reset2faKey;
+		if (params.reset2fa) {
+			this.passObj['twoFArr'] = encodeURIComponent(params.reset2fa);
 			removeURLQuery('reset2fa');
 		}
 
@@ -676,7 +669,6 @@ export class Login {
 
 			LoginInterface.update((value) => (value = _LoginInterface));
 		} else {
-			debugger;
 			let err = (_LoginInterface.objects.error = await res.json());
 			if (err && err.errors && Array.isArray(err.errors) && err.errors[0] && err.errors[0].ID === 'info') {
 				// handle password reset code sent to user // else show error normally
@@ -693,8 +685,7 @@ export class Login {
 				this.passObj['captcha'] = captcha;
 				console.log('captcha reloaded');
 			} else if (err?.errors && err.errors[0]?.Value3 == 'InvitationExpired') {
-				invitationKey = '';
-				this.passObj['inviteData'] = invitationKey;
+				this.passObj['inviteData'] = undefined;
 				goto(`/login`);
 			} else {
 				loadState('login');

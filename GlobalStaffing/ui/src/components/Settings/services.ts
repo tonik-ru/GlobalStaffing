@@ -1,7 +1,7 @@
 import { writable, get } from 'svelte/store';
 import clone from 'just-clone';
 import fetch from '../../services/utilities/fetch';
-import { UpdateStore } from '../../services/utilities/stores';
+import { accountInformation, UpdateStore } from '../../services/utilities/stores';
 import { switchUser } from '../Login/services';
 import { ModalCreate } from '../modals/modalHandler';
 import { RecurringModals } from '../modals/recurringModals';
@@ -398,7 +398,7 @@ export class UserSettings {
 			if (res.authentication && !res.authentication.success) {
 				_SettingsInterface.data.authentication = res.authentication;
 				_SettingsInterface.states.authenticate = true;
-				_SettingsInterface.modal.name = 'Verification';
+				_SettingsInterface.modal.name = 'saveEmailSecret';
 			} else {
 				_SettingsInterface.data.authentication = undefined;
 				_SettingsInterface.states.authenticate = false;
@@ -542,8 +542,12 @@ export class UserSettings {
 			} else {
 				_SettingsInterface.data.authentication = undefined;
 				_SettingsInterface.states.authenticate = false;
-				_SettingsInterface.modal = clone(SettingsMethods.modal);
-				_SettingsInterface.states.saveSuccess = true;
+				const ai = get(accountInformation);
+				modal.modalOpen = true;
+				modal.modalType = 'success';
+				modal.modalTitle = 'Two-Factor Authentication Link Sent';
+				modal.modalText = `Link to reset your two-factor authentication code was sent to ${ai.emailAddress || 'your inbox'}. `;
+				modal.create();
 
 				// INVALIDATE the login only if user is the current user. id = -1 means current user
 				// if (id === '-1') {
@@ -587,14 +591,6 @@ export class UserSettings {
 				_SettingsInterface.data.passwordObj = clone(SettingsMethods.data.passwordObj);
 			}
 		}
-		// else {
-		// 	let res = await response.json();
-		// 	_SettingsInterface.modal.text = res.errors[0].Value;
-		// 	_SettingsInterface.modal.type = 'error';
-		// 	_SettingsInterface.modal.open = true;
-		// 	_SettingsInterface.modal.error = true;
-		// }
-
 		_updateStore(_SettingsInterface);
 	};
 

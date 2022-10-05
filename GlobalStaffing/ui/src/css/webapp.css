@@ -22,7 +22,7 @@ body.hideScrollBar, html.hideScrollBar { overflow: hidden !important; margin-rig
 
 
 /* basic elements */
-a, span.link {text-decoration: none; color: var(--link-color);}
+a, span.link, span.bbLink {text-decoration: none; color: var(--link-color); cursor: pointer;}
 span.link {cursor: pointer;}
 a:hover, span.link:hover { color: var(--link-hover-color);}
 a.bbLink:hover, span.bbLink:hover {text-decoration: underline;}
@@ -702,6 +702,7 @@ html.no-touch *[data-ta-arrow]:hover:after { transform: translateY(2px); -webkit
 .p_c { touch-action: none !important; pointer-events: none !important; }
 ::-webkit-input-placeholder, :-moz-placeholder, ::-moz-placeholder, :-ms-input-placeholder { font-style: italic; color: var(--text-muted); }
 .disabled { user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; touch-action: none; pointer-events: none; filter: grayscale(1); opacity: 0.6; }
+.disabled-alt { user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; touch-action: none; pointer-events: none; }
 [class^="icon-"], [class*=" icon-"] { height: 24px; width: 24px; display: inline-block; fill: currentColor; }
 input[type="number"]::-webkit-outer-spin-button,
 input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }

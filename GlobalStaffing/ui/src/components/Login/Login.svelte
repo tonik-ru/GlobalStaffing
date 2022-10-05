@@ -12,8 +12,7 @@
 	import { scale } from 'svelte/transition';
 	import { circOut } from 'svelte/easing';
 	import { ModalCreate } from '../modals/modalHandler';
-	import { goto, url } from '@roxi/routify';
-	import A from '../../../.routify/components/[...404].svelte';
+	import { goto, url, params } from '@roxi/routify';
 
 	export let state: any = {};
 
@@ -44,7 +43,7 @@
 					return;
 				}
 			}
-			if (!$LoginInterface.screens.invite && !$LoginInterface.screens.kyc) {
+			if (!$LoginInterface.screens.invite && !$LoginInterface.screens.kyc && !$LoginInterface.screens.register) {
 				if ($accountInformation.loginStatus === 200 && $accountInformation.kycLevel == 0 && $accountInformation.systemState == 1) {
 					// redirect back to dashboard if login state is 200
 					core.waitingUI();
@@ -100,7 +99,8 @@
 			$goto('/');
 		} else if (state == 'register') {
 			if (getParam('invite').length) {
-				$goto(`/login?`, { invite: getParam('invite').toString() });
+				let inviteKey = getParam('invite')[0] || '';
+				$goto('/login', { invite: inviteKey });
 			} else {
 				$goto('/login');
 			}
@@ -196,6 +196,15 @@
 									<Button text={_.GetLabel('login')} validate="_login" kind="primary" size="xl" className="w100" on:submit={() => core.userLogin()} />
 								</div>
 
+								{#if $params.invite}
+									<Link
+										text="Cancel Invite"
+										className="loginNote msn p-0 mt-2"
+										kind="white"
+										onClick={() => {
+											$goto('/login');
+										}} />
+								{/if}
 								<Link
 									text="Forgot Password?"
 									className="loginNote msn"
@@ -203,8 +212,6 @@
 									onClick={() => {
 										loginState('reset');
 									}} />
-								<!-- <Link text="Request KYC" className="loginNote" onClick={()=>switchMode("kyc")} />
-							<Link text="Register" className="loginNote" onClick={()=>switchMode("register")} /> -->
 							{:else}
 								<Button text="Logoff" kind="primary" size="lg" className="w100" onClick={() => forceuserLogoff()} />
 								<!-- <Button text="Switch" kind="primary" size="lg" className="w100" onClick={switchUser} /> -->
@@ -511,7 +518,6 @@
 				<div class="_fullpage_r maxW100 b-r shadow-menu msn bg-white {$device.desktop ? 'p-5' : 'p-4'} d-flex flex-1 flex-column ai-c jc-c">
 					{#if $LoginInterface.screens.register}
 						<Register
-							{state}
 							on:reject={() => forceuserLogoff()}
 							on:success={() => {
 								location.replace('login');

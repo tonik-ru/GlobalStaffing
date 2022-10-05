@@ -1,0 +1,226 @@
+<script lang="ts">
+	import { Input, Button, SvgIcon, Link, Dropdown, Phone } from '../../../services/elements';
+	import { RecurringModals } from '../../modals/recurringModals';
+	import _ from '../../../services/utilities/languages';
+	import { UserSettings, SettingsInterface } from '../services';
+	import AuthCheckModal from '../../modals/AuthCheck.svelte';
+	import { accountInformation } from '../../../services/utilities/stores';
+	import Storage from '../../../services/utilities/storage';
+	import ModalHandler from '../../modals/modalHandler.svelte';
+	import ToggleSwitch from '../../elements/ToggleSwitch.svelte';
+	import { onMount } from 'svelte';
+
+	const coreSettings = new UserSettings();
+	const storage = new Storage();
+	const _RecurringModals = new RecurringModals();
+
+	let isMounted = false;
+	onMount(async () => {
+		isMounted = true;
+	});
+
+	$SettingsInterface.data.loggedUser.twoFAExists = false;
+	let ui_resetPassword = false;
+	let ui_resetPIN = false;
+	let ui_pinExists = $SettingsInterface.data?.loggedUser?.pinExists;
+	let ui_emailCodeExists = $SettingsInterface.data?.loggedUser?.emailCode;
+	let ui_twoFAExists = $SettingsInterface.data?.loggedUser?.twoFAExists;
+</script>
+
+{#if isMounted}
+	<div class="bg-white">
+		<div class="col-8 col-sm-12-mob">
+			<div class="mb-4 mt-4 bg-white shadow-ticket p-3 w100">
+				<h6>KYC Status</h6>
+				{#if $accountInformation.kycApproved}
+					<span class="d-flex flex-row gap-2"><SvgIcon icon="check-circle-green" /> Your KYC is approved.</span>
+				{:else if ($accountInformation.kycSubmitted && !$accountInformation.kycApproved) || (storage.getCookie('kycSubmitted') && !$accountInformation.kycApproved)}
+					<span class="d-flex flex-row gap-2"
+						><SvgIcon icon="/nopack/animated-fixed-loader" /> Your KYC verification is pending. Please check again in a few minutes or contact our support.</span>
+				{:else}
+					<span class="d-flex flex-row gap-2"><SvgIcon icon="warning-red" /> Your KYC is not yet submitted! Please submit it as soon as possible.</span>
+					<Button kind="default mt-3" text="Submit KYC" onClick={() => location.replace('/login?getKYC')} />
+				{/if}
+			</div>
+
+			<h5 class="mt-4 mb-4">User Information</h5>
+
+			{#if $SettingsInterface.data.loggedUser}
+				<div class="mb-3">
+					<Input type="text" label={_.GetLabel('First Name')} disabled bind:value={$SettingsInterface.data.loggedUser.firstName} />
+				</div>
+				<div class="mb-3">
+					<Input type="text" label={_.GetLabel('Last Name')} disabled bind:value={$SettingsInterface.data.loggedUser.lastName} />
+				</div>
+				<div class="mb-3">
+					<Input type="email" label={_.GetLabel('Email Address')} bind:value={$SettingsInterface.data.loggedUser.emailAddress} disabled />
+				</div>
+
+				<div class="mb-2">
+					<Input type="password" label={_.GetLabel('Password')} value="*****" disabled />
+				</div>
+				<div class="mb-3">
+					<Link text="Reset Password" icon="refresh" iconSize="xxxs" onClick={() => (ui_resetPassword = true)} />
+				</div>
+
+				<div class="mb-2 input-group">
+					<div class="p-r">
+						<Phone
+							phoneCode={$SettingsInterface.data.loggedUser.mobileCountryCode}
+							phoneNumber={$SettingsInterface.data.loggedUser.mobile}
+							label={_.GetLabel('Mobile Phone')}
+							required
+							disabled />
+					</div>
+				</div>
+				<div class="mb-3">
+					<Link text="Reset Phone Number" icon="refresh" iconSize="xxxs" onClick={() => _RecurringModals.featureNotAvailable()} />
+				</div>
+
+				<div class="mb-3">
+					<Input type="text" label="Secret Question 1:" disabled={true} placeholder="hidden" />
+				</div>
+
+				<div class="mb-3">
+					<Input type="text" label="Secret Question 2:" disabled={true} placeholder="hidden" />
+				</div>
+				<div class="mb-2">
+					<Input type="text" label="Secret Question 3:" disabled={true} placeholder="hidden" />
+				</div>
+				<div class="mb-3">
+					<Link text={_.GetLabel('Reset Secret Questions')} icon="refresh" iconSize="xxxs" onClick={() => coreSettings.resetQuestions()} />
+				</div>
+
+				<h6 class="mt-5 mb-4">Extra Security</h6>
+
+				{#if $SettingsInterface.data.loggedUser}
+					<div class="mb-4 ns">
+						<div class="d-flex flex-row gap-2 ai-c">
+							<span class="lh-1 t-6 d-flex flex-column">
+								{_.GetLabel('Two-Factor Authentication')}
+								<span class="t-4 fs85 lh-sm">
+									{#if ui_twoFAExists}
+										Your account is protected by a two-factor authentication.
+									{:else}
+										It is highly recommended you protect your account with a two-factor authentication.
+									{/if}
+								</span>
+								{#if ui_twoFAExists}
+									<span class="bbLink fs90 mt-1" on:click={() => coreSettings.reset2FA()}>Request Reset</span>
+								{/if}
+							</span>
+							<ToggleSwitch
+								className="ms-auto"
+								disabled={ui_twoFAExists}
+								data-tip={ui_twoFAExists ? "Two-Factor Authentication can't be disabled" : undefined}
+								disabledGrayscale={false}
+								bind:checked={ui_twoFAExists}
+								on:check={() => coreSettings.reset2FA()} />
+						</div>
+					</div>
+					<div class="mb-4 ns">
+						<div class="d-flex flex-row gap-2 ai-c">
+							<span class="lh-1 t-6 d-flex flex-column">
+								Pin Code
+								<span class="t-4 fs85 lh-sm">
+									{#if $SettingsInterface.data.loggedUser.pinExists}
+										Your account is protected with PIN code.
+									{:else}
+										Add a PIN code as an extra security layer of your account.
+									{/if}
+								</span>
+								{#if $SettingsInterface.data.loggedUser.pinExists}
+									<span class="bbLink fs90 mt-1" on:click={() => (ui_resetPIN = true)}>Change PIN</span>
+								{/if}
+							</span>
+							<ToggleSwitch className="ms-auto" bind:checked={ui_pinExists} on:check={() => (ui_resetPIN = true)} />
+						</div>
+					</div>
+					<div class="mb-4 ns">
+						<div class="d-flex flex-row gap-2 ai-s">
+							<div class="flex-1 d-flex flex-column gap-1 pe-4">
+								<span class="lh-1 t-6">{_.GetLabel('Email Secret Code')}</span>
+								<p class="fs11 db mb-2 flex-break">
+									Anti-phishing code can protect you from phishing attempts and frauds. When set, this code will be included in emails from us. Any other emails without this code are
+									scams.
+								</p>
+								<div class="d-flex flex-row ai-e gap-1 w70">
+									<Input type="text" size="sm" disabled={!ui_emailCodeExists} bind:value={$SettingsInterface.data.loggedUser.emailCode} />
+									<Button
+										disabled={!ui_emailCodeExists}
+										text="Change"
+										className="btn-w2"
+										size="md"
+										onClick={() => {
+											coreSettings.saveEmailSecret();
+											ui_emailCodeExists = $SettingsInterface.data.loggedUser.emailCode ? true : false;
+										}} />
+								</div>
+							</div>
+							<ToggleSwitch className="ms-auto mt-3" bind:checked={ui_emailCodeExists} />
+						</div>
+					</div>
+				{/if}
+			{/if}
+		</div>
+	</div>
+{/if}
+
+{#if ui_resetPassword}
+	<ModalHandler title="Change Password" validate widget singleAction={false} bind:open={ui_resetPassword} on:submit={() => coreSettings.changePassword()}>
+		<div class="mb-3">
+			<Input type="password" label={_.GetLabel('Old Password')} bind:value={$SettingsInterface.data.passwordObj.passwordOld} required="ignorePattern" />
+		</div>
+		<div class="mb-3">
+			<Input type="password" label={_.GetLabel('New Password')} bind:value={$SettingsInterface.data.passwordObj.passwordNew} required />
+		</div>
+		<div class="mb-3">
+			<Input type="password-confirm" label={_.GetLabel('pConfirmPass')} bind:value={$SettingsInterface.data.passwordObj.confirmPassword} required />
+		</div>
+	</ModalHandler>
+{/if}
+
+{#if ui_resetPIN}
+	<ModalHandler
+		title="Change PIN"
+		validate
+		widget
+		singleAction={false}
+		bind:open={ui_resetPIN}
+		on:submit={() => coreSettings.changePin()}
+		differentiateCloseClick
+		on:clickclose={() => (ui_pinExists = $SettingsInterface.data.loggedUser.pinExists ? true : false)}>
+		{#if $SettingsInterface.data.loggedUser && $SettingsInterface.data.loggedUser.pinExists}
+			<div class="mb-3">
+				<Input validate-type="pin" type="pin" label={_.GetLabel('Old PIN')} bind:value={$SettingsInterface.data.pinObj.pinOld} required />
+			</div>
+		{/if}
+		<div class="mb-3">
+			<Input validate-type="pin" type="pin" label={_.GetLabel('New PIN')} bind:value={$SettingsInterface.data.pinObj.pinNew} required />
+		</div>
+		<div class="mb-3">
+			<Input validate-type="pin" type="pin" label={_.GetLabel('Confirm PIN')} bind:value={$SettingsInterface.data.pinObj.pinConfirm} required />
+		</div>
+		<!-- <Button text={_.GetLabel('Create PIN')} className="px-5 mt-3" validate="createPIN" onClick={() => coerSettings.changePin()} /> -->
+	</ModalHandler>
+{/if}
+
+<!-- this is auth check modal, which will handle all types of required auth check -->
+{#if $SettingsInterface.states.authenticate && $SettingsInterface.data.authentication}
+	<AuthCheckModal
+		bind:data={$SettingsInterface.data.authentication}
+		bind:open={$SettingsInterface.states.authenticate}
+		on:close={() => coreSettings.modalClose(true)}
+		on:submit={() => ($SettingsInterface.modal.name == 'saveEmailSecret' ? coreSettings.saveEmailSecret() : undefined)}
+		on:submit={() => ($SettingsInterface.modal.name == 'changePassword' ? coreSettings.changePassword() : undefined)}
+		on:submit={() => ($SettingsInterface.modal.name == 'changePin' ? coreSettings.changePin() : undefined)}
+		on:submit={() => ($SettingsInterface.modal.name == 'Reset2FA' ? coreSettings.reset2FA() : undefined)}
+		differentiateCloseClick
+		on:clickclose={$SettingsInterface.modal.name == 'Reset2FA' ? () => (ui_twoFAExists = $SettingsInterface.data.loggedUser.twoFAExists ? true : false) : undefined} />
+{/if}
+
+<style>
+	.fs11 {
+		font-size: 11px;
+	}
+</style>
