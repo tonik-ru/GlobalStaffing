@@ -36,6 +36,43 @@ begin
 	ALTER TABLE dbo.announcementUser ADD CONSTRAINT FK_announcementUser_customer FOREIGN KEY (customerID) REFERENCES dbo.customer (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
 end
 
+IF NOT EXISTS (SELECT * FROM sys.tables t WHERE t.name='coinRate')
+begin
+
+CREATE TABLE [dbo].[coinRate](
+	[baseAsset] [NVARCHAR](10) NOT NULL,
+	[quoteAsset] [NVARCHAR](10) NOT NULL,
+	[dt] [datetime] NOT NULL,
+	[rate] [DECIMAL](38, 18) NOT NULL,
+ CONSTRAINT [PK_coinRate_1] PRIMARY KEY CLUSTERED 
+(
+	[baseAsset] ASC,
+	[quoteAsset] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+
+end
+GO
+
+IF NOT EXISTS (SELECT * FROM sys.tables t WHERE t.name='coinHistoryRate')
+begin
+
+CREATE TABLE [dbo].[coinHistoryRate](
+	[baseAsset] [nvarchar](10) NOT NULL,
+	[quoteAsset] [nvarchar](10) NOT NULL,
+	[dt] [datetime] NOT NULL,
+	[rate] [decimal](38, 18) NOT NULL,
+ CONSTRAINT [PK_coinHistoryRate] PRIMARY KEY CLUSTERED 
+(
+	[baseAsset] ASC,
+	[quoteAsset] ASC,
+	[dt] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+
+end
+GO
+
 if not exists(select top 1 1 from sys.columns where name = 'type' AND object_id = object_id ('announcement'))
 	alter table announcement add type int null
 GO
@@ -405,6 +442,9 @@ BEGIN
 			@dt = createDate  
 		from customerAccountBankBalance where accountID = @accountID and currency = @coinCode order by id desc
 	end
+
+	if @coinCode != 'USDC'
+		select @amountFiat = isnull((select @amountCoin * rate from coinrate where quoteAsset='USDC' and baseAsset = @coinCode),@amountFiat)
 
 	insert into @balance select isnull(@amountCoin,0),  isnull(@amountFiat,0), isnull(@amountCoinPending,0), isnull(@amountFiatPending,0), isnull(@amountFiatTotal,0), isnull(@interestFiatPending,0), @dt, isnull(@amountEarned,0), isnull(@toAmountCoinPending,0)
 
@@ -5006,4 +5046,52 @@ begin
 end
 
 select 'id' = @id, 'newRecord' = @newRecord
+GO
+
+CREATE OR ALTER PROCEDURE [dbo].[spSaveCoinRates]
+	@date AS DATETIME,
+	@json AS NVARCHAR(MAX)
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	/*
+	 INSERT INTO dbo.coinHistoryRate
+	 (
+	     baseAsset,
+	     quoteAsset,
+	     dt,
+	     rate
+	 )
+    SELECT j.BaseAsset
+        ,j.QuoteAsset
+        ,@date
+        ,j.Rate
+    FROM
+        OPENJSON(@json)
+        WITH
+            (BaseAsset NVARCHAR(10)
+            ,QuoteAsset NVARCHAR(10)
+            ,Rate DECIMAL(38, 18)) j;
+	*/
+	
+	MERGE dbo.coinRate AS cr
+    USING ( SELECT j.BaseAsset
+        ,j.QuoteAsset
+        ,@date Dt
+        ,j.Rate
+    FROM
+        OPENJSON(@json)
+        WITH
+            (BaseAsset NVARCHAR(10)
+            ,QuoteAsset NVARCHAR(10)
+            ,Rate DECIMAL(38, 18)) j ) as src 
+    ON (cr.quoteAsset = src.QuoteAsset AND cr.baseAsset = src.BaseAsset)  
+    WHEN MATCHED AND src.Dt > cr.dt THEN
+        UPDATE SET dt = @date, cr.rate = src.Rate
+    WHEN NOT MATCHED THEN  
+        INSERT ( baseAsset, quoteAsset, dt ,rate)  
+        VALUES ( src.BaseAsset, src.QuoteAsset, @date, src.Rate ) ;
+	
+END
 GO
