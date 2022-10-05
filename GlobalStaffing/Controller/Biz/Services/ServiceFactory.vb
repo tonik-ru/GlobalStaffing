@@ -110,6 +110,10 @@ Namespace Biz.Services
             Return GetService(Of IRatesService)()
         End Function
 
+        Public Shared Function GetBinanceRateService() As BinanceRateService
+            Return GetService(Of BinanceRateService)()
+        End Function
+
         Public Shared Function GetMessagesService() As MessagesService
             Return GetService(Of MessagesService)()
         End Function

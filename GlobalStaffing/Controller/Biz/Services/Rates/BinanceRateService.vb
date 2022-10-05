@@ -4,6 +4,8 @@ Imports System.Net
 Imports GlobalStaffing.Biz.Model
 Imports GlobalStaffing.Core.CacheManager
 Imports GlobalStaffing.Core
+Imports Soss.Client
+Imports GlobalStaffingCrypto.Core
 
 Namespace Biz.Services.Rates
     Public Class BinanceRateService
@@ -63,32 +65,95 @@ Namespace Biz.Services.Rates
             Return toCoin.Decimals
         End Function
 
-        Private Async Function LoadRates(Optional forceReload As Boolean = False) As Task(Of Dictionary(Of String, Decimal))
-            Dim ratesList = Await cache.GetOrAddWithPollingAsync("BinaRates", Function() LoadRatesImp(), CInt(_ratesMaxAge.TotalMinutes), forceReload).ConfigureAwait(False)
-            Return ratesList
+        Private Async Function GetRatesDict(Optional forceReload As Boolean = False) As Task(Of Dictionary(Of String, Decimal))
+            Dim res = Await cache.GetOrAddWithPollingAsync("BinaRates", Function() GetRatesDictImp(), CInt(_ratesMaxAge.TotalMinutes), forceReload).ConfigureAwait(False)
+            Return res
         End Function
 
-        Private Async Function LoadRatesImp() As Task(Of Dictionary(Of String, Decimal))
+        Private Async Function GetRatesDictImp() As Task(Of Dictionary(Of String, Decimal))
+            Dim allRates = Await LoadRates().ConfigureAwait(False)
+            Dim ratesDict = CreateRatesDict(allRates)
+            Return ratesDict
+        End Function
+
+        Public Async Function LoadRatesAndCacheResult() As Task(Of RatesList)
+            Dim allRates = Await LoadRates().ConfigureAwait(False)
+            Dim ratesDict = CreateRatesDict(allRates)
+            cache.Insert("BinaRates", ratesDict, New CreatePolicy(_ratesMaxAge, True), True, False)
+            Return allRates
+        End Function
+
+        Private Function CreateRatesDict(ratesList As RatesList) As Dictionary(Of String, Decimal)
+            Dim res = New Dictionary(Of String, Decimal)
+            For Each item In ratesList.Rates
+                res(item.Symbol) = item.Rate
+            Next
+            Return res
+        End Function
+
+        'Private Async Function LoadRates(Optional forceReload As Boolean = False) As Task(Of Dictionary(Of String, Decimal))
+        '    Dim ratesList = Await cache.GetOrAddWithPollingAsync("BinaRates", Function() LoadRatesImpOld(), CInt(_ratesMaxAge.TotalMinutes), forceReload).ConfigureAwait(False)
+        '    Return ratesList
+        'End Function
+
+        Private Async Function LoadRates() As Task(Of RatesList)
             Dim url = "https://api.binance.com/api/v1/ticker/allBookTickers"
-            Dim strResp = Await _client.GetStringAsync(url).TimeoutAfter(30000).ConfigureAwait(False)
+            Dim strResp = Await Executor.ExecuteWithRetryAsync(Function() _client.GetStringAsync(url).TimeoutAfter(15000), 3).ConfigureAwait(False)
             Dim data = Newtonsoft.Json.JsonConvert.DeserializeObject(Of List(Of BinanceRateDto))(strResp)
             Dim lstPairs = Await GetAllBinancePairs().ConfigureAwait(False)
             Dim allPairs = lstPairs.Symbols.ToDictionary(Function(x) x.symbol)
 
             Dim validRates = data.Where(Function(x) allPairs.ContainsKey(x.symbol)).ToList()
 
-            Dim res2 = New Dictionary(Of String, Decimal)
+            Dim ratesList = New RatesList With {.Rates = New List(Of RateInfo)()}
             For Each item In validRates
-                'Dim pair = allPairs(item.symbol)
+                Dim pair = allPairs(item.symbol)
 
-                'res2(CreatePairKey(pair.baseAsset, pair.quoteAsset)) = (item.bidPrice + item.askPrice) / 2D
-                'res2(CreatePairKey(pair.quoteAsset, pair.baseAsset)) = 1 / ((item.bidPrice + item.askPrice) / 2D)
                 Dim rate = (item.bidPrice + item.askPrice) / 2D
-                res2(item.symbol) = rate
+                ratesList.Rates.Add(New RateInfo With
+                                    {
+                                        .BaseAsset = pair.baseAsset,
+                                        .QuoteAsset = pair.quoteAsset,
+                                        .Symbol = pair.symbol,
+                                        .Rate = rate
+                                    })
+
             Next
 
-            Return res2
+            Return ratesList
         End Function
+
+        'Private Async Function LoadRatesImpOld() As Task(Of Dictionary(Of String, Decimal))
+        '    Dim url = "https://api.binance.com/api/v1/ticker/allBookTickers"
+        '    Dim strResp = Await _client.GetStringAsync(url).TimeoutAfter(30000).ConfigureAwait(False)
+        '    Dim data = Newtonsoft.Json.JsonConvert.DeserializeObject(Of List(Of BinanceRateDto))(strResp)
+        '    Dim lstPairs = Await GetAllBinancePairs().ConfigureAwait(False)
+        '    Dim allPairs = lstPairs.Symbols.ToDictionary(Function(x) x.symbol)
+
+        '    Dim validRates = data.Where(Function(x) allPairs.ContainsKey(x.symbol)).ToList()
+
+        '    Dim res2 = New Dictionary(Of String, Decimal)
+        '    Dim ratesList = New RatesList With {.Rates = New List(Of RateInfo)()}
+        '    For Each item In validRates
+        '        Dim pair = allPairs(item.symbol)
+
+        '        Dim rate = (item.bidPrice + item.askPrice) / 2D
+        '        ratesList.Rates.Add(New RateInfo With
+        '                            {
+        '                                .BaseAsset = pair.baseAsset,
+        '                                .QuoteAsset = pair.quoteAsset,
+        '                                .Symbol = pair.symbol,
+        '                                .Rate = rate
+        '                            })
+
+        '        'res2(CreatePairKey(pair.baseAsset, pair.quoteAsset)) = (item.bidPrice + item.askPrice) / 2D
+        '        'res2(CreatePairKey(pair.quoteAsset, pair.baseAsset)) = 1 / ((item.bidPrice + item.askPrice) / 2D)
+
+        '        res2(item.symbol) = rate
+        '    Next
+
+        '    Return res2
+        'End Function
 
         Private Async Function GetAllBinancePairs() As Task(Of SymbolsList)
             Dim symbols = Await cache.GetOrAddWithPollingAsync("AllBinaSymbols", Function() GetAllBinancePairsImp(), 1440).ConfigureAwait(False)
@@ -103,7 +168,7 @@ Namespace Biz.Services.Rates
             Dim lstCoins = Await _cs.GetAllItems().ConfigureAwait(False)
             Dim knownCoins = lstCoins.ToDictionary(Function(x) x.Code)
 
-            Dim knownSymbols = data.symbols.Where(Function(x) knownCoins.ContainsKey(x.baseAsset) AndAlso knownCoins.ContainsKey(x.quoteAsset)).ToList()
+            Dim knownSymbols = data.symbols.Where(Function(x) knownCoins.ContainsKey(x.baseAsset) AndAlso knownCoins.ContainsKey(x.quoteAsset) AndAlso x.status <> "BREAK").ToList()
             Dim res = New SymbolsList()
             res.Symbols = knownSymbols.Select(Function(x) New SymbolInfo With {.symbol = x.symbol, .baseAsset = x.baseAsset, .quoteAsset = x.quoteAsset}).ToList()
             res.SymbolsByKey = res.Symbols.ToDictionary(Function(x) CreatePairKey(x.baseAsset, x.quoteAsset))
@@ -163,7 +228,7 @@ Namespace Biz.Services.Rates
             Dim route = Await FindExchangeRoute(fromCoinCode, toCoinCode).ConfigureAwait(False)
             Dim allRates As Dictionary(Of String, Decimal) = Nothing
             If Not dt.HasValue Then
-                allRates = Await LoadRates().ConfigureAwait(False)
+                allRates = Await GetRatesDict().ConfigureAwait(False)
             End If
             Dim rate = 1D
             For Each r In route
@@ -184,7 +249,7 @@ Namespace Biz.Services.Rates
         End Function
 
         Public Function RefreshRates() As Task Implements IRatesService.RefreshRates
-            Return LoadRates(True)
+            Return GetRatesDict(True)
         End Function
     End Class
 End Namespace
