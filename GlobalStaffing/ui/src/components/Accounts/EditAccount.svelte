@@ -31,10 +31,10 @@
 			await core.formatIfDashboard();
 		}
 
-		if ($AccountsEditInterface.data['type'] === accountType.Exchange) {
+		if ($AccountsEditInterface.data.type === accountType.Exchange) {
 			proxyList = await core.getProxies();
 		}
-		if ($AccountsEditInterface.data['type'] === accountType.Bank) {
+		if ($AccountsEditInterface.data.type === accountType.Bank) {
 			await core.getBanks();
 		}
 		mounted = true;
@@ -63,23 +63,23 @@
 				<div class="d-flex ai-c jc-between gap-1 w100">
 					<div class="d-flex ai-c jc-c gap-4 flex-column flex-md-row w100 p-4 p-md-0">
 						<div class="mw100 gap-1">
-							<h5 class="mb-1">Edit {$AccountsEditInterface.data['name']}</h5>
+							<h5 class="mb-1">Edit {$AccountsEditInterface.data.name}</h5>
 						</div>
 					</div>
 				</div>
 			</div>
 		</div>
-		{#if $AccountsEditInterface.data['type'] === accountType.IncomeWallet || $AccountsEditInterface.data['type'] === accountType.StorageWallet || $AccountsEditInterface.data['type'] === accountType.InterestWalet}
+		{#if $AccountsEditInterface.data.type === accountType.IncomeWallet || $AccountsEditInterface.data.type === accountType.StorageWallet || $AccountsEditInterface.data.type === accountType.InterestWalet}
 			<div>
 				<div class="fg mb-3 row">
-					<Dropdown label="Wallet" disabled readonly items={$apps} itemsConstructor="text:name,value:id" bind:selectedValue={$AccountsEditInterface.data['appID']} />
+					<Dropdown label="Wallet" disabled readonly items={$apps} itemsConstructor="text:name,value:id" bind:selectedValue={$AccountsEditInterface.data.appID} />
 				</div>
 				<div class="fg mb-3 row">
-					<Input bind:value={$AccountsEditInterface.data['name']} label="Name" />
+					<Input bind:value={$AccountsEditInterface.data.name} label="Name" />
 				</div>
-				{#if $device.mobile && $AccountsEditInterface.data['type'] === accountType.StorageWallet}
+				{#if $device.mobile && $AccountsEditInterface.data.type === accountType.StorageWallet}
 					<div class="fg mb-3 row">
-						<ToggleSwitch label="Pin on Dashboard" bind:checked={$AccountsEditInterface.data['favorite']} />
+						<ToggleSwitch label="Pin on Dashboard" bind:checked={$AccountsEditInterface.data.favorite} />
 					</div>
 				{/if}
 			</div>
@@ -95,7 +95,7 @@
 							preselectItem={false}
 							items={$publicTokensConsolidated}
 							itemsConstructor="text:coinCode,value:coinCode,value2:network,sub:network"
-							bind:selectedValue={$AccountsEditInterface.data['bankName']} />
+							bind:selectedValue={$AccountsEditInterface.data.bankName} />
 					</div>
 					<!-- <div class="col-6">
                     <ToggleButton label="Network" required preserveSelectedValue items={networks} itemsConstructor="text:network,value:network" bind:selectedValue={data.network} />
@@ -109,28 +109,28 @@
 								actionIconTip="View"
 								actionIconFunction={() =>
 									window.open(
-										$AccountsEditInterface.data['typeAccount'] != 'bankconnector' &&
-											$AccountsEditInterface.data['typeAccount'] != 'apiconnector' &&
-											$AccountsEditInterface.data['blockchainInternalURL'] &&
-											$AccountsEditInterface.data['isBB'] &&
-											!$AccountsEditInterface.data['isCreditAccount']
-											? $AccountsEditInterface.data['blockchainInternalURL']
-											: $AccountsEditInterface.data['blockchainExternalURL'],
+										$AccountsEditInterface.data.typeAccount != 'bankconnector' &&
+											$AccountsEditInterface.data.typeAccount != 'apiconnector' &&
+											$AccountsEditInterface.data.blockchainInternalURL &&
+											$AccountsEditInterface.data.isBB &&
+											!$AccountsEditInterface.data.isCreditAccount
+											? $AccountsEditInterface.data.blockchainInternalURL
+											: $AccountsEditInterface.data.blockchainExternalURL,
 										'_blank'
 									)}
-								bind:value={$AccountsEditInterface.data['bankID']}
+								bind:value={$AccountsEditInterface.data.bankID}
 								label="Wallet"
 								disabled />
 						</div>
 						<div class="px-1 mt-4">
-							<Button icon="clipboard" size="lg" iconSize="s" clipboard={$AccountsEditInterface.data['bankID']} kind="default" />
+							<Button icon="clipboard" size="lg" iconSize="s" clipboard={$AccountsEditInterface.data.bankID} kind="default" />
 						</div>
 					</div>
 				</div>
 				<div class="fg mb-3 row">
-					<Input bind:value={$AccountsEditInterface.data['name']} label="Wallet Name *" />
+					<Input bind:value={$AccountsEditInterface.data.name} label="Wallet Name *" />
 				</div>
-				{#if !$AccountsEditInterface.data['isSecretKeyExists']}
+				{#if !$AccountsEditInterface.data.isSecretKeyExists}
 					<div class="fg mb-3 row">
 						<div class="col-12">
 							<Dropdown
@@ -138,36 +138,30 @@
 								forceDefault={[{ name: 'Off', GroupID: 0 }]}
 								items={accounts_}
 								itemsConstructor="text:name,value:GroupID"
-								bind:selectedValue={$AccountsEditInterface.data['forwardToGroupID']} />
+								bind:selectedValue={$AccountsEditInterface.data.forwardToGroupID} />
 						</div>
 					</div>
 					<div class="fg mb-3 row">
 						<div class="col-12 mt-3">
 							<ToggleSwitch
 								label="Enable BB Wallet"
-								bind:checked={$AccountsEditInterface.data['forceOriginalBlockchain']}
-								disabled={$AccountsEditInterface.data['coins'] && $AccountsEditInterface.data['coins'].length > 1} />
+								bind:checked={$AccountsEditInterface.data.forceOriginalBlockchain}
+								disabled={$AccountsEditInterface.data.coins && $AccountsEditInterface.data.coins.length > 1} />
 							<span class="fs70 text-muted db mt-1">BB Wallet is faster and has lower transaction fees.<br />Disabling will create a non-BB wallet on coin's original network.</span>
 						</div>
 					</div>
 				{/if}
 			</div>
-		{:else if $AccountsEditInterface.data['type'] === accountType.Bank}
+		{:else if $AccountsEditInterface.data.type === accountType.Bank}
 			<div>
 				<div class="fg mb-3 row">
-					<Dropdown
-						label="Bank"
-						disabled
-						readonly
-						items={$AccountsInterface.objects.plaids}
-						itemsConstructor="text:name,value:id"
-						bind:selectedValue={$AccountsEditInterface.data['plaidID']} />
+					<Dropdown label="Bank" disabled readonly items={$AccountsInterface.objects.plaids} itemsConstructor="text:name,value:id" bind:selectedValue={$AccountsEditInterface.data.plaidID} />
 				</div>
 				<div class="fg mb-3 row">
-					<Input bind:value={$AccountsEditInterface.data['name']} label="Name" />
+					<Input bind:value={$AccountsEditInterface.data.name} label="Name" />
 				</div>
 			</div>
-		{:else if $AccountsEditInterface.data['type'] === accountType.Exchange && $AccountsEditInterface.app}
+		{:else if $AccountsEditInterface.data.type === accountType.Exchange && $AccountsEditInterface.app}
 			<div>
 				<div class="fg mb-3 row">
 					<div class="col-12">
@@ -225,28 +219,28 @@
 				</div>
 				<div class="fg mb-3 row">
 					<div class="col-12">
-						<Input bind:value={$AccountsEditInterface.data['secretKey']} label="Secret Key" />
+						<Input bind:value={$AccountsEditInterface.data.secretKey} label="Secret Key" />
 					</div>
 				</div>
 				<div class="fg mb-3 row">
 					<div class="col-12">
-						<Input bind:value={$AccountsEditInterface.data['name']} label="Connector Name" />
+						<Input bind:value={$AccountsEditInterface.data.name} label="Connector Name" />
 					</div>
 				</div>
 				{#if $accountInformation.isSuperUser}
 					<div class="fg mb-3 row">
 						<div class="col-12">
-							<Dropdown label="Coin Exchange" items={$AccountsInterface.objects.coinExchanges} bind:selectedValue={$AccountsEditInterface.data['lockedType']} />
+							<Dropdown label="Coin Exchange" items={$AccountsInterface.objects.coinExchanges} bind:selectedValue={$AccountsEditInterface.data.lockedType} />
 						</div>
 					</div>
 				{/if}
 				<div class="fg mb-3 row">
 					<div class="col-12">
-						<Input bind:value={$AccountsEditInterface.data['tag']} label="Tag" />
+						<Input bind:value={$AccountsEditInterface.data.tag} label="Tag" />
 					</div>
 				</div>
 			</div>
-		{:else if $AccountsEditInterface.data['type'] === accountType.DebitCard && $AccountsEditInterface.app}
+		{:else if $AccountsEditInterface.data.type === accountType.DebitCard && $AccountsEditInterface.app}
 			<div>
 				<div class="fg mb-3 row">
 					<div class="col-12">
@@ -255,7 +249,7 @@
 				</div>
 				<div class="fg mb-3 row">
 					<div class="col-12">
-						<Input bind:value={$AccountsEditInterface.data['name']} label="Name" />
+						<Input bind:value={$AccountsEditInterface.data.name} label="Name" />
 					</div>
 				</div>
 				<div class="fg mb-3 row rowSeparatorTitle"><span>Card Auto Replenish Settings</span></div>
@@ -267,7 +261,7 @@
 						<ToggleSwitch
 							bind:checked={$AccountsEditInterface.app.autoReplenish}
 							on:change={() => {
-								core.toggleAutoReplanish($AccountsEditInterface.data);
+								core.toggleAutoReplanish($AccountsEditInterface.app);
 							}} />
 					</div>
 				</div>
@@ -289,18 +283,18 @@
 		<div
 			slot="footSlot"
 			class="w100 {$device.mobile ||
-			($AccountsEditInterface.data['type'] !== accountType.IncomeWallet &&
-				$AccountsEditInterface.data['type'] !== accountType.StorageWallet &&
-				$AccountsEditInterface.data['type'] !== accountType.InterestWalet)
+			($AccountsEditInterface.data.type !== accountType.IncomeWallet &&
+				$AccountsEditInterface.data.type !== accountType.StorageWallet &&
+				$AccountsEditInterface.data.type !== accountType.InterestWalet)
 				? 'd-none'
 				: ''}">
-			{#if $AccountsEditInterface.data['type'] === accountType.DebitCard || $AccountsEditInterface.data['type'] === accountType.StorageWallet}
+			{#if $AccountsEditInterface.data.type === accountType.DebitCard || $AccountsEditInterface.data.type === accountType.StorageWallet}
 				<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
 					<div class="d-flex ai-c jc-between gap-1 w100">
 						<div class="d-flex ai-c jc-c gap-4 flex-column flex-md-row w100 p-4 p-md-0">
 							<div class="mw100 gap-1">
 								<div class="fg mb-3 row">
-									<ToggleSwitch label="Pin on Dashboard" bind:checked={$AccountsEditInterface.data['favorite']} />
+									<ToggleSwitch label="Pin on Dashboard" bind:checked={$AccountsEditInterface.data.favorite} />
 								</div>
 							</div>
 						</div>

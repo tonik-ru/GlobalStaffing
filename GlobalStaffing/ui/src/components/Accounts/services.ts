@@ -149,7 +149,27 @@ export const AccountsInterface = writable(clone(AccountsMethods));
 
 const AccountEditMethods = {
 	open: false,
-	data: [],
+	data: {
+		name: '',
+		secretKey: '',
+		type: -1,
+		appID: -1,
+		favorite: false,
+		bankName: '',
+		typeAccount: '',
+		blockchainInternalURL: '',
+		isBB: false,
+		isCreditAccount: false,
+		blockchainExternalURL: '',
+		bankID: '',
+		forceOriginalBlockchain: false,
+		coins: [],
+		plaidID: -1,
+		lockedType: '',
+		tag: '',
+		isSecretKeyExists: false,
+		forwardToGroupID: -1,
+	},
 	app: {
 		apiKey: '',
 		exchangeID: -1,
@@ -859,16 +879,16 @@ export class Accounts {
 		updateStore.update();
 	};
 
-	toggleAutoReplanish = (data) => {
-		if (!data.app[0].autoReplenish) {
-			data.app[0].autoReplinishMinTrigger = 0;
+	toggleAutoReplanish = (app) => {
+		if (!app.autoReplenish) {
+			app.autoReplinishMinTrigger = 0;
 			// data.app[0].autoReplinishMinTrigger_ = 0;
-			data.app[0].autoReplinishAmount = 0;
+			app.autoReplinishAmount = 0;
 			// data.app[0].autoReplinishAmount_ = 0;
 
 			updateStore.store = AccountsEditInterface;
-			updateStore.object = 'data';
-			updateStore.value = data;
+			updateStore.object = 'app';
+			updateStore.value = app;
 			updateStore.update();
 		}
 	};
