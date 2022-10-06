@@ -4,7 +4,7 @@ import clone from 'just-clone';
 import { UpdateStore, MultiUpdateStore, accounts, accountsIncludingSub, accountInformation, apps } from '../../services/utilities/stores';
 import { loadScript } from '../../services/utilities/general';
 import { getAccounts } from '../Dashboard/services';
-import { LOCATION_API } from '../../services/utilities/urls';
+import { LOCATION_API, URLParams } from '../../services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
 import { exchangeTypes, accountType, walletType } from '../../services/misc/types';
 
@@ -842,16 +842,24 @@ export class Accounts {
 
 	toggleList = (e) => {
 		const _AccountsInterface = get(AccountsInterface);
+		let param = 'all';
+
 		switch (e) {
-			case 1:
-			case 2:
-			case 3:
-			case 4:
-			case 5:
+			case 1: // all
+			case 2: // wallets
+			case 3: // api
+			case 4: // banks
+			case 5: // debit cards
 				_AccountsInterface.states.showWallets = true;
 				_AccountsInterface.states.showApps = true;
 				_AccountsInterface.states.showBanks = true;
 				_AccountsInterface.states.showCards = true;
+
+				param = e;
+				let _URLParams = new URLParams();
+				_URLParams.set('type', param);
+				_URLParams.push();
+
 				break;
 			case 'wallets':
 				_AccountsInterface.states.showWallets = !_AccountsInterface.states.showWallets;
@@ -866,6 +874,7 @@ export class Accounts {
 				_AccountsInterface.states.showCards = !_AccountsInterface.states.showCards;
 				break;
 		}
+
 		updateStore.store = AccountsInterface;
 		updateStore.value = _AccountsInterface;
 		updateStore.update();

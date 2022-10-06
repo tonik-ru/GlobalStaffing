@@ -12,6 +12,7 @@
 	import AccountDetails from '../Dashboard/AccountDetails.svelte';
 	import { exchangeTypes, getKeyByValue, accountType } from '../../services/misc/types';
 	import Wizard from './Wizard.svelte';
+	import { URLParams } from '../../services/utilities/urls';
 
 	const core = new Accounts();
 	let ref;
@@ -31,6 +32,18 @@
 			$AccountsInterface.objects.cards.length == 0
 		) {
 			emptyResults = true;
+		}
+		let _URLParams = new URLParams();
+		let typeParam = _URLParams.getParam('type');
+		if (typeParam !== undefined) {
+			let categories = getCategories();
+			let index = categories.findIndex((e) => {
+				return String(e.value) == typeParam;
+			});
+			if (index > 0) {
+				filterAccounts = Number(typeParam);
+				await core.toggleList(typeParam);
+			}
 		}
 		isMounted = true;
 	});
@@ -97,7 +110,7 @@
 								<Dropdown
 									bind:selectedValue={filterAccounts}
 									items={getCategories()}
-									on:select={() => {
+									on:select={(e) => {
 										core.toggleList(filterAccounts);
 									}} />
 							{/if}
@@ -134,9 +147,7 @@
 									<DataGrid mobileFlex={false} kind="minimal" flex={true} className="mb-3" componentClass="tlf gap-2">
 										<Device type="desktop,tablet">
 											<div class="g-h">
-												<!-- {#if $device.desktop} -->
 												<div class="g-c w10 nowrap">Pinned</div>
-												<!-- {/if} -->
 												<div class="g-c flex-2">Name</div>
 												<div class="g-c">Coin</div>
 												<div class="g-c jc-c">Transfers</div>
@@ -152,8 +163,8 @@
 															<div class="g-c w10 nowrap">
 																<Button
 																	className="pinButton"
-																	icon={wallet.favorite ? 'pin-unset' : 'pin-set'}
-																	kind={wallet.favorite ? 'success' : 'default'}
+																	icon={wallet.favorite || wallet.isDefault || wallet.type == accountType.InterestWalet ? 'pin-unset' : 'pin-set'}
+																	kind={wallet.favorite || wallet.isDefault || wallet.type == accountType.InterestWalet ? 'success' : 'default'}
 																	iconSize="xs"
 																	disabled={wallet.isDefault || wallet.type == accountType.InterestWalet}
 																	onClick={() => core.unpin(wallet)} />
