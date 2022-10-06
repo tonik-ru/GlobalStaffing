@@ -4138,7 +4138,10 @@ as
 			,'lastLogin' = logs.loginDate
 			,'loginCount' = logs.loginCount 
 		FROM [dbo].[users] u 
-			inner join (select uc.userid,STRING_AGG(CONVERT(NVARCHAR(max),c.name + '~' + cast(c.id as varchar(10))), ',') 'customers'
+			inner join (select uc.userid,
+							STRING_AGG(CONVERT(NVARCHAR(max),
+								c.name + '~' + cast(c.id as varchar(10)) + '~' + cast(c.tierID as varchar(10)) + '~' + cast(c.masterUserID as varchar(10)) + '~' + convert(varchar(20), c.startDate,101)
+								), ',') 'customers'
 						from userCustomer uc inner join customer c on c.id = uc.customerID
 							inner join theme th on th.id = c.themeID
 						where (@themeID is null or c.themeID = @themeID)

@@ -1237,7 +1237,7 @@ Public Class restUsers
     Public Shared Function BackofficeGetUserDetails(Request As HttpRequestMessage, req As BackofficeGetUserDetailsInput) As HttpResponseMessage
         Dim output As New BackofficeGetUserDetailsResult With {.errors = New List(Of DataItem)}
 
-        Dim KYC = SessionBasket.KYC(req.kycID)
+        Dim KYC = SessionBasket.KYC(req.kycID, True)
         Dim sumSubURL As String = If(ConfigurationManager.AppSettings.Item("sumSubEnv") = 0, SumSub.SumSubClient._sumsubTestBaseUrl, SumSub.SumSubClient._sumsubProductionBaseUrl)
         output.kyc = New kycView1(KYC)
         output.kyc.sumSubURL = $"{sumSubURL}/checkus/#/applicant/{KYC.ApplicantID}/basicInfo?clientId=chimpion.io"

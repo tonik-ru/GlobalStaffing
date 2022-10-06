@@ -314,13 +314,13 @@ Public Class User
         Public Property kycID As Integer
         Public Property lastLogin As DateTime
         Public Property loginCount As Integer
-        Public Property customerList As List(Of LookupItem)
+        Public Property customerList As List(Of UserViewCustomerAccess)
 
         Public Sub New()
         End Sub
 
         Public Sub New(R As DataRow)
-            customerList = New List(Of LookupItem)
+            customerList = New List(Of UserViewCustomerAccess)
             Me.id = R("id")
             Me.username = R("username").ToString
             Me.fname = R("fname").ToString
@@ -339,8 +339,22 @@ Public Class User
             Me.loginCount = Common.ConvertInteger(R("loginCount"))
             R("customers").ToString.Split(",").ToList.ForEach(Sub(x)
                                                                   Dim parts = Split(x, "~")
-                                                                  customerList.Add(New LookupItem() With {.ID = parts(1), .Value = parts(0)})
+                                                                  customerList.Add(New UserViewCustomerAccess() With {
+                                                                                   .name = parts(0),
+                                                                                   .id = parts(1),
+                                                                                   .tierID = parts(2),
+                                                                                   .isMaster = (parts(3) = Me.id.ToString),
+                                                                                   .createDate = parts(4)
+                                                                                   })
                                                               End Sub)
         End Sub
+    End Class
+
+    Public Class UserViewCustomerAccess
+        Public Property id As Integer
+        Public Property name As String
+        Public Property createDate As DateTime
+        Public Property tierID As Integer
+        Public Property isMaster As Boolean
     End Class
 End Class

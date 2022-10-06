@@ -181,8 +181,8 @@ Public Class SiteController
 #Region "Billing"
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function getTransactionFees() As HttpResponseMessage
-        Return restBilling.GetTransactionFees(Request)
+    Public Function getTransactionFees(<FromBody> req As GetTransactionFeesInput) As HttpResponseMessage
+        Return restBilling.GetTransactionFees(Request, req)
     End Function
 
     <HttpPost>

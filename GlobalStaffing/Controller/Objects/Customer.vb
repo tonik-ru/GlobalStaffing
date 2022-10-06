@@ -1,4 +1,6 @@
-﻿<Serializable()>
+﻿Imports System.Data.SqlClient
+
+<Serializable()>
 Public Class Customer
     Public Property ID As Integer
     Public Property Name As String
@@ -114,7 +116,24 @@ Public Class Customer
 
     Public Sub New()
     End Sub
+    Public Sub New(ID As Integer)
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim ds As DataSet
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@getAll", 0))
+        params.Add(New SqlParameter("@id", ID))
+        ds = GlobalStaffing.DB.ExecuteDS(CN, "spGetCustomers", params.ToArray)
+        ds.Relations.Add(New DataRelation("CustomerCoins", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("customerID")))
+        ds.Relations.Add(New DataRelation("CustomerAccounts", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("customerID")))
+
+        Dim R As DataRow = ds.Tables(0).Rows(0)
+
+        PopulateCustomer(R, R.GetChildRows("CustomerCoins"), R.GetChildRows("CustomerAccounts"))
+    End Sub
     Public Sub New(R As DataRow, coinsRows As DataRow(), accountRows As DataRow())
+        PopulateCustomer(R, coinsRows, accountRows)
+    End Sub
+    Private Sub PopulateCustomer(R As DataRow, coinsRows As DataRow(), accountRows As DataRow())
         With Me
             .ID = R.Item("id")
             .Name = R.Item("name").ToString

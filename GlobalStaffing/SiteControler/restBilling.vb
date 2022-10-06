@@ -2,28 +2,38 @@
 Imports System.Net.Http
 
 Public Class restBilling
-    Public Shared Function GetTransactionFees(Request As HttpRequestMessage) As HttpResponseMessage
+    Public Shared Function GetTransactionFees(Request As HttpRequestMessage, req As GetTransactionFeesInput) As HttpResponseMessage
+        Dim ActiveCustomer As Customer
+        If req IsNot Nothing AndAlso req.customerID > 0 Then
+            If Not SessionBasket.CurrentVisitor.ActiveCustomer.IsMasterCustomer OrElse Not Request.GetRequestContext.Principal.IsInRole("master") Then
+                Throw New gsException("Not allowed")
+            End If
+
+            ActiveCustomer = New Customer(req.customerID)
+        Else
+            ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+        End If
+
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactionFees", New SqlClient.SqlParameter() {
-                                            New SqlClient.SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID),
+                                            New SqlClient.SqlParameter("@customerID", ActiveCustomer.ID),
                                             New SqlClient.SqlParameter("@fromDt", Today.AddMonths(-10))})
 
-        Dim C = SessionBasket.CurrentVisitor.ActiveCustomer
 
         Dim output As New GetTransactionFeesResult
         output.transactions = DT.Select.Take(40).Select(Function(x) New TransactionFee(x)).ToList
 
-        output.feeReplenishAmount = C.feeReplenishAmount
+        output.feeReplenishAmount = ActiveCustomer.feeReplenishAmount
 
         output.terms = New List(Of LookupItem)
-        output.terms.Add(New LookupItem With {.ID = "Base Transaction Fee", .Value = C.ExchangeFee & "%"})
-        output.terms.Add(New LookupItem With {.ID = "Wallet To Wallet in same currency", .Value = FeeDescription(C.feeWalletType, C.feeWallet, C.feeWalletMin, C.feeWalletMax)})
-        output.terms.Add(New LookupItem With {.ID = "Other Exchange Operations", .Value = FeeDescription(C.feeExchangeType, C.feeExchange, C.feeExchangeMin, C.feeExchangeMax)})
-        output.terms.Add(New LookupItem With {.ID = "Anonymous", .Value = FeeDescription(C.feeAnonymousType, C.feeAnonymous, C.feeAnonymousMin, C.feeAnonymousMax)})
-        output.terms.Add(New LookupItem With {.ID = "Debit / Gift Cards", .Value = FeeDescription(C.feeCardType, C.feeCard, 0, 0)})
-        output.terms.Add(New LookupItem With {.ID = "FIAT Withdrawal Coinbase", .Value = FeeDescription(C.feeWithdrawCBType, C.feeWithdrawCB, C.feeWithdrawCBMin, C.feeWithdrawCBMax)})
-        output.terms.Add(New LookupItem With {.ID = "FIAT Withdrawal SendWyre (USD)", .Value = FeeDescription(C.feeWithdrawSWusdcType, C.feeWithdrawSWusdc, C.feeWithdrawSWusdcMin, C.feeWithdrawSWusdcMax)})
-        output.terms.Add(New LookupItem With {.ID = "FIAT Withdrawal SendWyre (USD)", .Value = FeeDescription(C.feeWithdrawSWothType, C.feeWithdrawSWoth, C.feeWithdrawSWothMin, C.feeWithdrawSWothMax)})
+        output.terms.Add(New LookupItem With {.ID = "Base Transaction Fee", .Value = ActiveCustomer.ExchangeFee & "%"})
+        output.terms.Add(New LookupItem With {.ID = "Wallet To Wallet in same currency", .Value = FeeDescription(ActiveCustomer.feeWalletType, ActiveCustomer.feeWallet, ActiveCustomer.feeWalletMin, ActiveCustomer.feeWalletMax)})
+        output.terms.Add(New LookupItem With {.ID = "Other Exchange Operations", .Value = FeeDescription(ActiveCustomer.feeExchangeType, ActiveCustomer.feeExchange, ActiveCustomer.feeExchangeMin, ActiveCustomer.feeExchangeMax)})
+        output.terms.Add(New LookupItem With {.ID = "Anonymous", .Value = FeeDescription(ActiveCustomer.feeAnonymousType, ActiveCustomer.feeAnonymous, ActiveCustomer.feeAnonymousMin, ActiveCustomer.feeAnonymousMax)})
+        output.terms.Add(New LookupItem With {.ID = "Debit / Gift Cards", .Value = FeeDescription(ActiveCustomer.feeCardType, ActiveCustomer.feeCard, 0, 0)})
+        output.terms.Add(New LookupItem With {.ID = "FIAT Withdrawal Coinbase", .Value = FeeDescription(ActiveCustomer.feeWithdrawCBType, ActiveCustomer.feeWithdrawCB, ActiveCustomer.feeWithdrawCBMin, ActiveCustomer.feeWithdrawCBMax)})
+        output.terms.Add(New LookupItem With {.ID = "FIAT Withdrawal SendWyre (USD)", .Value = FeeDescription(ActiveCustomer.feeWithdrawSWusdcType, ActiveCustomer.feeWithdrawSWusdc, ActiveCustomer.feeWithdrawSWusdcMin, ActiveCustomer.feeWithdrawSWusdcMax)})
+        output.terms.Add(New LookupItem With {.ID = "FIAT Withdrawal SendWyre (USD)", .Value = FeeDescription(ActiveCustomer.feeWithdrawSWothType, ActiveCustomer.feeWithdrawSWoth, ActiveCustomer.feeWithdrawSWothMin, ActiveCustomer.feeWithdrawSWothMax)})
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")

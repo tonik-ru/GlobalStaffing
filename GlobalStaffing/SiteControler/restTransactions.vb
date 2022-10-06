@@ -505,28 +505,36 @@ Public Class restTransactions
     End Sub
 
     Public Shared Function GetTransactions(Request As HttpRequestMessage, req As GetTransactionsInput) As HttpResponseMessage
+        Dim ActiveCustomer As Customer
+
         If req.customerID > 0 Then
             If Not SessionBasket.CurrentVisitor.ActiveCustomer.IsMasterCustomer OrElse Not Request.GetRequestContext.Principal.IsInRole("master") Then
                 Throw New gsException("Not allowed")
+            ElseIf req.accountID > 0 Then
+                Throw New gsException("Not allowed")
             End If
+
+            ActiveCustomer = New Customer(req.customerID)
+        Else
+            ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
         End If
 
         If req.recentOnly OrElse req.walletAddress <> "" Then
-            Return GetTransactionBlockchain(Request, req)
+            Return GetTransactionBlockchain(Request, req, ActiveCustomer)
         ElseIf req.scheduleOnly Then
-            Return GetTransactionSchedule(Request, req)
+            Return GetTransactionSchedule(Request, req, ActiveCustomer)
         ElseIf req.qboSyncStatus >= 0 Then
-            Return GetTransactionQBO(Request, req)
+            Return GetTransactionQBO(Request, req, ActiveCustomer)
         ElseIf req.credits Then
-            Return GetTransactionCredits(Request, req, Nothing)
+            Return GetTransactionCredits(Request, req, ActiveCustomer, Nothing)
         ElseIf req.accountID > 0 Then
-            Dim account As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(req.accountID)
+            Dim account As Account = ActiveCustomer.Accounts.FindAccount(req.accountID)
             If account?.Type = eAccountType.DebitCard Then
-                Return GetTransactionDebitCard(Request, req, account)
+                Return GetTransactionDebitCard(Request, req, ActiveCustomer, account)
             ElseIf account?.Type = eAccountType.Bank Then
                 Return GetTransactionBank(Request, req, account)
             ElseIf account?.isCreditAccount Then
-                Return GetTransactionCredits(Request, req, account)
+                Return GetTransactionCredits(Request, req, ActiveCustomer, account)
             Else
                 Throw New Exception("invalid account")
             End If
@@ -1828,9 +1836,8 @@ Public Class restTransactions
         Return Biz.DbConnectionFactory.CreateConnection()
     End Function
 
-    Private Shared Function GetTransactionBlockchain(Request As HttpRequestMessage, req As GetTransactionsInput) As HttpResponseMessage
+    Private Shared Function GetTransactionBlockchain(Request As HttpRequestMessage, req As GetTransactionsInput, ActiveCustomer As Customer) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim output As New GetTransactionsResult
 
 
@@ -1873,7 +1880,7 @@ Public Class restTransactions
                                                                                                                                                                        End If
                                                                                                                                                                    End Function).ToList
         Try
-            output.pendingRefund = SessionBasket.PendingRefunds.FirstOrDefault(Function(x) x.Key = SessionBasket.CurrentVisitor.ActiveCustomer.RefundWallet).Value
+            output.pendingRefund = SessionBasket.PendingRefunds.FirstOrDefault(Function(x) x.Key = ActiveCustomer.RefundWallet).Value
         Catch
         End Try
 
@@ -1881,7 +1888,7 @@ Public Class restTransactions
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
-    Private Shared Function GetTransactionDebitCard(Request As HttpRequestMessage, req As GetTransactionsInput, account As Account) As HttpResponseMessage
+    Private Shared Function GetTransactionDebitCard(Request As HttpRequestMessage, req As GetTransactionsInput, ActiveCustomer As Customer, account As Account) As HttpResponseMessage
         Dim output As New List(Of TransactionViewBank)
 
         Dim fromDate As DateTime
@@ -1893,7 +1900,7 @@ Public Class restTransactions
             toDate = Today
         End If
 
-        Dim app As CustomerApp = SessionBasket.Apps.Select("id = " & account.AppID).Select(Function(x) New CustomerApp(x, SessionBasket.GetProxy(SessionBasket.CurrentVisitor.ActiveCustomer.ID, Val(x("proxyID").ToString), True)))(0)
+        Dim app As CustomerApp = SessionBasket.Apps(ActiveCustomer.ID).Select("id = " & account.AppID).Select(Function(x) New CustomerApp(x, SessionBasket.GetProxy(ActiveCustomer.ID, Val(x("proxyID").ToString), True)))(0)
         Dim ec As New ExchangeService.TokensExchangeServiceClient()
         Dim resp As ExchangeService.GetTransactionHistoryResponse = ec.GetBitPayCardTransactionHistory(New ExchangeService.GetBitPayCardTransactionHistoryRequest _
                                                                 With {.Id = app.cardExternalID,
@@ -1990,18 +1997,17 @@ Public Class restTransactions
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
-    Private Shared Function GetTransactionQBO(Request As HttpRequestMessage, req As GetTransactionsInput) As HttpResponseMessage
+    Private Shared Function GetTransactionQBO(Request As HttpRequestMessage, req As GetTransactionsInput, ActiveCustomer As Customer) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim output As List(Of TransactionViewQBO)
 
 
         Dim params As New List(Of SqlParameter)
 
-        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
         params.Add(New SqlParameter("@approveStatus", req.qboSyncStatus))
 
-        Dim DS As DataSet = InvoiceBase.LoadData(CN, SessionBasket.CurrentVisitor.ActiveCustomer.ID, 0, req.qboSyncStatus).GetAwaiter.GetResult
+        Dim DS As DataSet = InvoiceBase.LoadData(CN, ActiveCustomer.ID, 0, req.qboSyncStatus).GetAwaiter.GetResult
 
         Dim vendors As New Dictionary(Of Integer, List(Of DataItem))
         Dim categories As New Dictionary(Of Integer, List(Of DataItem))
@@ -2070,9 +2076,8 @@ Public Class restTransactions
         Return res
     End Function
 
-    Private Shared Function GetTransactionSchedule(Request As HttpRequestMessage, req As GetTransactionsInput) As HttpResponseMessage
+    Private Shared Function GetTransactionSchedule(Request As HttpRequestMessage, req As GetTransactionsInput, ActiveCustomer As Customer) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim output As List(Of TransactionViewSchedule)
 
 
@@ -2091,14 +2096,14 @@ Public Class restTransactions
         Return res
     End Function
 
-    Private Shared Function GetTransactionCredits(Request As HttpRequestMessage, req As GetTransactionsInput, account As Account) As HttpResponseMessage
+    Private Shared Function GetTransactionCredits(Request As HttpRequestMessage, req As GetTransactionsInput, ActiveCustomer As Customer, account As Account) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+
         Dim output As List(Of TransactionViewCredit)
 
         Dim params As New List(Of SqlParameter)
 
-        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
 
         Dim DT = DB.ExecuteDT(CN, "spGetBbCredit", params.ToArray)
 
