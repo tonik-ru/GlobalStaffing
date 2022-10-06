@@ -8,7 +8,7 @@
 	import { FormatString } from '../../services/utilities/format';
 	import _ from '../../services/utilities/languages';
 	import { fileTypes } from '../../services/misc/types';
-
+	import { Regex } from '../../services/utilities/regex';
 	const core = new Reports();
 
 	let isMounted = false,
@@ -53,14 +53,7 @@
 							<div class="reports_cols col-md-3 col-12 d-flex flex-1">
 								{#if criteria.dataType == 1}
 									{#if criteria.name == 'Transaction ID'}
-										<Input
-											placeholder={_.GetLabel('pTranID')}
-											label={criteria.name}
-											required={criteria.required}
-											bind:value={criteria.value}
-											onInput={(e) => {
-												e.target.value = e.target.value !== '' ? e.target.value.replace(/\D/g, '') : e.target.value;
-											}} />
+										<Input placeholder={_.GetLabel('pTranID')} label={criteria.name} required={criteria.required} bind:value={criteria.value} preventPattern={Regex.digitsOnly()} />
 									{:else}
 										<Input label={criteria.name} required={criteria.required} bind:value={criteria.value} />
 									{/if}

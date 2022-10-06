@@ -42,8 +42,8 @@
 
 		<div class="col col-12 col-md-4 mb-2">
 			<Input
-				type="number"
-				onKeyDown={(evt) => ['e', 'E', '+', '-'].includes(evt.key) && evt.preventDefault()}
+				type="text"
+				preventPattern={Regex.digitsOnly()}
 				inputmode="numeric"
 				id="txtID"
 				size="lg"

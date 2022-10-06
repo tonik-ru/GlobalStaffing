@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Input, Label, ToggleSwitch, Dropdown } from '../../../services/elements';
+	import { Regex } from '../../../services/utilities/regex';
 	import { SettingsInterface } from '../services';
 
 	$: disabled = $SettingsInterface.data.userData.id && $SettingsInterface.data.userData.id != -1;
@@ -21,7 +22,7 @@
 				<Label text="First Name *" className="align-middle" />
 			</div>
 			<div class="col-7">
-				<Input type="text" required bind:value={$SettingsInterface.data.userData.firstName} {disabled} />
+				<Input type="text" required bind:value={$SettingsInterface.data.userData.firstName} {disabled} preventPattern={Regex.firstLastName()} />
 			</div>
 		</div>
 
@@ -30,7 +31,7 @@
 				<Label text="Last Name" className="align-middle" />
 			</div>
 			<div class="col-7">
-				<Input type="text" bind:value={$SettingsInterface.data.userData.lastName} {disabled} />
+				<Input type="text" bind:value={$SettingsInterface.data.userData.lastName} {disabled} preventPattern={Regex.firstLastName()} />
 			</div>
 		</div>
 

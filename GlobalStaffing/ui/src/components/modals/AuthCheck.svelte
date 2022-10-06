@@ -190,6 +190,7 @@
 						maxLength="6"
 						type="search"
 						inputmode="numeric"
+						preventPattern={Regex.twoFa()}
 						rejectPattern={Regex.twoFa()}
 						required="silent"
 						nativeAutocomplete={false}

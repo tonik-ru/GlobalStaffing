@@ -245,6 +245,7 @@
 											required="silent"
 											minLength="6"
 											maxLength="6"
+											preventPattern={Regex.twoFa()}
 											rejectPattern={Regex.twoFa()}
 											on:enterKey={() => core.submit2FA()} />
 										<Countdown

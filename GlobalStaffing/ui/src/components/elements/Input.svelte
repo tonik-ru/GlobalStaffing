@@ -41,6 +41,7 @@
 		onKeyDown = undefined,
 		required: any = false, // checks if exist or "silent", "ignorePattern" // silent example: used in password field where user is entering  existing password and required message shouldn't show them password characters limitation error
 		rejectPattern: RegExp = undefined,
+		preventPattern: RegExp = undefined,
 		pattern = undefined,
 		hideErrorMessage = undefined,
 		min = undefined, // will be used for min number, min date (for expiration date fields)
@@ -96,6 +97,8 @@
 		passwordInput = undefined,
 		inputType = 'text'; //password input before/next to password confirm input, used to compare the value if matches
 	const dispatch = createEventDispatcher();
+
+	console.log(preventPattern);
 
 	/* SET TYPE */
 	const setType = (node) => {
@@ -650,6 +653,12 @@
 		}, 300);
 	};
 
+	const handlePreventPattern = () => {
+		if (value !== '') {
+			return (value = value.replace(preventPattern, ''));
+		}
+	};
+
 	const handleAutoCompleteSelect = (item) => {
 		if (!item) return;
 		if (acConstructor) {
@@ -855,6 +864,7 @@
 			on:input={(type == 'password' || type == 'password-confirm') && required && required != 'silent' && required != 'ignorePattern' ? handlePassTyping : undefined}
 			on:input={type == 'pin' && required && required != 'silent' ? handlePinTyping : undefined}
 			on:input={onInput || undefined}
+			on:input={preventPattern ? handlePreventPattern : undefined}
 			on:keypress={handleKeyPress || undefined}
 			on:keypress={isDate ? (node) => handleDateInputKeyPress(node) : undefined || undefined}
 			on:keypress={onKeyPress || undefined}

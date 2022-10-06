@@ -111,8 +111,8 @@
 			<div id="reg_1" class="w100 flex-column  {$RegisterInterface.states.activeStep == 'user' ? 'd-flex' : 'd-none'}">
 				{#if $RegisterInterface.states.registerForm}
 					<Input className="w100 mb-3" size="lg" type="email" label={_.GetLabel('Email Address')} required bind:value={core.email} />
-					<Input className="w100 mb-3" size="lg" label={_.GetLabel('First Name')} required bind:value={core.fName} />
-					<Input className="w100 mb-3" size="lg" label={_.GetLabel('Last Name')} required bind:value={core.lName} />
+					<Input className="w100 mb-3" size="lg" label={_.GetLabel('First Name')} required bind:value={core.fName} preventPattern={Regex.firstLastName()} />
+					<Input className="w100 mb-3" size="lg" label={_.GetLabel('Last Name')} required bind:value={core.lName} preventPattern={Regex.firstLastName()} />
 					<Phone
 						className="w100 mb-3"
 						size="lg"
