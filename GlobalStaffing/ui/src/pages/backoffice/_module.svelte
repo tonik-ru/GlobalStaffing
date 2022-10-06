@@ -16,7 +16,6 @@
 	let activePath;
 	let isMounted = false;
 	let _RecurringModals = new RecurringModals();
-
 	onMount(async () => {
 		if (!$permissions.clients) {
 			isMounted = false;

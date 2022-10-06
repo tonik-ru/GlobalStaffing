@@ -1,4 +1,3 @@
-<!-- routify:meta title="Settings" -->
 <script lang="ts">
 	import { goto } from '@roxi/routify';
 	import { device } from '../../services/utilities/general';
@@ -6,3 +5,6 @@
 		$goto('/backoffice/users');
 	}
 </script>
+
+<!-- routify:meta title="Backoffice" -->
+<!-- routify:meta wide=true -->
