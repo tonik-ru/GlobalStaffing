@@ -37,14 +37,18 @@
 </script>
 
 {#if isMounted}
-	<div class="container">
-		<div class="row g-1">
-			<div class={$device.desktop ? 'col-3' : 'col-12'}>
+	<div class="container-fluid p-0 flex-1 d-flex flex-column">
+		<div class="row g-0 flex-1">
+			<div class={$device.desktop ? 'col-3 col-xl-2' : 'col-12'} style="background:#00153d;">
 				<Tabs
 					side
 					preselect={$device.desktop}
 					mobileKind="pages"
-					tabs={[{ group: 'Compliance' }, { title: 'Users', name: 'Users', path: './users', icon: 'shield', iconSize: 16 }]}
+					tabs={[
+						{ group: 'Compliance' },
+						{ title: 'Users', name: 'Users', path: './users', icon: 'shield', iconSize: 16 },
+						{ title: 'Transactions', name: 'Transactions', path: './transactions', icon: 'shield', iconSize: 16 },
+					]}
 					bind:activeComponent
 					bind:activePath
 					on:select={handleTabNav}>
@@ -52,7 +56,7 @@
 				</Tabs>
 			</div>
 			{#if $device.desktop}
-				<div class="col-9">
+				<div class="col-9 col-xl-10">
 					<slot options={{ noScroll: true }} />
 				</div>
 			{/if}

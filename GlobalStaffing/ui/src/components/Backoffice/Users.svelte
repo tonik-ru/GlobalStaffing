@@ -1,10 +1,11 @@
 <script>
-	import { Dropdown, Input, Button, Daterange, ToggleSwitch, Label, DataGrid, SvgIcon, Context, Modal } from '../../services/elements';
+	import { Dropdown, Input, Button, Daterange, ToggleSwitch, Label, DataGrid, SvgIcon, Context, Modal, Tabs } from '../../services/elements';
 	import { onMount } from 'svelte';
 	import { FormatString } from '../../services/utilities/format';
 	import { BackofficeInterface, Backoffice, UsersResult, UserDetails } from './services';
 
 	let core = new Backoffice();
+	let activeComponent;
 
 	onMount(async () => {});
 </script>
@@ -92,7 +93,7 @@
 								<div class="g-c">
 									<Context
 										items={[
-											{ text: 'Details', onClick: () => core.userDetails(user.id) },
+											{ text: 'Details', onClick: () => core.userDetails(user) },
 											{ text: 'Change Email' },
 											{ text: 'Change Phone' },
 											{ text: 'Reset Questions' },
@@ -116,7 +117,17 @@
 </div>
 
 {#if $UserDetails.open}
-	<Modal bind:open={$UserDetails.open}>
-		{JSON.stringify($UserDetails.data)}
+	<Modal bind:open={$UserDetails.open} width={1200}>
+		<Tabs
+			tabs={[
+				{ name: 'Details', title: 'Details' },
+				{ name: 'Accounts', title: 'Accounts' },
+				{ name: 'Activity', title: 'Activity Log' },
+			]}
+			bind:activeComponent />
+
+		{#if activeComponent == 'Details'}
+			Details
+		{/if}
 	</Modal>
 {/if}

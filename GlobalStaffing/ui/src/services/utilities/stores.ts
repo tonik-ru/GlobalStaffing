@@ -1,4 +1,4 @@
-import { writable, derived } from 'svelte/store';
+import { writable, derived, type Writable } from 'svelte/store';
 
 // GENERAL STORES
 export const sessionSettings = writable(undefined);
@@ -168,6 +168,33 @@ export class UpdateStore extends StoreObject {
 		}
 	};
 }
+type storeUpdate = {
+	[key: string]: any;
+};
+
+export const storeUpdate = async (store: Writable<any>, updateArray: Array<storeUpdate> | any) => {
+	store.update((v) => {
+		if (Array.isArray(updateArray)) {
+			for (let object of updateArray) {
+				let key = Object.keys(object).pop();
+				let value = Object.values(object).pop();
+				let selector = key.split('.');
+				if (selector.length == 1) {
+					v[selector[0]] = value;
+				} else if (selector.length == 2) {
+					v[selector[0]][selector[1]] = value;
+				} else if (selector.length == 3) {
+					v[selector[0]][selector[1]][selector[2]] = value;
+				} else if (selector.length == 4) {
+					v[selector[0]][selector[1]][selector[2]][selector[3]] = value;
+				}
+			}
+		} else {
+			v = updateArray;
+		}
+		return v;
+	});
+};
 
 /* Example of multiUpdateStore use:
 

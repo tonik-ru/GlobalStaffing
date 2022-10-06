@@ -22,16 +22,16 @@
 	<Boundary silent onError={console.error}>
 		<Header />
 	</Boundary>
-	<main class={$activeRoute.leaf?.node?.meta?.wide ? 'mt-0 mb-4' : 'my-0 my-md-4'}>
-		<div class="{$activeRoute.leaf?.node?.meta?.wide ? 'container-fluid p-0' : 'container'} mainContainer">
+	<main class="{$activeRoute.leaf?.node?.meta?.wide ? 'mt-0 mb-0' : 'my-0 my-md-4'} flex-1 d-flex flex-column">
+		<div class="{$activeRoute.leaf?.node?.meta?.wide ? 'container-fluid p-0' : 'container'} mainContainer d-flex flex-column flex-1">
 			<Boundary silent onError={console.error}>
 				<slot options={{ noScroll: true }} />
 			</Boundary>
 		</div>
 	</main>
 {:else if isPublicPage}
-	<main class={$activeRoute.leaf?.node?.meta?.wide ? 'mt-0 mb-4' : 'my-4'}>
-		<div class="{$activeRoute.leaf?.node?.meta?.wide ? 'container-fluid p-0' : 'container'} mainContainer">
+	<main class="{$activeRoute.leaf?.node?.meta?.wide ? 'mt-0 mb-0' : 'my-4'} flex-1 d-flex flex-column">
+		<div class="{$activeRoute.leaf?.node?.meta?.wide ? 'container-fluid p-0' : 'container'} mainContainer d-flex flex-column flex-1">
 			<Boundary silent onError={console.error}>
 				<slot options={{ noScroll: true }} />
 			</Boundary>

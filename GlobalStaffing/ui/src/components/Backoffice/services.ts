@@ -1,7 +1,7 @@
 import { writable, get } from 'svelte/store';
 import clone from 'just-clone';
 import fetch from '../../services/utilities/fetch';
-import { MultiUpdateStore, UpdateStore } from '../../services/utilities/stores';
+import { MultiUpdateStore, UpdateStore, storeUpdate } from '../../services/utilities/stores';
 import { switchUser } from '../Login/services';
 import { ModalCreate } from '../modals/modalHandler';
 import { RecurringModals } from '../modals/recurringModals';
@@ -55,17 +55,19 @@ export class Backoffice {
 		}
 	};
 
-	userDetails = async (id) => {
-		let response = await fetch.POSTJSON('backofficeGetUserDetails', { id });
+	userDetails = async (user) => {
+		let response = await fetch.POSTJSON('backofficeGetUserDetails', { userID: user.id, kycID: user.kycID });
 		if (response.ok) {
 			let res = await response.json();
 			let _userDetails = new userDetails();
 			_userDetails.open = true;
 			_userDetails.data = res;
 
-			updateStore.store = UserDetails;
-			updateStore.value = _userDetails;
-			updateStore.update();
+			storeUpdate(UserDetails, _userDetails);
+
+			// updateStore.store = UserDetails;
+			// updateStore.value = _userDetails;
+			// updateStore.update();
 		}
 	};
 }

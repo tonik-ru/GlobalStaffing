@@ -232,13 +232,13 @@ export const startSessionExpireCountdown = () => {
 
 const runFetch = async (actionName, config, silent: boolean = false) => {
 	latestFetchStatus.update((n) => -1); // while pending
-	// !isProduction ||
 	if (
-		!actionName.toLowerCase().endsWith('sessionsettings') &&
-		!actionName.toLowerCase().endsWith('gettransactions') &&
-		!actionName.toLowerCase().endsWith('refreshtoken') &&
-		!actionName.toLowerCase().endsWith('gettoken') &&
-		!location.pathname.toLowerCase().startsWith('/login')
+		!isProduction ||
+		(!actionName.toLowerCase().endsWith('sessionsettings') &&
+			!actionName.toLowerCase().endsWith('gettransactions') &&
+			!actionName.toLowerCase().endsWith('refreshtoken') &&
+			!actionName.toLowerCase().endsWith('gettoken') &&
+			!location.pathname.toLowerCase().startsWith('/login'))
 	) {
 		// clearInterval(expireTmr);
 		startSessionExpireCountdown();

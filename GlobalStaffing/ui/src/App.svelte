@@ -104,7 +104,7 @@
 	<link rel="manifest" href="{src}/assets/ContentTheme/{tID}/favicon/manifest.json" />
 </svelte:head>
 {#if appStarted}
-	<div id="bba" class="device_{deviceName}">
+	<div id="bba" class="device_{deviceName} d-flex flex-column">
 		<ReloadPrompt />
 		<Router {routes} />
 		<ModalHandler bind:open={modalOpen} uniqueID={1} />
