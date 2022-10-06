@@ -505,6 +505,12 @@ Public Class restTransactions
     End Sub
 
     Public Shared Function GetTransactions(Request As HttpRequestMessage, req As GetTransactionsInput) As HttpResponseMessage
+        If req.customerID > 0 Then
+            If Not SessionBasket.CurrentVisitor.ActiveCustomer.IsMasterCustomer OrElse Not Request.GetRequestContext.Principal.IsInRole("master") Then
+                Throw New gsException("Not allowed")
+            End If
+        End If
+
         If req.recentOnly OrElse req.walletAddress <> "" Then
             Return GetTransactionBlockchain(Request, req)
         ElseIf req.scheduleOnly Then

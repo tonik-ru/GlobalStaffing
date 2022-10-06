@@ -4692,6 +4692,7 @@ select
 				when typeId = 8 then 'User Login'
 				when typeId = 9 then 'User Logoff'
 				when typeId = 11 then 'Payment Schedule'
+				when typeId = 12 then 'Authentication'
 			end,
 	'detail' = case when typeID = 1 and t.type in (2,3,4) then 'fee'
 				when typeID = 1 then isnull(p.name,'') + ' ' + cast(t.fromAmountFiat as nvarchar(50))
@@ -4700,6 +4701,7 @@ select
 				when typeID in (5,9) then u.username + ' ' + details 
 				when typeID = 7 then right(a.bankID,4)
 				when typeID = 11 then cast(s.amountFiat as nvarchar(50))
+				when typeID = 12 then details + ' (' + case when flag=0 then 'pass' when flag=1 then 'incomplete' when flag=2 then 'fail' end + ')'
 		   end,
 	'createdBy' = case when typeID in (8,9) then '' else u2.username end, 
 	dangerScore,

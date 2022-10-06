@@ -14,4 +14,6 @@
     Public Property status As Integer
     Public Property invoice As String
     Public Property id As Integer
+
+    Public Property customerID As Integer 'for backoffice use
 End Class
