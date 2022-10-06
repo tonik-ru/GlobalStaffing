@@ -244,7 +244,7 @@ export class Helpdesk {
 		return _HelpdeskInterface.objects.tickets[e];
 	};
 
-	submitTicket = async (ticketObj?) => {
+	submitTicket = async (ticketObj?, type = 'default') => {
 		const _HelpdeskInterface = get(HelpdeskInterface);
 		let passObj;
 
@@ -338,17 +338,9 @@ export class Helpdesk {
 
 		const response = await fetch.POSTJSON('addTicket', passObj);
 		if (response.ok) {
-			let modalData = {
-				id: 1,
-				open: true,
-				type: 'success',
-				title: 'Ticket Submitted Successfully',
-			};
-			updateStore.store = HelpdeskInterface;
-			updateStore.object = 'objects';
-			updateStore.key = 'modal';
-			updateStore.value = modalData;
-			updateStore.update();
+
+
+			await this.successPopup(type, 'Ticket Submitted Successfully');
 
 			updateStore.store = HelpdeskInterface;
 			updateStore.object = 'objects';
@@ -364,24 +356,28 @@ export class Helpdesk {
 				updateStore.update();
 			}
 
-			// modal.modalType = 'Success';
-			// modal.modalOpen = true;
-			// modal.modalTitle = 'Ticket Submitted Successfully';
-			// modal.modalOnClose = () => {
-			//     multiUpdateStore.store = HelpdeskInterface;
-			//     // UPDATE helpdesk modal store open value here and it will close the popup after sucess modal is closed
-			//     multiUpdateStore.set = [
-			//         { object: "states.viewTicket", value: false},
-			//         { object: "states.viewTicketLoaded", value: false}
-			//     ];
-			//     multiUpdateStore.update();
-			// }
-			// modal.create();
+
 		}
-		//returns ticketID
+		// returns ticketID
 	};
 
-	resolveTicket = async (ticketObj) => {
+	successPopup = async (type = 'default', text) => {
+		const _HelpdeskInterface = get(HelpdeskInterface);
+
+		modal.modalType = 'Success';
+		modal.modalOpen = true;
+		modal.modalTitle = text;
+		modal.modalOnClose = async () => {
+			if (_HelpdeskInterface.states.viewTicket) {
+				await this.viewTicket(_HelpdeskInterface.objects.ticket.index);
+			} else {
+				await this.exitTicket(type);
+			}
+		};
+		modal.create();
+	};
+
+	resolveTicket = async (ticketObj, type = 'default') => {
 		let passObj = clone(ticketObj);
 		if (passObj) {
 			passObj.isClosed = true;
@@ -393,25 +389,11 @@ export class Helpdesk {
 
 			const response = await fetch.POSTJSON('addTicket', passObj);
 			if (response.ok) {
-				let modalData = {
-					id: 1,
-					open: true,
-					type: 'success',
-					title: 'Ticket is now resolved',
-				};
-				updateStore.store = HelpdeskInterface;
-				updateStore.object = 'objects';
-				updateStore.key = 'modal';
-				updateStore.value = modalData;
-				updateStore.update();
+
+				await this.successPopup(type, 'Ticket is now resolved');
 
 				let tickets = await response.json();
 
-				// updateStore.store = HelpdeskInterface;
-				// updateStore.object = 'objects';
-				// updateStore.key = 'ticket';
-				// updateStore.value = tickets[0];
-				// updateStore.update();
 			}
 		}
 	};

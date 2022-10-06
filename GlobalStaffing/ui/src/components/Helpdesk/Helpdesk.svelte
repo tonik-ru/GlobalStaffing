@@ -318,7 +318,7 @@
 														className="btn-w2"
 														text={_.GetLabel('Send')}
 														validate="viewTicket2"
-														onClick={() => core.submitTicket($HelpdeskInterface.objects.ticket)} />
+														onClick={() => core.submitTicket($HelpdeskInterface.objects.ticket, isModal ? 'modal' : 'default')} />
 												</div>
 											{/if}
 											<!-- <Button size="lg" kind="default" text={_.GetLabel('close')} onClick={handleClose} /> -->
@@ -345,8 +345,8 @@
 							{#if !$HelpdeskInterface.objects.ticket.isClosed}
 								<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
 									<div class="d-flex ai-c jc-between gap-1 w100">
-										<div class="d-flex ai-c jc-c justify-content-md-start gap-4 flex-column flex-md-row w100 p-4 p-md-0">
-											<div class="mw100 gap-1">
+										<div class="d-flex ai-c jc-start gap-4 flex-column flex-md-row w100 p-4 p-md-0">
+											<div class="mw100 gap-1" class:text-center={!$device.desktop}>
 												<h5 class="mb-1">{'Ticket ID: ' + ($HelpdeskInterface.objects.ticket.id > 0 ? $HelpdeskInterface.objects.ticket.id : '')}</h5>
 											</div>
 										</div>
@@ -357,7 +357,7 @@
 											size="md"
 											className="btn-md-sm"
 											kind="default round btn-w1"
-											onClick={() => core.resolveTicket($HelpdeskInterface.objects.ticket)} />
+											onClick={() => core.resolveTicket($HelpdeskInterface.objects.ticket, isModal ? 'modal' : 'default')} />
 									</div>
 								</div>
 							{/if}
@@ -512,7 +512,7 @@
 															className="btn-w2"
 															text={_.GetLabel('Send')}
 															validate="viewTicket"
-															onClick={() => core.submitTicket($HelpdeskInterface.objects.ticket)} />
+															onClick={() => core.submitTicket($HelpdeskInterface.objects.ticket, isModal ? 'modal' : 'default')} />
 													</div>
 												{/if}
 												<!-- <Button size="lg" kind="default" text={_.GetLabel('close')} onClick={handleClose} /> -->
@@ -539,7 +539,7 @@
 						validate
 						width={450}
 						kind="crystal"
-						on:submit={() => core.submitTicket()}
+						on:submit={() => core.submitTicket(false, isModal ? 'modal' : 'default')}
 						on:close={() => handleClose()}>
 						<Dropdown
 							bind:selectedValue={$HelpdeskInterface.ticket.taskID}
@@ -655,15 +655,6 @@
 	<div class="container">
 		<ActivityLoader />
 	</div>
-{/if}
-
-{#if $HelpdeskInterface.objects.modal && $HelpdeskInterface.objects.modal.open}
-	<ModalHandler
-		bind:open={$HelpdeskInterface.objects.modal.open}
-		type={$HelpdeskInterface.objects.modal.type ? $HelpdeskInterface.objects.modal.type : 'success'}
-		title={$HelpdeskInterface.objects.modal.title}
-		text={$HelpdeskInterface.objects.modal.text}
-		on:close={() => handleClose($HelpdeskInterface.states.viewTicket ? 'updateTicket' : 'default')} />
 {/if}
 
 <style>
