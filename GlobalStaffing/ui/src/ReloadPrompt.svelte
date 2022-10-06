@@ -1,26 +1,24 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { useRegisterSW } from 'virtual:pwa-register/svelte';
-	import { getAllParams } from './services/utilities/urls';
 	import { SvgIcon } from './services/elements';
 
 	let swrInterval = null;
 
 	onDestroy(() => {
-		if (swrInterval) clearInterval(swrInterval);
+		if (swrInterval) {
+			clearInterval(swrInterval);
+			swrInterval = null;
+		}
 	});
 
 	const { offlineReady, needRefresh, updateServiceWorker } = useRegisterSW({
+		immediate: true,
 		onRegistered(swr) {
 			console.log(`SW registered: ${swr}`);
-			if ($needRefresh || $offlineReady) {
-				autoUpdateSW();
-			}
 			if (swr) {
-				swrInterval = setInterval(async () => {
-					close();
-					await swr.update();
-					console.log('auto');
+				swrInterval = setInterval(() => {
+					autoUpdateSW();
 				}, 5 * 60 * 1000); // 5 minutes
 			}
 		},
@@ -29,10 +27,10 @@
 		},
 	});
 
-	const autoUpdateSW = async () => {
+	const autoUpdateSW = () => {
 		console.log('auto update cache');
+		updateServiceWorker(true);
 		close();
-		await updateServiceWorker(true);
 	};
 
 	function close() {
@@ -41,12 +39,14 @@
 	}
 
 	$: if ($needRefresh || $offlineReady) {
-		if (window.location.pathname == '/login' && window.location.search == '') autoUpdateSW();
+		if (window.location.pathname == '/login' && window.location.search == '') {
+			autoUpdateSW();
+		}
 	}
 </script>
 
-{#key $needRefresh || $offlineReady}
-	{#if $needRefresh || $offlineReady}
+{#key $needRefresh || $offlineReady }
+	{#if ($needRefresh || $offlineReady) && (window.location.pathname != '/login')}
 		<div class="pwa-toast" role="alert">
 			<div class="message fs100 d-flex flex-row gap-3 ai-c lh-1">
 				<span class="">A new version is available</span>
