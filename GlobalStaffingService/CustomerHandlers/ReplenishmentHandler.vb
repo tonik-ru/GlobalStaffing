@@ -278,7 +278,7 @@ Public Class ReplenishmentHandler
         If lowLimit <= 0 OrElse fiatBalance < lowLimit Then
             Dim intRepl = GetReplenishmentForNetwork(ThemeURL, coin.Network, eReplenishmentType.Intermediate)
             Dim amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(replCoin.CoinCode, FiatCode, amountFiat).ConfigureAwait(False)
-            If intRepl IsNot Nothing AndAlso originalToAddress.ToLower <> replenishment.FromAddress.ToLower AndAlso originalToAddress.ToLower <> intRepl.FromAddress.ToLower Then
+            If intRepl IsNot Nothing AndAlso Not String.IsNullOrEmpty(replenishment.FromAddress) AndAlso originalToAddress.ToLower <> replenishment.FromAddress.ToLower AndAlso Not String.IsNullOrEmpty(intRepl.FromAddress) AndAlso originalToAddress.ToLower <> intRepl.FromAddress.ToLower Then
                 Dim replBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(replenishment.FromAddress, replCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, replCoin.Decimals))
                 fiatBalance = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(replCoin.CoinCode, FiatCode, replBalance).ConfigureAwait(False)
                 Dim baseFiatAmount = If(replCoin.isTronBlockchain(), 20, 200)
@@ -287,7 +287,7 @@ Public Class ReplenishmentHandler
                     Throw New Exception($"Need to replenish gas for replenishment source {replenishment.FromAddress}")
                 End If
             End If
-
+            If String.IsNullOrEmpty(replenishment?.FromAddress) OrElse String.IsNullOrEmpty(replenishment?.PrivateKey) Then Return Nothing
             Dim result As TransferEvent = Nothing
             Using Await sendLock.UseWaitAsync().ConfigureAwait(False)
                 result = Await PendingTransactionHandler.SendAsync(CN, T, tiID, trID, iID, replenishment.FromAddress, replenishment.PrivateKey, Nothing, replenishment.PrivateKeyId, Nothing, toAddress, replCoin, amount * CDec(Math.Pow(10, replCoin.Decimals)), If(T Is Nothing, "fast", Nothing), Nothing, True).ConfigureAwait(False)
