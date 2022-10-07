@@ -3,10 +3,12 @@
 	import { onMount } from 'svelte';
 	import { FormatString } from '../../services/utilities/format';
 	import UserDetailsView from './components/UserDetailsView.svelte';
+	import UserAccountsView from './components/UserAccountsView.svelte';
 	import { BackofficeInterface, Backoffice, UsersResult, UserDetails } from './services';
 
 	let core = new Backoffice();
 	let activeComponent;
+	let user;
 
 	onMount(async () => {});
 </script>
@@ -97,7 +99,13 @@
 								<div class="g-c">
 									<Context
 										items={[
-											{ text: 'Details', onClick: () => core.userDetails(user) },
+											{
+												text: 'Details',
+												onClick: () => {
+													user = user;
+													core.userDetails(user);
+												},
+											},
 											{ text: 'Change Email' },
 											{ text: 'Change Phone' },
 											{ text: 'Reset Questions' },
@@ -132,6 +140,8 @@
 
 		{#if activeComponent == 'Details'}
 			<UserDetailsView bind:UserDetailsStore={$UserDetails} />
+		{:else if activeComponent == 'Accounts'}
+			<UserAccountsView bind:UserDetailsStore={$UserDetails} bind:user />
 		{/if}
 	</Modal>
 {/if}
