@@ -247,7 +247,10 @@ Public Class Customer
                     .AllowNftAssets = Common.ConvertBoolean(R.Item("allowNftAssets")),
                     .AllowNftAssetsEdit = Common.ConvertBoolean(R.Item("allowNftAssetsEdit")),
                     .AllowReportPL = Common.ConvertBoolean(R.Item("allowReportPL")),
-                    .AllowReportTransactions = Common.ConvertBoolean(R.Item("allowReportTransactions"))
+                    .AllowReportTransactions = Common.ConvertBoolean(R.Item("allowReportTransactions")),
+                    .AllowMasterKYC = Common.ConvertBoolean(R.Item("AllowMasterKYC")),
+                    .AllowMasterUsers = Common.ConvertBoolean(R.Item("AllowMasterUsers")),
+                    .AllowMasterTransactions = Common.ConvertBoolean(R.Item("AllowMasterTransactions"))
                 }
             End If
 

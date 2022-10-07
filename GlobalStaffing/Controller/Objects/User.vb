@@ -241,6 +241,10 @@ Public Class User
         Public Property allowReportPL As Boolean
         Public Property allowReportTransactions As Boolean
 
+        Public Property allowMasterKYC As Boolean
+        Public Property allowMasterUsers As Boolean
+        Public Property allowMasterTransactions As Boolean
+
         'invitation data -write only
         Public Property inviteExpireMin As Integer
         Public Property inviteID As Integer
@@ -274,7 +278,9 @@ Public Class User
             allowNftAssetsEdit = Common.ConvertBoolean(R("allowNftAssetsEdit"))
             allowReportPL = Common.ConvertBoolean(R("allowReportPL"))
             allowReportTransactions = Common.ConvertBoolean(R("allowReportTransactions"))
-
+            allowMasterKYC = Common.ConvertBoolean(R.Item("AllowMasterKYC"))
+            AllowMasterUsers = Common.ConvertBoolean(R.Item("AllowMasterUsers"))
+            AllowMasterTransactions = Common.ConvertBoolean(R.Item("AllowMasterTransactions"))
             status = eStatus.Existing
         End Sub
     End Class
@@ -319,14 +325,19 @@ Public Class User
         Public Sub New()
         End Sub
 
-        Public Sub New(R As DataRow)
+        Public Sub New(R As DataRow, PersonalData As Boolean)
             customerList = New List(Of UserViewCustomerAccess)
             Me.id = R("id")
             Me.username = R("username").ToString
             Me.fname = R("fname").ToString
-            Me.emailAddress = R("emailAddress").ToString
-            Me.phoneNumber = R("phoneMobile").ToString
-            Me.phoneMobileCountryCode = R("phoneMobileCountryCode").ToString
+            If PersonalData Then
+                Me.emailAddress = R("emailAddress").ToString
+                Me.phoneNumber = R("phoneMobile").ToString
+            Else
+                Me.emailAddress = Regex.Replace(R("emailAddress").ToString, "(?!^).(?=[^@]+@)", "*")
+                Me.phoneNumber = Left(R("phoneMobile").ToString, 2) & String.Concat(Enumerable.Repeat("*", Len(R("phoneMobile").ToString) - 4)) & Right(R("phoneMobile").ToString, 2)
+            End If
+            Me.phoneMobileCountryCode = R("countryPhoneCode").ToString
             Me.emailAddressVerified = Common.ConvertBoolean(R("emailAddressVerified"))
             Me.phoneMobileVerified = Common.ConvertBoolean(R("phoneMobileVerified"))
             Me.kycBlockLevel = Common.ConvertInteger(R("kycBlockLevel"))

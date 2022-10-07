@@ -871,7 +871,7 @@ Public Class restUsers
         SessionBasket.KYC(kyc.id) = fullKYC
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(New kycView1(fullKYC, False)), Encoding.UTF8, "application/json")
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(New kycView1(fullKYC, True, False)), Encoding.UTF8, "application/json")
         Return res
     End Function
 
@@ -958,6 +958,7 @@ Public Class restUsers
         End If
 
         If Not itself Then
+            Throw New gsException("not allowed")
             If Not Request.GetRequestContext.Principal.IsInRole("AllowUsers") Then
                 errors.Add(New DataItem With {.ID = "critical", .Value = "Not allowed"})
             End If
@@ -1009,7 +1010,7 @@ Public Class restUsers
         Dim changeSomeone As Boolean
 
         If req.userID > 0 AndAlso req.userID <> activeUser.ID Then
-            If Not SessionBasket.CurrentVisitor.ActiveCustomer.IsMasterCustomer OrElse Not Request.GetRequestContext.Principal.IsInRole("master") Then
+            If Not SessionBasket.CurrentVisitor.ActiveCustomer.IsMasterCustomer OrElse Not Request.GetRequestContext.Principal.IsInRole("AllowMasterUsers") Then
                 errors.Add(New DataItem With {.ID = "critical", .Value = "Not allowed"})
             Else
                 changeSomeone = True
@@ -1075,7 +1076,7 @@ Public Class restUsers
         Dim changeSomeone As Boolean
 
         If req.userID > 0 AndAlso req.userID <> activeUser.ID Then
-            If Not SessionBasket.CurrentVisitor.ActiveCustomer.IsMasterCustomer OrElse Not Request.GetRequestContext.Principal.IsInRole("master") Then
+            If Not SessionBasket.CurrentVisitor.ActiveCustomer.IsMasterCustomer OrElse Not Request.GetRequestContext.Principal.IsInRole("AllowMasterUsers") Then
                 errors.Add(New DataItem With {.ID = "critical", .Value = "Not allowed"})
             Else
                 changeSomeone = True
@@ -1227,8 +1228,9 @@ Public Class restUsers
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim DT = DB.ExecuteDT(CN, "spGetUser", params.ToArray)
+        Dim AllowMasterKYC = Request.GetRequestContext.Principal.IsInRole("AllowMasterKYC")
 
-        output.users = DT.Select.Select(Function(x) New User.UserViewBackoffice(x)).ToList
+        output.users = DT.Select.Select(Function(x) New User.UserViewBackoffice(x, AllowMasterKYC)).ToList
 
         Dim res As HttpResponseMessage = Request.CreateResponse(If(output.errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
@@ -1239,14 +1241,16 @@ Public Class restUsers
 
         Dim KYC = SessionBasket.KYC(req.kycID, True)
         Dim sumSubURL As String = If(ConfigurationManager.AppSettings.Item("sumSubEnv") = 0, SumSub.SumSubClient._sumsubTestBaseUrl, SumSub.SumSubClient._sumsubProductionBaseUrl)
-        output.kyc = New kycView1(KYC, True)
+        Dim AllowMasterKYC = Request.GetRequestContext.Principal.IsInRole("AllowMasterKYC")
+
+        output.kyc = New kycView1(KYC, AllowMasterKYC, True)
         output.kyc.sumSubURL = $"{sumSubURL}/checkus/#/applicant/{KYC.ApplicantID}/basicInfo?clientId=chimpion.io"
 
         Dim appToken = ConfigurationManager.AppSettings.Item("sumSubToken")
         Dim appSecret = ConfigurationManager.AppSettings.Item("subSubSecret")
         Dim sumSubClient As SumSub.SumSubClient = New SumSub.SumSubClient(appToken, appSecret, ("0" = ConfigurationManager.AppSettings.Item("sumSubEnv")))
 
-        output.kyc.applicant = New kycApplicant(output.kyc.applicantID, sumSubClient)
+        output.kyc.applicant = New kycApplicant(output.kyc.applicantID, sumSubClient, AllowMasterKYC)
 
         Dim res As HttpResponseMessage = Request.CreateResponse(If(output.errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
@@ -1326,6 +1330,9 @@ Public Class restUsers
                 params.Add(New SqlParameter("@allowNftAssetsEdit", Convert.ToInt16(U.allowNftAssetsEdit)))
                 params.Add(New SqlParameter("@allowReportPL", Convert.ToInt16(U.allowReportPL)))
                 params.Add(New SqlParameter("@allowReportTransactions", Convert.ToInt16(U.allowReportTransactions)))
+                params.Add(New SqlParameter("@allowMasterUsers", Convert.ToInt16(U.allowMasterUsers)))
+                params.Add(New SqlParameter("@allowMasterKYC", Convert.ToInt16(U.allowMasterKYC)))
+                params.Add(New SqlParameter("@allowMasterTransactions", Convert.ToInt16(U.allowMasterTransactions)))
 
                 DT = DB.ExecuteDT(CN, "spSaveUserInvite", params.ToArray)
                 U.inviteID = DT.Rows(0).Item("id") 'refresh if new record
@@ -1357,6 +1364,9 @@ Public Class restUsers
                 params.Add(New SqlParameter("@allowNftAssetsEdit", Convert.ToInt16(U.allowNftAssetsEdit)))
                 params.Add(New SqlParameter("@allowReportPL", Convert.ToInt16(U.allowReportPL)))
                 params.Add(New SqlParameter("@allowReportTransactions", Convert.ToInt16(U.allowReportTransactions)))
+                params.Add(New SqlParameter("@allowMasterUsers", Convert.ToInt16(U.allowMasterUsers)))
+                params.Add(New SqlParameter("@allowMasterKYC", Convert.ToInt16(U.allowMasterKYC)))
+                params.Add(New SqlParameter("@allowMasterTransactions", Convert.ToInt16(U.allowMasterTransactions)))
 
                 params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
                 params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
@@ -1500,7 +1510,7 @@ Public Class restUsers
         Dim changeSomeone As Boolean
 
         If req.userID > 0 AndAlso req.userID <> ActiveUser.ID Then
-            If Not SessionBasket.CurrentVisitor.ActiveCustomer.IsMasterCustomer OrElse Not Request.GetRequestContext.Principal.IsInRole("master") Then
+            If Not SessionBasket.CurrentVisitor.ActiveCustomer.IsMasterCustomer OrElse Not Request.GetRequestContext.Principal.IsInRole("AllowMasterUsers") Then
                 errors.Add(New DataItem With {.ID = "critical", .Value = "Not allowed"})
             Else
                 changeSomeone = True
@@ -1970,7 +1980,7 @@ Public Class restUsers
                 SessionBasket.KYC(KYC.ID) = KYC
             End If
 
-            Dim output As New kycView1(KYC, False) With {.customerName = C.Name}
+            Dim output As New kycView1(KYC, True, False) With {.customerName = C.Name}
 
             Select Case kycMode
                 Case eKYCMode.User

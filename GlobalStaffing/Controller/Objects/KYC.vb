@@ -461,7 +461,7 @@ Public Class kycView1
     Public Sub New()
     End Sub
 
-    Public Sub New(kyc As KYC, loadDocuments As Boolean)
+    Public Sub New(kyc As KYC, PersonalData As Boolean, loadDocuments As Boolean)
         Me.id = kyc.ID
         Me.applicantID = kyc.ApplicantID
         Me.createDate = kyc.CreateDate
@@ -469,8 +469,10 @@ Public Class kycView1
         Me.approveDate = kyc.ApproveDate
         Me.rejectMessage = kyc.RejectMessage
         Me.rejectRequest = kyc.RejectRequest
-        Me.dob = kyc.Dob
-        Me.ssn = kyc.SSN
+        If PersonalData Then
+            Me.dob = kyc.Dob
+            Me.ssn = kyc.SSN
+        End If
         Me.countryCode = kyc.CountryCode
         Me.address1 = kyc.Address1
         Me.address2 = kyc.Address2
@@ -493,7 +495,9 @@ Public Class kycView1
         Me.electronicSignature2 = kyc.ElectronicSignature2
         Me.legalName = kyc.LegalName
         Me.companyType = kyc.CompanyType
-        Me.taxID = kyc.TaxID
+        If PersonalData Then
+            Me.taxID = kyc.TaxID
+        End If
         Me.website = kyc.Website
         Me.businessDate = kyc.BusinessDate
         Me.publicBusiness = kyc.PublicBusiness
@@ -506,7 +510,7 @@ Public Class kycView1
                                                     .Filename = x.Filename,
                                                     .Verified = x.Verified}
 
-                                                If loadDocuments Then
+                                                If loadDocuments AndAlso PersonalData Then
                                                     out.imgData = Convert.ToBase64String(x.GetImage)
                                                 End If
 
@@ -522,8 +526,13 @@ Public Class kycView1
         Me.businessAccountType = kyc.BusinessAccountType
         Me.firstName = kyc.FirstName
         Me.lastName = kyc.LastName
-        Me.emailAddress = kyc.EmailAddress
-        Me.mobile = kyc.Mobile
+        If PersonalData Then
+            Me.emailAddress = kyc.EmailAddress
+            Me.mobile = kyc.Mobile
+        Else
+            Me.emailAddress = Regex.Replace(kyc.EmailAddress, "(?!^).(?=[^@]+@)", "*")
+            Me.mobile = Left(kyc.Mobile, 2) & String.Concat(Enumerable.Repeat("*", Len(kyc.Mobile) - 4)) & Right(kyc.Mobile, 2)
+        End If
         Me.mobileCountryCode = kyc.MobileCountryCode
         Me.emailVerified = kyc.EmailVerified
         Me.mobileVerified = kyc.MobileVerified
@@ -618,7 +627,7 @@ Public Class kycApplicant
     Public Sub New()
     End Sub
 
-    Public Sub New(applicantID As String, sumSubClient As SumSub.SumSubClient)
+    Public Sub New(applicantID As String, sumSubClient As SumSub.SumSubClient, PersonalData As Boolean)
         Dim applicant As SumSub.Models.Applicant = Nothing
         Dim docs As SumSub.Models.RequiredIdDocsStatus = Nothing
 
@@ -659,12 +668,13 @@ Public Class kycApplicant
                                                                                             End Function).ToList
         End If
 
-        For Each item In docs.AllDocs
-            For Each id In item.Value.imageIds
-                Dim result = item.Value.imageReviewResults(id)
-                Dim img = sumSubClient.GettingDocumentImages(applicant.InspectionId, id)
+        If PersonalData Then
+            For Each item In docs.AllDocs
+                For Each id In item.Value.imageIds
+                    Dim result = item.Value.imageReviewResults(id)
+                    Dim img = sumSubClient.GettingDocumentImages(applicant.InspectionId, id)
 
-                Me.documents.Add(New ApplicantDoc With {
+                    Me.documents.Add(New ApplicantDoc With {
                                         .id = item.Key,
                                         .mime = img.Mime,
                                         .content = img.Content,
@@ -673,8 +683,9 @@ Public Class kycApplicant
                                         .type = item.Value.idDocType.ToUpper,
                                         .rejectLabels = If(result.RejectLabels IsNot Nothing, result.RejectLabels.Select(Function(x) x).ToList, New List(Of String))
                                   })
+                Next
             Next
-        Next
+        End If
     End Sub
 
     Public Class ApplicantDoc

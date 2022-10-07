@@ -12,6 +12,10 @@ Public Class UserPermission
     Public Property AllowReportPL As Boolean
     Public Property AllowReportTransactions As Boolean
 
+    Public Property AllowMasterUsers As Boolean
+    Public Property AllowMasterKYC As Boolean
+    Public Property AllowMasterTransactions As Boolean
+
     Public Function AllowReports() As Boolean
         Return AllowReportPL OrElse AllowReportTransactions
     End Function

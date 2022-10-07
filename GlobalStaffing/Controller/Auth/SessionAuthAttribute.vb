@@ -59,6 +59,10 @@ Namespace Controller.Auth
 
                     If ActiveCustomer.IsMasterCustomer Then
                         points.Add("master")
+
+                        If ActiveUser.SuperUser OrElse ActiveCustomer.Permission.AllowMasterKYC Then points.Add("AllowMasterKYC")
+                        If ActiveUser.SuperUser OrElse ActiveCustomer.Permission.AllowMasterUsers Then points.Add("AllowMasterUsers")
+                        If ActiveUser.SuperUser OrElse ActiveCustomer.Permission.AllowMasterTransactions Then points.Add("AllowMasterTransactions")
                     End If
                 End If
             End If

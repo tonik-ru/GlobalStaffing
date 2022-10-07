@@ -77,6 +77,10 @@ if not exists(select top 1 1 from sys.columns where name = 'type' AND object_id 
 	alter table announcement add type int null
 GO
 
+if not exists(select top 1 1 from sys.columns where name = 'allowMasterUsers' AND object_id = object_id ('userCustomer'))
+	alter table userCustomer add allowMasterUsers bit null, allowMasterKYC bit null, allowMasterTransactions bit null
+GO
+
 if not exists(select top 1 1 from sys.columns where name = 'masterWyreApiKey' AND object_id = object_id ('theme'))
 begin
 	alter table theme add masterWyreApiKey nvarchar(300) null
@@ -2057,6 +2061,9 @@ select c.*,
 	allowNftAssetsEdit,
 	allowReportPL,
 	allowReportTransactions,
+	allowMasterUsers,
+	allowMasterKYC,
+	allowMasterTransactions,
 	'timeStamp' = isnull(convert(bigInt,c.versionStamp),-1),
 	'exchangeApiKey' = binanceApps.apiKey,
 	'exchangeSecretKeyID' = binanceApps.secretKeyID,
@@ -4098,6 +4105,9 @@ as
 		  ,[allowNftAssetsEdit]
 		  ,[allowReportPL]
 		  ,[allowReportTransactions]
+		  ,allowMasterUsers
+		  ,allowMasterKYC
+		  ,allowMasterTransactions
 		  ,[createDate]
 		  ,[superUser]
 		  ,[twoFactorKeyID]
@@ -4125,6 +4135,7 @@ as
 			,u.emailAddress
 			,u.phoneMobile
 			,u.phoneMobileCountryCode
+			,c.countryPhoneCode 
 			,u.emailAddressVerified
 			,u.phoneMobileVerified
 			,u.kycBlockLevel 
@@ -4153,6 +4164,7 @@ as
 						from userLoginLog 
 						where invalidLogin = 0 and loginDate > dateadd(month,-1,getdate()) 
 						group by userid) as logs on u.id = logs.userID 
+			left join country c on c.countryCode = u.phoneMobileCountryCode 
 		where deleteDate is null 
 			and (isnull(@blocked,0) = 0 or u.blockLevel > 0 or u.kycBlockLevel > 0)
 			and (@searchEmail is null or u.emailAddress like @searchEmail + '%')
@@ -4757,6 +4769,9 @@ ALTER proc [dbo].[spSaveUser]
 	@allowNftAssetsEdit bit = null,
 	@allowReportPL bit = NULL,
 	@allowReportTransactions bit = NULL,
+	@allowMasterUsers bit = null, 
+	@allowMasterKYC bit = null, 
+	@allowMasterTransactions bit = null,
 	@twoFactorKeyID nvarchar(500) = null,
 	@passResetRequired bit = null,
 	@blockLevel tinyint = null,
@@ -4977,6 +4992,9 @@ begin
 			   ,[allowNftAssetsEdit] 
 			   ,[allowReportPL]
 	           ,[allowReportTransactions]
+			   ,allowMasterUsers 
+			   ,allowMasterKYC 
+			   ,allowMasterTransactions
 				)
 		select @id,
 			@customerID, 
@@ -4990,7 +5008,10 @@ begin
 			@allowNftAssets,
 			@allowNftAssetsedit,
 			@allowReportPL,
-			@allowReportTransactions
+			@allowReportTransactions,
+			@allowMasterUsers,
+			@allowMasterKYC,
+			@allowMasterTransactions
 
 		insert into globalStaffingAudit.dbo.eventLog (dt,typeid,createdBy,customerID,userID,details,dangerScore,dangerScoreReason)
 		select getdate(), 4, @operatorUserID, @customerID,@id, '',@dangerScore,@dangerScoreReason
@@ -5036,6 +5057,9 @@ begin
 			allowNftAssetsEdit = @allowNftAssetsEdit,
 			allowReportPL = @allowReportPL,
 			allowReportTransactions = @allowReportTransactions,
+			allowMasterUsers = @allowMasterUsers,
+			allowMasterKYC = @allowMasterKYC,
+			allowMasterTransactions = @allowMasterTransactions,
 			updateBy = @operatorUserID,
 			updateDate = getdate()
 		where userid = @id and customerID = @customerID 
