@@ -165,12 +165,12 @@
 												<div class="col-md-2">
 													<Input
 														required
+														format="currency"
 														label={_.GetLabel('Amount') + '*'}
 														className="w100"
-														format="currency"
 														componentClass="btl0 bbl0 bbr0 p-r focus-z3"
 														bind:value={item['price']}
-														onInput={() => coreInvoices.calcTotalAll()} />
+														on:maskUpdated={() => coreInvoices.calcTotalAll()} />
 												</div>
 											</div>
 											<div class="d-flex flex-row">

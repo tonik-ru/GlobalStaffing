@@ -350,7 +350,6 @@
 				ref.addEventListener('IMASK_UPDATED_UPDATEREF', (event) => {
 					formatFix();
 					bindUnmasked();
-					dispatch('maskUpdated');
 				});
 			}
 			prevFormat = format;
@@ -544,6 +543,7 @@
 		fixTmr = setTimeout(() => {
 			if (!ref) return;
 			value = ref.value;
+			dispatch('maskUpdated');
 		}, 300);
 	}
 
