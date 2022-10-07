@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Tabs } from '../../services/elements';
+	import { Tabs, Boundary } from '../../services/elements';
 	import { menus, accountInformation } from '../../services/utilities/stores';
 	import { permissions } from '../../services/utilities/permissions';
 	import { Settings } from '../../components/Settings/services';
@@ -7,6 +7,7 @@
 	import ActivityLoader from '../../components/loaders/ActivityLoader.svelte';
 	import { onMount } from 'svelte';
 	import { RecurringModals } from '../../components/modals/recurringModals';
+	import Header from '../../components/Header/Header.svelte';
 	import { device, isProduction } from '../../services/utilities/general';
 
 	export let context;
@@ -41,6 +42,7 @@
 			<div class={$device.desktop ? 'col-3 col-xl-2' : 'col-12'} style="background:#00153d;">
 				<Tabs
 					side
+					wideLayout
 					preselect={$device.desktop}
 					mobileKind="pages"
 					tabs={[
@@ -56,6 +58,9 @@
 			</div>
 			{#if $device.desktop}
 				<div class="col-9 col-xl-10">
+					<!-- <Boundary silent onError={console.error}>
+						<Header alternative />
+					</Boundary> -->
 					<slot options={{ noScroll: true }} />
 				</div>
 			{/if}

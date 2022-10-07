@@ -15,8 +15,11 @@
 	import { goto, afterUrlChange, params, activeRoute } from '@roxi/routify';
 	import Announcements from './Announcements.svelte';
 
+	export let wide = false;
+
 	let data = new Data();
 	let hamburgerActive = false;
+	let ref, refHeader;
 
 	let openWizard = false;
 	let startingType = 0;
@@ -101,7 +104,14 @@
 		}
 	}
 
-	// passFunction TEMPORARY
+	// const handleWResize = () => {
+	// 	if (alternative) {
+	// 		if (ref && refHeader) {
+	// 			let refW = ref.clientWidth;
+	// 			refHeader.style.maxWidth = `${refW}px`;
+	// 		}
+	// 	}
+	// };
 
 	$afterUrlChange(() => {
 		if (openWizard && $params.w != 'pay' && $params.w != 'transfer') {
@@ -123,7 +133,7 @@
 	onDestroy(() => {});
 </script>
 
-<div id="bbHeader" class="container-fluid p0 w100 {isDashboard && $device.mobile ? 'bbH_dash' : ''}">
+<div id="bbHeader" class="container-fluid p0 w100 {isDashboard && $device.mobile ? 'bbH_dash' : ''}" bind:this={ref}>
 	{#if $permissions.isLoggedIn}
 		<Notifications />
 	{/if}
@@ -133,18 +143,27 @@
 			<div class="hdrPh w100 p-r z1" />
 		{/if}
 		{#if $device.desktop}
-			<header class="w100 {$mobilesearch.search ? '' : 'd-flex'} ai-c bg-blur {scrollY < 90 || !$device.desktop ? 'p-r' : 'p-f sticky'} {hamburgerActive ? 'hamActive' : ''}">
+			<header
+				class="w100 {$mobilesearch.search ? '' : 'd-flex'} ai-c bg-blur {scrollY < 90 || !$device.desktop ? 'p-r' : 'p-f sticky'} {hamburgerActive ? 'hamActive' : ''}"
+				bind:this={refHeader}>
 				{#if $mobilesearch.search}
 					<Search autoFocus element={$mobilesearch.searchParent} child={$mobilesearch.searchChild} className="mx-3" />
 				{:else}
 					<Device type="desktop">
 						<div class="flex-1 ai-c jc-s d-flex">
-							<img class="bbLogo c-p" on:click={() => $goto('/')} src="{src}/assets/contenttheme/{$themeID}/logo-icon.svg" alt="logo" style="margin-left:15px;" />
+							<img
+								class="bbLogo c-p"
+								class:flex-shrink-0={wide}
+								class:me-4={wide}
+								on:click={() => $goto('/')}
+								src="{src}/assets/contenttheme/{$themeID}/logo-icon.svg"
+								alt="logo"
+								style="margin-left:15px;" />
 						</div>
 					</Device>
-					<div class="container">
+					<div class={!wide ? 'container' : 'container-fluid'}>
 						<div class="d-flex jc-s gap-2 p-r">
-							<Hamburger className="flex-shrink-0 align-self-center" bind:hamburgerActive bind:passFunction />
+							<Hamburger className="flex-shrink-0 align-self-center {wide ? 'ms-2' : ''}" bind:hamburgerActive bind:passFunction />
 							<Device type="desktop">
 								<div class="bbMenu d-flex gap-4 p-r ai-c">
 									<!-- MENUS-->

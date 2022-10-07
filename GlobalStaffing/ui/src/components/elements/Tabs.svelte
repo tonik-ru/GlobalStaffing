@@ -54,6 +54,7 @@
 		sub: boolean = false,
 		side: boolean = false,
 		full: boolean = true,
+		wideLayout: boolean = false,
 		preselect: boolean = true,
 		mobileKind: string = 'normal', // accordion, nav, normal, pages
 		activeComponent: any = null,
@@ -68,7 +69,6 @@
 	let ref;
 	let _activeInternal = '';
 	let mobilePageModal = false;
-	let routeLayoutWide = $activeRoute.leaf?.node?.meta?.wide ? true : false;
 
 	const handleRoute = async () => {
 		let fragments: any = $activeRoute.url.split('?')[0].split('/');
@@ -259,7 +259,7 @@
 
 <!-- For Desktop Only -->
 <Device type="desktop">
-	<div bind:this={ref} class="bbTabs d-flex flex-row w100 ns {className}" class:side class:sub class:full class:routeLayoutWide>
+	<div bind:this={ref} class="bbTabs d-flex flex-row w100 ns {className}" class:side class:sub class:full class:wideLayout class:p-3={wideLayout}>
 		{#if tabs.length}
 			{#each tabs as tab}
 				{#if tab}
@@ -464,10 +464,7 @@
 		padding-right: 25px;
 		display: table !important;
 	}
-	.bbTabs.side.routeLayoutWide {
-		padding-right: 0;
-	}
-	.bbTabs.side.routeLayoutWide > span:not(.bbTab_gn) {
+	.bbTabs.side.wideLayout > span:not(.bbTab_gn) {
 		display: block;
 		position: relative;
 		width: 100%;
@@ -476,12 +473,12 @@
 		clear: both;
 		border: none;
 		font-size: 14px;
-		border-radius: 0;
+		border-radius: 5px;
 		background: var(--bg-white);
-		margin-bottom: 0;
+		margin-bottom: 5px;
 	}
 
-	.bbTabs.side:not(.routeLayoutWide) > span:not(.bbTab_gn) {
+	.bbTabs.side:not(.wideLayout) > span:not(.bbTab_gn) {
 		display: block;
 		position: relative;
 		width: 100%;
@@ -495,7 +492,7 @@
 		margin-bottom: 10px;
 		box-shadow: var(--shadow-ticket);
 	}
-	.bbTabs.side:not(.routeLayoutWide) > span:not(.bbTab_gn).active:after {
+	.bbTabs.side:not(.wideLayout) > span:not(.bbTab_gn).active:after {
 		left: 100%;
 		top: 50%;
 		border: solid transparent;
@@ -508,7 +505,7 @@
 		border-width: 8px;
 		margin-top: -8px;
 	}
-	.bbTabs.side:not(.routeLayoutWide) > span:not(.bbTab_gn).active:after {
+	.bbTabs.side:not(.wideLayout) > span:not(.bbTab_gn).active:after {
 		left: 100%;
 		top: 50%;
 		border: solid transparent;

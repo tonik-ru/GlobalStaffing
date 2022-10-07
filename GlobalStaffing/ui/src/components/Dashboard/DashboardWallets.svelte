@@ -179,6 +179,7 @@
 {/if}
 
 <Boundary onError={console.error}>
+	TEST 1
 	{#if isMounted}
 		<!-- WALLETS TOP BAR WITH BALANCE AND FILTERS-->
 		<div class="dash_hdr_w d-flex {$device.mobile ? 'flex-column gap-0 jc-c' : 'flex-row mb-3 gap-3'} ai-c w100" class:dashSettings={$AccountsInterface.ui.dashSettings}>

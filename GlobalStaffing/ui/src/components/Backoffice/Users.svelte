@@ -15,27 +15,27 @@
 
 	<div id="bo_getUsers" class="p-4">
 		<div class="row g-3 mb-4">
-			<div class="col-12 col-md-3">
+			<div class="col-12 col-lg-3 col-xl-2">
 				<Input label="Name" bind:value={$BackofficeInterface.name} on:enterKey={() => core.getUsers()} />
 			</div>
-			<div class="col-12 col-md-3">
+			<div class="col-12 col-lg-3 col-xl-2">
 				<Input label="Phone" bind:value={$BackofficeInterface.phone} on:enterKey={() => core.getUsers()} />
 			</div>
-			<div class="col-12 col-md-3">
+			<div class="col-12 col-lg-3 col-xl-2">
 				<Input type="email" label="Email" bind:value={$BackofficeInterface.email} on:enterKey={() => core.getUsers()} />
 			</div>
-			<div class="col-12 col-md-3">
+			<div class="col-12 col-lg-3 col-xl-2">
 				<Daterange label="Registered Date Range" bind:startDate={$BackofficeInterface.registerFrom} bind:endDate={$BackofficeInterface.registerTo} />
 			</div>
-			<div class="col-12 col-md-3">
-				<div class="d-flex flex-row gap-4">
+			<div class="col-12 col-lg-4 col-xl-3">
+				<div class="d-flex flex-row gap-5">
 					<div class="">
 						<Label text="Disabled User" />
-						<ToggleSwitch bind:checked={$BackofficeInterface.blocked} />
+						<ToggleSwitch className="mt-xl-3" bind:checked={$BackofficeInterface.blocked} />
 					</div>
 					<div class="">
 						<Label text="Active User" />
-						<ToggleSwitch bind:checked={$BackofficeInterface.active} />
+						<ToggleSwitch className="mt-xl-3" bind:checked={$BackofficeInterface.active} />
 					</div>
 				</div>
 			</div>
