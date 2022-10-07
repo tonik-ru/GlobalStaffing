@@ -394,6 +394,7 @@
     <Content Include="src\components\elements\GridView\GridView.svelte" />
     <Content Include="src\components\elements\HoverMenu.svelte" />
     <Content Include="src\components\elements\ImageGallery.svelte" />
+    <Content Include="src\components\elements\ImageZoom.svelte" />
     <Content Include="src\components\elements\InView.svelte" />
     <Content Include="src\components\elements\Pie.svelte" />
     <Content Include="src\components\elements\PieMinimal.svelte" />

@@ -33,6 +33,7 @@ class userDetails {
 	open: boolean = false;
 	data: any = undefined;
 	documents: any = [];
+	masterAccounts: {};
 }
 
 export const BackofficeInterface = writable(new getUsers());
@@ -64,12 +65,23 @@ export class Backoffice {
 			_userDetails.open = true;
 			_userDetails.data = res;
 
+			// GATHER ALL USER DOCUMENTS AND IMAGES
 			if (Array.isArray(res.kyc.documents) && res.kyc.documents.length) {
 				let docs = [];
 				for (let document of res.kyc.documents) {
 					docs.push({ filename: document.Value2, ID: document.ID });
 				}
 				_userDetails.documents = docs;
+			}
+
+			// GATHER ALL ACCOUNTS WHERE USER IS MASTER
+			debugger;
+			if (res.kyc.customerLookup) {
+				let masterAccounts = Object.assign(
+					{},
+					res.kyc.customerLookup.map((x) => ({ [x.id]: x }))
+				);
+				console.log(masterAccounts);
 			}
 
 			storeUpdate(UserDetails, _userDetails);

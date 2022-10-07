@@ -19,7 +19,7 @@
 			if (swr) {
 				swrInterval = setInterval(() => {
 					swr.update();
-				}, 5 * 60 * 1000); // 5 minutes
+				}, 1 * 60 * 1000); // 1 minute
 			}
 		},
 		onRegisterError(error) {
@@ -45,8 +45,8 @@
 	}
 </script>
 
-{#key $needRefresh || $offlineReady }
-	{#if ($needRefresh || $offlineReady) && (window.location.pathname != '/login')}
+{#key $needRefresh || $offlineReady}
+	{#if ($needRefresh || $offlineReady) && window.location.pathname != '/login'}
 		<div class="pwa-toast" role="alert">
 			<div class="message fs100 d-flex flex-row gap-3 ai-c lh-1">
 				<span class="">A new version is available</span>

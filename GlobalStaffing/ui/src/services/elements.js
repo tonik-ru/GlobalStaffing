@@ -29,6 +29,7 @@ import StepsBar from '../components/elements/StepsBar.svelte';
 import Phone from './../components/elements/Phone.svelte';
 import Wallets from './../components/elements/Wallets.svelte';
 import Image from './../components/elements/Image.svelte';
+import ImageZoom from './../components/elements/ImageZoom.svelte';
 import Progress from './../components/elements/Progress.svelte';
 import Daterange from './../components/elements/Daterange.svelte';
 import BottomSheet from './../components/elements/BottomSheet.svelte';
@@ -100,6 +101,7 @@ export {
 	Phone,
 	Wallets,
 	Image,
+	ImageZoom,
 	Progress,
 	Daterange,
 	BottomSheet,
