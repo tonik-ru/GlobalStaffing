@@ -8,7 +8,7 @@
 
 	let core = new Backoffice();
 	let activeComponent;
-	let user;
+	let selectedUser;
 
 	onMount(async () => {});
 </script>
@@ -33,11 +33,11 @@
 			<div class="col-12 col-lg-4 col-xl-3">
 				<div class="d-flex flex-row gap-5">
 					<div class="">
-						<Label text="Disabled User" />
+						<Label text="Blocked" />
 						<ToggleSwitch className="mt-xl-3" bind:checked={$BackofficeInterface.blocked} />
 					</div>
 					<div class="">
-						<Label text="Active User" />
+						<Label text="Active Within Last 30 Days" />
 						<ToggleSwitch className="mt-xl-3" bind:checked={$BackofficeInterface.active} />
 					</div>
 				</div>
@@ -52,7 +52,7 @@
 			<div class="mt-4">
 				{#if $UsersResult.users.length}
 					<DataGrid
-						search
+						search={[]}
 						dynamicHeaders={[{ text: 'Name' }, { text: 'Phone' }, { text: 'Email' }, { text: 'KYC' }, { text: 'Last Activity' }, { text: 'Disabled' }, { text: 'Accounts' }, { text: '' }]}>
 						{#each $UsersResult.users as user}
 							<div class="g-r">
@@ -102,7 +102,7 @@
 											{
 												text: 'Details',
 												onClick: () => {
-													user = user;
+													selectedUser = user;
 													core.userDetails(user);
 												},
 											},
@@ -141,7 +141,7 @@
 		{#if activeComponent == 'Details'}
 			<UserDetailsView bind:UserDetailsStore={$UserDetails} />
 		{:else if activeComponent == 'Accounts'}
-			<UserAccountsView bind:UserDetailsStore={$UserDetails} bind:user />
+			<UserAccountsView bind:UserDetailsStore={$UserDetails} bind:user={selectedUser} />
 		{/if}
 	</Modal>
 {/if}

@@ -6,7 +6,7 @@
 
 	let randomN = Math.floor(Math.random() * 10000);
 	export let id: string = 'dg-' + randomN,
-		search: boolean | Array<number> = false, // [0,1,2] will only allow to search TD indexes from this array
+		search: boolean | Array<number> = false, // [0,1,2] will only allow to search TD indexes from this array // empty [] will hide dropdown
 		className: string = '',
 		componentClass: string = '',
 		thClass: string = '',
@@ -651,7 +651,9 @@
 	{#if search && id}
 		<!-- id is mendatory for search feature -->
 		<div class="dgSearch d-flex flex-row gap-1 p-3" bind:this={refSearch}>
-			<Dropdown className="wfc minW20" forceDefault={[{ text: 'Any', value: -100 }]} bind:selectedValue={searchIsolate} items={THs} on:select={searchTable} />
+			{#if !Array.isArray(search) || (Array.isArray(search) && search.length)}
+				<Dropdown className="wfc minW20" forceDefault={[{ text: 'Any', value: -100 }]} bind:selectedValue={searchIsolate} items={THs} on:select={searchTable} />
+			{/if}
 			<div class="flex-1 p-r z2 d-flex">
 				<span class="p-a z3 top-50 translate-middle-y ms-3" style="height:23px">
 					{#if isSearching}
