@@ -1337,7 +1337,8 @@ Public Class PendingTransactionHandler
                         ElseIf newConfirmStatus <> eTransactionStatus.Cancelled AndAlso (Wfrom.typeID = eAccountType.Exchange OrElse
                                 Not String.IsNullOrEmpty(T.fromWalletBB) OrElse
                                 (Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
-                                (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso Anonymous = eAnonymousType.None)) Then
+                                (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso Anonymous = eAnonymousType.None) OrElse
+                                T.type = eTransactionType.Transfer) Then
                             'OrElse Wfrom.typeID <> eAccountType.IncomeWallet)
                             Dim rCoin = Coins.FindCoin(T.toCoinCode, T.Network)
                             T.toAmount = If(T.toAmountFixed, T.toAmount, Await GlobalStaffing.CoinRates.ConvertAmountAsync(T.fromCoinCode, T.toCoinCode, T.fromAmount).ConfigureAwait(False))
