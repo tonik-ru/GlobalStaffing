@@ -105,11 +105,9 @@ export default defineConfig({
 		}),
 		VitePWA({
 			srcDir: 'src',
-			injectRegister: "auto",
 			filename: 'sw.ts',
 			outDir: 'public',
 			manifestFilename: 'manifest.json',
-			registerType: 'prompt',
 			manifest: false,
 			injectManifest: false,
 			strategies: 'injectManifest',
@@ -121,9 +119,6 @@ export default defineConfig({
 				// globPatterns: ['**/*.{js,css,html}'],
 				globIgnores: ["**\/node_modules\/**\/*"],
 				navigateFallback: null,//production ? null  : "/index.html",
-				cleanupOutdatedCaches: true,
-				cacheId: appVersion,
-				skipWaiting: false, // observer this as warning are given here https://web.dev/service-worker-lifecycle/#skip_the_waiting_phase
 				// runtimeCaching: [
 				// 	{
 				// 		urlPattern: /(.*?)\.(js|css|ts)/, // js /css /ts Static resource cache 

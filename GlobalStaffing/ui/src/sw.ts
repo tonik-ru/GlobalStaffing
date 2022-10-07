@@ -1,10 +1,7 @@
-import { cacheNames } from 'workbox-core'
-import { cleanupOutdatedCaches, precacheAndRoute } from 'workbox-precaching'
+import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching'
 import { NavigationRoute, registerRoute } from 'workbox-routing'
-import { NetworkFirst } from 'workbox-strategies'
 
 declare let self: ServiceWorkerGlobalScope
-const cacheName = cacheNames.runtime
 
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING')
@@ -18,4 +15,4 @@ precacheAndRoute(self.__WB_MANIFEST)
 cleanupOutdatedCaches()
 
 // to allow work offline
-registerRoute(new NavigationRoute(new NetworkFirst({cacheName})));
+registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html')))

@@ -18,7 +18,7 @@
 			console.log(`SW registered: ${swr}`);
 			if (swr) {
 				swrInterval = setInterval(() => {
-					autoUpdateSW();
+					swr.update();
 				}, 5 * 60 * 1000); // 5 minutes
 			}
 		},
