@@ -39,6 +39,7 @@
 	// };
 
 	const discardAnnouncements = async (id) => {
+		if (!list.length) return;
 		let ids = [];
 		if (id === 'all') {
 			ids = list.map((i) => i.id);
