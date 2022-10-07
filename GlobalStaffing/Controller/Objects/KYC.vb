@@ -442,7 +442,7 @@ Public Class kycView1
     Public Property beneficialOwners As New List(Of String)
     Public Property operatingAddress As String
     Public Property whiteListRules As New List(Of DataItem)
-    Public Property documents As List(Of DataItem)
+    Public Property documents As List(Of kycDocView)
 
     Public Property firstName As String
     Public Property lastName As String
@@ -461,7 +461,7 @@ Public Class kycView1
     Public Sub New()
     End Sub
 
-    Public Sub New(kyc As KYC)
+    Public Sub New(kyc As KYC, loadDocuments As Boolean)
         Me.id = kyc.ID
         Me.applicantID = kyc.ApplicantID
         Me.createDate = kyc.CreateDate
@@ -499,7 +499,19 @@ Public Class kycView1
         Me.publicBusiness = kyc.PublicBusiness
         Me.beneficialOwners = kyc.BeneficialOwners
         Me.operatingAddress = kyc.OperatingAddress
-        Me.documents = kyc.Documents.Select(Function(x) New DataItem With {.ID = x.ID, .Value = x.typeID, .Value2 = x.Filename, .Value3 = x.Verified}).ToList
+        Me.documents = kyc.Documents.Select(Function(x)
+                                                Dim out = New kycDocView With {
+                                                    .ID = x.ID,
+                                                    .typeID = x.typeID,
+                                                    .Filename = x.Filename,
+                                                    .Verified = x.Verified}
+
+                                                If loadDocuments Then
+                                                    out.imgData = Convert.ToBase64String(x.GetImage)
+                                                End If
+
+                                                Return out
+                                            End Function).ToList
         Me.userID = kyc.UserID
         If kyc.CustomerID > 0 Then
             Me.customerID = kyc.CustomerID
@@ -584,6 +596,14 @@ Public Class kycView1
 
         Return out
     End Function
+End Class
+
+Public Class kycDocView
+    Public Property ID As Integer
+    Public Property typeID As KYCdoc.eType
+    Public Property Filename As String
+    Public imgData As String
+    Public Property Verified As Boolean
 End Class
 
 Public Class kycApplicant

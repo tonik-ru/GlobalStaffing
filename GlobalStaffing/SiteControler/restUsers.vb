@@ -871,7 +871,7 @@ Public Class restUsers
         SessionBasket.KYC(kyc.id) = fullKYC
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(New kycView1(fullKYC)), Encoding.UTF8, "application/json")
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(New kycView1(fullKYC, False)), Encoding.UTF8, "application/json")
         Return res
     End Function
 
@@ -1239,7 +1239,7 @@ Public Class restUsers
 
         Dim KYC = SessionBasket.KYC(req.kycID, True)
         Dim sumSubURL As String = If(ConfigurationManager.AppSettings.Item("sumSubEnv") = 0, SumSub.SumSubClient._sumsubTestBaseUrl, SumSub.SumSubClient._sumsubProductionBaseUrl)
-        output.kyc = New kycView1(KYC)
+        output.kyc = New kycView1(KYC, True)
         output.kyc.sumSubURL = $"{sumSubURL}/checkus/#/applicant/{KYC.ApplicantID}/basicInfo?clientId=chimpion.io"
 
         Dim appToken = ConfigurationManager.AppSettings.Item("sumSubToken")
@@ -1970,7 +1970,7 @@ Public Class restUsers
                 SessionBasket.KYC(KYC.ID) = KYC
             End If
 
-            Dim output As New kycView1(KYC) With {.customerName = C.Name}
+            Dim output As New kycView1(KYC, False) With {.customerName = C.Name}
 
             Select Case kycMode
                 Case eKYCMode.User
