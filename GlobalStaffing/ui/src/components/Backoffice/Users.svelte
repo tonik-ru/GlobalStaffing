@@ -1,7 +1,8 @@
-<script>
+<script lang="ts">
 	import { Dropdown, Input, Button, Daterange, ToggleSwitch, Label, DataGrid, SvgIcon, Context, Modal, Tabs } from '../../services/elements';
 	import { onMount } from 'svelte';
 	import { FormatString } from '../../services/utilities/format';
+	import UserDetailsView from './components/UserDetailsView.svelte';
 	import { BackofficeInterface, Backoffice, UsersResult, UserDetails } from './services';
 
 	let core = new Backoffice();
@@ -50,45 +51,48 @@
 				{#if $UsersResult.users.length}
 					<DataGrid
 						search
-						dynamicHeaders={[{ text: 'Name' }, { text: 'Phone' }, { text: 'Email' }, { text: 'KYC' }, { text: 'Last Activity' }, { text: 'Disabled' }, { text: 'Accounts' }, {}]}>
+						dynamicHeaders={[{ text: 'Name' }, { text: 'Phone' }, { text: 'Email' }, { text: 'KYC' }, { text: 'Last Activity' }, { text: 'Disabled' }, { text: 'Accounts' }, { text: '' }]}>
 						{#each $UsersResult.users as user}
 							<div class="g-r">
 								<div class="g-c">
 									<span class="db">
-										{user.fname}
-										{user.lname ? user.lname : ''}
+										{user['fname']}
+										{user['lname'] ? user['lname'] : ''}
 									</span>
-									<span class="db fs80">{user.username}</span>
+									<span class="db fs80">{user['username']}</span>
 								</div>
 								<div class="g-c">
-									{user.phoneMobileCountryCode}{user.phoneNumber}
-								</div>
-								<div class="g-c">
-									<SvgIcon icon={user.emailAddressVerified ? 'check-circle-green' : 'warning-red'} size={14} data-tip="Email {!user.emailAddressVerified ? 'not' : ''} verified" />
-									{user.emailAddress}
+									{user['phoneMobileCountryCode']}{user['phoneNumber']}
 								</div>
 								<div class="g-c">
 									<SvgIcon
-										icon={user.kycApprove && !user.kycApprove.startsWith('000') ? 'check-circle-green' : 'warning-red'}
+										icon={user['emailAddressVerified'] ? 'check-circle-green' : 'warning-red'}
 										size={14}
-										data-tip="KYC {!user.kycApprove || user.kycApprove.startsWith('000') ? 'not' : ''} verified" />
-									{#if user.kycApprove && !user.kycApprove.startsWith('000')}
-										{FormatString.Date(user.kycApprove)}
+										data-tip="Email {!user['emailAddressVerified'] ? 'not' : ''} verified" />
+									{user['emailAddress']}
+								</div>
+								<div class="g-c">
+									<SvgIcon
+										icon={user['kycApprove'] && !user['kycApprove'].startsWith('000') ? 'check-circle-green' : 'warning-red'}
+										size={14}
+										data-tip="KYC {!user['kycApprove'] || user['kycApprove'].startsWith('000') ? 'not' : ''} verified" />
+									{#if user['kycApprove'] && !user['kycApprove'].startsWith('000')}
+										{FormatString.Date(user['kycApprove'])}
 									{/if}
 								</div>
 								<div class="g-c text-center">
-									{FormatString.Date(user.lastLogin)}
+									{FormatString.Date(user['lastLogin'])}
 								</div>
 								<div class="g-c text-center">
-									{#if user.blockLevel === 0}
+									{#if user['blockLevel'] === 0}
 										No
 									{:else}
 										<SvgIcon icon="flag" size={14} data-tip="Blocked" className="text-danger" />
-										<span class="fs85">{FormatString.Date(user.blockDate)}</span>
+										<span class="fs85">{FormatString.Date(user['blockDate'])}</span>
 									{/if}
 								</div>
 								<div class="g-c text-center">
-									{user.customerList.length}
+									{user['customerList'].length}
 								</div>
 								<div class="g-c">
 									<Context
@@ -117,7 +121,7 @@
 </div>
 
 {#if $UserDetails.open}
-	<Modal bind:open={$UserDetails.open} width={1200}>
+	<Modal bind:open={$UserDetails.open} width={1200} singleAction hidePrimaryButton kind="crystal">
 		<Tabs
 			tabs={[
 				{ name: 'Details', title: 'Details' },
@@ -127,7 +131,7 @@
 			bind:activeComponent />
 
 		{#if activeComponent == 'Details'}
-			Details
+			<UserDetailsView bind:UserDetailsStore={$UserDetails} />
 		{/if}
 	</Modal>
 {/if}

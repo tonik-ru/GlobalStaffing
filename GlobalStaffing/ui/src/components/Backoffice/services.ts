@@ -32,6 +32,7 @@ class getUsersResult {
 class userDetails {
 	open: boolean = false;
 	data: any = undefined;
+	documents: any = [];
 }
 
 export const BackofficeInterface = writable(new getUsers());
@@ -62,6 +63,14 @@ export class Backoffice {
 			let _userDetails = new userDetails();
 			_userDetails.open = true;
 			_userDetails.data = res;
+
+			if (Array.isArray(res.kyc.documents) && res.kyc.documents.length) {
+				let docs = [];
+				for (let document of res.kyc.documents) {
+					docs.push({ filename: document.Value2, ID: document.ID });
+				}
+				_userDetails.documents = docs;
+			}
 
 			storeUpdate(UserDetails, _userDetails);
 

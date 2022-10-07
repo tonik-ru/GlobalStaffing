@@ -65,7 +65,6 @@ export default class Format {
 			setNew = false;
 		}
 		ref.dataset.imask = true;
-		debugger;
 		let maskOptions = imaskCurrencyFormat(ref, format);
 
 		let mask;
@@ -99,7 +98,6 @@ export default class Format {
 
 		if (!ref.dataset.lmu) {
 			ref.addEventListener('IMASKUpdate', (event) => {
-				debugger;
 				console.log('imask update');
 				// let amount = event.detail.amount ? number(event.detail.amount) : undefined;
 				// if (mask) {
@@ -128,7 +126,6 @@ export default class Format {
 		ref.dataset.lmu = true;
 
 		mask.on('complete', function () {
-			debugger;
 			console.log('imask complete');
 			if (ref) {
 				ref.setAttribute('value-nomask', mask.unmaskedValue);
@@ -144,7 +141,6 @@ export default class Format {
 }
 
 const imaskCurrencyFormat = (ref, format?: string | number) => {
-	debugger;
 	const accLocale = get(accountLocale);
 	let forcedCurrency = '';
 	let isStable = true;
