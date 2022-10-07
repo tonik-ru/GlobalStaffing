@@ -570,7 +570,7 @@ Public Class kycView1
         out.PublicBusiness = Me.publicBusiness
         out.BeneficialOwners = Me.beneficialOwners
         out.OperatingAddress = Me.operatingAddress
-        out.Documents = Me.documents.Select(Function(x) New KYCdoc With {.ID = Common.ConvertInteger(x.ID), .typeID = Common.ConvertInteger(x.Value), .Filename = x.Value2, .Verified = Common.ConvertBoolean(x.Value3)}).ToList
+        out.Documents = Me.documents.Select(Function(x) New KYCdoc With {.ID = Common.ConvertInteger(x.ID), .typeID = Common.ConvertInteger(x.typeID), .Filename = x.Filename, .Verified = Common.ConvertBoolean(x.Verified)}).ToList
 
         out.UserID = Me.userID
         out.CustomerID = Me.customerID
