@@ -15,7 +15,7 @@ import { ViteWebfontDownload } from 'vite-plugin-webfont-dl';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
 import { VitePWA } from 'vite-plugin-pwa';
 
-dns.setDefaultResultOrder('verbatim'); // changes dev 127.0.0.1 to localhost -- dev recaptcha doesn't work with 127.0.0.1
+dns.setDefaultResultOrder('ipv4first'); // changes dev 127.0.0.1 to localhost -- dev recaptcha doesn't work with 127.0.0.1
 
 const appVersion = process.env.npm_package_version;
 let production = process.env.NODE_ENV === 'production';
