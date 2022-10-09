@@ -5,16 +5,10 @@
 		<meta name="viewport" content="width=device-width,initial-scale=1" />
 		<link rel="stylesheet" href="/build/bba-bundle.css" />
 		<script>
-			// NEW
 			// TEMPORARY UNTIL ALL USERS ARE UNREGISTERED FROM OLD SERVICE WORKERS
 			// if ('serviceWorker' in navigator) {
-			// 	window.getCookie = function (name) {
-			// 		var match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
-			// 		if (match) return match[2];
-			// 	};
-			// 	let appV = getCookie('appV');
 			// 	caches.keys().then((cacheNames) => {
-			// 		if (cacheNames.length > 1 || !appV || appV !== '1.087') {
+			// 		if (cacheNames.length > 1) {
 			// 			cacheNames.forEach((cacheName) => {
 			// 				caches.delete(cacheName);
 			// 			});
@@ -24,5 +18,5 @@
 		</script>
 	</head>
 	<body></body>
-	<script defer type="module" src="/build/main.js"></script>
+	<script defer type="module" src="/build/main.js?"></script>
 </html>

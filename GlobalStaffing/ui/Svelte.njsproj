@@ -382,6 +382,8 @@
     <Content Include="src\components\AddressBook\EditCustomer.svelte" />
     <Content Include="src\components\AddressBook\RecipientsTab.svelte" />
     <Content Include="src\components\Announcements\Announcements.svelte" />
+    <Content Include="src\components\Backoffice\components\UserAccountsView.svelte" />
+    <Content Include="src\components\Backoffice\components\UserDetailsView.svelte" />
     <Content Include="src\components\Backoffice\Users.svelte" />
     <Content Include="src\components\Dashboard\DashboardWallets.svelte" />
     <Content Include="src\components\Dashboard\MiningMachines.svelte" />
@@ -681,6 +683,7 @@
     <Folder Include="src\components\AddressBook\" />
     <Folder Include="src\components\Announcements\" />
     <Folder Include="src\components\Backoffice\" />
+    <Folder Include="src\components\Backoffice\components\" />
     <Folder Include="src\components\Dashboard" />
     <Folder Include="src\components\elements" />
     <Folder Include="src\components\elements\GridView\" />
