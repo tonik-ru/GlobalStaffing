@@ -175,7 +175,7 @@
 			</div>
 		{/if}
 	</div>
-	<ImageGallery
+	<!-- <ImageGallery
 		images={UserDetailsStore.documents}
 		pathPrefix="/asset/"
 		itemsConstructor="image:filename"
@@ -184,7 +184,7 @@
 		buttonText=""
 		buttonIcon="image-full"
 		buttonIconSize={24}
-		buttonClass="btn-circle" />
+		buttonClass="btn-circle" /> -->
 {/if}
 
 <style>

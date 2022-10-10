@@ -33,7 +33,7 @@ class userDetails {
 	open: boolean = false;
 	data: any = undefined;
 	documents: any = [];
-	masterAccounts: {};
+	masterAccounts: undefined;
 }
 
 export const BackofficeInterface = writable(new getUsers());
@@ -75,13 +75,12 @@ export class Backoffice {
 			}
 
 			// GATHER ALL ACCOUNTS WHERE USER IS MASTER
-			debugger;
-			if (res.kyc.customerLookup) {
-				let masterAccounts = Object.assign(
-					{},
-					res.kyc.customerLookup.map((x) => ({ [x.id]: x }))
-				);
-				console.log(masterAccounts);
+			let masterAccounts = undefined;
+			if (Array.isArray(res.kyc.customerLookup) && res.kyc.customerLookup.length) {
+				masterAccounts = Object.assign({}, ...res.kyc.customerLookup.map((x) => ({ [x.id]: x })));
+			}
+			if (masterAccounts) {
+				_userDetails.masterAccounts = masterAccounts;
 			}
 
 			storeUpdate(UserDetails, _userDetails);

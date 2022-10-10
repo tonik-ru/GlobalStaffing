@@ -7,7 +7,7 @@
 		"types": ["vite-plugin-pwa/client", "node", "svelte"],
 		"lib": ["ESNext", "DOM", "WebWorker"],
 		"resolveJsonModule": true,
-      	"allowSyntheticDefaultImports": true,
+		"allowSyntheticDefaultImports": true
 	},
 
 	// "compilerOptions": {

@@ -38,8 +38,8 @@
 
 {#if isMounted}
 	<div class="container-fluid p-0 flex-1 d-flex flex-column">
-		<div class="row g-0 flex-1">
-			<div class={$device.desktop ? 'col-3 col-xl-2' : 'col-12'} style="background:#00153d;">
+		<div class="d-flex flex-row flex-1">
+			<div class={$device.desktop ? '' : 'w100'} style={$device.desktop ? 'width:250px;background:#09162e;' : ''}>
 				<Tabs
 					side
 					wideLayout
@@ -57,7 +57,7 @@
 				</Tabs>
 			</div>
 			{#if $device.desktop}
-				<div class="col-9 col-xl-10">
+				<div class="flex-1">
 					<!-- <Boundary silent onError={console.error}>
 						<Header alternative />
 					</Boundary> -->
