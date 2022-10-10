@@ -137,7 +137,6 @@
 				{ name: 'Activity', title: 'Activity Log' },
 			]}
 			bind:activeComponent />
-
 		{#if activeComponent == 'Details'}
 			<UserDetailsView bind:UserDetailsStore={$UserDetails} />
 		{:else if activeComponent == 'Accounts'}

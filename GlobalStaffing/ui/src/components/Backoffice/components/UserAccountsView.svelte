@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Dropdown, Input, Button, Daterange, ToggleSwitch, Label, DataGrid, SvgIcon, Context, Modal, Tabs, ImageGallery } from '../../../services/elements';
-	import { onMount } from 'svelte';
+	import { Dropdown, Input, Button, Daterange, ToggleSwitch, Label, DataGrid, SvgIcon, Context, Modal, Tabs, EachBlock } from '../../../services/elements';
+	import { onMount, tick } from 'svelte';
 	import Format, { FormatString } from '../../../services/utilities/format';
 
 	export let UserDetailsStore;
@@ -8,12 +8,11 @@
 
 	let isMounted = false;
 	let kyc = undefined;
-
 	onMount(async () => {
-		isMounted = true;
 		kyc = UserDetailsStore.data?.kyc;
 		console.log(UserDetailsStore);
 		console.log(user);
+		isMounted = true;
 	});
 </script>
 
@@ -32,7 +31,7 @@
 				{ text: 'Lifetime Activity' },
 				{ text: '', class: 'w1' },
 			]}>
-			{#each user.customerList as account}
+			<!-- {#each user.customerList as account}
 				<div class="g-r">
 					<div class="g-c">
 						{account.id}
@@ -74,9 +73,55 @@
 						<Context items={[{ text: 'Details' }, { text: 'Change Tier' }]} />
 					</div>
 				</div>
-			{/each}
+			{/each} -->
+
+			<EachBlock scrollObservingElement="OBoxWrapper" items={user.customerList} let:item>
+				<div class="g-r">
+					<div class="g-c">
+						{item.id}
+					</div>
+					<div class="g-c">
+						{#if item.isMaster}
+							<SvgIcon icon="check-circle-green" size={16} />
+						{/if}
+					</div>
+					<div class="g-c">
+						{item.name}
+					</div>
+					<div class="g-c">
+						{FormatString.Date(item.createDate)}
+					</div>
+					<div class="g-c">
+						{item.tierID}
+					</div>
+					{#if item.isMaster}
+						{#if UserDetailsStore.masterAccounts}
+							{#if UserDetailsStore.masterAccounts[item.id]}
+								<div class="g-c">
+									{FormatString.Currency(UserDetailsStore.masterAccounts[item.id].balance)}
+								</div>
+								<div class="g-c">
+									{UserDetailsStore.masterAccounts[item.id].total30}
+								</div>
+								<div class="g-c">
+									{UserDetailsStore.masterAccounts[item.id].total}
+								</div>
+							{/if}
+						{/if}
+					{:else}
+						<div class="g-c" />
+						<div class="g-c" />
+						<div class="g-c" />
+					{/if}
+					<div class="g-c ac-e">
+						<Context items={[{ text: 'Details' }, { text: 'Change Tier' }]} />
+					</div>
+				</div>
+			</EachBlock>
 		</DataGrid>
 	</div>
+{:else}
+	LOADING
 {/if}
 
 <style>

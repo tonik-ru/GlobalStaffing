@@ -84,10 +84,6 @@ export class Backoffice {
 			}
 
 			storeUpdate(UserDetails, _userDetails);
-
-			// updateStore.store = UserDetails;
-			// updateStore.value = _userDetails;
-			// updateStore.update();
 		}
 	};
 }

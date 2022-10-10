@@ -9,9 +9,9 @@
 	let kyc = undefined;
 
 	onMount(async () => {
-		isMounted = true;
 		kyc = UserDetailsStore.data?.kyc;
 		console.log(UserDetailsStore);
+		isMounted = true;
 	});
 </script>
 

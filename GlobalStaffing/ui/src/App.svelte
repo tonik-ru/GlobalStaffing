@@ -11,7 +11,6 @@
 	import { isProduction, src, device, runInViewObserver } from './services/utilities/general';
 	import Theme from './services/misc/themes';
 	import Storage from './services/utilities/storage';
-	import { accountInformation } from './services/utilities/stores';
 	import { handleInit } from './main-shared';
 	import { bbaRegisterSW } from './registerSW.js';
 	import BSHandler from './components/modals/BSHandler.svelte';
