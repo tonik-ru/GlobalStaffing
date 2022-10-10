@@ -72,7 +72,7 @@ Namespace Biz.Services
         End Function
 
         Public Sub RemoveMessage(msg As TelegramMessage)
-            cache.Remove(BuildMsgKey(msg))
+            'cache.Remove(BuildMsgKey(msg))
         End Sub
 
         Private Function BuildMsgKey(msg As TelegramMessage) As String

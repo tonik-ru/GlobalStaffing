@@ -162,7 +162,7 @@ Namespace Biz.Services.Rates
 
         Private Async Function GetAllBinancePairsImp() As Task(Of SymbolsList)
             Dim url = "https://api.binance.com/api/v1/exchangeInfo"
-            Dim strResp = Await _client.GetStringAsync(url).TimeoutAfter(30000).ConfigureAwait(False)
+            Dim strResp = Await _client.GetStringAsync(url).TimeoutAfter(10000).ConfigureAwait(False)
             Dim data = Newtonsoft.Json.JsonConvert.DeserializeObject(Of BinanceExchangeInfoDto)(strResp)
 
             Dim lstCoins = Await _cs.GetAllItems().ConfigureAwait(False)
@@ -212,7 +212,7 @@ Namespace Biz.Services.Rates
 
             Dim url = $"https://api.binance.com/api/v3/klines?symbol={symbol}&interval=1m&startTime={udtUnix}&limit=1"
 
-            Dim strResp = Await _client.GetStringAsync(url).TimeoutAfter(30000).ConfigureAwait(False)
+            Dim strResp = Await _client.GetStringAsync(url).TimeoutAfter(15000).ConfigureAwait(False)
             Dim jo = Newtonsoft.Json.JsonConvert.DeserializeObject(Of KLineDto)(strResp)
             If jo Is Nothing OrElse jo.Count = 0 Then Return 0
 
