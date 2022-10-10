@@ -131,6 +131,8 @@ Public Class IncomingTransactionHandler
         Dim lastProcessedBlock = startBlock
         Dim blocksBatchSize = GetBlocksCountToLoad(coin)
 
+        Dim knownTxIds = Await LoadKnownTxIds(coin, startBlock).ConfigureAwait(False)
+
         While endblock < lastBlockRead AndAlso Not ExitRequested
 
             If lastBlockRead - startBlock >= blocksBatchSize AndAlso blocksBatchSize > 0 Then
@@ -141,7 +143,7 @@ Public Class IncomingTransactionHandler
 
             Dim trans As List(Of TransferEvent) = Nothing
             Try
-                trans = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync(AddressList, sameBlockchainCoins, StartDate.ToUniversalTime, startBlock, endblock, getOutgoing:=True).ConfigureAwait(False)
+                trans = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync(AddressList, sameBlockchainCoins, StartDate.ToUniversalTime, startBlock, endblock, True, True, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
             Catch ex As GlobalStaffingCrypto.NodeNotReadyException
                 Return 0
             End Try
@@ -181,6 +183,9 @@ Public Class IncomingTransactionHandler
             'Dim list = trList.Where(Function(x) x.From.ToLower <> IncomingAddress.ToLower).ToList
             For Each T In trList
                 lastProcessedBlock = Math.Max(lastProcessedBlock, CDec(T.BlockNumber))
+
+                Dim txKey = $"{T.TxID}-{T.To}".ToLower()
+                If knownTxIds.Contains(txKey) Then Continue For
 
                 If AddressList.Any(Function(x) x.ToLower() = T.From.ToLower()) OrElse T.Direction = eTransferEventDirection.Outgoing Then
                     Await ProcessOutgoingTx(T)
@@ -842,6 +847,20 @@ Public Class IncomingTransactionHandler
             .Add("type", -1)).ConfigureAwait(False)
         Dim tx = ds.Tables(0).Select().Select(Function(x) New Transaction(CN, x)).ToList()
         Return tx
+    End Function
+
+    Private Async Function LoadKnownTxIds(coin As CryptoCoin, startBlock As Decimal) As Task(Of HashSet(Of String))
+        If Not coin.isWyreBlockchain() OrElse startBlock > 10 Then Return New HashSet(Of String)()
+
+        Dim ds = Await GlobalStaffing.DB.ExecuteDSAsyncV2(CN, "spGetTransactions", ParametersList.Create("customerId", CustomerID) _
+            .Add("type", -1) _
+            .Add("recCount", 20000)).ConfigureAwait(False)
+        Dim res = New HashSet(Of String)()
+        Dim txs = ds.Tables(0).Select().Select(Function(x) New Transaction(CN, x)).Where(Function(x) Not String.IsNullOrEmpty(x.txID))
+        For Each tx In txs
+            res.Add($"{tx.txID}-{tx.toAddress}".ToLower())
+        Next
+        Return res
     End Function
 
     Private Async Function CreateServiceFeeTransactionAsync(ev As TransferEvent, parentTx As Integer) As Task

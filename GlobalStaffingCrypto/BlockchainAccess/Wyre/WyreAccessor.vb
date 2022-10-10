@@ -195,6 +195,17 @@ Namespace BlockchainAccess.Wyre
             Return coin.isWyreBlockchain()
         End Function
 
+        Private Async Function GetAllWalletInfos(addressList As List(Of String)) As Task(Of Dictionary(Of String, CustomerCryptoWalletInfo))
+            Dim res = New Dictionary(Of String, CustomerCryptoWalletInfo)()
+            For Each a In addressList
+                Dim w = Await walletService.FindWalletByAddress(a).ConfigureAwait(False)
+                If w IsNot Nothing Then
+                    res(a) = w
+                End If
+            Next
+            Return res
+        End Function
+
         Public Async Function GetAllTransactionsAsync(addressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent)) Implements IBlockchainAccess.GetAllTransactionsAsync
             Dim dt1 = TimeHelper.ConvertFromUnixTime(CLng(startBlock))
             'if we already have startBlock, do not load more than 3 days back
@@ -210,6 +221,8 @@ Namespace BlockchainAccess.Wyre
             allTransfers.RemoveAll(Function(x) x.Status <> "COMPLETED")
             Dim res = New List(Of TransferEvent)()
 
+            If Not allTransfers.Any() Then Return res
+
             'now we iterate all transfers and ADDRESSES
             'this is because internal transfers are not "INCOMING" or "OUTGOING", they are "TRANSFER"
             'so we need to create 1 INCOMING and/or 1 OUTGOING te
@@ -224,12 +237,16 @@ Namespace BlockchainAccess.Wyre
             'Next
             'allTransfers.RemoveAll(Function(x) Not walletsIds.Contains(x.Source) AndAlso Not walletsIds.Contains(x.Dest))
 
+            Dim dictCWI = Await GetAllWalletInfos(tmpAddrList).ConfigureAwait(False)
+
             For Each t In allTransfers
                 'Dim coin = coins.First(Function(x) String.Compare(x.CoinCode, t.DestCurrency, True) = 0)
                 Dim usedWallet = New HashSet(Of String)()
 
                 For Each a In tmpAddrList
-                    Dim w = Await walletService.FindWalletByAddress(a).ConfigureAwait(False)
+                    'Dim w = Await walletService.FindWalletByAddress(a).ConfigureAwait(False)
+                    Dim w As CustomerCryptoWalletInfo = Nothing
+                    dictCWI.TryGetValue(a, w)
                     Try
                         If w Is Nothing Then
                             Log($"w is nothing. Address: {a}")
@@ -237,7 +254,7 @@ Namespace BlockchainAccess.Wyre
                         End If
                         If w.WalletData Is Nothing Then Continue For
 
-                        'if transfer was done from/to some other (not "a" address) than ignore it
+                        'if transfer was done from/to some other (not "a" address) then ignore it
                         If t.Source <> w.WalletData.Srn AndAlso t.Dest <> w.WalletData.Srn Then Continue For
                     Catch ex As Exception
                         Dim strW = Newtonsoft.Json.JsonConvert.SerializeObject(w)

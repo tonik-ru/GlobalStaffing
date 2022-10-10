@@ -106,8 +106,7 @@ Namespace Biz.Services
         End Function
 
         Public Sub ResetCache()
-            Dim poolKey = $"WyreWalletsLoaded"
-            cache.Remove(poolKey)
+            cache.Remove("WyreWalletsLoaded")
             cache.Remove("WyreIdsByAddress")
         End Sub
 

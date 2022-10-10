@@ -213,7 +213,7 @@ Public Class Crypto
         Return Await client.GetBurnTokensTaskResultAsync(task).ConfigureAwait(False)
     End Function
 
-    Public Shared Async Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent))
+    Public Shared Async Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True, Optional extData As ExtData = Nothing) As Task(Of List(Of TransferEvent))
         For i As Integer = 1 To 3
             Try
                 Dim teList As New List(Of TransferEvent)
@@ -240,7 +240,7 @@ Public Class Crypto
                     End If
                 End If
 
-                For Each ba In blockchainAccessors.Values
+                For Each ba In GetAccessorsForCoins(coins, extData)
                     Dim baCoins = coins.Where(Function(x) ba.IsValidCoin(x)).ToList()
                     If Not baCoins.Any() Then
                         Continue For
@@ -254,6 +254,15 @@ Public Class Crypto
             End Try
         Next
         Return Nothing
+    End Function
+
+    Private Shared Function GetAccessorsForCoins(coins As List(Of CryptoCoin), Optional extData As ExtData = Nothing)
+        Dim accessors = coins.Select(Function(x) x.Network) _
+            .Distinct() _
+            .Select(Function(x) ResolveChainAccessor(x, extData)) _
+            .Where(Function(x) x IsNot Nothing) _
+            .ToList()
+        Return accessors
     End Function
 
     Public Shared Async Function GetActiveWalletsAsync(incomingAddresses As List(Of String), startBlock As ULong, endBlock As ULong) As Task(Of List(Of String))
