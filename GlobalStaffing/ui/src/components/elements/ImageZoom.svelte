@@ -6,6 +6,7 @@
 
 -->
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { SvgIcon } from '../../services/elements';
 
 	export let src: string = '',
@@ -20,17 +21,30 @@
 
 	let isLoading = false;
 	let loadFailed = false;
+	let loadDone = false;
 
-	const onload = (el) => {
-		isLoading = true;
-		el.addEventListener('load', () => {
-			isLoading = false;
-		});
-		el.addEventListener('error', () => {
-			isLoading = false;
-			loadFailed = true;
-		});
-	};
+	let srcSet;
+	let isMounted = false;
+	onMount(async () => {
+		isMounted = true;
+		setTimeout(async () => {
+			const img = new Image();
+			img.src = src;
+			isLoading = true;
+
+			img.onload = async () => {
+				setTimeout(async () => {
+					isLoading = false;
+					loadDone = true;
+					srcSet = src;
+				}, 0);
+			};
+			img.onerror = () => {
+				isLoading = false;
+				loadFailed = true;
+			};
+		}, 0);
+	});
 
 	let hovering = false;
 	const hover = (node) => {
@@ -49,25 +63,27 @@
 	};
 </script>
 
-<div
-	class="{isLoading ? 'bg-lightgrey' : ''} p-r d-flex ai-c jc-c {className}"
-	class:disabled={loadFailed}
-	class:ni={loadFailed}
-	style="{maxWidth ? `width:${maxWidth};max-width:${maxWidth};` : ''}{maxHeight ? `height:${maxHeight};max-height:${maxHeight};` : ''}"
-	use:hover>
-	{#if isLoading || loadFailed}
-		<div class="d-flex w-100 jc-c align-self-center p-a">
-			<SvgIcon icon={isLoading ? '/nopack/animated-fixed-loader' : 'warning-black'} size={loadFailed ? 18 : 24} />
-		</div>
-	{/if}
-
-	<img use:onload {src} {alt} class={componentClass} class:isLoading width={width ? width : undefined} height={height ? height : undefined} {...$$restProps} />
-	{#if zoomHover && hovering}
-		<div class="bg-white b-1 ss b-r bbImg_zoom d-flex ai-c ac-c">
-			<img {src} {alt} class=" b-r" />
-		</div>
-	{/if}
-</div>
+{#if isMounted}
+	<div
+		class="{!loadDone ? 'bg-lightgrey bg-loading' : ''} p-r d-flex ai-c jc-c {className}"
+		class:disabled={loadFailed}
+		class:ni={loadFailed}
+		style="{maxWidth ? `width:${maxWidth};max-width:${maxWidth};` : ''}{maxHeight ? `height:${maxHeight};max-height:${maxHeight};` : ''}"
+		use:hover>
+		{#if loadFailed}
+			<div class="d-flex w-100 jc-c align-self-center p-a">
+				<SvgIcon icon="warning-black" size={18} />
+			</div>
+		{:else}
+			<img src={srcSet} {alt} class={componentClass} class:isLoading width={width ? width : undefined} height={height ? height : undefined} {...$$restProps} />
+			{#if zoomHover && hovering}
+				<div class="bg-white b-1 ss b-r bbImg_zoom d-flex ai-c ac-c">
+					<img {src} {alt} class=" b-r" />
+				</div>
+			{/if}
+		{/if}
+	</div>
+{/if}
 
 <style>
 	.isLoading {
