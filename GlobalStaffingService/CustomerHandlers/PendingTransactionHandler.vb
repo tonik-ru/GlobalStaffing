@@ -954,7 +954,7 @@ Public Class PendingTransactionHandler
                     If T.ScheduleID > 0 Then
 
                         Dim availableBalance As Decimal
-                        availableBalance = CDec(Await GetBalanceAsync(Wfrom.address, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
+                        availableBalance = CDec(Await GetBalanceAsync(Wfrom, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
                         If amount > availableBalance Then
                             newConfirmStatus = eTransactionStatus.Cancelled
                             pList.Add(New SqlParameter("@lastError", "Not enough balance to complete the transaction"))
@@ -984,7 +984,7 @@ Public Class PendingTransactionHandler
                     Else
                         networkFee = GasMgr.NetworkFeeV2(fromCoin, T.transactionSpeed)
                     End If
-                    Dim awail = Await CoinRates.GetAmountFromCoinAsync(fromCoin.CoinCode, FiatCode, CDec(Await GetBalanceAsync(Wfrom.address, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))).ConfigureAwait(False)
+                    Dim awail = Await CoinRates.GetAmountFromCoinAsync(fromCoin.CoinCode, FiatCode, CDec(Await GetBalanceAsync(Wfrom, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))).ConfigureAwait(False)
                     If (T.fromAmountFiat + networkFee * 1.5) > awail Then
                         newConfirmStatus = eTransactionStatus.Cancelled
                         pList.Add(New SqlParameter("@lastError", $"Not enough balance to complete the transaction with network fee: {networkFee}, available: {awail}"))
@@ -1045,7 +1045,7 @@ Public Class PendingTransactionHandler
                         If amount < 0 AndAlso (Wfrom.typeID = eAccountType.IncomeWallet OrElse Wfrom.typeID = eAccountType.StorageWallet OrElse Wfrom.typeID = eAccountType.InterestWalet) Then
                             Dim balance As Decimal
                             If Wfrom.typeID <> eAccountType.InterestWalet Then 'means Income or Storage we should get balance, but Interest we use balance from DB
-                                balance = CDec(Await GetBalanceAsync(Wfrom.address, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
+                                balance = CDec(Await GetBalanceAsync(Wfrom, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
                             Else
                                 Dim dtBalance = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetInvestBalances", New SqlParameter() {New SqlParameter("customerID", CustomerID)}).ConfigureAwait(False)
                                 Dim rows = dtBalance.Select("accountID=" & Wfrom.appID)
@@ -1257,7 +1257,7 @@ Public Class PendingTransactionHandler
                                     If Not String.IsNullOrEmpty(te?.TxID) Then
                                         Await SavePossibleTxID(T.id, te.TxID).ConfigureAwait(False)
                                     End If
-                                    Dim bal = CDec(Await GetBalanceAsync(Wfrom.address, fromCoin).ConfigureAwait(False))
+                                    Dim bal = CDec(Await GetBalanceAsync(Wfrom, fromCoin).ConfigureAwait(False))
                                     If bal < amount Then
                                         If T.type = eTransactionType.VendorAutoPay Then
                                             pList.Add(New SqlParameter("@id", T.id))
@@ -1498,7 +1498,7 @@ Public Class PendingTransactionHandler
                                     If Not String.IsNullOrEmpty(te?.TxID) Then
                                         Await SavePossibleTxID(T.id, te.TxID).ConfigureAwait(False)
                                     End If
-                                    Dim bal = CDec(Await GetBalanceAsync(Wfrom.address, fromCoin).ConfigureAwait(False))
+                                    Dim bal = CDec(Await GetBalanceAsync(Wfrom, fromCoin).ConfigureAwait(False))
                                     If bal < amount Then
                                         pList.Add(New SqlParameter("@id", T.id))
                                         pList.Add(New SqlParameter("@customerID", CustomerID))
@@ -2631,7 +2631,13 @@ Public Class PendingTransactionHandler
                         Dim originalFromAmount As Decimal = T.fromAmount
 
                         If (T.fromAmount = -100 OrElse info?.ip IsNot Nothing) Then
-                            Dim balance = CDec(Await GetBalanceAsync(If(info?.ip IsNot Nothing, If(fromCoin.CoinCode.ToLower = "btc", info.ip.entryWalletBTC, info.ip.entryWallet), wFrom.address), fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
+                            Dim balance As Decimal
+                            If info?.ip IsNot Nothing Then
+                                balance = CDec(Await GetBalanceAsync(If(fromCoin.CoinCode.ToLower = "btc", info.ip.entryWalletBTC, info.ip.entryWallet), fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
+                            Else
+                                balance = CDec(Await GetBalanceAsync(wFrom, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
+                            End If
+
                             Dim maxGasSpeed As String = "fastest"
                             Dim gasSpeed As String = Nothing
                             Dim gasAmount As BigInteger = Nothing
@@ -4305,6 +4311,14 @@ Public Class PendingTransactionHandler
         Return Nothing
     End Function
 
+    Public Async Function GetBalanceAsync(wFrom As CustomerAccount, coin As CryptoCoin) As Task(Of BigInteger)
+        Select Case wFrom.App.exchangeID
+            Case ExchangeService.Exchange.None
+                Return Await GetBalanceAsync(wFrom.address, coin).ConfigureAwait(False)
+            Case Else
+                Return Await GlobalStaffingCrypto.Crypto.GetBalancesAsync(wFrom.App.exchangeID, wFrom.App.apiKey, wFrom.App.SecretKey, wFrom.App.Tag, wFrom.App.proxy, coin).ConfigureAwait(False) * CDec(Math.Pow(10, coin.Decimals))
+        End Select
+    End Function
     Public Async Function GetBalanceAsync(fromAddress As String, coin As CryptoCoin) As Task(Of BigInteger)
         If coin.isbbEthBlockchain Then
             Dim fromW = Await WalletPoolMgr.bbWallet(fromAddress, coin.CoinCode).ConfigureAwait(False)

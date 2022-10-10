@@ -364,6 +364,20 @@ Public Class Crypto
         Return Nothing
     End Function
 
+    Public Shared Async Function GetBalancesAsync(exchangeID As Exchange, apiKey As String, secret As String, tag As String, proxy As String, coin As CryptoCoin) As Task(Of Decimal)
+        Dim ec As New GlobalStaffingCrypto.ExchangeService.TokensExchangeServiceClient()
+        Dim res As GlobalStaffingCrypto.ExchangeService.GetBalancesResult = ec.GetBalances(New GlobalStaffingCrypto.ExchangeService.GetBalancesRequest _
+                                                                                                With {.Exchange = exchangeID,
+                                                                                                      .ExchangeApi = New GlobalStaffingCrypto.ExchangeService.ExchangeApi With {.ApiKey = apiKey, .ApiSecret = secret, .Email = tag},
+                                                                                                      .Proxy = New GlobalStaffingCrypto.ExchangeService.ProxyAccount With {.RawData = proxy}
+                                                                                                })
+        Dim ret As Decimal = res.Balances.FirstOrDefault(Function(x) x.Asset.ToLower = coin.CoinCode.ToLower)?.Balance
+        If coin.CoinCode.ToLower = "usdc" Then
+            ret += res.Balances.FirstOrDefault(Function(x) x.Asset.ToLower = "usd")?.Balance
+        End If
+        Return ret
+    End Function
+
     Public Shared Async Function GetCoinDecimalsAsync(coin As CryptoCoin) As Task
         Dim accessor = ResolveChainAccessor(coin)
         If accessor IsNot Nothing Then
