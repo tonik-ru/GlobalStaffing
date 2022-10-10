@@ -2629,9 +2629,9 @@ Public Class PendingTransactionHandler
                         Dim code = If(Not String.IsNullOrEmpty(wFrom.bbCoinCode), wFrom.bbCoinCode, T.fromCoinCode)
                         Dim fromCoin As CryptoCoin = Coins.FindCoin(code, If(Not String.IsNullOrEmpty(wFrom.bbCoinCode), "BB", wFrom.network))
                         Dim originalFromAmount As Decimal = T.fromAmount
+                        Dim balance As Decimal
 
                         If (T.fromAmount = -100 OrElse info?.ip IsNot Nothing) Then
-                            Dim balance As Decimal
                             If info?.ip IsNot Nothing Then
                                 balance = CDec(Await GetBalanceAsync(If(fromCoin.CoinCode.ToLower = "btc", info.ip.entryWalletBTC, info.ip.entryWallet), fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
                             Else
@@ -3277,9 +3277,9 @@ Public Class PendingTransactionHandler
                                 End If
                             End If
                             If newConfirmStatus = eTransactionStatus.Step7 AndAlso originalFromAmount <> If(fromAmount > 0, fromAmount, T.fromAmount) AndAlso pList.FirstOrDefault(Function(x) x.ParameterName = "@fromAmount") Is Nothing Then
-                                pList.Add(New SqlParameter("@fromAmount", fromAmount))
+                                pList.Add(New SqlParameter("@fromAmount", If(fromAmount > 0, fromAmount, T.fromAmount)))
                                 If pList.FirstOrDefault(Function(x) x.ParameterName = "@fromAmountFiat") Is Nothing Then
-                                    pList.Add(New SqlParameter("@fromAmountFiat", Await CoinRates.ConvertAmountAsync(fromWallet.coin.CoinCode, FiatCode, fromAmount).ConfigureAwait(False)))
+                                    pList.Add(New SqlParameter("@fromAmountFiat", Await CoinRates.ConvertAmountAsync(fromCoin.CoinCode, FiatCode, fromAmount).ConfigureAwait(False)))
                                 End If
                             End If
 
