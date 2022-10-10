@@ -1090,7 +1090,7 @@ Public Class PendingTransactionHandler
                                         Dim gasPrice = GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(netFromCoin, CryptoExtDataHelper.CreateExtData(Customer))("fastest")
                                         gasSpeed = $"Special{T.id}"
                                         GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(netFromCoin, CryptoExtDataHelper.CreateExtData(Customer))(gasSpeed) = gasPrice
-                                        balance -= 2 * gasPrice / CDec(Math.Pow(10, fromCoin.Decimals))
+                                        balance -= 2 * gas / CDec(Math.Pow(10, fromCoin.Decimals))
                                         gasAmount = gas
                                     End If
                                 End If

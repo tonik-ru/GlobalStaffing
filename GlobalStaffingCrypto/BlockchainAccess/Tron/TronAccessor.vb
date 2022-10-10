@@ -142,7 +142,9 @@ Namespace BlockchainAccess
         Public Async Function GetEstimateTransactionFeeAsync(privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, speed As String) As Task(Of BigInteger) Implements IBlockchainAccess.GetEstimateTransactionFeeAsync
             Dim feeRate = CDec((Await GetFeeRates())(GetDefaultSpeed()))
             Dim gasMult = GetGasMultiplier(coin.CoinCode)
+            'we add 1.1 TRX because we assume that toAddress is new
             Dim gasNeeded = gasMult * feeRate
+            If coin.IsNative Then gasNeeded = gasNeeded + CDec(1.1 * Math.Pow(10, 6))
             Return New BigInteger(gasNeeded)
         End Function
 
