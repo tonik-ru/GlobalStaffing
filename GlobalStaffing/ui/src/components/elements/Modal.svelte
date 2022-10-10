@@ -426,7 +426,7 @@
 			class:overflow-x-h={!$device.desktop}
 			style="width:100vw; max-width:{width}px;
             {!fullSize && (modalWidth < windowWidth || windowWidth > 767) ? 'left:calc(50% - ' + modalWidth / 2 + 'px)' : 'left:0'};
-            {!fullSize ? (modalHeight < windowHeight ? 'top:calc(50% - ' + modalHeight / 2 + 'px)' : 'top:' + setTopPosition + 'px;') : topMargin ? 'top:' + topMargin + 'px' : ''};">
+            {!fullSize ? (modalHeight < windowHeight ? 'top:calc(50% - ' + modalHeight / 2 + 'px)' : 'top:' + setTopPosition + 'px;') : ''};">
 			<div
 				in:animate
 				bind:this={refBox}
@@ -435,7 +435,9 @@
 					: ''} w100 {componentClass}"
 				class:ai-c={$device.desktop && fullSize && centerAlign}
 				class:ai-stretch={!$device.desktop && fullSize}
-				style={fullSize && $device.desktop ? (!centerAlign ? `padding-top:8vh; max-width: ${width}px;` : `max-width:${width}px;`) : undefined}
+				style="{fullSize && $device.desktop ? (!centerAlign ? `padding-top:8vh; max-width: ${width}px;` : `max-width:${width}px;`) : undefined} {topMargin
+					? 'margin-top:' + topMargin + 'px'
+					: ''}"
 				bind:offsetWidth={modalWidth}
 				bind:offsetHeight={modalHeight}>
 				<!-- OB TITLE AND ICON -->

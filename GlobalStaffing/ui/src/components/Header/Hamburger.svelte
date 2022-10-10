@@ -74,7 +74,7 @@
 </div>
 
 {#if hamburgerActive && active && modalComponent}
-	<svelte:component this={modalComponent} bind:open={active} width="700" kind="crystal" topMargin={$device.desktop ? 70 : 0} message singleAction on:close={handleClose}>
+	<svelte:component this={modalComponent} bind:open={active} width="700" kind="crystal" topMargin={$device.desktop ? 90 : 0} message singleAction on:close={handleClose}>
 		<div class="ns">
 			<Device type="mobile">
 				<div class="mt-3 mb-4 d-flex jc-between ai-c bg-lightgrey b-r p-3 gap-2 flex-row">
