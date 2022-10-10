@@ -1996,23 +1996,33 @@ Public Class PendingTransactionHandler
                 End If
                 If newConfirmStatus = eTransactionStatus.Cancelled AndAlso T.confirmStatus <> eTransactionStatus.Cancelled Then
                     resetCache = True
-                    If T.ParentTxID > 0 AndAlso T.type = 10 Then
+                    If T.type = eTransactionType.VendorAutoPay Then
                         pList.Clear()
                         pList.Add(New SqlParameter("@id", T.ParentTxID))
                         pList.Add(New SqlParameter("@customerID", CustomerID))
                         pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                        pList.Add(New SqlParameter("@lastError", "Fee replenishment transaction failed"))
-                        'pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Cancelled))
-                        Try
-                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
-                            'Await FakeRefund(T.ParentTxID).ConfigureAwait(False)
-                        Catch ex As Exception
-                            If ex.ToString.Contains("Completed Transaction cannot be changed") = False Then
-                                Throw
-                            End If
-                        End Try
+                        pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
+                        pList.Add(New SqlParameter("@confirmDate", Now))
+                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                    Else
+                        If T.ParentTxID > 0 AndAlso T.type = eTransactionType.ServiceReplenish Then
+                            pList.Clear()
+                            pList.Add(New SqlParameter("@id", T.ParentTxID))
+                            pList.Add(New SqlParameter("@customerID", CustomerID))
+                            pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                            pList.Add(New SqlParameter("@lastError", "Fee replenishment transaction failed"))
+                            'pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Cancelled))
+                            Try
+                                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                                'Await FakeRefund(T.ParentTxID).ConfigureAwait(False)
+                            Catch ex As Exception
+                                If ex.ToString.Contains("Completed Transaction cannot be changed") = False Then
+                                    Throw
+                                End If
+                            End Try
+                        End If
+                        Await FakeRefund(T).ConfigureAwait(False)
                     End If
-                    Await FakeRefund(T).ConfigureAwait(False)
                 End If
             Else
                 pList.Add(New SqlParameter("@id", T.id))
@@ -2028,7 +2038,7 @@ Public Class PendingTransactionHandler
             End If
             If newConfirmStatus = eTransactionStatus.Cancelled OrElse newConfirmStatus = eTransactionStatus.Complete Then
                 Try
-                    If SkipNotification(T) = False Then
+                    If T.type <> eTransactionType.VendorAutoPay AndAlso SkipNotification(T) = False Then
                         Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
                         GlobalStaffing.Notifications.SendPaymentStatusNotification(Customer.themeURL, CustomerID, T.type, P?.ID, Wfrom?.appGroupID, Wto?.appGroupID, T.fromAmountFiat, newConfirmStatus)
                     End If
