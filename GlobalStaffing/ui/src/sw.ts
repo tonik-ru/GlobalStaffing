@@ -1,7 +1,11 @@
+import { setCacheNameDetails } from 'workbox-core'
 import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching'
 import { NavigationRoute, registerRoute } from 'workbox-routing'
+import { version } from '../package.json'
 
 declare let self: ServiceWorkerGlobalScope
+
+setCacheNameDetails({ prefix: version + '-workbox' })
 
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING')
