@@ -1,13 +1,14 @@
 <!--
-    BBA Image
-    Developer: Nate
+    BBA ImageZoom
+    Developer: Nate, Kawsar
     Example of use:
-        	<Image src="/assets/contentTheme/1/altStyle-1.jpg" height="200px" width="400px" alt="image alt"/>
+        	<ImageZoom src="/assets/contentTheme/1/altStyle-1.jpg" height="200px" width="400px" alt="image alt"/>
 
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { SvgIcon } from '../../services/elements';
+	import { hover } from '../../services/utilities/general';
 
 	export let src: string = '',
 		alt: string = '',
@@ -19,12 +20,21 @@
 		maxHeight: string = '', // 100%, 100px, 100vw,..
 		zoomHover: boolean = false;
 
-	let isLoading = false;
-	let loadFailed = false;
-	let loadDone = false;
+	let isLoading = false,
+		loadFailed = false,
+		loadDone = false,
+		srcSet,
+		isMounted = false,
+		refOrigin,
+		refPopup,
+		hovering = false;
 
-	let srcSet;
-	let isMounted = false;
+	$: if (hovering && refPopup) {
+		let left = refOrigin.getBoundingClientRect().width + 5;
+		refPopup.style.top = '0px';
+		refPopup.style.left = left + 'px';
+	}
+
 	onMount(async () => {
 		isMounted = true;
 		setTimeout(async () => {
@@ -46,16 +56,17 @@
 		}, 0);
 	});
 
-	let hovering = false;
-	const hover = (node) => {
+	const _hover = (node) => {
 		if (zoomHover) {
 			node.onmouseover = () => {
 				hovering = true;
-				console.log('over');
+				// console.log('over');
 			};
 			node.onmouseout = () => {
-				hovering = false;
-				console.log('out');
+				setTimeout(() => {
+					hovering = false;
+				}, 10);
+				// console.log('out');
 			};
 		} else {
 			return undefined;
@@ -65,11 +76,14 @@
 
 {#if isMounted}
 	<div
-		class="{!loadDone ? 'bg-lightgrey bg-loading' : ''} p-r d-flex ai-c jc-c {className}"
+		bind:this={refOrigin}
+		class="{!loadDone ? 'bg-lightgrey bg-loading' : ''} p-r d-flex ai-c jc-c c-p {className}"
 		class:disabled={loadFailed}
 		class:ni={loadFailed}
 		style="{maxWidth ? `width:${maxWidth};max-width:${maxWidth};` : ''}{maxHeight ? `height:${maxHeight};max-height:${maxHeight};` : ''}"
-		use:hover>
+		use:hover
+		on:in={() => (hovering = true)}
+		on:out={() => (hovering = false)}>
 		{#if loadFailed}
 			<div class="d-flex w-100 jc-c align-self-center p-a">
 				<SvgIcon icon="warning-black" size={18} />
@@ -77,7 +91,7 @@
 		{:else}
 			<img src={srcSet} {alt} class={componentClass} class:isLoading width={width ? width : undefined} height={height ? height : undefined} {...$$restProps} />
 			{#if zoomHover && hovering}
-				<div class="bg-white b-1 ss b-r bbImg_zoom d-flex ai-c ac-c">
+				<div bind:this={refPopup} class="bg-white b-1 ss b-r bbImg_zoom d-flex ai-c ac-c">
 					<img {src} {alt} class=" b-r" />
 				</div>
 			{/if}
@@ -95,9 +109,7 @@
 	}
 
 	.bbImg_zoom {
-		position: fixed;
-		top: 0;
-		left: 0;
+		position: absolute;
 		z-index: 1000;
 		max-width: 70vw;
 		max-height: 80vh;
