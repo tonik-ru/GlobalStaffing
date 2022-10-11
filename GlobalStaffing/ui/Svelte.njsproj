@@ -693,6 +693,8 @@
     <Folder Include="src\components\helpers" />
     <Folder Include="src\components\Invoices" />
     <Folder Include="src\components\loaders" />
+    <Folder Include="src\components\loaders\components\" />
+    <Folder Include="src\components\loaders\layouts\" />
     <Folder Include="src\components\Login" />
     <Folder Include="src\components\modals" />
     <Folder Include="src\components\NFT\" />

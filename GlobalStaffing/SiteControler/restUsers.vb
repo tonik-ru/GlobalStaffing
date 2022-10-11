@@ -1504,6 +1504,7 @@ Public Class restUsers
     End Function
 
     Public Shared Function VerifyPhoneEmail(Request As HttpRequestMessage, req As VerifyPhoneEmailInput) As HttpResponseMessage
+        'if backoffice/customer support is changing phone or email, then "verifyIdentity" should be triggered first!!!
         Dim output As New VerifyPhoneEmailResult
         Dim errors As New List(Of DataItem)
         Dim ActiveUser = SessionBasket.CurrentVisitor.User

@@ -36,9 +36,17 @@ class userDetails {
 	masterAccounts: undefined;
 }
 
+class VIUI {
+	open: boolean = false;
+	method: number = 1;
+	user: object;
+	code: number;
+}
+
 export const BackofficeInterface = writable(new getUsers());
 export const UsersResult = writable(new getUsersResult());
 export const UserDetails = writable(new userDetails());
+export const VerifyIdentityUI = writable(new VIUI());
 
 export class Backoffice {
 	getUsers = async () => {
@@ -85,5 +93,25 @@ export class Backoffice {
 
 			storeUpdate(UserDetails, _userDetails);
 		}
+	};
+
+	verifyIdentity = async (user, method, code?) => {
+		let pass = {
+			userID: user.id,
+			kycID: user.kycID,
+			email: method === 1 ? true : false,
+			phone: method === 2 ? true : false,
+			phoneCode: code && method === 1 ? code : undefined,
+			emailCode: code && method === 2 ? code : undefined,
+		};
+		let response = await fetch.POSTJSON('verifyIdentity', pass);
+		if (response.ok) {
+			let res = await response.json();
+			debugger;
+			storeUpdate(VerifyIdentityUI, { open: true, user: user, method: method });
+		}
+	};
+	VIUIReset = () => {
+		storeUpdate(VerifyIdentityUI, new VIUI());
 	};
 }

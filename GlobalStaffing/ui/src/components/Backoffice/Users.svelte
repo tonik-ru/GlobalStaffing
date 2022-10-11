@@ -1,14 +1,18 @@
 <script lang="ts">
-	import { Dropdown, Input, Button, Daterange, ToggleSwitch, Label, DataGrid, SvgIcon, Context, Modal, Tabs } from '../../services/elements';
+	import { Dropdown, Input, Button, Daterange, ToggleSwitch, Label, DataGrid, SvgIcon, Context, Modal, Tabs, ModalHandler } from '../../services/elements';
 	import { onMount } from 'svelte';
 	import { FormatString } from '../../services/utilities/format';
 	import UserDetailsView from './components/UserDetailsView.svelte';
 	import UserAccountsView from './components/UserAccountsView.svelte';
-	import { BackofficeInterface, Backoffice, UsersResult, UserDetails } from './services';
+	import { BackofficeInterface, Backoffice, UsersResult, UserDetails, VerifyIdentityUI } from './services';
 
 	let core = new Backoffice();
 	let activeComponent;
 	let selectedUser;
+
+	let verifyIdentityMethodModal = false;
+	let verifyIdentityMethod = 1;
+	let verifyUserData = undefined;
 
 	onMount(async () => {});
 </script>
@@ -53,7 +57,16 @@
 				{#if $UsersResult.users.length}
 					<DataGrid
 						search={[]}
-						dynamicHeaders={[{ text: 'Name' }, { text: 'Phone' }, { text: 'Email' }, { text: 'KYC' }, { text: 'Last Activity' }, { text: 'Disabled' }, { text: 'Accounts' }, { text: '' }]}>
+						dynamicHeaders={[
+							{ text: 'Name' },
+							{ text: 'Phone' },
+							{ text: 'Email' },
+							{ text: 'KYC' },
+							{ text: 'Last Activity' },
+							{ text: 'Disabled' },
+							{ text: 'Accounts' },
+							{ text: '', class: 'w1' },
+						]}>
 						{#each $UsersResult.users as user}
 							<div class="g-r">
 								<div class="g-c">
@@ -64,7 +77,9 @@
 									<span class="db fs80">{user['username']}</span>
 								</div>
 								<div class="g-c">
-									{user['phoneMobileCountryCode']}{user['phoneNumber']}
+									{#if user['phoneMobileCountryCode'] || user['phoneNumber']}
+										+{user['phoneMobileCountryCode']}{user['phoneNumber']}
+									{/if}
 								</div>
 								<div class="g-c">
 									<SvgIcon
@@ -77,7 +92,7 @@
 									<SvgIcon
 										icon={user['kycApprove'] && !user['kycApprove'].startsWith('000') ? 'check-circle-green' : 'warning-red'}
 										size={14}
-										data-tip="KYC {!user['kycApprove'] || user['kycApprove'].startsWith('000') ? 'not' : ''} verified" />
+										data-tip="KYC {!user['kycApprove'] || user['kycApprove'].startsWith('000') ? 'Not' : ''} Approved" />
 									{#if user['kycApprove'] && !user['kycApprove'].startsWith('000')}
 										{FormatString.Date(user['kycApprove'])}
 									{/if}
@@ -106,11 +121,19 @@
 													core.userDetails(user);
 												},
 											},
+											{
+												text: 'Verify Identity',
+												onClick: () => {
+													verifyUserData = user;
+													verifyIdentityMethodModal = true;
+												},
+											},
 											{ text: 'Change Email' },
 											{ text: 'Change Phone' },
+											{ text: 'Reset 2FA' },
 											{ text: 'Reset Questions' },
 											{ text: 'Reset Password' },
-											{ text: 'Verify With Code' },
+											user['blockLevel'] > 0 ? { text: 'Unblock User' } : { text: 'Block User' },
 										]} />
 								</div>
 							</div>
@@ -143,4 +166,37 @@
 			<UserAccountsView bind:UserDetailsStore={$UserDetails} bind:user={selectedUser} />
 		{/if}
 	</Modal>
+{/if}
+
+{#if verifyIdentityMethodModal}
+	<ModalHandler
+		bind:open={verifyIdentityMethodModal}
+		title="Verify Identity"
+		kind="empty"
+		actionText="Verify"
+		on:close={() => (verifyUserData = undefined)}
+		on:submit={() => core.verifyIdentity(verifyUserData, verifyIdentityMethod)}>
+		<div class="d-flex flex-column gap-2">
+			<label for="r1">
+				<input type="radio" id="r1" value={1} bind:group={verifyIdentityMethod} />
+				Verify by email <b>{verifyUserData.emailAddress}</b>
+			</label>
+			<label for="r2">
+				<input type="radio" id="r2" value={2} bind:group={verifyIdentityMethod} />
+				Verify by phone <b>+{verifyUserData.phoneMobileCountryCode + verifyUserData.phoneNumber}</b>
+			</label>
+		</div>
+	</ModalHandler>
+{/if}
+{#if $VerifyIdentityUI.open}
+	<ModalHandler
+		bind:open={verifyIdentityMethodModal}
+		title="Verify Identity - Code Confirmation"
+		kind="empty"
+		on:close={() => core.VIUIReset()}
+		on:submit={() => core.verifyIdentity($VerifyIdentityUI.user, $VerifyIdentityUI.method, $VerifyIdentityUI.code)}>
+		<div class="d-flex flex-column gap-2">
+			<Input label="User Provided Code" size="xxl" bind:value={$VerifyIdentityUI.code} />
+		</div>
+	</ModalHandler>
 {/if}

@@ -53,7 +53,7 @@
 						{ name: 'Reports', title: 'Reports', path: '../reports', icon: 'invest', visibility: Boolean($permissions.reports), iconSize: 16 },
 						{ title: 'QuickBooks', name: 'Quickbooks', path: './quickbooks/billing', icon: 'table', iconSize: 16 },
 						{ group: 'Advanced' },
-						{ name: 'Wallets', title: 'Manage Wallets', path: ['/v0/[any]', { any: 'Vendor' }], icon: 'checking', visibility: Boolean($permissions.accounts), iconSize: 16 },
+						{ name: 'Wallets', title: 'Manage Wallets', path: ['/v0/[any]', { any: 'Accounts' }], icon: 'checking', visibility: Boolean($permissions.accounts), iconSize: 16 },
 						{ name: 'Wallets New', title: 'Manage Wallets New', path: './accounts', icon: 'checking', visibility: Boolean($permissions.accounts) && !isProduction, iconSize: 16 },
 						// { name: 'Wallets', title: 'Manage Wallets', path: './accounts', icon: 'checking', visibility: Boolean($permissions.accounts) },
 						{
