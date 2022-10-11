@@ -26,5 +26,6 @@ Namespace BlockchainAccess
         Function FindStartBlock(dt As Date, zero As BigInteger) As Task(Of BigInteger)
         Function NormalizeToAddress(toAddress As String, toCoin As CryptoCoin) As String
         Function GetDefaultSpeed() As String
+        Function GetBlockTransactionsAsync(coins As List(Of CryptoCoin), startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent))
     End Interface
 End Namespace
