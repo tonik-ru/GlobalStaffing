@@ -6,6 +6,7 @@
 	import InvoiceStatus from './InvoiceStatus.svelte';
 	import { Invoices, Recipient, InvoicesInterface, itemsTotal } from './services';
 	import { onMount } from 'svelte';
+	import { Regex } from '../../services/utilities/regex';
 
 	let recipient = null,
 		modalComponent,
@@ -159,6 +160,7 @@
 														className="w100"
 														componentClass="btr0 bbr0 btl0 bbl0 p-r focus-z3"
 														type="number"
+														preventPattern={Regex.digitsOnly()}
 														bind:value={item['qty']}
 														onInput={() => coreInvoices.calcTotalAll()} />
 												</div>
@@ -170,7 +172,10 @@
 														className="w100"
 														componentClass="btl0 bbl0 bbr0 p-r focus-z3"
 														bind:value={item['price']}
-														on:maskUpdated={() => coreInvoices.calcTotalAll()} />
+														on:maskUpdated={() => {
+															coreInvoices.calcTotalAll();
+															item['total'] = coreInvoices.calcItemTotal(item['qty'], item['price']);
+														}} />
 												</div>
 											</div>
 											<div class="d-flex flex-row">
@@ -181,7 +186,7 @@
 										<div class="w20 d-flex flex-column">
 											<span class="form-label db text-end">{_.GetLabel('ItmT')}</span>
 											<div class="bg-lightgrey h-100 p-3 b-r-t-r b-r-b-r">
-												<span class="t-6 float-end text-end">{coreInvoices.calcItemTotal(item['qty'], item['price'])}</span>
+												<span class="t-6 float-end text-end">{item['total'] ? item['total'] : coreInvoices.calcItemTotal(item['qty'], item['price'])}</span>
 												{#if i > 0}
 													<Link
 														className="cb float-end"
