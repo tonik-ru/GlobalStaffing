@@ -108,10 +108,12 @@ Namespace Biz.Services
         Public Sub ResetCache()
             cache.Remove("WyreWalletsLoaded")
             cache.Remove("WyreIdsByAddress")
+            cache.Remove("AllWyreAddresses")
+            cache.Remove("AllWyreBySrn")
         End Sub
 
         Public Function GetAll() As Task(Of List(Of CustomerCryptoWalletInfo))
-            Return LoadItems()
+            Return cache.GetOrAddWithPollingAsync("AllWyreAddresses", Function() LoadItems(), 1440)
         End Function
 
         Public Async Function GetAllSrnsByAddress() As Task(Of Dictionary(Of String, String)) Implements IWyreWalletService.GetAllSrnsByAddress
@@ -124,6 +126,18 @@ Namespace Biz.Services
                 .GroupBy(Function(x) x.Address.ToLower()) _
                 .ToDictionary(Function(x) x.Key, Function(x) x.First().WalletData.Srn)
             Return byAddress
+        End Function
+
+        Public Function GetAllBySrn() As Task(Of Dictionary(Of String, CustomerCryptoWalletInfo)) Implements IWyreWalletService.GetAllBySrn
+            Return cache.GetOrAddWithPollingAsync("AllWyreBySrn", Function() GetAllBySrnImp(), 1440)
+        End Function
+
+        Private Async Function GetAllBySrnImp() As Task(Of Dictionary(Of String, CustomerCryptoWalletInfo))
+            Dim allWallets = Await GetAll().ConfigureAwait(False)
+            Dim bySrnAndCoin = allWallets.Where(Function(x) x.WalletData IsNot Nothing AndAlso Not String.IsNullOrEmpty(x.Network)) _
+               .GroupBy(Function(x) $"{x.WalletData.Srn.ToLower}-{x.CoinCode.ToLower()}") _
+               .ToDictionary(Function(x) x.Key, Function(x) x.First())
+            Return bySrnAndCoin
         End Function
     End Class
 End Namespace

@@ -15,13 +15,14 @@ Namespace BlockchainAccess.Wyre
         Private _txSync As SemaphoreSlim = New SemaphoreSlim(1, 1)
         Private _reloadInterval As TimeSpan = TimeSpan.FromMinutes(1)
         Private _minDate As DateTime = New DateTime(2022, 3, 1)
+        Private _minLoadedBlock As ULong = ULong.MaxValue
 
         Public Sub New(apiClient As ApiClient)
             _apiClient = apiClient
         End Sub
 
         Public Async Function GetTransactions(startBlock As ULong, endBlock As ULong) As Task(Of List(Of WyreApi.Model.TransferResponse))
-            Await LoadTransactions().ConfigureAwait(False)
+            Await LoadTransactions(startBlock).ConfigureAwait(False)
 
             Using Await _txSync.UseWaitAsync().ConfigureAwait(False)
                 Dim validTxs = _knownTransactions.Values.Where(Function(x) TimeHelper.ConvertToUnixTime(If(x.Value.ClosedAt, x.Value.CreatedAt)) >= startBlock) _
@@ -31,16 +32,16 @@ Namespace BlockchainAccess.Wyre
             End Using
         End Function
 
-        Private Async Function LoadTransactions() As Task
-            If DateTime.Now < _lastLoadDate.Add(_reloadInterval) Then Return
+        Private Async Function LoadTransactions(startBlock As ULong) As Task
+            If DateTime.Now < _lastLoadDate.Add(_reloadInterval) AndAlso _minLoadedBlock <= startBlock Then Return
             Using Await _txSync.UseWaitAsync().ConfigureAwait(False)
-                If DateTime.Now < _lastLoadDate.Add(_reloadInterval) Then Return
+                If DateTime.Now < _lastLoadDate.Add(_reloadInterval) AndAlso _minLoadedBlock <= startBlock Then Return
 
-                Await LoadTransactionsImp().ConfigureAwait(False)
+                Await LoadTransactionsImp(startBlock).ConfigureAwait(False)
             End Using
         End Function
 
-        Private Async Function LoadTransactionsImp() As Task
+        Private Async Function LoadTransactionsImp(startBlock As ULong) As Task
             Dim pageSize = 20
             Dim oldTxsCount = 0
 
@@ -61,12 +62,15 @@ Namespace BlockchainAccess.Wyre
                     ElseIf dbTx.Value.UpdatedAt <> tx.UpdatedAt OrElse dbTx.Value.ClosedAt <> tx.ClosedAt OrElse dbTx.Value.Status <> tx.Status Then
                         dbTx.Value = tx
                         dbTx.LastAccessDate = DateTime.Now
-                    Else 'if nothing changed, do not check other transactions as they are not changed also
+                    ElseIf tx.ClosedAt.HasValue Then 'if nothing changed, do not check other transactions as they are not changed also
                         oldTxsCount += 1
                     End If
                 Next
 
-                If oldTxsCount > pageSize * 2 Then loadMore = False
+                Dim curMinLoadedBlock = response.Data.Select(Function(x) CULng(TimeHelper.ConvertToUnixTime(If(x.ClosedAt, DateTime.Now)))).Min()
+                If curMinLoadedBlock <= _minLoadedBlock Then _minLoadedBlock = curMinLoadedBlock
+
+                If oldTxsCount > pageSize * 2 OrElse curMinLoadedBlock <= startBlock Then loadMore = False
                 If Not loadMore Then Exit While
 
                 offset += response.Data.Count

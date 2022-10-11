@@ -879,5 +879,9 @@ Namespace BlockchainAccess.Bitcoin
         Public Overridable Function NormalizeToAddress(toAddress As String, toCoin As CryptoCoin) As String Implements IBlockchainAccess.NormalizeToAddress
             Return toAddress
         End Function
+
+        Public Function GetBlockTransactionsAsync(coins As List(Of CryptoCoin), startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent)) Implements IBlockchainAccess.GetBlockTransactionsAsync
+            Throw New NotImplementedException()
+        End Function
     End Class
 End Namespace

@@ -211,8 +211,6 @@ Namespace BlockchainAccess
 
             Dim transferEvents = New List(Of TransferEvent)()
 
-            'Dim tasks = coins.Select(Function(x) GetNewTransactionsForCoinAsync(incomingAddress, x, startDate, startBlk))
-            'Dim results = Await Task.WhenAll(tasks).ConfigureAwait(False)
             Dim contractAddresses = coins.Select(Function(x) x.ContractAddress) _
                 .Where(Function(x) Not String.IsNullOrEmpty(x)) _
                 .Distinct() _
@@ -221,16 +219,21 @@ Namespace BlockchainAccess
             Dim txs = Await _txLoader.GetTransactions(addressList.ToArray(), contractAddresses, startBlock, endBlock).ConfigureAwait(False)
             Dim res = New List(Of TransferEvent)()
             For Each tx In txs
-                Dim coin = coins.Where(Function(x) x.ContractAddress = tx.ContractAddress).First()
-                Dim te = New TransferEvent(coin, tx.TxId)
-                te.Amount = tx.Amount
-                te.BlockNumber = tx.BlockNum
-                te.BlockDate = tx.Timestamp.ToLocalTime()
-                te.From = tx.FromAddress
-                te.To = tx.ToAddress
+                Dim te = ConvertTxToTransferEvent(coins, tx)
                 res.Add(te)
             Next
             Return res
+        End Function
+
+        Private Function ConvertTxToTransferEvent(coins As List(Of CryptoCoin), tx As TxLogInfo) As TransferEvent
+            Dim coin = coins.Where(Function(x) x.ContractAddress = tx.ContractAddress).First()
+            Dim te = New TransferEvent(coin, tx.TxId)
+            te.Amount = tx.Amount
+            te.BlockNumber = tx.BlockNum
+            te.BlockDate = tx.Timestamp.ToLocalTime()
+            te.From = tx.FromAddress
+            te.To = tx.ToAddress
+            Return te
         End Function
 
         Private Function RemoveHexPrefix(str As String) As String
@@ -313,6 +316,29 @@ Namespace BlockchainAccess
 
         Public Function GetDefaultSpeed() As String Implements IBlockchainAccess.GetDefaultSpeed
             Return "average"
+        End Function
+
+        Public Async Function GetBlockTransactionsAsync(coins As List(Of CryptoCoin), startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent)) Implements IBlockchainAccess.GetBlockTransactionsAsync
+            If coins.Count = 0 Then Return New List(Of TransferEvent)()
+
+            If endBlock = 0 OrElse endBlock = ULong.MaxValue Then
+                endBlock = CULng(Await GetLastBlockAsync().ConfigureAwait(False))
+            End If
+
+            Dim transferEvents = New List(Of TransferEvent)()
+
+            Dim contractAddresses = coins.Select(Function(x) x.ContractAddress) _
+                .Where(Function(x) Not String.IsNullOrEmpty(x)) _
+                .Distinct() _
+                .ToArray()
+
+            Dim txs = Await _txLoader.GetTransactionsWithoutCache(contractAddresses, startBlock, endBlock).ConfigureAwait(False)
+            Dim res = New List(Of TransferEvent)()
+            For Each tx In txs
+                Dim te = ConvertTxToTransferEvent(coins, tx)
+                res.Add(te)
+            Next
+            Return res
         End Function
     End Class
 End Namespace

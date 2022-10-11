@@ -19,6 +19,7 @@ Namespace BlockchainAccess.Wyre
         Private rateLimiter As SemaphoreSlim = New SemaphoreSlim(5, 5)
         Private _recommendedFeeRate As Dictionary(Of String, Decimal) = New Dictionary(Of String, Decimal)
         Private _txLoader As WyreTxLoader
+        Private _allWalletsBySrn As Dictionary(Of String, CustomerCryptoWalletInfo)
 
         Public Sub New(walletService As IWyreWalletService, apiClient As WyreApi.ApiClient)
             Me.apiClient = apiClient
@@ -204,6 +205,89 @@ Namespace BlockchainAccess.Wyre
                 End If
             Next
             Return res
+        End Function
+
+        Private Function BuildWalletKey(srn As String, coinCode As String) As String
+            Return $"{srn.ToLower()}-{coinCode.ToLower()}"
+        End Function
+
+        Private Function GetCurrentTxWallets(t As WyreApi.Model.TransferResponse) As List(Of CustomerCryptoWalletInfo)
+            Dim res = New List(Of CustomerCryptoWalletInfo)()
+            Dim key = BuildWalletKey(t.Source, t.SourceCurrency)
+            Dim cwi As CustomerCryptoWalletInfo = Nothing
+            If _allWalletsBySrn.TryGetValue(key, cwi) Then
+                res.Add(cwi)
+            End If
+
+            key = BuildWalletKey(t.Dest, t.DestCurrency)
+            If _allWalletsBySrn.TryGetValue(key, cwi) Then
+                res.Add(cwi)
+            End If
+            Return res
+        End Function
+
+        Public Async Function GetBlockTransactionsAsync(coins As List(Of CryptoCoin), startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent)) Implements IBlockchainAccess.GetBlockTransactionsAsync
+            Dim dt1 = TimeHelper.ConvertFromUnixTime(CLng(startBlock))
+            'if we already have startBlock, do not load more than 3 days back
+            'this is done to speedup process. since we can't get transactions for addresses, we always load all txs
+            'and we dont have an easy way to filter by address
+            If startBlock > 10 AndAlso (DateTime.Now - dt1).TotalHours > 72 Then startBlock = CULng(TimeHelper.ConvertToUnixTime(DateTime.Now.AddHours(-72)))
+
+            Dim allTransfers = Await _txLoader.GetTransactions(startBlock, endBlock).ConfigureAwait(False)
+
+            'remove coins that are not in coins list
+            allTransfers.RemoveAll(Function(x) Not coins.Any(Function(y) String.Compare(x.DestCurrency, y.CoinCode, True) = 0) AndAlso
+                                           Not coins.Any(Function(y) String.Compare(x.SourceCurrency, y.CoinCode, True) = 0))
+            allTransfers.RemoveAll(Function(x) x.Status <> "COMPLETED")
+            Dim res = New List(Of TransferEvent)()
+
+            If Not allTransfers.Any() Then Return res
+
+            'now we iterate all transfers and ADDRESSES
+            'this is because internal transfers are not "INCOMING" or "OUTGOING", they are "TRANSFER"
+            'so we need to create 1 INCOMING and/or 1 OUTGOING te
+
+            _allWalletsBySrn = Await walletService.GetAllBySrn().ConfigureAwait(False)
+
+            For Each t In allTransfers
+                Dim usedWallet = New HashSet(Of String)()
+                Dim currentTxWallets = GetCurrentTxWallets(t)
+
+                For Each w In currentTxWallets
+
+                    If usedWallet.Contains(w.WalletData.Srn) Then Continue For
+
+                    Dim te = New TransferEvent With {.TxID = If(t.BlockchainTxId, t.Id)}
+                    te.To = StripAddressPrefix(t.Dest)
+                    te.From = StripAddressPrefix(t.Source)
+                    te.BlockNumber = TimeHelper.ConvertToUnixTime(If(t.ClosedAt, t.CreatedAt))
+                    te.BlockDate = If(t.ClosedAt, t.CreatedAt).ToLocalTime()
+                    If t.Source = w.WalletData.Srn Then
+                        te.Direction = eTransferEventDirection.Outgoing
+                    Else
+                        te.Direction = eTransferEventDirection.Incoming
+                    End If
+
+                    If te.Direction = eTransferEventDirection.Incoming Then
+                        te.Coin = coins.First(Function(x) String.Compare(x.CoinCode, t.DestCurrency, True) = 0)
+                        te.Amount = t.DestAmount * CDec(Math.Pow(10, te.Coin.Decimals))
+                    Else
+                        te.Coin = coins.First(Function(x) String.Compare(x.CoinCode, t.SourceCurrency, True) = 0)
+                        te.Amount = t.SourceAmount * CDec(Math.Pow(10, te.Coin.Decimals))
+                    End If
+
+                    If te.Direction = eTransferEventDirection.Incoming Then
+                        'Dim w2 = Await walletService.FindWalletByAddress(a, t.DestCurrency).ConfigureAwait(False)
+                        Dim w2 = currentTxWallets.FirstOrDefault(Function(x) String.Compare(x.WalletData.Srn, t.Dest, True) = 0 AndAlso String.Compare(x.CoinCode, t.DestCurrency, True) = 0)
+                        If w2 Is Nothing Then Continue For
+                        te.To = w2.Address
+                    End If
+
+                    res.Add(te)
+                    usedWallet.Add(w.WalletData.Srn)
+                Next
+            Next
+            Return res.OrderBy(Function(x) x.BlockNumber).ToList()
         End Function
 
         Public Async Function GetAllTransactionsAsync(addressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent)) Implements IBlockchainAccess.GetAllTransactionsAsync
