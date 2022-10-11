@@ -1,4 +1,3 @@
-import routify from '@roxi/routify/vite-plugin';
 import { viteCommonjs } from '@originjs/vite-plugin-commonjs';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import autoprefixer from 'autoprefixer';
@@ -70,18 +69,6 @@ export default defineConfig({
 		createSvgIconsPlugin({
 			iconDirs: [path.resolve(process.cwd(), '../assets/content/icons')], // Specify the icon folder to be cached
 			symbolId: '[name]', // Specify symbolId format
-		}),
-    	routify({
-			clearRoutifyDir: !production,
-			routesDir: 'src/pages',
-			watch: !production,
-			plugins: [
-				{
-					config: () => ({
-						build: { outDir: 'public/build' },
-					}),
-				},
-			],
 		}),
     	svelte({
 			extensions: ['.md', '.svelte'],
