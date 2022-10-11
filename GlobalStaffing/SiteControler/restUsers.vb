@@ -1483,11 +1483,11 @@ Public Class restUsers
         End If
 
         If req.emailCode = "" AndAlso req.phoneCode = "" Then
-            If req.phone <> "" AndAlso req.email <> "" Then
+            If req.phone AndAlso req.email Then
                 verifyFlag = "emailphone"
-            ElseIf req.phone <> "" Then
+            ElseIf req.phone Then
                 verifyFlag = "phone"
-            ElseIf req.email <> "" Then
+            ElseIf req.email Then
                 verifyFlag = "email"
             End If
         End If
