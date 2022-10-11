@@ -23,6 +23,11 @@
 	let heightEstimate = 0;
 	let refBottom;
 
+	$: if (items.length && isMounted) {
+		// update if items array changed (used with search etc)
+		handleViewport(0);
+	}
+
 	onMount(() => {
 		isMounted = true;
 		handleObservation();

@@ -19,6 +19,8 @@
 {#if isMounted && UserDetailsStore}
 	<div class="mt-4">
 		<DataGrid
+			search={[]}
+			searchItems={user.customerList}
 			stickyHeader
 			dynamicHeaders={[
 				{ text: 'ID' },

@@ -7,6 +7,7 @@
 	let randomN = Math.floor(Math.random() * 10000);
 	export let id: string = 'dg-' + randomN,
 		search: boolean | Array<number> = false, // [0,1,2] will only allow to search TD indexes from this array // empty [] will hide dropdown
+		searchItems: Array<any> = [],
 		className: string = '',
 		componentClass: string = '',
 		thClass: string = '',
@@ -311,41 +312,46 @@
 		recSearchTmr = setTimeout(function () {
 			isSearching = true;
 
-			var filter, table, tr, td, i, txtValue;
-			filter = searchString.toUpperCase();
-			table = document.getElementById(id);
-			tr = table.querySelectorAll('.g-r');
+			if (searchItems.length) {
+				// ADD LOGIC FOR ITEMS SEARCH
+			} else {
+				var filter, table, tr, td, i, txtValue;
+				filter = searchString.toUpperCase();
+				table = document.getElementById(id);
+				tr = table.querySelectorAll('.g-r');
 
-			// Loop through all table rows, and hide those who don't match the search query
-			for (i = 0; i < tr.length; i++) {
-				if (filter === '') {
-					tr[i]['style'].display = '';
-					continue;
-				}
-				if (searchIsolate && searchIsolate !== -100) {
-					td = [tr[i].querySelectorAll('.g-c')[searchIsolate]];
-				} else {
-					td = tr[i].querySelectorAll('.g-c');
-				}
-				var found = false;
-				tdsearch: for (let a = 0; a < td.length; a++) {
-					if (td[a]) {
-						txtValue = td[a].textContent || td[a].innerText;
-						if (txtValue.toUpperCase().indexOf(filter) > -1) {
-							//tr[i].style.display = "";
-							found = true;
-							break tdsearch;
-						} else {
-							found = false;
+				// Loop through all table rows, and hide those who don't match the search query
+				for (i = 0; i < tr.length; i++) {
+					if (filter === '') {
+						tr[i]['style'].display = '';
+						continue;
+					}
+					if (searchIsolate && searchIsolate !== -100) {
+						td = [tr[i].querySelectorAll('.g-c')[searchIsolate]];
+					} else {
+						td = tr[i].querySelectorAll('.g-c');
+					}
+					var found = false;
+					tdsearch: for (let a = 0; a < td.length; a++) {
+						if (td[a]) {
+							txtValue = td[a].textContent || td[a].innerText;
+							if (txtValue.toUpperCase().indexOf(filter) > -1) {
+								//tr[i].style.display = "";
+								found = true;
+								break tdsearch;
+							} else {
+								found = false;
+							}
 						}
 					}
-				}
-				if (found) {
-					tr[i]['style'].display = '';
-				} else {
-					tr[i]['style'].display = 'none';
+					if (found) {
+						tr[i]['style'].display = '';
+					} else {
+						tr[i]['style'].display = 'none';
+					}
 				}
 			}
+
 			setTimeout(function () {
 				isSearching = false;
 			}, 200);
