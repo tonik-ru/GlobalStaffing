@@ -11,6 +11,7 @@
 	export let id = 'bbEach-' + randomN;
 	export let items = [];
 	export let scrollObservingElement: Object | String = window;
+	export let itemsPerPage = 50;
 
 	let scrollY;
 	let scrollHeight;
@@ -19,7 +20,6 @@
 	let item;
 	let isMounted = false;
 	let observer;
-	let maxShow = 50;
 
 	onMount(() => {
 		isMounted = true;
@@ -70,14 +70,14 @@
 		}
 
 		if (scrollY >= (scrollHeight - observerH) * 0.9) {
-			maxShow += maxShow;
+			itemsPerPage += itemsPerPage;
 		}
 	};
 </script>
 
 {#if isMounted}
 	{#each items as item, index}
-		{#if index < maxShow}
+		{#if index < itemsPerPage}
 			<slot {item} />
 		{/if}
 	{/each}
