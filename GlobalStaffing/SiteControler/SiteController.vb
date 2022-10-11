@@ -1046,8 +1046,8 @@ Public Class SiteController
 #Region "Reports"
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function getReports() As HttpResponseMessage
-        Return restReports.GetReports(Request)
+    Public Function getReports(<FromBody> req As GetReportsInput) As HttpResponseMessage
+        Return restReports.GetReports(Request, req)
     End Function
 
     <HttpPost>

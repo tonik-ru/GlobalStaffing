@@ -508,7 +508,7 @@ Public Class restTransactions
         Dim ActiveCustomer As Customer
 
         If req.customerID > 0 Then
-            If Not SessionBasket.CurrentVisitor.ActiveCustomer.IsMasterCustomer OrElse Not Request.GetRequestContext.Principal.IsInRole("master") Then
+            If Not SessionBasket.CurrentVisitor.ActiveCustomer.IsMasterCustomer OrElse Not Request.GetRequestContext.Principal.IsInRole("AllowMasterTransactions") Then
                 Throw New gsException("Not allowed")
             ElseIf req.accountID > 0 Then
                 Throw New gsException("Not allowed")

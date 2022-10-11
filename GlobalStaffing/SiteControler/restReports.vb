@@ -1,18 +1,31 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
+Imports System.ServiceModel.Configuration
 Imports System.Windows.Controls
 Imports OfficeOpenXml
 Imports OfficeOpenXml.Table.PivotTable
 Imports Twilio.Rest
 
 Public Class restReports
-    Public Shared Function GetReports(Request As HttpRequestMessage) As HttpResponseMessage
+    Public Shared Function GetReports(Request As HttpRequestMessage, req As GetReportsInput) As HttpResponseMessage
+        Dim ActiveCustomer As Customer
+        Dim superUser As Boolean
+        If req IsNot Nothing AndAlso req.customerID > 0 Then
+            If Not SessionBasket.CurrentVisitor.ActiveCustomer.IsMasterCustomer OrElse Not Request.GetRequestContext.Principal.IsInRole("AllowMasterTransactions") Then
+                Throw New gsException("Not allowed")
+            End If
+
+            ActiveCustomer = New Customer(req.customerID)
+            superUser = True
+        Else
+            ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+            superUser = SessionBasket.CurrentVisitor.User.SuperUser
+        End If
+
         Dim output As New List(Of Report)
+        Dim P = ActiveCustomer.Permission
 
-        Dim U = SessionBasket.CurrentVisitor.User
-        Dim P = SessionBasket.CurrentVisitor.ActiveCustomer.Permission
-
-        If P.AllowReportTransactions OrElse U.SuperUser Then
+        If superUser OrElse P.AllowReportTransactions Then
             Dim R = New Report With {.id = 1, .name = "Transaction Details"}
             R.creterias.Add(New ReportCriteria With {.id = 1, .name = "Type", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 1, .dataValues = New List(Of LookupItem)})
             R.creterias(0).dataValues.Add(New LookupItem() With {.ID = 1, .Value = "First-In First-Out"})
@@ -30,11 +43,11 @@ Public Class restReports
             output.Add(R)
         End If
 
-        If P.AllowReportPL OrElse U.SuperUser Then
+        If superUser OrElse P.AllowReportPL Then
             Dim R = New Report With {.id = 2, .name = "Profits & Losses"}
             R.creterias.Add(New ReportCriteria With {.id = 1, .name = "Wallet", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = True})
             R.creterias(0).dataValues.Add(New LookupItem() With {.ID = "0", .Value = "All"})
-            For Each A In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Where(Function(x) x.Type = eAccountType.IncomeWallet OrElse x.Type = eAccountType.StorageWallet)
+            For Each A In ActiveCustomer.Accounts.Where(Function(x) x.Type = eAccountType.IncomeWallet OrElse x.Type = eAccountType.StorageWallet)
                 R.creterias(0).dataValues.Add(New LookupItem() With {.ID = A.ID, .Value = A.DisplayName})
             Next
             R.creterias.Add(New ReportCriteria With {.id = 2, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1)})
@@ -46,11 +59,11 @@ Public Class restReports
             output.Add(R)
         End If
 
-        If P.AllowInvoices OrElse P.AllowInternalInvoices OrElse U.SuperUser Then
+        If superUser OrElse P.AllowInvoices OrElse P.AllowInternalInvoices Then
             Dim R = New Report With {.id = 3, .name = "Activity"}
             R.creterias.Add(New ReportCriteria With {.id = 1, .name = "Wallet", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = False})
             R.creterias(0).dataValues.Add(New LookupItem() With {.ID = "0", .Value = "All"})
-            For Each A In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Where(Function(x) x.Type = eAccountType.IncomeWallet OrElse x.Type = eAccountType.StorageWallet)
+            For Each A In ActiveCustomer.Accounts.Where(Function(x) x.Type = eAccountType.IncomeWallet OrElse x.Type = eAccountType.StorageWallet)
                 R.creterias(0).dataValues.Add(New LookupItem() With {.ID = A.ID, .Value = A.DisplayName})
             Next
             R.creterias.Add(New ReportCriteria With {.id = 2, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1), .required = False})
@@ -80,7 +93,7 @@ Public Class restReports
             output.Add(R)
         End If
 
-        If P.AllowInvoices OrElse P.AllowInternalInvoices OrElse U.SuperUser Then
+        If superUser OrElse P.AllowInvoices OrElse P.AllowInternalInvoices Then
             Dim R = New Report With {.id = 4, .name = "Scheduled Payments"}
             R.creterias.Add(New ReportCriteria With {.id = 1, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1)})
             R.creterias.Add(New ReportCriteria With {.id = 2, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
@@ -96,7 +109,7 @@ Public Class restReports
             output.Add(R)
         End If
 
-        If P.AllowNftAssets OrElse U.SuperUser Then
+        If superUser OrElse P.AllowNftAssets Then
             Dim R = New Report With {.id = 5, .name = "NFT Clients"}
             R.creterias.Add(New ReportCriteria With {.id = 1, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1)})
             R.creterias.Add(New ReportCriteria With {.id = 2, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
@@ -108,7 +121,7 @@ Public Class restReports
             output.Add(R)
         End If
 
-        If P.AllowNftAssets OrElse U.SuperUser Then
+        If superUser OrElse P.AllowNftAssets Then
             Dim R = New Report With {.id = 6, .name = "NFT Income"}
             R.creterias.Add(New ReportCriteria With {.id = 1, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1)})
             R.creterias.Add(New ReportCriteria With {.id = 2, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
@@ -120,7 +133,7 @@ Public Class restReports
             output.Add(R)
         End If
 
-        If (P.AllowReportTransactions OrElse U.SuperUser) AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.Select(Function(x) x.Value).FirstOrDefault(Function(x) x.isCredit) IsNot Nothing Then
+        If (superUser OrElse P.AllowReportTransactions) AndAlso ActiveCustomer.AllCoins.Select(Function(x) x.Value).FirstOrDefault(Function(x) x.isCredit) IsNot Nothing Then
             Dim R = New Report With {.id = 7, .name = "Credits and Coupons"}
             R.creterias.Add(New ReportCriteria With {.id = 1, .name = "Client Name", .dataType = ReportCriteria.eCriteriaDataType.Text, .value = "", .required = False})
             R.creterias.Add(New ReportCriteria With {.id = 2, .name = "Issued From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1)})
@@ -139,6 +152,18 @@ Public Class restReports
     End Function
 
     Public Shared Function RunReport(Request As HttpRequestMessage, req As RunReportInput) As HttpResponseMessage
+        Dim ActiveCustomer As Customer
+        If req.customerID > 0 Then
+            If Not SessionBasket.CurrentVisitor.ActiveCustomer.IsMasterCustomer OrElse Not Request.GetRequestContext.Principal.IsInRole("AllowMasterTransactions") Then
+                Throw New gsException("Not allowed")
+            End If
+
+            ActiveCustomer = New Customer(req.customerID)
+        Else
+            ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+        End If
+
+
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim params As New List(Of SqlParameter)
         Dim breakdownList As New List(Of DataRow())
@@ -153,7 +178,7 @@ Public Class restReports
                 Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
                 Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
                 Dim breakdown = CBool(req.Report.creterias.FirstOrDefault(Function(x) x.id = 4).value)
-                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
                 Dim dt As DataTable
                 dt = DB.ExecuteDT(CN, "spGetReportTransactions", params.ToArray)
                 If breakdown = False Then
@@ -174,7 +199,7 @@ Public Class restReports
                 Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
                 Dim breakdown = CBool(req.Report.creterias.FirstOrDefault(Function(x) x.id = 4).value)
                 If wallet <> "0" Then
-                    wallet = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = wallet).Address
+                    wallet = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = wallet).Address
                 End If
                 output = PandLcontentV2(fromDt, toDt, wallet, breakdown)
                 mediaType = "application/json" '"text/HTML"
@@ -185,7 +210,7 @@ Public Class restReports
                 Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
                 Dim breakdown = CBool(req.Report.creterias.FirstOrDefault(Function(x) x.id = 4).value)
                 If wallet <> "0" Then
-                    wallet = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = wallet).Address
+                    wallet = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = wallet).Address
                 End If
                 output = PandLcontent(fromDt, toDt, wallet, breakdown)
                 mediaType = "application/json" '"text/HTML"
@@ -202,9 +227,9 @@ Public Class restReports
                     txID = 0
                 End If
                 If wallet <> "0" Then
-                    wallet = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = wallet).Address
+                    wallet = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = wallet).Address
                 End If
-                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
                 params.Add(New SqlParameter("@type", If(type > 0, type, -1)))
                 If wallet <> "0" Then params.Add(New SqlParameter("@walletAddress", wallet))
                 If fromDt <> "" Then params.Add(New SqlParameter("@fromDt", fromDt))
@@ -237,6 +262,7 @@ Public Class restReports
                 dtOutput.Columns.Add(New DataColumn("ToWallet", GetType(String)))
                 dtOutput.Columns.Add(New DataColumn("FromAccount", GetType(String)))
                 dtOutput.Columns.Add(New DataColumn("ToAccount", GetType(String)))
+                dtOutput.Columns.Add(New DataColumn("ID", GetType(Integer)))
                 For Each row As DataRow In DT.Rows
                     Dim privateCat = ""
                     If qbPrivate IsNot Nothing AndAlso row("privateQBcat").ToString <> "" Then
@@ -262,6 +288,7 @@ Public Class restReports
                     newRow("ToWallet") = row("toWallet")
                     newRow("FromAccount") = row("fromAccountName")
                     newRow("ToAccount") = row("toAccountName")
+                    newRow("ID") = row("id")
                     dtOutput.Rows.Add(newRow)
                 Next
                 breakdownList.Add(dtOutput.Select())
@@ -271,7 +298,7 @@ Public Class restReports
                 Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
                 Dim profile = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
 
-                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
                 If fromDt <> "" Then params.Add(New SqlParameter("@fromDt", fromDt))
                 If toDt <> "" Then params.Add(New SqlParameter("@toDt", toDt))
                 If profile > 0 Then params.Add(New SqlParameter("@profileID", profile))
@@ -305,7 +332,7 @@ Public Class restReports
                 Dim clientName = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
                 Dim showTotal = CBool(req.Report.creterias.FirstOrDefault(Function(x) x.id = 4).value)
 
-                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
                 If fromDt <> "" Then params.Add(New SqlParameter("@fromDt", fromDt))
                 If toDt <> "" Then params.Add(New SqlParameter("@toDt", toDt))
                 If clientName <> "" Then params.Add(New SqlParameter("@clientName", clientName))
@@ -322,7 +349,7 @@ Public Class restReports
                 Dim clientName = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
                 Dim showTotal = CBool(req.Report.creterias.FirstOrDefault(Function(x) x.id = 4).value)
 
-                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
                 If fromDt <> "" Then params.Add(New SqlParameter("@fromDt", fromDt))
                 If toDt <> "" Then params.Add(New SqlParameter("@toDt", toDt))
                 If clientName <> "" Then params.Add(New SqlParameter("@clientName", clientName))
@@ -347,7 +374,7 @@ Public Class restReports
                 If toIDt <> "" Then params.Add(New SqlParameter("@toIssueDt", toIDt))
                 If fromSDt <> "" Then params.Add(New SqlParameter("@fromUsedDt", fromSDt))
                 If toSDt <> "" Then params.Add(New SqlParameter("@toUsedDt", toSDt))
-                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
                 Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportCredits", params.ToArray)
                 breakdownList.Add(dt.Select())
         End Select
