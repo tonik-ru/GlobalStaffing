@@ -2,7 +2,8 @@
 	import { Context, Link, SvgIcon, Button, SearchExpand, Input, Label, Dropdown, Device, Checkbox, Boundary, BottomSheet } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
 	import { device, src, isSafe } from '../../services/utilities/general';
-	import { accounts } from '../../services/utilities/stores';
+	import { deleteParams } from '../../services/utilities/urls';
+	import { accounts, accountsIncludingSub } from '../../services/utilities/stores';
 	import WalletLoader from '../loaders/WalletLoader.svelte';
 	import { scale, fly } from 'svelte/transition';
 	import { Accounts, accountActivity, getAccounts, AccountsInterface } from './services';
@@ -20,6 +21,9 @@
 	onMount(async () => {
 		if (!$accounts.length) {
 			await getAccounts();
+		}
+		if (!$accountsIncludingSub.length) {
+			await getAccounts(false, false, true);
 		}
 		let hasFilter = core.getFilters();
 		let autoHideZeroAccounts = false;
@@ -42,6 +46,16 @@
 
 		if ($params.w == 'wallet') {
 			openWizard = true;
+		}
+		if ($params.aid) {
+			let id = $params.aid;
+			let account = $accountsIncludingSub.find((i) => i.id == id);
+			if (account) {
+				core.details(account);
+			} else {
+				let params = deleteParams({ ['aid']: null }, true);
+				$goto($activeRoute.leaf.node.path, { ...params }, { mode: 'replace' });
+			}
 		}
 
 		isMounted = true;

@@ -95,6 +95,8 @@
 		kind="crystal"
 		centerAlign={data.nfts && data.nfts.length > 0 && $device.desktop ? false : true}
 		hideContent={data.nfts && data.nfts.length > 0 ? true : undefined}
+		onMountURLParameter={{ aid: data.id }}
+		onDestroyURLParameter={{ aid: data.id }}
 		{...$$restProps}
 		on:close={() => dispatch('close')}>
 		<div slot="subtitle" class="">
@@ -345,7 +347,7 @@
 											{#each nft.assets as asset, assetIndex}
 												<div class="nft_asset bg-white ss b-r p-3">
 													<div class="row g-2">
-														<div class="col-12 col-md-8">
+														<div class="col-12 col-md-7">
 															<div class="d-flex flex-row gap-2 ai-c">
 																<div class="p-r">
 																	{#if asset.images && asset.images.length > 0}
@@ -373,8 +375,8 @@
 														</div>
 
 														{#if $MachinesData[i] && $MachinesData[i].workers && $MachinesData[i].workers.length > 0}
-															<div class="col-12 col-md-4 d-flex ai-c">
-																<div class="d-flex flex-row gap-2 ai-c jc-between justify-content-md-end w100">
+															<div class="col-12 col-md-5 d-flex ai-c">
+																<div class="d-flex flex-row gap-2 ai-c jc-between justify-content-md-end ms-auto">
 																	<div class="d-flex flex-row gap-4">
 																		<div class="d-flex flex-column">
 																			<Label text="Current Hash Rate" className="mb-0 nowrap" />
