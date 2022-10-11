@@ -31,9 +31,22 @@
 		hovering = false;
 
 	$: if (hovering && refPopup) {
-		let left = refOrigin.getBoundingClientRect().width + 5;
+		let _refOrigin = refOrigin.getBoundingClientRect();
+		// get and set which side has more space (left/right)
+		if (_refOrigin.left < window.innerWidth / 2) {
+			refPopup.style.left = _refOrigin.width + 5 + 'px';
+		} else {
+			refPopup.style.right = _refOrigin.width + 5 + 'px';
+		}
+
 		refPopup.style.top = '0px';
-		refPopup.style.left = left + 'px';
+
+		let _refPopup = refPopup.getBoundingClientRect(); // refPopup must be call here
+		// get and set vartically between viewport
+		if (_refPopup.bottom > window.innerHeight) {
+			let topPosition = _refPopup.bottom - window.innerHeight;
+			refPopup.style.top = -topPosition + 'px';
+		}
 	}
 
 	onMount(async () => {
@@ -74,7 +87,7 @@
 	};
 
 	const toggleHover = () => {
-		if ($device.desktop) {
+		if ($device.desktop && zoomHover) {
 			hovering = !hovering;
 		} else {
 			// if its not desktop then its must be by click
