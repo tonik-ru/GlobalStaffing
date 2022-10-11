@@ -7,8 +7,8 @@
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { SvgIcon } from '../../services/elements';
-	import { hover } from '../../services/utilities/general';
+	import { SvgIcon, ModalHandler } from '../../services/elements';
+	import { hover, device } from '../../services/utilities/general';
 
 	export let src: string = '',
 		alt: string = '',
@@ -27,6 +27,7 @@
 		isMounted = false,
 		refOrigin,
 		refPopup,
+		mobilePopup = false,
 		hovering = false;
 
 	$: if (hovering && refPopup) {
@@ -56,6 +57,7 @@
 		}, 0);
 	});
 
+	// old hover method
 	const _hover = (node) => {
 		if (zoomHover) {
 			node.onmouseover = () => {
@@ -63,13 +65,21 @@
 				// console.log('over');
 			};
 			node.onmouseout = () => {
-				setTimeout(() => {
-					hovering = false;
-				}, 10);
+				hovering = false;
 				// console.log('out');
 			};
 		} else {
 			return undefined;
+		}
+	};
+
+	const toggleHover = () => {
+		if ($device.desktop) {
+			hovering = !hovering;
+		} else {
+			// if its not desktop then its must be by click
+			// open modal here
+			mobilePopup = true;
 		}
 	};
 </script>
@@ -82,8 +92,8 @@
 		class:ni={loadFailed}
 		style="{maxWidth ? `width:${maxWidth};max-width:${maxWidth};` : ''}{maxHeight ? `height:${maxHeight};max-height:${maxHeight};` : ''}"
 		use:hover
-		on:in={() => (hovering = true)}
-		on:out={() => (hovering = false)}>
+		on:in={toggleHover}
+		on:out={toggleHover}>
 		{#if loadFailed}
 			<div class="d-flex w-100 jc-c align-self-center p-a">
 				<SvgIcon icon="warning-black" size={18} />
@@ -92,11 +102,17 @@
 			<img src={srcSet} {alt} class={componentClass} class:isLoading width={width ? width : undefined} height={height ? height : undefined} {...$$restProps} />
 			{#if zoomHover && hovering}
 				<div bind:this={refPopup} class="bg-white b-1 ss b-r bbImg_zoom d-flex ai-c ac-c">
-					<img {src} {alt} class=" b-r" />
+					<img {src} {alt} class="b-r" />
 				</div>
 			{/if}
 		{/if}
 	</div>
+
+	<ModalHandler bind:open={mobilePopup} type="modal" message>
+		<div class="bg-white b-1 ss b-r d-flex ai-c ac-c">
+			<img {src} {alt} class="b-r" />
+		</div>
+	</ModalHandler>
 {/if}
 
 <style>
