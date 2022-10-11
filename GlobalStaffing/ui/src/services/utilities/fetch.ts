@@ -319,7 +319,7 @@ const sessionErrorsHandler = (error) => {
 			modal.modalText = 'Your user is missing permissions to view this page. Please check with your account manager or contact our support team.';
 			modal.modalProps = { kind: 'full', actionText: 'Contact Support', icon: '/nopack/animated-error', allowTopClose: false };
 			modal.modalOnSubmit = () => location.replace('/helpdesk');
-			modal.modalOnClose = () => location.replace('/wallets');
+			modal.modalOnClose = () => location.replace('/');
 			modal.create();
 		}
 	} else {
