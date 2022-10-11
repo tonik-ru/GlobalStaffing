@@ -20,6 +20,8 @@
 	let item;
 	let isMounted = false;
 	let observer;
+	let heightEstimate = 0;
+	let refBottom;
 
 	onMount(() => {
 		isMounted = true;
@@ -69,7 +71,11 @@
 			scrollHeight = observe.scrollHeight;
 		}
 
-		if (scrollY >= (scrollHeight - observerH) * 0.9) {
+		let m = (itemsPerPage / items.length) * 100;
+		let p = Math.round(items.length / m);
+		heightEstimate = observerH * p;
+
+		if (scrollY >= (scrollHeight - observerH - heightEstimate) * 0.8) {
 			itemsPerPage += itemsPerPage;
 		}
 	};
@@ -81,4 +87,5 @@
 			<slot {item} />
 		{/if}
 	{/each}
+	<span class="db hv_obsbtm" style="padding-bottom:{heightEstimate}px" bind:this={refBottom} />
 {/if}
