@@ -31,22 +31,7 @@
 		hovering = false;
 
 	$: if (hovering && refPopup) {
-		let _refOrigin = refOrigin.getBoundingClientRect();
-		// get and set which side has more space (left/right)
-		if (_refOrigin.left < window.innerWidth / 2) {
-			refPopup.style.left = _refOrigin.width + 5 + 'px';
-		} else {
-			refPopup.style.right = _refOrigin.width + 5 + 'px';
-		}
-
-		refPopup.style.top = '0px';
-
-		let _refPopup = refPopup.getBoundingClientRect(); // refPopup must be call here
-		// get and set vartically between viewport
-		if (_refPopup.bottom > window.innerHeight) {
-			let topPosition = _refPopup.bottom - window.innerHeight;
-			refPopup.style.top = -topPosition + 'px';
-		}
+		setPopupPosition();
 	}
 
 	onMount(async () => {
@@ -70,19 +55,22 @@
 		}, 0);
 	});
 
-	// old hover method
-	const _hover = (node) => {
-		if (zoomHover) {
-			node.onmouseover = () => {
-				hovering = true;
-				// console.log('over');
-			};
-			node.onmouseout = () => {
-				hovering = false;
-				// console.log('out');
-			};
+	const setPopupPosition = () => {
+		let _refOrigin = refOrigin.getBoundingClientRect();
+		// get and set which side has more space (left/right)
+		if (_refOrigin.left < window.innerWidth / 2) {
+			refPopup.style.left = _refOrigin.width + 5 + 'px';
 		} else {
-			return undefined;
+			refPopup.style.right = _refOrigin.width + 5 + 'px';
+		}
+
+		refPopup.style.top = '0px';
+
+		let _refPopup = refPopup.getBoundingClientRect(); // refPopup must be call here
+		// get and set vartically between viewport
+		if (_refPopup.bottom > window.innerHeight) {
+			let topPosition = _refPopup.bottom - window.innerHeight;
+			refPopup.style.top = -topPosition + 'px';
 		}
 	};
 
@@ -91,7 +79,6 @@
 			hovering = !hovering;
 		} else {
 			// if its not desktop then its must be by click
-			// open modal here
 			mobilePopup = true;
 		}
 	};
