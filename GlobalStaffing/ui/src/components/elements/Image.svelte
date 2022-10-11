@@ -6,6 +6,7 @@
 
 -->
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { SvgIcon } from '../../services/elements';
 
 	export let src: string = '',
@@ -17,27 +18,49 @@
 		maxWidth: string | number = '',
 		maxHeight: string = ''; // 100%, 100px, 100vw,..
 
-	let isLoading = false;
+	let isLoading = false,
+		loadFailed = false,
+		loadDone = false,
+		srcSet,
+		isMounted = false;
 
-	const onload = (el) => {
-		isLoading = true;
-		el.addEventListener('load', () => {
-			isLoading = false;
-		});
-		el.addEventListener('error', () => {
-			isLoading = false;
-		});
-	};
+	onMount(async () => {
+		isMounted = true;
+		setTimeout(async () => {
+			const img = new Image();
+			img.src = src;
+			isLoading = true;
+
+			img.onload = async () => {
+				setTimeout(async () => {
+					isLoading = false;
+					loadDone = true;
+					srcSet = src;
+				}, 0);
+			};
+			img.onerror = () => {
+				isLoading = false;
+				loadFailed = true;
+			};
+		}, 0);
+	});
 </script>
 
-<div class="{isLoading ? 'bg-lightgrey' : ''} p-r d-flex ai-c jc-c {className}" style="{maxWidth ? `max-width:${maxWidth};` : ''}{maxHeight ? `max-height:${maxHeight};` : ''}">
-	{#if isLoading}
-		<div class="d-flex w-100 jc-c align-self-center p-a">
-			<SvgIcon icon="/nopack/animated-fixed-loader" size="md" />
-		</div>
-	{/if}
-	<img use:onload {src} {alt} class={componentClass} class:isLoading width={width ? width : undefined} height={height ? height : undefined} {...$$restProps} />
-</div>
+{#if isMounted}
+	<div
+		class="{!loadDone ? 'bg-lightgrey bg-loading' : ''} p-r d-flex ai-c jc-c {className}"
+		class:disabled={loadFailed}
+		class:ni={loadFailed}
+		style="{maxWidth ? `max-width:${maxWidth};` : ''}{maxHeight ? `max-height:${maxHeight};` : ''}">
+		{#if loadFailed}
+			<div class="d-flex w-100 jc-c align-self-center p-a">
+				<SvgIcon icon="warning-black" size={18} />
+			</div>
+		{:else}
+			<img src={srcSet} {alt} class={componentClass} class:isLoading width={width ? width : undefined} height={height ? height : undefined} {...$$restProps} />
+		{/if}
+	</div>
+{/if}
 
 <style>
 	.isLoading {
