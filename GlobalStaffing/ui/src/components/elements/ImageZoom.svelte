@@ -57,6 +57,17 @@
 		}, 0);
 	});
 
+	const zoom = (e) => {
+		var zoomer = e.currentTarget;
+		let offsetX, offsetY, x, y;
+
+		e.offsetX ? (offsetX = e.offsetX) : '';
+		e.offsetY ? (offsetY = e.offsetY) : '';
+		x = (offsetX / zoomer.offsetWidth) * 100;
+		y = (offsetY / zoomer.offsetHeight) * 100;
+		zoomer.style.backgroundPosition = x + '% ' + y + '%';
+	};
+
 	const setPopupPosition = () => {
 		let _refOrigin = refOrigin.getBoundingClientRect(),
 			_refPopup = refPopup.getBoundingClientRect();
@@ -134,7 +145,7 @@
 		{:else}
 			<img src={srcSet} {alt} class={componentClass} class:isLoading width={width ? width : undefined} height={height ? height : undefined} {...$$restProps} />
 			{#if zoomHover && hovering}
-				<div bind:this={refPopup} on:mousewheel|preventDefault={handleWheel} class="bg-white b-1 ss b-r bbImg_zoom d-flex ai-c ac-c overflow-hidden">
+				<div bind:this={refPopup} style="background-image: url({src});" on:mousewheel|preventDefault on:mousemove={zoom} class="b-1 ss b-r bbImg_zoom d-flex ai-c ac-c">
 					<img bind:this={refImage} {src} {alt} class="b-r" />
 				</div>
 			{/if}
@@ -159,6 +170,9 @@
 
 	.bbImg_zoom {
 		position: absolute;
+		overflow: hidden;
+		cursor: zoom-in;
+		border: 0px solid white;
 		z-index: 1000;
 		max-width: 70vw;
 		max-height: 80vh;
@@ -166,5 +180,8 @@
 	.bbImg_zoom img {
 		max-height: inherit;
 		max-width: inherit;
+	}
+	.bbImg_zoom img:hover {
+		opacity: 0;
 	}
 </style>
