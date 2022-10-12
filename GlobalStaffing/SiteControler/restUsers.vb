@@ -1521,6 +1521,9 @@ Public Class restUsers
             End If
         End If
 
+        If String.IsNullOrEmpty(req.phone) Then req.phone = ""
+        If String.IsNullOrEmpty(req.emailAddress) Then req.emailAddress = ""
+
         Dim KYC = SessionBasket.KYC(ActiveUser.KYCid)
 
         Dim email = req.emailAddress
