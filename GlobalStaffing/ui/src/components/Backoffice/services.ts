@@ -45,11 +45,31 @@ type VerifiedByIDType = {
 	id: number | string;
 };
 
+type VerifyPhoneEmailInput = {
+	userID: number;
+	authentication?: any;
+	phoneCountry?: string;
+	phone?: string;
+	emailAddress?: string;
+	emailCode?: string;
+	phoneCode?: string;
+};
+class VerifyPhoneEmailInterface {
+	open: boolean = false;
+	type: number;
+	user: object;
+	send: boolean = false;
+	verifyPhoneEmailInput: VerifyPhoneEmailInput = {
+		userID: 0,
+	};
+}
+
 export const BackofficeInterface = writable(new getUsers());
 export const UsersResult = writable(new getUsersResult());
 export const UserDetails = writable(new userDetails());
 export const VerifyIdentityUI = writable(new VIUI());
-export const VerifiedIdentities = writable([]);
+export const VerifiedIdentities = writable<Array<VerifiedByIDType>>();
+export const ChangePhoneEmail = writable(new VerifyPhoneEmailInterface());
 
 export class Backoffice {
 	getUsers = async () => {
@@ -139,5 +159,54 @@ export class Backoffice {
 		storeUpdate(VerifyIdentityUI, new VIUI());
 	};
 
-	changePhoneEmail = async (type) => {};
+	changePhoneEmail = async (config: { type: number; user: any; code?: string; send?: boolean }) => {
+		let pass = get(ChangePhoneEmail);
+		if (!config.code) {
+			pass.open = true;
+			pass.type = config.type;
+			pass.user = config.user;
+			pass.verifyPhoneEmailInput.userID = config.user.id;
+			debugger;
+			if (config.send) {
+				let response = await fetch.POSTJSON('verifyPhoneEmail', pass.verifyPhoneEmailInput);
+				pass.open = true;
+				if (response.ok) {
+					let res = await response.json();
+					pass.send = true;
+					storeUpdate(ChangePhoneEmail, pass);
+				} else {
+					pass.send = false;
+					storeUpdate(ChangePhoneEmail, pass);
+				}
+			} else {
+				storeUpdate(ChangePhoneEmail, pass);
+			}
+		} else {
+			let response = await fetch.POSTJSON('verifyPhoneEmail', pass.verifyPhoneEmailInput);
+			pass.open = true;
+			if (response.ok) {
+				let res = await response.json();
+				modal.modalType = 'Success';
+				modal.modalOpen = true;
+				if (pass.type === 1) {
+					modal.modalTitle = 'Email Change Successful';
+					modal.modalText = `User's email address was changed to ${pass.verifyPhoneEmailInput.emailAddress}`;
+				} else {
+					modal.modalTitle = 'Email Phone Number Successful';
+					modal.modalText = `User's phone number was changed to ${pass.verifyPhoneEmailInput.phone}`;
+				}
+				modal.create();
+				await this.resetChangePhoneEmail();
+			} else {
+				pass.send = false;
+				storeUpdate(ChangePhoneEmail, pass);
+			}
+		}
+	};
+	resetChangePhoneEmail = async () => {
+		let r = new VerifyPhoneEmailInterface();
+		console.log(r);
+		debugger;
+		storeUpdate(ChangePhoneEmail, r);
+	};
 }

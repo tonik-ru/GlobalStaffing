@@ -171,7 +171,7 @@
 			]}
 			bind:activeComponent />
 		{#if activeComponent == 'Details'}
-			<UserDetailsView bind:UserDetailsStore={$UserDetails} />
+			<UserDetailsView bind:UserDetailsStore={$UserDetails} bind:user={selectedUser} />
 		{:else if activeComponent == 'Accounts'}
 			<UserAccountsView bind:UserDetailsStore={$UserDetails} bind:user={selectedUser} />
 		{/if}

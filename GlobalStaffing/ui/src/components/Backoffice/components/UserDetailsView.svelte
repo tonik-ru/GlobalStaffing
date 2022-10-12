@@ -1,10 +1,11 @@
 <script lang="ts">
-	import { Dropdown, Input, Button, Daterange, ToggleSwitch, Label, DataGrid, SvgIcon, Context, Modal, Tabs, ImageGallery, ImageZoom, Link } from '../../../services/elements';
+	import { Dropdown, Input, Button, Phone, ToggleSwitch, Label, DataGrid, SvgIcon, Context, Modal, Tabs, ImageGallery, ImageZoom, Link, ModalHandler } from '../../../services/elements';
 	import { onMount } from 'svelte';
-	import { Backoffice } from '../services';
+	import { Backoffice, ChangePhoneEmail } from '../services';
 	import { FormatString } from '../../../services/utilities/format';
 
 	export let UserDetailsStore;
+	export let user;
 
 	let core = new Backoffice();
 	let isMounted = false;
@@ -22,17 +23,12 @@
 		{#if kyc}
 			<div class="w100 mb-4">
 				<h6>Actions Panel</h6>
-				<Button text="Change Email" icon="envelope-o" size="sm" iconSize={20} kind="default" onClick={core.changePhoneEmail(1)} />
-				<Button text="Change Phone" icon="phone" size="sm" iconSize={20} kind="default" onClick={core.changePhoneEmail(2)} />
+				<Button text="Change Email" icon="envelope-o" size="sm" iconSize={20} kind="default" onClick={() => core.changePhoneEmail({ type: 1, user: user })} />
+				<Button text="Change Phone" icon="phone" size="sm" iconSize={20} kind="default" onClick={() => core.changePhoneEmail({ type: 2, user: user })} />
 				<Button text="Reset 2FA" icon="refresh" size="sm" iconSize={20} kind="default" />
 				<Button text="Reset Questions" icon="refresh" size="sm" iconSize={20} kind="default" />
 				<Button text="Reset Password" icon="refresh" size="sm" iconSize={20} kind="default" />
-				<Button
-					text={UserDetailsStore.blockLevel > 0 ? 'Unblock User' : 'Block User'}
-					icon={UserDetailsStore.blockLevel > 0 ? 'thumbs-o-up' : 'thumbs-o-down'}
-					size="sm"
-					iconSize={20}
-					kind="default" />
+				<Button text={user.blockLevel > 0 ? 'Unblock User' : 'Block User'} icon={user.blockLevel > 0 ? 'thumbs-o-up' : 'thumbs-o-down'} size="sm" iconSize={20} kind="default" />
 			</div>
 			<div class="d-flex ai-s gap-5">
 				<div>
@@ -198,16 +194,29 @@
 			</div>
 		{/if}
 	</div>
-	<!-- <ImageGallery
-		images={UserDetailsStore.documents}
-		pathPrefix="/asset/"
-		itemsConstructor="image:filename"
-		dynamicGallery={true}
-		className=""
-		buttonText=""
-		buttonIcon="image-full"
-		buttonIconSize={24}
-		buttonClass="btn-circle" /> -->
+{/if}
+
+{#if $ChangePhoneEmail.open}
+	<ModalHandler
+		bind:open={$ChangePhoneEmail.open}
+		title="Change {$ChangePhoneEmail.type === 1 ? 'Email Address' : 'Phone Number'}"
+		kind="empty"
+		actionText="Verify"
+		on:submit={() => core.changePhoneEmail({ type: $ChangePhoneEmail.type, user: $ChangePhoneEmail.user, send: true })}>
+		<div class="d-flex flex-column gap-2">
+			{#if $ChangePhoneEmail.type === 1}
+				{#if !$ChangePhoneEmail.send}
+					<Input placeholder="New Email Address..." bind:value={$ChangePhoneEmail.verifyPhoneEmailInput.emailAddress} />
+				{:else}
+					<Input placeholder="Code..." bind:value={$ChangePhoneEmail.verifyPhoneEmailInput.emailCode} />
+				{/if}
+			{:else if !$ChangePhoneEmail.send}
+				<Phone placeholder="New Phone Number" bind:phoneCountry={$ChangePhoneEmail.verifyPhoneEmailInput.phoneCountry} bind:phoneNumber={$ChangePhoneEmail.verifyPhoneEmailInput.phone} />
+			{:else}
+				<Input placeholder="Code..." bind:value={$ChangePhoneEmail.verifyPhoneEmailInput.phoneCode} />
+			{/if}
+		</div>
+	</ModalHandler>
 {/if}
 
 <style>
