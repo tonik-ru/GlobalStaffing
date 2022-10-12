@@ -1505,14 +1505,13 @@ Public Class restUsers
 
     Public Shared Function VerifyPhoneEmail(Request As HttpRequestMessage, req As VerifyPhoneEmailInput) As HttpResponseMessage
         'if backoffice/customer support is changing phone or email, then "verifyIdentity" should be triggered first!!!
-        Dim output As New VerifyPhoneEmailResult
-        Dim errors As New List(Of DataItem)
+        Dim output As New VerifyPhoneEmailResult With {.errors = New List(Of DataItem)}
         Dim ActiveUser = SessionBasket.CurrentVisitor.User
         Dim changeSomeone As Boolean
 
         If req.userID > 0 AndAlso req.userID <> ActiveUser.ID Then
             If Not SessionBasket.CurrentVisitor.ActiveCustomer.IsMasterCustomer OrElse Not Request.GetRequestContext.Principal.IsInRole("AllowMasterUsers") Then
-                errors.Add(New DataItem With {.ID = "critical", .Value = "Not allowed"})
+                output.errors.Add(New DataItem With {.ID = "critical", .Value = "Not allowed"})
             Else
                 changeSomeone = True
                 Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@userid", req.userID), New SqlParameter("@masterCustomerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID)})
@@ -1532,13 +1531,13 @@ Public Class restUsers
 
 
         If phone = "" AndAlso email = "" Then
-            errors.Add(New DataItem With {.ID = "critical", .Value = "Verificatrion Data missing"})
+            output.errors.Add(New DataItem With {.ID = "critical", .Value = "Verificatrion Data missing"})
         ElseIf phone <> "" AndAlso req.phoneCountry = "" Then
-            errors.Add(New DataItem With {.ID = "critical", .Value = "Phone Country missing"})
+            output.errors.Add(New DataItem With {.ID = "critical", .Value = "Phone Country missing"})
         Else
             If Not changeSomeone AndAlso phone <> "" AndAlso phone <> ActiveUser.Mobile AndAlso ActiveUser.MobileVerified Then
                 If email <> "" Then
-                    errors.Add(New DataItem With {.ID = "critical", .Value = "Changed Phone and Email at the same time is not allowed"})
+                    output.errors.Add(New DataItem With {.ID = "critical", .Value = "Changed Phone and Email at the same time is not allowed"})
                 Else
                     Dim check = CheckUser("", phone, "")
                     If check <> "" Then
@@ -1558,7 +1557,7 @@ Public Class restUsers
                 End If
             ElseIf Not changeSomeone AndAlso email <> "" AndAlso email.ToLower <> ActiveUser.Email.ToLower AndAlso ActiveUser.EmailVerified Then
                 If phone <> "" Then
-                    errors.Add(New DataItem With {.ID = "critical", .Value = "Changed Phone and Email at the same time is not allowed"})
+                    output.errors.Add(New DataItem With {.ID = "critical", .Value = "Changed Phone and Email at the same time is not allowed"})
                 Else
                     Dim check = CheckUser("", "", email)
                     If check <> "" Then
@@ -1592,7 +1591,7 @@ Public Class restUsers
             End If
         End If
 
-        If errors.Count = 0 AndAlso (output.authentication Is Nothing OrElse output.authentication.success) Then
+        If output.errors.Count = 0 AndAlso (output.authentication Is Nothing OrElse output.authentication.success) Then
             If phone <> "" AndAlso phone <> ActiveUser.Mobile Then
                 Dim phoneInfo = siteKyc.GetPhoneNumberDetails(req.phoneCountry, req.phone, "")
                 If phoneInfo.ErrorText <> "" Then
@@ -1611,7 +1610,7 @@ Public Class restUsers
             End If
         End If
 
-        If errors.Count = 0 AndAlso (output.authentication Is Nothing OrElse output.authentication.success) Then
+        If output.errors.Count = 0 AndAlso (output.authentication Is Nothing OrElse output.authentication.success) Then
             Dim sendCodes As Boolean = False
             If (verifyFlag = "emailphone" OrElse verifyFlag = "phone") AndAlso req.phoneCode = "" Then
                 sendCodes = True
@@ -1674,7 +1673,7 @@ Public Class restUsers
             End If
         End If
 
-        Dim res As HttpResponseMessage = Request.CreateResponse(If(errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        Dim res As HttpResponseMessage = Request.CreateResponse(If(output.errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
