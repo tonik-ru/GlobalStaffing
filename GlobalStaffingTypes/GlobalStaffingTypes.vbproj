@@ -208,6 +208,7 @@
     <Compile Include="TransactionCredit.vb" />
     <Compile Include="TransactionDetail.vb" />
     <Compile Include="TransactionPath.vb" />
+    <Compile Include="WalletAppInfo.vb" />
     <Compile Include="WalletBasket.vb" />
     <Compile Include="WalletBlockInfo.vb" />
     <Compile Include="WyreAppData.vb" />

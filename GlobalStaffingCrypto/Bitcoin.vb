@@ -136,7 +136,7 @@ Public Class Bitcoin
             Return Nothing
         End If
         Dim builder = Network.CreateTransactionBuilder()
-        Dim t As Transaction = Nothing
+        Dim t As NBitcoin.Transaction = Nothing
         Dim missing As NBitcoin.Money = Nothing
         Try
             t = builder.AddCoins(Coins).AddKeys(key).Send(key.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey, New Money(amount, MoneyUnit.Satoshi)) _
@@ -181,7 +181,7 @@ Public Class Bitcoin
         Dim builder = Network.CreateTransactionBuilder()
         builder.OptInRBF = True
 
-        Dim t As Transaction = Nothing
+        Dim t As NBitcoin.Transaction = Nothing
         Try
             If fee Is Nothing Then
                 t = builder.AddCoins(Coins).AddKeys(key).Send(BitcoinAddress.Create(toAddress, Network), New Money(amount, MoneyUnit.Satoshi)) _
@@ -574,7 +574,7 @@ Public Class Bitcoin
         Dim key As New BitcoinSecret(privateKey, Network)
         Dim tx = Await client.GetRawTransactionAsync(uint256.Parse(txID)).ConfigureAwait(False)
         Dim builder = Network.CreateTransactionBuilder()
-        Dim t As Transaction = Nothing
+        Dim t As NBitcoin.Transaction = Nothing
         Dim needMoreFunds As Boolean
         Try
             Dim coins = tx.Inputs.Select(Function(c) GetCoinFromTxIn(client, c).GetAwaiter().GetResult).ToArray

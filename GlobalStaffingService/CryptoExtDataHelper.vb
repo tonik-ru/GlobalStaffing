@@ -10,6 +10,13 @@ Public Class CryptoExtDataHelper
             }
     End Function
 
+    Public Shared Function CreateExtData(id As Integer) As ExtData
+        Return New ExtData With
+            {
+                .ThemeId = id
+            }
+    End Function
+
     Public Shared Function CreateExtData(td As TransactionDetail) As ExtData
         If td Is Nothing Then Return Nothing
         Return New ExtData With

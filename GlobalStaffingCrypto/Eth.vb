@@ -767,6 +767,24 @@ Public Class EthBase
         Return New AbiFunc With {.Name = "transfer", .Type = "ERC20", .Params = p}
     End Function
 
+    Public Async Function GetBlockTransactionsAsync(coins As List(Of CryptoCoin), startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent))
+        Dim body = Newtonsoft.Json.JsonConvert.SerializeObject(coins.Where(Function(w) Not String.IsNullOrEmpty(w.ContractAddress)).Select(Function(x) x.ContractAddress))
+        Dim url = NodeURL & $"api/ETH/mainnet/tx/all?fromBlock={startBlock.ToString}&toBlock={endBlock.ToString}"
+        Dim data As String
+        Dim wc As New WebClient
+        Dim timestamp = Stopwatch.GetTimestamp()
+        wc.Headers.Add(HttpRequestHeader.ContentType, "application/json")
+        Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
+        Try
+            data = Await Executor.ExecuteWithRetryAsync(Function() wc.UploadStringTaskAsync(url, body), 3).ConfigureAwait(False)
+        Catch ex As Exception
+            Throw New Exception("Error in GetBlockTransactionsAsync elapsed: " & New TimeSpan(Stopwatch.GetTimestamp() - timestamp).TotalSeconds & $" /  Url: {url}{vbTab}payload: {body}", ex)
+        Finally
+            NodeHeavyAccessLimit.Release(1)
+        End Try
+
+    End Function
+
     Private Async Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), startblock As BigInteger, coin As CryptoCoin, web3 As Web3, endBlock As BigInteger, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO)))
         If coin.CoinCode.ToLower = "btc" Then Return New List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO))
         Dim addresses = AddressList.Select(Function(x) Nethereum.Util.AddressUtil.Current.ConvertToChecksumAddress(x).EnsureHexPrefix)
