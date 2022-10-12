@@ -1,13 +1,17 @@
 import { viteCommonjs } from '@originjs/vite-plugin-commonjs';
+import routify from '@roxi/routify/vite-plugin';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import autoprefixer from 'autoprefixer';
 import cssnano from 'cssnano';
+import dns from 'dns';
 import path from 'path';
 import postcssNesting from 'postcss-nesting';
 import sveltePreprocess from 'svelte-preprocess';
 import { defineConfig } from 'vite';
 import { createSvgIconsPlugin } from 'vite-plugin-svg-icons';
 import { ViteWebfontDownload } from 'vite-plugin-webfont-dl';
+
+dns.setDefaultResultOrder('verbatim'); // changes dev 127.0.0.1 to localhost -- dev recaptcha doesn't work with 127.0.0.1
 
 const production = process.env.NODE_ENV === 'production';
 const serverMode = false; // used to handle differnt API endpoints // localhost:44339 or globaltest.com // will also set PRODUCTION to TRUE!
@@ -66,6 +70,18 @@ export default defineConfig({
 			async: true,
 		}),
     	viteCommonjs(),
+		routify({
+			clearRoutifyDir: !production,
+			routesDir: 'src/pages',
+			watch: !production,
+			plugins: [
+				{
+					config: () => ({
+						build: { outDir: 'public/build' },
+					}),
+				},
+			],
+		}),
 		createSvgIconsPlugin({
 			iconDirs: [path.resolve(process.cwd(), '../assets/content/icons')], // Specify the icon folder to be cached
 			symbolId: '[name]', // Specify symbolId format

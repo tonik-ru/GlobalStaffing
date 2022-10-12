@@ -416,7 +416,7 @@
   <ItemGroup>
     <TypeScriptCompile Include="src\main.ts" />
     <TypeScriptCompile Include="src\svelte-shim.d.ts" />
-    <TypeScriptCompile Include="vite.config.ts" />
+    <TypeScriptCompile Include="vite.config.js" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.Common.targets" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <Import Project="$(VSToolsPath)\Node.js Tools\Microsoft.NodejsToolsV2.targets" />

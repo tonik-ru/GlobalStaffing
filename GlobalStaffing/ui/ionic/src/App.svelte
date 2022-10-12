@@ -1,15 +1,18 @@
 <script lang="ts">
-	import 'external-svg-loader';
 	import { Router } from '@roxi/routify';
+	import routes from '../.routify/routes.default.js';
 	import { onMount } from 'svelte';
-	import routes from '../.routify/routes.default.js'
+	import { get } from 'svelte/store';
 	import { themeID } from '../../src/services/utilities/stores';
+	import 'external-svg-loader';
+	// import * as Sentry from '@sentry/browser';
+	// import { Integrations } from '@sentry/tracing';
 	import { ModalHandler } from '../../src/services/elements';
-	import { isProduction, src, device } from '../../src/services/utilities/general';
+	import { isProduction, src, device, runInViewObserver } from '../../src/services/utilities/general';
 	import Theme from '../../src/services/misc/themes';
 	import Storage from '../../src/services/utilities/storage';
-	import { accountInformation } from '../../src/services/utilities/stores';
 	import { handleInit } from '../../src/main-shared';
+	import BSHandler from '../../src/components/modals/BSHandler.svelte';
 
 	import '../../src/css/bootstrap.css';
 	import '../../src/css/webapp.css';
@@ -44,6 +47,8 @@
 			html.setAttribute('data-theme', dark === 'true' ? 'dark' : 'light');
 		}
 
+		runInViewObserver();
+
 		appStarted = true;
 	});
 </script>
@@ -58,14 +63,14 @@
 	<meta name="appVersion" content="__AppVersion__" />
 
 	{#if appStarted}
-		<link rel="stylesheet" href="src/assets/ContentTheme/{tID}/webapp-theme.css?v=__AppVersion__" />
-		<link rel="stylesheet" href="src/assets/ContentTheme/{tID}/webapp_low-theme.css?v=__AppVersion__" />
+		<link rel="stylesheet" href="{src}/assets/ContentTheme/{tID}/webapp-theme.css?v=__AppVersion__" />
+		<link rel="stylesheet" href="{src}/assets/ContentTheme/{tID}/webapp_low-theme.css?v=__AppVersion__" />
 
 		<!-- PWA COLORS AND ICONS -->
-		<link rel="apple-touch-icon" sizes="180x180" href="src/assets/ContentTheme/{tID}/favicon/apple-touch-icon.png" />
-		<link rel="icon" type="image/png" sizes="32x32" href="src/assets/ContentTheme/{tID}/favicon/favicon-32x32.png" />
-		<link rel="icon" type="image/png" sizes="16x16" href="src/assets/ContentTheme/{tID}/favicon/favicon-16x16.png" />
-		<link rel="mask-icon" href="src/assets/ContentTheme/{tID}/favicon/safari-pinned-tab.svg" color={themeSettings.maskIconColor} />
+		<link rel="apple-touch-icon" sizes="180x180" href="{src}/assets/ContentTheme/{tID}/favicon/apple-touch-icon.png" />
+		<link rel="icon" type="image/png" sizes="32x32" href="{src}/assets/ContentTheme/{tID}/favicon/favicon-32x32.png" />
+		<link rel="icon" type="image/png" sizes="16x16" href="{src}/assets/ContentTheme/{tID}/favicon/favicon-16x16.png" />
+		<link rel="mask-icon" href="{src}/assets/ContentTheme/{tID}/favicon/safari-pinned-tab.svg" color={themeSettings.maskIconColor} />
 		<meta name="msapplication-TileColor" content={themeSettings.tileColor} />
 		<meta name="theme-color" content={themeSettings.themeColor} />
 		<!-- END PWA COLORS AND ICONS -->
@@ -76,15 +81,19 @@
 
 	<link rel="manifest" href="{src}/assets/ContentTheme/{tID}/favicon/manifest.json" />
 </svelte:head>
-
 {#if appStarted}
-	<div id="bba" class="device_{deviceName} __t2">
+	<div id="bba" class="device_{deviceName} d-flex flex-column">
 		<Router {routes} />
+		{#if !$device.desktop}
+			<BSHandler className="app_BSH" />
+		{/if}
 	</div>
 {/if}
 
-
 <style>
+	#bba {
+		min-height: 100vh;
+	}
 	.device_m {
 		width: 100%;
 		overflow-x: hidden;
