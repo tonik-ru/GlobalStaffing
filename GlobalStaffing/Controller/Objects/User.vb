@@ -68,13 +68,13 @@ Public Class User
             .MobileCountryCode = uR.Item("phoneMobileCountryCode").ToString
             .EmailVerified = Common.ConvertBoolean(uR.Item("emailAddressVerified"))
             .MobileVerified = Common.ConvertBoolean(uR.Item("phoneMobileVerified"))
-            .emailSecurityCode = uR.Item("emailSecurityCode").ToString
             .Fname = uR.Item("fname").ToString
             .Lname = uR.Item("lname").ToString
             .KYCApproved = If(Common.ConvertDate(uR("kycApprove")) > DateTime.MinValue, True, False)
             .KYCid = Common.ConvertInteger(uR("kycID"))
 
             If uR.Table.Columns.Contains("Password") Then
+                .emailSecurityCode = uR.Item("emailSecurityCode").ToString
                 .Password = uR.Item("Password").ToString
                 .Pin = uR.Item("pin").ToString
                 .TwoFactorKeyID = uR.Item("twoFactorKeyID").ToString
