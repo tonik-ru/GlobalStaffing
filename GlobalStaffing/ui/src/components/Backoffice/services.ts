@@ -5,6 +5,7 @@ import { MultiUpdateStore, UpdateStore, storeUpdate } from '../../services/utili
 import { permissions } from '../../services/utilities/permissions';
 import { ModalCreate } from '../modals/modalHandler';
 import { RecurringModals } from '../modals/recurringModals';
+import { countryCodeToPhoneCode } from '../../services/misc/getCountriesStates';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -161,15 +162,16 @@ export class Backoffice {
 
 	changePhoneEmail = async (config: { type: number; user: any; code?: string; send?: boolean }) => {
 		let pass = get(ChangePhoneEmail);
-		if (!config.code) {
+		if (!pass.verifyPhoneEmailInput.emailCode && !pass.verifyPhoneEmailInput.phoneCode) {
 			pass.open = true;
 			pass.type = config.type;
 			pass.user = config.user;
 			pass.verifyPhoneEmailInput.userID = config.user.id;
-			debugger;
 			if (config.send) {
 				let response = await fetch.POSTJSON('verifyPhoneEmail', pass.verifyPhoneEmailInput);
 				pass.open = true;
+				pass.verifyPhoneEmailInput.emailCode = undefined;
+				pass.verifyPhoneEmailInput.phoneCode = undefined;
 				if (response.ok) {
 					let res = await response.json();
 					pass.send = true;
@@ -183,20 +185,28 @@ export class Backoffice {
 			}
 		} else {
 			let response = await fetch.POSTJSON('verifyPhoneEmail', pass.verifyPhoneEmailInput);
+			pass.verifyPhoneEmailInput.emailCode = undefined;
+			pass.verifyPhoneEmailInput.phoneCode = undefined;
 			pass.open = true;
 			if (response.ok) {
 				let res = await response.json();
+				let _UserDetails = get(UserDetails);
 				modal.modalType = 'Success';
 				modal.modalOpen = true;
 				if (pass.type === 1) {
 					modal.modalTitle = 'Email Change Successful';
 					modal.modalText = `User's email address was changed to ${pass.verifyPhoneEmailInput.emailAddress}`;
+					_UserDetails.data.kyc.emailAddress = pass.verifyPhoneEmailInput.emailAddress;
+					_UserDetails.data.kyc.emailVerified = 1;
 				} else {
 					modal.modalTitle = 'Email Phone Number Successful';
 					modal.modalText = `User's phone number was changed to ${pass.verifyPhoneEmailInput.phone}`;
+					_UserDetails.data.kyc.mobile = pass.verifyPhoneEmailInput.phone;
+					_UserDetails.data.kyc.mobileVerified = 1;
 				}
 				modal.create();
 				await this.resetChangePhoneEmail();
+				storeUpdate(UserDetails, _UserDetails);
 			} else {
 				pass.send = false;
 				storeUpdate(ChangePhoneEmail, pass);
@@ -205,8 +215,6 @@ export class Backoffice {
 	};
 	resetChangePhoneEmail = async () => {
 		let r = new VerifyPhoneEmailInterface();
-		console.log(r);
-		debugger;
 		storeUpdate(ChangePhoneEmail, r);
 	};
 }

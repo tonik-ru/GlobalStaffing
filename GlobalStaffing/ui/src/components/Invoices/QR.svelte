@@ -19,7 +19,7 @@
 </Link>
 
 {#if open}
-	<svelte:component this={Modal} bind:open {title} {text} {html} width="500" widget kind="noaction" on:close={() => dispatch('close')}>
+	<svelte:component this={Modal} bind:open {title} {text} {html} width={500} widget kind="noaction" on:close={() => dispatch('close')}>
 		<span class="AlignCenter">
 			<QrCode {value} size="300" padding="0" />
 		</span>

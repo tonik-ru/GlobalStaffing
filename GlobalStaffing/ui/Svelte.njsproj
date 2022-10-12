@@ -500,6 +500,7 @@
     <Content Include="src\services\misc\Boundary\Boundary.svelte" />
     <Content Include="src\services\misc\Boundary\createBoundary.js" />
     <Content Include="src\services\misc\Boundary\DefaultBoundary.js" />
+    <Content Include="src\services\misc\phoneCodes.json" />
     <Content Include="src\services\utilities\fingerprint.js" />
     <Content Include="src\services\utilities\jsonViewer.js" />
     <Content Include="src\services\utilities\submitform.js" />

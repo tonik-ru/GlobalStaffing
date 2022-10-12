@@ -213,7 +213,7 @@
 								{/if}
 							</div>
 						</div>
-						<div class="g-c">{FormatString.Currency(item.fromAmountFiat)}</div>
+						<div class="g-c">-{FormatString.Currency(item.fromAmountFiat)}</div>
 						<div class="g-c">{FormatString.Currency(item.toAmountFiat)}</div>
 						<div class="g-c">{`${item.toAmount} ${item.toCoinCode}`}</div>
 						<div class="g-c">{FormatString.Currency(item.runningBalance)}</div>

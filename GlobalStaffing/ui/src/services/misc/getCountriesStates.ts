@@ -1,6 +1,6 @@
 import fetch from '../utilities/fetch';
 import Storage from '../utilities/storage';
-
+import { codes } from './phoneCodes.json';
 const storage = new Storage();
 
 export const getCountries = async () => {
@@ -19,4 +19,9 @@ export const getStates = async (countryCode = 'US') => {
 	const s = await fetch.POST('getStatesByCountry', { code: countryCode });
 	let states = await s.json();
 	return states.states;
+};
+
+export const countryCodeToPhoneCode = (countryCode: string) => {
+	let selected = codes[countryCode.toUpperCase()];
+	return selected;
 };
