@@ -58,17 +58,29 @@
 	});
 
 	const setPopupPosition = () => {
-		let _refOrigin = refOrigin.getBoundingClientRect();
+		let _refOrigin = refOrigin.getBoundingClientRect(),
+			_refPopup = refPopup.getBoundingClientRect();
+		const setWidth = () => {
+			if (_refPopup.left < 0) {
+				let width = parseInt(refPopup.offsetWidth) + _refPopup.left - 10 + 'px';
+				refPopup.style.width = width;
+				refImage.style.width = width;
+			}
+		};
+
 		// get and set which side has more space (left/right)
 		if (_refOrigin.left < window.innerWidth / 2) {
 			refPopup.style.left = _refOrigin.width + 5 + 'px';
+			setWidth();
 		} else {
 			refPopup.style.right = _refOrigin.width + 5 + 'px';
+			_refPopup = refPopup.getBoundingClientRect(); // refPopup must be recall here for update
+			setWidth();
 		}
 
 		refPopup.style.top = '0px';
 
-		let _refPopup = refPopup.getBoundingClientRect(); // refPopup must be call here
+		_refPopup = refPopup.getBoundingClientRect(); // recall for update position
 		// get and set vartically between viewport
 		if (_refPopup.bottom > window.innerHeight) {
 			let topPosition = _refPopup.bottom - window.innerHeight;
@@ -79,6 +91,7 @@
 	const toggleHover = () => {
 		if ($device.desktop && zoomHover) {
 			hovering = !hovering;
+			// hovering = true;
 		} else {
 			// if its not desktop then its must be by click
 			mobilePopup = true;
