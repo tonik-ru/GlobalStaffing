@@ -27,8 +27,10 @@
 		isMounted = false,
 		refOrigin,
 		refPopup,
+		refImage,
 		mobilePopup = false,
-		hovering = false;
+		hovering = false,
+		scale = 1;
 
 	$: if (hovering && refPopup) {
 		setPopupPosition();
@@ -82,6 +84,17 @@
 			mobilePopup = true;
 		}
 	};
+
+	const handleWheel = (e) => {
+		if (e.deltaY > 0) {
+			scale -= 0.1;
+		} else {
+			scale += 0.1;
+		}
+		// restrict scale range 0.2 - 3.5
+		scale = Math.min(Math.max(0.2, scale), 3.5);
+		if (refImage) refImage.style.transform = `scale(${scale})`;
+	};
 </script>
 
 {#if isMounted}
@@ -101,8 +114,8 @@
 		{:else}
 			<img src={srcSet} {alt} class={componentClass} class:isLoading width={width ? width : undefined} height={height ? height : undefined} {...$$restProps} />
 			{#if zoomHover && hovering}
-				<div bind:this={refPopup} class="bg-white b-1 ss b-r bbImg_zoom d-flex ai-c ac-c">
-					<img {src} {alt} class="b-r" />
+				<div bind:this={refPopup} on:mousewheel|preventDefault={handleWheel} class="bg-white b-1 ss b-r bbImg_zoom d-flex ai-c ac-c overflow-hidden">
+					<img bind:this={refImage} {src} {alt} class="b-r" />
 				</div>
 			{/if}
 		{/if}
