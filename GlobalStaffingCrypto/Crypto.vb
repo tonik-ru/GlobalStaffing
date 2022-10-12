@@ -213,6 +213,23 @@ Public Class Crypto
         Return Await client.GetBurnTokensTaskResultAsync(task).ConfigureAwait(False)
     End Function
 
+    Public Shared Async Function GetBlockTransactionsAsync(coins As List(Of CryptoCoin), startBlock As ULong, endBlock As ULong, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True, Optional extData As ExtData = Nothing) As Task(Of List(Of TransferEvent))
+        If coins Is Nothing Then Throw New ArgumentNullException("coins")
+        If coins.Count = 0 Then Throw New ArgumentException("Should contain at list one coin", "coins")
+        Dim fCoin = coins.First
+        Dim accessor = ResolveChainAccessor(fCoin, extData)
+        If accessor IsNot Nothing Then
+            accessor.GetBlockTransactionsAsync(coins, startBlock, endBlock, getIncoming, getOutgoing).ConfigureAwait(False)
+        ElseIf fCoin.isBtcBlockchain Then
+            Return Await Bitcoin.GetBlockTransactionsAsync(startBlock, endBlock, getIncoming, getOutgoing).ConfigureAwait(False)
+        ElseIf fCoin.isbbEthBlockchain Then
+            Return Await bbEth.GetBlockTransactionsAsync(coins, startBlock, endBlock, getIncoming, getOutgoing).ConfigureAwait(False)
+        ElseIf fCoin.isEthBlockchain Then
+            Return Await Eth.GetBlockTransactionsAsync(coins, startBlock, endBlock, getIncoming, getOutgoing).ConfigureAwait(False)
+        End If
+
+    End Function
+
     Public Shared Async Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True, Optional extData As ExtData = Nothing) As Task(Of List(Of TransferEvent))
         For i As Integer = 1 To 3
             Try

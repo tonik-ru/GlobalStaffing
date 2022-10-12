@@ -1,6 +1,7 @@
 ﻿Imports System.Net
 Imports System.Net.Http
 Imports System.Numerics
+Imports System.Runtime.InteropServices.ComTypes
 Imports System.Threading
 Imports BitcoreClient
 Imports GlobalStaffingCrypto
@@ -8,7 +9,9 @@ Imports GlobalStaffingCrypto.Core
 Imports NBitcoin
 Imports NBitcoin.Protocol
 Imports NBitcoin.RPC
+Imports Nethereum.BlockchainProcessing.BlockStorage.Entities
 Imports Nethereum.Hex.HexTypes
+Imports Nethereum.RPC.Eth.DTOs
 Imports Newtonsoft.Json
 Imports Newtonsoft.Json.Linq
 
@@ -73,8 +76,8 @@ Public Class Bitcoin
     Public Shared Function CreateWallet() As NewWallet
         Dim wallet As New NewWallet
         Dim k As New Key
-        wallet.privateKey = k.GetWif(network).ToString
-        wallet.address = k.GetWif(network).GetAddress(ScriptPubKeyType.Legacy).ToString
+        wallet.privateKey = k.GetWif(Network).ToString
+        wallet.address = k.GetWif(Network).GetAddress(ScriptPubKeyType.Legacy).ToString
         Return wallet
     End Function
 
@@ -118,7 +121,7 @@ Public Class Bitcoin
     End Function
 
     Public Shared Async Function EstimateFeeAsync(privateKey As String, toAddress As String, amount As Decimal, feeRate As String) As Task(Of BigInteger)
-        Dim key As New BitcoinSecret(privateKey, network)
+        Dim key As New BitcoinSecret(privateKey, Network)
         If String.IsNullOrEmpty(feeRate) Then
             feeRate = "averageBTC"
         ElseIf feeRate.ToLower.EndsWith("btc") = False Then
@@ -132,7 +135,7 @@ Public Class Bitcoin
         If AvailableAmount < amount Then
             Return Nothing
         End If
-        Dim builder = network.CreateTransactionBuilder()
+        Dim builder = Network.CreateTransactionBuilder()
         Dim t As Transaction = Nothing
         Dim missing As NBitcoin.Money = Nothing
         Try
@@ -155,7 +158,7 @@ Public Class Bitcoin
 
     Public Shared Async Function PrepareSendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, feeRate As String, Optional tryCount As Integer = 3, Optional Nonce As BigInteger = Nothing, Optional fee As HexBigInteger = Nothing) As Task(Of TransferEvent)
         If coin.CoinCode.ToLower <> "btc" Then Return Nothing
-        Dim key As New BitcoinSecret(privateKey, network)
+        Dim key As New BitcoinSecret(privateKey, Network)
         If String.IsNullOrEmpty(feeRate) Then
             feeRate = "averageBTC"
         ElseIf feeRate.ToLower.StartsWith("special") = False AndAlso feeRate.ToLower.EndsWith("btc") = False Then
@@ -175,28 +178,28 @@ Public Class Bitcoin
             Dim btcAmount = amount / CDec(Math.Pow(10, coin.Decimals))
             Throw New Exception("Not enough funds to send transaction + fee. Available amount: " & Coins.Sum(Function(x) x.Amount.ToUnit(MoneyUnit.BTC)).ToString() & " Needed: " & neededAmount.ToString() & " (amount: " & btcAmount.ToString() & " + fee: " & (neededAmount - btcAmount).ToString() & ")")
         End If
-        Dim builder = network.CreateTransactionBuilder()
+        Dim builder = Network.CreateTransactionBuilder()
         builder.OptInRBF = True
 
         Dim t As Transaction = Nothing
         Try
             If fee Is Nothing Then
-                t = builder.AddCoins(Coins).AddKeys(key).Send(BitcoinAddress.Create(toAddress, network), New Money(amount, MoneyUnit.Satoshi)) _
+                t = builder.AddCoins(Coins).AddKeys(key).Send(BitcoinAddress.Create(toAddress, Network), New Money(amount, MoneyUnit.Satoshi)) _
                     .SetChange(key.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey).SendEstimatedFees(New FeeRate(_RecommendedFeeRate(feeRate))) _
                     .BuildTransaction(True)
             Else
-                t = builder.AddCoins(Coins).AddKeys(key).Send(BitcoinAddress.Create(toAddress, network), New Money(amount, MoneyUnit.Satoshi)) _
+                t = builder.AddCoins(Coins).AddKeys(key).Send(BitcoinAddress.Create(toAddress, Network), New Money(amount, MoneyUnit.Satoshi)) _
                     .SetChange(key.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey).SendFees(New Money(fee.ToUlong)) _
                     .BuildTransaction(True)
             End If
         Catch ex As NBitcoin.NotEnoughFundsException
             'Dim Missing = DirectCast(ex.Missing, NBitcoin.Money).ToDecimal(MoneyUnit.Satoshi)
             'If Missing <= _RecommendedFeeRate(feeRate) * 226 Then
-            builder = network.CreateTransactionBuilder()
+            builder = Network.CreateTransactionBuilder()
             Try
                 If fee Is Nothing Then
                     t = builder.AddCoins(Coins).AddKeys(key) _
-                        .SetChange(BitcoinAddress.Create(toAddress, network)) _
+.SetChange(BitcoinAddress.Create(toAddress, Network)) _
                         .SendEstimatedFees(New FeeRate(_RecommendedFeeRate(feeRate))) _
                         .BuildTransaction(True)
                 Else
@@ -228,7 +231,7 @@ Public Class Bitcoin
     Public Shared Async Function SendTransaction(TE As TransferEvent) As Task(Of TransferEvent)
         Dim uri As New Uri(NodeUrl)
         Dim ep As New IPEndPoint(IPAddress.Parse(uri.Host), uri.Port)
-        Using n = Await Node.ConnectAsync(network, ep).ConfigureAwait(False)
+        Using n = Await Node.ConnectAsync(Network, ep).ConfigureAwait(False)
             n.VersionHandshake()
             Await n.SendMessageAsync(New InvPayload(InventoryType.MSG_TX, TE.RawBtcTx.GetHash())).ConfigureAwait(False)
             Await n.SendMessageAsync(New TxPayload(TE.RawBtcTx)).ConfigureAwait(False)
@@ -240,7 +243,7 @@ Public Class Bitcoin
     Friend Shared Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, ConfirmationsNeeded As Integer) As Task(Of Integer)
         If coin.CoinCode.ToLower <> "btc" Then Return 0
         If String.IsNullOrEmpty(TE.TxID) Then Return 0
-        Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, network)
+        Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network)
         Try
             Dim tx As RawTransactionInfo
             Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
@@ -304,7 +307,7 @@ Public Class Bitcoin
                 End If
             Next
         End If
-        Dim client As New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, network)
+        Dim client As New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network)
         While lo < hi
             Dim pos As BigInteger = lo + ((hi - lo) >> 1)
             Dim dt = Await GetBlockDateAsync(client, pos).ConfigureAwait(False)
@@ -345,7 +348,7 @@ Public Class Bitcoin
             If GetBlockCountDt.AddSeconds(30) < Now Then
                 GetBlockCountDt = Now
 
-                Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, network)
+                Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network)
                 GetBlockCountValue = Await client.GetBlockCountAsync().ConfigureAwait(False)
             End If
         Finally
@@ -359,7 +362,7 @@ Public Class Bitcoin
         If coins.FirstOrDefault(Function(x) x.isBtcBlockchain) Is Nothing Then Return New List(Of TransferEvent)()
 
         Dim json As String = Await LoadTxs(incomingAddress, 0).ConfigureAwait(False)
-        Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, network)
+        Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network)
         Dim height = Await GetBlockCount.ConfigureAwait(False)
 
         Dim txs = DirectCast(Newtonsoft.Json.JsonConvert.DeserializeObject(json), Newtonsoft.Json.Linq.JArray)
@@ -406,10 +409,37 @@ Public Class Bitcoin
         Return Nothing
     End Function
 
+    Public Shared Async Function GetBlockTransactionsAsync(startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent))
+        Dim ret As New List(Of TransferEvent)
+        Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network)
+        Dim height = Await GetBlockCount.ConfigureAwait(False)
+        For i = startBlock To endBlock
+            Dim block = Await client.GetBlockAsync(i).ConfigureAwait(False)
+            For Each tx In block.Transactions
+                Dim confirmations = height - i + 1
+                Dim inputs = tx.Inputs.Select(Function(x) DecodeAddressFromInput(x)).Distinct.ToList
+                For Each o In tx.Outputs
+                    Dim te = New TransferEvent(btccoin, "") With {
+                        .Amount = o.Value.ToUnit(MoneyUnit.Satoshi),
+                        .BlockDate = block.Header.BlockTime.DateTime,
+                        .BlockNumber = i,
+                        .Coin = btccoin,
+                        .From = String.Join(",", inputs),
+                        .[To] = o.ScriptPubKey.GetDestinationAddress(Network.Main).ToString,
+                        .TxID = tx.GetHash().ToString
+                    }
+                    te.BlockDate = TimeZoneInfo.ConvertTime(te.BlockDate, TimeZoneInfo.Utc, TimeZoneInfo.Local)
+                    ret.Add(te)
+                Next
+            Next
+        Next
+        Return ret
+    End Function
+
     Public Shared Async Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent))
         If coins.FirstOrDefault(Function(x) x.isBtcBlockchain) Is Nothing Then Return New List(Of TransferEvent)()
         Dim ret As New List(Of TransferEvent)
-        Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, network)
+        Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network)
         Dim height = Await GetBlockCount.ConfigureAwait(False)
         For Each incomingAddress In AddressList
 
@@ -470,10 +500,9 @@ Public Class Bitcoin
         Dim ret As New BlockchainDetail With {.Network = "BTC"}
         If coin.CoinCode.ToLower <> "btc" Then Return Nothing
         If String.IsNullOrEmpty(txID) Then Return Nothing
-        Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, network)
+        Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network)
         Try
             Dim tx As RawTransactionInfo
-
             Dim coins As ICoin()
             Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
             Try
@@ -486,8 +515,8 @@ Public Class Bitcoin
                 NodeAccessLimit.Release(1)
             End Try
             Dim inputs = tx.Transaction.Inputs.Select(Function(x) DecodeAddressFromInput(x)).Distinct.ToList
-            Dim outputs = tx.Transaction.Outputs.Where(Function(x) Not inputs.Contains(x.ScriptPubKey.GetDestinationAddress(network)))
-            Dim ou = outputs.Select(Function(x) New BlockchainDetail.BtcOutput With {.Address = x.ScriptPubKey.GetDestinationAddress(network).ToString, .Amount = x.Value.ToDecimal(MoneyUnit.Satoshi)})
+            Dim outputs = tx.Transaction.Outputs.Where(Function(x) Not inputs.Contains(x.ScriptPubKey.GetDestinationAddress(Network)))
+            Dim ou = outputs.Select(Function(x) New BlockchainDetail.BtcOutput With {.Address = x.ScriptPubKey.GetDestinationAddress(Network).ToString, .Amount = x.Value.ToDecimal(MoneyUnit.Satoshi)})
             ret.btcOutputs = ou.ToArray
             ret.amount = outputs.Sum(Function(x) x.Value.ToDecimal(MoneyUnit.Satoshi))
             ret.coinCode = coin.CoinCode
@@ -506,7 +535,7 @@ Public Class Bitcoin
             ret.gasPrice = tx.Transaction.GetFeeRate(coins).SatoshiPerByte
             ret.gasUsed = tx.Transaction.GetFee(coins).ToDecimal(MoneyUnit.Satoshi)
             ret.Nonce = 0
-            ret.To = String.Join(",", outputs.Select(Function(x) x.ScriptPubKey.GetDestinationAddress(network)))
+            ret.To = String.Join(",", outputs.Select(Function(x) x.ScriptPubKey.GetDestinationAddress(Network)))
             ret.txID = tx.TransactionId.ToString()
         Catch ex As Exception
             Return Nothing
@@ -515,12 +544,12 @@ Public Class Bitcoin
     End Function
 
     Public Shared Function GetWalletAddress(pk As String) As String
-        Dim key As New BitcoinSecret(pk, network)
+        Dim key As New BitcoinSecret(pk, Network)
         Return key.GetAddress(ScriptPubKeyType.Legacy).ToString
     End Function
 
     Public Shared Async Function GetFeeRates() As Task(Of Dictionary(Of String, BigInteger))
-        Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, network)
+        Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network)
         Dim height = Await Executor.ExecuteWithRetryAsync(Function() GetBlockCount(), 3).ConfigureAwait(False)
         Dim response = Await client.SendCommandAsync("getblockstats", height).ConfigureAwait(False)
         Dim p0 = CDec(response.Result("feerate_percentiles")(0))
@@ -541,10 +570,10 @@ Public Class Bitcoin
     End Function
 
     Public Shared Async Function FeeAdjustTest(privateKey As String, txID As String, newFeeRate As Decimal) As Task(Of TransferEvent)
-        Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, network)
-        Dim key As New BitcoinSecret(privateKey, network)
+        Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network)
+        Dim key As New BitcoinSecret(privateKey, Network)
         Dim tx = Await client.GetRawTransactionAsync(uint256.Parse(txID)).ConfigureAwait(False)
-        Dim builder = network.CreateTransactionBuilder()
+        Dim builder = Network.CreateTransactionBuilder()
         Dim t As Transaction = Nothing
         Dim needMoreFunds As Boolean
         Try
@@ -552,7 +581,7 @@ Public Class Bitcoin
             builder.OptInRBF = True
             builder.AddCoins(coins)
             builder.AddKeys(key)
-            Dim outputs = tx.Outputs.Where(Function(x) Not x.ScriptPubKey.GetDestinationAddress(network).Equals(key.GetAddress(ScriptPubKeyType.Legacy)))
+            Dim outputs = tx.Outputs.Where(Function(x) Not x.ScriptPubKey.GetDestinationAddress(Network).Equals(key.GetAddress(ScriptPubKeyType.Legacy)))
             For Each o In outputs
                 builder.Send(o.ScriptPubKey, o.Value)
             Next
@@ -568,11 +597,11 @@ Public Class Bitcoin
         End Try
 
         If needMoreFunds Then
-            builder = network.CreateTransactionBuilder()
+            builder = Network.CreateTransactionBuilder()
 
             Dim List = (Await GetUtxoList(key.GetAddress(ScriptPubKeyType.Legacy).ToString, tx.GetVirtualSize * newFeeRate, "fastestBTC").ConfigureAwait(False)).ToList
             If List.Count > 0 Then
-                Dim c As New Coin(tx, tx.Outputs.FirstOrDefault(Function(x) x.ScriptPubKey.GetDestinationAddress(network).Equals(key.GetAddress(ScriptPubKeyType.Legacy))))
+                Dim c As New Coin(tx, tx.Outputs.FirstOrDefault(Function(x) x.ScriptPubKey.GetDestinationAddress(Network).Equals(key.GetAddress(ScriptPubKeyType.Legacy))))
                 List.Add(c)
                 builder.AddCoins(List)
             Else
@@ -736,7 +765,7 @@ Public Class Bitcoin
     End Function
 
     Private Shared Async Function GetAllUtxo(address As String) As Task(Of List(Of BitcoreClient.Model.Coin))
-        Dim apiClient = ApiClientFactory.GetBitcoreClient("btc", ConvertNetworkToBitcoreNetwork(network))
+        Dim apiClient = ApiClientFactory.GetBitcoreClient("btc", ConvertNetworkToBitcoreNetwork(Network))
         Using Await NodeAccessLimit.UseWaitAsync().ConfigureAwait(False)
             Dim res = Await apiClient.GetAddressUtxos(address).ConfigureAwait(False)
             Return res.Where(Function(x) x.MintHeight <> -3).ToList()

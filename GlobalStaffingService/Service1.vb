@@ -36,6 +36,8 @@ Public Class Service1
         ExitRequested = False
         HandlerBase.ExitRequested = False
         CommonHandlerBase.ExitRequested = False
+        Dim p = System.Diagnostics.Process.GetCurrentProcess()
+        p.ProcessorAffinity() = (p.ProcessorAffinity().ToInt64() And (-4))
 
         Dim f = Function(s As Object, certificate As System.Security.Cryptography.X509Certificates.X509Certificate, chain As System.Security.Cryptography.X509Certificates.X509Chain, sslPolicyErrors As System.Net.Security.SslPolicyErrors) As Boolean
                     Return True
