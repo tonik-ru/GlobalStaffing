@@ -18,6 +18,10 @@ Public Class restReports
             ActiveCustomer = New Customer(req.customerID)
             superUser = True
         Else
+            If Not Request.GetRequestContext.Principal.IsInRole("AllowReports") Then
+                Throw New gsException("Not allowed")
+            End If
+
             ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
             superUser = SessionBasket.CurrentVisitor.User.SuperUser
         End If
@@ -160,6 +164,10 @@ Public Class restReports
 
             ActiveCustomer = New Customer(req.customerID)
         Else
+            If Not Request.GetRequestContext.Principal.IsInRole("AllowReports") Then
+                Throw New gsException("Not allowed")
+            End If
+
             ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
         End If
 

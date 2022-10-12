@@ -80,20 +80,20 @@ Public Class restBilling
         End If
 
         If DS.Tables("fees").Rows.Count > 0 Then
-            output.fees.AddRange(DS.Tables("fees").Rows.Cast(Of DataRow).Where(Function(x) x("typeID") <> 5).Select(Function(x)
-                                                                                                                        Dim type As String
-                                                                                                                        Select Case x("typeID")
-                                                                                                                            Case 1 : type = "Transaction Cost"
-                                                                                                                            Case 2 : type = "Exchange"
-                                                                                                                            Case 3 : type = "Withdrawal"
-                                                                                                                            Case 4 : type = "Replenishment"
-                                                                                                                            Case 5 : type = If(x("amount") < 0, "Reserve Used", "Refund")
-                                                                                                                            Case Else : type = "unknown"
-                                                                                                                        End Select
+            output.fees.AddRange(DS.Tables("fees").Rows.Cast(Of DataRow).Select(Function(x)
+                                                                                    Dim type As String
+                                                                                    Select Case x("typeID")
+                                                                                        Case 1 : type = "Transaction Cost"
+                                                                                        Case 2 : type = "Exchange"
+                                                                                        Case 3 : type = "Withdrawal"
+                                                                                        Case 4 : type = "Replenishment"
+                                                                                        Case 5 : type = If(x("amount") < 0, "Reserve Used", "Refund")
+                                                                                        Case Else : type = "unknown"
+                                                                                    End Select
 
-                                                                                                                        Return New TransactionFeeDetail With {.Type = type,
+                                                                                    Return New TransactionFeeDetail With {.Type = type,
                                                                                                                                     .Cost = Math.Abs(Val(x("amount")))}
-                                                                                                                    End Function))
+                                                                                End Function))
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

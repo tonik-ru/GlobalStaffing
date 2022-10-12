@@ -242,9 +242,8 @@ Namespace Controller.Auth
                             Return True
                         End If
                     Case "getreports", "runreport"
-                        If p.IsInRole("AllowReports") Then
-                            Return True
-                        End If
+                        'reports new - check inside logic
+                        Return True
                     Case Else
                         errText = "unexpected route"
                 End Select
