@@ -78,19 +78,26 @@
 			setWidth();
 		}
 
-		refPopup.style.top = '0px';
+		// opening popup in middle of origin by default
+		refPopup.style.top = -(refPopup.offsetHeight / 2 - refOrigin.offsetHeight / 2) + 'px';
 
 		_refPopup = refPopup.getBoundingClientRect(); // recall for update position
-		// get and set vartically between viewport
+		// handling bottom, get and set vartically between viewport
 		if (_refPopup.bottom > window.innerHeight) {
 			let topPosition = _refPopup.bottom - window.innerHeight;
-			refPopup.style.top = -topPosition + 'px';
+			refPopup.style.top = parseInt(refPopup.style.top) - topPosition + 'px';
+		}
+
+		// handling top
+		if (_refPopup.top < 0) {
+			refPopup.style.top = parseInt(refPopup.style.top) - _refPopup.top + 'px';
 		}
 	};
 
 	const toggleHover = () => {
 		if ($device.desktop && zoomHover) {
 			hovering = !hovering;
+			!hovering ? (scale = 1) : '';
 			// hovering = true;
 		} else {
 			// if its not desktop then its must be by click
@@ -104,8 +111,8 @@
 		} else {
 			scale += 0.1;
 		}
-		// restrict scale range 0.2 - 3.5
-		scale = Math.min(Math.max(0.2, scale), 3.5);
+		// restrict scale range 1 - 3.5
+		scale = Math.min(Math.max(1, scale), 3.5);
 		if (refImage) refImage.style.transform = `scale(${scale})`;
 	};
 </script>
