@@ -116,7 +116,7 @@
 						<div class="g-c" />
 					{/if}
 					<div class="g-c ac-e">
-						<Context items={[{ text: 'Details' }, { text: 'Change Tier' }]} />
+						<Context items={[{ text: 'Transactions' }, { text: 'Gas Station' }, item.isMaster ? { text: 'Change Tier' } : null]} />
 					</div>
 				</div>
 			</EachBlock>

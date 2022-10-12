@@ -178,15 +178,19 @@ export const storeUpdate = async (store: Writable<any>, updateArray: Array<store
 			for (let object of updateArray) {
 				let key = Object.keys(object).pop();
 				let value = Object.values(object).pop();
-				let selector = key.split('.');
-				if (selector.length == 1) {
-					v[selector[0]] = value;
-				} else if (selector.length == 2) {
-					v[selector[0]][selector[1]] = value;
-				} else if (selector.length == 3) {
-					v[selector[0]][selector[1]][selector[2]] = value;
-				} else if (selector.length == 4) {
-					v[selector[0]][selector[1]][selector[2]][selector[3]] = value;
+				if (key) {
+					let selector = key.split('.');
+					if (selector.length == 1) {
+						v[selector[0]] = value;
+					} else if (selector.length == 2) {
+						v[selector[0]][selector[1]] = value;
+					} else if (selector.length == 3) {
+						v[selector[0]][selector[1]][selector[2]] = value;
+					} else if (selector.length == 4) {
+						v[selector[0]][selector[1]][selector[2]][selector[3]] = value;
+					}
+				} else {
+					v = updateArray;
 				}
 			}
 		} else {

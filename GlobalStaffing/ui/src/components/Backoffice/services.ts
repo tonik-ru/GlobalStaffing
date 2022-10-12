@@ -2,11 +2,9 @@ import { writable, get } from 'svelte/store';
 import clone from 'just-clone';
 import fetch from '../../services/utilities/fetch';
 import { MultiUpdateStore, UpdateStore, storeUpdate } from '../../services/utilities/stores';
-import { switchUser } from '../Login/services';
+import { permissions } from '../../services/utilities/permissions';
 import { ModalCreate } from '../modals/modalHandler';
 import { RecurringModals } from '../modals/recurringModals';
-import { getSessionSettings } from '../../main-shared';
-import { Validate } from '../../services/utilities/validate';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -43,10 +41,15 @@ class VIUI {
 	code: number;
 }
 
+type VerifiedByIDType = {
+	id: number | string;
+};
+
 export const BackofficeInterface = writable(new getUsers());
 export const UsersResult = writable(new getUsersResult());
 export const UserDetails = writable(new userDetails());
 export const VerifyIdentityUI = writable(new VIUI());
+export const VerifiedIdentities = writable([]);
 
 export class Backoffice {
 	getUsers = async () => {
@@ -66,52 +69,75 @@ export class Backoffice {
 	};
 
 	userDetails = async (user) => {
-		let response = await fetch.POSTJSON('backofficeGetUserDetails', { userID: user.id, kycID: user.kycID });
-		if (response.ok) {
-			let res = await response.json();
-			let _userDetails = new userDetails();
-			_userDetails.open = true;
-			_userDetails.data = res;
+		let isVerified = false;
+		let _VerifiedIdentities = get(VerifiedIdentities);
+		let _permissions = get(permissions);
+		if (_permissions.compliance || _VerifiedIdentities.includes(user.id)) {
+			isVerified = true; // KYC-compliance permission can skip identity verification
+		}
 
-			// GATHER ALL USER DOCUMENTS AND IMAGES
-			if (Array.isArray(res.kyc.documents) && res.kyc.documents.length) {
-				let docs = [];
-				for (let document of res.kyc.documents) {
-					docs.push({ filename: document.Value2, ID: document.ID });
+		if (isVerified) {
+			let response = await fetch.POSTJSON('backofficeGetUserDetails', { userID: user.id, kycID: user.kycID });
+			if (response.ok) {
+				let res = await response.json();
+				let _userDetails = new userDetails();
+				_userDetails.open = true;
+				_userDetails.data = res;
+
+				// GATHER ALL USER DOCUMENTS AND IMAGES
+				if (Array.isArray(res.kyc.documents) && res.kyc.documents.length) {
+					let docs = [];
+					for (let document of res.kyc.documents) {
+						docs.push({ filename: document.Value2, ID: document.ID });
+					}
+					_userDetails.documents = docs;
 				}
-				_userDetails.documents = docs;
-			}
 
-			// GATHER ALL ACCOUNTS WHERE USER IS MASTER
-			let masterAccounts = undefined;
-			if (Array.isArray(res.kyc.customerLookup) && res.kyc.customerLookup.length) {
-				masterAccounts = Object.assign({}, ...res.kyc.customerLookup.map((x) => ({ [x.id]: x })));
-			}
-			if (masterAccounts) {
-				_userDetails.masterAccounts = masterAccounts;
-			}
+				// GATHER ALL ACCOUNTS WHERE USER IS MASTER
+				let masterAccounts = undefined;
+				if (Array.isArray(res.kyc.customerLookup) && res.kyc.customerLookup.length) {
+					masterAccounts = Object.assign({}, ...res.kyc.customerLookup.map((x) => ({ [x.id]: x })));
+				}
+				if (masterAccounts) {
+					_userDetails.masterAccounts = masterAccounts;
+				}
 
-			storeUpdate(UserDetails, _userDetails);
+				storeUpdate(UserDetails, _userDetails);
+			}
+		} else {
+			this.verifyIdentity(user);
 		}
 	};
 
-	verifyIdentity = async (user, method, code?) => {
-		let pass = {
-			userID: user.id,
-			kycID: user.kycID,
-			email: method === 1 ? true : false,
-			phone: method === 2 ? true : false,
-			phoneCode: code && method === 1 ? code : undefined,
-			emailCode: code && method === 2 ? code : undefined,
-		};
-		let response = await fetch.POSTJSON('verifyIdentity', pass);
-		if (response.ok) {
-			let res = await response.json();
-			debugger;
-			storeUpdate(VerifyIdentityUI, { open: true, user: user, method: method });
+	verifyIdentity = async (user, method?, code?) => {
+		if (method || code) {
+			let pass = {
+				userID: user.id,
+				kycID: user.kycID,
+				email: method === 1 ? true : false,
+				phone: method === 2 ? true : false,
+				emailCode: code && method === 1 ? code : undefined,
+				phoneCode: code && method === 2 ? code : undefined,
+			};
+			let response = await fetch.POSTJSON('verifyIdentity', pass);
+			if (response.ok) {
+				let res = await response.json();
+				if (code) {
+					let _VerifiedIdentities = get(VerifiedIdentities);
+					_VerifiedIdentities.push(user.id);
+					await storeUpdate(VerifiedIdentities, _VerifiedIdentities);
+					await this.userDetails(user);
+				} else {
+					storeUpdate(VerifyIdentityUI, { open: true, user: user, method: method });
+				}
+			}
+		} else {
+			storeUpdate(VerifyIdentityUI, { open: true, user: user });
 		}
 	};
 	VIUIReset = () => {
 		storeUpdate(VerifyIdentityUI, new VIUI());
 	};
+
+	changePhoneEmail = async (type) => {};
 }

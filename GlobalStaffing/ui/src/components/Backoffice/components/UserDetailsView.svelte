@@ -1,10 +1,12 @@
 <script lang="ts">
-	import { Dropdown, Input, Button, Daterange, ToggleSwitch, Label, DataGrid, SvgIcon, Context, Modal, Tabs, ImageGallery, ImageZoom } from '../../../services/elements';
+	import { Dropdown, Input, Button, Daterange, ToggleSwitch, Label, DataGrid, SvgIcon, Context, Modal, Tabs, ImageGallery, ImageZoom, Link } from '../../../services/elements';
 	import { onMount } from 'svelte';
+	import { Backoffice } from '../services';
 	import { FormatString } from '../../../services/utilities/format';
 
 	export let UserDetailsStore;
 
+	let core = new Backoffice();
 	let isMounted = false;
 	let kyc = undefined;
 
@@ -18,8 +20,29 @@
 {#if isMounted && UserDetailsStore}
 	<div class="mt-4">
 		{#if kyc}
+			<div class="w100 mb-4">
+				<h6>Actions Panel</h6>
+				<Button text="Change Email" icon="envelope-o" size="sm" iconSize={20} kind="default" onClick={core.changePhoneEmail(1)} />
+				<Button text="Change Phone" icon="phone" size="sm" iconSize={20} kind="default" onClick={core.changePhoneEmail(2)} />
+				<Button text="Reset 2FA" icon="refresh" size="sm" iconSize={20} kind="default" />
+				<Button text="Reset Questions" icon="refresh" size="sm" iconSize={20} kind="default" />
+				<Button text="Reset Password" icon="refresh" size="sm" iconSize={20} kind="default" />
+				<Button
+					text={UserDetailsStore.blockLevel > 0 ? 'Unblock User' : 'Block User'}
+					icon={UserDetailsStore.blockLevel > 0 ? 'thumbs-o-up' : 'thumbs-o-down'}
+					size="sm"
+					iconSize={20}
+					kind="default" />
+			</div>
 			<div class="d-flex ai-s gap-5">
 				<div>
+					<!-- { text: 'Change Email' },
+											{ text: 'Change Phone' },
+											{ text: 'Reset 2FA' },
+											{ text: 'Reset Questions' },
+											{ text: 'Reset Password' },
+											user['blockLevel'] > 0 ? { text: 'Unblock User' } : { text: 'Block User' }, -->
+
 					<h6>User Information</h6>
 					<div class="d-flex flex-row ai-s gap-5">
 						<table class="table wa">

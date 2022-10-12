@@ -283,6 +283,7 @@
     <Content Include="assets\content\icons\payees.svg" />
     <Content Include="assets\content\icons\pdf.svg" />
     <Content Include="assets\content\icons\pencil-square-o.svg" />
+    <Content Include="assets\content\icons\phone.svg" />
     <Content Include="assets\content\icons\pin-code.svg" />
     <Content Include="assets\content\icons\pin-set.svg" />
     <Content Include="assets\content\icons\pin-unset.svg" />

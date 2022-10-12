@@ -10,9 +10,7 @@
 	let activeComponent;
 	let selectedUser;
 
-	let verifyIdentityMethodModal = false;
-	let verifyIdentityMethod = 1;
-	let verifyUserData = undefined;
+	let VerifyIdentityUIMethod = undefined;
 
 	onMount(async () => {});
 </script>
@@ -68,7 +66,12 @@
 							{ text: '', class: 'w1' },
 						]}>
 						{#each $UsersResult.users as user}
-							<div class="g-r">
+							<div
+								class="g-r c-p"
+								on:click={() => {
+									selectedUser = user;
+									core.userDetails(user);
+								}}>
 								<div class="g-c">
 									<span class="db">
 										{user['fname']}
@@ -112,7 +115,14 @@
 									{user['customerList'].length}
 								</div>
 								<div class="g-c">
-									<Context
+									<Button
+										text="View"
+										size="sm"
+										onClick={() => {
+											selectedUser = user;
+											core.userDetails(user);
+										}} />
+									<!-- <Context
 										items={[
 											{
 												text: 'Details',
@@ -134,7 +144,7 @@
 											{ text: 'Reset Questions' },
 											{ text: 'Reset Password' },
 											user['blockLevel'] > 0 ? { text: 'Unblock User' } : { text: 'Block User' },
-										]} />
+										]} /> -->
 								</div>
 							</div>
 						{/each}
@@ -168,35 +178,30 @@
 	</Modal>
 {/if}
 
-{#if verifyIdentityMethodModal}
-	<ModalHandler
-		bind:open={verifyIdentityMethodModal}
-		title="Verify Identity"
-		kind="empty"
-		actionText="Verify"
-		on:close={() => (verifyUserData = undefined)}
-		on:submit={() => core.verifyIdentity(verifyUserData, verifyIdentityMethod)}>
+{#if $VerifyIdentityUI.open && !$VerifyIdentityUI.method}
+	<ModalHandler bind:open={$VerifyIdentityUI.open} title="Verify Identity" kind="empty" actionText="Verify" on:submit={() => core.verifyIdentity($VerifyIdentityUI.user, VerifyIdentityUIMethod)}>
 		<div class="d-flex flex-column gap-2">
 			<label for="r1">
-				<input type="radio" id="r1" value={1} bind:group={verifyIdentityMethod} />
-				Verify by email <b>{verifyUserData.emailAddress}</b>
+				<input type="radio" id="r1" value={1} bind:group={VerifyIdentityUIMethod} />
+				Verify by email <b>{$VerifyIdentityUI.user['emailAddress']}</b>
 			</label>
 			<label for="r2">
-				<input type="radio" id="r2" value={2} bind:group={verifyIdentityMethod} />
-				Verify by phone <b>+{verifyUserData.phoneMobileCountryCode + verifyUserData.phoneNumber}</b>
+				<input type="radio" id="r2" value={2} bind:group={VerifyIdentityUIMethod} />
+				Verify by phone <b>+{$VerifyIdentityUI.user['phoneMobileCountryCode'] + $VerifyIdentityUI.user['phoneNumber']}</b>
 			</label>
 		</div>
 	</ModalHandler>
 {/if}
-{#if $VerifyIdentityUI.open}
+{#if $VerifyIdentityUI.open && $VerifyIdentityUI.method}
 	<ModalHandler
-		bind:open={verifyIdentityMethodModal}
+		bind:open={$VerifyIdentityUI.open}
 		title="Verify Identity - Code Confirmation"
+		actionText="Verify"
 		kind="empty"
 		on:close={() => core.VIUIReset()}
 		on:submit={() => core.verifyIdentity($VerifyIdentityUI.user, $VerifyIdentityUI.method, $VerifyIdentityUI.code)}>
 		<div class="d-flex flex-column gap-2">
-			<Input label="User Provided Code" size="xxl" bind:value={$VerifyIdentityUI.code} />
+			<Input label="User Provided Code" placeholder="Code..." size="xxl" bind:value={$VerifyIdentityUI.code} />
 		</div>
 	</ModalHandler>
 {/if}

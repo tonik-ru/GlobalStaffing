@@ -48,7 +48,7 @@
 					tabs={[
 						{ group: 'Compliance' },
 						{ title: 'Users', name: 'Users', path: './users', icon: 'shield', iconSize: 16 },
-						{ title: 'Transactions', name: 'Transactions', path: './transactions', icon: 'shield', iconSize: 16 },
+						{ title: 'Flagged Accounts', name: 'Transactions', path: './transactions', icon: 'shield', iconSize: 16 },
 					]}
 					bind:activeComponent
 					bind:activePath

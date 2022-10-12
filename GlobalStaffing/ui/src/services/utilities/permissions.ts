@@ -24,11 +24,11 @@ const setPermissions = {
 	users: _m['Users'],
 
 	// BACKOFFICE
-	clients: _m['Clients'],
+	clients: _m['Clients'], // can access backoffice users screen - identity verification is required to see user details (Pid1)
+	compliance: _m['Compliance'], // Pid1 extended -> such permission doesn't need identity verification to see the details
 	adhoc: _m['Adhoc Reports'],
 	blockedIPs: _m['Blocked IPs'],
 	cashflow: _m['Cashflow'],
-	compliance: _m['Compliance'],
 	exchanges: _m['Exchanges'],
 	newCustomer: _m['New Customer'],
 	proxies: _m['Proxies'],
