@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Dropdown, Input, Button, Phone, ToggleSwitch, Label, DataGrid, SvgIcon, Context, Modal, Tabs, ImageGallery, ImageZoom, Link, ModalHandler } from '../../../services/elements';
 	import { onMount } from 'svelte';
-	import { Backoffice, ChangePhoneEmail } from '../services';
+	import { Backoffice, ChangePhoneEmail, UnblockUserInterface } from '../services';
 	import { countryCodeToPhoneCode } from '../../../services/misc/getCountriesStates';
 	import { FormatString } from '../../../services/utilities/format';
 
@@ -28,9 +28,8 @@
 					<Button text="Change Email" icon="envelope-o" size="sm" iconSize={20} kind="default" onClick={() => core.changePhoneEmail({ type: 1, user: user })} />
 					<Button text="Change Phone" icon="phone" size="sm" iconSize={20} kind="default" onClick={() => core.changePhoneEmail({ type: 2, user: user })} />
 					<Button text="Reset 2FA" icon="refresh" size="sm" iconSize={20} kind="default" onClick={() => core.reset2FA(user)} />
-					<Button text="Reset Questions" icon="refresh" size="sm" iconSize={20} kind="default" />
-					<Button text="Reset Password" icon="refresh" size="sm" iconSize={20} kind="default" />
-					<Button text={user.blockLevel > 0 ? 'Unblock User' : 'Block User'} icon={user.blockLevel > 0 ? 'thumbs-o-up' : 'thumbs-o-down'} size="sm" iconSize={20} kind="default" />
+					<Button text="Reset Questions" icon="refresh" size="sm" iconSize={20} kind="default" onClick={() => core.resetQuestions(user)} />
+					<Button text="Unblock User" icon="thumbs-o-up" size="sm" iconSize={20} kind="default" onClick={() => core.unblockUser(user)} />
 				</div>
 				<div class="d-flex ai-s gap-5">
 					<div>
@@ -218,6 +217,20 @@
 			{:else}
 				<Input placeholder="Code..." bind:value={$ChangePhoneEmail.verifyPhoneEmailInput.phoneCode} />
 			{/if}
+		</div>
+	</ModalHandler>
+{/if}
+
+{#if $UnblockUserInterface.open}
+	<ModalHandler
+		bind:open={$UnblockUserInterface.open}
+		title="Unblock User"
+		kind="empty"
+		actionText="Unblock"
+		on:submit={() => core.unblockUser($UnblockUserInterface.user, $UnblockUserInterface.ipAddress, true)}>
+		<div class="d-flex flex-column gap-2">
+			<Label text="IP Address (optional)" subText="User's IP might also be blocked. We can only unblock their IP if they provide it, otherwise we unblock user account only." />
+			<Input placeholder="IP Address..." bind:value={$UnblockUserInterface.ipAddress} />
 		</div>
 	</ModalHandler>
 {/if}

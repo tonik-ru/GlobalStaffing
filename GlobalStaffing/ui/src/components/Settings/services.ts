@@ -534,7 +534,7 @@ export class UserSettings {
 		if (response.ok) {
 			let res = await response.json();
 
-			if (!res.authentication.success) {
+			if (res.authentication && !res.authentication.success) {
 				_SettingsInterface.data.authentication = res.authentication;
 				_SettingsInterface.states.authenticate = true;
 				_SettingsInterface.modal.open = true;
@@ -594,6 +594,21 @@ export class UserSettings {
 		_updateStore(_SettingsInterface);
 	};
 
+	adminChangePassword = async (user) => {
+		let id = user ? user.id : '-1';
+		let pass = {
+			userID: id,
+		};
+		const response = await fetch.POSTJSON('changePassword', pass);
+		if (response.ok) {
+			modal.modalOpen = true;
+			modal.modalType = 'success';
+			modal.modalTitle = 'Password Reset Link Sent';
+			modal.modalText = `Link to reset user password was sent to ${user.emailAddress || 'your inbox'}. `;
+			modal.create();
+		}
+	};
+
 	changePin = async () => {
 		const _SettingsInterface = get(SettingsInterface);
 		let userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
@@ -622,14 +637,15 @@ export class UserSettings {
 		}
 	};
 
-	resetQuestions = async () => {
+	resetQuestions = async (user?) => {
 		const _SettingsInterface = get(SettingsInterface);
 		let userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
-		const response = await fetch.POSTJSON('resetQuestions', { userID: -1, authentication: userAuth });
+		let userID = user ? user.id : '-1';
+		const response = await fetch.POSTJSON('resetQuestions', { userID: userID, authentication: userAuth });
 		if (response.ok) {
 			let res = await response.json();
 
-			if (!res.authentication.success) {
+			if (res.authentication && !res.authentication.success) {
 				_SettingsInterface.data.authentication = res.authentication;
 				_SettingsInterface.states.authenticate = true;
 				_SettingsInterface.modal.open = true;

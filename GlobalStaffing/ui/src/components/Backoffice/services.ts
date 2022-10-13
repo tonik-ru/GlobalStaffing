@@ -56,7 +56,7 @@ type VerifyPhoneEmailInput = {
 	emailCode?: string;
 	phoneCode?: string;
 };
-class VerifyPhoneEmailInterface {
+class VerifyPhoneEmailClass {
 	open: boolean = false;
 	type: number;
 	user: object;
@@ -65,13 +65,20 @@ class VerifyPhoneEmailInterface {
 		userID: 0,
 	};
 }
+class UnblockUserClass {
+	open: boolean = false;
+	user: object;
+	userID: number = -1;
+	ipAddress: string = undefined;
+}
 
 export const BackofficeInterface = writable(new getUsers());
 export const UsersResult = writable(new getUsersResult());
 export const UserDetails = writable(new userDetails());
 export const VerifyIdentityUI = writable(new VIUI());
 export const VerifiedIdentities = writable<Array<VerifiedByIDType>>();
-export const ChangePhoneEmail = writable(new VerifyPhoneEmailInterface());
+export const ChangePhoneEmail = writable(new VerifyPhoneEmailClass());
+export const UnblockUserInterface = writable(new UnblockUserClass());
 
 export class Backoffice {
 	getUsers = async () => {
@@ -215,12 +222,33 @@ export class Backoffice {
 		}
 	};
 	resetChangePhoneEmail = async () => {
-		let r = new VerifyPhoneEmailInterface();
+		let r = new VerifyPhoneEmailClass();
 		storeUpdate(ChangePhoneEmail, r);
 	};
 
 	reset2FA = async (user) => {
 		const _Settings = new UserSettings();
 		await _Settings.reset2FA(user);
+	};
+
+	resetQuestions = async (user) => {
+		const _Settings = new UserSettings();
+		await _Settings.resetQuestions(user);
+	};
+
+	unblockUser = async (user, ipAddress?, send = false) => {
+		if (send) {
+			let _UnblockUserInterface = get(UnblockUserInterface);
+			let userID = user ? user.id : '-1';
+			let response = await fetch.POSTJSON('unblockUser', { userID, ipAddress: _UnblockUserInterface.ipAddress });
+			if (response.ok) {
+				modal.modalOpen = true;
+				modal.modalType = 'success';
+				modal.modalTitle = 'User Unblocked';
+				modal.create();
+			}
+		} else {
+			storeUpdate(UnblockUserInterface, { open: true, user: user });
+		}
 	};
 }
