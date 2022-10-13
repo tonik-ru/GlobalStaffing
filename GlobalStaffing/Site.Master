@@ -40,6 +40,7 @@
     </asp:PlaceHolder>
 
     <script>
+
         let rd = "<%=isMobile%>" == "False" ? "desktop" : "mobile";
         let vp = document.getElementById("viewport");
         let vpContent = vp.getAttribute("content");

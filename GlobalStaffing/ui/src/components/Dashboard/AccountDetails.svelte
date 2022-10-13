@@ -102,7 +102,7 @@
 		<div slot="subtitle" class="">
 			<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
 				<div class="d-flex ai-c jc-between gap-1 w100">
-					<div class="d-flex ai-c jc-c justify-content-md-start gap-4 flex-column flex-md-row w100 p-4 p-md-0">
+					<div class="d-flex ai-c jc-s justify-content-md-start gap-4 flex-column flex-md-row w100 p-4 p-md-0">
 						{#if data.typeAccount != 'debitcard' && data.typeAccount != 'bankconnector' && data.typeAccount != 'apiconnector' && !data.nftStore && !data.multiCoin}
 							{#if data.isDepositAllowed}
 								<div class="d-flex flex-column ai-c {$device.desktop ? 'bg-white p-3 b-r ss maxW_2' : 'mz8'}">
@@ -215,7 +215,7 @@
 								<div class="g-c  jc-c">QTY</div>
 								<div class="g-c jc-c">Active Miners</div>
 								<!-- <div class="g-c text-center ai-c jc-c">Payments</div> -->
-								<div class="g-c text-center" />
+								<div class="g-c text-center flex-12" />
 							</div>
 						</Device>
 						{#each $NFTs as nft, i}
@@ -223,7 +223,7 @@
 								{#if !$device.mobile}
 									<div class="g-c ai-c"><NFTType type={nft.nftType} /></div>
 								{/if}
-								<div class="g-c flex-2 ai-c jc-c fs90 mps-3 mpt-3 mor1 mfs110 mt-6">{nft.name}</div>
+								<div class="g-c flex-2 ai-c jc-s fs90 mps-3 mpt-3 mor1 mfs110 mt-6">{nft.name}</div>
 								{#if $device.mobile}
 									<div class="flex-break" />
 								{/if}
@@ -264,7 +264,7 @@
 								{#if $device.mobile}
 									<div class="flex-break" />
 								{/if}
-								<div class="g-c ai-c nft_contract_btn mps-3 mpt-3 p-r z3">
+								<div class="g-c ai-c flex-12 nft_contract_btn mps-3 mpt-3 p-r z3">
 									<HoverMenu
 										beforeOpen={async () => coreAccounts.getNFTContracts(nft)}
 										items={$NFTContracts[nft.id] || []}

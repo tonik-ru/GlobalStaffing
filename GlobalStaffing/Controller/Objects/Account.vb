@@ -436,7 +436,7 @@ Public Class Account
             appID = Source.AppID
             GroupID = Source.GroupID
             plaidID = Source.PlaidID
-            favorite = Source.Favorite
+            favorite = IIf((Source.Type = eAccountType.IncomeWallet OrElse Source.InvestType > 0), True, Source.Favorite)
             checkBalance = Source.CheckBalance
             balanceLastCheckDt = Source.BalanceLastCheckDt
             balanceLastError = Source.BalanceLastError

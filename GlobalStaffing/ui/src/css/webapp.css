@@ -232,6 +232,7 @@ body .AlignCenter, .btn.AlignCenter { text-align: center; display: table; margin
 .maxW25 { max-width: 25% !important; }
 .maxW20 { max-width: 20% !important; }
 .maxW10 { max-width: 10% !important; }
+.maxW5 { max-width: 5% !important; }
 
 .minW100 { min-width: 100% !important; }
 .minW90 { min-width: 90% !important; }

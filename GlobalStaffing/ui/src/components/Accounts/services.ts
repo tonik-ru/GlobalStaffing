@@ -729,7 +729,7 @@ export class Accounts {
 		}
 	};
 
-	unpin = async (e) => {
+	pinChange = async (e) => {
 		e.favorite = !e.favorite;
 		e.status = 3;
 		await this.saveAccount(e);

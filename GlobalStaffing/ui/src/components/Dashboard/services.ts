@@ -400,21 +400,30 @@ export class Accounts {
 					}
 				}
 			} else {
-				let fetches = [];
+				let subs = [];
 				for (let sub of account.subAccounts) {
-					fetches.push(fetch.POSTJSON('saveAccount', { data: { id: sub.id, status: 4 } }));
+					sub.status = 4;
+					subs.push(sub);
 				}
-				fullPageLoader(true);
-				Promise.all(fetches)
-					.then(async (res) => {
-						fullPageLoader(false);
-						console.log(res);
-						await getAccounts(true, true);
-					})
-					.catch((err) => {
-						fullPageLoader(false);
-						console.log(err);
-					});
+				let delRes = await fetch.POSTJSON('saveAccountBulk', { data: subs });
+				if (delRes.ok) {
+					let res = await delRes.json();
+					await getAccounts(true, true);
+				}
+
+				// Promise.all(fetches)
+				// 	.then(async (res) => {
+				// 		console.log(res);
+				// 		setTimeout(async () => {
+				// 			// DELAY REQUIRED BY SERVER TO HAVE TIME TO CLEAR ACCOUNTS CACHE
+				// 			await getAccounts(true, true);
+				// 			fullPageLoader(false);
+				// 		}, 500);
+				// 	})
+				// 	.catch((err) => {
+				// 		fullPageLoader(false);
+				// 		console.log(err);
+				// 	});
 			}
 		} else {
 			modal.modalType = 'Warning';
@@ -755,7 +764,7 @@ export class Accounts {
 				: null,
 			a.isDefault ? { text: 'Pay Bills', value: '1', onClick: () => this.payFromAccount(a.id) } : null,
 			a.isTransferAllowed ? { text: 'Transfer Funds', value: '4', onClick: () => this.transferFromAccount(a.id) } : null,
-			a.isDepositAllowed ? { text: 'Deposit Funds', value: '2', onClick: () => this.details(a) } : null,
+			a.isDepositAllowed && !a.multiCoin ? { text: 'Deposit Funds', value: '2', onClick: () => this.details(a) } : null,
 			// a.type == 3 ? {text: "Withdraw", value: "3", onClick: () => withdrawAccount(a.id)} : null,
 			// {},
 			a.typeAccount != 'bankconnector' && a.typeAccount != 'apiconnector' && a.blockchainInternalURL && a.isBB && !a.isCreditAccount
@@ -777,7 +786,7 @@ export class Accounts {
 				? { text: 'Pin To Dashboard', value: a.id, onClick: () => this.favoriteAccount(a) }
 				: null,
 			// {},
-			!a.isCreditAccount && !a.multiCoin ? { text: 'Edit Account', value: a.id, onClick: () => accountEdit(a) } : null,
+			!a.isCreditAccount ? { text: 'Edit Account', value: a.id, onClick: () => accountEdit(a) } : null,
 			// a.multiCoin ? { text: a.showSubAccounts ? 'Collapse Wallets' : ' Expand Wallets', onClick: () => a.showSubAccounts = !a.showSubAccounts } : null,
 			!advancedMode && !a.isDefault && a.typeAccount != 'rewardswallet' && !a.isCreditAccount
 				? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a), class: 'text-danger' }
@@ -789,7 +798,7 @@ export class Accounts {
 		return items;
 	};
 
-	generateSubAccountContextItems = (account) => {
+	generateSubAccountContextItems = (account, advancedMode = false) => {
 		let sub = account;
 		let items = [
 			// sub.typeAccount != "apiconnector" ? {text: "Account Overview", value: "0", onClick: () => core.details(sub)} : null,
@@ -813,6 +822,9 @@ export class Accounts {
 				  }
 				: null,
 			{ text: 'Edit Account', value: sub.id, onClick: () => accountEdit(sub) },
+			!sub.isDefault && sub.typeAccount != 'rewardswallet' && !sub.isCreditAccount
+				? { text: 'Delete Account', value: sub.id, onClick: () => this.deleteApp(sub, advancedMode), class: 'text-danger' }
+				: null,
 		];
 		return items;
 	};

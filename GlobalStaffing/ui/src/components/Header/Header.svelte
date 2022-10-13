@@ -85,7 +85,7 @@
 
 	$: {
 		routeName = $activeRoute.leaf.node.meta?.title ? $activeRoute.leaf.node.meta.title : $activeRoute.leaf.node.name;
-		pageTitle = routeName;
+		pageTitle = routeName == '[any]' ? '' : routeName;
 		if ($activeRoute.leaf.urlFragment == '' && $activeRoute.leaf.node.name == 'index' && $activeRoute.leaf.route.url === '/') {
 			isDashboard = true;
 		} else {

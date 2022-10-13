@@ -1,6 +1,6 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
-	import { Button, SearchExpand, Context, ColorCircle, DataGrid, Device, Dropdown, SvgIcon } from './../../services/elements';
+	import { Button, SearchExpand, Context, ColorCircle, DataGrid, Device, Dropdown, SvgIcon, ToggleSwitch } from './../../services/elements';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { onMount } from 'svelte';
 	import { AccountsInterface, Accounts, AccountsEditInterface } from './services';
@@ -63,7 +63,7 @@
 
 	const accountClick = (node, account, type) => {
 		let target = node ? node.target : '';
-		if (target && (target.classList.contains('gsContextMenu') || target.closest('.gsContextMenu') || target.classList.contains('iconOnly') || target.classList.contains('pinButton'))) {
+		if (target && (target.classList.contains('gsContextMenu') || target.closest('.gsContextMenu') || target.classList.contains('iconOnly') || target.closest('.bbToggleSwitch'))) {
 			return;
 		} else if ($AccountsInterface.objects.wallets[account].typeAccount == 'apiconnector') {
 			return;
@@ -118,7 +118,7 @@
 						<div class="d-flex">
 							{#if !emptyResults}
 								<SearchExpand
-									componentClass="brd025 b-1 no-shadow"
+									componentClass="b-r b-1 no-shadow"
 									on:complete={() => core.afterSearch()}
 									bind:searchString={search}
 									expanded={$device.desktop}
@@ -144,30 +144,43 @@
 									</span>
 								</div>
 								<div class="{$AccountsInterface.states.showWallets == true ? '' : 'd-none'} wallets" class:dn-i={$AccountsInterface.ui.w_count == 0}>
-									<DataGrid mobileFlex={false} kind="minimal" flex={true} className="mb-3" componentClass="tlf gap-2">
-										<Device type="desktop,tablet">
-											<div class="g-h">
-												<div class="g-c w10 nowrap">Pinned</div>
-												<div class="g-c flex-2">Name</div>
-												<div class="g-c">Coin</div>
-												<div class="g-c jc-c">Transfers</div>
-												<div class="g-c jc-e">Balance</div>
-												<div class="g-c action" />
-											</div>
-										</Device>
+									<DataGrid
+										dynamicHeaders={[
+											{ text: 'Pinned', class: 'maxW5 w5 nowrap p0 mx-2' },
+											{ text: 'Name', class: 'flex-2 p0' },
+											{ text: 'Coin', class: 'nowrap p0 jc-s' },
+											{ text: 'Transfers', class: 'nowrap p0 jc-c' },
+											{ text: 'Balance', class: 'nowrap p0 jc-e' },
+											{ text: '', class: 'action' },
+										]}
+										mobileFlex={false}
+										kind="minimal"
+										flex={true}
+										className="mb-3"
+										componentClass="tlf gap-2">
 										{#each $AccountsInterface.objects.wallets as wallet, i}
 											<div class="account_wrp" bind:this={$AccountsInterface.ui.ref.wallets[i]}>
 												<div class="accounts_w">
 													<div class="g-r flex-wrap account_i ai-c ss c-p" class:mb-0={wallet.multiCoin} on:click={(el) => accountClick(el, i, 'wallet')}>
 														{#if $device.desktop}
-															<div class="g-c w10 nowrap">
-																<Button
+															<div class="g-c maxW5 w5 nowrap mx-2">
+																<ToggleSwitch
+																	disabled={wallet.isDefault || wallet.investType > 0}
+																	disabledGrayscale={false}
+																	checked={wallet.favorite}
+																	data-tip={wallet.isDefault || wallet.investType > 0
+																		? ''
+																		: wallet.favorite
+																		? 'Unpin Wallet From Dashboard'
+																		: 'Pin Wallet to Dashboard'}
+																	on:change={() => core.pinChange(wallet)} />
+																<!-- <Button
 																	className="pinButton"
 																	icon={wallet.favorite || wallet.isDefault || wallet.type == accountType.InterestWalet ? 'pin-unset' : 'pin-set'}
 																	kind={wallet.favorite || wallet.isDefault || wallet.type == accountType.InterestWalet ? 'success' : 'default'}
 																	iconSize="xs"
 																	disabled={wallet.isDefault || wallet.type == accountType.InterestWalet}
-																	onClick={() => core.unpin(wallet)} />
+																	onClick={() => core.unpin(wallet)} /> -->
 															</div>
 														{/if}
 														<div class="g-c {$device.desktop ? 'flex-2' : 'flex-1'}">
@@ -190,7 +203,7 @@
 															</div>
 														</div>
 
-														<div class="g-c mor1 flex-1 coinIcon">
+														<div class="g-c mor1 flex-1 as-c">
 															{#if !wallet.multiCoin}
 																{#if wallet.coins.length > 0}
 																	<SvgIcon coinCode={wallet.coins[0].coinCode} showCoinCode={$device.desktop ? true : false} size={26} />
@@ -215,14 +228,9 @@
 															</span>
 															<!-- <SvgIcon className={wallet.checkBalance ? 'text-success' : 'text-warning'} icon={wallet.checkBalance ? 'check' : 'cross'} /> -->
 														</div>
-														<div class="g-c action">
-															<div class="d-flex gap-1 jc-e ">
-																{#if wallet.multiCoin}
-																	<div class="d-flex ai-c jc-c" style="width:40px;margin-left: 5px;">
-																		<SvgIcon icon={wallet.showSubAccounts ? 'arrow-up' : 'arrow-down'} size={16} />
-																	</div>
-																{/if}
-																{#if !wallet.nftStore && !wallet.multiCoin}
+														<div class="g-c action jc-e">
+															<div class="d-flex jc-e">
+																{#if !wallet.nftStore}
 																	<Context items={coreDashboard.generateAccountContextItems(wallet, true)} />
 																{/if}
 															</div>
@@ -260,7 +268,7 @@
 																							className="text-start"
 																							kind="white"
 																							size="xs"
-																							items={coreDashboard.generateSubAccountContextItems(sub)} />
+																							items={coreDashboard.generateSubAccountContextItems(sub, true)} />
 																					</div>
 																				</div>
 																			</div>
@@ -313,7 +321,7 @@
 																icon={app.favorite ? 'pin-unset' : 'pin-set'}
 																kind={app.favorite ? 'success' : 'default'}
 																iconSize="xs"
-																onClick={() => core.unpin(app)} />
+																onClick={() => core.pinChange(app)} />
 														</div>
 													{/if}
 													<div class="g-c mor3 flex-2 app_name">
@@ -375,7 +383,7 @@
 																icon={bank.favorite ? 'pin-unset' : 'pin-set'}
 																kind={bank.favorite ? 'success' : 'default'}
 																iconSize="xs"
-																onClick={() => core.unpin(bank)} />
+																onClick={() => core.pinChange(bank)} />
 														</div>
 													{/if}
 													<div class="g-c mor3 flex-1 ">
@@ -437,7 +445,7 @@
 																className="pinButton"
 																kind={cards.favorite ? 'success' : 'default'}
 																iconSize="xs"
-																onClick={() => core.unpin(cards)} />
+																onClick={() => core.pinChange(cards)} />
 														</div>
 													{/if}
 													<div class="g-c mor3 flex-2">
@@ -508,21 +516,6 @@
 {/if}
 
 <style>
-	:global(.brd025) {
-		border-radius: 0.25rem !important;
-	}
-
-	:global(.w10) {
-		max-width: 10% !important;
-	}
-	/*
-    :global(.g-r, .g-r .g-c) {
-		 z-index: 1; 
-	}*/
-	/* :global(.dataGrid.flex .g-r) {
-		background: #fff !important;
-	} */
-
 	/* multi wallets */
 	.mw_wrp {
 		margin-top: 0px;
@@ -598,9 +591,6 @@
 
 		.app_name {
 			width: 100px;
-		}
-		.coinIcon {
-			max-width: 40px;
 		}
 		:global(.g-c.action) {
 			padding-top: 0 !important;

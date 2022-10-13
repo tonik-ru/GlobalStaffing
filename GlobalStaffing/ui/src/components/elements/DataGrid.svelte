@@ -686,7 +686,7 @@
 			{#if dynamicHeaders.length}
 				<div
 					id="gridHeader{id}"
-					class="g-h dynamic_h {($device.tablet || $device.mobile) && mobileFlex && !allowHorizontalScroll ? 'd-flex flex-row' : ''} {mobileColumnsClass}"
+					class="g-h dynamic_h ai-c {($device.tablet || $device.mobile) && mobileFlex && !allowHorizontalScroll ? 'd-flex flex-row' : ''} {mobileColumnsClass}"
 					bind:this={refGridHeader}
 					class:nowrap={allowHorizontalScroll}
 					class:mTbl_coli={mobileColumnsIndex && mobileColumnsClass}>
@@ -917,7 +917,7 @@
 			display: flex;
 			width: 100%;
 			padding: 0 !important;
-			margin-bottom: 8px;
+			margin-bottom: 5px;
 		}
 		:global(.dataGrid.flex .g-r) {
 			display: flex;
@@ -929,15 +929,15 @@
 			display: flex;
 			width: auto;
 			flex: 1;
-			padding: 12px 10px !important;
+			padding: 10px 10px;
 		}
 		:global(.dataGrid.flex .g-c.action) {
 			display: flex;
 			width: 50px;
 			max-width: 50px;
 			flex: auto;
-			padding: 0 !important;
-			padding-right: 8px !important;
+			padding: 0;
+			padding-right: 8px;
 			align-items: center;
 		}
 

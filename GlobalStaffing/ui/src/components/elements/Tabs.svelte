@@ -206,10 +206,17 @@
 
 	const handleMobilePageRoute = () => {
 		if (!_activeInternal) return;
-		let paths = _activeInternal
-			.toLowerCase()
-			.replace(/[^0-9a-z/]/gi, '')
-			.split('/');
+
+		let paths = undefined;
+		if (typeof _activeInternal == 'string') {
+			paths = _activeInternal
+				.toLowerCase()
+				.replace(/[^0-9a-z/]/gi, '')
+				.split('/');
+		} else if (Array.isArray(_activeInternal) && _activeInternal[1]) {
+			let p: string = _activeInternal[1];
+			paths = p.split('/');
+		}
 
 		let arFragments = [...$activeRoute.fragments];
 		let returnToPath;
