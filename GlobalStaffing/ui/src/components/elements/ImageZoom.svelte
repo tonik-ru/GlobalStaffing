@@ -108,7 +108,7 @@
 	const toggleHover = () => {
 		if ($device.desktop && zoomHover) {
 			hovering = !hovering;
-			!hovering ? (scale = 1) : '';
+			!hovering ? (imageState = { scale: 1, translate: { x: 0, y: 0 } }) : '';
 			// hovering = true;
 		} else {
 			// if its not desktop then its must be by click
@@ -116,15 +116,31 @@
 		}
 	};
 
+	let imageState = {
+		scale: 1,
+		translate: {
+			x: 0,
+			y: 0,
+		},
+	};
+
 	const handleWheel = (e) => {
-		if (e.deltaY > 0) {
-			scale -= 0.1;
-		} else {
-			scale += 0.1;
-		}
-		// restrict scale range 1 - 3.5
+		let rec = refImage.getBoundingClientRect(),
+			x = (e.clientX - rec.x) / imageState.scale,
+			y = (e.clientY - rec.y) / imageState.scale,
+			delta = e.wheelDelta ? e.wheelDelta : -e.deltaY,
+			scale = delta > 0 ? imageState.scale + 0.2 : imageState.scale - 0.2;
 		scale = Math.min(Math.max(1, scale), 3.5);
-		if (refImage) refImage.style.transform = `scale(${scale})`;
+
+		if (scale == 1 || scale == 3.5) return;
+
+		imageState.scale = scale;
+		let m = delta > 0 ? 0.1 : -0.1;
+		imageState.translate.x += -x * m * 2 + refImage.offsetWidth * m;
+		imageState.translate.y += -y * m * 2 + refImage.offsetHeight * m;
+
+		let steps = `translate(${imageState.translate.x}px,${imageState.translate.y}px) scale(${imageState.scale}) translate3d(0,0,0)`;
+		refImage.style.transform = steps;
 	};
 </script>
 
@@ -145,14 +161,14 @@
 		{:else}
 			<img src={srcSet} {alt} class={componentClass} class:isLoading width={width ? width : undefined} height={height ? height : undefined} {...$$restProps} />
 			{#if zoomHover && hovering}
-				<div bind:this={refPopup} style="background-image: url({src});" on:mousewheel|preventDefault on:mousemove={zoom} class="b-1 ss b-r bbImg_zoom d-flex ai-c ac-c">
+				<div bind:this={refPopup} on:mousewheel|preventDefault={handleWheel} class="bg-white b-1 ss b-r bbImg_zoom d-flex ai-c ac-c">
 					<img bind:this={refImage} {src} {alt} class="b-r" />
 				</div>
 			{/if}
 		{/if}
 	</div>
 
-	<ModalHandler bind:open={mobilePopup} type="modal" message>
+	<ModalHandler bind:open={mobilePopup} type="modal" message footClass="p-1">
 		<div class="bg-white b-1 ss b-r d-flex ai-c ac-c">
 			<img {src} {alt} class="b-r" />
 		</div>
@@ -172,7 +188,6 @@
 		position: absolute;
 		overflow: hidden;
 		cursor: zoom-in;
-		border: 0px solid white;
 		z-index: 1000;
 		max-width: 70vw;
 		max-height: 80vh;
@@ -181,7 +196,7 @@
 		max-height: inherit;
 		max-width: inherit;
 	}
-	.bbImg_zoom img:hover {
+	/* .bbImg_zoom img:hover {
 		opacity: 0;
-	}
+	} */
 </style>
