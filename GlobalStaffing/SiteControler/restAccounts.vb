@@ -68,6 +68,38 @@ Public Class restAccounts
         Return res
     End Function
 
+    Public Shared Function SaveAccountBulk(Request As HttpRequestMessage, req As SaveAccountBulkInput) As HttpResponseMessage
+        Dim errors As New List(Of DataItem)
+        Dim W As Account
+        Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+
+        For Each r In req.data
+            If r.status <> eStatus.Deleted Then
+                errors.Add(New DataItem With {.ID = "critical", .Value = "Status is not supported"})
+            End If
+
+            W = ActiveCustomer.Accounts.FindAccount(r.id)
+            If W.Type = eAccountType.StorageWallet AndAlso SessionBasket.AvailableFunds(W.Address, W.CoinCode) > 0 Then
+                errors.Add(New DataItem With {.ID = "critical", .Value = "Account must be empty in order to remove it"})
+            End If
+
+            If errors.Count > 0 Then
+                Exit For
+            End If
+
+        Next
+
+        If errors.Count = 0 Then
+            For Each r In req.data
+                Dim accInput As New SaveAccountInput With {.data = r}
+                SaveAccount(New HttpRequestMessage, accInput, False)
+            Next
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(If(errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(errors), Encoding.UTF8, "application/json")
+        Return res
+    End Function
     Public Shared Function SaveAccount(Request As HttpRequestMessage, req As SaveAccountInput, checkCurrentBalance As Boolean) As HttpResponseMessage
         Dim errors As New List(Of DataItem)
 
@@ -101,6 +133,10 @@ Public Class restAccounts
                 If W.Type <> eAccountType.IncomeWallet AndAlso req.data.appID = 0 Then errors.Add(New DataItem With {.ID = "cboApp", .Value = "App is required"})
                 If req.data.type = eAccountType.StorageWallet AndAlso req.data.appID > 0 AndAlso ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID <> req.data.id AndAlso x.AppID = req.data.appID) IsNot Nothing Then
                     errors.Add(New DataItem With {.ID = "cboApp", .Value = "Another Account already mapped to this wallet"})
+                End If
+            Else
+                If W.Type = eAccountType.StorageWallet AndAlso SessionBasket.AvailableFunds(W.Address, W.CoinCode) > 0 Then
+                    errors.Add(New DataItem With {.ID = "critical", .Value = "Account must be empty in order to remove it"})
                 End If
             End If
         End If

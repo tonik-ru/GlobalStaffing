@@ -503,6 +503,7 @@
     <Compile Include="Controller\Objects\Dto\GetTransactionFeesInput.vb" />
     <Compile Include="Controller\Objects\Dto\InvoicePaymentMapping.vb" />
     <Compile Include="Controller\Objects\Dto\ReplenishFeeAccountInput.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveAccountBulkInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveAnnouncementInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTAssetResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTClientInput.vb" />
