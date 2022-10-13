@@ -421,7 +421,7 @@
 												<SvgIcon icon="braille" className="text-muted" size="xxxxs" data-tip="Sort" />
 											</div>
 
-											{#if !$AccountsInterface.ui.dashSettings && !a.nftStore && !a.multiCoin}
+											{#if !$AccountsInterface.ui.dashSettings && !a.nftStore}
 												<Context className="ms-auto" items={core.generateAccountContextItems(a)} />
 											{/if}
 											{#if a.nftStore && !$AccountsInterface.ui.dashSettings}
@@ -433,11 +433,11 @@
 													iconSize={45}
 													onClick={() => core.details(a)} />
 											{/if}
-											{#if a.multiCoin && !$AccountsInterface.ui.dashSettings}
+											<!-- {#if a.multiCoin && !$AccountsInterface.ui.dashSettings}
 												<div class="d-flex ai-c jc-c" style="width:40px;">
 													<SvgIcon icon={a.showSubAccounts ? 'arrow-up' : 'arrow-down'} size={16} />
 												</div>
-											{/if}
+											{/if} -->
 										</div>
 									</div>
 								</div>

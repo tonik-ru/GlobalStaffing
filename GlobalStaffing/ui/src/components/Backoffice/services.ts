@@ -63,6 +63,10 @@ class VerifyPhoneEmailClass {
 	send: boolean = false;
 	verifyPhoneEmailInput: VerifyPhoneEmailInput = {
 		userID: 0,
+		emailAddress: undefined,
+		phone: undefined,
+		emailCode: undefined,
+		phoneCode: undefined,
 	};
 }
 class UnblockUserClass {

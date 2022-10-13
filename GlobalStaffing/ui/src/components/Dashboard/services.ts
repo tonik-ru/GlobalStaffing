@@ -389,22 +389,47 @@ export class Accounts {
 
 	deleteApp = async (account, settings = false, confirmed = false) => {
 		if (confirmed) {
-			let delRes = await fetch.POSTJSON('saveAccount', { data: { id: account.id, status: 4 } });
-			if (delRes.ok) {
-				if (!settings) {
-					await getAccounts(true, true);
-				} else {
-					let ac = new AccountSettings();
-					await ac.initPage();
+			if (!account.multiCoin) {
+				let delRes = await fetch.POSTJSON('saveAccount', { data: { id: account.id, status: 4 } });
+				if (delRes.ok) {
+					if (!settings) {
+						await getAccounts(true, true);
+					} else {
+						let ac = new AccountSettings();
+						await ac.initPage();
+					}
 				}
+			} else {
+				let fetches = [];
+				for (let sub of account.subAccounts) {
+					fetches.push(fetch.POSTJSON('saveAccount', { data: { id: sub.id, status: 4 } }));
+				}
+				fullPageLoader(true);
+				Promise.all(fetches)
+					.then(async (res) => {
+						fullPageLoader(false);
+						console.log(res);
+						await getAccounts(true, true);
+					})
+					.catch((err) => {
+						fullPageLoader(false);
+						console.log(err);
+					});
 			}
 		} else {
 			modal.modalType = 'Warning';
 			modal.modalOpen = true;
-			modal.modalTitle = 'Wallet Deletion';
-			modal.modalHTML = `Please confirm that you would like to delete wallet<br> <b><span class='text-muted'>Name:</span> ${
-				account.displayNameShort
-			}</b><br><b><span class='text-muted'>Balance:</span> ${FormatString.Currency(account.balanceFiat)}</b>`;
+			if (!account.multiCoin) {
+				modal.modalTitle = 'Wallet Deletion';
+				modal.modalHTML = `Please confirm that you would like to delete wallet<br> <b><span class='text-muted'>Name:</span> ${
+					account.displayNameShort
+				}</b><br><b><span class='text-muted'>Balance:</span> ${FormatString.Currency(account.balanceFiat)}</b>`;
+			} else {
+				modal.modalTitle = 'Multi-coin Wallet Deletion';
+				modal.modalHTML = `Please confirm that you would like to delete a multi-coin wallet and all wallets that it contains.<br> <b><span class='text-muted'>Name:</span> ${
+					account.displayNameShort
+				}</b><br><b><span class='text-muted'>Balance:</span> ${FormatString.Currency(account.balanceFiat)}</b>`;
+			}
 			modal.modalOnSubmit = () => this.deleteApp(account, settings, true);
 			modal.modalCloseOnSubmit = true;
 			modal.modalProps = { width: 550, actionText: 'Confirm Deletion' };
@@ -752,7 +777,8 @@ export class Accounts {
 				? { text: 'Pin To Dashboard', value: a.id, onClick: () => this.favoriteAccount(a) }
 				: null,
 			// {},
-			!a.isCreditAccount ? { text: 'Edit Account', value: a.id, onClick: () => accountEdit(a) } : null,
+			!a.isCreditAccount && !a.multiCoin ? { text: 'Edit Account', value: a.id, onClick: () => accountEdit(a) } : null,
+			// a.multiCoin ? { text: a.showSubAccounts ? 'Collapse Wallets' : ' Expand Wallets', onClick: () => a.showSubAccounts = !a.showSubAccounts } : null,
 			!advancedMode && !a.isDefault && a.typeAccount != 'rewardswallet' && !a.isCreditAccount
 				? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a), class: 'text-danger' }
 				: null,

@@ -221,6 +221,7 @@
 	</ModalHandler>
 {/if}
 
+{$UnblockUserInterface.ipAddress}
 {#if $UnblockUserInterface.open}
 	<ModalHandler
 		bind:open={$UnblockUserInterface.open}

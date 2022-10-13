@@ -449,8 +449,8 @@ Public Class Account
             displayName = Source.DisplayName
             displayNameShort = Source.DisplayNameShort
             displayNameDashboard = Source.DisplayNameDashboard
-            blockchainExternalURL = restCommon.BlockchainURL(Source, eBlockChain.External, Me.balanceFiat)
-            blockchainInternalURL = restCommon.BlockchainURL(Source, eBlockChain.Internal, Me.balanceFiat)
+            blockchainExternalURL = IIf(Source.multiCoin, "", restCommon.BlockchainURL(Source, eBlockChain.External, Me.balanceFiat))
+            blockchainInternalURL = IIf(Source.multiCoin, "", restCommon.BlockchainURL(Source, eBlockChain.Internal, Me.balanceFiat))
             isTransferAllowed = Source.IsTransferAllowed
             isPaymentAllowed = Source.IsPaymentAllowed
             isDepositAllowed = Source.IsDepositAllowed
