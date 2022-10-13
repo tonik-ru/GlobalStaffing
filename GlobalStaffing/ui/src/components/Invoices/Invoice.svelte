@@ -174,7 +174,7 @@
 														bind:value={item['price']}
 														on:maskUpdated={() => {
 															coreInvoices.calcTotalAll();
-															item['total'] = coreInvoices.calcItemTotal(item['qty'], item['price']);
+															coreInvoices.calcItemTotal(item['qty'], item['price']);
 														}} />
 												</div>
 											</div>
