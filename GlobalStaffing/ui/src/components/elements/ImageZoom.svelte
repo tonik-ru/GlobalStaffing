@@ -108,7 +108,7 @@
 	const toggleHover = () => {
 		if ($device.desktop && zoomHover) {
 			hovering = !hovering;
-			!hovering ? (imageState = { scale: 1, translate: { x: 0, y: 0 } }) : '';
+			!hovering ? reset() : '';
 			// hovering = true;
 		} else {
 			// if its not desktop then its must be by click
@@ -124,6 +124,12 @@
 		},
 	};
 
+	const reset = () => {
+		imageState = { scale: 1, translate: { x: 0, y: 0 } };
+		let steps = `translate(${imageState.translate.x}px,${imageState.translate.y}px) scale(${imageState.scale}) translate3d(0,0,0)`;
+		refImage.style.transform = steps;
+	};
+
 	const handleWheel = (e) => {
 		let rec = refImage.getBoundingClientRect(),
 			x = (e.clientX - rec.x) / imageState.scale,
@@ -132,8 +138,7 @@
 			scale = delta > 0 ? imageState.scale + 0.2 : imageState.scale - 0.2;
 		scale = Math.min(Math.max(1, scale), 3.5);
 
-		if (scale == 1 || scale == 3.5) return;
-
+		if (scale == 0.8 || scale == 3.7) return;
 		imageState.scale = scale;
 		let m = delta > 0 ? 0.1 : -0.1;
 		imageState.translate.x += -x * m * 2 + refImage.offsetWidth * m;
@@ -141,6 +146,8 @@
 
 		let steps = `translate(${imageState.translate.x}px,${imageState.translate.y}px) scale(${imageState.scale}) translate3d(0,0,0)`;
 		refImage.style.transform = steps;
+
+		if (scale == 1 && delta < 0) reset();
 	};
 </script>
 
@@ -161,7 +168,7 @@
 		{:else}
 			<img src={srcSet} {alt} class={componentClass} class:isLoading width={width ? width : undefined} height={height ? height : undefined} {...$$restProps} />
 			{#if zoomHover && hovering}
-				<div bind:this={refPopup} on:mousewheel|preventDefault={handleWheel} class="bg-white b-1 ss b-r bbImg_zoom d-flex ai-c ac-c">
+				<div bind:this={refPopup} on:click={reset} on:mousewheel|preventDefault={handleWheel} class="bg-white b-1 ss b-r bbImg_zoom d-flex ai-c ac-c">
 					<img bind:this={refImage} {src} {alt} class="b-r" />
 				</div>
 			{/if}
