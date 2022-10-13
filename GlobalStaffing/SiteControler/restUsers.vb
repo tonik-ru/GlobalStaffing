@@ -1689,7 +1689,7 @@ Public Class restUsers
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim DS As DataSet = DB.ExecuteDS(CN, "spSaveUserUnblock", params.ToArray)
 
-        For Each R As DataRow In DS.Tables(1).Rows
+        For Each R As DataRow In DS.Tables(0).Rows
             Dim key As String = "block" & R("ipAddress").ToString
             cache.Remove(key)
             SessionBasket.IpAddressLoginAttempts(R("ipAddress")) = Nothing

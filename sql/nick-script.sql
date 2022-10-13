@@ -5384,3 +5384,54 @@ AS
 		select @newid 'id', @newid 'oldID'
 	end
 GO
+
+ALTER proc [dbo].[spSaveUserUnblock]
+@id int,
+@mobileNumber nvarchar(50) = null,
+@updateBy int
+AS
+	declare @rows int
+	
+	if @mobileNumber is not null
+	begin
+		insert into globalStaffingAudit.dbo.eventLog (dt,typeid,createdBy,customerID,userID,details)
+		select getdate(), 5, @updateBy, null,id, 'unblocked'
+		from users
+		where phoneMobile = @mobileNumber and phoneMobileVerified = 1 and blockLevel > 0 and deleteDate is null
+
+		update users set 
+			blockDate = null,
+			blockLevel = null,
+			blockReason = null,
+			lastContactVerificationDate = getdate()
+		where phoneMobile = @mobileNumber and phoneMobileVerified = 1 and blockLevel > 0 and deleteDate is null
+		
+		select @rows = @@ROWCOUNT 
+		select @rows 'updated'
+
+	end
+	else
+	begin
+		update users set 
+			blockDate = null,
+			blockLevel = null,
+			blockReason = null,
+			lastContactVerificationDate = getdate(),
+			updateBy = @updateBy,
+			updateDate = getdate()
+		where id = @id
+
+		select @rows = @@ROWCOUNT 
+
+		if @rows > 0
+			insert into globalStaffingAudit.dbo.eventLog (dt,typeid,createdBy,customerID,userID,details)
+			select getdate(), 5, @updateBy, null,@id, 'unblocked'
+
+		select distinct [ipAddress] 
+		from userLoginLog 
+		where userid = @id
+		and dateadd(hour,4,loginDate) > getdate()
+
+		select @rows 'updated'
+	end
+GO
