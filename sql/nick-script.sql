@@ -4096,6 +4096,7 @@ as
 		  ,[fname]
 		  ,[lname]
 		  ,u.[emailAddress]
+		  ,u.emailSecurityCode
 		  ,[allowTransfer]
 		  ,[allowProfiles]
 		  ,[allowRecipient]
@@ -4135,6 +4136,7 @@ as
 			,u.fname
 			,u.lname
 			,u.emailAddress
+			,u.emailSecurityCode
 			,u.phoneMobile
 			,u.phoneMobileCountryCode
 			,c.countryPhoneCode 

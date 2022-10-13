@@ -396,7 +396,7 @@ Public Class restCommon
         Dim output As New Dictionary(Of String, String)
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim UP As UserPermission = ActiveCustomer.Permission
-        Dim superUser As Boolean = SessionBasket.CurrentVisitor.User.SuperUser
+        Dim superUser As Boolean = SessionBasket.CurrentVisitor.User.SuperUser OrElse ActiveCustomer.MasterUserID = SessionBasket.CurrentVisitor.User.ID
 
 
         output.Add("Dashboard", "/Wallets")

@@ -46,16 +46,16 @@ Namespace Controller.Auth
                 End If
 
                 If ActiveCustomer IsNot Nothing Then
-                    If ActiveUser.SuperUser OrElse ActiveCustomer.Permission.AllowDepositSchedule Then points.Add("AllowDepositSchedule")
-                    If ActiveUser.SuperUser OrElse ActiveCustomer.Permission.AllowInternalInvoices Then points.Add("AllowInternalInvoices")
-                    If ActiveUser.SuperUser OrElse ActiveCustomer.Permission.AllowInvoices Then points.Add("AllowInvoices")
-                    If ActiveUser.SuperUser OrElse ActiveCustomer.Permission.AllowProfiles Then points.Add("AllowProfiles")
-                    If ActiveUser.SuperUser OrElse ActiveCustomer.Permission.AllowRecipient Then points.Add("AllowRecipient")
-                    If ActiveUser.SuperUser OrElse ActiveCustomer.Permission.AllowTransfer Then points.Add("AllowTransfer")
-                    If ActiveUser.SuperUser OrElse ActiveCustomer.Permission.AllowUsers Then points.Add("AllowUsers")
-                    If ActiveUser.SuperUser OrElse ActiveCustomer.Permission.AllowNftAssets Then points.Add("AllowNftAssets")
-                    If ActiveUser.SuperUser OrElse ActiveCustomer.Permission.AllowNftAssetsEdit Then points.Add("AllowNftAssetsEdit")
-                    If ActiveUser.SuperUser OrElse ActiveCustomer.Permission.AllowReports Then points.Add("AllowReports")
+                    If ActiveUser.SuperUser OrElse ActiveUser.ID = ActiveCustomer.MasterUserID OrElse ActiveCustomer.Permission.AllowDepositSchedule Then points.Add("AllowDepositSchedule")
+                    If ActiveUser.SuperUser OrElse ActiveUser.ID = ActiveCustomer.MasterUserID OrElse ActiveCustomer.Permission.AllowInternalInvoices Then points.Add("AllowInternalInvoices")
+                    If ActiveUser.SuperUser OrElse ActiveUser.ID = ActiveCustomer.MasterUserID OrElse ActiveCustomer.Permission.AllowInvoices Then points.Add("AllowInvoices")
+                    If ActiveUser.SuperUser OrElse ActiveUser.ID = ActiveCustomer.MasterUserID OrElse ActiveCustomer.Permission.AllowProfiles Then points.Add("AllowProfiles")
+                    If ActiveUser.SuperUser OrElse ActiveUser.ID = ActiveCustomer.MasterUserID OrElse ActiveCustomer.Permission.AllowRecipient Then points.Add("AllowRecipient")
+                    If ActiveUser.SuperUser OrElse ActiveUser.ID = ActiveCustomer.MasterUserID OrElse ActiveCustomer.Permission.AllowTransfer Then points.Add("AllowTransfer")
+                    If ActiveUser.SuperUser OrElse ActiveUser.ID = ActiveCustomer.MasterUserID OrElse ActiveCustomer.Permission.AllowUsers Then points.Add("AllowUsers")
+                    If ActiveUser.SuperUser OrElse ActiveUser.ID = ActiveCustomer.MasterUserID OrElse ActiveCustomer.Permission.AllowNftAssets Then points.Add("AllowNftAssets")
+                    If ActiveUser.SuperUser OrElse ActiveUser.ID = ActiveCustomer.MasterUserID OrElse ActiveCustomer.Permission.AllowNftAssetsEdit Then points.Add("AllowNftAssetsEdit")
+                    If ActiveUser.SuperUser OrElse ActiveUser.ID = ActiveCustomer.MasterUserID OrElse ActiveCustomer.Permission.AllowReports Then points.Add("AllowReports")
 
                     If ActiveCustomer.IsMasterCustomer Then
                         points.Add("master")

@@ -1147,7 +1147,7 @@ Public Class restUsers
             errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Existing PIN is incorrect"})
         End If
         If req.pinNew <> req.pinConfirm Then
-            errors.Add(New DataItem With {.ID = "txtPinNew", .Value = "Pin	PIN didn't match"})
+            errors.Add(New DataItem With {.ID = "txtPinNew", .Value = "PIN didn't match"})
         End If
 
         If errors.Count = 0 Then

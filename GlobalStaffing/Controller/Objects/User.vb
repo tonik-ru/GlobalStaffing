@@ -72,9 +72,9 @@ Public Class User
             .Lname = uR.Item("lname").ToString
             .KYCApproved = If(Common.ConvertDate(uR("kycApprove")) > DateTime.MinValue, True, False)
             .KYCid = Common.ConvertInteger(uR("kycID"))
+            .emailSecurityCode = uR.Item("emailSecurityCode").ToString
 
             If uR.Table.Columns.Contains("Password") Then
-                .emailSecurityCode = uR.Item("emailSecurityCode").ToString
                 .Password = uR.Item("Password").ToString
                 .Pin = uR.Item("pin").ToString
                 .TwoFactorKeyID = uR.Item("twoFactorKeyID").ToString
