@@ -1,12 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { ModalHandler, Dropdown, Table, Tabs, Label, Input, Ticket, Button } from '../../services/elements';
+	import { ModalHandler, Dropdown, Table, Tabs, Label, Input, Ticket, Button, SvgIcon } from '../../services/elements';
 	import _ from '../../services/utilities/languages';
 	import { Billing, SettingsInterface } from './services';
 	import { FormatString } from '../../services/utilities/format';
-	import { escrow } from '../../services/utilities/stores';
+	import { escrow, accounts } from '../../services/utilities/stores';
 	import { LOCATION_ORIGIN } from '../../services/utilities/urls';
 	import { getSessionSettings } from '../../main-shared';
+	import { Accounts } from '../Dashboard/services';
 	import { Payments, PaymentsInterface } from '../Payments/services';
 
 	const coreSettings = new Billing();
@@ -25,6 +26,8 @@
 
 	$: !$SettingsInterface.modal.open ? ((amount = null), (fromAccountID = null)) : '';
 
+	let primaryAccount;
+
 	onMount(async () => {
 		await getSessionSettings({ escrow: true });
 		await coreSettings.getTransactionFees();
@@ -34,6 +37,10 @@
 
 		if (!tabs.includes(activeComponent)) {
 			activeComponent = 'History';
+		}
+
+		if (!primaryAccount) {
+			primaryAccount = $accounts.find((i) => i.isDefault);
 		}
 	});
 
@@ -52,6 +59,11 @@
 
 	const selectAmount = (_amount?) => {
 		amount = _amount || null;
+	};
+
+	const handleFundPrimaryAccount = (id) => {
+		let _Accounts = new Accounts();
+		_Accounts.transferToAccount(id);
 	};
 </script>
 
@@ -87,12 +99,12 @@
 								{#if $SettingsInterface.data.customer}
 									<Dropdown
 										items={[
-											{ text: 'Off', value: '0' },
-											{ text: '$20.00', value: '20' },
-											{ text: '$30.00', value: '30' },
-											{ text: '$40.00', value: '40' },
-											{ text: '$50.00', value: '50' },
-											{ text: '$100.00', value: '100' },
+											{ text: 'Off', value: 0 },
+											{ text: '$20.00', value: 20 },
+											{ text: '$30.00', value: 30 },
+											{ text: '$40.00', value: 40 },
+											{ text: '$50.00', value: 50 },
+											{ text: '$100.00', value: 100 },
 										]}
 										on:select={() => coreSettings.saveReplenishAmount()}
 										bind:selectedValue={$SettingsInterface.data.customer.feeReplenishAmount} />
@@ -102,6 +114,13 @@
 					</div>
 
 					<div class="w100 dt AlignCenter text-center" style="max-width:340px;">
+						{#if primaryAccount && $SettingsInterface.data.customer.feeReplenishAmount && primaryAccount.balanceFiat < $SettingsInterface.data.customer.feeReplenishAmount}
+							<span class="d-flex flex-column ai-c lh-sm t-6 mb-4">
+								<SvgIcon icon="warning-black" size={26} className="text-warning mb-2" />
+								Auto Replenishment will not activate due to lack of funds in your primary wallet!
+								<Button text="Fund Primary Account" size="xs" kind="default" className="round mt-3" icon="exchange" onClick={() => handleFundPrimaryAccount(primaryAccount.id)} />
+							</span>
+						{/if}
 						<p class="smaller">
 							In order not to delay settlement of transactions, system needs to have available funds in Gas Account. Otherwise your transaction will take longer to complete.
 						</p>

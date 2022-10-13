@@ -27,7 +27,7 @@
 					<h6>Actions Panel</h6>
 					<Button text="Change Email" icon="envelope-o" size="sm" iconSize={20} kind="default" onClick={() => core.changePhoneEmail({ type: 1, user: user })} />
 					<Button text="Change Phone" icon="phone" size="sm" iconSize={20} kind="default" onClick={() => core.changePhoneEmail({ type: 2, user: user })} />
-					<Button text="Reset 2FA" icon="refresh" size="sm" iconSize={20} kind="default" />
+					<Button text="Reset 2FA" icon="refresh" size="sm" iconSize={20} kind="default" onClick={() => core.reset2FA(user)} />
 					<Button text="Reset Questions" icon="refresh" size="sm" iconSize={20} kind="default" />
 					<Button text="Reset Password" icon="refresh" size="sm" iconSize={20} kind="default" />
 					<Button text={user.blockLevel > 0 ? 'Unblock User' : 'Block User'} icon={user.blockLevel > 0 ? 'thumbs-o-up' : 'thumbs-o-down'} size="sm" iconSize={20} kind="default" />

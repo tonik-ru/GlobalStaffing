@@ -63,7 +63,7 @@
 	{#if activeComponent == 'Recipients'}
 		<div class="container page_main">
 			<div class="dt w100">
-				<DataGrid search sortable mobileFlex={false} mobileColumnsIndex="0,6" className="mb-0">
+				<DataGrid search sortable mobileFlex={false} mobileColumnsIndex="0,6" className="mb-0" componentClass="tlf">
 					<div class="g-h">
 						<div class="g-c">Name</div>
 						<div class="g-c">Company</div>

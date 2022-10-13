@@ -69,7 +69,7 @@
 	{/if}
 	{#if $SettingsInterface.objects.approval && $SettingsInterface.states.approvalForm}
 		<div class="appRuleCont bg-lightgrey p15 b-r mt-3">
-			<div class="appRuleCont_i df flex-wrap w100 mb-3">
+			<div class="appRuleCont_i d-flex flex-row flex-wrap mb-3">
 				<input hidden id="ID" name="id" value={ID} />
 				<span class="flex-break mb-2 ha t-6 mb-0">Rule Settings</span>
 				<Dropdown

@@ -58,9 +58,9 @@
 
 	{#if $SettingsInterface.objects.approval && $SettingsInterface.states.approvalForm}
 		<div class="appRuleCont bg-lightgrey p15 b-r mt-3">
-			<div class="appRuleCont_i df flex-wrap w100 mb-3">
+			<div class="appRuleCont_i d-flex flex-column w100 mb-3 gap-2">
 				<input hidden id="ID" name="id" value={ID} />
-				<span class="flex-break mb-2 ha t-6 mb-0">Rule Settings</span>
+				<span class="mb-2 ha t-6 mb-0">Rule Settings</span>
 				<Dropdown
 					id="toType"
 					label="To Account Type"
@@ -82,7 +82,6 @@
 					bind:selectedValue={$SettingsInterface.objects.approval.ToID}
 					forceDefault={[{ name: 'Any', id: '0' }]}
 					itemsConstructor={itemConst} />
-				<div class="flex-break mb-2" />
 				<Dropdown
 					search
 					id="FromAccountID"
@@ -100,7 +99,6 @@
 					forceDefault={[{ firstName: 'Any', id: '0' }]}
 					bind:selectedValue={$SettingsInterface.objects.approval.TriggerBy}
 					itemsConstructor="text:firstName,value:id" />
-				<div class="flex-break mb-2" />
 				<Input id="AmountFiat" type="text" bind:value={$SettingsInterface.objects.approval.AmountFiat} label="Minimum Trigger Amount" format="currency" />
 				<Input id="DayInterval" name="DayInterval" type="number" bind:value={$SettingsInterface.objects.approval.DayInterval} label="Day Interval" />
 				<span class="flex-break mb-2 ha"><label for="u" class="t-6 mb-0 mt-3">Transfer Approval Order</label></span>

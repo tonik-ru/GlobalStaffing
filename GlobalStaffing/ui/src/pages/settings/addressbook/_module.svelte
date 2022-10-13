@@ -94,7 +94,7 @@
 				bind:activePath
 				on:select={handleTabNav} />
 		</div>
-		<div class="px-4 pb-4">
+		<div class="mb-4">
 			<slot options={{ noScroll: true }} />
 		</div>
 	</div>

@@ -712,6 +712,10 @@ export class Accounts {
 		let loc = location.pathname;
 		goto(`${loc}/?w=transfer&s=${id}`);
 	};
+	transferToAccount = (id) => {
+		let loc = location.pathname;
+		goto(`${loc}/?w=transfer&d=${id}`);
+	};
 	payFromAccount = (id) => {
 		let loc = location.pathname;
 		goto(`${loc}/?w=pay&s=${id}`);

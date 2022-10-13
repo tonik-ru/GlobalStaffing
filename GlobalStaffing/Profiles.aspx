@@ -191,24 +191,24 @@
             }
         }        
 
-        head.ready(["jquery"], function () {
-            $(document).ready(function () {
-                if (localStorage.length > 0) {
-                    if (localStorage.newpayee) {
-                        gridEditRow(-1, 'vendor-1', 0, 600, null, langdict.gl_AddPayee, "/pay/bill?pid=");
-                        localStorage.removeItem("newpayee");
-                    }
-                    if (localStorage.newbank) {
-                        gridEditRow(-1, 'bank-1', 0, 600, null, langdict.gl_AddWithdrawal, "/pay/Withdraw?pid=");
-                        localStorage.removeItem("newbank");
-                    }
-                    if (localStorage.newwire) {
-                        gridEditRow(-1, 'wire-1', 0, 600, null, langdict.gl_AddWire, "/pay/Wire?pid=");
-                        localStorage.removeItem("newwire");
-                    }
-                }
-            });
+        //head.ready(["jquery"], function () {
+        //    $(document).ready(function () {
+        //        if (localStorage.length > 0) {
+        //            if (localStorage.newpayee) {
+        //                gridEditRow(-1, 'vendor-1', 0, 600, null, langdict.gl_AddPayee, "/pay/bill?pid=");
+        //                localStorage.removeItem("newpayee");
+        //            }
+        //            if (localStorage.newbank) {
+        //                gridEditRow(-1, 'bank-1', 0, 600, null, langdict.gl_AddWithdrawal, "/pay/Withdraw?pid=");
+        //                localStorage.removeItem("newbank");
+        //            }
+        //            if (localStorage.newwire) {
+        //                gridEditRow(-1, 'wire-1', 0, 600, null, langdict.gl_AddWire, "/pay/Wire?pid=");
+        //                localStorage.removeItem("newwire");
+        //            }
+        //        }
+        //    });
 
-        });
+        //});
     </script>
 </asp:Content>

@@ -6,6 +6,7 @@ import { permissions } from '../../services/utilities/permissions';
 import { ModalCreate } from '../modals/modalHandler';
 import { RecurringModals } from '../modals/recurringModals';
 import { countryCodeToPhoneCode } from '../../services/misc/getCountriesStates';
+import { UserSettings } from '../Settings/services';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -216,5 +217,10 @@ export class Backoffice {
 	resetChangePhoneEmail = async () => {
 		let r = new VerifyPhoneEmailInterface();
 		storeUpdate(ChangePhoneEmail, r);
+	};
+
+	reset2FA = async (user) => {
+		const _Settings = new UserSettings();
+		await _Settings.reset2FA(user);
 	};
 }

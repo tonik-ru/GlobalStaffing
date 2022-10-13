@@ -242,6 +242,10 @@
 			itemValue2Key = 'address';
 		}
 
+		if (sharedItems != undefined && sharedItems != undefined) {
+			items = sharedItems;
+		}
+
 		// when binded array changes not selectedValue
 		if (createSelectedValueArray && currentValue === selectedValue) {
 			// only allows single item for now
@@ -319,9 +323,6 @@
 
 			if (selectedItem != undefined) {
 				deselectedItem = selectedItem;
-			}
-			if (sharedItems != undefined && sharedItems != undefined) {
-				items = sharedItems;
 			}
 
 			items = items && Object.values(items).length > 0 ? Object.values(items) : [];

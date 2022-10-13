@@ -68,6 +68,7 @@
 						{#each $UsersResult.users as user}
 							<div
 								class="g-r c-p"
+								class:bg-danger-light={user['blockLevel'] > 0}
 								on:click={() => {
 									selectedUser = user;
 									core.userDetails(user);

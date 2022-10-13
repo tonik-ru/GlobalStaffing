@@ -93,7 +93,7 @@
                                 type &= " ( " & Right(R("toWallet"), 4) & " )"
                             End If
 
-                            name = R("name").ToString & If(R("description").ToString <> "", " <span class='muted smaller'>" & R("description").ToString & "</span>", "")
+                            name = R("name").ToString & If(R("description").ToString <> "", "" & R("description").ToString & "", "")
                             transactionAmount = FormatCurrency(Val(R("fromAmountFiat").ToString))
 
                             amount = "<span>" & amount & "</span>"
@@ -225,7 +225,7 @@
                 If R("Type") <> 9 AndAlso R("toWallet").ToString <> "" AndAlso R("toWallet").ToString.StartsWith("card:") = False AndAlso R("toWallet").ToString.StartsWith("DebitCard:") = False Then
                     type &= " ( " & Right(R("toWallet"), 4) & " )"
                 End If
-                name = R("name").ToString & If(R("description").ToString <> "", " <span class='muted smaller'>" & R("description").ToString & "</span>", "")
+                name = R("name").ToString & If(R("description").ToString <> "", "" & R("description").ToString & "", "")
                 transactionAmount = FormatCurrency(Val(R("fromAmountFiat").ToString))
             End If
 
