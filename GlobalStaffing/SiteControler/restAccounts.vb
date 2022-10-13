@@ -138,7 +138,7 @@ Public Class restAccounts
                     W.Address = req.App.bankID
                     'Source.Coins(0).coinCodeDisplayName = ""
 
-                    Dim C As CryptoCoin = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(req.App.bankName, req.App.network)
+                    Dim C As CryptoCoin = ActiveCustomer.Coin(req.App.bankName, req.App.network)
                     W.Coins.Add(New AccountCoin(C))
                 ElseIf req.data.appID > 0 Then
                     Dim rows As DataRow() = SessionBasket.Apps.Select("id = " & req.data.appID)
@@ -158,7 +158,7 @@ Public Class restAccounts
                     If req.data.status = eStatus.NewAdded Then
                         Dim c = W.Coins.FirstOrDefault(Function(x) x.coinCode.ToUpper = rows(0)("bankName").ToString.ToUpper AndAlso x.network.ToUpper = rows(0)("network").ToString.ToUpper)
                         If c Is Nothing Then
-                            Dim c2 = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(rows(0)("bankName").ToString.ToUpper, rows(0)("network").ToString.ToUpper)
+                            Dim c2 = ActiveCustomer.Coin(rows(0)("bankName").ToString.ToUpper, rows(0)("network").ToString.ToUpper)
                             If c2 IsNot Nothing Then
                                 W.Coins.Add(New AccountCoin(c2))
                             End If
@@ -176,20 +176,20 @@ Public Class restAccounts
                 End If
 
                 If req.data.status = eStatus.NewAdded Then
-                    SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Add(W)
+                    ActiveCustomer.Accounts.Add(W)
 
                     If req.data.type = eAccountType.StorageWallet Then 'AndAlso checkCurrentBalance Then
                         Try
                             Dim C As CryptoCoin
                             If W.IsBB Then
-                                C = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(W.Coins(0).bbCoinCode, "BB")
+                                C = ActiveCustomer.Coin(W.Coins(0).bbCoinCode, "BB")
                             Else
-                                C = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(W.Coins(0).coinCode, W.Coins(0).network)
+                                C = ActiveCustomer.Coin(W.Coins(0).coinCode, W.Coins(0).network)
                             End If
                             Dim temp As Decimal = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(W.IsBB, W.bbWallet, W.Address), C)).GetAwaiter.GetResult())
                             Dim coinAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
-                            Dim fiatAmount As Decimal = CoinRates.GetAmountFromCoinAsync(W.CoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, coinAmount).GetAwaiter.GetResult
-                            SessionBasket.SetAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, W.ID, W.Address, W.CoinCode, fiatAmount, coinAmount)
+                            Dim fiatAmount As Decimal = CoinRates.GetAmountFromCoinAsync(W.CoinCode, ActiveCustomer.fiatCode, coinAmount).GetAwaiter.GetResult
+                            SessionBasket.SetAvailableFunds(ActiveCustomer.ID, W.ID, W.Address, W.CoinCode, fiatAmount, coinAmount)
                         Catch ex As Exception
                             If ex.ToString.Contains("Ensure the value is valid for the abi type") OrElse ex.ToString.Contains("An error occurred while sending the request") Then
                                 Throw New gsException("Wallet address is invalid")
@@ -200,7 +200,15 @@ Public Class restAccounts
                     End If
                 End If
             Else
-                SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Remove(W)
+                If W.subAccount Then
+                    Dim pW = ActiveCustomer.Accounts.FindParentAccount(W.ID)
+                    pW.subAccounts.Remove(W)
+                    If pW.subAccounts.Count = 0 Then
+                        ActiveCustomer.Accounts.Remove(pW)
+                    End If
+                Else
+                    ActiveCustomer.Accounts.Remove(W)
+                End If
             End If
 
             If req.App Is Nothing AndAlso (req.data.status = eStatus.Deleted OrElse req.data.status = eStatus.NewAdded) Then

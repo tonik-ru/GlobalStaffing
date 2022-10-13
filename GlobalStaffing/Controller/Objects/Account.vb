@@ -498,4 +498,10 @@ Public Module extListOfAccount
             End If
         End If
     End Function
+
+    <Extension()>
+    Public Function FindParentAccount(L As List(Of Account), ID As Integer) As Account
+        Dim A = L.FirstOrDefault(Function(x) x.ID = ID OrElse (x.subAccounts IsNot Nothing AndAlso x.subAccounts.Any(Function(z) z.ID = ID)))
+        Return A
+    End Function
 End Module

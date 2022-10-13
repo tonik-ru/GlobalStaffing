@@ -4764,27 +4764,27 @@ Public Class SessionBasket
             V.LoginAttempts = 0
         End If
 
+        If V.LoginAttempts > 1 Then
+            If CurrentVisitor.ActiveCustomer IsNot Nothing Then
+                CurrentTheme("").SendSMS(SMSNotifications(CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert), "Invalid 2fa was used in your " & CurrentTheme("").Name & " account")
+                CurrentTheme("").SendEmail(EmailNotifications(CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert), "Invalid 2fa was used in your " & CurrentTheme("").Name & " account", "Invalid two-factor authentication token was used in your " & CurrentTheme("").Name & " account.  If this was not you, you must change your password immediately or contact us for further assistance", "")
+            End If
+        End If
+
         If V.LoginAttempts >= 3 Then
-            If V.RecentLoginAttempts < 3 Then
-                If CurrentVisitor.ActiveCustomer IsNot Nothing Then
-                    CurrentTheme("").SendSMS(SMSNotifications(CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert), "Invalid 2fa was used in your " & CurrentTheme("").Name & " account")
-                    CurrentTheme("").SendEmail(EmailNotifications(CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert), "Invalid 2fa was used in your " & CurrentTheme("").Name & " account", "Invalid two-factor authentication token was used in your " & CurrentTheme("").Name & " account.  If this was not you, you must change your password immediately or contact us for further assistance", "")
-                End If
-            Else
-                Dim params As New List(Of SqlParameter)
-                params.Add(New SqlParameter("@operatorUserID", V.User.ID))
-                params.Add(New SqlParameter("@customerID", 0))
-                params.Add(New SqlParameter("@id", V.User.ID))
-                params.Add(New SqlParameter("@blockLevel", 2))
-                params.Add(New SqlParameter("@blockReason", "exceeded allowed 2fa tries"))
-                DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@operatorUserID", V.User.ID))
+            params.Add(New SqlParameter("@customerID", 0))
+            params.Add(New SqlParameter("@id", V.User.ID))
+            params.Add(New SqlParameter("@blockLevel", 2))
+            params.Add(New SqlParameter("@blockReason", "exceeded allowed 2fa tries"))
+            DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
-                V.BlockLevel = 2
+            V.BlockLevel = 2
 
-                If CurrentVisitor.ActiveCustomer IsNot Nothing Then
-                    CurrentTheme("").SendSMS(SMSNotifications(CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert), "Invalid 2fa was used in your " & CurrentTheme("").Name & " account. Your account was frozen.  Contact us for further assistance")
-                    CurrentTheme("").SendEmail(EmailNotifications(CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert), "Invalid 2fa was used in your " & CurrentTheme("").Name & " account", "Invalid two-factor authentication token was used in your " & CurrentTheme("").Name & " account.  Your account was frozen.  Contact us for further assistance", "")
-                End If
+            If CurrentVisitor.ActiveCustomer IsNot Nothing Then
+                CurrentTheme("").SendSMS(SMSNotifications(CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert), "Invalid 2fa was used in your " & CurrentTheme("").Name & " account. Your access was frozen.  Contact us for further assistance")
+                CurrentTheme("").SendEmail(EmailNotifications(CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert), "Invalid 2fa was used in your " & CurrentTheme("").Name & " account", "Invalid two-factor authentication token was used in your " & CurrentTheme("").Name & " account.  Your access was frozen.  Contact us for further assistance", "")
             End If
 
             V.User = Nothing

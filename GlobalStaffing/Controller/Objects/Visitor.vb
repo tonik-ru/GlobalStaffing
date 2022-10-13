@@ -30,7 +30,7 @@ Public Class Visitor
     Public OutsideAuthonticationNeeded As Boolean
     Public OutsideAuthonticationReason As String
 
-    Public RecentLoginAttempts As Integer
+    'Public RecentLoginAttempts As Integer
     Public LoginAttempts As Integer
     Public BlockLevel As Integer
     Public NewBlockLevel As Integer
@@ -503,7 +503,7 @@ Public Class Visitor
                 Me.LoginAttempts = R.Item("attempts")
                 Me.BlockLevel = R.Item("blockLevel")
                 Me.NewBlockLevel = R.Item("newBlockLevel")
-                Me.RecentLoginAttempts = 0
+                'Me.RecentLoginAttempts = 0
 
                 If 5 - Me.LoginAttempts > 0 Then
                     errorOut.Value2 = 5 - Me.LoginAttempts & " attempts remaining."
