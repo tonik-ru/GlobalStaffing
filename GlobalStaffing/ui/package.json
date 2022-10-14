@@ -37,7 +37,8 @@
 		"svelte-file-dropzone": "^0.0.15",
 		"svelte-qrcode": "^1.0.0",
 		"tiny-date-picker": "^3.2.8",
-		"tippy.js": "^6.3.7"
+		"tippy.js": "^6.3.7",
+		"vanilla-js-wheel-zoom": "^6.16.0"
 	},
 	"devDependencies": {
 		"@crownframework/svelte-error-boundary": "^1.0.3",
