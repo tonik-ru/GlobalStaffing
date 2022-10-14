@@ -4,6 +4,7 @@
 	import { FormatString } from '../../services/utilities/format';
 	import UserDetailsView from './components/UserDetailsView.svelte';
 	import UserAccountsView from './components/UserAccountsView.svelte';
+	import ActivityLogView from './components/ActivityLogView.svelte';
 	import { BackofficeInterface, Backoffice, UsersResult, UserDetails, VerifyIdentityUI } from './services';
 
 	let core = new Backoffice();
@@ -175,6 +176,8 @@
 			<UserDetailsView bind:UserDetailsStore={$UserDetails} bind:user={selectedUser} />
 		{:else if activeComponent == 'Accounts'}
 			<UserAccountsView bind:UserDetailsStore={$UserDetails} bind:user={selectedUser} />
+		{:else if activeComponent == 'Activity'}
+			<ActivityLogView />
 		{/if}
 	</Modal>
 {/if}

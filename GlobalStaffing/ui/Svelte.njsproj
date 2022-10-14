@@ -383,6 +383,7 @@
     <Content Include="src\components\AddressBook\EditCustomer.svelte" />
     <Content Include="src\components\AddressBook\RecipientsTab.svelte" />
     <Content Include="src\components\Announcements\Announcements.svelte" />
+    <Content Include="src\components\Backoffice\components\ActivityLogView.svelte" />
     <Content Include="src\components\Backoffice\components\UserAccountsView.svelte" />
     <Content Include="src\components\Backoffice\components\UserDetailsView.svelte" />
     <Content Include="src\components\Backoffice\Users.svelte" />

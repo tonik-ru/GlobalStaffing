@@ -113,6 +113,7 @@ export class Settings {
 			let res = await response.json();
 			_SettingsInterface.data.activities = res;
 			_updateStore(_SettingsInterface);
+			return res;
 		}
 	};
 
