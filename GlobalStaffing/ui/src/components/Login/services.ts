@@ -92,7 +92,6 @@ export const userLogoff = async (auto: boolean | string = false, refresh = true,
 };
 
 export const switchUser = async () => {
-	debugger;
 	fullPageLoader();
 	let passObj = {};
 	passObj['lauc'] = storage.getCookie('lauc');

@@ -3,7 +3,7 @@
 	import Header from '../components/Header/Header.svelte';
 	import { accountInformation } from '../services/utilities/stores';
 	import { device } from '../services/utilities/general';
-	import MobileMaintenance from '../components/MobileMaintenance.svelte';
+	// import MobileMaintenance from '../components/MobileMaintenance.svelte';
 	import { afterUrlChange } from '@roxi/routify';
 	import { Boundary } from '../services/elements';
 	import { onMount } from 'svelte';
@@ -32,7 +32,7 @@
 	};
 </script>
 
-<MobileMaintenance />
+<!-- <MobileMaintenance /> -->
 {#if $accountInformation && $accountInformation.loginStatus === 200}
 	<Boundary silent onError={console.error}>
 		<Header wide={isBackoffice} />

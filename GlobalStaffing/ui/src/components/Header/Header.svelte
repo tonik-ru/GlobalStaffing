@@ -189,7 +189,7 @@
 										<span class="link" on:click={() => $goto('/wattum')}>Wattum</span>
 									{/if}
 
-									{#if $permissions.clients}
+									{#if $permissions.clients || $permissions.compliance}
 										<span class="link" on:click={() => $goto('/backoffice')}>Backoffice</span>
 									{/if}
 

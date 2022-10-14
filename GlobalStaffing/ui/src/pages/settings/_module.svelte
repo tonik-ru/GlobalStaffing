@@ -39,7 +39,7 @@
 					mobileKind="pages"
 					tabs={[
 						{ group: 'Account Settings' },
-						{ title: 'Personal', name: 'Personal', path: './personal/user', icon: 'shield', iconSize: 16 },
+						{ title: 'Personal', name: 'Personal', path: './personal/user', icon: 'user-full', iconSize: 16 },
 						{ title: 'Security', name: 'Security', path: './security/approval', icon: 'shield', iconSize: 16 },
 						{ title: 'Users Control', name: 'Users', path: './users', icon: 'payees', visibility: Boolean($permissions.users), iconSize: 16 },
 						{ title: 'Notifications', path: './notifications', icon: 'commenting-o', iconSize: 16 },

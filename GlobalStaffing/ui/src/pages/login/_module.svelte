@@ -1,10 +1,9 @@
 <!-- routify:meta reset -->
 <script lang="ts">
-    import { url } from '@roxi/routify'
-    import Login from '../../components/Login/Login.svelte';
-    import MobileMaintenance from '../../components/MobileMaintenance.svelte'
+	import { url } from '@roxi/routify';
+	import Login from '../../components/Login/Login.svelte';
+	// import MobileMaintenance from '../../components/MobileMaintenance.svelte'
 </script>
 
-
-<MobileMaintenance />
-<slot options={{noScroll: true}} />
+<!-- <MobileMaintenance /> -->
+<slot options={{ noScroll: true }} />

@@ -17,6 +17,11 @@ body > form {height:100%; overflow:visible !important; min-height:100vh;}
     --bba-primary-text: white;
     --bba-primary-hover: #1c407b;
     --bba-primary-hover-text: white;
+    --bg-disabled: #e9ecef;
+}
+
+[data-theme="dark"] {
+    --bg-disabled: #212025;
 }
 
 
@@ -671,6 +676,11 @@ body .bg-blur,body .bg-blur-light { background: rgba(250, 250, 250, 0.95) !impor
 
 .nofocus:focus {border-color: transparent !important; box-shadow: none !important; outline: none !important;}
 .form-control, .form-control:focus {background-color: var(--input-bg); color:var(--text-color)}
+.form-control:disabled, .form-control[readonly] {
+    background-color: var(--bg-disabled);
+    filter: grayscale(1);
+    opacity: 0.6;
+  }
 .form-control.nofocus:focus {
     border-color: var(--border-color) !important;
     box-shadow: none !important;

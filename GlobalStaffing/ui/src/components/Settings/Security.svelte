@@ -1,7 +1,7 @@
 <script>
 	import { Button, Tabs } from '../../services/elements';
 	import Access from './Security/Access.svelte';
-	import Activity from './Security/Activity.svelte'
+	import Activity from './Security/Activity.svelte';
 	import Devices from './Security/Devices.svelte';
 	import Verification from './Security/Verification.svelte';
 	import History from './Security/History.svelte';
@@ -48,7 +48,7 @@
 		on:select
 		bind:activeComponent />
 
-	<div class="px-4 pb-4">
+	<div class="px-2 px-md-4 pb-4">
 		{#if activeComponent == 'Access'}
 			<Access />
 		{/if}
