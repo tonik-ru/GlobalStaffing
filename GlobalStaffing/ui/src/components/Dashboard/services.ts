@@ -388,6 +388,17 @@ export class Accounts {
 	};
 
 	deleteApp = async (account, settings = false, confirmed = false) => {
+		if (account && account.balanceFiat > 0) {
+			modal.modalType = 'Error';
+			modal.modalOpen = true;
+			modal.modalProps = {
+				width: 420,
+			};
+			modal.modalTitle = 'Wallet With Balance!';
+			modal.modalText = 'Removing a wallet with balance is not allowed. Please empty the wallet before removing.';
+			modal.create();
+			return;
+		}
 		if (confirmed) {
 			if (!account.multiCoin) {
 				let delRes = await fetch.POSTJSON('saveAccount', { data: { id: account.id, status: 4 } });
