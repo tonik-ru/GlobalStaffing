@@ -173,7 +173,6 @@
 							<!-- NORMAL LOGIN SCREEN -->
 							{#if !$accountInformation.isLoggedIn}
 								<div class="w100">
-									<!-- __AppVersion__ -->
 									<Input
 										required="silent"
 										rejectPattern={Regex.Email()}
