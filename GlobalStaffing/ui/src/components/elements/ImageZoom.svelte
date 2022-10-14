@@ -72,7 +72,7 @@
 					content.style.cursor = 'grabbing';
 				},
 				onDrop: function () {
-					content.style.cursor = 'grab';
+					content.style.cursor = 'zoom-in';
 				},
 			},
 		});
