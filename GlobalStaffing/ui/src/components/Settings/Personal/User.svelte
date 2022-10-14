@@ -28,21 +28,19 @@
 
 {#if isMounted}
 	<div class="bg-white">
-		<div class="col-8 col-sm-12-mob">
-			<div class="mb-4 mt-4 bg-white shadow-ticket p-3 w100">
-				<h6>KYC Status</h6>
-				{#if $accountInformation.kycApproved}
-					<span class="d-flex flex-row gap-2"><SvgIcon icon="check-circle-green" /> Your KYC is approved.</span>
-				{:else if ($accountInformation.kycSubmitted && !$accountInformation.kycApproved) || (storage.getCookie('kycSubmitted') && !$accountInformation.kycApproved)}
-					<span class="d-flex flex-row gap-2"
-						><SvgIcon icon="/nopack/animated-fixed-loader" /> Your KYC verification is pending. Please check again in a few minutes or contact our support.</span>
-				{:else}
-					<span class="d-flex flex-row gap-2"><SvgIcon icon="warning-red" /> Your KYC is not yet submitted! Please submit it as soon as possible.</span>
-					<Button kind="default mt-3" text="Submit KYC" onClick={() => location.replace('/login?getKYC')} />
-				{/if}
-			</div>
+		<div class="col-12 col-md-8">
+			<h5 class="mt-4 mb-2">KYC Status</h5>
+			{#if $accountInformation.kycApproved}
+				<span class="d-flex flex-row gap-2"><SvgIcon icon="check-circle-green" /> Your KYC is approved.</span>
+			{:else if ($accountInformation.kycSubmitted && !$accountInformation.kycApproved) || (storage.getCookie('kycSubmitted') && !$accountInformation.kycApproved)}
+				<span class="d-flex flex-row gap-2"
+					><SvgIcon icon="/nopack/animated-fixed-loader" /> Your KYC verification is pending. Please check again in a few minutes or contact our support.</span>
+			{:else}
+				<span class="d-flex flex-row gap-2"><SvgIcon icon="warning-red" /> Your KYC is not yet submitted! Please submit it as soon as possible.</span>
+				<Button kind="default mt-3" text="Submit KYC" onClick={() => location.replace('/login?getKYC')} />
+			{/if}
 
-			<h5 class="mt-4 mb-4">User Information</h5>
+			<h5 class="mt-5 mb-4">User Information</h5>
 
 			{#if $SettingsInterface.data.loggedUser}
 				<div class="mb-3">
@@ -90,7 +88,7 @@
 					<Link text={_.GetLabel('Reset Secret Questions')} icon="refresh" iconSize="xxxs" onClick={() => coreSettings.resetQuestions()} />
 				</div>
 
-				<h6 class="mt-5 mb-4">Extra Security</h6>
+				<h5 class="mt-5 mb-4">Extra Security</h5>
 
 				{#if $SettingsInterface.data.loggedUser}
 					<div class="mb-4 ns">

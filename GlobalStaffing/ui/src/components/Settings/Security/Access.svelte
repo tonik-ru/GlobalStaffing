@@ -9,7 +9,7 @@
 	let coerSettings = new UserSettings();
 </script>
 
-<div class="bg-white col-6 col-sm-12-mob">
+<div class="bg-white col-12 col-md-6">
 	<div id="changePassword">
 		<h5 class="my-4">{_.GetLabel('Password')}</h5>
 		<div class="mb-3">

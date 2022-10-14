@@ -53,7 +53,7 @@
 	// };
 </script>
 
-<div class="container page_main clearfix">
+<div class="container page_main clearfix mt-4">
 	{#if invoice && invoice.invoices.length}
 		<div class="d-flex mb-3 flex-column flex-md-row ai-c jc-between">
 			<h5 class="t-6 fl cl">Invoice #{invoice.invoices[0].id}</h5>

@@ -432,10 +432,11 @@
     <Content Include="src\components\Settings\AddressBook.svelte" />
     <Content Include="src\components\Settings\AddressBook\Recipients.svelte" />
     <Content Include="src\components\Settings\ApprovalsNew.svelte" />
+    <Content Include="src\components\Settings\Personal\Appearance.svelte" />
+    <Content Include="src\components\Settings\Personal\User.svelte" />
     <Content Include="src\components\Settings\QuickBooks\Billing.svelte" />
     <Content Include="src\components\Settings\QuickBooks\QuickBook.svelte" />
     <Content Include="src\components\Settings\Security\Approvals.svelte" />
-    <Content Include="src\components\Settings\Security\User.svelte" />
     <Content Include="src\components\Transactions\Credits.svelte" />
     <Content Include="src\components\Transactions\elements\WalletsDropDown.svelte" />
     <Content Include="src\components\Transactions\Quickbooks.svelte" />
@@ -473,6 +474,9 @@
     <Content Include="src\pages\settings\gateway.svelte" />
     <Content Include="src\pages\settings\index.svelte" />
     <Content Include="src\pages\settings\notifications.svelte" />
+    <Content Include="src\pages\settings\personal\appearance.svelte" />
+    <Content Include="src\pages\settings\personal\user.svelte" />
+    <Content Include="src\pages\settings\personal\_module.svelte" />
     <Content Include="src\pages\settings\quickbooks\billing.svelte" />
     <Content Include="src\pages\settings\quickbooks\index.svelte" />
     <Content Include="src\pages\settings\quickbooks\quickbooks.svelte" />
@@ -481,7 +485,6 @@
     <Content Include="src\pages\settings\security\activity.svelte" />
     <Content Include="src\pages\settings\security\approval.svelte" />
     <Content Include="src\pages\settings\security\devices.svelte" />
-    <Content Include="src\pages\settings\security\user.svelte" />
     <Content Include="src\pages\settings\security\verification.svelte" />
     <Content Include="src\pages\settings\security\_module.svelte" />
     <Content Include="src\pages\settings\users\index.svelte" />
@@ -709,6 +712,7 @@
     <Folder Include="src\components\Settings\AddressBook\" />
     <Folder Include="src\components\Settings\CustomerInfo" />
     <Folder Include="src\components\Settings\Gateway" />
+    <Folder Include="src\components\Settings\Personal\" />
     <Folder Include="src\components\Settings\QuickBooks\" />
     <Folder Include="src\components\Settings\Security" />
     <Folder Include="src\components\Settings\UserModals" />
@@ -725,6 +729,7 @@
     <Folder Include="src\pages\settings\" />
     <Folder Include="src\pages\settings\accounts\" />
     <Folder Include="src\pages\settings\addressbook\" />
+    <Folder Include="src\pages\settings\personal\" />
     <Folder Include="src\pages\settings\quickbooks\" />
     <Folder Include="src\pages\settings\security\" />
     <Folder Include="src\pages\settings\users\" />

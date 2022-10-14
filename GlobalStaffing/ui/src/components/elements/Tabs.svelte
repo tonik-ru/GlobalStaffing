@@ -574,7 +574,7 @@
 			position: absolute;
 		}
 		.bbTabs:not(.side) .bbTab {
-			padding: 18px 20px;
+			padding: 18px 25px;
 			text-align: center;
 			border: none !important;
 			position: relative;

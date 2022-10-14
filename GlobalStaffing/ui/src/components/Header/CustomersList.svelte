@@ -99,18 +99,11 @@
 	};
 
 	let userClipboard = '';
-	let darkActive: any = false;
 	onMount(async () => {
 		document.addEventListener('mousedown', handleMouseDown, true);
 		document.addEventListener('mouseup', handleMouseUp, true);
 
 		userClipboard = await userInformation();
-
-		let html = document.getElementsByTagName('html')[0];
-		if (html) {
-			darkActive = html.getAttribute('data-theme');
-		}
-
 		setTimeout(() => {
 			renderCustomers = true;
 			if (scrollBar) scrollBar.destroy();
@@ -119,16 +112,6 @@
 	});
 
 	let clipboard = false;
-
-	const toggleDarkMode = () => {
-		let html = document.getElementsByTagName('html')[0];
-		darkActive = storage.getCookie('dark') === 'true' ? true : false;
-		darkActive = !darkActive;
-		storage.setCookie('dark', darkActive);
-		if (html) {
-			html.setAttribute('data-theme', darkActive ? 'dark' : 'light');
-		}
-	};
 
 	const handleNavClick = (path) => {
 		$goto(path);
@@ -166,7 +149,6 @@
 				</div>
 			</div>
 			<div class="flex-1 d-flex gap-1">
-				<Button data-tip="Dark Mode (BETA)" onClick={toggleDarkMode} icon="darkmode" iconSize="xxxs" iconAlign="center" kind="white" className="bbCSw_sc_i  " />
 				<Button data-tip="Settings" onClick={() => handleNavClick('/settings')} icon="settings" iconSize="xxxs" iconAlign="center" kind="primary" className="bbCSw_sc_i set " />
 				<Button data-tip="Logoff" onClick={() => userLogoff(false, true, false)} icon="power-off" iconSize="xxxs" iconAlign="center" kind="danger" className="bbCSw_sc_i lout" />
 			</div>

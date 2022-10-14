@@ -24,12 +24,11 @@
 
 	<Tabs
 		sub
+		full={false}
 		tabs={[
-			{ name: 'User', path: './user', title: 'User', icon: 'shield' },
+			// { name: 'User', path: './user', title: 'User', icon: 'shield' },
 			// { name: 'Verification', path: './verification', title: 'Verification', icon: 'payees' },
 			// { name: 'History', title: 'History', icon: 'commenting-o' },
-			{ name: 'Devices', path: './devices', title: 'Devices', icon: 'invest' },
-			{ name: 'Activity', path: './activity', title: 'Activity', icon: 'table' },
 			{
 				name: 'Approval',
 				path: './approval',
@@ -37,6 +36,8 @@
 				icon: 'table',
 				visibility: $accountInformation.isMasterUser,
 			},
+			{ name: 'Devices', path: './devices', title: 'Devices', icon: 'invest' },
+			{ name: 'Activity', path: './activity', title: 'Activity', icon: 'table' },
 		]}
 		bind:activeComponent
 		bind:activePath

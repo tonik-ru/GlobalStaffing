@@ -77,16 +77,6 @@
 		customers = settings['customerList'];
 	};
 
-	const toggleDarkMode = () => {
-		let dEl = document.documentElement;
-		if (!dEl) return;
-		if (dEl.getAttribute('data-theme')) {
-			dEl.removeAttribute('data-theme');
-		} else {
-			dEl.setAttribute('data-theme', 'dark');
-		}
-	};
-
 	let switchComponent = undefined;
 	let modalOpen = false;
 	let modalData = undefined;

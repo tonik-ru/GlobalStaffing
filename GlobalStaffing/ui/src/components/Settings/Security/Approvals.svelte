@@ -43,7 +43,7 @@
 	<ApprovalsLoader width="900" height="120" />
 {:else}
 	{#if $accountInformation.isMasterUser}
-		<h5 class="mt-2">Admin SMS Verifications</h5>
+		<h5 class="mt-4">Admin SMS Verifications</h5>
 		<p>All outgoing payments will require selected admins to confirm via SMS</p>
 		{#if $SettingsInterface.data.notifications}
 			<span class="fl me-2 fw-bold">SMS Verifications: </span>

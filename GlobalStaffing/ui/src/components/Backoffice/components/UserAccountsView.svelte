@@ -2,6 +2,7 @@
 	import { Dropdown, Input, Button, Daterange, ToggleSwitch, Label, DataGrid, SvgIcon, Context, Modal, Tabs, EachBlock } from '../../../services/elements';
 	import { onMount, tick } from 'svelte';
 	import Format, { FormatString } from '../../../services/utilities/format';
+	import ActivityLoader from '../../loaders/ActivityLoader.svelte';
 
 	export let UserDetailsStore;
 	export let user;
@@ -123,7 +124,7 @@
 		</DataGrid>
 	</div>
 {:else}
-	LOADING
+	<ActivityLoader />
 {/if}
 
 <style>

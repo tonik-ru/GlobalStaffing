@@ -9,6 +9,7 @@
 	// import { Integrations } from '@sentry/tracing';
 	import { ModalHandler } from './services/elements';
 	import { isProduction, src, device, runInViewObserver } from './services/utilities/general';
+	import { readColorScheme } from './components/Settings/Personal/Appearance.svelte';
 	import Theme from './services/misc/themes';
 	import Storage from './services/utilities/storage';
 	import { handleInit } from './main-shared';
@@ -39,17 +40,11 @@
 		} else {
 			deviceName = 't';
 		}
-
+		await readColorScheme();
 		await handleInit();
 		tID = $themeID;
 		themeSettings = new Theme(tID);
 		webName = themeSettings.themeName;
-
-		let dark = storage.getCookie('dark');
-		let html = document.getElementsByTagName('html')[0];
-		if (html) {
-			html.setAttribute('data-theme', dark === 'true' ? 'dark' : 'light');
-		}
 
 		// if (isProduction) {
 		await bbaRegisterSW();

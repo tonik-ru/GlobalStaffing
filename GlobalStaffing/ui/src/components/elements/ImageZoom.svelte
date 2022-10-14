@@ -71,6 +71,7 @@
 			maxScale: 3,
 			speed: 10,
 			zoomOnClick: false,
+			dragScrollable: false,
 			dragScrollableOptions: {
 				smoothExtinction: 0.5,
 				onGrab: function () {

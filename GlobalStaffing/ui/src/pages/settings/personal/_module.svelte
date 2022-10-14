@@ -1,0 +1,39 @@
+<script lang="ts">
+	//   import Settings from "../../../components/Settings/Settings.svelte";
+	import { Tabs } from '../../../services/elements';
+	import { onMount } from 'svelte';
+	import { menus, accountInformation } from '../../../services/utilities/stores';
+	import { url, goto, isActive, meta, activeRoute } from '@roxi/routify';
+	import { device } from '../../../services/utilities/general';
+
+	export let context;
+	const { node } = context;
+
+	let activeComponent = $activeRoute.leaf.node.name;
+	let activePath;
+	onMount(async () => {});
+	const handleTabNav = () => {
+		$goto(activePath);
+	};
+</script>
+
+<div class="bg-white shadow-ticket msn">
+	{#if $device.desktop}
+		<h4 class="p-4">Personal</h4>
+	{/if}
+
+	<Tabs
+		sub
+		full={false}
+		tabs={[
+			{ name: 'User', path: './user', title: 'User Information', icon: 'shield' },
+			{ name: 'Appearance', path: './appearance', title: 'Appearance', icon: 'invest' },
+		]}
+		bind:activeComponent
+		bind:activePath
+		on:select={handleTabNav} />
+
+	<div class="px-4 pb-4">
+		<slot options={{ noScroll: true }} />
+	</div>
+</div>
