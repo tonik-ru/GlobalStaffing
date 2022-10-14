@@ -1,27 +1,30 @@
 <script lang="ts">
 	import { DataGrid, Context, EachBlock } from '../../../services/elements';
-	import { onMount } from 'svelte';
+	import { onMount, onDestroy } from 'svelte';
 	import { FormatString } from '../../../services/utilities/format';
 	import { Settings } from '../../Settings/services';
+
+	export let UserDetailsStore, user;
 
 	const coreSettings = new Settings();
 
 	let isMounted = false;
-	let activites = [];
 
 	onMount(async () => {
-		activites = await coreSettings.getEventLog();
+		if (!UserDetailsStore.activityLog) {
+			UserDetailsStore.activityLog = await coreSettings.getEventLog(user.id);
+		}
 		isMounted = true;
 	});
 </script>
 
-{#if isMounted && activites.length}
+{#if isMounted && UserDetailsStore.activityLog.length}
 	<div class="mt-4">
 		<DataGrid
 			search={[]}
 			stickyHeader
 			dynamicHeaders={[{ text: 'Date' }, { text: 'Customer' }, { text: 'User' }, { text: 'Type' }, { text: 'Detail' }, { text: 'Score' }, { text: '', class: 'w1' }]}>
-			<EachBlock scrollObservingElement="OBoxWrapper" items={activites} let:item>
+			<EachBlock scrollObservingElement="OBoxWrapper" items={UserDetailsStore.activityLog} let:item>
 				<div class="g-r">
 					<div class="g-c">
 						{FormatString.Date(item.dt, true)}

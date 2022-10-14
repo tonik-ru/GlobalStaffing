@@ -177,7 +177,7 @@
 		{:else if activeComponent == 'Accounts'}
 			<UserAccountsView bind:UserDetailsStore={$UserDetails} bind:user={selectedUser} />
 		{:else if activeComponent == 'Activity'}
-			<ActivityLogView />
+			<ActivityLogView bind:UserDetailsStore={$UserDetails} bind:user={selectedUser} />
 		{/if}
 	</Modal>
 {/if}

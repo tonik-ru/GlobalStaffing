@@ -105,10 +105,10 @@ export class Settings {
 		}
 	};
 
-	getEventLog = async () => {
+	getEventLog = async (userID?) => {
 		const _SettingsInterface = get(SettingsInterface);
 
-		const response = await fetch.POSTJSON('getEventLog', {});
+		const response = await fetch.POSTJSON('getEventLog', { userID });
 		if (response.ok) {
 			let res = await response.json();
 			_SettingsInterface.data.activities = res;

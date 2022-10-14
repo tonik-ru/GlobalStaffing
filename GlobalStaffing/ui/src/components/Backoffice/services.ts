@@ -34,6 +34,7 @@ class userDetails {
 	data: any = undefined;
 	documents: any = [];
 	masterAccounts: undefined;
+	activityLog: undefined;
 }
 
 class VIUI {
