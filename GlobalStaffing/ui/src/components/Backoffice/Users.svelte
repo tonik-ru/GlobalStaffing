@@ -40,7 +40,7 @@
 						<ToggleSwitch className="mt-xl-3" bind:checked={$BackofficeInterface.blocked} />
 					</div>
 					<div class="">
-						<Label text="Active Within Last 30 Days" />
+						<Label text="Recently Active" />
 						<ToggleSwitch className="mt-xl-3" bind:checked={$BackofficeInterface.active} />
 					</div>
 				</div>

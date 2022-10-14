@@ -19,6 +19,7 @@
 		// if (!UserDetailsStore.activityLog) {
 		// 	UserDetailsStore.activityLog = await coreSettings.getEventLog(user.id);
 		// }
+		getLog();
 		isMounted = true;
 	});
 
@@ -33,12 +34,12 @@
 </script>
 
 {#if isMounted}
-	<div class="row justify-content-md-center">
+	<div class="row jc-s mt-4">
 		<div class="col col-12 col-md-4">
 			<Daterange bind:startDate={fromDt} bind:endDate={toDt} label="Date Range" preset="last 30 days" />
 		</div>
-		<div class="col col-12 col-md-4 mt-4 ps-5 justify-content-md-center">
-			<Button onClick={getLog} text="Show Activity" kind="primary" size="lg" className="btn-w2 btn-glow mw100" />
+		<div class="col col-12 col-md-4 mt-4 jc-s">
+			<Button onClick={getLog} text="Show Activity" kind="primary" size="lg" className="btn-w2 mw100" />
 		</div>
 	</div>
 
