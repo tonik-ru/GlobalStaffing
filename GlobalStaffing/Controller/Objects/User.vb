@@ -339,7 +339,7 @@ Public Class User
                 Me.phoneNumber = R("phoneMobile").ToString
             Else
                 Me.emailAddress = Regex.Replace(R("emailAddress").ToString, "(?!^).(?=[^@]+@)", "*")
-                If R("phoneMobile").ToString > 5 Then
+                If Len(R("phoneMobile").ToString) > 5 Then
                     Me.phoneNumber = Left(R("phoneMobile").ToString, 2) & String.Concat(Enumerable.Repeat("*", Len(R("phoneMobile").ToString) - 4)) & Right(R("phoneMobile").ToString, 2)
                 Else
                     Me.phoneNumber = R("phoneMobile").ToString
