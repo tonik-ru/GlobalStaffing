@@ -3,6 +3,7 @@
 	import { onMount, onDestroy } from 'svelte';
 	import { FormatString } from '../../../services/utilities/format';
 	import { Settings } from '../../Settings/services';
+	import ActivityLoader from '../../loaders/ActivityLoader.svelte';
 
 	export let UserDetailsStore, user;
 
@@ -77,7 +78,7 @@
 		</div>
 	{/if}
 {:else}
-	LOADING...
+	<ActivityLoader />
 {/if}
 
 <style>
