@@ -472,37 +472,38 @@ Public Class kycView1
         If PersonalData Then
             Me.dob = kyc.Dob
             Me.ssn = kyc.SSN
+            Me.address1 = kyc.Address1
+            Me.address2 = kyc.Address2
+            Me.city = kyc.City
         End If
         Me.countryCode = kyc.CountryCode
-        Me.address1 = kyc.Address1
-        Me.address2 = kyc.Address2
-        Me.city = kyc.City
         Me.state = kyc.State
         Me.postalCode = kyc.PostalCode
-        Me.occupation = kyc.Occupation
-        Me.grossIncome = kyc.GrossIncome
-        Me.incomeSource = kyc.IncomeSource
-        Me.accountPurpose = kyc.AccountPurpose
-        Me.depositVolume = kyc.DepositVolume
-        Me.depositNumber = kyc.DepositNumber
-        Me.withdrawVolume = kyc.WithdrawVolume
-        Me.withdrawNumber = kyc.WithdrawNumber
-        Me.bankRoutingNum = kyc.BankRoutingNum
-        Me.bankAccountNum = kyc.BankAccountNum
-        Me.bankAccounType = kyc.BankAccounType
-        Me.bankNotes = kyc.BankNotes
-        Me.electronicSignature1 = kyc.ElectronicSignature1
-        Me.electronicSignature2 = kyc.ElectronicSignature2
-        Me.legalName = kyc.LegalName
-        Me.companyType = kyc.CompanyType
         If PersonalData Then
+            Me.occupation = kyc.Occupation
+            Me.grossIncome = kyc.GrossIncome
+            Me.incomeSource = kyc.IncomeSource
+            Me.accountPurpose = kyc.AccountPurpose
+            Me.depositVolume = kyc.DepositVolume
+            Me.depositNumber = kyc.DepositNumber
+            Me.withdrawVolume = kyc.WithdrawVolume
+            Me.withdrawNumber = kyc.WithdrawNumber
+            Me.bankRoutingNum = kyc.BankRoutingNum
+            Me.bankAccountNum = kyc.BankAccountNum
+            Me.bankAccounType = kyc.BankAccounType
+            Me.bankNotes = kyc.BankNotes
+            Me.electronicSignature1 = kyc.ElectronicSignature1
+            Me.electronicSignature2 = kyc.ElectronicSignature2
+            Me.legalName = kyc.LegalName
+            Me.companyType = kyc.CompanyType
             Me.taxID = kyc.TaxID
+            Me.businessDate = kyc.BusinessDate
+            Me.publicBusiness = kyc.PublicBusiness
+            Me.beneficialOwners = kyc.BeneficialOwners
+            Me.operatingAddress = kyc.OperatingAddress
+            Me.businessAccountType = kyc.BusinessAccountType
         End If
         Me.website = kyc.Website
-        Me.businessDate = kyc.BusinessDate
-        Me.publicBusiness = kyc.PublicBusiness
-        Me.beneficialOwners = kyc.BeneficialOwners
-        Me.operatingAddress = kyc.OperatingAddress
         Me.documents = kyc.Documents.Select(Function(x)
                                                 Dim out = New kycDocView With {
                                                     .ID = x.ID,
@@ -523,7 +524,6 @@ Public Class kycView1
         Else
             Me.customerLookup = kyc.CustomerLookup.Values.ToList
         End If
-        Me.businessAccountType = kyc.BusinessAccountType
         Me.firstName = kyc.FirstName
         Me.lastName = kyc.LastName
         If PersonalData Then
