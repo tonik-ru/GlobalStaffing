@@ -6,7 +6,7 @@
 
 -->
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, onDestroy } from 'svelte';
 	import { SvgIcon, ModalHandler } from '../../services/elements';
 	import { hover, device } from '../../services/utilities/general';
 	import Zoom from 'vanilla-js-wheel-zoom';
@@ -30,7 +30,8 @@
 		refPopup,
 		refImage,
 		mobilePopup = false,
-		hovering = false;
+		hovering = false,
+		zoomObj;
 
 	$: if (hovering && refPopup) {
 		setPopupPosition();
@@ -57,10 +58,14 @@
 		}, 0);
 	});
 
+	onDestroy(() => {
+		if (zoomObj) zoomObj.destroy();
+	});
+
 	const initZoom = () => {
 		let content = refPopup.querySelector('#image-content');
 
-		Zoom.create(content, {
+		zoomObj = Zoom.create(content, {
 			type: 'html',
 			minScale: 1,
 			maxScale: 3,
