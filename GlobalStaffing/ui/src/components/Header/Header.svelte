@@ -5,6 +5,7 @@
 	import Data from '../../services/utilities/data';
 	import Storage from '../../services/utilities/storage';
 	import CompanySwitch from './CompanySwitch.svelte';
+	import { scrollY } from 'svelte-window-stores/viewport';
 	import Hamburger from './Hamburger.svelte';
 	import { fly } from 'svelte/transition';
 	import { quintOut } from 'svelte/easing';
@@ -42,7 +43,6 @@
 		}, 10);
 	};
 
-	let scrollY = 0;
 	let showSubMenu = false;
 	let inSubMenu = false;
 	let subID;
@@ -139,12 +139,12 @@
 	{/if}
 
 	{#if $permissions.isLoggedIn}
-		{#if scrollY > 90}
+		{#if $scrollY > 90}
 			<div class="hdrPh w100 p-r z1" />
 		{/if}
 		{#if $device.desktop}
 			<header
-				class="w100 {$mobilesearch.search ? '' : 'd-flex'} ai-c bg-blur {scrollY < 90 || !$device.desktop ? 'p-r' : 'p-f sticky'} {hamburgerActive ? 'hamActive' : ''}"
+				class="w100 {$mobilesearch.search ? '' : 'd-flex'} ai-c bg-blur {$scrollY < 90 || !$device.desktop ? 'p-r' : 'p-f sticky'} {hamburgerActive ? 'hamActive' : ''}"
 				bind:this={refHeader}>
 				{#if $mobilesearch.search}
 					<Search autoFocus element={$mobilesearch.searchParent} child={$mobilesearch.searchChild} className="mx-3" />
@@ -282,8 +282,6 @@
 		<Wizard bind:open={openWizard} bind:startingType />
 	</Boundary>
 {/if}
-
-<svelte:window bind:scrollY />
 
 <style>
 	#bbHeader header {

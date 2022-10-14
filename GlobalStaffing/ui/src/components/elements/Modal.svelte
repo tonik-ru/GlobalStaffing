@@ -26,11 +26,12 @@
 	import { expoOut, quartInOut } from 'svelte/easing';
 	import _ from '../../services/utilities/languages';
 	import { onDestroy, onMount } from 'svelte';
+	import { viewportSize } from 'svelte-window-stores/viewport';
 	import { Button, SvgIcon } from './../../services/elements';
 	import { createEventDispatcher } from 'svelte';
 	import { device, scrollTo, removeItemFromArray } from '../../services/utilities/general';
 	import { deleteParams } from '../../services/utilities/urls';
-	import { goto, activeRoute, beforeUrlChange, afterUrlChange, params } from '@roxi/routify';
+	import { goto, activeRoute, afterUrlChange, params } from '@roxi/routify';
 
 	modals += 1;
 
@@ -114,6 +115,8 @@
 		}
 	}
 
+	$: setSize($viewportSize);
+
 	onMount(async () => {
 		if (forceCloseOtherModals) {
 			handleForceCloseOthers();
@@ -148,7 +151,7 @@
 			mounted = true;
 			// await setSize();
 		}, 500);
-		await setSize();
+		await setSize($viewportSize);
 	});
 
 	$afterUrlChange(() => {
@@ -311,9 +314,7 @@
 	}
 
 	/* Modal Size Logic */
-	let windowHeight,
-		windowWidth,
-		modalWidth,
+	let modalWidth,
 		modalHeight,
 		obContentHeight,
 		modalH_gt_windowH = false,
@@ -323,7 +324,7 @@
 		_modalH = null;
 
 	$: if (!fullSize && modalBox != null) {
-		if (modalHeight > windowHeight) {
+		if (modalHeight > $viewportSize.height) {
 			modalH_gt_windowH = true;
 			if (body.classList.contains('hideScrollBar')) {
 				body.classList.remove('hideScrollBar');
@@ -343,7 +344,7 @@
 		addHideScrollBar = true;
 	}
 
-	const setSize = async () => {
+	const setSize = async (viewport) => {
 		if (!modalBox) return;
 		/* temp find proper fix for mobile setsize issue (calculates left position where it should leave left:0,) */
 		modalWidth = modalBox.offsetWidth;
@@ -421,12 +422,12 @@
 			class:full={fullSize}
 			class:mounted
 			class:fixed={!modalH_gt_windowH}
-			class:scrolling={modalHeight > windowHeight || obContentHeight > windowHeight}
+			class:scrolling={modalHeight > $viewportSize.height || obContentHeight > $viewportSize.height}
 			class:hasMB={mobileNavBar}
 			class:overflow-x-h={!$device.desktop}
 			style="width:100vw; max-width:{width}px;
-            {!fullSize && (modalWidth < windowWidth || windowWidth > 767) ? 'left:calc(50% - ' + modalWidth / 2 + 'px)' : 'left:0'};
-            {!fullSize ? (modalHeight < windowHeight ? 'top:calc(50% - ' + modalHeight / 2 + 'px)' : 'top:' + setTopPosition + 'px;') : ''};">
+            {!fullSize && (modalWidth < $viewportSize.width || $viewportSize.width > 767) ? 'left:calc(50% - ' + modalWidth / 2 + 'px)' : 'left:0'};
+            {!fullSize ? (modalHeight < $viewportSize.height ? 'top:calc(50% - ' + modalHeight / 2 + 'px)' : 'top:' + setTopPosition + 'px;') : ''};">
 			<div
 				in:animate
 				bind:this={refBox}
@@ -553,13 +554,6 @@
 		</div>
 	</div>
 {/if}
-
-<svelte:window
-	bind:innerHeight={windowHeight}
-	bind:innerWidth={windowWidth}
-	on:resize={() => {
-		setSize();
-	}} />
 
 <style>
 	.bbModal {

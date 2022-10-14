@@ -29,6 +29,7 @@
 	import { device, arraysEqual, src } from '../../services/utilities/general';
 	import { Search, SvgIcon, Label } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
+	import { viewportSize } from 'svelte-window-stores/viewport';
 	import clone from 'just-clone';
 	import SpinLoader from '../loaders/SpinLoader.svelte';
 
@@ -571,19 +572,19 @@
 		document.addEventListener('keydown', documentKeydown, true);
 		document.addEventListener('mousedown', scrollBarClick, true);
 
-		if (dd && dd != null) {
-			clearTimeout(posTmr);
-			posTmr = setTimeout(() => {
-				let contextPosition = dd && dd.getBoundingClientRect();
-				if (dd && contextPosition) {
-					if (window.innerHeight < contextPosition.bottom) {
-						let topPosition = contextPosition.bottom - window.innerHeight;
-						topPosition -= 45; // this placed the list to bottom
-						dd.style.top = -topPosition + 'px';
-					}
-				}
-			}, 50);
-		}
+		// if (dd && dd != null) {
+		// 	clearTimeout(posTmr);
+		// 	posTmr = setTimeout(() => {
+		// 		let contextPosition = dd && dd.getBoundingClientRect();
+		// 		if (dd && contextPosition) {
+		// 			if (window.innerHeight < contextPosition.bottom) {
+		// 				let topPosition = contextPosition.bottom - window.innerHeight;
+		// 				topPosition -= 45; // this placed the list to bottom
+		// 				dd.style.top = -topPosition + 'px';
+		// 			}
+		// 		}
+		// 	}, 50);
+		// }
 
 		firstOpen = true;
 		document.body.classList.add('sheetOpen');
@@ -842,22 +843,22 @@
 		}
 	}
 
-	const resetListPosition = () => {
-		dd &&
-			setTimeout(() => {
-				let context = dd,
-					contextPosition = context.getBoundingClientRect();
-				// top to bottom resize
-				if (window.innerHeight > contextPosition.bottom && contextPosition.top < ref.getBoundingClientRect().bottom) {
-					let topPosition = window.innerHeight - contextPosition.bottom;
-					context.style.top = parseInt(context.style.top) + topPosition + 'px';
-				}
-			}, 50);
-	};
-	const wait = (ms = 1000) => new Promise((res) => setTimeout(res, ms));
+	// const resetListPosition = () => {
+	// 	dd &&
+	// 		setTimeout(() => {
+	// 			let context = dd,
+	// 				contextPosition = context.getBoundingClientRect();
+	// 			// top to bottom resize
+	// 			if (window.innerHeight > contextPosition.bottom && contextPosition.top < ref.getBoundingClientRect().bottom) {
+	// 				let topPosition = window.innerHeight - contextPosition.bottom;
+	// 				context.style.top = parseInt(context.style.top) + topPosition + 'px';
+	// 			}
+	// 		}, 50);
+	// };
+	// $: if ($viewportSize) {
+	// 	resetListPosition();
+	// }
 </script>
-
-<svelte:window on:resize={resetListPosition} />
 
 <div class="bbDD d-flex flex-column {className != '' ? ' ' + className : ''}" style={style ? style : undefined}>
 	{#if label != ''}
