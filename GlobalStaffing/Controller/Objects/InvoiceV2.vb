@@ -168,7 +168,7 @@ Public Class InvoiceV2
                 item.item = RI("description").ToString
                 item.qty = Common.ConvertInteger(RI("qty").ToString)
                 item.description = RI("note").ToString
-                item.price = (Val(RI("amountFiat")) / item.qty).ToString
+                item.price = Val(RI("amountFiat")) '(Val(RI("amountFiat")) / item.qty).ToString
                 item.status = eStatus.Existing
 
                 Me.items.Add(item)

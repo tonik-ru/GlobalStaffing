@@ -5435,3 +5435,79 @@ AS
 		select @rows 'updated'
 	end
 GO
+
+ALTER proc [dbo].[spSaveUserInvite]
+@id int,
+@createBy int = null,
+@expireDate datetime = null,
+@fname nvarchar(50) = null,
+@lname nvarchar(50) = null,
+@emailAddress nvarchar(50) = null,
+@customerID int = null,
+@allowTransfer bit = null,
+@allowProfiles bit = null,
+@allowRecipient bit = null,
+@allowInvoices bit = null,
+@allowInternalInvoices bit = null,
+@allowUsers bit = null,
+@allowDepositSchedule bit = null,
+@allowNftAssets bit = NULL,
+@allowNftAssetsEdit bit = NULL,
+@allowReportPL bit = NULL,
+@allowReportTransactions bit = NULL,
+@allowMasterUsers bit = null, --not used yet
+@allowMasterKYC bit = null, --not used yet
+@allowMasterTransactions bit = null --not used yet
+as
+
+if @emailAddress is null
+begin
+	delete from [userInvite] where id = @id
+end
+else
+begin
+	INSERT INTO [dbo].[userInvite]
+           ([createDate]
+           ,[createBy]
+           ,[expireDate]
+           ,[fname]
+           ,[lname]
+           ,[emailAddress]
+           ,[customerID]
+           ,[allowTransfer]
+           ,[allowProfiles]
+           ,[allowRecipient]
+           ,[allowInvoices]
+           ,[allowInternalInvoices]
+           ,[allowUsers]
+           ,[allowDepositSchedule]
+		   ,[allowNftAssets]
+		   ,[allowNftAssetsEdit] 
+	       ,[allowReportPL]
+	       ,[allowReportTransactions]		   
+		   )
+	select 
+		getdate(),
+		@createBy,
+		isnull(@expireDate,dateadd(MINUTE,30,getdate())),
+		@fname,
+		@lname,
+		@emailAddress,
+		@customerID,
+		@allowTransfer,
+		@allowProfiles,
+		@allowRecipient,
+		@allowInvoices,
+		@allowInternalInvoices,
+		@allowUsers,
+		@allowDepositSchedule,
+		@allowNftAssets,
+		@allowNftAssetsEdit,
+		@allowReportPL,
+		@allowReportTransactions
+
+	select @id = SCOPE_IDENTITY()
+end
+
+select 'id' = @id
+GO
