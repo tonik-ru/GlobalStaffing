@@ -4,6 +4,7 @@
 	import { Backoffice, ChangePhoneEmail, UnblockUserInterface } from '../services';
 	import { countryCodeToPhoneCode } from '../../../services/misc/getCountriesStates';
 	import { FormatString } from '../../../services/utilities/format';
+	import { permissions } from '../../../services/utilities/permissions';
 
 	export let UserDetailsStore;
 	export let user;
@@ -73,40 +74,42 @@
 									<td class="user_tbl_lbl">Mobile:</td>
 									<td>+{countryCodeToPhoneCode(kyc.mobileCountryCode)}{kyc.mobile} <SvgIcon icon={kyc.mobileVerified ? 'check-circle-green' : 'warning-red'} size={14} /></td>
 								</tr>
-								<tr>
-									<td class="user_tbl_lbl">DOB:</td>
-									<td>{FormatString.Date(kyc.dob)}</td>
-								</tr>
-								<tr>
-									<td class="user_tbl_lbl">Address:</td>
-									<td>{kyc.address1}</td>
-								</tr>
-								{#if kyc.address2}
+								{#if $permissions.compliance}
 									<tr>
-										<td class="user_tbl_lbl">Address2:</td>
-										<td>{kyc.address2}</td>
+										<td class="user_tbl_lbl">DOB:</td>
+										<td>{FormatString.Date(kyc.dob)}</td>
+									</tr>
+									<tr>
+										<td class="user_tbl_lbl">Address:</td>
+										<td>{kyc.address1}</td>
+									</tr>
+									{#if kyc.address2}
+										<tr>
+											<td class="user_tbl_lbl">Address2:</td>
+											<td>{kyc.address2}</td>
+										</tr>
+									{/if}
+									<tr>
+										<td class="user_tbl_lbl">Postal Code:</td>
+										<td>{kyc.postalCode}</td>
+									</tr>
+									<tr>
+										<td class="user_tbl_lbl">City:</td>
+										<td>{kyc.city}</td>
+									</tr>
+									<tr>
+										<td class="user_tbl_lbl">State:</td>
+										<td>{kyc.state}</td>
+									</tr>
+									<tr>
+										<td class="user_tbl_lbl">Country:</td>
+										<td>{kyc.countryCode}</td>
+									</tr>
+									<tr>
+										<td class="user_tbl_lbl">Tax ID:</td>
+										<td>{kyc.ssn}</td>
 									</tr>
 								{/if}
-								<tr>
-									<td class="user_tbl_lbl">Postal Code:</td>
-									<td>{kyc.postalCode}</td>
-								</tr>
-								<tr>
-									<td class="user_tbl_lbl">City:</td>
-									<td>{kyc.city}</td>
-								</tr>
-								<tr>
-									<td class="user_tbl_lbl">State:</td>
-									<td>{kyc.state}</td>
-								</tr>
-								<tr>
-									<td class="user_tbl_lbl">Country:</td>
-									<td>{kyc.countryCode}</td>
-								</tr>
-								<tr>
-									<td class="user_tbl_lbl">Tax ID:</td>
-									<td>{kyc.ssn}</td>
-								</tr>
 							</table>
 
 							<table class="table wa">
@@ -133,10 +136,12 @@
 											<td>{FormatString.Date(kyc.rejectDate)}</td>
 										</tr>
 									{/if}
-									<tr>
-										<td class="user_tbl_lbl">Applicant ID:</td>
-										<td>{kyc.applicantID}</td>
-									</tr>
+									{#if $permissions.compliance}
+										<tr>
+											<td class="user_tbl_lbl">Applicant ID:</td>
+											<td>{kyc.applicantID}</td>
+										</tr>
+									{/if}
 									{#if kyc.applicant}
 										<tr>
 											<td class="user_tbl_lbl">KYC Review Date:</td>
@@ -153,11 +158,14 @@
 											</tr>
 										{/if}
 									{/if}
-									<tr>
-										<td colspan="2">
-											<Button text="Open Sumsub" className="w100" size="md mt-3" onClick={() => window.open(kyc.sumSubURL, '_blank')} />
-										</td>
-									</tr>
+
+									{#if $permissions.compliance}
+										<tr>
+											<td colspan="2">
+												<Button text="Open Sumsub" className="w100" size="md mt-3" onClick={() => window.open(kyc.sumSubURL, '_blank')} />
+											</td>
+										</tr>
+									{/if}
 								{:else}
 									<tr>
 										<td class="user_tbl_lbl">KYC Status:</td>
@@ -221,7 +229,6 @@
 	</ModalHandler>
 {/if}
 
-{$UnblockUserInterface.ipAddress}
 {#if $UnblockUserInterface.open}
 	<ModalHandler
 		bind:open={$UnblockUserInterface.open}

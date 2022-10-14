@@ -81,7 +81,7 @@ export const BackofficeInterface = writable(new getUsers());
 export const UsersResult = writable(new getUsersResult());
 export const UserDetails = writable(new userDetails());
 export const VerifyIdentityUI = writable(new VIUI());
-export const VerifiedIdentities = writable<Array<VerifiedByIDType>>();
+export const VerifiedIdentities = writable([]);
 export const ChangePhoneEmail = writable(new VerifyPhoneEmailClass());
 export const UnblockUserInterface = writable(new UnblockUserClass());
 
@@ -106,7 +106,7 @@ export class Backoffice {
 		let isVerified = false;
 		let _VerifiedIdentities = get(VerifiedIdentities);
 		let _permissions = get(permissions);
-		if (_permissions.compliance || _VerifiedIdentities.includes(user.id)) {
+		if (_permissions.compliance || _VerifiedIdentities?.includes(user.id)) {
 			isVerified = true; // KYC-compliance permission can skip identity verification
 		}
 

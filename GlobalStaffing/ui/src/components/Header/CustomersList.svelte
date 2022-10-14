@@ -125,7 +125,7 @@
 			<div class="w100 mb-1">
 				<div class="d-flex flex-column">
 					<span class="db t-6 fs110 d-flex flex-row gap-x-2 lh-1 mb-0 ai-c" on:mouseover={() => (clipboard = true)} on:focus on:mouseleave={() => (clipboard = false)}>
-						<span class="d-flex flex-row gap-1 ai-c">
+						<span class="d-flex flex-row gap-1 ai-c c-p" on:click={() => $goto('/settings/personal/user')}>
 							{$accountInformation.firstName}
 							{#if $accountInformation.kycApproved}
 								<SvgIcon icon="check-circle-green" size={12} data-tip="KYC approved" />

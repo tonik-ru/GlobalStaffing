@@ -118,8 +118,6 @@
 }
 
 /* DEFAULTS */
-body { background: var(--body-bg); font-size: 14px; color: var(--text-color); transition:background 0.3s ease; }
-[data-theme="dark"] body {background:var(--body-bg); color:var(--text-color);}
 
 .form-control:focus { border-color: #80bdff; box-shadow: none; }
 .modRadioCards > input[type="radio"]:checked + label { border-color: #91b99a; }

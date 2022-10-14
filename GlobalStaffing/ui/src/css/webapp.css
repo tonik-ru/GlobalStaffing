@@ -8,6 +8,9 @@ body {
 }
 body > form {height:100%; overflow:visible !important; min-height:100vh;}
 
+body { background: var(--body-bg); font-size: 14px; color: var(--text-color); }
+body.mounted {transition:background 0.3s ease; }
+[data-theme="dark"] body {background:var(--body-bg); color:var(--text-color);}
 
 .body-bg, .bg-body {background: var(--body-bg) !important;}
 

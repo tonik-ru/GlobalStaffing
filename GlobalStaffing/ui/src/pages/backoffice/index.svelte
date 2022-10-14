@@ -2,7 +2,7 @@
 	import { goto } from '@roxi/routify';
 	import { device } from '../../services/utilities/general';
 	if ($device.desktop) {
-		$goto('/backoffice/users');
+		$goto('/backoffice/users', {}, { mode: 'replace' });
 	}
 </script>
 

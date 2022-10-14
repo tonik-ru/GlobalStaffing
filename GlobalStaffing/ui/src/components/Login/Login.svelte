@@ -566,6 +566,21 @@
 		overflow: hidden !important;
 	}
 
+	:global([data-theme='dark'] .altBg_w:before) {
+		content: '';
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		width: 100%;
+		height: 100%;
+		z-index: 2;
+		background: rgb(0, 0, 0);
+		background: linear-gradient(0deg, rgb(0 0 0), rgb(0 4 19) 35%, rgb(0 0 0));
+		opacity: 0.9;
+	}
+
 	.altStyle_bg {
 		background: none;
 		display: block;

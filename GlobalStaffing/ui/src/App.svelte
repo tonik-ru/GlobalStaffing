@@ -66,6 +66,8 @@
 		runInViewObserver();
 
 		appStarted = true;
+
+		document.body.classList.add('mounted');
 	});
 </script>
 
