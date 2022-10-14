@@ -82,6 +82,8 @@
     --icon-fill-primary: #4471dc;
     --icon-fill-primary-alt: #1A3157;
     --icon-fill-accent: #f9be18;
+
+    --panels-bg:#1c60d6;
 } 
 
 [data-theme="dark"] {
@@ -111,6 +113,8 @@
     --icon-fill-primary: #4471dc;
     --icon-fill-primary-alt: #1A3157;
     --icon-fill-accent: #f9be18;
+
+    --panels-bg:#060d1a;
 }
 
 /* DEFAULTS */

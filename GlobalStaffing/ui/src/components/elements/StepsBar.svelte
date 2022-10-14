@@ -50,7 +50,7 @@
 		text-align: center;
 		vertical-align: middle;
 		padding-top: 2px;
-		color: #bec6d0;
+		color: var(--text-muted-light);
 	}
 	.bbStepsBar > span::before {
 		content: '';
@@ -58,7 +58,7 @@
 		width: 16px;
 		height: 16px;
 		z-index: 2;
-		background: var(--border-color);
+		background: var(--border-color-light);
 		border-radius: 50%;
 		position: absolute;
 		top: -20px;
@@ -72,7 +72,7 @@
 		position: absolute;
 		top: -13px;
 		left: 50%;
-		background: #eaeaea;
+		background: var(--border-color-light);
 	}
 	.bbStepsBar > span.done {
 		color: #51af2b;
@@ -89,11 +89,11 @@
 		background: #77d351;
 	}
 	.bbStepsBar > span.active {
-		color: #13171e;
+		color: var(--text-color);
 	}
 	.bbStepsBar > span.active::before {
 		transform: scale(1);
-		border: 3px solid white;
+		border: 3px solid var(--border-color-light);
 		background: linear-gradient(10deg, #f79533, #f37055, #ef4e7b, #a166ab, #5073b8, #1098ad, #07b39b, #6fba82);
 		border-radius: 50%;
 		z-index: 3;

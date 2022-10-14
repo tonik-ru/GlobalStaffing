@@ -546,7 +546,7 @@
 							validate={validate && typeof validate == 'boolean' ? 'bbModal' + randomN : validate || undefined}
 							on:submit={submit} />
 					{/if}
-					{#if (!singleAction || hidePrimaryButton) && !hideCloseButton && ((!mobileBarTitle && $device.desktop) || $device.desktop)}
+					{#if ((!singleAction || hidePrimaryButton) && !hideCloseButton && ((!mobileBarTitle && $device.desktop) || $device.desktop)) || (!$device.desktop && !fullSize && (singleAction || hidePrimaryButton || postURL || validate))}
 						<Button kind="default" className={widget || fullSize ? 'round' : ''} size={widget || fullSize ? 'sm' : 'lg'} text={closeButtonText} onClick={() => close(true)} />
 					{/if}
 				</div>
@@ -580,6 +580,11 @@
 		backdrop-filter: blur(3px);
 		background: hsl(0deg 0% 96% / 83%);
 	}
+	[data-theme='dark'] .bbModal.full + .bbModal[data-count='2'] .OBBG,
+	[data-theme='dark'] .bbModal.full + .bbModal[data-count='3'] + .bbModal[data-count='3'] .OBBG {
+		background: #050a1396;
+	}
+
 	.bbModal.full + .bbModal[data-count='2'] .OBox,
 	.bbModal.full + .bbModal[data-count='2'] + .bbModal[data-count='3'] .OBox {
 		box-shadow: var(--shadow-xl);

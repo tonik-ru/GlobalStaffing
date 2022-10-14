@@ -685,7 +685,7 @@ div.pac-container { z-index: 1001; }
 
 .inlineLoad { position: relative; }
 .inlineLoad:after { opacity: 0; content: ""; display: block; position: absolute; top: calc(50% - 8px); right: -21px; z-index: 10; border-radius: 50%; width: 16px; height: 16px; border: 3px solid rgba(0, 0, 0, 0.1); border-top: 3px solid #555; animation: rotating 1.2s infinite cubic-bezier(0.785, 0.135, 0.15, 0.86), entering 1s ease forwards; -webkit-animation: rotating 1.2s infinite cubic-bezier(0.785, 0.135, 0.15, 0.86), entering 1s ease forwards; animation-delay: 0.6s; -webkit-animation-delay: 0.6s; }
-.inlineLoad:before { animation: entering 0.5s ease forwards; -webkit-animation: entering 0.5s ease forwards; opacity: 0; content: ""; display: block; position: absolute; top: calc(50% - 12px); right: -25px; z-index: 10; border-radius: 50%; width: 24px; height: 24px; background: white; animation-delay: 0.6s; -webkit-animation-delay: 0.6s; }
+.inlineLoad:before { animation: entering 0.5s ease forwards; -webkit-animation: entering 0.5s ease forwards; opacity: 0; content: ""; display: block; position: absolute; top: calc(50% - 12px); right: -25px; z-index: 10; border-radius: 50%; width: 24px; height: 24px; background: var(--bg-white); animation-delay: 0.6s; -webkit-animation-delay: 0.6s; }
 
 /* TOP PAGE LOAD */
 .topPageLoader {position: fixed; width:100vw; height:4px; z-index: 99999; top:0; left:0; display: none; opacity: 0; transition: opacity 0.3s ease;}

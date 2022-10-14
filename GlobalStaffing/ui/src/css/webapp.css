@@ -667,6 +667,7 @@ body .bg-none {background: none !important;}
 .bg-success-light {background: var(--bg-success-light) !important;}
 body .bg-blur,body .bg-blur-light { background: rgba(250, 250, 250, 0.95) !important; }/* adds in webapp_low */ 
 [data-theme="dark"] body .bg-blur, [data-theme="dark"] body .bg-blur-light {background:rgb(20 19 27 / 93%) !important}
+.bg-panels {background: var(--panels-bg) !important;}
 
 /* context menu */
 .gs_cm_item, .gs_cm_item > a, .gs_cm_ni, .gs_cm_title { color: var(--text-color) !important; }

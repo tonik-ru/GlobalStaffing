@@ -395,7 +395,7 @@
 	========================================================================== */
 	@media only screen and (max-width: 991px) {
 		#bbHeader.bbH_dash {
-			background: var(--bg-primary);
+			background: var(--panels-bg);
 		}
 		#bbHeader {
 			min-height: 4rem;

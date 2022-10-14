@@ -329,11 +329,14 @@
 							<span class="bbTab_gn fs90 t-6 db mb-2">{tab.group}</span>
 						{:else if tab.visibility == undefined || tab.visibility == true}
 							<div class="bbTabBox d-flex flex-column w100 maxW100 {!tab.url && _activeInternal && (_activeInternal == tab.path || _activeInternal == tab.name) ? 'active' : ''}">
-								<span class="bbTabMobTitle p-3 bg-white t-6 msn" on:click|preventDefault={() => toggleAccordionActive(tab)}>
+								<span class="bbTabMobTitle p-3 bg-white t-6 p-r msn" on:click|preventDefault={() => toggleAccordionActive(tab)}>
 									{#if tab.icon}
 										<SvgIcon icon={tab.icon} className="svg-20" size={tab.iconSize} />
 									{/if}
 									{tab.title}
+									<div class="p-a l-r l-t50 me-3">
+										<SvgIcon icon="arrow-right" size={16} />
+									</div>
 								</span>
 							</div>
 						{/if}
@@ -684,7 +687,7 @@
 
 		/* PAGES */
 
-		.bbTabComponent.pages .bbTabMobTitle:after {
+		/* .bbTabComponent.pages .bbTabMobTitle:after {
 			content: '';
 			display: block;
 			width: 18px;
@@ -698,6 +701,6 @@
 			-webkit-transform: none;
 			transition: all 0.3s ease;
 			-webkit-transition: all 0.3s ease;
-		}
+		} */
 	}
 </style>

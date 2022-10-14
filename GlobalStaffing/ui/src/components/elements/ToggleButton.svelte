@@ -641,6 +641,11 @@
 
 	/* mobile only */
 	@media only screen and (max-width: 767px) {
+		.bbTB_b {
+			height: 52px;
+			padding: 12px 20px;
+		}
+
 		.bbToggleButton.nav .bbTB_w {
 			padding: 4px;
 		}

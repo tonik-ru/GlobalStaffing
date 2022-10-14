@@ -208,7 +208,7 @@
 
 			<div class={$device.mobile ? 'w100 flex-1' : 'pe-lg-0 pe-xl-3'}>
 				<Device type="mobile">
-					<div class="dash_m_balance d-flex flex-column jc-c ai-c bg-primary pb-4 pt-3">
+					<div class="dash_m_balance d-flex flex-column jc-c ai-c bg-panels pb-4 pt-3">
 						<span class="db fs120 mfs160 t-bold lh-1 mb-1 bg-primary-text">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
 						<span class="db text-muted fs70 w100 lh-1 nowrap text-center text-md-start bg-primary-text">Total Available Balance</span>
 					</div>
@@ -709,14 +709,14 @@
 			border-radius: 25px;
 		}
 		.dash_toolbar {
-			background: var(--bg-primary);
+			background: var(--panels-bg);
 			position: relative;
 		}
 		.dash_toolbar::after {
 			content: '';
 			width: 100%;
 			height: 30px;
-			background: var(--bg-primary);
+			background: var(--panels-bg);
 			position: absolute;
 			top: 100%;
 			left: 0;
