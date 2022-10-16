@@ -266,16 +266,12 @@ Public Class ReservePoolMgr
 
     Public Shared Async Function SetWalletBalanceV2(W As ReserveWallet, NewBalance As Decimal) As Task(Of Boolean)
         Dim cache = CacheFactory.GetCache(CacheName)
-        Using cache.UseLock($"lockReserve-{W.reserveID}", 50, 5000)
-            Return Await SetWalletBalanceImp(W, NewBalance)
+        Using Await cache.UseLockAsync($"lockReserve-{W.reserveID}", 50, 5000).ConfigureAwait(False)
+            W.WalletBalance = NewBalance
+
+            CacheWallet(W)
+            Return True
         End Using
-    End Function
-
-    Private Shared Function SetWalletBalanceImp(W As ReserveWallet, NewBalance As Decimal) As Task(Of Boolean)
-        W.WalletBalance = NewBalance
-
-        CacheWallet(W)
-        Return Task.FromResult(True)
     End Function
 
     Public Shared Async Function SetWalletBalance(W As ReserveWallet, NewBalance As Decimal) As Threading.Tasks.Task(Of Boolean)
@@ -813,16 +809,14 @@ Public Class ReservePoolMgr
     End Function
 
     Public Shared Async Function SaveWalletBalance(w As ReserveWallet, newBalance As Decimal, Optional balanceBlock As ULong = 0) As Task
-        If newBalance <> w.WalletBalance Then
-            Await ReservePoolMgr.SetWalletBalanceV2(w, newBalance).ConfigureAwait(False)
-        End If
-
         Dim pl = ParametersList.Create("id", w.ID) _
-                .Add("balance", w.WalletBalance) _
+                .Add("balance", newBalance) _
                 .Add("balanceLastcheck", DateTime.Now)
         If balanceBlock > 0 Then pl.Add("balanceBlock", CLng(balanceBlock))
 
-        Await DB.ExecuteNonQueryAsync(CN, "spSaveCustomerReserveWallet", pl.ToArray()).ConfigureAwait(False)
+        Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spSaveCustomerReserveWallet", pl.ToArray()).ConfigureAwait(False)
+        Dim w2 = dt.Select().Select(Function(x) New ReserveWallet(x)).FirstOrDefault()
+        Await ReservePoolMgr.SetWalletBalanceV2(w2, newBalance).ConfigureAwait(False)
     End Function
 
     Public Shared Function GetReserveProviderNetwork(coin As CryptoCoin, customer As Customer) As String

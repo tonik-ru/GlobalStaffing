@@ -850,7 +850,7 @@ Public Class IncomingTransactionHandler
     End Function
 
     Private Async Function LoadKnownTxIds(coin As CryptoCoin, startBlock As Decimal) As Task(Of HashSet(Of String))
-        If Not coin.isWyreBlockchain() OrElse startBlock > 10 Then Return New HashSet(Of String)()
+        If Not coin.isWyreBlockchain() OrElse startBlock >= 10 Then Return New HashSet(Of String)()
 
         Dim ds = Await GlobalStaffing.DB.ExecuteDSAsyncV2(CN, "spGetTransactions", ParametersList.Create("customerId", CustomerID) _
             .Add("type", -1) _
