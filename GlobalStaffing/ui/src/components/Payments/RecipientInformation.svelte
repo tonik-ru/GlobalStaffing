@@ -183,7 +183,6 @@
 						forceDefault={[
 							{ Value: 'None', ID: '' },
 							{ Value: 'New', ID: '-1' },
-							{ Value: 'New2', ID: '12312' },
 						]}
 						items={PaymentsInterface.recipient.data.accountingCategory}
 						itemsConstructor="text:Value,value:ID"
