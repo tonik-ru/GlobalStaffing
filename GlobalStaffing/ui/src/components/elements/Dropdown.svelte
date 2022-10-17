@@ -29,7 +29,6 @@
 	import { device, arraysEqual, src } from '../../services/utilities/general';
 	import { Search, SvgIcon, Label } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
-	import { viewportSize } from 'svelte-window-stores/viewport';
 	import clone from 'just-clone';
 	import SpinLoader from '../loaders/SpinLoader.svelte';
 
@@ -210,17 +209,17 @@
 	const processForceDefault = () => {
 		if (forceDefault.length == 1) {
 			if (!Object.values(items).find((r) => r[itemValueKey] == forceDefault[0][itemValueKey])) {
-				items.unshift(forceDefault[0]);
+				items.push(forceDefault[0]);
 				if (selectedValue == undefined && placeholder == '') selectedValue = forceDefault[0][itemValueKey];
 			} else if (items.length > 0 && items[0][itemValueKey] != 0 && (forceDefault[0][itemValueKey] === 0 || forceDefault[0][itemValueKey] === '0')) {
 				//prevents value 0 problem if one of items carries value 0 and is not in first place (assuming that's a bug for now)
-				items.unshift(forceDefault[0]);
+				items.push(forceDefault[0]);
 				if (selectedValue == undefined && placeholder == '') selectedValue = forceDefault[0][itemValueKey];
 			}
 		} else if (forceDefault.length > 1) {
 			for (let f of forceDefault) {
 				if (!Object.values(items).find((r) => r[itemValueKey] == f[itemValueKey])) {
-					items.unshift(f);
+					items.push(f);
 					if (selectedValue == undefined && placeholder == '') selectedValue = f[itemValueKey];
 				}
 			}
@@ -262,7 +261,7 @@
 		let process = true;
 		let dispatchSelect = true;
 
-		if (currentValue != undefined && currentValue == selectedValue && selectedItem) {
+		if (currentValue != undefined && currentValue == selectedValue && selectedItem && selectedItem[itemValueKey] === selectedValue) {
 			process = false;
 		}
 
@@ -386,7 +385,7 @@
 			// 	debugger;
 			// }
 			// IF NOT PLACEHOLDER SELECT FIRST ITEM IF SELECTION IS NULL
-			if (preselectItem !== false && (selectedValue == undefined || selectedValue === '') && placeholder == '' && items.length > 0) {
+			if (preselectItem !== false && selectedValue == undefined && placeholder == '' && items.length > 0) {
 				selectedValue = preselectItem !== false && preselectItem > 0 && items[preselectItem] ? items[preselectItem][itemValueKey] : items[0][itemValueKey];
 			}
 
@@ -474,7 +473,7 @@
 			}
 
 			/* TIMEOUT TO PREVENT TIMING ISSUE WHEN DATA BINDED FROM A FUNCTION DEPENDED ON ANOTHER DROPDOWN SELECTED VALUE (example getting states from country dd) */
-			if ((selectedValue == undefined || selectedValue === '') && !selectedItem) dispatchSelect = false;
+			if (selectedValue == undefined && !selectedItem) dispatchSelect = false;
 			if (!dispatchSelect && selectedValue != undefined && selectedValue !== '' && (!mountRun || (mountRun && allowInitialRun))) dispatchSelect = true;
 			if (selectedValue != undefined && selectedValue !== '' && mountRun && !allowInitialRun) dispatchSelect = false;
 
@@ -487,6 +486,7 @@
 				dispatchTmr = setTimeout(() => {
 					// CONFIRM A SELECTION
 					if (selectedValue && selectedItem) {
+						console.log('dd_select');
 						// ONLY DISPATCH SELECT IF ITEM SELECTED ACTUALLY EXISTS, OTHER IT WILL GO INTO INFINITE LOOP!
 						dispatch('select');
 					}
