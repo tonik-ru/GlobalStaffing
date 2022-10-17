@@ -2,6 +2,7 @@ import { get } from 'svelte/store';
 import IMask from 'imask/esm/imask';
 import 'imask/esm/masked/number';
 import 'imask/esm/masked/dynamic';
+import 'imask/esm/masked/pattern';
 import { accountLocale, publicTokens } from './stores';
 
 let accLocale = get(accountLocale);
@@ -277,7 +278,7 @@ export const number = (value: string | number) => {
 			if (!accLocale) accLocale = get(accountLocale);
 			let decimal = accLocale.decimals ? accLocale.decimals : '.';
 			if (ston.indexOf(decimal == '.' ? ',' : '.') > -1) {
-				ston = ston.replace(decimal == '.' ? ',' : '.', '');
+				ston = ston.replaceAll(decimal == '.' ? ',' : '.', '');
 			}
 			if (ston === '' || ston == '.' || ston == ',' || ston == '-' || ston == '+') {
 				ston = 0;

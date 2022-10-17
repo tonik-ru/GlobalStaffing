@@ -98,8 +98,6 @@
 		inputType = 'text'; //password input before/next to password confirm input, used to compare the value if matches
 	const dispatch = createEventDispatcher();
 
-	console.log(preventPattern);
-
 	/* SET TYPE */
 	const setType = (node) => {
 		node.type = type;
@@ -337,7 +335,6 @@
 		if (!ref) return;
 		if (format != '') {
 			if (!clear && prevFormat == format && mask && !reformat) return;
-			console.log('handleFormat run');
 			if (format && (format == 'currency' || format.toLowerCase().startsWith('currency-'))) {
 				if (ref && ref.dataset && ref.dataset.imask) {
 					const event = new CustomEvent('IMASKUpdate', { detail: { format, clear, update: prevFormat != format } });
@@ -552,7 +549,6 @@
 		if (!ref) return;
 		clearTimeout(unmaskTmr);
 		unmaskTmr = setTimeout(() => {
-			console.log('bindunmasked');
 			if (!ref) return;
 			valueUnmasked = ref.getAttribute('value-nomask');
 		}, 10);
