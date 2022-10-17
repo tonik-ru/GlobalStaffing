@@ -147,7 +147,7 @@
 									<DataGrid
 										dynamicHeaders={[
 											{ text: 'Pinned', class: 'maxW5 w5 nowrap p0 mx-2' },
-											{ text: 'Name', class: 'flex-2 p0' },
+											{ text: 'Name', class: 'flex-2' },
 											{ text: 'Coin', class: 'nowrap p0 jc-s' },
 											{ text: 'Transfers', class: 'nowrap p0 jc-c' },
 											{ text: 'Balance', class: 'nowrap p0 jc-e' },
@@ -174,13 +174,6 @@
 																		? 'Unpin Wallet From Dashboard'
 																		: 'Pin Wallet to Dashboard'}
 																	on:change={() => core.pinChange(wallet)} />
-																<!-- <Button
-																	className="pinButton"
-																	icon={wallet.favorite || wallet.isDefault || wallet.type == accountType.InterestWalet ? 'pin-unset' : 'pin-set'}
-																	kind={wallet.favorite || wallet.isDefault || wallet.type == accountType.InterestWalet ? 'success' : 'default'}
-																	iconSize="xs"
-																	disabled={wallet.isDefault || wallet.type == accountType.InterestWalet}
-																	onClick={() => core.unpin(wallet)} /> -->
 															</div>
 														{/if}
 														<div class="g-c {$device.desktop ? 'flex-2' : 'flex-1'}">
@@ -303,28 +296,28 @@
 									</span>
 								</div>
 								<div class="{$AccountsInterface.states.showApps ? '' : 'd-none'} apps" class:dn-i={$AccountsInterface.ui.a_count == 0}>
-									<DataGrid mobileFlex={false} kind="minimal" flex={true} className="mb-3" componentClass="tlf gap-2">
-										<Device type="desktop,tablet">
-											<div class="g-h">
-												<div class="g-c w10 nowrap">Pinned</div>
-												<div class="g-c flex-2">Name</div>
-												<div class="g-c">API Key</div>
-												<div class="g-c action" />
-											</div>
-										</Device>
+									<DataGrid
+										dynamicHeaders={[
+											{ text: 'Pinned', class: 'maxW5 w5 nowrap p0 mx-2' },
+											{ text: 'Name', class: 'flex-1' },
+											{ text: 'API Key', class: 'flex-2 nowrap jc-s' },
+											{ text: '', class: 'action' },
+										]}
+										mobileFlex={false}
+										kind="minimal"
+										flex={true}
+										className="mb-3"
+										componentClass="tlf gap-2">
 										{#each $AccountsInterface.objects.apps as app, i}
 											<div class="account_wrp" bind:this={$AccountsInterface.ui.ref.apps[i]}>
 												<div class="g-r flex-wrap ai-c ss c-p account_i">
 													{#if $device.desktop}
-														<div class="g-c w10 nowrap">
-															<Button
-																icon={app.favorite ? 'pin-unset' : 'pin-set'}
-																kind={app.favorite ? 'success' : 'default'}
-																iconSize="xs"
-																onClick={() => core.pinChange(app)} />
+														<div class="g-c maxW5 w5 nowrap mx-2">
+															<ToggleSwitch disabledGrayscale={false} checked={app.favorite} on:change={() => core.pinChange(app)} />
 														</div>
 													{/if}
-													<div class="g-c mor3 flex-2 app_name">
+
+													<div class="g-c mor3 flex-1">
 														<div class="acc_n d-flex flex-column">
 															<span class="fs80 mfs70 text-muted acc_typename lh-1">
 																{#if app && app.app && app.app[0]}
@@ -334,7 +327,7 @@
 															<span class="t-6 fs100 mfs90 lh-sm acc_name ">{app.displayName}</span>
 														</div>
 													</div>
-													<div class="g-c mor3 flex-1 ">
+													<div class="g-c mor3 flex-2 ">
 														<span class="apiKey">
 															{#if app && app.app && app.app[0]}
 																{app.app[0].apiKey}
@@ -365,25 +358,24 @@
 									</span>
 								</div>
 								<div class="{$AccountsInterface.states.showBanks ? '' : 'd-none'} banks" class:dn-i={$AccountsInterface.ui.b_count == 0}>
-									<DataGrid mobileFlex={false} kind="minimal" flex={true} className="mb-3" componentClass="tlf gap-2">
-										<Device type="desktop,tablet">
-											<div class="g-h">
-												<div class="g-c w10 nowrap">Pinned</div>
-												<div class="g-c flex-1">Name</div>
-												<div class="g-c">API Key</div>
-												<div class="g-c action" />
-											</div>
-										</Device>
+									<DataGrid
+										dynamicHeaders={[
+											{ text: 'Pinned', class: 'maxW5 w5 nowrap p0 mx-2' },
+											{ text: 'Name', class: 'flex-1' },
+											{ text: 'API Key', class: 'flex-2 nowrap jc-s' },
+											{ text: '', class: 'action' },
+										]}
+										mobileFlex={false}
+										kind="minimal"
+										flex={true}
+										className="mb-3"
+										componentClass="tlf gap-2">
 										{#each $AccountsInterface.objects.banks as bank, i}
 											<div class="account_wrp" bind:this={$AccountsInterface.ui.ref.banks[i]}>
 												<div class="g-r flex-wrap ai-c ss">
 													{#if $device.desktop}
-														<div class="g-c w10 nowrap">
-															<Button
-																icon={bank.favorite ? 'pin-unset' : 'pin-set'}
-																kind={bank.favorite ? 'success' : 'default'}
-																iconSize="xs"
-																onClick={() => core.pinChange(bank)} />
+														<div class="g-c maxW5 w5 nowrap mx-2">
+															<ToggleSwitch disabledGrayscale={false} checked={bank.favorite} on:change={() => core.pinChange(bank)} />
 														</div>
 													{/if}
 													<div class="g-c mor3 flex-1 ">
@@ -393,7 +385,7 @@
 															</span>
 														</div>
 													</div>
-													<div class="g-c mor3 flex-1 banks_item">
+													<div class="g-c mor3 flex-2">
 														<span class="apiKey">
 															{#if bank.app && bank.app[0]}
 																{bank.app[0].apiKey}
@@ -403,7 +395,7 @@
 														</span>
 													</div>
 													<div class="g-c action">
-														<div class="d-flex gap-1 jc-e totals">
+														<div class="d-flex gap-1 jc-e">
 															<Context items={coreDashboard.generateAccountContextItems(bank, true)} />
 														</div>
 													</div>
@@ -426,29 +418,28 @@
 									</span>
 								</div>
 								<div class="{$AccountsInterface.states.showCards ? '' : 'd-none'} cards" class:dn-i={$AccountsInterface.ui.c_count == 0}>
-									<DataGrid mobileFlex={true} mobileColumnsIndex="0,1,2" kind="minimal" flex={true} className="mb-3" componentClass="tlf gap-2">
-										<Device type="desktop,tablet">
-											<div class="g-h">
-												<div class="g-c w10 nowrap">Pinned</div>
-												<div class="g-c flex-2">Name</div>
-												<div class="g-c">Number</div>
-												<div class="g-c action" />
-											</div>
-										</Device>
+									<DataGrid
+										dynamicHeaders={[
+											{ text: 'Pinned', class: 'maxW5 w5 nowrap p0 mx-2' },
+											{ text: 'Name', class: 'flex-1' },
+											{ text: 'Number', class: 'flex-2 nowrap jc-s' },
+											{ text: '', class: 'action' },
+										]}
+										mobileFlex={true}
+										mobileColumnsIndex="0,1,2"
+										kind="minimal"
+										flex={true}
+										className="mb-3"
+										componentClass="tlf gap-2">
 										{#each $AccountsInterface.objects.cards as cards, i}
 											<div class="account_wrp" bind:this={$AccountsInterface.ui.ref.cards[i]}>
 												<div class="g-r flex-wrap ai-c ss c-p account_i" on:click={(el) => accountClick(el, i, 'card')}>
 													{#if $device.desktop}
-														<div class="g-c w10 nowrap">
-															<Button
-																icon={cards.favorite ? 'pin-unset' : 'pin-set'}
-																className="pinButton"
-																kind={cards.favorite ? 'success' : 'default'}
-																iconSize="xs"
-																onClick={() => core.pinChange(cards)} />
+														<div class="g-c maxW5 w5 nowrap mx-2">
+															<ToggleSwitch disabledGrayscale={false} checked={cards.favorite} on:change={() => core.pinChange(cards)} />
 														</div>
 													{/if}
-													<div class="g-c mor3 flex-2">
+													<div class="g-c mor3 flex-1">
 														<div class="acc_n d-flex flex-column">
 															<span class="fs80 mfs70 text-muted acc_typename lh-1">
 																{cards.app[0]?.bankName}
@@ -456,7 +447,7 @@
 															<span class="t-6 fs100 mfs90 lh-sm acc_name">{cards.name}</span>
 														</div>
 													</div>
-													<div class="g-c mor3 flex-1 total">
+													<div class="g-c mor3 flex-2">
 														{cards.app[0].bankID}
 													</div>
 													<div class="g-c action">
@@ -581,17 +572,6 @@
 	}
 
 	@media (max-width: 768px) {
-		.acc_name {
-			display: block;
-			width: 165px;
-			overflow: hidden;
-			text-overflow: ellipsis;
-			white-space: nowrap;
-		}
-
-		.app_name {
-			width: 100px;
-		}
 		:global(.g-c.action) {
 			padding-top: 0 !important;
 			padding-bottom: 0 !important;
@@ -618,9 +598,6 @@
 		}
 	}
 	@media (min-width: 992px) {
-		:global(.dataGrid.flex .g-r .g-c:not(.banks_item)) {
-			padding: 0 !important;
-		}
 		.account_i:hover,
 		.account_i:hover .g-c {
 			background: var(--bg-whitesmoke) !important;
