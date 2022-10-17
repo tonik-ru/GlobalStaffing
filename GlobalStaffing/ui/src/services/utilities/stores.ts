@@ -50,6 +50,7 @@ export const accountLocale = derived(sessionSettings, ($sessionSettings) => {
 		currency: $sessionSettings.currency,
 		cryptoDefault: $sessionSettings.cryptoDefault,
 		decimals: $sessionSettings.decimals,
+		thousands: $sessionSettings.thousands,
 		currencyFormat: $sessionSettings.currencyFormat,
 	};
 	return newObj;

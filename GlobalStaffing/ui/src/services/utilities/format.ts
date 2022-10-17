@@ -56,9 +56,6 @@ const getCoinDecimalLength = (currency?) => {
 export default class Format {
 	Currency(inputElement, format?: string | number) {
 		// format as string = currency, format as number = decimals
-		const accLocale = get(accountLocale);
-		let decimal = accLocale.decimals ? accLocale.decimals : '.';
-		let thousandsSep = decimal == '.' ? ',' : '.';
 		let ref = inputElement;
 		if (!ref) return;
 		let setNew = true;
@@ -71,13 +68,7 @@ export default class Format {
 		let mask;
 		if (setNew) {
 			mask = IMask(ref, maskOptions);
-			// ref.addEventListener('IMASKDestroy', () => {
-			//     mask.destroy();
-			// });
 		} else {
-			// const event = new Event('IMASKDestroy');
-			// ref.dispatchEvent(event);
-			// mask = IMask(ref, maskOptions);
 			mask.updateValue();
 		}
 
@@ -90,8 +81,6 @@ export default class Format {
 				if (typeof stripped == 'number' && stripped) {
 					ref.value = stripped;
 					mask.value = String(stripped);
-					// if (mask) mask.destroy();
-					// mask = IMask(ref, maskOptions);
 				}
 			});
 			ref.dataset.lp = true;
@@ -100,13 +89,6 @@ export default class Format {
 		if (!ref.dataset.lmu) {
 			ref.addEventListener('IMASKUpdate', (event) => {
 				console.log('imask update');
-				// let amount = event.detail.amount ? number(event.detail.amount) : undefined;
-				// if (mask) {
-				// 	mask.destroy();
-				// }
-				// ref.value = amount;
-				// mask = IMask(ref, maskOptions);
-				// mask.value = String(amount);
 				const { format, update, clear } = event.detail;
 				let amount = event.detail.amount ? number(event.detail.amount) : undefined;
 				if (!amount && ref) {
@@ -152,9 +134,15 @@ const imaskCurrencyFormat = (ref, format?: string | number) => {
 
 	let formatSet = forcedCurrency ? forcedCurrency : accLocale.currencyFormat ? accLocale.currencyFormat : '$x';
 	let decimal = accLocale.decimals ? accLocale.decimals : '.';
-	let thousandsSep = decimal == '.' ? ',' : '.';
+	let thousandsSep = accLocale.thousands ? accLocale.thousands : ',';
 	if (ref != undefined && ref.value != undefined && ref.value.indexOf(formatSet.split('x')[0]) > -1) {
-		ref.value = ref.value.replace(formatSet.split('x')[0], '').replace(thousandsSep == '.' ? /./g : /,/g, '');
+		if (thousandsSep === '.') {
+			ref.value = ref.value.replace(formatSet.split('x')[0], '').replace(/./g, '');
+		} else if (thousandsSep === ',') {
+			ref.value = ref.value.replace(formatSet.split('x')[0], '').replace(/,/g, '');
+		} else if (thousandsSep === ' ') {
+			ref.value = ref.value.replace(formatSet.split('x')[0], '').replace(/ /g, '');
+		}
 	}
 
 	let decimals = typeof format == 'number' ? format : isStable ? 2 : 8;
@@ -276,9 +264,13 @@ export const number = (value: string | number) => {
 		} else {
 			let ston: any = value.replace(/^(-)|[^0-9.,]+/g, '$1');
 			if (!accLocale) accLocale = get(accountLocale);
-			let decimal = accLocale.decimals ? accLocale.decimals : '.';
-			if (ston.indexOf(decimal == '.' ? ',' : '.') > -1) {
-				ston = ston.replaceAll(decimal == '.' ? ',' : '.', '');
+			let thousandsSep = accLocale.thousands ? accLocale.thousands : ',';
+			if (thousandsSep === '.') {
+				ston = ston.replaceAll('.', '');
+			} else if (thousandsSep === ',') {
+				ston = ston.replaceAll(',', '');
+			} else if (thousandsSep === ' ') {
+				ston = ston.replaceAll(' ', '');
 			}
 			if (ston === '' || ston == '.' || ston == ',' || ston == '-' || ston == '+') {
 				ston = 0;

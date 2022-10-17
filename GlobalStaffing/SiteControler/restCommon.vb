@@ -228,6 +228,7 @@ Public Class restCommon
         End Select
         output.locale = Web.HttpContext.Current.Request.UserLanguages.First
         output.decimals = New Globalization.CultureInfo(output.locale).NumberFormat.CurrencyDecimalSeparator
+        output.thousands = New Globalization.CultureInfo(output.locale).NumberFormat.CurrencyGroupSeparator
         output.theme = SessionBasket.CurrentTheme("").ID
         output.dictDt = LabelMgr.DictionaryDate
         output.systemState = SessionBasket.SystemState

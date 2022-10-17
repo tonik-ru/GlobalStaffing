@@ -3,6 +3,7 @@
     Public Property currency As String
     Public Property cryptoDefault As String
     Public Property decimals As String
+    Public Property thousands As String
     Public Property currencyFormat As String
     Public Property theme As Integer
     Public Property dictDt As DateTime
