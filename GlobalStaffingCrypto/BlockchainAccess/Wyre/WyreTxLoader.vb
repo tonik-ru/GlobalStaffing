@@ -70,7 +70,7 @@ Namespace BlockchainAccess.Wyre
                 Dim curMinLoadedBlock = response.Data.Select(Function(x) CULng(TimeHelper.ConvertToUnixTime(If(x.ClosedAt, DateTime.Now)))).Min()
                 If curMinLoadedBlock <= _minLoadedBlock Then _minLoadedBlock = curMinLoadedBlock
 
-                If oldTxsCount > pageSize * 2 OrElse curMinLoadedBlock <= startBlock Then loadMore = False
+                If oldTxsCount >= pageSize OrElse curMinLoadedBlock <= startBlock Then loadMore = False
                 If Not loadMore Then Exit While
 
                 offset += response.Data.Count

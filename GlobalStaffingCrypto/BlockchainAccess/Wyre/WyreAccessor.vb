@@ -295,7 +295,7 @@ Namespace BlockchainAccess.Wyre
             'if we already have startBlock, do not load more than 3 days back
             'this is done to speedup process. since we can't get transactions for addresses, we always load all txs
             'and we dont have an easy way to filter by address
-            If startBlock > 10 AndAlso (DateTime.Now - dt1).TotalHours > 72 Then startBlock = CULng(TimeHelper.ConvertToUnixTime(DateTime.Now.AddHours(-72)))
+            If startBlock >= 10 AndAlso (DateTime.Now - dt1).TotalHours > 72 Then startBlock = CULng(TimeHelper.ConvertToUnixTime(DateTime.Now.AddHours(-72)))
 
             Dim allTransfers = Await _txLoader.GetTransactions(startBlock, endBlock).ConfigureAwait(False)
 
