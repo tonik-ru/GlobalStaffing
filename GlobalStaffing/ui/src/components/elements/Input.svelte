@@ -13,7 +13,7 @@
 	import _ from '../../services/utilities/languages';
 	import { afterUpdate, beforeUpdate, onDestroy, onMount, createEventDispatcher, tick } from 'svelte';
 	import { Regex } from '../../services/utilities/regex';
-	import Format from '../../services/utilities/format';
+	import Format, { FormatString } from '../../services/utilities/format';
 	import { Label, SvgIcon } from '../../services/elements';
 
 	/* Element options */
@@ -283,7 +283,6 @@
 	};
 	checkFormatDate(true);
 
-	let focusTmr;
 	onMount(async () => {
 		if (!value && valueUnmasked) value = valueUnmasked;
 		if (icon) {
@@ -361,14 +360,15 @@
 	}
 
 	// Clear if value unmasked set to none
-	$: if (valueUnmasked !== prevValueUnmasked && ref && !programmaticUpdate) {
+	$: if (isMounted && valueUnmasked !== prevValueUnmasked && ref && !programmaticUpdate) {
 		programUpdate();
 		if (value === prevValue && prevValueUnmasked !== valueUnmasked && valueUnmasked === '') {
 			handleFormat(true);
 		}
 
 		if (ref && value === prevValue && prevValueUnmasked !== valueUnmasked && !userInputInteraction) {
-			ref.value = valueUnmasked;
+			// WHEN VALUEUNMASKED IS UPDATED PROGRAMATICALLY, CASE: PREFILL AMOUNTS IN PAYMENT WIZARD
+			updateByValue(valueUnmasked);
 			handleFormat(false, true);
 		}
 	}
@@ -379,7 +379,14 @@
 		prevAutoComplete.length = autoComplete.length;
 	}
 
+	const updateByValue = (value) => {
+		if (ref) {
+			ref.value = value;
+		}
+	};
+
 	onDestroy(() => {
+		isMounted = false;
 		if (destroyCleanupValue !== -999) {
 			value = destroyCleanupValue;
 			valueUnmasked = destroyCleanupValue;

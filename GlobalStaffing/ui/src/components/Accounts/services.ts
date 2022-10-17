@@ -410,25 +410,13 @@ export class Accounts {
 		_AccountsMethods.ui.c_count = _AccountsInterface.ui.c_count !== 0 ? _AccountsInterface.ui.c_count : _AccountsMethods.ui.c_count;
 		_AccountsMethods.ui.b_count = _AccountsInterface.ui.b_count !== 0 ? _AccountsInterface.ui.b_count : _AccountsMethods.ui.b_count;
 
-		// if (_AccountsMethods.account.type == 1) { // IF WALLET
-		//     _AccountsMethods.ui.createType = 1
-		// } else if (_AccountsMethods.account.type == 5) { // API CONNECTOR
-		//     _AccountsMethods.account.exchangeID = undefined
-		// }
-
-		//_AccountsMethods.objects.modal.open = false;
-
 		multiUpdateStore.store = AccountsInterface;
 		multiUpdateStore.set = [{ object: 'account', value: _AccountsMethods.account }, type && type > 0 ? null : { object: 'ui', value: _AccountsMethods.ui }];
 		multiUpdateStore.update();
 
-		// updateStore.store = AccountsInterface;
-		// updateStore.value = _AccountsMethods;
-		// updateStore.update();
-
 		if (type && type > 0) {
 			// tab switch only
-			this.init();
+			await this.init();
 		}
 	};
 

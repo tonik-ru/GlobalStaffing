@@ -36,7 +36,7 @@
 
 	onDestroy(async () => {
 		dispatch('close');
-		accounts.resetWizard();
+		await accounts.resetWizard();
 		if (reinitAccountsOnDestroy) {
 			// const globalAccounts = new GlobalAccounts();
 			await getAccounts(true, true);
