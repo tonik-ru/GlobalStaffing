@@ -3,6 +3,7 @@ import fetch from '../../services/utilities/fetch';
 import clone from 'just-clone';
 import { UpdateStore, MultiUpdateStore } from '../../services/utilities/stores';
 import { Unformat, FormatString, number } from '../../services/utilities/format';
+import { Regex } from '../../services/utilities/regex';
 import { ModalCreate } from '../modals/modalHandler';
 
 export let itemsTotal: any = writable(FormatString.Currency(0));
@@ -68,6 +69,11 @@ export class Invoices {
 		if (_InvoicesInterface.data.workingData && _InvoicesInterface.data.recipient && _InvoicesInterface.data.workingData.paymentMapping.length) {
 			fpObj = _InvoicesInterface.data.workingData.paymentMapping.find((i) => i.receipientID === _InvoicesInterface.data.recipient.id);
 			fpObj['clientNote'] = _InvoicesInterface.clientNote;
+		}
+		if (_InvoicesInterface.data.workingData['invoices'][0]['items'].length > 0) {
+			for (let index = 0; index < _InvoicesInterface.data.workingData['invoices'][0]['items'].length; index++) {
+				_InvoicesInterface.data.workingData['invoices'][0]['items'][index]['price'] = number(_InvoicesInterface.data.workingData['invoices'][0]['items'][index]['price']);
+			}
 		}
 		let passObjWorking = {
 			invoice: _InvoicesInterface.data.workingData['invoices'][0],
@@ -332,6 +338,9 @@ export class Invoices {
 		let _itemsTotalValue: number = 0;
 		if (workingData) {
 			for (let item of workingData.invoices[0].items) {
+				item['qty'] = item['qty'] == '0' ? 1 : item['qty'];
+				// let price = String(number(item['price'])).replace(Regex.digitsOnly(), '');
+				// _itemsTotalValue = number(price) * number(item['qty']) + number(_itemsTotalValue);
 				_itemsTotalValue = number(item['price']) * number(item['qty']) + number(_itemsTotalValue);
 			}
 			if (workingData.invoices[0].invoiceStatus == 6) {

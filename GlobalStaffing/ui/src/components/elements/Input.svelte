@@ -659,7 +659,7 @@
 
 	const handlePreventPattern = () => {
 		if (value !== '') {
-			return (value = value.replace(preventPattern, ''));
+			return (value = value.toString().replace(preventPattern, ''));
 		}
 	};
 
