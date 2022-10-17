@@ -268,11 +268,12 @@ Public Class Visitor
         Next
 
         'collect IP info
+        Dim url As String = ""
         Try
             Dim isMobile As String = ""
             data.TryGetValue("mobile", isMobile)
 
-            Dim url As String = "https://www.ipqualityscore.com/api/json/ip/dsLXoz19ndhZUtu5LXX2L3K1gt6zoU8h/" & IPAddress & "?" &
+            url = "https://www.ipqualityscore.com/api/json/ip/dsLXoz19ndhZUtu5LXX2L3K1gt6zoU8h/" & IPAddress & "?" &
                     "strictness=0" &
                     "&allow_public_access_points=false" &
                     "&fast=true" &
@@ -324,7 +325,7 @@ Public Class Visitor
             data("bot_status") = ""
             data("abuse_velocity") = ""
             data("fraud_score") = 0
-            LogError("Login", ex.ToString)
+            LogError("Login - ip quality error for [" & url & "]", ex.ToString)
         End Try
 
 

@@ -190,7 +190,7 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 6)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler), 9)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 55)
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 33)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 231)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 195)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.QbTransactionHandler), 163)
 
@@ -207,7 +207,7 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 163)
         'Await FloatingWalletHandler.RunAsync().ConfigureAwait(False)
         'Await Bitcoin.GetLastBlockAsync().ConfigureAwait(False)
-        'Await HandlerBase.RunAsync(GetType(GlobalStaffingService.ConsistencyCheckingHandler), 165).ConfigureAwait(False)
+        Await HandlerBase.RunAsync(GetType(GlobalStaffingService.ConsistencyCheckingHandler), 338).ConfigureAwait(False)
         'Await HandlerBase.RunAsync(GetType(GlobalStaffingService.ConsistencyCheckingHandler)).ConfigureAwait(False)
         'Await ConsistencyCheckingHandler.CheckTransaction(33, 53016).ConfigureAwait(False)
         'Await DebugConsistency().ConfigureAwait(False)
@@ -891,6 +891,34 @@ Public Class Form1
             ex.ToString()
         End Try
 
+    End Sub
+
+    Private Sub Button8_Click(sender As Object, e As EventArgs) Handles Button8.Click
+        Dim email As String = "alex@cochainou.com"
+        Dim api As String = "23043d3a42e51f17d315ff2faf75f98e6f8d6"
+        Dim accountID As String = ""
+
+        Dim ser As Web.Script.Serialization.JavaScriptSerializer = New Web.Script.Serialization.JavaScriptSerializer()
+        Dim wc As Net.WebClient
+
+        If accountID = "" Then
+            wc = New Net.WebClient
+            wc.Headers(Net.HttpRequestHeader.ContentType) = "application/json"
+            wc.Headers.Add("X-Auth-Key", api)
+            wc.Headers.Add("X-Auth-Email", email)
+            wc.Headers.Add(Net.HttpRequestHeader.UserAgent, "BBA")
+
+            Dim wresult As String = wc.DownloadString("https://api.cloudflare.com/client/v4/accounts")
+            Dim o As Object = ser.DeserializeObject(wresult)
+            If TypeOf o Is Generic.Dictionary(Of String, Object) Then
+                If CType(o, Generic.Dictionary(Of String, Object))("success") = "true" Then
+                    Dim result As Object() = CType(o, Generic.Dictionary(Of String, Object))("result")
+                    If result.Count > 0 Then
+                        accountID = result(0)("id")
+                    End If
+                End If
+            End If
+        End If
     End Sub
 End Class
 

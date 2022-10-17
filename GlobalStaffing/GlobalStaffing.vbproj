@@ -472,6 +472,7 @@
       <DependentUpon>Contact.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
+    <Compile Include="Controller\Auth\AuthAttributeBase.vb" />
     <Compile Include="Controller\Auth\bbaAuthorizeAttrubute.vb" />
     <Compile Include="Controller\Biz\Model\BinanceExchangeInfoDto.vb" />
     <Compile Include="Controller\Biz\Model\BinanceRateDto.vb" />
