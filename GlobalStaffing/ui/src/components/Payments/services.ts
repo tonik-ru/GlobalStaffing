@@ -259,7 +259,7 @@ export class Payments {
 			// const event = new CustomEvent('IMASKUpdate', { detail: { amount: round(prefilled, decimals) } });
 			// let wiz_amount: any = document.getElementById('wiz_amount');
 			// wiz_amount.dispatchEvent(event);
-			debugger;
+			// debugger;
 			_PaymentsInterface.transactionInput.amount = round(prefilled, decimals);
 
 			updateStore.store = PaymentsInterface;
