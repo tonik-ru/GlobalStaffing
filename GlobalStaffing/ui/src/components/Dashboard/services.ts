@@ -641,7 +641,7 @@ export class Accounts {
 			return _NFTContracts[id];
 		}
 
-		const request = await fetch.POSTJSON('getNFTDocument', { id: id, type: 1, anotherOwner: false });
+		const request = await fetch.POSTJSON('getNFTDocument', { id: id, type: 1, anotherOwner: false }, { cache: true, cacheMaxAgeSeconds: 60 });
 		if (request.ok) {
 			let res = await request.json();
 			_NFTContracts[id] = res;

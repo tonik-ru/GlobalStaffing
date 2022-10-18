@@ -4,6 +4,7 @@
 	import { quadIn } from 'svelte/easing';
 	import { device, hover } from '../../services/utilities/general';
 	import { BSCreate } from '../modals/modalHandler';
+	import { latestFetchStatus } from '../../services/utilities/stores';
 	import { BottomSheet } from '../../services/elements';
 	import SmoothScrollbar from 'smooth-scrollbar';
 
@@ -59,9 +60,16 @@
 		SmoothScrollbar.init(node, {});
 	};
 
-	const showMenuFunc = async (show) => {
-		if (beforeOpen) {
-			await beforeOpen();
+	const showMenuFunc = async (show, ignoreLatestStatus = false) => {
+		if (show) {
+			document.addEventListener('click', documentClick, true);
+			if (beforeOpen) {
+				await beforeOpen();
+			}
+		}
+		if (!show && $latestFetchStatus !== 200 && !ignoreLatestStatus) {
+			// can prevent potential flood of triggeres if open is binded to endpoint fetch and fetch returns error, hovering error popup will close the menu
+			return;
 		}
 		showMenu = show;
 		if (!$device.desktop) {
@@ -70,7 +78,10 @@
 		setSize();
 		if (showMenu) {
 			dispatch('open');
-			console.log('open');
+		}
+
+		if (!show) {
+			document.removeEventListener('click', documentClick, true);
 		}
 	};
 
@@ -122,6 +133,13 @@
 						break;
 				}
 			}
+		}
+	};
+
+	const documentClick = (event) => {
+		let target = event.target;
+		if (target && ref && !ref.contains(target) && !target.closest('#bbHM')) {
+			showMenuFunc(false, true);
 		}
 	};
 </script>

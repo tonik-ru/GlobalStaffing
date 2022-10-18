@@ -48,6 +48,11 @@ export class abortFetch {
 	}
 }
 
+interface fetchOptions {
+	cache?: boolean;
+	cacheMaxAgeSeconds?: number;
+}
+
 class Fetch extends abortFetch {
 	async handleSessionID() {
 		let sid;
@@ -69,7 +74,7 @@ class Fetch extends abortFetch {
 		}
 	}
 
-	static _config(config: RequestInit = {}) {
+	static _config(config: RequestInit = {}, options: fetchOptions = { cache: false, cacheMaxAgeSeconds: 0 }) {
 		let sid = '';
 		let lin = '0'; // user logged in
 		if (window['sid']) {
@@ -78,13 +83,25 @@ class Fetch extends abortFetch {
 
 		lin = window['sessionSettings'] && window['sessionSettings'].isLoggedIn ? '1' : '0';
 		let referrer = location ? location.href : '';
+		let headers = {
+			'Content-Type': 'application/json',
+			referrer: referrer,
+		};
+		if (sid) {
+			headers['sid'] = sid;
+			headers['lin'] = lin;
+		}
+		if (options && options.cache) {
+			headers['Cache-Control'] = `max-age=${options.cacheMaxAgeSeconds}`;
+			headers['Pragma'] = `max-age=${options.cacheMaxAgeSeconds}`;
+		}
 
 		let _config: RequestInit = {
 			// setting default values here
 			method: 'POST', // *GET, POST, PUT, DELETE, etc.
-			cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+			cache: options && options.cache ? 'default' : 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
 			credentials: 'same-origin', // include, *same-origin, omit
-			headers: sid ? { 'Content-Type': 'application/json', sid: sid, lin: lin, referrer: referrer } : { 'Content-Type': 'application/json', referrer: referrer },
+			headers: headers,
 			redirect: 'follow', // manual, *follow, error
 			referrerPolicy: 'no-referrer', // no-referrer, *no-referrer-when-downgrade, origin, origin-when-cross-origin, same-origin, strict-origin, strict-origin-when-cross-origin, unsafe-url
 			//body: "" // body data type must match "Content-Type" header
@@ -124,29 +141,27 @@ class Fetch extends abortFetch {
 			data = compareObjects(data, initialObject);
 		}
 		data = JSON.stringify(data);
-
 		return runFetch(actionName, Fetch._config({ body: data }));
 	}
 
-	public async POSTJSON(actionName = '', data = null, stringify = true) {
+	public async POSTJSON(actionName = '', data = null, options?: fetchOptions) {
+		// , stringify = true
 		await this.handleSessionID();
 		actionName = handleURL(actionName);
-		if (stringify) data = JSON.stringify(data);
-
-		return runFetch(actionName, Fetch._config({ body: data }));
+		data = JSON.stringify(data);
+		return runFetch(actionName, Fetch._config({ body: data }, options));
 	}
-	public async POSTJSONSILENT(actionName = '', data = null, stringify = true) {
+	public async POSTJSONSILENT(actionName = '', data = null, options?: fetchOptions) {
 		await this.handleSessionID();
+		data = JSON.stringify(data);
 		actionName = handleURL(actionName);
-		if (stringify) data = JSON.stringify(data);
 
-		return runFetch(actionName, Fetch._config({ body: data, signal: this.signal }), true);
+		return runFetch(actionName, Fetch._config({ body: data, signal: this.signal }, options), true);
 	}
-	public async POSTJSONIGNORESID(actionName = '', data = null, stringify = true) {
+	public async POSTJSONIGNORESID(actionName = '', data = null) {
 		// POSTJSONIGNORESID - IGNORE SESSION ID HANDLER
 		actionName = handleURL(actionName);
-		if (stringify) data = JSON.stringify(data);
-
+		data = JSON.stringify(data);
 		return runFetch(actionName, Fetch._config({ body: data }));
 	}
 
@@ -216,19 +231,6 @@ export const startSessionExpireCountdown = () => {
 		userLogoff(true);
 	}, 1140000);
 	//19 minutes // 1140000
-
-	// let wait = ms => new Promise(r => setTimeout(r, ms));
-	// let repeat =
-	// 	(ms, func) => new Promise(
-	// 		r => (
-	// 			expireTmr = setInterval(func, ms),
-	// 			wait(ms).then(r)
-	// 		)
-	//     );
-	// //19 minutes // 1140000
-	// repeat(1140000, () => {
-	// 	Promise.all([userLogoff(true)]);
-	// });
 };
 
 const runFetch = async (actionName, config, silent: boolean = false) => {
