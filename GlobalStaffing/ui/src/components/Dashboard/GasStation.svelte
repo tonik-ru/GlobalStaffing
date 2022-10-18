@@ -25,10 +25,8 @@
 	let hasGasPrices = false;
 
 	onMount(async () => {
-		await getSessionSettings({ escrow: true });
+		await getSessionSettings({ escrow: true, gasPrices: true });
 		isMounted = true;
-
-		await getSessionSettings({ gasPrices: true });
 
 		if ($gasInfo && $gasInfo.gasPrices && $gasInfo.gasPrices.length > 0) {
 			$gasInfo.gasPrices.forEach((gas) => {

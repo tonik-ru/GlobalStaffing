@@ -73,7 +73,9 @@ export const accounts = writable([]);
 export const apps = writable([]);
 export const accountsIncludingSub = writable([]);
 export const availableAssets = writable(undefined);
+
 export const documentTitle = writable(undefined);
+
 export const publicTokens = derived(sessionSettings, ($sessionSettings) => {
 	if ($sessionSettings == undefined) {
 		return undefined;
@@ -110,6 +112,8 @@ export const allTokens = derived(sessionSettings, ($sessionSettings) => {
 		return publicTokens;
 	}
 });
+
+export const userAccounts = writable(undefined);
 
 export const latestFetchStatus = writable(0); // while fetch pending value will be -1
 

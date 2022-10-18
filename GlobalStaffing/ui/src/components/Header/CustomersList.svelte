@@ -9,6 +9,7 @@
 	import { quintOut } from 'svelte/easing';
 	import Storage from '../../services/utilities/storage';
 	import { goto } from '@roxi/routify';
+	import SmoothScrollbar from 'smooth-scrollbar';
 
 	export let customers = undefined;
 	export let preventCompClose = false;
@@ -26,14 +27,19 @@
 		ref;
 	var scrollBar;
 
+	$: if (customers !== undefined && ref) {
+		renderCustomers = true;
+		createScrollBar(ref);
+	}
+
 	const createScrollBar = (node) => {
-		import('smooth-scrollbar').then((module) => {
-			module.default.attachStyle();
-			scrollBar = new module.default(node, { alwaysShowTracks: true });
+		if (scrollBar) scrollBar.destroy();
+		setTimeout(() => {
+			scrollBar = SmoothScrollbar.init(node, { alwaysShowTracks: true });
 			scrollBar.addListener((status) => {
 				clearTimeout(subTmr);
 			});
-		});
+		}, 100);
 
 		return {
 			destroy() {
@@ -92,7 +98,6 @@
 				return 0;
 			});
 		}
-		if (scrollBar) scrollBar.destroy();
 		customers = cList;
 		createScrollBar(ref);
 		const savePin = await fetch.POSTJSON('saveCustomerPin', { id: id, pinned: pin });
@@ -104,11 +109,6 @@
 		document.addEventListener('mouseup', handleMouseUp, true);
 
 		userClipboard = await userInformation();
-		setTimeout(() => {
-			renderCustomers = true;
-			if (scrollBar) scrollBar.destroy();
-			createScrollBar(ref);
-		}, 150);
 	});
 
 	let clipboard = false;
@@ -169,7 +169,9 @@
 		{/if}
 	</div>
 
-	{#if customers}
+	{#if customers === undefined}
+		<SvgIcon icon="/nopack/animated-fixed-loader" size="sm" className="AlignCenter my-3" />
+	{:else if customers}
 		<div class="bbCSw_list_w d-flex w100 h-100 overflow-h hfc">
 			<div class="bbCSw_list p15 w100 db" bind:this={ref}>
 				{#if renderCustomers}

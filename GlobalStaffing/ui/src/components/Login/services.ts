@@ -1,13 +1,13 @@
 import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import Storage from '../../services/utilities/storage';
-import { UpdateStore, themeID, menus } from '../../services/utilities/stores';
+import { UpdateStore, themeID, menus, storeUpdate, userAccounts } from '../../services/utilities/stores';
 import { collectFingerprint } from './../../services/utilities/fingerprint';
 import fullPageLoader from '../../components/loaders/FullpageLoader';
 // import topPageLoader from '../loaders/topPageLoader';
 import clone from 'just-clone';
 import { LOCATION_ORIGIN } from '../../services/utilities/urls';
-import { getSessionSettings, storeSessionSettings, handleInit } from '../../main-shared';
+import { getSessionSettings, handleInit } from '../../main-shared';
 import { load } from 'recaptcha-v3';
 import { ModalCreate } from '../modals/modalHandler';
 import { accountInformation } from '../../services/utilities/stores';
@@ -29,9 +29,12 @@ export const clearSession = async (auto: boolean | string = false) => {
 	}
 
 	storage.remove('bbMenus');
-	updateStore.store = menus;
-	updateStore.value = [];
-	updateStore.update();
+
+	storeUpdate(menus, []);
+	storeUpdate(userAccounts, undefined);
+	// updateStore.store = menus;
+	// updateStore.value = [];
+	// updateStore.update();
 
 	storage.remove('sessionSettings');
 	storage.remove('getAccounts');
@@ -67,7 +70,7 @@ export const userLogoff = async (auto: boolean | string = false, refresh = true,
 	const response = await fetch.POSTJSON('usersLogoff', passObj);
 
 	clearSession(auto);
-	await storeSessionSettings();
+	// await storeSessionSettings();
 
 	if (refresh) {
 		if (auto) {
@@ -99,7 +102,7 @@ export const switchUser = async () => {
 	passObj['lld'] = storage.getCookie('lld');
 	passObj['switch'] = true;
 	const response = await fetch.POSTJSON('usersLogoff', passObj);
-	await storeSessionSettings();
+	// await storeSessionSettings();
 	clearSession();
 	fullPageLoader(false);
 	if (!location.pathname.toLowerCase().startsWith('/login')) {
@@ -528,13 +531,19 @@ export class Login {
 		if (object) {
 			this.passObj = object;
 		}
-		if (this.user && this.pass) {
-			this.passObj['userid'] = this.user;
-			this.passObj['pass'] = this.pass;
-		}
-		if (!this.passObj['fingerprint'] && collectFingerprint()) {
-			this.fp = collectFingerprint();
-			this.passObj['fingerprint'] = this.fp;
+
+		if (!_LoginInterface.objects.loginObj || !_LoginInterface.objects.loginObj.status) {
+			if (this.user && this.pass) {
+				this.passObj['userid'] = this.user;
+				this.passObj['pass'] = this.pass;
+			}
+			if (!this.passObj['fingerprint'] && collectFingerprint()) {
+				this.fp = collectFingerprint();
+				this.passObj['fingerprint'] = this.fp;
+			}
+		} else {
+			this.passObj['pass'] = undefined;
+			this.passObj['fingerprint'] = undefined;
 		}
 
 		if (params.invite) {

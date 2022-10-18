@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { accountInformation } from '../../services/utilities/stores';
+	import { accountInformation, userAccounts } from '../../services/utilities/stores';
 	import Data from '../../services/utilities/data';
 	import Storage from '../../services/utilities/storage';
 	import { SvgIcon, Link } from '../../services/elements';
@@ -73,20 +73,25 @@
 
 	let customers;
 	const getCustomers = async () => {
-		settings = await dt.download('sessionSettings', { customers: true }, { store: false });
-		customers = settings['customerList'];
+		if ($userAccounts === undefined) {
+			settings = await dt.download('sessionSettings', { customers: true }, { store: false });
+			customers = settings['customerList'];
+			$userAccounts = customers;
+		}
 	};
 
 	let switchComponent = undefined;
 	let modalOpen = false;
 	let modalData = undefined;
 	onMount(async () => {
-		getCustomers();
-
 		if (!$device.mobile) {
 			switchComponent = (await import('./CustomersList.svelte')).default;
 		}
 	});
+
+	$: if (showSubMenu) {
+		getCustomers();
+	}
 </script>
 
 {#if deviceType.desktop || deviceType.tablet}
@@ -116,7 +121,7 @@
 				class="bbSubMenu b-r bg-white shadow-menu msn p0 p-a z5 wfc align-self-start d-flex flex-column"
 				style="top:110%;right:0px">
 				{#if switchComponent}
-					<svelte:component this={switchComponent} {customers} bind:preventCompClose={preventClose} bind:compTimer={subTmr} on:closeMenu={() => (showSubMenu = false)} />
+					<svelte:component this={switchComponent} customers={$userAccounts} bind:preventCompClose={preventClose} bind:compTimer={subTmr} on:closeMenu={() => (showSubMenu = false)} />
 				{:else}
 					<SvgIcon icon="/nopack/animated-fixed-loader" size="sm" className="AlignCenter my-3" />
 				{/if}

@@ -12,6 +12,13 @@ let autoLogoff: boolean | string = false;
 
 export const getSessionSettings = async (payload?: Object) => {
 	let requestObj: object = payload ? payload : { approvals: true, notifications: true };
+
+	if (requestObj && Object.keys(requestObj).length === 0 && Object.getPrototypeOf(requestObj) === Object.prototype) {
+		// DETECTS BAD SS REQUEST, SUSPICIOUS - LOGOUT
+		clearInterval(refreshTmr);
+		await userLogoff(false, true, true);
+		return false;
+	}
 	let set = await new Data().download('sessionSettings', requestObj);
 
 	if (set && set.headerMenu) {
@@ -29,6 +36,8 @@ export const getSessionSettings = async (payload?: Object) => {
 			tokenDate = new Date(set.tokenDt).getTime();
 		}
 
+		autoLogoff = autoLogoff === 'expired' ? 'expired' : true;
+
 		// SESSION EXPIRATION TIMER IF LOGGED IN
 		if (set.loginStatus == 200) {
 			let resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
@@ -38,16 +47,16 @@ export const getSessionSettings = async (payload?: Object) => {
 				tokenDate = new Date(set.tokenDt).getTime();
 				resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
 				if (resultInMinutes < 0) {
-					userLogoff(true);
+					clearInterval(refreshTmr);
+					userLogoff(autoLogoff);
 				} else {
 					await refreshToken();
 				}
 			}
 		} else {
-			autoLogoff = true;
+			clearInterval(refreshTmr);
 			if (!location.pathname.toLowerCase().startsWith('/login') && !location.pathname.toLowerCase().startsWith('/register')) {
-				userLogoff(autoLogoff ? true : false);
-				autoLogoff = false;
+				userLogoff(autoLogoff);
 			}
 		}
 	} else if (set && set.tokenDt && set.tokenDt.startsWith('000')) {
@@ -56,7 +65,8 @@ export const getSessionSettings = async (payload?: Object) => {
 		if (sid && sid != 'undefined') {
 			storage.remove('sid');
 			storage.deleteCookie('sid');
-			userLogoff();
+			clearInterval(refreshTmr);
+			userLogoff(autoLogoff);
 		} else {
 			await getToken();
 		}
@@ -68,13 +78,14 @@ export const getSessionSettings = async (payload?: Object) => {
 	return set;
 };
 
-export const storeSessionSettings = async (payload?: Object) => {
-	let requestObj: object = payload ? payload : {};
-	let set = await new Data().download('sessionSettings', requestObj);
-	await sessionSettings.update((value) => (value = set));
-	return set;
-};
+// export const storeSessionSettings = async (payload?: Object) => {
+// 	let requestObj: object = payload ? payload : {};
+// 	let set = await new Data().download('sessionSettings', requestObj);
+// 	await sessionSettings.update((value) => (value = set));
+// 	return set;
+// };
 
+let refreshTmr;
 export const handleInit = async () => {
 	let settings = await getSessionSettings({ approvals: true, menu: true, notifications: true, announcements: true });
 	if (settings && settings.Message && settings.Message.toLowerCase() == 'session expired') {
@@ -107,17 +118,17 @@ export const handleInit = async () => {
 		startSessionExpireCountdown(); //will start a countdown of 20 minutes and expire session if met, any api fetch will reset timer unless it's sessionsettings or refreshtoken
 	}
 	// 30sec REFRESH  AVAILABLE BALANCES // SESSIONSETTINGS AND SID TOKEN REFRESH THAT KEEPS SESSION ALIVE
-	let refreshTmr;
+
 	let wait = (ms) => new Promise((r) => setTimeout(r, ms));
 	let repeat = (ms, func) => new Promise((r) => ((refreshTmr = setInterval(func, ms)), wait(ms).then(r)));
 
 	const startSessionUpdate = () => {
 		repeat(30000, () => {
+			autoLogoff = 'expired';
 			if (settings && !settings.isLoggedIn) {
 				clearInterval(refreshTmr);
 				return false;
 			}
-			autoLogoff = 'expired';
 			Promise.all([getSessionSettings()]);
 		});
 	};

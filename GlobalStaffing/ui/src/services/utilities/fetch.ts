@@ -77,13 +77,14 @@ class Fetch extends abortFetch {
 		}
 
 		lin = window['sessionSettings'] && window['sessionSettings'].isLoggedIn ? '1' : '0';
+		let referrer = location ? location.href : '';
 
 		let _config: RequestInit = {
 			// setting default values here
 			method: 'POST', // *GET, POST, PUT, DELETE, etc.
 			cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
 			credentials: 'same-origin', // include, *same-origin, omit
-			headers: sid ? { 'Content-Type': 'application/json', sid: sid, lin: lin } : { 'Content-Type': 'application/json' },
+			headers: sid ? { 'Content-Type': 'application/json', sid: sid, lin: lin, referrer: referrer } : { 'Content-Type': 'application/json', referrer: referrer },
 			redirect: 'follow', // manual, *follow, error
 			referrerPolicy: 'no-referrer', // no-referrer, *no-referrer-when-downgrade, origin, origin-when-cross-origin, same-origin, strict-origin, strict-origin-when-cross-origin, unsafe-url
 			//body: "" // body data type must match "Content-Type" header

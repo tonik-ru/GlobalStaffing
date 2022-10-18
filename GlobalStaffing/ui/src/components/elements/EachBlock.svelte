@@ -21,6 +21,7 @@
 	let isMounted = false;
 	let observer;
 	let heightEstimate = 0;
+	let refTop;
 	let refBottom;
 
 	$: if (items.length && isMounted) {
@@ -61,6 +62,7 @@
 		}
 	};
 
+	let initialItemsPerPage = itemsPerPage;
 	const handleViewport = (type) => {
 		// 1 = scroll, 2 = resize
 		if (type === 2) {
@@ -76,18 +78,28 @@
 			scrollHeight = observe.scrollHeight;
 		}
 
-		let m = (itemsPerPage / items.length) * 100;
-		let p = Math.round(items.length / m);
-		heightEstimate = observerH * p;
-
-		if (scrollY >= Math.abs((scrollHeight - observerH - heightEstimate) * 0.8)) {
-			itemsPerPage += itemsPerPage;
+		if (refTop) {
+			observerH = observerH - refTop.offsetTop;
 		}
-		console.log(itemsPerPage);
+
+		if (itemsPerPage > items.length) {
+			itemsPerPage = items.length;
+			heightEstimate = 0;
+		} else {
+			let m = (itemsPerPage / items.length) * 100;
+			let p = Math.round(items.length / m);
+			console.log(m);
+			heightEstimate = observerH * p;
+
+			if (scrollY >= Math.abs((scrollHeight - observerH - heightEstimate) * 0.8)) {
+				itemsPerPage += initialItemsPerPage;
+			}
+		}
 	};
 </script>
 
 {#if isMounted}
+	<span class="db hv_obstop" style="padding-top:{0}px" bind:this={refTop} />
 	{#each items as item, index}
 		{#if index < itemsPerPage}
 			<slot {item} />
