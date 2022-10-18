@@ -245,7 +245,9 @@ const runFetch = async (actionName, config, silent: boolean = false) => {
 	}
 
 	if (!silent) {
-		fullPageLoader();
+		// fullPageLoader();
+		// topPageLoader({ open: true, lock: !silent });
+		loader(true, !silent);
 	} else {
 		topPageLoader();
 	}
@@ -258,9 +260,11 @@ const runFetch = async (actionName, config, silent: boolean = false) => {
 			if (!run.headers.get('Content-Type') || !run.headers.get('Content-Type').startsWith('application/json')) {
 				console.log('Server did not return application/json object');
 				if (!silent) {
-					fullPageLoader(false);
+					// fullPageLoader(false);
+					// topPageLoader({ open: false });
+					loader(false);
 				} else {
-					topPageLoader(false);
+					topPageLoader({ open: false });
 				}
 				return;
 			}
@@ -298,9 +302,11 @@ const runFetch = async (actionName, config, silent: boolean = false) => {
 	}
 
 	if (!silent) {
-		fullPageLoader(false);
+		// fullPageLoader(false);
+		// topPageLoader({ open: false });
+		loader(false);
 	} else {
-		topPageLoader(false);
+		topPageLoader({ open: false });
 	}
 	return run;
 };
@@ -360,6 +366,19 @@ const redirectToLogin = async () => {
 		// location.replace('/login');
 		await goto('/login');
 	}
+};
+
+let loadersCount = 0;
+const loader = (open, lock?) => {
+	if (open ? loadersCount <= 0 : loadersCount > 0) {
+		topPageLoader({ open: open, lock: lock });
+	}
+	if (open) {
+		loadersCount += 1;
+	} else {
+		loadersCount -= 1;
+	}
+	console.log(loadersCount);
 };
 
 function compareObjects(newArray, initialArray) {

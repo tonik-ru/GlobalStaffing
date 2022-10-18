@@ -19,11 +19,26 @@
 		isMounted = true;
 	});
 
-	let ui_resetPassword = false;
-	let ui_resetPIN = false;
+	// let ui_resetPassword = false;
+	// let ui_resetPIN = false;
 	let ui_pinExists = $SettingsInterface.data?.loggedUser?.pinExists;
 	let ui_emailCodeExists = $SettingsInterface.data?.loggedUser?.emailCode;
 	let ui_twoFAExists = $SettingsInterface.data?.loggedUser?.twoFAExists;
+
+	const authSubmit = (name) => {
+		debugger;
+		if (name === 'saveEmailSecret') {
+			coreSettings.saveEmailSecret();
+		} else if (name === 'changePassword') {
+			coreSettings.changePassword();
+		} else if (name === 'changePin') {
+			coreSettings.changePin();
+		} else if (name === 'Reset2FA') {
+			coreSettings.reset2FA();
+		} else if (name === 'resetQuestions') {
+			coreSettings.resetQuestions();
+		}
+	};
 </script>
 
 {#if isMounted}
@@ -57,7 +72,7 @@
 					<Input type="password" label={_.GetLabel('Password')} value="*****" disabled />
 				</div>
 				<div class="mb-3">
-					<Link text="Reset Password" icon="refresh" iconSize="xxxs" onClick={() => (ui_resetPassword = true)} />
+					<Link text="Reset Password" icon="refresh" iconSize="xxxs" onClick={() => coreSettings.changePassword(true)} />
 				</div>
 
 				<div class="mb-2 input-group">
@@ -127,10 +142,10 @@
 									{/if}
 								</span>
 								{#if $SettingsInterface.data.loggedUser.pinExists}
-									<span class="bbLink fs90 mt-1" on:click={() => (ui_resetPIN = true)}>Change PIN</span>
+									<span class="bbLink fs90 mt-1" on:click={() => coreSettings.changePin(true)}>Change PIN</span>
 								{/if}
 							</span>
-							<ToggleSwitch className="ms-auto" bind:checked={ui_pinExists} on:check={() => (ui_resetPIN = true)} />
+							<ToggleSwitch className="ms-auto" bind:checked={ui_pinExists} on:change={() => coreSettings.changePin(true)} />
 						</div>
 					</div>
 					<div class="mb-4 ns">
@@ -163,8 +178,8 @@
 	</div>
 {/if}
 
-{#if ui_resetPassword}
-	<ModalHandler title="Change Password" validate widget singleAction={false} bind:open={ui_resetPassword} on:submit={() => coreSettings.changePassword()}>
+{#if $SettingsInterface.modal.open && $SettingsInterface.modal.name === 'changePassword'}
+	<ModalHandler title="Change Password" validate widget singleAction={false} bind:open={$SettingsInterface.modal.open} on:submit={() => coreSettings.changePassword()}>
 		<div class="mb-3">
 			<Input type="password" label={_.GetLabel('Old Password')} bind:value={$SettingsInterface.data.passwordObj.passwordOld} required="ignorePattern" />
 		</div>
@@ -177,13 +192,13 @@
 	</ModalHandler>
 {/if}
 
-{#if ui_resetPIN}
+{#if $SettingsInterface.modal.open && $SettingsInterface.modal.name === 'changePin'}
 	<ModalHandler
 		title="Change PIN"
 		validate
 		widget
 		singleAction={false}
-		bind:open={ui_resetPIN}
+		bind:open={$SettingsInterface.modal.open}
 		on:submit={() => coreSettings.changePin()}
 		differentiateCloseClick
 		on:clickclose={() => (ui_pinExists = $SettingsInterface.data.loggedUser.pinExists ? true : false)}>
@@ -208,11 +223,7 @@
 		bind:data={$SettingsInterface.data.authentication}
 		bind:open={$SettingsInterface.states.authenticate}
 		on:close={() => coreSettings.modalClose(true)}
-		on:submit={() => ($SettingsInterface.modal.name == 'saveEmailSecret' ? coreSettings.saveEmailSecret() : undefined)}
-		on:submit={() => ($SettingsInterface.modal.name == 'changePassword' ? coreSettings.changePassword() : undefined)}
-		on:submit={() => ($SettingsInterface.modal.name == 'changePin' ? coreSettings.changePin() : undefined)}
-		on:submit={() => ($SettingsInterface.modal.name == 'Reset2FA' ? coreSettings.reset2FA() : undefined)}
-		on:submit={() => ($SettingsInterface.modal.name == 'resetQuestions' ? coreSettings.resetQuestions() : undefined)}
+		on:submit={() => authSubmit($SettingsInterface.modal.name)}
 		differentiateCloseClick
 		on:clickclose={$SettingsInterface.modal.name == 'Reset2FA' ? () => (ui_twoFAExists = $SettingsInterface.data.loggedUser.twoFAExists ? true : false) : undefined} />
 {/if}

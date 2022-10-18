@@ -421,20 +421,6 @@ export class Accounts {
 					let res = await delRes.json();
 					await getAccounts(true, true);
 				}
-
-				// Promise.all(fetches)
-				// 	.then(async (res) => {
-				// 		console.log(res);
-				// 		setTimeout(async () => {
-				// 			// DELAY REQUIRED BY SERVER TO HAVE TIME TO CLEAR ACCOUNTS CACHE
-				// 			await getAccounts(true, true);
-				// 			fullPageLoader(false);
-				// 		}, 500);
-				// 	})
-				// 	.catch((err) => {
-				// 		fullPageLoader(false);
-				// 		console.log(err);
-				// 	});
 			}
 		} else {
 			modal.modalType = 'Warning';
@@ -1106,8 +1092,6 @@ export class Transactions {
 		multiUpdateStore.update();
 	};
 	saveNote = async () => {
-		// this.helpClickExit('notes');
-		// fullPageLoader();
 		const _TransactionsInterface = get(TransactionsInterface);
 		const { transactionID, notes } = _TransactionsInterface.modal;
 		const response = await fetch.POSTJSON('SaveTransaction', {
@@ -1136,7 +1120,6 @@ export class Transactions {
 		}
 		modal.modalOpen = true;
 		modal.create();
-		// fullPageLoader(false);
 	};
 }
 

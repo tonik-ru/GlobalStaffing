@@ -1,23 +1,33 @@
 // import _ from '../../services/utilities/languages'
 
-let fplTmr;
-export default function fullPageLoader(open = true) {
-    var loaderElement:any = document.querySelector(".topPageLoader");
-    if (!loaderElement) {
-        let le = document.createElement('div');
-        le.className = "topPageLoader";
-        document.body.appendChild(le);
-        loaderElement = le;
-    }
+interface tplOptions {
+	open?: boolean;
+	lock?: boolean;
+}
 
-    clearTimeout(fplTmr);
-    fplTmr = setTimeout(function() {
-        if (loaderElement) {
-            if (open) {
-                loaderElement.style.display = ""
-            } else {
-                loaderElement.style.display = "none"
-            }
-        }
-    }, 100);
+let fplTmr;
+export default function topPageLoader(options: tplOptions = { open: true, lock: false }) {
+	var loaderElement: any = document.querySelector('.topPageLoader');
+	if (!loaderElement) {
+		let le = document.createElement('div');
+		le.className = 'topPageLoader';
+		document.body.appendChild(le);
+		loaderElement = le;
+	}
+
+	if (options.lock) {
+		document.body.classList.add('tpl_lock');
+	}
+
+	clearTimeout(fplTmr);
+	fplTmr = setTimeout(function () {
+		if (loaderElement) {
+			if (options.open) {
+				loaderElement.style.display = '';
+			} else {
+				loaderElement.style.display = 'none';
+				document.body.classList.remove('tpl_lock');
+			}
+		}
+	}, 0);
 }

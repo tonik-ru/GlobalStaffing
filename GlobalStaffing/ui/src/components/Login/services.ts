@@ -3,7 +3,8 @@ import fetch from '../../services/utilities/fetch';
 import Storage from '../../services/utilities/storage';
 import { UpdateStore, themeID, menus } from '../../services/utilities/stores';
 import { collectFingerprint } from './../../services/utilities/fingerprint';
-import fullPageLoader from '../../components/loaders/FullpageLoader';
+// import fullPageLoader from '../../components/loaders/FullpageLoader';
+import topPageLoader from '../loaders/topPageLoader';
 import clone from 'just-clone';
 import { LOCATION_ORIGIN } from '../../services/utilities/urls';
 import { getSessionSettings, storeSessionSettings, handleInit } from '../../main-shared';
@@ -53,7 +54,7 @@ export const userLogoff = async (auto: boolean | string = false, refresh = true,
 	let account = get(accountInformation);
 	if (account && account.loginStatus != 200 && !force) return;
 
-	fullPageLoader();
+	topPageLoader({ open: true, lock: true });
 
 	let passObj = {};
 	if (!auto) {
@@ -88,11 +89,11 @@ export const userLogoff = async (auto: boolean | string = false, refresh = true,
 			}
 		}
 	}
-	fullPageLoader(false);
+	topPageLoader({ open: false });
 };
 
 export const switchUser = async () => {
-	fullPageLoader();
+	topPageLoader({ open: true, lock: true });
 	let passObj = {};
 	passObj['lauc'] = storage.getCookie('lauc');
 	passObj['lld'] = storage.getCookie('lld');
@@ -100,7 +101,7 @@ export const switchUser = async () => {
 	const response = await fetch.POSTJSON('usersLogoff', passObj);
 	await storeSessionSettings();
 	clearSession();
-	fullPageLoader(false);
+	topPageLoader({ open: false });
 	if (!location.pathname.toLowerCase().startsWith('/login')) {
 		location.replace('/login');
 		// goto('/login'); // issues with stores clearance, just do full refresh for now
@@ -120,10 +121,10 @@ export const handleInvite = async (type) => {
 };
 
 export const runCaptcha = async () => {
-	fullPageLoader();
+	topPageLoader({ open: true, lock: true });
 	const recaptcha = await load('6LcQeAgdAAAAALHRCmR1becUnCYrF33vBtysrnNr');
 	const token = await recaptcha.execute('login');
-	fullPageLoader(false);
+	topPageLoader({ open: false });
 	return token;
 };
 
@@ -168,7 +169,7 @@ export const loadState = async (state) => {
 			loginState('login');
 			removeURLQuery('temp');
 		}
-	} else if ((state && state.params && state.params.reset2fa !== undefined) || state.params.resetq !== undefined) {
+	} else if (state && state.params && (state.params.reset2fa !== undefined || state.params.resetq !== undefined)) {
 		// RESET 2FA BY LINK
 		// reset2faKey = encodeURIComponent(state.params.reset2fa);
 		if (account.isLoggedIn) {
@@ -655,7 +656,6 @@ export class Login {
 					storage.setCookie('lad', _LoginInterface.objects.loginObj['lad'], 30);
 				}
 				if (window.location.pathname.toLowerCase().startsWith('/login')) {
-					// fullPageLoader();
 					await handleInit();
 					_LoginInterface = clone(LoginMethods);
 					LoginInterface.update((value) => (value = _LoginInterface));
@@ -669,9 +669,6 @@ export class Login {
 						goto('/');
 					}
 					return;
-					// setTimeout(async () => {
-					// 	// window.location.href = _LoginInterface.objects.loginObj.waitingURL;
-					// }, 200);
 				}
 			}
 

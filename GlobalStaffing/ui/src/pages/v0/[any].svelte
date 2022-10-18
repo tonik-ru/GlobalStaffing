@@ -1,3 +1,4 @@
+<!--routify:meta title="Manage" -->
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { LOCATION_API } from '../../services/utilities/urls';

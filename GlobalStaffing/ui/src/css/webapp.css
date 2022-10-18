@@ -21,10 +21,24 @@ body.mounted {transition:background 0.3s ease; }
     --bba-primary-hover: #1c407b;
     --bba-primary-hover-text: white;
     --bg-disabled: #e9ecef;
+    --loader-bg:rgba(255, 255, 255, 0.7);
+    --loaderSpinnerC1: #000;
+    --loaderSpinnerC2: rgba(0, 0, 0, 0.2);
+
+    --input-bg: #fff;
+    --loader-primary: #e6e7e9;
+    --loader-secondary: #f5f6f7;
 }
 
 [data-theme="dark"] {
     --bg-disabled: #212025;
+    --loader-bg:rgba(0, 0, 0, 0.692);
+    --loaderSpinnerC1: #fff;
+    --loaderSpinnerC2: rgba(255, 255, 255, 0.2);
+
+    --input-bg: #1b1b24;
+    --loader-primary: #272633;
+    --loader-secondary: #373647;
 }
 
 
@@ -52,6 +66,10 @@ a.bbLink:hover, span.bbLink:hover {text-decoration: underline;}
 .link-danger { color: var(--link-danger) !important;}
 
 :focus {outline: none;}
+
+/* */
+.tpl_lock button, .tpl_lock a { touch-action: none; pointer-events: none; }
+div, a, button, input, h1,h2,h3,h4,h5,h6 {user-select: none;}
 
 /* visibility */
 

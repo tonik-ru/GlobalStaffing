@@ -562,10 +562,11 @@ export class UserSettings {
 	changePassword = async (openModal = false) => {
 		const _SettingsInterface = get(SettingsInterface);
 		if (openModal) {
-			_SettingsInterface.modal.name = 'PasswordChangeModal';
+			_SettingsInterface.modal.name = 'changePassword';
 			_SettingsInterface.modal.title = 'Change Password';
 			_SettingsInterface.data.passwordObj = clone(SettingsMethods.data.passwordObj);
 			_SettingsInterface.modal.open = true;
+			_SettingsInterface.data.pinObj = clone(SettingsMethods.data.pinObj);
 
 			_updateStore(_SettingsInterface);
 			return;
@@ -573,10 +574,6 @@ export class UserSettings {
 		let userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
 		_SettingsInterface.data.passwordObj.authentication = userAuth;
 
-		if (_SettingsInterface.modal.name == 'PasswordChangeModal') {
-			let valid = await Validate('changePasswordModal');
-			if (!valid) return;
-		}
 		const response = await fetch.POSTJSON('changePassword', _SettingsInterface.data.passwordObj);
 		if (response.ok) {
 			let res = await response.json();
@@ -588,8 +585,13 @@ export class UserSettings {
 				_SettingsInterface.data.authentication = undefined;
 				_SettingsInterface.states.authenticate = false;
 				_SettingsInterface.modal = clone(SettingsMethods.modal);
-				_SettingsInterface.states.saveSuccess = true;
 				_SettingsInterface.data.passwordObj = clone(SettingsMethods.data.passwordObj);
+
+				modal.modalOpen = true;
+				modal.modalType = 'success';
+				modal.modalTitle = 'Password Reset Successful';
+				modal.modalText = `Your password was changed successfully and will be required on your next login.`;
+				modal.create();
 			}
 		}
 		_updateStore(_SettingsInterface);
@@ -610,12 +612,19 @@ export class UserSettings {
 		}
 	};
 
-	changePin = async () => {
+	changePin = async (initiate = false) => {
 		const _SettingsInterface = get(SettingsInterface);
-		let userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
 
+		if (initiate) {
+			_SettingsInterface.modal.open = true;
+			_SettingsInterface.modal.name = 'changePin';
+			_SettingsInterface.modal.title = 'Change PIN';
+			_updateStore(_SettingsInterface);
+			return;
+		}
+
+		let userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
 		_SettingsInterface.data.pinObj.authentication = userAuth;
-		// newPinObj.authentication = userAuth;
 
 		const response = await fetch.POSTJSON('resetPin', _SettingsInterface.data.pinObj);
 		if (response.ok) {
@@ -629,9 +638,12 @@ export class UserSettings {
 			} else {
 				_SettingsInterface.data.authentication = undefined;
 				_SettingsInterface.states.authenticate = false;
-				_SettingsInterface.states.saveSuccess = true;
 				_SettingsInterface.modal = clone(SettingsMethods.modal);
 				_SettingsInterface.data.pinObj = clone(SettingsMethods.data.pinObj);
+				modal.modalOpen = true;
+				modal.modalType = 'success';
+				modal.modalTitle = 'PIN Changed Successful';
+				modal.create();
 			}
 			_updateStore(_SettingsInterface);
 			// return res;

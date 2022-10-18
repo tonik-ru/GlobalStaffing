@@ -395,7 +395,7 @@
 
 	/* HIGHLIGHT ON INPUT FOCUS OPTION */
 	const highlightOnFocus = () => {
-		if ((selectAll && value != '') || valueUnmasked || valueUnmasked === 0 || valueUnmasked === '0') {
+		if ((selectAll && value !== '') || valueUnmasked || valueUnmasked === 0 || valueUnmasked === '0') {
 			ref.select();
 		}
 	};
