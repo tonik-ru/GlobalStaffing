@@ -2,10 +2,11 @@
 	import { Button, DataGrid, CheckboxBasic } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
 	import _ from '../../services/utilities/languages';
-	import { Transactions, TransactionsInterface, eApproveStatus } from './services';
+	import { Transactions, TransactionsInterface } from './services';
 	import Dropdown from '../elements/Dropdown.svelte';
 	import VirtualList from '../elements/VirtualList.svelte';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
+	import { eApproveStatus } from '../../services/misc/types';
 
 	const core = new Transactions();
 </script>

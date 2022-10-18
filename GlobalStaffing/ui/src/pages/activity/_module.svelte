@@ -2,7 +2,7 @@
 	import { Tabs, Dropdown, ModalHandler, Input } from '../../services/elements';
 	import { onMount } from 'svelte';
 	import { getAccounts } from '../../components/Dashboard/services';
-	import { Transactions, TransactionsInterface, eApproveStatus } from '../../components/Transactions/services';
+	import { Transactions, TransactionsInterface } from '../../components/Transactions/services';
 	import { device } from '../../services/utilities/general';
 	import { accountsIncludingSub, accountInformation } from '../../services/utilities/stores';
 	import _ from '../../services/utilities/languages';

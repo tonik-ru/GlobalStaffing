@@ -10,6 +10,7 @@ import { Transactions as DashboardTransactions } from '../Dashboard/services';
 
 import { Reports, ReportsInterface } from '../Reports/services';
 import { URLParams } from '../../services/utilities/urls';
+import { accountType } from '../../services/misc/types';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -77,68 +78,6 @@ const TransactionsMethods = {
 	},
 };
 export const TransactionsInterface = writable(clone(TransactionsMethods));
-
-export const eTransactionStatus = {
-	AdminConfirmation: -1,
-	Unknown: 0,
-	Pending: 1,
-	Complete: 2,
-	Cancelled: 3,
-	Processing: 4,
-	ProcessingInt: 5,
-	Step6: 6,
-	Step7: 7,
-	SentToDestination: 8,
-	bbBurn: 9,
-};
-
-export const transactionStatuses = {
-	'-1': 'Waiting Admin Confirmation',
-	'0': 'Unknown',
-	'1': 'Pending',
-	'2': 'Complete',
-	'3': 'Cancelled',
-	'4': 'Processing',
-	'5': 'Processing Int',
-	'6': 'Preparing Reserve',
-	'7': 'Processing',
-	'8': 'Almost Complete',
-	'9': 'Cleanup',
-};
-
-export const exchangeTaskState = {
-	New: 0,
-	NewV2: 1,
-	NewDirect: 2,
-	PreparingIntermediate: 5,
-	PreparingDone: 7,
-	ReadyForWalletTransfer: 10,
-	PrepareReserve: 12,
-	TransferingBB: 13,
-	TransferingReserve: 14,
-	BurnBB: 15,
-	MoneySentFromWallet: 20,
-	MoneySentFromWalletNetConfirmed: 25,
-	MoneyArrivedToExchange: 30,
-	ExchangeDone: 40,
-	ReadyForWithdrawal: 45,
-	WitdrawnFromExchange: 50,
-	AwaitingConsolidation: 55,
-	AwaitingMoneyAtBankWithdrawalExchange: 57,
-	MoneyArrivedToBankWithdrawalExchange: 60,
-	ExchangeDoneOnBankWithdrawalExchange: 65,
-	WithdrawalToBankCreated: 70,
-	Complete: 90,
-	FinalSendingFromImmediate: 95,
-	Cancelled: 100,
-};
-
-export const eApproveStatus = {
-	None: -1,
-	Pending: 0,
-	Approved: 1,
-	Synced: 2,
-};
 
 /* Public Enum eAccountType
 None = 0
@@ -502,7 +441,7 @@ export class Transactions {
 
 		_TransactionsInterface.data.debit.gridByAccountType = type;
 		/* primary, wallet or interest wallet */
-		if (!_TransactionsInterface.ui.accountType || _TransactionsInterface.ui.accountType == 1 || _TransactionsInterface.ui.accountType == 2 || _TransactionsInterface.ui.accountType == 3) {
+		if (!_TransactionsInterface.ui.accountType || _TransactionsInterface.ui.accountType == accountType.IncomeWallet || _TransactionsInterface.ui.accountType == accountType.StorageWallet || _TransactionsInterface.ui.accountType == accountType.InterestWalet) {
 			_TransactionsInterface.data.debit.gridHeaders = [
 				{ text: _.GetLabel('Date') },
 				{ text: _.GetLabel('Type') },
@@ -517,10 +456,10 @@ export class Transactions {
 				_TransactionsInterface.data.debit.headerRules.showNote ? { text: _.GetLabel('Note') } : null,
 				{ text: '', class: 'action' },
 			];
-		} else if (_TransactionsInterface.ui.accountType == 4) {
+		} else if (_TransactionsInterface.ui.accountType == accountType.Bank) {
 			// bank
 			_TransactionsInterface.data.debit.gridHeaders = [{ text: _.GetLabel('Date') }, { text: _.GetLabel('Type') }, { text: 'Name' }, { text: 'Description' }];
-		} else if (_TransactionsInterface.ui.accountType == 6) {
+		} else if (_TransactionsInterface.ui.accountType == accountType.DebitCard) {
 			// DebitCard
 			_TransactionsInterface.data.debit.gridHeaders = [{ text: _.GetLabel('Date') }, { text: _.GetLabel('Type') }, { text: 'Name' }, { text: 'Description' }, { text: 'Amount' }];
 		}

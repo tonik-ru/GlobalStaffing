@@ -83,6 +83,25 @@ export const exchangeTypes = {
 		WARNING: 4,
 		PENDING: 5,
 		PROCESSING: 6,
+	},
+	transactionStatuses = {
+		'-1': 'Waiting Admin Confirmation',
+		'0': 'Unknown',
+		'1': 'Pending',
+		'2': 'Complete',
+		'3': 'Cancelled',
+		'4': 'Processing',
+		'5': 'Processing Int',
+		'6': 'Preparing Reserve',
+		'7': 'Processing',
+		'8': 'Almost Complete',
+		'9': 'Cleanup',
+	},
+	eApproveStatus = {
+		None: -1,
+		Pending: 0,
+		Approved: 1,
+		Synced: 2,
 	};
 
 export const findById = (id, array) => {
