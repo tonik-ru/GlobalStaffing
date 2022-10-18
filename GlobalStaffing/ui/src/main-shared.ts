@@ -123,7 +123,7 @@ export const handleInit = async () => {
 	let repeat = (ms, func) => new Promise((r) => ((refreshTmr = setInterval(func, ms)), wait(ms).then(r)));
 
 	const startSessionUpdate = () => {
-		repeat(30000, () => {
+		repeat(30 * 1000, () => {
 			autoLogoff = 'expired';
 			if (settings && !settings.isLoggedIn) {
 				clearInterval(refreshTmr);

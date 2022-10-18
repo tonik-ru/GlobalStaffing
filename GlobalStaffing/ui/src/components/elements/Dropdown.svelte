@@ -94,6 +94,7 @@
 		itemValue3Key = 'value3',
 		itemValue4Key = 'value4',
 		prevItems = [],
+		prevSelectedValue = undefined,
 		sharedItems = undefined,
 		parentItemsConstructor: string = '';
 	/* items data constructor if server object has different keys that don't match Dropdown element */
@@ -209,20 +210,22 @@
 	const processForceDefault = () => {
 		if (forceDefault.length == 1) {
 			if (!Object.values(items).find((r) => r[itemValueKey] == forceDefault[0][itemValueKey])) {
-				items.push(forceDefault[0]);
+				items.unshift(forceDefault[0]);
 				if (selectedValue == undefined && placeholder == '') selectedValue = forceDefault[0][itemValueKey];
 			} else if (items.length > 0 && items[0][itemValueKey] != 0 && (forceDefault[0][itemValueKey] === 0 || forceDefault[0][itemValueKey] === '0')) {
 				//prevents value 0 problem if one of items carries value 0 and is not in first place (assuming that's a bug for now)
-				items.push(forceDefault[0]);
+				items.unshift(forceDefault[0]);
 				if (selectedValue == undefined && placeholder == '') selectedValue = forceDefault[0][itemValueKey];
 			}
 		} else if (forceDefault.length > 1) {
+			let forcedItems = [];
 			for (let f of forceDefault) {
 				if (!Object.values(items).find((r) => r[itemValueKey] == f[itemValueKey])) {
-					items.push(f);
+					forcedItems.push(f);
 					if (selectedValue == undefined && placeholder == '') selectedValue = f[itemValueKey];
 				}
 			}
+			items.unshift(forcedItems);
 		}
 	};
 
@@ -232,6 +235,12 @@
 	};
 
 	$: {
+		if (!items.length && selectedValue === '') {
+			selectedValue = undefined;
+		} else if (items.length && selectedValue === '' && !selectedItem) {
+			selectedValue = undefined;
+		}
+
 		if (
 			(items && items.length == 0 && accounts && accounts.length > 0) ||
 			(items && items.length > 0 && accounts && accounts.length > 0 && (items.length != accounts.length || !arraysEqual(accounts, items)))
@@ -269,6 +278,10 @@
 		if (currentValue != undefined && selectedValue == undefined && !selectedItem) {
 			console.log('dd-270');
 			selectedValue = currentValue;
+		}
+		if (selectedValue !== undefined && prevSelectedValue !== undefined && selectedValue === prevSelectedValue && selectedItem) {
+			process = false;
+			console.log('dd-280');
 		}
 
 		/* RESET Dropdown if prevItems exists and not match new items - means dropdown data was changed */
@@ -487,6 +500,7 @@
 					// CONFIRM A SELECTION
 					if (selectedValue && selectedItem) {
 						console.log('dd_select');
+						prevSelectedValue = selectedValue;
 						// ONLY DISPATCH SELECT IF ITEM SELECTED ACTUALLY EXISTS, OTHER IT WILL GO INTO INFINITE LOOP!
 						dispatch('select');
 					}
