@@ -11,8 +11,6 @@
 	let kyc = undefined;
 	onMount(async () => {
 		kyc = UserDetailsStore.data?.kyc;
-		console.log(UserDetailsStore);
-		console.log(user);
 		isMounted = true;
 	});
 </script>

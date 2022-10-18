@@ -244,12 +244,20 @@ const runFetch = async (actionName, config, silent: boolean = false) => {
 		startSessionExpireCountdown();
 	}
 
-	if (!silent) {
-		// fullPageLoader();
-		// topPageLoader({ open: true, lock: !silent });
-		loader(true, !silent);
-	} else {
-		topPageLoader();
+	let hideAnyLoader =
+		actionName.toLowerCase().endsWith('sessionsettings') ||
+		actionName.toLowerCase().endsWith('gettransactions') ||
+		actionName.toLowerCase().endsWith('refreshtoken') ||
+		actionName.toLowerCase().endsWith('gettoken')
+			? true
+			: false;
+
+	if (!hideAnyLoader) {
+		if (!silent) {
+			loader(true, !silent);
+		} else {
+			topPageLoader({ open: true });
+		}
 	}
 
 	let run = await fetch(actionName, config);
@@ -301,12 +309,12 @@ const runFetch = async (actionName, config, silent: boolean = false) => {
 		// });
 	}
 
-	if (!silent) {
-		// fullPageLoader(false);
-		// topPageLoader({ open: false });
-		loader(false);
-	} else {
-		topPageLoader({ open: false });
+	if (!hideAnyLoader) {
+		if (!silent) {
+			loader(false);
+		} else {
+			topPageLoader({ open: false });
+		}
 	}
 	return run;
 };
@@ -370,15 +378,16 @@ const redirectToLogin = async () => {
 
 let loadersCount = 0;
 const loader = (open, lock?) => {
-	if (open ? loadersCount <= 0 : loadersCount > 0) {
-		topPageLoader({ open: open, lock: lock });
-	}
-	if (open) {
-		loadersCount += 1;
-	} else {
-		loadersCount -= 1;
-	}
-	console.log(loadersCount);
+	fullPageLoader(open);
+	// if (open ? loadersCount <= 0 : loadersCount > 0) {
+	// 	topPageLoader({ open: open, lock: lock });
+	// }
+	// if (open) {
+	// 	loadersCount += 1;
+	// } else {
+	// 	loadersCount -= 1;
+	// }
+	// console.log(loadersCount);
 };
 
 function compareObjects(newArray, initialArray) {

@@ -80,9 +80,10 @@
 		let p = Math.round(items.length / m);
 		heightEstimate = observerH * p;
 
-		if (scrollY >= (scrollHeight - observerH - heightEstimate) * 0.8) {
+		if (scrollY >= Math.abs((scrollHeight - observerH - heightEstimate) * 0.8)) {
 			itemsPerPage += itemsPerPage;
 		}
+		console.log(itemsPerPage);
 	};
 </script>
 

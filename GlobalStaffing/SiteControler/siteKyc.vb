@@ -336,9 +336,9 @@ Public Class siteKyc
         KYC.GenerateVerificationCode(False)
         SessionBasket.KYC(KYCid) = KYC
 
-        If HttpContext.Current.Request.IsLocal Then
-            IO.File.WriteAllText("c:\log\devtest.txt", "")
-        End If
+        'If HttpContext.Current.Request.IsLocal Then
+        '    IO.File.WriteAllText("c:\log\devtest.txt", "")
+        'End If
 
         If Flag = "emailphone" OrElse Flag = "email" OrElse Flag = "emailphonequestions" OrElse Flag = "2faemailphone" OrElse Flag = "2faemailphonequestions" Then
             Dim Theme As Theme = SessionBasket.CurrentTheme("")
@@ -346,11 +346,11 @@ Public Class siteKyc
             If SessionBasket.CurrentVisitor.User IsNot Nothing Then
                 securityCode = SessionBasket.CurrentVisitor.User.emailSecurityCode
             End If
-            If HttpContext.Current.Request.IsLocal Then
-                IO.File.AppendAllText("c:\log\devtest.txt", "Email code: " & KYC.EmailVerificationCode & vbCrLf)
-            Else
-                Theme.SendEmail(KYC.EmailAddress, "Verification Code", "<p>Your verification Code Is " & KYC.EmailVerificationCode & "</p><p>Above code Is valid For 5 minutes</p><p>If you didn't request this code please contact us</p>", securityCode)
-            End If
+            'If HttpContext.Current.Request.IsLocal Then
+            '    IO.File.AppendAllText("c:\log\devtest.txt", "Email code: " & KYC.EmailVerificationCode & vbCrLf)
+            'Else
+            'End If
+            Theme.SendEmail(KYC.EmailAddress, "Verification Code", "<p>Your verification Code Is " & KYC.EmailVerificationCode & "</p><p>Above code Is valid For 5 minutes</p><p>If you didn't request this code please contact us</p>", securityCode)
 
             sent = True
         End If
@@ -362,11 +362,11 @@ Public Class siteKyc
             Catch ex As Exception
                 Throw New Exception("invalid phone country")
             End Try
-            If HttpContext.Current.Request.IsLocal Then
-                IO.File.AppendAllText("c:\log\devtest.txt", "SMS code: " & KYC.MobileVerificationCode & vbCrLf)
-            Else
-                Theme.SendSMS("+" & countryR("countryPhoneCode") & KYC.Mobile, "Your verification Code is " & KYC.MobileVerificationCode & "." & vbCrLf & "Code is valid for 5 minutes")
-            End If
+            'If HttpContext.Current.Request.IsLocal Then
+            '    IO.File.AppendAllText("c:\log\devtest.txt", "SMS code: " & KYC.MobileVerificationCode & vbCrLf)
+            'Else
+            'End If
+            Theme.SendSMS("+" & countryR("countryPhoneCode") & KYC.Mobile, "Your verification Code is " & KYC.MobileVerificationCode & "." & vbCrLf & "Code is valid for 5 minutes")
             sent = True
         End If
 
