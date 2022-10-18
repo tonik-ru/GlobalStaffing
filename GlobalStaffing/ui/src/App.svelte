@@ -63,7 +63,9 @@
 		// 		Sentry.setTag('cname', $accountInformation.customerName);
 		// 	}
 		// }
-		runInViewObserver();
+
+		// ovserver on hold for now.
+		// runInViewObserver();
 
 		appStarted = true;
 

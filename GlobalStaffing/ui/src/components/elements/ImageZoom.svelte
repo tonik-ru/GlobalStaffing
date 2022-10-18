@@ -29,6 +29,7 @@
 		refOrigin,
 		refPopup,
 		refImage,
+		refMobPopup,
 		mobilePopup = false,
 		hovering = false,
 		zoomObj;
@@ -63,7 +64,8 @@
 	});
 
 	const initZoom = () => {
-		let content = refPopup.querySelector('#image-content');
+		let content = refPopup && refPopup.querySelector('#image-content');
+		if ($device.mobile) content = refMobPopup.querySelector('#image-content-mob');
 
 		zoomObj = Zoom.create(content, {
 			type: 'html',
@@ -158,9 +160,11 @@
 		{/if}
 	</div>
 
-	<ModalHandler bind:open={mobilePopup} type="modal" message footClass="p-1">
-		<div class="bg-white b-1 ss b-r d-flex ai-c ac-c">
-			<img {src} {alt} class="b-r" />
+	<ModalHandler bind:open={mobilePopup} type="modal" message hidePrimaryButton widget footClass="p-1">
+		<div class="bg-white b-1 ss b-r d-flex ai-c ac-c" bind:this={refMobPopup}>
+			<div id="image-content-mob" class="d-flex position-relative ai-c">
+				<img {src} {alt} on:load={initZoom} class="b-r" />
+			</div>
 		</div>
 	</ModalHandler>
 {/if}
