@@ -13,7 +13,7 @@
 	import { circOut } from 'svelte/easing';
 	import { ModalCreate } from '../modals/modalHandler';
 	import { goto, url, params } from '@roxi/routify';
-
+	import SpinLoader from '../loaders/SpinLoader.svelte';
 	export let state: any = {};
 
 	const core = new Login();
@@ -357,9 +357,12 @@
 															className="text-muted p-a l0 l-l c_pin pin-unset active d-flex jc-c ai-c"
 															iconSize="xs"
 															onClick={() => (!pinprocess ? customerPin(false, i, company['id']) : void 0)} />
-
-														<span class="tag db t-6 fs80 text-muted w100">{company['tag'] ? company['tag'] : ''}</span>
-														<span class="name db t-6 w100 text-muted">{company['name']}</span>
+														{#if !pinprocess}
+															<span class="tag db t-6 fs80 text-muted w100">{company['tag'] ? company['tag'] : ''}</span>
+															<span class="name db t-6 w100 text-muted">{company['name']}</span>
+														{:else}
+															<SpinLoader delay={false} className="AlignCenter my-2" />
+														{/if}
 													</div>
 												</div>
 											</li>
@@ -382,8 +385,12 @@
 															className="text-muted p-a l0 l-l c_pin"
 															iconSize="sm"
 															onClick={() => (!pinprocess ? customerPin(true, i, company['id']) : void 0)} />
-														<span class="tag db t-6 fs80 text-muted w100">{company['tag']}</span>
-														<span class="name db t-6 w100 text-muted">{company['name']}</span>
+														{#if !pinprocess}
+															<span class="tag db t-6 fs80 text-muted w100">{company['tag']}</span>
+															<span class="name db t-6 w100 text-muted">{company['name']}</span>
+														{:else}
+															<SpinLoader delay={false} className="AlignCenter my-2" />
+														{/if}
 													</div>
 												</div>
 											</li>

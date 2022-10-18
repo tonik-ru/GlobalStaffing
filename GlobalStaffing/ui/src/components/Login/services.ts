@@ -797,15 +797,15 @@ export class Login {
 		if (pin) {
 			cList['pinned'].push(cList['notpinned'][item]);
 			cList['notpinned'].splice(item, 1);
-			cList['pinned'].sort(function (a, b) {
-				if (a.name < b.name) {
-					return -1;
-				}
-				if (a.name > b.name) {
-					return 1;
-				}
-				return 0;
-			});
+			// cList['pinned'].sort(function (a, b) {
+			// 	if (a.name < b.name) {
+			// 		return -1;
+			// 	}
+			// 	if (a.name > b.name) {
+			// 		return 1;
+			// 	}
+			// 	return 0;
+			// });
 		} else {
 			cList['notpinned'].push(cList['pinned'][item]);
 			cList['pinned'].splice(item, 1);
