@@ -15,7 +15,7 @@ Public MustInherit Class HandlerBase
 
     Public Shared ExitRequested As Boolean
 
-    Protected Shared runLock As New Threading.SemaphoreSlim(1, 1)
+    Friend Shared runLock As New Threading.SemaphoreSlim(1, 1)
 
     Private Shared HandlerLockLock As New Threading.SemaphoreSlim(1, 1)
     Private Shared HandlerLock As New Dictionary(Of Integer, Threading.SemaphoreSlim)

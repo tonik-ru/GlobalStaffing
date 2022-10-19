@@ -37,6 +37,13 @@ Public MustInherit Class CommonHandlerBase
             If (startTime.HasValue AndAlso Now.TimeOfDay >= startTime.Value AndAlso (Not LastDateRun.TryGetValue(type, lastDate) OrElse lastDate < Today)) _
                 OrElse (Not startTime.HasValue AndAlso (Not LastRun.TryGetValue(type, last) OrElse (last + period) <= timestamp OrElse (last > 0 AndAlso timestamp < 0))) Then
 
+                Await HandlerBase.runLock.WaitAsync().ConfigureAwait(False)
+                Try
+                    IO.File.AppendAllText("c:\log\gs_taskstart.txt", Now & " - start - " & type & vbCrLf)
+                Finally
+                    HandlerBase.runLock.Release()
+                End Try
+
                 Dim instance As CommonHandlerBase = Activator.CreateInstance(T)
                 Await TaskListSync.WaitAsync()
                 Try
@@ -49,6 +56,14 @@ Public MustInherit Class CommonHandlerBase
                 instance.CoinList = Await GetCoinList.ConfigureAwait(False)
 
                 Await instance.RunAsync().ConfigureAwait(False)
+
+                Await HandlerBase.runLock.WaitAsync().ConfigureAwait(False)
+                Try
+                    Dim elapsed = New TimeSpan(Stopwatch.GetTimestamp() - timestamp)
+                    IO.File.AppendAllText("c:\log\gs_taskstart.txt", Now & " - stop  - " & type & If(elapsed.TotalSeconds > 1, " " & elapsed.TotalSeconds, "") & vbCrLf)
+                Finally
+                    HandlerBase.runLock.Release()
+                End Try
 
                 LastRun(type) = Stopwatch.GetTimestamp()
                 If startTime.HasValue Then LastDateRun(type) = Now
