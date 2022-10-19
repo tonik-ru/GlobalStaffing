@@ -313,17 +313,15 @@
 		recSearchTmr = setTimeout(function () {
 			isSearching = true;
 
-			if (searchItems.length && searchString) {
+			if (searchItems.length) {
 				// ADD LOGIC FOR ITEMS SEARCH... work in progress
 
+				let result = []; // will initiate new search result for each search;
 				if (!originalSearchItems.length) {
 					originalSearchItems = searchItems;
 				}
-
-				let result = []; // will initiate new search result for each search;
-
 				// checking value type, so its type of object
-				if (typeof searchItems[0] === 'object' && searchItems[0] !== null) {
+				if (typeof searchItems[0] === 'object' && searchItems[0] !== null && searchString) {
 					searchItems.forEach((item) => {
 						for (var key in item) {
 							if (item.hasOwnProperty(key)) {
