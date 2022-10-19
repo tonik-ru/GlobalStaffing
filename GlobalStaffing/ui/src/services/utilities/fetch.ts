@@ -1,3 +1,4 @@
+import { writable, get, type Writable } from 'svelte/store';
 import fullPageLoader from '../../components/loaders/FullpageLoader';
 import topPageLoader from '../../components/loaders/topPageLoader';
 import Storage from './storage';
@@ -5,11 +6,20 @@ import { LOCATION_API } from './urls';
 import { userLogoff } from '../../components/Login/services';
 import { isProduction } from './general';
 import { ModalCreate } from '../../components/modals/modalHandler';
-import { latestFetchStatus } from './stores';
+import { latestFetchStatus, storeUpdate } from './stores';
 import { MW, goto } from './urls';
 
 const storage = new Storage();
 const modal = new ModalCreate();
+
+interface FetchCacheObject {
+	cacheName: string;
+	cachePayload: string;
+	cacheResponse: string;
+	expireSeconds: number;
+	cacheExpireUTC: number;
+}
+export const fetchCache: Writable<Array<FetchCacheObject>> = writable([]);
 
 function handleURL(actionName = '') {
 	actionName = actionName.startsWith('/api/Site/') ? actionName : '/api/Site/' + (actionName.startsWith('/') ? actionName.split('/')[1] : actionName);
@@ -74,7 +84,7 @@ class Fetch extends abortFetch {
 		}
 	}
 
-	static _config(config: RequestInit = {}, options: fetchOptions = { cache: false, cacheMaxAgeSeconds: 0 }) {
+	static _config(config: RequestInit = {}) {
 		let sid = '';
 		let lin = '0'; // user logged in
 		if (window['sid']) {
@@ -91,15 +101,15 @@ class Fetch extends abortFetch {
 			headers['sid'] = sid;
 			headers['lin'] = lin;
 		}
-		if (options && options.cache) {
-			headers['Cache-Control'] = `max-age=${options.cacheMaxAgeSeconds}`;
-			headers['Pragma'] = `max-age=${options.cacheMaxAgeSeconds}`;
-		}
+		// if (options && options.cache) {
+		// 	headers['Cache-Control'] = `public, max-age=${options.cacheMaxAgeSeconds}`;
+		// 	headers['Pragma'] = `public, max-age=${options.cacheMaxAgeSeconds}`;
+		// }
 
 		let _config: RequestInit = {
 			// setting default values here
 			method: 'POST', // *GET, POST, PUT, DELETE, etc.
-			cache: options && options.cache ? 'default' : 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+			cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
 			credentials: 'same-origin', // include, *same-origin, omit
 			headers: headers,
 			redirect: 'follow', // manual, *follow, error
@@ -149,14 +159,14 @@ class Fetch extends abortFetch {
 		await this.handleSessionID();
 		actionName = handleURL(actionName);
 		data = JSON.stringify(data);
-		return runFetch(actionName, Fetch._config({ body: data }, options));
+		return runFetch(actionName, Fetch._config({ body: data }), false, options);
 	}
 	public async POSTJSONSILENT(actionName = '', data = null, options?: fetchOptions) {
 		await this.handleSessionID();
 		data = JSON.stringify(data);
 		actionName = handleURL(actionName);
 
-		return runFetch(actionName, Fetch._config({ body: data, signal: this.signal }, options), true);
+		return runFetch(actionName, Fetch._config({ body: data, signal: this.signal }), true, options);
 	}
 	public async POSTJSONIGNORESID(actionName = '', data = null) {
 		// POSTJSONIGNORESID - IGNORE SESSION ID HANDLER
@@ -233,7 +243,7 @@ export const startSessionExpireCountdown = () => {
 	//19 minutes // 1140000
 };
 
-const runFetch = async (actionName, config, silent: boolean = false) => {
+const runFetch = async (actionName, config, silent: boolean = false, options?: fetchOptions) => {
 	latestFetchStatus.update((n) => -1); // while pending
 	if (
 		!isProduction ||
@@ -263,53 +273,99 @@ const runFetch = async (actionName, config, silent: boolean = false) => {
 		}
 	}
 
-	let run = await fetch(actionName, config);
-
-	const contentType = run.headers.get('content-type');
-	if (contentType && contentType.indexOf('application/json') !== -1) {
-		if (!run.ok) {
-			if (!run.headers.get('Content-Type') || !run.headers.get('Content-Type').startsWith('application/json')) {
-				console.log('Server did not return application/json object');
-				if (!silent) {
-					// fullPageLoader(false);
-					// topPageLoader({ open: false });
-					loader(false);
-				} else {
-					topPageLoader({ open: false });
-				}
-				return;
+	let serveCache = false;
+	let cachedResponse = undefined;
+	if (options && options.cache) {
+		let _fetchCache = get(fetchCache);
+		let _fetchCacheFind: FetchCacheObject = undefined;
+		let index = -1;
+		if (config && config.body) {
+			index = _fetchCache.findIndex((i) => i.cacheName === actionName && i.cachePayload === config.body);
+			_fetchCacheFind = _fetchCache[index];
+		}
+		if (_fetchCacheFind) {
+			let timeNow: number | string = new Date().toUTCString();
+			timeNow = new Date(timeNow).getTime();
+			if (timeNow <= _fetchCacheFind.cacheExpireUTC) {
+				serveCache = true;
+				cachedResponse = _fetchCacheFind.cacheResponse;
+			} else {
+				serveCache = false;
+				_fetchCache = _fetchCache.splice(index, 1);
+				await storeUpdate(fetchCache, _fetchCache);
 			}
+		}
+	}
 
-			let error = await run.clone().json(); // clone response so initial function receives unfulfilled promise
-			console.log('Fetch error', error);
-			if (error && error.Message && error.Message.toLowerCase() == 'token expired') {
-				let rt = await refreshToken();
-				if (rt) {
-					storage.set('sid', rt);
-					storage.setCookie('sid', rt, 1);
-					storage.set('sidDt', new Date(new Date().getTime() + 60000 * 15).toUTCString()); // time + 15 minutes
-					window['sid'] = rt;
-					// update config with new sid
-					if (config && config.headers) {
-						config.headers.sid = rt;
+	let run;
+	if (!serveCache) {
+		run = await fetch(actionName, config);
+		const contentType = run.headers.get('content-type');
+		if (contentType && contentType.indexOf('application/json') !== -1) {
+			if (!run.ok) {
+				if (!run.headers.get('Content-Type') || !run.headers.get('Content-Type').startsWith('application/json')) {
+					console.log('Server did not return application/json object');
+					if (!silent) {
+						// fullPageLoader(false);
+						// topPageLoader({ open: false });
+						loader(false);
 					} else {
-						config = { headers: { sid: rt } };
+						topPageLoader({ open: false });
 					}
-					// rerun initial fetch with new sid
-					run = await runFetch(actionName, config, silent);
+					return;
 				}
-			} else if (error) {
-				sessionErrorsHandler(error);
+
+				let error = await run.clone().json(); // clone response so initial function receives unfulfilled promise
+				console.log('Fetch error', error);
+				if (error && error.Message && error.Message.toLowerCase() == 'token expired') {
+					let rt = await refreshToken();
+					if (rt) {
+						storage.set('sid', rt);
+						storage.setCookie('sid', rt, 1);
+						storage.set('sidDt', new Date(new Date().getTime() + 60000 * 15).toUTCString()); // time + 15 minutes
+						window['sid'] = rt;
+						// update config with new sid
+						if (config && config.headers) {
+							config.headers.sid = rt;
+						} else {
+							config = { headers: { sid: rt } };
+						}
+						// rerun initial fetch with new sid
+						run = await runFetch(actionName, config, silent);
+					}
+				} else if (error) {
+					sessionErrorsHandler(error);
+				}
+				latestFetchStatus.update((n) => 300);
+			} else {
+				if (options && options.cache) {
+					let resClone = await run.clone().json();
+					let _fetchCache = get(fetchCache);
+					let timeNow: string | number = new Date().toUTCString();
+					timeNow = new Date(timeNow).getTime();
+					let newCache: FetchCacheObject = {
+						cacheName: actionName,
+						cachePayload: config.body,
+						cacheResponse: JSON.stringify(resClone),
+						expireSeconds: options.cacheMaxAgeSeconds,
+						cacheExpireUTC: timeNow + options.cacheMaxAgeSeconds * 1000,
+					};
+					_fetchCache.push(newCache);
+				}
+
+				latestFetchStatus.update((n) => 200);
 			}
-			latestFetchStatus.update((n) => 300);
-		} else {
-			latestFetchStatus.update((n) => 200);
 		}
 	} else {
-		// return response.text().then(text => {
-		// // The response wasn't a JSON object
-		// // Process your text as a String
-		// });
+		async function promise() {
+			return new Promise(function (resolve, reject) {
+				resolve(JSON.parse(cachedResponse));
+			});
+		}
+		run = {
+			ok: true,
+			json: async () => await promise(),
+		};
 	}
 
 	if (!hideAnyLoader) {

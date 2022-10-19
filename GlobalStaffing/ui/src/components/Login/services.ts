@@ -1,5 +1,5 @@
 import { writable, get } from 'svelte/store';
-import fetch from '../../services/utilities/fetch';
+import fetch, { fetchCache } from '../../services/utilities/fetch';
 import Storage from '../../services/utilities/storage';
 import { UpdateStore, themeID, menus, storeUpdate, userAccounts } from '../../services/utilities/stores';
 import { collectFingerprint } from './../../services/utilities/fingerprint';
@@ -32,9 +32,7 @@ export const clearSession = async (auto: boolean | string = false) => {
 
 	storeUpdate(menus, []);
 	storeUpdate(userAccounts, undefined);
-	// updateStore.store = menus;
-	// updateStore.value = [];
-	// updateStore.update();
+	storeUpdate(fetchCache, []);
 
 	storage.remove('sessionSettings');
 	storage.remove('getAccounts');
