@@ -509,7 +509,7 @@
 					<div
 						class="OBContent df w100 {contentClass}"
 						class:flex-jc={widget}
-						class:my-4={fullSize && !hideSubTitle && (title || $$slots.subtitle)}
+						class:mt-4={fullSize && !hideSubTitle && (title || $$slots.subtitle)}
 						class:pt0={(title || icon) && !fullSize}
 						class:bg-white={look == 'crystal'}
 						bind:offsetHeight={obContentHeight}>
