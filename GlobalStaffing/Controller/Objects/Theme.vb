@@ -35,6 +35,9 @@ Public Class Theme
     Public Property ethRefundReplenishAddress As String
     Public Property ethRefundReplenishKeyID As String
     Public Property ethRefundReplenishKey As String
+    Public Property cloudFlareEmail As String
+    Public Property cloudFlareAPI As String
+    Public Property cloudFlareAccountID As String
 
     Public Property Terms As String
     Public Property Privacy As String
@@ -57,6 +60,10 @@ Public Class Theme
 
         ProfitShareCustomerID = Val(R("ProfitShareCustomerID").ToString)
         ProfitShareFriendAmount = Val(R("ProfitShareFriendAmount").ToString)
+
+        cloudFlareEmail = R("cloudFlareEmail").ToString
+        cloudFlareAPI = R("cloudFlareAPI").ToString
+        cloudFlareAccountID = R("cloudFlareAccountID").ToString
 
         masterWyreApiKey = R("masterWyreApiKey").ToString
         masterWyreApiSecret = R("masterWyreApiSecret").ToString

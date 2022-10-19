@@ -88,6 +88,14 @@ begin
 end
 GO
 
+if not exists(select top 1 1 from sys.columns where name = 'cloudFlareEmail' AND object_id = object_id ('theme'))
+begin
+	alter table theme add cloudFlareEmail nvarchar(50) null
+	alter table theme add cloudFlareAPI nvarchar(100) null
+	alter table theme add cloudFlareAccountID nvarchar(50) null
+end
+GO
+
 if not exists(select top 1 1 from sys.columns where name = 'exchangeStateDate' AND object_id = object_id ('transactions'))
 	alter table transactions add exchangeStateDate datetime null
 GO
@@ -5031,7 +5039,7 @@ end
 else
 begin
 	update users set
-		username = @username,
+		--username = @username,
 		fname = isnull(@fname,fname),
 		lname = isnull(@lname,lname),
 		emailAddress = isnull(@emailAddress,emailAddress),

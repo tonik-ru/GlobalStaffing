@@ -2605,7 +2605,7 @@ Public Class SessionBasket
 
         Return DateTime.MinValue
     End Function
-    Public Shared Sub SetIPBlock(IpAddress As String, Minutes As Integer)
+    Public Shared Function SetIPBlock(IpAddress As String, Minutes As Integer, Optional note As String = "") As String
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
         Dim key As String = "block" & IpAddress
 
@@ -2619,10 +2619,11 @@ Public Class SessionBasket
         Web.HttpContext.Current.Items(key) = Now.AddMinutes(Minutes)
 
         If Minutes = 1000 Then
+            Dim Theme = CurrentTheme("")
             'block IP on Cloudflare
-            Dim email As String = ConfigurationManager.AppSettings.Item("cloudFlareEmail") '"r0cket.null@gmail.com"
-            Dim api As String = ConfigurationManager.AppSettings.Item("cloudFlareAPI") '"23043d3a42e51f17d315ff2faf75f98e6f8d6"
-            Dim accountID As String = ConfigurationManager.AppSettings.Item("cloudFlareAccount") '"f40c7a53992248ea07ffe4bcb6d10a98"
+            Dim email As String = Theme.cloudFlareEmail  'ConfigurationManager.AppSettings.Item("cloudFlareEmail") '"r0cket.null@gmail.com"
+            Dim api As String = Theme.cloudFlareAPI  'ConfigurationManager.AppSettings.Item("cloudFlareAPI") '"23043d3a42e51f17d315ff2faf75f98e6f8d6"
+            Dim accountID As String = Theme.cloudFlareAccountID 'ConfigurationManager.AppSettings.Item("cloudFlareAccount") '"f40c7a53992248ea07ffe4bcb6d10a98"
 
             Dim ser As Web.Script.Serialization.JavaScriptSerializer = New Web.Script.Serialization.JavaScriptSerializer()
             Dim wc As Net.WebClient
@@ -2658,7 +2659,11 @@ Public Class SessionBasket
 
                 params.Add("mode", "block")
                 params.Add("configuration", target)
-                params.Add("notes", "system login block," & Now)
+                If String.IsNullOrEmpty(note) Then
+                    params.Add("notes", "system login block," & Now)
+                Else
+                    params.Add("notes", note)
+                End If
                 Dim json As String = (New Web.Script.Serialization.JavaScriptSerializer).Serialize(params)
 
                 Dim errMes As String = ""
@@ -2668,7 +2673,14 @@ Public Class SessionBasket
                     wc.Headers.Add("X-Auth-Key", api)
                     wc.Headers.Add("X-Auth-Email", email)
                     wc.Headers.Add(Net.HttpRequestHeader.UserAgent, "BBA")
-                    wc.UploadString("https://api.cloudflare.com/client/v4/accounts/" & accountID & "/firewall/access_rules/rules", "POST", json)
+                    json = wc.UploadString("https://api.cloudflare.com/client/v4/accounts/" & accountID & "/firewall/access_rules/rules", "POST", json)
+                    Dim o = Newtonsoft.Json.JsonConvert.DeserializeObject(json, GetType(Generic.Dictionary(Of String, Object)))
+                    If TypeOf o Is Generic.Dictionary(Of String, Object) Then
+                        If CType(o, Generic.Dictionary(Of String, Object))("success") = "true" Then
+                            Return CType(o, Generic.Dictionary(Of String, Object))("result")("id").value
+                        End If
+                    End If
+                    Return ""
                 Catch ex As WebException
                     Dim sr As New IO.StreamReader(ex.Response.GetResponseStream())
                     errMes = sr.ReadToEnd
@@ -2679,9 +2691,9 @@ Public Class SessionBasket
                     Throw New Exception(errMes)
                 End If
             End If
-
         End If
-    End Sub
+        Return ""
+    End Function
 
     Public Shared Function GetAllBlockedIps() As List(Of DataItem)
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
@@ -4994,7 +5006,7 @@ Public Class SessionBasket
             Catch ex As Soss.Client.ObjectExistsException
                 doPoll = True
             Catch ex As Exception
-                Throw New Exception("Error getting ProfileTypes", ex)
+                Throw New Exception("Error getting HandlerManagement", ex)
             End Try
             If doPoll Then dt = TryCast(Await PollForCachedObjAsync(key), DataTable)
         End If

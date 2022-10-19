@@ -1,6 +1,5 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
-Imports System.Windows.Controls
 Imports System.Xml
 Imports System.Xml.Serialization
 Imports GlobalStaffing.SessionBasket
@@ -1219,9 +1218,9 @@ Public Class restUsers
         params.Add(New SqlParameter("@masterCustomerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
         If req.themeID > 0 Then params.Add(New SqlParameter("@themeID", req.themeID))
         If req.blocked Then params.Add(New SqlParameter("@blocked", 1))
-        If req.email <> "" Then params.Add(New SqlParameter("@searchEmail", req.email))
-        If req.name <> "" Then params.Add(New SqlParameter("@searchName", req.name))
-        If req.phone <> "" Then params.Add(New SqlParameter("@searchPhone", req.phone))
+        If req.email <> "" Then params.Add(New SqlParameter("@searchEmail", req.email.Trim))
+        If req.name <> "" Then params.Add(New SqlParameter("@searchName", req.name.Trim))
+        If req.phone <> "" Then params.Add(New SqlParameter("@searchPhone", req.phone.Trim))
         If req.registerFrom > #1/1/2000# Then params.Add(New SqlParameter("@searchRegisterDtFrom", req.registerFrom))
         If req.registerTo > #1/1/2000# Then params.Add(New SqlParameter("@searchRegisterDtTo", req.registerTo))
         If req.active Then params.Add(New SqlParameter("@searchActive", 1))
@@ -1690,14 +1689,37 @@ Public Class restUsers
         Dim DS As DataSet = DB.ExecuteDS(CN, "spSaveUserUnblock", params.ToArray)
 
         For Each R As DataRow In DS.Tables(0).Rows
+            If R("ipAddress").ToString = "" Then
+                Continue For
+            End If
             Dim key As String = "block" & R("ipAddress").ToString
             cache.Remove(key)
             SessionBasket.IpAddressLoginAttempts(R("ipAddress")) = Nothing
         Next
 
         If req.ipAddress <> "" Then
+            Dim Theme = SessionBasket.CurrentTheme("")
             Dim key As String = "block" & req.ipAddress
             cache.Remove(key)
+
+            Dim result As Object()
+            Dim ser As Web.Script.Serialization.JavaScriptSerializer = New Web.Script.Serialization.JavaScriptSerializer()
+            Dim wc As Net.WebClient
+
+            wc = New Net.WebClient
+            wc.Headers(Net.HttpRequestHeader.ContentType) = "application/json"
+            wc.Headers.Add("X-Auth-Key", Theme.cloudFlareAPI)
+            wc.Headers.Add("X-Auth-Email", Theme.cloudFlareEmail)
+            wc.Headers.Add(Net.HttpRequestHeader.UserAgent, "BBA")
+
+            Dim wresult As String
+            Dim target = If(req.ipAddress.Contains(".") AndAlso req.ipAddress.Contains(":") = False, "ip", "ip6")
+            wresult = wc.DownloadString($"https://api.cloudflare.com/client/v4/accounts/{Theme.cloudFlareAccountID}/firewall/access_rules/rules?configuration.target={target}&configuration.value={req.ipAddress}")
+            Dim fullResult As Dictionary(Of String, Object) = ser.DeserializeObject(wresult)
+            result = fullResult("result")
+            If result.Count > 0 Then
+                wc.UploadString("https://api.cloudflare.com/client/v4/accounts/" & Theme.cloudFlareAccountID & "/firewall/access_rules/rules/" & result(0)("id"), "DELETE", "")
+            End If
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

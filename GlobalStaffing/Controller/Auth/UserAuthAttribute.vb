@@ -23,15 +23,15 @@ Namespace Controller.Auth
 
             If Web.HttpContext.Current Is Nothing Then
                 context.ErrorResult = New ResponseMessageResult(context.Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request"))
-                ProcessUnathorizedRequest(context.Request, eLevel.Bad, methodName)
+                ProcessUnathorizedRequest(context, eLevel.Bad, methodName)
                 Return
             ElseIf CInt(Web.HttpContext.Current.Items("sessionExpire")) = 1 Then
                 context.ErrorResult = New ResponseMessageResult(context.Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, "Session Expired"))
-                ProcessUnathorizedRequest(context.Request, eLevel.Suspicious, methodName)
+                ProcessUnathorizedRequest(context, eLevel.Suspicious, methodName)
                 Return
             ElseIf SessionBasket.CurrentVisitor.User Is Nothing Then
                 context.ErrorResult = New ResponseMessageResult(context.Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, "Session Expired"))
-                ProcessUnathorizedRequest(context.Request, eLevel.Suspicious, methodName)
+                ProcessUnathorizedRequest(context, eLevel.Suspicious, methodName)
                 Return
             End If
 
@@ -68,11 +68,11 @@ Namespace Controller.Auth
 
             If String.IsNullOrEmpty(sessId) Then
                 sessId = Web.HttpContext.Current.Session.SessionID
-                ProcessUnathorizedRequest(context.Request, eLevel.Suspicious, methodName)
+                ProcessUnathorizedRequest(context, eLevel.Suspicious, methodName)
             Else
                 Try
                     Dim parts As String() = Split(Common.Decrypt(sessId), "~")
-                    ProcessUnathorizedRequest(context.Request, eLevel.Good, methodName)
+                    ProcessUnathorizedRequest(context, eLevel.Good, methodName)
                     If CDate(parts(0)) < Now Then
                         context.ErrorResult = New ResponseMessageResult(context.Request.CreateErrorResponse(Net.HttpStatusCode.Unauthorized, "Token Expired"))
                         Return
@@ -80,7 +80,7 @@ Namespace Controller.Auth
                     sessId = parts(1)
                 Catch ex As Exception
                     context.ErrorResult = New ResponseMessageResult(context.Request.CreateErrorResponse(Net.HttpStatusCode.Unauthorized, "Bad Header"))
-                    ProcessUnathorizedRequest(context.Request, eLevel.Rogue, methodName)
+                    ProcessUnathorizedRequest(context, eLevel.Rogue, methodName)
                     Return
                 End Try
             End If
