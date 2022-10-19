@@ -7,7 +7,7 @@
 	let randomN = Math.floor(Math.random() * 10000);
 	export let id: string = 'dg-' + randomN,
 		search: boolean | Array<number> = false, // [0,1,2] will only allow to search TD indexes from this array // empty [] will hide dropdown
-		searchItems: Array<any> = [],
+		searchItems: Array<any> = [], // must be two way binding in parent, so result values can be rendered
 		className: string = '',
 		componentClass: string = '',
 		thClass: string = '',
@@ -89,6 +89,7 @@
 		floatScroll = true,
 		scrollDivWidth,
 		gridRowsTop,
+		originalSearchItems = [],
 		mobileColumnsClass = '';
 
 	if (sortableColumnsIndex && sortableColumnsIndex.indexOf(',') > -1) {
@@ -312,8 +313,36 @@
 		recSearchTmr = setTimeout(function () {
 			isSearching = true;
 
-			if (searchItems.length) {
-				// ADD LOGIC FOR ITEMS SEARCH
+			if (searchItems.length && searchString) {
+				// ADD LOGIC FOR ITEMS SEARCH... work in progress
+
+				if (!originalSearchItems.length) {
+					originalSearchItems = searchItems;
+				}
+
+				let result = []; // will initiate new search result for each search;
+
+				// checking value type, so its type of object
+				if (typeof searchItems[0] === 'object' && searchItems[0] !== null) {
+					searchItems.forEach((item) => {
+						for (var key in item) {
+							if (item.hasOwnProperty(key)) {
+								// matching in each field for that object
+								if (item[key].toString().toLowerCase().indexOf(searchString.toLowerCase()) !== -1) {
+									result.push(item);
+									break;
+								}
+							}
+						}
+					});
+					searchItems = result;
+				} else {
+					// else its array of raw values
+				}
+				if (searchString == '' || searchString == null) {
+					// resetting old original value to view all data
+					searchItems = originalSearchItems;
+				}
 			} else {
 				var filter, table, tr, td, i, txtValue;
 				filter = searchString.toUpperCase();
@@ -642,6 +671,7 @@
 
 <svelte:window on:resize={resetWindow} on:scroll={windowScroll} on:touchend={() => (touchendX = 0)} />
 
+<!-- svelte-ignore a11y-click-events-have-key-events -->
 <div
 	{id}
 	bind:this={ref}
