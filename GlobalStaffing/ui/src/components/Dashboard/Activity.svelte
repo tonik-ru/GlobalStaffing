@@ -21,7 +21,7 @@
 	let previousTransactions = undefined;
 	onMount(async () => {
 		if (!$accountsIncludingSub.length) {
-			$accountsIncludingSub = await getAccounts(false, false, true);
+			$accountsIncludingSub = await getAccounts({ forceRerender: false, loader: false, returnIncludingSubAccounts: true, cache: true });
 		}
 		if ($accountsIncludingSub && $accountsIncludingSub.length) {
 			if ($accountsIncludingSub.findIndex((i) => i.nftStore) > -1) {
@@ -38,7 +38,7 @@
 				/* REFRESH DASHBOARD ACCOUNTS IF NEW TRANSACTION FOUND */
 				if (transactions.recent.length !== previousTransactions.recent.length || transactions.recent[0]?.ID !== previousTransactions.recent[0]?.ID) {
 					console.log('refreshing getAccounts');
-					await getAccounts(true);
+					await getAccounts({ forceRerender: true, cache: true, forceNewCache: true });
 				}
 			}
 			previousTransactions = transactions;

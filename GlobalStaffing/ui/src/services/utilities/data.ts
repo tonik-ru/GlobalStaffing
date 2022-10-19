@@ -9,6 +9,9 @@ interface opt {
 	scope?: string; // will look for specific object key in the response and store only this isolated object
 	store?: boolean; // will store into storage (default true)
 	loader?: boolean; // will show a full screen loader, if false a top loading line will be shown
+	cache?: boolean;
+	cacheMaxAgeSeconds?: number;
+	forceNewCache?: boolean;
 	// cache?: seconds; // cache in seconds
 	// cachedStore?: any; // store that will return instead endpoint while cache time is valid
 }
@@ -39,10 +42,14 @@ export default class Data {
 	download = async (actionName, arg?, options?: opt) => {
 		let res = undefined;
 		let response;
+		let postConfig = [actionName, arg ? arg : {}];
+		if (options && options.cache) {
+			postConfig.push({ cache: options.cache, cacheMaxAgeSeconds: options.cacheMaxAgeSeconds, forceNewCache: options.forceNewCache });
+		}
 		if (options && options.loader) {
-			response = await fetch.POSTJSON(actionName, arg ? arg : {});
+			response = await fetch.POSTJSON(...postConfig);
 		} else {
-			response = await fetch.POSTJSONSILENT(actionName, arg ? arg : {});
+			response = await fetch.POSTJSONSILENT(...postConfig);
 		}
 		if (typeof response !== undefined && response.ok) {
 			let r = await response.json();

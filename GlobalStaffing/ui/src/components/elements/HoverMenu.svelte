@@ -16,6 +16,7 @@
 	export let itemsConstructor = '';
 	export let beforeOpen: Function = undefined;
 	export let allowReselect = true; // will to select item with same value, same item
+	export let click = false; // can replace hover with click
 
 	let itemTextKey = 'text',
 		itemValueKey = 'value';
@@ -144,7 +145,15 @@
 	};
 </script>
 
-<div id="bbHM" class="bbHM p-r pos_{clientPosition}" bind:this={ref} use:hover on:in={() => showMenuFunc(true)} on:out={() => showMenuFunc(false)}>
+<div
+	id="bbHM"
+	class="bbHM p-r pos_{clientPosition}"
+	bind:this={ref}
+	use:hover={{ enabled: false }}
+	on:in={() => showMenuFunc(true)}
+	on:out={() => showMenuFunc(false)}
+	on:click={click ? () => showMenuFunc(true) : undefined}
+	on:keyup>
 	<div class="bbHM_slot c-p {triggerClass}">
 		<slot name="trigger" />
 	</div>
@@ -159,7 +168,7 @@
 					{#if items.length}
 						<div class="bbHM_items d-flex flex-column py-2" class:pt-0={title}>
 							{#each items as item}
-								<span class="bbHM_item d-flex flex-column ai-s jc-c px-3 py-2 lh-sm c-p" on:click={() => handleItemSelect(item)}>
+								<span class="bbHM_item d-flex flex-column ai-s jc-c px-3 py-2 lh-sm c-p" on:click={() => handleItemSelect(item)} on:keyup>
 									{item[itemTextKey]}
 								</span>
 							{/each}

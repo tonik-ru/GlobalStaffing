@@ -15,7 +15,7 @@
 	let isMounted = false;
 	let activePath;
 	onMount(async () => {
-		await getAccounts();
+		await getAccounts({ cache: true });
 		await core.getProfiles();
 		await core.initData();
 		isMounted = true;

@@ -23,7 +23,7 @@
 	onMount(async () => {
 		await coreSettings.getLookupData();
 		if (!$accountsIncludingSub.length) {
-			$accountsIncludingSub = await getAccounts();
+			$accountsIncludingSub = await getAccounts({ cache: true });
 		}
 		countries = await getCountries();
 

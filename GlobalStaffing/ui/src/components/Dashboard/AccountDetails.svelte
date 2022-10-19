@@ -266,6 +266,7 @@
 								{/if}
 								<div class="g-c ai-c flex-12 nft_contract_btn mps-3 mpt-3 p-r z3">
 									<HoverMenu
+										click
 										beforeOpen={async () => coreAccounts.getNFTContracts(nft)}
 										items={$NFTContracts[nft.id] || []}
 										itemsConstructor="text:name,value:id"

@@ -18,6 +18,7 @@ interface FetchCacheObject {
 	cacheResponse: string;
 	expireSeconds: number;
 	cacheExpireUTC: number;
+	forceNewCache?: boolean;
 }
 export const fetchCache: Writable<Array<FetchCacheObject>> = writable([]);
 
@@ -61,6 +62,7 @@ export class abortFetch {
 interface fetchOptions {
 	cache?: boolean;
 	cacheMaxAgeSeconds?: number;
+	forceNewCache?: boolean;
 }
 
 class Fetch extends abortFetch {
@@ -275,8 +277,8 @@ const runFetch = async (actionName, config, silent: boolean = false, options?: f
 
 	let serveCache = false;
 	let cachedResponse = undefined;
-	if (options && options.cache) {
-		let _fetchCache = get(fetchCache);
+	let _fetchCache = get(fetchCache);
+	if (options && options.cache && !options.forceNewCache) {
 		let _fetchCacheFind: FetchCacheObject = undefined;
 		let index = -1;
 		if (config && config.body) {
@@ -294,6 +296,13 @@ const runFetch = async (actionName, config, silent: boolean = false, options?: f
 				_fetchCache = _fetchCache.splice(index, 1);
 				await storeUpdate(fetchCache, _fetchCache);
 			}
+		}
+	} else {
+		let index = _fetchCache.findIndex((i) => i.cacheName === actionName && i.cachePayload === config.body);
+		let _fetchCacheFind = _fetchCache[index];
+		if (_fetchCacheFind) {
+			_fetchCache = _fetchCache.splice(index, 1);
+			await storeUpdate(fetchCache, _fetchCache);
 		}
 	}
 

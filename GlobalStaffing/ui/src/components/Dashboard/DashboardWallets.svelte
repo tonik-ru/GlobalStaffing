@@ -20,10 +20,10 @@
 
 	onMount(async () => {
 		if (!$accounts.length) {
-			await getAccounts();
+			await getAccounts({ cache: true });
 		}
 		if (!$accountsIncludingSub.length) {
-			await getAccounts(false, false, true);
+			await getAccounts({ forceRerender: false, loader: false, returnIncludingSubAccounts: true, cache: true });
 		}
 		let hasFilter = core.getFilters();
 		let autoHideZeroAccounts = false;
@@ -122,7 +122,7 @@
 				_sortable.option('disabled', true);
 			}
 			if (sortResults) {
-				await getAccounts(true);
+				await getAccounts({ forceRerender: true, cache: true, forceNewCache: true });
 			}
 			sortResults = undefined;
 		}
@@ -192,6 +192,8 @@
 	<Wizard bind:open={openWizard} />
 {/if}
 
+<span on:click={() => getAccounts({ forceRerender: true, cache: true })} on:keyup>GET ACCOUNTS</span>
+
 <Boundary onError={console.error}>
 	{#if isMounted}
 		<!-- WALLETS TOP BAR WITH BALANCE AND FILTERS-->
@@ -244,7 +246,8 @@
 								<span
 									class="gs_cm_item"
 									class:active={$AccountsInterface.ui.filterredAssets.length > 0 && $AccountsInterface.ui.filterredAssets.includes(asset.coinCode)}
-									on:click={() => core.filterAsset(asset.coinCode)}>
+									on:click={() => core.filterAsset(asset.coinCode)}
+									on:keyup>
 									<span
 										><SvgIcon coinCode={asset.coinCode} showCoinCode={false} />
 										<span class="p-a" style="margin-top: 5px; margin-left: 5px;">{asset.displayName}</span></span>
@@ -483,11 +486,11 @@
 											{#each a.subAccounts as sub, i}
 												{#if sub.coins && sub.coins.length}
 													<!-- transition:fly|local={{ duration: 160 + (i > 5 ? 250 : i * 50), y: -25 }} -->
-													<div class="mw_i dt bg-white ss br-100 p-1 ps-2 w100 c-p" on:click={(el) => accountClick(el, sub)}>
+													<div class="mw_i dt bg-white ss br-100 p-1 ps-2 w100 c-p" on:click={(el) => accountClick(el, sub)} on:keyup>
 														<div class="row ai-c nowrap">
 															<div class="col-4">
 																<div class="d-flex flex-row ai-c gap-2">
-																	<span on:click={() => core.details(sub)}>
+																	<span on:click={() => core.details(sub)} on:keyup>
 																		<SvgIcon coinCode={sub.coins[0].coinCode} showCoinCode={false} size={26} />
 																	</span>
 																	<div class="d-flex flex-column ai-s">
@@ -530,7 +533,8 @@
 
 									<span
 										class="mw_exp w100 db text-center fs75 t-6 text-muted-light ns c-p d-flex jc-c ac-c gap-2"
-										on:click={() => (!a.showSubAccounts ? (a.showSubAccounts = true) : (a.showSubAccounts = false))}>
+										on:click={() => (!a.showSubAccounts ? (a.showSubAccounts = true) : (a.showSubAccounts = false))}
+										on:keyup>
 										<span>{!a.showSubAccounts ? 'Expand Wallets' : 'Collapse Wallets'}</span>
 									</span>
 								</div>

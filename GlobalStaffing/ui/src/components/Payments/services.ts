@@ -955,7 +955,7 @@ export class Payments {
 		let _accounts = get(accountsIncludingSub);
 
 		if (!_accounts || !_accounts.length) {
-			_accounts = await getAccounts();
+			_accounts = await getAccounts({ cache: true });
 		}
 		let pAccounts = [];
 
@@ -1034,7 +1034,7 @@ export class Payments {
 		let _accounts = get(accountsIncludingSub);
 
 		if (!_accounts || _accounts.length == 0) {
-			_accounts = await getAccounts();
+			_accounts = await getAccounts({ cache: true });
 		}
 
 		let profile = _PaymentsInterface.profile;
@@ -1993,7 +1993,7 @@ export class Payments {
 		if (_PaymentsInterface.ui.accountsNeedsReloading) {
 			let _Transactions = new Transactions();
 			await _Transactions.dashboardRecentTransactions();
-			let _accounts = await getAccounts(true, true);
+			let _accounts = await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
 		}
 
 		updateStore.store = PaymentsInterface;

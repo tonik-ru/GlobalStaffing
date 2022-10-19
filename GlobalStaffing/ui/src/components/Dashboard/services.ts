@@ -112,16 +112,23 @@ export const updateAccounts = {
 	},
 };
 
-export const getAccounts = async (forceRerender = false, loader = false, returnIncludingSubAccounts = false) => {
+interface getAccountsOptions {
+	forceRerender?: boolean;
+	loader?: boolean;
+	returnIncludingSubAccounts?: boolean;
+	cache?: boolean;
+	forceNewCache?: boolean;
+}
+export const getAccounts = async (options: getAccountsOptions = { forceRerender: false, loader: false, returnIncludingSubAccounts: false, cache: false, forceNewCache: false }) => {
 	// returnIncludingSubAccounts will return sub accounts in parent list! Not ok for cases like dashboard, but ok and used in dropdowns where all accounts are shown
-	if (forceRerender) {
+	if (options.forceRerender) {
 		// reset accounts view to recreate after store updates
 		updateStore.store = accounts;
 		updateStore.value = [];
 		await updateStore.update();
 	}
 
-	let request = await data.download('getAccounts', { dashboard: true }, { loader: loader });
+	let request = await data.download('getAccounts', { dashboard: true }, { loader: options.loader, cache: options.cache ? true : false, cacheMaxAgeSeconds: 3600 });
 	let d = await processAccounts(request);
 	accountsLength = d.length;
 
@@ -148,7 +155,7 @@ export const getAccounts = async (forceRerender = false, loader = false, returnI
 	updateStore.store = accountsIncludingSub;
 	updateStore.value = as;
 	await updateStore.update();
-	return returnIncludingSubAccounts ? as : d;
+	return options.returnIncludingSubAccounts ? as : d;
 };
 
 export const processAccounts = async (accounts) => {
@@ -260,7 +267,6 @@ export class Accounts {
 		let accountsStore: any = clone(_accounts);
 		let ids = AccountsInterfaceAccounts.length ? AccountsInterfaceAccounts : [];
 		await fetch.POSTJSON('saveAccountSortOrder', { IDs: ids });
-		// data.remove('getAccounts');
 
 		let result = accountsStore
 			.map(function (item) {
@@ -274,14 +280,6 @@ export class Accounts {
 			});
 
 		return result;
-
-		// _AccountsInterface.objects.accounts = result;
-		// console.log(result);
-		// updateStore.store = AccountsInterface;
-		// updateStore.object = "objects";
-		// updateStore.key = "accounts"
-		// updateStore.value = _AccountsInterface.objects.accounts;
-		// updateStore.update();
 	};
 
 	details = async (account) => {
@@ -404,7 +402,7 @@ export class Accounts {
 				let delRes = await fetch.POSTJSON('saveAccount', { data: { id: account.id, status: 4 } });
 				if (delRes.ok) {
 					if (!settings) {
-						await getAccounts(true, true);
+						await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
 					} else {
 						let ac = new AccountSettings();
 						await ac.initPage();
@@ -419,7 +417,7 @@ export class Accounts {
 				let delRes = await fetch.POSTJSON('saveAccountBulk', { data: subs });
 				if (delRes.ok) {
 					let res = await delRes.json();
-					await getAccounts(true, true);
+					await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
 				}
 			}
 		} else {
@@ -610,7 +608,7 @@ export class Accounts {
 
 	machineStats = async (nftID: number, type: number = 2) => {
 		//type  None = 0 Hourly = 1 Daily = 2
-		const request = await fetch.POSTJSONSILENT('getNFTStats', { nftID: nftID, type: type });
+		const request = await fetch.POSTJSONSILENT('getNFTStats', { nftID: nftID, type: type }, { cache: true, cacheMaxAgeSeconds: 3600 });
 		if (request.ok) {
 			let machineStats = await request.json();
 			return machineStats;
@@ -722,7 +720,7 @@ export class Accounts {
 			mappingID: _AccountsInterface.modals.modifyNFTPayments.owners[0].mappingID,
 		});
 		if (request.ok) {
-			await getAccounts();
+			await getAccounts({ cache: true, forceNewCache: true });
 			modal.modalType = 'success';
 			modal.modalTitle = 'Payment Destination Changed';
 			modal.modalOpen = true;
@@ -919,7 +917,7 @@ export class Transactions {
 		const request = await fetch.POSTJSONSILENT('SaveTransaction', { ID: id, Cancel: true });
 		if (request.ok) {
 			await this.dashboardRecentTransactions();
-			await getAccounts(true, true);
+			await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
 		}
 	};
 
@@ -1053,7 +1051,7 @@ export class Transactions {
 			const _HelpdeskInterface = get(HelpdeskInterface);
 			if (_HelpdeskInterface.states.ticketSubmit) {
 				const _AccountsInterface = get(AccountsInterface);
-				let _accounts = await getAccounts();
+				let _accounts = await getAccounts({ cache: true });
 
 				let accountIndex = _accounts.findIndex((a) => a.id === _AccountsInterface.objects.detailsData.id);
 

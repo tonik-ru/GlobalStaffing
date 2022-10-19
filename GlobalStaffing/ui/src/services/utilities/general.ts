@@ -174,7 +174,8 @@ interface hcOptions {
 	delay?: number;
 }
 
-export const hover = (node) => {
+export const hover = (node, config = { enabled: true }) => {
+	if (!config.enabled) return;
 	let _DeviceMethods = get(device);
 	if (_DeviceMethods.desktop) {
 		let tmr;

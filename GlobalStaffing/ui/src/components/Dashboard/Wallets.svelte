@@ -18,7 +18,7 @@
 	let isMounted = false;
 	onMount(async () => {
 		if (!$accounts.length) {
-			await getAccounts();
+			await getAccounts({ cache: true });
 		}
 		await loadComponent();
 		isMounted = true;

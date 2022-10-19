@@ -754,7 +754,7 @@ export class Accounts {
 
 		if (result) {
 			if (fromDashboard) {
-				await getAccounts();
+				await getAccounts({ cache: true, forceNewCache: true });
 			} else {
 				await this.initPage(true);
 			}
