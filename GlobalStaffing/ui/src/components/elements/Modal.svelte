@@ -530,6 +530,7 @@
 				<div
 					class="OBFoot df w100 jc-c ai-c b-r-b-l b-r-b-r {fullSize ? 'gap-2' : 'gap-1'} {fullSize && !$device.desktop ? 'mt-auto px-2 px-md-4 py-2 py-md-3' : ''} {footClass}"
 					class:flex-dc={widget || fullSize}
+					class:mt-3={fullSize && $device.desktop && !hideContent}
 					class:bg-blur={fullSize && !$device.desktop}>
 					{#if allowFootSlot}
 						<slot name="footSlot" />
