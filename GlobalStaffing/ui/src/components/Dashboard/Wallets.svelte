@@ -6,8 +6,6 @@
 	import { getAccounts } from './services';
 	import { device } from '../../services/utilities/general';
 
-	export let walletsMounted = false;
-
 	// DYNAMIC LOAD OF COMPONENT
 	let Component;
 	const loadComponent = async () => {
@@ -22,7 +20,6 @@
 		}
 		await loadComponent();
 		isMounted = true;
-		walletsMounted = true;
 	});
 </script>
 

@@ -4,22 +4,38 @@
 	// import Dashboard from '../components/Dashboard/Dashboard.svelte';
 	import Wallets from '../components/Dashboard/Wallets.svelte';
 	import Activity from '../components/Dashboard/Activity.svelte';
-	import WalletLoader from '../components/loaders/WalletLoader.svelte';
 	import { accountInformation } from '../services/utilities/stores';
 	import { goto } from '@roxi/routify';
+	import { getAccounts } from '../components/Dashboard/services';
+	import WalletLoader from '../components/loaders/WalletLoader.svelte';
+	import ActivityLoader from '../components/loaders/ActivityLoader.svelte';
 
 	if (!$accountInformation || $accountInformation.loginStatus != 200) {
 		$goto('/login');
 	}
 
-	$: walletsMounted = false;
+	let isMounted = false;
+	onMount(async () => {
+		await getAccounts({ cache: true });
+		isMounted = true;
+	});
 </script>
 
 <div class="row g-0 gy-sm-3 g-lg-4 g-xl-5 pb-5">
-	<div class="dash_accounts p-r col col-12 col-sm-12 col-md-12 col-lg-7 col-xl-7 col-xxl-7"><Wallets bind:walletsMounted /></div>
+	<div class="dash_accounts p-r col col-12 col-sm-12 col-md-12 col-lg-7 col-xl-7 col-xxl-7">
+		{#if isMounted}
+			<Wallets />
+		{:else}
+			<WalletLoader width="100%" />
+			<WalletLoader width="100%" />
+			<WalletLoader width="100%" />
+		{/if}
+	</div>
 	<div class="dash_activity col col-12 col-sm-12 col-md-12 col-lg-5 col-xl-5 col-xxl-5 body-bg">
-		{#if walletsMounted}
+		{#if isMounted}
 			<Activity />
+		{:else}
+			<ActivityLoader height="160" />
 		{/if}
 	</div>
 </div>

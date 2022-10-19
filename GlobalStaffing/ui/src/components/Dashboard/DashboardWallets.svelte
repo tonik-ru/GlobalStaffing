@@ -192,8 +192,6 @@
 	<Wizard bind:open={openWizard} />
 {/if}
 
-<span on:click={() => getAccounts({ forceRerender: true, cache: true })} on:keyup>GET ACCOUNTS</span>
-
 <Boundary onError={console.error}>
 	{#if isMounted}
 		<!-- WALLETS TOP BAR WITH BALANCE AND FILTERS-->
