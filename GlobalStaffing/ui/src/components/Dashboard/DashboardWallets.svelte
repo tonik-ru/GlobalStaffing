@@ -337,7 +337,7 @@
 								class:isBB={a.isBB}
 								class:minimal={$AccountsInterface.ui.dashSettings && accountSmallList}
 								class:c-p={a.subAccounts && a.subAccounts.length > 0 && !$AccountsInterface.ui.dashSettings}>
-								<div class="account_i d-flex flex-row ai-c w100 gap-2 w100 px-3 jc-between c-p" on:click={(el) => accountClick(el, a)}>
+								<div class="account_i d-flex flex-row ai-c w100 gap-2 w100 px-3 jc-between c-p" on:click={(el) => accountClick(el, a)} on:keyup>
 									<!-- ACCOUNT LEFT SECTION | ASSET ICON AND NAMES -->
 									<div
 										class="d-flex acc_tl flex-row ai-c gap-2 {$AccountsInterface.ui.dashSettings
