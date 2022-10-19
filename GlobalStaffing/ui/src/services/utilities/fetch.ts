@@ -397,34 +397,24 @@ const sessionErrorsHandler = (error) => {
 		}
 	} else {
 		if (error.errors && error.errors.length > 0) {
-			modal.modalType = 'Error';
-			modal.modalOpen = true;
 			modal.modalData = error.errors;
-			modal.create();
 		} else if (!Array.isArray(error) && error.Value) {
-			modal.modalType = 'Error';
-			modal.modalOpen = true;
 			modal.modalText = error.Value;
-			modal.create();
 		} else if (Array.isArray(error)) {
-			if (Array.isArray(error) && error[0] && error[0].ID && error[0].ID == 'abort') {
-				modal.modalType = 'Error';
-				modal.modalOpen = true;
-				modal.modalData = error;
-				modal.create();
-			} else if (error[0] && error[0].ID && error[0].ID == 'critical') {
-				modal.modalType = 'Error';
-				modal.modalOpen = true;
-				modal.modalData = error;
-				modal.create();
-			}
+			modal.modalData = error;
+
+			// if (Array.isArray(error) && error[0] && error[0].ID && error[0].ID == 'abort') {
+			// 	modal.modalData = error;
+			// } else if (error[0] && error[0].ID && error[0].ID == 'critical') {
+			// 	modal.modalData = error;
+			// }
 		} else {
-			modal.modalType = 'Error';
-			modal.modalOpen = true;
 			modal.modalTitle = 'Error Occurred';
 			modal.modalText = JSON.stringify(error);
-			modal.create();
 		}
+		modal.modalType = 'Error';
+		modal.modalOpen = true;
+		modal.create();
 	}
 };
 
