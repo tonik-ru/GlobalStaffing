@@ -70,6 +70,7 @@
 							<div
 								class="g-r c-p"
 								class:bg-danger-light={user['blockLevel'] > 0}
+								on:keyup
 								on:click={() => {
 									selectedUser = user;
 									core.userDetails(user);
@@ -168,8 +169,8 @@
 		<Tabs
 			tabs={[
 				{ name: 'Details', title: 'Details' },
-				{ name: 'Accounts', title: 'Accounts' },
-				{ name: 'Activity', title: 'Activity Log' },
+				{ name: 'Accounts', title: 'Accounts', disabled: !$UserDetails.verified },
+				{ name: 'Activity', title: 'Activity Log', disabled: !$UserDetails.verified },
 			]}
 			bind:activeComponent />
 		{#if activeComponent == 'Details'}
@@ -194,6 +195,18 @@
 				Verify by phone <b>+{$VerifyIdentityUI.user['phoneMobileCountryCode'] + $VerifyIdentityUI.user['phoneNumber']}</b>
 			</label>
 		</div>
+
+		<Button
+			text="Skip"
+			kind="default"
+			size="sm"
+			className="mt-3 btn-w1"
+			onClick={() => {
+				$VerifyIdentityUI.open = false;
+				core.userDetails($VerifyIdentityUI.user, true);
+			}} />
+		<br />
+		<span class="text-muted fs80">* Skipping verification will provide limited user data and actions.</span>
 	</ModalHandler>
 {/if}
 {#if $VerifyIdentityUI.open && $VerifyIdentityUI.method}

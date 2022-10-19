@@ -278,7 +278,7 @@
 											<Button icon="pdf" iconSize={20} size="xs" kind="default" className="round nft_c_btn" text="Contracts" onClick={() => core.getNFTContract(nft)} />
 										</svelte:fragment> -->
 									</HoverMenu>
-									<Context items={[{ text: 'Change Payments Account', onClick: () => coreAccounts.modifyNFTPaymentsAccount(nft, data) }]} size="xs" />
+									<Context items={[{ text: 'Change Hosting Payments Wallet', onClick: () => coreAccounts.modifyNFTPaymentsAccount(nft, data) }]} size="xs" />
 									<!-- {#if data.nftStore}
 						<Button text="Change Payments Account" size="md" className="btn-md-sm" kind="default round btn-w1" onClick={() => coreAccounts.modifyNFTPaymentsAccount()} />
 					{/if} -->
@@ -597,7 +597,7 @@
 {#if $AccountsInterface.modals.modifyNFTPayments.open}
 	<ModalHandler
 		bind:open={$AccountsInterface.modals.modifyNFTPayments.open}
-		title="Payments Account"
+		title="Hosting Payments Wallet"
 		actionText="Confirm"
 		singleAction={false}
 		widget
@@ -605,11 +605,11 @@
 		on:submit={() => coreAccounts.saveNFTPaymentsAccount(data)}>
 		<div class="d-flex flex-column gap-2 flex-wrap">
 			<Dropdown
-				label="Receiving Account"
+				label="Paying Wallet"
 				forceDefault={[{ displayNameShort: 'Automatic', id: 0 }]}
 				required
 				search
-				placeholder="Select receiving account"
+				placeholder="Select paying wallet"
 				items={$accountsIncludingSub.filter((a) => a.isTransferAllowed && !a.nftStore && !a.multiCoin && !a.isCreditAccount)}
 				itemsConstructor="text:displayNameShort,value:id"
 				bind:selectedValue={$AccountsInterface.modals.modifyNFTPayments.selectedID} />

@@ -12,10 +12,12 @@
 	let core = new Backoffice();
 	let isMounted = false;
 	let kyc = undefined;
-
+	let verified = false;
 	onMount(async () => {
 		kyc = UserDetailsStore.data?.kyc;
-		console.log(UserDetailsStore);
+		if (UserDetailsStore.verified) {
+			verified = true;
+		}
 		isMounted = true;
 	});
 </script>
@@ -26,21 +28,14 @@
 			{#if kyc}
 				<div class="w100 mb-4">
 					<h6>Actions Panel</h6>
-					<Button text="Change Email" icon="envelope-o" size="sm" iconSize={20} kind="default" onClick={() => core.changePhoneEmail({ type: 1, user: user })} />
-					<Button text="Change Phone" icon="phone" size="sm" iconSize={20} kind="default" onClick={() => core.changePhoneEmail({ type: 2, user: user })} />
-					<Button text="Reset 2FA" icon="refresh" size="sm" iconSize={20} kind="default" onClick={() => core.reset2FA(user)} />
-					<Button text="Reset Questions" icon="refresh" size="sm" iconSize={20} kind="default" onClick={() => core.resetQuestions(user)} />
+					<Button text="Change Email" disabled={!verified} icon="envelope-o" size="sm" iconSize={20} kind="default" onClick={() => core.changePhoneEmail({ type: 1, user: user })} />
+					<Button text="Change Phone" disabled={!verified} icon="phone" size="sm" iconSize={20} kind="default" onClick={() => core.changePhoneEmail({ type: 2, user: user })} />
+					<Button text="Reset 2FA" disabled={!verified} icon="refresh" size="sm" iconSize={20} kind="default" onClick={() => core.reset2FA(user)} />
+					<Button text="Reset Questions" disabled={!verified} icon="refresh" size="sm" iconSize={20} kind="default" onClick={() => core.resetQuestions(user)} />
 					<Button text="Unblock User" icon="thumbs-o-up" size="sm" iconSize={20} kind="default" onClick={() => core.unblockUser(user)} />
 				</div>
 				<div class="d-flex ai-s gap-5">
 					<div>
-						<!-- { text: 'Change Email' },
-											{ text: 'Change Phone' },
-											{ text: 'Reset 2FA' },
-											{ text: 'Reset Questions' },
-											{ text: 'Reset Password' },
-											user['blockLevel'] > 0 ? { text: 'Unblock User' } : { text: 'Block User' }, -->
-
 						<h6>User Information</h6>
 						<div class="d-flex flex-row ai-s gap-5">
 							<table class="table wa">
@@ -238,7 +233,7 @@
 		on:submit={() => core.unblockUser($UnblockUserInterface.user, $UnblockUserInterface.ipAddress, true)}>
 		<div class="d-flex flex-column gap-2">
 			<Label text="IP Address (optional)" subText="User's IP might also be blocked. We can only unblock their IP if they provide it, otherwise we unblock user account only." />
-			<Input placeholder="IP Address..." bind:value={$UnblockUserInterface.ipAddress} />
+			<Input placeholder="IP Address (optional)" bind:value={$UnblockUserInterface.ipAddress} />
 		</div>
 	</ModalHandler>
 {/if}

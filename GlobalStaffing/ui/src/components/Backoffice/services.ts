@@ -35,6 +35,7 @@ class userDetails {
 	documents: any = [];
 	masterAccounts: undefined;
 	activityLog: undefined;
+	verified: boolean = false;
 }
 
 class VIUI {
@@ -102,7 +103,7 @@ export class Backoffice {
 		}
 	};
 
-	userDetails = async (user) => {
+	userDetails = async (user, skipVerify = false) => {
 		let isVerified = false;
 		let _VerifiedIdentities = get(VerifiedIdentities);
 		let _permissions = get(permissions);
@@ -110,14 +111,14 @@ export class Backoffice {
 			isVerified = true; // KYC-compliance permission can skip identity verification
 		}
 
-		if (isVerified) {
+		if (isVerified || skipVerify) {
 			let response = await fetch.POSTJSON('backofficeGetUserDetails', { userID: user.id, kycID: user.kycID });
 			if (response.ok) {
 				let res = await response.json();
 				let _userDetails = new userDetails();
 				_userDetails.open = true;
 				_userDetails.data = res;
-
+				_userDetails.verified = isVerified;
 				// GATHER ALL USER DOCUMENTS AND IMAGES
 				if (Array.isArray(res.kyc.documents) && res.kyc.documents.length) {
 					let docs = [];
