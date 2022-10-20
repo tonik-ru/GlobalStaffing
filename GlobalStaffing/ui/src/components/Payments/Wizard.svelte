@@ -30,7 +30,9 @@
 			let newParams = $params;
 			delete newParams['s'];
 			delete newParams['d'];
-			$goto($activeRoute.leaf.node.path, newParams, { mode: 'replace' });
+			setTimeout(() => {
+				$goto($activeRoute.leaf.node.path, newParams, { mode: 'replace' });
+			}, 0);
 		}
 		isMounted = true;
 	});
