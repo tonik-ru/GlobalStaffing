@@ -113,7 +113,7 @@
 								{/each}
 								{#if $AccountsInterface.objects.transactions.recent.length}
 									{#if !showMoreTransactions}
-										<Button text="Show More" kind="default round" onClick={() => (showMoreTransactions = true)} />
+										<Button text="Show More" size="md" kind="default round" onClick={() => (showMoreTransactions = true)} />
 									{:else}
 										<Button text="See All Transactions" size="md" kind="default round" onClick={openTransactions} />
 									{/if}

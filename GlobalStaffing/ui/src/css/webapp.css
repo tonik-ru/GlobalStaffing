@@ -704,6 +704,7 @@ body .bg-blur,body .bg-blur-light { background: rgba(250, 250, 250, 0.95) !impor
 
 .nofocus:focus {border-color: transparent !important; box-shadow: none !important; outline: none !important;}
 .form-control {height: var(--control-size);}
+.form-control.md {height: var(--control-size-md);}
 .form-control, .form-control:focus {background-color: var(--input-bg); color:var(--text-color)}
 .form-control:disabled, .form-control[readonly] {
     background-color: var(--bg-disabled);
