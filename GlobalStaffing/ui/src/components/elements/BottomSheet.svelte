@@ -32,6 +32,8 @@
 			fitHeight: true,
 		});
 		await pane.present({ animate: true });
+		pane.calcFitHeight();
+		pane.updateScreenHeights();
 		pane.on('onBackdropTap', () => destroyPane());
 		pane.on('onDidDismiss', () => destroyPane());
 
