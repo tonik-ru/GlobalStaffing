@@ -48,6 +48,9 @@ a, span.link, span.bbLink {text-decoration: none; color: var(--link-color); curs
 span.link {cursor: pointer;}
 a:hover, span.link:hover { color: var(--link-hover-color);}
 a.bbLink:hover, span.bbLink:hover {text-decoration: underline;}
+span:focus, div:focus{
+    border: 1px solid var(--bba-primary);
+}
 
 .bba-primary {color:var(--bba-primary) !important;}
 .text-default { color: var(--text-color) !important; }
@@ -65,7 +68,7 @@ a.bbLink:hover, span.bbLink:hover {text-decoration: underline;}
 .link-warning { color: var(--link-warning) !important;}
 .link-danger { color: var(--link-danger) !important;}
 
-:focus {outline: none;}
+:focus {outline: none;} 
 
 /* */
 .tpl_lock button, .tpl_lock a { touch-action: none; pointer-events: none; }

@@ -438,3 +438,9 @@ export const runInViewObserver = () => {
 	</div>
 	*/
 };
+
+export const runA11yKeyup = (e, fn: Function) => {
+	if (e.key == 'Enter') {
+		return fn();
+	}
+};

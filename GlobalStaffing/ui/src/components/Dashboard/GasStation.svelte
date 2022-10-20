@@ -8,7 +8,7 @@
 	import { ModalHandler, Tip, Button } from '../../services/elements';
 	import Storage from '../../services/utilities/storage';
 	import { getSessionSettings } from '../../main-shared';
-	import { isProduction } from '../../services/utilities/general';
+	import { runA11yKeyup } from '../../services/utilities/general';
 	import { goto } from '@roxi/routify';
 	import SvgIcon from '../elements/SvgIcon.svelte';
 
@@ -83,7 +83,7 @@
 
 	{#if isMounted}
 		<div class="d-flex flex-row mp0 mb-3">
-			<div class="col shadow-ticket msn br-100 d-flex jc-s ai-c bg-white p-1 gap-2 c-p" on:click={() => gotoBilling()} on:keyup>
+			<div class="col shadow-ticket msn br-100 d-flex jc-s ai-c bg-white p-1 gap-2 c-p" role="button" tabindex="0" on:click={() => gotoBilling()} on:keyup={(e) => runA11yKeyup(e, gotoBilling)}>
 				<span class="bg-default br-100 d-flex ai-c jc-c ms-1" style="width:26px; height:26px">
 					<SvgIcon icon="gas" size={14} className="bba-primary" />
 				</span>
@@ -104,13 +104,13 @@
 
 	{#if hasGasPrices && ERC20usdc && BTCusdc}
 		<div class="d-flex flex-row mp0 mb-3">
-			<div class="d-flex flex-fill shadow-ticket msn b-r d-flex flex-column bg-white p-4 me-2 cursor-p h-primary" on:click={() => getGas('ETH')} on:keyup>
+			<div class="d-flex flex-fill shadow-ticket msn b-r d-flex flex-column bg-white p-4 me-2 cursor-p h-primary" role="button" tabindex="0" on:click={() => getGas('ETH')} on:keyup>
 				<span class="text-center mfs110 fs100">
 					<span class="t-6">{ERC20usdc}</span>&nbsp; <span class="muted t-4">{ERC20unit}</span>
 				</span>
 				<span class="text-center muted fs80"> ERC20 Blockchain </span>
 			</div>
-			<div class="d-flex flex-fill shadow-ticket msn b-r d-flex flex-column bg-white p-4 ms-2 cursor-p h-primary" on:click={() => getGas('BTC')} on:keyup>
+			<div class="d-flex flex-fill shadow-ticket msn b-r d-flex flex-column bg-white p-4 ms-2 cursor-p h-primary" role="button" tabindex="0" on:click={() => getGas('BTC')} on:keyup>
 				<span class="text-center mfs110 fs100">
 					<span class="t-6">{BTCusdc}</span>&nbsp; <span class="muted t-4">{BTCunit}</span>
 				</span>
