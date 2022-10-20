@@ -526,7 +526,7 @@
 		border-radius: var(--border-radius);
 		background: var(--bg-white);
 		color: var(--text-color);
-		height: 40px;
+		height: var(--control-size-md);
 	}
 
 	.bbTB_w:not(.nav) .bbTB_b {

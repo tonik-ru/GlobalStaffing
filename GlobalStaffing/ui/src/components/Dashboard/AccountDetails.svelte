@@ -478,7 +478,7 @@
 					<div class="row gx-md-5 gy-5 gx-0">
 						<div class="col col-12 p-r">
 							<div class="d-flex flex-row ai-c jc-between">
-								<h6 class="mb-4">Recent Activity</h6>
+								<h6>Recent Activity</h6>
 								<Dropdown
 									size="xs"
 									className="wfc"
