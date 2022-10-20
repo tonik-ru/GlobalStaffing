@@ -15,7 +15,7 @@
 		componentClass = '',
 		element: string = '',
 		child: string = '', // child elements class name
-		size: string = 'lg', // child elements class name
+		size: string = 'md', // child elements class name
 		onFocus = undefined,
 		onBlur = undefined,
 		autoFocus = false,

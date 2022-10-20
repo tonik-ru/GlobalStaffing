@@ -35,7 +35,7 @@
 
 <style>
 	.pageTB_c {
-		min-height: 45px;
+		min-height: var(--control-size);
 	}
 	.pageTitleBar {
 		box-shadow: var(--shadow-menu);

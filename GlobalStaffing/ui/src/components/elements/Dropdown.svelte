@@ -1074,23 +1074,23 @@
 		z-index: 5;
 		font-size: 14px;
 		line-height: 23px;
-		height: 45px;
+		height: var(--control-size);
 		user-select: none;
 	}
 
 	:global(.bbDropDown.xl > span) {
-		height: 50px;
+		height: var(--control-size-xl);
 	}
 	:global(.bbDropDown.sm > span) {
-		height: 38px;
+		height: var(--control-size-sm);
 		padding-top: 5px;
 		padding-bottom: 5px;
 	}
 	:global(.bbDropDown.xs > span) {
-		height: 35px;
+		height: var(--control-size-xs);
 	}
 	:global(.bbDropDown.tiny > span) {
-		height: 38px;
+		height: var(--control-size-sm);
 		padding: 7px 27px 6px 13px;
 		font-size: 13px;
 		line-height: 23px;

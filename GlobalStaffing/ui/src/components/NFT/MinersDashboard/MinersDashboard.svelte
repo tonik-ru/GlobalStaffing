@@ -222,28 +222,26 @@
 						{#if $permissions.NFTEdit}
 							<Button
 								icon={checkedRows.length && checkedRows[0].lock.LockBy ? 'unlock-alt' : 'lock'}
-								size="md"
 								data-tip={checkedRows.length && checkedRows[0].lock.LockBy ? 'Unlock' : 'Lock'}
 								kind="transparent"
 								className={checkedRows.length && checkedRows[0].lock.LockBy ? 'text-success' : 'text-danger'}
 								onClick={() => core.lockAsset()} />
-							<Button icon="edit-full" size="md" kind="transparent" data-tip="Edit" onClick={() => core.editMinerBulk()} />
-							<Button icon="tag" size="md" kind="transparent" data-tip="Assign/Unassign Tags" onClick={() => core.editMinerTagsBulk()} />
-							<Button icon="payees" size="md" kind="transparent" data-tip="Change Owner" onClick={() => core.changeOwner()} />
+							<Button icon="edit-full" kind="transparent" data-tip="Edit" onClick={() => core.editMinerBulk()} />
+							<Button icon="tag" kind="transparent" data-tip="Assign/Unassign Tags" onClick={() => core.editMinerTagsBulk()} />
+							<Button icon="payees" kind="transparent" data-tip="Change Owner" onClick={() => core.changeOwner()} />
 						{/if}
-						<Button icon="asana" size="md" kind="transparent" data-tip="Assign Asana Task" onClick={() => core.viewAsana()} />
-						<Button icon="equalizer" size="md" kind="transparent" data-tip="Stats" onClick={() => core.showStats()} />
+						<Button icon="asana" kind="transparent" data-tip="Assign Asana Task" onClick={() => core.viewAsana()} />
+						<Button icon="equalizer" kind="transparent" data-tip="Stats" onClick={() => core.showStats()} />
 					</div>
 				{/if}
 
-				<Button text="Filters" kind={filters ? 'primary' : 'default'} icon="filter" iconSize="sm" size="sm" onClick={() => (filters = !filters)} />
+				<Button text="Filters" kind={filters ? 'primary' : 'default'} icon="filter" iconSize="sm" onClick={() => (filters = !filters)} />
 				{#if $permissions.NFTEdit}
 					<Button
 						text="Tags"
 						kind={editTags ? 'primary' : 'default'}
 						icon="tag"
 						iconSize="sm"
-						size="sm"
 						onClick={() => {
 							editTags = !editTags;
 							enableSortable();
@@ -285,14 +283,7 @@
 						</div>
 						<div class="d-flex flex-row gap-1 flex-wrap bg-white b-r p-3 shadow-ticket">
 							{#each $MinersInterface.search.userTags[0].Tags as tag}
-								<Checkbox
-									pill
-									size="sm"
-									name="userTags"
-									bind:group={$MinersInterface.search.apiParameters.tagIDs}
-									value={tag.id}
-									bgColor={tag.color}
-									on:checked={() => core.loadAssets()}>
+								<Checkbox pill name="userTags" bind:group={$MinersInterface.search.apiParameters.tagIDs} value={tag.id} bgColor={tag.color} on:checked={() => core.loadAssets()}>
 									{tag.icon ? tag.icon + ' ' : ''}{tag.tag}
 									{#if tag.dueDate && !tag.dueDate.startsWith('000')}
 										<SvgIcon icon="time" size={14} className="ms-1 me-0" data-tip={FormatString.Date(tag.dueDate)} />

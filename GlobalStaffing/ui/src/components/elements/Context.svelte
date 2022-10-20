@@ -166,7 +166,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		min-width: 40px;
+		min-width: var(--control-size-md);
 	}
 	:global(.bbContext.btn-primary) {
 		background: var(--bg-primary) !important;
@@ -181,8 +181,8 @@
 
 	.bbContext {
 		position: relative;
-		width: 40px;
-		height: 40px;
+		width: var(--control-size-md);
+		height: var(--control-size-md);
 		border-radius: 50%;
 		cursor: pointer;
 		background: var(--menu-button-bg);

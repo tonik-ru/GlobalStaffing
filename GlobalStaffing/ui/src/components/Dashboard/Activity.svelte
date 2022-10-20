@@ -99,7 +99,7 @@
 									<PendingTransaction data={p} {core} />
 								{/each}
 								{#if $AccountsInterface.objects.transactions.recent.length == 0}
-									<Button text="See All Transactions" kind="default round" onClick={openTransactions} />
+									<Button text="See All Transactions" size="md" kind="default round" onClick={openTransactions} />
 								{/if}
 							</div>
 						{/if}
@@ -115,7 +115,7 @@
 									{#if !showMoreTransactions}
 										<Button text="Show More" kind="default round" onClick={() => (showMoreTransactions = true)} />
 									{:else}
-										<Button text="See All Transactions" kind="default round" onClick={openTransactions} />
+										<Button text="See All Transactions" size="md" kind="default round" onClick={openTransactions} />
 									{/if}
 								{/if}
 							</div>
@@ -123,7 +123,7 @@
 					{:else}
 						<span class="t-6 mb-2 dt w100">Recent Transactions</span>
 						<span class="bg-white shadow_s msn br-100 db w100 p5 text-center fs-90 my-2">No Recent Transactions</span>
-						<Button text="See All Transactions" kind="default round" className="w100" onClick={openTransactions} />
+						<Button text="See All Transactions" size="md" kind="default round" className="w100" onClick={openTransactions} />
 					{/if}
 				{:else}
 					<ActivityLoader height="160" />

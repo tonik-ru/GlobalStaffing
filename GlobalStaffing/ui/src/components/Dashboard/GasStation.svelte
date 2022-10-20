@@ -92,7 +92,7 @@
 					<span class="t-4 text-muted-light fs80 lh-sm">Gas Account Balance</span>
 				</span>
 				<span class="d-flex ms-auto">
-					<Button onClick={() => gotoBilling()} text="Manage" kind="default" className="round " />
+					<Button onClick={() => gotoBilling()} text="Manage" kind="default" size="sm" className="round " />
 				</span>
 			</div>
 		</div>

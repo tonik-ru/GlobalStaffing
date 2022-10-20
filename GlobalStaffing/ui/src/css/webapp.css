@@ -28,6 +28,13 @@ body.mounted {transition:background 0.3s ease; }
     --input-bg: #fff;
     --loader-primary: #e6e7e9;
     --loader-secondary: #f5f6f7;
+
+    --control-size: 52px;
+    --control-size-xs: 30px;
+    --control-size-sm: 35px;
+    --control-size-md: 45px;
+    --control-size-lg: 52px;
+    --control-size-xl: 55px;
 }
 
 [data-theme="dark"] {
@@ -696,6 +703,7 @@ body .bg-blur,body .bg-blur-light { background: rgba(250, 250, 250, 0.95) !impor
 .bg-panels {background: var(--panels-bg) !important;}
 
 .nofocus:focus {border-color: transparent !important; box-shadow: none !important; outline: none !important;}
+.form-control {height: var(--control-size);}
 .form-control, .form-control:focus {background-color: var(--input-bg); color:var(--text-color)}
 .form-control:disabled, .form-control[readonly] {
     background-color: var(--bg-disabled);
@@ -757,7 +765,7 @@ select[readonly] { touch-action: none !important; user-select: none !important; 
 /* .transitionAll02 {transition: all 0.2s ease;} */
 
 /* BTN BOOTSTRAP ALTER*/
-.btn { font-size: 14px; line-height: 20px; padding:0.6rem .75rem; font-weight: 600; user-select: none !important; -webkit-user-select: none !important; -webkit-user-select: none !important; -moz-user-select: none !important; -ms-user-select: none !important; white-space: nowrap; min-width: 45px; text-overflow: ellipsis; white-space: nowrap; display: inline-flex; -webkit-box-align: center; align-items: center; -webkit-box-pack: center; justify-content: center; -webkit-justify-content: center; }
+.btn { font-size: 14px; line-height: 20px; height: var(--control-size); padding:0.6rem .90rem; font-weight: 600; user-select: none !important; -webkit-user-select: none !important; -webkit-user-select: none !important; -moz-user-select: none !important; -ms-user-select: none !important; white-space: nowrap; min-width: 45px; text-overflow: ellipsis; white-space: nowrap; display: inline-flex; -webkit-box-align: center; align-items: center; -webkit-box-pack: center; justify-content: center; -webkit-justify-content: center; }
 .btn:not(.btn-danger,.btn-warning,.btn-primary,.btn-secondary,.btn-success):hover {
   color: var(--text-color);
 }
@@ -765,15 +773,16 @@ select[readonly] { touch-action: none !important; user-select: none !important; 
     color: var(--text-color);
 }
 .btn.iconOnly, .btn-circle {min-width: 20px; min-height: 20px;}
-.btn-sm, .btn-group-sm > .btn {padding: 0.4rem 0.5rem;font-size: 0.875rem;border-radius: var(--border-radius);}
-.btn-xs, .btn-group-xs > .btn { padding: 0.25rem 0.4rem; font-size: 0.8rem; line-height: 1.4;border-radius: var(--border-radius); }
-.btn-xxs, .btn-group-xxs > .btn { padding: 3.5px 5px; font-size: 12px; line-height: 15px;border-radius: var(--border-radius); }
-.btn-xxxs, .btn-group-xxxs > .btn { padding: 3px 10px; font-size: 12px; line-height: 15px;border-radius: var(--border-radius); }
+.btn-md, .btn-group-md > .btn {height:var(--control-size-md);}
+.btn-sm, .btn-group-sm > .btn {height:var(--control-size-sm); padding: 0.4rem 0.5rem;font-size: 0.875rem;border-radius: var(--border-radius);}
+.btn-xs, .btn-group-xs > .btn {height:var(--control-size-xs); padding: 0.25rem 0.4rem; font-size: 0.8rem; line-height: 1.4;border-radius: var(--border-radius); }
+.btn-xxs, .btn-group-xxs > .btn {height:var(--control-size-xs); padding: 3.5px 5px; font-size: 12px; line-height: 15px;border-radius: var(--border-radius); }
+.btn-xxxs, .btn-group-xxxs > .btn {height:var(--control-size-xs); padding: 3px 10px; font-size: 12px; line-height: 15px;border-radius: var(--border-radius); }
 
 .btn.round { border-radius: 50px; padding-left: 12px; padding-right: 12px; }
 .btn.round.btn-lg { font-size: 16px; line-height: 16px; padding: 13px 40px; }
 .btn-xxs.round, .btn-xxxs.round { padding-left: 10px; padding-right: 10px; }
-.btn.big { padding: 15px 70px; height: 52px; clear: both; margin: 0 auto; border-radius: 50px; font-size: 16px; line-height: 16px; }
+.btn.big {  height:var(--control-size-xl);padding: 15px 70px; height: var(--control-size-lg); clear: both; margin: 0 auto; border-radius: 50px; font-size: 16px; line-height: 16px; }
 .btn.btn-w4 {padding-left:50px !important; padding-right:50px !important;}
 .btn.btn-w3 {padding-left:40px !important; padding-right:40px !important;}
 .btn.btn-w2 { padding-left: 30px !important; padding-right: 30px !important; }
@@ -810,8 +819,8 @@ html.no-touch .btn-primary.wire:hover { color: white; background: var(--bg-prima
 .btn.white.white { color: white; border: 2px solid white; background: none; }
 html.no-touch .btn.white.wire:hover { background: var(--bg-white); border-color: white; color: black; }
 
-.btn-lg {height: 52px;}
-.btn-xl {height: 55px; font-size:16px;}
+.btn-lg {height: var(--control-size-lg);}
+.btn-xl {height: var(--control-size-xl); font-size:16px;}
 
 .btn-white {background: var(--bg-white); color: var(--text-color);}
 .btn-white:hover,
@@ -906,11 +915,11 @@ html.no-touch .btn.white.wire:hover { background: var(--bg-white); border-color:
 .input-group > div:not(:first-child) > .form-control {border-top-left-radius: 0; border-bottom-left-radius: 0;}
 .input-group > div:not(:last-child) > .form-control {border-top-right-radius: 0; border-bottom-right-radius: 0;}
 
-input.sm, input.form-control.sm {font-size:14px; line-height: 16px; height:35px;}
+input.sm, input.form-control.sm {font-size:14px; line-height: 16px; height:var(--control-size-sm);}
 input.lg, input.xl, input.form-control.lg { padding: 10px 15px 10px 15px; font-size: 14px; font-weight: 400; line-height: 16px; border: 1px solid var(--border-color); color: var(--text-color); }
-input.lg, input.form-control.lg {height: 45px;}
-input.xl {height:50px; font-size: 16px;}
-input.s__2, input.form-control.s__2 { padding: 10px 15px 10px 15px; height: 45px; font-size: 14px; font-weight: 400; width: auto; line-height: 16px; box-shadow: 0 8px 12px -8px rgba(11,41,75,0.12); border: 1px solid #e8e8e8; color: var(--text-color); }
+input.lg, input.form-control.lg {height: var(--control-size-lg);}
+input.xl {height:var(--control-size-xl); font-size: 16px;}
+input.s__2, input.form-control.s__2 { padding: 10px 15px 10px 15px; height: var(--control-size); font-size: 14px; font-weight: 400; width: auto; line-height: 16px; box-shadow: 0 8px 12px -8px rgba(11,41,75,0.12); border: 1px solid #e8e8e8; color: var(--text-color); }
 input.s__2.tiny, input.form-control.s__2.tiny { padding: 6px 10px; height: 38px; font-size: 14px; font-weight: 400; width: auto; line-height: 16px; box-shadow: 0 8px 10px -9px rgba(11,41,75,0.12); border: 1px solid #e8e8e8; color: var(--text-color); }
 input.s__2.w100, input.form-control.s__2.w100 { width: 100%; }
 
@@ -1344,12 +1353,12 @@ html.no-touch .link-icon.animate:hover svg { left:-10px;}
     .mpr { position: relative; }
     .mpf { position: fixed; }
 
-    .form-control, .form-select { height: 45px; padding: 0.5rem 0.75rem; font-size: 0.9rem; }
-    .form-control.small-text, .form-select.small-text { height: 36px; }
+    .form-control, .form-select { height: var(--control-size); padding: 0.5rem 0.75rem; font-size: 0.9rem; }
+    .form-control.small-text, .form-select.small-text { height: var(--control-size-sm); }
 
-    .btn { min-height: 40px; line-height: 1.88; }
+    .btn { min-height: var(--control-size); line-height: 1.88; }
     .btn-xxxs, .btn.btn-xxs, .btn-xs, .mbtn-xxxs, .mbtn-xxs, .mbtn-xxs, .mbtn-xs{ height: auto; min-height:30px; min-width:35px;}
-    .btn-lg {min-height: 50px;}
+    .btn-lg {min-height: var(--control-size-lg);}
 
     .mbtn-sm, .mbtn-group-sm > .btn { padding: 0.25rem 0.5rem; font-size: 0.875rem; line-height: 1.88; border-radius: 0.2rem; }
     .mbtn-xs, .mbtn-group-xs > .btn { padding: 0.15rem 0.4rem; font-size: 0.8rem; line-height: 1.88; }

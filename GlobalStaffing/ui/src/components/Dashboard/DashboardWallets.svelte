@@ -285,6 +285,7 @@
 							kind="white-default"
 							className="p0 br-100 btl0 bbl0 dash_setBtn {$AccountsInterface.ui.dashSettings ? 'active' : ''}"
 							icon="settings"
+							size="md"
 							iconSize="xxs"
 							onClick={enableSortable} />
 					</div>
@@ -294,6 +295,7 @@
 							kind="white-default"
 							className="p0 br-100 dash_setBtn ss {accountSmallList ? 'active' : ''}"
 							icon="minimize"
+							size="md"
 							iconSize="xxs"
 							onClick={() => (accountSmallList = !accountSmallList)} />
 					{/if}
@@ -302,6 +304,7 @@
 						kind={$device.mobile ? 'white' : 'primary'}
 						className="p0 br-100 newAccountWizard_btn mor-1 dash_setBtn ss"
 						icon="add-plus"
+						size="md"
 						iconSize="xxxxs"
 						data-tip="New Wallet/Connector"
 						onClick={handleNewAccount} />
@@ -600,8 +603,8 @@
 	}
 
 	:global(.dash_setBtn) {
-		width: 40px;
-		min-width: 40px !important;
+		width: var(--control-size-md);
+		min-width: var(--control-size-md) !important;
 	}
 
 	.accounts_w {
