@@ -156,6 +156,7 @@
 								class:flex-shrink-0={wide}
 								class:me-4={wide}
 								on:click={() => $goto('/')}
+								on:keyup
 								src="{src}/assets/contenttheme/{$themeID}/logo-icon.svg"
 								alt="logo"
 								style="margin-left:15px;" />

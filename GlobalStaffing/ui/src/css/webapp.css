@@ -50,7 +50,8 @@ a:hover, span.link:hover { color: var(--link-hover-color);}
 a.bbLink:hover, span.bbLink:hover {text-decoration: underline;}
 
 span[role="button"]:focus-visible, div[role="button"]:focus-visible{
-    outline: 1px solid var(--bba-primary);
+    outline: 2px solid var(--bba-primary);
+    outline-offset: 2px;
 }
 
 .bba-primary {color:var(--bba-primary) !important;}
@@ -809,8 +810,8 @@ html.no-touch .btn-primary.wire:hover { color: white; background: var(--bg-prima
 .btn.white.white { color: white; border: 2px solid white; background: none; }
 html.no-touch .btn.white.wire:hover { background: var(--bg-white); border-color: white; color: black; }
 
-.btn-lg {height: 45px;}
-.btn-xl {height: 50px; font-size:16px;}
+.btn-lg {height: 52px;}
+.btn-xl {height: 55px; font-size:16px;}
 
 .btn-white {background: var(--bg-white); color: var(--text-color);}
 .btn-white:hover,

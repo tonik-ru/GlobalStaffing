@@ -58,9 +58,6 @@
 			</div>
 			{#if $device.desktop}
 				<div class="flex-1">
-					<!-- <Boundary silent onError={console.error}>
-						<Header alternative />
-					</Boundary> -->
 					<slot options={{ noScroll: true }} />
 				</div>
 			{/if}
