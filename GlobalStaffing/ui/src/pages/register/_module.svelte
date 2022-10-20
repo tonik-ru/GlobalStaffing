@@ -1,4 +1,4 @@
-<!-- routify:meta reset="global" -->
+<!-- routify:meta reset -->
 <script lang="ts">
 </script>
 

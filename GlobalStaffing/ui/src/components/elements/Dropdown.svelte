@@ -856,22 +856,6 @@
 			open = ref.contains(target) ? !open : false;
 		}
 	}
-
-	// const resetListPosition = () => {
-	// 	dd &&
-	// 		setTimeout(() => {
-	// 			let context = dd,
-	// 				contextPosition = context.getBoundingClientRect();
-	// 			// top to bottom resize
-	// 			if (window.innerHeight > contextPosition.bottom && contextPosition.top < ref.getBoundingClientRect().bottom) {
-	// 				let topPosition = window.innerHeight - contextPosition.bottom;
-	// 				context.style.top = parseInt(context.style.top) + topPosition + 'px';
-	// 			}
-	// 		}, 50);
-	// };
-	// $: if ($viewportSize) {
-	// 	resetListPosition();
-	// }
 </script>
 
 <div class="bbDD d-flex flex-column {className != '' ? ' ' + className : ''}" style={style ? style : undefined}>
@@ -909,6 +893,7 @@
 				on:click={({ target }) => {
 					ddClickOpen(target);
 				}}
+				on:keyup
 				on:mousedown|self={({ target }) => {
 					onMouseDown(target);
 				}}>
@@ -985,7 +970,8 @@
 								class:hover={hoverItem == item}
 								value={item[itemValueKey]}
 								on:click={() => handleItemClick(item[itemValueKey])}
-								on:click={item['click'] || undefined}>
+								on:click={item['click'] || undefined}
+								on:keyup>
 								{#if flags}
 									<div class="fflag fflag-{item[itemValueKey].toUpperCase()} db me-2" />
 								{/if}
@@ -1049,11 +1035,6 @@
 							</span>
 						{/each}
 					</div>
-					<!-- AWAIT CAUSING INFINITE LOOP!!!-->
-					<!-- {#await wait(accounts.length > 100 || items.length > 300 ? 700 : 10)}
-						<SpinLoader delay={false} className="AlignCenter my-2" />
-					{:then a}
-					{/await} -->
 				{/if}
 			</div>
 		{/if}
@@ -1137,6 +1118,11 @@
 	.gs_cm_item.active {
 		color: var(--bba-primary) !important;
 		font-weight: 600 !important;
+	}
+	.gs_cm_item.disabled {
+		opacity: 0.3;
+		pointer-events: none;
+		touch-action: none;
 	}
 
 	/* bordered style // accounts example */

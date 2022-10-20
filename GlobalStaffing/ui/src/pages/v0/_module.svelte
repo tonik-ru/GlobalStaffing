@@ -1,4 +1,4 @@
-<!-- routify:meta reset="global" -->
+<!-- routify:meta reset -->
 <script context="module">
 	import { writable } from 'svelte/store';
 	export const headerH = writable(undefined);

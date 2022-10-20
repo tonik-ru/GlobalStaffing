@@ -149,7 +149,7 @@
 						{#if Object.keys(item).length == 0}
 							<hr />
 						{:else}
-							<span class="gs_cm_item px-3 py-1 {item.class}" value={item.value} on:click={item.onClick || undefined}>
+							<span class="gs_cm_item px-3 py-2 lh-sm {item.class}" value={item.value} on:click={item.onClick || undefined} on:keyup>
 								{#if item.icon} <SvgIcon icon={item.icon} size="xs" /> {/if}
 								{item.text}
 							</span>
@@ -168,17 +168,13 @@
 		justify-content: center;
 		min-width: 40px;
 	}
-	.bbContext.btn-primary {
+	:global(.bbContext.btn-primary) {
 		background: var(--bg-primary) !important;
-	} /* old code has background set and is confilcting with this case // example dashboard filter context button gets btn-primary if filters exists*/
-	.bbContext.btn-primary:hover {
-		background: var(--bg-primary-hover) !important;
-		color: var(--bg-primary-hover-text) !important;
-	} /* old code has background set and is confilcting with this case // example dashboard filter context button gets btn-primary if filters exists*/
-	.bbContext.btn-primary * {
-		color: var(--text-color);
 	}
 
+	:global(.bbContext.btn-primary *) {
+		color: var(--text-color);
+	}
 	:global(.bbContext.kind-white) {
 		background-color: var(--bg-white);
 	}
@@ -215,34 +211,10 @@
 	.bbContext.hasTitle .gs_cmw {
 		padding-top: 0;
 	}
-	.bbContext.active:before {
-		display: none;
-	}
-	.bbContext.active:after {
+	.bbContext.active .gs_cmw {
 		display: block;
 	}
-	.bbContext.active .gs_cmw,
-	.gs_sub_cmw.active {
-		display: block;
-	}
-	.gs_cmw.right {
-		right: auto;
-		left: 100%;
-	}
-	.gs_cmw.top {
-		top: auto;
-		bottom: 100%;
-	}
-	.gs_cm_item,
-	.gsSubMenuItem,
-	.gs_cm_item > a {
-		text-decoration: none !important;
-	}
-	.gs_cm_item > svg,
-	.gs_cm_item > a > svg {
-		max-height: 20px;
-		margin-right: 4px;
-	}
+
 	.gs_cm_item.active {
 		font-weight: 600;
 	}
@@ -251,16 +223,23 @@
 		pointer-events: none;
 		touch-action: none;
 	}
-
 	.gs_cm_item.focus {
 		outline-offset: -2px;
 	}
-	.gs_cm_item > svg {
+	:global(.gs_cm_item > a) {
+		text-decoration: none !important;
+	}
+	:global(.gs_cm_item > svg, .gs_cm_item > a > svg) {
+		max-height: 20px;
+		margin-right: 4px;
+	}
+	:global(.gs_cm_item > svg) {
 		width: 17px;
 		height: 17px;
 		position: relative;
 		top: -1px;
 	}
+
 	.gs_cm_ni {
 		display: block;
 		width: 100%;
@@ -282,12 +261,6 @@
 		border-top-left-radius: 5px;
 		border-top-right-radius: 5px;
 		cursor: text;
-	}
-	.gs_cm_title span.usrGCID {
-		font-style: italic;
-		float: right;
-		color: #a9a9a9;
-		white-space: nowrap;
 	}
 	.gs_cm_subtitle {
 		display: block;
@@ -326,15 +299,12 @@
 	.gs_cm_item.text-danger {
 		color: var(--color-danger) !important;
 	}
-	.gs_cm_item.focus {
-		outline: 2px solid #91b99a;
-		background: #eff5ef;
-	}
 
 	/* desktop only */
 	@media only screen and (min-width: 991px) {
-		.bbContext:before {
-			display: none !important;
+		:global(.bbContext.btn-primary:hover) {
+			background: var(--bg-primary-hover) !important;
+			color: var(--bg-primary-hover-text) !important;
 		}
 		.bbContext.kind-white:hover {
 			background-color: var(--menu-button-bg-hover);
@@ -351,12 +321,10 @@
 			width: 32px !important;
 			min-width: 32px !important;
 		}
-
 		.bbContext:hover {
 			background-color: var(--menu-button-bg-hover);
 		}
 		.gs_cm_item:hover,
-		.gsSubMenuItem:hover,
 		.gs_cm_item.hover {
 			font-weight: 600;
 			letter-spacing: -0.2px;
@@ -365,38 +333,10 @@
 			letter-spacing: 0px;
 		}
 	}
-	.bbContext:after {
-		background: none !important;
-	}
 
 	/* mobile only */
 	@media only screen and (max-width: 767px) {
-		.bbContext.active {
-			z-index: 101;
-		}
-		.bbContext:not(.active):before {
-			display: none !important;
-		}
-
-		/* context menu */
-		.bbContext.active:before {
-			content: '';
-			border: none;
-			position: fixed;
-			top: 0;
-			left: 0;
-			width: 100%;
-			height: 100%;
-			z-index: 100;
-			background: #00000087 !important;
-			display: block;
-			-webkit-animation: bubble 0.6s forwards;
-			animation: bubble 0.6s forwards;
-		}
-		.gs_cmw {
-			z-index: 200;
-		}
-		.gs_cmw,
+		/* .gs_cmw,
 		.bbContext[data-dropdown] .gs_cmw {
 			position: fixed !important;
 			min-height: 35vh !important;
@@ -438,6 +378,6 @@
 		.gs_cm_title_cmnd {
 			position: absolute;
 			right: 15px;
-		}
+		} */
 	}
 </style>
