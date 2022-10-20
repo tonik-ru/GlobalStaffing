@@ -688,7 +688,7 @@ div.pac-container { z-index: 1001; }
 .inlineLoad:before { animation: entering 0.5s ease forwards; -webkit-animation: entering 0.5s ease forwards; opacity: 0; content: ""; display: block; position: absolute; top: calc(50% - 12px); right: -25px; z-index: 10; border-radius: 50%; width: 24px; height: 24px; background: var(--bg-white); animation-delay: 0.6s; -webkit-animation-delay: 0.6s; }
 
 /* TOP PAGE LOAD */
-.topPageLoader {position: fixed; width:100vw; height:4px; z-index: 99999; top:0; left:0; background-color: transparent; transform: translateZ(0);}
+.topPageLoader {position: fixed; width:100vw; height:4px; z-index: 99999; top:0; left:0; background-color: transparent; transform: translateZ(0); box-shadow: 0 0 20px rgb(255 255 255);}
 .topPageLoader::before {
     content: '';
     display: block;

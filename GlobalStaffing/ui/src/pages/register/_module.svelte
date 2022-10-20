@@ -1,8 +1,5 @@
-<!-- routify:options preload="proximity" -->
-<!-- routify:options bundle=true -->
-<!-- routify:meta reset -->
+<!-- routify:meta reset="global" -->
 <script lang="ts">
-
 </script>
 
-<slot options={{noScroll: true}} />
+<slot options={{ noScroll: true }} />

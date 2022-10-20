@@ -497,7 +497,7 @@
     <Content Include="src\pages\wattum\index.svelte" />
     <Content Include="src\pages\wattum\workers.svelte" />
     <Content Include="src\pages\wattum\_module.svelte" />
-    <Content Include="src\pages\_global.svelte" />
+    <Content Include="src\pages\_module-global.svelte" />
     <Content Include="src\pages\_module.svelte" />
     <Content Include="src\ReloadPrompt.svelte" />
     <Content Include="src\services\elements.js" />

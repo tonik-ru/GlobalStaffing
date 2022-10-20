@@ -1,4 +1,4 @@
-<!-- routify:meta reset -->
+<!-- routify:meta reset="global" -->
 <script lang="ts">
 	import { url } from '@roxi/routify';
 	import Login from '../../components/Login/Login.svelte';
