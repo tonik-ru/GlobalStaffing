@@ -48,9 +48,10 @@ a, span.link, span.bbLink {text-decoration: none; color: var(--link-color); curs
 span.link {cursor: pointer;}
 a:hover, span.link:hover { color: var(--link-hover-color);}
 a.bbLink:hover, span.bbLink:hover {text-decoration: underline;}
-/* span:focus, div:focus{
-    border: 1px solid var(--bba-primary);
-} */
+
+span:focus, div:focus{
+    outline: 1px solid var(--bba-primary);
+}
 
 .bba-primary {color:var(--bba-primary) !important;}
 .text-default { color: var(--text-color) !important; }
