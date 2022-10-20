@@ -881,9 +881,9 @@
 	<div
 		{id}
 		data-dropdown
-		tabindex="0"
+		tabindex="-1"
 		bind:this={ref}
-		class="gsContextMenu d-flex flex-row {componentClass != '' ? ' ' + componentClass : ''} {size} {flags ? 'flags' : ''}"
+		class="bbDropDown d-flex flex-row {componentClass != '' ? ' ' + componentClass : ''} {size} {flags ? 'flags' : ''}"
 		class:disabled={disabled != undefined && disabled != false}
 		class:active={open}
 		class:bordered={accounts.length > 0 || search}
@@ -896,6 +896,7 @@
 		on:click|self={({ target }) => {
 			ddClickOpen(target);
 		}}
+		on:keyup
 		on:focus={onFocus}
 		on:mousedown|self={({ target }) => {
 			onMouseDown(target);
@@ -903,7 +904,7 @@
 		{...$$restProps}>
 		{#if selectedItem}
 			<span
-				class="d-flex gap-2 flex-row jc-s ai-c {elementClass}"
+				class="d-flex gap-2 flex-row jc-s ai-c ps-3 pe-5 c-p {elementClass}"
 				style={height ? 'height:' + height + 'px' : undefined}
 				on:click={({ target }) => {
 					ddClickOpen(target);
@@ -940,20 +941,29 @@
 						</span>
 					</div>
 				{/if}
+
+				<span class="p-a l-r z10 pe-3 text-default">
+					<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={16} />
+				</span>
 			</span>
 		{:else}
 			<span
-				class="{elementClass} d-flex flex-row ai-c"
+				class="{elementClass} d-flex flex-row ai-c p-r ps-3 pe-5 c-p"
 				class:t-i={placeholder != ''}
 				class:text-muted={placeholder != ''}
 				style={height ? 'height:' + height + 'px' : undefined}
 				on:click|self={({ target }) => {
 					ddClickOpen(target);
 				}}
+				on:keyup
 				on:mousedown|self={({ target }) => {
 					onMouseDown(target);
 				}}>
 				{items.length > 0 ? (placeholder != '' ? placeholder : '') : placeholder != '' ? placeholder : ''}
+
+				<span class="p-a l-r z10 pe-3 text-default">
+					<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={16} />
+				</span>
 			</span>
 		{/if}
 		{#if open}
@@ -966,10 +976,10 @@
 							<Search element={id} autoFocus={$device.desktop} size="" child="gs_cm_item" className="" />
 						</div>
 					{/if}
-					<div class="gs_cmw_i w100 h100" use:createScrollBar>
+					<div class="gs_cmw_i w100 h100 c-p py-2" class:p0={accounts.length > 0 || search} use:createScrollBar>
 						{#each items as item, i}
 							<span
-								class="gs_cm_item wfc minW100 d-flex {!itemAddonText && itemAddonSubText ? 'flex-column' : 'gap-2 flex-row jc-s ai-c'} "
+								class="gs_cm_item wfc minW100 d-flex px-3 py-2 lh-sm {!itemAddonText && itemAddonSubText ? 'flex-column' : 'gap-2 flex-row jc-s ai-c'} "
 								class:active={selectedValue == item[itemValueKey]}
 								class:dn-i={(hideSelectedFromList && selectedItem == item) || item.hidden || (sharedItemsObj && sharedItemsObj[item[itemValueKey]] != undefined)}
 								class:hover={hoverItem == item}
@@ -1060,47 +1070,87 @@
 </svelte:head>
 
 <style>
-	.gs_cmw.search {
-		padding-top: 0px;
-	}
 	.bbDD {
 		width: 100%;
 	}
-	.gsContextMenu[data-dropdown] .gs_cmw {
-		min-width: 100% !important;
+
+	.bbDropDown {
+		width: 100%;
+		position: relative;
+		height: auto;
 	}
-	:global(.gsContextMenu[data-dropdown] .gs_cmw .scroll-content) {
-		min-width: 250px;
-	}
-	.gsContextMenu[data-dropdown].bordered .gs_cmw {
-		padding: 0;
-	}
-	.gsContextMenu[data-dropdown].bordered .gs_cm_item {
-		border-bottom: 1px solid var(--border-color);
+	.bbDropDown > span {
+		display: block;
+		border: 1px solid var(--border-color);
+		width: 100%;
+		background: var(--input-bg);
+		border-radius: 5px;
+		transition: all 0.2s ease;
+		box-shadow: none;
+		white-space: nowrap;
+		overflow: hidden;
+		position: relative;
+		z-index: 5;
+		font-size: 14px;
+		line-height: 23px;
+		height: 45px;
+		user-select: none;
 	}
 
-	.gsContextMenu[data-dropdown].bordered .gs_cm_item:first-of-type {
-		border-top: 1px solid var(--border-color);
+	:global(.bbDropDown.xl > span) {
+		height: 50px;
 	}
-	.gsContextMenu[data-dropdown].bordered .gs_cm_item:last-of-type {
-		border-bottom: none;
-	}
-	:global(.gsContextMenu.sm[data-dropdown] > span) {
+	:global(.bbDropDown.sm > span) {
 		height: 38px;
 		padding-top: 5px;
 		padding-bottom: 5px;
 	}
-	.search_item {
-		display: block;
-		position: absolute;
-		top: 0;
-		left: 0;
-		z-index: 5;
-		width: 100%;
-		clear: both;
+	:global(.bbDropDown.xs > span) {
+		height: 35px;
 	}
-	:global(.scroll-content .search_item) {
-		top: -50px !important;
+	:global(.bbDropDown.tiny > span) {
+		height: 38px;
+		padding: 7px 27px 6px 13px;
+		font-size: 13px;
+		line-height: 23px;
+	}
+
+	.gs_cmw {
+		background: var(--input-bg);
+		min-width: 100% !important;
+		right: 0;
+		left: 0;
+		top: calc(100% + 2px);
+		position: absolute !important;
+		width: 100%;
+		min-width: 200px;
+		max-height: 300px;
+		box-shadow: 0 9px 26px rgba(7, 17, 51, 0.12);
+		user-select: none;
+		overflow: hidden !important;
+		z-index: 99;
+		border-radius: 5px;
+	}
+	.gs_cmw.search {
+		padding-top: 0px;
+	}
+	.gs_cm_item.active {
+		color: var(--bba-primary) !important;
+		font-weight: 600 !important;
+	}
+
+	/* bordered style // accounts example */
+	.bbDropDown.bordered .gs_cmw {
+		padding: 0;
+	}
+	.bbDropDown.bordered .gs_cm_item {
+		border-bottom: 1px solid var(--border-color);
+	}
+	.bbDropDown.bordered .gs_cm_item:first-of-type {
+		border-top: 1px solid var(--border-color);
+	}
+	.bbDropDown.bordered .gs_cm_item:last-of-type {
+		border-bottom: none;
 	}
 
 	.fflag {
@@ -1108,23 +1158,18 @@
 		height: 16px;
 		min-width: 24px;
 	}
-	.gs_cmw .fflag {
-		width: 24px;
-		height: 16px;
-	}
 
-	:global(.gsContextMenu.xs[data-dropdown] > span) {
-		height: 35px;
-	}
-
+	/* MOBILE ONLY */
 	@media only screen and (max-width: 767px) {
-		.gs_cmw {
-			opacity: 1 !important;
-		}
 	}
 
+	/* DESKTOP ONLY */
 	@media only screen and (min-width: 992px) {
-		.gsContextMenu[data-dropdown].bordered .gs_cm_item:hover {
+		.gs_cm_item:hover {
+			font-weight: 600;
+		}
+
+		.bbDropDown.bordered .gs_cm_item:hover {
 			background: var(--bg-whitesmoke);
 		}
 	}

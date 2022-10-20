@@ -29,5 +29,5 @@ export default function topPageLoader(options: tplOptions = { open: true, lock: 
 				document.body.classList.remove('tpl_lock');
 			}
 		}
-	}, 0);
+	}, 10);
 }

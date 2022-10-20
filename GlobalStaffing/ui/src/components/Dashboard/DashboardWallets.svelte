@@ -149,7 +149,7 @@
 
 	const accountClick = (node, account) => {
 		let target = node ? node.target : '';
-		if (target && (target.classList.contains('gsContextMenu') || target.closest('.gsContextMenu'))) {
+		if (target && (target.classList.contains('bbContext') || target.closest('.bbContext'))) {
 			return;
 		} else if (account.typeAccount == 'apiconnector') {
 			return;
@@ -426,13 +426,7 @@
 												<Context className="ms-auto" items={core.generateAccountContextItems(a)} />
 											{/if}
 											{#if a.nftStore && !$AccountsInterface.ui.dashSettings}
-												<Button
-													kind="default"
-													data-tip="Mining Machines Details"
-													className="nftStatsBtn gsContextMenu"
-													icon="invest"
-													iconSize={45}
-													onClick={() => core.details(a)} />
+												<Button kind="default" data-tip="Mining Machines Details" className="nftStatsBtn" icon="invest" iconSize={45} onClick={() => core.details(a)} />
 											{/if}
 											<!-- {#if a.multiCoin && !$AccountsInterface.ui.dashSettings}
 												<div class="d-flex ai-c jc-c" style="width:40px;">

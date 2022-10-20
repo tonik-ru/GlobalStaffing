@@ -63,7 +63,7 @@
 
 	const accountClick = (node, account, type) => {
 		let target = node ? node.target : '';
-		if (target && (target.classList.contains('gsContextMenu') || target.closest('.gsContextMenu') || target.classList.contains('iconOnly') || target.closest('.bbToggleSwitch'))) {
+		if (target && (target.classList.contains('bbContext') || target.closest('.bbContext') || target.classList.contains('iconOnly') || target.closest('.bbToggleSwitch'))) {
 			return;
 		} else if ($AccountsInterface.objects.wallets[account].typeAccount == 'apiconnector') {
 			return;

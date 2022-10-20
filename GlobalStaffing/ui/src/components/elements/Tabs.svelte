@@ -537,11 +537,6 @@
 		margin-top: 20px;
 	}
 
-	/* ACCORDION style */
-	/*:global(.bbTabComponent .switch_tabs) {
-		display: none;
-	}*/
-
 	.bbTabComponent.side {
 		width: 100%;
 		padding: 0;

@@ -6,7 +6,7 @@
 	import { device } from '../../services/utilities/general';
 	import { accountsIncludingSub, accountInformation } from '../../services/utilities/stores';
 	import _ from '../../services/utilities/languages';
-	import { goto } from '@roxi/routify';
+	import { goto, url } from '@roxi/routify';
 	import PageTitle from '../../components/PageTitle.svelte';
 	import WalletsDropDown from '../../components/Transactions/elements/WalletsDropDown.svelte';
 
@@ -19,12 +19,6 @@
 		await core.getProfiles();
 		await core.initData();
 		isMounted = true;
-
-		// setTimeout(async () => {
-		// 	if (location.search) {
-		// 		await core.search(2);
-		// 	}
-		// }, 300);
 	});
 
 	const handleTabNav = () => {

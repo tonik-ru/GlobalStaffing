@@ -1005,6 +1005,20 @@
 		padding-right: 28px !important;
 	}
 
+	.gs_cm_ac_lbl {
+		display: block;
+		width: 100%;
+		padding: 10px 15px;
+		font-size: 14px;
+		line-height: 14px;
+		text-decoration: none !important;
+		user-select: none !important;
+		-webkit-user-select: none !important;
+		-webkit-user-select: none !important;
+		-moz-user-select: none !important;
+		-ms-user-select: none !important;
+	}
+
 	/* ==========================================================================
    DESKTOP ONLY
    ========================================================================== */

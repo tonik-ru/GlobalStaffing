@@ -591,8 +591,8 @@
 			let parentTR = target.closest('.g-r');
 			let closeTD = target.closest('.g-c');
 			if (closeTD && closeTD.classList.contains('action')) {
-				let gsContextMenu = closeTD.querySelectorAll('.gsContextMenu');
-				if (gsContextMenu) return;
+				let bbContext = closeTD.querySelectorAll('.bbContext');
+				if (bbContext) return;
 			}
 
 			// removing .toggled from untracked element
@@ -892,14 +892,14 @@
 		vertical-align: middle;
 	}
 
-	:global(.grid_regular > div:not(.dgSearch) .gsContextMenu) {
+	:global(.grid_regular > div:not(.dgSearch) .bbContext) {
 		width: 40px;
 		height: 40px;
 		background: none;
 		border-radius: 5px;
 		margin-left: 5px;
 	}
-	:global(.grid_regular > div:not(.dgSearch) .gsContextMenu:hover, .grid_regular > div:not(.dgSearch) .gsContextMenu.active) {
+	:global(.grid_regular > div:not(.dgSearch) .bbContext:hover, .grid_regular > div:not(.dgSearch) .bbContext.active) {
 		background: var(--menu-button-bg);
 	}
 
@@ -1256,8 +1256,8 @@
 		position: relative;
 		z-index: 5;
 	}
-	.grid_regular .g-r-toggled .gsContextMenu,
-	.g-r-toggled td.action .gsContextMenu {
+	.grid_regular .g-r-toggled .bbContext,
+	.g-r-toggled td.action .bbContext {
 		background: var(--menu-button-bg);
 	}
 </style>
