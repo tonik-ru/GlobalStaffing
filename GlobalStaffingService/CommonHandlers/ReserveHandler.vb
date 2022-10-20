@@ -16,7 +16,7 @@ Public Class ReserveHandler
 
     Public Shared ReservePools As List(Of GlobalStaffing.ReservePool)
 
-    Private Const consolidationIntervalSeconds = 900
+    Private Const consolidationIntervalSeconds = 300
 
 
     'Private Shared _EthReplenishment As EthReplenishment
