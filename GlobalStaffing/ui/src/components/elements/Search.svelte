@@ -7,7 +7,7 @@
 -->
 <script lang="ts">
 	import { SvgIcon, Input, Dropdown } from '../../services/elements';
-	import { mobilesearch } from '../../services/utilities/general';
+	import { mobilesearch, runA11yKeyup } from '../../services/utilities/general';
 	import Fetch from '../../services/utilities/fetch';
 	import { createEventDispatcher, onMount } from 'svelte';
 
@@ -174,14 +174,14 @@
 			autocomplete="off" />
 
 		{#if isSearching}
-			<span class="p-a z3 top-50 translate-middle-y " style="right: 10px; cursor: pointer;" on:click={clearSearch}>
+			<span class="p-a z3 top-50 translate-middle-y " style="right: 10px; cursor: pointer;" role="button" tabindex="0" on:click={clearSearch} on:keyup={(e) => runA11yKeyup(e, clearSearch)}>
 				<span class="bg-default p5 br-100 d-flex jc-c ai-c" style="width:24px; height:24px;">
 					<SvgIcon icon="/nopack/animated-fixed-loader" className="svg-16 align-vt" />
 				</span>
 			</span>
 		{:else}
 			{#if searchString != '' && isExpanded}
-				<span class="p-a z3 top-50 translate-middle-y " style="right: 10px; cursor: pointer;" on:click={clearSearch}>
+				<span class="p-a z3 top-50 translate-middle-y " style="right: 10px; cursor: pointer;" role="button" tabindex="0" on:click={clearSearch} on:keyup={(e) => runA11yKeyup(e, clearSearch)}>
 					<span class="bg-default p5 br-100 d-flex jc-c ai-c" style="width:24px; height:24px;">
 						<SvgIcon icon="close" className="svg-10 p0 m0" />
 					</span>
@@ -189,7 +189,13 @@
 			{/if}
 
 			{#if searchString == '' && $mobilesearch.search}
-				<span class="p-a z3 top-50 translate-middle-y " style="top:28%; right: 5px; cursor: pointer;" on:click={closeMobileSearch}>
+				<span
+					class="p-a z3 top-50 translate-middle-y "
+					style="top:28%; right: 5px; cursor: pointer;"
+					role="button"
+					tabindex="0"
+					on:click={closeMobileSearch}
+					on:keyup={(e) => runA11yKeyup(e, closeMobileSearch)}>
 					<span class="bg-default p5 br-100 d-flex jc-c ai-c" style="width:24px; height:24px;">
 						<SvgIcon icon="close" className="svg-13 p0 m0" />
 					</span>

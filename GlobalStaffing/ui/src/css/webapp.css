@@ -49,7 +49,7 @@ span.link {cursor: pointer;}
 a:hover, span.link:hover { color: var(--link-hover-color);}
 a.bbLink:hover, span.bbLink:hover {text-decoration: underline;}
 
-span[role="button"]:focus-visible, button:focus-visible, div[role="button"]:focus-visible{
+span[role="button"]:focus-visible, button:focus-visible, a:focus-visible, div[role="button"]:focus-visible{
     outline: 2px solid var(--bba-primary);
     outline-offset: 2px;
 }

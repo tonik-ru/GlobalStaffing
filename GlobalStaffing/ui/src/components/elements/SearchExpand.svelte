@@ -71,7 +71,10 @@
 		class="bbSearchMini p-r d-flex jc-c ai-c {className} {side == 'right' ? 'float-end' : ''}"
 		class:active={open && !$mobilesearch.search}
 		style="width:{width}px; height:{width}px;"
-		on:click={() => (open = true)}>
+		role="button"
+		tabindex="0"
+		on:click={() => (open = true)}
+		on:keyup={() => (open = true)}>
 		{#if !$mobilesearch.search}
 			<Search
 				on:complete
