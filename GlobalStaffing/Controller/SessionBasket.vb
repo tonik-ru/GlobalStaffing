@@ -2664,6 +2664,7 @@ Public Class SessionBasket
                 Else
                     params.Add("notes", note)
                 End If
+                Dim url = $"https://api.cloudflare.com/client/v4/accounts/{accountID}/firewall/access_rules/rules"
                 Dim json As String = (New Web.Script.Serialization.JavaScriptSerializer).Serialize(params)
 
                 Dim errMes As String = ""
@@ -2673,7 +2674,7 @@ Public Class SessionBasket
                     wc.Headers.Add("X-Auth-Key", api)
                     wc.Headers.Add("X-Auth-Email", email)
                     wc.Headers.Add(Net.HttpRequestHeader.UserAgent, "BBA")
-                    json = wc.UploadString("https://api.cloudflare.com/client/v4/accounts/" & accountID & "/firewall/access_rules/rules", "POST", json)
+                    json = wc.UploadString(url, "POST", json)
                     Dim o = Newtonsoft.Json.JsonConvert.DeserializeObject(json, GetType(Generic.Dictionary(Of String, Object)))
                     If TypeOf o Is Generic.Dictionary(Of String, Object) Then
                         If CType(o, Generic.Dictionary(Of String, Object))("success") = "true" Then
@@ -2687,8 +2688,8 @@ Public Class SessionBasket
                 End Try
 
                 If errMes <> "" Then
-                    IO.File.AppendAllText("c:\log\CFipBlock.txt", Now & " IP: " & IpAddress & vbCrLf & errMes & vbCrLf)
-                    Throw New Exception(errMes)
+                    IO.File.AppendAllText("c:\log\CFipBlock.txt", Now & " IP: " & IpAddress & vbCrLf & errMes & vbCrLf & url & " " & json & vbCrLf & vbCrLf)
+                    'Throw New Exception(errMes)
                 End If
             End If
         End If

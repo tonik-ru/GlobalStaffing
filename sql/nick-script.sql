@@ -207,16 +207,23 @@ BEGIN
 		where app.customerID = @customerID and app.id = replace(@walletAddress,'exchange','')
 				and app.deleteDate is null and a.deleteDate is null
 	else
-		if @coinCode = '' or @typeID in(4,5)  --bank/exchange
+		if @coinCode = '' --bank/exchange
 			select @accountID = a.id, @typeID = typeID, @coinCode = isnull(app.bankName,'USDC') 
 			from vCustomerApp app inner join customerAccount a on a.appGroupID = app.groupID 
 			where app.customerID = @customerID and bankID = @walletAddress 
 					and app.deleteDate is null and a.deleteDate is null
 		else
-			select @accountID = a.id, @typeID = case when isnull(secretKeyID,'') = '' and isnull(bbSecretKeyID,'') = '' then 5 else  typeID end
-			from vCustomerApp app inner join customerAccount a on a.appGroupID = app.groupID 
+			select @accountID = a.id, 
+				 @typeID = case when a.typeID = 2 and isnull(secretKeyID,'') = '' and isnull(bbSecretKeyID,'') = '' then 5 
+							when a.typeID is not null then a.typeID 
+							when app.exchangeID is not null then 5 --if account not available, resolve type
+							when app.plaidID is not null then 4 --if account not available, resolve type
+							when app.investTypeId is not null then 3 --if account not available, resolve type
+							when app.locked is null then 2 --if account not available, resolve type
+							else 1 --if account not available, resolve type
+						  end
+			from vCustomerApp app left join customerAccount a on a.appGroupID = app.groupID 
 			where app.customerID = @customerID and bankID = @walletAddress 
-					and app.deleteDate is null and a.deleteDate is null
 					and (typeID in (4,5) 
 						or isnull(app.bankName,'USDC') = @coinCode
 						or (app.bankName='USD' and @coinCode = 'USDC'))
