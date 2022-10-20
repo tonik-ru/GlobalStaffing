@@ -149,7 +149,7 @@
 						{#if Object.keys(item).length == 0}
 							<hr />
 						{:else}
-							<span class="gs_cm_item {item.class}" value={item.value} on:click={item.onClick || undefined}>
+							<span class="gs_cm_item px-3 py-1 {item.class}" value={item.value} on:click={item.onClick || undefined}>
 								{#if item.icon} <SvgIcon icon={item.icon} size="xs" /> {/if}
 								{item.text}
 							</span>
