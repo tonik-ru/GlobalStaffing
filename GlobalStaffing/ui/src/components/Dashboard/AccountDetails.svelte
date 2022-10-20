@@ -159,13 +159,13 @@
 				<div class="d-flex jc-c flex-column gap-2 px-4 p-md-0 px-md-0">
 					{#if !data.nftStore && !data.multiCoin}
 						{#if data.typeAccount != 'apiconnector'}
-							<Button text="Account Activity" size="md" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={() => accountActivity(data)} />
+							<Button text="Account Activity" size="sm" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={() => accountActivity(data)} />
 						{/if}
 						{#if data.typeAccount != 'debitcard' && data.typeAccount != 'bankconnector' && data.typeAccount != 'apiconnector'}
 							{#if data.isBB}
 								<Button
 									text="Internal Blockchain"
-									size="md"
+									size="sm"
 									className="btn-md-sm"
 									icon="cube"
 									kind="default round btn-w1"
@@ -174,7 +174,7 @@
 							{#if data.blockchainExternalURL}
 								<Button
 									text="{data.isBB ? 'External ' : 'View '}Blockchain"
-									size="md"
+									size="sm"
 									className="btn-md-sm"
 									kind="default round btn-w1"
 									icon="cube"
@@ -182,7 +182,7 @@
 							{/if}
 						{/if}
 						{#if data.typeAccount == 'debitcard'}
-							<Button text="Fund Card" size="md" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={() => $goto('/transfer')} />
+							<Button text="Fund Card" size="sm" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={() => $goto('/transfer')} />
 						{/if}
 					{/if}
 				</div>
@@ -477,22 +477,24 @@
 				<div class="recent">
 					<div class="row gx-md-5 gy-5 gx-0">
 						<div class="col col-12 p-r">
-							<Dropdown
-								size="xs"
-								className="wfc p-a"
-								style="top:0; {$device.mobile ? 'right:15px' : 'right:25px'} ;"
-								items={[
-									{ text: 'Today', value: 1 },
-									{ text: '3 days', value: 3 },
-									{ text: '10 days', value: 10 },
-									{ text: '30 days', value: 30 },
-									{ text: '60 days', value: 60 },
-								]}
-								bind:selectedValue={activityDays}
-								on:select={() => activity(walletAddress, activityDays)} />
+							<div class="d-flex flex-row ai-c jc-between">
+								<h6 class="mb-4">Recent Activity</h6>
+								<Dropdown
+									size="xs"
+									className="wfc"
+									style="top:0; {$device.mobile ? 'right:15px' : 'right:25px'} ;"
+									items={[
+										{ text: 'Today', value: 1 },
+										{ text: '3 days', value: 3 },
+										{ text: '10 days', value: 10 },
+										{ text: '30 days', value: 30 },
+										{ text: '60 days', value: 60 },
+									]}
+									bind:selectedValue={activityDays}
+									on:select={() => activity(walletAddress, activityDays)} />
+							</div>
 
 							{#if activities.recent.length > 0 || activities.pending.length > 0}
-								<h6 class="mb-4">Recent Activities</h6>
 								<div class="d-flex flex-column gap-2">
 									{#if activities.pending.length > 0}
 										<Label text="Pending Transactions" />
@@ -511,7 +513,7 @@
 									{/each}
 
 									{#if activities.recent.length > 10 && !showingMore}
-										<Button text="Show More" size="md" kind="default round btn-w1 mt-2 dAlignCenter" onClick={() => (showingMore = true)} />
+										<Button text="Show More" size="sm" kind="default round btn-w1 mt-2 dAlignCenter" onClick={() => (showingMore = true)} />
 									{:else}
 										<Button
 											text="View All Transactions"
@@ -522,7 +524,6 @@
 									{/if}
 								</div>
 							{:else}
-								<h6 class="mb-4">Recent Activity</h6>
 								<div class="b-r bg-default text-center p-3">
 									<span class="db text-center t-i mb-2">No Recent Activity</span>
 									<Button
