@@ -46,7 +46,7 @@
 	import { Modal } from '../../services/elements';
 	import { SvgIcon } from '../../services/elements';
 	import Device from '../helpers/Device.svelte';
-	import { device } from '../../services/utilities/general';
+	import { device, runA11yKeyup } from '../../services/utilities/general';
 	import { onDestroy, onMount, createEventDispatcher } from 'svelte';
 	import { activeRoute, goto, afterUrlChange, resolveNode } from '@roxi/routify';
 
@@ -276,7 +276,10 @@
 						<!-- <div class="bbTabs"> -->
 						<span
 							class="bbTab c-p p-r fs110 lh-1 {!tab.url && _activeInternal && (_activeInternal == tab.path || _activeInternal == tab.name) ? 'active' : ''} {side ? 'h-primary' : ''}"
+							role="button"
+							tabindex="0"
 							on:click|preventDefault={() => handleActiveTab(tab)}
+							on:keyup={(e) => runA11yKeyup(e, handleActiveTab, tab)}
 							class:disabled={tab.disabled}>
 							{#if side && tab.icon}
 								<SvgIcon icon={tab.icon} className="svg-20 me-1" size={tab.iconSize} />
@@ -302,7 +305,12 @@
 							<span class="bbTab_gn fs90 t-6 db mb-2">{tab.group}</span>
 						{:else if tab.visibility == undefined || tab.visibility == true}
 							<div class="bbTabBox d-flex flex-column w100 maxW100 {!tab.url && _activeInternal && (_activeInternal == tab.path || _activeInternal == tab.name) ? 'active' : ''}">
-								<span class="bbTabMobTitle p-3 bg-white t-6 msn" on:click|preventDefault={() => toggleAccordionActive(tab)}>
+								<span
+									class="bbTabMobTitle p-3 bg-white t-6 msn"
+									role="button"
+									tabindex="0"
+									on:click|preventDefault={() => toggleAccordionActive(tab)}
+									on:keyup={(e) => runA11yKeyup(e, toggleAccordionActive, tab)}>
 									{#if tab.icon}
 										<SvgIcon icon={tab.icon} className="svg-20" size={tab.iconSize} />
 									{/if}
@@ -329,7 +337,12 @@
 							<span class="bbTab_gn fs90 t-6 db mb-2">{tab.group}</span>
 						{:else if tab.visibility == undefined || tab.visibility == true}
 							<div class="bbTabBox d-flex flex-column w100 maxW100 {!tab.url && _activeInternal && (_activeInternal == tab.path || _activeInternal == tab.name) ? 'active' : ''}">
-								<span class="bbTabMobTitle p-3 bg-white t-6 p-r msn" on:click|preventDefault={() => toggleAccordionActive(tab)}>
+								<span
+									class="bbTabMobTitle p-3 bg-white t-6 p-r msn"
+									role="button"
+									tabindex="0"
+									on:click|preventDefault={() => toggleAccordionActive(tab)}
+									on:keyup={(e) => runA11yKeyup(e, toggleAccordionActive, tab)}>
 									{#if tab.icon}
 										<SvgIcon icon={tab.icon} className="svg-20" size={tab.iconSize} />
 									{/if}
@@ -368,7 +381,10 @@
 							class="bbTab p-r fs90 lh-1 px-3 py-3 flex-1 d-flex gap-1 ai-c jc-c {!tab.url && _activeInternal && (_activeInternal == tab.path || _activeInternal == tab.name)
 								? 'active'
 								: ''}"
-							on:click|preventDefault={() => handleActiveTab(tab)}>
+							role="button"
+							tabindex="0"
+							on:click|preventDefault={() => handleActiveTab(tab)}
+							on:keyup={(e) => runA11yKeyup(e, handleActiveTab, tab)}>
 							{#if tab.icon}
 								<SvgIcon icon={tab.icon} className="svg-16" iconAlign={tab.iconAlign ? tab.iconAlign : ''} size={tab.iconSize} />
 							{/if}
