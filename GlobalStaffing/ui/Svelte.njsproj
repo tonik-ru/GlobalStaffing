@@ -26,6 +26,7 @@
     <Content Include=".prettierignore" />
     <Content Include=".prettierrc" />
     <Content Include=".vscode\extensions.json" />
+    <Content Include=".vscode\settings.json" />
     <Content Include="assets\ContentTheme\1\altStyle-1.jpg" />
     <Content Include="assets\ContentTheme\1\altStyle-2.jpg" />
     <Content Include="assets\ContentTheme\1\favicon\android-chrome-192x192.png" />
