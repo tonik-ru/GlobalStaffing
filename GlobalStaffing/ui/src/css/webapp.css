@@ -11,8 +11,8 @@ body > form {height:100%; overflow:visible !important; min-height:100vh;}
 body { background: var(--body-bg); font-size: 14px; color: var(--text-color); }
 body.mounted {transition:background 0.3s ease; }
 [data-theme="dark"] body {background:var(--body-bg); color:var(--text-color);}
-
 .body-bg, .bg-body {background: var(--body-bg) !important;}
+html.noScroll, body.noScroll {overflow: hidden !important;}
 
 :root{
     --bba-primary: #1c60d6;
@@ -795,9 +795,11 @@ select[readonly] { touch-action: none !important; user-select: none !important; 
 .btn-xxxs svg { width: 10px; height: 10px; margin: 1px 0 0 4px;}
 
 .btn-circle svg{ margin: 0; padding: 0;}
-.btn-circle {width:30px; height: 30px; padding:2px;
+.btn-circle {width:var(--control-size-md); height: var(--control-size-md); padding:2px;
 border-radius: 25px;}
-.btn-circle.sm {width:24px; height:24px;}
+.btn-circle.sm {width:var(--control-size-sm); height:var(--control-size-sm);}
+.btn-circle.lg {width:var(--control-size-lg); height:var(--control-size-lg);}
+.btn-circle.md {width:var(--control-size-md); height:var(--control-size-md);}
 
 .btn:focus, .btn.focus { box-shadow: none; }
 
@@ -1357,9 +1359,8 @@ html.no-touch .link-icon.animate:hover svg { left:-10px;}
     .form-control, .form-select { height: var(--control-size); padding: 0.5rem 0.75rem; font-size: 0.9rem; }
     .form-control.small-text, .form-select.small-text { height: var(--control-size-sm); }
 
-    .btn { min-height: var(--control-size); line-height: 1.88; }
-    .btn-xxxs, .btn.btn-xxs, .btn-xs, .mbtn-xxxs, .mbtn-xxs, .mbtn-xxs, .mbtn-xs{ height: auto; min-height:30px; min-width:35px;}
-    .btn-lg {min-height: var(--control-size-lg);}
+    .btn-xxxs, .btn.btn-xxs, .btn-xs, .mbtn-xxxs, .mbtn-xxs, .mbtn-xxs, .mbtn-xs{ height: auto; height:var(--control-size-sm); min-width:35px;}
+    .btn-lg {height: var(--control-size-lg);}
 
     .mbtn-sm, .mbtn-group-sm > .btn { padding: 0.25rem 0.5rem; font-size: 0.875rem; line-height: 1.88; border-radius: 0.2rem; }
     .mbtn-xs, .mbtn-group-xs > .btn { padding: 0.15rem 0.4rem; font-size: 0.8rem; line-height: 1.88; }

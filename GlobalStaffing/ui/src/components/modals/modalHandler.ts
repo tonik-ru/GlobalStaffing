@@ -96,6 +96,8 @@ class BSInterface {
 	itemsConstructor: string = '';
 	onSelect: any = undefined;
 	selectedValue: any = undefined;
+	selectedItem?: any = undefined;
+	onClose?: any = undefined;
 	version?;
 }
 export const BSHandler = writable({ ...new BSInterface() });
@@ -113,6 +115,8 @@ export class BSCreate extends BSInterface {
 			itemsConstructor: this.itemsConstructor,
 			onSelect: this.onSelect,
 			selectedValue: this.selectedValue,
+			selectedItem: this.selectedItem,
+			onClose: this.onClose,
 			version: randomN,
 		};
 		BSHandler.update((value) => (value = this._modalObj));
@@ -126,6 +130,8 @@ export class BSCreate extends BSInterface {
 		this.itemsConstructor = r.itemsConstructor;
 		this.onSelect = r.onSelect;
 		this.selectedValue = r.selectedValue;
+		this.selectedItem = r.selectedItem;
+		this.onClose = r.onClose;
 	};
 }
 export const BSReset = async () => {

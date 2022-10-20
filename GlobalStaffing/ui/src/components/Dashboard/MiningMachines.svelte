@@ -85,7 +85,12 @@
 					</span>
 					<span class="db lh-1 fs80 text-muted">Active Machines: {activeMachines}</span>
 				</span>
-				<Button text={$device.desktop ? 'Details' : ''} kind="default" className="round ms-auto {!$device.desktop ? 'btn-circle' : ''}" icon={!$device.desktop ? 'arrow-right' : ''} />
+				<Button
+					text={$device.desktop ? 'Details' : ''}
+					kind="default"
+					className="round ms-auto {!$device.desktop ? 'btn-circle' : ''}"
+					size="sm"
+					icon={!$device.desktop ? 'arrow-right' : ''} />
 			</div>
 		{:else}
 			No Mining Machines Found

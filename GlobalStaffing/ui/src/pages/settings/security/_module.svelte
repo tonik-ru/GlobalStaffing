@@ -26,9 +26,6 @@
 		sub
 		full={false}
 		tabs={[
-			// { name: 'User', path: './user', title: 'User', icon: 'shield' },
-			// { name: 'Verification', path: './verification', title: 'Verification', icon: 'payees' },
-			// { name: 'History', title: 'History', icon: 'commenting-o' },
 			{
 				name: 'Approval',
 				path: './approval',

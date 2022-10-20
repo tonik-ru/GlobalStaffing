@@ -239,10 +239,9 @@
 								<Button text="Clear All" size="xs" kind="white" className="ms-auto" onClick={() => core.clearFilters()} />
 							</span>
 
-							<Label text="Asset" className="px-3 mt-3" />
 							{#each $AccountsInterface.objects.availableAssets as asset}
 								<span
-									class="gs_cm_item"
+									class="gs_cm_item px-3 py-2 lh-sm d-flex"
 									class:active={$AccountsInterface.ui.filterredAssets.length > 0 && $AccountsInterface.ui.filterredAssets.includes(asset.coinCode)}
 									on:click={() => core.filterAsset(asset.coinCode)}
 									on:keyup>
@@ -265,7 +264,7 @@
 									size="sm"
 									bind:selectedValue={$AccountsInterface.ui.balanceFilter.filterMod} />
 								<Input
-									size="md"
+									size="sm"
 									autoFocus={$device.desktop}
 									className="w100"
 									format="currency"
@@ -275,7 +274,6 @@
 									onInput={handleBalanceFilter} />
 							</div>
 
-							<!-- <span class="gs_cm_item" on:click={()=> {hideEmpty = !hideEmpty; checkFiltering()}} class:active={hideEmpty} >Hide Empty Accounts</span> -->
 							<div class="d-flex w100 ai-c jc-c p-2 bg-default mt-4">
 								<Checkbox text="Remember" className="AlignCenter" size="sm" on:checked={() => core.handleFilters()} bind:checked={$AccountsInterface.ui.rememberFilter} />
 							</div>
@@ -429,7 +427,7 @@
 												<Context className="ms-auto" items={core.generateAccountContextItems(a)} />
 											{/if}
 											{#if a.nftStore && !$AccountsInterface.ui.dashSettings}
-												<Button kind="default" data-tip="Mining Machines Details" className="nftStatsBtn" icon="invest" iconSize={45} onClick={() => core.details(a)} />
+												<Button kind="default" data-tip="Mining Machines Details" className="btn-circle" icon="invest" iconSize={45} onClick={() => core.details(a)} />
 											{/if}
 											<!-- {#if a.multiCoin && !$AccountsInterface.ui.dashSettings}
 												<div class="d-flex ai-c jc-c" style="width:40px;">
@@ -583,7 +581,7 @@
 	}
 	:global(.dashScope .gs_cm_item) {
 		position: relative;
-		padding-left: 42px;
+		padding-left: 42px !important;
 	}
 	:global(.dashScope .gs_cm_item:before) {
 		content: '';

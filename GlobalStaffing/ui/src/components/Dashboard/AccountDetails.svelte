@@ -323,7 +323,7 @@
 													<Button
 														text="Pool"
 														kind="default round {$device.mobile ? 'btn-w1' : ''}"
-														size={$device.mobile ? 'sm' : ''}
+														size="sm"
 														onClick={() => window.open($MachinesData[i].poolURL, '_blank')} />
 												{/if}
 											</div>
@@ -477,8 +477,8 @@
 				<div class="recent">
 					<div class="row gx-md-5 gy-5 gx-0">
 						<div class="col col-12 p-r">
-							<div class="d-flex flex-row ai-c jc-between">
-								<h6>Recent Activity</h6>
+							<div class="d-flex flex-row ai-c jc-between mb-2">
+								<h6 class="mb0 pb0">Recent Activity</h6>
 								<Dropdown
 									size="xs"
 									className="wfc"

@@ -94,7 +94,7 @@ const _updateStore = (value) => {
 export class Settings {
 	getSettingsData = async () => {
 		const _SettingsInterface = get(SettingsInterface);
-		const response = await fetch.POSTJSON('getSettingsData', {});
+		const response = await fetch.POSTJSON('getSettingsData', {}, { cache: true, cacheMaxAgeSeconds: 120 });
 
 		if (response.ok) {
 			let res = await response.json();
@@ -108,7 +108,7 @@ export class Settings {
 	getEventLog = async (userID?, fromDt?, toDt?) => {
 		const _SettingsInterface = get(SettingsInterface);
 
-		const response = await fetch.POSTJSON('getEventLog', { userID, fromDt, toDt });
+		const response = await fetch.POSTJSON('getEventLog', { userID, fromDt, toDt }, { cache: true, cacheMaxAgeSeconds: 60 });
 		if (response.ok) {
 			let res = await response.json();
 			_SettingsInterface.data.activities = res;
@@ -119,7 +119,7 @@ export class Settings {
 
 	getDevices = async () => {
 		const _SettingsInterface = get(SettingsInterface);
-		const response = await fetch.POST('getDevices');
+		const response = await fetch.POST('getDevices', {}, true, { cache: true, cacheMaxAgeSeconds: 300 });
 
 		if (response.ok) {
 			let res = await response.json();
@@ -736,7 +736,7 @@ export class Approvals {
 		const _SettingsInterface = get(SettingsInterface);
 
 		// const response = await fetch.POSTJSON("usersTransactionApprovalRules", {})
-		const response = await fetch.POST('getApprovalRules', {});
+		const response = await fetch.POST('getApprovalRules', {}, true, { cache: true, cacheMaxAgeSeconds: 30 });
 		if (response.ok) {
 			let res = await response.json();
 			_SettingsInterface.data.approvalRules = res;
@@ -812,7 +812,7 @@ export class Approvals {
 export class Billing {
 	getTransactionFees = async () => {
 		const _SettingsInterface = get(SettingsInterface);
-		const response = await fetch.POST('getTransactionFees');
+		const response = await fetch.POST('getTransactionFees', {}, true, { cache: true, cacheMaxAgeSeconds: 60 });
 
 		if (response.ok) {
 			let res = await response.json();

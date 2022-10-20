@@ -128,7 +128,7 @@ class Fetch extends abortFetch {
 		return runFetch(actionName, Fetch._config());
 	}
 
-	public async POST(actionName = '', data = null, stringify = false) {
+	public async POST(actionName = '', data = null, stringify = true, options?: fetchOptions) {
 		await this.handleSessionID();
 		// example of url: /api/Site/usersTransactionApprovalRules
 		actionName = handleURL(actionName);
@@ -138,7 +138,7 @@ class Fetch extends abortFetch {
 		config.headers['Content-Type'] = 'application/x-www-form-urlencoded';
 		config.body = mapData(data);
 
-		return runFetch(actionName, config);
+		return runFetch(actionName, config, false, options);
 	}
 
 	public async SAVEJSON(actionName = '', data = null, initialObject = null) {

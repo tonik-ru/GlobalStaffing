@@ -11,10 +11,11 @@
         </Context>
 -->
 <script lang="ts">
-	// import { fade, fly } from 'svelte/transition';
-	import { expoOut } from 'svelte/easing';
+	import { onDestroy, onMount } from 'svelte';
 	import { SvgIcon } from '../../services/elements';
 	import { device } from '../../services/utilities/general';
+	import { BSCreate } from '../modals/modalHandler';
+	import { BottomSheet } from '../../services/elements';
 
 	/* Element options */
 	export let items = [];
@@ -37,25 +38,18 @@
 	export let open = false;
 
 	let body = document.body;
+	let isMounted = false;
 
-	let mBar = document.getElementById('mBar');
-	$: if (open) {
-		document.addEventListener('click', documentClick, true);
-		if (body) {
-			body.classList.add('sheetOpen');
-		}
-		if ($device.mobile && mBar) {
-			mBar.style.display = 'none';
-		}
-	} else {
-		document.removeEventListener('click', documentClick, true);
-		if (body) {
-			body.classList.remove('sheetOpen');
-		}
-		if ($device.mobile && mBar) {
-			mBar.style.display = '';
-		}
-	}
+	let hasSlots = $$slots.default != undefined ? true : false;
+
+	onMount(async () => {
+		isMounted = true;
+	});
+
+	onDestroy(() => {
+		open = false;
+		handleBSOpen(false);
+	});
 
 	/* document event to detect clicks outside element, will close context menu */
 	const documentClick = (event) => {
@@ -65,12 +59,12 @@
 			(event.target.closest('.gs_cm_item') && !keepOpen)
 		) {
 			setTimeout(() => {
-				open = false;
+				handleClose();
 			}, 50);
 		}
 		if (ref && ref.classList.contains('active') && event.target.classList.contains('bbContext') && !event.target.classList.contains('active')) {
 			setTimeout(() => {
-				open = false;
+				handleClose();
 			}, 50);
 		}
 
@@ -108,8 +102,13 @@
 
 	const handleOpen = (target) => {
 		open = ref.contains(target) ? !open : false;
+		if (!open) return;
+		document.addEventListener('click', documentClick, true);
+		if (body) {
+			body.classList.add('sheetOpen');
+		}
 
-		if (open) {
+		if ($device.desktop) {
 			setTimeout(() => {
 				let context = target.querySelector('.gs_cmw');
 				let contextPosition = context.getBoundingClientRect();
@@ -120,46 +119,100 @@
 					setMenuTopPosition(context, topPosition);
 				}
 			}, 50);
+		} else {
+			handleBSOpen(true);
 		}
 	};
 
-	function ddAnimate(node, params) {
-		// let type = $device.mobile ? fly(node, { y: 200, duration: 600, easing: expoOut, opacity: 1 }) : fade(node, { duration: 250, easing: expoOut });
-		// return type;
-	}
+	const handleClose = () => {
+		document.removeEventListener('click', documentClick, true);
+		if (body) {
+			body.classList.remove('sheetOpen');
+		}
+		open = false;
+		handleBSOpen(false);
+	};
+
+	const handleBSOpen = (open) => {
+		if (!$device.desktop) {
+			if (!hasSlots) {
+				const _BSCreate = new BSCreate();
+				if (open) {
+					_BSCreate.open = true;
+					// _BSCreate.title = 'title';
+					_BSCreate.items = items;
+					// _BSCreate.itemsConstructor = itemsConstructor;
+					_BSCreate.onSelect = (selectedValue, item) => handleBSItemSelect(selectedValue, item);
+					_BSCreate.onClose = () => handleClose;
+					_BSCreate.create();
+				} else {
+					_BSCreate.open = false;
+					_BSCreate.create();
+				}
+			} else {
+			}
+		}
+	};
+
+	const handleBSItemSelect = (selectedValue, item) => {
+		open = false;
+		selectedValue = selectedValue;
+		if (item && typeof item.onClick == 'function') {
+			item.onClick();
+		}
+	};
 </script>
 
 <!-- in:fade={{ duration: 300 }} -->
-<div
-	bind:this={ref}
-	class="bbContext {className != '' ? ' ' + className : ''} {kind ? 'kind-' + kind : ''} {size}"
-	class:active={open}
-	on:click|self={({ target }) => {
-		handleOpen(target);
-	}}
-	{...$$restProps}>
-	<SvgIcon icon={open ? 'close' : icon} size={open ? 'xxxxxs' : iconSize} className="ns ni" />
-	{#if open}
-		<div class="gs_cmw d-flex flex-column animated animated-fast {contextClass}">
-			<!--in:ddAnimate-->
-			<slot />
-			{#if items.length > 0}
-				{#each items as item}
-					{#if item}
-						{#if Object.keys(item).length == 0}
-							<hr />
-						{:else}
-							<span class="gs_cm_item px-3 py-2 lh-sm {item.class}" value={item.value} on:click={item.onClick || undefined} on:keyup>
-								{#if item.icon} <SvgIcon icon={item.icon} size="xs" /> {/if}
-								{item.text}
-							</span>
+{#if isMounted}
+	<div
+		bind:this={ref}
+		class="bbContext {className != '' ? ' ' + className : ''} {kind ? 'kind-' + kind : ''} {size}"
+		class:active={open}
+		on:click|self={({ target }) => {
+			handleOpen(target);
+		}}
+		{...$$restProps}>
+		<SvgIcon icon={open ? 'close' : icon} size={open ? 'xxxxxs' : iconSize} className="ns ni" />
+		{#if open && $device.desktop}
+			<div class="gs_cmw d-flex flex-column animated animated-fast {contextClass}">
+				<slot />
+				{#if items.length > 0}
+					{#each items as item}
+						{#if item}
+							{#if Object.keys(item).length == 0}
+								<hr />
+							{:else}
+								<span class="gs_cm_item px-3 py-2 lh-sm {item.class}" value={item.value} on:click={item.onClick || undefined} on:keyup>
+									{#if item.icon} <SvgIcon icon={item.icon} size="xs" /> {/if}
+									{item.text}
+								</span>
+							{/if}
 						{/if}
-					{/if}
-				{/each}
-			{/if}
-		</div>
-	{/if}
-</div>
+					{/each}
+				{/if}
+			</div>
+		{:else if open && !$device.desktop && hasSlots}
+			<BottomSheet bind:open>
+				<slot />
+				{#if items.length > 0}
+					{#each items as item}
+						{#if item}
+							{#if Object.keys(item).length == 0}
+								<hr />
+							{:else}
+								<span class="gs_cm_item px-3 py-2 lh-sm {item.class}" value={item.value} on:click={item.onClick || undefined} on:keyup>
+									{#if item.icon} <SvgIcon icon={item.icon} size="xs" /> {/if}
+									{item.text}
+								</span>
+							{/if}
+						{/if}
+					{/each}
+				{/if}
+			</BottomSheet>
+		{/if}
+	</div>
+{/if}
 
 <style>
 	.bbContext {
@@ -171,9 +224,12 @@
 	:global(.bbContext.btn-primary) {
 		background: var(--bg-primary) !important;
 	}
-
 	:global(.bbContext.btn-primary *) {
 		color: var(--text-color);
+	}
+	:global(.bbContext.btn-primary > svg) {
+		color: var(--bg-primary-text) !important;
+		fill: var(--bg-primary-text) !important;
 	}
 	:global(.bbContext.kind-white) {
 		background-color: var(--bg-white);
@@ -248,7 +304,7 @@
 		line-height: 14px;
 		cursor: default;
 	}
-	.gs_cm_title {
+	:global(.gs_cm_title) {
 		display: block;
 		width: 100%;
 		padding: 15px 15px;

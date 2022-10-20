@@ -16,10 +16,14 @@
 			bind:title={$BSHandler.title}
 			bind:items={$BSHandler.items}
 			bind:itemsConstructor={$BSHandler.itemsConstructor}
-			on:select={() => {
-				$BSHandler.onSelect($BSHandler.selectedValue);
-			}}
-			bind:selectedValue={$BSHandler.selectedValue} />
+			on:select={$BSHandler.onSelect
+				? () => {
+						$BSHandler.onSelect($BSHandler.selectedValue, $BSHandler.selectedItem);
+				  }
+				: undefined}
+			on:close={$BSHandler && $BSHandler.onClose ? $BSHandler.onClose() : undefined}
+			bind:selectedValue={$BSHandler.selectedValue}
+			bind:selectedItem={$BSHandler.selectedItem} />
 		<!-- <svelte:component
 			this={component}
 			bind:open={$modalHandler.modalOpen}

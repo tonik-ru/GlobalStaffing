@@ -1079,18 +1079,18 @@
 	}
 
 	:global(.bbDropDown.xl > span) {
-		height: var(--control-size-xl);
+		height: var(--control-size-xl) !important;
 	}
 	:global(.bbDropDown.sm > span) {
-		height: var(--control-size-sm);
+		height: var(--control-size-sm) !important;
 		padding-top: 5px;
 		padding-bottom: 5px;
 	}
 	:global(.bbDropDown.xs > span) {
-		height: var(--control-size-xs);
+		height: var(--control-size-xs) !important;
 	}
 	:global(.bbDropDown.tiny > span) {
-		height: var(--control-size-sm);
+		height: var(--control-size-sm) !important;
 		padding: 7px 27px 6px 13px;
 		font-size: 13px;
 		line-height: 23px;

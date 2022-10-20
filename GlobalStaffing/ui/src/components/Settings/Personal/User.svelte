@@ -162,7 +162,7 @@
 										disabled={!ui_emailCodeExists}
 										text="Change"
 										className="btn-w2"
-										size="md"
+										size="sm"
 										onClick={() => {
 											coreSettings.saveEmailSecret();
 											ui_emailCodeExists = $SettingsInterface.data.loggedUser.emailCode ? true : false;

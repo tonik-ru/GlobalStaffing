@@ -95,12 +95,18 @@
 					}
 				}
 			}
+
 			/* did for fixing quickbooks and billing active tab issue on settings */
 			// preselect first tab if allowed
 			if (preselect && !matchingTab.length && tabs.length) {
 				matchingTab = tabs.find((i) => i.path);
-				if (matchingTab) {
+				if (matchingTab && matchingTab.visibility !== false) {
 					$goto(matchingTab.path);
+					return;
+				} else {
+					let tabVisible = tabs.find((i) => i.visibility !== false && i.path);
+					$goto(tabVisible.path, {}, { mode: 'replace' });
+					// return;
 				}
 			}
 
@@ -111,15 +117,21 @@
 
 			matchingTab = matchingTab[matchingTab.length - 1];
 			if (matchingTab) {
-				if (matchingTab.path) {
-					_activeInternal = matchingTab.path;
+				if (matchingTab.visibility !== false) {
+					if (matchingTab.path) {
+						_activeInternal = matchingTab.path;
+					} else {
+						_activeInternal = matchingTab.name;
+					}
+					if (matchingTab.pageTitle) {
+						title = matchingTab.pageTitle;
+					} else if (matchingTab.title) {
+						title = matchingTab.title;
+					}
 				} else {
-					_activeInternal = matchingTab.name;
-				}
-				if (matchingTab.pageTitle) {
-					title = matchingTab.pageTitle;
-				} else if (matchingTab.title) {
-					title = matchingTab.title;
+					let tabVisible = tabs.find((i) => i.visibility !== false && i.path);
+					$goto(tabVisible.path, {}, { mode: 'replace' });
+					// return;
 				}
 			}
 		}
@@ -243,7 +255,14 @@
 				}
 			}
 		} else if (activeComponent) {
-			_activeInternal = activeComponent;
+			let tabsWithComponents = tabs.find((i) => (i.name && i.name.toLowerCase() == activeComponent) || i.path == activeComponent);
+			if (tabsWithComponents && tabsWithComponents.visibility === false) {
+				let tabVisible = tabs.find((i) => i.visibility !== false);
+				activeComponent = tabVisible && tabVisible.name ? tabVisible.name.toLowerCase() : null;
+				_activeInternal = tabVisible && tabVisible.path ? tabVisible.path : activeComponent;
+			} else {
+				_activeInternal = activeComponent;
+			}
 		}
 		await handleRoute();
 		isMounted = true;
