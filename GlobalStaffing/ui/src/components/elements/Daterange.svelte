@@ -25,17 +25,19 @@
 		preset: string | number = null;
 
 	let ref = null,
-		highlighterRef = null,
-		picker = null,
-		startDateSelected = false,
 		id = 'datepicker-' + randomN,
-		highlighterId = id + '-highlighter',
 		_startDate = null,
 		_endDate = null,
 		_today = new Date(),
 		currentYear = _today.getFullYear(),
 		_maxYear = currentYear + maxYear,
 		_minYear = currentYear - 100;
+
+	if (_maxYear < currentYear) {
+		_startDate = _today.getMonth() + 1 + '/' + _today.getDate() + '/' + _maxYear;
+	}
+
+	if (typeof preset == 'string') preset = preset.toLowerCase();
 
 	const firstDayPrevMonth = new Date(_today.getFullYear(), _today.getMonth() - 1, 1).toLocaleDateString('en-US'),
 		lastDayPrevMonth = new Date(_today.getFullYear(), _today.getMonth(), 0).toLocaleDateString('en-US'),
@@ -50,12 +52,7 @@
 		'this month': [firstDayThisMonth, lastDayThisMonth],
 		'last month': [firstDayPrevMonth, lastDayPrevMonth],
 	};
-
-	if (_maxYear < currentYear) {
-		_startDate = _today.getMonth() + 1 + '/' + _today.getDate() + '/' + _maxYear;
-	}
-
-	if (typeof preset == 'string') preset = preset.toLowerCase();
+	let picker;
 
 	onMount(() => {
 		if (ref) {
@@ -84,19 +81,9 @@
 				numberOfColumns: $device.desktop ? 2 : 1,
 				maxDate,
 				setup: (picker) => {
-					picker.on('preselect', (date1, date2) => {
-						picker.hide();
-						if (startDateSelected) {
-							picker.setDateRange(date1, endDate);
-						} else {
-							picker.setDateRange(startDate, date1);
-						}
-						
-  					});
 					picker.on('selected', (date1, date2) => {
 						startDate = date1;
 						endDate = date2;
-						changeHighlighterText(false);
 					});
 				},
 			});
@@ -106,11 +93,6 @@
 			if (preset && typeof preset == 'number') {
 				picker.setDateRange(_today, new Date(new Date().setDate(_today.getDate() + preset)).toLocaleDateString('en-US'));
 			}
-
-			// set width, height of highlighter element
-			highlighterRef.innerHTML = ref.value;
-			highlighterRef.style.width = ref.offsetWidth + 'px';
-			highlighterRef.style.height = ref.offsetHeight + 'px';
 		}
 	});
 
@@ -129,45 +111,23 @@
 		}
 	}
 
+	const handleFocus = () => {
+		// if (picker) picker.show();
+	};
+
 	const handleKeyDown = (event) => {
 		if (event.key == 'Tab') {
 			if (picker) picker.hide();
 		}
 	};
-
-	const handleMouseUp = () => {
-		if (ref.selectionEnd < ref.value.indexOf('-')) {
-			startDateSelected = true;
-		} else {
-			startDateSelected = false;
-		}
-		changeHighlighterText();
-	}
-
-	const changeHighlighterText = (highlight = true) => {
-		const value = ref.value;
-
-		if (highlight) {
-			const hypenIndex = value.indexOf('-');
-			let str = '';
-			if (startDateSelected) {
-				str += `<span>${value.substring(0, hypenIndex - 1)}</span>&nbsp;${value.substring(hypenIndex)}`;
-			} else {
-				str += `${value.substring(0, hypenIndex - 1)}&nbsp;-&nbsp;<span>${value.substring(hypenIndex + 1)}</span>`;
-			}
-			highlighterRef.innerHTML = str;
-		} else {
-			highlighterRef.innerHTML = value;
-		}
-	}
 </script>
 
 <div class="bbDaterange {className}">
 	{#if label}
 		<Label text={label} {tip} />
 	{/if}
-	<div id={highlighterId} class="daterange-highlighter form-control {componentClass}" bind:this={highlighterRef}></div>
-	<input {id} tabindex="0" class="daterange-input form-control {componentClass} {size}" bind:this={ref} type="daterange" on:mouseup={handleMouseUp} on:keydown={handleKeyDown} />
+
+	<input {id} tabindex="0" class="form-control {componentClass} {size}" bind:this={ref} type="daterange" on:focus={handleFocus} on:keydown={handleKeyDown} />
 </div>
 
 <style>
@@ -180,27 +140,6 @@
 		--litepicker-button-cancel-color-bg: var(--bg-default) !important;
 		--litepicker-is-today-color: var(--litepicker-day-color) !important;
 	}
-	.daterange-highlighter {
-		display: flex;
-		justify-content: flex-start;
-		align-items: center;
-		position: absolute;
-		padding: 10px 15px;
-		font-size: 14px;
-		font-weight: 400;
-		line-height: 16px;
-	}
-	:global(.daterange-highlighter span) {
-		background: #0078d7;
-		color: white;
-	}
-	.daterange-input {
-		position: relative;
-		background-color: transparent !important;
-		color: transparent !important;
-		user-select: auto !important;
-	}
-
 	:global(.litepicker) {
 		font-family: inherit;
 	}
