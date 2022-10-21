@@ -214,7 +214,8 @@ BEGIN
 					and app.deleteDate is null and a.deleteDate is null
 		else
 			select @accountID = a.id, 
-				 @typeID = case when a.typeID = 2 and isnull(secretKeyID,'') = '' and isnull(bbSecretKeyID,'') = '' then 5 
+				 @typeID = case when a.typeID = 2 and isnull(secretKeyID,'') = '' and isnull(bbSecretKeyID,'') = '' then 5 --readonly wallet = exchange
+							when a.typeID = 7 then 2 --internal use = storage
 							when a.typeID is not null then a.typeID 
 							when app.exchangeID is not null then 5 --if account not available, resolve type
 							when app.plaidID is not null then 4 --if account not available, resolve type
@@ -367,16 +368,24 @@ BEGIN
 		where app.customerID = @customerID and app.id = replace(@walletAddress,'exchange','')
 				and app.deleteDate is null and a.deleteDate is null
 	else
-		if @coinCode = '' or @typeID in(4,5)  --bank/exchange
-			select @accountID = a.id, @typeID = typeID, @appID = app.id, @coinCode = isnull(app.bankName,'USDC') 
-			from customerApp app inner join customerAccount a on a.appGroupID = app.groupID 
+		if @coinCode = '' --bank/exchange
+			select @accountID = a.id, @typeID = typeID, @coinCode = isnull(app.bankName,'USDC') 
+			from vCustomerApp app inner join customerAccount a on a.appGroupID = app.groupID 
 			where app.customerID = @customerID and bankID = @walletAddress 
-					and app.deleteDate is null and a.deleteDate is null and app.archiveDate is null
+					and app.deleteDate is null and a.deleteDate is null
 		else
-			select @accountID = a.id, @typeID = case when isnull(secretKeyID,'') = '' and isnull(bbSecretKeyID,'') = '' then 5 else  typeID end, @appID = app.id
-			from customerApp app inner join customerAccount a on a.appGroupID = app.groupID 
+			select @accountID = a.id, 
+				 @typeID = case when a.typeID = 2 and isnull(secretKeyID,'') = '' and isnull(bbSecretKeyID,'') = '' then 5 --readonly wallet = exchange
+							when a.typeID = 7 then 2 --internal use = storage
+							when a.typeID is not null then a.typeID 
+							when app.exchangeID is not null then 5 --if account not available, resolve type
+							when app.plaidID is not null then 4 --if account not available, resolve type
+							when app.investTypeId is not null then 3 --if account not available, resolve type
+							when app.locked is null then 2 --if account not available, resolve type
+							else 1 --if account not available, resolve type
+						  end
+			from vCustomerApp app left join customerAccount a on a.appGroupID = app.groupID 
 			where app.customerID = @customerID and bankID = @walletAddress 
-					and app.deleteDate is null and a.deleteDate is null and app.archiveDate is null
 					and (typeID in (4,5) 
 						or isnull(app.bankName,'USDC') = @coinCode
 						or (app.bankName='USD' and @coinCode = 'USDC'))
@@ -503,6 +512,156 @@ begin
 	return
 end
 GO
+
+ALTER FUNCTION [dbo].[fAvailableBalanace]
+(
+	@customerID int,
+	@walletAddress nvarchar(500),
+	@upToID int = 0,
+	@coinCode nvarchar(10) = ''
+)
+RETURNS money
+AS
+BEGIN
+	declare @accountID int, @typeID int, @amount money, @groupID int = null
+	if @walletAddress like 'plaid%'
+		select @accountID = a.id, @typeID = typeID, @coinCode = ''
+		from vCustomerApp app inner join customerAccount a on a.appGroupID = app.groupID 
+		where app.customerID = @customerID and app.plaidID = replace(@walletAddress,'plaid','')
+				and app.deleteDate is null and a.deleteDate is null
+	else if @walletAddress like 'exchange%'
+		select @accountID = a.id, @typeID = typeID, @coinCode = ''
+		from vCustomerApp app inner join customerAccount a on a.appGroupID = app.groupID 
+		where app.customerID = @customerID and app.id = replace(@walletAddress,'exchange','')
+				and app.deleteDate is null and a.deleteDate is null
+	else
+		if @coinCode = '' --bank/exchange
+			select @accountID = a.id, @typeID = typeID, @coinCode = isnull(app.bankName,'USDC') 
+			from vCustomerApp app inner join customerAccount a on a.appGroupID = app.groupID 
+			where app.customerID = @customerID and bankID = @walletAddress 
+					and app.deleteDate is null and a.deleteDate is null
+		else
+			select @accountID = a.id, 
+				 @typeID = case when a.typeID = 2 and isnull(secretKeyID,'') = '' and isnull(bbSecretKeyID,'') = '' then 5 --readonly wallet = exchange
+							when a.typeID = 7 then 2 --internal use = storage
+							when a.typeID is not null then a.typeID 
+							when app.exchangeID is not null then 5 --if account not available, resolve type
+							when app.plaidID is not null then 4 --if account not available, resolve type
+							when app.investTypeId is not null then 3 --if account not available, resolve type
+							when app.locked is null then 2 --if account not available, resolve type
+							else 1 --if account not available, resolve type
+						  end
+			from vCustomerApp app left join customerAccount a on a.appGroupID = app.groupID 
+			where app.customerID = @customerID and bankID = @walletAddress 
+					and (typeID in (4,5) 
+						or isnull(app.bankName,'USDC') = @coinCode
+						or (app.bankName='USD' and @coinCode = 'USDC'))
+
+	
+	if @typeID in (1,2)
+	begin
+		if exists(select 1 from transactions where customerID = @customerID and fromWallet = @walletAddress and fromCoinCode = @coinCode and fromAmount = -100)
+			select @amount=0
+		else
+		begin
+			select @amount =
+			(select isnull((select 'amount' = sum(toAmountFiat) from transactions where customerID = @customerID and (toWallet = @walletAddress or @groupID = toGroupID) and toCoinCode = @coinCode and confirmStatus in (2,3,8) and (@uptoID = 0 or id < @upToID)  ),0))
+			-
+			(select isnull((select 'amount' = sum(fromAmountFiat) from transactions where customerID = @customerID and (fromWallet = @walletAddress or @groupID = fromGroupID) and fromCoinCode = @coinCode and (@uptoID = 0 or id < @upToID) ),0))
+
+			set @amount = FLOOR(@amount * 100) / 100
+		end
+	end
+	else if @typeID = 5
+		select @amount =
+		isnull(
+			(select sum(amountFiat) from customerAccountBankBalance 
+					where accountID = @accountID and createDate = (select top 1 createDate from customerAccountBankBalance where accountID = @accountID order by id desc))
+		,0)
+	else
+		select @amount =
+		isnull(
+			(select top 1 amountFiat from customerAccountBankBalance where accountID = @accountID and currency = @coinCode order by id desc)
+		,0)
+
+	return @amount
+END
+GO
+
+ALTER FUNCTION [dbo].[fAvailableBalanaceV2]
+(
+	@customerID int,
+	@walletAddress nvarchar(500),
+	@upToID int = 0,
+	@coinCode nvarchar(10) = ''
+)
+RETURNS money
+AS
+BEGIN
+	declare @accountID int, @typeID int, @appID int, @amount money, @groupID int = null
+	if @walletAddress like 'plaid%'
+		select @accountID = a.id, @typeID = typeID, @appID = app.id, @coinCode = ''
+		from vCustomerApp app inner join customerAccount a on a.appGroupID = app.groupID 
+		where app.customerID = @customerID and app.plaidID = replace(@walletAddress,'plaid','')
+				and app.deleteDate is null and a.deleteDate is null
+	else if @walletAddress like 'exchange%'
+		select @accountID = a.id, @typeID = typeID, @coinCode = ''
+		from vCustomerApp app inner join customerAccount a on a.appGroupID = app.groupID 
+		where app.customerID = @customerID and app.id = replace(@walletAddress,'exchange','')
+				and app.deleteDate is null and a.deleteDate is null
+	else
+		if @coinCode = '' --bank/exchange
+			select top 1 @accountID = a.id, @typeID = typeID, @coinCode = isnull(app.bankName,'USDC') 
+			from vCustomerApp app inner join customerAccount a on a.appGroupID = app.groupID 
+			where app.customerID = @customerID and bankID = @walletAddress 
+					and app.deleteDate is null and a.deleteDate is null
+		else
+			select top 1
+				 @accountID = a.id, 
+				 @typeID = case when a.typeID = 2 and isnull(secretKeyID,'') = '' and isnull(bbSecretKeyID,'') = '' then 5 --readonly wallet = exchange
+							when a.typeID = 7 then 2 --internal use = storage
+							when a.typeID is not null then a.typeID 
+							when app.exchangeID is not null then 5 --if account not available, resolve type
+							when app.plaidID is not null then 4 --if account not available, resolve type
+							when app.investTypeId is not null then 3 --if account not available, resolve type
+							when app.locked is null then 2 --if account not available, resolve type
+							else 1 --if account not available, resolve type
+						  end
+			from vCustomerApp app left join customerAccount a on a.appGroupID = app.groupID 
+			where app.customerID = @customerID and bankID = @walletAddress 
+					and (typeID in (4,5) 
+						or isnull(app.bankName,'USDC') = @coinCode
+						or (app.bankName='USD' and @coinCode = 'USDC'))
+
+	
+	if @typeID in (1,2)
+	begin
+		if exists(select 1 from transactions where customerID = @customerID and fromWallet = @walletAddress and fromCoinCode = @coinCode and fromAmount = -100)
+			select @amount=0
+		else
+		begin
+			select @amount = balanceFiat 
+			from customerAppBalance where appId = @appID
+
+			set @amount = FLOOR(@amount * 100) / 100
+		end
+	end
+	else if @typeID = 5
+		select @amount =
+		isnull(
+			(select sum(amountFiat) from customerAccountBankBalance 
+					where accountID = @accountID and createDate = (select top 1 createDate from customerAccountBankBalance where accountID = @accountID order by id desc))
+		,0)
+	else
+		select @amount =
+		isnull(
+			(select top 1 amountFiat from customerAccountBankBalance where accountID = @accountID and currency = @coinCode order by id desc)
+		,0)
+
+	return isnull(@amount,0)
+END
+GO
+
 
 create or ALTER TRIGGER [dbo].[trTransactionsUpdateBalance]
    ON  [dbo].[transactions]
