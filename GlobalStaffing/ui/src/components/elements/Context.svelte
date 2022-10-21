@@ -53,6 +53,8 @@
 
 	/* document event to detect clicks outside element, will close context menu */
 	const documentClick = (event) => {
+		if (event.target.closest('.cupertino-pane-wrapper') || event.target.classList.contains('cupertino-pane-wrapper')) return;
+
 		if (
 			(event.target && ref && ref != event.target && !event.target.closest('.bbContext') && ref.classList.contains('active')) ||
 			(event.target.classList.contains('gs_cm_item') && !keepOpen) ||
@@ -242,18 +244,18 @@
 		border-radius: 50%;
 		cursor: pointer;
 		background: var(--menu-button-bg);
-		z-index: 4;
+		z-index: 2;
 	}
 
 	.bbContext.active {
 		background-color: var(--menu-button-bg-hover);
-		z-index: 11;
+		z-index: 3;
 	}
 	.gs_cmw,
 	.gs_sub_cmw {
 		display: none;
 		position: absolute;
-		z-index: 99;
+		z-index: 4;
 		padding: 14px 0;
 		right: 100%;
 		top: 0;

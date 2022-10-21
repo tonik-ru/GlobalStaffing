@@ -559,7 +559,7 @@
 <style>
 	.bbModal {
 		position: absolute;
-		z-index: 500;
+		z-index: 6;
 		width: 100% !important;
 		height: 100% !important;
 		min-height: 100vh !important;
@@ -569,10 +569,10 @@
 		bottom: 0 !important;
 	}
 	.bbModal[data-count='2'] {
-		z-index: 502;
+		z-index: 7;
 	}
 	.bbModal[data-count='3'] {
-		z-index: 503;
+		z-index: 8;
 	}
 
 	.bbModal.full + .bbModal[data-count='2'] .OBBG,
@@ -695,7 +695,7 @@
 		position: absolute;
 		right: 30px;
 		top: 0px;
-		z-index: 20;
+		z-index: 9;
 		padding: 10px;
 	}
 	.bbModal.full .OBClose {

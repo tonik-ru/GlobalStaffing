@@ -132,7 +132,7 @@
 	}
 	:global(.bbSearchMini .bbSearch .searchIcon) {
 		margin: 0 !important;
-		z-index: 10;
+		z-index: 3;
 		position: absolute !important;
 		top: 0 !important;
 		left: 0 !important;

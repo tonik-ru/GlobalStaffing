@@ -163,13 +163,13 @@
 									Anti-phishing code can protect you from phishing attempts and frauds. When set, this code will be included in emails from us. Any other emails without this code are
 									scams.
 								</p>
-								<div class="d-flex flex-row ai-e gap-1 w70">
-									<Input type="text" size="sm" disabled={!ui_emailCodeExists} bind:value={$SettingsInterface.data.loggedUser.emailCode} />
+								<div class="d-flex flex-row ai-e gap-1 w70 mw100">
+									<Input type="text" size="sm m-md" disabled={!ui_emailCodeExists} bind:value={$SettingsInterface.data.loggedUser.emailCode} />
 									<Button
 										disabled={!ui_emailCodeExists}
 										text="Change"
 										className="btn-w2"
-										size="sm"
+										size="sm m-md"
 										onClick={() => {
 											coreSettings.saveEmailSecret();
 											ui_emailCodeExists = $SettingsInterface.data.loggedUser.emailCode ? true : false;

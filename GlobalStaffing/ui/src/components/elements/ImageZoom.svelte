@@ -182,7 +182,7 @@
 		position: absolute;
 		overflow: hidden;
 		cursor: zoom-in;
-		z-index: 1000;
+		z-index: 5;
 		max-width: 70vw;
 		max-height: 80vh;
 	}

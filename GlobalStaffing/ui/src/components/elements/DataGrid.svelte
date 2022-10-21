@@ -838,7 +838,7 @@
 		position: fixed;
 		top: 0;
 		left: 0;
-		z-index: 10;
+		z-index: 3;
 	}
 
 	.dg-hs {
@@ -1258,7 +1258,7 @@
 	}
 	.g-r-focused div.g-r-temp {
 		position: relative;
-		z-index: 5;
+		z-index: 4;
 	}
 	.grid_regular .g-r-toggled .bbContext,
 	.g-r-toggled td.action .bbContext {

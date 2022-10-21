@@ -1,3 +1,15 @@
+<!--
+    BBA Bottom Sheet
+    Developer: Kawsar Ahmed, Nate
+    Example of use:
+      {#if open}
+        <BottomSheet bind:open title="here title">
+          <div>
+            Slotted content here
+          </div>
+        </BottomSheet>
+      {/if}
+-->
 <script lang="ts">
 	import { BSHandler, BSReset } from '../modals/modalHandler';
 	import { scrollY } from 'svelte-window-stores/viewport';
@@ -25,6 +37,7 @@
 
 	onMount(async () => {
 		pane = new CupertinoPane('.cupertino-pane', {
+			parentElement: '#bba',
 			backdrop: true,
 			buttonDestroy: true,
 			bottomClose: true,
@@ -99,19 +112,6 @@
 	};
 </script>
 
-<!--
-    BBA Bottom Sheet
-    Developer: Kawsar Ahmed
-    Example of use:
-      {#if open}
-        <BottomSheet bind:open title="here title">
-          <div>
-            Slotted content here
-          </div>
-        </BottomSheet>
-      {/if}
--->
-
 <div class="bbBottomSheet {className ? className : ''}">
 	<div class="cupertino-pane {componentClass ? componentClass : ''}">
 		{#if title}
@@ -136,7 +136,7 @@
 
 <style>
 	.bbBottomSheet {
-		z-index: 999;
+		z-index: 10;
 	}
 	.cupertino-pane {
 		margin: 5px;

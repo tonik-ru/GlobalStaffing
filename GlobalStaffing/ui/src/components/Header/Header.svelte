@@ -288,7 +288,7 @@
 	#bbHeader header {
 		border-bottom: 1px solid var(--border-color-light);
 		padding: 12px 0;
-		z-index: 100;
+		z-index: 4;
 		transition: padding 0.3s ease;
 		height: 65px;
 	}
@@ -298,7 +298,7 @@
 		top: 0;
 	}
 	#bbHeader header.hamActive {
-		z-index: 505 !important;
+		z-index: 7 !important;
 	}
 	.hdrPh {
 		height: 65px;
@@ -416,7 +416,7 @@
 			height: 0;
 		}
 		:global(body.contextOpen #bbHeader header, body.sheetOpen #bbHeader header) {
-			z-index: 10 !important;
+			z-index: 4 !important;
 		}
 
 		:global(body.dashboard .pageName) {

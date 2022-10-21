@@ -261,7 +261,7 @@
 		padding-top: 120px;
 	}
 	:global(.bbCSw_list_w .scrollbar-track-y) {
-		z-index: 11;
+		z-index: 10;
 	}
 	.bbCSw_list_w ul {
 		list-style: none;

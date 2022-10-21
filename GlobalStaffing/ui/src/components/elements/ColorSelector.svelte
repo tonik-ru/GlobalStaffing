@@ -64,7 +64,7 @@
 		border-radius: 5px;
 		background-color: #31333a;
 		position: absolute;
-		z-index: 100;
+		z-index: 4;
 	}
 	.color {
 		cursor: pointer;

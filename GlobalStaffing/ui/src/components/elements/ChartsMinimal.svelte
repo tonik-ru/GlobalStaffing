@@ -152,16 +152,6 @@
 		flex: 1;
 		flex-grow: 1;
 	}
-	/* .bbChartsMin.tiny:before {
-		content: '';
-		position: absolute;
-		bottom: 0;
-		left: 0;
-		width: 100%;
-		height: 22px;
-		background: linear-gradient(0deg, rgba(255, 255, 255, 1) 10%, rgba(255, 255, 255, 0) 100%);
-		z-index: 10;
-	} */
 	:global(.bbChartsMin svg) {
 		width: 100%;
 		height: 100%;

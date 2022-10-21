@@ -261,10 +261,10 @@
 										{ text: 'Show <', value: '<' },
 										{ text: 'Show =', value: '=' },
 									]}
-									size="sm"
+									size="md"
 									bind:selectedValue={$AccountsInterface.ui.balanceFilter.filterMod} />
 								<Input
-									size="sm"
+									size="md"
 									autoFocus={$device.desktop}
 									className="w100"
 									format="currency"

@@ -1071,7 +1071,7 @@
 		white-space: nowrap;
 		overflow: hidden;
 		position: relative;
-		z-index: 5;
+		z-index: 3;
 		font-size: 14px;
 		line-height: 23px;
 		height: var(--control-size);
@@ -1080,6 +1080,9 @@
 
 	:global(.bbDropDown.xl > span) {
 		height: var(--control-size-xl) !important;
+	}
+	:global(.bbDropDown.md > span) {
+		height: var(--control-size-md) !important;
 	}
 	:global(.bbDropDown.sm > span) {
 		height: var(--control-size-sm) !important;
@@ -1109,7 +1112,7 @@
 		box-shadow: 0 9px 26px rgba(7, 17, 51, 0.12);
 		user-select: none;
 		overflow: hidden !important;
-		z-index: 99;
+		z-index: 4;
 		border-radius: 5px;
 	}
 	.gs_cmw.search {
