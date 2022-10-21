@@ -629,6 +629,7 @@
 	const clickOutsideComponent = (event) => {
 		if (!event) return;
 		let t = event.target;
+		if (t.closest('.cupertino-pane-wrapper') || t.classList.contains('cupertino-pane-wrapper')) return;
 		if (t && ref && t != ref && t.id != id && !event.target.closest('#' + id)) {
 			open = false;
 		}
@@ -636,25 +637,32 @@
 
 	/* document event to detect clicks outside element, will close context menu */
 	const documentClick = (event) => {
-		try {
-			if (
-				event.target &&
-				ref &&
-				((!scrollBarClicked && ref != event.target && !event.target.closest('#' + id)) ||
-					(event.target.classList.contains('gs_cm_item') && !keepOpen) ||
-					(event.target.closest('.gs_cm_item') && !keepOpen))
-			) {
-				setTimeout(() => {
-					open = false;
-					destroyScrollBar();
-
-					errorHandler();
-				}, 1);
+		if (!event) return;
+		let t = event.target;
+		if (!$device.desktop) {
+			if (t.closest('.cupertino-pane-wrapper') || t.classList.contains('cupertino-pane-wrapper')) {
+				if ((t.classList.contains('gs_cm_item') && !keepOpen) || (t.closest('.gs_cm_item') && !keepOpen)) {
+					setTimeout(() => {
+						errorHandler();
+						open = false;
+					}, 1);
+				} else {
+					return;
+				}
 			}
-			// always set to false on any click
-			scrollBarClicked = false;
-		} catch (ex) {
-			console.log(ex);
+		} else {
+			try {
+				if (ref && ((!scrollBarClicked && ref != t && !t.closest('#' + id)) || (t.classList.contains('gs_cm_item') && !keepOpen) || (t.closest('.gs_cm_item') && !keepOpen))) {
+					setTimeout(() => {
+						open = false;
+						destroyScrollBar();
+						errorHandler();
+					}, 1);
+				}
+				scrollBarClicked = false;
+			} catch (ex) {
+				console.log(ex);
+			}
 		}
 	};
 
@@ -968,15 +976,14 @@
 							{items}
 							{itemAddonText}
 							{itemAddonSubText}
-							{selectedValue}
-							{selectedItem}
+							bind:selectedValue
+							bind:selectedItem
 							{itemValueKey}
 							{itemTextKey}
 							{itemValue2Key}
 							{hideSelectedFromList}
 							{sharedItemsObj}
 							{hoverItem}
-							{handleItemClick}
 							{flags}
 							{coins}
 							{accounts}
@@ -985,7 +992,8 @@
 							{itemAddonTextClass}
 							{itemAddonSubTextClass}
 							{addonTitle}
-							{addonTitleClass} />
+							{addonTitleClass}
+							bind:interacted />
 					</div>
 				{/if}
 			</div>
@@ -996,21 +1004,20 @@
 	{/if}
 </div>
 
-{#if open && !$device.desktop}
+{#if !$device.desktop}
 	<BottomSheet bind:open parentElement="body">
 		<DropdownContent
 			{items}
 			{itemAddonText}
 			{itemAddonSubText}
-			{selectedValue}
-			{selectedItem}
+			bind:selectedValue
+			bind:selectedItem
 			{itemValueKey}
 			{itemTextKey}
 			{itemValue2Key}
 			{hideSelectedFromList}
 			{sharedItemsObj}
 			{hoverItem}
-			{handleItemClick}
 			{flags}
 			{coins}
 			{accounts}
@@ -1019,7 +1026,8 @@
 			{itemAddonTextClass}
 			{itemAddonSubTextClass}
 			{addonTitle}
-			{addonTitleClass} />
+			{addonTitleClass}
+			bind:interacted />
 	</BottomSheet>
 {/if}
 

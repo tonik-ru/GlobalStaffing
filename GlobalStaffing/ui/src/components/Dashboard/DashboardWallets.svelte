@@ -335,7 +335,7 @@
 								class:type-nft={a.nftStore}
 								class:type-credit={a.isCreditAccount}
 								class:shadow-fly={a.coins && a.coins.length > 1 && !$AccountsInterface.ui.dashSettings}
-								class:z10={a.coins && a.coins.length > 1 && !$AccountsInterface.ui.dashSettings}
+								class:z2={a.coins && a.coins.length > 1 && !$AccountsInterface.ui.dashSettings}
 								class:isBB={a.isBB}
 								class:minimal={$AccountsInterface.ui.dashSettings && accountSmallList}
 								class:c-p={a.subAccounts && a.subAccounts.length > 0 && !$AccountsInterface.ui.dashSettings}>

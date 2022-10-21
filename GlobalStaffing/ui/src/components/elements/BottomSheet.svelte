@@ -21,6 +21,7 @@
 	let randomN = Math.floor(Math.random() * 10000);
 
 	export let id = 'bbBS-' + randomN,
+		idBS = 'bbBS-' + randomN + 'i',
 		parentElement = '',
 		open: boolean = false,
 		className: string = '',
@@ -40,15 +41,12 @@
 
 	const dispatch = createEventDispatcher();
 
-	let isMounted = false;
-	onMount(async () => {
-		isMounted = true;
-	});
+	let isPresented = false;
+	onMount(async () => {});
 
 	const showPane = async () => {
 		destroyed = false;
 		await tick();
-		console.log('run');
 		document.body.classList.add('noScroll');
 		document.documentElement.classList.add('noScroll');
 		handleItemsConstructor();
@@ -56,7 +54,7 @@
 
 		if (!parentElement) parentElement = `#${id}`;
 
-		pane = new CupertinoPane('.cupertino-pane', {
+		pane = new CupertinoPane(`#${idBS}`, {
 			parentElement: parentElement,
 			backdrop: true,
 			cssClass: `${id}`,
@@ -72,14 +70,14 @@
 		await pane.present({ animate: true });
 		pane.on('onBackdropTap', () => destroyPane());
 		pane.on('onDidDismiss', () => destroyPane());
-		pane.on();
 		pane.calcFitHeight();
 		pane.updateScreenHeights();
+		isPresented = true;
 	};
 
-	$: if (open) {
+	$: if (open && !isPresented) {
 		showPane();
-	} else {
+	} else if (!open && isPresented) {
 		destroyPane();
 	}
 
@@ -88,23 +86,13 @@
 		destroyed = true;
 		if (pane) {
 			await pane.destroy({ animate: true, destroyButton: true });
-			if (pane) {
-				if (pane.el) {
-					pane.el.remove();
-				}
-				if (pane.paneEl) {
-					pane.paneEl.remove();
-				}
-				if (pane.wrapperEl) {
-					pane.wrapperEl.remove();
-				}
-			}
 		}
 		pane = undefined;
 		document.body.classList.remove('noScroll');
 		document.documentElement.classList.remove('noScroll');
 		open = false;
 		dispatch('close');
+		isPresented = false;
 	};
 
 	const handleItemSelect = (item) => {
@@ -144,7 +132,7 @@
 
 <div {id} class="bbBottomSheet {className ? className : ''}">
 	{#if open}
-		<div class="cupertino-pane {componentClass ? componentClass : ''}">
+		<div id={idBS} class="cupertino-pane {componentClass ? componentClass : ''}">
 			{#if title}
 				<h2>{title}</h2>
 			{/if}
