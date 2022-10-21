@@ -5,6 +5,7 @@
 	import { UserSettings, SettingsInterface } from '../services';
 	import AuthCheckModal from '../../modals/AuthCheck.svelte';
 	import { accountInformation } from '../../../services/utilities/stores';
+	import { runA11yKeyup } from '../../../services/utilities/general';
 	import Storage from '../../../services/utilities/storage';
 	import ModalHandler from '../../modals/modalHandler.svelte';
 	import ToggleSwitch from '../../elements/ToggleSwitch.svelte';
@@ -118,7 +119,8 @@
 									{/if}
 								</span>
 								{#if ui_twoFAExists}
-									<span class="bbLink fs90 mt-1" on:click={() => coreSettings.reset2FA()}>Request Reset</span>
+									<span class="bbLink fs90 mt-1" role="button" tabindex="0" on:keyup={(e) => runA11yKeyup(e, coreSettings.reset2FA)} on:click={() => coreSettings.reset2FA()}
+										>Request Reset</span>
 								{/if}
 							</span>
 							<ToggleSwitch
@@ -142,7 +144,12 @@
 									{/if}
 								</span>
 								{#if $SettingsInterface.data.loggedUser.pinExists}
-									<span class="bbLink fs90 mt-1" on:click={() => coreSettings.changePin(true)}>Change PIN</span>
+									<span
+										class="bbLink fs90 mt-1"
+										role="button"
+										tabindex="0"
+										on:keyup={(e) => runA11yKeyup(e, coreSettings.changePin, true)}
+										on:click={() => coreSettings.changePin(true)}>Change PIN</span>
 								{/if}
 							</span>
 							<ToggleSwitch className="ms-auto" bind:checked={ui_pinExists} on:change={() => coreSettings.changePin(true)} />

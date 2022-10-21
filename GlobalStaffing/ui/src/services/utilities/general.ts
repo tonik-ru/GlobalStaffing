@@ -441,6 +441,6 @@ export const runInViewObserver = () => {
 
 export const runA11yKeyup = (e, fn: Function, funcParam?: any) => {
 	if (e.key == 'Enter') {
-		return fn(funcParam ? funcParam : null);
+		return fn(funcParam || funcParam == 0 ? funcParam : null);
 	}
 };
