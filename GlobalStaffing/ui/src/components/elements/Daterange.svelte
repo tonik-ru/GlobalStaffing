@@ -25,19 +25,17 @@
 		preset: string | number = null;
 
 	let ref = null,
+		highlighterRef = null,
+		picker = null,
+		startDateSelected = false,
 		id = 'datepicker-' + randomN,
+		highlighterId = id + '-highlighter',
 		_startDate = null,
 		_endDate = null,
 		_today = new Date(),
 		currentYear = _today.getFullYear(),
 		_maxYear = currentYear + maxYear,
 		_minYear = currentYear - 100;
-
-	if (_maxYear < currentYear) {
-		_startDate = _today.getMonth() + 1 + '/' + _today.getDate() + '/' + _maxYear;
-	}
-
-	if (typeof preset == 'string') preset = preset.toLowerCase();
 
 	const firstDayPrevMonth = new Date(_today.getFullYear(), _today.getMonth() - 1, 1).toLocaleDateString('en-US'),
 		lastDayPrevMonth = new Date(_today.getFullYear(), _today.getMonth(), 0).toLocaleDateString('en-US'),
@@ -52,47 +50,72 @@
 		'this month': [firstDayThisMonth, lastDayThisMonth],
 		'last month': [firstDayPrevMonth, lastDayPrevMonth],
 	};
-	let picker;
+
+	if (_maxYear < currentYear) {
+		_startDate = _today.getMonth() + 1 + '/' + _today.getDate() + '/' + _maxYear;
+	}
+
+	if (typeof preset == 'string') preset = preset.toLowerCase();
 
 	onMount(() => {
-		if (ref) {
-			let range = $device.mobile ? '' : 'ranges';
-			// removing left side ranges for mobile
+		let range = $device.mobile ? '' : 'ranges';
+		// removing left side ranges for mobile
 
-			_startDate = startDate;
-			_endDate = endDate;
-			// debugger;
+		_startDate = startDate;
+		_endDate = endDate;
+		// debugger;
 
-			picker = new Litepicker({
-				element: document.getElementById(id),
-				format: 'MM/DD/YYYY',
-				plugins: ['mobilefriendly', range],
-				startDate: _startDate ? _startDate : _today,
-				endDate: _endDate ? _endDate : undefined,
-				autoApply: true,
-				dropdowns: {
-					minYear: _minYear,
-					maxYear: _maxYear,
-					years: true,
-					months: true,
-				},
-				singleMode: false,
-				numberOfMonths: $device.desktop ? 2 : 1,
-				numberOfColumns: $device.desktop ? 2 : 1,
-				maxDate,
-				setup: (picker) => {
-					picker.on('selected', (date1, date2) => {
-						startDate = date1;
-						endDate = date2;
-					});
-				},
-			});
-			if (preset && typeof preset != 'number' && presets[preset]) {
-				picker.setDateRange(presets[preset][0], presets[preset][1]);
-			}
-			if (preset && typeof preset == 'number') {
-				picker.setDateRange(_today, new Date(new Date().setDate(_today.getDate() + preset)).toLocaleDateString('en-US'));
-			}
+		picker = new Litepicker({
+			element: document.getElementById(id),
+			format: 'MM/DD/YYYY',
+			plugins: ['mobilefriendly', range],
+			startDate: _startDate ? _startDate : _today,
+			endDate: _endDate ? _endDate : undefined,
+			autoApply: true,
+			dropdowns: {
+				minYear: _minYear,
+				maxYear: _maxYear,
+				years: true,
+				months: true,
+			},
+			singleMode: false,
+			numberOfMonths: $device.desktop ? 2 : 1,
+			numberOfColumns: $device.desktop ? 2 : 1,
+			maxDate,
+			setup: (picker) => {
+				picker.on('preselect', (date1, date2) => {
+					if ($device.desktop) {
+						if (startDateSelected) {
+							startDateSelected = false;
+							changeHighlighterText();
+						} else if (date2 === undefined) {
+							picker.setDateRange(startDate, date1);
+							picker.hide();
+						}
+					}
+				});
+				picker.on('selected', (date1, date2) => {
+					startDate = date1;
+					endDate = date2;
+					
+				});
+				picker.on('hide', () => {
+					if ($device.desktop) changeHighlighterText(false);
+				});
+			},
+		});
+		if (preset && typeof preset != 'number' && presets[preset]) {
+			picker.setDateRange(presets[preset][0], presets[preset][1]);
+		}
+		if (preset && typeof preset == 'number') {
+			picker.setDateRange(_today, new Date(new Date().setDate(_today.getDate() + preset)).toLocaleDateString('en-US'));
+		}
+
+		if ($device.desktop) {
+			const computed = getComputedStyle(ref);
+			const height = ref.clientHeight - parseInt(computed.paddingTop) - parseInt(computed.paddingBottom);
+			highlighterRef.style.height = height + 'px';
+			highlighterRef.style.bottom = (ref.offsetHeight - height) / 2 + 'px';
 		}
 	});
 
@@ -112,26 +135,64 @@
 	}
 
 	const handleFocus = () => {
-		// if (picker) picker.show();
-	};
+		if ($device.desktop) {
+			ref.setSelectionRange(0, 0);
+			ref.focus();
+			handleMouseUp();
+			if (picker && !picker.isShowning()) ref.click();
+		}
+	}
 
 	const handleKeyDown = (event) => {
-		if (event.key == 'Tab') {
+		if ($device.desktop && event.key == 'Tab') {
 			if (picker) picker.hide();
 		}
 	};
+
+	const handleMouseUp = () => {
+		if ($device.desktop) {
+			if (ref.selectionEnd < ref.value.indexOf('-')) {
+				startDateSelected = true;
+			} else {
+				startDateSelected = false;
+			}
+			changeHighlighterText();
+		}
+	}
+
+	const changeHighlighterText = (highlight = true) => {
+		if (highlight) {
+			const value = ref.value;
+			const hypenIndex = value.indexOf('-');
+			if (startDateSelected) {
+				highlighterRef.innerHTML = value.substring(0, hypenIndex - 1);
+				highlighterRef.style.left = '16px';
+			} else {
+				highlighterRef.innerHTML = value.substring(hypenIndex + 1);
+				highlighterRef.style.left = '102px';
+			}
+			highlighterRef.style.display = 'flex';
+		} else {
+			highlighterRef.innerHTML = '';
+			highlighterRef.style.display = 'none';
+		}
+	}
 </script>
 
-<div class="bbDaterange {className}">
+<!-- svelte-ignore a11y-no-noninteractive-tabindex -->
+<div tabindex="0" class="bbDaterange {className}" on:focus={handleFocus} on:keydown={handleKeyDown}>
 	{#if label}
 		<Label text={label} {tip} />
 	{/if}
-
-	<input {id} tabindex="0" class="form-control {componentClass} {size}" bind:this={ref} type="daterange" on:focus={handleFocus} on:keydown={handleKeyDown} />
+	<div id={highlighterId} class="daterange-highlighter form-control {componentClass}" bind:this={highlighterRef}></div>
+	<input {id} tabindex="-1" class="daterange-input form-control {componentClass} {size}" bind:this={ref} on:mouseup={handleMouseUp} />
 </div>
 
 <style>
 	/* Theming */
+	.bbDaterange {
+		position: relative;
+	}
 	:root {
 		--litepicker-is-start-color-bg: var(--bs-blue) !important;
 		--litepicker-is-end-color-bg: var(--bs-blue) !important;
@@ -140,6 +201,28 @@
 		--litepicker-button-cancel-color-bg: var(--bg-default) !important;
 		--litepicker-is-today-color: var(--litepicker-day-color) !important;
 	}
+	.daterange-highlighter {
+		display: none;
+		justify-content: center;
+		align-items: center;
+		position: absolute;
+		width: fit-content;
+		padding: 0;
+		font-size: 14px;
+		font-weight: 400;
+		line-height: 16px;
+		background: #0078d7;
+		color: white;
+		border: none;
+		pointer-events: none;
+		z-index: 1;
+	}
+	.daterange-input {
+		position: relative;
+		user-select: auto !important;
+		z-index: 0;
+	}
+
 	:global(.litepicker) {
 		font-family: inherit;
 	}
