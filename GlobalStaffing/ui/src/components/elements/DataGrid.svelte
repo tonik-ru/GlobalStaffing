@@ -92,6 +92,19 @@
 		originalSearchItems = [],
 		mobileColumnsClass = '';
 
+	let rwTmr,
+		cScrTmr,
+		refScoller,
+		refInner,
+		stuckHdr = false,
+		cloneHdr: any,
+		refGridHeader,
+		refSearch,
+		touchendX = 0,
+		touchDirection = '',
+		refGridHeaderH = 0,
+		pageHeaderH = 0;
+
 	if (sortableColumnsIndex && sortableColumnsIndex.indexOf(',') > -1) {
 		sortableColumnsIndex = sortableColumnsIndex.split(',');
 	}
@@ -106,7 +119,6 @@
 		}
 	}
 
-	let pageHeaderH = 0;
 	onMount(async () => {
 		await runConstructors();
 		if (selectable && !dynamicData) {
@@ -308,14 +320,12 @@
 		return THs;
 	};
 
-	function searchTable() {
+	const searchTable = () => {
 		clearTimeout(recSearchTmr);
 		recSearchTmr = setTimeout(function () {
 			isSearching = true;
 
 			if (searchItems.length) {
-				// ADD LOGIC FOR ITEMS SEARCH... work in progress
-
 				let result = []; // will initiate new search result for each search;
 				if (!originalSearchItems.length) {
 					originalSearchItems = searchItems;
@@ -334,9 +344,16 @@
 						}
 					});
 					searchItems = result;
-				} else {
-					// else its array of raw values
+				} else if (typeof searchItems[0] === 'string' && searchString) {
+					// else its array of raw values, its rare case for now
+					searchItems.forEach((item) => {
+						if (item.toString().toLowerCase().indexOf(searchString.toLowerCase()) !== -1) {
+							result.push(item);
+						}
+					});
+					searchItems = result;
 				}
+
 				if (searchString == '' || searchString == null) {
 					// resetting old original value to view all data
 					searchItems = originalSearchItems;
@@ -383,7 +400,7 @@
 				isSearching = false;
 			}, 200);
 		}, 250);
-	}
+	};
 
 	const clearSearch = () => {
 		searchString = '';
@@ -420,16 +437,6 @@
 		prevSortingID = sortingID;
 		dispatch('sorted');
 	};
-
-	let rwTmr,
-		cScrTmr,
-		refScoller,
-		refInner,
-		stuckHdr = false,
-		cloneHdr: any,
-		refGridHeader,
-		refSearch,
-		refGridHeaderH = 0;
 
 	$: scrollParentWidth = ref && ref.offsetWidth;
 
@@ -566,9 +573,6 @@
 			}
 		}
 	};
-
-	let touchendX = 0,
-		touchDirection = '';
 
 	const handleTouch = (e) => {
 		if (touchendX && e.changedTouches[0].screenX < touchendX) touchDirection = 'left';
