@@ -11,6 +11,7 @@
 {#if $BSHandler.open}
 	{#key $BSHandler.version}
 		<BottomSheet
+			parentElement="body"
 			bind:open={$BSHandler.open}
 			{className}
 			bind:title={$BSHandler.title}

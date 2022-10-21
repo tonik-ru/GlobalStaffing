@@ -195,7 +195,7 @@
 				{/if}
 			</div>
 		{:else if open && !$device.desktop && hasSlots}
-			<BottomSheet bind:open>
+			<BottomSheet bind:open parentElement="body">
 				<slot />
 				{#if items.length > 0}
 					{#each items as item}

@@ -13,12 +13,16 @@
 <script lang="ts">
 	import { BSHandler, BSReset } from '../modals/modalHandler';
 	import { scrollY } from 'svelte-window-stores/viewport';
-	import { createEventDispatcher } from 'svelte';
+	import { createEventDispatcher, tick } from 'svelte';
 	import { CupertinoPane } from 'cupertino-pane';
 	import { BackdropModule, FitHeightModule } from 'cupertino-pane/dist/modules';
 	import { onMount } from 'svelte';
 
-	export let open: boolean = false,
+	let randomN = Math.floor(Math.random() * 10000);
+
+	export let id = 'bbBS-' + randomN,
+		parentElement = '',
+		open: boolean = false,
 		className: string = '',
 		title: string = '',
 		componentClass: string = '',
@@ -32,33 +36,45 @@
 		itemValueKey = 'value';
 	let pane;
 	let prevSelectedValue = undefined;
+	let destroyed = false;
 
 	const dispatch = createEventDispatcher();
 
+	let isMounted = false;
 	onMount(async () => {
+		isMounted = true;
+	});
+
+	const showPane = async () => {
+		destroyed = false;
+		await tick();
+		console.log('run');
+		document.body.classList.add('noScroll');
+		document.documentElement.classList.add('noScroll');
+		handleItemsConstructor();
+		// if (!pane) return;
+
+		if (!parentElement) parentElement = `#${id}`;
+
 		pane = new CupertinoPane('.cupertino-pane', {
-			parentElement: '#bba',
+			parentElement: parentElement,
 			backdrop: true,
+			cssClass: `${id}`,
 			buttonDestroy: true,
 			bottomClose: true,
 			modules: [BackdropModule, FitHeightModule],
 			fitHeight: true,
+			// zStack: {
+			// 	pushElements: parentElement == 'body' ? ['#bba'] : [],
+			// 	cardZScale: 0.98,
+			// },
 		});
 		await pane.present({ animate: true });
-		pane.calcFitHeight();
-		pane.updateScreenHeights();
 		pane.on('onBackdropTap', () => destroyPane());
 		pane.on('onDidDismiss', () => destroyPane());
-
-		if (open) showPane();
-	});
-
-	const showPane = () => {
-		document.body.classList.add('noScroll');
-		document.documentElement.classList.add('noScroll');
-		handleItemsConstructor();
-		if (!pane) return;
-		pane.present({ animate: true });
+		pane.on();
+		pane.calcFitHeight();
+		pane.updateScreenHeights();
 	};
 
 	$: if (open) {
@@ -67,14 +83,28 @@
 		destroyPane();
 	}
 
-	const destroyPane = () => {
-		open = false;
+	const destroyPane = async () => {
+		if (destroyed) return;
+		destroyed = true;
+		if (pane) {
+			await pane.destroy({ animate: true, destroyButton: true });
+			if (pane) {
+				if (pane.el) {
+					pane.el.remove();
+				}
+				if (pane.paneEl) {
+					pane.paneEl.remove();
+				}
+				if (pane.wrapperEl) {
+					pane.wrapperEl.remove();
+				}
+			}
+		}
+		pane = undefined;
 		document.body.classList.remove('noScroll');
 		document.documentElement.classList.remove('noScroll');
+		open = false;
 		dispatch('close');
-		if (pane) {
-			pane.destroy();
-		}
 	};
 
 	const handleItemSelect = (item) => {
@@ -112,26 +142,28 @@
 	};
 </script>
 
-<div class="bbBottomSheet {className ? className : ''}">
-	<div class="cupertino-pane {componentClass ? componentClass : ''}">
-		{#if title}
-			<h2>{title}</h2>
-		{/if}
-		<div class="content" overflow-y hide-on-bottom>
-			<slot />
-			{#if items.length}
-				<div class="bbHM_items d-flex flex-column">
-					{#each items as item}
-						{#if item}
-							<span class="bbHM_item d-flex flex-column ai-s jc-c px-2" on:click={() => handleItemSelect(item)}>
-								{item[itemTextKey]}
-							</span>
-						{/if}
-					{/each}
-				</div>
+<div {id} class="bbBottomSheet {className ? className : ''}">
+	{#if open}
+		<div class="cupertino-pane {componentClass ? componentClass : ''}">
+			{#if title}
+				<h2>{title}</h2>
 			{/if}
+			<div class="content" hide-on-bottom>
+				<slot />
+				{#if items.length}
+					<div class="bbHM_items d-flex flex-column">
+						{#each items as item}
+							{#if item}
+								<span class="bbHM_item d-flex flex-column ai-s jc-c px-2" on:click={() => handleItemSelect(item)}>
+									{item[itemTextKey]}
+								</span>
+							{/if}
+						{/each}
+					</div>
+				{/if}
+			</div>
 		</div>
-	</div>
+	{/if}
 </div>
 
 <style>
