@@ -86,12 +86,12 @@
 	$: {
 		routeName = $activeRoute.leaf.node.meta?.title ? $activeRoute.leaf.node.meta.title : $activeRoute.leaf.node.name;
 		pageTitle = routeName == '[any]' ? '' : routeName;
-		if ($activeRoute.leaf.urlFragment == '' && $activeRoute.leaf.node.name == 'index' && $activeRoute.leaf.route.url === '/') {
+		if (routeName === 'Dashboard') {
 			isDashboard = true;
 		} else {
 			isDashboard = false;
 		}
-		if (isDashboard || ($activeRoute.leaf.node.name == 'index' && !routeName)) pageTitle = '';
+		if (isDashboard || ($activeRoute.leaf.node.name.toLowerCase() == 'index' && !routeName)) pageTitle = '';
 
 		if (passFunction) {
 			if (passFunction == 'wizard-0') {

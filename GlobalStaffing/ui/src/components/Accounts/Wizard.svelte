@@ -120,7 +120,7 @@
 						items={[
 							{ text: 'Create Wallet', value: walletType.DEFAULT_WALLET },
 							{ text: 'Monitor Wallet', value: walletType.MONITOR_WALLET },
-							{ text: 'Import Wallet', value: walletType.IMPORT_WALLET, disabled: true },
+							// { text: 'Import Wallet', value: walletType.IMPORT_WALLET, disabled: true },
 						]} />
 				</div>
 

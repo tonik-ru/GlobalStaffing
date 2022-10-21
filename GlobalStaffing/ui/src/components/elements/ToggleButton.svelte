@@ -469,7 +469,7 @@
 									{/if}
 								</div>
 							{:else}
-								<span class="lh-1 mfs90">
+								<span class="lh-1">
 									<span class={ticket ? 'fs110' : ''}>{item[itemTextKey]}</span>
 									{#if item[itemSubKey]}
 										<span class="db w100 clear subtext t-4 fs90 mt-1">{item[itemSubKey]}</span>
@@ -660,12 +660,12 @@
 		}
 
 		.bbTB_w.nav .bbTB_b {
-			height: 44px;
-			padding: 6px 12px;
+			height: var(--control-size-lg);
+			padding: 6px 9px;
 		}
 		.bbTB_w.nav .bbTB_b.sm {
-			height: 42px;
-			padding: 6px 12px;
+			height: var(--control-size-md);
+			padding: 6px 9px;
 		}
 	}
 </style>

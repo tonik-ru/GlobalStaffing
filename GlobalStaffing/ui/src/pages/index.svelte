@@ -1,4 +1,3 @@
-<!-- routify:meta wide=false -->
 <script>
 	import { onMount } from 'svelte';
 	// import Dashboard from '../components/Dashboard/Dashboard.svelte';
@@ -20,6 +19,9 @@
 		isMounted = true;
 	});
 </script>
+
+<!--routify:meta title="Dashboard" -->
+<!--routify:meta wide=false -->
 
 <div class="row g-0 gy-sm-3 g-lg-4 g-xl-5 pb-5">
 	<div class="dash_accounts p-r col col-12 col-sm-12 col-md-12 col-lg-7 col-xl-7 col-xxl-7">

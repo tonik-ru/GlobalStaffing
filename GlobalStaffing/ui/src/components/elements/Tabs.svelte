@@ -634,7 +634,7 @@
 		}
 
 		.bbTabs.nav .bbTab {
-			height: 44px;
+			height: var(--control-size-lg);
 			padding: 6px 12px;
 			font-size: 13px;
 			font-weight: 600;
