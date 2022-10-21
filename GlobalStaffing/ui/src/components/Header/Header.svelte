@@ -9,7 +9,7 @@
 	import Hamburger from './Hamburger.svelte';
 	import { fly } from 'svelte/transition';
 	import { quintOut } from 'svelte/easing';
-	import { device, mobilesearch, src, isProduction } from '../../services/utilities/general';
+	import { device, mobilesearch, src, runA11yKeyup } from '../../services/utilities/general';
 	import Notifications from './Notifications.svelte';
 	import Wizard from '../Payments/Wizard.svelte';
 	import { onDestroy, onMount } from 'svelte';
@@ -175,11 +175,11 @@
 									{/if}
 
 									{#if $permissions.pay}
-										<span class="link" on:click={() => handleWizardOpen(1)}>Pay</span>
+										<span class="link" role="button" tabindex="0" on:keyup={(e) => runA11yKeyup(e, handleWizardOpen, 1)} on:click={() => handleWizardOpen(1)}>Pay</span>
 									{/if}
 
 									{#if $permissions.transfer}
-										<span class="link" on:click={() => handleWizardOpen(0)}>Transfer</span>
+										<span class="link" role="button" tabindex="0" on:keyup={(e) => runA11yKeyup(e, handleWizardOpen, 0)} on:click={() => handleWizardOpen(0)}>Transfer</span>
 									{/if}
 
 									{#if $permissions.invoices}
@@ -187,11 +187,11 @@
 									{/if}
 
 									{#if $permissions.NFTView || $permissions.NFTEdit}
-										<span class="link" on:click={() => $goto('/wattum')}>Wattum</span>
+										<span class="link" role="button" tabindex="0" on:keyup={(e) => runA11yKeyup(e, $goto, '/wattum')} on:click={() => $goto('/wattum')}>Wattum</span>
 									{/if}
 
 									{#if $permissions.clients || $permissions.compliance}
-										<span class="link" on:click={() => $goto('/backoffice')}>Backoffice</span>
+										<span class="link" role="button" tabindex="0" on:keyup={(e) => runA11yKeyup(e, $goto, '/backoffice')} on:click={() => $goto('/backoffice')}>Backoffice</span>
 									{/if}
 
 									<!-- {#if $menus['New Customer'] || $menus['Compliance'] || $menus['Reserves'] || $menus['Exchanges'] || $menus['Blocked IPs'] || $menus['Reports'] || $menus['Cashflow']}
@@ -246,7 +246,7 @@
 								</div>
 							</Device>
 							<Device type="mobile">
-								<div class="flex-1 ai-c jc-c d-flex" on:click={() => $goto('/')}>
+								<div class="flex-1 ai-c jc-c d-flex" on:keyup on:click={() => $goto('/')}>
 									<img class="bbLogo" src="{src}/assets/contenttheme/{$themeID}/logo-icon.svg" alt="logo" />
 								</div>
 							</Device>

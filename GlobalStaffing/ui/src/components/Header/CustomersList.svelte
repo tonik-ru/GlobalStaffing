@@ -10,6 +10,7 @@
 	import Storage from '../../services/utilities/storage';
 	import { goto } from '@roxi/routify';
 	import SmoothScrollbar from 'smooth-scrollbar';
+	import { runA11yKeyup } from '../../services/utilities/general';
 
 	export let customers = undefined;
 	export let preventCompClose = false;
@@ -125,14 +126,25 @@
 			<div class="w100 mb-1">
 				<div class="d-flex flex-column">
 					<span class="db t-6 fs110 d-flex flex-row gap-x-2 lh-1 mb-0 ai-c" on:mouseover={() => (clipboard = true)} on:focus on:mouseleave={() => (clipboard = false)}>
-						<span class="d-flex flex-row gap-1 ai-c c-p" on:click={() => $goto('/settings/personal/user')}>
+						<span
+							class="d-flex flex-row gap-1 ai-c c-p"
+							tabindex="0"
+							role="button"
+							on:keyup={(e) => runA11yKeyup(e, $goto, '/settings/personal/user')}
+							on:click={() => $goto('/settings/personal/user')}>
 							{$accountInformation.firstName}
 							{#if $accountInformation.kycApproved}
 								<SvgIcon icon="check-circle-green" size={12} data-tip="KYC approved" />
 							{:else if !$accountInformation.kycApproved && $accountInformation.kycSubmitted}
 								<SvgIcon icon="nopack/animated-fixed-loader" size={14} data-tip="KYC approval pending" />
 							{:else}
-								<span class="c-p" style="height:19px" on:click|preventDefault={() => location.replace('/login?getKYC')}>
+								<span
+									class="c-p"
+									style="height:19px"
+									tabindex="0"
+									role="button"
+									on:keyup={(e) => runA11yKeyup(e, location.replace, '/login?getKYC')}
+									on:click|preventDefault={() => location.replace('/login?getKYC')}>
 									<SvgIcon icon="warning-red" size={14} data-tip="KYC not submitted" />
 								</span>
 							{/if}
