@@ -1,14 +1,10 @@
 <script lang="ts">
-	import { SvgIcon, Link, ToggleButton, Input, Dropdown, SectionReveal, Label, Phone, Button, Ticket, TicketsGroup, RegexMatch, Boundary, Tip, ToggleSwitch } from '../../../services/elements';
-	import { publicTokens, accountInformation, publicTokensConsolidated, menus } from '../../../services/utilities/stores';
+	import { Link, Input, Dropdown, Label } from '../../../services/elements';
 	import { permissions } from '../../../services/utilities/permissions';
 	import RecipientInformation from '../RecipientInformation.svelte';
 	import { destinationTypes, profileSegments } from '../../../services/misc/types';
 
-	export let PaymentsInterface;
-	export let NewProfile;
-	export let NewRecipient;
-	export let payments;
+	export let PaymentsInterface, NewProfile, NewRecipient, payments;
 </script>
 
 {#if NewProfile.segment == profileSegments.Bank}
@@ -53,4 +49,4 @@
 				bind:selectedValue={PaymentsInterface.objects.withdrawAppID} />
 		</div>
 	{/if}
-{:else}{/if}
+{/if}

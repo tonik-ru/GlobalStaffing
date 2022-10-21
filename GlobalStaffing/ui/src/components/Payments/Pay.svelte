@@ -14,6 +14,7 @@
 	import ExchangeConfig from './Components/ExchangeConfig.svelte';
 	import { permissions } from '../../services/utilities/permissions';
 	import RecipientInformation from './RecipientInformation.svelte';
+	import { runA11yKeyup } from '../../services/utilities/general';
 
 	export let PaymentsInterface: any = [],
 		payments: any = [];
@@ -72,7 +73,12 @@
 							<svelte:fragment slot="acTop">
 								{#if $PaymentsInterface.recipient.name}
 									<RegexMatch regexReject={/^(?=.*[0-9])(?=.*[a-zA-Z])([a-zA-Z0-9]+)$/gi} value={$PaymentsInterface.recipient.name}>
-										<div class="d-flex flex-row gap-1 p-3 bg-default h-primary c-p" on:click={payments.paySomeoneNew()}>
+										<div
+											class="d-flex flex-row gap-1 p-3 bg-default h-primary c-p"
+											role="button"
+											tabindex="0"
+											on:keyup={(e) => runA11yKeyup(e, payments.paySomeoneNew)}
+											on:click={payments.paySomeoneNew()}>
 											<SvgIcon icon="user-add" size={20} />
 											<span class="fs110">
 												Pay someone new: <b>{$PaymentsInterface.recipient.name}</b>
@@ -247,10 +253,22 @@
 												{/if}
 												{#if $permissions.pay}
 													<div class="d-flex ms-auto ai-c jc-c gap-1">
-														<span data-tip="Edit Profile" class="c-p lh-1" on:click|preventDefault|stopPropagation={() => payments.wizardEditProfile(profile.id)}>
+														<span
+															data-tip="Edit Profile"
+															class="c-p lh-1"
+															role="button"
+															tabindex="0"
+															on:keyup={(e) => runA11yKeyup(e, payments.wizardEditProfile, profile.id)}
+															on:click|preventDefault|stopPropagation={() => payments.wizardEditProfile(profile.id)}>
 															<SvgIcon icon="pencil-square-o" size={18} />
 														</span>
-														<span data-tip="Remove Profile" class="c-p lh-1" on:click|preventDefault|stopPropagation={() => payments.wizardRemoveProfile(profile)}>
+														<span
+															data-tip="Remove Profile"
+															class="c-p lh-1"
+															role="button"
+															tabindex="0"
+															on:keyup={(e) => runA11yKeyup(e, payments.wizardRemoveProfile, profile)}
+															on:click|preventDefault|stopPropagation={() => payments.wizardRemoveProfile(profile)}>
 															<SvgIcon icon="trash-o" size={18} className="text-danger" />
 														</span>
 													</div>
