@@ -369,12 +369,12 @@ BEGIN
 				and app.deleteDate is null and a.deleteDate is null
 	else
 		if @coinCode = '' --bank/exchange
-			select @accountID = a.id, @typeID = typeID, @coinCode = isnull(app.bankName,'USDC') 
+			select @accountID = a.id, @typeID = typeID, @appID = app.id, @coinCode = isnull(app.bankName,'USDC') 
 			from vCustomerApp app inner join customerAccount a on a.appGroupID = app.groupID 
 			where app.customerID = @customerID and bankID = @walletAddress 
 					and app.deleteDate is null and a.deleteDate is null
 		else
-			select @accountID = a.id, 
+			select @accountID = a.id, @appID = app.id, 
 				 @typeID = case when a.typeID = 2 and isnull(secretKeyID,'') = '' and isnull(bbSecretKeyID,'') = '' then 5 --readonly wallet = exchange
 							when a.typeID = 7 then 2 --internal use = storage
 							when a.typeID is not null then a.typeID 
@@ -588,7 +588,7 @@ BEGIN
 END
 GO
 
-ALTER FUNCTION [dbo].[fAvailableBalanaceV2]
+create or ALTER FUNCTION [dbo].[fAvailableBalanaceV2]
 (
 	@customerID int,
 	@walletAddress nvarchar(500),
@@ -605,19 +605,19 @@ BEGIN
 		where app.customerID = @customerID and app.plaidID = replace(@walletAddress,'plaid','')
 				and app.deleteDate is null and a.deleteDate is null
 	else if @walletAddress like 'exchange%'
-		select @accountID = a.id, @typeID = typeID, @coinCode = ''
+		select @accountID = a.id, @typeID = typeID, @appID = app.id, @coinCode = ''
 		from vCustomerApp app inner join customerAccount a on a.appGroupID = app.groupID 
 		where app.customerID = @customerID and app.id = replace(@walletAddress,'exchange','')
 				and app.deleteDate is null and a.deleteDate is null
 	else
 		if @coinCode = '' --bank/exchange
-			select top 1 @accountID = a.id, @typeID = typeID, @coinCode = isnull(app.bankName,'USDC') 
+			select top 1 @accountID = a.id, @typeID = typeID, @appID = app.id, @coinCode = isnull(app.bankName,'USDC') 
 			from vCustomerApp app inner join customerAccount a on a.appGroupID = app.groupID 
 			where app.customerID = @customerID and bankID = @walletAddress 
 					and app.deleteDate is null and a.deleteDate is null
 		else
 			select top 1
-				 @accountID = a.id, 
+				 @accountID = a.id, @appID = app.id, 
 				 @typeID = case when a.typeID = 2 and isnull(secretKeyID,'') = '' and isnull(bbSecretKeyID,'') = '' then 5 --readonly wallet = exchange
 							when a.typeID = 7 then 2 --internal use = storage
 							when a.typeID is not null then a.typeID 
