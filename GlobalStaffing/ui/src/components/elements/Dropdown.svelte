@@ -89,6 +89,10 @@
 	export const value: string | number = '';
 	export const onclick: object = {};
 
+	/* Mobile BS specific */
+	let isInitializing = false;
+	/* Mobile BS specific */
+
 	/* variables used in items/options loop */
 	let itemTextKey = 'text',
 		itemValueKey = 'value',
@@ -879,6 +883,7 @@
 		bind:this={ref}
 		class="bbDropDown d-flex flex-row {componentClass != '' ? ' ' + componentClass : ''} {size} {flags ? 'flags' : ''}"
 		class:disabled={disabled != undefined && disabled != false}
+		class:ni={isInitializing}
 		class:active={open}
 		class:bordered={accounts.length > 0 || search}
 		class:error
@@ -1005,7 +1010,7 @@
 </div>
 
 {#if !$device.desktop}
-	<BottomSheet bind:open parentElement="body">
+	<BottomSheet bind:open parentElement="body" bind:isInitializing>
 		<DropdownContent
 			{items}
 			{itemAddonText}

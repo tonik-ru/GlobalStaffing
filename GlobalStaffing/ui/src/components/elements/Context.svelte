@@ -46,52 +46,66 @@
 		isMounted = true;
 	});
 
-	onDestroy(() => {
+	onDestroy(async () => {
 		open = false;
-		handleBSOpen(false);
+		if (!$device.desktop) {
+			await handleBSClose();
+		}
 	});
 
 	/* document event to detect clicks outside element, will close context menu */
 	const documentClick = (event) => {
-		if (event.target.closest('.cupertino-pane-wrapper') || event.target.classList.contains('cupertino-pane-wrapper')) return;
-
-		if (
-			(event.target && ref && ref != event.target && !event.target.closest('.bbContext') && ref.classList.contains('active')) ||
-			(event.target.classList.contains('gs_cm_item') && !keepOpen) ||
-			(event.target.closest('.gs_cm_item') && !keepOpen)
-		) {
-			setTimeout(() => {
-				handleClose();
-			}, 50);
-		}
-		if (ref && ref.classList.contains('active') && event.target.classList.contains('bbContext') && !event.target.classList.contains('active')) {
-			setTimeout(() => {
-				handleClose();
-			}, 50);
-		}
-
-		if (activate && keepOpen && (event.target.classList.contains('gs_cm_item') || event.target.closest('.gs_cm_item'))) {
-			if (event.target.classList.contains('gs_cm_item')) {
-				if (event.target.classList.contains('active')) {
-					event.target.classList.remove('active');
+		if (!event) return;
+		let t = event.target;
+		if (!$device.desktop) {
+			if (t.closest('.cupertino-pane-wrapper') || t.classList.contains('cupertino-pane-wrapper')) {
+				if (!keepOpen && (t.classList.contains('gs_cm_item') || t.closest('.gs_cm_item') || t.closest('.bbHM_item') || t.classList.contains('bbHM_item'))) {
+					setTimeout(() => {
+						handleClose();
+					}, 50);
 				} else {
-					if (single) {
-						ref.querySelectorAll('.gs_cm_item').forEach((el) => {
-							el.classList.remove('active');
-						});
-					}
-					event.target.classList.add('active');
+					return;
 				}
-			} else if (event.target.closest('.gs_cm_item')) {
-				if (event.target.closest('.gs_cm_item').classList.contains('active')) {
-					event.target.closest('.gs_cm_item').classList.remove('active');
-				} else {
-					if (single) {
-						ref.querySelectorAll('.gs_cm_item').forEach((el) => {
-							el.classList.remove('active');
-						});
+			}
+		} else {
+			if (
+				(t && ref && ref != t && !t.closest('.bbContext') && ref.classList.contains('active')) ||
+				(t.classList.contains('gs_cm_item') && !keepOpen) ||
+				(t.closest('.gs_cm_item') && !keepOpen)
+			) {
+				setTimeout(() => {
+					handleClose();
+				}, 50);
+			}
+			if (ref && ref.classList.contains('active') && t.classList.contains('bbContext') && !t.classList.contains('active')) {
+				setTimeout(() => {
+					handleClose();
+				}, 50);
+			}
+
+			if (activate && keepOpen && (t.classList.contains('gs_cm_item') || t.closest('.gs_cm_item'))) {
+				if (t.classList.contains('gs_cm_item')) {
+					if (t.classList.contains('active')) {
+						t.classList.remove('active');
+					} else {
+						if (single) {
+							ref.querySelectorAll('.gs_cm_item').forEach((el) => {
+								el.classList.remove('active');
+							});
+						}
+						t.classList.add('active');
 					}
-					event.target.closest('.gs_cm_item').classList.add('active');
+				} else if (t.closest('.gs_cm_item')) {
+					if (t.closest('.gs_cm_item').classList.contains('active')) {
+						t.closest('.gs_cm_item').classList.remove('active');
+					} else {
+						if (single) {
+							ref.querySelectorAll('.gs_cm_item').forEach((el) => {
+								el.classList.remove('active');
+							});
+						}
+						t.closest('.gs_cm_item').classList.add('active');
+					}
 				}
 			}
 		}
@@ -122,7 +136,7 @@
 				}
 			}, 50);
 		} else {
-			handleBSOpen(true);
+			handleBSOpen();
 		}
 	};
 
@@ -132,32 +146,34 @@
 			body.classList.remove('sheetOpen');
 		}
 		open = false;
-		handleBSOpen(false);
+		if (!$device.desktop) {
+			handleBSClose();
+		}
 	};
 
-	const handleBSOpen = (open) => {
-		if (!$device.desktop) {
-			if (!hasSlots) {
-				const _BSCreate = new BSCreate();
-				if (open) {
-					_BSCreate.open = true;
-					// _BSCreate.title = 'title';
-					_BSCreate.items = items;
-					// _BSCreate.itemsConstructor = itemsConstructor;
-					_BSCreate.onSelect = (selectedValue, item) => handleBSItemSelect(selectedValue, item);
-					_BSCreate.onClose = () => handleClose;
-					_BSCreate.create();
-				} else {
-					_BSCreate.open = false;
-					_BSCreate.create();
-				}
-			} else {
-			}
+	let _BSCreate = undefined;
+	const handleBSOpen = async () => {
+		if (!$device.desktop && !hasSlots) {
+			_BSCreate = new BSCreate();
+			_BSCreate.open = true;
+			// _BSCreate.title = 'title';
+			_BSCreate.items = items;
+			// _BSCreate.itemsConstructor = itemsConstructor;
+			_BSCreate.onSelect = (selectedValue, item) => handleBSItemSelect(selectedValue, item);
+			_BSCreate.onClose = () => handleClose;
+			_BSCreate.create();
 		}
+	};
+
+	const handleBSClose = async () => {
+		if (!_BSCreate) return;
+		await _BSCreate.destroy();
+		_BSCreate = undefined;
 	};
 
 	const handleBSItemSelect = (selectedValue, item) => {
 		open = false;
+		handleBSClose();
 		selectedValue = selectedValue;
 		if (item && typeof item.onClick == 'function') {
 			item.onClick();
@@ -194,26 +210,27 @@
 					{/each}
 				{/if}
 			</div>
-		{:else if open && !$device.desktop && hasSlots}
-			<BottomSheet bind:open parentElement="body">
-				<slot />
-				{#if items.length > 0}
-					{#each items as item}
-						{#if item}
-							{#if Object.keys(item).length == 0}
-								<hr />
-							{:else}
-								<span class="gs_cm_item px-3 py-2 lh-sm {item.class}" value={item.value} on:click={item.onClick || undefined} on:keyup>
-									{#if item.icon} <SvgIcon icon={item.icon} size="xs" /> {/if}
-									{item.text}
-								</span>
-							{/if}
-						{/if}
-					{/each}
-				{/if}
-			</BottomSheet>
 		{/if}
 	</div>
+	{#if open && !$device.desktop && hasSlots}
+		<BottomSheet bind:open parentElement="body">
+			<slot />
+			{#if items.length > 0}
+				{#each items as item}
+					{#if item}
+						{#if Object.keys(item).length == 0}
+							<hr />
+						{:else}
+							<span class="gs_cm_item px-3 py-2 lh-sm {item.class}" value={item.value} on:click={item.onClick || undefined} on:keyup>
+								{#if item.icon} <SvgIcon icon={item.icon} size="xs" /> {/if}
+								{item.text}
+							</span>
+						{/if}
+					{/if}
+				{/each}
+			{/if}
+		</BottomSheet>
+	{/if}
 {/if}
 
 <style>

@@ -1,4 +1,4 @@
-import { writable } from 'svelte/store';
+import { writable, get } from 'svelte/store';
 
 class ModalInterface {
 	// IF ADD, DON'T FORGET TO ALSO ADD ON RESET BELOW
@@ -132,6 +132,15 @@ export class BSCreate extends BSInterface {
 		this.selectedValue = r.selectedValue;
 		this.selectedItem = r.selectedItem;
 		this.onClose = r.onClose;
+
+		console.log('create');
+	};
+
+	destroy = async () => {
+		let _BSHandler = get(BSHandler);
+		_BSHandler.open = false;
+		console.log('_BSHandlerClopse');
+		BSHandler.update((value) => (value = _BSHandler));
 	};
 }
 export const BSReset = async () => {
