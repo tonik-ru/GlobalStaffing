@@ -228,7 +228,7 @@
 					<div class="d-flex flex-row bg-white mbg-none p0 ss msn br-100 mor2">
 						<Context
 							data-tip="Filters"
-							className="dashScope hasTitle btn-{anyFilter ? 'primary' : 'white-default'} btr0 bbr0"
+							className="dashScope hasTitle btn-{anyFilter ? 'primary selected' : 'white-default'} btr0 bbr0"
 							icon="filter"
 							iconSize="xxxs"
 							keepOpen

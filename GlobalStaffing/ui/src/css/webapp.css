@@ -860,7 +860,7 @@ html.no-touch .btn.white.wire:hover { background: var(--bg-white); border-color:
 
 .btn-primary { color: var(--bg-primary-text); background-color: var(--bg-primary); border-color: var(--bg-primary); }
 /* .btn-primary:not(:disabled):not(.disabled):active, .btn-primary:not(:disabled):not(.disabled).active, .show > .btn-primary.dropdown-toggle { color: var(--bg-primary-text); background-color: var(--bg-primary); border-color: var(--bg-primary); } */
-.btn-primary:hover, .btn-primary.active { color: var(--bg-primary-hover-text); background-color: var(--bg-primary-hover); border-color: var(--bg-primary-hover); }
+.btn-primary:hover, .btn-primary.active, .btn-primary.selected { color: var(--bg-primary-hover-text); background-color: var(--bg-primary-hover); border-color: var(--bg-primary-hover); }
 /* .btn-primary:focus, .btn-primary.focus, .btn-primary:not(:disabled):not(.disabled):active:focus, .btn-primary:not(:disabled):not(.disabled).active:focus, .show > .btn-primary.dropdown-toggle:focus { box-shadow: 0 0 0 0.2rem rgba(38, 143, 255, 0.5); } */
 
 .muted { color: var(--text-muted); }

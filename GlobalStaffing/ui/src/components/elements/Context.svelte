@@ -240,20 +240,6 @@
 		justify-content: center;
 		min-width: var(--control-size-md);
 	}
-	:global(.bbContext.btn-primary) {
-		background: var(--bg-primary) !important;
-	}
-	:global(.bbContext.btn-primary *) {
-		color: var(--text-color);
-	}
-	:global(.bbContext.btn-primary > svg) {
-		color: var(--bg-primary-text) !important;
-		fill: var(--bg-primary-text) !important;
-	}
-	:global(.bbContext.kind-white) {
-		background-color: var(--bg-white);
-	}
-
 	.bbContext {
 		position: relative;
 		width: var(--control-size-md);
@@ -373,6 +359,29 @@
 	}
 	.gs_cm_item.text-danger {
 		color: var(--color-danger) !important;
+	}
+
+	:global(.bbContext.btn-primary) {
+		background: var(--bg-primary) !important;
+	}
+	:global(.bbContext.btn-primary *) {
+		color: var(--text-color) !important;
+	}
+	:global(.bbContext.btn-primary > svg) {
+		color: var(--bg-primary-text) !important;
+		fill: var(--bg-primary-text) !important;
+	}
+
+	:global(.bbContext.btn-primary.active, .bbContext.btn-primary.selected) {
+		background: var(--bg-primary-hover) !important;
+	}
+	:global(.bbContext.btn-primary.active > svg, .bbContext.btn-primary.selected > svg) {
+		color: var(--bg-primary-hover-text) !important;
+		fill: var(--bg-primary-hover-text) !important;
+	}
+
+	:global(.bbContext.kind-white) {
+		background-color: var(--bg-white) !important;
 	}
 
 	/* desktop only */
