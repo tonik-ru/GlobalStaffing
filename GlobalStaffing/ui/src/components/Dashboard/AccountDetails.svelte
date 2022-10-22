@@ -480,7 +480,7 @@
 							<div class="d-flex flex-row ai-c jc-between mb-2">
 								<h6 class="mb0 pb0">Recent Activity</h6>
 								<Dropdown
-									size="xs"
+									size="md"
 									className="wfc"
 									style="top:0; {$device.mobile ? 'right:15px' : 'right:25px'} ;"
 									items={[

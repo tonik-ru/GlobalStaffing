@@ -1007,34 +1007,33 @@
 	{#if allowProgrammaticUpdate}
 		<input hidden id="{id}_i" bind:value={ref_i_selectedValue} readonly on:input={handleRefiInput} />
 	{/if}
+	{#if !$device.desktop}
+		<BottomSheet bind:open parentElement="body" bind:isInitializing>
+			<DropdownContent
+				{items}
+				{itemAddonText}
+				{itemAddonSubText}
+				bind:selectedValue
+				bind:selectedItem
+				{itemValueKey}
+				{itemTextKey}
+				{itemValue2Key}
+				{hideSelectedFromList}
+				{sharedItemsObj}
+				{hoverItem}
+				{flags}
+				{coins}
+				{accounts}
+				{codes}
+				{addonParentClass}
+				{itemAddonTextClass}
+				{itemAddonSubTextClass}
+				{addonTitle}
+				{addonTitleClass}
+				bind:interacted />
+		</BottomSheet>
+	{/if}
 </div>
-
-{#if !$device.desktop}
-	<BottomSheet bind:open parentElement="body" bind:isInitializing>
-		<DropdownContent
-			{items}
-			{itemAddonText}
-			{itemAddonSubText}
-			bind:selectedValue
-			bind:selectedItem
-			{itemValueKey}
-			{itemTextKey}
-			{itemValue2Key}
-			{hideSelectedFromList}
-			{sharedItemsObj}
-			{hoverItem}
-			{flags}
-			{coins}
-			{accounts}
-			{codes}
-			{addonParentClass}
-			{itemAddonTextClass}
-			{itemAddonSubTextClass}
-			{addonTitle}
-			{addonTitleClass}
-			bind:interacted />
-	</BottomSheet>
-{/if}
 
 <svelte:head>
 	{#if flags}

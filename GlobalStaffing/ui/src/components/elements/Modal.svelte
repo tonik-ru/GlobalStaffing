@@ -539,7 +539,7 @@
 						<Button
 							kind={actionKind}
 							text={actionText}
-							size="lg"
+							size="lg mbtn-xl"
 							disabled={disabledAction}
 							onClick={!postURL ? (singleAction && message && !validate ? () => close(true) : submit) : undefined}
 							postURL={postURL || undefined}
@@ -547,7 +547,7 @@
 							validate={validate && typeof validate == 'boolean' ? 'bbModal' + randomN : validate || undefined}
 							on:submit={submit} />
 					{/if}
-					{#if ((!singleAction || hidePrimaryButton) && !hideCloseButton && ((!mobileBarTitle && $device.desktop) || $device.desktop)) || (!$device.desktop && !fullSize && (singleAction || hidePrimaryButton || postURL || validate))}
+					{#if ((!singleAction || hidePrimaryButton) && !hideCloseButton && ((!mobileBarTitle && $device.desktop) || $device.desktop)) || (!$device.desktop && !fullSize && (singleAction || hidePrimaryButton || postURL || validate) && closeButtonText !== actionText)}
 						<Button kind="default" className={widget || fullSize ? 'round' : ''} size={widget || fullSize ? 'sm' : 'lg'} text={closeButtonText} onClick={() => close(true)} />
 					{/if}
 				</div>

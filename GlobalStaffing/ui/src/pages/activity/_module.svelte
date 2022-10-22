@@ -34,6 +34,7 @@
 		<Tabs
 			full={false}
 			mobileKind="nav"
+			className="mb-3 mb-md-0"
 			tabs={[
 				{ name: 'Debit', path: './index', title: _.GetLabel('Credit/Debits') },
 				{ name: 'Schedule', path: './scheduled', title: _.GetLabel('Scheduled') },
