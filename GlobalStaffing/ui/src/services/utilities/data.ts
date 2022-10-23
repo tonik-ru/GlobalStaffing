@@ -44,7 +44,7 @@ export default class Data {
 		let response;
 		let postConfig = [actionName, arg ? arg : {}];
 		if (options && options.cache) {
-			postConfig.push({ cache: options.cache, cacheMaxAgeSeconds: options.cacheMaxAgeSeconds, forceNewCache: options.forceNewCache });
+			postConfig.push({ cache: options.cache ? true : false, cacheMaxAgeSeconds: options.cacheMaxAgeSeconds, forceNewCache: options.forceNewCache ? true : false });
 		}
 		if (options && options.loader) {
 			response = await fetch.POSTJSON(...postConfig);

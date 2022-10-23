@@ -128,7 +128,11 @@ export const getAccounts = async (options: getAccountsOptions = { forceRerender:
 		await updateStore.update();
 	}
 
-	let request = await data.download('getAccounts', { dashboard: true }, { loader: options.loader, cache: options.cache ? true : false, cacheMaxAgeSeconds: 3600 });
+	let request = await data.download(
+		'getAccounts',
+		{ dashboard: true },
+		{ loader: options.loader, cache: options.cache ? true : false, cacheMaxAgeSeconds: 3600, forceNewCache: options.forceNewCache ? true : false }
+	);
 	let d = await processAccounts(request);
 	accountsLength = d.length;
 
@@ -386,7 +390,7 @@ export class Accounts {
 	};
 
 	deleteApp = async (account, settings = false, confirmed = false) => {
-		if (account && account.balanceFiat > 0) {
+		if (account && account.balanceFiat > 0 && (account.isTransferAllowed || account.isCreditAccount || account.isPaymentAllowed)) {
 			modal.modalType = 'Error';
 			modal.modalOpen = true;
 			modal.modalProps = {

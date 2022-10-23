@@ -541,7 +541,7 @@
 							text={actionText}
 							size="lg mbtn-xl"
 							disabled={disabledAction}
-							onClick={!postURL ? (singleAction && message && !validate ? () => close(true) : submit) : undefined}
+							onClick={!postURL ? (singleAction && message && !validate ? () => close(true) : !validate && !postURL ? submit : undefined) : undefined}
 							postURL={postURL || undefined}
 							postData={postData || undefined}
 							validate={validate && typeof validate == 'boolean' ? 'bbModal' + randomN : validate || undefined}

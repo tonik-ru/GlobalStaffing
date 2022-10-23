@@ -17,7 +17,7 @@ export const getApps = async (forcePull = false) => {
 	if (_apps.length && !forcePull) {
 		return _apps;
 	}
-	let responseApps = await fetch.POSTJSON('getApps', {});
+	let responseApps = await fetch.POSTJSON('getApps', {}, { cache: true, cacheMaxAgeSeconds: 3600, forceNewCache: forcePull });
 	let res = [];
 	if (responseApps.ok) {
 		res = await responseApps.json();
@@ -644,7 +644,7 @@ export class Accounts {
 
 	initPage = async (forcePull = false) => {
 		const _AccountsInterface = get(AccountsInterface);
-		const response = await fetch.POSTJSON('getAccounts', { dashboard: true });
+		const response = await fetch.POSTJSON('getAccounts', { dashboard: true }, { cache: true, cacheMaxAgeSeconds: 3600, forceNewCache: forcePull });
 
 		let res = undefined;
 		if (response.ok) {
