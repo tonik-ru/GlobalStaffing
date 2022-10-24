@@ -3,6 +3,7 @@ Imports GlobalStaffing
 Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingService.Dto
+Imports GlobalStaffing.Core.CacheManager.CacheExtensions
 
 <WorkingPeriod(60)>
 Public Class TransactionDurationCheckProcessor
@@ -14,6 +15,8 @@ Public Class TransactionDurationCheckProcessor
     Private _transactions As List(Of Transaction)
     Private _skipCustomers As HashSet(Of Integer) = New HashSet(Of Integer)()
     Private _msgService As MessagesService
+    Private _custProfiles As Dictionary(Of Integer, List(Of DestinationProfile)) = New Dictionary(Of Integer, List(Of DestinationProfile))()
+    Private _cache As NamedCache
 
     Private Shared _notifications As Dictionary(Of Integer, List(Of DurationNotification)) = New Dictionary(Of Integer, List(Of DurationNotification))()
 
@@ -21,6 +24,7 @@ Public Class TransactionDurationCheckProcessor
         _sdrService = ServiceFactory.GetStateDurationRulesService()
         _etService = ServiceFactory.GetEtherTokenService()
         _msgService = ServiceFactory.GetMessagesService()
+        _cache = ServiceFactory.GetJsonCache()
     End Sub
 
     Protected Overrides Function RunAsync() As Task
@@ -34,12 +38,35 @@ Public Class TransactionDurationCheckProcessor
         If Not _transactions.Any() Then Return
 
         _rules = Await _sdrService.GetAllItems().ConfigureAwait(False)
+        _rules = _rules.Where(Function(x) x.IsActive).ToList()
 
         For Each tx In _transactions
             If ExitRequested Then Exit For
 
             Await ProcessTransaction(tx).ConfigureAwait(False)
         Next
+    End Function
+
+    Private Async Function GetDestinationProfile(customerId As Integer, id As Integer) As Task(Of DestinationProfile)
+        Dim custProfiles As List(Of DestinationProfile) = Nothing
+        If Not _custProfiles.TryGetValue(customerId, custProfiles) Then
+            Dim dsProfiles = Await SessionBasket.ProfilesForCustomerAsync(customerId).ConfigureAwait(False)
+            custProfiles = dsProfiles.Tables(0).Select().Select(Function(x) New DestinationProfile(x)).ToList()
+            _custProfiles(customerId) = custProfiles
+        End If
+
+        Return custProfiles.FirstOrDefault(Function(x) x.ID = id)
+    End Function
+
+    'we care only about Wyre, because it takes up to 3 business days
+    'all the rest should be fast, so no significant difference if this is wallet->binance, or wallet->wallet transfer.
+    'if we want, we can hanle this with ExchangeState parameter
+    Private Async Function GetTargetExchange(tx As Transaction) As Task(Of eExchangeType)
+        Dim p = Await GetDestinationProfile(tx.CustomerID, tx.profileID).ConfigureAwait(False)
+        If p Is Nothing Then Throw New ApplicationException($"Profile Id: {tx.profileID} not found")
+
+        If p.withdrawExchangeID > 0 Then Return DirectCast(p.withdrawExchangeID, eExchangeType)
+        Return eExchangeType.None
     End Function
 
     Private Async Function ProcessTransaction(tx As Transaction) As Task
@@ -50,11 +77,8 @@ Public Class TransactionDurationCheckProcessor
 
             Dim betterRuleExists = False
             For Each r2 In _rules
-                Dim otherMatches = Await TransactionMatchesRule(r2, tx).ConfigureAwait(False) AndAlso IsSecondDurationRuleMatchesBetter(rule, r2)
-                If otherMatches Then
-                    betterRuleExists = True
-                    Exit For
-                End If
+                betterRuleExists = Await TransactionMatchesRule(r2, tx).ConfigureAwait(False) AndAlso IsSecondDurationRuleMatchesBetter(rule, r2)
+                If betterRuleExists Then Exit For
             Next
             If betterRuleExists Then Continue For
 
@@ -68,12 +92,14 @@ Public Class TransactionDurationCheckProcessor
 
             If stateDur <= maxDuration Then Continue For
 
-            Dim prevNotifications = GetPrevNotifications(tx)
+            'Dim prevNotifications = GetPrevNotifications(tx)
+            Dim lastNotification = GetLastNotification(tx)
 
-            Dim notificationsCount = prevNotifications.Count()
+            Dim notificationsCount = 0
             Dim lastNotificationDate = DateTime.MinValue
-            If notificationsCount > 0 Then
-                lastNotificationDate = prevNotifications.First().Dt
+            If lastNotification IsNot Nothing Then
+                notificationsCount = lastNotification.Count
+                lastNotificationDate = lastNotification.LastDt
             End If
 
             'we double 10min interval each time
@@ -94,29 +120,28 @@ Public Class TransactionDurationCheckProcessor
 
             If DateTime.Now <= nextMinDate Then Continue For
 
-            If tx.type = eTransactionType.VendorAutoPay AndAlso tx.confirmStatus = eTransactionStatus.Pending AndAlso If(tx.LastError, "").ToLower().StartsWith("Not enough balance to complete forced transaction".ToLower()) Then
+            If tx.type = eTransactionType.VendorAutoPay AndAlso If(tx.LastError, "").ToLower().StartsWith("Not enough balance to complete forced transaction".ToLower()) Then
                 _skipCustomers.Add(tx.CustomerID)
                 Return
             End If
 
             Dim msg = $"Transaction {tx.id}, ConfirmStatus: {tx.confirmStatus} for {stateDur:c}. "
-            If tx.ExchangeState <> GlobalStaffingCrypto.ExchangeTaskState.New Then msg = msg & $"ExchangeState: {tx.ExchangeState}, "
-            msg = msg & $"Amount: {tx.fromAmount} {tx.fromCoinCode}@{tx.fromNetwork}->{tx.toCoinCode}@{tx.Network}"
+            If tx.ExchangeState <> GlobalStaffingCrypto.ExchangeTaskState.New Then msg &= $"ExchangeState: {tx.ExchangeState}, "
+            msg &= $"Amount: {tx.fromAmount} {tx.fromCoinCode}@{tx.fromNetwork}->{tx.toCoinCode}@{tx.Network}"
+            If Not String.IsNullOrEmpty(tx.LastError) Then msg &= $" Error: {tx.LastError}"
 
             Logger.Info($"TransactionDurationCheckProcessor", msg)
 
-            Dim dn = New DurationNotification With
-            {
-                .TransactionId = tx.id,
-                .ConfirmStatus = tx.confirmStatus,
-                .ExchangeState = tx.ExchangeState,
-                .Dt = DateTime.Now
-            }
+            If lastNotification Is Nothing Then
+                lastNotification = New DurationNotification With
+                {
+                    .TransactionId = tx.id
+                }
+            End If
 
-            AddNotification(dn)
+            AddNotificationV2(lastNotification)
 
             _msgService.EnqueueMessage(eTelegramDestination.Test, msg)
-
 
             Return
         Next
@@ -130,6 +155,22 @@ Public Class TransactionDurationCheckProcessor
         End If
         lst.Add(dn)
     End Sub
+
+    Private Sub AddNotificationV2(dn As DurationNotification)
+        Dim key = $"DCN_{dn.TransactionId}"
+        dn.Count += 1
+        dn.LastDt = DateTime.Now
+        _cache.Insert(key, dn, New CreatePolicy(TimeSpan.FromHours(72), True), True, False)
+    End Sub
+
+    Private Function GetLastNotification(tx As Transaction) As DurationNotification
+        Dim key = $"DCN_{tx.id}"
+        Return _cache.Get(Of DurationNotification)(key)
+        'If dn Is Nothing Then
+        '    dn = New DurationNotification With {.TransactionId = tx.id}
+        'End If
+        'Return dn
+    End Function
 
     Private Function GetPrevNotifications(tx As Transaction) As List(Of DurationNotification)
         Dim prevNotifications As List(Of DurationNotification) = Nothing
@@ -146,6 +187,10 @@ Public Class TransactionDurationCheckProcessor
         Else
             token = Await _etService.ResolveEtherTokenAsync(t.toCoinCode, t.Network).ConfigureAwait(False)
         End If
+
+        Dim targetExchange = Await GetTargetExchange(t).ConfigureAwait(False)
+
+        If r.ExchangeId.HasValue AndAlso r.ExchangeId <> targetExchange Then Return False
 
         If r.ConfirmStatus <> eTransactionStatus.Unknown AndAlso r.ConfirmStatus <> t.confirmStatus Then Return False
         If (r.MinExchangeState > 0 AndAlso t.ExchangeState < r.MinExchangeState) OrElse (r.MaxExchangeState > 0 AndAlso t.ExchangeState > r.MaxExchangeState) Then Return False

@@ -8,6 +8,7 @@ Public Class StateDurationCheckRule
     Public Property TokenId As Integer?
     Public Property MaxStateDurationSeconds As Integer
     Public Property IsActive As Boolean
+    Public Property ExchangeId As Integer?
 
     Public Sub New(r As DataRow)
         Id = r.Field(Of Integer)("id")
@@ -17,6 +18,7 @@ Public Class StateDurationCheckRule
         TokenId = r.Field(Of Integer?)("tokenId")
         MaxStateDurationSeconds = r.Field(Of Integer)("maxStateDurationSeconds")
         IsActive = r.Field(Of Boolean)("isActive")
+        ExchangeId = r.Field(Of Integer?)("ExchangeId")
     End Sub
 
 End Class
