@@ -57,7 +57,7 @@
 	<svelte:component
 		this={Modal}
 		bind:open
-		title=""
+		title="New Wallet/Connector"
 		width={600}
 		kind="crystal"
 		actionText="Complete"

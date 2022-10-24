@@ -147,7 +147,7 @@
 					{/if}
 
 					<!-- WIZARD STEPS BAR-->
-					<div class="wiz_sbar w100 z2 d-flex flex-row ai-c jc-c">
+					<div class="wiz_sbar w100 z2 d-flex flex-row ai-c jc-c mt-3 mt-md-0">
 						{#if $PaymentsInterface.ui.wizardStep == 1}
 							<ToggleButton
 								nav

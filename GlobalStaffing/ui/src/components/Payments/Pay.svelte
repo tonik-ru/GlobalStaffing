@@ -32,7 +32,7 @@
 </script>
 
 <Boundary silent>
-	<div id="wiz_transfer" class="row g-3">
+	<div id="wiz_transfer" class="row g-4 g-md-3">
 		{#if !$PaymentsInterface.ui.transactionSuccess}
 			{#if $PaymentsInterface.ui.wizardStep == 1}
 				<div class="col-12">
