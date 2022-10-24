@@ -34,7 +34,7 @@ import Progress from './../components/elements/Progress.svelte';
 import Daterange from './../components/elements/Daterange.svelte';
 import BottomSheet from './../components/elements/BottomSheet.svelte';
 import WalletAddress from './../components/elements/WalletAddress.svelte';
-import ModalHandler from '../components/modals/modalHandler.svelte';
+import ModalHandler from '../components/modals/ModalHandler.svelte';
 import CustomValidator from './../components/elements/CustomValidator.svelte';
 import Alert from './../components/elements/Alert.svelte';
 import Tip from './../components/elements/Tip.svelte';

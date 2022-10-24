@@ -81,8 +81,10 @@
 	/* End element options */
 
 	let isMounted = false,
-		refParent = undefined,
+		refWrapper = undefined,
+		refInnerWrapper = undefined,
 		ref = undefined,
+		acModalPlaceholder = undefined,
 		refIcon = undefined,
 		acRef = undefined,
 		error = false,
@@ -680,6 +682,9 @@
 		acItemNoMatch = false;
 		acResults = [];
 		dispatch('select', { acSelect });
+		if (acMobileModalOpen) {
+			closeACMobileModal();
+		}
 	};
 
 	let processedACArray = [];
@@ -749,15 +754,16 @@
 	};
 
 	const clickOutsideComponent = (event) => {
-		if (!event) return;
+		if (!event || acMobileModalOpen) return;
 		let t = event.target;
-		if (t && ref && t != refParent && t.id != 'bbI' + id && !event.target.closest('#bbI' + id)) {
+		if (t && ref && t != refWrapper && t.id != 'bbI' + id && !event.target.closest('#bbI' + id)) {
 			acOpen = false;
 		}
 	};
 
 	/* document event to detect clicks outside element, will close context menu */
 	const documentClick = (event) => {
+		if (acMobileModalOpen) return;
 		try {
 			if (
 				event.target &&
@@ -804,6 +810,7 @@
 	let acMobileModalComponent;
 	let acMobileModalOpen;
 	const handleACStart = async () => {
+		if (acOpen) return;
 		everFocused = true;
 		if ($device.desktop) {
 			if (autoComplete.length && !acOpen && !value) {
@@ -813,10 +820,21 @@
 				}
 			}
 		} else if (!$device.desktop && autoComplete.length) {
-			await import('./Modal.svelte').then((res) => {
-				acMobileModalComponent = res.default;
-				acMobileModalOpen = true;
-			});
+			if (!acMobileModalOpen) {
+				await import('../modals/ModalHandler.svelte').then((res) => {
+					acMobileModalComponent = res.default;
+					acMobileModalOpen = true;
+				});
+				let refH = refWrapper.clientHeight;
+				refWrapper.style.minHeight = refH + 'px';
+				acModalPlaceholder.appendChild(refInnerWrapper);
+				acModalPlaceholder.appendChild(acRef);
+				ref.focus();
+				acOpen = true;
+				if (!acResults.length) {
+					acResults = autoComplete;
+				}
+			}
 		}
 	};
 
@@ -834,14 +852,22 @@
 			acOpen = true;
 		}
 	};
+
+	const closeACMobileModal = async () => {
+		refWrapper.style.minHeight = '';
+		refWrapper.appendChild(refInnerWrapper);
+		refWrapper.appendChild(acRef);
+		acMobileModalOpen = false;
+		acOpen = false;
+	};
 </script>
 
-<div id={'bbI' + id} bind:this={refParent} class="bbInput w100 {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length} style={wrapperStyle}>
+<div id={'bbI' + id} bind:this={refWrapper} class="bbInput d-flex flex-column w100 {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length} style={wrapperStyle}>
 	{#if label != ''}
 		<Label text={label} {tip} />
 	{/if}
 
-	<div class="bbInput_i d-flex w100 p-r">
+	<div bind:this={refInnerWrapper} class="bbInput_i d-flex w100 p-r" class:isACMobile={acMobileModalComponent}>
 		{#if icon && ref}
 			<div class="bbInput_icon d-flex p-a {iconClass} transform-y--50" bind:this={refIcon} style="top:50%;">
 				<SvgIcon {icon} size={iconSize || undefined} />
@@ -863,7 +889,7 @@
 			name={id != '' && !id.startsWith('bbInput') && name.startsWith('bbInput') ? id : name}
 			use:setType
 			on:focus={highlightOnFocus || undefined}
-			on:focus={handleACStart}
+			on:focus={autoComplete.length ? () => handleACStart() : undefined}
 			on:blur={errorOnBlur || undefined}
 			class="form-control{componentClass != '' ? ' ' + componentClass : ''} {size}  {actionIcon !== '' ? 'bbInput_withActionIcon' : ''}"
 			class:error
@@ -872,7 +898,7 @@
 			bind:value
 			on:input={ref ? userInteracted : undefined}
 			on:input={format != '' && ref ? formatFix : undefined}
-			on:click={handleACStart}
+			on:click={autoComplete.length ? () => handleACStart() : undefined}
 			on:input={format && (format == 'currency' || format.startsWith('currency')) && ref ? bindUnmasked : undefined}
 			on:input={(type == 'password' || type == 'password-confirm') && required && required != 'silent' && required != 'ignorePattern' ? handlePassTyping : undefined}
 			on:input={type == 'pin' && required && required != 'silent' ? handlePinTyping : undefined}
@@ -901,54 +927,74 @@
 			maxlength={maxLength} />
 	</div>
 
-	{#if errorMessage && error}
-		<span class="db w100 text-danger fs80">{errorMessage}</span>
-	{/if}
-
-	{#if isMounted && acOpen}
+	{#if (isMounted && acOpen) || ($device.mobile && autoComplete.length)}
 		<div bind:this={acRef} class="bbInput_ac wfc minW100 d-flex flex-column gap-0">
-			<!-- wrapped in always existing div because of potential store binds to this slot in a component -->
-			<div class="i_ac_t" class:ni={acItemMatch} style={acItemMatch ? 'display:none;' : ''}>
-				<slot name="acTop" />
-			</div>
-			{#if acResults.length}
-				<div class="flex-1 bbInput_ac_i" use:createScrollBar>
-					<div class="scroll-content">
-						{#if acItemsLabel && acResults.length}
-							<Label text={acItemsLabel} className="gs_cm_ac_lbl fs80 m0 px-3 py-2" />
-						{/if}
-						{#each acResults as acItem}
-							<span class="gs_cm_item px-3 py-2 lh-sm c-p wfc minW100 d-flex gap-2 flex-row jc-s ai-c" on:click={() => handleAutoCompleteSelect(acItem)} use:hoverClass>
-								{#if acConstructor}
-									{acItem[acTextKey]}
-									{#if acItem[acValue2Key]}
-										<span class="dn-i">{acItem[acValue2Key]}</span>
-									{/if}
-								{:else}
-									{acItem}
-								{/if}
-
-								{#if acItemOptionIcon || acItemOptionText}
-									<span class="c-p ms-auto hc-listener">
-										{#if acItemOptionIcon}
-											{#if $device.desktop}
-												<span data-tip={acItemOptionText ? acItemOptionText : undefined} on:click|preventDefault|stopPropagation={() => handleACOption(acItem)}>
-													<SvgIcon icon={acItemOptionIcon} size={acItemOptionIconSize} />
-												</span>
-											{/if}
-										{/if}
-									</span>
-								{/if}
-							</span>
-						{/each}
-					</div>
+			{#if acOpen}
+				<!-- wrapped in always existing div because of potential store binds to this slot in a component -->
+				<div class="i_ac_t" class:ni={acItemMatch} style={acItemMatch ? 'display:none;' : ''}>
+					<slot name="acTop" />
 				</div>
+				{#if acResults.length}
+					<div class="flex-1 bbInput_ac_i" use:createScrollBar>
+						<div class="scroll-content">
+							{#if acItemsLabel && acResults.length}
+								<Label text={acItemsLabel} className="gs_cm_ac_lbl fs80 m0 px-3 py-2" />
+							{/if}
+							{#each acResults as acItem}
+								<span class="gs_cm_item px-3 py-2 lh-sm c-p wfc minW100 d-flex gap-2 flex-row jc-s ai-c" on:click={() => handleAutoCompleteSelect(acItem)} use:hoverClass>
+									{#if acConstructor}
+										{acItem[acTextKey]}
+										{#if acItem[acValue2Key]}
+											<span class="dn-i">{acItem[acValue2Key]}</span>
+										{/if}
+									{:else}
+										{acItem}
+									{/if}
+
+									{#if acItemOptionIcon || acItemOptionText}
+										<span class="c-p ms-auto hc-listener">
+											{#if acItemOptionIcon}
+												{#if $device.desktop}
+													<span data-tip={acItemOptionText ? acItemOptionText : undefined} on:click|preventDefault|stopPropagation={() => handleACOption(acItem)}>
+														<SvgIcon icon={acItemOptionIcon} size={acItemOptionIconSize} />
+													</span>
+												{/if}
+											{/if}
+										</span>
+									{/if}
+								</span>
+							{/each}
+						</div>
+					</div>
+				{/if}
 			{/if}
 		</div>
 	{/if}
+
+	{#if errorMessage && error}
+		<span class="bbInputErr db w100 text-danger fs80 or2">{errorMessage}</span>
+		<!-- FORCES or2 order 2 // mobile app AC modal appends input back on acMobileModalComponent close, this keeps displayed elements in correct order-->
+	{/if}
 </div>
 
-<svelte:component this={acMobileModalComponent} bind:open={acMobileModalOpen} kind="crystal" message singleAction={false} disabledAction hideCloseButton />
+{#if !$device.desktop}
+	<svelte:component
+		this={acMobileModalComponent}
+		bind:open={acMobileModalOpen}
+		kind="crystal"
+		message
+		singleAction={false}
+		title="Who are you paying?"
+		disabledAction
+		hideCloseButton
+		on:close={closeACMobileModal}
+		contentClass="bg-none shadow-none m0 py-3 px-3 flex-1"
+		footClass="dn-i"
+		onMountURLParameter={{ ac: 1 }}
+		onDestroyURLParameter={{ ac: 1 }}>
+		<div id="ACModW" bind:this={acModalPlaceholder} />
+	</svelte:component>
+{/if}
 
 <style>
 	:global(.container__footer > button.button-today) {
@@ -1069,10 +1115,15 @@
 		:global(input.form-control.xxl::placeholder) {
 			font-size: 22px;
 		}
+
+		/* AUTOCOMPLETE MODAL */
+		.isACMobile #ACModW .form-control {
+			box-shadow: var(--shadow-popup);
+		}
 		.bbInput_ac {
 			bottom: auto !important;
-			top: 100% !important;
-			position: absolute !important;
+			top: auto !important;
+			position: relative !important;
 		}
 	}
 </style>

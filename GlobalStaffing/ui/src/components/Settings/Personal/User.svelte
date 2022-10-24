@@ -7,7 +7,7 @@
 	import { accountInformation } from '../../../services/utilities/stores';
 	import { runA11yKeyup } from '../../../services/utilities/general';
 	import Storage from '../../../services/utilities/storage';
-	import ModalHandler from '../../modals/modalHandler.svelte';
+	import ModalHandler from '../../modals/ModalHandler.svelte';
 	import ToggleSwitch from '../../elements/ToggleSwitch.svelte';
 	import { onMount } from 'svelte';
 
