@@ -3,8 +3,27 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<style>
+			html[data-theme='dark'],
+			[data-theme='dark'] body {
+				background: #16161e;
+				color: #dfe1e3;
+			}
+			html[data-theme='light'],
+			[data-theme='light'] body {
+				background: #fbfbfb;
+				color: #13171e;
+			}
+		</style>
 		<link rel="stylesheet" href="/build/bba-bundle.css" />
 		<script>
+			if (document.documentElement) {
+				let colorScheme = 'light';
+				if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+					colorScheme = 'dark';
+				}
+				document.documentElement.setAttribute('data-theme', colorScheme);
+			}
 			// TEMPORARY UNTIL ALL USERS ARE UNREGISTERED FROM OLD SERVICE WORKERS
 			// if ('serviceWorker' in navigator) {
 			// 	caches.keys().then((cacheNames) => {
@@ -17,6 +36,8 @@
 			// }
 		</script>
 	</head>
-	<body></body>
+	<body>
+		<div class="loadingAnimation visible"></div>
+	</body>
 	<script defer type="module" src="/build/main.js?"></script>
 </html>

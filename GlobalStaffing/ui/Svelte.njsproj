@@ -517,7 +517,6 @@
     <Content Include="vite.config.js" />
     <None Include="tsconfig.json" />
     <Content Include="public\index.html" />
-    <Content Include="public\favicon.png" />
     <None Include="src\main-shared.ts" />
     <None Include="src\main.ts" />
     <None Include="src\components\Accounts\services.ts" />

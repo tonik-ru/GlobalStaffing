@@ -177,9 +177,14 @@
 		border-radius: 15px;
 		/* height: 100%;  */
 	}
+	:global(.cupertino-pane-wrapper .pane) {
+		background: var(--bg-white);
+		color: var(--text-default);
+	}
 	:global(.cupertino-pane-wrapper .destroy-button) {
 		top: 20px !important;
 		right: 5px !important;
+		background: var(--bg-default);
 	}
 
 	.bbHM_item {

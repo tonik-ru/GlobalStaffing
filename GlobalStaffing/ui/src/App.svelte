@@ -91,6 +91,7 @@
 		<link rel="icon" type="image/png" sizes="32x32" href="{src}/assets/ContentTheme/{tID}/favicon/favicon-32x32.png" />
 		<link rel="icon" type="image/png" sizes="16x16" href="{src}/assets/ContentTheme/{tID}/favicon/favicon-16x16.png" />
 		<link rel="mask-icon" href="{src}/assets/ContentTheme/{tID}/favicon/safari-pinned-tab.svg" color={themeSettings.maskIconColor} />
+		<link rel="shortcut icon" href="{src}/assets/ContentTheme/{tID}/favicon/favicon.ico" />
 		<meta name="msapplication-TileColor" content={themeSettings.tileColor} />
 		<meta name="theme-color" content={themeSettings.themeColor} />
 		<!-- END PWA COLORS AND ICONS -->
