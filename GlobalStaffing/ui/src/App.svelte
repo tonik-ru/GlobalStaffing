@@ -69,6 +69,9 @@
 
 		appStarted = true;
 
+		let appStartLoader = document.getElementById('appStartLoader');
+		if (appStartLoader) appStartLoader.remove();
+
 		document.body.classList.add('mounted');
 	});
 </script>
