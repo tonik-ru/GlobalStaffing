@@ -239,7 +239,7 @@
 										size="sm"
 										className="mb-4"
 										disabled={!$InvoicesInterface.states.isNewInvoice}
-										parentStyle="max-width:350px"
+										wrapperStyle="max-width:350px"
 										placeholder="Reason"
 										required
 										bind:value={$InvoicesInterface.clientNote} />

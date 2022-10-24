@@ -19,6 +19,7 @@
 <script context="module">
 	let modals = 0;
 	let modalsArray = [];
+	let bodyScroller = true;
 </script>
 
 <script lang="ts">
@@ -98,8 +99,7 @@
 		body = document.body,
 		closeRan = false,
 		mounted = false,
-		mTmr,
-		bodyScroll = true;
+		mTmr;
 
 	$: if (actionText || !actionText) {
 		if (!actionText) {
@@ -135,7 +135,7 @@
 
 		document.addEventListener('click', documentClick, true);
 		if (ref != null) {
-			document.body.insertAdjacentElement('beforeend', ref);
+			body.insertAdjacentElement('beforeend', ref);
 		}
 
 		dispatch('open');
@@ -152,6 +152,7 @@
 			// await setSize();
 		}, 500);
 		await setSize($viewportSize);
+		await handleBodyScroller();
 	});
 
 	$afterUrlChange(() => {
@@ -176,10 +177,19 @@
 			let params = deleteParams({ [key]: null }, true);
 			$goto($activeRoute.leaf.node.path, { ...params });
 		}
-
-		if (addHideScrollBar || modals <= 0) body.classList.remove('hideScrollBar');
-		if (removeHideScrollBar && modals > 0) body.classList.add('hideScrollBar');
 	});
+
+	const handleBodyScroller = async () => {
+		if (bodyScroller) {
+			if (fullSize && !body.classList.contains('hideScrollBar')) {
+				body.classList.add('hideScrollBar');
+				bodyScroller = false;
+			}
+		} else {
+			bodyScroller = true;
+			body.classList.remove('hideScrollBar');
+		}
+	};
 
 	const close = async (click = false) => {
 		closeRan = true;
@@ -199,6 +209,8 @@
 		}
 
 		open = false;
+
+		await handleBodyScroller();
 
 		if (click && differentiateCloseClick) {
 			dispatch('clickclose');
@@ -318,18 +330,15 @@
 		modalHeight,
 		obContentHeight,
 		modalH_gt_windowH = false,
-		setTopPosition = window ? window.scrollY : 0,
-		addHideScrollBar = false,
-		removeHideScrollBar = false,
-		_modalH = null;
+		setTopPosition = window ? window.scrollY : 0;
 
-	$: if (!fullSize && modalBox != null) {
+	$: if (!fullSize && modalBox != null && $viewportSize.height) {
 		if (modalHeight > $viewportSize.height) {
 			modalH_gt_windowH = true;
-			if (body.classList.contains('hideScrollBar')) {
-				body.classList.remove('hideScrollBar');
-				removeHideScrollBar = true;
-			}
+			// if (body.classList.contains('hideScrollBar')) {
+			// 	body.classList.remove('hideScrollBar');
+			// 	disableBodyScroll = false;
+			// }
 		} else {
 			modalH_gt_windowH = false;
 		}
@@ -337,12 +346,6 @@
 	}
 
 	$: !fullSize && modalBox ? (modalHeight = modalHeight + parseInt(window.getComputedStyle(modalBox).paddingTop) * 2) : undefined;
-
-	if (fullSize && body && !body.classList.contains('hideScrollBar')) {
-		body.classList.add('hideScrollBar');
-		bodyScroll = false;
-		addHideScrollBar = true;
-	}
 
 	const setSize = async (viewport) => {
 		if (!modalBox) return;
@@ -379,9 +382,9 @@
 
 	const animate = (node) => {
 		if (!$device.desktop) {
-			return fullSize ? scale(node, { delay: 0, start: 0.93, opacity: 0, duration: 300, easing: expoOut }) : scale(node, { start: 0.9, duration: 300, easing: expoOut });
+			return fullSize ? scale(node, { delay: 50, start: 0.93, opacity: 0, duration: 300, easing: expoOut }) : scale(node, { start: 0.9, duration: 300, easing: expoOut });
 		} else {
-			return fullSize ? fly(node, { delay: 0, y: 100, duration: 350, easing: expoOut, opacity: 1 }) : scale(node, { start: 0.9, duration: 300, easing: expoOut });
+			return fullSize ? fly(node, { delay: 50, y: 100, duration: 350, easing: expoOut, opacity: 1 }) : scale(node, { start: 0.9, duration: 300, easing: expoOut });
 		}
 	};
 
@@ -567,6 +570,7 @@
 		left: 0 !important;
 		right: 0 !important;
 		bottom: 0 !important;
+		transform: translateZ(0);
 	}
 	.bbModal[data-count='2'] {
 		z-index: 7;

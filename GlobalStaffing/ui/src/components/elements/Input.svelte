@@ -61,7 +61,7 @@
 		iconSize: number = 18,
 		iconClass = '',
 		destroyCleanupValue: any = -999,
-		parentStyle = '',
+		wrapperStyle = '',
 		acItemOptionIcon = '',
 		acItemOptionIconSize = 16,
 		acItemOptionText = '',
@@ -801,13 +801,22 @@
 	}
 
 	let everFocused = false;
-	const handleACStart = () => {
+	let acMobileModalComponent;
+	let acMobileModalOpen;
+	const handleACStart = async () => {
 		everFocused = true;
-		if (autoComplete.length && !acOpen && !value) {
-			acOpen = true;
-			if (!acResults.length) {
-				acResults = autoComplete;
+		if ($device.desktop) {
+			if (autoComplete.length && !acOpen && !value) {
+				acOpen = true;
+				if (!acResults.length) {
+					acResults = autoComplete;
+				}
 			}
+		} else {
+			await import('./Modal.svelte').then((res) => {
+				acMobileModalComponent = res.default;
+				acMobileModalOpen = true;
+			});
 		}
 	};
 
@@ -827,7 +836,7 @@
 	};
 </script>
 
-<div id={'bbI' + id} bind:this={refParent} class="bbInput w100 {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length > 0} style={parentStyle}>
+<div id={'bbI' + id} bind:this={refParent} class="bbInput w100 {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length} style={wrapperStyle}>
 	{#if label != ''}
 		<Label text={label} {tip} />
 	{/if}
@@ -938,6 +947,8 @@
 		</div>
 	{/if}
 </div>
+
+<svelte:component this={acMobileModalComponent} bind:open={acMobileModalOpen} kind="crystal" message singleAction={false} disabledAction hideCloseButton />
 
 <style>
 	:global(.container__footer > button.button-today) {
