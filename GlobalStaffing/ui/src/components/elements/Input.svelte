@@ -765,8 +765,8 @@
 				((!scrollBarClicked &&
 					ref != event.target &&
 					!event.target.closest('#' + id) &&
-					!event.target.classList.contains('gs_cmw_inner') &&
-					!event.target.closest('.gs_cmw_inner') &&
+					!event.target.classList.contains('bbInput_ac_i') &&
+					!event.target.closest('.bbInput_ac_i') &&
 					!event.target.classList.contains('bbInput_ac_reset') &&
 					!event.target.closest('.bbInput_ac_reset')) ||
 					event.target.classList.contains('gs_cm_item') ||
@@ -897,19 +897,19 @@
 	{/if}
 
 	{#if isMounted && acOpen}
-		<div bind:this={acRef} class="bbInput_ac gs_cmw wfc minW100 d-flex flex-column gap-0">
+		<div bind:this={acRef} class="bbInput_ac wfc minW100 d-flex flex-column gap-0">
 			<!-- wrapped in always existing div because of potential store binds to this slot in a component -->
 			<div class="i_ac_t" class:ni={acItemMatch} style={acItemMatch ? 'display:none;' : ''}>
 				<slot name="acTop" />
 			</div>
 			{#if acResults.length}
-				<div class="flex-1 gs_cmw_inner" use:createScrollBar>
+				<div class="flex-1 bbInput_ac_i" use:createScrollBar>
 					<div class="scroll-content">
 						{#if acItemsLabel && acResults.length}
-							<Label text={acItemsLabel} className="gs_cm_ac_lbl fs80 m0" />
+							<Label text={acItemsLabel} className="gs_cm_ac_lbl fs80 m0 px-3 py-2" />
 						{/if}
 						{#each acResults as acItem}
-							<span class="gs_cm_item c-p wfc minW100 d-flex gap-2 flex-row jc-s ai-c" on:click={() => handleAutoCompleteSelect(acItem)} use:hoverClass>
+							<span class="gs_cm_item px-3 py-2 lh-sm c-p wfc minW100 d-flex gap-2 flex-row jc-s ai-c" on:click={() => handleAutoCompleteSelect(acItem)} use:hoverClass>
 								{#if acConstructor}
 									{acItem[acTextKey]}
 									{#if acItem[acValue2Key]}
@@ -985,9 +985,11 @@
 	.bbInput.isAC {
 		position: relative;
 	}
-	.bbInput_ac.gs_cmw {
+	.bbInput_ac {
 		left: 0;
 		top: calc(100% + 2px);
+		z-index: 4;
+		background: var(--bg-white);
 	}
 
 	.bbInput_icon {
@@ -1023,7 +1025,7 @@
    DESKTOP ONLY
    ========================================================================== */
 	@media (min-width: 992px) {
-		.gs_cmw {
+		.bbInput_ac {
 			right: 0;
 			left: 0;
 			top: calc(100% + 2px);
@@ -1037,7 +1039,7 @@
 			padding: 0;
 		}
 
-		.gs_cmw_inner {
+		.bbInput_ac_i {
 			padding: 15px 0;
 		}
 

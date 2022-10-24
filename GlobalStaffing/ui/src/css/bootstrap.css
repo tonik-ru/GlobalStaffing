@@ -4374,14 +4374,6 @@ textarea.form-control-lg {
   grid-gap: 3rem !important;
 }
 
-@supports not (gap: 10px) {
-  .d-flex.gap-1 > * + * { margin-left: 0.25rem !important;}
-  .d-flex.gap-2 > * + * { margin-left: 0.5rem !important;}
-  .d-flex.gap-3 > * + * { margin-left: 1rem !important;}
-  .d-flex.gap-4 > * + * { margin-left: 1.5rem !important;}
-  .d-flex.gap-5 > * + * { margin-left: 3rem !important;}
-}
-
 .justify-content-start {
   justify-content: flex-start !important;
 }
