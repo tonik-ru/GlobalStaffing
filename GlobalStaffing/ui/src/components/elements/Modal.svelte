@@ -179,12 +179,16 @@
 		}
 	});
 
+	let hbsTmr;
 	const handleBodyScroller = async () => {
 		if (bodyScroller) {
 			if (fullSize && !body.classList.contains('hideScrollBar')) {
 				body.classList.add('hideScrollBar');
 				bodyScroller = false;
 			}
+		} else if (modals > 1) {
+			bodyScroller = true;
+			body.classList.remove('hideScrollBar');
 		} else {
 			bodyScroller = true;
 			body.classList.remove('hideScrollBar');
@@ -335,6 +339,10 @@
 	$: if (!fullSize && modalBox != null && $viewportSize.height) {
 		if (modalHeight > $viewportSize.height) {
 			modalH_gt_windowH = true;
+			clearTimeout(hbsTmr);
+			hbsTmr = setTimeout(() => {
+				handleBodyScroller();
+			}, 50);
 			// if (body.classList.contains('hideScrollBar')) {
 			// 	body.classList.remove('hideScrollBar');
 			// 	disableBodyScroll = false;
@@ -561,7 +569,7 @@
 
 <style>
 	.bbModal {
-		position: absolute;
+		position: fixed; /* must be fixed! */
 		z-index: 6;
 		width: 100% !important;
 		height: 100% !important;
