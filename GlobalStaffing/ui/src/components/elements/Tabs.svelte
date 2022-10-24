@@ -105,7 +105,9 @@
 					return;
 				} else {
 					let tabVisible = tabs.find((i) => i.visibility !== false && i.path);
-					$goto(tabVisible.path, {}, { mode: 'replace' });
+					if (tabVisible) {
+						$goto(tabVisible.path, {}, { mode: 'replace' });
+					}
 					// return;
 				}
 			}
@@ -130,7 +132,9 @@
 					}
 				} else {
 					let tabVisible = tabs.find((i) => i.visibility !== false && i.path);
-					$goto(tabVisible.path, {}, { mode: 'replace' });
+					if (tabVisible) {
+						$goto(tabVisible.path, {}, { mode: 'replace' });
+					}
 					// return;
 				}
 			}

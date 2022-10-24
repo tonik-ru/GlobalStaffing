@@ -34,10 +34,10 @@
 					<Button text="Reset Questions" disabled={!verified} icon="refresh" size="sm" iconSize={20} kind="default" onClick={() => core.resetQuestions(user)} />
 					<Button text="Unblock User" icon="thumbs-o-up" size="sm" iconSize={20} kind="default" onClick={() => core.unblockUser(user)} />
 				</div>
-				<div class="d-flex ai-s gap-5">
+				<div class="d-flex flex-column flex-md-row ai-s gap-5">
 					<div>
 						<h6>User Information</h6>
-						<div class="d-flex flex-row ai-s gap-5">
+						<div class="d-flex flex-column flex-md-row ai-s gap-5">
 							<table class="table wa">
 								<tr>
 									<td class="user_tbl_lbl">User ID:</td>
