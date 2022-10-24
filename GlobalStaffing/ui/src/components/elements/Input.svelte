@@ -847,9 +847,11 @@
 		if (acOpen) {
 			acOpen = false;
 			acResults = [];
+			if (!$device.desktop) {
+				closeACMobileModal();
+			}
 		} else {
-			acResults = autoComplete;
-			acOpen = true;
+			handleACStart();
 		}
 	};
 
@@ -941,7 +943,7 @@
 								<Label text={acItemsLabel} className="gs_cm_ac_lbl fs80 m0 px-3 py-2" />
 							{/if}
 							{#each acResults as acItem}
-								<span class="gs_cm_item px-3 py-2 lh-sm c-p wfc minW100 d-flex gap-2 flex-row jc-s ai-c" on:click={() => handleAutoCompleteSelect(acItem)} use:hoverClass>
+								<span class="gs_cm_item px-3 py-3 py-md-2 lh-sm c-p wfc minW100 d-flex gap-2 flex-row jc-s ai-c" on:click={() => handleAutoCompleteSelect(acItem)} use:hoverClass>
 									{#if acConstructor}
 										{acItem[acTextKey]}
 										{#if acItem[acValue2Key]}
