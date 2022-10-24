@@ -812,7 +812,7 @@
 					acResults = autoComplete;
 				}
 			}
-		} else {
+		} else if (!$device.desktop && autoComplete.length) {
 			await import('./Modal.svelte').then((res) => {
 				acMobileModalComponent = res.default;
 				acMobileModalOpen = true;

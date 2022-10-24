@@ -18,6 +18,7 @@
 -->
 <script context="module">
 	export let modals = 0;
+	export let fullscreenModals = 0;
 	export let modalsArray = [];
 	export let bodyScroller = true;
 </script>
@@ -140,6 +141,8 @@
 		dispatch('open');
 
 		modals += 1;
+		if (fullSize || kind == 'full' || kind == 'crystal' || (kind == 'page' && !$device.desktop)) fullscreenModals += 1;
+
 		if (modals == 1) {
 			rememberPositionTop = window.scrollY;
 		}
@@ -196,13 +199,10 @@
 				htmlTag.classList.remove('noScroll');
 			}
 		} else {
-			if (modals <= 1) {
+			if (!modals || !fullscreenModals) {
 				bodyScroller = true;
 				body.classList.remove('noScroll');
 				htmlTag.classList.remove('noScroll');
-			} else {
-				console.log(modalsArray);
-				debugger;
 			}
 		}
 	};
@@ -210,6 +210,7 @@
 	const close = async (click = false) => {
 		closeRan = true;
 		modals -= 1;
+		if (fullSize || kind == 'full' || kind == 'crystal' || (kind == 'page' && !$device.desktop)) fullscreenModals -= 1;
 		if (modals == 0 && rememberPositionTop != undefined) {
 			scrollTo(rememberPositionTop, false);
 		}
