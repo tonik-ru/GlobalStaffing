@@ -130,7 +130,6 @@ export const runCaptcha = async () => {
 };
 
 export const loadState = async (state) => {
-	debugger;
 	let proceed = true;
 	let account = get(accountInformation);
 	if (state && state.params && state.params.invite && state.url.indexOf('register') <= -1) {
