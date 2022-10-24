@@ -721,13 +721,13 @@ BEGIN
 		begin
 			if @depositWalletID is not null
 			begin
-				if @depositTypeID in (1,2) and not exists(select 1 from customerAccountBalance where accountid = @depositWalletID and transactionid = @id)
+				if @depositTypeID in (1,2,7) and not exists(select 1 from customerAccountBalance where accountid = @depositWalletID and transactionid = @id)
 					insert into customerAccountBalance (accountID,transactionID,balance)
 					select @depositWalletID,@id, @availableBalanceFiatDeposit 
 			end
 			if @withdrawWalletID is not null
 			begin
-				if @withdrawTypeID in (1,2) and not exists(select 1 from customerAccountBalance where accountid = @withdrawWalletID and transactionid = @id)
+				if @withdrawTypeID in (1,2,7) and not exists(select 1 from customerAccountBalance where accountid = @withdrawWalletID and transactionid = @id)
 					insert into customerAccountBalance (accountID,transactionID,balance)
 					select @withdrawWalletID,@id, @availableBalanceFiatWithdraw 
 			end
@@ -737,7 +737,7 @@ BEGIN
 		begin
 			if @depositWalletID is not null
 			begin
-				if @depositTypeID not in (1,2)
+				if @depositTypeID not in (1,2,7)
 					insert into customerAccountBankBalance (accountID,createDate,amountFiat,amountCoin,currency,pending)
 					select @depositWalletID, 
 							getdate(), 
@@ -747,7 +747,7 @@ BEGIN
 			end
 			if @withdrawWalletID is not null
 			begin
-				if @withdrawTypeID not in (1,2)
+				if @withdrawTypeID not in (1,2,7)
 					insert into customerAccountBankBalance (accountID,createDate,amountFiat,amountCoin,currency,pending)
 					select @withdrawWalletID, 
 							getdate(), 
@@ -763,7 +763,6 @@ BEGIN
 	
 	CLOSE cur_trx
 	DEALLOCATE cur_trx
-
 END
 GO
 
@@ -2941,7 +2940,7 @@ SET NOCOUNT ON;
 	where w.deleteDate is null
 	and app.deleteDate is null
 
-
+/*
 	select bb.accountID, bb.amountCoin 
 	from customerAccountBankBalance bb with (nolock) inner join
 		(select max(b.id) balanceid
@@ -2954,6 +2953,8 @@ SET NOCOUNT ON;
 			and app.deleteDate is null
 			and amountCoin > 0
 		group by w.id) as ids on bb.id = ids.balanceid
+*/
+	select 1 'dummy' where 1=0
 
 	select * from walletBlocks w
 	inner join @customerSubject s on w.customerID = s.customerID
@@ -5719,4 +5720,69 @@ as
 	END
     
 	EXEC dbo.spGetReservePool @walletID = @id
+GO
+
+ALTER proc [dbo].[spSaveCustomerApprovalRule]
+	@id int,
+	@customerID int,
+	@createBy int,
+	@triggerBy int = NULL,
+	@approveBy1a int = NULL,
+	@approveBy1b int = NULL,
+	@approveBy1c int = NULL,
+	@approveBy2a int = NULL,
+	@approveBy2b int = NULL,
+	@approveBy2c int = NULL,
+	@approveBy3 int = NULL,
+	@approveBy4 int = NULL,
+	@approveBy5 int = NULL,
+	@fromAccountID int = NULL,
+	@toType int = NULL,
+	@toID int = NULL,
+	@amountFiat money = NULL,
+	@dayInterval int = NULL
+as
+
+select @approveBy1a = case @approveBy1a when 0 then null else @approveBy1a end,
+	@approveBy1b = case @approveBy1b when 0 then null else @approveBy1b end,
+	@approveBy1c = case @approveBy1c when 0 then null else @approveBy1c end,
+	@approveBy2a = case @approveBy2a when 0 then null else @approveBy2a end,
+	@approveBy2b = case @approveBy2b when 0 then null else @approveBy2b end,
+	@approveBy2c = case @approveBy2c when 0 then null else @approveBy2c end,
+	@approveBy3 = case @approveBy3 when 0 then null else @approveBy3 end,
+	@approveBy4 = case @approveBy4 when 0 then null else @approveBy4 end,
+	@approveBy5 = case @approveBy5 when 0 then null else @approveBy5 end,
+	@fromAccountID = case @fromAccountID when 0 then null else @fromAccountID end,
+	@toType = case @toType when 0 then null else @toType end,
+	@toID = case @toID when 0 then null else @toID end,
+	@dayInterval = case @dayInterval when 0 then null else @dayInterval end
+
+if isnull(@approveBy1a,0) = 0
+begin
+	update customerApprovalRule set deleteDate = getdate() where id = @id
+end
+else if @id <= 0
+begin
+	insert into customerApprovalRule 
+		(customerID,createBy,createDate,triggerBy,approveBy1a,approveBy1b,approveBy1c,approveBy2a,approveBy2b,approveBy2c,approveBy3,approveBy4,approveBy5,fromAccountID,toType,toID,amountFiat,dayInterval)  
+	select @customerID,@createBy,getdate(),@triggerBy,@approveBy1a,@approveBy1b,@approveBy1c,@approveBy2a,@approveBy2b,@approveBy2c,@approveBy3,@approveBy4,@approveBy5,@fromAccountID,@toType,@toID,@amountFiat,@dayInterval 
+
+	select @id = SCOPE_IDENTITY()
+end
+else
+	update customerApprovalRule set
+		amountFiat = isnull(@amountFiat,amountFiat),
+		dayInterval = isnull(@dayInterval,dayInterval),
+		approveBy1a = isnull(@approveBy1a,approveBy1a),
+		approveBy1b = isnull(@approveBy1b,approveBy1b),
+		approveBy1c = isnull(@approveBy1c,approveBy1c),
+		approveBy2a = isnull(@approveBy2a,approveBy2a),
+		approveBy2b = isnull(@approveBy2b,approveBy2b),
+		approveBy2c = isnull(@approveBy2c,approveBy2c),
+		approveBy3 = isnull(@approveBy3,approveBy3),
+		approveBy4 = isnull(@approveBy4,approveBy4),
+		approveBy5 = isnull(@approveBy5,approveBy5)
+	where id = @id
+
+select 'id' = @id 
 GO

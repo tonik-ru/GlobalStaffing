@@ -32,8 +32,14 @@ Public Class AuthAttributeBase
                 context.ErrorResult = New ResponseMessageResult(context.Request.CreateErrorResponse(System.Net.HttpStatusCode.NotFound, "Invalid Header"))
                 ret = False
             Else
-                customer = SessionBasket.CurrentVisitor.ActiveCustomer.Name
-                user = SessionBasket.CurrentVisitor.User.Username
+                If SessionBasket.CurrentVisitor IsNot Nothing Then
+                    If SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
+                        customer = SessionBasket.CurrentVisitor.ActiveCustomer.Name
+                    End If
+                    If SessionBasket.CurrentVisitor.User IsNot Nothing Then
+                        user = SessionBasket.CurrentVisitor.User.Username
+                    End If
+                End If
             End If
         Catch ex As Exception
             ipAddress = Web.HttpContext.Current.Request.ServerVariables("HTTP_CF_CONNECTING_IP")
