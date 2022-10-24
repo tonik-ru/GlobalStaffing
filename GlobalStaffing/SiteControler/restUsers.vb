@@ -29,7 +29,7 @@ Public Class restUsers
             If mes <> "" Then
                 Dim bmes = BlockCheck(False, False, True, V.User.Mobile, V.User.Email, V.User.emailSecurityCode)
                 If bmes = "" Then
-                    validationError = New DataItem() With {.ID = "critical", .Value = mes}
+                    validationError = New DataItem() With {.ID = "critical", .Value = mes, .Value3 = "enter2fa"}
                 Else
                     blockError = New DataItem() With {.ID = "critical", .Value = bmes}
                 End If

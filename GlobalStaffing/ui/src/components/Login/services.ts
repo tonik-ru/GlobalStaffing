@@ -130,12 +130,10 @@ export const runCaptcha = async () => {
 };
 
 export const loadState = async (state) => {
+	debugger;
 	let proceed = true;
 	let account = get(accountInformation);
 	if (state && state.params && state.params.invite && state.url.indexOf('register') <= -1) {
-		// INVITE LINK
-		// invitationKey = state.params.invite;
-		// invitationKey = encodeURIComponent(invitationKey);
 		await userLogoff(false, false, true);
 		loginScreen('invite');
 	} else if (state && state.url && state.url.indexOf('register') > -1) {
@@ -202,9 +200,14 @@ export const loadState = async (state) => {
 			loginState('login');
 		}
 	} else {
-		// REGULAR LOGIN STATE
-		loginScreen('login');
-		loginState('login');
+		if (typeof state == 'string') {
+			loginScreen('login');
+			loginState(state);
+		} else {
+			// REGULAR LOGIN STATE
+			loginScreen('login');
+			loginState('login');
+		}
 	}
 	return proceed;
 };
@@ -699,9 +702,16 @@ export class Login {
 			} else if (err?.errors && err.errors[0]?.Value3 == 'InvitationExpired') {
 				this.passObj['inviteData'] = undefined;
 				goto(`/login`);
-			} else {
-				loadState('login');
+			} else if (err?.errors && err.errors[0]?.Value3 == 'enter2fa') {
 				loginScreen('login');
+				loadState('enter2fa');
+			} else if (Array.isArray(err) && err[0]?.ID == 'abort') {
+				userLogoff(false, false, false);
+				loginScreen('login');
+				loadState('login');
+			} else {
+				loginScreen('login');
+				loadState('login');
 			}
 
 			this.passObj['emailAddress'] = undefined;
