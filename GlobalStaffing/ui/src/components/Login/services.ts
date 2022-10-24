@@ -518,6 +518,7 @@ export class Login {
 	resetPassEmail: string;
 	passResetCode: string;
 	user2FACode: string;
+	new2FArr: string;
 	tempPass: string;
 	authentication: authentication = {
 		sms: '',
@@ -551,8 +552,9 @@ export class Login {
 			removeURLQuery('invite');
 		}
 
-		if (params.reset2fa) {
-			this.passObj['twoFArr'] = encodeURIComponent(params.reset2fa);
+		if (params.reset2fa || this.new2FArr) {
+			this.new2FArr = this.new2FArr ? this.new2FArr : encodeURIComponent(params.reset2fa);
+			this.passObj['twoFArr'] = this.new2FArr;
 			removeURLQuery('reset2fa');
 		}
 
@@ -614,6 +616,8 @@ export class Login {
 				} else {
 					loginState('enter2fa');
 				}
+			} else {
+				this.new2FArr = '';
 			}
 
 			// SECURITY QUESTIONS
