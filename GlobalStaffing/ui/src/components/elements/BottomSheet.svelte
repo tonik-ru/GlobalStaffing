@@ -16,8 +16,7 @@
 </script>
 
 <script lang="ts">
-	import { BSHandler, BSReset } from '../modals/modalHandler';
-	import { scrollY } from 'svelte-window-stores/viewport';
+	import { modals, bodyScroller } from './Modal.svelte';
 	import { createEventDispatcher, tick } from 'svelte';
 	import { CupertinoPane } from 'cupertino-pane';
 	import { BackdropModule, FitHeightModule } from 'cupertino-pane/dist/modules';
@@ -44,6 +43,8 @@
 		itemValueKey = 'value';
 	let prevSelectedValue = undefined;
 	let destroyed = false;
+	let body = document.body,
+		htmlTag = document.documentElement;
 
 	const dispatch = createEventDispatcher();
 
@@ -55,8 +56,10 @@
 		destroyed = false;
 		isInitializing = true;
 		await tick();
-		document.body.classList.add('noScroll');
-		document.documentElement.classList.add('noScroll');
+		if (bodyScroller) {
+			body.classList.add('noScroll');
+			htmlTag.classList.add('noScroll');
+		}
 		handleItemsConstructor();
 
 		if (!parentElement) parentElement = `#${id}`;
@@ -103,9 +106,10 @@
 			return item !== presentedPaneID;
 		});
 		dispatch('close');
-
-		document.body.classList.remove('noScroll');
-		document.documentElement.classList.remove('noScroll');
+		if (!modals || (modals && bodyScroller)) {
+			body.classList.remove('noScroll');
+			htmlTag.classList.remove('noScroll');
+		}
 	};
 
 	const handleItemSelect = (item) => {

@@ -2136,8 +2136,7 @@ html.no-touch .link-icon.animate:hover svg { left:-10px;}
    ========================================================================== */
 @media (min-width:992px) {
 
-    body {overflow-y: scroll;}
-    body.hideScrollBar { overflow: hidden !important; margin-right: 16px; }
+    body {overflow-y: scroll;overflow-y: overlay;}
 
     .dAlignLeft {text-align: left; display: table; margin-left:0; margin-right: auto; }
     .dAlignCenter, .btn.dAlignCenter { text-align: center; display: table; margin-left:auto; margin-right: auto; }

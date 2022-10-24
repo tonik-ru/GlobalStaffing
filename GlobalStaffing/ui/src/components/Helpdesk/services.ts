@@ -338,8 +338,6 @@ export class Helpdesk {
 
 		const response = await fetch.POSTJSON('addTicket', passObj);
 		if (response.ok) {
-
-
 			await this.successPopup(type, 'Ticket Submitted Successfully');
 
 			updateStore.store = HelpdeskInterface;
@@ -355,8 +353,6 @@ export class Helpdesk {
 				updateStore.value = true;
 				updateStore.update();
 			}
-
-
 		}
 		// returns ticketID
 	};
@@ -389,11 +385,9 @@ export class Helpdesk {
 
 			const response = await fetch.POSTJSON('addTicket', passObj);
 			if (response.ok) {
-
 				await this.successPopup(type, 'Ticket is now resolved');
 
 				let tickets = await response.json();
-
 			}
 		}
 	};
@@ -508,7 +502,7 @@ export class Helpdesk {
 		const _HelpdeskMethods = clone(HelpdeskMethods);
 
 		if (e !== 'modal') {
-			document.body.classList.remove('hideScrollBar');
+			document.body.classList.remove('noScroll');
 			await this.loadTickets(false);
 		}
 

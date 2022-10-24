@@ -17,9 +17,9 @@
         </Modal>
 -->
 <script context="module">
-	let modals = 0;
-	let modalsArray = [];
-	let bodyScroller = true;
+	export let modals = 0;
+	export let modalsArray = [];
+	export let bodyScroller = true;
 </script>
 
 <script lang="ts">
@@ -33,8 +33,6 @@
 	import { device, scrollTo, removeItemFromArray } from '../../services/utilities/general';
 	import { deleteParams } from '../../services/utilities/urls';
 	import { goto, activeRoute, afterUrlChange, params } from '@roxi/routify';
-
-	modals += 1;
 
 	export let id = '';
 	let randomN = Math.floor(Math.random() * 10000);
@@ -97,6 +95,7 @@
 		rememberPositionTop = undefined,
 		hasSlots = $$slots.default != undefined ? true : false,
 		body = document.body,
+		htmlTag = document.documentElement,
 		closeRan = false,
 		mounted = false,
 		mTmr;
@@ -140,6 +139,7 @@
 
 		dispatch('open');
 
+		modals += 1;
 		if (modals == 1) {
 			rememberPositionTop = window.scrollY;
 		}
@@ -180,18 +180,30 @@
 	});
 
 	let hbsTmr;
-	const handleBodyScroller = async () => {
-		if (bodyScroller) {
-			if (fullSize && !body.classList.contains('hideScrollBar')) {
-				body.classList.add('hideScrollBar');
+	const handleBodyScroller = async (close = false) => {
+		if (!close) {
+			if (fullSize && bodyScroller && !body.classList.contains('noScroll')) {
+				body.classList.add('noScroll');
+				htmlTag.classList.add('noScroll');
 				bodyScroller = false;
+			} else if (bodyScroller && !body.classList.contains('noScroll') && modalHeight < $viewportSize.height) {
+				bodyScroller = false;
+				body.classList.add('noScroll');
+				htmlTag.classList.add('noScroll');
+			} else if (!bodyScroller && body.classList.contains('noScroll') && modalHeight > $viewportSize.height) {
+				bodyScroller = true;
+				body.classList.remove('noScroll');
+				htmlTag.classList.remove('noScroll');
 			}
-		} else if (modals > 1) {
-			bodyScroller = true;
-			body.classList.remove('hideScrollBar');
 		} else {
-			bodyScroller = true;
-			body.classList.remove('hideScrollBar');
+			if (modals <= 1) {
+				bodyScroller = true;
+				body.classList.remove('noScroll');
+				htmlTag.classList.remove('noScroll');
+			} else {
+				console.log(modalsArray);
+				debugger;
+			}
 		}
 	};
 
@@ -214,7 +226,7 @@
 
 		open = false;
 
-		await handleBodyScroller();
+		await handleBodyScroller(true);
 
 		if (click && differentiateCloseClick) {
 			dispatch('clickclose');
@@ -343,10 +355,6 @@
 			hbsTmr = setTimeout(() => {
 				handleBodyScroller();
 			}, 50);
-			// if (body.classList.contains('hideScrollBar')) {
-			// 	body.classList.remove('hideScrollBar');
-			// 	disableBodyScroll = false;
-			// }
 		} else {
 			modalH_gt_windowH = false;
 		}
