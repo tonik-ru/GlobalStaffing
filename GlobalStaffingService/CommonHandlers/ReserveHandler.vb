@@ -738,7 +738,16 @@ Public Class ReserveHandler
 
         If Not walletsInNet.Any() Then Return
 
-        Dim addressList = walletsInNet.Select(Function(x) x.address).Distinct().ToList()
+        Dim tmpAddresses = New HashSet(Of String)()
+        For Each c In coinsInNet
+            Dim poolWallets = Await GetWalletsToRefresh(pool, c).ConfigureAwait(False)
+            For Each pw In poolWallets
+                tmpAddresses.Add(pw.address)
+            Next
+        Next
+
+        'Dim addressList = walletsInNet.Select(Function(x) x.address).Distinct().ToList()
+        Dim addressList = tmpAddresses.ToList()
 
         Dim skip = 0
         Dim curBlock = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(coinsInNet(0)).ConfigureAwait(False)
@@ -751,7 +760,7 @@ Public Class ReserveHandler
             'Dim curBlock = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(bcc)
             Dim txs = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync(addressBatch, coinsInNet, DateTime.UtcNow.AddDays(-1), blockInfo.StorageLastBlock, curBlock, True, False).ConfigureAwait(False)
 
-            allNewTxs.AddRange(txs)
+            allNewTxs.AddRange(txs.Where(Function(x) String.Compare(x.From, x.To, True) <> 0))
 
             skip += addressBatch.Count
         End While
