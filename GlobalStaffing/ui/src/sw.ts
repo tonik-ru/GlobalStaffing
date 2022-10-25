@@ -1,6 +1,7 @@
 import { setCacheNameDetails } from 'workbox-core';
 import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';
-import { NavigationRoute, registerRoute } from 'workbox-routing';
+import { NetworkFirst } from 'workbox-strategies';
+import { NavigationRoute, registerRoute, Route } from 'workbox-routing';
 import { version } from '../package.json';
 
 declare let self: ServiceWorkerGlobalScope;
@@ -12,10 +13,7 @@ self.addEventListener('message', (event) => {
 });
 
 // self.__WB_MANIFEST is default injection point
-const assetsToCache = self.__WB_MANIFEST;
-// To customize the assets afterwards:
-//assetsToCache = [...assetsToCache, ???];
-precacheAndRoute(assetsToCache);
+precacheAndRoute(self.__WB_MANIFEST);
 
 // clean old assets
 cleanupOutdatedCaches();
