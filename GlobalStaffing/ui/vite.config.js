@@ -116,47 +116,11 @@ export default defineConfig({
 				type: production ? "classic" : "module"
 			},
 			workbox: {
-				// globPatterns: ['**/*.{js,css,html}'],
-				globIgnores: ["**\/node_modules\/**\/*"],
+				// globPatterns: ["**/*.{js,css}"],
+				globIgnores: ["**\/node_modules\/**\/*", "**\/assets\/**\/*"],
 				navigateFallback: null,//production ? null  : "/index.html",
-				// runtimeCaching: [
-				// 	{
-				// 		urlPattern: /(.*?)\.(js|css|ts)/, // js /css /ts Static resource cache 
-				// 		handler: 'CacheFirst',
-				// 		options: {
-				// 		  cacheName: appVersion + '-critical',
-				// 		},
-				// 	  },
-				// 	  {
-				// 		urlPattern: /(.*?)\.(png|jpe?g|svg|gif|bmp|psd|tiff|tga|eps)/, //  Image caching 
-				// 		handler: 'StaleWhileRevalidate',
-				// 		options: {
-				// 		  cacheName: 'image-cache',
-				// 		},
-				// 	  },
-				// 	// {
-				// 	// 	urlPattern: ({ request }) => request.destination === 'image',
-				// 	// 	handler: 'CacheFirst',
-				// 	// 	options: {
-				// 	// 		cacheName: 'images-cache',
-				// 	// 		expiration: {
-				// 	// 			maxEntries: 30,
-				// 	// 		},
-				// 	// 	},
-				// 	// }
-				// ]
 			}, 
 		}),
-		// VitePWA({
-		// 	strategies: 'injectManifest',
-		// 	srcDir: 'src',
-		// 	outDir: 'public',
-		// 	filename: 'bba-sw.ts',
-		// 	devOptions: {
-        //         enabled: true,
-        //         type: 'module'
-        //     }
-		//   })
 	],
 	root: '',
 	publicDir: false,

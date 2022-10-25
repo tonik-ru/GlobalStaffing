@@ -12,7 +12,10 @@ self.addEventListener('message', (event) => {
 });
 
 // self.__WB_MANIFEST is default injection point
-precacheAndRoute(self.__WB_MANIFEST);
+const assetsToCache = self.__WB_MANIFEST;
+// To customize the assets afterwards:
+//assetsToCache = [...assetsToCache, ???];
+precacheAndRoute(assetsToCache);
 
 // clean old assets
 cleanupOutdatedCaches();
