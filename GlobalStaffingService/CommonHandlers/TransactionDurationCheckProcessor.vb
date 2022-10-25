@@ -91,7 +91,7 @@ Public Class TransactionDurationCheckProcessor
             End If
 
             If stateDur <= maxDuration Then Continue For
-
+            stateDur = New TimeSpan(stateDur.Days, stateDur.Hours, stateDur.Minutes, 0)
             'Dim prevNotifications = GetPrevNotifications(tx)
             Dim lastNotification = GetLastNotification(tx)
 
@@ -107,16 +107,14 @@ Public Class TransactionDurationCheckProcessor
                 notificationsCount = 9
             End If
             Dim ts = TimeSpan.FromMinutes(10 * Math.Pow(2, notificationsCount - 1))
-            If ts.TotalHours > 24 OrElse maxDuration.TotalHours >= 24 Then
+            If ts.TotalHours > 24 OrElse maxDuration.TotalHours >= 24 OrElse stateDur.TotalHours >= 24 Then
                 ts = TimeSpan.FromHours(24)
             End If
-            If maxDuration.TotalHours < 24 AndAlso ts.TotalSeconds > 3 * stateDur.TotalSeconds Then
+            If maxDuration.TotalHours < 24 AndAlso ts.TotalSeconds > 3 * stateDur.TotalSeconds AndAlso stateDur.TotalHours < 24 Then
                 ts = TimeSpan.FromSeconds(ts.TotalSeconds * 3)
             End If
 
             Dim nextMinDate = lastNotificationDate.Add(ts)
-
-            stateDur = New TimeSpan(stateDur.Days, stateDur.Hours, stateDur.Minutes, 0)
 
             If DateTime.Now <= nextMinDate Then Continue For
 
