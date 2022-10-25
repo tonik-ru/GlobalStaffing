@@ -139,7 +139,6 @@ export class BSCreate extends BSInterface {
 	destroy = async () => {
 		let _BSHandler = get(BSHandler);
 		_BSHandler.open = false;
-		console.log('_BSHandlerClopse');
 		BSHandler.update((value) => (value = _BSHandler));
 	};
 }

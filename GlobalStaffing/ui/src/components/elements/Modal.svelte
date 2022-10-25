@@ -111,6 +111,10 @@
 		}
 	}
 
+	$: if (open) {
+		closeTriggered = false;
+	}
+
 	onMount(async () => {
 		closeTriggered = false;
 		if (forceCloseOtherModals) {
@@ -221,8 +225,6 @@
 		} else {
 			dispatch('close');
 		}
-
-		console.log(modals);
 
 		await handleBodyScroller(true);
 		if (ref && id) {
@@ -356,7 +358,6 @@
 		handleBodyScroller();
 		setSize();
 	}
-
 	$: !fullSize && modalBox ? (modalHeight = modalHeight + parseInt(window.getComputedStyle(modalBox).paddingTop) * 2) : undefined;
 
 	const setSize = async () => {

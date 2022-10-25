@@ -123,23 +123,26 @@
 			? 'register'
 			: $LoginInterface.screens.kyc
 			? 'kyc'
-			: 'login'}">
+			: 'login'}"
+	>
 		<div class="logo_w z2 maxW100 d-flex flex-column ai-c jc-c {$device.desktop ? '' : 'p-3'}">
 			<img
 				class="logo {$device.mobile ? 'my-2' : 'my-4'}"
 				src="{src}/assets/ContentTheme/{$themeID}/{$LoginInterface.screens.register || $LoginInterface.screens.kyc ? 'logo-white.png' : 'logo.png'}"
-				alt="Logo" />
+				alt="Logo"
+			/>
 		</div>
 		{#if $LoginInterface.screens.login || $LoginInterface.screens.invite}
 			<div class="loginPage_i maxW100 z2 w100 d-flex flex-column ai-c jc-c">
 				<!-- INVITE ENTRY -->
-				{#if $LoginInterface.screens.invite && $accountInformation.loginStatus == 0}
+				{#if $LoginInterface.screens.invite}
 					<div in:scale={{ duration: 300, start: 0.8, opacity: 1, easing: circOut }} class="_invite d-flex flex-column ac-c ai-c w100 shadow-normal msn">
 						<div class="bg-white w100 b-r p-4 ss">
 							<SvgIcon icon="app/cactus.svg" size={80} className="AlignCenter mb-2" />
 							<span class="db w100 fs120 t-6 text-center mb-2">Invitation</span>
-							<span class="db text-center mb-4"
-								>You have been invited to access a customer account. Accept the invitation by either logging in with your existing account or register a new user account.</span>
+							<span class="db text-center mb-4">
+								You have been invited to access a customer account. Accept the invitation by either logging in with your existing account or register a new user account.
+							</span>
 							<hr class="mt-2 dt w100 fl cb" />
 							<div class="row my-3 w100">
 								<div class="col-12 col-md-6">
@@ -181,7 +184,8 @@
 										componentClass="bbl0 bbr0"
 										bind:value={core.user}
 										size="xl"
-										autoFocus />
+										autoFocus
+									/>
 									<Input
 										required="ignorePattern"
 										hideErrorMessage
@@ -190,7 +194,8 @@
 										componentClass="btl0 btr0"
 										bind:value={core.pass}
 										size="xl"
-										on:enterKey={() => (core.pass ? core.userLogin() : undefined)} />
+										on:enterKey={() => (core.pass ? core.userLogin() : undefined)}
+									/>
 									<p class="loginNote msn">Never share your login credentials with anyone else.</p>
 									<Button text={_.GetLabel('login')} validate="_login" kind="primary" size="xl" className="w100" on:submit={() => core.userLogin()} />
 								</div>
@@ -202,7 +207,8 @@
 										kind="white"
 										onClick={() => {
 											$goto('/login');
-										}} />
+										}}
+									/>
 								{/if}
 
 								<Link
@@ -211,7 +217,8 @@
 									kind="white"
 									onClick={() => {
 										loginState('reset');
-									}} />
+									}}
+								/>
 							{:else}
 								<Button text="Logoff" kind="primary" size="lg" className="w100" onClick={() => forceuserLogoff()} />
 								<!-- <Button text="Switch" kind="primary" size="lg" className="w100" onClick={switchUser} /> -->
@@ -247,7 +254,8 @@
 											maxLength="6"
 											preventPattern={Regex.twoFa()}
 											rejectPattern={Regex.twoFa()}
-											on:enterKey={() => core.submit2FA()} />
+											on:enterKey={() => core.submit2FA()}
+										/>
 										<Countdown
 											isClock
 											restartOnReachEnd
@@ -259,7 +267,8 @@
 											reverse
 											style="width:25px;"
 											className="p-a  l-r p-2 m-0 text-muted-light ctd"
-											on:done={() => (core.user2FACode = '')} />
+											on:done={() => (core.user2FACode = '')}
+										/>
 									</div>
 									<Button text="Login" size="xl" className="btl0 bbl0" onClick={() => core.submit2FA()} />
 								</div>
@@ -340,7 +349,8 @@
 										className="flex-1"
 										forceDefault={[{ text: 'All', value: '' }]}
 										items={$LoginInterface.objects.companyList.groups}
-										bind:selectedValue={companyFilter} />
+										bind:selectedValue={companyFilter}
+									/>
 								{/if}
 								<Search element="companyList" size="lg" className="w100" child="company_btn" />
 							</div>
@@ -357,7 +367,8 @@
 															icon="pin-unset"
 															className="text-muted p-a l0 l-l c_pin pin-unset active d-flex jc-c ai-c"
 															iconSize="xs"
-															onClick={() => (!pinprocess ? customerPin(false, i, company['id']) : void 0)} />
+															onClick={() => (!pinprocess ? customerPin(false, i, company['id']) : void 0)}
+														/>
 														{#if !pinprocess}
 															<span class="tag db t-6 fs80 text-muted w100">{company['tag'] ? company['tag'] : ''}</span>
 															<span class="name db t-6 w100 text-muted">{company['name']}</span>
@@ -385,7 +396,8 @@
 															icon="pin-set"
 															className="text-muted p-a l0 l-l c_pin"
 															iconSize="sm"
-															onClick={() => (!pinprocess ? customerPin(true, i, company['id']) : void 0)} />
+															onClick={() => (!pinprocess ? customerPin(true, i, company['id']) : void 0)}
+														/>
 														{#if !pinprocess}
 															<span class="tag db t-6 fs80 text-muted w100">{company['tag']}</span>
 															<span class="name db t-6 w100 text-muted">{company['name']}</span>
@@ -423,7 +435,8 @@
 									className="mb-2"
 									items={$LoginInterface.objects.loginObj['data'][1]}
 									itemsConstructor="text:Value,value:ID"
-									bind:selectedValue={core.q1} />
+									bind:selectedValue={core.q1}
+								/>
 								<Input required label="Security Answer 1" placeholder="Answer 1" className="mb-4" bind:value={core.a1} />
 
 								<Dropdown
@@ -433,7 +446,8 @@
 									className="mb-2"
 									items={$LoginInterface.objects.loginObj['data'][2]}
 									itemsConstructor="text:Value,value:ID"
-									bind:selectedValue={core.q2} />
+									bind:selectedValue={core.q2}
+								/>
 								<Input required label="Security Answer 2" placeholder="Answer 2" className="mb-4" bind:value={core.a2} />
 
 								<Dropdown
@@ -443,7 +457,8 @@
 									className="mb-2"
 									items={$LoginInterface.objects.loginObj['data'][3]}
 									itemsConstructor="text:Value,value:ID"
-									bind:selectedValue={core.q3} />
+									bind:selectedValue={core.q3}
+								/>
 								<Input required label="Security Answer 3" placeholder="Answer 3" className="mb-4" bind:value={core.a3} />
 
 								<Button text="Continue" size="lg" className="w100" validate="_secQ" onClick={() => core.submitSecQ()} />
@@ -472,7 +487,8 @@
 								placeholder="Your Email Address"
 								className="mb-4"
 								bind:value={core.resetPassEmail}
-								on:enterKey={() => core.requestPassResetCode()} />
+								on:enterKey={() => core.requestPassResetCode()}
+							/>
 							<Button text="Recover" size="lg" className="w100" validate="_resetPass" onClick={() => core.requestPassResetCode()} />
 						</div>
 					</div>
@@ -535,7 +551,8 @@
 								location.replace('login');
 								// loginState('login');
 								// loginScreen('login');
-							}} />
+							}}
+						/>
 						<Button text={$LoginInterface.screens.kyc ? 'Skip KYC' : 'Cancel'} kind="default round btn-w1" className="mt-2" onClick={() => handleCancel('register')} />
 					{/if}
 					{#if $LoginInterface.screens.kyc}

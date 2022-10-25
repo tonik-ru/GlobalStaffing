@@ -705,10 +705,6 @@
 	}
 	/* DESKTOP */
 	@media (min-width: 992px) {
-		.dash_hdr_w {
-			min-height: 130px;
-			background: var(--panels-bg);
-		}
 		.acc_name {
 			margin-top: 2px;
 		}
@@ -720,6 +716,10 @@
 
 	/* MOBILE ONLY */
 	@media (max-width: 767px) {
+		.dash_hdr_w {
+			min-height: 130px;
+			background: var(--panels-bg);
+		}
 		.accounts_w {
 			position: relative;
 			background: var(--bg-white);
