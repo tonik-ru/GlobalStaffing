@@ -5,6 +5,10 @@
 	"bracketSpacing": true,
 	"bracketSameLine": true,
 	"singleQuote": true,
+	"htmlWhitespaceSensitivity": "ignore",
 	"svelteStrictMode": false,
-	"svelteAllowShorthand": true
+	"svelteAllowShorthand": true,
+	"svelteBracketNewLine": true,
+	"svelteSortOrder": "scripts-markup-options-styles",
+	"svelteIndentScriptAndStyle": true
 }

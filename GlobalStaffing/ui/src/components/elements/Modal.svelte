@@ -1,5 +1,3 @@
-<svelte:options accessors={true} />
-
 <!--
     BBA Modal
     Developer: Nejc Fleimisch Bezlaj
@@ -91,7 +89,6 @@
 
 	let modalBox = null,
 		refBox = null,
-		sizeSet = false,
 		fullSize = false,
 		rememberPositionTop = undefined,
 		hasSlots = $$slots.default != undefined ? true : false,
@@ -115,47 +112,43 @@
 		}
 	}
 
-	$: setSize($viewportSize);
-
 	onMount(async () => {
 		if (forceCloseOtherModals) {
 			handleForceCloseOthers();
 		}
-
 		if (ref && !modalsArray.includes(ref)) {
 			modalsArray.push(ref);
 			ref.addEventListener('SD', () => {
 				close();
 			});
 		}
-
 		if (onMountURLParameter && typeof onMountURLParameter == 'object') {
-			$goto($activeRoute.leaf.node.path, { ...$activeRoute.params, [Object.keys(onMountURLParameter)[0]]: Object.values(onMountURLParameter)[0] });
+			$goto($activeRoute.leaf.node.path, {
+				...$activeRoute.params,
+				[Object.keys(onMountURLParameter)[0]]: Object.values(onMountURLParameter)[0],
+			});
 		}
-
 		document.addEventListener('click', documentClick, true);
 		if (ref != null) {
 			body.insertAdjacentElement('beforeend', ref);
 		}
 
-		dispatch('open');
-
 		modals += 1;
 		if (fullSize || kind == 'full' || kind == 'crystal' || (kind == 'page' && !$device.desktop)) fullscreenModals += 1;
-
 		if (modals == 1) {
 			rememberPositionTop = window.scrollY;
 		}
 
-		document.addEventListener('keydown', escKeyClose, true);
-
-		clearTimeout(mTmr);
-		mTmr = setTimeout(async () => {
-			mounted = true;
-			// await setSize();
-		}, 500);
-		await setSize($viewportSize);
+		// clearTimeout(mTmr);
+		// mTmr = setTimeout(async () => {
+		// 	mounted = true;
+		// 	// await setSize();
+		// }, 500);
+		await setSize();
 		await handleBodyScroller();
+
+		dispatch('open');
+		document.addEventListener('keydown', escKeyClose, true);
 	});
 
 	$afterUrlChange(() => {
@@ -185,21 +178,24 @@
 	let hbsTmr;
 	const handleBodyScroller = async (close = false) => {
 		if (!close) {
-			if (fullSize && bodyScroller && !body.classList.contains('noScroll')) {
-				body.classList.add('noScroll');
-				htmlTag.classList.add('noScroll');
-				bodyScroller = false;
-			} else if (bodyScroller && !body.classList.contains('noScroll') && modalHeight < $viewportSize.height) {
-				bodyScroller = false;
-				body.classList.add('noScroll');
-				htmlTag.classList.add('noScroll');
-			} else if (!bodyScroller && body.classList.contains('noScroll') && modalHeight > $viewportSize.height) {
-				bodyScroller = true;
-				body.classList.remove('noScroll');
-				htmlTag.classList.remove('noScroll');
-			}
+			// if (fullSize && bodyScroller && !body.classList.contains('noScroll')) {
+			// 	body.classList.add('noScroll');
+			// 	htmlTag.classList.add('noScroll');
+			// 	bodyScroller = false;
+			// } else if (bodyScroller && !body.classList.contains('noScroll') && modalHeight < $viewportSize.height) {
+			// 	bodyScroller = false;
+			// 	body.classList.add('noScroll');
+			// 	htmlTag.classList.add('noScroll');
+			// } else if (!bodyScroller && body.classList.contains('noScroll') && modalHeight > $viewportSize.height) {
+			// 	bodyScroller = true;
+			// 	body.classList.remove('noScroll');
+			// 	htmlTag.classList.remove('noScroll');
+			// }
+			body.classList.add('noScroll');
+			htmlTag.classList.add('noScroll');
+			bodyScroller = false;
 		} else {
-			if (!modals || !fullscreenModals) {
+			if (!modals) {
 				bodyScroller = true;
 				body.classList.remove('noScroll');
 				htmlTag.classList.remove('noScroll');
@@ -346,39 +342,52 @@
 	let modalWidth,
 		modalHeight,
 		obContentHeight,
-		modalH_gt_windowH = false,
-		setTopPosition = window ? window.scrollY : 0;
+		modalH_gt_windowH = false;
 
-	$: if (!fullSize && modalBox != null && $viewportSize.height) {
+	$: if (!fullSize && modalBox && $viewportSize.height) {
 		if (modalHeight > $viewportSize.height) {
 			modalH_gt_windowH = true;
-			clearTimeout(hbsTmr);
-			hbsTmr = setTimeout(() => {
-				handleBodyScroller();
-			}, 50);
 		} else {
 			modalH_gt_windowH = false;
 		}
-		sizeSet = true;
+		handleBodyScroller();
+		setSize();
+		// clearTimeout(hbsTmr);
+		// hbsTmr = setTimeout(() => {
+		// }, 50);
 	}
 
 	$: !fullSize && modalBox ? (modalHeight = modalHeight + parseInt(window.getComputedStyle(modalBox).paddingTop) * 2) : undefined;
 
-	const setSize = async (viewport) => {
+	const setSize = async () => {
 		if (!modalBox) return;
-		/* temp find proper fix for mobile setsize issue (calculates left position where it should leave left:0,) */
 		modalWidth = modalBox.offsetWidth;
 		modalHeight = modalBox.offsetHeight;
-		setTopPosition = window.scrollY;
-		/* temp */
-		clearTimeout(mTmr);
-		mTmr = setTimeout(async () => {
-			if (modalBox) {
-				modalWidth = modalBox.offsetWidth;
-				modalHeight = modalBox.offsetHeight;
+		if (!fullSize) {
+			if (modalWidth < $viewportSize.width || $viewportSize.width > 767) {
+				modalBox.style.left = `calc(50% - ${modalWidth / 2}px)`;
+			} else {
+				modalBox.style.left = '0';
 			}
-			setTopPosition = window.scrollY;
-		}, 50);
+			if (!modalH_gt_windowH) {
+				modalBox.style.top = `calc(50% - ${modalHeight / 2}px)`;
+			} else {
+				modalBox.style.top = `0`;
+			}
+		}
+
+		// {!fullSize && (modalWidth < $viewportSize.width || $viewportSize.width > 767) ? 'left:calc(50% - ' + modalWidth / 2 + 'px)' : 'left:0'};
+		//     {!fullSize ? (!modalH_gt_windowH ? 'top:calc(50% - ' + modalHeight / 2 + 'px)' : 'top:' + setTopPosition + 'px;') : ''};
+
+		/* temp */
+		// clearTimeout(mTmr);
+		// mTmr = setTimeout(async () => {
+		// 	if (modalBox) {
+		// 		modalWidth = modalBox.offsetWidth;
+		// 		modalHeight = modalBox.offsetHeight;
+		// 	}
+		// 	setTopPosition = window.scrollY;
+		// }, 50);
 	};
 	/* End Modal Size Logic */
 
@@ -399,18 +408,30 @@
 
 	const animate = (node) => {
 		if (!$device.desktop) {
-			return fullSize ? scale(node, { delay: 50, start: 0.93, opacity: 0, duration: 300, easing: expoOut }) : scale(node, { start: 0.9, duration: 300, easing: expoOut });
+			return fullSize
+				? scale(node, {
+						delay: 50,
+						start: 0.93,
+						opacity: 0,
+						duration: 300,
+						easing: expoOut,
+				  })
+				: scale(node, { start: 0.9, duration: 300, easing: expoOut });
 		} else {
-			return fullSize ? fly(node, { delay: 50, y: 100, duration: 350, easing: expoOut, opacity: 1 }) : scale(node, { start: 0.9, duration: 300, easing: expoOut });
+			return fullSize
+				? fly(node, {
+						delay: 50,
+						y: 100,
+						duration: 350,
+						easing: expoOut,
+						opacity: 1,
+				  })
+				: scale(node, { start: 0.9, duration: 300, easing: expoOut });
 		}
 	};
 
 	const animateBG = (node) => {
-		if (!$device.desktop) {
-			return scale(node, { delay: 300, start: 1, opacity: 0, duration: 150, easing: quartInOut });
-		} else {
-			return fade(node, { delay: 0, duration: 150, easing: quartInOut });
-		}
+		return fade(node, { delay: 0, duration: 150, easing: quartInOut });
 	};
 
 	const handleMobileBarBackClose = async () => {
@@ -427,7 +448,8 @@
 		<div class="OBBG {fullSize ? 'full' : ''} {look == 'crystal' ? 'bg-blur' : ''}" in:animateBG />
 		{#if allowTopClose && fullSize && $device.desktop}
 			<div class="OBClose c-p" style:top={topMargin ? topMargin + 'px' : undefined} on:click={() => close(true)}>
-				<SvgIcon icon="close.svg" size={21} /><span class="text-center db lh-1 my-2 text-muted t-6">esc</span>
+				<SvgIcon icon="close.svg" size={21} />
+				<span class="text-center db lh-1 my-2 text-muted t-6">esc</span>
 			</div>
 		{/if}
 		<!-- in:fade={{ duration: 100 }} -->
@@ -437,7 +459,6 @@
 			class:widget
 			class:ai-c={$device.desktop && centerAlign && fullSize}
 			class:ai-s={!centerAlign || (!$device.desktop && fullSize)}
-			class:opacity0={!fullSize && !sizeSet}
 			class:hideOBContent={hideContent}
 			class:full={fullSize}
 			class:mounted
@@ -445,9 +466,8 @@
 			class:scrolling={modalHeight > $viewportSize.height || obContentHeight > $viewportSize.height}
 			class:hasMB={mobileNavBar}
 			class:overflow-x-h={!$device.desktop}
-			style="width:100vw; max-width:{width}px;
-            {!fullSize && (modalWidth < $viewportSize.width || $viewportSize.width > 767) ? 'left:calc(50% - ' + modalWidth / 2 + 'px)' : 'left:0'};
-            {!fullSize ? (modalHeight < $viewportSize.height ? 'top:calc(50% - ' + modalHeight / 2 + 'px)' : 'top:' + setTopPosition + 'px;') : ''};">
+			style="width:100vw; max-width:{width}px;"
+		>
 			<div
 				in:animate
 				bind:this={refBox}
@@ -460,7 +480,8 @@
 					? 'margin-top:' + topMargin + 'px'
 					: ''}"
 				bind:offsetWidth={modalWidth}
-				bind:offsetHeight={modalHeight}>
+				bind:offsetHeight={modalHeight}
+			>
 				<!-- OB TITLE AND ICON -->
 				{#if mobileNavBar && !$device.desktop}
 					<div class="mobileNavBar bg-blur d-flex flex-row ai-c jc-between gap-1 p-f z10 top-0 w100">
@@ -532,7 +553,8 @@
 						class:mt-4={fullSize && !hideSubTitle && (title || $$slots.subtitle)}
 						class:pt0={(title || icon) && !fullSize}
 						class:bg-white={look == 'crystal'}
-						bind:offsetHeight={obContentHeight}>
+						bind:offsetHeight={obContentHeight}
+					>
 						<form class="w100" autocomplete="off">
 							{#if text || html}
 								<div class="fs110 text-break" class:mb-3={hasSlots} class:text-center={widget}>
@@ -551,7 +573,8 @@
 					class="OBFoot df w100 jc-c ai-c b-r-b-l b-r-b-r {fullSize ? 'gap-2' : 'gap-1'} {fullSize && !$device.desktop ? 'mt-auto px-2 px-md-4 py-2 py-md-3' : ''} {footClass}"
 					class:flex-dc={widget || fullSize}
 					class:mt-3={fullSize && $device.desktop && !hideContent}
-					class:bg-blur={fullSize && !$device.desktop}>
+					class:bg-blur={fullSize && !$device.desktop}
+				>
 					{#if allowFootSlot}
 						<slot name="footSlot" />
 					{/if}
@@ -565,7 +588,8 @@
 							postURL={postURL || undefined}
 							postData={postData || undefined}
 							validate={validate && typeof validate == 'boolean' ? 'bbModal' + randomN : validate || undefined}
-							on:submit={submit} />
+							on:submit={submit}
+						/>
 					{/if}
 					{#if ((!singleAction || hidePrimaryButton) && !hideCloseButton && ((!mobileBarTitle && $device.desktop) || $device.desktop)) || (!$device.desktop && !fullSize && (singleAction || hidePrimaryButton || postURL || validate) && closeButtonText !== actionText)}
 						<Button kind="default" className={widget || fullSize ? 'round' : ''} size={widget || fullSize ? 'sm' : 'lg'} text={closeButtonText} onClick={() => close(true)} />
@@ -575,6 +599,8 @@
 		</div>
 	</div>
 {/if}
+
+<svelte:options accessors={true} />
 
 <style>
 	.bbModal {
@@ -588,6 +614,8 @@
 		right: 0 !important;
 		bottom: 0 !important;
 		transform: translateZ(0);
+		overflow-y: auto;
+		overflow: overlay;
 	}
 	.bbModal[data-count='2'] {
 		z-index: 7;
@@ -614,11 +642,13 @@
 
 	.OBBG {
 		position: fixed;
+		position: sticky;
 		top: 0;
 		left: 0;
 		right: 0;
 		bottom: 0px;
-
+		width: 100%;
+		height: 100%;
 		z-index: 1;
 	}
 	.bbModal:not(.full) .OBBG {

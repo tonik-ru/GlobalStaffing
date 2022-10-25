@@ -49,8 +49,9 @@
 			{#if $accountInformation.kycApproved}
 				<span class="d-flex flex-row gap-2"><SvgIcon icon="check-circle-green" /> Your KYC is approved.</span>
 			{:else if ($accountInformation.kycSubmitted && !$accountInformation.kycApproved) || (storage.getCookie('kycSubmitted') && !$accountInformation.kycApproved)}
-				<span class="d-flex flex-row gap-2"
-					><SvgIcon icon="/nopack/animated-fixed-loader" /> Your KYC verification is pending. Please check again in a few minutes or contact our support.</span>
+				<span class="d-flex flex-row gap-2">
+					<SvgIcon icon="/nopack/animated-fixed-loader" /> Your KYC verification is pending. Please check again in a few minutes or contact our support.
+				</span>
 			{:else}
 				<span class="d-flex flex-row gap-2"><SvgIcon icon="warning-red" /> Your KYC is not yet submitted! Please submit it as soon as possible.</span>
 				<Button kind="default mt-3" text="Submit KYC" onClick={() => location.replace('/login?getKYC')} />
@@ -83,7 +84,8 @@
 							phoneNumber={$SettingsInterface.data.loggedUser.mobile}
 							label={_.GetLabel('Mobile Phone')}
 							required
-							disabled />
+							disabled
+						/>
 					</div>
 				</div>
 				<div class="mb-3">
@@ -119,8 +121,9 @@
 									{/if}
 								</span>
 								{#if ui_twoFAExists}
-									<span class="bbLink fs90 mt-1" role="button" tabindex="0" on:keyup={(e) => runA11yKeyup(e, coreSettings.reset2FA)} on:click={() => coreSettings.reset2FA()}
-										>Request Reset</span>
+									<span class="bbLink fs90 mt-1" role="button" tabindex="0" on:keyup={(e) => runA11yKeyup(e, coreSettings.reset2FA)} on:click={() => coreSettings.reset2FA()}>
+										Request Reset
+									</span>
 								{/if}
 							</span>
 							<ToggleSwitch
@@ -129,7 +132,8 @@
 								data-tip={ui_twoFAExists ? "Two-Factor Authentication can't be disabled" : undefined}
 								disabledGrayscale={false}
 								bind:checked={ui_twoFAExists}
-								on:check={() => coreSettings.reset2FA()} />
+								on:check={() => coreSettings.reset2FA()}
+							/>
 						</div>
 					</div>
 					<div class="mb-4 ns">
@@ -149,7 +153,10 @@
 										role="button"
 										tabindex="0"
 										on:keyup={(e) => runA11yKeyup(e, coreSettings.changePin, true)}
-										on:click={() => coreSettings.changePin(true)}>Change PIN</span>
+										on:click={() => coreSettings.changePin(true)}
+									>
+										Change PIN
+									</span>
 								{/if}
 							</span>
 							<ToggleSwitch className="ms-auto" bind:checked={ui_pinExists} on:change={() => coreSettings.changePin(true)} />
@@ -173,7 +180,8 @@
 										onClick={() => {
 											coreSettings.saveEmailSecret();
 											ui_emailCodeExists = $SettingsInterface.data.loggedUser.emailCode ? true : false;
-										}} />
+										}}
+									/>
 								</div>
 							</div>
 							<ToggleSwitch className="ms-auto mt-3" bind:checked={ui_emailCodeExists} />
@@ -208,7 +216,8 @@
 		bind:open={$SettingsInterface.modal.open}
 		on:submit={() => coreSettings.changePin()}
 		differentiateCloseClick
-		on:clickclose={() => (ui_pinExists = $SettingsInterface.data.loggedUser.pinExists ? true : false)}>
+		on:clickclose={() => (ui_pinExists = $SettingsInterface.data.loggedUser.pinExists ? true : false)}
+	>
 		{#if $SettingsInterface.data.loggedUser && $SettingsInterface.data.loggedUser.pinExists}
 			<div class="mb-3">
 				<Input validate-type="pin" type="pin" label={_.GetLabel('Old PIN')} bind:value={$SettingsInterface.data.pinObj.pinOld} required />
@@ -232,7 +241,8 @@
 		on:close={() => coreSettings.modalClose(true)}
 		on:submit={() => authSubmit($SettingsInterface.modal.name)}
 		differentiateCloseClick
-		on:clickclose={$SettingsInterface.modal.name == 'Reset2FA' ? () => (ui_twoFAExists = $SettingsInterface.data.loggedUser.twoFAExists ? true : false) : undefined} />
+		on:clickclose={$SettingsInterface.modal.name == 'Reset2FA' ? () => (ui_twoFAExists = $SettingsInterface.data.loggedUser.twoFAExists ? true : false) : undefined}
+	/>
 {/if}
 
 <style>

@@ -204,8 +204,9 @@
 											$goto('/login');
 										}} />
 								{/if}
+
 								<Link
-									text="Forgot Password?"
+									text="Forgot Password ?"
 									className="loginNote msn"
 									kind="white"
 									onClick={() => {
