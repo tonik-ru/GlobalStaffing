@@ -66,7 +66,7 @@
 
 	const initZoom = () => {
 		let content = refPopup && refPopup.querySelector('#image-content');
-		if ($device.mobile) content = refMobPopup.querySelector('#image-content-mob');
+		if ($device.mobile) content = refMobPopup;
 
 		zoomObj = Zoom.create(content, {
 			type: 'html',
@@ -127,13 +127,12 @@
 	};
 
 	const toggleHover = (direction) => {
-		if (imageGrabbed && direction == 'out') return;
-		if (direction == 'in' && !imageGrabbed) {
-			hovering = true;
-			return;
-		}
-
 		if ($device.desktop && zoomHover) {
+			if (imageGrabbed && direction == 'out') return;
+			if (direction == 'in' && !imageGrabbed) {
+				hovering = true;
+				return;
+			}
 			hovering = !hovering;
 			// hovering = true;
 		} else if ($device.mobile) {
@@ -169,11 +168,11 @@
 		{/if}
 	</div>
 
-	<ModalHandler bind:open={mobilePopup} type="modal" message hidePrimaryButton widget footClass="p-1">
+	<ModalHandler bind:open={mobilePopup} type="modal" message widget footClass="p-1">
 		<div class="bg-white b-1 ss b-r d-flex ai-c ac-c" bind:this={refMobPopup}>
-			<div id="image-content-mob" class="d-flex position-relative ai-c">
-				<img {src} {alt} on:load={initZoom} class="b-r" />
-			</div>
+			<!-- <div id="image-content-mob" class="d-flex position-relative ai-c"> -->
+			<img {src} {alt} on:load={initZoom} class="b-r" />
+			<!-- </div> -->
 		</div>
 	</ModalHandler>
 {/if}
