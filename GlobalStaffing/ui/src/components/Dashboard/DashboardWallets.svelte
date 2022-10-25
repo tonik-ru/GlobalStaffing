@@ -209,11 +209,11 @@
 			<div class={$device.mobile ? 'w100 flex-1' : 'pe-lg-0 pe-xl-3'}>
 				<Device type="mobile">
 					<div class="dash_m_balance d-flex flex-column jc-c ai-c bg-panels pb-4 pt-3">
-						<span class="db fs120 mfs160 t-bold lh-1 mb-1 bg-primary-text">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
+						<span class="db fs120 mfs200 t-bold lh-1 mb-1 bg-primary-text">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
 						<span class="db text-muted fs70 w100 lh-1 nowrap text-center text-md-start bg-primary-text">Total Available Balance</span>
 					</div>
 				</Device>
-				<div class="dash_toolbar d-flex flex-row gap-2 dash_settings_tb jc-between justify-content-md-end px-3 px-md-2 px-md-0 mb-2 mb-md-3 mb-md-0">
+				<div class="dash_toolbar d-flex flex-row gap-2 dash_settings_tb jc-between justify-content-md-end px-3 px-md-0 pb-2 pb-md-0">
 					<Device type="desktop">
 						<SearchExpand
 							on:complete={() => core.countVisibleAccounts()}
@@ -222,7 +222,8 @@
 							element="accounts_w"
 							child="account_wrp"
 							side="right"
-							maxWidth={230} />
+							maxWidth={230}
+						/>
 					</Device>
 
 					<div class="d-flex flex-row bg-white mbg-none p0 ss msn br-100 mor2">
@@ -233,7 +234,8 @@
 							iconSize="xxxs"
 							keepOpen
 							activate
-							contextClass="mb-0 pb-0">
+							contextClass="mb-0 pb-0"
+						>
 							<span class="gs_cm_title d-flex ai-c w100">
 								Filters
 								<Button text="Clear All" size="xs" kind="white" className="ms-auto" onClick={() => core.clearFilters()} />
@@ -244,10 +246,12 @@
 									class="gs_cm_item px-3 py-2 lh-sm d-flex"
 									class:active={$AccountsInterface.ui.filterredAssets.length > 0 && $AccountsInterface.ui.filterredAssets.includes(asset.coinCode)}
 									on:click={() => core.filterAsset(asset.coinCode)}
-									on:keyup>
-									<span
-										><SvgIcon coinCode={asset.coinCode} showCoinCode={false} />
-										<span class="p-a" style="margin-top: 5px; margin-left: 5px;">{asset.displayName}</span></span>
+									on:keyup
+								>
+									<span>
+										<SvgIcon coinCode={asset.coinCode} showCoinCode={false} />
+										<span class="p-a" style="margin-top: 5px; margin-left: 5px;">{asset.displayName}</span>
+									</span>
 								</span>
 							{/each}
 
@@ -262,7 +266,8 @@
 										{ text: 'Show =', value: '=' },
 									]}
 									size="md"
-									bind:selectedValue={$AccountsInterface.ui.balanceFilter.filterMod} />
+									bind:selectedValue={$AccountsInterface.ui.balanceFilter.filterMod}
+								/>
 								<Input
 									size="md"
 									autoFocus={$device.desktop}
@@ -271,7 +276,8 @@
 									placeholder="Amount..."
 									bind:valueUnmasked={$AccountsInterface.ui.balanceFilter.filterAmount}
 									bind:this={balanceFilterRef}
-									onInput={handleBalanceFilter} />
+									onInput={handleBalanceFilter}
+								/>
 							</div>
 
 							<div class="d-flex w100 ai-c jc-c p-2 bg-default mt-4">
@@ -285,7 +291,8 @@
 							icon="settings"
 							size="md"
 							iconSize="xxs"
-							onClick={enableSortable} />
+							onClick={enableSortable}
+						/>
 					</div>
 
 					{#if $AccountsInterface.ui.dashSettings && $device.desktop && $accounts.length > 10}
@@ -295,7 +302,8 @@
 							icon="minimize"
 							size="md"
 							iconSize="xxs"
-							onClick={() => (accountSmallList = !accountSmallList)} />
+							onClick={() => (accountSmallList = !accountSmallList)}
+						/>
 					{/if}
 
 					<Button
@@ -305,7 +313,8 @@
 						size="md"
 						iconSize="xxxxs"
 						data-tip="New Wallet/Connector"
-						onClick={handleNewAccount} />
+						onClick={handleNewAccount}
+					/>
 				</div>
 			</div>
 		</div>
@@ -323,7 +332,8 @@
 				class:px-={$device.mobile}
 				class:py-1={$device.mobile}
 				class:dashSettings={$AccountsInterface.ui.dashSettings}
-				class:ns={$AccountsInterface.ui.dashSettings}>
+				class:ns={$AccountsInterface.ui.dashSettings}
+			>
 				{#each $accounts as a, i}
 					<!-- {#if (a.favorite || dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') && (dashSettings || ((!$AccountsInterface.ui.balanceFilter.isActive || ($AccountsInterface.ui.balanceFilter.filterMod == '<' && a.balanceFiat < $AccountsInterface.ui.balanceFilter.filterAmount) || ($AccountsInterface.ui.balanceFilter.filterMod == '>' && a.balanceFiat > $AccountsInterface.ui.balanceFilter.filterAmount) || ($AccountsInterface.ui.balanceFilter.filterMod == '=' && a.balanceFiat == $AccountsInterface.ui.balanceFilter.filterAmount)) && a.balanceFiat != 0 && (!$AccountsInterface.ui.filteringAssets || (a.coins && a.coins.length == 1 ? $AccountsInterface.ui.filterredAssets.includes(a.coins[0].coinCode) : a.coins.some((ac) => ac.balanceCoin > 0 && $AccountsInterface.ui.filterredAssets.includes(ac.coinCode))))))} -->
 					{#if core.showAccount(a, $AccountsInterface.ui, i)}
@@ -338,7 +348,8 @@
 								class:z2={a.coins && a.coins.length > 1 && !$AccountsInterface.ui.dashSettings}
 								class:isBB={a.isBB}
 								class:minimal={$AccountsInterface.ui.dashSettings && accountSmallList}
-								class:c-p={a.subAccounts && a.subAccounts.length > 0 && !$AccountsInterface.ui.dashSettings}>
+								class:c-p={a.subAccounts && a.subAccounts.length > 0 && !$AccountsInterface.ui.dashSettings}
+							>
 								<div class="account_i d-flex flex-row ai-c w100 gap-2 w100 px-3 jc-between c-p" on:click={(el) => accountClick(el, a)} on:keyup>
 									<!-- ACCOUNT LEFT SECTION | ASSET ICON AND NAMES -->
 									<div
@@ -348,7 +359,8 @@
 												: 'py-3'
 											: $AccountsInterface.ui.largeList
 											? 'py-3'
-											: 'py-4'}">
+											: 'py-4'}"
+									>
 										<div class="acc_i">
 											<div class="acc_i_c br-100 d-flex ai-c jc-c" style="width:35px; height:35px;">
 												{#if a.nftStore || a.typeAccount == 'apiconnector' || a.typeAccount == 'bankconnector' || a.typeAccount == 'debitcard' || a.isCreditAccount}
@@ -364,7 +376,8 @@
 																? 'credit'
 																: 'nftstore'}
 															fill="white"
-															size={a.typeAccount == 'debitcard' ? 20 : 22} />
+															size={a.typeAccount == 'debitcard' ? 20 : 22}
+														/>
 													</div>
 												{:else if a.coins && a.coins.length > 0}
 													<SvgIcon icon={`/crypto/${a.coins[0].coinCode.toLowerCase()}`} fill="white" size={35} />
@@ -380,8 +393,9 @@
 													{a.typeName}
 													{!a.isTransferAllowed && a.typeAccount != 'debitcard' && a.typeAccount != 'bankconnector' && !a.multiCoin && !a.nftStore ? ' | View Only' : ''}
 													{#if a.isBB}
-														<span class="br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r bba-h-primary" style="top:-1px"
-															><SvgIcon icon="bolt" className="bba-primary bbCoinBolt" />BB</span>
+														<span class="br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r bba-h-primary" style="top:-1px">
+															<SvgIcon icon="bolt" className="bba-primary bbCoinBolt" />BB
+														</span>
 													{/if}
 												</span>
 											{/if}
@@ -396,7 +410,8 @@
 											<span
 												class="fs125 mfs100 t-6 p0 m0 lh-1"
 												class:fs100={$AccountsInterface.ui.dashSettings}
-												class:fs110={$AccountsInterface.ui.largeList && !$AccountsInterface.ui.dashSettings}>
+												class:fs110={$AccountsInterface.ui.largeList && !$AccountsInterface.ui.dashSettings}
+											>
 												{#if a.balanceLastError}
 													<SvgIcon icon="warning-red" size={14} data-tip="Balance Error. Click for more information and help." />
 												{/if}
@@ -419,7 +434,8 @@
 													iconSize={a.favorite ? 'xxs' : 'xs'}
 													kind="muted"
 													className="text-muted {a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet' ? 'invisible' : ''}"
-													data-tip="{a.favorite ? 'Unpin From' : 'Pin to'} Dashboard" />
+													data-tip="{a.favorite ? 'Unpin From' : 'Pin to'} Dashboard"
+												/>
 												<SvgIcon icon="braille" className="text-muted" size="xxxxs" data-tip="Sort" />
 											</div>
 
@@ -500,9 +516,10 @@
 																				<span class="fs90 t-6 lh-1" style="margin-bottom: 1px;">
 																					{FormatString.Currency($AccountsInterface.objects.machinesPendingBalance[sub.coins[0].coinCode].pendingFiat)}
 																				</span>
-																				<span class="fs80 lh-1"
-																					>{$AccountsInterface.objects.machinesPendingBalance[sub.coins[0].coinCode].pendingCoin}
-																					{sub.coins[0].coinCodeDisplay}</span>
+																				<span class="fs80 lh-1">
+																					{$AccountsInterface.objects.machinesPendingBalance[sub.coins[0].coinCode].pendingCoin}
+																					{sub.coins[0].coinCodeDisplay}
+																				</span>
 																			</div>
 																		</div>
 																	{/if}
@@ -527,7 +544,8 @@
 									<span
 										class="mw_exp w100 db text-center fs75 t-6 text-muted-light ns c-p d-flex jc-c ac-c gap-2"
 										on:click={() => (!a.showSubAccounts ? (a.showSubAccounts = true) : (a.showSubAccounts = false))}
-										on:keyup>
+										on:keyup
+									>
 										<span>{!a.showSubAccounts ? 'Expand Wallets' : 'Collapse Wallets'}</span>
 									</span>
 								</div>
@@ -688,7 +706,8 @@
 	/* DESKTOP */
 	@media (min-width: 992px) {
 		.dash_hdr_w {
-			min-height: 50px;
+			min-height: 130px;
+			background: var(--panels-bg);
 		}
 		.acc_name {
 			margin-top: 2px;
@@ -702,23 +721,26 @@
 	/* MOBILE ONLY */
 	@media (max-width: 767px) {
 		.accounts_w {
+			position: relative;
 			background: var(--bg-white);
 			border-radius: 25px;
 		}
-		.dash_toolbar {
-			background: var(--panels-bg);
-			position: relative;
-		}
-		.dash_toolbar::after {
+		.accounts_w::after {
 			content: '';
 			width: 100%;
 			height: 30px;
 			background: var(--panels-bg);
 			position: absolute;
-			top: 100%;
+			top: 0%;
 			left: 0;
 			z-index: -1;
 		}
+
+		.dash_toolbar {
+			background: var(--panels-bg);
+			position: relative;
+		}
+
 		.account_w {
 			border-bottom: 1px solid var(--border-color);
 		}

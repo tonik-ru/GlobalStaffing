@@ -94,9 +94,8 @@
 		hasSlots = $$slots.default != undefined ? true : false,
 		body = document.body,
 		htmlTag = document.documentElement,
-		closeRan = false,
 		mounted = false,
-		mTmr;
+		closeTriggered = false;
 
 	$: if (actionText || !actionText) {
 		if (!actionText) {
@@ -113,6 +112,7 @@
 	}
 
 	onMount(async () => {
+		closeTriggered = false;
 		if (forceCloseOtherModals) {
 			handleForceCloseOthers();
 		}
@@ -164,9 +164,7 @@
 		document.removeEventListener('click', documentClick, true);
 		document.removeEventListener('keydown', escKeyClose, true);
 
-		if (!closeRan) {
-			await close();
-		}
+		await close();
 
 		if (onDestroyURLParameter && typeof onDestroyURLParameter == 'object') {
 			let key = Object.keys(onDestroyURLParameter)[0];
@@ -204,31 +202,36 @@
 	};
 
 	const close = async (click = false) => {
-		closeRan = true;
+		if (closeTriggered) return;
+		closeTriggered = true;
 		modals -= 1;
+		if (modals < 0) modals = 0;
 		if (fullSize || kind == 'full' || kind == 'crystal' || (kind == 'page' && !$device.desktop)) fullscreenModals -= 1;
-		if (modals == 0 && rememberPositionTop != undefined) {
-			scrollTo(rememberPositionTop, false);
+		if (!modals) {
+			bodyScroller = true;
+			body.classList.remove('noScroll');
+			htmlTag.classList.remove('noScroll');
+			if (rememberPositionTop != undefined) {
+				scrollTo(rememberPositionTop, false);
+			}
 		}
-		if (ref) {
-			modalsArray = removeItemFromArray(modalsArray, ref);
-			let rID = id;
-			setTimeout(() => {
-				let rIDel = document.getElementById(rID);
-				if (rIDel) {
-					rIDel.remove();
-				}
-			}, 100);
-		}
-
 		open = false;
-
-		await handleBodyScroller(true);
-
 		if (click && differentiateCloseClick) {
 			dispatch('clickclose');
 		} else {
 			dispatch('close');
+		}
+
+		console.log(modals);
+
+		await handleBodyScroller(true);
+		if (ref && id) {
+			modalsArray = removeItemFromArray(modalsArray, ref);
+			let rID = ref.id;
+			let rIDel = document.getElementById(rID);
+			if (rIDel) {
+				rIDel.remove();
+			}
 		}
 	};
 
@@ -352,9 +355,6 @@
 		}
 		handleBodyScroller();
 		setSize();
-		// clearTimeout(hbsTmr);
-		// hbsTmr = setTimeout(() => {
-		// }, 50);
 	}
 
 	$: !fullSize && modalBox ? (modalHeight = modalHeight + parseInt(window.getComputedStyle(modalBox).paddingTop) * 2) : undefined;

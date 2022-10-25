@@ -41,23 +41,23 @@
 		userClipboard = await userInformation();
 	});
 
-	const handleClose = () => {
+	const handleClose = async () => {
 		hamburgerActive = false;
 		active = false;
 		if (body) body.classList.remove('ham');
 	};
 
 	onDestroy(async () => {
-		handleClose();
+		await handleClose();
 	});
 
-	const handleGoTo = (path) => {
+	const handleGoTo = async (path) => {
+		await handleClose();
 		if (Array.isArray(path)) {
 			$goto(path[0], path[1]);
 		} else {
 			$goto(path);
 		}
-		hamburgerActive = false;
 	};
 </script>
 
@@ -65,11 +65,13 @@
 	<svg class="ham hamRotate ham1" viewBox="0 0 100 100" width={hamSize} class:active on:click={handleClick}>
 		<path
 			class="line top"
-			d="m 30,33 h 40 c 0,0 9.044436,-0.654587 9.044436,-8.508902 0,-7.854315 -8.024349,-11.958003 -14.89975,-10.85914 -6.875401,1.098863 -13.637059,4.171617 -13.637059,16.368042 v 40" />
+			d="m 30,33 h 40 c 0,0 9.044436,-0.654587 9.044436,-8.508902 0,-7.854315 -8.024349,-11.958003 -14.89975,-10.85914 -6.875401,1.098863 -13.637059,4.171617 -13.637059,16.368042 v 40"
+		/>
 		<path class="line middle" d="m 30,50 h 40" />
 		<path
 			class="line bottom"
-			d="m 30,67 h 40 c 12.796276,0 15.357889,-11.717785 15.357889,-26.851538 0,-15.133752 -4.786586,-27.274118 -16.667516,-27.274118 -11.88093,0 -18.499247,6.994427 -18.435284,17.125656 l 0.252538,40" />
+			d="m 30,67 h 40 c 12.796276,0 15.357889,-11.717785 15.357889,-26.851538 0,-15.133752 -4.786586,-27.274118 -16.667516,-27.274118 -11.88093,0 -18.499247,6.994427 -18.435284,17.125656 l 0.252538,40"
+		/>
 	</svg>
 </div>
 
@@ -117,7 +119,8 @@
 					on:click={() => {
 						hamburgerActive = false;
 						switchUser();
-					}}>
+					}}
+				>
 					<SvgIcon icon="/nopack/multicolor/mc-switch" className="mb-3" size="sm" />
 					<span class="t-6 fs90">Switch Customer</span>
 				</div>
@@ -127,7 +130,8 @@
 					on:click={() => {
 						hamburgerActive = false;
 						userLogoff(false, true, false);
-					}}>
+					}}
+				>
 					<SvgIcon icon="/nopack/multicolor/mc-logoff" className="mb-3" size="sm" />
 					<span class="t-6 fs90">Logoff</span>
 				</div>
@@ -146,7 +150,8 @@
 						on:click={() => {
 							hamburgerActive = false;
 							passFunction = 'wizard-1';
-						}}>
+						}}
+					>
 						<SvgIcon icon="/nopack/multicolor/mc-paybills" className="mb-3" size="sm" />
 						<span class="t-6 fs90">Pay</span>
 					</div>
@@ -159,7 +164,8 @@
 						on:click={() => {
 							hamburgerActive = false;
 							passFunction = 'wizard-0';
-						}}>
+						}}
+					>
 						<SvgIcon icon="/nopack/multicolor/mc-transfer" className="mb-3" size="sm" />
 						<span class="t-6 fs90">Transfer</span>
 					</div>
@@ -176,7 +182,8 @@
 					<div
 						in:fly={{ y: 15, delay: 160, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
-						on:click={() => handleGoTo(['/v0/[any]', { any: 'giftcards' }])}>
+						on:click={() => handleGoTo(['/v0/[any]', { any: 'giftcards' }])}
+					>
 						<SvgIcon icon="/nopack/multicolor/mc-giftcards" className="mb-3" size="sm" />
 						<span class="t-6 fs90">Gift Cards</span>
 					</div>
@@ -186,7 +193,8 @@
 					<div
 						in:fly={{ y: 15, delay: 160, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
-						on:click={() => handleGoTo(['/v0/[any]', { any: 'deposits' }])}>
+						on:click={() => handleGoTo(['/v0/[any]', { any: 'deposits' }])}
+					>
 						<SvgIcon icon="/nopack/multicolor/mc-deposit" className="mb-3" size="sm" />
 						<span class="t-6 fs90">Deposit</span>
 					</div>
@@ -200,7 +208,8 @@
 					<div
 						in:fly={{ y: 15, delay: 270, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
-						on:click={() => handleGoTo(['/v0/[any]', { any: 'accounts' }])}>
+						on:click={() => handleGoTo(['/v0/[any]', { any: 'accounts' }])}
+					>
 						<!-- on:click={() => handleGoTo("/accounts")}> -->
 						<SvgIcon icon="/nopack/multicolor/mc-accounts" className="mb-3" size="sm" />
 						<span class="t-6 fs90">Wallets</span>
@@ -214,7 +223,8 @@
 					<div
 						in:fly={{ y: 15, delay: 290, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
-						on:click={() => handleGoTo(['/v0/[any]', { any: 'newcustomer' }])}>
+						on:click={() => handleGoTo(['/v0/[any]', { any: 'newcustomer' }])}
+					>
 						<SvgIcon icon="/nopack/multicolor/mc-newcustomer" className="mb-3" size="sm" />
 						<span class="t-6 fs90">New Customer</span>
 					</div>
@@ -244,7 +254,8 @@
 						<div
 							in:fly={{ y: 15, delay: 300, duration: 200, easing: quadInOut }}
 							class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
-							on:click={() => handleGoTo(['/v0/[any]', { any: 'exchanges' }])}>
+							on:click={() => handleGoTo(['/v0/[any]', { any: 'exchanges' }])}
+						>
 							<SvgIcon icon="/nopack/multicolor/mc-exchanges" className="mb-3" size="sm" />
 							<span class="t-6 fs90">Exchanges</span>
 						</div>
@@ -253,7 +264,8 @@
 						<div
 							in:fly={{ y: 15, delay: 305, duration: 200, easing: quadInOut }}
 							class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
-							on:click={() => handleGoTo(['/v0/[any]', { any: 'reserves' }])}>
+							on:click={() => handleGoTo(['/v0/[any]', { any: 'reserves' }])}
+						>
 							<SvgIcon icon="/nopack/multicolor/mc-proxies" className="mb-3" size="sm" />
 							<span class="t-6 fs90">Reserves</span>
 						</div>
@@ -262,7 +274,8 @@
 						<div
 							in:fly={{ y: 15, delay: 310, duration: 200, easing: quadInOut }}
 							class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
-							on:click={() => handleGoTo(['/v0/[any]', { any: 'cashflow' }])}>
+							on:click={() => handleGoTo(['/v0/[any]', { any: 'cashflow' }])}
+						>
 							<SvgIcon icon="/nopack/multicolor/mc-proxies" className="mb-3" size="sm" />
 							<span class="t-6 fs90">Cashflow</span>
 						</div>
@@ -271,7 +284,8 @@
 						<div
 							in:fly={{ y: 15, delay: 315, duration: 200, easing: quadInOut }}
 							class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
-							on:click={() => handleGoTo(['/v0/[any]', { any: 'proxies' }])}>
+							on:click={() => handleGoTo(['/v0/[any]', { any: 'proxies' }])}
+						>
 							<SvgIcon icon="/nopack/multicolor/mc-proxies" className="mb-3" size="sm" />
 							<span class="t-6 fs90">Proxies</span>
 						</div>
@@ -280,7 +294,8 @@
 						<div
 							in:fly={{ y: 15, delay: 320, duration: 200, easing: quadInOut }}
 							class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
-							on:click={() => handleGoTo(['/v0/[any]', { any: 'kyc' }])}>
+							on:click={() => handleGoTo(['/v0/[any]', { any: 'kyc' }])}
+						>
 							<SvgIcon icon="/nopack/multicolor/mc-proxies" className="mb-3" size="sm" />
 							<span class="t-6 fs90">Compliance</span>
 						</div>
@@ -289,7 +304,8 @@
 						<div
 							in:fly={{ y: 15, delay: 325, duration: 200, easing: quadInOut }}
 							class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
-							on:click={() => handleGoTo(['/v0/[any]', { any: 'blockedips' }])}>
+							on:click={() => handleGoTo(['/v0/[any]', { any: 'blockedips' }])}
+						>
 							<SvgIcon icon="/nopack/multicolor/mc-proxies" className="mb-3" size="sm" />
 							<span class="t-6 fs90">Blocked IPs</span>
 						</div>
@@ -298,7 +314,8 @@
 						<div
 							in:fly={{ y: 15, delay: 330, duration: 200, easing: quadInOut }}
 							class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
-							on:click={() => handleGoTo(['/v0/[any]', { any: 'ReportAdhoc' }])}>
+							on:click={() => handleGoTo(['/v0/[any]', { any: 'ReportAdhoc' }])}
+						>
 							<SvgIcon icon="/nopack/multicolor/mc-proxies" className="mb-3" size="sm" />
 							<span class="t-6 fs90">Adhoc Reports</span>
 						</div>
