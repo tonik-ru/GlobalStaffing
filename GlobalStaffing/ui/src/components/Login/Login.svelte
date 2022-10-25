@@ -573,7 +573,6 @@
 <style>
 	main {
 		width: 100vw;
-		overflow: hidden;
 		min-height: 100vh;
 	}
 
@@ -744,6 +743,9 @@
 
 	/* mobile only and tablet */
 	@media only screen and (max-width: 991px) {
+		main {
+			overflow: hidden;
+		}
 		.logo {
 			max-width: 140px;
 			max-height: 35px;
