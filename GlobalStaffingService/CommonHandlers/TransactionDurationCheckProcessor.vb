@@ -183,7 +183,7 @@ Public Class TransactionDurationCheckProcessor
         If t.ExchangeState < 30 Then 'MoneyArrivedToExchange
             token = Await _etService.ResolveEtherTokenAsync(t.fromCoinCode, t.fromNetwork).ConfigureAwait(False)
         Else
-            token = Await _etService.ResolveEtherTokenAsync(t.toCoinCode, t.Network).ConfigureAwait(False)
+            token = Await _etService.ResolveEtherTokenAsync(t.toCoinCode, If(Not String.IsNullOrEmpty(t.Network), t.Network, t.fromNetwork)).ConfigureAwait(False)
         End If
 
         Dim targetExchange = Await GetTargetExchange(t).ConfigureAwait(False)
