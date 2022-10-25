@@ -771,10 +771,11 @@ Public Class ReserveHandler
         Dim poolWallets = Await GetWalletsToRefresh(pool, coin).ConfigureAwait(False)
         Dim sw = Stopwatch.StartNew()
         For Each w In poolWallets
-            Dim unknownIncome = allNewTxs.Where(Function(x) String.Compare(x.To, w.address, True) = 0 AndAlso x.Coin.CoinCode = coin.CoinCode AndAlso x.Coin.Network = coin.Network) _
-                .Select(Function(x) x.Amount * CDec(Math.Pow(10, -x.Coin.Decimals))) _
-                .DefaultIfEmpty(0) _
-                .Sum()
+            'Dim unknownIncome = allNewTxs.Where(Function(x) String.Compare(x.To, w.address, True) = 0 AndAlso x.Coin.CoinCode = coin.CoinCode AndAlso x.Coin.Network = coin.Network) _
+            '    .Select(Function(x) x.Amount * CDec(Math.Pow(10, -x.Coin.Decimals))) _
+            '    .DefaultIfEmpty(0) _
+            '    .Sum()
+            Dim unknownIncome As Decimal = 0
 
             Await RefreshWalletBalance(w, coin, unknownIncome).ConfigureAwait(False)
         Next
