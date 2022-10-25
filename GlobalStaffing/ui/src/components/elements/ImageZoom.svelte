@@ -32,7 +32,8 @@
 		refMobPopup,
 		mobilePopup = false,
 		hovering = false,
-		zoomObj;
+		zoomObj,
+		imageGrabbed = false;
 
 	$: if (hovering && refPopup) {
 		setPopupPosition();
@@ -73,13 +74,15 @@
 			maxScale: 3,
 			speed: 10,
 			zoomOnClick: false,
-			dragScrollable: false,
+			dragScrollable: true,
 			dragScrollableOptions: {
-				smoothExtinction: 0.5,
+				smoothExtinction: 0.2,
 				onGrab: function () {
+					imageGrabbed = true;
 					content.style.cursor = 'grabbing';
 				},
 				onDrop: function () {
+					imageGrabbed = false;
 					content.style.cursor = 'zoom-in';
 				},
 			},
@@ -123,11 +126,17 @@
 		}
 	};
 
-	const toggleHover = () => {
+	const toggleHover = (direction) => {
+		if (imageGrabbed && direction == 'out') return;
+		if (direction == 'in' && !imageGrabbed) {
+			hovering = true;
+			return;
+		}
+
 		if ($device.desktop && zoomHover) {
 			hovering = !hovering;
 			// hovering = true;
-		} else {
+		} else if ($device.mobile) {
 			// if its not desktop then its must be by click
 			mobilePopup = true;
 		}
@@ -142,8 +151,8 @@
 		class:ni={loadFailed}
 		style="{maxWidth ? `width:${maxWidth};max-width:${maxWidth};` : ''}{maxHeight ? `height:${maxHeight};max-height:${maxHeight};` : ''}"
 		use:hover
-		on:in={toggleHover}
-		on:out={toggleHover}>
+		on:in={() => toggleHover('in')}
+		on:out={() => toggleHover('out')}>
 		{#if loadFailed}
 			<div class="d-flex w-100 jc-c align-self-center p-a">
 				<SvgIcon icon="warning-black" size={18} />
