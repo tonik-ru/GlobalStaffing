@@ -33,14 +33,15 @@
 
 {#each items as item, i}
 	<span
-		class="gs_cm_item minW100 d-flex px-3 py-2 lh-sm {!itemAddonText && itemAddonSubText ? 'flex-column' : 'gap-2 flex-row jc-s ai-c'} {$device.desktop ? 'wfc' : ''}"
+		class="gs_cm_item minW100 d-flex px-3 lh-sm {!itemAddonText && itemAddonSubText ? 'flex-column' : 'gap-2 flex-row jc-s ai-c'} {$device.desktop ? 'wfc py-2' : 'py-3'}"
 		class:active={selectedValue == item[itemValueKey]}
 		class:dn-i={(hideSelectedFromList && selectedItem == item) || item.hidden || (sharedItemsObj && sharedItemsObj[item[itemValueKey]] != undefined)}
 		class:hover={hoverItem == item}
 		value={item[itemValueKey]}
 		on:click={() => handleItemClick(item[itemValueKey])}
 		on:click={item['click'] || undefined}
-		on:keyup>
+		on:keyup
+	>
 		{#if flags}
 			<div class="fflag fflag-{item[itemValueKey].toUpperCase()} db me-2" />
 		{/if}

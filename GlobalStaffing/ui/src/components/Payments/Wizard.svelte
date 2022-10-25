@@ -92,10 +92,12 @@
 			mobileSubBarTitle={$PaymentsInterface.ui.wizardSubtitle}
 			mobileBarBack={$PaymentsInterface.ui.wizardStep > 1}
 			mobileNavBarTitleSwap={$PaymentsInterface.ui.wizardStep > 1}
-			on:back={() => payments.navigate(false)}
+			contentClass={!$device.desktop ? 'bg-none shadow_n' : ''}
 			footClass={$device.desktop ? 'p-r' : ''}
+			on:back={() => payments.navigate(false)}
 			on:submit={() => payments.navigate()}
-			on:close={() => payments.onCloseWizard()}>
+			on:close={() => payments.onCloseWizard()}
+		>
 			<svelte:fragment slot="aboveContent">
 				<StepsBar
 					className="mt-5 dmb--2 mmb-3"
@@ -112,7 +114,8 @@
 								{ step: 3, name: 'Amount' },
 								{ step: 4, name: 'Confirm' },
 						  ]}
-					bind:activeStep={$PaymentsInterface.ui.wizardGlobalStepsBar} />
+					bind:activeStep={$PaymentsInterface.ui.wizardGlobalStepsBar}
+				/>
 			</svelte:fragment>
 
 			<!-- on:open={() => payments.init()} -->
@@ -157,7 +160,8 @@
 								forceInitialRun
 								items={$PaymentsInterface.ui.wizardStepsBar.initial}
 								bind:selectedValue={$PaymentsInterface.ui.wizardType}
-								on:select={() => payments.handleType($PaymentsInterface.ui.wizardType, true)} />
+								on:select={() => payments.handleType($PaymentsInterface.ui.wizardType, true)}
+							/>
 						{:else if $PaymentsInterface.ui.wizardStep == 2 || ($PaymentsInterface.ui.wizardStep == 3 && $PaymentsInterface.ui.wizardType == 1)}
 							{#if $PaymentsInterface.ui.wizardType == 0 || ($PaymentsInterface.ui.wizardStep == 3 && $PaymentsInterface.ui.wizardType == 1)}
 								<ToggleButton
@@ -167,7 +171,8 @@
 									iconSize={18}
 									items={$PaymentsInterface.ui.wizardStepsBar.transfer}
 									bind:selectedValue={$PaymentsInterface.transactionInput.direction}
-									on:select={() => payments.changeDirection()} />
+									on:select={() => payments.changeDirection()}
+								/>
 							{:else}
 								<h6 class="w100 text-center m0 p0 lh-1">
 									{#if $PaymentsInterface.ui.wizardStep == 2 && $PaymentsInterface.ui.newRecipient}
@@ -224,7 +229,8 @@
 				}}
 				on:clickclose={() => {
 					(open = false), dashboardUrl ? transactions.dashboardRecentTransactions() : '';
-				}} />
+				}}
+			/>
 		{/if}
 
 		{#if $PaymentsInterface.objects.authOpen}

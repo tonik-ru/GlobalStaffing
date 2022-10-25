@@ -26,5 +26,6 @@
 		src="{LOCATION_API}/{url}"
 		width="1000"
 		height="1000"
-		style="width:100vw !important; height:calc(100vh - {hh}px) !important; position:fixed; top:{hh}px; left:0;" />
+		style="width:100vw !important; height:calc(100vh - {hh}px) !important; position:fixed; top:{hh}px; left:0;"
+	/>
 {/if}

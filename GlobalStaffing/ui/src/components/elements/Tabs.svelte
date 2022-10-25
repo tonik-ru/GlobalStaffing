@@ -68,9 +68,11 @@
 	// let history = [];
 	let ref;
 	let _activeInternal = '';
+	let initRoute = '';
 	let mobilePageModal = false;
 
 	const handleRoute = async () => {
+		initRoute = _activeInternal;
 		let fragments: any = $activeRoute.url.split('?')[0].split('/');
 		if (tabs.length) {
 			let matchingTab: any = tabs.filter(
@@ -101,14 +103,24 @@
 			if (preselect && !matchingTab.length && tabs.length) {
 				matchingTab = tabs.find((i) => i.path);
 				if (matchingTab && matchingTab.visibility !== false) {
-					$goto(matchingTab.path);
-					return;
+					if (_activeInternal === matchingTab.path) {
+						if (_activeInternal && !$device.desktop && mobileKind == 'pages') {
+							mobilePageModal = true;
+						}
+						return;
+					} else {
+						_activeInternal = matchingTab.path;
+						console.log(_activeInternal);
+						$goto(matchingTab.path);
+						return;
+					}
 				} else {
 					let tabVisible = tabs.find((i) => i.visibility !== false && i.path);
 					if (tabVisible) {
+						_activeInternal = tabVisible.path;
+						console.log(_activeInternal);
 						$goto(tabVisible.path, {}, { mode: 'replace' });
 					}
-					// return;
 				}
 			}
 
@@ -121,9 +133,17 @@
 			if (matchingTab) {
 				if (matchingTab.visibility !== false) {
 					if (matchingTab.path) {
+						if (_activeInternal === matchingTab.path) {
+							if (_activeInternal && !$device.desktop && mobileKind == 'pages') {
+								mobilePageModal = true;
+							}
+							return;
+						}
 						_activeInternal = matchingTab.path;
+						console.log(_activeInternal);
 					} else {
 						_activeInternal = matchingTab.name;
+						console.log(_activeInternal);
 					}
 					if (matchingTab.pageTitle) {
 						title = matchingTab.pageTitle;
@@ -133,6 +153,14 @@
 				} else {
 					let tabVisible = tabs.find((i) => i.visibility !== false && i.path);
 					if (tabVisible) {
+						if (_activeInternal === tabVisible.path) {
+							if (_activeInternal && !$device.desktop && mobileKind == 'pages') {
+								mobilePageModal = true;
+							}
+							return;
+						}
+						_activeInternal = tabVisible.path;
+						console.log(_activeInternal);
 						$goto(tabVisible.path, {}, { mode: 'replace' });
 					}
 					// return;
@@ -160,6 +188,7 @@
 			activePath = tab.path;
 			_activeInternal = tab.path;
 		}
+		console.log(_activeInternal);
 		if (tab.pageTitle) {
 			title = tab.pageTitle;
 		} else if (tab.title) {
@@ -185,6 +214,7 @@
 				activePath = tab.path;
 				_activeInternal = activePath;
 			}
+			console.log(_activeInternal);
 			if (tab.pageTitle) {
 				title = tab.pageTitle;
 			} else if (tab.title) {
@@ -221,8 +251,10 @@
 	};
 
 	const handleMobilePageRoute = () => {
-		if (!_activeInternal) return;
+		debugger;
 
+		if (!_activeInternal) return;
+		console.log(_activeInternal);
 		let paths = undefined;
 		if (typeof _activeInternal == 'string') {
 			paths = _activeInternal
@@ -241,21 +273,23 @@
 			returnToPath = arFragments.slice(-1);
 		}
 		if (returnToPath[0]?.node?.path) {
-			$goto(returnToPath[0]?.node?.path);
+			if (_activeInternal !== returnToPath[0]?.node?.path) {
+				$goto(returnToPath[0]?.node?.path);
+			}
 			mobilePageModal = false;
 		}
 	};
 
 	let isMounted = false;
 	onMount(async () => {
+		debugger;
+		activePath = '';
 		if (preselect && !activeComponent) {
 			let tabsWithComponents = tabs.filter((i) => i.name || i.path);
 			if (tabsWithComponents.length && (tabsWithComponents[0].name || tabsWithComponents[0].path)) {
 				activeComponent = tabsWithComponents[0].name;
-				_activeInternal = activeComponent;
 				if (tabsWithComponents[0].path) {
 					activePath = tabsWithComponents[0].path;
-					_activeInternal = activePath;
 				}
 			}
 		} else if (activeComponent) {
@@ -263,12 +297,15 @@
 			if (tabsWithComponents && tabsWithComponents.visibility === false) {
 				let tabVisible = tabs.find((i) => i.visibility !== false);
 				activeComponent = tabVisible && tabVisible.name ? tabVisible.name.toLowerCase() : null;
-				_activeInternal = tabVisible && tabVisible.path ? tabVisible.path : activeComponent;
-			} else {
-				_activeInternal = activeComponent;
+				activePath = tabVisible && tabVisible.path ? tabVisible.path : '';
 			}
 		}
+		if (!activePath) {
+			_activeInternal = activeComponent;
+			console.log(_activeInternal);
+		}
 		await handleRoute();
+
 		isMounted = true;
 
 		if (preselect) {
@@ -279,6 +316,7 @@
 	onDestroy(() => {
 		activeComponent = null;
 		activePath = '';
+		_activeInternal = '';
 		mobilePageModal = false;
 	});
 
@@ -287,6 +325,7 @@
 	});
 </script>
 
+{_activeInternal}
 <!-- For Desktop Only -->
 <Device type="desktop">
 	<div bind:this={ref} class="bbTabs d-flex flex-row w100 ns {className}" class:side class:sub class:full class:wideLayout class:p-3={wideLayout}>
@@ -303,7 +342,8 @@
 							tabindex="0"
 							on:click|preventDefault={() => handleActiveTab(tab)}
 							on:keyup={(e) => runA11yKeyup(e, handleActiveTab, tab)}
-							class:disabled={tab.disabled}>
+							class:disabled={tab.disabled}
+						>
 							{#if side && tab.icon}
 								<SvgIcon icon={tab.icon} className="svg-20 me-1" size={tab.iconSize} />
 							{/if}
@@ -333,7 +373,8 @@
 									role="button"
 									tabindex="0"
 									on:click|preventDefault={() => toggleAccordionActive(tab)}
-									on:keyup={(e) => runA11yKeyup(e, toggleAccordionActive, tab)}>
+									on:keyup={(e) => runA11yKeyup(e, toggleAccordionActive, tab)}
+								>
 									{#if tab.icon}
 										<SvgIcon icon={tab.icon} className="svg-20" size={tab.iconSize} />
 									{/if}
@@ -365,7 +406,8 @@
 									role="button"
 									tabindex="0"
 									on:click|preventDefault={() => toggleAccordionActive(tab)}
-									on:keyup={(e) => runA11yKeyup(e, toggleAccordionActive, tab)}>
+									on:keyup={(e) => runA11yKeyup(e, toggleAccordionActive, tab)}
+								>
 									{#if tab.icon}
 										<SvgIcon icon={tab.icon} className="svg-20" size={tab.iconSize} />
 									{/if}
@@ -395,7 +437,8 @@
 			class:slider={mobileKind == 'normal'}
 			class:nav={mobileKind == 'nav'}
 			class:br-100={mobileKind == 'nav'}
-			class:mount={!isMounted}>
+			class:mount={!isMounted}
+		>
 			{#each tabs as tab}
 				{#if tab}
 					{#if tab.visibility == undefined || tab.visibility == true}
@@ -407,7 +450,8 @@
 							role="button"
 							tabindex="0"
 							on:click|preventDefault={() => handleActiveTab(tab)}
-							on:keyup={(e) => runA11yKeyup(e, handleActiveTab, tab)}>
+							on:keyup={(e) => runA11yKeyup(e, handleActiveTab, tab)}
+						>
 							{#if tab.icon}
 								<SvgIcon icon={tab.icon} className="svg-16" iconAlign={tab.iconAlign ? tab.iconAlign : ''} size={tab.iconSize} />
 							{/if}

@@ -65,10 +65,12 @@
 		validate="nw_wiz"
 		hideSubTitle={!$device.desktop}
 		forceCloseOtherModals
+		contentClass={!$device.desktop ? 'bg-none shadow_n' : ''}
 		{onMountURLParameter}
 		{onDestroyURLParameter}
 		on:submit={() => accounts.create(advancedMode)}
-		on:open={() => accounts.init()}>
+		on:open={() => accounts.init()}
+	>
 		<div slot="subtitle" class="mt-2 d-flex w100 flex-column">
 			<div class="d-flex ai-c jc-c gap-1">
 				<div class="d-flex ai-c jc-c gap-3">
@@ -80,7 +82,7 @@
 			</div>
 		</div>
 
-		<div id="nw_wiz" class="row g-3">
+		<div id="nw_wiz" class="row g-4 g-md-3">
 			<!-- {#if !advancedMode} -->
 			<div class="col-12">
 				<ToggleButton
@@ -99,7 +101,8 @@
 						{ text: 'Wallet', value: accountType.IncomeWallet, icon: 'app/wallet2' },
 						{ text: 'API Connector', value: accountType.Exchange, icon: 'plug' },
 						{ text: 'Bank Connector', value: accountType.Bank, icon: 'bank' },
-					]} />
+					]}
+				/>
 			</div>
 			<!-- {/if} -->
 
@@ -121,7 +124,8 @@
 							{ text: 'Create Wallet', value: walletType.DEFAULT_WALLET },
 							{ text: 'Monitor Wallet', value: walletType.MONITOR_WALLET },
 							// { text: 'Import Wallet', value: walletType.IMPORT_WALLET, disabled: true },
-						]} />
+						]}
+					/>
 				</div>
 
 				<!-- IMPORT WALLET -->
@@ -142,7 +146,8 @@
 							itemsConstructor="text:coinCode,value:coinCode,value2:network,sub:network"
 							valueToArray
 							bind:selectedValueArray={$AccountsInterface.account.coins}
-							on:select={getWalletAddrPattern} />
+							on:select={getWalletAddrPattern}
+						/>
 					</div>
 					<div class="col-12">
 						<Input required label="Wallet Address *" pattern={walletAddrPattern} placeholder="Wallet Address" bind:value={$AccountsInterface.account.bankID} />
@@ -174,7 +179,8 @@
 							bind:selectedValueArray={$AccountsInterface.account.coins}
 							on:select={() => {
 								accounts.handleType();
-							}} />
+							}}
+						/>
 					</div>
 					{#if $AccountsInterface.account.coins.length > 1}
 						<div class="col-12 mt-0">
@@ -223,7 +229,8 @@
 											{ text: 'Every 60 days', value: '60' },
 											{ text: 'Every 90 days', value: '90' },
 										]}
-										bind:selectedValue={$AccountsInterface.account.recreateInterval} />
+										bind:selectedValue={$AccountsInterface.account.recreateInterval}
+									/>
 								</div>
 							{/if}
 
@@ -234,15 +241,19 @@
 										forceDefault={[{ name: 'Off', GroupID: 0 }]}
 										items={$AccountsInterface.objects.forwardToWallets}
 										itemsConstructor="text:name,value:GroupID"
-										bind:selectedValue={$AccountsInterface.account.forwardToGroupID} />
+										bind:selectedValue={$AccountsInterface.account.forwardToGroupID}
+									/>
 								</div>
 							{/if}
 
 							{#if $accountInformation.reserveID != 2 && $AccountsInterface.ui.createType == walletType.DEFAULT_WALLET}
 								<div class="col-12 mt-3">
 									<ToggleSwitch label="Enable BB Wallet" bind:checked={isBBWallet} disabled={$AccountsInterface.account.coins.length > 1} />
-									<span class="fs70 text-muted db mt-1"
-										>BB Wallet is faster and has lower transaction fees.<br />Disabling will create a non-BB wallet on coin's original network.</span>
+									<span class="fs70 text-muted db mt-1">
+										BB Wallet is faster and has lower transaction fees.
+										<br />
+										Disabling will create a non-BB wallet on coin's original network.
+									</span>
 								</div>
 							{/if}
 						</div>
@@ -260,7 +271,8 @@
 							accounts.handleType(true);
 							revealAdvanced = false;
 						}}
-						items={$AccountsInterface.ui.apiConnectors} />
+						items={$AccountsInterface.ui.apiConnectors}
+					/>
 				</div>
 
 				{#if $AccountsInterface.account.exchangeID}
@@ -272,7 +284,8 @@
 								forceDefault={[{ name: 'Default', id: 0 }]}
 								itemsConstructor="text:name,value:id"
 								bind:selectedValue={$AccountsInterface.account.proxyID}
-								on:select={() => accounts.extractProxyName($AccountsInterface.account.proxyID, $AccountsInterface.objects.proxyList)} />
+								on:select={() => accounts.extractProxyName($AccountsInterface.account.proxyID, $AccountsInterface.objects.proxyList)}
+							/>
 						</div>
 					{/if}
 
@@ -290,7 +303,8 @@
 								label="Bank Account"
 								items={$AccountsInterface.objects.bankAccounts}
 								itemsConstructor="text:Value,value:ID"
-								bind:selectedValue={$AccountsInterface.account.bankID} />
+								bind:selectedValue={$AccountsInterface.account.bankID}
+							/>
 						</div>
 					{/if}
 
@@ -352,5 +366,6 @@
 			accounts.resetWizard();
 			accounts.init();
 		}}
-		on:clickclose={() => (open = false)} />
+		on:clickclose={() => (open = false)}
+	/>
 {/if}

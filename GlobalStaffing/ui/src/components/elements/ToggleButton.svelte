@@ -23,7 +23,7 @@
 		valueToArray = false,
 		className = '',
 		buttonClass = '',
-		size = '', //sm//lg
+		size = '', //xs//sm//md//lg//xl
 		componentClass = '',
 		spread = false,
 		label = '',
@@ -429,13 +429,15 @@
 		aria-required={required || undefined}
 		aria-checked={checked}
 		class:disabled
-		aria-disabled={disabled || undefined}>
+		aria-disabled={disabled || undefined}
+	>
 		{#if label}
 			<Label text={label} {tip} />
 		{/if}
 		<div
 			class="bbTB_w overflow-y-h overflow-x-a d-flex flex-{ticket ? 'column gap-2' : 'row gap-1'}  ns {size} {nav ? 'nav' : ''} {nav ? 'br-100' : ''} {ticket ? 'ticket' : ''} {componentClass}"
-			{...$$restProps}>
+			{...$$restProps}
+		>
 			{#each items as item, i}
 				{#if !maxShowItems || showingAllItems || (ticket && maxShowItems && i < maxShowItems)}
 					{#if item[itemValueKey] !== undefined}
@@ -453,12 +455,14 @@
 							class:ni={item.disabled}
 							class:sub={item[itemSubKey]}
 							in:animate={{ animateCondition: maxShowItems && showingAllItems ? true : false, duration: i < 10 ? 200 + i * 25 : 400, y: -20, easing: circOut }}
-							on:click={() => handleSelect(item[itemValueKey], item[itemValue2Key])}>
+							on:click={() => handleSelect(item[itemValueKey], item[itemValue2Key])}
+						>
 							{#if item.icon && !coins && !hideIcons}
 								<SvgIcon
 									icon={item.icon}
 									size={item.size ? ($device.mobile ? item.size - 4 : item.size) : $device.mobile ? iconSize - 4 : iconSize}
-									className={iconPosition == 'left' ? '' : 'mb-2'} />
+									className={iconPosition == 'left' ? '' : 'mb-2'}
+								/>
 							{/if}
 							{#if coins}
 								<SvgIcon coinCode={item[itemValueKey]} showCoinCode={false} size={!item[itemSubKey] ? 14 : 17} />
@@ -539,8 +543,17 @@
 	}
 
 	.bbTB_b.sm {
-		height: 28px;
+		height: var(--control-size-sm);
 		padding: 6px 10px;
+	}
+	.bbTB_b.md {
+		height: var(--control-size-md);
+	}
+	.bbTB_b.lg {
+		height: var(--control-size-lg);
+	}
+	.bbTB_b.xl {
+		height: var(--control-size-xl);
 	}
 
 	.bbTB_b.icon {
@@ -642,8 +655,8 @@
 	/* mobile only */
 	@media only screen and (max-width: 767px) {
 		.bbTB_b {
-			height: 52px;
-			padding: 12px 20px;
+			height: var(--control-size-lg);
+			padding: 12px 15px;
 		}
 
 		.bbToggleButton.nav .bbTB_w {

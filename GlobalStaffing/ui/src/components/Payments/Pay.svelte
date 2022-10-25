@@ -43,7 +43,8 @@
 						placeholder="Select Source"
 						accounts={$PaymentsInterface.objects.fromAccounts.filter((i) => i.type == 1 || i.type == 2)}
 						label="Source of payment"
-						bind:selectedValue={$PaymentsInterface.transactionInput.fromAccountID} />
+						bind:selectedValue={$PaymentsInterface.transactionInput.fromAccountID}
+					/>
 					<!-- PAY only allowed to be made from income and storage wallets! type 1 and 2-->
 				</div>
 				<div class="col-12">
@@ -69,7 +70,8 @@
 							bind:acSelect={$PaymentsInterface.recipient.id}
 							icon={$PaymentsInterface.ui.newRecipient ? 'user-add' : 'user-full'}
 							iconSize={16}
-							acItemsLabel="Recipients in your address book">
+							acItemsLabel="Recipients in your address book"
+						>
 							<svelte:fragment slot="acTop">
 								{#if $PaymentsInterface.recipient.name}
 									<RegexMatch regexReject={/^(?=.*[0-9])(?=.*[a-zA-Z])([a-zA-Z0-9]+)$/gi} value={$PaymentsInterface.recipient.name}>
@@ -78,7 +80,8 @@
 											role="button"
 											tabindex="0"
 											on:keyup={(e) => runA11yKeyup(e, payments.paySomeoneNew)}
-											on:click={payments.paySomeoneNew()}>
+											on:click={payments.paySomeoneNew()}
+										>
 											<SvgIcon icon="user-add" size={20} />
 											<span class="fs110">
 												Pay someone new: <b>{$PaymentsInterface.recipient.name}</b>
@@ -89,7 +92,7 @@
 							</svelte:fragment>
 						</Input>
 						{#if $permissions.recipients && $PaymentsInterface.recipient.name && $PaymentsInterface.recipient.id && $PaymentsInterface.recipient.id != -1 && !$PaymentsInterface.ui.newRecipient}
-							<Button text="Edit" kind="default" icon="pencil-square-o" onClick={() => payments.recipientEdit($PaymentsInterface.recipient.id)} />
+							<Button text="Edit" kind="default" icon="pencil-square-o" size="xl" onClick={() => payments.recipientEdit($PaymentsInterface.recipient.id)} />
 						{/if}
 					</div>
 				</div>
@@ -101,7 +104,8 @@
 						on:change={() => {
 							$PaymentsInterface.ui.newRecipient = false;
 							$PaymentsInterface.recipient.name = '';
-						}} />
+						}}
+					/>
 				</div>
 			{:else if $PaymentsInterface.ui.wizardStep == 2}
 				<!-- NEW RECIPIENT -->
@@ -126,7 +130,8 @@
 												{ text: 'Bitpay', value: 4, disabled: true },
 											]}
 											bind:selectedValue={$NewProfile.type}
-											on:select={() => payments.initCreateNewDestination()} />
+											on:select={() => payments.initCreateNewDestination()}
+										/>
 									</div>
 								{/if}
 
@@ -151,7 +156,8 @@
 												<Input
 													label="Description"
 													tip="Optional description information for your own bookkeeping, which will be visible on transaction detail."
-													bind:value={$NewProfile.description} />
+													bind:value={$NewProfile.description}
+												/>
 											</div>
 											{#if $NewProfile.type == 5 && $PaymentsInterface.objects.withdrawalApps.length <= 1}
 												<div class="col-12">
@@ -161,7 +167,8 @@
 														placeholder="Select App"
 														items={$PaymentsInterface.objects.withdrawalApps}
 														itemsConstructor="text:name,value:id"
-														bind:selectedValue={$PaymentsInterface.objects.withdrawAppID} />
+														bind:selectedValue={$PaymentsInterface.objects.withdrawAppID}
+													/>
 												</div>
 											{/if}
 										</div>
@@ -176,7 +183,8 @@
 									group={$PaymentsInterface.recipient.id}
 									bind:value={$PaymentsInterface.profile.id}
 									className="d-flex flex-column gap-2 ns"
-									on:select={() => payments.navigate(true)}>
+									on:select={() => payments.navigate(true)}
+								>
 									{#each $PaymentsInterface.recipient.data.recipients[0].profiles as profile}
 										<Ticket value={profile.id} selectable group={$PaymentsInterface.recipient.id} bind:groupSelectedValue={$PaymentsInterface.profile.id}>
 											<div class="d-flex gap-2 ai-c">
@@ -259,7 +267,8 @@
 															role="button"
 															tabindex="0"
 															on:keyup={(e) => runA11yKeyup(e, payments.wizardEditProfile, profile.id)}
-															on:click|preventDefault|stopPropagation={() => payments.wizardEditProfile(profile.id)}>
+															on:click|preventDefault|stopPropagation={() => payments.wizardEditProfile(profile.id)}
+														>
 															<SvgIcon icon="pencil-square-o" size={18} />
 														</span>
 														<span
@@ -268,7 +277,8 @@
 															role="button"
 															tabindex="0"
 															on:keyup={(e) => runA11yKeyup(e, payments.wizardRemoveProfile, profile)}
-															on:click|preventDefault|stopPropagation={() => payments.wizardRemoveProfile(profile)}>
+															on:click|preventDefault|stopPropagation={() => payments.wizardRemoveProfile(profile)}
+														>
 															<SvgIcon icon="trash-o" size={18} className="text-danger" />
 														</span>
 													</div>
@@ -292,7 +302,8 @@
 								size="xl"
 								onClick={() => {
 									payments.addAnotherDestination();
-								}} />
+								}}
+							/>
 						{/if}
 					</div>
 				{/if}
@@ -328,14 +339,16 @@
 						kind="default"
 						className="round btn-w2"
 						size="sm"
-						onClick={() => $goto(`/activity`, { id: $PaymentsInterface.objects.transactionConfirmationData.sourcewallet })} />
+						onClick={() => $goto(`/activity`, { id: $PaymentsInterface.objects.transactionConfirmationData.sourcewallet })}
+					/>
 					{#if $PaymentsInterface.objects.transactionConfirmationData.blockchain}
 						<Button
 							text="Blockhain Activity"
 							kind="default"
 							className="round btn-w2"
 							size="sm"
-							onClick={() => window.open($PaymentsInterface.objects.transactionConfirmationData.blockchain, '_blank')} />
+							onClick={() => window.open($PaymentsInterface.objects.transactionConfirmationData.blockchain, '_blank')}
+						/>
 					{/if}
 				</div>
 			</div>

@@ -1,14 +1,12 @@
 <script lang="ts">
-	import { Label, Device, Search, Boundary } from '../../services/elements';
-	import { themeID, documentTitle } from '../../services/utilities/stores';
+	import { Device, Search, Boundary } from '../../services/elements';
+	import { themeID } from '../../services/utilities/stores';
 	import { permissions } from '../../services/utilities/permissions';
 	import Data from '../../services/utilities/data';
 	import Storage from '../../services/utilities/storage';
 	import CompanySwitch from './CompanySwitch.svelte';
 	import { scrollY } from 'svelte-window-stores/viewport';
 	import Hamburger from './Hamburger.svelte';
-	import { fly } from 'svelte/transition';
-	import { quintOut } from 'svelte/easing';
 	import { device, mobilesearch, src, runA11yKeyup } from '../../services/utilities/general';
 	import Notifications from './Notifications.svelte';
 	import Wizard from '../Payments/Wizard.svelte';
@@ -139,13 +137,14 @@
 	{/if}
 
 	{#if $permissions.isLoggedIn}
-		{#if $scrollY > 90}
+		{#if $device.desktop && $scrollY > 90}
 			<div class="hdrPh w100 p-r z1" />
 		{/if}
 		{#if $device.desktop}
 			<header
 				class="w100 {$mobilesearch.search ? '' : 'd-flex'} ai-c bg-blur {$scrollY < 90 || !$device.desktop ? 'p-r' : 'p-f sticky'} {hamburgerActive ? 'hamActive' : ''}"
-				bind:this={refHeader}>
+				bind:this={refHeader}
+			>
 				{#if $mobilesearch.search}
 					<Search autoFocus element={$mobilesearch.searchParent} child={$mobilesearch.searchChild} className="mx-3" />
 				{:else}
@@ -159,7 +158,8 @@
 								on:keyup
 								src="{src}/assets/contenttheme/{$themeID}/logo-icon.svg"
 								alt="logo"
-								style="margin-left:15px;" />
+								style="margin-left:15px;"
+							/>
 						</div>
 					</Device>
 					<div class={!wide ? 'container' : 'container-fluid'}>

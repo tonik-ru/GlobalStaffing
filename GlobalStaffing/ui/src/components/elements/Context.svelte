@@ -190,7 +190,8 @@
 		on:click|self={({ target }) => {
 			handleOpen(target);
 		}}
-		{...$$restProps}>
+		{...$$restProps}
+	>
 		<SvgIcon icon={open ? 'close' : icon} size={open ? 'xxxxxs' : iconSize} className="ns ni" />
 		{#if open && $device.desktop}
 			<div class="gs_cmw d-flex flex-column animated animated-fast {contextClass}">
@@ -221,7 +222,7 @@
 						{#if Object.keys(item).length == 0}
 							<hr />
 						{:else}
-							<span class="gs_cm_item px-3 py-2 lh-sm {item.class}" value={item.value} on:click={item.onClick || undefined} on:keyup>
+							<span class="gs_cm_item px-3 py-3 lh-sm {item.class}" value={item.value} on:click={item.onClick || undefined} on:keyup>
 								{#if item.icon} <SvgIcon icon={item.icon} size="xs" /> {/if}
 								{item.text}
 							</span>
