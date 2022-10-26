@@ -614,10 +614,12 @@
 		left: 0 !important;
 		right: 0 !important;
 		bottom: 0 !important;
-		transform: translateZ(0);
 		overflow-y: auto;
 		overflow: overlay;
+		backface-visibility: hidden;
+		perspective: 1000;
 	}
+
 	.bbModal[data-count='2'] {
 		z-index: 7;
 	}

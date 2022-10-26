@@ -13,7 +13,7 @@ body.mounted {transition:background 0.3s ease; }
 [data-theme="dark"] body {background:var(--body-bg); color:var(--text-color);}
 .body-bg, .bg-body {background: var(--body-bg) !important;}
 html.noScroll, body.noScroll {overflow: hidden !important;}
-
+#bba {opacity: 1 !important;}
 :root{
     --bba-primary: #1c60d6;
     --bba-primary-rgb: 28, 96, 214;

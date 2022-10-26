@@ -319,7 +319,7 @@
 		line-height: 14px;
 		font-weight: 600;
 		text-decoration: none !important;
-		background: #e9eaec;
+		background: var(--bg-default);
 		border-top-left-radius: 5px;
 		border-top-right-radius: 5px;
 		cursor: text;

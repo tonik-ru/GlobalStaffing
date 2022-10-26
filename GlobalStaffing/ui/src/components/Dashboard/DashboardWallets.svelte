@@ -229,7 +229,7 @@
 					<div class="d-flex flex-row bg-white mbg-none p0 ss msn br-100 mor2">
 						<Context
 							data-tip="Filters"
-							className="dashScope hasTitle btn-{anyFilter ? 'primary selected' : 'white-default'} btr0 bbr0"
+							className="hasTitle btn-{anyFilter ? 'primary selected' : 'white-default'} btr0 bbr0"
 							icon="filter"
 							iconSize="xxxs"
 							keepOpen
@@ -241,19 +241,21 @@
 								<Button text="Clear All" size="xs" kind="white" className="ms-auto" onClick={() => core.clearFilters()} />
 							</span>
 
-							{#each $AccountsInterface.objects.availableAssets as asset}
-								<span
-									class="gs_cm_item px-3 py-2 lh-sm d-flex"
-									class:active={$AccountsInterface.ui.filterredAssets.length > 0 && $AccountsInterface.ui.filterredAssets.includes(asset.coinCode)}
-									on:click={() => core.filterAsset(asset.coinCode)}
-									on:keyup
-								>
-									<span>
-										<SvgIcon coinCode={asset.coinCode} showCoinCode={false} />
-										<span class="p-a" style="margin-top: 5px; margin-left: 5px;">{asset.displayName}</span>
+							<div class="dashScope">
+								{#each $AccountsInterface.objects.availableAssets as asset}
+									<span
+										class="gs_cm_item px-3 py-2 lh-sm d-flex"
+										class:active={$AccountsInterface.ui.filterredAssets.length > 0 && $AccountsInterface.ui.filterredAssets.includes(asset.coinCode)}
+										on:click={() => core.filterAsset(asset.coinCode)}
+										on:keyup
+									>
+										<span class="d-flex flex-row gap-1 ai-c">
+											<SvgIcon coinCode={asset.coinCode} showCoinCode={false} />
+											<span>{asset.displayName}</span>
+										</span>
 									</span>
-								</span>
-							{/each}
+								{/each}
+							</div>
 
 							<Label text="Balance" className="px-3 mt-3" />
 
@@ -589,15 +591,6 @@
 		zoom: 0.7;
 	}
 
-	.dashScope {
-		background: var(--bg-white);
-		border-radius: 5px;
-		padding: 5px;
-		width: 32px;
-		height: 32px;
-		position: relative;
-		margin: -4px 0 0 15px;
-	}
 	:global(.dashScope .gs_cm_item) {
 		position: relative;
 		padding-left: 42px !important;

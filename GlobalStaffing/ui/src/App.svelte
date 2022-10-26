@@ -2,12 +2,13 @@
 	import { Router } from '@roxi/routify';
 	import routes from '../.routify/routes.default.js';
 	import { onMount } from 'svelte';
-	import { themeID } from './services/utilities/stores';
 	import 'external-svg-loader';
 	// import * as Sentry from '@sentry/browser';
 	// import { Integrations } from '@sentry/tracing';
 	import { ModalHandler } from './services/elements';
-	import { src, device } from './services/utilities/general';
+	import { themeID } from './services/utilities/stores';
+	import { browserSupportClasses } from './services/utilities/browsersupport';
+	import { src, device, isProduction } from './services/utilities/general';
 	import { readColorScheme } from './components/Settings/Personal/Appearance.svelte';
 	import Theme from './services/misc/themes';
 	import Storage from './services/utilities/storage';
@@ -15,6 +16,7 @@
 	import { bbaRegisterSW } from './registerSW.js';
 	import BSHandler from './components/modals/BSHandler.svelte';
 	import ReloadPrompt from './ReloadPrompt.svelte';
+	// import './services/misc/modernizr';
 
 	import './css/bootstrap.css';
 	import './css/webapp.css';
@@ -25,10 +27,14 @@
 	let modalOpen = false;
 	let appStarted = false;
 	let hostname = window.location.hostname;
+	let bodyTag = document.body,
+		htmlTag = document.documentElement;
 	let themeSettings;
 	let deviceName = 'd';
 	let webName = 'BBA Technology';
 	let tID = 1;
+
+	htmlTag.classList.add(...browserSupportClasses());
 
 	onMount(async () => {
 		if ($device.desktop) {
@@ -70,7 +76,7 @@
 		let appStartLoader = document.getElementById('appStartLoader');
 		if (appStartLoader) appStartLoader.remove();
 
-		document.body.classList.add('mounted');
+		bodyTag.classList.add('mounted');
 	});
 </script>
 
@@ -84,6 +90,9 @@
 
 	<meta name="appVersion" content="__AppVersion__" />
 
+	{#if isProduction}
+		<link rel="stylesheet" href="/build/bba-bundle.css?v=__AppVersion__" />
+	{/if}
 	{#if appStarted}
 		<link rel="stylesheet" href="{src}/assets/ContentTheme/{tID}/webapp-theme.css?v=__AppVersion__" />
 		<link rel="stylesheet" href="{src}/assets/ContentTheme/{tID}/webapp_low-theme.css?v=__AppVersion__" />
@@ -105,7 +114,7 @@
 	<link rel="manifest" href="{src}/assets/ContentTheme/{tID}/favicon/manifest.json" />
 </svelte:head>
 {#if appStarted}
-	<div id="bba" class="device_{deviceName} d-flex flex-column">
+	<div id="bba" class="device_{deviceName} d-flex flex-column" style="opacity:0;">
 		<ReloadPrompt />
 		<Router {routes} />
 		<ModalHandler bind:open={modalOpen} uniqueID={1} />

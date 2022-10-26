@@ -2,6 +2,7 @@
 	import { onDestroy } from 'svelte';
 	import { useRegisterSW } from 'virtual:pwa-register/svelte';
 	import { SvgIcon } from './services/elements';
+	import { LoginInterface } from './components/Login/services';
 
 	let swrInterval = null;
 
@@ -12,11 +13,14 @@
 		}
 	});
 
+	let registeredSWR;
 	const { offlineReady, needRefresh, updateServiceWorker } = useRegisterSW({
 		immediate: true,
 		onRegistered(swr) {
+			registeredSWR = swr;
 			console.log(`SW registered: ${swr}`);
 			if (swr) {
+				swr.update();
 				swrInterval = setInterval(() => {
 					swr.update();
 				}, 1 * 60 * 1000); // 1 minute
@@ -24,6 +28,11 @@
 		},
 		onRegisterError(error) {
 			console.log('SW registration error', error);
+		},
+		onNeedRefresh() {
+			if (registeredSWR) {
+				registeredSWR.update();
+			}
 		},
 	});
 
@@ -40,7 +49,9 @@
 
 	$: if ($needRefresh || $offlineReady) {
 		if (window.location.pathname == '/login' && window.location.search == '') {
-			autoUpdateSW();
+			if ($LoginInterface && $LoginInterface.screens?.login && $LoginInterface.states?.login) {
+				autoUpdateSW();
+			}
 		}
 	}
 </script>

@@ -754,6 +754,7 @@
     <TypeScriptCompile Include="src\services\misc\tagsColors.ts" />
     <TypeScriptCompile Include="src\services\misc\themes.ts" />
     <TypeScriptCompile Include="src\services\misc\types.ts" />
+    <TypeScriptCompile Include="src\services\utilities\browsersupport.ts" />
     <TypeScriptCompile Include="src\services\utilities\permissions.ts" />
     <TypeScriptCompile Include="src\services\utilities\tablehandler.ts" />
     <TypeScriptCompile Include="src\svelte-shim.d.ts" />

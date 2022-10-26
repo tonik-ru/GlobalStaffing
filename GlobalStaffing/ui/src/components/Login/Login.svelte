@@ -7,7 +7,7 @@
 	import { Regex } from '../../services/utilities/regex';
 	import Register from './Register.svelte';
 	import KYC from './KYC.svelte';
-	import { userLogoff, forceuserLogoff, Login, LoginInterface, loginScreen, loginState, loadState, handleInvite } from './services';
+	import { userLogoff, forceuserLogoff, Login, LoginInterface, loginState, loadState, handleInvite } from './services';
 	import { onMount } from 'svelte';
 	import { scale } from 'svelte/transition';
 	import { circOut } from 'svelte/easing';
