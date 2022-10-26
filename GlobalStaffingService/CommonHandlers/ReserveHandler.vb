@@ -17,13 +17,11 @@ Public Class ReserveHandler
     Public Shared ReservePools As List(Of GlobalStaffing.ReservePool)
 
     Private Const consolidationIntervalSeconds = 300
+    Private Const requestMaturitySeconds = 120
 
 
-    'Private Shared _EthReplenishment As EthReplenishment
-    'Private Shared _MasterAccount As GlobalStaffing.Account
-    'Private Shared _MasterCustomer As GlobalStaffing.Customer
-    Private Shared Coins As List(Of CryptoCoin)
     Private Shared lastRunDate As DateTime
+    Private Shared previousTransferRequests As List(Of WalletTransferRequest) = New List(Of WalletTransferRequest)()
 
     Private pendingFromWallets As List(Of String) = New List(Of String)()
     Private pendingToWallets As List(Of Integer) = New List(Of Integer)()
@@ -235,6 +233,7 @@ Public Class ReserveHandler
             Next
         Next
 
+        transferReq = FilterNotMaturedTransferRequests(transferReq)
         For Each tr In transferReq
             Await ProcessTransferRequest(tr).ConfigureAwait(False)
         Next
@@ -392,6 +391,44 @@ Public Class ReserveHandler
         Return positionPercent
     End Function
 
+    'we take only transfers that survived for requestMaturitySeconds seconds
+    'if currently we do not need to transfer anything, remove from previousTransferRequests
+    Private Function FilterNotMaturedTransferRequests(trs As List(Of WalletTransferRequest)) As List(Of WalletTransferRequest)
+        Dim res = New List(Of WalletTransferRequest)()
+        Dim bad = New List(Of WalletTransferRequest)()
+
+        For Each tr In previousTransferRequests
+            If Not trs.Any(Function(x) x.FromWallet.ID = tr.FromWallet.ID AndAlso x.ToWallet.ID = tr.ToWallet.ID) Then
+                bad.Add(tr)
+                Logger.Info($"ReserveHandler.ProcessTransferRequest", $"Transfer not needed any more {tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} SourceBalance: {tr.FromWallet.Balance}, TargetBalance: {tr.ToWallet.Balance}, RRuleId: {tr.ReserveRuleId}, RCRuleId: {tr.ConsolidationRuleId}")
+            End If
+        Next
+
+        bad.ForEach(Sub(x) previousTransferRequests.Remove(x))
+
+        For Each tr In trs
+            tr.Dt = DateTime.Now
+            If tr.TransferReason = eTransferReason.ReserveConsolidation Then
+                res.Add(tr)
+                Continue For
+            End If
+
+            Dim isReady = previousTransferRequests.Any(Function(x) x.FromWallet.ID = tr.FromWallet.ID AndAlso x.ToWallet.ID = tr.ToWallet.ID AndAlso x.AmountCoin >= tr.AmountCoin AndAlso x.Dt.AddSeconds(requestMaturitySeconds) < DateTime.Now)
+            If isReady Then
+                res.Add(tr)
+            Else
+                Logger.Info($"ReserveHandler.ProcessTransferRequest", $"Transfer is not ready yet {tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} SourceBalance: {tr.FromWallet.Balance}, TargetBalance: {tr.ToWallet.Balance}, RRuleId: {tr.ReserveRuleId}, RCRuleId: {tr.ConsolidationRuleId}")
+            End If
+            previousTransferRequests.Add(tr)
+        Next
+
+        Return res
+    End Function
+
+    Private Sub ClearPreviousTransferRequest(tr As WalletTransferRequest)
+        previousTransferRequests.RemoveAll(Function(x) x.FromWallet.ID = tr.FromWallet.ID AndAlso x.ToWallet.ID = tr.ToWallet.ID)
+    End Sub
+
     Private Async Function ProcessTransferRequest(tr As WalletTransferRequest) As Task
         Logger.Info($"ReserveHandler.ProcessTransferRequest", $"{tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} SourceBalance: {tr.FromWallet.Balance}, TargetBalance: {tr.ToWallet.Balance}, RRuleId: {tr.ReserveRuleId}, RCRuleId: {tr.ConsolidationRuleId}")
 
@@ -444,6 +481,8 @@ Public Class ReserveHandler
         If tr.FromWallet.coinCode = tr.ToWallet.coinCode Then
             tr.ToWallet.PendingIncome += toAmountCoin
         End If
+
+        ClearPreviousTransferRequest(tr)
         Await ReservePoolMgr.SetWalletBalanceV2(tr.FromWallet, tr.FromWallet.WalletBalance).ConfigureAwait(False)
 
         ' now this should be added in PendingTransactionHandler

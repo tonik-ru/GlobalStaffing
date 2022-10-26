@@ -2,6 +2,7 @@
 
 Namespace Dto
     Public Class WalletTransferRequest
+        Public Property Dt As DateTime
         Public Property PoolId As Integer
         Public Property ReserveRuleId As Integer
         Public Property FromWallet As GlobalStaffing.ReserveWallet
