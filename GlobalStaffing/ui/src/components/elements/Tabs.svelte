@@ -42,11 +42,16 @@
           </div>
         </Tabs>
 -->
+<script context="module">
+	export let openTabRoutes = [];
+	export let leafRouteTabs = [];
+</script>
+
 <script lang="ts">
 	import { Modal } from '../../services/elements';
 	import { SvgIcon } from '../../services/elements';
 	import Device from '../helpers/Device.svelte';
-	import { device, runA11yKeyup } from '../../services/utilities/general';
+	import { device, removeItemFromArray, runA11yKeyup } from '../../services/utilities/general';
 	import { onDestroy, onMount, createEventDispatcher } from 'svelte';
 	import { activeRoute, goto, afterUrlChange, resolveNode } from '@roxi/routify';
 
@@ -72,7 +77,6 @@
 	let mobilePageModal = false;
 
 	const handleRoute = async () => {
-		initRoute = _activeInternal;
 		let fragments: any = $activeRoute.url.split('?')[0].split('/');
 		if (tabs.length) {
 			let matchingTab: any = tabs.filter(
@@ -107,10 +111,9 @@
 						if (_activeInternal && !$device.desktop && mobileKind == 'pages') {
 							mobilePageModal = true;
 						}
-						return;
+						return _activeInternal;
 					} else {
 						_activeInternal = matchingTab.path;
-						console.log(_activeInternal);
 						$goto(matchingTab.path);
 						return;
 					}
@@ -118,15 +121,18 @@
 					let tabVisible = tabs.find((i) => i.visibility !== false && i.path);
 					if (tabVisible) {
 						_activeInternal = tabVisible.path;
-						console.log(_activeInternal);
 						$goto(tabVisible.path, {}, { mode: 'replace' });
 					}
 				}
 			}
 
 			if (!matchingTab || (matchingTab && !matchingTab.length)) {
+				// no tab route is open
 				mobilePageModal = false;
-				return;
+				if (!_activeInternal) {
+					_activeInternal = $activeRoute.leaf.node.path;
+				}
+				return _activeInternal;
 			}
 
 			matchingTab = matchingTab[matchingTab.length - 1];
@@ -137,13 +143,11 @@
 							if (_activeInternal && !$device.desktop && mobileKind == 'pages') {
 								mobilePageModal = true;
 							}
-							return;
+							return _activeInternal;
 						}
 						_activeInternal = matchingTab.path;
-						console.log(_activeInternal);
 					} else {
 						_activeInternal = matchingTab.name;
-						console.log(_activeInternal);
 					}
 					if (matchingTab.pageTitle) {
 						title = matchingTab.pageTitle;
@@ -157,13 +161,12 @@
 							if (_activeInternal && !$device.desktop && mobileKind == 'pages') {
 								mobilePageModal = true;
 							}
-							return;
+							return _activeInternal;
 						}
 						_activeInternal = tabVisible.path;
-						console.log(_activeInternal);
+
 						$goto(tabVisible.path, {}, { mode: 'replace' });
 					}
-					// return;
 				}
 			}
 		}
@@ -171,6 +174,8 @@
 		if (_activeInternal && !$device.desktop && mobileKind == 'pages') {
 			mobilePageModal = true;
 		}
+
+		return _activeInternal;
 	};
 
 	async function handleActiveTab(tab) {
@@ -188,7 +193,7 @@
 			activePath = tab.path;
 			_activeInternal = tab.path;
 		}
-		console.log(_activeInternal);
+
 		if (tab.pageTitle) {
 			title = tab.pageTitle;
 		} else if (tab.title) {
@@ -214,7 +219,7 @@
 				activePath = tab.path;
 				_activeInternal = activePath;
 			}
-			console.log(_activeInternal);
+
 			if (tab.pageTitle) {
 				title = tab.pageTitle;
 			} else if (tab.title) {
@@ -250,39 +255,45 @@
 		}, 50);
 	};
 
-	const handleMobilePageRoute = () => {
-		debugger;
-
+	const handleMobilePageRouteClose = async () => {
 		if (!_activeInternal) return;
-		console.log(_activeInternal);
-		let paths = undefined;
-		if (typeof _activeInternal == 'string') {
-			paths = _activeInternal
-				.toLowerCase()
-				.replace(/[^0-9a-z/]/gi, '')
-				.split('/');
-		} else if (Array.isArray(_activeInternal) && _activeInternal[1]) {
-			let p: string = _activeInternal[1];
-			paths = p.split('/');
-		}
-
+		let firstRouteInRoute = initRoute ? initRoute.split('/')[initRoute.startsWith('/') ? 1 : 0] : initRoute;
+		// let paths = undefined;
+		// if (leafRouteTabs.length) {
+		// 	paths = leafRouteTabs.map((i) => (i.path ? i.path.toLowerCase().replace(/[^0-9a-z/]/gi, '') : '').replace('/', ''));
+		// }
+		// if (typeof _activeInternal == 'string') {
+		// 	paths = _activeInternal
+		// 		.toLowerCase()
+		// 		.replace(/[^0-9a-z/]/gi, '')
+		// 		.split('/');
+		// } else if (Array.isArray(_activeInternal) && _activeInternal[1]) {
+		// 	let p: string = _activeInternal[1];
+		// 	paths = p.split('/');
+		// }
+		if (!firstRouteInRoute) return;
 		let arFragments = [...$activeRoute.fragments];
-		let returnToPath;
-		arFragments = arFragments.filter((i) => !paths.includes(i.node.name));
-		if (arFragments.length) {
-			returnToPath = arFragments.slice(-1);
-		}
-		if (returnToPath[0]?.node?.path) {
-			if (_activeInternal !== returnToPath[0]?.node?.path) {
-				$goto(returnToPath[0]?.node?.path);
+		let returnNode = arFragments.find((i) => i.node?.name?.toLowerCase() == firstRouteInRoute.toLowerCase());
+		if (returnNode) {
+			let returnNodePath = returnNode.node.path;
+			if (returnNodePath !== _activeInternal) {
+				$goto(returnNodePath);
 			}
-			mobilePageModal = false;
 		}
+		// arFragments = arFragments.filter((i) => !paths.includes(i.node.name));
+		// if (arFragments.length) {
+		// 	returnToPath = arFragments.slice(-1);
+		// }
+		// if (returnToPath[0]?.node?.path) {
+		// 	if (_activeInternal !== returnToPath[0]?.node?.path) {
+		// 		$goto(returnToPath[0]?.node?.path);
+		// 	}
+		// 	mobilePageModal = false;
+		// }
 	};
 
 	let isMounted = false;
 	onMount(async () => {
-		debugger;
 		activePath = '';
 		if (preselect && !activeComponent) {
 			let tabsWithComponents = tabs.filter((i) => i.name || i.path);
@@ -302,12 +313,12 @@
 		}
 		if (!activePath) {
 			_activeInternal = activeComponent;
-			console.log(_activeInternal);
 		}
 		await handleRoute();
+		leafRouteTabs = tabs;
+		initRoute = $activeRoute?.leaf?.node?.path;
 
 		isMounted = true;
-
 		if (preselect) {
 			navBGSet(activePath ? activePath : activeComponent);
 		}
@@ -316,8 +327,18 @@
 	onDestroy(() => {
 		activeComponent = null;
 		activePath = '';
+		initRoute = '';
 		_activeInternal = '';
 		mobilePageModal = false;
+		// debugger;
+		// if (!$device.desktop && mobileKind == 'pages') {
+		// 	let nodeTab = openTabRoutes[openTabRoutes.length - 1];
+		// 	let routerLeaf = $activeRoute.leaf.node.path;
+		// 	if (nodeTab && nodeTab !== routerLeaf) {
+		// 		// $goto(nodeTab);
+		// 		history.back();
+		// 	}
+		// }
 	});
 
 	$afterUrlChange(() => {
@@ -425,7 +446,7 @@
 
 		<!-- TO USE THIS CASE MAKE SURE YOU WRAP <Tabs> around a slot  // <Tabs><slot options={{ noScroll: true }} /></Tabs>-->
 		{#if _activeInternal}
-			<Modal bind:open={mobilePageModal} kind="page" bind:mobileBarTitle={title} on:close={handleMobilePageRoute}>
+			<Modal bind:open={mobilePageModal} kind="page" bind:mobileBarTitle={title} on:close={handleMobilePageRouteClose}>
 				<slot options={{ noScroll: true }} />
 			</Modal>
 		{/if}
