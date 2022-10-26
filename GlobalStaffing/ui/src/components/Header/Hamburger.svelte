@@ -206,17 +206,13 @@
 
 			<div class="hamMenuGrid">
 				{#if $permissions.accounts}
-					<!-- <div
-						in:fly={{ y: 15, delay: 270, duration: 200, easing: quadInOut }}
-						class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
-						on:click={() => handleGoTo(['/v0/[any]', { any: 'accounts' }])}
-					>
-						on:click={() => handleGoTo("/accounts")}>
-						<SvgIcon icon="/nopack/multicolor/mc-accounts" className="mb-3" size="sm" />
-						<span class="t-6 fs90">Wallets</span>
-					</div> -->
-
-					<Card delay={270} icon="mc-accounts" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/accounts')} onClick={() => handleGoTo('/accounts')} menuTitle="Wallets" />
+					<Card
+						delay={270}
+						icon="mc-accounts"
+						onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'accounts' }])}
+						onClick={() => handleGoTo(['/v0/[any]', { any: 'accounts' }])}
+						menuTitle="Wallets"
+					/>
 				{/if}
 				<Card delay={280} icon="mc-users" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/settings/users')} onClick={() => handleGoTo('/settings/users')} menuTitle="Users" />
 
