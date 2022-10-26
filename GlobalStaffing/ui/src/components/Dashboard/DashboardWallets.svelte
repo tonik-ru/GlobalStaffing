@@ -427,13 +427,14 @@
 
 										<!-- ACCOUNT OPTIONS AND SETTINGS-->
 										<div class="ms-auto nowrap d-flex align-self-stretch ai-c">
-											<div class="ms-auto nowrap" class:dn-i={!$AccountsInterface.ui.dashSettings} class:ps-2={accountSmallList}>
+											<div class="ms-auto nowrap d-flex ai-c gap-2" class:dn-i={!$AccountsInterface.ui.dashSettings} class:ps-2={accountSmallList}>
 												<Link
 													onClick={() => core.favoriteAccount(a)}
 													icon={a.favorite ? 'pin-unset' : 'pin-set'}
 													iconSize={a.favorite ? 'xxs' : 'xs'}
+													iconAlign={'center'}
 													kind="muted"
-													className="text-muted {a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet' ? 'invisible' : ''}"
+													className="text-muted d-flex ai-c{a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet' ? 'invisible' : ''}"
 													data-tip="{a.favorite ? 'Unpin From' : 'Pin to'} Dashboard"
 												/>
 												<SvgIcon icon="braille" className="text-muted" size="xxxxs" data-tip="Sort" />
