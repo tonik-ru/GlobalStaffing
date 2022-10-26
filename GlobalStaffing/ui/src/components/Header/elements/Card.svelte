@@ -17,7 +17,8 @@
 	role="button"
 	tabindex="0"
 	on:keyup={onKeyup}
-	on:click={onClick}>
+	on:click={onClick}
+>
 	<SvgIcon icon="/nopack/multicolor/{icon}" className="mb-3" size="sm" />
 	<span class="t-6 fs90">{menuTitle}</span>
 </div>
@@ -26,5 +27,9 @@
 	.card-hover:hover {
 		background-color: var(--bg-white);
 		box-shadow: var(--shadow-ss);
+	}
+
+	div.card-hover > span {
+		text-align: center;
 	}
 </style>
