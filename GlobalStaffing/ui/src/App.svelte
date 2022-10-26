@@ -112,7 +112,6 @@
 		{#if !$device.desktop}
 			<BSHandler className="app_BSH" />
 		{/if}
-		test
 	</div>
 {/if}
 
