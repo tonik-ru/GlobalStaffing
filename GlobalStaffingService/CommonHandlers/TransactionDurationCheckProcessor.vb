@@ -125,7 +125,7 @@ Public Class TransactionDurationCheckProcessor
 
             Dim msg = $"Transaction {tx.id}, ConfirmStatus: {tx.confirmStatus} for {stateDur:c}. "
             If tx.ExchangeState <> GlobalStaffingCrypto.ExchangeTaskState.New Then msg &= $"ExchangeState: {tx.ExchangeState}, "
-            msg &= $"Amount: {tx.fromAmount} {tx.fromCoinCode}@{tx.fromNetwork}->{tx.toCoinCode}@{tx.Network}"
+            msg &= $"Amount: {tx.fromAmount} {FormatCoinNetwork(tx.fromCoinCode, tx.fromNetwork)}->{FormatCoinNetwork(tx.toCoinCode, tx.Network)}"
             If Not String.IsNullOrEmpty(tx.LastError) Then msg &= $" Error: {tx.LastError}"
 
             Logger.Info($"TransactionDurationCheckProcessor", msg)
@@ -143,6 +143,11 @@ Public Class TransactionDurationCheckProcessor
 
             Return
         Next
+    End Function
+
+    Private Function FormatCoinNetwork(coinCode As String, network As String) As String
+        If String.Compare(coinCode, network, True) = 0 Then Return coinCode
+        Return $"{coinCode}@{network}"
     End Function
 
     Private Sub AddNotification(dn As DurationNotification)
