@@ -15,7 +15,7 @@ self.addEventListener('message', (event) => {
 cleanupOutdatedCaches();
 
 const filteredManifest = self.__WB_MANIFEST.filter((entry: any) => {
-	return !entry.url.includes('assets/css/sumsub.css');
+	return !entry.url.startsWith('assets/css/');
 });
 
 // self.__WB_MANIFEST is default injection point

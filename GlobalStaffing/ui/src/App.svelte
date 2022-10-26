@@ -2,13 +2,12 @@
 	import { Router } from '@roxi/routify';
 	import routes from '../.routify/routes.default.js';
 	import { onMount } from 'svelte';
-	import { get } from 'svelte/store';
 	import { themeID } from './services/utilities/stores';
 	import 'external-svg-loader';
 	// import * as Sentry from '@sentry/browser';
 	// import { Integrations } from '@sentry/tracing';
 	import { ModalHandler } from './services/elements';
-	import { isProduction, src, device, runInViewObserver } from './services/utilities/general';
+	import { src, device } from './services/utilities/general';
 	import { readColorScheme } from './components/Settings/Personal/Appearance.svelte';
 	import Theme from './services/misc/themes';
 	import Storage from './services/utilities/storage';
@@ -24,7 +23,6 @@
 
 	const storage = new Storage();
 	let modalOpen = false;
-
 	let appStarted = false;
 	let hostname = window.location.hostname;
 	let themeSettings;
@@ -81,7 +79,8 @@
 	<meta id="viewport" name="viewport" content="height=device-height,width=device-width,initial-scale=1.0,maximum-scale=1.0,minimum-scale=1.0,user-scalable=no" />
 	<meta
 		name="description"
-		content="Chimpion created the first ever online banking for the crypto community. Allowing you to safely and securely centralize all your crypto and bank accounts in one place." />
+		content="Chimpion created the first ever online banking for the crypto community. Allowing you to safely and securely centralize all your crypto and bank accounts in one place."
+	/>
 
 	<meta name="appVersion" content="__AppVersion__" />
 
@@ -113,6 +112,7 @@
 		{#if !$device.desktop}
 			<BSHandler className="app_BSH" />
 		{/if}
+		test
 	</div>
 {/if}
 

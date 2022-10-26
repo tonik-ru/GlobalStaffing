@@ -14,6 +14,7 @@ import dns from 'dns';
 import { ViteWebfontDownload } from 'vite-plugin-webfont-dl';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
 import { VitePWA } from 'vite-plugin-pwa';
+// import { dependencies } from './package.json';
 
 dns.setDefaultResultOrder('verbatim'); // changes dev 127.0.0.1 to localhost -- dev recaptcha doesn't work with 127.0.0.1
 
@@ -27,6 +28,20 @@ process.argv.forEach((val, index) => {
 		production = true;
 	}
 });
+
+// function bundleVendorChunks(deps) {
+// 	let chunks = {};
+// 	let bundle = [];
+// 	Object.keys(deps).forEach((key) => {
+// 		if (key !== "svelte-window-stores") {
+// 			bundle.push(key);
+// 		}
+// 		// if (['react', 'react-router-dom', 'react-dom'].includes(key)) return;
+// 		// chunks[key] = [key];
+// 	});
+// 	return bundle;
+// }
+
 
 console.warn("REMINDER: UPDATE VERSION in package and index.html!")
 console.log(production);
@@ -120,7 +135,7 @@ export default defineConfig({
 				globIgnores: ["**\/node_modules\/**\/*", "**\/assets\/**\/*"],
 				navigateFallback: null,//production ? null  : "/index.html",
 			}, 
-		}),
+		})
 	],
 	root: '',
 	publicDir: false,
@@ -134,17 +149,52 @@ export default defineConfig({
 		rollupOptions: {
 			input: {
 				main: 'src/main.ts',
-				// "bba-bundle-top": "assets/css/topCSS.js",
-				// "bba-bundle-bottom": "assets/css/bottomCSS.js",
 			},
 			output: {
-				manualChunks: undefined,
+				manualChunks:  (id) => {
+					if (id.includes("node_modules")) {
+						return "vendor";
+					}
+					// else if (id.includes("utilities")) {
+					// 	return "utilities";
+					// } else if (id.includes("src/components/elements")) {
+					// 	return "elements";
+					// }
+					// else if (id.includes("src/components/")) {
+					// 	if (id.includes("AddressBook") ||
+					// 		id.includes("Announcements") ||
+					// 		id.includes("Backoffice") ||
+					// 		id.includes("Helpdesk") ||
+					// 		id.includes("Invoices") ||
+					// 		id.includes("NFT") ||
+					// 		id.includes("Reports") ||
+					// 		id.includes("Transactions")
+					// 	) {
+					// 		return "components_low"
+					// 	}
+					// } else if (id.includes("src/pages/")) {
+					// 	if (id.includes("backoffice") ||
+					// 		id.includes("v0") ||
+					// 		id.includes("wattum") ||
+					// 		id.includes("helpdesk") ||
+					// 		id.includes("invoice") ||
+					// 		id.includes("reports") ||
+					// 		id.includes("request") ||
+					// 		id.includes("transfer")
+					// 	) {
+					// 		return "pages_low"
+					// 	}
+					// }
+				},
+				// manualChunks: {
+				// 	vendor: bundleVendorChunks(dependencies),
+				//   },
 				assetFileNames: (assetInfo) => {
 					if (assetInfo.name === 'style.css') return 'bba-bundle.css';
 					return '[name].[ext]';
 				},
 				chunkFileNames: '[name]-[hash].js',
-				entryFileNames: `[name].js`,
+				entryFileNames: `[name].js`
 			},
 		},
 		lib: {
