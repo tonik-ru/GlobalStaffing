@@ -5,12 +5,12 @@
 	import { userLogoff, switchUser } from '../Login/services';
 	import { accountInformation } from '../../services/utilities/stores';
 	import { permissions } from '../../services/utilities/permissions';
-	import { FormatString } from '../../services/utilities/format';
 	import { onMount, onDestroy } from 'svelte';
 	import { userInformation } from './services';
 	import Storage from '../../services/utilities/storage';
-	import { device, isProduction } from '../../services/utilities/general';
+	import { device, runA11yKeyup } from '../../services/utilities/general';
 	import { goto } from '@roxi/routify';
+	import Card from './elements/Card.svelte';
 
 	const storage = new Storage();
 
@@ -62,7 +62,7 @@
 </script>
 
 <div class="bbHam {className}">
-	<svg class="ham hamRotate ham1" viewBox="0 0 100 100" width={hamSize} class:active on:click={handleClick}>
+	<svg class="ham hamRotate ham1" viewBox="0 0 100 100" width={hamSize} class:active role="button" tabindex="0" on:keyup={(e) => runA11yKeyup(e, handleClick)} on:click={handleClick}>
 		<path
 			class="line top"
 			d="m 30,33 h 40 c 0,0 9.044436,-0.654587 9.044436,-8.508902 0,-7.854315 -8.024349,-11.958003 -14.89975,-10.85914 -6.875401,1.098863 -13.637059,4.171617 -13.637059,16.368042 v 40"
@@ -93,15 +93,24 @@
 			<Label text="Account" className="w100" />
 
 			<div class="hamMenuGrid">
-				<div in:fly={{ y: 15, delay: 100, duration: 200, easing: quadInOut }} class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c msn" on:click={() => handleGoTo('/')}>
+				<!-- <div in:fly={{ y: 15, delay: 100, duration: 200, easing: quadInOut }} class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c msn" on:click={() => handleGoTo('/')}>
 					<SvgIcon icon="/nopack/multicolor/mc-wallet" className="mb-3" size="sm" />
 					<span class="t-6 fs90">Dashboard</span>
-				</div>
+				</div> -->
+				<Card className="msn" delay={100} icon="mc-wallet" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/')} onClick={() => handleGoTo('/')} menuTitle="Dashboard" />
 				{#if $permissions.activity}
-					<div in:fly={{ y: 15, delay: 100, duration: 200, easing: quadInOut }} class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c msn" on:click={() => handleGoTo('/activity')}>
+					<!-- <div in:fly={{ y: 15, delay: 100, duration: 200, easing: quadInOut }} class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c msn" on:click={() => handleGoTo('/activity')}>
 						<SvgIcon icon="/nopack/multicolor/mc-recurringdeposit" className="mb-3" size="sm" />
 						<span class="t-6 fs90">Activity</span>
-					</div>
+					</div> -->
+					<Card
+						className="msn"
+						delay={100}
+						icon="mc-recurringdeposit"
+						onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/activity')}
+						onClick={() => handleGoTo('/activity')}
+						menuTitle="Activity"
+					/>
 				{/if}
 				{#if $permissions.reports}
 					<div in:fly={{ y: 15, delay: 300, duration: 200, easing: quadInOut }} class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c " on:click={() => handleGoTo('/reports')}>

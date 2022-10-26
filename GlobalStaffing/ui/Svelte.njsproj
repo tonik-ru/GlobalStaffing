@@ -408,6 +408,7 @@
     <Content Include="src\components\elements\VirtualList.svelte" />
     <Content Include="src\components\Header\Announcements.svelte" />
     <Content Include="src\components\Header\ApprovalsModal.svelte" />
+    <Content Include="src\components\Header\elements\Card.svelte" />
     <Content Include="src\components\IconsViewer.svelte" />
     <Content Include="src\components\loaders\LineLoader.svelte" />
     <Content Include="src\components\loaders\SpinLoader.svelte" />
@@ -693,6 +694,7 @@
     <Folder Include="src\components\elements" />
     <Folder Include="src\components\elements\GridView\" />
     <Folder Include="src\components\Header" />
+    <Folder Include="src\components\Header\elements\" />
     <Folder Include="src\components\Helpdesk" />
     <Folder Include="src\components\helpers" />
     <Folder Include="src\components\Invoices" />

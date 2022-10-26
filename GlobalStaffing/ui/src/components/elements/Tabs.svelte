@@ -325,7 +325,7 @@
 	});
 </script>
 
-{_activeInternal}
+<!-- {_activeInternal} -->
 <!-- For Desktop Only -->
 <Device type="desktop">
 	<div bind:this={ref} class="bbTabs d-flex flex-row w100 ns {className}" class:side class:sub class:full class:wideLayout class:p-3={wideLayout}>
