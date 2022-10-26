@@ -82,7 +82,7 @@ Public Class TransactionDurationCheckProcessor
             Next
             If betterRuleExists Then Continue For
 
-            Dim stateDate = If(rule.MinExchangeState > 0, tx.ExchangeStateDate, tx.confirmDate)
+            Dim stateDate = If(rule.MinExchangeState > 0, tx.ExchangeStateDate, If(tx.confirmDate.Year > 2000, tx.confirmDate, tx.createDate))
             Dim stateDur = DateTime.Now - stateDate
             Dim maxDuration = TimeSpan.FromSeconds(rule.MaxStateDurationSeconds)
             If maxDuration.TotalHours >= 24 Then
