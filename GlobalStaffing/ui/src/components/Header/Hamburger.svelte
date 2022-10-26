@@ -1,27 +1,23 @@
 <script lang="ts">
-	import { Label, SvgIcon, Device, Button } from '../../services/elements';
-	import { fly } from 'svelte/transition';
-	import { quadInOut } from 'svelte/easing';
+	import { Label, Device, Button } from '../../services/elements';
 	import { userLogoff, switchUser } from '../Login/services';
 	import { accountInformation } from '../../services/utilities/stores';
 	import { permissions } from '../../services/utilities/permissions';
 	import { onMount, onDestroy } from 'svelte';
 	import { userInformation } from './services';
-	import Storage from '../../services/utilities/storage';
 	import { device, runA11yKeyup } from '../../services/utilities/general';
 	import { goto } from '@roxi/routify';
 	import Card from './elements/Card.svelte';
 
-	const storage = new Storage();
+	export let className = '',
+		hamburgerActive = false,
+		passFunction = undefined;
 
-	export let className = '';
-	export let hamburgerActive = false;
-	export let passFunction = undefined;
-
-	let active = false;
-	let hamSize = 30;
-	let modalComponent;
-	let body = document.body;
+	let active = false,
+		hamSize = 30,
+		modalComponent,
+		userClipboard = '',
+		body = document.body;
 
 	const handleClick = () => {
 		active = !active;
@@ -36,7 +32,6 @@
 		}
 	};
 
-	let userClipboard = '';
 	onMount(async () => {
 		userClipboard = await userInformation();
 	});
@@ -93,16 +88,8 @@
 			<Label text="Account" className="w100" />
 
 			<div class="hamMenuGrid">
-				<!-- <div in:fly={{ y: 15, delay: 100, duration: 200, easing: quadInOut }} class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c msn" on:click={() => handleGoTo('/')}>
-					<SvgIcon icon="/nopack/multicolor/mc-wallet" className="mb-3" size="sm" />
-					<span class="t-6 fs90">Dashboard</span>
-				</div> -->
 				<Card className="msn" delay={100} icon="mc-wallet" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/')} onClick={() => handleGoTo('/')} menuTitle="Dashboard" />
 				{#if $permissions.activity}
-					<!-- <div in:fly={{ y: 15, delay: 100, duration: 200, easing: quadInOut }} class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c msn" on:click={() => handleGoTo('/activity')}>
-						<SvgIcon icon="/nopack/multicolor/mc-recurringdeposit" className="mb-3" size="sm" />
-						<span class="t-6 fs90">Activity</span>
-					</div> -->
 					<Card
 						className="msn"
 						delay={100}
@@ -113,37 +100,41 @@
 					/>
 				{/if}
 				{#if $permissions.reports}
-					<div in:fly={{ y: 15, delay: 300, duration: 200, easing: quadInOut }} class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c " on:click={() => handleGoTo('/reports')}>
-						<SvgIcon icon="/nopack/multicolor/mc-recurringdeposit" className="mb-3" size="sm" />
-						<span class="t-6 fs90">Reports</span>
-					</div>
+					<Card delay={300} icon="mc-recurringdeposit" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/reports')} onClick={() => handleGoTo('/reports')} menuTitle="Reports" />
 				{/if}
-				<div in:fly={{ y: 15, delay: 120, duration: 200, easing: quadInOut }} class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c msn" on:click={() => handleGoTo('/settings')}>
-					<SvgIcon icon="/nopack/multicolor/mc-settings" className="mb-3" size="sm" />
-					<span class="t-6 fs90">Settings</span>
-				</div>
-				<div
-					in:fly={{ y: 15, delay: 140, duration: 200, easing: quadInOut }}
-					class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c msn"
-					on:click={() => {
+				<Card className="msn" delay={120} icon="mc-settings" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/settings')} onClick={() => handleGoTo('/settings')} menuTitle="Settings" />
+
+				<Card
+					className="msn"
+					delay={140}
+					icon="mc-switch"
+					onKeyup={(e) =>
+						runA11yKeyup(e, () => {
+							hamburgerActive = false;
+							switchUser();
+						})}
+					onClick={() => {
 						hamburgerActive = false;
 						switchUser();
 					}}
-				>
-					<SvgIcon icon="/nopack/multicolor/mc-switch" className="mb-3" size="sm" />
-					<span class="t-6 fs90">Switch Customer</span>
-				</div>
-				<div
-					in:fly={{ y: 15, delay: 160, duration: 200, easing: quadInOut }}
-					class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c msn"
-					on:click={() => {
+					menuTitle="Switch Customer"
+				/>
+
+				<Card
+					className="msn"
+					delay={160}
+					icon="mc-logoff"
+					onKeyup={(e) =>
+						runA11yKeyup(e, () => {
+							hamburgerActive = false;
+							userLogoff(false, true, false);
+						})}
+					onClick={() => {
 						hamburgerActive = false;
 						userLogoff(false, true, false);
 					}}
-				>
-					<SvgIcon icon="/nopack/multicolor/mc-logoff" className="mb-3" size="sm" />
-					<span class="t-6 fs90">Logoff</span>
-				</div>
+					menuTitle="Logoff"
+				/>
 			</div>
 
 			{#if $permissions.pay || $permissions.transfer || $permissions.invoices || $permissions.bankWithdrawal || $permissions.wire || $permissions.deposit || $permissions.giftCards}
@@ -153,60 +144,61 @@
 			<div class="hamMenuGrid">
 				<!-- TEMPORARY UNTIL MOBILE WIZARDS ARE POLISHED-->
 				{#if $permissions.pay}
-					<div
-						in:fly={{ y: 15, delay: 160, duration: 200, easing: quadInOut }}
-						class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
-						on:click={() => {
+					<Card
+						delay={160}
+						icon="mc-paybills"
+						onKeyup={(e) =>
+							runA11yKeyup(e, () => {
+								hamburgerActive = false;
+								passFunction = 'wizard-1';
+							})}
+						onClick={() => {
 							hamburgerActive = false;
 							passFunction = 'wizard-1';
 						}}
-					>
-						<SvgIcon icon="/nopack/multicolor/mc-paybills" className="mb-3" size="sm" />
-						<span class="t-6 fs90">Pay</span>
-					</div>
+						menuTitle="Pay"
+					/>
 				{/if}
 
 				{#if $permissions.transfer}
-					<div
-						in:fly={{ y: 15, delay: 180, duration: 200, easing: quadInOut }}
-						class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
-						on:click={() => {
+					<Card
+						delay={180}
+						icon="mc-transfer"
+						onKeyup={(e) =>
+							runA11yKeyup(e, () => {
+								hamburgerActive = false;
+								passFunction = 'wizard-0';
+							})}
+						onClick={() => {
 							hamburgerActive = false;
 							passFunction = 'wizard-0';
 						}}
-					>
-						<SvgIcon icon="/nopack/multicolor/mc-transfer" className="mb-3" size="sm" />
-						<span class="t-6 fs90">Transfer</span>
-					</div>
+						menuTitle="Transfer"
+					/>
 				{/if}
 
 				{#if $permissions.invoices}
-					<div in:fly={{ y: 15, delay: 160, duration: 200, easing: quadInOut }} class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c " on:click={() => handleGoTo('/invoices')}>
-						<SvgIcon icon="/nopack/multicolor/mc-paybills" className="mb-3" size="sm" />
-						<span class="t-6 fs90">Request</span>
-					</div>
+					<Card delay={160} icon="mc-paybills" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/invoices')} onClick={() => handleGoTo('/invoices')} menuTitle="Request" />
 				{/if}
 
 				{#if $permissions.giftCards}
-					<div
-						in:fly={{ y: 15, delay: 160, duration: 200, easing: quadInOut }}
-						class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
-						on:click={() => handleGoTo(['/v0/[any]', { any: 'giftcards' }])}
-					>
-						<SvgIcon icon="/nopack/multicolor/mc-giftcards" className="mb-3" size="sm" />
-						<span class="t-6 fs90">Gift Cards</span>
-					</div>
+					<Card
+						delay={160}
+						icon="mc-giftcards"
+						onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'giftcards' }])}
+						onClick={() => handleGoTo(['/v0/[any]', { any: 'giftcards' }])}
+						menuTitle="Gift Cards"
+					/>
 				{/if}
 
 				{#if $permissions.deposit}
-					<div
-						in:fly={{ y: 15, delay: 160, duration: 200, easing: quadInOut }}
-						class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
-						on:click={() => handleGoTo(['/v0/[any]', { any: 'deposits' }])}
-					>
-						<SvgIcon icon="/nopack/multicolor/mc-deposit" className="mb-3" size="sm" />
-						<span class="t-6 fs90">Deposit</span>
-					</div>
+					<Card
+						delay={160}
+						icon="mc-deposit"
+						onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'deposits' }])}
+						onClick={() => handleGoTo(['/v0/[any]', { any: 'deposits' }])}
+						menuTitle="Deposit"
+					/>
 				{/if}
 			</div>
 
@@ -214,45 +206,38 @@
 
 			<div class="hamMenuGrid">
 				{#if $permissions.accounts}
-					<div
+					<!-- <div
 						in:fly={{ y: 15, delay: 270, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
 						on:click={() => handleGoTo(['/v0/[any]', { any: 'accounts' }])}
 					>
-						<!-- on:click={() => handleGoTo("/accounts")}> -->
+						on:click={() => handleGoTo("/accounts")}>
 						<SvgIcon icon="/nopack/multicolor/mc-accounts" className="mb-3" size="sm" />
 						<span class="t-6 fs90">Wallets</span>
-					</div>
+					</div> -->
+
+					<Card delay={270} icon="mc-accounts" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/accounts')} onClick={() => handleGoTo('/accounts')} menuTitle="Wallets" />
 				{/if}
-				<div in:fly={{ y: 15, delay: 280, duration: 200, easing: quadInOut }} class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c " on:click={() => handleGoTo('/settings/users')}>
-					<SvgIcon icon="/nopack/multicolor/mc-users" className="mb-3" size="sm" />
-					<span class="t-6 fs90">Users</span>
-				</div>
+				<Card delay={280} icon="mc-users" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/settings/users')} onClick={() => handleGoTo('/settings/users')} menuTitle="Users" />
+
 				{#if $permissions.newCustomer}
-					<div
-						in:fly={{ y: 15, delay: 290, duration: 200, easing: quadInOut }}
-						class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
-						on:click={() => handleGoTo(['/v0/[any]', { any: 'newcustomer' }])}
-					>
-						<SvgIcon icon="/nopack/multicolor/mc-newcustomer" className="mb-3" size="sm" />
-						<span class="t-6 fs90">New Customer</span>
-					</div>
+					<Card
+						delay={290}
+						icon="mc-newcustomer"
+						onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'newcustomer' }])}
+						onClick={() => handleGoTo(['/v0/[any]', { any: 'newcustomer' }])}
+						menuTitle="New Customer"
+					/>
 				{/if}
 				{#if $permissions.NFTView || $permissions.NFTEdit}
-					<div in:fly={{ y: 15, delay: 260, duration: 200, easing: quadInOut }} class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c " on:click={() => handleGoTo('/wattum')}>
-						<SvgIcon icon="/nopack/multicolor/mc-scheduledpay" className="mb-3" size="sm" />
-						<span class="t-6 fs90">Wattum</span>
-					</div>
+					<Card delay={260} icon="mc-scheduledpay" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/wattum')} onClick={() => handleGoTo('/wattum')} menuTitle="Wattum" />
 				{/if}
 			</div>
 
 			<Label text="Help" className="w100" />
 
 			<div class="hamMenuGrid">
-				<div in:fly={{ y: 15, delay: 100, duration: 200, easing: quadInOut }} class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c" on:click={() => handleGoTo('/helpdesk')}>
-					<SvgIcon icon="/nopack/multicolor/mc-users" className="mb-3" size="sm" />
-					<span class="t-6 fs90">Help Desk</span>
-				</div>
+				<Card delay={100} icon="mc-users" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/helpdesk')} onClick={() => handleGoTo('/helpdesk')} menuTitle="Help Desk" />
 			</div>
 
 			{#if $permissions.exchanges || $permissions.proxies || $permissions.compliance || $permissions.blockedIPs || $permissions.reserves || $permissions.cashflow || $permissions.adhoc}
@@ -260,74 +245,67 @@
 
 				<div class="hamMenuGrid">
 					{#if $permissions.exchanges}
-						<div
-							in:fly={{ y: 15, delay: 300, duration: 200, easing: quadInOut }}
-							class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
-							on:click={() => handleGoTo(['/v0/[any]', { any: 'exchanges' }])}
-						>
-							<SvgIcon icon="/nopack/multicolor/mc-exchanges" className="mb-3" size="sm" />
-							<span class="t-6 fs90">Exchanges</span>
-						</div>
+						<Card
+							delay={300}
+							icon="mc-exchanges"
+							onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'exchanges' }])}
+							onClick={() => handleGoTo(['/v0/[any]', { any: 'exchanges' }])}
+							menuTitle="Exchanges"
+						/>
 					{/if}
 					{#if $permissions.reserves}
-						<div
-							in:fly={{ y: 15, delay: 305, duration: 200, easing: quadInOut }}
-							class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
-							on:click={() => handleGoTo(['/v0/[any]', { any: 'reserves' }])}
-						>
-							<SvgIcon icon="/nopack/multicolor/mc-proxies" className="mb-3" size="sm" />
-							<span class="t-6 fs90">Reserves</span>
-						</div>
+						<Card
+							delay={305}
+							icon="mc-proxies"
+							onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'reserves' }])}
+							onClick={() => handleGoTo(['/v0/[any]', { any: 'reserves' }])}
+							menuTitle="Reserves"
+						/>
 					{/if}
 					{#if $permissions.cashflow}
-						<div
-							in:fly={{ y: 15, delay: 310, duration: 200, easing: quadInOut }}
-							class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
-							on:click={() => handleGoTo(['/v0/[any]', { any: 'cashflow' }])}
-						>
-							<SvgIcon icon="/nopack/multicolor/mc-proxies" className="mb-3" size="sm" />
-							<span class="t-6 fs90">Cashflow</span>
-						</div>
+						<Card
+							delay={310}
+							icon="mc-proxies"
+							onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'cashflow' }])}
+							onClick={() => handleGoTo(['/v0/[any]', { any: 'cashflow' }])}
+							menuTitle="Cashflow"
+						/>
 					{/if}
 					{#if $permissions.proxies}
-						<div
-							in:fly={{ y: 15, delay: 315, duration: 200, easing: quadInOut }}
-							class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
-							on:click={() => handleGoTo(['/v0/[any]', { any: 'proxies' }])}
-						>
-							<SvgIcon icon="/nopack/multicolor/mc-proxies" className="mb-3" size="sm" />
-							<span class="t-6 fs90">Proxies</span>
-						</div>
+						<Card
+							delay={315}
+							icon="mc-proxies"
+							onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'proxies' }])}
+							onClick={() => handleGoTo(['/v0/[any]', { any: 'proxies' }])}
+							menuTitle="Proxies"
+						/>
 					{/if}
 					{#if $permissions.compliance}
-						<div
-							in:fly={{ y: 15, delay: 320, duration: 200, easing: quadInOut }}
-							class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
-							on:click={() => handleGoTo(['/v0/[any]', { any: 'kyc' }])}
-						>
-							<SvgIcon icon="/nopack/multicolor/mc-proxies" className="mb-3" size="sm" />
-							<span class="t-6 fs90">Compliance</span>
-						</div>
+						<Card
+							delay={320}
+							icon="mc-proxies"
+							onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'kyc' }])}
+							onClick={() => handleGoTo(['/v0/[any]', { any: 'kyc' }])}
+							menuTitle="Compliance"
+						/>
 					{/if}
 					{#if $permissions.blockedIPs}
-						<div
-							in:fly={{ y: 15, delay: 325, duration: 200, easing: quadInOut }}
-							class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
-							on:click={() => handleGoTo(['/v0/[any]', { any: 'blockedips' }])}
-						>
-							<SvgIcon icon="/nopack/multicolor/mc-proxies" className="mb-3" size="sm" />
-							<span class="t-6 fs90">Blocked IPs</span>
-						</div>
+						<Card
+							delay={325}
+							icon="mc-proxies"
+							onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'blockedips' }])}
+							onClick={() => handleGoTo(['/v0/[any]', { any: 'blockedips' }])}
+							menuTitle="Blocked IPs"
+						/>
 					{/if}
 					{#if $permissions.adhoc}
-						<div
-							in:fly={{ y: 15, delay: 330, duration: 200, easing: quadInOut }}
-							class="bg-lightgrey b-r p20 d-flex flex-column ai-c jc-c "
-							on:click={() => handleGoTo(['/v0/[any]', { any: 'ReportAdhoc' }])}
-						>
-							<SvgIcon icon="/nopack/multicolor/mc-proxies" className="mb-3" size="sm" />
-							<span class="t-6 fs90">Adhoc Reports</span>
-						</div>
+						<Card
+							delay={330}
+							icon="mc-proxies"
+							onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'ReportAdhoc' }])}
+							onClick={() => handleGoTo(['/v0/[any]', { any: 'ReportAdhoc' }])}
+							menuTitle="Adhoc Reports"
+						/>
 					{/if}
 				</div>
 			{/if}
@@ -344,13 +322,13 @@
 		margin: 15px 0;
 		cursor: pointer;
 	}
-	.hamMenuGrid > div:hover {
+	/* .hamMenuGrid > div:hover {
 		box-shadow: var(--shadow-ss);
 		background-color: var(--bg-white);
 	}
 	.hamMenuGrid > div > span {
 		text-align: center;
-	}
+	} */
 	.ham {
 		cursor: pointer;
 		-webkit-tap-highlight-color: transparent;
