@@ -117,6 +117,7 @@ Public Class NftHarvestStatsHandler
                                 .Add("@stats", jsonStats) _
                                 .Add("@workers", jsonWorkers)
                             If downUnits <> "" Then pList.Add("@inactiveWorkers", downUnits)
+                            CN.comma
                             Dim DTStat = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveNFTMiningStat", pList.ToArray).ConfigureAwait(False)
 
 

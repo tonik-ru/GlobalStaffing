@@ -73,6 +73,10 @@ CREATE TABLE [dbo].[coinHistoryRate](
 end
 GO
 
+IF NOT EXISTS (SELECT * FROM sys.columns c where c.name='exchangeId' AND c.object_id=OBJECT_ID('stateDurationCheckRule'))
+	ALTER TABLE dbo.stateDurationCheckRule ADD exchangeId INT NULL
+GO
+
 if not exists(select top 1 1 from sys.columns where name = 'type' AND object_id = object_id ('announcement'))
 	alter table announcement add type int null
 GO
@@ -194,7 +198,7 @@ RETURNS @balance TABLE (
     )
 AS
 BEGIN
-	declare @accountID int, @typeID int, @amountFiat money, @amountCoin decimal(38, 18), @amountCoinPending decimal(38, 18), @amountFiatPending money, @amountFiatTotal money, @interestFiatPending money, @dt datetime, @amountEarned money, @toAmountCoinPending decimal(38, 18)
+	declare @accountID int, @typeID int, @groupID int, @amountFiat money, @amountCoin decimal(38, 18), @amountCoinPending decimal(38, 18), @amountFiatPending money, @amountFiatTotal money, @interestFiatPending money, @dt datetime, @amountEarned money, @toAmountCoinPending decimal(38, 18)
 
 	if @walletAddress like 'plaid%'
 		select @accountID = a.id, @typeID = typeID, @coinCode = ''
@@ -208,12 +212,12 @@ BEGIN
 				and app.deleteDate is null and a.deleteDate is null
 	else
 		if @coinCode = '' --bank/exchange
-			select @accountID = a.id, @typeID = typeID, @coinCode = isnull(app.bankName,'USDC') 
+			select @accountID = a.id, @typeID = typeID, @groupID=app.groupID, @coinCode = isnull(app.bankName,'USDC') 
 			from vCustomerApp app inner join customerAccount a on a.appGroupID = app.groupID 
 			where app.customerID = @customerID and bankID = @walletAddress 
 					and app.deleteDate is null and a.deleteDate is null
 		else
-			select @accountID = a.id, 
+			select @accountID = a.id, @groupID=app.groupID,
 				 @typeID = case when a.typeID = 2 and isnull(secretKeyID,'') = '' and isnull(bbSecretKeyID,'') = '' then 5 --readonly wallet = exchange
 							when a.typeID = 7 then 2 --internal use = storage
 							when a.typeID is not null then a.typeID 
@@ -243,23 +247,23 @@ BEGIN
 			if (@coinCode = 'USDC' or @coinCode = '')
 			begin
 				select @amountCoin =
-				(select isnull((select 'amount' = sum(toAmount) from transactions where customerID = @customerID and toWallet = @walletAddress and confirmStatus in (2,3) and (@uptoID = 0 or id < @upToID) and toCoinCode = @coinCode),0))
+				(select isnull((select 'amount' = sum(toAmount) from transactions where customerID = @customerID and toGroupID = @groupID and confirmStatus in (2,3) and (@uptoID = 0 or id < @upToID) and toCoinCode = @coinCode),0))
 				-
-				(select isnull((select 'amount' = sum(fromAmount) from transactions where customerID = @customerID and fromWallet = @walletAddress and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode),0))
+				(select isnull((select 'amount' = sum(fromAmount) from transactions where customerID = @customerID and fromGroupID = @groupID and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode),0))
 		
 				set @amountFiat = FLOOR(@amountCoin * 100) / 100
 			end
 			else
 			begin
 				select @amountCoin =
-				(select isnull((select 'amount' = sum(toAmount) from transactions where customerID = @customerID and toWallet = @walletAddress  and confirmStatus in (2,3) and (@uptoID = 0 or id < @upToID) and toCoinCode =@coinCode ),0))
+				(select isnull((select 'amount' = sum(toAmount) from transactions where customerID = @customerID and toGroupID = @groupID  and confirmStatus in (2,3) and (@uptoID = 0 or id < @upToID) and toCoinCode =@coinCode ),0))
 				-
-				(select isnull((select 'amount' = sum(fromAmount) from transactions where customerID = @customerID and fromWallet = @walletAddress  and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode),0))
+				(select isnull((select 'amount' = sum(fromAmount) from transactions where customerID = @customerID and fromGroupID = @groupID  and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode),0))
 
 				select @amountFiat =
-				(select isnull((select 'amount' = sum(toAmountFiat) from transactions where customerID = @customerID and toWallet = @walletAddress and confirmStatus in (2,3) and (@uptoID = 0 or id < @upToID) and toCoinCode = @coinCode),0))
+				(select isnull((select 'amount' = sum(toAmountFiat) from transactions where customerID = @customerID and toGroupID = @groupID and confirmStatus in (2,3) and (@uptoID = 0 or id < @upToID) and toCoinCode = @coinCode),0))
 				-
-				(select isnull((select 'amount' = sum(fromAmountFiat) from transactions where customerID = @customerID and fromWallet = @walletAddress and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode),0))
+				(select isnull((select 'amount' = sum(fromAmountFiat) from transactions where customerID = @customerID and fromGroupID = @groupID and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode),0))
 
 				set @amountFiat = FLOOR(@amountFiat * 100) / 100
 			end
@@ -270,12 +274,12 @@ BEGIN
 			begin
 				select 
 					@amountFiatPending = sum(isnull(fromAmountFiat,0)),
-					@amountCoinPending = sum(isnull(fromAmount,0))
-				from transactions where customerID = @customerID and fromWallet = @walletAddress  and confirmStatus not in (2,3,8)  and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode 
+					@amountCoinPending = sum(isnull(fromAmount,0))	
+				from transactions where customerID = @customerID and fromWallet = @walletAddress  and confirmStatus not in (-1,2,3)  and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode 
 
 				select
 					@toAmountCoinPending = sum(isnull(toAmount,0))	
-				from transactions where customerID = @customerID and toWallet = @walletAddress  and confirmStatus not in (2,3)  and (@uptoID = 0 or id < @upToID) and toCoinCode = @coinCode 
+				from transactions where customerID = @customerID and toWallet = @walletAddress  and confirmStatus not in (-1,2,3)  and (@uptoID = 0 or id < @upToID) and toCoinCode = @coinCode 
 			end
 		end
 	end
@@ -319,7 +323,7 @@ BEGIN
 			select 
 				@amountFiatPending = sum(isnull(fromAmountFiat,0) + isnull(estimateFee,0)) ,
 				@amountCoinPending=sum(isnull(fromAmount,0)) 
-			from transactions where customerID = @customerID and fromWallet = @walletAddress and confirmStatus in (-1,1,4,5,6)  and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode 
+			from transactions where customerID = @customerID and fromWallet = @walletAddress and confirmStatus not in (-1,2,3)  and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode 
 	end
 	else
 	begin
@@ -412,12 +416,13 @@ BEGIN
 			begin
 				select 
 					@amountFiatPending = sum(isnull(fromAmountFiat,0)),
-					@amountCoinPending = sum(isnull(fromAmount,0))
-				from transactions where customerID = @customerID and fromWallet = @walletAddress  and confirmStatus not in (2,3,8) and fromCoinCode = @coinCode 
+					@amountCoinPending = sum(isnull(fromAmount,0)),
+					@toAmountCoinPending = sum(isnull(toAmount,0))	
+				from transactions where customerID = @customerID and fromWallet = @walletAddress  and confirmStatus not in (-1,2,3) and fromCoinCode = @coinCode 
 
 				select
 					@toAmountCoinPending = sum(isnull(toAmount,0))	
-				from transactions where customerID = @customerID and toWallet = @walletAddress  and confirmStatus not in (2,3) and toCoinCode = @coinCode 
+				from transactions where customerID = @customerID and toWallet = @walletAddress  and confirmStatus not in (-1,2,3) and toCoinCode = @coinCode 
 			end
 		end
 	end
@@ -461,7 +466,7 @@ BEGIN
 			select 
 				@amountFiatPending = sum(isnull(fromAmountFiat,0) + isnull(estimateFee,0)) ,
 				@amountCoinPending=sum(isnull(fromAmount,0)) 
-			from transactions where customerID = @customerID and fromWallet = @walletAddress and confirmStatus in (-1,1,4,5,6)  and fromCoinCode = @coinCode 
+			from transactions where customerID = @customerID and fromWallet = @walletAddress and confirmStatus not in (-1,2,3)  and fromCoinCode = @coinCode 
 	end
 	else
 	begin
@@ -5785,4 +5790,291 @@ else
 	where id = @id
 
 select 'id' = @id 
+GO
+
+alter proc [dbo].[spSaveNFTMiningStat]
+@nftID int,
+@total int = null,
+@active int = null,
+@stats nvarchar(max) = null,
+@inactiveWorkers nvarchar(max) = null,
+@workers nvarchar(max) = null
+as
+	declare @msg varchar(100), @timestamp datetime
+
+	declare @newInactiveWorker bit = 0, @id int = null
+	declare @alertWorkers table (assetID int, activeStatus int)
+
+	set nocount on
+	set @timeStamp=getdate()
+
+	if @total is not null
+	begin
+		if @inactiveWorkers is not null and not exists(
+														select 1
+														from (
+															select *
+															from string_split((select top 1 inactiveWorkers from nftMiningStats where nftID=@nftID order by createDate desc),',')  as rawData
+															) as data
+														where data.value in (select * from string_split(@inactiveWorkers,',')    )
+													  )
+				select @newInactiveWorker=1
+
+		if @newInactiveWorker = 1 or not exists(select 1 from nftMiningStats where nftID = @nftID and stamp = DATETIMEFROMPARTS(year(getdate()),month(getdate()),day(getdate()),DATEPART(HOUR, getdate()),0,0,0))
+		begin
+			insert into nftMiningStats (nftid,createDate,totalMiners,activeMiners,stamp,inactiveWorkers )
+			select 
+				@nftID,
+				getdate(),
+				@total,
+				@active,
+				DATETIMEFROMPARTS(year(getdate()),month(getdate()),day(getdate()),DATEPART(HOUR, getdate()),0,0,0),
+				@inactiveWorkers 
+
+			select @id = SCOPE_IDENTITY()
+		end
+		else
+		begin
+			select top 1 @id=id from nftMiningStats where nftID = @nftID order by createDate desc
+		end
+
+		set @msg = 'b - ' + convert(varchar(20),getdate() - @timeStamp,114)
+		print @msg
+		set @timeStamp=getdate()
+
+		declare @dt datetime = getdate()
+
+		insert into nftMininStatsWorkers (nftID,statID,createDate,stamp,assetID,minHashrate,hourHashrate)
+		select @nftID,@id,@dt,
+			DATETIMEFROMPARTS(year(getdate()),month(getdate()),day(getdate()),DATEPART(HOUR, getdate()),0,0,0),
+			a.id,
+			j.minHashrate,
+			j.hourHashrate
+		FROM OPENJSON(@workers)
+			WITH
+				(minHashrate bigint
+				,hourHashrate bigint
+				,name nvarchar(50)) j right join customerNftAsset a on j.name = a.internalName
+		where a.nftID = @nftID and a.deleteDate is null
+
+		set @msg = 'c - ' + convert(varchar(20),getdate() - @timeStamp,114)
+		print @msg
+		set @timeStamp=getdate()
+
+		--update status and current hashrate
+		declare @wID int, @aID int, @status int, @upTime int
+		declare cur CURSOR FORWARD_ONLY FOR 
+			SELECT id, assetID  from nftMininStatsWorkers where nftID = @nftID and createDate = @dt 
+		open cur
+		FETCH NEXT FROM cur into @wID,@aID
+		WHILE @@FETCH_STATUS = 0
+		BEGIN
+			declare @wShortMaxHr bigint, @wShortMinHr bigint, @wShortMaxMin bigint,
+				@wMedMaxMin bigint,
+				@wLongAvgHr bigint,
+				@wVeryLongAvgHr bigint,
+				@wHistMaxHr bigint
+
+			select @wShortMaxHr = max(isnull(hourHashrate,0)), @wShortMinHr = min(isnull(hourHashrate,0)), @wShortMaxMin = max(isnull(minHashrate,0))
+			from nftMininStatsWorkers 
+			where createDate = @dt and assetID = @aID
+
+			select @wMedMaxMin = max(isnull(minHashrate,0))
+			from nftMininStatsWorkers 
+			where createDate > dateadd(hour,-2,getdate()) and assetID = @aID
+
+			select @wLongAvgHr = avg(isnull(hourHashrate,0) / 100000000) * 100000000
+			from nftMininStatsWorkers 
+			where createDate > dateadd(hour,-3,getdate()) and assetID = @aID
+
+			select @wVeryLongAvgHr = avg(isnull(hourHashrate,0) / 100000000) * 100000000
+			from nftMininStatsWorkers 
+			where createDate > dateadd(day,-3,getdate()) and assetID = @aID
+		
+			select @wHistMaxHr = max(isnull(hourHashrate,0))
+			from nftMininStatsWorkers 
+			where assetID = @aID
+
+			select @status = case 
+						when @wHistMaxHr = 0 then 0 --unknown
+						when @wShortMaxHr > 0 and @wShortMaxHr < @wVeryLongAvgHr * .8 then 2 --partial 
+						when @wShortMaxMin = 0 and @wMedMaxMin > 0 then 3 --interruption
+						when @wShortMaxMin = 0 then 4 --inactive
+						else 1 --active
+					 end
+
+			if @status = 1
+			begin
+				select @upTime = DATEDIFF(MINUTE,max(createDate),getdate()) from nftMininStatsWorkers where assetID = @aID and activeStatus in (2,3,4)
+				if @upTime is null
+					select @upTime = DATEDIFF(minute,createDate,getdate()) from customerNftAsset where id = @aID 
+			end
+			else if @status in (3,4)
+			begin
+				select @upTime = DATEDIFF(MINUTE,max(createDate),getdate()) * -1 from nftMininStatsWorkers where assetID = @aID and activeStatus in (1,2)
+				if @upTime is null
+					select @upTime = DATEDIFF(minute,createDate,getdate()) * -1 from customerNftAsset where id = @aID 
+			end
+			else
+				select @upTime = 0
+				
+
+			update nftMininStatsWorkers set
+				activeStatus = @status,
+				hour3Hashrate = @wLongAvgHr,
+				upTimeMinutes = @upTime 
+			from nftMininStatsWorkers w
+			where w.id = @wID
+
+			if @status in (2,3,4)
+			begin
+				declare @lastOnlineDt datetime 
+				select top 1 @lastOnlineDt = createDate from nftMininStatsWorkers where assetID = @aID and activeStatus = 1 order by createDate desc
+
+				if not exists(select 1 from customerNftAssetAlert where assetID = @aID and createDate > isnull(@lastOnlineDt,'1/1/2000') and status = @status)
+					insert into @alertWorkers
+					select @aID, @status 
+			end
+
+			FETCH NEXT FROM cur into @wID, @aID
+		end
+		close cur
+		deallocate cur
+	end
+
+	set @msg = 'd - ' + convert(varchar(20),getdate() - @timeStamp,114)
+	print @msg
+	set @timeStamp=getdate()
+
+	if @stats is not null
+	begin
+		declare @allstats table (dt datetime ,hashrate DECIMAL(20, 5) ,rejectrate DECIMAL(38, 18))
+		insert into @allstats
+		select *
+		FROM OPENJSON(@stats)
+			WITH
+				(dt datetime
+				,hashrate DECIMAL(20, 5)
+				,rejectrate DECIMAL(38, 18)) j
+
+		--update whatever possible
+		update nftMiningStats set 
+			hashrate = j.hashrate ,
+			rejectrate = j.rejectrate
+		from nftMiningStats s inner join @allstats as j on s.stamp = j.dt
+		where s.nftID = @nftID
+		and (
+			(s.hashrate is null and s.rejectrate is null)
+			or
+			(s.stamp = DATETIMEFROMPARTS(year(getdate()),month(getdate()),day(getdate()),DATEPART(HOUR, getdate()),0,0,0))
+			)
+
+		--find missing gaps
+		if @id is not null
+		begin
+		declare @missing table (dt datetime)
+		DECLARE @min DATETIME,
+				@max datetime,
+				@diff int
+
+		SELECT @min = MIN(stamp), @max = MAX(stamp), @diff = DATEDIFF(HOUR, MIN(stamp), MAX(stamp)) + 1
+		FROM    nftMiningStats
+		WHERE	DATEADD(WEEK,1,createDate) >  getdate()
+		and nftID = @nftID
+
+
+		;with cte as
+		(
+			select top (@diff) NAME, ROW_NUMBER() OVER(ORDER BY (SELECT 1)) hr from sys.all_columns
+		)
+		INSERT @missing
+		 select DATEADD(HOUR, hr-1, @min) msng
+		 from cte LEFT JOIN
+				(SELECT stamp FROM nftMiningStats
+				WHERE DATEADD(WEEK,1,createDate) >  getdate()
+				and nftID = @nftID and totalMiners > 0
+				) mis ON DATEADD(HOUR, hr-1, @min) = stamp
+		 where stamp IS NULL
+/*
+			;WITH    q(s, e) AS
+					(
+					SELECT  MIN(stamp), MAX(stamp)
+					FROM    nftMiningStats
+					WHERE	DATEADD(MONTH,3,getdate()) > createDate 
+					and nftID = @nftID
+					UNION ALL
+					SELECT  DATEADD(hour, 1, s), e
+					FROM    q
+					WHERE   s < e
+					)
+			insert into @missing
+			SELECT  s FROM    q
+			WHERE   s NOT IN
+					(SELECT  stamp FROM    nftMiningStats
+					WHERE DATEADD(MONTH,3,getdate()) > createDate 
+					and nftID = @nftID and totalMiners > 0)
+			OPTION (MAXRECURSION 0);
+*/
+		set @msg = 'e - ' + convert(varchar(20),getdate() - @timeStamp,114)
+		print @msg
+		set @timeStamp=getdate()
+
+			if exists(select 1 from @missing)
+			begin
+				--try to fill missing gaps by given hashrate
+				declare @missingDt datetime 
+				declare cur CURSOR FORWARD_ONLY FOR 
+					SELECT dt
+					FROM @missing
+				open cur
+				FETCH NEXT FROM cur into @missingDt
+				WHILE @@FETCH_STATUS = 0
+				BEGIN	
+					declare @totalMachines int , @knownRate decimal(15, 5), @units int, @activeMachines int
+					select @totalMachines = max(totalMiners) 
+						,@knownRate = avg((hashrate + rejectrate) / activeMiners) 
+						,@activeMachines = max(activeMiners)
+					from nftMiningStats where nftid = @nftID and createDate > dateadd(day,-3,@missingDt) and createDate < dateadd(day,3,@missingDt) and hashrate > 0 and activeMiners > 0
+
+					select @units = (hashrate + rejectrate) / @knownRate
+					from @allstats where dt = @missingDt 
+				
+					if @units > @totalMachines
+						set @units = @totalMachines 
+					if @activeMachines - @units < 2
+						set @units = @activeMachines
+
+					if @units is not null
+					begin
+						delete from nftMiningStats where nftID = @nftID and isnull(activeMiners,0) = 0 and createDate = @missingDt
+						insert into nftMiningStats (nftid,createDate,totalMiners,activeMiners,stamp)
+						select 
+							@nftID,
+							@missingDt,
+							@units,
+							@units,
+							@missingDt 
+					end
+
+					FETCH NEXT FROM cur into @missingDt
+				END	
+				close cur
+				deallocate cur			
+			end 
+		end
+
+	end
+
+	set @msg = 'f - ' + convert(varchar(20),getdate() - @timeStamp,114)
+	print @msg
+	set @timeStamp=getdate()
+
+	select w.assetID,w.activeStatus,a.serialNumber,a.address,a.internalName,a.ipAddress, a.nftID, l.name 'location'     
+	from @alertWorkers as w inner join customerNftAsset a on w.assetID = a.id 
+		inner join customerNft n on n.id = a.nftID 
+		inner join customerNftLocation l on l.id = n.locationID 
+
+	insert into customerNftAssetAlert (assetID,createDate,status)
+	select assetID,getdate(),activeStatus
+	from @alertWorkers 
 GO
