@@ -75,7 +75,7 @@ if (window) {
 		'resize',
 		debounce(() => {
 			checkDevice();
-		}, 100)
+		}, 1)
 	);
 }
 

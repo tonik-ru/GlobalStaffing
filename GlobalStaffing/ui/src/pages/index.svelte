@@ -4,10 +4,12 @@
 	import Wallets from '../components/Dashboard/Wallets.svelte';
 	import Activity from '../components/Dashboard/Activity.svelte';
 	import { accountInformation } from '../services/utilities/stores';
+	import { device } from '../services/utilities/general';
 	import { goto } from '@roxi/routify';
 	import { getAccounts } from '../components/Dashboard/services';
 	import WalletLoader from '../components/loaders/WalletLoader.svelte';
 	import ActivityLoader from '../components/loaders/ActivityLoader.svelte';
+	import LineLoader from '../components/loaders/LineLoader.svelte';
 
 	if (!$accountInformation || $accountInformation.loginStatus != 200) {
 		$goto('/login');
@@ -28,6 +30,13 @@
 		{#if isMounted}
 			<Wallets />
 		{:else}
+			{#if !$device.desktop}
+				<div class="dash_m_balance d-flex flex-column jc-c ai-c bg-panels pb-4 pt-3">
+					<span class="db fs120 mfs160 t-bold lh-1 mb-1 bg-panels-text"><LineLoader width="60%" /></span>
+					<span class="db text-muted fs70 w100 lh-1 nowrap text-center text-md-start bg-panels-text">Total Available Balance</span>
+					<div class="dash_toolbar d-flex flex-row gap-2 dash_settings_tb jc-between justify-content-md-end px-3 px-md-2 px-md-0 mb-2 mb-md-3 mb-md-0" style="height:40px;" />
+				</div>
+			{/if}
 			<WalletLoader width="100%" />
 			<WalletLoader width="100%" />
 			<WalletLoader width="100%" />

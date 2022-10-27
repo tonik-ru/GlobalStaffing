@@ -63,49 +63,48 @@
 <div class="APITester">
 	<h3 style="font-size:22px; margin:10px 0 40px;">API Tester</h3>
 
-	<div class="row tight">
-		<div class="col-2" />
-		<div class="col-3">
-			{#if sAPIURL.length > 0}
-				<select id="pastAPIURL" class="form-select mb-1" bind:value={pastAPIURL}>
+	{#if sAPIURL.length > 0}
+		<div class="row g-2 mb-3 bb-1 pb-2">
+			<div class="col-2 ai-cp pt-2 text-muted">API History:</div>
+			<div class="col-4">
+				<select id="pastAPIURL" class="form-select mb-1 md" bind:value={pastAPIURL}>
 					{#each sAPIURL as item}
 						<option value={item['name']}>{item['name'].substring(0, 80)}</option>
 					{/each}
 				</select>
-			{/if}
-		</div>
-		<div class="col-3">
-			{#if sAPIPar.length > 0}
+			</div>
+			<div class="col-4">
 				<select id="pastAPIPar" class="form-select mb-1" bind:value={pastAPIPar}>
 					{#each sAPIPar as item}
 						<option value={item['name']}>{item['name'].substring(0, 80)}</option>
 					{/each}
 				</select>
-			{/if}
+			</div>
+			<div class="col-2" />
 		</div>
-		<div class="col-3" />
-	</div>
-
-	<div class="row tight">
+	{/if}
+	<h6 class="mt-4 dt mb-3">Test New API</h6>
+	<div class="row g-2">
 		<div class="col-2">
 			<Dropdown
 				className="w100"
-				componentClass="tiny"
+				size="lg"
 				bind:selectedValue={APIType}
 				items={[
 					{ text: 'POSTJSON', value: 'POSTJSON', selected: true },
 					{ text: 'POST', value: 'POST' },
 					{ text: 'GET', value: 'GET' },
-				]} />
+				]}
+			/>
 		</div>
-		<div class="col-3">
+		<div class="col-4">
 			<Input placeholder="API URL..." bind:value={APIUrl} selectAll />
 		</div>
-		<div class="col-3">
+		<div class="col-4">
 			<Input placeholder="API Parameters..." bind:value={APIParameters} selectAll />
 			<small>Example: {String('{ "InvoiceId": 163083769 }')}</small>
 		</div>
-		<div class="col-3">
+		<div class="col-2">
 			<Button className="Test" text="{APIType} API" kind="primary" style="min-width:120px" onClick={() => APIPost()} />
 			<Button kind="default" text="Clear" className="ml-2" onClick={() => (APIres = Promise.resolve(null))} />
 		</div>
@@ -116,7 +115,9 @@
 	{:then data}
 		{#if data != null}
 			<div class="APIRes">
-				<span class="dt p5">Pretty Print: <input type="checkbox" bind:checked={prettyPrint} /></span>
+				<span class="dt p5">
+					Pretty Print: <input type="checkbox" bind:checked={prettyPrint} />
+				</span>
 				<pre id="json" style="white-space:normal;">
                 {#if prettyPrint}
 						{@html jsonViewer(data, true)}

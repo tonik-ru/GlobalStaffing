@@ -16,7 +16,6 @@
 	import { bbaRegisterSW } from './registerSW.js';
 	import BSHandler from './components/modals/BSHandler.svelte';
 	import ReloadPrompt from './ReloadPrompt.svelte';
-	// import './services/misc/modernizr';
 
 	import './css/bootstrap.css';
 	import './css/webapp.css';
@@ -45,6 +44,7 @@
 			deviceName = 't';
 		}
 		await readColorScheme();
+
 		await handleInit();
 		tID = $themeID;
 		themeSettings = new Theme(tID);

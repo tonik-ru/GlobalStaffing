@@ -209,8 +209,8 @@
 			<div class={$device.mobile ? 'w100 flex-1' : 'pe-lg-0 pe-xl-3'}>
 				<Device type="mobile">
 					<div class="dash_m_balance d-flex flex-column jc-c ai-c bg-panels pb-4 pt-3">
-						<span class="db fs120 mfs200 t-bold lh-1 mb-1 bg-primary-text">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
-						<span class="db text-muted fs70 w100 lh-1 nowrap text-center text-md-start bg-primary-text">Total Available Balance</span>
+						<span class="db fs120 mfs200 t-bold lh-1 mb-1 bg-panels-text">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
+						<span class="db text-muted fs70 w100 lh-1 nowrap text-center text-md-start bg-panels-text">Total Available Balance</span>
 					</div>
 				</Device>
 				<div class="dash_toolbar d-flex flex-row gap-2 dash_settings_tb jc-between justify-content-md-end px-3 px-md-0 pb-5 pb-md-0">
@@ -708,7 +708,7 @@
 	@media (max-width: 767px) {
 		.dash_hdr_w {
 			min-height: 130px;
-			background: var(--panels-bg);
+			background: var(--bg-panels);
 		}
 		.account_wrp {
 			z-index: 1;
@@ -736,7 +736,7 @@
 		} */
 
 		.dash_toolbar {
-			background: var(--panels-bg);
+			background: var(--bg-panels);
 			position: relative;
 		}
 

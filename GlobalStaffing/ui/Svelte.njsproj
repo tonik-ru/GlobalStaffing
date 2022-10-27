@@ -489,6 +489,7 @@
     <Content Include="src\pages\settings\users\index.svelte" />
     <Content Include="src\pages\settings\_module.svelte" />
     <Content Include="src\pages\transfer.svelte" />
+    <Content Include="src\pages\uitest.svelte" />
     <Content Include="src\pages\v0\[any].svelte" />
     <Content Include="src\pages\v0\_module.svelte" />
     <Content Include="src\pages\wattum\credits.svelte" />

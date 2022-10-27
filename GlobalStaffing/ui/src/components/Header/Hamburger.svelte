@@ -348,7 +348,7 @@
 		stroke-linecap: round;
 	}
 	:global(.bbH_dash .line) {
-		stroke: var(--bg-primary-text) !important;
+		stroke: var(--bg-panels-text) !important;
 	}
 	.ham1 .top {
 		stroke-dasharray: 40 139;

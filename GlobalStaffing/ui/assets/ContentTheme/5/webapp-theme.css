@@ -79,7 +79,8 @@
     --icon-fill-primary-alt: #000000;
     --icon-fill-accent: #292825;
 
-    --panels-bg:#FFD527;
+    --bg-panels:#FFD527;
+    --bg-panels-text: #16161e;
 } 
 
 [data-theme="dark"] {
@@ -106,7 +107,8 @@
     --icon-fill-primary-alt: #000000;
     --icon-fill-accent: #6c6346;
 
-    --panels-bg:#060d1a;
+    --bg-panels:#060d1a;
+    --bg-panels-text: white;
 }
 
 /* DEFAULTS */

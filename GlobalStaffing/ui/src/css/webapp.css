@@ -648,7 +648,6 @@ img.img-40 { width:40px !important; height:40px !important;}
 .bt-0 { border-top:none;}
 .bt-h { border-top-color:transparent !important;}
 .bb-0 { border-bottom: none !important; }
-.bb-1 { border-bottom: 1px solid transparent; }
 .bb-h { border-bottom-color: transparent !important; }
 .bl-0 { border-left: none !important; }
 .bl-h { border-left-color: transparent !important; }
@@ -723,7 +722,8 @@ body .bg-none {background: none !important;}
 .bg-success-light {background: var(--bg-success-light) !important;}
 body .bg-blur,body .bg-blur-light { background: rgba(250, 250, 250, 0.95) !important; }/* adds in webapp_low */ 
 [data-theme="dark"] body .bg-blur, [data-theme="dark"] body .bg-blur-light {background:rgb(20 19 27 / 93%) !important}
-.bg-panels {background: var(--panels-bg) !important;}
+.bg-panels {background: var(--bg-panels) !important;}
+.bg-panels-text {color:var(--bg-panels-text) !important;}
 
 .nofocus:focus {border-color: transparent !important; box-shadow: none !important; outline: none !important;}
 .form-control, .form-control:focus {background-color: var(--input-bg); color:var(--text-color)}
