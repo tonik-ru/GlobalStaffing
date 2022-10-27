@@ -118,7 +118,9 @@ Public Class TransactionDurationCheckProcessor
 
             If DateTime.Now <= nextMinDate Then Continue For
 
-            If tx.type = eTransactionType.VendorAutoPay AndAlso If(tx.LastError, "").ToLower().StartsWith("Not enough balance to complete forced transaction".ToLower()) Then
+            Dim skipErrors = {"Not enough balance to complete forced transaction", "Transfer amount exceeds balance"}
+
+            If tx.type = eTransactionType.VendorAutoPay AndAlso skipErrors.Any(Function(x) If(tx.LastError, "").ToLower().StartsWith(x.ToLower())) Then
                 _skipCustomers.Add(tx.CustomerID)
                 Return
             End If

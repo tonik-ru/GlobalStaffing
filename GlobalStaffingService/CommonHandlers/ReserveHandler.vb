@@ -9,6 +9,7 @@ Imports GlobalStaffingService.Dto
 Imports GlobalStaffing.Core.CacheManager
 Imports GlobalStaffing.Biz.Services.Accounting
 Imports GlobalStaffing.Biz.Services
+Imports System.Security.Cryptography
 
 <WorkingPeriod(5)>
 Public Class ReserveHandler
@@ -17,7 +18,7 @@ Public Class ReserveHandler
     Public Shared ReservePools As List(Of GlobalStaffing.ReservePool)
 
     Private Const consolidationIntervalSeconds = 300
-    Private Const requestMaturitySeconds = 120
+    Private Const requestMaturitySeconds = 15 * 60
 
 
     Private Shared lastRunDate As DateTime
@@ -615,6 +616,8 @@ Public Class ReserveHandler
 
             Dim amountAvailable = w.Balance
             If amountAvailable < minTransferAmount Then Continue For
+
+            Logger.Info("Consolidation", $"FulfillImmediateConsolidationRequest. {w}")
 
             Dim transferRequest = New WalletTransferRequest With
             {
