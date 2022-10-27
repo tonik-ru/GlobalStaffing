@@ -128,7 +128,7 @@
 		<div class="logo_w z2 maxW100 d-flex flex-column ai-c jc-c {$device.desktop ? '' : 'p-3'}">
 			<img
 				class="logo {$device.mobile ? 'my-2' : 'my-4'}"
-				src="{src}/assets/ContentTheme/{$themeID}/{$LoginInterface.screens.register || $LoginInterface.screens.kyc ? 'logo-white.png' : 'logo.png'}"
+				src="{src}/assets/ContentTheme/{$themeID}/{$LoginInterface.screens.register || $LoginInterface.screens.kyc ? 'logo-white.png' : 'logo-white.png'}"
 				alt="Logo"
 			/>
 		</div>
@@ -604,7 +604,7 @@
 		height: 100%;
 		z-index: 2;
 		background: rgb(0, 0, 0);
-		background: linear-gradient(0deg, rgb(0 0 0), rgb(0 4 19) 35%, rgb(0 0 0));
+		background: linear-gradient(180deg, rgba(0, 0, 0, 0.875) 40%, rgb(0, 0, 0) 100%, rgb(0 0 0));
 		opacity: 0.9;
 	}
 

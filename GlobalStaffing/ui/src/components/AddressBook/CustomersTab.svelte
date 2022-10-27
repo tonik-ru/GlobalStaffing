@@ -96,9 +96,9 @@
 	{#if activeComponent == 'Customers'}
 		<div class="container page_main">
 			<div class="dt w100">
-				<DataGrid search sortable mobileFlex={false} mobileColumnsIndex="0,6" className="mb-0">
+				<DataGrid search sortable mobileFlex={false} mobileColumnsIndex="0,6" componentClass="tlf fs90" className="mb-0">
 					<div class="g-h">
-						<div class="g-c">Name</div>
+						<div class="g-c w30">Name</div>
 						<div class="g-c">Recipient</div>
 						<div class="g-c">Description</div>
 						<div class="g-c">Activity</div>
@@ -110,10 +110,12 @@
 							<div class="g-c mor3 flex-1 short">
 								{customer.name}
 							</div>
-							<div class="g-c mor3 flex-1">
+							<div class="g-c mor3 flex-1 text-start">
 								<!-- data-tip={$device.desktop ? 'test' : undefined} -->
 								{#if customer.recipient}
-									<span class="recipientTooltip  dt m-auto" data-tip={customer.recipient.name + '\n' + customer.recipient.address1 + ' ' + customer.recipient.city}>Recipient</span>
+									<span class="recipientTooltip px-2 py-1 br-100 b-1" data-tip={customer.recipient.name + '\n' + customer.recipient.address1 + ' ' + customer.recipient.city}>
+										Recipient
+									</span>
 								{/if}
 							</div>
 							<div class="g-c mor3 flex-1">
@@ -121,7 +123,8 @@
 							</div>
 							<div class="g-c mor3 flex-1">
 								{#if customer.lastAmount}
-									${customer.lastAmount}<br />
+									${customer.lastAmount}
+									<br />
 									{Dates.DateText(customer.lastTransaction)}
 								{/if}
 							</div>
@@ -141,7 +144,8 @@
 												customer.active ? { text: 'Deactive', onClick: () => deactive(customer) } : { text: 'Activate', onClick: () => active(customer) },
 												{ text: 'Delete', onClick: () => showDialog(customer), class: 'text-danger' },
 												customer.incomingWallet ? { text: 'View Blockchain', onClick: () => viewBlockchain(customer) } : null,
-											]} />
+											]}
+										/>
 									{/if}
 								</div>
 							</div>
@@ -175,7 +179,8 @@
 		titleClass="jc-c"
 		text={passData.name}
 		on:submit={() => core.removeCustomer(passData)}
-		on:close={() => handleClose()} />
+		on:close={() => handleClose()}
+	/>
 {/if}
 
 <style>

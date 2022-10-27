@@ -63,12 +63,12 @@
 	{#if activeComponent == 'Recipients'}
 		<div class="container page_main">
 			<div class="dt w100">
-				<DataGrid search sortable mobileFlex={false} mobileColumnsIndex="0,6" className="mb-0" componentClass="tlf">
+				<DataGrid search sortable mobileFlex={false} mobileColumnsIndex="0,6" className="mb-0" componentClass="tlf fs90">
 					<div class="g-h">
-						<div class="g-c">Name</div>
-						<div class="g-c">Company</div>
-						<div class="g-c">Country</div>
-						<div class="g-c">Address</div>
+						<div class="g-c w30">Name</div>
+						<div class="g-c w20">Company</div>
+						<!-- <div class="g-c">Country</div> -->
+						<!-- <div class="g-c">Address</div> -->
 						<div class="g-c">Vendor</div>
 						<div class="g-c">Category</div>
 						<div class="g-c action" />
@@ -82,15 +82,15 @@
 							<div class="g-c mor3 flex-1 short">
 								{recipient.company}
 							</div>
-							<div class="g-c mor3 flex-1">
+							<!-- <div class="g-c mor3 flex-1">
 								{recipient.country}
-							</div>
-							<div class="g-c mor3 flex-1">
+							</div> -->
+							<!-- <div class="g-c mor3 flex-1">
 								{recipient.address1}
 								{recipient.city}
 								{recipient.state}
 								{recipient.zip}
-							</div>
+							</div> -->
 							<div class="g-c mor3 flex-1">
 								{recipient.accountingVendor}
 							</div>
@@ -110,7 +110,8 @@
 											{ text: 'Edit', onClick: () => addRecipients(recipient.id) },
 											{ text: 'Clone', onClick: () => clone(recipient.id) },
 											{ text: 'Delete', onClick: () => showDialog(recipient), class: 'text-danger' },
-										]} />
+										]}
+									/>
 								</div>
 							</div>
 						</div>
@@ -143,7 +144,8 @@
 		titleClass="jc-c"
 		text={passData.name}
 		on:submit={() => core.removeRecipient(passData.id)}
-		on:close={() => handleClose()} />
+		on:close={() => handleClose()}
+	/>
 {/if}
 
 <style>

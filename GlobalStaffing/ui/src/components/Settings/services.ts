@@ -119,7 +119,7 @@ export class Settings {
 
 	getDevices = async () => {
 		const _SettingsInterface = get(SettingsInterface);
-		const response = await fetch.POST('getDevices', {}, true, { cache: true, cacheMaxAgeSeconds: 300 });
+		const response = await fetch.POST('getDevices', {}, false, { cache: true, cacheMaxAgeSeconds: 300 });
 
 		if (response.ok) {
 			let res = await response.json();
@@ -129,7 +129,7 @@ export class Settings {
 	};
 
 	saveDevices = async (device) => {
-		const response = await fetch.POST('saveDevices', { ids: device.id, name: device.deviceName });
+		const response = await fetch.POST('saveDevices', { ids: device.id, name: device.deviceName }, false);
 		if (response.ok) {
 			let res = await response;
 			// it has no response
@@ -138,7 +138,7 @@ export class Settings {
 
 	invalidateDevice = async (device) => {
 		const _SettingsInterface = get(SettingsInterface);
-		const response = await fetch.POST('usersInvalidateDevice', { ids: device.id });
+		const response = await fetch.POST('usersInvalidateDevice', { ids: device.id }, false);
 		if (response.ok) {
 			//   let res =  await response;
 			_SettingsInterface.states.deviceInvalidated = true;
@@ -285,9 +285,13 @@ export class Settings {
 	saveAccountingID = async () => {
 		const _SettingsInterface = get(SettingsInterface);
 		if (_SettingsInterface.data.customer.accountingInvoiceToAccountID) {
-			const response = await fetch.POST('SaveAccountingInvoiceToAccountID', {
-				accountID: _SettingsInterface.data.customer.accountingInvoiceToAccountID,
-			});
+			const response = await fetch.POST(
+				'SaveAccountingInvoiceToAccountID',
+				{
+					accountID: _SettingsInterface.data.customer.accountingInvoiceToAccountID,
+				},
+				false
+			);
 			if (response.ok) {
 			}
 		}
@@ -736,7 +740,7 @@ export class Approvals {
 		const _SettingsInterface = get(SettingsInterface);
 
 		// const response = await fetch.POSTJSON("usersTransactionApprovalRules", {})
-		const response = await fetch.POST('getApprovalRules', {}, true, { cache: true, cacheMaxAgeSeconds: 30 });
+		const response = await fetch.POST('getApprovalRules', {}, false, { cache: true, cacheMaxAgeSeconds: 30 });
 		if (response.ok) {
 			let res = await response.json();
 			_SettingsInterface.data.approvalRules = res;
@@ -798,7 +802,7 @@ export class Approvals {
 		}
 		// _SettingsInterface.objects.approval.AmountFiat = parseFloat(_SettingsInterface.objects.approval.AmountFiat.replace('$', ''));
 
-		const response = await fetch.POST('saveApprovalRules', _SettingsInterface.objects.approval);
+		const response = await fetch.POST('saveApprovalRules', _SettingsInterface.objects.approval, false);
 		if (response.ok) {
 			let res = await response.json();
 			_SettingsInterface.states.approvalSaved = true;
@@ -812,7 +816,7 @@ export class Approvals {
 export class Billing {
 	getTransactionFees = async () => {
 		const _SettingsInterface = get(SettingsInterface);
-		const response = await fetch.POST('getTransactionFees', {}, true, { cache: true, cacheMaxAgeSeconds: 60 });
+		const response = await fetch.POST('getTransactionFees', {}, false, { cache: true, cacheMaxAgeSeconds: 60 });
 
 		if (response.ok) {
 			let res = await response.json();

@@ -45,16 +45,16 @@ class TranslationService {
 
 		//     }
 		// }
-    }
-    
+	}
+
 	async resolveTranslation(type) {
-		let getDict = await fetch.POST('getDictionary', { type: type });
+		let getDict = await fetch.POST('getDictionary', { type: type }, false);
 		let getDictResp = await getDict.json();
 		return getDictResp;
 	}
 
-    GetLabel(key) {
-        if (!key) return;
+	GetLabel(key) {
+		if (!key) return;
 		let dictLabel = window['dictLabel'] ? window['dictLabel'] : '';
 		let k = key.toLowerCase();
 		if (typeof dictLabel == 'object' && typeof dictLabel[k] != 'undefined') {
@@ -65,8 +65,8 @@ class TranslationService {
 		}
 	}
 
-    GetHelp(key) {
-        if (!key) return;
+	GetHelp(key) {
+		if (!key) return;
 		let dictHelp = window['dictHelp'] ? window['dictHelp'] : '';
 		let k = key.toLowerCase();
 		if (typeof dictHelp == 'object' && typeof dictHelp[k] != 'undefined') {
@@ -77,8 +77,8 @@ class TranslationService {
 		}
 	}
 
-    GetError(key) {
-        if (!key) return;
+	GetError(key) {
+		if (!key) return;
 		let dictError = window['dictError'] ? window['dictError'] : '';
 		let k = key.toLowerCase();
 		if (typeof dictError == 'object' && typeof dictError[k] != 'undefined') {

@@ -429,8 +429,6 @@
     <Content Include="src\components\Payments\RecipientInformation.svelte" />
     <Content Include="src\components\Reports\Reports.svelte" />
     <Content Include="src\components\Settings\AddressBook.svelte" />
-    <Content Include="src\components\Settings\AddressBook\Recipients.svelte" />
-    <Content Include="src\components\Settings\ApprovalsNew.svelte" />
     <Content Include="src\components\Settings\Personal\Appearance.svelte" />
     <Content Include="src\components\Settings\Personal\User.svelte" />
     <Content Include="src\components\Settings\QuickBooks\Billing.svelte" />
@@ -709,7 +707,6 @@
     <Folder Include="src\components\Payments\Components\" />
     <Folder Include="src\components\Reports\" />
     <Folder Include="src\components\Settings" />
-    <Folder Include="src\components\Settings\AddressBook\" />
     <Folder Include="src\components\Settings\CustomerInfo" />
     <Folder Include="src\components\Settings\Gateway" />
     <Folder Include="src\components\Settings\Personal\" />

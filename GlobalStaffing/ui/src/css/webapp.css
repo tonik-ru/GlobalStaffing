@@ -940,7 +940,7 @@ input.s__2, input.form-control.s__2 { padding: 10px 15px 10px 15px; font-size: 1
 input.s__2.tiny, input.form-control.s__2.tiny { padding: 6px 10px; height: 38px; font-size: 14px; font-weight: 400; width: auto; line-height: 16px; box-shadow: 0 8px 10px -9px rgba(11,41,75,0.12); border: 1px solid #e8e8e8; color: var(--text-color); }
 input.s__2.w100, input.form-control.s__2.w100 { width: 100%; }
 
-.form-control.error, .form-select.error, input.error, select.error, textarea.error, .gsContextMenu[data-dropdown].error > span, .custom-checkbox.error, .bbToggleButton.error, .bbTG.error {
+.form-control.error, .form-select.error, input.error, select.error, textarea.error, .bbDropDown.error > span, .custom-checkbox.error, .bbToggleButton.error, .bbTG.error {
   outline-width: 2px; outline-color: var(--color-danger); outline-offset: -2px; outline-style: solid; border-radius: var(--border-radius); transition: none !important;
 }
 .bbToggleButton.error, .bbTG.error  {outline-offset: 2px;}

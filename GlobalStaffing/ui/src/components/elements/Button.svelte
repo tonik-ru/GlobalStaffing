@@ -204,7 +204,8 @@
 	on:click|preventDefault={!validate ? onClick : handleValidateOnClick}
 	on:click|preventDefault={postFunction}
 	on:click|preventDefault={clipboard != '' ? () => handleClipboard() : undefined}
-	{...$$restProps}>
+	{...$$restProps}
+>
 	{#if (icon != '' || coinCode != '') && (iconAlign == 'left' || iconAlign == 'center' || iconOnly != undefined)}
 		<SvgIcon
 			{icon}
@@ -213,7 +214,8 @@
 			{coinCode}
 			{showCoinCode}
 			{iconAlign}
-			className="{iconSize != 'sm' ? '' : 'button-' + size}{text == '' ? ' iconOnly' : ''} {iconClass}" />
+			className="{iconSize != 'sm' ? '' : 'button-' + size}{text == '' ? ' iconOnly' : ''} {iconClass}"
+		/>
 	{/if}
 	{#if icon == '' || ((icon != '' || coinCode != '') && iconOnly == undefined)}
 		<span class="d-flex flex-column {textAlign == 'center' ? 'jc-c ai-c' : 'jc-s ai-s'} lh-1">
@@ -231,7 +233,8 @@
 			{coinCode}
 			{showCoinCode}
 			{iconAlign}
-			className="{iconSize != 'sm' ? '' : 'button-' + size}{text == '' ? ' iconOnly' : ''} {iconClass}" />
+			className="{iconSize != 'sm' ? '' : 'button-' + size}{text == '' ? ' iconOnly' : ''} {iconClass}"
+		/>
 	{/if}
 	<slot />
 </button>

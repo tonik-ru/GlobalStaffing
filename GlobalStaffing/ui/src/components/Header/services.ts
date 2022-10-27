@@ -116,7 +116,7 @@ export class Approvals {
 	};
 	approve = async (e, id, batch = false) => {
 		let postData = { transactionID: id, confirmed: e };
-		const response = await fetch.POST('usersSaveTransactionApproval', postData);
+		const response = await fetch.POST('usersSaveTransactionApproval', postData, false);
 		if (response.ok) {
 			if (batch) {
 				const _HelpdeskInterface = get(ApprovalsInterface);

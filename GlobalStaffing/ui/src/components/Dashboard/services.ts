@@ -1134,7 +1134,7 @@ export class Gas {
 	getGas = async (coinCode) => {
 		// gasHeatmap endpoint required to pass coinCode as Request Parameter,
 		// that's why needed to call with POST method.
-		const request = await fetch.POST('gasHeatmap', { coinCode: coinCode });
+		const request = await fetch.POST('gasHeatmap', { coinCode: coinCode }, false);
 		if (request.ok) {
 			let gas = await request.json();
 			gasObject.gasPrices = gas;
