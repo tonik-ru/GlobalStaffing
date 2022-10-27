@@ -107,6 +107,7 @@
 		open = false;
 	});
 </script>
+
 <!-- MODAL INSERT VERSION -->
 {#if component && open && !uniqueID}
 	<svelte:component
@@ -119,7 +120,7 @@
 		html={html ? html : undefined}
 		caller="mh-i"
 		kind={propKind || undefined}
-		uniqueID={uniqueID}
+		{uniqueID}
 		{keepOpen}
 		on:submit={handleSubmit}
 		on:clickclose={() => {
@@ -127,7 +128,8 @@
 		}}
 		on:close={() => {
 			dispatch('close');
-		}}>
+		}}
+	>
 		<slot />
 	</svelte:component>
 {/if}
@@ -147,13 +149,14 @@
 			caller="mh-c"
 			keepOpen={!$modalHandler.modalCloseOnSubmit}
 			kind={propKind || undefined}
-			uniqueID={uniqueID}
+			{uniqueID}
 			{...$modalHandler.modalProps}
 			on:close={$modalHandler.modalOnClose ? $modalHandler.modalOnClose : undefined}
 			on:close={() => handleClose('close')}
 			on:submit={$modalHandler.modalOnSubmit ? $modalHandler.modalOnSubmit : undefined}
 			on:submit={() => handleSubmit(!$modalHandler.modalCloseOnSubmit)}
 			on:clickclose={() => handleClose('clickclose')}
-			on:close={() => dispatch('close')} />
+			on:close={() => dispatch('close')}
+		/>
 	{/key}
 {/if}
