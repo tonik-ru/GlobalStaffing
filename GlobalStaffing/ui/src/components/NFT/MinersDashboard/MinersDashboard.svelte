@@ -202,7 +202,8 @@
 						class="dn-i"
 						on:change={() => core.uploadCSV()}
 						bind:files={$MinersInterface.csv.files}
-						accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" />
+						accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+					/>
 				</label>
 			{/if}
 		</div>
@@ -214,7 +215,8 @@
 				bind:selectedCategory={$MinersInterface.search.apiParameters.searchType}
 				api="getNFTAsset"
 				apiPayload={$MinersInterface.search.apiParameters}
-				on:apiReponse={(detail) => core.handleAPIResponse(detail)} />
+				on:apiReponse={(detail) => core.handleAPIResponse(detail)}
+			/>
 
 			<div class="d-flex ms-auto gap-1">
 				{#if checkedRowsCount}
@@ -225,12 +227,13 @@
 								data-tip={checkedRows.length && checkedRows[0].lock.LockBy ? 'Unlock' : 'Lock'}
 								kind="transparent"
 								className={checkedRows.length && checkedRows[0].lock.LockBy ? 'text-success' : 'text-danger'}
-								onClick={() => core.lockAsset()} />
+								onClick={() => core.lockAsset()}
+							/>
 							<Button icon="edit-full" kind="transparent" data-tip="Edit" onClick={() => core.editMinerBulk()} />
 							<Button icon="tag" kind="transparent" data-tip="Assign/Unassign Tags" onClick={() => core.editMinerTagsBulk()} />
 							<Button icon="payees" kind="transparent" data-tip="Change Owner" onClick={() => core.changeOwner()} />
 						{/if}
-						<Button icon="asana" kind="transparent" data-tip="Assign Asana Task" onClick={() => core.viewAsana()} />
+						<Button icon="nopack/asana" kind="transparent" data-tip="Assign Asana Task" onClick={() => core.viewAsana()} />
 						<Button icon="equalizer" kind="transparent" data-tip="Stats" onClick={() => core.showStats()} />
 					</div>
 				{/if}
@@ -245,7 +248,8 @@
 						onClick={() => {
 							editTags = !editTags;
 							enableSortable();
-						}} />
+						}}
+					/>
 				{/if}
 				<Dropdown
 					className="wfc ms-2"
@@ -257,7 +261,8 @@
 						{ text: 10000, value: 10000 },
 					]}
 					bind:selectedValue={$MinersInterface.search.apiParameters.itemPerPage}
-					on:select={() => core.loadAssets()} />
+					on:select={() => core.loadAssets()}
+				/>
 				<Button icon="minimize" kind="default" iconSize={24} onClick={() => (compactView = !compactView)} />
 			</div>
 		</div>
@@ -278,7 +283,8 @@
 										{ text: 'OR', value: 2 },
 										{ text: 'NOT', value: 3 },
 									]}
-									bind:selectedValue={$MinersInterface.search.apiParameters.logicalOperator} />
+									bind:selectedValue={$MinersInterface.search.apiParameters.logicalOperator}
+								/>
 							</div>
 						</div>
 						<div class="d-flex flex-row gap-1 flex-wrap bg-white b-r p-3 shadow-ticket">
@@ -303,7 +309,8 @@
 							items={$MinersInterface.search.tags[0].Tags}
 							search
 							itemsConstructor="text:tag,value:id"
-							on:select={() => core.loadAssets()} />
+							on:select={() => core.loadAssets()}
+						/>
 					</div>
 					<div class="flex-1">
 						<Dropdown
@@ -314,7 +321,8 @@
 							items={$MinersInterface.search.tags[1].Tags}
 							search
 							itemsConstructor="text:tag,value:id"
-							on:select={() => core.loadAssets()} />
+							on:select={() => core.loadAssets()}
+						/>
 					</div>
 					<div class="flex-1">
 						<Dropdown
@@ -325,7 +333,8 @@
 							items={$MinersInterface.search.tags[2].Tags}
 							search
 							itemsConstructor="text:tag,value:id"
-							on:select={() => core.loadAssets()} />
+							on:select={() => core.loadAssets()}
+						/>
 					</div>
 					<div class="flex-1">
 						<Dropdown
@@ -337,7 +346,8 @@
 							itemAddonSubText="tag2"
 							search
 							itemsConstructor="text:tag,value:id"
-							on:select={() => core.loadAssets()} />
+							on:select={() => core.loadAssets()}
+						/>
 					</div>
 					<div class="flex-1">
 						<Dropdown
@@ -351,7 +361,8 @@
 								{ text: 'Running with Interruptions', value: 3 },
 								{ text: 'Not Running', value: 4 },
 							]}
-							on:select={() => core.loadAssets()} />
+							on:select={() => core.loadAssets()}
+						/>
 					</div>
 					<div class="flex-1">
 						<Dropdown
@@ -365,7 +376,8 @@
 								{ text: 'Locked by me', value: 2 },
 								{ text: 'Locked by others', value: 4 },
 							]}
-							on:select={() => core.loadAssets()} />
+							on:select={() => core.loadAssets()}
+						/>
 					</div>
 					<div class="flex-1">
 						<Dropdown
@@ -378,7 +390,8 @@
 								{ text: 'Open Tasks', value: 2 },
 								{ text: 'Closed Tasks', value: 3 },
 							]}
-							on:select={() => core.loadAssets()} />
+							on:select={() => core.loadAssets()}
+						/>
 					</div>
 				</div>
 			</div>
@@ -421,7 +434,8 @@
 			on:uncheck={() => {
 				core.checkAllRows(false);
 				lastClickedCheckbox = undefined;
-			}}>
+			}}
+		>
 			{#if $Assets.length > 0}
 				<VirtualList
 					itemClass="ffff"
@@ -435,14 +449,16 @@
 					let:index
 					bind:start
 					bind:end
-					on:refresh={() => core.handleActiveRowWidth(true)}>
+					on:refresh={() => core.handleActiveRowWidth(true)}
+				>
 					<div class="ffff g-r c-p" on:click={(event) => handleDetailsClick(event, index, item.id)} class:active={item.ui_active}>
 						<div class="g-c wrkr_cb align-vm">
 							<CheckboxBasic
 								bind:checked={$MinersInterface.ui.checkedRows[index]['checked']}
 								on:check={() => handleRowCheckboxClicks(index, true)}
 								on:uncheck={() => handleRowCheckboxClicks(index, false)}
-								size={18} />
+								size={18}
+							/>
 						</div>
 						<div class="g-c align-vm" data-tip={item.lock.LockBy ? 'Locked by: ' + item.lock.LockBy.Value : undefined}>
 							<SvgIcon className={item.lock.LockBy ? 'text-warning' : 'text-muted-light opacity-25'} icon={item.lock.LockBy ? 'lock' : 'unlock-alt'} size={14} />
@@ -480,11 +496,20 @@
 								</div>
 							</div>
 						</div>
-						<div class="g-c align-vm fs90 text-center nowrap">{item.OutputTH} <span class="fs70">TH</span></div>
+						<div class="g-c align-vm fs90 text-center nowrap">
+							{item.OutputTH}
+							<span class="fs70">TH</span>
+						</div>
 						<div class="g-c align-vm fs90">{item.address}</div>
 						<div class="g-c fs80 align-vm">{item.internalName}</div>
-						<div class="g-c align-vm fs90 text-center nowrap">{item.currentHashrate} <span class="fs70">TH</span></div>
-						<div class="g-c align-vm fs90 text-center nowrap">{item.avgHashrate} <span class="fs70">TH</span></div>
+						<div class="g-c align-vm fs90 text-center nowrap">
+							{item.currentHashrate}
+							<span class="fs70">TH</span>
+						</div>
+						<div class="g-c align-vm fs90 text-center nowrap">
+							{item.avgHashrate}
+							<span class="fs70">TH</span>
+						</div>
 						<div class="g-c align-vm fs80 text-center nowrap {item.upTimeMinutes < 0 ? 'bg-danger-light' : ''}" style="letter-spacing: -0.15px;">{item.upTime}</div>
 						{#if !compactView}
 							<div class="g-c align-vm text-center">
@@ -528,12 +553,13 @@
 												kind="white"
 												className={!item.lock.LockBy ? 'text-danger' : 'text-success'}
 												data-tip={!item.lock.LockBy ? 'Lock Worker' : 'Unlock Worker'}
-												onClick={() => core.lockAsset(item.id)} />
+												onClick={() => core.lockAsset(item.id)}
+											/>
 											<Button icon="edit-full" kind="white" data-tip="Edit Worker" size="sm" onClick={() => core.editMiner(item)} />
 											<Button icon="tag" size="sm" kind="white" data-tip="Assign Tags" onClick={() => core.editMinerTags(item)} />
 											<Button icon="payees" size="sm" kind="white" data-tip="Change Owner" onClick={() => core.changeOwner(item)} />
 										{/if}
-										<Button icon="asana" size="sm" kind="white" data-tip="Assign Asana Task" onClick={() => core.viewAsana(item)} />
+										<Button icon="nopack/asana" size="sm" kind="white" data-tip="Assign Asana Task" onClick={() => core.viewAsana(item)} />
 
 										<div class="d-flex ms-auto">
 											<Button icon="equalizer" size="sm" kind="white" data-tip="Stats" onClick={() => core.showStats(item)} />
@@ -558,7 +584,7 @@
 													{owner.customerName} ({owner.ownershipPercent}%)
 												</span>
 												<span class="lh-1 mb-1 db fs80">
-													<span class="text-muted-light">NFT: </span>
+													<span class="text-muted-light">NFT:</span>
 													{owner.nftName} - {FormatString.Date(owner.nftDate)}
 												</span>
 											{/each}
@@ -567,23 +593,41 @@
 											<Label text="Details" className="fs70 mb-2" />
 											<div class="d-flex flex-row gap-4">
 												<div>
-													<span class="db lh-1 mb-1 nowrap"><span class="text-muted">Power:</span> {item.power}</span>
+													<span class="db lh-1 mb-1 nowrap">
+														<span class="text-muted">Power:</span>
+														{item.power}
+													</span>
 												</div>
 												<div>
-													<span class="db lh-1 mb-1 nowrap"><span class="text-muted">PSU:</span> {item.psuSerialNumber}</span>
-													<span class="db lh-1 mb-1 nowrap"><span class="text-muted">S/N:</span> {item.serialNumber}</span>
+													<span class="db lh-1 mb-1 nowrap">
+														<span class="text-muted">PSU:</span>
+														{item.psuSerialNumber}
+													</span>
+													<span class="db lh-1 mb-1 nowrap">
+														<span class="text-muted">S/N:</span>
+														{item.serialNumber}
+													</span>
 												</div>
 												<div>
 													{#if item.ipAddress}
-														<span class="db lh-1 mb-1 nowrap"><span class="text-muted">IP:</span> {item.ipAddress}</span>
+														<span class="db lh-1 mb-1 nowrap">
+															<span class="text-muted">IP:</span>
+															{item.ipAddress}
+														</span>
 													{/if}
 													{#if item.macAddress}
-														<span class="db lh-1 nowrap"><span class="text-muted">MAC:</span> {item.macAddress}</span>
+														<span class="db lh-1 nowrap">
+															<span class="text-muted">MAC:</span>
+															{item.macAddress}
+														</span>
 													{/if}
 												</div>
 												{#if item.description}
 													<div>
-														<span class="db lh-1 mb-1 d-flex flex-row gap-1"><span class="text-muted">Description:</span>{item.description}</span>
+														<span class="db lh-1 mb-1 d-flex flex-row gap-1">
+															<span class="text-muted">Description:</span>
+															{item.description}
+														</span>
 													</div>
 												{/if}
 											</div>
@@ -600,7 +644,8 @@
 												tagsConstructor="text:tag,value:id,color:color,icon:icon,date:dueDate"
 												search={false}
 												remove={false}
-												assign={false} />
+												assign={false}
+											/>
 										{/if}
 									</div>
 								</div>
@@ -621,7 +666,8 @@
 		title="Edit Worker{$MinersInterface.miners.edit.bulk && checkedRowsCount > 1 ? 's' : ''}"
 		on:submit={() => core.saveMiner($MinersInterface.miners.edit.bulk)}
 		differentiateCloseClick
-		on:clickclose={() => core.considerUnlocking()}>
+		on:clickclose={() => core.considerUnlocking()}
+	>
 		<div id="w_dzone" class="row g-3">
 			<div class="col-12">
 				<Input label="Description:" bind:value={$MinersInterface.miners.edit.data.description} />
@@ -653,13 +699,15 @@
 						className="mb-3"
 						allowRemove
 						disallowFirstImageRemoval
-						bind:removedImages={$MinersInterface.miners.edit.removedImages} />
+						bind:removedImages={$MinersInterface.miners.edit.removedImages}
+					/>
 					<Dropzone
 						dropParent="w_dzone"
 						maxSize="20000000"
 						bind:acceptedFiles={$MinersInterface.miners.edit.newImages}
 						bind:existingFiles={$MinersInterface.miners.edit.existingImages}
-						imageFormat="jpeg" />
+						imageFormat="jpeg"
+					/>
 				</div>
 			{/if}
 		</div>
@@ -675,7 +723,8 @@
 		kind="crystal"
 		on:submit={() => core.assignTags($MinersInterface.miners.edit.bulk ? true : false)}
 		differentiateCloseClick
-		on:clickclose={() => core.considerUnlocking()}>
+		on:clickclose={() => core.considerUnlocking()}
+	>
 		<div class="row g-3">
 			<div class="col-12">
 				{#if $MinersInterface.miners.edit.bulk}
@@ -684,7 +733,8 @@
 						tabs={[
 							{ name: 'assign', title: 'Assign Tags' },
 							{ name: 'remove', title: 'Unassign Tags' },
-						]} />
+						]}
+					/>
 
 					<Tags
 						className="p-4"
@@ -695,14 +745,16 @@
 						bind:availableTags={$MinersInterface.search.userTags[0].Tags}
 						bind:assignedTags={$MinersInterface.miners.edit.bulkAssignedTags}
 						tagsConstructor="text:tag,value:id,color:color,icon:icon,date:dueDate"
-						search={false} />
+						search={false}
+					/>
 				{:else}
 					<Tags
 						className="p-4"
 						bind:selectedTags={$MinersInterface.miners.edit.data.tags}
 						bind:availableTags={$MinersInterface.search.userTags[0].Tags}
 						tagsConstructor="text:tag,value:id,color:color,icon:icon,date:dueDate"
-						search={false} />
+						search={false}
+					/>
 				{/if}
 			</div>
 		</div>
@@ -733,7 +785,8 @@
 					newEmoji = '';
 					newColor = '';
 					newDate = '';
-				}} />
+				}}
+			/>
 		</div>
 		<br />
 		<div class="d-flex flex-column gap-1 ns" id="tags">
@@ -787,8 +840,8 @@
 							</span>
 						</div>
 						{#if history.notes}
-							<span class="fs85 lh-sm d-flex gap-1 flex-row flex-wrap"
-								>{history.type === 6 ? 'Note: ' : ''}
+							<span class="fs85 lh-sm d-flex gap-1 flex-row flex-wrap">
+								{history.type === 6 ? 'Note: ' : ''}
 								{#each history.notes.split(' / ') as note}
 									<span class="bg-default px-2 py-1 br-100 d-flex gap-1 flex-row">
 										{#if note.indexOf('->') > -1}
@@ -817,7 +870,8 @@
 									{#if task.closeDate && !task.closeDate.startsWith('000')}
 										<SvgIcon icon="check-circle-green" className="me-1" size={12} data-tip={`Task closed on ${FormatString.Date(task.closeDate)}`} />
 									{/if}
-									{FormatString.Date(task.createDate)} by {task.createBy}</span>
+									{FormatString.Date(task.createDate)} by {task.createBy}
+								</span>
 								<div class="d-flex flex-row gap-1">
 									<span class="fs90 flex-1">{task.title}</span>
 									<Button icon="network" size="sm" kind="default" className="align-self-center" onClick={() => window.open(task.url, '_blank')} iconSize={14} />
@@ -832,41 +886,51 @@
 {/if}
 
 {#if $MinersInterface.asana.open && $MinersInterface.asana.data && $MinersInterface.asana.data.length}
-	<Modal bind:open={$MinersInterface.asana.open} title="Asana Tasks" kind="crystal" actionText="Assign Task" width={600} icon="asana" validate on:submit={() => core.assignAsana()} iconSize={30}>
+	<Modal
+		bind:open={$MinersInterface.asana.open}
+		title="Asana Tasks"
+		kind="crystal"
+		actionText="Assign Task"
+		width={600}
+		icon="nopack/asana"
+		validate
+		on:submit={() => core.assignAsana()}
+		iconSize={30}
+	>
 		<div class="d-flex flex-column gap-2 flex-wrap">
-			{#each $MinersInterface.asana.data as asana}
-				{#if asana.projects.length}
-					<Dropdown
-						required
-						placeholder="Department"
-						items={asana.projects}
-						itemsConstructor="text:name,value:id"
-						search
-						allowInitialRun
-						className={$MinersInterface.asana.fields && $MinersInterface.asana.fields.length ? 'mb-4' : ''}
-						bind:selectedValue={$MinersInterface.asana.apiParameters.projectID}
-						on:select={() => core.prepareAsanaProject(asana)} />
-					{#if $MinersInterface.asana.apiParameters.projectID !== undefined}
-						<Dropdown required placeholder="Assignee" search items={asana.users} itemsConstructor="text:name,value:id" bind:selectedValue={$MinersInterface.asana.apiParameters.userID} />
-						<Input type="date" required placeholder="Due date" bind:value={$MinersInterface.asana.apiParameters.dueDate} />
-					{/if}
+			<Dropdown
+				required
+				placeholder="Department"
+				items={$MinersInterface.asana.projects}
+				itemsConstructor="text:name,value:id"
+				search
+				allowInitialRun
+				className={$MinersInterface.asana.fields && $MinersInterface.asana.fields.length ? 'mb-4' : ''}
+				bind:selectedValue={$MinersInterface.asana.apiParameters.projectID}
+				on:select={() => core.prepareAsanaProject($MinersInterface.asana.apiParameters.projectID)}
+			/>
+			{#if $MinersInterface.asana.apiParameters.projectID !== undefined}
+				<Dropdown
+					required
+					placeholder="Assignee"
+					search
+					items={$MinersInterface.asana.projectUsers}
+					itemsConstructor="text:name,value:id"
+					bind:selectedValue={$MinersInterface.asana.apiParameters.userID}
+				/>
+				<Input type="date" required placeholder="Due date" bind:value={$MinersInterface.asana.apiParameters.dueDate} />
+				{#if $MinersInterface.asana.fields && $MinersInterface.asana.fields.length}
+					{#each $MinersInterface.asana.fields as field}
+						<Dropdown required={field.required} search items={field.choices} placeholder={field.name} itemsConstructor="text:name,value:id" bind:selectedValue={field['_selectedValue']} />
+					{/each}
 
-					{#if $MinersInterface.asana.fields && $MinersInterface.asana.fields.length}
-						{#each $MinersInterface.asana.fields as field}
-							<Dropdown
-								required={field.required}
-								search
-								items={field.choices}
-								placeholder={field.name}
-								itemsConstructor="text:name,value:id"
-								bind:selectedValue={field['_selectedValue']} />
-						{/each}
-
-						<Input required placeholder="Title" bind:value={$MinersInterface.asana.apiParameters.title} />
-						<TextArea placeholder="Description" height={120} bind:value={$MinersInterface.asana.apiParameters.description} />
-					{/if}
+					<Input required placeholder="Title" bind:value={$MinersInterface.asana.apiParameters.title} />
+					<TextArea placeholder="Description" height={120} bind:value={$MinersInterface.asana.apiParameters.description} />
 				{/if}
-			{/each}
+			{/if}
+
+			<!-- {#each $MinersInterface.asana.data as asana}
+			{/each} -->
 		</div>
 	</Modal>
 {/if}
@@ -883,7 +947,8 @@
 					{ text: 'TAB', value: 4 },
 					{ text: 'Excel', value: 5 },
 				]}
-				bind:selectedValue={exportAssetstType} />
+				bind:selectedValue={exportAssetstType}
+			/>
 		</div>
 	</Modal>
 {/if}
@@ -900,7 +965,8 @@
 				itemsConstructor="text:tag,value:parent,value2:id"
 				itemAddonSubText="tag2"
 				bind:selectedValue={$MinersInterface.miners.owner.customerID}
-				bind:selectedValue2={$MinersInterface.miners.owner.nftID} />
+				bind:selectedValue2={$MinersInterface.miners.owner.nftID}
+			/>
 		</div>
 	</Modal>
 {/if}
@@ -918,7 +984,8 @@
 				{ text: 'Daily', value: 2, icon: 'graph' },
 			]}
 			bind:selectedValue={$MinersInterface.miners.stats.type}
-			on:select={() => core.showStats()} />
+			on:select={() => core.showStats()}
+		/>
 
 		{#key $MinersInterface.miners.stats.data.categories}
 			<div class="row g-2 mt-3">

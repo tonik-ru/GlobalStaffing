@@ -1,5 +1,3 @@
-<svelte:options immutable={false} accessors={true} />
-
 <!--
   BBA Dropdown
   Developer: Nejc Fleimisch Bezlaj, Kawsar Ahmed
@@ -241,9 +239,9 @@
 	};
 
 	$: {
-		if (!items.length && selectedValue === '') {
+		if ((!items || (items && !items.length)) && selectedValue === '') {
 			selectedValue = undefined;
-		} else if (items.length && selectedValue === '' && !selectedItem) {
+		} else if (items && items.length && selectedValue === '' && !selectedItem) {
 			selectedValue = undefined;
 		}
 
@@ -900,7 +898,8 @@
 		on:mousedown|self={({ target }) => {
 			onMouseDown(target);
 		}}
-		{...$$restProps}>
+		{...$$restProps}
+	>
 		{#if selectedItem}
 			<span
 				class="d-flex gap-2 flex-row jc-s ai-c ps-3 pe-5 c-p {elementClass}"
@@ -911,7 +910,8 @@
 				on:keyup
 				on:mousedown|self={({ target }) => {
 					onMouseDown(target);
-				}}>
+				}}
+			>
 				{#if accounts.length > 0 && selectedIndex != undefined}
 					<SvgIcon coinCode={accounts[selectedIndex].coins[0].coinCode} showCoinCode={false} />
 				{/if}
@@ -935,9 +935,10 @@
 							{FormatString.Currency(accounts[selectedIndex].coins[0].balanceFiat)}
 						</span>
 						<span class="text-muted fs80 lh-1 mt-1">
-							<span
-								>{accounts[selectedIndex].coins[0].balanceCoin}
-								{accounts[selectedIndex].coins[0].coinCode}</span>
+							<span>
+								{accounts[selectedIndex].coins[0].balanceCoin}
+								{accounts[selectedIndex].coins[0].coinCode}
+							</span>
 						</span>
 					</div>
 				{/if}
@@ -958,8 +959,9 @@
 				on:keyup
 				on:mousedown|self={({ target }) => {
 					onMouseDown(target);
-				}}>
-				{items.length > 0 ? (placeholder != '' ? placeholder : '') : placeholder != '' ? placeholder : ''}
+				}}
+			>
+				{items && items.length > 0 ? (placeholder != '' ? placeholder : '') : placeholder != '' ? placeholder : ''}
 
 				<span class="p-a l-r z10 pe-3 text-default">
 					<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={16} />
@@ -998,7 +1000,8 @@
 							{itemAddonSubTextClass}
 							{addonTitle}
 							{addonTitleClass}
-							bind:interacted />
+							bind:interacted
+						/>
 					</div>
 				{/if}
 			</div>
@@ -1030,7 +1033,8 @@
 				{itemAddonSubTextClass}
 				{addonTitle}
 				{addonTitleClass}
-				bind:interacted />
+				bind:interacted
+			/>
 		</BottomSheet>
 	{/if}
 </div>
@@ -1040,6 +1044,8 @@
 		<link rel="stylesheet" href="{src}/assets/content/flags/flags.css" />
 	{/if}
 </svelte:head>
+
+<svelte:options immutable={false} accessors={true} />
 
 <style>
 	.bbDD {

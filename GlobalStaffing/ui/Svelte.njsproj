@@ -140,7 +140,7 @@
     <Content Include="assets\content\icons\arrow-point-right.svg" />
     <Content Include="assets\content\icons\arrow-right.svg" />
     <Content Include="assets\content\icons\arrow-up.svg" />
-    <Content Include="assets\content\icons\asana.svg" />
+    <Content Include="assets\content\icons\nopack\asana.svg" />
     <Content Include="assets\content\icons\at.svg" />
     <Content Include="assets\content\icons\bank.svg" />
     <Content Include="assets\content\icons\bars.svg" />
@@ -418,7 +418,6 @@
     <Content Include="src\components\NFT\MinersDashboard\Credits.svelte" />
     <Content Include="src\components\NFT\MinersDashboard\Dashboard.svelte" />
     <Content Include="src\components\NFT\MinersDashboard\MinersDashboard.svelte" />
-    <Content Include="src\components\NFT\MinersDashboard\Workers.svelte" />
     <Content Include="src\components\Payments\AmountScreen.svelte" />
     <Content Include="src\components\Payments\BankInformation.svelte" />
     <Content Include="src\components\Payments\Components\ExchangeConfig.svelte" />

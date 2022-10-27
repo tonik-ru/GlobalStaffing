@@ -213,7 +213,7 @@
 						<span class="db text-muted fs70 w100 lh-1 nowrap text-center text-md-start bg-primary-text">Total Available Balance</span>
 					</div>
 				</Device>
-				<div class="dash_toolbar d-flex flex-row gap-2 dash_settings_tb jc-between justify-content-md-end px-3 px-md-0 pb-2 pb-md-0">
+				<div class="dash_toolbar d-flex flex-row gap-2 dash_settings_tb jc-between justify-content-md-end px-3 px-md-0 pb-5 pb-md-0">
 					<Device type="desktop">
 						<SearchExpand
 							on:complete={() => core.countVisibleAccounts()}
@@ -324,18 +324,14 @@
 		{#if $accounts.length > 0}
 			<div
 				id="accountsList"
-				class="d-flex {$AccountsInterface.ui.dashSettings || $AccountsInterface.ui.largeList
-					? $device.mobile
-						? 'gap-0'
-						: 'gap-2'
-					: $device.mobile
-					? 'gap-0'
-					: 'gap-3'} flex-column accounts_w mb-4"
-				class:px-={$device.mobile}
-				class:py-1={$device.mobile}
+				class="d-flex {!$device.desktop ? 'gap-2 px-0 pt-2 pb-0' : 'gap-3'} flex-column accounts_w mb-4"
+				class:gap-0={$AccountsInterface.ui.dashSettings || $AccountsInterface.ui.largeList}
 				class:dashSettings={$AccountsInterface.ui.dashSettings}
 				class:ns={$AccountsInterface.ui.dashSettings}
 			>
+				{#if !$device.desktop}
+					<span class="text-center fs110 t-6 w100 m0 lh-md text-muted">{$AccountsInterface.ui.dashSettings ? 'All' : 'Pinned'} Wallets</span>
+				{/if}
 				{#each $accounts as a, i}
 					<!-- {#if (a.favorite || dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') && (dashSettings || ((!$AccountsInterface.ui.balanceFilter.isActive || ($AccountsInterface.ui.balanceFilter.filterMod == '<' && a.balanceFiat < $AccountsInterface.ui.balanceFilter.filterAmount) || ($AccountsInterface.ui.balanceFilter.filterMod == '>' && a.balanceFiat > $AccountsInterface.ui.balanceFilter.filterAmount) || ($AccountsInterface.ui.balanceFilter.filterMod == '=' && a.balanceFiat == $AccountsInterface.ui.balanceFilter.filterAmount)) && a.balanceFiat != 0 && (!$AccountsInterface.ui.filteringAssets || (a.coins && a.coins.length == 1 ? $AccountsInterface.ui.filterredAssets.includes(a.coins[0].coinCode) : a.coins.some((ac) => ac.balanceCoin > 0 && $AccountsInterface.ui.filterredAssets.includes(ac.coinCode))))))} -->
 					{#if core.showAccount(a, $AccountsInterface.ui, i)}
@@ -714,39 +710,53 @@
 			min-height: 130px;
 			background: var(--panels-bg);
 		}
+		.account_wrp {
+			z-index: 1;
+		}
 		.accounts_w {
 			position: relative;
-			background: var(--bg-white);
+			margin-top: -20px;
+			background: var(--bg-default);
+			background: linear-gradient(180deg, var(--bg-default) 85%, var(--bg-white) 100%);
+			box-shadow: var(--shadow-menu);
+			/* background: var(--bg-default); */
+			/* border-bottom-left-radius: 25px;
+			border-bottom-right-radius: 25px; */
 			border-radius: 25px;
 		}
-		.accounts_w::after {
+		/* .accounts_w::after {
 			content: '';
 			width: 100%;
-			height: 30px;
-			background: var(--panels-bg);
+			height: 45px;
+			background: var(--bg-default);
 			position: absolute;
 			top: 0%;
 			left: 0;
-			z-index: -1;
-		}
+			z-index: 0;
+		} */
 
 		.dash_toolbar {
 			background: var(--panels-bg);
 			position: relative;
 		}
 
-		.account_w {
-			border-bottom: 1px solid var(--border-color);
-		}
 		.account_wrp:first-of-type .account_w {
+			box-shadow: 0px -9px 22px 0px rgb(9 24 66 / 15%) !important;
 			border-top-left-radius: 25px;
 			border-top-right-radius: 25px;
 		}
+		.account_wrp:last-of-type .account_w {
+			border-bottom-left-radius: 25px;
+			border-bottom-right-radius: 25px;
+		}
+
 		.account_wrp:last-of-type .account_w {
 			border-bottom: none;
 		}
 		.mw_wrp {
 			width: 100%;
+			border-top: 1px solid var(--border-color-light);
+			background: var(--bg-whitesmoke);
 		}
 		.mw_wrp.active {
 			padding: 20px 10px 10px;

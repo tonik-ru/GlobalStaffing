@@ -93,6 +93,7 @@ const MinersMethods = {
 		open: false,
 		data: [],
 		projects: [],
+		projectUsers: [],
 		apiParameters: {
 			assetIDs: [],
 			departmentID: undefined,
@@ -740,11 +741,13 @@ export class Miners {
 		let fields = [];
 		let departmentID = 0;
 		let departmentUsers = [];
+		let projectUsers = [];
 		for (let d of _MinersInterface.asana.data) {
 			projectLoop: for (let project of d['projects']) {
 				if (project['id'] == projectID) {
 					fields = project['fields'];
 					departmentID = d['id'];
+					projectUsers = d['users'];
 					break projectLoop;
 				}
 			}
@@ -757,6 +760,7 @@ export class Miners {
 		if (fields.length) {
 			multiUpdateStore.store = MinersInterface;
 			multiUpdateStore.set = [
+				{ object: 'asana.projectUsers', value: projectUsers },
 				{ object: 'asana.apiParameters.departmentID', value: departmentID },
 				{ object: 'asana.fields', value: fields },
 				{ object: 'asana.departmentUsers', value: departmentUsers },
