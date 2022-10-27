@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Tabs } from '../../services/elements';
+	import { Tabs, Button } from '../../services/elements';
 	import { menus, accountInformation } from '../../services/utilities/stores';
 	import { permissions } from '../../services/utilities/permissions';
 	import { Settings } from '../../components/Settings/services';
@@ -7,6 +7,8 @@
 	import ActivityLoader from '../../components/loaders/ActivityLoader.svelte';
 	import { onMount } from 'svelte';
 	import { device, isProduction } from '../../services/utilities/general';
+	import { version } from '../../../package.json';
+	import { registeredSWR, updateSW } from '../../ReloadPrompt.svelte';
 
 	export let context;
 	const { node } = context;
@@ -25,6 +27,15 @@
 			$goto(activePath[0], activePath[1]);
 		} else {
 			$goto(activePath);
+		}
+	};
+
+	const handleUpdate = async () => {
+		if (registeredSWR) {
+			await registeredSWR.update();
+			if (updateSW) {
+				await updateSW(true);
+			}
 		}
 	};
 </script>
@@ -68,9 +79,18 @@
 					]}
 					bind:activeComponent
 					bind:activePath
-					on:select={handleTabNav}>
+					on:select={handleTabNav}
+				>
 					<slot options={{ noScroll: true }} />
 				</Tabs>
+
+				<div class="d-flex flex-column mt-3 mb-5" style="padding-right: 25px">
+					<span class="t-6 fs90 text-muted mb-2">About Application</span>
+					<div class="d-flex flex-column ai-s gap-1">
+						<span class="fs85">Version: {version}</span>
+						<Button text="Check For Updates" className="fs80 lh-1 py-1" size="xs" kind="default" onClick={handleUpdate} />
+					</div>
+				</div>
 			</div>
 			{#if $device.desktop}
 				<div class="col-9">

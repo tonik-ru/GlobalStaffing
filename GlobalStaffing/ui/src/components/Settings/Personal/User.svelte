@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Input, Button, SvgIcon, Link, Dropdown, Phone } from '../../../services/elements';
+	import { Input, Button, SvgIcon, Link, Dropdown, Phone, ImageZoom } from '../../../services/elements';
 	import { RecurringModals } from '../../modals/recurringModals';
 	import _ from '../../../services/utilities/languages';
 	import { UserSettings, SettingsInterface } from '../services';

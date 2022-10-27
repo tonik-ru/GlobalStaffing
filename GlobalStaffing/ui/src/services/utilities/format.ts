@@ -95,8 +95,13 @@ export default class Format {
 					amount = number(ref.value);
 				}
 				if (mask) {
-					if (clear) mask.value = '';
-					if (amount) {
+					if (clear) {
+						mask.value = '';
+						ref.value = '';
+						ref.removeAttribute('value-nomask');
+					}
+
+					if (!clear && amount) {
 						mask.value = String(amount);
 					}
 				}

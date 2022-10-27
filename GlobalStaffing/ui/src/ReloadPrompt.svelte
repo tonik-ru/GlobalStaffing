@@ -1,3 +1,8 @@
+<script context="module">
+	export let registeredSWR;
+	export let updateSW;
+</script>
+
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { useRegisterSW } from 'virtual:pwa-register/svelte';
@@ -13,7 +18,6 @@
 		}
 	});
 
-	let registeredSWR;
 	const { offlineReady, needRefresh, updateServiceWorker } = useRegisterSW({
 		immediate: true,
 		onRegistered(swr) {
@@ -35,7 +39,7 @@
 			}
 		},
 	});
-
+	updateSW = updateServiceWorker;
 	const autoUpdateSW = () => {
 		console.log('auto update cache');
 		updateServiceWorker(true);

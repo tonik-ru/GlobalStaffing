@@ -1,5 +1,3 @@
-<svelte:options accessors />
-
 <!--
     BBA Input
     Developer: Nejc Fleimisch Bezlaj, Kawsar Ahmed
@@ -882,7 +880,8 @@
 				tabindex="0"
 				on:keyup={(e) => runA11yKeyup(e, actionIconFunction)}
 				on:click={actionIconFunction}
-				style="top:50%;">
+				style="top:50%;"
+			>
 				<SvgIcon data-tip={actionIconTip} icon={actionIcon} size={iconSize || undefined} />
 			</div>
 		{/if}
@@ -897,7 +896,8 @@
 				on:keyup={(e) => {
 					runA11yKeyup(e, resetToACItems);
 				}}
-				on:click|preventDefault|stopPropagation={resetToACItems}>
+				on:click|preventDefault|stopPropagation={resetToACItems}
+			>
 				<SvgIcon icon={acOpen ? 'arrow-up' : 'arrow-down'} size={16} />
 			</span>
 		{/if}
@@ -941,7 +941,8 @@
 			data-type={inputType}
 			{...$$restProps}
 			minlength={minLength}
-			maxlength={maxLength} />
+			maxlength={maxLength}
+		/>
 	</div>
 
 	{#if (isMounted && acOpen) || ($device.mobile && autoComplete.length)}
@@ -1008,10 +1009,13 @@
 		contentClass="bg-none shadow-none m0 py-3 px-3 flex-1"
 		footClass="dn-i"
 		onMountURLParameter={{ ac: 1 }}
-		onDestroyURLParameter={{ ac: 1 }}>
+		onDestroyURLParameter={{ ac: 1 }}
+	>
 		<div id="ACModW" bind:this={acModalPlaceholder} />
 	</svelte:component>
 {/if}
+
+<svelte:options accessors />
 
 <style>
 	:global(.container__footer > button.button-today) {

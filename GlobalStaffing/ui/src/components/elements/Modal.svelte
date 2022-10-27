@@ -113,6 +113,7 @@
 
 	$: if (open) {
 		closeTriggered = false;
+		handleBodyScroller();
 	}
 
 	onMount(async () => {
@@ -179,20 +180,8 @@
 
 	let hbsTmr;
 	const handleBodyScroller = async (close = false) => {
-		if (!close) {
-			// if (fullSize && bodyScroller && !body.classList.contains('noScroll')) {
-			// 	body.classList.add('noScroll');
-			// 	htmlTag.classList.add('noScroll');
-			// 	bodyScroller = false;
-			// } else if (bodyScroller && !body.classList.contains('noScroll') && modalHeight < $viewportSize.height) {
-			// 	bodyScroller = false;
-			// 	body.classList.add('noScroll');
-			// 	htmlTag.classList.add('noScroll');
-			// } else if (!bodyScroller && body.classList.contains('noScroll') && modalHeight > $viewportSize.height) {
-			// 	bodyScroller = true;
-			// 	body.classList.remove('noScroll');
-			// 	htmlTag.classList.remove('noScroll');
-			// }
+		console.log('run handlebodyscroller');
+		if (open && !close) {
 			body.classList.add('noScroll');
 			htmlTag.classList.add('noScroll');
 			bodyScroller = false;

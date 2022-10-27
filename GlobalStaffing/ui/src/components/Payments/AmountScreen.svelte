@@ -36,8 +36,9 @@
 			nativeAutocomplete={false}
 			bind:valueUnmasked={$PaymentsInterface.transactionInput.amount}
 			format={$PaymentsInterface.ui.amountFormat}
-			onInput={() => payments.clearPrefill()} />
-
+			onInput={() => payments.clearPrefill()}
+		/>
+		{$PaymentsInterface.transactionInput.amount}
 		{#if $PaymentsInterface.objects.availableAssets.length > 1}
 			<Dropdown
 				coins
@@ -50,7 +51,8 @@
 				on:select={() => {
 					payments.changeCoinCurrency();
 					document.getElementById('wiz_amount').focus();
-				}} />
+				}}
+			/>
 		{/if}
 	</div>
 </div>
@@ -72,7 +74,8 @@
 				<ToggleSwitch
 					label="Guarantee Rate"
 					bind:checked={$PaymentsInterface.transactionInput.gurantee}
-					tip="System will guarantee conversion rate during fund exchange regardless of market conditions." />
+					tip="System will guarantee conversion rate during fund exchange regardless of market conditions."
+				/>
 			</div>
 		{/if}
 		{#if $PaymentsInterface.ui.wizardType == 1 || !$PaymentsInterface.objects.transactionSettings.fromAccount.isBB || !$PaymentsInterface.objects.transactionSettings.toAccount.isBB}
@@ -82,7 +85,8 @@
 					on:check={() => ($PaymentsInterface.transactionInput.speed = 10)}
 					on:uncheck={() => ($PaymentsInterface.transactionInput.speed = 3)}
 					checked={$PaymentsInterface.transactionInput.speed == 10}
-					tip="Immediate as fast as possible (under 2 min). Please note that a faster transaction will require a higher fee." />
+					tip="Immediate as fast as possible (under 2 min). Please note that a faster transaction will require a higher fee."
+				/>
 			</div>
 		{/if}
 	</div>
