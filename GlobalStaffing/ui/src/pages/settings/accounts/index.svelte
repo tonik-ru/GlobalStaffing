@@ -1,39 +1,23 @@
 <script lang="ts">
 	import _ from '../../../services/utilities/languages';
-	import { Button, Tabs, Modal, ToggleButton, Dropdown, Input, SectionReveal, SvgIcon } from '../../../services/elements';
-	import PageTitle from '../../../components/PageTitle.svelte';
-	import { AccountsInterface, Accounts } from '../../../components/Accounts/services';
-	import { accountInformation, publicTokens } from '../../../services/utilities/stores';
+	import { Button } from '../../../services/elements';
+	import { Accounts } from '../../../components/Accounts/services';
 	import { device } from '../../../services/utilities/general';
-	import { url, goto, isActive, meta, activeRoute } from '@roxi/routify';
-	import { onMount, onDestroy } from 'svelte';
-	import Wizard from '../../../components/Accounts/Wizard.svelte';
-
+	import { activeRoute } from '@roxi/routify';
+	import { onMount } from 'svelte';
 	import ManageAccounts from '../../../components/Accounts/ManageAccounts.svelte';
 
 	export let context;
-	const { node } = context;
+	const { node } = context,
+		core = new Accounts();
 
-	let pageTitle = '';
-	let activePath;
-	let showWizard = false;
-	// let openWizard = false;
-	let startingType = 1;
+	let activePath,
+		isMounted = false;
 
-	const handleTabNav = () => {
-		$goto(activePath);
-	};
-
-	let isMounted = false;
 	onMount(async () => {
 		activePath = $activeRoute.leaf.node.name;
 		isMounted = true;
 	});
-
-	let title = 'Manage Wallets';
-	let revealAdvancedApps = false;
-
-	const core = new Accounts();
 
 	// const handleStartWizard = (type) => {
 	// 	startingType = type;
@@ -56,7 +40,8 @@
 						icon="add-plus"
 						onClick={() => {
 							core.showWizard();
-						}} />
+						}}
+					/>
 				</div>
 			</div>
 		</div>

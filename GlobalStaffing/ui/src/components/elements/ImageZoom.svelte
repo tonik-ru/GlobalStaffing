@@ -151,7 +151,8 @@
 		style="{maxWidth ? `width:${maxWidth};max-width:${maxWidth};` : ''}{maxHeight ? `height:${maxHeight};max-height:${maxHeight};` : ''}"
 		use:hover
 		on:in={() => toggleHover('in')}
-		on:out={() => toggleHover('out')}>
+		on:out={() => toggleHover('out')}
+	>
 		{#if loadFailed}
 			<div class="d-flex w-100 jc-c align-self-center p-a">
 				<SvgIcon icon="warning-black" size={18} />

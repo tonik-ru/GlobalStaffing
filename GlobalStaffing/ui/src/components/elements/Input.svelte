@@ -9,7 +9,7 @@
 
 -->
 <script lang="ts">
-	import { device, hoverClass } from '../../services/utilities/general';
+	import { device, hoverClass, runA11yKeyup } from '../../services/utilities/general';
 	import _ from '../../services/utilities/languages';
 	import { afterUpdate, beforeUpdate, onDestroy, onMount, createEventDispatcher, tick } from 'svelte';
 	import { Regex } from '../../services/utilities/regex';
@@ -876,13 +876,28 @@
 			</div>
 		{/if}
 		{#if actionIcon && actionIconFunction}
-			<div class="bbInput_iconAction d-flex p-a {actionIconClass} transform-y--50" on:click={actionIconFunction} style="top:50%;">
+			<div
+				class="bbInput_iconAction d-flex p-a {actionIconClass} transform-y--50"
+				role="button"
+				tabindex="0"
+				on:keyup={(e) => runA11yKeyup(e, actionIconFunction)}
+				on:click={actionIconFunction}
+				style="top:50%;">
 				<SvgIcon data-tip={actionIconTip} icon={actionIcon} size={iconSize || undefined} />
 			</div>
 		{/if}
 
 		{#if autoComplete.length}
-			<span class:disabled class="bbInput_ac_reset d-flex ai-c jc-c h100-b p-a c-p h-default b-r" style="right:1px; top:1px; width:60px" on:click|preventDefault|stopPropagation={resetToACItems}>
+			<span
+				class:disabled
+				class="bbInput_ac_reset d-flex ai-c jc-c h100-b p-a c-p h-default b-r"
+				style="right:1px; top:1px; width:60px"
+				role="button"
+				tabindex="0"
+				on:keyup={(e) => {
+					runA11yKeyup(e, resetToACItems);
+				}}
+				on:click|preventDefault|stopPropagation={resetToACItems}>
 				<SvgIcon icon={acOpen ? 'arrow-up' : 'arrow-down'} size={16} />
 			</span>
 		{/if}
