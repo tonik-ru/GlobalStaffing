@@ -3,7 +3,7 @@
 	// import Input from './elements/Input.svelte';
 	// import Dropdown from '../components/elements/Dropdown.svelte';
 	// import Button from '../components/elements/Button.svelte';
-	import { Input, Dropdown, Button } from '../services/elements';
+	import { Input, Dropdown, Button, SvgIcon } from '../services/elements';
 	import jsonViewer from '../services/utilities/jsonViewer';
 
 	let APIType = 'POSTJSON';
@@ -52,12 +52,29 @@
 
 	let pastAPIURL;
 	let pastAPIPar;
+	let instructions = '';
+	let copied = false;
 	$: if (pastAPIURL) {
 		APIUrl = pastAPIURL;
 	}
 	$: if (pastAPIPar) {
 		APIParameters = pastAPIPar;
 	}
+
+	const handleClipboard = () => {
+		let code = '';
+		code += 'Type: ' + APIType + '\n';
+		code += 'API Name: ' + APIUrl + '\n';
+		code += 'Payload: ' + APIParameters;
+		if (instructions) {
+			code += '\n' + 'Instructions: ' + instructions;
+		}
+		navigator.clipboard.writeText(code);
+		copied = true;
+		setTimeout(() => {
+			copied = false;
+		}, 2500);
+	};
 </script>
 
 <div class="APITester">
@@ -66,7 +83,7 @@
 	{#if sAPIURL.length > 0}
 		<div class="row g-2 mb-3 bb-1 pb-2">
 			<div class="col-2 ai-cp pt-2 text-muted">API History:</div>
-			<div class="col-4">
+			<div class="col-3">
 				<select id="pastAPIURL" class="form-select mb-1 md" bind:value={pastAPIURL}>
 					{#each sAPIURL as item}
 						<option value={item['name']}>{item['name'].substring(0, 80)}</option>
@@ -80,10 +97,21 @@
 					{/each}
 				</select>
 			</div>
-			<div class="col-2" />
+			<div class="col-3" />
 		</div>
 	{/if}
-	<h6 class="mt-4 dt mb-3">Test New API</h6>
+
+	<div class="d-flex flex-row ai-c mb-2 mt-2 ">
+		<h6 class="mt-4 dt mb-3">Test New API</h6>
+		<div class="ms-auto d-flex gap-2 p-2 bg-white ss p-r">
+			<input placeholder="Instructions / description" class="form-control sm" bind:value={instructions} style="min-width:250px" />
+			<Button kind="default" text="Clipboard" size="sm" className="btn-w1" onClick={handleClipboard} />
+			{#if copied}
+				<SvgIcon icon="check" className="text-success" size={18} wrapperClass="p-a" text="Copied" wrapperStyle="top:-15px; right:0" />
+			{/if}
+		</div>
+	</div>
+
 	<div class="row g-2">
 		<div class="col-2">
 			<Dropdown
@@ -97,16 +125,16 @@
 				]}
 			/>
 		</div>
-		<div class="col-4">
-			<Input placeholder="API URL..." bind:value={APIUrl} selectAll />
+		<div class="col-3">
+			<Input placeholder="API name" bind:value={APIUrl} selectAll />
 		</div>
 		<div class="col-4">
-			<Input placeholder="API Parameters..." bind:value={APIParameters} selectAll />
+			<Input placeholder="API payload" bind:value={APIParameters} selectAll />
 			<small>Example: {String('{ "InvoiceId": 163083769 }')}</small>
 		</div>
-		<div class="col-2">
-			<Button className="Test" text="{APIType} API" kind="primary" style="min-width:120px" onClick={() => APIPost()} />
-			<Button kind="default" text="Clear" className="ml-2" onClick={() => (APIres = Promise.resolve(null))} />
+		<div class="col-3 text-end d-flex">
+			<Button className="Test flex-1" text="{APIType} API" kind="primary" onClick={() => APIPost()} />
+			<Button kind="default" text="Clear" className="flex-1" onClick={() => (APIres = Promise.resolve(null))} />
 		</div>
 	</div>
 

@@ -11,6 +11,8 @@
 		sizeH: any = undefined,
 		iconAlign: string = '', // for parent component of SvgIcon, like Button
 		className = '',
+		wrapperStyle = '',
+		wrapperClass = '',
 		coinCode: string = '', // if coinCode exists icon will be replaced with crypto coin logo
 		coinAmount = undefined, // if coinCode exists icon will be replaced with crypto coin logo
 		showCoinCode = coinCode != '' ? true : false, // will show coin code text next to icon
@@ -44,7 +46,7 @@
 
 {#if (icon || coinCode) && (!fiatHide || (fiatHide && !isFiat))}
 	{#if showCoinCode || text != '' || coinAmount != undefined}
-		<span class="d-flex ai-c nowrap">
+		<span class="d-flex ai-c nowrap {wrapperClass}" style={wrapperStyle || undefined}>
 			{#key icon}
 				{#if !icon.includes('nopack')}
 					<svg
@@ -54,7 +56,8 @@
 						fill={fill ? fill : 'currentColor'}
 						class="flex-shrink-0 {iconAlign} {typeof size == 'string' ? size : ''} {className}"
 						style={typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined}
-						{...$$restProps}>
+						{...$$restProps}
+					>
 						<use href={`#${icon}`} />
 					</svg>
 				{:else}
@@ -66,7 +69,8 @@
 						fill={fill ? fill : 'currentColor'}
 						class="flex-shrink-0 {iconAlign} {typeof size == 'string' ? size : ''} {className}"
 						style={typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined}
-						{...$$restProps} />
+						{...$$restProps}
+					/>
 				{/if}
 			{/key}
 			<span class="ms-1 nowrap lh-1 fs90 mfs80">{coinAmount != undefined ? coinAmount + ' ' : ''}{showCoinCode ? coinCode.toUpperCase() : ''}{text}</span>
@@ -81,7 +85,8 @@
 					fill={fill ? fill : 'currentColor'}
 					class="flex-shrink-0 {iconAlign} {typeof size == 'string' ? size : ''} {className}"
 					style={typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined}
-					{...$$restProps}>
+					{...$$restProps}
+				>
 					<use href={`#${icon}`} />
 				</svg>
 			{:else}
@@ -93,7 +98,8 @@
 					fill={fill ? fill : 'currentColor'}
 					class="flex-shrink-0 {iconAlign} {typeof size == 'string' ? size : ''} {className}"
 					style={typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined}
-					{...$$restProps} />
+					{...$$restProps}
+				/>
 			{/if}
 		{/key}
 	{/if}
