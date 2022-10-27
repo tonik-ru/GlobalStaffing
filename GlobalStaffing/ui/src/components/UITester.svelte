@@ -63,12 +63,12 @@
 
 	const handleClipboard = () => {
 		let code = '';
+		if (instructions) {
+			code += 'Instructions: ' + instructions + '\n';
+		}
 		code += 'Type: ' + APIType + '\n';
 		code += 'API Name: ' + APIUrl + '\n';
 		code += 'Payload: ' + APIParameters;
-		if (instructions) {
-			code += '\n' + 'Instructions: ' + instructions;
-		}
 		navigator.clipboard.writeText(code);
 		copied = true;
 		setTimeout(() => {
