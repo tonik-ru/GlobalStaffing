@@ -468,7 +468,7 @@
 			<div
 				in:animate
 				bind:this={refBox}
-				class="OBox d-flex {$device.desktop ? 'flex-row flex-wrap flex-dc' : 'flex-column'} {!fullSize ? 'b-r shadow_l' : ''} msn {look == 'crystal' && $device.desktop
+				class="OBox d-flex {$device.desktop ? 'flex-row flex-wrap flex-dc' : 'flex-column'} {!fullSize ? 'b-r shadow_l' : ''} {look == 'crystal' && $device.desktop
 					? 'bg-transparent'
 					: ''} w100 {componentClass}"
 				class:ai-c={$device.desktop && fullSize && centerAlign}

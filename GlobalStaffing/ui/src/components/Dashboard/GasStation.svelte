@@ -61,17 +61,19 @@
 </script>
 
 <div class="d-flex flex-column mt-4 gap-2 mb-4">
-	<span class="flex-break t-6 mb-1 dt w100"
-		>Gas Station
+	<span class="flex-break t-6 mb-1 dt w100">
+		Gas Station
 		<Tip title="Gas Station" text="Gas Station provides information about blockchains current conditions and transaction fees.">
 			<span class="h6 mb-2 db">Blockchain Gas Prices</span>
 			<p>"Gas" is a cost to initiate a transaction of coins between two wallet addresses.</p>
 			<p>
-				<b>ERC20</b> - Ethereum blockchain processes all stablecoins. Gas is measured in ETH units - GWEIs. Amount of GWEIs needed to make a transaction depends on current load of Ethereum network.
+				<b>ERC20</b>
+				- Ethereum blockchain processes all stablecoins. Gas is measured in ETH units - GWEIs. Amount of GWEIs needed to make a transaction depends on current load of Ethereum network.
 			</p>
 			<p>
-				<b>Bitcoin</b> - Bitcoin blockchain process only Bitcoins and its gas is measured in Satoshis. Amount of Satoshis needed to make a transaction depends on current load of Bitcoin network
-				and size of transaction measured in bytes.
+				<b>Bitcoin</b>
+				- Bitcoin blockchain process only Bitcoins and its gas is measured in Satoshis. Amount of Satoshis needed to make a transaction depends on current load of Bitcoin network and size of transaction
+				measured in bytes.
 			</p>
 			<p>Our gas price analytic will show you current and daily average gas prices.</p>
 			<br />
@@ -83,7 +85,7 @@
 
 	{#if isMounted}
 		<div class="d-flex flex-row mp0 mb-3">
-			<div class="col shadow-ticket msn br-100 d-flex jc-s ai-c bg-white p-1 gap-2 c-p" role="button" tabindex="0" on:click={() => gotoBilling()} on:keyup={(e) => runA11yKeyup(e, gotoBilling)}>
+			<div class="col shadow-ticket br-100 d-flex jc-s ai-c bg-white p-1 gap-2 c-p" role="button" tabindex="0" on:click={() => gotoBilling()} on:keyup={(e) => runA11yKeyup(e, gotoBilling)}>
 				<span class="bg-default br-100 d-flex ai-c jc-c ms-1" style="width:26px; height:26px">
 					<SvgIcon icon="gas" size={14} className="bba-primary" />
 				</span>
@@ -105,26 +107,32 @@
 	{#if hasGasPrices && ERC20usdc && BTCusdc}
 		<div class="d-flex flex-row mp0 mb-3">
 			<div
-				class="d-flex flex-fill shadow-ticket msn b-r d-flex flex-column bg-white p-4 me-2 cursor-p h-primary"
+				class="d-flex flex-fill shadow-ticket b-r d-flex flex-column bg-white p-4 me-2 cursor-p h-primary"
 				role="button"
 				tabindex="0"
 				on:click={() => getGas('ETH')}
-				on:keyup={(e) => runA11yKeyup(e, getGas, 'ETH')}>
+				on:keyup={(e) => runA11yKeyup(e, getGas, 'ETH')}
+			>
 				<span class="text-center mfs110 fs100">
-					<span class="t-6">{ERC20usdc}</span>&nbsp; <span class="muted t-4">{ERC20unit}</span>
+					<span class="t-6">{ERC20usdc}</span>
+					&nbsp;
+					<span class="muted t-4">{ERC20unit}</span>
 				</span>
-				<span class="text-center muted fs80"> ERC20 Blockchain </span>
+				<span class="text-center muted fs80">ERC20 Blockchain</span>
 			</div>
 			<div
-				class="d-flex flex-fill shadow-ticket msn b-r d-flex flex-column bg-white p-4 ms-2 cursor-p h-primary"
+				class="d-flex flex-fill shadow-ticket b-r d-flex flex-column bg-white p-4 ms-2 cursor-p h-primary"
 				role="button"
 				tabindex="0"
 				on:click={() => getGas('BTC')}
-				on:keyup={(e) => runA11yKeyup(e, getGas, 'BTC')}>
+				on:keyup={(e) => runA11yKeyup(e, getGas, 'BTC')}
+			>
 				<span class="text-center mfs110 fs100">
-					<span class="t-6">{BTCusdc}</span>&nbsp; <span class="muted t-4">{BTCunit}</span>
+					<span class="t-6">{BTCusdc}</span>
+					&nbsp;
+					<span class="muted t-4">{BTCunit}</span>
 				</span>
-				<span class="text-center muted fs80"> Bitcoin Blockchain </span>
+				<span class="text-center muted fs80">Bitcoin Blockchain</span>
 			</div>
 		</div>
 	{:else}

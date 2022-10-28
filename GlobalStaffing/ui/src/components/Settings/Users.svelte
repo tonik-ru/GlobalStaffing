@@ -26,7 +26,7 @@
 	};
 </script>
 
-<div class="bg-white pb20 shadow-ticket msn">
+<div class="bg-white pb20 shadow-ticket">
 	<div class="row p-4">
 		<div class="d-flex jc-between">
 			{#if $device.desktop}
@@ -57,7 +57,8 @@
 			{ text: 'Users', class: 'fs80 p0 text-center' },
 			{ text: 'Deposits', class: 'fs80 p0 text-center' },
 			{ text: '', class: 'action' },
-		]}>
+		]}
+	>
 		{#if $SettingsInterface && $SettingsInterface.data.users}
 			{#each $SettingsInterface.data.users.users as user}
 				<div class="g-r">
@@ -107,7 +108,8 @@
 										class: 'text-danger',
 										onClick: () => userSettings.removeUser(user, true, true),
 									},
-								]} />
+								]}
+							/>
 						{/if}
 					</div>
 				</div>
@@ -126,7 +128,8 @@
 						placeholder="Select Master User"
 						items={usersWithoutLogged || []}
 						required="silent"
-						itemsConstructor="text:username,value:id" />
+						itemsConstructor="text:username,value:id"
+					/>
 					<Button text="Change" validate="set_u_mstr" size="lg" onClick={() => userSettings.changeMasterUser(true)} />
 				</div>
 			</div>
@@ -139,7 +142,8 @@
 		<DataGrid
 			mobileFlex={false}
 			mobileColumnsIndex="0,1"
-			dynamicHeaders={[{ text: 'First Name', class: 'pl25' }, { text: 'Last Name' }, { text: 'Invited' }, { text: 'Invite Link' }, { text: '', class: 'action' }]}>
+			dynamicHeaders={[{ text: 'First Name', class: 'pl25' }, { text: 'Last Name' }, { text: 'Invited' }, { text: 'Invite Link' }, { text: '', class: 'action' }]}
+		>
 			{#if $SettingsInterface && $SettingsInterface.data.users}
 				{#each $SettingsInterface.data.users.invites as user}
 					<div class="g-r">
@@ -165,7 +169,8 @@
 										text: 'Remove',
 										onClick: () => userSettings.removeInvite(user, true),
 									},
-								]} />
+								]}
+							/>
 						</div>
 					</div>
 				{/each}
@@ -183,7 +188,8 @@
 			on:close={() => userSettings.modalClose(false)}
 			open={true}
 			keepOpen
-			on:submit={() => userSettings.saveUser($SettingsInterface.modal.name)}>
+			on:submit={() => userSettings.saveUser($SettingsInterface.modal.name)}
+		>
 			{#if ['EditUserModal', 'inviteUserModal'].includes($SettingsInterface.modal.name)}
 				<EditUserModal />
 			{/if}
@@ -202,7 +208,8 @@
 			on:close={() => userSettings.modalClose(true)}
 			bind:open={$SettingsInterface.states.authenticate}
 			bind:data={$SettingsInterface.data.authentication}
-			on:submit={() => userSettings.saveUser($SettingsInterface.modal.name)} />
+			on:submit={() => userSettings.saveUser($SettingsInterface.modal.name)}
+		/>
 	{/if}
 
 	<!-- this modal only for showing success message -->
@@ -225,7 +232,8 @@
 			kind=""
 			actionKind="danger"
 			actionText="Remove"
-			componentClass="text-center" />
+			componentClass="text-center"
+		/>
 	{/if}
 
 	{#if $SettingsInterface.modal.changeMaster}
@@ -239,7 +247,8 @@
 			kind=""
 			actionKind="success"
 			actionText="Confirm"
-			componentClass="text-center" />
+			componentClass="text-center"
+		/>
 	{/if}
 </div>
 

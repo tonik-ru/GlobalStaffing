@@ -1,3 +1,9 @@
+export const themeIDByDomain = {
+	'portal.globalstaffing.io': 2,
+	'account.chimpion.io': 1,
+	'admin.wattumone.com': 5,
+};
+
 export default class Theme {
 	themeID;
 	themeName;
@@ -21,7 +27,7 @@ export default class Theme {
 				this.themeSettings.tileColor = '#2d89ef';
 				this.themeSettings.themeColor = '#FFFFFF';
 				this.themeSettings.statusBarColor = '#FFFFFF';
-				this.themeSettings.statusBarColor_dark = '#FFFFFF';
+				this.themeSettings.statusBarColor_dark = '#272633';
 				this.themeSettings.bgPanelsColor = '#1c60d6';
 				this.themeSettings.bgPanelsColor_dark = '#060d1a';
 				break;
@@ -31,7 +37,7 @@ export default class Theme {
 				this.themeSettings.tileColor = '#2b5797';
 				this.themeSettings.themeColor = '#FFFFFF';
 				this.themeSettings.statusBarColor = '#FFFFFF';
-				this.themeSettings.statusBarColor_dark = '#FFFFFF';
+				this.themeSettings.statusBarColor_dark = '#272633';
 				this.themeSettings.bgPanelsColor = '#1c60d6';
 				this.themeSettings.bgPanelsColor_dark = '#060d1a';
 				break;
@@ -41,7 +47,7 @@ export default class Theme {
 				this.themeSettings.tileColor = '#ffc40d';
 				this.themeSettings.themeColor = '#FFFFFF';
 				this.themeSettings.statusBarColor = '#FFFFFF';
-				this.themeSettings.statusBarColor_dark = '#FFFFFF';
+				this.themeSettings.statusBarColor_dark = '#272633';
 				this.themeSettings.bgPanelsColor = '#FFD527';
 				this.themeSettings.bgPanelsColor_dark = '#060d1a';
 				break;

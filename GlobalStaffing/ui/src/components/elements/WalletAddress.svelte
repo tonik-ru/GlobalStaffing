@@ -53,8 +53,9 @@
 		class="bbWA c-p {className}"
 		class:active={copied}
 		on:click|preventDefault|stopPropagation={handleCopy}
-		style="{minW ? `min-width:${minW}px;` : ''} {minH ? `min-height:${minH}px; max-height:${minH}px;` : ''}">
-		<div class="d-flex flex-row jc-c ai-c msn">
+		style="{minW ? `min-width:${minW}px;` : ''} {minH ? `min-height:${minH}px; max-height:${minH}px;` : ''}"
+	>
+		<div class="d-flex flex-row jc-c ai-c">
 			<div class="fs90 d-flex flex-row ai-c gap-2">
 				{walletAddress}
 				<SvgIcon icon={!copied ? 'clipboard' : 'check-black'} size={14} />

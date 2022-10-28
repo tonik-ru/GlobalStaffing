@@ -62,7 +62,7 @@
 	</span>
 
 	{#if showMenu}
-		<div class="bbAnn_w b-r bg-white shadow-menu msn p0 p-a z5 align-self-start d-flex flex-column" in:fly={{ y: 25, duration: 200, easing: quadIn }}>
+		<div class="bbAnn_w b-r bg-white shadow-menu p0 p-a z5 align-self-start d-flex flex-column" in:fly={{ y: 25, duration: 200, easing: quadIn }}>
 			<div class="d-flex flex-row ai-c jc-between">
 				<h6 class="p-3 m-0">Notifications</h6>
 				{#if list && list.length}

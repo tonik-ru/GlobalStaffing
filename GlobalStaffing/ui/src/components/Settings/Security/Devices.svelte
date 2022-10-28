@@ -54,7 +54,8 @@
 							items={[
 								{ text: 'Rename', onClick: () => handleRename(deviceInfo) },
 								{ text: 'Invalidate', onClick: () => coerSettings.invalidateDevice(deviceInfo) },
-							]} />
+							]}
+						/>
 					</div>
 					<div class="row px-4">
 						<div class="col-6 ">

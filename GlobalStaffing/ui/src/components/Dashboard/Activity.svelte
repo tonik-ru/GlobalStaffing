@@ -88,7 +88,8 @@
 				allowHelp={false}
 				on:retry={async () => {
 					await core.dashboardRecentTransactions();
-				}}>
+				}}
+			>
 				{#if $AccountsInterface.objects.transactions.processed}
 					{#if $AccountsInterface.objects.transactions.transactionsExist}
 						<!-- PENDING TRANSACTIONS -->
@@ -122,7 +123,7 @@
 						{/if}
 					{:else}
 						<span class="t-6 mb-2 dt w100">Recent Transactions</span>
-						<span class="bg-white shadow_s msn br-100 db w100 p5 text-center fs-90 my-2">No Recent Transactions</span>
+						<span class="bg-white shadow_s br-100 db w100 p5 text-center fs-90 my-2">No Recent Transactions</span>
 						<Button text="See All Transactions" size="md" kind="default round" className="w100" onClick={openTransactions} />
 					{/if}
 				{:else}

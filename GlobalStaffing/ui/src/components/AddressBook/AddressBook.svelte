@@ -48,8 +48,8 @@
 		isClone = false;
 	};
 </script>
-<div class="bg-white shadow-ticket msn">
 
+<div class="bg-white shadow-ticket msn">
 	<PageTitle type={'all'} title={activeComponent}>
 		<svelte:fragment slot="button">
 			{#if activeComponent == 'Recipients'}
@@ -65,7 +65,8 @@
 					{ title: 'Recipients', name: 'Recipients' },
 					{ title: 'Customers', name: 'Customers' },
 				]}
-				bind:activeComponent />
+				bind:activeComponent
+			/>
 		</svelte:fragment>
 	</PageTitle>
 
@@ -82,5 +83,4 @@
 			{/if}
 		{/if}
 	</div>
-
 </div>

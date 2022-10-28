@@ -98,7 +98,8 @@
 		onMountURLParameter={{ aid: data.id }}
 		onDestroyURLParameter={{ aid: data.id }}
 		{...$$restProps}
-		on:close={() => dispatch('close')}>
+		on:close={() => dispatch('close')}
+	>
 		<div slot="subtitle" class="">
 			<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
 				<div class="d-flex ai-c jc-between gap-1 w100">
@@ -107,10 +108,12 @@
 							{#if data.isDepositAllowed}
 								<div class="d-flex flex-column ai-c {$device.desktop ? 'bg-white p-3 b-r ss maxW_2' : 'mz8'}">
 									<QR value={data.address} size={$device.mobile ? '80' : '150'} title={data.name} text="Deposit {coins.join(', ')} only!" />
-									<span class="fs80 text-center w90 nowrap"
-										>Deposit <span class="t-6">
+									<span class="fs80 text-center w90 nowrap">
+										Deposit <span class="t-6">
 											{coins.join(', ')}
-										</span> only!</span>
+										</span>
+										only!
+									</span>
 								</div>
 							{/if}
 						{/if}
@@ -125,15 +128,25 @@
 									{#if data.typeAccount == 'apiconnector'}
 										<span class="fs90 text-muted">{coins.join(', ')}</span>
 									{:else if data.coins.length > 1}
-										<span class="d-flex gap-2 ai-c"><span class="fs90 text-muted">Asset: </span>{coins.join(', ')}</span>
+										<span class="d-flex gap-2 ai-c">
+											<span class="fs90 text-muted">Asset:</span>
+											{coins.join(', ')}
+										</span>
 									{:else}
-										<span class="d-flex gap-2 ai-c"><span class="fs90 text-muted">Asset: </span><SvgIcon coinCode={data.coins[0].coinCodeDisplay} size={18} /></span>
+										<span class="d-flex gap-2 ai-c">
+											<span class="fs90 text-muted">Asset:</span>
+											<SvgIcon coinCode={data.coins[0].coinCodeDisplay} size={18} />
+										</span>
 									{/if}
 								</span>
-								<span class="d-flex gap-2 ai-c"><span class="fs90 text-muted jc-c">Network:</span> {networks.join(', ')}</span>
-								<span class="d-flex gap-2 ai-c"
-									><span class="fs90 text-muted jc-c">Fiat Balance:</span>
-									<span class="t-6">{FormatString.Currency(data.balanceFiat)}</span></span>
+								<span class="d-flex gap-2 ai-c">
+									<span class="fs90 text-muted jc-c">Network:</span>
+									{networks.join(', ')}
+								</span>
+								<span class="d-flex gap-2 ai-c">
+									<span class="fs90 text-muted jc-c">Fiat Balance:</span>
+									<span class="t-6">{FormatString.Currency(data.balanceFiat)}</span>
+								</span>
 								{#if data.coins.length > 1}
 									<!-- <span class="d-flex gap-2 ai-c"><span class="fs90 text-muted jc-c">Coin Balance:</span>  <span class="t-6">{data.coins[0].balanceCoin} {data.coins[0].coinCode}</span></span> -->
 								{:else}
@@ -169,7 +182,8 @@
 									className="btn-md-sm"
 									icon="cube"
 									kind="default round btn-w1"
-									onClick={() => window.open(data.blockchainInternalURL, '_blank')} />
+									onClick={() => window.open(data.blockchainInternalURL, '_blank')}
+								/>
 							{/if}
 							{#if data.blockchainExternalURL}
 								<Button
@@ -178,7 +192,8 @@
 									className="btn-md-sm"
 									kind="default round btn-w1"
 									icon="cube"
-									onClick={() => window.open(data.blockchainExternalURL, '_blank')} />
+									onClick={() => window.open(data.blockchainExternalURL, '_blank')}
+								/>
 							{/if}
 						{/if}
 						{#if data.typeAccount == 'debitcard'}
@@ -189,7 +204,7 @@
 			</div>
 
 			{#if data.balanceLastError}
-				<div class="m_balanceError bg-white p-3 shadow-ticket msn b-r mt-3">
+				<div class="m_balanceError bg-white p-3 shadow-ticket b-r mt-3">
 					<div class="d-flex flex-row jc-between ai-c mb-3">
 						<h6 class="m0 p0"><SvgIcon icon="warning-red" size={14} /> Balance Error</h6>
 						<Button kind="danger round" size="xs" text="Help" icon="helpdesk" onClick={() => (modalOpen = true)} />
@@ -229,19 +244,19 @@
 								{/if}
 								<div class="g-c ai-c jc-c mps-3 mfs80 mpe-1">
 									{#if $device.mobile}
-										<span class="text-muted">Ownership: </span>
+										<span class="text-muted">Ownership:</span>
 									{/if}
 									{nft.owners[0].ownershipPercent}%
 								</div>
 								<div class="g-c ai-c jc-c mfs80 mpe-1">
 									{#if $device.mobile}
-										<span class="text-muted">QTY: </span>
+										<span class="text-muted">QTY:</span>
 									{/if}
 									{nft.assets.length}
 								</div>
 								<div class="g-c ai-c jc-c mfs80">
 									{#if $device.mobile}
-										<span class="text-muted">Active Miners: </span>
+										<span class="text-muted">Active Miners:</span>
 									{/if}
 									{$MachinesData.length > 0 ? $MachinesData[i].LatestActiveMiners : '--'}
 								</div>
@@ -271,7 +286,8 @@
 										items={$NFTContracts[nft.id] || []}
 										itemsConstructor="text:name,value:id"
 										on:select={(e) => coreAccounts.getNFTContract(nft, e.detail.selectedValue)}
-										title="Contracts">
+										title="Contracts"
+									>
 										<svelte:fragment slot="trigger">
 											<Button icon="pdf" iconSize={20} size="xs" kind="default" className="round nft_c_btn" text="Contracts" />
 										</svelte:fragment>
@@ -317,14 +333,16 @@
 														{ text: 'Daily', value: 2, icon: 'graph' },
 													]}
 													bind:selectedValue={$MachinesData[i].type}
-													on:select={() => coreAccounts.machineResolution(nft.id, $MachinesData[i].type, i)} />
+													on:select={() => coreAccounts.machineResolution(nft.id, $MachinesData[i].type, i)}
+												/>
 
 												{#if $MachinesData[i].poolURL}
 													<Button
 														text="Pool"
 														kind="default round {$device.mobile ? 'btn-w1' : ''}"
 														size="sm"
-														onClick={() => window.open($MachinesData[i].poolURL, '_blank')} />
+														onClick={() => window.open($MachinesData[i].poolURL, '_blank')}
+													/>
 												{/if}
 											</div>
 
@@ -361,7 +379,8 @@
 																			buttonText=""
 																			buttonIcon="image-full"
 																			buttonIconSize={24}
-																			buttonClass="btn-circle" />
+																			buttonClass="btn-circle"
+																		/>
 																	{:else}
 																		<Image src="{src}/assets/content/icons/app/miner.png" />
 																	{/if}
@@ -369,7 +388,8 @@
 																<div class="d-flex flex-column gap-1">
 																	<span class="t-6 fs100 lh-1">{asset.name}</span>
 																	<span class="fs90 lh-1 db w100 nowrap">
-																		<span class="text-muted-light ns t-6">S/N: </span>{asset.serialNumber}
+																		<span class="text-muted-light ns t-6">S/N:</span>
+																		{asset.serialNumber}
 																	</span>
 																</div>
 															</div>
@@ -381,8 +401,10 @@
 																	<div class="d-flex flex-row gap-4">
 																		<div class="d-flex flex-column">
 																			<Label text="Current Hash Rate" className="mb-0 nowrap" />
-																			<span class="fs90 lh-1 nowrap"
-																				><span class="fs120 lh-1">~</span>{round($MachinesData[i].workers[assetIndex].hourHashrate, 3)} TH</span>
+																			<span class="fs90 lh-1 nowrap">
+																				<span class="fs120 lh-1">~</span>
+																				{round($MachinesData[i].workers[assetIndex].hourHashrate, 3)} TH
+																			</span>
 																		</div>
 																		<div class="d-flex flex-column">
 																			<Label text="Power&nbsp;&nbsp;&nbsp;&nbsp;" className="mb-0 nowrap" />
@@ -395,7 +417,8 @@
 																				width={60}
 																				lineSmooth={0}
 																				categories={$MachinesData[i].workers[assetIndex].hashrateLabels}
-																				series={$MachinesData[i].workers[assetIndex].hashrateValues} />
+																				series={$MachinesData[i].workers[assetIndex].hashrateValues}
+																			/>
 																		</div>
 																	</div>
 
@@ -413,7 +436,8 @@
 																				<Link
 																					text="Support"
 																					className="fs70"
-																					onClick={() => core.helpClick(asset, 'Machine is running partially', 'Repairs')} />
+																					onClick={() => core.helpClick(asset, 'Machine is running partially', 'Repairs')}
+																				/>
 																			{/if}
 																		{:else if $MachinesData[i].workers[assetIndex].active == 3}
 																			{#if asset.tasksCount > 0}
@@ -424,11 +448,13 @@
 																					size={24}
 																					icon="warning-black"
 																					className="text-warning"
-																					data-tip="Machine is running - interruption detected" />
+																					data-tip="Machine is running - interruption detected"
+																				/>
 																				<Link
 																					text="Support"
 																					className="fs70"
-																					onClick={() => core.helpClick(asset, 'Machine is running - interruption detected', 'Repairs')} />
+																					onClick={() => core.helpClick(asset, 'Machine is running - interruption detected', 'Repairs')}
+																				/>
 																			{/if}
 																		{:else if asset.tasksCount > 0}
 																			<SvgIcon size={18} icon="screwdriver" className="text-warning" data-tip="Solving problem" />
@@ -460,7 +486,8 @@
 											iconAlign="right"
 											icon={$NFTs[i].expand ? 'arrow-up' : 'arrow-down'}
 											text={$NFTs[i].expand ? 'Hide Machines' : 'Show Machines'}
-											onClick={() => coreAccounts.expandMachines(i)} />
+											onClick={() => coreAccounts.expandMachines(i)}
+										/>
 									</div>
 								</div>
 							</div>
@@ -491,7 +518,8 @@
 										{ text: '60 days', value: 60 },
 									]}
 									bind:selectedValue={activityDays}
-									on:select={() => activity(walletAddress, activityDays)} />
+									on:select={() => activity(walletAddress, activityDays)}
+								/>
 							</div>
 
 							{#if activities.recent.length > 0 || activities.pending.length > 0}
@@ -520,7 +548,8 @@
 											size="md"
 											icon="graph"
 											kind="default round btn-w1 mt-2 dAlignCenter"
-											onClick={() => $goto(`/activity`, { id: data.address })} />
+											onClick={() => $goto(`/activity`, { id: data.address })}
+										/>
 									{/if}
 								</div>
 							{:else}
@@ -532,7 +561,8 @@
 										className="btn-md-sm"
 										icon="graph"
 										kind="white round btn-w1"
-										onClick={() => $goto(`/activity`, { id: data.address })} />
+										onClick={() => $goto(`/activity`, { id: data.address })}
+									/>
 								</div>
 							{/if}
 						</div>
@@ -553,7 +583,8 @@
 		kind="crystal"
 		on:close={() => core.helpClickExit()}
 		bind:open={$AccountsInterface.modals.HelpDeskModal.open}
-		addonData={{ transactionID: data.ID, lastError: data.lastError, balanceLastError: data.balanceLastError }} />
+		addonData={{ transactionID: data.ID, lastError: data.lastError, balanceLastError: data.balanceLastError }}
+	/>
 {/if}
 
 {#if $AccountsInterface.modals.NFTModal.modalOpen}
@@ -574,7 +605,8 @@
 			)}
 		on:clickclose={() => {
 			$NFTs[$AccountsInterface.modals.NFTModal.nftIndex].poolMinWithdrawAmount = coreAccounts.currentMinWithdraw;
-		}}>
+		}}
+	>
 		<div class="d-flex jc-between gap-2 mb-2">
 			<div class="text-muted text-start">Min. Payment</div>
 			<div class="t-6 text-end">0.001 BTC</div>
@@ -592,7 +624,8 @@
 				{ text: 0.01, value: 0.01 },
 				{ text: 0.1, value: 0.1 },
 				{ text: 1, value: 1 },
-			]} />
+			]}
+		/>
 	</ModalHandler>
 {/if}
 
@@ -604,7 +637,8 @@
 		singleAction={false}
 		widget
 		width={450}
-		on:submit={() => coreAccounts.saveNFTPaymentsAccount(data)}>
+		on:submit={() => coreAccounts.saveNFTPaymentsAccount(data)}
+	>
 		<div class="d-flex flex-column gap-2 flex-wrap">
 			<Dropdown
 				label="Paying Wallet"
@@ -614,7 +648,8 @@
 				placeholder="Select paying wallet"
 				items={$accountsIncludingSub.filter((a) => a.isTransferAllowed && !a.nftStore && !a.multiCoin && !a.isCreditAccount)}
 				itemsConstructor="text:displayNameShort,value:id"
-				bind:selectedValue={$AccountsInterface.modals.modifyNFTPayments.selectedID} />
+				bind:selectedValue={$AccountsInterface.modals.modifyNFTPayments.selectedID}
+			/>
 		</div>
 	</ModalHandler>
 {/if}

@@ -112,11 +112,15 @@ export default defineConfig({
 		}),
 		viteStaticCopy({
 			targets: [
-				{
-					preserveTimestamps: true,
-					src: 'assets',
-					dest: '../'
-				}
+				{preserveTimestamps: true,src: 'assets/content',dest: '../assets/'},
+				{preserveTimestamps: true,src: 'assets/css',dest: '../assets/'},
+				{preserveTimestamps: true,src: 'assets/ContentTheme',dest: '../build/'},
+				{preserveTimestamps: true,src: 'assets/ContentTheme/1/webapp-theme.css',dest: '../build/ContentTheme/1/',rename: `webapp-theme-${appVersionND}.css`},
+				{preserveTimestamps: true,src: 'assets/ContentTheme/1/webapp_low-theme.css',dest: '../build/ContentTheme/1/',rename: `webapp_low-theme-${appVersionND}.css`},
+				{preserveTimestamps: true,src: 'assets/ContentTheme/2/webapp-theme.css',dest: '../build/ContentTheme/2/',rename: `webapp-theme-${appVersionND}.css`},
+				{preserveTimestamps: true,src: 'assets/ContentTheme/2/webapp_low-theme.css',dest: '../build/ContentTheme/2/',rename: `webapp_low-theme-${appVersionND}.css`},
+				{preserveTimestamps: true,src: 'assets/ContentTheme/5/webapp-theme.css',dest: '../build/ContentTheme/5/',rename: `webapp-theme-${appVersionND}.css`},
+				{preserveTimestamps: true,src: 'assets/ContentTheme/5/webapp_low-theme.css',dest: '../build/ContentTheme/5/',rename: `webapp_low-theme-${appVersionND}.css`},
 			],
 		}),
 		VitePWA({
@@ -128,8 +132,7 @@ export default defineConfig({
 			injectManifest: false,
 			strategies: 'injectManifest',
 			devOptions: {
-				enabled: false,
-				type: production ? "classic" : "module"
+				enabled: false
 			},
 			workbox: {
 				// globPatterns: ["**/*.{js,css}"],

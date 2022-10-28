@@ -46,7 +46,8 @@
 			},
 		]}
 		on:select
-		bind:activeComponent />
+		bind:activeComponent
+	/>
 
 	<div class="px-2 px-md-4 pb-4">
 		{#if activeComponent == 'Access'}

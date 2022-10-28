@@ -65,7 +65,8 @@
 							{ text: 'Disabled' },
 							{ text: 'Accounts' },
 							{ text: '', class: 'w1' },
-						]}>
+						]}
+					>
 						{#each $UsersResult.users as user}
 							<div
 								class="g-r c-p"
@@ -74,7 +75,8 @@
 								on:click={() => {
 									selectedUser = user;
 									core.userDetails(user);
-								}}>
+								}}
+							>
 								<div class="g-c">
 									<span class="db">
 										{user['fname']}
@@ -91,14 +93,16 @@
 									<SvgIcon
 										icon={user['emailAddressVerified'] ? 'check-circle-green' : 'warning-red'}
 										size={14}
-										data-tip="Email {!user['emailAddressVerified'] ? 'not' : ''} verified" />
+										data-tip="Email {!user['emailAddressVerified'] ? 'not' : ''} verified"
+									/>
 									{user['emailAddress']}
 								</div>
 								<div class="g-c">
 									<SvgIcon
 										icon={user['kycApprove'] && !user['kycApprove'].startsWith('000') ? 'check-circle-green' : 'warning-red'}
 										size={14}
-										data-tip="KYC {!user['kycApprove'] || user['kycApprove'].startsWith('000') ? 'Not' : ''} Approved" />
+										data-tip="KYC {!user['kycApprove'] || user['kycApprove'].startsWith('000') ? 'Not' : ''} Approved"
+									/>
 									{#if user['kycApprove'] && !user['kycApprove'].startsWith('000')}
 										{FormatString.Date(user['kycApprove'])}
 									{/if}
@@ -124,7 +128,8 @@
 										onClick={() => {
 											selectedUser = user;
 											core.userDetails(user);
-										}} />
+										}}
+									/>
 									<!-- <Context
 										items={[
 											{
@@ -172,7 +177,8 @@
 				{ name: 'Accounts', title: 'Accounts', disabled: !$UserDetails.verified },
 				{ name: 'Activity', title: 'Activity Log', disabled: !$UserDetails.verified },
 			]}
-			bind:activeComponent />
+			bind:activeComponent
+		/>
 		{#if activeComponent == 'Details'}
 			<UserDetailsView bind:UserDetailsStore={$UserDetails} bind:user={selectedUser} />
 		{:else if activeComponent == 'Accounts'}
@@ -188,11 +194,13 @@
 		<div class="d-flex flex-column gap-2">
 			<label for="r1">
 				<input type="radio" id="r1" value={1} bind:group={VerifyIdentityUIMethod} />
-				Verify by email <b>{$VerifyIdentityUI.user['emailAddress']}</b>
+				Verify by email
+				<b>{$VerifyIdentityUI.user['emailAddress']}</b>
 			</label>
 			<label for="r2">
 				<input type="radio" id="r2" value={2} bind:group={VerifyIdentityUIMethod} />
-				Verify by phone <b>+{$VerifyIdentityUI.user['phoneMobileCountryCode'] + $VerifyIdentityUI.user['phoneNumber']}</b>
+				Verify by phone
+				<b>+{$VerifyIdentityUI.user['phoneMobileCountryCode'] + $VerifyIdentityUI.user['phoneNumber']}</b>
 			</label>
 		</div>
 
@@ -204,7 +212,8 @@
 			onClick={() => {
 				$VerifyIdentityUI.open = false;
 				core.userDetails($VerifyIdentityUI.user, true);
-			}} />
+			}}
+		/>
 		<br />
 		<span class="text-muted fs80">* Skipping verification will provide limited user data and actions.</span>
 	</ModalHandler>
@@ -216,7 +225,8 @@
 		actionText="Verify"
 		kind="empty"
 		on:close={() => core.VIUIReset()}
-		on:submit={() => core.verifyIdentity($VerifyIdentityUI.user, $VerifyIdentityUI.method, $VerifyIdentityUI.code)}>
+		on:submit={() => core.verifyIdentity($VerifyIdentityUI.user, $VerifyIdentityUI.method, $VerifyIdentityUI.code)}
+	>
 		<div class="d-flex flex-column gap-2">
 			<Input label="User Provided Code" placeholder="Code..." size="xxl" bind:value={$VerifyIdentityUI.code} />
 		</div>

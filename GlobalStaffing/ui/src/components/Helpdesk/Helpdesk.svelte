@@ -127,12 +127,13 @@
 											{ text: 'All Tickets', value: 1 },
 											{ text: 'Open Tickets', value: 2 },
 											{ text: 'Resolved Tickets', value: 3 },
-										]} />
+										]}
+									/>
 								</div>
 							</div>
 							{#each $HelpdeskInterface.objects.tickets as ticket, i}
 								{#if filterTickets == 1 || (filterTickets == 2 && !ticket.isClosed) || (filterTickets == 3 && ticket.isClosed)}
-									<div class="ticket d-flex bg-white b-r ss h-shadow-ticket msn p-4 flex-row ai-c c-p w100 gap-3" data-ticket={ticket.id} on:click={() => core.viewTicket(i)}>
+									<div class="ticket d-flex bg-white b-r ss h-shadow-ticket p-4 flex-row ai-c c-p w100 gap-3" data-ticket={ticket.id} on:click={() => core.viewTicket(i)}>
 										<div class="d-flex flex-column flex-1">
 											<div class="summary">
 												<span>{getSummary(ticket.summary)}</span>
@@ -152,7 +153,9 @@
 												<span class="date text-muted">Ticket Date: {FormatString.Date(ticket.createDate)}</span>
 												<span class="date text-muted">Last Updated: {FormatString.Date(ticket.lastUpdateDate)}</span>
 												<span class="id text-muted">ID: {ticket.id}</span>
-												<span class="text-muted">Status: <span class="t-6 status {ticket.isClosed ? 'resolved' : 'open'}">{ticket.isClosed ? 'Resolved' : 'Open'}</span></span>
+												<span class="text-muted">
+													Status: <span class="t-6 status {ticket.isClosed ? 'resolved' : 'open'}">{ticket.isClosed ? 'Resolved' : 'Open'}</span>
+												</span>
 											</div>
 										</div>
 										<SvgIcon icon="arrow-right" />
@@ -173,25 +176,29 @@
 							<div class="d-flex flex-column gap-1">
 								<!-- <h5 class="mb-1">Ticket ID: {viewTicket.id}</h5> -->
 								<div class="d-flex flex-row gap-2">
-									<span class="date text-muted"
-										>Ticket Date: <span class="t-6">
+									<span class="date text-muted">
+										Ticket Date: <span class="t-6">
 											{#if $HelpdeskInterface.objects.ticket.createDate !== ''}
 												{FormatString.Date($HelpdeskInterface.objects.ticket.createDate)}
 											{/if}
-										</span></span>
+										</span>
+									</span>
 									<span class="text-muted">|</span>
-									<span class="date text-muted"
-										>{$HelpdeskInterface.objects.ticket.isClosed ? 'Closed: ' : 'Last Updated: '}<span class="t-6">
+									<span class="date text-muted">
+										{$HelpdeskInterface.objects.ticket.isClosed ? 'Closed: ' : 'Last Updated: '}
+										<span class="t-6">
 											{#if $HelpdeskInterface.objects.ticket.lastUpdateDate !== ''}
 												{FormatString.Date($HelpdeskInterface.objects.ticket.lastUpdateDate)}
 											{/if}
-										</span></span>
+										</span>
+									</span>
 									{#if $HelpdeskInterface.objects.ticket.statusName !== 0}
 										<span class="text-muted">|</span>
-										<span class="text-muted"
-											>Status: <span class="status t-6 fs110 {$HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase()}">
+										<span class="text-muted">
+											Status: <span class="status t-6 fs110 {$HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase()}">
 												{$HelpdeskInterface.objects.ticket.statusName}
-											</span></span>
+											</span>
+										</span>
 									{/if}
 								</div>
 							</div>
@@ -280,12 +287,15 @@
 														multiple={false}
 														containerClasses="b-r-i bg-lightgrey c-p p-1 mb-2 w100"
 														accept={['image/png', 'image/jpeg']}
-														on:drop={(e) => core.handleFilesSelect(e)}>
+														on:drop={(e) => core.handleFilesSelect(e)}
+													>
 														<div class="p-2 d-flex gap-2 ai-c ns ni">
 															<SvgIcon icon="upload" className="text-default" size="sm" />
-															<span class="db text-start t-6 text-default"
-																>Drag & drop here or <span class="link">click</span> to upload (JPG/PNG)
-																<span class="text-muted d-block">(Max File Size {maxFileSize}MB)</span></span>
+															<span class="db text-start t-6 text-default">
+																Drag & drop here or <span class="link">click</span>
+																to upload (JPG/PNG)
+																<span class="text-muted d-block">(Max File Size {maxFileSize}MB)</span>
+															</span>
 														</div>
 													</Dropzone>
 												{/if}
@@ -318,7 +328,8 @@
 														className="btn-w2"
 														text={_.GetLabel('Send')}
 														validate="viewTicket2"
-														onClick={() => core.submitTicket($HelpdeskInterface.objects.ticket, isModal ? 'modal' : 'default')} />
+														onClick={() => core.submitTicket($HelpdeskInterface.objects.ticket, isModal ? 'modal' : 'default')}
+													/>
 												</div>
 											{/if}
 											<!-- <Button size="lg" kind="default" text={_.GetLabel('close')} onClick={handleClose} /> -->
@@ -340,7 +351,8 @@
 						title={!$HelpdeskInterface.objects.ticket.isClosed ? '' : 'Ticket ID: ' + $HelpdeskInterface.objects.ticket.id}
 						kind="crystal"
 						message={true}
-						on:close={() => handleClose('fromView')}>
+						on:close={() => handleClose('fromView')}
+					>
 						<div slot="subtitle" class="w100 mt-4">
 							{#if !$HelpdeskInterface.objects.ticket.isClosed}
 								<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
@@ -357,7 +369,8 @@
 											size="md"
 											className="btn-md-sm"
 											kind="default round btn-w1"
-											onClick={() => core.resolveTicket($HelpdeskInterface.objects.ticket, isModal ? 'modal' : 'default')} />
+											onClick={() => core.resolveTicket($HelpdeskInterface.objects.ticket, isModal ? 'modal' : 'default')}
+										/>
 									</div>
 								</div>
 							{/if}
@@ -368,25 +381,29 @@
 									<div class="d-flex flex-column gap-1">
 										<!-- <h5 class="mb-1">Ticket ID: {viewTicket.id}</h5> -->
 										<div class="d-flex flex-row gap-2">
-											<span class="date text-muted"
-												>Ticket Date: <span class="t-6">
+											<span class="date text-muted">
+												Ticket Date: <span class="t-6">
 													{#if $HelpdeskInterface.objects.ticket.createDate !== ''}
 														{FormatString.Date($HelpdeskInterface.objects.ticket.createDate)}
 													{/if}
-												</span></span>
+												</span>
+											</span>
 											<span class="text-muted">|</span>
-											<span class="date text-muted"
-												>{$HelpdeskInterface.objects.ticket.isClosed ? 'Closed: ' : 'Last Updated: '}<span class="t-6">
+											<span class="date text-muted">
+												{$HelpdeskInterface.objects.ticket.isClosed ? 'Closed: ' : 'Last Updated: '}
+												<span class="t-6">
 													{#if $HelpdeskInterface.objects.ticket.lastUpdateDate !== ''}
 														{FormatString.Date($HelpdeskInterface.objects.ticket.lastUpdateDate)}
 													{/if}
-												</span></span>
+												</span>
+											</span>
 											{#if $HelpdeskInterface.objects.ticket.statusName !== 0}
 												<span class="text-muted">|</span>
-												<span class="text-muted"
-													>Status: <span class="status t-6 fs110 {$HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase()}">
+												<span class="text-muted">
+													Status: <span class="status t-6 fs110 {$HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase()}">
 														{$HelpdeskInterface.objects.ticket.statusName}
-													</span></span>
+													</span>
+												</span>
 											{/if}
 										</div>
 									</div>
@@ -474,12 +491,15 @@
 															multiple={false}
 															containerClasses="b-r-i bg-lightgrey c-p p-1 mb-2 w100"
 															accept={['image/png', 'image/jpeg']}
-															on:drop={(e) => core.handleFilesSelect(e)}>
+															on:drop={(e) => core.handleFilesSelect(e)}
+														>
 															<div class="p-2 d-flex gap-2 ai-c ns ni">
 																<SvgIcon icon="upload" className="text-default" size="sm" />
-																<span class="db text-start t-6 text-default"
-																	>Drag & drop here or <span class="link">click</span> to upload (JPG/PNG)
-																	<span class="text-muted d-block">(Max File Size {maxFileSize}MB)</span></span>
+																<span class="db text-start t-6 text-default">
+																	Drag & drop here or <span class="link">click</span>
+																	to upload (JPG/PNG)
+																	<span class="text-muted d-block">(Max File Size {maxFileSize}MB)</span>
+																</span>
 															</div>
 														</Dropzone>
 													{/if}
@@ -512,7 +532,8 @@
 															className="btn-w2"
 															text={_.GetLabel('Send')}
 															validate="viewTicket"
-															onClick={() => core.submitTicket($HelpdeskInterface.objects.ticket, isModal ? 'modal' : 'default')} />
+															onClick={() => core.submitTicket($HelpdeskInterface.objects.ticket, isModal ? 'modal' : 'default')}
+														/>
 													</div>
 												{/if}
 												<!-- <Button size="lg" kind="default" text={_.GetLabel('close')} onClick={handleClose} /> -->
@@ -540,30 +561,35 @@
 						width={450}
 						kind="crystal"
 						on:submit={() => core.submitTicket(false, isModal ? 'modal' : 'default')}
-						on:close={() => handleClose()}>
+						on:close={() => handleClose()}
+					>
 						<Dropdown
 							bind:selectedValue={$HelpdeskInterface.ticket.taskID}
 							on:select={() => core.handleZammadFeildClick($HelpdeskInterface.ticket.taskID)}
 							label={'Issue category'}
 							items={$HelpdeskInterface.objects.boards[0].tasks}
 							itemsConstructor="text:Value,value:ID"
-							className={'mb-3'} />
+							className={'mb-3'}
+						/>
 						{#if $HelpdeskInterface.states.zammadGroup}
 							<Dropdown
 								bind:selectedValue={$HelpdeskInterface.ticket.zammadSubCategory}
 								label={'Issue type'}
 								items={$HelpdeskInterface.objects.boards[1].tasks}
 								itemsConstructor="text:Value,value:ID"
-								className={'mb-3'} />
+								className={'mb-3'}
+							/>
 						{/if}
 						<TextArea bind:value={$HelpdeskInterface.ticket.summary} label="Describe your problem in detail" required className={'mb-3'} />
 						{#if $HelpdeskInterface.objects.ticketAttachment == undefined || ($HelpdeskInterface.objects.ticketAttachment !== undefined && $HelpdeskInterface.objects.ticketAttachment.accepted.length < maxFileCount)}
 							<Dropzone multiple={false} containerClasses="b-r-i bg-lightgrey c-p p-3 mb-3" accept={['image/png', 'image/jpeg']} on:drop={(e) => core.handleFilesSelect(e)}>
 								<div class="p-2 d-flex gap-2 ai-c ns ni">
 									<SvgIcon icon="upload" className="text-default" size="sm" />
-									<span class="db text-start t-6 text-default"
-										>Drag & drop here or <span class="link">click</span> to upload (JPG/PNG)
-										<span class="text-muted d-block">(Max File Size {maxFileSize}MB)</span></span>
+									<span class="db text-start t-6 text-default">
+										Drag & drop here or <span class="link">click</span>
+										to upload (JPG/PNG)
+										<span class="text-muted d-block">(Max File Size {maxFileSize}MB)</span>
+									</span>
 								</div>
 							</Dropzone>
 						{/if}

@@ -183,7 +183,7 @@
 					duration: 150 + (index > 10 ? 400 : index * 100),
 					start: 0.95,
 				}}
-				class="appRule df flex-wrap w100 bg-white p15 b-r mt-2 shadow_m msn"
+				class="appRule df flex-wrap w100 bg-white p15 b-r mt-2 shadow_m"
 				data-id={rule['id']}
 			>
 				<div class="flex-1 w100">

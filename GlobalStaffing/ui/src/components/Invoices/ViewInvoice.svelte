@@ -78,13 +78,24 @@
 				{/if}
 			</div>
 			<div class="d-flex ai-e flex-column">
-				<span class="db fr cb wa mfs90"><span class="muted">Due Date:</span> {FormatString.Date(invoice.invoices[0].dueDate)}</span>
-				<span class="db fr cb wa mb-0 mb-lg-2 mfs90"><span class="muted">Expiration Date:</span> {FormatString.Date(invoice.invoices[0].expirationDate)}</span>
+				<span class="db fr cb wa mfs90">
+					<span class="muted">Due Date:</span>
+					{FormatString.Date(invoice.invoices[0].dueDate)}
+				</span>
+				<span class="db fr cb wa mb-0 mb-lg-2 mfs90">
+					<span class="muted">Expiration Date:</span>
+					{FormatString.Date(invoice.invoices[0].expirationDate)}
+				</span>
 				{#if invoice.invoices[0].invoiceStatus == 4}
-					<span class="db fr cb wa text-success fs110 mfs90"><span class="muted">Paid Amount:</span> <b>{FormatString.Currency(invoice.invoices[0].totalPaid)}</b></span>
+					<span class="db fr cb wa text-success fs110 mfs90">
+						<span class="muted">Paid Amount:</span>
+						<b>{FormatString.Currency(invoice.invoices[0].totalPaid)}</b>
+					</span>
 				{/if}
-				<span class="db fr cb wa fs110 mfs100 mfs90"
-					><span class="muted">Due Amount:</span> <b>{FormatString.Currency(Number(invoice.invoices[0].totalValue) - invoice.invoices[0].totalPaid)}</b></span>
+				<span class="db fr cb wa fs110 mfs100 mfs90">
+					<span class="muted">Due Amount:</span>
+					<b>{FormatString.Currency(Number(invoice.invoices[0].totalValue) - invoice.invoices[0].totalPaid)}</b>
+				</span>
 			</div>
 		</div>
 
@@ -93,7 +104,7 @@
 		<div class="row mb-2">
 			{#each invoice.invoices[0].items as item, i}
 				<div class="col-12 col-6">
-					<div class="bg-white shadow_m msn mb-3 b-r p20">
+					<div class="bg-white shadow_m mb-3 b-r p20">
 						<div class="row">
 							<div class="col-12 col-md-6">
 								<span class="muted fs80">ID: {item['id']}</span>
@@ -130,9 +141,15 @@
 				</div>
 			{/if}
 			<div class="col-12 {invoice.invoices[0]['memo'] ? 'col-md-6' : ''}">
-				<span class="fr cr fs110 mfs120 mb-1 mfn mAlignCenter"><span class="muted">Total:</span><b class="ms-1">{FormatString.Currency(invoice.invoices[0].totalValue)}</b></span>
+				<span class="fr cr fs110 mfs120 mb-1 mfn mAlignCenter">
+					<span class="muted">Total:</span>
+					<b class="ms-1">{FormatString.Currency(invoice.invoices[0].totalValue)}</b>
+				</span>
 				{#if invoice.invoices[0].exchangeFee > 0}
-					<span class="f-i fr cr fs90"><span class="muted">Included Exchange Fees:</span> <b>{FormatString.Currency(invoice.invoices[0].exchangeFee)}</b></span>
+					<span class="f-i fr cr fs90">
+						<span class="muted">Included Exchange Fees:</span>
+						<b>{FormatString.Currency(invoice.invoices[0].exchangeFee)}</b>
+					</span>
 				{/if}
 			</div>
 		</div>

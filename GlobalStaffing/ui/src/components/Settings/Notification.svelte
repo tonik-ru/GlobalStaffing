@@ -12,7 +12,7 @@
 	});
 </script>
 
-<div class="bg-white p-4 shadow-ticket msn">
+<div class="bg-white p-4 shadow-ticket">
 	<h4 class="pb30">Notifications</h4>
 	<div>
 		<p>Below information will be used for security alerts and notifications regarding your account.</p>
@@ -131,7 +131,8 @@
 		kind={$SettingsInterface.modal.type}
 		text={$SettingsInterface.modal.text}
 		bind:open={$SettingsInterface.modal.open}
-		on:close={() => coreSettings.modalClose()} />
+		on:close={() => coreSettings.modalClose()}
+	/>
 {/if}
 
 {#if $SettingsInterface.data.authentication && $SettingsInterface.states.authenticate}

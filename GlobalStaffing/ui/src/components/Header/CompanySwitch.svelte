@@ -95,7 +95,7 @@
 </script>
 
 {#if deviceType.desktop || deviceType.tablet}
-	<div class="bbCSw d-flex ai-c round bg-white shadow-ticket msn br-100 ps-1 pe-4 py-1 p-r" use:subMenu>
+	<div class="bbCSw d-flex ai-c round bg-white shadow-ticket br-100 ps-1 pe-4 py-1 p-r" use:subMenu>
 		{#if $accountInformation}
 			<div class="w100 d-flex flex-row ai-c gap-2">
 				<span class="bbCSw_usr_ic bg-default br-100 d-flex ai-c jc-c">
@@ -118,8 +118,9 @@
 				in:fly={{ y: 25, duration: 200, easing: quadIn }}
 				on:mouseenter={subMenuEnter}
 				on:mouseleave={subMenuLeave}
-				class="bbSubMenu b-r bg-white shadow-menu msn p0 p-a z5 wfc align-self-start d-flex flex-column"
-				style="top:110%;right:0px">
+				class="bbSubMenu b-r bg-white shadow-menu p0 p-a z5 wfc align-self-start d-flex flex-column"
+				style="top:110%;right:0px"
+			>
 				{#if switchComponent}
 					<svelte:component this={switchComponent} customers={$userAccounts} bind:preventCompClose={preventClose} bind:compTimer={subTmr} on:closeMenu={() => (showSubMenu = false)} />
 				{:else}

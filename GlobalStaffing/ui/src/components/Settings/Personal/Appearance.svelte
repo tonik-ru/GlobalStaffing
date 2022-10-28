@@ -2,6 +2,8 @@
 	import { get } from 'svelte/store';
 	import { ColorScheme, prefersColorScheme } from 'svelte-window-stores/appearance';
 	import Storage from '../../../services/utilities/storage';
+	import { themeData, storeUpdate } from '../../../services/utilities/stores';
+	import { updateStatusBarColor } from '../../../services/misc/statusBarColor';
 
 	const _Storage = new Storage();
 
@@ -14,6 +16,8 @@
 		if (html) {
 			html.setAttribute('data-theme', mode);
 		}
+		storeUpdate(themeData, [{ darkMode: mode == 'dark' ? true : false }]);
+		updateStatusBarColor();
 	};
 </script>
 
@@ -62,7 +66,8 @@
 					{ text: 'Dark Mode', value: 'dark' },
 				]}
 				bind:selectedValue={schemeMode}
-				on:select={toggleDarkMode} />
+				on:select={toggleDarkMode}
+			/>
 		</div>
 	</div>
 {/if}

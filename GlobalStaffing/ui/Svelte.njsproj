@@ -53,7 +53,6 @@
     <Content Include="assets\ContentTheme\1\sumsub-theme.css" />
     <Content Include="assets\ContentTheme\1\terms.htm" />
     <Content Include="assets\ContentTheme\1\webapp-theme.css" />
-    <Content Include="assets\ContentTheme\1\webapp_low-theme.css" />
     <Content Include="assets\ContentTheme\2\altStyle-1.jpg" />
     <Content Include="assets\ContentTheme\2\favicon\android-chrome-192x192.png" />
     <Content Include="assets\ContentTheme\2\favicon\android-chrome-512x512.png" />
@@ -77,7 +76,6 @@
     <Content Include="assets\ContentTheme\2\sumsub-theme.css" />
     <Content Include="assets\ContentTheme\2\terms.htm" />
     <Content Include="assets\ContentTheme\2\webapp-theme.css" />
-    <Content Include="assets\ContentTheme\2\webapp_low-theme.css" />
     <Content Include="assets\ContentTheme\5\altStyle-1.jpg" />
     <Content Include="assets\ContentTheme\5\favicon\android-chrome-192x192.png" />
     <Content Include="assets\ContentTheme\5\favicon\android-chrome-512x512.png" />
@@ -103,7 +101,6 @@
     <Content Include="assets\ContentTheme\5\sumsub-theme.css" />
     <Content Include="assets\ContentTheme\5\terms.htm" />
     <Content Include="assets\ContentTheme\5\webapp-theme.css" />
-    <Content Include="assets\ContentTheme\5\webapp_low-theme.css" />
     <Content Include="assets\content\flags\flags.css" />
     <Content Include="assets\content\flags\flags.png" />
     <Content Include="assets\content\icons\account.svg" />

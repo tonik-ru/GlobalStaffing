@@ -226,7 +226,7 @@
 						/>
 					</Device>
 
-					<div class="d-flex flex-row bg-white mbg-none p0 ss msn br-100 mor2">
+					<div class="d-flex flex-row bg-white mbg-none p0 ss br-100 mor2">
 						<Context
 							data-tip="Filters"
 							className="hasTitle btn-{anyFilter ? 'primary selected' : 'white-default'} btr0 bbr0"

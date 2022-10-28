@@ -88,24 +88,16 @@
 			<Label text="Account" className="w100" />
 
 			<div class="hamMenuGrid">
-				<Card className="msn" delay={100} icon="mc-wallet" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/')} onClick={() => handleGoTo('/')} menuTitle="Dashboard" />
+				<Card delay={100} icon="mc-wallet" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/')} onClick={() => handleGoTo('/')} menuTitle="Dashboard" />
 				{#if $permissions.activity}
-					<Card
-						className="msn"
-						delay={100}
-						icon="mc-recurringdeposit"
-						onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/activity')}
-						onClick={() => handleGoTo('/activity')}
-						menuTitle="Activity"
-					/>
+					<Card delay={100} icon="mc-recurringdeposit" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/activity')} onClick={() => handleGoTo('/activity')} menuTitle="Activity" />
 				{/if}
 				{#if $permissions.reports}
 					<Card delay={300} icon="mc-recurringdeposit" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/reports')} onClick={() => handleGoTo('/reports')} menuTitle="Reports" />
 				{/if}
-				<Card className="msn" delay={120} icon="mc-settings" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/settings')} onClick={() => handleGoTo('/settings')} menuTitle="Settings" />
+				<Card delay={120} icon="mc-settings" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/settings')} onClick={() => handleGoTo('/settings')} menuTitle="Settings" />
 
 				<Card
-					className="msn"
 					delay={140}
 					icon="mc-switch"
 					onKeyup={(e) =>
@@ -121,7 +113,6 @@
 				/>
 
 				<Card
-					className="msn"
 					delay={160}
 					icon="mc-logoff"
 					onKeyup={(e) =>

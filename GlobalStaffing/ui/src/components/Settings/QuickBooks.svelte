@@ -52,7 +52,8 @@
 				{ name: 'QuickBooks', title: 'QuickBooks', icon: 'payees' },
 			]}
 			on:select
-			bind:activeComponent />
+			bind:activeComponent
+		/>
 
 		<div class="px-2 px-md-4 pb-4">
 			{#if activeComponent == 'Billing'}
@@ -76,7 +77,8 @@
 								placeholder={_.GetLabel('Choose a country')}
 								items={countries}
 								on:select={() => getState($SettingsInterface.data.customer.country)}
-								itemsConstructor="text:name,value:code" />
+								itemsConstructor="text:name,value:code"
+							/>
 						</div>
 
 						<div class="mb-3">
@@ -96,7 +98,8 @@
 								items={states}
 								bind:selectedValue={$SettingsInterface.data.customer.state}
 								placeholder="Choose a state"
-								itemsConstructor="text:Value,value:ID" />
+								itemsConstructor="text:Value,value:ID"
+							/>
 						</div>
 
 						<div class="mb-3">
@@ -120,7 +123,8 @@
 								nativeAutocomplete={false}
 								required
 								bind:value={$SettingsInterface.data.customer.accountingCompanyPrivate}
-								disabled={$SettingsInterface.data.initialCustomerData.accountingCompanyPrivate != ''} />
+								disabled={$SettingsInterface.data.initialCustomerData.accountingCompanyPrivate != ''}
+							/>
 							{#if $SettingsInterface.data.lookup}
 								<Dropdown
 									forceDefault={[{ Value: 'None', ID: 0 }]}
@@ -128,7 +132,8 @@
 									itemsConstructor="text:Value,value:ID"
 									className="flex-2"
 									bind:selectedValue={$SettingsInterface.data.customer.accountingProxyPrivateID}
-									on:select={() => coreSettings.saveCustomerSilent()} />
+									on:select={() => coreSettings.saveCustomerSilent()}
+								/>
 								<!--on:select={() => coreSettings.getLookupData()}-->
 								<!-- TODO saveCustomer before getLookupData for editing once token is already there-->
 							{/if}
@@ -137,7 +142,8 @@
 								text={$SettingsInterface.data.initialCustomerData.accountingCompanyPrivate ? 'Refresh Token' : 'Get Token'}
 								validate="ddAccountingCompany"
 								className="btn-w1"
-								on:submit={() => coreSettings.qbGetToken()} />
+								on:submit={() => coreSettings.qbGetToken()}
+							/>
 						</div>
 						<div class="d-flex jc-between gap-2 mt-5 mb-5 ddAccountingCompany">
 							{#if $SettingsInterface.data.initialCustomerData.accountingCompanyPrivate != ''}
@@ -159,7 +165,8 @@
 								label={_.GetLabel('RecAcc')}
 								itemsConstructor="text:displayNameShort,value:id"
 								bind:selectedValue={$SettingsInterface.data.customer.accountingInvoiceToAccountID}
-								on:select={() => coreSettings.saveAccountingID()} />
+								on:select={() => coreSettings.saveAccountingID()}
+							/>
 						{/if}
 
 						<!-- <div class="d-flex mt-4">

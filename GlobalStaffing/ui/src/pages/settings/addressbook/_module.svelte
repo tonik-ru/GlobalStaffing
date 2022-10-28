@@ -92,7 +92,8 @@
 				]}
 				bind:title={pageTitle}
 				bind:activePath
-				on:select={handleTabNav} />
+				on:select={handleTabNav}
+			/>
 		</div>
 		<div class="mb-4">
 			<slot options={{ noScroll: true }} />

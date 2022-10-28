@@ -39,13 +39,20 @@
 	onMount(async () => {
 		if ($device.desktop) {
 			await import('./tippy').then((res) => {});
+			// removing focus border from active element after 'esc' pressed
+			document.addEventListener('keydown', (e) => {
+				if (e.key == 'Escape') {
+					let activeElement: any = document.activeElement;
+					if (!activeElement) return;
+					if (activeElement.role == 'button' || activeElement.nodeName == 'A') activeElement.style.outline = 'none';
+				}
+			});
 		} else if ($device.mobile) {
 			deviceName = 'm';
 		} else {
 			deviceName = 't';
 		}
 		await readColorScheme();
-
 		await handleInit();
 		tID = $themeID;
 		themeSettings = new Theme(tID);
@@ -80,15 +87,6 @@
 		if (appStartLoader) appStartLoader.remove();
 
 		bodyTag.classList.add('mounted');
-
-		// removing focus border from active element after 'esc' pressed
-		document.addEventListener('keydown', (e) => {
-			if (e.key == 'Escape') {
-				let activeElement: any = document.activeElement;
-				if (!activeElement) return;
-				if (activeElement.role == 'button' || activeElement.nodeName == 'A') activeElement.style.outline = 'none';
-			}
-		});
 	});
 </script>
 
@@ -106,8 +104,11 @@
 		<link rel="stylesheet" href="/build/bba-bundle-__AppVersionND__.css?v=__AppVersion__" />
 	{/if}
 	{#if appStarted}
-		<link rel="stylesheet" href="{src}/assets/ContentTheme/{tID}/webapp-theme.css?v=__AppVersion__" />
-		<link rel="stylesheet" href="{src}/assets/ContentTheme/{tID}/webapp_low-theme.css?v=__AppVersion__" />
+		{#if isProduction}
+			<link rel="stylesheet" href="/build/ContentTheme/{tID}/webapp-theme-__AppVersionND__.css?v=__AppVersion__" />
+		{:else}
+			<link rel="stylesheet" href="{src}/assets/ContentTheme/{tID}/webapp-theme.css?v=__AppVersion__" />
+		{/if}
 
 		<!-- PWA COLORS AND ICONS -->
 		<link rel="apple-touch-icon" sizes="180x180" href="{src}/assets/ContentTheme/{tID}/favicon/apple-touch-icon.png" />

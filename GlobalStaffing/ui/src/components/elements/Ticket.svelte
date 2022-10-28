@@ -104,7 +104,7 @@
 
 <div
 	bind:this={ref}
-	class="bbTicket b-r p-3 ss w100 {className} msn"
+	class="bbTicket b-r p-3 ss w100 {className}"
 	class:disabled
 	{...$$restProps}
 	on:click={selectable != undefined ? () => handleSelect() : undefined}
@@ -112,7 +112,8 @@
 	aria-valuetext={value}
 	aria-label={group != '' ? group : undefined}
 	aria-required={required}
-	aria-disabled={disabled || undefined}>
+	aria-disabled={disabled || undefined}
+>
 	<div class="bbTC">
 		{#if title != ''}
 			<span class="fs120 t-6 db">{title}</span>

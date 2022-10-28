@@ -83,7 +83,7 @@
 	<div class={activeComponent == 'History' ? '' : 'dn'}>
 		<div class="AlignCenter w100" style="max-width: 400px;">
 			<div class="billing_acc_info my-4">
-				<div class="mb-0 b-r shadow-normal msn p-r p-4 w100" style="z-index: 2;">
+				<div class="mb-0 b-r shadow-normal p-r p-4 w100" style="z-index: 2;">
 					<span class="h2 t-6 db mb-0 text-center">
 						<span>{FormatString.Currency($escrow)}</span>
 					</span>
@@ -91,7 +91,7 @@
 				</div>
 
 				{#if !permissions || (permissions && permissions['Transfer Funds'])}
-					<div class="mt-0 b-r shadow-normal msn p-4 mb-4 bg-lightgrey w100">
+					<div class="mt-0 b-r shadow-normal p-4 mb-4 bg-lightgrey w100">
 						<div class="form-row ai-c jc-c">
 							<div class="col-auto">
 								<Label text="Auto Replenish" />
@@ -131,7 +131,7 @@
 				{/if}
 			</div>
 		</div>
-		<div class="form_regular w100 maxW100 b-r shadow-normal mb-0 mp0 msn mmb-2">
+		<div class="form_regular w100 maxW100 b-r shadow-normal mb-0 mp0 mmb-2">
 			<div class="float-end">
 				<button
 					type="button"

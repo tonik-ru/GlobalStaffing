@@ -231,7 +231,7 @@
 	};
 </script>
 
-<div class="grid_regular borderRadius shadow-normal msn">
+<div class="grid_regular borderRadius shadow-normal">
 	{#if search && id}
 		<div class="dgSearch d-flex flex-row gap-1 p-3">
 			<Dropdown className="wfc minW20" forceDefault={[{ text: 'Any', value: -100 }]} bind:selectedValue={searchIsolate} items={THs} on:select={searchTable} />
@@ -261,7 +261,8 @@
 		bind:this={ref}
 		on:click={($device.tablet || $device.mobile) && mobileColumnsClass ? handleTableClick : handleTableClickWeb}
 		class:mobileTable={($device.tablet || $device.mobile) && mobileColumnsIndex && mobileColumnsClass}
-		class="cell-valignMiddle {tiny ? 'noAction tiny' : ''} {className} {mobileColumnsClass}">
+		class="cell-valignMiddle {tiny ? 'noAction tiny' : ''} {className} {mobileColumnsClass}"
+	>
 		<slot />
 	</table>
 </div>

@@ -386,11 +386,11 @@
 				{#each tabs as tab}
 					{#if tab}
 						{#if tab.group && side}
-							<span class="bbTab_gn fs90 t-6 db mb-2">{tab.group}</span>
+							<span class="bbTab_gn fs90 t-6 db mb-2 text-muted">{tab.group}</span>
 						{:else if tab.visibility == undefined || tab.visibility == true}
 							<div class="bbTabBox d-flex flex-column w100 maxW100 {!tab.url && _activeInternal && (_activeInternal == tab.path || _activeInternal == tab.name) ? 'active' : ''}">
 								<span
-									class="bbTabMobTitle p-3 bg-white t-6 msn"
+									class="bbTabMobTitle p-3 bg-white t-6 shadow-ticket b-0 d-flex ai-c gap-2"
 									role="button"
 									tabindex="0"
 									on:click|preventDefault={() => toggleAccordionActive(tab)}
@@ -419,11 +419,11 @@
 				{#each tabs as tab}
 					{#if tab}
 						{#if tab.group}
-							<span class="bbTab_gn fs90 t-6 db mb-2">{tab.group}</span>
+							<span class="bbTab_gn fs90 t-6 db mb-2  text-muted">{tab.group}</span>
 						{:else if tab.visibility == undefined || tab.visibility == true}
 							<div class="bbTabBox d-flex flex-column w100 maxW100 {!tab.url && _activeInternal && (_activeInternal == tab.path || _activeInternal == tab.name) ? 'active' : ''}">
 								<span
-									class="bbTabMobTitle p-3 bg-white t-6 p-r msn"
+									class="bbTabMobTitle p-3 bg-white t-6 p-r shadow-ticket b-0 d-flex ai-c gap-2"
 									role="button"
 									tabindex="0"
 									on:click|preventDefault={() => toggleAccordionActive(tab)}
@@ -483,7 +483,7 @@
 				{/if}
 			{/each}
 			{#if mobileKind == 'nav'}
-				<span class="nav_active_bg msn" class:opacity-0={!isMounted || !showNavSelected} />
+				<span class="nav_active_bg" class:opacity-0={!isMounted || !showNavSelected} />
 			{/if}
 		</div>
 	{/if}
@@ -749,12 +749,19 @@
 			line-height: 16px;
 			border: 1px solid var(--border-color);
 			border-radius: 5px;
-			box-shadow: 0 7px 24px -12px rgba(40, 77, 165, 0.3);
+			/* box-shadow: 0 7px 24px -12px rgba(40, 77, 165, 0.3); */
 			margin-bottom: 5px;
 			position: relative;
 			text-decoration: none !important;
+			line-height: 1 !important;
+		}
+		:global(.bbTabMobTitle > svg) {
+			fill: var(--text-muted);
 		}
 
+		.bbTab_gn:not(:first-of-type) {
+			margin-top: 25px;
+		}
 		/* ACCORDIONS */
 		.bbTabComponent:not(.pages) .bbTabBox.active > .bbTabMobTitle.bbTabMobTitle:after {
 			transform: rotate(180deg);

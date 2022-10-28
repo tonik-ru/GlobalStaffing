@@ -136,7 +136,7 @@
 			<div class="loginPage_i maxW100 z2 w100 d-flex flex-column ai-c jc-c">
 				<!-- INVITE ENTRY -->
 				{#if $LoginInterface.screens.invite}
-					<div in:scale={{ duration: 300, start: 0.8, opacity: 1, easing: circOut }} class="_invite d-flex flex-column ac-c ai-c w100 shadow-normal msn">
+					<div in:scale={{ duration: 300, start: 0.8, opacity: 1, easing: circOut }} class="_invite d-flex flex-column ac-c ai-c w100 shadow-normal">
 						<div class="bg-white w100 b-r p-4 ss">
 							<SvgIcon icon="app/cactus.svg" size={80} className="AlignCenter mb-2" />
 							<span class="db w100 fs120 t-6 text-center mb-2">Invitation</span>
@@ -157,13 +157,13 @@
 								</div>
 							</div>
 						</div>
-						<Link text={_.GetLabel('cancel')} kind="white" className="loginNote msn AlignCenter" onClick={() => forceuserLogoff()} />
+						<Link text={_.GetLabel('cancel')} kind="white" className="loginNote AlignCenter" onClick={() => forceuserLogoff()} />
 					</div>
 				{/if}
 
 				<!-- LOGIN FORM -->
 				{#if $LoginInterface.states.login && !$LoginInterface.objects.loginObj && !$LoginInterface.states.reset}
-					<div class="_login d-flex flex-column ac-c ai-c w100 shadow-normal msn">
+					<div class="_login d-flex flex-column ac-c ai-c w100 shadow-normal">
 						<!-- SESSION EXPIRED MESSAGE -->
 						{#if sessionExpired}
 							<div class="bg-white w100 b-r p-4 mb-3 ss">
@@ -196,14 +196,14 @@
 										size="xl"
 										on:enterKey={() => (core.pass ? core.userLogin() : undefined)}
 									/>
-									<p class="loginNote msn">Never share your login credentials with anyone else.</p>
+									<p class="loginNote">Never share your login credentials with anyone else.</p>
 									<Button text={_.GetLabel('login')} validate="_login" kind="primary" size="xl" className="w100" on:submit={() => core.userLogin()} />
 								</div>
 
 								{#if $params.invite}
 									<Link
 										text="Cancel Invite"
-										className="loginNote msn p-0 mt-2"
+										className="loginNote p-0 mt-2"
 										kind="white"
 										onClick={() => {
 											$goto('/login');
@@ -213,7 +213,7 @@
 
 								<Link
 									text="Forgot Password ?"
-									className="loginNote msn"
+									className="loginNote"
 									kind="white"
 									onClick={() => {
 										loginState('reset');
@@ -229,7 +229,7 @@
 
 				<!-- 2FA -->
 				{#if $LoginInterface.objects.loginObj && $LoginInterface.states.enter2fa}
-					<div class="_2fa d-flex flex-column ac-c ai-c w100 bg-white b-r shadow-normal msn">
+					<div class="_2fa d-flex flex-column ac-c ai-c w100 bg-white b-r shadow-normal">
 						<h5 class="db p30 text-center mb-0">Two-Factor Authentication</h5>
 						<hr class="w100 m0 p0" />
 						<div class="w100 p30">
@@ -278,10 +278,10 @@
 							</div>
 						</div>
 					</div>
-					<Link text="Cancel" className="loginNote msn AlignCenter mt-1" kind="white" onClick={() => forceuserLogoff()} />
+					<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={() => forceuserLogoff()} />
 				{/if}
 				{#if $LoginInterface.objects.loginObj && $LoginInterface.states.create2fa}
-					<div class="_2faCreate d-flex flex-column ac-c ai-c w100 bg-white b-r shadow-normal msn">
+					<div class="_2faCreate d-flex flex-column ac-c ai-c w100 bg-white b-r shadow-normal">
 						<div class="w100 p30 text-center">
 							<h5 class="db text-center mb-3">Two-Factor Authentication</h5>
 							<p class="fs90 mb-0 text-center maxW70 AlignCenter mmaxW100">
@@ -334,12 +334,12 @@
 							</div>
 						</div>
 					</div>
-					<Link text={_.GetLabel('cancel')} kind="white" className="loginNote msn AlignCenter" onClick={() => forceuserLogoff()} />
+					<Link text={_.GetLabel('cancel')} kind="white" className="loginNote AlignCenter" onClick={() => forceuserLogoff()} />
 				{/if}
 
 				<!-- SELECT COMPANY -->
 				{#if $LoginInterface.objects.loginObj && $LoginInterface.objects.companyList && $LoginInterface.states.customers}
-					<div in:scale={{ duration: 300, start: 0.8, opacity: 1, easing: circOut }} class="_company d-flex flex-column ac-c ai-c w100 bg-blur b-r shadow-normal msn">
+					<div in:scale={{ duration: 300, start: 0.8, opacity: 1, easing: circOut }} class="_company d-flex flex-column ac-c ai-c w100 bg-blur b-r shadow-normal">
 						<div class="c_head w100 p20 bg-blur d-flex flex-column ai-c jc-c b-r-t-l b-r-t-r ss z10">
 							<h6 class="mb0">Choose a Customer</h6>
 							<div class="d-flex gap-2 mt-3 w100">
@@ -355,13 +355,13 @@
 								<Search element="companyList" size="lg" className="w100" child="company_btn" />
 							</div>
 						</div>
-						<div id="companyList" class="companyList w100 p20 shadow-normal msn">
+						<div id="companyList" class="companyList w100 p20 shadow-normal">
 							{#if $LoginInterface.objects.companyList['pinned'].length > 0}
 								<ul>
 									{#each $LoginInterface.objects.companyList['pinned'] as company, i}
 										{#if !companyFilter || (companyFilter && companyFilter == company['tag'])}
 											<li>
-												<div class="br mb-2 p-r company_btn msn" on:click|preventDefault={() => core.selectCustomer(company['id'])}>
+												<div class="br mb-2 p-r company_btn" on:click|preventDefault={() => core.selectCustomer(company['id'])}>
 													<div class="w100 db company_btn_i d-flex flex-column jc-c ai-c">
 														<Link
 															icon="pin-unset"
@@ -420,7 +420,7 @@
 
 				<!-- SECURITY QUESTIONS -->
 				{#if $LoginInterface.objects.loginObj && $LoginInterface.states.questions}
-					<div class="_secQ d-flex flex-column ac-c ai-c w100 bg-white b-r shadow-normal msn">
+					<div class="_secQ d-flex flex-column ac-c ai-c w100 bg-white b-r shadow-normal">
 						<div class="w100 p30 text-center">
 							<h5 class="db text-center mb-2">Set Security Questions</h5>
 							<p class="fs90 mb-0">Providing security questions and answers is required. You will need to enter them for high-risk system operations, like exporting wallet keys.</p>
@@ -467,12 +467,12 @@
 							<SpinLoader delay={false} className="AlignCenter my-3" />
 						{/if}
 					</div>
-					<Link text="Cancel" className="loginNote msn AlignCenter mt-1" kind="white" onClick={() => core.cancelLogin()} />
+					<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={() => core.cancelLogin()} />
 				{/if}
 
 				<!-- RESET PASSWORD -->
 				{#if $LoginInterface.states.reset}
-					<div class="_resetPass d-flex flex-column ac-c ai-c w100 bg-white b-r shadow-normal msn">
+					<div class="_resetPass d-flex flex-column ac-c ai-c w100 bg-white b-r shadow-normal">
 						<div class="w100 p30 text-center">
 							<h5 class="db text-center mb-2">{_.GetLabel('Recover Your Password')}</h5>
 							<p class="fs90 mb-0">{_.GetHelp('recoverPass')}</p>
@@ -492,10 +492,10 @@
 							<Button text="Recover" size="lg" className="w100" validate="_resetPass" onClick={() => core.requestPassResetCode()} />
 						</div>
 					</div>
-					<Link text="Cancel" className="loginNote msn AlignCenter mt-1" kind="white" onClick={() => core.cancelLogin()} />
+					<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={() => core.cancelLogin()} />
 				{/if}
 				{#if $LoginInterface.states.recover}
-					<div class="_resetPass d-flex flex-column ac-c ai-c w100 bg-white b-r shadow-normal msn">
+					<div class="_resetPass d-flex flex-column ac-c ai-c w100 bg-white b-r shadow-normal">
 						<div class="w100 p30 text-center">
 							<h5 class="db text-center mb-0">Set a New Password</h5>
 						</div>
@@ -506,12 +506,12 @@
 							<Button text="Set New Password" size="lg" className="w100" validate="_resetPass" onClick={() => core.submitNewPassword()} />
 						</div>
 					</div>
-					<Link text="Cancel" className="loginNote msn AlignCenter mt-1" kind="white" onClick={() => core.cancelLogin()} />
+					<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={() => core.cancelLogin()} />
 				{/if}
 
 				<!-- TEMP PASSWORD -->
 				{#if $LoginInterface.states.tempPassLink || $LoginInterface.states.tempPassConfirm}
-					<div in:scale={{ duration: 400, start: 0.8, opacity: 1, easing: circOut }} class="_resetPass d-flex flex-column ac-c ai-c w100 bg-white b-r shadow-normal msn">
+					<div in:scale={{ duration: 400, start: 0.8, opacity: 1, easing: circOut }} class="_resetPass d-flex flex-column ac-c ai-c w100 bg-white b-r shadow-normal">
 						{#if !$LoginInterface.states.tempPassConfirm}
 							<div class="w100">
 								<div class="w100 p30 text-center">
@@ -537,13 +537,13 @@
 							</div>
 						{/if}
 					</div>
-					<Link text="Cancel" className="loginNote msn AlignCenter mt-1" kind="white" onClick={() => core.cancelLogin()} />
+					<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={() => core.cancelLogin()} />
 				{/if}
 			</div>
 		{/if}
 		{#if $LoginInterface.screens.register || $LoginInterface.screens.kyc}
 			<div class="_fullpage maxW100 ai-c jc-c b-r d-flex z2">
-				<div class="_fullpage_r maxW100 b-r shadow-menu msn bg-white {$device.desktop ? 'p-5' : 'p-4'} d-flex flex-1 flex-column ai-c jc-c">
+				<div class="_fullpage_r maxW100 b-r shadow-menu bg-white {$device.desktop ? 'p-5' : 'p-4'} d-flex flex-1 flex-column ai-c jc-c">
 					{#if $LoginInterface.screens.register}
 						<Register
 							on:reject={() => forceuserLogoff()}

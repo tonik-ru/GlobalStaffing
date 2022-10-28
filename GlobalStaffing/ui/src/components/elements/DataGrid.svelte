@@ -679,13 +679,14 @@
 	bind:this={ref}
 	class="bbDG grid_regular b-r {className} {kind ? 'kind-' + kind : ''} {flex ? 'mode_flex' : ''} {mobileFlex ? 'mode_mobileFlex' : ''} {col ? 'mode_col' : ''} {compact
 		? 'compact'
-		: ''} msn {allowHorizontalScroll ? 'd-flex flex-column mb-2 hScr' : ''}  {mobileColumnsClass}"
+		: ''} {allowHorizontalScroll ? 'd-flex flex-column mb-2 hScr' : ''}  {mobileColumnsClass}"
 	class:isTable={allowHorizontalScroll || (!flex && !col && ($device.desktop || !mobileFlex))}
 	class:mTbl_tgl={($device.tablet || $device.mobile) && !mobileFlex && mobileColumnsIndex && mobileColumnsClass}
 	class:mTbl_coli={mobileColumnsIndex && mobileColumnsClass}
 	class:shadow-ticket={!$device.mobile && kind != 'minimal'}
 	class:bg-none={flex || mobileFlex}
-	on:click={($device.tablet || $device.mobile) && !mobileFlex && mobileColumnsClass ? handleTableClick : undefined}>
+	on:click={($device.tablet || $device.mobile) && !mobileFlex && mobileColumnsClass ? handleTableClick : undefined}
+>
 	{#if search && id}
 		<!-- id is mendatory for search feature -->
 		<div class="dgSearch d-flex flex-row gap-1 p-3" bind:this={refSearch}>
@@ -721,7 +722,8 @@
 					class="g-h dynamic_h ai-c {($device.tablet || $device.mobile) && mobileFlex && !allowHorizontalScroll ? 'd-flex flex-row' : ''} {mobileColumnsClass}"
 					bind:this={refGridHeader}
 					class:nowrap={allowHorizontalScroll}
-					class:mTbl_coli={mobileColumnsIndex && mobileColumnsClass}>
+					class:mTbl_coli={mobileColumnsIndex && mobileColumnsClass}
+				>
 					{#each dynamicHeaders as header, i}
 						{#if header}
 							<div
@@ -733,7 +735,8 @@
 								class:pinnedHeader={(pinColumnIndex && pinColumnIndex.includes(i.toString())) || (pinLast && i == parseInt(pinLast))}
 								class:sortable={sortable && header.id}
 								class:pt5={$device.tablet || $device.mobile}
-								on:click={!noApiSorting && sortable && header.id ? () => handleSorting(header.id) : undefined}>
+								on:click={!noApiSorting && sortable && header.id ? () => handleSorting(header.id) : undefined}
+							>
 								{#if header.component}
 									{#if header.component == 'CheckboxBasic'}
 										<CheckboxBasic bind:checked={headerCheckboxChecked} on:check={() => headerCheckboxHandle(true)} on:uncheck={() => headerCheckboxHandle(false)} />

@@ -134,13 +134,20 @@ export const route: Writable<routeObject> = writable(new routeObject());
 /* THEME DATA */
 interface themeDataDefaults {
 	statusBarColor: string;
+	statusBarColor_dark: string;
 	bgPanelsColor: string;
+	bgPanelsColor_dark: string;
 }
 interface themeData {
 	statusBarColor: string;
+	darkMode: boolean;
 	defaults?: themeDataDefaults;
 }
-export const themeData: Writable<themeData> = writable({ statusBarColor: '#FFFFFF', defaults: { statusBarColor: '#FFFFFF', bgPanelsColor: '#FFFFFF' } });
+export const themeData: Writable<themeData> = writable({
+	statusBarColor: '#FFFFFF',
+	darkMode: false,
+	defaults: { statusBarColor: '#FFFFFF', statusBarColor_dark: '#000', bgPanelsColor: '#FFFFFF', bgPanelsColor_dark: '#000' },
+});
 
 class StoreObjectData {
 	object?: string; // content/object of a store

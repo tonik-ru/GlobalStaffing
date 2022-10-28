@@ -2,6 +2,7 @@ import { setCacheNameDetails } from 'workbox-core';
 import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
 import { version } from '../package.json';
+import { themeIDByDomain } from './services/misc/themes';
 
 declare let self: ServiceWorkerGlobalScope;
 self.__WB_DISABLE_DEV_LOGS = true;
@@ -14,8 +15,19 @@ self.addEventListener('message', (event) => {
 // clean old assets
 cleanupOutdatedCaches();
 
+const hostname = location.hostname || undefined;
 const filteredManifest = self.__WB_MANIFEST.filter((entry: any) => {
-	return !entry.url.startsWith('assets/css/');
+	let include = true;
+	if (!entry.url.startsWith('assets/css/')) {
+		include = true;
+		// if (entry.url.startsWith("webapp-theme1"))
+		// if (hostname && !themeIDByDomain[hostname]) {
+		// 	include = false;
+		// }
+	} else {
+		include = false;
+	}
+	return include;
 });
 
 // self.__WB_MANIFEST is default injection point

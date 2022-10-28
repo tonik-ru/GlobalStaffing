@@ -31,7 +31,8 @@
 		]}
 		bind:activeComponent
 		bind:activePath
-		on:select={handleTabNav} />
+		on:select={handleTabNav}
+	/>
 
 	<div class="px-2 px-md-4 pb-4">
 		<slot options={{ noScroll: true }} />

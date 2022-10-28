@@ -26,7 +26,8 @@
 				{ name: 'CustomerSettings', title: 'Customer Settings', icon: 'shield' },
 				{ name: 'FeeSettings', title: 'Fee Settings', icon: 'payees' },
 			]}
-			bind:activeComponent />
+			bind:activeComponent
+		/>
 
 		<div class="pb-4">
 			{#if activeComponent == 'CustomerSettings'}

@@ -170,7 +170,7 @@
   - `_forwardEvent`
 
 -->
-<div class="grid_regular borderRadius shadow-normal msn" data-cy="data-table">
+<div class="grid_regular borderRadius shadow-normal" data-cy="data-table">
 	<table bind:this={ref} class="cell-valignMiddle {tiny ? 'noAction tiny' : ''} {clickableRows ? 'is-hoverable' : ''} is-bordered">
 		<thead>
 			<tr>
@@ -207,7 +207,8 @@
 					{selectedIds}
 					{selectCheckboxColor}
 					{selectCheckboxSize}
-					checked={selectAll} />
+					checked={selectAll}
+				/>
 			{/each}
 		</tbody>
 	</table>
