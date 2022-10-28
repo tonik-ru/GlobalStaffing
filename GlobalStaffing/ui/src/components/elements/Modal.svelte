@@ -29,7 +29,7 @@
 	import { viewportSize } from 'svelte-window-stores/viewport';
 	import { Button, SvgIcon } from './../../services/elements';
 	import { createEventDispatcher } from 'svelte';
-	import { device, scrollTo, removeItemFromArray } from '../../services/utilities/general';
+	import { device, scrollTo, removeItemFromArray, runA11yKeyup } from '../../services/utilities/general';
 	import { deleteParams } from '../../services/utilities/urls';
 	import { goto, activeRoute, afterUrlChange, params } from '@roxi/routify';
 
@@ -393,6 +393,10 @@
 				activeElement.blur();
 			}, 100);
 		}
+
+		if (['Pay', 'Transfer'].includes(activeElement.textContent) && activeElement.nodeName == 'SPAN') {
+			activeElement.style.outline = 'none';
+		}
 	};
 
 	const animate = (node) => {
@@ -436,7 +440,7 @@
 	<div {id} class="bbModal {fullSize ? 'full' : ''} kind-{kind}" bind:this={ref} data-count={modals} data-caller={caller || undefined} data-uniq={uniqueID}>
 		<div class="OBBG {fullSize ? 'full' : ''} {look == 'crystal' ? 'bg-blur' : ''}" in:animateBG />
 		{#if allowTopClose && fullSize && $device.desktop}
-			<div class="OBClose c-p" style:top={topMargin ? topMargin + 'px' : undefined} on:click={() => close(true)}>
+			<div class="OBClose c-p" style:top={topMargin ? topMargin + 'px' : undefined} role="button" tabindex="0" on:keyup={(e) => runA11yKeyup(e, close, true)} on:click={() => close(true)}>
 				<SvgIcon icon="close.svg" size={21} />
 				<span class="text-center db lh-1 my-2 text-muted t-6">esc</span>
 			</div>
@@ -475,7 +479,7 @@
 				{#if mobileNavBar && !$device.desktop}
 					<div class="mobileNavBar bg-blur d-flex flex-row ai-c jc-between gap-1 p-f z10 top-0 w100">
 						{#if mobileBarClose || mobileBarBack}
-							<div class="m_n_b_bb d-flex ai-c jc-c" on:click={handleMobileBarBackClose}>
+							<div class="m_n_b_bb d-flex ai-c jc-c" on:keyup on:click={handleMobileBarBackClose}>
 								{#if mobileBarBack}
 									<SvgIcon icon="arrow-full-left" size={16} className="bba-primary" />
 								{:else if mobileBarClose}
