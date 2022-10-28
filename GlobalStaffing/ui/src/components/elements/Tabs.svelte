@@ -114,7 +114,7 @@
 						return _activeInternal;
 					} else {
 						_activeInternal = matchingTab.path;
-						$goto(matchingTab.path);
+						$goto(matchingTab.path, $activeRoute.params);
 						return;
 					}
 				} else {

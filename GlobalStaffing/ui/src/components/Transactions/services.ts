@@ -441,7 +441,12 @@ export class Transactions {
 
 		_TransactionsInterface.data.debit.gridByAccountType = type;
 		/* primary, wallet or interest wallet */
-		if (!_TransactionsInterface.ui.accountType || _TransactionsInterface.ui.accountType == accountType.IncomeWallet || _TransactionsInterface.ui.accountType == accountType.StorageWallet || _TransactionsInterface.ui.accountType == accountType.InterestWalet) {
+		if (
+			!_TransactionsInterface.ui.accountType ||
+			_TransactionsInterface.ui.accountType == accountType.IncomeWallet ||
+			_TransactionsInterface.ui.accountType == accountType.StorageWallet ||
+			_TransactionsInterface.ui.accountType == accountType.InterestWalet
+		) {
 			_TransactionsInterface.data.debit.gridHeaders = [
 				{ text: _.GetLabel('Date') },
 				{ text: _.GetLabel('Type') },

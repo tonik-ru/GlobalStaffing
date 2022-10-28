@@ -6,7 +6,7 @@
 	import { Transactions, TransactionsInterface } from './services';
 	import { ReportsInterface } from '../Reports/services';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
-	import { eTransactionType } from '../../services/misc/types';
+	import { accountType, eTransactionType } from '../../services/misc/types';
 	import { Regex } from '../../services/utilities/regex';
 
 	const core = new Transactions();
@@ -33,7 +33,8 @@
 					{ text: 'Unknown', value: '0' },
 					{ text: 'Vendor', value: '5' },
 				]}
-				bind:selectedValue={$TransactionsInterface.ui.cboType} />
+				bind:selectedValue={$TransactionsInterface.ui.cboType}
+			/>
 		</div>
 		<div class="col col-12 col-md-4 mb-2">
 			<Daterange label="Date Range" bind:startDate={$TransactionsInterface.ui.minTxtDebitDate} bind:endDate={$TransactionsInterface.ui.maxTxtDebitDate} preset="last 30 days" />
@@ -50,7 +51,8 @@
 				label={_.GetLabel('ID')}
 				autocomplete="off"
 				placeholder={_.GetLabel('pTranID')}
-				bind:value={$TransactionsInterface.ui.txtID} />
+				bind:value={$TransactionsInterface.ui.txtID}
+			/>
 		</div>
 	</div>
 	<SectionReveal bind:reveal={advanced} preventHide={$device.desktop}>
@@ -62,7 +64,8 @@
 					search
 					itemsConstructor="text:name,value:id"
 					items={[{ name: 'Any', id: '' }, ...$TransactionsInterface.data.profiles]}
-					bind:selectedValue={$TransactionsInterface.ui.cboProfile} />
+					bind:selectedValue={$TransactionsInterface.ui.cboProfile}
+				/>
 			</div>
 			<div class="col col-12 col-md-4 mb-2">
 				<Dropdown
@@ -83,7 +86,8 @@
 						{ text: 'Unknown', value: '0' },
 						{ text: 'Waiting admin confirmation', value: '-1' },
 					]}
-					bind:selectedValue={$TransactionsInterface.ui.cboStatus} />
+					bind:selectedValue={$TransactionsInterface.ui.cboStatus}
+				/>
 			</div>
 			<div class="col col-12 col-md-4 mb-2">
 				<Dropdown
@@ -99,7 +103,8 @@
 						{ text: 'Pending Private', value: '7' },
 						{ text: 'Pending Public', value: '6' },
 					]}
-					bind:selectedValue={$TransactionsInterface.ui.cboInvoice} />
+					bind:selectedValue={$TransactionsInterface.ui.cboInvoice}
+				/>
 			</div>
 		</div>
 	</SectionReveal>
@@ -140,18 +145,22 @@
 					</div>
 				{/if}
 			{/if}
-			<div class="d-flex ms-auto ai-e gap-1">
-				<Dropdown
-					className="wfc"
-					bind:selectedValue={$ReportsInterface.reports.downloadType}
-					items={[
-						{ text: 'CSV', value: 3 },
-						{ text: 'PDF', value: 2 },
-						{ text: 'Tab', value: 4 },
-						{ text: 'Excel', value: 5 },
-					]} />
-				<Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => core.dl()} />
-			</div>
+
+			{#if $TransactionsInterface.ui.accountType !== accountType.DebitCard}
+				<div class="d-flex ms-auto ai-e gap-1">
+					<Dropdown
+						className="wfc"
+						bind:selectedValue={$ReportsInterface.reports.downloadType}
+						items={[
+							{ text: 'CSV', value: 3 },
+							{ text: 'PDF', value: 2 },
+							{ text: 'Tab', value: 4 },
+							{ text: 'Excel', value: 5 },
+						]}
+					/>
+					<Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => core.dl()} />
+				</div>
+			{/if}
 		</div>
 
 		<DataGrid search dynamicHeaders={$TransactionsInterface.data.debit.gridHeaders} mobileFlex={false} tabletColumnsIndex="0,1,2,3,4,5,11" mobileColumnsIndex="0,1,2,11">
@@ -164,7 +173,8 @@
 
 						<div class="g-c">
 							{#if item.type !== 9 && item.toWalletBB && !item.toWalletBB.startsWith('card:') && !item.toWalletBB.startsWith('DebitCard:')}
-								{eTransactionType[item.type]}<br />
+								{eTransactionType[item.type]}
+								<br />
 								( {item.toWalletBB.slice(-4)} )
 							{:else}
 								{eTransactionType[item.type]}
@@ -179,15 +189,19 @@
 						<div class="g-c">
 							{#if item.description !== ''}
 								{#if item.agreement !== ''}
-									{item.name}<br />
-									<span class="muted smaller">{item.description}</span><br />
+									{item.name}
+									<br />
+									<span class="muted smaller">{item.description}</span>
+									<br />
 									<span class="muted smaller">{item.agreement}</span>
 								{:else}
-									{item.name}<br />
+									{item.name}
+									<br />
 									<span class="muted smaller">{item.description}</span>
 								{/if}
 							{:else if item.agreement !== ''}
-								{item.name}<br />
+								{item.name}
+								<br />
 								<span class="muted smaller">{item.agreement}</span>
 							{:else}
 								{item.name}
@@ -206,10 +220,11 @@
 										text={_.GetLabel('Cancel Payment')}
 										kind="default"
 										size="xxs"
-										className="round p-1"
+										className="round p-1 as-s btn-w1"
 										icon="close"
 										iconSize={8}
-										onClick={() => core.cancelTransaction(item.ID)} />
+										onClick={() => core.cancelTransaction(item.ID)}
+									/>
 								{/if}
 							</div>
 						</div>
@@ -230,7 +245,8 @@
 									item.externalPrivateInvoiceDetails ? { text: 'Details', onClick: () => core.getReceipt(item.externalPrivateInvoiceID, false) } : null,
 									item.sourceBlockchainURL ? { text: _.GetLabel('Source Wallet'), onClick: () => window.open(item.sourceBlockchainURL, '_blank') } : null,
 									item.destinationBlockchainURL ? { text: 'Destination Wallet', onClick: () => window.open(item.destinationBlockchainURL, '_blank') } : null,
-								]}>
+								]}
+							>
 								<span class="gs_cm_title d-flex ai-c w100">ID: {item.ID}</span>
 							</Context>
 						</div>

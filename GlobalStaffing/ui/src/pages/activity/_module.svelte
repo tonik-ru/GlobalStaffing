@@ -41,7 +41,8 @@
 				{ name: 'Quickbooks', path: './quickbooks', title: _.GetLabel('Quickbooks'), visibility: $accountInformation.accountingToken },
 			]}
 			bind:activePath
-			on:select={handleTabNav} />
+			on:select={handleTabNav}
+		/>
 	</svelte:fragment>
 	<svelte:fragment slot="afterTabs">
 		{#if $device.mobile}

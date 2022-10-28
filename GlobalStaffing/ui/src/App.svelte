@@ -106,16 +106,23 @@
 	{#if appStarted}
 		{#if isProduction}
 			<link rel="stylesheet" href="/build/ContentTheme/{tID}/webapp-theme-__AppVersionND__.css?v=__AppVersion__" />
+			<link rel="apple-touch-icon" sizes="180x180" href="/build/ContentTheme/{tID}/favicon/apple-touch-icon.png" />
+			<link rel="icon" type="image/png" sizes="32x32" href="/build/ContentTheme/{tID}/favicon/favicon-32x32.png" />
+			<link rel="icon" type="image/png" sizes="16x16" href="/build/ContentTheme/{tID}/favicon/favicon-16x16.png" />
+			<link rel="mask-icon" href="/build/ContentTheme/{tID}/favicon/safari-pinned-tab.svg" color={themeSettings.maskIconColor} />
+			<link rel="shortcut icon" href="/build/ContentTheme/{tID}/favicon/favicon.ico" />
+			<link rel="manifest" href="/build/ContentTheme/{tID}/favicon/manifest.json" />
 		{:else}
 			<link rel="stylesheet" href="{src}/assets/ContentTheme/{tID}/webapp-theme.css?v=__AppVersion__" />
+			<link rel="apple-touch-icon" sizes="180x180" href="{src}/assets/ContentTheme/{tID}/favicon/apple-touch-icon.png" />
+			<link rel="icon" type="image/png" sizes="32x32" href="{src}/assets/ContentTheme/{tID}/favicon/favicon-32x32.png" />
+			<link rel="icon" type="image/png" sizes="16x16" href="{src}/assets/ContentTheme/{tID}/favicon/favicon-16x16.png" />
+			<link rel="mask-icon" href="{src}/assets/ContentTheme/{tID}/favicon/safari-pinned-tab.svg" color={themeSettings.maskIconColor} />
+			<link rel="shortcut icon" href="{src}/assets/ContentTheme/{tID}/favicon/favicon.ico" />
+			<link rel="manifest" href="{src}/assets/ContentTheme/{tID}/favicon/manifest.json" />
 		{/if}
 
 		<!-- PWA COLORS AND ICONS -->
-		<link rel="apple-touch-icon" sizes="180x180" href="{src}/assets/ContentTheme/{tID}/favicon/apple-touch-icon.png" />
-		<link rel="icon" type="image/png" sizes="32x32" href="{src}/assets/ContentTheme/{tID}/favicon/favicon-32x32.png" />
-		<link rel="icon" type="image/png" sizes="16x16" href="{src}/assets/ContentTheme/{tID}/favicon/favicon-16x16.png" />
-		<link rel="mask-icon" href="{src}/assets/ContentTheme/{tID}/favicon/safari-pinned-tab.svg" color={themeSettings.maskIconColor} />
-		<link rel="shortcut icon" href="{src}/assets/ContentTheme/{tID}/favicon/favicon.ico" />
 		<meta name="msapplication-TileColor" content={themeSettings.tileColor} />
 		<meta name="theme-color" content={$themeData.statusBarColor} />
 		<meta name="msapplication-navbutton-color" content={$themeData.statusBarColor} />
@@ -125,8 +132,6 @@
 	<link rel="preconnect" href="https://fonts.googleapis.com" />
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
 	<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
-
-	<link rel="manifest" href="{src}/assets/ContentTheme/{tID}/favicon/manifest.json" />
 </svelte:head>
 {#if appStarted}
 	<div id="bba" class="device_{deviceName} d-flex flex-column" style="opacity:0;">

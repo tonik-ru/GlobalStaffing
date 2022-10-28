@@ -7,7 +7,7 @@
 	import CompanySwitch from './CompanySwitch.svelte';
 	import { scrollY } from 'svelte-window-stores/viewport';
 	import Hamburger from './Hamburger.svelte';
-	import { device, mobilesearch, src, runA11yKeyup } from '../../services/utilities/general';
+	import { device, mobilesearch, src, runA11yKeyup, isProduction } from '../../services/utilities/general';
 	import Notifications from './Notifications.svelte';
 	import Wizard from '../Payments/Wizard.svelte';
 	import { onDestroy, onMount } from 'svelte';
@@ -157,7 +157,7 @@
 								class:me-4={wide}
 								on:click={() => $goto('/')}
 								on:keyup
-								src="{src}/assets/contenttheme/{$themeID}/logo-icon.svg"
+								src={isProduction ? `/build/ContentTheme/${$themeID}/logo-icon.svg` : `${src}/assets/ContentTheme/${$themeID}/logo-icon.svg`}
 								alt="logo"
 								style="margin-left:15px;"
 							/>
@@ -248,7 +248,7 @@
 							</Device>
 							<Device type="mobile">
 								<div class="flex-1 ai-c jc-c d-flex" on:keyup on:click={() => $goto('/')}>
-									<img class="bbLogo" src="{src}/assets/contenttheme/{$themeID}/logo-icon.svg" alt="logo" />
+									<img class="bbLogo" src={isProduction ? `/build/ContentTheme/${$themeID}/logo-icon.svg` : `${src}/assets/ContentTheme/${$themeID}/logo-icon.svg`} alt="logo" />
 								</div>
 							</Device>
 							<Device type="desktop">

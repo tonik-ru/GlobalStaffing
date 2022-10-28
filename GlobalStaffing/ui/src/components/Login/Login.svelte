@@ -2,7 +2,7 @@
 	import _ from '../../services/utilities/languages';
 	import { accountInformation, themeID } from '../../services/utilities/stores';
 	import { Button, Link, Input, Dropdown, Search, Label, Checkbox, SvgIcon, Countdown } from './../../services/elements';
-	import { src, device, isSafe } from '../../services/utilities/general';
+	import { src, device, isSafe, isProduction } from '../../services/utilities/general';
 	import { getParam, removeURLQuery } from '../../services/utilities/urls';
 	import { Regex } from '../../services/utilities/regex';
 	import Register from './Register.svelte';
@@ -128,7 +128,7 @@
 		<div class="logo_w z2 maxW100 d-flex flex-column ai-c jc-c {$device.desktop ? '' : 'p-3'}">
 			<img
 				class="logo {$device.mobile ? 'my-2' : 'my-4'}"
-				src="{src}/assets/ContentTheme/{$themeID}/{$LoginInterface.screens.register || $LoginInterface.screens.kyc ? 'logo-white.png' : 'logo-white.png'}"
+				src={isProduction ? `/build/ContentTheme/${$themeID}/logo-white.png` : `${src}/assets/ContentTheme/${$themeID}/logo-white.png`}
 				alt="Logo"
 			/>
 		</div>
@@ -565,7 +565,11 @@
 			</div>
 		{/if}
 		<div class="altBg_w">
-			<div id="altStyleBG" class="altStyle_bg z1" style="background-image:url('{src}/assets/ContentTheme/{$themeID}/altStyle-1.jpg');" />
+			<div
+				id="altStyleBG"
+				class="altStyle_bg z1"
+				style="background-image:url('{isProduction ? `/build/ContentTheme/${$themeID}/altStyle-1.jpg` : `${src}/assets/ContentTheme/${$themeID}/altStyle-1.jpg`}');"
+			/>
 		</div>
 	</main>
 {/if}

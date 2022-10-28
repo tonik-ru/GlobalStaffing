@@ -16,14 +16,18 @@ self.addEventListener('message', (event) => {
 cleanupOutdatedCaches();
 
 const hostname = location.hostname || undefined;
+const themeID = themeIDByDomain[hostname] || undefined;
 const filteredManifest = self.__WB_MANIFEST.filter((entry: any) => {
 	let include = true;
 	if (!entry.url.startsWith('assets/css/')) {
 		include = true;
-		// if (entry.url.startsWith("webapp-theme1"))
-		// if (hostname && !themeIDByDomain[hostname]) {
-		// 	include = false;
-		// }
+		if (entry.url.startsWith('ContentTheme/')) {
+			if (hostname && themeID) {
+				if (!entry.url.startsWith(`ContentTheme/${themeID}`)) {
+					include = false;
+				}
+			}
+		}
 	} else {
 		include = false;
 	}
