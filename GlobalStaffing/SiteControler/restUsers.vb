@@ -766,6 +766,29 @@ Public Class restUsers
         Return res
     End Function
 
+    Public Shared Function SaveCustomerTier(Request As HttpRequestMessage, req As SaveCustomerTierInput) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim C As Customer = SessionBasket.CurrentVisitor.Customers.FirstOrDefault(Function(x) x.ID = req.id)
+        Dim U As User = SessionBasket.CurrentVisitor.User
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", req.id))
+        params.Add(New SqlParameter("@versionStamp", DBNull.Value))
+        params.Add(New SqlParameter("@activeStatus", req.tierId))
+
+        Dim dt As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+
+        C.TierID = req.tierId
+
+        SessionBasket.Visitor.IsDirty = True
+        SessionBasket.Visitor = SessionBasket.Visitor
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
     Public Shared Function SaveCustomerGroup(Request As HttpRequestMessage, req As SaveCustomerGroupInput) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 

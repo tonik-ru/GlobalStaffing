@@ -506,6 +506,7 @@
     <Compile Include="Controller\Objects\Dto\ReplenishFeeAccountInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveAccountBulkInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveAnnouncementInput.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveCustomerTierInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTAssetResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTClientInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTDocumentInput.vb" />

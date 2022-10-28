@@ -389,12 +389,12 @@ Public Class restSettings
 
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", C.ID))
-        params.Add(New SqlParameter("@activeStatus", C.ActiveStatus))
+        'params.Add(New SqlParameter("@activeStatus", C.ActiveStatus))
         params.Add(New SqlParameter("@versionStamp", C.TimeStamp))
-        params.Add(New SqlParameter("@name", customer.name))
-        params.Add(New SqlParameter("@tag", customer.tag))
 
         If superUser Then
+            params.Add(New SqlParameter("@name", customer.name))
+            params.Add(New SqlParameter("@tag", customer.tag))
             If customer.tierID > 0 Then params.Add(New SqlParameter("@tierID", customer.tierID))
             params.Add(New SqlParameter("@maxEthGasPrice", customer.maxEthGasPrice))
             params.Add(New SqlParameter("@entryWallet", customer.entryWallet.Trim))  'TODO: validate wallet type
@@ -458,8 +458,8 @@ Public Class restSettings
             Else
                 params.Add(New SqlParameter("@outgoingAgreements", 0))
             End If
-
         End If
+
         params.Add(New SqlParameter("@company", customer.company))
         params.Add(New SqlParameter("@address1", customer.address1))
         params.Add(New SqlParameter("@address2", customer.address2))
@@ -476,7 +476,7 @@ Public Class restSettings
         params.Add(New SqlParameter("@language", C.DefaultLanguage))
         params.Add(New SqlParameter("@historyDays", C.HistoryDays))
 
-        C.ActiveStatus = customer.activeStatus
+        'C.ActiveStatus = customer.activeStatus
         C.Name = customer.name
         C.Tag = customer.tag
         C.MaxEthGasPrice = customer.maxEthGasPrice

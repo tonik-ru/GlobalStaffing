@@ -1117,6 +1117,12 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.UserAuthAttribute> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveCustomerTier(<FromBody> req As SaveCustomerTierInput) As HttpResponseMessage
+        Return restUsers.SaveCustomerTier(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.UserAuthAttribute> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function saveKYC(<FromBody> req As kycView1) As HttpResponseMessage
         Return restUsers.SaveKYC(Request, req)
     End Function

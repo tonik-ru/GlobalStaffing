@@ -198,7 +198,7 @@ RETURNS @balance TABLE (
     )
 AS
 BEGIN
-	declare @accountID int, @typeID int, @groupID int, @amountFiat money, @amountCoin decimal(38, 18), @amountCoinPending decimal(38, 18), @amountFiatPending money, @amountFiatTotal money, @interestFiatPending money, @dt datetime, @amountEarned money, @toAmountCoinPending decimal(38, 18)
+	declare @accountID int, @typeID int, @amountFiat money, @amountCoin decimal(38, 18), @amountCoinPending decimal(38, 18), @amountFiatPending money, @amountFiatTotal money, @interestFiatPending money, @dt datetime, @amountEarned money, @toAmountCoinPending decimal(38, 18)
 
 	if @walletAddress like 'plaid%'
 		select @accountID = a.id, @typeID = typeID, @coinCode = ''
@@ -212,12 +212,12 @@ BEGIN
 				and app.deleteDate is null and a.deleteDate is null
 	else
 		if @coinCode = '' --bank/exchange
-			select @accountID = a.id, @typeID = typeID, @groupID=app.groupID, @coinCode = isnull(app.bankName,'USDC') 
+			select @accountID = a.id, @typeID = typeID, @coinCode = isnull(app.bankName,'USDC') 
 			from vCustomerApp app inner join customerAccount a on a.appGroupID = app.groupID 
 			where app.customerID = @customerID and bankID = @walletAddress 
 					and app.deleteDate is null and a.deleteDate is null
 		else
-			select @accountID = a.id, @groupID=app.groupID,
+			select @accountID = a.id, 
 				 @typeID = case when a.typeID = 2 and isnull(secretKeyID,'') = '' and isnull(bbSecretKeyID,'') = '' then 5 --readonly wallet = exchange
 							when a.typeID = 7 then 2 --internal use = storage
 							when a.typeID is not null then a.typeID 
@@ -247,23 +247,23 @@ BEGIN
 			if (@coinCode = 'USDC' or @coinCode = '')
 			begin
 				select @amountCoin =
-				(select isnull((select 'amount' = sum(toAmount) from transactions where customerID = @customerID and toGroupID = @groupID and confirmStatus in (2,3) and (@uptoID = 0 or id < @upToID) and toCoinCode = @coinCode),0))
+				(select isnull((select 'amount' = sum(toAmount) from transactions where customerID = @customerID and toWallet = @walletAddress and confirmStatus in (2,3) and (@uptoID = 0 or id < @upToID) and toCoinCode = @coinCode),0))
 				-
-				(select isnull((select 'amount' = sum(fromAmount) from transactions where customerID = @customerID and fromGroupID = @groupID and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode),0))
+				(select isnull((select 'amount' = sum(fromAmount) from transactions where customerID = @customerID and fromWallet = @walletAddress and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode),0))
 		
 				set @amountFiat = FLOOR(@amountCoin * 100) / 100
 			end
 			else
 			begin
 				select @amountCoin =
-				(select isnull((select 'amount' = sum(toAmount) from transactions where customerID = @customerID and toGroupID = @groupID  and confirmStatus in (2,3) and (@uptoID = 0 or id < @upToID) and toCoinCode =@coinCode ),0))
+				(select isnull((select 'amount' = sum(toAmount) from transactions where customerID = @customerID and toWallet = @walletAddress  and confirmStatus in (2,3) and (@uptoID = 0 or id < @upToID) and toCoinCode =@coinCode ),0))
 				-
-				(select isnull((select 'amount' = sum(fromAmount) from transactions where customerID = @customerID and fromGroupID = @groupID  and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode),0))
+				(select isnull((select 'amount' = sum(fromAmount) from transactions where customerID = @customerID and fromWallet = @walletAddress  and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode),0))
 
 				select @amountFiat =
-				(select isnull((select 'amount' = sum(toAmountFiat) from transactions where customerID = @customerID and toGroupID = @groupID and confirmStatus in (2,3) and (@uptoID = 0 or id < @upToID) and toCoinCode = @coinCode),0))
+				(select isnull((select 'amount' = sum(toAmountFiat) from transactions where customerID = @customerID and toWallet = @walletAddress and confirmStatus in (2,3) and (@uptoID = 0 or id < @upToID) and toCoinCode = @coinCode),0))
 				-
-				(select isnull((select 'amount' = sum(fromAmountFiat) from transactions where customerID = @customerID and fromGroupID = @groupID and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode),0))
+				(select isnull((select 'amount' = sum(fromAmountFiat) from transactions where customerID = @customerID and fromWallet = @walletAddress and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode),0))
 
 				set @amountFiat = FLOOR(@amountFiat * 100) / 100
 			end
@@ -5905,13 +5905,13 @@ as
 
 			if @status = 1
 			begin
-				select @upTime = DATEDIFF(MINUTE,max(createDate),getdate()) from nftMininStatsWorkers where assetID = @aID and activeStatus in (2,3,4)
+				select top 1 @upTime = DATEDIFF(MINUTE,createDate,getdate()) from nftMininStatsWorkers where assetID = @aID and activeStatus in (2,3,4) order by createDate desc
 				if @upTime is null
 					select @upTime = DATEDIFF(minute,createDate,getdate()) from customerNftAsset where id = @aID 
 			end
 			else if @status in (3,4)
 			begin
-				select @upTime = DATEDIFF(MINUTE,max(createDate),getdate()) * -1 from nftMininStatsWorkers where assetID = @aID and activeStatus in (1,2)
+				select top 1 @upTime = DATEDIFF(MINUTE,createDate,getdate()) * -1 from nftMininStatsWorkers where assetID = @aID and activeStatus in (1,2) order by createDate desc
 				if @upTime is null
 					select @upTime = DATEDIFF(minute,createDate,getdate()) * -1 from customerNftAsset where id = @aID 
 			end
@@ -5926,15 +5926,15 @@ as
 			from nftMininStatsWorkers w
 			where w.id = @wID
 
-			if @status in (2,3,4)
-			begin
-				declare @lastOnlineDt datetime 
-				select top 1 @lastOnlineDt = createDate from nftMininStatsWorkers where assetID = @aID and activeStatus = 1 order by createDate desc
+			--if @status in (2,3,4)
+			--begin
+			--	declare @lastOnlineDt datetime 
+			--	select top 1 @lastOnlineDt = createDate from nftMininStatsWorkers where assetID = @aID and activeStatus = 1 order by createDate desc
 
-				if not exists(select 1 from customerNftAssetAlert where assetID = @aID and createDate > isnull(@lastOnlineDt,'1/1/2000') and status = @status)
-					insert into @alertWorkers
-					select @aID, @status 
-			end
+			--	if not exists(select 1 from customerNftAssetAlert where assetID = @aID and createDate > isnull(@lastOnlineDt,'1/1/2000') and status = @status)
+			--		insert into @alertWorkers
+			--		select @aID, @status 
+			--end
 
 			FETCH NEXT FROM cur into @wID, @aID
 		end
