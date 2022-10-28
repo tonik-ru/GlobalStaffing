@@ -30,8 +30,10 @@
 	import { Button, SvgIcon } from './../../services/elements';
 	import { createEventDispatcher } from 'svelte';
 	import { device, scrollTo, removeItemFromArray, runA11yKeyup } from '../../services/utilities/general';
+	import { themeData, route } from '../../services/utilities/stores';
 	import { deleteParams } from '../../services/utilities/urls';
 	import { goto, activeRoute, afterUrlChange, params } from '@roxi/routify';
+	import { updateStatusBarColor } from '../../services/misc/statusBarColor';
 
 	export let id = '';
 	let randomN = Math.floor(Math.random() * 10000);
@@ -111,11 +113,29 @@
 		}
 	}
 
-	$: if (open) {
-		closeTriggered = false;
-		handleBodyScroller();
+	$: if (open === true && isMounted) {
+		onOpen();
 	}
 
+	const onOpen = () => {
+		closeTriggered = false;
+		modals += 1;
+		if (fullSize || kind == 'full' || kind == 'crystal' || (kind == 'page' && !$device.desktop)) fullscreenModals += 1;
+		if (modals == 1) {
+			rememberPositionTop = window.scrollY;
+		}
+		$route.modalComponent.modals = modals;
+		$route.modalComponent.fullscreenModals = fullscreenModals;
+
+		dispatch('open');
+		document.addEventListener('keydown', escKeyClose, true);
+
+		setSize();
+		handleBodyScroller();
+		updateStatusBarColor();
+	};
+
+	let isMounted = false;
 	onMount(async () => {
 		closeTriggered = false;
 		if (forceCloseOtherModals) {
@@ -138,22 +158,7 @@
 			body.insertAdjacentElement('beforeend', ref);
 		}
 
-		modals += 1;
-		if (fullSize || kind == 'full' || kind == 'crystal' || (kind == 'page' && !$device.desktop)) fullscreenModals += 1;
-		if (modals == 1) {
-			rememberPositionTop = window.scrollY;
-		}
-
-		// clearTimeout(mTmr);
-		// mTmr = setTimeout(async () => {
-		// 	mounted = true;
-		// 	// await setSize();
-		// }, 500);
-		await setSize();
-		await handleBodyScroller();
-
-		dispatch('open');
-		document.addEventListener('keydown', escKeyClose, true);
+		isMounted = true;
 	});
 
 	$afterUrlChange(() => {
@@ -200,6 +205,9 @@
 		modals -= 1;
 		if (modals < 0) modals = 0;
 		if (fullSize || kind == 'full' || kind == 'crystal' || (kind == 'page' && !$device.desktop)) fullscreenModals -= 1;
+		if (fullscreenModals < 0) fullscreenModals = 0;
+		$route.modalComponent.modals = modals;
+		$route.modalComponent.fullscreenModals = fullscreenModals;
 		if (!modals) {
 			bodyScroller = true;
 			body.classList.remove('noScroll');
@@ -437,7 +445,7 @@
 	};
 </script>
 
-{#if open}
+{#if isMounted && open}
 	<div {id} class="bbModal {fullSize ? 'full' : ''} kind-{kind}" bind:this={ref} data-count={modals} data-caller={caller || undefined} data-uniq={uniqueID}>
 		<div class="OBBG {fullSize ? 'full' : ''} {look == 'crystal' ? 'bg-blur' : ''}" in:animateBG />
 		{#if allowTopClose && fullSize && $device.desktop}

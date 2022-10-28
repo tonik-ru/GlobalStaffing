@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Device, Search, Boundary } from '../../services/elements';
-	import { themeID } from '../../services/utilities/stores';
+	import { themeID, themeData, route } from '../../services/utilities/stores';
 	import { permissions } from '../../services/utilities/permissions';
 	import Data from '../../services/utilities/data';
 	import Storage from '../../services/utilities/storage';
@@ -13,6 +13,7 @@
 	import { onDestroy, onMount } from 'svelte';
 	import { goto, afterUrlChange, params, activeRoute } from '@roxi/routify';
 	import Announcements from './Announcements.svelte';
+	import { updateStatusBarColor } from '../../services/misc/statusBarColor';
 
 	export let wide = false;
 
@@ -79,17 +80,17 @@
 
 	let routeName, pageTitle;
 	let passFunction = '';
-	let isDashboard = false;
 
 	$: {
 		routeName = $activeRoute.leaf.node.meta?.title ? $activeRoute.leaf.node.meta.title : $activeRoute.leaf.node.name;
 		pageTitle = routeName == '[any]' ? '' : routeName;
 		if (routeName === 'Dashboard') {
-			isDashboard = true;
+			$route.isDashboard = true;
 		} else {
-			isDashboard = false;
+			$route.isDashboard = false;
 		}
-		if (isDashboard || ($activeRoute.leaf.node.name.toLowerCase() == 'index' && !routeName)) pageTitle = '';
+		updateStatusBarColor();
+		if ($route.isDashboard || ($activeRoute.leaf.node.name.toLowerCase() == 'index' && !routeName)) pageTitle = '';
 
 		if (passFunction) {
 			if (passFunction == 'wizard-0') {
@@ -131,7 +132,7 @@
 	onDestroy(() => {});
 </script>
 
-<div id="bbHeader" class="container-fluid p0 w100 {isDashboard && $device.mobile ? 'bbH_dash' : ''}" bind:this={ref}>
+<div id="bbHeader" class="container-fluid p0 w100 {$route.isDashboard && $device.mobile ? 'bbH_dash' : ''}" bind:this={ref}>
 	{#if $permissions.isLoggedIn}
 		<Notifications />
 	{/if}

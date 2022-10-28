@@ -115,8 +115,8 @@ export default defineConfig({
 				{
 					preserveTimestamps: true,
 					src: 'assets',
-					dest: '../',
-				},
+					dest: '../'
+				}
 			],
 		}),
 		VitePWA({

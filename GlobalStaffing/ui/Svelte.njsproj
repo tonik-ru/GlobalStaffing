@@ -748,6 +748,7 @@
     <TypeScriptCompile Include="src\global.d.ts" />
     <TypeScriptCompile Include="src\iconsViewer.ts" />
     <TypeScriptCompile Include="src\registerSW.ts" />
+    <TypeScriptCompile Include="src\services\misc\statusBarColor.ts" />
     <TypeScriptCompile Include="src\services\misc\tagsColors.ts" />
     <TypeScriptCompile Include="src\services\misc\themes.ts" />
     <TypeScriptCompile Include="src\services\misc\types.ts" />

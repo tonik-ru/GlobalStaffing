@@ -38,7 +38,7 @@
 			format={$PaymentsInterface.ui.amountFormat}
 			onInput={() => payments.clearPrefill()}
 		/>
-		{$PaymentsInterface.transactionInput.amount}
+
 		{#if $PaymentsInterface.objects.availableAssets.length > 1}
 			<Dropdown
 				coins

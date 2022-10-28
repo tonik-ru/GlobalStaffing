@@ -6,10 +6,11 @@
 	// import * as Sentry from '@sentry/browser';
 	// import { Integrations } from '@sentry/tracing';
 	import { ModalHandler } from './services/elements';
-	import { themeID } from './services/utilities/stores';
+	import { themeID, themeData } from './services/utilities/stores';
 	import { browserSupportClasses } from './services/utilities/browsersupport';
 	import { src, device, isProduction } from './services/utilities/general';
 	import { readColorScheme } from './components/Settings/Personal/Appearance.svelte';
+	import { updateStatusBarColor } from './services/misc/statusBarColor.js';
 	import Theme from './services/misc/themes';
 	import Storage from './services/utilities/storage';
 	import { handleInit } from './main-shared';
@@ -49,7 +50,9 @@
 		tID = $themeID;
 		themeSettings = new Theme(tID);
 		webName = themeSettings.themeName;
-
+		$themeData.defaults.bgPanelsColor = themeSettings.bgPanelsColor;
+		$themeData.defaults.statusBarColor = themeSettings.statusBarColor;
+		updateStatusBarColor();
 		// if (isProduction) {
 		await bbaRegisterSW();
 		// }
@@ -104,7 +107,9 @@
 		<link rel="mask-icon" href="{src}/assets/ContentTheme/{tID}/favicon/safari-pinned-tab.svg" color={themeSettings.maskIconColor} />
 		<link rel="shortcut icon" href="{src}/assets/ContentTheme/{tID}/favicon/favicon.ico" />
 		<meta name="msapplication-TileColor" content={themeSettings.tileColor} />
-		<meta name="theme-color" content={themeSettings.themeColor} />
+		<meta name="theme-color" content={$themeData.statusBarColor} />
+		<meta name="msapplication-navbutton-color" content={$themeData.statusBarColor} />
+		<meta name="apple-mobile-web-app-status-bar-style" content={$themeData.statusBarColor} />
 		<!-- END PWA COLORS AND ICONS -->
 	{/if}
 	<link rel="preconnect" href="https://fonts.googleapis.com" />

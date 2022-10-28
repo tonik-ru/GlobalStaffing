@@ -1,6 +1,5 @@
 <script>
 	import { onMount } from 'svelte';
-	// import Dashboard from '../components/Dashboard/Dashboard.svelte';
 	import Wallets from '../components/Dashboard/Wallets.svelte';
 	import Activity from '../components/Dashboard/Activity.svelte';
 	import { accountInformation } from '../services/utilities/stores';

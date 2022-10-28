@@ -1,4 +1,4 @@
-import { writable, derived, type Writable, readable } from 'svelte/store';
+import { writable, derived, type Writable } from 'svelte/store';
 
 // GENERAL STORES
 export const sessionSettings = writable(undefined);
@@ -116,6 +116,31 @@ export const allTokens = derived(sessionSettings, ($sessionSettings) => {
 export const userAccounts = writable(undefined);
 
 export const latestFetchStatus = writable(0); // while fetch pending value will be -1
+
+/* ROUTE */
+interface routeObjectModalComponent {
+	modals: number;
+	fullscreenModals: number;
+}
+class routeObject {
+	isDashboard: boolean = false;
+	modalComponent: routeObjectModalComponent = {
+		modals: 0,
+		fullscreenModals: 0,
+	};
+}
+export const route: Writable<routeObject> = writable(new routeObject());
+
+/* THEME DATA */
+interface themeDataDefaults {
+	statusBarColor: string;
+	bgPanelsColor: string;
+}
+interface themeData {
+	statusBarColor: string;
+	defaults?: themeDataDefaults;
+}
+export const themeData: Writable<themeData> = writable({ statusBarColor: '#FFFFFF', defaults: { statusBarColor: '#FFFFFF', bgPanelsColor: '#FFFFFF' } });
 
 class StoreObjectData {
 	object?: string; // content/object of a store
