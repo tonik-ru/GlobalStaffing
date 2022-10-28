@@ -23,16 +23,15 @@
 		Link,
 	} from '../../../services/elements';
 	import { Miners, MinersInterface, Assets } from './services';
-	import { menus } from '../../../services/utilities/stores';
 	import { permissions } from '../../../services/utilities/permissions';
 	import { delegate } from 'tippy.js';
 	import { fly } from 'svelte/transition';
-	import { device } from '../../../services/utilities/general';
+	import { device, runA11yKeyup } from '../../../services/utilities/general';
 	import Data from '../../../services/utilities/data';
 	import { ActivityLoader } from '../../../services/loaders';
 	import { FormatString } from '../../../services/utilities/format';
 	import Tabs from '../../elements/Tabs.svelte';
-	import { afterUrlChange, beforeUrlChange } from '@roxi/routify';
+	import { afterUrlChange } from '@roxi/routify';
 
 	const core = new Miners();
 	let data = new Data();
@@ -776,7 +775,7 @@
 				</span>
 			</div>
 			<Input placeholder="New tag..." className="flex-1" nativeAutocomplete={false} bind:value={newTag} />
-			<Input placeholder="Expire date..." type="date" className="w20" style="min-width:130px" bind:value={newDate} />
+			<Input placeholder="Expire date..." type="date" min={new Date(Date.now() - 86400000)} maxYear={2} className="w20" style="min-width:130px" bind:value={newDate} />
 			<Button
 				text="Add Tag"
 				onClick={() => {
@@ -798,8 +797,18 @@
 					<ColorSelector bind:selectedColor={tag.color} on:select={() => handleTagUpdate(tag)} />
 					<Input bind:value={tag.icon} size="sm" placeholder="Emoji" nativeAutocomplete={false} className="w15" onInput={() => handleTagUpdate(tag)} />
 					<Input bind:value={tag.tag} size="sm" placeholder="Tag" nativeAutocomplete={false} className="flex-2" onKeyUp={() => handleTagUpdate(tag)} />
-					<Input bind:value={tag.dueDate} size="sm" placeholder="Expire date..." type="date" className="w20" style="min-width:130px" onInput={() => handleTagUpdate(tag)} />
-					<span class="c-p p-2" on:click={() => core.deleteTag(tag)}>
+					<Input
+						bind:value={tag.dueDate}
+						size="sm"
+						min={new Date(Date.now() - 86400000)}
+						maxYear={2}
+						placeholder="Expire date..."
+						type="date"
+						className="w20"
+						style="min-width:130px"
+						onInput={() => handleTagUpdate(tag)}
+					/>
+					<span class="c-p p-2" role="button" tabindex="0" on:keyup={(e) => runA11yKeyup(e, core.deleteTag, tag)} on:click={() => core.deleteTag(tag)}>
 						<SvgIcon icon="trash-o" size={18} />
 					</span>
 					<!-- <span class="btn btn-default" on:click={() => core.deleteTag(tag)}><SvgIcon icon="trash-o" size={18} className="text-danger m0 p0" /></span> -->
