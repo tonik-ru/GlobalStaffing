@@ -366,6 +366,8 @@ Public Class ReservePoolMgr
         Dim totalAvailableAmount = poolWallets.Select(Function(x) x.Balance).DefaultIfEmpty().Sum() - mintedAmountCoin
         Dim maxAvailable = poolWallets.Select(Function(x) x.Balance).DefaultIfEmpty().Max()
         Dim biggestWallet = poolWallets.FirstOrDefault(Function(x) x.Balance = maxAvailable)
+        Dim reserveRule = pool.ReserveRules.FirstOrDefault(Function(x) String.Compare(x.CoinCode, coin.CoinCode, True) = 0 AndAlso String.Compare(x.Network, coin.Network, True) = 0)
+        Dim replenishmentAmount = If(reserveRule IsNot Nothing, reserveRule.TargetBalanceCoin, 0D)
 
         Dim availableInSingleWallet = maxAvailable >= amountCoin
 
@@ -373,7 +375,7 @@ Public Class ReservePoolMgr
             _log?.Info($"ReservePoolMgr.ReserveAvailable", $"Reserve not available in single wallet. Requested: {amountCoin}, BestWallet: {biggestWallet}")
         End If
 
-        If totalAvailableAmount < amountCoin Then
+        If totalAvailableAmount < amountCoin AndAlso replenishmentAmount < amountCoin Then
             Return eReserveAvailability.NotAvailable
         ElseIf availableInSingleWallet Then
             Return eReserveAvailability.AvailableInSingleWallet
