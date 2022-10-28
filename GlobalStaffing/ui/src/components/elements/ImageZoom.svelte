@@ -129,7 +129,7 @@
 	const toggleHover = (direction) => {
 		if ($device.desktop && zoomHover) {
 			if (imageGrabbed && direction == 'out') return;
-			if (direction == 'in' && !imageGrabbed) {
+			if (direction == 'in') {
 				hovering = true;
 				return;
 			}
