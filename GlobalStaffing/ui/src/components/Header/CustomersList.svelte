@@ -7,7 +7,6 @@
 	import { onMount, createEventDispatcher } from 'svelte';
 	import { scale } from 'svelte/transition';
 	import { quintOut } from 'svelte/easing';
-	import Storage from '../../services/utilities/storage';
 	import { goto } from '@roxi/routify';
 	import SmoothScrollbar from 'smooth-scrollbar';
 	import { runA11yKeyup } from '../../services/utilities/general';
@@ -21,12 +20,13 @@
 	$: preventClose = false;
 	$: subTmr = undefined;
 
-	const storage = new Storage();
 	let renderCustomers = false,
 		scrollBarClicked = false,
 		companyFilter,
-		ref;
-	var scrollBar;
+		userClipboard = '',
+		ref,
+		clipboard = false,
+		scrollBar;
 
 	$: if (customers !== undefined && ref) {
 		renderCustomers = true;
@@ -71,8 +71,6 @@
 	};
 
 	const customerPin = async (pin, item, id) => {
-		event.preventDefault();
-		event.stopPropagation();
 		let cList = customers;
 		if (pin) {
 			cList['pinned'].push(cList['notpinned'][item]);
@@ -100,19 +98,16 @@
 			});
 		}
 		customers = cList;
-		createScrollBar(ref);
-		const savePin = await fetch.POSTJSON('saveCustomerPin', { id: id, pinned: pin });
+		// createScrollBar(ref); // this was the reason for hiding list
+		await fetch.POSTJSON('saveCustomerPin', { id: id, pinned: pin });
 	};
 
-	let userClipboard = '';
 	onMount(async () => {
 		document.addEventListener('mousedown', handleMouseDown, true);
 		document.addEventListener('mouseup', handleMouseUp, true);
 
 		userClipboard = await userInformation();
 	});
-
-	let clipboard = false;
 
 	const handleNavClick = (path) => {
 		$goto(path);
@@ -131,7 +126,8 @@
 							tabindex="0"
 							role="button"
 							on:keyup={(e) => runA11yKeyup(e, $goto, '/settings/personal/user')}
-							on:click={() => $goto('/settings/personal/user')}>
+							on:click={() => $goto('/settings/personal/user')}
+						>
 							{$accountInformation.firstName}
 							{#if $accountInformation.kycApproved}
 								<SvgIcon icon="check-circle-green" size={12} data-tip="KYC approved" />
@@ -144,7 +140,8 @@
 									tabindex="0"
 									role="button"
 									on:keyup={(e) => runA11yKeyup(e, location.replace, '/login?getKYC')}
-									on:click|preventDefault={() => location.replace('/login?getKYC')}>
+									on:click|preventDefault={() => location.replace('/login?getKYC')}
+								>
 									<SvgIcon icon="warning-red" size={14} data-tip="KYC not submitted" />
 								</span>
 							{/if}
@@ -168,7 +165,8 @@
 					iconSize="xxxs"
 					iconAlign="center"
 					kind="white"
-					className="bbCSw_sc_i  " />
+					className="bbCSw_sc_i  "
+				/>
 				<Button data-tip="Settings" onClick={() => handleNavClick('/settings')} icon="settings" iconSize="xxxs" iconAlign="center" kind="primary" className="bbCSw_sc_i set " />
 				<Button data-tip="Logoff" onClick={() => userLogoff(false, true, false)} icon="power-off" iconSize="xxxs" iconAlign="center" kind="danger" className="bbCSw_sc_i lout" />
 			</div>
@@ -198,7 +196,8 @@
 												POSTURL="usersLogin"
 												POSTJSON={{ switchC: company['link'] }}
 												on:submit={() => switchCustomer(company['link'])}
-												bind:modalOpen={preventClose}>
+												bind:modalOpen={preventClose}
+											>
 												<div class="w100 db company_btn_i d-flex flex-column jc-c ai-c">
 													<Link icon="pin-unset" className="text-muted p-a l0 l-l c_pin active" iconSize="xs" onClick={() => customerPin(false, i, company['id'])} />
 													<span class="tag db t-6 fs80 text-muted w100">{company['tag']}</span>
@@ -223,7 +222,8 @@
 												POSTURL="usersLogin"
 												POSTJSON={{ switchC: company['link'] }}
 												on:submit={() => switchCustomer(company['link'])}
-												bind:modalOpen={preventClose}>
+												bind:modalOpen={preventClose}
+											>
 												<div class="w100 db company_btn_i d-flex flex-column jc-c ai-c">
 													<Link icon="pin-set" className="text-muted p-a l0 l-l c_pin" iconSize="sm" onClick={() => customerPin(true, i, company['id'])} />
 													<span class="tag db t-6 fs80 text-muted w100">{company['tag']}</span>
