@@ -77,7 +77,8 @@
 			{ name: 'Details', title: 'Details' },
 		]}
 		on:select
-		bind:activeComponent />
+		bind:activeComponent
+	/>
 
 	<div class={activeComponent == 'History' ? '' : 'dn'}>
 		<div class="AlignCenter w100" style="max-width: 400px;">
@@ -107,7 +108,8 @@
 											{ text: '$100.00', value: 100 },
 										]}
 										on:select={() => coreSettings.saveReplenishAmount()}
-										bind:selectedValue={$SettingsInterface.data.customer.feeReplenishAmount} />
+										bind:selectedValue={$SettingsInterface.data.customer.feeReplenishAmount}
+									/>
 								{/if}
 							</div>
 						</div>
@@ -137,7 +139,10 @@
 					class="btn btn-default btn-xxs round mt-2 mmt-0"
 					on:click={() => {
 						coreSettings.openModal('download');
-					}}>Download</button>
+					}}
+				>
+					Download
+				</button>
 			</div>
 			<h3 class="mb-0 mh5 mfl mmt-1 mh5">Transaction History</h3>
 		</div>
@@ -242,7 +247,8 @@
 			keepOpen
 			on:submit={() => coreSettings.saveReplenishFeeAmount(amount, fromAccountID, fromAccountBalanceFiat)}
 			bind:open={$SettingsInterface.modal.open}
-			actionText="Replenish">
+			actionText="Replenish"
+		>
 			<div class="col-12" id="replenishModal">
 				<span class="db mb-2 t-6">From Account:</span>
 				<Dropdown
@@ -254,7 +260,8 @@
 					itemsConstructor="value2:balanceFiat"
 					accounts={fromAccounts}
 					bind:selectedValue={fromAccountID}
-					bind:selectedValue2={fromAccountBalanceFiat} />
+					bind:selectedValue2={fromAccountBalanceFiat}
+				/>
 
 				<span class="db mb-2 t-6">Available Replenish Packages:</span>
 
@@ -273,8 +280,12 @@
 				<p>Gas Account is used to pay for future transactions and doesn't expire</p>
 				{#if amount}
 					<span class="d-flex jc-between">
-						<p>Current balance: <span class="fw-bold">{FormatString.Currency($escrow)}</span></p>
-						<p>After replenishment: <span class="fw-bold">{FormatString.Currency($escrow + amount)}</span></p>
+						<p>
+							Current balance: <span class="fw-bold">{FormatString.Currency($escrow)}</span>
+						</p>
+						<p>
+							After replenishment: <span class="fw-bold">{FormatString.Currency($escrow + amount)}</span>
+						</p>
 					</span>
 				{/if}
 			</div>
@@ -294,10 +305,10 @@
 			type="Modal"
 			kind="success"
 			message
-			hidePrimaryButton
 			bind:open={$SettingsInterface.states.saveReplenish}
 			text={$SettingsInterface.data.customer.feeReplenishAmount == '0' && !amount ? 'Account will not be funded shortly.' : 'Account will be funded shortly.'}
-			on:close={() => ($SettingsInterface.modal.open = false)} />
+			on:close={() => ($SettingsInterface.modal.open = false)}
+		/>
 	{/if}
 
 	{#if $SettingsInterface.modal.error && $SettingsInterface.modal.open && $SettingsInterface.modal.type == 'error'}

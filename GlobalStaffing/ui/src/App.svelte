@@ -91,7 +91,7 @@
 	<meta name="appVersion" content="__AppVersion__" />
 
 	{#if isProduction}
-		<link rel="stylesheet" href="/build/bba-bundle.css?v=__AppVersion__" />
+		<link rel="stylesheet" href="/build/bba-bundle-__AppVersionND__.css?v=__AppVersion__" />
 	{/if}
 	{#if appStarted}
 		<link rel="stylesheet" href="{src}/assets/ContentTheme/{tID}/webapp-theme.css?v=__AppVersion__" />

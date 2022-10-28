@@ -19,6 +19,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 dns.setDefaultResultOrder('verbatim'); // changes dev 127.0.0.1 to localhost -- dev recaptcha doesn't work with 127.0.0.1
 
 const appVersion = process.env.npm_package_version;
+const appVersionND = appVersion.replaceAll(".","")
 let production = process.env.NODE_ENV === 'production';
 let serverMode = false; // used to handle differnt API endpoints // localhost:44339 or globaltest.com // will also set PRODUCTION to TRUE!
 
@@ -190,7 +191,12 @@ export default defineConfig({
 				// 	vendor: bundleVendorChunks(dependencies),
 				//   },
 				assetFileNames: (assetInfo) => {
-					if (assetInfo.name === 'style.css') return 'bba-bundle.css';
+					if (assetInfo.name === 'style.css') {
+						return `bba-bundle-${appVersionND}.css`;
+					}
+					if (assetInfo.name === 'webapp-theme.css') { 
+						return `webapp-theme-${appVersionND}.css`;
+					}
 					return '[name].[ext]';
 				},
 				chunkFileNames: '[name]-[hash].js',
@@ -209,6 +215,7 @@ export default defineConfig({
 		'process.env.DEVICE': JSON.stringify('desktop'),
 		'process.env.PRODUCTION': production,
 		'process.env.SERVERMODE': serverMode,
-		"__AppVersion__": appVersion
+		"__AppVersion__": appVersion,
+		"__AppVersionND__": appVersionND
 	},
 });

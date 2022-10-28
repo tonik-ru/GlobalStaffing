@@ -25,7 +25,8 @@
 		id={'trans_' + data.ID}
 		class="trans_p recent {expand ? 'inDetails b-r' : 'br-100'} bg-default px-3 py-2 p-r flex-column {className}"
 		use:hoverClass={{ delay: 0 }}
-		class:active={expand}>
+		class:active={expand}
+	>
 		<!--on:mouseenter={() => {
 			hovered = true;
 		}}
@@ -42,9 +43,10 @@
 							{#if data.Account}
 								{data.Account.name}
 							{/if}
-						</span></span>
+						</span>
+					</span>
 					{#if data.confirmStatus == 3}
-						<span class="text-muted fs80 lh-1"> | Cancelled</span>
+						<span class="text-muted fs80 lh-1">| Cancelled</span>
 					{/if}
 				</div>
 				<span class="fs90 t-4 lh-1">
@@ -63,7 +65,8 @@
 						? data.lastError
 						: 'Error Occurred'
 					: undefined}
-				class:c-p={data.confirmStatus == 3 || data.lastError}>
+				class:c-p={data.confirmStatus == 3 || data.lastError}
+			>
 				<span class="d-flex gap-1 ai-c nowrap">
 					<span class="nowrap">
 						{data.outgoing ? '-' + FormatString.Currency(data.fromAmountFiat) : FormatString.Currency(data.toAmountFiat)}
@@ -89,7 +92,8 @@
 						data.externalPrivateInvoiceID && data.externalPrivateInvoiceDetails
 							? { text: 'Receipt (detailed)', onClick: () => core.getReceipt(data.externalPrivateInvoiceID, false) }
 							: null,
-					]}>
+					]}
+				>
 					<span class="gs_cm_title d-flex ai-c w100">
 						ID: {data.ID}
 					</span>
@@ -131,7 +135,8 @@
 		taskID={2}
 		on:close={() => core.helpClickExit()}
 		bind:open={$AccountsInterface.modals.HelpDeskModal.open}
-		addonData={{ transactionID: data.ID, lastError: data.lastError }} />
+		addonData={{ transactionID: data.ID, lastError: data.lastError }}
+	/>
 {/if}
 
 {#if $AccountsInterface.modals.receiptModal.open && data.ID == $AccountsInterface.modals.receiptModal.id}
@@ -141,7 +146,8 @@
 		on:submit={() => core.saveNote()}
 		on:close={() => core.helpClickExit('notes')}
 		bind:open={$AccountsInterface.modals.receiptModal.open}
-		actionText="Confirm">
+		actionText="Confirm"
+	>
 		<div class="px-4">
 			<Input type="text" label="Note" bind:value={$TransactionsInterface.modal.notes} />
 		</div>
@@ -158,7 +164,8 @@
 				onClick={async () => {
 					await core.getReceipt(data.externalPrivateInvoiceID);
 					receiptModal = false;
-				}} />
+				}}
+			/>
 			<Button
 				text="Detailed"
 				kind="primary round"
@@ -166,7 +173,8 @@
 				onClick={async () => {
 					await core.getReceipt(data.externalPrivateInvoiceID, false);
 					receiptModal = false;
-				}} />
+				}}
+			/>
 		</div>
 	</ModalHandler>
 {/if}
