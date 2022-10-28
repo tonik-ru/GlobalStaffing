@@ -401,11 +401,6 @@
 				activeElement.blur();
 			}, 100);
 		}
-
-		// removing focus border from header menu for Pay, Transfer
-		if (['Pay', 'Transfer'].includes(activeElement.textContent) && activeElement.nodeName == 'SPAN') {
-			activeElement.style.outline = 'none';
-		}
 	};
 
 	const animate = (node) => {

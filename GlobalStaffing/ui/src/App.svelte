@@ -24,15 +24,15 @@
 	import './css/webapp_low.css';
 
 	const storage = new Storage();
-	let modalOpen = false;
-	let appStarted = false;
-	let hostname = window.location.hostname;
-	let bodyTag = document.body,
-		htmlTag = document.documentElement;
-	let themeSettings;
-	let deviceName = 'd';
-	let webName = 'BBA Technology';
-	let tID = 1;
+	let modalOpen = false,
+		appStarted = false,
+		hostname = window.location.hostname,
+		bodyTag = document.body,
+		htmlTag = document.documentElement,
+		themeSettings,
+		deviceName = 'd',
+		webName = 'BBA Technology',
+		tID = 1;
 
 	htmlTag.classList.add(...browserSupportClasses());
 
@@ -80,6 +80,16 @@
 		if (appStartLoader) appStartLoader.remove();
 
 		bodyTag.classList.add('mounted');
+
+		// removing focus border from active element after 'esc' pressed
+		document.addEventListener('keydown', (e) => {
+			if (e.key == 'Escape') {
+				let activeElement: any = document.activeElement;
+				if (activeElement.role == 'button' || activeElement.nodeName == 'A') {
+					activeElement.style.outline = 'none';
+				}
+			}
+		});
 	});
 </script>
 
