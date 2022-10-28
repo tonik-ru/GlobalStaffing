@@ -85,9 +85,8 @@
 		document.addEventListener('keydown', (e) => {
 			if (e.key == 'Escape') {
 				let activeElement: any = document.activeElement;
-				if (activeElement.role == 'button' || activeElement.nodeName == 'A') {
-					activeElement.style.outline = 'none';
-				}
+				if (!activeElement) return;
+				if (activeElement.role == 'button' || activeElement.nodeName == 'A') activeElement.style.outline = 'none';
 			}
 		});
 	});

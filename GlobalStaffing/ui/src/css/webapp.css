@@ -59,6 +59,8 @@ a.bbLink:hover, span.bbLink:hover {text-decoration: underline;}
 span[role="button"]:focus-visible, svg:focus-visible, button:focus-visible, a:focus-visible, div[role="button"]:focus-visible{
     outline: 2px solid rgba(var(--bba-primary-rgb), 0.7);
     outline-offset: 3px;
+}
+span[role="button"]:focus-visible, svg:focus-visible, a:focus-visible, div[role="button"]:focus-visible{
     border-radius: var(--border-radius);
 }
 
