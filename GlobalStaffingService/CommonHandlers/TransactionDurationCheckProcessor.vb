@@ -70,6 +70,13 @@ Public Class TransactionDurationCheckProcessor
     End Function
 
     Private Async Function ProcessTransaction(tx As Transaction) As Task
+        Dim skipErrors = {"Not enough balance to complete forced transaction", "Transfer amount exceeds balance"}
+
+        If tx.type = eTransactionType.VendorAutoPay AndAlso skipErrors.Any(Function(x) If(tx.LastError, "").ToLower().StartsWith(x.ToLower())) Then
+            _skipCustomers.Add(tx.CustomerID)
+            Return
+        End If
+
         If _skipCustomers.Contains(tx.CustomerID) Then Return
 
         For Each rule In _rules
@@ -117,13 +124,6 @@ Public Class TransactionDurationCheckProcessor
             Dim nextMinDate = lastNotificationDate.Add(ts)
 
             If DateTime.Now <= nextMinDate Then Continue For
-
-            Dim skipErrors = {"Not enough balance to complete forced transaction", "Transfer amount exceeds balance"}
-
-            If tx.type = eTransactionType.VendorAutoPay AndAlso skipErrors.Any(Function(x) If(tx.LastError, "").ToLower().StartsWith(x.ToLower())) Then
-                _skipCustomers.Add(tx.CustomerID)
-                Return
-            End If
 
             Dim msg = $"Transaction {tx.id}, ConfirmStatus: {tx.confirmStatus} for {stateDur:c}. "
             If tx.ExchangeState <> GlobalStaffingCrypto.ExchangeTaskState.New Then msg &= $"ExchangeState: {tx.ExchangeState}, "
