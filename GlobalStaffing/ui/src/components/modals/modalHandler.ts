@@ -132,8 +132,6 @@ export class BSCreate extends BSInterface {
 		this.selectedValue = r.selectedValue;
 		this.selectedItem = r.selectedItem;
 		this.onClose = r.onClose;
-
-		console.log('create');
 	};
 
 	destroy = async () => {

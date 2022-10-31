@@ -22,6 +22,8 @@
 	import './css/webapp.css';
 	import './css/bootstrap_low.css';
 	import './css/webapp_low.css';
+	// import topPageLoader from './components/loaders/topPageLoader.js';
+	import fullPageLoader from './components/loaders/FullpageLoader.js';
 
 	const storage = new Storage();
 	let modalOpen = false,
@@ -37,6 +39,9 @@
 	htmlTag.classList.add(...browserSupportClasses());
 
 	onMount(async () => {
+		if (isProduction) {
+			fullPageLoader(true);
+		}
 		if ($device.desktop) {
 			await import('./tippy').then((res) => {});
 			// removing focus border from active element after 'esc' pressed
@@ -88,6 +93,10 @@
 
 		bodyTag.classList.add('mounted');
 	});
+
+	const cssLoaded = () => {
+		fullPageLoader(false);
+	};
 </script>
 
 <svelte:head>
@@ -101,7 +110,7 @@
 	<meta name="appVersion" content="__AppVersion__" />
 
 	{#if isProduction}
-		<link rel="stylesheet" href="/build/bba-bundle-__AppVersionND__.css?v=__AppVersion__" />
+		<link rel="stylesheet" href="/build/bba-bundle-__AppVersionND__.css?v=__AppVersion__" on:load={() => cssLoaded()} />
 	{/if}
 	{#if appStarted}
 		{#if isProduction}

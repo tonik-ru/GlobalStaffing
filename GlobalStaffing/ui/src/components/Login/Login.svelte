@@ -5,6 +5,7 @@
 	import { src, device, isSafe, isProduction } from '../../services/utilities/general';
 	import { getParam, removeURLQuery } from '../../services/utilities/urls';
 	import { Regex } from '../../services/utilities/regex';
+	import topPageLoader from '../loaders/topPageLoader';
 	import Register from './Register.svelte';
 	import KYC from './KYC.svelte';
 	import { userLogoff, forceuserLogoff, Login, LoginInterface, loginState, loadState, handleInvite } from './services';
@@ -27,6 +28,7 @@
 	let pinprocess = false;
 	let isMounted = false;
 	onMount(async () => {
+		topPageLoader({ open: true, lock: true });
 		let proceed = await loadState(state);
 
 		if (proceed) {
@@ -87,6 +89,7 @@
 		}
 
 		isMounted = true;
+		topPageLoader({ open: false });
 	});
 
 	const expirationLogin = () => {
@@ -163,7 +166,7 @@
 
 				<!-- LOGIN FORM -->
 				{#if $LoginInterface.states.login && !$LoginInterface.objects.loginObj && !$LoginInterface.states.reset}
-					<div class="_login d-flex flex-column ac-c ai-c w100 shadow-normal">
+					<div class="_login d-flex flex-column ac-c ai-c w100">
 						<!-- SESSION EXPIRED MESSAGE -->
 						{#if sessionExpired}
 							<div class="bg-white w100 b-r p-4 mb-3 ss">

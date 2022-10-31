@@ -21,9 +21,11 @@
 	import { CupertinoPane } from 'cupertino-pane';
 	import { BackdropModule, FitHeightModule } from 'cupertino-pane/dist/modules';
 	import { onMount } from 'svelte';
+	import Portal from 'svelte-portal';
 
 	let randomN = Math.floor(Math.random() * 10000);
 
+	export let isHandler = false;
 	export let id = 'bbBS-' + randomN,
 		idBS = 'bbBS-' + randomN + 'i',
 		parentElement = '',
@@ -55,17 +57,17 @@
 		presentedArray.push(presentedPaneID);
 		destroyed = false;
 		isInitializing = true;
-		await tick();
+		if (!isHandler) {
+			await tick();
+		}
 		if (bodyScroller) {
 			body.classList.add('noScroll');
 			htmlTag.classList.add('noScroll');
 		}
-		handleItemsConstructor();
-
+		await handleItemsConstructor();
 		if (!parentElement) parentElement = `#${id}`;
-
 		pane = new CupertinoPane(presentedPaneID, {
-			parentElement: parentElement,
+			parentElement: !isHandler ? parentElement : undefined,
 			backdrop: true,
 			cssClass: `${id}`,
 			buttonDestroy: true,
@@ -73,11 +75,11 @@
 			modules: [BackdropModule, FitHeightModule],
 			fitHeight: true,
 		});
-		await pane.present({ animate: true });
 		pane.on('onBackdropTap', () => destroyPane());
 		pane.on('onDidDismiss', () => destroyPane());
 		pane.calcFitHeight();
 		pane.updateScreenHeights();
+		await pane.present({ animate: true });
 		isInitializing = false;
 	};
 
@@ -95,12 +97,14 @@
 		await tick();
 		if (pane) {
 			await pane.destroy({ animate: true, destroyButton: true });
-			setTimeout(() => {
-				let paneEl = document.querySelector(presentedPaneID);
-				if (paneEl) paneEl.remove();
-			}, 50);
+			if (!isHandler) {
+				setTimeout(() => {
+					let paneEl = document.querySelector(presentedPaneID);
+					if (paneEl) paneEl.remove();
+				}, 50);
+				pane = undefined;
+			}
 		}
-		pane = undefined;
 		open = false;
 		presentedArray = presentedArray.filter(function (item) {
 			return item !== presentedPaneID;
@@ -122,7 +126,7 @@
 		}
 	};
 
-	const handleItemsConstructor = () => {
+	const handleItemsConstructor = async () => {
 		if (itemsConstructor != '') {
 			let icArr = itemsConstructor.split(',');
 			for (let c of icArr) {
@@ -147,8 +151,8 @@
 	};
 </script>
 
-<div {id} class="bbBottomSheet {className ? className : ''}">
-	{#if open}
+<Portal target={document.body}>
+	<div {id} class="bbBottomSheet {className ? className : ''}">
 		<div id={idBS} class="cupertino-pane {componentClass ? componentClass : ''}">
 			{#if title}
 				<h2>{title}</h2>
@@ -168,8 +172,8 @@
 				{/if}
 			</div>
 		</div>
-	{/if}
-</div>
+	</div>
+</Portal>
 
 <style>
 	.bbBottomSheet {

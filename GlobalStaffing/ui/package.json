@@ -32,6 +32,7 @@
 		"smooth-scrollbar": "^8.7.4",
 		"sortablejs": "^1.15.0",
 		"svelte-file-dropzone": "^0.0.15",
+		"svelte-portal": "^2.2.0",
 		"svelte-qrcode": "^1.0.0",
 		"svelte-window-stores": "^1.0.7",
 		"tiny-date-picker": "^3.2.8",

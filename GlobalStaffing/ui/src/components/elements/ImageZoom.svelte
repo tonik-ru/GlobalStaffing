@@ -194,9 +194,11 @@
 		z-index: 5;
 		max-width: 70vw;
 		max-height: 80vh;
+		transition: none !important;
 	}
 	.bbImg_zoom img {
 		max-height: inherit;
 		max-width: inherit;
+		transition: none !important;
 	}
 </style>
