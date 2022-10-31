@@ -39,19 +39,8 @@
 	htmlTag.classList.add(...browserSupportClasses());
 
 	onMount(async () => {
-		if (isProduction) {
-			fullPageLoader(true);
-		}
 		if ($device.desktop) {
-			await import('./tippy').then((res) => {});
-			// removing focus border from active element after 'esc' pressed
-			document.addEventListener('keydown', (e) => {
-				if (e.key == 'Escape') {
-					let activeElement: any = document.activeElement;
-					if (!activeElement) return;
-					if (activeElement.role == 'button' || activeElement.nodeName == 'A') activeElement.style.outline = 'none';
-				}
-			});
+			deviceName = 'd';
 		} else if ($device.mobile) {
 			deviceName = 'm';
 		} else {
@@ -87,15 +76,32 @@
 		// runInViewObserver();
 
 		appStarted = true;
-
-		let appStartLoader = document.getElementById('appStartLoader');
-		if (appStartLoader) appStartLoader.remove();
+		if (isProduction) {
+			fullPageLoader(true);
+			console.log('app loader start');
+		}
 
 		bodyTag.classList.add('mounted');
+
+		if ($device.desktop) {
+			await import('./tippy');
+			// removing focus border from active element after 'esc' pressed
+			document.addEventListener('keydown', (e) => {
+				if (e.key == 'Escape') {
+					let activeElement: any = document.activeElement;
+					if (!activeElement) return;
+					if (activeElement.role == 'button' || activeElement.nodeName == 'A') activeElement.style.outline = 'none';
+				}
+			});
+		}
 	});
 
 	const cssLoaded = () => {
-		fullPageLoader(false);
+		setTimeout(() => {
+			fullPageLoader(false);
+			let appStartLoader = document.getElementById('appStartLoader');
+			if (appStartLoader) appStartLoader.remove();
+		}, 10);
 	};
 </script>
 

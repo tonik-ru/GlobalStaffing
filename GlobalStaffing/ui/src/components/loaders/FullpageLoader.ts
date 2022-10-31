@@ -19,11 +19,12 @@ export default function fullPageLoader(open = true) {
 				loaders += 1;
 				loaderElement.classList.add('db-i');
 			} else {
-				loaderElement.classList.remove('db-i');
 				loaders -= 1;
 				if (loaders < 0) loaders = 0;
+				loaderElement.classList.remove('db-i');
+				// if (loaders <= 0) {
+				// }
 			}
 		}
-		console.log(loaders);
 	}, 100);
 }

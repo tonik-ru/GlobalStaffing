@@ -21,6 +21,8 @@
 		fiatAmountHide = undefined, // hide fiat amount and stablecoins
 		fiatHide = undefined; // hide element instance completely if fiat
 
+	// __ICONSVERSION__ will replace with version number, add before .svg
+
 	let isFiat = false;
 	if ((fiatAmountHide && coinAmount != undefined) || fiatHide) {
 		let c = coinCode.toLowerCase();

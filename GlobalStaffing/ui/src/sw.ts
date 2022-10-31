@@ -19,7 +19,7 @@ const hostname = location.hostname || undefined;
 const themeID = themeIDByDomain[hostname] || undefined;
 const filteredManifest = self.__WB_MANIFEST.filter((entry: any) => {
 	let include = true;
-	if (!entry.url.startsWith('assets/css/')) {
+	if (!entry.url.startsWith('assets/')) {
 		include = true;
 		if (entry.url.startsWith('ContentTheme/')) {
 			if (hostname && themeID) {
