@@ -12,4 +12,4 @@
 	});
 </script>
 
-<slot options={{ noScroll: true }} />
+<slot />

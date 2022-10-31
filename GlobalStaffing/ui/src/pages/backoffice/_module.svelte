@@ -52,13 +52,14 @@
 					]}
 					bind:activeComponent
 					bind:activePath
-					on:select={handleTabNav}>
-					<slot options={{ noScroll: true }} />
+					on:select={handleTabNav}
+				>
+					<slot />
 				</Tabs>
 			</div>
 			{#if $device.desktop}
 				<div class="flex-1">
-					<slot options={{ noScroll: true }} />
+					<slot />
 				</div>
 			{/if}
 		</div>

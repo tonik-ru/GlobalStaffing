@@ -96,7 +96,7 @@
 			/>
 		</div>
 		<div class="mb-4">
-			<slot options={{ noScroll: true }} />
+			<slot />
 		</div>
 	</div>
 	{#if modalOpen && pageTitle == 'Recipients'}

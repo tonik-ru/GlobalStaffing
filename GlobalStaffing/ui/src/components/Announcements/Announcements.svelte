@@ -7,5 +7,5 @@
 
 <div class="container">
 	Page coming soon
-	<slot options={{ noScroll: true }} />
+	<slot />
 </div>

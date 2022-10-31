@@ -48,9 +48,10 @@
 					{ title: 'Dashboard', pageTitle: 'Wattum Dashboard', path: './' },
 					{ title: 'Workers', path: './workers' },
 					{ title: 'Credits', path: './credits' },
-				]} />
+				]}
+			/>
 		</svelte:fragment>
 	</PageTitle>
 
-	<slot options={{ noScroll: true }} />
+	<slot />
 {/if}

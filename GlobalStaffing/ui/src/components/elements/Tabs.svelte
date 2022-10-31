@@ -444,10 +444,10 @@
 			{/if}
 		</div>
 
-		<!-- TO USE THIS CASE MAKE SURE YOU WRAP <Tabs> around a slot  // <Tabs><slot options={{ noScroll: true }} /></Tabs>-->
+		<!-- TO USE THIS CASE MAKE SURE YOU WRAP <Tabs> around a slot  // <Tabs><slot /></Tabs>-->
 		{#if _activeInternal}
 			<Modal bind:open={mobilePageModal} kind="page" bind:mobileBarTitle={title} on:close={handleMobilePageRouteClose}>
-				<slot options={{ noScroll: true }} />
+				<slot />
 			</Modal>
 		{/if}
 	{:else if mobileKind == 'normal' || mobileKind == 'nav'}

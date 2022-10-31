@@ -26,7 +26,7 @@
 	/>
 
 	<div class="px-2 px-md-4 pb-4">
-		<slot options={{ noScroll: true }} />
+		<slot />
 	</div>
 
 	<!-- {#if $SettingsInterface.states.saveSuccess}

@@ -52,7 +52,7 @@
 </PageTitle>
 
 <div class="container">
-	<slot options={{ noScroll: true }} />
+	<slot />
 </div>
 
 <ModalHandler title="Edit Note" type="Modal" on:submit={() => core.saveTransaction()} on:close={() => core.closeModal()} bind:open={$TransactionsInterface.modal.open} actionText="Confirm">

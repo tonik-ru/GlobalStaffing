@@ -32,7 +32,7 @@
 
 {#if $accountInformation && $accountInformation.loginStatus === 200}
 	<Header />
-	<slot options={{ noScroll: true }} />
+	<slot />
 {/if}
 
 <svelte:window on:resize={handleResize} />

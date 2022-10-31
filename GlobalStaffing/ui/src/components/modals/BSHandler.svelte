@@ -25,4 +25,4 @@
 	bind:selectedValue={$BSHandler.selectedValue}
 	bind:selectedItem={$BSHandler.selectedItem}
 />
-{#key $BSHandler.version}{/key}
+<!-- {#key $BSHandler.version}{/key} -->

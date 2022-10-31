@@ -2,4 +2,4 @@
 <script lang="ts">
 </script>
 
-<slot options={{ noScroll: true }} />
+<slot />

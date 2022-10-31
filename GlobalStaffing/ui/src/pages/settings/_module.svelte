@@ -81,7 +81,7 @@
 					bind:activePath
 					on:select={handleTabNav}
 				>
-					<slot options={{ noScroll: true }} />
+					<slot />
 				</Tabs>
 
 				<div class="d-flex flex-column mt-3 mb-5" style="padding-right: 25px">
@@ -94,7 +94,7 @@
 			</div>
 			{#if $device.desktop}
 				<div class="col-9">
-					<slot options={{ noScroll: true }} />
+					<slot />
 				</div>
 			{/if}
 		</div>
