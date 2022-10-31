@@ -1,4 +1,3 @@
-<!-- routify:meta reset="global+"-->
 <script lang="ts">
 	import { goto, activeRoute } from '@roxi/routify';
 	import Header from '../components/Header/Header.svelte';
