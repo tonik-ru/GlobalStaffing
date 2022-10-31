@@ -328,9 +328,9 @@ BEGIN
 	else
 	begin
 		select top 1 @amountFiat = amountFiat,
-			@amountCoin = 0,
+			@amountCoin = amountCoin ,
 			@dt = createDate  
-		from customerAccountBankBalance where accountID = @accountID and currency = @coinCode order by id desc
+		from customerAccountBankBalance where accountID = @accountID and (currency = @coinCode or (currency='USD' and @coinCode='USDC')) order by id desc
 	end
 
 	insert into @balance select isnull(@amountCoin,0),  isnull(@amountFiat,0), isnull(@amountCoinPending,0), isnull(@amountFiatPending,0), isnull(@amountFiatTotal,0), isnull(@interestFiatPending,0), @dt, isnull(@amountEarned,0), isnull(@toAmountCoinPending,0)
@@ -471,9 +471,9 @@ BEGIN
 	else
 	begin
 		select top 1 @amountFiat = amountFiat,
-			@amountCoin = 0,
+			@amountCoin = amountCoin ,
 			@dt = createDate  
-		from customerAccountBankBalance where accountID = @accountID and currency = @coinCode order by id desc
+		from customerAccountBankBalance where accountID = @accountID and (currency = @coinCode or (currency='USD' and @coinCode='USDC')) order by id desc
 	end
 
 	if @coinCode != 'USDC'
@@ -483,6 +483,7 @@ BEGIN
 
 	return 
 END
+
 GO
 
 create or alter function ftCustomerActivity
@@ -693,7 +694,11 @@ BEGIN
 		FROM inserted t
 	FULL JOIN deleted d ON t.id = d.id
 	WHERE ISNULL(t.confirmStatus, 0) <> ISNULL(d.confirmStatus, 0)
-	AND ((ISNULL(t.confirmStatus, 0) IN (2, 3) OR ISNULL(d.confirmStatus, 0) IN (2, 3)) OR t.confirmStatus IS NULL)
+	AND (
+		(ISNULL(t.confirmStatus, 0) IN (2, 3) OR ISNULL(d.confirmStatus, 0) IN (2, 3))  --confirmStatus changed to/from (2, 3)
+		OR t.confirmStatus IS NULL --tx deleted
+		OR (ISNULL(t.confirmStatus, 0) = 1 AND ISNULL(d.confirmStatus, 0) = 0) --new inserted in confirmStatus=1
+		)
 
 	OPEN cur_trx
 	
@@ -3727,7 +3732,7 @@ begin
 	  ,toWalletBB = isnull(@toWalletBB,toWalletBB)
 	  ,txIDBB = isnull(@txIDBB,txIDBB)
 	  ,confirmStatusBB = isnull(@confirmStatusBB,confirmStatusBB)
-	  ,exchangeStateDate = CASE WHEN exchangeState = ISNULL(@exchangeState, exchangeState) THEN exchangeStateDate ELSE GETDATE() END
+	  ,exchangeStateDate = CASE WHEN (exchangeState = ISNULL(@exchangeState, exchangeState) OR ( @exchangeState IS NULL AND exchangeState IS NULL )) THEN exchangeStateDate ELSE GETDATE() END
 	WHERE id = @id
 
 	--IF @depositAppId IS NOT NULL
@@ -3983,7 +3988,7 @@ AS
 		select * from customerReserve where id = @poolID 
 		SELECT w.*,
 			  'pendingBalance' = (select ISNULL(SUM(amount), 0.0) from reserveTransactions where reserveWalletID = w.id AND confirmStatus<>3 AND ( (ISNULL(confirmStatus,0) not in (2) and confirmDate > @minDate) OR confirmDate > w.balanceLastCheck))  + (SELECT ISNULL(SUM(ct.amount), 0.0) FROM dbo.consolidationTransaction ct WHERE ct.fromWalletId=w.id AND ct.confirmStatus <> 3 AND ((ct.confirmStatus NOT IN (2) AND ct.confirmDate > @minDate) OR ct.confirmDate>w.balanceLastCheck) AND NOT EXISTS (SELECT * FROM dbo.transactionDetails td WHERE td.transactionID=ct.transactionId AND td.status = 2))
-			  ,'pendingIncome' = (SELECT ISNULL(SUM(ct.amount), 0.0) FROM dbo.consolidationTransaction ct WHERE ct.toWalletId=w.id AND ct.amount > 0 AND ct.confirmStatus<>3 AND ((ct.confirmStatus NOT IN (2) AND ct.confirmDate > @minDate) OR ct.confirmDate>w.balanceLastCheck))
+			  ,'pendingIncome' = (SELECT ISNULL(SUM(ct.toAmountCoin), 0.0) FROM dbo.consolidationTransaction ct WHERE ct.toWalletId=w.id AND ct.amount > 0 AND ct.confirmStatus<>3 AND ((ct.confirmStatus NOT IN (2) AND ct.confirmDate > @minDate) OR ct.confirmDate>w.balanceLastCheck))
 		  FROM [dbo].[customerReserveWallet] w
 			inner join customerReserve r on r.id = w.reserveID 
 		where r.id = @poolID 
@@ -3998,7 +4003,7 @@ AS
 	begin
 		SELECT w.*,
 			  'pendingBalance' = (select ISNULL(SUM(amount), 0.0) from reserveTransactions where reserveWalletID = w.id AND confirmStatus<>3 AND ( (ISNULL(confirmStatus,0) not in (2) and confirmDate > @minDate) OR confirmDate > w.balanceLastCheck))  + (SELECT ISNULL(SUM(ct.amount), 0.0) FROM dbo.consolidationTransaction ct WHERE ct.fromWalletId=w.id AND ct.confirmStatus <> 3 AND ((ct.confirmStatus NOT IN (2) AND ct.confirmDate > @minDate) OR ct.confirmDate>w.balanceLastCheck) AND NOT EXISTS (SELECT * FROM dbo.transactionDetails td WHERE td.transactionID=ct.transactionId AND td.status = 2))
-			  ,'pendingIncome' = (SELECT ISNULL(SUM(ct.amount), 0.0) FROM dbo.consolidationTransaction ct WHERE ct.toWalletId=w.id AND ct.amount > 0 AND ct.confirmStatus<>3 AND ((ct.confirmStatus NOT IN (2) AND ct.confirmDate > @minDate) OR ct.confirmDate>w.balanceLastCheck))
+			  ,'pendingIncome' = (SELECT ISNULL(SUM(ct.toAmountCoin), 0.0) FROM dbo.consolidationTransaction ct WHERE ct.toWalletId=w.id AND ct.amount > 0 AND ct.confirmStatus<>3 AND ((ct.confirmStatus NOT IN (2) AND ct.confirmDate > @minDate) OR ct.confirmDate>w.balanceLastCheck))
 		  FROM [dbo].[customerReserveWallet] w
 		where w.id = @walletID 
 	END
@@ -4023,7 +4028,7 @@ AS
 
 		SELECT w.*,
 			  'pendingBalance' = (SELECT ISNULL(SUM(amount), 0.0) FROM reserveTransactions WHERE reserveWalletID = w.id AND confirmStatus<>3 AND ( (ISNULL(confirmStatus,0) NOT IN (2) AND confirmDate > @minDate) OR confirmDate > w.balanceLastCheck))  + (SELECT ISNULL(SUM(ct.amount), 0.0) FROM dbo.consolidationTransaction ct WHERE ct.fromWalletId=w.id AND ct.confirmStatus <> 3 AND ((ct.confirmStatus NOT IN (2) AND ct.confirmDate > @minDate) OR ct.confirmDate>w.balanceLastCheck) AND NOT EXISTS (SELECT * FROM dbo.transactionDetails td WHERE td.transactionID=ct.transactionId AND td.status = 2))
-			  ,'pendingIncome' = (SELECT ISNULL(SUM(ct.amount), 0.0) FROM dbo.consolidationTransaction ct WHERE ct.toWalletId=w.id AND ct.amount > 0 AND ct.confirmStatus<>3 AND ((ct.confirmStatus NOT IN (2) AND ct.confirmDate > @minDate) OR ct.confirmDate>w.balanceLastCheck))
+			  ,'pendingIncome' = (SELECT ISNULL(SUM(ct.toAmountCoin), 0.0) FROM dbo.consolidationTransaction ct WHERE ct.toWalletId=w.id AND ct.amount > 0 AND ct.confirmStatus<>3 AND ((ct.confirmStatus NOT IN (2) AND ct.confirmDate > @minDate) OR ct.confirmDate>w.balanceLastCheck))
 			  ,'replenishCustomerID' = th.masterCustomerID,
 			  'replenishProfileID' = case when w.coinCode = 'ETH' then th.reserveReplenishProfileIDETH
 																 when w.coinCode = 'USDC' then th.reserveReplenishProfileIDUSDC
@@ -6077,4 +6082,18 @@ as
 	insert into customerNftAssetAlert (assetID,createDate,status)
 	select assetID,getdate(),activeStatus
 	from @alertWorkers 
+GO
+
+CREATE OR ALTER PROCEDURE [dbo].[spFindCustomerApp]
+	@bankId NVARCHAR(100),
+	@bankName NVARCHAR(50),
+	@network NVARCHAR(50)
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	SELECT a.*, c.themeID FROM dbo.customerApp a
+	INNER JOIN dbo.customer c ON c.id = a.customerID
+	WHERE a.bankID = @bankId AND a.bankName = @bankName AND a.network = @network
+END
 GO
