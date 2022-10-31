@@ -63,6 +63,7 @@
 		if (bodyScroller) {
 			body.classList.add('noScroll');
 			htmlTag.classList.add('noScroll');
+			document.addEventListener('touchmove', preventScrolling, false);
 		}
 		await handleItemsConstructor();
 		if (!parentElement) parentElement = `#${id}`;
@@ -114,6 +115,7 @@
 			body.classList.remove('noScroll');
 			htmlTag.classList.remove('noScroll');
 		}
+		document.removeEventListener('touchmove', preventScrolling, false);
 	};
 
 	const handleItemSelect = (item) => {
@@ -149,29 +151,36 @@
 			}
 		}
 	};
+
+	const preventScrolling = (event) => {
+		console.log('ps');
+		event.preventDefault();
+	};
 </script>
 
 <Portal target={document.body}>
 	<div {id} class="bbBottomSheet {className ? className : ''}">
-		<div id={idBS} class="cupertino-pane {componentClass ? componentClass : ''}">
-			{#if title}
-				<h2>{title}</h2>
-			{/if}
-			<div class="content" hide-on-bottom>
-				<slot />
-				{#if items.length}
-					<div class="bbHM_items d-flex flex-column">
-						{#each items as item}
-							{#if item}
-								<span class="bbHM_item d-flex flex-column ai-s jc-c px-2" on:click={() => handleItemSelect(item)}>
-									{item[itemTextKey]}
-								</span>
-							{/if}
-						{/each}
-					</div>
+		{#if isHandler || (!isHandler && open)}
+			<div id={idBS} class="cupertino-pane {componentClass ? componentClass : ''}">
+				{#if title}
+					<h2>{title}</h2>
 				{/if}
+				<div class="content" hide-on-bottom>
+					<slot />
+					{#if items.length}
+						<div class="bbHM_items d-flex flex-column">
+							{#each items as item}
+								{#if item}
+									<span class="bbHM_item d-flex flex-column ai-s jc-c px-2" on:click={() => handleItemSelect(item)}>
+										{item[itemTextKey]}
+									</span>
+								{/if}
+							{/each}
+						</div>
+					{/if}
+				</div>
 			</div>
-		</div>
+		{/if}
 	</div>
 </Portal>
 

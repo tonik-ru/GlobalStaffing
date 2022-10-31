@@ -8,6 +8,7 @@
 	onMount(async () => {});
 </script>
 
+<!-- {#key $BSHandler.version} -->
 <BottomSheet
 	parentElement="body"
 	isHandler
@@ -25,4 +26,4 @@
 	bind:selectedValue={$BSHandler.selectedValue}
 	bind:selectedItem={$BSHandler.selectedItem}
 />
-<!-- {#key $BSHandler.version}{/key} -->
+<!-- {/key} -->
