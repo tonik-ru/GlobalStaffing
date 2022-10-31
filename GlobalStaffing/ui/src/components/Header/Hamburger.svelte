@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Label, Device, Button } from '../../services/elements';
+	import { Label, Device, Button, Modal, Boundary } from '../../services/elements';
 	import { userLogoff, switchUser } from '../Login/services';
 	import { accountInformation } from '../../services/utilities/stores';
 	import { permissions } from '../../services/utilities/permissions';
@@ -13,9 +13,9 @@
 		hamburgerActive = false,
 		passFunction = undefined;
 
+	// modalComponent,
 	let active = false,
 		hamSize = 30,
-		modalComponent,
 		userClipboard = '',
 		body = document.body;
 
@@ -23,9 +23,9 @@
 		active = !active;
 		hamburgerActive = active;
 		if (active) {
-			import('./../elements/Modal.svelte').then((component) => {
-				modalComponent = component.default;
-			});
+			// import('./../modals/ModalHandler.svelte').then((component) => {
+			// 	modalComponent = component.default;
+			// });
 			if (body) body.classList.add('ham');
 		} else {
 			if (body) body.classList.remove('ham');
@@ -70,234 +70,236 @@
 	</svg>
 </div>
 
-{#if hamburgerActive && active && modalComponent}
-	<svelte:component this={modalComponent} bind:open={active} width="700" kind="crystal" topMargin={$device.desktop ? 90 : 0} message singleAction on:close={handleClose}>
-		<div class="ns">
-			<Device type="mobile">
-				<div class="mt-3 mb-4 d-flex jc-between ai-c bg-lightgrey b-r p-3 gap-2 flex-row">
-					<span class="d-flex flex-row ai-c gap-2">
-						<div class="d-flex flex-column gap-x-2">
-							<span class="t-6">{$accountInformation.firstName}</span>
-							<span class="fs70 db w100 text-muted text-start lh-1">{$accountInformation.customerName}</span>
-						</div>
-						<Button icon="clipboard" size="sm" kind="white" clipboard={userClipboard} />
-					</span>
-				</div>
-			</Device>
+{#if hamburgerActive && active}
+	<Boundary silent onError={console.error}>
+		<svelte:component this={Modal} bind:open={active} width={700} kind="crystal" topMargin={$device.desktop ? 90 : 0} message singleAction on:close={handleClose}>
+			<div class="ns">
+				<Device type="mobile">
+					<div class="mt-3 mb-4 d-flex jc-between ai-c bg-lightgrey b-r p-3 gap-2 flex-row">
+						<span class="d-flex flex-row ai-c gap-2">
+							<div class="d-flex flex-column gap-x-2">
+								<span class="t-6">{$accountInformation.firstName}</span>
+								<span class="fs70 db w100 text-muted text-start lh-1">{$accountInformation.customerName}</span>
+							</div>
+							<Button icon="clipboard" size="sm" kind="white" clipboard={userClipboard} />
+						</span>
+					</div>
+				</Device>
 
-			<Label text="Account" className="w100" />
-
-			<div class="hamMenuGrid">
-				<Card delay={100} icon="mc-wallet" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/')} onClick={() => handleGoTo('/')} menuTitle="Dashboard" />
-				{#if $permissions.activity}
-					<Card delay={100} icon="mc-recurringdeposit" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/activity')} onClick={() => handleGoTo('/activity')} menuTitle="Activity" />
-				{/if}
-				{#if $permissions.reports}
-					<Card delay={300} icon="mc-recurringdeposit" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/reports')} onClick={() => handleGoTo('/reports')} menuTitle="Reports" />
-				{/if}
-				<Card delay={120} icon="mc-settings" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/settings')} onClick={() => handleGoTo('/settings')} menuTitle="Settings" />
-
-				<Card
-					delay={140}
-					icon="mc-switch"
-					onKeyup={(e) =>
-						runA11yKeyup(e, () => {
-							hamburgerActive = false;
-							switchUser();
-						})}
-					onClick={() => {
-						hamburgerActive = false;
-						switchUser();
-					}}
-					menuTitle="Switch Customer"
-				/>
-
-				<Card
-					delay={160}
-					icon="mc-logoff"
-					onKeyup={(e) =>
-						runA11yKeyup(e, () => {
-							hamburgerActive = false;
-							userLogoff(false, true, false);
-						})}
-					onClick={() => {
-						hamburgerActive = false;
-						userLogoff(false, true, false);
-					}}
-					menuTitle="Logoff"
-				/>
-			</div>
-
-			{#if $permissions.pay || $permissions.transfer || $permissions.invoices || $permissions.bankWithdrawal || $permissions.wire || $permissions.deposit || $permissions.giftCards}
-				<Label text="Payments & Transfers" className="w100 mt-4 dti" />
-			{/if}
-
-			<div class="hamMenuGrid">
-				<!-- TEMPORARY UNTIL MOBILE WIZARDS ARE POLISHED-->
-				{#if $permissions.pay}
-					<Card
-						delay={160}
-						icon="mc-paybills"
-						onKeyup={(e) =>
-							runA11yKeyup(e, () => {
-								hamburgerActive = false;
-								passFunction = 'wizard-1';
-							})}
-						onClick={() => {
-							hamburgerActive = false;
-							passFunction = 'wizard-1';
-						}}
-						menuTitle="Pay"
-					/>
-				{/if}
-
-				{#if $permissions.transfer}
-					<Card
-						delay={180}
-						icon="mc-transfer"
-						onKeyup={(e) =>
-							runA11yKeyup(e, () => {
-								hamburgerActive = false;
-								passFunction = 'wizard-0';
-							})}
-						onClick={() => {
-							hamburgerActive = false;
-							passFunction = 'wizard-0';
-						}}
-						menuTitle="Transfer"
-					/>
-				{/if}
-
-				{#if $permissions.invoices}
-					<Card delay={160} icon="mc-paybills" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/invoices')} onClick={() => handleGoTo('/invoices')} menuTitle="Request" />
-				{/if}
-
-				{#if $permissions.giftCards}
-					<Card
-						delay={160}
-						icon="mc-giftcards"
-						onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'giftcards' }])}
-						onClick={() => handleGoTo(['/v0/[any]', { any: 'giftcards' }])}
-						menuTitle="Gift Cards"
-					/>
-				{/if}
-
-				{#if $permissions.deposit}
-					<Card
-						delay={160}
-						icon="mc-deposit"
-						onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'deposits' }])}
-						onClick={() => handleGoTo(['/v0/[any]', { any: 'deposits' }])}
-						menuTitle="Deposit"
-					/>
-				{/if}
-			</div>
-
-			<Label text="Manage" className="w100 mt-4 dti" />
-
-			<div class="hamMenuGrid">
-				{#if $permissions.accounts}
-					<Card
-						delay={270}
-						icon="mc-accounts"
-						onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'accounts' }])}
-						onClick={() => handleGoTo(['/v0/[any]', { any: 'accounts' }])}
-						menuTitle="Wallets"
-					/>
-				{/if}
-				<Card delay={280} icon="mc-users" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/settings/users')} onClick={() => handleGoTo('/settings/users')} menuTitle="Users" />
-
-				{#if $permissions.newCustomer}
-					<Card
-						delay={290}
-						icon="mc-newcustomer"
-						onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'newcustomer' }])}
-						onClick={() => handleGoTo(['/v0/[any]', { any: 'newcustomer' }])}
-						menuTitle="New Customer"
-					/>
-				{/if}
-				{#if $permissions.NFTView || $permissions.NFTEdit}
-					<Card delay={260} icon="mc-scheduledpay" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/wattum')} onClick={() => handleGoTo('/wattum')} menuTitle="Wattum" />
-				{/if}
-			</div>
-
-			<Label text="Help" className="w100" />
-
-			<div class="hamMenuGrid">
-				<Card delay={100} icon="mc-users" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/helpdesk')} onClick={() => handleGoTo('/helpdesk')} menuTitle="Help Desk" />
-			</div>
-
-			{#if $permissions.exchanges || $permissions.proxies || $permissions.compliance || $permissions.blockedIPs || $permissions.reserves || $permissions.cashflow || $permissions.adhoc}
-				<Label text="Backoffice" className="w100 mt-4 dti" />
+				<Label text="Account" className="w100" />
 
 				<div class="hamMenuGrid">
-					{#if $permissions.exchanges}
+					<Card delay={100} icon="mc-wallet" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/')} onClick={() => handleGoTo('/')} menuTitle="Dashboard" />
+					{#if $permissions.activity}
+						<Card delay={100} icon="mc-recurringdeposit" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/activity')} onClick={() => handleGoTo('/activity')} menuTitle="Activity" />
+					{/if}
+					{#if $permissions.reports}
+						<Card delay={300} icon="mc-recurringdeposit" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/reports')} onClick={() => handleGoTo('/reports')} menuTitle="Reports" />
+					{/if}
+					<Card delay={120} icon="mc-settings" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/settings')} onClick={() => handleGoTo('/settings')} menuTitle="Settings" />
+
+					<Card
+						delay={140}
+						icon="mc-switch"
+						onKeyup={(e) =>
+							runA11yKeyup(e, () => {
+								hamburgerActive = false;
+								switchUser();
+							})}
+						onClick={() => {
+							hamburgerActive = false;
+							switchUser();
+						}}
+						menuTitle="Switch Customer"
+					/>
+
+					<Card
+						delay={160}
+						icon="mc-logoff"
+						onKeyup={(e) =>
+							runA11yKeyup(e, () => {
+								hamburgerActive = false;
+								userLogoff(false, true, false);
+							})}
+						onClick={() => {
+							hamburgerActive = false;
+							userLogoff(false, true, false);
+						}}
+						menuTitle="Logoff"
+					/>
+				</div>
+
+				{#if $permissions.pay || $permissions.transfer || $permissions.invoices || $permissions.bankWithdrawal || $permissions.wire || $permissions.deposit || $permissions.giftCards}
+					<Label text="Payments & Transfers" className="w100 mt-4 dti" />
+				{/if}
+
+				<div class="hamMenuGrid">
+					<!-- TEMPORARY UNTIL MOBILE WIZARDS ARE POLISHED-->
+					{#if $permissions.pay}
 						<Card
-							delay={300}
-							icon="mc-exchanges"
-							onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'exchanges' }])}
-							onClick={() => handleGoTo(['/v0/[any]', { any: 'exchanges' }])}
-							menuTitle="Exchanges"
+							delay={160}
+							icon="mc-paybills"
+							onKeyup={(e) =>
+								runA11yKeyup(e, () => {
+									hamburgerActive = false;
+									passFunction = 'wizard-1';
+								})}
+							onClick={() => {
+								hamburgerActive = false;
+								passFunction = 'wizard-1';
+							}}
+							menuTitle="Pay"
 						/>
 					{/if}
-					{#if $permissions.reserves}
+
+					{#if $permissions.transfer}
 						<Card
-							delay={305}
-							icon="mc-proxies"
-							onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'reserves' }])}
-							onClick={() => handleGoTo(['/v0/[any]', { any: 'reserves' }])}
-							menuTitle="Reserves"
+							delay={180}
+							icon="mc-transfer"
+							onKeyup={(e) =>
+								runA11yKeyup(e, () => {
+									hamburgerActive = false;
+									passFunction = 'wizard-0';
+								})}
+							onClick={() => {
+								hamburgerActive = false;
+								passFunction = 'wizard-0';
+							}}
+							menuTitle="Transfer"
 						/>
 					{/if}
-					{#if $permissions.cashflow}
+
+					{#if $permissions.invoices}
+						<Card delay={160} icon="mc-paybills" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/invoices')} onClick={() => handleGoTo('/invoices')} menuTitle="Request" />
+					{/if}
+
+					{#if $permissions.giftCards}
 						<Card
-							delay={310}
-							icon="mc-proxies"
-							onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'cashflow' }])}
-							onClick={() => handleGoTo(['/v0/[any]', { any: 'cashflow' }])}
-							menuTitle="Cashflow"
+							delay={160}
+							icon="mc-giftcards"
+							onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'giftcards' }])}
+							onClick={() => handleGoTo(['/v0/[any]', { any: 'giftcards' }])}
+							menuTitle="Gift Cards"
 						/>
 					{/if}
-					{#if $permissions.proxies}
+
+					{#if $permissions.deposit}
 						<Card
-							delay={315}
-							icon="mc-proxies"
-							onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'proxies' }])}
-							onClick={() => handleGoTo(['/v0/[any]', { any: 'proxies' }])}
-							menuTitle="Proxies"
-						/>
-					{/if}
-					{#if $permissions.compliance}
-						<Card
-							delay={320}
-							icon="mc-proxies"
-							onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'kyc' }])}
-							onClick={() => handleGoTo(['/v0/[any]', { any: 'kyc' }])}
-							menuTitle="Compliance"
-						/>
-					{/if}
-					{#if $permissions.blockedIPs}
-						<Card
-							delay={325}
-							icon="mc-proxies"
-							onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'blockedips' }])}
-							onClick={() => handleGoTo(['/v0/[any]', { any: 'blockedips' }])}
-							menuTitle="Blocked IPs"
-						/>
-					{/if}
-					{#if $permissions.adhoc}
-						<Card
-							delay={330}
-							icon="mc-proxies"
-							onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'ReportAdhoc' }])}
-							onClick={() => handleGoTo(['/v0/[any]', { any: 'ReportAdhoc' }])}
-							menuTitle="Adhoc Reports"
+							delay={160}
+							icon="mc-deposit"
+							onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'deposits' }])}
+							onClick={() => handleGoTo(['/v0/[any]', { any: 'deposits' }])}
+							menuTitle="Deposit"
 						/>
 					{/if}
 				</div>
-			{/if}
-		</div>
-	</svelte:component>
+
+				<Label text="Manage" className="w100 mt-4 dti" />
+
+				<div class="hamMenuGrid">
+					{#if $permissions.accounts}
+						<Card
+							delay={270}
+							icon="mc-accounts"
+							onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'accounts' }])}
+							onClick={() => handleGoTo(['/v0/[any]', { any: 'accounts' }])}
+							menuTitle="Wallets"
+						/>
+					{/if}
+					<Card delay={280} icon="mc-users" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/settings/users')} onClick={() => handleGoTo('/settings/users')} menuTitle="Users" />
+
+					{#if $permissions.newCustomer}
+						<Card
+							delay={290}
+							icon="mc-newcustomer"
+							onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'newcustomer' }])}
+							onClick={() => handleGoTo(['/v0/[any]', { any: 'newcustomer' }])}
+							menuTitle="New Customer"
+						/>
+					{/if}
+					{#if $permissions.NFTView || $permissions.NFTEdit}
+						<Card delay={260} icon="mc-scheduledpay" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/wattum')} onClick={() => handleGoTo('/wattum')} menuTitle="Wattum" />
+					{/if}
+				</div>
+
+				<Label text="Help" className="w100" />
+
+				<div class="hamMenuGrid">
+					<Card delay={100} icon="mc-users" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/helpdesk')} onClick={() => handleGoTo('/helpdesk')} menuTitle="Help Desk" />
+				</div>
+
+				{#if $permissions.exchanges || $permissions.proxies || $permissions.compliance || $permissions.blockedIPs || $permissions.reserves || $permissions.cashflow || $permissions.adhoc}
+					<Label text="Backoffice" className="w100 mt-4 dti" />
+
+					<div class="hamMenuGrid">
+						{#if $permissions.exchanges}
+							<Card
+								delay={300}
+								icon="mc-exchanges"
+								onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'exchanges' }])}
+								onClick={() => handleGoTo(['/v0/[any]', { any: 'exchanges' }])}
+								menuTitle="Exchanges"
+							/>
+						{/if}
+						{#if $permissions.reserves}
+							<Card
+								delay={305}
+								icon="mc-proxies"
+								onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'reserves' }])}
+								onClick={() => handleGoTo(['/v0/[any]', { any: 'reserves' }])}
+								menuTitle="Reserves"
+							/>
+						{/if}
+						{#if $permissions.cashflow}
+							<Card
+								delay={310}
+								icon="mc-proxies"
+								onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'cashflow' }])}
+								onClick={() => handleGoTo(['/v0/[any]', { any: 'cashflow' }])}
+								menuTitle="Cashflow"
+							/>
+						{/if}
+						{#if $permissions.proxies}
+							<Card
+								delay={315}
+								icon="mc-proxies"
+								onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'proxies' }])}
+								onClick={() => handleGoTo(['/v0/[any]', { any: 'proxies' }])}
+								menuTitle="Proxies"
+							/>
+						{/if}
+						{#if $permissions.compliance}
+							<Card
+								delay={320}
+								icon="mc-proxies"
+								onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'kyc' }])}
+								onClick={() => handleGoTo(['/v0/[any]', { any: 'kyc' }])}
+								menuTitle="Compliance"
+							/>
+						{/if}
+						{#if $permissions.blockedIPs}
+							<Card
+								delay={325}
+								icon="mc-proxies"
+								onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'blockedips' }])}
+								onClick={() => handleGoTo(['/v0/[any]', { any: 'blockedips' }])}
+								menuTitle="Blocked IPs"
+							/>
+						{/if}
+						{#if $permissions.adhoc}
+							<Card
+								delay={330}
+								icon="mc-proxies"
+								onKeyup={(e) => runA11yKeyup(e, handleGoTo, ['/v0/[any]', { any: 'ReportAdhoc' }])}
+								onClick={() => handleGoTo(['/v0/[any]', { any: 'ReportAdhoc' }])}
+								menuTitle="Adhoc Reports"
+							/>
+						{/if}
+					</div>
+				{/if}
+			</div>
+		</svelte:component>
+	</Boundary>
 {/if}
 
 <style>

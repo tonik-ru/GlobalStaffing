@@ -130,6 +130,9 @@
 		dispatch('open');
 		document.addEventListener('keydown', escKeyClose, true);
 
+		if (ref != null) {
+			body.insertAdjacentElement('beforeend', ref);
+		}
 		setSize();
 		handleBodyScroller();
 		updateStatusBarColor();
@@ -154,7 +157,7 @@
 			});
 		}
 		document.addEventListener('click', documentClick, true);
-		if (ref != null) {
+		if (ref) {
 			body.insertAdjacentElement('beforeend', ref);
 		}
 
@@ -440,7 +443,7 @@
 	};
 </script>
 
-{#if isMounted && open}
+{#if open}
 	<div {id} class="bbModal {fullSize ? 'full' : ''} kind-{kind}" bind:this={ref} data-count={modals} data-caller={caller || undefined} data-uniq={uniqueID}>
 		<div class="OBBG {fullSize ? 'full' : ''} {look == 'crystal' ? 'bg-blur' : ''}" in:animateBG />
 		{#if allowTopClose && fullSize && $device.desktop}
@@ -720,7 +723,7 @@
 		width: 100% !important;
 		height: 100vh !important;
 		max-width: 100% !important;
-		max-height: 100% !important;
+		max-height: 100vh !important;
 		padding: 0 !important;
 		margin: 0 !important;
 	}
