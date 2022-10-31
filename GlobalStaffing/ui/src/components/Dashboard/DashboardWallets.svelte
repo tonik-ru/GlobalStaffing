@@ -4,7 +4,7 @@
 	import { device, src, isSafe } from '../../services/utilities/general';
 	import { deleteParams } from '../../services/utilities/urls';
 	import { accounts, accountsIncludingSub } from '../../services/utilities/stores';
-	import WalletLoader from '../loaders/WalletLoader.svelte';
+	import WalletGroupLoader from '../loaders/components/WalletMenuLoader.svelte';
 	import { scale, fly } from 'svelte/transition';
 	import { Accounts, accountActivity, getAccounts, AccountsInterface } from './services';
 	import { onMount } from 'svelte';
@@ -563,14 +563,10 @@
 			{/if} -->
 			</div>
 		{:else}
-			<WalletLoader width="100%" />
-			<WalletLoader width="100%" />
-			<WalletLoader width="100%" />
+			<WalletGroupLoader />
 		{/if}
 	{:else}
-		<WalletLoader width="100%" />
-		<WalletLoader width="100%" />
-		<WalletLoader width="100%" />
+		<WalletGroupLoader />
 	{/if}
 
 	{#if $AccountsInterface.objects.details}

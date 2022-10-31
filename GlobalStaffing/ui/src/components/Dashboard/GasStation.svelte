@@ -4,7 +4,7 @@
 	import HeatCharts from './HeatCharts.svelte';
 	import { FormatString } from '../../services/utilities/format';
 	import { escrow, gasInfo } from '../../services/utilities/stores';
-	import { ActivityLoader } from '../../services/loaders';
+	import { Lineloader } from '../../services/loaders';
 	import { ModalHandler, Tip, Button } from '../../services/elements';
 	import Storage from '../../services/utilities/storage';
 	import { getSessionSettings } from '../../main-shared';
@@ -99,7 +99,7 @@
 			</div>
 		</div>
 	{:else}
-		<ActivityLoader height="80" />
+		<Lineloader height="50" contentR="25" />
 	{/if}
 
 	<span class="flex-break t-6 mb-1 dt w100 muted fs90">Gas Prices Tracker</span>
@@ -136,7 +136,7 @@
 			</div>
 		</div>
 	{:else}
-		<ActivityLoader height="160" />
+		<Lineloader height="100" contentR="5" />
 	{/if}
 </div>
 

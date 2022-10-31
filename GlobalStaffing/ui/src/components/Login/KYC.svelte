@@ -6,7 +6,7 @@
 	import Dropzone from 'svelte-file-dropzone';
 	import { KYC, KYCInterface, KYCMethods } from './services';
 	import { accountInformation } from '../../services/utilities/stores';
-	import WalletLoader from '../loaders/WalletLoader.svelte';
+	import WalletLoader from '../loaders/components/WalletLoader.svelte';
 	import { goto } from '@roxi/routify';
 
 	export let data = undefined;

@@ -67,8 +67,8 @@
 </script>
 
 <Boundary onError={console.error} allowHelp={false}>
-	{#if isMounted}
-		<div id="rcTr" class="mb-4 px-3 px-md-0">
+	<div id="rcTr" class="mb-4 px-3 px-md-0">
+		{#if isMounted}
 			{#if $accountInformation.pendingInvoices && $accountInformation.pendingInvoices.length}
 				<div class="d-flex flex-row gap-1 ai-c bg-white shadow-ticket br-100 p-1 c-p h-default mb-4" on:click={() => $goto('/request')} on:keyup>
 					<span class="ms-1 br-100 t-6 d-flex ai-c jc-c bg-warning" style="width:24px; height:24px;">
@@ -127,7 +127,7 @@
 						<Button text="See All Transactions" size="md" kind="default round" className="w100" onClick={openTransactions} />
 					{/if}
 				{:else}
-					<ActivityLoader height="160" />
+					<ActivityLoader height="160" contentR="25" />
 				{/if}
 			</Boundary>
 			<!-- {/key} -->
@@ -135,12 +135,11 @@
 			{#if miningComponent}
 				<svelte:component this={miningComponent} />
 			{/if}
-
-			<GasStation />
-		</div>
-	{:else}
-		<ActivityLoader height="160" />
-	{/if}
+		{:else}
+			<ActivityLoader height="160" contentR="25" />
+		{/if}
+		<GasStation />
+	</div>
 </Boundary>
 
 <style>

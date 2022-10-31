@@ -407,8 +407,16 @@
     <Content Include="src\components\Header\ApprovalsModal.svelte" />
     <Content Include="src\components\Header\elements\Card.svelte" />
     <Content Include="src\components\IconsViewer.svelte" />
+    <Content Include="src\components\loaders\components\ActivityAndGasLoader.svelte" />
+    <Content Include="src\components\loaders\components\GasStationLoader.svelte" />
+    <Content Include="src\components\loaders\components\HeaderLoader.svelte" />
+    <Content Include="src\components\loaders\layouts\DashboardLoader.svelte">
+      <SubType>Code</SubType>
+    </Content>
     <Content Include="src\components\loaders\LineLoader.svelte" />
     <Content Include="src\components\loaders\SpinLoader.svelte" />
+    <Content Include="src\components\loaders\components\WalletGroupLoader.svelte" />
+    <Content Include="src\components\loaders\components\WalletMenuLoader.svelte" />
     <Content Include="src\components\MobileMaintenance.svelte" />
     <Content Include="src\components\modals\BSHandler.svelte" />
     <Content Include="src\components\modals\HelpDeskViewTicket.svelte" />
@@ -591,7 +599,7 @@
     <Content Include="src\components\loaders\ApprovalsLoader.svelte" />
     <Content Include="src\components\loaders\ContentLoader.svelte" />
     <Content Include="src\components\loaders\InvoiceLoader.svelte" />
-    <Content Include="src\components\loaders\WalletLoader.svelte" />
+    <Content Include="src\components\loaders\components\WalletLoader.svelte" />
     <Content Include="src\components\Login\KYC.svelte" />
     <Content Include="src\components\Login\Login.svelte" />
     <Content Include="src\components\Login\Register.svelte" />
