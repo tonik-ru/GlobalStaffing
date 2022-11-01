@@ -159,7 +159,7 @@
 									</span>
 								{/if}
 							</span>
-							<ToggleSwitch className="ms-auto" bind:checked={ui_pinExists} on:change={() => coreSettings.changePin(true)} />
+							<ToggleSwitch className="ms-auto" bind:checked={ui_pinExists} on:change={() => coreSettings.changePin(true, true)} />
 						</div>
 					</div>
 					<div class="mb-4 ns">
@@ -216,19 +216,22 @@
 		bind:open={$SettingsInterface.modal.open}
 		on:submit={() => coreSettings.changePin()}
 		differentiateCloseClick
-		on:clickclose={() => (ui_pinExists = $SettingsInterface.data.loggedUser.pinExists ? true : false)}
+		on:close={() => (ui_pinExists = $SettingsInterface.data.loggedUser.pinExists)}
+		on:clickclose={() => ((ui_pinExists = $SettingsInterface.data.loggedUser.pinExists ? true : false), ($SettingsInterface.modal.removePin = false))}
 	>
 		{#if $SettingsInterface.data.loggedUser && $SettingsInterface.data.loggedUser.pinExists}
 			<div class="mb-3">
 				<Input validate-type="pin" type="pin" label={_.GetLabel('Old PIN')} bind:value={$SettingsInterface.data.pinObj.pinOld} required />
 			</div>
 		{/if}
-		<div class="mb-3">
-			<Input validate-type="pin" type="pin" label={_.GetLabel('New PIN')} bind:value={$SettingsInterface.data.pinObj.pinNew} required />
-		</div>
-		<div class="mb-3">
-			<Input validate-type="pin" type="pin" label={_.GetLabel('Confirm PIN')} bind:value={$SettingsInterface.data.pinObj.pinConfirm} required />
-		</div>
+		{#if !$SettingsInterface.modal.removePin}
+			<div class="mb-3">
+				<Input validate-type="pin" type="pin" label={_.GetLabel('New PIN')} bind:value={$SettingsInterface.data.pinObj.pinNew} required />
+			</div>
+			<div class="mb-3">
+				<Input validate-type="pin" type="pin" label={_.GetLabel('Confirm PIN')} bind:value={$SettingsInterface.data.pinObj.pinConfirm} required />
+			</div>
+		{/if}
 		<!-- <Button text={_.GetLabel('Create PIN')} className="px-5 mt-3" validate="createPIN" onClick={() => coerSettings.changePin()} /> -->
 	</ModalHandler>
 {/if}

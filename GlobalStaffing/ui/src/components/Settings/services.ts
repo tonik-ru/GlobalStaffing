@@ -80,6 +80,7 @@ const SettingsMethods = {
 		ask: false,
 		onSubmit: null,
 		changeMaster: false,
+		removePin: false,
 	},
 };
 
@@ -616,13 +617,18 @@ export class UserSettings {
 		}
 	};
 
-	changePin = async (initiate = false) => {
+	changePin = async (initiate = false, remove = false) => {
 		const _SettingsInterface = get(SettingsInterface);
 
 		if (initiate) {
 			_SettingsInterface.modal.open = true;
 			_SettingsInterface.modal.name = 'changePin';
 			_SettingsInterface.modal.title = 'Change PIN';
+
+			if (remove && _SettingsInterface.data.loggedUser.pinExists) {
+				_SettingsInterface.modal.removePin = true;
+			}
+
 			_updateStore(_SettingsInterface);
 			return;
 		}
