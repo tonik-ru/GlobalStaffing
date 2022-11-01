@@ -69,6 +69,8 @@
 
     --bg-panels:#FFD527;
     --bg-panels-text: #16161e;
+
+    --bg-balance-box: linear-gradient(90deg, hsl(0deg 0% 100% / 69%), hsl(0deg 0% 100% / 27%));
 } 
 
 [data-theme="dark"] {
@@ -95,6 +97,8 @@
 
     --bg-panels:#060d1a;
     --bg-panels-text: white;
+
+    --bg-balance-box: linear-gradient(90deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.02) 100%);
 }
 
 /* DEFAULTS */

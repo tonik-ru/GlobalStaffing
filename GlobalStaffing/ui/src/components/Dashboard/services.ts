@@ -1,10 +1,10 @@
-import { writable, get, derived } from 'svelte/store';
+import { writable, get, derived, type Writable } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import Data from '../../services/utilities/data';
 import clone from 'just-clone';
 import { Regex } from '../../services/utilities/regex';
 import Storage from '../../services/utilities/storage';
-import { accountInformation, accounts, accountsIncludingSub, UpdateStore, MultiUpdateStore, availableAssets } from '../../services/utilities/stores';
+import { accountInformation, accounts, accountsIncludingSub, UpdateStore, MultiUpdateStore, availableAssets, storeUpdate } from '../../services/utilities/stores';
 import { generatePDFfromBlob, scrollTo } from '../../services/utilities/general';
 import { goto } from '../../services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
@@ -12,7 +12,7 @@ import { getSessionSettings } from '../../main-shared';
 import fullPageLoader from '../loaders/FullpageLoader';
 import { HelpdeskInterface } from '../Helpdesk/services';
 import { TransactionsInterface } from '../Transactions/services';
-import { FormatString } from '../../services/utilities/format';
+import { FormatString, round } from '../../services/utilities/format';
 import { Accounts as AccountSettings, accountEdit } from '../Accounts/services';
 import { accountType } from '../../services/misc/types';
 let data = new Data();
@@ -97,6 +97,8 @@ export let VisibleAccountsCount = writable(0);
 export const MachinesData = writable([]);
 export const NFTs = writable([]);
 export const NFTContracts = writable({});
+
+export const BalanceCollection = writable({});
 
 export const updateAccounts = {
 	objects: (key: string = '', object) => {
@@ -828,49 +830,43 @@ export class Accounts {
 		return items;
 	};
 
-	// editAccount = (object) => {
-	// 	let _editModalInterface = clone(AccountsMethods.modals.editAccountModal);
+	collectBalances = async () => {
+		const _accountsIncludingSub = get(accountsIncludingSub);
+		let collectArray = {};
 
-	// 	_editModalInterface.data = object;
-	// 	_editModalInterface.open = false;
-	// 	if (object.typeAccount == 'debitcard') {
-	// 		_editModalInterface.type = 'accountD';
-	// 		_editModalInterface.editType = 'cards';
-	// 		_editModalInterface.open = true;
-	// 	} else if (object.typeAccount == 'bankconnector') {
-	// 		_editModalInterface.type = 'accountB';
-	// 		// return $goto('/settings/accounts/banks');
-	// 	} else if (object.typeAccount == 'apiconnector') {
-	// 		_editModalInterface.type = 'accountC';
-	// 		_editModalInterface.editType = 'apps';
-	// 		_editModalInterface.open = true;
-	// 	} else {
-	// 		_editModalInterface.editType = 'wallet';
-	// 		_editModalInterface.open = true;
-	// 	}
+		let totalBalanceFiat = 0;
 
-	// 	updateStore.store = AccountsInterface;
-	// 	updateStore.object = 'modals.editAccountModal';
-	// 	updateStore.value = _editModalInterface;
-	// 	updateStore.update();
-	// };
-	// saveEditAccount = () => {
-	// 	// missing logic
-	// 	// dt.status = 3;
-	// 	// dt.forceOriginalBlockchain = !dt.forceOriginalBlockchain;
-	// 	// let result = await core.saveApp(dt);
-	// 	// if (result) {
-	// 	// 	success = true;
-	// 	// 	modalInfo = true;
-	// 	// }
-	// };
-	// resetEditAccount = () => {
-	// 	let _editModalInterface = clone(AccountsMethods.modals.editAccountModal);
-	// 	updateStore.store = AccountsInterface;
-	// 	updateStore.object = 'modals.editAccountModal';
-	// 	updateStore.value = _editModalInterface;
-	// 	updateStore.update();
-	// };
+		for (let wallet of _accountsIncludingSub) {
+			if (wallet && Array.isArray(wallet.coins) && wallet.coins.length) {
+				for (let walletCoin of wallet.coins) {
+					if (walletCoin && walletCoin.balanceFiat > 0) {
+						if (!collectArray[walletCoin.coinCode]) {
+							collectArray[walletCoin.coinCode] = {
+								balanceFiat: 0,
+								balanceCoin: 0,
+							};
+						}
+						let bFiat = walletCoin.balanceFiat;
+						let bCoin = walletCoin.balanceCoin;
+						collectArray[walletCoin.coinCode] = {
+							balanceFiat: round(collectArray[walletCoin.coinCode]['balanceFiat'] + bFiat, 2),
+							balanceCoin: round(collectArray[walletCoin.coinCode]['balanceCoin'] + bCoin, 6),
+						};
+
+						totalBalanceFiat = round(totalBalanceFiat + bFiat, 2);
+					}
+				}
+			}
+		}
+
+		for (let coin of Object.keys(collectArray)) {
+			if (collectArray && collectArray[coin]) {
+				collectArray[coin]['percentOfTotal'] = round((collectArray[coin]['balanceFiat'] / totalBalanceFiat) * 100, 0);
+			}
+		}
+
+		storeUpdate(BalanceCollection, collectArray);
+	};
 }
 
 /* TRANSACTIONS SERVICES */

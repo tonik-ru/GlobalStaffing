@@ -14,6 +14,7 @@
 	import { goto, afterUrlChange, params, activeRoute } from '@roxi/routify';
 	import EditAccount from '../Accounts/EditAccount.svelte';
 	import DashboardToolBar from './components/DashboardToolBar.svelte';
+	import BalanceViewer from './components/BalanceViewer.svelte';
 
 	let core = new Accounts(),
 		_sortable,
@@ -213,6 +214,8 @@
 						<span class="db fs120 mfs200 t-bold lh-1 mb-2 bg-panels-text">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
 						<span class="db text-muted fs70 mt-1 w100 lh-1 nowrap text-center text-md-start bg-panels-text">Total Available Balance</span>
 					</div>
+
+					<BalanceViewer />
 				</Device>
 				<div class="dash_toolbar d-flex flex-row gap-2 dash_settings_tb jc-between justify-content-md-end px-3 px-md-0 pb-3 pb-md-0">
 					<Device type="desktop,tablet">
