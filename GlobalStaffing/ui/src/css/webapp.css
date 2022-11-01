@@ -16,7 +16,7 @@ html.noScroll, body.noScroll {overflow: hidden !important; touch-action: none; -
 #bba {opacity: 1 !important;}
 
 :root{
-    --bba-primary: #1c60d6;
+    --bba-primary: #214EE2;
     --bba-primary-rgb: 28, 96, 214;
     --bba-primary-text: white;
     --bba-primary-hover: #1c407b;

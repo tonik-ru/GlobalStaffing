@@ -28,7 +28,7 @@ export default class Theme {
 				this.themeSettings.themeColor = '#FFFFFF';
 				this.themeSettings.statusBarColor = '#FFFFFF';
 				this.themeSettings.statusBarColor_dark = '#272633';
-				this.themeSettings.bgPanelsColor = '#1c60d6';
+				this.themeSettings.bgPanelsColor = '#214EE2';
 				this.themeSettings.bgPanelsColor_dark = '#060d1a';
 				break;
 			case 2: // GS
@@ -38,7 +38,7 @@ export default class Theme {
 				this.themeSettings.themeColor = '#FFFFFF';
 				this.themeSettings.statusBarColor = '#FFFFFF';
 				this.themeSettings.statusBarColor_dark = '#272633';
-				this.themeSettings.bgPanelsColor = '#1c60d6';
+				this.themeSettings.bgPanelsColor = '#214EE2';
 				this.themeSettings.bgPanelsColor_dark = '#060d1a';
 				break;
 			case 5: // WATTUM
