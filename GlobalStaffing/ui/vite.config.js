@@ -23,12 +23,12 @@ const appVersionND = appVersion.replaceAll(".","")
 let production = process.env.NODE_ENV === 'production';
 let serverMode = false; // used to handle differnt API endpoints // localhost:44339 or globaltest.com // will also set PRODUCTION to TRUE!
 
-const ICONSVERSION = 1.001
+const ICONSVERSION = 1001
 
 function buildSprite() {
 	const cache = new Map();
 	compilerIcons(cache, null, {iconDirs: [path.resolve(process.cwd(), 'assets/content/icons')], symbolId: '[name]'}).then((response) => {
-		fs.writeFile(`public/sprites-${ICONSVERSION}.svg`, `<svg xmlns="http://www.w3.org/2000/svg">${response.insertHtml}</svg>`, err => {
+		fs.writeFile(production ? `public/sprites-${ICONSVERSION}.svg` : 'assets/sprites.svg', `<svg xmlns="http://www.w3.org/2000/svg">${response.insertHtml}</svg>`, err => {
 			if (err) {
 			  	console.error(err);
 			} else {

@@ -5,7 +5,7 @@
         <SvgIcon icon="close-white" size="md" fill="blue" />
 -->
 <script lang="ts">
-	import { src } from '../../services/utilities/general';
+	import { isProduction, src } from '../../services/utilities/general';
 	export let icon: string = '', // icon name from icons folder only.
 		size: string | number = 'xs',
 		sizeH: any = undefined,
@@ -60,7 +60,7 @@
 						style={typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined}
 						{...$$restProps}
 					>
-						<use xlink:href={`${src}/sprites-__ICONSVERSION__.svg#${icon}`} />
+						<use xlink:href={isProduction ? `${src}/sprites-__ICONSVERSION__.svg#${icon}` : `assets/sprites.svg#${icon}`} />
 					</svg>
 				{:else}
 					<svg
@@ -89,7 +89,7 @@
 					style={typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined}
 					{...$$restProps}
 				>
-					<use xlink:href={`${src}/sprites-__ICONSVERSION__.svg#${icon}`} />
+					<use xlink:href={isProduction ? `${src}/sprites-__ICONSVERSION__.svg#${icon}` : `assets/sprites.svg#${icon}`} />
 				</svg>
 			{:else}
 				<svg
