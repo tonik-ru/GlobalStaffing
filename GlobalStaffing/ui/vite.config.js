@@ -3,18 +3,17 @@ import routify from '@roxi/routify/vite-plugin';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import autoprefixer from 'autoprefixer';
 import cssnano from 'cssnano';
+import dns from 'dns';
+import { mdsvex } from 'mdsvex';
 import fs from 'fs';
 import path from 'path';
 import postcssNesting from 'postcss-nesting';
-import preprocess from 'svelte-preprocess';
-import { defineConfig } from 'vite';
-import { createSvgIconsPlugin, compilerIcons } from 'vite-plugin-svg-icons';
-import { mdsvex } from 'mdsvex';
 import sveltePreprocess from 'svelte-preprocess';
-import dns from 'dns';
-import { ViteWebfontDownload } from 'vite-plugin-webfont-dl';
-import { viteStaticCopy } from 'vite-plugin-static-copy';
+import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { viteStaticCopy } from 'vite-plugin-static-copy';
+import { compilerIcons } from 'vite-plugin-svg-icons';
+import { ViteWebfontDownload } from 'vite-plugin-webfont-dl';
 // import { dependencies } from './package.json';
 
 dns.setDefaultResultOrder('verbatim'); // changes dev 127.0.0.1 to localhost -- dev recaptcha doesn't work with 127.0.0.1
@@ -29,7 +28,7 @@ const ICONSVERSION = 1.001
 function buildSprite() {
 	const cache = new Map();
 	compilerIcons(cache, null, {iconDirs: [path.resolve(process.cwd(), 'assets/content/icons')], symbolId: '[name]'}).then((response) => {
-		fs.writeFile(`public/build/sprites-${ICONSVERSION}.svg`, `<svg xmlns="http://www.w3.org/2000/svg">${response.insertHtml}</svg>`, err => {
+		fs.writeFile(`public/sprites-${ICONSVERSION}.svg`, `<svg xmlns="http://www.w3.org/2000/svg">${response.insertHtml}</svg>`, err => {
 			if (err) {
 			  	console.error(err);
 			} else {
@@ -123,10 +122,6 @@ export default defineConfig({
 				}),
 			],
 			disableDependencyReinclusion: ['@roxi/routify'],
-		}),
-		createSvgIconsPlugin({
-			iconDirs: [path.resolve(process.cwd(), 'assets/content/icons')], // Specify the icon folder to be cached
-			symbolId: '[name]', // Specify symbolId format
 		}),
 		viteStaticCopy({
 			targets: [

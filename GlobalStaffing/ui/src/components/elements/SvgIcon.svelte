@@ -60,7 +60,7 @@
 						style={typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined}
 						{...$$restProps}
 					>
-						<use href={`#${icon}`} />
+						<use xlink:href={`${src}/sprites-__ICONSVERSION__.svg#${icon}`} />
 					</svg>
 				{:else}
 					<svg
@@ -89,7 +89,7 @@
 					style={typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined}
 					{...$$restProps}
 				>
-					<use href={`#${icon}`} />
+					<use xlink:href={`${src}/sprites-__ICONSVERSION__.svg#${icon}`} />
 				</svg>
 			{:else}
 				<svg
