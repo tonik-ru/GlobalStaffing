@@ -38,7 +38,7 @@ function buildSprite() {
 	}).catch(err => console.log(err));	
 }
 
-buildSprite();
+// buildSprite();
 
 process.argv.forEach((val, index) => {
 	if (val === 'server') {
@@ -76,6 +76,7 @@ export default defineConfig({
 		drop: production ? ['console', 'debugger'] : [],
 	},
 	plugins: [
+		buildSprite(),
 		ViteWebfontDownload(['https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap'], {
 			injectAsStyleTag: true,
 			async: true,
@@ -118,7 +119,7 @@ export default defineConfig({
 							}),
 							postcssNesting(),
 						],
-					},
+					}
 				}),
 			],
 			disableDependencyReinclusion: ['@roxi/routify'],
@@ -139,13 +140,16 @@ export default defineConfig({
 			outDir: 'public',
 			manifestFilename: 'manifest.json',
 			manifest: false,
-			injectManifest: false,
+			injectManifest: {
+				globPatterns: ["**/*.{js,css,html}", "**/*sprites-*"],
+				globIgnores: ["**\/node_modules\/**\/*", "**\/assets\/**\/*"],
+			},
 			strategies: 'injectManifest',
 			devOptions: {
 				enabled: false
 			},
 			workbox: {
-				// globPatterns: ["**/*.{js,css}"],
+				globPatterns: ["**/*.{js,css}"],
 				globIgnores: ["**\/node_modules\/**\/*", "**\/assets\/**\/*"],
 				navigateFallback: null,//production ? null  : "/index.html",
 			}, 

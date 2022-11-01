@@ -866,6 +866,7 @@ export class Accounts {
 		}
 
 		storeUpdate(BalanceCollection, collectArray);
+		return collectArray;
 	};
 }
 

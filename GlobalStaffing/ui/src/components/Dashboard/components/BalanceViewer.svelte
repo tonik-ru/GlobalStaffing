@@ -8,13 +8,15 @@
 	let core = new Accounts();
 	let isMounted = false;
 	onMount(async () => {
-		await core.collectBalances();
-		isMounted = true;
+		let cb = await core.collectBalances();
+		if (cb && Object.keys(cb).length) {
+			isMounted = true;
+		}
 	});
 </script>
 
 {#if isMounted}
-	<div class="bbBW d-flex flex-row gap-3 mb-3 overflow-x-a ps-3">
+	<div class="bbBW d-flex flex-row gap-3 mb-3 overflow-x-a px-3">
 		{#each Object.keys($BalanceCollection) as coin}
 			{#if $BalanceCollection[coin]}
 				<div class="bbMW_i d-flex flex-column bg-panels-text gap-1 p-3 flex-1 nowrap minW40 b-r z2">
@@ -53,6 +55,7 @@
 		background: var(--bg-balance-box);
 		overflow: hidden;
 		box-shadow: var(--shadow-menu);
+		-webkit-overflow-scrolling: auto;
 	}
 	.bg_coin {
 		z-index: -1;

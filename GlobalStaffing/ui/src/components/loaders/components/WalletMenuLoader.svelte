@@ -19,14 +19,14 @@
 	</div>
 {:else}
 	<!-- <div class="dash_m_balance d-flex flex-column jc-c ai-c bg-panels pb-4 pt-3"> -->
-	<div class="dash_m_balance jc-c ai-c bg-panels pb-4 pt-3">
-		<span class="db fs120 mfs160 t-bold lh-1 mb-1 bg-panels-text"><Lineloader width="40%" /></span>
-		<span class="db text-muted fs70 w100 lh-1 nowrap text-center text-md-start bg-panels-text">Total Available Balance</span>
-		<div class="dash_toolbar d-flex flex-row gap-2 dash_settings_tb jc-between justify-content-md-end px-3 px-md-2 px-md-0 mb-2 mb-md-3 mb-md-0 pb-5" style="height:40px;">
-			<div class="cLoad dt w100">
+	<div class="jc-c ai-c bg-panels" style="border-bottom-left-radius: 25px;border-bottom-right-radius: 25px;">
+		<span class="db fs120 mfs160 t-bold lh-1 mb-1 bg-panels-text mb-3 pt-3"><Lineloader width="40%" /></span>
+		<span class="db text-muted fs70 w100 lh-1 nowrap text-center text-md-start bg-panels-text mt-2">Total Available Balance</span>
+		<div class="px-3 py-2" style="margin-top:108px;">
+			<div class="w100">
 				<ContentLoader {width} {height} primaryColor="var(--loader-primary)" secondaryColor="var(--loader-secondary)">
 					<circle cx="20" cy="40" r="20" />
-					<rect x="100%" y="20" rx="20" ry="20" width="80" height="40" transform="translate(-80,0)" />
+					<!-- <rect x="100%" y="20" rx="20" ry="20" width="80" height="40" transform="translate(-80,0)" /> -->
 				</ContentLoader>
 			</div>
 		</div>
