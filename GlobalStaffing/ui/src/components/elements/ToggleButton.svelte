@@ -674,11 +674,11 @@
 
 		.bbTB_w.nav .bbTB_b {
 			height: var(--control-size-lg);
-			padding: 6px 9px;
+			padding: 6px 11px;
 		}
 		.bbTB_w.nav .bbTB_b.sm {
 			height: var(--control-size-md);
-			padding: 6px 9px;
+			padding: 6px 11px;
 		}
 	}
 </style>

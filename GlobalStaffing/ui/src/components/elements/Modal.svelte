@@ -446,7 +446,7 @@
 
 <Portal target={document.body}>
 	{#if open}
-		<div {id} class="bbModal {fullSize ? 'full' : ''} kind-{kind}" bind:this={ref} data-count={modals} data-caller={caller || undefined} data-uniq={uniqueID}>
+		<div {id} class="bbModal {fullSize ? 'full' : ''} kind-{kind}" bind:this={ref} data-count={modals} data-caller={caller || undefined} data-uniq={uniqueID} data-routify-scroll="lock">
 			<div class="OBBG {fullSize ? 'full' : ''} {look == 'crystal' ? 'bg-blur' : ''}" in:animateBG />
 			{#if allowTopClose && fullSize && $device.desktop}
 				<div class="OBClose c-p" style:top={topMargin ? topMargin + 'px' : undefined} role="button" tabindex="0" on:keyup={(e) => runA11yKeyup(e, close, true)} on:click={() => close(true)}>
@@ -557,7 +557,7 @@
 							class:bg-white={look == 'crystal'}
 							bind:offsetHeight={obContentHeight}
 						>
-							<form class="w100" autocomplete="off">
+							<form class="w100" autocomplete="off" data-routify-scroll="lock">
 								{#if text || html}
 									<div class="fs110 text-break" class:mb-3={hasSlots} class:text-center={widget}>
 										{text}

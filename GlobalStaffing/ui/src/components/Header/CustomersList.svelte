@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { accountInformation } from '../../services/utilities/stores';
+	import { accountInformation, themeData } from '../../services/utilities/stores';
 	import fetch from '../../services/utilities/fetch';
 	import { switchCustomer, userInformation } from './services';
 	import { userLogoff } from '../Login/services';
@@ -161,7 +161,7 @@
 				<Button
 					data-tip="Change Color Scheme"
 					onClick={() => $goto('/settings/personal/appearance')}
-					icon="darkmode"
+					icon={$themeData.darkMode ? 'light' : 'dark'}
 					iconSize="xxxs"
 					iconAlign="center"
 					kind="white"

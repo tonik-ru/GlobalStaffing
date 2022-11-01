@@ -117,7 +117,7 @@
     <Content Include="assets\content\icons\app\devices\apple.svg" />
     <Content Include="assets\content\icons\app\devices\unknown.svg" />
     <Content Include="assets\content\icons\app\devices\windows.svg" />
-    <Content Include="assets\content\icons\app\email-ver.svg" />
+    <Content Include="assets\content\icons\nopack\unused\email-ver.svg" />
     <Content Include="assets\content\icons\app\gift-card.svg" />
     <Content Include="assets\content\icons\app\gift.svg" />
     <Content Include="assets\content\icons\app\miner.png" />
@@ -137,6 +137,8 @@
     <Content Include="assets\content\icons\arrow-point-right.svg" />
     <Content Include="assets\content\icons\arrow-right.svg" />
     <Content Include="assets\content\icons\arrow-up.svg" />
+    <Content Include="assets\content\icons\dark.svg" />
+    <Content Include="assets\content\icons\light.svg" />
     <Content Include="assets\content\icons\nopack\asana.svg" />
     <Content Include="assets\content\icons\at.svg" />
     <Content Include="assets\content\icons\bank.svg" />
@@ -194,7 +196,6 @@
     <Content Include="assets\content\icons\cube.svg" />
     <Content Include="assets\content\icons\customer.svg" />
     <Content Include="assets\content\icons\cw.svg" />
-    <Content Include="assets\content\icons\darkmode.svg" />
     <Content Include="assets\content\icons\debitcard.svg" />
     <Content Include="assets\content\icons\deposit-full.svg" />
     <Content Include="assets\content\icons\document.svg" />
@@ -673,6 +674,7 @@
     <Folder Include="assets\content\icons\crypto\" />
     <Folder Include="assets\content\icons\nopack\" />
     <Folder Include="assets\content\icons\nopack\multicolor\" />
+    <Folder Include="assets\content\icons\nopack\unused\" />
     <Folder Include="assets\content\images\" />
     <Folder Include="assets\content\images\modules\" />
     <Folder Include="assets\css\" />

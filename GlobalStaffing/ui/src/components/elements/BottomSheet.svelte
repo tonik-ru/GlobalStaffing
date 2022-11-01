@@ -54,7 +54,6 @@
 
 	const showPane = async () => {
 		presentedPaneID = `#${idBS}`;
-		presentedArray.push(presentedPaneID);
 		destroyed = false;
 		isInitializing = true;
 		if (!isHandler) {
@@ -82,6 +81,7 @@
 		pane.updateScreenHeights();
 		await pane.present({ animate: true });
 		isInitializing = false;
+		presentedArray.push(presentedPaneID);
 	};
 
 	$: if (open && !presentedArray.includes(presentedPaneID)) {

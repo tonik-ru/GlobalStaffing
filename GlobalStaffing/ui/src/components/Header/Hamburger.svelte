@@ -1,13 +1,14 @@
 <script lang="ts">
 	import { Label, Device, Button, Modal, Boundary } from '../../services/elements';
 	import { userLogoff, switchUser } from '../Login/services';
-	import { accountInformation } from '../../services/utilities/stores';
+	import { accountInformation, themeData } from '../../services/utilities/stores';
 	import { permissions } from '../../services/utilities/permissions';
 	import { onMount, onDestroy } from 'svelte';
 	import { userInformation } from './services';
 	import { device, runA11yKeyup } from '../../services/utilities/general';
 	import { goto } from '@roxi/routify';
 	import Card from './elements/Card.svelte';
+	import SvgIcon from '../elements/SvgIcon.svelte';
 
 	export let className = '',
 		hamburgerActive = false,
@@ -72,20 +73,45 @@
 
 {#if hamburgerActive && active}
 	<Boundary silent onError={console.error}>
-		<svelte:component this={Modal} bind:open={active} width={700} kind="crystal" topMargin={$device.desktop ? 90 : 0} message singleAction on:close={handleClose}>
+		<svelte:component
+			this={Modal}
+			bind:open={active}
+			width={700}
+			kind="crystal"
+			topMargin={$device.desktop ? 90 : 0}
+			message
+			singleAction
+			on:close={handleClose}
+			footClass={!$device.desktop ? 'dn-i' : ''}
+			className={!$device.desktop ? '' : ''}
+		>
 			<div class="ns">
 				<Device type="mobile">
-					<div class="mt-3 mb-4 d-flex jc-between ai-c bg-lightgrey b-r p-3 gap-2 flex-row">
-						<span class="d-flex flex-row ai-c gap-2">
-							<div class="d-flex flex-column gap-x-2">
-								<span class="t-6">{$accountInformation.firstName}</span>
-								<span class="fs70 db w100 text-muted text-start lh-1">{$accountInformation.customerName}</span>
-							</div>
-							<Button icon="clipboard" size="sm" kind="white" clipboard={userClipboard} />
-						</span>
+					<!-- <div class="mb-4 d-flex jc-between ai-c gap-2 p-2 flex-row"> -->
+					<div class="d-flex flex-row ai-c gap-2 fl cl ms-1 mt-2">
+						<div class="d-flex flex-column gap-x-2">
+							<span class="t-6">{$accountInformation.firstName}</span>
+							<span class="fs70 db w100 text-muted text-start lh-1">{$accountInformation.customerName}</span>
+						</div>
+						<Button icon="clipboard" size="sm" kind="white" clipboard={userClipboard} />
 					</div>
-				</Device>
 
+					<div class="d-flex flex-row fr cr clearfix position-sticky z10 mt-2" style="top:2px">
+						<Button icon={$themeData.darkMode ? 'light' : 'dark'} kind="transparent" className="btn-circle" iconSize={18} onClick={() => $goto('/settings/personal/appearance')} />
+						<Button
+							icon="gear-full"
+							kind="transparent"
+							className="btn-circle"
+							iconSize={18}
+							onClick={() => {
+								$goto('/settings');
+								hamburgerActive = false;
+							}}
+						/>
+					</div>
+					<!-- </div> -->
+				</Device>
+				<div class="dt w100 my-4" />
 				<Label text="Account" className="w100" />
 
 				<div class="hamMenuGrid">
@@ -96,8 +122,9 @@
 					{#if $permissions.reports}
 						<Card delay={300} icon="mc-recurringdeposit" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/reports')} onClick={() => handleGoTo('/reports')} menuTitle="Reports" />
 					{/if}
-					<Card delay={120} icon="mc-settings" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/settings')} onClick={() => handleGoTo('/settings')} menuTitle="Settings" />
-
+					{#if $device.desktop}
+						<Card delay={120} icon="mc-settings" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/settings')} onClick={() => handleGoTo('/settings')} menuTitle="Settings" />
+					{/if}
 					<Card
 						delay={140}
 						icon="mc-switch"

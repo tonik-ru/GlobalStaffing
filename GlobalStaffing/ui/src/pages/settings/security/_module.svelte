@@ -30,11 +30,10 @@
 				name: 'Approval',
 				path: './approval',
 				title: 'Approval',
-				icon: 'table',
 				visibility: $accountInformation.isMasterUser,
 			},
-			{ name: 'Devices', path: './devices', title: 'Devices', icon: 'invest' },
-			{ name: 'Activity', path: './activity', title: 'Activity', icon: 'table' },
+			{ name: 'Devices', path: './devices', title: 'Devices' },
+			{ name: 'Activity', path: './activity', title: 'Activity' },
 		]}
 		bind:activeComponent
 		bind:activePath

@@ -26,8 +26,8 @@
 		sub
 		full={false}
 		tabs={[
-			{ name: 'User', path: './user', title: 'User Information', icon: 'user-full' },
-			{ name: 'Appearance', path: './appearance', title: 'Appearance', icon: 'darkmode' },
+			{ name: 'User', path: './user', title: 'User Information' },
+			{ name: 'Appearance', path: './appearance', title: 'Appearance' },
 		]}
 		bind:activeComponent
 		bind:activePath
