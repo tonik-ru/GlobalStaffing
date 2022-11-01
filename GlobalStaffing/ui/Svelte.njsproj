@@ -383,6 +383,7 @@
     <Content Include="src\components\Backoffice\components\UserAccountsView.svelte" />
     <Content Include="src\components\Backoffice\components\UserDetailsView.svelte" />
     <Content Include="src\components\Backoffice\Users.svelte" />
+    <Content Include="src\components\Dashboard\components\DashboardToolBar.svelte" />
     <Content Include="src\components\Dashboard\DashboardWallets.svelte" />
     <Content Include="src\components\Dashboard\MiningMachines.svelte" />
     <Content Include="src\components\Dashboard\Wallets.svelte" />
@@ -696,6 +697,7 @@
     <Folder Include="src\components\Backoffice\" />
     <Folder Include="src\components\Backoffice\components\" />
     <Folder Include="src\components\Dashboard" />
+    <Folder Include="src\components\Dashboard\components\" />
     <Folder Include="src\components\elements" />
     <Folder Include="src\components\elements\GridView\" />
     <Folder Include="src\components\Header" />

@@ -33,6 +33,7 @@
 	export const text: string = '';
 	export const value: string | number = '';
 	export const onClick = undefined;
+	export let replaceCloseIcon = true;
 
 	export let ref = null; /** Obtain a reference to the button HTML element */
 	export let open = false;
@@ -192,7 +193,7 @@
 		}}
 		{...$$restProps}
 	>
-		<SvgIcon icon={open ? 'close' : icon} size={open ? 'xxxxxs' : iconSize} className="ns ni" />
+		<SvgIcon icon={open && replaceCloseIcon ? 'close' : icon} size={open && replaceCloseIcon ? 'xxxxxs' : iconSize} className="ns ni" />
 		{#if open && $device.desktop}
 			<div class="gs_cmw d-flex flex-column animated animated-fast {contextClass}">
 				<slot />
@@ -249,6 +250,9 @@
 		cursor: pointer;
 		background: var(--menu-button-bg);
 		z-index: 2;
+	}
+	.bbContext.transparent {
+		background: transparent;
 	}
 
 	.bbContext.active {

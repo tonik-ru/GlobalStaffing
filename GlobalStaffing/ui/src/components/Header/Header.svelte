@@ -141,7 +141,7 @@
 		{#if $device.desktop && $scrollY > 90}
 			<div class="hdrPh w100 p-r z1" />
 		{/if}
-		{#if $device.desktop}
+		{#if !$device.mobile}
 			<header
 				class="w100 {$mobilesearch.search ? '' : 'd-flex'} ai-c bg-blur {$scrollY < 90 || !$device.desktop ? 'p-r' : 'p-f sticky'} {hamburgerActive ? 'hamActive' : ''}"
 				bind:this={refHeader}
@@ -149,7 +149,7 @@
 				{#if $mobilesearch.search}
 					<Search autoFocus element={$mobilesearch.searchParent} child={$mobilesearch.searchChild} className="mx-3" />
 				{:else}
-					<Device type="desktop">
+					<Device type="desktop,tablet">
 						<div class="flex-1 ai-c jc-s d-flex">
 							<img
 								class="bbLogo c-p"
@@ -251,7 +251,7 @@
 									<img class="bbLogo" src={isProduction ? `/build/ContentTheme/${$themeID}/logo-icon.svg` : `${src}/assets/ContentTheme/${$themeID}/logo-icon.svg`} alt="logo" />
 								</div>
 							</Device>
-							<Device type="desktop">
+							<Device type="desktop,tablet">
 								<div class="ms-auto d-flex flex-row gap-3 ai-c jc-e">
 									<div>
 										<Announcements />

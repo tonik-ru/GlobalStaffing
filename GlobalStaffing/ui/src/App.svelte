@@ -77,7 +77,6 @@
 
 		appStarted = true;
 		if (isProduction) {
-			fullPageLoader(true);
 			console.log('app loader start');
 		}
 
