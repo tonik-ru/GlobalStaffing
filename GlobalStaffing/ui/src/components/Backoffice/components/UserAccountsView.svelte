@@ -142,6 +142,7 @@
 
 {#if showAccountTransactions}
 	<Modal bind:open={showAccountTransactions} kind="crystal" width={1200}>
+		<!-- <Input label="From" type="date" required bind:value={criteria.value} /> -->
 		<svelte:component this={reportsComponent} {passGenerateData} />
 	</Modal>
 {/if}
