@@ -5,22 +5,18 @@
 	import { Reports, ReportsInterface } from './services';
 	import { ActivityLoader } from '../../services/loaders';
 	import { device } from '../../services/utilities/general';
-	import { FormatString } from '../../services/utilities/format';
 	import _ from '../../services/utilities/languages';
-	import { fileTypes } from '../../services/misc/types';
 	import { Regex } from '../../services/utilities/regex';
+	import GeneratedReport from './GeneratedReport.svelte';
+
 	const core = new Reports();
 
-	let isMounted = false,
-		vlBind = [];
+	let isMounted = false;
+
 	onMount(async () => {
 		await core.init();
 		isMounted = true;
 	});
-
-	const handleVLRefresh = (index) => {
-		vlBind[1].refreshVirtualList();
-	};
 
 	onDestroy(() => {
 		core.clearStore();
@@ -42,7 +38,8 @@
 				items={$ReportsInterface.reports.types}
 				itemsConstructor="text:name,value:id"
 				bind:selectedIndex={$ReportsInterface.reports.buildType}
-				on:select={() => core.buildUI()} />
+				on:select={() => core.buildUI()}
+			/>
 		</div>
 
 		{#if $ReportsInterface.reports.buildUI}
@@ -70,7 +67,8 @@
 										placeholder="Select {criteria.name}"
 										itemsConstructor="text:Value,value:ID"
 										bind:selectedValue={criteria.value}
-										forceDefault={[{ ID: criteria.dataValues[0].ID, Value: criteria.dataValues[0].Value }]} />
+										forceDefault={[{ ID: criteria.dataValues[0].ID, Value: criteria.dataValues[0].Value }]}
+									/>
 								{:else if criteria.dataType == 5}
 									m
 								{:else if criteria.dataType == 6}
@@ -94,59 +92,7 @@
 		{#if $ReportsInterface.ui.loading}
 			<ActivityLoader />
 		{:else if $ReportsInterface.generatedReports}
-			<div class=" d-flex jc-between ai-c gap-1 mt-5 bg-white ss p-3">
-				<div>
-					<h5 class="mb-0 lh-1">Generated Report</h5>
-					<span class="t-6 lh-1 fs90">{$ReportsInterface.reports.types[$ReportsInterface.reports.buildType]['name']}</span>
-				</div>
-
-				<div class="d-flex ai-e gap-1">
-					<Dropdown
-						className="wfc"
-						bind:selectedValue={$ReportsInterface.reports.downloadType}
-						items={[
-							{ text: 'CSV', value: fileTypes.CSV },
-							{ text: 'PDF', value: fileTypes.PDF },
-							{ text: 'Tab', value: fileTypes.TAB },
-							{ text: 'Excel', value: fileTypes.EXCEL },
-						]} />
-					<Button text="Download" size="lg" kind="default" validate="bbReport" on:submit={() => core.download()} />
-				</div>
-			</div>
-
-			{#if $ReportsInterface.generatedReports && $ReportsInterface.generatedReports.Items}
-				<DataGrid fixColWidths allowHorizontalScroll dynamicHeaders={$ReportsInterface.generatedReports.Columns} headerConstructor="text:Name,type:DataType">
-					<VirtualList
-						itemClass="g-r-vr"
-						activeItemClass="g-r-temp"
-						className="g-r"
-						topElementClass="g-r"
-						bottomElementClass="g-r"
-						items={$ReportsInterface.generatedReports.Items}
-						extraLoadOffset={700}
-						bind:this={vlBind[1]}
-						let:item
-						let:index>
-						{#if item && item.Values}
-							<div class="g-r-vr g-r" on:click={() => (!$device.desktop ? handleVLRefresh(1) : '')}>
-								{#each item.Values as column}
-									<div class="g-c {item.Type == '2' ? 't-6 fs110' : ''} {column.Value == '' ? 'emptyVal' : ''}">
-										{#if column.DataType}
-											{#if column.Value && column.DataType == 'System.DateTime'}
-												{FormatString.Date(column.Value)}
-											{:else if column.Value}
-												{column.Value}
-											{/if}
-										{:else if column.Value}
-											{column.Value}
-										{/if}
-									</div>
-								{/each}
-							</div>
-						{/if}
-					</VirtualList>
-				</DataGrid>
-			{/if}
+			<GeneratedReport {core} />
 		{:else if $ReportsInterface.generatedReports === ''}
 			<h4 class="w100 db p-4 text-center">No Results</h4>
 		{/if}

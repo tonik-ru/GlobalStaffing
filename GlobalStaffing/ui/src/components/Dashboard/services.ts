@@ -122,14 +122,6 @@ interface getAccountsOptions {
 	forceNewCache?: boolean;
 }
 export const getAccounts = async (options: getAccountsOptions = { forceRerender: false, loader: false, returnIncludingSubAccounts: false, cache: false, forceNewCache: false }) => {
-	// returnIncludingSubAccounts will return sub accounts in parent list! Not ok for cases like dashboard, but ok and used in dropdowns where all accounts are shown
-	if (options.forceRerender) {
-		// reset accounts view to recreate after store updates
-		updateStore.store = accounts;
-		updateStore.value = [];
-		await updateStore.update();
-	}
-
 	let request = await data.download(
 		'getAccounts',
 		{ dashboard: true },
@@ -153,6 +145,15 @@ export const getAccounts = async (options: getAccountsOptions = { forceRerender:
 			}
 		}
 	}
+
+	// returnIncludingSubAccounts will return sub accounts in parent list! Not ok for cases like dashboard, but ok and used in dropdowns where all accounts are shown
+	if (options.forceRerender) {
+		// reset accounts view to recreate after store updates
+		updateStore.store = accounts;
+		updateStore.value = [];
+		await updateStore.update();
+	}
+
 	// console.log(d);
 	updateStore.store = accounts;
 	updateStore.value = d;

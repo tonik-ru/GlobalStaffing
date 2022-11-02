@@ -482,7 +482,7 @@
 				</div>
 			{/if} -->
 			</div>
-		{:else}
+		{:else if !isMounted}
 			<WalletGroupLoader />
 		{/if}
 	{:else}

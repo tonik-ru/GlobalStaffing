@@ -45,13 +45,13 @@
 <style>
 	.bbBW {
 		scroll-snap-type: mandatory;
-		scroll-snap-points-y: repeat(300px);
-		scroll-snap-type: y mandatory;
+		/* scroll-snap-points-y: repeat(50px); */
+		scroll-snap-type: x mandatory;
 	}
 
 	.bbMW_i {
 		position: relative;
-		scroll-snap-align: start;
+		scroll-snap-align: center;
 		background: var(--bg-balance-box);
 		overflow: hidden;
 		box-shadow: var(--shadow-menu);

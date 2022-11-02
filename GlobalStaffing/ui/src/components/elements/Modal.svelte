@@ -27,10 +27,10 @@
 	import _ from '../../services/utilities/languages';
 	import { onDestroy, onMount } from 'svelte';
 	import { viewportSize } from 'svelte-window-stores/viewport';
-	import { Button, SvgIcon } from './../../services/elements';
+	import { Button, SvgIcon, Boundary } from './../../services/elements';
 	import { createEventDispatcher } from 'svelte';
 	import { device, scrollTo, removeItemFromArray, runA11yKeyup } from '../../services/utilities/general';
-	import { themeData, route } from '../../services/utilities/stores';
+	import { route } from '../../services/utilities/stores';
 	import { deleteParams } from '../../services/utilities/urls';
 	import { goto, activeRoute, afterUrlChange, params } from '@roxi/routify';
 	import { updateStatusBarColor } from '../../services/misc/statusBarColor';
@@ -444,166 +444,177 @@
 	};
 </script>
 
-<Portal target={document.body}>
-	{#if open}
-		<div {id} class="bbModal {fullSize ? 'full' : ''} kind-{kind}" bind:this={ref} data-count={modals} data-caller={caller || undefined} data-uniq={uniqueID} data-routify-scroll="lock">
-			<div class="OBBG {fullSize ? 'full' : ''} {look == 'crystal' ? 'bg-blur' : ''}" in:animateBG />
-			{#if allowTopClose && fullSize && $device.desktop}
-				<div class="OBClose c-p" style:top={topMargin ? topMargin + 'px' : undefined} role="button" tabindex="0" on:keyup={(e) => runA11yKeyup(e, close, true)} on:click={() => close(true)}>
-					<SvgIcon icon="close.svg" size={21} />
-					<span class="text-center db lh-1 my-2 text-muted t-6">esc</span>
-				</div>
-			{/if}
-			<!-- in:fade={{ duration: 100 }} -->
-			<div
-				bind:this={modalBox}
-				class="OBoxWrapper p15 d-flex jc-c {className != '' ? ' ' + className : ''}"
-				class:widget
-				class:ai-c={$device.desktop && centerAlign && fullSize}
-				class:ai-s={!centerAlign || (!$device.desktop && fullSize)}
-				class:hideOBContent={hideContent}
-				class:full={fullSize}
-				class:mounted
-				class:fixed={!modalH_gt_windowH}
-				class:scrolling={modalHeight > $viewportSize.height || obContentHeight > $viewportSize.height}
-				class:hasMB={mobileNavBar}
-				class:overflow-x-h={!$device.desktop}
-				style="width:100vw; max-width:{width}px;"
-			>
+<Boundary silent onError={console.error}>
+	<Portal target={document.body}>
+		{#if open}
+			<div {id} class="bbModal {fullSize ? 'full' : ''} kind-{kind}" bind:this={ref} data-count={modals} data-caller={caller || undefined} data-uniq={uniqueID} data-routify-scroll="lock">
+				<div class="OBBG {fullSize ? 'full' : ''} {look == 'crystal' ? 'bg-blur' : ''}" in:animateBG />
+				{#if allowTopClose && fullSize && $device.desktop}
+					<div
+						class="OBClose c-p"
+						style:top={topMargin ? topMargin + 'px' : undefined}
+						role="button"
+						tabindex="0"
+						on:keyup={(e) => runA11yKeyup(e, close, true)}
+						on:click={() => close(true)}
+					>
+						<SvgIcon icon="close.svg" size={21} />
+						<span class="text-center db lh-1 my-2 text-muted t-6">esc</span>
+					</div>
+				{/if}
+				<!-- in:fade={{ duration: 100 }} -->
 				<div
-					in:animate
-					bind:this={refBox}
-					class="OBox d-flex {$device.desktop ? 'flex-row flex-wrap flex-dc' : 'flex-column'} {!fullSize ? 'b-r shadow_l' : ''} {look == 'crystal' && $device.desktop
-						? 'bg-transparent'
-						: ''} w100 {componentClass}"
-					class:ai-c={$device.desktop && fullSize && centerAlign}
-					class:ai-stretch={!$device.desktop && fullSize}
-					style="{fullSize && $device.desktop ? (!centerAlign ? `padding-top:8vh; max-width: ${width}px;` : `max-width:${width}px;`) : undefined} {topMargin
-						? 'margin-top:' + topMargin + 'px'
-						: ''}"
-					bind:offsetWidth={modalWidth}
-					bind:offsetHeight={modalHeight}
+					bind:this={modalBox}
+					class="OBoxWrapper p15 d-flex jc-c {className != '' ? ' ' + className : ''}"
+					class:widget
+					class:ai-c={$device.desktop && centerAlign && fullSize}
+					class:ai-s={!centerAlign || (!$device.desktop && fullSize)}
+					class:hideOBContent={hideContent}
+					class:full={fullSize}
+					class:mounted
+					class:fixed={!modalH_gt_windowH}
+					class:scrolling={modalHeight > $viewportSize.height || obContentHeight > $viewportSize.height}
+					class:hasMB={mobileNavBar}
+					class:overflow-x-h={!$device.desktop}
+					style="width:100vw; max-width:{width}px;"
 				>
-					<!-- OB TITLE AND ICON -->
-					{#if mobileNavBar && !$device.desktop}
-						<div class="mobileNavBar bg-blur d-flex flex-row ai-c jc-between gap-1 p-f z10 top-0 w100">
-							{#if mobileBarClose || mobileBarBack}
-								<div class="m_n_b_bb d-flex ai-c jc-c" on:keyup on:click={handleMobileBarBackClose}>
-									{#if mobileBarBack}
-										<SvgIcon icon="arrow-full-left" size={16} className="bba-primary" />
-									{:else if mobileBarClose}
-										<SvgIcon icon="close" size={14} className="bba-primary" />
-									{/if}
-								</div>
-							{/if}
-							<div class="m_n_b_title t-6 fs110">
-								{#if mobileBarTitle}
-									<span class="lh-1 d-flex flex-column jc-c text-center">
-										{#if !mobileNavBarTitleSwap}
-											{mobileBarTitle}
-											{#if mobileSubBarTitle}
-												<span class="fs75 text-muted">{mobileSubBarTitle}</span>
-											{/if}
-										{:else}
-											{#if mobileSubBarTitle}
-												<span class="fs75 text-muted">{mobileBarTitle}</span>
-											{/if}
-											{mobileSubBarTitle}
-										{/if}
-									</span>
-								{:else}
-									{title}
-								{/if}
-							</div>
-
-							<div class="m_n_b_rb d-flex ai-c jc-c" />
-						</div>
-					{/if}
-					{#if !fullSize}
-						{#if icon != '' && icon != undefined}
-							<div class="OBIcons AlignCenter">
-								<SvgIcon {icon} className="AlignCenter {iconClass}" size={iconSize} />
-							</div>
-						{/if}
-						{#if title}
-							<div class="OBTitle df w100 {titleClass}" class:pt0={icon} class:flex-jc={widget} class:jc-c={fullSize}>
-								{#if widget}
-									<h4 class="mSleek_title text-center wrap">
-										{title}
-									</h4>
-								{:else}
-									<h2 class="mSleek_title">{title}</h2>
-								{/if}
-							</div>
-						{/if}
-					{/if}
-					{#if !hideSubTitle}
-						<slot name="subtitle" />
-					{/if}
-
-					{#if $$slots.aboveContent}
-						<!-- <div class="bbStepsBar d-flex flex-row gap-1"> -->
-						<slot name="aboveContent" />
-						<!-- </div> -->
-					{/if}
-
-					<!-- OB CONTENT -->
-					{#if text || html || (hasSlots && !hideContent)}
-						<div
-							class="OBContent df w100 {contentClass}"
-							class:flex-jc={widget}
-							class:mt-4={fullSize && !hideSubTitle && (title || $$slots.subtitle)}
-							class:pt0={(title || icon) && !fullSize}
-							class:bg-white={look == 'crystal'}
-							bind:offsetHeight={obContentHeight}
-						>
-							<form class="w100" autocomplete="off" data-routify-scroll="lock">
-								{#if text || html}
-									<div class="fs110 text-break" class:mb-3={hasSlots} class:text-center={widget}>
-										{text}
-										{#if html}
-											{@html html}
+					<div
+						in:animate
+						bind:this={refBox}
+						class="OBox d-flex {$device.desktop ? 'flex-row flex-wrap flex-dc' : 'flex-column'} {!fullSize ? 'b-r shadow_l' : ''} {look == 'crystal' && $device.desktop
+							? 'bg-transparent'
+							: ''} w100 {componentClass}"
+						class:ai-c={$device.desktop && fullSize && centerAlign}
+						class:ai-stretch={!$device.desktop && fullSize}
+						style="{fullSize && $device.desktop ? (!centerAlign ? `padding-top:8vh; max-width: ${width}px;` : `max-width:${width}px;`) : undefined} {topMargin
+							? 'margin-top:' + topMargin + 'px'
+							: ''}"
+						bind:offsetWidth={modalWidth}
+						bind:offsetHeight={modalHeight}
+					>
+						<!-- OB TITLE AND ICON -->
+						{#if mobileNavBar && !$device.desktop}
+							<div class="mobileNavBar bg-blur d-flex flex-row ai-c jc-between gap-1 p-f z10 top-0 w100">
+								{#if mobileBarClose || mobileBarBack}
+									<div class="m_n_b_bb d-flex ai-c jc-c" on:keyup on:click={handleMobileBarBackClose}>
+										{#if mobileBarBack}
+											<SvgIcon icon="arrow-full-left" size={16} className="bba-primary" />
+										{:else if mobileBarClose}
+											<SvgIcon icon="close" size={14} className="bba-primary" />
 										{/if}
 									</div>
 								{/if}
-								<slot />
-							</form>
-						</div>
-					{/if}
-					<!-- OB FOOT -->
-					<div
-						class="OBFoot df w100 jc-c ai-c b-r-b-l b-r-b-r {fullSize ? 'gap-2' : 'gap-1'} {fullSize && !$device.desktop ? 'mt-auto px-2 px-md-4 py-2 py-md-3' : ''} {footClass}"
-						class:flex-dc={widget || fullSize}
-						class:mt-3={fullSize && $device.desktop && !hideContent}
-						class:bg-blur={fullSize && !$device.desktop}
-					>
-						{#if allowFootSlot}
-							<slot name="footSlot" />
+								<div class="m_n_b_title t-6 fs110">
+									{#if mobileBarTitle}
+										<span class="lh-1 d-flex flex-column jc-c text-center">
+											{#if !mobileNavBarTitleSwap}
+												{mobileBarTitle}
+												{#if mobileSubBarTitle}
+													<span class="fs75 text-muted">{mobileSubBarTitle}</span>
+												{/if}
+											{:else}
+												{#if mobileSubBarTitle}
+													<span class="fs75 text-muted">{mobileBarTitle}</span>
+												{/if}
+												{mobileSubBarTitle}
+											{/if}
+										</span>
+									{:else}
+										{title}
+									{/if}
+								</div>
+
+								<div class="m_n_b_rb d-flex ai-c jc-c" />
+							</div>
 						{/if}
-						{#if !hidePrimaryButton}
-							<Button
-								kind={actionKind}
-								text={actionText}
-								size="lg mbtn-xl"
-								disabled={disabledAction}
-								onClick={!postURL ? (singleAction && message && !validate ? () => close(true) : !validate && !postURL ? submit : undefined) : undefined}
-								postURL={postURL || undefined}
-								postData={postData || undefined}
-								validate={validate && typeof validate == 'boolean' ? 'bbModal' + randomN : validate || undefined}
-								on:submit={submit}
-							/>
+						{#if !fullSize}
+							{#if icon != '' && icon != undefined}
+								<div class="OBIcons AlignCenter">
+									<SvgIcon {icon} className="AlignCenter {iconClass}" size={iconSize} />
+								</div>
+							{/if}
+							{#if title}
+								<div class="OBTitle df w100 {titleClass}" class:pt0={icon} class:flex-jc={widget} class:jc-c={fullSize}>
+									{#if widget}
+										<h4 class="mSleek_title text-center wrap">
+											{title}
+										</h4>
+									{:else}
+										<h2 class="mSleek_title">{title}</h2>
+									{/if}
+								</div>
+							{/if}
+						{/if}
+						{#if !hideSubTitle}
+							<slot name="subtitle" />
 						{/if}
 
-						<!-- {#if ((!singleAction || hidePrimaryButton) && !hideCloseButton && ((!mobileBarTitle && $device.desktop) || $device.desktop)) || (!$device.desktop && !fullSize && (singleAction || hidePrimaryButton || postURL || validate) && closeButtonText !== actionText)} -->
-						{#if ((closeButtonText !== actionText && !hidePrimaryButton) || hidePrimaryButton) && !hideCloseButton && ((!mobileBarClose && !mobileBarBack && !$device.desktop) || $device.desktop || (!$device.desktop && !fullSize)) && (!singleAction || (singleAction && hidePrimaryButton))}
-							<Button kind="default" className={widget || fullSize ? 'round' : ''} size={widget || fullSize ? 'sm' : 'lg'} text={closeButtonText} onClick={() => close(true)} />
+						{#if $$slots.aboveContent}
+							<!-- <div class="bbStepsBar d-flex flex-row gap-1"> -->
+							<slot name="aboveContent" />
+							<!-- </div> -->
 						{/if}
+
+						<!-- OB CONTENT -->
+						{#if text || html || (hasSlots && !hideContent)}
+							<div
+								class="OBContent df w100 {contentClass}"
+								class:flex-jc={widget}
+								class:mt-4={fullSize && !hideSubTitle && (title || $$slots.subtitle)}
+								class:pt0={(title || icon) && !fullSize}
+								class:bg-white={look == 'crystal'}
+								bind:offsetHeight={obContentHeight}
+							>
+								<div class="w100" data-routify-scroll="lock">
+									{#if text || html}
+										<div class="fs110 text-break" class:mb-3={hasSlots} class:text-center={widget}>
+											{text}
+											{#if html}
+												{@html html}
+											{/if}
+										</div>
+									{/if}
+									<slot />
+								</div>
+								<!-- <form class="w100" autocomplete="off" data-routify-scroll="lock"> -->
+								<!-- </form> -->
+							</div>
+						{/if}
+						<!-- OB FOOT -->
+						<div
+							class="OBFoot df w100 jc-c ai-c b-r-b-l b-r-b-r {fullSize ? 'gap-2' : 'gap-1'} {fullSize && !$device.desktop ? 'mt-auto px-2 px-md-4 py-2 py-md-3' : ''} {footClass}"
+							class:flex-dc={widget || fullSize}
+							class:mt-3={fullSize && $device.desktop && !hideContent}
+							class:bg-blur={fullSize && !$device.desktop}
+						>
+							{#if allowFootSlot}
+								<slot name="footSlot" />
+							{/if}
+							{#if !hidePrimaryButton}
+								<Button
+									kind={actionKind}
+									text={actionText}
+									size="lg mbtn-xl"
+									disabled={disabledAction}
+									onClick={!postURL ? (singleAction && message && !validate ? () => close(true) : !validate && !postURL ? submit : undefined) : undefined}
+									postURL={postURL || undefined}
+									postData={postData || undefined}
+									validate={validate && typeof validate == 'boolean' ? 'bbModal' + randomN : validate || undefined}
+									on:submit={submit}
+								/>
+							{/if}
+
+							<!-- {#if ((!singleAction || hidePrimaryButton) && !hideCloseButton && ((!mobileBarTitle && $device.desktop) || $device.desktop)) || (!$device.desktop && !fullSize && (singleAction || hidePrimaryButton || postURL || validate) && closeButtonText !== actionText)} -->
+							{#if ((closeButtonText !== actionText && !hidePrimaryButton) || hidePrimaryButton) && !hideCloseButton && ((!mobileBarClose && !mobileBarBack && !$device.desktop) || $device.desktop || (!$device.desktop && !fullSize)) && (!singleAction || (singleAction && hidePrimaryButton))}
+								<Button kind="default" className={widget || fullSize ? 'round' : ''} size={widget || fullSize ? 'sm' : 'lg'} text={closeButtonText} onClick={() => close(true)} />
+							{/if}
+						</div>
 					</div>
 				</div>
 			</div>
-		</div>
-	{/if}
-</Portal>
+		{/if}
+	</Portal>
+</Boundary>
 
 <svelte:options accessors={true} />
 

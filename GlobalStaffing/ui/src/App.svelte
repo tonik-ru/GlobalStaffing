@@ -5,7 +5,7 @@
 	import 'external-svg-loader';
 	// import * as Sentry from '@sentry/browser';
 	// import { Integrations } from '@sentry/tracing';
-	import { ModalHandler } from './services/elements';
+	import { ModalHandler, Boundary } from './services/elements';
 	import { themeID, themeData } from './services/utilities/stores';
 	import { browserSupportClasses } from './services/utilities/browsersupport';
 	import { src, device, isProduction } from './services/utilities/general';
@@ -151,7 +151,9 @@
 {#if appStarted}
 	<div id="bba" class="device_{deviceName} d-flex flex-column" style="opacity:0;" data-routify-scroll="lock">
 		<ReloadPrompt />
-		<Router {routes} />
+		<Boundary silent onError={console.error}>
+			<Router {routes} />
+		</Boundary>
 		<ModalHandler bind:open={modalOpen} uniqueID={1} />
 		{#if !$device.desktop}
 			<BSHandler className="app_BSH" />

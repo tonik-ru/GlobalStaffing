@@ -132,75 +132,78 @@
 	onDestroy(() => {});
 </script>
 
-<div id="bbHeader" class="container-fluid p0 w100 {$route.isDashboard && $device.mobile ? 'bbH_dash' : ''}" bind:this={ref}>
-	{#if $permissions.isLoggedIn}
-		<Notifications />
-	{/if}
-
-	{#if $permissions.isLoggedIn}
-		{#if $device.desktop && $scrollY > 90}
-			<div class="hdrPh w100 p-r z1" />
+<Boundary silent onError={console.error}>
+	<div id="bbHeader" class="container-fluid p0 w100 {$route.isDashboard && $device.mobile ? 'bbH_dash' : ''}" bind:this={ref}>
+		{#if $permissions.isLoggedIn}
+			<Notifications />
 		{/if}
-		{#if !$device.mobile}
-			<header
-				class="w100 {$mobilesearch.search ? '' : 'd-flex'} ai-c bg-blur {$scrollY < 90 || !$device.desktop ? 'p-r' : 'p-f sticky'} {hamburgerActive ? 'hamActive' : ''}"
-				bind:this={refHeader}
-			>
-				{#if $mobilesearch.search}
-					<Search autoFocus element={$mobilesearch.searchParent} child={$mobilesearch.searchChild} className="mx-3" />
-				{:else}
-					<Device type="desktop,tablet">
-						<div class="flex-1 ai-c jc-s d-flex">
-							<img
-								class="bbLogo c-p"
-								class:flex-shrink-0={wide}
-								class:me-4={wide}
-								on:click={() => $goto('/')}
-								on:keyup
-								src={isProduction ? `/build/ContentTheme/${$themeID}/logo-icon.svg` : `${src}/assets/ContentTheme/${$themeID}/logo-icon.svg`}
-								alt="logo"
-								style="margin-left:15px;"
-							/>
-						</div>
-					</Device>
-					<div class={!wide ? 'container' : 'container-fluid'}>
-						<div class="d-flex jc-s gap-2 p-r">
-							<Hamburger className="flex-shrink-0 align-self-center {wide ? 'ms-2' : ''}" bind:hamburgerActive bind:passFunction />
-							<Device type="desktop">
-								<div class="bbMenu d-flex gap-4 p-r ai-c">
-									<!-- MENUS-->
-									<a href="/">Dashboard</a>
 
-									{#if $permissions.activity}
-										<a href="/activity">Activity</a>
-									{/if}
+		{#if $permissions.isLoggedIn}
+			{#if $device.desktop && $scrollY > 90}
+				<div class="hdrPh w100 p-r z1" />
+			{/if}
+			{#if !$device.mobile}
+				<header
+					class="w100 {$mobilesearch.search ? '' : 'd-flex'} ai-c bg-blur {$scrollY < 90 || !$device.desktop ? 'p-r' : 'p-f sticky'} {hamburgerActive ? 'hamActive' : ''}"
+					bind:this={refHeader}
+				>
+					{#if $mobilesearch.search}
+						<Search autoFocus element={$mobilesearch.searchParent} child={$mobilesearch.searchChild} className="mx-3" />
+					{:else}
+						<Device type="desktop,tablet">
+							<div class="flex-1 ai-c jc-s d-flex">
+								<img
+									class="bbLogo c-p"
+									class:flex-shrink-0={wide}
+									class:me-4={wide}
+									on:click={() => $goto('/')}
+									on:keyup
+									src={isProduction ? `/build/ContentTheme/${$themeID}/logo-icon.svg` : `${src}/assets/ContentTheme/${$themeID}/logo-icon.svg`}
+									alt="logo"
+									style="margin-left:15px;"
+								/>
+							</div>
+						</Device>
+						<div class={!wide ? 'container' : 'container-fluid'}>
+							<div class="d-flex jc-s gap-2 p-r">
+								<Hamburger className="flex-shrink-0 align-self-center {wide ? 'ms-2' : ''}" bind:hamburgerActive bind:passFunction />
+								<Device type="desktop">
+									<div class="bbMenu d-flex gap-4 p-r ai-c">
+										<!-- MENUS-->
+										<a href="/">Dashboard</a>
 
-									{#if $permissions.pay}
-										<span class="link" role="button" tabindex="0" on:keyup={(e) => runA11yKeyup(e, handleWizardOpen, 1)} on:click={() => handleWizardOpen(1)}>Pay</span>
-									{/if}
+										{#if $permissions.activity}
+											<a href="/activity">Activity</a>
+										{/if}
 
-									{#if $permissions.transfer}
-										<span class="link" role="button" tabindex="0" on:keyup={(e) => runA11yKeyup(e, handleWizardOpen, 0)} on:click={() => handleWizardOpen(0)}>Transfer</span>
-									{/if}
+										{#if $permissions.pay}
+											<span class="link" role="button" tabindex="0" on:keyup={(e) => runA11yKeyup(e, handleWizardOpen, 1)} on:click={() => handleWizardOpen(1)}>Pay</span>
+										{/if}
 
-									{#if $permissions.invoices}
-										<a href="/invoices">Request Payment</a>
-									{/if}
+										{#if $permissions.transfer}
+											<span class="link" role="button" tabindex="0" on:keyup={(e) => runA11yKeyup(e, handleWizardOpen, 0)} on:click={() => handleWizardOpen(0)}>Transfer</span>
+										{/if}
 
-									{#if $permissions.NFTView || $permissions.NFTEdit}
-										<span class="link" role="button" tabindex="0" on:keyup={(e) => runA11yKeyup(e, $goto, '/wattum')} on:click={() => $goto('/wattum')}>Wattum</span>
-									{/if}
+										{#if $permissions.invoices}
+											<a href="/invoices">Request Payment</a>
+										{/if}
 
-									{#if $permissions.clients || $permissions.compliance}
-										<span class="link" role="button" tabindex="0" on:keyup={(e) => runA11yKeyup(e, $goto, '/backoffice')} on:click={() => $goto('/backoffice')}>Backoffice</span>
-									{/if}
+										{#if $permissions.NFTView || $permissions.NFTEdit}
+											<span class="link" role="button" tabindex="0" on:keyup={(e) => runA11yKeyup(e, $goto, '/wattum')} on:click={() => $goto('/wattum')}>Wattum</span>
+										{/if}
 
-									<!-- {#if $menus['New Customer'] || $menus['Compliance'] || $menus['Reserves'] || $menus['Exchanges'] || $menus['Blocked IPs'] || $menus['Reports'] || $menus['Cashflow']}
+										{#if $permissions.clients || $permissions.compliance}
+											<span class="link" role="button" tabindex="0" on:keyup={(e) => runA11yKeyup(e, $goto, '/backoffice')} on:click={() => $goto('/backoffice')}>
+												Backoffice
+											</span>
+										{/if}
+
+										<!-- {#if $menus['New Customer'] || $menus['Compliance'] || $menus['Reserves'] || $menus['Exchanges'] || $menus['Blocked IPs'] || $menus['Reports'] || $menus['Cashflow']}
 											<span class="link" use:subMenu class:active={showSubMenu && subID == 'backoffice'} data-id="backoffice">Backoffice</span>
 										{/if} -->
 
-									<!-- SUB MENUS-->
-									<!-- {#if showSubMenu}
+										<!-- SUB MENUS-->
+										<!-- {#if showSubMenu}
 											<div
 												use:subMenuEnter
 												in:fly={{ y: 30, duration: 300, easing: quintOut }}
@@ -244,40 +247,41 @@
 												{/if}
 											</div>
 										{/if} -->
-								</div>
-							</Device>
-							<Device type="mobile">
-								<div class="flex-1 ai-c jc-c d-flex" on:keyup on:click={() => $goto('/')}>
-									<img class="bbLogo" src={isProduction ? `/build/ContentTheme/${$themeID}/logo-icon.svg` : `${src}/assets/ContentTheme/${$themeID}/logo-icon.svg`} alt="logo" />
-								</div>
-							</Device>
-							<Device type="desktop,tablet">
-								<div class="ms-auto d-flex flex-row gap-3 ai-c jc-e">
-									<div>
-										<Announcements />
 									</div>
-									<div>
-										<CompanySwitch deviceType={$device} />
+								</Device>
+								<Device type="mobile">
+									<div class="flex-1 ai-c jc-c d-flex" on:keyup on:click={() => $goto('/')}>
+										<img class="bbLogo" src={isProduction ? `/build/ContentTheme/${$themeID}/logo-icon.svg` : `${src}/assets/ContentTheme/${$themeID}/logo-icon.svg`} alt="logo" />
 									</div>
-								</div>
-							</Device>
-							<!-- <Device type="desktop">
+								</Device>
+								<Device type="desktop,tablet">
+									<div class="ms-auto d-flex flex-row gap-3 ai-c jc-e">
+										<div>
+											<Announcements />
+										</div>
+										<div>
+											<CompanySwitch deviceType={$device} />
+										</div>
+									</div>
+								</Device>
+								<!-- <Device type="desktop">
                     </Device> -->
+							</div>
 						</div>
+					{/if}
+					<div class="flex-1" />
+				</header>
+			{:else}
+				<div class="hdr_ham_title w100 d-flex ai-c jc-c p-r">
+					<div class="p-a l-l hdr_ham_tb d-flex ai-c jc-c">
+						<Hamburger className="flex-shrink-0 align-self-center z5" bind:hamburgerActive bind:passFunction />
 					</div>
-				{/if}
-				<div class="flex-1" />
-			</header>
-		{:else}
-			<div class="hdr_ham_title w100 d-flex ai-c jc-c p-r">
-				<div class="p-a l-l hdr_ham_tb d-flex ai-c jc-c">
-					<Hamburger className="flex-shrink-0 align-self-center z5" bind:hamburgerActive bind:passFunction />
+					<div class="pageName t-6 fs110 d-flex ai-c jc-c">{pageTitle}</div>
 				</div>
-				<div class="pageName t-6 fs110 d-flex ai-c jc-c">{pageTitle}</div>
-			</div>
+			{/if}
 		{/if}
-	{/if}
-</div>
+	</div>
+</Boundary>
 
 {#if isMounted && openWizard}
 	<Boundary silent onError={console.error}>

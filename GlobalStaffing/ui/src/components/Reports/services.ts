@@ -59,24 +59,20 @@ export class Reports {
 		updateStore.key = 'buildUI';
 		updateStore.value = _ReportsInterface.reports.types[reportTypeIndex];
 		updateStore.update();
-
-		// let index = _ReportsInterface.reports.buildUI.creterias.findIndex((e) => { return e.dataType == 4 });
-		// if (index >= 0){
-		//     _ReportsInterface.reports.buildUI.creterias[index].value = _ReportsInterface.reports.buildUI.creterias[index].dataValues[0].ID;
-		//     updateStore.store = ReportsInterface;
-		//     updateStore.object = "reports";
-		//     updateStore.key = "buildUI.creterias";
-		//     updateStore.value = _ReportsInterface.reports.buildUI.creterias;
-		//     updateStore.update();
-		// }
 	};
 
-	generate = async () => {
+	generate = async (passBuildUI?) => {
 		const _ReportsInterface = get(ReportsInterface);
-		multiUpdateStore.store = ReportsInterface;
-		multiUpdateStore.set = [{ object: 'ui.loading', value: true }];
-		multiUpdateStore.update();
-		let request = await fetch.POSTJSON('runReport', { responseType: 1, Report: _ReportsInterface.reports.buildUI });
+		let buildUI;
+		if (!passBuildUI) {
+			multiUpdateStore.store = ReportsInterface;
+			multiUpdateStore.set = [{ object: 'ui.loading', value: true }];
+			multiUpdateStore.update();
+			buildUI = _ReportsInterface.reports.buildUI;
+		} else {
+			buildUI = passBuildUI;
+		}
+		let request = await fetch.POSTJSON('runReport', { responseType: 1, Report: buildUI });
 		if (request.ok) {
 			let res = await request.json();
 			let resParsed = undefined;
@@ -88,17 +84,6 @@ export class Reports {
 			} else {
 				resParsed = '';
 			}
-			// if (res) {
-			//     resParsed = JSON.parse(res);
-
-			//     if (resParsed.Items && resParsed.Items.length) {
-			//         resParsed.Items = resParsed.Items.map(i => i.Values);
-			//     }
-
-			// } else {
-			//     resParsed = ""
-			// }
-			console.log(resParsed);
 			multiUpdateStore.store = ReportsInterface;
 			multiUpdateStore.set = [
 				{ object: 'generatedReports', value: resParsed },

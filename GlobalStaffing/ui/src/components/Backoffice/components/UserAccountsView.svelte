@@ -13,6 +13,20 @@
 		kyc = UserDetailsStore.data?.kyc;
 		isMounted = true;
 	});
+
+	let showAccountTransactions = false;
+	let reportsComponent, passGenerateData;
+	const accountTransactions = async (account) => {
+		let rc = await import('../../Reports/GeneratedReport.svelte');
+		reportsComponent = rc.default;
+		showAccountTransactions = true;
+
+		passGenerateData = {
+			id: 3,
+			customerID: account.id,
+			creterias: [],
+		};
+	};
 </script>
 
 {#if isMounted && UserDetailsStore}
@@ -31,7 +45,8 @@
 				{ text: '30 Days Activity' },
 				{ text: 'Lifetime Activity' },
 				{ text: '', class: 'w1' },
-			]}>
+			]}
+		>
 			<!-- {#each user.customerList as account}
 				<div class="g-r">
 					<div class="g-c">
@@ -115,7 +130,7 @@
 						<div class="g-c" />
 					{/if}
 					<div class="g-c ac-e">
-						<Context items={[{ text: 'Transactions' }, { text: 'Gas Station' }, item.isMaster ? { text: 'Change Tier' } : null]} />
+						<Context items={[{ text: 'Transactions', onClick: () => accountTransactions(item) }, { text: 'Gas Station' }, item.isMaster ? { text: 'Change Tier' } : null]} />
 					</div>
 				</div>
 			</EachBlock>
@@ -123,6 +138,12 @@
 	</div>
 {:else}
 	<ActivityLoader />
+{/if}
+
+{#if showAccountTransactions}
+	<Modal bind:open={showAccountTransactions} kind="crystal" width={1200}>
+		<svelte:component this={reportsComponent} {passGenerateData} />
+	</Modal>
 {/if}
 
 <style>
