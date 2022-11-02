@@ -234,7 +234,7 @@ Public Class restReports
                 If String.IsNullOrEmpty(txID) Then
                     txID = 0
                 End If
-                If wallet <> "0" Then
+                If wallet <> "0" AndAlso Not String.IsNullOrEmpty(wallet) Then
                     wallet = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = wallet).Address
                 End If
                 params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
