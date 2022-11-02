@@ -142,7 +142,7 @@ export default defineConfig({
 			manifest: false,
 			injectManifest: {
 				globPatterns: ["**/*.{js,css,html}", "**/*sprites-*"],
-				globIgnores: ["**\/node_modules\/**\/*", "**\/assets\/**\/*"],
+				globIgnores: ["**\/node_modules\/**\/*", "**\/assets\/**\/*"]
 			},
 			strategies: 'injectManifest',
 			devOptions: {

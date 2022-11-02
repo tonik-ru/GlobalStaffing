@@ -12,19 +12,16 @@ export default function fullPageLoader(open = true) {
 		loaderElement = le;
 	}
 
-	clearTimeout(fplTmr);
-	fplTmr = setTimeout(function () {
-		if (loaderElement) {
-			if (open) {
-				loaders += 1;
-				loaderElement.classList.add('db-i');
-			} else {
-				loaders -= 1;
-				if (loaders < 0) loaders = 0;
-				loaderElement.classList.remove('db-i');
-				// if (loaders <= 0) {
-				// }
-			}
+	if (loaderElement) {
+		if (open) {
+			// loaders += 1;
+			loaderElement.classList.add('db-i');
+		} else {
+			// loaders -= 1;
+			// if (loaders < 0) loaders = 0;
+			loaderElement.classList.remove('db-i');
+			// if (loaders <= 0) {
+			// }
 		}
-	}, 100);
+	}
 }

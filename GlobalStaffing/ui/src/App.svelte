@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Router } from '@roxi/routify';
 	import routes from '../.routify/routes.default.js';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import 'external-svg-loader';
 	// import * as Sentry from '@sentry/browser';
 	// import { Integrations } from '@sentry/tracing';
@@ -35,6 +35,11 @@
 		deviceName = 'd',
 		webName = 'BBA Technology',
 		tID = 1;
+
+	let appStartLoader = document.getElementById('appStartLoader');
+	if (appStartLoader) appStartLoader.remove();
+
+	fullPageLoader();
 
 	htmlTag.classList.add(...browserSupportClasses());
 
@@ -95,12 +100,8 @@
 		}
 	});
 
-	const cssLoaded = () => {
-		setTimeout(() => {
-			fullPageLoader(false);
-			let appStartLoader = document.getElementById('appStartLoader');
-			if (appStartLoader) appStartLoader.remove();
-		}, 10);
+	const pageLoaded = () => {
+		fullPageLoader(false);
 	};
 </script>
 
@@ -115,7 +116,7 @@
 	<meta name="appVersion" content="__AppVersion__" />
 
 	{#if isProduction}
-		<link rel="stylesheet" href="/build/bba-bundle-__AppVersionND__.css?v=__AppVersion__" on:load={() => cssLoaded()} />
+		<link rel="stylesheet" href="/build/bba-bundle-__AppVersionND__.css?v=__AppVersion__" />
 	{/if}
 	{#if appStarted}
 		{#if isProduction}
@@ -157,6 +158,8 @@
 		{/if}
 	</div>
 {/if}
+
+<svelte:window on:load={pageLoaded} />
 
 <style>
 	#bba {
