@@ -4,8 +4,6 @@
     Public Property action As ReportAction
 
     Public Property customerID As Integer 'for backoffice use
-    Public Property activityFrom As DateTime 'for backoffice use
-    Public Property activityTo As DateTime 'for backoffice use
 
     Public Enum eResponseType
         None = 0

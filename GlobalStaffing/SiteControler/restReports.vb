@@ -224,13 +224,13 @@ Public Class restReports
                 mediaType = "application/json" '"text/HTML"
                 req.responseType = RunReportInput.eResponseType.None
             Case 3 'wallet activity
-                Dim wallet = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
-                Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
-                Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
-                Dim type = req.Report.creterias.FirstOrDefault(Function(x) x.id = 4).value
-                Dim profile = req.Report.creterias.FirstOrDefault(Function(x) x.id = 5).value
-                Dim status = req.Report.creterias.FirstOrDefault(Function(x) x.id = 6).value
-                Dim txID = req.Report.creterias.FirstOrDefault(Function(x) x.id = 7).value
+                Dim wallet = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1)?.value
+                Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2)?.value
+                Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3)?.value
+                Dim type = req.Report.creterias.FirstOrDefault(Function(x) x.id = 4)?.value
+                Dim profile = req.Report.creterias.FirstOrDefault(Function(x) x.id = 5)?.value
+                Dim status = req.Report.creterias.FirstOrDefault(Function(x) x.id = 6)?.value
+                Dim txID = req.Report.creterias.FirstOrDefault(Function(x) x.id = 7)?.value
                 If String.IsNullOrEmpty(txID) Then
                     txID = 0
                 End If

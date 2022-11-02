@@ -2688,7 +2688,8 @@ Public Class SessionBasket
                 End Try
 
                 If errMes <> "" Then
-                    IO.File.AppendAllText("c:\log\CFipBlock.txt", Now & " IP: " & IpAddress & vbCrLf & errMes & vbCrLf & url & " " & json & vbCrLf & vbCrLf)
+                    Dim r = Web.HttpContext.Current.Request.Url.ToString
+                    IO.File.AppendAllText("c:\log\CFipBlock.txt", Now & " IP: " & IpAddress & vbCrLf & errMes.Replace(vbCr, "").Replace(vbLf, " ") & vbCrLf & url & " " & json & vbCrLf & r & vbCrLf & vbCrLf)
                     'Throw New Exception(errMes)
                 End If
             End If
