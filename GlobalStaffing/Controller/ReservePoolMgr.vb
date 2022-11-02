@@ -274,35 +274,35 @@ Public Class ReservePoolMgr
         End Using
     End Function
 
-    Public Shared Async Function SetWalletBalance(W As ReserveWallet, NewBalance As Decimal) As Threading.Tasks.Task(Of Boolean)
-        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+    'Public Shared Async Function SetWalletBalance(W As ReserveWallet, NewBalance As Decimal) As Threading.Tasks.Task(Of Boolean)
+    '    Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
 
-        Dim retryPull As Boolean = False
+    '    Dim retryPull As Boolean = False
 
-        Try
-            cache.Insert("lockReserve-" & W.reserveID, sharedLock, New CreatePolicy(1), False, False)
+    '    Try
+    '        cache.Insert("lockReserve-" & W.reserveID, sharedLock, New CreatePolicy(1), False, False)
 
-            W.WalletBalance = NewBalance
+    '        W.WalletBalance = NewBalance
 
-            CacheWallet(W)
-        Catch ex As Soss.Client.ObjectExistsException
-            retryPull = True
-        Catch ex As Exception
-            Throw New Exception("Error SetWalletBalance", ex)
-        Finally
-            If Not retryPull Then
-                cache.Remove("lockReserve-" & W.reserveID)
-            End If
-        End Try
+    '        CacheWallet(W)
+    '    Catch ex As Soss.Client.ObjectExistsException
+    '        retryPull = True
+    '    Catch ex As Exception
+    '        Throw New Exception("Error SetWalletBalance", ex)
+    '    Finally
+    '        If Not retryPull Then
+    '            cache.Remove("lockReserve-" & W.reserveID)
+    '        End If
+    '    End Try
 
-        If retryPull Then
-            Await Threading.Tasks.Task.Delay(5000)
-            Await SetWalletBalance(W, NewBalance)
-        End If
+    '    If retryPull Then
+    '        Await Threading.Tasks.Task.Delay(5000)
+    '        Await SetWalletBalance(W, NewBalance)
+    '    End If
 
-        Return True
+    '    Return True
 
-    End Function
+    'End Function
 
     <Obsolete("no more reserves", False)>
     Public Shared Function GetReserve(CoinCode As String, network As String, Amount As Decimal, MinAmount As Decimal, LockAmount As Boolean, ParentTransactionID As Integer) As List(Of ReserveAmount)
@@ -352,9 +352,10 @@ Public Class ReservePoolMgr
     Public Shared Async Function ReserveAvailable(poolId As Integer, coin As CryptoCoin, amountCoin As Decimal, Optional customer As Customer = Nothing) As Task(Of eReserveAvailability)
         If IsWyrePool(poolId) Then Return False
 
-        Dim network = GetReserveProviderNetwork(coin, customer)
-        Dim pool = Await ReservePoolAsyncImp(poolId, coin.CoinCode, network).ConfigureAwait(False)
+        If coin.isEthBlockchain() AndAlso coin.CoinCode = "USDC" AndAlso amountCoin <= 500 Then Return eReserveAvailability.AvailableInSingleWallet
 
+        Dim network = GetReserveProviderNetwork(coin, customer)
+        Dim pool = Await ReservePoolAsyncImp(poolId, coin.CoinCode, Network).ConfigureAwait(False)
         Dim mintedAmountCoin = 0D
         'here we need explicit attribute
         If network <> CryptoCoin.NetworkTron Then
