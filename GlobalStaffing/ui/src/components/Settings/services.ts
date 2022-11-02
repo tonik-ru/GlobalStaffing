@@ -646,6 +646,11 @@ export class UserSettings {
 				_SettingsInterface.modal.open = true;
 				_SettingsInterface.modal.name = 'changePin';
 			} else {
+				if (_SettingsInterface.data.pinObj.pinOld && !_SettingsInterface.data.pinObj.pinNew) {
+					// has old pin but no new pin and request status 200 which means pin removed
+					_SettingsInterface.data.loggedUser.pinExists = false;
+				}
+
 				_SettingsInterface.data.authentication = undefined;
 				_SettingsInterface.states.authenticate = false;
 				_SettingsInterface.modal = clone(SettingsMethods.modal);
