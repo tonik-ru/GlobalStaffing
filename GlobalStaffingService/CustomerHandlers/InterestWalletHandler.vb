@@ -387,7 +387,7 @@ Public Class InterestWalletHandler
                             T.marketTxID = Await api.Deposit(acc, T.amount).ConfigureAwait(False)
                             pList.Add(New SqlParameter("@marketTxID", T.marketTxID))
 
-                            Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(T.txID, coin).ConfigureAwait(False)
+                            Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(T.txID, coin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                             Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
                             If gasUsedFiat <> 0 Then
                                 Await PendingTransactionHandler.InsertTransactionFeeAsync(CustomerID, T.ParentTransactionID, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.amountFiat).Amount * -1, eTransactrionFeeType.Transaction, T.txID, 0, 0).ConfigureAwait(False)
@@ -839,7 +839,7 @@ Public Class InterestWalletHandler
                             pList.Add(New SqlParameter("@marketTxID", T.marketTxID))
                             lastUpdated(CustomerID) = Today.AddDays(-1)
 
-                            Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(T.txID, coin).ConfigureAwait(False)
+                            Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(T.txID, coin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                             Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
                             If gasUsedFiat <> 0 Then
                                 Await PendingTransactionHandler.InsertTransactionFeeAsync(CustomerID, T.ParentTransactionID, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.amountFiat).Amount * -1, eTransactrionFeeType.Transaction, T.txID, 0, 0).ConfigureAwait(False)
@@ -1139,7 +1139,7 @@ Public Class InterestWalletHandler
                             pList.Add(New SqlParameter("@marketTxID", T.marketTxID))
                             'lastUpdated(CustomerID) = Today.AddDays(-1) 'закомментировал потому, что ниже код повторяется
 
-                            Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(T.txID, coin).ConfigureAwait(False)
+                            Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(T.txID, coin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                             Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
                             If gasUsedFiat <> 0 Then
                                 Await PendingTransactionHandler.InsertTransactionFeeAsync(CustomerID, T.ParentTransactionID, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.amountFiat).Amount * -1, eTransactrionFeeType.Transaction, T.txID, 0, 0).ConfigureAwait(False)
@@ -1164,7 +1164,7 @@ Public Class InterestWalletHandler
                 End While
                 If mtx?.status = CoinChangeApi.Model.eTransactionStatus.SUCCESS Then
                     Dim txID = If(mtx.txhash, T.marketTxID)
-                    Dim d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(txID, coin).ConfigureAwait(False)
+                    Dim d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(txID, coin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                     Dim bAmount As Decimal = CDec(d.amount) / CDec(Math.Pow(10, coin.Decimals))
                     pList.Add(New SqlParameter("@id", T.id))
                     pList.Add(New SqlParameter("@customerID", CustomerID))

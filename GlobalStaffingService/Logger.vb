@@ -203,7 +203,7 @@ Public Class Logger
 
     Private Shared fileLock As New Object
     Private Sub WriteLog(rec As String, isError As Boolean)
-        Dim filepath As String = LogPath & "GlobalStaffingService" & If(isError, "-err", "-info") & "-" & Now.ToString("yyyy-MM-dd") & ".log"
+        Dim filepath As String = LogPath & Prefix & If(isError, "-err", "-info") & "-" & Now.ToString("yyyy-MM-dd") & ".log"
 
         SyncLock fileLock
             IO.File.AppendAllText(filepath, rec)

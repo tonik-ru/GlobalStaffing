@@ -96,7 +96,7 @@ Public Class AdjustTransactionHandler
             'TODO add network column to details table to search proper coin
             'Dim coin = CoinList.FindCoin(D.fromCoinCode, Nothing)
 
-            Dim T = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(D.txID, coin).ConfigureAwait(False)
+            Dim T = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(D.txID, coin, CryptoExtDataHelper.CreateExtData(D)).ConfigureAwait(False)
             If T IsNot Nothing Then
                 If T.blockNum > 0 Then
                     If T.ConfirmStatus = eTransactionStatus.Cancelled Then

@@ -245,7 +245,7 @@ Public Class ReservePoolMgr
 
     Public Shared Async Function ReservePoolAsync(ID As Integer, CoinCode As String, network As String) As Threading.Tasks.Task(Of GlobalStaffing.ReservePool)
         Dim cache = CacheFactory.GetCache(CacheName)
-        Using cache.UseLock($"lockReserve-{ID}", 100, 5000)
+        Using Await cache.UseLockAsync($"lockReserve-{ID}", 100, 5000).ConfigureAwait(False)
             Dim res = Await ReservePoolAsyncImp(ID, CoinCode, network)
             Return res
         End Using
@@ -267,11 +267,15 @@ Public Class ReservePoolMgr
     Public Shared Async Function SetWalletBalanceV2(W As ReserveWallet, NewBalance As Decimal) As Task(Of Boolean)
         Dim cache = CacheFactory.GetCache(CacheName)
         Using Await cache.UseLockAsync($"lockReserve-{W.reserveID}", 50, 5000).ConfigureAwait(False)
-            W.WalletBalance = NewBalance
-
-            CacheWallet(W)
-            Return True
+            Return Await SetWalletBalanceImp(W, NewBalance).ConfigureAwait(False)
         End Using
+    End Function
+
+    Private Shared Async Function SetWalletBalanceImp(W As ReserveWallet, NewBalance As Decimal) As Task(Of Boolean)
+        W.WalletBalance = NewBalance
+
+        CacheWallet(W)
+        Return True
     End Function
 
     'Public Shared Async Function SetWalletBalance(W As ReserveWallet, NewBalance As Decimal) As Threading.Tasks.Task(Of Boolean)
@@ -355,7 +359,7 @@ Public Class ReservePoolMgr
         If coin.isEthBlockchain() AndAlso coin.CoinCode = "USDC" AndAlso amountCoin <= 500 Then Return eReserveAvailability.AvailableInSingleWallet
 
         Dim network = GetReserveProviderNetwork(coin, customer)
-        Dim pool = Await ReservePoolAsyncImp(poolId, coin.CoinCode, Network).ConfigureAwait(False)
+        Dim pool = Await ReservePoolAsyncImp(poolId, coin.CoinCode, network).ConfigureAwait(False)
         Dim mintedAmountCoin = 0D
         'here we need explicit attribute
         If network <> CryptoCoin.NetworkTron Then
@@ -387,7 +391,7 @@ Public Class ReservePoolMgr
 
     'do we need this? or we should use ReserveAvailable instead?
     Public Shared Async Function GetEstimatedReserve(poolId As Integer, coinCode As String, network As String, amountUsd As Decimal, transferSpeed As eTransferSpeed, Optional customer As Customer = Nothing) As Task(Of ReserveAmount)
-        Dim coin = New CryptoCoin() With {.Network = network}
+        Dim coin = New CryptoCoin() With {.network = network}
         Dim network2 = GetReserveProviderNetwork(coin, customer)
         Dim amount = Await CoinRates.GetAmountFromFiatAsync(coinCode, "USDC", amountUsd)
         Dim r = Await GetReserveV2(0, poolId, coinCode, network2, amount, amount, False, 0, 0, False)
@@ -400,7 +404,7 @@ Public Class ReservePoolMgr
         Dim coin = Await CryptoCoinService.Instance.ResolveCoinAsync(coinCode, network).ConfigureAwait(False)
 
         Dim cache = CacheFactory.GetCache(CacheName)
-        Using cache.UseLock($"lockReserve-{poolId}", 10, 1000)
+        Using Await cache.UseLockAsync($"lockReserve-{poolId}", 10, 1000).ConfigureAwait(False)
             'we dont want second lock here
             Dim pool = Await ReservePoolAsyncImp(poolId, coinCode, network).ConfigureAwait(False)
             Dim consolidationWallet = GetPoolConsolidationWallet(pool, coinCode, network)
@@ -429,13 +433,13 @@ Public Class ReservePoolMgr
             'this is for estimation
             If Not lockAmount Then
                 If w Is Nothing Then Return New List(Of ReserveAmount)()
-                Return New List(Of ReserveAmount) From {New ReserveAmount With {.Amount = amount, .Wallet = w}}
+                Return New List(Of ReserveAmount) From {New ReserveAmount With {.amount = amount, .Wallet = w}}
             End If
 
             If w IsNot Nothing Then
                 Dim a = New ReserveAmount With
                 {
-                    .Amount = amount,
+                    .amount = amount,
                     .Wallet = w
                 }
 
@@ -486,14 +490,14 @@ Public Class ReservePoolMgr
         Dim token = Await ServiceFactory.GetEtherTokenService().ResolveEtherTokenAsync(coinCode, network).ConfigureAwait(False)
         Dim key = $"Pool_Conversion_Request-{txId}"
 
-        Using cache.UseLock($"lock-{key}", 100, 5000)
+        Using Await cache.UseLockAsync($"lock-{key}", 100, 5000).ConfigureAwait(False)
             If cache.Contains(key) Then Return False
 
             Dim rca = New ReserveConversionAmount With
             {
                 .TokenId = token.Id,
-                .AmountCoin = amountCoin,
-                .PoolId = poolId,
+                .amountCoin = amountCoin,
+                .poolId = poolId,
                 .RequestTransactionId = txId,
                 .CreateDate = DateTime.Now
             }
@@ -853,8 +857,8 @@ Public Class ReservePoolMgr
         {
             .Credentials = New ExchangeService.ExchangeApi() With
             {
-                .ApiKey = apiKey,
-                .ApiSecret = apiSecret
+                .apiKey = apiKey,
+                .apiSecret = apiSecret
             },
             .Exchange = ExchangeService.Exchange.SendWyre,
             .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified

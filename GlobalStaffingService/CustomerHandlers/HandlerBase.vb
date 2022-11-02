@@ -667,7 +667,7 @@ Public MustInherit Class HandlerBase
             End If
             ret.P = P
             If Wfrom Is Nothing Then
-                Wfrom = handler.FindWallet(T.fromAddress, fromCoin.CoinCode, fromCoin.Network)
+                Wfrom = handler.FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
                 If Wfrom Is Nothing AndAlso T.type = eTransactionType.Consolidation Then
                     Wfrom = handler.FindFromWalletAsync(T).GetAwaiter().GetResult
                 End If
@@ -681,7 +681,7 @@ Public MustInherit Class HandlerBase
             End If
             ret.Wfrom = Wfrom
             If Wto Is Nothing Then
-                Wto = handler.FindWallet(T.toAddress, toCoin.CoinCode, toCoin.Network)
+                Wto = handler.FindWallet(T.toAddress, T.toCoinCode, T.Network)
             End If
             ret.Wto = Wto
             If fromCoin Is Nothing Then
