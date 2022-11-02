@@ -43,6 +43,7 @@ import ColorCircle from './../components/elements/ColorCircle.svelte';
 import Tags from './../components/elements/Tags.svelte';
 import Dropzone from './../components/elements/Dropzone.svelte';
 import EachBlock from './../components/elements/EachBlock.svelte';
+import Introductory from './../components/elements/Introductory.svelte';
 
 import Table from './../components/elements/Table.svelte';
 import DataGrid from './../components/elements/DataGrid.svelte';
@@ -128,4 +129,5 @@ export {
 	InView,
 	Boundary,
 	EachBlock,
+	Introductory,
 };
