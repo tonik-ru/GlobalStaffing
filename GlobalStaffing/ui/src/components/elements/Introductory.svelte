@@ -42,6 +42,7 @@
 					showBullets: false,
 					autoPosition: true,
 					scrollTo: 'tooltip',
+					doneLabel: 'Complete',
 					dontShowAgainCookie: showAgainCookie, // their dontShowAgainCookie isn't working, it marks as bug
 					buttonClass: 'btn btn-warning btn-md px-4',
 				})
