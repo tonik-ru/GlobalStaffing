@@ -25,6 +25,29 @@ const ReportsMethods = {
 	generatedReports: undefined,
 	objects: {},
 };
+
+export const ReportsFactory = {
+	activity: {
+		id: 3,
+		name: 'Activity',
+		criteriasID: {
+			Wallet: 1,
+			From: 2,
+			To: 3,
+			Type: 4,
+			Profile: 5,
+			Status: 6,
+			TXID: 7,
+		},
+	},
+};
+
+export type passBuild = {
+	id: number;
+	customerID: number;
+	creterias: Array<{}>;
+};
+
 export const ReportsInterface = writable(clone(ReportsMethods));
 
 export class Reports {
@@ -61,18 +84,20 @@ export class Reports {
 		updateStore.update();
 	};
 
-	generate = async (passBuildUI?) => {
+	generate = async (passBuildUI?: passBuild) => {
 		const _ReportsInterface = get(ReportsInterface);
-		let buildUI;
+		let Report;
+		let customerID = undefined;
 		if (!passBuildUI) {
 			multiUpdateStore.store = ReportsInterface;
 			multiUpdateStore.set = [{ object: 'ui.loading', value: true }];
 			multiUpdateStore.update();
-			buildUI = _ReportsInterface.reports.buildUI;
+			Report = _ReportsInterface.reports.buildUI;
 		} else {
-			buildUI = passBuildUI;
+			Report = passBuildUI;
+			customerID = passBuildUI.customerID;
 		}
-		let request = await fetch.POSTJSON('runReport', { responseType: 1, Report: buildUI });
+		let request = await fetch.POSTJSON('runReport', { responseType: 1, Report, customerID });
 		if (request.ok) {
 			let res = await request.json();
 			let resParsed = undefined;

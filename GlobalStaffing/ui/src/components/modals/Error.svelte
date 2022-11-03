@@ -1,5 +1,3 @@
-<svelte:options accessors={true} />
-
 <script lang="ts">
 	import { Modal } from '../../services/elements';
 	import { createEventDispatcher, onMount } from 'svelte';
@@ -82,18 +80,21 @@
 		hideContent={replaceTitleWithText}
 		{width}
 		on:close={() => dispatch('close')}
-		on:clickclose={() => dispatch('clickclose')}>
+		on:clickclose={() => dispatch('clickclose')}
+	>
 		{#if systemError}
 			{#if !replaceTitleWithText}
-				<span class="db mb-1 text-wrap text-break {bigError ? 'fs80' : 'text-center'} sysError">{data[0]['Value']}</span>
+				<span class="db mb-1 text-wrap text-break userselect-all {bigError ? 'fs80' : 'text-center'} sysError">{data[0]['Value']}</span>
 			{/if}
 		{:else if data && data['errors'] && data['errors'].length > 1}
 			{#each data['errors'] as error}
-				<span class="db mb-1 text-wrap text-break text-center">{error['Value']}</span>
+				<span class="db mb-1 text-wrap text-break userselect-all text-center">{error['Value']}</span>
 			{/each}
 		{/if}
 	</svelte:component>
 {/if}
+
+<svelte:options accessors={true} />
 
 <style>
 	.sysError {

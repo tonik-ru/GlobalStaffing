@@ -1,7 +1,6 @@
-<svelte:options accessors />
-
 <script lang="ts">
-	import { onMount, tick, createEventDispatcher } from 'svelte';
+	import { viewportSize } from 'svelte-window-stores/viewport';
+	import { onMount, tick, createEventDispatcher, onDestroy } from 'svelte';
 
 	let randomN = Math.floor(Math.random() * 10000);
 	export let id = 'bbVL-' + randomN;
@@ -9,6 +8,8 @@
 	export let height = '500px';
 	export let itemHeight = undefined;
 	export let extraLoadOffset = 300; // extra pixels for lazyload trigger
+
+	export let parentElement: any = window;
 
 	export let className = '';
 	export let topElementClass = '';
@@ -31,7 +32,7 @@
 	let activeRows;
 	let viewport = window;
 	let contents;
-	$: viewport_height = window.innerHeight;
+	// $: viewport_height = window.innerHeight;
 	let visible;
 	let mounted;
 
@@ -44,10 +45,10 @@
 	});
 
 	// whenever `items` changes, invalidate the current heightmap
-	$: if (mounted) refresh(items, viewport_height, itemHeight);
+	$: if (mounted) refresh(items, $viewportSize.height, itemHeight);
 
 	export async function refreshVirtualList() {
-		await refresh(items, viewport_height, itemHeight);
+		await refresh(items, $viewportSize.height, itemHeight);
 	}
 
 	// case of calling refreshVirtualList from outside:
@@ -114,7 +115,7 @@
 	async function handle_scroll() {
 		const scrollY = -contents.getBoundingClientRect().top;
 		const old_start = start;
-
+		console.log('handlescroll');
 		let refresh = false;
 
 		let active_rows_height = 0;
@@ -150,7 +151,7 @@
 		while (i < items.length) {
 			y += height_map[i] || average_height;
 			i += 1;
-			if (y > scrollY + viewport_height + extraLoadOffset) break;
+			if (y > scrollY + $viewportSize.height + extraLoadOffset) break;
 		}
 
 		end = i;
@@ -210,14 +211,28 @@
 
 	onMount(async () => {
 		await getRows();
-
+		if (typeof parentElement == 'string') {
+			let parent;
+			parent = document.getElementById(parentElement);
+			if (!parent) {
+				parent = document.querySelector('.' + parentElement);
+			}
+			if (!parent) return;
+			parentElement = parent;
+		}
+		parentElement.addEventListener('scroll', handle_scroll, false);
 		mounted = true;
+	});
+
+	onDestroy(() => {
+		parent.removeEventListener('scroll', handle_scroll, false);
 	});
 </script>
 
 <!-- <span on:click={refreshVirtualList} style="position:fixed; top:0; left:0; background:green; z-index:100">CLICK TO REFRESH</span> -->
 
-<svelte:window bind:innerHeight={viewport_height} on:scroll={handle_scroll} />
+<!-- <svelte:window bind:innerHeight={viewport_height} on:scroll={handle_scroll} /> -->
+
 {#if items.length > 0}
 	<div id={'t-' + id} class={topElementClass} bind:this={contents} style="height:{top}px;" />
 	<!-- <svelte-virtual-list-contents bind:this={contents} style="padding-top: {top}px; padding-bottom: {bottom}px;"> -->
@@ -233,6 +248,8 @@
 	<div id={'b-' + id} class={bottomElementClass} style="height:{bottom}px;" />
 	<!-- </svelte-virtual-list-contents> -->
 {/if}
+
+<svelte:options accessors />
 
 <style>
 	/* svelte-virtual-list-viewport {

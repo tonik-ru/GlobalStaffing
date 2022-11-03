@@ -943,7 +943,7 @@
 					</div>
 				{/if}
 
-				<span class="p-a l-r z10 pe-3 text-default">
+				<span class="p-a l-r z10 pe-3 text-default ni">
 					<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={16} />
 				</span>
 			</span>
@@ -963,7 +963,7 @@
 			>
 				{items && items.length > 0 ? (placeholder != '' ? placeholder : '') : placeholder != '' ? placeholder : ''}
 
-				<span class="p-a l-r z10 pe-3 text-default">
+				<span class="p-a l-r z10 pe-3 text-default ni">
 					<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={16} />
 				</span>
 			</span>

@@ -1,11 +1,16 @@
 <script lang="ts">
 	import { Dropdown, Input, Button, Daterange, ToggleSwitch, Label, DataGrid, SvgIcon, Context, Modal, Tabs, EachBlock } from '../../../services/elements';
-	import { onMount, tick } from 'svelte';
+	import { onDestroy, onMount, tick } from 'svelte';
 	import Format, { FormatString } from '../../../services/utilities/format';
 	import ActivityLoader from '../../loaders/ActivityLoader.svelte';
+	import { ReportsFactory, type passBuild } from '../../Reports/services';
+	import { permissions } from '../../../services/utilities/permissions';
+	import { Backoffice } from '../services';
 
 	export let UserDetailsStore;
 	export let user;
+
+	const core = new Backoffice();
 
 	let isMounted = false;
 	let kyc = undefined;
@@ -13,19 +18,60 @@
 		kyc = UserDetailsStore.data?.kyc;
 		isMounted = true;
 	});
+	onDestroy(() => {
+		handleReset();
+	});
 
+	let account;
+	let coreReports;
 	let showAccountTransactions = false;
-	let reportsComponent, passGenerateData;
-	const accountTransactions = async (account) => {
+	let reportsComponent, passGenerateData: passBuild, vsParent;
+
+	let nowDate = new Date();
+	let activityFrom = new Date(nowDate.getTime() - 30 * 24 * 60 * 60 * 1000).toLocaleDateString('en-us'),
+		activityTo = nowDate.toLocaleDateString('en-us'),
+		activityTXID = '';
+
+	const accountTransactions = async (acc) => {
+		account = acc;
 		let rc = await import('../../Reports/GeneratedReport.svelte');
 		reportsComponent = rc.default;
 		showAccountTransactions = true;
 
-		passGenerateData = {
+		generateDateObject();
+	};
+
+	const generateDateObject = () => {
+		return (passGenerateData = {
 			id: 3,
 			customerID: account.id,
-			creterias: [],
-		};
+			creterias: [
+				{ id: ReportsFactory.activity.criteriasID.From, value: activityFrom },
+				{ id: ReportsFactory.activity.criteriasID.To, value: activityTo },
+				{ id: ReportsFactory.activity.criteriasID.TXID, value: activityTXID },
+			],
+		});
+	};
+
+	const handleGenerateReport = () => {
+		generateDateObject();
+		coreReports.generate(passGenerateData);
+	};
+
+	const handleReset = () => {
+		activityFrom = new Date(nowDate.getTime() - 30 * 24 * 60 * 60 * 1000).toLocaleDateString('en-us');
+		activityTo = nowDate.toLocaleDateString('en-us');
+		activityTXID = '';
+		if (coreReports) {
+			coreReports.clearStore();
+		}
+	};
+
+	$: gasData = undefined;
+	let showGasData = false;
+	const prepareGasData = async (item) => {
+		gasData = await core.getTransactionFees(item);
+		showGasData = true;
 	};
 </script>
 
@@ -47,50 +93,6 @@
 				{ text: '', class: 'w1' },
 			]}
 		>
-			<!-- {#each user.customerList as account}
-				<div class="g-r">
-					<div class="g-c">
-						{account.id}
-					</div>
-					<div class="g-c">
-						{#if account.isMaster}
-							<SvgIcon icon="check-circle-green" size={16} />
-						{/if}
-					</div>
-					<div class="g-c">
-						{account.name}
-					</div>
-					<div class="g-c">
-						{FormatString.Date(account.createDate)}
-					</div>
-					<div class="g-c">
-						{account.tierID}
-					</div>
-					{#if account.isMaster}
-						{#if UserDetailsStore.masterAccounts}
-							{#if UserDetailsStore.masterAccounts[account.id]}
-								<div class="g-c">
-									{FormatString.Currency(UserDetailsStore.masterAccounts[account.id].balance)}
-								</div>
-								<div class="g-c">
-									{UserDetailsStore.masterAccounts[account.id].total30}
-								</div>
-								<div class="g-c">
-									{UserDetailsStore.masterAccounts[account.id].total}
-								</div>
-							{/if}
-						{/if}
-					{:else}
-						<div class="g-c" />
-						<div class="g-c" />
-						<div class="g-c" />
-					{/if}
-					<div class="g-c ac-e">
-						<Context items={[{ text: 'Details' }, { text: 'Change Tier' }]} />
-					</div>
-				</div>
-			{/each} -->
-
 			<EachBlock scrollObservingElement="OBoxWrapper" items={user.customerList} let:item>
 				<div class="g-r">
 					<div class="g-c">
@@ -130,7 +132,13 @@
 						<div class="g-c" />
 					{/if}
 					<div class="g-c ac-e">
-						<Context items={[{ text: 'Transactions', onClick: () => accountTransactions(item) }, { text: 'Gas Station' }, item.isMaster ? { text: 'Change Tier' } : null]} />
+						<Context
+							items={[
+								{ text: 'Transactions', onClick: () => accountTransactions(item) },
+								{ text: 'Paid Fees (Gas)', onClick: () => prepareGasData(item) },
+								{ text: 'Change Tier', class: item.isMaster && $permissions.compliance ? 'disabled' : 'disabled' },
+							]}
+						/>
 					</div>
 				</div>
 			</EachBlock>
@@ -141,9 +149,48 @@
 {/if}
 
 {#if showAccountTransactions}
-	<Modal bind:open={showAccountTransactions} kind="crystal" width={1200}>
-		<!-- <Input label="From" type="date" required bind:value={criteria.value} /> -->
-		<svelte:component this={reportsComponent} {passGenerateData} />
+	<Modal bind:open={showAccountTransactions} kind="crystal" width={1200} bind:modalBox={vsParent} message on:close={handleReset} title="Transactions">
+		<div id="activityReport" class="d-flex flex-row gap-2">
+			<Input label="From" type="date" required bind:value={activityFrom} />
+			<Input label="To" type="date" required bind:value={activityTo} />
+			<Input label="Transaction ID" bind:value={activityTXID} />
+			<Button text="See Activity" className="flex-shrink-0 as-e" size="lg" validate="activityReport" on:submit={handleGenerateReport} />
+		</div>
+		<svelte:component this={reportsComponent} {passGenerateData} parent={vsParent} bind:core={coreReports} />
+	</Modal>
+{/if}
+
+{#if showGasData && gasData && gasData['transactions']}
+	<Modal bind:open={showGasData} kind="crystal" width={1200} message title="Transaction Fees (Gas)">
+		<!-- search={[]}
+		bind:searchItems={gasData['transactions']} -->
+		<DataGrid search stickyHeader dynamicHeaders={[{ text: 'ID' }, { text: 'Date' }, { text: 'Name' }, { text: 'Description' }, { text: 'Type' }, { text: 'Amount' }, { text: 'Transfer Amount' }]}>
+			{#each gasData['transactions'] as item}
+				<div class="g-r">
+					<div class="g-c">
+						{item['transactionID']}
+					</div>
+					<div class="g-c">
+						{FormatString.Date(item['createDate'])}
+					</div>
+					<div class="g-c">
+						{item['name']}
+					</div>
+					<div class="g-c">
+						{item['description']}
+					</div>
+					<div class="g-c">
+						{item['type']}
+					</div>
+					<div class="g-c">
+						{FormatString.Currency(item['amount'])}
+					</div>
+					<div class="g-c">
+						{FormatString.Currency(item['transactionID'])}
+					</div>
+				</div>
+			{/each}
+		</DataGrid>
 	</Modal>
 {/if}
 

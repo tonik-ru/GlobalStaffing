@@ -1198,7 +1198,7 @@ export class Payments {
 	};
 
 	recipientsGet = async () => {
-		const response = await fetch.POSTJSON('recipientsGet', {});
+		const response = await fetch.POSTJSONSILENT('recipientsGet', {});
 		let r;
 		if (response.ok) {
 			let res = await response.json();
@@ -1220,7 +1220,7 @@ export class Payments {
 	};
 
 	recipientGetSettings = async () => {
-		const response = await fetch.POSTJSON('recipientsGet', { id: -1, details: true });
+		const response = await fetch.POSTJSONSILENT('recipientsGet', { id: -1, details: true });
 		let res;
 		if (response.ok) {
 			res = await response.json();
@@ -1230,7 +1230,7 @@ export class Payments {
 	};
 
 	recipientGet = async (id) => {
-		const response = await fetch.POSTJSON('recipientsGet', { id, details: true });
+		const response = await fetch.POSTJSONSILENT('recipientsGet', { id, details: true });
 		let r;
 		if (response.ok) {
 			let res = await response.json();

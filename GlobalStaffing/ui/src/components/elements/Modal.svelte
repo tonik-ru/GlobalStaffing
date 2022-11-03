@@ -90,8 +90,9 @@
 
 	const dispatch = createEventDispatcher();
 
-	let modalBox = null,
-		refBox = null,
+	export let modalBox = null;
+
+	let refBox = null,
 		fullSize = false,
 		rememberPositionTop = undefined,
 		hasSlots = $$slots.default != undefined ? true : false,
@@ -399,7 +400,10 @@
 	const escKeyClose = async (e) => {
 		let activeElement: any = document.activeElement;
 		if (e.key === 'Escape' && activeElement && activeElement.nodeName != 'INPUT' && !activeElement.classList.contains('bbContext')) {
-			open = false;
+			if (modals === 1) {
+				// temp for preventing accidental stacked modals close, TODO: add logic to make sure esc key closes active modal
+				open = false;
+			}
 		} else if (e.key === 'Escape' && activeElement) {
 			setTimeout(() => {
 				activeElement.blur();

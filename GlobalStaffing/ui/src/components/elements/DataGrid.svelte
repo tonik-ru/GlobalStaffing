@@ -8,6 +8,7 @@
 	export let id: string = 'dg-' + randomN,
 		search: boolean | Array<number> = false, // [0,1,2] will only allow to search TD indexes from this array // empty [] will hide dropdown
 		searchItems: Array<any> = [], // must be two way binding in parent, so result values can be rendered
+		searchResultItems: Array<any> = [],
 		className: string = '',
 		componentClass: string = '',
 		thClass: string = '',
@@ -89,7 +90,6 @@
 		floatScroll = true,
 		scrollDivWidth,
 		gridRowsTop,
-		originalSearchItems = [],
 		mobileColumnsClass = '';
 
 	let rwTmr,
@@ -327,16 +327,13 @@
 
 			if (searchItems.length) {
 				let result = []; // will initiate new search result for each search;
-				if (!originalSearchItems.length) {
-					originalSearchItems = searchItems;
-				}
 				// checking value type, so its type of object
 				if (typeof searchItems[0] === 'object' && searchItems[0] !== null && searchString) {
 					searchItems.forEach((item) => {
 						for (var key in item) {
 							if (item.hasOwnProperty(key)) {
 								// matching in each field for that object
-								if (item[key].toString().toLowerCase().indexOf(searchString.toLowerCase()) !== -1) {
+								if (item && item[key] && item[key].toString().toLowerCase().indexOf(searchString.toLowerCase()) !== -1) {
 									result.push(item);
 									break;
 								}
@@ -351,12 +348,13 @@
 							result.push(item);
 						}
 					});
-					searchItems = result;
+					searchResultItems = result;
 				}
 
 				if (searchString == '' || searchString == null) {
 					// resetting old original value to view all data
-					searchItems = originalSearchItems;
+					// searchItems = originalSearchItems;
+					searchResultItems = searchItems;
 				}
 			} else {
 				var filter, table, tr, td, i, txtValue;

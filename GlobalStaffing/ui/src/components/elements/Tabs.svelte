@@ -433,7 +433,7 @@
 										<SvgIcon icon={tab.icon} className="svg-20" size={tab.iconSize} />
 									{/if}
 									{tab.title}
-									<div class="p-a l-r l-t50 me-3">
+									<div class="p-a l-r l-t50 me-3 ni">
 										<SvgIcon icon="arrow-right" size={16} />
 									</div>
 								</span>

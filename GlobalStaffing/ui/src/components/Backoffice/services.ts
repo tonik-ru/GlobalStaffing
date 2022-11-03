@@ -257,4 +257,13 @@ export class Backoffice {
 			storeUpdate(UnblockUserInterface, { open: true, user: user });
 		}
 	};
+
+	getTransactionFees = async (customerID) => {
+		let response = await fetch.POSTJSON('getTransactionFees', { customerID });
+		let res = undefined;
+		if (response.ok) {
+			res = await response.json();
+		}
+		return res;
+	};
 }
