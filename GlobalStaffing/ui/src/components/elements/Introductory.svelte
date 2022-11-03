@@ -2,46 +2,56 @@
 	import * as introJs from 'intro.js';
 	import 'intro.js/introjs.css';
 	import { onMount } from 'svelte';
+	import Storage from '../../services/utilities/storage';
 	// import 'intro.js/themes/introjs-flattener.css';
 	// we can make our own themes by coping that file and change them
 
 	interface introSteps {
-		element: string;
+		element?: string; // element id or class must be unique for expecting work fine
 		intro?: string;
 		title?: string;
 		position?: string;
 	}
-	export let steps: Array<introSteps> = [];
+	export let id: string,
+		steps: Array<introSteps> = [];
+
+	const storage = new Storage(),
+		showAgainCookie = 'introjs-' + id;
 
 	onMount(() => {
-		let _introJs = introJs.default;
-		// _introJs().start();
-
-		_introJs()
-			.setOptions({
-				// steps: [
-				// 	{
-				// 		title: 'Welcome',
-				// 		intro: 'Hello World! 👋',
-				// 	},
-				// 	{
-				// 		element: document.querySelector('.card-demo'),
-				// 		intro: 'This step focuses on an image',
-				// 	},
-				// 	{
-				// 		title: 'Farewell!',
-				// 		element: document.querySelector('.card__image'),
-				// 		intro: 'And this is our final step!',
-				// 	},
-				// ],
-				steps: steps,
-				exitOnEsc: true,
-				showBullets: false,
-				autoPosition: true,
-				scrollTo: 'tooltip',
-				buttonClass: 'btn btn-warning btn-md px-4',
-			})
-			.start();
+		let _introJs = introJs.default,
+			tour = _introJs()
+				.setOptions({
+					// steps: [
+					// 	{
+					// 		title: 'Welcome',
+					// 		intro: 'Hello World! 👋',
+					// 	},
+					// 	{
+					// 		element: document.querySelector('.card-demo'),
+					// 		intro: 'This step focuses on an image',
+					// 	},
+					// 	{
+					// 		title: 'Farewell!',
+					// 		element: document.querySelector('.card__image'),
+					// 		intro: 'And this is our final step!',
+					// 	},
+					// ],
+					steps: steps,
+					exitOnEsc: true,
+					showBullets: false,
+					autoPosition: true,
+					scrollTo: 'tooltip',
+					dontShowAgainCookie: showAgainCookie, // their dontShowAgainCookie isn't working, it marks as bug
+					buttonClass: 'btn btn-warning btn-md px-4',
+				})
+				.oncomplete(() => {
+					// _introJs().setDontShowAgain(true);
+					storage.setCookie(showAgainCookie, true, 365); // so setting cookie ourself to check its show again condition
+				});
+		if (!storage.getCookie(showAgainCookie)) {
+			tour.start();
+		}
 	});
 </script>
 

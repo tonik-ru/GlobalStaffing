@@ -17,7 +17,7 @@ export default class Storage {
 		localStorage.removeItem(key);
 	}
 
-	setCookie(name: string, value: string, expireDays: number = 1) {
+	setCookie(name: string, value: string | boolean, expireDays: number = 1) {
 		const date = new Date();
 		// Set it expire // default 1 day
 		date.setTime(date.getTime() + expireDays * 86400000);
