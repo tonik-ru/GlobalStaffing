@@ -60,6 +60,10 @@
 		background-color: blueviolet !important;
 		color: white !important;
 	}
+	:global(.introjs-disabled) {
+		opacity: 0.5;
+		cursor: not-allowed !important;
+	}
 	:global(.introjs-helperLayer) {
 		box-shadow: none;
 		outline: 2px solid var(--color-warning) !important;
