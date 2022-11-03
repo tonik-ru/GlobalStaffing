@@ -2,7 +2,7 @@
 	import ContentLoader from './ContentLoader.svelte';
 	export let width = '100%';
 	export let height = '23';
-	export let contentR = "3";
+	export let contentR = 3;
 
 	/* if new component, YOU MUST SET A NEW UNIQUEKEY !!! */
 </script>

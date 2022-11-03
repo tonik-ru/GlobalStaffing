@@ -4,7 +4,7 @@
 </script>
 
 <div class="d-flex flex-column mt-4 gap-2 mb-4">
-	<span class="flex-break t-6 mb-1 dt w100"
+	<span class="t-6 mb-1 dt w100"
 		>Gas Station
 		<Tip title="Gas Station" text="Gas Station provides information about blockchains current conditions and transaction fees.">
 			<span class="h6 mb-2 db">Blockchain Gas Prices</span>
@@ -23,9 +23,9 @@
 		</Tip>
 	</span>
 
-	<Lineloader height="50" contentR="25" />
+	<Lineloader height="50" contentR={25} />
 
 	<span class="flex-break t-6 mb-1 dt w100 muted fs90">Gas Prices Tracker</span>
 
-	<Lineloader height="100" contentR="5" />
+	<Lineloader height="100" contentR={5} />
 </div>

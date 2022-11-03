@@ -5,9 +5,9 @@
 	/* if new component, YOU MUST SET A NEW UNIQUEKEY !!! */
 </script>
 
-<div id="bbHeader" class="container-fluid p0 w100 {$device.mobile ? 'bbH_dash' : ''}">
+<div id="bbHeader" class="{$device.mobile ? 'bbH_dash' : ''}">
 	{#if $device.desktop}
-		<header class="w100 d-flex ai-c bg-blur p-r">
+		<header class="bg-blur">
 			<div class="flex-1" />
 			<div class="container">
 				<ContentLoader width="100%" height="65" primaryColor="var(--loader-primary)" secondaryColor="var(--loader-secondary)">
@@ -50,18 +50,9 @@
 		#bbHeader header {
 			min-height: 0;
 		}
-		:global(#thdr) {
-			height: 0;
-		}
+
 		:global(body.contextOpen #bbHeader header, body.sheetOpen #bbHeader header) {
 			z-index: 4 !important;
-		}
-
-		:global(body.dashboard .pageName) {
-			display: none !important;
-		}
-		:global(body.dashboard .hdr_ham_title) {
-			padding-top: 0 !important;
 		}
 	}
 </style>
