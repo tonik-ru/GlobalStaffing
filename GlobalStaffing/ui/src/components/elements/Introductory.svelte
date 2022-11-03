@@ -48,6 +48,9 @@
 				.oncomplete(() => {
 					// _introJs().setDontShowAgain(true);
 					storage.setCookie(showAgainCookie, true, 365); // so setting cookie ourself to check its show again condition
+				})
+				.onexit(() => {
+					storage.setCookie(showAgainCookie, true, 365);
 				});
 		if (!storage.getCookie(showAgainCookie)) {
 			tour.start();
