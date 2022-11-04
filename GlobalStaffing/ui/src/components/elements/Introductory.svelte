@@ -73,4 +73,7 @@
 		box-shadow: none;
 		outline: 2px solid var(--color-warning) !important;
 	}
+	:global(.introjs-helperNumberLayer) {
+		padding: 0 !important;
+	}
 </style>
