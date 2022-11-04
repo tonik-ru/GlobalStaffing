@@ -40,6 +40,7 @@
 					steps: steps,
 					exitOnEsc: true,
 					showBullets: false,
+					showStepNumbers: true,
 					autoPosition: true,
 					scrollTo: 'tooltip',
 					doneLabel: 'Complete',
@@ -48,10 +49,10 @@
 				})
 				.oncomplete(() => {
 					// _introJs().setDontShowAgain(true);
-					storage.setCookie(showAgainCookie, true, 365); // so setting cookie ourself to check its show again condition
+					showAgainCookie && storage.setCookie(showAgainCookie, true, 365); // so setting cookie ourself to check its show again condition
 				})
 				.onexit(() => {
-					storage.setCookie(showAgainCookie, true, 365);
+					showAgainCookie && storage.setCookie(showAgainCookie, true, 365);
 				});
 		if (!storage.getCookie(showAgainCookie)) {
 			tour.start();
