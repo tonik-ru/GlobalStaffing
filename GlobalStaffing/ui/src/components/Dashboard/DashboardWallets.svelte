@@ -217,9 +217,9 @@
 					<BalanceViewer />
 				</Device>
 				<div class="dash_toolbar d-flex flex-row gap-2 dash_settings_tb jc-between justify-content-md-end px-3 px-md-0 pb-3 pb-md-0">
-					<!-- <Device type="desktop,tablet">
+					<Device type="desktop,tablet">
 						<DashboardToolBar bind:core bind:AccountsInterface={$AccountsInterface} bind:anyFilter bind:balanceFilterRef {handleBalanceFilter} {enableSortable} />
-					</Device> -->
+					</Device>
 					<span class="d-flex flex-row gap-2 ai-c" on:click={handleNewAccount}>
 						<Button
 							kind={!$device.mobile ? 'primary' : 'none'}
@@ -236,9 +236,9 @@
 				</div>
 			</div>
 		</div>
-		{#if $device.desktop}
+		<!-- {#if $device.desktop}
 			<BalanceViewer />
-		{/if}
+		{/if} -->
 		<!-- LIST OF ACCOUNTS-->
 		{#if $accounts.length > 0}
 			{#if $device.mobile}
