@@ -1228,7 +1228,7 @@ Public Class PendingTransactionHandler
                             'simple SendAsync
                         ElseIf newConfirmStatus <> eTransactionStatus.Cancelled AndAlso
                                 (Wfrom.isCredit OrElse Wfrom.IsWalletSource AndAlso
-                                ((T.fromCoinCode = T.toCoinCode AndAlso T.fromNetwork = T.Network) OrElse (toCoin.CoinCode.ToLower = fromCoin.bbCoinCode.ToLower)) AndAlso
+                                ((T.fromCoinCode = T.toCoinCode AndAlso T.fromNetwork = T.Network) OrElse (toCoin.CoinCode.ToLower = fromCoin.bbCoinCode.ToLower AndAlso T.fromNetwork = T.Network)) AndAlso
                             Anonymous = eAnonymousType.None AndAlso
                             P.Type = eDestinationProfileType.Wallet AndAlso
                             P.exchangeSplit <= 1 AndAlso
@@ -2599,7 +2599,12 @@ Public Class PendingTransactionHandler
                         Await Refund(T, coin, info.ip).ConfigureAwait(False)
                         Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False)
                     Else
-                        Await FakeRefund(T).ConfigureAwait(False)
+                        If Not String.IsNullOrEmpty(T.txIDBB) Then
+                            Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, "", FiatCode, 0, False)
+                            Await bp.CancelRefund().ConfigureAwait(False)
+                        Else
+                            Await FakeRefund(T).ConfigureAwait(False)
+                        End If
                     End If
                     newConfirmStatus = eTransactionStatus.Cancelled
                 Else
