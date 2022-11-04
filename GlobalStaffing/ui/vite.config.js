@@ -171,7 +171,18 @@ export default defineConfig({
 			output: {
 				manualChunks:  (id) => {
 					if (id.includes("node_modules")) {
-						return "vendor";
+						if (id.includes("swiper")) {
+							return "vendor-swiper";
+						} else if (id.includes("cupertino")) {
+							return "vendor-cupertino";
+						}
+
+						let vendorName = "vendor";
+						if (id.includes("/node_modules/")) {
+							vendorName = "vendor-" + id.split("/node_modules/")[1].split("/")[0];
+
+						}
+						return vendorName;
 					}
 					// else if (id.includes("utilities")) {
 					// 	return "utilities";

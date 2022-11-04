@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { scale } from 'svelte/transition';
-	import { Context, SvgIcon, Button, SearchExpand, Input, Label, Dropdown, Device, Checkbox } from '../../../services/elements';
+	import { Context, SvgIcon, Button, SearchExpand, Input, Label, Dropdown, Device, Swiper } from '../../../services/elements';
 	import { device, hover, hoverClass } from '../../../services/utilities/general';
 	import { FormatString } from '../../../services/utilities/format';
 	import { AccountsInterface, Accounts, BalanceCollection } from '../services';
@@ -25,37 +25,38 @@
 	{#if !$device.mobile}
 		<span class="t-6 mb-2 dt w100">My Portfolio</span>
 	{/if}
-	<div
-		class="bbBW d-flex flex-row {$device.mobile ? 'gap-3 mb-3 overflow-x-a px-3' : ' gap-3 mb-4_5 pt-0'}"
-		class:hovered={componentHovered}
-		use:hover
-		on:in={() => handleHover(true)}
-		on:out={() => handleHover(false)}
-	>
-		{#each Object.keys($BalanceCollection) as coin}
-			<!-- {#if $device.mobile} -->
-			{#if $BalanceCollection[coin]}
-				<div class="bbMW_i d-flex flex-column {$device.mobile ? 'bg-panels-text minW40 flex-1 p-3' : 'bg-white'} gap-1   nowrap b-r z2">
-					<span class="d-flex flex-row jc-between ai-c">
-						<span class="{$device.mobile ? 'bg-white br-100 p-1 fs75 ' : 'fs85'} d-inline-flex text-default t-6 ai-c lh-1">
-							<SvgIcon coinCode={coin} size={$device.mobile ? 12 : 18} />
-						</span>
-						{#if typeof $BalanceCollection[coin]['percentOfTotalRounded'] != undefined}
-							<span class="t-6 {$device.mobile ? 'fs110 opacity-75' : 'fs100'}">
-								{$BalanceCollection[coin]['percentOfTotalRounded']} %
+	<div class="bbBW {$device.mobile ? 'mb-3 px-3' : ' gap-3 mb-4_5 pt-0'}" class:hovered={componentHovered} use:hover on:in={() => handleHover(true)} on:out={() => handleHover(false)}>
+		<Swiper
+			scrollbar={!$device.mobile}
+			scrollbarClass=""
+			config={{ slidesPerView: $device.mobile ? (Object.keys($BalanceCollection).length > 2 ? 2.2 : 2) : Object.keys($BalanceCollection).length > 3 ? 3.2 : 3, spaceBetween: 12 }}
+			className={$device.mobile ? '' : ''}
+		>
+			{#each Object.keys($BalanceCollection) as coin, index}
+				<!-- {#if $device.mobile} -->
+				<div class="swiper-slide">
+					{#if $BalanceCollection[coin]}
+						<div class="bbMW_i d-flex flex-column {$device.mobile ? 'bg-panels-text minW40 flex-1 p-3' : 'bg-white'} gap-1   nowrap b-r z2">
+							<span class="d-flex flex-row jc-between ai-c">
+								<span class="{$device.mobile ? 'bg-white br-100 p-1 fs75 ' : 'fs85'} d-inline-flex text-default t-6 ai-c lh-1">
+									<SvgIcon coinCode={coin} size={$device.mobile ? 12 : 18} />
+								</span>
+								{#if typeof $BalanceCollection[coin]['percentOfTotalRounded'] != undefined}
+									<span class="bbMW_perc t-6 {$device.mobile ? 'fs110 opacity-75' : 'fs100'}">
+										{$BalanceCollection[coin]['percentOfTotalRounded']} %
+									</span>
+								{/if}
 							</span>
-						{/if}
-					</span>
-					<span class="bbMW_fiatA t-6 fs110 mfs120 lh-1 {$device.mobile ? 'mt-2' : 'mt-1'}">{FormatString.Currency($BalanceCollection[coin]['balanceFiat'])}</span>
-					<span class="bbMW_coinA lh-1 t-6 fs90">{$BalanceCollection[coin]['balanceCoin']} {coin}</span>
+							<span class="bbMW_fiatA t-6 fs110 mfs120 lh-1 {$device.mobile ? 'mt-2' : 'mt-1'}">{FormatString.Currency($BalanceCollection[coin]['balanceFiat'])}</span>
+							<span class="bbMW_coinA lh-1 t-6 fs90">{$BalanceCollection[coin]['balanceCoin']} {coin}</span>
 
-					<span class="p-a bg_coin">
-						<SvgIcon coinCode={coin} showCoinCode={false} size={150} />
-					</span>
-				</div>
-			{/if}
-			<!-- {:else} -->
-			<!-- <div class="bbMW_i c-p pt-2 pb-3" style="width:{$BalanceCollection[coin]['percentOfTotal']}%" data-coin={coin} use:hoverClass>
+							<span class="p-a bg_coin">
+								<SvgIcon coinCode={coin} showCoinCode={false} size={150} />
+							</span>
+						</div>
+					{/if}
+					<!-- {:else} -->
+					<!-- <div class="bbMW_i c-p pt-2 pb-3" style="width:{$BalanceCollection[coin]['percentOfTotal']}%" data-coin={coin} use:hoverClass>
 					<span class="bbMW_line br-100" />
 					<div>
 						<div class="d-flex flex-row ai-c gap-2">
@@ -63,8 +64,10 @@
 						</div>
 					</div>
 				</div> -->
-			<!-- {/if} -->
-		{/each}
+					<!-- {/if} -->
+				</div>
+			{/each}
+		</Swiper>
 	</div>
 
 	<!-- {#if !$device.mobile}
@@ -106,7 +109,8 @@
    ========================================================================== */
 	@media (min-width: 768px) {
 		.bbMW_i {
-			width: 170px;
+			/* width: 170px; */
+			/* min-width: 170px; */
 			position: relative;
 			box-shadow: var(--shadow-ticket);
 			padding: 12px;
@@ -154,14 +158,13 @@
    ========================================================================== */
 	@media (min-width: 992px) {
 		.bbMW_i {
-			transition: transform 0.2s ease;
+			transition: transform 0.13s ease;
+			transform: translateZ(0);
 		}
 		.bg_coin {
 			transition: transform 0.2s ease;
 		}
-		.bbMW_i:hover {
-			transform: scale(1.12);
-		}
+
 		.bbMW_i:hover .bg_coin {
 			transform: scale(1.3);
 		}

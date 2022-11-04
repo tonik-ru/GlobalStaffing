@@ -197,9 +197,6 @@
 <Boundary onError={console.error}>
 	{#if isMounted}
 		<!-- WALLETS TOP BAR WITH BALANCE AND FILTERS-->
-		<Device type="desktop,tablet">
-			<h5 class="mb-3 mt-2">{$AccountsInterface.ui.dashSettings ? 'All' : 'Pinned'} Wallets</h5>
-		</Device>
 		<div class="dash_hdr_w d-flex {$device.mobile ? 'flex-column gap-0 jc-c' : 'flex-row mb-4 gap-3'} ai-c w100" class:dashSettings={$AccountsInterface.ui.dashSettings}>
 			<Device type="desktop,tablet">
 				<div class="d-flex flex-column flex-1">

@@ -99,7 +99,7 @@
 			</div>
 		</div>
 	{:else}
-		<Lineloader height="50" contentR="25" />
+		<Lineloader height="50" contentR={25} />
 	{/if}
 
 	<span class="flex-break t-6 mb-1 dt w100 muted fs90">Gas Prices Tracker</span>
@@ -136,7 +136,7 @@
 			</div>
 		</div>
 	{:else}
-		<Lineloader height="100" contentR="5" />
+		<Lineloader height="100" contentR={5} />
 	{/if}
 </div>
 

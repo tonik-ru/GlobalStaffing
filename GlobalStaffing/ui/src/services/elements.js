@@ -57,6 +57,8 @@ import PieMinimal from './../components/elements/PieMinimal.svelte';
 import ImageGallery from './../components/elements/ImageGallery.svelte';
 import InView from './../components/elements/InView.svelte';
 
+import Swiper from '../components/elements/Swiper.svelte';
+
 // HELPERS
 import Device from './../components/helpers/Device.svelte';
 
@@ -130,4 +132,5 @@ export {
 	Boundary,
 	EachBlock,
 	Introductory,
+	Swiper,
 };
