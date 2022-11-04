@@ -94,6 +94,8 @@ html.noScroll, body.noScroll {overflow: hidden !important; touch-action: none; -
     }
 }
 
+button, a, .link, .btn {user-select: none;}
+
 /* basic elements */
 a, span.link, span.bbLink {text-decoration: none; color: var(--link-color); cursor: pointer;}
 span.link {cursor: pointer;}
@@ -128,7 +130,7 @@ span[role="button"]:focus-visible, svg:focus-visible, a:focus-visible, div[role=
 
 /* */
 .tpl_lock button, .tpl_lock a { touch-action: none; pointer-events: none; }
-div, a, button, input, h1,h2,h3,h4,h5,h6 {user-select: none;}
+
 
 /* visibility */
 
@@ -1899,6 +1901,7 @@ html.no-touch .link-icon.animate:hover svg { left:-10px;}
    MOBILE AND TABLET ONLY
    ========================================================================== */
 @media (max-width:991px) {
+    a, button, input, h1,h2,h3,h4,h5,h6 {user-select: none;}
     body.altStyle footer { color: white; font-weight: 600; margin: 0; padding: 0; }
     body.altStyle footer > span { display: block; width: 100%; max-width: 400px; text-align: center !important; float: none; clear: both; margin: 5px auto; font-size: 11px; }
 

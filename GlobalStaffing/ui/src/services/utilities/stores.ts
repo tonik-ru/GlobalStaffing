@@ -116,6 +116,7 @@ export const allTokens = derived(sessionSettings, ($sessionSettings) => {
 export const userAccounts = writable(undefined);
 
 export const latestFetchStatus = writable(0); // while fetch pending value will be -1
+export const latestLoginStatus = writable(0);
 
 /* ROUTE */
 interface routeObjectModalComponent {

@@ -1,7 +1,8 @@
 import Data from './services/utilities/data';
+import { get } from 'svelte/store';
 import Storage from './services/utilities/storage';
 import _ from './services/utilities/languages';
-import { sessionSettings, escrow, menus } from './services/utilities/stores';
+import { sessionSettings, escrow, menus, storeUpdate, latestLoginStatus } from './services/utilities/stores';
 import { refreshToken, startSessionExpireCountdown, getToken } from './services/utilities/fetch';
 import { clearSession, userLogoff } from './components/Login/services';
 import { isProduction } from './services/utilities/general';
@@ -74,7 +75,10 @@ export const getSessionSettings = async (payload?: Object) => {
 	if (requestObj && requestObj['escrow']) {
 		await escrow.update((value) => (value = set.escrow));
 	}
-	await sessionSettings.update((value) => (value = set));
+	if (set) {
+		await sessionSettings.update((value) => (value = set));
+		storeUpdate(latestLoginStatus, set.loginStatus);
+	}
 	return set;
 };
 
@@ -139,9 +143,14 @@ export const handleInit = async () => {
 		document.addEventListener('visibilitychange', handleVisibilityChange, false);
 	}
 	function handleVisibilityChange() {
-		if (document.visibilityState == 'visible') {
-			getSessionSettings();
-			startSessionUpdate();
+		let _latestLoginStatus = get(latestLoginStatus);
+		if (_latestLoginStatus === 200) {
+			if (document.visibilityState == 'visible') {
+				getSessionSettings();
+				startSessionUpdate();
+			} else {
+				clearInterval(refreshTmr);
+			}
 		} else {
 			clearInterval(refreshTmr);
 		}

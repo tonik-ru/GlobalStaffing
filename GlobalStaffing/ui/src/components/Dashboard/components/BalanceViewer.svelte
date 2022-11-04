@@ -21,9 +21,9 @@
 	};
 </script>
 
-{#if isMounted}
+{#if isMounted && $BalanceCollection && Object.keys($BalanceCollection).length > 1}
 	<div
-		class="bbBW d-flex flex-row {$device.mobile ? 'gap-3 mb-3 overflow-x-a px-3' : ' gap-1 mb-0 pt-0'}"
+		class="bbBW d-flex flex-row {$device.mobile ? 'gap-3 mb-3 overflow-x-a px-3' : ' gap-3 mb-4 pt-0'}"
 		class:hovered={componentHovered}
 		use:hover
 		on:in={() => handleHover(true)}
@@ -32,38 +32,38 @@
 		{#each Object.keys($BalanceCollection) as coin}
 			<!-- {#if $device.mobile} -->
 			{#if $BalanceCollection[coin]}
-				<div class="bbMW_i d-flex flex-column bg-panels-text gap-1 p-3 flex-1 nowrap minW40 b-r z2">
+				<div class="bbMW_i d-flex flex-column {$device.mobile ? 'bg-panels-text minW40 flex-1 p-3' : 'bg-white'} gap-1   nowrap b-r z2">
 					<span class="d-flex flex-row jc-between ai-c">
-						<span class="bg-white br-100 d-inline-flex text-default t-6 fs75 px-1 py-1 ai-c lh-1">
-							<SvgIcon coinCode={coin} size={12} />
+						<span class="{$device.mobile ? 'bg-white br-100 p-1 fs75 ' : 'fs85'} d-inline-flex text-default t-6 ai-c lh-1">
+							<SvgIcon coinCode={coin} size={$device.mobile ? 12 : 18} />
 						</span>
-						{#if typeof $BalanceCollection[coin]['percentOfTotal'] != undefined}
-							<span class="t-8 fs100" style="opacity:0.6">
-								{$BalanceCollection[coin]['percentOfTotal']} %
+						{#if typeof $BalanceCollection[coin]['percentOfTotalRounded'] != undefined}
+							<span class="t-6 {$device.mobile ? 'fs110 opacity-75' : 'fs100'}">
+								{$BalanceCollection[coin]['percentOfTotalRounded']} %
 							</span>
 						{/if}
 					</span>
-					<span class="t-6 fs120 lh-1 mt-2">{FormatString.Currency($BalanceCollection[coin]['balanceFiat'])}</span>
-					<span class="lh-1 t-6 fs90" style="opacity: 0.65">{$BalanceCollection[coin]['balanceCoin']} {coin}</span>
+					<span class="bbMW_fiatA t-6 fs110 mfs120 lh-1 {$device.mobile ? 'mt-2' : 'mt-1'}">{FormatString.Currency($BalanceCollection[coin]['balanceFiat'])}</span>
+					<span class="bbMW_coinA lh-1 t-6 fs90">{$BalanceCollection[coin]['balanceCoin']} {coin}</span>
 
 					<span class="p-a bg_coin">
 						<SvgIcon coinCode={coin} showCoinCode={false} size={150} />
 					</span>
 				</div>
 			{/if}
-			<!-- {:else}
-			{/if} -->
+			<!-- {:else} -->
+			<!-- <div class="bbMW_i c-p pt-2 pb-3" style="width:{$BalanceCollection[coin]['percentOfTotal']}%" data-coin={coin} use:hoverClass>
+					<span class="bbMW_line br-100" />
+					<div>
+						<div class="d-flex flex-row ai-c gap-2">
+							<div class="d-flex flex-row gap-1 ai-c p-r" />
+						</div>
+					</div>
+				</div> -->
+			<!-- {/if} -->
 		{/each}
 	</div>
 
-	<!-- <div class="bbMW_i c-p pt-2 pb-3" style="width:{$BalanceCollection[coin]['percentOfTotal']}%" data-coin={coin} use:hoverClass>
-			<span class="bbMW_line br-100" />
-			<div>
-				<div class="d-flex flex-row ai-c gap-2">
-					<div class="d-flex flex-row gap-1 ai-c p-r" />
-				</div>
-			</div>
-		</div> -->
 	<!-- {#if !$device.mobile}
 		<div class="d-flex flex-row gap-1 ai-c mb-4 mt-1">
 			{#each Object.keys($BalanceCollection) as coin}
@@ -81,14 +81,92 @@
 {/if}
 
 <style>
+	.bbBW {
+	}
+
+	.bbMW_i {
+		position: relative;
+		overflow: hidden;
+		user-select: none !important;
+	}
+	.bg_coin {
+		z-index: -1;
+		top: -40px;
+		right: -40px;
+		opacity: 0.1;
+	}
+	.bbMW_coinA {
+		opacity: 0.75;
+	}
 	/* ==========================================================================
    DESKTOP AND TABLETS ONLY
    ========================================================================== */
 	@media (min-width: 768px) {
+		.bbMW_i {
+			width: 170px;
+			position: relative;
+			box-shadow: var(--shadow-ticket);
+			padding: 12px;
+		}
+		.bbMW_i:before {
+			position: absolute;
+			content: '';
+			top: 0;
+			left: 0;
+			z-index: 2;
+			width: 100%;
+			height: 100%;
+			/* -webkit-backdrop-filter: blur(25px);
+			backdrop-filter: blur(25px); */
+		}
+		.bbMW_i > span:not(.bg_coin) {
+			position: relative;
+			z-index: 3;
+		}
+		.bg_coin {
+			opacity: 0.1;
+		}
+	}
+
+	/* ==========================================================================
+   MOBILE ONLY
+   ========================================================================== */
+	@media (max-width: 767px) {
 		.bbBW {
-			overflow-x: auto;
 			scroll-snap-type: mandatory;
 			/* scroll-snap-points-y: repeat(50px); */
+			scroll-snap-type: x mandatory;
+		}
+
+		.bbMW_i {
+			scroll-snap-align: center;
+			background: var(--bg-balance-box);
+			box-shadow: var(--shadow-menu);
+			-webkit-overflow-scrolling: auto;
+		}
+	}
+
+	/* ==========================================================================
+   DESKTOP ONLY
+   ========================================================================== */
+	@media (min-width: 992px) {
+		.bbMW_i {
+			transition: transform 0.2s ease;
+		}
+		.bg_coin {
+			transition: transform 0.2s ease;
+		}
+		.bbMW_i:hover {
+			transform: scale(1.12);
+		}
+		.bbMW_i:hover .bg_coin {
+			transform: scale(1.3);
+		}
+	}
+
+	/* .bbBW {
+			overflow-x: auto;
+			scroll-snap-type: mandatory;
 			scroll-snap-type: x mandatory;
 		}
 
@@ -106,7 +184,7 @@
 			right: -40px;
 			opacity: 0.1;
 		}
-		/* .bbMW_i {
+		.bbMW_i {
 			position: relative;
 			padding-top: 12px;
 			min-width: 30px;
@@ -186,31 +264,4 @@
 		:global(.bbMW_i[data-coin='LTC'] .bbMW_line, .bbMW_i[data-coin='LTC'] .coinPH_d) {
 			background: #bfbbbb;
 		} */
-	}
-
-	/* ==========================================================================
-   MOBILE ONLY
-   ========================================================================== */
-	@media (max-width: 767px) {
-		.bbBW {
-			scroll-snap-type: mandatory;
-			/* scroll-snap-points-y: repeat(50px); */
-			scroll-snap-type: x mandatory;
-		}
-
-		.bbMW_i {
-			position: relative;
-			scroll-snap-align: center;
-			background: var(--bg-balance-box);
-			overflow: hidden;
-			box-shadow: var(--shadow-menu);
-			-webkit-overflow-scrolling: auto;
-		}
-		.bg_coin {
-			z-index: -1;
-			top: -40px;
-			right: -40px;
-			opacity: 0.1;
-		}
-	}
 </style>

@@ -862,7 +862,12 @@ export class Accounts {
 
 		for (let coin of Object.keys(collectArray)) {
 			if (collectArray && collectArray[coin]) {
-				collectArray[coin]['percentOfTotal'] = round((collectArray[coin]['balanceFiat'] / totalBalanceFiat) * 100, 0);
+				let percentage = round((collectArray[coin]['balanceFiat'] / totalBalanceFiat) * 100, 0);
+				let percentageAccurate = round((collectArray[coin]['balanceFiat'] / totalBalanceFiat) * 100, 2);
+				if (percentage === 0) percentage = 0.1;
+				if (percentage === 100) percentage = 99.9;
+				collectArray[coin]['percentOfTotalRounded'] = percentage;
+				collectArray[coin]['percentOfTotal'] = percentageAccurate;
 			}
 		}
 

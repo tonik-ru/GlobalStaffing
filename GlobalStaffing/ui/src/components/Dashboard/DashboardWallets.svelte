@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Context, Link, SvgIcon, Button, SearchExpand, Input, Label, Dropdown, Device, Checkbox, Boundary, BottomSheet } from '../../services/elements';
+	import { Context, Link, SvgIcon, Button, SearchExpand, Input, Label, Dropdown, Device, Checkbox, Boundary } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
 	import { device, src, isSafe } from '../../services/utilities/general';
 	import { deleteParams } from '../../services/utilities/urls';
@@ -236,9 +236,9 @@
 				</div>
 			</div>
 		</div>
-		<!-- {#if $device.desktop}
+		{#if $device.desktop}
 			<BalanceViewer />
-		{/if} -->
+		{/if}
 		<!-- LIST OF ACCOUNTS-->
 		{#if $accounts.length > 0}
 			{#if $device.mobile}
