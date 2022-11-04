@@ -6097,3 +6097,199 @@ BEGIN
 	WHERE a.bankID = @bankId AND a.bankName = @bankName AND a.network = @network
 END
 GO
+
+ALTER proc [dbo].[spGetReportTransactions]
+@customerID int
+as
+
+SET NOCOUNT ON
+
+SELECT tx.id, tx.toCoinCode AS CoinCode, tx.toWallet AS wallet, tx.toAmount AS amount, tx.toAmountFiat AS amountFiat, tx.createDate
+INTO #income
+FROM dbo.transactions tx
+WHERE tx.customerID=@customerID
+--and (notes is null or CHARINDEX('auto ledger',notes) = 0)
+AND tx.confirmStatus=2
+AND tx.toWallet IN (SELECT DISTINCT a.bankID FROM dbo.vCustomerApp a WHERE a.bankID IS NOT NULL AND a.bankID <> '')
+ORDER BY tx.createDate;
+
+CREATE CLUSTERED INDEX ix_i_id ON #income (id)
+
+SELECT *INTO #income2 FROM #income
+CREATE CLUSTERED INDEX ix_i2_id ON #income2 (id)
+
+DECLARE @distributed TABLE
+( id INT,
+	wallet NVARCHAR(64),
+	inAmount DECIMAL(30,18),
+	inAmountFiat DECIMAL(30,18),
+	inTxId INT
+)
+
+/* declare variables */
+DECLARE @txid INT
+	,@coinCode NVARCHAR(10)
+	,@fromAmount DECIMAL(30,18)
+	,@fromAmountFiat DECIMAL(30,18)
+	,@wallet NVARCHAR(64)
+
+DECLARE curTx CURSOR FAST_FORWARD READ_ONLY FOR SELECT tx.id, tx.fromCoinCode, tx.fromWallet, tx.fromAmount, tx.fromAmountFiat FROM transactions tx
+where tx.customerid = @customerID
+and (tx.notes is null or CHARINDEX('auto ledger',tx.notes) = 0)
+AND tx.type<>1
+AND tx.confirmStatus=2
+AND tx.type<>8
+ORDER BY tx.id
+
+OPEN curTx
+
+FETCH NEXT FROM curTx INTO @txid, @coinCode, @wallet, @fromAmount, @fromAmountFiat
+
+WHILE @@FETCH_STATUS = 0
+BEGIN
+	
+	/* declare variables */
+	DECLARE @inId INT,
+		@amountRest DECIMAL(38, 18),
+		@amountFiatRest DECIMAL(38,18),
+		@inDate DATETIME,
+		@amountToUse DECIMAL(38, 18),
+		@amountFiatToUse DECIMAL(38,18),
+		@lastIncomeId INT = 0
+
+
+	
+	/*
+	DECLARE curRest CURSOR FOR SELECT i.id, i.amount, i.amountFiat, i.createDate FROM #income i
+	WHERE i.CoinCode=@coinCode AND i.wallet = @wallet AND i.amount>0
+	FOR UPDATE
+	
+	OPEN curRest
+	
+	FETCH NEXT FROM curRest INTO @inId, @amountRest, @amountFiatRest, @inDate
+	*/
+
+	SELECT TOP 1 @inId=i.id, @amountRest=i.amount, @amountFiatRest=i.amountFiat, @inDate=i.createDate FROM #income i WHERE i.id>=@lastIncomeId AND i.wallet = @wallet AND i.amount > 0 ORDER BY i.id ASC
+	
+	--WHILE @@FETCH_STATUS = 0
+	WHILE @@ROWCOUNT = 1
+	BEGIN
+		SET @amountToUse = IIF(@amountRest < @fromAmount, @amountRest, @fromAmount )
+		SET @amountFiatToUse = IIF(@amountToUse = @amountRest, @amountFiatRest, @amountFiatRest * @amountToUse / @amountRest)
+
+		SET @fromAmount = @fromAmount - @amountToUse
+		SET @fromAmountFiat = @fromAmountFiat - @amountFiatToUse
+
+		INSERT INTO @distributed (id, inAmountFiat, inAmount, inTxId,wallet)
+		VALUES (@txid -- id - int
+		,@amountFiatToUse
+		,@amountToUse
+		,@inId
+		,@wallet)
+
+		UPDATE #income SET amount = amount - @amountToUse, amountFiat = amountFiat - @amountFiatToUse
+		WHERE id=@inId
+		--WHERE CURRENT OF curRest
+
+		IF @fromAmount = 0 BREAK
+	    --FETCH NEXT FROM curRest INTO @inId, @amountRest, @amountFiatRest, @inDate
+		SELECT TOP 1 @inId=i.id, @amountRest=i.amount, @amountFiatRest=i.amountFiat, @inDate=i.createDate FROM #income i WHERE i.id>@lastIncomeId AND i.wallet = @wallet AND i.amount > 0
+	END
+	
+	IF @fromAmount > 0
+		PRINT CONCAT('Not enough funds Coin: ' ,@coinCode, ' wallet: ', @wallet, ' AmountNeeded: ', @fromAmount,' TxId: ', @txid)
+
+	/*
+	CLOSE curRest
+	DEALLOCATE curRest    
+	*/
+
+    FETCH NEXT FROM curTx INTO @txid, @coinCode, @wallet, @fromAmount, @fromAmountFiat
+END
+
+CLOSE curTx
+DEALLOCATE curTx
+
+/*
+SELECT tx.id, tx.type, tx.fromCoinCode, tx.toCoinCode, tx.fromAmount, tx.fromAmountFiat, d.* FROM dbo.transactions tx 
+LEFT JOIN @distributed d ON tx.id=d.id
+where tx.customerid = @customerID
+and (tx.notes is null or CHARINDEX('auto ledger',tx.notes) = 0)
+*/
+--and p.profileType = 5
+
+
+--ungrouped
+--select * from @distributed -- d WHERE d.wallet='0xA72A2B9495D4091732d35225522aC0E7D45825F4'
+
+
+;WITH distributionsCte AS
+ (
+ SELECT d.id, SUM(d.inAmount) AS inAmount, SUM(d.inAmountFiat) AS inAmountFiat, MIN(t.createDate) AS inCreateDate FROM @distributed d
+ INNER JOIN dbo.transactions t ON t.id = d.inTxId
+ GROUP BY d.id
+ )
+  
+SELECT t.id,
+	t.parentTransactionID 'initiator id',
+	'createDate' = convert(datetime,convert(varchar(20),isnull(t.createDate,t.confirmDate),101)),
+	'createTime' = convert(varchar(20),isnull(t.createDate,t.confirmDate),108),
+	'type' = case when t.type = 1 then 'Income'
+					when t.type = 2 then 'Service Fee'
+					when t.type = 3 then 'Tax Fee'
+					when t.type = 5 then case when p.profileType=5 then 'Withdraw' else 'Vendor' end
+					when t.type = 6 then 'Vendor'
+					when t.type = 10 then 'Fee Escrow'
+					when t.type = 9 then 'Transfer' 
+					when t.type = 8 then 'Return' 
+					else 'unknown'
+			    end,
+    'walletFlow' = case when t.type in(1,8) then 'In' else 'Out' end,
+	'accountFlow' = case when t.type in(1,8) then 'In' when t.type in (2,3,5,6,10) then 'Out' when t.type = 9 then 'Transfer' end,
+	'FromWalletAddress' = isnull(appFrom.bankID,t.fromWallet),
+	'FromWalletName' = accFrom.name,
+	'ToWalletAddress' = case when p.profileType = 5 then td.toWallet else isnull(appTo.bankID,t.toWallet) end,  
+	'ToWalletName'  = accTo.name,
+	'receipient' = case when p.name = 'Income' then '' else '' end,
+	pa.address1,pa.address2,pa.city,pa.state,pa.zip,pa.country,
+	'status' = case when confirmStatus in (1,4,5,6,7,8,9) then 'process' 
+				when confirmStatus = 2 then 'complete'
+				when confirmStatus = 3 then 'cancel' 				
+			end,
+	t.fromAmount,
+	t.fromCoinCode,
+	t.fromAmountFiat,
+	'fromAmountFiatcalcDate' = isnull(t.createDate,t.confirmDate),
+	'fromAmountFiatcoinPrice' = case when t.fromCoinCode != 'USDC' and t.fromAmount > 0 then t.fromAmountFiat / t.fromAmount else t.fromAmountFiat end ,
+	t.toAmount,
+	t.toCoinCode,
+	t.toAmountFiat,      
+	t.txID,
+	t.withdrawInvoiceID ,
+	'bankNanme' = case when pA.bankAccountNum != '' then pa.Name + ' ' + pa.bankAccountNum 
+					else appWithdraw.bankName 
+				END,
+	'fifoCointAmount' = d.inAmount,
+	'fifoAmountFiat' = d.inAmountFiat,
+	'fifoCreateDate' = d.inCreateDate,
+	'fifoGainLoss' =case when t.type in (2,3,5,6,10) then t.fromAmountFiat - d.inAmountFiat  else 0 end  --only out transactions
+
+from transactions t
+	left join [destinationProfile] p on p.id = t.destinationProfileID
+	left join customerAddress pA on pa.id = p.addressID 
+	left join vCustomerApp appFrom on appFrom.groupID = t.fromGroupID and appFrom.bankName = t.fromCoinCode 
+	left join customerAccount accFrom on accFrom.appGroupID = appFrom.groupID 
+	left join vCustomerApp appTo on appTo.groupID = t.toGroupID and (appTo.bankName is null or appTo.bankName = t.toCoinCode)
+	left join customerAccount accTo on accTo.appGroupID = appTo.groupID 
+	left join transactionDetails td on td.transactionID = t.id and status=2 and td.groupID ='fundbinance'
+	left join customerApp appWithdraw on p.withdrawAppID = appWithdraw.id
+	LEFT JOIN distributionsCte d ON d.id = t.id
+where t.customerid = @customerID
+and (notes is null or CHARINDEX('auto ledger',notes) = 0)
+--and p.profileType = 5
+order by t.id 
+
+
+DROP TABLE #income
+DROP TABLE #income2
+GO

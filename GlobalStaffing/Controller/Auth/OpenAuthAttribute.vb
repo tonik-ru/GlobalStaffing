@@ -26,7 +26,7 @@ Namespace Controller.Auth
                 Return
             ElseIf CInt(Web.HttpContext.Current.Items("sessionExpire")) = 1 Then
                 ProcessUnathorizedRequest(context, eLevel.Suspicious, methodName)
-                context.ErrorResult = New ResponseMessageResult(context.Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, "Session Expired"))
+                context.ErrorResult = New ResponseMessageResult(context.Request.CreateErrorResponse(Net.HttpStatusCode.Unauthorized, "Session Expired"))
                 Return
             End If
 

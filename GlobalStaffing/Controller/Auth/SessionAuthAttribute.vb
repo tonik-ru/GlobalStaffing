@@ -25,11 +25,11 @@ Namespace Controller.Auth
                 ProcessUnathorizedRequest(context, eLevel.Suspicious, methodName)
                 Return
             ElseIf CInt(Web.HttpContext.Current.Items("sessionExpire")) = 1 Then
-                context.ErrorResult = New ResponseMessageResult(context.Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, "Session Expired"))
+                context.ErrorResult = New ResponseMessageResult(context.Request.CreateErrorResponse(Net.HttpStatusCode.Unauthorized, "Session Expired"))
                 ProcessUnathorizedRequest(context, eLevel.Suspicious, methodName)
                 Return
             ElseIf SessionBasket.CurrentVisitor.IsLoggedIn = False Then
-                context.ErrorResult = New ResponseMessageResult(context.Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, "Session Expired"))
+                context.ErrorResult = New ResponseMessageResult(context.Request.CreateErrorResponse(Net.HttpStatusCode.Unauthorized, "Session Expired"))
                 Dim C_lauc = HttpContext.Current.Request.Cookies("lauc")
                 Dim C_lld = HttpContext.Current.Request.Cookies("lld")
                 SessionBasket.Visitor.RecordLogoff(C_lauc?.Value, C_lld?.Value)
