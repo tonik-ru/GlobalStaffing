@@ -232,7 +232,7 @@
     <Content Include="assets\content\icons\nopack\unused\at.svg" />
     <Content Include="assets\content\icons\nopack\unused\bb-confirmed.svg" />
     <Content Include="assets\content\icons\nopack\unused\calendar.svg" />
-    <Content Include="assets\content\icons\nopack\unused\card.svg" />
+    <Content Include="assets\content\icons\card.svg" />
     <Content Include="assets\content\icons\nopack\unused\caret-down.svg" />
     <Content Include="assets\content\icons\nopack\unused\carnival-mask-black-rounded-shape.svg" />
     <Content Include="assets\content\icons\nopack\unused\check-square-o.svg" />
