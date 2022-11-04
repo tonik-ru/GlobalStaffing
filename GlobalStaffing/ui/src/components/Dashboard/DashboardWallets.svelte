@@ -202,7 +202,7 @@
 				<div class="d-flex flex-column flex-1">
 					<!-- <h5 class:mb0={anyFilter}>My Accounts</h5> -->
 					<div class="text-start ps-lg-0 ps-xl-3">
-						<span class="db fs120 t-6 lh-1 mb-1">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
+						<span class="db fs130 t-6 lh-1 mb-1">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
 						<span class="db text-muted fs80 w100 lh-1 nowrap mt-1">Total Balance</span>
 					</div>
 				</div>
@@ -214,13 +214,12 @@
 						<span class="db fs120 mfs200 t-bold lh-1 mb-2 bg-panels-text">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
 						<span class="db text-muted fs70 mt-1 w100 lh-1 nowrap text-center text-md-start bg-panels-text">Total Available Balance</span>
 					</div>
-
 					<BalanceViewer />
 				</Device>
 				<div class="dash_toolbar d-flex flex-row gap-2 dash_settings_tb jc-between justify-content-md-end px-3 px-md-0 pb-3 pb-md-0">
-					<Device type="desktop,tablet">
+					<!-- <Device type="desktop,tablet">
 						<DashboardToolBar bind:core bind:AccountsInterface={$AccountsInterface} bind:anyFilter bind:balanceFilterRef {handleBalanceFilter} {enableSortable} />
-					</Device>
+					</Device> -->
 					<span class="d-flex flex-row gap-2 ai-c" on:click={handleNewAccount}>
 						<Button
 							kind={!$device.mobile ? 'primary' : 'none'}
@@ -237,6 +236,9 @@
 				</div>
 			</div>
 		</div>
+		{#if $device.desktop}
+			<BalanceViewer />
+		{/if}
 		<!-- LIST OF ACCOUNTS-->
 		{#if $accounts.length > 0}
 			{#if $device.mobile}

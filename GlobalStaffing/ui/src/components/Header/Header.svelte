@@ -119,6 +119,7 @@
 			openWizard = true;
 			startingType = $params.w == 'pay' ? 1 : 0;
 		}
+		hamburgerActive = false;
 	});
 
 	let isMounted = false;

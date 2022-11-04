@@ -437,6 +437,7 @@
     <Content Include="src\components\Payments\Estimates.svelte" />
     <Content Include="src\components\Payments\Pay.svelte" />
     <Content Include="src\components\Payments\RecipientInformation.svelte" />
+    <Content Include="src\components\Reports\GeneratedReport.svelte" />
     <Content Include="src\components\Reports\Reports.svelte" />
     <Content Include="src\components\Settings\AddressBook.svelte" />
     <Content Include="src\components\Settings\Personal\Appearance.svelte" />

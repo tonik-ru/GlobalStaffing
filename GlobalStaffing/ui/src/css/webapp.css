@@ -593,6 +593,10 @@ p, span, h1, h2, h3, h4, h5 { word-break: normal; }
 
 .t-i { font-style: italic; }
 
+.lh-normal {
+    line-height: normal !important;
+  }
+
 .tt-c { text-transform:capitalize !important;}
 .td-u { text-decoration: underline !important; }
 .td-n { text-decoration: none !important; }
@@ -1190,7 +1194,7 @@ html.no-touch .link-icon.animate:hover svg { left:-10px;}
 
 
 
-/*stickyhead stickycolumn*/
+
 /* ==========================================================================
    MOBILE ONLY
    ========================================================================== */
