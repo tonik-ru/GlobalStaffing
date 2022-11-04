@@ -11,6 +11,8 @@
 	import { getAccounts } from '../Dashboard/services';
 	import { onDestroy, onMount } from 'svelte';
 	import { goto } from '@roxi/routify';
+	import { device } from '../../services/utilities/general';
+	import BalanceViewer from './components/BalanceViewer.svelte';
 
 	const core = new Transactions();
 	let data = new Data();
@@ -67,10 +69,10 @@
 </script>
 
 <Boundary onError={console.error} allowHelp={false}>
-	<div id="rcTr" class="mb-4 px-3 px-md-0">
+	<div id="rcTr" class="mb-4_5 px-3 px-md-0">
 		{#if isMounted}
 			{#if $accountInformation.pendingInvoices && $accountInformation.pendingInvoices.length}
-				<div class="d-flex flex-row gap-1 ai-c bg-white shadow-ticket br-100 p-1 c-p h-default mb-4" on:click={() => $goto('/request')} on:keyup>
+				<div class="d-flex flex-row gap-1 ai-c bg-white shadow-ticket br-100 p-1 c-p h-default mb-4_5" on:click={() => $goto('/request')} on:keyup>
 					<span class="ms-1 br-100 t-6 d-flex ai-c jc-c bg-warning" style="width:24px; height:24px;">
 						<span class="lh-1">2</span>
 					</span>
@@ -95,7 +97,7 @@
 						<!-- PENDING TRANSACTIONS -->
 						{#if $AccountsInterface.objects.transactions.pending.length > 0}
 							<span class="t-6 mb-2 dt w100">Pending Transactions</span>
-							<div class="d-flex flex-column gap-2 mb-4">
+							<div class="d-flex flex-column gap-2 mb-4_5">
 								{#each $AccountsInterface.objects.transactions.pending as p}
 									<PendingTransaction data={p} {core} />
 								{/each}
@@ -108,7 +110,7 @@
 						<!-- RECENT TRANSACTIONS -->
 						{#if $AccountsInterface.objects.transactions.recent.length > 0}
 							<span class="t-6 mb-2 dt w100">Recent Activity</span>
-							<div class="d-flex flex-column gap-2 mb-4">
+							<div class="d-flex flex-column gap-2 mb-4_5">
 								{#each $AccountsInterface.objects.transactions.recent as p, i}
 									<RecentTransaction className={i > 4 && !showMoreTransactions ? 'd-none' : 'd-flex'} data={p} {core} />
 								{/each}
@@ -127,16 +129,18 @@
 						<Button text="See All Transactions" size="md" kind="default round" className="w100" onClick={openTransactions} />
 					{/if}
 				{:else}
-					<ActivityLoader height="160" contentR="25" />
+					<ActivityLoader height="160" contentR={25} />
 				{/if}
 			</Boundary>
 			<!-- {/key} -->
-
+			{#if $device.desktop}
+				<BalanceViewer />
+			{/if}
 			{#if miningComponent}
 				<svelte:component this={miningComponent} />
 			{/if}
 		{:else}
-			<ActivityLoader height="160" contentR="25" />
+			<ActivityLoader height="160" contentR={25} />
 		{/if}
 		<GasStation />
 	</div>

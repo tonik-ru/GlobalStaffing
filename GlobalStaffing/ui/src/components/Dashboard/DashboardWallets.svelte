@@ -197,18 +197,21 @@
 <Boundary onError={console.error}>
 	{#if isMounted}
 		<!-- WALLETS TOP BAR WITH BALANCE AND FILTERS-->
-		<div class="dash_hdr_w d-flex {$device.mobile ? 'flex-column gap-0 jc-c' : 'flex-row mb-3 gap-3'} ai-c w100" class:dashSettings={$AccountsInterface.ui.dashSettings}>
+		<Device type="desktop,tablet">
+			<h5 class="mb-3 mt-2">{$AccountsInterface.ui.dashSettings ? 'All' : 'Pinned'} Wallets</h5>
+		</Device>
+		<div class="dash_hdr_w d-flex {$device.mobile ? 'flex-column gap-0 jc-c' : 'flex-row mb-4 gap-3'} ai-c w100" class:dashSettings={$AccountsInterface.ui.dashSettings}>
 			<Device type="desktop,tablet">
 				<div class="d-flex flex-column flex-1">
 					<!-- <h5 class:mb0={anyFilter}>My Accounts</h5> -->
-					<div class="text-start ps-lg-0 ps-xl-3">
+					<div class="text-start">
 						<span class="db fs130 t-6 lh-1 mb-1">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
 						<span class="db text-muted fs80 w100 lh-1 nowrap mt-1">Total Balance</span>
 					</div>
 				</div>
 			</Device>
 
-			<div class={$device.mobile ? 'w100 flex-1' : 'pe-lg-0 pe-xl-3'}>
+			<div class={$device.mobile ? 'w100 flex-1' : ''}>
 				<Device type="mobile">
 					<div class="dash_m_balance d-flex flex-column jc-c ai-c bg-panels pb-4 pt-3">
 						<span class="db fs120 mfs200 t-bold lh-1 mb-2 bg-panels-text">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
@@ -236,9 +239,6 @@
 				</div>
 			</div>
 		</div>
-		{#if $device.desktop}
-			<BalanceViewer />
-		{/if}
 		<!-- LIST OF ACCOUNTS-->
 		{#if $accounts.length > 0}
 			{#if $device.mobile}

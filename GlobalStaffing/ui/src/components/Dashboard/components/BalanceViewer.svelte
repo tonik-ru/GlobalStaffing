@@ -22,8 +22,11 @@
 </script>
 
 {#if isMounted && $BalanceCollection && Object.keys($BalanceCollection).length > 1}
+	{#if !$device.mobile}
+		<span class="t-6 mb-2 dt w100">My Portfolio</span>
+	{/if}
 	<div
-		class="bbBW d-flex flex-row {$device.mobile ? 'gap-3 mb-3 overflow-x-a px-3' : ' gap-3 mb-4 pt-0'}"
+		class="bbBW d-flex flex-row {$device.mobile ? 'gap-3 mb-3 overflow-x-a px-3' : ' gap-3 mb-4_5 pt-0'}"
 		class:hovered={componentHovered}
 		use:hover
 		on:in={() => handleHover(true)}

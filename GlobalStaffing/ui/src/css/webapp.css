@@ -420,6 +420,8 @@ body .AlignCenter, .btn.AlignCenter { text-align: center; display: table; margin
 .ml0 { margin-left: 0 !important; }
 .mr0 { margin-right: 0 !important; }
 
+
+
 .mt-1_5 { margin-top: 0.40rem !important; }
 .mt-4_5, .my-4_5 { margin-top: 2rem !important; }
 
@@ -430,6 +432,9 @@ body .AlignCenter, .btn.AlignCenter { text-align: center; display: table; margin
 .mt--4 { margin-top: -1.5rem !important; }
 .mt--5 { margin-top: -3rem !important; }
 
+.mb-4_5 {
+    margin-bottom: 2rem !important;
+  }
 .mb--1 { margin-bottom: -0.25rem !important; }
 .mb--2 { margin-bottom: -0.5rem !important; }
 .mb--2-5 { margin-bottom: -0.75rem !important; }

@@ -56,7 +56,7 @@
 </script>
 
 {#if isMounted}
-	<div class="d_mm_overview d-flex flex-column mt-4">
+	<div class="d_mm_overview d-flex flex-column mb-4_5">
 		<span class="db t-6 mb-2 dt w100 lh-1">Mining Machines</span>
 		{#if pendingBalanceFiat}
 			<span class="db text-muted t-6 mb-3 lh-1 fs90">Pending Payout: {FormatString.Currency(pendingBalanceFiat)} ({FormatString.Currency(pendingBalance, nftCoinCode)})</span>
@@ -68,7 +68,8 @@
 					class:bg-success={machinesStatus == 1}
 					class:bg-warning={machinesStatus == 3 || machinesStatus == 2}
 					class:bg-danger={machinesStatus == 4}
-					style="width:24px; height:24px;">
+					style="width:24px; height:24px;"
+				>
 					<SvgIcon className="text-white" icon={machinesStatus == 1 ? 'check-white' : 'warning-black'} size={14} />
 				</span>
 				<span class="t-6 ms-1">
@@ -90,7 +91,8 @@
 					kind="default"
 					className="round ms-auto {!$device.desktop ? 'btn-circle' : ''}"
 					size="sm"
-					icon={!$device.desktop ? 'arrow-right' : ''} />
+					icon={!$device.desktop ? 'arrow-right' : ''}
+				/>
 			</div>
 		{:else}
 			No Mining Machines Found
