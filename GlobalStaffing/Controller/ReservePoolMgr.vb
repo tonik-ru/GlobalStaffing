@@ -11,6 +11,7 @@ Public Class ReservePoolMgr
     Public Const CacheName As String = "globalStaffing"
 
     Private Shared cache As NamedCache = CacheFactory.GetCache(CacheName)
+    Private Shared _jsCache As NamedCache = ServiceFactory.GetJsonCache()
     Private Shared preferredWallets As List(Of ReserveWallet)
 
     Const AnonymousReserve As Decimal = 0.005D
@@ -199,8 +200,6 @@ Public Class ReservePoolMgr
     End Function
 
     Private Shared Async Function ReservePoolAsyncImp(ID As Integer, CoinCode As String, network As String) As Task(Of GlobalStaffing.ReservePool)
-        Dim cache = CacheFactory.GetCache(CacheName)
-
         Dim poolKey = $"reservePoolLoaded-{ID}"
         Dim forceReload = Not cache.Contains(poolKey)
 
@@ -220,8 +219,17 @@ Public Class ReservePoolMgr
             Next
         End If
 
-        If forceReload OrElse output.Wallets.Count = 0 Then
+        Dim needLoadFromDb = forceReload OrElse output.Wallets.Count = 0
+
+        If Not needLoadFromDb Then
+            output.ReserveRules = GetReservePoolRules(output.ID)
+            'if we dont have reserve pool rules in cache, force reload pool data from db
+            If output.ReserveRules Is Nothing Then needLoadFromDb = True
+        End If
+
+        If needLoadFromDb Then
             output = Await LoadReservePoolByIdAsync(ID)
+            CacheReservePoolRules(output)
 
             cache.Insert(poolKey, True, New CreatePolicy(180, True), True, False)
 
@@ -243,8 +251,18 @@ Public Class ReservePoolMgr
         Return output
     End Function
 
+    Private Shared Sub CacheReservePoolRules(pool As ReservePool)
+        Dim key = $"ReservePoolRules-{pool.ID}"
+        _jsCache.Insert(key, pool.ReserveRules, New CreatePolicy(1440, False), True, False)
+    End Sub
+
+    Private Shared Function GetReservePoolRules(poolId As Integer) As List(Of ReserveRule)
+        Dim key = $"ReservePoolRules-{poolId}"
+        Dim res = _jsCache.Get(Of List(Of ReserveRule))(key)
+        Return res
+    End Function
+
     Public Shared Async Function ReservePoolAsync(ID As Integer, CoinCode As String, network As String) As Threading.Tasks.Task(Of GlobalStaffing.ReservePool)
-        Dim cache = CacheFactory.GetCache(CacheName)
         Using Await cache.UseLockAsync($"lockReserve-{ID}", 100, 5000).ConfigureAwait(False)
             Dim res = Await ReservePoolAsyncImp(ID, CoinCode, network)
             Return res
@@ -267,15 +285,11 @@ Public Class ReservePoolMgr
     Public Shared Async Function SetWalletBalanceV2(W As ReserveWallet, NewBalance As Decimal) As Task(Of Boolean)
         Dim cache = CacheFactory.GetCache(CacheName)
         Using Await cache.UseLockAsync($"lockReserve-{W.reserveID}", 50, 5000).ConfigureAwait(False)
-            Return Await SetWalletBalanceImp(W, NewBalance).ConfigureAwait(False)
+            W.WalletBalance = NewBalance
+
+            CacheWallet(W)
+            Return True
         End Using
-    End Function
-
-    Private Shared Async Function SetWalletBalanceImp(W As ReserveWallet, NewBalance As Decimal) As Task(Of Boolean)
-        W.WalletBalance = NewBalance
-
-        CacheWallet(W)
-        Return True
     End Function
 
     'Public Shared Async Function SetWalletBalance(W As ReserveWallet, NewBalance As Decimal) As Threading.Tasks.Task(Of Boolean)

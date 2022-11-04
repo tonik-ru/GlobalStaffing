@@ -1,6 +1,10 @@
 ﻿Option Strict On
 
 Public Class ReserveRule
+    Public Sub New()
+
+    End Sub
+
     Public Sub New(R As DataRow)
         Id = Common.ConvertInteger(R("Id"))
         ReserveId = Common.ConvertInteger(R("ReserveId"))
