@@ -13,9 +13,9 @@
 		<rect x="0" y="35" rx={contentR} ry={contentR} width="100%" height="50" />
 		<rect x="0" y="95" rx={contentR} ry={contentR} width="100%" height="50" />
 
-		<rect x="0" y="175" rx={contentR} ry={contentR} height="10" />
-		<rect x="0" y="195" rx={contentR} ry={contentR} height="40" />
-		<rect x="0" y="245" rx={contentR} ry={contentR} height="40" />
-		<rect x="0" y="295" rx={contentR} ry={contentR} height="40" />
+		<rect x="0" y="175" rx={contentR} ry={contentR} width="30%" height="10" />
+		<rect x="0" y="195" rx={contentR} ry={contentR} width="100%" height="40" />
+		<rect x="0" y="245" rx={contentR} ry={contentR} width="100%" height="40" />
+		<rect x="0" y="295" rx={contentR} ry={contentR} width="100%" height="40" />
 	</ContentLoader>
 </div>

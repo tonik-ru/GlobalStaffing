@@ -11,6 +11,10 @@ import WalletMenuLoader from '../components/loaders/components/WalletMenuLoader.
 import HeaderLoader from '../components/loaders/components/HeaderLoader.svelte';
 import GasStationLoader from '../components/loaders/components/GasStationLoader.svelte';
 import ActivityAndGasLoader from '../components/loaders/components/ActivityAndGasLoader.svelte';
+import LoginLoader from '../components/loaders/components/LoginLoader.svelte';
+import SettingsContentLoader from '../components/loaders/components/SettingsContentLoader.svelte';
+import TabContentLoader from '../components/loaders/components/TabContentLoader.svelte';
+import TabLoader from '../components/loaders/components/TabLoader.svelte';
 
 
 export {
@@ -25,5 +29,9 @@ export {
     WalletMenuLoader,
     HeaderLoader,
     GasStationLoader,
-    ActivityAndGasLoader
+    ActivityAndGasLoader,
+    LoginLoader,
+    SettingsContentLoader,
+    TabContentLoader,
+    TabLoader
 };

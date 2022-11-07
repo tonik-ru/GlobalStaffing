@@ -18,7 +18,7 @@
 					<h6 class="AlignCenter">Enter Your Token</h6>
 					<p class="db fs90 text-center">Enter the six-digit token that the app generated for you.</p>
 					<div class="_2faTokenB AlignCenter dt">
-						<ContentLoader {width} height="95" primaryColor="var(--2fa-primary)" secondaryColor="var(--loader-secondary)">
+						<ContentLoader {width} height="95" primaryColor="var(--loader-primary)" secondaryColor="var(--loader-secondary)">
 							<rect x="0" y="0" rx="4" width="100%" height="55" />
 							<rect x="50%" y="67" rx="3" width="150" height="20" transform="translate(-75,0)" />
 						</ContentLoader>
@@ -73,10 +73,13 @@
 	._2fa {
 		max-width: 500px;
 	}
-    :root {
+    /*:root {
         --2fa-primary: var(--loader-primary);
     }
 	:global([data-theme='dark']) {
 		--2fa-primary: var(--input-bg);
+	}*/
+	:global([data-theme='dark'] .bg-white) {
+		--loader-primary: var(--input-bg);
 	}
 </style>
