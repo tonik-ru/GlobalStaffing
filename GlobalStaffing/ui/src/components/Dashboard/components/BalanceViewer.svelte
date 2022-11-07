@@ -27,9 +27,9 @@
 	{/if}
 	<div class="bbBW {$device.mobile ? 'mb-3 px-3' : ' gap-3 mb-4_5 pt-0'}" class:hovered={componentHovered} use:hover on:in={() => handleHover(true)} on:out={() => handleHover(false)}>
 		<Swiper
-			scrollbar={!$device.mobile}
 			scrollbarClass=""
 			navigation
+			scrollbar={$device.mobile ? ($BalanceCollection.length > 2 ? true : false) : $BalanceCollection.length > 3 ? true : false}
 			config={{
 				slidesPerView: $device.mobile ? ($BalanceCollection.length > 2 ? 2.2 : 2) : $BalanceCollection.length > 3 ? 3.2 : 3,
 				spaceBetween: 12,

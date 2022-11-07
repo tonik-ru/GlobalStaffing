@@ -35,7 +35,7 @@
 		// Swiper = (await import('swiper')).default;
 		// let Navigation = navigation ? (await import('swiper')).Navigation : undefined;
 		// let Pagination = pagination ? (await import('swiper')).Pagination : undefined;
-		let modules = [Mousewheel];
+		let modules = [];
 		if (navigation) {
 			modules.push(Navigation);
 			if (!config['navigation']) config['navigation'] = {};
@@ -47,11 +47,13 @@
 		}
 		if (scrollbar) {
 			modules.push(Scrollbar);
+			modules.push(Mousewheel);
 			if (!config['scrollbar']) config['scrollbar'] = {};
 			config['scrollbar']['el'] = '.swiper-scrollbar';
 			config['scrollbar']['draggable'] = true;
 		}
-		config['mousewheel'] = true;
+		config['mousewheel'] = { sensitivity: 3 };
+
 		const swiper = new Swiper(`#${id}`, {
 			...config,
 			modules: modules,
