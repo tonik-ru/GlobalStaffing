@@ -1,12 +1,9 @@
 <script lang="ts">
-	import { goto, activeRoute } from '@roxi/routify';
-	import Header from '../../../src/components/Header/Header.svelte';
-	import { accountInformation } from '../../../src/services/utilities/stores';
-	import { device } from '../../../src/services/utilities/general';
-	// import MobileMaintenance from '../../../src/components/MobileMaintenance.svelte';
-	import { afterUrlChange } from '@roxi/routify';
-	import { Boundary } from '../../../src/services/elements';
+	import { afterUrlChange, goto, activeRoute } from '@roxi/routify';
 	import { onMount } from 'svelte';
+	import Header from '../../../src/components/Header/Header.svelte';
+	import { Boundary } from '../../../src/services/elements';
+	import { accountInformation } from '../../../src/services/utilities/stores';
 
 	let isPublicPage = false;
 	let isBackoffice = false;
@@ -40,7 +37,7 @@
 	<main class="{$activeRoute.leaf?.node?.meta?.wide ? 'mt-0 mb-0' : 'my-0 my-md-4'} flex-1 d-flex flex-column">
 		<div class="{$activeRoute.leaf?.node?.meta?.wide ? 'container-fluid p-0' : 'container'} mainContainer d-flex flex-column flex-1">
 			<Boundary silent onError={console.error}>
-				<slot options={{ noScroll: true }} />
+				<slot />
 			</Boundary>
 		</div>
 	</main>
@@ -48,7 +45,7 @@
 	<main class="{$activeRoute.leaf?.node?.meta?.wide ? 'mt-0 mb-0' : 'my-4'} flex-1 d-flex flex-column">
 		<div class="{$activeRoute.leaf?.node?.meta?.wide ? 'container-fluid p-0' : 'container'} mainContainer d-flex flex-column flex-1">
 			<Boundary silent onError={console.error}>
-				<slot options={{ noScroll: true }} />
+				<slot />
 			</Boundary>
 		</div>
 	</main>

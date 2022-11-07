@@ -1,42 +1,111 @@
+<!DOCTYPE html>
 <html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<script>
+			if (document.documentElement) {
+				let colorScheme = 'light';
+				if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+					colorScheme = 'dark';
+				}
+				document.documentElement.setAttribute('data-theme', colorScheme);
+			}
+		</script>
+	</head>
+	<body>
+		<div id="appStartLoader" class="loadingAnimation visible"></div>
+	</body>
+	<script defer type="module" src="/build/main.js"></script>
+	<style>
+		:root {
+			--loader-bg: rgba(255, 255, 255, 0.7);
+			--loaderSpinnerC1: #000;
+			--loaderSpinnerC2: rgba(0, 0, 0, 0.2);
+			--loader-primary: #e6e7e9;
+			--loader-secondary: #f5f6f7;
+		}
 
-<head>
-    <meta charset="UTF-8" />
-    <link rel="apple-touch-icon" sizes="152x152" href="/assets/favicon/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16x16.png">
-    <link rel="manifest" href="/assets/favicon/site.webmanifest">
-    <link rel="mask-icon" href="/assets/favicon/safari-pinned-tab.svg" color="#5bbad5">
-    <meta name="msapplication-TileColor" content="#da532c">
-    <meta name="theme-color" content="#ffffff">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title></title>
+		[data-theme='dark'] {
+			--loader-bg: rgba(0, 0, 0, 0.692);
+			--loaderSpinnerC1: #fff;
+			--loaderSpinnerC2: rgba(255, 255, 255, 0.2);
+			--loader-primary: #272633;
+			--loader-secondary: #373647;
+		}
 
-    <script type="module" src="https://cdn.jsdelivr.net/npm/@ionic/core/dist/ionic/ionic.esm.js"></script>
+		html[data-theme='dark'],
+		[data-theme='dark'] body {
+			background: #16161e;
+			color: #dfe1e3;
+		}
+		html[data-theme='light'],
+		[data-theme='light'] body {
+			background: #fbfbfb;
+			color: #13171e;
+		}
+		#__svg__icons__dom__ {
+			display: none !important;
+		}
+		.db-i {
+			display: block !important;
+		}
+		.loadingAnimation {
+			width: 100%;
+			height: 100%;
+			position: fixed;
+			top: 0;
+			left: 0;
+			z-index: 9999;
+			background-color: var(--loader-bg);
+			background-position: center center;
+			display: none;
+		}
+		.loadingAnimation.visible {
+			display: block;
+		}
+		.loadingAnimation.visible::before {
+			content: '';
+			font-size: 10px;
+			position: fixed;
+			top: 50%;
+			left: 50%;
+			margin: -40px 0 0 -40px;
+			text-indent: -9999em;
+			width: 80px;
+			height: 80px;
+			display: block;
+			border-top: 2px solid var(--loaderSpinnerC2);
+			border-right: 2px solid var(--loaderSpinnerC2);
+			border-bottom: 2px solid var(--loaderSpinnerC2);
+			border-left: 2px solid var(--loaderSpinnerC1);
+			border-radius: 100%;
+			backface-visibility: hidden;
+			perspective: 1000;
+			-webkit-animation: load8 1.1s infinite linear;
+			animation: load8 1.1s infinite linear;
+		}
 
-    <!-- <link rel='stylesheet' href='http://198.18.1.168:45455/ui/public/build/bba-bundle-top.css'>
-	<link rel='stylesheet' href='http://198.18.1.168:45455/ui/public/build/bba-bundle.css'>
-	<link rel='stylesheet' href='http://198.18.1.168:45455/ui/public/contentTheme/1/webapp-theme.css'>
-    <link rel='stylesheet' href='http://198.18.1.168:45455/ui/public/build/bba-bundle-bottom.css'>
-    <link rel='stylesheet' href='http://198.18.1.168:45455/ui/public/contentTheme/1/webapp_low-theme.css'> -->
-    
-    <style>
-        :root {
-          --ion-safe-area-top: 20px;
-          --ion-safe-area-bottom: 22px;
-        }
-    </style>
-    <script>
-        var global = global || window;
-    </script>
-  <script type="module" crossorigin src="/assets/index.df023d42.js"></script>
-  <link rel="modulepreload" href="/assets/vendor.4c84d6e5.js">
-  <link rel="stylesheet" href="/assets/index.8dc6d812.css">
-</head>
+		@-webkit-keyframes load8 {
+			0% {
+				-webkit-transform: rotate(0deg);
+				transform: rotate(0deg);
+			}
+			100% {
+				-webkit-transform: rotate(360deg);
+				transform: rotate(360deg);
+			}
+		}
 
-<body>
-    <div id="app"></div>
-    
-</body>
-
+		@keyframes load8 {
+			0% {
+				-webkit-transform: rotate(0deg);
+				transform: rotate(0deg);
+			}
+			100% {
+				-webkit-transform: rotate(360deg);
+				transform: rotate(360deg);
+			}
+		}
+	</style>
 </html>
