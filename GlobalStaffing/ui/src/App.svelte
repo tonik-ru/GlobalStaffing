@@ -83,6 +83,8 @@
 		appStarted = true;
 		if (isProduction) {
 			console.log('app loader start');
+		} else {
+			fullPageLoader(false); // PREVENTS PROBLEMS WITH HMR
 		}
 
 		bodyTag.classList.add('mounted');

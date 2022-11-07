@@ -11,6 +11,7 @@ export default function fullPageLoader(open = true) {
 		document.body.appendChild(le);
 		loaderElement = le;
 	}
+	debugger;
 
 	if (loaderElement) {
 		if (open) {

@@ -258,19 +258,6 @@
 	const handleMobilePageRouteClose = async () => {
 		if (!_activeInternal) return;
 		let firstRouteInRoute = initRoute ? initRoute.split('/')[initRoute.startsWith('/') ? 1 : 0] : initRoute;
-		// let paths = undefined;
-		// if (leafRouteTabs.length) {
-		// 	paths = leafRouteTabs.map((i) => (i.path ? i.path.toLowerCase().replace(/[^0-9a-z/]/gi, '') : '').replace('/', ''));
-		// }
-		// if (typeof _activeInternal == 'string') {
-		// 	paths = _activeInternal
-		// 		.toLowerCase()
-		// 		.replace(/[^0-9a-z/]/gi, '')
-		// 		.split('/');
-		// } else if (Array.isArray(_activeInternal) && _activeInternal[1]) {
-		// 	let p: string = _activeInternal[1];
-		// 	paths = p.split('/');
-		// }
 		if (!firstRouteInRoute) return;
 		let arFragments = [...$activeRoute.fragments];
 		let returnNode = arFragments.find((i) => i.node?.name?.toLowerCase() == firstRouteInRoute.toLowerCase());
@@ -280,16 +267,6 @@
 				$goto(returnNodePath);
 			}
 		}
-		// arFragments = arFragments.filter((i) => !paths.includes(i.node.name));
-		// if (arFragments.length) {
-		// 	returnToPath = arFragments.slice(-1);
-		// }
-		// if (returnToPath[0]?.node?.path) {
-		// 	if (_activeInternal !== returnToPath[0]?.node?.path) {
-		// 		$goto(returnToPath[0]?.node?.path);
-		// 	}
-		// 	mobilePageModal = false;
-		// }
 	};
 
 	let isMounted = false;
@@ -313,6 +290,8 @@
 		}
 		if (!activePath) {
 			_activeInternal = activeComponent;
+		} else {
+			_activeInternal = activePath;
 		}
 		await handleRoute();
 		leafRouteTabs = tabs;
@@ -330,15 +309,6 @@
 		initRoute = '';
 		_activeInternal = '';
 		mobilePageModal = false;
-		// debugger;
-		// if (!$device.desktop && mobileKind == 'pages') {
-		// 	let nodeTab = openTabRoutes[openTabRoutes.length - 1];
-		// 	let routerLeaf = $activeRoute.leaf.node.path;
-		// 	if (nodeTab && nodeTab !== routerLeaf) {
-		// 		// $goto(nodeTab);
-		// 		history.back();
-		// 	}
-		// }
 	});
 
 	$afterUrlChange(() => {
@@ -346,8 +316,6 @@
 	});
 </script>
 
-<!-- {_activeInternal} -->
-<!-- For Desktop Only -->
 <Device type="desktop">
 	<div bind:this={ref} class="bbTabs d-flex flex-row w100 ns {className}" class:side class:sub class:full class:wideLayout class:p-3={wideLayout}>
 		{#if tabs.length}
@@ -378,7 +346,6 @@
 	</div>
 </Device>
 
-<!-- For Tablet and Mobile -->
 <Device type="tablet,mobile">
 	{#if mobileKind == 'accordion'}
 		<div bind:this={ref} class="bbTabComponent ns w100 sub {className}" class:full>
