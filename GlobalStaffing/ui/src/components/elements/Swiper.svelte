@@ -39,20 +39,24 @@
 		if (navigation) {
 			modules.push(Navigation);
 			if (!config['navigation']) config['navigation'] = {};
-			config['navigation']['nextEl'] = '.swiper-button-next';
-			config['navigation']['prevEl'] = '.swiper-button-prev';
+			config['navigation']['nextEl'] = `.swiper-button-next.${id}`;
+			config['navigation']['prevEl'] = `.swiper-button-prev.${id}`;
 		}
 		if (pagination) {
 			modules.push(Pagination);
+			if (!config['pagination']) config['pagination'] = {};
+			config['pagination']['el'] = `.swiper-pagination.${id}`;
+			config['pagination']['type'] = 'bullets';
+			config['pagination']['clickable'] = true;
 		}
 		if (scrollbar) {
 			modules.push(Scrollbar);
 			modules.push(Mousewheel);
 			if (!config['scrollbar']) config['scrollbar'] = {};
-			config['scrollbar']['el'] = '.swiper-scrollbar';
+			config['scrollbar']['el'] = `.swiper-scrollbar.${id}`;
 			config['scrollbar']['draggable'] = true;
 		}
-		config['mousewheel'] = { sensitivity: 3 };
+		config['mousewheel'] = { sensitivity: 1, releaseOnEdges: true };
 
 		const swiper = new Swiper(`#${id}`, {
 			...config,
@@ -62,10 +66,10 @@
 </script>
 
 {#if !disabled}
-	<div class="bbSwiperWrap p-r">
+	<div class="bbSwiperWrap p-r {id}">
 		{#if navigation}
-			<div class="bbSwiper-nav-btn swiper-button-prev jc-e" />
-			<div class="bbSwiper-nav-btn swiper-button-next jc-e" />
+			<div class="bbSwiper-nav-btn swiper-button-prev {id} jc-e" />
+			<div class="bbSwiper-nav-btn swiper-button-next {id} jc-e" />
 		{/if}
 		<div {id} class="bbSwiper swiper {className}" class:mounted={isMounted}>
 			<div class="swiper-wrapper">
@@ -74,15 +78,14 @@
 		<div class="swiper-slide">Slide 2</div>
 		<div class="swiper-slide">Slide 3</div> -->
 			</div>
-
-			{#if pagination}
-				<div class="swiper-pagination" />
-			{/if}
-
-			{#if scrollbar}
-				<div class="swiper-scrollbar {scrollbarClass}" />
-			{/if}
 		</div>
+		{#if pagination}
+			<div class="bbSwiper-pagination swiper-pagination {id}" />
+		{/if}
+
+		{#if scrollbar}
+			<div class="swiper-scrollbar {id} {scrollbarClass}" />
+		{/if}
 	</div>
 {:else}
 	<slot />
@@ -105,6 +108,7 @@
 		padding: 0 !important;
 		top: -5px !important;
 		clear: left;
+		z-index: 2;
 	}
 	.swiper-button-prev {
 		float: right;
@@ -115,5 +119,17 @@
 		font-size: 18px !important;
 		line-height: 18px !important;
 		color: var(--text-color);
+	}
+	.bbSwiper-pagination {
+		top: 100%;
+		z-index: 2;
+	}
+	:global(.swiper-pagination-bullet-active) {
+		background: var(--text-color) !important;
+	}
+	:global(.swiper-pagination-bullet) {
+		width: 6px !important;
+		height: 6px !important;
+		margin: 3px !important;
 	}
 </style>
