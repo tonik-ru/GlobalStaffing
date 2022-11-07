@@ -721,7 +721,7 @@ export class Accounts {
 		e.favorite = !e.favorite;
 		e.status = 3;
 		await this.saveAccount(e);
-		await this.initPage();
+		await this.initPage(true);
 	};
 
 	updateAccount = async (fromDashboard = false) => {
