@@ -38,16 +38,18 @@
 		let modules = [Mousewheel];
 		if (navigation) {
 			modules.push(Navigation);
+			if (!config['navigation']) config['navigation'] = {};
+			config['navigation']['nextEl'] = '.swiper-button-next';
+			config['navigation']['prevEl'] = '.swiper-button-prev';
 		}
 		if (pagination) {
 			modules.push(Pagination);
 		}
 		if (scrollbar) {
 			modules.push(Scrollbar);
-			config['scrollbar'] = {
-				el: '.swiper-scrollbar',
-				draggable: true,
-			};
+			if (!config['scrollbar']) config['scrollbar'] = {};
+			config['scrollbar']['el'] = '.swiper-scrollbar';
+			config['scrollbar']['draggable'] = true;
 		}
 		config['mousewheel'] = true;
 		const swiper = new Swiper(`#${id}`, {
@@ -58,26 +60,27 @@
 </script>
 
 {#if !disabled}
-	<div {id} class="bbSwiper swiper {className}" class:mounted={isMounted}>
-		<div class="swiper-wrapper">
-			<slot />
-			<!-- <div class="swiper-slide">Slide 1</div>
+	<div class="bbSwiperWrap p-r">
+		{#if navigation}
+			<div class="bbSwiper-nav-btn swiper-button-prev jc-e" />
+			<div class="bbSwiper-nav-btn swiper-button-next jc-e" />
+		{/if}
+		<div {id} class="bbSwiper swiper {className}" class:mounted={isMounted}>
+			<div class="swiper-wrapper">
+				<slot />
+				<!-- <div class="swiper-slide">Slide 1</div>
 		<div class="swiper-slide">Slide 2</div>
 		<div class="swiper-slide">Slide 3</div> -->
+			</div>
+
+			{#if pagination}
+				<div class="swiper-pagination" />
+			{/if}
+
+			{#if scrollbar}
+				<div class="swiper-scrollbar {scrollbarClass}" />
+			{/if}
 		</div>
-
-		{#if pagination}
-			<div class="swiper-pagination" />
-		{/if}
-
-		{#if navigation}
-			<div class="swiper-button-prev" />
-			<div class="swiper-button-next" />
-		{/if}
-
-		{#if scrollbar}
-			<div class="swiper-scrollbar {scrollbarClass}" />
-		{/if}
 	</div>
 {:else}
 	<slot />
@@ -89,5 +92,26 @@
 	}
 	.swiper.mounted {
 		visibility: visible;
+	}
+	.bbSwiper-nav-btn {
+		position: relative;
+		width: 22px;
+		height: 22px;
+		left: auto !important;
+		right: auto !important;
+		float: right;
+		padding: 0 !important;
+		top: -5px !important;
+		clear: left;
+	}
+	.swiper-button-prev {
+		float: right;
+		margin-right: 25px;
+		clear: both;
+	}
+	.bbSwiper-nav-btn::after {
+		font-size: 18px !important;
+		line-height: 18px !important;
+		color: var(--text-color);
 	}
 </style>

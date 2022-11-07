@@ -33,13 +33,15 @@
 	}
 
 	$: {
-		coinCode = coinCode ? coinCode.toLowerCase() : coinCode;
-		if (coinCode && coinCode.toLowerCase().startsWith('bb')) {
+		coinCode = coinCode && typeof coinCode == 'string' ? coinCode.toLowerCase() : coinCode;
+		if (coinCode && typeof coinCode == 'string' && coinCode.toLowerCase().startsWith('bb')) {
 			coinCode = coinCode.substring(2);
 		}
 		//made compatible even if icon name passed with/wihtout .svg extension
-		icon = coinCode == '' ? icon.replace(/\.svg+$/g, '') : 'crypto/' + coinCode.replace(/\.svg+$/g, '').toLowerCase();
-		icon = icon.startsWith('/') ? icon.substring(1) : icon;
+		if (typeof coinCode == 'string') {
+			icon = coinCode == '' ? icon.replace(/\.svg+$/g, '') : 'crypto/' + coinCode.replace(/\.svg+$/g, '').toLowerCase();
+			icon = icon.startsWith('/') ? icon.substring(1) : icon;
+		}
 	}
 
 	//subfolder icons can be used by mentioning folder name like icon="crypto/btc"

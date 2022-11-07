@@ -98,7 +98,7 @@ export const MachinesData = writable([]);
 export const NFTs = writable([]);
 export const NFTContracts = writable({});
 
-export const BalanceCollection = writable({});
+export const BalanceCollection = writable([]);
 
 export const updateAccounts = {
 	objects: (key: string = '', object) => {
@@ -871,7 +871,16 @@ export class Accounts {
 			}
 		}
 
-		storeUpdate(BalanceCollection, collectArray);
+		let sorted = [];
+		for (let coin in collectArray) {
+			sorted.push({ coin: coin, balance: collectArray[coin] });
+		}
+
+		sorted.sort(function (a, b) {
+			return b['balance']['percentOfTotal'] - a['balance']['percentOfTotal'];
+		});
+
+		storeUpdate(BalanceCollection, sorted, { replace: true });
 		return collectArray;
 	};
 }

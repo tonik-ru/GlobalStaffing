@@ -209,10 +209,13 @@ export class UpdateStore extends StoreObject {
 type storeUpdate = {
 	[key: string]: any;
 };
+interface suConfig {
+	replace: boolean; // if true it will replace whole store with new value instead of of looking for matching keys and updating its values
+}
 
-export const storeUpdate = async (store: Writable<any>, updateArray: Array<storeUpdate> | any) => {
+export const storeUpdate = async (store: Writable<any>, updateArray: Array<storeUpdate> | any, config: suConfig = { replace: false }) => {
 	store.update((v) => {
-		if (Array.isArray(updateArray)) {
+		if (Array.isArray(updateArray) && !config.replace) {
 			for (let object of updateArray) {
 				let key = Object.keys(object).pop();
 				let value = Object.values(object).pop();
