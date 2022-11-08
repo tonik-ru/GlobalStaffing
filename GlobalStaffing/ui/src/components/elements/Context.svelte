@@ -377,9 +377,9 @@
 		fill: var(--bg-primary-text) !important;
 	}
 
-	:global(.bbContext.btn-primary.active, .bbContext.btn-primary.selected) {
+	/* :global(.bbContext.btn-primary.active, .bbContext.btn-primary.selected) {
 		background: var(--bg-primary-hover) !important;
-	}
+	} */
 	:global(.bbContext.btn-primary.active > svg, .bbContext.btn-primary.selected > svg) {
 		color: var(--bg-primary-hover-text) !important;
 		fill: var(--bg-primary-hover-text) !important;
