@@ -408,6 +408,7 @@
     <Content Include="src\components\elements\Tags.svelte" />
     <Content Include="src\components\elements\TicketsGroup.svelte" />
     <Content Include="src\components\elements\VirtualList.svelte" />
+    <Content Include="src\components\elements\_Tab.svelte" />
     <Content Include="src\components\Header\Announcements.svelte" />
     <Content Include="src\components\Header\ApprovalsModal.svelte" />
     <Content Include="src\components\Header\elements\Card.svelte" />
