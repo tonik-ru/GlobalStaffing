@@ -26,8 +26,8 @@ const ICONSVERSION = 1001
 
 function buildSprite() {
 	const cache = new Map();
-	compilerIcons(cache, null, {iconDirs: [path.resolve(process.cwd(), '../assets/content/icons')], symbolId: '[name]'}).then((response) => {
-		fs.writeFile(production ? `public/sprites-${ICONSVERSION}.svg` : 'public/assets/sprites.svg', `<svg xmlns="http://www.w3.org/2000/svg">${response.insertHtml}</svg>`, err => {
+	compilerIcons(cache, null, {iconDirs: [path.resolve(process.cwd(), 'assets/content/icons')], symbolId: '[name]'}).then((response) => {
+		fs.writeFile(production ? `public/sprites-${ICONSVERSION}.svg` : 'assets/sprites.svg', `<svg xmlns="http://www.w3.org/2000/svg">${response.insertHtml}</svg>`, err => {
 			if (err) {
 			  	console.error(err);
 			} else {
@@ -77,7 +77,6 @@ export default defineConfig({
 						let vendorName = "vendor";
 						if (id.includes("/node_modules/")) {
 							vendorName = "vendor-" + id.split("/node_modules/")[1].split("/")[0];
-
 						}
 						return vendorName;
 					}
@@ -162,12 +161,12 @@ export default defineConfig({
 		ViteAliases(),
 		viteStaticCopy({
 			targets: [
-				{preserveTimestamps: true,src: '../assets/content',dest: '../../src/assets/'},
-				{preserveTimestamps: true,src: '../assets/css',dest: 'src/assets/'},
-				{preserveTimestamps: true,src: '../assets/ContentTheme',dest: '../build/'},
-				{preserveTimestamps: true,src: '../assets/ContentTheme/1/webapp-theme.css',dest: '../build/ContentTheme/1/',rename: `webapp-theme-${appVersionND}.css`},
-				{preserveTimestamps: true,src: '../assets/ContentTheme/2/webapp-theme.css',dest: '../build/ContentTheme/2/',rename: `webapp-theme-${appVersionND}.css`},
-				{preserveTimestamps: true,src: '../assets/ContentTheme/5/webapp-theme.css',dest: '../build/ContentTheme/5/',rename: `webapp-theme-${appVersionND}.css`},
+				{preserveTimestamps: true, src: 'assets/content', dest: '../assets/'},
+				{preserveTimestamps: true, src: 'assets/css', dest: '../assets/'},
+				{preserveTimestamps: true, src: 'assets/ContentTheme', dest: '../build/'},
+				{preserveTimestamps: true, src: 'assets/ContentTheme/1/webapp-theme.css', dest: '../build/ContentTheme/1/', rename: `webapp-theme-${appVersionND}.css`},
+				{preserveTimestamps: true, src: 'assets/ContentTheme/2/webapp-theme.css', dest: '../build/ContentTheme/2/', rename: `webapp-theme-${appVersionND}.css`},
+				{preserveTimestamps: true, src: 'assets/ContentTheme/5/webapp-theme.css', dest: '../build/ContentTheme/5/', rename: `webapp-theme-${appVersionND}.css`},
 			],
 		}),
   	],

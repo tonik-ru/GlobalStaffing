@@ -1,0 +1,233 @@
+﻿/*
+    ***********
+    ***********
+    ***********
+*** ALL DEVICES ***
+    ***********
+    ***********
+    ***********
+*/
+
+:root {
+    --body-bg: #f9f9f9;
+    --text-color: #13171E;
+    --text-muted: #6A768B;
+    --text-muted-light: #a3acbd;
+    --link-color: #214EE2;
+    --link-hover-color: #0056b3;
+    --color-primary: #214EE2;
+    --color-danger: #dc3545;
+    --color-success: #28a745;
+    --color-warning: #ffc107;
+    --color-muted: #6A768B;
+    --bg-white: #fff;
+    --bg-whitesmoke: #f8f9fb;
+    --bg-primary: #214EE2;
+    --bg-primary-rgb: 28, 96, 214;
+    --bg-primary-text: white;
+    --bg-primary-hover: #1c407b;
+    --bg-primary-hover-text: white;
+    --bg-default: #EEF1F6;
+    --bg-default-hover: #e1e3e5;
+    --bg-default-hover-text: #13171E;
+    --default-wire-border: #e1e3e5;
+    --bg-danger-text: white;
+    --bg-danger-light: #fb0d0d29;
+    --bg-warning-text: #13171E;
+    --bg-success-text: white;
+    --bg-success-light: #0dfb1129;
+    --tabs-color-default: #515b6c;
+    --tabs-color-active: #214ee2;
+    --header-bg-primary: #0d154d;
+    --header-bg-secondary: #363177;
+    --header-bg-mobile: #0c1f57;
+    --hamburger-bg: #0c1f57;
+    --hamburger-boxbg:#0000006e;
+    --hamburger-icons-primary: #959aebb5;
+    --table-th-bg: #edeef1;
+    --table-th-border-color: #dfe2ef;
+    --table-th-text-color: #6a7286;
+    --table-zebra-even:#fcfcfc;
+    --menu-button-bg: #EEF1F6;
+    --menu-button-bg-hover: #d3d6e0;
+    --dropdown-option-select-bg: #91b99a;
+    --ticket-border-hover:#91b99a;
+    --border-color :#DCE1E8;
+    --border-color-hover :#bac4d2;
+    --border-color-light :#e7e7e7;
+    --border-color-dark :#9aa1a9;
+    --border-color-dark-hover :#5d6773;
+    --outline-color: #80bdff;
+    --btn-glow: 0 4px 14px rgba(71,138,213,0.48);
+    --hb-bg:#5130ca;
+    --hb-msg-bg:#2f1493;
+    --hb-msg-text:#fff;
+
+    --icon-fill-primary: #4471dc;
+    --icon-fill-primary-alt: #1A3157;
+    --icon-fill-accent: #f9be18;
+
+    --bg-panels:#214EE2;
+    --bg-panels-text: white;
+
+    --bg-balance-box: linear-gradient(90deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.02) 100%);
+} 
+
+[data-theme="dark"] {
+    --body-bg: #16161e;
+    --text-color: #dfe1e3;
+    --bg-default:#16161e;
+    --bg-default-hover: #030304;
+    --bg-default-hover-text: #e1e3e5;
+    --bg-white: #272633;
+    --bg-whitesmoke: #1b1b24;
+    --border-color:#11111a;
+    --border-color-light :#2a2a38;
+    --link-color:#3c7eef;
+    --menu-button-bg:#464954;
+    --menu-button-bg-hover: #030304;
+    --table-th-bg: #1b1b24;
+    --table-th-border-color: #16171a;
+    --table-th-text-color: #6a7286;
+    --table-zebra-even:#201f2c;
+
+    --icon-fill-primary: #4471dc;
+    --icon-fill-primary-alt: #1A3157;
+    --icon-fill-accent: #f9be18;
+
+    --bg-panels:#060d1a;
+    --bg-panels-text: white;
+}
+
+/* DEFAULTS */
+
+.form-control:focus { border-color: #80bdff; box-shadow: none; }
+.modRadioCards > input[type="radio"]:checked + label { border-color: #91b99a; }
+
+/* states */
+.switch_tabs.mobDDActive .h-primary:hover, .switch_tabs.mobDDActive .h-primary.active {background: none !important;}
+.h-primary-fill:hover {fill:#214ee2 !important; color:#214ee2 !important;}
+
+svg.text-danger { fill: #dc3545 !important; }
+svg.text-success { fill: #28a745 !important; }
+svg.text-warning { fill: #ffc107 !important; }
+
+td > span.muted.smaller { background: #efefef; color: #525252;}
+
+input.match_context_dd, input.form-control.match_context_dd { border: 1px solid #ced4da; background: white; }
+
+/* HEADER */
+.hamTgl > span { background: white; }
+.hamOverlay { background: #00000033; }
+
+.custom-checkbox input:checked + label::before { color: #fff; border-color: #214ee2; background-color: #214ee2; }
+
+/* *********** PAGES & COMPONENTS *********** */
+.homeBnr { background: #110D42; }
+
+.featureBG:before, main.kyc .altStyle_bg:before, main.register .altStyle_bg:before { background: rgb(3,22,88);background: -moz-linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%);background: -webkit-linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%);background: linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%);}
+
+/* data styles */
+/*grid*/
+.grid_regular table th, table.styled th { border-top: 1px solid var(--table-th-border-color); border-bottom: 1px solid var(--table-th-border-color); background: var(--table-th-bg); color: var(--table-th-text-color); }
+.grid_regular table th a, table.styled th a { color: var(--link-color); }
+/* modv2 table */
+table.modv2 > thead > tr > th { border-top: 1px solid var(--table-th-border-color); border-bottom: 1px solid var(--table-th-border-color); background: var(--table-th-bg); color: var(--table-th-text-color); }
+
+/* content */
+.content_title.wMod span.wModWrp b { color: var(--text-color); }
+
+/*pay bill 2fa confirmation*/
+.payeeInfo_cp .payeeInfo_w, .payeeInfo_cp .payeeInfo_wn, .payeeInfo_cp .payeeInfo_wd, .payeeInfo_cp .payeeInfo_a, .paybill-close { color: var(--text-color); }
+
+/* gift cards */
+.divCards .gcBox:hover, .divCards .gcBox.active { border-color: var(--color-primary); }
+
+
+
+/* login */
+.btn.signup_btn { background: White !important; border-color: white !important; color: #214ee2 !important; box-shadow: 0 4px 7px -2px rgba(0, 0, 0, 0.09); }
+.loginCompanyList li label:hover, .loginCompanyListPinned li label:hover { border-color: #91b99a; }
+.loginCompanyList li input[type="radio"]:checked + label, .loginCompanyListPinned li input[type="radio"]:checked + label { border-color: #91b99a; }
+
+.qrDepoAddressTtl a:hover { color: #214ee2; }
+
+/* DASHBOARD WALLETS */
+.walletBox .title-bar { color: var(--text-color); }
+
+/* FOOT */
+
+/* EXTRAS */
+.dp:before {background:#214ee2;}
+
+
+
+
+/* ==========================================================================
+   MOBILE ONLY
+   ========================================================================== */
+   @media (max-width: 767px) {
+
+}
+
+
+
+
+
+
+/* ==========================================================================
+   DEKSTOP ONLY
+   ========================================================================== */
+   @media (min-width:992px) {
+    .nav_item > a { color: white; }
+    body.desktop .nav_item:hover > a { background: #151149; color:white; }
+    .main_nav .nav_itemMega .dropdown-item:hover, .main_nav .nav_itemMega .dropdown-item:focus { color: #151149; }
+    .main_nav .nav_itemMega .dropdown-item:focus { color: white; background: #151149; }
+    
+    body.desktop .nav_item:hover .hamTgl > span {background: white;}
+
+    .hdr_logo img { width:100%; max-width: 179px; }
+    
+    header .divAvailableFunds a.hdr_depo_icn:hover { background: #214EE2; border-color: #214EE2; color: white; }
+    
+    header .hdr_userName { color: #B1C0E8; }
+    header .hdr_userName a { color: white; }
+    header .divAvailableFunds {color: white; }
+    header .divAvailableFunds a { color: white; }
+    header .divAvailableFunds a.hdr_depo_icn {background: none; color: white; border: 1px solid white;}
+
+    .userHdr_switch { background: #ffffff21; }
+    
+    .hdr_userName > a.userHdr_switch, header .hdr_userName > a.userHdr_switch, .hdr_userName > a.userHdr_logout, header .hdr_userName > a.userHdr_logout { color: #B1C0E8; }
+    .hdr_userName > a.userHdr_switch:hover, .hdr_userName > a.userHdr_logout:hover { background: #214EE2; color: white; }
+    .hdr_userName > a.userHdr_logout:hover { background: #c13737; color: white; }
+}
+
+
+
+
+
+/* ==========================================================================
+   DESKTOP AND TABLETS ONLY
+   ========================================================================== */
+@media (min-width: 768px) {
+    /* login */
+    .gs-logo-login img { width:100%; max-width: 200px; }
+
+    a.hamTgl { background: #222155;}
+    a.hamTgl:hover { background: #214ee2; }
+}
+
+
+
+
+/* ==========================================================================
+   MOBILE AND TABLET ONLY
+   ========================================================================== */
+@media (max-width:991px) {
+    body {background:var(--body-bg);}
+    header .hdr_logo img { width:100%; max-width: 152px; }
+    /* login */
+    .gs-logo-login img { width:100%; max-width: 130px; }
+    .gs-logo-login.lg img { width:100%; max-width: 180px; }
+}

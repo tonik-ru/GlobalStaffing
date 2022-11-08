@@ -81,7 +81,7 @@ if (window) {
 
 export const isProduction: boolean = process.env.PRODUCTION ? true : false; // rollup replaces on compile
 export const isServerMode: boolean = process.env.SERVERMODE ? true : false; // used to handle differnt API endpoints // localhost:44339 or globaltest.com
-const src = process.env.DEVICE === 'mobile' ? './src' : isProduction ? '' : '';
+const src = isProduction && process.env.DEVICE === 'mobile' ? './public' : '';
 export { src };
 
 export const scrollTo = (top?: number | string, smooth: boolean = true) => {
