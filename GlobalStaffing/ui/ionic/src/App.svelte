@@ -11,7 +11,7 @@
 	import { updateStatusBarColor } from '../../src/services/misc/statusBarColor.js';
 	import Theme from '../../src/services/misc/themes';
 	import { browserSupportClasses } from '../../src/services/utilities/browsersupport';
-	import { device, isProduction } from '../../src/services/utilities/general';
+	import { device, isProduction, src } from '../../src/services/utilities/general';
 	import { themeID, themeData } from '../../src/services/utilities/stores';
 	
 	import '../../src/css/bootstrap.css';
@@ -80,13 +80,13 @@
 	{/if}
 	{#if appStarted}
 		{#if isProduction}
-			<link rel="stylesheet" href="/build/ContentTheme/{tID}/webapp-theme-__AppVersionND__.css?v=__AppVersion__" />
-			<link rel="apple-touch-icon" sizes="180x180" href="/build/ContentTheme/{tID}/favicon/apple-touch-icon.png" />
-			<link rel="icon" type="image/png" sizes="32x32" href="/build/ContentTheme/{tID}/favicon/favicon-32x32.png" />
-			<link rel="icon" type="image/png" sizes="16x16" href="/build/ContentTheme/{tID}/favicon/favicon-16x16.png" />
-			<link rel="mask-icon" href="/build/ContentTheme/{tID}/favicon/safari-pinned-tab.svg" color={themeSettings.maskIconColor} />
-			<link rel="shortcut icon" href="/build/ContentTheme/{tID}/favicon/favicon.ico" />
-			<link rel="manifest" href="/build/ContentTheme/{tID}/favicon/manifest.json" />
+			<link rel="stylesheet" href="{src}/build/ContentTheme/{tID}/webapp-theme-__AppVersionND__.css?v=__AppVersion__" />
+			<link rel="apple-touch-icon" sizes="180x180" href="{src}/build/ContentTheme/{tID}/favicon/apple-touch-icon.png" />
+			<link rel="icon" type="image/png" sizes="32x32" href="{src}/build/ContentTheme/{tID}/favicon/favicon-32x32.png" />
+			<link rel="icon" type="image/png" sizes="16x16" href="{src}/build/ContentTheme/{tID}/favicon/favicon-16x16.png" />
+			<link rel="mask-icon" href="{src}/build/ContentTheme/{tID}/favicon/safari-pinned-tab.svg" color={themeSettings.maskIconColor} />
+			<link rel="shortcut icon" href="{src}/build/ContentTheme/{tID}/favicon/favicon.ico" />
+			<link rel="manifest" href="{src}/build/ContentTheme/{tID}/favicon/manifest.json" />
 		{:else}
 			<link rel="stylesheet" href="/assets/ContentTheme/{tID}/webapp-theme.css?v=__AppVersion__" />
 			<link rel="apple-touch-icon" sizes="180x180" href="/assets/ContentTheme/{tID}/favicon/apple-touch-icon.png" />
@@ -113,7 +113,7 @@
 		<Boundary silent onError={console.error}>
 			<Router {routes} />
 		</Boundary>
-		<ModalHandler bind:open={modalOpen} uniqueID={1} />
+		<!-- <ModalHandler bind:open={modalOpen} uniqueID={1} /> -->
 		{#if !$device.desktop}
 			<BSHandler className="app_BSH" />
 		{/if}

@@ -159,7 +159,7 @@
 									class:me-4={wide}
 									on:click={() => $goto('/')}
 									on:keyup
-									src={isProduction ? `/build/ContentTheme/${$themeID}/logo-icon.svg` : `${src}/assets/ContentTheme/${$themeID}/logo-icon.svg`}
+									src={isProduction ? `${src}/build/ContentTheme/${$themeID}/logo-icon.svg` : `${src}/assets/ContentTheme/${$themeID}/logo-icon.svg`}
 									alt="logo"
 									style="margin-left:15px;"
 								/>
@@ -252,7 +252,7 @@
 								</Device>
 								<Device type="mobile">
 									<div class="flex-1 ai-c jc-c d-flex" on:keyup on:click={() => $goto('/')}>
-										<img class="bbLogo" src={isProduction ? `/build/ContentTheme/${$themeID}/logo-icon.svg` : `${src}/assets/ContentTheme/${$themeID}/logo-icon.svg`} alt="logo" />
+										<img class="bbLogo" src={isProduction ? `${src}/build/ContentTheme/${$themeID}/logo-icon.svg` : `${src}/assets/ContentTheme/${$themeID}/logo-icon.svg`} alt="logo" />
 									</div>
 								</Device>
 								<Device type="desktop,tablet">

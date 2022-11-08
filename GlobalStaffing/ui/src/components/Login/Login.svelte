@@ -131,7 +131,7 @@
 		<div class="logo_w z2 maxW100 d-flex flex-column ai-c jc-c {$device.desktop ? '' : 'p-3'}">
 			<img
 				class="logo {$device.mobile ? 'my-2' : 'my-4'}"
-				src={isProduction ? `/build/ContentTheme/${$themeID}/logo-white.png` : `${src}/assets/ContentTheme/${$themeID}/logo-white.png`}
+				src={isProduction ? `${src}/build/ContentTheme/${$themeID}/logo-white.png` : `${src}/assets/ContentTheme/${$themeID}/logo-white.png`}
 				alt="Logo"
 			/>
 		</div>
@@ -571,7 +571,7 @@
 			<div
 				id="altStyleBG"
 				class="altStyle_bg z1"
-				style="background-image:url('{isProduction ? `/build/ContentTheme/${$themeID}/altStyle-1.jpg` : `${src}/assets/ContentTheme/${$themeID}/altStyle-1.jpg`}');"
+				style="background-image:url('{isProduction ? `${src}/build/ContentTheme/${$themeID}/altStyle-1.jpg` : `${src}/assets/ContentTheme/${$themeID}/altStyle-1.jpg`}');"
 			/>
 		</div>
 	</main>
