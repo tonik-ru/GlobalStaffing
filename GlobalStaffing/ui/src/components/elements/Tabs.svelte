@@ -131,18 +131,14 @@
 						return _activeInternal;
 					} else {
 						_activeInternal = matchingTab.path;
-						setTimeout(() => {
-							$goto(matchingTab.path, $activeRoute.params);
-						}, 0);
+						$goto(matchingTab.path, $activeRoute.params);
 						return;
 					}
 				} else {
 					let tabVisible = unwrappedTabs.find((i) => i.visibility !== false && i.path);
 					if (tabVisible) {
 						_activeInternal = tabVisible.path;
-						setTimeout(() => {
-							$goto(tabVisible.path, {}, { mode: 'replace' });
-						}, 0);
+						$goto(tabVisible.path, {}, { mode: 'replace' });
 					}
 				}
 			}
@@ -188,8 +184,8 @@
 						}
 						_activeInternal = tabVisible.path;
 
-						setTimeout(() => {
-							$goto(tabVisible.path, {}, { mode: 'replace' });
+						setTimeout(async () => {
+							await $goto(tabVisible.path, {}, { mode: 'replace' });
 						}, 0);
 					}
 				}
