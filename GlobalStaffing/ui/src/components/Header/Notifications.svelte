@@ -44,7 +44,7 @@
 						<SvgIcon icon="arrow-right" size={13} />
 					</Link>
 				{/if}
-				{#if notifications && notifications.kycNeeded && $route.isDashboard}
+				{#if notifications && notifications.kycNeeded && (($device.mobile && $route.isDashboard) || !$device.mobile)}
 					<Link className="tn_msg d-flex flex-row jc-between ai-c gap-2 td-n c-p b-r" kind="white" onClick={() => location.replace('/login?getKYC')}>
 						<span class="d-flex flex-{$device.mobile ? 'column ai-s' : 'row ai-c'} gap-2 lh-sm mfs80">
 							<span class="t-6 d-flex flex-row ai-c gap-2">

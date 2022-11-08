@@ -124,9 +124,9 @@
 							</div>
 						{/if}
 					{:else}
-						<span class="t-6 mb-2 dt w100">Recent Transactions</span>
+						<span class="t-6 mb-2 dt w100">Recent Activity</span>
 						<span class="bg-white shadow_s br-100 db w100 p5 text-center fs-90 my-2">No Recent Transactions</span>
-						<Button text="See All Transactions" size="md" kind="default round" className="w100" onClick={openTransactions} />
+						<Button text="See All Transactions" size="md" kind="default round" className="w100 mb-4_5" onClick={openTransactions} />
 					{/if}
 				{:else}
 					<ActivityLoader height="160" contentR={25} />
