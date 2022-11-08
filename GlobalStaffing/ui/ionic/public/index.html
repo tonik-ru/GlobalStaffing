@@ -11,6 +11,16 @@
 				}
 				document.documentElement.setAttribute('data-theme', colorScheme);
 			}
+			// TEMPORARY UNTIL ALL USERS ARE UNREGISTERED FROM OLD SERVICE WORKERS
+			// if ('serviceWorker' in navigator) {
+			// 	caches.keys().then((cacheNames) => {
+			// 		if (cacheNames.length > 1) {
+			// 			cacheNames.forEach((cacheName) => {
+			// 				caches.delete(cacheName);
+			// 			});
+			// 		}
+			// 	});
+			// }
 		</script>
 	</head>
 	<body>

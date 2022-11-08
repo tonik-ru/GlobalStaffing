@@ -9,6 +9,7 @@ import path from 'path';
 import postcssNesting from 'postcss-nesting';
 import sveltePreprocess from 'svelte-preprocess';
 import { defineConfig } from 'vite';
+import { ViteAliases } from "vite-aliases";
 import { viteStaticCopy } from 'vite-plugin-static-copy';
 import { compilerIcons } from 'vite-plugin-svg-icons';
 import { ViteWebfontDownload } from 'vite-plugin-webfont-dl';
@@ -110,14 +111,6 @@ export default defineConfig({
 		"__AppVersionND__": appVersionND,
 		"__ICONSVERSION__" : ICONSVERSION
   	},
-	resolve: {
-		alias: {
-			$assets: path.resolve('./src/assets'),
-		  	$components: path.resolve('./src/components'),
-			$pages: path.resolve('./src/pages'),
-		  	$services: path.resolve('./src/services')
-		}
-	},
   	plugins: [
 		buildSprite(),
 		ViteWebfontDownload(['https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap'], {
@@ -166,6 +159,7 @@ export default defineConfig({
 			],
 			disableDependencyReinclusion: ['@roxi/routify'],
 		}),
+		ViteAliases(),
 		viteStaticCopy({
 			targets: [
 				{preserveTimestamps: true,src: '../assets/content',dest: '../../src/assets/'},
