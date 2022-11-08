@@ -131,14 +131,18 @@
 						return _activeInternal;
 					} else {
 						_activeInternal = matchingTab.path;
-						$goto(matchingTab.path, $activeRoute.params);
+						setTimeout(() => {
+							$goto(matchingTab.path, $activeRoute.params);
+						}, 0);
 						return;
 					}
 				} else {
 					let tabVisible = unwrappedTabs.find((i) => i.visibility !== false && i.path);
 					if (tabVisible) {
 						_activeInternal = tabVisible.path;
-						$goto(tabVisible.path, {}, { mode: 'replace' });
+						setTimeout(() => {
+							$goto(tabVisible.path, {}, { mode: 'replace' });
+						}, 0);
 					}
 				}
 			}
@@ -178,11 +182,15 @@
 							if (_activeInternal && !$device.desktop && mobileKind == 'pages') {
 								mobilePageModal = true;
 							}
-							return _activeInternal;
+							if ($activeRoute?.leaf?.node?.path === _activeInternal) {
+								return _activeInternal;
+							}
 						}
 						_activeInternal = tabVisible.path;
 
-						$goto(tabVisible.path, {}, { mode: 'replace' });
+						setTimeout(() => {
+							$goto(tabVisible.path, {}, { mode: 'replace' });
+						}, 0);
 					}
 				}
 			}
@@ -321,6 +329,7 @@
 	});
 </script>
 
+{_activeInternal}
 <div
 	bind:this={ref}
 	class="bbTabs d-flex w100 ns p-r {className}"

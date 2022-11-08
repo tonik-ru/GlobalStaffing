@@ -8,7 +8,9 @@
 	});
 	$afterUrlChange(() => {
 		// console.log('onafter');
-		topPageLoader({ open: false });
+		setTimeout(() => {
+			topPageLoader({ open: false });
+		}, 200);
 	});
 </script>
 
