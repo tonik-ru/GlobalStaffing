@@ -748,6 +748,7 @@
 		max-height: 100vh !important;
 		padding: 0 !important;
 		margin: 0 !important;
+		background: var(--bg-white);
 	}
 	.OBoxWrapper.full .OBox {
 		max-height: 100vh !important;

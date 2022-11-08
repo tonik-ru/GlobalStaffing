@@ -19,7 +19,7 @@
 	import { modals, bodyScroller } from './Modal.svelte';
 	import { createEventDispatcher, tick } from 'svelte';
 	import { CupertinoPane } from 'cupertino-pane';
-	import { BackdropModule, FitHeightModule } from 'cupertino-pane/dist/modules';
+	import { BackdropModule, FitHeightModule, ZStackModule } from 'cupertino-pane/dist/modules';
 	import { onMount } from 'svelte';
 	import Portal from 'svelte-portal';
 
@@ -72,8 +72,14 @@
 			cssClass: `${id}`,
 			buttonDestroy: true,
 			bottomClose: true,
-			modules: [BackdropModule, FitHeightModule],
+			modules: [BackdropModule, FitHeightModule, ZStackModule],
 			fitHeight: true,
+			zStack: {
+				pushElements: ['#bba'],
+				cardYOffset: 0,
+				cardZScale: 0.985,
+				minPushHeight: 500,
+			},
 		});
 		pane.on('onBackdropTap', () => destroyPane());
 		pane.on('onDidDismiss', () => destroyPane());
