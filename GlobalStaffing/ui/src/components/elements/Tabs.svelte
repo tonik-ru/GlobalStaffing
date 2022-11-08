@@ -329,7 +329,6 @@
 	});
 </script>
 
-{_activeInternal}
 <div
 	bind:this={ref}
 	class="bbTabs d-flex w100 ns p-r {className}"
