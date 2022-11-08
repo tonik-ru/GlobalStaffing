@@ -193,8 +193,8 @@
 
 	let hbsTmr;
 	const handleBodyScroller = async (close = false) => {
-		// console.log('run handlebodyscroller');
 		if (open && !close) {
+			if ($route.modalComponent.fullscreenModals) body.classList.add('modal_fs');
 			body.classList.add('noScroll');
 			htmlTag.classList.add('noScroll');
 			bodyScroller = false;
@@ -204,6 +204,7 @@
 				body.classList.remove('noScroll');
 				htmlTag.classList.remove('noScroll');
 			}
+			if (!$route.modalComponent.fullscreenModals) body.classList.remove('modal_fs');
 		}
 	};
 
@@ -419,17 +420,14 @@
 		if (!$device.desktop) {
 			return fullSize
 				? scale(node, {
-						delay: 50,
-						start: 0.93,
-						opacity: 0,
+						start: 0.91,
+						opacity: 70,
 						duration: 300,
-						easing: expoOut,
 				  })
-				: scale(node, { start: 0.9, duration: 300, easing: expoOut });
+				: scale(node, { start: 0.9, duration: 300 });
 		} else {
 			return fullSize
 				? fly(node, {
-						delay: 50,
 						y: 100,
 						duration: 350,
 						easing: expoOut,

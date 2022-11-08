@@ -427,7 +427,7 @@
 		:global(#thdr) {
 			height: 0;
 		}
-		:global(body.contextOpen #bbHeader header, body.sheetOpen #bbHeader header) {
+		:global(body.sheetOpen #bbHeader header) {
 			z-index: 4 !important;
 		}
 

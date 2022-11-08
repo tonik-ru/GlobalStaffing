@@ -5,7 +5,7 @@
 	/* if new component, YOU MUST SET A NEW UNIQUEKEY !!! */
 </script>
 
-<div id="bbHeader" class="{$device.mobile ? 'bbH_dash' : ''}">
+<div id="bbHeader" class={$device.mobile ? 'bbH_dash' : ''}>
 	{#if $device.desktop}
 		<header class="bg-blur">
 			<div class="flex-1" />
@@ -51,7 +51,7 @@
 			min-height: 0;
 		}
 
-		:global(body.contextOpen #bbHeader header, body.sheetOpen #bbHeader header) {
+		:global(body.sheetOpen #bbHeader header) {
 			z-index: 4 !important;
 		}
 	}

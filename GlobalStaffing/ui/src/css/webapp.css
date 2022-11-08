@@ -1214,12 +1214,14 @@ html.no-touch .link-icon.animate:hover svg { left:-10px;}
    MOBILE ONLY
    ========================================================================== */
 @media (max-width: 767px) {
-    body.contextOpen, html.contextOpen { overflow: hidden !important; }
-   html { overflow: auto; overflow-x: hidden !important; min-height: 100vh; min-height: -webkit-fill-available; }
+   html { overflow: auto; overflow-x: hidden !important; min-height: 100vh; min-height: -webkit-fill-available;-ms-touch-action: manipulation;
+    touch-action: manipulation; }
    body { min-height: 100vh; overflow-y:scroll; min-height: -webkit-fill-available; font-size: 15px; }
    html.altStyle, body.altStyle { height: 100vh; height: -webkit-fill-available; overflow-y: auto !important; }
+   body #bba {transition: transform 0.22s cubic-bezier(0, 0.39, 0, 0.99) ; transform: translateZ(0);}
+   body.modal_fs #bba {transform:scale(1.03); transform-origin: center center;}
 
-    main div.mainContainer  {padding:0;}  
+    main div.mainContainer  {padding:0;}
 
    /* typography */
    h1, .h1 { font-size: 2rem;  font-weight: 600;}
@@ -1814,6 +1816,8 @@ html.no-touch .link-icon.animate:hover svg { left:-10px;}
         padding-left:3rem!important
     }
 
+    .tam {touch-action: manipulation !important; -ms-touch-action: manipulation !important;}
+
 }
 /* ==========================================================================
    END MOBILE ONLY
@@ -1980,8 +1984,6 @@ html.no-touch .link-icon.animate:hover svg { left:-10px;}
    TABLET ONLY
    ========================================================================== */
 @media (min-width: 768px) and (max-width: 991px) {
-    body.contextOpen, html.contextOpen { overflow: hidden !important; }
-
    .tor1 {order:1 !important;}
    .tor2 {order:2 !important;}
    .tor3 {order:3 !important;}
