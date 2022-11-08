@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { fly } from 'svelte/transition';
 	import { quadIn } from 'svelte/easing';
-	import { hover } from '../../services/utilities/general';
+	import { device, hover } from '../../services/utilities/general';
 	import fetch from '../../services/utilities/fetch';
 	import Storage from '../../services/utilities/storage';
 	import { Dates } from '../../services/utilities/dates';
@@ -58,10 +58,10 @@
 		<span class="bg-danger br-100 d-flex lh-1 bg-danger-text ai-c jc-c t-6 fs75 p-a c-p">{list.length}</span>
 	{/if}
 	<span>
-		<SvgIcon icon="bell-o" size={18} className="c-p" />
+		<SvgIcon icon="bell-o" size={18} className="c-p {$device.mobile ? 'bg-panels-text' : 'bg-panels-text'}" />
 	</span>
 
-	{#if showMenu}
+	{#if $device.desktop && showMenu}
 		<div class="bbAnn_w b-r bg-white shadow-menu p0 p-a z5 align-self-start d-flex flex-column" in:fly={{ y: 25, duration: 200, easing: quadIn }}>
 			<div class="d-flex flex-row ai-c jc-between">
 				<h6 class="p-3 m-0">Notifications</h6>

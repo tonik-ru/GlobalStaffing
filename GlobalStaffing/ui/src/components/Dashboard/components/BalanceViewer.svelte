@@ -152,7 +152,6 @@
 		.bbMW_i {
 			scroll-snap-align: center;
 			background: var(--bg-balance-box);
-			box-shadow: var(--shadow-menu);
 			-webkit-overflow-scrolling: auto;
 		}
 	}

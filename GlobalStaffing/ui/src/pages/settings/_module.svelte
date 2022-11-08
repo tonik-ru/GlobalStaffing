@@ -49,32 +49,67 @@
 					preselect={$device.desktop}
 					mobileKind="pages"
 					tabs={[
-						{ group: 'Account Settings' },
-						{ title: 'Personal', name: 'Personal', path: './personal/user', icon: 'user-full', iconSize: 16 },
-						{ title: 'Security', name: 'Security', path: './security/approval', icon: 'shield', iconSize: 16 },
-						{ title: 'Users Control', name: 'Users', path: './users', icon: 'payees', visibility: Boolean($permissions.users), iconSize: 16 },
-						{ title: 'Notifications', path: './notifications', icon: 'commenting-o', iconSize: 16 },
-						// {name: 'Gas Account', icon: 'invest', url: '/Billing'},
-						{ title: 'Gas Account', name: 'Gas', path: './gas', icon: 'gas', iconSize: 16 },
-						{ group: 'Address Book' },
-						// { name: 'Recipients', title: 'Recipients', path: './recipients', visibility: Boolean($permissions.recipients), icon: 'payees' },
-						{ name: 'Recipients', title: 'Recipients', path: './addressbook', visibility: Boolean($permissions.recipients), icon: 'payees', iconSize: 16 },
-						{ name: 'Destinations', title: 'Destinations', path: ['/v0/[any]', { any: 'profiles' }], visibility: Boolean($permissions.pay), icon: 'arrow-point-right', iconSize: 13 },
-						// { title: 'Address Book', name: 'AddressBook', icon: 'shield' },
-						{ group: 'Accounting' },
-						{ name: 'Reports', title: 'Reports', path: '../reports', icon: 'invest', visibility: Boolean($permissions.reports), iconSize: 16 },
-						{ title: 'QuickBooks', name: 'Quickbooks', path: './quickbooks/billing', icon: 'table', iconSize: 16 },
-						{ group: 'Advanced' },
-						{ name: 'Wallets', title: 'Manage Wallets', path: ['/v0/[any]', { any: 'Accounts' }], icon: 'checking', visibility: Boolean($permissions.accounts), iconSize: 16 },
-						{ name: 'Wallets New', title: 'Manage Wallets New', path: './accounts', icon: 'checking', visibility: Boolean($permissions.accounts) && !isProduction, iconSize: 16 },
-						// { name: 'Wallets', title: 'Manage Wallets', path: './accounts', icon: 'checking', visibility: Boolean($permissions.accounts) },
 						{
-							title: 'Processing Gateway',
-							name: 'Gateway',
-							path: './gateway',
-							icon: 'cart',
-							iconSize: 16,
-							visibility: Boolean($accountInformation.isSuperUser),
+							group: {
+								name: 'Account Settings',
+								tabs: [
+									{ title: 'Personal', name: 'Personal', path: './personal/user', icon: 'user-full', iconSize: 16 },
+									{ title: 'Security', name: 'Security', path: './security/approval', icon: 'shield', iconSize: 16 },
+									{ title: 'Users Control', name: 'Users', path: './users', icon: 'payees', visibility: Boolean($permissions.users), iconSize: 16 },
+									{ title: 'Notifications', path: './notifications', icon: 'commenting-o', iconSize: 16 },
+									{ title: 'Gas Account', name: 'Gas', path: './gas', icon: 'gas', iconSize: 16 },
+								],
+							},
+						},
+						{
+							group: {
+								name: 'Address Book',
+								tabs: [
+									{ name: 'Recipients', title: 'Recipients', path: './addressbook', visibility: Boolean($permissions.recipients), icon: 'payees', iconSize: 16 },
+									{
+										name: 'Destinations',
+										title: 'Destinations',
+										path: ['/v0/[any]', { any: 'profiles' }],
+										visibility: Boolean($permissions.pay),
+										icon: 'arrow-point-right',
+										iconSize: 13,
+									},
+								],
+							},
+						},
+
+						{
+							group: {
+								name: 'Accounting',
+								tabs: [
+									{ name: 'Reports', title: 'Reports', path: '../reports', icon: 'invest', visibility: Boolean($permissions.reports), iconSize: 16 },
+									{ title: 'QuickBooks', name: 'Quickbooks', path: './quickbooks/billing', icon: 'table', iconSize: 16 },
+								],
+							},
+						},
+						{
+							group: {
+								name: 'Advanced',
+								tabs: [
+									{ name: 'Wallets', title: 'Manage Wallets', path: ['/v0/[any]', { any: 'Accounts' }], icon: 'checking', visibility: Boolean($permissions.accounts), iconSize: 16 },
+									{
+										name: 'Wallets New',
+										title: 'Manage Wallets New',
+										path: './accounts',
+										icon: 'checking',
+										visibility: Boolean($permissions.accounts) && !isProduction,
+										iconSize: 16,
+									},
+									{
+										title: 'Processing Gateway',
+										name: 'Gateway',
+										path: './gateway',
+										icon: 'cart',
+										iconSize: 16,
+										visibility: Boolean($accountInformation.isSuperUser),
+									},
+								],
+							},
 						},
 					]}
 					bind:activeComponent

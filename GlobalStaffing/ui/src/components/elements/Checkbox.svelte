@@ -93,7 +93,8 @@
 	aria-disabled={disabled || undefined}
 	on:click={handleClick}
 	{...$$restProps}
-	style={bgColor && pill && !checked ? `background-color:${bgColor}; color:${matchingTextColor(bgColor)}` : ''}>
+	style={bgColor && pill && !checked ? `background-color:${bgColor}; color:${matchingTextColor(bgColor)}` : ''}
+>
 	{#if group}
 		<input {id} type="checkbox" bind:checked {name} bind:group value={value || undefined} />
 	{:else}
@@ -162,8 +163,8 @@
 		background: no-repeat 50% / 50% 50%;
 	}
 	.bbCB input:checked + div .cb::before {
-		background: var(--bg-primary);
-		border-color: var(--bg-primary);
+		background: var(--bba-primary);
+		border-color: var(--bba-primary);
 	}
 	.bbCB input:checked + div .cb::after {
 		background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23fff' d='M6.564.75l-3.59 3.612-1.538-1.55L0 4.26 2.974 7.25 8 2.193z'/%3e%3c/svg%3e");

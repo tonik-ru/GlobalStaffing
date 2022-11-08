@@ -74,7 +74,7 @@
 } 
 
 [data-theme="dark"] {
-    --body-bg: #16161e;
+    --body-bg: #000000;
     --text-color: #dfe1e3;
     --bg-default:#16161e;
     --bg-default-hover: #030304;

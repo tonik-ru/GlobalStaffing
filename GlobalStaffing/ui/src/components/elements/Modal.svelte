@@ -99,7 +99,8 @@
 		body = document.body,
 		htmlTag = document.documentElement,
 		mounted = false,
-		closeTriggered = false;
+		closeTriggered = false,
+		prevShowState = false;
 
 	$: if (actionText || !actionText) {
 		if (!actionText) {
@@ -115,13 +116,15 @@
 		}
 	}
 
-	$: if (open === true && isMounted) {
+	$: if (open === true && isMounted && !prevShowState) {
+		prevShowState = open;
 		onOpen();
 	}
 
 	const onOpen = () => {
 		closeTriggered = false;
 		modals += 1;
+		console.log('on open run');
 		if (fullSize || kind == 'full' || kind == 'crystal' || (kind == 'page' && !$device.desktop)) fullscreenModals += 1;
 		if (modals == 1) {
 			rememberPositionTop = window.scrollY;
@@ -190,7 +193,7 @@
 
 	let hbsTmr;
 	const handleBodyScroller = async (close = false) => {
-		console.log('run handlebodyscroller');
+		// console.log('run handlebodyscroller');
 		if (open && !close) {
 			body.classList.add('noScroll');
 			htmlTag.classList.add('noScroll');
@@ -222,6 +225,7 @@
 			}
 		}
 		open = false;
+		prevShowState = false;
 		if (click && differentiateCloseClick) {
 			dispatch('clickclose');
 		} else {
@@ -452,7 +456,9 @@
 	<Portal target={document.body}>
 		{#if open}
 			<div {id} class="bbModal {fullSize ? 'full' : ''} kind-{kind}" bind:this={ref} data-count={modals} data-caller={caller || undefined} data-uniq={uniqueID} data-routify-scroll="lock">
-				<div class="OBBG {fullSize ? 'full' : ''} {look == 'crystal' ? 'bg-blur' : ''}" in:animateBG />
+				{#if $device.desktop || (!$device.desktop && !fullSize)}
+					<div class="OBBG {fullSize ? 'full' : ''} {look == 'crystal' ? 'bg-blur' : ''}" in:animateBG />
+				{/if}
 				{#if allowTopClose && fullSize && $device.desktop}
 					<div
 						class="OBClose c-p"

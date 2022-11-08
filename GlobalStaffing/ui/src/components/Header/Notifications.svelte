@@ -3,7 +3,7 @@
 	import { Notifications, Approvals, ApprovalsInterface } from './services';
 	import { Link, SvgIcon } from '../../services/elements';
 	import { device } from '../../services/utilities/general';
-	import { notifications as nt } from '../../services/utilities/stores';
+	import { notifications as nt, route } from '../../services/utilities/stores';
 	import ApprovalsModal from './ApprovalsModal.svelte';
 	// import { approvals } from '../../services/utilities/stores';
 
@@ -32,10 +32,10 @@
 </script>
 
 {#if isMounted}
-	{#if ($nt && $nt.length > 0) || (notifications && notifications.showNotifications && notifications.kycNeeded)}
+	{#if ($nt && $nt.length) || (notifications && notifications.showNotifications && notifications.kycNeeded)}
 		<div class="topNotice" class:isMounted>
-			<div class="container{$device.mobile ? '-fluid p0' : ''}">
-				{#if $nt && $nt.length > 0}
+			<div class="container">
+				{#if $nt && $nt.length}
 					<Link className="tn_msg d-flex flex-row jc-between ai-c gap-2 td-n c-p b-r" kind="white" onClick={() => showApprovalsPopup()}>
 						<span class="d-flex flex-{$device.mobile ? 'column ai-s' : 'row ai-c'} gap-2 lh-sm mfs80">
 							<span class="t-6 d-flex flex-row ai-c gap-2"><SvgIcon icon="flag" size={14} /> Approval{$nt.length > 1 ? 's' : ''} Pending:</span>
@@ -44,20 +44,13 @@
 						<SvgIcon icon="arrow-right" size={13} />
 					</Link>
 				{/if}
-				<!-- {#if notifications.approvals && notifications.approvals.length > 0}
-				<Link className="tn_msg d-flex flex-row jc-between ai-c gap-2 td-n c-p b-r" kind="white" onClick={() => window['approveRules']()}>
-					<span class="d-flex flex-{$device.mobile ? 'column ai-s' : 'row ai-c'} gap-2 lh-sm mfs80">
-						<span class="t-6 d-flex flex-row ai-c gap-2"><SvgIcon icon="flag" size={14} /> Approval{notifications.approvals.length > 1 ? 's' : ''} Pending:</span>
-						<span class=""
-							>{notifications.approvals.length} pending transaction{notifications.approvals.length > 1 ? 's' : ''} require{notifications.approvals.length == 1 ? 's' : ''} your approval.</span>
-					</span>
-					<SvgIcon icon="arrow-right" size={13} />
-				</Link>
-			{/if} -->
-				{#if notifications && notifications.kycNeeded}
+				{#if notifications && notifications.kycNeeded && $route.isDashboard}
 					<Link className="tn_msg d-flex flex-row jc-between ai-c gap-2 td-n c-p b-r" kind="white" onClick={() => location.replace('/login?getKYC')}>
 						<span class="d-flex flex-{$device.mobile ? 'column ai-s' : 'row ai-c'} gap-2 lh-sm mfs80">
-							<span class="t-6 d-flex flex-row ai-c gap-2"><SvgIcon icon="warning-black" size={14} /> <span>Action Required:</span></span>
+							<span class="t-6 d-flex flex-row ai-c gap-2">
+								<SvgIcon icon="warning-black" size={14} />
+								<span>Action Required:</span>
+							</span>
 							{#if notifications.kycRejectReasons}
 								<span class="fs90">KYC Rejected. Reasons: {notifications.kycRejectReasons}. Please resubmit.</span>
 							{:else}
@@ -76,14 +69,20 @@
 {/if}
 
 <style>
+	/* ==========================================================================
+   DESKTOP AND TABLETS ONLY
+   ========================================================================== */
+	@media (min-width: 768px) {
+		.topNotice {
+			background: var(--hb-bg);
+			padding: 4px 0;
+		}
+	}
+
 	:global(body > form > .topNotice) {
 		display: none;
 	} /* hides asp.net topnotice, remove once moved fully into svelte */
 
-	.topNotice {
-		background: var(--hb-bg);
-		padding: 4px 0;
-	}
 	:global(.tn_msg) {
 		background: var(--hb-msg-bg);
 		padding: 12px 15px;
@@ -101,11 +100,13 @@
 
 	/* MOBILE ONLY */
 	@media (max-width: 767px) {
+		:global(.tn_msg) {
+			margin-top: 15px;
+		}
 		:global(body.dashboard .topNotice) {
 			height: 0;
 			max-height: 0px;
 			overflow: hidden;
-			transition: all 0.3s ease;
 		}
 		:global(body.dashboard .topNotice.isMounted) {
 			height: auto;

@@ -12,7 +12,7 @@
 				<WalletMenuLoader desktop={$device.desktop} />
 				<WalletGroupLoader />
 			</div>
-			<div class="dash_activity col col-12 col-sm-12 col-md-12 col-lg-5 col-xl-5 col-xxl-5 body-bg">
+			<div class="dash_activity col col-12 col-sm-12 col-md-12 col-lg-5 col-xl-5 col-xxl-5">
 				<ActivityAndGasLoader />
 			</div>
 		</div>

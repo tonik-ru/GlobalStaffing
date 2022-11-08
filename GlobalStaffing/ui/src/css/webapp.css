@@ -36,6 +36,8 @@ html.noScroll, body.noScroll {overflow: hidden !important; touch-action: none; -
     --control-size-md: 45px;
     --control-size-lg: 52px;
     --control-size-xl: 55px;
+
+    --border-radius-large: 25px;
 }
 
 [data-theme="dark"] {
@@ -685,6 +687,12 @@ img.img-40 { width:40px !important; height:40px !important;}
 .b-r-br10 { border-bottom-right-radius: 10px !important; }
 .br-100 {border-radius: 100px; }
 
+.b-r-large {border-radius: var(--border-radius-large);}
+.b-r-t-l {border-top-left-radius: var(--border-radius-large);}
+.b-r-t-r {border-top-right-radius: var(--border-radius-large);}
+.b-r-b-l {border-bottom-left-radius: var(--border-radius-large);}
+.b-r-b-r {border-bottom-right-radius: var(--border-radius-large);}
+
 .b-0 {border:none !important;}
 .b-h {border-color: transparent !important;}
 .b-1 { border: 1px solid var(--border-color); }
@@ -1208,7 +1216,7 @@ html.no-touch .link-icon.animate:hover svg { left:-10px;}
 @media (max-width: 767px) {
     body.contextOpen, html.contextOpen { overflow: hidden !important; }
    html { overflow: auto; overflow-x: hidden !important; min-height: 100vh; min-height: -webkit-fill-available; }
-   body { min-height: 100vh; overflow-y:scroll; min-height: -webkit-fill-available; }
+   body { min-height: 100vh; overflow-y:scroll; min-height: -webkit-fill-available; font-size: 15px; }
    html.altStyle, body.altStyle { height: 100vh; height: -webkit-fill-available; overflow-y: auto !important; }
 
     main div.mainContainer  {padding:0;}  

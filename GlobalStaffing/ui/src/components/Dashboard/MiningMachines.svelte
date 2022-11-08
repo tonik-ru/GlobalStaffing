@@ -62,7 +62,7 @@
 			<span class="db text-muted t-6 mb-3 lh-1 fs90">Pending Payout: {FormatString.Currency(pendingBalanceFiat)} ({FormatString.Currency(pendingBalance, nftCoinCode)})</span>
 		{/if}
 		{#if NFTStorage}
-			<div class="d-flex flex-row gap-1 ai-c bg-white shadow-ticket br-100 p-1 c-p h-default" on:click={handleDetails}>
+			<div class="d-flex flex-row gap-1 ai-c bg-white shadow-ticket msn br-100 p-1 c-p h-default" on:click={handleDetails}>
 				<span
 					class="ms-1 br-100 p-1 d-flex ac-c jc-c"
 					class:bg-success={machinesStatus == 1}

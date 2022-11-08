@@ -278,6 +278,11 @@
 						<Hamburger className="flex-shrink-0 align-self-center z5" bind:hamburgerActive bind:passFunction />
 					</div>
 					<div class="pageName t-6 fs110 d-flex ai-c jc-c">{pageTitle}</div>
+					{#if $route.isDashboard}
+						<div class="p-a l-r hdr_announce_tb d-flex ai-c jc-c">
+							<Announcements />
+						</div>
+					{/if}
 				</div>
 			{/if}
 		{/if}
@@ -410,7 +415,8 @@
 		.hdr_ham_title {
 			height: 4rem;
 		}
-		.hdr_ham_tb {
+		.hdr_ham_tb,
+		.hdr_announce_tb {
 			width: 4rem;
 			height: 4rem;
 		}

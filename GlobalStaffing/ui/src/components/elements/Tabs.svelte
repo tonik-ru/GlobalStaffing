@@ -54,18 +54,17 @@
 	import { device, removeItemFromArray, runA11yKeyup } from '../../services/utilities/general';
 	import { onDestroy, onMount, createEventDispatcher } from 'svelte';
 	import { activeRoute, goto, afterUrlChange, resolveNode } from '@roxi/routify';
+	import Tab from './_Tab.svelte';
 
-	export let tabs = [],
+	export let tabs: Array<tabs> = [],
 		sub: boolean = false,
 		side: boolean = false,
 		full: boolean = true,
 		wideLayout: boolean = false,
 		preselect: boolean = true,
-		mobileKind: string = 'normal', // accordion, nav, normal, pages
+		mobileKind: string = 'normal', // nav, normal, pages
 		activeComponent: any = null,
 		activePath: string = '',
-		group: string = '',
-		url: string = '',
 		className: string = '',
 		title: string = '';
 
@@ -75,11 +74,29 @@
 	let _activeInternal = '';
 	let initRoute = '';
 	let mobilePageModal = false;
+	let unwrappedTabs: Array<tabs> = [];
+
+	interface tabs {
+		group?: tabsGroup;
+		visibility?: boolean;
+		path?: any;
+		name?: string;
+		title?: string;
+		url?: string;
+		icon?: string;
+		iconSize?: number;
+		iconAlign?: string;
+		disabled?: boolean;
+	}
+	interface tabsGroup {
+		name: string;
+		tabs: Array<tabs>;
+	}
 
 	const handleRoute = async () => {
 		let fragments: any = $activeRoute.url.split('?')[0].split('/');
-		if (tabs.length) {
-			let matchingTab: any = tabs.filter(
+		if (unwrappedTabs.length) {
+			let matchingTab: any = unwrappedTabs.filter(
 				(i) =>
 					fragments.includes(typeof i.name == 'string' ? i.name.toLowerCase().replace(/[^0-9a-z]/gi, '') : '_____') ||
 					fragments.includes(typeof i.path == 'string' && i.path != './' ? i.path.toLowerCase().replace(/[^0-9a-z]/gi, '') : '_____')
@@ -94,7 +111,7 @@
 			/* scoping if multi match case */
 			if (matchingTab.length > 1) {
 				for (let mt of matchingTab) {
-					if (mt.path && tabs.filter((i) => i.path === mt.path)) {
+					if (mt.path && unwrappedTabs.filter((i) => i.path === mt.path)) {
 						matchingTab = [];
 						matchingTab.push(mt);
 						break;
@@ -104,8 +121,8 @@
 
 			/* did for fixing quickbooks and billing active tab issue on settings */
 			// preselect first tab if allowed
-			if (preselect && !matchingTab.length && tabs.length) {
-				matchingTab = tabs.find((i) => i.path);
+			if (preselect && !matchingTab.length && unwrappedTabs.length) {
+				matchingTab = unwrappedTabs.find((i) => i.path);
 				if (matchingTab && matchingTab.visibility !== false) {
 					if (_activeInternal === matchingTab.path) {
 						if (_activeInternal && !$device.desktop && mobileKind == 'pages') {
@@ -118,7 +135,7 @@
 						return;
 					}
 				} else {
-					let tabVisible = tabs.find((i) => i.visibility !== false && i.path);
+					let tabVisible = unwrappedTabs.find((i) => i.visibility !== false && i.path);
 					if (tabVisible) {
 						_activeInternal = tabVisible.path;
 						$goto(tabVisible.path, {}, { mode: 'replace' });
@@ -155,7 +172,7 @@
 						title = matchingTab.title;
 					}
 				} else {
-					let tabVisible = tabs.find((i) => i.visibility !== false && i.path);
+					let tabVisible = unwrappedTabs.find((i) => i.visibility !== false && i.path);
 					if (tabVisible) {
 						if (_activeInternal === tabVisible.path) {
 							if (_activeInternal && !$device.desktop && mobileKind == 'pages') {
@@ -204,32 +221,6 @@
 		navBGSet(tab);
 	}
 
-	const toggleAccordionActive = async (tab) => {
-		if (tab.url) {
-			window.open(tab.url, '_self');
-		} else {
-			if (activeComponent == tab.name) {
-				activeComponent = ''; // toggling for accordion style
-			} else {
-				activeComponent = tab.name;
-			}
-			_activeInternal = activeComponent;
-			if (tab.path) {
-				// to be used with Routify
-				activePath = tab.path;
-				_activeInternal = activePath;
-			}
-
-			if (tab.pageTitle) {
-				title = tab.pageTitle;
-			} else if (tab.title) {
-				title = tab.title;
-			}
-			dispatch('select');
-			navBGSet(tab);
-		}
-	};
-
 	let showNavSelected = true;
 	const navBGSet = (tab) => {
 		if (!tab) {
@@ -270,10 +261,21 @@
 	};
 
 	let isMounted = false;
+	let navBGAnimDisable = true;
 	onMount(async () => {
 		activePath = '';
+		if (tabs.length) {
+			unwrappedTabs = [];
+			for (let t of tabs) {
+				if (!t.group) {
+					unwrappedTabs.push(t);
+				} else {
+					unwrappedTabs.push(...t.group.tabs);
+				}
+			}
+		}
 		if (preselect && !activeComponent) {
-			let tabsWithComponents = tabs.filter((i) => i.name || i.path);
+			let tabsWithComponents = unwrappedTabs.filter((i) => i.name || i.path);
 			if (tabsWithComponents.length && (tabsWithComponents[0].name || tabsWithComponents[0].path)) {
 				activeComponent = tabsWithComponents[0].name;
 				if (tabsWithComponents[0].path) {
@@ -281,9 +283,9 @@
 				}
 			}
 		} else if (activeComponent) {
-			let tabsWithComponents = tabs.find((i) => (i.name && i.name.toLowerCase() == activeComponent) || i.path == activeComponent);
+			let tabsWithComponents = unwrappedTabs.find((i) => (i.name && i.name.toLowerCase() == activeComponent) || i.path == activeComponent);
 			if (tabsWithComponents && tabsWithComponents.visibility === false) {
-				let tabVisible = tabs.find((i) => i.visibility !== false);
+				let tabVisible = unwrappedTabs.find((i) => i.visibility !== false);
 				activeComponent = tabVisible && tabVisible.name ? tabVisible.name.toLowerCase() : null;
 				activePath = tabVisible && tabVisible.path ? tabVisible.path : '';
 			}
@@ -294,13 +296,16 @@
 			_activeInternal = activePath;
 		}
 		await handleRoute();
-		leafRouteTabs = tabs;
+		leafRouteTabs = unwrappedTabs;
 		initRoute = $activeRoute?.leaf?.node?.path;
 
-		isMounted = true;
 		if (preselect) {
 			navBGSet(activePath ? activePath : activeComponent);
 		}
+		isMounted = true;
+		setTimeout(() => {
+			navBGAnimDisable = false;
+		}, 200);
 	});
 
 	onDestroy(() => {
@@ -316,182 +321,93 @@
 	});
 </script>
 
-<Device type="desktop">
-	<div bind:this={ref} class="bbTabs d-flex flex-row w100 ns {className}" class:side class:sub class:full class:wideLayout class:p-3={wideLayout}>
-		{#if tabs.length}
-			{#each tabs as tab}
-				{#if tab}
+<div
+	bind:this={ref}
+	class="bbTabs d-flex w100 ns p-r {className}"
+	class:side
+	class:sub
+	class:full
+	class:nav={mobileKind == 'nav' && !$device.desktop}
+	class:wideLayout
+	class:pages={!$device.desktop && (mobileKind == 'pages' || side)}
+	class:p-3={wideLayout}
+	class:nm={navBGAnimDisable}
+>
+	{#if tabs.length}
+		{#each tabs as tab}
+			{#if tab}
+				{#if $device.desktop}
 					{#if tab.group && side}
-						<span class="bbTab_gn fs90 t-6 db mb-2">{tab.group}</span>
+						<span class="bbTab_gn fs100 t-6 db">{tab.group.name}</span>
+						<div class="bbTabsGroup d-flex">
+							{#each tab.group.tabs as groupTab}
+								<Tab {side} {mobileKind} bind:tab={groupTab} bind:_activeInternal {handleActiveTab} />
+							{/each}
+						</div>
 					{:else if tab.visibility == undefined || tab.visibility == true}
-						<!-- <div class="bbTabs"> -->
-						<span
-							class="bbTab c-p p-r fs110 lh-1 {!tab.url && _activeInternal && (_activeInternal == tab.path || _activeInternal == tab.name) ? 'active' : ''} {side ? 'h-primary' : ''}"
-							role="button"
-							tabindex="0"
-							on:click|preventDefault={() => handleActiveTab(tab)}
-							on:keyup={(e) => runA11yKeyup(e, handleActiveTab, tab)}
-							class:disabled={tab.disabled}
-						>
-							{#if side && tab.icon}
-								<SvgIcon icon={tab.icon} className="svg-20 me-1" size={tab.iconSize} />
-							{/if}
-							{tab.title}
-						</span>
-						<!-- </div> -->
+						<Tab {side} {mobileKind} bind:tab bind:_activeInternal {handleActiveTab} />
+					{/if}
+				{:else if mobileKind == 'pages' || side}
+					{#if tab.group && side}
+						<span class="bbTab_gn fs100 t-6 db">{tab.group.name}</span>
+						<div class="bbTabsGroup">
+							{#each tab.group.tabs as groupTab}
+								<Tab {side} {mobileKind} bind:tab={groupTab} bind:_activeInternal {handleActiveTab} />
+							{/each}
+						</div>
+					{:else if tab.visibility == undefined || tab.visibility == true}
+						<Tab {side} {mobileKind} bind:tab bind:_activeInternal {handleActiveTab} />
+					{/if}
+				{:else}
+					{#if tab.visibility == undefined || tab.visibility == true}
+						<Tab {side} {mobileKind} bind:tab bind:_activeInternal {handleActiveTab} />
+					{/if}
+
+					{#if mobileKind == 'nav'}
+						<span class="nav_active_bg" class:opacity-0={navBGAnimDisable || !showNavSelected} />
 					{/if}
 				{/if}
-			{/each}
-		{/if}
-	</div>
-</Device>
-
-<Device type="tablet,mobile">
-	{#if mobileKind == 'accordion'}
-		<div bind:this={ref} class="bbTabComponent ns w100 sub {className}" class:full>
-			{#if tabs.length}
-				{#each tabs as tab}
-					{#if tab}
-						{#if tab.group && side}
-							<span class="bbTab_gn fs90 t-6 db mb-2 text-muted">{tab.group}</span>
-						{:else if tab.visibility == undefined || tab.visibility == true}
-							<div class="bbTabBox d-flex flex-column w100 maxW100 {!tab.url && _activeInternal && (_activeInternal == tab.path || _activeInternal == tab.name) ? 'active' : ''}">
-								<span
-									class="bbTabMobTitle p-3 bg-white t-6 shadow-ticket b-0 d-flex ai-c gap-2"
-									role="button"
-									tabindex="0"
-									on:click|preventDefault={() => toggleAccordionActive(tab)}
-									on:keyup={(e) => runA11yKeyup(e, toggleAccordionActive, tab)}
-								>
-									{#if tab.icon}
-										<SvgIcon icon={tab.icon} className="svg-20" size={tab.iconSize} />
-									{/if}
-									{tab.title}
-								</span>
-
-								<div class="bbTabBox_i bg-white mb-3 {!tab.url && _activeInternal && (_activeInternal == tab.path || _activeInternal == tab.name) ? 'active d-flex' : 'd-none'}">
-									{#if activeComponent == tab.name}
-										<slot />
-									{/if}
-								</div>
-							</div>
-						{/if}
-					{/if}
-				{/each}
 			{/if}
-		</div>
-	{:else if mobileKind == 'pages'}
-		<div bind:this={ref} class="bbTabComponent ns w100 pages {className}">
-			{#if tabs.length}
-				{#each tabs as tab}
-					{#if tab}
-						{#if tab.group}
-							<span class="bbTab_gn fs90 t-6 db mb-2  text-muted">{tab.group}</span>
-						{:else if tab.visibility == undefined || tab.visibility == true}
-							<div class="bbTabBox d-flex flex-column w100 maxW100 {!tab.url && _activeInternal && (_activeInternal == tab.path || _activeInternal == tab.name) ? 'active' : ''}">
-								<span
-									class="bbTabMobTitle p-3 bg-white t-6 p-r shadow-ticket b-0 d-flex ai-c gap-2"
-									role="button"
-									tabindex="0"
-									on:click|preventDefault={() => toggleAccordionActive(tab)}
-									on:keyup={(e) => runA11yKeyup(e, toggleAccordionActive, tab)}
-								>
-									{#if tab.icon}
-										<SvgIcon icon={tab.icon} className="svg-20" size={tab.iconSize} />
-									{/if}
-									{tab.title}
-									<div class="p-a l-r l-t50 me-3 ni">
-										<SvgIcon icon="arrow-right" size={16} />
-									</div>
-								</span>
-							</div>
-						{/if}
-					{/if}
-				{/each}
-			{/if}
-		</div>
-
-		<!-- TO USE THIS CASE MAKE SURE YOU WRAP <Tabs> around a slot  // <Tabs><slot /></Tabs>-->
-		{#if _activeInternal}
+		{/each}
+		{#if _activeInternal && !$device.desktop && (mobileKind == 'pages' || side)}
+			<!-- TO USE THIS CASE MAKE SURE YOU WRAP <Tabs> around a slot  // <Tabs><slot /></Tabs>-->
 			<Modal bind:open={mobilePageModal} kind="page" bind:mobileBarTitle={title} on:close={handleMobilePageRouteClose}>
 				<slot />
 			</Modal>
 		{/if}
-	{:else if mobileKind == 'normal' || mobileKind == 'nav'}
-		<div
-			bind:this={ref}
-			class="bbTabs d-flex flex-row ns w100 maxW100 {className}"
-			class:sub
-			class:slider={mobileKind == 'normal'}
-			class:nav={mobileKind == 'nav'}
-			class:br-100={mobileKind == 'nav'}
-			class:mount={!isMounted}
-		>
-			{#each tabs as tab}
-				{#if tab}
-					{#if tab.visibility == undefined || tab.visibility == true}
-						<!-- <div class="bbTab_w"> -->
-						<span
-							class="bbTab p-r fs90 lh-1 px-3 py-3 flex-1 d-flex gap-1 ai-c jc-c {!tab.url && _activeInternal && (_activeInternal == tab.path || _activeInternal == tab.name)
-								? 'active'
-								: ''}"
-							role="button"
-							tabindex="0"
-							on:click|preventDefault={() => handleActiveTab(tab)}
-							on:keyup={(e) => runA11yKeyup(e, handleActiveTab, tab)}
-						>
-							{#if tab.icon}
-								<SvgIcon icon={tab.icon} className="svg-16" iconAlign={tab.iconAlign ? tab.iconAlign : ''} size={tab.iconSize} />
-							{/if}
-							{tab.title}
-						</span>
-						<!-- </div> -->
-					{/if}
-				{/if}
-			{/each}
-			{#if mobileKind == 'nav'}
-				<span class="nav_active_bg" class:opacity-0={!isMounted || !showNavSelected} />
-			{/if}
-		</div>
 	{/if}
-</Device>
+</div>
 
 <style>
-	.bbTab_w {
-		display: flex;
-		width: 100%;
+	:global(.bbTab[disabled]) {
+		opacity: 0.5;
+		pointer-events: none;
+		filter: grayscale(1);
 	}
-	.bbTabs:not(.nav) .bbTab {
-		color: var(--text-color) !important;
+
+	:global(.bbTabs:not(.nav) .bbTab) {
+		color: var(--text-color);
 		padding: 15px 20px;
 		text-decoration: none !important;
 		font-weight: 600;
 	}
-	.bbTab:not(.nav).active,
-	.bbTab:not(.nav):hover {
-		color: var(--bg-primary-text) !important;
-	}
 
-	.bbTabs.full {
-		width: 100%;
-	}
-	.bbTabs.full:not(.side) .bbTab {
+	:global(.bbTabs.full .bbTab) {
 		flex: 1;
 	}
 
-	.bbTabs:not(.full) {
-		position: relative;
+	:global(.bbTabs) {
+		flex-direction: row;
+	}
+	:global(.bbTabs.side, .bbTabs.side .bbTabsGroup) {
+		flex-direction: column;
 	}
 
-	.bbTabs:not(.side) .bbTab.active,
-	.bbTabs:not(.side) .bbTab:hover,
-	.bbTabs.sub .bbTab.active,
-	.bbTabs.sub .bbTab:hover {
-		color: var(--text-color) !important;
+	:global(.bbTabs:not(.side) .bbTab.active, .bbTabs.sub .bbTab.active) {
+		color: var(--text-color);
 	}
 
-	.bbTabs:not(.side):not(.nav) .bbTab:after,
-	.bbTabs.sub:not(.nav) .bbTab:after {
+	:global(.bbTabs:not(.side):not(.nav) .bbTab:after, .bbTabs.sub:not(.nav) .bbTab:after) {
 		content: '';
 		width: 100%;
 		height: 1px;
@@ -503,134 +419,28 @@
 		position: absolute;
 	}
 
-	.bbTabs:not(.side):not(.nav) .bbTab.active:after,
-	.bbTabs.sub:not(.nav) .bbTab.active:after {
+	:global(.bbTabs:not(.side):not(.nav) .bbTab.active:after, .bbTabs.sub:not(.nav) .bbTab.active:after) {
 		height: 3px;
-		background: var(--bg-primary);
+		background: var(--bba-primary);
 		bottom: -1px;
 		z-index: 3;
 	}
 
-	:global(.bbTab[disabled]) {
-		opacity: 0.5;
-		pointer-events: none;
-		filter: grayscale(1);
-	}
-
-	.slider {
-		overflow-x: auto;
-		overflow-y: hidden;
-	}
-
-	.slider > span:not(.bbTab_gn) {
-		flex-basis: 1;
-		flex-shrink: 0;
-		color: #515b6c !important;
-		font-size: 14px;
-		font-weight: 600;
-		text-decoration: none !important;
-	}
-
-	.slider > span:not(.bbTab_gn).active {
-		border-color: var(--bg-primary);
-	}
-
-	.wd100 {
-		max-width: 82vw;
-	}
-	/* have issue with width */
-
-	/* DESKTOP SIDEBAR and SUB CSS */
-	.bbTabs.side {
-		padding-right: 25px;
-		display: table !important;
-	}
-	.bbTabs.side.wideLayout > span:not(.bbTab_gn) {
-		display: block;
-		position: relative;
-		width: 100%;
-		float: none;
-		padding-left: 15px;
-		clear: both;
-		border: none;
-		font-size: 14px;
-		border-radius: 5px;
-		background: var(--bg-white);
-		margin-bottom: 5px;
-	}
-
-	.bbTabs.side:not(.wideLayout) > span:not(.bbTab_gn) {
-		display: block;
-		position: relative;
-		width: 100%;
-		float: none;
-		padding-left: 15px;
-		clear: both;
-		border: none;
-		font-size: 14px;
-		border-radius: 5px;
-		background: var(--bg-white);
+	.bbTab_gn {
 		margin-bottom: 10px;
-		box-shadow: var(--shadow-ticket);
 	}
-	.bbTabs.side:not(.wideLayout) > span:not(.bbTab_gn).active:after {
-		left: 100%;
-		top: 50%;
-		border: solid transparent;
-		content: ' ';
-		height: 0;
-		width: 0;
-		position: absolute;
-		pointer-events: none;
-		border-color: none;
-		border-width: 8px;
-		margin-top: -8px;
-	}
-	.bbTabs.side:not(.wideLayout) > span:not(.bbTab_gn).active:after {
-		left: 100%;
-		top: 50%;
-		border: solid transparent;
-		content: ' ';
-		height: 0;
-		width: 0;
-		position: absolute;
-		pointer-events: none;
-		border-color: none;
-		border-width: 8px;
-		margin-top: -8px;
-	}
-
-	.bbTabs.side > span:not(.bbTab_gn).active:after {
-		border-left-color: var(--bg-primary);
-	}
-
 	.bbTab_gn:not(:first-of-type) {
-		margin-top: 20px;
-	}
-
-	.bbTabComponent.side {
-		width: 100%;
-		padding: 0;
-	}
-
-	.bbTabBox {
-		display: none;
-	}
-	.bbTabBox.active {
-		display: flex;
-	}
-
-	:global(.switch_tab_box_inr > div) {
-		max-width: 100%;
-	}
-	.bbTabComponent:not(.pages) .bbTabBox.active > .switch_tab_box_inr {
-		border: 1px solid var(--border-color);
+		margin-top: 25px;
 	}
 
 	/* ==========================================================================
    DESKTOP ONLY
    ========================================================================== */
 	@media (min-width: 992px) {
+		/* REGULAR TABS */
+		:global(.bbTabs:not(.nav) .bbTab:hover, .bbTabs:not(.side) .bbTab:hover, .bbTabs.sub .bbTab:hover) {
+			color: var(--text-color);
+		}
 		.bbTabs:not(.full):not(.side):not(.nav):after {
 			content: '';
 			width: 100%;
@@ -642,19 +452,41 @@
 			display: block;
 			position: absolute;
 		}
-		.bbTabs:not(.side) .bbTab {
-			padding: 18px 25px;
+		:global(.bbTabs:not(.side) .bbTab) {
+			padding: 20px 28px;
 			text-align: center;
 			border: none !important;
 			position: relative;
 		}
-
-		.bbTabs:not(.side) .bbTab:hover:after,
-		.bbTabs.sub .bbTab:hover:after {
+		:global(.bbTabs:not(.side) .bbTab:hover:after, .bbTabs.sub .bbTab:hover:after) {
 			height: 3px;
-			background: var(--bg-primary);
+			background: var(--bba-primary);
 			bottom: -1px;
 			z-index: 3;
+		}
+
+		/* SIDE TABS */
+		:global(.bbTabs.side, .bbTabs.side .bbTabsGroup) {
+			gap: 5px;
+		}
+		:global(.bbTabs.side:not(.wideLayout)) {
+			padding-right: 20px;
+		}
+		:global(.bbTabs.side:not(.wideLayout) .bbTab) {
+			display: block;
+			position: relative;
+			width: 100%;
+			float: none;
+			padding: 10px 12px;
+			clear: both;
+			border: none;
+			font-size: 14px;
+			border-radius: 5px;
+			background: var(--bg-white);
+			box-shadow: var(--shadow-ticket);
+		}
+		:global(.bbTabs.side:not(.wideLayout) .bbTab.active, .bbTabs.side:not(.wideLayout) .bbTab:hover) {
+			color: var(--bba-primary);
 		}
 	}
 
@@ -662,14 +494,22 @@
    MOBILE ONLY
    ========================================================================== */
 	@media (max-width: 767px) {
+		:global(.bbTabs:not(.pages) .bbTab) {
+			flex: 1;
+			text-align: center;
+			justify-content: center;
+			align-items: center;
+			padding: 20px 5px;
+		}
+
 		/* NAV MODE */
 		.bbTabs.nav {
 			position: relative;
 			background: var(--bg-default);
 			padding: 4px;
+			border-radius: 100px;
 		}
-
-		.bbTabs.nav .bbTab {
+		:global(.bbTabs.nav .bbTab) {
 			height: var(--control-size-lg);
 			padding: 6px 12px;
 			font-size: 13px;
@@ -680,8 +520,11 @@
 			border-color: transparent;
 			z-index: 2;
 			white-space: nowrap;
+			flex: 1;
+			align-items: center;
+			justify-content: center;
 		}
-		.bbTabs.nav .bbTab.active {
+		:global(.bbTabs.nav .bbTab.active) {
 			color: var(--text-color);
 		}
 		:global(.bbTabs.nav .bbTab svg) {
@@ -690,8 +533,7 @@
 		:global(.bbTabs.nav .bbTab.active svg) {
 			fill: var(--bg-primary);
 		}
-
-		.mount .nav_active_bg {
+		.bbTabs.nm .nav_active_bg {
 			transition: none !important;
 		}
 		.nav_active_bg {
@@ -708,54 +550,25 @@
 			transition: left 0.2s ease, width 0.15s ease;
 		}
 
-		.bbTabMobTitle {
-			color: var(--text-color) !important;
-			display: block;
-			clear: both;
-			font-size: 15px;
-			line-height: 16px;
-			border: 1px solid var(--border-color);
-			border-radius: 5px;
-			/* box-shadow: 0 7px 24px -12px rgba(40, 77, 165, 0.3); */
-			margin-bottom: 5px;
-			position: relative;
-			text-decoration: none !important;
-			line-height: 1 !important;
+		/* PAGES AND SIDE->same-as-pages */
+		:global(.bbTabs.pages .bbTab) {
+			background: var(--bg-white);
+			padding: 18px 18px;
+			font-size: 16px;
 		}
-		:global(.bbTabMobTitle > svg) {
-			fill: var(--text-muted);
+		:global(.bbTabs.pages :not(.bbTabsGroup) .bbTab) {
+			border-radius: var(--border-radius);
 		}
-
-		.bbTab_gn:not(:first-of-type) {
-			margin-top: 25px;
+		:global(.bbTabs.pages .bbTabsGroup .bbTab) {
+			border-radius: none;
 		}
-		/* ACCORDIONS */
-		.bbTabComponent:not(.pages) .bbTabBox.active > .bbTabMobTitle.bbTabMobTitle:after {
-			transform: rotate(180deg);
-			-webkit-transform: rotate(180deg);
+		:global(.bbTabs.pages .bbTabsGroup .bbTab:first-of-type) {
+			border-top-left-radius: var(--border-radius-large);
+			border-top-right-radius: var(--border-radius-large);
 		}
-		.bbTabComponent:not(.pages) .bbTabBox.active > .bbTabMobTitle {
-			color: var(--link-color) !important;
-			margin-bottom: 0;
-			border-bottom: none;
-			border-bottom-left-radius: 0;
-			border-bottom-right-radius: 0;
-		}
-
-		.bbTabComponent:not(.pages) .bbTabMobTitle:after {
-			content: '';
-			display: block;
-			width: 18px;
-			height: 16px;
-			background: url('/assets/content/icons/arrow-down.svg') center center no-repeat;
-			background-size: 14px;
-			position: absolute;
-			top: calc(50% - 7px);
-			right: 15px;
-			transform: none;
-			-webkit-transform: none;
-			transition: all 0.3s ease;
-			-webkit-transition: all 0.3s ease;
+		:global(.bbTabs.pages .bbTabsGroup .bbTab:last-of-type) {
+			border-bottom-left-radius: var(--border-radius-large);
+			border-bottom-right-radius: var(--border-radius-large);
 		}
 
 		/* PAGES */
