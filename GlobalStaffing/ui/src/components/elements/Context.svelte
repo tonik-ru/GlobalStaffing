@@ -188,7 +188,7 @@
 		bind:this={ref}
 		class="bbContext {className != '' ? ' ' + className : ''} {kind ? 'kind-' + kind : ''} {size}"
 		class:active={open}
-		on:click|self={({ target }) => {
+		on:click|stopPropagation|preventDefault={({ target }) => {
 			handleOpen(target);
 		}}
 		{...$$restProps}
