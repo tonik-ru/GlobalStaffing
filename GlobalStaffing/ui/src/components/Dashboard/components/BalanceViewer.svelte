@@ -25,7 +25,7 @@
 	{#if !$device.mobile}
 		<span class="t-6 mb-2 dt w100">My Portfolio</span>
 	{/if}
-	<div class="bbBW {$device.mobile ? 'mb-3 px-3' : ' gap-3 mb-4_5 pt-0'}" class:hovered={componentHovered} use:hover on:in={() => handleHover(true)} on:out={() => handleHover(false)}>
+	<div class="bbBW {$device.mobile ? 'mb-3 px-0' : ' gap-3 mb-4_5 pt-0'}" class:hovered={componentHovered} use:hover on:in={() => handleHover(true)} on:out={() => handleHover(false)}>
 		<Swiper
 			scrollbarClass=""
 			navigation={!$device.mobile}
@@ -35,6 +35,8 @@
 				slidesPerView: $device.mobile ? ($BalanceCollection.length > 2 ? 2.2 : 2) : $BalanceCollection.length > 3 ? 3.2 : 3,
 				spaceBetween: 12,
 				scrollbar: { hide: true },
+				slidesOffsetBefore: $device.mobile ? 12 : 0,
+				slidesOffsetAfter: $device.mobile ? 12 : 0,
 			}}
 			className={$device.mobile ? '' : ''}
 		>
