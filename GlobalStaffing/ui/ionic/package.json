@@ -43,6 +43,7 @@
     "@capacitor/browser": "^4.0.1",
     "@capacitor/cli": "^4.4.0",
     "@capacitor/core": "^4.4.0",
+    "@capacitor/splash-screen": "^4.1.1",
     "@capacitor/toast": "^4.0.1",
     "external-svg-loader": "^1.6.1"
   }
