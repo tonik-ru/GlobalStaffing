@@ -693,12 +693,15 @@ BEGIN
 		, ISNULL(d.confirmStatus, 0), ISNULL(d.fromAmountFiat, 0), ISNULL(d.toAmountFiat, 0), ISNULL(d.fromAmount, 0), ISNULL(d.toAmount, 0)
 		FROM inserted t
 	FULL JOIN deleted d ON t.id = d.id
-	WHERE ISNULL(t.confirmStatus, 0) <> ISNULL(d.confirmStatus, 0)
+	WHERE (ISNULL(t.confirmStatus, 0) <> ISNULL(d.confirmStatus, 0)
 	AND (
 		(ISNULL(t.confirmStatus, 0) IN (2, 3) OR ISNULL(d.confirmStatus, 0) IN (2, 3))  --confirmStatus changed to/from (2, 3)
 		OR t.confirmStatus IS NULL --tx deleted
 		OR (ISNULL(t.confirmStatus, 0) = 1 AND ISNULL(d.confirmStatus, 0) = 0) --new inserted in confirmStatus=1
-		)
+		))
+	OR ISNULL(t.fromAmount, 0) <> ISNULL(d.fromAmount, 0)
+	OR ISNULL(t.toAmount, 0) <> ISNULL(d.toAmount, 0)
+
 
 	OPEN cur_trx
 	

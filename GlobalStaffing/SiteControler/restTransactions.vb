@@ -130,9 +130,12 @@ Public Class restTransactions
         Dim errors As New List(Of DataItem)
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim output As New SaveInvoiceResult
-        Dim totalFiat = Invoice.items.Sum(Function(x) x.price * x.qty)
+        Dim totalFiat As Decimal
         If Invoice.status = eStatus.NewAdded Then
             Invoice.id = -1
+        End If
+        If Invoice.status <> eStatus.Deleted Then
+            totalFiat = Invoice.items.Sum(Function(x) x.price * x.qty)
         End If
 
         If Invoice.status <> eStatus.Existing AndAlso Invoice.status <> eStatus.Deleted Then
