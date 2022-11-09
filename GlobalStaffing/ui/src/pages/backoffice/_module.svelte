@@ -39,16 +39,22 @@
 {#if isMounted}
 	<div class="container-fluid p-0 flex-1 d-flex flex-column">
 		<div class="d-flex flex-row flex-1">
-			<div class={$device.desktop ? '' : 'w100'} style={$device.desktop ? 'width:250px;background:#09162e;' : ''}>
+			<div class="{$device.desktop ? '' : 'w100'} bg-default" style={$device.desktop ? 'width:250px;' : ''}>
 				<Tabs
 					side
 					wideLayout
 					preselect={$device.desktop}
 					mobileKind="pages"
 					tabs={[
-						{ group: 'Compliance' },
-						{ title: 'Users', name: 'Users', path: './users', icon: 'shield', iconSize: 16 },
-						{ title: 'Flagged Accounts', name: 'Transactions', path: './transactions', icon: 'shield', iconSize: 16 },
+						{
+							group: {
+								name: 'Compliance',
+								tabs: [
+									{ title: 'Users', name: 'Users', path: './users', icon: 'shield', iconSize: 16 },
+									{ title: 'Flagged Accounts', name: 'Transactions', path: './transactions', icon: 'shield', iconSize: 16 },
+								],
+							},
+						},
 					]}
 					bind:activeComponent
 					bind:activePath

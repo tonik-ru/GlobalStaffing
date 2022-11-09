@@ -473,10 +473,10 @@
 		:global(.bbTabs.side, .bbTabs.side .bbTabsGroup) {
 			gap: 5px;
 		}
-		:global(.bbTabs.side:not(.wideLayout)) {
+		:global(.bbTabs.side) {
 			padding-right: 20px;
 		}
-		:global(.bbTabs.side:not(.wideLayout) .bbTab) {
+		:global(.bbTabs.side .bbTab) {
 			display: block;
 			position: relative;
 			width: 100%;
@@ -489,7 +489,7 @@
 			background: var(--bg-white);
 			box-shadow: var(--shadow-ticket);
 		}
-		:global(.bbTabs.side:not(.wideLayout) .bbTab.active, .bbTabs.side:not(.wideLayout) .bbTab:hover) {
+		:global(.bbTabs.side .bbTab.active, .bbTabs.side .bbTab:hover) {
 			color: var(--bba-primary);
 		}
 	}

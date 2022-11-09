@@ -133,9 +133,9 @@
 				{/if}
 			</Boundary>
 			<!-- {/key} -->
-			{#if $device.desktop}
+			<!-- {#if $device.desktop}
 				<BalanceViewer />
-			{/if}
+			{/if} -->
 			{#if miningComponent}
 				<svelte:component this={miningComponent} />
 			{/if}
