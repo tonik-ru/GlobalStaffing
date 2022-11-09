@@ -60,7 +60,7 @@ Public Class BalanceTrackingHandler
                     Dim W As CustomerAccount = Wallets.FirstOrDefault(Function(x) x.appGroupID = App.groupID)
                     If (Not String.IsNullOrEmpty(App.secretKeyID) AndAlso Not String.IsNullOrEmpty(App.bankID)) OrElse
                         (Not String.IsNullOrEmpty(App.bbSecretKeyID) AndAlso Not String.IsNullOrEmpty(App.bbWallet)) Then
-                        Await CheckWalletBalance(App, W).ConfigureAwait(False)
+                        Await CheckWalletBalance(App, W, Apps.Where(Function(x) Not String.IsNullOrEmpty(x.bbWallet) AndAlso x.bbWallet.ToLower = App.bbWallet.ToLower AndAlso x.bankName.ToLower = App.bankName.ToLower AndAlso x.ID <> App.ID).ToList).ConfigureAwait(False)
                     End If
 
                 End If
@@ -90,7 +90,7 @@ Public Class BalanceTrackingHandler
     End Function
 
     Private Shared lostGoodnessCache As New Dictionary(Of Integer, Date)
-    Private Async Function CheckWalletBalance(A As CustomerApp, W As CustomerAccount) As Task
+    Private Async Function CheckWalletBalance(A As CustomerApp, W As CustomerAccount, anotherApps As IEnumerable(Of CustomerApp)) As Task
 
         Dim pList As New List(Of SqlParameter)
         pList.Add(New SqlParameter("@g", A.groupID))
@@ -105,6 +105,19 @@ Public Class BalanceTrackingHandler
         Dim dbAmount As Decimal = GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("amountCoin"))
         Dim dbPending As Decimal = GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("amountCoinPending")) +
                                    GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("toAmountCoinPending"))
+        If anotherApps?.Count > 0 Then
+            For Each App In anotherApps
+                pList.Clear()
+                pList.Add(New SqlParameter("@cid", CustomerID))
+                pList.Add(New SqlParameter("@a", App.bankID))
+                pList.Add(New SqlParameter("@c", App.bankName))
+                pList.Add(New SqlParameter("@p", 1))
+                DT = Await DB.ExecuteTextDTAsync(CN, "SELECT * FROM ftAvailableBalanaceV2 (@cid,@a,@c,@p)", pList.ToArray, False).ConfigureAwait(False)
+                dbAmount += GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("amountCoin"))
+                dbPending += GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("amountCoinPending")) +
+                                   GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("toAmountCoinPending"))
+            Next
+        End If
 
         Dim address As String = A.bankID
         Dim coinCode As String = A.bankName
@@ -156,7 +169,7 @@ Public Class BalanceTrackingHandler
                 Dim dtSave As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBalanceTracking", pList.ToArray()).ConfigureAwait(False)
                 If CInt(dtSave.Rows(0)("changed")) > 0 AndAlso CInt(dtSave.Rows(0)("isGood")) = 0 Then
                     Dim message As String = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") & " - Wallet balance changed to unsync. customerID: " & CustomerID & ", accID: " & If(W Is Nothing, "", W.ID.ToString) & ", appID: " & A.ID & ", address: " & address & ", coin: " & coin.CoinCode
-                    If bcAmount < (DT.Rows(0)("amountCoin") + DT.Rows(0)("amountCoinPending")) Then
+                    If bcAmount < (dbAmount + dbPending) Then
                         message &= ", blockchain amount LESS than db"
                     Else
                         message &= ", blockchain amount GREATER than db"
