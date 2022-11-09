@@ -207,7 +207,7 @@
 				<div class="m_balanceError bg-white p-3 shadow-ticket b-r mt-3">
 					<div class="d-flex flex-row jc-between ai-c mb-3">
 						<h6 class="m0 p0"><SvgIcon icon="warning-red" size={14} /> Balance Error</h6>
-						<Button kind="danger round" size="xs" text="Help" icon="helpdesk" onClick={() => (modalOpen = true)} />
+						<Button kind="danger round" size="xs" text="Help" icon="helpdesk" onClick={() => ($AccountsInterface.modals.HelpDeskModal.open = true)} />
 					</div>
 					<div class="db w100">
 						{data.balanceLastError}
