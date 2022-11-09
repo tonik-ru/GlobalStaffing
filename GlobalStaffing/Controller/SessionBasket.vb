@@ -2924,7 +2924,9 @@ Public Class SessionBasket
                 RequestRequired = True
             ElseIf Profile.Type = eDestinationProfileType.BitPay OrElse Profile.Type = eDestinationProfileType.BitRefill Then
                 RequestRequired = True
-                If NeedSameAssetExchange OrElse OutputAmountCurrency.CoinCode <> InputCoin.CoinCode OrElse InputCoin.CoinCode <> OutputCoin.CoinCode Then
+                'If NeedSameAssetExchange OrElse OutputAmountCurrency.CoinCode <> InputCoin.CoinCode OrElse InputCoin.CoinCode <> OutputCoin.CoinCode Then
+                'we don't need exchange if OutputAmountCurrency is different
+                If NeedSameAssetExchange OrElse InputCoin.CoinCode <> OutputCoin.CoinCode Then
                     splits += 1
                 End If
                 If Profile.toAddress.StartsWith("card:") Then
@@ -3039,7 +3041,9 @@ Public Class SessionBasket
                 taskDestination = ExchangeService.TaskDestination.Exchange2
             End If
         Else
-            If InputCoin.CoinCode <> OutputAmountCurrency.CoinCode OrElse InputCoin.CoinCode <> OutputCoin.CoinCode Then
+            'If InputCoin.CoinCode <> OutputAmountCurrency.CoinCode OrElse InputCoin.CoinCode <> OutputCoin.CoinCode Then
+            'we don't need exchange if OutputAmountCurrency is different
+            If InputCoin.CoinCode <> OutputCoin.CoinCode Then
                 Select Case FromAccount.Type
                     Case eAccountType.Exchange, eAccountType.Bank
                         NeedWalletTransfer = False
