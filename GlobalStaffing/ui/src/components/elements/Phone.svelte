@@ -100,7 +100,8 @@
 				itemsConstructor="text:name,value:code,value2:phoneCode"
 				bind:selectedValue={phoneCountry}
 				bind:selectedValue2={phoneCode}
-				on:select={() => focusInput(phoneCode)} />
+				on:select={() => focusInput(phoneCode)}
+			/>
 		{/if}
 		<Input
 			{disabled}
@@ -114,12 +115,13 @@
 			onInput={() => handleInput()}
 			componentClass="phDDIn {!hideCountryCode ? 'bl-h btl0 bbl0' : ''}"
 			{size}
-			bind:value={phoneNumber} />
+			bind:value={phoneNumber}
+		/>
 	</div>
 </div>
 
 <style>
 	:global(.codesDD) {
-		width: 111px !important;
+		width: 120px !important;
 	}
 </style>
