@@ -237,6 +237,7 @@
     <Compile Include="CommonHandlers\FiatAmountHandler.vb" />
     <Compile Include="CommonHandlers\GasStationCollectionHandler.vb" />
     <Compile Include="CommonHandlers\InvoicePaymentMapper.vb" />
+    <Compile Include="CommonHandlers\LiabilityFundsHandler.vb" />
     <Compile Include="CommonHandlers\MessageDispatcherHandler.vb" />
     <Compile Include="CommonHandlers\NftFeeHandler.vb" />
     <Compile Include="CommonHandlers\NftHarvestStatsHandler.vb" />
@@ -271,7 +272,9 @@
     <Compile Include="CommonHandlers\GasPriceHandler.vb" />
     <Compile Include="CustomerHandlers\HandlerBase.vb" />
     <Compile Include="CustomerHandlers\IncomingTransactionHandler.vb" />
+    <Compile Include="DTO\CoinLiability.vb" />
     <Compile Include="DTO\DurationNotification.vb" />
+    <Compile Include="DTO\LiabilityReportInfo.vb" />
     <Compile Include="DTO\WalletChangeInfo.vb" />
     <Compile Include="DTO\WalletTransferRequest.vb" />
     <Compile Include="FeeHelper.vb" />

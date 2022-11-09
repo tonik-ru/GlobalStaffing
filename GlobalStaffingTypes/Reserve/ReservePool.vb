@@ -8,6 +8,7 @@ Public Class ReservePool
     Public Sub New(R As DataRow)
         ID = Common.ConvertInteger(R("id"))
         name = Common.ConvertString(R("name"))
+        MasterCustomerId = Common.ConvertInteger(R("MasterCustomerId"))
         Dim rows = R.GetChildRows("Wallets")
         If rows IsNot Nothing AndAlso rows.Length > 0 Then
             Wallets.AddRange(rows.Select(Function(x) New ReserveWallet(x)))
@@ -45,6 +46,7 @@ Public Class ReservePool
     Public Property ReserveBTC As Decimal
     Public Property ReserveUsedBTC As Decimal
     Public Property ReserveReplenishedBTC As Decimal
+    Public Property MasterCustomerId As Integer
 
     <NonSerialized()> <Xml.Serialization.XmlIgnore()> Public Wallets As New List(Of ReserveWallet)
 

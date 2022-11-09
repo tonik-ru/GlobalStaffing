@@ -31,6 +31,8 @@ Namespace Biz.Services
             RegisterSingletonService(Of MessagesService)()
             RegisterSingletonService(Of StateDurationRulesService)()
             RegisterSingletonService(Of WyreApiKeyService)()
+            RegisterSingletonService(Of CryptoCoinService)(Function() CryptoCoinService.Instance)
+            RegisterSingletonService(Of CustomerAppService)()
 
             jsonCache = CacheFactory.GetCache($"{SessionBasket.CacheName}_js")
             jsonCache.SetCustomSerialization(AddressOf JsonCacheSerializer.Serialize, AddressOf JsonCacheSerializer.Deserialize)
@@ -124,6 +126,14 @@ Namespace Biz.Services
 
         Public Shared Function GetWyreApiKeyService() As WyreApiKeyService
             Return GetService(Of WyreApiKeyService)()
+        End Function
+
+        Public Shared Function GetCryptoCoinService() As CryptoCoinService
+            Return GetService(Of CryptoCoinService)()
+        End Function
+
+        Public Shared Function GetCustomerAppService() As CustomerAppService
+            Return GetService(Of CustomerAppService)()
         End Function
     End Class
 End Namespace

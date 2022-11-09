@@ -47,6 +47,7 @@ Public Class PendingTransactionHandler
         accountingService = New AccountingService()
         customerService = ServiceFactory.GetCustomerService()
         wcws = ServiceFactory.GetWyreCustomerWalletService()
+        custAppService = ServiceFactory.GetCustomerAppService()
     End Sub
 
     Const ReplenishmentReserve As Decimal = 0.0015
@@ -56,6 +57,7 @@ Public Class PendingTransactionHandler
     Protected cs As CoinService
     Protected customerService As CustomerService
     Protected wcws As WyreCustomerWalletService
+    Protected custAppService As CustomerAppService
     'Private Shared intermediateProfileIdForWyre As Integer
     Property accountingService As AccountingService
 
@@ -2564,6 +2566,15 @@ Public Class PendingTransactionHandler
         Return fromCoin.isbbEthBlockchain OrElse fromCoin.IsNative = False OrElse (fromCoin.IsNative AndAlso Direction = eTransferDirection.Receiving)
     End Function
 
+    Private Async Function TryGetToAddressForWyrePool(toAddress As String, coinCode As String, network As String) As Task(Of String)
+        Dim wTo = Await custAppService.FindByAddress(toAddress, coinCode, network).ConfigureAwait(False)
+        If wTo Is Nothing Then Return toAddress
+        If wTo.Provider <> eNetworkProvider.Wyre Then Return toAddress
+
+        toAddress = Await GlobalStaffingCrypto.Crypto.GetWyreMasterAccDepositAddress(CryptoExtDataHelper.CreateExtData(wTo), wTo.Network).ConfigureAwait(False)
+        Return toAddress
+    End Function
+
     Private Async Function ProcessStep6(T As Transaction) As Task(Of Boolean)
         SubTask.Enter("ProcessStep6")
         Try
@@ -2780,6 +2791,12 @@ Public Class PendingTransactionHandler
                                         End If
                                     End If
                                 End If
+                            End If
+
+                            'if we didn't update toAddress, try resolve master address for wyre
+                            'for consolidation we already have correct address
+                            If toAddress = T.toAddress AndAlso T.type <> eTransactionType.Consolidation Then
+                                toAddress = Await TryGetToAddressForWyrePool(toAddress, T.toCoinCode, T.Network).ConfigureAwait(False)
                             End If
                         End If
 

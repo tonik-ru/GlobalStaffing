@@ -1,6 +1,7 @@
 ﻿Option Strict On
 Imports BitcoreClient
 Imports GlobalStaffingCrypto.BlockchainAccess.Wyre.Model
+Imports GlobalStaffingCrypto.ExchangeService
 
 Public Class ApiClientFactory
     Private Shared btcBitcoreUrl As String
@@ -50,5 +51,9 @@ Public Class ApiClientFactory
     Public Shared Function GetMasterWyreApiClient(apiKey As WyreApiKeyInfo) As WyreApi.ApiClient
         Dim apiEnv = If(apiKey.Env = 0, WyreApi.Model.ApiEnvironment.Sandbox, WyreApi.Model.ApiEnvironment.Production)
         Return New WyreApi.ApiClient(apiKey.ApiKey, apiKey.ApiSecret, apiEnv)
+    End Function
+
+    Public Shared Function GetTokensExchangeService() As TokensExchangeServiceClient
+        Return New TokensExchangeServiceClient()
     End Function
 End Class

@@ -84,6 +84,7 @@ Public Class TransferEvent
     Public Property GasPrice As BigInteger
     Public Property Nonce As BigInteger
     Public Property Direction As eTransferEventDirection
+    Public Property BlockchainTxId As String
 End Class
 
 

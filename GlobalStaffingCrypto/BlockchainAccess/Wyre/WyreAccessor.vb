@@ -30,7 +30,7 @@ Namespace BlockchainAccess.Wyre
 
         Private Sub Log(text As String)
             Try
-                IO.File.AppendAllText("c:\log\WyreAccessor.txt", Now & vbTab & text & vbCrLf)
+                IO.File.AppendAllText($"c:\log\WyreAccessor-{DateTime.Now:yyyy-MM-dd}.txt", Now & vbTab & text & vbCrLf)
             Catch
 
             End Try
@@ -62,7 +62,10 @@ Namespace BlockchainAccess.Wyre
         Public Async Function SendTransaction(privateKey As String, te As TransferEvent) As Task(Of TransferEvent) Implements IBlockchainAccess.SendTransaction
             Dim req = ObjectMapper.RestoreFromString(Of WyreApi.Model.TransferRequest)(te.RawTx)
 
-            Dim r = Await apiClient.Transfer(req).ConfigureAwait(False)
+            Await apiClient.ConfirmTransfer(te.TxID).ConfigureAwait(False)
+
+            'Dim r = Await apiClient.Transfer(req).ConfigureAwait(False)
+            'te.TxID = r.Id
             Return te
         End Function
 
@@ -72,6 +75,8 @@ Namespace BlockchainAccess.Wyre
             Dim clientTxId = If(Not String.IsNullOrEmpty(possibleTxID), possibleTxID, Guid.NewGuid().ToString())
             Dim amountNormalized = amount / CDec(Math.Pow(10, coin.Decimals))
 
+            'set AutoConfirm=false. anc call ConfirmTransfer in SendTransaction
+            'this is done to create TxID
             Dim req = New WyreApi.Model.TransferRequest With
             {
                 .CustomId = clientTxId,
@@ -80,9 +85,11 @@ Namespace BlockchainAccess.Wyre
                 .DestAmount = $"{amountNormalized}",
                 .Dest = toAddress,
                 .DestCurrency = coin.CoinCode,
-                .AutoConfirm = True,
+                .AutoConfirm = False,
                 .AmountIncludesFees = False
             }
+
+            Dim tr = Await apiClient.Transfer(req).ConfigureAwait(False)
 
             Dim rawTx = ObjectMapper.Stringify(req)
             Dim te = New TransferEvent(coin, clientTxId) With
@@ -91,7 +98,7 @@ Namespace BlockchainAccess.Wyre
                 .From = w.WalletData.Srn,
                 .To = toAddress,
                 .RawTx = rawTx,
-                .TxID = clientTxId
+                .TxID = tr.Id
             }
 
             Return te
@@ -142,7 +149,14 @@ Namespace BlockchainAccess.Wyre
         End Function
 
         Public Async Function GetTransactionDetailsAsync(txID As String, coin As CryptoCoin) As Task(Of BlockchainDetail) Implements IBlockchainAccess.GetTransactionDetailsAsync
-            Dim tx = Await apiClient.GetTransferByCustomId(txID).ConfigureAwait(False)
+            Dim tx As WyreApi.Model.TransferResponse
+            If txID.StartsWith("TF_") Then
+                tx = Await apiClient.GetTransfer(txID).ConfigureAwait(False)
+            Else
+                tx = Await apiClient.GetTransferByCustomId(txID).ConfigureAwait(False)
+            End If
+            If tx Is Nothing Then Return Nothing
+
             Dim network = GetNetworkFromAddress(tx.Source)
             If tx.Send Then network = GetNetworkFromAddress(tx.Dest)
 
@@ -257,7 +271,12 @@ Namespace BlockchainAccess.Wyre
 
                     If usedWallet.Contains(w.WalletData.Srn) Then Continue For
 
-                    Dim te = New TransferEvent With {.TxID = If(t.BlockchainTxId, t.Id)}
+                    'IMPORTANT!!!!
+                    'we start using wyre's Id for TxId as of 2202-11-10
+                    'NEVER remove this condition or we get TX duplicates for old txs
+                    Dim txId = If(t.CreatedAt >= New DateTime(2022, 11, 10), t.Id, If(t.BlockchainTxId, t.Id))
+                    Dim te = New TransferEvent With {.TxID = txId, .BlockchainTxId = t.BlockchainTxId}
+
                     te.To = StripAddressPrefix(t.Dest)
                     te.From = StripAddressPrefix(t.Source)
                     te.BlockNumber = TimeHelper.ConvertToUnixTime(If(t.ClosedAt, t.CreatedAt))
@@ -333,7 +352,6 @@ Namespace BlockchainAccess.Wyre
                     dictCWI.TryGetValue(a, w)
                     Try
                         If w Is Nothing Then
-                            Log($"w is nothing. Address: {a}")
                             Continue For
                         End If
                         If w.WalletData Is Nothing Then Continue For
@@ -342,13 +360,17 @@ Namespace BlockchainAccess.Wyre
                         If t.Source <> w.WalletData.Srn AndAlso t.Dest <> w.WalletData.Srn Then Continue For
                     Catch ex As Exception
                         Dim strW = Newtonsoft.Json.JsonConvert.SerializeObject(w)
-                        Log($"Address: {a}, w: {strW}{vbCrLf}{vbTab}{ex}")
                         Throw
                     End Try
 
                     If usedWallet.Contains(w.WalletData.Srn) Then Continue For
 
-                    Dim te = New TransferEvent With {.TxID = If(t.BlockchainTxId, t.Id)}
+                    'IMPORTANT!!!!
+                    'we start using wyre's Id for TxId as of 2202-11-10
+                    'NEVER remove this condition or we get TX duplicates for old txs
+                    Dim txId = If(t.CreatedAt >= New DateTime(2022, 11, 10), t.Id, If(t.BlockchainTxId, t.Id))
+                    Dim te = New TransferEvent With {.TxID = txId, .BlockchainTxId = t.BlockchainTxId}
+
                     te.To = StripAddressPrefix(t.Dest)
                     te.From = StripAddressPrefix(t.Source)
                     te.BlockNumber = TimeHelper.ConvertToUnixTime(If(t.ClosedAt, t.CreatedAt))
@@ -381,7 +403,13 @@ Namespace BlockchainAccess.Wyre
                     usedWallet.Add(w.WalletData.Srn)
                 Next
             Next
-            Return res.OrderBy(Function(x) x.BlockNumber).ToList()
+
+            res = res.OrderBy(Function(x) x.BlockNumber).ToList()
+            If res.Any() Then
+                Dim txsStr = String.Join(";", res.Select(Function(x) $"{x.TxID}, {x.Amount}"))
+                Log("Processing: " & txsStr)
+            End If
+            Return res
         End Function
 
         Private Function StripAddressPrefix(address As String) As String

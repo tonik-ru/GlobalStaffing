@@ -683,7 +683,7 @@ Public Class IncomingTransactionHandler
             Return wyreMasterAcc
         End If
 
-        wyreMasterAcc = Await GlobalStaffingCrypto.Crypto.GetWyreMasterAcc(CryptoExtDataHelper.CreateExtData(Customer))
+        wyreMasterAcc = Await GlobalStaffingCrypto.Crypto.GetWyreMasterAccConsolidationAddress(CryptoExtDataHelper.CreateExtData(Customer))
         Return wyreMasterAcc
     End Function
 

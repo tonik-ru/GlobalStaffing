@@ -478,6 +478,7 @@
     <Compile Include="Controller\Biz\Model\BinanceRateDto.vb" />
     <Compile Include="Controller\Biz\Model\RateInfo.vb" />
     <Compile Include="Controller\Biz\Model\SymbolInfo.vb" />
+    <Compile Include="Controller\Biz\Services\CustomerAppService.vb" />
     <Compile Include="Controller\Biz\Services\CustomerService.vb" />
     <Compile Include="Controller\Biz\Services\EtherTokenService.vb" />
     <Compile Include="Controller\Biz\Services\MessagesService.vb" />

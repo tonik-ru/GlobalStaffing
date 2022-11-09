@@ -1,0 +1,154 @@
+﻿Option Strict On
+Imports GlobalStaffing
+Imports GlobalStaffing.Biz.Services
+Imports GlobalStaffing.DbAccess
+Imports GlobalStaffingService.Dto
+Imports GlobalStaffing.Core.CacheManager.CacheExtensions
+Imports GlobalStaffingCrypto
+Imports GlobalStaffingCrypto.BlockchainAccess
+
+<WorkingPeriod(86400)>
+Public Class LiabilityFundsHandler
+    Inherits CommonHandlerBase
+
+    Private Const RUN_INTERVAL_DAYS = 30
+    Private _wyreApiKeyService As Services.IWyreApiKeyService
+    Private _cache As NamedCache
+    Private _customerService As CustomerService
+
+    Private _binanceBalances As ExchangeService.ListBalancesResult
+
+    Public Sub New()
+        _wyreApiKeyService = Services.ServiceFactory.GetService(Of Services.IWyreApiKeyService)()
+        _cache = ServiceFactory.GetJsonCache()
+        _customerService = ServiceFactory.GetCustomerService()
+    End Sub
+
+    Protected Overrides Async Function RunAsync() As Task
+        Dim lastCheckDate = GetLatestLiabilityReportDate().Dt
+        If lastCheckDate.AddDays(RUN_INTERVAL_DAYS) > DateTime.Now Then Return
+
+        Dim pools = Await ReservePoolMgr.LoadAsync().ConfigureAwait(False)
+        For Each p In pools
+
+            'Dim cust = Await _customerService.GetById(p.MasterCustomerId)
+            Await ProcessPool(p)
+
+        Next
+
+        SaveLiabilityReportDate()
+    End Function
+
+    Private Async Function ProcessPool(p As ReservePool) As Task
+        Dim bbRest = Await ReservePoolMgr.LoadBBMintedAmountRests()
+        Dim coinLiabilities = New List(Of CoinLiability)()
+
+        For Each bbr In bbRest.Where(Function(x) x.PoolId = p.ID)
+            Dim mintedFiat = Await CoinRates.GetAmountFromCoinAsync(bbr.CoinCode, "USD", bbr.BalanceRest)
+            coinLiabilities.Add(New CoinLiability With {.Coin = bbr.CoinCode, .MintedAmountCoin = bbr.BalanceRest, .MintedAmountFiat = mintedFiat})
+        Next
+
+        Await PopulateAvailableFunds(p, coinLiabilities)
+
+        Dim mintedAmountFiat = coinLiabilities.Sum(Function(x) x.MintedAmountFiat)
+        Dim availableAmountFiat = coinLiabilities.Sum(Function(x) x.AvailableAmountFiat)
+
+        Dim missingAmount = mintedAmountFiat - availableAmountFiat
+        Dim msgStr = $"PoolId: {p.ID}, Minted: {mintedAmountFiat}, Available: {availableAmountFiat}, "
+        If missingAmount < 0 Then msgStr &= $"ExcessAmount: {-missingAmount}" Else msgStr &= $"MissingAmount: {missingAmount}"
+
+        Dim coinsStrs = Newtonsoft.Json.JsonConvert.SerializeObject(coinLiabilities)
+
+        'Dim pl = ParametersList.Create("poolId", p.ID) _
+        '    .Add("mintedAmountFiat", mintedAmountFiat) _
+        '    .Add("availableAmountFiat", availableAmountFiat) _
+        '    .Add("json", coinsStrs)
+        'Await DB.ExecuteNonQueryAsync(CN, "spSaveLiabilityFundsReport", pl)
+
+        If missingAmount > 0 Then
+            Logger.Log("LiabilityFundsHandler", msgStr)
+        Else
+            Logger.Info("LiabilityFundsHandler", msgStr)
+        End If
+        Logger.Info("LiabilityFundsHandler", coinsStrs)
+    End Function
+
+    Private Async Function PopulateBinanceBalance(coinLiabilities As List(Of CoinLiability)) As Task
+        If _binanceBalances Is Nothing Then
+            _binanceBalances = Await GlobalStaffingCrypto.Crypto.ListBinanceBalancesV2()
+        End If
+
+        Dim allBalances = _binanceBalances.Accounts.SelectMany(Function(x) x.Balances).ToList()
+
+        For Each curL In coinLiabilities
+            Dim coinBalance = allBalances.Where(Function(x) String.Compare(x.Asset, curL.Coin, True) = 0) _
+                .Select(Function(x) x.Balance) _
+                .DefaultIfEmpty() _
+                .Sum()
+            curL.AvailableAmountCoin += coinBalance
+            curL.AvailableAmountFiat += Await CoinRates.GetAmountFromCoinAsync(curL.Coin, "USD", coinBalance)
+        Next
+    End Function
+
+    Private Async Function PopulateWyreBalance(coinLiabilities As List(Of CoinLiability)) As Task
+        Dim wyreVariants = _wyreApiKeyService.GetAllChainVariants() _
+            .GroupBy(Function(x) $"{x.ApiKey}_{x.ApiSecret}")
+
+        For Each wvG In wyreVariants
+            Dim apiKey = wvG.First()
+            If String.IsNullOrEmpty(apiKey.ApiKey) Then Continue For
+
+            Dim ma = Await GlobalStaffingCrypto.Crypto.GetWyreMasterAcc(CryptoExtDataHelper.CreateExtData(apiKey.ChainVariant))
+            For Each af In ma.AvailableBalances
+                Dim balanceFiat = Await CoinRates.GetAmountFromCoinAsync(af.Key, "USD", af.Value)
+
+                Dim curL = coinLiabilities.FirstOrDefault(Function(x) x.Coin = af.Key)
+                If curL Is Nothing Then
+                    curL = New CoinLiability With {.Coin = af.Key}
+                    coinLiabilities.Add(curL)
+                End If
+
+                curL.AvailableAmountCoin += af.Value
+                curL.AvailableAmountFiat += balanceFiat
+            Next
+        Next
+    End Function
+
+    Private Async Function PopulateAvailableFunds(p As ReservePool, coinLiabilities As List(Of CoinLiability)) As Task
+        'put all Binance balances to Pool 1
+        If p.ID = 1 Then
+            Await PopulateBinanceBalance(coinLiabilities)
+        End If
+
+        If ReservePoolMgr.IsWyrePool(p.ID) Then
+            Await PopulateWyreBalance(coinLiabilities)
+            Return
+        End If
+
+        For Each curL In coinLiabilities
+            Dim wallets = p.Wallets.Where(Function(x) x.coinCode = curL.Coin).ToList()
+            If Not wallets.Any() Then Continue For
+
+            Dim amountCoin = wallets.Sum(Function(x) x.Balance)
+            Dim amountFiat = Await CoinRates.GetAmountFromCoinAsync(curL.Coin, "USD", amountCoin)
+
+            curL.AvailableAmountCoin += amountCoin
+            curL.AvailableAmountFiat += amountFiat
+        Next
+    End Function
+
+    'Private Function GetLatestLiabilityReportDate() As Task(Of List(Of LiabilityReportInfo))
+    '    Return DB.ExecuteListAsync(Of LiabilityReportInfo)(CN, "spGetLatestLiabilityReportDate", Nothing)
+    'End Function
+
+    Private Function GetLatestLiabilityReportDate() As LiabilityReportInfo
+        Dim res = _cache.Get(Of LiabilityReportInfo)("LiabilityLastCheckDate")
+        If res Is Nothing Then res = New LiabilityReportInfo()
+        Return res
+    End Function
+
+    Private Sub SaveLiabilityReportDate()
+        Dim r = New LiabilityReportInfo With {.Dt = DateTime.Now}
+        _cache.Insert("LiabilityLastCheckDate", r, New CreatePolicy(2880), True, False)
+    End Sub
+End Class

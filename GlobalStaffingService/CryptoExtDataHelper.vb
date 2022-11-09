@@ -40,4 +40,12 @@ Public Class CryptoExtDataHelper
                 .ThemeId = r.ThemeId
             }
     End Function
+
+    Public Shared Function CreateExtData(x As CustomerAppInfo) As ExtData
+        If x Is Nothing Then Return Nothing
+        Return New ExtData With
+            {
+                .ThemeId = x.ThemeId
+            }
+    End Function
 End Class

@@ -24,6 +24,14 @@ Namespace BlockchainAccess.Wyre
             _apiClient = apiClient
         End Sub
 
+        Private Sub Log(text As String)
+            Try
+                IO.File.AppendAllText($"c:\log\WyreAccessor-{DateTime.Now:yyyy-MM-dd}.txt", Now & vbTab & text & vbCrLf)
+            Catch
+
+            End Try
+        End Sub
+
         Public Async Function GetTransactions(startBlock As ULong, endBlock As ULong) As Task(Of List(Of WyreApi.Model.TransferResponse))
             _minRequiredBlock = Math.Min(_minRequiredBlock, startBlock)
             Await LoadTransactions(startBlock).ConfigureAwait(False)
@@ -68,28 +76,27 @@ Namespace BlockchainAccess.Wyre
 
                 Dim loadMore = True
 
-                Using Await _txSync.UseWaitAsync().ConfigureAwait(False)
-                    For Each tx In response.Data
-                        If tx.CreatedAt < _minDate Then
-                            loadedAllPages = True
-                            Exit For
-                        End If
+                For Each tx In response.Data
+                    If tx.CreatedAt < _minDate Then
+                        loadedAllPages = True
+                        loadMore = False
+                        Exit For
+                    End If
 
-                        Dim dbTx As CachedItem(Of WyreApi.Model.TransferResponse) = Nothing
-                        _knownTransactions.TryGetValue(tx.Id, dbTx)
+                    Dim dbTx As CachedItem(Of WyreApi.Model.TransferResponse) = Nothing
+                    _knownTransactions.TryGetValue(tx.Id, dbTx)
 
-                        If dbTx Is Nothing Then
-                            '_knownTransactions.Add(tx.Id, New CachedItem(Of WyreApi.Model.TransferResponse) With {.Value = tx, .InsertDate = DateTime.Now, .LastAccessDate = DateTime.Now})
-                            newTxs.Add(tx)
-                        ElseIf dbTx.Value.UpdatedAt <> tx.UpdatedAt OrElse dbTx.Value.ClosedAt <> tx.ClosedAt OrElse dbTx.Value.Status <> tx.Status Then
-                            'dbTx.Value = tx
-                            'dbTx.LastAccessDate = DateTime.Now
-                            newTxs.Add(tx)
-                        ElseIf tx.ClosedAt.HasValue Then 'if nothing changed, do not check other transactions as they are not changed also
-                            oldTxsCount += 1
-                        End If
-                    Next
-                End Using
+                    If dbTx Is Nothing Then
+                        '_knownTransactions.Add(tx.Id, New CachedItem(Of WyreApi.Model.TransferResponse) With {.Value = tx, .InsertDate = DateTime.Now, .LastAccessDate = DateTime.Now})
+                        newTxs.Add(tx)
+                    ElseIf dbTx.Value.UpdatedAt <> tx.UpdatedAt OrElse dbTx.Value.ClosedAt <> tx.ClosedAt OrElse dbTx.Value.Status <> tx.Status Then
+                        'dbTx.Value = tx
+                        'dbTx.LastAccessDate = DateTime.Now
+                        newTxs.Add(tx)
+                    ElseIf tx.ClosedAt.HasValue Then 'if nothing changed, do not check other transactions as they are not changed also
+                        oldTxsCount += 1
+                    End If
+                Next
 
                 Dim curMinLoadedBlock = response.Data.Select(Function(x) CULng(TimeHelper.ConvertToUnixTime(If(x.ClosedAt, DateTime.Now)))).Min()
 
@@ -107,6 +114,7 @@ Namespace BlockchainAccess.Wyre
             Using _txSync.UseWait()
                 For Each tx In newTxs
                     _knownTransactions(tx.Id) = New CachedItem(Of WyreApi.Model.TransferResponse) With {.Value = tx, .InsertDate = DateTime.Now, .LastAccessDate = DateTime.Now}
+                    Log($"Tx Loaded: {Newtonsoft.Json.JsonConvert.SerializeObject(tx)}")
                 Next
 
                 If loadedAllPages Then _minLoadedBlock = 0

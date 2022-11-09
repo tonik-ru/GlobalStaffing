@@ -72,7 +72,7 @@ Public Class ReservePoolMgr
         Return r
     End Function
 
-    Private Shared Async Function LoadBBMintedAmountRests() As Task(Of List(Of BBRest))
+    Public Shared Async Function LoadBBMintedAmountRests() As Task(Of List(Of BBRest))
         Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spGetBBRestV2").ConfigureAwait(False)
         Dim r = dt.Select().Select(Function(x) New BBRest(x)).ToList()
         Return r

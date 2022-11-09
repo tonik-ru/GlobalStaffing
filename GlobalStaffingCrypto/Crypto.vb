@@ -1116,14 +1116,28 @@ Public Class Crypto
         Return accessor.NormalizeToAddress(toAddress, toCoin)
     End Function
 
-    Public Shared Async Function GetWyreMasterAcc(Optional extData As ExtData = Nothing) As Task(Of String)
+    Public Shared Function GetWyreMasterAcc(extData As ExtData) As Task(Of WyreApi.Model.AccountInfo)
         Dim accessor = DirectCast(ResolveChainAccessor(CryptoCoin.NetworkWyre, extData), Wyre.WyreAccessor)
         If accessor Is Nothing Then
             Throw New ApplicationException("WYRE accessor not resolved")
         End If
 
-        Dim ma = Await accessor.GetMasterAcc()
+        Return accessor.GetMasterAcc()
+    End Function
+
+    Public Shared Async Function GetWyreMasterAccConsolidationAddress(extData As ExtData) As Task(Of String)
+        Dim ma = Await GetWyreMasterAcc(extData).ConfigureAwait(False)
         Return ma.Srn
+    End Function
+
+    Public Shared Async Function GetWyreMasterAccDepositAddress(extData As ExtData, network As String) As Task(Of String)
+        Dim ma = Await GetWyreMasterAcc(extData).ConfigureAwait(False)
+        Return ma.DepositAddresses(network.ToUpper())
+    End Function
+
+    Public Shared Function ListBinanceBalancesV2() As Task(Of ListBalancesResult)
+        Dim ec = ApiClientFactory.GetTokensExchangeService()
+        Return ec.ListBinanceBalancesV2Async(New ListBalancesRequest With {.IncludeCarousel = True})
     End Function
 End Class
 
