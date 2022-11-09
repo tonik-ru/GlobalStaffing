@@ -256,7 +256,7 @@ export class Invoices {
 	};
 
 	deleteInvoice = async (id) => {
-		const save = await fetch.SAVEJSON('transactionsSaveInvoiceV2', { id: id, status: 4 });
+		const save = await fetch.SAVEJSON('transactionsSaveInvoiceV2', { invoice: { id: id, status: 4 } });
 		if (save.ok) {
 			this.loadInvoices();
 		}
