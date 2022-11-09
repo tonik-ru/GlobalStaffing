@@ -1,9 +1,10 @@
 <script lang="ts">
-	import { HeatmapChart } from '@toast-ui/chart';
+	import HeatmapChart from '@toast-ui/chart/dist/esm/charts/heatmapChart';
 	import '@toast-ui/chart/dist/toastui-chart.min.css';
 	import { onMount } from 'svelte';
 
-	export let chartData;
+	export let chartData,
+		title: string = '';
 
 	let ref;
 
@@ -64,7 +65,7 @@
 </script>
 
 <div class="editModuleBody">
-	<h2 class="chart-title">Average Transaction Price</h2>
+	<h2 class="chart-title">{title}</h2>
 	<div bind:this={ref} style="min-height:400px;" />
 </div>
 
