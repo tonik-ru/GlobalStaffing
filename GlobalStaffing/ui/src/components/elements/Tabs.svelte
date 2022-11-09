@@ -345,7 +345,9 @@
 						<span class="bbTab_gn fs100 t-6 db">{tab.group.name}</span>
 						<div class="bbTabsGroup d-flex">
 							{#each tab.group.tabs as groupTab}
-								<Tab {side} {mobileKind} bind:tab={groupTab} bind:_activeInternal {handleActiveTab} />
+								{#if groupTab.visibility == undefined || groupTab.visibility == true}
+									<Tab {side} {mobileKind} bind:tab={groupTab} bind:_activeInternal {handleActiveTab} />
+								{/if}
 							{/each}
 						</div>
 					{:else if tab.visibility == undefined || tab.visibility == true}
@@ -356,7 +358,9 @@
 						<span class="bbTab_gn fs100 t-6 db">{tab.group.name}</span>
 						<div class="bbTabsGroup">
 							{#each tab.group.tabs as groupTab}
-								<Tab {side} {mobileKind} bind:tab={groupTab} bind:_activeInternal {handleActiveTab} />
+								{#if groupTab.visibility == undefined || groupTab.visibility == true}
+									<Tab {side} {mobileKind} bind:tab={groupTab} bind:_activeInternal {handleActiveTab} />
+								{/if}
 							{/each}
 						</div>
 					{:else if tab.visibility == undefined || tab.visibility == true}
