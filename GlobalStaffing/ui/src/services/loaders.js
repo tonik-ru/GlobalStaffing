@@ -13,8 +13,8 @@ import GasStationLoader from '../components/loaders/components/GasStationLoader.
 import ActivityAndGasLoader from '../components/loaders/components/ActivityAndGasLoader.svelte';
 import LoginLoader from '../components/loaders/components/LoginLoader.svelte';
 import SettingsContentLoader from '../components/loaders/components/SettingsContentLoader.svelte';
-import TabContentLoader from '../components/loaders/components/TabContentLoader.svelte';
-import TabLoader from '../components/loaders/components/TabLoader.svelte';
+import TabsContentLoader from '../components/loaders/components/TabsContentLoader.svelte';
+import TabsLoader from '../components/loaders/components/TabsLoader.svelte';
 
 
 export {
@@ -32,6 +32,6 @@ export {
     ActivityAndGasLoader,
     LoginLoader,
     SettingsContentLoader,
-    TabContentLoader,
-    TabLoader
+    TabsContentLoader,
+    TabsLoader
 };

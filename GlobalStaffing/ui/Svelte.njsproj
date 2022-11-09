@@ -418,8 +418,8 @@
     <Content Include="src\components\loaders\components\HeaderLoader.svelte" />
     <Content Include="src\components\loaders\components\LoginLoader.svelte" />
     <Content Include="src\components\loaders\components\SettingsContentLoader.svelte" />
-    <Content Include="src\components\loaders\components\TabContentLoader.svelte" />
-    <Content Include="src\components\loaders\components\TabLoader.svelte" />
+    <Content Include="src\components\loaders\components\TabsContentLoader.svelte" />
+    <Content Include="src\components\loaders\components\TabsLoader.svelte" />
     <Content Include="src\components\loaders\layouts\DashboardLoader.svelte">
       <SubType>Code</SubType>
     </Content>
