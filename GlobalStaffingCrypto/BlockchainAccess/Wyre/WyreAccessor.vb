@@ -194,12 +194,17 @@ Namespace BlockchainAccess.Wyre
                 Await LoadAllWalletsBySrn().ConfigureAwait(False)
             End If
 
-            Dim key = BuildWalletKey(srn, coinCode)
-            Dim cwi As CustomerCryptoWalletInfo = Nothing
-            _allWalletsBySrn.TryGetValue(key, cwi)
+            Dim cwi = FindCustomerWalletInfoBySrn(srn, coinCode)
 
             'Dim cwi = Await walletService.FindWalletByAddress(srn, coinCode).ConfigureAwait(False)
             Return If(cwi IsNot Nothing, cwi.Address, srn)
+        End Function
+
+        Private Function FindCustomerWalletInfoBySrn(srn As String, coinCode As String) As CustomerCryptoWalletInfo
+            Dim key = BuildWalletKey(srn, coinCode)
+            Dim cwi As CustomerCryptoWalletInfo = Nothing
+            _allWalletsBySrn.TryGetValue(key, cwi)
+            Return cwi
         End Function
 
         Public Function AdjustGasPriceAsync(TE As TransferEvent, privateKey As String, signerKey As String, coin As CryptoCoin, Optional maxGasSpeed As String = Nothing, Optional allowDecreaseAmount As Boolean = False) As Task(Of TransferEvent) Implements IBlockchainAccess.AdjustGasPriceAsync
@@ -243,16 +248,13 @@ Namespace BlockchainAccess.Wyre
 
         Private Function GetCurrentTxWallets(t As WyreApi.Model.TransferResponse) As List(Of CustomerCryptoWalletInfo)
             Dim res = New List(Of CustomerCryptoWalletInfo)()
-            Dim key = BuildWalletKey(t.Source, t.SourceCurrency)
-            Dim cwi As CustomerCryptoWalletInfo = Nothing
-            If _allWalletsBySrn.TryGetValue(key, cwi) Then
-                res.Add(cwi)
-            End If
 
-            key = BuildWalletKey(t.Dest, t.DestCurrency)
-            If _allWalletsBySrn.TryGetValue(key, cwi) Then
-                res.Add(cwi)
-            End If
+            Dim cwi = FindCustomerWalletInfoBySrn(t.Source, t.SourceCurrency)
+            If cwi IsNot Nothing Then res.Add(cwi)
+
+            cwi = FindCustomerWalletInfoBySrn(t.Dest, t.DestCurrency)
+            If cwi IsNot Nothing Then res.Add(cwi)
+
             Return res
         End Function
 
