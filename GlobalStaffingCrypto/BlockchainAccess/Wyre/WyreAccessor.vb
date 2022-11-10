@@ -20,6 +20,7 @@ Namespace BlockchainAccess.Wyre
         Private _recommendedFeeRate As Dictionary(Of String, Decimal) = New Dictionary(Of String, Decimal)
         Private _txLoader As WyreTxLoader
         Private _allWalletsBySrn As Dictionary(Of String, CustomerCryptoWalletInfo)
+        Private _allWalletsBySrnLoadDate As DateTime
 
         Public Sub New(walletService As IWyreWalletService, apiClient As WyreApi.ApiClient)
             Me.apiClient = apiClient
@@ -150,7 +151,7 @@ Namespace BlockchainAccess.Wyre
 
         Public Async Function GetTransactionDetailsAsync(txID As String, coin As CryptoCoin) As Task(Of BlockchainDetail) Implements IBlockchainAccess.GetTransactionDetailsAsync
             Dim tx As WyreApi.Model.TransferResponse
-            If txID.StartsWith("TF_") Then
+            If txID.StartsWith("TF_") OrElse txID.StartsWith("TR_") Then
                 tx = Await apiClient.GetTransfer(txID).ConfigureAwait(False)
             Else
                 tx = Await apiClient.GetTransferByCustomId(txID).ConfigureAwait(False)
@@ -167,8 +168,8 @@ Namespace BlockchainAccess.Wyre
                 .blockNum = TimeHelper.ConvertToUnixTime(tx.CreatedAt),
                 .coinCode = coin.CoinCode,
                 .ContractAddress = coin.ContractAddress,
-                .From = StripAddressPrefix(tx.Source),
-                .To = StripAddressPrefix(tx.Dest),
+                .From = StripAddressPrefix(Await TryResolveAddressBySrn(tx.Source, tx.SourceCurrency).ConfigureAwait(False)),
+                .To = StripAddressPrefix(Await TryResolveAddressBySrn(tx.Dest, tx.DestCurrency).ConfigureAwait(False)),
                 .txID = If(tx.CustomId, tx.Id),
                 .gasUsed = New BigInteger(tx.TotalFees * CDec(Math.Pow(10, coin.Decimals))),
                 .GasCoinCode = coin.CoinCode
@@ -184,6 +185,21 @@ Namespace BlockchainAccess.Wyre
             End If
 
             Return res
+        End Function
+
+        Private Async Function TryResolveAddressBySrn(srn As String, coinCode As String) As Task(Of String)
+            If Not srn.StartsWith("account:") AndAlso Not srn.StartsWith("wallet:") Then Return srn
+
+            If _allWalletsBySrn Is Nothing OrElse _allWalletsBySrnLoadDate.AddMinutes(15) < DateTime.Now Then
+                Await LoadAllWalletsBySrn().ConfigureAwait(False)
+            End If
+
+            Dim key = BuildWalletKey(srn, coinCode)
+            Dim cwi As CustomerCryptoWalletInfo = Nothing
+            _allWalletsBySrn.TryGetValue(key, cwi)
+
+            'Dim cwi = Await walletService.FindWalletByAddress(srn, coinCode).ConfigureAwait(False)
+            Return If(cwi IsNot Nothing, cwi.Address, srn)
         End Function
 
         Public Function AdjustGasPriceAsync(TE As TransferEvent, privateKey As String, signerKey As String, coin As CryptoCoin, Optional maxGasSpeed As String = Nothing, Optional allowDecreaseAmount As Boolean = False) As Task(Of TransferEvent) Implements IBlockchainAccess.AdjustGasPriceAsync
@@ -240,6 +256,11 @@ Namespace BlockchainAccess.Wyre
             Return res
         End Function
 
+        Private Async Function LoadAllWalletsBySrn() As Task
+            _allWalletsBySrn = Await walletService.GetAllBySrn().ConfigureAwait(False)
+            _allWalletsBySrnLoadDate = DateTime.Now
+        End Function
+
         Public Async Function GetBlockTransactionsAsync(coins As List(Of CryptoCoin), startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent)) Implements IBlockchainAccess.GetBlockTransactionsAsync
             Dim dt1 = TimeHelper.ConvertFromUnixTime(CLng(startBlock))
             'if we already have startBlock, do not load more than 3 days back
@@ -261,7 +282,7 @@ Namespace BlockchainAccess.Wyre
             'this is because internal transfers are not "INCOMING" or "OUTGOING", they are "TRANSFER"
             'so we need to create 1 INCOMING and/or 1 OUTGOING te
 
-            _allWalletsBySrn = Await walletService.GetAllBySrn().ConfigureAwait(False)
+            Await LoadAllWalletsBySrn().ConfigureAwait(False)
 
             For Each t In allTransfers
                 Dim usedWallet = New HashSet(Of String)()
