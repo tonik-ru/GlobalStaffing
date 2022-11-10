@@ -64,19 +64,14 @@ Namespace Biz.Services
             For Each w In wallets.Where(Function(x) Not String.IsNullOrEmpty(x.CoinCode))
                 InsertItemInCache(w.Address, Nothing, w, policy)
                 InsertItemInCache(w.Address, w.CoinCode, w, policy)
+
+                'If w.WalletData IsNot Nothing Then
+                '    InsertItemInCache(w.WalletData.Srn, w.CoinCode, w, policy)
+                'End If
             Next
 
             Dim poolKey = $"WyreWalletsLoaded"
             cache.Insert(poolKey, True, New Soss.Client.CreatePolicy(1439, True), True, False)
-
-            'Dim d = wallets.GroupBy(Function(w) w.Address, StringComparer.OrdinalIgnoreCase) _
-            '    .ToDictionary(Function(x) $"WyreWallet-{x.Key.ToLower()}", Function(x) New Soss.Client.SossObjDescriptor(x.First(), policy, Nothing))
-            'cache.Add(d)
-
-            'Dim bySrn = wallets.Where(Function(x) x.WalletData IsNot Nothing) _
-            '    .GroupBy(Function(w) w.WalletData.Srn, StringComparer.OrdinalIgnoreCase) _
-            '    .ToDictionary(Function(x) $"WyreWallet-{x.Key.ToLower()}", Function(x) New Soss.Client.SossObjDescriptor(x.First(), policy, Nothing))
-            'cache.Add(bySrn)
         End Function
 
         Private Sub InsertItemInCache(address As String, coinCode As String, w As CustomerCryptoWalletInfo, policy As CreatePolicy)
@@ -129,7 +124,7 @@ Namespace Biz.Services
         End Function
 
         Public Function GetAllBySrn() As Task(Of Dictionary(Of String, CustomerCryptoWalletInfo)) Implements IWyreWalletService.GetAllBySrn
-            Return cache.GetOrAddWithPollingAsync("AllWyreBySrn", Function() GetAllBySrnImp(), 1440)
+            Return cache.GetOrAddWithPollingAsync("AllWyreBySrn", Function() GetAllBySrnImp(), 60)
         End Function
 
         Private Async Function GetAllBySrnImp() As Task(Of Dictionary(Of String, CustomerCryptoWalletInfo))
