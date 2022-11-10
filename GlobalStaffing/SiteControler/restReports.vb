@@ -289,7 +289,7 @@ Public Class restReports
                     newRow("Status") = SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(row("confirmStatus"))).Value
                     newRow("From") = row("fromAmountFiat")
                     newRow("To") = row("toAmountFiat")
-                    newRow("Coin") = row("toAmount").ToString & " " & row("toCoinCode").ToString
+                    newRow("Coin") = row("toAmount").ToString.TrimEnd("0"c).TrimEnd("."c) & " " & row("toCoinCode").ToString
                     newRow("Note") = row("notes")
                     newRow("QB Sync") = row("privateInvoiceStatus")
                     newRow("QB") = privateCat
