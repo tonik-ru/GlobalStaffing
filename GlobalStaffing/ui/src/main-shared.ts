@@ -148,11 +148,20 @@ export const handleInit = async () => {
 			if (document.visibilityState == 'visible') {
 				getSessionSettings();
 				startSessionUpdate();
+				clearTimeout(tabTmr);
 			} else {
 				clearInterval(refreshTmr);
+				tabBlurStartTimerToLogoff();
 			}
 		} else {
 			clearInterval(refreshTmr);
 		}
 	}
+
+	let tabTmr;
+	let tabBlurStartTimerToLogoff = () => {
+		tabTmr = setTimeout(() => {
+			userLogoff('expired', true, true);
+		}, 15 * 60 * 1000);
+	};
 };
