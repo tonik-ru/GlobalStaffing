@@ -58,7 +58,7 @@
 		<span class="bg-danger br-100 d-flex lh-1 bg-danger-text ai-c jc-c t-6 fs75 p-a c-p">{list.length}</span>
 	{/if}
 	<span>
-		<SvgIcon icon="bell-o" size={18} className="c-p {$device.mobile ? 'bg-panels-text' : 'bg-panels-text'}" />
+		<SvgIcon icon="bell-o" size={18} className="c-p {$device.mobile ? 'bg-panels-text' : ''}" />
 	</span>
 
 	{#if $device.desktop && showMenu}
