@@ -91,6 +91,11 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowTransfer") Then
                             Return True
                         End If
+                    Case "getwyredeposits", "savewyredeposit"
+                        'deposits new
+                        If p.IsInRole("AllowTransfer") Then
+                            Return True
+                        End If
                     Case "depositwyredepositlist", "deposibuildwyredepositbox", "depositsavewyredeposit", "depositssearch", "depositsrenderhtml"
                         'deposits old
                         If p.IsInRole("AllowTransfer") Then

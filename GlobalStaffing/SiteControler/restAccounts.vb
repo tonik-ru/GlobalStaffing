@@ -79,7 +79,7 @@ Public Class restAccounts
             End If
 
             W = ActiveCustomer.Accounts.FindAccount(r.id)
-            If W.Type = eAccountType.StorageWallet AndAlso SessionBasket.AvailableFunds(W.Address, W.CoinCode) > 0 Then
+            If W.Type = eAccountType.StorageWallet AndAlso W.IsTransferAllowed AndAlso SessionBasket.AvailableFunds(W.Address, W.CoinCode) > 0 Then
                 errors.Add(New DataItem With {.ID = "critical", .Value = "Account must be empty in order to remove it"})
             End If
 
@@ -135,7 +135,7 @@ Public Class restAccounts
                     errors.Add(New DataItem With {.ID = "cboApp", .Value = "Another Account already mapped to this wallet"})
                 End If
             Else
-                If W.Type = eAccountType.StorageWallet AndAlso SessionBasket.AvailableFunds(W.Address, W.CoinCode) > 0 Then
+                If W.Type = eAccountType.StorageWallet AndAlso W.IsTransferAllowed AndAlso SessionBasket.AvailableFunds(W.Address, W.CoinCode) > 0 Then
                     errors.Add(New DataItem With {.ID = "critical", .Value = "Account must be empty in order to remove it"})
                 End If
             End If

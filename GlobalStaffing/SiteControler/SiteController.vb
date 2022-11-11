@@ -423,6 +423,19 @@ Public Class SiteController
 #Region "Deposits"
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getWyreDeposits(<FromBody> req As GetWyreDepositsInput) As HttpResponseMessage
+        Return restDeposit.GetWyreDeposits(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveWyreDeposit(<FromBody> req As SaveWyreDepositInput) As HttpResponseMessage
+        Return restDeposit.SaveWyreDeposit(Request, req)
+    End Function
+
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function depositWyreDepositList() As HttpResponseMessage
         Return siteDeposits.WyreDepositList(Request)
     End Function

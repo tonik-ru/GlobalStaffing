@@ -503,6 +503,7 @@
     <Compile Include="Controller\Objects\Dto\GetReportsInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetTicketsInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetTransactionFeesInput.vb" />
+    <Compile Include="Controller\Objects\Dto\GetWyreDepositsInput.vb" />
     <Compile Include="Controller\Objects\Dto\InvoicePaymentMapping.vb" />
     <Compile Include="Controller\Objects\Dto\ReplenishFeeAccountInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveAccountBulkInput.vb" />
@@ -512,9 +513,12 @@
     <Compile Include="Controller\Objects\Dto\SaveNFTClientInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTDocumentInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTPaymentAccountInput.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveWyreDepositInput.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveWyreDepositResult.vb" />
     <Compile Include="Controller\Objects\Dto\TransactionViewCredit.vb" />
     <Compile Include="Controller\Objects\Dto\UnblockUserInput.vb" />
     <Compile Include="Controller\Objects\Dto\VerifyIdentityInput.vb" />
+    <Compile Include="Controller\Objects\Dto\WyreDeposit.vb" />
     <Compile Include="Controller\Objects\KYCcustomer.vb" />
     <Compile Include="Core\CacheManager\JsonCacheSerializer.vb" />
     <Compile Include="Controller\Biz\Services\Nft\NftTokenService.vb" />
@@ -754,6 +758,7 @@
       <DependentUpon>reports.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
+    <Compile Include="SiteControler\restDeposit.vb" />
     <Compile Include="SiteControler\TransactionsSaveInvoiceV2Input.vb" />
     <Compile Include="Transactions - Copy.aspx.designer.vb">
       <DependentUpon>Transactions.old</DependentUpon>
