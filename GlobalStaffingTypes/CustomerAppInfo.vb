@@ -13,7 +13,7 @@ Public Class CustomerAppInfo
         BankName = r.Field(Of String)("bankName")
         CustomerId = r.Field(Of Integer)("customerId")
         ThemeId = r.Field(Of Integer)("themeId")
-        BankName = r.Field(Of String)("network")
+        Network = r.Field(Of String)("network")
         Provider = DirectCast(r.Field(Of Integer)("providerId"), eNetworkProvider)
     End Sub
 End Class
