@@ -74,7 +74,7 @@ Public Class restAccounts
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
 
         For Each r In req.data
-            If r.status <> eStatus.Deleted Then
+            If r.status <> eStatus.Deleted AndAlso r.status <> eStatus.Updated Then
                 errors.Add(New DataItem With {.ID = "critical", .Value = "Status is not supported"})
             End If
 

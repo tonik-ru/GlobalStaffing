@@ -24,6 +24,8 @@ Namespace Controller.ErrorHandler
                 errors.Add(New DataItem With {.ID = "critical", .Value = ex.Message, .Value2 = DirectCast(ex, gsExceptionEx).Data1, .Value3 = DirectCast(ex, gsExceptionEx).Data2})
             ElseIf ex.Message.StartsWith("UVE:") Then
                 errors.Add(New DataItem With {.ID = "critical", .Value = ex.Message.Replace("UVE:", "")})
+            ElseIf ex.Message.StartsWith("TES: ") Then
+                errors.Add(New DataItem With {.ID = "critical", .Value = ex.Message.Replace("TES: ", "")})
             ElseIf SessionBasket.IsLocalAccess OrElse ConfigurationManager.AppSettings.Item("showErrorStack") = "1" Then
                 errors.Add(New DataItem With {.ID = "abort", .Value = "Unexpected error occured. Error reference Code - " & errId & vbCrLf & ex.ToString})
             Else

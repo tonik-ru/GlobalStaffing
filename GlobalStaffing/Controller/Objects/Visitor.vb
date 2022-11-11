@@ -257,6 +257,9 @@ Public Class Visitor
     'End Function
 
     Public Function Login(CN As SqlConnection, Username As String, Password As String, Fingerprint As String, InviteID As Integer, lauc As String, lld As String, lad As String) As DataItem
+        If String.IsNullOrEmpty(Fingerprint) Then
+            Throw New gsException("Browser identification is missing")
+        End If
 
         Dim matches As MatchCollection = Regex.Matches(Fingerprint, "(?<name>.+?)\=(?<value>.*?)(\Z|\&)")
         Dim data As New Dictionary(Of String, String)
