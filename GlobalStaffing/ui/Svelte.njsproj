@@ -382,6 +382,10 @@
     <Content Include="src\components\Backoffice\components\ActivityLogView.svelte" />
     <Content Include="src\components\Backoffice\components\UserAccountsView.svelte" />
     <Content Include="src\components\Backoffice\components\UserDetailsView.svelte" />
+    <Content Include="src\components\Backoffice\NFT\MinersDashboard\Credits.svelte" />
+    <Content Include="src\components\Backoffice\NFT\MinersDashboard\Dashboard.svelte" />
+    <Content Include="src\components\Backoffice\NFT\MinersDashboard\MinersDashboard.svelte" />
+    <Content Include="src\components\Backoffice\NFT\MintTool.svelte" />
     <Content Include="src\components\Backoffice\Users.svelte" />
     <Content Include="src\components\Dashboard\components\BalanceViewer.svelte" />
     <Content Include="src\components\Dashboard\components\DashboardToolBar.svelte" />
@@ -430,9 +434,6 @@
     <Content Include="src\components\MobileMaintenance.svelte" />
     <Content Include="src\components\modals\BSHandler.svelte" />
     <Content Include="src\components\modals\HelpDeskViewTicket.svelte" />
-    <Content Include="src\components\NFT\MinersDashboard\Credits.svelte" />
-    <Content Include="src\components\NFT\MinersDashboard\Dashboard.svelte" />
-    <Content Include="src\components\NFT\MinersDashboard\MinersDashboard.svelte" />
     <Content Include="src\components\Payments\AmountScreen.svelte" />
     <Content Include="src\components\Payments\BankInformation.svelte" />
     <Content Include="src\components\Payments\Components\ExchangeConfig.svelte" />
@@ -705,6 +706,8 @@
     <Folder Include="src\components\Announcements\" />
     <Folder Include="src\components\Backoffice\" />
     <Folder Include="src\components\Backoffice\components\" />
+    <Folder Include="src\components\Backoffice\NFT\" />
+    <Folder Include="src\components\Backoffice\NFT\MinersDashboard\" />
     <Folder Include="src\components\Dashboard" />
     <Folder Include="src\components\Dashboard\components\" />
     <Folder Include="src\components\elements" />
@@ -719,8 +722,6 @@
     <Folder Include="src\components\loaders\layouts\" />
     <Folder Include="src\components\Login" />
     <Folder Include="src\components\modals" />
-    <Folder Include="src\components\NFT\" />
-    <Folder Include="src\components\NFT\MinersDashboard\" />
     <Folder Include="src\components\Payments" />
     <Folder Include="src\components\Payments\Components\" />
     <Folder Include="src\components\Reports\" />
@@ -757,10 +758,10 @@
   </ItemGroup>
   <ItemGroup>
     <TypeScriptCompile Include="src\components\AddressBook\services.ts" />
+    <TypeScriptCompile Include="src\components\Backoffice\NFT\MinersDashboard\services.ts" />
     <TypeScriptCompile Include="src\components\Backoffice\services.ts" />
     <TypeScriptCompile Include="src\components\loaders\topPageLoader.ts" />
     <TypeScriptCompile Include="src\components\modals\recurringModals.ts" />
-    <TypeScriptCompile Include="src\components\NFT\MinersDashboard\services.ts" />
     <TypeScriptCompile Include="src\components\Reports\services.ts" />
     <TypeScriptCompile Include="src\components\Transactions\services.ts" />
     <TypeScriptCompile Include="src\global.d.ts" />

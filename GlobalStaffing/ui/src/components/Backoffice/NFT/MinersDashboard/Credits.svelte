@@ -1,13 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { SvgIcon, Modal, Input, ToggleButton, Dropdown, Label, Button, VirtualList, DataGrid } from '../../../services/elements';
+	import { SvgIcon, Modal, Input, ToggleButton, Dropdown, Label, Button, VirtualList, DataGrid } from '../../../../services/elements';
 	import { CreditsInterface, Credits } from './services';
-	import { menus } from '../../../services/utilities/stores';
-	import { permissions } from '../../../services/utilities/permissions';
-	import { ActivityLoader } from '../../../services/loaders';
-	import { FormatString } from '../../../services/utilities/format';
-	import AuthCheck from '../../modals/AuthCheck.svelte';
-	import { transactionStatuses } from '../../../services/misc/types';
+	import { permissions } from '../../../../services/utilities/permissions';
+	import { ActivityLoader } from '../../../../services/loaders';
+	import { FormatString } from '../../../../services/utilities/format';
+	import AuthCheck from '../../../modals/AuthCheck.svelte';
+	import { transactionStatuses } from '../../../../services/misc/types';
 
 	let mounted = false;
 	const core = new Credits();
@@ -80,7 +79,8 @@
 					itemsConstructor="text:tag,value:id"
 					itemAddonSubText="tag2"
 					search
-					bind:selectedValue={$CreditsInterface.credit.toCustomerID} />
+					bind:selectedValue={$CreditsInterface.credit.toCustomerID}
+				/>
 			</div>
 			<div class="col-12">
 				<Input label="Reason" placeholder="Reason..." required type="text" size="xl" bind:value={$CreditsInterface.credit.reason} />
@@ -93,7 +93,8 @@
 					items={$CreditsInterface.ui.listOfCoins}
 					itemsConstructor="text:coinCodeDisplay,value:coinCode,value2:coinCodeDisplay,sub:displayName"
 					bind:selectedValue={$CreditsInterface.credit.coinCode}
-					bind:selectedValue2={$CreditsInterface.credit.coinCodeDisplay} />
+					bind:selectedValue2={$CreditsInterface.credit.coinCodeDisplay}
+				/>
 			</div>
 			<div class="col-12">
 				<Label text="Amount" />
@@ -108,7 +109,8 @@
 						format="currency"
 						decimals={0}
 						bind:value={$CreditsInterface.credit.amountMasked}
-						bind:valueUnmasked={$CreditsInterface.credit.amount} />
+						bind:valueUnmasked={$CreditsInterface.credit.amount}
+					/>
 
 					<!-- <Dropdown
 						coins

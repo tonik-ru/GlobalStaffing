@@ -21,16 +21,16 @@
 		ColorSelector,
 		TextArea,
 		Link,
-	} from '../../../services/elements';
+		Tabs,
+	} from '../../../../services/elements';
 	import { Miners, MinersInterface, Assets } from './services';
-	import { permissions } from '../../../services/utilities/permissions';
+	import { permissions } from '../../../../services/utilities/permissions';
 	import { delegate } from 'tippy.js';
 	import { fly } from 'svelte/transition';
-	import { device, runA11yKeyup } from '../../../services/utilities/general';
-	import Data from '../../../services/utilities/data';
-	import { ActivityLoader } from '../../../services/loaders';
-	import { FormatString } from '../../../services/utilities/format';
-	import Tabs from '../../elements/Tabs.svelte';
+	import { device, runA11yKeyup } from '../../../../services/utilities/general';
+	import Data from '../../../../services/utilities/data';
+	import { ActivityLoader } from '../../../../services/loaders';
+	import { FormatString } from '../../../../services/utilities/format';
 	import { afterUrlChange } from '@roxi/routify';
 
 	const core = new Miners();

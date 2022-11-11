@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Daterange, Dropdown, Button, DataGrid, PieMinimal } from '../../../services/elements';
+	import { Daterange, Dropdown, Button, DataGrid, PieMinimal } from '../../../../services/elements';
 	import { DashboardInterface, Dashboard, powerType } from './services';
-	import { device } from '../../../services/utilities/general';
-	import { ActivityLoader } from '../../../services/loaders';
+	import { device } from '../../../../services/utilities/general';
+	import { ActivityLoader } from '../../../../services/loaders';
 
 	let mounted = false;
 	const core = new Dashboard();
@@ -54,7 +54,8 @@
 								{ text: 'Tickets', value: 4 },
 								{ text: 'Online', value: 5 },
 							]}
-							bind:selectedValue={$DashboardInterface.getNFTLocationHeatmap.payLoad.reportID} />
+							bind:selectedValue={$DashboardInterface.getNFTLocationHeatmap.payLoad.reportID}
+						/>
 					</div>
 
 					<div class="col-12 col-md-3">
@@ -62,7 +63,8 @@
 							label="Location"
 							items={$DashboardInterface.getNFTLocations.response}
 							itemsConstructor="text:name,value:id"
-							bind:selectedValue={$DashboardInterface.getNFTLocationHeatmap.payLoad.locationID} />
+							bind:selectedValue={$DashboardInterface.getNFTLocationHeatmap.payLoad.locationID}
+						/>
 					</div>
 
 					<div class="col-12 col-md-3">
@@ -70,7 +72,8 @@
 							label="Date Range"
 							preset="last 30 days"
 							bind:startDate={$DashboardInterface.getNFTLocationHeatmap.payLoad.fromDt}
-							bind:endDate={$DashboardInterface.getNFTLocationHeatmap.payLoad.toDt} />
+							bind:endDate={$DashboardInterface.getNFTLocationHeatmap.payLoad.toDt}
+						/>
 					</div>
 				</div>
 				<div class="d-flex ai-e jc-e">
@@ -95,11 +98,21 @@
 							series={[
 								{ name: 'Online', data: $DashboardInterface.getNFTLocations.selectedLocation.online },
 								{ name: 'Offline', data: $DashboardInterface.getNFTLocations.selectedLocation.offline },
-							]} />
+							]}
+						/>
 						<div>
-							<span class="db"><span class="text-muted">Installed: </span><b>{$DashboardInterface.getNFTLocations.selectedLocation.totalUnits}</b></span>
-							<span class="db"><span class="text-muted">Online: </span><b class="text-success">{$DashboardInterface.getNFTLocations.selectedLocation.online}</b></span>
-							<span class="db"><span class="text-muted">Offline: </span><b class="text-danger">{$DashboardInterface.getNFTLocations.selectedLocation.offline}</b></span>
+							<span class="db">
+								<span class="text-muted">Installed:</span>
+								<b>{$DashboardInterface.getNFTLocations.selectedLocation.totalUnits}</b>
+							</span>
+							<span class="db">
+								<span class="text-muted">Online:</span>
+								<b class="text-success">{$DashboardInterface.getNFTLocations.selectedLocation.online}</b>
+							</span>
+							<span class="db">
+								<span class="text-muted">Offline:</span>
+								<b class="text-danger">{$DashboardInterface.getNFTLocations.selectedLocation.offline}</b>
+							</span>
 						</div>
 					</div>
 				</div>
@@ -118,16 +131,30 @@
 				<div class="col-12 col-md-6 d-flex flex-column">
 					<div class="d-flex flex-column gap-1 p-3 b-r bg-white ss  flex-1">
 						<h6>Location Information</h6>
-						<span class="db"><span class="text-muted">Name: </span><b>{$DashboardInterface.getNFTLocations.selectedLocation.name}</b></span>
-						<span class="db"
-							><span class="text-muted">Country/State: </span><b
-								>{$DashboardInterface.getNFTLocations.selectedLocation.country}
-								{$DashboardInterface.getNFTLocations.selectedLocation.state ? ' / ' + $DashboardInterface.getNFTLocations.selectedLocation.state : ''}</b
-							></span>
-						<span class="db"><span class="text-muted">Average Cost: </span><b>{$DashboardInterface.getNFTLocations.selectedLocation.avgCost}</b></span>
-						<span class="db"><span class="text-muted">Power Type: </span><b>{powerType($DashboardInterface.getNFTLocations.selectedLocation.powerType)}</b></span>
+						<span class="db">
+							<span class="text-muted">Name:</span>
+							<b>{$DashboardInterface.getNFTLocations.selectedLocation.name}</b>
+						</span>
+						<span class="db">
+							<span class="text-muted">Country/State:</span>
+							<b>
+								{$DashboardInterface.getNFTLocations.selectedLocation.country}
+								{$DashboardInterface.getNFTLocations.selectedLocation.state ? ' / ' + $DashboardInterface.getNFTLocations.selectedLocation.state : ''}
+							</b>
+						</span>
+						<span class="db">
+							<span class="text-muted">Average Cost:</span>
+							<b>{$DashboardInterface.getNFTLocations.selectedLocation.avgCost}</b>
+						</span>
+						<span class="db">
+							<span class="text-muted">Power Type:</span>
+							<b>{powerType($DashboardInterface.getNFTLocations.selectedLocation.powerType)}</b>
+						</span>
 						{#if $DashboardInterface.getNFTLocations.selectedLocation.basePriceMarketPairID}
-							<span class="db"><span class="text-muted">Base Price: </span><b>~$DashboardInterface.getNFTLocations.selectedLocation.basePriceMarketPairID</b></span>
+							<span class="db">
+								<span class="text-muted">Base Price:</span>
+								<b>~$DashboardInterface.getNFTLocations.selectedLocation.basePriceMarketPairID</b>
+							</span>
 						{/if}
 					</div>
 				</div>
@@ -147,7 +174,8 @@
 						dynamicHeaders={Array(isle.binPerShelfCount > 21 ? isle.binPerShelfCount + 1 : 22)
 							.fill(isle.binPerShelfCount > 21 ? isle.binPerShelfCount + 1 : 22)
 							.map((i, index) => (i = { text: index == 0 ? '' : String(isle.allBinNames[index - 1] ? isle.allBinNames[index - 1] : '') }))}
-						thClass="text-center p0">
+						thClass="text-center p0"
+					>
 						{#each Array(isle.shelfCount) as shelf, si}
 							<div class="g-r p0">
 								<div class="g-c  p0 text-center align-vm" style="height:40px; background: var(--table-th-bg);color: var(--table-th-text-color);" data-tip="Shelf {si + 1}">
@@ -160,7 +188,8 @@
 											class="g-c fs80 bl-1 p-1 text-center align-vm overflow-h"
 											style={isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].empty
 												? ''
-												: `background-color:${gridStatusColors(isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].level)}`}>
+												: `background-color:${gridStatusColors(isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].level)}`}
+										>
 											{#if !isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].empty}
 												{isle.data[isle.allShelfNames[si]][isle.allBinNames[bi]].value}
 											{/if}

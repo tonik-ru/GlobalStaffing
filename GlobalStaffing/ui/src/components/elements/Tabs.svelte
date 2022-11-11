@@ -82,6 +82,7 @@
 		path?: any;
 		name?: string;
 		title?: string;
+		pageTitle?: string;
 		url?: string;
 		icon?: string;
 		iconSize?: number;
