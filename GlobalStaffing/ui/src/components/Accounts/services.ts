@@ -726,7 +726,7 @@ export class Accounts {
 
 	saveAccountBulk = async (data) => {
 		// const _AccountsInterface = get(AccountsInterface);
-		const response = await fetch.POSTJSON('saveAccountBulk', { data });
+		const response = await fetch.POSTJSON('saveAccountBulk', { data: [data] });
 		if (response.ok) {
 			return true;
 		}
