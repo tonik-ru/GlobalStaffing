@@ -724,17 +724,31 @@ export class Accounts {
 		await this.initPage(true);
 	};
 
+	saveAccountBulk = async (data) => {
+		// const _AccountsInterface = get(AccountsInterface);
+		const response = await fetch.POSTJSON('saveAccountBulk', { data });
+		if (response.ok) {
+			return true;
+		}
+		return false;
+	};
+
 	updateAccount = async (fromDashboard = false) => {
 		let result;
 		const _AccountsEditInterface = get(AccountsEditInterface);
 		if (
-			_AccountsEditInterface.data['type'] === accountType.IncomeWallet ||
-			_AccountsEditInterface.data['type'] === accountType.StorageWallet ||
-			_AccountsEditInterface.data['type'] === accountType.InterestWalet ||
-			_AccountsEditInterface.data['type'] === accountType.Bank
+			!_AccountsEditInterface.data['multiCoin'] &&
+			(_AccountsEditInterface.data['type'] === accountType.IncomeWallet ||
+				_AccountsEditInterface.data['type'] === accountType.StorageWallet ||
+				_AccountsEditInterface.data['type'] === accountType.InterestWalet ||
+				_AccountsEditInterface.data['type'] === accountType.Bank)
 		) {
 			_AccountsEditInterface.data['status'] = 3;
 			result = await this.saveAccount(_AccountsEditInterface.data);
+			// result = await this.saveAccountBulk(_AccountsEditInterface.data);
+		} else if (_AccountsEditInterface.data['multiCoin']) {
+			_AccountsEditInterface.data['status'] = 3;
+			result = await this.saveAccountBulk(_AccountsEditInterface.data);
 		}
 
 		// THIS CODE NEEDS TO BE REPLACED COMPLETELY - THERE MUST NEVER BE ANY LOGIC THAT LOOKS FOR HARDCODED CURRENCY SYMBOL! SERVER MUST BRING STRIPPED UNFORMATTED DATA

@@ -823,7 +823,7 @@ export class Accounts {
 						onClick: () => window.open(sub.blockchainExternalURL, '_blank'),
 				  }
 				: null,
-			{ text: 'Edit Account', value: sub.id, onClick: () => accountEdit(sub) },
+			// { text: 'Edit Account', value: sub.id, onClick: () => accountEdit(sub) }, // disabling for subaccounts
 			!sub.isDefault && sub.typeAccount != 'rewardswallet' && !sub.isCreditAccount
 				? { text: 'Delete Account', value: sub.id, onClick: () => this.deleteApp(sub, advancedMode), class: 'text-danger' }
 				: null,
