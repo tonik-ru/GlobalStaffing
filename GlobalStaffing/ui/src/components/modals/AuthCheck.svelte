@@ -90,7 +90,8 @@
 			on:clickclose={rejectAgreement}
 			on:close
 			on:submit={handleAgreement}
-			{...$$restProps}>
+			{...$$restProps}
+		>
 			<div class="overflow-y-a db w100 text-start" style="max-height:40vh;">
 				{data.agreementContent}
 			</div>
@@ -111,7 +112,8 @@
 			on:close
 			on:clickclose
 			on:submit={handleAuthReturn}
-			{...$$restProps}>
+			{...$$restProps}
+		>
 			{#if message}
 				<p>{message}</p>
 			{/if}
@@ -129,7 +131,8 @@
 								nativeAutocomplete={false}
 								bind:value={answers['q' + (index + 1)]}
 								className="w100 maxW70 mx-auto"
-								componentClass=" s__2 w100 mx-auto text-center border-round mb-2" />
+								componentClass=" s__2 w100 mx-auto text-center border-round mb-2"
+							/>
 						</div>
 					{/each}
 					<hr />
@@ -139,13 +142,15 @@
 			{#if data.pin}
 				<Input
 					type="pin"
+					inputmode="numeric"
 					nativeAutocomplete={false}
 					required="silent"
 					placeholder="PIN Code"
 					autocomplete="off"
 					bind:value={authentication.pin}
 					className="w100 maxW70 mx-auto"
-					componentClass=" s__2 w100 mx-auto text-center border-round mb-2" />
+					componentClass=" s__2 w100 mx-auto text-center border-round mb-2"
+				/>
 			{/if}
 
 			{#if data.sms}
@@ -157,7 +162,8 @@
 					autocomplete="off"
 					bind:value={authentication.sms}
 					className="w100 maxW70 mx-auto"
-					componentClass=" s__2 w100 mx-auto text-center border-round mb-2" />
+					componentClass=" s__2 w100 mx-auto text-center border-round mb-2"
+				/>
 			{/if}
 
 			{#if data.email}
@@ -169,7 +175,8 @@
 					autocomplete="off"
 					bind:value={authentication.email}
 					className="w100 maxW70 mx-auto"
-					componentClass=" s__2 w100 mx-auto text-center border-round mb-2" />
+					componentClass=" s__2 w100 mx-auto text-center border-round mb-2"
+				/>
 			{/if}
 			{#if data.pass}
 				<Input
@@ -180,7 +187,8 @@
 					autocomplete="off"
 					bind:value={authentication.pass}
 					className="w100 maxW70 mx-auto"
-					componentClass=" s__2 w100 mx-auto text-center border-round mb-2" />
+					componentClass=" s__2 w100 mx-auto text-center border-round mb-2"
+				/>
 			{/if}
 
 			{#if data.twoFA}
@@ -197,7 +205,8 @@
 						placeholder="2FA Code"
 						name="2fa"
 						bind:value={authentication.twoFA}
-						componentClass=" s__2 mx-auto w100 text-center border-round" />
+						componentClass=" s__2 mx-auto w100 text-center border-round"
+					/>
 					<div class="p-a l-r" style="top:2px;">
 						<Countdown
 							isClock
@@ -210,7 +219,8 @@
 							reverse
 							style="width:25px;"
 							className="p-2 m-0 text-muted-light"
-							on:done={() => (authentication.twoFA = '')} />
+							on:done={() => (authentication.twoFA = '')}
+						/>
 					</div>
 				</div>
 			{/if}
