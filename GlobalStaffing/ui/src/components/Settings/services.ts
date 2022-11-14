@@ -594,7 +594,7 @@ export class UserSettings {
 
 				modal.modalOpen = true;
 				modal.modalType = 'success';
-				modal.modalTitle = 'Password Reset Successful';
+				modal.modalTitle = 'Password Reset Successfully';
 				modal.modalText = `Your password was changed successfully and will be required on your next login.`;
 				modal.create();
 			}

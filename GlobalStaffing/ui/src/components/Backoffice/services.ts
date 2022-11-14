@@ -78,6 +78,12 @@ class UnblockUserClass {
 	ipAddress: string = undefined;
 }
 
+class TierChange {
+	id: number;
+	tierLevel: number;
+	open: boolean;
+}
+
 export const BackofficeInterface = writable(new getUsers());
 export const UsersResult = writable(new getUsersResult());
 export const UserDetails = writable(new userDetails());
@@ -85,6 +91,7 @@ export const VerifyIdentityUI = writable(new VIUI());
 export const VerifiedIdentities = writable([]);
 export const ChangePhoneEmail = writable(new VerifyPhoneEmailClass());
 export const UnblockUserInterface = writable(new UnblockUserClass());
+export const TierChangeInterface = writable(new TierChange());
 
 export class Backoffice {
 	getUsers = async () => {
@@ -265,5 +272,22 @@ export class Backoffice {
 			res = await response.json();
 		}
 		return res;
+	};
+
+	tierChange = async (account, save) => {
+		if (!save) {
+			const _TierChangeInterface: TierChange = {
+				open: true,
+				id: account.id,
+				tierLevel: account.tierID,
+			};
+			storeUpdate(TierChangeInterface, _TierChangeInterface);
+		} else {
+			const _TierChangeInterface = get(TierChangeInterface);
+			let response = await fetch.POSTJSON('saveCustomerTier', { id: _TierChangeInterface.id, tierId: _TierChangeInterface.tierLevel });
+			if (response.ok) {
+				await recurringModals.success();
+			}
+		}
 	};
 }

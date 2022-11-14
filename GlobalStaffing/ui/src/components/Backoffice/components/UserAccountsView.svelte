@@ -5,7 +5,7 @@
 	import ActivityLoader from '../../loaders/ActivityLoader.svelte';
 	import { ReportsFactory, type passBuild } from '../../Reports/services';
 	import { permissions } from '../../../services/utilities/permissions';
-	import { Backoffice } from '../services';
+	import { Backoffice, TierChangeInterface } from '../services';
 
 	export let UserDetailsStore;
 	export let user;
@@ -136,7 +136,7 @@
 							items={[
 								{ text: 'Transactions', onClick: () => accountTransactions(item) },
 								{ text: 'Paid Fees (Gas)', onClick: () => prepareGasData(item) },
-								{ text: 'Change Tier', class: item.isMaster && $permissions.compliance ? 'disabled' : 'disabled' },
+								{ text: 'Change Tier', class: item.isMaster && $permissions.compliance ? '' : 'disabled', onClick: () => core.tierChange(item, false) },
 							]}
 						/>
 					</div>
@@ -191,6 +191,23 @@
 				</div>
 			{/each}
 		</DataGrid>
+	</Modal>
+{/if}
+
+{#if $TierChangeInterface.open}
+	<Modal bind:open={$TierChangeInterface.open} kind="crystal" width={500} on:submit={() => core.tierChange(null, true)}>
+		<Dropdown
+			required
+			label="Tier Level"
+			items={[
+				{ text: '1', value: 1 },
+				{ text: '2', value: 2 },
+				{ text: '3', value: 3 },
+				{ text: '4', value: 4 },
+				{ text: '5', value: 5 },
+			]}
+			bind:selectedValue={$TierChangeInterface.tierLevel}
+		/>
 	</Modal>
 {/if}
 

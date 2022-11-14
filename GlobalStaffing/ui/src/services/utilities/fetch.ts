@@ -6,7 +6,7 @@ import { LOCATION_API } from './urls';
 import { userLogoff } from '../../components/Login/services';
 import { isProduction } from './general';
 import { ModalCreate } from '../../components/modals/modalHandler';
-import { latestFetchStatus, storeUpdate } from './stores';
+import { latestFetchStatus, storeUpdate, route } from './stores';
 import { MW, goto } from './urls';
 
 const storage = new Storage();
@@ -388,6 +388,8 @@ const runFetch = async (actionName, config, silent: boolean = false, options?: f
 };
 
 const sessionErrorsHandler = (error) => {
+	let _route = get(route);
+
 	if (!error) return;
 	if (error.Message) {
 		if (error.Message.toLowerCase() == 'session expired') {
@@ -401,7 +403,9 @@ const sessionErrorsHandler = (error) => {
 			modal.modalText = 'Your user is missing permissions to view this page. Please check with your account manager or contact our support team.';
 			modal.modalProps = { kind: 'full', actionText: 'Contact Support', icon: '/nopack/animated-error', allowTopClose: false };
 			modal.modalOnSubmit = () => location.replace('/helpdesk');
-			modal.modalOnClose = () => location.replace('/');
+			if (_route.modalComponent.modals <= 1) {
+				modal.modalOnClose = () => location.replace('/');
+			}
 			modal.create();
 		}
 	} else {
