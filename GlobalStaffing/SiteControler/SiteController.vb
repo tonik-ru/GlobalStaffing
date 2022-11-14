@@ -1129,7 +1129,7 @@ Public Class SiteController
     End Function
 
     <HttpPost>
-    <Controller.Auth.UserAuthAttribute> <Controller.Auth.bbaAuthorizeAttrubute>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function saveCustomerTier(<FromBody> req As SaveCustomerTierInput) As HttpResponseMessage
         Return restUsers.SaveCustomerTier(Request, req)
     End Function
