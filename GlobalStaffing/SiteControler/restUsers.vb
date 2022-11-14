@@ -776,7 +776,7 @@ Public Class restUsers
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", req.id))
         params.Add(New SqlParameter("@versionStamp", DBNull.Value))
-        params.Add(New SqlParameter("@activeStatus", req.tierId))
+        params.Add(New SqlParameter("@tierID", req.tierId))
 
         Dim dt As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
 
