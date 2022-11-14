@@ -270,8 +270,10 @@ Public Class Form1
                 pList.Add(New SqlParameter("@a", W.address))
                 pList.Add(New SqlParameter("@u", 0))
                 pList.Add(New SqlParameter("@c", W.CoinCode))
-                Dim DT = Await DB.ExecuteTextDTAsync(CN, "SELECT * FROM ftAvailableBalanace (@cid,@a,@u,@c)", pList.ToArray, False).ConfigureAwait(False)
-                Dim dbAmount As Decimal = GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("amountCoin")) + GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("amountCoinPending"))
+                Dim DT = Await DB.ExecuteTextDTAsync(CN, "SELECT * FROM ftAvailableBalanace (@cid,@a,@u,@c,1)", pList.ToArray, False).ConfigureAwait(False)
+                Dim dbAmount As Decimal = GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("amountCoin"))
+                Dim dbPending As Decimal = GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("amountCoinPending"))
+                Dim dbToPending As Decimal = GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("toAmountCoinPending"))
 
                 Dim address As String = W.address
                 Dim coinCode As String = W.CoinCode
@@ -301,16 +303,19 @@ Public Class Form1
                     'If coin.isUSDCoin Then
                     '    bcAmount = Math.Round(bcAmount, 2)
                     'End If
-                    If dbAmount <> bcAmount Then
+                    If dbAmount <> bcAmount AndAlso
+                        (dbAmount + dbPending) <> bcAmount AndAlso
+                        (dbAmount + dbToPending) <> bcAmount AndAlso
+                        (dbAmount + dbToPending + dbPending) <> bcAmount Then
                         If profileID = 0 Then
                             DT = Await DB.ExecuteTextDTAsync(CN, "select top 1 id from destinationProfile where customerID=@cid and profileType =1 and incomingTransfer =1", {New SqlParameter("@cid", CustomerID)}, False)
                             If DT.Rows.Count > 0 Then
                                 profileID = GlobalStaffing.Common.ConvertInteger(DT.Rows(0)("id"))
                             End If
                         End If
-                        Dim amount As Decimal = bcAmount - dbAmount
+                        Dim amount As Decimal = bcAmount - (dbAmount + dbToPending + dbPending)
                         Dim amountFiat As Decimal = Await GlobalStaffing.CoinRates.ConvertAmountAsync(coin.CoinCode, GlobalStaffing.Common.ConvertString(R("fiatCode")), amount).ConfigureAwait(False)
-                        Report("   " & W.address & " " & W.CoinCode & "(" & W.network & ") DB: " & dbAmount & " BC: " & bcAmount & " Diff: " & dbAmount - bcAmount)
+                        Report("   " & W.address & " " & W.CoinCode & "(" & W.network & ") DB: " & (dbAmount + dbToPending + dbPending) & " BC: " & bcAmount & " Diff: " & (dbAmount + dbToPending + dbPending) - bcAmount)
 
                         If Not checkOnly Then
                             pList.Clear()
@@ -532,6 +537,9 @@ group by p.id, p.entryWallet, p.entryWalletBTC,p.privateKeyID", Nothing, False).
 
         cboLooseInter.Items.Add("---")
         cboLooseInter.Items.Add("0xD62897AbcBC39d0d90c8CD400396365D67166004")
+        GlobalStaffingCrypto.Services.ServiceFactory.RegisterSingletonService(Of GlobalStaffingCrypto.Services.IWyreWalletService)(Function() GlobalStaffing.Biz.Services.ServiceFactory.GetWyreCustomerWalletService())
+        GlobalStaffingCrypto.Services.ServiceFactory.RegisterSingletonService(Of GlobalStaffingCrypto.Services.IWyreApiKeyService)(Function() GlobalStaffing.Biz.Services.ServiceFactory.GetWyreApiKeyService())
+        GlobalStaffing.Biz.Services.ServiceFactory.RegisterSingletonService(Of GlobalStaffing.ILogger)(Function() New GlobalStaffingService.Logger())
     End Sub
 
     Private Sub SplitContainer1_Panel1_Paint(sender As Object, e As PaintEventArgs) Handles SplitContainer1.Panel1.Paint

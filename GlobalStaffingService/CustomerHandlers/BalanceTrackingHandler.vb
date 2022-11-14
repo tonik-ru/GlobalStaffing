@@ -131,7 +131,7 @@ Public Class BalanceTrackingHandler
         Try
             coin = Coins.FindCoin(coinCode, network)
         Catch ex As Exception
-            Throw New Exception($"Error getting coin for appID:{A.ID} / accID:{W.ID}", ex)
+            Throw New Exception($"Error getting coin {coinCode}:{network} for appID:{A?.ID} / accID:{W?.ID}", ex)
         End Try
         Dim bcAmount As Decimal
         If coin IsNot Nothing Then

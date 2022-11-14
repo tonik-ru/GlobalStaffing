@@ -168,6 +168,10 @@
       <Project>{fe0c44e2-d944-4a6f-8e8a-d63759cdf301}</Project>
       <Name>GlobalStaffingCrypto</Name>
     </ProjectReference>
+    <ProjectReference Include="..\GlobalStaffingService\GlobalStaffingService.vbproj">
+      <Project>{070ff608-450e-474b-9777-9fa4d2325236}</Project>
+      <Name>GlobalStaffingService</Name>
+    </ProjectReference>
     <ProjectReference Include="..\GlobalStaffingTypes\GlobalStaffingTypes.vbproj">
       <Project>{29f74fb4-772a-4f00-88de-69b3eea0c683}</Project>
       <Name>GlobalStaffingTypes</Name>
