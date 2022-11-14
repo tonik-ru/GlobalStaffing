@@ -33,6 +33,9 @@ const filteredManifest = self.__WB_MANIFEST.filter((entry: any) => {
 	}
 	return include;
 });
+filteredManifest.map((entry: any) => {
+	entry.revision = null;
+});
 
 // self.__WB_MANIFEST is default injection point
 precacheAndRoute(filteredManifest);
