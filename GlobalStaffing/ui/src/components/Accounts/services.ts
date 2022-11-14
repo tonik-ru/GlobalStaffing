@@ -728,6 +728,7 @@ export class Accounts {
 		if (data.subAccounts.length) {
 			data['subAccounts'].forEach((account) => {
 				account.status = 3; // 3 for update status
+				account.name = data.name; // data.name which is $AccountsEditInterface.data.name which being edited
 			});
 
 			const response = await fetch.POSTJSON('saveAccountBulk', { data: data.subAccounts });

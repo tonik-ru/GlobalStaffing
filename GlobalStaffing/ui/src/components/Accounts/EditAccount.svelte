@@ -57,7 +57,8 @@
 		}}
 		on:submit={() => {
 			core.updateAccount(dashboard);
-		}}>
+		}}
+	>
 		<div slot="subtitle" class="w100 {$device.mobile ? 'd-none' : ''}">
 			<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
 				<div class="d-flex ai-c jc-between gap-1 w100">
@@ -95,7 +96,8 @@
 							preselectItem={false}
 							items={$publicTokensConsolidated}
 							itemsConstructor="text:coinCode,value:coinCode,value2:network,sub:network"
-							bind:selectedValue={$AccountsEditInterface.data.bankName} />
+							bind:selectedValue={$AccountsEditInterface.data.bankName}
+						/>
 					</div>
 					<!-- <div class="col-6">
                     <ToggleButton label="Network" required preserveSelectedValue items={networks} itemsConstructor="text:network,value:network" bind:selectedValue={data.network} />
@@ -120,7 +122,8 @@
 									)}
 								bind:value={$AccountsEditInterface.data.bankID}
 								label="Wallet"
-								disabled />
+								disabled
+							/>
 						</div>
 						<div class="px-1 mt-4">
 							<Button icon="clipboard" size="lg" iconSize="s" clipboard={$AccountsEditInterface.data.bankID} kind="default" />
@@ -138,7 +141,8 @@
 								forceDefault={[{ name: 'Off', GroupID: 0 }]}
 								items={accounts_}
 								itemsConstructor="text:name,value:GroupID"
-								bind:selectedValue={$AccountsEditInterface.data.forwardToGroupID} />
+								bind:selectedValue={$AccountsEditInterface.data.forwardToGroupID}
+							/>
 						</div>
 					</div>
 					<div class="fg mb-3 row">
@@ -146,8 +150,13 @@
 							<ToggleSwitch
 								label="Enable BB Wallet"
 								bind:checked={$AccountsEditInterface.data.forceOriginalBlockchain}
-								disabled={$AccountsEditInterface.data.coins && $AccountsEditInterface.data.coins.length > 1} />
-							<span class="fs70 text-muted db mt-1">BB Wallet is faster and has lower transaction fees.<br />Disabling will create a non-BB wallet on coin's original network.</span>
+								disabled={$AccountsEditInterface.data.coins && $AccountsEditInterface.data.coins.length > 1}
+							/>
+							<span class="fs70 text-muted db mt-1">
+								BB Wallet is faster and has lower transaction fees.
+								<br />
+								Disabling will create a non-BB wallet on coin's original network.
+							</span>
 						</div>
 					</div>
 				{/if}
@@ -173,7 +182,8 @@
 								core.handleType(true);
 							}}
 							itemsConstructor="text:name,value:id"
-							items={Object.keys(exchangeTypes).map((k) => ({ name: k, id: exchangeTypes[k] }))} />
+							items={Object.keys(exchangeTypes).map((k) => ({ name: k, id: exchangeTypes[k] }))}
+						/>
 					</div>
 				</div>
 				<div class="fg mb-3 row">
@@ -184,7 +194,8 @@
 								forceDefault={[{ name: 'Default', id: 0 }]}
 								items={proxyList}
 								itemsConstructor="text:name,value:id"
-								bind:selectedValue={$AccountsEditInterface.app.proxyID} />
+								bind:selectedValue={$AccountsEditInterface.app.proxyID}
+							/>
 						</div>
 
 						<div class="px-1 mt-4">
@@ -195,7 +206,8 @@
 								size="lg"
 								iconSize="s"
 								onClick={() => core.checkProxy($AccountsEditInterface.app.proxyID)}
-								kind="default" />
+								kind="default"
+							/>
 						</div>
 					</div>
 				</div>
@@ -213,7 +225,8 @@
 								size="lg"
 								iconSize="s"
 								onClick={() => core.checkApp($AccountsEditInterface.app)}
-								kind="default" />
+								kind="default"
+							/>
 						</div>
 					</div>
 				</div>
@@ -257,12 +270,14 @@
 					<div class="col-12">
 						<Label
 							text="Auto Replenish"
-							tip={`This feature will ensure that your debit card always funded.  System will fund the card with amount of your choice once card's balance falls below choosen threshold. Prinmary Account will be used to fund your card and must have enough funds to settle transaction.  Fees may apply.`} />
+							tip={`This feature will ensure that your debit card always funded.  System will fund the card with amount of your choice once card's balance falls below choosen threshold. Prinmary Account will be used to fund your card and must have enough funds to settle transaction.  Fees may apply.`}
+						/>
 						<ToggleSwitch
 							bind:checked={$AccountsEditInterface.app.autoReplenish}
 							on:change={() => {
 								core.toggleAutoReplanish($AccountsEditInterface.app);
-							}} />
+							}}
+						/>
 					</div>
 				</div>
 				<div class="fg mb-3 row">
@@ -287,7 +302,8 @@
 				$AccountsEditInterface.data.type !== accountType.StorageWallet &&
 				$AccountsEditInterface.data.type !== accountType.InterestWalet)
 				? 'd-none'
-				: ''}">
+				: ''}"
+		>
 			{#if $AccountsEditInterface.data.type === accountType.DebitCard || $AccountsEditInterface.data.type === accountType.StorageWallet}
 				<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
 					<div class="d-flex ai-c jc-between gap-1 w100">
