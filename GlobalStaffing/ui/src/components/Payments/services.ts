@@ -1994,6 +1994,7 @@ export class Payments {
 			let _Transactions = new Transactions();
 			await _Transactions.dashboardRecentTransactions();
 			let _accounts = await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
+			await getSessionSettings({ notifications: true });
 		}
 
 		updateStore.store = PaymentsInterface;

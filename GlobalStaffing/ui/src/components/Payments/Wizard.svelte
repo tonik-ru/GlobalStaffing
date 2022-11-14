@@ -90,7 +90,7 @@
 			allowFootSlot
 			mobileBarTitle={$PaymentsInterface.ui.wizardTitle}
 			mobileSubBarTitle={$PaymentsInterface.ui.wizardSubtitle}
-			mobileBarBack={$PaymentsInterface.ui.wizardStep > 1}
+			mobileBarBack={$PaymentsInterface.ui.wizardStep > 1 && !$PaymentsInterface.ui.transactionSuccess}
 			mobileNavBarTitleSwap={$PaymentsInterface.ui.wizardStep > 1}
 			contentClass={!$device.desktop ? 'bg-none shadow_n' : ''}
 			footClass={$device.desktop ? 'p-r' : ''}
