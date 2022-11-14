@@ -725,10 +725,15 @@ export class Accounts {
 	};
 
 	saveAccountBulk = async (data) => {
-		// const _AccountsInterface = get(AccountsInterface);
-		const response = await fetch.POSTJSON('saveAccountBulk', { data: [data.subAccounts] });
-		if (response.ok) {
-			return true;
+		if (data.subAccounts.length) {
+			data['subAccounts'].forEach((account) => {
+				account.status = 3; // 3 for update status
+			});
+
+			const response = await fetch.POSTJSON('saveAccountBulk', { data: data.subAccounts });
+			if (response.ok) {
+				return true;
+			}
 		}
 		return false;
 	};
