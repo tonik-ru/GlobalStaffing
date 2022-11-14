@@ -412,6 +412,11 @@
 		flex-direction: column;
 	}
 
+	:global(.bbTabs:not(.side) .bbTab) {
+		align-items: center;
+		justify-content: center;
+	}
+
 	:global(.bbTabs:not(.side) .bbTab.active, .bbTabs.sub .bbTab.active) {
 		color: var(--text-color);
 	}

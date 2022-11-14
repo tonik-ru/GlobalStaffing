@@ -5,10 +5,9 @@
 	import ActivityLoader from '../../loaders/ActivityLoader.svelte';
 	import { ReportsFactory, type passBuild } from '../../Reports/services';
 	import { permissions } from '../../../services/utilities/permissions';
-	import { Backoffice, TierChangeInterface } from '../services';
+	import { Backoffice, TierChangeInterface, SelectedUser } from '../services';
 
 	export let UserDetailsStore;
-	export let user;
 
 	const core = new Backoffice();
 
@@ -75,78 +74,80 @@
 	};
 </script>
 
-{#if isMounted && UserDetailsStore}
-	<div class="mt-4">
-		<DataGrid
-			search={[]}
-			searchItems={user.customerList}
-			stickyHeader
-			dynamicHeaders={[
-				{ text: 'ID' },
-				{ text: 'Master' },
-				{ text: 'Name' },
-				{ text: 'Created' },
-				{ text: 'Tier' },
-				{ text: 'Balance' },
-				{ text: '30 Days Activity' },
-				{ text: 'Lifetime Activity' },
-				{ text: '', class: 'w1' },
-			]}
-		>
-			<EachBlock scrollObservingElement="OBoxWrapper" items={user.customerList} let:item>
-				<div class="g-r">
-					<div class="g-c">
-						{item.id}
-					</div>
-					<div class="g-c">
-						{#if item.isMaster}
-							<SvgIcon icon="check-circle-green" size={16} />
-						{/if}
-					</div>
-					<div class="g-c">
-						{item.name}
-					</div>
-					<div class="g-c">
-						{FormatString.Date(item.createDate)}
-					</div>
-					<div class="g-c">
-						{item.tierID}
-					</div>
-					{#if item.isMaster}
-						{#if UserDetailsStore.masterAccounts}
-							{#if UserDetailsStore.masterAccounts[item.id]}
-								<div class="g-c">
-									{FormatString.Currency(UserDetailsStore.masterAccounts[item.id].balance)}
-								</div>
-								<div class="g-c">
-									{UserDetailsStore.masterAccounts[item.id].total30}
-								</div>
-								<div class="g-c">
-									{UserDetailsStore.masterAccounts[item.id].total}
-								</div>
+{#key $SelectedUser}
+	{#if isMounted && UserDetailsStore && $SelectedUser}
+		<div class="mt-4">
+			<DataGrid
+				search={[]}
+				searchItems={$SelectedUser.customerList}
+				stickyHeader
+				dynamicHeaders={[
+					{ text: 'ID' },
+					{ text: 'Master' },
+					{ text: 'Name' },
+					{ text: 'Created' },
+					{ text: 'Tier' },
+					{ text: 'Balance' },
+					{ text: '30 Days Activity' },
+					{ text: 'Lifetime Activity' },
+					{ text: '', class: 'w1' },
+				]}
+			>
+				<EachBlock scrollObservingElement="OBoxWrapper" items={$SelectedUser.customerList} let:item>
+					<div class="g-r">
+						<div class="g-c">
+							{item.id}
+						</div>
+						<div class="g-c">
+							{#if item.isMaster}
+								<SvgIcon icon="check-circle-green" size={16} />
 							{/if}
+						</div>
+						<div class="g-c">
+							{item.name}
+						</div>
+						<div class="g-c">
+							{FormatString.Date(item.createDate)}
+						</div>
+						<div class="g-c">
+							{item.tierID}
+						</div>
+						{#if item.isMaster}
+							{#if UserDetailsStore.masterAccounts}
+								{#if UserDetailsStore.masterAccounts[item.id]}
+									<div class="g-c">
+										{FormatString.Currency(UserDetailsStore.masterAccounts[item.id].balance)}
+									</div>
+									<div class="g-c">
+										{UserDetailsStore.masterAccounts[item.id].total30}
+									</div>
+									<div class="g-c">
+										{UserDetailsStore.masterAccounts[item.id].total}
+									</div>
+								{/if}
+							{/if}
+						{:else}
+							<div class="g-c" />
+							<div class="g-c" />
+							<div class="g-c" />
 						{/if}
-					{:else}
-						<div class="g-c" />
-						<div class="g-c" />
-						<div class="g-c" />
-					{/if}
-					<div class="g-c ac-e">
-						<Context
-							items={[
-								{ text: 'Transactions', onClick: () => accountTransactions(item) },
-								{ text: 'Paid Fees (Gas)', onClick: () => prepareGasData(item) },
-								{ text: 'Change Tier', class: item.isMaster && $permissions.compliance ? '' : 'disabled', onClick: () => core.tierChange(item, false) },
-							]}
-						/>
+						<div class="g-c ac-e">
+							<Context
+								items={[
+									{ text: 'Transactions', onClick: () => accountTransactions(item) },
+									{ text: 'Paid Fees (Gas)', onClick: () => prepareGasData(item) },
+									{ text: 'Change Tier', class: item.isMaster && $permissions.compliance ? '' : 'disabled', onClick: () => core.tierChange(item, false) },
+								]}
+							/>
+						</div>
 					</div>
-				</div>
-			</EachBlock>
-		</DataGrid>
-	</div>
-{:else}
-	<ActivityLoader />
-{/if}
+				</EachBlock>
+			</DataGrid>
+		</div>
+	{:else}
+		<ActivityLoader />
+	{/if}
+{/key}
 
 {#if showAccountTransactions}
 	<Modal bind:open={showAccountTransactions} kind="crystal" width={1200} bind:modalBox={vsParent} message on:close={handleReset} title="Transactions">

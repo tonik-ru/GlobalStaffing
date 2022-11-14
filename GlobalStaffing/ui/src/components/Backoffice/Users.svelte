@@ -5,11 +5,10 @@
 	import UserDetailsView from './components/UserDetailsView.svelte';
 	import UserAccountsView from './components/UserAccountsView.svelte';
 	import ActivityLogView from './components/ActivityLogView.svelte';
-	import { BackofficeInterface, Backoffice, UsersResult, UserDetails, VerifyIdentityUI } from './services';
+	import { BackofficeInterface, Backoffice, UsersResult, UserDetails, SelectedUser, VerifyIdentityUI } from './services';
 
 	let core = new Backoffice();
 	let activeComponent;
-	let selectedUser;
 
 	let VerifyIdentityUIMethod = undefined;
 
@@ -73,7 +72,7 @@
 								class:bg-danger-light={user['blockLevel'] > 0}
 								on:keyup
 								on:click={() => {
-									selectedUser = user;
+									$SelectedUser = user;
 									core.userDetails(user);
 								}}
 							>
@@ -126,7 +125,7 @@
 										text="View"
 										size="sm"
 										onClick={() => {
-											selectedUser = user;
+											$SelectedUser = user;
 											core.userDetails(user);
 										}}
 									/>
@@ -180,11 +179,11 @@
 			bind:activeComponent
 		/>
 		{#if activeComponent == 'Details'}
-			<UserDetailsView bind:UserDetailsStore={$UserDetails} bind:user={selectedUser} />
+			<UserDetailsView bind:UserDetailsStore={$UserDetails} bind:user={$SelectedUser} />
 		{:else if activeComponent == 'Accounts'}
-			<UserAccountsView bind:UserDetailsStore={$UserDetails} bind:user={selectedUser} />
+			<UserAccountsView bind:UserDetailsStore={$UserDetails} />
 		{:else if activeComponent == 'Activity'}
-			<ActivityLogView bind:UserDetailsStore={$UserDetails} bind:user={selectedUser} />
+			<ActivityLogView bind:UserDetailsStore={$UserDetails} bind:user={$SelectedUser} />
 		{/if}
 	</Modal>
 {/if}

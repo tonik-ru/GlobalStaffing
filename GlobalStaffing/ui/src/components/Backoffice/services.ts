@@ -5,7 +5,6 @@ import { MultiUpdateStore, UpdateStore, storeUpdate } from '../../services/utili
 import { permissions } from '../../services/utilities/permissions';
 import { ModalCreate } from '../modals/modalHandler';
 import { RecurringModals } from '../modals/recurringModals';
-import { countryCodeToPhoneCode } from '../../services/misc/getCountriesStates';
 import { UserSettings } from '../Settings/services';
 
 const updateStore = new UpdateStore();
@@ -87,6 +86,7 @@ class TierChange {
 export const BackofficeInterface = writable(new getUsers());
 export const UsersResult = writable(new getUsersResult());
 export const UserDetails = writable(new userDetails());
+export const SelectedUser = writable(undefined);
 export const VerifyIdentityUI = writable(new VIUI());
 export const VerifiedIdentities = writable([]);
 export const ChangePhoneEmail = writable(new VerifyPhoneEmailClass());
@@ -97,9 +97,10 @@ export class Backoffice {
 	getUsers = async () => {
 		let _BackofficeInterface = get(BackofficeInterface);
 		let response = await fetch.POSTJSON('backofficeGetUsers', _BackofficeInterface);
+		let _getUsersResult = new getUsersResult();
 		if (response.ok) {
 			let res = await response.json();
-			let _getUsersResult = new getUsersResult();
+			_getUsersResult = new getUsersResult();
 			_getUsersResult.user = res.user;
 			_getUsersResult.users = res.users;
 			_getUsersResult.ui_searchTriggered = true;
@@ -108,6 +109,7 @@ export class Backoffice {
 			updateStore.value = _getUsersResult;
 			updateStore.update();
 		}
+		return _getUsersResult;
 	};
 
 	userDetails = async (user, skipVerify = false) => {
@@ -287,6 +289,12 @@ export class Backoffice {
 			let response = await fetch.POSTJSON('saveCustomerTier', { id: _TierChangeInterface.id, tierId: _TierChangeInterface.tierLevel });
 			if (response.ok) {
 				await recurringModals.success();
+				storeUpdate(TierChangeInterface, [{ open: false }]);
+				let _getUsersResult = await this.getUsers();
+				let _SelectedUser = get(SelectedUser);
+				let _getUsersResultFindById = _getUsersResult.users.find((i) => i['id'] == _SelectedUser.id);
+				_SelectedUser.customerList = _getUsersResultFindById['customerList'];
+				storeUpdate(SelectedUser, _SelectedUser);
 			}
 		}
 	};
