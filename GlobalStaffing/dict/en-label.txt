@@ -55,7 +55,9 @@ Request	Request
 
 Language	Language
 English	English	
-
+OnetimeDeposit	Onetime Deposit
+WalletDeposit	Wallet Deposit
+CoinbaseDeposit	Coinbase Deposit
 
 #buttons
 Transfer	Transfer
