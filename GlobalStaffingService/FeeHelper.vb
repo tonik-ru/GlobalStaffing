@@ -25,6 +25,7 @@ Public Class FeeHelper
     End Function
 
     Public Shared Async Function GetGasFiat(td As BlockchainDetail, coin As CryptoCoin, fiatCode As String) As Task(Of Decimal)
+        If coin.isbbEthBlockchain Then Return 0
         Dim gasUsed = GetGasAmount(td, coin)
         Dim gasCoinCode = If(td.GasCoinCode, coin.NativeCoinCode)
         Dim gasFiat = Await CoinRates.ConvertAmountAsync(gasCoinCode, fiatCode, gasUsed).ConfigureAwait(False)
