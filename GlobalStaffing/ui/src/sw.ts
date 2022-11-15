@@ -16,22 +16,12 @@ self.addEventListener('message', (event) => {
 cleanupOutdatedCaches();
 
 const hostname = location.hostname || undefined;
-const themeID = themeIDByDomain[hostname] || undefined;
+const themeID = themeIDByDomain[hostname] || 1;
 const filteredManifest = self.__WB_MANIFEST.filter((entry: any) => {
-	let include = true;
-	if (!entry.url.startsWith('assets/')) {
-		include = true;
-		if (entry.url.startsWith('ContentTheme/')) {
-			if (hostname && themeID) {
-				if (!entry.url.startsWith(`ContentTheme/${themeID}`)) {
-					include = false;
-				}
-			}
-		}
-	} else {
-		include = false;
+	if (entry.url.startsWith('assets/') || (entry.url.startsWith('ContentTheme/') && !entry.url.startsWith(`ContentTheme/${themeID}`))) {
+		return false;
 	}
-	return include;
+	return true;
 });
 filteredManifest.map((entry: any) => {
 	entry.revision = null;
