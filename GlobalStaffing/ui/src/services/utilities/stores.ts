@@ -215,7 +215,6 @@ interface suConfig {
 
 export const storeUpdate = async (store: Writable<any>, updateArray: Array<storeUpdate> | any, config: suConfig = { replace: false }) => {
 	store.update((v) => {
-		// debugger;
 		if (Array.isArray(updateArray) && !config.replace) {
 			for (let object of updateArray) {
 				let key = Object.keys(object).pop();

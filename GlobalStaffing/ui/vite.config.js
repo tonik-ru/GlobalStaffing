@@ -23,7 +23,7 @@ const appVersionND = appVersion.replaceAll(".","")
 let production = process.env.NODE_ENV === 'production';
 let serverMode = false; // used to handle differnt API endpoints // localhost:44339 or globaltest.com // will also set PRODUCTION to TRUE!
 
-const ICONSVERSION = 1001
+const ICONSVERSION = 1002
 
 function buildSprite() {
 	const cache = new Map();
