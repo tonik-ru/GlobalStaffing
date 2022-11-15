@@ -621,6 +621,9 @@ Public Class PendingTransactionHandler
             Return New TransferEvent(New Exception("Error in SendAsync: toAddress is empty"))
         End If
         amount = Math.Floor(amount)
+        If amount <= 0 Then
+            Return New TransferEvent(New Exception("Zero amount transaction"))
+        End If
 
         Dim detail As TransactionDetail = T?.Details.LastOrDefault(Function(x)
                                                                        Return String.Compare(x.fromWallet, fromAddress, True) = 0 AndAlso
@@ -1220,6 +1223,7 @@ Public Class PendingTransactionHandler
                             Dim status = Await bp.Process().ConfigureAwait(False)
                             If originalFromAmount < 0 Then
                                 pList.Add(New SqlParameter("@fromAmount", amount))
+                                pList.Add(New SqlParameter("@toAmount", amount)) ' same coin. set toAmount to be sure it's equal to transaction amount
                             End If
                             newConfirmStatus = eTransactionStatus.bbBurn
                             If status = eTransactionStatus.Complete Then
@@ -1240,6 +1244,8 @@ Public Class PendingTransactionHandler
                             If SessionBasket.TransactionCancelPending(T.id) Then
                                 newConfirmStatus = eTransactionStatus.Cancelled
                             Else
+                                T.fromAmount = amount
+                                T.toAmount = amount
                                 amount = Math.Ceiling(amount * CDec(Math.Pow(10, fromCoin.Decimals)))
 
                                 Dim te As TransferEvent
@@ -1412,7 +1418,7 @@ Public Class PendingTransactionHandler
                                 End If
 
                                 newConfirmStatus = eTransactionStatus.Step6
-                                If originalFromAmount <> -100 AndAlso fromCoin.CoinCode.ToLower <> "eth" AndAlso Not fromCoin.isBtcBlockchain Then 'step6 will recalculate again
+                                If originalFromAmount <> -100 AndAlso Not fromCoin.IsNative Then 'step6 will recalculate again
                                     pList.Add(New SqlParameter("@fromAmount", amount))
                                     pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
                                 End If
@@ -1940,28 +1946,22 @@ Public Class PendingTransactionHandler
             If T.fromCoinCode = T.toCoinCode OrElse fromCoin.bbCoinCode.ToLower = toCoin.CoinCode.ToLower Then
 
                 If T.type <> eTransactionType.ServiceFee AndAlso T.type <> eTransactionType.ServiceTax AndAlso newConfirmStatus = eTransactionStatus.Complete Then
-                    If TE.Coin.isEthBlockchain OrElse TE.Coin.isbbEthBlockchain Then
-                        Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(TE.TxID, TE.Coin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
-                        If TE.Coin.CoinCode.ToLower = "eth" AndAlso fromCoin.isEthBlockchain AndAlso fromCoin.CoinCode.ToLower = "eth" Then
-                            T.fromAmount = CDec(details.amount) / CDec(Math.Pow(10, TE.Coin.Decimals)) + details.gasUsedEth
-                            pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
-                        Else
-                            Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
-
-                            feeAmount = Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat).Amount
-                            If T.type = eTransactionType.ServiceReplenish Then
-                                Await InsertTransactionFeeAsync(T.id, 0, T.fromAmountFiat, T.fromAmountFiat - gasUsedFiat, eTransactrionFeeType.Gas, T.txID, 0).ConfigureAwait(False)
-                            ElseIf gasUsedFiat <> 0 Then
-                                Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, feeAmount * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
-                            End If
-                        End If
-                    ElseIf TE.Coin.isBtcBlockchain AndAlso fromCoin.isBtcBlockchain Then
-                        Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(TE.TxID, TE.Coin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
-                        T.fromAmount = CDec(details.amount) / CDec(Math.Pow(10, TE.Coin.Decimals)) + details.gasUsedBtc
+                    Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(TE.TxID, TE.Coin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
+                    If TE.Coin.IsNative Then
+                        T.fromAmount = CDec(details.amount) / CDec(Math.Pow(10, TE.Coin.Decimals)) + FeeHelper.GetGasAmount(details, TE.Coin)
                         pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
-                    End If
+                    Else
+                        Dim gasUsedFiat As Decimal = Await FeeHelper.GetGasFiat(details, TE.Coin, FiatCode).ConfigureAwait(False)
 
+                        feeAmount = Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat).Amount
+                        If T.type = eTransactionType.ServiceReplenish Then
+                            Await InsertTransactionFeeAsync(T.id, 0, T.fromAmountFiat, T.fromAmountFiat - gasUsedFiat, eTransactrionFeeType.Gas, T.txID, 0).ConfigureAwait(False)
+                        ElseIf gasUsedFiat <> 0 OrElse feeAmount <> 0 Then
+                            Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, feeAmount * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
+                        End If
+                    End If
                     resetCache = True
+                    pList.Add(New SqlParameter("@toAmount", CDec(details.amount) / CDec(Math.Pow(10, TE.Coin.Decimals))))
 
                 ElseIf T.type = eTransactionType.ServiceFee AndAlso newConfirmStatus = eTransactionStatus.Complete Then
                     resetCache = True
@@ -2183,17 +2183,22 @@ Public Class PendingTransactionHandler
                 resetCache = True
                 If coin.isEthBlockchain OrElse coin.isBtcBlockchain Then
                     Dim txdetails = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(TE.TxID, coin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
-                    Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, txdetails.gasUsedEth).ConfigureAwait(False)
+                    Dim gasUsedFiat As Decimal = Await FeeHelper.GetGasFiat(txdetails, coin, FiatCode).ConfigureAwait(False)
 
                     Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, -gasUsedFiat, eTransactrionFeeType.Transaction, TE.TxID, 0).ConfigureAwait(False)
 
-                    If coin.CoinCode.ToLower = "eth" Then
-                        T.fromAmount = CDec(txdetails.amount) / CDec(Math.Pow(10, coin.Decimals)) + txdetails.gasUsedEth
-                        pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
-                    ElseIf TE.Coin.isBtcBlockchain Then
-                        T.fromAmount = CDec(txdetails.amount) / CDec(Math.Pow(10, coin.Decimals)) + txdetails.gasUsedBtc
+                    If coin.IsNative Then
+                        T.fromAmount = CDec(txdetails.amount) / CDec(Math.Pow(10, coin.Decimals)) + FeeHelper.GetGasAmount(txdetails, coin)
                         pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
                     End If
+
+                    'If coin.CoinCode.ToLower = "eth" Then
+                    '    T.fromAmount = CDec(txdetails.amount) / CDec(Math.Pow(10, coin.Decimals)) + txdetails.gasUsedEth
+                    '    pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
+                    'ElseIf TE.Coin.isBtcBlockchain Then
+                    '    T.fromAmount = CDec(txdetails.amount) / CDec(Math.Pow(10, coin.Decimals)) + txdetails.gasUsedBtc
+                    '    pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
+                    'End If
                 End If
 
                 If (T.cancelBy > 0 OrElse SessionBasket.TransactionCancelPending(T.id)) AndAlso info IsNot Nothing Then
@@ -3360,6 +3365,7 @@ Public Class PendingTransactionHandler
             If coin.isbbEthBlockchain Then
                 coin = Coins.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = T.fromCoinCode.ToLower AndAlso x.Network = Wfrom.network)
             End If
+            Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
             Dim newConfirmStatus As eTransactionStatus = eTransactionStatus.Step7
             If Wfrom.typeID <> eAccountType.Exchange AndAlso P.Type <> eDestinationProfileType.BitPay AndAlso P.Type <> eDestinationProfileType.BitRefill AndAlso Not ReservePoolMgr.IsWyreReserveNeeded(Wfrom.App) Then
                 If Not String.IsNullOrEmpty(Wfrom.bbAddress) Then
@@ -3425,30 +3431,20 @@ Public Class PendingTransactionHandler
                         Await GlobalStaffingCrypto.Crypto.SetExchangeTaskDepositDetails(T.exchangeTicketID, TE.TxID)
                         newConfirmStatus = eTransactionStatus.SentToDestination
                         Dim txdetails = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(TE.TxID, coin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
-                        If coin.isEthBlockchain Then
-
-                            If coin.CoinCode.ToLower = "eth" Then
-                                T.fromAmount += txdetails.gasUsedEth
+                        If coin.IsNative Then
+                            If info.it Is Nothing Then
+                                T.fromAmount += FeeHelper.GetGasAmount(txdetails, coin)
                                 pList.Add(New SqlParameter("@fromamount", T.fromAmount))
-                            Else
-                                Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, txdetails.gasUsedEth).ConfigureAwait(False)
-
-                                If T.type = eTransactionType.ServiceReplenish Then
-                                    Await InsertTransactionFeeAsync(T.id, 0, T.fromAmountFiat, T.fromAmountFiat - gasUsedFiat, eTransactrionFeeType.Gas, TE.TxID, 0).ConfigureAwait(False)
-                                ElseIf gasUsedFiat <> 0 Then
-                                    'tokenExchange service will include gas fee on step8
-                                    '    Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat) * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
-                                End If
                             End If
-                        ElseIf fromCoin.isBtcBlockchain Then
-                            T.fromAmount += txdetails.gasUsedBtc
-                            pList.Add(New SqlParameter("@fromamount", T.fromAmount))
+                        Else
+                            Dim gasUsedFiat As Decimal = Await FeeHelper.GetGasFiat(txdetails, coin, FiatCode)
+                            If T.type = eTransactionType.ServiceReplenish Then
+                                Await InsertTransactionFeeAsync(T.id, 0, T.fromAmountFiat, T.fromAmountFiat - gasUsedFiat, eTransactrionFeeType.Gas, TE.TxID, 0).ConfigureAwait(False)
+                            End If
                         End If
                         Await AccountingStep7(T, fromCoin, Wfrom, txdetails)
-
                     ElseIf newConfirmStatus = eTransactionStatus.Cancelled Then
                         ' check if Anton really didn't get coins
-                        Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
                         If info.ip IsNot Nothing Then
                             Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, T, info?.it?.ID, 0, 0, IntermediateReplenishment, If(coin.isBtcBlockchain, info.ip.entryWalletBTC, info.ip.entryWallet), FiatCode, 0, coin, "").ConfigureAwait(False)
                             If coin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
@@ -3511,7 +3507,6 @@ Public Class PendingTransactionHandler
                     End If
                 End If
                 If P.Anonymous <> eAnonymousType.None AndAlso T.toCoinCode.ToLower <> "btc" Then
-                    Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
 
                     If info.ip Is Nothing OrElse result.Status = ExchangeTaskStatus.StatusCancelled Then
                         ' this state by Anton means exchange service did not get any coins from source and real refund required if we are using intermediate wallet
@@ -3535,7 +3530,6 @@ Public Class PendingTransactionHandler
                         newConfirmStatus = eTransactionStatus.Cancelled
                         ' check if Anton really didn't get coins
                         If String.IsNullOrEmpty(result.txID) Then
-                            Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
                             If info.ip IsNot Nothing Then
                                 Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Me.Customer.themeURL, T, info?.it?.ID, 0, 0, IntermediateReplenishment, If(coin.isBtcBlockchain, info.ip.entryWalletBTC, info.ip.entryWallet), FiatCode, 0, coin, "").ConfigureAwait(False)
                                 If coin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
@@ -3973,6 +3967,8 @@ Public Class PendingTransactionHandler
                         Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(bb.RT.txID, bb.rCoin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                         Dim gasUsed = FeeHelper.GetGasAmount(details, bb.rCoin)
                         Dim gasUsedFiat = 0D
+
+                        pList.Add(New SqlParameter("@toAmount", CDec(details.amount) / CDec(Math.Pow(10, bb.rCoin.Decimals))))
 
                         'If bb.rCoin.IsNative AndAlso T.fromCoinCode.ToLower = bb.rCoin.CoinCode.ToLower Then
                         '    T.fromAmount += gasUsed
