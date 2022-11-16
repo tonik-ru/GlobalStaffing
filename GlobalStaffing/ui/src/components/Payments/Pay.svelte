@@ -64,7 +64,7 @@
 							acConstructor="text:name,value:id,value2:_addresses"
 							required="silent"
 							placeholder="Recipient's name"
-							disabled={$PaymentsInterface.ui.ignoreRecipient || !$PaymentsInterface.transactionInput.fromAccountID}
+							disabled={$PaymentsInterface.ui.ignoreRecipient}
 							bind:value={$PaymentsInterface.recipient.name}
 							bind:acItemNoMatch={$PaymentsInterface.ui.newRecipient}
 							bind:acSelect={$PaymentsInterface.recipient.id}
@@ -100,7 +100,6 @@
 					<ToggleSwitch
 						label="Skip Recipient (Quick Pay)"
 						subText="Fast one-time crypto payments"
-						disabled={!$PaymentsInterface.transactionInput.fromAccountID}
 						bind:checked={$PaymentsInterface.ui.ignoreRecipient}
 						on:change={() => {
 							$PaymentsInterface.ui.newRecipient = false;
