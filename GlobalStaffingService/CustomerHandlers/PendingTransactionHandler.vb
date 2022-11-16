@@ -747,7 +747,7 @@ Public Class PendingTransactionHandler
                 pDetail.Add(New SqlParameter("@fromWallet", fromAddress))
                 pDetail.Add(New SqlParameter("@toWallet", toAddress))
                 pDetail.Add(New SqlParameter("@fromCoinCode", coin.CoinCode))
-                pDetail.Add(New SqlParameter("@fromAmount", amount))
+                pDetail.Add(New SqlParameter("@fromAmount", If(te.Amount > 0, te.Amount, amount)))
                 pDetail.Add(New SqlParameter("@gasLimit", CDec(te.GasLimit)))
                 pDetail.Add(New SqlParameter("@gasPrice", CDec(te.GasPrice)))
                 pDetail.Add(New SqlParameter("@nonce", CDec(te.Nonce)))
@@ -786,7 +786,7 @@ Public Class PendingTransactionHandler
                     pDetail.Add(New SqlParameter("@fromWallet", fromAddress))
                     pDetail.Add(New SqlParameter("@toWallet", toAddress))
                     pDetail.Add(New SqlParameter("@fromCoinCode", coin.CoinCode))
-                    pDetail.Add(New SqlParameter("@fromAmount", amount))
+                    pDetail.Add(New SqlParameter("@fromAmount", If(te.Amount > 0, te.Amount, amount)))
                     pDetail.Add(New SqlParameter("@gasLimit", CDec(te.GasLimit)))
                     pDetail.Add(New SqlParameter("@gasPrice", CDec(te.GasPrice)))
                     pDetail.Add(New SqlParameter("@nonce", CDec(te.Nonce)))
@@ -800,7 +800,7 @@ Public Class PendingTransactionHandler
                 Else
                     T.Details.Add(New TransactionDetail With {.fromWallet = te.From,
                                                       .toWallet = te.To,
-                                                      .fromAmount = amount,
+                                                      .fromAmount = If(te.Amount > 0, te.Amount, amount),
                                                       .gasLimit = te.GasLimit,
                                                       .gasPrice = te.GasPrice,
                                                       .nonce = te.Nonce,
@@ -811,7 +811,7 @@ Public Class PendingTransactionHandler
                 End If
             End If
 
-            Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, privateKey, te, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
+            te = Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, privateKey, te, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
 
         End If
 
@@ -1324,11 +1324,17 @@ Public Class PendingTransactionHandler
                                     T.txID = te.TxID
                                     pList.Add(New SqlParameter("@txID", T.txID))
                                 End If
-                                If T.toAmountFixed OrElse T.type > eTransactionType.ExchangeFee Then
-                                    T.fromAmount = amount / CDec(Math.Pow(10, fromCoin.Decimals))
-                                End If
-                                If Not T.toAmountFixed Then
+                                If te.Amount > 0 Then
+                                    amount = te.Amount
+                                    T.fromAmount = te.Amount / CDec(Math.Pow(10, fromCoin.Decimals))
                                     T.toAmount = T.fromAmount
+                                Else
+                                    If T.toAmountFixed OrElse T.type > eTransactionType.ExchangeFee Then
+                                        T.fromAmount = amount / CDec(Math.Pow(10, fromCoin.Decimals))
+                                    End If
+                                    If Not T.toAmountFixed Then
+                                        T.toAmount = T.fromAmount
+                                    End If
                                 End If
                                 T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
                                 pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
@@ -1542,7 +1548,11 @@ Public Class PendingTransactionHandler
                                     Throw New Exception("Error on process transaction wallet/binance in SendAsync", te?.LastError)
                                 End If
                                 T.txID = te.TxID
-                                pList.Add(New SqlParameter("@fromAmount", amount / CDec(Math.Pow(10, fromCoin.Decimals))))
+                                If te.Amount > 0 Then
+                                    pList.Add(New SqlParameter("@fromAmount", te.Amount / CDec(Math.Pow(10, fromCoin.Decimals))))
+                                Else
+                                    pList.Add(New SqlParameter("@fromAmount", amount / CDec(Math.Pow(10, fromCoin.Decimals))))
+                                End If
                                 pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
                                 pList.Add(New SqlParameter("@txID", T.txID))
                                 pList.Add(New SqlParameter("@sendTxDate", Now))
@@ -3276,9 +3286,15 @@ Public Class PendingTransactionHandler
                                             Else
                                                 newConfirmStatus = eTransactionStatus.Step7
                                                 pList.Add(New SqlParameter("@txID", te.TxID))
-                                                If originalFromAmount = -100 Then
-                                                    pList.Add(New SqlParameter("@fromAmount", fromAmount))
-                                                    pList.Add(New SqlParameter("@fromAmountFiat", Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(fromWallet.coin.CoinCode, FiatCode, fromAmount).ConfigureAwait(False), 2)))
+                                                If te.Amount > 0 Then
+                                                    Dim am = te.Amount / CDec(Math.Pow(10, fromWallet.coin.Decimals))
+                                                    pList.Add(New SqlParameter("@fromAmount", am))
+                                                    pList.Add(New SqlParameter("@fromAmountFiat", Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(fromWallet.coin.CoinCode, FiatCode, am).ConfigureAwait(False), 2)))
+                                                Else
+                                                    If originalFromAmount = -100 Then
+                                                        pList.Add(New SqlParameter("@fromAmount", fromAmount))
+                                                        pList.Add(New SqlParameter("@fromAmountFiat", Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(fromWallet.coin.CoinCode, FiatCode, fromAmount).ConfigureAwait(False), 2)))
+                                                    End If
                                                 End If
                                             End If
                                         End If

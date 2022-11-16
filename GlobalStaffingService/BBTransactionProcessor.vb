@@ -178,7 +178,11 @@ Public Class BBTransactionProcessor
                 T.txIDBB = te.TxID
                 T.confirmStatusBB = eTransactionStatus.Processing
                 If T.toAmountFixed OrElse T.type > eTransactionType.ExchangeFee Then
-                    T.fromAmount = amountBB '/ CDec(Math.Pow(10, bbCoin.Decimals))
+                    If te.Amount > 0 Then
+                        T.fromAmount = te.Amount / CDec(Math.Pow(10, bbCoin.Decimals))
+                    Else
+                        T.fromAmount = amountBB
+                    End If
                 End If
                 If Not T.toAmountFixed Then
                     T.toAmount = T.fromAmount
@@ -192,6 +196,7 @@ Public Class BBTransactionProcessor
                 pList.Add(New SqlParameter("@exchangeState", ExchangeTaskState.TransferingBB))
                 pList.Add(New SqlParameter("@txIDBB", T.txIDBB))
                 pList.Add(New SqlParameter("@confirmStatusBB", T.confirmStatusBB))
+                pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
 
                 Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                 Return eTransactionStatus.Processing
@@ -338,6 +343,9 @@ Public Class BBTransactionProcessor
                                     Return eTransactionStatus.Cancelled
                                 End If
                                 Await AccountingTakeReserve().ConfigureAwait(False)
+                                If te.Amount > 0 Then
+                                    RT.amount = te.Amount / CDec(Math.Pow(10, rCoin.Decimals)) ' just in case...
+                                End If
                                 RT.txID = te.TxID
                                 RT.confirmStatus = eTransactionStatus.Processing
                                 RT.confirmDate = Now
@@ -384,6 +392,9 @@ Public Class BBTransactionProcessor
                                     Return eTransactionStatus.Cancelled
                                 End If
                                 Await AccountingTakeReserve().ConfigureAwait(False)
+                                If te.Amount > 0 Then
+                                    RT.amount = te.Amount / CDec(Math.Pow(10, rCoin.Decimals)) ' just in case...
+                                End If
                                 RT.txID = te.TxID
                                 RT.confirmStatus = eTransactionStatus.Processing
                                 RT.confirmDate = Now
