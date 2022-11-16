@@ -73,7 +73,9 @@
 	let acResults = [],
 		acTextKey = 'text',
 		acValueKey = 'value',
-		acValue2Key = 'value2';
+		acValue2Key = 'value2',
+		processedACArray = [],
+		processedACDict = {};
 
 	// export let rejectPattern = undefined;
 	/* End element options */
@@ -95,8 +97,132 @@
 		isPasswordConfirmInput = false,
 		badFormat = false,
 		passwordInput = undefined,
+		isDate = false,
 		inputType = 'text'; //password input before/next to password confirm input, used to compare the value if matches
 	const dispatch = createEventDispatcher();
+
+	$: if (!required && error && !badFormat) {
+		error = false;
+	}
+
+	$: if (clearValueOnDisable && disabled && value) {
+		value = '';
+		valueUnmasked = '';
+	}
+
+	//format changes ... example currency change
+	$: if (format != '') {
+		setTimeout(async () => {
+			await handleFormat(false);
+		}, 30);
+	}
+
+	// Clear if value unmasked set to none
+	$: if (isMounted && valueUnmasked !== prevValueUnmasked && ref && !programmaticUpdate) {
+		programUpdate();
+		if (value === prevValue && prevValueUnmasked !== valueUnmasked && valueUnmasked === '') {
+			handleFormat(true);
+		}
+
+		if (ref && value === prevValue && prevValueUnmasked !== valueUnmasked && !userInputInteraction) {
+			// WHEN VALUEUNMASKED IS UPDATED PROGRAMATICALLY, CASE: PREFILL AMOUNTS IN PAYMENT WIZARD
+			updateByValue(valueUnmasked);
+			handleFormat(false, true);
+		}
+	}
+
+	$: if (autoComplete.length && prevAutoComplete.length != autoComplete.length) {
+		initAutoComplete();
+		scanAC(everFocused);
+		prevAutoComplete.length = autoComplete.length;
+	}
+
+	$: if (acOpen) {
+		document.addEventListener('click', documentClick, true);
+		document.addEventListener('mousedown', clickOutsideComponent, true);
+		document.addEventListener('mousedown', scrollBarClick, true);
+	} else {
+		document.removeEventListener('click', documentClick, true);
+		document.removeEventListener('mousedown', clickOutsideComponent, true);
+		document.removeEventListener('mousedown', scrollBarClick, true);
+	}
+
+	// checks on cycle update if component was in error state (cases where binded to data object updates it runs a new cycle on all binded components)
+	let hadErrorState = false,
+		picker,
+		userInputInteraction = false, // if user changed the input, not program
+		programmaticUpdate = false, // if user changed the input, not program
+		acOpen = false,
+		scrollBar = undefined,
+		scrollBarClicked = false,
+		everFocused = false,
+		acMobileModalComponent,
+		acMobileModalOpen;
+
+	let uiTmr,
+		piTmr,
+		mask,
+		fixTmr,
+		unmaskTmr,
+		acTmr,
+		time = 50;
+
+	/* LIFECYLE METHODS */
+	onMount(async () => {
+		if (!value && valueUnmasked) value = valueUnmasked;
+		if (icon) {
+			ref.style.paddingLeft = 15 + iconSize + 'px';
+		}
+		if (ref) {
+			if (autoFocus) {
+				setTimeout(() => {
+					if (ref) {
+						ref.focus({ preventScroll: true });
+						if (inputType == 'number' && (value || valueUnmasked)) {
+							setTimeout(() => {
+								ref.select();
+							}, 100); // timeout so imask can initiate safely, which will deselect automatically
+						}
+					}
+				}, 0);
+			}
+			if (ref) {
+				let passFields = ref.parentElement.parentElement.parentElement.querySelectorAll("input[type='password']");
+				passwordInput = passFields[passFields.length - 2]; // takes length - 1 field (2 in count) because sometimes there can be 3 password fields (old,new,confirm). Validate logic also checks the same
+			}
+		}
+
+		isMounted = true;
+	});
+
+	onDestroy(() => {
+		isMounted = false;
+		if (destroyCleanupValue !== -999) {
+			value = destroyCleanupValue;
+			valueUnmasked = destroyCleanupValue;
+		}
+	});
+
+	beforeUpdate(() => {
+		if (ref && ref.classList.contains('error')) {
+			hadErrorState = true;
+		}
+		if (value && typeof value == 'string' && (value.includes('  ') || (pattern && !value.match(pattern)))) {
+			hadErrorState = true;
+		}
+	});
+
+	afterUpdate(async () => {
+		// console.log('updated input');
+		handleMultiSpace();
+		prevValue = value;
+		prevValueUnmasked = valueUnmasked;
+
+		if (hadErrorState) {
+			hadErrorState = errorHandler();
+		}
+		checkFormatDate(false);
+	});
 
 	/* SET TYPE */
 	const setType = (node) => {
@@ -117,42 +243,6 @@
 		}
 	};
 
-	$: if (!required && error && !badFormat) {
-		error = false;
-	}
-
-	$: if (clearValueOnDisable && disabled && value) {
-		value = '';
-		valueUnmasked = '';
-	}
-
-	// checks on cycle update if component was in error state (cases where binded to data object updates it runs a new cycle on all binded components)
-	let hadErrorState = false;
-	let picker;
-	let userInputInteraction = false; // if user changed the input, not program
-	let programmaticUpdate = false; // if user changed the input, not program
-
-	beforeUpdate(() => {
-		if (ref && ref.classList.contains('error')) {
-			hadErrorState = true;
-		}
-		if (value && typeof value == 'string' && (value.includes('  ') || (pattern && !value.match(pattern)))) {
-			hadErrorState = true;
-		}
-	});
-	afterUpdate(async () => {
-		// console.log('updated input');
-		handleMultiSpace();
-		prevValue = value;
-		prevValueUnmasked = valueUnmasked;
-
-		if (hadErrorState) {
-			hadErrorState = errorHandler();
-		}
-		checkFormatDate(false);
-	});
-
-	let isDate = false;
 	const checkFormatDate = (importing) => {
 		/* DATE TYPE - IMPORT CALENDAR */
 		if (type == 'date' || (ref && ref.getAttribute('aria-current') == 'date') || isDate) {
@@ -281,36 +371,9 @@
 			}
 		}
 	};
+
 	checkFormatDate(true);
 
-	onMount(async () => {
-		if (!value && valueUnmasked) value = valueUnmasked;
-		if (icon) {
-			ref.style.paddingLeft = 15 + iconSize + 'px';
-		}
-		if (ref) {
-			if (autoFocus) {
-				setTimeout(() => {
-					if (ref) {
-						ref.focus({ preventScroll: true });
-						if (inputType == 'number' && (value || valueUnmasked)) {
-							setTimeout(() => {
-								ref.select();
-							}, 100); // timeout so imask can initiate safely, which will deselect automatically
-						}
-					}
-				}, 0);
-			}
-			if (ref) {
-				let passFields = ref.parentElement.parentElement.parentElement.querySelectorAll("input[type='password']");
-				passwordInput = passFields[passFields.length - 2]; // takes length - 1 field (2 in count) because sometimes there can be 3 password fields (old,new,confirm). Validate logic also checks the same
-			}
-		}
-
-		isMounted = true;
-	});
-
-	let uiTmr;
 	const userInteracted = () => {
 		// USER WAS TYPING INTO INPUT
 		userInputInteraction = true;
@@ -319,7 +382,7 @@
 			userInputInteraction = false;
 		}, 100);
 	};
-	let piTmr;
+
 	const programUpdate = () => {
 		// USER DID NOT TYPE INTO INPUT. INPUT WAS UPDATED PROGRAMATICALLY
 		programmaticUpdate = true;
@@ -329,7 +392,6 @@
 		}, 100);
 	};
 
-	let mask;
 	const handleFormat = async (clear, reformat = false) => {
 		if (!ref) return;
 		if (format != '') {
@@ -352,46 +414,11 @@
 		}
 	};
 
-	//format changes ... example currency change
-	$: if (format != '') {
-		setTimeout(async () => {
-			await handleFormat(false);
-		}, 30);
-	}
-
-	// Clear if value unmasked set to none
-	$: if (isMounted && valueUnmasked !== prevValueUnmasked && ref && !programmaticUpdate) {
-		programUpdate();
-		if (value === prevValue && prevValueUnmasked !== valueUnmasked && valueUnmasked === '') {
-			handleFormat(true);
-		}
-
-		if (ref && value === prevValue && prevValueUnmasked !== valueUnmasked && !userInputInteraction) {
-			// WHEN VALUEUNMASKED IS UPDATED PROGRAMATICALLY, CASE: PREFILL AMOUNTS IN PAYMENT WIZARD
-			updateByValue(valueUnmasked);
-			handleFormat(false, true);
-		}
-	}
-
-	$: if (autoComplete.length && prevAutoComplete.length != autoComplete.length) {
-		initAutoComplete();
-		scanAC(everFocused);
-		prevAutoComplete.length = autoComplete.length;
-	}
-
 	const updateByValue = (value) => {
 		if (ref) {
 			ref.value = value;
 		}
 	};
-
-	onDestroy(() => {
-		isMounted = false;
-		if (destroyCleanupValue !== -999) {
-			value = destroyCleanupValue;
-			valueUnmasked = destroyCleanupValue;
-		}
-	});
 
 	/* HIGHLIGHT ON INPUT FOCUS OPTION */
 	const highlightOnFocus = () => {
@@ -399,9 +426,6 @@
 			ref.select();
 		}
 	};
-
-	let fixTmr;
-	let time = 50;
 
 	const errorOnBlur = () => {
 		if (type == 'data' || (ref != null && ref.getAttribute('aria-current') == 'date')) {
@@ -541,7 +565,7 @@
 		}
 	};
 
-	function formatFix() {
+	const formatFix = () => {
 		if (!ref) return;
 		clearTimeout(fixTmr);
 		fixTmr = setTimeout(() => {
@@ -549,9 +573,8 @@
 			value = ref.value;
 			dispatch('maskUpdated');
 		}, 300);
-	}
+	};
 
-	let unmaskTmr;
 	const bindUnmasked = () => {
 		if (!ref) return;
 		clearTimeout(unmaskTmr);
@@ -586,7 +609,6 @@
 		scanAC();
 	};
 
-	let acTmr;
 	const scanAC = async (open = true) => {
 		clearTimeout(acTmr);
 		acTmr = setTimeout(() => {
@@ -647,6 +669,7 @@
 			}
 		}, 300);
 	};
+
 	const handlePinTyping = () => {
 		clearTimeout(fixTmr);
 		fixTmr = setTimeout(() => {
@@ -685,8 +708,7 @@
 		}
 	};
 
-	let processedACArray = [];
-	let processedACDict = {};
+	/* autocomplete dropdown */
 	const initAutoComplete = () => {
 		if (autoComplete.length) {
 			processedACArray = autoComplete.map((i) => Object.values(i).toString().toLowerCase());
@@ -722,9 +744,6 @@
 		}
 	};
 
-	/* autocomplete dropdown */
-	let acOpen = false;
-	var scrollBar = undefined;
 	const createScrollBar = (node) => {
 		if ($device.desktop) {
 			import('smooth-scrollbar').then((module) => {
@@ -743,6 +762,7 @@
 			});
 		}
 	};
+
 	const destroyScrollBar = () => {
 		if (scrollBar != undefined) {
 			scrollBar.constructor.detachStyle();
@@ -788,25 +808,13 @@
 			console.log(ex);
 		}
 	};
-	let scrollBarClicked = false;
+
 	const scrollBarClick = (event) => {
 		if (event.target.classList.contains('scrollbar-thumb')) {
 			scrollBarClicked = true;
 		}
 	};
-	$: if (acOpen) {
-		document.addEventListener('click', documentClick, true);
-		document.addEventListener('mousedown', clickOutsideComponent, true);
-		document.addEventListener('mousedown', scrollBarClick, true);
-	} else {
-		document.removeEventListener('click', documentClick, true);
-		document.removeEventListener('mousedown', clickOutsideComponent, true);
-		document.removeEventListener('mousedown', scrollBarClick, true);
-	}
 
-	let everFocused = false;
-	let acMobileModalComponent;
-	let acMobileModalOpen;
 	const handleACStart = async () => {
 		if (acOpen) return;
 		everFocused = true;
