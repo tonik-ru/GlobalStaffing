@@ -19,6 +19,7 @@ Namespace BlockchainAccess.Wyre
         Private _minDate As DateTime = New DateTime(2022, 3, 1)
         Private _minLoadedBlock As ULong = ULong.MaxValue
         Private _minRequiredBlock As ULong = ULong.MaxValue
+        Private _maxLoadedBlock As ULong = ULong.MinValue
 
         Public Sub New(apiClient As ApiClient)
             _apiClient = apiClient
@@ -87,11 +88,8 @@ Namespace BlockchainAccess.Wyre
                     _knownTransactions.TryGetValue(tx.Id, dbTx)
 
                     If dbTx Is Nothing Then
-                        '_knownTransactions.Add(tx.Id, New CachedItem(Of WyreApi.Model.TransferResponse) With {.Value = tx, .InsertDate = DateTime.Now, .LastAccessDate = DateTime.Now})
                         newTxs.Add(tx)
                     ElseIf dbTx.Value.UpdatedAt <> tx.UpdatedAt OrElse dbTx.Value.ClosedAt <> tx.ClosedAt OrElse dbTx.Value.Status <> tx.Status Then
-                        'dbTx.Value = tx
-                        'dbTx.LastAccessDate = DateTime.Now
                         newTxs.Add(tx)
                     ElseIf tx.ClosedAt.HasValue Then 'if nothing changed, do not check other transactions as they are not changed also
                         oldTxsCount += 1
@@ -113,6 +111,13 @@ Namespace BlockchainAccess.Wyre
             'otherwise we may get gaps
             Using _txSync.UseWait()
                 For Each tx In newTxs
+                    'in some cases wyre returns new transactions with the same timestamp but few seconds later (after we already processed such timestamp)
+                    'so if we received new tx with LOWER or SAME block number (ClosedAt), give it a new BlockNumber (+1 from max loaded)
+                    If tx.ClosedAt.HasValue AndAlso TimeHelper.ConvertToUnixTime(tx.ClosedAt.Value) <= _maxLoadedBlock Then
+                        _maxLoadedBlock += 1UL
+                        tx.ClosedAt = TimeHelper.ConvertFromUnixTime(CLng(_maxLoadedBlock))
+                        Log($"Tx block number updated. {tx.Id}")
+                    End If
                     _knownTransactions(tx.Id) = New CachedItem(Of WyreApi.Model.TransferResponse) With {.Value = tx, .InsertDate = DateTime.Now, .LastAccessDate = DateTime.Now}
                     Log($"Tx Loaded: {Newtonsoft.Json.JsonConvert.SerializeObject(tx)}")
                 Next
@@ -121,7 +126,10 @@ Namespace BlockchainAccess.Wyre
 
                 If newTxs.Any() Then
                     Dim curMinLoadedBlock = newTxs.Select(Function(x) CULng(TimeHelper.ConvertToUnixTime(If(x.ClosedAt, DateTime.Now)))).Min()
-                    If curMinLoadedBlock <= _minLoadedBlock Then _minLoadedBlock = curMinLoadedBlock
+                    If curMinLoadedBlock < _minLoadedBlock Then _minLoadedBlock = curMinLoadedBlock
+
+                    Dim curMaxLoadedBlock = newTxs.Select(Function(x) CULng(TimeHelper.ConvertToUnixTime(If(x.ClosedAt, DateTime.MinValue)))).Max()
+                    If curMaxLoadedBlock > _maxLoadedBlock Then _maxLoadedBlock = curMaxLoadedBlock
                 End If
             End Using
 
