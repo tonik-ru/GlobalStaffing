@@ -21,7 +21,7 @@ export const getSessionSettings = async (payload?: Object) => {
 		return false;
 	}
 	let set = await new Data().download('sessionSettings', requestObj);
-
+	if (typeof set != 'object') return; // could be 520 CF error or similar, ignore
 	if (set && set.headerMenu) {
 		menus.update((value) => (value = set.headerMenu));
 		storage.set('bbMenus', JSON.stringify(set.headerMenu));

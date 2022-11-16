@@ -32,23 +32,35 @@
 		}
 
 		await core.dashboardRecentTransactions();
+		startTransactionsCheckInterval();
 
+		isMounted = true;
+	});
+
+	const startTransactionsCheckInterval = () => {
 		clearInterval(refreshInterval);
 		refreshInterval = window.setInterval(async function () {
 			let transactions = await core.dashboardRecentTransactions();
 			if (previousTransactions != undefined && transactions) {
 				/* REFRESH DASHBOARD ACCOUNTS IF NEW TRANSACTION FOUND */
 				if (transactions.recent.length !== previousTransactions.recent.length || transactions.recent[0]?.ID !== previousTransactions.recent[0]?.ID) {
-					console.log('refreshing getAccounts');
 					await getAccounts({ forceRerender: true, cache: true, forceNewCache: true });
 				}
 			}
 			previousTransactions = transactions;
 		}, 1000 * 60);
+	};
 
-		isMounted = true;
-	});
-
+	if (document.visibilityState) {
+		document.addEventListener('visibilitychange', handleVisibilityChange, false);
+	}
+	function handleVisibilityChange() {
+		if (document.visibilityState == 'visible') {
+			startTransactionsCheckInterval();
+		} else {
+			clearInterval(refreshInterval);
+		}
+	}
 	onDestroy(() => {
 		clearInterval(refreshInterval);
 	});
