@@ -24,7 +24,11 @@
 	let refTop;
 	let refBottom;
 
-	$: if (items.length && isMounted) {
+	let initialItemsPerPage = itemsPerPage;
+	let calcV = 0;
+
+	$: if (items && isMounted) {
+		itemsPerPage = initialItemsPerPage;
 		// update if items array changed (used with search etc)
 		handleViewport(0);
 	}
@@ -62,48 +66,53 @@
 		}
 	};
 
-	let initialItemsPerPage = itemsPerPage;
+	let hvTmr;
 	const handleViewport = (type) => {
 		// 1 = scroll, 2 = resize
-		if (type === 2) {
-			observerH = observe.clientHeight;
-			scrollY = observe.scrollTop;
-			scrollHeight = observe.scrollHeight;
-		} else if (type === 1) {
-			scrollY = observe.scrollTop;
-			scrollHeight = observe.scrollHeight;
-		} else {
-			observerH = observe.clientHeight;
-			scrollY = observe.scrollTop;
-			scrollHeight = observe.scrollHeight;
-		}
-
-		if (refTop) {
-			observerH = observerH - refTop.offsetTop;
-		}
-
-		if (itemsPerPage > items.length) {
-			itemsPerPage = items.length;
-			heightEstimate = 0;
-		} else {
-			let m = (itemsPerPage / items.length) * 100;
-			let p = Math.round(items.length / m);
-			console.log(m);
-			heightEstimate = observerH * p;
-
-			if (scrollY >= Math.abs((scrollHeight - observerH - heightEstimate) * 0.8)) {
-				itemsPerPage += initialItemsPerPage;
+		hvTmr = setTimeout(() => {
+			if (type === 2) {
+				observerH = observe.clientHeight;
+				scrollY = observe.scrollTop;
+				scrollHeight = observe.scrollHeight;
+			} else if (type === 1) {
+				scrollY = observe.scrollTop;
+				scrollHeight = observe.scrollHeight;
+			} else {
+				observerH = observe.clientHeight;
+				scrollY = observe.scrollTop;
+				scrollHeight = observe.scrollHeight;
 			}
-		}
+
+			if (refTop) {
+				observerH = observerH - refTop.offsetTop;
+			}
+
+			if (itemsPerPage > items.length) {
+				itemsPerPage = items.length;
+				heightEstimate = 0;
+			} else {
+				let m = (itemsPerPage / items.length) * 100;
+				let p = Math.round(items.length / m);
+				console.log(m);
+				heightEstimate = observerH * p;
+
+				if (scrollY >= Math.abs((scrollHeight - observerH - heightEstimate) * 0.8)) {
+					itemsPerPage += initialItemsPerPage;
+				}
+			}
+			calcV += 1;
+		}, 0);
 	};
 </script>
 
-{#if isMounted}
-	<span class="db hv_obstop" style="padding-top:{0}px" bind:this={refTop} />
-	{#each items as item, index}
-		{#if index < itemsPerPage}
-			<slot {item} />
-		{/if}
-	{/each}
-	<span class="db hv_obsbtm" style="padding-bottom:{heightEstimate}px" bind:this={refBottom} />
-{/if}
+{#key calcV}
+	{#if isMounted}
+		<span class="db hv_obstop" style="padding-top:{0}px" bind:this={refTop} />
+		{#each items as item, index}
+			{#if index < itemsPerPage}
+				<slot {item} />
+			{/if}
+		{/each}
+		<span class="db hv_obsbtm" style="padding-bottom:{heightEstimate}px" bind:this={refBottom} />
+	{/if}
+{/key}

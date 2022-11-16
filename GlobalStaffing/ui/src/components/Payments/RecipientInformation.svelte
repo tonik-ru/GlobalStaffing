@@ -36,15 +36,18 @@
 		{/if}
 
 		{#if !PaymentsInterface.ui.editRecipientBank}
-			<span class="fs90 text-muted"
-				><span class="t-6">Tip:</span> wallet to wallet payments require only recipient's name/tag, other information is optional and only required when transferring to bank accounts/withdrawals.</span>
+			<span class="fs90 text-muted">
+				<span class="t-6">Tip:</span>
+				wallet to wallet payments require only recipient's name/tag, other information is optional and only required when transferring to bank accounts/withdrawals.
+			</span>
 		{/if}
 
 		<div class="col-12">
 			<Input
 				label="Recipient's Name{PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep ? ' *' : ''}"
 				required={PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep}
-				bind:value={NewRecipient.name} />
+				bind:value={NewRecipient.name}
+			/>
 		</div>
 
 		{#if PaymentsInterface.ui.newRecipientDetails || PaymentsInterface.ui.newRecipientBank}
@@ -63,7 +66,8 @@
 					required={PaymentsInterface.recipient.data.aggreementTrigger.length || PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep
 						? true
 						: false}
-					bind:value={NewRecipient.emailAddress} />
+					bind:value={NewRecipient.emailAddress}
+				/>
 			</div>
 			<div class="col-12">
 				<Phone label="Phone number" defaultPhoneCountry={NewRecipient.country} bind:fullNumber={NewRecipient.phone} />
@@ -91,7 +95,8 @@
 					required={PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep}
 					itemsConstructor="text:name,value:code"
 					bind:selectedValue={NewRecipient.country}
-					on:select={() => requestStates(NewRecipient.country)} />
+					on:select={() => requestStates(NewRecipient.country)}
+				/>
 			</div>
 			<div class="col-12">
 				<Input
@@ -101,7 +106,8 @@
 					placeholder="{_.GetLabel('Address')} {PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep ? ' *' : ''}"
 					required={PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep}
 					size="lg"
-					bind:value={NewRecipient.address1} />
+					bind:value={NewRecipient.address1}
+				/>
 			</div>
 
 			<div class="col-12">
@@ -115,7 +121,8 @@
 					label="{_.GetLabel('City')} {PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep ? ' *' : ''}"
 					placeholder="{_.GetLabel('City')} {PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep ? ' *' : ''}"
 					required={PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep}
-					bind:value={NewRecipient.city} />
+					bind:value={NewRecipient.city}
+				/>
 			</div>
 			<!-- states && states[0] && states[0].Value != 'XX' -->
 
@@ -126,7 +133,8 @@
 					label="{_.GetLabel('Zip')} {PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep ? ' *' : ''}"
 					placeholder="{_.GetLabel('Zip')} {PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep ? ' *' : ''}"
 					required={PaymentsInterface.ui.newRecipientBank || PaymentsInterface.ui.newRecipientDetails || profileEditStep}
-					bind:value={NewRecipient.zip} />
+					bind:value={NewRecipient.zip}
+				/>
 			</div>
 			<div class="col-9">
 				<Dropdown
@@ -141,7 +149,8 @@
 					items={states}
 					className={states && states[0] && states[0].Value == 'XX' ? 'dn-i' : ''}
 					bind:selectedValue={NewRecipient.state}
-					itemsConstructor="text:Value,value:ID" />
+					itemsConstructor="text:Value,value:ID"
+				/>
 			</div>
 		{/if}
 	{/if}
@@ -164,7 +173,8 @@
 						forceDefault={[{ Value: 'None', ID: '' }]}
 						items={PaymentsInterface.recipient.data.addressCategories}
 						itemsConstructor="text:Value,value:ID"
-						bind:selectedValue={NewRecipient.categoryID} />
+						bind:selectedValue={NewRecipient.categoryID}
+					/>
 				</div>
 				<div class="col-12">
 					<Dropdown
@@ -174,7 +184,8 @@
 						forceDefault={[{ Value: 'None', ID: '' }]}
 						items={PaymentsInterface.recipient.data.aggreementTrigger}
 						itemsConstructor="text:Value,value:ID"
-						bind:selectedValue={NewRecipient.triggerID} />
+						bind:selectedValue={NewRecipient.triggerID}
+					/>
 				</div>
 				<div class="col-12">
 					<Dropdown
@@ -186,7 +197,8 @@
 						]}
 						items={PaymentsInterface.recipient.data.accountingCategory}
 						itemsConstructor="text:Value,value:ID"
-						bind:selectedValue={NewRecipient.accountingCategory} />
+						bind:selectedValue={NewRecipient.accountingCategory}
+					/>
 				</div>
 				<div class="col-12">
 					<Dropdown
@@ -195,7 +207,8 @@
 						forceDefault={[{ Value: 'None', ID: '' }]}
 						items={PaymentsInterface.recipient.data.accountingVendor}
 						itemsConstructor="text:Value,value:ID"
-						bind:selectedValue={NewRecipient.accountingVendor} />
+						bind:selectedValue={NewRecipient.accountingVendor}
+					/>
 				</div>
 			</div>
 		{/if}
@@ -212,7 +225,8 @@
 						textAlign="left"
 						icon={!PaymentsInterface.ui.newRecipientDetails ? 'add-plus' : 'minus'}
 						iconAlign="right"
-						onClick={() => (PaymentsInterface.ui.newRecipientDetails = !PaymentsInterface.ui.newRecipientDetails)} />
+						onClick={() => (PaymentsInterface.ui.newRecipientDetails = !PaymentsInterface.ui.newRecipientDetails)}
+					/>
 				</div>
 			{/if}
 			{#if !PaymentsInterface.ui.newRecipientBank && !profileEditStep}
@@ -226,7 +240,8 @@
 						textAlign="left"
 						icon="add-plus"
 						iconAlign="right"
-						onClick={() => (PaymentsInterface.ui.newRecipientBank = !PaymentsInterface.ui.newRecipientBank)} />
+						onClick={() => (PaymentsInterface.ui.newRecipientBank = !PaymentsInterface.ui.newRecipientBank)}
+					/>
 				</div>
 			{/if}
 			{#if !PaymentsInterface.ui.newRecipientAccounting && PaymentsInterface.ui.allowAccounting}
@@ -240,7 +255,8 @@
 						textAlign="left"
 						icon="add-plus"
 						iconAlign="right"
-						onClick={() => (PaymentsInterface.ui.newRecipientAccounting = !PaymentsInterface.ui.newRecipientAccounting)} />
+						onClick={() => (PaymentsInterface.ui.newRecipientAccounting = !PaymentsInterface.ui.newRecipientAccounting)}
+					/>
 				</div>
 			{/if}
 		</div>

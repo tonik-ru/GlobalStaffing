@@ -72,6 +72,8 @@
 		gasData = await core.getTransactionFees(item);
 		showGasData = true;
 	};
+
+	let searchResultItems = $SelectedUser.customerList;
 </script>
 
 {#key $SelectedUser}
@@ -80,6 +82,7 @@
 			<DataGrid
 				search={[]}
 				searchItems={$SelectedUser.customerList}
+				bind:searchResultItems
 				stickyHeader
 				dynamicHeaders={[
 					{ text: 'ID' },
@@ -93,7 +96,7 @@
 					{ text: '', class: 'w1' },
 				]}
 			>
-				<EachBlock scrollObservingElement="OBoxWrapper" items={$SelectedUser.customerList} let:item>
+				<EachBlock scrollObservingElement="OBoxWrapper" items={searchResultItems} let:item>
 					<div class="g-r">
 						<div class="g-c">
 							{item.id}

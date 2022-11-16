@@ -330,17 +330,17 @@
 				// checking value type, so its type of object
 				if (typeof searchItems[0] === 'object' && searchItems[0] !== null && searchString) {
 					searchItems.forEach((item) => {
-						for (var key in item) {
+						innerSearch: for (var key in item) {
 							if (item.hasOwnProperty(key)) {
 								// matching in each field for that object
 								if (item && item[key] && item[key].toString().toLowerCase().indexOf(searchString.toLowerCase()) !== -1) {
 									result.push(item);
-									break;
+									break innerSearch;
 								}
 							}
 						}
 					});
-					searchItems = result;
+					searchResultItems = result;
 				} else if (typeof searchItems[0] === 'string' && searchString) {
 					// else its array of raw values, its rare case for now
 					searchItems.forEach((item) => {

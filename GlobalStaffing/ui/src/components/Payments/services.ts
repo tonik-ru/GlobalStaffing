@@ -427,6 +427,11 @@ export class Payments {
 							}
 						}
 					} else if (activeStep == 2) {
+						if (!_PaymentsInterface.transactionInput.fromAccountID) {
+							await this.navigate(false);
+							return;
+						}
+
 						let _NewProfile = get(NewProfile);
 
 						if (_PaymentsInterface.ui.ignoreRecipient) {
@@ -801,7 +806,11 @@ export class Payments {
 				_PaymentsInterface.ui.editRecipient ||
 				_PaymentsInterface.ui.editRecipientBank)
 		) {
-			_PaymentsInterface.ui.wizardActionText = 'Save & Continue';
+			if (_PaymentsInterface.transactionInput.fromAccountID) {
+				_PaymentsInterface.ui.wizardActionText = 'Save & Continue';
+			} else {
+				_PaymentsInterface.ui.wizardActionText = 'Save';
+			}
 		} else if (wizardType == 0 && activeStep == 3) {
 			_PaymentsInterface.ui.wizardActionText = 'Transfer Now';
 		} else if (wizardType == 1 && activeStep == 4) {
