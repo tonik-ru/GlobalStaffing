@@ -273,7 +273,7 @@ Public Class Crypto
         Return Nothing
     End Function
 
-    Private Shared Function GetAccessorsForCoins(coins As List(Of CryptoCoin), Optional extData As ExtData = Nothing)
+    Private Shared Function GetAccessorsForCoins(coins As List(Of CryptoCoin), Optional extData As ExtData = Nothing) As List(Of IBlockchainAccess)
         Dim accessors = coins.Select(Function(x) x.Network) _
             .Distinct() _
             .Select(Function(x) ResolveChainAccessor(x, extData)) _
