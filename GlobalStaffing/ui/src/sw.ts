@@ -7,8 +7,8 @@ import { themeIDByDomain } from './services/misc/themes';
 declare let self: ServiceWorkerGlobalScope;
 self.__WB_DISABLE_DEV_LOGS = true;
 
-// setCacheNameDetails({ prefix: version + '-workbox' });
-setCacheNameDetails({ prefix: 'bba' + '-workbox' });
+setCacheNameDetails({ prefix: version + '-workbox' });
+// setCacheNameDetails({ prefix: 'bba' + '-workbox' });
 self.addEventListener('message', (event) => {
 	if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
