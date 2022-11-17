@@ -771,7 +771,6 @@ Public Class restUsers
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
-        Dim C As Customer = SessionBasket.CurrentVisitor.Customers.FirstOrDefault(Function(x) x.ID = req.id)
         Dim U As User = SessionBasket.CurrentVisitor.User
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", req.id))
@@ -780,10 +779,13 @@ Public Class restUsers
 
         Dim dt As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
 
-        C.TierID = req.tierId
+        Dim C As Customer = SessionBasket.CurrentVisitor.Customers.FirstOrDefault(Function(x) x.ID = req.id)
+        If C IsNot Nothing Then
+            C.TierID = req.tierId
 
-        SessionBasket.Visitor.IsDirty = True
-        SessionBasket.Visitor = SessionBasket.Visitor
+            SessionBasket.Visitor.IsDirty = True
+            SessionBasket.Visitor = SessionBasket.Visitor
+        End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
