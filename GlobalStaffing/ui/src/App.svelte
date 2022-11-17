@@ -23,7 +23,7 @@
 	import './css/bootstrap_low.css';
 	import './css/webapp_low.css';
 	// import topPageLoader from './components/loaders/topPageLoader.js';
-	import fullPageLoader from './components/loaders/FullpageLoader.js';
+	// import fullPageLoader from './components/loaders/FullpageLoader.js';
 
 	const storage = new Storage();
 	let modalOpen = false,
@@ -36,10 +36,7 @@
 		webName = 'BBA Technology',
 		tID = 1;
 
-	let appStartLoader = document.getElementById('appStartLoader');
-	if (appStartLoader) appStartLoader.remove();
-
-	fullPageLoader();
+	let cssBundleLoaded = false;
 
 	htmlTag.classList.add(...browserSupportClasses());
 
@@ -81,11 +78,12 @@
 		// runInViewObserver();
 
 		appStarted = true;
-		if (isProduction) {
-			console.log('app loader start');
-		} else {
-			fullPageLoader(false); // PREVENTS PROBLEMS WITH HMR
-		}
+		// if (isProduction) {
+		// 	console.log('app loader start');
+		// }
+		// else {
+		// 	fullPageLoader(false); // PREVENTS PROBLEMS WITH HMR
+		// }
 
 		bodyTag.classList.add('mounted');
 
@@ -100,11 +98,16 @@
 				}
 			});
 		}
+
+		let appStartLoader = document.getElementById('appStartLoader');
+		if (appStartLoader) appStartLoader.remove();
 	});
 
 	const pageLoaded = () => {
-		fullPageLoader(false);
+		// fullPageLoader(false);
+		cssBundleLoaded = true;
 	};
+	window.addEventListener('load', pageLoaded, false);
 </script>
 
 <svelte:head>
@@ -163,7 +166,9 @@
 	</div>
 {/if}
 
-<svelte:window on:load={pageLoaded} />
+{#if !appStarted || !cssBundleLoaded}
+	<div id="app2StartLoader" class="loadingAnimation visible" />
+{/if}
 
 <style>
 	#bba {

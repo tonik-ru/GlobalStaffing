@@ -7,7 +7,8 @@ import { themeIDByDomain } from './services/misc/themes';
 declare let self: ServiceWorkerGlobalScope;
 self.__WB_DISABLE_DEV_LOGS = true;
 
-setCacheNameDetails({ prefix: version + '-workbox' });
+// setCacheNameDetails({ prefix: version + '-workbox' });
+setCacheNameDetails({ prefix: 'bba' + '-workbox' });
 self.addEventListener('message', (event) => {
 	if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
@@ -24,7 +25,11 @@ const filteredManifest = self.__WB_MANIFEST.filter((entry: any) => {
 	return true;
 });
 filteredManifest.map((entry: any) => {
-	entry.revision = null;
+	if (entry.url.endsWith('main.js') || entry.url.endsWith('.html')) {
+		entry.revision = version;
+	} else {
+		entry.revision = null;
+	}
 });
 
 // self.__WB_MANIFEST is default injection point

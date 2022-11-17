@@ -23,7 +23,8 @@ const appVersionND = appVersion.replaceAll(".","")
 let production = process.env.NODE_ENV === 'production';
 let serverMode = false; // used to handle differnt API endpoints // localhost:44339 or globaltest.com // will also set PRODUCTION to TRUE!
 
-const ICONSVERSION = 1002
+const ICONSVERSION = 1002;
+const VENDORVERSION = 1001;
 
 function buildSprite() {
 	const cache = new Map();
@@ -186,36 +187,6 @@ export default defineConfig({
 						}
 						return vendorName;
 					}
-					// else if (id.includes("utilities")) {
-					// 	return "utilities";
-					// } else if (id.includes("src/components/elements")) {
-					// 	return "elements";
-					// }
-					// else if (id.includes("src/components/")) {
-					// 	if (id.includes("AddressBook") ||
-					// 		id.includes("Announcements") ||
-					// 		id.includes("Backoffice") ||
-					// 		id.includes("Helpdesk") ||
-					// 		id.includes("Invoices") ||
-					// 		id.includes("NFT") ||
-					// 		id.includes("Reports") ||
-					// 		id.includes("Transactions")
-					// 	) {
-					// 		return "components_low"
-					// 	}
-					// } else if (id.includes("src/pages/")) {
-					// 	if (id.includes("backoffice") ||
-					// 		id.includes("v0") ||
-					// 		id.includes("wattum") ||
-					// 		id.includes("helpdesk") ||
-					// 		id.includes("invoice") ||
-					// 		id.includes("reports") ||
-					// 		id.includes("request") ||
-					// 		id.includes("transfer")
-					// 	) {
-					// 		return "pages_low"
-					// 	}
-					// }
 				},
 				// manualChunks: {
 				// 	vendor: bundleVendorChunks(dependencies),
@@ -229,7 +200,13 @@ export default defineConfig({
 					}
 					return '[name].[ext]';
 				},
-				chunkFileNames: '[name]-[hash].js',
+				
+				chunkFileNames: (chunk) => {
+					if (chunk.name.startsWith('vendor')) {
+						return `[name]-${VENDORVERSION}.js`;
+					}
+					return '[name]-[hash].js';
+				},
 				entryFileNames: `[name].js`
 			},
 		},
