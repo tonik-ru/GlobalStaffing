@@ -1,6 +1,15 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
 	import { Button, Dropdown, Label } from '../../services/elements';
+	import { getAccounts } from '../Dashboard/services';
+	import { onMount } from 'svelte';
+	import { accounts } from '../../services/utilities/stores';
+
+	onMount(async () => {
+		if (!$accounts.length) {
+			await getAccounts({ cache: true });
+		}
+	});
 </script>
 
 <div class="container">
@@ -9,16 +18,9 @@
 			<div class="billing_acc_info my-4">
 				<div class="mb-0 b-r shadow-normal p-r p-4 w100" style="z-index: 2;">
 					<span class="db text-center t-6 mb-3">Select Account</span>
-					<Dropdown
-						items={[
-							{ text: 'Account list', value: 0 },
-							{ text: '$20.00', value: 20 },
-							{ text: '$30.00', value: 30 },
-							{ text: '$40.00', value: 40 },
-							{ text: '$50.00', value: 50 },
-							{ text: '$100.00', value: 100 },
-						]}
-					/>
+					{#if $accounts.length}
+						<Dropdown items={$accounts} itemsConstructor="text:displayName,value:id" />
+					{/if}
 				</div>
 
 				<div class="mt-0 b-r shadow-normal p-4 mb-4 w100">
