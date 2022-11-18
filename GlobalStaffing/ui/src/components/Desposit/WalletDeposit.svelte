@@ -4,12 +4,23 @@
 	import { getAccounts } from '../Dashboard/services';
 	import { onMount } from 'svelte';
 	import { accounts } from '../../services/utilities/stores';
+	import QR from '../Invoices/QR.svelte';
+	import { device } from '../../services/utilities/general';
 
 	onMount(async () => {
 		if (!$accounts.length) {
 			await getAccounts({ cache: true });
 		}
 	});
+
+	let accountId, selectedAccount;
+	const selectAccount = () => {
+		if (accountId) {
+			selectedAccount = $accounts.filter((item) => {
+				return item.id == accountId;
+			});
+		}
+	};
 </script>
 
 <div class="container">
@@ -19,7 +30,7 @@
 				<div class="mb-0 b-r shadow-normal p-r p-4 w100" style="z-index: 2;">
 					<span class="db text-center t-6 mb-3">Select Account</span>
 					{#if $accounts.length}
-						<Dropdown items={$accounts} itemsConstructor="text:displayName,value:id" />
+						<Dropdown items={$accounts} itemsConstructor="text:displayName,value:id" bind:selectedValue={accountId} on:select={() => selectAccount()} />
 					{/if}
 				</div>
 
@@ -34,7 +45,18 @@
 							</p>
 						</div>
 
-						<div class="col-auto">qr code</div>
+						<div class="col-auto">
+							{#if selectedAccount}
+								<QR value={selectedAccount.address} size={$device.mobile ? '80' : '150'} title={selectedAccount.name} />
+							{/if}
+						</div>
+						<div class="col-auto">
+							<span class="db text-center t-6 h6">Wallet Address</span>
+
+							{#if selectedAccount}
+								<span class="bbLink fs90" role="button" tabindex="0" on:click={() => window.open(selectedAccount[0].blockchainExternalURL, '_blank')}>View Blockchain</span>
+							{/if}
+						</div>
 					</div>
 				</div>
 			</div>
