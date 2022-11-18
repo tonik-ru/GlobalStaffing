@@ -1,6 +1,6 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
-	import { Button, Dropdown, Label } from '../../services/elements';
+	import { Button, Dropdown, ModalHandler, Input } from '../../services/elements';
 	import { getAccounts } from '../Dashboard/services';
 	import { onMount } from 'svelte';
 	import { accounts } from '../../services/utilities/stores';
@@ -13,12 +13,14 @@
 		}
 	});
 
-	let accountId, selectedAccount;
+	let accountId,
+		selectedAccount,
+		openExchange = false;
 	const selectAccount = () => {
 		if (accountId) {
 			selectedAccount = $accounts.filter((item) => {
 				return item.id == accountId;
-			});
+			})[0];
 			// console.log(selectedAccount);
 		}
 	};
@@ -41,7 +43,7 @@
 							<span class="db text-center t-6 h6">Deposit USDC only!</span>
 							<p>
 								To deposit, scan the QR-code or use the payment address. Use
-								<span class="bbLink fs90 mt-1" role="button" tabindex="0">Exchange & Deposit</span>
+								<span class="bbLink fs90 mt-1" on:click={() => (openExchange = true)} role="button" tabindex="0">Exchange & Deposit</span>
 								to deposit any other currency.
 							</p>
 						</div>
@@ -55,8 +57,8 @@
 							<span class="db text-center t-6 h6">Wallet Address</span>
 
 							{#if selectedAccount}
-								<span class="bbLink fs90" role="button" tabindex="0" on:click={() => window.open(selectedAccount[0].blockchainExternalURL, '_blank')}>View Blockchain</span>
-								<span class="db border border-2 border-dark p-2 border-round t-6">{selectedAccount[0].address}</span>
+								<span class="bbLink fs90" role="button" tabindex="0" on:click={() => window.open(selectedAccount.blockchainExternalURL, '_blank')}>View Blockchain</span>
+								<span class="db border border-2 border-dark p-2 border-round t-6 mt-2">{selectedAccount.address}</span>
 							{/if}
 						</div>
 					</div>
@@ -64,10 +66,33 @@
 			</div>
 		</div>
 	</div>
+
+	{#if openExchange}
+		<ModalHandler type="Modal" title="Exchange Crypto" bind:open={openExchange} width="700" message>
+			<div>
+				<div class="d-flex gap-0 my-2">
+					<Input placeholder="You send" className="" componentClass="btr0 bbr0" />
+					<Dropdown size="lg" minimal className="coinsDD" elementClass="bl-h btl0 bbl0" items={[{ text: 'ETC' }, { text: 'ETC' }, { text: 'ETC' }]} />
+				</div>
+				<div class="d-flex gap-0 my-2">
+					<Input placeholder="You get" className="" componentClass="btr0 bbr0" />
+					<Dropdown size="lg" minimal className="coinsDD" elementClass="bl-h btl0 bbl0" items={[{ text: 'ETC' }, { text: 'ETC' }, { text: 'ETC' }]} />
+				</div>
+				<p class="mt-3">
+					Network fee <span class="fw-bold">0.00023</span>
+					ETH will be excluded from final amount.
+				</p>
+			</div>
+		</ModalHandler>
+	{/if}
 </div>
 
 <style>
 	.border-round {
 		border-radius: 1.5rem;
+	}
+
+	:global(.coinsDD) {
+		width: 130px !important;
 	}
 </style>
