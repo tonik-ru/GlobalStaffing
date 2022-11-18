@@ -19,6 +19,7 @@
 			selectedAccount = $accounts.filter((item) => {
 				return item.id == accountId;
 			});
+			// console.log(selectedAccount);
 		}
 	};
 </script>
@@ -55,6 +56,7 @@
 
 							{#if selectedAccount}
 								<span class="bbLink fs90" role="button" tabindex="0" on:click={() => window.open(selectedAccount[0].blockchainExternalURL, '_blank')}>View Blockchain</span>
+								<span class="db border border-2 border-dark p-2 border-round t-6">{selectedAccount[0].address}</span>
 							{/if}
 						</div>
 					</div>
@@ -63,3 +65,9 @@
 		</div>
 	</div>
 </div>
+
+<style>
+	.border-round {
+		border-radius: 1.5rem;
+	}
+</style>
