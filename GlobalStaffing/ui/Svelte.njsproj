@@ -769,6 +769,7 @@
     <TypeScriptCompile Include="src\components\Backoffice\NFT\MinersDashboard\services.ts" />
     <TypeScriptCompile Include="src\components\Backoffice\NFT\Mint\services.ts" />
     <TypeScriptCompile Include="src\components\Backoffice\services.ts" />
+    <TypeScriptCompile Include="src\components\Desposit\services.ts" />
     <TypeScriptCompile Include="src\components\loaders\topPageLoader.ts" />
     <TypeScriptCompile Include="src\components\modals\recurringModals.ts" />
     <TypeScriptCompile Include="src\components\Reports\services.ts" />

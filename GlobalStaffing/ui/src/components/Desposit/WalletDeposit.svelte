@@ -17,6 +17,12 @@
 		selectedAccount,
 		openExchange = false,
 		isAgreeOnTerms = false;
+
+	// loaded for first time
+	$: if (!selectedAccount && $accounts) {
+		selectedAccount = $accounts[0];
+	}
+
 	const selectAccount = () => {
 		if (accountId) {
 			selectedAccount = $accounts.filter((item) => {
