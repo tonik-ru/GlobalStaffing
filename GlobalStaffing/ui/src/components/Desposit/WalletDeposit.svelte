@@ -1,6 +1,6 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
-	import { Button, Dropdown, ModalHandler, Input } from '../../services/elements';
+	import { Button, Dropdown, ModalHandler, Input, Checkbox, Link } from '../../services/elements';
 	import { getAccounts } from '../Dashboard/services';
 	import { onMount } from 'svelte';
 	import { accounts } from '../../services/utilities/stores';
@@ -15,7 +15,8 @@
 
 	let accountId,
 		selectedAccount,
-		openExchange = false;
+		openExchange = false,
+		isAgreeOnTerms = false;
 	const selectAccount = () => {
 		if (accountId) {
 			selectedAccount = $accounts.filter((item) => {
@@ -29,7 +30,7 @@
 <div class="container">
 	<div class="mb-4 dt w100 grid_regular">
 		<div class="AlignCenter w100" style="max-width: 500px;">
-			<div class="billing_acc_info my-4">
+			<div class=" my-4">
 				<div class="mb-0 b-r shadow-normal p-r p-4 w100" style="z-index: 2;">
 					<span class="db text-center t-6 mb-3">Select Account</span>
 					{#if $accounts.length}
@@ -37,8 +38,8 @@
 					{/if}
 				</div>
 
-				<div class="mt-0 b-r shadow-normal p-4 mb-4 w100">
-					<div class="form-row ai-c jc-c">
+				<div class="mt-0 b-r shadow-normal {$device.mobile ? 'p-2' : 'p-4'} mb-4 w100">
+					<div class="ai-c jc-c">
 						<div class="col-auto">
 							<span class="db text-center t-6 h6">Deposit USDC only!</span>
 							<p>
@@ -58,7 +59,7 @@
 
 							{#if selectedAccount}
 								<span class="bbLink fs90" role="button" tabindex="0" on:click={() => window.open(selectedAccount.blockchainExternalURL, '_blank')}>View Blockchain</span>
-								<span class="db border border-2 border-dark p-2 border-round t-6 mt-2">{selectedAccount.address}</span>
+								<span class="db border border-2 border-dark p-2 border-round t-6 mt-2 overflow-h" style="max-width: {$device.mobile ? '310px' : ''};">{selectedAccount.address}</span>
 							{/if}
 						</div>
 					</div>
@@ -82,6 +83,17 @@
 					Network fee <span class="fw-bold">0.00023</span>
 					ETH will be excluded from final amount.
 				</p>
+
+				<div class="d-flex justify-content-between">
+					<div class="d-flex flex-row pt-3">
+						<Checkbox bind:checked={isAgreeOnTerms} /> I agree with <Link text="&nbsp;Terms of use&nbsp;" href="https://changelly.com/terms-of-use" target="_blank" /> and <Link
+							text="&nbsp;Privacy Policy"
+							href="https://changelly.com/privacy-policy"
+							target="_blank"
+						/>
+					</div>
+					<Button text="Exchange" disabled={!isAgreeOnTerms} />
+				</div>
 			</div>
 		</ModalHandler>
 	{/if}
