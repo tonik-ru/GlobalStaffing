@@ -6,6 +6,7 @@
 	import { accounts } from '../../services/utilities/stores';
 	import QR from '../Invoices/QR.svelte';
 	import { device } from '../../services/utilities/general';
+	import { getBankAccount, DepositInterface } from './services';
 
 	onMount(async () => {
 		if (!$accounts.length) {
@@ -14,21 +15,19 @@
 	});
 
 	let accountId,
-		selectedAccount,
-		openExchange = false,
 		isAgreeOnTerms = false;
 
 	// loaded for first time
-	$: if (!selectedAccount && $accounts) {
-		selectedAccount = $accounts[0];
+	$: if (!$DepositInterface.data.selectedAccount && $accounts) {
+		$DepositInterface.data.selectedAccount = $accounts[0];
 	}
 
 	const selectAccount = () => {
 		if (accountId) {
-			selectedAccount = $accounts.filter((item) => {
+			$DepositInterface.data.selectedAccount = $accounts.filter((item) => {
 				return item.id == accountId;
 			})[0];
-			// console.log(selectedAccount);
+			// console.log($DepositInterface.data.selectedAccount);
 		}
 	};
 </script>
@@ -50,22 +49,26 @@
 							<span class="db text-center t-6 h6">Deposit USDC only!</span>
 							<p>
 								To deposit, scan the QR-code or use the payment address. Use
-								<span class="bbLink fs90 mt-1" on:click={() => (openExchange = true)} role="button" tabindex="0">Exchange & Deposit</span>
+								<span class="bbLink fs90 mt-1" on:click={() => (($DepositInterface.modal.openExchange = true), getBankAccount())} role="button" tabindex="0">Exchange & Deposit</span>
 								to deposit any other currency.
 							</p>
 						</div>
 
 						<div class="col-auto">
-							{#if selectedAccount}
-								<QR value={selectedAccount.address} size={$device.mobile ? '80' : '150'} title={selectedAccount.name} />
+							{#if $DepositInterface.data.selectedAccount}
+								<QR value={$DepositInterface.data.selectedAccount.address} size={$device.mobile ? '80' : '150'} title={$DepositInterface.data.selectedAccount.name} />
 							{/if}
 						</div>
 						<div class="col-auto">
 							<span class="db text-center t-6 h6">Wallet Address</span>
 
-							{#if selectedAccount}
-								<span class="bbLink fs90" role="button" tabindex="0" on:click={() => window.open(selectedAccount.blockchainExternalURL, '_blank')}>View Blockchain</span>
-								<span class="db border border-2 border-dark p-2 border-round t-6 mt-2 overflow-h" style="max-width: {$device.mobile ? '310px' : ''};">{selectedAccount.address}</span>
+							{#if $DepositInterface.data.selectedAccount}
+								<span class="bbLink fs90" role="button" tabindex="0" on:click={() => window.open($DepositInterface.data.selectedAccount.blockchainExternalURL, '_blank')}>
+									View Blockchain
+								</span>
+								<span class="db border border-2 border-dark p-2 border-round t-6 mt-2 overflow-h" style="max-width: {$device.mobile ? '310px' : ''};">
+									{$DepositInterface.data.selectedAccount.address}
+								</span>
 							{/if}
 						</div>
 					</div>
@@ -74,8 +77,8 @@
 		</div>
 	</div>
 
-	{#if openExchange}
-		<ModalHandler type="Modal" title="Exchange Crypto" bind:open={openExchange} width="700" message>
+	{#if $DepositInterface.modal.openExchange}
+		<ModalHandler type="Modal" title="Exchange Crypto" bind:open={$DepositInterface.modal.openExchange} width="700" message>
 			<div>
 				<div class="d-flex gap-0 my-2">
 					<Input placeholder="You send" className="" componentClass="btr0 bbr0" />

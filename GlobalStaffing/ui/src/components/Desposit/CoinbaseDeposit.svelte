@@ -4,7 +4,7 @@
 
 <div class="container">
 	<div class="mb-4 dt w100 grid_regular">
-		<div id="MainContent_noDebitMsg" class="missingDataMessage mis_payee">
+		<div class="missingDataMessage mis_payee">
 			<img src="/assets/content/images/modules/missingDataGeneral@2x.png" width="72" alt="Missing Payees" />
 			<span class="messageTitle">Add Your First Coinbase account.</span>
 			<span class="messageText">Please add a Coinbase account in order to make a deposit.</span>

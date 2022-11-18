@@ -5,6 +5,10 @@ const DepositMethods = {
 	states: {},
 	data: {
 		exchanges: undefined,
+		selectedAccount: null,
+	},
+	modal: {
+		openExchange: false,
 	},
 };
 
@@ -12,7 +16,8 @@ export const DepositInterface = writable(DepositMethods);
 
 export const getBankAccount = async () => {
 	const _DepositInterface = get(DepositInterface);
-	const response = await Fetch.POSTJSON('getBankAccount');
-	if (response.ok) {
-	}
+	console.log(_DepositInterface.data.selectedAccount);
+	// const response = await Fetch.POSTJSON('getBankAccount');
+	// if (response.ok) {
+	// }
 };
