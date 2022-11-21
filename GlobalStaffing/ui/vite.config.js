@@ -2,6 +2,7 @@ import { viteCommonjs } from '@originjs/vite-plugin-commonjs';
 import routify from '@roxi/routify/vite-plugin';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import autoprefixer from 'autoprefixer';
+import { createHash } from 'crypto';
 import cssnano from 'cssnano';
 import dns from 'dns';
 import { mdsvex } from 'mdsvex';
@@ -205,7 +206,11 @@ export default defineConfig({
 					if (chunk.name.startsWith('vendor')) {
 						return `[name]-${VENDORVERSION}.js`;
 					}
-					return '[name]-[hash].js';
+					const hash = createHash('md5')
+						.update(Object.values(chunk.modules).map(m => m.code).join())
+						.digest('hex')
+						.substring(0, 8);
+					return '[name]-' + hash + '.js'
 				},
 				entryFileNames: `[name].js`
 			},
