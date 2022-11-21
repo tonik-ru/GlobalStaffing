@@ -88,6 +88,7 @@ Public Class IncomingTransactionHandler
 
     Private Function GetBlocksCountToLoad(coin As CryptoCoin) As Long
         If coin.isBtcBlockchain() OrElse coin.isWyreBlockchain() Then Return 0
+        If coin.isTronBlockchain() Then Return 100
         Return 1000
     End Function
 

@@ -220,13 +220,16 @@ Namespace BlockchainAccess
             Dim res = New List(Of TransferEvent)()
             For Each tx In txs
                 Dim te = ConvertTxToTransferEvent(coins, tx)
+                If te Is Nothing Then Continue For
                 res.Add(te)
             Next
             Return res
         End Function
 
         Private Function ConvertTxToTransferEvent(coins As List(Of CryptoCoin), tx As TxLogInfo) As TransferEvent
-            Dim coin = coins.Where(Function(x) x.ContractAddress = tx.ContractAddress).First()
+            Dim coin = coins.Where(Function(x) x.ContractAddress = tx.ContractAddress).FirstOrDefault()
+            If coin Is Nothing Then Return Nothing
+
             Dim te = New TransferEvent(coin, tx.TxId)
             te.Amount = tx.Amount
             te.BlockNumber = tx.BlockNum
@@ -336,6 +339,7 @@ Namespace BlockchainAccess
             Dim res = New List(Of TransferEvent)()
             For Each tx In txs
                 Dim te = ConvertTxToTransferEvent(coins, tx)
+                If te Is Nothing Then Continue For
                 res.Add(te)
             Next
             Return res
