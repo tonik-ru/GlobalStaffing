@@ -804,7 +804,7 @@ Public Class ConsistencyCheckingHandler
                     If rt("coinCode").ToString.ToLower <> T.fromCoinCode.ToLower Then Info(T, "Wrong coin code in reserve transaction: " & rt("coinCode").ToString)
                     If rt("amount") <> T.fromAmount Then Info(T, "Wrong amount in reserve transaction: " & rt("amount").ToString)
                     If rt("confirmStatus") <> 2 Then Info(T, "Wrong confirmStatus in reserve transaction: " & rt("confirmStatus"))
-                    If rcoin.isWyreBlockchain Then
+                    If Not rcoin.isWyreBlockchain Then
                         Dim det = T.Details.FirstOrDefault(Function(x) x.reserveID = CInt(rt("id")) AndAlso x.txID.EnsureHexPrefix.ToLower = rt("txID").ToString.EnsureHexPrefix.ToLower)
                         If det Is Nothing Then
                             Info(T, "Reserve transaction details not found")
@@ -831,7 +831,7 @@ Public Class ConsistencyCheckingHandler
                     If b("coinCode").ToString.ToLower <> path.fromCoin.CoinCode.ToLower Then Info(T, "Wrong BB coin code in burn coin task: " & b("coinCode").ToString)
                     If b("address").ToString.EnsureHexPrefix.ToLower <> bbWalletAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong address in burn coin task: " & b("address").ToString)
                     If b("amount") <> T.fromAmount Then Info(T, "Wrong amount in burn coin task")
-                    If T.Details.FirstOrDefault(Function(x) x.txID.EnsureHexPrefix.ToLower = b("txID").ToString().EnsureHexPrefix.ToLower) Is Nothing Then Info(T, "Wrong txID in burn coin task: " & b("txID").ToString())
+                    If Not rcoin.isWyreBlockchain AndAlso T.Details.FirstOrDefault(Function(x) x.txID.EnsureHexPrefix.ToLower = b("txID").ToString().EnsureHexPrefix.ToLower) Is Nothing Then Info(T, "Wrong txID in burn coin task: " & b("txID").ToString())
                     If b("confirmStatus") <> 2 Then
                         Info(T, "Wrong status for burn coin task: " & b("confirmStatus").ToString)
                         Dim tr = Await GlobalStaffingCrypto.Crypto.GetBurnTokensTaskResult(CInt(b("taskID"))).ConfigureAwait(False)
