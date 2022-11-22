@@ -131,7 +131,7 @@ Public Class restAccounts
                     errors.Add(New DataItem With {.ID = "txtWalletName", .Value = "Account Name cannot exceed 100 characters"})
                 End If
                 If W.Type <> eAccountType.IncomeWallet AndAlso req.data.appID = 0 Then errors.Add(New DataItem With {.ID = "cboApp", .Value = "App is required"})
-                If req.data.type = eAccountType.StorageWallet AndAlso req.data.appID > 0 AndAlso ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID <> req.data.id AndAlso x.AppID = req.data.appID) IsNot Nothing Then
+                If req.data.type = eAccountType.StorageWallet AndAlso req.data.appID > 0 AndAlso ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID <> req.data.id AndAlso x.AppID = req.data.appID AndAlso (x.subAccounts Is Nothing OrElse x.subAccounts.Count = 0)) IsNot Nothing Then
                     errors.Add(New DataItem With {.ID = "cboApp", .Value = "Another Account already mapped to this wallet"})
                 End If
             Else
@@ -234,6 +234,14 @@ Public Class restAccounts
                             End If
                         End Try
                     End If
+                ElseIf req.data.status = eStatus.Updated Then
+                    If W.subAccount Then
+                        Dim parent = ActiveCustomer.Accounts.FindParentAccount(W.ID)
+                        If parent IsNot Nothing Then
+                            parent.Name = W.Name
+                            parent.Favorite = W.Favorite
+                        End If
+                    End If
                 End If
             Else
                 If W.subAccount Then
@@ -309,11 +317,12 @@ Public Class restAccounts
     End Function
 
     Private Shared Function IsAllowedNetwork(network As String, customer As Customer) As Boolean
-        If String.Compare(network, CryptoCoin.NetworkTron, True) = 0 Then
-            Return customer.ID = 40 OrElse customer.ID = 59
-        Else
-            Return True
-        End If
+        Return True
+        'If String.Compare(network, CryptoCoin.NetworkTron, True) = 0 Then
+        '    Return customer.ID = 40 OrElse customer.ID = 59
+        'Else
+        '    Return True
+        'End If
     End Function
 
     Public Shared Function SaveApp(Request As HttpRequestMessage, req As SaveAppInput) As HttpResponseMessage

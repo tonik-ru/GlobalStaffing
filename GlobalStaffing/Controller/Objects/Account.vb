@@ -214,7 +214,7 @@ Public Class Account
                 Case eAccountType.IncomeWallet, eAccountType.InterestWalet
                     Return True
                 Case eAccountType.StorageWallet
-                    Return (PrivateKeyID <> "" OrElse BBSecretKeyID <> "") And Not isCreditAccount
+                    Return (PrivateKeyID <> "" OrElse BBSecretKeyID <> "" Or Provider = eNetworkProvider.Wyre) And Not isCreditAccount
                 Case Else
                     Return False
             End Select
@@ -443,7 +443,7 @@ Public Class Account
             bbWallet = Source.bbWallet
 
             secretKeyExposed = Source.secretKeyExposed
-            isPrivateKeyExists = (Not String.IsNullOrEmpty(Source.PrivateKeyID)) OrElse (Not String.IsNullOrEmpty(Source.BBSecretKeyID))
+            isPrivateKeyExists = (Not String.IsNullOrEmpty(Source.PrivateKeyID)) OrElse (Not String.IsNullOrEmpty(Source.BBSecretKeyID)) OrElse Source.Provider = eNetworkProvider.Wyre
 
             typeName = Source.TypeName
             displayName = Source.DisplayName

@@ -116,9 +116,9 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowProfiles") Then
                             Return True
                         End If
-                    Case "getprofiles", "getprofiletypes", "saveprofile"
+                    Case "getprofiles", "getprofiletypes"
                         'profiles new
-                        If p.IsInRole("AllowInvoices") OrElse p.IsInRole("AllowInternalInvoices") Then
+                        If p.IsInRole("AllowInvoices") OrElse p.IsInRole("AllowInternalInvoices") OrElse p.IsInRole("AllowTransfer") Then
                             Return True
                         End If
                     Case "saveprofile"
@@ -131,7 +131,12 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowRecipient") Then
                             Return True
                         End If
-                    Case "recipientsget", "recipientsave", "recipientcustomersearch"
+                    Case "recipientsget"
+                        'recipients new
+                        If p.IsInRole("AllowRecipient") OrElse p.IsInRole("AllowTransfer") Then
+                            Return True
+                        End If
+                    Case "recipientsave", "recipientcustomersearch"
                         'recipients new
                         If p.IsInRole("AllowRecipient") Then
                             Return True

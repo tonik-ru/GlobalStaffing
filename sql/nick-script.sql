@@ -218,7 +218,7 @@ BEGIN
 					and app.deleteDate is null and a.deleteDate is null
 		else
 			select @accountID = a.id, 
-				 @typeID = case when a.typeID = 2 and isnull(secretKeyID,'') = '' and isnull(bbSecretKeyID,'') = '' then 5 --readonly wallet = exchange
+				 @typeID = case when a.typeID = 2 and isnull(secretKeyID,'') = '' and providerId != 1 and isnull(bbSecretKeyID,'') = '' then 5 --readonly wallet = exchange
 							when a.typeID = 7 then 2 --internal use = storage
 							when a.typeID is not null then a.typeID 
 							when app.exchangeID is not null then 5 --if account not available, resolve type
@@ -371,7 +371,7 @@ BEGIN
 					and app.deleteDate is null and a.deleteDate is null
 		else
 			select @accountID = a.id, @appID = app.id, 
-				 @typeID = case when a.typeID = 2 and isnull(secretKeyID,'') = '' and isnull(bbSecretKeyID,'') = '' then 5 --readonly wallet = exchange
+				 @typeID = case when a.typeID = 2 and isnull(secretKeyID,'') = '' and providerId != 1 and isnull(bbSecretKeyID,'') = '' then 5 --readonly wallet = exchange
 							when a.typeID = 7 then 2 --internal use = storage
 							when a.typeID is not null then a.typeID 
 							when app.exchangeID is not null then 5 --if account not available, resolve type
@@ -532,7 +532,7 @@ BEGIN
 					and app.deleteDate is null and a.deleteDate is null
 		else
 			select @accountID = a.id, 
-				 @typeID = case when a.typeID = 2 and isnull(secretKeyID,'') = '' and isnull(bbSecretKeyID,'') = '' then 5 --readonly wallet = exchange
+				 @typeID = case when a.typeID = 2 and isnull(secretKeyID,'') = '' and providerId != 1 and isnull(bbSecretKeyID,'') = '' then 5 --readonly wallet = exchange
 							when a.typeID = 7 then 2 --internal use = storage
 							when a.typeID is not null then a.typeID 
 							when app.exchangeID is not null then 5 --if account not available, resolve type
@@ -608,7 +608,7 @@ BEGIN
 		else
 			select top 1
 				 @accountID = a.id, @appID = app.id, 
-				 @typeID = case when a.typeID = 2 and isnull(secretKeyID,'') = '' and isnull(bbSecretKeyID,'') = '' then 5 --readonly wallet = exchange
+				 @typeID = case when a.typeID = 2 and isnull(secretKeyID,'') = '' and providerId != 1 and isnull(bbSecretKeyID,'') = '' then 5 --readonly wallet = exchange
 							when a.typeID = 7 then 2 --internal use = storage
 							when a.typeID is not null then a.typeID 
 							when app.exchangeID is not null then 5 --if account not available, resolve type
@@ -2759,7 +2759,7 @@ begin
 	and exchangeID is null
 	and plaidID is null
 	and investTypeID is null
-	and secretKeyID is not null
+	and (secretKeyID is not null or providerId = 1)
 	and bankName != ''
 	group by bankName 
 	order by 1
