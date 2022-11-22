@@ -6,7 +6,7 @@ Imports GlobalStaffingCrypto.extListOfCryptoCoin
 Imports GlobalStaffingService
 
 '<DailyStartTime("2 am")>
-<WorkingPeriod(300)>
+<WorkingPeriod(300, 300)>
 Public Class BalanceTrackingHandler
     Inherits HandlerBase
 
