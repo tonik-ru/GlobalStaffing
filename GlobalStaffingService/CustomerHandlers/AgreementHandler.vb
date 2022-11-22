@@ -109,7 +109,9 @@ Public Class AgreementHandler
 
 
             Catch ex As Exception
-                Logger.Log("AgreementHandler.RunAsync", ex)
+                If Not isDisposed Then
+                    Logger.Log("AgreementHandler.RunAsync", ex)
+                End If
                 If currentRow IsNot Nothing Then
                     lastException = ex
                 End If
@@ -121,7 +123,9 @@ Public Class AgreementHandler
                     pList.Add(New SqlParameter("@lastError", "Unexpected error: " & lastException.Message))
                     Dim dtA = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", pList.ToArray()).ConfigureAwait(False)
                 Catch ex As Exception
-                    Logger.Log("AgreementHandler.RunAsync.ExceptionHandler", ex)
+                    If Not isDisposed Then
+                        Logger.Log("AgreementHandler.RunAsync.ExceptionHandler", ex)
+                    End If
                 End Try
             End If
         Finally

@@ -25,7 +25,9 @@ Public Class ScheduleHandler
                 Next
             End If
         Catch ex As Exception
-            Logger.Log("ScheduleHandler.RunAsync", ex)
+            If Not isDisposed Then
+                Logger.Log("ScheduleHandler.RunAsync", ex)
+            End If
         Finally
             SubTask.Exit()
         End Try
@@ -147,7 +149,9 @@ Public Class ScheduleHandler
                 End If
             End If
         Catch ex As Exception
-            Logger.Log("ScheduleHandler.ProcessScheduleAsync", ex)
+            If Not isDisposed Then
+                Logger.Log("ScheduleHandler.ProcessScheduleAsync", ex)
+            End If
         Finally
             SubTask.Exit()
         End Try

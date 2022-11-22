@@ -784,6 +784,13 @@ Public MustInherit Class HandlerBase
 #Region "IDisposable Support"
     Private disposedValue As Boolean ' To detect redundant calls
 
+
+    Public ReadOnly Property isDisposed As Boolean
+        Get
+            Return disposedValue
+        End Get
+    End Property
+
     ' IDisposable
     Protected Overridable Sub Dispose(disposing As Boolean)
         If Not disposedValue Then

@@ -158,7 +158,9 @@ Public Class TempWalletHandler
                     End If
 
                 Catch ex As Exception
-                    Logger.Log("TempWalletHandler.RunAsync customerid " & CustomerID, ex)
+                    If Not isDisposed Then
+                        Logger.Log("TempWalletHandler.RunAsync customerid " & CustomerID, ex)
+                    End If
                 Finally
                     lock.Release()
                 End Try

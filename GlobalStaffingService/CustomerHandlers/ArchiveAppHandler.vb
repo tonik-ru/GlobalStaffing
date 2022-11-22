@@ -208,7 +208,9 @@ Public Class ArchiveAppHandler
                 End If
 
             Catch ex As Exception
-                Logger.Log("ArchiveAppHandler.RunAsync appID = " & currentAppID, ex)
+                If Not isDisposed Then
+                    Logger.Log("ArchiveAppHandler.RunAsync appID = " & currentAppID, ex)
+                End If
             End Try
 
         Finally

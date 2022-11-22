@@ -271,9 +271,11 @@ Public Class PendingTransactionHandler
                 ElseIf ex.ToString.Contains("There was no endpoint listening at") Then
                     Logger.Log("PendingTransactionHandler.RunAsync", ex)
                 Else
-                    Logger.Log("PendingTransactionHandler.RunAsync", New Exception("error on processing transaction " & currentTransaction?.id, ex))
+                    If Not isDisposed Then
+                        Logger.Log("PendingTransactionHandler.RunAsync", New Exception("error on processing transaction " & currentTransaction?.id, ex))
+                    End If
                 End If
-                lastException = ex
+                    lastException = ex
             End Try
             If lastException IsNot Nothing AndAlso currentTransaction IsNot Nothing Then
                 Dim pList As New List(Of SqlParameter)
@@ -293,7 +295,9 @@ Public Class PendingTransactionHandler
                     pList.Add(New SqlParameter("@createBy", DBNull.Value))
                     Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
                 Catch ex As Exception
-                    Logger.Log("PendingTransactionHandler.RunAsync.ExceptionHandler", ex)
+                    If Not isDisposed Then
+                        Logger.Log("PendingTransactionHandler.RunAsync.ExceptionHandler", ex)
+                    End If
                 End Try
             End If
         Finally
@@ -494,9 +498,11 @@ Public Class PendingTransactionHandler
                 ElseIf ex.ToString.Contains("There was no endpoint listening at") Then
                     Logger.Log("PendingTransactionHandler.RunAsync", ex)
                 Else
-                    Logger.Log("PendingTransactionHandler.RunAsync", New Exception("error on processing transaction " & currentTransaction?.id, ex))
+                    If Not isDisposed Then
+                        Logger.Log("PendingTransactionHandler.RunAsync", New Exception("error on processing transaction " & currentTransaction?.id, ex))
+                    End If
                 End If
-                lastException = ex
+                    lastException = ex
             End Try
             If lastException IsNot Nothing AndAlso currentTransaction IsNot Nothing Then
                 Dim pList As New List(Of SqlParameter)
@@ -516,7 +522,9 @@ Public Class PendingTransactionHandler
                     pList.Add(New SqlParameter("@createBy", DBNull.Value))
                     Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
                 Catch ex As Exception
-                    Logger.Log("PendingTransactionHandler.RunAsync.ExceptionHandler", ex)
+                    If Not isDisposed Then
+                        Logger.Log("PendingTransactionHandler.RunAsync.ExceptionHandler", ex)
+                    End If
                 End Try
             End If
         Finally

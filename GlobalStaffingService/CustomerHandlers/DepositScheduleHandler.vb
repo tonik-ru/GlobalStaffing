@@ -62,7 +62,9 @@ Public Class DepositScheduleHandler
             End If
             AccountsCache.Clear()
         Catch ex As Exception
-            Logger.Log("DepositScheduleHandler.RunAsync", ex)
+            If Not isDisposed Then
+                Logger.Log("DepositScheduleHandler.RunAsync", ex)
+            End If
         Finally
             SubTask.Exit()
         End Try

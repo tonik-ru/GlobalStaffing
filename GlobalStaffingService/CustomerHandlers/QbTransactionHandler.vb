@@ -11,7 +11,9 @@ Public Class QbTransactionHandler
             Await ProcessOutgoingOrders(DS).ConfigureAwait(False)
             Await ProcessIncomingOrders().ConfigureAwait(False)
         Catch ex As Exception
-            Logger.Log("QbTransactionHandler.RunAsync CustomerID: " & CustomerID, ex)
+            If Not isDisposed Then
+                Logger.Log("QbTransactionHandler.RunAsync CustomerID: " & CustomerID, ex)
+            End If
         Finally
             SubTask.Exit()
         End Try
@@ -23,7 +25,9 @@ Public Class QbTransactionHandler
             Await ProcessOutgoingOrders().ConfigureAwait(False)
             Await ProcessIncomingOrders().ConfigureAwait(False)
         Catch ex As Exception
-            Logger.Log("QbTransactionHandler.RunAsync CustomerID: " & CustomerID, ex)
+            If Not isDisposed Then
+                Logger.Log("QbTransactionHandler.RunAsync CustomerID: " & CustomerID, ex)
+            End If
         Finally
             SubTask.Exit()
         End Try
@@ -62,7 +66,9 @@ Public Class QbTransactionHandler
             End If
 
         Catch ex As Exception
-            Logger.Log("QbTransactionHandler.CreateServiceFeeTransaction CustomerID: " & CustomerID, ex)
+            If Not isDisposed Then
+                Logger.Log("QbTransactionHandler.CreateServiceFeeTransaction CustomerID: " & CustomerID, ex)
+            End If
         Finally
             SubTask.Exit()
         End Try
@@ -239,7 +245,9 @@ Public Class QbTransactionHandler
             Await ImportInvoices().ConfigureAwait(False)
             'CheckInvoicePayment
         Catch ex As Exception
-            Logger.Log("QbTransactionHandler.ProcessIncomingOrders CustomerID: " & CustomerID, ex)
+            If Not isDisposed Then
+                Logger.Log("QbTransactionHandler.ProcessIncomingOrders CustomerID: " & CustomerID, ex)
+            End If
         Finally
             SubTask.Exit()
         End Try
@@ -388,14 +396,18 @@ Public Class QbTransactionHandler
                         End If
                     Catch ex As Exception
                         If Not IsSoftError(ex.ToString) Then
-                            Logger.Log($"QbTransactionHandler.ImportInvoices CustomerID: {CustomerID} QboInvoiceId: {invoice.Id}", ex) 'Do we need this error?
+                            If Not isDisposed Then
+                                Logger.Log($"QbTransactionHandler.ImportInvoices CustomerID: {CustomerID} QboInvoiceId: {invoice.Id}", ex) 'Do we need this error?
+                            End If
                             Throw
                         End If
                     End Try
                 Next
             Catch ex As Exception
                 If Not IsSoftError(ex.ToString) Then
-                    Logger.Log($"QbTransactionHandler.ImportInvoices CustomerID: {CustomerID} Unexpected exception. Error - [{ex.Message}]", ex)
+                    If Not isDisposed Then
+                        Logger.Log($"QbTransactionHandler.ImportInvoices CustomerID: {CustomerID} Unexpected exception. Error - [{ex.Message}]", ex)
+                    End If
                     Throw New Exception($"QbTransactionHandler.ImportInvoices CustomerID: {CustomerID} Unexpected exception. Error - [{ex.Message}]", ex)
                 End If
             End Try

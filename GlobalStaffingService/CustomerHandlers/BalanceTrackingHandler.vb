@@ -83,7 +83,9 @@ Public Class BalanceTrackingHandler
 
             'End If
         Catch ex As Exception
-            Logger.Log("BalanceTrackingHandler.RunAsync", ex)
+            If Not isDisposed Then
+                Logger.Log("BalanceTrackingHandler.RunAsync", ex)
+            End If
         Finally
             SubTask.Exit()
         End Try

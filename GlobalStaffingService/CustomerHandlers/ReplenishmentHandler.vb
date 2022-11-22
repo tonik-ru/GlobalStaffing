@@ -159,7 +159,9 @@ Public Class ReplenishmentHandler
             End If
 
         Catch ex As Exception
-            Logger.Log("ReplenishmentHandler.RunAsync", ex)
+            If Not isDisposed Then
+                Logger.Log("ReplenishmentHandler.RunAsync", ex)
+            End If
         End Try
         SubTask.Exit()
     End Function
@@ -345,7 +347,9 @@ Public Class ReplenishmentHandler
 
             Await CheckGasWallet(repl.FromAddress, sourceProfileId, gasCoin).ConfigureAwait(False)
         Catch ex As Exception
-            Logger.Log($"ReplenishmentHandler.TryCheckGasWallet Network: {network}", ex)
+            If Not isDisposed Then
+                Logger.Log($"ReplenishmentHandler.TryCheckGasWallet Network: {network}", ex)
+            End If
         End Try
     End Function
 

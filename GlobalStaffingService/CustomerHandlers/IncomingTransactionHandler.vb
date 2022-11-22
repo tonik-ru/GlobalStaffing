@@ -44,7 +44,9 @@ Public Class IncomingTransactionHandler
         Catch ex As TaskNotReadyException
             Logger.Info("IncomingTransactionHandler.RunAsync - customer ID:" & CustomerID, $"MintTransaction not found: {ex.TxId}")
         Catch ex As Exception
-            Logger.Log("IncomingTransactionHandler.RunAsync - customer ID:" & CustomerID, ex)
+            If Not isDisposed Then
+                Logger.Log("IncomingTransactionHandler.RunAsync - customer ID:" & CustomerID, ex)
+            End If
         Finally
             SubTask.Exit()
         End Try
@@ -70,7 +72,9 @@ Public Class IncomingTransactionHandler
         Catch ex As TaskNotReadyException
             Logger.Info("IncomingTransactionHandler.RunAsync - customer ID:" & CustomerID, $"MintTransaction not found: {ex.TxId}")
         Catch ex As Exception
-            Logger.Log($"IncomingTransactionHandler.RunAsync - customer ID {CustomerID}, Network: {network}", ex)
+            If Not isDisposed Then
+                Logger.Log($"IncomingTransactionHandler.RunAsync - customer ID {CustomerID}, Network: {network}", ex)
+            End If
         End Try
     End Function
 
@@ -924,7 +928,9 @@ Public Class IncomingTransactionHandler
             '    .Qty = 1})
             'invoice.Save(CN, 1, txID)
         Catch ex As Exception
-            Logger.Log("IncomingTransactionHandler.CreateServiceFeeTransaction", ex)
+            If Not isDisposed Then
+                Logger.Log("IncomingTransactionHandler.CreateServiceFeeTransaction", ex)
+            End If
         Finally
             SubTask.Exit()
         End Try
@@ -988,7 +994,9 @@ Public Class IncomingTransactionHandler
             '    .Qty = 1})
             'invoice.Save(CN, 1, txID)
         Catch ex As Exception
-            Logger.Log("IncomingTransactionHandler.CreateTaxFeeTransaction", ex)
+            If Not isDisposed Then
+                Logger.Log("IncomingTransactionHandler.CreateTaxFeeTransaction", ex)
+            End If
         Finally
             SubTask.Exit()
         End Try

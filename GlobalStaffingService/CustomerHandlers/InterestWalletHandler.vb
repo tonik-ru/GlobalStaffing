@@ -65,7 +65,9 @@ Public Class InterestWalletHandler
                 Next
 
             Catch ex As Exception
-                Logger.Log("InterestWalletHandler.RunAsync. customerID: " & CustomerID, ex)
+                If Not isDisposed Then
+                    Logger.Log("InterestWalletHandler.RunAsync. customerID: " & CustomerID, ex)
+                End If
             End Try
             Try
                 Dim udt As DateTime
@@ -92,7 +94,9 @@ Public Class InterestWalletHandler
                     lastUpdated(CustomerID) = Now
                 End If
             Catch ex As Exception
-                Logger.Log("InterestWalletHandler.RunAsync", ex)
+                If Not isDisposed Then
+                    Logger.Log("InterestWalletHandler.RunAsync", ex)
+                End If
             End Try
             Try
                 For Each W In Wallets.Where(Function(x) x.typeID = GlobalStaffing.eAccountType.InterestWalet AndAlso x.App IsNot Nothing)
@@ -101,7 +105,9 @@ Public Class InterestWalletHandler
                     End If
                 Next
             Catch ex As Exception
-                Logger.Log("InterestWalletHandler.RunAsync", ex)
+                If Not isDisposed Then
+                    Logger.Log("InterestWalletHandler.RunAsync", ex)
+                End If
             End Try
         Finally
             SubTask.Exit()

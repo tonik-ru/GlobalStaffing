@@ -29,7 +29,9 @@ Public Class ConsistencyCheckingHandler
 
             Await CheckCustomer(CustomerID, Today.AddDays(-1)).ConfigureAwait(False)
         Catch ex As Exception
-            Logger.Log("ConsistencyCheckingHandler.RunAsync - customer ID:" & CustomerID, ex)
+            If Not isDisposed Then
+                Logger.Log("ConsistencyCheckingHandler.RunAsync - customer ID:" & CustomerID, ex)
+            End If
         Finally
             SubTask.Exit()
         End Try
@@ -378,7 +380,9 @@ Public Class ConsistencyCheckingHandler
 
 
         Catch ex As Exception
-            Logger.Log("Check transaction id:" & T.id.ToString, ex)
+            If Not isDisposed Then
+                Logger.Log("Check transaction id:" & T.id.ToString, ex)
+            End If
         End Try
     End Function
 
