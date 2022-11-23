@@ -25,7 +25,6 @@ let production = process.env.NODE_ENV === 'production';
 let serverMode = false; // used to handle differnt API endpoints // localhost:44339 or globaltest.com // will also set PRODUCTION to TRUE!
 
 const ICONSVERSION = 1002;
-const VENDORVERSION = 1001;
 
 function buildSprite() {
 	const cache = new Map();
@@ -203,9 +202,6 @@ export default defineConfig({
 				},
 				
 				chunkFileNames: (chunk) => {
-					if (chunk.name.startsWith('vendor')) {
-						return `[name]-${VENDORVERSION}.js`;
-					}
 					const hash = createHash('md5')
 						.update(Object.values(chunk.modules).map(m => m.code).join())
 						.digest('hex')
