@@ -951,19 +951,29 @@ Public Class ConsistencyCheckingHandler
                 ' reserve transaction
                 If DS.Tables("reserve").Rows.Count <> 1 Then Throw New Exception("Wrong reserve transactions count: " & DS.Tables("reserve").Rows.Count.ToString)
                 Dim rt = DS.Tables("reserve").Rows(0)
-                d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(rt("txID").ToString, path.toCoin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
+                Dim rcoin = path.toCoin
+                If path.Wfrom.App.Provider = eNetworkProvider.Wyre Then
+                    rcoin = rcoin.Clone
+                    rcoin.Network = "WYRE"
+                End If
+                d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(rt("txID").ToString, rcoin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                 If d Is Nothing Then Throw New Exception("Reserve transaction not found in blockchain: " & rt("txID").ToString)
                 If rt("toWallet").ToString.EnsureHexPrefix.ToLower <> T.toAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong toAddress in reserve transaction: " & rt("toWallet").ToString)
                 If rt("coinCode").ToString.ToLower <> T.toCoinCode.ToLower Then Info(T, "Wrong coin code in reserve transaction: " & rt("coinCode").ToString)
-                If rt("amount") <> T.toAmount Then Info(T, "Wrong amount in reserve transaction: " & rt("amount").ToString)
                 If rt("txID").ToString.EnsureHexPrefix.ToLower <> T.txID.EnsureHexPrefix.ToLower Then Info(T, "Wrong txID in reserve transaction: " & rt("txID").ToString)
                 If rt("confirmStatus") <> 2 Then Info(T, "Wrong confirmStatus in reserve transaction: " & rt("confirmStatus"))
-                Dim det = T.Details.FirstOrDefault(Function(x) x.reserveID = CInt(rt("id")) AndAlso x.txID.EnsureHexPrefix.ToLower = rt("txID").ToString.EnsureHexPrefix.ToLower)
-                If det Is Nothing Then Throw New Exception("Reserve transaction details not found")
-                If Not det.Status.HasValue OrElse det.Status = False Then Info(T, "Reserve transaction does not completed")
-                If det.toWallet.EnsureHexPrefix.ToLower <> rt("toWallet").ToString.EnsureHexPrefix.ToLower Then Info(T, "Wrong reserve transaction toWallet in details: " & det.toWallet)
-                If det.fromCoinCode.ToLower <> rt("coinCode").ToString.ToLower Then Info(T, "Wrong reserve transaction coin code in details: " & det.fromCoinCode)
-                If det.fromAmount / CDec(Math.Pow(10, path.toCoin.Decimals)) <> rt("amount") Then Info(T, "Wrong reserve transaction amount in details: " & (det.fromAmount / CDec(Math.Pow(10, path.toCoin.Decimals))).ToString)
+                If path.Wfrom.App.Provider = eNetworkProvider.Wyre Then
+                    If rt("amount") <> (CDec(d.amount) / CDec(Math.Pow(10, path.toCoin.Decimals))) Then Info(T, "Wrong amount in reserve transaction: " & rt("amount").ToString)
+                    If T.toAmount <> (CDec(d.amount - d.gasUsed) / CDec(Math.Pow(10, path.toCoin.Decimals))) Then Info(T, "Wrong to amount in reserve transaction: " & rt("amount").ToString)
+                Else
+                    If rt("amount") <> T.toAmount Then Info(T, "Wrong amount in reserve transaction: " & rt("amount").ToString)
+                    Dim det = T.Details.FirstOrDefault(Function(x) x.reserveID = CInt(rt("id")) AndAlso x.txID.EnsureHexPrefix.ToLower = rt("txID").ToString.EnsureHexPrefix.ToLower)
+                    If det Is Nothing Then Throw New Exception("Reserve transaction details not found")
+                    If Not det.Status.HasValue OrElse det.Status = False Then Info(T, "Reserve transaction does not completed")
+                    If det.toWallet.EnsureHexPrefix.ToLower <> rt("toWallet").ToString.EnsureHexPrefix.ToLower Then Info(T, "Wrong reserve transaction toWallet in details: " & det.toWallet)
+                    If det.fromCoinCode.ToLower <> rt("coinCode").ToString.ToLower Then Info(T, "Wrong reserve transaction coin code in details: " & det.fromCoinCode)
+                    If det.fromAmount / CDec(Math.Pow(10, path.toCoin.Decimals)) <> rt("amount") Then Info(T, "Wrong reserve transaction amount in details: " & (det.fromAmount / CDec(Math.Pow(10, path.toCoin.Decimals))).ToString)
+                End If
                 burnTaskID = CInt(rt("burnTaskID"))
             Else
                 ' BB coin mint
