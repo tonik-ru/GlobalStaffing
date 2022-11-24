@@ -72,6 +72,8 @@ namespace PaymentGatewayTester
                 });
 
                 _settings.CreateChargeResponse = JsonConvert.SerializeObject(createChargeResponse, Formatting.Indented);
+                _settings.SettleChargeTrackUrl = null;
+                _settings.SettleChargeChargeId = createChargeResponse.ChargeId.ToString();
             }
             catch (Exception exc)
             {
@@ -101,6 +103,7 @@ namespace PaymentGatewayTester
                 });
 
                 _settings.SettleChargeResponse = JsonConvert.SerializeObject(settleChargeResponse, Formatting.Indented);
+                _settings.SettleChargeTrackUrl = settleChargeResponse.TrackUrl;
             }
             catch (Exception exc)
             {
@@ -353,8 +356,65 @@ namespace PaymentGatewayTester
             RefreshBindings();
         }
 
+
         #endregion
 
+        private async void btnAuthCharge_Click(object sender, EventArgs e)
+        {
+            InitializeApiClient();
+            btnAuthCharge.Enabled = false;
 
+            try
+            {
+                //int.TryParse(_settings.auth, out int chargeId);
+
+                var res = await _apiClient.AuthorizeCharge(new AuthorizeChargeRequest
+                {
+                    ChargeId = _settings.AuthChargeId,
+                    Card2fa = _settings.AuthCard2fa,
+                    Sms = _settings.AuthSms
+                });
+
+                _settings.AuthChargeResponse = JsonConvert.SerializeObject(res, Formatting.Indented);
+            }
+            catch (Exception exc)
+            {
+                _settings.AuthChargeResponse = exc.ToString();
+            }
+
+            btnAuthCharge.Enabled = true;
+            RefreshBindings();
+        }
+
+        private void lnkTrackTransfer_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        {
+            System.Diagnostics.Process.Start(_settings.SettleChargeTrackUrl);
+        }
+
+        private async void btnGetOrderStatus_Click(object sender, EventArgs e)
+        {
+            InitializeApiClient();
+            btnGetOrderStatus.Enabled = false;
+
+            try
+            {
+                int.TryParse(_settings.SettleChargeChargeId, out int chargeId);
+
+                var res = await _apiClient.GetChargeStatus(new GetChargeStatusRequest
+                {
+                    ChargeId = chargeId,
+                });
+
+                _settings.SettleChargeTrackUrl = res.TrackUrl;
+                _settings.SettleChargeResponse = JsonConvert.SerializeObject(res, Formatting.Indented);
+            }
+            catch (Exception exc)
+            {
+                _settings.SettleChargeResponse = exc.ToString();
+            }
+
+            btnGetOrderStatus.Enabled = true;
+            RefreshBindings();
+        }
     }
 }

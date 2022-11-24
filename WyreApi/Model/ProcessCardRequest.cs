@@ -10,6 +10,7 @@ namespace WyreApi.Model
     {
         public DebitCard DebitCard { get; set; }
         public string ReservationId { get; set; }
+        public bool Trigger3ds { get; set; }
         public double Amount { get; set; }
         public string SourceCurrency { get; set; }
         public string DestCurrency { get; set; }

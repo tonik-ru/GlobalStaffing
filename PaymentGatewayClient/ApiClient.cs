@@ -28,23 +28,19 @@ namespace PaymentGatewayClient
             _jss = new JavaScriptSerializer { MaxJsonLength = Int32.MaxValue, RecursionLimit = 500 };
         }
 
-        public Task<CreateChargeResponse> CreateCharge(CreateChargeRequest chargeRequest)
+        public async Task<CreateChargeResponse> CreateCharge(CreateChargeRequest chargeRequest)
         {
-            return Task.Run(async () =>
+            var requestBody = new HttpRequestMessage(HttpMethod.Post, _baseUrl)
             {
-                var requestBody = new HttpRequestMessage(HttpMethod.Post, _baseUrl)
-                {
-                    Content = new StringContent(
-                        _jss.Serialize(chargeRequest),
-                        Encoding.UTF8, "application/json"
-                    )
-                };
+                Content = new StringContent(
+                    _jss.Serialize(chargeRequest),
+                    Encoding.UTF8, "application/json"
+                )
+            };
 
-                var response = await SendRequest($"/api/Payment/CreateCharge", requestBody).ConfigureAwait(false);
-                var resp = _jss.Deserialize<CreateChargeResponse>(ContentToString(response.Content));
-                return resp;
-
-            });
+            var response = await SendRequest($"/api/Payment/CreateCharge", requestBody).ConfigureAwait(false);
+            var resp = _jss.Deserialize<CreateChargeResponse>(ContentToString(response.Content));
+            return resp;
         }
 
         public Task<CreateSettleResponse> SettleCharge(CreateSettleRequest settleRequest)
@@ -161,6 +157,35 @@ namespace PaymentGatewayClient
             });
         }
 
+        public async Task<AuthorizeChargeResponse> AuthorizeCharge(AuthorizeChargeRequest req)
+        {
+            var requestBody = new HttpRequestMessage(HttpMethod.Post, _baseUrl)
+            {
+                Content = new StringContent(
+                        _jss.Serialize(req),
+                        Encoding.UTF8, "application/json"
+                    )
+            };
+
+            var response = await SendRequest($"/api/Payment/AuthorizeCharge", requestBody).ConfigureAwait(false);
+            var resp = _jss.Deserialize<AuthorizeChargeResponse>(ContentToString(response.Content));
+            return resp;
+        }
+
+        public async Task<GetChargeStatusResponse> GetChargeStatus(GetChargeStatusRequest req)
+        {
+            var requestBody = new HttpRequestMessage(HttpMethod.Post, _baseUrl)
+            {
+                Content = new StringContent(
+                       _jss.Serialize(req),
+                       Encoding.UTF8, "application/json"
+                   )
+            };
+
+            var response = await SendRequest($"/api/Payment/GetChargeStatus", requestBody).ConfigureAwait(false);
+            var resp = _jss.Deserialize<GetChargeStatusResponse>(ContentToString(response.Content));
+            return resp;
+        }
 
         private static string ContentToString(HttpContent httpContent)
         {

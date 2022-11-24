@@ -55,6 +55,8 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="ApiClient.cs" />
+    <Compile Include="Model\AuthorizeChargeRequest.cs" />
+    <Compile Include="Model\AuthorizeChargeResponse.cs" />
     <Compile Include="Model\CreateChargeRequest.cs" />
     <Compile Include="Model\CreateChargeResponse.cs" />
     <Compile Include="Model\CreateRefundRequest.cs" />
@@ -64,6 +66,8 @@
     <Compile Include="Model\DebitCard.cs" />
     <Compile Include="Model\EndpointSecurityType.cs" />
     <Compile Include="Model\BaseResponse.cs" />
+    <Compile Include="Model\GetChargeStatusRequest.cs" />
+    <Compile Include="Model\GetChargeStatusResponse.cs" />
     <Compile Include="Model\GetDataRequest.cs" />
     <Compile Include="Model\GetDataResponse.cs" />
     <Compile Include="Model\InvoiceCoin.cs" />

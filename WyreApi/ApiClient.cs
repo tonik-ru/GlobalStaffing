@@ -152,6 +152,12 @@ namespace WyreApi
             return res;
         }
 
+        public Task<AuthorizeCardChargeResponse> AuthorizeCardCharge(AuthorizeCardChargeRequest r)
+        {
+            var req = new RestRequest($"/v3/debitcard/authorize/partner", Method.POST);
+            return ExecuteRequest<AuthorizeCardChargeResponse>(req, r, EndpointSecurityType.Signed);
+        }
+
         public async Task<WalletInfo> CreateWallet(CreateWalletRequest r)
         {
             var req = new RestRequest($"/v2/wallets", Method.POST);

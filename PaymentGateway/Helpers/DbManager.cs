@@ -64,13 +64,14 @@ namespace PaymentGateway.Helpers
 
         public static DataTable SaveMerchantTransaction(int id, int customerId, int typeId, int orderId, int? refundParentId = null,
             int? replenishParentID = null, int? feeParentId = null, int? withdrawParentId = null, string holdTransferId = null,
-            double? amount = null, string transferId = null, string status = null, DateTime? dueDate = null)
+            double? amount = null, string transferId = null, string status = null, DateTime? dueDate = null, string walletOrderId = null)
         {
             var sqlParams = new List<SqlParameter>();
             sqlParams.Add(new SqlParameter("@id", id));
             sqlParams.Add(new SqlParameter("@customerID", customerId));
             sqlParams.Add(new SqlParameter("@typeID", typeId));
             sqlParams.Add(new SqlParameter("@orderID", orderId));
+            sqlParams.Add(new SqlParameter("@walletOrderId", walletOrderId));
 
             if (refundParentId != null) sqlParams.Add(new SqlParameter("@refundParentID", refundParentId));
             if (replenishParentID != null) sqlParams.Add(new SqlParameter("@replenishParentID", replenishParentID));

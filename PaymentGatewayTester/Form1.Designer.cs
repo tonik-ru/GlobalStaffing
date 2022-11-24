@@ -75,10 +75,21 @@
             this.tabPageCreateCharge = new System.Windows.Forms.TabPage();
             this.tabPageSettleCharge = new System.Windows.Forms.TabPage();
             this.groupBox3 = new System.Windows.Forms.GroupBox();
+            this.lnkTrackTransfer = new System.Windows.Forms.LinkLabel();
             this.buttonSettleChargeSendRequest = new System.Windows.Forms.Button();
             this.textBoxSettleChargeResponse = new System.Windows.Forms.TextBox();
             this.textBoxSettleChargeChargeId = new System.Windows.Forms.TextBox();
             this.label33 = new System.Windows.Forms.Label();
+            this.tabPageAuthCharge = new System.Windows.Forms.TabPage();
+            this.groupBox10 = new System.Windows.Forms.GroupBox();
+            this.textBox4 = new System.Windows.Forms.TextBox();
+            this.label45 = new System.Windows.Forms.Label();
+            this.textBox3 = new System.Windows.Forms.TextBox();
+            this.label44 = new System.Windows.Forms.Label();
+            this.textBox1 = new System.Windows.Forms.TextBox();
+            this.label43 = new System.Windows.Forms.Label();
+            this.btnAuthCharge = new System.Windows.Forms.Button();
+            this.textBoxAuthChargeResponse = new System.Windows.Forms.TextBox();
             this.tabPageGetRefundDetails = new System.Windows.Forms.TabPage();
             this.groupBox7 = new System.Windows.Forms.GroupBox();
             this.buttonGetRefundDetailsSendRequest = new System.Windows.Forms.Button();
@@ -182,6 +193,7 @@
             this.label25 = new System.Windows.Forms.Label();
             this.buttonSaveInvoicePaymentSendRequest = new System.Windows.Forms.Button();
             this.textBoxSaveInvoicePaymentResponse = new System.Windows.Forms.TextBox();
+            this.btnGetOrderStatus = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.bsSettings)).BeginInit();
             this.groupBox1.SuspendLayout();
             this.groupBox2.SuspendLayout();
@@ -189,6 +201,8 @@
             this.tabPageCreateCharge.SuspendLayout();
             this.tabPageSettleCharge.SuspendLayout();
             this.groupBox3.SuspendLayout();
+            this.tabPageAuthCharge.SuspendLayout();
+            this.groupBox10.SuspendLayout();
             this.tabPageGetRefundDetails.SuspendLayout();
             this.groupBox7.SuspendLayout();
             this.tabPageCreateRefund.SuspendLayout();
@@ -207,9 +221,10 @@
             // textBoxGatewayUrl
             // 
             this.textBoxGatewayUrl.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "GatewayUrl", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxGatewayUrl.Location = new System.Drawing.Point(100, 19);
+            this.textBoxGatewayUrl.Location = new System.Drawing.Point(150, 29);
+            this.textBoxGatewayUrl.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxGatewayUrl.Name = "textBoxGatewayUrl";
-            this.textBoxGatewayUrl.Size = new System.Drawing.Size(382, 20);
+            this.textBoxGatewayUrl.Size = new System.Drawing.Size(571, 26);
             this.textBoxGatewayUrl.TabIndex = 0;
             // 
             // bsSettings
@@ -219,9 +234,10 @@
             // label1
             // 
             this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(8, 22);
+            this.label1.Location = new System.Drawing.Point(12, 34);
+            this.label1.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(65, 13);
+            this.label1.Size = new System.Drawing.Size(96, 20);
             this.label1.TabIndex = 1;
             this.label1.Text = "Gateway Url";
             // 
@@ -233,9 +249,11 @@
             this.groupBox1.Controls.Add(this.label2);
             this.groupBox1.Controls.Add(this.textBoxGatewayUrl);
             this.groupBox1.Controls.Add(this.label1);
-            this.groupBox1.Location = new System.Drawing.Point(12, 12);
+            this.groupBox1.Location = new System.Drawing.Point(18, 18);
+            this.groupBox1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.groupBox1.Name = "groupBox1";
-            this.groupBox1.Size = new System.Drawing.Size(502, 103);
+            this.groupBox1.Padding = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.groupBox1.Size = new System.Drawing.Size(753, 158);
             this.groupBox1.TabIndex = 2;
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "Gateway Settings";
@@ -243,34 +261,38 @@
             // textBoxGatewaySecret
             // 
             this.textBoxGatewaySecret.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "GatewaySecret", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxGatewaySecret.Location = new System.Drawing.Point(100, 71);
+            this.textBoxGatewaySecret.Location = new System.Drawing.Point(150, 109);
+            this.textBoxGatewaySecret.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxGatewaySecret.Name = "textBoxGatewaySecret";
-            this.textBoxGatewaySecret.Size = new System.Drawing.Size(382, 20);
+            this.textBoxGatewaySecret.Size = new System.Drawing.Size(571, 26);
             this.textBoxGatewaySecret.TabIndex = 4;
             // 
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(8, 74);
+            this.label3.Location = new System.Drawing.Point(12, 114);
+            this.label3.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(67, 13);
+            this.label3.Size = new System.Drawing.Size(100, 20);
             this.label3.TabIndex = 5;
             this.label3.Text = "Client Secret";
             // 
             // textBoxGatewayApiKey
             // 
             this.textBoxGatewayApiKey.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "GatewayApiKey", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxGatewayApiKey.Location = new System.Drawing.Point(100, 45);
+            this.textBoxGatewayApiKey.Location = new System.Drawing.Point(150, 69);
+            this.textBoxGatewayApiKey.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxGatewayApiKey.Name = "textBoxGatewayApiKey";
-            this.textBoxGatewayApiKey.Size = new System.Drawing.Size(382, 20);
+            this.textBoxGatewayApiKey.Size = new System.Drawing.Size(571, 26);
             this.textBoxGatewayApiKey.TabIndex = 2;
             // 
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(8, 48);
+            this.label2.Location = new System.Drawing.Point(12, 74);
+            this.label2.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(72, 13);
+            this.label2.Size = new System.Drawing.Size(106, 20);
             this.label2.TabIndex = 3;
             this.label2.Text = "Client Api Key";
             // 
@@ -309,18 +331,21 @@
             this.groupBox2.Controls.Add(this.textBoxCreateChargeAmount);
             this.groupBox2.Controls.Add(this.label6);
             this.groupBox2.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.groupBox2.Location = new System.Drawing.Point(3, 3);
+            this.groupBox2.Location = new System.Drawing.Point(4, 5);
+            this.groupBox2.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.groupBox2.Name = "groupBox2";
-            this.groupBox2.Size = new System.Drawing.Size(786, 479);
+            this.groupBox2.Padding = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.groupBox2.Size = new System.Drawing.Size(1184, 743);
             this.groupBox2.TabIndex = 6;
             this.groupBox2.TabStop = false;
             this.groupBox2.Text = "Settings";
             // 
             // buttonCreateChargeSendRequest
             // 
-            this.buttonCreateChargeSendRequest.Location = new System.Drawing.Point(44, 432);
+            this.buttonCreateChargeSendRequest.Location = new System.Drawing.Point(66, 665);
+            this.buttonCreateChargeSendRequest.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.buttonCreateChargeSendRequest.Name = "buttonCreateChargeSendRequest";
-            this.buttonCreateChargeSendRequest.Size = new System.Drawing.Size(234, 29);
+            this.buttonCreateChargeSendRequest.Size = new System.Drawing.Size(351, 45);
             this.buttonCreateChargeSendRequest.TabIndex = 8;
             this.buttonCreateChargeSendRequest.Text = "Send Request";
             this.buttonCreateChargeSendRequest.UseVisualStyleBackColor = true;
@@ -329,204 +354,228 @@
             // textBoxCreateChargeCardCvv
             // 
             this.textBoxCreateChargeCardCvv.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "CreateChargeCardCvv", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxCreateChargeCardCvv.Location = new System.Drawing.Point(100, 386);
+            this.textBoxCreateChargeCardCvv.Location = new System.Drawing.Point(150, 594);
+            this.textBoxCreateChargeCardCvv.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxCreateChargeCardCvv.Name = "textBoxCreateChargeCardCvv";
-            this.textBoxCreateChargeCardCvv.Size = new System.Drawing.Size(234, 20);
+            this.textBoxCreateChargeCardCvv.Size = new System.Drawing.Size(349, 26);
             this.textBoxCreateChargeCardCvv.TabIndex = 29;
             // 
             // label13
             // 
             this.label13.AutoSize = true;
-            this.label13.Location = new System.Drawing.Point(8, 389);
+            this.label13.Location = new System.Drawing.Point(12, 598);
+            this.label13.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label13.Name = "label13";
-            this.label13.Size = new System.Drawing.Size(53, 13);
+            this.label13.Size = new System.Drawing.Size(80, 20);
             this.label13.TabIndex = 30;
             this.label13.Text = "Card CVV";
             // 
             // textBoxCreateChargeCardMonth
             // 
             this.textBoxCreateChargeCardMonth.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "CreateChargeCardMonth", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxCreateChargeCardMonth.Location = new System.Drawing.Point(100, 360);
+            this.textBoxCreateChargeCardMonth.Location = new System.Drawing.Point(150, 554);
+            this.textBoxCreateChargeCardMonth.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxCreateChargeCardMonth.Name = "textBoxCreateChargeCardMonth";
-            this.textBoxCreateChargeCardMonth.Size = new System.Drawing.Size(234, 20);
+            this.textBoxCreateChargeCardMonth.Size = new System.Drawing.Size(349, 26);
             this.textBoxCreateChargeCardMonth.TabIndex = 27;
             // 
             // label14
             // 
             this.label14.AutoSize = true;
-            this.label14.Location = new System.Drawing.Point(8, 363);
+            this.label14.Location = new System.Drawing.Point(12, 558);
+            this.label14.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label14.Name = "label14";
-            this.label14.Size = new System.Drawing.Size(62, 13);
+            this.label14.Size = new System.Drawing.Size(92, 20);
             this.label14.TabIndex = 28;
             this.label14.Text = "Card Month";
             // 
             // textBoxCreateChargeYear
             // 
             this.textBoxCreateChargeYear.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "CreateChargeCardYear", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxCreateChargeYear.Location = new System.Drawing.Point(100, 334);
+            this.textBoxCreateChargeYear.Location = new System.Drawing.Point(150, 514);
+            this.textBoxCreateChargeYear.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxCreateChargeYear.Name = "textBoxCreateChargeYear";
-            this.textBoxCreateChargeYear.Size = new System.Drawing.Size(234, 20);
+            this.textBoxCreateChargeYear.Size = new System.Drawing.Size(349, 26);
             this.textBoxCreateChargeYear.TabIndex = 25;
             // 
             // label15
             // 
             this.label15.AutoSize = true;
-            this.label15.Location = new System.Drawing.Point(8, 337);
+            this.label15.Location = new System.Drawing.Point(12, 518);
+            this.label15.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label15.Name = "label15";
-            this.label15.Size = new System.Drawing.Size(54, 13);
+            this.label15.Size = new System.Drawing.Size(81, 20);
             this.label15.TabIndex = 26;
             this.label15.Text = "Card Year";
             // 
             // textBoxCreateChargeNumber
             // 
             this.textBoxCreateChargeNumber.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "CreateChargeCardNumber", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxCreateChargeNumber.Location = new System.Drawing.Point(100, 307);
+            this.textBoxCreateChargeNumber.Location = new System.Drawing.Point(150, 472);
+            this.textBoxCreateChargeNumber.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxCreateChargeNumber.Name = "textBoxCreateChargeNumber";
-            this.textBoxCreateChargeNumber.Size = new System.Drawing.Size(234, 20);
+            this.textBoxCreateChargeNumber.Size = new System.Drawing.Size(349, 26);
             this.textBoxCreateChargeNumber.TabIndex = 23;
             // 
             // label16
             // 
             this.label16.AutoSize = true;
-            this.label16.Location = new System.Drawing.Point(8, 310);
+            this.label16.Location = new System.Drawing.Point(12, 477);
+            this.label16.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label16.Name = "label16";
-            this.label16.Size = new System.Drawing.Size(69, 13);
+            this.label16.Size = new System.Drawing.Size(103, 20);
             this.label16.TabIndex = 24;
             this.label16.Text = "Card Number";
             // 
             // textBoxCreateChargePostalCode
             // 
             this.textBoxCreateChargePostalCode.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "CreateChargePostalCode", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxCreateChargePostalCode.Location = new System.Drawing.Point(100, 281);
+            this.textBoxCreateChargePostalCode.Location = new System.Drawing.Point(150, 432);
+            this.textBoxCreateChargePostalCode.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxCreateChargePostalCode.Name = "textBoxCreateChargePostalCode";
-            this.textBoxCreateChargePostalCode.Size = new System.Drawing.Size(234, 20);
+            this.textBoxCreateChargePostalCode.Size = new System.Drawing.Size(349, 26);
             this.textBoxCreateChargePostalCode.TabIndex = 21;
             // 
             // label17
             // 
             this.label17.AutoSize = true;
-            this.label17.Location = new System.Drawing.Point(8, 284);
+            this.label17.Location = new System.Drawing.Point(12, 437);
+            this.label17.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label17.Name = "label17";
-            this.label17.Size = new System.Drawing.Size(61, 13);
+            this.label17.Size = new System.Drawing.Size(91, 20);
             this.label17.TabIndex = 22;
             this.label17.Text = "PostalCode";
             // 
             // textBoxCreateChargeState
             // 
             this.textBoxCreateChargeState.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "CreateChargeState", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxCreateChargeState.Location = new System.Drawing.Point(100, 255);
+            this.textBoxCreateChargeState.Location = new System.Drawing.Point(150, 392);
+            this.textBoxCreateChargeState.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxCreateChargeState.Name = "textBoxCreateChargeState";
-            this.textBoxCreateChargeState.Size = new System.Drawing.Size(234, 20);
+            this.textBoxCreateChargeState.Size = new System.Drawing.Size(349, 26);
             this.textBoxCreateChargeState.TabIndex = 19;
             // 
             // label18
             // 
             this.label18.AutoSize = true;
-            this.label18.Location = new System.Drawing.Point(8, 258);
+            this.label18.Location = new System.Drawing.Point(12, 397);
+            this.label18.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label18.Name = "label18";
-            this.label18.Size = new System.Drawing.Size(32, 13);
+            this.label18.Size = new System.Drawing.Size(48, 20);
             this.label18.TabIndex = 20;
             this.label18.Text = "State";
             // 
             // textBoxCreateChargeCountry
             // 
             this.textBoxCreateChargeCountry.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "CreateChargeCountry", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxCreateChargeCountry.Location = new System.Drawing.Point(100, 229);
+            this.textBoxCreateChargeCountry.Location = new System.Drawing.Point(150, 352);
+            this.textBoxCreateChargeCountry.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxCreateChargeCountry.Name = "textBoxCreateChargeCountry";
-            this.textBoxCreateChargeCountry.Size = new System.Drawing.Size(234, 20);
+            this.textBoxCreateChargeCountry.Size = new System.Drawing.Size(349, 26);
             this.textBoxCreateChargeCountry.TabIndex = 17;
             // 
             // label19
             // 
             this.label19.AutoSize = true;
-            this.label19.Location = new System.Drawing.Point(8, 232);
+            this.label19.Location = new System.Drawing.Point(12, 357);
+            this.label19.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label19.Name = "label19";
-            this.label19.Size = new System.Drawing.Size(43, 13);
+            this.label19.Size = new System.Drawing.Size(64, 20);
             this.label19.TabIndex = 18;
             this.label19.Text = "Country";
             // 
             // textBoxCreateChargeStreet2
             // 
             this.textBoxCreateChargeStreet2.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "CreateChargeStreet2", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxCreateChargeStreet2.Location = new System.Drawing.Point(100, 202);
+            this.textBoxCreateChargeStreet2.Location = new System.Drawing.Point(150, 311);
+            this.textBoxCreateChargeStreet2.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxCreateChargeStreet2.Name = "textBoxCreateChargeStreet2";
-            this.textBoxCreateChargeStreet2.Size = new System.Drawing.Size(234, 20);
+            this.textBoxCreateChargeStreet2.Size = new System.Drawing.Size(349, 26);
             this.textBoxCreateChargeStreet2.TabIndex = 15;
             // 
             // label8
             // 
             this.label8.AutoSize = true;
-            this.label8.Location = new System.Drawing.Point(8, 205);
+            this.label8.Location = new System.Drawing.Point(12, 315);
+            this.label8.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label8.Name = "label8";
-            this.label8.Size = new System.Drawing.Size(41, 13);
+            this.label8.Size = new System.Drawing.Size(62, 20);
             this.label8.TabIndex = 16;
             this.label8.Text = "Street2";
             // 
             // textBoxCreateChargeStreet1
             // 
             this.textBoxCreateChargeStreet1.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "CreateChargeStreet1", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxCreateChargeStreet1.Location = new System.Drawing.Point(100, 176);
+            this.textBoxCreateChargeStreet1.Location = new System.Drawing.Point(150, 271);
+            this.textBoxCreateChargeStreet1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxCreateChargeStreet1.Name = "textBoxCreateChargeStreet1";
-            this.textBoxCreateChargeStreet1.Size = new System.Drawing.Size(234, 20);
+            this.textBoxCreateChargeStreet1.Size = new System.Drawing.Size(349, 26);
             this.textBoxCreateChargeStreet1.TabIndex = 13;
             // 
             // label9
             // 
             this.label9.AutoSize = true;
-            this.label9.Location = new System.Drawing.Point(8, 179);
+            this.label9.Location = new System.Drawing.Point(12, 275);
+            this.label9.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label9.Name = "label9";
-            this.label9.Size = new System.Drawing.Size(41, 13);
+            this.label9.Size = new System.Drawing.Size(62, 20);
             this.label9.TabIndex = 14;
             this.label9.Text = "Street1";
             // 
             // textBoxCreateChargePhone
             // 
             this.textBoxCreateChargePhone.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "CreateChargePhone", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxCreateChargePhone.Location = new System.Drawing.Point(100, 150);
+            this.textBoxCreateChargePhone.Location = new System.Drawing.Point(150, 231);
+            this.textBoxCreateChargePhone.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxCreateChargePhone.Name = "textBoxCreateChargePhone";
-            this.textBoxCreateChargePhone.Size = new System.Drawing.Size(234, 20);
+            this.textBoxCreateChargePhone.Size = new System.Drawing.Size(349, 26);
             this.textBoxCreateChargePhone.TabIndex = 11;
             // 
             // label10
             // 
             this.label10.AutoSize = true;
-            this.label10.Location = new System.Drawing.Point(8, 153);
+            this.label10.Location = new System.Drawing.Point(12, 235);
+            this.label10.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label10.Name = "label10";
-            this.label10.Size = new System.Drawing.Size(38, 13);
+            this.label10.Size = new System.Drawing.Size(55, 20);
             this.label10.TabIndex = 12;
             this.label10.Text = "Phone";
             // 
             // textBoxCreateChargeCity
             // 
             this.textBoxCreateChargeCity.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "CreateChargeCity", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxCreateChargeCity.Location = new System.Drawing.Point(100, 124);
+            this.textBoxCreateChargeCity.Location = new System.Drawing.Point(150, 191);
+            this.textBoxCreateChargeCity.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxCreateChargeCity.Name = "textBoxCreateChargeCity";
-            this.textBoxCreateChargeCity.Size = new System.Drawing.Size(234, 20);
+            this.textBoxCreateChargeCity.Size = new System.Drawing.Size(349, 26);
             this.textBoxCreateChargeCity.TabIndex = 9;
             // 
             // label11
             // 
             this.label11.AutoSize = true;
-            this.label11.Location = new System.Drawing.Point(8, 127);
+            this.label11.Location = new System.Drawing.Point(12, 195);
+            this.label11.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label11.Name = "label11";
-            this.label11.Size = new System.Drawing.Size(24, 13);
+            this.label11.Size = new System.Drawing.Size(35, 20);
             this.label11.TabIndex = 10;
             this.label11.Text = "City";
             // 
             // textBoxCreateChargeLastName
             // 
             this.textBoxCreateChargeLastName.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "CreateChargeLastName", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxCreateChargeLastName.Location = new System.Drawing.Point(100, 97);
+            this.textBoxCreateChargeLastName.Location = new System.Drawing.Point(150, 149);
+            this.textBoxCreateChargeLastName.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxCreateChargeLastName.Name = "textBoxCreateChargeLastName";
-            this.textBoxCreateChargeLastName.Size = new System.Drawing.Size(234, 20);
+            this.textBoxCreateChargeLastName.Size = new System.Drawing.Size(349, 26);
             this.textBoxCreateChargeLastName.TabIndex = 7;
             // 
             // label7
             // 
             this.label7.AutoSize = true;
-            this.label7.Location = new System.Drawing.Point(8, 100);
+            this.label7.Location = new System.Drawing.Point(12, 154);
+            this.label7.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label7.Name = "label7";
-            this.label7.Size = new System.Drawing.Size(58, 13);
+            this.label7.Size = new System.Drawing.Size(86, 20);
             this.label7.TabIndex = 8;
             this.label7.Text = "Last Name";
             // 
@@ -534,70 +583,78 @@
             // 
             this.textBoxCreateChargeResponse.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "CreateChargeResponse", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
             this.textBoxCreateChargeResponse.Dock = System.Windows.Forms.DockStyle.Right;
-            this.textBoxCreateChargeResponse.Location = new System.Drawing.Point(351, 16);
+            this.textBoxCreateChargeResponse.Location = new System.Drawing.Point(534, 24);
+            this.textBoxCreateChargeResponse.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxCreateChargeResponse.Multiline = true;
             this.textBoxCreateChargeResponse.Name = "textBoxCreateChargeResponse";
             this.textBoxCreateChargeResponse.ReadOnly = true;
             this.textBoxCreateChargeResponse.ScrollBars = System.Windows.Forms.ScrollBars.Both;
-            this.textBoxCreateChargeResponse.Size = new System.Drawing.Size(432, 460);
+            this.textBoxCreateChargeResponse.Size = new System.Drawing.Size(646, 714);
             this.textBoxCreateChargeResponse.TabIndex = 6;
             // 
             // textBoxCreateChargeFirstName
             // 
             this.textBoxCreateChargeFirstName.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "CreateChargeFirstName", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxCreateChargeFirstName.Location = new System.Drawing.Point(100, 71);
+            this.textBoxCreateChargeFirstName.Location = new System.Drawing.Point(150, 109);
+            this.textBoxCreateChargeFirstName.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxCreateChargeFirstName.Name = "textBoxCreateChargeFirstName";
-            this.textBoxCreateChargeFirstName.Size = new System.Drawing.Size(234, 20);
+            this.textBoxCreateChargeFirstName.Size = new System.Drawing.Size(349, 26);
             this.textBoxCreateChargeFirstName.TabIndex = 4;
             // 
             // label4
             // 
             this.label4.AutoSize = true;
-            this.label4.Location = new System.Drawing.Point(8, 74);
+            this.label4.Location = new System.Drawing.Point(12, 114);
+            this.label4.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(57, 13);
+            this.label4.Size = new System.Drawing.Size(86, 20);
             this.label4.TabIndex = 5;
             this.label4.Text = "First Name";
             // 
             // textBoxCreateChargeEmail
             // 
             this.textBoxCreateChargeEmail.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "CreateChargeEmail", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxCreateChargeEmail.Location = new System.Drawing.Point(100, 45);
+            this.textBoxCreateChargeEmail.Location = new System.Drawing.Point(150, 69);
+            this.textBoxCreateChargeEmail.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxCreateChargeEmail.Name = "textBoxCreateChargeEmail";
-            this.textBoxCreateChargeEmail.Size = new System.Drawing.Size(234, 20);
+            this.textBoxCreateChargeEmail.Size = new System.Drawing.Size(349, 26);
             this.textBoxCreateChargeEmail.TabIndex = 2;
             // 
             // label5
             // 
             this.label5.AutoSize = true;
-            this.label5.Location = new System.Drawing.Point(8, 48);
+            this.label5.Location = new System.Drawing.Point(12, 74);
+            this.label5.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(32, 13);
+            this.label5.Size = new System.Drawing.Size(48, 20);
             this.label5.TabIndex = 3;
             this.label5.Text = "Email";
             // 
             // textBoxCreateChargeAmount
             // 
             this.textBoxCreateChargeAmount.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "CreateChargeAmount", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxCreateChargeAmount.Location = new System.Drawing.Point(100, 19);
+            this.textBoxCreateChargeAmount.Location = new System.Drawing.Point(150, 29);
+            this.textBoxCreateChargeAmount.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxCreateChargeAmount.Name = "textBoxCreateChargeAmount";
-            this.textBoxCreateChargeAmount.Size = new System.Drawing.Size(234, 20);
+            this.textBoxCreateChargeAmount.Size = new System.Drawing.Size(349, 26);
             this.textBoxCreateChargeAmount.TabIndex = 0;
             // 
             // label6
             // 
             this.label6.AutoSize = true;
-            this.label6.Location = new System.Drawing.Point(8, 22);
+            this.label6.Location = new System.Drawing.Point(12, 34);
+            this.label6.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label6.Name = "label6";
-            this.label6.Size = new System.Drawing.Size(43, 13);
+            this.label6.Size = new System.Drawing.Size(65, 20);
             this.label6.TabIndex = 1;
             this.label6.Text = "Amount";
             // 
             // buttonSaveSettings
             // 
-            this.buttonSaveSettings.Location = new System.Drawing.Point(701, 12);
+            this.buttonSaveSettings.Location = new System.Drawing.Point(1052, 18);
+            this.buttonSaveSettings.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.buttonSaveSettings.Name = "buttonSaveSettings";
-            this.buttonSaveSettings.Size = new System.Drawing.Size(87, 23);
+            this.buttonSaveSettings.Size = new System.Drawing.Size(130, 35);
             this.buttonSaveSettings.TabIndex = 6;
             this.buttonSaveSettings.Text = "Save Settings";
             this.buttonSaveSettings.UseVisualStyleBackColor = true;
@@ -607,6 +664,7 @@
             // 
             this.tabControl1.Controls.Add(this.tabPageCreateCharge);
             this.tabControl1.Controls.Add(this.tabPageSettleCharge);
+            this.tabControl1.Controls.Add(this.tabPageAuthCharge);
             this.tabControl1.Controls.Add(this.tabPageGetRefundDetails);
             this.tabControl1.Controls.Add(this.tabPageCreateRefund);
             this.tabControl1.Controls.Add(this.tabPageGetData);
@@ -614,19 +672,21 @@
             this.tabControl1.Controls.Add(this.tabPageSaveInvoiceAndGetPayment);
             this.tabControl1.Controls.Add(this.tabPageSaveInvoicePayment);
             this.tabControl1.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.tabControl1.Location = new System.Drawing.Point(0, 133);
+            this.tabControl1.Location = new System.Drawing.Point(0, 205);
+            this.tabControl1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.tabControl1.Name = "tabControl1";
             this.tabControl1.SelectedIndex = 0;
-            this.tabControl1.Size = new System.Drawing.Size(800, 511);
+            this.tabControl1.Size = new System.Drawing.Size(1200, 786);
             this.tabControl1.TabIndex = 7;
             // 
             // tabPageCreateCharge
             // 
             this.tabPageCreateCharge.Controls.Add(this.groupBox2);
-            this.tabPageCreateCharge.Location = new System.Drawing.Point(4, 22);
+            this.tabPageCreateCharge.Location = new System.Drawing.Point(4, 29);
+            this.tabPageCreateCharge.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.tabPageCreateCharge.Name = "tabPageCreateCharge";
-            this.tabPageCreateCharge.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPageCreateCharge.Size = new System.Drawing.Size(792, 485);
+            this.tabPageCreateCharge.Padding = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.tabPageCreateCharge.Size = new System.Drawing.Size(1192, 753);
             this.tabPageCreateCharge.TabIndex = 0;
             this.tabPageCreateCharge.Text = "Create Charge";
             this.tabPageCreateCharge.UseVisualStyleBackColor = true;
@@ -634,33 +694,51 @@
             // tabPageSettleCharge
             // 
             this.tabPageSettleCharge.Controls.Add(this.groupBox3);
-            this.tabPageSettleCharge.Location = new System.Drawing.Point(4, 22);
+            this.tabPageSettleCharge.Location = new System.Drawing.Point(4, 29);
+            this.tabPageSettleCharge.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.tabPageSettleCharge.Name = "tabPageSettleCharge";
-            this.tabPageSettleCharge.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPageSettleCharge.Size = new System.Drawing.Size(792, 485);
+            this.tabPageSettleCharge.Padding = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.tabPageSettleCharge.Size = new System.Drawing.Size(1192, 753);
             this.tabPageSettleCharge.TabIndex = 1;
             this.tabPageSettleCharge.Text = "Settle Charge";
             this.tabPageSettleCharge.UseVisualStyleBackColor = true;
             // 
             // groupBox3
             // 
+            this.groupBox3.Controls.Add(this.btnGetOrderStatus);
+            this.groupBox3.Controls.Add(this.lnkTrackTransfer);
             this.groupBox3.Controls.Add(this.buttonSettleChargeSendRequest);
             this.groupBox3.Controls.Add(this.textBoxSettleChargeResponse);
             this.groupBox3.Controls.Add(this.textBoxSettleChargeChargeId);
             this.groupBox3.Controls.Add(this.label33);
             this.groupBox3.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.groupBox3.Location = new System.Drawing.Point(3, 3);
+            this.groupBox3.Location = new System.Drawing.Point(4, 5);
+            this.groupBox3.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.groupBox3.Name = "groupBox3";
-            this.groupBox3.Size = new System.Drawing.Size(786, 479);
+            this.groupBox3.Padding = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.groupBox3.Size = new System.Drawing.Size(1184, 743);
             this.groupBox3.TabIndex = 7;
             this.groupBox3.TabStop = false;
             this.groupBox3.Text = "Settings";
             // 
+            // lnkTrackTransfer
+            // 
+            this.lnkTrackTransfer.AutoSize = true;
+            this.lnkTrackTransfer.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SettleChargeTrackUrl", true, System.Windows.Forms.DataSourceUpdateMode.Never));
+            this.lnkTrackTransfer.Location = new System.Drawing.Point(22, 261);
+            this.lnkTrackTransfer.Name = "lnkTrackTransfer";
+            this.lnkTrackTransfer.Size = new System.Drawing.Size(107, 20);
+            this.lnkTrackTransfer.TabIndex = 10;
+            this.lnkTrackTransfer.TabStop = true;
+            this.lnkTrackTransfer.Text = "Track transfer";
+            this.lnkTrackTransfer.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.lnkTrackTransfer_LinkClicked);
+            // 
             // buttonSettleChargeSendRequest
             // 
-            this.buttonSettleChargeSendRequest.Location = new System.Drawing.Point(33, 61);
+            this.buttonSettleChargeSendRequest.Location = new System.Drawing.Point(50, 94);
+            this.buttonSettleChargeSendRequest.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.buttonSettleChargeSendRequest.Name = "buttonSettleChargeSendRequest";
-            this.buttonSettleChargeSendRequest.Size = new System.Drawing.Size(234, 29);
+            this.buttonSettleChargeSendRequest.Size = new System.Drawing.Size(351, 45);
             this.buttonSettleChargeSendRequest.TabIndex = 9;
             this.buttonSettleChargeSendRequest.Text = "Send Request";
             this.buttonSettleChargeSendRequest.UseVisualStyleBackColor = true;
@@ -670,38 +748,154 @@
             // 
             this.textBoxSettleChargeResponse.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SettleChargeResponse", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
             this.textBoxSettleChargeResponse.Dock = System.Windows.Forms.DockStyle.Right;
-            this.textBoxSettleChargeResponse.Location = new System.Drawing.Point(351, 16);
+            this.textBoxSettleChargeResponse.Location = new System.Drawing.Point(534, 24);
+            this.textBoxSettleChargeResponse.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSettleChargeResponse.Multiline = true;
             this.textBoxSettleChargeResponse.Name = "textBoxSettleChargeResponse";
             this.textBoxSettleChargeResponse.ReadOnly = true;
             this.textBoxSettleChargeResponse.ScrollBars = System.Windows.Forms.ScrollBars.Both;
-            this.textBoxSettleChargeResponse.Size = new System.Drawing.Size(432, 460);
+            this.textBoxSettleChargeResponse.Size = new System.Drawing.Size(646, 714);
             this.textBoxSettleChargeResponse.TabIndex = 6;
             // 
             // textBoxSettleChargeChargeId
             // 
             this.textBoxSettleChargeChargeId.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SettleChargeChargeId", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSettleChargeChargeId.Location = new System.Drawing.Point(100, 19);
+            this.textBoxSettleChargeChargeId.Location = new System.Drawing.Point(150, 29);
+            this.textBoxSettleChargeChargeId.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSettleChargeChargeId.Name = "textBoxSettleChargeChargeId";
-            this.textBoxSettleChargeChargeId.Size = new System.Drawing.Size(234, 20);
+            this.textBoxSettleChargeChargeId.Size = new System.Drawing.Size(349, 26);
             this.textBoxSettleChargeChargeId.TabIndex = 0;
             // 
             // label33
             // 
             this.label33.AutoSize = true;
-            this.label33.Location = new System.Drawing.Point(8, 22);
+            this.label33.Location = new System.Drawing.Point(12, 34);
+            this.label33.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label33.Name = "label33";
-            this.label33.Size = new System.Drawing.Size(53, 13);
+            this.label33.Size = new System.Drawing.Size(79, 20);
             this.label33.TabIndex = 1;
             this.label33.Text = "Charge Id";
+            // 
+            // tabPageAuthCharge
+            // 
+            this.tabPageAuthCharge.Controls.Add(this.groupBox10);
+            this.tabPageAuthCharge.Location = new System.Drawing.Point(4, 29);
+            this.tabPageAuthCharge.Name = "tabPageAuthCharge";
+            this.tabPageAuthCharge.Padding = new System.Windows.Forms.Padding(3);
+            this.tabPageAuthCharge.Size = new System.Drawing.Size(1192, 753);
+            this.tabPageAuthCharge.TabIndex = 9;
+            this.tabPageAuthCharge.Text = "Auth Charge";
+            this.tabPageAuthCharge.UseVisualStyleBackColor = true;
+            // 
+            // groupBox10
+            // 
+            this.groupBox10.Controls.Add(this.textBox4);
+            this.groupBox10.Controls.Add(this.label45);
+            this.groupBox10.Controls.Add(this.textBox3);
+            this.groupBox10.Controls.Add(this.label44);
+            this.groupBox10.Controls.Add(this.textBox1);
+            this.groupBox10.Controls.Add(this.label43);
+            this.groupBox10.Controls.Add(this.btnAuthCharge);
+            this.groupBox10.Controls.Add(this.textBoxAuthChargeResponse);
+            this.groupBox10.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.groupBox10.Location = new System.Drawing.Point(3, 3);
+            this.groupBox10.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.groupBox10.Name = "groupBox10";
+            this.groupBox10.Padding = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.groupBox10.Size = new System.Drawing.Size(1186, 747);
+            this.groupBox10.TabIndex = 8;
+            this.groupBox10.TabStop = false;
+            this.groupBox10.Text = "Settings";
+            // 
+            // textBox4
+            // 
+            this.textBox4.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "AuthCard2fa", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            this.textBox4.Location = new System.Drawing.Point(146, 101);
+            this.textBox4.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.textBox4.Name = "textBox4";
+            this.textBox4.Size = new System.Drawing.Size(349, 26);
+            this.textBox4.TabIndex = 14;
+            // 
+            // label45
+            // 
+            this.label45.AutoSize = true;
+            this.label45.Location = new System.Drawing.Point(8, 106);
+            this.label45.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.label45.Name = "label45";
+            this.label45.Size = new System.Drawing.Size(66, 20);
+            this.label45.TabIndex = 15;
+            this.label45.Text = "Card2fa";
+            // 
+            // textBox3
+            // 
+            this.textBox3.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "AuthSms", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            this.textBox3.Location = new System.Drawing.Point(146, 65);
+            this.textBox3.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.textBox3.Name = "textBox3";
+            this.textBox3.Size = new System.Drawing.Size(349, 26);
+            this.textBox3.TabIndex = 12;
+            // 
+            // label44
+            // 
+            this.label44.AutoSize = true;
+            this.label44.Location = new System.Drawing.Point(8, 70);
+            this.label44.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.label44.Name = "label44";
+            this.label44.Size = new System.Drawing.Size(41, 20);
+            this.label44.TabIndex = 13;
+            this.label44.Text = "Sms";
+            // 
+            // textBox1
+            // 
+            this.textBox1.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "AuthChargeId", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            this.textBox1.Location = new System.Drawing.Point(146, 29);
+            this.textBox1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.textBox1.Name = "textBox1";
+            this.textBox1.Size = new System.Drawing.Size(349, 26);
+            this.textBox1.TabIndex = 10;
+            // 
+            // label43
+            // 
+            this.label43.AutoSize = true;
+            this.label43.Location = new System.Drawing.Point(8, 34);
+            this.label43.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.label43.Name = "label43";
+            this.label43.Size = new System.Drawing.Size(79, 20);
+            this.label43.TabIndex = 11;
+            this.label43.Text = "Charge Id";
+            // 
+            // btnAuthCharge
+            // 
+            this.btnAuthCharge.Location = new System.Drawing.Point(42, 158);
+            this.btnAuthCharge.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.btnAuthCharge.Name = "btnAuthCharge";
+            this.btnAuthCharge.Size = new System.Drawing.Size(351, 45);
+            this.btnAuthCharge.TabIndex = 9;
+            this.btnAuthCharge.Text = "Send Request";
+            this.btnAuthCharge.UseVisualStyleBackColor = true;
+            this.btnAuthCharge.Click += new System.EventHandler(this.btnAuthCharge_Click);
+            // 
+            // textBoxAuthChargeResponse
+            // 
+            this.textBoxAuthChargeResponse.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "AuthChargeResponse", true));
+            this.textBoxAuthChargeResponse.Dock = System.Windows.Forms.DockStyle.Right;
+            this.textBoxAuthChargeResponse.Location = new System.Drawing.Point(536, 24);
+            this.textBoxAuthChargeResponse.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.textBoxAuthChargeResponse.Multiline = true;
+            this.textBoxAuthChargeResponse.Name = "textBoxAuthChargeResponse";
+            this.textBoxAuthChargeResponse.ReadOnly = true;
+            this.textBoxAuthChargeResponse.ScrollBars = System.Windows.Forms.ScrollBars.Both;
+            this.textBoxAuthChargeResponse.Size = new System.Drawing.Size(646, 718);
+            this.textBoxAuthChargeResponse.TabIndex = 6;
             // 
             // tabPageGetRefundDetails
             // 
             this.tabPageGetRefundDetails.Controls.Add(this.groupBox7);
-            this.tabPageGetRefundDetails.Location = new System.Drawing.Point(4, 22);
+            this.tabPageGetRefundDetails.Location = new System.Drawing.Point(4, 29);
+            this.tabPageGetRefundDetails.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.tabPageGetRefundDetails.Name = "tabPageGetRefundDetails";
-            this.tabPageGetRefundDetails.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPageGetRefundDetails.Size = new System.Drawing.Size(792, 485);
+            this.tabPageGetRefundDetails.Padding = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.tabPageGetRefundDetails.Size = new System.Drawing.Size(1192, 753);
             this.tabPageGetRefundDetails.TabIndex = 5;
             this.tabPageGetRefundDetails.Text = "Get Refund Details";
             this.tabPageGetRefundDetails.UseVisualStyleBackColor = true;
@@ -713,18 +907,21 @@
             this.groupBox7.Controls.Add(this.textBoxGetRefundDetailsChargeId);
             this.groupBox7.Controls.Add(this.label20);
             this.groupBox7.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.groupBox7.Location = new System.Drawing.Point(3, 3);
+            this.groupBox7.Location = new System.Drawing.Point(4, 5);
+            this.groupBox7.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.groupBox7.Name = "groupBox7";
-            this.groupBox7.Size = new System.Drawing.Size(786, 479);
+            this.groupBox7.Padding = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.groupBox7.Size = new System.Drawing.Size(1184, 743);
             this.groupBox7.TabIndex = 8;
             this.groupBox7.TabStop = false;
             this.groupBox7.Text = "Settings";
             // 
             // buttonGetRefundDetailsSendRequest
             // 
-            this.buttonGetRefundDetailsSendRequest.Location = new System.Drawing.Point(33, 61);
+            this.buttonGetRefundDetailsSendRequest.Location = new System.Drawing.Point(50, 94);
+            this.buttonGetRefundDetailsSendRequest.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.buttonGetRefundDetailsSendRequest.Name = "buttonGetRefundDetailsSendRequest";
-            this.buttonGetRefundDetailsSendRequest.Size = new System.Drawing.Size(234, 29);
+            this.buttonGetRefundDetailsSendRequest.Size = new System.Drawing.Size(351, 45);
             this.buttonGetRefundDetailsSendRequest.TabIndex = 9;
             this.buttonGetRefundDetailsSendRequest.Text = "Send Request";
             this.buttonGetRefundDetailsSendRequest.UseVisualStyleBackColor = true;
@@ -734,38 +931,42 @@
             // 
             this.textBoxGetRefundDetailsResponse.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "GetRefundDetailsResponse", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
             this.textBoxGetRefundDetailsResponse.Dock = System.Windows.Forms.DockStyle.Right;
-            this.textBoxGetRefundDetailsResponse.Location = new System.Drawing.Point(351, 16);
+            this.textBoxGetRefundDetailsResponse.Location = new System.Drawing.Point(534, 24);
+            this.textBoxGetRefundDetailsResponse.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxGetRefundDetailsResponse.Multiline = true;
             this.textBoxGetRefundDetailsResponse.Name = "textBoxGetRefundDetailsResponse";
             this.textBoxGetRefundDetailsResponse.ReadOnly = true;
             this.textBoxGetRefundDetailsResponse.ScrollBars = System.Windows.Forms.ScrollBars.Both;
-            this.textBoxGetRefundDetailsResponse.Size = new System.Drawing.Size(432, 460);
+            this.textBoxGetRefundDetailsResponse.Size = new System.Drawing.Size(646, 714);
             this.textBoxGetRefundDetailsResponse.TabIndex = 6;
             // 
             // textBoxGetRefundDetailsChargeId
             // 
             this.textBoxGetRefundDetailsChargeId.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "GetRefundDetailsChargeId", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxGetRefundDetailsChargeId.Location = new System.Drawing.Point(100, 19);
+            this.textBoxGetRefundDetailsChargeId.Location = new System.Drawing.Point(150, 29);
+            this.textBoxGetRefundDetailsChargeId.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxGetRefundDetailsChargeId.Name = "textBoxGetRefundDetailsChargeId";
-            this.textBoxGetRefundDetailsChargeId.Size = new System.Drawing.Size(234, 20);
+            this.textBoxGetRefundDetailsChargeId.Size = new System.Drawing.Size(349, 26);
             this.textBoxGetRefundDetailsChargeId.TabIndex = 0;
             // 
             // label20
             // 
             this.label20.AutoSize = true;
-            this.label20.Location = new System.Drawing.Point(8, 22);
+            this.label20.Location = new System.Drawing.Point(12, 34);
+            this.label20.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label20.Name = "label20";
-            this.label20.Size = new System.Drawing.Size(53, 13);
+            this.label20.Size = new System.Drawing.Size(79, 20);
             this.label20.TabIndex = 1;
             this.label20.Text = "Charge Id";
             // 
             // tabPageCreateRefund
             // 
             this.tabPageCreateRefund.Controls.Add(this.groupBox4);
-            this.tabPageCreateRefund.Location = new System.Drawing.Point(4, 22);
+            this.tabPageCreateRefund.Location = new System.Drawing.Point(4, 29);
+            this.tabPageCreateRefund.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.tabPageCreateRefund.Name = "tabPageCreateRefund";
-            this.tabPageCreateRefund.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPageCreateRefund.Size = new System.Drawing.Size(792, 485);
+            this.tabPageCreateRefund.Padding = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.tabPageCreateRefund.Size = new System.Drawing.Size(1192, 753);
             this.tabPageCreateRefund.TabIndex = 2;
             this.tabPageCreateRefund.Text = "Create Refund";
             this.tabPageCreateRefund.UseVisualStyleBackColor = true;
@@ -777,18 +978,21 @@
             this.groupBox4.Controls.Add(this.textBoxCreateRefundChargeId);
             this.groupBox4.Controls.Add(this.label48);
             this.groupBox4.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.groupBox4.Location = new System.Drawing.Point(3, 3);
+            this.groupBox4.Location = new System.Drawing.Point(4, 5);
+            this.groupBox4.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.groupBox4.Name = "groupBox4";
-            this.groupBox4.Size = new System.Drawing.Size(786, 479);
+            this.groupBox4.Padding = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.groupBox4.Size = new System.Drawing.Size(1184, 743);
             this.groupBox4.TabIndex = 7;
             this.groupBox4.TabStop = false;
             this.groupBox4.Text = "Settings";
             // 
             // buttonCreateRefundSendRequest
             // 
-            this.buttonCreateRefundSendRequest.Location = new System.Drawing.Point(33, 61);
+            this.buttonCreateRefundSendRequest.Location = new System.Drawing.Point(50, 94);
+            this.buttonCreateRefundSendRequest.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.buttonCreateRefundSendRequest.Name = "buttonCreateRefundSendRequest";
-            this.buttonCreateRefundSendRequest.Size = new System.Drawing.Size(234, 29);
+            this.buttonCreateRefundSendRequest.Size = new System.Drawing.Size(351, 45);
             this.buttonCreateRefundSendRequest.TabIndex = 9;
             this.buttonCreateRefundSendRequest.Text = "Send Request";
             this.buttonCreateRefundSendRequest.UseVisualStyleBackColor = true;
@@ -798,38 +1002,42 @@
             // 
             this.textBoxCreateRefundResponse.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "CreateRefundResponse", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
             this.textBoxCreateRefundResponse.Dock = System.Windows.Forms.DockStyle.Right;
-            this.textBoxCreateRefundResponse.Location = new System.Drawing.Point(351, 16);
+            this.textBoxCreateRefundResponse.Location = new System.Drawing.Point(534, 24);
+            this.textBoxCreateRefundResponse.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxCreateRefundResponse.Multiline = true;
             this.textBoxCreateRefundResponse.Name = "textBoxCreateRefundResponse";
             this.textBoxCreateRefundResponse.ReadOnly = true;
             this.textBoxCreateRefundResponse.ScrollBars = System.Windows.Forms.ScrollBars.Both;
-            this.textBoxCreateRefundResponse.Size = new System.Drawing.Size(432, 460);
+            this.textBoxCreateRefundResponse.Size = new System.Drawing.Size(646, 714);
             this.textBoxCreateRefundResponse.TabIndex = 6;
             // 
             // textBoxCreateRefundChargeId
             // 
             this.textBoxCreateRefundChargeId.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "CreateRefundChargeId", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxCreateRefundChargeId.Location = new System.Drawing.Point(100, 19);
+            this.textBoxCreateRefundChargeId.Location = new System.Drawing.Point(150, 29);
+            this.textBoxCreateRefundChargeId.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxCreateRefundChargeId.Name = "textBoxCreateRefundChargeId";
-            this.textBoxCreateRefundChargeId.Size = new System.Drawing.Size(234, 20);
+            this.textBoxCreateRefundChargeId.Size = new System.Drawing.Size(349, 26);
             this.textBoxCreateRefundChargeId.TabIndex = 0;
             // 
             // label48
             // 
             this.label48.AutoSize = true;
-            this.label48.Location = new System.Drawing.Point(8, 22);
+            this.label48.Location = new System.Drawing.Point(12, 34);
+            this.label48.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label48.Name = "label48";
-            this.label48.Size = new System.Drawing.Size(53, 13);
+            this.label48.Size = new System.Drawing.Size(79, 20);
             this.label48.TabIndex = 1;
             this.label48.Text = "Charge Id";
             // 
             // tabPageGetData
             // 
             this.tabPageGetData.Controls.Add(this.groupBox5);
-            this.tabPageGetData.Location = new System.Drawing.Point(4, 22);
+            this.tabPageGetData.Location = new System.Drawing.Point(4, 29);
+            this.tabPageGetData.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.tabPageGetData.Name = "tabPageGetData";
-            this.tabPageGetData.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPageGetData.Size = new System.Drawing.Size(792, 485);
+            this.tabPageGetData.Padding = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.tabPageGetData.Size = new System.Drawing.Size(1192, 753);
             this.tabPageGetData.TabIndex = 3;
             this.tabPageGetData.Text = "Get Data";
             this.tabPageGetData.UseVisualStyleBackColor = true;
@@ -841,18 +1049,21 @@
             this.groupBox5.Controls.Add(this.textBoxGetDataClientId);
             this.groupBox5.Controls.Add(this.label63);
             this.groupBox5.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.groupBox5.Location = new System.Drawing.Point(3, 3);
+            this.groupBox5.Location = new System.Drawing.Point(4, 5);
+            this.groupBox5.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.groupBox5.Name = "groupBox5";
-            this.groupBox5.Size = new System.Drawing.Size(786, 479);
+            this.groupBox5.Padding = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.groupBox5.Size = new System.Drawing.Size(1184, 743);
             this.groupBox5.TabIndex = 7;
             this.groupBox5.TabStop = false;
             this.groupBox5.Text = "Settings";
             // 
             // buttonGetDataSendRequest
             // 
-            this.buttonGetDataSendRequest.Location = new System.Drawing.Point(37, 59);
+            this.buttonGetDataSendRequest.Location = new System.Drawing.Point(56, 91);
+            this.buttonGetDataSendRequest.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.buttonGetDataSendRequest.Name = "buttonGetDataSendRequest";
-            this.buttonGetDataSendRequest.Size = new System.Drawing.Size(234, 29);
+            this.buttonGetDataSendRequest.Size = new System.Drawing.Size(351, 45);
             this.buttonGetDataSendRequest.TabIndex = 9;
             this.buttonGetDataSendRequest.Text = "Send Request";
             this.buttonGetDataSendRequest.UseVisualStyleBackColor = true;
@@ -862,38 +1073,42 @@
             // 
             this.textBoxGetDataResponse.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "GetDataResponse", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
             this.textBoxGetDataResponse.Dock = System.Windows.Forms.DockStyle.Right;
-            this.textBoxGetDataResponse.Location = new System.Drawing.Point(351, 16);
+            this.textBoxGetDataResponse.Location = new System.Drawing.Point(534, 24);
+            this.textBoxGetDataResponse.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxGetDataResponse.Multiline = true;
             this.textBoxGetDataResponse.Name = "textBoxGetDataResponse";
             this.textBoxGetDataResponse.ReadOnly = true;
             this.textBoxGetDataResponse.ScrollBars = System.Windows.Forms.ScrollBars.Both;
-            this.textBoxGetDataResponse.Size = new System.Drawing.Size(432, 460);
+            this.textBoxGetDataResponse.Size = new System.Drawing.Size(646, 714);
             this.textBoxGetDataResponse.TabIndex = 6;
             // 
             // textBoxGetDataClientId
             // 
             this.textBoxGetDataClientId.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "GetDataClientId", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxGetDataClientId.Location = new System.Drawing.Point(100, 19);
+            this.textBoxGetDataClientId.Location = new System.Drawing.Point(150, 29);
+            this.textBoxGetDataClientId.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxGetDataClientId.Name = "textBoxGetDataClientId";
-            this.textBoxGetDataClientId.Size = new System.Drawing.Size(234, 20);
+            this.textBoxGetDataClientId.Size = new System.Drawing.Size(349, 26);
             this.textBoxGetDataClientId.TabIndex = 0;
             // 
             // label63
             // 
             this.label63.AutoSize = true;
-            this.label63.Location = new System.Drawing.Point(8, 22);
+            this.label63.Location = new System.Drawing.Point(12, 34);
+            this.label63.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label63.Name = "label63";
-            this.label63.Size = new System.Drawing.Size(45, 13);
+            this.label63.Size = new System.Drawing.Size(67, 20);
             this.label63.TabIndex = 1;
             this.label63.Text = "Client Id";
             // 
             // tabPageSetData
             // 
             this.tabPageSetData.Controls.Add(this.groupBox6);
-            this.tabPageSetData.Location = new System.Drawing.Point(4, 22);
+            this.tabPageSetData.Location = new System.Drawing.Point(4, 29);
+            this.tabPageSetData.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.tabPageSetData.Name = "tabPageSetData";
-            this.tabPageSetData.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPageSetData.Size = new System.Drawing.Size(792, 485);
+            this.tabPageSetData.Padding = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.tabPageSetData.Size = new System.Drawing.Size(1192, 753);
             this.tabPageSetData.TabIndex = 4;
             this.tabPageSetData.Text = "Set Data";
             this.tabPageSetData.UseVisualStyleBackColor = true;
@@ -931,18 +1146,21 @@
             this.groupBox6.Controls.Add(this.textBoxSetDataEmail);
             this.groupBox6.Controls.Add(this.label77);
             this.groupBox6.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.groupBox6.Location = new System.Drawing.Point(3, 3);
+            this.groupBox6.Location = new System.Drawing.Point(4, 5);
+            this.groupBox6.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.groupBox6.Name = "groupBox6";
-            this.groupBox6.Size = new System.Drawing.Size(786, 479);
+            this.groupBox6.Padding = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.groupBox6.Size = new System.Drawing.Size(1184, 743);
             this.groupBox6.TabIndex = 7;
             this.groupBox6.TabStop = false;
             this.groupBox6.Text = "Settings";
             // 
             // buttonSetDataSendRequest
             // 
-            this.buttonSetDataSendRequest.Location = new System.Drawing.Point(39, 399);
+            this.buttonSetDataSendRequest.Location = new System.Drawing.Point(58, 614);
+            this.buttonSetDataSendRequest.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.buttonSetDataSendRequest.Name = "buttonSetDataSendRequest";
-            this.buttonSetDataSendRequest.Size = new System.Drawing.Size(234, 29);
+            this.buttonSetDataSendRequest.Size = new System.Drawing.Size(351, 45);
             this.buttonSetDataSendRequest.TabIndex = 31;
             this.buttonSetDataSendRequest.Text = "Send Request";
             this.buttonSetDataSendRequest.UseVisualStyleBackColor = true;
@@ -951,204 +1169,228 @@
             // textBoxSetDataCvv
             // 
             this.textBoxSetDataCvv.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SetDataCardCvv", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSetDataCvv.Location = new System.Drawing.Point(105, 360);
+            this.textBoxSetDataCvv.Location = new System.Drawing.Point(158, 554);
+            this.textBoxSetDataCvv.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSetDataCvv.Name = "textBoxSetDataCvv";
-            this.textBoxSetDataCvv.Size = new System.Drawing.Size(234, 20);
+            this.textBoxSetDataCvv.Size = new System.Drawing.Size(349, 26);
             this.textBoxSetDataCvv.TabIndex = 29;
             // 
             // label64
             // 
             this.label64.AutoSize = true;
-            this.label64.Location = new System.Drawing.Point(13, 363);
+            this.label64.Location = new System.Drawing.Point(20, 558);
+            this.label64.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label64.Name = "label64";
-            this.label64.Size = new System.Drawing.Size(53, 13);
+            this.label64.Size = new System.Drawing.Size(80, 20);
             this.label64.TabIndex = 30;
             this.label64.Text = "Card CVV";
             // 
             // textBoxSetDataCardMonth
             // 
             this.textBoxSetDataCardMonth.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SetDataCardMonth", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSetDataCardMonth.Location = new System.Drawing.Point(105, 334);
+            this.textBoxSetDataCardMonth.Location = new System.Drawing.Point(158, 514);
+            this.textBoxSetDataCardMonth.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSetDataCardMonth.Name = "textBoxSetDataCardMonth";
-            this.textBoxSetDataCardMonth.Size = new System.Drawing.Size(234, 20);
+            this.textBoxSetDataCardMonth.Size = new System.Drawing.Size(349, 26);
             this.textBoxSetDataCardMonth.TabIndex = 27;
             // 
             // label65
             // 
             this.label65.AutoSize = true;
-            this.label65.Location = new System.Drawing.Point(13, 337);
+            this.label65.Location = new System.Drawing.Point(20, 518);
+            this.label65.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label65.Name = "label65";
-            this.label65.Size = new System.Drawing.Size(62, 13);
+            this.label65.Size = new System.Drawing.Size(92, 20);
             this.label65.TabIndex = 28;
             this.label65.Text = "Card Month";
             // 
             // textBoxSetDataCardYear
             // 
             this.textBoxSetDataCardYear.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SetDataCardYear", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSetDataCardYear.Location = new System.Drawing.Point(105, 308);
+            this.textBoxSetDataCardYear.Location = new System.Drawing.Point(158, 474);
+            this.textBoxSetDataCardYear.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSetDataCardYear.Name = "textBoxSetDataCardYear";
-            this.textBoxSetDataCardYear.Size = new System.Drawing.Size(234, 20);
+            this.textBoxSetDataCardYear.Size = new System.Drawing.Size(349, 26);
             this.textBoxSetDataCardYear.TabIndex = 25;
             // 
             // label66
             // 
             this.label66.AutoSize = true;
-            this.label66.Location = new System.Drawing.Point(13, 311);
+            this.label66.Location = new System.Drawing.Point(20, 478);
+            this.label66.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label66.Name = "label66";
-            this.label66.Size = new System.Drawing.Size(54, 13);
+            this.label66.Size = new System.Drawing.Size(81, 20);
             this.label66.TabIndex = 26;
             this.label66.Text = "Card Year";
             // 
             // textBoxSetDataCardNumber
             // 
             this.textBoxSetDataCardNumber.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SetDataCardNumber", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSetDataCardNumber.Location = new System.Drawing.Point(105, 281);
+            this.textBoxSetDataCardNumber.Location = new System.Drawing.Point(158, 432);
+            this.textBoxSetDataCardNumber.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSetDataCardNumber.Name = "textBoxSetDataCardNumber";
-            this.textBoxSetDataCardNumber.Size = new System.Drawing.Size(234, 20);
+            this.textBoxSetDataCardNumber.Size = new System.Drawing.Size(349, 26);
             this.textBoxSetDataCardNumber.TabIndex = 23;
             // 
             // label67
             // 
             this.label67.AutoSize = true;
-            this.label67.Location = new System.Drawing.Point(13, 284);
+            this.label67.Location = new System.Drawing.Point(20, 437);
+            this.label67.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label67.Name = "label67";
-            this.label67.Size = new System.Drawing.Size(69, 13);
+            this.label67.Size = new System.Drawing.Size(103, 20);
             this.label67.TabIndex = 24;
             this.label67.Text = "Card Number";
             // 
             // textBoxSetDataPostalCode
             // 
             this.textBoxSetDataPostalCode.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SetDataPostalCode", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSetDataPostalCode.Location = new System.Drawing.Point(105, 255);
+            this.textBoxSetDataPostalCode.Location = new System.Drawing.Point(158, 392);
+            this.textBoxSetDataPostalCode.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSetDataPostalCode.Name = "textBoxSetDataPostalCode";
-            this.textBoxSetDataPostalCode.Size = new System.Drawing.Size(234, 20);
+            this.textBoxSetDataPostalCode.Size = new System.Drawing.Size(349, 26);
             this.textBoxSetDataPostalCode.TabIndex = 21;
             // 
             // label68
             // 
             this.label68.AutoSize = true;
-            this.label68.Location = new System.Drawing.Point(13, 258);
+            this.label68.Location = new System.Drawing.Point(20, 397);
+            this.label68.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label68.Name = "label68";
-            this.label68.Size = new System.Drawing.Size(61, 13);
+            this.label68.Size = new System.Drawing.Size(91, 20);
             this.label68.TabIndex = 22;
             this.label68.Text = "PostalCode";
             // 
             // textBoxSetDataState
             // 
             this.textBoxSetDataState.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SetDataState", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSetDataState.Location = new System.Drawing.Point(105, 229);
+            this.textBoxSetDataState.Location = new System.Drawing.Point(158, 352);
+            this.textBoxSetDataState.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSetDataState.Name = "textBoxSetDataState";
-            this.textBoxSetDataState.Size = new System.Drawing.Size(234, 20);
+            this.textBoxSetDataState.Size = new System.Drawing.Size(349, 26);
             this.textBoxSetDataState.TabIndex = 19;
             // 
             // label69
             // 
             this.label69.AutoSize = true;
-            this.label69.Location = new System.Drawing.Point(13, 232);
+            this.label69.Location = new System.Drawing.Point(20, 357);
+            this.label69.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label69.Name = "label69";
-            this.label69.Size = new System.Drawing.Size(32, 13);
+            this.label69.Size = new System.Drawing.Size(48, 20);
             this.label69.TabIndex = 20;
             this.label69.Text = "State";
             // 
             // textBoxSetDataCountry
             // 
             this.textBoxSetDataCountry.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SetDataCountry", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSetDataCountry.Location = new System.Drawing.Point(105, 203);
+            this.textBoxSetDataCountry.Location = new System.Drawing.Point(158, 312);
+            this.textBoxSetDataCountry.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSetDataCountry.Name = "textBoxSetDataCountry";
-            this.textBoxSetDataCountry.Size = new System.Drawing.Size(234, 20);
+            this.textBoxSetDataCountry.Size = new System.Drawing.Size(349, 26);
             this.textBoxSetDataCountry.TabIndex = 17;
             // 
             // label70
             // 
             this.label70.AutoSize = true;
-            this.label70.Location = new System.Drawing.Point(13, 206);
+            this.label70.Location = new System.Drawing.Point(20, 317);
+            this.label70.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label70.Name = "label70";
-            this.label70.Size = new System.Drawing.Size(43, 13);
+            this.label70.Size = new System.Drawing.Size(64, 20);
             this.label70.TabIndex = 18;
             this.label70.Text = "Country";
             // 
             // textBoxSetDataStreet2
             // 
             this.textBoxSetDataStreet2.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SetDataStreet2", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSetDataStreet2.Location = new System.Drawing.Point(105, 176);
+            this.textBoxSetDataStreet2.Location = new System.Drawing.Point(158, 271);
+            this.textBoxSetDataStreet2.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSetDataStreet2.Name = "textBoxSetDataStreet2";
-            this.textBoxSetDataStreet2.Size = new System.Drawing.Size(234, 20);
+            this.textBoxSetDataStreet2.Size = new System.Drawing.Size(349, 26);
             this.textBoxSetDataStreet2.TabIndex = 15;
             // 
             // label71
             // 
             this.label71.AutoSize = true;
-            this.label71.Location = new System.Drawing.Point(13, 179);
+            this.label71.Location = new System.Drawing.Point(20, 275);
+            this.label71.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label71.Name = "label71";
-            this.label71.Size = new System.Drawing.Size(41, 13);
+            this.label71.Size = new System.Drawing.Size(62, 20);
             this.label71.TabIndex = 16;
             this.label71.Text = "Street2";
             // 
             // textBoxSetDataStreet1
             // 
             this.textBoxSetDataStreet1.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SetDataStreet1", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSetDataStreet1.Location = new System.Drawing.Point(105, 150);
+            this.textBoxSetDataStreet1.Location = new System.Drawing.Point(158, 231);
+            this.textBoxSetDataStreet1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSetDataStreet1.Name = "textBoxSetDataStreet1";
-            this.textBoxSetDataStreet1.Size = new System.Drawing.Size(234, 20);
+            this.textBoxSetDataStreet1.Size = new System.Drawing.Size(349, 26);
             this.textBoxSetDataStreet1.TabIndex = 13;
             // 
             // label72
             // 
             this.label72.AutoSize = true;
-            this.label72.Location = new System.Drawing.Point(13, 153);
+            this.label72.Location = new System.Drawing.Point(20, 235);
+            this.label72.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label72.Name = "label72";
-            this.label72.Size = new System.Drawing.Size(41, 13);
+            this.label72.Size = new System.Drawing.Size(62, 20);
             this.label72.TabIndex = 14;
             this.label72.Text = "Street1";
             // 
             // textBoxSetDataPhone
             // 
             this.textBoxSetDataPhone.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SetDataPhone", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSetDataPhone.Location = new System.Drawing.Point(105, 124);
+            this.textBoxSetDataPhone.Location = new System.Drawing.Point(158, 191);
+            this.textBoxSetDataPhone.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSetDataPhone.Name = "textBoxSetDataPhone";
-            this.textBoxSetDataPhone.Size = new System.Drawing.Size(234, 20);
+            this.textBoxSetDataPhone.Size = new System.Drawing.Size(349, 26);
             this.textBoxSetDataPhone.TabIndex = 11;
             // 
             // label73
             // 
             this.label73.AutoSize = true;
-            this.label73.Location = new System.Drawing.Point(13, 127);
+            this.label73.Location = new System.Drawing.Point(20, 195);
+            this.label73.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label73.Name = "label73";
-            this.label73.Size = new System.Drawing.Size(38, 13);
+            this.label73.Size = new System.Drawing.Size(55, 20);
             this.label73.TabIndex = 12;
             this.label73.Text = "Phone";
             // 
             // textBoxSetDataCity
             // 
             this.textBoxSetDataCity.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SetDataCity", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSetDataCity.Location = new System.Drawing.Point(105, 98);
+            this.textBoxSetDataCity.Location = new System.Drawing.Point(158, 151);
+            this.textBoxSetDataCity.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSetDataCity.Name = "textBoxSetDataCity";
-            this.textBoxSetDataCity.Size = new System.Drawing.Size(234, 20);
+            this.textBoxSetDataCity.Size = new System.Drawing.Size(349, 26);
             this.textBoxSetDataCity.TabIndex = 9;
             // 
             // label74
             // 
             this.label74.AutoSize = true;
-            this.label74.Location = new System.Drawing.Point(13, 101);
+            this.label74.Location = new System.Drawing.Point(20, 155);
+            this.label74.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label74.Name = "label74";
-            this.label74.Size = new System.Drawing.Size(24, 13);
+            this.label74.Size = new System.Drawing.Size(35, 20);
             this.label74.TabIndex = 10;
             this.label74.Text = "City";
             // 
             // textBoxSetDataLastName
             // 
             this.textBoxSetDataLastName.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SetDataLastName", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSetDataLastName.Location = new System.Drawing.Point(105, 71);
+            this.textBoxSetDataLastName.Location = new System.Drawing.Point(158, 109);
+            this.textBoxSetDataLastName.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSetDataLastName.Name = "textBoxSetDataLastName";
-            this.textBoxSetDataLastName.Size = new System.Drawing.Size(234, 20);
+            this.textBoxSetDataLastName.Size = new System.Drawing.Size(349, 26);
             this.textBoxSetDataLastName.TabIndex = 7;
             // 
             // label75
             // 
             this.label75.AutoSize = true;
-            this.label75.Location = new System.Drawing.Point(13, 74);
+            this.label75.Location = new System.Drawing.Point(20, 114);
+            this.label75.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label75.Name = "label75";
-            this.label75.Size = new System.Drawing.Size(58, 13);
+            this.label75.Size = new System.Drawing.Size(86, 20);
             this.label75.TabIndex = 8;
             this.label75.Text = "Last Name";
             // 
@@ -1156,55 +1398,61 @@
             // 
             this.textBoxSetDataResponse.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SetDataResponse", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
             this.textBoxSetDataResponse.Dock = System.Windows.Forms.DockStyle.Right;
-            this.textBoxSetDataResponse.Location = new System.Drawing.Point(351, 16);
+            this.textBoxSetDataResponse.Location = new System.Drawing.Point(534, 24);
+            this.textBoxSetDataResponse.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSetDataResponse.Multiline = true;
             this.textBoxSetDataResponse.Name = "textBoxSetDataResponse";
             this.textBoxSetDataResponse.ReadOnly = true;
             this.textBoxSetDataResponse.ScrollBars = System.Windows.Forms.ScrollBars.Both;
-            this.textBoxSetDataResponse.Size = new System.Drawing.Size(432, 460);
+            this.textBoxSetDataResponse.Size = new System.Drawing.Size(646, 714);
             this.textBoxSetDataResponse.TabIndex = 6;
             // 
             // textBoxSetDataFirstName
             // 
             this.textBoxSetDataFirstName.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SetDataFirstName", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSetDataFirstName.Location = new System.Drawing.Point(105, 45);
+            this.textBoxSetDataFirstName.Location = new System.Drawing.Point(158, 69);
+            this.textBoxSetDataFirstName.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSetDataFirstName.Name = "textBoxSetDataFirstName";
-            this.textBoxSetDataFirstName.Size = new System.Drawing.Size(234, 20);
+            this.textBoxSetDataFirstName.Size = new System.Drawing.Size(349, 26);
             this.textBoxSetDataFirstName.TabIndex = 4;
             // 
             // label76
             // 
             this.label76.AutoSize = true;
-            this.label76.Location = new System.Drawing.Point(13, 48);
+            this.label76.Location = new System.Drawing.Point(20, 74);
+            this.label76.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label76.Name = "label76";
-            this.label76.Size = new System.Drawing.Size(57, 13);
+            this.label76.Size = new System.Drawing.Size(86, 20);
             this.label76.TabIndex = 5;
             this.label76.Text = "First Name";
             // 
             // textBoxSetDataEmail
             // 
             this.textBoxSetDataEmail.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SetDataEmail", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSetDataEmail.Location = new System.Drawing.Point(105, 19);
+            this.textBoxSetDataEmail.Location = new System.Drawing.Point(158, 29);
+            this.textBoxSetDataEmail.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSetDataEmail.Name = "textBoxSetDataEmail";
-            this.textBoxSetDataEmail.Size = new System.Drawing.Size(234, 20);
+            this.textBoxSetDataEmail.Size = new System.Drawing.Size(349, 26);
             this.textBoxSetDataEmail.TabIndex = 2;
             // 
             // label77
             // 
             this.label77.AutoSize = true;
-            this.label77.Location = new System.Drawing.Point(13, 22);
+            this.label77.Location = new System.Drawing.Point(20, 34);
+            this.label77.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label77.Name = "label77";
-            this.label77.Size = new System.Drawing.Size(32, 13);
+            this.label77.Size = new System.Drawing.Size(48, 20);
             this.label77.TabIndex = 3;
             this.label77.Text = "Email";
             // 
             // tabPageSaveInvoiceAndGetPayment
             // 
             this.tabPageSaveInvoiceAndGetPayment.Controls.Add(this.groupBox8);
-            this.tabPageSaveInvoiceAndGetPayment.Location = new System.Drawing.Point(4, 22);
+            this.tabPageSaveInvoiceAndGetPayment.Location = new System.Drawing.Point(4, 29);
+            this.tabPageSaveInvoiceAndGetPayment.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.tabPageSaveInvoiceAndGetPayment.Name = "tabPageSaveInvoiceAndGetPayment";
-            this.tabPageSaveInvoiceAndGetPayment.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPageSaveInvoiceAndGetPayment.Size = new System.Drawing.Size(792, 485);
+            this.tabPageSaveInvoiceAndGetPayment.Padding = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.tabPageSaveInvoiceAndGetPayment.Size = new System.Drawing.Size(1192, 753);
             this.tabPageSaveInvoiceAndGetPayment.TabIndex = 6;
             this.tabPageSaveInvoiceAndGetPayment.Text = "Save Invoice And Get Payment";
             this.tabPageSaveInvoiceAndGetPayment.UseVisualStyleBackColor = true;
@@ -1252,18 +1500,21 @@
             this.groupBox8.Controls.Add(this.textBoxSaveInvoiceAndGetPaymentInvoiceDate);
             this.groupBox8.Controls.Add(this.label38);
             this.groupBox8.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.groupBox8.Location = new System.Drawing.Point(3, 3);
+            this.groupBox8.Location = new System.Drawing.Point(4, 5);
+            this.groupBox8.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.groupBox8.Name = "groupBox8";
-            this.groupBox8.Size = new System.Drawing.Size(786, 479);
+            this.groupBox8.Padding = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.groupBox8.Size = new System.Drawing.Size(1184, 743);
             this.groupBox8.TabIndex = 7;
             this.groupBox8.TabStop = false;
             this.groupBox8.Text = "Settings";
             // 
             // buttonSaveInvoiceAndGetPaymentRemoveItem
             // 
-            this.buttonSaveInvoiceAndGetPaymentRemoveItem.Location = new System.Drawing.Point(429, 354);
+            this.buttonSaveInvoiceAndGetPaymentRemoveItem.Location = new System.Drawing.Point(644, 545);
+            this.buttonSaveInvoiceAndGetPaymentRemoveItem.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.buttonSaveInvoiceAndGetPaymentRemoveItem.Name = "buttonSaveInvoiceAndGetPaymentRemoveItem";
-            this.buttonSaveInvoiceAndGetPaymentRemoveItem.Size = new System.Drawing.Size(78, 29);
+            this.buttonSaveInvoiceAndGetPaymentRemoveItem.Size = new System.Drawing.Size(117, 45);
             this.buttonSaveInvoiceAndGetPaymentRemoveItem.TabIndex = 38;
             this.buttonSaveInvoiceAndGetPaymentRemoveItem.Text = "Remove Item";
             this.buttonSaveInvoiceAndGetPaymentRemoveItem.UseVisualStyleBackColor = true;
@@ -1271,9 +1522,10 @@
             // 
             // buttonSaveInvoiceAndGetPaymentAddItem
             // 
-            this.buttonSaveInvoiceAndGetPaymentAddItem.Location = new System.Drawing.Point(340, 354);
+            this.buttonSaveInvoiceAndGetPaymentAddItem.Location = new System.Drawing.Point(510, 545);
+            this.buttonSaveInvoiceAndGetPaymentAddItem.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.buttonSaveInvoiceAndGetPaymentAddItem.Name = "buttonSaveInvoiceAndGetPaymentAddItem";
-            this.buttonSaveInvoiceAndGetPaymentAddItem.Size = new System.Drawing.Size(83, 29);
+            this.buttonSaveInvoiceAndGetPaymentAddItem.Size = new System.Drawing.Size(124, 45);
             this.buttonSaveInvoiceAndGetPaymentAddItem.TabIndex = 37;
             this.buttonSaveInvoiceAndGetPaymentAddItem.Text = "Add Item";
             this.buttonSaveInvoiceAndGetPaymentAddItem.UseVisualStyleBackColor = true;
@@ -1282,9 +1534,10 @@
             // label41
             // 
             this.label41.AutoSize = true;
-            this.label41.Location = new System.Drawing.Point(393, 22);
+            this.label41.Location = new System.Drawing.Point(590, 34);
+            this.label41.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label41.Name = "label41";
-            this.label41.Size = new System.Drawing.Size(32, 13);
+            this.label41.Size = new System.Drawing.Size(49, 20);
             this.label41.TabIndex = 36;
             this.label41.Text = "Items";
             // 
@@ -1292,9 +1545,11 @@
             // 
             this.listBoxSaveInvoiceAndGetPaymentItems.DataSource = this.saveInvoiceAndGetPaymentItemsBindingSource;
             this.listBoxSaveInvoiceAndGetPaymentItems.FormattingEnabled = true;
-            this.listBoxSaveInvoiceAndGetPaymentItems.Location = new System.Drawing.Point(340, 45);
+            this.listBoxSaveInvoiceAndGetPaymentItems.ItemHeight = 20;
+            this.listBoxSaveInvoiceAndGetPaymentItems.Location = new System.Drawing.Point(510, 69);
+            this.listBoxSaveInvoiceAndGetPaymentItems.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.listBoxSaveInvoiceAndGetPaymentItems.Name = "listBoxSaveInvoiceAndGetPaymentItems";
-            this.listBoxSaveInvoiceAndGetPaymentItems.Size = new System.Drawing.Size(167, 303);
+            this.listBoxSaveInvoiceAndGetPaymentItems.Size = new System.Drawing.Size(248, 464);
             this.listBoxSaveInvoiceAndGetPaymentItems.TabIndex = 35;
             this.listBoxSaveInvoiceAndGetPaymentItems.SelectedIndexChanged += new System.EventHandler(this.listBoxSaveInvoiceAndGetPaymentItems_SelectedIndexChanged);
             // 
@@ -1306,42 +1561,47 @@
             // textBoxSaveInvoiceAndGetPaymentExpirationDate
             // 
             this.textBoxSaveInvoiceAndGetPaymentExpirationDate.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentExpirationDate", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSaveInvoiceAndGetPaymentExpirationDate.Location = new System.Drawing.Point(93, 359);
+            this.textBoxSaveInvoiceAndGetPaymentExpirationDate.Location = new System.Drawing.Point(140, 552);
+            this.textBoxSaveInvoiceAndGetPaymentExpirationDate.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSaveInvoiceAndGetPaymentExpirationDate.Name = "textBoxSaveInvoiceAndGetPaymentExpirationDate";
-            this.textBoxSaveInvoiceAndGetPaymentExpirationDate.Size = new System.Drawing.Size(241, 20);
+            this.textBoxSaveInvoiceAndGetPaymentExpirationDate.Size = new System.Drawing.Size(360, 26);
             this.textBoxSaveInvoiceAndGetPaymentExpirationDate.TabIndex = 33;
             // 
             // label40
             // 
             this.label40.AutoSize = true;
-            this.label40.Location = new System.Drawing.Point(8, 362);
+            this.label40.Location = new System.Drawing.Point(12, 557);
+            this.label40.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label40.Name = "label40";
-            this.label40.Size = new System.Drawing.Size(79, 13);
+            this.label40.Size = new System.Drawing.Size(118, 20);
             this.label40.TabIndex = 34;
             this.label40.Text = "Expiration Date";
             // 
             // textBoxSaveInvoiceAndGetPaymentDueDate
             // 
             this.textBoxSaveInvoiceAndGetPaymentDueDate.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentDueDate", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSaveInvoiceAndGetPaymentDueDate.Location = new System.Drawing.Point(93, 333);
+            this.textBoxSaveInvoiceAndGetPaymentDueDate.Location = new System.Drawing.Point(140, 512);
+            this.textBoxSaveInvoiceAndGetPaymentDueDate.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSaveInvoiceAndGetPaymentDueDate.Name = "textBoxSaveInvoiceAndGetPaymentDueDate";
-            this.textBoxSaveInvoiceAndGetPaymentDueDate.Size = new System.Drawing.Size(241, 20);
+            this.textBoxSaveInvoiceAndGetPaymentDueDate.Size = new System.Drawing.Size(360, 26);
             this.textBoxSaveInvoiceAndGetPaymentDueDate.TabIndex = 31;
             // 
             // label39
             // 
             this.label39.AutoSize = true;
-            this.label39.Location = new System.Drawing.Point(8, 336);
+            this.label39.Location = new System.Drawing.Point(12, 517);
+            this.label39.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label39.Name = "label39";
-            this.label39.Size = new System.Drawing.Size(53, 13);
+            this.label39.Size = new System.Drawing.Size(78, 20);
             this.label39.TabIndex = 32;
             this.label39.Text = "Due Date";
             // 
             // buttonSaveInvoiceAndGetPaymentSendRequest
             // 
-            this.buttonSaveInvoiceAndGetPaymentSendRequest.Location = new System.Drawing.Point(127, 418);
+            this.buttonSaveInvoiceAndGetPaymentSendRequest.Location = new System.Drawing.Point(190, 643);
+            this.buttonSaveInvoiceAndGetPaymentSendRequest.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.buttonSaveInvoiceAndGetPaymentSendRequest.Name = "buttonSaveInvoiceAndGetPaymentSendRequest";
-            this.buttonSaveInvoiceAndGetPaymentSendRequest.Size = new System.Drawing.Size(234, 29);
+            this.buttonSaveInvoiceAndGetPaymentSendRequest.Size = new System.Drawing.Size(351, 45);
             this.buttonSaveInvoiceAndGetPaymentSendRequest.TabIndex = 8;
             this.buttonSaveInvoiceAndGetPaymentSendRequest.Text = "Send Request";
             this.buttonSaveInvoiceAndGetPaymentSendRequest.UseVisualStyleBackColor = true;
@@ -1350,204 +1610,228 @@
             // textBoxSaveInvoiceAndGetPaymentCardCvv
             // 
             this.textBoxSaveInvoiceAndGetPaymentCardCvv.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentCardCvv", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSaveInvoiceAndGetPaymentCardCvv.Location = new System.Drawing.Point(299, 307);
+            this.textBoxSaveInvoiceAndGetPaymentCardCvv.Location = new System.Drawing.Point(448, 472);
+            this.textBoxSaveInvoiceAndGetPaymentCardCvv.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSaveInvoiceAndGetPaymentCardCvv.Name = "textBoxSaveInvoiceAndGetPaymentCardCvv";
-            this.textBoxSaveInvoiceAndGetPaymentCardCvv.Size = new System.Drawing.Size(35, 20);
+            this.textBoxSaveInvoiceAndGetPaymentCardCvv.Size = new System.Drawing.Size(50, 26);
             this.textBoxSaveInvoiceAndGetPaymentCardCvv.TabIndex = 29;
             // 
             // label12
             // 
             this.label12.AutoSize = true;
-            this.label12.Location = new System.Drawing.Point(240, 310);
+            this.label12.Location = new System.Drawing.Point(360, 477);
+            this.label12.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label12.Name = "label12";
-            this.label12.Size = new System.Drawing.Size(53, 13);
+            this.label12.Size = new System.Drawing.Size(80, 20);
             this.label12.TabIndex = 30;
             this.label12.Text = "Card CVV";
             // 
             // textBoxSaveInvoiceAndGetPaymentCardMonth
             // 
             this.textBoxSaveInvoiceAndGetPaymentCardMonth.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentCardMonth", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSaveInvoiceAndGetPaymentCardMonth.Location = new System.Drawing.Point(93, 307);
+            this.textBoxSaveInvoiceAndGetPaymentCardMonth.Location = new System.Drawing.Point(140, 472);
+            this.textBoxSaveInvoiceAndGetPaymentCardMonth.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSaveInvoiceAndGetPaymentCardMonth.Name = "textBoxSaveInvoiceAndGetPaymentCardMonth";
-            this.textBoxSaveInvoiceAndGetPaymentCardMonth.Size = new System.Drawing.Size(25, 20);
+            this.textBoxSaveInvoiceAndGetPaymentCardMonth.Size = new System.Drawing.Size(36, 26);
             this.textBoxSaveInvoiceAndGetPaymentCardMonth.TabIndex = 27;
             // 
             // label21
             // 
             this.label21.AutoSize = true;
-            this.label21.Location = new System.Drawing.Point(8, 310);
+            this.label21.Location = new System.Drawing.Point(12, 477);
+            this.label21.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label21.Name = "label21";
-            this.label21.Size = new System.Drawing.Size(62, 13);
+            this.label21.Size = new System.Drawing.Size(92, 20);
             this.label21.TabIndex = 28;
             this.label21.Text = "Card Month";
             // 
             // textBoxSaveInvoiceAndGetPaymentCardYear
             // 
             this.textBoxSaveInvoiceAndGetPaymentCardYear.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentCardYear", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSaveInvoiceAndGetPaymentCardYear.Location = new System.Drawing.Point(184, 307);
+            this.textBoxSaveInvoiceAndGetPaymentCardYear.Location = new System.Drawing.Point(276, 472);
+            this.textBoxSaveInvoiceAndGetPaymentCardYear.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSaveInvoiceAndGetPaymentCardYear.Name = "textBoxSaveInvoiceAndGetPaymentCardYear";
-            this.textBoxSaveInvoiceAndGetPaymentCardYear.Size = new System.Drawing.Size(50, 20);
+            this.textBoxSaveInvoiceAndGetPaymentCardYear.Size = new System.Drawing.Size(73, 26);
             this.textBoxSaveInvoiceAndGetPaymentCardYear.TabIndex = 25;
             // 
             // label23
             // 
             this.label23.AutoSize = true;
-            this.label23.Location = new System.Drawing.Point(124, 310);
+            this.label23.Location = new System.Drawing.Point(186, 477);
+            this.label23.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label23.Name = "label23";
-            this.label23.Size = new System.Drawing.Size(54, 13);
+            this.label23.Size = new System.Drawing.Size(81, 20);
             this.label23.TabIndex = 26;
             this.label23.Text = "Card Year";
             // 
             // textBoxSaveInvoiceAndGetPaymentCardNumber
             // 
             this.textBoxSaveInvoiceAndGetPaymentCardNumber.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentCardNumber", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSaveInvoiceAndGetPaymentCardNumber.Location = new System.Drawing.Point(93, 281);
+            this.textBoxSaveInvoiceAndGetPaymentCardNumber.Location = new System.Drawing.Point(140, 432);
+            this.textBoxSaveInvoiceAndGetPaymentCardNumber.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSaveInvoiceAndGetPaymentCardNumber.Name = "textBoxSaveInvoiceAndGetPaymentCardNumber";
-            this.textBoxSaveInvoiceAndGetPaymentCardNumber.Size = new System.Drawing.Size(241, 20);
+            this.textBoxSaveInvoiceAndGetPaymentCardNumber.Size = new System.Drawing.Size(360, 26);
             this.textBoxSaveInvoiceAndGetPaymentCardNumber.TabIndex = 23;
             // 
             // label26
             // 
             this.label26.AutoSize = true;
-            this.label26.Location = new System.Drawing.Point(8, 284);
+            this.label26.Location = new System.Drawing.Point(12, 437);
+            this.label26.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label26.Name = "label26";
-            this.label26.Size = new System.Drawing.Size(69, 13);
+            this.label26.Size = new System.Drawing.Size(103, 20);
             this.label26.TabIndex = 24;
             this.label26.Text = "Card Number";
             // 
             // textBoxSaveInvoiceAndGetPaymentPostalCode
             // 
             this.textBoxSaveInvoiceAndGetPaymentPostalCode.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentPostalCode", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSaveInvoiceAndGetPaymentPostalCode.Location = new System.Drawing.Point(93, 255);
+            this.textBoxSaveInvoiceAndGetPaymentPostalCode.Location = new System.Drawing.Point(140, 392);
+            this.textBoxSaveInvoiceAndGetPaymentPostalCode.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSaveInvoiceAndGetPaymentPostalCode.Name = "textBoxSaveInvoiceAndGetPaymentPostalCode";
-            this.textBoxSaveInvoiceAndGetPaymentPostalCode.Size = new System.Drawing.Size(241, 20);
+            this.textBoxSaveInvoiceAndGetPaymentPostalCode.Size = new System.Drawing.Size(360, 26);
             this.textBoxSaveInvoiceAndGetPaymentPostalCode.TabIndex = 21;
             // 
             // label27
             // 
             this.label27.AutoSize = true;
-            this.label27.Location = new System.Drawing.Point(8, 258);
+            this.label27.Location = new System.Drawing.Point(12, 397);
+            this.label27.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label27.Name = "label27";
-            this.label27.Size = new System.Drawing.Size(61, 13);
+            this.label27.Size = new System.Drawing.Size(91, 20);
             this.label27.TabIndex = 22;
             this.label27.Text = "PostalCode";
             // 
             // textBoxSaveInvoiceAndGetPaymentState
             // 
             this.textBoxSaveInvoiceAndGetPaymentState.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentState", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSaveInvoiceAndGetPaymentState.Location = new System.Drawing.Point(200, 229);
+            this.textBoxSaveInvoiceAndGetPaymentState.Location = new System.Drawing.Point(300, 352);
+            this.textBoxSaveInvoiceAndGetPaymentState.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSaveInvoiceAndGetPaymentState.Name = "textBoxSaveInvoiceAndGetPaymentState";
-            this.textBoxSaveInvoiceAndGetPaymentState.Size = new System.Drawing.Size(134, 20);
+            this.textBoxSaveInvoiceAndGetPaymentState.Size = new System.Drawing.Size(199, 26);
             this.textBoxSaveInvoiceAndGetPaymentState.TabIndex = 19;
             // 
             // label28
             // 
             this.label28.AutoSize = true;
-            this.label28.Location = new System.Drawing.Point(162, 232);
+            this.label28.Location = new System.Drawing.Point(243, 357);
+            this.label28.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label28.Name = "label28";
-            this.label28.Size = new System.Drawing.Size(32, 13);
+            this.label28.Size = new System.Drawing.Size(48, 20);
             this.label28.TabIndex = 20;
             this.label28.Text = "State";
             // 
             // textBoxSaveInvoiceAndGetPaymentCountry
             // 
             this.textBoxSaveInvoiceAndGetPaymentCountry.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentCountry", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSaveInvoiceAndGetPaymentCountry.Location = new System.Drawing.Point(93, 229);
+            this.textBoxSaveInvoiceAndGetPaymentCountry.Location = new System.Drawing.Point(140, 352);
+            this.textBoxSaveInvoiceAndGetPaymentCountry.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSaveInvoiceAndGetPaymentCountry.Name = "textBoxSaveInvoiceAndGetPaymentCountry";
-            this.textBoxSaveInvoiceAndGetPaymentCountry.Size = new System.Drawing.Size(63, 20);
+            this.textBoxSaveInvoiceAndGetPaymentCountry.Size = new System.Drawing.Size(92, 26);
             this.textBoxSaveInvoiceAndGetPaymentCountry.TabIndex = 17;
             // 
             // label29
             // 
             this.label29.AutoSize = true;
-            this.label29.Location = new System.Drawing.Point(8, 232);
+            this.label29.Location = new System.Drawing.Point(12, 357);
+            this.label29.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label29.Name = "label29";
-            this.label29.Size = new System.Drawing.Size(43, 13);
+            this.label29.Size = new System.Drawing.Size(64, 20);
             this.label29.TabIndex = 18;
             this.label29.Text = "Country";
             // 
             // textBoxSaveInvoiceAndGetPaymentStreet2
             // 
             this.textBoxSaveInvoiceAndGetPaymentStreet2.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentStreet2", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSaveInvoiceAndGetPaymentStreet2.Location = new System.Drawing.Point(93, 202);
+            this.textBoxSaveInvoiceAndGetPaymentStreet2.Location = new System.Drawing.Point(140, 311);
+            this.textBoxSaveInvoiceAndGetPaymentStreet2.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSaveInvoiceAndGetPaymentStreet2.Name = "textBoxSaveInvoiceAndGetPaymentStreet2";
-            this.textBoxSaveInvoiceAndGetPaymentStreet2.Size = new System.Drawing.Size(241, 20);
+            this.textBoxSaveInvoiceAndGetPaymentStreet2.Size = new System.Drawing.Size(360, 26);
             this.textBoxSaveInvoiceAndGetPaymentStreet2.TabIndex = 15;
             // 
             // label30
             // 
             this.label30.AutoSize = true;
-            this.label30.Location = new System.Drawing.Point(8, 205);
+            this.label30.Location = new System.Drawing.Point(12, 315);
+            this.label30.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label30.Name = "label30";
-            this.label30.Size = new System.Drawing.Size(41, 13);
+            this.label30.Size = new System.Drawing.Size(62, 20);
             this.label30.TabIndex = 16;
             this.label30.Text = "Street2";
             // 
             // textBoxSaveInvoiceAndGetPaymentStreet1
             // 
             this.textBoxSaveInvoiceAndGetPaymentStreet1.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentStreet1", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSaveInvoiceAndGetPaymentStreet1.Location = new System.Drawing.Point(93, 176);
+            this.textBoxSaveInvoiceAndGetPaymentStreet1.Location = new System.Drawing.Point(140, 271);
+            this.textBoxSaveInvoiceAndGetPaymentStreet1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSaveInvoiceAndGetPaymentStreet1.Name = "textBoxSaveInvoiceAndGetPaymentStreet1";
-            this.textBoxSaveInvoiceAndGetPaymentStreet1.Size = new System.Drawing.Size(241, 20);
+            this.textBoxSaveInvoiceAndGetPaymentStreet1.Size = new System.Drawing.Size(360, 26);
             this.textBoxSaveInvoiceAndGetPaymentStreet1.TabIndex = 13;
             // 
             // label31
             // 
             this.label31.AutoSize = true;
-            this.label31.Location = new System.Drawing.Point(8, 179);
+            this.label31.Location = new System.Drawing.Point(12, 275);
+            this.label31.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label31.Name = "label31";
-            this.label31.Size = new System.Drawing.Size(41, 13);
+            this.label31.Size = new System.Drawing.Size(62, 20);
             this.label31.TabIndex = 14;
             this.label31.Text = "Street1";
             // 
             // textBoxSaveInvoiceAndGetPaymentPhone
             // 
             this.textBoxSaveInvoiceAndGetPaymentPhone.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentPhone", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSaveInvoiceAndGetPaymentPhone.Location = new System.Drawing.Point(93, 150);
+            this.textBoxSaveInvoiceAndGetPaymentPhone.Location = new System.Drawing.Point(140, 231);
+            this.textBoxSaveInvoiceAndGetPaymentPhone.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSaveInvoiceAndGetPaymentPhone.Name = "textBoxSaveInvoiceAndGetPaymentPhone";
-            this.textBoxSaveInvoiceAndGetPaymentPhone.Size = new System.Drawing.Size(241, 20);
+            this.textBoxSaveInvoiceAndGetPaymentPhone.Size = new System.Drawing.Size(360, 26);
             this.textBoxSaveInvoiceAndGetPaymentPhone.TabIndex = 11;
             // 
             // label32
             // 
             this.label32.AutoSize = true;
-            this.label32.Location = new System.Drawing.Point(8, 153);
+            this.label32.Location = new System.Drawing.Point(12, 235);
+            this.label32.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label32.Name = "label32";
-            this.label32.Size = new System.Drawing.Size(38, 13);
+            this.label32.Size = new System.Drawing.Size(55, 20);
             this.label32.TabIndex = 12;
             this.label32.Text = "Phone";
             // 
             // textBoxSaveInvoiceAndGetPaymentCity
             // 
             this.textBoxSaveInvoiceAndGetPaymentCity.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentCity", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSaveInvoiceAndGetPaymentCity.Location = new System.Drawing.Point(93, 124);
+            this.textBoxSaveInvoiceAndGetPaymentCity.Location = new System.Drawing.Point(140, 191);
+            this.textBoxSaveInvoiceAndGetPaymentCity.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSaveInvoiceAndGetPaymentCity.Name = "textBoxSaveInvoiceAndGetPaymentCity";
-            this.textBoxSaveInvoiceAndGetPaymentCity.Size = new System.Drawing.Size(241, 20);
+            this.textBoxSaveInvoiceAndGetPaymentCity.Size = new System.Drawing.Size(360, 26);
             this.textBoxSaveInvoiceAndGetPaymentCity.TabIndex = 9;
             // 
             // label34
             // 
             this.label34.AutoSize = true;
-            this.label34.Location = new System.Drawing.Point(8, 127);
+            this.label34.Location = new System.Drawing.Point(12, 195);
+            this.label34.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label34.Name = "label34";
-            this.label34.Size = new System.Drawing.Size(24, 13);
+            this.label34.Size = new System.Drawing.Size(35, 20);
             this.label34.TabIndex = 10;
             this.label34.Text = "City";
             // 
             // textBoxSaveInvoiceAndGetPaymentLastName
             // 
             this.textBoxSaveInvoiceAndGetPaymentLastName.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentLastName", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSaveInvoiceAndGetPaymentLastName.Location = new System.Drawing.Point(93, 97);
+            this.textBoxSaveInvoiceAndGetPaymentLastName.Location = new System.Drawing.Point(140, 149);
+            this.textBoxSaveInvoiceAndGetPaymentLastName.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSaveInvoiceAndGetPaymentLastName.Name = "textBoxSaveInvoiceAndGetPaymentLastName";
-            this.textBoxSaveInvoiceAndGetPaymentLastName.Size = new System.Drawing.Size(241, 20);
+            this.textBoxSaveInvoiceAndGetPaymentLastName.Size = new System.Drawing.Size(360, 26);
             this.textBoxSaveInvoiceAndGetPaymentLastName.TabIndex = 7;
             // 
             // label35
             // 
             this.label35.AutoSize = true;
-            this.label35.Location = new System.Drawing.Point(8, 100);
+            this.label35.Location = new System.Drawing.Point(12, 154);
+            this.label35.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label35.Name = "label35";
-            this.label35.Size = new System.Drawing.Size(58, 13);
+            this.label35.Size = new System.Drawing.Size(86, 20);
             this.label35.TabIndex = 8;
             this.label35.Text = "Last Name";
             // 
@@ -1555,72 +1839,80 @@
             // 
             this.textBoxSaveInvoiceAndGetPaymentResponse.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentResponse", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
             this.textBoxSaveInvoiceAndGetPaymentResponse.Dock = System.Windows.Forms.DockStyle.Right;
-            this.textBoxSaveInvoiceAndGetPaymentResponse.Location = new System.Drawing.Point(513, 16);
+            this.textBoxSaveInvoiceAndGetPaymentResponse.Location = new System.Drawing.Point(777, 24);
+            this.textBoxSaveInvoiceAndGetPaymentResponse.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSaveInvoiceAndGetPaymentResponse.Multiline = true;
             this.textBoxSaveInvoiceAndGetPaymentResponse.Name = "textBoxSaveInvoiceAndGetPaymentResponse";
             this.textBoxSaveInvoiceAndGetPaymentResponse.ReadOnly = true;
             this.textBoxSaveInvoiceAndGetPaymentResponse.ScrollBars = System.Windows.Forms.ScrollBars.Both;
-            this.textBoxSaveInvoiceAndGetPaymentResponse.Size = new System.Drawing.Size(270, 460);
+            this.textBoxSaveInvoiceAndGetPaymentResponse.Size = new System.Drawing.Size(403, 714);
             this.textBoxSaveInvoiceAndGetPaymentResponse.TabIndex = 6;
             // 
             // textBoxSaveInvoiceAndGetPaymentFirstName
             // 
             this.textBoxSaveInvoiceAndGetPaymentFirstName.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentFirstName", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSaveInvoiceAndGetPaymentFirstName.Location = new System.Drawing.Point(93, 71);
+            this.textBoxSaveInvoiceAndGetPaymentFirstName.Location = new System.Drawing.Point(140, 109);
+            this.textBoxSaveInvoiceAndGetPaymentFirstName.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSaveInvoiceAndGetPaymentFirstName.Name = "textBoxSaveInvoiceAndGetPaymentFirstName";
-            this.textBoxSaveInvoiceAndGetPaymentFirstName.Size = new System.Drawing.Size(241, 20);
+            this.textBoxSaveInvoiceAndGetPaymentFirstName.Size = new System.Drawing.Size(360, 26);
             this.textBoxSaveInvoiceAndGetPaymentFirstName.TabIndex = 4;
             // 
             // label36
             // 
             this.label36.AutoSize = true;
-            this.label36.Location = new System.Drawing.Point(8, 74);
+            this.label36.Location = new System.Drawing.Point(12, 114);
+            this.label36.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label36.Name = "label36";
-            this.label36.Size = new System.Drawing.Size(57, 13);
+            this.label36.Size = new System.Drawing.Size(86, 20);
             this.label36.TabIndex = 5;
             this.label36.Text = "First Name";
             // 
             // textBoxSaveInvoiceAndGetPaymentEmail
             // 
             this.textBoxSaveInvoiceAndGetPaymentEmail.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentEmail", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSaveInvoiceAndGetPaymentEmail.Location = new System.Drawing.Point(93, 45);
+            this.textBoxSaveInvoiceAndGetPaymentEmail.Location = new System.Drawing.Point(140, 69);
+            this.textBoxSaveInvoiceAndGetPaymentEmail.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSaveInvoiceAndGetPaymentEmail.Name = "textBoxSaveInvoiceAndGetPaymentEmail";
-            this.textBoxSaveInvoiceAndGetPaymentEmail.Size = new System.Drawing.Size(241, 20);
+            this.textBoxSaveInvoiceAndGetPaymentEmail.Size = new System.Drawing.Size(360, 26);
             this.textBoxSaveInvoiceAndGetPaymentEmail.TabIndex = 2;
             // 
             // label37
             // 
             this.label37.AutoSize = true;
-            this.label37.Location = new System.Drawing.Point(8, 48);
+            this.label37.Location = new System.Drawing.Point(12, 74);
+            this.label37.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label37.Name = "label37";
-            this.label37.Size = new System.Drawing.Size(32, 13);
+            this.label37.Size = new System.Drawing.Size(48, 20);
             this.label37.TabIndex = 3;
             this.label37.Text = "Email";
             // 
             // textBoxSaveInvoiceAndGetPaymentInvoiceDate
             // 
             this.textBoxSaveInvoiceAndGetPaymentInvoiceDate.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentInvoiceDate", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSaveInvoiceAndGetPaymentInvoiceDate.Location = new System.Drawing.Point(93, 19);
+            this.textBoxSaveInvoiceAndGetPaymentInvoiceDate.Location = new System.Drawing.Point(140, 29);
+            this.textBoxSaveInvoiceAndGetPaymentInvoiceDate.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSaveInvoiceAndGetPaymentInvoiceDate.Name = "textBoxSaveInvoiceAndGetPaymentInvoiceDate";
-            this.textBoxSaveInvoiceAndGetPaymentInvoiceDate.Size = new System.Drawing.Size(241, 20);
+            this.textBoxSaveInvoiceAndGetPaymentInvoiceDate.Size = new System.Drawing.Size(360, 26);
             this.textBoxSaveInvoiceAndGetPaymentInvoiceDate.TabIndex = 0;
             // 
             // label38
             // 
             this.label38.AutoSize = true;
-            this.label38.Location = new System.Drawing.Point(8, 22);
+            this.label38.Location = new System.Drawing.Point(12, 34);
+            this.label38.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label38.Name = "label38";
-            this.label38.Size = new System.Drawing.Size(68, 13);
+            this.label38.Size = new System.Drawing.Size(98, 20);
             this.label38.TabIndex = 1;
             this.label38.Text = "Invoice Date";
             // 
             // tabPageSaveInvoicePayment
             // 
             this.tabPageSaveInvoicePayment.Controls.Add(this.groupBox9);
-            this.tabPageSaveInvoicePayment.Location = new System.Drawing.Point(4, 22);
+            this.tabPageSaveInvoicePayment.Location = new System.Drawing.Point(4, 29);
+            this.tabPageSaveInvoicePayment.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.tabPageSaveInvoicePayment.Name = "tabPageSaveInvoicePayment";
-            this.tabPageSaveInvoicePayment.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPageSaveInvoicePayment.Size = new System.Drawing.Size(792, 485);
+            this.tabPageSaveInvoicePayment.Padding = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.tabPageSaveInvoicePayment.Size = new System.Drawing.Size(1192, 753);
             this.tabPageSaveInvoicePayment.TabIndex = 8;
             this.tabPageSaveInvoicePayment.Text = "Save Invoice Payment";
             this.tabPageSaveInvoicePayment.UseVisualStyleBackColor = true;
@@ -1636,9 +1928,11 @@
             this.groupBox9.Controls.Add(this.buttonSaveInvoicePaymentSendRequest);
             this.groupBox9.Controls.Add(this.textBoxSaveInvoicePaymentResponse);
             this.groupBox9.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.groupBox9.Location = new System.Drawing.Point(3, 3);
+            this.groupBox9.Location = new System.Drawing.Point(4, 5);
+            this.groupBox9.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.groupBox9.Name = "groupBox9";
-            this.groupBox9.Size = new System.Drawing.Size(786, 479);
+            this.groupBox9.Padding = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.groupBox9.Size = new System.Drawing.Size(1184, 743);
             this.groupBox9.TabIndex = 8;
             this.groupBox9.TabStop = false;
             this.groupBox9.Text = "Settings";
@@ -1646,59 +1940,66 @@
             // textBoxSaveInvoicePaymentNetwork
             // 
             this.textBoxSaveInvoicePaymentNetwork.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoicePaymentNetwork", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSaveInvoicePaymentNetwork.Location = new System.Drawing.Point(105, 82);
+            this.textBoxSaveInvoicePaymentNetwork.Location = new System.Drawing.Point(158, 126);
+            this.textBoxSaveInvoicePaymentNetwork.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSaveInvoicePaymentNetwork.Name = "textBoxSaveInvoicePaymentNetwork";
-            this.textBoxSaveInvoicePaymentNetwork.Size = new System.Drawing.Size(234, 20);
+            this.textBoxSaveInvoicePaymentNetwork.Size = new System.Drawing.Size(349, 26);
             this.textBoxSaveInvoicePaymentNetwork.TabIndex = 18;
             // 
             // label22
             // 
             this.label22.AutoSize = true;
-            this.label22.Location = new System.Drawing.Point(13, 85);
+            this.label22.Location = new System.Drawing.Point(20, 131);
+            this.label22.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label22.Name = "label22";
-            this.label22.Size = new System.Drawing.Size(47, 13);
+            this.label22.Size = new System.Drawing.Size(67, 20);
             this.label22.TabIndex = 19;
             this.label22.Text = "Network";
             // 
             // textBoxSaveInvoicePaymentCoinCode
             // 
             this.textBoxSaveInvoicePaymentCoinCode.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoicePaymentCoinCode", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSaveInvoicePaymentCoinCode.Location = new System.Drawing.Point(105, 56);
+            this.textBoxSaveInvoicePaymentCoinCode.Location = new System.Drawing.Point(158, 86);
+            this.textBoxSaveInvoicePaymentCoinCode.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSaveInvoicePaymentCoinCode.Name = "textBoxSaveInvoicePaymentCoinCode";
-            this.textBoxSaveInvoicePaymentCoinCode.Size = new System.Drawing.Size(234, 20);
+            this.textBoxSaveInvoicePaymentCoinCode.Size = new System.Drawing.Size(349, 26);
             this.textBoxSaveInvoicePaymentCoinCode.TabIndex = 16;
             // 
             // label24
             // 
             this.label24.AutoSize = true;
-            this.label24.Location = new System.Drawing.Point(13, 59);
+            this.label24.Location = new System.Drawing.Point(20, 91);
+            this.label24.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label24.Name = "label24";
-            this.label24.Size = new System.Drawing.Size(56, 13);
+            this.label24.Size = new System.Drawing.Size(83, 20);
             this.label24.TabIndex = 17;
             this.label24.Text = "Coin Code";
             // 
             // textBoxSaveInvoicePaymentInvoiceId
             // 
             this.textBoxSaveInvoicePaymentInvoiceId.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoicePaymentInvoiceId", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxSaveInvoicePaymentInvoiceId.Location = new System.Drawing.Point(105, 30);
+            this.textBoxSaveInvoicePaymentInvoiceId.Location = new System.Drawing.Point(158, 46);
+            this.textBoxSaveInvoicePaymentInvoiceId.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSaveInvoicePaymentInvoiceId.Name = "textBoxSaveInvoicePaymentInvoiceId";
-            this.textBoxSaveInvoicePaymentInvoiceId.Size = new System.Drawing.Size(234, 20);
+            this.textBoxSaveInvoicePaymentInvoiceId.Size = new System.Drawing.Size(349, 26);
             this.textBoxSaveInvoicePaymentInvoiceId.TabIndex = 14;
             // 
             // label25
             // 
             this.label25.AutoSize = true;
-            this.label25.Location = new System.Drawing.Point(13, 33);
+            this.label25.Location = new System.Drawing.Point(20, 51);
+            this.label25.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label25.Name = "label25";
-            this.label25.Size = new System.Drawing.Size(54, 13);
+            this.label25.Size = new System.Drawing.Size(77, 20);
             this.label25.TabIndex = 15;
             this.label25.Text = "Invoice Id";
             // 
             // buttonSaveInvoicePaymentSendRequest
             // 
-            this.buttonSaveInvoicePaymentSendRequest.Location = new System.Drawing.Point(42, 122);
+            this.buttonSaveInvoicePaymentSendRequest.Location = new System.Drawing.Point(63, 188);
+            this.buttonSaveInvoicePaymentSendRequest.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.buttonSaveInvoicePaymentSendRequest.Name = "buttonSaveInvoicePaymentSendRequest";
-            this.buttonSaveInvoicePaymentSendRequest.Size = new System.Drawing.Size(234, 29);
+            this.buttonSaveInvoicePaymentSendRequest.Size = new System.Drawing.Size(351, 45);
             this.buttonSaveInvoicePaymentSendRequest.TabIndex = 9;
             this.buttonSaveInvoicePaymentSendRequest.Text = "Send Request";
             this.buttonSaveInvoicePaymentSendRequest.UseVisualStyleBackColor = true;
@@ -1708,23 +2009,36 @@
             // 
             this.textBoxSaveInvoicePaymentResponse.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoicePaymentResponse", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
             this.textBoxSaveInvoicePaymentResponse.Dock = System.Windows.Forms.DockStyle.Right;
-            this.textBoxSaveInvoicePaymentResponse.Location = new System.Drawing.Point(351, 16);
+            this.textBoxSaveInvoicePaymentResponse.Location = new System.Drawing.Point(534, 24);
+            this.textBoxSaveInvoicePaymentResponse.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.textBoxSaveInvoicePaymentResponse.Multiline = true;
             this.textBoxSaveInvoicePaymentResponse.Name = "textBoxSaveInvoicePaymentResponse";
             this.textBoxSaveInvoicePaymentResponse.ReadOnly = true;
             this.textBoxSaveInvoicePaymentResponse.ScrollBars = System.Windows.Forms.ScrollBars.Both;
-            this.textBoxSaveInvoicePaymentResponse.Size = new System.Drawing.Size(432, 460);
+            this.textBoxSaveInvoicePaymentResponse.Size = new System.Drawing.Size(646, 714);
             this.textBoxSaveInvoicePaymentResponse.TabIndex = 6;
+            // 
+            // btnGetOrderStatus
+            // 
+            this.btnGetOrderStatus.Location = new System.Drawing.Point(50, 163);
+            this.btnGetOrderStatus.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.btnGetOrderStatus.Name = "btnGetOrderStatus";
+            this.btnGetOrderStatus.Size = new System.Drawing.Size(351, 45);
+            this.btnGetOrderStatus.TabIndex = 11;
+            this.btnGetOrderStatus.Text = "Get Status";
+            this.btnGetOrderStatus.UseVisualStyleBackColor = true;
+            this.btnGetOrderStatus.Click += new System.EventHandler(this.btnGetOrderStatus_Click);
             // 
             // Form1
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(800, 644);
+            this.ClientSize = new System.Drawing.Size(1200, 991);
             this.Controls.Add(this.tabControl1);
             this.Controls.Add(this.buttonSaveSettings);
             this.Controls.Add(this.groupBox1);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
+            this.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.Name = "Form1";
             this.Text = "Payment Gateway Tester";
             ((System.ComponentModel.ISupportInitialize)(this.bsSettings)).EndInit();
@@ -1737,6 +2051,9 @@
             this.tabPageSettleCharge.ResumeLayout(false);
             this.groupBox3.ResumeLayout(false);
             this.groupBox3.PerformLayout();
+            this.tabPageAuthCharge.ResumeLayout(false);
+            this.groupBox10.ResumeLayout(false);
+            this.groupBox10.PerformLayout();
             this.tabPageGetRefundDetails.ResumeLayout(false);
             this.groupBox7.ResumeLayout(false);
             this.groupBox7.PerformLayout();
@@ -1915,6 +2232,18 @@
         private System.Windows.Forms.BindingSource saveInvoiceAndGetPaymentItemsBindingSource;
         private System.Windows.Forms.Button buttonSaveInvoiceAndGetPaymentRemoveItem;
         private System.Windows.Forms.Button buttonSaveInvoiceAndGetPaymentAddItem;
+        private System.Windows.Forms.TabPage tabPageAuthCharge;
+        private System.Windows.Forms.GroupBox groupBox10;
+        private System.Windows.Forms.Button btnAuthCharge;
+        private System.Windows.Forms.TextBox textBoxAuthChargeResponse;
+        private System.Windows.Forms.TextBox textBox4;
+        private System.Windows.Forms.Label label45;
+        private System.Windows.Forms.TextBox textBox3;
+        private System.Windows.Forms.Label label44;
+        private System.Windows.Forms.TextBox textBox1;
+        private System.Windows.Forms.Label label43;
+        private System.Windows.Forms.LinkLabel lnkTrackTransfer;
+        private System.Windows.Forms.Button btnGetOrderStatus;
     }
 }
 

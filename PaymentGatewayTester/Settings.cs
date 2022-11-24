@@ -41,9 +41,17 @@ namespace PaymentGatewayTester
 
         #endregion
 
+        #region Auth Charge
+        public int AuthChargeId { get; set; }
+        public string AuthSms { get; set; }
+        public string AuthCard2fa { get; set; }
+        [XmlIgnore] public string AuthChargeResponse { get; set; }
+        #endregion
+
         #region Settle Charge
 
         public string SettleChargeChargeId { get; set; }
+        [XmlIgnore] public string SettleChargeTrackUrl { get; set; }
         [XmlIgnore] public string SettleChargeResponse { get; set; }
 
         #endregion

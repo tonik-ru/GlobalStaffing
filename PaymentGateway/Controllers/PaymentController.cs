@@ -41,6 +41,14 @@ namespace PaymentGateway.Controllers
             return c;
         }
 
+        private string GetTrackUrl(string transferId)
+        {
+            var productionStr = ConfigurationManager.AppSettings["WyreApiProduction"];
+            return productionStr == "1"
+                ? $"https://dash.sendwyre.com/track/{transferId}"
+                : $"https://dash.testwyre.com/track/{transferId}";
+        }
+
         private string GetUserName()
         {
             var principal = Request.GetRequestContext().Principal as ClaimsPrincipal;
@@ -74,7 +82,7 @@ namespace PaymentGateway.Controllers
                 #region Bin
 
                 int.TryParse(GetUserClaim(ClaimTypes.NameIdentifier), out int customerId);
-                string ccFirst8 = new string(req.Card.Number.Take(8).ToArray()); 
+                string ccFirst8 = new string(req.Card.Number.Take(8).ToArray());
                 string ccLast4 = new string(req.Card.Number.Take(4).ToArray());
                 if (req.Card != null)
                 {
@@ -86,9 +94,9 @@ namespace PaymentGateway.Controllers
                         merchantCC.PopulateMerchantCC(merchantDt.Rows[0]);
                         if (merchantCC.ClientId == null)
                         {
-                            binInfo = _neutrinoApiClient.BinLookup(ccFirst8);
-                            if (!binInfo.Valid)
-                                throw new ApplicationException("Credit Card is not valid");
+                            //binInfo = _neutrinoApiClient.BinLookup(ccFirst8);
+                            //if (!binInfo.Valid)
+                            //    throw new ApplicationException("Credit Card is not valid");
                         }
                     }
                 }
@@ -105,7 +113,7 @@ namespace PaymentGateway.Controllers
                     SourceCurrency = GetUserClaim("FiatCode"),
                     DestCurrency = !string.IsNullOrEmpty(destCurrency) ? destCurrency : "USDC",
                     Email = req.Email,
-                    Dest = $"wallet:{GetUserClaim("WyreAccount")}", // sub account
+                    Dest = acc.Srn,
                     FirstName = req.FirstName,
                     LastName = req.LastName,
                     City = req.City,
@@ -200,10 +208,11 @@ namespace PaymentGateway.Controllers
                             Cvv = clientCCOrder.Card.Cvv
                         },
                         ReservationId = clientCCOrder.OrderID,
+                        Trigger3ds = false,
                         Amount = clientCCOrder.Amount != null ? Convert.ToDouble(clientCCOrder.Amount) : 0,
                         SourceCurrency = GetUserClaim("FiatCode"),
                         DestCurrency = !string.IsNullOrEmpty(destCurrency) ? destCurrency : "USDC",
-                        Dest = $"ethereum:{GetUserClaim("WyreAccount")}",
+                        Dest = acc.Srn,
                         ReferrerAccountId = acc.Id,
                         GivenName = clientCCOrder.FirstName,
                         FamilyName = clientCCOrder.LastName,
@@ -229,8 +238,9 @@ namespace PaymentGateway.Controllers
 
                     DbManager.SaveMerchantOrder(req.ChargeId, customerId, confirmStatus: (int)OrderStatus.Confirmed);
                     bool orderAccepted = false;
+                    bool finishPoll = false;
                     var order = c.GetOrderInfo(processCardResponse.Id).GetAwaiter().GetResult();
-                    while (!orderAccepted)
+                    while (!orderAccepted && !finishPoll)
                     {
                         switch (order.Status)
                         {
@@ -239,6 +249,11 @@ namespace PaymentGateway.Controllers
                                 orderAccepted = true;
                                 break;
                             case "RUNNING_CHECKS":
+                                if (order.AuthCodesRequested)
+                                {
+                                    finishPoll = true;
+                                    break;
+                                }
                                 Thread.Sleep(3 * 1000);
                                 order = c.GetOrderInfo(processCardResponse.Id).GetAwaiter().GetResult();
                                 break;
@@ -252,12 +267,13 @@ namespace PaymentGateway.Controllers
                     }
 
                     var dt1 = DbManager.SaveMerchantTransaction(-1, customerId, (int)OrderType.Settlement, req.ChargeId,
-                        status: order.Status, transferId: order.TransferId, amount: processCardRequest.Amount);
+                        status: order.Status, transferId: order.TransferId, amount: processCardRequest.Amount, walletOrderId: order.Id);
 
                     if (dt1.Rows[0].Field<int>("retCode") == 1)
                         return new CreateSettleResponse { SettleResponse = "Failed", IsSuccessful = false, ErrorMessage = dt1.Rows[0].Field<string>("message") };
 
-                    var r = new CreateSettleResponse { SettleResponse = "Settled", IsSuccessful = true };
+                    string settleResp = order.AuthCodesRequested ? "Awaiting auth code" : "Settled";
+                    var r = new CreateSettleResponse { SettleResponse = settleResp, IsSuccessful = orderAccepted, AuthCodesRequested = order.AuthCodesRequested, TrackUrl = GetTrackUrl(order?.TransferId) };
                     return r;
 
                     #endregion
@@ -463,6 +479,91 @@ namespace PaymentGateway.Controllers
         }
 
 
+        [Route("api/Payment/AuthorizeCharge")]
+        [HMACAuthentication]
+        [HttpPost]
+        public AuthorizeChargeResponse AuthorizeCharge(AuthorizeChargeRequest req)
+        {
+            if (!ModelState.IsValid)
+                throw new ApplicationException($"Model is not valid. [{string.Join("; ", ModelState.Values.SelectMany(x => x.Errors).Select(x => x.ErrorMessage))}]");
 
+            if (req.ChargeId < 1)
+                throw new ApplicationException("Missing ChargeId");
+
+            try
+            {
+                var dt = DbManager.GetClientCCOrder(req.ChargeId);
+
+                if (dt.Rows.Count == 0)
+                    throw new ApplicationException($"ChargeID [{req.ChargeId}] not found!");
+
+                ClientCCOrder clientCCOrder = new ClientCCOrder();
+                clientCCOrder.PopulateClientCCOrder(dt.Rows[0]);
+
+                var c = GetApiClient();
+                string type = "ALL";
+                if (!string.IsNullOrEmpty(req.Card2fa) && !string.IsNullOrEmpty(req.Sms))
+                    type = "ALL";
+                else if (!string.IsNullOrEmpty(req.Card2fa))
+                    type = "CARD2FA";
+                else if (!string.IsNullOrEmpty(req.Sms))
+                    type = "SMS";
+
+                var ar = new AuthorizeCardChargeRequest { reservation = clientCCOrder.OrderID, walletOrderId = clientCCOrder.WalletOrderId, card2fa = req.Card2fa, sms = req.Sms, type = type };
+                var r = c.AuthorizeCardCharge(ar).GetAwaiter().GetResult();
+                return new AuthorizeChargeResponse { WalletOrderId = r.WalletOrderId, Success = r.Success };
+            }
+            catch (Exception e)
+            {
+                var id = Guid.NewGuid().ToString();
+                FileLogger.ReportToLog(id, "CreateCharge", e);
+                throw new ApplicationException($"{id}\r\n\t{e}");
+            }
+        }
+
+
+        [Route("api/Payment/GetChargeStatus")]
+        [HMACAuthentication]
+        [HttpPost]
+        public GetChargeStatusResponse GetChargeStatus(GetChargeStatusRequest req)
+        {
+            if (!ModelState.IsValid)
+                throw new ApplicationException($"Model is not valid. [{string.Join("; ", ModelState.Values.SelectMany(x => x.Errors).Select(x => x.ErrorMessage))}]");
+
+            if (req.ChargeId < 1)
+                throw new ApplicationException("Missing ChargeId");
+
+            try
+            {
+                var dt = DbManager.GetClientCCOrder(req.ChargeId);
+
+                if (dt.Rows.Count == 0)
+                    throw new ApplicationException($"ChargeID [{req.ChargeId}] not found!");
+
+                ClientCCOrder clientCCOrder = new ClientCCOrder();
+                clientCCOrder.PopulateClientCCOrder(dt.Rows[0]);
+
+                if (string.IsNullOrEmpty(clientCCOrder.WalletOrderId))
+                    return new GetChargeStatusResponse { ErrorMessage = "WalletOrderId is not created yet" };
+
+                var c = GetApiClient();
+                var order = c.GetOrderInfo(clientCCOrder.WalletOrderId).GetAwaiter().GetResult();
+
+                return new GetChargeStatusResponse
+                {
+                    AuthCodesRequested = order.AuthCodesRequested,
+                    ErrorMessage = order.ErrorMessage,
+                    ErrorCode = order.ErrorCode,
+                    Status = order.Status,
+                    TrackUrl = GetTrackUrl(order?.TransferId)
+                };
+            }
+            catch (Exception e)
+            {
+                var id = Guid.NewGuid().ToString();
+                FileLogger.ReportToLog(id, "CreateCharge", e);
+                throw new ApplicationException($"{id}\r\n\t{e}");
+            }
+        }
     }
 }

@@ -123,6 +123,10 @@
     <Compile Include="Models\BBA\Invoices\GetInvoicesRequest.cs" />
     <Compile Include="Models\BBA\Invoices\GetInvoicesResponse.cs" />
     <Compile Include="Models\BBA\Invoices\SaveInvoicePaymentResponse.cs" />
+    <Compile Include="Models\BBA\Payments\AuthorizeChargeRequest.cs" />
+    <Compile Include="Models\BBA\Payments\AuthorizeChargeResponse.cs" />
+    <Compile Include="Models\BBA\Payments\GetChargeStatusRequest.cs" />
+    <Compile Include="Models\BBA\Payments\GetChargeStatusResponse.cs" />
     <Compile Include="Models\BBA\User\AddNFTAssetsRequest.cs" />
     <Compile Include="Models\BBA\User\AddNFTAssetsResponse.cs" />
     <Compile Include="Models\BBA\User\CreateNewCustomerRequest.cs" />

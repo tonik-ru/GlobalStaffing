@@ -54,13 +54,16 @@ namespace WyreApi.Model
         [JsonConverter(typeof(EpochTimeConverter))]
         public DateTime? UpdatedAt { get; set; }
         public BlockchainTx BlockchainTx { get; set; }
-        public decimal? USDFeeDebit { get; set; }
-        public decimal? USDTDebit { get; set; }
-        public decimal? USDTFeeDebit { get; set; }
-        public decimal? USDTCredit { get; set; }
-        public decimal? USDCDebit { get; set; }
-        public decimal? USDCFeeDebit { get; set; }
-        public decimal? USDCCredit { get; set; }
+        public decimal USDFeeDebit { get; set; }
+        public decimal USDTDebit { get; set; }
+        public decimal USDTFeeDebit { get; set; }
+        public decimal USDTCredit { get; set; }
+        public decimal USDCDebit { get; set; }
+        public decimal USDCFeeDebit { get; set; }
+        public decimal USDCCredit { get; set; }
+        public decimal BTCCredit { get; set; }
+        public decimal BTCDebit { get; set; }
+        public decimal BTCFeeDebit { get; set; }
         public string BlockchainTxId { get; set; }
         [JsonConverter(typeof(EpochTimeConverter))]
         public DateTime? ClosedAt { get; set; }

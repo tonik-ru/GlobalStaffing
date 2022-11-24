@@ -31,6 +31,7 @@ namespace PaymentGateway.Models.BBA.Payments
             PostalCode = dataRow.Field<string>("postalCode");
             CountryCode = dataRow.Field<string>("countryCode");
             Phone = dataRow.Field<string>("phone");
+            WalletOrderId = dataRow.Field<string>("walletOrderId");
 
             var vault = new VaultClient.DataManager(null)
             {
@@ -70,6 +71,7 @@ namespace PaymentGateway.Models.BBA.Payments
         public string PostalCode { get; set; }
         public string CountryCode { get; set; }
         public string Phone { get; set; }
+        public string WalletOrderId { get; set; }
         public DebitCard Card { get; set; }
     }
 }
