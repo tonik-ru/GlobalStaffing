@@ -1,3 +1,4 @@
+<!--routify:meta reset="global+" -->
 <script lang="ts">
 	import { afterUrlChange, goto, activeRoute } from '@roxi/routify';
 	import { onMount } from 'svelte';
