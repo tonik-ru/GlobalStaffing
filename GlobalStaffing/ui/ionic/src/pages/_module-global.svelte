@@ -1,14 +1,20 @@
 <script lang="ts">
-    import { beforeUrlChange, afterUrlChange } from '@roxi/routify';
+    import { beforeUrlChange, afterUrlChange, activeRoute } from '@roxi/routify';
 	import topPageLoader from '../../../src/components/loaders/topPageLoader';
-	$beforeUrlChange(() => {
-		console.log('onbefore');
+	$beforeUrlChange((router) => {
+		let routerPath = router?.route?.url;
+		let activePath = $activeRoute.url;
+		if (routerPath === activePath) {
+			return false;
+		}
 		topPageLoader({ open: true });
 		return true;
 	});
 	$afterUrlChange(() => {
-		console.log('onafter');
-		topPageLoader({ open: false });
+		// console.log('onafter');
+		setTimeout(() => {
+			topPageLoader({ open: false });
+		}, 200);
 	});
 </script>
 
