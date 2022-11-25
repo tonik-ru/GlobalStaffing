@@ -19,7 +19,7 @@ cleanupOutdatedCaches();
 const hostname = location.hostname || undefined;
 const themeID = themeIDByDomain[hostname] || 1;
 const filteredManifest = self.__WB_MANIFEST.filter((entry: any) => {
-	if (entry.url.startsWith('assets/') || (entry.url.startsWith('ContentTheme/') && !entry.url.startsWith(`ContentTheme/${themeID}`))) {
+	if (entry.url.startsWith('assets/') || (entry.url.startsWith('ContentTheme/') && !entry.url.startsWith(`ContentTheme/${themeID}`)) || entry.url.indexOf('@sumsub') > -1) {
 		return false;
 	}
 	return true;

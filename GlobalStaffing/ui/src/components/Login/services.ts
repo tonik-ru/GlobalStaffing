@@ -997,8 +997,8 @@ export class KYC {
 		} else if (step == 2) {
 			_KYCInterface.states.activeStep = 'identity';
 			KYCInterface.update((value) => (value = _KYCInterface));
-			setTimeout(() => {
-				this.launchWebSdk(_KYCInterface.objects.kycData.sumSubFlow);
+			setTimeout(async () => {
+				await this.launchWebSdk(_KYCInterface.objects.kycData.sumSubFlow);
 				// this.launchWebSdk("dev-test");
 			}, 200);
 		}
@@ -1028,15 +1028,19 @@ export class KYC {
 		}
 	};
 
-	launchWebSdk = (name) => {
+	launchWebSdk = async (name) => {
 		const _KYCInterface = get(KYCInterface);
 		const _themeID = get(themeID);
 
+		let snsWebSdk;
+		await import('@sumsub/websdk').then((component) => {
+			snsWebSdk = component.default;
+		});
 		let accessToken = _KYCInterface.objects.kycData.sumSubToken;
 		if (accessToken != '' && accessToken != 'ERROR') {
 			// let applicantEmail = "";
 			// let applicantPhone = "";
-			let snsWebSdkInstance = window['snsWebSdk']
+			let snsWebSdkInstance = snsWebSdk
 				.Builder(_KYCInterface.objects.kycData.sumSubURL, name)
 				.withAccessToken(accessToken, () => {
 					// EXPIRATION HANDLER

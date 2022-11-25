@@ -69,9 +69,9 @@
 </script>
 
 <!-- ##################### -->
-<svelte:head>
-	<script async src="https://static.sumsub.com/idensic/static/sns-websdk-builder.js"></script>
-</svelte:head>
+<!-- <svelte:head> -->
+<!-- <script async src="https://static.sumsub.com/idensic/static/sns-websdk-builder.js"></script> -->
+<!-- </svelte:head> -->
 
 <div class="registerPage_i z2 w100 d-flex flex-column ai-c jc-c">
 	{#if !$KYCInterface.states.kycComplete}
@@ -91,7 +91,8 @@
 				{ step: 'information', name: _.GetLabel('Information') },
 				{ step: 'identity', name: _.GetLabel('Identity') },
 			]}
-			bind:activeStep />
+			bind:activeStep
+		/>
 	{/if}
 
 	{#if !$KYCInterface.states.kycComplete}
@@ -125,7 +126,7 @@
 								<div class="d-flex ai-s gap-2">
 									<SvgIcon className="flex-shrink-0" size={24} sizeH={21} icon="document" />
 									<div class="d-flex flex-column gap-0">
-										<span class="lh-1"> Proof of residence </span>
+										<span class="lh-1">Proof of residence</span>
 										<span class="kyc_doc_exp db w100">Document with your address visible and not older than 3 months(Utility Bill, Credit Card Statement, etc)</span>
 									</div>
 								</div>
@@ -155,7 +156,8 @@
 									label={_.GetLabel('Email Address')}
 									disabled={$KYCInterface.objects.kycData.emailAddress}
 									size="lg"
-									bind:value={$KYCInterface.objects.kycDataNew.emailAddress} />
+									bind:value={$KYCInterface.objects.kycDataNew.emailAddress}
+								/>
 							</div>
 
 							{#if $KYCInterface.objects.kycData.kycMode == 'user'}
@@ -166,7 +168,8 @@
 										label="Date of Birth"
 										disabled={$KYCInterface.objects.kycData.dob && !$KYCInterface.objects.kycData.dob.startsWith('000')}
 										size="lg"
-										bind:value={$KYCInterface.objects.kycDataNew.dob} />
+										bind:value={$KYCInterface.objects.kycDataNew.dob}
+									/>
 								</div>
 								<!-- <div class="col-12 col-md-12">
                                     <Input label="Occupation" size="lg" disabled={$KYCInterface.objects.kycData.occupation} bind:value={$KYCInterface.objects.kycDataNew.occupation} />
@@ -194,7 +197,8 @@
 										placeholder="Choose"
 										items={$KYCInterface.objects.kycLookup.accountPurpose}
 										itemsConstructor="text:Value,value:ID"
-										bind:selectedValue={$KYCInterface.objects.kycDataNew.accountPurpose} />
+										bind:selectedValue={$KYCInterface.objects.kycDataNew.accountPurpose}
+									/>
 								</div>
 								<div class="col-12">
 									<Dropdown
@@ -203,7 +207,8 @@
 										placeholder="Choose"
 										items={$KYCInterface.objects.kycLookup.monthlyDeposit}
 										itemsConstructor="text:Value,value:ID"
-										bind:selectedValue={$KYCInterface.objects.kycDataNew.depositNumber} />
+										bind:selectedValue={$KYCInterface.objects.kycDataNew.depositNumber}
+									/>
 								</div>
 								<div class="col-12">
 									<Dropdown
@@ -212,7 +217,8 @@
 										placeholder="Choose"
 										items={$KYCInterface.objects.kycLookup.depositVolume}
 										itemsConstructor="text:Value,value:ID"
-										bind:selectedValue={$KYCInterface.objects.kycDataNew.depositVolume} />
+										bind:selectedValue={$KYCInterface.objects.kycDataNew.depositVolume}
+									/>
 								</div>
 								<div class="col-12">
 									<Dropdown
@@ -221,7 +227,8 @@
 										placeholder="Choose"
 										items={$KYCInterface.objects.kycLookup.monthlyWithdrawal}
 										itemsConstructor="text:Value,value:ID"
-										bind:selectedValue={$KYCInterface.objects.kycDataNew.withdrawNumber} />
+										bind:selectedValue={$KYCInterface.objects.kycDataNew.withdrawNumber}
+									/>
 								</div>
 								<div class="col-12">
 									<Dropdown
@@ -230,7 +237,8 @@
 										placeholder="Choose"
 										items={$KYCInterface.objects.kycLookup.withdrawVolume}
 										itemsConstructor="text:Value,value:ID"
-										bind:selectedValue={$KYCInterface.objects.kycDataNew.withdrawVolume} />
+										bind:selectedValue={$KYCInterface.objects.kycDataNew.withdrawVolume}
+									/>
 								</div>
 							</div>
 
@@ -246,7 +254,8 @@
 										placeholder="Choose"
 										items={$KYCInterface.objects.kycLookup.companyType}
 										itemsConstructor="text:Value,value:ID"
-										bind:selectedValue={$KYCInterface.objects.kycDataNew.companyType} />
+										bind:selectedValue={$KYCInterface.objects.kycDataNew.companyType}
+									/>
 								</div>
 								<div class="col-12">
 									<Input required label="Tax Identification Number" bind:value={$KYCInterface.objects.kycDataNew.taxID} />
@@ -263,7 +272,8 @@
 										items={[
 											{ text: 'No', value: 0 },
 											{ text: 'Yes', value: 1 },
-										]} />
+										]}
+									/>
 								</div>
 								<div class="col-12">
 									<Input label="Website" size="lg" bind:value={$KYCInterface.objects.kycDataNew.website} />
@@ -301,7 +311,8 @@
 									placeholder="Choose Country"
 									itemsConstructor="text:name,value:code"
 									bind:selectedValue={$KYCInterface.objects.kycDataNew.countryCode}
-									on:select={() => requestStates($KYCInterface.objects.kycDataNew.countryCode)} />
+									on:select={() => requestStates($KYCInterface.objects.kycDataNew.countryCode)}
+								/>
 							</div>
 							<div class="col-12">
 								<Input id="kyc_address1" required label={_.GetLabel('Address 1')} size="lg" bind:value={$KYCInterface.objects.kycDataNew.address1} />
@@ -325,7 +336,8 @@
 									items={states}
 									className={states && states[0] && states[0].Value == 'XX' ? 'dn-i' : ''}
 									bind:selectedValue={$KYCInterface.objects.kycDataNew.state}
-									itemsConstructor="text:Value,value:ID" />
+									itemsConstructor="text:Value,value:ID"
+								/>
 							</div>
 
 							<div class="col-12">
@@ -373,9 +385,10 @@
 							<h6 class="mb-1 mt-5">Company Formation Documentation</h6>
 							<p class="mb-2">We are looking for the document you were issues when your company was formed in the US.</p>
 
-							<span class="fs80 text-muted mb-3 db w100"
-								>E.g. Articles of Incorporation / Articles of Organization / Assumed Name Certificate / Certificate of Good Standing / Other Business Documentation / Trust Agreement /
-								Certificate of Formation</span>
+							<span class="fs80 text-muted mb-3 db w100">
+								E.g. Articles of Incorporation / Articles of Organization / Assumed Name Certificate / Certificate of Good Standing / Other Business Documentation / Trust Agreement /
+								Certificate of Formation
+							</span>
 
 							<!-- <input type="file" id="bankStatements" on:change={handleFile} multiple /> -->
 							<div class="row mb-1">
@@ -384,9 +397,10 @@
 									<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4" accept={['image/*', '.pdf']} on:drop={(e) => core.handleFilesSelect(e, 5)}>
 										<div class="p-2 d-flex gap-2 ai-c ns ni">
 											<SvgIcon icon="upload" className="text-default" size="sm" />
-											<span class="db text-start t-6 text-default"
-												>Drag & drop here or <span class="link">click</span>
-												to upload (PDF/JPG/PNG)</span>
+											<span class="db text-start t-6 text-default">
+												Drag & drop here or <span class="link">click</span>
+												to upload (PDF/JPG/PNG)
+											</span>
 										</div>
 									</Dropzone>
 									{#if $KYCInterface.objects.businessDocuments}
@@ -423,9 +437,10 @@
 									<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4" accept={['image/*', '.pdf']} on:drop={(e) => core.handleFilesSelect(e, 4)}>
 										<div class="p-2 d-flex gap-2 ai-c ns ni">
 											<SvgIcon icon="upload" className="text-default" size="sm" />
-											<span class="db text-start t-6 text-default"
-												>Drag & drop here or <span class="link">click</span>
-												to upload (PDF/JPG/PNG)</span>
+											<span class="db text-start t-6 text-default">
+												Drag & drop here or <span class="link">click</span>
+												to upload (PDF/JPG/PNG)
+											</span>
 										</div>
 									</Dropzone>
 									{#if $KYCInterface.objects.EINDocument}
@@ -480,7 +495,9 @@
 				<SvgIcon icon="/nopack/animated-success" size="lg" className="mb-3" />
 				<h5>Thank you for trusting us!</h5>
 				<p class="text-center">
-					Your KYC was submitted successfully. We are waiting for your identity verification.<br />Once it is verified, you will be notified by our team.
+					Your KYC was submitted successfully. We are waiting for your identity verification.
+					<br />
+					Once it is verified, you will be notified by our team.
 				</p>
 				{#if $accountInformation && ($accountInformation.customerState == 1 || $accountInformation.customerState == 3)}
 					<Button text="Continue To Dashboard" kind="primary round mb-2" size="lg" onClick={() => $goto('/')} />
@@ -507,7 +524,8 @@
 		bind:open={$KYCInterface.objects.modal.modalOpen}
 		type={$KYCInterface.objects.modal.modalType}
 		data={$KYCInterface.objects.modal.modalData ? $KYCInterface.objects.modal.modalData : undefined}
-		{...$KYCInterface.objects.modal.modalProps ? $KYCInterface.objects.modal.modalProps : undefined} />
+		{...$KYCInterface.objects.modal.modalProps ? $KYCInterface.objects.modal.modalProps : undefined}
+	/>
 {/if}
 
 <style>
