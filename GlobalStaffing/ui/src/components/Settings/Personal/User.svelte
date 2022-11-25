@@ -23,11 +23,11 @@
 	// let ui_resetPassword = false;
 	// let ui_resetPIN = false;
 	let ui_pinExists = $SettingsInterface.data?.loggedUser?.pinExists;
-	let ui_emailCodeExists = $SettingsInterface.data?.loggedUser?.emailCode;
+	let ui_emailCodeExists = $SettingsInterface.data?.loggedUser?.emailSecretCodeExists;
 	let ui_twoFAExists = $SettingsInterface.data?.loggedUser?.twoFAExists;
 
 	const authSubmit = (name) => {
-		debugger;
+		// debugger;
 		if (name === 'saveEmailSecret') {
 			coreSettings.saveEmailSecret();
 		} else if (name === 'changePassword') {
@@ -179,12 +179,12 @@
 										size="sm m-md"
 										onClick={() => {
 											coreSettings.saveEmailSecret();
-											ui_emailCodeExists = $SettingsInterface.data.loggedUser.emailCode ? true : false;
+											ui_emailCodeExists = $SettingsInterface.data.loggedUser.emailSecretCodeExists ? true : false;
 										}}
 									/>
 								</div>
 							</div>
-							<ToggleSwitch className="ms-auto mt-3" bind:checked={ui_emailCodeExists} />
+							<ToggleSwitch className="ms-auto mt-3" bind:checked={ui_emailCodeExists} on:uncheck={() => coreSettings.saveEmailSecret()} />
 						</div>
 					</div>
 				{/if}
@@ -244,7 +244,12 @@
 		on:close={() => coreSettings.modalClose(true)}
 		on:submit={() => authSubmit($SettingsInterface.modal.name)}
 		differentiateCloseClick
-		on:clickclose={$SettingsInterface.modal.name == 'Reset2FA' ? () => (ui_twoFAExists = $SettingsInterface.data.loggedUser.twoFAExists ? true : false) : undefined}
+		on:clickclose={() => {
+			if ($SettingsInterface.modal.name == 'Reset2FA') {
+				ui_twoFAExists = $SettingsInterface.data.loggedUser?.twoFAExists;
+			}
+			ui_emailCodeExists = $SettingsInterface.data?.loggedUser?.emailSecretCodeExists;
+		}}
 	/>
 {/if}
 
