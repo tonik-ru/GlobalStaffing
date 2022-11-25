@@ -28,11 +28,8 @@
 		deviceName = 'd',
 		webName = 'BBA Technology',
 		tID = 1;
-
-	let appStartLoader = document.getElementById('appStartLoader');
-	if (appStartLoader) appStartLoader.remove();
-
-	fullPageLoader();
+	
+	let cssBundleLoaded = false;
 
 	htmlTag.classList.add(...browserSupportClasses());
 
@@ -58,11 +55,16 @@
 		}
 
 		bodyTag.classList.add('mounted');
+
+		let appStartLoader = document.getElementById('appStartLoader');
+		if (appStartLoader) appStartLoader.remove();
 	});
 
 	const pageLoaded = () => {
-		fullPageLoader(false);
+		cssBundleLoaded = true;
 	};
+
+	window.addEventListener('load', pageLoaded, false);
 </script>
 
 <svelte:head>
@@ -120,7 +122,9 @@
 	</div>
 {/if}
 
-<svelte:window on:load={pageLoaded} />
+{#if !appStarted || !cssBundleLoaded}
+	<div id="app2StartLoader" class="loadingAnimation visible" />
+{/if}
 
 <style>
 	#bba {
