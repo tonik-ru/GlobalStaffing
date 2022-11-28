@@ -209,6 +209,7 @@ namespace PaymentGatewayClient
             {
                 client.DefaultRequestHeaders.Add("X-API-KEY", _apiKey);
                 client.DefaultRequestHeaders.Add("X-API-SIGNATURE", signature);
+                client.DefaultRequestHeaders.Add("UserAgent", "BBA API Client");
                 requestBody.RequestUri = new Uri(builder.ToString());
                 var response = await client.SendAsync(requestBody).ConfigureAwait(false);
                 ServicePointManager.SecurityProtocol = oldprot;

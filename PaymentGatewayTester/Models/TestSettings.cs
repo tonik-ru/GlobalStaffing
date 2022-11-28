@@ -20,9 +20,9 @@ namespace PaymentGatewayTester.Models
 
         private Settings Sett => new Settings
         {
-            GatewayUrl = "https://localhost:44338/",
-            GatewayApiKey = "TEST_API_KEY1",
-            GatewaySecret = "TEST_API_SECRET1",
+            GatewayUrl = "https://merchant.globalstaffing.io/",//"https://localhost:44338/",
+            GatewayApiKey = "da68a48a-e924-4bd1-b76e-708fc9d41488",//"TEST_API_KEY1",
+            GatewaySecret = "5owjEzSpR2KN3l63c3EgptXJhNQovOaJd4B43S3QSWk3",//"TEST_API_SECRET1",
 
             CreateChargeAmount = "0.5",
             CreateChargeFirstName = "Igor",
