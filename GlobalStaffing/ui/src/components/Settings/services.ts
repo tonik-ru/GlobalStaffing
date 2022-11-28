@@ -548,11 +548,11 @@ export class UserSettings {
 			} else {
 				_SettingsInterface.data.authentication = undefined;
 				_SettingsInterface.states.authenticate = false;
-				const ai = get(accountInformation);
+				const userInfo = user ?? get(accountInformation);
 				modal.modalOpen = true;
 				modal.modalType = 'success';
 				modal.modalTitle = 'Two-Factor Authentication Reset Link Sent';
-				modal.modalText = `Reset link was sent to ${ai.emailAddress || 'your inbox'}. `;
+				modal.modalText = `Reset link was sent to ${userInfo.emailAddress || 'your inbox'}. `;
 				modal.create();
 
 				// INVALIDATE the login only if user is the current user. id = -1 means current user
@@ -681,11 +681,11 @@ export class UserSettings {
 			} else {
 				_SettingsInterface.data.authentication = undefined;
 				_SettingsInterface.states.authenticate = false;
-				const ai = get(accountInformation);
+				const userInfo = user ?? get(accountInformation);
 				modal.modalOpen = true;
 				modal.modalType = 'success';
 				modal.modalTitle = 'Secret Questions Reset Link Sent';
-				modal.modalText = `Link to reset your secret questions was sent to ${ai.emailAddress || 'your inbox'}. `;
+				modal.modalText = `Link to reset your secret questions was sent to ${userInfo.emailAddress || 'your inbox'}. `;
 				modal.create();
 			}
 			_updateStore(_SettingsInterface);
