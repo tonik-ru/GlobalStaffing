@@ -35,6 +35,7 @@
 
     Public Property type As eAppType
     Public Property withdrawAvailable As Boolean
+    Public Property wireAvailable As Boolean
     Public Property status As eStatus
 
     Public Property secretKey As String 'write only
@@ -88,6 +89,7 @@
             If bankName <> "" AndAlso bankName.Length > 6 Then
                 withdrawAvailable = True
             End If
+            wireAvailable = (exchangeID = ExchangeService.Exchange.SendWyre)
         ElseIf cardExternalID <> "" Then
             type = eAppType.DebitCard
         ElseIf plaidID > 0 Then
