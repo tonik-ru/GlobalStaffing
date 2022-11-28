@@ -171,7 +171,13 @@
 									scams.
 								</p>
 								<div class="d-flex flex-row ai-e gap-1 w70 mw100">
-									<Input type="text" size="sm m-md" disabled={!ui_emailCodeExists} bind:value={$SettingsInterface.data.loggedUser.emailCode} />
+									<Input
+										type="text"
+										size="sm m-md"
+										disabled={!ui_emailCodeExists}
+										placeholder={ui_emailCodeExists ? '***' : ''}
+										bind:value={$SettingsInterface.data.loggedUser.emailCode}
+									/>
 									<Button
 										disabled={!ui_emailCodeExists}
 										text="Change"
