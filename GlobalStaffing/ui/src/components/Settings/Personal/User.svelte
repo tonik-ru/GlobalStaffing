@@ -251,10 +251,14 @@
 		on:submit={() => authSubmit($SettingsInterface.modal.name)}
 		differentiateCloseClick
 		on:clickclose={() => {
+			coreSettings.modalClose(true);
 			if ($SettingsInterface.modal.name == 'Reset2FA') {
 				ui_twoFAExists = $SettingsInterface.data.loggedUser?.twoFAExists;
 			}
-			ui_emailCodeExists = $SettingsInterface.data?.loggedUser?.emailSecretCodeExists;
+			if ($SettingsInterface.modal.name == 'saveEmailSecret') {
+				ui_emailCodeExists = $SettingsInterface.data?.loggedUser?.emailSecretCodeExists;
+				$SettingsInterface.data.loggedUser.emailCode = null;
+			}
 		}}
 	/>
 {/if}
