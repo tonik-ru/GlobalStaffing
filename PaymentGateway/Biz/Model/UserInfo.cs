@@ -13,5 +13,6 @@
 
         public string WyreAccount { get; set; }
         public string ThemeUrl { get; set; }
+        public string IpAddress { get; set; }
     }
 }

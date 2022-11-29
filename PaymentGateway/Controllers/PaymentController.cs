@@ -208,7 +208,7 @@ namespace PaymentGateway.Controllers
                             Cvv = clientCCOrder.Card.Cvv
                         },
                         ReservationId = clientCCOrder.OrderID,
-                        Trigger3ds = false,
+                        Trigger3ds = true,
                         Amount = clientCCOrder.Amount != null ? Convert.ToDouble(clientCCOrder.Amount) : 0,
                         SourceCurrency = GetUserClaim("FiatCode"),
                         DestCurrency = !string.IsNullOrEmpty(destCurrency) ? destCurrency : "USDC",
@@ -240,6 +240,7 @@ namespace PaymentGateway.Controllers
                     bool orderAccepted = false;
                     bool finishPoll = false;
                     var order = c.GetOrderInfo(processCardResponse.Id).GetAwaiter().GetResult();
+                    AuthorizationResponse authResp = null;
                     while (!orderAccepted && !finishPoll)
                     {
                         switch (order.Status)
@@ -251,6 +252,7 @@ namespace PaymentGateway.Controllers
                             case "RUNNING_CHECKS":
                                 if (order.AuthCodesRequested)
                                 {
+                                    authResp = c.GetAuthorization(order.Id).GetAwaiter().GetResult();
                                     finishPoll = true;
                                     break;
                                 }
@@ -273,7 +275,7 @@ namespace PaymentGateway.Controllers
                         return new CreateSettleResponse { SettleResponse = "Failed", IsSuccessful = false, ErrorMessage = dt1.Rows[0].Field<string>("message") };
 
                     string settleResp = order.AuthCodesRequested ? "Awaiting auth code" : "Settled";
-                    var r = new CreateSettleResponse { SettleResponse = settleResp, IsSuccessful = orderAccepted, AuthCodesRequested = order.AuthCodesRequested, TrackUrl = GetTrackUrl(order?.TransferId) };
+                    var r = new CreateSettleResponse { SettleResponse = settleResp, IsSuccessful = orderAccepted, Card2faNeeded = authResp?.Card2faNeeded == true, SmsNeeded = authResp?.SmsNeeded == true, Authorization3dsUrl = authResp?.Authorization3dsUrl, TrackUrl = GetTrackUrl(order?.TransferId) };
                     return r;
 
                     #endregion

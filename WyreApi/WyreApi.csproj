@@ -55,6 +55,7 @@
     <Compile Include="ApiClient.cs" />
     <Compile Include="JsonNetSerializer.cs" />
     <Compile Include="Model\AccountModelConverter.cs" />
+    <Compile Include="Model\AuthorizationResponse.cs" />
     <Compile Include="Model\AuthorizeCardChargeRequest.cs" />
     <Compile Include="Model\AuthorizeCardChargeResponse.cs" />
     <Compile Include="Model\CheckLimitsRequest.cs" />

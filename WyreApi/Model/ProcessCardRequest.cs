@@ -20,6 +20,7 @@ namespace WyreApi.Model
         public string FamilyName { get; set; }
         public string Email { get; set; }
         public string Phone { get; set; }
+        public string IpAddress { get; set; }
         public Address Address { get; set; }
     }
 

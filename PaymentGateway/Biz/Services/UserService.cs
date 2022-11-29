@@ -44,7 +44,8 @@ namespace PaymentGateway.Biz.Services
                     Wallet = ds.Tables[1].Rows[0].Field<string>("wallet"),
                     Coin = ds.Tables[1].Rows[0].Field<string>("coin"),
                     FiatCode = ds.Tables[1].Rows[0].Field<string>("fiatCode"),
-                    ThemeUrl = ds.Tables[1].Rows[0].Field<string>("url")
+                    ThemeUrl = ds.Tables[1].Rows[0].Field<string>("url"),
+                    IpAddress = ipAddress
                 } :
                 null;
 

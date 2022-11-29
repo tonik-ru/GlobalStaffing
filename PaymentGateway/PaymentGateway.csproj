@@ -106,6 +106,7 @@
     <Compile Include="Biz\Services\ServiceLocator.cs" />
     <Compile Include="Biz\Services\UserService.cs" />
     <Compile Include="Controllers\Auth\AuthenticationFailureResult.cs" />
+    <Compile Include="Controllers\Auth\GWUserIdentity.cs" />
     <Compile Include="Controllers\Auth\HMACAuthenticationAttribute.cs" />
     <Compile Include="Controllers\ExceptionHandler.cs" />
     <Compile Include="Controllers\InvoicesController.cs" />

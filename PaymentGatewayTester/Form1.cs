@@ -104,6 +104,8 @@ namespace PaymentGatewayTester
 
                 _settings.SettleChargeResponse = JsonConvert.SerializeObject(settleChargeResponse, Formatting.Indented);
                 _settings.SettleChargeTrackUrl = settleChargeResponse.TrackUrl;
+                if (!string.IsNullOrEmpty(settleChargeResponse.Authorization3dsUrl))
+                    System.Diagnostics.Process.Start(settleChargeResponse.Authorization3dsUrl);
             }
             catch (Exception exc)
             {

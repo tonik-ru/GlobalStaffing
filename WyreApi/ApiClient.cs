@@ -297,6 +297,13 @@ namespace WyreApi
             return ExecuteRequest<object>(req, null, EndpointSecurityType.Signed);
         }
 
+        public Task<AuthorizationResponse> GetAuthorization(string orderId)
+        {
+            var req = new RestRequest($"/v3/debitcard/authorization/{orderId}", Method.GET);
+            return ExecuteRequest<AuthorizationResponse>(req, null, EndpointSecurityType.Signed);
+        }
+
+
         protected async Task<T> ExecuteRequest<T>(IRestRequest req, object body, EndpointSecurityType endpointSecurity = EndpointSecurityType.None) where T : new()
         {
             if (body != null)
