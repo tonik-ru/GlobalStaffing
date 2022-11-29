@@ -1,6 +1,6 @@
 IF NOT EXISTS (SELECT * FROM  sys.columns c WHERE c.object_id=OBJECT_ID('merchantTransaction') AND c.name='walletOrderId')
 ALTER TABLE dbo.merchantTransaction
-ADD walletOrderId2 NVARCHAR(100)
+ADD walletOrderId NVARCHAR(100)
 
 GO
 
