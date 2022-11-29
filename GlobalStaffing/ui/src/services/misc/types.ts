@@ -53,7 +53,8 @@ export const exchangeTypes = {
 		Wallet: 1,
 		Exchange: 2,
 		BitPay: 4,
-		Withdraw: 5,
+		Wire: 5,
+		Withdraw: 55, // 55 used by UI only, server reads 5, (wire/withdrawal is very similar, only ui changes) - SWITCHED to 5 when sent to server
 		BitRefill: 6,
 	},
 	profileSegments = {

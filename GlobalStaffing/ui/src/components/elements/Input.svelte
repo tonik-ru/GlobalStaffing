@@ -815,14 +815,19 @@
 		}
 	};
 
-	const handleACStart = async () => {
+	const handleACStart = async (config = { showAll: false }) => {
 		if (acOpen) return;
 		everFocused = true;
+
 		if ($device.desktop) {
-			if (autoComplete.length && !acOpen && !value) {
+			if (autoComplete.length && !acOpen) {
 				acOpen = true;
-				if (!acResults.length) {
+				if (config.showAll) {
 					acResults = autoComplete;
+				} else {
+					if (!acResults.length) {
+						acResults = autoComplete;
+					}
 				}
 			}
 		} else if (!$device.desktop && autoComplete.length) {
@@ -857,7 +862,7 @@
 				closeACMobileModal();
 			}
 		} else {
-			handleACStart();
+			handleACStart({ showAll: true });
 		}
 	};
 

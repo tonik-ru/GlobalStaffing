@@ -1038,78 +1038,119 @@ export class KYC {
 		});
 		let accessToken = _KYCInterface.objects.kycData.sumSubToken;
 		if (accessToken != '' && accessToken != 'ERROR') {
-			// let applicantEmail = "";
-			// let applicantPhone = "";
+			// let snsWebSdkInstance = snsWebSdk
+			// 	.Builder(_KYCInterface.objects.kycData.sumSubURL, name)
+			// 	.withAccessToken(accessToken, () => {
+			// 		// EXPIRATION HANDLER
+			// 		/* generate a new token and launch WebSDK again */
+			// 	})
+			// 	.withConf({
+			// 		lang: 'en',
+			// 		uiConf: {
+			// 			customCss: LOCATION_ORIGIN + `/assets/ContentTheme/${_themeID}/sumsub-theme.css`,
+			// 		},
+			// 		onMessage: (type, payload) => {
+			// 			console.log('WebSDK onMessage', type, payload);
+			// 			if (type == 'idCheck.onApplicantLoaded') {
+			// 				setTimeout(() => {
+			// 					_KYCInterface.objects.sumsubLoaded = true;
+			// 					KYCInterface.update((value) => (value = _KYCInterface));
+			// 					let panel = document.querySelector('#sumSubPanel');
+			// 					if (panel) panel.classList.remove('loadingBlock');
+			// 					if (panel) panel.classList.add('initialized');
+			// 				}, 500);
+			// 			}
+
+			// 			if (type == 'idCheck.onStepInitiated') {
+			// 				scrollTo();
+			// 			}
+
+			// 			let status = '';
+			// 			let reviewResult = undefined;
+			// 			if (typeof type != 'undefined' && type == 'idCheck.applicantStatus') {
+			// 				status = payload.reviewStatus;
+			// 				reviewResult = payload.reviewResult;
+			// 			}
+
+			// 			if (payload) {
+			// 				console.log(JSON.stringify(payload));
+			// 			}
+
+			// 			if (reviewResult) {
+			// 				console.log(JSON.stringify(reviewResult));
+			// 			}
+			// 			if (status) {
+			// 				console.log(status);
+			// 			}
+
+			// 			if (status == 'pending' || status == 'completed') {
+			// 				/* show thank you */
+			// 				if (reviewResult && reviewResult.reviewRejectType) return false;
+
+			// 				storage.setCookie('kycSubmitted', '1', 0.01);
+			// 				_KYCInterface.states.kycComplete = true;
+			// 				KYCInterface.update((value) => (value = _KYCInterface));
+			// 			}
+			// 		},
+			// 		onError: (error) => {
+			// 			console.log('WebSDK onError', error);
+			// 		},
+			// 	})
+			// 	.withOptions({ addViewportTag: false, adaptIframeHeight: true })
+			// 	.build();
+			// snsWebSdkInstance.launch('#sumSubPanel');
+
 			let snsWebSdkInstance = snsWebSdk
-				.Builder(_KYCInterface.objects.kycData.sumSubURL, name)
-				.withAccessToken(accessToken, () => {
-					// EXPIRATION HANDLER
-					/* generate a new token and launch WebSDK again */
-				})
+				.init(
+					accessToken,
+					// token update callback, must return Promise
+					() => this.getNewAccessToken()
+				)
 				.withConf({
 					lang: 'en',
 					uiConf: {
 						customCss: LOCATION_ORIGIN + `/assets/ContentTheme/${_themeID}/sumsub-theme.css`,
 					},
-					onMessage: (type, payload) => {
-						console.log('WebSDK onMessage', type, payload);
+				})
+				.on('idCheck.onApplicantLoaded', () => {
+					setTimeout(() => {
+						_KYCInterface.objects.sumsubLoaded = true;
+						KYCInterface.update((value) => (value = _KYCInterface));
+						let panel = document.querySelector('#sumSubPanel');
+						if (panel) panel.classList.remove('loadingBlock');
+						if (panel) panel.classList.add('initialized');
+					}, 500);
+				})
+				.on('idCheck.onStepInitiated', () => {
+					scrollTo();
+				})
+				.on('idCheck.applicantStatus', (payload) => {
+					let status = '';
+					let reviewResult = undefined;
+					status = payload.reviewStatus;
+					reviewResult = payload.reviewResult;
 
-						// if (type == 'idCheck.onReady') {
-						//     let panel = document.querySelector('#sumSubPanel');
-						// }
-						// if (type == 'idCheck.onInitialized') {
-						//     //this.handleIframeScroll();
-						// }
+					if (status == 'pending' || status == 'completed') {
+						/* show thank you */
+						if (reviewResult && reviewResult.reviewRejectType) return false;
 
-						if (type == 'idCheck.onApplicantLoaded') {
-							setTimeout(() => {
-								_KYCInterface.objects.sumsubLoaded = true;
-								KYCInterface.update((value) => (value = _KYCInterface));
-								let panel = document.querySelector('#sumSubPanel');
-								if (panel) panel.classList.remove('loadingBlock');
-								if (panel) panel.classList.add('initialized');
-							}, 500);
-						}
-
-						if (type == 'idCheck.onStepInitiated') {
-							scrollTo();
-						}
-
-						let status = '';
-						let reviewResult = undefined;
-						if (typeof type != 'undefined' && type == 'idCheck.applicantStatus') {
-							status = payload.reviewStatus;
-							reviewResult = payload.reviewResult;
-						}
-
-						if (payload) {
-							console.log(JSON.stringify(payload));
-						}
-
-						if (reviewResult) {
-							console.log(JSON.stringify(reviewResult));
-						}
-						if (status) {
-							console.log(status);
-						}
-
-						if (status == 'pending' || status == 'completed') {
-							/* show thank you */
-							if (reviewResult && reviewResult.reviewRejectType) return false;
-
-							storage.setCookie('kycSubmitted', '1', 0.01);
-							_KYCInterface.states.kycComplete = true;
-							KYCInterface.update((value) => (value = _KYCInterface));
-						}
-					},
-					onError: (error) => {
-						console.log('WebSDK onError', error);
-					},
+						storage.setCookie('kycSubmitted', '1', 0.01);
+						_KYCInterface.states.kycComplete = true;
+						KYCInterface.update((value) => (value = _KYCInterface));
+					}
+				})
+				.on('idCheck.onError', (error) => {
+					console.log('onError', error);
 				})
 				.withOptions({ addViewportTag: false, adaptIframeHeight: true })
 				.build();
 			snsWebSdkInstance.launch('#sumSubPanel');
 		}
+	};
+	getNewAccessToken = async () => {
+		const _KYCInterface = get(KYCInterface);
+		let accessToken = _KYCInterface.objects.kycData.sumSubToken;
+		return Promise.resolve(accessToken); // get a new token from your backend
 	};
 
 	handleFilesSelect = async (event, type) => {

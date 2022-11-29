@@ -32,6 +32,7 @@
 		let proceed = await loadState(state);
 
 		if (proceed) {
+			if (!$accountInformation) return;
 			/* LOAD STATES */
 			if ($accountInformation.loginStatus === 200) {
 				if (state && state.params && state.params.permission === 0) {

@@ -124,10 +124,10 @@
 											preselectItem={true}
 											className="mb-2"
 											items={[
-												{ text: 'Crypto Wallet', value: 1 },
-												{ text: 'Wire Transfer', value: 5 },
-												{ text: 'Bank Withdrawal', value: 55 },
-												{ text: 'Bitpay', value: 4, disabled: true },
+												{ text: 'Crypto Wallet', value: destinationTypes.Wallet },
+												{ text: 'Wire Transfer', value: destinationTypes.Wire },
+												{ text: 'Bank Withdrawal', value: destinationTypes.Withdraw },
+												{ text: 'Bitpay', value: destinationTypes.BitPay, disabled: true },
 											]}
 											bind:selectedValue={$NewProfile.type}
 											on:select={() => payments.initCreateNewDestination()}
@@ -141,15 +141,15 @@
 								{:else if $NewProfile.type == destinationTypes.Exchange}
 									<!-- EXCHANGE APP -->
 									<ExchangeConfig bind:PaymentsInterface={$PaymentsInterface} bind:NewProfile={$NewProfile} bind:payments bind:NewRecipient={$NewRecipient} />
-								{:else if $NewProfile.type == destinationTypes.Withdraw}
+								{:else if $NewProfile.type == destinationTypes.Wire}
 									<!-- WIRE TRANSFER -->
 									<WireConfig bind:PaymentsInterface={$PaymentsInterface} bind:NewProfile={$NewProfile} bind:payments bind:NewRecipient={$NewRecipient} />
-								{:else if $NewProfile.type == 55}
+								{:else if $NewProfile.type == destinationTypes.Withdraw}
 									<!-- BANK WITHDRAWAL -->
 									<WithdrawConfig bind:PaymentsInterface={$PaymentsInterface} bind:NewProfile={$NewProfile} />
 								{/if}
 
-								{#if !$PaymentsInterface.ui.ignoreRecipient && $NewProfile.type !== 55}
+								{#if !$PaymentsInterface.ui.ignoreRecipient && $NewProfile.type !== destinationTypes.Withdraw}
 									<SectionReveal text="Advanced Options" size="lg" className="mt-3" bind:reveal={$PaymentsInterface.ui.newProfileAdvanced}>
 										<div class="row g-3">
 											<div class="col-12">
@@ -159,13 +159,14 @@
 													bind:value={$NewProfile.description}
 												/>
 											</div>
-											{#if $NewProfile.type == 5 && $PaymentsInterface.objects.withdrawalApps.length <= 1}
+											{#if $NewProfile.type == destinationTypes.Wire && $PaymentsInterface.objects.wireApps.length == 1}
 												<div class="col-12">
 													<Label text="API Connector" className="m0" />
 													<span class="db lh-1 fs80 text-muted mb-2">Wire transfer will be sent through selected API Connector</span>
 													<Dropdown
 														placeholder="Select App"
-														items={$PaymentsInterface.objects.withdrawalApps}
+														preselectItem
+														items={$PaymentsInterface.objects.wireApps}
 														itemsConstructor="text:name,value:id"
 														bind:selectedValue={$PaymentsInterface.objects.withdrawAppID}
 													/>
@@ -189,7 +190,7 @@
 										<Ticket value={profile.id} selectable group={$PaymentsInterface.recipient.id} bind:groupSelectedValue={$PaymentsInterface.profile.id}>
 											<div class="d-flex gap-2 ai-c">
 												<!-- BANK ACCOUNT PROFILE-->
-												{#if profile.type == destinationTypes.Withdraw}
+												{#if profile.type == destinationTypes.Wire || profile.type == destinationTypes.Withdraw}
 													<div class="acc_i_c br-100 d-flex ai-c jc-c text-white" style="width:35px; height:35px;">
 														<SvgIcon icon="bank" size={16} />
 													</div>
