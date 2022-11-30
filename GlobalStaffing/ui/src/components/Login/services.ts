@@ -701,13 +701,14 @@ export class Login {
 			if (err?.errors && err.errors[0]?.Value3 == 'badCaptcha') {
 				const captcha = await runCaptcha();
 				this.passObj['captcha'] = captcha;
-				console.log('captcha reloaded');
 			} else if (err?.errors && err.errors[0]?.Value3 == 'InvitationExpired') {
 				this.passObj['inviteData'] = undefined;
 				goto(`/login`);
 			} else if (err?.errors && err.errors[0]?.Value3 == 'enter2fa') {
-				loginScreen('login');
-				loadState('enter2fa');
+				if (!_LoginInterface.states.create2fa) {
+					loginScreen('login');
+					loadState('enter2fa');
+				}
 			} else if (Array.isArray(err) && err[0]?.ID == 'abort') {
 				userLogoff(false, false, false);
 				loginScreen('login');
