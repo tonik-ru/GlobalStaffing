@@ -202,7 +202,7 @@ namespace Tron.Api
 
                 foreach (var l in tr.log)
                 {
-                    if (l.topics[0] != EncodedFunctionNames.Transfer || l.data == null || l.topics.Length != 3)
+                    if (l.topics == null || l.topics[0] != EncodedFunctionNames.Transfer || l.data == null || l.topics.Length != 3)
                         continue;
                     var from = WalletAddress.Encode58CheckPrefix(Utils.FromHexToByteArray(l.topics[1]));
                     var to = WalletAddress.Encode58CheckPrefix(Utils.FromHexToByteArray(l.topics[2]));
