@@ -6,6 +6,7 @@ Imports GlobalStaffing.Core.CacheManager
 Imports GlobalStaffing.Core
 Imports Soss.Client
 Imports GlobalStaffingCrypto.Core
+Imports System.Threading
 
 Namespace Biz.Services.Rates
     Public Class BinanceRateService
@@ -17,15 +18,38 @@ Namespace Biz.Services.Rates
         Private _ratesMaxAge As TimeSpan = TimeSpan.FromMinutes(5)
         Private _intermediateAsset As String = "ETH"
         Private _enUsCulture As Globalization.CultureInfo = Globalization.CultureInfo.GetCultureInfo("en-US")
+        Private _syncObj As SemaphoreSlim = New SemaphoreSlim(1, 1)
 
         Public Sub New()
             cache = ServiceFactory.GetJsonCache()
             Net.ServicePointManager.SecurityProtocol = Net.SecurityProtocolType.Tls12
-            _client = New Http.HttpClient()
-            _client.Timeout = TimeSpan.FromSeconds(30)
 
             _cs = ServiceFactory.GetCoinService()
         End Sub
+
+        Private Function GetHttpClient() As Http.HttpClient
+            If _client IsNot Nothing Then Return _client
+            Using _syncObj.UseWait()
+                If _client IsNot Nothing Then Return _client
+
+                Dim handler = New Http.HttpClientHandler()
+                Dim rawProxy = SessionBasket.ProxyZones(1).Select()(0)("proxy").ToString()
+                handler.Proxy = ParseProxyRawString(rawProxy)
+                _client = New Http.HttpClient(handler)
+                _client.Timeout = TimeSpan.FromSeconds(30)
+            End Using
+
+            Return _client
+        End Function
+
+        Private Function ParseProxyRawString(rawProxy As String) As WebProxy
+            If String.IsNullOrEmpty(rawProxy) Then Return Nothing
+
+            Dim parts = rawProxy.Split(":"c)
+            Dim creds = New NetworkCredential(parts(2), parts(3))
+            Dim proxy = New WebProxy(parts(0) & ":" & parts(1)) With {.Credentials = creds}
+            Return proxy
+        End Function
 
         Dim busdLikeCoins As String() = {"", "USD", "WATT", "WCR", "WCP", "USDC"} ' "BBWATT", "BBWCR", "BBWCP"
         Private Function NormalizeCoin(coinCode As String) As String
@@ -98,7 +122,7 @@ Namespace Biz.Services.Rates
 
         Private Async Function LoadRates() As Task(Of RatesList)
             Dim url = "https://api.binance.com/api/v1/ticker/allBookTickers"
-            Dim strResp = Await Executor.ExecuteWithRetryAsync(Function() _client.GetStringAsync(url).TimeoutAfter(15000), 3).ConfigureAwait(False)
+            Dim strResp = Await Executor.ExecuteWithRetryAsync(Function() GetHttpClient().GetStringAsync(url).TimeoutAfter(15000), 3).ConfigureAwait(False)
             Dim data = Newtonsoft.Json.JsonConvert.DeserializeObject(Of List(Of BinanceRateDto))(strResp)
             Dim lstPairs = Await GetAllBinancePairs().ConfigureAwait(False)
             Dim allPairs = lstPairs.Symbols.ToDictionary(Function(x) x.symbol)
@@ -162,7 +186,7 @@ Namespace Biz.Services.Rates
 
         Private Async Function GetAllBinancePairsImp() As Task(Of SymbolsList)
             Dim url = "https://api.binance.com/api/v1/exchangeInfo"
-            Dim strResp = Await _client.GetStringAsync(url).TimeoutAfter(10000).ConfigureAwait(False)
+            Dim strResp = Await GetHttpClient().GetStringAsync(url).TimeoutAfter(10000).ConfigureAwait(False)
             Dim data = Newtonsoft.Json.JsonConvert.DeserializeObject(Of BinanceExchangeInfoDto)(strResp)
 
             Dim lstCoins = Await _cs.GetAllItems().ConfigureAwait(False)
@@ -212,7 +236,7 @@ Namespace Biz.Services.Rates
 
             Dim url = $"https://api.binance.com/api/v3/klines?symbol={symbol}&interval=1m&startTime={udtUnix}&limit=1"
 
-            Dim strResp = Await _client.GetStringAsync(url).TimeoutAfter(15000).ConfigureAwait(False)
+            Dim strResp = Await GetHttpClient().GetStringAsync(url).TimeoutAfter(15000).ConfigureAwait(False)
             Dim jo = Newtonsoft.Json.JsonConvert.DeserializeObject(Of KLineDto)(strResp)
             If jo Is Nothing OrElse jo.Count = 0 Then Return 0
 
