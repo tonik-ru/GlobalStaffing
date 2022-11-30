@@ -15,12 +15,11 @@
 	export let context;
 	const { node } = context;
 
-	let activeComponent = 'Recipients';
-	let modalOpen = false;
-	let passData;
-	let isClone = false;
-	let pageTitle = '';
-	let title = '';
+	let modalOpen = false,
+		passData,
+		isClone = false,
+		pageTitle = 'Recipients', // for default page load
+		title = '';
 
 	const addRecipients = (e = -1) => {
 		passData = e;
