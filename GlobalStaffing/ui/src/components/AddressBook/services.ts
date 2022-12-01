@@ -45,32 +45,24 @@ const AddressBookMethods = {
 export const AddressBookInterface = writable(clone(AddressBookMethods));
 export class Customers {
 	loadCustomers = async () => {
-		const response = await fetch.POSTJSON('getProfiles', { profileType: 'Customer' });
+		let _AddressBookInterface = get(AddressBookInterface);
+		const response = await fetch.POSTJSON('getProfiles', { profileType: 'Customer' }, { cache: true, cacheMaxAgeSeconds: 60 });
 		if (response.ok) {
 			let customers = await response.json();
 
 			if (customers != undefined && customers.length == 0) {
+				_AddressBookInterface.states.missingData = true;
 				updateStore.store = AddressBookInterface;
-				updateStore.object = 'states';
-				updateStore.key = 'missingData';
-				updateStore.value = true;
+				updateStore.value = _AddressBookInterface;
 				updateStore.update();
+				return;
 			}
-
-			// ISSUE: How this could be proper way to fetch values? Its calling API numerous time and keep loading page
-			for (let i = 0; i < customers.length; i++) {
-				customers[i].recipient = await this.loadNewRecipients(customers[i].addressID);
-			}
+			console.log(customers);
+			_AddressBookInterface.data = customers;
+			_AddressBookInterface.states.isLoad = true;
 
 			updateStore.store = AddressBookInterface;
-			updateStore.object = 'data';
-			updateStore.value = customers;
-			updateStore.update();
-
-			updateStore.store = AddressBookInterface;
-			updateStore.object = 'states';
-			updateStore.key = 'isLoad';
-			updateStore.value = true;
+			updateStore.value = _AddressBookInterface;
 			updateStore.update();
 		}
 	};
@@ -180,29 +172,27 @@ export class Customers {
 		updateStore.update();
 	};
 }
+
 export class AddressBook {
 	loadRecipients = async () => {
-		// const _AddressBookInterface = get(AddressBookInterface);
+		const _AddressBookInterface = get(AddressBookInterface);
 		const response = await fetch.POSTJSON('recipientsGet', { id: 0 });
+
 		if (response.ok) {
 			let recipients = await response.json();
 			if (recipients.recipients != undefined && recipients.recipients.length == 0) {
+				_AddressBookInterface.states.missingData = true;
+
 				updateStore.store = AddressBookInterface;
-				updateStore.object = 'states';
-				updateStore.key = 'missingData';
-				updateStore.value = true;
+				updateStore.value = _AddressBookInterface;
 				updateStore.update();
+				return;
 			}
+			_AddressBookInterface.data = recipients.recipients;
+			_AddressBookInterface.states.isLoad = true;
 
 			updateStore.store = AddressBookInterface;
-			updateStore.object = 'data';
-			updateStore.value = recipients.recipients;
-			updateStore.update();
-
-			updateStore.store = AddressBookInterface;
-			updateStore.object = 'states';
-			updateStore.key = 'isLoad';
-			updateStore.value = true;
+			updateStore.value = _AddressBookInterface;
 			updateStore.update();
 
 			return recipients;
