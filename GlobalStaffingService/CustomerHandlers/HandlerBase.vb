@@ -752,19 +752,19 @@ Public MustInherit Class HandlerBase
                 P.Type = eDestinationProfileType.Wallet AndAlso
                 Not forceExchange Then
                 ret.Path = eTransactionPath.BBSameBaseCoin
-            ElseIf Wfrom.IsWalletSource AndAlso
-                ((T.fromCoinCode = T.toCoinCode AndAlso T.fromNetwork = T.Network) OrElse (toCoin.CoinCode.ToLower = fromCoin.bbCoinCode.ToLower)) AndAlso
-                Anonymous = eAnonymousType.None AndAlso
-                P.Type = eDestinationProfileType.Wallet AndAlso
-                P.exchangeSplit <= 1 AndAlso
-                    (Wto Is Nothing OrElse Wto.IsWalletSource) AndAlso
-                Not forceExchange Then
-
+            ElseIf (Wfrom.isCredit OrElse Wfrom.IsWalletSource AndAlso
+                                ((T.fromCoinCode = T.toCoinCode AndAlso T.fromNetwork = T.Network) OrElse (toCoin.CoinCode.ToLower = fromCoin.bbCoinCode.ToLower AndAlso T.fromNetwork = T.Network)) AndAlso
+                            Anonymous = eAnonymousType.None AndAlso
+                            P.Type = eDestinationProfileType.Wallet AndAlso
+                            P.exchangeSplit <= 1 AndAlso
+                                (Wto Is Nothing OrElse Wto.IsWalletSource)) AndAlso
+                            Not forceExchange Then
                 ret.Path = eTransactionPath.SameCoin
-            ElseIf (Wfrom.typeID = eAccountType.Exchange OrElse Not String.IsNullOrEmpty(T.fromWalletBB) OrElse
-            (Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
-            (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso Anonymous = eAnonymousType.None) OrElse
-            T.type = eTransactionType.Transfer) Then
+            ElseIf (Wfrom.typeID = eAccountType.Exchange OrElse
+                    Not String.IsNullOrEmpty(T.fromWalletBB) OrElse
+                    (Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
+                    (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso Anonymous = eAnonymousType.None) OrElse
+                    T.type = eTransactionType.Transfer) Then
                 If Not String.IsNullOrEmpty(T.fromWalletBB) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso P.Type = eDestinationProfileType.Wallet AndAlso
                     Anonymous <> eAnonymousType.Monero AndAlso T.exchangeTicketID = 0 Then
                     ret.Path = eTransactionPath.BBExchangedOnReserve
