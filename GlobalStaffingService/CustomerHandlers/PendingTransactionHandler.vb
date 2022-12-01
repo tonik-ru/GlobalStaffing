@@ -3296,10 +3296,12 @@ Public Class PendingTransactionHandler
                                                 pList.Add(New SqlParameter("@txID", te.TxID))
                                                 If te.Amount > 0 Then
                                                     Dim am = te.Amount / CDec(Math.Pow(10, fromWallet.coin.Decimals))
+                                                    pList.RemoveAll(Function(x) {"@fromAmount", "@fromAmountFiat"}.Contains(x.ParameterName))
                                                     pList.Add(New SqlParameter("@fromAmount", am))
                                                     pList.Add(New SqlParameter("@fromAmountFiat", Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(fromWallet.coin.CoinCode, FiatCode, am).ConfigureAwait(False), 2)))
                                                 Else
                                                     If originalFromAmount = -100 Then
+                                                        pList.RemoveAll(Function(x) {"@fromAmount", "@fromAmountFiat"}.Contains(x.ParameterName))
                                                         pList.Add(New SqlParameter("@fromAmount", fromAmount))
                                                         pList.Add(New SqlParameter("@fromAmountFiat", Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(fromWallet.coin.CoinCode, FiatCode, fromAmount).ConfigureAwait(False), 2)))
                                                     End If
