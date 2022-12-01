@@ -128,6 +128,7 @@ export const getAccounts = async (options: getAccountsOptions = { forceRerender:
 		{ loader: options.loader, cache: options.cache ? true : false, cacheMaxAgeSeconds: 3600, forceNewCache: options.forceNewCache ? true : false }
 	);
 	let d = await processAccounts(request);
+	if (!d) return;
 	accountsLength = d.length;
 
 	// preprocess accounts list with subaccounts
@@ -176,6 +177,8 @@ export const processAccounts = async (accounts) => {
 
 	let _AccountsMethods = clone(AccountsMethods);
 	_AccountsInterface.objects.machinesPendingBalance = _AccountsMethods.objects.machinesPendingBalance;
+
+	if (!_AccountsInterface.objects?.accounts) return;
 
 	for (let a of _AccountsInterface.objects.accounts) {
 		a.showSubAccounts = true; // currently showing subs, add logic to hide >3 later... add to accounts object to be used to toggle sub accounts on multi wallet accounts
