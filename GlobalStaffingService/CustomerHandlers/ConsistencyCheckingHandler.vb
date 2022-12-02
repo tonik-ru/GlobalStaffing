@@ -1040,9 +1040,11 @@ Public Class ConsistencyCheckingHandler
         End If
     End Function
     Private Async Function CheckRefundsOnCancelled(T As Transaction, path As TransactionPath, trList As List(Of Transaction), appList As List(Of CustomerApp), DS As DataSet) As Task
+        If T.type = eTransactionType.ServiceReplenish Then Return
         Dim lst = trList.Where(Function(x) x.ParentTxID = T.id AndAlso x.type = eTransactionType.Refund).ToList
+        Dim rt = lst.FirstOrDefault
         If lst.Count <> 1 Then Info(T, "Wrong refund transactions count: " & lst.Count.ToString)
-        Dim rt = lst(0)
+        If rt Is Nothing Then Return
         If rt.confirmStatus <> eTransactionStatus.Complete Then Info(T, "Wrong status of refund transaction: " & rt.confirmStatus.ToString)
         If rt.fromAddress.EnsureHexPrefix.ToLower <> T.toAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong from address in refund transaction: " & rt.fromAddress)
         If rt.toAddress.EnsureHexPrefix.ToLower <> T.fromAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong to address in refund transaction: " & rt.toAddress)
@@ -1101,7 +1103,9 @@ Public Class ConsistencyCheckingHandler
                 Dim det = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(d.txID, path.fromCoin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                 If det IsNot Nothing AndAlso det.ConfirmStatus <> 3 Then Info(T, "Non cancelled transaction found in transaction details: " & d.txID)
             Next
-            Await CheckRefundsOnCancelled(T, path, trList, appList, DS).ConfigureAwait(False)
+            If T.type <> eTransactionType.ServiceReplenish Then
+                Await CheckRefundsOnCancelled(T, path, trList, appList, DS).ConfigureAwait(False)
+            End If
         End If
     End Function
 
