@@ -21,6 +21,7 @@ Namespace BlockchainAccess
         Private _txLoader As TronTxLoader
         Private _blockNumCachePeriod As TimeSpan = TimeSpan.FromSeconds(15)
 
+        Private Const _feePerEnergy = 420D
 
         Public Sub New(apiUrl As String, apiSecret As String)
             Init(apiUrl, apiSecret)
@@ -86,7 +87,7 @@ Namespace BlockchainAccess
                 Dim w = GetWallet(privateKey)
                 Dim pt As PreparedTransaction
                 If Not String.IsNullOrEmpty(coin.ContractAddress) Then
-                    pt = Await w.PrepareTransferTRC20(coin.ContractAddress, toAddress, CLng(amount), 10000000).ConfigureAwait(False)
+                    pt = Await w.PrepareTransferTRC20(coin.ContractAddress, toAddress, CLng(amount), 20000000).ConfigureAwait(False)
                 Else
                     pt = Await w.PrepareTransfer(toAddress, CLng(amount)).ConfigureAwait(False)
                 End If
@@ -255,11 +256,11 @@ Namespace BlockchainAccess
 
         Public Function GetFeeRates() As Task(Of Dictionary(Of String, BigInteger)) Implements IBlockchainAccess.GetFeeRates
             Dim output = New Dictionary(Of String, BigInteger)
-            output.Add("recommended", New BigInteger(280))
-            output.Add("safeLow", New BigInteger(280))
-            output.Add("average", New BigInteger(280))
-            output.Add("fast", New BigInteger(280))
-            output.Add("fastest", New BigInteger(280))
+            output.Add("recommended", New BigInteger(_feePerEnergy))
+            output.Add("safeLow", New BigInteger(_feePerEnergy))
+            output.Add("average", New BigInteger(_feePerEnergy))
+            output.Add("fast", New BigInteger(_feePerEnergy))
+            output.Add("fastest", New BigInteger(_feePerEnergy))
 
             Return Task.FromResult(output)
         End Function
@@ -277,7 +278,7 @@ Namespace BlockchainAccess
                 ' we need ~ 275 bandwidth. 1 bandwidth = 0.001 trx = 1000 SUN
                 ' so when we 1/280*275*1000
                 ' for GasPrice we get 280 * (1/280)*275*1000=275000 = 0.275 TRX
-                Return 1 / 280D * 275 * 1000
+                Return 1 / _feePerEnergy * 275 * 1000
             End If
         End Function
 
