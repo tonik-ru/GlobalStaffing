@@ -3325,6 +3325,7 @@ Public Class PendingTransactionHandler
                                 End If
 
                                 If T.toAmountFixed Then
+                                    pList.RemoveAll(Function(x) {"@fromAmount", "@fromAmountFiat"}.Contains(x.ParameterName))
                                     pList.Add(New SqlParameter("@fromAmount", fromAmount))
                                     pList.Add(New SqlParameter("@fromAmountFiat", Await CoinRates.ConvertAmountAsync(fromWallet.coin.CoinCode, FiatCode, fromAmount).ConfigureAwait(False)))
                                 End If
