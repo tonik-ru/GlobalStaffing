@@ -27,6 +27,17 @@ let serverMode = false; // used to handle differnt API endpoints // localhost:44
 const ICONSVERSION = 1002;
 const VENDORSVERSION = 1002;
 
+function deleteOldSprites() {
+	fs.readdir('public', (err, files) => {
+		if (err) return;
+		files.forEach(file => {
+			if (file.startsWith('sprites-')) {
+				fs.unlinkSync(`public/${file}`);
+			}
+		});
+	});
+}
+
 function buildSprite() {
 	const cache = new Map();
 	compilerIcons(cache, null, {iconDirs: [path.resolve(process.cwd(), 'assets/content/icons')], symbolId: '[name]'}).then((response) => {
@@ -39,8 +50,6 @@ function buildSprite() {
 		});
 	}).catch(err => console.log(err));	
 }
-
-// buildSprite();
 
 process.argv.forEach((val, index) => {
 	if (val === 'server') {
@@ -78,6 +87,7 @@ export default defineConfig({
 		drop: production ? ['console', 'debugger'] : [],
 	},
 	plugins: [
+		deleteOldSprites(),
 		buildSprite(),
 		ViteWebfontDownload(['https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap'], {
 			injectAsStyleTag: true,
