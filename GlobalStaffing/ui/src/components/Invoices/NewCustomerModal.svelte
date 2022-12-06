@@ -42,6 +42,12 @@
 			alert('Error saving customer');
 		}
 	};
+
+	const defaultBankCountry = () => {
+		if (recipient && !recipient.bankCountry && recipient.country) {
+			recipient.bankCountry = recipient.country;
+		}
+	};
 </script>
 
 {#if open && recipient != undefined}
@@ -54,7 +60,8 @@
 				{ title: 'Banking', name: 'Banking' },
 				{ title: 'Accounting', name: 'Accounting', visibility: Boolean(fullRecipient.qboExists) },
 			]}
-			bind:activeComponent />
+			bind:activeComponent
+		/>
 
 		<div id="newCustomer">
 			<div class="row w100 {activeComponent == 'Contact' ? '' : 'dn'}">
@@ -93,8 +100,12 @@
 							bind:selectedValue={recipient.country}
 							placeholder={_.GetLabel('Choose a country')}
 							items={countries}
-							on:select={() => getState(recipient.country)}
-							itemsConstructor="text:name,value:code" />
+							on:select={() => {
+								getState(recipient.country);
+								defaultBankCountry();
+							}}
+							itemsConstructor="text:name,value:code"
+						/>
 					</div>
 					<div class="mb-3">
 						<Input id="rec_address1" bind:value={recipient.address1} required={recipient.bankAccountNum} label="Address 1" />
@@ -115,7 +126,8 @@
 							allowProgrammaticUpdate
 							bind:selectedValue={recipient.state}
 							placeholder="Choose a state"
-							itemsConstructor="text:Value,value:ID" />
+							itemsConstructor="text:Value,value:ID"
+						/>
 					</div>
 					<div class="mb-3">
 						<Input id="rec_zip" bind:value={recipient.zip} required={recipient.bankAccountNum} label="Zip" />
@@ -137,16 +149,18 @@
 							label="Currency"
 							bind:selectedValue={recipient.bankCurrency}
 							items={fullRecipient.bankCurrency}
-							itemsConstructor="text:Value,value:ID" />
+							itemsConstructor="text:Value,value:ID"
+						/>
 					</div>
 					<div class="mb-3">
 						<Dropdown
 							search
 							label="Country"
-							bind:selectedValue={recipient.country}
+							bind:selectedValue={recipient.bankCountry}
 							items={countries}
 							placeholder={_.GetLabel('Choose a country')}
-							itemsConstructor="text:name,value:code" />
+							itemsConstructor="text:name,value:code"
+						/>
 					</div>
 					<div class="mb-3">
 						<Input bind:value={recipient.bankFirstName} label="First Name" />
@@ -177,7 +191,8 @@
 								forceDefault={[{ Value: 'None', ID: 0 }]}
 								bind:selectedValue={recipient.categoryID}
 								items={fullRecipient.addressCategories}
-								itemsConstructor="text:Value,value:ID" />
+								itemsConstructor="text:Value,value:ID"
+							/>
 						</div>
 						<div class="mb-3">
 							<Dropdown label="QBO Vendor" bind:selectedValue={recipient.accountingVendor} items={fullRecipient.accountingVendor} itemsConstructor="text:Value,value:ID" />

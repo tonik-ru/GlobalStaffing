@@ -29,7 +29,7 @@
 
 	let isMounted = false;
 	onMount(async () => {
-		if (NewRecipient.country) {
+		if (NewRecipient && NewRecipient.country && !NewRecipient.bankCountry) {
 			NewRecipient.bankCountry = NewRecipient.country;
 		}
 		isMounted = true;
@@ -61,7 +61,8 @@
 					flags
 					label="Bank Country *"
 					itemsConstructor="text:Value,value:ID"
-					bind:selectedValue={NewRecipient.bankCountry} />
+					bind:selectedValue={NewRecipient.bankCountry}
+				/>
 			</div>
 			<div class="col-12">
 				<Input destroyCleanupValue="" label={NewRecipient.bankCountry == 'US' ? 'Account Number *' : 'Account Number/IBAN *'} required bind:value={NewRecipient.bankAccountNum} />
@@ -83,7 +84,8 @@
 					label="Destination Currency *"
 					items={PaymentsInterface.recipient.data.bankCurrency.filter((i) => i.ID)}
 					itemsConstructor="text:Value,value:ID"
-					bind:selectedValue={NewRecipient.bankCurrency} />
+					bind:selectedValue={NewRecipient.bankCurrency}
+				/>
 			</div>
 			<div class="col-12">
 				<Dropdown
@@ -92,7 +94,8 @@
 					label="Wire Type *"
 					items={PaymentsInterface.recipient.data.bankCompanyType}
 					itemsConstructor="text:Value,value:ID"
-					bind:selectedValue={NewRecipient.bankCompanyType} />
+					bind:selectedValue={NewRecipient.bankCompanyType}
+				/>
 			</div>
 			<div class="col-12">
 				<Dropdown
@@ -101,7 +104,8 @@
 					label="Account Type *"
 					items={PaymentsInterface.recipient.data.bankAccountType}
 					itemsConstructor="text:Value,value:ID"
-					bind:selectedValue={NewRecipient.bankAccountType} />
+					bind:selectedValue={NewRecipient.bankAccountType}
+				/>
 			</div>
 
 			<div class="col-12">
