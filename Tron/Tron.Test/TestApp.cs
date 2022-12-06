@@ -11,8 +11,11 @@ namespace Tron.Test
     {
         public async Task LoadTransactions()
         {
-            //var api = new ApiClient("https://api.shasta.trongrid.io", "");
-            //var w = new Wallet(null, () => api);
+            var api = new ApiClient("http://172.20.250.175:8090", "");
+            var w = new Wallet(null, () => api);
+            var cp = await w.GetChainParameters();
+
+            var r1 = w.GetTRC20Transactions(new HashSet<string>(), new HashSet<string>(), 46414542).Result;
 
             //try
             //{

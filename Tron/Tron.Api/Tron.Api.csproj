@@ -61,6 +61,7 @@
     <Compile Include="Model\BlockInfo.cs" />
     <Compile Include="Model\BlockLoadedEvent.cs" />
     <Compile Include="Model\CallContractRequest.cs" />
+    <Compile Include="Model\ChainParams.cs" />
     <Compile Include="Model\EncodedFunctionNames.cs" />
     <Compile Include="Model\Enums.cs" />
     <Compile Include="Model\BlockTransactions.cs" />

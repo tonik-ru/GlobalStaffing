@@ -64,7 +64,7 @@ namespace Tron.Api
             var r = await apiClient.TransferTRC20(AddressUtils.ConvertAddressTo42(ownerAddress), AddressUtils.ConvertAddressTo42(contractAddress), paramStr, fee).ConfigureAwait(false);
             if (r.transaction?.txID == null)
                 throw new ApplicationException("Failed to create transaction");
-            
+
             var signature = pk.SignHash(r.transaction.txID);
             var res = new PreparedTransaction { transaction = r.transaction, signatures = new string[] { signature } };
             return res;
@@ -208,7 +208,7 @@ namespace Tron.Api
                     var to = WalletAddress.Encode58CheckPrefix(Utils.FromHexToByteArray(l.topics[2]));
 
                     if (decodedAddresses != null && decodedAddresses.Any()
-                        && !decodedAddresses.Contains(from) 
+                        && !decodedAddresses.Contains(from)
                         && !decodedAddresses.Contains(to))
                         continue;
 
@@ -287,6 +287,11 @@ namespace Tron.Api
             var r = await apiClient.GetBlockByNum(blockNum);
             OnBlockLoaded(blockNum, r.block_header.raw_data.timestamp);
             return r.block_header.raw_data.timestamp;
+        }
+
+        public Task<ChainParams> GetChainParameters()
+        {
+            return apiClient.GetChainParameters();
         }
     }
 }

@@ -21,7 +21,8 @@ Namespace BlockchainAccess
         Private _txLoader As TronTxLoader
         Private _blockNumCachePeriod As TimeSpan = TimeSpan.FromSeconds(15)
 
-        Private Const _feePerEnergy = 420D
+        'this will be updated in GetFeeRates
+        Private _feePerEnergy As Decimal = 420D
 
         Public Sub New(apiUrl As String, apiSecret As String)
             Init(apiUrl, apiSecret)
@@ -254,7 +255,10 @@ Namespace BlockchainAccess
             Return str
         End Function
 
-        Public Function GetFeeRates() As Task(Of Dictionary(Of String, BigInteger)) Implements IBlockchainAccess.GetFeeRates
+        Public Async Function GetFeeRates() As Task(Of Dictionary(Of String, BigInteger)) Implements IBlockchainAccess.GetFeeRates
+            Dim cps = Await Core.Executor.ExecuteWithRetryAsync(Function() _wallet.GetChainParameters(), 5).ConfigureAwait(False)
+            _feePerEnergy = cps.ChainParameter.First(Function(x) x.Key = "getEnergyFee").Value
+
             Dim output = New Dictionary(Of String, BigInteger)
             output.Add("recommended", New BigInteger(_feePerEnergy))
             output.Add("safeLow", New BigInteger(_feePerEnergy))
@@ -262,7 +266,7 @@ Namespace BlockchainAccess
             output.Add("fast", New BigInteger(_feePerEnergy))
             output.Add("fastest", New BigInteger(_feePerEnergy))
 
-            Return Task.FromResult(output)
+            Return output
         End Function
 
         Public Function GetRecommendedFeeRates() As IDictionary(Of String, Decimal) Implements IBlockchainAccess.GetRecommendedFeeRates

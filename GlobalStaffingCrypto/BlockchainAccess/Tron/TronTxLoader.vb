@@ -139,7 +139,7 @@ Namespace BlockchainAccess
             Dim blocksToDelete = New List(Of ULong)
             Using _knownBlocksLock.UseWait()
                 For Each kvp In _knownBlocks
-                    If kvp.Value.InsertDate - DateTime.Now > _maxBlockCacheAge Then blocksToDelete.Add(kvp.Key)
+                    If kvp.Value.InsertDate + _maxBlockCacheAge < DateTime.Now Then blocksToDelete.Add(kvp.Key)
                 Next
                 For Each k In blocksToDelete
                     _knownBlocks.Remove(k)

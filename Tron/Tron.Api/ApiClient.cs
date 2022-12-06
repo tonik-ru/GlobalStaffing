@@ -120,6 +120,12 @@ namespace Tron.Api
             return ExecuteRequest<Transaction2>(req, new { value = txId });
         }
 
+        public Task<ChainParams> GetChainParameters()
+        {
+            var req = new RestRequest($"/wallet/getchainparameters", Method.POST);
+            return ExecuteRequest<ChainParams>(req);
+        }
+
         public Task<object> SignTransaction(object tx, string privateKey)
         {
             var p = new { transaction = tx, privateKey };
