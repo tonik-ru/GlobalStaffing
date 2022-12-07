@@ -190,7 +190,11 @@
 									/>
 								</div>
 							</div>
-							<ToggleSwitch className="ms-auto mt-3" bind:checked={ui_emailCodeExists} on:uncheck={() => coreSettings.saveEmailSecret()} />
+							<ToggleSwitch
+								className="ms-auto mt-3"
+								bind:checked={ui_emailCodeExists}
+								on:uncheck={() => $SettingsInterface.data.loggedUser.emailSecretCodeExists && coreSettings.saveEmailSecret()}
+							/>
 						</div>
 					</div>
 				{/if}
