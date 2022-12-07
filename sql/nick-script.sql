@@ -1875,6 +1875,8 @@ else if (select count(1) from users where username = @username and password = @p
 	set @status = 2  --invalid credentials
 else if (select count(1) from ipControl where userid= @id) > 0 and (select count(1) from ipControl where userid= @id and ipAddress = @ipAddress and whiteList = 1)  = 0
 	set @status = 3 --bad IP
+else if (select count(1) from userCustomer uc inner join customer c on c.id = uc.customerID where uc.userID = @id and c.themeID = @themeID) = 0
+	set @status = 2  --wrong theme access
 
 
 --------------------------

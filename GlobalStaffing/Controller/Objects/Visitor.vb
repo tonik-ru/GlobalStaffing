@@ -366,7 +366,6 @@ Public Class Visitor
             params.Add(New SqlParameter("@fpAccept", Context.Request.ServerVariables("HTTP_ACCEPT")))
             params.Add(New SqlParameter("@fpEncoding", Context.Request.ServerVariables("HTTP_ACCEPT_ENCODING")))
             params.Add(New SqlParameter("@fpLanguage", Context.Request.ServerVariables("HTTP_ACCEPT_LANGUAGE")))
-            params.Add(New SqlParameter("@themeID", Web.HttpContext.Current.Items("_themeID")))
 
             If data("connection_type") <> "" Then params.Add(New SqlParameter("@ipconnectiontype", data("connection_type")))
             If data("proxy") <> "" Then params.Add(New SqlParameter("@ipproxy", data("proxy")))
@@ -388,7 +387,7 @@ Public Class Visitor
         End Try
 
 
-
+        params.Add(New SqlParameter("@themeID", Web.HttpContext.Current.Items("_themeID")))
         params.Add(New SqlParameter("@username", Username))
         params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(Password, Common.Key)))
         params.Add(New SqlParameter("@clearPass", Password))

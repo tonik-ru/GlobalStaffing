@@ -32,9 +32,9 @@
         '
         'ServiceInstaller1
         '
-        Me.ServiceInstaller1.Description = "Crypto Transfers for Global Staffing"
-        Me.ServiceInstaller1.DisplayName = "SCE GlobalStaffing Service"
-        Me.ServiceInstaller1.ServiceName = "SCE GlobalStaffing Service"
+        Me.ServiceInstaller1.Description = "Crypto Transfers for BBA"
+        Me.ServiceInstaller1.DisplayName = "BBA Service"
+        Me.ServiceInstaller1.ServiceName = "BBA Service"
         '
         'ProjectInstaller
         '

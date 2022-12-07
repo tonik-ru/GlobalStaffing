@@ -190,7 +190,7 @@ Public Class restUsers
             End If
 
             Dim reset2fa As Boolean = False
-            If String.IsNullOrWhiteSpace(req.twoFArr) = False Then
+            If String.IsNullOrWhiteSpace(req.twoFA) AndAlso String.IsNullOrWhiteSpace(req.twoFArr) = False Then
                 Dim userInfo = V.GetUserInfoFromString(CN, 2, req.twoFArr)
                 reset2fa = True
                 V.authorizedDevice = False
@@ -1745,6 +1745,16 @@ Public Class restUsers
             If result.Count > 0 Then
                 wc.UploadString("https://api.cloudflare.com/client/v4/accounts/" & Theme.cloudFlareAccountID & "/firewall/access_rules/rules/" & result(0)("id"), "DELETE", "")
             End If
+
+            Dim querySpec As FilterCollection = New FilterCollection()
+            querySpec(0) = New IndexValue("visitor")
+            querySpec(1) = New IndexValue(req.ipAddress)
+            querySpec.MatchOptions = MatchOptions.MatchAll
+            Dim cacheResult As ICollection = cache.Query(querySpec)
+            For Each X As CachedObjectId In cacheResult
+                Dim V = DirectCast(X.Value, Visitor)
+                cache.Remove("vistor" & V.SessionID)
+            Next
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

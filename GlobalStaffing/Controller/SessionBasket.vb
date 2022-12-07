@@ -214,11 +214,13 @@ Public Class SessionBasket
                     value.IsDirty = False
                     value.SessionID = sessionID
                     cache.Insert("vistor" & sessionID, value, New CreatePolicy(visitorCacheMinutes, False, ObjectPreemptionPriority.NotRemovable, Nothing, True), True, False)
+                    Dim metadata As New ObjectMetadata()
+                    metadata.IndexCollection(0) = New IndexValue("visitor")
+                    metadata.IndexCollection(1) = New IndexValue(value.IPAddress)
                     If value.IsLoggedIn Then
-                        Dim metadata As New ObjectMetadata()
-                        metadata.IndexCollection(0) = New IndexValue(value.ActiveCustomer.ID)
-                        cache.SetMetadata("vistor" & sessionID, metadata, True)
+                        metadata.IndexCollection(2) = New IndexValue(value.ActiveCustomer.ID)
                     End If
+                    cache.SetMetadata("vistor" & sessionID, metadata, True)
                 End If
             Else
                 If cache.Contains("vistor" & sessionID) Then
@@ -233,7 +235,8 @@ Public Class SessionBasket
     Public Shared Function LoggedInIntoCustomer(CustomerID As Integer) As List(Of Visitor)
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
         Dim querySpec As FilterCollection = New FilterCollection()
-        querySpec(0) = New IndexValue(CustomerID)
+        querySpec(0) = New IndexValue("visitor")
+        querySpec(2) = New IndexValue(CustomerID)
         querySpec.MatchOptions = MatchOptions.MatchAll
 
         Dim result As ICollection = cache.Query(querySpec)

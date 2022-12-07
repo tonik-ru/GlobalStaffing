@@ -19,6 +19,8 @@ Public Class NftHarvestStatsHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Try
+            Return
+
             Dim alerts As New SortedDictionary(Of String, List(Of List(Of String)))
 
             Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetNFTHarvestData", Nothing).ConfigureAwait(False)
