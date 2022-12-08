@@ -16,21 +16,25 @@ self.addEventListener('message', (event) => {
 // clean old assets
 cleanupOutdatedCaches();
 
+let filteredManifest = self.__WB_MANIFEST;
+
 const hostname = location.hostname || undefined;
 const themeID = themeIDByDomain[hostname] || 1;
-const filteredManifest = self.__WB_MANIFEST.filter((entry: any) => {
-	if (entry.url.startsWith('assets/') || (entry.url.startsWith('ContentTheme/') && !entry.url.startsWith(`ContentTheme/${themeID}`)) || entry.url.indexOf('@sumsub') > -1) {
-		return false;
-	}
-	return true;
-});
-filteredManifest.map((entry: any) => {
-	if (entry.url.endsWith('main.js') || entry.url.endsWith('.html')) {
-		entry.revision = version;
-	} else {
-		entry.revision = null;
-	}
-});
+if (filteredManifest) {
+	filteredManifest = filteredManifest.filter((entry: any) => {
+		if (entry.url.startsWith('assets/') || (entry.url.startsWith('ContentTheme/') && !entry.url.startsWith(`ContentTheme/${themeID}`)) || entry.url.indexOf('@sumsub') > -1) {
+			return false;
+		}
+		return true;
+	});
+	filteredManifest.map((entry: any) => {
+		if (entry.url.endsWith('main.js') || entry.url.endsWith('.html')) {
+			entry.revision = version;
+		} else {
+			entry.revision = null;
+		}
+	});
+}
 
 // self.__WB_MANIFEST is default injection point
 precacheAndRoute(filteredManifest);
