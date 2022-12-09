@@ -16,12 +16,13 @@ self.addEventListener('message', (event) => {
 // clean old assets
 cleanupOutdatedCaches();
 
-let filteredManifest = self.__WB_MANIFEST;
-
+let filteredManifest = [];
+const selfManifest = self.__WB_MANIFEST;
 const hostname = location.hostname || undefined;
 const themeID = themeIDByDomain[hostname] || 1;
-if (filteredManifest) {
-	filteredManifest = filteredManifest.filter((entry: any) => {
+
+if (selfManifest) {
+	filteredManifest = selfManifest.filter((entry: any) => {
 		if (entry.url.startsWith('assets/') || (entry.url.startsWith('ContentTheme/') && !entry.url.startsWith(`ContentTheme/${themeID}`)) || entry.url.indexOf('@sumsub') > -1) {
 			return false;
 		}

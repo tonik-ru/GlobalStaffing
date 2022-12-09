@@ -103,6 +103,15 @@ export const exchangeTypes = {
 		Pending: 0,
 		Approved: 1,
 		Synced: 2,
+	},
+	swInstallingState = {
+		activated: 'activated',
+		activating: 'activating',
+		initial: 'initial',
+		installing: 'installing',
+		installed: 'installed',
+		parsed: 'parsed',
+		redundant: 'redundant'
 	};
 
 export const findById = (id, array) => {

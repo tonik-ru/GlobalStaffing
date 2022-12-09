@@ -24,9 +24,6 @@ const appVersionND = appVersion.replaceAll(".","")
 let production = process.env.NODE_ENV === 'production';
 let serverMode = false; // used to handle differnt API endpoints // localhost:44339 or globaltest.com // will also set PRODUCTION to TRUE!
 
-const ICONSVERSION = 1002;
-const VENDORSVERSION = 1002;
-
 function deleteOldSprites() {
 	fs.readdir('public', (err, files) => {
 		if (err) return;
@@ -41,7 +38,7 @@ function deleteOldSprites() {
 function buildSprite() {
 	const cache = new Map();
 	compilerIcons(cache, null, {iconDirs: [path.resolve(process.cwd(), 'assets/content/icons')], symbolId: '[name]'}).then((response) => {
-		fs.writeFile(production ? `public/sprites-${ICONSVERSION}.svg` : 'assets/sprites.svg', `<svg xmlns="http://www.w3.org/2000/svg">${response.insertHtml}</svg>`, err => {
+		fs.writeFile(production ? `public/sprites-${appVersionND}.svg` : 'assets/sprites.svg', `<svg xmlns="http://www.w3.org/2000/svg">${response.insertHtml}</svg>`, err => {
 			if (err) {
 			  	console.error(err);
 			} else {
@@ -211,19 +208,15 @@ export default defineConfig({
 					}
 					return '[name].[ext]';
 				},
-				
-				// chunkFileNames: (chunk) => {
-				// 	const hash = createHash('md5')
-				// 		.update(Object.values(chunk.modules).map(m => m.code).join())
-				// 		.digest('hex')
-				// 		.substring(0, 8);
-				// 	return '[name]-' + hash + '.js'
-				// },
 				chunkFileNames: (chunk) => {
 					if (chunk.name.startsWith('vendor')) {
-						return `[name]-${VENDORSVERSION}.js`;
+						return `[name]-${appVersionND}.js`;
 					}
-					return '[name]-[hash].js';
+					const hash = createHash('md5')
+						.update(Object.values(chunk.modules).map(m => m.code).join())
+						.digest('hex')
+						.substring(0, 8);
+					return `[name]-${hash}.js`;
 				},
 				entryFileNames: `[name].js`
 			},
@@ -242,6 +235,6 @@ export default defineConfig({
 		'process.env.SERVERMODE': serverMode,
 		"__AppVersion__": appVersion,
 		"__AppVersionND__": appVersionND,
-		"__ICONSVERSION__" : ICONSVERSION
+		"__ICONSVERSION__" : appVersionND
 	},
 });

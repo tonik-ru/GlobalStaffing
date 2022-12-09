@@ -24,7 +24,7 @@
 	import './css/webapp_low.css';
 	// import topPageLoader from './components/loaders/topPageLoader.js';
 	// import fullPageLoader from './components/loaders/FullpageLoader.js';
-
+	
 	const storage = new Storage();
 	let modalOpen = false,
 		appStarted = false,
@@ -57,7 +57,7 @@
 		$themeData.defaults.statusBarColor = themeSettings.statusBarColor;
 		updateStatusBarColor();
 		// if (isProduction) {
-		await bbaRegisterSW();
+		// await bbaRegisterSW();
 		// }
 
 		// if (isProduction && hostname != "localhost" && hostname.indexOf("globaltest") < 0 ) {
@@ -99,8 +99,7 @@
 			});
 		}
 
-		let appStartLoader = document.getElementById('appStartLoader');
-		if (appStartLoader) appStartLoader.remove();
+		document.getElementById('appStartLoader')?.remove();
 	});
 
 	const pageLoaded = () => {
