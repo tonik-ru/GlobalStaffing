@@ -168,6 +168,7 @@
 										label="Date of Birth"
 										disabled={$KYCInterface.objects.kycData.dob && !$KYCInterface.objects.kycData.dob.startsWith('000')}
 										size="lg"
+										min18Years
 										bind:value={$KYCInterface.objects.kycDataNew.dob}
 									/>
 								</div>

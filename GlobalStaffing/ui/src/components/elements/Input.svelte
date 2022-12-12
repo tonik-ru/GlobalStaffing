@@ -29,11 +29,8 @@
 		componentClass: string = '',
 		placeholder: string = '',
 		format: string = '', // supported: "currency"
-		// decimals = undefined,
 		selectAll = undefined,
 		onInput = undefined,
-		// onFocus = undefined,
-		// onBlur = undefined,
 		onKeyPress = undefined,
 		onKeyUp = undefined,
 		onKeyDown = undefined,
@@ -44,6 +41,7 @@
 		hideErrorMessage = undefined,
 		min = undefined, // will be used for min number, min date (for expiration date fields)
 		max = undefined, // will be used for max number, max date (for expiration date fields)
+		min18Years = false,
 		autoFocus = false,
 		nativeAutocomplete = true,
 		disabled = false,
@@ -299,6 +297,7 @@
 
 								let event_input = new Event('input');
 								ref.dispatchEvent(event_input);
+								errorHandler();
 							});
 							picker.on('before:click', (target) => {
 								_setTop = false;
@@ -551,6 +550,22 @@
 				if (ref) {
 					ref.setAttribute('maxlength', null);
 				}
+			}
+		}
+
+		if (min18Years) {
+			let vDate = new Date(value).getTime();
+			let nowDate = new Date().getTime();
+
+			let ageDifMs = nowDate - vDate;
+			let ageDate = new Date(ageDifMs); // miliseconds from epoch
+			let age = Math.abs(ageDate.getUTCFullYear() - 1970);
+			console.log(age);
+			if (age < 18) {
+				error = true;
+				errorMessage = 'User must be at least 18 years old!';
+			} else {
+				error = false;
 			}
 		}
 
