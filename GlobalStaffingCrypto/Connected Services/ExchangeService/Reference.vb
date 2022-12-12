@@ -4383,6 +4383,9 @@ Namespace ExchangeService
         Private BalancesField() As ExchangeService.BalanceInfo
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private CustomerIdField As System.Nullable(Of Integer)
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private EmailField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -4420,6 +4423,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.BalancesField, value) <> true) Then
                     Me.BalancesField = value
                     Me.RaisePropertyChanged("Balances")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property CustomerId() As System.Nullable(Of Integer)
+            Get
+                Return Me.CustomerIdField
+            End Get
+            Set
+                If (Me.CustomerIdField.Equals(value) <> true) Then
+                    Me.CustomerIdField = value
+                    Me.RaisePropertyChanged("CustomerId")
                 End If
             End Set
         End Property
@@ -7561,6 +7577,12 @@ Namespace ExchangeService
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private TitleField As String
         
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private WithdrawDescField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private WithdrawEnableField As Boolean
+        
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
             Get
@@ -7658,6 +7680,32 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.TitleField, value) <> true) Then
                     Me.TitleField = value
                     Me.RaisePropertyChanged("Title")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property WithdrawDesc() As String
+            Get
+                Return Me.WithdrawDescField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.WithdrawDescField, value) <> true) Then
+                    Me.WithdrawDescField = value
+                    Me.RaisePropertyChanged("WithdrawDesc")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property WithdrawEnable() As Boolean
+            Get
+                Return Me.WithdrawEnableField
+            End Get
+            Set
+                If (Me.WithdrawEnableField.Equals(value) <> true) Then
+                    Me.WithdrawEnableField = value
+                    Me.RaisePropertyChanged("WithdrawEnable")
                 End If
             End Set
         End Property
