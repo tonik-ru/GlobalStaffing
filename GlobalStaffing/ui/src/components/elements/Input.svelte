@@ -449,10 +449,6 @@
 			error = true;
 			errorMessage = ''; // just resetting error message
 		} else if (typeof value === 'string' && value.includes('  ')) {
-			// preventing multiple spaces in input
-			// if (ref) { WHAT IS THIS??
-			// 	ref.setAttribute('maxlength', ref.value.length - 1);
-			// }
 			error = true;
 			errorMessage = 'Multiple spaces are not allowed';
 		} else if (pattern && value && !value.match(pattern)) {
