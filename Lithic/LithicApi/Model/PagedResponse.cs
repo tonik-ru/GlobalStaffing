@@ -6,7 +6,22 @@ using System.Threading.Tasks;
 
 namespace LithicApi.Model
 {
-    public class PagedResponse<T>
+    public interface IPagedResponse
+    {
+        int Page { get; set; }
+        int TotalEntries { get; set; }
+        int TotalPages { get; set; }
+    }
+
+    public interface IPagedResponse<T> : IPagedResponse
+    {
+        //int Page { get; set; }
+        //int TotalEntries { get; set; }
+        //int TotalPages { get; set; }
+        List<T>  Data { get; set; }
+    }
+
+    public class PagedResponse<T> : IPagedResponse<T>
     {
         public int Page { get; set; }
         public int TotalEntries { get; set; }

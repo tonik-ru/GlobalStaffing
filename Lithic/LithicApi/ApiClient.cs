@@ -7,9 +7,36 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Web.UI;
 
 namespace LithicApi
 {
+    public class PagedResponseResult<T> where T : IPagedResponse, new()
+    {
+        private ApiClient _client;
+        private RestRequest _request;
+        private T _curData;
+
+        public T CurData { get { return _curData; } }
+
+        public PagedResponseResult(ApiClient client, RestRequest request, T lastResult)
+        {
+            _client = client;
+            _request = request;
+            _curData = lastResult;
+        }
+
+        public async Task<bool> Read()
+        {
+            if (_curData != null && _curData.Page >= _curData.TotalPages) return false;
+
+            int pageNum = (_curData?.Page ?? 0) + 1;
+            _request.AddQueryParameter("page", $"{pageNum}");
+            _curData = await _client.ExecuteRequest<T>(_request).ConfigureAwait(false);
+            return true;
+        }
+    }
+
     public class ApiClient
     {
         private RestClient _client;
@@ -22,7 +49,8 @@ namespace LithicApi
             {
                 var jss = new Newtonsoft.Json.JsonSerializerSettings
                 {
-                    ContractResolver = new DefaultContractResolver { NamingStrategy = new SnakeCaseNamingStrategy() }
+                    ContractResolver = new DefaultContractResolver { NamingStrategy = new SnakeCaseNamingStrategy() },
+                    NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore
                 };
                 jss.Converters.Add(new Newtonsoft.Json.Converters.StringEnumConverter());
                 var js = new JsonNetSerializer(jss);
@@ -31,6 +59,31 @@ namespace LithicApi
             );
             _client.AddDefaultHeader("Authorization", apiKey);
         }
+
+        public async Task<PagedResponseResult<AuthRuleResponse>> ListAuthRules(int pageSize)
+        {
+            var req = new RestRequest($"/v1/auth_rules");
+            req.AddQueryParameter("page_size", $"{pageSize}");
+            var res = await ExecuteRequest<AuthRuleResponse>(req).ConfigureAwait(false);
+            return new PagedResponseResult<AuthRuleResponse>(this, req, res);
+        }
+
+        public Task<object> CreateAuthRule(CreateAuthRuleRequest r)
+        {
+            var req = new RestRequest($"/v1/auth_rules", Method.POST);
+            return ExecuteRequest<object>(req, r);
+        }
+
+        public async Task<PagedResponseResult<AccountResponse>> ListAccountsV2(int pageSize, DateTime startDate, DateTime endDate)
+        {
+            var req = new RestRequest($"/v1/accounts");
+            req.AddQueryParameter("page_size", $"{pageSize}");
+            req.AddQueryParameter("begin", $"{startDate:yyyy-MM-dd}");
+            req.AddQueryParameter("end", $"{endDate:yyyy-MM-dd}");
+            var res = await ExecuteRequest<AccountResponse>(req).ConfigureAwait(false);
+            return new PagedResponseResult<AccountResponse>(this, req, res);
+        }
+
 
         public Task<AccountResponse> ListAccounts(int page, int pageSize, DateTime startDate, DateTime endDate)
         {
@@ -59,7 +112,7 @@ namespace LithicApi
             if (spendLimit.Monthly > -1)
                 dict.Add("monthly", spendLimit.Monthly);
             dict.AddIfNotEmpty("verification_address", address);
-          
+
             return ExecuteRequest<AccountInfo>(req, dict);
         }
 
@@ -123,6 +176,23 @@ namespace LithicApi
             return ExecuteRequest<CardInfo>(req, dict);
         }
 
+        public Task<CardInfo> CreateCard(CreateCardRequest r)
+        {
+            var req = new RestRequest($"/v1/cards", Method.POST);
+            var dict = new Dictionary<string, object>();
+            dict.AddIfNotEmpty("account_token", r.AccountToken);
+            dict.AddIfNotEmpty("funding_token", r.FundingToken);
+            dict.AddIfNotEmpty("type", r.Type);
+            dict.AddIfNotEmpty("memo", r.Memo);
+            dict.AddIfNotEmpty("spend_limit", r.SpendLimit);
+            dict.AddIfNotEmpty("spend_limit_duration", r.SpendLimitDuration);
+            dict.AddIfNotEmpty("auth_rule_token", r.AuthRuleToken);
+            dict.AddIfNotEmpty("state", r.State);
+            dict.AddIfNotEmpty("pin", r.Pin);
+
+            return ExecuteRequest<CardInfo>(req, dict);
+        }
+
         public Task<ListFundingSourcesResponse> ListFundingSources()
         {
             var req = new RestRequest($"/v1/funding_sources");
@@ -143,7 +213,7 @@ namespace LithicApi
         {
             var req = new RestRequest($"/v1/funding_sources", Method.POST);
             var dict = new Dictionary<string, object>();
-            dict.AddIfNotEmpty("validation_method", "BANK"); 
+            dict.AddIfNotEmpty("validation_method", "BANK");
             dict.AddIfNotEmpty("account_name", accountName);
             dict.AddIfNotEmpty("account_number", accountNumber);
             dict.AddIfNotEmpty("account_token", accountToken);
@@ -181,8 +251,7 @@ namespace LithicApi
             return ExecuteRequest<Transaction>(req);
         }
 
-
-        protected async Task<T> ExecuteRequest<T>(IRestRequest req, object body = null) where T : new()
+        public async Task<T> ExecuteRequest<T>(IRestRequest req, object body = null) where T : new()
         {
             if (body != null)
                 req.AddJsonBody(body);

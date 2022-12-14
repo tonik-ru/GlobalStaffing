@@ -55,9 +55,11 @@
     <Compile Include="ApiClient.cs" />
     <Compile Include="Model\AccountResponse.cs" />
     <Compile Include="Model\AddressObject.cs" />
+    <Compile Include="Model\AuthRule.cs" />
     <Compile Include="Model\BusinessEntityObject.cs" />
     <Compile Include="Model\CardInfo.cs" />
     <Compile Include="Model\CreateAccountHolderResponse.cs" />
+    <Compile Include="Model\CreateCardRequest.cs" />
     <Compile Include="Model\DictionaryHelper.cs" />
     <Compile Include="Model\Enums.cs" />
     <Compile Include="Model\ErrorResponse.cs" />
