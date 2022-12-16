@@ -19,8 +19,6 @@ Public Class NftHarvestStatsHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Try
-            Return
-
             Dim alerts As New SortedDictionary(Of String, List(Of List(Of String)))
 
             Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetNFTHarvestData", Nothing).ConfigureAwait(False)
@@ -143,7 +141,7 @@ Public Class NftHarvestStatsHandler
                             'get pending balance
                             If H.apiKey <> "" AndAlso H.userID <> "" Then
                                 Using client = New HttpClient
-                                    Dim url = "http://199.19.74.152:8002/ViaBtcService/rest/GetAccountBalance"
+                                    Dim url = "http://10.50.100.81:8002/ViaBtcService/rest/GetAccountBalance"
                                     Dim payload = "{""request"": {""ApiKey"": """ & H.apiKey & """,""SubAccountId"": " & H.userID & ",""CoinCode"": ""BTC""}}"
 
                                     Dim req = New HttpRequestMessage(HttpMethod.Post, url) With {

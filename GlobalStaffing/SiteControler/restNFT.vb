@@ -735,9 +735,8 @@ Public Class restNFT
     Public Shared Function SaveNFTWithdrawAmount(Request As HttpRequestMessage, req As SaveNFTWithdrawAmountInput) As HttpResponseMessage
         Dim NFT = SessionBasket.NFTs().FirstOrDefault(Function(x) x.id = req.nftID)
         NFT.harvestList(0).minimalPaymentAmount = req.amount
-
         Using client = New HttpClient
-            Dim url = "http://199.19.74.152:8002/ViaBtcService/rest/UpdateMinimalPayment"
+            Dim url = "http://10.50.100.81:8002/ViaBtcService/rest/UpdateMinimalPayment"
             Dim payload = "{""request"": {""ApiKey"": """ & NFT.harvestList(0).apiKey & """,""SubAccountId"": " & NFT.harvestList(0).userID & ",""MinimalPaymentAmount"": """ & req.amount & """}}"
 
             Dim reqH = New HttpRequestMessage(HttpMethod.Post, url) With {

@@ -71,7 +71,7 @@ namespace PaymentGateway.Helpers
             sqlParams.Add(new SqlParameter("@customerID", customerId));
             sqlParams.Add(new SqlParameter("@typeID", typeId));
             sqlParams.Add(new SqlParameter("@orderID", orderId));
-            sqlParams.Add(new SqlParameter("@walletOrderId", walletOrderId));
+            sqlParams.Add(new SqlParameter("@orderId", walletOrderId));
 
             if (refundParentId != null) sqlParams.Add(new SqlParameter("@refundParentID", refundParentId));
             if (replenishParentID != null) sqlParams.Add(new SqlParameter("@replenishParentID", replenishParentID));

@@ -176,7 +176,7 @@ Public Class KYC
     End Sub
 
     Public Sub Save(CN As SqlConnection, Optional lockUser As Integer = -1, Optional lockCustomer As Customer.eActiveStatus = Customer.eActiveStatus.None)
-        If Dob < #1/1/1911# Then
+        If Dob < #1/1/1911# OrElse Dob.AddYears(18) > Today Then
             Throw New Exception("DOB is required")
         End If
 
