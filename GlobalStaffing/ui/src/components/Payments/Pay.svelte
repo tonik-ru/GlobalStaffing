@@ -314,7 +314,7 @@
 				<Estimates {PaymentsInterface} {payments} />
 			{/if}
 		{:else}
-			<div class="col-12">
+			<div class="col-12 d-flex flex-column">
 				<SvgIcon icon="/nopack/animated-success" size={90} className="AlignCenter" />
 				<h4 class="mt-3 mb-4 AlignCenter">Payment Successful</h4>
 
