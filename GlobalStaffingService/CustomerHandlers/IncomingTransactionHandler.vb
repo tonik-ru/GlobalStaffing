@@ -250,7 +250,7 @@ Public Class IncomingTransactionHandler
 
             If AddressList.Any(Function(x) x.ToLower() = T.From.ToLower()) OrElse T.Direction = eTransferEventDirection.Outgoing Then
                 Await ProcessOutgoingTx(T)
-                affectedWallets.Add(New WalletChangeInfo With {.Address = T.From, .Coin = T.Coin})
+                affectedWallets.Add(New WalletChangeInfo With {.Address = T.From, .coin = T.Coin})
 
                 Continue For
             End If
