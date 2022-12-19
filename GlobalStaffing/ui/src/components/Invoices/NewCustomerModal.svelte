@@ -1,6 +1,6 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
-	import { Modal, Input, Dropdown, Tabs } from '../../services/elements';
+	import { Modal, Input, Dropdown, Tabs, Phone } from '../../services/elements';
 	import { createEventDispatcher, onMount } from 'svelte';
 	import { Validate } from './../../services/utilities/validate';
 	import { getCountries, getStates } from '../../services/misc/getCountriesStates';
@@ -76,7 +76,7 @@
 						<Input bind:value={recipient.company} label="Company or Full Name" required={recipient.bankAccountNum} />
 					</div>
 					<div class="mb-3">
-						<Input bind:value={recipient.phone} label="Phone" />
+						<Phone label="Phone" bind:fullNumber={recipient.phone} />
 					</div>
 					<div class="mb-3">
 						<Input bind:value={recipient.ein} label="Tax ID" required={recipient.bankAccountNum} />
