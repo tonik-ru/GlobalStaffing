@@ -21,7 +21,7 @@ Public Class BlockchainDetail
     Public Property btcOutputs As BtcOutput()
     Public Property Network As String
     Public Property GasCoinCode As String
-    Public Property GasAmount As Decimal
+    'Public Property GasAmount As Decimal
 
     Public ReadOnly Property gasUsedEth As Decimal
         Get

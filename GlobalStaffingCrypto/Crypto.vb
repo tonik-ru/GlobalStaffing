@@ -219,7 +219,7 @@ Public Class Crypto
         Dim fCoin = coins.First
         Dim accessor = ResolveChainAccessor(fCoin, extData)
         If accessor IsNot Nothing Then
-            accessor.GetBlockTransactionsAsync(coins, startBlock, endBlock, getIncoming, getOutgoing).ConfigureAwait(False)
+            Return Await accessor.GetBlockTransactionsAsync(coins, startBlock, endBlock, getIncoming, getOutgoing).ConfigureAwait(False)
         ElseIf fCoin.isBtcBlockchain Then
             Return Await Bitcoin.GetBlockTransactionsAsync(startBlock, endBlock, getIncoming, getOutgoing).ConfigureAwait(False)
         ElseIf fCoin.isbbEthBlockchain Then

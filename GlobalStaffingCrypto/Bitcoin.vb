@@ -1,4 +1,5 @@
-﻿Imports System.Net
+﻿Imports System.CodeDom
+Imports System.Net
 Imports System.Net.Http
 Imports System.Numerics
 Imports System.Runtime.InteropServices.ComTypes
@@ -6,6 +7,7 @@ Imports System.Threading
 Imports BitcoreClient
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.Core
+Imports GlobalStaffingCrypto.EthDTO
 Imports NBitcoin
 Imports NBitcoin.Protocol
 Imports NBitcoin.RPC
@@ -324,15 +326,22 @@ Public Class Bitcoin
     End Function
 
     Private Shared Async Function LoadTxs(incomingAddress As String, pageNum As Integer) As Task(Of String)
-        Dim url = InsightUrl + "address/" + incomingAddress + "?limit=100"
-        If pageNum > 0 Then
-            url += "&pageNum=" + pageNum
-        End If
+        Dim url = InsightUrl + "address/" + incomingAddress + "?limit=50"
+        ' this parameter is a fake and do nothing
+        'If pageNum > 0 Then
+        '    url += "&pageNum=" + pageNum.ToString 
+        'End If
 
         Using wc As New WebClient()
             Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
             Try
-                Return Await Executor.ExecuteWithRetryAsync(Function() wc.DownloadStringTaskAsync(url), 3).ConfigureAwait(False)
+                Dim retJson = Await Executor.ExecuteWithRetryAsync(Function() wc.DownloadStringTaskAsync(url), 3).ConfigureAwait(False)
+                Dim txs = DirectCast(Newtonsoft.Json.JsonConvert.DeserializeObject(retJson), Newtonsoft.Json.Linq.JArray)
+                If txs.Count = 50 Then
+                    url = InsightUrl + "address/" + incomingAddress + "?limit=10000"
+                    retJson = Await Executor.ExecuteWithRetryAsync(Function() wc.DownloadStringTaskAsync(url), 3).ConfigureAwait(False)
+                End If
+                Return retJson
             Finally
                 NodeAccessLimit.Release(1)
             End Try
@@ -410,31 +419,73 @@ Public Class Bitcoin
     End Function
 
     Public Shared Async Function GetBlockTransactionsAsync(startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent))
-        Dim ret As New List(Of TransferEvent)
-        Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network)
-        Dim height = Await GetBlockCount.ConfigureAwait(False)
-        For i = startBlock To endBlock
-            Dim block = Await client.GetBlockAsync(i).ConfigureAwait(False)
-            For Each tx In block.Transactions
-                Dim confirmations = height - i + 1
-                Dim inputs = tx.Inputs.Select(Function(x) DecodeAddressFromInput(x)).Distinct.ToList
-                For Each o In tx.Outputs
-                    Dim te = New TransferEvent(btccoin, "") With {
-                        .Amount = o.Value.ToUnit(MoneyUnit.Satoshi),
-                        .BlockDate = block.Header.BlockTime.DateTime,
-                        .BlockNumber = i,
-                        .Coin = btccoin,
-                        .From = String.Join(",", inputs),
-                        .[To] = o.ScriptPubKey.GetDestinationAddress(Network.Main).ToString,
-                        .TxID = tx.GetHash().ToString
-                    }
-                    te.BlockDate = TimeZoneInfo.ConvertTime(te.BlockDate, TimeZoneInfo.Utc, TimeZoneInfo.Local)
-                    ret.Add(te)
-                Next
-            Next
+        Dim url = "http://66.216.18.211:3003/" & $"api/BTC/mainnet/tx/all?fromBlock={startBlock.ToString}&toBlock={endBlock.ToString}"
+        Dim data As String
+        Dim wc As New WebClient
+        Dim timestamp = Stopwatch.GetTimestamp()
+        wc.Headers.Add(HttpRequestHeader.ContentType, "application/json")
+        Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+        Try
+            data = Await Executor.ExecuteWithRetryAsync(Function() wc.UploadStringTaskAsync(New Uri(url), "{}"), 3).ConfigureAwait(False)
+        Catch ex As Exception
+            Throw New Exception("Error in GetBlockTransactionsAsync elapsed: " & New TimeSpan(Stopwatch.GetTimestamp() - timestamp).TotalSeconds & $" /  Url: {url}", ex)
+        Finally
+            NodeAccessLimit.Release(1)
+        End Try
+        Dim trList = JToken.Parse(data).ToObject(Of IEnumerable(Of TransactionBTCFB))()
+        'If trList?.Count > 0 Then
+        '    Await Me.Log("GetBlockTransactionsAsync").ConfigureAwait(False)
+        'End If
+
+        Dim list As New List(Of TransferEvent)
+        For Each T In trList
+            Dim from = T.from.Select(Function(y) y.address).Distinct
+            Dim fromAddress = String.Join(",", from)
+            If T.to IsNot Nothing Then
+                list.AddRange(T.to.Where(Function(z) Not from.Contains(z.address)).Select(Function(x) New TransferEvent With {
+                .Amount = x.value,
+                .BlockDate = T.blockTime,
+                .BlockNumber = T.blockHeight,
+                .Coin = btccoin,
+                .From = fromAddress,
+                .[To] = x.address,
+                .TxID = T.txid
+                         }))
+            End If
         Next
-        Return ret
+        Return list
     End Function
+
+    'Public Shared Async Function GetBlockTransactionsAsync(startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent))
+    '    Dim ret As New List(Of TransferEvent)
+    '    Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network)
+    '    Dim height As ULong = Await GetBlockCount.ConfigureAwait(False)
+    '    For i = startBlock To Math.Min(height, endBlock)
+    '        Dim block = Await client.GetBlockAsync(CUInt(i)).ConfigureAwait(False)
+    '        For Each tx In block.Transactions
+    '            Dim confirmations = height - i + 1
+    '            Dim inputs = tx.Inputs.Select(Function(x) DecodeAddressFromInput(x)).Distinct.ToList
+    '            For Each o In tx.Outputs
+    '                Dim toAddress = o.ScriptPubKey.GetDestinationAddress(Network.Main)?.ToString
+    '                If Not String.IsNullOrEmpty(toAddress) Then
+    '                    Dim te = New TransferEvent(btccoin, "") With {
+    '                        .Amount = o.Value.ToUnit(MoneyUnit.Satoshi),
+    '                        .BlockDate = block.Header.BlockTime.DateTime,
+    '                        .BlockNumber = i,
+    '                        .Coin = btccoin,
+    '                        .From = String.Join(",", inputs),
+    '                        .[To] = toAddress,
+    '                        .TxID = tx.GetHash().ToString,
+    '                        .RawBtcTx = tx
+    '                    }
+    '                    te.BlockDate = TimeZoneInfo.ConvertTime(te.BlockDate, TimeZoneInfo.Utc, TimeZoneInfo.Local)
+    '                    ret.Add(te)
+    '                End If
+    '            Next
+    '        Next
+    '    Next
+    '    Return ret
+    'End Function
 
     Public Shared Async Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent))
         If coins.FirstOrDefault(Function(x) x.isBtcBlockchain) Is Nothing Then Return New List(Of TransferEvent)()
@@ -442,48 +493,70 @@ Public Class Bitcoin
         Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network)
         Dim height = Await GetBlockCount.ConfigureAwait(False)
         For Each incomingAddress In AddressList
+            Dim page As Integer = 0
+            Dim txs As Newtonsoft.Json.Linq.JArray
+            Do
+                Dim json As String = Await LoadTxs(incomingAddress, page).ConfigureAwait(False)
 
-            Dim json As String = Await LoadTxs(incomingAddress, 0).ConfigureAwait(False)
+                txs = DirectCast(Newtonsoft.Json.JsonConvert.DeserializeObject(json), Newtonsoft.Json.Linq.JArray)
 
-            Dim txs = DirectCast(Newtonsoft.Json.JsonConvert.DeserializeObject(json), Newtonsoft.Json.Linq.JArray)
-            For Each tx In txs
-                If tx("mintHeight").ToObject(Of Integer) <= startBlock Then Continue For
+                Dim txHashes = txs.Where(Function(x) x("mintHeight").ToObject(Of Integer) > startBlock).Select(Function(x) x("mintTxid").ToString)
+                json = Await LoadTransactions(txHashes).ConfigureAwait(False)
+                Dim rawTx = DirectCast(Newtonsoft.Json.JsonConvert.DeserializeObject(json), Newtonsoft.Json.Linq.JArray)
+                For Each tx In rawTx
+                    If tx("blockHeight").ToObject(Of Integer) <= startBlock Then Continue For
 
 
-                Dim confirmations = height - tx("mintHeight").ToObject(Of Integer)
-                'If confirmations = 0 Then Continue For
-                Dim rtx As RawTransactionInfo = Nothing
+                    Dim confirmations = tx("confirmations").ToObject(Of Integer)
+                    'If confirmations = 0 Then Continue For
+                    'Dim rtx As RawTransactionInfo = Nothing
 
-                Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
-                Try
-                    rtx = Await client.GetRawTransactionInfoAsync(uint256.Parse(tx("mintTxid").ToObject(Of String))).ConfigureAwait(False)
-                Catch ex As Exception
-                    Debug.Print(tx("mintTxid").ToString)
-                Finally
-                    NodeAccessLimit.Release(1)
-                End Try
-                Dim inputs = rtx.Transaction.Inputs.Select(Function(x) DecodeAddressFromInput(x)).Distinct.ToList
+                    'Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+                    'Try
+                    '    rtx = Await client.GetRawTransactionInfoAsync(uint256.Parse(tx("mintTxid").ToObject(Of String))).ConfigureAwait(False)
+                    'Catch ex As Exception
+                    '    Debug.Print(tx("mintTxid").ToString)
+                    'Finally
+                    '    NodeAccessLimit.Release(1)
+                    'End Try
+                    Dim inputs = tx("coins")("inputs").Select(Function(x) x("address").ToString()).Distinct.ToList
 
-                Dim te = New TransferEvent(btccoin, "") With {
-                    .Amount = tx("value").ToObject(Of Decimal) / 100000000D,
-                    .BlockDate = Await GetBlockDateAsync(client, tx("mintHeight").ToObject(Of UInteger)).ConfigureAwait(False),
-                    .BlockNumber = tx("mintHeight").ToObject(Of Integer),
-                    .Coin = btccoin,
-                    .From = String.Join(",", inputs),
-                    .[To] = incomingAddress,
-                    .TxID = tx("mintTxid").ToObject(Of String)
-                }
+                    Dim te = New TransferEvent(btccoin, "") With {
+                        .Amount = tx("value").ToObject(Of Decimal) / 100000000D,
+                        .BlockDate = tx("blockTime").ToObject(Of DateTime),
+                        .BlockNumber = tx("blockHeight").ToObject(Of Integer),
+                        .Coin = btccoin,
+                        .From = String.Join(",", inputs),
+                        .[To] = incomingAddress,
+                        .TxID = tx("txid").ToObject(Of String)
+                    }
 
-                If te.BlockDate < startDate Then Exit For
+                    If te.BlockDate < startDate Then Exit For
 
-                'If te.BlockDate.Kind = DateTimeKind.Utc Then
-                te.BlockDate = TimeZoneInfo.ConvertTime(te.BlockDate, TimeZoneInfo.Utc, TimeZoneInfo.Local)
-                'End If
+                    'If te.BlockDate.Kind = DateTimeKind.Utc Then
+                    te.BlockDate = TimeZoneInfo.ConvertTime(te.BlockDate, TimeZoneInfo.Utc, TimeZoneInfo.Local)
+                    'End If
 
-                ret.Add(te)
-            Next
+                    ret.Add(te)
+                Next
+                page += 1
+            Loop While txs.Count = 100
         Next
         Return ret
+    End Function
+
+    Private Shared Async Function LoadTransactions(hashList As IEnumerable(Of String)) As Task(Of String)
+        Dim tskList = hashList.Select(Async Function(x)
+                                          Using wc As New WebClient
+                                              Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+                                              Try
+                                                  Return Await Executor.ExecuteWithRetryAsync(Function() wc.DownloadStringTaskAsync(InsightUrl + "tx/" + x + "/populated"), 3).ConfigureAwait(False)
+                                              Finally
+                                                  NodeAccessLimit.Release(1)
+                                              End Try
+                                          End Using
+                                      End Function).ToList
+        Return "[" & String.Join(",", Await Task.WhenAll(tskList).ConfigureAwait(False)) & "]"
     End Function
 
     Private Shared Async Function FindCoin(client As RPCClient, prevOut As OutPoint) As Task(Of ICoin)
@@ -678,7 +751,7 @@ Public Class Bitcoin
         wc.Headers.Add(HttpRequestHeader.ContentType, "application/json")
         data = Await Executor.ExecuteWithRetryAsync(Function() wc.UploadStringTaskAsync(url, body), 3).ConfigureAwait(False)
 
-        Dim trList = JToken.Parse(data).ToObject(Of IEnumerable(Of TransactionX))()
+        Dim trList = JToken.Parse(data).ToObject(Of IEnumerable(Of EthDTO.TransactionX))()
 
         Dim list As New List(Of TransferEvent)
         'For Each T In trList

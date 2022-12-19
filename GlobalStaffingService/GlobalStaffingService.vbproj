@@ -236,6 +236,7 @@
     <Compile Include="CommonHandlers\CreditHandler.vb" />
     <Compile Include="CommonHandlers\FiatAmountHandler.vb" />
     <Compile Include="CommonHandlers\GasStationCollectionHandler.vb" />
+    <Compile Include="CommonHandlers\IncomingHandler.vb" />
     <Compile Include="CommonHandlers\InvoicePaymentMapper.vb" />
     <Compile Include="CommonHandlers\LiabilityFundsHandler.vb" />
     <Compile Include="CommonHandlers\MessageDispatcherHandler.vb" />

@@ -1,5 +1,6 @@
 ﻿Imports System.Configuration
 Imports System.Data.SqlClient
+Imports System.Threading
 Imports System.Xml.Serialization
 Imports GlobalStaffing
 Imports GlobalStaffing.Biz.Services
@@ -17,6 +18,10 @@ Public Class IncomingTransactionHandler
     Dim ars As AccountingRegisterService = ServiceFactory.GetAccountingRegisterService()
     Dim cs As CoinService = ServiceFactory.GetCoinService()
     Dim aps As AccountingPlanService = ServiceFactory.GetAccountingPlanService()
+    Private Shared Events As List(Of TransferEvent)
+    Private Shared EventsSync As New SemaphoreSlim(1, 1)
+
+    Protected workingEvents As List(Of TransferEvent)
 
     Private wyreMasterAcc As String = Nothing
 
@@ -26,6 +31,7 @@ Public Class IncomingTransactionHandler
         Try
             If StartDate > Now Then Return
             If Not GasPriceHandler.GasPriceReady Then Return
+            Await LoadEvents().ConfigureAwait(False)
             Dim ds As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spAllowIncomingTransactions", New SqlParameter() {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
             skipWallets = New HashSet(Of String)
             If ds.Tables(0).Rows(0)("flag") = "0" Then
@@ -49,6 +55,62 @@ Public Class IncomingTransactionHandler
             End If
         Finally
             SubTask.Exit()
+        End Try
+    End Function
+
+    Public Shared Async Function ClearEvents() As Task
+        Await EventsSync.WaitAsync().ConfigureAwait(False)
+        Try
+            Events = Nothing
+        Finally
+            EventsSync.Release()
+        End Try
+    End Function
+
+    Public Shared Async Function RemoveEvent(CN As SqlConnection, T As TransferEvent) As Task
+        Await EventsSync.WaitAsync().ConfigureAwait(False)
+        Try
+            If Events IsNot Nothing Then
+                Events.Remove(T)
+            End If
+        Finally
+            EventsSync.Release()
+        End Try
+        Try
+            Dim pList As New List(Of SqlParameter)
+            pList.Add(New SqlParameter("@id", T.ID))
+            pList.Add(New SqlParameter("@txID", DBNull.Value))
+            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransferEvent", pList.ToArray()).ConfigureAwait(False)
+        Finally
+
+        End Try
+    End Function
+
+    Private Async Function LoadEvents() As Task
+        Await EventsSync.WaitAsync().ConfigureAwait(False)
+        Try
+            If Events Is Nothing Then
+                Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransferEvents", {}).ConfigureAwait(False)
+
+                Events = dt.Select().Select(Function(x) New TransferEvent() With {
+                    .ID = GlobalStaffing.Common.ConvertLong(x("id")),
+                    .Amount = GlobalStaffing.Common.ConvertDecimal(x("amount")),
+                    .BlockDate = GlobalStaffing.Common.ConvertDate(x("blockDate")),
+                    .BlockNumber = GlobalStaffing.Common.ConvertLong(x("blockNum")),
+                    .Coin = CoinList.FindCoin(GlobalStaffing.Common.ConvertString(x("coinCode")), GlobalStaffing.Common.ConvertString(x("network"))),
+                    .From = GlobalStaffing.Common.ConvertString(x("fromAddress")),
+                    .GasLimit = GlobalStaffing.Common.ConvertLong(x("gasLimit")),
+                    .GasPrice = GlobalStaffing.Common.ConvertLong(x("gasPrice")),
+                    .Nonce = GlobalStaffing.Common.ConvertLong(x("nonce")),
+                    .[To] = GlobalStaffing.Common.ConvertString(x("toAddress")),
+                    .TxID = GlobalStaffing.Common.ConvertString(x("txID"))
+                }).ToList()
+                ',.RawTx = If(GlobalStaffing.Common.ConvertString(x("network")).ToLower = "btc", "", GlobalStaffing.Common.ConvertString(x("rawTx"))),
+                '.RawBtcTx = If(GlobalStaffing.Common.ConvertString(x("network")).ToLower <> "btc", Nothing, NBitcoin.Transaction.Parse(GlobalStaffing.Common.ConvertString(x("rawTx")), NBitcoin.Network.Main))
+            End If
+            workingEvents = New List(Of TransferEvent)(Events)
+        Finally
+            EventsSync.Release()
         End Try
     End Function
 
@@ -91,9 +153,10 @@ Public Class IncomingTransactionHandler
     'End Function
 
     Private Function GetBlocksCountToLoad(coin As CryptoCoin) As Long
-        If coin.isBtcBlockchain() OrElse coin.isWyreBlockchain() Then Return 0
-        If coin.isTronBlockchain() Then Return 100
-        Return 1000
+        'If coin.isBtcBlockchain() OrElse coin.isWyreBlockchain() Then Return 0
+        'If coin.isTronBlockchain() Then Return 100
+        'Return 1000
+        Return 0
     End Function
 
     Private Async Function LookupNewIncomingTransactions(sameBlockchainCoins As List(Of CryptoCoin), startBlock As Decimal, lastBlockRead As ULong, skipWallets As HashSet(Of String)) As Task(Of ULong)
@@ -134,458 +197,451 @@ Public Class IncomingTransactionHandler
         End If
 
         Dim lastProcessedBlock = startBlock
-        Dim blocksBatchSize = GetBlocksCountToLoad(coin)
 
         Dim knownTxIds = Await LoadKnownTxIds(coin, startBlock).ConfigureAwait(False)
 
-        While endblock < lastBlockRead AndAlso Not ExitRequested
 
-            If lastBlockRead - startBlock >= blocksBatchSize AndAlso blocksBatchSize > 0 Then
-                endblock = startBlock + blocksBatchSize - 1
-            Else
-                endblock = lastBlockRead
+        Dim trans As List(Of TransferEvent) = Nothing
+        Try
+            trans = workingEvents.Where(Function(x) (AddressList.Any(Function(f) x.From.ToLower().Split(",").Contains(f.ToLower())) OrElse AddressList.Any(Function(t) t.ToLower = x.To.ToLower())) AndAlso sameBlockchainCoins.Contains(x.Coin)).ToList()
+            'trans = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync(AddressList, sameBlockchainCoins, StartDate.ToUniversalTime, startBlock, endblock, True, True, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
+        Catch ex As GlobalStaffingCrypto.NodeNotReadyException
+            Return 0
+        End Try
+
+        For Each T In trans.Where(Function(x) x.To.ToLower = IncomingAddress.ToLower AndAlso x.From.ToLower <> IncomingAddress.ToLower AndAlso x.Coin.CoinCode.ToLower = "eth")
+            Dim pList As New List(Of SqlParameter)
+            pList.Add(New SqlParameter("@customerID", CustomerID))
+            pList.Add(New SqlParameter("@from", IncomingAddress))
+            pList.Add(New SqlParameter("@fromDt", T.BlockDate.AddDays(-2)))
+            Dim dtRes = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spFindOutgoingTransaction", pList.ToArray()).ConfigureAwait(False)
+            If dtRes.Rows.Count > 0 AndAlso CInt(dtRes.Rows(0)("alert")) = 1 Then
+                Await Logger.SendEmailNotificationAsync(Nothing, "ALERT! Unlogged Gas replenisment discovered. CustomerID: " & CustomerID.ToString() & " WalletAddress: " & IncomingAddress & " txID: " & T.TxID).ConfigureAwait(False)
+                EmergencyBackup()
+            End If
+        Next
+        For Each T In trans.Where(Function(x) x.From.ToLower = IncomingAddress.ToLower AndAlso x.From.ToLower <> x.To.ToLower)
+            Dim pList As New List(Of SqlParameter)
+            Dim amount = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
+            pList.Add(New SqlParameter("@customerID", CustomerID))
+            pList.Add(New SqlParameter("@txID", T.TxID))
+            pList.Add(New SqlParameter("@from", T.From))
+            pList.Add(New SqlParameter("@to", T.To))
+            pList.Add(New SqlParameter("@coinCode", T.Coin.CoinCode))
+            pList.Add(New SqlParameter("@amount", amount))
+            pList.Add(New SqlParameter("@fromDt", T.BlockDate.AddDays(-2)))
+            Dim dtRes = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spFindOutgoingTransaction", pList.ToArray()).ConfigureAwait(False)
+            If dtRes.Rows.Count > 0 AndAlso CInt(dtRes.Rows(0)("alert")) = 1 Then
+                'GlobalStaffing.SessionBasket.SystemState = GlobalStaffing.Customer.eActiveStatus.Locked
+                Await Logger.SendEmailNotificationAsync(Nothing, "ALERT! Unlogged transaction discovered. CustomerID: " & CustomerID.ToString() & " WalletAddress: " & IncomingAddress & " txID: " & T.TxID).ConfigureAwait(False)
+                EmergencyBackup()
+            End If
+        Next
+
+        Dim trList = trans.Where(Function(x) CULng(x.BlockNumber) <= lastBlockRead).OrderBy(Function(x) x.BlockNumber).ToList() ' filter out transactions which mined after lastblockread
+        Dim refreshsubject As New HashSet(Of GlobalStaffing.CustomerAccount)
+
+        'Dim list = trList.Where(Function(x) x.From.ToLower <> IncomingAddress.ToLower).ToList
+        For Each T In trList
+            lastProcessedBlock = Math.Max(lastProcessedBlock, CDec(T.BlockNumber))
+
+            Dim txKey = $"{T.TxID}-{T.To}".ToLower()
+            If knownTxIds.Contains(txKey) Then Continue For
+
+            If AddressList.Any(Function(x) x.ToLower() = T.From.ToLower()) OrElse T.Direction = eTransferEventDirection.Outgoing Then
+                Await ProcessOutgoingTx(T)
+                affectedWallets.Add(New WalletChangeInfo With {.Address = T.From, .Coin = T.Coin})
+
+                Continue For
             End If
 
-            Dim trans As List(Of TransferEvent) = Nothing
-            Try
-                trans = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync(AddressList, sameBlockchainCoins, StartDate.ToUniversalTime, startBlock, endblock, True, True, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
-            Catch ex As GlobalStaffingCrypto.NodeNotReadyException
-                Return 0
-            End Try
+            Dim repl = ReplenishmentHandler.GetReplenishmentForNetwork(Me.Customer.themeURL, CryptoCoin.NetworkEth, eReplenishmentType.Regular)
+            If ethReplAddr Is Nothing AndAlso (Not String.IsNullOrEmpty(repl.PrivateKey)) Then
+                ethReplAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(repl.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
+            End If
+            repl = ReplenishmentHandler.GetReplenishmentForNetwork(Me.Customer.themeURL, CryptoCoin.NetworkEth, eReplenishmentType.Intermediate)
+            If ethReplAddr2 Is Nothing AndAlso (Not String.IsNullOrEmpty(repl?.PrivateKey)) Then
+                ethReplAddr2 = GlobalStaffingCrypto.Crypto.GetWalletAddress(repl?.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
+            End If
+            If refAddr Is Nothing AndAlso (Not String.IsNullOrEmpty(RefundWalletPrivateKey)) Then
+                refAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(RefundWalletPrivateKey, ReplenishmentHandler.ethcoin).ToLower
+            End If
 
-            For Each T In trans.Where(Function(x) x.To.ToLower = IncomingAddress.ToLower AndAlso x.From.ToLower <> IncomingAddress.ToLower AndAlso x.Coin.CoinCode.ToLower = "eth")
-                Dim pList As New List(Of SqlParameter)
-                pList.Add(New SqlParameter("@customerID", CustomerID))
-                pList.Add(New SqlParameter("@from", IncomingAddress))
-                pList.Add(New SqlParameter("@fromDt", T.BlockDate.AddDays(-2)))
-                Dim dtRes = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spFindOutgoingTransaction", pList.ToArray()).ConfigureAwait(False)
-                If dtRes.Rows.Count > 0 AndAlso CInt(dtRes.Rows(0)("alert")) = 1 Then
-                    Await Logger.SendEmailNotificationAsync(Nothing, "ALERT! Unlogged Gas replenisment discovered. CustomerID: " & CustomerID.ToString() & " WalletAddress: " & IncomingAddress & " txID: " & T.TxID).ConfigureAwait(False)
-                    EmergencyBackup()
-                End If
-            Next
-            For Each T In trans.Where(Function(x) x.From.ToLower = IncomingAddress.ToLower AndAlso x.From.ToLower <> x.To.ToLower)
-                Dim pList As New List(Of SqlParameter)
-                Dim amount = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
-                pList.Add(New SqlParameter("@customerID", CustomerID))
-                pList.Add(New SqlParameter("@txID", T.TxID))
-                pList.Add(New SqlParameter("@from", T.From))
-                pList.Add(New SqlParameter("@to", T.To))
-                pList.Add(New SqlParameter("@coinCode", T.Coin.CoinCode))
-                pList.Add(New SqlParameter("@amount", amount))
-                pList.Add(New SqlParameter("@fromDt", T.BlockDate.AddDays(-2)))
-                Dim dtRes = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spFindOutgoingTransaction", pList.ToArray()).ConfigureAwait(False)
-                If dtRes.Rows.Count > 0 AndAlso CInt(dtRes.Rows(0)("alert")) = 1 Then
-                    'GlobalStaffing.SessionBasket.SystemState = GlobalStaffing.Customer.eActiveStatus.Locked
-                    Await Logger.SendEmailNotificationAsync(Nothing, "ALERT! Unlogged transaction discovered. CustomerID: " & CustomerID.ToString() & " WalletAddress: " & IncomingAddress & " txID: " & T.TxID).ConfigureAwait(False)
-                    EmergencyBackup()
-                End If
-            Next
+            Dim pList As New List(Of SqlParameter)
+            If Service1.isPaused(CustomerID) Then Return Nothing
+            If T.Amount = 0 Then
+                Continue For
+            ElseIf T.From.ToLower = T.To.ToLower Then
+                Continue For
+            End If
 
-            Dim trList = trans.Where(Function(x) CULng(x.BlockNumber) <= lastBlockRead).OrderBy(Function(x) x.BlockNumber).ToList() ' filter out transactions which mined after lastblockread
-            Dim refreshsubject As New HashSet(Of GlobalStaffing.CustomerAccount)
+            If (T.From.ToLower = ethReplAddr OrElse T.From.ToLower = ethReplAddr2) AndAlso T.Coin.CoinCode.ToLower = "eth" Then Continue For
 
-            'Dim list = trList.Where(Function(x) x.From.ToLower <> IncomingAddress.ToLower).ToList
-            For Each T In trList
-                lastProcessedBlock = Math.Max(lastProcessedBlock, CDec(T.BlockNumber))
-
-                Dim txKey = $"{T.TxID}-{T.To}".ToLower()
-                If knownTxIds.Contains(txKey) Then Continue For
-
-                If AddressList.Any(Function(x) x.ToLower() = T.From.ToLower()) OrElse T.Direction = eTransferEventDirection.Outgoing Then
-                    Await ProcessOutgoingTx(T)
-                    affectedWallets.Add(New WalletChangeInfo With {.Address = T.From, .Coin = T.Coin})
-
-                    Continue For
-                End If
-
-                Dim repl = ReplenishmentHandler.GetReplenishmentForNetwork(Me.Customer.themeURL, CryptoCoin.NetworkEth, eReplenishmentType.Regular)
-                If ethReplAddr Is Nothing AndAlso (Not String.IsNullOrEmpty(repl.PrivateKey)) Then
-                    ethReplAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(repl.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
-                End If
-                repl = ReplenishmentHandler.GetReplenishmentForNetwork(Me.Customer.themeURL, CryptoCoin.NetworkEth, eReplenishmentType.Intermediate)
-                If ethReplAddr2 Is Nothing AndAlso (Not String.IsNullOrEmpty(repl?.PrivateKey)) Then
-                    ethReplAddr2 = GlobalStaffingCrypto.Crypto.GetWalletAddress(repl?.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
-                End If
-                If refAddr Is Nothing AndAlso (Not String.IsNullOrEmpty(RefundWalletPrivateKey)) Then
-                    refAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(RefundWalletPrivateKey, ReplenishmentHandler.ethcoin).ToLower
-                End If
-
-                Dim pList As New List(Of SqlParameter)
-                If Service1.isPaused(CustomerID) Then Return Nothing
-                If T.Amount = 0 Then
-                    Continue For
-                ElseIf T.From.ToLower = T.To.ToLower Then
-                    Continue For
-                End If
-
-                If (T.From.ToLower = ethReplAddr OrElse T.From.ToLower = ethReplAddr2) AndAlso T.Coin.CoinCode.ToLower = "eth" Then Continue For
-
-                Dim taskID As Integer = 0
-                Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
-                Dim eCoin As CryptoCoin = T.Coin
-                If bbCoin IsNot Nothing AndAlso Not T.Coin.isCredit Then
-                    Dim wl = Wallets.Where(Function(x) x.bbAddress.ToLower = T.To.ToLower)
-                    Dim w = wl.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = T.Coin.CoinCode.ToLower)
-                    If w Is Nothing Then
-                        eCoin = Coins.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = T.Coin.CoinCode.ToLower AndAlso wl.First.network.ToLower = x.Network.ToLower)
-                        If eCoin Is Nothing Then eCoin = Coins.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = T.Coin.CoinCode.ToLower)
-                    Else
-                        eCoin = Coins.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = T.Coin.CoinCode.ToLower AndAlso w.network.ToLower = x.Network.ToLower)
-                    End If
-                End If
-
-                Dim fromAmountFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(If(bbCoin IsNot Nothing, eCoin.CoinCode, T.Coin.CoinCode), FiatCode, CoinAmount).ConfigureAwait(False)
-
-                Dim isValidTE = Await IsValidTransferEvent(T, refAddr)
-                Await ProcessIncomingTxForNft(T, CoinAmount)
-
-                If Not isValidTE Then Continue For
-
-                'Dim InvoiceForward = Customer.InvoiceForwardWallets.FirstOrDefault(Function(x) x.walletAddress.ToLower = T.To.ToLower)
-                'Dim SourceInvoiceForward = Customer.InvoiceForwardWallets.FirstOrDefault(Function(x) x.walletAddress.ToLower = T.From.ToLower)
-
-                pList.Clear()
-                pList.Add(New SqlParameter("@id", -1))
-                pList.Add(New SqlParameter("@customerID", CustomerID))
-                pList.Add(New SqlParameter("@coinCode", If(bbCoin IsNot Nothing, eCoin.CoinCode, T.Coin.CoinCode)))
-                pList.Add(New SqlParameter("@network", If(bbCoin IsNot Nothing, eCoin.Network, T.Coin.Network)))
-                If bbCoin IsNot Nothing Then
-                    If T.From <> "0x0000000000000000000000000000000000000000" Then
-                        If T.Coin.isCredit AndAlso T.Coin.creditCustomerID = CustomerID Then
-                            If Await ExecuteBurnSteps(T).ConfigureAwait(False) Then
-                                ' Burn executed. do not ignore this transaction. add burn transaction to maintain wallet balance
-                            Else
-                                Return 0 ' Waiting burn execution
-                            End If
-                        End If
-                        pList.Add(New SqlParameter("@fromWalletBB", T.From))
-                    Else
-                        Dim origTx = Await FindOriginalTransactionByMintTxId(T.TxID).ConfigureAwait(False)
-                        If origTx IsNot Nothing Then
-                            pList.Add(New SqlParameter("@fromWalletBB", origTx.fromWalletBB))
-                            pList.Add(New SqlParameter("@fromWallet", origTx.fromAddress))
-                        End If
-                    End If
-                    pList.Add(New SqlParameter("@toWalletBB", T.To))
-                    pList.Add(New SqlParameter("@txIDBB", T.TxID))
-                    pList.Add(New SqlParameter("@confirmStatusBB", eTransactionStatus.Complete))
-                    Dim w = Wallets.FirstOrDefault(Function(x) If(String.IsNullOrEmpty(x.bbAddress), x.address.ToLower, x.bbAddress.ToLower) = T.To.ToLower AndAlso x.CoinCode.ToLower = eCoin.CoinCode.ToLower AndAlso x.network.ToLower = eCoin.Network.ToLower)
-                    If w IsNot Nothing Then
-                        pList.Add(New SqlParameter("@toWallet", w.address))
-                    Else
-                        Dim newWallet = Await CreateWalletForCoin(eCoin, T.To, Nothing).ConfigureAwait(False)
-                        pList.Add(New SqlParameter("@toWallet", newWallet))
-                    End If
+            Dim taskID As Integer = 0
+            Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
+            Dim eCoin As CryptoCoin = T.Coin
+            If bbCoin IsNot Nothing AndAlso Not T.Coin.isCredit Then
+                Dim wl = Wallets.Where(Function(x) x.bbAddress.ToLower = T.To.ToLower)
+                Dim w = wl.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = T.Coin.CoinCode.ToLower)
+                If w Is Nothing Then
+                    eCoin = Coins.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = T.Coin.CoinCode.ToLower AndAlso wl.First.network.ToLower = x.Network.ToLower)
+                    If eCoin Is Nothing Then eCoin = Coins.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = T.Coin.CoinCode.ToLower)
                 Else
-                    If eCoin.isBtcBlockchain AndAlso T.From.Contains(","c) Then
-                        pList.Add(New SqlParameter("@fromWallet", "Multiple addresses"))
-                    Else
-                        pList.Add(New SqlParameter("@fromWallet", T.From))
+                    eCoin = Coins.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = T.Coin.CoinCode.ToLower AndAlso w.network.ToLower = x.Network.ToLower)
+                End If
+            End If
+
+            Dim fromAmountFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(If(bbCoin IsNot Nothing, eCoin.CoinCode, T.Coin.CoinCode), FiatCode, CoinAmount).ConfigureAwait(False)
+
+            Dim isValidTE = Await IsValidTransferEvent(T, refAddr)
+            Await ProcessIncomingTxForNft(T, CoinAmount)
+
+            If Not isValidTE Then Continue For
+
+            'Dim InvoiceForward = Customer.InvoiceForwardWallets.FirstOrDefault(Function(x) x.walletAddress.ToLower = T.To.ToLower)
+            'Dim SourceInvoiceForward = Customer.InvoiceForwardWallets.FirstOrDefault(Function(x) x.walletAddress.ToLower = T.From.ToLower)
+
+            pList.Clear()
+            pList.Add(New SqlParameter("@id", -1))
+            pList.Add(New SqlParameter("@customerID", CustomerID))
+            pList.Add(New SqlParameter("@coinCode", If(bbCoin IsNot Nothing, eCoin.CoinCode, T.Coin.CoinCode)))
+            pList.Add(New SqlParameter("@network", If(bbCoin IsNot Nothing, eCoin.Network, T.Coin.Network)))
+            If bbCoin IsNot Nothing Then
+                If T.From <> "0x0000000000000000000000000000000000000000" Then
+                    If T.Coin.isCredit AndAlso T.Coin.creditCustomerID = CustomerID Then
+                        If Await ExecuteBurnSteps(T).ConfigureAwait(False) Then
+                            ' Burn executed. do not ignore this transaction. add burn transaction to maintain wallet balance
+                        Else
+                            Return 0 ' Waiting burn execution
+                        End If
                     End If
-                    pList.Add(New SqlParameter("@txID", T.TxID))
-                    Dim w = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.To.ToLower AndAlso x.CoinCode.ToLower = T.Coin.CoinCode.ToLower AndAlso (x.network.ToLower = T.Coin.Network.ToLower OrElse (x.Provider = eNetworkProvider.Wyre AndAlso coin.isWyreBlockchain())))
+                    pList.Add(New SqlParameter("@fromWalletBB", T.From))
+                Else
+                    Dim origTx = Await FindOriginalTransactionByMintTxId(T.TxID).ConfigureAwait(False)
+                    If origTx IsNot Nothing Then
+                        pList.Add(New SqlParameter("@fromWalletBB", origTx.fromWalletBB))
+                        pList.Add(New SqlParameter("@fromWallet", origTx.fromAddress))
+                    End If
+                End If
+                pList.Add(New SqlParameter("@toWalletBB", T.To))
+                pList.Add(New SqlParameter("@txIDBB", T.TxID))
+                pList.Add(New SqlParameter("@confirmStatusBB", eTransactionStatus.Complete))
+                Dim w = Wallets.FirstOrDefault(Function(x) If(String.IsNullOrEmpty(x.bbAddress), x.address.ToLower, x.bbAddress.ToLower) = T.To.ToLower AndAlso x.CoinCode.ToLower = eCoin.CoinCode.ToLower AndAlso x.network.ToLower = eCoin.Network.ToLower)
+                If w IsNot Nothing Then
+                    pList.Add(New SqlParameter("@toWallet", w.address))
+                Else
+                    Dim newWallet = Await CreateWalletForCoin(eCoin, T.To, Nothing).ConfigureAwait(False)
+                    pList.Add(New SqlParameter("@toWallet", newWallet))
+                End If
+            Else
+                If eCoin.isBtcBlockchain AndAlso T.From.Contains(","c) Then
+                    pList.Add(New SqlParameter("@fromWallet", "Multiple addresses"))
+                Else
+                    pList.Add(New SqlParameter("@fromWallet", T.From))
+                End If
+                pList.Add(New SqlParameter("@txID", T.TxID))
+                Dim w = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.To.ToLower AndAlso x.CoinCode.ToLower = T.Coin.CoinCode.ToLower AndAlso (x.network.ToLower = T.Coin.Network.ToLower OrElse (x.Provider = eNetworkProvider.Wyre AndAlso coin.isWyreBlockchain())))
+                If w IsNot Nothing Then
+                    pList.Add(New SqlParameter("@toWallet", T.To))
+                Else
+                    w = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.To.ToLower AndAlso Not String.IsNullOrEmpty(x.bbAddress))
                     If w IsNot Nothing Then
-                        pList.Add(New SqlParameter("@toWallet", T.To))
+                        Dim newWallet = Await CreateWalletForCoin(T.Coin, w.bbAddress, T.To).ConfigureAwait(False)
+                        pList.Add(New SqlParameter("@toWallet", newWallet))
                     Else
-                        w = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.To.ToLower AndAlso Not String.IsNullOrEmpty(x.bbAddress))
+                        w = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.To.ToLower AndAlso x.network.ToLower = T.Coin.Network.ToLower)
                         If w IsNot Nothing Then
-                            Dim newWallet = Await CreateWalletForCoin(T.Coin, w.bbAddress, T.To).ConfigureAwait(False)
+                            Dim newWallet = Await CreateWalletForCoin(T.Coin, Nothing, T.To).ConfigureAwait(False)
                             pList.Add(New SqlParameter("@toWallet", newWallet))
                         Else
-                            w = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.To.ToLower AndAlso x.network.ToLower = T.Coin.Network.ToLower)
-                            If w IsNot Nothing Then
-                                Dim newWallet = Await CreateWalletForCoin(T.Coin, Nothing, T.To).ConfigureAwait(False)
-                                pList.Add(New SqlParameter("@toWallet", newWallet))
-                            Else
-                                pList.Clear()
-                                Continue For
-                            End If
+                            pList.Clear()
+                            Continue For
                         End If
                     End If
                 End If
-                pList.Add(New SqlParameter("@amount", CoinAmount))
-                If Customer.coinCode = If(bbCoin IsNot Nothing, eCoin.CoinCode, T.Coin.CoinCode) OrElse T.Coin.isCredit Then
-                    pList.Add(New SqlParameter("@amountFiat", fromAmountFiat))
-                Else
-                    pList.Add(New SqlParameter("@amountFiat", DBNull.Value))
-                End If
-                'pList.Add(New SqlParameter("@type", 1))
-                pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
-                pList.Add(New SqlParameter("@createDate", T.BlockDate))
-                pList.Add(New SqlParameter("@confirmDate", Now)) 'TODO get latest block date (ask Nick)
-                'pList.Add(New SqlParameter("@createBy", 0))
-                'pList.Add(New SqlParameter("@notes", -1))
-                Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spInsertIncomingTransaction", pList.ToArray()).ConfigureAwait(False)
-                Dim dt As DataTable = DS.Tables(0)
-                Dim newID = GlobalStaffing.Common.ConvertInteger(dt.Rows(0)("id"))
-                Dim oldID = GlobalStaffing.Common.ConvertInteger(dt.Rows(0)("oldID"))
-                Dim bbRow = 0
-                Dim bbCoinCode As String = Nothing
+            End If
+            pList.Add(New SqlParameter("@amount", CoinAmount))
+            If Customer.coinCode = If(bbCoin IsNot Nothing, eCoin.CoinCode, T.Coin.CoinCode) OrElse T.Coin.isCredit Then
+                pList.Add(New SqlParameter("@amountFiat", fromAmountFiat))
+            Else
+                pList.Add(New SqlParameter("@amountFiat", DBNull.Value))
+            End If
+            'pList.Add(New SqlParameter("@type", 1))
+            pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
+            pList.Add(New SqlParameter("@createDate", T.BlockDate))
+            pList.Add(New SqlParameter("@confirmDate", Now)) 'TODO get latest block date (ask Nick)
+            'pList.Add(New SqlParameter("@createBy", 0))
+            'pList.Add(New SqlParameter("@notes", -1))
+            Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spInsertIncomingTransaction", pList.ToArray()).ConfigureAwait(False)
+            Dim dt As DataTable = DS.Tables(0)
+            Dim newID = GlobalStaffing.Common.ConvertInteger(dt.Rows(0)("id"))
+            Dim oldID = GlobalStaffing.Common.ConvertInteger(dt.Rows(0)("oldID"))
+            Dim bbRow = 0
+            Dim bbCoinCode As String = Nothing
 
-                'If oldID = newID OrElse newID = 0 Then
-                '    Logger.Log("Incoming", "customerID: " & CustomerID & " / txID:" & T.TxID & " / newID:" & newID & " incoming transaction skipped - " & DB.ConvertToString("spInsertIncomingTransaction", pList.ToArray()))
-                'End If
-
-                'bb mint
-                Dim toWallet = Wallets.FirstOrDefault(Function(x) If(bbCoin IsNot Nothing AndAlso Not String.IsNullOrEmpty(x.bbAddress), x.bbAddress.ToLower, x.address.ToLower) = T.To.ToLower AndAlso If(bbCoin IsNot Nothing AndAlso Not String.IsNullOrEmpty(x.bbCoinCode), x.bbCoinCode, x.CoinCode).ToLower = T.Coin.CoinCode.ToLower)
-                If Not String.IsNullOrEmpty(toWallet?.bbAddress) AndAlso bbCoin Is Nothing Then
-                    If oldID > 0 Then
-                        pList.Clear()
-                        pList.Add(New SqlParameter("@parentTransactionID", newID))
-                        dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetBBCoinBook", pList.ToArray).ConfigureAwait(False)
-                        If dt.Rows.Count = 0 Then
-                            dt = Nothing
-                        End If
-                    Else
+            'If oldID = newID OrElse newID = 0 Then
+            '    Logger.Log("Incoming", "customerID: " & CustomerID & " / txID:" & T.TxID & " / newID:" & newID & " incoming transaction skipped - " & DB.ConvertToString("spInsertIncomingTransaction", pList.ToArray()))
+            'End If
+            If newID > 0 Then
+                Await RemoveEvent(CN, T).ConfigureAwait(False)
+            End If
+            'bb mint
+            Dim toWallet = Wallets.FirstOrDefault(Function(x) If(bbCoin IsNot Nothing AndAlso Not String.IsNullOrEmpty(x.bbAddress), x.bbAddress.ToLower, x.address.ToLower) = T.To.ToLower AndAlso If(bbCoin IsNot Nothing AndAlso Not String.IsNullOrEmpty(x.bbCoinCode), x.bbCoinCode, x.CoinCode).ToLower = T.Coin.CoinCode.ToLower)
+            If Not String.IsNullOrEmpty(toWallet?.bbAddress) AndAlso bbCoin Is Nothing Then
+                If oldID > 0 Then
+                    pList.Clear()
+                    pList.Add(New SqlParameter("@parentTransactionID", newID))
+                    dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetBBCoinBook", pList.ToArray).ConfigureAwait(False)
+                    If dt.Rows.Count = 0 Then
                         dt = Nothing
                     End If
-
-                    If dt Is Nothing OrElse dt.Select("opCode=1").Length = 0 Then
-                        Dim cc As CryptoCoin = Coins.FindCoin(T.Coin.CoinCode, T.Coin.Network)
-                        Dim bbC As CryptoCoin = Coins.FindCoin(cc.bbCoinCode, "BB")
-                        bbCoinCode = bbC.CoinCode
-                        taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbC, toWallet.bbAddress, CoinAmount, (T.TxID & ":" & T.To).ToLower).ConfigureAwait(False)
-                        pList.Clear()
-                        pList.Add(New SqlParameter("@id", -1L))
-                        pList.Add(New SqlParameter("@customerID", CustomerID))
-                        pList.Add(New SqlParameter("@opCode", 1)) 'eBBOpCode.Mint
-                        pList.Add(New SqlParameter("@coinCode", bbC.CoinCode))
-                        pList.Add(New SqlParameter("@address", toWallet.bbAddress))
-                        pList.Add(New SqlParameter("@amount", CoinAmount))
-                        pList.Add(New SqlParameter("@taskID", taskID))
-                        pList.Add(New SqlParameter("@txID", T.TxID))
-                        pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing)) 'eTransactionStatus.Processing
-                        pList.Add(New SqlParameter("@parentTransactionID", newID))
-
-                        Dim DTmint = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
-                        bbRow = CInt(DTmint(0)("id"))
-                    End If
+                Else
+                    dt = Nothing
                 End If
 
-                'If toWallet IsNot Nothing AndAlso toWallet.App IsNot Nothing AndAlso (toWallet.App.lockedType = eAppLockType.NftStorage OrElse toWallet.App.lockedType = eAppLockType.SubApp) Then
-                '    'Throw New Exception("need testing")
-                '    Await ProcessNFTFees(newID, T.TxID, toWallet, CoinAmount, fromAmountFiat).ConfigureAwait(False)
-                'End If
+                If dt Is Nothing OrElse dt.Select("opCode=1").Length = 0 Then
+                    Dim cc As CryptoCoin = Coins.FindCoin(T.Coin.CoinCode, T.Coin.Network)
+                    Dim bbC As CryptoCoin = Coins.FindCoin(cc.bbCoinCode, "BB")
+                    bbCoinCode = bbC.CoinCode
+                    taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbC, toWallet.bbAddress, CoinAmount, (T.TxID & ":" & T.To).ToLower).ConfigureAwait(False)
+                    pList.Clear()
+                    pList.Add(New SqlParameter("@id", -1L))
+                    pList.Add(New SqlParameter("@customerID", CustomerID))
+                    pList.Add(New SqlParameter("@opCode", 1)) 'eBBOpCode.Mint
+                    pList.Add(New SqlParameter("@coinCode", bbC.CoinCode))
+                    pList.Add(New SqlParameter("@address", toWallet.bbAddress))
+                    pList.Add(New SqlParameter("@amount", CoinAmount))
+                    pList.Add(New SqlParameter("@taskID", taskID))
+                    pList.Add(New SqlParameter("@txID", T.TxID))
+                    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing)) 'eTransactionStatus.Processing
+                    pList.Add(New SqlParameter("@parentTransactionID", newID))
 
-                If oldID = -1 Then
-                    dt = (Await SessionBasket.ProfilesForCustomerAsync(CustomerID)).Tables(0)
-                    Dim rows As DataRow() = dt.Select("incomingTransfer = 1 and locked = 1")
-                    Dim IncomingProfile = New DestinationProfile(rows(0))
-
-                    Dim forwardWalletApp = ForwardWalletApps.FirstOrDefault(Function(x) x.bankID.ToLower = T.To.ToLower)
-
-                    If T.Coin.isCredit AndAlso T.Coin.creditCustomerID = CustomerID AndAlso T.From <> "0x0000000000000000000000000000000000000000" Then
-                        pList.Clear()
-                        pList.Add(New SqlParameter("@customerID", CustomerID))
-                        pList.Add(New SqlParameter("@txID", T.TxID))
-                        pList.Add(New SqlParameter("@opCode", eBBOpCode.Burn))
-                        Dim dtBook = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetBBCoinBook", pList.ToArray).ConfigureAwait(False)
-                        Dim burnTxID As String = ""
-                        If dtBook.Rows.Count > 0 Then
-                            Dim task = CInt(dtBook.Rows(0)("taskID"))
-                            Dim result = Await GlobalStaffingCrypto.Crypto.GetBurnTokensTaskResult(task).ConfigureAwait(False)
-                            burnTxID = result.TxId
-                        End If
-
-                        pList.Clear()
-                        pList.Add(New SqlParameter("@id", -1))
-                        pList.Add(New SqlParameter("@customerID", CustomerID))
-                        pList.Add(New SqlParameter("@fromWallet", T.To))
-                        pList.Add(New SqlParameter("@toWallet", "Burn"))
-                        pList.Add(New SqlParameter("@fromCoinCode", T.Coin.CoinCode))
-                        pList.Add(New SqlParameter("@toCoinCode", T.Coin.CoinCode))
-                        pList.Add(New SqlParameter("@fromAmount", CoinAmount))
-                        pList.Add(New SqlParameter("@toAmount", CoinAmount))
-                        pList.Add(New SqlParameter("@fromAmountFiat", fromAmountFiat))
-                        pList.Add(New SqlParameter("@toAmountFiat", fromAmountFiat))
-                        pList.Add(New SqlParameter("@network", T.Coin.Network))
-                        pList.Add(New SqlParameter("@fromNetwork", T.Coin.Network))
-                        pList.Add(New SqlParameter("@txID", burnTxID))
-                        pList.Add(New SqlParameter("@type", eTransactionType.VendorAutoPay))
-                        pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
-                        pList.Add(New SqlParameter("@confirmDate", Now))
-                        pList.Add(New SqlParameter("@parentTransactionID", newID))
-                        pList.Add(New SqlParameter("@destinationProfileID", IncomingProfile.ID))
-                        pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                        pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto))
-                        pList.Add(New SqlParameter("@fromWalletBB", T.To))
-                        pList.Add(New SqlParameter("@toWalletBB", "0x0000000000000000000000000000000000000000"))
-                        Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
-
-                    ElseIf forwardWalletApp IsNot Nothing Then
-                        Dim toWalletApp = Apps.FirstOrDefault(Function(x) x.groupID = forwardWalletApp.forwardToGroupID)
-
-                        Dim params As New List(Of SqlParameter)
-                        params.Add(New SqlParameter("@id", -1))
-                        params.Add(New SqlParameter("@customerID", Customer.ID))
-                        params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Transfer))
-                        params.Add(New SqlParameter("@destinationProfileID", IncomingProfile.ID))
-                        params.Add(New SqlParameter("@parentTransactionID", newID))
-                        params.Add(New SqlParameter("@fromWallet", T.To.ToLower))
-                        If String.IsNullOrEmpty(forwardWalletApp.bbWallet) = False Then
-                            params.Add(New SqlParameter("@fromWalletBB", forwardWalletApp.bbWallet))
-                        End If
-                        params.Add(New SqlParameter("@toWallet", toWalletApp.bankID))
-                        If String.IsNullOrEmpty(toWalletApp.bbWallet) = False Then
-                            params.Add(New SqlParameter("@toWalletBB", toWalletApp.bbWallet))
-                        End If
-                        params.Add(New SqlParameter("@fromCoinCode", T.Coin.CoinCode))
-                        params.Add(New SqlParameter("@toCoinCode", toWalletApp.bankName))
-                        params.Add(New SqlParameter("@fromAmountFiat", fromAmountFiat))
-                        params.Add(New SqlParameter("@fromAmount", CoinAmount))
-                        params.Add(New SqlParameter("@toAmountFiat", fromAmountFiat))
-                        params.Add(New SqlParameter("@toAmount", CoinAmount))
-                        params.Add(New SqlParameter("@fromAmountFixed", 1))
-                        params.Add(New SqlParameter("@fromNetwork", T.Coin.Network))
-                        params.Add(New SqlParameter("@network", toWalletApp.Network))
-
-                        params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
-                        params.Add(New SqlParameter("@confirmDate", Now))
-                        params.Add(New SqlParameter("@createBy", DBNull.Value))
-                        params.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Immediate))
-
-                        dt = GlobalStaffing.DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
-                        Dim transactionID As Integer = dt.Rows(0).Item("id")
-                    End If
+                    Dim DTmint = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
+                    bbRow = CInt(DTmint(0)("id"))
                 End If
-                'If InvoiceForward IsNot Nothing AndAlso oldID = -1 Then
-                '    dt = (Await SessionBasket.ProfilesForCustomerAsync(CustomerID)).Tables(0)
-                '    Dim rows As DataRow() = dt.Select("incomingTransfer = 1 and locked = 1")
-                '    Dim Profile = New DestinationProfile(rows(0))
+            End If
 
-                '    Dim params As New List(Of SqlParameter)
-                '    params.Add(New SqlParameter("@id", -1))
-                '    params.Add(New SqlParameter("@customerID", Customer.ID))
-                '    params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.ForwardIncoming))
-                '    params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
-                '    params.Add(New SqlParameter("@parentTransactionID", newID))
-                '    params.Add(New SqlParameter("@fromWallet", T.To.ToLower))
-                '    params.Add(New SqlParameter("@toWallet", InvoiceForward.toWallet))
+            'If toWallet IsNot Nothing AndAlso toWallet.App IsNot Nothing AndAlso (toWallet.App.lockedType = eAppLockType.NftStorage OrElse toWallet.App.lockedType = eAppLockType.SubApp) Then
+            '    'Throw New Exception("need testing")
+            '    Await ProcessNFTFees(newID, T.TxID, toWallet, CoinAmount, fromAmountFiat).ConfigureAwait(False)
+            'End If
 
-                '    params.Add(New SqlParameter("@fromCoinCode", T.Coin.CoinCode))
-                '    params.Add(New SqlParameter("@toCoinCode", InvoiceForward.toCoinCode))
-                '    params.Add(New SqlParameter("@fromAmountFiat", fromAmountFiat))
-                '    params.Add(New SqlParameter("@fromAmount", CoinAmount))
-                '    params.Add(New SqlParameter("@toAmountFiat", fromAmountFiat))
-                '    params.Add(New SqlParameter("@toAmount", CoinAmount))
-                '    params.Add(New SqlParameter("@fromAmountFixed", 1))
-                '    params.Add(New SqlParameter("@network", InvoiceForward.toNetwork))
+            If oldID = -1 Then
+                dt = (Await SessionBasket.ProfilesForCustomerAsync(CustomerID)).Tables(0)
+                Dim rows As DataRow() = dt.Select("incomingTransfer = 1 and locked = 1")
+                Dim IncomingProfile = New DestinationProfile(rows(0))
 
-                '    params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
-                '    params.Add(New SqlParameter("@confirmDate", Now))
-                '    params.Add(New SqlParameter("@createBy", DBNull.Value))
-                '    params.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Auto))
-                '    params.Add(New SqlParameter("@externalPrivateInvoiceID", InvoiceForward.invoiceID))
+                Dim forwardWalletApp = ForwardWalletApps.FirstOrDefault(Function(x) x.bankID.ToLower = T.To.ToLower)
 
-                '    dt = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
-                '    Dim transactionID As Integer = dt.Rows(0).Item("id")
-                'End If
-
-                Await SaveTransactionDetails(T, newID).ConfigureAwait(False)
-
-                If toWallet Is Nothing Then Continue For
-
-                Await Accounting(newID, fromAmountFiat, T.Coin.CoinCode, bbCoinCode, CoinAmount, toWallet, bbRow).ConfigureAwait(False)
-
-                If refreshsubject.Contains(toWallet) = False Then
-                    refreshsubject.Add(toWallet)
-                End If
-
-                If T.To.ToLower = IncomingAddress.ToLower AndAlso newID > 0 Then
-                    'If Not T.Coin.isbbEthBlockchain Then
-                    If oldID = -1 Then
-                        Dim newInvoice As New GlobalStaffing.Invoice() With {
-                                    .id = -1,
-                                    .items = New List(Of GlobalStaffing.InvoiceItem),
-                                    .discount = 0,
-                                    .exchangeFee = 0,
-                                    .networkFee = 0,
-                                    .tax = 0,
-                                    .shipping = 0,
-                                    .memo = ""}
-                        newInvoice.items.Add(New GlobalStaffing.InvoiceItem() With {
-                                    .ID = -1,
-                                    .Item = "Deposit USD to " + T.Coin.CoinCode,
-                                    .Description = "",
-                                    .Price = fromAmountFiat,
-                                    .Qty = 1})
-
-                        Await newInvoice.SaveAsync(CN, CustomerID, 1, newID).ConfigureAwait(False)
-                        newInvoice.id = -1
-                        newInvoice.items(0).ID = -1
-                        Await newInvoice.SaveAsync(CN, CustomerID, 2, newID).ConfigureAwait(False)
-
-
-                    End If
+                If T.Coin.isCredit AndAlso T.Coin.creditCustomerID = CustomerID AndAlso T.From <> "0x0000000000000000000000000000000000000000" Then
                     pList.Clear()
                     pList.Add(New SqlParameter("@customerID", CustomerID))
-                    pList.Add(New SqlParameter("@type", -1))
+                    pList.Add(New SqlParameter("@txID", T.TxID))
+                    pList.Add(New SqlParameter("@opCode", eBBOpCode.Burn))
+                    Dim dtBook = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetBBCoinBook", pList.ToArray).ConfigureAwait(False)
+                    Dim burnTxID As String = ""
+                    If dtBook.Rows.Count > 0 Then
+                        Dim task = CInt(dtBook.Rows(0)("taskID"))
+                        Dim result = Await GlobalStaffingCrypto.Crypto.GetBurnTokensTaskResult(task).ConfigureAwait(False)
+                        burnTxID = result.TxId
+                    End If
+
+                    pList.Clear()
+                    pList.Add(New SqlParameter("@id", -1))
+                    pList.Add(New SqlParameter("@customerID", CustomerID))
+                    pList.Add(New SqlParameter("@fromWallet", T.To))
+                    pList.Add(New SqlParameter("@toWallet", "Burn"))
+                    pList.Add(New SqlParameter("@fromCoinCode", T.Coin.CoinCode))
+                    pList.Add(New SqlParameter("@toCoinCode", T.Coin.CoinCode))
+                    pList.Add(New SqlParameter("@fromAmount", CoinAmount))
+                    pList.Add(New SqlParameter("@toAmount", CoinAmount))
+                    pList.Add(New SqlParameter("@fromAmountFiat", fromAmountFiat))
+                    pList.Add(New SqlParameter("@toAmountFiat", fromAmountFiat))
+                    pList.Add(New SqlParameter("@network", T.Coin.Network))
+                    pList.Add(New SqlParameter("@fromNetwork", T.Coin.Network))
+                    pList.Add(New SqlParameter("@txID", burnTxID))
+                    pList.Add(New SqlParameter("@type", eTransactionType.VendorAutoPay))
+                    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
+                    pList.Add(New SqlParameter("@confirmDate", Now))
                     pList.Add(New SqlParameter("@parentTransactionID", newID))
-                    dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", pList.ToArray()).ConfigureAwait(False)
+                    pList.Add(New SqlParameter("@destinationProfileID", IncomingProfile.ID))
+                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                    pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto))
+                    pList.Add(New SqlParameter("@fromWalletBB", T.To))
+                    pList.Add(New SqlParameter("@toWalletBB", "0x0000000000000000000000000000000000000000"))
+                    Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
 
+                ElseIf forwardWalletApp IsNot Nothing Then
+                    Dim toWalletApp = Apps.FirstOrDefault(Function(x) x.groupID = forwardWalletApp.forwardToGroupID)
 
-                    If bbCoin IsNot Nothing Then
-                        T.Coin = eCoin
+                    Dim params As New List(Of SqlParameter)
+                    params.Add(New SqlParameter("@id", -1))
+                    params.Add(New SqlParameter("@customerID", Customer.ID))
+                    params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Transfer))
+                    params.Add(New SqlParameter("@destinationProfileID", IncomingProfile.ID))
+                    params.Add(New SqlParameter("@parentTransactionID", newID))
+                    params.Add(New SqlParameter("@fromWallet", T.To.ToLower))
+                    If String.IsNullOrEmpty(forwardWalletApp.bbWallet) = False Then
+                        params.Add(New SqlParameter("@fromWalletBB", forwardWalletApp.bbWallet))
                     End If
-                    If ServiceFee > 0 AndAlso dt.Select("type=2").Length = 0 Then
-                        Await CreateServiceFeeTransactionAsync(T, newID).ConfigureAwait(False)
+                    params.Add(New SqlParameter("@toWallet", toWalletApp.bankID))
+                    If String.IsNullOrEmpty(toWalletApp.bbWallet) = False Then
+                        params.Add(New SqlParameter("@toWalletBB", toWalletApp.bbWallet))
                     End If
-                    If TaxFee > 0 AndAlso dt.Select("type=3").Length = 0 Then
-                        Await CreateTaxFeeTransactionAsync(T, newID).ConfigureAwait(False)
-                    End If
-                    'End If
+                    params.Add(New SqlParameter("@fromCoinCode", T.Coin.CoinCode))
+                    params.Add(New SqlParameter("@toCoinCode", toWalletApp.bankName))
+                    params.Add(New SqlParameter("@fromAmountFiat", fromAmountFiat))
+                    params.Add(New SqlParameter("@fromAmount", CoinAmount))
+                    params.Add(New SqlParameter("@toAmountFiat", fromAmountFiat))
+                    params.Add(New SqlParameter("@toAmount", CoinAmount))
+                    params.Add(New SqlParameter("@fromAmountFixed", 1))
+                    params.Add(New SqlParameter("@fromNetwork", T.Coin.Network))
+                    params.Add(New SqlParameter("@network", toWalletApp.Network))
 
-                    If DS.Tables.Count > 1 Then  'notifications needed
-                        Dim themeURL As String = DS.Tables(1).Rows(0)("url").ToString()
-                        Dim Sender As String = DS.Tables(1).Rows(0)("incomename").ToString
-                        If Sender = "" Then Sender = "Unknown"
-                        Try
-                            GlobalStaffing.Notifications.SendIncomeNotification(themeURL, CustomerID, Sender, FormatCurrency(fromAmountFiat))
-                        Catch ex As Exception
-                            Logger.Log("IncomingTransactionHandler.runAsync SendIncomeNotification customerID: " & CustomerID, ex)
-                        End Try
-                    End If
+                    params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
+                    params.Add(New SqlParameter("@confirmDate", Now))
+                    params.Add(New SqlParameter("@createBy", DBNull.Value))
+                    params.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Immediate))
+
+                    dt = GlobalStaffing.DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+                    Dim transactionID As Integer = dt.Rows(0).Item("id")
                 End If
+            End If
+            'If InvoiceForward IsNot Nothing AndAlso oldID = -1 Then
+            '    dt = (Await SessionBasket.ProfilesForCustomerAsync(CustomerID)).Tables(0)
+            '    Dim rows As DataRow() = dt.Select("incomingTransfer = 1 and locked = 1")
+            '    Dim Profile = New DestinationProfile(rows(0))
 
-                If coin.isWyreBlockchain() Then Await CreateWyreConsolidation(T, newID)
+            '    Dim params As New List(Of SqlParameter)
+            '    params.Add(New SqlParameter("@id", -1))
+            '    params.Add(New SqlParameter("@customerID", Customer.ID))
+            '    params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.ForwardIncoming))
+            '    params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
+            '    params.Add(New SqlParameter("@parentTransactionID", newID))
+            '    params.Add(New SqlParameter("@fromWallet", T.To.ToLower))
+            '    params.Add(New SqlParameter("@toWallet", InvoiceForward.toWallet))
 
-            Next
-            If trans.Count > 0 Then
-                refreshsubject.ToList.ForEach(Sub(x) GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, x.address, x.CoinCode))
+            '    params.Add(New SqlParameter("@fromCoinCode", T.Coin.CoinCode))
+            '    params.Add(New SqlParameter("@toCoinCode", InvoiceForward.toCoinCode))
+            '    params.Add(New SqlParameter("@fromAmountFiat", fromAmountFiat))
+            '    params.Add(New SqlParameter("@fromAmount", CoinAmount))
+            '    params.Add(New SqlParameter("@toAmountFiat", fromAmountFiat))
+            '    params.Add(New SqlParameter("@toAmount", CoinAmount))
+            '    params.Add(New SqlParameter("@fromAmountFixed", 1))
+            '    params.Add(New SqlParameter("@network", InvoiceForward.toNetwork))
+
+            '    params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
+            '    params.Add(New SqlParameter("@confirmDate", Now))
+            '    params.Add(New SqlParameter("@createBy", DBNull.Value))
+            '    params.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Auto))
+            '    params.Add(New SqlParameter("@externalPrivateInvoiceID", InvoiceForward.invoiceID))
+
+            '    dt = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+            '    Dim transactionID As Integer = dt.Rows(0).Item("id")
+            'End If
+
+            Await SaveTransactionDetails(T, newID).ConfigureAwait(False)
+
+            If toWallet Is Nothing Then Continue For
+
+            Await Accounting(newID, fromAmountFiat, T.Coin.CoinCode, bbCoinCode, CoinAmount, toWallet, bbRow).ConfigureAwait(False)
+
+            If refreshsubject.Contains(toWallet) = False Then
+                refreshsubject.Add(toWallet)
             End If
 
-            'startBlock = CULng(trans.Max(Function(x) x.BlockNumber))
+            If T.To.ToLower = IncomingAddress.ToLower AndAlso newID > 0 Then
+                'If Not T.Coin.isbbEthBlockchain Then
+                If oldID = -1 Then
+                    Dim newInvoice As New GlobalStaffing.Invoice() With {
+                                .id = -1,
+                                .items = New List(Of GlobalStaffing.InvoiceItem),
+                                .discount = 0,
+                                .exchangeFee = 0,
+                                .networkFee = 0,
+                                .tax = 0,
+                                .shipping = 0,
+                                .memo = ""}
+                    newInvoice.items.Add(New GlobalStaffing.InvoiceItem() With {
+                                .ID = -1,
+                                .Item = "Deposit USD to " + T.Coin.CoinCode,
+                                .Description = "",
+                                .Price = fromAmountFiat,
+                                .Qty = 1})
 
-            If skipWallets.Count = 0 Then
-                'if we didn't load any block from Wyre, do not change block number in database
-                'this is because we don't have 'blockNumber' for wyre, but we use transaction date as blockNumber
-                'and we actually load all new transaction in reverse order (latest to oldest)
-                'also for Wyre we use blocknumber of the last processed block (not current blockchain block!) 
-                If coin.isWyreBlockchain() AndAlso startBlock >= lastProcessedBlock Then
-                    Continue While
-                End If
-                Dim curLastBlock = endblock
-                If coin.isWyreBlockchain() Then
-                    curLastBlock = lastProcessedBlock
-                End If
+                    Await newInvoice.SaveAsync(CN, CustomerID, 1, newID).ConfigureAwait(False)
+                    newInvoice.id = -1
+                    newInvoice.items(0).ID = -1
+                    Await newInvoice.SaveAsync(CN, CustomerID, 2, newID).ConfigureAwait(False)
 
-                Dim pLst As New List(Of SqlParameter)
-                pLst.Add(New SqlParameter("@id", CustomerID))
-                pLst.Add(New SqlParameter("@storageLastBlock", CLng(curLastBlock)))
-                If sameBlockchainCoins(0).isEthBlockchain Then
-                    pLst.Add(New SqlParameter("@blockchain", "ETH"))
-                ElseIf sameBlockchainCoins(0).isbbEthBlockchain Then
-                    pLst.Add(New SqlParameter("@blockchain", "BBETH"))
-                ElseIf sameBlockchainCoins(0).isBtcBlockchain Then
-                    pLst.Add(New SqlParameter("@blockchain", "BTC"))
-                Else
-                    pLst.Add(New SqlParameter("@blockchain", coin.Network))
+
                 End If
-                Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", pLst.ToArray()).ConfigureAwait(False)
+                pList.Clear()
+                pList.Add(New SqlParameter("@customerID", CustomerID))
+                pList.Add(New SqlParameter("@type", -1))
+                pList.Add(New SqlParameter("@parentTransactionID", newID))
+                dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", pList.ToArray()).ConfigureAwait(False)
+
+
+                If bbCoin IsNot Nothing Then
+                    T.Coin = eCoin
+                End If
+                If ServiceFee > 0 AndAlso dt.Select("type=2").Length = 0 Then
+                    Await CreateServiceFeeTransactionAsync(T, newID).ConfigureAwait(False)
+                End If
+                If TaxFee > 0 AndAlso dt.Select("type=3").Length = 0 Then
+                    Await CreateTaxFeeTransactionAsync(T, newID).ConfigureAwait(False)
+                End If
+                'End If
+
+                If DS.Tables.Count > 1 Then  'notifications needed
+                    Dim themeURL As String = DS.Tables(1).Rows(0)("url").ToString()
+                    Dim Sender As String = DS.Tables(1).Rows(0)("incomename").ToString
+                    If Sender = "" Then Sender = "Unknown"
+                    Try
+                        GlobalStaffing.Notifications.SendIncomeNotification(themeURL, CustomerID, Sender, FormatCurrency(fromAmountFiat))
+                    Catch ex As Exception
+                        Logger.Log("IncomingTransactionHandler.runAsync SendIncomeNotification customerID: " & CustomerID, ex)
+                    End Try
+                End If
             End If
-            startBlock = endblock + 1
-        End While
+
+            If coin.isWyreBlockchain() Then Await CreateWyreConsolidation(T, newID)
+
+        Next
+        If trans.Count > 0 Then
+            refreshsubject.ToList.ForEach(Sub(x) GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, x.address, x.CoinCode))
+        End If
+
+        'startBlock = CULng(trans.Max(Function(x) x.BlockNumber))
+
+        If skipWallets.Count = 0 Then
+            'if we didn't load any block from Wyre, do not change block number in database
+            'this is because we don't have 'blockNumber' for wyre, but we use transaction date as blockNumber
+            'and we actually load all new transaction in reverse order (latest to oldest)
+            'also for Wyre we use blocknumber of the last processed block (not current blockchain block!) 
+            If coin.isWyreBlockchain() AndAlso startBlock >= lastProcessedBlock Then
+                Return startBlock
+            End If
+            Dim curLastBlock = endblock
+            If coin.isWyreBlockchain() Then
+                curLastBlock = lastProcessedBlock
+            End If
+
+            Dim pLst As New List(Of SqlParameter)
+            pLst.Add(New SqlParameter("@id", CustomerID))
+            pLst.Add(New SqlParameter("@storageLastBlock", CLng(curLastBlock)))
+            If sameBlockchainCoins(0).isEthBlockchain Then
+                pLst.Add(New SqlParameter("@blockchain", "ETH"))
+            ElseIf sameBlockchainCoins(0).isbbEthBlockchain Then
+                pLst.Add(New SqlParameter("@blockchain", "BBETH"))
+            ElseIf sameBlockchainCoins(0).isBtcBlockchain Then
+                pLst.Add(New SqlParameter("@blockchain", "BTC"))
+            Else
+                pLst.Add(New SqlParameter("@blockchain", coin.Network))
+            End If
+            Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", pLst.ToArray()).ConfigureAwait(False)
+        End If
 
         Return endblock
     End Function

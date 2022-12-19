@@ -280,6 +280,7 @@
     <Compile Include="Services\IWyreWalletService.vb" />
     <Compile Include="Services\ServiceFactory.vb" />
     <Compile Include="TransactionDetail.vb" />
+    <Compile Include="TransactionFB.vb" />
     <Compile Include="TransactionX.vb" />
     <Compile Include="TransferEvent.vb" />
     <Compile Include="BankSettings.vb" />

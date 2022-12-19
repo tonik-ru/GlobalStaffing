@@ -3,6 +3,7 @@ Imports System.Numerics
 Imports System.Threading
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.Core
+Imports GlobalStaffingCrypto.EthDTO
 Imports Nethereum.ABI.FunctionEncoding.Attributes
 Imports Nethereum.Contracts
 Imports Nethereum.Contracts.MessageEncodingServices
@@ -13,6 +14,7 @@ Imports Nethereum.RPC.Eth.DTOs
 Imports Nethereum.RPC.TransactionManagers
 Imports Nethereum.StandardTokenEIP20
 Imports Nethereum.StandardTokenEIP20.ContractDefinition
+Imports Nethereum.Util
 Imports Nethereum.Web3
 Imports Nethereum.Web3.Accounts
 Imports Newtonsoft.Json.Linq
@@ -358,7 +360,7 @@ Public Class EthBase
             Throw New Exception("Error on preparing transaction. ", lastException)
         End If
 
-        Return New TransferEvent(Coin, txID) With {.rawtx = rawtx,
+        Return New TransferEvent(Coin, txID) With {.RawTx = rawtx,
                                                         .GasLimit = ti.Gas.Value,
                                                         .GasPrice = ti.GasPrice.Value,
                                                         .Nonce = ti.Nonce.Value,
@@ -524,9 +526,9 @@ Public Class EthBase
                     Throw New Exception("ETH GetBlockDate: block " & blockNumber.ToString & " doesn't found or timestamp is not set")
                 End If
                 dt = TimeZoneInfo.ConvertTime(ReferenceDate.AddSeconds(blk.Timestamp.Value), TimeZoneInfo.Utc, TimeZoneInfo.Local)
-                    blockDates(blockNumber) = dt
-                    blockRemoveDates(blockNumber) = Now.AddDays(3)
-                End If
+                blockDates(blockNumber) = dt
+                blockRemoveDates(blockNumber) = Now.AddDays(3)
+            End If
         Finally
             blockDatesLock.Release()
         End Try
@@ -719,7 +721,7 @@ Public Class EthBase
         Dim trList = JToken.Parse(data).ToObject(Of IEnumerable(Of TransactionX))()
         Dim output = trList.Select(Function(x)
                                        If x.AbiType IsNot Nothing AndAlso x.AbiType.Params IsNot Nothing AndAlso x.AbiType.Params.FirstOrDefault(Function(y) y.Name = "_to") IsNot Nothing Then
-                                           Return x.AbiType.Params.First(Function(z) z.Name = "_to").Value  'erc20
+                                           Return x.AbiType.Params.First(Function(z) z.Name = "_to").Value.ToString()  'erc20
                                        Else
                                            Return x.ToAddress 'eth
                                        End If
@@ -782,7 +784,79 @@ Public Class EthBase
         Finally
             NodeHeavyAccessLimit.Release(1)
         End Try
+        Dim trList = JToken.Parse(data).ToObject(Of IEnumerable(Of TransactionFB))()
+        If trList?.Count > 0 Then
+            Await Me.Log("GetBlockTransactionsAsync").ConfigureAwait(False)
+        End If
 
+        Dim list As New List(Of TransferEvent)
+        For Each T In trList
+            If T.abiType?.Name = "approve" Then
+                Continue For
+            End If
+            If Not T.receipt.status Then
+                Continue For
+            End If
+            Dim coin As CryptoCoin
+            If T.logs IsNot Nothing Then
+                For Each L In T.logs
+                    coin = coins.FirstOrDefault(Function(x) x.ContractAddress.ToLower = L.address.ToLower)
+                    If coin IsNot Nothing Then
+                        Dim ev As New TransferEvent With {
+                            .Amount = CDec(L.data.HexToBigInteger(False)),
+                            .BlockDate = TimeZoneInfo.ConvertTime(T.blockTime, TimeZoneInfo.Utc, TimeZoneInfo.Local),
+                            .BlockNumber = T.blockHeight,
+                            .Coin = coin,
+                            .From = NormalizeAddress(L.topics(1)),
+                            .[To] = NormalizeAddress(L.topics(2)),
+                            .TxID = T.txid,
+                            .GasLimit = T.gasLimit,
+                            .GasPrice = T.gasPrice,
+                            .Nonce = T.nonce
+                            }
+                        list.Add(ev)
+                    End If
+                Next
+            End If
+            coin = coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = "eth")
+            If coin IsNot Nothing Then
+                If Not T.value.IsZero Then
+                    Dim ev As New TransferEvent With {
+                        .Amount = CDec(T.value),
+                        .BlockDate = TimeZoneInfo.ConvertTime(T.blockTime, TimeZoneInfo.Utc, TimeZoneInfo.Local),
+                        .BlockNumber = T.blockHeight,
+                        .Coin = coin,
+                        .From = T.from,
+                        .[To] = T._to,
+                        .TxID = T.txid,
+                        .GasLimit = T.gasLimit,
+                        .GasPrice = T.gasPrice,
+                        .Nonce = T.nonce
+                        }
+                    list.Add(ev)
+                End If
+                If T.calls?.Count > 0 Then
+                    For Each C In T.calls
+                        If Not C.value.IsZero Then
+                            Dim ev As New TransferEvent With {
+                                .Amount = CDec(C.value),
+                                .BlockDate = TimeZoneInfo.ConvertTime(T.blockTime, TimeZoneInfo.Utc, TimeZoneInfo.Local),
+                                .BlockNumber = T.blockHeight,
+                                .Coin = coin,
+                                .From = C.from,
+                                .[To] = C._to,
+                                .TxID = T.txid,
+                                .GasLimit = C.gas,
+                                .GasPrice = T.gasPrice,
+                                .Nonce = T.nonce
+                                }
+                            list.Add(ev)
+                        End If
+                    Next
+                End If
+            End If
+        Next
+        Return list
     End Function
 
     Private Async Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), startblock As BigInteger, coin As CryptoCoin, web3 As Web3, endBlock As BigInteger, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO)))
@@ -1365,7 +1439,7 @@ Public Class EthBase
         End Try
 
         If T IsNot Nothing Then
-            Dim ret As New BlockchainDetail With {.network = network}
+            Dim ret As New BlockchainDetail With {.Network = network}
             Dim tr As TransactionReceipt
 
             Await Log("GetTransactionDetailsAsync").ConfigureAwait(False)

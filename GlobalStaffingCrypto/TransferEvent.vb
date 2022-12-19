@@ -68,6 +68,7 @@ Public Class TransferEvent
     Public Sub New()
 
     End Sub
+    Public Property ID As Long
 
     Public Property Coin As CryptoCoin
     Public Property From As String

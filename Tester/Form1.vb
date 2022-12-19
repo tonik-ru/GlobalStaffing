@@ -95,7 +95,7 @@ Public Class Form1
         'Dim bal2 = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync("0x29b952002737432D34C44a1630e5b45E37dccAC2", bbUsdcCoin).ConfigureAwait(False)
         'If bal2 < bal Then
         'Dim ticket1 = Await GlobalStaffingCrypto.Crypto.MintCoin(bbBtcCoin, "0x29b952002737432D34C44a1630e5b45E37dccAC2", 0.04, False).ConfigureAwait(False)
-        'Dim res1 = Await GlobalStaffingCrypto.Crypto.GetMintTokensTaskResult(ticket1).ConfigureAwait(False)
+        'Dim res1 = Await GlobalStaffingCrypto.Crypto.GetMintTokensTaskResult(7660).ConfigureAwait(False)
         'res1.ToString()
         'Dim ticket = Await GlobalStaffingCrypto.Crypto.MintCoin(bbUsdcCoin, "0x29b952002737432D34C44a1630e5b45E37dccAC2", CDec(bal - bal2) / CDec(Math.Pow(10, usdcCoin.Decimals)), False).ConfigureAwait(False)
         'Dim res = Await GlobalStaffingCrypto.Crypto.GetMintTokensTaskResult(ticket).ConfigureAwait(False)
@@ -191,7 +191,7 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler), 9)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 55)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 33)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 242)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 33)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.QbTransactionHandler), 163)
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingHandler))
@@ -208,7 +208,7 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 163)
         'Await FloatingWalletHandler.RunAsync().ConfigureAwait(False)
         'Await Bitcoin.GetLastBlockAsync().ConfigureAwait(False)
-        Await HandlerBase.RunAsync(GetType(GlobalStaffingService.ConsistencyCheckingHandler), 30).ConfigureAwait(False)
+        'Await HandlerBase.RunAsync(GetType(GlobalStaffingService.ConsistencyCheckingHandler), 30).ConfigureAwait(False)
         'Await HandlerBase.RunAsync(GetType(GlobalStaffingService.ConsistencyCheckingHandler)).ConfigureAwait(False)
         'Await ConsistencyCheckingHandler.CheckTransaction(33, 53016).ConfigureAwait(False)
         'Await ConsistencyCheckingHandler.CheckCustomer(27).ConfigureAwait(False)
@@ -323,19 +323,25 @@ Public Class Form1
     End Function
 
     Private Sub btnRun_Click(sender As Object, e As EventArgs) Handles btnRun.Click
-        If service Is Nothing Then service = New GlobalStaffingService.Service1
-        service.ExitRequested = False
-        If mainThread Is Nothing _
-                OrElse mainThread.ThreadState = ThreadState.Aborted _
-                OrElse mainThread.ThreadState = ThreadState.Stopped _
-                OrElse mainThread.ThreadState = ThreadState.Suspended Then
-            mainThread = New Thread(AddressOf service.mainLoop)
-        End If
+        'If service Is Nothing Then service = New GlobalStaffingService.Service1
+        'service.ExitRequested = False
+        'If mainThread Is Nothing _
+        '        OrElse mainThread.ThreadState = ThreadState.Aborted _
+        '        OrElse mainThread.ThreadState = ThreadState.Stopped _
+        '        OrElse mainThread.ThreadState = ThreadState.Suspended Then
+        '    mainThread = New Thread(AddressOf service.mainLoop)
+        'End If
 
-        If Not mainThread.IsAlive Then
-            mainThread.Start()
+        'If Not mainThread.IsAlive Then
+        '    mainThread.Start()
+        'End If
+        If btnRun.Text = "Run" Then
+            tmr_Run.Enabled = True
+            btnRun.Text = "Stop"
+        Else
+            tmr_Run.Enabled = False
+            btnRun.Text = "Run"
         End If
-
     End Sub
 
     Private Async Sub Refund_Click(sender As Object, e As EventArgs) Handles btnRefund.Click
@@ -921,6 +927,51 @@ Public Class Form1
                 End If
             End If
         End If
+    End Sub
+
+    Private HandlerTasks As New Dictionary(Of String, Task)
+
+    Private Sub tmr_Run_Tick(sender As Object, e As EventArgs) Handles tmr_Run.Tick
+        Dim T = GetType(IncomingHandler)
+        Dim maxRunTime = TimeSpan.FromSeconds(180)
+        Dim strtTimeArray As DailyStartTimeAttribute() = T.GetCustomAttributes(GetType(DailyStartTimeAttribute), True)
+        If strtTimeArray?.Length > 0 Then
+            maxRunTime = strtTimeArray(0).maxRunTime
+        Else
+            Dim attrArray As WorkingPeriodAttribute() = T.GetCustomAttributes(GetType(WorkingPeriodAttribute), True)
+            If attrArray IsNot Nothing AndAlso attrArray.Length > 0 Then
+                maxRunTime = attrArray(0).maxRunTime
+            End If
+        End If
+        Dim typename = T.FullName
+        Dim task As Task = Nothing
+        HandlerTasks.TryGetValue(typename, task)
+        If task Is Nothing OrElse task.IsCompleted OrElse task.IsFaulted OrElse task.IsCanceled Then
+            HandlerTasks(typename) = Task.Run(Async Function() As Task
+                                                  Await CommonHandlerBase.RunAsync(T).ConfigureAwait(False)
+                                              End Function)
+        Else
+            Dim handler As CommonHandlerBase
+            CommonHandlerBase.TaskListSync.Wait()
+            Try
+                handler = CommonHandlerBase.TaskList.FirstOrDefault(Function(x) x.GetType() Is T AndAlso x.StartTime > #2022-1-1#)
+            Finally
+                CommonHandlerBase.TaskListSync.Release()
+            End Try
+            If handler IsNot Nothing Then
+                Dim runTime = Now - handler.StartTime
+                If runTime > maxRunTime Then
+                    HandlerBase.Logger.Log("GS service", "Task stuck: " & T.FullName & ", run time: " & runTime.ToString)
+                    CommonHandlerBase.TaskListSync.Wait()
+                    Try
+                        CommonHandlerBase.TaskList.Remove(handler)
+                    Finally
+                        CommonHandlerBase.TaskListSync.Release()
+                    End Try
+                End If
+            End If
+        End If
+
     End Sub
 End Class
 

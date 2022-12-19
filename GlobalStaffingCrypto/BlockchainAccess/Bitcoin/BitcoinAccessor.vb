@@ -652,7 +652,7 @@ Namespace BlockchainAccess.Bitcoin
             wc.Headers.Add(HttpRequestHeader.ContentType, "application/json")
             data = Await Executor.ExecuteWithRetryAsync(Function() wc.UploadStringTaskAsync(url, body), 3).ConfigureAwait(False)
 
-            Dim trList = JToken.Parse(data).ToObject(Of IEnumerable(Of TransactionX))()
+            Dim trList = JToken.Parse(data).ToObject(Of IEnumerable(Of EthDTO.TransactionX))()
 
             Dim list As New List(Of TransferEvent)
             'For Each T In trList
