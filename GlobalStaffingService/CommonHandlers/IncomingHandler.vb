@@ -18,6 +18,8 @@ Public Class IncomingHandler
     Protected CurrentAddressList As HashSet(Of String)
     Protected CurrentWalletInfos As List(Of WalletAppInfo)
 
+    Protected LastAppID As Integer = 0
+
     Protected Class BlockchainInfo
         Friend ct As CancellationToken
         Public Property Height As ULong
@@ -210,6 +212,12 @@ Public Class IncomingHandler
         Await AddressListSync.WaitAsync().ConfigureAwait(False)
         Try
             Dim ret As New HashSet(Of String)
+            Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetLastAppID", {}).ConfigureAwait(False)
+            Dim newID = CInt(dt.Rows(0)("maxID"))
+            If newID <> LastAppID Then
+                AllAddresses.Clear()
+                LastAppID = newID
+            End If
             If AllAddresses.Count = 0 Then
                 Await UpdateAddressList().ConfigureAwait(False)
             End If
