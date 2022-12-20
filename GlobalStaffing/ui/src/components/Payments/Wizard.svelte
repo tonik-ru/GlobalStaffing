@@ -82,7 +82,7 @@
 			kind="crystal"
 			actionText={$PaymentsInterface.ui.wizardActionText}
 			closeButtonText={$PaymentsInterface.ui.wizardCloseText}
-			hideCloseButton={!$PaymentsInterface.ui.transactionSuccess && $device.desktop}
+			hideCloseButton={!$PaymentsInterface.ui.transactionSuccess}
 			centerAlign={false}
 			validate="wiz_transfer"
 			forceCloseOtherModals
