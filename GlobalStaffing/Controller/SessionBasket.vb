@@ -3385,7 +3385,7 @@ Public Class SessionBasket
                                                      }
                                                      )
 
-                            List = res.Networks.Select(Function(x) New DataItem With {.ID = x.Network, .Value = x.Title, .Value2 = x.AddressRegex, .Value3 = x.IsDefault, .Value4 = x.WithdrawEnable, .Value5 = x.WithdrawDesc}).ToList
+                            List = res.Networks.Select(Function(x) New DataItem With {.ID = x.Network, .Value = x.Title, .Value2 = x.AddressRegex, .Value3 = x.IsDefault}).ToList
 
                             If CoinCode.ToUpper = "USDT" Then
                                 Dim item = List.Where(Function(x) x.ID = "TRX").FirstOrDefault
