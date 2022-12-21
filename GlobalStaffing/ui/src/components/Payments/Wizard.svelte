@@ -9,8 +9,10 @@
 	import { deleteParams } from '../../services/utilities/urls';
 	import { permissions } from '../../services/utilities/permissions';
 	import { truncate } from '../../services/utilities/format';
-	import { goto, activeRoute, afterUrlChange, params, url } from '@roxi/routify';
+	import { goto, activeRoute, afterUrlChange, params, url, beforeUrlChange } from '@roxi/routify';
 	import { Transactions } from '../Dashboard/services';
+	import { modals } from '../elements/Modal.svelte';
+	import { route } from '../../services/utilities/stores';
 
 	export let open = false,
 		startingType = 0;
@@ -31,7 +33,7 @@
 			delete newParams['s'];
 			delete newParams['d'];
 			setTimeout(() => {
-				$goto($activeRoute.leaf.node.path, newParams, { mode: 'replace' });
+				$goto($activeRoute.leaf.node.path, newParams);
 			}, 0);
 		}
 		isMounted = true;
@@ -48,6 +50,14 @@
 		}, 50);
 	});
 
+	// $beforeUrlChange(async () => {
+	// 	let pass = true;
+	// 	if (isMounted && $PaymentsInterface?.ui?.wizardStep > 1) {
+	// 		pass = false;
+	// 		await payments.navigate(false);
+	// 	}
+	// 	return pass;
+	// });
 	$afterUrlChange(async () => {
 		if (open && $params.w != 'pay' && $params.w != 'transfer') {
 			open = false;
@@ -66,7 +76,7 @@
 
 	const handleTypeLoad = (type) => {
 		if (($params.w != 'pay' && $params.w != 'transfer') || ($params.w == 'pay' && type != 1) || ($params.w == 'transfer' && type != 0)) {
-			$goto($activeRoute.leaf.node.path, { ...$activeRoute.params, w: type == 1 ? 'pay' : 'transfer' }, { mode: 'replace' });
+			$goto($activeRoute.leaf.node.path, { ...$activeRoute.params, w: type == 1 ? 'pay' : 'transfer' }, { mode: $route.modalComponent.fullscreenModals > 0 ? 'replace' : 'push' });
 		}
 	};
 	$: dashboardUrl = $activeRoute.url && $activeRoute.url.substring(0, $activeRoute.url.indexOf('?')) == '/';

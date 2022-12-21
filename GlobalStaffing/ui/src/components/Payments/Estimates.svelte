@@ -9,6 +9,7 @@
 
 	$: isBankWithdraw =
 		$PaymentsInterface.profile.data?.type == destinationTypes.Withdraw ||
+		$PaymentsInterface.profile.data?.type == destinationTypes.Wire ||
 		($PaymentsInterface.profile.data?.type == destinationTypes.Exchange && $PaymentsInterface.profile.data?.segment == profileSegments.Bank);
 
 	onMount(async () => {});

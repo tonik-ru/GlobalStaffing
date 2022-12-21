@@ -379,7 +379,7 @@ export class Payments {
 				case 1: {
 					// PAY SOMEONE
 
-					debugger;
+					// debugger;
 					if (activeStep == 1) {
 						if (!_PaymentsInterface.transactionInput.fromAccountID && !_PaymentsInterface.ui.editRecipient) {
 							return;
