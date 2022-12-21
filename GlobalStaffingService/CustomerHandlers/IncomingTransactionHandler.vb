@@ -27,6 +27,7 @@ Public Class IncomingTransactionHandler
 
     Private skipWallets As HashSet(Of String)
     Protected Overrides Async Function RunAsync() As Task
+        DebugLog(DateTime.Now.ToString("HH:mm:ss.ffffff") & ": CID:" & CustomerID.ToString() & " Start")
         SubTask.Enter("RunAsync")
         Try
             If StartDate > Now Then Return
@@ -37,7 +38,7 @@ Public Class IncomingTransactionHandler
             If ds.Tables(0).Rows(0)("flag") = "0" Then
                 skipWallets.UnionWith(ds.Tables(1).Rows.Cast(Of DataRow).Select(Function(x) x("toWallet").ToString.ToLower))
             End If
-
+            DebugLog(DateTime.Now.ToString("HH:mm:ss.ffffff") & ": CID:" & CustomerID.ToString() & " Events:" & workingEvents.Count.ToString())
             Await ProcessBlockchain(Function(x) x.isEthBlockchain(), LastBlock, 6, 0).ConfigureAwait(False)
             Await ProcessBlockchain(Function(x) x.isBtcBlockchain(), LastBlockBTC, 0, 12).ConfigureAwait(False)
             'maybe we should rescan last 10-20 blocks.
@@ -56,6 +57,7 @@ Public Class IncomingTransactionHandler
         Finally
             SubTask.Exit()
         End Try
+        DebugLog(DateTime.Now.ToString("HH:mm:ss.ffffff") & ": CID:" & CustomerID.ToString() & " End")
     End Function
 
     Public Shared Async Function ClearEvents() As Task
@@ -128,6 +130,7 @@ Public Class IncomingTransactionHandler
 
             network = sameBlockchainCoins.First().Network
             Dim startBlock = lastBlock + 1
+            DebugLog(DateTime.Now.ToString("HH:mm:ss.ffffff") & ": CID:" & CustomerID.ToString() & " PB: " & network)
 
             Dim lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(sameBlockchainCoins.FirstOrDefault(), CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)) - skipLastBlocksCount
             Dim blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, Math.Max(1, startBlock - repeatLastBlocksCount), lastBlockRead, skipWallets).ConfigureAwait(False)
@@ -160,11 +163,14 @@ Public Class IncomingTransactionHandler
     End Function
 
     Private Async Function LookupNewIncomingTransactions(sameBlockchainCoins As List(Of CryptoCoin), startBlock As Decimal, lastBlockRead As ULong, skipWallets As HashSet(Of String)) As Task(Of ULong)
+
         If startBlock > lastBlockRead Then Return 0
 
         Dim affectedWallets = New List(Of WalletChangeInfo)()
         Dim endblock As ULong = 0
         Dim coin As CryptoCoin = sameBlockchainCoins.FirstOrDefault()
+        Dim ntwrk As String = coin.Network
+        DebugLog(DateTime.Now.ToString("HH:mm:ss.ffffff") & ": CID:" & CustomerID.ToString() & " Lookup " & ntwrk & " start")
         Dim bbCoin As CryptoCoin = Nothing
         If coin.isbbEthBlockchain Then
             bbCoin = coin
@@ -184,17 +190,21 @@ Public Class IncomingTransactionHandler
             AddressList.AddRange(Customer.InvoiceForwardWallets.Select(Function(x) x.walletAddress).ToList)
         End If
 
-        If AddressList.Count = 0 Then Return 0
+        If AddressList.Count = 0 Then
+            DebugLog(DateTime.Now.ToString("HH:mm:ss.ffffff") & ": CID:" & CustomerID.ToString() & " Lookup " & ntwrk & ": no wallets to check. Safe exit")
+            Return 0
+        End If
+        DebugLog(DateTime.Now.ToString("HH:mm:ss.ffffff") & ": CID:" & CustomerID.ToString() & " Lookup " & ntwrk & " Address list count: " & AddressList.Count.ToString())
         Dim ethReplAddr As String = Nothing
         Dim ethReplAddr2 As String = Nothing
         Dim refAddr As String = Nothing
-        If startBlock < 2 Then
-            Dim startDt = StartDate
-            If coin.isTronBlockchain() Then
-                startDt = SelectedWallets.Select(Function(x) x.App.createDate).Min()
-            End If
-            startBlock = Await GlobalStaffingCrypto.Crypto.GetBlockByDate(sameBlockchainCoins(0), startDt.ToUniversalTime, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
-        End If
+        'If startBlock < 2 Then
+        '    Dim startDt = StartDate
+        '    If coin.isTronBlockchain() Then
+        '        startDt = SelectedWallets.Select(Function(x) x.App.createDate).Min()
+        '    End If
+        '    startBlock = Await GlobalStaffingCrypto.Crypto.GetBlockByDate(sameBlockchainCoins(0), startDt.ToUniversalTime, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
+        'End If
 
         Dim lastProcessedBlock = startBlock
 
@@ -203,11 +213,12 @@ Public Class IncomingTransactionHandler
 
         Dim trans As List(Of TransferEvent) = Nothing
         Try
-            trans = workingEvents.Where(Function(x) (AddressList.Any(Function(f) x.From.ToLower().Split(",").Contains(f.ToLower())) OrElse AddressList.Any(Function(t) t.ToLower = x.To.ToLower())) AndAlso sameBlockchainCoins.Contains(x.Coin)).ToList()
+            trans = workingEvents.Where(Function(x) (AddressList.Any(Function(f) x.From.ToLower().Split(",").Contains(f.ToLower())) OrElse AddressList.Any(Function(t) t.ToLower = x.To.ToLower())) AndAlso sameBlockchainCoins.FindCoin(x.Coin.CoinCode, x.Coin.Network) IsNot Nothing).ToList()
             'trans = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync(AddressList, sameBlockchainCoins, StartDate.ToUniversalTime, startBlock, endblock, True, True, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
         Catch ex As GlobalStaffingCrypto.NodeNotReadyException
             Return 0
         End Try
+        DebugLog(DateTime.Now.ToString("HH:mm:ss.ffffff") & ": CID:" & CustomerID.ToString() & " Lookup " & ntwrk & " evt count: " & trans.Count.ToString())
 
         For Each T In trans.Where(Function(x) x.To.ToLower = IncomingAddress.ToLower AndAlso x.From.ToLower <> IncomingAddress.ToLower AndAlso x.Coin.CoinCode.ToLower = "eth")
             Dim pList As New List(Of SqlParameter)
@@ -240,18 +251,22 @@ Public Class IncomingTransactionHandler
 
         Dim trList = trans.Where(Function(x) CULng(x.BlockNumber) <= lastBlockRead).OrderBy(Function(x) x.BlockNumber).ToList() ' filter out transactions which mined after lastblockread
         Dim refreshsubject As New HashSet(Of GlobalStaffing.CustomerAccount)
+        DebugLog(DateTime.Now.ToString("HH:mm:ss.ffffff") & ": CID:" & CustomerID.ToString() & " Lookup " & ntwrk & " evt count 2: " & trList.Count.ToString())
 
         'Dim list = trList.Where(Function(x) x.From.ToLower <> IncomingAddress.ToLower).ToList
         For Each T In trList
             lastProcessedBlock = Math.Max(lastProcessedBlock, CDec(T.BlockNumber))
 
             Dim txKey = $"{T.TxID}-{T.To}".ToLower()
-            If knownTxIds.Contains(txKey) Then Continue For
+            If knownTxIds.Contains(txKey) Then
+                Await RemoveEvent(CN, T).ConfigureAwait(False)
+                Continue For
+            End If
 
             If AddressList.Any(Function(x) x.ToLower() = T.From.ToLower()) OrElse T.Direction = eTransferEventDirection.Outgoing Then
                 Await ProcessOutgoingTx(T)
-                affectedWallets.Add(New WalletChangeInfo With {.Address = T.From, .coin = T.Coin})
-
+                affectedWallets.Add(New WalletChangeInfo With {.Address = T.From, .Coin = T.Coin})
+                Await RemoveEvent(CN, T).ConfigureAwait(False)
                 Continue For
             End If
 
@@ -270,8 +285,10 @@ Public Class IncomingTransactionHandler
             Dim pList As New List(Of SqlParameter)
             If Service1.isPaused(CustomerID) Then Return Nothing
             If T.Amount = 0 Then
+                Await RemoveEvent(CN, T).ConfigureAwait(False)
                 Continue For
             ElseIf T.From.ToLower = T.To.ToLower Then
+                Await RemoveEvent(CN, T).ConfigureAwait(False)
                 Continue For
             End If
 
@@ -296,7 +313,10 @@ Public Class IncomingTransactionHandler
             Dim isValidTE = Await IsValidTransferEvent(T, refAddr)
             Await ProcessIncomingTxForNft(T, CoinAmount)
 
-            If Not isValidTE Then Continue For
+            If Not isValidTE Then
+                Await RemoveEvent(CN, T).ConfigureAwait(False)
+                Continue For
+            End If
 
             'Dim InvoiceForward = Customer.InvoiceForwardWallets.FirstOrDefault(Function(x) x.walletAddress.ToLower = T.To.ToLower)
             'Dim SourceInvoiceForward = Customer.InvoiceForwardWallets.FirstOrDefault(Function(x) x.walletAddress.ToLower = T.From.ToLower)
@@ -642,7 +662,7 @@ Public Class IncomingTransactionHandler
             End If
             Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", pLst.ToArray()).ConfigureAwait(False)
         End If
-
+        DebugLog(DateTime.Now.ToString("HH:mm:ss.ffffff") & ": CID:" & CustomerID.ToString() & " Lookup " & ntwrk & " safe exit")
         Return endblock
     End Function
 

@@ -5,6 +5,7 @@ Imports GlobalStaffingService
 Imports GlobalStaffing
 Imports System.Linq
 Imports System.Threading
+Imports System.Collections.Concurrent
 
 Public MustInherit Class HandlerBase
     Implements IDisposable
@@ -20,6 +21,15 @@ Public MustInherit Class HandlerBase
     Private Shared HandlerLockLock As New Threading.SemaphoreSlim(1, 1)
     Private Shared HandlerLock As New Dictionary(Of Integer, Threading.SemaphoreSlim)
     Public Shared Logger As New Logger
+    Public Shared DebugLogContainer As New ConcurrentBag(Of KeyValuePair(Of Long, String))
+
+    Public Shared Function DebugLog(Text As String)
+        'DebugLogContainer.Add(New KeyValuePair(Of Long, String)(Diagnostics.Stopwatch.GetTimestamp(), Text))
+    End Function
+
+    Public Shared Function GetDebugLog() As String
+        Return String.Join(vbCrLf, DebugLogContainer.OrderBy(Function(x) x.Key).Select(Function(x) x.Key.ToString() & ": " & x.Value))
+    End Function
 
     Public Shared Async Function CreateHandler(T As Type, CustomerID As Integer) As Task(Of HandlerBase)
         Dim ds As DataSet
@@ -91,11 +101,11 @@ Public MustInherit Class HandlerBase
                 ds.Relations.Add(New DataRelation("CustomerAccounts", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("customerID")))
                 ds.Relations.Add(New DataRelation("LastBlocks", ds.Tables(0).Columns("id"), ds.Tables(4).Columns("customerID")))
 
-                Dim tasks As IEnumerable(Of Task)
+                Dim tasks As List(Of Task)
                 If T.Name = "PendingTransactionHandler" Then
-                    tasks = ds.Tables(0).Select.Select(Function(x) RunAsync(T, x))
+                    tasks = ds.Tables(0).Select.Select(Function(x) RunAsync(T, x)).ToList
                 Else
-                    tasks = ds.Tables(0).Select("isnull(runBatch,0)=0").Select(Function(x) RunAsync(T, x))
+                    tasks = ds.Tables(0).Select("isnull(runBatch,0)=0").Select(Function(x) RunAsync(T, x)).ToList
                 End If
                 Await Task.WhenAll(tasks).ConfigureAwait(False)
 
@@ -235,6 +245,11 @@ Public MustInherit Class HandlerBase
         Apps = GlobalStaffing.SessionBasket.Apps(CustomerID).Select.Select(Function(x) New CustomerApp(x, "")).ToList()
         Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb"), .Network = Row("network"), .isCredit = GlobalStaffing.Common.ConvertBoolean(Row("isCredit")), .creditCustomerID = GlobalStaffing.Common.ConvertInteger(Row("creditCustomerID"))}).ToList()
         Wallets = R.GetChildRows("CustomerAccounts").Select(Function(Row) New CustomerAccount(Row, Apps, Plaids)).ToList()
+        If Wallets.Exists(Function(x) x.App Is Nothing AndAlso x.appID > 0) Then
+            GlobalStaffing.SessionBasket.Apps(CustomerID) = Nothing
+            Apps = GlobalStaffing.SessionBasket.Apps(CustomerID).Select.Select(Function(x) New CustomerApp(x, "")).ToList()
+            Wallets = R.GetChildRows("CustomerAccounts").Select(Function(Row) New CustomerAccount(Row, Apps, Plaids)).ToList()
+        End If
         Dim lbRows = R.GetChildRows("LastBlocks")
         LastBlock = GlobalStaffing.Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "ETH")?("storageLastBlock"))
         LastBlockBB = GlobalStaffing.Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "BBETH")?("storageLastBlock"))
