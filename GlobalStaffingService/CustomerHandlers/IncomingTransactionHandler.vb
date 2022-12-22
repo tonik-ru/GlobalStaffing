@@ -74,21 +74,17 @@ Public Class IncomingTransactionHandler
     Public Shared Async Function RemoveEvent(CN As SqlConnection, T As TransferEvent) As Task
         Await EventsSync.WaitAsync().ConfigureAwait(False)
         Try
-            SavedEvents.Add(T.TxID.ToLower)
+            SavedEvents.Add(T.TxID.ToLower & "-" & T.To.ToLower())
             If Events IsNot Nothing Then
                 Events.Remove(T)
             End If
         Finally
             EventsSync.Release()
         End Try
-        Try
-            Dim pList As New List(Of SqlParameter)
-            pList.Add(New SqlParameter("@id", T.ID))
-            pList.Add(New SqlParameter("@txID", DBNull.Value))
-            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransferEvent", pList.ToArray()).ConfigureAwait(False)
-        Finally
-
-        End Try
+        Dim pList As New List(Of SqlParameter)
+        pList.Add(New SqlParameter("@id", T.ID))
+        pList.Add(New SqlParameter("@txID", DBNull.Value))
+        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransferEvent", pList.ToArray()).ConfigureAwait(False)
     End Function
 
     Private Async Function LoadEvents() As Task
@@ -269,7 +265,6 @@ Public Class IncomingTransactionHandler
             If AddressList.Any(Function(x) x.ToLower() = T.From.ToLower()) OrElse T.Direction = eTransferEventDirection.Outgoing Then
                 Await ProcessOutgoingTx(T)
                 affectedWallets.Add(New WalletChangeInfo With {.Address = T.From, .Coin = T.Coin})
-                Await RemoveEvent(CN, T).ConfigureAwait(False)
                 Continue For
             End If
 
@@ -872,7 +867,7 @@ Public Class IncomingTransactionHandler
             Logger.Info("IncomingTransactionHandler.runAsync", $"bbCoinBook not found. TxId: {t.TxID}, customerID: { CustomerID}")
 
             'ignore old transactions. something happened with TokensExchange?
-            If (DateTime.Now - t.BlockDate).TotalMinutes > 3 * 24 * 60 Then Return False
+            If (DateTime.Now - t.BlockDate).TotalDays > 3 Then Return False
 
             Throw New TaskNotReadyException With {.TxId = t.TxID}
             'Return False

@@ -176,9 +176,10 @@ Public Class IncomingHandler
             End Try
             If trans IsNot Nothing Then
 
-                trList = trans.Where(Function(x) CurrentAddressList.Overlaps(x.From.ToLower.Split(","c)) OrElse CurrentAddressList.Contains(x.To.ToLower)).ToList
+                'trList = trans.Where(Function(x) CurrentAddressList.Overlaps(x.From.ToLower.Split(","c)) OrElse CurrentAddressList.Contains(x.To.ToLower)).ToList
+                trList = trans.Where(Function(x) CurrentAddressList.Contains(x.To.ToLower)).ToList
                 For Each TE In trList
-                    If Not IncomingTransactionHandler.SavedEvents.Contains(TE.TxID.ToLower) Then
+                    If Not IncomingTransactionHandler.SavedEvents.Contains(TE.TxID.ToLower & "-" & TE.To.ToLower) Then
                         Dim pList As New List(Of SqlParameter)
                         pList.Add(New SqlParameter("@amount", TE.Amount))
                         pList.Add(New SqlParameter("@blockDate", TE.BlockDate))
