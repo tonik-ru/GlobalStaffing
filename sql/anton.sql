@@ -59,8 +59,7 @@ CREATE OR ALTER PROCEDURE [dbo].[spSaveCustomerClosing]
 	@transactionId INT = NULL,
 	@balanceAmountCoin DECIMAL(38, 18) = NULL,
 	@balanceAmountFiat MONEY = NULL,
-	@customerAppId INT = NULL,
-	@confirmStatus INT = NULL
+	@customerAppId INT = NULL
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -76,8 +75,7 @@ BEGIN
 		    transactionId,
 		    balanceAmountCoin,
 		    balanceAmountFiat,
-		    customerAppId,
-		    confirmStatus
+		    customerAppId
 		)
 		VALUES
 		(   @customerClosingId,
@@ -87,8 +85,7 @@ BEGIN
 		    @transactionId,
 		    @balanceAmountCoin,
 		    @balanceAmountFiat,
-		    @customerAppId,
-		    @confirmStatus
+		    @customerAppId
 		 )
 
 		 SELECT @id = SCOPE_IDENTITY()
@@ -102,8 +99,7 @@ BEGIN
 			transactionId = ISNULL(@transactionId, transactionId),
 			balanceAmountCoin = ISNULL(@balanceAmountCoin, balanceAmountCoin),
 			balanceAmountFiat = ISNULL(@balanceAmountFiat, balanceAmountFiat),
-			customerAppId = ISNULL(@customerAppId, customerAppId),
-			confirmStatus = ISNULL(@confirmStatus, confirmStatus)
+			customerAppId = ISNULL(@customerAppId, customerAppId)
 			WHERE id = @id
 	END
 
