@@ -61,5 +61,14 @@ Namespace Biz.Services
             ds.Relations.Add(New DataRelation("CustomerCoins", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("customerID")))
             ds.Relations.Add(New DataRelation("CustomerAccounts", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("customerID")))
         End Sub
+
+        Public Async Function GetAvailableBalanceAsync(customerId As Integer, walletAddress As String, coinCode As String, includePending As Boolean) As Task(Of CustomerBalance)
+            Dim pl = ParametersList.Create("customerId", customerId) _
+                .Add("walletAddress", walletAddress) _
+                .Add("coinCode", coinCode) _
+                .Add("includePending", includePending)
+            Dim r = Await DB.ExecuteListAsync(Of CustomerBalance)(CN, "SELECT * FROM dbo.ftAvailableBalanaceV2(@customerId, @walletAddress, @coinCode, @includePending)", pl).ConfigureAwait(False)
+            Return r.First()
+        End Function
     End Class
 End Namespace

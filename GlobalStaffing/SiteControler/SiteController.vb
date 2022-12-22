@@ -1111,6 +1111,13 @@ Public Class SiteController
     End Function
 
     <HttpPost>
+    <Controller.Auth.UserAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function usersCloseCustomer(<FromBody> req As CloseCustomerRequest) As HttpResponseMessage
+        Return restUsers.CloseCustomer(Request, req)
+    End Function
+
+
+    <HttpPost>
     <Controller.Auth.OpenAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function usersGetKYC() As HttpResponseMessage
         Return restUsers.GetKYC(Request)

@@ -479,14 +479,17 @@
     <Compile Include="Controller\Biz\Model\RateInfo.vb" />
     <Compile Include="Controller\Biz\Model\SymbolInfo.vb" />
     <Compile Include="Controller\Biz\Services\CustomerAppService.vb" />
+    <Compile Include="Controller\Biz\Services\CustomerClosingService.vb" />
     <Compile Include="Controller\Biz\Services\CustomerService.vb" />
     <Compile Include="Controller\Biz\Services\EtherTokenService.vb" />
     <Compile Include="Controller\Biz\Services\MessagesService.vb" />
     <Compile Include="Controller\Biz\Services\Rates\BinanceRateService.vb" />
     <Compile Include="Controller\Biz\Services\Rates\IRatesService.vb" />
     <Compile Include="Controller\Biz\Services\StateDurationRulesService.vb" />
+    <Compile Include="Controller\Biz\Services\TransactionsService.vb" />
     <Compile Include="Controller\Biz\Services\WyreApiKeyService.vb" />
     <Compile Include="Controller\Biz\Services\WyreCustomerWalletService.vb" />
+    <Compile Include="Controller\Objects\CustomerBalance.vb" />
     <Compile Include="Controller\Objects\Dto\Announcement.vb" />
     <Compile Include="Controller\Objects\Dto\BackofficeGetUserDetailsInput.vb" />
     <Compile Include="Controller\Objects\Dto\BackofficeGetUserDetailsResult.vb" />
@@ -495,6 +498,7 @@
     <Compile Include="Controller\Objects\Dto\CreateCreditInput.vb" />
     <Compile Include="Controller\Objects\Dto\CreateCreditResult.vb" />
     <Compile Include="Controller\Objects\Dto\ExportNFTAssetsInput.vb" />
+    <Compile Include="Controller\Objects\Dto\GetCustomerClosingResponse.vb" />
     <Compile Include="Controller\Objects\Dto\getEventLogInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetNFTLocationHeatmapInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetNFTLocationsInput.vb" />
@@ -1211,7 +1215,7 @@
           <AutoAssignPort>True</AutoAssignPort>
           <DevelopmentServerPort>52283</DevelopmentServerPort>
           <DevelopmentServerVPath>/</DevelopmentServerVPath>
-          <IISUrl>https://localhost:44339/</IISUrl>
+          <IISUrl>http://localhost:20901/</IISUrl>
           <NTLMAuthentication>False</NTLMAuthentication>
           <UseCustomServer>False</UseCustomServer>
           <CustomServerUrl>https://www.globaltest.com</CustomServerUrl>

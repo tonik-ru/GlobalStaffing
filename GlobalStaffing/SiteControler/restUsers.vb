@@ -1761,6 +1761,50 @@ Public Class restUsers
         Return res
     End Function
 
+    Public Shared Function CloseCustomer(request As HttpRequestMessage, req As CloseCustomerRequest) As HttpResponseMessage
+        Dim errors = New List(Of DataItem)
+        Dim cc = New CustClosing.CustomerClosing With {.Details = New List(Of CustClosing.CustomerClosingDetails)()}
+        Dim apps = SessionBasket.Apps(req.CustomerId).Select.Select(Function(x) New CustomerApp(x, "")).ToList()
+        Dim custService = Biz.Services.ServiceFactory.GetCustomerService()
+        Dim custClosingService = Biz.Services.ServiceFactory.GetCustomerClosingService()
+
+        For Each app In apps
+            Dim appBalance = custService.GetAvailableBalanceAsync(req.CustomerId, app.bankID, app.bankName, False).GetAwaiter().GetResult()
+            If appBalance.AmountCoin <= 0 Then Continue For
+
+            Dim netAddress = req.Details.FirstOrDefault(Function(x) String.Compare(x.Network, app.Network, True) = 0)
+            If netAddress Is Nothing OrElse String.IsNullOrEmpty(netAddress.Address) Then
+                errors.Add(New DataItem() With {.ID = "critical", .Value = $"No network address provided for {app.Network}"})
+                Continue For
+            End If
+
+            cc.Details.Add(New CustClosing.CustomerClosingDetails With
+                           {
+                               .BalanceAmountCoin = appBalance.AmountCoin,
+                               .BalanceAmountFiat = appBalance.AmountFiat,
+                               .CustomerAppId = app.ID,
+                               .WithdrawalAddress = netAddress.Address
+                           })
+        Next
+
+        custClosingService.SaveAsync(cc).GetAwaiter().GetResult()
+        For Each d In cc.Details
+            custClosingService.SaveDetailsAsync(d).GetAwaiter().GetResult()
+        Next
+
+        cc.ConfirmStatus = CustClosing.eCustomerClosingStatus.Step1
+        custClosingService.SaveStatus(cc).GetAwaiter().GetResult()
+
+        Dim res = request.CreateResponse(If(errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        If errors.Any() Then
+            res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(errors), Encoding.UTF8, "application/json")
+        Else
+            Dim r1 = New DataItem With {.ID = cc.Id, .Value = "OK"}
+            res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(r1), Encoding.UTF8, "application/json")
+        End If
+        Return res
+    End Function
+
     '---------------------------------------
 #Region "Private"
     Private Shared Function BlockCheck(BadCaptcha As Boolean, BadLogin As Boolean, Bad2fa As Boolean, mobilePhone As String, emailAddress As String, emailSecurityCode As String) As String

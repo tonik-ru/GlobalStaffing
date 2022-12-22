@@ -21,8 +21,7 @@ Namespace Biz.Services
             'RegisterSingletonService(Of WyreCustomerWalletService)()
             RegisterSingletonService(Of WyreCustomerWalletService)(Function()
                                                                        Dim wcws = New WyreCustomerWalletService()
-                                                                       Dim l = TryGetService(Of ILogger)()
-                                                                       If l IsNot Nothing Then wcws.Log = l
+                                                                       wcws.Log = TryGetService(Of ILogger)()
                                                                        Return wcws
                                                                    End Function)
             RegisterSingletonService(Of CustomerService)()
@@ -33,6 +32,8 @@ Namespace Biz.Services
             RegisterSingletonService(Of WyreApiKeyService)()
             RegisterSingletonService(Of CryptoCoinService)(Function() CryptoCoinService.Instance)
             RegisterSingletonService(Of CustomerAppService)()
+            RegisterSingletonService(Of TransactionsService)()
+            RegisterSingletonService(Of CustomerClosingService)()
 
             jsonCache = CacheFactory.GetCache($"{SessionBasket.CacheName}_js")
             jsonCache.SetCustomSerialization(AddressOf JsonCacheSerializer.Serialize, AddressOf JsonCacheSerializer.Deserialize)
@@ -134,6 +135,14 @@ Namespace Biz.Services
 
         Public Shared Function GetCustomerAppService() As CustomerAppService
             Return GetService(Of CustomerAppService)()
+        End Function
+
+        Public Shared Function GetTransactionsService() As TransactionsService
+            Return GetService(Of TransactionsService)()
+        End Function
+
+        Public Shared Function GetCustomerClosingService() As CustomerClosingService
+            Return GetService(Of CustomerClosingService)()
         End Function
     End Class
 End Namespace

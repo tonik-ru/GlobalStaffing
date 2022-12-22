@@ -12,4 +12,5 @@
     ServiceReplenish = 10
     Consolidation = 11
     ForwardIncoming = 12
+    AccountClosing = 13
 End Enum
