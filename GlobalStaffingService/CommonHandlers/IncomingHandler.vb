@@ -99,8 +99,8 @@ Public Class IncomingHandler
             Dim coin = sameBlockchainCoins.First()
 
             Dim startBlock = blockchain.LastBlock + 1
-            Dim lastBlockRead = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(coin, CryptoExtDataHelper.CreateExtData(blockchain.VariantID)).ConfigureAwait(False)
-            blockchain.Height = lastBlockRead
+            blockchain.Height = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(coin, CryptoExtDataHelper.CreateExtData(blockchain.VariantID)).ConfigureAwait(False)
+            Dim lastBlockRead = blockchain.Height - GetDelayedDepth(blockchain)
             If startBlock = 1 Then
                 startBlock = lastBlockRead - If(blockchain.Network = "WYRE", 86400000, 1000)
             End If
@@ -148,6 +148,23 @@ Public Class IncomingHandler
         End Select
     End Function
 
+    Private Function GetDelayedDepth(blockchain As BlockchainInfo) As Long
+        Select Case blockchain.Network
+            Case "BTC"
+                Return 0
+            Case "ETH"
+                Return 6
+            Case "BB"
+                Return 0
+            Case "TRX"
+                Return 20
+            Case "LTC"
+                Return 1
+            Case Else
+                Return 0
+        End Select
+    End Function
+
     Protected Async Function LookupNewTransactions(blockchain As BlockchainInfo, coins As List(Of GlobalStaffingCrypto.CryptoCoin), nBlock As ULong) As Task(Of Integer)
         Dim trans As List(Of TransferEvent) = Nothing
         Dim trList As List(Of TransferEvent) = Nothing
@@ -161,26 +178,36 @@ Public Class IncomingHandler
 
                 trList = trans.Where(Function(x) CurrentAddressList.Overlaps(x.From.ToLower.Split(","c)) OrElse CurrentAddressList.Contains(x.To.ToLower)).ToList
                 For Each TE In trList
-                    Dim pList As New List(Of SqlParameter)
-                    pList.Add(New SqlParameter("@amount", TE.Amount))
-                    pList.Add(New SqlParameter("@blockDate", TE.BlockDate))
-                    pList.Add(New SqlParameter("@blockNum", CLng(TE.BlockNumber)))
-                    pList.Add(New SqlParameter("@coinCode", TE.Coin.CoinCode))
-                    pList.Add(New SqlParameter("@network", TE.Coin.Network))
-                    pList.Add(New SqlParameter("@fromAddress", TE.From))
-                    pList.Add(New SqlParameter("@gasLimit", CLng(TE.GasLimit)))
-                    pList.Add(New SqlParameter("@gasPrice", CLng(TE.GasPrice)))
-                    pList.Add(New SqlParameter("@nonce", CLng(TE.Nonce)))
-                    If Not String.IsNullOrEmpty(TE.RawTx) Then
-                        pList.Add(New SqlParameter("@rawTx", TE.RawTx))
+                    If Not IncomingTransactionHandler.SavedEvents.Contains(TE.TxID.ToLower) Then
+                        Dim pList As New List(Of SqlParameter)
+                        pList.Add(New SqlParameter("@amount", TE.Amount))
+                        pList.Add(New SqlParameter("@blockDate", TE.BlockDate))
+                        pList.Add(New SqlParameter("@blockNum", CLng(TE.BlockNumber)))
+                        pList.Add(New SqlParameter("@coinCode", TE.Coin.CoinCode))
+                        pList.Add(New SqlParameter("@network", TE.Coin.Network))
+                        pList.Add(New SqlParameter("@fromAddress", TE.From))
+                        pList.Add(New SqlParameter("@gasLimit", CLng(TE.GasLimit)))
+                        pList.Add(New SqlParameter("@gasPrice", CLng(TE.GasPrice)))
+                        pList.Add(New SqlParameter("@nonce", CLng(TE.Nonce)))
+                        If Not String.IsNullOrEmpty(TE.RawTx) Then
+                            pList.Add(New SqlParameter("@rawTx", TE.RawTx))
+                        End If
+                        pList.Add(New SqlParameter("@toAddress", TE.To))
+                        pList.Add(New SqlParameter("@txID", TE.TxID))
+                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransferEvent", pList.ToArray()).ConfigureAwait(False)
                     End If
-                    pList.Add(New SqlParameter("@toAddress", TE.To))
-                    pList.Add(New SqlParameter("@txID", TE.TxID))
-                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransferEvent", pList.ToArray()).ConfigureAwait(False)
                 Next
+                If blockchain.Network = "WYRE" Then
+                    If trList.Count > 0 Then
+                        blockchain.Height = trList.Max(Function(x) CULng(x.BlockNumber))
+                        nBlock = blockchain.Height
+                    Else
+                        nBlock = blockchain.LastBlock
+                    End If
+                End If
             End If
             If blockchain.LastBlock < nBlock Then
-                Await SetLastBlock(blockchain.Network, blockchain.VariantID, If(blockchain.Network = "WYRE", blockchain.Height, nBlock)).ConfigureAwait(False)
+                Await SetLastBlock(blockchain.Network, blockchain.VariantID, nBlock).ConfigureAwait(False)
             End If
             'If trList.Count > 0 Then
             '    'Await IncomingTransactionHandler.ClearEvents().ConfigureAwait(False)

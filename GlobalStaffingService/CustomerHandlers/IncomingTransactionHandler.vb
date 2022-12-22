@@ -26,6 +26,8 @@ Public Class IncomingTransactionHandler
     Private wyreMasterAcc As String = Nothing
 
     Private skipWallets As HashSet(Of String)
+    Friend Shared SavedEvents As New HashSet(Of String)
+
     Protected Overrides Async Function RunAsync() As Task
         DebugLog(DateTime.Now.ToString("HH:mm:ss.ffffff") & ": CID:" & CustomerID.ToString() & " Start")
         SubTask.Enter("RunAsync")
@@ -72,6 +74,7 @@ Public Class IncomingTransactionHandler
     Public Shared Async Function RemoveEvent(CN As SqlConnection, T As TransferEvent) As Task
         Await EventsSync.WaitAsync().ConfigureAwait(False)
         Try
+            SavedEvents.Add(T.TxID.ToLower)
             If Events IsNot Nothing Then
                 Events.Remove(T)
             End If
