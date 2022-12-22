@@ -27,6 +27,7 @@ Public Class CustomerClosingHandler
     End Sub
 
     Protected Overrides Async Function RunAsync() As Task
+        Return
         Dim tasks = Await _custClosingService.GetPendingClosings()
 
         For Each t In tasks
@@ -40,7 +41,6 @@ Public Class CustomerClosingHandler
             End Try
         Next
 
-        Throw New NotImplementedException()
     End Function
 
     Private Sub LoadAppsForCustomer(customerId As Integer)
