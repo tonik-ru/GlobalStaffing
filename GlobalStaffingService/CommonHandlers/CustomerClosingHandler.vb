@@ -23,6 +23,7 @@ Public Class CustomerClosingHandler
     Public Sub New()
         _custService = ServiceFactory.GetCustomerService()
         _transactionsService = ServiceFactory.GetTransactionsService()
+        _custClosingService = ServiceFactory.GetCustomerClosingService()
     End Sub
 
     Protected Overrides Async Function RunAsync() As Task
