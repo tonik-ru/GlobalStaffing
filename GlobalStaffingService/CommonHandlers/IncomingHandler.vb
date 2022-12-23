@@ -17,6 +17,7 @@ Public Class IncomingHandler
     Public Shared WalletAppInfos As List(Of WalletAppInfo)
     Protected CurrentAddressList As HashSet(Of String)
     Protected CurrentWalletInfos As List(Of WalletAppInfo)
+    Private Shared BlockchainsSync As New SemaphoreSlim(1, 1)
 
     Protected LastAppID As Integer = 0
 
@@ -50,11 +51,11 @@ Public Class IncomingHandler
                 Next
             End If
         Next
-
     End Sub
 
     Protected Overrides Async Function RunAsync() As Task
         Try
+            Await RefreshBlockchainInfo().ConfigureAwait(False)
             Await GetAddressList().ConfigureAwait(False)
             If CurrentAddressList.Count = 0 Then Return
 
@@ -220,7 +221,7 @@ Public Class IncomingHandler
         Return 0
     End Function
 
-    Protected Async Function SetLastBlock(network As String, variantID As Integer, nBlock As Long) As Task
+    Protected Async Function SetLastBlock(network As String, variantID As Integer, nBlock As Long) As Task(Of Task)
         Dim pList As New List(Of SqlParameter)
         pList.Add(New SqlParameter("@blockchain", network))
         pList.Add(New SqlParameter("@variant", variantID))
@@ -236,7 +237,7 @@ Public Class IncomingHandler
 
     Protected Shared AddressListSync As New SemaphoreSlim(1, 1)
 
-    Protected Async Function GetAddressList() As Task
+    Protected Async Function GetAddressList() As Task(Of Task)
         Await AddressListSync.WaitAsync().ConfigureAwait(False)
         Try
             Dim ret As New HashSet(Of String)
@@ -263,7 +264,7 @@ Public Class IncomingHandler
             AddressListSync.Release()
         End Try
     End Function
-    Private Async Function UpdateAddressList() As Task
+    Private Async Function UpdateAddressList() As Task(Of Task)
         Try
             If AllAddresses.Count = 0 Then 'Clear hashset to reload addresses
                 Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetAllWallets", {}).ConfigureAwait(False)
@@ -277,4 +278,50 @@ Public Class IncomingHandler
             Logger.Log("IncomingHandler.UpdateAddressList", ex)
         End Try
     End Function
+    Private Shared Async Function RefreshBlockchainInfo() As Task(Of Task)
+        Await BlockchainsSync.WaitAsync()
+        Try
+            Dim DT As DataTable = Nothing
+            Dim key As String = "BlockchainInfo"
+            Dim cache As NamedCache = CacheFactory.GetCache(SessionBasket.CacheName)
+            Dim tm = cache.Retrieve(key, False).ToString
+            If String.IsNullOrEmpty(tm) Then
+                Try
+                    cache.Insert("lock-" & key, BlockchainsSync, New CreatePolicy(2), False, False)
+                    Dim CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+                    Try
+                        DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetBlockchainInfo", {}).ConfigureAwait(False)
+                        cache.Insert(key, Now.ToLongTimeString, New CreatePolicy(2, True), True, False)
+
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    tm = SessionBasket.PollForCachedObj(key).ToString()
+                Catch ex As Exception
+                    Throw New Exception("Error getting BlockchainInfo", ex)
+                End Try
+            End If
+            If DT IsNot Nothing Then
+                Dim upd = DT.Select.Select(Function(x) New BlockchainInfo() With {.Network = x("blockchain").ToString(), .VariantID = GlobalStaffing.Common.ConvertInteger(x("variant")), .LastBlock = GlobalStaffing.Common.ConvertLong(x("lastBlock"))}).ToList
+                For Each U In upd
+                    Dim B = Blockchains.FirstOrDefault(Function(x) x.Network.ToLower = U.Network.ToLower AndAlso x.VariantID = U.VariantID)
+                    If U.LastBlock > 0 Then
+                        If B IsNot Nothing Then
+                            B.LastBlock = Math.Min(B.LastBlock, U.LastBlock)
+                        Else
+                            Blockchains.Add(New BlockchainInfo() With {.Network = U.Network, .VariantID = U.VariantID, .LastBlock = U.LastBlock})
+                        End If
+                    End If
+                Next
+            End If
+        Finally
+            BlockchainsSync.Release()
+        End Try
+
+    End Function
+
 End Class
