@@ -287,7 +287,7 @@ Public Class IncomingHandler
             Dim tm As String = cache.Retrieve(key, False)
             If String.IsNullOrEmpty(tm) Then
                 Try
-                    cache.Insert("lock-" & key, BlockchainsSync, New CreatePolicy(2), False, False)
+                    cache.Insert("lock-" & key, key, New CreatePolicy(2), False, False)
                     Dim CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
                     Try
