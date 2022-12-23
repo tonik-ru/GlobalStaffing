@@ -46,6 +46,12 @@ Public Class NftFeeHandler
                 Dim Coins = rC.GetChildRows("coins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb"), .Network = Row("network"), .isCredit = GlobalStaffing.Common.ConvertBoolean(Row("isCredit")), .creditCustomerID = GlobalStaffing.Common.ConvertInteger(Row("creditCustomerID"))}).ToList()
 
                 For Each rNFT As DataRow In rC.GetChildRows("nfts")
+                    Dim assets = rNFT.GetChildRows("assets").Select(Function(x) New asset() With {.MinerName = x("minerName").ToString.ToLower, .MinerPower = x("minerPower"), .SerialNumber = x("SerialNumber"), .OutputTH = Val(x("OutputTH").ToString)}).ToList
+
+                    'skip NFT if no assets assigned to it
+                    If assets.Count = 0 Then
+                        Continue For
+                    End If
 
                     Dim notEnoughWarning As Boolean = False
                     Dim mayRunOutWarning As Boolean = False
@@ -166,8 +172,6 @@ Public Class NftFeeHandler
                                                                                             .inactiveWorkers = If(x("inactive").ToString = "", Nothing, Split(x("inactive").ToString.ToLower, ",").ToList),
                                                                                             .registredWorkers = GlobalStaffing.Common.ConvertInteger(x("registredWorkers"))}).ToList
                                 units.Sort()
-
-                                Dim assets = rNFT.GetChildRows("assets").Select(Function(x) New asset() With {.MinerName = x("minerName").ToString.ToLower, .MinerPower = x("minerPower"), .SerialNumber = x("SerialNumber"), .OutputTH = Val(x("OutputTH").ToString)}).ToList
 
                                 If assets.FirstOrDefault(Function(x) x.OutputTH = 0) IsNot Nothing Then
                                     Throw New Exception("NFT " & rNFT("id") & " - asset output is not defined")

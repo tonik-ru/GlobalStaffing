@@ -4513,7 +4513,7 @@ Public Class SessionBasket
     End Property
     Public Shared Property KYC(ID As Long, CustomerDetails As Boolean) As KYC
         Get
-            If ID <= 0 Then
+            If ID = 0 OrElse (ID < 0 AndAlso ID > -99) Then
                 Throw New gsException("ID is missing")
             End If
 

@@ -6707,7 +6707,7 @@ create or alter proc spSaveTransferEvent
 as
 	if @id<=0
 	begin
-		if not exists(select * from transferEvents where txID=@txID)
+		if not exists(select * from transferEvents where txID=@txID and toAddress=@toAddress)
 		begin
 			insert transferEvents(amount,blockDate,blockNum,coinCode,network,fromAddress,gasLimit,gasPrice,nonce,rawTx,toAddress,txID)
 			select 	@amount,@blockDate,@blockNum,@coinCode,@network,@fromAddress,@gasLimit,@gasPrice,@nonce,@rawTx,@toAddress,@txID
@@ -6726,7 +6726,6 @@ as
 	end
 go
 
-go
 
 create or alter proc spGetTransferEvents
 as
