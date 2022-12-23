@@ -284,7 +284,7 @@ Public Class IncomingHandler
             Dim DT As DataTable = Nothing
             Dim key As String = "BlockchainInfo"
             Dim cache As NamedCache = CacheFactory.GetCache(SessionBasket.CacheName)
-            Dim tm = cache.Retrieve(key, False).ToString
+            Dim tm As String = cache.Retrieve(key, False)
             If String.IsNullOrEmpty(tm) Then
                 Try
                     cache.Insert("lock-" & key, BlockchainsSync, New CreatePolicy(2), False, False)
