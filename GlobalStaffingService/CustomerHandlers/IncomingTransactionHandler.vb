@@ -207,7 +207,7 @@ Public Class IncomingTransactionHandler
 
         Dim lastProcessedBlock = startBlock
 
-        Dim knownTxIds = Await LoadKnownTxIds(coin, startBlock).ConfigureAwait(False)
+        'Dim knownTxIds = Await LoadKnownTxIds(coin, startBlock).ConfigureAwait(False)
 
 
         Dim trans As List(Of TransferEvent) = Nothing
@@ -257,10 +257,10 @@ Public Class IncomingTransactionHandler
             lastProcessedBlock = Math.Max(lastProcessedBlock, CDec(T.BlockNumber))
 
             Dim txKey = $"{T.TxID}-{T.To}".ToLower()
-            If knownTxIds.Contains(txKey) Then
-                Await RemoveEvent(CN, T).ConfigureAwait(False)
-                Continue For
-            End If
+            'If knownTxIds.Contains(txKey) Then
+            '    Await RemoveEvent(CN, T).ConfigureAwait(False)
+            '    Continue For
+            'End If
 
             If AddressList.Any(Function(x) x.ToLower() = T.From.ToLower()) OrElse T.Direction = eTransferEventDirection.Outgoing Then
                 Await ProcessOutgoingTx(T)
