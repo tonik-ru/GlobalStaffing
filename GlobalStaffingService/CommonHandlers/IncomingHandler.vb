@@ -221,7 +221,7 @@ Public Class IncomingHandler
         Return 0
     End Function
 
-    Protected Async Function SetLastBlock(network As String, variantID As Integer, nBlock As Long) As Task(Of Task)
+    Protected Async Function SetLastBlock(network As String, variantID As Integer, nBlock As Long) As Task
         Dim pList As New List(Of SqlParameter)
         pList.Add(New SqlParameter("@blockchain", network))
         pList.Add(New SqlParameter("@variant", variantID))
@@ -237,7 +237,7 @@ Public Class IncomingHandler
 
     Protected Shared AddressListSync As New SemaphoreSlim(1, 1)
 
-    Protected Async Function GetAddressList() As Task(Of Task)
+    Protected Async Function GetAddressList() As Task
         Await AddressListSync.WaitAsync().ConfigureAwait(False)
         Try
             Dim ret As New HashSet(Of String)
@@ -264,7 +264,7 @@ Public Class IncomingHandler
             AddressListSync.Release()
         End Try
     End Function
-    Private Async Function UpdateAddressList() As Task(Of Task)
+    Private Async Function UpdateAddressList() As Task
         Try
             If AllAddresses.Count = 0 Then 'Clear hashset to reload addresses
                 Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetAllWallets", {}).ConfigureAwait(False)
@@ -278,7 +278,7 @@ Public Class IncomingHandler
             Logger.Log("IncomingHandler.UpdateAddressList", ex)
         End Try
     End Function
-    Private Shared Async Function RefreshBlockchainInfo() As Task(Of Task)
+    Private Shared Async Function RefreshBlockchainInfo() As Task
         Await BlockchainsSync.WaitAsync()
         Try
             Dim DT As DataTable = Nothing
