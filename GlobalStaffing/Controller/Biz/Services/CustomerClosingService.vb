@@ -47,11 +47,16 @@ Namespace Biz.Services
             Return FindImp(pl)
         End Function
 
-        Private Async Function FindImp(params As SqlParameter()) As Task(Of List(Of CustomerClosing))
-            Dim ds = Await DB.ExecuteDSAsyncV2(CN, "spGetCustomerClosings", params).ConfigureAwait(False)
+        Private Async Function FindImp(pl As ParametersList) As Task(Of List(Of CustomerClosing))
+            Dim ds = Await DB.ExecuteDSAsyncV2(CN, "spGetCustomerClosings", pl).ConfigureAwait(False)
             ds.Relations.Add("Details", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("customerClosingId"))
 
             Return ds.Tables(0).Select().Select(Function(x) New CustomerClosing(x)).ToList()
+        End Function
+
+        Public Function FindClosingsByCustomer(customerId As Integer) As Task(Of List(Of CustomerClosing))
+            Dim pl = ParametersList.Create("customerId", customerId)
+            Return FindImp(pl)
         End Function
 
         Public Function SaveStatus(cc As CustomerClosing) As Task

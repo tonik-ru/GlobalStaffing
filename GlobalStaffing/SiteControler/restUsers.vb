@@ -1763,10 +1763,86 @@ Public Class restUsers
 
     Public Shared Function CloseCustomer(request As HttpRequestMessage, req As CloseCustomerRequest) As HttpResponseMessage
         Dim errors = New List(Of DataItem)
-        Dim cc = New CustClosing.CustomerClosing With {.Details = New List(Of CustClosing.CustomerClosingDetails)()}
+        Dim cc = New CustClosing.CustomerClosing With {.CustomerId = req.CustomerId, .Details = New List(Of CustClosing.CustomerClosingDetails)()}
         Dim apps = SessionBasket.Apps(req.CustomerId).Select.Select(Function(x) New CustomerApp(x, "")).ToList()
         Dim custService = Biz.Services.ServiceFactory.GetCustomerService()
         Dim custClosingService = Biz.Services.ServiceFactory.GetCustomerClosingService()
+
+        Dim existingClosing = custClosingService.FindClosingsByCustomer(req.CustomerId)
+        If existingClosing IsNot Nothing Then
+            errors.Add(New DataItem() With {.ID = "critical", .Value = $"Customer closing already exists"})
+            Return CreateErrorResponse(request, errors)
+        End If
+
+        For Each app In apps
+            Dim netAddress = req.Details.FirstOrDefault(Function(x) String.Compare(x.Network, app.Network, True) = 0)
+            If netAddress Is Nothing OrElse String.IsNullOrEmpty(netAddress.Address) Then
+                errors.Add(New DataItem() With {.ID = "critical", .Value = $"No network address provided for {app.Network}"})
+                Continue For
+            End If
+        Next
+
+        If errors.Any() Then
+            Return CreateErrorResponse(request, errors)
+        End If
+
+        For Each app In apps
+            Dim appBalance = custService.GetAvailableBalanceAsync(req.CustomerId, app.bankID, app.bankName, False).GetAwaiter().GetResult()
+            If appBalance.AmountCoin <= 0 Then Continue For
+
+            Dim netAddress = req.Details.FirstOrDefault(Function(x) String.Compare(x.Network, app.Network, True) = 0)
+            If netAddress Is Nothing OrElse String.IsNullOrEmpty(netAddress.Address) Then
+                errors.Add(New DataItem() With {.ID = "critical", .Value = $"No network address provided for {app.Network}"})
+                Continue For
+            End If
+
+            cc.Details.Add(New CustClosing.CustomerClosingDetails With
+                           {
+                               .BalanceAmountCoin = appBalance.AmountCoin,
+                               .BalanceAmountFiat = appBalance.AmountFiat,
+                               .CustomerAppId = app.ID,
+                               .WithdrawalAddress = netAddress.Address
+                           })
+        Next
+
+        custClosingService.SaveAsync(cc).GetAwaiter().GetResult()
+        For Each d In cc.Details
+            custClosingService.SaveDetailsAsync(d).GetAwaiter().GetResult()
+        Next
+
+        cc.ConfirmStatus = CustClosing.eCustomerClosingStatus.Step1
+        custClosingService.SaveStatus(cc).GetAwaiter().GetResult()
+
+        If errors.Any() Then
+            Return CreateErrorResponse(request, errors)
+        Else
+            Dim r1 = New DataItem With {.ID = cc.Id, .Value = "OK"}
+            Return CreateOKResponse(request, r1)
+        End If
+    End Function
+
+    Private Shared Function CreateErrorResponse(request As HttpRequestMessage, errors As List(Of DataItem)) As HttpResponseMessage
+        Dim res = request.CreateResponse(If(errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(errors), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Private Shared Function CreateOKResponse(Of T)(request As HttpRequestMessage, r As T) As HttpResponseMessage
+        Dim res = request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(r), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Private Function CloseCustomerImp(errors As List(Of DataItem), request As HttpRequestMessage, req As CloseCustomerRequest) As HttpResponseMessage
+        Dim cc = New CustClosing.CustomerClosing With {.CustomerId = req.CustomerId, .Details = New List(Of CustClosing.CustomerClosingDetails)()}
+        Dim apps = SessionBasket.Apps(req.CustomerId).Select.Select(Function(x) New CustomerApp(x, "")).ToList()
+        Dim custService = Biz.Services.ServiceFactory.GetCustomerService()
+        Dim custClosingService = Biz.Services.ServiceFactory.GetCustomerClosingService()
+
+        Dim existingClosing = custClosingService.FindClosingsByCustomer(req.CustomerId)
+        If existingClosing IsNot Nothing Then
+            errors.Add(New DataItem() With {.ID = "critical", .Value = $"Customer closing already exists"})
+        End If
 
         For Each app In apps
             Dim appBalance = custService.GetAvailableBalanceAsync(req.CustomerId, app.bankID, app.bankName, False).GetAwaiter().GetResult()
