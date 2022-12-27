@@ -453,6 +453,7 @@
 			errorMessage = 'Multiple spaces are not allowed';
 		} else if (pattern && value && !value.match(pattern)) {
 			error = true;
+			badFormat = true; // setting format error if pattern is not match even its not required field
 		} else if (type == 'email') {
 			error = !Regex.Email().test(value);
 			badFormat = !Regex.Email().test(value);
