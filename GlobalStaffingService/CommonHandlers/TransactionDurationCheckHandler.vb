@@ -6,7 +6,7 @@ Imports GlobalStaffingService.Dto
 Imports GlobalStaffing.Core.CacheManager.CacheExtensions
 
 <WorkingPeriod(60)>
-Public Class TransactionDurationCheckProcessor
+Public Class TransactionDurationCheckHandler
     Inherits CommonHandlerBase
 
     Private _sdrService As StateDurationRulesService
@@ -34,7 +34,7 @@ Public Class TransactionDurationCheckProcessor
     Private Async Function ProcessRules() As Task
         _transactions = Await LoadTransactions().ConfigureAwait(False)
 
-        Logger.Info($"TransactionDurationCheckProcessor.ProcessRules", $"Checking {_transactions.Count} transactions")
+        Logger.Info($"TransactionDurationCheckHandler.ProcessRules", $"Checking {_transactions.Count} transactions")
         If Not _transactions.Any() Then Return
 
         _rules = Await _sdrService.GetAllItems().ConfigureAwait(False)
@@ -130,7 +130,7 @@ Public Class TransactionDurationCheckProcessor
             msg &= $"Amount: {tx.fromAmount} {FormatCoinNetwork(tx.fromCoinCode, tx.fromNetwork)}->{FormatCoinNetwork(tx.toCoinCode, tx.Network)}"
             If Not String.IsNullOrEmpty(tx.LastError) Then msg &= $" Error: {tx.LastError}"
 
-            Logger.Info($"TransactionDurationCheckProcessor", msg)
+            Logger.Info($"TransactionDurationCheckHandler", msg)
 
             If lastNotification Is Nothing Then
                 lastNotification = New DurationNotification With
