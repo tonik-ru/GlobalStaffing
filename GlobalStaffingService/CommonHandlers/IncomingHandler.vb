@@ -73,7 +73,7 @@ Public Class IncomingHandler
                                                         If cnt > 0 Then
                                                             Await IncomingTransactionHandler.ClearEvents().ConfigureAwait(False)
                                                         End If
-                                                    Loop While (x.Height > x.LastBlock)
+                                                    Loop While (x.Height > x.LastBlock AndAlso x.Network <> "WYRE")
                                                 End Function
                                         x.ct = cts.Token
                                         x.Task = Task.Run(t, x.ct)
