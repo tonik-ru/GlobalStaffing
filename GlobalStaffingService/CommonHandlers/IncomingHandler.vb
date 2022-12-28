@@ -127,7 +127,8 @@ Public Class IncomingHandler
         'it may change, but we will reload it when new block arrives
         'otherwise we will reload last block on every handler run
         'the best solution will be tracking of Block Hash
-        If blockchain.LastBlock = blockchain.Height Then Return 0
+        'but for BB we reload, even if no new blocks exist
+        If blockchain.LastBlock = blockchain.Height AndAlso blockchain.Network <> CryptoCoin.NetworkBB Then Return 0
 
         Dim ret As Integer = 0
         If isInitialRun Then
