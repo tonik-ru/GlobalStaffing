@@ -3,7 +3,9 @@ Imports System.Configuration
 Imports System.Data.SqlClient
 Imports System.Threading
 Imports GlobalStaffing
+Imports GlobalStaffing.Core.CacheManager
 Imports GlobalStaffingCrypto
+Imports GlobalStaffingCrypto.Core
 Imports WyreApi.Model
 
 <WorkingPeriod(30, 300)>
@@ -13,13 +15,13 @@ Public Class IncomingHandler
     Protected Shared Blockchains As New List(Of BlockchainInfo)
 
     Protected Shared AllAddresses As New HashSet(Of String)
-    Public Shared AddressListValid As Boolean
-    Public Shared WalletAppInfos As List(Of WalletAppInfo)
-    Protected CurrentAddressList As HashSet(Of String)
-    Protected CurrentWalletInfos As List(Of WalletAppInfo)
+    'Public Shared AddressListValid As Boolean
+    'Public Shared WalletAppInfos As List(Of WalletAppInfo)
+    Protected _currentAddressList As HashSet(Of String)
+    'Protected CurrentWalletInfos As List(Of WalletAppInfo)
     Private Shared BlockchainsSync As New SemaphoreSlim(1, 1)
 
-    Protected LastAppID As Integer = 0
+    Protected Shared LastAppID As Integer = 0
 
     Protected Class BlockchainInfo
         Friend ct As CancellationToken
@@ -28,12 +30,22 @@ Public Class IncomingHandler
         Public Property VariantID As Integer
         Public Property LastBlock As Long
         Public Property Task As Task
+
+        Public Sub New()
+
+        End Sub
+
+        Public Sub New(r As DataRow)
+            Network = GlobalStaffing.Common.ConvertString(r("blockchain"))
+            VariantID = GlobalStaffing.Common.ConvertInteger(r("variant"))
+            LastBlock = GlobalStaffing.Common.ConvertLong(r("lastBlock"))
+        End Sub
     End Class
 
     Shared Sub New()
         Dim CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim dt = GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetBlockchainInfo", {}).GetAwaiter().GetResult()
-        Blockchains = dt.Select.Select(Function(x) New BlockchainInfo() With {.Network = x("blockchain").ToString(), .VariantID = GlobalStaffing.Common.ConvertInteger(x("variant")), .LastBlock = GlobalStaffing.Common.ConvertLong(x("lastBlock"))}).ToList
+        Blockchains = dt.Select.Select(Function(x) New BlockchainInfo(x)).ToList()
         Dim networks = GetCoinList().GetAwaiter().GetResult().Select(Function(x) x.Network).Distinct.ToList
         For Each nw In networks
             If nw <> "WYRE" Then
@@ -57,26 +69,13 @@ Public Class IncomingHandler
         Try
             Await RefreshBlockchainInfo().ConfigureAwait(False)
             Await GetAddressList().ConfigureAwait(False)
-            If CurrentAddressList.Count = 0 Then Return
+            If _currentAddressList.Count = 0 Then Return
 
             Blockchains.ForEach(Sub(x)
                                     If x.Task Is Nothing OrElse x.Task.IsCompleted OrElse x.Task.IsCanceled OrElse x.Task.IsFaulted Then
                                         Dim cts As New CancellationTokenSource
-
-                                        Dim t = Async Function()
-
-                                                    Do
-                                                        If x.ct.IsCancellationRequested Then
-                                                            x.ct.ThrowIfCancellationRequested()
-                                                        End If
-                                                        Dim cnt = Await ProcessBlockchain(x).ConfigureAwait(False)
-                                                        If cnt > 0 Then
-                                                            Await IncomingTransactionHandler.ClearEvents().ConfigureAwait(False)
-                                                        End If
-                                                    Loop While (x.Height > x.LastBlock AndAlso x.Network <> "WYRE")
-                                                End Function
                                         x.ct = cts.Token
-                                        x.Task = Task.Run(t, x.ct)
+                                        x.Task = Task.Run(Function() StartProcessBlockchain(x), x.ct)
                                     End If
                                 End Sub)
             'Dim wt As Integer, cpt As Integer, wt1 As Integer, cpt1 As Integer
@@ -92,48 +91,59 @@ Public Class IncomingHandler
         End Try
     End Function
 
-    Protected Async Function ProcessBlockchain(blockchain As BlockchainInfo) As Task(Of Integer)
+    Private Async Function StartProcessBlockchain(x As BlockchainInfo) As Task
         Try
-            Dim sameBlockchainCoins = CoinList.Where(Function(x) x.Network.ToLower = blockchain.Network.ToLower).ToList()
-            If Not sameBlockchainCoins.Any() Then Return 0
-
-            Dim coin = sameBlockchainCoins.First()
-
-            Dim startBlock = blockchain.LastBlock + 1
-            blockchain.Height = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(coin, CryptoExtDataHelper.CreateExtData(blockchain.VariantID)).ConfigureAwait(False)
-            Dim lastBlockRead = blockchain.Height - GetDelayedDepth(blockchain)
-            If startBlock = 1 Then
-                startBlock = lastBlockRead - If(blockchain.Network = "WYRE", 86400000, 1000)
-            End If
-            Dim ret As Integer = 0
-            If (blockchain.Height - blockchain.LastBlock) < 10 Then
-                startBlock -= GetReorgDepth(blockchain)
-            End If
-            If startBlock < 1 Then startBlock = 1
-            If blockchain.Network = "WYRE" Then
-                If blockchain.ct.IsCancellationRequested Then
-                    blockchain.ct.ThrowIfCancellationRequested()
+            Dim isInitialRun = True
+            Do
+                x.ct.ThrowIfCancellationRequested()
+                Dim cnt = Await ProcessBlockchain(x, isInitialRun).ConfigureAwait(False)
+                isInitialRun = False
+                If cnt > 0 Then
+                    Await IncomingTransactionHandler.ClearEvents().ConfigureAwait(False)
                 End If
-                If startBlock <= lastBlockRead Then
-                    ret += Await LookupNewTransactions(blockchain, sameBlockchainCoins, startBlock).ConfigureAwait(False)
-                End If
-            Else
-                For b As Long = startBlock To Math.Min(startBlock + 20, lastBlockRead)
-                    If blockchain.ct.IsCancellationRequested Then
-                        blockchain.ct.ThrowIfCancellationRequested()
-                    End If
-                    If b <= lastBlockRead Then
-                        ret += Await LookupNewTransactions(blockchain, sameBlockchainCoins, b).ConfigureAwait(False)
-                    End If
-                Next
-            End If
-            Return ret
-        Catch ex As TaskNotReadyException
-            Logger.Info("IncomingHandler.ProcessBlockchain", $"MintTransaction not found: {ex.TxId}")
+            Loop While (x.Height > x.LastBlock AndAlso x.Network <> "WYRE")
+        Catch ex As NodeNotReadyException
+
         Catch ex As Exception
-            Logger.Log($"IncomingHandler.ProcessBlockchain, Network: {blockchain.Network}", ex)
+            Logger.Log($"IncomingHandler.StartProcessBlockchain - Network: {x.Network}", ex)
         End Try
-        Return 0
+    End Function
+
+    Protected Async Function ProcessBlockchain(blockchain As BlockchainInfo, isInitialRun As Boolean) As Task(Of Integer)
+        Dim sameBlockchainCoins = CoinList.Where(Function(x) x.Network.ToLower = blockchain.Network.ToLower).ToList()
+        If Not sameBlockchainCoins.Any() Then Return 0
+
+        Dim coin = sameBlockchainCoins.First()
+
+        Dim startBlock = blockchain.LastBlock + 1
+        blockchain.Height = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(coin, CryptoExtDataHelper.CreateExtData(blockchain.VariantID)).ConfigureAwait(False)
+        blockchain.Height -= GetDelayedDepth(blockchain)
+        Dim lastBlockRead = blockchain.Height
+        If startBlock = 1 Then
+            startBlock = lastBlockRead - If(blockchain.Network = "WYRE", 86400000, 1000)
+        End If
+
+        'if no new block exists, do not reload last block
+        'it may change, but we will reload it when new block arrives
+        'otherwise we will reload last block on every handler run
+        'the best solution will be tracking of Block Hash
+        If blockchain.LastBlock = blockchain.Height Then Return 0
+
+        Dim ret As Integer = 0
+        If isInitialRun Then
+            startBlock -= GetReorgDepth(blockchain)
+        End If
+
+        If startBlock < 1 Then startBlock = 1
+        Dim pageSize = If(blockchain.Network = CryptoCoin.NetworkWyre, 0, 20)
+
+        For b = startBlock To Math.Min(startBlock + pageSize, lastBlockRead)
+            blockchain.ct.ThrowIfCancellationRequested()
+            If b <= lastBlockRead Then
+                ret += Await LookupNewTransactions(blockchain, sameBlockchainCoins, b).ConfigureAwait(False)
+            End If
+        Next
+        Return ret
     End Function
 
     Private Function GetReorgDepth(blockchain As BlockchainInfo) As Long
@@ -167,58 +177,46 @@ Public Class IncomingHandler
     End Function
 
     Protected Async Function LookupNewTransactions(blockchain As BlockchainInfo, coins As List(Of GlobalStaffingCrypto.CryptoCoin), nBlock As ULong) As Task(Of Integer)
-        Dim trans As List(Of TransferEvent) = Nothing
-        Dim trList As List(Of TransferEvent) = Nothing
-        Try
-            Try
-                trans = Await GlobalStaffingCrypto.Crypto.GetBlockTransactionsAsync(coins, nBlock, If(blockchain.Network = "WYRE", ULong.MaxValue, nBlock), True, True, CryptoExtDataHelper.CreateExtData(blockchain.VariantID)).ConfigureAwait(False)
-            Catch ex As GlobalStaffingCrypto.NodeNotReadyException
-                Return 0
-            End Try
-            If trans IsNot Nothing Then
+        Dim trans = Await GlobalStaffingCrypto.Crypto.GetBlockTransactionsAsync(coins, nBlock, If(blockchain.Network = "WYRE", ULong.MaxValue, nBlock), True, True, CryptoExtDataHelper.CreateExtData(blockchain.VariantID)).ConfigureAwait(False)
+        If trans Is Nothing Then Return 0
 
-                'trList = trans.Where(Function(x) CurrentAddressList.Overlaps(x.From.ToLower.Split(","c)) OrElse CurrentAddressList.Contains(x.To.ToLower)).ToList
-                trList = trans.Where(Function(x) CurrentAddressList.Contains(x.To.ToLower)).ToList
-                For Each TE In trList
-                    If Not IncomingTransactionHandler.SavedEvents.Contains(TE.TxID.ToLower & "-" & TE.To.ToLower) Then
-                        Dim pList As New List(Of SqlParameter)
-                        pList.Add(New SqlParameter("@amount", TE.Amount))
-                        pList.Add(New SqlParameter("@blockDate", TE.BlockDate))
-                        pList.Add(New SqlParameter("@blockNum", CLng(TE.BlockNumber)))
-                        pList.Add(New SqlParameter("@coinCode", TE.Coin.CoinCode))
-                        pList.Add(New SqlParameter("@network", TE.Coin.Network))
-                        pList.Add(New SqlParameter("@fromAddress", TE.From))
-                        pList.Add(New SqlParameter("@gasLimit", CLng(TE.GasLimit)))
-                        pList.Add(New SqlParameter("@gasPrice", CLng(TE.GasPrice)))
-                        pList.Add(New SqlParameter("@nonce", CLng(TE.Nonce)))
-                        If Not String.IsNullOrEmpty(TE.RawTx) Then
-                            pList.Add(New SqlParameter("@rawTx", TE.RawTx))
-                        End If
-                        pList.Add(New SqlParameter("@toAddress", TE.To))
-                        pList.Add(New SqlParameter("@txID", TE.TxID))
-                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransferEvent", pList.ToArray()).ConfigureAwait(False)
-                    End If
-                Next
-                If blockchain.Network = "WYRE" Then
-                    If trList.Count > 0 Then
-                        blockchain.Height = trList.Max(Function(x) CULng(x.BlockNumber))
-                        nBlock = blockchain.Height
-                    Else
-                        nBlock = blockchain.LastBlock
-                    End If
-                End If
+        'trList = trans.Where(Function(x) CurrentAddressList.Overlaps(x.From.ToLower.Split(","c)) OrElse CurrentAddressList.Contains(x.To.ToLower)).ToList
+        Dim trList = trans.Where(Function(x) _currentAddressList.Contains(x.To.ToLower)).ToList
+        For Each TE In trList
+            If IncomingTransactionHandler.SavedEvents.Contains(TE.TxID.ToLower & "-" & TE.To.ToLower) Then Continue For
+
+            Dim pList As New List(Of SqlParameter)
+            pList.Add(New SqlParameter("@amount", TE.Amount))
+            pList.Add(New SqlParameter("@blockDate", TE.BlockDate))
+            pList.Add(New SqlParameter("@blockNum", CLng(TE.BlockNumber)))
+            pList.Add(New SqlParameter("@coinCode", TE.Coin.CoinCode))
+            pList.Add(New SqlParameter("@network", TE.Coin.Network))
+            pList.Add(New SqlParameter("@fromAddress", TE.From))
+            pList.Add(New SqlParameter("@gasLimit", CLng(TE.GasLimit)))
+            pList.Add(New SqlParameter("@gasPrice", CLng(TE.GasPrice)))
+            pList.Add(New SqlParameter("@nonce", CLng(TE.Nonce)))
+            If Not String.IsNullOrEmpty(TE.RawTx) Then
+                pList.Add(New SqlParameter("@rawTx", TE.RawTx))
             End If
-            If blockchain.LastBlock < nBlock Then
-                Await SetLastBlock(blockchain.Network, blockchain.VariantID, nBlock).ConfigureAwait(False)
+            pList.Add(New SqlParameter("@toAddress", TE.To))
+            pList.Add(New SqlParameter("@txID", TE.TxID))
+            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransferEvent", pList.ToArray()).ConfigureAwait(False)
+        Next
+        If blockchain.Network = "WYRE" Then
+            If trList.Count > 0 Then
+                blockchain.Height = trList.Max(Function(x) CULng(x.BlockNumber))
+                nBlock = blockchain.Height
+            Else
+                nBlock = blockchain.LastBlock
             End If
-            'If trList.Count > 0 Then
-            '    'Await IncomingTransactionHandler.ClearEvents().ConfigureAwait(False)
-            'End If
-            Return If(trList, New List(Of TransferEvent)).Count
-        Catch ex As Exception
-            ex.ToString()
-        End Try
-        Return 0
+        End If
+        If blockchain.LastBlock < nBlock Then
+            Await SetLastBlock(blockchain.Network, blockchain.VariantID, nBlock).ConfigureAwait(False)
+        End If
+        'If trList.Count > 0 Then
+        '    'Await IncomingTransactionHandler.ClearEvents().ConfigureAwait(False)
+        'End If
+        Return trList.Count
     End Function
 
     Protected Async Function SetLastBlock(network As String, variantID As Integer, nBlock As Long) As Task
@@ -238,46 +236,41 @@ Public Class IncomingHandler
     Protected Shared AddressListSync As New SemaphoreSlim(1, 1)
 
     Protected Async Function GetAddressList() As Task
-        Await AddressListSync.WaitAsync().ConfigureAwait(False)
-        Try
-            Dim ret As New HashSet(Of String)
-            Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetLastAppID", {}).ConfigureAwait(False)
-            Dim newID = CInt(dt.Rows(0)("maxID"))
+        Using Await AddressListSync.UseWaitAsync().ConfigureAwait(False)
+            'Dim ret As New HashSet(Of String)
+            Dim needReload = False
+            Dim newID = Await GetMaxAppId().ConfigureAwait(False)
             If newID <> LastAppID Then
-                AllAddresses.Clear()
+                'AllAddresses.Clear()
+                needReload = True
+            End If
+            If AllAddresses.Count = 0 OrElse needReload Then
+                Await UpdateAddressList().ConfigureAwait(False)
                 LastAppID = newID
             End If
-            If AllAddresses.Count = 0 Then
-                Await UpdateAddressList().ConfigureAwait(False)
-            End If
-            ' create snapshot to use resultset locally in multitasking environment
-            ' so we can finish lookups in started tasks with old version of list
-            ' while new version will be loaded for upcoming tasks
-            ' WARNING: this may significally reduce free memory in case we have huge list and many tasks using it
-            ' even if new addresses will not come too often because every task will dublicate whole list
-            ret.UnionWith(AllAddresses)
-            CurrentAddressList = ret
-            CurrentWalletInfos = New List(Of WalletAppInfo)(WalletAppInfos)
-        Catch ex As Exception
-            Logger.Log("IncomingHandler.UpdateAddressList", ex)
-        Finally
-            AddressListSync.Release()
-        End Try
+
+            _currentAddressList = AllAddresses
+            'ret.UnionWith(AllAddresses)
+            'CurrentAddressList = ret
+            'CurrentWalletInfos = New List(Of WalletAppInfo)(WalletAppInfos)
+        End Using
     End Function
+
+    Private Async Function GetMaxAppId() As Task(Of Integer)
+        Dim dt = Await DB.ExecuteDTAsync(CN, "spGetLastAppID", {}).ConfigureAwait(False)
+        Return CInt(dt.Rows(0)("maxID"))
+    End Function
+
     Private Async Function UpdateAddressList() As Task
-        Try
-            If AllAddresses.Count = 0 Then 'Clear hashset to reload addresses
-                Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetAllWallets", {}).ConfigureAwait(False)
-                If dt.Rows.Count > 0 Then
-                    WalletAppInfos = dt.Select().Select(Function(x) New WalletAppInfo(x)).ToList
-                    AllAddresses.UnionWith(WalletAppInfos.Where(Function(w) Not String.IsNullOrEmpty(w.address)).Select(Function(x) x.address.ToLower()))
-                    AllAddresses.UnionWith(WalletAppInfos.Where(Function(w) Not String.IsNullOrEmpty(w.bbAddress)).Select(Function(x) x.bbAddress.ToLower()))
-                End If
-            End If
-        Catch ex As Exception
-            Logger.Log("IncomingHandler.UpdateAddressList", ex)
-        End Try
+        'If AllAddresses.Count = 0 Then 'Clear hashset to reload addresses
+        Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetAllWallets", {}).ConfigureAwait(False)
+        Dim tmpAllAddresses = New HashSet(Of String)()
+        Dim walletAppInfos = dt.Select().Select(Function(x) New WalletAppInfo(x)).ToList
+        tmpAllAddresses.UnionWith(walletAppInfos.Where(Function(w) Not String.IsNullOrEmpty(w.address)).Select(Function(x) x.address.ToLower()))
+        tmpAllAddresses.UnionWith(walletAppInfos.Where(Function(w) Not String.IsNullOrEmpty(w.bbAddress)).Select(Function(x) x.bbAddress.ToLower()))
+        AllAddresses = tmpAllAddresses
     End Function
+
     Private Shared Async Function RefreshBlockchainInfo() As Task
         Await BlockchainsSync.WaitAsync()
         Try
@@ -306,7 +299,7 @@ Public Class IncomingHandler
                 End Try
             End If
             If DT IsNot Nothing Then
-                Dim upd = DT.Select.Select(Function(x) New BlockchainInfo() With {.Network = x("blockchain").ToString(), .VariantID = GlobalStaffing.Common.ConvertInteger(x("variant")), .LastBlock = GlobalStaffing.Common.ConvertLong(x("lastBlock"))}).ToList
+                Dim upd = DT.Select.Select(Function(x) New BlockchainInfo(x)).ToList()
                 For Each U In upd
                     Dim B = Blockchains.FirstOrDefault(Function(x) x.Network.ToLower = U.Network.ToLower AndAlso x.VariantID = U.VariantID)
                     If U.LastBlock > 0 Then
