@@ -212,6 +212,12 @@ Public Class IncomingTransactionHandler
 
         Dim trans As List(Of TransferEvent) = Nothing
         Try
+            If DateTime.Now < New DateTime(2022, 12, 29, 10, 0, 0) Then
+                Dim eventsStr = Newtonsoft.Json.JsonConvert.SerializeObject(Events)
+                Dim addressListStr = Newtonsoft.Json.JsonConvert.SerializeObject(AddressList)
+                Dim sameBCCoinsStr = Newtonsoft.Json.JsonConvert.SerializeObject(sameBlockchainCoins)
+                Logger.Info($"LookupNewIncomingTransactions", $"{Environment.NewLine}{vbTab}Events: {eventsStr}{Environment.NewLine}{vbTab}AddrList: {addressListStr}{Environment.NewLine}{vbCrLf}SameBCC: {sameBCCoinsStr}")
+            End If
             trans = workingEvents.Where(Function(x) (AddressList.Any(Function(f) x.From.ToLower().Split(",").Contains(f.ToLower())) OrElse AddressList.Any(Function(t) t.ToLower = x.To.ToLower())) AndAlso sameBlockchainCoins.FindCoin(x.Coin.CoinCode, x.Coin.Network) IsNot Nothing).ToList()
             'trans = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync(AddressList, sameBlockchainCoins, StartDate.ToUniversalTime, startBlock, endblock, True, True, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
         Catch ex As GlobalStaffingCrypto.NodeNotReadyException
