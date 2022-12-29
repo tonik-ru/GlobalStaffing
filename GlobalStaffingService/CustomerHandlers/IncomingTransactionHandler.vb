@@ -213,9 +213,6 @@ Public Class IncomingTransactionHandler
 
         Dim trans As List(Of TransferEvent) = Nothing
         Try
-            AddressList = Newtonsoft.Json.JsonConvert.DeserializeObject(Of List(Of String))(IO.File.ReadAllText("c:\Log\1\addrlist.json"))
-            sameBlockchainCoins = Newtonsoft.Json.JsonConvert.DeserializeObject(Of List(Of CryptoCoin))(IO.File.ReadAllText("c:\Log\1\samebcc.json"))
-            workingEvents = Newtonsoft.Json.JsonConvert.DeserializeObject(Of List(Of TransferEvent))(IO.File.ReadAllText("c:\Log\1\events.json"))
             trans = workingEvents.Where(Function(x) (AddressList.Any(Function(f) x.From.ToLower().Split(",").Contains(f.ToLower())) OrElse AddressList.Any(Function(t) t.ToLower = x.To.ToLower())) AndAlso sameBlockchainCoins.FindCoin(x.Coin.CoinCode, x.Coin.Network) IsNot Nothing).ToList()
             'trans = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync(AddressList, sameBlockchainCoins, StartDate.ToUniversalTime, startBlock, endblock, True, True, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
         Catch ex As GlobalStaffingCrypto.NodeNotReadyException
