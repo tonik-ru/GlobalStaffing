@@ -1074,16 +1074,21 @@ export class Payments {
 		}
 		_PaymentsInterface.transactionInput.fromCoin.coinCode = fromAccount.coins[0].coinCode;
 		_PaymentsInterface.transactionInput.fromCoin.network = fromAccount.coins[0].network;
-		_PaymentsInterface.transactionInput.toProfileID = profile.id;
-		_PaymentsInterface.transactionInput.toCoin.coinCode = profile.data.toCoinCode;
-		_PaymentsInterface.transactionInput.toCoin.network = profile.data.preferredNetwork;
-		let profileToAddress = profile.data.toAddress;
-		if (profile.data.type == destinationTypes.Wallet && !profileToAddress && _PaymentsInterface.ui.dynamicWalletAddress) {
+		let profileToAddress = undefined;
+		if (profile) {
+			_PaymentsInterface.transactionInput.toProfileID = profile.id;
+			_PaymentsInterface.transactionInput.toCoin.coinCode = profile.data.toCoinCode;
+			_PaymentsInterface.transactionInput.toCoin.network = profile.data.preferredNetwork;
+			profileToAddress = profile.data.toAddress;
+		}
+		if (profile && profile.data.type == destinationTypes.Wallet && !profileToAddress && _PaymentsInterface.ui.dynamicWalletAddress) {
 			// INSERT DYNAMIC WALLET ADDRESS CASE
 			profileToAddress = _PaymentsInterface.ui.dynamicWalletAddress;
 		}
+		if (profile) {
+			_PaymentsInterface.transactionInput.toNetwork = profile.data.preferredNetwork;
+		}
 		_PaymentsInterface.transactionInput.toAddress = profileToAddress;
-		_PaymentsInterface.transactionInput.toNetwork = profile.data.preferredNetwork;
 
 		let coin = _PaymentsInterface.transactionInput.coinCurrency.coinCode;
 		if (coin) {

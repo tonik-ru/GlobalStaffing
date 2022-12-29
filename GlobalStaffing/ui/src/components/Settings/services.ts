@@ -7,6 +7,7 @@ import { ModalCreate } from '../modals/modalHandler';
 import { RecurringModals } from '../modals/recurringModals';
 import { getSessionSettings } from '../../main-shared';
 import { Validate } from '../../services/utilities/validate';
+import { number } from '../../services/utilities/format';
 
 const updateStore = new UpdateStore();
 const modal = new ModalCreate();
@@ -809,7 +810,7 @@ export class Approvals {
 		}
 		// required to parse due to text type
 		if (typeof _SettingsInterface.objects.approval.AmountFiat == 'string') {
-			_SettingsInterface.objects.approval.AmountFiat = parseFloat(_SettingsInterface.objects.approval.AmountFiat.replace('$', ''));
+			_SettingsInterface.objects.approval.AmountFiat = number(_SettingsInterface.objects.approval.AmountFiat);
 		}
 		// _SettingsInterface.objects.approval.AmountFiat = parseFloat(_SettingsInterface.objects.approval.AmountFiat.replace('$', ''));
 
