@@ -291,11 +291,11 @@
 		/* RESET Dropdown if prevItems exists and not match new items - means dropdown data was changed */
 		/* test cases: tranfer source/destination accounts switching */
 		if (forceDefault.length == 0 && prevItems && prevItems.length > 0 && items && items.length > 0 && (prevItems.length != items.length || !arraysEqual(prevItems, items))) {
-			let findValueInItems = items.filter((i) => i[itemValueKey] === selectedValue);
+			let findValueInItems = items.filter((i) => i[itemValueKey] == selectedValue);
 			if (!findValueInItems.length) {
 				selectedValue = undefined;
 				currentValue = undefined;
-				console.log('dd-280');
+				console.log('dd-281');
 			}
 			process = true;
 		}
