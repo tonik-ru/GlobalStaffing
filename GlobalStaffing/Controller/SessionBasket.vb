@@ -4991,38 +4991,21 @@ Public Class SessionBasket
         Return rnd.Next(Min, Max)
     End Function
 
+    Private Shared HandlerManagementDT As DataTable
+    Private Shared HMLastRead As DateTime
+
     Public Shared Async Function HandlerManagement() As Task(Of Dictionary(Of String, Boolean))
         Dim key As String = "HandlerManagement"
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-        Dim dt As DataTable = CType(cache.Retrieve(key, False), DataTable)
-
-        If dt Is Nothing Then
-            Dim doPoll As Boolean = False
-            Try
-                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
-
-                Try
-                    Dim CN As SqlConnection = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-                    dt = Await DB.ExecuteDTAsync(CN, "spGetHandlerManagement", New SqlParameter() {}).ConfigureAwait(False)
-
-                    cache.Insert(key, dt, New CreatePolicy(2, True), True, False)
-
-                Catch ex As Exception
-                    Throw New Exception("Populate Cache Error", ex)
-                Finally
-                    cache.Remove("lock-" & key)
-                End Try
-            Catch ex As Soss.Client.ObjectExistsException
-                doPoll = True
-            Catch ex As Exception
-                Throw New Exception("Error getting HandlerManagement", ex)
-            End Try
-            If doPoll Then dt = TryCast(Await PollForCachedObjAsync(key), DataTable)
+        If HandlerManagementDT Is Nothing OrElse HMLastRead.AddMinutes(2) < Now Then
+            Dim CN As SqlConnection = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            HandlerManagementDT = Await DB.ExecuteDTAsync(CN, "spGetHandlerManagement", New SqlParameter() {}).ConfigureAwait(False)
+            HMLastRead = Now
         End If
 
         Dim output As Dictionary(Of String, Boolean)
-        If dt IsNot Nothing Then
-            output = dt.Select().ToDictionary(Of String, Boolean)(Function(x) x("handler").ToString, Function(x) Common.ConvertBoolean(x("isPaused")))
+        If HandlerManagementDT IsNot Nothing Then
+            output = HandlerManagementDT.Select().ToDictionary(Of String, Boolean)(Function(x) x("handler").ToString, Function(x) Common.ConvertBoolean(x("isPaused")))
         Else
             output = New Dictionary(Of String, Boolean)
         End If
