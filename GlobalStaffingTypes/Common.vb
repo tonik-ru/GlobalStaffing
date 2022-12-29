@@ -471,7 +471,7 @@ Public Class Common
                             End If
                             ret = Encrypt(data)
 
-                            cache.Insert(key, ret, New CreatePolicy(10, True), True, False)
+                            cache.Insert(key, ret, New CreatePolicy(10, False), True, False)
 
                         Catch ex As Exception
                             Throw New Exception("Populate Cache Error", ex)

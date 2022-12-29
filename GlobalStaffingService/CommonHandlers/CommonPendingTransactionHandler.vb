@@ -3,7 +3,7 @@ Imports GlobalStaffingService
 Imports GlobalStaffing
 Imports System.Data.SqlClient
 
-<WorkingPeriod(60)>
+<WorkingPeriod(15)>
 Public Class CommonPendingTransactionHandler
     Inherits CommonHandlerBase
 
@@ -26,7 +26,7 @@ Public Class CommonPendingTransactionHandler
                 dsCust.Relations.Add(New DataRelation("LastBlocks", dsCust.Tables(0).Columns("id"), dsCust.Tables(4).Columns("customerID")))
                 Dim tasks As IEnumerable(Of Task)
                 tasks = dsCust.Tables(0).Select.Select(Function(x) RunHandlerAsync(DS, x))
-                Await Task.WhenAll(tasks).ConfigureAwait(False)
+                'Await Task.WhenAll(tasks).ConfigureAwait(False)
 
             End If
         Catch ex As Exception
@@ -37,14 +37,28 @@ Public Class CommonPendingTransactionHandler
     Private Shared Async Function RunHandlerAsync(DS As DataSet, R As DataRow) As Task
         Try
             Dim id As Integer = GlobalStaffing.Common.ConvertInteger(R("id"))
+            Dim isStarted As Boolean = False
+            Await HandlerBase.TaskListSync.WaitAsync()
+            Try
+                Dim oldInstance = HandlerBase.TaskList.FirstOrDefault(Function(x) TypeOf (x) Is PendingTransactionHandler AndAlso CType(x, PendingTransactionHandler).CustomerID = id)
+                If oldInstance IsNot Nothing AndAlso oldInstance.EndTime = DateTime.MinValue AndAlso (Now - oldInstance.StartTime).TotalMinutes > 3 Then
+                    oldInstance.Dispose()
+                End If
+                isStarted = oldInstance IsNot Nothing
+            Finally
+                HandlerBase.TaskListSync.Release()
+            End Try
+            If isStarted Then Return
             If Not Service1.isPaused(id) Then
                 Service1.IncrementWorkingThreads(id)
                 Dim instance As HandlerBase = Nothing
                 Dim lastError As Exception = Nothing
+                Dim startTime As DateTime
                 Try
                     instance = Activator.CreateInstance(Of PendingTransactionHandler)()
                     instance.TaskName = "PendingTransactionHandler customerid: " & id
-                    instance.StartTime = Now
+                    startTime = Now
+                    instance.StartTime = startTime
                     Await HandlerBase.TaskListSync.WaitAsync()
                     Try
                         HandlerBase.TaskList.Add(instance)
@@ -59,6 +73,8 @@ Public Class CommonPendingTransactionHandler
                     End If
 
                     Await DirectCast(instance, PendingTransactionHandler).Run2Async(DS).ConfigureAwait(False)
+                Catch e As ObjectDisposedException
+                    lastError = New Exception("handler hanged and disposed, customer:" & id.ToString & ", working time: " & (Now - startTime).ToString())
                 Catch e As Exception
                     lastError = New Exception("unexpected error, customer:" & id & " - " & e.ToString)
                 End Try
