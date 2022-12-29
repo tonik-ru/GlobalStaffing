@@ -117,6 +117,7 @@ Public Class IncomingHandler
 
         Dim startBlock = blockchain.LastBlock + 1
         blockchain.Height = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(coin, CryptoExtDataHelper.CreateExtData(blockchain.VariantID)).ConfigureAwait(False)
+        If blockchain.Height = 0 Then Return 0
         blockchain.Height -= GetDelayedDepth(blockchain)
         Dim lastBlockRead = blockchain.Height
         If startBlock = 1 Then
