@@ -92,13 +92,14 @@ Public Class IncomingTransactionHandler
         Try
             If Events Is Nothing Then
                 Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransferEvents", {}).ConfigureAwait(False)
+                Dim allCoins = Await SessionBasket.AllCoins().ConfigureAwait(False)
 
                 Events = dt.Select().Select(Function(x) New TransferEvent() With {
                     .ID = GlobalStaffing.Common.ConvertLong(x("id")),
                     .Amount = GlobalStaffing.Common.ConvertDecimal(x("amount")),
                     .BlockDate = GlobalStaffing.Common.ConvertDate(x("blockDate")),
                     .BlockNumber = GlobalStaffing.Common.ConvertLong(x("blockNum")),
-                    .Coin = CoinList.FindCoin(GlobalStaffing.Common.ConvertString(x("coinCode")), GlobalStaffing.Common.ConvertString(x("network"))),
+                    .Coin = allCoins.FindCoin(GlobalStaffing.Common.ConvertString(x("coinCode")), GlobalStaffing.Common.ConvertString(x("network"))),
                     .From = GlobalStaffing.Common.ConvertString(x("fromAddress")),
                     .GasLimit = GlobalStaffing.Common.ConvertLong(x("gasLimit")),
                     .GasPrice = GlobalStaffing.Common.ConvertLong(x("gasPrice")),
@@ -212,12 +213,9 @@ Public Class IncomingTransactionHandler
 
         Dim trans As List(Of TransferEvent) = Nothing
         Try
-            If DateTime.Now < New DateTime(2022, 12, 29, 10, 0, 0) Then
-                Dim eventsStr = Newtonsoft.Json.JsonConvert.SerializeObject(Events)
-                Dim addressListStr = Newtonsoft.Json.JsonConvert.SerializeObject(AddressList)
-                Dim sameBCCoinsStr = Newtonsoft.Json.JsonConvert.SerializeObject(sameBlockchainCoins)
-                Logger.Info($"LookupNewIncomingTransactions", $"{Environment.NewLine}{vbTab}Events: {eventsStr}{Environment.NewLine}{vbTab}AddrList: {addressListStr}{Environment.NewLine}{vbCrLf}SameBCC: {sameBCCoinsStr}")
-            End If
+            AddressList = Newtonsoft.Json.JsonConvert.DeserializeObject(Of List(Of String))(IO.File.ReadAllText("c:\Log\1\addrlist.json"))
+            sameBlockchainCoins = Newtonsoft.Json.JsonConvert.DeserializeObject(Of List(Of CryptoCoin))(IO.File.ReadAllText("c:\Log\1\samebcc.json"))
+            workingEvents = Newtonsoft.Json.JsonConvert.DeserializeObject(Of List(Of TransferEvent))(IO.File.ReadAllText("c:\Log\1\events.json"))
             trans = workingEvents.Where(Function(x) (AddressList.Any(Function(f) x.From.ToLower().Split(",").Contains(f.ToLower())) OrElse AddressList.Any(Function(t) t.ToLower = x.To.ToLower())) AndAlso sameBlockchainCoins.FindCoin(x.Coin.CoinCode, x.Coin.Network) IsNot Nothing).ToList()
             'trans = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync(AddressList, sameBlockchainCoins, StartDate.ToUniversalTime, startBlock, endblock, True, True, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
         Catch ex As GlobalStaffingCrypto.NodeNotReadyException
