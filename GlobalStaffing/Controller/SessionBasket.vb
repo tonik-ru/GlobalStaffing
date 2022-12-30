@@ -4993,25 +4993,20 @@ Public Class SessionBasket
         Return rnd.Next(Min, Max)
     End Function
 
-    Private Shared HandlerManagementDT As DataTable
+    Private Shared HandlerManagementD As IReadOnlyDictionary(Of String, Boolean)
     Private Shared HMLastRead As DateTime
     Private Shared HMSync As New SemaphoreSlim(1, 1)
 
-    Public Shared Async Function HandlerManagement() As Task(Of Dictionary(Of String, Boolean))
-        Using Await HMSync.UseWaitAsync()
-            If HandlerManagementDT Is Nothing OrElse HMLastRead.AddMinutes(2) < Now Then
-                Dim CN As SqlConnection = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-                HandlerManagementDT = Await DB.ExecuteDTAsync(CN, "spGetHandlerManagement", New SqlParameter() {}).ConfigureAwait(False)
-                HMLastRead = Now
-            End If
-        End Using
+    Public Shared Async Function HandlerManagement() As Task(Of IReadOnlyDictionary(Of String, Boolean))
+        If HandlerManagementD IsNot Nothing AndAlso HMLastRead.AddMinutes(2) > Now Then Return HandlerManagementD
 
-        Dim output As Dictionary(Of String, Boolean)
-        If HandlerManagementDT IsNot Nothing Then
-            output = HandlerManagementDT.Select().ToDictionary(Of String, Boolean)(Function(x) x("handler").ToString, Function(x) Common.ConvertBoolean(x("isPaused")))
-        Else
-            output = New Dictionary(Of String, Boolean)
-        End If
-        Return output
+        Using Await HMSync.UseWaitAsync().ConfigureAwait(False)
+            If HandlerManagementD IsNot Nothing AndAlso HMLastRead.AddMinutes(2) > Now Then Return HandlerManagementD
+
+            Dim handlerManagementDT = Await DB.ExecuteDTAsync(CN, "spGetHandlerManagement", New SqlParameter() {}).ConfigureAwait(False)
+            HandlerManagementD = handlerManagementDT.Select().ToDictionary(Function(x) x("handler").ToString, Function(x) Common.ConvertBoolean(x("isPaused")))
+            HMLastRead = Now
+        End Using
+        Return HandlerManagementD
     End Function
 End Class
