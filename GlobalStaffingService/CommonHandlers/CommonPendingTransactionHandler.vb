@@ -24,8 +24,8 @@ Public Class CommonPendingTransactionHandler
                 dsCust.Relations.Add(New DataRelation("CustomerCoins", dsCust.Tables(0).Columns("id"), dsCust.Tables(1).Columns("customerID")))
                 dsCust.Relations.Add(New DataRelation("CustomerAccounts", dsCust.Tables(0).Columns("id"), dsCust.Tables(2).Columns("customerID")))
                 dsCust.Relations.Add(New DataRelation("LastBlocks", dsCust.Tables(0).Columns("id"), dsCust.Tables(4).Columns("customerID")))
-                Dim tasks As IEnumerable(Of Task)
-                tasks = dsCust.Tables(0).Select.Select(Function(x) RunHandlerAsync(DS, x))
+                Dim tasks As List(Of Task)
+                tasks = dsCust.Tables(0).Select.Select(Function(x) RunHandlerAsync(DS, x)).ToList()
                 'Await Task.WhenAll(tasks).ConfigureAwait(False)
 
             End If
