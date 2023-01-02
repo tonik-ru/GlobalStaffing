@@ -213,16 +213,14 @@ export default defineConfig({
 					return '[name].[ext]';
 				},
 				chunkFileNames: (chunk) => {
-					if (chunk.name.startsWith('vendor')) {
-						return `[name]-${VENDORVERSION}.js`;
+					if (chunk.isDynamicEntry) {
+						const hash = createHash('md5')
+							.update(Object.values(chunk.modules).map(m => m.code).join())
+							.digest('hex')
+							.substring(0, 8);
+						return `[name]-${hash}.js`;
 					}
-					return `[name]-[hash].js`
-					//THIS CASUES CACHING ISSUES BECAUSE IT DOESN'T CHANGE HASH ON UPDATED FILES!!!!
-					// const hash = createHash('md5')
-					// 	.update(Object.values(chunk.modules).map(m => m.code).join())
-					// 	.digest('hex')
-					// 	.substring(0, 8);
-					// return `[name]-${hash}.js`;
+					return `[name]-[hash].js`;
 				},
 				entryFileNames: `[name].js`
 			},
