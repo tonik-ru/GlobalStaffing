@@ -10,10 +10,47 @@ Imports System.Numerics
 Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffing.Biz.Services.Accounting
 Imports System.Web.SessionState
+Imports GlobalStaffing.Biz
+
+Public Class PendingTransactionHandlerDataProviderAttribute
+    Inherits CustomerHandlerDataProviderAttribute
+
+    Public Overrides Async Function GetData() As Task(Of CustomerHandlerData)
+        Dim CN = DbConnectionFactory.CreateConnection()
+        Dim pList As New List(Of SqlParameter)
+        pList.Add(New SqlParameter("@customerID", -1))
+        pList.Add(New SqlParameter("@type", -1))
+        pList.Add(New SqlParameter("@status", -1))
+        Dim DS As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", pList.ToArray).ConfigureAwait(False)
+        DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
+        Dim customerIDs As String = String.Join(",", DS.Tables(0).Select().Select(Function(x) x("customerID").ToString()).Distinct())
+        pList.Clear()
+        pList.Add(New SqlParameter("@getAll", 0))
+        pList.Add(New SqlParameter("@ids", customerIDs))
+        Dim dsCust = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", pList.ToArray).ConfigureAwait(False)
+        dsCust.Relations.Add(New DataRelation("CustomerCoins", dsCust.Tables(0).Columns("id"), dsCust.Tables(1).Columns("customerID")))
+        dsCust.Relations.Add(New DataRelation("CustomerAccounts", dsCust.Tables(0).Columns("id"), dsCust.Tables(2).Columns("customerID")))
+        dsCust.Relations.Add(New DataRelation("LastBlocks", dsCust.Tables(0).Columns("id"), dsCust.Tables(4).Columns("customerID")))
+
+        Return New CustomerHandlerData With
+        {
+            .Customers = dsCust.Tables(0).Select.ToList(),
+            .Data = DS
+        }
+    End Function
+End Class
 
 <WorkingPeriod(15.0)>
+<PendingTransactionHandlerDataProvider>
 Public Class PendingTransactionHandler
     Inherits HandlerBase
+
+    Private handlerInitData As DataSet
+
+    Public Overrides Sub SetHandlerData(data As Object)
+        handlerInitData = DirectCast(data, DataSet)
+    End Sub
+
     Shared Sub New()
         Dim reader = New AppSettingsReader()
         'EthReplenishment.AmountFiat = reader.GetValue("EthReplenishmentAmount", GetType(Decimal))
@@ -275,7 +312,7 @@ Public Class PendingTransactionHandler
                         Logger.Log("PendingTransactionHandler.RunAsync", New Exception("error on processing transaction " & currentTransaction?.id, ex))
                     End If
                 End If
-                    lastException = ex
+                lastException = ex
             End Try
             If lastException IsNot Nothing AndAlso currentTransaction IsNot Nothing Then
                 Dim pList As New List(Of SqlParameter)
@@ -304,7 +341,17 @@ Public Class PendingTransactionHandler
             SubTask.Exit()
         End Try
     End Function
-    Protected Overrides Async Function RunAsync() As Task
+
+    Protected Overrides Function RunAsync() As Task
+        Return Task.Delay(300000)
+        If handlerInitData IsNot Nothing Then
+            Return Run2Async(handlerInitData)
+        Else
+            Return RunAsyncImp()
+        End If
+    End Function
+
+    Protected Async Function RunAsyncImp() As Task
         SubTask.Enter("RunAsync")
         Try
             Dim currentTransaction As Transaction = Nothing
@@ -502,7 +549,7 @@ Public Class PendingTransactionHandler
                         Logger.Log("PendingTransactionHandler.RunAsync", New Exception("error on processing transaction " & currentTransaction?.id, ex))
                     End If
                 End If
-                    lastException = ex
+                lastException = ex
             End Try
             If lastException IsNot Nothing AndAlso currentTransaction IsNot Nothing Then
                 Dim pList As New List(Of SqlParameter)

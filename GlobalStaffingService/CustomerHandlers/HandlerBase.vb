@@ -6,6 +6,9 @@ Imports GlobalStaffing
 Imports System.Linq
 Imports System.Threading
 Imports System.Collections.Concurrent
+Imports GlobalStaffingService.Model
+Imports GlobalStaffingCrypto.Core
+Imports GlobalStaffing.Core
 
 Public MustInherit Class HandlerBase
     Implements IDisposable
@@ -55,77 +58,90 @@ Public MustInherit Class HandlerBase
         Return Nothing
     End Function
 
-    Public Shared Async Function RunAsync(T As Type, Optional CustomerID As Integer = 0) As Task
+    Public Shared Function RunAsync(T As Type, Optional CustomerID As Integer = 0) As Task
+        Dim hi = HandlerInfoFactory.CreateHandlerInfo(T)
+        Return RunAsync(hi, CustomerID)
+    End Function
+
+    Private Shared Async Function GetCustomerHandlerData(t As Type, customerId As Integer) As Task(Of CustomerHandlerData)
+        Dim dataInitAttr As CustomerHandlerDataProviderAttribute() = t.GetCustomAttributes(GetType(CustomerHandlerDataProviderAttribute), True)
+
+        'maybe we should move customerId to GetData()
+        'this will force stopping of copy-pasting to Run2Async
+        If customerId = 0 AndAlso dataInitAttr.Length = 1 Then
+            Return Await dataInitAttr(0).GetData().ConfigureAwait(False)
+        End If
+
+        Dim rProv = New RegularCustomerHandlerDataProvider()
+        Dim filterBatch = (t.Name = "PendingTransactionHandler")
+        Return Await rProv.GetData(customerId, filterBatch).ConfigureAwait(False)
+    End Function
+
+    Public Shared Async Function RunAsync(hi As HandlerInfo, Optional CustomerID As Integer = 0) As Task
         If ExitRequested Then Return
-        Dim period As Long = (Stopwatch.Frequency * 15L)
-        Dim startTime As TimeSpan? = Nothing
-        Dim type As String = T.FullName
+        Dim period = hi.Period
+        Dim startTime = hi.DailyStartTime
+        Dim type As String = hi.Type.FullName
         Try
             'Await ReplenishmentHandler.InitReplenishments().ConfigureAwait(False)
 
-            Dim strtTimeArray As DailyStartTimeAttribute() = T.GetCustomAttributes(GetType(DailyStartTimeAttribute), True)
-            If strtTimeArray?.Length > 0 Then
-                startTime = strtTimeArray(0).startTime
-            Else
-                Dim attrArray As WorkingPeriodAttribute() = T.GetCustomAttributes(GetType(WorkingPeriodAttribute), True)
-                If attrArray IsNot Nothing AndAlso attrArray.Length > 0 Then
-                    period = attrArray(0).Period
-                End If
-            End If
             Dim timestamp = Stopwatch.GetTimestamp()
             Dim last As Long = 0
             Dim lastDate As Date
-            If (startTime.HasValue AndAlso Now.TimeOfDay >= startTime.Value AndAlso (Not LastDateRun.TryGetValue(type, lastDate) OrElse lastDate < Today)) _
-                OrElse (Not startTime.HasValue AndAlso (Not LastRun.TryGetValue(type, last) OrElse (last + period) <= timestamp OrElse (last > 0 AndAlso timestamp < 0))) OrElse CustomerID > 0 Then
 
-                Await runLock.WaitAsync().ConfigureAwait(False)
-                Try
-                    IO.File.AppendAllText("c:\log\gs_taskstart.txt", Now & " - start - " & type & vbCrLf)
-                    'LastRun(type) = Stopwatch.GetTimestamp() 'work started
-                    'If startTime.HasValue Then LastDateRun(type) = Now
-                Finally
-                    runLock.Release()
-                End Try
+            If Not ((startTime.HasValue AndAlso Now.TimeOfDay >= startTime.Value AndAlso (Not LastDateRun.TryGetValue(type, lastDate) OrElse lastDate < Today)) _
+                OrElse (Not startTime.HasValue AndAlso (Not LastRun.TryGetValue(type, last) OrElse (last + period) <= timestamp OrElse (last > 0 AndAlso timestamp < 0))) OrElse CustomerID > 0) Then Return
 
+            Using Await runLock.UseWaitAsync().ConfigureAwait(False)
+                IO.File.AppendAllText("c:\log\gs_taskstart.txt", Now & " - start - " & type & vbCrLf)
+                'LastRun(type) = Stopwatch.GetTimestamp() 'work started
+                'If startTime.HasValue Then LastDateRun(type) = Now
+            End Using
 
-                Dim ds As DataSet
-                Dim params As New List(Of SqlParameter)
-                params.Add(New SqlParameter("@getAll", 0))
-                If CustomerID > 0 Then
-                    params.Add(New SqlParameter("@id", CustomerID))
-                End If
+            'Dim ds As DataSet
+            'Dim params As New List(Of SqlParameter)
+            'params.Add(New SqlParameter("@getAll", 0))
+            'If CustomerID > 0 Then
+            '    params.Add(New SqlParameter("@id", CustomerID))
+            'End If
 
-                ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", params.ToArray).ConfigureAwait(False)
+            'ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", params.ToArray).ConfigureAwait(False)
 
-                ds.Relations.Add(New DataRelation("CustomerCoins", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("customerID")))
-                ds.Relations.Add(New DataRelation("CustomerAccounts", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("customerID")))
-                ds.Relations.Add(New DataRelation("LastBlocks", ds.Tables(0).Columns("id"), ds.Tables(4).Columns("customerID")))
+            'ds.Relations.Add(New DataRelation("CustomerCoins", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("customerID")))
+            'ds.Relations.Add(New DataRelation("CustomerAccounts", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("customerID")))
+            'ds.Relations.Add(New DataRelation("LastBlocks", ds.Tables(0).Columns("id"), ds.Tables(4).Columns("customerID")))
 
-                Dim tasks As List(Of Task)
-                If T.Name = "PendingTransactionHandler" Then
-                    tasks = ds.Tables(0).Select.Select(Function(x) RunAsync(T, x)).ToList
-                Else
-                    tasks = ds.Tables(0).Select("isnull(runBatch,0)=0").Select(Function(x) RunAsync(T, x)).ToList
-                End If
-                Await Task.WhenAll(tasks).ConfigureAwait(False)
+            'Dim tasks As List(Of Task)
+            'If hi.Type.Name = "PendingTransactionHandler" Then
+            '    tasks = ds.Tables(0).Select.Select(Function(x) RunAsync(hi, x)).ToList
+            'Else
+            '    tasks = ds.Tables(0).Select("isnull(runBatch,0)=0").Select(Function(x) RunAsync(hi, x)).ToList
+            'End If
 
-                Await runLock.WaitAsync().ConfigureAwait(False)
-                Try
-                    Dim elapsed = New TimeSpan(Stopwatch.GetTimestamp() - timestamp)
-                    IO.File.AppendAllText("c:\log\gs_taskstart.txt", Now & " - stop  - " & type & If(elapsed.TotalSeconds > 1, " " & elapsed.TotalSeconds, "") & vbCrLf)
+            Dim handlerData = Await GetCustomerHandlerData(hi.Type, CustomerID).ConfigureAwait(False)
+            Dim tasks = handlerData.Customers.Select(Function(x) RunAsync(hi, x, handlerData.Data)).ToList()
 
-                    'LastRun(type) = Stopwatch.GetTimestamp() 'work started
-                    'If startTime.HasValue Then LastDateRun(type) = Now
-                Finally
-                    runLock.Release()
-                End Try
+            'now we start all tasks and do not wait for all of them to finish. Instead, we try to start only customers, that are not in process right now
+            'but for now do this only for PendingTransactionHandler
+            Dim waitForAllTasks = (hi.Type.Name <> "PendingTransactionHandler")
 
-                LastRun(type) = Stopwatch.GetTimestamp()
-                If startTime.HasValue Then LastDateRun(type) = Now
+            If waitForAllTasks Then
+                'if we don't use TimeoutAfter here and customer task stuck forever, handler will not be restarted by Service1
+                Await Task.WhenAll(tasks).TimeoutAfter(hi.MaxRunTime.TotalMilliseconds).ConfigureAwait(False)
             End If
+
+            Using Await runLock.UseWaitAsync().ConfigureAwait(False)
+                Dim elapsed = New TimeSpan(Stopwatch.GetTimestamp() - timestamp)
+                IO.File.AppendAllText("c:\log\gs_taskstart.txt", Now & " - stop  - " & type & If(elapsed.TotalSeconds > 1, " " & elapsed.TotalSeconds, "") & vbCrLf)
+            End Using
+
+            LastRun(type) = Stopwatch.GetTimestamp()
+            If startTime.HasValue Then LastDateRun(type) = Now
+            hi.LastRunDate = DateTime.Now
         Catch ex As Exception
-            Logger.Log(T.Name, ex)
+            Logger.Log(hi.Type.Name, ex)
             LastRun(type) = Stopwatch.GetTimestamp() - period / 2
+            hi.LastRunDate = DateTime.Now - New TimeSpan(period / 2)
         End Try
     End Function
 
@@ -135,62 +151,81 @@ Public MustInherit Class HandlerBase
     Public Shared ReadOnly TaskList As New List(Of HandlerBase)
     Public Shared TaskListSync As New SemaphoreSlim(1, 1)
 
-    Private Shared Async Function RunAsync(Of T As {HandlerBase, New})(R As DataRow) As Task
-        Await RunAsync(GetType(T), R).ConfigureAwait(False)
-    End Function
-    Private Shared Async Function RunAsync(T As Type, R As DataRow) As Task
+    'Private Shared Async Function RunAsync(Of T As {HandlerBase, New})(R As DataRow) As Task
+    '    Await RunAsync(GetType(T), R).ConfigureAwait(False)
+    'End Function
+
+    Private Shared Async Function RunAsync(hi As HandlerInfo, R As DataRow, handlerData As Object) As Task
         Try
             Dim id As Integer = GlobalStaffing.Common.ConvertInteger(R("id"))
-            If Not Service1.isPaused(id) Then
-                Service1.IncrementWorkingThreads(id)
-                Dim instance As HandlerBase = Nothing
-                Dim lastError As Exception = Nothing
-                Try
-                    instance = Activator.CreateInstance(T)
-                    instance.TaskName = T.Name & " customerid: " & id
-                    instance.StartTime = Now
-                    Await TaskListSync.WaitAsync()
-                    Try
-                        TaskList.Add(instance)
-                    Finally
-                        TaskListSync.Release()
-                    End Try
-                    instance.EndTime = DateTime.MinValue
-                    instance.Init(R)
+            If Service1.isPaused(id) Then Return
 
-                    If instance.Customer.ActiveStatus = Customer.eActiveStatus.Active Then
-                        instance.CoinList = New List(Of CryptoCoin)(instance.Coins) ' Await CommonHandlerBase.GetCoinList.ConfigureAwait(False)
-                    End If
+            Using Await hi.SyncRoot.UseWaitAsync().ConfigureAwait(False)
+                If hi.Tasks.Any(Function(x) x.CustomerId = id) Then Return
+            End Using
 
-                    Await instance.RunAsync().ConfigureAwait(False)
-                Catch e As Exception
-                    lastError = New Exception("unexpected error, customer:" & id & " - " & e.ToString)
-                End Try
-                If instance IsNot Nothing Then
-                    instance.EndTime = Now
+            Service1.IncrementWorkingThreads(id)
+            Dim instance As HandlerBase = Nothing
+            Dim lastError As Exception = Nothing
+            Dim hri As HandlerRunInfo = Nothing
+            Try
+                instance = Activator.CreateInstance(hi.Type)
+                instance.TaskName = hi.Type.Name & " customerid: " & id
+                instance.StartTime = Now
+                'Await TaskListSync.WaitAsync()
+                'Try
+                '    TaskList.Add(instance)
+                'Finally
+                '    TaskListSync.Release()
+                'End Try
+
+                hri = New HandlerRunInfo With {.Instance = instance, .TaskName = instance.TaskName, .StartTime = Now, .CustomerId = id}
+                Using Await hi.SyncRoot.UseWaitAsync().ConfigureAwait(False)
+                    hi.Tasks.Add(hri)
+                End Using
+
+                instance.SetHandlerData(handlerData)
+
+                instance.EndTime = DateTime.MinValue
+                instance.Init(R)
+
+                If instance.Customer.ActiveStatus = Customer.eActiveStatus.Active Then
+                    instance.CoinList = New List(Of CryptoCoin)(instance.Coins) ' Await CommonHandlerBase.GetCoinList.ConfigureAwait(False)
                 End If
 
-                Service1.DecrementWorkingThreads(id)
+                Await instance.RunAsync().ConfigureAwait(False)
+            Catch e As Exception
+                lastError = New Exception("unexpected error, customer:" & id & " - " & e.ToString)
+            End Try
+            If instance IsNot Nothing Then
+                instance.EndTime = Now
+                hri.FinishTime = DateTime.Now
+            End If
 
-                Try
-                    If instance IsNot Nothing Then
-                        Await TaskListSync.WaitAsync.ConfigureAwait(False)
-                        Try
-                            TaskList.Remove(instance)
-                        Finally
-                            TaskListSync.Release()
-                        End Try
-                        instance.Dispose()
-                    End If
-                Catch
-                End Try
+            Service1.DecrementWorkingThreads(id)
 
-                If lastError IsNot Nothing Then
-                    Throw lastError
-                End If
+            'If hri IsNot Nothing Then
+            '    Using Await hi.SyncRoot.UseWaitAsync().ConfigureAwait(False)
+            '        hi.Tasks.Remove(hri)
+            '    End Using
+            '    instance.Dispose()
+            'End If
+
+            'If instance IsNot Nothing Then
+            '    Await TaskListSync.WaitAsync.ConfigureAwait(False)
+            '    Try
+            '        TaskList.Remove(instance)
+            '    Finally
+            '        TaskListSync.Release()
+            '    End Try
+            '    instance.Dispose()
+            'End If
+
+            If lastError IsNot Nothing Then
+                Throw lastError
             End If
         Catch ex As Exception
-            Logger.Log(T.Name, ex)
+            Logger.Log(hi.Type.Name, ex)
         End Try
     End Function
     Protected Sub New()
@@ -795,6 +830,9 @@ Public MustInherit Class HandlerBase
         Return ret
     End Function
 
+    Public Overridable Sub SetHandlerData(data As Object)
+
+    End Sub
 
 #Region "IDisposable Support"
     Private disposedValue As Boolean ' To detect redundant calls

@@ -2,6 +2,9 @@
 Imports System.Data.SqlClient
 Imports System.Threading
 Imports GlobalStaffing
+Imports GlobalStaffing.Core
+Imports GlobalStaffingCrypto.Core
+Imports GlobalStaffingService.Model
 
 Public MustInherit Class CommonHandlerBase
 
@@ -14,75 +17,80 @@ Public MustInherit Class CommonHandlerBase
         Await RunAsync(GetType(T)).ConfigureAwait(False)
     End Function
 
-    Public Shared Async Function RunAsync(T As Type) As Task
+    Public Shared Function RunAsync(T As Type) As Task
+        Dim hi = HandlerInfoFactory.CreateHandlerInfo(T)
+        Return RunAsync(hi)
+    End Function
+
+    Public Shared Async Function RunAsync(hi As HandlerInfo) As Task
         If ExitRequested Then Return
-        Dim period As Long = (Stopwatch.Frequency * 15L)
-        Dim startTime As TimeSpan? = Nothing
-        Dim type As String = T.FullName
+        Dim period = hi.Period
+        Dim startTime = hi.DailyStartTime
+        Dim type As String = hi.Type.FullName
         Try
             'Await ReplenishmentHandler.InitReplenishments().ConfigureAwait(False)
 
-            Dim strtTimeArray As DailyStartTimeAttribute() = T.GetCustomAttributes(GetType(DailyStartTimeAttribute), True)
-            If strtTimeArray?.Length > 0 Then
-                startTime = strtTimeArray(0).startTime
-            Else
-                Dim attrArray As WorkingPeriodAttribute() = T.GetCustomAttributes(GetType(WorkingPeriodAttribute), True)
-                If attrArray IsNot Nothing AndAlso attrArray.Length > 0 Then
-                    period = attrArray(0).Period
-                End If
-            End If
             Dim timestamp = Stopwatch.GetTimestamp()
             Dim last As Long = 0
             Dim lastDate As Date
-            If (startTime.HasValue AndAlso Now.TimeOfDay >= startTime.Value AndAlso (Not LastDateRun.TryGetValue(type, lastDate) OrElse lastDate < Today)) _
-                OrElse (Not startTime.HasValue AndAlso (Not LastRun.TryGetValue(type, last) OrElse (last + period) <= timestamp OrElse (last > 0 AndAlso timestamp < 0))) Then
 
-                Await HandlerBase.runLock.WaitAsync().ConfigureAwait(False)
-                Try
-                    IO.File.AppendAllText("c:\log\gs_taskstart.txt", Now & " - start - " & type & vbCrLf)
-                Finally
-                    HandlerBase.runLock.Release()
-                End Try
+            'this is just a safety trigger. we have the same check in Service1
+            If Not ((startTime.HasValue AndAlso Now.TimeOfDay >= startTime.Value AndAlso (Not LastDateRun.TryGetValue(type, lastDate) OrElse lastDate < Today)) _
+                OrElse (Not startTime.HasValue AndAlso (Not LastRun.TryGetValue(type, last) OrElse (last + period) <= timestamp OrElse (last > 0 AndAlso timestamp < 0)))) Then Return
 
-                Dim instance As CommonHandlerBase = Activator.CreateInstance(T)
-                Await TaskListSync.WaitAsync()
-                Try
-                    TaskList.Add(instance)
-                Finally
-                    TaskListSync.Release()
-                End Try
-                instance.StartTime = Now
+            Using Await HandlerBase.runLock.UseWaitAsync().ConfigureAwait(False)
+                IO.File.AppendAllText("c:\log\gs_taskstart.txt", Now & " - start - " & type & vbCrLf)
+            End Using
 
-                instance.CoinList = Await GetCoinList.ConfigureAwait(False)
+            Dim instance As CommonHandlerBase = Activator.CreateInstance(hi.Type)
 
-                Await instance.RunAsync().ConfigureAwait(False)
+            Dim hri = New HandlerRunInfo With {.Instance = instance, .TaskName = hi.Type.FullName, .StartTime = Now}
+            Using Await hi.SyncRoot.UseWaitAsync().ConfigureAwait(False)
+                hi.Tasks.Add(hri)
+            End Using
 
-                Await HandlerBase.runLock.WaitAsync().ConfigureAwait(False)
-                Try
-                    Dim elapsed = New TimeSpan(Stopwatch.GetTimestamp() - timestamp)
-                    IO.File.AppendAllText("c:\log\gs_taskstart.txt", Now & " - stop  - " & type & If(elapsed.TotalSeconds > 1, " " & elapsed.TotalSeconds, "") & vbCrLf)
-                Finally
-                    HandlerBase.runLock.Release()
-                End Try
+            'Await TaskListSync.WaitAsync()
+            'Try
+            '    TaskList.Add(instance)
+            'Finally
+            '    TaskListSync.Release()
+            'End Try
+            instance.StartTime = Now
 
-                LastRun(type) = Stopwatch.GetTimestamp()
-                If startTime.HasValue Then LastDateRun(type) = Now
-                Try
-                    If instance IsNot Nothing Then
-                        Await TaskListSync.WaitAsync.ConfigureAwait(False)
-                        Try
-                            TaskList.Remove(instance)
-                        Finally
-                            TaskListSync.Release()
-                        End Try
-                    End If
-                Catch
-                End Try
+            instance.CoinList = Await GetCoinList.ConfigureAwait(False)
 
-            End If
+            'if we don't use TimeoutAfter here and task stuck forever, it will not be restarted by Service1
+            Await instance.RunAsync().TimeoutAfter(hi.MaxRunTime.TotalMilliseconds).ConfigureAwait(False)
+
+            Using Await HandlerBase.runLock.UseWaitAsync().ConfigureAwait(False)
+                Dim elapsed = New TimeSpan(Stopwatch.GetTimestamp() - timestamp)
+                IO.File.AppendAllText("c:\log\gs_taskstart.txt", Now & " - stop  - " & type & If(elapsed.TotalSeconds > 1, " " & elapsed.TotalSeconds, "") & vbCrLf)
+            End Using
+
+            hri.FinishTime = DateTime.Now
+            hi.LastRunDate = DateTime.Now
+            LastRun(type) = Stopwatch.GetTimestamp()
+            If startTime.HasValue Then LastDateRun(type) = Now
+
+            'Using Await hi.SyncRoot.UseWaitAsync().ConfigureAwait(False)
+            '    hi.Tasks.Remove(hri)
+            'End Using
+
+            'Try
+            '    If instance IsNot Nothing Then
+            '        Await TaskListSync.WaitAsync.ConfigureAwait(False)
+            '        Try
+            '            TaskList.Remove(instance)
+            '        Finally
+            '            TaskListSync.Release()
+            '        End Try
+            '    End If
+            'Catch
+            'End Try
         Catch ex As Exception
-            Logger.Log(T.Name, ex)
+            Logger.Log(hi.Type.Name, ex)
             LastRun(type) = Stopwatch.GetTimestamp() - period / 2
+            hi.LastRunDate = DateTime.Now - New TimeSpan(period / 2)
         End Try
     End Function
 

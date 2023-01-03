@@ -60,6 +60,7 @@ Namespace Biz.Services
         Private Sub AddRelations(ds As DataSet)
             ds.Relations.Add(New DataRelation("CustomerCoins", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("customerID")))
             ds.Relations.Add(New DataRelation("CustomerAccounts", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("customerID")))
+            ds.Relations.Add(New DataRelation("LastBlocks", ds.Tables(0).Columns("id"), ds.Tables(4).Columns("customerID")))
         End Sub
 
         Public Async Function GetAvailableBalanceAsync(customerId As Integer, walletAddress As String, coinCode As String, includePending As Boolean) As Task(Of CustomerBalance)

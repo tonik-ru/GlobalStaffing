@@ -224,6 +224,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AccountingService.vb" />
+    <Compile Include="Attributes\CustomerHandlerDataProviderAttribute.vb" />
     <Compile Include="BBTransactionProcessor.vb" />
     <Compile Include="CommonHandlers\AdjustTransactionHandler.vb" />
     <Compile Include="CommonHandlers\CoinRateHandler.vb" />
@@ -266,7 +267,9 @@
     <Compile Include="Attributes\DailyStartTimeAttribute.vb" />
     <Compile Include="CustomerHandlers\ArchiveAppHandler.vb" />
     <Compile Include="CustomerHandlers\ConsistencyCheckingHandler.vb" />
+    <Compile Include="CustomerHandlers\CustomerHandlerData.vb" />
     <Compile Include="CustomerHandlers\InterestWalletHandler.vb" />
+    <Compile Include="CustomerHandlers\RegularCustomerHandlerDataProvider.vb" />
     <Compile Include="CustomerHandlers\ReplenishmentHandler.vb" />
     <Compile Include="CustomerHandlers\BalanceTrackingHandler.vb" />
     <Compile Include="CustomerHandlers\DepositScheduleHandler.vb" />
@@ -281,7 +284,10 @@
     <Compile Include="DTO\WalletTransferRequest.vb" />
     <Compile Include="FeeHelper.vb" />
     <Compile Include="FloatingWalletHandler.vb" />
+    <Compile Include="HandlerInfoFactory.vb" />
     <Compile Include="Logger.vb" />
+    <Compile Include="Model\HandlerInfo.vb" />
+    <Compile Include="Model\HandlerRunInfo.vb" />
     <Compile Include="My Project\Application.Designer.vb">
       <AutoGen>True</AutoGen>
       <DependentUpon>Application.myapp</DependentUpon>
