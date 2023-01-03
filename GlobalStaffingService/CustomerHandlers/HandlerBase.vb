@@ -73,7 +73,7 @@ Public MustInherit Class HandlerBase
         End If
 
         Dim rProv = New RegularCustomerHandlerDataProvider()
-        Dim filterBatch = (t.Name = "PendingTransactionHandler")
+        Dim filterBatch = (t.Name <> "PendingTransactionHandler")
         Return Await rProv.GetData(customerId, filterBatch).ConfigureAwait(False)
     End Function
 
