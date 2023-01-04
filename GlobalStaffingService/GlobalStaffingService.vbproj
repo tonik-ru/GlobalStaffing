@@ -229,6 +229,7 @@
     <Compile Include="CommonHandlers\AdjustTransactionHandler.vb" />
     <Compile Include="CommonHandlers\CoinRateHandler.vb" />
     <Compile Include="CommonHandlers\CoinRateProviders\CoinRateDto.vb" />
+    <Compile Include="CommonHandlers\CommonAgreementHandler.vb" />
     <Compile Include="CommonHandlers\CommonPendingTransactionHandler.vb" />
     <Compile Include="CommonHandlers\CommonQbTransactionHandler.vb" />
     <Compile Include="CommonHandlers\CommonRefundWalletHandler.vb" />
