@@ -15,6 +15,7 @@ Public Class CommonAgreementHandler
             pList.Add(New SqlParameter("@customerID", -1))
             pList.Add(New SqlParameter("@status", -1))
             Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetAgreements", pList.ToArray()).ConfigureAwait(False)
+            If dt.Rows.Count = 0 Then Return
 
             Dim customerIDs As String = String.Join(",", dt.Select().Select(Function(x) x("customerID").ToString()).Distinct())
             pList.Clear()
