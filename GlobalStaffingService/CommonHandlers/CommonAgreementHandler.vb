@@ -32,7 +32,7 @@ Public Class CommonAgreementHandler
                 Dim CustomerID = GlobalStaffing.Common.ConvertInteger(R("customerID"))
                 If CustomerID = 0 Then Continue For
                 If Service1.isPaused(CustomerID) Then Continue For
-                Dim appGroupID = GlobalStaffing.Common.ConvertInteger(dsCust.Tables(2).Select($"customerID={CustomerID.ToString()} and typeID=1")("appGroupID"))
+                Dim appGroupID = GlobalStaffing.Common.ConvertInteger(dsCust.Tables(2).Select($"customerID={CustomerID.ToString()} and typeID=1").FirstOrDefault()("appGroupID"))
                 If appGroupID = 0 Then Continue For
                 Dim inApp = Apps.FirstOrDefault(Function(x) x.groupID = appGroupID)
                 If inApp Is Nothing Then Continue For
