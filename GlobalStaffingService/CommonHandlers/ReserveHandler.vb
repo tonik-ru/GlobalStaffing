@@ -17,8 +17,9 @@ Public Class ReserveHandler
 
     Public Shared ReservePools As List(Of GlobalStaffing.ReservePool)
 
-    Private Const consolidationIntervalSeconds = 300
+    Private Const consolidationIntervalSeconds = 120
     Private Const requestMaturitySeconds = 15 * 60
+    Private Const trxRequestMaturitySeconds = 3 * 60
 
 
     Private Shared lastRunDate As DateTime
@@ -414,11 +415,22 @@ Public Class ReserveHandler
                 Continue For
             End If
 
-            Dim isReady = previousTransferRequests.Any(Function(x) x.FromWallet.ID = tr.FromWallet.ID AndAlso x.ToWallet.ID = tr.ToWallet.ID AndAlso x.AmountCoin >= tr.AmountCoin AndAlso x.Dt.AddSeconds(requestMaturitySeconds) < DateTime.Now)
+            Dim maturitySeconds = If(tr.ToWallet.network = CryptoCoin.NetworkTron, trxRequestMaturitySeconds, requestMaturitySeconds)
+
+            Dim isReady = previousTransferRequests.Any(Function(x) x.FromWallet.ID = tr.FromWallet.ID AndAlso x.ToWallet.ID = tr.ToWallet.ID AndAlso x.AmountCoin >= tr.AmountCoin AndAlso x.Dt.AddSeconds(maturitySeconds) < DateTime.Now)
             If isReady Then
                 res.Add(tr)
             Else
-                Logger.Info($"ReserveHandler.ProcessTransferRequest", $"Transfer is not ready yet {tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} SourceBalance: {tr.FromWallet.Balance}, TargetBalance: {tr.ToWallet.Balance}, RRuleId: {tr.ReserveRuleId}, RCRuleId: {tr.ConsolidationRuleId}")
+                'find biggest transfer request
+                Dim bestTR = previousTransferRequests.Where(Function(x) x.FromWallet.ID = tr.FromWallet.ID AndAlso x.ToWallet.ID = tr.ToWallet.ID AndAlso x.Dt.AddSeconds(maturitySeconds) < DateTime.Now) _
+                    .OrderByDescending(Function(x) x.AmountCoin) _
+                    .FirstOrDefault()
+                If bestTR IsNot Nothing AndAlso tr.SendFullAmount = False Then
+                    tr.AmountCoin = bestTR.AmountCoin
+                    Logger.Info($"ReserveHandler.ProcessTransferRequest", $"Transfer request {tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} SourceBalance: {tr.FromWallet.Balance}, TargetBalance: {tr.ToWallet.Balance}, RRuleId: {tr.ReserveRuleId}, RCRuleId: {tr.ConsolidationRuleId}. Amount updated!")
+                Else
+                    Logger.Info($"ReserveHandler.ProcessTransferRequest", $"Transfer is not ready yet {tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} SourceBalance: {tr.FromWallet.Balance}, TargetBalance: {tr.ToWallet.Balance}, RRuleId: {tr.ReserveRuleId}, RCRuleId: {tr.ConsolidationRuleId}")
+                End If
             End If
             previousTransferRequests.Add(tr)
         Next
