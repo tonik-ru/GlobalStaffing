@@ -11,10 +11,12 @@ Imports Nethereum.Hex.HexTypes
 Imports GlobalStaffingService
 Imports System.Configuration
 Imports System.Net.Http
+Imports System.Text
 
 Public Class Form1
     Private mainThread As Thread
     Private service As GlobalStaffingService.Service1
+    Private _allCoins As List(Of CryptoCoin)
 
     Private Async Sub btnTest_Click(sender As Object, e As EventArgs) Handles btnTest.Click
         Try
@@ -59,12 +61,16 @@ Public Class Form1
         Dim usdcRopsten = New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0x4a78b6cd5723b4e1ce885d2041896cd6a95796e4", .Decimals = 6, .isBBNetwork = False, .Network = "ETH"}
         HandlerBase.CN = New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
+        'Dim pkKeyId = "/pWW2Swvsn83+TY7VjJF/gNd8TU+ZZuSgI8K5LyZ0dbM6HleqAofPt5QKVSucXB66po2RLUWcl4bypIcJjeDibMDlHCfmXsKLo/wkc+L84pivrk0TL0kEJj4r0WG0G1UWs9QXxH2+ao9kCDOp3gaK0MVga5or9ab7flnVoyA3bA="
+        'Dim pkBtc = Await Common.GetVaultStringAsync(pkKeyId).ConfigureAwait(False)
+        'Dim addr = GlobalStaffingCrypto.Crypto.GetWalletAddress(pkBtc, btcCoin)
+        'Dim tr1 = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(addr, pkBtc, Nothing, "1TpVtFXcsvQ9F2Lxp6mWCLSCk3Ui9XyHg", btcCoin, 0.000001, Nothing, Nothing).ConfigureAwait(False)
 
         'Dim cl = New CoinChangeApi.ApiClient()
         'Dim txl = Await cl.GetClientTransactionsAsync("C60A368").ConfigureAwait(False)
         'Dim mtx = txl.FirstOrDefault(Function(x) x.id = "WR7C9B7LX344CE")
         'mtx.ToString()
-        'Dim am = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDT", "USD", 1, #2022-04-05 12:59:38 PM#).ConfigureAwait(False)
+        'Dim am = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("BTC", "USD", 1).ConfigureAwait(False)
         'Try
         '    Dim endblock = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(btcCoin).ConfigureAwait(False)
         '    Dim trList = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync({"14Ru2Pnd6VTPHXEUoKcF7iEJqAKXB4tiUB"}, New List(Of CryptoCoin)({btcCoin}), #1/1/2000#, 0, endblock).ConfigureAwait(False)
@@ -95,7 +101,7 @@ Public Class Form1
         'Dim bal2 = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync("0x29b952002737432D34C44a1630e5b45E37dccAC2", bbUsdcCoin).ConfigureAwait(False)
         'If bal2 < bal Then
         'Dim ticket1 = Await GlobalStaffingCrypto.Crypto.MintCoin(bbBtcCoin, "0x29b952002737432D34C44a1630e5b45E37dccAC2", 0.04, False).ConfigureAwait(False)
-        'Dim res1 = Await GlobalStaffingCrypto.Crypto.GetMintTokensTaskResult(7660).ConfigureAwait(False)
+        'Dim res1 = Await GlobalStaffingCrypto.Crypto.GetMintTokensTaskResult(ticket1).ConfigureAwait(False)
         'res1.ToString()
         'Dim ticket = Await GlobalStaffingCrypto.Crypto.MintCoin(bbUsdcCoin, "0x29b952002737432D34C44a1630e5b45E37dccAC2", CDec(bal - bal2) / CDec(Math.Pow(10, usdcCoin.Decimals)), False).ConfigureAwait(False)
         'Dim res = Await GlobalStaffingCrypto.Crypto.GetMintTokensTaskResult(ticket).ConfigureAwait(False)
@@ -190,12 +196,17 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 6)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler), 9)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 55)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 33)
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler))
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 324)
+        'Await ConsistencyCheckingHandler.CheckTransaction(322, 82127).ConfigureAwait(False)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 168)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.QbTransactionHandler), 163)
 
-        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingHandler))
+
+        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.TransactionDurationCheckProcessor))
+        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingHandler))
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 40)
+        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingHandler)).ConfigureAwait(False)
+        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CustomerClosingHandler)).ConfigureAwait(False)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.FiatAmountHandler)).ConfigureAwait(False)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.NftFeeHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.NftHarvestStatsHandler))
@@ -205,10 +216,10 @@ Public Class Form1
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.DailyProxyHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.DailyAgreementHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.InvoicePaymentMapper))
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 163)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 40)
         'Await FloatingWalletHandler.RunAsync().ConfigureAwait(False)
         'Await Bitcoin.GetLastBlockAsync().ConfigureAwait(False)
-        'Await HandlerBase.RunAsync(GetType(GlobalStaffingService.ConsistencyCheckingHandler), 30).ConfigureAwait(False)
+        'Await HandlerBase.RunAsync(GetType(GlobalStaffingService.ConsistencyCheckingHandler), 322).ConfigureAwait(False)
         'Await HandlerBase.RunAsync(GetType(GlobalStaffingService.ConsistencyCheckingHandler)).ConfigureAwait(False)
         'Await ConsistencyCheckingHandler.CheckTransaction(33, 53016).ConfigureAwait(False)
         'Await ConsistencyCheckingHandler.CheckCustomer(27).ConfigureAwait(False)
@@ -323,25 +334,28 @@ Public Class Form1
     End Function
 
     Private Sub btnRun_Click(sender As Object, e As EventArgs) Handles btnRun.Click
-        'If service Is Nothing Then service = New GlobalStaffingService.Service1
-        'service.ExitRequested = False
-        'If mainThread Is Nothing _
-        '        OrElse mainThread.ThreadState = ThreadState.Aborted _
-        '        OrElse mainThread.ThreadState = ThreadState.Stopped _
-        '        OrElse mainThread.ThreadState = ThreadState.Suspended Then
-        '    mainThread = New Thread(AddressOf service.mainLoop)
-        'End If
+        Dim p = System.Diagnostics.Process.GetCurrentProcess()
+        p.ProcessorAffinity() = (p.ProcessorAffinity().ToInt64() And (-4))
 
-        'If Not mainThread.IsAlive Then
-        '    mainThread.Start()
-        'End If
-        If btnRun.Text = "Run" Then
-            tmr_Run.Enabled = True
-            btnRun.Text = "Stop"
-        Else
-            tmr_Run.Enabled = False
-            btnRun.Text = "Run"
+        Dim f = Function(s As Object, certificate As System.Security.Cryptography.X509Certificates.X509Certificate, chain As System.Security.Cryptography.X509Certificates.X509Chain, sslPolicyErrors As System.Net.Security.SslPolicyErrors) As Boolean
+                    Return True
+                End Function
+
+        Net.ServicePointManager.ServerCertificateValidationCallback = f
+
+        If service Is Nothing Then service = New GlobalStaffingService.Service1
+        service.ExitRequested = False
+        If mainThread Is Nothing _
+                OrElse mainThread.ThreadState = ThreadState.Aborted _
+                OrElse mainThread.ThreadState = ThreadState.Stopped _
+                OrElse mainThread.ThreadState = ThreadState.Suspended Then
+            mainThread = New Thread(AddressOf service.mainLoop)
         End If
+
+        If Not mainThread.IsAlive Then
+            mainThread.Start()
+        End If
+
     End Sub
 
     Private Async Sub Refund_Click(sender As Object, e As EventArgs) Handles btnRefund.Click
@@ -726,7 +740,7 @@ Public Class Form1
         F.Show()
     End Sub
 
-    Private Async Sub btnInitReserves_Click(sender As Object, e As EventArgs) Handles btnInitReserves.Click
+    Private Async Sub btnInitReserves_Click(sender As Object, e As EventArgs)
         Dim cn = New SqlConnection(System.Configuration.ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim coinList = Await GlobalStaffingService.CommonHandlerBase.GetCoinList()
 
@@ -929,49 +943,233 @@ Public Class Form1
         End If
     End Sub
 
-    Private HandlerTasks As New Dictionary(Of String, Task)
+    Private Async Function MigrateFromWyre() As Task
+        Dim CN = Biz.DbConnectionFactory.CreateConnection()
+        Dim log = Biz.Services.ServiceFactory.GetService(Of ILogger)()
+        Dim cs = Biz.Services.ServiceFactory.GetCustomerService()
+        Dim allCustomers = cs.GetAll()
+        _allCoins = Await SessionBasket.AllCoins().ConfigureAwait(False)
+        Dim sbMigrations = New StringBuilder()
 
-    Private Sub tmr_Run_Tick(sender As Object, e As EventArgs) Handles tmr_Run.Tick
-        Dim T = GetType(IncomingHandler)
-        Dim maxRunTime = TimeSpan.FromSeconds(180)
-        Dim strtTimeArray As DailyStartTimeAttribute() = T.GetCustomAttributes(GetType(DailyStartTimeAttribute), True)
-        If strtTimeArray?.Length > 0 Then
-            maxRunTime = strtTimeArray(0).maxRunTime
-        Else
-            Dim attrArray As WorkingPeriodAttribute() = T.GetCustomAttributes(GetType(WorkingPeriodAttribute), True)
-            If attrArray IsNot Nothing AndAlso attrArray.Length > 0 Then
-                maxRunTime = attrArray(0).maxRunTime
-            End If
-        End If
-        Dim typename = T.FullName
-        Dim task As Task = Nothing
-        HandlerTasks.TryGetValue(typename, task)
-        If task Is Nothing OrElse task.IsCompleted OrElse task.IsFaulted OrElse task.IsCanceled Then
-            HandlerTasks(typename) = Task.Run(Async Function() As Task
-                                                  Await CommonHandlerBase.RunAsync(T).ConfigureAwait(False)
-                                              End Function)
-        Else
-            Dim handler As CommonHandlerBase
-            CommonHandlerBase.TaskListSync.Wait()
-            Try
-                handler = CommonHandlerBase.TaskList.FirstOrDefault(Function(x) x.GetType() Is T AndAlso x.StartTime > #2022-1-1#)
-            Finally
-                CommonHandlerBase.TaskListSync.Release()
-            End Try
-            If handler IsNot Nothing Then
-                Dim runTime = Now - handler.StartTime
-                If runTime > maxRunTime Then
-                    HandlerBase.Logger.Log("GS service", "Task stuck: " & T.FullName & ", run time: " & runTime.ToString)
-                    CommonHandlerBase.TaskListSync.Wait()
-                    Try
-                        CommonHandlerBase.TaskList.Remove(handler)
-                    Finally
-                        CommonHandlerBase.TaskListSync.Release()
-                    End Try
+        For Each c In allCustomers
+            SessionBasket.Apps(c.ID) = Nothing
+            Dim apps = SessionBasket.Apps(c.ID).Select().Select(Function(x) New CustomerApp(x, "")).ToList()
+            For Each app In apps
+                If app.Provider <> eNetworkProvider.Wyre OrElse String.IsNullOrEmpty(app.ProviderData) Then Continue For
+
+                If app.Network <> "BTC" AndAlso app.Network <> "ETH" Then Continue For
+
+                Dim pl = DbAccess.ParametersList.Create("cid", app.customerID) _
+                    .Add("a", app.bankID) _
+                    .Add("c", app.bankName) _
+                    .Add("p", 1)
+                Dim dt = Await DB.ExecuteDTAsyncV2(CN, "SELECT * FROM ftAvailableBalanace (@cid, @a, 0, @c, @p)", pl).ConfigureAwait(False)
+                Dim dbAmountBefore = Common.ConvertDecimal(dt.Rows(0)("amountCoin"))
+
+                If String.IsNullOrEmpty(app.bbWallet) AndAlso dbAmountBefore <> 0 Then
+                    log.Info("", $"Not a bb wallet with balance. {app.ID}")
                 End If
-            End If
-        End If
 
+                Dim wallets = Await WalletPoolMgr.GetWalletsV2Async(New CryptoCoin With {.CoinCode = app.bankName, .Network = app.Network}, Nothing).ConfigureAwait(False)
+                Dim w = Wallets.First()
+                'Dim w = New WalletBasket With {.Wallet = New NewWallet With {.address = $"TEST-{app.ID}", .network = app.Network}, .EncodedKey = "TEST"}
+
+                Await CloneCustomerApp(app, w.Address, w.EncodedKey)
+                log.Info("MigrateFromWyre", $"{app.bankID} -> {w.Address}")
+                sbMigrations.AppendLine($"{app.bankID} -> {w.Address}")
+
+                pl = DbAccess.ParametersList.Create("cid", app.customerID) _
+                    .Add("a", w.Address) _
+                    .Add("c", app.bankName) _
+                    .Add("p", 1)
+                dt = Await DB.ExecuteDTAsyncV2(CN, "SELECT * FROM ftAvailableBalanace (@cid, @a, 0, @c, @p)", pl).ConfigureAwait(False)
+                Dim dbAmountAfter = Common.ConvertDecimal(dt.Rows(0)("amountCoin"))
+
+                If dbAmountBefore <> dbAmountAfter Then
+                    log.Info("", "error")
+                End If
+
+                'Await CreateArchiveTx(app, w.Address, dbAmount).ConfigureAwait(False)
+            Next
+        Next
+        log.Info($"CreatedMigrations{Environment.NewLine}", sbMigrations.ToString())
+    End Function
+
+    Private Async Function CloneCustomerApp(app As CustomerApp, newAddress As String, secretKeyId As String) As Task
+        Dim CN = Biz.DbConnectionFactory.CreateConnection()
+
+        Dim dsProfiles = Await SessionBasket.ProfilesForCustomerAsync(app.customerID).ConfigureAwait(False)
+        Dim p = dsProfiles.Tables(0).Select("incomingTransfer=1", "id").Select(Function(x) New DestinationProfile(x)).First()
+        Dim coin = _allCoins.FindCoin(app.bankName, app.Network)
+
+
+        Dim sql = "
+DECLARE @newId INT
+    ,@balance decimal(38,18)
+    ,@fromAmount decimal(38,18)
+    ,@toAmount decimal(38,18)
+    ,@id INT = -1;
+
+BEGIN TRANSACTION
+
+BEGIN TRY
+
+--update FromWallet for pending transactions
+UPDATE dbo.transactions SET fromWallet=@newAddress WHERE fromWallet=@oldWallet AND customerID=@custId AND (confirmStatus=1 OR (confirmStatus=6 AND exchangeTicketID IS NULL));
+
+--don't use v2 here
+SELECT @balance = b.amountCoin FROM ftAvailableBalanace (@custId, @oldWallet, 0, @coinCode, 1) b;
+
+--create App
+INSERT INTO dbo.customerApp
+(
+    customerID,
+    name,
+    exchangeID,
+    apiKey,
+    secretKeyID,
+    signerKeyID,
+    bankID,
+    bankName,
+    plaidID,
+    cardExternalID,
+    wyreUserID,
+    autoReplinish,
+    createDate,
+    deleteDate,
+    updateDate,
+    updateBy,
+    locked,
+    lockedType,
+    investTypeID,
+    investAccountID,
+    investAccessKey,
+    investSecretKeyID,
+    investUsername,
+    investPassword,
+    proxyID,
+    groupID,
+    archiveDate,
+    archiveScanDate,
+    archiveLastTransferDate,
+    recreateInterval,
+    recreateCheckDate,
+    lastBlock,
+    autoReplinishMinTrigger,
+    autoReplinishAmount,
+    multisig,
+    useIntermediate,
+    clearGas,
+    tag,
+    network,
+    bbWallet,
+    bbSecretKeyID,
+    secretKeyExposedDate,
+    secretKeyExposedBy,
+    forwardToGroupID,
+    providerId,
+    providerData
+)
+SELECT a.customerID,
+       a.name,
+       a.exchangeID,
+       a.apiKey,
+       @secretKeyId,
+       a.signerKeyID,
+       @newAddress,
+       a.bankName,
+       a.plaidID,
+       a.cardExternalID,
+       a.wyreUserID,
+       a.autoReplinish,
+       GETDATE(),
+       a.deleteDate,
+       null,
+       null,
+       a.locked,
+       a.lockedType,
+       a.investTypeID,
+       a.investAccountID,
+       a.investAccessKey,
+       a.investSecretKeyID,
+       a.investUsername,
+       a.investPassword,
+       a.proxyID,
+       a.groupID,
+       a.archiveDate,
+       a.archiveScanDate,
+       a.archiveLastTransferDate,
+       a.recreateInterval,
+       a.recreateCheckDate,
+       a.lastBlock,
+       a.autoReplinishMinTrigger,
+       a.autoReplinishAmount,
+       a.multisig,
+       a.useIntermediate,
+       a.clearGas,
+       a.tag,
+       a.network,
+       a.bbWallet,
+       a.bbSecretKeyID,
+       a.secretKeyExposedDate,
+       a.secretKeyExposedBy,
+       a.forwardToGroupID,
+       0,
+       null FROM dbo.customerApp a
+WHERE a.id = @appId;
+
+SELECT @newId = SCOPE_IDENTITY();
+
+--redirect Nft to a new app
+UPDATE dbo.customerNft SET depositAppID=@newId WHERE depositAppID=@appId;
+
+if @balance <> 0
+BEGIN
+    select @fromAmount = @balance, @toAmount = @balance
+    EXEC dbo.spSaveTransaction @id=@id, @customerID=@customerID, @createBy=@createBy, @confirmStatus=@confirmStatus, @confirmDate=@confirmDate, @fromWallet=@fromWallet, @toWallet=@toWallet, @fromCoinCode=@fromCoinCode, @toCoinCode=@toCoinCode, @fromAmount=@fromAmount, @toAmount=@toAmount, @txID=@txID, @type=@type, @destinationProfileID=@destinationProfileID, @fromAmountFiat=@fromAmountFiat, @toAmountFiat=@toAmountFiat, @transactionSpeeed=@transactionSpeeed, @fromWalletBB=@fromWalletBB, @toWalletBB=@toWalletBB
+END
+
+--mark app archived
+UPDATE dbo.customerApp SET archiveDate = GETDATE() WHERE id = @appId;
+
+COMMIT
+END TRY
+BEGIN CATCH
+    ROLLBACK
+    RAISERROR (15600, -1, -1, 'SAVE ERROR');
+END CATCH
+"
+
+        Dim pl = DbAccess.ParametersList.Create("appId", app.ID) _
+            .Add("newAddress", newAddress) _
+            .Add("secretKeyId", secretKeyId) _
+            .Add("oldWallet", app.bankID) _
+            .Add("custId", app.customerID) _
+            .Add("coinCode", app.bankName) _
+            .Add("@customerID", app.customerID) _
+            .Add("@createBy", DBNull.Value) _
+            .Add("@confirmStatus", eTransactionStatus.Complete) _
+            .Add("@confirmDate", Now) _
+            .Add("@fromWallet", app.bankID) _
+            .Add("@toWallet", newAddress) _
+            .Add("@fromCoinCode", coin.CoinCode) _
+            .Add("@toCoinCode", coin.CoinCode) _
+            .Add("@txID", "archive transfer") _
+            .Add("@type", eTransactionType.Transfer) _
+            .Add("@destinationProfileID", p.ID) _
+            .Add("@fromAmountFiat", 0) _
+            .Add("@toAmountFiat", 0) _
+            .Add("@transactionSpeeed", eTransferSpeed.Fast) _
+            .Add("@fromWalletBB", app.bbWallet) _
+            .Add("@toWalletBB", app.bbWallet)
+        '.Add("@fromAmount", amount) _
+
+        Await DB.ExecuteNonQueryAsync(CN, sql, pl).ConfigureAwait(False)
+    End Function
+
+    Private Async Sub btnMoveReserves_Click(sender As Object, e As EventArgs) Handles btnMoveReserves.Click
+        Dim frm = New MigrateCustomerFromWyre()
+        frm.ShowDialog()
+        'Await MigrateFromWyre()
     End Sub
 End Class
-
