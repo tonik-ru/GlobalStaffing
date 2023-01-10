@@ -18,8 +18,7 @@ Public Class ReserveHandler
     Public Shared ReservePools As List(Of GlobalStaffing.ReservePool)
 
     Private Const consolidationIntervalSeconds = 120
-    Private Const requestMaturitySeconds = 15 * 60
-    Private Const trxRequestMaturitySeconds = 3 * 60
+    Private Shared ReadOnly requestMaturitySeconds As Dictionary(Of String, Integer) = New Dictionary(Of String, Integer) From {{"TRX", 3 * 60}, {"ALL", 15 * 60}}
 
 
     Private Shared lastRunDate As DateTime
@@ -393,6 +392,14 @@ Public Class ReserveHandler
         Return positionPercent
     End Function
 
+    Private Function GetRequestMaturitySeconds(network As String) As Integer
+        Dim maturity = 0
+        If Not requestMaturitySeconds.TryGetValue(network, maturity) Then
+            requestMaturitySeconds.TryGetValue("ALL", maturity)
+        End If
+        Return maturity
+    End Function
+
     'we take only transfers that survived for requestMaturitySeconds seconds
     'if currently we do not need to transfer anything, remove from previousTransferRequests
     Private Function FilterNotMaturedTransferRequests(trs As List(Of WalletTransferRequest)) As List(Of WalletTransferRequest)
@@ -415,7 +422,7 @@ Public Class ReserveHandler
                 Continue For
             End If
 
-            Dim maturitySeconds = If(tr.ToWallet.network = CryptoCoin.NetworkTron, trxRequestMaturitySeconds, requestMaturitySeconds)
+            Dim maturitySeconds = GetRequestMaturitySeconds(tr.ToWallet.network)
 
             Dim isReady = previousTransferRequests.Any(Function(x) x.FromWallet.ID = tr.FromWallet.ID AndAlso x.ToWallet.ID = tr.ToWallet.ID AndAlso x.AmountCoin >= tr.AmountCoin AndAlso x.Dt.AddSeconds(maturitySeconds) < DateTime.Now)
             If isReady Then
@@ -427,6 +434,7 @@ Public Class ReserveHandler
                     .FirstOrDefault()
                 If bestTR IsNot Nothing AndAlso tr.SendFullAmount = False Then
                     tr.AmountCoin = bestTR.AmountCoin
+                    res.Add(tr)
                     Logger.Info($"ReserveHandler.ProcessTransferRequest", $"Transfer request {tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} SourceBalance: {tr.FromWallet.Balance}, TargetBalance: {tr.ToWallet.Balance}, RRuleId: {tr.ReserveRuleId}, RCRuleId: {tr.ConsolidationRuleId}. Amount updated!")
                 Else
                     Logger.Info($"ReserveHandler.ProcessTransferRequest", $"Transfer is not ready yet {tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} SourceBalance: {tr.FromWallet.Balance}, TargetBalance: {tr.ToWallet.Balance}, RRuleId: {tr.ReserveRuleId}, RCRuleId: {tr.ConsolidationRuleId}")
