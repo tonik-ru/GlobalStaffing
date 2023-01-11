@@ -49,7 +49,7 @@ Public Class ArchiveAppHandler
                 If CheckAllDate.AddDays(1) < Now Then CheckAll = True
 
                 For Each toApp In Apps.Where(Function(x) x.Provider = eNetworkProvider.Blockchain AndAlso x.Archives.Count > 0 AndAlso x.bankName.ToLower <> "btc" AndAlso grpList.Contains(x.groupID))
-                    For Each App In toApp.Archives
+                    For Each App In toApp.Archives.Where(Function(x) Not String.IsNullOrEmpty(x.secretKeyID) AndAlso x.Provider = eNetworkProvider.Blockchain)
                         If CheckAll OrElse activeWallets.FirstOrDefault(Function(x) String.Compare(App.bankID, x, True) = 0) IsNot Nothing Then
                             currentAppID = App.ID
                             Dim transfered As New Dictionary(Of String, Decimal)
