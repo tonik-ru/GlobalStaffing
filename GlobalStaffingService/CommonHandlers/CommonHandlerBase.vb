@@ -123,4 +123,33 @@ Public MustInherit Class CommonHandlerBase
         Return Coins
     End Function
 
+    Protected Async Function LoadCustomers(customerIDs As String) As Task(Of DataSet)
+        Dim pList As New List(Of SqlParameter)
+        pList.Add(New SqlParameter("@getAll", 0))
+        pList.Add(New SqlParameter("@ids", customerIDs))
+        Dim ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", pList.ToArray).ConfigureAwait(False)
+        ds.Relations.Add(New DataRelation("CustomerCoins", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("customerID")))
+        ds.Relations.Add(New DataRelation("CustomerAccounts", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("customerID")))
+        ds.Relations.Add(New DataRelation("LastBlocks", ds.Tables(0).Columns("id"), ds.Tables(4).Columns("customerID")))
+        Return ds
+    End Function
+
+    Protected Function GetCustomerApps(customerIDs As String, appIDs As IEnumerable(Of Integer)) As List(Of CustomerApp)
+        If appIDs IsNot Nothing AndAlso appIDs.Count > 0 Then
+            Return GetCustomerApps(customerIDs, String.Join(",", appIDs))
+        Else
+            Return GetCustomerApps(customerIDs)
+        End If
+    End Function
+    Protected Function GetCustomerApps(customerIDs As String, Optional appIDs As String = Nothing) As List(Of CustomerApp)
+        Dim ids = customerIDs.Split(",").Select(Function(x) CInt(x)).Distinct().ToList
+        Dim dsApps As New DataSet
+        ids.ForEach(Sub(x) dsApps.Merge(GlobalStaffing.SessionBasket.Apps(x).DataSet, False, MissingSchemaAction.AddWithKey))
+        If String.IsNullOrEmpty(appIDs) Then
+            Return dsApps.Tables(0).Select("archiveDate is null").Select(Function(R) New CustomerApp(R, "")).ToList()
+        Else
+            Return dsApps.Tables(0).Select($"archiveDate is null and id in({appIDs})").Select(Function(R) New CustomerApp(R, "")).ToList()
+        End If
+    End Function
+
 End Class

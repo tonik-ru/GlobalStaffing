@@ -146,12 +146,23 @@ Public Class Common
 
         Return regEx.IsMatch(Email)
     End Function
-
+    <Obsolete("Use isValidCoinAddress with CryptoCoin parameter instead")>
     Public Shared Function isValidCoinAddress(CoinCode As String, address As String) As Boolean
         If CoinCode.ToLower = "btc" Then
             Return isValidBtcAddress(address)
         Else
             Return isValidEthAddress(address)
+        End If
+    End Function
+    Public Shared Function isValidCoinAddress(Coin As GlobalStaffingCrypto.CryptoCoin, address As String) As Boolean
+        If Coin.isBtcBlockchain Then
+            Return isValidBtcAddress(address)
+        ElseIf Coin.isEthBlockchain OrElse Coin.isbbEthBlockchain Then
+            Return isValidEthAddress(address)
+        ElseIf Coin.isTronBlockchain Then
+            'Return isValidTronAddress(address)
+            Return False
+        Else Return False
         End If
     End Function
 

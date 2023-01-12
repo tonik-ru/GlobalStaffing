@@ -4,6 +4,7 @@
     End Sub
     Public Sub New(R As DataRow)
         ID = GlobalStaffing.Common.ConvertInteger(R("id"))
+        customerID = GlobalStaffing.Common.ConvertInteger(R("customerID"))
         scheduleID = GlobalStaffing.Common.ConvertInteger(R("scheduleID"))
         createDate = GlobalStaffing.Common.ConvertDate(R("createDate"))
         startingBalance = GlobalStaffing.Common.ConvertDecimal(R("startingBalance"))
@@ -17,6 +18,7 @@
     End Sub
 
     Public Property ID As Integer
+    Public Property customerID As Integer
     Public Property scheduleID As Integer
     Public Property createDate As Date
     Public Property startingBalance As Decimal

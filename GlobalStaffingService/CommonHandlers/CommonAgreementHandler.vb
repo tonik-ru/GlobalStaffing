@@ -18,16 +18,9 @@ Public Class CommonAgreementHandler
             If dt.Rows.Count = 0 Then Return
 
             Dim customerIDs As String = String.Join(",", dt.Select().Select(Function(x) x("customerID").ToString()).Distinct())
-            pList.Clear()
-            pList.Add(New SqlParameter("@getAll", 0))
-            pList.Add(New SqlParameter("@ids", customerIDs))
-            Dim dsCust = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", pList.ToArray).ConfigureAwait(False)
-            dsCust.Relations.Add(New DataRelation("CustomerCoins", dsCust.Tables(0).Columns("id"), dsCust.Tables(1).Columns("customerID")))
-            dsCust.Relations.Add(New DataRelation("CustomerAccounts", dsCust.Tables(0).Columns("id"), dsCust.Tables(2).Columns("customerID")))
-            dsCust.Relations.Add(New DataRelation("LastBlocks", dsCust.Tables(0).Columns("id"), dsCust.Tables(4).Columns("customerID")))
+            Dim dsCust = Await LoadCustomers(customerIDs).ConfigureAwait(False)
 
-            Dim Apps As New List(Of CustomerApp)
-            dt.Select().Select(Function(x) GlobalStaffing.Common.ConvertInteger(x("customerID"))).Distinct().ToList().ForEach(Sub(y) Apps.AddRange(GlobalStaffing.SessionBasket.Apps(y).Select("archiveDate is null").Select(Function(R) New CustomerApp(R, ""))))
+            Dim Apps = GetCustomerApps(customerIDs, "")
 
             For Each R As DataRow In dt.Select()
                 Dim CustomerID = GlobalStaffing.Common.ConvertInteger(R("customerID"))

@@ -4,6 +4,7 @@ Imports GlobalStaffing
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingService
 
+<Obsolete("CommonDepositSchedule is calling instead")>
 <WorkingPeriod(30.0)>
 Public Class DepositScheduleHandler
     Inherits HandlerBase

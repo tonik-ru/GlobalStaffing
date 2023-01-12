@@ -3,6 +3,7 @@ Imports System.Data.SqlClient
 Imports GlobalStaffing
 Imports GlobalStaffingCrypto
 
+<Obsolete("CommonAgreementHandler is calling instead")>
 <WorkingPeriod(30.0)>
 Public Class AgreementHandler
     Inherits HandlerBase

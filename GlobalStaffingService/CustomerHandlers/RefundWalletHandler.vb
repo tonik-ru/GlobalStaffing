@@ -5,6 +5,7 @@ Imports GlobalStaffing
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingService
 
+<Obsolete("CommonRefundWalletHandler is calling instead")>
 <WorkingPeriod(60)>
 Public Class RefundWalletHandler
     Inherits HandlerBase

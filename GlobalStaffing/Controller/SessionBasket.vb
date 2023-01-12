@@ -1284,10 +1284,50 @@ Public Class SessionBasket
 
         Return DT
     End Function
+    Public Shared Async Function AllDepositSchedulesAsync() As Threading.Tasks.Task(Of DataTable)
+        Dim DT As DataTable
+
+        Dim key As String = "allDepositSchedules"
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        DT = TryCast(cache.Retrieve(key, False), DataTable)
+
+        If DT Is Nothing Then
+            Dim doPoll As Boolean = False
+            Try
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                Try
+                    Dim params As New List(Of SqlParameter)
+                    params.Add(New SqlParameter("@customerID", -1))
+                    Dim CN As SqlConnection = SessionBasket.CN
+                    Using CN
+                        DT = Await DB.ExecuteDTAsync(CN, "spGetDepostSchedule", params.ToArray).ConfigureAwait(False)
+                    End Using
+
+
+                    cache.Insert(key, DT, New CreatePolicy(1440, True), True, False)
+
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                doPoll = True
+            Catch ex As Exception
+                Throw New Exception("Error getting DepositSchedule", ex)
+            End Try
+            If doPoll Then DT = TryCast(Await PollForCachedObjAsync(key), DataTable)
+        End If
+
+        Return DT
+    End Function
+
     Public Shared Sub ResetDepositSchedule(CustomerID As Integer)
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
         Dim key As String = "depositSchedule" & CustomerID
         cache.Remove(key)
+        cache.Remove("allDepositSchedules")
     End Sub
     Public Shared Property DepositSchedule() As DataTable
         Get
@@ -1305,6 +1345,7 @@ Public Class SessionBasket
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
             If value Is Nothing Then
                 cache.Remove(key)
+                cache.Remove("allDepositSchedules")
                 Web.HttpContext.Current.Items("_DepositSchedule") = Nothing
             Else
                 cache.Insert(key, value, New CreatePolicy(1440, True), True, False)

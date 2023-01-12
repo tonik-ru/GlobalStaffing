@@ -86,6 +86,7 @@ Public Class Service1
         Dim types = Reflection.Assembly.GetExecutingAssembly().GetTypes()
         For Each t In types
             If Not (t.IsSubclassOf(hb) OrElse t.IsSubclassOf(chb)) Then Continue For
+            If t.GetCustomAttributes(GetType(ObsoleteAttribute), False).Length > 0 Then Continue For
 
             Dim hi = HandlerInfoFactory.CreateHandlerInfo(t)
 
