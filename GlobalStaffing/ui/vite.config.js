@@ -24,8 +24,8 @@ const appVersionND = appVersion.replaceAll(".","")
 let production = process.env.NODE_ENV === 'production';
 let serverMode = false; // used to handle differnt API endpoints // localhost:44339 or globaltest.com // will also set PRODUCTION to TRUE!
 
-const ICONSSPRITESVERSION = 1004
-const VENDORVERSION = 1003
+const ICONSSPRITESVERSION = 1005
+const VENDORVERSION = 1004
 
 function deleteOldSprites() {
 	if (!production) return;

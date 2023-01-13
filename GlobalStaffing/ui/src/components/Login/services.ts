@@ -552,6 +552,7 @@ export class Login {
 			removeURLQuery('invite');
 		}
 
+		this.passObj['twoFArr'] = undefined;
 		if (params.reset2fa || this.new2FArr) {
 			this.new2FArr = this.new2FArr ? this.new2FArr : encodeURIComponent(params.reset2fa);
 			this.passObj['twoFArr'] = this.new2FArr;

@@ -10,9 +10,9 @@
             </div>
 
             <div class="switch_tabs">
-                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("vendor"), "active", "") %>" data-id="sw_ab" href="/v1/Vendor">Vendors</a>
-                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("bank"), "active", "") %>" data-id="sw_ab" href="/v1/Bank">Banks</a>
-                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("wire"), "active", "") %>" data-id="sw_profile" href="/v1/Wire">Wires</a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("vendor"), "active", "") %>" data-id="sw_ab" href="/v0/Vendor">Vendors</a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("bank"), "active", "") %>" data-id="sw_ab" href="/v0/Bank">Banks</a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("wire"), "active", "") %>" data-id="sw_profile" href="/v0/Wire">Wires</a>
 
             <%--<div class="switch_tabs">
                 <%If screenMode = "vendor" Then %>

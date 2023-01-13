@@ -22,6 +22,72 @@ const _permissions = get(permissions);
 
 let previousWizardType = 0;
 
+type createTransactionPayload = {
+	authentication_atempt: number;
+	authentication: any;
+	fromAccountID: number;
+	toAccountID: number;
+	toProfileID: number;
+	toAddress: string;
+	toNetwork: string; // alternative networks (override in case of destination wallets)
+	coinCurrency: {
+		coinCode: string;
+		network: string;
+	};
+	fromCoin: {
+		coinCode: string;
+		network: string;
+	};
+	toCoin: {
+		coinCode: string;
+		network: string;
+	};
+	direction: number;
+	gurantee: boolean;
+	amount: number;
+	prefill: number;
+	speed: number;
+	fees: number;
+	feeType: number;
+	receipt: any;
+	wireNote: string;
+	frequency: number;
+	executeDate: Date;
+};
+
+const TransactionInput: createTransactionPayload = {
+	authentication_atempt: 0,
+	authentication: {},
+	fromAccountID: 0,
+	toAccountID: 0,
+	toProfileID: 0,
+	toAddress: '',
+	toNetwork: '', // alternative networks (override in case of destination wallets)
+	coinCurrency: {
+		coinCode: '',
+		network: '',
+	},
+	fromCoin: {
+		coinCode: '',
+		network: '',
+	},
+	toCoin: {
+		coinCode: '',
+		network: '',
+	},
+	direction: undefined,
+	gurantee: false,
+	amount: undefined,
+	prefill: undefined,
+	speed: 3,
+	fees: 0,
+	feeType: undefined,
+	receipt: undefined,
+	wireNote: '',
+	frequency: undefined,
+	executeDate: undefined,
+};
+
 const PaymentsMethods = {
 	ui: {
 		startingType: 0,
@@ -70,39 +136,7 @@ const PaymentsMethods = {
 		dynamicWalletAddress: '',
 		accountsNeedsReloading: false,
 	},
-	transactionInput: {
-		authentication_atempt: 0,
-		authentication: {},
-		fromAccountID: undefined,
-		toAccountID: undefined,
-		toProfileID: undefined,
-		toAddress: '',
-		toNetwork: '', // alternative networks (override in case of destination wallets)
-		coinCurrency: {
-			coinCode: '',
-			network: '',
-		},
-		fromCoin: {
-			coinCode: '',
-			network: '',
-		},
-		toCoin: {
-			coinCode: '',
-			network: '',
-		},
-		direction: undefined,
-		gurantee: false,
-		amount: undefined,
-		prefill: undefined,
-		speed: 3,
-		fees: 0,
-		feeType: undefined,
-		receipt: undefined,
-		wireNote: '',
-		frequency: undefined,
-		executeDate: undefined,
-		invoiceNumber: '',
-	},
+	transactionInput: TransactionInput,
 	objects: {
 		transactionSettings: {
 			transferEstimate: undefined,
@@ -1168,7 +1202,7 @@ export class Payments {
 
 	changeCoinCurrency = async () => {
 		const _PaymentsInterface = get(PaymentsInterface);
-		_PaymentsInterface.transactionInput.amount = '';
+		_PaymentsInterface.transactionInput.amount = 0;
 		_PaymentsInterface.ui.amountFormat = `currency-${_PaymentsInterface.transactionInput.coinCurrency.coinCode}`;
 
 		if (!_PaymentsInterface.transactionInput.coinCurrency.coinCode.startsWith('USD')) {
