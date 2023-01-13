@@ -11,7 +11,7 @@ Imports GlobalStaffingCrypto.BlockchainAccess
 Public Class LiabilityFundsHandler
     Inherits CommonHandlerBase
 
-    Private Const RUN_INTERVAL_DAYS = 30
+    Private Const RUN_INTERVAL_DAYS = 1
     Private _wyreApiKeyService As Services.IWyreApiKeyService
     Private _cache As NamedCache
     Private _customerService As CustomerService
