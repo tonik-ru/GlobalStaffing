@@ -1108,7 +1108,7 @@ export class Payments {
 		}
 		_PaymentsInterface.transactionInput.fromCoin.coinCode = fromAccount.coins[0].coinCode;
 		_PaymentsInterface.transactionInput.fromCoin.network = fromAccount.coins[0].network;
-		let profileToAddress = undefined;
+		let profileToAddress = '';
 		if (profile) {
 			_PaymentsInterface.transactionInput.toProfileID = profile.id;
 			_PaymentsInterface.transactionInput.toCoin.coinCode = profile.data.toCoinCode;
