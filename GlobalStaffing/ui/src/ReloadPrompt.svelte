@@ -127,20 +127,20 @@
 	}
 </script>
 
-{#key $needRefresh || $offlineReady || swInstallingState}
-	{#if $needRefresh && (installingWorkerState === swInstallingState.initial || installingWorkerState === swInstallingState.installed || installingWorkerState === swInstallingState.activated) && window.location.pathname != '/login'} // || $offlineReady
-		<div class="pwa-toast" role="alert">
-			<div class="message fs100 d-flex flex-row gap-3 ai-c lh-1">
-				<span class="">A new version is available</span>
-				<span class="t-6 fs110 c-p lh-1" style="color:#a1c2fa !important;" on:click={() => autoUpdateSW()}>REFRESH</span>
-				<span on:click={close} class="ms-1 c-p lh-1">
-					<SvgIcon icon="close" size={12} />
-				</span>
-			</div>
+<!-- {#key $needRefresh || $offlineReady || swInstallingState} -->
+{#if $needRefresh && window.location.pathname != '/login'}
+	<div class="pwa-toast" role="alert">
+		<div class="message fs100 d-flex flex-row gap-3 ai-c lh-1">
+			<span class="">A new version is available</span>
+			<span class="t-6 fs110 c-p lh-1" style="color:#a1c2fa !important;" on:click={() => autoUpdateSW()}>REFRESH</span>
+			<span on:click={close} class="ms-1 c-p lh-1">
+				<SvgIcon icon="close" size={12} />
+			</span>
 		</div>
-	{/if}
-{/key}
+	</div>
+{/if}
 
+<!-- {/key} -->
 <style>
 	.pwa-toast {
 		color: white;
