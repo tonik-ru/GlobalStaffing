@@ -24,8 +24,8 @@ const appVersionND = appVersion.replaceAll(".","")
 let production = process.env.NODE_ENV === 'production';
 let serverMode = false; // used to handle differnt API endpoints // localhost:44339 or globaltest.com // will also set PRODUCTION to TRUE!
 
-const ICONSSPRITESVERSION = 1005
-const VENDORVERSION = 1004
+const ICONSSPRITESVERSION = 1007
+const VENDORVERSION = 1007
 
 function deleteOldSprites() {
 	if (!production) return;
@@ -226,16 +226,18 @@ export default defineConfig({
 					}
 					return '[name].[ext]';
 				},
-				chunkFileNames: (chunk) => {
-					if (chunk.isDynamicEntry) {
-						const hash = createHash('md5')
-							.update(Object.values(chunk.modules).map(m => m.code).join())
-							.digest('hex')
-							.substring(0, 8);
-						return `[name]-${hash}.js`;
-					}
-					return `[name]-[hash].js`;
-				},
+				// DON'T FUCKING UNCOMMENT THIS!!!!!!!!!!!
+				// chunkFileNames: (chunk) => {
+				// 	if (chunk.isDynamicEntry) {
+				// 		const hash = createHash('md5')
+				// 			.update(Object.values(chunk.modules).map(m => m.code).join())
+				// 			.digest('hex')
+				// 			.substring(0, 8);
+				// 		return `[name]-${hash}.js`;
+				// 	}
+				// 	return `[name]-[hash].js`;
+				// },
+				chunkFileNames: `[name]-[hash].js`,
 				entryFileNames: `[name].js`
 			},
 		},

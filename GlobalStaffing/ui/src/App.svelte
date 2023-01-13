@@ -24,7 +24,7 @@
 	import './css/webapp_low.css';
 	// import topPageLoader from './components/loaders/topPageLoader.js';
 	// import fullPageLoader from './components/loaders/FullpageLoader.js';
-	
+
 	const storage = new Storage();
 	let modalOpen = false,
 		appStarted = false,
@@ -56,9 +56,9 @@
 		$themeData.defaults.bgPanelsColor = themeSettings.bgPanelsColor;
 		$themeData.defaults.statusBarColor = themeSettings.statusBarColor;
 		updateStatusBarColor();
-		// if (isProduction) {
-		// await bbaRegisterSW();
-		// }
+		if (isProduction) {
+			await bbaRegisterSW();
+		}
 
 		// if (isProduction && hostname != "localhost" && hostname.indexOf("globaltest") < 0 ) {
 		// 	Sentry.init({
@@ -165,10 +165,9 @@
 	</div>
 {/if}
 
-{#if !appStarted || !cssBundleLoaded}
+<!-- {#if !appStarted || !cssBundleLoaded}
 	<div id="app2StartLoader" class="loadingAnimation visible" />
-{/if}
-
+{/if} -->
 <style>
 	#bba {
 		min-height: 100vh;
