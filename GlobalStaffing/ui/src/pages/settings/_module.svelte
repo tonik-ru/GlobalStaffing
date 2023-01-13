@@ -66,10 +66,18 @@
 								name: 'Address Book',
 								tabs: [
 									{ name: 'Recipients', title: 'Recipients', path: './addressbook', visibility: Boolean($permissions.recipients), icon: 'payees', iconSize: 16 },
+									// {
+									// 	name: 'Destinations',
+									// 	title: 'Destinations',
+									// 	path: ['/v0/[any]', { any: 'profiles' }],
+									// 	visibility: Boolean($permissions.pay),
+									// 	icon: 'arrow-point-right',
+									// 	iconSize: 13,
+									// },
 									{
 										name: 'Destinations',
 										title: 'Destinations',
-										path: ['/v0/[any]', { any: 'profiles' }],
+										path: '/destinations',
 										visibility: Boolean($permissions.pay),
 										icon: 'arrow-point-right',
 										iconSize: 13,
