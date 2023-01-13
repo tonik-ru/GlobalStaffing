@@ -31,10 +31,10 @@
 					swr.update();
 				}, 1 * 60 * 1000); // 1 minute
 
-				swr.addEventListener('updatefound', async event => {
+				swr.addEventListener('updatefound', async (event) => {
 					if (swr.installing) {
 						const cacheNames = await caches.keys();
-						if (cacheNames.length > 0 && await isBBABundleCssMissing()) {
+						if (cacheNames.length > 0 && (await isBBABundleCssMissing())) {
 							const appStartLoader = document.getElementById('appStartLoader');
 							if (!appStartLoader) {
 								const div = document.createElement('div');
@@ -44,7 +44,7 @@
 							}
 						}
 						const installingWorker = swr.installing || swr.waiting;
-						installingWorker.addEventListener('statechange', event => {
+						installingWorker.addEventListener('statechange', (event) => {
 							if (installingWorker.state === swInstallingState.activated) {
 								document.getElementById('appStartLoader')?.remove();
 								installingWorkerState = swInstallingState.activated;
@@ -59,7 +59,7 @@
 							} else if (installingWorker.state === swInstallingState.redundant) {
 								installingWorkerState = swInstallingState.redundant;
 							}
-						})
+						});
 					}
 				});
 			}
@@ -85,20 +85,20 @@
 	const isBBABundleCssMissing = async () => {
 		return new Promise((resolve, reject) => {
 			const links = Array.prototype.slice.call(document.getElementsByTagName('link'));
-			links.forEach(async link => {
+			links.forEach(async (link) => {
 				if (link.getAttribute('href').startsWith('/build/bba-bundle') && (link.sheet?.cssRules?.length == undefined || link.sheet?.cssRules?.length == 0)) {
 					resolve(true);
 				}
 			});
 			resolve(false);
-		});		
-	}
+		});
+	};
 
 	const refresh = async () => {
-		if (($needRefresh || $offlineReady) && 
-			(installingWorkerState === swInstallingState.initial || 
-			installingWorkerState === swInstallingState.installed || 
-			installingWorkerState === swInstallingState.activated)) {
+		if (
+			($needRefresh || $offlineReady) &&
+			(installingWorkerState === swInstallingState.initial || installingWorkerState === swInstallingState.installed || installingWorkerState === swInstallingState.activated)
+		) {
 			if (window.location.pathname != '/login') {
 				if (await isBBABundleCssMissing()) {
 					let cacheNames = await caches.keys();
@@ -116,14 +116,11 @@
 					}
 					window.location.reload();
 				}
-			} else if (window.location.pathname == '/login' && 
-			 	window.location.search == '' && 
-				$LoginInterface && $LoginInterface.screens?.login && 
-				$LoginInterface.states?.login) {
+			} else if (window.location.pathname == '/login' && window.location.search == '' && $LoginInterface && $LoginInterface.screens?.login && $LoginInterface.states?.login) {
 				await autoUpdateSW();
 			}
 		}
-	}
+	};
 
 	$: if ($needRefresh || $offlineReady || installingWorkerState) {
 		refresh();
@@ -131,12 +128,7 @@
 </script>
 
 {#key $needRefresh || $offlineReady || swInstallingState}
-	{#if (($needRefresh || $offlineReady) && 
-		(installingWorkerState === swInstallingState.initial || 
-		installingWorkerState === swInstallingState.installed || 
-		installingWorkerState === swInstallingState.activated) && 
-		window.location.pathname != '/login')
-	}
+	{#if $needRefresh && (installingWorkerState === swInstallingState.initial || installingWorkerState === swInstallingState.installed || installingWorkerState === swInstallingState.activated) && window.location.pathname != '/login'} // || $offlineReady
 		<div class="pwa-toast" role="alert">
 			<div class="message fs100 d-flex flex-row gap-3 ai-c lh-1">
 				<span class="">A new version is available</span>

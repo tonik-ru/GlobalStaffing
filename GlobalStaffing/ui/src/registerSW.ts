@@ -4,11 +4,11 @@ import Storage from './services/utilities/storage';
 let storage = new Storage();
 
 export const bbaRegisterSW = async () => {
-	// let currentAppV = storage.getCookie('appV');
+	let currentAppV = storage.getCookie('appV');
 	let forceDestorySW = false;
-	// if (!currentAppV || currentAppV !== '__AppVersion__') {
-	// 	forceDestorySW = true;
-	// }
+	if (!currentAppV || currentAppV !== '__AppVersion__') {
+		forceDestorySW = true;
+	}
 	if ('serviceWorker' in navigator) {
 		if (!forceDestorySW) {
 			const cacheNames = await caches.keys();
