@@ -237,7 +237,12 @@ export default defineConfig({
 				// 	}
 				// 	return `[name]-[hash].js`;
 				// },
-				chunkFileNames: `[name]-[hash].js`,
+				chunkFileNames: (chunk) => {
+					if (chunk.name.startsWith('vendor')) {
+						return `[name]-${VENDORVERSION}.js`;
+					}
+					return `[name]-[hash].js`
+				},
 				entryFileNames: `[name].js`
 			},
 		},
