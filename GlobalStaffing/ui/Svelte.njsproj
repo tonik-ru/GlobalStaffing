@@ -473,11 +473,6 @@
     <Content Include="src\pages\deposit\coinbase.svelte" />
     <Content Include="src\pages\deposit\index.svelte" />
     <Content Include="src\pages\deposit\_module.svelte" />
-    <Content Include="src\pages\destinations\banks.svelte" />
-    <Content Include="src\pages\destinations\index.svelte" />
-    <Content Include="src\pages\destinations\vendors.svelte" />
-    <Content Include="src\pages\destinations\wires.svelte" />
-    <Content Include="src\pages\destinations\_module.svelte" />
     <Content Include="src\pages\helpdesk.svelte" />
     <Content Include="src\pages\index.svelte" />
     <Content Include="src\pages\invoice.svelte" />
@@ -753,7 +748,6 @@
     <Folder Include="src\pages\activity\" />
     <Folder Include="src\pages\backoffice\" />
     <Folder Include="src\pages\deposit\" />
-    <Folder Include="src\pages\destinations\" />
     <Folder Include="src\pages\login\" />
     <Folder Include="src\pages\register\" />
     <Folder Include="src\pages\settings\" />
