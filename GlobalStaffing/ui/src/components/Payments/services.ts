@@ -380,6 +380,11 @@ export class Payments {
 						_PaymentsInterface.objects.availableAssets = await this.extractAssets();
 					} else if (activeStep == 2) {
 						estimate = await this.estimateAmount();
+						if (!estimate) return;
+						if (!estimate.toAmount) return;
+						_PaymentsInterface.objects.transactionSettings.transferEstimate = estimate;
+						_PaymentsInterface.transactionInput.fees = estimate.fromFees;
+
 						if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == 'fail') {
 							proceed = false;
 							modal.modalType = 'Error';
@@ -654,6 +659,10 @@ export class Payments {
 						}
 					} else if (activeStep == 3) {
 						estimate = await this.estimateAmount();
+						if (!estimate) return;
+						if (!estimate.toAmount) return;
+						_PaymentsInterface.objects.transactionSettings.transferEstimate = estimate;
+						_PaymentsInterface.transactionInput.fees = estimate.fromFees;
 						if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == 'fail') {
 							proceed = false;
 							modal.modalType = 'Error';
@@ -864,8 +873,6 @@ export class Payments {
 		let res = undefined;
 		if (response.ok) {
 			res = await response.json();
-			_PaymentsInterface.objects.transactionSettings.transferEstimate = res;
-			_PaymentsInterface.transactionInput.fees = res.fromFees;
 		}
 		return res;
 	};
