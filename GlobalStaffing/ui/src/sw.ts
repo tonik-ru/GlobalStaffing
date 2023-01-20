@@ -8,8 +8,12 @@ declare let self: ServiceWorkerGlobalScope;
 self.__WB_DISABLE_DEV_LOGS = true;
 
 setCacheNameDetails({ prefix: version + '-workbox' });
-// setCacheNameDetails({ prefix: 'bba' + '-workbox' });
+// // setCacheNameDetails({ prefix: 'bba' + '-workbox' });
+self.addEventListener('activate', (event) => {
+	console.log(`sw-activate version:${version}`);
+});
 self.addEventListener('message', (event) => {
+	console.log(`sw-message version:${version}`);
 	if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
@@ -23,6 +27,11 @@ const themeID = themeIDByDomain[hostname] || 1;
 
 if (selfManifest) {
 	filteredManifest = selfManifest.filter((entry: any) => {
+		if (entry.url.endsWith('main.js') || entry.url.endsWith('.html')) {
+			return true;
+		} else {
+			return false; // temporary disabled precaching until this is figured out!
+		}
 		if (entry.url.startsWith('assets/') || (entry.url.startsWith('ContentTheme/') && !entry.url.startsWith(`ContentTheme/${themeID}`)) || entry.url.indexOf('@sumsub') > -1) {
 			return false;
 		}

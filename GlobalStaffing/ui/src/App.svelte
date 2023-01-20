@@ -14,9 +14,9 @@
 	import Theme from './services/misc/themes';
 	import Storage from './services/utilities/storage';
 	import { handleInit } from './main-shared';
-	import { bbaRegisterSW } from './registerSW.js';
 	import BSHandler from './components/modals/BSHandler.svelte';
-	import ReloadPrompt from './ReloadPrompt.svelte';
+	import { bbaRegisterSW } from './registerSW.js';
+	// import ReloadPrompt from './ReloadPrompt.svelte';
 
 	import './css/bootstrap.css';
 	import './css/webapp.css';
@@ -56,9 +56,9 @@
 		$themeData.defaults.bgPanelsColor = themeSettings.bgPanelsColor;
 		$themeData.defaults.statusBarColor = themeSettings.statusBarColor;
 		updateStatusBarColor();
-		// if (isProduction) {
-		// 	await bbaRegisterSW();
-		// }
+		if (isProduction) {
+			await bbaRegisterSW();
+		}
 
 		// if (isProduction && hostname != "localhost" && hostname.indexOf("globaltest") < 0 ) {
 		// 	Sentry.init({
@@ -154,7 +154,7 @@
 </svelte:head>
 {#if appStarted}
 	<div id="bba" class="device_{deviceName} d-flex flex-column" style="opacity:0;" data-routify-scroll="lock">
-		<ReloadPrompt />
+		<!-- <ReloadPrompt /> -->
 		<Boundary silent onError={console.error}>
 			<Router {routes} />
 		</Boundary>

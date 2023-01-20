@@ -77,7 +77,7 @@ const TransactionInput: createTransactionPayload = {
 	},
 	direction: undefined,
 	gurantee: false,
-	amount: undefined,
+	amount: null,
 	prefill: undefined,
 	speed: 3,
 	fees: 0,
@@ -1209,7 +1209,7 @@ export class Payments {
 
 	changeCoinCurrency = async () => {
 		const _PaymentsInterface = get(PaymentsInterface);
-		_PaymentsInterface.transactionInput.amount = 0;
+		_PaymentsInterface.transactionInput.amount = null;
 		_PaymentsInterface.ui.amountFormat = `currency-${_PaymentsInterface.transactionInput.coinCurrency.coinCode}`;
 
 		if (!_PaymentsInterface.transactionInput.coinCurrency.coinCode.startsWith('USD')) {

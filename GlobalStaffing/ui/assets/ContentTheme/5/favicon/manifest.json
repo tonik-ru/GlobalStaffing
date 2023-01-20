@@ -3,7 +3,7 @@
   "theme_color": "#ffffff",
   "background_color": "#fbfbfb",
   "display": "standalone",
-  "start_url": "/",
+	"start_url": "/",
   "icons": [
     {
       "src": "../favicon/android-chrome-192x192.png",
