@@ -47,6 +47,12 @@ Public Class restRecipients
 
             list.ForEach(Sub(x)
                              x.profiles = allProfiles.Where(Function(p) p.addressID = x.id).ToList
+                             Dim apps = SessionBasket.Apps
+                             x.profiles.ForEach(Sub(z)
+                                                    If z.withdrawAppID > 0 AndAlso apps.Rows.Find(z.withdrawAppID) Is Nothing Then
+                                                        z.withdrawAppID = 0
+                                                    End If
+                                                End Sub)
                          End Sub)
         End If
 

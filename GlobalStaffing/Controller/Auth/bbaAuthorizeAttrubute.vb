@@ -192,10 +192,15 @@ Namespace Controller.Auth
 
                     Case "usersedit", "userssave", "userspassword", "usersresetpin", "usersreset2fa", "userssavenotifications", "userssaveconfirmpayment", "usersremopve", "userschangemaster", "userschangegroup",
                          "userspincustomer", "usersavailablecompanies", "usersinvalidatedevice", "usersunblock", "usersedituserprofiles", "userssaveuserprofiles", "usersavedevice", "userssendinvite",
-                         "usersuserlookup", "userstransactionapprovalrules", "userssavecustomerapprovalrule", "userstransactionapproval", "userssavetransactionapproval", "usersgeneratemerchantapi",
+                         "usersuserlookup", "userstransactionapprovalrules", "userssavecustomerapprovalrule", "usersgeneratemerchantapi",
                          "userspreparemerchantcard", "userssavemerchantcard"
                         'users old
                         If p.IsInRole("AllowUsers") Then
+                            Return True
+                        End If
+                    Case "userstransactionapproval", "userssavetransactionapproval"
+                        'users old
+                        If p.IsInRole("AllowTransfer") OrElse p.IsInRole("AllowUsers") Then
                             Return True
                         End If
                     Case "kycsearch", "kycsavekycstatus", "kycupload", "kycverifystart", "kycvalidate", "kycdetails", "kycmonitoralerts", "kycbuildrequesttierbox", "kycrequesttiersave",

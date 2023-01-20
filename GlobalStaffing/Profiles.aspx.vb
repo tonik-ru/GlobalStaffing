@@ -31,7 +31,7 @@ Public Class Profiles
             End Try
 
             If screenMode = "" Then
-                screenMode = "vendor"
+                screenMode = "bank"
             End If
 
             Select Case screenMode
