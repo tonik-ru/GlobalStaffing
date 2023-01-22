@@ -77,7 +77,7 @@ const TransactionInput: createTransactionPayload = {
 	},
 	direction: undefined,
 	gurantee: false,
-	amount: null,
+	amount: 0,
 	prefill: undefined,
 	speed: 3,
 	fees: 0,
@@ -470,6 +470,7 @@ export class Payments {
 							}
 						}
 					} else if (activeStep == 2) {
+						debugger;
 						if (!_PaymentsInterface.transactionInput.fromAccountID) {
 							await this.navigate(false);
 							return;
@@ -605,6 +606,18 @@ export class Payments {
 										_PaymentsInterface.transactionInput.direction = 1; // cryto wallet transactions to sending direction
 									} else {
 										_PaymentsInterface.transactionInput.direction = 2; // force default to "receiving amount" in Pay someone case
+									}
+
+									// BANK OR WIRE -> CHECK IF WITHDRAWALID IS MISSING THEN GO TO EDIT MODE
+									if (
+										selectedProfile.type == destinationTypes.Wire ||
+										selectedProfile.type == destinationTypes.Withdraw ||
+										(selectedProfile.type == destinationTypes.Exchange && selectedProfile.segment == profileSegments.Bank)
+									) {
+										if (!selectedProfile.withdrawAppID || selectedProfile.withdrawAppID === 0) {
+											keepStep = true;
+											await this.wizardEditProfile(selectedProfile.id);
+										}
 									}
 
 									//BANK WITHDRAWAL
@@ -1209,7 +1222,7 @@ export class Payments {
 
 	changeCoinCurrency = async () => {
 		const _PaymentsInterface = get(PaymentsInterface);
-		_PaymentsInterface.transactionInput.amount = null;
+		_PaymentsInterface.transactionInput.amount = 0;
 		_PaymentsInterface.ui.amountFormat = `currency-${_PaymentsInterface.transactionInput.coinCurrency.coinCode}`;
 
 		if (!_PaymentsInterface.transactionInput.coinCurrency.coinCode.startsWith('USD')) {

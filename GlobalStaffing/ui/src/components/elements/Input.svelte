@@ -21,7 +21,7 @@
 		name = 'bbInput-' + randomN,
 		type: string = 'text',
 		value: any = null,
-		valueUnmasked: any = null,
+		valueUnmasked: number | string | null = null,
 		label = '',
 		tip = '',
 		size: string = 'lg', //lg // xl // xxl will change the style to big borderless number input style

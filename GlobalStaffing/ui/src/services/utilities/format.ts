@@ -1,8 +1,4 @@
 import { get } from 'svelte/store';
-import IMask from 'imask/esm/imask';
-import 'imask/esm/masked/number';
-import 'imask/esm/masked/dynamic';
-import 'imask/esm/masked/pattern';
 import { accountLocale, publicTokens } from './stores';
 
 let accLocale = get(accountLocale);
@@ -67,7 +63,7 @@ export default class Format {
 
 		let mask;
 		if (setNew) {
-			mask = IMask(ref, maskOptions);
+			// mask = IMask(ref, maskOptions);
 		} else {
 			mask.updateValue();
 		}
@@ -101,13 +97,21 @@ export default class Format {
 						ref.removeAttribute('value-nomask');
 					}
 
-					if (!clear && amount) {
+					if (!clear && amount != undefined) {
 						mask.value = String(amount);
 					}
 				}
+
+				if (String(amount) === '0' || amount === 0) {
+					mask.value = '';
+					ref.value = '';
+				}
+
 				if (format && update && mask) {
 					let maskOptions = imaskCurrencyFormat(ref, format);
 					mask.updateOptions(maskOptions);
+					// mask.destroy();
+					// mask = IMask(ref, maskOptions);
 				}
 			});
 		}

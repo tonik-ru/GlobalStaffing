@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { SvgIcon, Link, ToggleButton, Input, Dropdown, SectionReveal, Label, Phone, Button, Ticket, TicketsGroup, RegexMatch, Boundary, Tip, ToggleSwitch } from '../../../services/elements';
-	import { publicTokens, accountInformation, publicTokensConsolidated, menus } from '../../../services/utilities/stores';
+	import { Link, Input, Dropdown, Label } from '../../../services/elements';
 	import { permissions } from '../../../services/utilities/permissions';
 	import RecipientInformation from '../RecipientInformation.svelte';
 	import { destinationTypes } from '../../../services/misc/types';
@@ -18,6 +17,14 @@
 <div class="col-12">
 	<Input label="Destination Name" bind:value={NewProfile.name} />
 </div>
+
+{#if NewProfile.type == destinationTypes.Wire}
+	<div class="col-12">
+		<Label text="API Connector *" className="m0" />
+		<span class="db lh-1 fs80 text-muted mb-2">Wire transfer will be sent through selected API Connector</span>
+		<Dropdown placeholder="Select App" required items={PaymentsInterface.objects.wireApps} itemsConstructor="text:name,value:id" bind:selectedValue={PaymentsInterface.objects.withdrawAppID} />
+	</div>
+{/if}
 
 {#if !PaymentsInterface.ui.profileSetRecipientUpdate}
 	<div class="col-12">
@@ -38,12 +45,4 @@
 	</div>
 {:else}
 	<RecipientInformation profileEditStep bind:PaymentsInterface bind:NewRecipient bind:payments />
-{/if}
-
-{#if NewProfile.type == destinationTypes.Wire && PaymentsInterface.objects.wireApps.length > 1}
-	<div class="col-12">
-		<Label text="API Connector *" className="m0" />
-		<span class="db lh-1 fs80 text-muted mb-2">Wire transfer will be sent through selected API Connector</span>
-		<Dropdown placeholder="Select App" required items={PaymentsInterface.objects.wireApps} itemsConstructor="text:name,value:id" bind:selectedValue={PaymentsInterface.objects.withdrawAppID} />
-	</div>
 {/if}

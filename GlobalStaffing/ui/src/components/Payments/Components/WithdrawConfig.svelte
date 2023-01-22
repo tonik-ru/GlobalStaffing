@@ -1,8 +1,5 @@
 <script lang="ts">
-	import { SvgIcon, Link, ToggleButton, Input, Dropdown, SectionReveal, Label, Phone, Button, Ticket, TicketsGroup, RegexMatch, Boundary, Tip, ToggleSwitch } from '../../../services/elements';
-	import { publicTokens, accountInformation, publicTokensConsolidated, menus } from '../../../services/utilities/stores';
-	import { permissions } from '../../../services/utilities/permissions';
-	import RecipientInformation from '../RecipientInformation.svelte';
+	import { Input, Dropdown, Label } from '../../../services/elements';
 
 	export let PaymentsInterface;
 	export let NewProfile;
@@ -16,7 +13,8 @@
 			{ text: 'USDC', value: 'USDC' },
 			{ text: 'EUR', value: 'EUR' },
 		]}
-		bind:selectedValue={NewProfile.toCoinCode} />
+		bind:selectedValue={NewProfile.toCoinCode}
+	/>
 </div>
 <div class="col-12">
 	<Input label="Destination Name *" bind:value={NewProfile.name} />
