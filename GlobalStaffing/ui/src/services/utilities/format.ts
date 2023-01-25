@@ -1,4 +1,8 @@
 import { get } from 'svelte/store';
+import IMask from 'imask/esm/imask';
+import 'imask/esm/masked/number';
+import 'imask/esm/masked/dynamic';
+import 'imask/esm/masked/pattern';
 import { accountLocale, publicTokens } from './stores';
 
 let accLocale = get(accountLocale);
@@ -63,7 +67,7 @@ export default class Format {
 
 		let mask;
 		if (setNew) {
-			// mask = IMask(ref, maskOptions);
+			mask = IMask(ref, maskOptions);
 		} else {
 			mask.updateValue();
 		}

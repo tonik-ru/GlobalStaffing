@@ -417,7 +417,6 @@ export class Payments {
 					break;
 				case 1: {
 					// PAY SOMEONE
-
 					// debugger;
 					if (activeStep == 1) {
 						if (!_PaymentsInterface.transactionInput.fromAccountID && !_PaymentsInterface.ui.editRecipient) {
@@ -453,10 +452,11 @@ export class Payments {
 									// DEFAULT TO NEW WIRE TRANSFER SCREEN INSTEAD OF NEW WALLET
 									updateStore.store = NewProfile;
 									updateStore.object = 'type';
-									updateStore.value = 5;
+									updateStore.value = destinationTypes.Wire;
 									updateStore.update();
 								}
 								await this.wizardGetApps();
+								await this.initCreateNewDestination();
 							} else {
 								_PaymentsInterface.ui.selectDestination = !_PaymentsInterface.ui.newRecipient;
 							}
@@ -1913,7 +1913,7 @@ export class Payments {
 		if (isSafe(() => _PaymentsInterface.recipient.data.recipients[0]) && _PaymentsInterface.recipient.data.recipients[0].bankAccountNum && _permissions.isMasterUser) {
 			updateStore.store = NewProfile;
 			updateStore.object = 'type';
-			updateStore.value = 5;
+			updateStore.value = destinationTypes.Wire;
 			await updateStore.update();
 		}
 		await this.initCreateNewDestination();
@@ -1941,7 +1941,7 @@ export class Payments {
 		if (_PaymentsInterface.recipient.name) {
 			_NewProfile.name = _PaymentsInterface.recipient.name;
 		}
-
+		debugger;
 		let proceed = true;
 		// WIRE TRANSFER
 		if (_NewProfile.type == destinationTypes.Wire) {
