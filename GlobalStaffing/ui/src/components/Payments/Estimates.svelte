@@ -113,14 +113,22 @@
 	</div>
 	<div class="wfc minW60 mminW80 mx-auto mt-4">
 		<table class="wiz_t_estimate_tbl w100">
-			{#if isBankWithdraw}
-				<tr>
-					<td>Wire Note:</td>
-					<td class="text-end">
-						<Input componentClass="line text-end" placeholder="Add your note..." size="sm" bind:value={$PaymentsInterface.transactionInput.wireNote} />
+			<tr>
+				{#if isBankWithdraw}
+					<td style="vertical-align:middle">
+						Wire Note:
+						<Tip tooltip="Wire note will be shown on recipient's bank record and also for your personal evidence." />
 					</td>
-				</tr>
-			{/if}
+				{:else}
+					<td style="vertical-align:middle">
+						Transaction Note:
+						<Tip tooltip="Transaction note for personal evidence." />
+					</td>
+				{/if}
+				<td class="text-end">
+					<Input componentClass="line text-end" placeholder="Add your note..." size="sm" bind:value={$PaymentsInterface.transactionInput.wireNote} />
+				</td>
+			</tr>
 			<tr>
 				<td>Transfer Speed:</td>
 				<td class="text-end">
