@@ -176,10 +176,12 @@ Public Class InvoiceV2
 
             paymentMethods = New List(Of InvoicePaymentMethod)
             If selectedPayment IsNot Nothing Then
+                Dim coin = ActiveCustomer.Coin(selectedPayment("coinCode").ToString, selectedPayment("network").ToString)
                 paymentMethods.Add(New InvoicePaymentMethod() With {.id = selectedPayment("id"),
                                                         .coinCode = selectedPayment("coinCode").ToString,
                                                         .network = selectedPayment("network").ToString,
                                                         .walletAddress = selectedPayment("walletAddress").ToString,
+                                                        .amount = (selectedPayment("amount") / CDec(Math.Pow(10, coin.Decimals))).ToString,
                                                         .status = eStatus.Existing})
             End If
             'For Each rP As DataRow In R.GetChildRows("Methods")

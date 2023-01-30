@@ -8,6 +8,7 @@ Public Class InvoicePaymentMethod
     Public Property coinCode As String
     Public Property network As String
     Public Property walletAddress As String
+    Public Property amount As Decimal
     'Public Property QR As Byte()
     <System.Xml.Serialization.XmlIgnore()> <Newtonsoft.Json.JsonIgnoreAttribute> Public Property secretKeyID As String
 
