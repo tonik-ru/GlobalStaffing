@@ -1597,7 +1597,10 @@ Public Class restTransactions
             End Try
         Else
             Dim pl = ParametersList.Create("id", req.transactionId) _
-                .Add("externalPrivateInvoiceID", req.invoiceId)
+                .Add("externalPrivateInvoiceID", req.invoiceId) _
+                .Add("customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID) _
+                .Add("createBy", DBNull.Value)
+
             DB.ExecuteNonQuery(GetCN(), "spSaveTransaction", pl)
         End If
         Return Request.CreateResponse(Net.HttpStatusCode.OK)

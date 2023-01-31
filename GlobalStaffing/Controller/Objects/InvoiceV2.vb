@@ -176,7 +176,8 @@ Public Class InvoiceV2
 
             paymentMethods = New List(Of InvoicePaymentMethod)
             If selectedPayment IsNot Nothing Then
-                Dim coin = ActiveCustomer.Coin(selectedPayment("coinCode").ToString, selectedPayment("network").ToString)
+                Dim _coinList = Threading.Tasks.Task.Run(Async Function() Await SessionBasket.AllCoins).GetAwaiter().GetResult()
+                Dim coin = _coinList.FindCoin(selectedPayment("coinCode").ToString, selectedPayment("network").ToString)
                 paymentMethods.Add(New InvoicePaymentMethod() With {.id = selectedPayment("id"),
                                                         .coinCode = selectedPayment("coinCode").ToString,
                                                         .network = selectedPayment("network").ToString,
