@@ -88,7 +88,10 @@ Namespace BlockchainAccess
                 Dim w = GetWallet(privateKey)
                 Dim pt As PreparedTransaction
                 If Not String.IsNullOrEmpty(coin.ContractAddress) Then
-                    pt = Await w.PrepareTransferTRC20(coin.ContractAddress, toAddress, CLng(amount), 20000000).ConfigureAwait(False)
+                    'for USDT transfers we need 31895 energy, but i noticed one tx with greater energy
+                    'so lets multiply by 3
+                    Dim gasLimit2 = EstimateTransfer(coin.CoinCode) * 3
+                    pt = Await w.PrepareTransferTRC20(coin.ContractAddress, toAddress, CLng(amount), CULng(gasLimit2)).ConfigureAwait(False)
                 Else
                     pt = Await w.PrepareTransfer(toAddress, CLng(amount)).ConfigureAwait(False)
                 End If
@@ -275,15 +278,19 @@ Namespace BlockchainAccess
 
         Public Function GetGasMultiplier(coinCode As String) As Decimal Implements IBlockchainAccess.GetGasMultiplier
             Dim cc = coinCode.ToLower()
-            ' we need 29631 of energy for USDT transfer. each energy costs 280 TRX base units (0.000280 TRX)
+            ' we need 31895 of energy for USDT transfer. each energy costs _feePerEnergy TRX base units (0.000420 TRX)
             If cc = "usdt" Then
-                Return 29631
+                Return 31895
             Else
                 ' we need ~ 275 bandwidth. 1 bandwidth = 0.001 trx = 1000 SUN
                 ' so when we 1/280*275*1000
                 ' for GasPrice we get 280 * (1/280)*275*1000=275000 = 0.275 TRX
                 Return 1 / _feePerEnergy * 275 * 1000
             End If
+        End Function
+
+        Private Function EstimateTransfer(coinCode As String) As Decimal
+            Return GetGasMultiplier(coinCode) * _feePerEnergy
         End Function
 
         Private Function GetFeeRateByKey(feeRate As String) As Decimal
