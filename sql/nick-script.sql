@@ -102,6 +102,59 @@ CREATE TABLE [dbo].[coinHistoryRate](
 end
 GO
 
+IF NOT EXISTS (SELECT * FROM sys.tables t WHERE t.name='customerClosing')
+begin
+
+CREATE TABLE [dbo].[customerClosing](
+	[id] [INT] IDENTITY(1,1) NOT NULL,
+	[createdByUserId] [INT] NULL,
+	[customerId] [INT] NOT NULL,
+	[dt] [DATETIME] NOT NULL,
+	[gasStationBalanceFiat] [MONEY] NOT NULL,
+	[gasStationTransactionId] [INT] NOT NULL,
+	[closingFinishDt] [DATETIME] NULL,
+	[estimatedWithdrawalFeeFiat] [MONEY] NOT NULL,
+	[gasReplenishmentTransactionId] [INT] NULL,
+	[confirmStatus] [INT] NOT NULL,
+ CONSTRAINT [PK_customerClosing] PRIMARY KEY CLUSTERED 
+(
+	[id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+
+ALTER TABLE [dbo].[customerClosing] ADD  CONSTRAINT [DF_customerClosing_gasStationBalanceFiat]  DEFAULT ((0)) FOR [gasStationBalanceFiat]
+ALTER TABLE [dbo].[customerClosing] ADD  CONSTRAINT [DF_customerClosing_gasStationTransactionId]  DEFAULT ((0)) FOR [gasStationTransactionId]
+ALTER TABLE [dbo].[customerClosing] ADD  CONSTRAINT [DF_customerClosing_estimatedWithdrawalFeeFiat]  DEFAULT ((0)) FOR [estimatedWithdrawalFeeFiat]
+
+
+CREATE TABLE [dbo].[customerClosingDetails](
+	[id] [INT] IDENTITY(1,1) NOT NULL,
+	[customerClosingId] [INT] NOT NULL,
+	[amountCoin] [DECIMAL](38, 18) NOT NULL,
+	[amountFiat] [MONEY] NOT NULL,
+	[withdrawalAddress] [NVARCHAR](128) NULL,
+	[transactionId] [INT] NULL,
+	[balanceAmountCoin] [DECIMAL](38, 18) NOT NULL,
+	[balanceAmountFiat] [MONEY] NOT NULL,
+	[customerAppId] [INT] NOT NULL,
+ CONSTRAINT [PK_customerClosingDetails] PRIMARY KEY CLUSTERED 
+(
+	[id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+
+ALTER TABLE [dbo].[customerClosingDetails] ADD  CONSTRAINT [DF_customerClosingDetails_amountCoint]  DEFAULT ((0)) FOR [amountCoin]
+ALTER TABLE [dbo].[customerClosingDetails] ADD  CONSTRAINT [DF_customerClosingDetails_amountFiat]  DEFAULT ((0)) FOR [amountFiat]
+ALTER TABLE [dbo].[customerClosingDetails] ADD  CONSTRAINT [DF_customerClosingDetails_balanceAmountCoin]  DEFAULT ((0)) FOR [balanceAmountCoin]
+ALTER TABLE [dbo].[customerClosingDetails] ADD  CONSTRAINT [DF_customerClosingDetails_balanceAmountFiat]  DEFAULT ((0)) FOR [balanceAmountFiat]
+ALTER TABLE [dbo].[customerClosingDetails]  WITH CHECK ADD  CONSTRAINT [FK_customerClosingDetails_customerClosing] FOREIGN KEY([customerClosingId])
+REFERENCES [dbo].[customerClosing] ([id])
+ALTER TABLE [dbo].[customerClosingDetails] CHECK CONSTRAINT [FK_customerClosingDetails_customerClosing]
+
+END
+GO
+
+
 IF NOT EXISTS (SELECT * FROM sys.columns c where c.name='exchangeId' AND c.object_id=OBJECT_ID('stateDurationCheckRule'))
 	ALTER TABLE dbo.stateDurationCheckRule ADD exchangeId INT NULL
 GO
@@ -195,6 +248,13 @@ ALTER TABLE [dbo].[stateDurationCheckRule] ADD  CONSTRAINT [DF_stateDurationChec
 
 ALTER TABLE [dbo].[stateDurationCheckRule] ADD  CONSTRAINT [DF_stateDurationCheckRule_isActive]  DEFAULT ((0)) FOR [isActive]
 END
+GO
+
+if not exists(select top 1 1 from sys.columns where object_id=object_id('transactions') and name='logIndex')
+	ALTER TABLE transactions ADD logIndex int NULL
+GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('transferEvents') and name='logIndex')
+	ALTER TABLE transferEvents ADD logIndex int NULL
 GO
 
 
@@ -3362,7 +3422,8 @@ ALTER proc [dbo].[spSaveTransaction]
 @approveById int = null,
 @nftIncomeDistributionId int = null,
 @nftIncomeDistributionIdForFee int = null,
-@nftIncomeDistributionFeeTypeID int = null
+@nftIncomeDistributionFeeTypeID int = null,
+@logIndex int =null
 as
 
 --SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
@@ -3595,7 +3656,8 @@ begin
 			,txIDBB
 			,confirmStatusBB
 			,batchID
-			,exchangeStateDate)
+			,exchangeStateDate
+			,logIndex)
 	select	@customerID,
 			@scheduleID,
 			@parentTransactionID,
@@ -3655,7 +3717,8 @@ begin
 			@txIDBB, 
 			@confirmStatusBB,
 			@batchID,
-			GETDATE()
+			GETDATE(),
+			@logIndex
 	select @id = SCOPE_IDENTITY()
 
 	insert into globalStaffingAudit.dbo.eventLog (dt,typeid,createdBy,customerID,transactionID,profileID,details,dangerScore,dangerScoreReason)
@@ -3853,6 +3916,7 @@ begin
 	  ,txIDBB = isnull(@txIDBB,txIDBB)
 	  ,confirmStatusBB = isnull(@confirmStatusBB,confirmStatusBB)
 	  ,exchangeStateDate = CASE WHEN (exchangeState = ISNULL(@exchangeState, exchangeState) OR ( @exchangeState IS NULL AND exchangeState IS NULL )) THEN exchangeStateDate ELSE GETDATE() END
+	  ,logIndex = isnull(@logIndex,logIndex)
 	WHERE id = @id
 
 	--IF @depositAppId IS NOT NULL
@@ -5473,7 +5537,8 @@ ALTER proc [dbo].[spInsertIncomingTransaction]
 	@toWalletBB nvarchar(50)=null,
 	@txIDBB nvarchar(128)=null,
 	@confirmStatusBB int=null,
-	@invoiceID int=null
+	@invoiceID int=null,
+	@logIndex int=null
 AS
 	if @id<=0 and @fromWallet = @toWallet 
 	begin
@@ -5481,8 +5546,8 @@ AS
 		select 0 id, @id oldID
 	end
 	else if @id<=0 
-		and not exists(select top 1 1 from transactions with (FORCESEEK) where customerID = @customerID and ((txID =@txid and toWallet=@toWallet) or (txIDBB = @txIDBB and toWalletBB = @toWalletBB )))
-		and not exists(select top 1 1 from reserveTransactions where customerID = @customerID and txID = @txID and toWallet = @toWallet)
+		and not exists(select top 1 1 from transactions with (FORCESEEK) where customerID = @customerID and ((txID =@txid and toWallet=@toWallet and isnull(logIndex,0)=isnull(@logIndex,0)) or (txIDBB = @txIDBB and toWalletBB = @toWalletBB )))
+		and not exists(select top 1 1 from reserveTransactions where customerID = @customerID and txID = @txID and toWallet = @toWallet )
 	begin
 		if @createDate is null
 			set @createDate = getdate()
@@ -5616,7 +5681,8 @@ AS
 			toWalletBB,
 			txIDBB,
 			confirmStatusBB,
-			externalPrivateInvoiceID 
+			externalPrivateInvoiceID,
+			logIndex
 			)
 		select @customerID,
 			@profileID,
@@ -5642,8 +5708,8 @@ AS
 			@toWalletBB,
 			@txIDBB,
 			@confirmStatusBB,
-			@invoiceID
-		   	
+			@invoiceID,
+		   	@logIndex
 
 		select @newid = SCOPE_IDENTITY()
 
@@ -5681,7 +5747,7 @@ AS
 				fromWalletBB = isnull(@fromWalletBB,fromWalletBB),
 				toWalletBB = isnull(@toWalletBB,toWalletBB),
 				txIDBB = isnull(@txIDBB,txIDBB),				
-				externalPrivateInvoiceID = isnull(@invoiceID,externalPrivateInvoiceID)
+				externalPrivateInvoiceID = isnull(@invoiceID,externalPrivateInvoiceID)				
 			where id = @newid
 		else
 			select @newid = parentTransactionID from reserveTransactions where customerid = @customerID and txID = @txID 
@@ -7169,7 +7235,7 @@ BEGIN
 
     SELECT @destinationWallet = app.bankID
        ,@startDate = i.createDate
-       ,@endDate = DATEADD(DAY, 1, i.createDate)
+       ,@endDate = DATEADD(DAY, 14, i.createDate)
        ,@customerId = i.customerID
     FROM payoutInvoice i
         INNER JOIN customerAccount a ON a.id = i.toAccountID
@@ -7213,7 +7279,7 @@ BEGIN
 
     SELECT f.matchPercent
        ,tx.id
-       ,tx.txID
+       ,'txID' = isnull(tx.txID,tx.txIDBB)
        ,tx.fromCoinCode AS CoinCode
        ,tx.network
        ,tx.toAmount AS Amount
@@ -7233,4 +7299,180 @@ from customer c
 where  dbo.[Levenshtein](c.company,@phrase,1000) <= 2
 and (@postalCode is null or c.zip = @postalCode) 
 order by dbo.[Levenshtein](c.company,@phrase,1000) desc
+GO
+
+create or alter proc spSaveTransferEvent
+	@id bigint=-1,
+	@amount decimal(38,0)=null,
+    @blockDate datetime=null,
+    @blockNum bigint=null,
+    @coinCode nvarchar(20)=null,
+    @network nvarchar(10)=null,
+    @fromAddress nvarchar(50)=null,
+    @gasLimit bigint=null,
+    @gasPrice bigint=null,
+    @nonce bigint=null,
+    @rawTx nvarchar(max)=null,
+    @toAddress nvarchar(max)=null,
+	@logIndex int=0,
+    @txID nvarchar(300)
+as
+	if @id<=0
+	begin
+		if not exists(select * from transferEvents where txID=@txID and toAddress=@toAddress)
+		begin
+			insert transferEvents(amount,blockDate,blockNum,coinCode,network,fromAddress,gasLimit,gasPrice,nonce,rawTx,toAddress,txID,logIndex)
+			select 	@amount,@blockDate,@blockNum,@coinCode,@network,@fromAddress,@gasLimit,@gasPrice,@nonce,@rawTx,@toAddress,@txID,@logIndex
+
+			select SCOPE_IDENTITY() id 
+		end
+		else select id from transferEvents where txID=@txID
+	end
+	else
+	begin
+		if @txID is null
+		begin
+			delete from transferEvents where id=@id
+			select @id id
+		end
+	end
+go
+
+
+CREATE OR ALTER PROCEDURE [dbo].[spSaveCustomerClosing]
+	@id INT,
+	@customerClosingId INT,
+	@amountCoin DECIMAL(38, 18) = NULL,
+	@amountFiat MONEY = NULL,
+	@withdrawalAddress NVARCHAR(128) = NULL,
+	@transactionId INT = NULL,
+	@balanceAmountCoin DECIMAL(38, 18) = NULL,
+	@balanceAmountFiat MONEY = NULL,
+	@customerAppId INT = NULL
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	IF @id <= 0
+	BEGIN
+		INSERT INTO dbo.customerClosingDetails
+		(
+		    customerClosingId,
+		    amountCoin,
+		    amountFiat,
+		    withdrawalAddress,
+		    transactionId,
+		    balanceAmountCoin,
+		    balanceAmountFiat,
+		    customerAppId
+		)
+		VALUES
+		(   @customerClosingId,
+		    @amountCoin,
+		    @amountFiat,
+		    @withdrawalAddress,
+		    @transactionId,
+		    @balanceAmountCoin,
+		    @balanceAmountFiat,
+		    @customerAppId
+		 )
+
+		 SELECT @id = SCOPE_IDENTITY()
+	END
+	ELSE
+    BEGIN
+		UPDATE dbo.customerClosingDetails
+		SET amountCoin = ISNULL(@amountCoin, amountCoin),
+			amountFiat = ISNULL(@amountFiat, amountFiat),
+			withdrawalAddress = ISNULL(@withdrawalAddress, withdrawalAddress),
+			transactionId = ISNULL(@transactionId, transactionId),
+			balanceAmountCoin = ISNULL(@balanceAmountCoin, balanceAmountCoin),
+			balanceAmountFiat = ISNULL(@balanceAmountFiat, balanceAmountFiat),
+			customerAppId = ISNULL(@customerAppId, customerAppId)
+			WHERE id = @id
+	END
+
+	SELECT @id AS id
+    
+END
+GO
+
+CREATE OR ALTER PROCEDURE [dbo].[spSaveCustomerClosingDetails]
+    @id AS INT,
+	@customerClosingId INT = NULL,
+	@amountCoin DECIMAL(38, 18) = NULL,
+	@amountFiat MONEY = NULL,
+	@withdrawalAddress NVARCHAR(128) = NULL,
+	@transactionId INT = NULL,
+	@balanceAmountCoin DECIMAL(38, 18) = NULL,
+	@balanceAmountFiat MONEY = NULL,
+	@customerAppId INT = NULL
+
+AS
+BEGIN
+	SET NOCOUNT ON
+
+	IF @id <= 0
+	BEGIN
+		INSERT INTO dbo.customerClosingDetails
+		(
+		    customerClosingId,
+		    amountCoin,
+		    amountFiat,
+		    withdrawalAddress,
+		    transactionId,
+		    balanceAmountCoin,
+		    balanceAmountFiat,
+		    customerAppId
+		)
+		VALUES
+		(   @customerClosingId,
+		    @amountCoin,
+		    @amountFiat,
+		    @withdrawalAddress,
+		    @transactionId,
+		    @balanceAmountCoin,
+		    @balanceAmountFiat,
+		    @customerAppId
+		    )
+		SELECT @ID = SCOPE_IDENTITY()
+    END
+	ELSE
+    BEGIN
+		UPDATE dbo.customerClosingDetails
+		SET amountCoin = ISNULL(@amountCoin, amountCoin),
+			amountFiat = ISNULL(@amountFiat, amountFiat),
+			withdrawalAddress = ISNULL(@withdrawalAddress, withdrawalAddress),
+			transactionId = ISNULL(@transactionId, transactionId),
+			balanceAmountCoin = ISNULL(@balanceAmountCoin, balanceAmountCoin),
+			balanceAmountFiat = ISNULL(@balanceAmountFiat, balanceAmountFiat),
+			customerAppId = ISNULL(@customerAppId, customerAppId)
+		WHERE id = @id
+    END
+
+	SELECT @id AS id
+END
+GO
+
+CREATE OR ALTER PROCEDURE [dbo].[spGetCustomerClosings]
+	@id INT = null,
+	@confirmStatus INT = null
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	declare @idTable table (id int)
+
+	INSERT INTO @idTable (id)
+	SELECT cc.id
+    FROM dbo.customerClosing cc
+    WHERE (@id IS NULL OR cc.id = @id)
+          AND (@confirmStatus IS NULL OR cc.confirmStatus = @confirmStatus OR (@confirmStatus = -1 AND cc.confirmStatus IN (1,2,3,4)));
+
+	SELECT * FROM dbo.customerClosing cc
+	WHERE cc.id IN (SELECT ids.id FROM @idTable ids);
+
+	SELECT * FROM dbo.customerClosingDetails cd
+	WHERE cd.customerClosingId IN (SELECT ids.id FROM @idTable ids);
+END
 GO
