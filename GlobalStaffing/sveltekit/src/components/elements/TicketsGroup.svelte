@@ -1,0 +1,72 @@
+<!--
+    BBA Ticket
+    Developer: Nejc Fleimisch Bezlaj
+    Example of use:
+         
+-->
+<script context="module">
+</script>
+
+<script lang="ts">
+	import { onDestroy, onMount } from 'svelte';
+	import { createEventDispatcher } from 'svelte';
+
+	export let group: string;
+	export let value: any = undefined;
+	export let required = false;
+	export let className = '';
+	export let preselectIfSingle = false;
+
+	let ref: any;
+
+	const dispatch = createEventDispatcher();
+
+	const handleTicketCommunication = async (event: any) => {
+		if (event) {
+			value = event['detail'] ? event['detail'] : undefined;
+		}
+	};
+	let isMounted = false;
+	onMount(() => {
+		document.addEventListener(`tg-${group}`, handleTicketCommunication, false);
+
+		// if (preselectIfSingle && ref && ref.querySelectorAll(".bbTicket").length == 1) {
+
+		// }
+
+		isMounted = true;
+	});
+
+	onDestroy(async () => {
+		document.removeEventListener(`tg-${group}`, handleTicketCommunication);
+		dispatch('destroy');
+	});
+
+	let prevValue: any = 'unloaded';
+	$: if (value || !value) {
+		if (isMounted) {
+			checkForValue();
+		}
+	}
+
+	const checkForValue = async () => {
+		if (prevValue !== 'unloaded' && value && value !== prevValue) {
+			const event = new CustomEvent(`tg-valueChanged-${group}`, { detail: value });
+			document.dispatchEvent(event);
+			dispatch('select');
+			if (ref) ref.classList.remove('error');
+		}
+		/* unselect */
+		if (prevValue !== 'unloaded' && prevValue && !value) {
+			const event = new CustomEvent(`tg-valueChanged-${group}`, { detail: value });
+			document.dispatchEvent(event);
+			// dispatch('select');?????
+			dispatch('unselect');
+		}
+		prevValue = value;
+	};
+</script>
+
+<div class="bbTG {className}" aria-selected={value} aria-required={required} bind:this={ref}>
+	<slot />
+</div>

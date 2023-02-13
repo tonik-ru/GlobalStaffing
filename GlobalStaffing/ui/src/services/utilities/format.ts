@@ -38,23 +38,24 @@ const handleForceCurrency = (currency) => {
 	}
 };
 
-const getCoinDecimalLength = (currency?) => {
-	if (!currency) return 2;
+const getCoinDecimalLength = (currency?, input: boolean = false) => {
+	const minDecimal = input ? 8 : 2;
+	if (!currency) return minDecimal;
 	let c = currency.split('-')[currency.toLowerCase().startsWith('currency') ? 1 : 0]; // two cases exist: currency-USDC and USDC-ETH (coin-network
 	let _publicTokens = get(publicTokens);
 	if (!_publicTokens.length) {
-		return 2;
+		return minDecimal;
 	}
 	let filterredPT = _publicTokens.filter((pt) => pt.coinCode == c);
 	if (filterredPT.length > 0) {
 		return filterredPT[0].decimals;
 	} else {
-		return 2;
+		return minDecimal;
 	}
 };
 
 export default class Format {
-	Currency(inputElement, format?: string | number) {
+	Currency(inputElement, format?: string | number, input: boolean = false) {
 		// format as string = currency, format as number = decimals
 		let ref = inputElement;
 		if (!ref) return;
@@ -63,7 +64,7 @@ export default class Format {
 			setNew = false;
 		}
 		ref.dataset.imask = true;
-		let maskOptions = imaskCurrencyFormat(ref, format);
+		let maskOptions = imaskCurrencyFormat(ref, format, input);
 
 		let mask;
 		if (setNew) {
@@ -89,7 +90,7 @@ export default class Format {
 		if (!ref.dataset.lmu) {
 			ref.addEventListener('IMASKUpdate', (event) => {
 				console.log('imask update');
-				const { format, update, clear } = event.detail;
+				const { format, update, clear, input } = event.detail;
 				let amount = event.detail.amount ? number(event.detail.amount) : undefined;
 				if (!amount && ref) {
 					amount = number(ref.value);
@@ -112,7 +113,7 @@ export default class Format {
 				}
 
 				if (format && update && mask) {
-					let maskOptions = imaskCurrencyFormat(ref, format);
+					let maskOptions = imaskCurrencyFormat(ref, format, input);
 					mask.updateOptions(maskOptions);
 					// mask.destroy();
 					// mask = IMask(ref, maskOptions);
@@ -136,7 +137,8 @@ export default class Format {
 	}
 }
 
-const imaskCurrencyFormat = (ref, format?: string | number) => {
+const imaskCurrencyFormat = (ref, format?: string | number, input: boolean = false) => {
+	const minDecimal = input ? 8 : 2;
 	const accLocale = get(accountLocale);
 	let forcedCurrency = '';
 	let isStable = true;
@@ -144,7 +146,7 @@ const imaskCurrencyFormat = (ref, format?: string | number) => {
 		forcedCurrency = handleForceCurrency(format);
 		isStable = isStableCoin(format);
 	}
-
+	console.log(minDecimal);
 	let formatSet = forcedCurrency ? forcedCurrency : accLocale.currencyFormat ? accLocale.currencyFormat : '$x';
 	let decimal = accLocale.decimals ? accLocale.decimals : '.';
 	let thousandsSep = accLocale.thousands ? accLocale.thousands : ',';
@@ -158,7 +160,7 @@ const imaskCurrencyFormat = (ref, format?: string | number) => {
 		}
 	}
 
-	let decimals = typeof format == 'number' ? format : isStable ? 2 : 8;
+	let decimals = typeof format == 'number' ? format : isStable ? minDecimal : 8;
 	let maskOptions = {
 		mask: [
 			{ mask: '' },
@@ -192,7 +194,8 @@ const imaskCurrencyFormat = (ref, format?: string | number) => {
 };
 
 export class FormatString {
-	static Currency(string, currency?) {
+	static Currency(string, currency?, input: boolean = false) {
+		const minDecimal = input ? 8 : 2;
 		if (string == undefined || string == null) return '';
 		const accLocale = get(accountLocale);
 		let forcedCurrency = '';
@@ -204,7 +207,7 @@ export class FormatString {
 		let format = forcedCurrency ? forcedCurrency : accLocale.currencyFormat ? accLocale.currencyFormat : '$x';
 		let locale = accLocale.locale ? accLocale.locale : 'en-US';
 		let decimal = accLocale.decimals ? accLocale.decimals : '.';
-		string = string.toLocaleString(locale, { minimumFractionDigits: isStable ? 2 : 0, maximumFractionDigits: getCoinDecimalLength(currency) });
+		string = string.toLocaleString(locale, { minimumFractionDigits: isStable ? minDecimal : 0, maximumFractionDigits: getCoinDecimalLength(currency) });
 
 		let negative = false;
 		if (string.startsWith('-')) {

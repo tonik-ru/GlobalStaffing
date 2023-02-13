@@ -1,0 +1,207 @@
+import { isProduction, isServerMode } from './general';
+import { goto } from '$app/navigation';
+
+export const LOCATION_API = isProduction && !isServerMode ? '/v1' : isServerMode ? 'https://localhost:44339' : 'https://www.globaltest.com/v1';
+export const LOCALHOST = 'http://localhost:5555';
+export const LOCATION_ORIGIN = typeof location !== 'undefined' ? location.origin : '';
+
+export const gotoAdvanced = async (
+	path: string | URL | Dictionary<string | null>,
+	params: Dictionary<string> | undefined = undefined,
+	opts:
+		| ({
+				replaceState?: boolean;
+				noScroll?: boolean;
+				keepFocus?: boolean;
+				state?: any;
+				invalidateAll?: boolean;
+		  } & { replaceParams?: boolean }) // replaceParams will remove all existing parameters and replace with new or non if empty provided
+		| undefined = undefined
+) => {
+	let goToPath: any = path;
+	if (params !== undefined) {
+		const url = new URL(goToPath);
+		const url_params = new URLSearchParams(url.search);
+		const currentParams = getEntries(url_params);
+		let newParams: any = {};
+		if (opts?.replaceParams) {
+			newParams = params;
+		} else {
+			newParams = currentParams + params;
+		}
+		goToPath =
+			`${url.hostname}${url.pathname}?` +
+			Object.keys(newParams)
+				.map(function (key) {
+					return key + '=' + newParams[key];
+				})
+				.join('&');
+	}
+	goto(goToPath, opts);
+};
+
+export const getEntries = (params: any[] | URLSearchParams, spread = false) => {
+	const entries: any = spread ? {} : [];
+	for (const entry of params.entries()) {
+		if (spread) {
+			entries[entry[0]] = entry[1];
+		} else {
+			entries.push({ [entry[0]]: entry[1] });
+		}
+	}
+	return entries;
+};
+
+export const getParam = (key: string) => {
+	const url = window.location;
+	const params = new URLSearchParams(url.search);
+	return params.getAll(key);
+};
+export const getAllParams = (spread = false) => {
+	const url = window.location;
+	const params = new URLSearchParams(url.search);
+	return getEntries(params, spread);
+};
+
+export const deleteParam = (key: string, spread = false) => {
+	const url = window.location;
+	const params = new URLSearchParams(url.search);
+	params.delete(key);
+	return getEntries(params, spread);
+};
+
+type ParamsObject = {
+	[key: string]: string | number | Array<any> | object | null; // can be string|number value or array
+};
+export const deleteParams = (params: any, spread = false) => {
+	const url = window.location;
+	const urlParams = new URLSearchParams(url.search);
+	const paramsKeysArray = Object.keys(params);
+	for (const key of paramsKeysArray) {
+		if (Array.isArray(params[key])) {
+			paramValLoop: for (const value of Object.values(params[key])) {
+				if (urlParams.get(key) === value) {
+					urlParams.delete(key);
+					break paramValLoop;
+				}
+			}
+		} else {
+			if (params[key]) {
+				if (params[key] === urlParams.get(key)) {
+					urlParams.delete(key);
+				}
+			} else {
+				urlParams.delete(key);
+			}
+		}
+	}
+	const ge = getEntries(urlParams, spread);
+	return ge;
+};
+
+export const pushParams = (passParams = undefined) => {
+	const url = window.location;
+	let urlSearch = url.search;
+	const params = passParams ? passParams : new URLSearchParams(urlSearch);
+	const newParams = params.toString();
+	if (urlSearch && !passParams) {
+		urlSearch = urlSearch.startsWith('?') ? urlSearch.substring(1) : urlSearch;
+		if (urlSearch === newParams) return;
+	}
+	return history.pushState({}, '', decodeURIComponent(`${window.location.pathname}${newParams ? '?' : ''}${params}`));
+};
+
+export const removeURLQuery = (query: string) => {
+	// will discontinue!!! use deleteParam or URLParams instead
+	let url = window.location.href.split('?')[0] + '?';
+	const sPageURL = decodeURIComponent(window.location.search.substring(1)),
+		sURLVariables = sPageURL.split('&');
+	let sParameterName, i;
+
+	for (i = 0; i < sURLVariables.length; i++) {
+		if (!sURLVariables[i]) continue;
+		sParameterName = sURLVariables[i].split('=');
+		if (sParameterName[0] != query) {
+			url = url + sParameterName[0] + '=' + sParameterName[1] + '&';
+		}
+	}
+	const newURL = url.substring(0, url.length - 1);
+	if (window.history) {
+		history.pushState({}, '', newURL);
+	}
+	return newURL;
+};
+
+export class URLParams {
+	params = new URLSearchParams(window.location.search);
+
+	getParams = () => {
+		return (this.params = new URLSearchParams(window.location.search));
+	};
+
+	getParam = (key: string) => {
+		return this.params.get(key);
+	};
+
+	set = (key: string, value: string | number | Array<any> | null | undefined) => {
+		if (Array.isArray(value) && value.length && typeof value[0] === 'string' && value[0].indexOf(',') > -1) {
+			const fixArray0 = value[0].split(',');
+			value = value.splice(1);
+			value = [...fixArray0, ...value];
+		}
+		let existing: any = this.params.getAll(key);
+		if (Array.isArray(existing) && existing.length == 1) {
+			existing = existing[0].split(',');
+		}
+
+		// let valueArray = Array.isArray(value) && value.length ? value : [];
+
+		if (typeof value != 'object' && value) {
+			this.params.set(key, value.toString());
+		} else if (Array.isArray(value) && value.length && value.toString() !== '') {
+			value = [...new Set(value)];
+
+			this.params.set(key, value.join(','));
+		} else if ((typeof value != 'object' && !value) || (Array.isArray(value) && !value.length)) {
+			this.delete(key);
+		}
+	};
+
+	append = (key: string, value: string | any[]) => {
+		if (typeof value != 'object' && value) {
+			this.params.set(key, value);
+		} else if (Array.isArray(value) && value.length && value.toString() !== '') {
+			this.params.set(key, value.join(','));
+		}
+	};
+
+	delete = (key: string) => {
+		this.params.delete(key);
+	};
+
+	deleteAll = () => {
+		const keysForDel: string[] = [];
+		this.params.forEach((value, key) => {
+			keysForDel.push(key);
+		});
+
+		keysForDel.forEach((key) => {
+			this.params.delete(key);
+		});
+		this.push();
+	};
+
+	entries = (spread = false) => {
+		return getEntries(this.params, spread);
+	};
+
+	push = () => {
+		let locationSearch = window.location.search;
+		const newParams = this.params.toString();
+		if (locationSearch) {
+			locationSearch = locationSearch.startsWith('?') ? locationSearch.substring(1) : locationSearch;
+			if (locationSearch === newParams) return;
+		}
+		window.history.pushState({}, '', decodeURIComponent(`${window.location.pathname}${newParams ? '?' : ''}${this.params}`));
+	};
+}

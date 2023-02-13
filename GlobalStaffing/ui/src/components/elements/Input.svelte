@@ -397,10 +397,10 @@
 			if (!clear && prevFormat == format && mask && !reformat) return;
 			if (format && (format == 'currency' || format.toLowerCase().startsWith('currency-'))) {
 				if (ref && ref.dataset && ref.dataset.imask) {
-					const event = new CustomEvent('IMASKUpdate', { detail: { format, clear, update: prevFormat != format } });
+					const event = new CustomEvent('IMASKUpdate', { detail: { format, clear, update: prevFormat != format, input:true } });
 					ref.dispatchEvent(event);
 				} else {
-					mask = new Format().Currency(ref, format);
+					mask = new Format().Currency(ref, format, true);
 				}
 			}
 			if (ref && ref.getAttribute('listener') !== 'true') {

@@ -1,0 +1,106 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { SvgIcon, Label, Button } from '../../services/elements';
+	import { accountsIncludingSub } from '../../services/utilities/stores';
+	import { FormatString } from '../../services/utilities/format';
+	import ActivityLoader from '../loaders/ActivityLoader.svelte';
+	import { Accounts } from '../Dashboard/services';
+	import { device } from '../../services/utilities/general';
+
+	let isMounted = false;
+	let NFTStorage: any;
+	let machinesArray: any = [];
+	let activeMachines = 0;
+	let machinesStatus = 1;
+	let pendingBalance = 0;
+	let pendingBalanceFiat = 0;
+	let nftCoinCode = '';
+
+	let _Accounts: any = undefined;
+
+	onMount(async () => {
+		if ($accountsIncludingSub && $accountsIncludingSub.length) {
+			let nftAccIndex = $accountsIncludingSub.findIndex((i: any) => i.nftStore);
+			if (nftAccIndex > -1) {
+				NFTStorage = $accountsIncludingSub[nftAccIndex];
+				if (NFTStorage) {
+					for (let nft of NFTStorage.nfts) {
+						machinesArray.push(...nft.assets);
+						pendingBalance += nft.pendingBalance;
+						pendingBalanceFiat += nft.pendingBalanceFiat;
+						nftCoinCode = nft.coinCode; // same for now so it can overwrite, later array
+					}
+
+					for (let machine of machinesArray) {
+						if (machine.activeStatus == 1) {
+							activeMachines += 1;
+						} else {
+							if (machine.activeStatus > machinesStatus) {
+								machinesStatus = machine.activeStatus;
+							}
+						}
+					}
+				}
+			}
+		}
+
+		isMounted = true;
+	});
+
+	const handleDetails = async () => {
+		if (!_Accounts) {
+			_Accounts = new Accounts();
+		}
+		_Accounts.details(NFTStorage);
+	};
+</script>
+
+{#if isMounted}
+	<div class="d_mm_overview d-flex flex-column mb-4_5">
+		<span class="db t-6 mb-2 dt w100 lh-1">Mining Machines</span>
+		{#if pendingBalanceFiat}
+			<span class="db text-muted t-6 mb-3 lh-1 fs90">Pending Payout: {FormatString.Currency(pendingBalanceFiat)} ({FormatString.Currency(pendingBalance, nftCoinCode)})</span>
+		{/if}
+		{#if NFTStorage}
+			<div class="d-flex flex-row gap-1 ai-c bg-white shadow-ticket msn br-100 p-1 c-p h-default" on:click={handleDetails}>
+				<span
+					class="ms-1 br-100 p-1 d-flex ac-c jc-c"
+					class:bg-success={machinesStatus == 1}
+					class:bg-warning={machinesStatus == 3 || machinesStatus == 2}
+					class:bg-danger={machinesStatus == 4}
+					style="width:24px; height:24px;"
+				>
+					<SvgIcon className="text-white" icon={machinesStatus == 1 ? 'check-white' : 'warning-black'} size={14} />
+				</span>
+				<span class="t-6 ms-1">
+					<span class="db lh-sm mfs90">
+						{#if machinesStatus == 1}
+							Machine{machinesArray.length > 1 ? 's' : ''} running
+						{:else if machinesStatus == 2}
+							Machine{machinesArray.length > 1 ? 's' : ''} running partially
+						{:else if machinesStatus == 3}
+							Machine{machinesArray.length > 1 ? 's' : ''} running - interruption detected
+						{:else if machinesStatus == 4}
+							{machinesArray.length > 1 ? 'One or more machines' : 'Machine'} not running
+						{/if}
+					</span>
+					<span class="db lh-1 fs80 text-muted">Active Machines: {activeMachines}</span>
+				</span>
+				<Button
+					text={$device.desktop ? 'Details' : ''}
+					kind="default"
+					className="round ms-auto {!$device.desktop ? 'btn-circle' : ''}"
+					size="sm"
+					icon={!$device.desktop ? 'arrow-right' : ''}
+				/>
+			</div>
+		{:else}
+			No Mining Machines Found
+		{/if}
+	</div>
+{:else}
+	<ActivityLoader height="160" />
+{/if}
+
+<style>
+</style>

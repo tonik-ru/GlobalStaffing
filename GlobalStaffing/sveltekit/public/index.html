@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<script>
+			if (document.documentElement) {
+				let colorScheme = 'light';
+				if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+					colorScheme = 'dark';
+				}
+				document.documentElement.setAttribute('data-theme', colorScheme);
+			}
+			// TEMPORARY UNTIL ALL USERS ARE UNREGISTERED FROM OLD SERVICE WORKERS
+			// if ('serviceWorker' in navigator) {
+			// 	caches.keys().then((cacheNames) => {
+			// 		if (cacheNames.length > 1) {
+			// 			cacheNames.forEach((cacheName) => {
+			// 				caches.delete(cacheName);
+			// 			});
+			// 		}
+			// 	});
+			// }
+		</script>
+	</head>
+	<body>
+		<div id="appStartLoader" class="loadingAnimation visible"></div>
+	</body>
+	<script defer type="module" src="/build/main.js"></script>
+	<style>
+		:root {
+			--loader-bg: rgba(255, 255, 255, 0.7);
+			--loaderSpinnerC1: #000;
+			--loaderSpinnerC2: rgba(0, 0, 0, 0.2);
+			--loader-primary: #e6e7e9;
+			--loader-secondary: #f5f6f7;
+		}
+
+		[data-theme='dark'] {
+			--loader-bg: rgba(0, 0, 0, 0.692);
+			--loaderSpinnerC1: #fff;
+			--loaderSpinnerC2: rgba(255, 255, 255, 0.2);
+			--loader-primary: #272633;
+			--loader-secondary: #373647;
+		}
+
+		html[data-theme='dark'],
+		[data-theme='dark'] body {
+			background: #16161e;
+			color: #dfe1e3;
+		}
+		html[data-theme='light'],
+		[data-theme='light'] body {
+			background: #fbfbfb;
+			color: #13171e;
+		}
+		#__svg__icons__dom__ {
+			display: none !important;
+		}
+		.db-i {
+			display: block !important;
+		}
+		.loadingAnimation {
+			width: 100%;
+			height: 100%;
+			position: fixed;
+			top: 0;
+			left: 0;
+			z-index: 9999;
+			background-color: var(--loader-bg);
+			background-position: center center;
+			display: none;
+		}
+		.loadingAnimation.visible {
+			display: block;
+		}
+		.loadingAnimation.visible::before {
+			content: '';
+			font-size: 10px;
+			position: fixed;
+			top: 50%;
+			left: 50%;
+			margin: -40px 0 0 -40px;
+			text-indent: -9999em;
+			width: 80px;
+			height: 80px;
+			display: block;
+			border-top: 2px solid var(--loaderSpinnerC2);
+			border-right: 2px solid var(--loaderSpinnerC2);
+			border-bottom: 2px solid var(--loaderSpinnerC2);
+			border-left: 2px solid var(--loaderSpinnerC1);
+			border-radius: 100%;
+			backface-visibility: hidden;
+			perspective: 1000;
+			-webkit-animation: load8 1.1s infinite linear;
+			animation: load8 1.1s infinite linear;
+		}
+
+		@-webkit-keyframes load8 {
+			0% {
+				-webkit-transform: rotate(0deg);
+				transform: rotate(0deg);
+			}
+			100% {
+				-webkit-transform: rotate(360deg);
+				transform: rotate(360deg);
+			}
+		}
+
+		@keyframes load8 {
+			0% {
+				-webkit-transform: rotate(0deg);
+				transform: rotate(0deg);
+			}
+			100% {
+				-webkit-transform: rotate(360deg);
+				transform: rotate(360deg);
+			}
+		}
+	</style>
+</html>

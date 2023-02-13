@@ -1,7 +1,49 @@
 import { writable, derived, type Writable } from 'svelte/store';
 
 // GENERAL STORES
-export const sessionSettings = writable(undefined);
+class SessionSettingsInitial implements SessionSettingsOutput {
+	locale = 'en-US';
+	currency = 'USD-';
+	cryptoDefault = 'USDC-ETH';
+	decimals = '.';
+	thousands = ',';
+	currencyFormat = '$x';
+	theme = 2;
+	dictDt = '2022-11-15T14:28:22.6562044+01:00';
+	isLoggedIn = true;
+	isSuperUser = true;
+	isMasterUser = true;
+	tokenDt = '2023-02-09T14:34:01Z';
+	customerName = 'XXX';
+	startDate = '2019-11-11T00:00:00';
+	firstName = 'User';
+	emailAddress = 'user@email.com';
+	countryCode = 'US';
+	approvals = [];
+	notifications = [];
+	escrow = 0.0;
+	availableFunds = 0.0;
+	customerList = null;
+	pendingInvoices = 0;
+	gasPrices = null;
+	announcements = [];
+	customerState = 1;
+	publicInvoice = false;
+	reserveID = 1;
+	systemState = 1;
+	accountingToken = false;
+	kycLevel = 0;
+	uKycId = 3;
+	uid = 1;
+	cid = 1;
+	kycApproved = true;
+	kycSubmitted = false;
+	kycRejectReasons = null;
+	loginStatus = 200;
+	captchaNeeded = false;
+	advancedSettings = false;
+}
+export const sessionSettings = writable<SessionSettingsOutput>(new SessionSettingsInitial());
 export const accountInformation = derived(sessionSettings, ($sessionSettings) => {
 	if ($sessionSettings == undefined) {
 		return undefined;

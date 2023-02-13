@@ -1,12 +1,13 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
 	import { FormatString } from '../../services/utilities/format';
-	import { Dropdown, Input, TextArea, Button, Link, Label, ToggleSwitch } from './../../services/elements';
+	import { Dropdown, Input, TextArea, Button, Link, Label, ToggleSwitch, SvgIcon } from './../../services/elements';
 	import InvoiceLoader from '../loaders/InvoiceLoader.svelte';
 	import InvoiceStatus from './InvoiceStatus.svelte';
 	import { Invoices, Recipient, InvoicesInterface, itemsTotal } from './services';
 	import { onMount } from 'svelte';
 	import { Regex } from '../../services/utilities/regex';
+	import { RecurringModals } from '../modals/recurringModals';
 
 	let recipient = null,
 		modalComponent,
@@ -56,6 +57,18 @@
 			invoice.expirationDate = dueDate;
 		}
 	};
+
+	const removeLinkedCustomer = async () => {
+		let rec = recipient;
+		rec['status'] = 3;
+		rec['linkedCustomerID'] = 0;
+		let save = await coreRecipient.saveRecipient(rec);
+		let modal = new RecurringModals();
+		if (save) {
+			modal.success();
+		}
+		await coreRecipient.reloadRecipients();
+	};
 </script>
 
 <!-- ##################### -->
@@ -63,20 +76,23 @@
 	{#if $InvoicesInterface.data.workingData && $InvoicesInterface.data.workingData.invoices[0] && $InvoicesInterface.states.editInvoice}
 		{#if $InvoicesInterface.states.invoiceID > -1}
 			<div class="row jc-e ai-e flex-column mb-5">
-				<span class="db fr cb wa invoiceStatus t-6 mb-2"> <InvoiceStatus status={$InvoicesInterface.data.workingData.invoices[0].invoiceStatus} /></span>
+				<span class="db fr cb wa invoiceStatus t-6 mb-2"><InvoiceStatus status={$InvoicesInterface.data.workingData.invoices[0].invoiceStatus} /></span>
 				{#if $InvoicesInterface.data.workingData.invoices[0].invoiceStatus == 4}
-					<span class="db fr cb wa text-success fs110"
-						><span class="muted">Paid Amount:</span> <b>{FormatString.Currency($InvoicesInterface.data.workingData.invoices[0].totalPaid)}</b></span>
+					<span class="db fr cb wa text-success fs110">
+						<span class="muted">Paid Amount:</span>
+						<b>{FormatString.Currency($InvoicesInterface.data.workingData.invoices[0].totalPaid)}</b>
+					</span>
 				{/if}
-				<span class="db fr cb wa fs110"
-					><span class="muted">
+				<span class="db fr cb wa fs110">
+					<span class="muted">
 						{#if $InvoicesInterface.data.workingData.invoices[0].invoiceStatus == 7}
 							Loss:
 						{:else}
 							Due Amount:
 						{/if}
 					</span>
-					<b>{FormatString.Currency(Number($InvoicesInterface.data.workingData.invoices[0].totalValue) - $InvoicesInterface.data.workingData.invoices[0].totalPaid)}</b></span>
+					<b>{FormatString.Currency(Number($InvoicesInterface.data.workingData.invoices[0].totalValue) - $InvoicesInterface.data.workingData.invoices[0].totalPaid)}</b>
+				</span>
 			</div>
 		{/if}
 
@@ -93,7 +109,8 @@
 						label={_.GetLabel('Recipient') + '*'}
 						itemsConstructor="text:name,value:id"
 						bind:selectedValue={$InvoicesInterface.data.selectedClient}
-						on:select={() => recipientSelect()} />
+						on:select={() => recipientSelect()}
+					/>
 					<div class="df gap-1">
 						{#if recipient != null}
 							<Button kind="default" icon="pencil-square-o" size="lg" text={_.GetLabel('Edit')} onClick={() => addNewRecipient(recipient.id)} />
@@ -103,13 +120,28 @@
 				</div>
 				{#if recipient != null}
 					<Label text="Client Information" />
-					<div>{recipient.company}</div>
-					<div>{recipient.address1}</div>
+					{#if recipient.company}
+						<div>{recipient.company}</div>
+					{/if}
+					{#if recipient.address1}
+						<div>{recipient.address1}</div>
+					{/if}
 					{#if recipient.state}
 						<div>{recipient.city} {recipient.state} {recipient.zip}</div>
 					{/if}
-					<div>{recipient.country}</div>
-					<div>{recipient.email}</div>
+					{#if recipient.country}
+						<div>{recipient.country}</div>
+					{/if}
+					{#if recipient.email}
+						<div>{recipient.email}</div>
+					{/if}
+
+					<div class="d-flex flex-row ai-c">
+						Linked Customer ID: {recipient.linkedCustomerID}
+						<Button size="xxs" kind="transparent" icon="trash-o" className="ms-1" iconSize={16} onClick={removeLinkedCustomer} />
+					</div>
+
+					{#if recipient.linkedCustomerID}{/if}
 				{/if}
 			</div>
 			<div class="col-lg-6">
@@ -124,7 +156,8 @@
 							type="date"
 							min={invoice['invoiceDate']}
 							placeholder="Expiration Date..."
-							bind:value={invoice['expirationDate']} />
+							bind:value={invoice['expirationDate']}
+						/>
 					</div>
 					<Dropdown
 						id="toAccountDD"
@@ -135,7 +168,8 @@
 						className="mb-4"
 						label={_.GetLabel('RecAcc') + '*'}
 						itemsConstructor="text:name,value:id"
-						bind:selectedValue={invoice.toAccountID} />
+						bind:selectedValue={invoice.toAccountID}
+					/>
 				{/each}
 			</div>
 		</div>
@@ -162,7 +196,8 @@
 														type="number"
 														preventPattern={Regex.digitsOnly()}
 														bind:value={item['qty']}
-														onInput={() => coreInvoices.calcTotalAll()} />
+														onInput={() => coreInvoices.calcTotalAll()}
+													/>
 												</div>
 												<div class="col-md-2">
 													<Input
@@ -175,7 +210,8 @@
 														on:maskUpdated={() => {
 															coreInvoices.calcTotalAll();
 															coreInvoices.calcItemTotal(item['qty'], item['price']);
-														}} />
+														}}
+													/>
 												</div>
 											</div>
 											<div class="d-flex flex-row">
@@ -195,7 +231,8 @@
 														icon="trash-o"
 														iconClass="text-danger"
 														text="Delete Item"
-														onClick={() => (invoice['items'][i]['status'] = 4)} />
+														onClick={() => (invoice['items'][i]['status'] = 4)}
+													/>
 												{/if}
 											</div>
 										</div>
@@ -211,7 +248,8 @@
 							onClick={() => {
 								invoice['items'].push({ id: -1, status: 2, price: 0, qty: 1 });
 								$InvoicesInterface.data.workingData = $InvoicesInterface.data.workingData;
-							}} />
+							}}
+						/>
 					{/each}
 				</div>
 			</div>
@@ -242,7 +280,8 @@
 										wrapperStyle="max-width:350px"
 										placeholder="Reason"
 										required
-										bind:value={$InvoicesInterface.clientNote} />
+										bind:value={$InvoicesInterface.clientNote}
+									/>
 								{/if}
 							</div>
 						{/if}
@@ -270,12 +309,7 @@
 		</div>
 
 		{#if modalOpen}
-			<svelte:component
-				this={modalComponent}
-				bind:open={modalOpen}
-				data={passData}
-				on:newRecipient={() => addNewRecipient()}
-				on:save={() => coreRecipient.reloadRecipients($InvoicesInterface.states.invoiceID)} />
+			<svelte:component this={modalComponent} bind:open={modalOpen} data={passData} on:newRecipient={() => addNewRecipient()} on:save={() => coreRecipient.reloadRecipients()} />
 		{/if}
 	{:else}
 		<InvoiceLoader />

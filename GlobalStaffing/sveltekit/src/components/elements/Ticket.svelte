@@ -1,0 +1,146 @@
+<!--
+    BBA Ticket
+    Developer: Nejc Fleimisch Bezlaj
+    Example of use:
+         <Ticket title={company["company"]} className="mb-3" value={company["id"]} selectable group="a1" on:select={handleTicket} onClick=...>
+            <slot/>...
+        </Ticket>
+-->
+<script context="module">
+	const elements = new Set();
+	let sharedSelectedValue = '';
+</script>
+
+<script lang="ts">
+	import { onDestroy, onMount } from 'svelte';
+	import { createEventDispatcher } from 'svelte';
+
+	export let title = '';
+	export let className = '';
+	export let onClick: any = [];
+	export let selectable: boolean | undefined = undefined; // will allow select by click / adds active class
+	export let group = ''; // will allow only one selected item // removes active class from instances with same group attribute
+	export let groupSelectedValue = '';
+	export let value: any = '';
+	export let required = false;
+	export let disabled = false;
+
+	const dispatch = createEventDispatcher();
+
+	let ref: any;
+
+	const handleSelect = async () => {
+		let hasActive = false;
+		if (group != '') {
+			if (sharedSelectedValue == value) {
+				if (!ref) return;
+				ref.classList.remove('active');
+				ref.setAttribute('aria-selected', '');
+				sharedSelectedValue = '';
+				dispatch('unselect');
+				hasActive = false;
+				if (!hasActive) value = undefined;
+				const event = new CustomEvent(`tg-${group}`, { detail: sharedSelectedValue });
+				document.dispatchEvent(event);
+				return;
+			}
+			sharedSelectedValue = value;
+			elements.forEach((el) => {
+				let e: any = el;
+				if (e.getAttribute('aria-label') == group) {
+					if (!e) return;
+					e.setAttribute('aria-selected', '');
+					// e['dataset'].group = sharedSelectedValue;
+					e['classList'].remove('active');
+					if (e.getAttribute('aria-valuetext') == sharedSelectedValue) {
+						// active = true;
+						e['classList'].add('active');
+						e.setAttribute('aria-selected', true);
+						hasActive = true;
+						dispatch('select', { selectedValue: sharedSelectedValue });
+					}
+				}
+			});
+
+			if (!hasActive) value = undefined;
+			const event = new CustomEvent(`tg-${group}`, { detail: sharedSelectedValue });
+			document.dispatchEvent(event);
+		}
+	};
+
+	onMount(() => {
+		if (disabled) required = false;
+		if (group != '') {
+			document.addEventListener(`tg-valueChanged-${group}`, handleTicketCommunication, false);
+			elements.add(ref);
+			if (groupSelectedValue && groupSelectedValue === value) {
+				ref.classList.add('active');
+				ref.setAttribute('aria-selected', true);
+				sharedSelectedValue = value;
+			}
+			return () => elements.delete(ref);
+		}
+	});
+
+	onDestroy(() => {
+		document.removeEventListener(`tg-valueChanged-${group}`, handleTicketCommunication);
+		sharedSelectedValue = '';
+	});
+
+	const handleTicketCommunication = async (event: any) => {
+		if (event) {
+			value = event['detail'] ? event['detail'] : undefined;
+			if (!value) {
+				if (ref) {
+					ref.classList.remove('active');
+					ref.setAttribute('aria-selected', '');
+				}
+				dispatch('unselect');
+				sharedSelectedValue = value;
+			}
+		}
+	};
+</script>
+
+<div
+	bind:this={ref}
+	class="bbTicket b-r p-3 ss w100 {className}"
+	class:disabled
+	{...$$restProps}
+	on:click={selectable != undefined ? () => handleSelect() : undefined}
+	on:click|preventDefault={onClick}
+	aria-valuetext={value}
+	aria-label={group != '' ? group : undefined}
+	aria-required={required}
+	aria-disabled={disabled || undefined}
+>
+	<div class="bbTC">
+		{#if title != ''}
+			<span class="fs120 t-6 db">{title}</span>
+		{/if}
+		<slot />
+	</div>
+</div>
+
+<style>
+	.bbTicket {
+		font-weight: 400;
+		border-radius: var(--border-radius);
+		background: var(--bg-white);
+		color: var(--text-color);
+		border: 1px solid var(--border-color);
+		cursor: pointer;
+	}
+	.bbTicket:hover {
+		background: var(--bg-default);
+	}
+	.bbTicket.active {
+		color: var(--bg-primary-text);
+		background: rgba(var(--bg-primary-rgb), 0.1);
+		border: 1px solid var(--bg-primary);
+		outline: 2px solid var(--bg-primary);
+		outline-offset: -2px;
+		color: var(--text-color);
+		font-weight: 600;
+	}
+</style>

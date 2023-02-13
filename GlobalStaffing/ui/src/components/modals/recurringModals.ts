@@ -45,4 +45,15 @@ export class RecurringModals {
 		}
 		modal.create();
 	};
+
+	error = async (config = { title: 'Error', text: '', onCloseRun: undefined }) => {
+		modal.modalType = 'error';
+		modal.modalOpen = true;
+		modal.modalTitle = config.title;
+		modal.modalText = config.text;
+		if (config.onCloseRun != undefined) {
+			modal.modalOnClose = () => config.onCloseRun;
+		}
+		modal.create();
+	};
 }

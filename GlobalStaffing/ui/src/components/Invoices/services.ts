@@ -1,7 +1,7 @@
 import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import clone from 'just-clone';
-import { UpdateStore, MultiUpdateStore } from '../../services/utilities/stores';
+import { UpdateStore, MultiUpdateStore, storeUpdate } from '../../services/utilities/stores';
 import { Unformat, FormatString, number } from '../../services/utilities/format';
 import { Regex } from '../../services/utilities/regex';
 import { ModalCreate } from '../modals/modalHandler';
@@ -83,7 +83,7 @@ export class Invoices {
 		let passObjInitial = {
 			invoice: _InvoicesInterface.data.initialData['invoices'][0],
 		};
-
+		debugger;
 		const response = await fetch.SAVEJSON('transactionsSaveInvoiceV2', passObjWorking, passObjInitial);
 		if (response.ok) {
 			//`Invoice ${$InvoicesInterface.states.invoiceID > -1 ? 'Updated' : 'Created'} Successfully.`
@@ -280,7 +280,7 @@ export class Invoices {
 	};
 
 	payInvoicePayment = async (invoice) => {
-		const response = await fetch.POSTJSON('RequestInvoicePayment', { publicID: invoice.invoices[0].publicURL, amountFiat: invoice.invoices[0].totalValue });
+		const response = await fetch.POSTJSON('RequestInvoicePayment', { publicID: invoice.invoices[0].publicURL, amountFiat: invoice.invoices[0].totalValue }, { cache: false });
 		if (response.ok) {
 			let payObject = await response.json();
 			return payObject;
@@ -430,17 +430,20 @@ export class Invoices {
 
 export class Recipient {
 	saveRecipient = async (recipient) => {
+		let result = false;
 		await fetch.SAVEJSON('recipientSave', recipient).then((res) => {
 			if (res.ok) {
-				return true;
+				result = true;
 			} else {
-				return false;
+				result = false;
 			}
 		});
+		return result;
 	};
 
 	loadNewRecipients = async (id, isClone = false) => {
 		const response = await fetch.POSTJSON('recipientsGet', { id: id, details: 1, status: id == -1 ? 0 : 1 });
+		let res = undefined;
 		if (response.ok) {
 			let fullRecipient = await response.json();
 			let recipient = fullRecipient.recipients ? fullRecipient.recipients[0] : undefined;
@@ -449,9 +452,9 @@ export class Recipient {
 					recipient.id = -1;
 				}
 			}
-			return [fullRecipient, recipient];
+			res = [fullRecipient, recipient];
 		}
-		return undefined;
+		return res;
 	};
 
 	searchPublicCompanies = async (recipient) => {
@@ -459,7 +462,7 @@ export class Recipient {
 		if (customer.ok) {
 			let cJson = await customer.json();
 			if (cJson.customers.length > 0) {
-				let getRec = await fetch.POSTJSON('recipientsGet', { id: recipient.id, details: 1 });
+				let getRec = await fetch.POSTJSON('recipientsGet', { id: recipient.id, details: 1 }, { cache: true, cacheMaxAgeSeconds: 30, forceNewCache: true });
 				let detailedRecipient = await getRec.json();
 				return [detailedRecipient, cJson];
 			}
@@ -469,11 +472,16 @@ export class Recipient {
 	};
 
 	recipientSelect = async (selectedClient) => {
-		const _InvoicesInterface = get(InvoicesInterface);
+		let _InvoicesInterface = get(InvoicesInterface);
 		let workingData = _InvoicesInterface.data.workingData;
 		workingData['invoices'][0]['addressID'] = selectedClient;
 
-		let recipient = workingData['recipient'].find((a) => a.id == selectedClient);
+		let detailedRecipient = await fetch.POSTJSON('recipientsGet', { id: selectedClient, details: 1 }, { cache: true, cacheMaxAgeSeconds: 30 });
+		detailedRecipient = await detailedRecipient.json();
+		let recipient = undefined;
+		if (detailedRecipient && detailedRecipient.recipients.length) {
+			recipient = detailedRecipient.recipients[0];
+		}
 		_InvoicesInterface.data.recipient = recipient;
 		_InvoicesInterface.data.selectedClient = selectedClient;
 
@@ -484,8 +492,10 @@ export class Recipient {
 
 		if (!recipient) return;
 		let linkedCusID = recipient['linkedCustomerID'];
-		if (linkedCusID != 0) {
+		if (linkedCusID) {
 			workingData['invoices'][0]['fromCustomerID'] = linkedCusID;
+			await storeUpdate(InvoicesInterface, workingData);
+			_InvoicesInterface = get(InvoicesInterface);
 		} else {
 			let res = await this.searchPublicCompanies(recipient);
 
@@ -497,6 +507,7 @@ export class Recipient {
 				};
 			}
 		}
+
 		updateStore.store = InvoicesInterface;
 		updateStore.object = 'objects';
 		updateStore.key = 'modal';
@@ -504,7 +515,7 @@ export class Recipient {
 		updateStore.update();
 	};
 
-	reloadRecipients = async (invoiceId) => {
+	reloadRecipients = async () => {
 		const _InvoicesInterface = get(InvoicesInterface);
 		const _InvoiceClass = new Invoices();
 

@@ -92,6 +92,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LithicTest", "Lithic\Lithic
 EndProject
 Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "GlobalStaffing", "GlobalStaffing\GlobalStaffing.vbproj", "{CD8E53D2-B177-494B-AE08-1CEEF98E43D7}"
 EndProject
+Project("{9092AA53-FB77-4645-B42D-1CCCA6BD08BD}") = "SvelteKit", "GlobalStaffing\sveltekit\SvelteKit.njsproj", "{A9FD3A18-1D38-4D1F-806E-4CE7D44C8DD0}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -448,6 +450,18 @@ Global
 		{CD8E53D2-B177-494B-AE08-1CEEF98E43D7}.Release|x64.Build.0 = Release|x64
 		{CD8E53D2-B177-494B-AE08-1CEEF98E43D7}.Release|x86.ActiveCfg = Release|x86
 		{CD8E53D2-B177-494B-AE08-1CEEF98E43D7}.Release|x86.Build.0 = Release|x86
+		{A9FD3A18-1D38-4D1F-806E-4CE7D44C8DD0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A9FD3A18-1D38-4D1F-806E-4CE7D44C8DD0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A9FD3A18-1D38-4D1F-806E-4CE7D44C8DD0}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{A9FD3A18-1D38-4D1F-806E-4CE7D44C8DD0}.Debug|x64.Build.0 = Debug|Any CPU
+		{A9FD3A18-1D38-4D1F-806E-4CE7D44C8DD0}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{A9FD3A18-1D38-4D1F-806E-4CE7D44C8DD0}.Debug|x86.Build.0 = Debug|Any CPU
+		{A9FD3A18-1D38-4D1F-806E-4CE7D44C8DD0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A9FD3A18-1D38-4D1F-806E-4CE7D44C8DD0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A9FD3A18-1D38-4D1F-806E-4CE7D44C8DD0}.Release|x64.ActiveCfg = Release|Any CPU
+		{A9FD3A18-1D38-4D1F-806E-4CE7D44C8DD0}.Release|x64.Build.0 = Release|Any CPU
+		{A9FD3A18-1D38-4D1F-806E-4CE7D44C8DD0}.Release|x86.ActiveCfg = Release|Any CPU
+		{A9FD3A18-1D38-4D1F-806E-4CE7D44C8DD0}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

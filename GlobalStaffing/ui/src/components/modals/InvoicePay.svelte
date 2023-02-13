@@ -98,7 +98,7 @@
 						<h5>{title}</h5>
 						{#if invoice[0].toCustomer.company || invoice[0].toCustomer.name || invoice[0].toCustomer.email}
 							<h6>
-								<span class="t-4">Invoice From: </span>
+								<span class="t-4">Invoice From:</span>
 								{#if invoice[0].toCustomer.company}
 									{invoice[0].toCustomer.company}
 								{:else if invoice[0].toCustomer.name}
@@ -108,7 +108,10 @@
 								{/if}
 							</h6>
 						{/if}
-						<h6><span class="t-4">Invoice Total:</span> {FormatString.Currency(invoice[0].totalValue)}</h6>
+						<h6>
+							<span class="t-4">Invoice Total:</span>
+							{FormatString.Currency(invoice[0].totalValue)}
+						</h6>
 					</div>
 				</div>
 
@@ -124,7 +127,8 @@
 						circle={false}
 						on:done={() => {
 							expired = true;
-						}} />
+						}}
+					/>
 				</div>
 			</div>
 			<div class="d-flex flex-wrap" />
@@ -142,7 +146,8 @@
 				itemsConstructor="text:coinCode,value:coinCode"
 				itemAddonText="minPrice"
 				addonTitle="Estimate from"
-				on:select={() => selectAsset()} />
+				on:select={() => selectAsset()}
+			/>
 
 			{#if $InvoicesInterface.objects.paymentMethod.coinCode}
 				<ToggleButton
@@ -158,7 +163,8 @@
 					addonTitle="Estimate Incl. Fees"
 					bind:selectedValue={$InvoicesInterface.objects.paymentMethod.network}
 					on:select={generateDeposit}
-					ticket />
+					ticket
+				/>
 			{/if}
 		{:else}
 			<div class="d-flex flex-column ai-c text-center">
@@ -175,7 +181,8 @@
 						onClick={async () => {
 							await coreInvoices.closePayingInvoice();
 							await coreInvoices.payInvoice();
-						}} />
+						}}
+					/>
 				{/if}
 			</div>
 		{/if}
@@ -183,7 +190,8 @@
 		{#if !expired && $InvoicesInterface.objects.paymentMethod.coinCode != '' && $InvoicesInterface.objects.paymentMethod.network != '' && $InvoicesInterface.objects.depositInfo}
 			<Label text="Payment Amount" />
 			<h2 class="d-flex ai-c gap-2 mb-3">
-				{$InvoicesInterface.objects.depositInfo.amountFormatted}<span class="muted fs50 ns pa">{$InvoicesInterface.objects.paymentMethod.coinCode}</span>
+				{$InvoicesInterface.objects.depositInfo.amountFormatted}
+				<span class="muted fs50 ns pa">{$InvoicesInterface.objects.paymentMethod.coinCode}</span>
 				<Button icon="clipboard" size="sm" kind="default" clipboard={$InvoicesInterface.objects.depositInfo.amountFormatted} />
 			</h2>
 			<Label text="Payment Address" />
@@ -196,7 +204,8 @@
 					html="Asset: <b>{$InvoicesInterface.objects.depositInfo['coinCode']}</b><br>Network: <b>{$InvoicesInterface.objects.depositInfo['network']}</b></b><br>
                             <div class='alert alert-warning p5 mb-2 mt-3 fs90'>Only send {$InvoicesInterface.objects.depositInfo['coinCode']} ({$InvoicesInterface.objects.depositInfo[
 						'network'
-					]} network) to this wallet address!</div>" />
+					]} network) to this wallet address!</div>"
+				/>
 				<div class="d-flex gap-2 ai-c">
 					<span class="walletAddress t-6 fs100 nowrap lh-1">{$InvoicesInterface.objects.depositInfo['depositAddress']}</span>
 					<Button icon="clipboard" size="sm" kind="default" clipboard={$InvoicesInterface.objects.depositInfo['depositAddress']} />
@@ -205,8 +214,13 @@
 			<span class="db fs90 text-center alert alert-warning p5 b-r">
 				<b>Transfer exact amount ({$InvoicesInterface.objects.depositInfo.amountFormatted}), otherwise transfer might get lost!</b>
 				<br />
-				Only transfer <b>{$InvoicesInterface.objects.depositInfo['coinCode']}</b> using <b>{$InvoicesInterface.objects.depositInfo['network']}</b> network to the address generated above!
-				<br /><br />
+				Only transfer
+				<b>{$InvoicesInterface.objects.depositInfo['coinCode']}</b>
+				using
+				<b>{$InvoicesInterface.objects.depositInfo['network']}</b>
+				network to the address generated above!
+				<br />
+				<br />
 				After payment is made, you can close this page.
 			</span>
 		{/if}

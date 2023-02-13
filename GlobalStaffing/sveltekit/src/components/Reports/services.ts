@@ -1,0 +1,150 @@
+import { writable, get } from 'svelte/store';
+import fetch from '../../services/utilities/fetch';
+import clone from 'just-clone';
+import { MultiUpdateStore, UpdateStore } from '../../services/utilities/stores';
+import { generatePDFfromBlob, generateCSVFile, generateExcelFile } from '../../services/utilities/general';
+import { ModalCreate } from '../modals/modalHandler';
+import { fileTypes } from '../../services/misc/types';
+
+const updateStore = new UpdateStore();
+const multiUpdateStore = new MultiUpdateStore();
+const modal = new ModalCreate();
+
+const ReportsMethods: any = {
+	ui: {
+		loading: false,
+	},
+	reports: {
+		types: [],
+		buildType: undefined,
+		buildUI: undefined,
+		generateType: 3,
+		downloadType: fileTypes.CSV,
+		selectedType: '1',
+	},
+	generatedReports: undefined,
+	objects: {},
+};
+
+export const ReportsFactory = {
+	activity: {
+		id: 3,
+		name: 'Activity',
+		criteriasID: {
+			Wallet: 1,
+			From: 2,
+			To: 3,
+			Type: 4,
+			Profile: 5,
+			Status: 6,
+			TXID: 7,
+		},
+	},
+};
+
+export type passBuild = {
+	id: number;
+	customerID: number;
+	creterias: Array<any>;
+};
+
+export const ReportsInterface = writable(clone(ReportsMethods));
+
+export class Reports {
+	init = async () => {
+		const request = await fetch.POSTJSON('getReports', {});
+		if (request.ok) {
+			const reports = await request.json();
+			if (reports && reports.length > 0) {
+				updateStore.store = ReportsInterface;
+				updateStore.object = 'reports';
+				updateStore.key = 'types';
+				updateStore.value = reports;
+				updateStore.update();
+			}
+		}
+	};
+
+	loadReport = async () => {
+		//
+	};
+
+	buildUI = async () => {
+		const _ReportsMethods = clone(ReportsMethods);
+		const _ReportsInterface = get(ReportsInterface);
+
+		multiUpdateStore.store = ReportsInterface;
+		multiUpdateStore.set = [{ object: 'generatedReports', value: _ReportsMethods.generatedReports }];
+		multiUpdateStore.update();
+
+		const reportTypeIndex = _ReportsInterface.reports.buildType;
+
+		updateStore.store = ReportsInterface;
+		updateStore.object = 'reports';
+		updateStore.key = 'buildUI';
+		updateStore.value = _ReportsInterface.reports.types[reportTypeIndex];
+		updateStore.update();
+	};
+
+	generate = async (passBuildUI?: passBuild) => {
+		const _ReportsInterface = get(ReportsInterface);
+		let Report;
+		let customerID = undefined;
+		if (!passBuildUI) {
+			multiUpdateStore.store = ReportsInterface;
+			multiUpdateStore.set = [{ object: 'ui.loading', value: true }];
+			multiUpdateStore.update();
+			Report = _ReportsInterface.reports.buildUI;
+		} else {
+			Report = passBuildUI;
+			customerID = passBuildUI.customerID;
+		}
+		const request = await fetch.POSTJSON('runReport', { responseType: 1, Report, customerID });
+		if (request.ok) {
+			const res = await request.json();
+			let resParsed = undefined;
+			if (res) {
+				resParsed = JSON.parse(res);
+				if (Array.isArray(resParsed)) {
+					resParsed = resParsed[0];
+				}
+			} else {
+				resParsed = '';
+			}
+			multiUpdateStore.store = ReportsInterface;
+			multiUpdateStore.set = [
+				{ object: 'generatedReports', value: resParsed },
+				{ object: 'ui.loading', value: false },
+			];
+			multiUpdateStore.update();
+		} else {
+			multiUpdateStore.store = ReportsInterface;
+			multiUpdateStore.set = [{ object: 'ui.loading', value: false }];
+		}
+	};
+
+	download = async () => {
+		const _ReportsInterface = get(ReportsInterface);
+		const request = await fetch.POSTJSON('runReport', { responseType: _ReportsInterface.reports.downloadType, Report: _ReportsInterface.reports.buildUI });
+		if (request.ok) {
+			const res = await request.json(),
+				type = _ReportsInterface.reports.downloadType,
+				filename = 'Report - ' + _ReportsInterface.reports.types[_ReportsInterface.reports.buildType]['name'];
+
+			if (type == fileTypes.PDF) {
+				generatePDFfromBlob(res, filename);
+			} else if (type == fileTypes.CSV || type == fileTypes.TAB) {
+				generateCSVFile(res);
+			} else if (type == fileTypes.EXCEL) {
+				generateExcelFile(res, filename);
+			}
+		}
+	};
+
+	clearStore = async () => {
+		const _ReportsMethods = clone(ReportsMethods);
+		updateStore.store = ReportsInterface;
+		updateStore.value = _ReportsMethods;
+		updateStore.update();
+	};
+}
