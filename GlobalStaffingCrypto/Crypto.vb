@@ -7,11 +7,16 @@ Imports GlobalStaffingCrypto.Services
 Imports Nethereum.Hex.HexTypes
 
 Public Class Crypto
-    Protected Shared Eth As New EthBase
+    Protected Shared _Eth As New EthBase
     Protected Shared bbEth As New bbEth
     Protected Shared EthMultiSig As New EthMultiSig
     Protected Shared blockchainAccessors As Dictionary(Of String, IBlockchainAccess) = New Dictionary(Of String, IBlockchainAccess)()
     Protected Shared wyreApiKeyService As IWyreApiKeyService
+    Public Shared ReadOnly Property Eth As EthBase
+        Get
+            Return _Eth
+        End Get
+    End Property
 
     Shared Sub New()
         SafeRegisterAccessor(CryptoCoin.NetworkTron, Function() BlockchainAccessorFactory.GetTronAccessor())

@@ -59,14 +59,24 @@ Public Class Form1
         Dim bbUsdcCoin = New CryptoCoin With {.CoinCode = "BBUSDC", .ContractAddress = "0x80550395B8bD32D1B34dc1Bdf3429D28Fe8c645d", .Decimals = 6, .isBBNetwork = True, .Network = "BB"}
         Dim bbBtcCoin = New CryptoCoin With {.CoinCode = "BBBTC", .ContractAddress = "0x53ffddb1b319A90e14b791d18f4CFfFB3AAdCd39", .Decimals = 8, .isBBNetwork = True, .Network = "BB"}
         Dim usdcRopsten = New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0x4a78b6cd5723b4e1ce885d2041896cd6a95796e4", .Decimals = 6, .isBBNetwork = False, .Network = "ETH"}
+        Dim trxCoin = New CryptoCoin With {.CoinCode = "TRX", .ContractAddress = "", .Decimals = 6, .isBBNetwork = False, .Network = "TRX"}
         HandlerBase.CN = New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
+
+        'Await GlobalStaffingCrypto.EthBase.Research().ConfigureAwait(False)
+        'Await GlobalStaffingCrypto.Crypto.Eth.GetGasPrices1559().ConfigureAwait(False)
+        'Await GlobalStaffingCrypto.EthBase.TestNew().ConfigureAwait(False)
+        'Dim teList = Await GlobalStaffingCrypto.Crypto.GetBlockTransactionsAsync({usdcCoin}.ToList, 16495954, 16495954).ConfigureAwait(False)
+        'teList.ToString()
+        'Await EthBase.TestNew().ConfigureAwait(False)
         'Dim pkKeyId = "/pWW2Swvsn83+TY7VjJF/gNd8TU+ZZuSgI8K5LyZ0dbM6HleqAofPt5QKVSucXB66po2RLUWcl4bypIcJjeDibMDlHCfmXsKLo/wkc+L84pivrk0TL0kEJj4r0WG0G1UWs9QXxH2+ao9kCDOp3gaK0MVga5or9ab7flnVoyA3bA="
         'Dim pkBtc = Await Common.GetVaultStringAsync(pkKeyId).ConfigureAwait(False)
         'Dim addr = GlobalStaffingCrypto.Crypto.GetWalletAddress(pkBtc, btcCoin)
         'Dim tr1 = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(addr, pkBtc, Nothing, "1TpVtFXcsvQ9F2Lxp6mWCLSCk3Ui9XyHg", btcCoin, 0.000001, Nothing, Nothing).ConfigureAwait(False)
 
         'Dim cl = New CoinChangeApi.ApiClient()
+        'Dim resp = Await cl.GetClientWithdrawalAddressAsync("C60A368").ConfigureAwait(False)
+        'resp.ToString()
         'Dim txl = Await cl.GetClientTransactionsAsync("C60A368").ConfigureAwait(False)
         'Dim mtx = txl.FirstOrDefault(Function(x) x.id = "WR7C9B7LX344CE")
         'mtx.ToString()
@@ -186,10 +196,10 @@ Public Class Form1
 
         ' IZKBbf5FjMtBSmrXvLffT7ozRXO/DYjyUa/PLRJuMLFjbLsoyqyco8GZPjPk5Qfw5wlma/LWaISDqgDqxihIr3EYyUf2PKISuKG5YpRzNx1QjwJwcKxBnwJa0esHacunWPWcjmtRH7sJHBL0fj9LdxD+YG3kU3glg1yUtPf3xOOtyH0tg/FHKCLwudE8JX/qOgPzLRtAU2pwKNB3A0etXw==
 
-        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonAgreementHandler))
+        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonAgreementHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonPendingTransactionHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommissionHandler))
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.InterestWalletHandler), 60)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.InterestWalletHandler), 60)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 6)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ReplenishmentHandler), 33)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.TempWalletHandler), 15)
@@ -197,13 +207,13 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 6)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler), 9)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 55)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 349)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 40)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 60)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 346)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.QbTransactionHandler), 163)
 
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.TransactionDurationCheckProcessor))
-        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingHandler))
+        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingHandler))
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 40)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingHandler)).ConfigureAwait(False)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CustomerClosingHandler)).ConfigureAwait(False)

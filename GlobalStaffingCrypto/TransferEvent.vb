@@ -80,6 +80,7 @@ Public Class TransferEvent
     Public Property RawTx As String
     Public Property RawBtcTx As NBitcoin.Transaction
     Public Property LastError As Exception
+    Public Property LogIndex As Integer
 
     Public Property GasLimit As BigInteger
     Public Property GasPrice As BigInteger

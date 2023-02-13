@@ -25,7 +25,7 @@ Namespace EthDTO
     End Class
 
     Public Class Receipt
-        Public Property status As Boolean
+        Public Property Status As Boolean
     End Class
 
     Public Class _Call

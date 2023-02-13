@@ -105,7 +105,8 @@ Public Class IncomingTransactionHandler
                     .GasPrice = GlobalStaffing.Common.ConvertLong(x("gasPrice")),
                     .Nonce = GlobalStaffing.Common.ConvertLong(x("nonce")),
                     .[To] = GlobalStaffing.Common.ConvertString(x("toAddress")),
-                    .TxID = GlobalStaffing.Common.ConvertString(x("txID"))
+                    .TxID = GlobalStaffing.Common.ConvertString(x("txID")),
+                    .LogIndex = GlobalStaffing.Common.ConvertInteger(x("logIndex"))
                 }).ToList()
                 ',.RawTx = If(GlobalStaffing.Common.ConvertString(x("network")).ToLower = "btc", "", GlobalStaffing.Common.ConvertString(x("rawTx"))),
                 '.RawBtcTx = If(GlobalStaffing.Common.ConvertString(x("network")).ToLower <> "btc", Nothing, NBitcoin.Transaction.Parse(GlobalStaffing.Common.ConvertString(x("rawTx")), NBitcoin.Network.Main))
@@ -195,8 +196,8 @@ Public Class IncomingTransactionHandler
             Return 0
         End If
         DebugLog(DateTime.Now.ToString("HH:mm:ss.ffffff") & ": CID:" & CustomerID.ToString() & " Lookup " & ntwrk & " Address list count: " & AddressList.Count.ToString())
-        Dim ethReplAddr As String = Nothing
-        Dim ethReplAddr2 As String = Nothing
+        Dim ReplAddr As String = Nothing
+        Dim ReplAddr2 As String = Nothing
         Dim refAddr As String = Nothing
         'If startBlock < 2 Then
         '    Dim startDt = StartDate
@@ -269,13 +270,16 @@ Public Class IncomingTransactionHandler
                 Continue For
             End If
 
-            Dim repl = ReplenishmentHandler.GetReplenishmentForNetwork(Me.Customer.themeURL, CryptoCoin.NetworkEth, eReplenishmentType.Regular)
-            If ethReplAddr Is Nothing AndAlso (Not String.IsNullOrEmpty(repl.PrivateKey)) Then
-                ethReplAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(repl.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
+            Dim repl = ReplenishmentHandler.GetReplenishmentForNetwork(Me.Customer.themeURL, ntwrk, eReplenishmentType.Regular)
+            If ReplAddr Is Nothing AndAlso (Not String.IsNullOrEmpty(repl.PrivateKey)) Then
+                ReplAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(repl.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
             End If
-            repl = ReplenishmentHandler.GetReplenishmentForNetwork(Me.Customer.themeURL, CryptoCoin.NetworkEth, eReplenishmentType.Intermediate)
-            If ethReplAddr2 Is Nothing AndAlso (Not String.IsNullOrEmpty(repl?.PrivateKey)) Then
-                ethReplAddr2 = GlobalStaffingCrypto.Crypto.GetWalletAddress(repl?.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
+            repl = ReplenishmentHandler.GetReplenishmentForNetwork(Me.Customer.themeURL, ntwrk, eReplenishmentType.Intermediate)
+            If ReplAddr2 Is Nothing AndAlso (Not String.IsNullOrEmpty(repl?.PrivateKey)) Then
+                ReplAddr2 = GlobalStaffingCrypto.Crypto.GetWalletAddress(repl?.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
+            End If
+            If coin.isBBNetwork AndAlso refAddr Is Nothing Then
+                refAddr = bbWalletAddress.ToLower
             End If
             If refAddr Is Nothing AndAlso (Not String.IsNullOrEmpty(RefundWalletPrivateKey)) Then
                 refAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(RefundWalletPrivateKey, ReplenishmentHandler.ethcoin).ToLower
@@ -291,7 +295,7 @@ Public Class IncomingTransactionHandler
                 Continue For
             End If
 
-            If (T.From.ToLower = ethReplAddr OrElse T.From.ToLower = ethReplAddr2) AndAlso T.Coin.CoinCode.ToLower = "eth" Then Continue For
+            If ((Not String.IsNullOrEmpty(ReplAddr) AndAlso T.From.ToLower = ReplAddr) OrElse (Not String.IsNullOrEmpty(ReplAddr2) AndAlso T.From.ToLower = ReplAddr2)) AndAlso T.Coin.IsNative Then Continue For
 
             Dim taskID As Integer = 0
             Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
@@ -325,6 +329,9 @@ Public Class IncomingTransactionHandler
             pList.Add(New SqlParameter("@customerID", CustomerID))
             pList.Add(New SqlParameter("@coinCode", If(bbCoin IsNot Nothing, eCoin.CoinCode, T.Coin.CoinCode)))
             pList.Add(New SqlParameter("@network", If(bbCoin IsNot Nothing, eCoin.Network, T.Coin.Network)))
+            If T.LogIndex > 0 Then
+                pList.Add(New SqlParameter("@logIndex", T.LogIndex))
+            End If
             If bbCoin IsNot Nothing Then
                 If T.From <> "0x0000000000000000000000000000000000000000" Then
                     If T.Coin.isCredit AndAlso T.Coin.creditCustomerID = CustomerID Then
@@ -371,6 +378,11 @@ Public Class IncomingTransactionHandler
                         w = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.To.ToLower AndAlso x.network.ToLower = T.Coin.Network.ToLower)
                         If w IsNot Nothing Then
                             Dim newWallet = Await CreateWalletForCoin(T.Coin, Nothing, T.To).ConfigureAwait(False)
+                            If T.Coin.IsNative AndAlso Not T.Coin.isBtcBlockchain Then
+                                ' convert existing gas into coin amount and add it to a wallet balance selling it from gas account
+                                Await ConvertGas(T).ConfigureAwait(False)
+                            End If
+
                             pList.Add(New SqlParameter("@toWallet", newWallet))
                         Else
                             pList.Clear()
@@ -663,6 +675,42 @@ Public Class IncomingTransactionHandler
         End If
         DebugLog(DateTime.Now.ToString("HH:mm:ss.ffffff") & ": CID:" & CustomerID.ToString() & " Lookup " & ntwrk & " safe exit")
         Return endblock
+    End Function
+
+    Private Async Function ConvertGas(T As TransferEvent) As Task
+        Dim balance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(T.To, T.Coin, 0, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False))
+        balance -= T.Amount
+        If balance <= 0 Then Return
+        Dim amount = balance / CDec(Math.Pow(10, T.Coin.Decimals))
+        Dim amountFiat = Await CoinRates.ConvertAmountAsync(T.Coin.CoinCode, FiatCode, amount).ConfigureAwait(False)
+        Dim dt = (Await SessionBasket.ProfilesForCustomerAsync(CustomerID)).Tables(0)
+        Dim rows As DataRow() = dt.Select("incomingTransfer = 1 and locked = 1")
+        Dim IncomingProfileID = CInt(rows(0)("id"))
+
+        Dim pList As New List(Of SqlParameter)
+        pList.Add(New SqlParameter("@id", -1))
+        pList.Add(New SqlParameter("@customerID", CustomerID))
+        pList.Add(New SqlParameter("@fromWallet", ""))
+        pList.Add(New SqlParameter("@toWallet", T.To))
+        pList.Add(New SqlParameter("@fromCoinCode", T.Coin.CoinCode))
+        pList.Add(New SqlParameter("@toCoinCode", T.Coin.CoinCode))
+        pList.Add(New SqlParameter("@fromAmount", amount))
+        pList.Add(New SqlParameter("@toAmount", amount))
+        pList.Add(New SqlParameter("@fromAmountFiat", amountFiat))
+        pList.Add(New SqlParameter("@toAmountFiat", amountFiat))
+        pList.Add(New SqlParameter("@fromNetwork", T.Coin.Network))
+        pList.Add(New SqlParameter("@network", T.Coin.Network))
+        pList.Add(New SqlParameter("@txID", "n/a"))
+        pList.Add(New SqlParameter("@type", eTransactionType.Incoming))
+        pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
+        pList.Add(New SqlParameter("@confirmDate", T.BlockDate))
+        pList.Add(New SqlParameter("@destinationProfileID", IncomingProfileID))
+        pList.Add(New SqlParameter("@createBy", DBNull.Value))
+        pList.Add(New SqlParameter("@notes", "existing gas converted into amount"))
+        Dim ds As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+        Dim tID = CInt(ds.Tables(0).Rows(0)("id"))
+        Await PendingTransactionHandler.InsertTransactionFeeAsync(CustomerID, tID, 0, -amountFiat, -amountFiat, eTransactrionFeeType.Gas, "", 0, 0).ConfigureAwait(False)
+
     End Function
 
     Private Async Function ExecuteBurnSteps(T As TransferEvent) As Task(Of Boolean)

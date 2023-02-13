@@ -23,6 +23,7 @@ Public Class BBTransactionProcessor
     Protected FiatCode As String
     Public SendReserves As Boolean
     Protected themeURL As String
+    Protected gasSpeed As String
 
     Public Sub New(ThemeURL As String, T As Transaction, reserveID As Integer, toAddress As String, FiatCode As String, Optional amount As Decimal = 0, Optional finalDestination As Boolean = True)
         Me.themeURL = ThemeURL
@@ -48,6 +49,20 @@ Public Class BBTransactionProcessor
         Me.FiatCode = FiatCode
         Me.bbCoinTo = Nothing
         SendReserves = True
+
+        Select Case T.transactionSpeed
+            Case eTransferSpeed.Safe
+                gasSpeed = "safeLow"
+            Case eTransferSpeed.Normal
+                gasSpeed = "average"
+            Case eTransferSpeed.Fast
+                gasSpeed = "fast"
+            Case eTransferSpeed.Urgent
+                gasSpeed = "fastest"
+            Case Else
+                gasSpeed = Nothing
+        End Select
+
 
         Task.Run(Async Function()
                      Dim coinList = Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)
@@ -308,11 +323,6 @@ Public Class BBTransactionProcessor
                         pList.Add(New SqlParameter("@exchangeState", ExchangeTaskState.TransferingReserve))
                         pList.Add(New SqlParameter("@confirmStatusBB", eTransactionStatus.Complete))
                         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
-
-                        Dim gasSpeed = "Special" & T.id.ToString()
-                        If GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed) = 0 Then
-                            gasSpeed = Nothing
-                        End If
 
                         ' send reserve sequence step(5)
                         If RT.reserveWalletID = 0 Then

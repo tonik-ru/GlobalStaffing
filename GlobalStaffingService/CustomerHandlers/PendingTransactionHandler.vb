@@ -344,7 +344,7 @@ Public Class PendingTransactionHandler
     End Function
 
     Protected Overrides Function RunAsync() As Task
-        Return Task.Delay(300000)
+        'Return Task.Delay(300000)
         If handlerInitData IsNot Nothing Then
             Return Run2Async(handlerInitData)
         Else

@@ -6,4 +6,6 @@ Public Class SendTxLogRecord
     Public Property err As String
     Public Property nonceDetails As String
     Public Property gasDetails As String
+    Public Property maxFeePerGas As String
+    Public Property maxPriorityFeePerGas As String
 End Class

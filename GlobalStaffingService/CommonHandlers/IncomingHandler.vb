@@ -202,6 +202,7 @@ Public Class IncomingHandler
             End If
             pList.Add(New SqlParameter("@toAddress", TE.To))
             pList.Add(New SqlParameter("@txID", TE.TxID))
+            pList.Add(New SqlParameter("@logIndex", TE.LogIndex))
             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransferEvent", pList.ToArray()).ConfigureAwait(False)
         Next
         If blockchain.Network = "WYRE" Then
