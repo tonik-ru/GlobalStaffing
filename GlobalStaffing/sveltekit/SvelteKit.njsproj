@@ -81,6 +81,7 @@
     <TypeScriptCompile Include="vite.config.ts" />
   </ItemGroup>
   <ItemGroup>
+    <Folder Include=".svelte-kit\" />
     <Folder Include="iconsViewer\" />
     <Folder Include="iconsViewer\build\" />
     <Folder Include="public\" />
@@ -182,6 +183,7 @@
     <Content Include=".npmrc" />
     <Content Include=".prettierignore" />
     <Content Include=".prettierrc" />
+    <Content Include=".svelte-kit\tsconfig.json" />
     <Content Include="iconsViewer\build\bundle.css" />
     <Content Include="iconsViewer\build\bundle.js" />
     <Content Include="iconsViewer\index.html" />
