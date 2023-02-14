@@ -366,7 +366,7 @@ Public Class EthBase
             lastException = ex
             If ex.ToString.IndexOf("timeout") < 0 Then Throw
         Finally
-            Dim rec As New SendTxLogRecord With {.tx = ti, .txID = txHash, .err = lastException?.ToString, .gasDetails = logGas, .nonceDetails = logNonce, .maxFeePerGas = (CDec(ti.MaxFeePerGas.Value) / 1000000000D).ToString, .maxPriorityFeePerGas = (CDec(ti.MaxPriorityFeePerGas.Value) / 1000000000D).ToString}
+            Dim rec As New SendTxLogRecord With {.tx = ti, .txID = txHash, .err = lastException?.ToString, .gasDetails = logGas, .nonceDetails = logNonce, .maxFeePerGas = (CDec(If(ti.MaxFeePerGas, New HexBigInteger(0)).Value) / 1000000000D).ToString, .maxPriorityFeePerGas = (CDec(If(ti.MaxPriorityFeePerGas, New HexBigInteger(0)).Value) / 1000000000D).ToString}
             LogTx("PrepareSendAsync: " & vbCrLf & Newtonsoft.Json.JsonConvert.SerializeObject(rec, Newtonsoft.Json.Formatting.Indented))
         End Try
         If lastException?.ToString.IndexOf("timeout") >= 0 AndAlso String.IsNullOrEmpty(txHash) = False Then
