@@ -271,12 +271,12 @@ Public Class IncomingTransactionHandler
             End If
 
             Dim repl = ReplenishmentHandler.GetReplenishmentForNetwork(Me.Customer.themeURL, ntwrk, eReplenishmentType.Regular)
-            If ReplAddr Is Nothing AndAlso (Not String.IsNullOrEmpty(repl.PrivateKey)) Then
+            If ReplAddr Is Nothing AndAlso (Not String.IsNullOrEmpty(repl?.PrivateKey)) Then
                 ReplAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(repl.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
             End If
             repl = ReplenishmentHandler.GetReplenishmentForNetwork(Me.Customer.themeURL, ntwrk, eReplenishmentType.Intermediate)
             If ReplAddr2 Is Nothing AndAlso (Not String.IsNullOrEmpty(repl?.PrivateKey)) Then
-                ReplAddr2 = GlobalStaffingCrypto.Crypto.GetWalletAddress(repl?.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
+                ReplAddr2 = GlobalStaffingCrypto.Crypto.GetWalletAddress(repl.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
             End If
             If coin.isBBNetwork AndAlso refAddr Is Nothing Then
                 refAddr = bbWalletAddress.ToLower
