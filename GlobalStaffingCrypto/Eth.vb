@@ -237,6 +237,7 @@ Public Class EthBase
 
             Dim MaxFeePerGas As BigInteger = feeSuggestion.MaxFeePerGas
             If coin.CoinCode.ToLower = "eth" Then
+
                 ti = New TransactionInput With {
                     .From = fromAddress,
                     .Gas = If(gasLimit, New HexBigInteger(21000)),
@@ -254,15 +255,25 @@ Public Class EthBase
             Else
                 Dim svc As New FunctionMessageEncodingService(Of TransferFunction)
                 svc.SetContractAddress(coin.ContractAddress)
-                Dim func = New TransferFunction With {
+                Dim func As TransferFunction
+                If coin.isBBNetwork Then
+                    func = New TransferFunction With {
                         .[To] = toAddress,
                         .Value = New BigInteger(amount),
-                        .GasPrice = If(coin.isBBNetwork, New BigInteger(1), selectedGasPrice),
+                        .GasPrice = New BigInteger(1),
+                        .Gas = If(gasLimit, New BigInteger(75000))
+                    }
+                Else
+                    func = New TransferFunction With {
+                        .[To] = toAddress,
+                        .Value = New BigInteger(amount),
+                        .GasPrice = selectedGasPrice,
                         .Gas = If(gasLimit, New BigInteger(75000)),
                         .MaxFeePerGas = New HexBigInteger(MaxFeePerGas),
                         .MaxPriorityFeePerGas = New HexBigInteger(MaxPriorityFeePerGas),
                         .TransactionType = TransactionType.EIP1559
                     }
+                End If
                 If Nonce IsNot Nothing Then func.Nonce = Nonce.Value
                 ti = svc.CreateTransactionInput(func)
                 ti.From = fromAddress
