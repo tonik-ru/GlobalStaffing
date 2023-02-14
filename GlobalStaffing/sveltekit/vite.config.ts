@@ -1,12 +1,12 @@
 import { sveltekit } from '@sveltejs/kit/vite';
 import type { UserConfig, Plugin } from 'vite';
 import { viteCommonjs } from '@originjs/vite-plugin-commonjs';
-import autoprefixer from 'autoprefixer';
-import cssnano from 'cssnano';
-import dns from 'dns';
+// import autoprefixer from 'autoprefixer';
+// import cssnano from 'cssnano';
+// import dns from 'dns';
 import fs from 'fs';
 import path from 'path';
-import postcssNesting from 'postcss-nesting';
+// import postcssNesting from 'postcss-nesting';
 // import { VitePWA } from 'vite-plugin-pwa';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
 import { compilerIcons } from 'vite-plugin-svg-icons';
@@ -173,6 +173,7 @@ const config: UserConfig = {
 		// 	}
 		// })
 	],
+
 	// build: {
 	// 	rollupOptions: {
 	// 		output: {

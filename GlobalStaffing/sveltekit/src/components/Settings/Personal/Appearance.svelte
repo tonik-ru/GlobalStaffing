@@ -1,24 +1,8 @@
 <script context="module">
-	import { get } from 'svelte/store';
-	import { ColorScheme, prefersColorScheme } from 'svelte-window-stores/appearance';
 	import Storage from '../../../services/utilities/storage';
-	import { themeData, storeUpdate } from '../../../services/utilities/stores';
-	import { updateStatusBarColor } from '../../../services/misc/statusBarColor';
+	import { readColorScheme } from './readColorScheme';
 
 	const _Storage = new Storage();
-
-	export const readColorScheme = async () => {
-		let mode = _Storage.getCookie('dark');
-		if ((mode !== 'dark' && mode !== 'light') || mode === 'system') {
-			mode = get(prefersColorScheme) === ColorScheme.Dark ? 'dark' : 'light';
-		}
-		let html = document.getElementsByTagName('html')[0];
-		if (html) {
-			html.setAttribute('data-theme', mode);
-		}
-		storeUpdate(themeData, [{ darkMode: mode == 'dark' ? true : false }]);
-		updateStatusBarColor();
-	};
 </script>
 
 <script lang="ts">
@@ -32,10 +16,10 @@
 		isMounted = true;
 	});
 
-	const toggleDarkMode = () => {
+	const toggleDarkMode = async () => {
 		let html = document.getElementsByTagName('html')[0];
 		let mode = _Storage.setCookie('dark', schemeMode);
-		readColorScheme();
+		await readColorScheme();
 		// if (schemeMode === "system") {
 
 		// }
@@ -63,7 +47,7 @@
 				items={[
 					{ text: 'System Default', value: 'system' },
 					{ text: 'Light Mode', value: 'light' },
-					{ text: 'Dark Mode', value: 'dark' },
+					{ text: 'Dark Mode', value: 'dark' }
 				]}
 				bind:selectedValue={schemeMode}
 				on:select={toggleDarkMode}

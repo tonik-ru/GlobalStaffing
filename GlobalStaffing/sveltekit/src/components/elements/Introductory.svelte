@@ -1,6 +1,6 @@
 <script lang="ts">
 	import * as introJs from 'intro.js';
-	import 'intro.js/introjs.css';
+	// import 'intro.js/introjs.css';
 	import { onMount } from 'svelte';
 	import Storage from '../../services/utilities/storage';
 	// import 'intro.js/themes/introjs-flattener.css';
@@ -45,7 +45,7 @@
 					scrollTo: 'tooltip',
 					doneLabel: 'Complete',
 					dontShowAgainCookie: showAgainCookie, // their dontShowAgainCookie isn't working, it marks as bug
-					buttonClass: 'btn btn-warning btn-md px-4',
+					buttonClass: 'btn btn-warning btn-md px-4'
 				})
 				.oncomplete(() => {
 					// _introJs().setDontShowAgain(true);

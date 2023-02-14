@@ -1,7 +1,7 @@
 <script lang="ts">
 	import lightGallery from 'lightgallery';
-	import lgThumbnail from 'lightgallery/plugins/thumbnail';
-	import lgZoom from 'lightgallery/plugins/zoom';
+	// import lgThumbnail from 'lightgallery/plugins/thumbnail';
+	// import lgZoom from 'lightgallery/plugins/zoom';
 	import { onDestroy, onMount } from 'svelte';
 	import { Button, SvgIcon } from '../../services/elements';
 
@@ -86,10 +86,10 @@
 		gallery = lightGallery(lg, {
 			dynamic: dynamicGallery,
 			dynamicEl: dynamicGallery ? dynamicArray : [],
-			plugins: [lgZoom, lgThumbnail],
+			// plugins: [lgZoom, lgThumbnail],
 			speed: 500,
 			scale: 3,
-			licenseKey: 'B42DF53C-B4564257-80A81D2F-2A74F9DA',
+			licenseKey: 'B42DF53C-B4564257-80A81D2F-2A74F9DA'
 		});
 		gallery.openGallery(startPosition);
 		lg.addEventListener('lgAfterClose', () => {
@@ -129,7 +129,8 @@
 				<a href={image.src} class="p-r db">
 					{#if allowRemove && (!disallowFirstImageRemoval || (disallowFirstImageRemoval && imgArray.length - removedImages.length > 1))}
 						<span class="p-a bg-white br-100 d-flex ai-c jc-c" style="width:22px; height:22px; bottom:0; right:0; z-index:5;" on:click|preventDefault={(e) => handleDelete(image.name, e)}
-							><SvgIcon icon="trash-o" className="text-danger" size={15} /></span>
+							><SvgIcon icon="trash-o" className="text-danger" size={15} /></span
+						>
 					{/if}
 					<img src={image.thumb ? image.thumb : image.src} alt={image.alt ? image.alt : 'Gallery Image'} />
 				</a>

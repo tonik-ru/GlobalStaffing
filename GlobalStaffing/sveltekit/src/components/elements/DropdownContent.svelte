@@ -2,6 +2,7 @@
 	import { Search, SvgIcon, Label } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
 	import { device } from '../../services/utilities/general';
+	import { createEventDispatcher } from 'svelte';
 
 	export let items: Array<any>,
 		itemAddonText: string,
@@ -25,9 +26,12 @@
 		addonTitleClass: string,
 		interacted: boolean;
 
+	const dispatch = createEventDispatcher();
+
 	const handleItemClick = async (selValue: string | number) => {
 		interacted = true;
 		selectedValue = selValue;
+		dispatch('select');
 	};
 
 	// TEST: CHANGED THIS ON LIKE 42: FROM value={item[itemValueKey]} TO data-value={item[itemValueKey]}
