@@ -1,5 +1,3 @@
-<svelte:options immutable={false} accessors={true} />
-
 <!--
   BBA Dropdown
   Developer: Nejc Fleimisch Bezlaj, Kawsar Ahmed

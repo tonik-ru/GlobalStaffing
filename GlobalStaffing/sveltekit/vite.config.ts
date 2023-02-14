@@ -173,7 +173,14 @@ const config: UserConfig = {
 		// 	}
 		// })
 	],
-
+	build: {
+		sourcemap: true,
+		rollupOptions: {
+			output: {
+				sourcemap: true
+			}
+		}
+	},
 	// build: {
 	// 	rollupOptions: {
 	// 		output: {
