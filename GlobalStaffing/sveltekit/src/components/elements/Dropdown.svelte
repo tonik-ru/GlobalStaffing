@@ -239,7 +239,6 @@
 	};
 
 	const handleSelection = async () => {
-		debugger;
 		let dispatchSelect = true;
 		console.log(`dd-init`);
 		if (selectedValue !== undefined) {
@@ -347,10 +346,9 @@
 					let itmVal = items[findItemInList][itemValueKey];
 					selectedValue = itmVal;
 				}
+				selectedItem = items[findItemInList] || undefined;
 			}
 		}
-
-		if (findItemInList) selectedItem = items[findItemInList] || undefined;
 
 		if (placeholder != '' && forceDefault.length > 0) {
 			for (let i in items) {

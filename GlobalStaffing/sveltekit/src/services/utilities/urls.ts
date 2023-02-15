@@ -6,7 +6,7 @@ export const LOCALHOST = 'http://localhost:5555';
 export const LOCATION_ORIGIN = typeof location !== 'undefined' ? location.origin : '';
 
 export const gotoAdvanced = async (
-	path: string | URL | Dictionary<string | null>,
+	path: string | URL,
 	params: Dictionary<string> | undefined = undefined,
 	opts:
 		| ({
@@ -18,19 +18,19 @@ export const gotoAdvanced = async (
 		  } & { replaceParams?: boolean }) // replaceParams will remove all existing parameters and replace with new or non if empty provided
 		| undefined = undefined
 ) => {
-	let goToPath: any = path;
+	let goToPath: string | URL = path;
 	if (params !== undefined) {
-		const url = new URL(goToPath);
+		const url = typeof window !== 'undefined' ? new URL(window.location.href) : { search: '', pathname: '', hostname: '' };
 		const url_params = new URLSearchParams(url.search);
 		const currentParams = getEntries(url_params);
-		let newParams: any = {};
+		let newParams: any = [];
 		if (opts?.replaceParams) {
 			newParams = params;
 		} else {
-			newParams = currentParams + params;
+			newParams = { ...currentParams, ...params };
 		}
 		goToPath =
-			`${url.hostname}${url.pathname}?` +
+			`${typeof goToPath === 'string' ? goToPath : goToPath.pathname}${Object.keys(newParams).length ? '?' : ''}` +
 			Object.keys(newParams)
 				.map(function (key) {
 					return key + '=' + newParams[key];

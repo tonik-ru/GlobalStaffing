@@ -1,4 +1,308 @@
-﻿<!--
+﻿<!-- <script context="module" lang="ts">
+	// export let openTabRoutes: Array<any> = [];
+	// export let leafRouteTabs: Array<any> = [];
+</script> -->
+<script lang="ts">
+	import { Modal } from '../../services/elements';
+	import { device, removeItemFromArray, runA11yKeyup } from '../../services/utilities/general';
+	import { onDestroy, onMount, createEventDispatcher } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
+	import { page, getStores } from '$app/stores';
+	import Tab from './_Tab.svelte';
+	import { gotoAdvanced } from '../../services/utilities/urls';
+
+	export let tabs: Array<tabs> = [],
+		sub: boolean = false,
+		side: boolean = false,
+		full: boolean = true,
+		wideLayout: boolean = false,
+		preselect: boolean = true,
+		mobileKind: string = 'normal', // nav, normal, pages
+		activeComponent: any = null,
+		activePath: string = '',
+		className: string = '',
+		title: string = '';
+
+	let dispatch = createEventDispatcher();
+	// let history = [];
+	let ref: any;
+	let _activeInternal: string | undefined = '';
+	// let initRoute: string | null = '';
+	let mobilePageModal = false;
+	let unwrappedTabs: Array<tabs> = [];
+
+	type tabs = ({ route?: undefined; routeName?: string } | { route: string; routeName: string }) & {
+		group?: tabsGroup;
+		visibility?: boolean;
+		name?: string;
+		title?: string;
+		pageTitle?: string;
+		url?: string;
+		icon?: string;
+		iconSize?: number;
+		iconAlign?: string;
+		disabled?: boolean;
+	};
+	interface tabsGroup {
+		name: string;
+		tabs: Array<tabs>;
+	}
+
+	const handleRoute = async () => {
+		let fragments: string[] = $page.url.pathname ? $page.url.pathname.split('/') : [];
+		// debugger;
+		if (unwrappedTabs.length) {
+			let filterTabs: Array<tabs> = unwrappedTabs.filter((i) => fragments.includes(typeof i.route != undefined && i.routeName != undefined ? i.routeName : '_____'));
+			if (filterTabs.length) {
+				filterTabs = filterTabs?.reverse();
+			}
+			if (filterTabs.length > 1) {
+				for (let mt of filterTabs) {
+					if (mt.routeName && unwrappedTabs.filter((i) => i.routeName === mt.routeName)) {
+						filterTabs = [];
+						filterTabs.push(mt);
+						break;
+					}
+				}
+			}
+			let matchingTab: tabs | undefined = filterTabs[0];
+			/*
+			sometimes we have matching fragments into several tabs, there matchingTab has both elements.
+			so the tab will be from reverse url
+			*/
+			/* scoping if multi match case */
+
+			/* did for fixing quickbooks and billing active tab issue on settings */
+			// preselect first tab if allowed
+			if (preselect && !filterTabs.length && unwrappedTabs.length) {
+				matchingTab = unwrappedTabs.find((i) => i.route === $page.url.pathname) || undefined;
+				// try to find matching mid tab in multi tab scenario like settings
+				if (!matchingTab) {
+					matchingTab = unwrappedTabs.find((i) => (i.route && i.route.startsWith($page.url.pathname) ? true : false));
+				}
+				// if still no match, try reducing route with routeName and try matching startwith of a route
+				if (!matchingTab) {
+					matchingTab = unwrappedTabs.find((i) => (i.route && $page.url.pathname.startsWith(i.route.split(i.routeName)[0]) ? true : false));
+					if (matchingTab) {
+						_activeInternal = matchingTab.route;
+						return _activeInternal;
+					}
+				}
+				if (matchingTab && matchingTab.visibility !== false) {
+					if (_activeInternal === matchingTab.route) {
+						if (_activeInternal && !$device.desktop && mobileKind == 'pages') {
+							mobilePageModal = true;
+						}
+						return _activeInternal;
+					} else {
+						_activeInternal = matchingTab.route;
+						if (matchingTab.route) {
+							gotoAdvanced(matchingTab.route, $page.params, { replaceState: true });
+						}
+						return;
+					}
+				} else {
+					let tabVisible = unwrappedTabs.find((i) => i.visibility !== false && i.route);
+					if (tabVisible) {
+						_activeInternal = tabVisible.route;
+						if (tabVisible.route) {
+							gotoAdvanced(tabVisible.route, {}, { replaceState: true });
+						}
+					}
+				}
+			}
+
+			if (!matchingTab || (matchingTab && !filterTabs.length)) {
+				// no tab route is open
+				mobilePageModal = false;
+				if (!_activeInternal) {
+					//_activeInternal = $activeRoute.leaf.node.path;
+					_activeInternal = $page.route.id || undefined;
+				}
+				return _activeInternal;
+			}
+
+			matchingTab = filterTabs[filterTabs.length - 1];
+			if (matchingTab) {
+				if (matchingTab.visibility !== false) {
+					if (matchingTab.route) {
+						if ($page.url.pathname === matchingTab.route) {
+							if (_activeInternal && !$device.desktop && mobileKind == 'pages') {
+								mobilePageModal = true;
+							}
+							_activeInternal = matchingTab.route;
+							return _activeInternal;
+						}
+						_activeInternal = matchingTab.route;
+					} else {
+						_activeInternal = matchingTab.name;
+					}
+					if (matchingTab.pageTitle) {
+						title = matchingTab.pageTitle;
+					} else if (matchingTab.title) {
+						title = matchingTab.title;
+					}
+				} else {
+					let tabVisible = unwrappedTabs.find((i) => i.visibility !== false && i.route);
+					if (tabVisible) {
+						if (_activeInternal === tabVisible.route) {
+							if (_activeInternal && !$device.desktop && mobileKind == 'pages') {
+								mobilePageModal = true;
+							}
+							// if ($activeRoute?.leaf?.node?.path === _activeInternal) {
+							// 	return _activeInternal;
+							// }
+							if ($page.route.id === _activeInternal) {
+								return _activeInternal;
+							}
+						}
+						_activeInternal = tabVisible.route;
+
+						setTimeout(async () => {
+							if (tabVisible && tabVisible.route) {
+								await gotoAdvanced(tabVisible.route, {}, { replaceState: true });
+							}
+						}, 0);
+					}
+				}
+			}
+		}
+
+		if (_activeInternal && !$device.desktop && mobileKind == 'pages') {
+			mobilePageModal = true;
+		}
+
+		return _activeInternal;
+	};
+
+	async function handleActiveTab(tab: any) {
+		activeComponent = null;
+		if (tab.url) {
+			window.location.href = tab.url;
+			return;
+		}
+		if (tab.name) {
+			activeComponent = tab.name;
+			_activeInternal = tab.name;
+		}
+		if (tab.route) {
+			// to be used with Routify
+			activePath = tab.route;
+			_activeInternal = tab.route;
+		}
+
+		if (tab.pageTitle) {
+			title = tab.pageTitle;
+		} else if (tab.title) {
+			title = tab.title;
+		}
+		// history.push(tab);
+		dispatch('select');
+		navBGSet(tab);
+	}
+
+	let showNavSelected = true;
+	const navBGSet = (tab: any) => {
+		if (!tab) {
+			showNavSelected = false;
+			return;
+		}
+		setTimeout(() => {
+			if (!ref) return;
+			showNavSelected = true;
+			let navBG = ref.querySelector('.nav_active_bg');
+			let tab_active = ref.querySelector('.bbTab.active');
+			if (navBG && tab_active) {
+				let ta_w = tab_active.offsetWidth;
+				let ta_h = tab_active.offsetHeight;
+				let ta_pos_t = tab_active.offsetTop;
+				let ta_pos_l = tab_active.offsetLeft;
+
+				navBG.style.width = ta_w + 'px';
+				navBG.style.height = ta_h + 'px';
+				navBG.style.top = ta_pos_t + 'px';
+				navBG.style.left = ta_pos_l + 'px';
+			}
+		}, 50);
+	};
+
+	const handleMobilePageRouteClose = async () => {
+		// if (!_activeInternal) return;
+		// let firstRouteInRoute = initRoute ? initRoute.split('/')[initRoute.startsWith('/') ? 1 : 0] : initRoute;
+		// if (!firstRouteInRoute) return;
+		// let arFragments = [...$activeRoute.fragments];
+		// let returnNode = arFragments.find((i) => i.node?.name?.toLowerCase() == firstRouteInRoute.toLowerCase());
+		// if (returnNode) {
+		// 	let returnNodePath = returnNode.node.path;
+		// 	if (returnNodePath !== _activeInternal) {
+		// 		$goto(returnNodePath);
+		// 	}
+		// }
+	};
+
+	let isMounted = false;
+	let navBGAnimDisable = true;
+	onMount(async () => {
+		activePath = '';
+		if (tabs.length) {
+			unwrappedTabs = [];
+			for (let t of tabs) {
+				if (!t.group) {
+					unwrappedTabs.push(t);
+				} else {
+					unwrappedTabs.push(...t.group.tabs);
+				}
+			}
+		}
+		if (preselect && !activeComponent) {
+			let tabsWithComponents = unwrappedTabs.filter((i) => i.name || i.route);
+			if (tabsWithComponents.length && (tabsWithComponents[0].name || tabsWithComponents[0].route)) {
+				activeComponent = tabsWithComponents[0].name;
+				if (tabsWithComponents[0].route) {
+					activePath = tabsWithComponents[0].route;
+				}
+			}
+		} else if (activeComponent) {
+			let tabsWithComponents = unwrappedTabs.find((i) => (i.name && i.name.toLowerCase() == activeComponent) || i.routeName == activeComponent);
+			if (tabsWithComponents && tabsWithComponents.visibility === false) {
+				let tabVisible = unwrappedTabs.find((i) => i.visibility !== false);
+				activeComponent = tabVisible && tabVisible.name ? tabVisible.name.toLowerCase() : null;
+				activePath = tabVisible && tabVisible.route ? tabVisible.route : '';
+			}
+		}
+		if (!activePath) {
+			_activeInternal = activeComponent;
+		} else {
+			_activeInternal = activePath;
+		}
+		await handleRoute();
+		// leafRouteTabs = unwrappedTabs;
+		// initRoute = $activeRoute?.leaf?.node?.path;
+		// initRoute = $page.route.id;
+
+		if (preselect) {
+			navBGSet(activePath ? activePath : activeComponent);
+		}
+		isMounted = true;
+		setTimeout(() => {
+			navBGAnimDisable = false;
+		}, 200);
+	});
+
+	onDestroy(() => {
+		activeComponent = null;
+		activePath = '';
+		// initRoute = '';
+		_activeInternal = '';
+		mobilePageModal = false;
+	});
+
+	afterNavigate(() => {
+		handleRoute();
+	});
+</script>
+
+<!--
     BBA Tabs
     Developer: Kawsar Ahmed and Nejc Fleimisch Bezlaj
     **> 'title' and 'name' key is MANDATORY for tabs objects
@@ -42,286 +346,6 @@
           </div>
         </Tabs>
 -->
-<script context="module">
-	export let openTabRoutes = [];
-	export let leafRouteTabs = [];
-</script>
-
-<script lang="ts">
-	import { Modal } from '../../services/elements';
-	import { device, removeItemFromArray, runA11yKeyup } from '../../services/utilities/general';
-	import { onDestroy, onMount, createEventDispatcher } from 'svelte';
-	import Tab from './_Tab.svelte';
-
-	export let tabs: Array<tabs> = [],
-		sub: boolean = false,
-		side: boolean = false,
-		full: boolean = true,
-		wideLayout: boolean = false,
-		preselect: boolean = true,
-		mobileKind: string = 'normal', // nav, normal, pages
-		activeComponent: any = null,
-		activePath: string = '',
-		className: string = '',
-		title: string = '';
-
-	let dispatch = createEventDispatcher();
-	// let history = [];
-	let ref: any;
-	let _activeInternal = '';
-	let initRoute = '';
-	let mobilePageModal = false;
-	let unwrappedTabs: Array<tabs> = [];
-
-	interface tabs {
-		group?: tabsGroup;
-		visibility?: boolean;
-		path?: any;
-		name?: string;
-		title?: string;
-		pageTitle?: string;
-		url?: string;
-		icon?: string;
-		iconSize?: number;
-		iconAlign?: string;
-		disabled?: boolean;
-	}
-	interface tabsGroup {
-		name: string;
-		tabs: Array<tabs>;
-	}
-
-	const handleRoute = async () => {
-		let fragments: any = $activeRoute.url.split('?')[0].split('/');
-		if (unwrappedTabs.length) {
-			let matchingTab: any = unwrappedTabs.filter(
-				(i) =>
-					fragments.includes(typeof i.name == 'string' ? i.name.toLowerCase().replace(/[^0-9a-z]/gi, '') : '_____') ||
-					fragments.includes(typeof i.path == 'string' && i.path != './' ? i.path.toLowerCase().replace(/[^0-9a-z]/gi, '') : '_____')
-			);
-			/*
-			sometimes we have matching fragments into several tabs, there matchingTab has both elements.
-			so the tab will be from reverse url
-			*/
-			if (matchingTab.length) {
-				matchingTab = matchingTab?.reverse();
-			}
-			/* scoping if multi match case */
-			if (matchingTab.length > 1) {
-				for (let mt of matchingTab) {
-					if (mt.path && unwrappedTabs.filter((i) => i.path === mt.path)) {
-						matchingTab = [];
-						matchingTab.push(mt);
-						break;
-					}
-				}
-			}
-
-			/* did for fixing quickbooks and billing active tab issue on settings */
-			// preselect first tab if allowed
-			if (preselect && !matchingTab.length && unwrappedTabs.length) {
-				matchingTab = unwrappedTabs.find((i) => i.path);
-				if (matchingTab && matchingTab.visibility !== false) {
-					if (_activeInternal === matchingTab.path) {
-						if (_activeInternal && !$device.desktop && mobileKind == 'pages') {
-							mobilePageModal = true;
-						}
-						return _activeInternal;
-					} else {
-						_activeInternal = matchingTab.path;
-						$goto(matchingTab.path, $activeRoute.params);
-						return;
-					}
-				} else {
-					let tabVisible = unwrappedTabs.find((i) => i.visibility !== false && i.path);
-					if (tabVisible) {
-						_activeInternal = tabVisible.path;
-						$goto(tabVisible.path, {}, { mode: 'replace' });
-					}
-				}
-			}
-
-			if (!matchingTab || (matchingTab && !matchingTab.length)) {
-				// no tab route is open
-				mobilePageModal = false;
-				if (!_activeInternal) {
-					_activeInternal = $activeRoute.leaf.node.path;
-				}
-				return _activeInternal;
-			}
-
-			matchingTab = matchingTab[matchingTab.length - 1];
-			if (matchingTab) {
-				if (matchingTab.visibility !== false) {
-					if (matchingTab.path) {
-						if (_activeInternal === matchingTab.path) {
-							if (_activeInternal && !$device.desktop && mobileKind == 'pages') {
-								mobilePageModal = true;
-							}
-							return _activeInternal;
-						}
-						_activeInternal = matchingTab.path;
-					} else {
-						_activeInternal = matchingTab.name;
-					}
-					if (matchingTab.pageTitle) {
-						title = matchingTab.pageTitle;
-					} else if (matchingTab.title) {
-						title = matchingTab.title;
-					}
-				} else {
-					let tabVisible = unwrappedTabs.find((i) => i.visibility !== false && i.path);
-					if (tabVisible) {
-						if (_activeInternal === tabVisible.path) {
-							if (_activeInternal && !$device.desktop && mobileKind == 'pages') {
-								mobilePageModal = true;
-							}
-							if ($activeRoute?.leaf?.node?.path === _activeInternal) {
-								return _activeInternal;
-							}
-						}
-						_activeInternal = tabVisible.path;
-
-						setTimeout(async () => {
-							await $goto(tabVisible?.path, {}, { mode: 'replace' });
-						}, 0);
-					}
-				}
-			}
-		}
-
-		if (_activeInternal && !$device.desktop && mobileKind == 'pages') {
-			mobilePageModal = true;
-		}
-
-		return _activeInternal;
-	};
-
-	async function handleActiveTab(tab: any) {
-		activeComponent = null;
-		if (tab.url) {
-			window.location.href = tab.url;
-			return;
-		}
-		if (tab.name) {
-			activeComponent = tab.name;
-			_activeInternal = tab.name;
-		}
-		if (tab.path) {
-			// to be used with Routify
-			activePath = tab.path;
-			_activeInternal = tab.path;
-		}
-
-		if (tab.pageTitle) {
-			title = tab.pageTitle;
-		} else if (tab.title) {
-			title = tab.title;
-		}
-		// history.push(tab);
-		dispatch('select');
-		navBGSet(tab);
-	}
-
-	let showNavSelected = true;
-	const navBGSet = (tab: any) => {
-		if (!tab) {
-			showNavSelected = false;
-			return;
-		}
-		setTimeout(() => {
-			if (!ref) return;
-			showNavSelected = true;
-			let navBG = ref.querySelector('.nav_active_bg');
-			let tab_active = ref.querySelector('.bbTab.active');
-			if (navBG && tab_active) {
-				let ta_w = tab_active.offsetWidth;
-				let ta_h = tab_active.offsetHeight;
-				let ta_pos_t = tab_active.offsetTop;
-				let ta_pos_l = tab_active.offsetLeft;
-
-				navBG.style.width = ta_w + 'px';
-				navBG.style.height = ta_h + 'px';
-				navBG.style.top = ta_pos_t + 'px';
-				navBG.style.left = ta_pos_l + 'px';
-			}
-		}, 50);
-	};
-
-	const handleMobilePageRouteClose = async () => {
-		if (!_activeInternal) return;
-		let firstRouteInRoute = initRoute ? initRoute.split('/')[initRoute.startsWith('/') ? 1 : 0] : initRoute;
-		if (!firstRouteInRoute) return;
-		let arFragments = [...$activeRoute.fragments];
-		let returnNode = arFragments.find((i) => i.node?.name?.toLowerCase() == firstRouteInRoute.toLowerCase());
-		if (returnNode) {
-			let returnNodePath = returnNode.node.path;
-			if (returnNodePath !== _activeInternal) {
-				$goto(returnNodePath);
-			}
-		}
-	};
-
-	let isMounted = false;
-	let navBGAnimDisable = true;
-	onMount(async () => {
-		activePath = '';
-		if (tabs.length) {
-			unwrappedTabs = [];
-			for (let t of tabs) {
-				if (!t.group) {
-					unwrappedTabs.push(t);
-				} else {
-					unwrappedTabs.push(...t.group.tabs);
-				}
-			}
-		}
-		if (preselect && !activeComponent) {
-			let tabsWithComponents = unwrappedTabs.filter((i) => i.name || i.path);
-			if (tabsWithComponents.length && (tabsWithComponents[0].name || tabsWithComponents[0].path)) {
-				activeComponent = tabsWithComponents[0].name;
-				if (tabsWithComponents[0].path) {
-					activePath = tabsWithComponents[0].path;
-				}
-			}
-		} else if (activeComponent) {
-			let tabsWithComponents = unwrappedTabs.find((i) => (i.name && i.name.toLowerCase() == activeComponent) || i.path == activeComponent);
-			if (tabsWithComponents && tabsWithComponents.visibility === false) {
-				let tabVisible = unwrappedTabs.find((i) => i.visibility !== false);
-				activeComponent = tabVisible && tabVisible.name ? tabVisible.name.toLowerCase() : null;
-				activePath = tabVisible && tabVisible.path ? tabVisible.path : '';
-			}
-		}
-		if (!activePath) {
-			_activeInternal = activeComponent;
-		} else {
-			_activeInternal = activePath;
-		}
-		await handleRoute();
-		leafRouteTabs = unwrappedTabs;
-		initRoute = $activeRoute?.leaf?.node?.path;
-
-		if (preselect) {
-			navBGSet(activePath ? activePath : activeComponent);
-		}
-		isMounted = true;
-		setTimeout(() => {
-			navBGAnimDisable = false;
-		}, 200);
-	});
-
-	onDestroy(() => {
-		activeComponent = null;
-		activePath = '';
-		initRoute = '';
-		_activeInternal = '';
-		mobilePageModal = false;
-	});
-
-	$afterUrlChange(() => {
-		handleRoute();
-	});
-</script>
 
 <div
 	bind:this={ref}

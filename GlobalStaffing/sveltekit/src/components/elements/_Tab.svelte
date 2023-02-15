@@ -1,17 +1,17 @@
 ﻿<script lang="ts">
 	import { SvgIcon } from '../../services/elements';
 	import { device, runA11yKeyup } from '../../services/utilities/general';
-	export let tab: any, _activeInternal: string, handleActiveTab: any;
+	export let tab: any, _activeInternal: string | undefined, handleActiveTab: any;
 	export let side = false;
 	export let mobileKind = 'normal';
 
 	function keyup(e: any) {
-		runA11yKeyup(e, handleActiveTab, tab)
+		runA11yKeyup(e, handleActiveTab, tab);
 	}
 </script>
 
 <div
-	class="bbTab p-r d-flex flex-row ai-c gap-2 {!tab.url && _activeInternal && (_activeInternal == tab.path || _activeInternal == tab.name) ? 'active' : ''}"
+	class="bbTab p-r d-flex flex-row ai-c gap-2 {!tab.url && _activeInternal && (_activeInternal == tab.route || _activeInternal == tab.name) ? 'active' : ''}"
 	role="button"
 	tabindex="0"
 	on:click|preventDefault={() => handleActiveTab(tab)}
