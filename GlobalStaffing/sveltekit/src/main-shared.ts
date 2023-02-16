@@ -22,7 +22,7 @@ export const getSessionSettings = async (payload?: IGetSessionSettingsPayload) =
 		await userLogoff(false, true, true);
 		return false;
 	}
-	const set = await new Data().download('sessionSettings', requestObj);
+	const set = await new Data().download('sessionSettings', requestObj, { cache: true, cacheMaxAgeSeconds: 10 });
 	if (typeof set != 'object') return; // could be 520 CF error or similar, ignore
 	if (set && set.headerMenu) {
 		await updatePermissions(set);

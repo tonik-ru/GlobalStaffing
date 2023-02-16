@@ -267,7 +267,7 @@ export class Register {
 
 	userRegister = async (object?: any) => {
 		const _RegisterInterface = get(RegisterInterface);
-		const params = getAllParams(true);
+		const params = getAllParams();
 
 		if (object) {
 			this.passObj = object;
@@ -532,7 +532,7 @@ export class Login {
 	userLogin = async (object?: any) => {
 		let _LoginInterface = get(LoginInterface);
 		const _account = get(accountInformation);
-		const params = getAllParams(true);
+		const params = getAllParams();
 
 		if (object) {
 			this.passObj = object;

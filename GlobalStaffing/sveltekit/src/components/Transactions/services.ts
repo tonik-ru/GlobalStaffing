@@ -185,7 +185,7 @@ export class Transactions {
 	};
 
 	getProfiles = async () => {
-		const response = await fetch.POSTJSON('getProfiles', {});
+		const response = await fetch.POSTJSON('getProfiles', {}, { cache: true, cacheMaxAgeSeconds: 30 });
 		if (response.ok) {
 			const data = await response.json();
 

@@ -7,7 +7,7 @@ export const LOCATION_ORIGIN = typeof location !== 'undefined' ? location.origin
 
 export const gotoAdvanced = async (
 	path: string | URL,
-	params: Dictionary<string> | undefined = undefined,
+	params: Dictionary<any> = {},
 	opts:
 		| ({
 				replaceState?: boolean;
@@ -20,30 +20,30 @@ export const gotoAdvanced = async (
 ) => {
 	let goToPath: string | URL = path;
 	if (params !== undefined) {
-		const url = typeof window !== 'undefined' ? new URL(window.location.href) : { search: '', pathname: '', hostname: '' };
-		const url_params = new URLSearchParams(url.search);
-		const currentParams = getEntries(url_params);
-		let newParams: any = [];
-		if (opts?.replaceParams) {
-			newParams = params;
-		} else {
-			newParams = { ...currentParams, ...params };
-		}
+		// const url = typeof window !== 'undefined' ? new URL(window.location.href) : { search: '', pathname: '', hostname: '' };
+		// const url_params = new URLSearchParams(url.search);
+		// const currentParams = getEntries(url_params);
+		// let newParams: any = [];
+		// if (opts?.replaceParams) {
+		// 	newParams = params;
+		// } else {
+		// 	newParams = { ...currentParams, ...params };
+		// }
 		goToPath =
-			`${typeof goToPath === 'string' ? goToPath : goToPath.pathname}${Object.keys(newParams).length ? '?' : ''}` +
-			Object.keys(newParams)
+			`${typeof goToPath === 'string' ? goToPath : goToPath.pathname}${Object.keys(params).length ? '?' : ''}` +
+			Object.keys(params)
 				.map(function (key) {
-					return key + '=' + newParams[key];
+					return key + '=' + params[key];
 				})
 				.join('&');
 	}
 	goto(goToPath, opts);
 };
 
-export const getEntries = (params: any[] | URLSearchParams, spread = false) => {
+export const getEntries = (params: string[] | URLSearchParams, spread = false) => {
 	const entries: any = spread ? {} : [];
 	for (const entry of params.entries()) {
-		if (spread) {
+		if (spread && !Array.isArray(entries)) {
 			entries[entry[0]] = entry[1];
 		} else {
 			entries.push({ [entry[0]]: entry[1] });
@@ -57,7 +57,7 @@ export const getParam = (key: string) => {
 	const params = new URLSearchParams(url.search);
 	return params.getAll(key);
 };
-export const getAllParams = (spread = false) => {
+export const getAllParams = (spread = true) => {
 	const url = window.location;
 	const params = new URLSearchParams(url.search);
 	return getEntries(params, spread);
@@ -95,7 +95,7 @@ export const deleteParams = (params: any, spread = false) => {
 			}
 		}
 	}
-	const ge = getEntries(urlParams, spread);
+	const ge: string[] | Dictionary<any> = getEntries(urlParams, spread);
 	return ge;
 };
 

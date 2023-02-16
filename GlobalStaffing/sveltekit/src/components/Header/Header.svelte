@@ -15,6 +15,7 @@
 	import { afterNavigate, goto } from '$app/navigation';
 	import Announcements from './Announcements.svelte';
 	import { updateStatusBarColor } from '../../services/misc/statusBarColor';
+	import { getAllParams } from '../../services/utilities/urls';
 
 	export let wide = false;
 
@@ -34,10 +35,10 @@
 		setTimeout(async () => {
 			const storage = new Storage();
 
-			if (!$page.params.w) {
+			if (!getAllParams().w) {
 				openWizard = false;
-			} else if ($page.params.w == 'pay' || $page.params.w == 'transfer') {
-				startingType = $page.params.w == 'pay' ? 1 : 0;
+			} else if (getAllParams().w == 'pay' || getAllParams().w == 'transfer') {
+				startingType = getAllParams().w == 'pay' ? 1 : 0;
 				openWizard = true;
 			}
 		}, 10);
@@ -105,11 +106,11 @@
 	}
 
 	afterNavigate(() => {
-		if (openWizard && $page.params.w != 'pay' && $page.params.w != 'transfer') {
+		if (openWizard && getAllParams().w != 'pay' && getAllParams().w != 'transfer') {
 			openWizard = false;
-		} else if ((!openWizard && $page.params.w == 'pay') || $page.params.w == 'transfer') {
+		} else if ((!openWizard && getAllParams().w == 'pay') || getAllParams().w == 'transfer') {
 			openWizard = true;
-			startingType = $page.params.w == 'pay' ? 1 : 0;
+			startingType = getAllParams().w == 'pay' ? 1 : 0;
 		}
 		hamburgerActive = false;
 	});

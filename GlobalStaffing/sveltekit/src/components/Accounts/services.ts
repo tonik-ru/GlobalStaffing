@@ -7,7 +7,19 @@ import { loadScript } from '../../services/utilities/general';
 import { getAccounts } from '../Dashboard/services';
 import { LOCATION_API, URLParams } from '../../services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
-import { exchangeTypes, accountType, walletType, type IAccountView3, type TAccountsType, type TApps, type IApp, type TAccountsType2, proxyStateTypes, type IAccountsMethods, EExchange } from '../../services/misc/types';
+import {
+	exchangeTypes,
+	accountType,
+	walletType,
+	type IAccountView3,
+	type TAccountsType,
+	type TApps,
+	type IApp,
+	type TAccountsType2,
+	proxyStateTypes,
+	type IAccountsMethods,
+	EExchange
+} from '../../services/misc/types';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -422,7 +434,7 @@ export class Accounts {
 
 			if (_AccountsInterface.account.apiKey == '' || _AccountsInterface.account.secretKey == '') return false;
 
-			const passObj: {exchangeID?: EExchange | undefined, apiK?: string, secretK?: string, appID?: string, proxy?: string} = {};
+			const passObj: { exchangeID?: EExchange | undefined; apiK?: string; secretK?: string; appID?: string; proxy?: string } = {};
 			passObj['exchangeID'] = _AccountsInterface.account.exchangeID;
 			passObj['apiK'] = _AccountsInterface.account.apiKey;
 			passObj['secretK'] = _AccountsInterface.account.secretKey;
@@ -669,7 +681,7 @@ export class Accounts {
 				});
 				for (let index = 0; index < apps.length; index++) {
 					apps[index].app = responseApps.filter((e: any) => {
-						return e.id == apps[index].appID; 
+						return e.id == apps[index].appID;
 					});
 				}
 

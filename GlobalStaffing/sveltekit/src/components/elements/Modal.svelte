@@ -33,7 +33,7 @@
 	import { createEventDispatcher } from 'svelte';
 	import { device, scrollTo, removeItemFromArray, runA11yKeyup } from '../../services/utilities/general';
 	import { route } from '../../services/utilities/stores';
-	import { deleteParams, gotoAdvanced } from '../../services/utilities/urls';
+	import { deleteParams, gotoAdvanced, getAllParams } from '../../services/utilities/urls';
 	import { page } from '$app/stores';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { updateStatusBarColor } from '../../services/misc/statusBarColor';
@@ -159,23 +159,16 @@
 			});
 		}
 		if (onMountURLParameter && typeof onMountURLParameter == 'object') {
-			gotoAdvanced($page.url, {
-				...$page.params,
-				[Object.keys(onMountURLParameter)[0]]: Object.values(onMountURLParameter)[0]
-			});
+			gotoAdvanced($page.url.pathname, { ...getAllParams(), [Object.keys(onMountURLParameter)[0]]: Object.values(onMountURLParameter)[0] });
 		}
 		document.addEventListener('click', documentClick, true);
-		// if (ref) {
-		// 	body.insertAdjacentElement('beforeend', ref);
-		// }
-
 		isMounted = true;
 	});
 
-	afterNavigate(() => {
+	afterNavigate((path) => {
 		if (open && onDestroyURLParameter) {
 			let key = Object.keys(onDestroyURLParameter)[0];
-			if (!$page.params[key]) {
+			if (!getAllParams()[key]) {
 				close();
 			}
 		}
@@ -190,7 +183,7 @@
 		if (onDestroyURLParameter && typeof onDestroyURLParameter == 'object') {
 			let key = Object.keys(onDestroyURLParameter)[0];
 			let params = deleteParams({ [key]: null }, true);
-			gotoAdvanced($page.url.href, { ...params });
+			gotoAdvanced($page.url.pathname, { ...params });
 		}
 	});
 

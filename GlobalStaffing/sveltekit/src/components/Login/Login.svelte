@@ -3,7 +3,7 @@
 	import { accountInformation, themeID } from '../../services/utilities/stores';
 	import { Button, Link, Input, Dropdown, Search, Label, Checkbox, SvgIcon, Countdown } from './../../services/elements';
 	import { src, device, isSafe, isProduction, assets } from '../../services/utilities/general';
-	import { getParam, removeURLQuery } from '../../services/utilities/urls';
+	import { getParam, removeURLQuery, getAllParams } from '../../services/utilities/urls';
 	import { Regex } from '../../services/utilities/regex';
 	import topPageLoader from '../loaders/topPageLoader';
 	import Register from './Register.svelte';
@@ -14,7 +14,6 @@
 	import { circOut } from 'svelte/easing';
 	import { ModalCreate } from '../modals/modalHandler';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
 	import SpinLoader from '../loaders/SpinLoader.svelte';
 	export let state: any = {};
 
@@ -200,7 +199,7 @@
 									<Button text={_.GetLabel('login')} validate="_login" kind="primary" size="xl" className="w100" on:submit={() => core.userLogin()} />
 								</div>
 
-								{#if $page.params.invite}
+								{#if getAllParams().invite}
 									<Link
 										text="Cancel Invite"
 										className="loginNote p-0 mt-2"

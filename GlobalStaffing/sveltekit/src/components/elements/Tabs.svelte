@@ -9,7 +9,7 @@
 	import { afterNavigate } from '$app/navigation';
 	import { page, getStores } from '$app/stores';
 	import Tab from './_Tab.svelte';
-	import { gotoAdvanced } from '../../services/utilities/urls';
+	import { gotoAdvanced, getAllParams } from '../../services/utilities/urls';
 
 	export let tabs: Array<tabs> = [],
 		sub: boolean = false,
@@ -97,7 +97,7 @@
 					} else {
 						_activeInternal = matchingTab.route;
 						if (matchingTab.route) {
-							gotoAdvanced(matchingTab.route, $page.params, { replaceState: true });
+							gotoAdvanced(matchingTab.route, getAllParams(), { replaceState: true });
 						}
 						return;
 					}

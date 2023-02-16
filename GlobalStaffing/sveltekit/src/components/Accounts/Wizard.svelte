@@ -46,6 +46,7 @@
 	const getWalletAddrPattern = async () => {
 		if ($AccountsInterface.account.coins.length) {
 			let { coinCode, network } = $AccountsInterface.account.coins[0];
+			if (!coinCode) return;
 			walletAddrPattern = await accounts.availableNetworks(coinCode);
 			walletAddrPattern = walletAddrPattern && walletAddrPattern[coinCode == 'USDT' && network == 'TRX' ? 1 : 0].regex;
 			// USDT returns two of pattern 'ETH' and 'TRX'
@@ -100,7 +101,7 @@
 					items={[
 						{ text: 'Wallet', value: accountType.IncomeWallet, icon: 'app/wallet2' },
 						{ text: 'API Connector', value: accountType.Exchange, icon: 'plug' },
-						{ text: 'Bank Connector', value: accountType.Bank, icon: 'bank' },
+						{ text: 'Bank Connector', value: accountType.Bank, icon: 'bank' }
 					]}
 				/>
 			</div>
@@ -122,7 +123,7 @@
 						}}
 						items={[
 							{ text: 'Create Wallet', value: walletType.DEFAULT_WALLET },
-							{ text: 'Monitor Wallet', value: walletType.MONITOR_WALLET },
+							{ text: 'Monitor Wallet', value: walletType.MONITOR_WALLET }
 							// { text: 'Import Wallet', value: walletType.IMPORT_WALLET, disabled: true },
 						]}
 					/>
@@ -227,7 +228,7 @@
 											{ text: 'Every 7 days', value: '7' },
 											{ text: 'Every 30 days', value: '30' },
 											{ text: 'Every 60 days', value: '60' },
-											{ text: 'Every 90 days', value: '90' },
+											{ text: 'Every 90 days', value: '90' }
 										]}
 										bind:selectedValue={$AccountsInterface.account.recreateInterval}
 									/>
@@ -299,12 +300,7 @@
 
 					{#if $AccountsInterface.objects.bankAccounts.length > 0}
 						<div class="col-12">
-							<Dropdown
-								label="Bank Account"
-								items={$AccountsInterface.objects.bankAccounts}
-								itemsConstructor="text:Value,value:ID"
-								bind:selectedValue={$AccountsInterface.account.bankID}
-							/>
+							<Dropdown label="Bank Account" items={$AccountsInterface.objects.bankAccounts} itemsConstructor="text:Value,value:ID" bind:selectedValue={$AccountsInterface.account.bankID} />
 						</div>
 					{/if}
 

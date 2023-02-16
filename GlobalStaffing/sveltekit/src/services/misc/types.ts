@@ -670,7 +670,7 @@ export interface IAccountsMethods {
 		apiKey?: string; //
 		secretKey?: string; //
 		appID?: string; //
-		proxyID?: number; //
+		proxyID: number; //
 		proxy?: string; //
 		tag?: string; //
 		lockedType?: number; // coin exchange dropdown
@@ -685,7 +685,7 @@ export interface IAccountsMethods {
 		forceOriginalBlockchain?: boolean;
 	};
 	objects: {
-		bankAccounts?: TBankAccounts;
+		bankAccounts: TBankAccounts;
 		coinExchanges?: Array<{ text?: string; value?: number }>;
 		monitorWallet: {
 			coinCode?: string | undefined;

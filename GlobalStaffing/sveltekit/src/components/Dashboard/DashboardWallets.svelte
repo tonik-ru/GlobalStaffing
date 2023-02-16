@@ -16,6 +16,7 @@
 	import EditAccount from '../Accounts/EditAccount.svelte';
 	import DashboardToolBar from './components/DashboardToolBar.svelte';
 	import BalanceViewer from './components/BalanceViewer.svelte';
+	import { getAllParams } from '../../services/utilities/urls';
 
 	let core = new Accounts(),
 		_sortable: any,
@@ -47,11 +48,11 @@
 			setAutoHideZeroAccounts();
 		}
 
-		if ($page.params.w == 'wallet') {
+		if (getAllParams().w == 'wallet') {
 			openWizard = true;
 		}
-		if ($page.params.aid) {
-			let id = $page.params.aid;
+		if (getAllParams().aid) {
+			let id = getAllParams().aid;
 			let account = $accountsIncludingSub.find((i: any) => i.id == id);
 			if (account) {
 				core.details(account);
@@ -87,7 +88,7 @@
 			import('sortablejs').then((module) => {
 				let Sortable = module.default;
 				setTimeout(() => {
-					var el = document.querySelector('#accountsList');
+					var el: any = document.querySelector('#accountsList') || undefined;
 					if (el) {
 						if (typeof _sortable !== 'undefined') {
 							_sortable.destroy();
@@ -185,7 +186,7 @@
 	};
 
 	afterNavigate(() => {
-		if (!openWizard && $page.params.w == 'wallet') {
+		if (!openWizard && getAllParams().w == 'wallet') {
 			openWizard = true;
 		}
 	});

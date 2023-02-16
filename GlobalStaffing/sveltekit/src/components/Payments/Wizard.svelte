@@ -6,12 +6,15 @@
 	import Transfer from './Transfer.svelte';
 	import Pay from './Pay.svelte';
 	import { device } from '../../services/utilities/general';
-	import { deleteParams } from '../../services/utilities/urls';
+	import { deleteParams, getAllParams } from '../../services/utilities/urls';
 	import { permissions } from '../../services/utilities/permissions';
 	import { truncate } from '../../services/utilities/format';
 	import { Transactions } from '../Dashboard/services';
 	import { modals } from '../elements/Modal.svelte';
 	import { route } from '../../services/utilities/stores';
+	import { page } from '$app/stores';
+	import { goto, afterNavigate } from '$app/navigation';
+	import { gotoAdvanced } from '../../services/utilities/urls';
 
 	export let open = false,
 		startingType = 0;
@@ -25,14 +28,14 @@
 
 	onMount(async () => {
 		$PaymentsInterface.ui.wizardType = startingType;
-		if ($params.s || $params.d) {
-			startingSourceID = $params.s || null;
-			startingDestinationID = $params.d || null;
-			let newParams = $params;
+		if (getAllParams().s || getAllParams().d) {
+			startingSourceID = getAllParams().s || undefined;
+			startingDestinationID = getAllParams().d || undefined;
+			let newParams = getAllParams();
 			delete newParams['s'];
 			delete newParams['d'];
 			setTimeout(() => {
-				$goto($activeRoute.leaf.node.path, newParams);
+				goto($page.url.pathname, newParams);
 			}, 0);
 		}
 		isMounted = true;
@@ -45,7 +48,7 @@
 		setTimeout(() => {
 			// timeout because sometimes link is pressed in wizard which $goto other page with possible other param and this $goto was overwritting that redirect
 			let params = deleteParams({ w: ['pay', 'transfer'] }, true);
-			$goto($activeRoute.leaf.node.path, { ...params });
+			gotoAdvanced($page.url.pathname, { ...params });
 		}, 50);
 	});
 
@@ -57,12 +60,12 @@
 	// 	}
 	// 	return pass;
 	// });
-	$afterUrlChange(async () => {
-		if (open && $params.w != 'pay' && $params.w != 'transfer') {
+	afterNavigate(async () => {
+		if (open && getAllParams().w != 'pay' && getAllParams().w != 'transfer') {
 			open = false;
-		} else if (!open && ($params.w == 'pay' || $params.w == 'transfer')) {
+		} else if (!open && (getAllParams().w == 'pay' || getAllParams().w == 'transfer')) {
 			open = true;
-			if ($params.w == 'pay') {
+			if (getAllParams().w == 'pay') {
 				$PaymentsInterface.ui.wizardType = 1;
 			} else {
 				$PaymentsInterface.ui.wizardType = 0;
@@ -74,11 +77,11 @@
 	});
 
 	const handleTypeLoad = (type: number) => {
-		if (($params.w != 'pay' && $params.w != 'transfer') || ($params.w == 'pay' && type != 1) || ($params.w == 'transfer' && type != 0)) {
-			$goto($activeRoute.leaf.node.path, { ...$activeRoute.params, w: type == 1 ? 'pay' : 'transfer' }, { mode: $route.modalComponent.fullscreenModals > 0 ? 'replace' : 'push' });
+		if ((getAllParams().w != 'pay' && getAllParams().w != 'transfer') || (getAllParams().w == 'pay' && type != 1) || (getAllParams().w == 'transfer' && type != 0)) {
+			gotoAdvanced($page.url.pathname, { ...getAllParams(), w: type == 1 ? 'pay' : 'transfer' }, { replaceState: $route.modalComponent.fullscreenModals > 0 ? true : false });
 		}
 	};
-	$: dashboardUrl = $activeRoute.url && $activeRoute.url.substring(0, $activeRoute.url.indexOf('?')) == '/';
+	$: dashboardUrl = $page.url && $page.url.href.substring(0, $page.url.href.indexOf('?')) == '/';
 </script>
 
 {#if isMounted && (($PaymentsInterface.ui.wizardType == 1 && $permissions.pay) || ($PaymentsInterface.ui.wizardType == 0 && $permissions.transfer))}
