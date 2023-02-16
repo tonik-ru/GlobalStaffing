@@ -16,7 +16,9 @@ const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
 const modal = new ModalCreate();
 
-const TransactionsMethods: any = {
+export const SERVER_TRANSACTIONS: Array<any> = []; // TODO: ADD REAL SERVER OBJECT TYPE
+
+const TransactionsMethods = {
 	ui: {
 		id: '',
 		cboType: '',
@@ -35,47 +37,47 @@ const TransactionsMethods: any = {
 		accountID: '',
 		accountType: 1,
 		resultsLoading: false,
-		activeComponent: '',
+		activeComponent: ''
 	},
 	data: {
 		hasAid: false,
 		profiles: [],
 		scheduled: {
 			searched: false,
-			transactions: [],
+			transactions: SERVER_TRANSACTIONS,
 			totalTransactions: 0,
-			totalMoney: 0,
+			totalMoney: 0
 		},
 		debit: {
 			searched: false,
-			searchSource: undefined,
-			gridHeaders: [],
+			searchSource: '',
+			gridHeaders: [{}],
 			headerRules: {
 				showPO: false,
 				showInvoice: false,
-				showNote: false,
+				showNote: false
 			},
 			gridByAccountType: 1,
-			transactions: [],
+			transactions: SERVER_TRANSACTIONS,
 			pendingRefund: 0,
 			totalTransactions: 0,
 			totalCredits: 0,
-			totalDebits: 0,
+			totalDebits: 0
 		},
 		quickBooks: {
 			searched: false,
 			requestQboStatus: 0,
 			sortColumn: 0,
 			sortDecending: true,
-			transactions: [],
-			checkedRows: [],
-		},
+			transactions: SERVER_TRANSACTIONS,
+			checkedRows: []
+		}
 	},
 	modal: {
 		notes: '',
 		transactionID: '',
-		open: false,
-	},
+		open: false
+	}
 };
 export const TransactionsInterface = writable(clone(TransactionsMethods));
 
@@ -92,29 +94,34 @@ InternalUse = 7
 export class Transactions {
 	getURL = async () => {
 		const _TransactionsInterface = get(TransactionsInterface);
+		type ui_property = { [propKey: string]: any };
+		const _ui: ui_property = _TransactionsInterface.ui;
 
 		const _URLParams = new URLParams();
 		const params = _URLParams.entries();
 		// for (let param of params) {
 		for (const param of params) {
-			let filters = _TransactionsInterface.ui[Object.keys(param)[0]];
-			let parameters = Array.isArray(param) ? (param.length == 1 && param[0].indexOf(',') > -1 ? param[0].split(',') : param) : typeof param === 'object' ? param[Object.keys(param)[0]] : param;
-			if (typeof parameters === 'string' && parameters.indexOf(',') > -1) parameters = parameters.split(','); // converts array's or objects value with commas into array
-			if (Array.isArray(filters)) {
-				if (filters.length) {
-					filters.push(parameters);
-				} else {
-					filters = Array.isArray(parameters) ? parameters : [parameters];
+			if (param && typeof _ui.param !== 'undefined') {
+				const key = Object.keys(param)[0];
+				let filters = _ui[key];
+				let parameters = Array.isArray(param) ? (param.length == 1 && param[0].indexOf(',') > -1 ? param[0].split(',') : param) : typeof param === 'object' ? param[Object.keys(param)[0]] : param;
+				if (typeof parameters === 'string' && parameters.indexOf(',') > -1) parameters = parameters.split(','); // converts array's or objects value with commas into array
+				if (Array.isArray(filters)) {
+					if (filters.length) {
+						filters.push(parameters);
+					} else {
+						filters = Array.isArray(parameters) ? parameters : [parameters];
+					}
+				} else if ((typeof filters == 'string' || typeof filters == 'number') && typeof parameters === 'string') {
+					filters = parameters;
 				}
-			} else if ((typeof filters == 'string' || typeof filters == 'number') && typeof parameters === 'string') {
-				filters = parameters;
+				_ui[Object.keys(param)[0]] = filters;
 			}
-			_TransactionsInterface.ui[Object.keys(param)[0]] = filters;
 		}
 
-		_TransactionsInterface.ui.txtID = _TransactionsInterface.ui.txtID !== '' ? _TransactionsInterface.ui.txtID.replace(/\D/g, '') : '';
+		_ui.txtID = _ui.txtID !== '' ? _ui.txtID.replace(/\D/g, '') : '';
 		multiUpdateStore.store = TransactionsInterface;
-		multiUpdateStore.set = [{ object: 'ui', value: _TransactionsInterface.ui }];
+		multiUpdateStore.set = [{ object: 'ui', value: _ui }];
 		multiUpdateStore.update();
 	};
 
@@ -160,7 +167,7 @@ export class Transactions {
 				} else if (id === 'all') {
 					_TransactionsInterface.ui.accountID = 'all';
 					_TransactionsInterface.ui.walletAddress = id;
-					_TransactionsInterface.ui.accountType = undefined;
+					_TransactionsInterface.ui.accountType = 0;
 				} else {
 					const findAccount = _accountsIncludingSub.filter((i: any) => i.id == id);
 					if (findAccount.length) {
@@ -450,16 +457,16 @@ export class Transactions {
 			_TransactionsInterface.data.debit.gridHeaders = [
 				{ text: _.GetLabel('Date') },
 				{ text: _.GetLabel('Type') },
-				_TransactionsInterface.data.debit.headerRules.showInvoice ? { text: _.GetLabel('Invoice') } : null,
-				_TransactionsInterface.data.debit.headerRules.showPO ? { text: _.GetLabel('PO') } : null,
+				_TransactionsInterface.data.debit.headerRules.showInvoice ? { text: _.GetLabel('Invoice') } : {},
+				_TransactionsInterface.data.debit.headerRules.showPO ? { text: _.GetLabel('PO') } : {},
 				{ text: _.GetLabel('Recipient') },
 				{ text: _.GetLabel('Status') },
 				{ text: _.GetLabel('Source') },
 				{ text: 'Destination' },
 				{ text: _.GetLabel('Coin') },
 				{ text: _.GetLabel('Balance') },
-				_TransactionsInterface.data.debit.headerRules.showNote ? { text: _.GetLabel('Note') } : null,
-				{ text: '', class: 'action' },
+				_TransactionsInterface.data.debit.headerRules.showNote ? { text: _.GetLabel('Note') } : {},
+				{ text: '', class: 'action' }
 			];
 		} else if (_TransactionsInterface.ui.accountType == accountType.Bank) {
 			// bank
@@ -489,7 +496,7 @@ export class Transactions {
 		multiUpdateStore.set = [
 			{ object: 'modal.transactionID', value: id },
 			{ object: 'modal.notes', value: notes },
-			{ object: 'modal.open', value: true },
+			{ object: 'modal.open', value: true }
 		];
 		multiUpdateStore.update();
 	};
@@ -502,7 +509,7 @@ export class Transactions {
 		const response = await fetch.POSTJSONSILENT('SaveTransaction', {
 			ID: transactionID,
 			Note: notes,
-			ChangeNote: true,
+			ChangeNote: true
 		});
 		if (response.ok) {
 			modal.modalType = 'Success';
@@ -538,7 +545,7 @@ export class Transactions {
 		}
 		const response = await fetch.POSTJSONSILENT('SaveQBOStatus', {
 			IDs: selectedIDs.join(','),
-			accountingStatus: status,
+			accountingStatus: status
 		});
 		if (response.ok) {
 			selectedIDs.forEach((id) => {
@@ -573,7 +580,7 @@ export class Transactions {
 		fullPageLoader();
 		const response = await fetch.POSTJSONSILENT('SaveTransaction', {
 			ID: id,
-			Cancel: true,
+			Cancel: true
 		});
 		if (response.ok) {
 			modal.modalType = 'Success';

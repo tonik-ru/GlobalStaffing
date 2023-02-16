@@ -1,4 +1,5 @@
-import adapter from '@sveltejs/adapter-static';
+// import adapter from '@sveltejs/adapter-static';
+import adapter from '@sveltejs/adapter-cloudflare';
 import { vitePreprocess } from '@sveltejs/kit/vite';
 import sveltePreprocess from 'svelte-preprocess';
 
@@ -11,9 +12,10 @@ const config = {
 		sourceMap: true
 	}),
 	kit: {
-		adapter: adapter({
-			fallback: 'index.html'
-		}),
+		// adapter: adapter({
+		// 	fallback: 'index.html'
+		// }),
+		adapter: adapter(),
 		prerender: { entries: [] }
 	}
 };

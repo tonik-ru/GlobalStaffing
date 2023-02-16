@@ -58,7 +58,7 @@
 			} else {
 				let params = deleteParams({ ['aid']: null }, true);
 				// goto($page.route, params, { mode: 'replace' });
-				gotoAdvanced($page.route, params, { replaceState: true, replaceParams: true });
+				gotoAdvanced($page.url.pathname, params, { replaceState: true, replaceParams: true });
 			}
 		}
 

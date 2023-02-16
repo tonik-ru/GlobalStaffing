@@ -114,7 +114,7 @@ export const balanceChange = writable(false);
 
 export const accounts: any = writable([]);
 export const apps = writable<TApps>([]);
-export const accountsIncludingSub: any = writable([]);
+export const accountsIncludingSub = writable<any[]>([]); // TODO: bring real type object
 export const availableAssets = writable(undefined);
 
 export const documentTitle = writable(undefined);

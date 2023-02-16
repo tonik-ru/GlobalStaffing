@@ -13,6 +13,9 @@
 	import Theme from '../services/misc/themes';
 	import Storage from '../services/utilities/storage';
 	import BSHandler from '../components/modals/BSHandler.svelte';
+	import { afterNavigate, beforeNavigate } from '$app/navigation';
+	import { updated } from '$app/stores';
+	import topPageLoader from '../components/loaders/topPageLoader';
 
 	const storage = new Storage();
 	let modalOpen = false,
@@ -71,6 +74,16 @@
 				}
 			});
 		}
+	});
+
+	beforeNavigate(({ willUnload, to }) => {
+		if (isProduction && $updated && !willUnload && to?.url) {
+			location.href = to.url.href;
+		}
+		topPageLoader({ open: true });
+	});
+	afterNavigate(() => {
+		topPageLoader({ open: false });
 	});
 </script>
 
