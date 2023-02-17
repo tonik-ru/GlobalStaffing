@@ -237,17 +237,26 @@ Public Class EthBase
 
             Dim MaxFeePerGas As BigInteger = feeSuggestion.MaxFeePerGas
             If coin.CoinCode.ToLower = "eth" Then
-
-                ti = New TransactionInput With {
+                If coin.isBBNetwork Then
+                    ti = New TransactionInput With {
                     .From = fromAddress,
                     .Gas = If(gasLimit, New HexBigInteger(21000)),
-                    .GasPrice = If(coin.isBBNetwork, New HexBigInteger(1), New HexBigInteger(selectedGasPrice)),
+                    .GasPrice = New HexBigInteger(1),
+                    .[To] = toAddress,
+                    .Value = New HexBigInteger(BigInteger.Parse(Math.Floor(amount).ToString()))
+                    }
+                Else
+                    ti = New TransactionInput With {
+                    .From = fromAddress,
+                    .Gas = If(gasLimit, New HexBigInteger(21000)),
+                    .GasPrice = New HexBigInteger(selectedGasPrice),
                     .[To] = toAddress,
                     .Value = New HexBigInteger(BigInteger.Parse(Math.Floor(amount).ToString())),
                     .MaxFeePerGas = New HexBigInteger(MaxFeePerGas),
                     .MaxPriorityFeePerGas = New HexBigInteger(MaxPriorityFeePerGas),
                     .Type = New HexBigInteger(TransactionType.EIP1559)
                     }
+                End If
 
                 If Nonce IsNot Nothing Then
                     ti.Nonce = New HexBigInteger(Nonce)
