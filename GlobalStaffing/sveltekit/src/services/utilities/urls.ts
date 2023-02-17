@@ -29,8 +29,20 @@ export const gotoAdvanced = async (
 		// } else {
 		// 	newParams = { ...currentParams, ...params };
 		// }
+		let makePath = '';
+		if (typeof goToPath === 'string' && goToPath != '') {
+			makePath = goToPath;
+		} else if (typeof goToPath != 'string') {
+			makePath = goToPath.pathname;
+		}
+		if ((makePath === '' || makePath === '/') && window) {
+			makePath = window.location.pathname;
+		}
+		if (makePath.indexOf('?') < 0 && Object.keys(params).length) {
+			makePath += '?';
+		}
 		goToPath =
-			`${typeof goToPath === 'string' ? goToPath : goToPath.pathname}${Object.keys(params).length ? '?' : ''}` +
+			makePath +
 			Object.keys(params)
 				.map(function (key) {
 					return key + '=' + params[key];

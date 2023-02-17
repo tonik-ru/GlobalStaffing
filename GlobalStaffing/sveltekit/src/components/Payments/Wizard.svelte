@@ -35,7 +35,7 @@
 			delete newParams['s'];
 			delete newParams['d'];
 			setTimeout(() => {
-				goto($page.url.pathname, newParams);
+				gotoAdvanced($page.url.pathname, newParams, { replaceState: true });
 			}, 0);
 		}
 		isMounted = true;
@@ -48,7 +48,7 @@
 		setTimeout(() => {
 			// timeout because sometimes link is pressed in wizard which $goto other page with possible other param and this $goto was overwritting that redirect
 			let params = deleteParams({ w: ['pay', 'transfer'] }, true);
-			gotoAdvanced($page.url.pathname, { ...params });
+			gotoAdvanced($page.url.pathname, { ...params }, { replaceState: true });
 		}, 50);
 	});
 

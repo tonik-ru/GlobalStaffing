@@ -1,5 +1,5 @@
 import { writable, derived, type Writable } from 'svelte/store';
-import type { TApps, TMenus } from '../misc/types';
+import type { TMenus } from '../misc/types';
 
 // GENERAL STORES
 class SessionSettingsInitial implements SessionSettingsOutput {

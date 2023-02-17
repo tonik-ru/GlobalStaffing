@@ -240,6 +240,25 @@
 
 	const handleSelection = async () => {
 		let dispatchSelect = true;
+		if ((!items || (items && !items.length)) && selectedValue === '') {
+			selectedValue = undefined;
+		} else if (items && items.length && selectedValue === '' && !selectedItem) {
+			selectedValue = undefined;
+		}
+		if (
+			(items && items.length == 0 && accounts && accounts.length > 0) ||
+			(items && items.length > 0 && accounts && accounts.length > 0 && (items.length != accounts.length || !arraysEqual(accounts, items)))
+		) {
+			items = accounts;
+			itemTextKey = 'displayNameShort';
+			itemValueKey = 'id';
+			itemValue2Key = 'address';
+			console.log('dd-accountsparse');
+		}
+		if (sharedItems != undefined && sharedItems != undefined && sharedItems !== items) {
+			console.log('dd-261');
+			items = sharedItems;
+		}
 
 		console.log(`dd-init`);
 		if (selectedValue !== undefined) {
@@ -472,16 +491,14 @@
 		interacted = false;
 	};
 
-	$: {
-		if (selectedValue) {
-			console.log(selectedValue);
-		}
+	$: if (selectedValue != undefined && selectedValue !== prevSelectedValue) {
+		console.log('run selectedValue update');
+		handleSelection();
 	}
-
-	// $: if (!mountRun && !interacted && selectedValue != undefined && selectedValue !== prevSelectedValue) {
-	// 	console.log(selectedValue);
-	// 	handleSelection();
-	// }
+	$: if (accounts && accounts.length && !items.length) {
+		console.log('run account to items');
+		handleSelection();
+	}
 
 	// $: {
 	// if ((!items || (items && !items.length)) && selectedValue === '') {

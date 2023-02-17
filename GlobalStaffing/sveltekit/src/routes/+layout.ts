@@ -3,14 +3,15 @@ import { handleInit } from '../main-shared';
 // import { readColorScheme } from '../components/Settings/Personal/Appearance.svelte';
 import { readColorScheme } from '../components/Settings/Personal/readColorScheme';
 import Theme from '../services/misc/themes';
-import { themeID, themeData } from '../services/utilities/stores';
+import { themeID, themeData, accountsIncludingSub } from '../services/utilities/stores';
 import { updateStatusBarColor } from '../services/misc/statusBarColor.js';
 import { browserSupportClasses } from '../services/utilities/browsersupport';
-
+import { get } from 'svelte/store';
 import '../css/bootstrap.css';
 import '../css/webapp.css';
 import '../css/bootstrap_low.css';
 import '../css/webapp_low.css';
+import { getAccounts } from '../components/Dashboard/services';
 
 export const ssr = false;
 export const prerender = false;
@@ -20,15 +21,18 @@ const htmlTag = typeof document !== 'undefined' ? document.documentElement : und
 export const load = (async ({ params }) => {
 	await handleInit();
 	await readColorScheme();
+
+	const _accountsIncludingSub = get(accountsIncludingSub);
+	if (!_accountsIncludingSub.length) {
+		await getAccounts({ cache: true, forceNewCache: true });
+	}
+
 	if (htmlTag) {
 		htmlTag.classList.add(...browserSupportClasses());
 	}
 
 	let webName = 'BBA Technology';
-	let tID = 1;
-	const unsubscribe = themeID.subscribe((value) => {
-		tID = value;
-	});
+	const tID = get(themeID);
 	// tID = $themeID;
 	const themeSettings: Theme = new Theme(tID);
 	webName = themeSettings.themeName;

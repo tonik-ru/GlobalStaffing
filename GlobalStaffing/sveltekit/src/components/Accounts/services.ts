@@ -7,19 +7,7 @@ import { loadScript } from '../../services/utilities/general';
 import { getAccounts } from '../Dashboard/services';
 import { LOCATION_API, URLParams } from '../../services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
-import {
-	exchangeTypes,
-	accountType,
-	walletType,
-	type IAccountView3,
-	type TAccountsType,
-	type TApps,
-	type IApp,
-	type TAccountsType2,
-	proxyStateTypes,
-	type IAccountsMethods,
-	EExchange
-} from '../../services/misc/types';
+import { exchangeTypes, accountType, walletType, proxyStateTypes, EExchange } from '../../services/misc/types';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();

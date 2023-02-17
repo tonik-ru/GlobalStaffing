@@ -748,22 +748,19 @@ export class Accounts {
 	};
 
 	transferFromAccount = (id: string | number) => {
-		const loc = location.pathname;
-		gotoAdvanced(`${loc}/?w=transfer&s=${id}`);
+		gotoAdvanced('', { w: 'transfer', s: id });
 	};
 	transferToAccount = (id: string | number) => {
-		const loc = location.pathname;
-		gotoAdvanced(`${loc}/?w=transfer&d=${id}`);
+		gotoAdvanced('', { w: 'transfer', d: id });
 	};
 	payFromAccount = (id: string | number) => {
-		const loc = location.pathname;
-		gotoAdvanced(`${loc}/?w=pay&s=${id}`);
+		gotoAdvanced('', { w: 'pay', s: id });
 	};
 
 	generateAccountContextItems = (account: any, advancedMode = false) => {
 		const a = account;
 		const items = [
-			a.typeAccount == 'debitcard' ? { text: 'Fund Card', value: '1', onClick: () => gotoAdvanced(`/transfer?d=${a.id}`) } : null,
+			a.typeAccount == 'debitcard' ? { text: 'Fund Card', value: '1', onClick: () => gotoAdvanced('/transfer', { d: a.id }) } : null,
 			(a.isTransferAllowed || a.typeAccount == 'debitcard' || a.typeAccount == 'bankconnector') && !a.multiCoin && !a.nftStore && a.typeAccount != 'apiconnector'
 				? { text: 'Account Activity', value: '0', onClick: () => accountActivity(a) }
 				: null,
@@ -953,9 +950,9 @@ export class Transactions {
 		if (!data) return;
 		if (data.Account) {
 			if (data.Account.address) {
-				gotoAdvanced(`/activity?id=${data.Account.address}${data.ID ? `&txtID=${data.ID}` : ''}`);
+				gotoAdvanced('/activity', { id: data.Account.address, txtID: data.ID ? data.ID : null });
 			} else {
-				gotoAdvanced(`/activity?aid=${data.Account.id}${data.ID ? `&txtID=${data.ID}` : ''}`);
+				gotoAdvanced('/activity', { aid: data.Account.id, txtID: data.ID ? data.ID : null });
 			}
 		}
 	};
@@ -1171,7 +1168,7 @@ export const accountActivity = (object: any) => {
 		id = object.address;
 	}
 	if (id) {
-		gotoAdvanced(`/activity?${t}=${id}`);
+		gotoAdvanced('/activity', { [t]: id });
 	} else {
 		gotoAdvanced(`/activity`);
 	}
