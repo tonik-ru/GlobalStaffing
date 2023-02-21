@@ -4079,7 +4079,7 @@ select d.*
 from transactionDetails d inner join transactions t on t.id = d.transactionID 
 where t.id = @id
 order by d.id 
-GO
+go
 
 ALTER proc [dbo].[spGetTransactionFees]
 @customerID int = null,
@@ -6871,14 +6871,15 @@ create or alter proc spSaveTransferEvent
     @nonce bigint=null,
     @rawTx nvarchar(max)=null,
     @toAddress nvarchar(max)=null,
+	@logIndex int=0,
     @txID nvarchar(300)
 as
 	if @id<=0
 	begin
-		if not exists(select * from transferEvents where txID=@txID and toAddress=@toAddress)
+		if not exists(select * from transferEvents where txID=@txID and toAddress=@toAddress and logIndex=@logindex)
 		begin
-			insert transferEvents(amount,blockDate,blockNum,coinCode,network,fromAddress,gasLimit,gasPrice,nonce,rawTx,toAddress,txID)
-			select 	@amount,@blockDate,@blockNum,@coinCode,@network,@fromAddress,@gasLimit,@gasPrice,@nonce,@rawTx,@toAddress,@txID
+			insert transferEvents(amount,blockDate,blockNum,coinCode,network,fromAddress,gasLimit,gasPrice,nonce,rawTx,toAddress,txID,logIndex)
+			select 	@amount,@blockDate,@blockNum,@coinCode,@network,@fromAddress,@gasLimit,@gasPrice,@nonce,@rawTx,@toAddress,@txID,@logIndex
 
 			select SCOPE_IDENTITY() id 
 		end
@@ -6893,7 +6894,6 @@ as
 		end
 	end
 go
-
 
 create or alter proc spGetTransferEvents
 as
