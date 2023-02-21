@@ -434,7 +434,7 @@ Public Class IncomingTransactionHandler
                     Dim cc As CryptoCoin = Coins.FindCoin(T.Coin.CoinCode, T.Coin.Network)
                     Dim bbC As CryptoCoin = Coins.FindCoin(cc.bbCoinCode, "BB")
                     bbCoinCode = bbC.CoinCode
-                    taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbC, toWallet.bbAddress, CoinAmount, (T.TxID & ":" & T.To).ToLower).ConfigureAwait(False)
+                    taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbC, toWallet.bbAddress, CoinAmount, (T.TxID & ":" & T.To & "[" & T.LogIndex.ToString & "]").ToLower).ConfigureAwait(False)
                     pList.Clear()
                     pList.Add(New SqlParameter("@id", -1L))
                     pList.Add(New SqlParameter("@customerID", CustomerID))
