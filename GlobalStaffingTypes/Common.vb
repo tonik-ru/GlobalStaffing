@@ -4,6 +4,7 @@ Imports System.Text.RegularExpressions
 Imports VaultClient
 Imports System.Web
 Imports Soss.Client
+Imports VaultClient.Vault
 
 Public Class Common
     Shared Function ConvertBoolean(ByVal DBField As Object) As Boolean
@@ -419,7 +420,7 @@ Public Class Common
             Else
                 Return "Yesterday"
             End If
-        ElseIf Dt < today Then
+        ElseIf Dt < Today Then
             Return CInt(Today.Subtract(Dt).TotalDays) & " days ago"
         ElseIf Dt >= Today.AddDays(2) Then
             Return "In " & CInt(Dt.Subtract(Today).TotalDays) & " days"
@@ -514,7 +515,7 @@ Public Class Common
                     .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
                     .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
                     .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
-        Return Await vault.AddStringAsync(data)
+        Return Await vault.AddStringAsync(data, Date.MinValue, eTimeLimitType.NoLimit)
     End Function
 
     Public Shared Async Function PollForCachedObjAsync(key As String) As Threading.Tasks.Task(Of Object)

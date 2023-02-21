@@ -185,7 +185,7 @@ Public Class IncomingHandler
         'trList = trans.Where(Function(x) CurrentAddressList.Overlaps(x.From.ToLower.Split(","c)) OrElse CurrentAddressList.Contains(x.To.ToLower)).ToList
         Dim trList = trans.Where(Function(x) _currentAddressList.Contains(x.To.ToLower)).ToList
         For Each TE In trList
-            If IncomingTransactionHandler.SavedEvents.Contains(TE.TxID.ToLower & "-" & TE.To.ToLower) Then Continue For
+            If IncomingTransactionHandler.SavedEvents.Contains(TE.TxID.ToLower & "-" & TE.To.ToLower & "-" & TE.LogIndex.ToString()) Then Continue For
 
             Dim pList As New List(Of SqlParameter)
             pList.Add(New SqlParameter("@amount", TE.Amount))

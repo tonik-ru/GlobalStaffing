@@ -12,6 +12,7 @@ Imports GlobalStaffingService
 Imports System.Configuration
 Imports System.Net.Http
 Imports System.Text
+Imports System.Globalization
 
 Public Class Form1
     Private mainThread As Thread
@@ -62,8 +63,11 @@ Public Class Form1
         Dim trxCoin = New CryptoCoin With {.CoinCode = "TRX", .ContractAddress = "", .Decimals = 6, .isBBNetwork = False, .Network = "TRX"}
         HandlerBase.CN = New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
+        'Dim testText = "This is test text to encode and store it forever in Vault. The we can get it's IDs and check they are stored without deactivation date."
+        'Dim sk = Await Common.SaveVaultStringAsync(testText).ConfigureAwait(False)
 
-        'Dim pk = Common.GetVaultStringAsync("Lnk6b7j561cnt/K5En8B7AgIQahmKiA9RfQDMcpyOOqWirFtypBspUvyUvK5buBRIO5fJ9n9qP4ga88VKRtgGXmKVUHfHrI5cfR3KeSIoCvwC++MTkkLoq5g2yyyPD+/oBhHgpTeDYHEhFkctmzxnaMK8PPH/zLgdYmcVqBSPPhbtxxvGHJmtrRPys/m7pWc").ConfigureAwait(False)
+        'Dim restoredText = Await Common.GetVaultStringAsync("EuiZc8sA5JBcrV6DGTGB/6/gIm5ohP3vReukRe+/qUdu3ke2iLpocdD0k12zBdOqt0pnS2DvYkiiE5RPCh/i40UutgyfQMmZ3za8c2pHNceiKBLKaKfVs4Ayk6c0Ce84kE8lIQuTvQL9XLCKS45N9P0LtPCpKm0WmX4pfeTTYNvN0oKem/iN0W1E2vKlQrR6lvGqSUNt/cYG1UFSiM/02A==").ConfigureAwait(False)
+        'restoredText.ToString()
         'Await GlobalStaffingCrypto.EthBase.Research().ConfigureAwait(False)
         'Await GlobalStaffingCrypto.Crypto.Eth.GetGasPrices1559().ConfigureAwait(False)
         'Await GlobalStaffingCrypto.EthBase.TestNew().ConfigureAwait(False)
@@ -208,13 +212,13 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 6)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler), 9)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 55)
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 152)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 217)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 346)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.QbTransactionHandler), 163)
 
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.TransactionDurationCheckProcessor))
-        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingHandler))
+        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingHandler))
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 40)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingHandler)).ConfigureAwait(False)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CustomerClosingHandler)).ConfigureAwait(False)
@@ -594,6 +598,8 @@ Public Class Form1
     End Function
 
     Private Sub Form1_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        System.Globalization.CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US")
+        System.Globalization.CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US")
         GlobalStaffingCrypto.Services.ServiceFactory.RegisterSingletonService(Of GlobalStaffingCrypto.Services.IWyreWalletService)(Function() GlobalStaffing.Biz.Services.ServiceFactory.GetWyreCustomerWalletService())
         GlobalStaffingCrypto.Services.ServiceFactory.RegisterSingletonService(Of GlobalStaffingCrypto.Services.IWyreApiKeyService)(Function() GlobalStaffing.Biz.Services.ServiceFactory.GetWyreApiKeyService())
         GlobalStaffing.Biz.Services.ServiceFactory.RegisterSingletonService(Of GlobalStaffing.ILogger)(Function() New Logger())

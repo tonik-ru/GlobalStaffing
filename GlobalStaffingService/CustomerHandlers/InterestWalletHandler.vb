@@ -1052,10 +1052,10 @@ Public Class InterestWalletHandler
 
                 Dim txPg = Await api.GetClientTransactionsAsync(A.InvestAccountID).ConfigureAwait(False)
                 Dim mtx = txPg.results.FirstOrDefault(Function(x) x.external_tx_id = T.ParentTransactionID)
-                While mtx Is Nothing AndAlso Not String.IsNullOrEmpty(txPg.next) AndAlso txPg.count > 0
-                    txPg = Await api.GetClientTransactionsAsync(nextUrl:=txPg.next).ConfigureAwait(False)
-                    mtx = txPg.results.FirstOrDefault(Function(x) x.external_tx_id = T.ParentTransactionID)
-                End While
+                'While mtx Is Nothing AndAlso Not String.IsNullOrEmpty(txPg.next) AndAlso txPg.count > 0
+                '    txPg = Await api.GetClientTransactionsAsync(nextUrl:=txPg.next).ConfigureAwait(False)
+                '    mtx = txPg.results.FirstOrDefault(Function(x) x.external_tx_id = T.ParentTransactionID)
+                'End While
                 If mtx Is Nothing Then
                     Dim acc = (Await api.GetClientBalancesAsync(A.InvestAccountID).ConfigureAwait(False))?.FirstOrDefault(Function(x) x.asset_id.ToLower = T.coinCode.ToLower)
                     If acc IsNot Nothing Then
@@ -1164,10 +1164,10 @@ Public Class InterestWalletHandler
             ElseIf T.typeID = eInvestTransactionType.Withdrawal Then
                 Dim txPg = Await api.GetClientTransactionsAsync(A.InvestAccountID).ConfigureAwait(False)
                 Dim mtx = txPg?.results.FirstOrDefault(Function(x) x.id = T.marketTxID)
-                While mtx Is Nothing AndAlso Not String.IsNullOrEmpty(txPg.next) AndAlso txPg.count > 0
-                    txPg = Await api.GetClientTransactionsAsync(nextUrl:=txPg.next).ConfigureAwait(False)
-                    mtx = txPg.results.FirstOrDefault(Function(x) x.id = T.marketTxID)
-                End While
+                'While mtx Is Nothing AndAlso Not String.IsNullOrEmpty(txPg.next) AndAlso txPg.count > 0
+                '    txPg = Await api.GetClientTransactionsAsync(nextUrl:=txPg.next).ConfigureAwait(False)
+                '    mtx = txPg.results.FirstOrDefault(Function(x) x.id = T.marketTxID)
+                'End While
                 If mtx?.status = CoinChangeApi.Model.eTransactionStatus.SUCCESS Then
                     Dim txID = If(mtx.txhash, T.marketTxID)
                     Dim d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(txID, coin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)

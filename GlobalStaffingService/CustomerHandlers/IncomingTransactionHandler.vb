@@ -74,7 +74,7 @@ Public Class IncomingTransactionHandler
     Public Shared Async Function RemoveEvent(CN As SqlConnection, T As TransferEvent) As Task
         Await EventsSync.WaitAsync().ConfigureAwait(False)
         Try
-            SavedEvents.Add(T.TxID.ToLower & "-" & T.To.ToLower())
+            SavedEvents.Add(T.TxID.ToLower & "-" & T.To.ToLower() & "-" & T.LogIndex.ToString())
             If Events IsNot Nothing Then
                 Events.Remove(T)
             End If
