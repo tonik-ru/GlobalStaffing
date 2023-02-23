@@ -9,9 +9,10 @@
 	import EditAccount from './EditAccount.svelte';
 	import { Accounts as DashboardAccounts, AccountsInterface as AccountsDashboard } from '../Dashboard/services';
 	import AccountDetails from '../Dashboard/AccountDetails.svelte';
-	import { exchangeTypes, getKeyByValue, accountType, type THTMLElementEvent, type IAccountView3 } from '../../services/misc/types';
+	import { exchangeTypes, getKeyByValue } from '../../services/misc/types';
 	import Wizard from './Wizard.svelte';
 	import { URLParams } from '../../services/utilities/urls';
+	import type { IAccountView3, TKeyboardEvent, TMouseEvent } from '../../global';
 
 	const core = new Accounts();
 	let ref;
@@ -51,8 +52,8 @@
 		}
 	};
 
-	const accountClick = (node: THTMLElementEvent<HTMLDivElement>, account: number, type: string) => {
-		let target = node ? node.target : '';
+	const accountClick = (node: TMouseEvent, account: number, type: string) => {
+		let target = node ? node.target as Element : '';
 		if (
 			target &&
 			typeof target !== 'string' &&
@@ -89,17 +90,17 @@
 		return categories;
 	};
 
-	const handleKeyUp = (toggleList: Function, type: string) => (e: THTMLElementEvent<HTMLSpanElement>) => {
+	const handleKeyUp = (e: TKeyboardEvent, toggleList: Function, type: string) => {
 		runA11yKeyup(e, toggleList, type);
 	};
 
-	const handleKeyUp2 = (wallet: any & { showSubAccounts: boolean }) => (e: THTMLElementEvent<HTMLSpanElement>) => {
+	const handleKeyUp2 = (e: TKeyboardEvent, wallet: IAccountView3 & { showSubAccounts: boolean }) => {
 		runA11yKeyup(e, () => {
 			!wallet.showSubAccounts ? (wallet.showSubAccounts = true) : (wallet.showSubAccounts = false);
 		});
 	};
 
-	const handleClick = (i: number, type: string) => (el: THTMLElementEvent<HTMLDivElement>) => {
+	const handleClick = (el: TMouseEvent, i: number, type: string) => {
 		accountClick(el, i, type);
 	};
 </script>
@@ -145,7 +146,7 @@
 						{#if filterAccounts == 1 || filterAccounts == 2}
 							{#if $AccountsInterface.objects.wallets.length > 0}
 								<div class="mb-1 d-flex jc-between ai-c wallets_title" class:mb-4={$AccountsInterface.states.showWallets == false} class:dn-i={$AccountsInterface.ui.w_count == 0}>
-									<span class="d-flex flex-row c-p ai-c gap-2 ns" role="button" tabindex="0" on:keyup={handleKeyUp(core.toggleList, 'wallets')} on:click={() => core.toggleList('wallets')}>
+									<span class="d-flex flex-row c-p ai-c gap-2 ns" role="button" tabindex="0" on:keyup={(e) => handleKeyUp(e, core.toggleList, 'wallets')} on:click={() => core.toggleList('wallets')}>
 										<span class="bg-default p-1 br-100 lh-1 d-flex ai-c jc-c" style="width:26px; height:26px;">
 											<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsInterface.states.showWallets ? 'r45' : ''}" />
 										</span>
@@ -173,7 +174,7 @@
 											{#if $AccountsInterface.ui.ref.wallets[i]}
 												<div class="account_wrp" bind:this={$AccountsInterface.ui.ref.wallets[i]}>
 													<div class="accounts_w">
-														<div class="g-r flex-wrap account_i ai-c ss c-p" class:mb-0={wallet.multiCoin} on:keyup on:click={handleClick(i, 'wallet')}>
+														<div class="g-r flex-wrap account_i ai-c ss c-p" class:mb-0={wallet.multiCoin} on:keyup on:click={(e) => handleClick(e, i, 'wallet')}>
 															{#if $device.desktop}
 																<div class="g-c maxW5 w5 nowrap mx-2">
 																	<ToggleSwitch
@@ -246,7 +247,7 @@
 																		{#each wallet.subAccounts as sub, i}
 																			{#if sub.coins && sub.coins.length}
 																				<!-- transition:fly|local={{ duration: 160 + (i > 5 ? 250 : i * 50), y: -25 }} -->
-																				<div class="mw_i dt bg-white ss br-100 p-1 ps-2 pe-3 w100 c-p" on:keyup on:click={handleClick(i, 'wallet')}>
+																				<div class="mw_i dt bg-white ss br-100 p-1 ps-2 pe-3 w100 c-p" on:keyup on:click={(e) => handleClick(e, i, 'wallet')}>
 																					<div class="d-flex jc-around ai-c gap-3">
 																						<div class="d-flex flex-row ai-c gap-2 w25">
 																							<span>
@@ -275,7 +276,7 @@
 																	class="mw_exp w100 db text-center fs75 t-6 text-muted-light ns c-p d-flex jc-c ac-c gap-2"
 																	role="button"
 																	tabindex="0"
-																	on:keyup={handleKeyUp2(wallet)}
+																	on:keyup={(e) => handleKeyUp2(e, wallet)}
 																	on:click={() => (!wallet.showSubAccounts ? (wallet.showSubAccounts = true) : (wallet.showSubAccounts = false))}
 																>
 																	<span>{!wallet.showSubAccounts ? 'Expand Wallets' : 'Collapse Wallets'}</span>
@@ -293,7 +294,7 @@
 						{#if filterAccounts == 1 || filterAccounts == 3}
 							{#if $AccountsInterface.objects.apps.length > 0}
 								<div class="mb-1 d-flex jc-between apps_title" class:mb-4={!$AccountsInterface.states.showApps} class:dn-i={$AccountsInterface.ui.a_count == 0}>
-									<span class="d-flex flex-row c-p ai-c gap-2" role="button" tabindex="0" on:keyup={handleKeyUp(core.toggleList, 'apps')} on:click={() => core.toggleList('apps')}>
+									<span class="d-flex flex-row c-p ai-c gap-2" role="button" tabindex="0" on:keyup={(e) => handleKeyUp(e, core.toggleList, 'apps')} on:click={() => core.toggleList('apps')}>
 										<span class="bg-default p-1 br-100 lh-1 d-flex ai-c jc-c" style="width:26px; height:26px;">
 											<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsInterface.states.showApps ? 'r45' : ''}" />
 										</span>
@@ -356,7 +357,7 @@
 						{#if filterAccounts == 1 || filterAccounts == 4}
 							{#if $AccountsInterface.objects.banks.length > 0}
 								<div class="mb-1 d-flex jc-between banks_title" class:mb-4={!$AccountsInterface.states.showBanks} class:dn-i={$AccountsInterface.ui.b_count == 0}>
-									<span class="d-flex flex-row c-p ai-c gap-2" role="button" tabindex="0" on:keyup={handleKeyUp(core.toggleList, 'banks')} on:click={() => core.toggleList('banks')}>
+									<span class="d-flex flex-row c-p ai-c gap-2" role="button" tabindex="0" on:keyup={(e) => handleKeyUp(e, core.toggleList, 'banks')} on:click={() => core.toggleList('banks')}>
 										<span class="bg-default p-1 br-100 lh-1 d-flex ai-c jc-c" style="width:26px; height:26px;">
 											<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsInterface.states.showBanks ? 'r45' : ''}" />
 										</span>
@@ -417,7 +418,7 @@
 						{#if filterAccounts == 1 || filterAccounts == 5}
 							{#if $AccountsInterface.objects.cards.length > 0}
 								<div class="mb-1 d-flex jc-between cards_title" class:mb-4={!$AccountsInterface.states.showCards} class:dn-i={$AccountsInterface.ui.c_count == 0}>
-									<span class="d-flex flex-row c-p ai-c gap-2" role="button" tabindex="0" on:keyup={handleKeyUp(core.toggleList, 'cards')} on:click={() => core.toggleList('cards')}>
+									<span class="d-flex flex-row c-p ai-c gap-2" role="button" tabindex="0" on:keyup={(e) => handleKeyUp(e, core.toggleList, 'cards')} on:click={() => core.toggleList('cards')}>
 										<span class="bg-default p-1 br-100 lh-1 d-flex ai-c jc-c" style="width:26px; height:26px;">
 											<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsInterface.states.showCards ? 'r45' : ''}" />
 										</span>
@@ -442,7 +443,7 @@
 									>
 										{#each $AccountsInterface.objects.cards as cards, i}
 											<div class="account_wrp" bind:this={$AccountsInterface.ui.ref.cards[i]}>
-												<div class="g-r flex-wrap ai-c ss c-p account_i" on:keyup on:click={handleClick(i, 'card')}>
+												<div class="g-r flex-wrap ai-c ss c-p account_i" on:keyup on:click={(e) => handleClick(e, i, 'card')}>
 													{#if $device.desktop}
 														<div class="g-c maxW5 w5 nowrap mx-2">
 															<ToggleSwitch disabledGrayscale={false} checked={cards.favorite} on:change={() => core.pinChange(cards)} />
