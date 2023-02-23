@@ -12,8 +12,8 @@
 		// data: any = {},
 		reinitAccountsOnDestroy = true,
 		startingType = 1,
-		onMountURLParameter: any = { w: 'wallet' },
-		onDestroyURLParameter: any = { w: null },
+		onMountURLParameter = { w: 'wallet' },
+		onDestroyURLParameter = { w: null },
 		advancedMode = false;
 
 	const dispatch = createEventDispatcher(),
