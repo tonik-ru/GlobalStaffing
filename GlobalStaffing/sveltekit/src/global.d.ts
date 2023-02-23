@@ -190,7 +190,9 @@ export type TMouseEvent = MouseEvent & { currentTarget: EventTarget & HTMLElemen
 
 export type TApps = Array<IApp>;
 
-export type TAccountsType2 = Array<IAccountView3 & {app : TApps}>;
+export type TAccountsType = IAccountView3 & {app : TApps};
+
+export type TAccountsTypes = Array<TAccountsType>;
 
 export type TBankAccounts = Array<ILookupItem>;
 
@@ -335,10 +337,10 @@ export interface IAccountsMethods {
 		b_count: number,
 		showWizard: boolean,
 		ref: {
-			wallets: TAccountsType2,
-			apps: TAccountsType2,
-			cards: TAccountsType2,
-			banks: TAccountsType2,
+			wallets: TAccountsTypes,
+			apps: TAccountsTypes,
+			cards: TAccountsTypes,
+			banks: TAccountsTypes,
 		}
 	},
 	account: {
@@ -389,11 +391,11 @@ export interface IAccountsMethods {
 			text: string,
 			type: string
 		},
-		accounts: TAccountsType2,
-		wallets: TAccountsType2,
-		apps: TAccountsType2,
-		cards: TAccountsType2,
-		banks: TAccountsType2,
+		accounts: TAccountsTypes,
+		wallets: TAccountsTypes,
+		apps: TAccountsTypes,
+		cards: TAccountsTypes,
+		banks: TAccountsTypes,
 		plaids: TPlaids,
 		authentication_atempt: number,
 		authentication: any,
@@ -422,29 +424,33 @@ export interface IAccountsMethods {
 	}
 }
 
+export interface IAccountEditMethodsData {
+	name: string,
+	secretKey: string,
+	type: number,
+	appID: number,
+	favorite: boolean,
+	bankName: string,
+	typeAccount: string,
+	blockchainInternalURL: string,
+	isBB: boolean,
+	isCreditAccount: boolean,
+	blockchainExternalURL: string,
+	bankID: string,
+	forceOriginalBlockchain: boolean,
+	coins: [],
+	plaidID: number,
+	lockedType: string,
+	tag: string,
+	isSecretKeyExists: boolean,
+	forwardToGroupID: number,
+	multiCoin: boolean,
+	status: number
+};
+
 export interface IAccountEditMethods {
 	open: boolean,
-	data: {
-		name: string,
-		secretKey: string,
-		type: number,
-		appID: number,
-		favorite: boolean,
-		bankName: string,
-		typeAccount: string,
-		blockchainInternalURL: string,
-		isBB: boolean,
-		isCreditAccount: boolean,
-		blockchainExternalURL: string,
-		bankID: string,
-		forceOriginalBlockchain: boolean,
-		coins: [],
-		plaidID: number,
-		lockedType: string,
-		tag: string,
-		isSecretKeyExists: boolean,
-		forwardToGroupID: number
-	},
+	data:IAccountEditMethodsData,
 	app: {
 		apiKey: string,
 		exchangeID: number,
@@ -453,7 +459,8 @@ export interface IAccountEditMethods {
 		bankName: string,
 		autoReplenish: boolean,
 		autoReplinishMinTrigger: number,
-		autoReplinishAmount: number
+		autoReplinishAmount: number,
+		status: number
 	}
 };
 /* END: Accounts */

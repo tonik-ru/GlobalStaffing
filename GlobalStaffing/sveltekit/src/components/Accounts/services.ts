@@ -8,7 +8,7 @@ import { getAccounts } from '../Dashboard/services';
 import { LOCATION_API, URLParams } from '../../services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
 import { exchangeTypes, accountType, walletType, proxyStateTypes } from '../../services/misc/types';
-import type { EExchange, IAccountEditMethods, IAccountsMethods, ISaveAccountRequestDataObject, TApps, TProxies } from '../../global';
+import type { EExchange, IAccountEditMethods, IAccountEditMethodsData, IAccountsMethods, IAccountView3, IApp, ISaveAccountRequestDataObject, TAccountsType, TAccountsTypes, TApps, TProxies } from '../../global';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -539,7 +539,7 @@ export class Accounts {
 		];
 	};
 
-	saveAccount = async (e: any) => {
+	saveAccount = async (e: IAccountEditMethodsData | TAccountsType) => {
 		const response = await fetch.POSTJSON('SaveAccount', { data: e });
 		if (response.ok) {
 			return true;
@@ -660,9 +660,9 @@ export class Accounts {
 				wallets[index].showSubAccounts = true;
 			}
 
-			let apps: TAccountsType2 = [];
-			let cards: TAccountsType2 = [];
-			let banks: TAccountsType2 = [];
+			let apps: TAccountsTypes = [];
+			let cards: TAccountsTypes = [];
+			let banks: TAccountsTypes = [];
 			const responseApps = await getApps(forcePull);
 			if (responseApps.length) {
 				apps = res.filter((e: IAccountView3) => {
