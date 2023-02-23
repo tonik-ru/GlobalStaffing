@@ -188,6 +188,14 @@ export type TKeyboardEvent = KeyboardEvent & { currentTarget: EventTarget & HTML
 
 export type TMouseEvent = MouseEvent & { currentTarget: EventTarget & HTMLElement; };
 
+export type TApps = Array<IApp>;
+
+export type TAccountsType2 = Array<IAccountView3 & {app : TApps}>;
+
+export type TBankAccounts = Array<ILookupItem>;
+
+export type TPlaids = Array<IPlaid>;
+
 export interface IGetSessionSettingsPayload {
 	approvals?: boolean;
 	menu?: boolean;
@@ -431,6 +439,164 @@ export interface IAccountCoinView {
 	coinCodeDisplay?: string;
 }
 
+export interface IAccountNFTAssetTag {
+    id?: string;
+    tag?: string;
+    tag2?: string;
+    displayOrder?: number;
+    color?: string;
+    icon?: string;
+    dueDate?: Date;
+    parent?: string;
+
+    status?: EEStatus;
+    usedCount?: number;
+}
+
+export interface IAccountNFTAttachment {
+    id?: number;
+    name?: string;
+    type?: EEType;
+    filename?: string;
+    startDate?: Date;
+    endDate?: Date;
+    renewInterval?: number;
+
+    data?: string;
+    bytes?: number;
+
+    status?: EEStatus;
+}
+
+export interface IAccountNFTAssetLock {
+    LockBy?: ILookupItem;
+    LockDate?: Date;
+    systemLock?: boolean;
+
+    VersionStamp?: number;
+    status?: EEStatus;
+}
+
+export interface IAccountNFTAssetHistory {
+    id?: number;
+    type?: EEChangeType;
+    reason?: EEChangeReason;
+    createDate?: Date;
+    createBy?: string;
+    notes?: string;
+
+    poNumber?: string;
+    salesNumber?: string;
+    fromAddress?: string;
+    toAddress?: string;
+    trackingNumber?: string;
+    cost?: number;
+    shippingCost?: number;
+    taxCost?: number;
+    images?: Array<IAccountNFTAttachment>;
+
+    status?: EEStatus;
+}
+
+export interface IAccountNFTAssetTask {
+    id?: number;
+    createBy?: string;
+    createDate?: Date;
+    closeDate?: Date;
+    title?: string;
+    url?: string;
+    platform?: EETicketPlatform;
+}
+
+export interface IAccountNFTAsset {
+    id?: number;
+    nftID?: number;
+    serialNumber?: string;
+    minerName?: string;
+    power?: number;
+    brand?: string;
+    name?: string;
+    description?: string;
+    OutputTH?: number;
+    tags?: Array<IAccountNFTAssetTag>;
+    images?: Array<IAccountNFTAttachment>;
+    lock?: IAccountNFTAssetLock;
+
+    imagesData?: Array<string>;
+
+    address?: string;
+    createDate?: Date;
+    internalName?: string;
+    ipAddress?: string;
+    macAddress?: string;
+    psuSerialNumber?: string;
+    hostingType?: EEHostingType;
+    sellerWarrantyDate?: Date;
+    manufWarrantyDate?: Date;
+
+    hashrateLabels?: Array<string>;
+    hashrateValues?: Array<number>;
+    activeStatus?: EEActiveStatus;
+    currentHashrate?: number;
+    avgHashrate?: number;
+    upTimeMinutes?: number;
+    upTime?: string;
+    history?: Array<IAccountNFTAssetHistory>;
+    historyCount?: number;
+    tasks?:Array<IAccountNFTAssetTask>;
+    tasksCount?: number;
+    ticketCount?: number;
+
+    forceSaveTags?: boolean;
+    status?: EEStatus;
+
+    coinCode?: string;
+}
+
+export interface INFTOwner {
+    mappingID?: number;
+    emailAddress?: string;
+    customerID?: number;
+    ownershipPercent?: number;
+    customerName?: string;
+    userName?: string;
+    paymentAccountID?: number;
+    nftName?: string;
+    nftDate?: Date;
+}
+
+export interface IAccountNFTLocationView1 {
+    id?: number;
+    name?: string;
+}
+
+export interface INFTHarvestData {
+    type?: EENFTHarvestDataType;
+    accessKey?: string;
+    userID?: string;
+    apiKey?: string;
+    accountName?: string;
+    minimalPaymentAmount?: string;
+}
+
+export interface IAccountNFT {
+    assets?: Array<IAccountNFTAsset>;
+    name?: string;
+    nftType?: EENftContractType;
+    owners?: Array<INFTOwner>;
+    id?: number;
+    location?: IAccountNFTLocationView1;
+    attachments?: Array<IAccountNFTAttachment>;
+
+    poolURL?: string;
+    poolMinWithdrawAmount?: number;
+    pendingBalance?: number;
+    pendingBalanceFiat?: number;
+    pendingBalanceCheckDate?: Date;
+    coinCode?: string;
+    harvestList?: Array<INFTHarvestData>;
+}
+
 export interface IAccountView1 {
 	id?: number;
 	name?: string;
@@ -480,4 +646,70 @@ export interface IAccountView3 extends IAccountView2 {
 	status?: EEStatus;
 
 	subAccounts?: Array<IAccountView3>;
+}
+
+export interface IApp {
+    id?: number;
+    groupID?: number;
+    recreateInterval?: number;
+    name?: string;
+    displayName?: string;
+    exchangeID?: EExchange;
+    apiKey?: string;
+    isSecretKeyExists?: boolean;
+    isSignerKeyExists?: boolean;
+    bankID?: string;
+    bankName?: string;
+    bbWalletAddress?: string;
+    bbWalletSecretKey?: string;
+    network?: string;
+    plaidID?: number;
+    cardExternalID?: string;
+    wyreUserID?: string;
+    autoReplenish?: boolean;
+    autoReplinishMinTrigger?: number;
+    autoReplinishAmount?: number;
+    proxyID?: number;
+    locked?: boolean;
+    lockedType?: EEAppLockType;
+    investTypeID?: EEInvestAccountType;
+    archiveDate?: Date;
+    archiveScanDate?: Date;
+    archiveLastTransferDate?: Date;
+    useIntermediate?: EEChoice;
+    clearGas?: EEChoice;
+    tag?: string;
+    bbWallet?: string;
+    secretKeyExposedDate?: Date;
+    forwardToGroupID?: number;
+
+    type?: EEAppType;
+    withdrawAvailable?: boolean;
+    wireAvailable?: boolean;
+    status?: EEStatus;
+
+    secretKey?: string;
+    bbSecretKeyID?: string;
+    forceOriginalBlockchain?: boolean;
+    reserveWalletNetwork?: string;
+    Provider?: EENetworkProvider;
+    ProviderData?: string;
+    coins?: Array<ICryptoCoinView1>;
+}
+
+export interface IPlaidAccountView1 {
+    id?: number;
+    name?: string;
+    officialName?: string;
+    mask?: string;
+    maskCustom?: string;
+}
+
+export interface IPlaid {
+	id?: number;
+	name?: string;
+	institutionID?: string;
+	institutionName?: string;
+
+	accounts?: Array<IPlaidAccountView1>;
 }
