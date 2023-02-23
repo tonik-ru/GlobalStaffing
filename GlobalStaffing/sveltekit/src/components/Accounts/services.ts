@@ -7,7 +7,8 @@ import { loadScript } from '../../services/utilities/general';
 import { getAccounts } from '../Dashboard/services';
 import { LOCATION_API, URLParams } from '../../services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
-import { exchangeTypes, accountType, walletType, proxyStateTypes, EExchange } from '../../services/misc/types';
+import { exchangeTypes, accountType, walletType, proxyStateTypes } from '../../services/misc/types';
+import type { EExchange, IAccountEditMethods, IAccountsMethods, ISaveAccountRequestDataObject, TApps, TProxies } from '../../global';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -141,7 +142,7 @@ const AccountsMethods: IAccountsMethods = {
 export const VisibleAccountsCount = writable(0);
 export const AccountsInterface = writable(clone(AccountsMethods));
 
-const AccountEditMethods: any = {
+const AccountEditMethods: IAccountEditMethods = {
 	open: false,
 	data: {
 		name: '',
@@ -183,7 +184,7 @@ let handleAPIInput_tmr: NodeJS.Timeout;
 export class Accounts {
 	init = async () => {
 		const _AccountsInterface = get(AccountsInterface);
-		const _accounts: any[] = get(accountsIncludingSub);
+		const _accounts = get(accountsIncludingSub);
 
 		const wallets = [];
 		for (const account of _accounts) {
@@ -280,7 +281,7 @@ export class Accounts {
 				const appResponse = await response.json();
 
 				// CREATE ACCOUNT FOR JUST CREATED APP
-				const accountObj: any = {};
+				const accountObj: ISaveAccountRequestDataObject = {};
 				accountObj.id = -1;
 				accountObj.type = _AccountsInterface.account.type == accountType.IncomeWallet ? 2 : _AccountsInterface.account.type;
 				accountObj.appID = appResponse.app.id;
@@ -343,7 +344,7 @@ export class Accounts {
 		} else if (_AccountsInterface.account.type == accountType.Exchange) {
 			// IF API CONNECTOR
 			_AccountsInterface.ui.wizardTitle = 'New API Connector';
-			const selectedAPI: any = _AccountsInterface.ui.apiConnectors.filter((type: any) => type.value == _AccountsInterface.account.exchangeID);
+			const selectedAPI = _AccountsInterface.ui.apiConnectors.filter((type) => type.value == _AccountsInterface.account.exchangeID);
 			_AccountsInterface.account.apiKey = '';
 			_AccountsInterface.account.secretKey = '';
 			_AccountsInterface.account.proxyID = 0;
@@ -440,11 +441,11 @@ export class Accounts {
 		}, 1000);
 	};
 
-	extractProxyName = (selectedID: string | number, list: any) => {
+	extractProxyName = (selectedID: string | number, list: TProxies) => {
 		const _AccountsInterface = get(AccountsInterface);
 		let proxyString = '';
 		if (list.length > 0 && selectedID > 0) {
-			const ps = list.filter((proxy: any) => proxy.id == selectedID);
+			const ps = list.filter((proxy) => proxy.id == selectedID);
 			proxyString = ps[0].proxy;
 		}
 		_AccountsInterface.account.proxy = proxyString;
@@ -501,7 +502,7 @@ export class Accounts {
 				updateStore.value = _AccountsInterface;
 				updateStore.update();
 			},
-			onExit: async function (err: any, metadata: any) {
+			onExit: async function () {
 				const linkHandler: any = window['linkHandler'];
 				if (!linkHandler) return;
 				linkHandler.destroy();

@@ -751,3 +751,13 @@ export interface IPlaid {
 
 	accounts: Array<IPlaidAccountView1>;
 }
+
+export interface ISaveAccountRequestDataObject {
+	id?: number;
+	type?: number;
+	appID?: number;
+	name?: string;
+	favorite?: boolean;
+	exchangeID?: number;
+	status?: number;
+}
