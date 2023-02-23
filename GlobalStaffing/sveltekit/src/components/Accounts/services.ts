@@ -663,13 +663,13 @@ export class Accounts {
 			let apps: TAccountsTypes = [];
 			let cards: TAccountsTypes = [];
 			let banks: TAccountsTypes = [];
-			const responseApps = await getApps(forcePull);
+			const responseApps: TApps = await getApps(forcePull);
 			if (responseApps.length) {
 				apps = res.filter((e: IAccountView3) => {
 					return e.type === accountType.Exchange;
 				});
 				for (let index = 0; index < apps.length; index++) {
-					apps[index].app = responseApps.filter((e: any) => {
+					apps[index].app = responseApps.filter((e) => {
 						return e.id == apps[index].appID;
 					});
 				}
