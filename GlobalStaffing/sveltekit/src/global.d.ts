@@ -4,13 +4,13 @@
 
 declare namespace svelte.JSX {
 	type HTMLAttrs<T> = {
-		[key in keyof EventList as `on${key}`]?: CustomEventHandler<T, EventList[key]>;
+		[key in keyof EventList as `on${key}`]: CustomEventHandler<T, EventList[key]>;
 	};
 	interface HTMLAttributes<T> extends HTMLAttrs<T> {
-		hover?: CompositionEventHandler<T>;
-		leave?: CompositionEventHandler<T>;
-		'overflow-y'?: any; // BottomPane component CupertinoPane
-		'hide-on-bottom'?: any; // BottomPane component CupertinoPane
+		hover: CompositionEventHandler<T>;
+		leave: CompositionEventHandler<T>;
+		'overflow-y': any; // BottomPane component CupertinoPane
+		'hide-on-bottom': any; // BottomPane component CupertinoPane
 	}
 }
 
@@ -197,45 +197,45 @@ export type TBankAccounts = Array<ILookupItem>;
 export type TPlaids = Array<IPlaid>;
 
 export interface IGetSessionSettingsPayload {
-	approvals?: boolean;
-	menu?: boolean;
-	announcements?: boolean;
-	escrow?: boolean;
-	gasPrices?: boolean;
-	notifications?: boolean;
+	approvals: boolean;
+	menu: boolean;
+	announcements: boolean;
+	escrow: boolean;
+	gasPrices: boolean;
+	notifications: boolean;
 }
 
 export interface ICryptoCoinView1 {
-	coinCode?: string;
-	coinCodeDisplay?: string;
-	decimals?: number;
-	network?: string;
-	isCredit?: boolean;
-	displayName?: string;
+	coinCode: string;
+	coinCodeDisplay: string;
+	decimals: number;
+	network: string;
+	isCredit: boolean;
+	displayName: string;
 }
 
 export interface ILookupItem {
-	ID?: string;
-	Value?: string;
-	Selected?: boolean;
+	ID: string;
+	Value: string;
+	Selected: boolean;
 }
 
 export interface IAnnouncement {
-	id?: number;
-	type?: EEAnnouncementType;
-	dt?: Date;
-	title?: string;
-	text?: string;
-	lastViewed?: Date;
+	id: number;
+	type: EEAnnouncementType;
+	dt: Date;
+	title: string;
+	text: string;
+	lastViewed: Date;
 }
 
 export interface IProxy {
-	id?: number;
-	zoneName?: string;
-	proxyZoneID?: number;
-	name?: string;
-	proxy?: string;
-	proxyStatus?: number;
+	id: number;
+	zoneName: string;
+	proxyZoneID: number;
+	name: string;
+	proxy: string;
+	proxyStatus: number;
 }
 
 /* START: BBA GLOBALS */
@@ -252,7 +252,7 @@ declare interface SessionSettingsOutput {
 	isSuperUser: boolean;
 	isMasterUser: boolean;
 	tokenDt: string;
-	publicTokens?: {
+	publicTokens: {
 		coinCode: string;
 		coinCodeDisplay: string;
 		decimals: number;
@@ -260,7 +260,7 @@ declare interface SessionSettingsOutput {
 		isCredit: boolean;
 		displayName: string;
 	}[];
-	headerMenu?: {
+	headerMenu: {
 		[key: string]: string;
 	};
 	customerName: string;
@@ -324,392 +324,430 @@ interface User2 {
 /* START: Accounts */
 export interface IAccountsMethods {
 	ui: {
-		createType?: number, // used on UI to determine what account type is being created
-		wizardTitle?: string,
-		newMultiCoinWallet?: boolean,
-		apiConnectors: Array<{text?: string, value?: number, disabled?: boolean}>,
+		createType: number, // used on UI to determine what account type is being created
+		wizardTitle: string,
+		newMultiCoinWallet: boolean,
+		apiConnectors: Array<{text: string, value: number, disabled?: boolean}>,
 		//allowCreate : false,
-		w_count?: number,
-		a_count?: number,
-		c_count?: number,
-		b_count?: number,
-		showWizard?: boolean,
+		w_count: number,
+		a_count: number,
+		c_count: number,
+		b_count: number,
+		showWizard: boolean,
 		ref: {
-			wallets?: TAccountsType2,
-			apps?: TAccountsType2,
-			cards?: TAccountsType2,
-			banks?: TAccountsType2,
+			wallets: TAccountsType2,
+			apps: TAccountsType2,
+			cards: TAccountsType2,
+			banks: TAccountsType2,
 		}
 	},
 	account: {
-		type?: number,
-		bankID?: string | undefined, // wallet address or < NEW > if new wallet
+		type: number,
+		bankID: string | undefined, // wallet address or < NEW > if new wallet
 		name: string, // app name
 		// bankName: '', // coinCode
 		coins: Array<{coinCode: string | undefined, network: string | undefined}>,
-		wyreUserID?: string | undefined,
-		exchangeID?: EExchange | undefined,
-		id?: number,
-		apiKey?: string, //
-		secretKey?: string, //
-		appID?: string, //
-		proxyID?: number, //
-		proxy?: string, //
-		tag?: string, //
-		lockedType?: number, // coin exchange dropdown
-		status?: number,
-		favorite?: boolean,
-		recreateInterval?: number,
-		autoReplenish?: boolean,
-		useIntermediate?: boolean,
-		threatMonitor?: boolean,
-		clearGas?: number, // 2 is NO
-		forwardToGroupID?: number | undefined,
-		forceOriginalBlockchain?: boolean
+		wyreUserID: string | undefined,
+		exchangeID: EExchange | undefined,
+		id: number,
+		apiKey: string, //
+		secretKey: string, //
+		appID: string, //
+		proxyID: number, //
+		proxy: string, //
+		tag: string, //
+		lockedType: number, // coin exchange dropdown
+		status: number,
+		favorite: boolean,
+		recreateInterval: number,
+		autoReplenish: boolean,
+		useIntermediate: boolean,
+		threatMonitor: boolean,
+		clearGas: number, // 2 is NO
+		forwardToGroupID: number | undefined,
+		forceOriginalBlockchain: boolean
 	},
 	objects: {
-		bankAccounts?: TBankAccounts,
-		coinExchanges?: Array<{text?: string, value?: number}>,
+		bankAccounts: TBankAccounts,
+		coinExchanges: Array<{text: string, value: number}>,
 		monitorWallet: {
-			coinCode?: string | undefined,
-			network?: string | undefined,
-			availableNetworks?: string[]
+			coinCode: string | undefined,
+			network: string | undefined,
+			availableNetworks: string[]
 		},
-		forwardToWallets?: string[],
+		forwardToWallets: string[],
 		proxyList: TProxies,
 		plaid: {
-			plaidMeta?: any,
-			plaidToken?: string | undefined,
-			plaidLoaded?: boolean,
-			plaidError?: any
+			plaidMeta: any,
+			plaidToken: string | undefined,
+			plaidLoaded: boolean,
+			plaidError: any
 		},
 		modal: {
-			open?: boolean,
-			title?: string,
-			text?: string,
-			type?: string
+			open: boolean,
+			title: string,
+			text: string,
+			type: string
 		},
-		accounts?: TAccountsType2,
+		accounts: TAccountsType2,
 		wallets: TAccountsType2,
 		apps: TAccountsType2,
 		cards: TAccountsType2,
 		banks: TAccountsType2,
-		plaids?: TPlaids,
-		authentication_atempt?: number,
-		authentication?: any,
-		wallet_id?: number,
+		plaids: TPlaids,
+		authentication_atempt: number,
+		authentication: any,
+		wallet_id: number,
 
-		editItem?: any,
-		editType?: string | undefined
+		editItem: any,
+		editType: string | undefined
 	},
 	states: {
-		isLoad?: boolean,
-		isLoadApps?: boolean,
-		isLoadWallets?: boolean,
-		isLoadCards?: boolean,
-		isLoadBanks?: boolean,
-		authOpen?: boolean,
-		appAdd?: boolean,
-		cardAdd?: boolean,
-		proxyState?: typeof proxyStateTypes[keyof typeof proxyStateTypes],
-		appState?: typeof proxyStateTypes[keyof typeof proxyStateTypes],
-		showEdit?: boolean,
-		showWallets?: boolean,
-		showApps?: boolean,
-		showBanks?: boolean,
-		showCards?: boolean,
-		showEmpty?: boolean
+		isLoad: boolean,
+		isLoadApps: boolean,
+		isLoadWallets: boolean,
+		isLoadCards: boolean,
+		isLoadBanks: boolean,
+		authOpen: boolean,
+		appAdd: boolean,
+		cardAdd: boolean,
+		proxyState: typeof proxyStateTypes[keyof typeof proxyStateTypes],
+		appState: typeof proxyStateTypes[keyof typeof proxyStateTypes],
+		showEdit: boolean,
+		showWallets: boolean,
+		showApps: boolean,
+		showBanks: boolean,
+		showCards: boolean,
+		showEmpty: boolean
 	}
 }
+
+export interface IAccountEditMethods {
+	open: boolean,
+	data: {
+		name: string,
+		secretKey: string,
+		type: number,
+		appID: number,
+		favorite: boolean,
+		bankName: string,
+		typeAccount: string,
+		blockchainInternalURL: string,
+		isBB: boolean,
+		isCreditAccount: boolean,
+		blockchainExternalURL: string,
+		bankID: string,
+		forceOriginalBlockchain: boolean,
+		coins: [],
+		plaidID: number,
+		lockedType: string,
+		tag: string,
+		isSecretKeyExists: boolean,
+		forwardToGroupID: number
+	},
+	app: {
+		apiKey: string,
+		exchangeID: number,
+		name: string,
+		proxyID: number,
+		bankName: string,
+		autoReplenish: boolean,
+		autoReplinishMinTrigger: number,
+		autoReplinishAmount: number
+	}
+};
 /* END: Accounts */
 
 export interface IAccountCoinView {
-    coinCode?: string;
-    network?: string;
-    bbCoinCode?: string;
+    coinCode: string;
+    network: string;
+    bbCoinCode: string;
 
-    balanceCoin?: number;
-    balanceFiat?: number;
+    balanceCoin: number;
+    balanceFiat: number;
 
-    investedFiat?: number;
-	investedEarnedFiat?: number;
-	investedUnpaidFiat?: number;
+    investedFiat: number;
+	investedEarnedFiat: number;
+	investedUnpaidFiat: number;
 
-	displayName?: string;
-	coinCodeDisplay?: string;
+	displayName: string;
+	coinCodeDisplay: string;
 }
 
 export interface IAccountNFTAssetTag {
-    id?: string;
-    tag?: string;
-    tag2?: string;
-    displayOrder?: number;
-    color?: string;
-    icon?: string;
-    dueDate?: Date;
-    parent?: string;
+    id: string;
+    tag: string;
+    tag2: string;
+    displayOrder: number;
+    color: string;
+    icon: string;
+    dueDate: Date;
+    parent: string;
 
-    status?: EEStatus;
-    usedCount?: number;
+    status: EEStatus;
+    usedCount: number;
 }
 
 export interface IAccountNFTAttachment {
-    id?: number;
-    name?: string;
-    type?: EEType;
-    filename?: string;
-    startDate?: Date;
-    endDate?: Date;
-    renewInterval?: number;
+    id: number;
+    name: string;
+    type: EEType;
+    filename: string;
+    startDate: Date;
+    endDate: Date;
+    renewInterval: number;
 
-    data?: string;
-    bytes?: number;
+    data: string;
+    bytes: number;
 
-    status?: EEStatus;
+    status: EEStatus;
 }
 
 export interface IAccountNFTAssetLock {
-    LockBy?: ILookupItem;
-    LockDate?: Date;
-    systemLock?: boolean;
+    LockBy: ILookupItem;
+    LockDate: Date;
+    systemLock: boolean;
 
-    VersionStamp?: number;
-    status?: EEStatus;
+    VersionStamp: number;
+    status: EEStatus;
 }
 
 export interface IAccountNFTAssetHistory {
-    id?: number;
-    type?: EEChangeType;
-    reason?: EEChangeReason;
-    createDate?: Date;
-    createBy?: string;
-    notes?: string;
+    id: number;
+    type: EEChangeType;
+    reason: EEChangeReason;
+    createDate: Date;
+    createBy: string;
+    notes: string;
 
-    poNumber?: string;
-    salesNumber?: string;
-    fromAddress?: string;
-    toAddress?: string;
-    trackingNumber?: string;
-    cost?: number;
-    shippingCost?: number;
-    taxCost?: number;
-    images?: Array<IAccountNFTAttachment>;
+    poNumber: string;
+    salesNumber: string;
+    fromAddress: string;
+    toAddress: string;
+    trackingNumber: string;
+    cost: number;
+    shippingCost: number;
+    taxCost: number;
+    images: Array<IAccountNFTAttachment>;
 
-    status?: EEStatus;
+    status: EEStatus;
 }
 
 export interface IAccountNFTAssetTask {
-    id?: number;
-    createBy?: string;
-    createDate?: Date;
-    closeDate?: Date;
-    title?: string;
-    url?: string;
-    platform?: EETicketPlatform;
+    id: number;
+    createBy: string;
+    createDate: Date;
+    closeDate: Date;
+    title: string;
+    url: string;
+    platform: EETicketPlatform;
 }
 
 export interface IAccountNFTAsset {
-    id?: number;
-    nftID?: number;
-    serialNumber?: string;
-    minerName?: string;
-    power?: number;
-    brand?: string;
-    name?: string;
-    description?: string;
-    OutputTH?: number;
-    tags?: Array<IAccountNFTAssetTag>;
-    images?: Array<IAccountNFTAttachment>;
-    lock?: IAccountNFTAssetLock;
+    id: number;
+    nftID: number;
+    serialNumber: string;
+    minerName: string;
+    power: number;
+    brand: string;
+    name: string;
+    description: string;
+    OutputTH: number;
+    tags: Array<IAccountNFTAssetTag>;
+    images: Array<IAccountNFTAttachment>;
+    lock: IAccountNFTAssetLock;
 
-    imagesData?: Array<string>;
+    imagesData: Array<string>;
 
-    address?: string;
-    createDate?: Date;
-    internalName?: string;
-    ipAddress?: string;
-    macAddress?: string;
-    psuSerialNumber?: string;
-    hostingType?: EEHostingType;
-    sellerWarrantyDate?: Date;
-    manufWarrantyDate?: Date;
+    address: string;
+    createDate: Date;
+    internalName: string;
+    ipAddress: string;
+    macAddress: string;
+    psuSerialNumber: string;
+    hostingType: EEHostingType;
+    sellerWarrantyDate: Date;
+    manufWarrantyDate: Date;
 
-    hashrateLabels?: Array<string>;
-    hashrateValues?: Array<number>;
-    activeStatus?: EEActiveStatus;
-    currentHashrate?: number;
-    avgHashrate?: number;
-    upTimeMinutes?: number;
-    upTime?: string;
-    history?: Array<IAccountNFTAssetHistory>;
-    historyCount?: number;
-    tasks?:Array<IAccountNFTAssetTask>;
-    tasksCount?: number;
-    ticketCount?: number;
+    hashrateLabels: Array<string>;
+    hashrateValues: Array<number>;
+    activeStatus: EEActiveStatus;
+    currentHashrate: number;
+    avgHashrate: number;
+    upTimeMinutes: number;
+    upTime: string;
+    history: Array<IAccountNFTAssetHistory>;
+    historyCount: number;
+    tasks:Array<IAccountNFTAssetTask>;
+    tasksCount: number;
+    ticketCount: number;
 
-    forceSaveTags?: boolean;
-    status?: EEStatus;
+    forceSaveTags: boolean;
+    status: EEStatus;
 
-    coinCode?: string;
+    coinCode: string;
 }
 
 export interface INFTOwner {
-    mappingID?: number;
-    emailAddress?: string;
-    customerID?: number;
-    ownershipPercent?: number;
-    customerName?: string;
-    userName?: string;
-    paymentAccountID?: number;
-    nftName?: string;
-    nftDate?: Date;
+    mappingID: number;
+    emailAddress: string;
+    customerID: number;
+    ownershipPercent: number;
+    customerName: string;
+    userName: string;
+    paymentAccountID: number;
+    nftName: string;
+    nftDate: Date;
 }
 
 export interface IAccountNFTLocationView1 {
-    id?: number;
-    name?: string;
+    id: number;
+    name: string;
 }
 
 export interface INFTHarvestData {
-    type?: EENFTHarvestDataType;
-    accessKey?: string;
-    userID?: string;
-    apiKey?: string;
-    accountName?: string;
-    minimalPaymentAmount?: string;
+    type: EENFTHarvestDataType;
+    accessKey: string;
+    userID: string;
+    apiKey: string;
+    accountName: string;
+    minimalPaymentAmount: string;
 }
 
 export interface IAccountNFT {
-    assets?: Array<IAccountNFTAsset>;
-    name?: string;
-    nftType?: EENftContractType;
-    owners?: Array<INFTOwner>;
-    id?: number;
-    location?: IAccountNFTLocationView1;
-    attachments?: Array<IAccountNFTAttachment>;
+    assets: Array<IAccountNFTAsset>;
+    name: string;
+    nftType: EENftContractType;
+    owners: Array<INFTOwner>;
+    id: number;
+    location: IAccountNFTLocationView1;
+    attachments: Array<IAccountNFTAttachment>;
 
-    poolURL?: string;
-    poolMinWithdrawAmount?: number;
-    pendingBalance?: number;
-    pendingBalanceFiat?: number;
-    pendingBalanceCheckDate?: Date;
-    coinCode?: string;
-    harvestList?: Array<INFTHarvestData>;
+    poolURL: string;
+    poolMinWithdrawAmount: number;
+    pendingBalance: number;
+    pendingBalanceFiat: number;
+    pendingBalanceCheckDate: Date;
+    coinCode: string;
+    harvestList: Array<INFTHarvestData>;
 }
 
 export interface IAccountView1 {
-	id?: number;
-	name?: string;
-	address?: string;
-	coins?: Array<IAccountCoinView>;
-	balanceFiat?: number;
-	type?: EEAccountType;
-	nftStore?: boolean;
-	subAccount?: boolean;
-	parentAccountID?: number;
-	multiCoin?: boolean;
+	id: number;
+	name: string;
+	address: string;
+	coins: Array<IAccountCoinView>;
+	balanceFiat: number;
+	type: EEAccountType;
+	nftStore: boolean;
+	subAccount: boolean;
+	parentAccountID: number;
+	multiCoin: boolean;
 }
 
 export interface IAccountView2 extends IAccountView1 {
-    isDefault?: boolean;
-    displayOrder?: number;
-	investedPaydate?: Date;
-	nfts?: Array<IAccountNFT>;
+    isDefault: boolean;
+    displayOrder: number;
+	investedPaydate: Date;
+	nfts: Array<IAccountNFT>;
+
+	showSubAccounts: boolean;
+	typeAccount: string;
 }
 
 export interface IAccountView3 extends IAccountView2 {
-	investType?: EEInvestAccountType;
-	investAPR?: number;
-	autoInvest?: boolean;
-	appID?: number;
-	GroupID?: number;
-	plaidID?: number;
-	favorite?: boolean;
-	checkBalance?: boolean;
-	balanceLastCheckDt?: Date;
-	balanceLastError?: string;
-	bbWallet?: string;
-	secretKeyExposed?: boolean;
-	isPrivateKeyExists?: boolean;
+	investType: EEInvestAccountType;
+	investAPR: number;
+	autoInvest: boolean;
+	appID: number;
+	GroupID: number;
+	plaidID: number;
+	favorite: boolean;
+	checkBalance: boolean;
+	balanceLastCheckDt: Date;
+	balanceLastError: string;
+	bbWallet: string;
+	secretKeyExposed: boolean;
+	isPrivateKeyExists: boolean;
 
-	typeName?: string;
-	displayName?: string;
-	displayNameShort?: string;
-	displayNameDashboard?: string;
-	blockchainExternalURL?: string;
-	blockchainInternalURL?: string;
-	isTransferAllowed?: boolean;
-	isPaymentAllowed?: boolean;
-	isDepositAllowed?: boolean;
-	isCreditAccount?: boolean;
-	isBB?: boolean;
-	status?: EEStatus;
+	typeName: string;
+	displayName: string;
+	displayNameShort: string;
+	displayNameDashboard: string;
+	blockchainExternalURL: string;
+	blockchainInternalURL: string;
+	isTransferAllowed: boolean;
+	isPaymentAllowed: boolean;
+	isDepositAllowed: boolean;
+	isCreditAccount: boolean;
+	isBB: boolean;
+	status: EEStatus;
 
-	subAccounts?: Array<IAccountView3>;
+	subAccounts: Array<IAccountView3>;
 }
 
 export interface IApp {
-    id?: number;
-    groupID?: number;
-    recreateInterval?: number;
-    name?: string;
-    displayName?: string;
-    exchangeID?: EExchange;
-    apiKey?: string;
-    isSecretKeyExists?: boolean;
-    isSignerKeyExists?: boolean;
-    bankID?: string;
-    bankName?: string;
-    bbWalletAddress?: string;
-    bbWalletSecretKey?: string;
-    network?: string;
-    plaidID?: number;
-    cardExternalID?: string;
-    wyreUserID?: string;
-    autoReplenish?: boolean;
-    autoReplinishMinTrigger?: number;
-    autoReplinishAmount?: number;
-    proxyID?: number;
-    locked?: boolean;
-    lockedType?: EEAppLockType;
-    investTypeID?: EEInvestAccountType;
-    archiveDate?: Date;
-    archiveScanDate?: Date;
-    archiveLastTransferDate?: Date;
-    useIntermediate?: EEChoice;
-    clearGas?: EEChoice;
-    tag?: string;
-    bbWallet?: string;
-    secretKeyExposedDate?: Date;
-    forwardToGroupID?: number;
+    id: number;
+    groupID: number;
+    recreateInterval: number;
+    name: string;
+    displayName: string;
+    exchangeID: EExchange;
+    apiKey: string;
+    isSecretKeyExists: boolean;
+    isSignerKeyExists: boolean;
+    bankID: string;
+    bankName: string;
+    bbWalletAddress: string;
+    bbWalletSecretKey: string;
+    network: string;
+    plaidID: number;
+    cardExternalID: string;
+    wyreUserID: string;
+    autoReplenish: boolean;
+    autoReplinishMinTrigger: number;
+    autoReplinishAmount: number;
+    proxyID: number;
+    locked: boolean;
+    lockedType: EEAppLockType;
+    investTypeID: EEInvestAccountType;
+    archiveDate: Date;
+    archiveScanDate: Date;
+    archiveLastTransferDate: Date;
+    useIntermediate: EEChoice;
+    clearGas: EEChoice;
+    tag: string;
+    bbWallet: string;
+    secretKeyExposedDate: Date;
+    forwardToGroupID: number;
 
-    type?: EEAppType;
-    withdrawAvailable?: boolean;
-    wireAvailable?: boolean;
-    status?: EEStatus;
+    type: EEAppType;
+    withdrawAvailable: boolean;
+    wireAvailable: boolean;
+    status: EEStatus;
 
-    secretKey?: string;
-    bbSecretKeyID?: string;
-    forceOriginalBlockchain?: boolean;
-    reserveWalletNetwork?: string;
-    Provider?: EENetworkProvider;
-    ProviderData?: string;
-    coins?: Array<ICryptoCoinView1>;
+    secretKey: string;
+    bbSecretKeyID: string;
+    forceOriginalBlockchain: boolean;
+    reserveWalletNetwork: string;
+    Provider: EENetworkProvider;
+    ProviderData: string;
+    coins: Array<ICryptoCoinView1>;
 }
 
 export interface IPlaidAccountView1 {
-    id?: number;
-    name?: string;
-    officialName?: string;
-    mask?: string;
-    maskCustom?: string;
+    id: number;
+    name: string;
+    officialName: string;
+    mask: string;
+    maskCustom: string;
 }
 
 export interface IPlaid {
-	id?: number;
-	name?: string;
-	institutionID?: string;
-	institutionName?: string;
+	id: number;
+	name: string;
+	institutionID: string;
+	institutionName: string;
 
-	accounts?: Array<IPlaidAccountView1>;
+	accounts: Array<IPlaidAccountView1>;
 }

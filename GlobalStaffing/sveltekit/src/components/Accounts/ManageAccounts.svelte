@@ -172,7 +172,7 @@
 									>
 										{#each $AccountsInterface.objects.wallets as wallet, i}
 											{#if $AccountsInterface.ui.ref.wallets[i]}
-												<div class="account_wrp" bind:this={$AccountsInterface.ui.ref.wallets[i]}>
+												<div class="account_wrp"> <!-- yangqs bind:this={$AccountsInterface.ui.ref.wallets[i]}-->
 													<div class="accounts_w">
 														<div class="g-r flex-wrap account_i ai-c ss c-p" class:mb-0={wallet.multiCoin} on:keyup on:click={(e) => handleClick(e, i, 'wallet')}>
 															{#if $device.desktop}
@@ -317,7 +317,7 @@
 										componentClass="tlf gap-2"
 									>
 										{#each $AccountsInterface.objects.apps as app, i}
-											<div class="account_wrp" bind:this={$AccountsInterface.ui.ref.apps[i]}>
+											<div class="account_wrp"> <!-- yangqs bind:this={$AccountsInterface.ui.ref.apps[i]} -->
 												<div class="g-r flex-wrap ai-c ss c-p account_i">
 													{#if $device.desktop}
 														<div class="g-c maxW5 w5 nowrap mx-2">
@@ -380,7 +380,7 @@
 										componentClass="tlf gap-2"
 									>
 										{#each $AccountsInterface.objects.banks as bank, i}
-											<div class="account_wrp" bind:this={$AccountsInterface.ui.ref.banks[i]}>
+											<div class="account_wrp"> <!-- yangqs bind:this={$AccountsInterface.ui.ref.banks[i]} -->
 												<div class="g-r flex-wrap ai-c ss">
 													{#if $device.desktop}
 														<div class="g-c maxW5 w5 nowrap mx-2">
@@ -442,7 +442,7 @@
 										componentClass="tlf gap-2"
 									>
 										{#each $AccountsInterface.objects.cards as cards, i}
-											<div class="account_wrp" bind:this={$AccountsInterface.ui.ref.cards[i]}>
+											<div class="account_wrp"> <!-- yangqs bind:this={$AccountsInterface.ui.ref.cards[i]} -->
 												<div class="g-r flex-wrap ai-c ss c-p account_i" on:keyup on:click={(e) => handleClick(e, i, 'card')}>
 													{#if $device.desktop}
 														<div class="g-c maxW5 w5 nowrap mx-2">
