@@ -628,7 +628,7 @@ export class Accounts {
 		updateStore.update();
 	};
 
-	saveApp = async (e: any) => {
+	saveApp = async (e: IApp) => {
 		const response = await fetch.POSTJSON('SaveApp', { data: e });
 		let res;
 		if (response.ok) {
