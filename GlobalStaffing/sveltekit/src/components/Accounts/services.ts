@@ -8,7 +8,7 @@ import { getAccounts } from '../Dashboard/services';
 import { LOCATION_API, URLParams } from '../../services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
 import { exchangeTypes, accountType, walletType, proxyStateTypes } from '../../services/misc/types';
-import type { EExchange, IAccountEditMethods, IAccountEditMethodsData, IAccountsMethods, IAccountView3, IApp, ISaveAccountRequestDataObject, TAccountsType, TAccountsTypes, TApps, TProxies } from '../../global';
+import type { EExchange, IAccountEditMethods, IAccountEditMethodsData, IAccountsMethods, IAccountView3, IApp, ISaveAccountRequestDataObject, TAccountsType, TAccountsTypes, TApps, TNetworks, TProxies } from '../../global';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -551,8 +551,8 @@ export class Accounts {
 		if (!coinCode) return;
 		const response = await fetch.POSTJSON('availableNetworks', { coinCode });
 		if (response.ok) {
-			const res = await response.json(),
-				defaultNet = res.filter((i: any) => i.isDefault);
+			const res: TNetworks = await response.json(),
+				defaultNet = res.filter((i) => i.isDefault);
 			return defaultOnly ? defaultNet : res;
 		}
 		return [];

@@ -198,6 +198,8 @@ export type TBankAccounts = Array<ILookupItem>;
 
 export type TPlaids = Array<IPlaid>;
 
+export type TNetworks = Array<INetwork>;
+
 export interface IGetSessionSettingsPayload {
 	approvals: boolean;
 	menu: boolean;
@@ -767,4 +769,11 @@ export interface ISaveAccountRequestDataObject {
 	favorite?: boolean;
 	exchangeID?: number;
 	status?: number;
+}
+
+export interface INetwork {
+    network: string;
+    title: string;
+    regex: string;
+    isDefault: boolean;
 }
