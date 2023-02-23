@@ -12,7 +12,7 @@ const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
 const modal = new ModalCreate();
 
-const InvoicesMethods: any = {
+const InvoicesMethods: TInvoicesInterface = {
 	states: {
 		hasOutgoing: false,
 		hasIncoming: false,
@@ -21,7 +21,7 @@ const InvoicesMethods: any = {
 		editInvoice: false,
 		isNewInvoice: false,
 		warnEditAwaitPayment: false,
-		invoicePaid: false,
+		invoicePaid: false
 	},
 	objects: {
 		loadedInvoice: undefined,
@@ -30,10 +30,10 @@ const InvoicesMethods: any = {
 		paymentMethods: [],
 		paymentMethod: {
 			coinCode: undefined,
-			network: undefined,
+			network: undefined
 		},
 		depositInfo: undefined,
-		modal: undefined,
+		modal: undefined
 	},
 	data: {
 		workingData: null,
@@ -41,12 +41,12 @@ const InvoicesMethods: any = {
 		passData: null,
 		selectedClient: null,
 		recipient: null,
-		recipientMapping: null,
+		recipientMapping: null
 	},
 	modal: {
 		modalOpen: false,
 		invoice: undefined,
-		payment: undefined,
+		payment: undefined
 	},
 	unclaimedModal: false,
 	unclaimedTransactions: [],
@@ -54,12 +54,13 @@ const InvoicesMethods: any = {
 	mapUnclaimed: {
 		invoiceId: undefined,
 		transactionId: undefined,
-		txId: undefined,
+		txId: undefined
 	},
 	forcePayment: false,
-	clientNote: '', // used for forced payment
+	clientNote: '' // used for forced payment
 };
-export const InvoicesInterface = writable(clone(InvoicesMethods));
+
+export const InvoicesInterface = writable<TInvoicesInterface>(clone(InvoicesMethods));
 
 export class Invoices {
 	saveInvoice = async () => {
@@ -77,11 +78,11 @@ export class Invoices {
 		}
 		const passObjWorking = {
 			invoice: _InvoicesInterface.data.workingData['invoices'][0],
-			forcePayment: fpObj,
+			forcePayment: fpObj
 		};
 
 		const passObjInitial = {
-			invoice: _InvoicesInterface.data.initialData['invoices'][0],
+			invoice: _InvoicesInterface.data.initialData['invoices'][0]
 		};
 
 		const response = await fetch.SAVEJSON('transactionsSaveInvoiceV2', passObjWorking, passObjInitial);
@@ -150,7 +151,7 @@ export class Invoices {
 		(_InvoicesInterface.objects.depositInfo = undefined), (multiUpdateStore.store = InvoicesInterface);
 		multiUpdateStore.set = [
 			{ object: 'modal', value: _InvoicesInterface.modal },
-			{ object: 'objects', value: _InvoicesInterface.objects },
+			{ object: 'objects', value: _InvoicesInterface.objects }
 		];
 		multiUpdateStore.update();
 	};
@@ -177,7 +178,7 @@ export class Invoices {
 			publicID: _InvoicesInterface.objects.loadedInvoice.invoices[0].publicURL,
 			coinCode: _InvoicesInterface.objects.paymentMethod.coinCode,
 			network: _InvoicesInterface.objects.paymentMethod.network,
-			walletAddress: _InvoicesInterface.objects.depositInfo['depositAddress'],
+			walletAddress: _InvoicesInterface.objects.depositInfo['depositAddress']
 		};
 		const response = await fetch.POSTJSON('SaveSelectedInvoicePayment', passObj);
 	};
@@ -269,7 +270,7 @@ export class Invoices {
 			const r = await response.json();
 			_InvoicesInterface.objects.paymentMethods = r.invoices[0];
 			_InvoicesInterface.objects.modal = {
-				modalOpen: true,
+				modalOpen: true
 			};
 
 			updateStore.store = InvoicesInterface;
@@ -309,7 +310,7 @@ export class Invoices {
 			multiUpdateStore.store = InvoicesInterface;
 			multiUpdateStore.set = [
 				{ object: 'data', value: _InvoicesInterface.data },
-				{ object: 'states.isNewInvoice', value: isNewInvoice },
+				{ object: 'states.isNewInvoice', value: isNewInvoice }
 			];
 			multiUpdateStore.update();
 
@@ -385,7 +386,7 @@ export class Invoices {
 				multiUpdateStore.set = [
 					{ object: 'unclaimedTransactions', value: res },
 					{ object: 'unclaimedModal', value: true },
-					{ object: 'unclaimedCurrentInvoice', value: currentInvoice.length > 0 ? currentInvoice[0] : undefined },
+					{ object: 'unclaimedCurrentInvoice', value: currentInvoice.length > 0 ? currentInvoice[0] : undefined }
 				];
 				multiUpdateStore.update();
 			}
@@ -419,7 +420,7 @@ export class Invoices {
 			multiUpdateStore.store = InvoicesInterface;
 			multiUpdateStore.set = [
 				{ object: 'mapUnclaimed', value: _InvoicesInterface.mapUnclaimed },
-				{ object: 'unclaimedTransactions', value: [] },
+				{ object: 'unclaimedTransactions', value: [] }
 			];
 			multiUpdateStore.update();
 
@@ -479,7 +480,7 @@ export class Recipient {
 
 		_InvoicesInterface.objects.modal = {
 			selectCustomerModal: false,
-			passData: { recipient: [], companies: [] },
+			passData: { recipient: [], companies: [] }
 		};
 
 		if (!recipient) return;
@@ -493,7 +494,7 @@ export class Recipient {
 				const [detailedRecipient, cJson] = res;
 				_InvoicesInterface.objects.modal = {
 					selectCustomerModal: cJson.customers && cJson.customers.length > 0 ? true : false,
-					passData: { recipient: detailedRecipient.recipients[0], companies: cJson.customers },
+					passData: { recipient: detailedRecipient.recipients[0], companies: cJson.customers }
 				};
 			}
 		}

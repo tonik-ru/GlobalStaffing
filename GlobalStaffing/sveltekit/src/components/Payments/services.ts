@@ -22,39 +22,6 @@ const _permissions = get(permissions);
 
 let previousWizardType = 0;
 
-type createTransactionPayload = {
-	authentication_atempt: number;
-	authentication: any;
-	fromAccountID: number;
-	toAccountID: number;
-	toProfileID: number;
-	toAddress: string;
-	toNetwork: string; // alternative networks (override in case of destination wallets)
-	coinCurrency: {
-		coinCode: string;
-		network: string;
-	};
-	fromCoin: {
-		coinCode: string;
-		network: string;
-	};
-	toCoin: {
-		coinCode: string;
-		network: string;
-	};
-	direction: number | undefined;
-	gurantee: boolean;
-	amount: number | undefined | null;
-	prefill: number | undefined;
-	speed: number;
-	fees: number;
-	feeType: number | undefined;
-	receipt: any;
-	wireNote: string;
-	frequency: number | undefined;
-	executeDate: Date | undefined;
-};
-
 const TransactionInput: createTransactionPayload = {
 	authentication_atempt: 0,
 	authentication: {},
@@ -211,6 +178,7 @@ const newRecipientMethod = {
 	accountingCategoryNewName: '',
 	receipt: []
 };
+
 export const NewRecipient = writable(clone(newRecipientMethod));
 
 /*
@@ -305,7 +273,6 @@ export class Payments {
 	};
 
 	clearPrefill = async () => {
-		const _PaymentsInterface = get(PaymentsInterface);
 		multiUpdateStore.store = PaymentsInterface;
 		multiUpdateStore.set = [{ object: 'transactionInput.prefill', value: undefined }];
 		multiUpdateStore.update();

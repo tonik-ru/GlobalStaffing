@@ -136,12 +136,12 @@
 						<div>{recipient.email}</div>
 					{/if}
 
+					{#if recipient.linkedCustomerID}
 					<div class="d-flex flex-row ai-c">
 						Linked Customer ID: {recipient.linkedCustomerID}
 						<Button size="xxs" kind="transparent" icon="trash-o" className="ms-1" iconSize={16} onClick={removeLinkedCustomer} />
 					</div>
-
-					{#if recipient.linkedCustomerID}{/if}
+					{/if}
 				{/if}
 			</div>
 			<div class="col-lg-6">
