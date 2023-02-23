@@ -453,17 +453,7 @@ export interface IAccountEditMethodsData {
 export interface IAccountEditMethods {
 	open: boolean,
 	data:IAccountEditMethodsData,
-	app: {
-		apiKey: string,
-		exchangeID: number,
-		name: string,
-		proxyID: number,
-		bankName: string,
-		autoReplenish: boolean,
-		autoReplinishMinTrigger: number,
-		autoReplinishAmount: number,
-		status: number
-	}
+	app: IApp,
 };
 /* END: Accounts */
 

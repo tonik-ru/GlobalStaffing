@@ -602,7 +602,7 @@ export class Accounts {
 		// }, 5500);
 	};
 
-	checkApp = async (e: any) => {
+	checkApp = async (e: IApp) => {
 		const _AccountsInterface = get(AccountsInterface);
 		_AccountsInterface.states.appState = proxyStateTypes.loading;
 		updateStore.store = AccountsInterface;
