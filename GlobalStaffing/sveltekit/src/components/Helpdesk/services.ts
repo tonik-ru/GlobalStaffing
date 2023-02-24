@@ -396,7 +396,7 @@ export class Helpdesk {
 
 		const ev = event.detail;
 
-		const rejectedFiles = [];
+		const rejectedFiles: any[] = [];
 		let fileSize;
 
 		let rejectBySize = false;

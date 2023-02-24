@@ -8,7 +8,6 @@ import { getAccounts } from '../Dashboard/services';
 import { LOCATION_API, URLParams } from '../../services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
 import { exchangeTypes, accountType, walletType, proxyStateTypes } from '../../services/misc/types';
-import type { EExchange, IAccountEditMethods, IAccountEditMethodsData, IAccountsMethods, IAccountView3, IApp, ISaveAccountRequestDataObject, TAccountsType, TAccountsTypes, TApps, TNetworks, TProxies } from '../../global';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -20,7 +19,7 @@ export const getApps = async (forcePull = false) => {
 		return _apps;
 	}
 	const responseApps = await fetch.POSTJSON('getApps', {}, { cache: true, cacheMaxAgeSeconds: 3600, forceNewCache: forcePull });
-	let res: TApps = [];
+	let res: tApps = [];
 	if (responseApps.ok) {
 		res = await responseApps.json();
 	}
@@ -30,7 +29,7 @@ export const getApps = async (forcePull = false) => {
 	return res;
 };
 
-const AccountsMethods: IAccountsMethods = {
+const AccountsMethods: iAccountsMethods = {
 	ui: {
 		createType: 1, // used on UI to determine what account type is being created
 		wizardTitle: 'New Wallet',
@@ -142,7 +141,7 @@ const AccountsMethods: IAccountsMethods = {
 export const VisibleAccountsCount = writable(0);
 export const AccountsInterface = writable(clone(AccountsMethods));
 
-const AccountEditMethods: IAccountEditMethods = {
+const AccountEditMethods: iAccountEditMethods = {
 	open: false,
 	data: {
 		name: '',
@@ -281,7 +280,7 @@ export class Accounts {
 				const appResponse = await response.json();
 
 				// CREATE ACCOUNT FOR JUST CREATED APP
-				const accountObj: ISaveAccountRequestDataObject = {};
+				const accountObj: iSaveAccountRequestDataObject = {};
 				accountObj.id = -1;
 				accountObj.type = _AccountsInterface.account.type == accountType.IncomeWallet ? 2 : _AccountsInterface.account.type;
 				accountObj.appID = appResponse.app.id;
@@ -441,7 +440,7 @@ export class Accounts {
 		}, 1000);
 	};
 
-	extractProxyName = (selectedID: string | number, list: TProxies) => {
+	extractProxyName = (selectedID: string | number, list: tProxies) => {
 		const _AccountsInterface = get(AccountsInterface);
 		let proxyString = '';
 		if (list.length > 0 && selectedID > 0) {
@@ -539,7 +538,7 @@ export class Accounts {
 		];
 	};
 
-	saveAccount = async (e: IAccountEditMethodsData | TAccountsType) => {
+	saveAccount = async (e: iAccountEditMethodsData | tAccountsType) => {
 		const response = await fetch.POSTJSON('SaveAccount', { data: e });
 		if (response.ok) {
 			return true;
@@ -551,7 +550,7 @@ export class Accounts {
 		if (!coinCode) return;
 		const response = await fetch.POSTJSON('availableNetworks', { coinCode });
 		if (response.ok) {
-			const res: TNetworks = await response.json(),
+			const res: tNetworks = await response.json(),
 				defaultNet = res.filter((i) => i.isDefault);
 			return defaultOnly ? defaultNet : res;
 		}
@@ -602,7 +601,7 @@ export class Accounts {
 		// }, 5500);
 	};
 
-	checkApp = async (e: IApp) => {
+	checkApp = async (e: iApp) => {
 		const _AccountsInterface = get(AccountsInterface);
 		_AccountsInterface.states.appState = proxyStateTypes.loading;
 		updateStore.store = AccountsInterface;
@@ -628,7 +627,7 @@ export class Accounts {
 		updateStore.update();
 	};
 
-	saveApp = async (e: IApp) => {
+	saveApp = async (e: iApp) => {
 		const response = await fetch.POSTJSON('SaveApp', { data: e });
 		let res;
 		if (response.ok) {
@@ -648,24 +647,24 @@ export class Accounts {
 		if (response.ok) {
 			res = await response.json();
 
-			res = res.sort((a: IAccountView3, b: IAccountView3) => {
+			res = res.sort((a: iAccountView3, b: iAccountView3) => {
 				return Number(b?.favorite) - Number(a?.favorite);
 			});
 
 			// Filtering Wallets from Accounts
-			const wallets = res.filter((e: IAccountView3) => {
+			const wallets = res.filter((e: iAccountView3) => {
 				return (e.type === accountType.IncomeWallet || e.type === accountType.StorageWallet || e.type === accountType.InterestWalet) && !e.nftStore;
 			});
 			for (let index = 0; index < wallets.length; index++) {
 				wallets[index].showSubAccounts = true;
 			}
 
-			let apps: TAccountsTypes = [];
-			let cards: TAccountsTypes = [];
-			let banks: TAccountsTypes = [];
-			const responseApps: TApps = await getApps(forcePull);
+			let apps: tAccountsTypes = [];
+			let cards: tAccountsTypes = [];
+			let banks: tAccountsTypes = [];
+			const responseApps: tApps = await getApps(forcePull);
 			if (responseApps.length) {
-				apps = res.filter((e: IAccountView3) => {
+				apps = res.filter((e: iAccountView3) => {
 					return e.type === accountType.Exchange;
 				});
 				for (let index = 0; index < apps.length; index++) {
@@ -675,22 +674,22 @@ export class Accounts {
 				}
 
 				// Filtering Cards
-				cards = res.filter((e: IAccountView3) => {
+				cards = res.filter((e: iAccountView3) => {
 					return e.type === accountType.DebitCard;
 				});
 
 				for (let index = 0; index < cards.length; index++) {
-					cards[index].app = responseApps.filter((e: IApp) => {
+					cards[index].app = responseApps.filter((e: iApp) => {
 						return e.id == cards[index].appID;
 					});
 				}
 
 				// Filtering Banks
-				banks = res.filter((e: IAccountView3) => {
+				banks = res.filter((e: iAccountView3) => {
 					return e.type === accountType.Bank;
 				});
 				for (let index = 0; index < banks.length; index++) {
-					banks[index].app = responseApps.filter((e: IApp) => {
+					banks[index].app = responseApps.filter((e: iApp) => {
 						return e.id == banks[index].appID;
 					});
 				}
@@ -714,14 +713,14 @@ export class Accounts {
 		}
 	};
 
-	pinChange = async (e: TAccountsType) => {
+	pinChange = async (e: tAccountsType) => {
 		e.favorite = !e.favorite;
 		e.status = 3;
 		await this.saveAccount(e);
 		await this.initPage(true);
 	};
 
-	saveAccountBulk = async (data: IAccountEditMethodsData) => {
+	saveAccountBulk = async (data: iAccountEditMethodsData) => {
 		if (data.subAccounts.length) {
 			data['subAccounts'].forEach((account) => {
 				account.status = 3; // 3 for update status
@@ -894,7 +893,7 @@ export class Accounts {
 		updateStore.update();
 	};
 
-	toggleAutoReplanish = (app: IApp) => {
+	toggleAutoReplanish = (app: iApp) => {
 		if (!app.autoReplenish) {
 			app.autoReplinishMinTrigger = 0;
 			// data.app[0].autoReplinishMinTrigger_ = 0;
@@ -912,7 +911,7 @@ export class Accounts {
 		const _AccountsEditInterface = get(AccountsEditInterface);
 		await getApps(true);
 
-		const app = get(apps).filter((e: IApp) => {
+		const app = get(apps).filter((e: iApp) => {
 			return e.id === _AccountsEditInterface.data['appID'];
 		});
 
@@ -934,7 +933,7 @@ export class Accounts {
 	// https://www.globaltest.com/api/Site/saveApp
 }
 
-export const accountEdit = async (account: TAccountsType) => {
+export const accountEdit = async (account: tAccountsType) => {
 	const ac = clone(account);
 
 	const app = account.app && account.app[0] ? clone(account.app[0]) : clone(AccountEditMethods.app);

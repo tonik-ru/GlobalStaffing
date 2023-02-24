@@ -6,7 +6,7 @@
 	import { ActivityLoader } from '../../../../services/loaders';
 	import { FormatString } from '../../../../services/utilities/format';
 	import AuthCheck from '../../../modals/AuthCheck.svelte';
-	import { transactionStatuses, type TTransactionStatusesKeys } from '../../../../services/misc/types';
+	import { transactionStatuses, type tTransactionStatusesKeys } from '../../../../services/misc/types';
 
 	let mounted = false;
 	const core = new Credits();
@@ -25,7 +25,7 @@
 	});
 
 	const getTransactionStatus = (item: any) => {
-		return transactionStatuses[item.status as TTransactionStatusesKeys];
+		return transactionStatuses[item.status as tTransactionStatusesKeys];
 	}
 </script>
 

@@ -6,7 +6,6 @@
 	import { device } from '../../services/utilities/general';
 	import { accountInformation, publicTokensConsolidated, apps } from '../../services/utilities/stores';
 	import { exchangeTypes, accountType } from '../../services/misc/types';
-	import type { TExchangeTypeKeys, TProxies } from '../../global';
 
 	export let open = false,
 		dashboard = false,
@@ -14,7 +13,7 @@
 	// data;
 
 	let accounts_ = [{}],
-		proxyList: TProxies = [],
+		proxyList: tProxies = [],
 		mounted = false;
 	const core = new Accounts();
 
@@ -47,18 +46,18 @@
 		mounted = false;
 		proxyList = [];
 	});
-	
+
 	const getItems = () => {
-		return Object.keys(exchangeTypes).map((k) => ({ name: k, id: exchangeTypes[k as TExchangeTypeKeys] }));
-	}
+		return Object.keys(EEExchangeTypes).map((k) => ({ name: k, id: EEExchangeTypes[k as keyof typeof EEExchangeTypes] }));
+	};
 
 	const proxyStateIcon = () => {
 		return stateIcons[$AccountsInterface.states.proxyState as StateIconsKeys] || 'exchange';
-	}
+	};
 
 	const appStateIcon = () => {
 		return stateIcons[$AccountsInterface.states.appState as StateIconsKeys] || 'exchange';
-	}
+	};
 </script>
 
 {#if mounted}

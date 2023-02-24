@@ -7,14 +7,13 @@
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { device } from '../../services/utilities/general';
 	import { walletType, accountType } from '../../services/misc/types';
-	import type { TNetworks, TObject2 } from '../../global';
 
 	export let open = false,
 		// data: any = {},
 		reinitAccountsOnDestroy = true,
 		startingType = 1,
-		onMountURLParameter: TObject2 = { w: 'wallet' },
-		onDestroyURLParameter: TObject2 = { w: null },
+		onMountURLParameter: tObject2 = { w: 'wallet' },
+		onDestroyURLParameter: tObject2 = { w: null },
 		advancedMode = false;
 
 	const dispatch = createEventDispatcher(),
@@ -23,7 +22,7 @@
 	let revealAdvanced = false,
 		isBBWallet = true,
 		isMounted = false,
-		walletAddrPattern: TNetworks | string | null | undefined = null;
+		walletAddrPattern: tNetworks | string | null | undefined = null;
 
 	$: $AccountsInterface.account.forceOriginalBlockchain = !isBBWallet;
 

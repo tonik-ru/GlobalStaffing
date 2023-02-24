@@ -14,6 +14,7 @@
 		"types": ["node"],
 		"noEmit": true,
 		"incremental": true,
+		"noImplicitAny": false, // TODO: WHY DOES TRUE CAUSE ERRORS IN .SVELTE FILES IN HTML TEMPLATING, EXAMPLE: on:keyup={(e) => handleKeyUp(e, core.toggleList, 'wallets')}
 		"moduleResolution": "node"
 	},
 	"include": ["**/*.ts", "**/*.js", "**/*.svelte", "**/*.d.ts"],

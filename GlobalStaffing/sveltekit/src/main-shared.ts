@@ -8,13 +8,13 @@ import { refreshToken, startSessionExpireCountdown, getToken } from './services/
 import { clearSession, userLogoff } from './components/Login/services';
 import { isProduction } from './services/utilities/general';
 import { updatePermissions } from './services/utilities/permissions';
-import type { IGetSessionSettingsPayload, TMenus } from './services/misc/types';
+import type { iGetSessionSettingsPayload, tMenus } from './services/misc/types';
 
 const storage = new Storage();
 let autoLogoff: boolean | string = false;
 
-export const getSessionSettings = async (payload?: IGetSessionSettingsPayload) => {
-	const requestObj: IGetSessionSettingsPayload = payload ? payload : { approvals: true, notifications: true };
+export const getSessionSettings = async (payload?: iGetSessionSettingsPayload) => {
+	const requestObj: iGetSessionSettingsPayload = payload ? payload : { approvals: true, notifications: true };
 
 	if (requestObj && Object.keys(requestObj).length === 0 && Object.getPrototypeOf(requestObj) === Object.prototype) {
 		// DETECTS BAD SS REQUEST, SUSPICIOUS - LOGOUT

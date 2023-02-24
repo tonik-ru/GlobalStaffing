@@ -6,14 +6,14 @@
 	import { Transactions, TransactionsInterface } from './services';
 	import Dropdown from '../elements/Dropdown.svelte';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
-	import { profileTypes, type TProfileTypesKeys } from '../../services/misc/types';
+	import { profileTypes, type tProfileTypesKeys } from '../../services/misc/types';
 
 	const core = new Transactions();
 
 	onMount(async () => {});
 
 	const getProfileType = (item: any) => {
-		return profileTypes[item.Type as TProfileTypesKeys] || item.Type;
+		return profileTypes[item.Type as tProfileTypesKeys] || item.Type;
 	}
 </script>
 

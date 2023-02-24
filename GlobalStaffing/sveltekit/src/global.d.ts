@@ -1,8 +1,12 @@
+// 🔴🔴🔴 IMPORTANT BBA INTERNALIZED FORMATS:
+// Prefixes for types and intefraces names logic:
+// i - for interfaces created and used for front end purposes, example: iAccountNFTAssetTag
+// t - for types created and used for front end purposes, example: tApps
+// e - for enums created and used for front end purposes, example: eAccountNFTAssetTagType
+
+// 🙏 Store general types in app.d.ts, global.d.ts, specific types should go in appropriate Components folders /src/components/...
+
 /// <reference types="svelte" />
-
-import type { eTransactionType, exchangeTypes, profileTypes, transactionStatuses } from './services/misc/types';
-
-// import { SvelteComponentTyped } from 'svelte';
 
 declare namespace svelte.JSX {
 	type HTMLAttrs<T> = {
@@ -20,200 +24,35 @@ interface Dictionary<T> {
 	[Key: string]: T;
 }
 
-enum EEAccountType {
-	None = 0,
-	IncomeWallet = 1,
-	StorageWallet = 2,
-	InterestWalet = 3,
-	Bank = 4,
-	Exchange = 5,
-	DebitCard = 6,
-	InternalUse = 7
-}
+type tTransactionStatusesKeys = keyof typeof transactionStatuses;
 
-enum EEActiveStatus {
-	None = 0,
-	Active = 1,
-	Locked = 2,
-	ViewOnly = 3
-}
+type tETransactionTypeKeys = keyof typeof eTransactionType;
 
-enum EEAnnouncementType {
-	None = 0,
-	Info = 1,
-	System = 2
-}
+type tProfileTypesKeys = keyof typeof profileTypes;
 
-enum EEChangeReason {
-	Invalid = 0,
-	Repair = 1,
-	Relocation = 2,
-	Sale = 3,
-	Decommission = 4
-}
+type tMenus = Record<string, string>;
 
-enum EEChangeType {
-	Invalid = 0,
-	Unlock = 1,
-	Lock = 2,
-	TagsRemoved = 3,
-	TagsChanged = 4,
-	AssetChange = 5,
-	CustomNote = 6,
-	ChangeOwnership = 7,
-	PhysicalMove = 8
-}
+type tProxies = Array<iProxy>;
 
-enum EEHostingType {
-	None = 0,
-	Air = 1,
-	Immersion = 2,
-	Hydro = 3
-}
+type tKeyboardEvent = KeyboardEvent & { currentTarget: EventTarget & HTMLElement };
 
-enum EEInvestAccountType {
-	Unknown = 0,
-	CoinLoan = 1,
-	SendWyre = 2,
-	CoinChange = 3
-}
+type tMouseEvent = MouseEvent & { currentTarget: EventTarget & HTMLElement };
 
-enum EELoginStatus {
-	None = 0,
-	Success = 200,
-	needLAD = 1,
-	need2fa = 20,
-	passReset = 30,
-	missingQuestions = 35,
-	chooseCustomer = 38,
-	needKYC = 42
-}
+type tApps = Array<iApp>;
 
-enum EENftContractType {
-	WattumMiningMachine = 1
-}
+type tAccountsType = iAccountView3 & { app: tApps };
 
-enum EENFTHarvestDataType {
-	None = 0,
-	viaBTC = 1
-}
+type tAccountsTypes = Array<tAccountsType>;
 
-enum EEStatus {
-	Invalid = 0,
-	Existing = 1,
-	NewAdded = 2,
-	Updated = 3,
-	Deleted = 4
-}
+type tBankAccounts = Array<iLookupItem>;
 
-enum EETicketPlatform {
-	None = 0,
-	Asana = 1,
-	SCE = 2,
-	Zammad = 3
-}
+type tPlaids = Array<iPlaid>;
 
-enum EEType {
-	General = 0,
-	NftAgreement = 1,
-	NFtAgreementAmendment = 2,
-	NftAgreementReserved1 = 3,
-	NftAgreementReserved2 = 4,
-	NftAgreementReserved3 = 5,
-	NftAgreementReserved4 = 6,
-	NftAgreementReserved5 = 7,
-	Shipping = 8,
-	Facility = 9,
-	Customer = 10
-}
+type tNetworks = Array<iNetwork>;
 
-enum EExchange {
-	None = 0,
-	Binance = 1,
-	Coinbase = 2,
-	SendWyre = 3,
-	BitPay = 4,
-	SendWyreExternal = 5,
-	Kuna = 6,
-	BinanceJE = 7
-}
+type tObject2 = { [key: string]: string | null | undefined } | null | undefined;
 
-enum EEAppLockType {
-	None = 0,
-	CoinExchange = 1,
-	Anonymous = 2,
-	NftDeposit = 3,
-	NftStorage = 4,
-	SubApp = 5,
-	SystemAccount = 6,
-	CreditAccount = 7
-}
-
-enum EEChoice {
-	Auto = 0,
-	Yes = 1,
-	No = 2
-}
-
-enum EEAppType {
-	None = 0,
-	Wallet = 1,
-	not_used1 = 2,
-	not_used2 = 3,
-	Bank = 4,
-	Exchange = 5,
-	DebitCard = 6
-}
-
-enum EENetworkProvider {
-	Blockchain = 0,
-	Wyre = 1
-}
-
-type TExchangeTypeKeys = keyof typeof exchangeTypes;
-
-type TTransactionStatusesKeys = keyof typeof transactionStatuses;
-
-type TETransactionTypeKeys = keyof typeof eTransactionType;
-
-type TProfileTypesKeys = keyof typeof profileTypes;
-
-type TMenus = Record<string, string>;
-
-type TProxies = Array<IProxy>;
-
-// type THTMLElementEvent<T extends HTMLElement> = Event & {
-// 	target: T;
-// };
-
-type TKeyboardEvent = KeyboardEvent & { currentTarget: EventTarget & HTMLElement };
-
-type TMouseEvent = MouseEvent & { currentTarget: EventTarget & HTMLElement };
-
-type TApps = Array<IApp>;
-
-type TAccountsType = IAccountView3 & { app: TApps };
-
-type TAccountsTypes = Array<TAccountsType>;
-
-type TBankAccounts = Array<ILookupItem>;
-
-type TPlaids = Array<IPlaid>;
-
-type TNetworks = Array<INetwork>;
-
-type TObject2 = { [key: string]: string | null | undefined } | null | undefined;
-
-interface IGetSessionSettingsPayload {
-	approvals: boolean;
-	menu: boolean;
-	announcements: boolean;
-	escrow: boolean;
-	gasPrices: boolean;
-	notifications: boolean;
-}
-
-interface ICryptoCoinView1 {
+interface iCryptoCoinView1 {
 	coinCode: string;
 	coinCodeDisplay: string;
 	decimals: number;
@@ -222,13 +61,13 @@ interface ICryptoCoinView1 {
 	displayName: string;
 }
 
-interface ILookupItem {
+interface iLookupItem {
 	ID: string;
 	Value: string;
 	Selected: boolean;
 }
 
-interface IAnnouncement {
+interface iAnnouncement {
 	id: number;
 	type: EEAnnouncementType;
 	dt: Date;
@@ -237,7 +76,7 @@ interface IAnnouncement {
 	lastViewed: Date;
 }
 
-interface IProxy {
+interface iProxy {
 	id: number;
 	zoneName: string;
 	proxyZoneID: number;
@@ -247,7 +86,7 @@ interface IProxy {
 }
 
 /* START: BBA GLOBALS */
-interface SessionSettingsOutput {
+interface iSessionSettingsOutput {
 	locale: string;
 	currency: string;
 	cryptoDefault: string;
@@ -260,7 +99,7 @@ interface SessionSettingsOutput {
 	isSuperUser: boolean;
 	isMasterUser: boolean;
 	tokenDt: string;
-	publicTokens: {
+	publicTokens?: {
 		coinCode: string;
 		coinCodeDisplay: string;
 		decimals: number;
@@ -268,7 +107,7 @@ interface SessionSettingsOutput {
 		isCredit: boolean;
 		displayName: string;
 	}[];
-	headerMenu: {
+	headerMenu?: {
 		[key: string]: string;
 	};
 	customerName: string;
@@ -316,6 +155,15 @@ interface SessionSettingsOutput {
 	captchaNeeded: boolean;
 	advancedSettings: boolean;
 }
+
+interface iGetSessionSettingsPayload {
+	approvals: boolean;
+	menu: boolean;
+	announcements: boolean;
+	escrow: boolean;
+	gasPrices: boolean;
+	notifications: boolean;
+}
 /* END: BBA GLOBALS */
 
 /* START: Payments */
@@ -330,7 +178,7 @@ interface User2 {
 /* END: Payments */
 
 /* START: Accounts */
-interface IAccountsMethods {
+interface iAccountsMethods {
 	ui: {
 		createType: number; // used on UI to determine what account type is being created
 		wizardTitle: string;
@@ -376,7 +224,7 @@ interface IAccountsMethods {
 		forceOriginalBlockchain: boolean;
 	};
 	objects: {
-		bankAccounts: TBankAccounts;
+		bankAccounts: tBankAccounts;
 		coinExchanges: Array<{ text: string; value: number }>;
 		monitorWallet: {
 			coinCode: string | undefined;
@@ -384,7 +232,7 @@ interface IAccountsMethods {
 			availableNetworks: string[];
 		};
 		forwardToWallets: string[];
-		proxyList: TProxies;
+		proxyList: tProxies;
 		plaid: {
 			plaidMeta: any;
 			plaidToken: string | undefined;
@@ -397,12 +245,12 @@ interface IAccountsMethods {
 			text: string;
 			type: string;
 		};
-		accounts: TAccountsTypes;
-		wallets: TAccountsTypes;
-		apps: TAccountsTypes;
-		cards: TAccountsTypes;
-		banks: TAccountsTypes;
-		plaids: TPlaids;
+		accounts: tAccountsTypes;
+		wallets: tAccountsTypes;
+		apps: tAccountsTypes;
+		cards: tAccountsTypes;
+		banks: tAccountsTypes;
+		plaids: tPlaids;
 		authentication_atempt: number;
 		authentication: any;
 		wallet_id: number;
@@ -430,7 +278,7 @@ interface IAccountsMethods {
 	};
 }
 
-interface IAccountEditMethodsData extends IAccountView3 {
+interface iAccountEditMethodsData extends iAccountView3 {
 	name: string;
 	secretKey: string;
 	type: number;
@@ -452,14 +300,14 @@ interface IAccountEditMethodsData extends IAccountView3 {
 	forwardToGroupID: number;
 }
 
-interface IAccountEditMethods {
+interface iAccountEditMethods {
 	open: boolean;
-	data: IAccountEditMethodsData;
-	app: IApp;
+	data: iAccountEditMethodsData;
+	app: iApp;
 }
 /* END: Accounts */
 
-interface IAccountCoinView {
+interface iAccountCoinView {
 	coinCode: string;
 	network: string;
 	bbCoinCode: string;
@@ -475,7 +323,7 @@ interface IAccountCoinView {
 	coinCodeDisplay: string;
 }
 
-interface IAccountNFTAssetTag {
+interface iAccountNFTAssetTag {
 	id: string;
 	tag: string;
 	tag2: string;
@@ -489,7 +337,7 @@ interface IAccountNFTAssetTag {
 	usedCount: number;
 }
 
-interface IAccountNFTAttachment {
+interface iAccountNFTAttachment {
 	id: number;
 	name: string;
 	type: EEType;
@@ -504,8 +352,8 @@ interface IAccountNFTAttachment {
 	status: EEStatus;
 }
 
-interface IAccountNFTAssetLock {
-	LockBy: ILookupItem;
+interface iAccountNFTAssetLock {
+	LockBy: iLookupItem;
 	LockDate: Date;
 	systemLock: boolean;
 
@@ -513,7 +361,7 @@ interface IAccountNFTAssetLock {
 	status: EEStatus;
 }
 
-interface IAccountNFTAssetHistory {
+interface iAccountNFTAssetHistory {
 	id: number;
 	type: EEChangeType;
 	reason: EEChangeReason;
@@ -529,12 +377,12 @@ interface IAccountNFTAssetHistory {
 	cost: number;
 	shippingCost: number;
 	taxCost: number;
-	images: Array<IAccountNFTAttachment>;
+	images: Array<iAccountNFTAttachment>;
 
 	status: EEStatus;
 }
 
-interface IAccountNFTAssetTask {
+interface iAccountNFTAssetTask {
 	id: number;
 	createBy: string;
 	createDate: Date;
@@ -544,7 +392,7 @@ interface IAccountNFTAssetTask {
 	platform: EETicketPlatform;
 }
 
-interface IAccountNFTAsset {
+interface iAccountNFTAsset {
 	id: number;
 	nftID: number;
 	serialNumber: string;
@@ -554,9 +402,9 @@ interface IAccountNFTAsset {
 	name: string;
 	description: string;
 	OutputTH: number;
-	tags: Array<IAccountNFTAssetTag>;
-	images: Array<IAccountNFTAttachment>;
-	lock: IAccountNFTAssetLock;
+	tags: Array<iAccountNFTAssetTag>;
+	images: Array<iAccountNFTAttachment>;
+	lock: iAccountNFTAssetLock;
 
 	imagesData: Array<string>;
 
@@ -577,9 +425,9 @@ interface IAccountNFTAsset {
 	avgHashrate: number;
 	upTimeMinutes: number;
 	upTime: string;
-	history: Array<IAccountNFTAssetHistory>;
+	history: Array<iAccountNFTAssetHistory>;
 	historyCount: number;
-	tasks: Array<IAccountNFTAssetTask>;
+	tasks: Array<iAccountNFTAssetTask>;
 	tasksCount: number;
 	ticketCount: number;
 
@@ -589,7 +437,7 @@ interface IAccountNFTAsset {
 	coinCode: string;
 }
 
-interface INFTOwner {
+interface iNFTOwner {
 	mappingID: number;
 	emailAddress: string;
 	customerID: number;
@@ -601,7 +449,7 @@ interface INFTOwner {
 	nftDate: Date;
 }
 
-interface IAccountNFTLocationView1 {
+interface iAccountNFTLocationView1 {
 	id: number;
 	name: string;
 }
@@ -616,13 +464,13 @@ interface INFTHarvestData {
 }
 
 interface IAccountNFT {
-	assets: Array<IAccountNFTAsset>;
+	assets: Array<iAccountNFTAsset>;
 	name: string;
 	nftType: EENftContractType;
-	owners: Array<INFTOwner>;
+	owners: Array<iNFTOwner>;
 	id: number;
-	location: IAccountNFTLocationView1;
-	attachments: Array<IAccountNFTAttachment>;
+	location: iAccountNFTLocationView1;
+	attachments: Array<iAccountNFTAttachment>;
 
 	poolURL: string;
 	poolMinWithdrawAmount: number;
@@ -633,11 +481,11 @@ interface IAccountNFT {
 	harvestList: Array<INFTHarvestData>;
 }
 
-interface IAccountView1 {
+interface iAccountView1 {
 	id: number;
 	name: string;
 	address: string;
-	coins: Array<IAccountCoinView>;
+	coins: Array<iAccountCoinView>;
 	balanceFiat: number;
 	type: EEAccountType;
 	nftStore: boolean;
@@ -646,7 +494,7 @@ interface IAccountView1 {
 	multiCoin: boolean;
 }
 
-interface IAccountView2 extends IAccountView1 {
+interface iAccountView2 extends iAccountView1 {
 	isDefault: boolean;
 	displayOrder: number;
 	investedPaydate: Date;
@@ -656,8 +504,8 @@ interface IAccountView2 extends IAccountView1 {
 	typeAccount: string;
 }
 
-interface IAccountView3 extends IAccountView2 {
-	investType: EEInvestAccountType;
+interface iAccountView3 extends iAccountView2 {
+	investType: eInvestAccountType;
 	investAPR: number;
 	autoInvest: boolean;
 	appID: number;
@@ -684,10 +532,10 @@ interface IAccountView3 extends IAccountView2 {
 	isBB: boolean;
 	status: EEStatus;
 
-	subAccounts: Array<IAccountView3>;
+	subAccounts: Array<iAccountView3>;
 }
 
-interface IApp {
+interface iApp {
 	id?: number;
 	groupID?: number;
 	recreateInterval?: number;
@@ -710,19 +558,19 @@ interface IApp {
 	autoReplinishAmount?: number;
 	proxyID?: number;
 	locked?: boolean;
-	lockedType?: EEAppLockType;
-	investTypeID?: EEInvestAccountType;
+	lockedType?: eAppLockType;
+	investTypeID?: eInvestAccountType;
 	archiveDate?: Date;
 	archiveScanDate?: Date;
 	archiveLastTransferDate?: Date;
-	useIntermediate?: EEChoice;
-	clearGas?: EEChoice;
+	useIntermediate?: eChoice;
+	clearGas?: eChoice;
 	tag?: string;
 	bbWallet?: string;
 	secretKeyExposedDate?: Date;
 	forwardToGroupID?: number;
 
-	type?: EEAppType;
+	type?: eAppType;
 	withdrawAvailable?: boolean;
 	wireAvailable?: boolean;
 	status?: EEStatus;
@@ -733,10 +581,10 @@ interface IApp {
 	reserveWalletNetwork?: string;
 	Provider?: EENetworkProvider;
 	ProviderData?: string;
-	coins?: Array<ICryptoCoinView1>;
+	coins?: Array<iCryptoCoinView1>;
 }
 
-interface IPlaidAccountView1 {
+interface iPlaidAccountView1 {
 	id: number;
 	name: string;
 	officialName: string;
@@ -744,16 +592,16 @@ interface IPlaidAccountView1 {
 	maskCustom: string;
 }
 
-interface IPlaid {
+interface iPlaid {
 	id: number;
 	name: string;
 	institutionID: string;
 	institutionName: string;
 
-	accounts: Array<IPlaidAccountView1>;
+	accounts: Array<iPlaidAccountView1>;
 }
 
-interface ISaveAccountRequestDataObject {
+interface iSaveAccountRequestDataObject {
 	id?: number;
 	type?: number;
 	appID?: number;
@@ -763,7 +611,7 @@ interface ISaveAccountRequestDataObject {
 	status?: number;
 }
 
-interface INetwork {
+interface iNetwork {
 	network: string;
 	title: string;
 	regex: string;

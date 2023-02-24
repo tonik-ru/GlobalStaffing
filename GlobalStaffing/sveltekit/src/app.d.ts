@@ -4,11 +4,11 @@
 
 // 🔴🔴🔴 IMPORTANT BBA INTERNALIZED FORMATS:
 // Prefixes for types and intefraces names logic:
-// I - for interfaces created and used for front end purposes, example: IAccountNFTAssetTag
-// T - for types created and used for front end purposes, example: TApps
-// SERVER_ for all server objects that are sent back to the server to process, example: SERVER_IAccountNFTAttachment
+// i - for interfaces created and used for front end purposes, example: iAccountNFTAssetTag
+// t - for types created and used for front end purposes, example: tApps
+// e - for enums created and used for front end purposes, example: eAccountNFTAssetTagType
 
-// 🙏 Store general types in app.d.ts, specific types should go in appropriate Components folders /src/components/...
+// 🙏 Store general types in app.d.ts, global.d.ts, specific types should go in appropriate Components folders /src/components/...
 
 import { version } from './package.json';
 declare global {

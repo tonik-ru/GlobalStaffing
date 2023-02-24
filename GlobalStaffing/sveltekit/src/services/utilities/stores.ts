@@ -1,9 +1,7 @@
 import { writable, derived, type Writable } from 'svelte/store';
-import type { TApps } from '../../global';
-import type { TMenus } from '../misc/types';
 
 // GENERAL STORES
-class SessionSettingsInitial implements SessionSettingsOutput {
+class SessionSettingsInitial implements iSessionSettingsOutput {
 	locale = 'en-US';
 	currency = 'USD-';
 	cryptoDefault = 'USDC-ETH';
@@ -45,8 +43,8 @@ class SessionSettingsInitial implements SessionSettingsOutput {
 	captchaNeeded = false;
 	advancedSettings = false;
 }
-export const sessionSettings = writable<SessionSettingsOutput>(new SessionSettingsInitial());
-export const accountInformation = derived(sessionSettings, ($sessionSettings: SessionSettingsOutput) => {
+export const sessionSettings = writable<iSessionSettingsOutput>(new SessionSettingsInitial());
+export const accountInformation = derived(sessionSettings, ($sessionSettings: iSessionSettingsOutput) => {
 	// if ($sessionSettings == undefined) {
 	// 	return undefined;
 	// }
@@ -100,7 +98,7 @@ export const accountLocale = derived(sessionSettings, ($sessionSettings: any) =>
 	return newObj;
 });
 
-// export const menus = writable<TMenus>({});
+// export const menus = writable<tMenus>({});
 
 export const gasInfo = derived(sessionSettings, ($sessionSettings: any) => {
 	if ($sessionSettings == undefined) {
@@ -114,7 +112,7 @@ export const gasInfo = derived(sessionSettings, ($sessionSettings: any) => {
 export const balanceChange = writable(false);
 
 export const accounts: any = writable([]);
-export const apps = writable<TApps>([]);
+export const apps = writable<tApps>([]);
 export const accountsIncludingSub = writable<any[]>([]); // TODO: bring real type object
 export const availableAssets = writable(undefined);
 

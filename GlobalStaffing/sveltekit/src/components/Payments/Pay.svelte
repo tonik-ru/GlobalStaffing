@@ -17,7 +17,7 @@
 	import { gotoAdvanced } from '../../services/utilities/urls';
 	// import { getAccounts } from '../Dashboard/services';
 
-	export let PaymentsInterface: Writable<TPaymentsInterface>;
+	export let PaymentsInterface: Writable<tPaymentsInterface>;
 	export let payments: any = [];
 	export let startingSourceID: string | undefined = undefined;
 
@@ -25,7 +25,7 @@
 
 	let isMounted = false;
 
-	$: sourceAccounts = $PaymentsInterface.objects.fromAccounts.filter((i: Partial<IAccountView3>) => i.type == 1 || i.type == 2);
+	$: sourceAccounts = $PaymentsInterface.objects.fromAccounts.filter((i: Partial<iAccountView3>) => i.type == 1 || i.type == 2);
 
 	onMount(() => {
 		if (startingSourceID) {

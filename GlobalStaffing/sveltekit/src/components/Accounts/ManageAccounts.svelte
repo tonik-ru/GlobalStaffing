@@ -12,7 +12,6 @@
 	import { exchangeTypes, getKeyByValue } from '../../services/misc/types';
 	import Wizard from './Wizard.svelte';
 	import { URLParams } from '../../services/utilities/urls';
-	import type { IAccountView3, TKeyboardEvent, TMouseEvent } from '../../global';
 
 	const core = new Accounts();
 	let ref;
@@ -52,8 +51,8 @@
 		}
 	};
 
-	const accountClick = (node: TMouseEvent, account: number, type: string) => {
-		let target = node ? node.target as Element : '';
+	const accountClick = (node: tMouseEvent, account: number, type: string) => {
+		let target = node ? (node.target as Element) : '';
 		if (
 			target &&
 			typeof target !== 'string' &&
@@ -90,17 +89,17 @@
 		return categories;
 	};
 
-	const handleKeyUp = (e: TKeyboardEvent, toggleList: Function, type: string) => {
+	const handleKeyUp = (e: tKeyboardEvent, toggleList: Function, type: string) => {
 		runA11yKeyup(e, toggleList, type);
 	};
 
-	const handleKeyUp2 = (e: TKeyboardEvent, wallet: IAccountView3 & { showSubAccounts: boolean }) => {
+	const handleKeyUp2 = (e: tKeyboardEvent, wallet: tAccountsType & { showSubAccounts?: boolean }) => {
 		runA11yKeyup(e, () => {
 			!wallet.showSubAccounts ? (wallet.showSubAccounts = true) : (wallet.showSubAccounts = false);
 		});
 	};
 
-	const handleClick = (el: TMouseEvent, i: number, type: string) => {
+	const handleClick = (el: tMouseEvent, i: number, type: string) => {
 		accountClick(el, i, type);
 	};
 </script>

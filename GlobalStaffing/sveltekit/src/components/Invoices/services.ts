@@ -121,7 +121,7 @@ export class Invoices {
 		if (response) {
 			if (!response || response.length == 0) return;
 
-			const availableAssets = [];
+			const availableAssets:any[] = [];
 			for (const asset of response) {
 				let minPrice = asset.currencies[0].amountFiat;
 				for (const network of asset.currencies) {
