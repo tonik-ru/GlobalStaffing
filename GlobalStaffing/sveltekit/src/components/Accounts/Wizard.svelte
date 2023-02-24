@@ -7,7 +7,7 @@
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { device } from '../../services/utilities/general';
 	import { walletType, accountType } from '../../services/misc/types';
-	import type { TObject2 } from '../../global';
+	import type { TNetworks, TObject2 } from '../../global';
 
 	export let open = false,
 		// data: any = {},
@@ -23,7 +23,7 @@
 	let revealAdvanced = false,
 		isBBWallet = true,
 		isMounted = false,
-		walletAddrPattern: any = null;
+		walletAddrPattern: TNetworks | string | null | undefined = null;
 
 	$: $AccountsInterface.account.forceOriginalBlockchain = !isBBWallet;
 
