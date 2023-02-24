@@ -24,11 +24,11 @@ interface Dictionary<T> {
 	[Key: string]: T;
 }
 
-type tTransactionStatusesKeys = keyof typeof transactionStatuses;
+type tTransactionStatusesKeys = keyof typeof eTransactionStatuses;
 
 type tETransactionTypeKeys = keyof typeof eTransactionType;
 
-type tProfileTypesKeys = keyof typeof profileTypes;
+type tProfileTypesKeys = keyof typeof eProfileTypes;
 
 type tMenus = Record<string, string>;
 
@@ -69,7 +69,7 @@ interface iLookupItem {
 
 interface iAnnouncement {
 	id: number;
-	type: EEAnnouncementType;
+	type: eAnnouncementType;
 	dt: Date;
 	title: string;
 	text: string;
@@ -340,7 +340,7 @@ interface iAccountNFTAssetTag {
 interface iAccountNFTAttachment {
 	id: number;
 	name: string;
-	type: EEType;
+	type: eNFTAttachmentType;
 	filename: string;
 	startDate: Date;
 	endDate: Date;
@@ -363,8 +363,8 @@ interface iAccountNFTAssetLock {
 
 interface iAccountNFTAssetHistory {
 	id: number;
-	type: EEChangeType;
-	reason: EEChangeReason;
+	type: eChangeType;
+	reason: eChangeReason;
 	createDate: Date;
 	createBy: string;
 	notes: string;
@@ -414,13 +414,13 @@ interface iAccountNFTAsset {
 	ipAddress: string;
 	macAddress: string;
 	psuSerialNumber: string;
-	hostingType: EEHostingType;
+	hostingType: eHostingType;
 	sellerWarrantyDate: Date;
 	manufWarrantyDate: Date;
 
 	hashrateLabels: Array<string>;
 	hashrateValues: Array<number>;
-	activeStatus: EEActiveStatus;
+	activeStatus: eActiveStatus;
 	currentHashrate: number;
 	avgHashrate: number;
 	upTimeMinutes: number;
@@ -455,7 +455,7 @@ interface iAccountNFTLocationView1 {
 }
 
 interface INFTHarvestData {
-	type: EENFTHarvestDataType;
+	type: eNFTHarvestDataType;
 	accessKey: string;
 	userID: string;
 	apiKey: string;
@@ -466,7 +466,7 @@ interface INFTHarvestData {
 interface IAccountNFT {
 	assets: Array<iAccountNFTAsset>;
 	name: string;
-	nftType: EENftContractType;
+	nftType: eNftContractType;
 	owners: Array<iNFTOwner>;
 	id: number;
 	location: iAccountNFTLocationView1;
@@ -487,7 +487,7 @@ interface iAccountView1 {
 	address: string;
 	coins: Array<iAccountCoinView>;
 	balanceFiat: number;
-	type: EEAccountType;
+	type: eAccountType;
 	nftStore: boolean;
 	subAccount: boolean;
 	parentAccountID: number;

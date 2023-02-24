@@ -10,7 +10,6 @@ import { Transactions as DashboardTransactions } from '../Dashboard/services';
 
 import { Reports, ReportsInterface } from '../Reports/services';
 import { URLParams } from '../../services/utilities/urls';
-import { accountType } from '../../services/misc/types';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -70,7 +69,7 @@ const TransactionsMethods = {
 			sortColumn: 0,
 			sortDecending: true,
 			transactions: SERVER_TRANSACTIONS,
-			checkedRows: []
+			checkedRows: [{}]
 		}
 	},
 	modal: {
@@ -199,7 +198,7 @@ export class Transactions {
 	search = async (type: number) => {
 		const _TransactionsInterface = get(TransactionsInterface);
 		const sendObj: any = {};
-		let source = undefined;
+		let source:any = undefined;
 		sendObj['qboSyncStatus'] = -1; // always null unless type 3
 		if (type === 1) {
 			_TransactionsInterface.data.scheduled.searched = false;
@@ -225,13 +224,6 @@ export class Transactions {
 				// search by ID should check all dates
 				sendObj['fromDate'] = '1/1/2018';
 				sendObj['toDate'] = '';
-
-				// multiUpdateStore.store = TransactionsInterface;
-				// multiUpdateStore.set = [
-				//     { object: "ui", key: "minTxtDebitDate", value: "01/01/2018" },
-				//     { object: "ui", key: "maxTxtDebitDate", value: this.toCorrectDateFormat(new Date()) },
-				// ];
-				// multiUpdateStore.update();
 			}
 			sendObj['type'] = _TransactionsInterface.ui.cboType;
 			sendObj['profileID'] = _TransactionsInterface.ui.cboProfile;
@@ -242,7 +234,6 @@ export class Transactions {
 				sendObj['walletAddress'] = _TransactionsInterface.ui.walletAddress;
 				source = _TransactionsInterface.ui.walletAddress;
 			} else if (_TransactionsInterface.ui.accountID === 'all') {
-				// sendObj['recentOnly'] = true;
 				sendObj['walletAddress'] = 'all';
 				source = 'all';
 			} else {
@@ -272,7 +263,7 @@ export class Transactions {
 			let headerRulesInvoice = false;
 			let headerRulesNote = false;
 
-			let transactions = [];
+			let transactions:any[] = [];
 			if (Array.isArray(data)) {
 				transactions = data;
 			} else if (data.transactions && data.transactions.length) {
@@ -359,6 +350,8 @@ export class Transactions {
 	};
 
 	download = () => {
+		//TODO: Implement download
+		alert("Feature not available yet.")
 		// const {cboType, minTxtDebitDate, maxTxtDebitDate, txtID, cboProfile, cboStatus, cboInvoice, walletAddress} = get(TransactionsInterface).ui;
 		// window.open('/Transactions?action=download&type=' + encodeURI(type)
 		//     + '&cboType=' + encodeURI(cboType)
@@ -450,9 +443,9 @@ export class Transactions {
 		/* primary, wallet or interest wallet */
 		if (
 			!_TransactionsInterface.ui.accountType ||
-			_TransactionsInterface.ui.accountType == accountType.IncomeWallet ||
-			_TransactionsInterface.ui.accountType == accountType.StorageWallet ||
-			_TransactionsInterface.ui.accountType == accountType.InterestWalet
+			_TransactionsInterface.ui.accountType == eAccountType.IncomeWallet ||
+			_TransactionsInterface.ui.accountType == eAccountType.StorageWallet ||
+			_TransactionsInterface.ui.accountType == eAccountType.InterestWalet
 		) {
 			_TransactionsInterface.data.debit.gridHeaders = [
 				{ text: _.GetLabel('Date') },
@@ -468,10 +461,10 @@ export class Transactions {
 				_TransactionsInterface.data.debit.headerRules.showNote ? { text: _.GetLabel('Note') } : {},
 				{ text: '', class: 'action' }
 			];
-		} else if (_TransactionsInterface.ui.accountType == accountType.Bank) {
+		} else if (_TransactionsInterface.ui.accountType == eAccountType.Bank) {
 			// bank
 			_TransactionsInterface.data.debit.gridHeaders = [{ text: _.GetLabel('Date') }, { text: _.GetLabel('Type') }, { text: 'Name' }, { text: 'Description' }];
-		} else if (_TransactionsInterface.ui.accountType == accountType.DebitCard) {
+		} else if (_TransactionsInterface.ui.accountType == eAccountType.DebitCard) {
 			// DebitCard
 			_TransactionsInterface.data.debit.gridHeaders = [{ text: _.GetLabel('Date') }, { text: _.GetLabel('Type') }, { text: 'Name' }, { text: 'Description' }, { text: 'Amount' }];
 		}

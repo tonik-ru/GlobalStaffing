@@ -6,7 +6,6 @@
 	import { Transactions, TransactionsInterface } from './services';
 	import { ReportsInterface } from '../Reports/services';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
-	import { accountType, eTransactionType, type tETransactionTypeKeys } from '../../services/misc/types';
 	import { Regex } from '../../services/utilities/regex';
 
 	const core = new Transactions();
@@ -14,7 +13,7 @@
 	let advanced = $device.desktop ? true : false;
 
 	const getETransactionType = (item: any) => {
-		return eTransactionType[item.type as tETransactionTypeKeys];
+		return eTransactionType[item.type as eTransactionType];
 	};
 </script>
 
@@ -150,7 +149,7 @@
 				{/if}
 			{/if}
 
-			{#if $TransactionsInterface.ui.accountType !== accountType.DebitCard}
+			{#if $TransactionsInterface.ui.accountType !== eAccountType.DebitCard}
 				<div class="d-flex ms-auto ai-e gap-1">
 					<Dropdown
 						className="wfc"

@@ -48,7 +48,7 @@
 	});
 
 	const getItems = () => {
-		return Object.keys(EEExchangeTypes).map((k) => ({ name: k, id: EEExchangeTypes[k as keyof typeof EEExchangeTypes] }));
+		return Object.keys(eExchangeTypes).map((k) => ({ name: k, id: eExchangeTypes[k as keyof typeof eExchangeTypes] }));
 	};
 
 	const proxyStateIcon = () => {

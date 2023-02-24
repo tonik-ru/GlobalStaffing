@@ -6,14 +6,14 @@
 	import { Transactions, TransactionsInterface } from './services';
 	import Dropdown from '../elements/Dropdown.svelte';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
-	import { profileTypes, type tProfileTypesKeys } from '../../services/misc/types';
+	// import { profileTypes, type tProfileTypesKeys } from '../../services/misc/types';
 
 	const core = new Transactions();
 
 	onMount(async () => {});
 
 	const getProfileType = (item: any) => {
-		return profileTypes[item.Type as tProfileTypesKeys] || item.Type;
+		return eProfileTypes[item.Type as tProfileTypesKeys] || item.Type;
 	}
 </script>
 
@@ -54,7 +54,7 @@
 			</div>
 
 			<div class="d-flex ms-auto ai-e gap-1">
-				<Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => core.download(1)} />
+				<Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => core.download()} />
 			</div>
 		</div>
 

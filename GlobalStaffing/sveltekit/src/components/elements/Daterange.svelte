@@ -30,7 +30,7 @@
 		startDateSelected = false,
 		id = 'datepicker-' + randomN,
 		highlighterId = id + '-highlighter',
-		_startDate = null,
+		_startDate = "000",
 		_endDate = null,
 		_today = new Date(),
 		currentYear = _today.getFullYear(),
