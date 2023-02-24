@@ -194,7 +194,7 @@ export type TApps = Array<IApp>;
 
 export type TAccountsType = IAccountView3 & {app : TApps};
 
-export type TAccountsTypes = Array<TAccountsType & HTMLElement>;
+export type TAccountsTypes = Array<TAccountsType>;
 
 export type TBankAccounts = Array<ILookupItem>;
 

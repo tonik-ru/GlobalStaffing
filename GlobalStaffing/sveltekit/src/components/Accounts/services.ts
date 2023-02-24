@@ -934,7 +934,7 @@ export class Accounts {
 	// https://www.globaltest.com/api/Site/saveApp
 }
 
-export const accountEdit = async (account: any) => {
+export const accountEdit = async (account: TAccountsType) => {
 	const ac = clone(account);
 
 	const app = account.app && account.app[0] ? clone(account.app[0]) : clone(AccountEditMethods.app);
