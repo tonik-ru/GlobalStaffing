@@ -13,7 +13,7 @@
 
 	let activeComponent = 'Recipients';
 	let modalOpen = false;
-	let passData: any;
+	let passData: number | {addressID: number};
 	let isClone = false;
 	let title = 'New Customer';
 
@@ -36,9 +36,14 @@
 
 	const addCustomer = (e = 0) => {
 		if (e == 0) {
-			passData = [];
+			// passData = [];
 			title = 'New Customer';
-			passData.addressID = -1;
+			let tempPassData: {addressID: number} = {
+				addressID: 0
+			};
+			tempPassData.addressID = -1;
+
+			passData = tempPassData;
 		} else {
 			title = 'Edit Customer';
 			coreCustomers.editCustomer(e);
