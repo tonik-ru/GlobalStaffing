@@ -471,6 +471,8 @@ export class Recipient {
 
 	recipientSelect = async (selectedClient: any) => {
 		const _InvoicesInterface = get(InvoicesInterface);
+		if (!_InvoicesInterface) return;
+
 		const workingData = _InvoicesInterface.data.workingData;
 		workingData['invoices'][0]['addressID'] = selectedClient;
 
@@ -485,24 +487,25 @@ export class Recipient {
 
 		if (!recipient) return;
 		const linkedCusID = recipient['linkedCustomerID'];
-		if (linkedCusID != 0) {
+		if (linkedCusID) {
 			workingData['invoices'][0]['fromCustomerID'] = linkedCusID;
 		} else {
-			const res = await this.searchPublicCompanies(recipient);
-
-			if (res) {
-				const [detailedRecipient, cJson] = res;
-				_InvoicesInterface.objects.modal = {
-					selectCustomerModal: cJson.customers && cJson.customers.length > 0 ? true : false,
-					passData: { recipient: detailedRecipient.recipients[0], companies: cJson.customers }
-				};
+			const res1 = await this.searchPublicCompanies(recipient);
+			if (res1) {
+				const [detailedRecipient, cJson] = res1;
+				if (detailedRecipient && cJson) {
+					_InvoicesInterface.objects.modal = {
+						selectCustomerModal: cJson.customers && cJson.customers.length > 0 ? true : false,
+						passData: { recipient: detailedRecipient.recipients[0], companies: cJson.customers }
+					};
+				}
 			}
 		}
 		updateStore.store = InvoicesInterface;
 		updateStore.object = 'objects';
 		updateStore.key = 'modal';
 		updateStore.value = _InvoicesInterface.objects.modal;
-		updateStore.update();
+		await updateStore.update();
 	};
 
 	reloadRecipients = async () => {

@@ -64,6 +64,7 @@ export const InvoicesInterface = writable(clone(InvoicesMethods));
 export class Invoices {
 	saveInvoice = async () => {
 		const _InvoicesInterface = get(InvoicesInterface);
+		if (!_InvoicesInterface) return;
 
 		let fpObj = {};
 		if (_InvoicesInterface.data.workingData && _InvoicesInterface.data.recipient && _InvoicesInterface.data.workingData.paymentMapping.length) {
@@ -111,6 +112,7 @@ export class Invoices {
 
 	payInvoice = async (confirmed: boolean = false) => {
 		const _InvoicesInterface = get(InvoicesInterface);
+		if (!_InvoicesInterface) return;
 		if (!confirmed && _InvoicesInterface.objects.loadedInvoice.invoices[0].markPaidDate && !_InvoicesInterface.objects.loadedInvoice.invoices[0].markPaidDate.startsWith('000')) {
 			await this.invoiceInitiatedWarning(() => this.payInvoice(true));
 			return;
@@ -142,6 +144,7 @@ export class Invoices {
 
 	closePayingInvoice = async () => {
 		const _InvoicesInterface = get(InvoicesInterface);
+		if (!_InvoicesInterface) return;
 		_InvoicesInterface.modal.modalOpen = false;
 		_InvoicesInterface.modal.invoice = undefined;
 		_InvoicesInterface.modal.payment = undefined;
@@ -184,56 +187,61 @@ export class Invoices {
 
 	loadInvoices = async () => {
 		const _InvoicesInterface = get(InvoicesInterface);
+		if (!_InvoicesInterface) return;
 		const response = await fetch.POSTJSON('transactionsGetInvoices', { id: 0 });
 		if (response.ok) {
-			let invoicesListData = await response.json();
-			if (invoicesListData.invoices != undefined && invoicesListData.invoices.length == 0) {
-				_InvoicesInterface.states.missingData = true;
-			}
-
-			_InvoicesInterface.objects.outgoingInvoices = []; //empty so on edit it doesn't add duplicated
-			_InvoicesInterface.objects.incomingInvoices = [];
-			for (let invoice of invoicesListData.invoices) {
-				if (invoice.isOwner) {
-					_InvoicesInterface.objects.outgoingInvoices.unshift(invoice);
-					_InvoicesInterface.states.hasOutgoing = true;
-				} else {
-					_InvoicesInterface.objects.incomingInvoices.unshift(invoice);
-					_InvoicesInterface.states.hasIncoming = true;
+			if (_InvoicesInterface) {
+				let invoicesListData = await response.json();
+				if (invoicesListData.invoices != undefined && invoicesListData.invoices.length == 0) {
+					_InvoicesInterface.states.missingData = true;
 				}
+
+				_InvoicesInterface.objects.outgoingInvoices = []; //empty so on edit it doesn't add duplicated
+				_InvoicesInterface.objects.incomingInvoices = [];
+				for (let invoice of invoicesListData.invoices) {
+					if (invoice.isOwner) {
+						_InvoicesInterface.objects.outgoingInvoices.unshift(invoice);
+						_InvoicesInterface.states.hasOutgoing = true;
+					} else {
+						_InvoicesInterface.objects.incomingInvoices.unshift(invoice);
+						_InvoicesInterface.states.hasIncoming = true;
+					}
+				}
+
+				_InvoicesInterface.objects.outgoingInvoices.sort(function (x, y) {
+					return y.createDate.localeCompare(x.createDate);
+				});
+				_InvoicesInterface.objects.incomingInvoices.sort(function (x, y) {
+					return y.createDate.localeCompare(x.createDate);
+				});
+
+				updateStore.store = InvoicesInterface;
+				updateStore.value = _InvoicesInterface;
+				await updateStore.update();
 			}
-
-			_InvoicesInterface.objects.outgoingInvoices.sort(function (x, y) {
-				return y.createDate.localeCompare(x.createDate);
-			});
-			_InvoicesInterface.objects.incomingInvoices.sort(function (x, y) {
-				return y.createDate.localeCompare(x.createDate);
-			});
-
-			updateStore.store = InvoicesInterface;
-			updateStore.value = _InvoicesInterface;
-			updateStore.update();
 		}
 	};
 
 	loadInvoice = async (invoice?: any, confirmed: boolean = false) => {
 		const _InvoicesInterface = get(InvoicesInterface);
 
-		if (invoice) {
-			_InvoicesInterface.states.invoiceID = invoice.id;
-			if (!confirmed && invoice.markPaidDate && !invoice.markPaidDate.startsWith('000')) {
-				await this.invoiceInitiatedWarning(() => this.loadInvoice(invoice, true));
-				return;
+		if (_InvoicesInterface) {
+			if (invoice) {
+				_InvoicesInterface.states.invoiceID = invoice.id;
+				if (!confirmed && invoice.markPaidDate && !invoice.markPaidDate.startsWith('000')) {
+					await this.invoiceInitiatedWarning(() => this.loadInvoice(invoice, true));
+					return;
+				}
+			} else {
+				_InvoicesInterface.states.invoiceID = -1;
 			}
-		} else {
-			_InvoicesInterface.states.invoiceID = -1;
-		}
 
-		_InvoicesInterface.states.editInvoice = true;
-		updateStore.store = InvoicesInterface;
-		updateStore.object = 'states';
-		updateStore.value = _InvoicesInterface.states;
-		updateStore.update();
+			_InvoicesInterface.states.editInvoice = true;
+			updateStore.store = InvoicesInterface;
+			updateStore.object = 'states';
+			updateStore.value = _InvoicesInterface.states;
+			updateStore.update();
+		}
 	};
 
 	loadInvoiceByPublicID = async (url) => {
@@ -264,6 +272,7 @@ export class Invoices {
 
 	showPaymentMehods = async (id) => {
 		const _InvoicesInterface = get(InvoicesInterface);
+		if (!_InvoicesInterface) return;
 		const response = await fetch.POSTJSON('transactionsGetInvoices', { id: id });
 		if (response.ok) {
 			let r = await response.json();
@@ -290,6 +299,7 @@ export class Invoices {
 
 	loadNewInvoice = async () => {
 		const _InvoicesInterface = get(InvoicesInterface);
+		if (!_InvoicesInterface) return;
 		const response = await fetch.POSTJSON('transactionsGetInvoices', { id: _InvoicesInterface.states.invoiceID, details: 1 });
 		const _RecipientClass = new Recipient();
 
@@ -320,44 +330,48 @@ export class Invoices {
 
 	closeInvoice = async () => {
 		let _InvoicesInterface = get(InvoicesInterface);
-		_InvoicesInterface.states.editInvoice = false;
-		_InvoicesInterface.states.warnEditAwaitPayment = false;
-		_InvoicesInterface.states.invoiceID = -1;
-		_InvoicesInterface.data.workingData = null;
-		_InvoicesInterface.data.initialData = null;
-		_InvoicesInterface.data.recipient = null;
-		_InvoicesInterface.data.selectedClient = null;
-		updateStore.store = InvoicesInterface;
-		updateStore.value = _InvoicesInterface;
-		updateStore.update();
+		if (_InvoicesInterface) {
+			_InvoicesInterface.states.editInvoice = false;
+			_InvoicesInterface.states.warnEditAwaitPayment = false;
+			_InvoicesInterface.states.invoiceID = -1;
+			_InvoicesInterface.data.workingData = null;
+			_InvoicesInterface.data.initialData = null;
+			_InvoicesInterface.data.recipient = null;
+			_InvoicesInterface.data.selectedClient = null;
+			updateStore.store = InvoicesInterface;
+			updateStore.value = _InvoicesInterface;
+			updateStore.update();
+		}
 	};
 
 	calcTotalAll = async () => {
 		const _InvoicesInterface = get(InvoicesInterface);
-		let workingData = _InvoicesInterface.data.workingData;
-		let _itemsTotalValue: number = 0;
-		if (workingData) {
-			for (let item of workingData.invoices[0].items) {
-				item['qty'] = item['qty'] == '0' ? 1 : item['qty'];
-				// let price = String(number(item['price'])).replace(Regex.digitsOnly(), '');
-				// _itemsTotalValue = number(price) * number(item['qty']) + number(_itemsTotalValue);
-				_itemsTotalValue = number(item['price']) * number(item['qty']) + number(_itemsTotalValue);
+		if (_InvoicesInterface) {
+			let workingData = _InvoicesInterface.data.workingData;
+			let _itemsTotalValue: number = 0;
+			if (workingData) {
+				for (let item of workingData.invoices[0].items) {
+					item['qty'] = item['qty'] == '0' ? 1 : item['qty'];
+					// let price = String(number(item['price'])).replace(Regex.digitsOnly(), '');
+					// _itemsTotalValue = number(price) * number(item['qty']) + number(_itemsTotalValue);
+					_itemsTotalValue = number(item['price']) * number(item['qty']) + number(_itemsTotalValue);
+				}
+				if (workingData.invoices[0].invoiceStatus == 6) {
+					_InvoicesInterface.states.warnEditAwaitPayment = true;
+				}
 			}
-			if (workingData.invoices[0].invoiceStatus == 6) {
-				_InvoicesInterface.states.warnEditAwaitPayment = true;
-			}
+			_itemsTotalValue = FormatString.Currency(_itemsTotalValue);
+			updateStore.store = InvoicesInterface;
+			updateStore.object = 'states';
+			updateStore.value = _InvoicesInterface.states;
+			updateStore.update();
+
+			updateStore.store = itemsTotal;
+			updateStore.value = _itemsTotalValue;
+			updateStore.update();
+
+			return _itemsTotalValue;
 		}
-		_itemsTotalValue = FormatString.Currency(_itemsTotalValue);
-		updateStore.store = InvoicesInterface;
-		updateStore.object = 'states';
-		updateStore.value = _InvoicesInterface.states;
-		updateStore.update();
-
-		updateStore.store = itemsTotal;
-		updateStore.value = _itemsTotalValue;
-		updateStore.update();
-
-		return _itemsTotalValue;
 	};
 
 	calcItemTotal = (qty, price) => {
@@ -369,25 +383,27 @@ export class Invoices {
 
 	findUnclaimed = async (InvoiceId) => {
 		const _InvoicesInterface = get(InvoicesInterface);
-		const response = await fetch.POSTJSON('findUnclaimedTransactionsForInvoice', { InvoiceId });
+		if (_InvoicesInterface) {
+			const response = await fetch.POSTJSON('findUnclaimedTransactionsForInvoice', { InvoiceId });
 
-		if (response.ok) {
-			let res = await response.json();
+			if (response.ok) {
+				let res = await response.json();
 
-			if (res && res.length == 0) {
-				modal.modalTitle = 'Invoice not found.';
-				modal.modalText = `Invoice ID ${InvoiceId} was not found in our system.`;
-				modal.modalOpen = true;
-				modal.create();
-			} else if (res && res.length > 0) {
-				let currentInvoice = _InvoicesInterface.objects.outgoingInvoices.filter((i) => i.id == InvoiceId);
-				multiUpdateStore.store = InvoicesInterface;
-				multiUpdateStore.set = [
-					{ object: 'unclaimedTransactions', value: res },
-					{ object: 'unclaimedModal', value: true },
-					{ object: 'unclaimedCurrentInvoice', value: currentInvoice.length > 0 ? currentInvoice[0] : undefined },
-				];
-				multiUpdateStore.update();
+				if (res && res.length == 0) {
+					modal.modalTitle = 'Invoice not found.';
+					modal.modalText = `Invoice ID ${InvoiceId} was not found in our system.`;
+					modal.modalOpen = true;
+					modal.create();
+				} else if (res && res.length > 0) {
+					let currentInvoice = _InvoicesInterface.objects.outgoingInvoices.filter((i) => i.id == InvoiceId);
+					multiUpdateStore.store = InvoicesInterface;
+					multiUpdateStore.set = [
+						{ object: 'unclaimedTransactions', value: res },
+						{ object: 'unclaimedModal', value: true },
+						{ object: 'unclaimedCurrentInvoice', value: currentInvoice.length > 0 ? currentInvoice[0] : undefined },
+					];
+					multiUpdateStore.update();
+				}
 			}
 		}
 	};
@@ -395,35 +411,39 @@ export class Invoices {
 	selectUnclaimedTransaction = async (transaction) => {
 		if (!transaction) return;
 		const _InvoicesInterface = get(InvoicesInterface);
-		_InvoicesInterface.mapUnclaimed.transactionId = transaction.id;
-		_InvoicesInterface.mapUnclaimed.txId = transaction.txId;
-		_InvoicesInterface.mapUnclaimed.invoiceId = _InvoicesInterface.unclaimedCurrentInvoice.id;
-		updateStore.store = InvoicesInterface;
-		updateStore.object = 'mapUnclaimed';
-		updateStore.value = _InvoicesInterface.mapUnclaimed;
-		updateStore.update();
+		if (_InvoicesInterface) {
+			_InvoicesInterface.mapUnclaimed.transactionId = transaction.id;
+			_InvoicesInterface.mapUnclaimed.txId = transaction.txId;
+			_InvoicesInterface.mapUnclaimed.invoiceId = _InvoicesInterface.unclaimedCurrentInvoice.id;
+			updateStore.store = InvoicesInterface;
+			updateStore.object = 'mapUnclaimed';
+			updateStore.value = _InvoicesInterface.mapUnclaimed;
+			updateStore.update();
+		}
 	};
 
 	mapUnclaimer = async () => {
 		const _InvoicesInterface = get(InvoicesInterface);
-		const response = await fetch.POSTJSON('mapTransactionToInvoice', _InvoicesInterface.mapUnclaimed);
-		if (response.ok) {
-			let res = await response.json();
-			modal.modalTitle = 'Transaction Mapped';
-			modal.modalType = 'success';
-			modal.modalText = `Invoice ID ${_InvoicesInterface.mapUnclaimed.invoiceId} was successfully mapped to transaction txID ${_InvoicesInterface.mapUnclaimed.txId}.`;
-			modal.modalOpen = true;
-			modal.create();
+		if (_InvoicesInterface) {
+			const response = await fetch.POSTJSON('mapTransactionToInvoice', _InvoicesInterface.mapUnclaimed);
+			if (response.ok) {
+				let res = await response.json();
+				modal.modalTitle = 'Transaction Mapped';
+				modal.modalType = 'success';
+				modal.modalText = `Invoice ID ${_InvoicesInterface.mapUnclaimed.invoiceId} was successfully mapped to transaction txID ${_InvoicesInterface.mapUnclaimed.txId}.`;
+				modal.modalOpen = true;
+				modal.create();
 
-			_InvoicesInterface.mapUnclaimed = clone(InvoicesMethods.mapUnclaimed);
-			multiUpdateStore.store = InvoicesInterface;
-			multiUpdateStore.set = [
-				{ object: 'mapUnclaimed', value: _InvoicesInterface.mapUnclaimed },
-				{ object: 'unclaimedTransactions', value: [] },
-			];
-			multiUpdateStore.update();
+				_InvoicesInterface.mapUnclaimed = clone(InvoicesMethods.mapUnclaimed);
+				multiUpdateStore.store = InvoicesInterface;
+				multiUpdateStore.set = [
+					{ object: 'mapUnclaimed', value: _InvoicesInterface.mapUnclaimed },
+					{ object: 'unclaimedTransactions', value: [] },
+				];
+				multiUpdateStore.update();
 
-			this.loadInvoices();
+				this.loadInvoices();
+			}
 		}
 	};
 }
@@ -473,63 +493,71 @@ export class Recipient {
 
 	recipientSelect = async (selectedClient) => {
 		let _InvoicesInterface = get(InvoicesInterface);
-		let workingData = _InvoicesInterface.data.workingData;
-		workingData['invoices'][0]['addressID'] = selectedClient;
+		if (_InvoicesInterface) {
+			let workingData = _InvoicesInterface.data.workingData;
+			workingData['invoices'][0]['addressID'] = selectedClient;
 
-		let detailedRecipient = await fetch.POSTJSON('recipientsGet', { id: selectedClient, details: 1 }, { cache: true, cacheMaxAgeSeconds: 30 });
-		detailedRecipient = await detailedRecipient.json();
-		let recipient = undefined;
-		if (detailedRecipient && detailedRecipient.recipients.length) {
-			recipient = detailedRecipient.recipients[0];
-		}
-		_InvoicesInterface.data.recipient = recipient;
-		_InvoicesInterface.data.selectedClient = selectedClient;
-
-		_InvoicesInterface.objects.modal = {
-			selectCustomerModal: false,
-			passData: { recipient: [], companies: [] },
-		};
-
-		if (!recipient) return;
-		let linkedCusID = recipient['linkedCustomerID'];
-		if (linkedCusID) {
-			workingData['invoices'][0]['fromCustomerID'] = linkedCusID;
-			await storeUpdate(InvoicesInterface, workingData);
-			_InvoicesInterface = get(InvoicesInterface);
-		} else {
-			let res = await this.searchPublicCompanies(recipient);
-
-			if (res) {
-				let [detailedRecipient, cJson] = res;
-				_InvoicesInterface.objects.modal = {
-					selectCustomerModal: cJson.customers && cJson.customers.length > 0 ? true : false,
-					passData: { recipient: detailedRecipient.recipients[0], companies: cJson.customers },
-				};
+			let detailedRecipient = await fetch.POSTJSON('recipientsGet', { id: selectedClient, details: 1 }, { cache: true, cacheMaxAgeSeconds: 30 });
+			detailedRecipient = await detailedRecipient.json();
+			let recipient = undefined;
+			if (detailedRecipient && detailedRecipient.recipients.length) {
+				recipient = detailedRecipient.recipients[0];
 			}
-		}
+			_InvoicesInterface.data.recipient = recipient;
+			_InvoicesInterface.data.selectedClient = selectedClient;
 
-		updateStore.store = InvoicesInterface;
-		updateStore.object = 'objects';
-		updateStore.key = 'modal';
-		updateStore.value = _InvoicesInterface.objects.modal;
-		updateStore.update();
+			_InvoicesInterface.objects.modal = {
+				selectCustomerModal: false,
+				passData: { recipient: [], companies: [] },
+			};
+
+			if (!recipient) return;
+			let linkedCusID = recipient['linkedCustomerID'];
+			if (linkedCusID) {
+				workingData['invoices'][0]['fromCustomerID'] = linkedCusID;
+				//await storeUpdate(InvoicesInterface, workingData);
+				updateStore.store = InvoicesInterface;
+				updateStore.object = "data.workingData";
+				updateStore.value = workingData;
+				updateStore.update();
+				_InvoicesInterface = get(InvoicesInterface);
+			} else {
+				let res = await this.searchPublicCompanies(recipient);
+
+				if (res) {
+					let [detailedRecipient, cJson] = res;
+					_InvoicesInterface.objects.modal = {
+						selectCustomerModal: cJson.customers && cJson.customers.length > 0 ? true : false,
+						passData: { recipient: detailedRecipient.recipients[0], companies: cJson.customers },
+					};
+				}
+			}
+
+			updateStore.store = InvoicesInterface;
+			updateStore.object = 'objects';
+			updateStore.key = 'modal';
+			updateStore.value = _InvoicesInterface.objects.modal;
+			updateStore.update();
+		}
 	};
 
 	reloadRecipients = async () => {
 		const _InvoicesInterface = get(InvoicesInterface);
 		const _InvoiceClass = new Invoices();
-
-		let rememberRecipient = _InvoicesInterface.data.selectedClient;
-		let res = await _InvoiceClass.loadNewInvoice();
-		if (res) {
-			// workingData.recipient = res.recipient;
-			_InvoicesInterface.data.workingData.recipient = res.recipient;
-			await this.recipientSelect(rememberRecipient);
-			// selectedClient = rememberRecipient;
+		if (_InvoicesInterface) {
+			let rememberRecipient = _InvoicesInterface.data.selectedClient;
+			let res = await _InvoiceClass.loadNewInvoice();
+			if (res) {
+				// workingData.recipient = res.recipient;
+				_InvoicesInterface.data.workingData.recipient = res.recipient;
+				await this.recipientSelect(rememberRecipient);
+				// selectedClient = rememberRecipient;
+			}
+			updateStore.store = InvoicesInterface;
+			updateStore.value = _InvoicesInterface;
+			updateStore.update();
 		}
-		updateStore.store = InvoicesInterface;
-		updateStore.value = _InvoicesInterface;
-		updateStore.update();
+
 	};
 }
 
