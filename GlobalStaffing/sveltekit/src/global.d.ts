@@ -430,7 +430,7 @@ export interface IAccountsMethods {
 	}
 }
 
-export interface IAccountEditMethodsData {
+export interface IAccountEditMethodsData extends IAccountView3 {
 	name: string,
 	secretKey: string,
 	type: number,
@@ -450,8 +450,6 @@ export interface IAccountEditMethodsData {
 	tag: string,
 	isSecretKeyExists: boolean,
 	forwardToGroupID: number,
-	multiCoin?: boolean,
-	status?: number
 };
 
 export interface IAccountEditMethods {

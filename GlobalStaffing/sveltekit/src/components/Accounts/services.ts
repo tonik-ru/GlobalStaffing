@@ -721,7 +721,7 @@ export class Accounts {
 		await this.initPage(true);
 	};
 
-	saveAccountBulk = async (data: any) => {
+	saveAccountBulk = async (data: IAccountEditMethodsData) => {
 		if (data.subAccounts.length) {
 			data['subAccounts'].forEach((account: any) => {
 				account.status = 3; // 3 for update status
