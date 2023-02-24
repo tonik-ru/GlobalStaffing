@@ -1,5 +1,7 @@
 /// <reference types="svelte" />
 
+import type { eTransactionType, exchangeTypes, profileTypes, transactionStatuses } from "./services/misc/types";
+
 // import { SvelteComponentTyped } from 'svelte';
 
 declare namespace svelte.JSX {
@@ -199,6 +201,8 @@ export type TBankAccounts = Array<ILookupItem>;
 export type TPlaids = Array<IPlaid>;
 
 export type TNetworks = Array<INetwork>;
+
+export type TObject2 = {[key: string]: string | null | undefined} | null | undefined;
 
 export interface IGetSessionSettingsPayload {
 	approvals: boolean;
@@ -446,13 +450,13 @@ export interface IAccountEditMethodsData {
 	tag: string,
 	isSecretKeyExists: boolean,
 	forwardToGroupID: number,
-	multiCoin: boolean,
-	status: number
+	multiCoin?: boolean,
+	status?: number
 };
 
 export interface IAccountEditMethods {
 	open: boolean,
-	data:IAccountEditMethodsData,
+	data: IAccountEditMethodsData,
 	app: IApp,
 };
 /* END: Accounts */
@@ -686,52 +690,52 @@ export interface IAccountView3 extends IAccountView2 {
 }
 
 export interface IApp {
-    id: number;
-    groupID: number;
-    recreateInterval: number;
-    name: string;
-    displayName: string;
-    exchangeID: EExchange;
-    apiKey: string;
-    isSecretKeyExists: boolean;
-    isSignerKeyExists: boolean;
-    bankID: string;
-    bankName: string;
-    bbWalletAddress: string;
-    bbWalletSecretKey: string;
-    network: string;
-    plaidID: number;
-    cardExternalID: string;
-    wyreUserID: string;
-    autoReplenish: boolean;
-    autoReplinishMinTrigger: number;
-    autoReplinishAmount: number;
-    proxyID: number;
-    locked: boolean;
-    lockedType: EEAppLockType;
-    investTypeID: EEInvestAccountType;
-    archiveDate: Date;
-    archiveScanDate: Date;
-    archiveLastTransferDate: Date;
-    useIntermediate: EEChoice;
-    clearGas: EEChoice;
-    tag: string;
-    bbWallet: string;
-    secretKeyExposedDate: Date;
-    forwardToGroupID: number;
+    id?: number;
+    groupID?: number;
+    recreateInterval?: number;
+    name?: string;
+    displayName?: string;
+    exchangeID?: EExchange;
+    apiKey?: string;
+    isSecretKeyExists?: boolean;
+    isSignerKeyExists?: boolean;
+    bankID?: string;
+    bankName?: string;
+    bbWalletAddress?: string;
+    bbWalletSecretKey?: string;
+    network?: string;
+    plaidID?: number;
+    cardExternalID?: string;
+    wyreUserID?: string;
+    autoReplenish?: boolean;
+    autoReplinishMinTrigger?: number;
+    autoReplinishAmount?: number;
+    proxyID?: number;
+    locked?: boolean;
+    lockedType?: EEAppLockType;
+    investTypeID?: EEInvestAccountType;
+    archiveDate?: Date;
+    archiveScanDate?: Date;
+    archiveLastTransferDate?: Date;
+    useIntermediate?: EEChoice;
+    clearGas?: EEChoice;
+    tag?: string;
+    bbWallet?: string;
+    secretKeyExposedDate?: Date;
+    forwardToGroupID?: number;
 
-    type: EEAppType;
-    withdrawAvailable: boolean;
-    wireAvailable: boolean;
-    status: EEStatus;
+    type?: EEAppType;
+    withdrawAvailable?: boolean;
+    wireAvailable?: boolean;
+    status?: EEStatus;
 
-    secretKey: string;
-    bbSecretKeyID: string;
-    forceOriginalBlockchain: boolean;
-    reserveWalletNetwork: string;
-    Provider: EENetworkProvider;
-    ProviderData: string;
-    coins: Array<ICryptoCoinView1>;
+    secretKey?: string;
+    bbSecretKeyID?: string;
+    forceOriginalBlockchain?: boolean;
+    reserveWalletNetwork?: string;
+    Provider?: EENetworkProvider;
+    ProviderData?: string;
+    coins?: Array<ICryptoCoinView1>;
 }
 
 export interface IPlaidAccountView1 {

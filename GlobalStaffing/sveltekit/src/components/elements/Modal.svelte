@@ -38,6 +38,7 @@
 	import { afterNavigate, goto } from '$app/navigation';
 	import { updateStatusBarColor } from '../../services/misc/statusBarColor';
 	import Portal from 'svelte-portal';
+	import type { TObject2 } from '../../global';
 
 	export let id = '';
 	let randomN = Math.floor(Math.random() * 10000);
@@ -82,8 +83,8 @@
 		hideSubTitle = false,
 		centerAlign = true,
 		caller: string | undefined = undefined,
-		onMountURLParameter: object | undefined = undefined, // {key:value}
-		onDestroyURLParameter: object | undefined = undefined, // {key:null}
+		onMountURLParameter: TObject2 = undefined, // {key:value}
+		onDestroyURLParameter: TObject2 = undefined, // {key:null}
 		mobileNavBar = kind == 'full' || kind == 'page' || (kind == 'crystal' && !$device.desktop) ? true : false,
 		mobileSubBarTitle = '',
 		mobileNavBarTitleSwap = false,

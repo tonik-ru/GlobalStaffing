@@ -573,7 +573,7 @@ export class Accounts {
 		return [];
 	};
 
-	checkProxy = async (e: number) => {
+	checkProxy = async (e: number | undefined) => {
 		const _AccountsInterface = get(AccountsInterface);
 		_AccountsInterface.states.proxyState = proxyStateTypes.loading;
 		updateStore.store = AccountsInterface;

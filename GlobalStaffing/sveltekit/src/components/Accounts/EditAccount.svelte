@@ -5,7 +5,8 @@
 	import { AccountsInterface, Accounts, getApps, AccountsEditInterface } from './services';
 	import { device } from '../../services/utilities/general';
 	import { accountInformation, publicTokensConsolidated, apps } from '../../services/utilities/stores';
-	import { exchangeTypes, accountType, type TExchangeTypeKeys, type TProxies } from '../../services/misc/types';
+	import { exchangeTypes, accountType } from '../../services/misc/types';
+	import type { TExchangeTypeKeys, TProxies } from '../../global';
 
 	export let open = false,
 		dashboard = false,

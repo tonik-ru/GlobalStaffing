@@ -7,13 +7,14 @@
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { device } from '../../services/utilities/general';
 	import { walletType, accountType } from '../../services/misc/types';
+	import type { TObject2 } from '../../global';
 
 	export let open = false,
 		// data: any = {},
 		reinitAccountsOnDestroy = true,
 		startingType = 1,
-		onMountURLParameter = { w: 'wallet' },
-		onDestroyURLParameter = { w: null },
+		onMountURLParameter: TObject2 = { w: 'wallet' },
+		onDestroyURLParameter: TObject2 = { w: null },
 		advancedMode = false;
 
 	const dispatch = createEventDispatcher(),
