@@ -1,4 +1,5 @@
 import { writable, derived, type Writable } from 'svelte/store';
+import type { TApps } from '../../global';
 import type { TMenus } from '../misc/types';
 
 // GENERAL STORES

@@ -723,7 +723,7 @@ export class Accounts {
 
 	saveAccountBulk = async (data: IAccountEditMethodsData) => {
 		if (data.subAccounts.length) {
-			data['subAccounts'].forEach((account: any) => {
+			data['subAccounts'].forEach((account) => {
 				account.status = 3; // 3 for update status
 				account.name = data.name; // data.name which is $AccountsEditInterface.data.name which being edited
 			});
@@ -797,7 +797,7 @@ export class Accounts {
 		const _AccountsInterface = get(AccountsInterface);
 
 		if (_AccountsInterface.objects.wallets.length > 0) {
-			const w_count = Object(_AccountsInterface.ui.ref.wallets).filter((e: any) => {
+			const w_count = Object(_AccountsInterface.ui.ref.wallets).filter((e: HTMLElement) => {
 				return e && e.className && !e.className.includes('dn-i');
 			});
 			_AccountsInterface.ui.w_count = w_count.length;
@@ -807,7 +807,7 @@ export class Accounts {
 		}
 
 		if (_AccountsInterface.objects.apps.length > 0) {
-			const a_count = Object(_AccountsInterface.ui.ref.apps).filter((e: any) => {
+			const a_count = Object(_AccountsInterface.ui.ref.apps).filter((e: HTMLElement) => {
 				return e && e.className && !e.className.includes('dn-i');
 			});
 			_AccountsInterface.ui.a_count = a_count.length;
@@ -816,7 +816,7 @@ export class Accounts {
 			}
 		}
 		if (_AccountsInterface.objects.cards.length > 0) {
-			const c_count = Object(_AccountsInterface.ui.ref.cards).filter((e: any) => {
+			const c_count = Object(_AccountsInterface.ui.ref.cards).filter((e: HTMLElement) => {
 				return e && e.className && !e.className.includes('dn-i');
 			});
 			_AccountsInterface.ui.c_count = c_count.length;
@@ -825,7 +825,7 @@ export class Accounts {
 			}
 		}
 		if (_AccountsInterface.objects.banks.length > 0) {
-			const b_count = Object(_AccountsInterface.ui.ref.banks).filter((e: any) => {
+			const b_count = Object(_AccountsInterface.ui.ref.banks).filter((e: HTMLElement) => {
 				return e && e.className && !e.className.includes('dn-i');
 			});
 			_AccountsInterface.ui.b_count = b_count.length;
@@ -894,7 +894,7 @@ export class Accounts {
 		updateStore.update();
 	};
 
-	toggleAutoReplanish = (app: any) => {
+	toggleAutoReplanish = (app: IApp) => {
 		if (!app.autoReplenish) {
 			app.autoReplinishMinTrigger = 0;
 			// data.app[0].autoReplinishMinTrigger_ = 0;
@@ -912,7 +912,7 @@ export class Accounts {
 		const _AccountsEditInterface = get(AccountsEditInterface);
 		await getApps(true);
 
-		const app = get(apps).filter((e: any) => {
+		const app = get(apps).filter((e: IApp) => {
 			return e.id === _AccountsEditInterface.data['appID'];
 		});
 

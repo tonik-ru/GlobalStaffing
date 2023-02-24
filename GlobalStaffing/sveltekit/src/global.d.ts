@@ -194,7 +194,7 @@ export type TApps = Array<IApp>;
 
 export type TAccountsType = IAccountView3 & {app : TApps};
 
-export type TAccountsTypes = Array<TAccountsType>;
+export type TAccountsTypes = Array<TAccountsType & HTMLElement>;
 
 export type TBankAccounts = Array<ILookupItem>;
 
@@ -343,10 +343,10 @@ export interface IAccountsMethods {
 		b_count: number,
 		showWizard: boolean,
 		ref: {
-			wallets: TAccountsTypes,
-			apps: TAccountsTypes,
-			cards: TAccountsTypes,
-			banks: TAccountsTypes,
+			wallets: Array<HTMLElement>,
+			apps: Array<HTMLElement>,
+			cards: Array<HTMLElement>,
+			banks: Array<HTMLElement>,
 		}
 	},
 	account: {
