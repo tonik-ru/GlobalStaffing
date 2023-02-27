@@ -2,7 +2,7 @@
 	"name": "bba",
 	"private": true,
 	"type": "module",
-	"version": "1.334",
+	"version": "1.335",
 	"scripts": {
 		"dev": "vite",
 		"preview": "vite preview",

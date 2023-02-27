@@ -1632,7 +1632,7 @@ export class Payments {
 	wizardRemoveBank = async () => {};
 
 	wizardEditProfile = async (profileID: number | string) => {
-		let profileArray: Array<tProfileViewFull> | undefined = await this.profileGet(profileID);
+		const profileArray: Array<tProfileViewFull> | undefined = await this.profileGet(profileID);
 		let profile : tProfileViewFull | undefined = undefined;
 		if (!profileArray || !profileArray.length) return;
 		profile = profileArray[0];

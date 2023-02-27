@@ -11,7 +11,7 @@
 	const core = new Transactions();
 
 	let advanced = $device.desktop ? true : false;
-
+	const _eAccountType = eAccountType;
 	const getETransactionType = (item: any) => {
 		return eTransactionType[item.type as eTransactionType];
 	};
@@ -149,7 +149,7 @@
 				{/if}
 			{/if}
 
-			{#if $TransactionsInterface.ui.accountType !== eAccountType.DebitCard}
+			{#if $TransactionsInterface.ui.accountType !== _eAccountType.DebitCard}
 				<div class="d-flex ms-auto ai-e gap-1">
 					<Dropdown
 						className="wfc"

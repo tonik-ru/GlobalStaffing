@@ -10,9 +10,9 @@
         </BottomSheet>
 	{/if}
 -->
-<script context="module">
-	let presentedArray = [];
-	let presentedPaneID = '';
+<script context="module" lang="ts">
+	let presentedArray:any[] = [];
+	let presentedPaneID:string = '';
 </script>
 
 <script lang="ts">
@@ -79,6 +79,7 @@
 				cardYOffset: 0,
 				cardZScale: 0.985,
 				minPushHeight: 500,
+				cardBorderRadius:0
 			},
 		});
 		pane.on('onBackdropTap', () => destroyPane());

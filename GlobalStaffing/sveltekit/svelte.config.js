@@ -16,8 +16,16 @@ const config = {
 		// 	fallback: 'index.html'
 		// }),
 		adapter: adapter(),
-		prerender: { entries: [] }
-	}
+		prerender: { entries: [] },
+	},
+	onwarn: (warning, handler) => {
+		const { code, frame } = warning;
+        if (code === "css-unused-selector" || code === "a11y-click-events-have-key-events" || code.startsWith("unused-export"))
+                return;
+
+		console.log(code)
+        handler(warning);
+    },
 };
 
 export default config;

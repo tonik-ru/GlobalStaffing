@@ -1,6 +1,5 @@
 import type { LayoutLoad } from './$types';
 import { handleInit } from '../main-shared';
-// import { readColorScheme } from '../components/Settings/Personal/Appearance.svelte';
 import { readColorScheme } from '../components/Settings/Personal/readColorScheme';
 import Theme from '../services/misc/themes';
 import { themeID, themeData, accountsIncludingSub } from '../services/utilities/stores';
