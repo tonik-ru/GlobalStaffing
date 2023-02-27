@@ -632,6 +632,7 @@ Public Class ReserveHandler
         Dim wallets = p.Wallets.Where(Function(x) String.Compare(x.coinCode, token.CoinCode, True) = 0 AndAlso String.Compare(x.network, token.Network, True) = 0 AndAlso x.ID <> cWallet.ID) _
             .OrderByDescending(Function(x) x.Balance).ToList()
         For Each w In wallets
+
             If amountRequired <= 0 Then Exit For
 
             Dim amountAvailable = w.Balance
@@ -741,24 +742,27 @@ Public Class ReserveHandler
 
     End Function
 
-
     Private Async Function GetAmountToConvertFromMasterWallet(p As ReservePool, reserveRule As ReserveRule, rcr As ReserveConsolidationRule, gasFeePercent As Double, bbMintedAmountRest As Decimal) As Task(Of Decimal)
         Dim poolWallets = GetPoolWallets(p, reserveRule)
         Dim consolidationWallet = ReservePoolMgr.GetPoolConsolidationWallet(p, reserveRule.CoinCode, reserveRule.Network)
+
+        Dim token = Await etherTokenService.ResolveEtherTokenAsync(reserveRule.CoinCode, reserveRule.Network).ConfigureAwait(False)
+        Dim immediateTasks = ReservePoolMgr.GetReserveConversionTasks().Where(Function(x) x.TokenId = token.Id AndAlso Not x.IsFinished).ToList()
+        Dim immediateAmountCoin = immediateTasks.Select(Function(x) x.AmountCoin).DefaultIfEmpty().Sum()
 
         'we use WalletBalance instead of Balance, because we don't know if pending transactions finished
         'so WalletBalance will be >
         Dim poolBalanceCoin = poolWallets.Sum(Function(x) x.WalletBalance + x.PendingIncome)
         Dim realPoolBalance = poolWallets.Sum(Function(x) x.Balance)
-        Dim totalAmountRequired = bbMintedAmountRest + reserveRule.TargetBalanceCoin
+        Dim totalAmountRequired = bbMintedAmountRest + immediateAmountCoin + reserveRule.TargetBalanceCoin
         Dim freeAmount = poolBalanceCoin - bbMintedAmountRest
         Dim amountToConvert = totalAmountRequired - poolBalanceCoin
         If amountToConvert <= 0 Then Return 0D
 
         Dim balancePercent = freeAmount / reserveRule.TargetBalanceCoin * 100
 
-        If balancePercent <= rcr.BalancePercent AndAlso amountToConvert > rcr.MinAmountCoin AndAlso
-            gasFeePercent < rcr.GasPricePercent Then
+        If (balancePercent <= rcr.BalancePercent AndAlso amountToConvert > rcr.MinAmountCoin AndAlso
+            gasFeePercent < rcr.GasPricePercent) OrElse immediateAmountCoin > 0 Then
 
             Dim masterWallet = Await ReservePoolMgr.GetDefaultReserveWallet(p.ID).ConfigureAwait(False)
             Dim amountRequiredSrcCoin = Await CoinRates.ConvertAmountAsync(reserveRule.CoinCode, masterWallet.coinCode, amountToConvert).ConfigureAwait(False)
@@ -772,6 +776,13 @@ Public Class ReserveHandler
                 Await Logger.SendEmailNotificationAsync("Reserves depleted", $"Not enough reserves in Main USDC wallet. Balance: {masterWallet.Balance}, Required: {amountRequiredSrcCoin}").ConfigureAwait(False)
                 Return 0
             End If
+
+            For Each ric In immediateTasks
+                ric.WalletId = consolidationWallet.ID
+                ric.IsFinished = True
+                ReservePoolMgr.SaveReserveConversionTask(ric)
+            Next
+
             Return amountRequiredSrcCoin
         End If
         Return 0D
