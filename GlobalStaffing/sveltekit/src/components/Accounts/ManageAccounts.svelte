@@ -9,7 +9,6 @@
 	import EditAccount from './EditAccount.svelte';
 	import { Accounts as DashboardAccounts, AccountsInterface as AccountsDashboard } from '../Dashboard/services';
 	import AccountDetails from '../Dashboard/AccountDetails.svelte';
-	import { getKeyByValue } from '../../services/misc/types';
 	import Wizard from './Wizard.svelte';
 	import { URLParams } from '../../services/utilities/urls';
 
@@ -102,6 +101,10 @@
 	const handleClick = (el: tMouseEvent, i: number, type: string) => {
 		accountClick(el, i, type);
 	};
+
+	const getExChangeType = (app) => {
+		return eExchangeTypes[app.app[0].exchangeID as tExchangeTypeKeys];
+	}
 </script>
 
 {#if $AccountsDashboard.objects.details}
@@ -328,7 +331,7 @@
 														<div class="acc_n d-flex flex-column">
 															<span class="fs80 mfs70 text-muted acc_typename lh-1">
 																{#if app && app.app && app.app[0]}
-																	{getKeyByValue(eExchangeTypes, app.app[0].exchangeID)}
+																	{getExChangeType(app)}
 																{/if}
 															</span>
 															<span class="t-6 fs100 mfs90 lh-sm acc_name ">{app.displayName}</span>
