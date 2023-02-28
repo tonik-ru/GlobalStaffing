@@ -27,10 +27,10 @@
 	let isClone = false;
 	let title = 'New Customer';
 
-	const rowActions = (event: any, show: boolean) => {
+	const rowActions = (event: tMouseEvent, show: boolean) => {
 		let target;
 		if (event) {
-			target = event.target.querySelector('.opacity0');
+			target = (event.target as Element).querySelector('.opacity0');
 		}
 		if (target) {
 			show ? target.classList.add('opacity1') : target.classList.remove('opacity1');
@@ -91,9 +91,9 @@
 		window.open('https://etherscan.io/address/' + e.incomingWallet, '_blank')?.focus();
 	};
 
-	const handleMouseEnter = (event: any) => rowActions(event, true);
+	const handleMouseEnter = (event: tMouseEvent) => rowActions(event, true);
 
-	const handleMouseLeave = (event: any) => rowActions(event, false);
+	const handleMouseLeave = (event: tMouseEvent) => rowActions(event, false);
 </script>
 
 {#if $AddressBookInterface.states.isLoad && $AddressBookInterface.data && $AddressBookInterface.data.length > 0}
