@@ -7,7 +7,6 @@ import { loadScript } from '../../services/utilities/general';
 import { getAccounts } from '../Dashboard/services';
 import { LOCATION_API, URLParams } from '../../services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
-import { exchangeTypes, accountType, walletType, proxyStateTypes } from '../../services/misc/types';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -35,10 +34,10 @@ const AccountsMethods: iAccountsMethods = {
 		wizardTitle: 'New Wallet',
 		newMultiCoinWallet: false,
 		apiConnectors: [
-			{ text: 'Binance', value: exchangeTypes.Binance },
-			{ text: 'Coinbase', value: exchangeTypes.Coinbase },
-			{ text: 'Wyre', value: exchangeTypes.SendWyre },
-			{ text: 'Bitpay Card', value: exchangeTypes.BitPay, disabled: true }
+			{ text: 'Binance', value: eExchangeTypes.Binance },
+			{ text: 'Coinbase', value: eExchangeTypes.Coinbase },
+			{ text: 'Wyre', value: eExchangeTypes.SendWyre },
+			{ text: 'Bitpay Card', value: eExchangeTypes.BitPay, disabled: true }
 		],
 		//allowCreate : false,
 		w_count: 0,
@@ -127,7 +126,7 @@ const AccountsMethods: iAccountsMethods = {
 		authOpen: false,
 		appAdd: false,
 		cardAdd: false,
-		proxyState: proxyStateTypes.initial,
+		proxyState: eProxyStateTypes.initial,
 		appState: proxyStateTypes.initial,
 		showEdit: false,
 		showWallets: true,
@@ -201,10 +200,10 @@ export class Accounts {
 		const passObj = { ..._AccountsInterface.account };
 
 		// WALLET
-		if (passObj.type == accountType.IncomeWallet) {
-			if (_AccountsInterface.ui.createType == walletType.DEFAULT_WALLET) {
+		if (passObj.type == eAccountType.IncomeWallet) {
+			if (_AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET) {
 				passObj.bankID = '< NEW >';
-			} else if (_AccountsInterface.ui.createType == walletType.IMPORT_WALLET) {
+			} else if (_AccountsInterface.ui.createType == eWalletType.IMPORT_WALLET) {
 				const getWallet = await fetch.POSTJSON('getWallet', { key: passObj.secretKey });
 				if (getWallet.ok) {
 					const gwRes = await getWallet.json();
@@ -212,13 +211,13 @@ export class Accounts {
 				} else {
 					return;
 				}
-			} else if (_AccountsInterface.ui.createType == walletType.MONITOR_WALLET) {
+			} else if (_AccountsInterface.ui.createType == eWalletType.MONITOR_WALLET) {
 				_AccountsInterface.account.coins = [{ coinCode: _AccountsInterface.objects.monitorWallet.coinCode, network: _AccountsInterface.objects.monitorWallet.network }];
 			}
 		}
 
 		// BANK
-		if (passObj.type == accountType.Bank) {
+		if (passObj.type == eAccountType.Bank) {
 			if (!_AccountsInterface.objects.plaid.plaidMeta) {
 				_AccountsInterface.objects.plaid.plaidError = 'Plaid bank connection missing. Please connect your Plaid before saving a bank connector.';
 				updateStore.store = AccountsInterface;
@@ -227,7 +226,7 @@ export class Accounts {
 				return false;
 			}
 
-			if (_AccountsInterface.account.type == accountType.Bank && _AccountsInterface.objects.plaid.plaidMeta) {
+			if (_AccountsInterface.account.type == eAccountType.Bank && _AccountsInterface.objects.plaid.plaidMeta) {
 				const meta = _AccountsInterface.objects.plaid.plaidMeta;
 				const _accountInformation = get(accountInformation);
 				const passObj = {
@@ -268,21 +267,21 @@ export class Accounts {
 		}
 
 		let createAccount = undefined;
-		if (passObj.type == accountType.IncomeWallet && _AccountsInterface.ui.createType == 1) {
+		if (passObj.type == eAccountType.IncomeWallet && _AccountsInterface.ui.createType == 1) {
 			createAccount = { createAccount: 2 }; // storagewallet
 		}
 
 		const response = await fetch.POSTJSON('saveApp', { data: passObj, ...createAccount });
 		if (response.ok) {
 			// IF NOT WALLET ACCOUNT (WALLETS ACCOUNT DON'T NEED RUNNING saveAccount SEPARATLY, SERVER DOES IT AUTOMATICALLY BASED ON API FLAG )
-			if (passObj.type != accountType.IncomeWallet || (passObj.type == accountType.IncomeWallet && _AccountsInterface.ui.createType != 1)) {
+			if (passObj.type != eAccountType.IncomeWallet || (passObj.type == eAccountType.IncomeWallet && _AccountsInterface.ui.createType != 1)) {
 				// NOT NEW WALLET (ALL OTHERS AND IMPORT/MONITOR WALLET)
 				const appResponse = await response.json();
 
 				// CREATE ACCOUNT FOR JUST CREATED APP
 				const accountObj: iSaveAccountRequestDataObject = {};
 				accountObj.id = -1;
-				accountObj.type = _AccountsInterface.account.type == accountType.IncomeWallet ? 2 : _AccountsInterface.account.type;
+				accountObj.type = _AccountsInterface.account.type == eAccountType.IncomeWallet ? 2 : _AccountsInterface.account.type;
 				accountObj.appID = appResponse.app.id;
 				accountObj.name = appResponse.app.name;
 				accountObj.favorite = _AccountsInterface.account.favorite;
@@ -318,9 +317,9 @@ export class Accounts {
 			_AccountsInterface.account.coins = [];
 		}
 
-		if (_AccountsInterface.account.type == accountType.IncomeWallet) {
+		if (_AccountsInterface.account.type == eAccountType.IncomeWallet) {
 			// IF WALLET
-			if (_AccountsInterface.ui.createType == walletType.DEFAULT_WALLET) {
+			if (_AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET) {
 				_AccountsInterface.ui.wizardTitle = 'New Wallet';
 				if (_AccountsInterface.account.name == '' || (_AccountsInterface.account.name.startsWith('My') && _AccountsInterface.account.name.endsWith('Wallet'))) {
 					// _AccountsInterface.account.name = `My ${_AccountsInterface.account.bankName} Wallet`;
@@ -333,14 +332,14 @@ export class Accounts {
 						}
 					}
 				}
-			} else if (_AccountsInterface.ui.createType == walletType.IMPORT_WALLET) {
+			} else if (_AccountsInterface.ui.createType == eWalletType.IMPORT_WALLET) {
 				_AccountsInterface.account.name = '';
 				_AccountsInterface.ui.wizardTitle = 'Import Wallet';
 			} else {
 				_AccountsInterface.account.name = '';
 				_AccountsInterface.ui.wizardTitle = 'Monitor Wallet';
 			}
-		} else if (_AccountsInterface.account.type == accountType.Exchange) {
+		} else if (_AccountsInterface.account.type == eAccountType.Exchange) {
 			// IF API CONNECTOR
 			_AccountsInterface.ui.wizardTitle = 'New API Connector';
 			const selectedAPI = _AccountsInterface.ui.apiConnectors.filter((type) => type.value == _AccountsInterface.account.exchangeID);
@@ -362,7 +361,7 @@ export class Accounts {
 					_AccountsInterface.objects.proxyList = await response.json();
 				}
 			}
-		} else if (_AccountsInterface.account.type == accountType.Bank) {
+		} else if (_AccountsInterface.account.type == eAccountType.Bank) {
 			// BANK
 			this.loadPlaid();
 			_AccountsInterface.ui.wizardTitle = 'New Bank Connector';
@@ -422,7 +421,7 @@ export class Accounts {
 
 			if (_AccountsInterface.account.apiKey == '' || _AccountsInterface.account.secretKey == '') return false;
 
-			const passObj: { exchangeID?: EExchange | undefined; apiK?: string; secretK?: string; appID?: string; proxy?: string } = {};
+			const passObj: { exchangeID?: eExchange | undefined; apiK?: string; secretK?: string; appID?: string; proxy?: string } = {};
 			passObj['exchangeID'] = _AccountsInterface.account.exchangeID;
 			passObj['apiK'] = _AccountsInterface.account.apiKey;
 			passObj['secretK'] = _AccountsInterface.account.secretKey;
@@ -653,7 +652,7 @@ export class Accounts {
 
 			// Filtering Wallets from Accounts
 			const wallets = res.filter((e: iAccountView3) => {
-				return (e.type === accountType.IncomeWallet || e.type === accountType.StorageWallet || e.type === accountType.InterestWalet) && !e.nftStore;
+				return (e.type === eAccountType.IncomeWallet || e.type === eAccountType.StorageWallet || e.type === eAccountType.InterestWalet) && !e.nftStore;
 			});
 			for (let index = 0; index < wallets.length; index++) {
 				wallets[index].showSubAccounts = true;
@@ -665,7 +664,7 @@ export class Accounts {
 			const responseApps: tApps = await getApps(forcePull);
 			if (responseApps.length) {
 				apps = res.filter((e: iAccountView3) => {
-					return e.type === accountType.Exchange;
+					return e.type === eAccountType.Exchange;
 				});
 				for (let index = 0; index < apps.length; index++) {
 					apps[index].app = responseApps.filter((e) => {
@@ -675,7 +674,7 @@ export class Accounts {
 
 				// Filtering Cards
 				cards = res.filter((e: iAccountView3) => {
-					return e.type === accountType.DebitCard;
+					return e.type === eAccountType.DebitCard;
 				});
 
 				for (let index = 0; index < cards.length; index++) {
@@ -686,7 +685,7 @@ export class Accounts {
 
 				// Filtering Banks
 				banks = res.filter((e: iAccountView3) => {
-					return e.type === accountType.Bank;
+					return e.type === eAccountType.Bank;
 				});
 				for (let index = 0; index < banks.length; index++) {
 					banks[index].app = responseApps.filter((e: iApp) => {
@@ -740,10 +739,10 @@ export class Accounts {
 		const _AccountsEditInterface = get(AccountsEditInterface);
 		if (
 			!_AccountsEditInterface.data['multiCoin'] &&
-			(_AccountsEditInterface.data['type'] === accountType.IncomeWallet ||
-				_AccountsEditInterface.data['type'] === accountType.StorageWallet ||
-				_AccountsEditInterface.data['type'] === accountType.InterestWalet ||
-				_AccountsEditInterface.data['type'] === accountType.Bank)
+			(_AccountsEditInterface.data['type'] === eAccountType.IncomeWallet ||
+				_AccountsEditInterface.data['type'] === eAccountType.StorageWallet ||
+				_AccountsEditInterface.data['type'] === eAccountType.InterestWalet ||
+				_AccountsEditInterface.data['type'] === eAccountType.Bank)
 		) {
 			_AccountsEditInterface.data['status'] = 3;
 			result = await this.saveAccount(_AccountsEditInterface.data);
@@ -754,11 +753,11 @@ export class Accounts {
 		}
 
 		// THIS CODE NEEDS TO BE REPLACED COMPLETELY - THERE MUST NEVER BE ANY LOGIC THAT LOOKS FOR HARDCODED CURRENCY SYMBOL! SERVER MUST BRING STRIPPED UNFORMATTED DATA
-		if (_AccountsEditInterface.data['type'] === accountType.Exchange || _AccountsEditInterface.data['type'] == accountType.DebitCard) {
+		if (_AccountsEditInterface.data['type'] === eAccountType.Exchange || _AccountsEditInterface.data['type'] == eAccountType.DebitCard) {
 			_AccountsEditInterface.data['status'] = 3;
 			_AccountsEditInterface.app['status'] = 3;
 			let res;
-			if (_AccountsEditInterface.data['type'] !== accountType.Bank) {
+			if (_AccountsEditInterface.data['type'] !== eAccountType.Bank) {
 				res = await this.saveAccount(_AccountsEditInterface.data);
 			} else {
 				res = true;

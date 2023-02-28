@@ -9,7 +9,7 @@
 	import EditAccount from './EditAccount.svelte';
 	import { Accounts as DashboardAccounts, AccountsInterface as AccountsDashboard } from '../Dashboard/services';
 	import AccountDetails from '../Dashboard/AccountDetails.svelte';
-	import { exchangeTypes, getKeyByValue } from '../../services/misc/types';
+	import { getKeyByValue } from '../../services/misc/types';
 	import Wizard from './Wizard.svelte';
 	import { URLParams } from '../../services/utilities/urls';
 
@@ -328,7 +328,7 @@
 														<div class="acc_n d-flex flex-column">
 															<span class="fs80 mfs70 text-muted acc_typename lh-1">
 																{#if app && app.app && app.app[0]}
-																	{getKeyByValue(exchangeTypes, app.app[0].exchangeID)}
+																	{getKeyByValue(eExchangeTypes, app.app[0].exchangeID)}
 																{/if}
 															</span>
 															<span class="t-6 fs100 mfs90 lh-sm acc_name ">{app.displayName}</span>

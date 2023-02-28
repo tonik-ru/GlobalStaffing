@@ -5,7 +5,6 @@
 	import { AccountsInterface, Accounts, getApps, AccountsEditInterface } from './services';
 	import { device } from '../../services/utilities/general';
 	import { accountInformation, publicTokensConsolidated, apps } from '../../services/utilities/stores';
-	import { exchangeTypes, accountType } from '../../services/misc/types';
 
 	export let open = false,
 		dashboard = false,
@@ -33,10 +32,10 @@
 			await core.formatIfDashboard();
 		}
 
-		if ($AccountsEditInterface.data.type === accountType.Exchange) {
+		if ($AccountsEditInterface.data.type === eAccountType.Exchange) {
 			proxyList = await core.getProxies();
 		}
-		if ($AccountsEditInterface.data.type === accountType.Bank) {
+		if ($AccountsEditInterface.data.type === eAccountType.Bank) {
 			await core.getBanks();
 		}
 		mounted = true;
@@ -48,7 +47,7 @@
 	});
 
 	const getItems = () => {
-		return Object.keys(eExchangeTypes).map((k) => ({ name: k, id: eExchangeTypes[k as keyof typeof eExchangeTypes] }));
+		return Object.keys(eExchangeTypes).map((k) => ({ name: k, id: eExchangeTypes[k as tExchangeTypeKeys] }));
 	};
 
 	const proxyStateIcon = () => {
@@ -84,7 +83,7 @@
 				</div>
 			</div>
 		</div>
-		{#if $AccountsEditInterface.data.type === accountType.IncomeWallet || $AccountsEditInterface.data.type === accountType.StorageWallet || $AccountsEditInterface.data.type === accountType.InterestWalet}
+		{#if $AccountsEditInterface.data.type === eAccountType.IncomeWallet || $AccountsEditInterface.data.type === eAccountType.StorageWallet || $AccountsEditInterface.data.type === eAccountType.InterestWalet}
 			<div>
 				<div class="fg mb-3 row">
 					<Dropdown label="Wallet" disabled readonly items={$apps} itemsConstructor="text:name,value:id" bind:selectedValue={$AccountsEditInterface.data.appID} />
@@ -92,7 +91,7 @@
 				<div class="fg mb-3 row">
 					<Input bind:value={$AccountsEditInterface.data.name} label="Name" />
 				</div>
-				{#if $device.mobile && $AccountsEditInterface.data.type === accountType.StorageWallet}
+				{#if $device.mobile && $AccountsEditInterface.data.type === eAccountType.StorageWallet}
 					<div class="fg mb-3 row">
 						<ToggleSwitch label="Pin on Dashboard" bind:checked={$AccountsEditInterface.data.favorite} />
 					</div>
@@ -175,7 +174,7 @@
 					</div>
 				{/if}
 			</div>
-		{:else if $AccountsEditInterface.data.type === accountType.Bank}
+		{:else if $AccountsEditInterface.data.type === eAccountType.Bank}
 			<div>
 				<div class="fg mb-3 row">
 					<Dropdown label="Bank" disabled readonly items={$AccountsInterface.objects.plaids} itemsConstructor="text:name,value:id" bind:selectedValue={$AccountsEditInterface.data.plaidID} />
@@ -184,7 +183,7 @@
 					<Input bind:value={$AccountsEditInterface.data.name} label="Name" />
 				</div>
 			</div>
-		{:else if $AccountsEditInterface.data.type === accountType.Exchange && $AccountsEditInterface.app}
+		{:else if $AccountsEditInterface.data.type === eAccountType.Exchange && $AccountsEditInterface.app}
 			<div>
 				<div class="fg mb-3 row">
 					<div class="col-12">
@@ -261,7 +260,7 @@
 					</div>
 				</div>
 			</div>
-		{:else if $AccountsEditInterface.data.type === accountType.DebitCard && $AccountsEditInterface.app}
+		{:else if $AccountsEditInterface.data.type === eAccountType.DebitCard && $AccountsEditInterface.app}
 			<div>
 				<div class="fg mb-3 row">
 					<div class="col-12">
@@ -306,13 +305,13 @@
 		<div
 			slot="footSlot"
 			class="w100 {$device.mobile ||
-			($AccountsEditInterface.data.type !== accountType.IncomeWallet &&
-				$AccountsEditInterface.data.type !== accountType.StorageWallet &&
-				$AccountsEditInterface.data.type !== accountType.InterestWalet)
+			($AccountsEditInterface.data.type !== eAccountType.IncomeWallet &&
+				$AccountsEditInterface.data.type !== eAccountType.StorageWallet &&
+				$AccountsEditInterface.data.type !== eAccountType.InterestWalet)
 				? 'd-none'
 				: ''}"
 		>
-			{#if $AccountsEditInterface.data.type === accountType.DebitCard || $AccountsEditInterface.data.type === accountType.StorageWallet}
+			{#if $AccountsEditInterface.data.type === eAccountType.DebitCard || $AccountsEditInterface.data.type === eAccountType.StorageWallet}
 				<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
 					<div class="d-flex ai-c jc-between gap-1 w100">
 						<div class="d-flex ai-c jc-c gap-4 flex-column flex-md-row w100 p-4 p-md-0">
