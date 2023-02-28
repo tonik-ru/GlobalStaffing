@@ -6,7 +6,6 @@
 	import AmountScreen from './AmountScreen.svelte';
 	import Estimates from './Estimates.svelte';
 	import { NewRecipient, NewProfile } from './services';
-	import { destinationTypes, profileSegments } from '../../services/misc/types';
 	import WalletConfig from './Components/WalletConfig.svelte';
 	import WireConfig from './Components/WireConfig.svelte';
 	import WithdrawConfig from './Components/WithdrawConfig.svelte';
@@ -134,10 +133,10 @@
 											preselectItem={true}
 											className="mb-2"
 											items={[
-												{ text: 'Crypto Wallet', value: destinationTypes.Wallet },
-												{ text: 'Wire Transfer', value: destinationTypes.Wire },
-												{ text: 'Bank Withdrawal', value: destinationTypes.Withdraw },
-												{ text: 'Bitpay', value: destinationTypes.BitPay, disabled: true }
+												{ text: 'Crypto Wallet', value: eDestinationTypes.Wallet },
+												{ text: 'Wire Transfer', value: eDestinationTypes.Wire },
+												{ text: 'Bank Withdrawal', value: eDestinationTypes.Withdraw },
+												{ text: 'Bitpay', value: eDestinationTypes.BitPay, disabled: true }
 											]}
 											bind:selectedValue={$NewProfile.type}
 											on:select={() => payments.initCreateNewDestination()}
@@ -145,27 +144,27 @@
 									</div>
 								{/if}
 
-								{#if $NewProfile.type === destinationTypes.Wallet}
+								{#if $NewProfile.type === eDestinationTypes.Wallet}
 									<!-- CRYPTO WALLET -->
 									<WalletConfig bind:PaymentsInterface={$PaymentsInterface} bind:NewProfile={$NewProfile} bind:payments />
-								{:else if $NewProfile.type == destinationTypes.Exchange}
+								{:else if $NewProfile.type == eDestinationTypes.Exchange}
 									<!-- EXCHANGE APP -->
 									<ExchangeConfig bind:PaymentsInterface={$PaymentsInterface} bind:NewProfile={$NewProfile} bind:payments bind:NewRecipient={$NewRecipient} />
-								{:else if $NewProfile.type == destinationTypes.Wire}
+								{:else if $NewProfile.type == eDestinationTypes.Wire}
 									<!-- WIRE TRANSFER -->
 									<WireConfig bind:PaymentsInterface={$PaymentsInterface} bind:NewProfile={$NewProfile} bind:payments bind:NewRecipient={$NewRecipient} />
-								{:else if $NewProfile.type == destinationTypes.Withdraw}
+								{:else if $NewProfile.type == eDestinationTypes.Withdraw}
 									<!-- BANK WITHDRAWAL -->
 									<WithdrawConfig bind:PaymentsInterface={$PaymentsInterface} bind:NewProfile={$NewProfile} />
 								{/if}
 
-								{#if !$PaymentsInterface.ui.ignoreRecipient && $NewProfile.type !== destinationTypes.Withdraw}
+								{#if !$PaymentsInterface.ui.ignoreRecipient && $NewProfile.type !== eDestinationTypes.Withdraw}
 									<SectionReveal text="Advanced Options" size="lg" className="mt-3" bind:reveal={$PaymentsInterface.ui.newProfileAdvanced}>
 										<div class="row g-3">
 											<div class="col-12">
 												<Input label="Description" tip="Optional description information for your own bookkeeping, which will be visible on transaction detail." bind:value={$NewProfile.description} />
 											</div>
-											{#if $NewProfile.type == destinationTypes.Wire && $PaymentsInterface.objects.wireApps.length == 1}
+											{#if $NewProfile.type == eDestinationTypes.Wire && $PaymentsInterface.objects.wireApps.length == 1}
 												<div class="col-12">
 													<Label text="API Connector" className="m0" />
 													<span class="db lh-1 fs80 text-muted mb-2">Wire transfer will be sent through selected API Connector</span>
@@ -196,7 +195,7 @@
 										<Ticket value={profile.id} selectable group={$PaymentsInterface.recipient.id} bind:groupSelectedValue={$PaymentsInterface.profile.id}>
 											<div class="d-flex gap-2 ai-c">
 												<!-- BANK ACCOUNT PROFILE-->
-												{#if profile.type == destinationTypes.Wire || profile.type == destinationTypes.Withdraw}
+												{#if profile.type == eDestinationTypes.Wire || profile.type == eDestinationTypes.Withdraw}
 													<div class="acc_i_c br-100 d-flex ai-c jc-c text-white" style="width:35px; height:35px;">
 														<SvgIcon icon="bank" size={16} />
 													</div>
@@ -216,7 +215,7 @@
 															{$PaymentsInterface.recipient.data.recipients[0].bankLastName}
 														</span>
 													</div>
-												{:else if profile.type == destinationTypes.Wallet}
+												{:else if profile.type == eDestinationTypes.Wallet}
 													<!-- CRYPTO WALLET-->
 													<SvgIcon coinCode={profile.toCoinCode} showCoinCode={false} size={30} />
 													<div class="overflow-h">
@@ -233,8 +232,8 @@
 															{/if}
 														</span>
 													</div>
-												{:else if profile.type == destinationTypes.Exchange}
-													{#if profile.segment == profileSegments.Bank}
+												{:else if profile.type == eDestinationTypes.Exchange}
+													{#if profile.segment == eProfileSegments.Bank}
 														<div class="acc_i_c br-100 d-flex ai-c jc-c text-white" style="width:35px; height:35px;">
 															<SvgIcon icon="bank" size={16} />
 														</div>

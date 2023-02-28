@@ -1,16 +1,15 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
 	import { SvgIcon, Modal, ToggleButton, Input, Dropdown, SectionReveal, Steps, Step, Tip, Button, ToggleSwitch, Label, Toggle } from '../../services/elements';
-	import { destinationTypes, profileSegments } from '../../services/misc/types';
 	import { FormatString } from '../../services/utilities/format';
 
 	export let PaymentsInterface: any = [];
 	export const payments: any = [];
 
 	$: isBankWithdraw =
-		$PaymentsInterface.profile.data?.type == destinationTypes.Withdraw ||
-		$PaymentsInterface.profile.data?.type == destinationTypes.Wire ||
-		($PaymentsInterface.profile.data?.type == destinationTypes.Exchange && $PaymentsInterface.profile.data?.segment == profileSegments.Bank);
+		$PaymentsInterface.profile.data?.type == eDestinationTypes.Withdraw ||
+		$PaymentsInterface.profile.data?.type == eDestinationTypes.Wire ||
+		($PaymentsInterface.profile.data?.type == eDestinationTypes.Exchange && $PaymentsInterface.profile.data?.segment == eProfileSegments.Bank);
 
 	onMount(async () => {});
 

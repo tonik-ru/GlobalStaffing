@@ -14,7 +14,6 @@ import { HelpdeskInterface } from '../Helpdesk/services';
 import { TransactionsInterface } from '../Transactions/services';
 import { FormatString, round } from '../../services/utilities/format';
 import { Accounts as AccountSettings, accountEdit } from '../Accounts/services';
-import { accountType } from '../../services/misc/types';
 const data = new Data();
 const storage = new Storage();
 const updateStore = new UpdateStore();
@@ -783,8 +782,8 @@ export class Accounts {
 						onClick: () => window.open(a.blockchainExternalURL, '_blank')
 				  }
 				: null,
-			!a.isDefault && a.typeAccount != 'rewardswallet' && a.type != accountType.InterestWalet ? { text: 'Unpin From Dashboard', value: a.id, onClick: () => this.favoriteAccount(a) } : null,
-			!a.favorite && !a.isDefault && a.typeAccount != 'rewardswallet' && a.type != accountType.InterestWalet ? { text: 'Pin To Dashboard', value: a.id, onClick: () => this.favoriteAccount(a) } : null,
+			!a.isDefault && a.typeAccount != 'rewardswallet' && a.type != eAccountType.InterestWalet ? { text: 'Unpin From Dashboard', value: a.id, onClick: () => this.favoriteAccount(a) } : null,
+			!a.favorite && !a.isDefault && a.typeAccount != 'rewardswallet' && a.type != eAccountType.InterestWalet ? { text: 'Pin To Dashboard', value: a.id, onClick: () => this.favoriteAccount(a) } : null,
 			// {},
 			!a.isCreditAccount ? { text: 'Edit Account', value: a.id, onClick: () => accountEdit(a) } : null,
 			// a.multiCoin ? { text: a.showSubAccounts ? 'Collapse Wallets' : ' Expand Wallets', onClick: () => a.showSubAccounts = !a.showSubAccounts } : null,

@@ -3,7 +3,6 @@
 	import { publicTokens, accountInformation, publicTokensConsolidated } from '../../../services/utilities/stores';
 	import { permissions } from '../../../services/utilities/permissions';
 	import RecipientInformation from '../RecipientInformation.svelte';
-	import { destinationTypes } from '../../../services/misc/types';
 
 	export let PaymentsInterface: any;
 	export let NewProfile: any;
@@ -40,7 +39,7 @@
 	<RecipientInformation profileEditStep bind:PaymentsInterface bind:NewRecipient bind:payments />
 {/if}
 
-{#if NewProfile.type == destinationTypes.Wire && PaymentsInterface.objects.wireApps.length > 1}
+{#if NewProfile.type == eDestinationTypes.Wire && PaymentsInterface.objects.wireApps.length > 1}
 	<div class="col-12">
 		<Label text="API Connector *" className="m0" />
 		<span class="db lh-1 fs80 text-muted mb-2">Wire transfer will be sent through selected API Connector</span>

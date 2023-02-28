@@ -6,7 +6,6 @@
 	import { Accounts as GlobalAccounts, getAccounts } from '../Dashboard/services';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { device } from '../../services/utilities/general';
-	import { walletType, accountType } from '../../services/misc/types';
 
 	export let open = false,
 		// data: any = {},
@@ -99,9 +98,9 @@
 						accounts.handleType(true);
 					}}
 					items={[
-						{ text: 'Wallet', value: accountType.IncomeWallet, icon: 'app/wallet2' },
-						{ text: 'API Connector', value: accountType.Exchange, icon: 'plug' },
-						{ text: 'Bank Connector', value: accountType.Bank, icon: 'bank' }
+						{ text: 'Wallet', value: eAccountType.IncomeWallet, icon: 'app/wallet2' },
+						{ text: 'API Connector', value: eAccountType.Exchange, icon: 'plug' },
+						{ text: 'Bank Connector', value: eAccountType.Bank, icon: 'bank' }
 					]}
 				/>
 			</div>
@@ -110,7 +109,7 @@
 			<!-- <Button text="test" onClick={() => accounts.test()} /> -->
 
 			<!--$$$$$$$ WALLET ACCOUNT $$$$$$$-->
-			{#if $AccountsInterface.account.type == accountType.IncomeWallet}
+			{#if $AccountsInterface.account.type == eAccountType.IncomeWallet}
 				<div class="col-12">
 					<ToggleButton
 						bind:selectedValue={$AccountsInterface.ui.createType}
@@ -122,22 +121,22 @@
 							$AccountsInterface.account.coins = [];
 						}}
 						items={[
-							{ text: 'Create Wallet', value: walletType.DEFAULT_WALLET },
-							{ text: 'Monitor Wallet', value: walletType.MONITOR_WALLET }
+							{ text: 'Create Wallet', value: eWalletType.DEFAULT_WALLET },
+							{ text: 'Monitor Wallet', value: eWalletType.MONITOR_WALLET }
 							// { text: 'Import Wallet', value: walletType.IMPORT_WALLET, disabled: true },
 						]}
 					/>
 				</div>
 
 				<!-- IMPORT WALLET -->
-				{#if $AccountsInterface.ui.createType == walletType.IMPORT_WALLET}
+				{#if $AccountsInterface.ui.createType == eWalletType.IMPORT_WALLET}
 					<div class="col-12">
 						<Input label="Private Key" required placeholder="Private Key" bind:value={$AccountsInterface.account.secretKey} />
 					</div>
 				{/if}
 
 				<!-- MONITOR WALLET -->
-				{#if $AccountsInterface.ui.createType == walletType.MONITOR_WALLET}
+				{#if $AccountsInterface.ui.createType == eWalletType.MONITOR_WALLET}
 					<div class="col-12">
 						<ToggleButton
 							label="Coin *"
@@ -156,7 +155,7 @@
 				{/if}
 
 				<!-- ONLY IF NEW WALLET -->
-				{#if $AccountsInterface.ui.createType == walletType.DEFAULT_WALLET}
+				{#if $AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET}
 					<!-- <div class="col-12">
 						<ToggleButton
 							label="Wallet Type"
@@ -205,10 +204,10 @@
 					<Input label="Wallet Name *" bind:value={$AccountsInterface.account.name} required />
 				</div>
 
-				{#if $AccountsInterface.ui.createType != walletType.MONITOR_WALLET}
+				{#if $AccountsInterface.ui.createType != eWalletType.MONITOR_WALLET}
 					<SectionReveal bind:reveal={revealAdvanced}>
 						<div class="row g-3">
-							{#if $AccountsInterface.ui.createType == walletType.IMPORT_WALLET}
+							{#if $AccountsInterface.ui.createType == eWalletType.IMPORT_WALLET}
 								<div class="col-12 mt-4">
 									<ToggleSwitch label="Replenish Gas" bind:checked={$AccountsInterface.account.autoReplenish} />
 								</div>
@@ -235,7 +234,7 @@
 								</div>
 							{/if}
 
-							{#if $AccountsInterface.ui.createType == walletType.DEFAULT_WALLET}
+							{#if $AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET}
 								<div class="col-12">
 									<Dropdown
 										label="Auto-Transfer To"
@@ -247,7 +246,7 @@
 								</div>
 							{/if}
 
-							{#if $accountInformation?.reserveID != 2 && $AccountsInterface.ui.createType == walletType.DEFAULT_WALLET}
+							{#if $accountInformation?.reserveID != 2 && $AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET}
 								<div class="col-12 mt-3">
 									<ToggleSwitch label="Enable BB Wallet" bind:checked={isBBWallet} disabled={$AccountsInterface.account.coins.length > 1} />
 									<span class="fs70 text-muted db mt-1">
@@ -263,7 +262,7 @@
 			{/if}
 
 			<!--$$$$$$$ API CONNECTOR ACCOUNT $$$$$$$-->
-			{#if $AccountsInterface.account.type == accountType.Exchange}
+			{#if $AccountsInterface.account.type == eAccountType.Exchange}
 				<div class="col-12">
 					<ToggleButton
 						bind:selectedValue={$AccountsInterface.account.exchangeID}
@@ -324,7 +323,7 @@
 			{/if}
 
 			<!--$$$$$$$ BANK CONNECTOR $$$$$$$-->
-			{#if $AccountsInterface.account.type == accountType.Bank}
+			{#if $AccountsInterface.account.type == eAccountType.Bank}
 				{#if !$AccountsInterface.objects.plaid.plaidLoaded}
 					<div class="col-12">
 						<ActivityLoader height="160" />

@@ -17,8 +17,8 @@
 
 	const dispatch = createEventDispatcher();
 
-	let recipient: any;
-	let fullRecipient: any;
+	let recipient;
+	let fullRecipient;
 	let categories;
 	let coreRecipient = new Customers();
 	let coreAccounts = new Accounts();
@@ -27,7 +27,7 @@
 	let addressPattern = '';
 
 	onMount(async () => {
-		const res: any = await coreRecipient.loadRecipients();
+		const res = await coreRecipient.loadRecipients();
 		fullRecipient = res[0];
 		recipient = res[1];
 	});

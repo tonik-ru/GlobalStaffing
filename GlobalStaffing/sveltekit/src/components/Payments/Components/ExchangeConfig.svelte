@@ -2,12 +2,11 @@
 	import { Link, Input, Dropdown, Label } from '../../../services/elements';
 	import { permissions } from '../../../services/utilities/permissions';
 	import RecipientInformation from '../RecipientInformation.svelte';
-	import { destinationTypes, profileSegments } from '../../../services/misc/types';
 
 	export let PaymentsInterface: any, NewProfile: any, NewRecipient: any, payments: any;
 </script>
 
-{#if NewProfile.segment == profileSegments.Bank}
+{#if NewProfile.segment == eProfileSegments.Bank}
 	<div class="col-12">
 		<Dropdown label="Sending Coin *" items={[{ text: 'USDC', value: 'USDC' }]} bind:selectedValue={NewProfile.toCoinCode} />
 	</div>
@@ -37,7 +36,7 @@
 		<RecipientInformation profileEditStep bind:PaymentsInterface bind:NewRecipient bind:payments />
 	{/if}
 
-	{#if (NewProfile.type == destinationTypes.Withdraw || NewProfile.type == destinationTypes.Wire) && PaymentsInterface.objects.wireApps.length > 1}
+	{#if (NewProfile.type == eDestinationTypes.Withdraw || NewProfile.type == eDestinationTypes.Wire) && PaymentsInterface.objects.wireApps.length > 1}
 		<div class="col-12">
 			<Label text="API Connector *" className="m0" />
 			<span class="db lh-1 fs80 text-muted mb-2">{NewProfile.segment == 3 ? 'Bank withdrawal' : 'Wire transfer'} will be sent through selected API Connector</span>
