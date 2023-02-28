@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { SvgIcon, Dropdown, Dropzone, Input, ToggleSwitch, Tags, Step, Label, Button, ModalHandler, Context, DataGrid, VirtualList } from '../../services/elements';
-	import { fileTypes } from '../../services/misc/types';
 	import { device } from '../../services/utilities/general';
 	import { FormatString } from '../../services/utilities/format';
 	import { onMount } from 'svelte';
@@ -47,10 +46,10 @@
 					className="wfc"
 					bind:selectedValue={$ReportsInterface.reports.downloadType}
 					items={[
-						{ text: 'CSV', value: fileTypes.CSV },
-						{ text: 'PDF', value: fileTypes.PDF },
-						{ text: 'Tab', value: fileTypes.TAB },
-						{ text: 'Excel', value: fileTypes.EXCEL }
+						{ text: 'CSV', value: eFileTypes.CSV },
+						{ text: 'PDF', value: eFileTypes.PDF },
+						{ text: 'Tab', value: eFileTypes.TAB },
+						{ text: 'Excel', value: eFileTypes.EXCEL }
 					]}
 				/>
 				<Button text="Download" size="lg" kind="default" validate="bbReport" on:submit={() => core.download()} />

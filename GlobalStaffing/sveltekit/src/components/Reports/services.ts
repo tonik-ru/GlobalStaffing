@@ -4,7 +4,6 @@ import clone from 'just-clone';
 import { MultiUpdateStore, UpdateStore } from '../../services/utilities/stores';
 import { generatePDFfromBlob, generateCSVFile, generateExcelFile } from '../../services/utilities/general';
 import { ModalCreate } from '../modals/modalHandler';
-import { fileTypes } from '../../services/misc/types';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -19,7 +18,7 @@ const ReportsMethods: any = {
 		buildType: undefined,
 		buildUI: undefined,
 		generateType: 3,
-		downloadType: fileTypes.CSV,
+		downloadType: eFileTypes.CSV,
 		selectedType: '1',
 	},
 	generatedReports: undefined,
@@ -131,11 +130,11 @@ export class Reports {
 				type = _ReportsInterface.reports.downloadType,
 				filename = 'Report - ' + _ReportsInterface.reports.types[_ReportsInterface.reports.buildType]['name'];
 
-			if (type == fileTypes.PDF) {
+			if (type == eFileTypes.PDF) {
 				generatePDFfromBlob(res, filename);
-			} else if (type == fileTypes.CSV || type == fileTypes.TAB) {
+			} else if (type == eFileTypes.CSV || type == eFileTypes.TAB) {
 				generateCSVFile(res);
-			} else if (type == fileTypes.EXCEL) {
+			} else if (type == eFileTypes.EXCEL) {
 				generateExcelFile(res, filename);
 			}
 		}

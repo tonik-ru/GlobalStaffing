@@ -10,7 +10,6 @@ import { ModalCreate } from '../modals/modalHandler';
 import { RecurringModals } from '../modals/recurringModals';
 import { getAccounts, Transactions } from '../Dashboard/services';
 import { getSessionSettings } from '../../main-shared';
-import { destinationTypes, profileSegments } from '../../services/misc/types';
 import { permissions } from '../../services/utilities/permissions';
 
 const updateStore = new UpdateStore();
@@ -48,7 +47,7 @@ const TransactionInput: tCreateTransactionPayload = {
 	prefill: undefined,
 	speed: 3,
 	fees: 0,
-	feeType: undefined,
+	fEType: undefined,
 	receipt: undefined,
 	wireNote: '',
 	frequency: undefined,
@@ -489,7 +488,7 @@ export class Payments {
 
 								let allowSaveProfile = true;
 								// BANK WITHDRAWAL PROFILE
-								if (_NewProfile.type == destinationTypes.Withdraw || (_NewProfile.type == destinationTypes.Exchange && _NewProfile.segment == profileSegments.Bank)) {
+								if (_NewProfile.type == eDestinationTypes.Withdraw || (_NewProfile.type == eDestinationTypes.Exchange && _NewProfile.segment == eProfileSegments.Bank)) {
 									if (_PaymentsInterface.ui.profileSetRecipientUpdate) {
 										//RECIPIENT DOESN'T HAVE BANK INFO YET - UPDATE BANKING + CREATE PROFILE
 										const _NewRecipient = get(NewRecipient);
@@ -501,7 +500,7 @@ export class Payments {
 								if (allowSaveProfile) {
 									const saveProfile:tProfileView1|undefined = await this.profileSave(_PaymentsInterface.recipient);
 									if (saveProfile) {
-										if (saveProfile.profile && saveProfile.profile.type == destinationTypes.Wallet && !saveProfile.profile.toAddress) {
+										if (saveProfile.profile && saveProfile.profile.type == eDestinationTypes.Wallet && !saveProfile.profile.toAddress) {
 											// NEW PROFILE IS DYNAMIC WALLET
 											_PaymentsInterface.ui.selectDestination = false;
 											_PaymentsInterface.ui.enterDynamicWalletAddress = true;
@@ -526,7 +525,7 @@ export class Payments {
 								_PaymentsInterface.ui.newProfile = true;
 								_PaymentsInterface.ui.selectDestination = false;
 								_PaymentsInterface.ui.editFromDestination = true;
-								if (_NewProfile.type == destinationTypes.Wallet && _NewProfile.toAddress == '') {
+								if (_NewProfile.type == eDestinationTypes.Wallet && _NewProfile.toAddress == '') {
 									_NewProfile._dynamicWallet = true;
 								}
 
@@ -566,14 +565,14 @@ export class Payments {
 								}
 
 								if (selectedProfile) {
-									if (selectedProfile.type == destinationTypes.Wallet) {
+									if (selectedProfile.type == eDestinationTypes.Wallet) {
 										_PaymentsInterface.transactionInput.direction = 1; // cryto wallet transactions to sending direction
 									} else {
 										_PaymentsInterface.transactionInput.direction = 2; // force default to "receiving amount" in Pay someone case
 									}
 
 									//BANK WITHDRAWAL
-									if (selectedProfile.type == destinationTypes.Withdraw || (selectedProfile.type == destinationTypes.Exchange && selectedProfile.segment == profileSegments.Bank)) {
+									if (selectedProfile.type == eDestinationTypes.Withdraw || (selectedProfile.type == eDestinationTypes.Exchange && selectedProfile.segment == eProfileSegments.Bank)) {
 										const rInfo = _PaymentsInterface.recipient.data.recipients[0];
 										if (
 											!rInfo.bankAccountNum ||
@@ -588,7 +587,7 @@ export class Payments {
 											// MISSING RECIPIENT BANK DATA
 											keepStep = true;
 											await this.wizardEditProfile(selectedProfile.id);
-										} else if (!selectedProfile.withdrawAppID && selectedProfile.type == destinationTypes.Withdraw) {
+										} else if (!selectedProfile.withdrawAppID && selectedProfile.type == eDestinationTypes.Withdraw) {
 											// CHECK PROFILE withdrawAppID
 											const genericWire = await this.createWyreUser();
 											if (genericWire == undefined || !Array.isArray(genericWire) || (Array.isArray(genericWire) && !genericWire.length)) {
@@ -607,7 +606,7 @@ export class Payments {
 										_PaymentsInterface.ui.selectDestination &&
 										_PaymentsInterface.profile &&
 										_PaymentsInterface.profile.data &&
-										_PaymentsInterface.profile.data.type == destinationTypes.Wallet &&
+										_PaymentsInterface.profile.data.type == eDestinationTypes.Wallet &&
 										!_PaymentsInterface.profile.data.toAddress
 									) {
 										// DYNAMIC WALLET GO TO WALLET ADDRESS INPUT SCREEN
@@ -693,7 +692,7 @@ export class Payments {
 							// EDIT FROM SELECT DESTINATION
 							_PaymentsInterface.ui.editFromDestination = false;
 							if (_PaymentsInterface.ui.editRecipientBank) {
-								if (_PaymentsInterface.profile.data?.type == destinationTypes.Withdraw) {
+								if (_PaymentsInterface.profile.data?.type == eDestinationTypes.Withdraw) {
 									const genericWire = await this.createWyreUser();
 									_PaymentsInterface.objects.withdrawalApps = genericWire;
 								}
@@ -1087,7 +1086,7 @@ export class Payments {
 			_PaymentsInterface.transactionInput.toCoin.network = profile.data.preferredNetwork;
 			profileToAddress = profile.data.toAddress;
 		}
-		if (profile && profile.data.type == destinationTypes.Wallet && !profileToAddress && _PaymentsInterface.ui.dynamicWalletAddress) {
+		if (profile && profile.data.type == eDestinationTypes.Wallet && !profileToAddress && _PaymentsInterface.ui.dynamicWalletAddress) {
 			// INSERT DYNAMIC WALLET ADDRESS CASE
 			profileToAddress = _PaymentsInterface.ui.dynamicWalletAddress;
 		}
@@ -1493,9 +1492,9 @@ export class Payments {
 
 			_NewProfile.active = true;
 
-			if (_NewProfile.type == destinationTypes.Withdraw || _NewProfile.type == destinationTypes.Wire) {
+			if (_NewProfile.type == eDestinationTypes.Withdraw || _NewProfile.type == eDestinationTypes.Wire) {
 				// WIRE TRANSFER
-				if (_NewProfile.type == destinationTypes.Wire) {
+				if (_NewProfile.type == eDestinationTypes.Wire) {
 					let recipientData = _PaymentsInterface.recipient.data.recipients[0];
 					if (!recipientData.bankFirstName) {
 						const _NewRecipient = get(NewRecipient);
@@ -1567,8 +1566,8 @@ export class Payments {
 
 			if (save) {
 				const storeType = _NewProfile.type;
-				if (_NewProfile.type == destinationTypes.Withdraw) {
-					_NewProfile.type = destinationTypes.Wire; // 55 used by UI only, server reads 5, (wire/withdrawal is very similar, only ui changes)
+				if (_NewProfile.type == eDestinationTypes.Withdraw) {
+					_NewProfile.type = eDestinationTypes.Wire; // 55 used by UI only, server reads 5, (wire/withdrawal is very similar, only ui changes)
 				}
 				const response: Response = await fetch.POSTJSON('saveProfile', { data: _NewProfile });
 				if (response.ok) {
@@ -1583,8 +1582,8 @@ export class Payments {
 					];
 					multiUpdateStore.update();
 				} else {
-					if (storeType == destinationTypes.Withdraw) {
-						_NewProfile.type = destinationTypes.Withdraw;
+					if (storeType == eDestinationTypes.Withdraw) {
+						_NewProfile.type = eDestinationTypes.Withdraw;
 					}
 				}
 			}
@@ -1643,18 +1642,18 @@ export class Payments {
 		let genericWireID = 0;
 		let showRecipientsDetails = false;
 
-		if (profile.type == destinationTypes.Withdraw || profile.type == destinationTypes.Wire || (profile.type == destinationTypes.Exchange && profile.segment == profileSegments.Bank)) {
+		if (profile.type == eDestinationTypes.Withdraw || profile.type == eDestinationTypes.Wire || (profile.type == eDestinationTypes.Exchange && profile.segment == eProfileSegments.Bank)) {
 			showRecipientsDetails = true;
 
-			if (profile.type == destinationTypes.Withdraw || profile.type == destinationTypes.Wire) {
-				if (profile.segment == profileSegments.Bank) {
+			if (profile.type == eDestinationTypes.Withdraw || profile.type == eDestinationTypes.Wire) {
+				if (profile.segment == eProfileSegments.Bank) {
 					// BANK WITHDRAWAL
 					const apps = await this.wizardGetApps(); // also saves objects.withdrawalApps
 					if (apps && apps.bankWithdrawalApps.length) {
 						withdrawalApps = apps.bankWithdrawalApps;
 						genericWireID = profile.withdrawAppID;
 					}
-				} else if (profile.segment == profileSegments.Wire) {
+				} else if (profile.segment == eProfileSegments.Wire) {
 					// WIRE TRANSFER
 					const genericWire = await this.createWyreUser();
 					if (genericWire == undefined || !Array.isArray(genericWire) || (Array.isArray(genericWire) && !genericWire.length)) {
@@ -1877,7 +1876,7 @@ export class Payments {
 
 		let proceed = true;
 		// WIRE TRANSFER
-		if (_NewProfile.type == destinationTypes.Wire) {
+		if (_NewProfile.type == eDestinationTypes.Wire) {
 			// FILL OUT NEWRECIPIENT WITH STORED RECIPIENT DATA
 			_NewRecipient = isSafe(() => _PaymentsInterface.recipient.data.recipients[0]) ? _PaymentsInterface.recipient.data.recipients[0] : _NewRecipient;
 			if (_PaymentsInterface.recipient.data && !_PaymentsInterface.recipient.data.aggreementTrigger) {
@@ -1921,7 +1920,7 @@ export class Payments {
 					_NewProfile.name = fn + ' ' + ln;
 				}
 			}
-		} else if (_NewProfile.type == destinationTypes.Withdraw) {
+		} else if (_NewProfile.type == eDestinationTypes.Withdraw) {
 			const apps = await this.wizardGetApps(); // also saves objects.withdrawalApps
 			if (!apps || !apps.bankWithdrawalApps || (apps.bankWithdrawalApps && !apps.bankWithdrawalApps.length)) {
 				modal.modalType = 'error';
@@ -1936,7 +1935,7 @@ export class Payments {
 		}
 
 		if (proceed) {
-			if (_NewProfile.type == destinationTypes.Withdraw || _NewProfile.type == destinationTypes.Wire) {
+			if (_NewProfile.type == eDestinationTypes.Withdraw || _NewProfile.type == eDestinationTypes.Wire) {
 				newRecipientDetails = true;
 			}
 			updateStore.store = NewProfile;

@@ -6,7 +6,6 @@
 	import { Transactions, TransactionsInterface } from './services';
 	import Dropdown from '../elements/Dropdown.svelte';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
-	// import { profileTypes, type tProfileTypesKeys } from '../../services/misc/types';
 
 	const core = new Transactions();
 

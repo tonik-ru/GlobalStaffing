@@ -24,11 +24,270 @@ interface Dictionary<T> {
 	[Key: string]: T;
 }
 
+enum eExchangeTypes {
+	Binance = 1,
+	Coinbase = 2,
+	SendWyre = 3,
+	BitPay = 4,
+	SendWyreExternal = 5,
+	Kuna = 6,
+	BinanceJE = 7
+}
+
+enum eAppTypes {
+	Wallet = 1,
+	Bank = 4,
+	Exchange = 5,
+	DebitCard = 6
+}
+
+enum eWalletType {
+	DEFAULT_WALLET = 1,
+	MONITOR_WALLET = 3,
+	IMPORT_WALLET = 2
+}
+
+enum eDestinationTypes {
+	Wallet = 1,
+	Exchange = 2,
+	BitPay = 4,
+	Wire = 5,
+	Withdraw = 55, // 55 used by UI only, server reads 5, (wire/withdrawal is very similar, only ui changes) - SWITCHED to 5 when sent to server
+	BitRefill = 6
+}
+
+enum eProfileSegments {
+	Vendor = 1,
+	Income = 2,
+	Bank = 3,
+	Wire = 4,
+	GiftCard = 5,
+	DebitCard = 6
+}
+
+// ACTIVITY TYPES
+enum eActivityType {
+	Credits = 0,
+	Scheduled = 1,
+	Quickbooks = 2
+}
+
+enum eFileTypes {
+	PDF = 2,
+	CSV = 3,
+	TAB = 4,
+	EXCEL = 5
+}
+
+enum eStateTypes {
+	SUCCESS = 1,
+	FAILED = 2,
+	LOADING = 3,
+	WARNING = 4,
+	PENDING = 5,
+	PROCESSING = 6
+}
+
+enum eApproveStatus {
+	None = -1,
+	Pending = 0,
+	Approved = 1,
+	Synced = 2
+}
+
+enum eSwInstallingState {
+	activated = 'activated',
+	activating = 'activating',
+	initial = 'initial',
+	installing = 'installing',
+	installed = 'installed',
+	parsed = 'parsed',
+	redundant = 'redundant'
+}
+
+enum eProxyStateTypes {
+	initial = 0,
+	loading = 1,
+	fail = 2,
+	success = 3
+}
+
+enum eAccountType {
+	None = 0,
+	IncomeWallet = 1,
+	StorageWallet = 2,
+	InterestWalet = 3,
+	Bank = 4,
+	Exchange = 5,
+	DebitCard = 6,
+	InternalUse = 7
+}
+
+enum eActiveStatus {
+	None = 0,
+	Active = 1,
+	Locked = 2,
+	ViewOnly = 3
+}
+
+enum eAnnouncementType {
+	None = 0,
+	Info = 1,
+	System = 2
+}
+
+enum eChangeReason {
+	Invalid = 0,
+	Repair = 1,
+	Relocation = 2,
+	Sale = 3,
+	Decommission = 4
+}
+
+enum eChangeType {
+	Invalid = 0,
+	Unlock = 1,
+	Lock = 2,
+	TagsRemoved = 3,
+	TagsChanged = 4,
+	AssetChange = 5,
+	CustomNote = 6,
+	ChangeOwnership = 7,
+	PhysicalMove = 8
+}
+
+enum eHostingType {
+	None = 0,
+	Air = 1,
+	Immersion = 2,
+	Hydro = 3
+}
+
+enum eInvestAccountType {
+	Unknown = 0,
+	CoinLoan = 1,
+	SendWyre = 2,
+	CoinChange = 3
+}
+
+enum eLoginStatus {
+	None = 0,
+	Success = 200,
+	needLAD = 1,
+	need2fa = 20,
+	passReset = 30,
+	missingQuestions = 35,
+	chooseCustomer = 38,
+	needKYC = 42
+}
+
+enum eNftContractType {
+	WattumMiningMachine = 1
+}
+
+enum eNFTHarvestDataType {
+	None = 0,
+	viaBTC = 1
+}
+
+enum eStatus {
+	Invalid = 0,
+	Existing = 1,
+	NewAdded = 2,
+	Updated = 3,
+	Deleted = 4
+}
+
+enum eTicketPlatform {
+	None = 0,
+	Asana = 1,
+	SCE = 2,
+	Zammad = 3
+}
+
+enum eType {
+	General = 0,
+	NftAgreement = 1,
+	NFtAgreementAmendment = 2,
+	NftAgreementReserved1 = 3,
+	NftAgreementReserved2 = 4,
+	NftAgreementReserved3 = 5,
+	NftAgreementReserved4 = 6,
+	NftAgreementReserved5 = 7,
+	Shipping = 8,
+	Facility = 9,
+	Customer = 10
+}
+
+enum eExchange {
+	None = 0,
+	Binance = 1,
+	Coinbase = 2,
+	SendWyre = 3,
+	BitPay = 4,
+	SendWyreExternal = 5,
+	Kuna = 6,
+	BinanceJE = 7
+}
+
+enum eAppLockType {
+	None = 0,
+	CoinExchange = 1,
+	Anonymous = 2,
+	NftDeposit = 3,
+	NftStorage = 4,
+	SubApp = 5,
+	SystemAccount = 6,
+	CreditAccount = 7
+}
+
+enum eChoice {
+	Auto = 0,
+	Yes = 1,
+	No = 2
+}
+
+enum eAppType {
+	None = 0,
+	Wallet = 1,
+	not_used1 = 2,
+	not_used2 = 3,
+	Bank = 4,
+	Exchange = 5,
+	DebitCard = 6
+}
+
+enum eNetworkProvider {
+	Blockchain = 0,
+	Wyre = 1
+}
+
+enum eDestinationProfileType {
+    None = 0,
+    Wallet = 1,
+    Exchange = 2,
+    BitPay = 4,
+    Withdraw = 5,
+    BitRefill = 6
+}
+
+enum eSegment {
+	None = 0,
+	Vendor = 1,
+	Income = 2,
+	Bank = 3,
+	Wire = 4,
+	GiftCard = 5,
+	DebitCard = 6
+}
+
+type tExchangeTypeKeys = keyof typeof eExchangeTypes;
+
 type tTransactionStatusesKeys = keyof typeof eTransactionStatuses;
 
 type tETransactionTypeKeys = keyof typeof eTransactionType;
 
-type tProfileTypesKeys = keyof typeof eProfileTypes;
+type tProfileTypeKeys = keyof typeof eProfileTypes;
 
 type tMenus = Record<string, string>;
 
@@ -204,7 +463,7 @@ interface iAccountsMethods {
 		// bankName: '', // coinCode
 		coins: Array<{ coinCode: string | undefined; network: string | undefined }>;
 		wyreUserID: string | undefined;
-		exchangeID: EExchange | undefined;
+		exchangeID: eExchange | undefined;
 		id: number;
 		apiKey: string; //
 		secretKey: string; //
@@ -267,8 +526,8 @@ interface iAccountsMethods {
 		authOpen: boolean;
 		appAdd: boolean;
 		cardAdd: boolean;
-		proxyState: (typeof proxyStateTypes)[keyof typeof proxyStateTypes];
-		appState: (typeof proxyStateTypes)[keyof typeof proxyStateTypes];
+		proxyState: (typeof eProxyStateTypes)[keyof typeof eProxyStateTypes];
+		appState: (typeof eProxyStateTypes)[keyof typeof eProxyStateTypes];
 		showEdit: boolean;
 		showWallets: boolean;
 		showApps: boolean;
@@ -333,14 +592,14 @@ interface iAccountNFTAssetTag {
 	dueDate: Date;
 	parent: string;
 
-	status: EEStatus;
+	status: eStatus;
 	usedCount: number;
 }
 
 interface iAccountNFTAttachment {
 	id: number;
 	name: string;
-	type: eNFTAttachmentType;
+	type: eType;
 	filename: string;
 	startDate: Date;
 	endDate: Date;
@@ -349,7 +608,7 @@ interface iAccountNFTAttachment {
 	data: string;
 	bytes: number;
 
-	status: EEStatus;
+	status: eStatus;
 }
 
 interface iAccountNFTAssetLock {
@@ -358,7 +617,7 @@ interface iAccountNFTAssetLock {
 	systemLock: boolean;
 
 	VersionStamp: number;
-	status: EEStatus;
+	status: eStatus;
 }
 
 interface iAccountNFTAssetHistory {
@@ -379,7 +638,7 @@ interface iAccountNFTAssetHistory {
 	taxCost: number;
 	images: Array<iAccountNFTAttachment>;
 
-	status: EEStatus;
+	status: eStatus;
 }
 
 interface iAccountNFTAssetTask {
@@ -389,7 +648,7 @@ interface iAccountNFTAssetTask {
 	closeDate: Date;
 	title: string;
 	url: string;
-	platform: EETicketPlatform;
+	platform: eTicketPlatform;
 }
 
 interface iAccountNFTAsset {
@@ -432,7 +691,7 @@ interface iAccountNFTAsset {
 	ticketCount: number;
 
 	forceSaveTags: boolean;
-	status: EEStatus;
+	status: eStatus;
 
 	coinCode: string;
 }
@@ -530,7 +789,7 @@ interface iAccountView3 extends iAccountView2 {
 	isDepositAllowed: boolean;
 	isCreditAccount: boolean;
 	isBB: boolean;
-	status: EEStatus;
+	status: eStatus;
 
 	subAccounts: Array<iAccountView3>;
 }
@@ -541,7 +800,7 @@ interface iApp {
 	recreateInterval?: number;
 	name?: string;
 	displayName?: string;
-	exchangeID?: EExchange;
+	exchangeID?: eExchange;
 	apiKey?: string;
 	isSecretKeyExists?: boolean;
 	isSignerKeyExists?: boolean;
@@ -573,13 +832,13 @@ interface iApp {
 	type?: eAppType;
 	withdrawAvailable?: boolean;
 	wireAvailable?: boolean;
-	status?: EEStatus;
+	status?: eStatus;
 
 	secretKey?: string;
 	bbSecretKeyID?: string;
 	forceOriginalBlockchain?: boolean;
 	reserveWalletNetwork?: string;
-	Provider?: EENetworkProvider;
+	Provider?: eNetworkProvider;
 	ProviderData?: string;
 	coins?: Array<iCryptoCoinView1>;
 }
@@ -616,4 +875,69 @@ interface iNetwork {
 	title: string;
 	regex: string;
 	isDefault: boolean;
+}
+
+interface ProfileView1 {
+    id: number;
+    name: string;
+    description: string;
+    type: eDestinationProfileType;
+    segment: eSegment;
+    toAddress: string;
+    toCoinCode: string;
+    preferredNetwork: string;
+    addressID: number;
+    withdrawAppID: number;
+}
+
+interface iAddress {
+    id: number;
+    company: string;
+    address1: string;
+    address2: string;
+    city: string;
+    state: string;
+    zip: string;
+    country: string;
+    name: string;
+    phone: string;
+    accountingVendor: string;
+    accountingCategory: string;
+    emailAddress: string;
+    ein: string;
+    bankCompanyType: number;
+    bankAccountType: number;
+    bankCurrency: string;
+    bankFirstName: string;
+    bankLastName: string;
+    bankAccountNum: string;
+    bankRoutingNum: string;
+    bankSwiftBic: string;
+    bankCountry: string;
+    categoryID: number;
+    typeID: number;
+    triggerID: number;
+    linkedCustomerID: number;
+    status: eStatus;
+
+    accountingVendorNewName: string;
+    accountingCategoryNewName: string;
+
+    profiles: Array<ProfileView1>;
+}
+
+interface iGetRecipientsResult {
+    recipients: Array<iAddress>;
+    qboExists: boolean;
+    hasPublicInvoice: boolean;
+    accountingCompanyPrivate: string;
+    accountingCompanyPublic: string;
+    accountingVendor: Array<iLookupItem>;
+    accountingCategory: Array<iLookupItem>;
+    aggreementTrigger: Array<iLookupItem>;
+    addressCategories: Array<iLookupItem>;
+    bankCompanyType: Array<iLookupItem>;
+    bankAccountType: Array<iLookupItem>;
+    bankCurrency: Array<iLookupItem>;
+    sendWyreCountries: Array<iLookupItem>;
 }
