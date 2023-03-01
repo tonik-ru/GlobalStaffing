@@ -24,6 +24,15 @@ interface Dictionary<T> {
 	[Key: string]: T;
 }
 
+class UserDetailsClass {
+	open = false;
+	data: any = undefined;
+	documents: any = [];
+	masterAccounts: undefined;
+	activityLog: tEventLogs | undefined;
+	verified = false;
+}
+
 const eTransactionType = {
 	'0': 'Unknown',
 	'1': 'Incoming',
@@ -323,6 +332,15 @@ enum eAnonymousType {
     None = 0,
     Exchange = 1,
     Monero = 2
+}
+
+enum eKYCDocType {
+    None = 0,
+    Passport = 1,
+    Driver_License = 2,
+    Identity_Card = 3,
+    Company_Identification = 4,
+    Beneficial_Owners = 5
 }
 
 type tExchangeTypeKeys = keyof typeof eExchangeTypes;
@@ -1091,4 +1109,132 @@ interface iEventLog {
     createBy: string;
     type: string;
     detail: string;
+}
+
+interface iDataItem {
+    ID: string;
+    Value: string;
+    Value2: string;
+    Value3: string;
+    Value4: string;
+    Value5: string;
+}
+
+interface iApplicantDoc {
+    id: string;
+    reviewAnswer: string;
+    mime: string;
+    content: string;
+    type: string;
+    country: string;
+    rejectLabels: Array<string>;
+}
+
+interface iKycApplicant {
+    reviewStatus: string;
+    reviewDate: Date;
+    reviewType: string;
+    riskScore: string;
+    riskLevel: string;
+    riskCheckDate: Date;
+    riskitems: Array<iLookupItem>;
+    documents: Array<iApplicantDoc>;
+}
+
+interface iKYCdoc {
+    IsDirty: boolean;
+    ID: number;
+    typeID: eKYCDocType;
+    imgID: string;
+    Filename: string;
+    img: Array<string | number>;
+    Verified: boolean;
+}
+
+interface iKycDocView {
+    ID: number;
+    typeID: eKYCDocType;
+    Filename: string;
+    imgData: string;
+    Verified: boolean;
+}
+
+interface iKYCcustomer {
+    id: number;
+    name: string;
+    activeStatus: number;
+    tierID: number;
+    balance: number;
+    total: number;
+    total30: number;
+    riskScore: number;
+}
+
+interface iKycView1 {
+    kycMode: string;
+    sumSubFlow: string;
+    sumSubToken: string;
+    sumSubURL: string;
+
+    newssn: string;
+
+    id: number;
+    applicantID: string;
+    applicant: iKycApplicant;
+    createDate: Date;
+    rejectDate: Date;
+    approveDate: Date;
+    rejectMessage: string;
+    rejectRequest: string;
+    dob: Date;
+    ssn: string;
+    countryCode: string;
+    address1: string;
+    address2: string;
+    city: string;
+    state: string;
+    postalCode: string;
+    occupation: string;
+    grossIncome: number;
+    incomeSource: number;
+    accountPurpose: string;
+    depositVolume: number;
+    depositNumber: number;
+    withdrawVolume: number;
+    withdrawNumber: number;
+    bankRoutingNum: string;
+    bankAccountNum: string;
+    bankAccounType: number;
+    bankNotes: string;
+    electronicSignature1: string;
+    electronicSignature2: string;
+    legalName: string;
+    companyType: number;
+    taxID: string;
+    website: string;
+    businessDate: Date;
+    publicBusiness: number;
+    beneficialOwners: Array<string>;
+    operatingAddress: string;
+    whiteListRules: Array<iDataItem>;
+    documents: Array<iKycDocView>;
+
+    firstName: string;
+    lastName: string;
+    emailAddress: string;
+    mobile: string;
+    mobileCountryCode: string;
+    emailVerified: number;
+    mobileVerified: number;
+
+    userID: number;
+    customerID: number;
+    customerName: string;
+    businessAccountType: number;
+    customerLookup: Array<iKYCcustomer>;
+}
+
+interface iBackofficeGetUserDetailsResult {
+    kyc: iKycView1;
+    errors: Array<iDataItem>;
 }
