@@ -1,8 +1,7 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
-	import { Button, Context, DataGrid, Label, Link, Device, ModalHandler, Modal, Ticket, Tabs, Input, Dropdown } from './../../services/elements';
+	import { Button, Context, DataGrid, Device, ModalHandler } from './../../services/elements';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
-	import { device } from '../../services/utilities/general';
 	import { AddressBook, AddressBookInterface } from './services';
 	import { onMount, onDestroy } from 'svelte';
 	import MissingData from '../MissingData.svelte';

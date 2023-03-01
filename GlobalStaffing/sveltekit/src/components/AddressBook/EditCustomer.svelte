@@ -3,9 +3,8 @@
 	import { Modal, Input, Dropdown, Button, Label, ToggleButton } from '../../services/elements';
 	import { createEventDispatcher, onMount, onDestroy } from 'svelte';
 	import { Validate } from './../../services/utilities/validate';
-	import { getCountries, getStates } from '../../services/misc/getCountriesStates';
 	import { Customers, AddressBookInterface } from './services';
-	import { publicTokens, accountInformation, publicTokensConsolidated } from '../../services/utilities/stores';
+	import { publicTokensConsolidated } from '../../services/utilities/stores';
 
 	import { Accounts } from '../Accounts/services';
 

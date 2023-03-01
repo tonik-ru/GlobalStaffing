@@ -1,13 +1,10 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
-	import { Button, Context, DataGrid, Tip, Label, Link, Device, ModalHandler, Modal, Ticket, Tabs, Input, Dropdown } from './../../services/elements';
+	import { Button, Context, DataGrid, Device, ModalHandler } from './../../services/elements';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
-	import PageTitle from './../PageTitle.svelte';
-	import { device } from '../../services/utilities/general';
-	import { AddressBook, Customers, AddressBookInterface } from './services';
+	import { Customers, AddressBookInterface } from './services';
 	import { onMount, onDestroy } from 'svelte';
 	import MissingData from '../MissingData.svelte';
-	import NewCustomerModal from '../Invoices/NewCustomerModal.svelte';
 	import { Dates } from '../../services/utilities/dates';
 	import EditCustomer from './EditCustomer.svelte';
 	const core = new Customers();
