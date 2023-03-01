@@ -85,7 +85,7 @@ export class Customers {
 	loadRecipients = async () => {
 		const response = await fetch.POSTJSON('recipientsGet', { id: 0 });
 		if (response.ok) {
-			const fullRecipient = await response.json();
+			const fullRecipient: iGetRecipientsResult = await response.json();
 			const recipient = fullRecipient.recipients ? fullRecipient.recipients : undefined;
 			return [fullRecipient, recipient];
 		}

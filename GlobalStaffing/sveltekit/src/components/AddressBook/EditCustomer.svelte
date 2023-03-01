@@ -28,8 +28,10 @@
 
 	onMount(async () => {
 		const res = await coreRecipient.loadRecipients();
-		fullRecipient = res[0];
-		recipient = res[1];
+		if (res) {
+			fullRecipient = res[0];
+			recipient = res[1];
+		}
 	});
 
 	onDestroy(async () => {
@@ -56,12 +58,13 @@
 	const getPattern = async (e: string) => {
 		if (e == '') return;
 		let resp = await coreAccounts.availableNetworks(e);
-		addressPattern = resp[0].regex;
+		if (resp) addressPattern = resp[0].regex;
 	};
 
 	const setName = () => {
 		if ($AddressBookInterface.objects.income.name == '') {
-			$AddressBookInterface.objects.income.name = document.getElementById('recipient')?.querySelector('span')?.innerText;
+			const innerText = document.getElementById('recipient')?.querySelector('span')?.innerText;
+			if (innerText) $AddressBookInterface.objects.income.name = innerText;
 		}
 	};
 </script>
