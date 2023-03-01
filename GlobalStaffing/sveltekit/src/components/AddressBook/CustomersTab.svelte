@@ -23,7 +23,7 @@
 	let activeComponent = 'Customers';
 	let modalOpen = false;
 	let modalDialogOpen = false;
-	let passData: any;
+	let passData: iProfileViewFull;
 	let isClone = false;
 	let title = 'New Customer';
 
@@ -39,7 +39,6 @@
 
 	const addRecipients = (e: number | iProfileViewFull = 0) => {
 		if (e == 0) {
-			passData = [];
 			title = 'New Customer';
 			passData.addressID = -1;
 		} else if (typeof e !== 'number') {
@@ -77,7 +76,6 @@
 
 	const handleClose = async () => {
 		// await core.loadCustomers();
-		passData = -1;
 		modalOpen = false;
 		isClone = false;
 	};
