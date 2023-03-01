@@ -120,7 +120,7 @@ export class Customers {
 		updateStore.update();
 	};
 
-	editCustomer = async (profile: any) => {
+	editCustomer = async (profile: iProfileViewFull) => {
 		const data = {
 			addressID: profile.addressID,
 			name: profile.name,
@@ -128,7 +128,7 @@ export class Customers {
 			incomingWallet: profile.incomingWallet,
 			type: profile.type,
 			toCoinCode: profile.toCoinCode,
-			anonymous: profile.anonymous,
+			anonymous: profile.Anonymous,
 			status: profile.status == 1 ? 3 : 2,
 			segment: profile.segment,
 			id: profile.id,
