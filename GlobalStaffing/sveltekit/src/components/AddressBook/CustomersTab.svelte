@@ -42,7 +42,7 @@
 			passData = [];
 			title = 'New Customer';
 			passData.addressID = -1;
-		} else {
+		} else if (typeof e !== 'number') {
 			title = 'Edit Customer';
 			core.editCustomer(e);
 			passData = e;
@@ -81,13 +81,13 @@
 		modalOpen = false;
 		isClone = false;
 	};
-	const showDialog = async (e: any) => {
+	const showDialog = async (e: iProfileViewFull) => {
 		e.status = 4;
 		modalDialogOpen = true;
 		passData = e;
 	};
 
-	const viewBlockchain = async (e: any) => {
+	const viewBlockchain = async (e: iProfileViewFull) => {
 		window.open('https://etherscan.io/address/' + e.incomingWallet, '_blank')?.focus();
 	};
 
