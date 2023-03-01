@@ -46,7 +46,7 @@
 			passData = tempPassData;
 		} else {
 			title = 'Edit Customer';
-			coreCustomers.editCustomer(e);
+			if (typeof e !== 'number') coreCustomers.editCustomer(e);
 			passData = e;
 		}
 		modalOpen = true;
