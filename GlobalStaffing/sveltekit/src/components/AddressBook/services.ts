@@ -143,7 +143,7 @@ export class Customers {
 		updateStore.update();
 	};
 
-	removeCustomer = async (profile: any) => {
+	removeCustomer = async (profile: iProfileViewFull) => {
 		const data = {
 			addressID: profile.addressID,
 			name: profile.name,
@@ -151,7 +151,7 @@ export class Customers {
 			incomingWallet: profile.incomingWallet,
 			type: profile.type,
 			toCoinCode: profile.toCoinCode,
-			anonymous: profile.anonymous,
+			anonymous: profile.Anonymous,
 			status: profile.status,
 			segment: profile.segment,
 			id: profile.id,
@@ -179,7 +179,7 @@ export class AddressBook {
 		const response = await fetch.POSTJSON('recipientsGet', { id: 0 });
 
 		if (response.ok) {
-			const recipients = await response.json();
+			const recipients: iGetRecipientsResult = await response.json();
 			if (recipients.recipients != undefined && recipients.recipients.length == 0) {
 				_AddressBookInterface.states.missingData = true;
 
