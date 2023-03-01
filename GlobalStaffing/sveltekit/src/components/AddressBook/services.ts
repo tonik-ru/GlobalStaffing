@@ -10,7 +10,7 @@ const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
 const modal = new ModalCreate();
 
-const AddressBookMethods: any = {
+const AddressBookMethods: iAddressBookMethods = {
 	states: {
 		editRecipeint: false,
 		missingData: true,

@@ -24,6 +24,7 @@ interface Dictionary<T> {
 	[Key: string]: T;
 }
 
+
 const eTransactionType = {
 	'0': 'Unknown',
 	'1': 'Incoming',
@@ -319,6 +320,12 @@ enum eSegment {
 	DebitCard = 6
 }
 
+enum eAnonymousType {
+    None = 0,
+    Exchange = 1,
+    Monero = 2
+}
+
 type tExchangeTypeKeys = keyof typeof eExchangeTypes;
 
 type tTransactionStatusesKeys = keyof typeof eTransactionStatuses;
@@ -348,6 +355,8 @@ type tPlaids = Array<iPlaid>;
 type tNetworks = Array<iNetwork>;
 
 type tObject2 = { [key: string]: string | null | undefined } | null | undefined;
+
+type tProfiles = Array<iProfileViewFull>;
 
 interface iCryptoCoinView1 {
 	coinCode: string;
@@ -915,7 +924,7 @@ interface iNetwork {
 	isDefault: boolean;
 }
 
-interface ProfileView1 {
+interface iProfileView1 {
     id: number;
     name: string;
     description: string;
@@ -961,7 +970,7 @@ interface iAddress {
     accountingVendorNewName: string;
     accountingCategoryNewName: string;
 
-    profiles: Array<ProfileView1>;
+    profiles: Array<iProfileView1>;
 }
 
 interface iGetRecipientsResult {
@@ -979,3 +988,90 @@ interface iGetRecipientsResult {
     bankCurrency: Array<iLookupItem>;
     sendWyreCountries: Array<iLookupItem>;
 }
+
+interface iBankPaymentMethodInfo {
+    BeneficiaryName: string;
+    BeneficiaryCompanyName: string;
+    Country: string;
+    BeneficiaryAddress: string;
+    BeneficiaryAddress2: string;
+    BeneficiaryCity: string;
+    BeneficiaryEinTin: string;
+    BeneficiaryPhoneNumber: string;
+    BeneficiaryLandlineNumber: string;
+    BeneficiaryEmailAddress: string;
+    BeneficiaryType: string;
+    Currency: string;
+    FirstNameOnAccount: string;
+    LastNameOnAccount: string;
+    AccountNumber: string;
+    RoutingNumber: string;
+    SwiftBic: string;
+    AccountType: string;
+}
+
+interface iBankSettings extends iBankPaymentMethodInfo {
+    profileID: number;
+}
+
+interface iProfileViewFull extends iProfileView1 {
+    publicAddressID: number;
+    withdrawApiKey: string;
+    withdrawBankName: string;
+    lastTransaction: Date;
+    lastAmount: number;
+
+    addressName: string;
+    publicAddressName: string;
+
+    withdrawExchangeID: number;
+    withdrawBankID: string;
+    withdrawProxy: string;
+    createDate: Date;
+    fiatLimit7Day: number;
+    fiatLimit30Day: number;
+    Anonymous: eAnonymousType;
+    locked: boolean;
+    bankSettings: iBankSettings;
+    exchangeDelay: any;
+    exchangeSplit: number;
+    accountingCompanySale: string;
+    accountingCompanySaleProxyID: number;
+    incomingWallet: string;
+    active: boolean;
+    status: eStatus;
+
+    withdrawSecretKeyID: string;
+}
+
+interface iAddressBookMethods {
+	states: {
+		editRecipeint: boolean,
+		missingData: boolean,
+		isLoad: boolean,
+		modalOpen: boolean,
+		isNew: boolean,
+	},
+	objects: {
+		income: {
+			addressID: number,
+			name: string,
+			description: string,
+			incomingWallet: string,
+			type: number,
+			toCoinCode: string,
+			anonymous: number,
+			status: number,
+			segment: number,
+			id: number,
+			isClone: boolean,
+			active: boolean,
+		},
+	},
+	modal: {
+		type: string | undefined,
+		title: string,
+		modalData: undefined,
+	},
+	data: tProfiles | undefined,
+};

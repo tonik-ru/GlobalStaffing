@@ -498,7 +498,7 @@ export class Payments {
 								}
 
 								if (allowSaveProfile) {
-									const saveProfile:tProfileView1|undefined = await this.profileSave(_PaymentsInterface.recipient);
+									const saveProfile: iProfileView1|undefined = await this.profileSave(_PaymentsInterface.recipient);
 									if (saveProfile) {
 										if (saveProfile.profile && saveProfile.profile.type == eDestinationTypes.Wallet && !saveProfile.profile.toAddress) {
 											// NEW PROFILE IS DYNAMIC WALLET
@@ -539,10 +539,10 @@ export class Payments {
 							} else if (_PaymentsInterface.ui.selectDestination && !_PaymentsInterface.ui.editProfile && !_PaymentsInterface.ui.editRecipient) {
 								// PREVENT PROFILE SELECT THAT IS BANK LINKED PROFILE BUT USER HAS NO BANKING INFORMATION STORED // case can happen if recipient removed bank information after profile created
 								const profileID = _PaymentsInterface.profile.id;
-								let selectedProfileArray:Array<tProfileViewFull>|undefined = undefined;
-								let selectedProfile:tProfileViewFull|undefined = undefined;
+								let selectedProfileArray:Array<iProfileViewFull>|undefined = undefined;
+								let selectedProfile:iProfileViewFull|undefined = undefined;
 								if (isSafe(() => _PaymentsInterface.recipient.data.recipients[0])) {
-									selectedProfileArray = _PaymentsInterface.recipient.data.recipients[0].profiles.filter((i: tProfileViewFull) => i.id == profileID);
+									selectedProfileArray = _PaymentsInterface.recipient.data.recipients[0].profiles.filter((i: iProfileViewFull) => i.id == profileID);
 									if (selectedProfileArray && selectedProfileArray.length) {
 										selectedProfile = selectedProfileArray[0];
 										_PaymentsInterface.profile.data = selectedProfile; // GET PROFILE AND STORE INTO PROFILE DATA
@@ -1465,7 +1465,7 @@ export class Payments {
 	};
 
 	profileGet = async (id: number | string = -1) => {
-		let profile:Array<tProfileViewFull>|undefined = undefined;
+		let profile:Array<iProfileViewFull>|undefined = undefined;
 		const response:Response = await fetch.POSTJSON('getProfiles', { id: id });
 		if (response.ok) {
 			const res = await response.json();
@@ -1476,7 +1476,7 @@ export class Payments {
 
 	useExistingAccount = false;
 	profileSave = async (recipient: any) => {
-		let res:tProfileView1|undefined = undefined;
+		let res: iProfileView1|undefined = undefined;
 		if (Validate('wiz_transfer')) {
 			const _NewProfile = get(NewProfile);
 			const _PaymentsInterface: tPaymentsInterface = get(PaymentsInterface);
@@ -1593,7 +1593,7 @@ export class Payments {
 
 	profileUpdateWithdrawalAppID = async (profileID: string | number, withdrawAppID: string | number) => {
 		let res = undefined;
-		const profile:Array<tProfileViewFull>|undefined = await this.profileGet(profileID);
+		const profile:Array<iProfileViewFull>|undefined = await this.profileGet(profileID);
 		if (profile && profile.length) {
 			const response = await fetch.POSTJSON('saveProfile', { data: { ...profile[0], withdrawAppID: withdrawAppID, status: 3 } });
 			if (response.ok) {
@@ -1631,8 +1631,8 @@ export class Payments {
 	wizardRemoveBank = async () => {};
 
 	wizardEditProfile = async (profileID: number | string) => {
-		const profileArray: Array<tProfileViewFull> | undefined = await this.profileGet(profileID);
-		let profile : tProfileViewFull | undefined = undefined;
+		const profileArray: Array<iProfileViewFull> | undefined = await this.profileGet(profileID);
+		let profile : iProfileViewFull | undefined = undefined;
 		if (!profileArray || !profileArray.length) return;
 		profile = profileArray[0];
 		let profileSetRecipientUpdate = false;
