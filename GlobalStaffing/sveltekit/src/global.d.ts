@@ -357,6 +357,10 @@ type tObject2 = { [key: string]: string | null | undefined } | null | undefined;
 
 type tProfiles = Array<iProfileViewFull>;
 
+type tAddresses = Array<iAddress>;
+
+type tGenericArray<T> = Array<T>;
+
 interface iCryptoCoinView1 {
 	coinCode: string;
 	coinCodeDisplay: string;
@@ -1013,7 +1017,7 @@ interface iBankSettings extends iBankPaymentMethodInfo {
     profileID: number;
 }
 
-interface iProfileViewFull extends iProfileView1, iAddress {
+interface iProfileViewFull extends iProfileView1 {
     publicAddressID: number;
     withdrawApiKey: string;
     withdrawBankName: string;
@@ -1042,6 +1046,7 @@ interface iProfileViewFull extends iProfileView1, iAddress {
 
     withdrawSecretKeyID: string;
     isClone: boolean;
+    recipient: iAddress;
 }
 
 interface iAddressBookMethods {
@@ -1073,5 +1078,5 @@ interface iAddressBookMethods {
 		title: string,
 		modalData: undefined,
 	},
-	data: tProfiles | undefined,
+	data: tProfiles | tAddresses | undefined,
 };
