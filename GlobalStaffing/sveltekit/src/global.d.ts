@@ -1013,7 +1013,7 @@ interface iBankSettings extends iBankPaymentMethodInfo {
     profileID: number;
 }
 
-interface iProfileViewFull extends iProfileView1 {
+interface iProfileViewFull extends iProfileView1, iAddress {
     publicAddressID: number;
     withdrawApiKey: string;
     withdrawBankName: string;
@@ -1042,7 +1042,6 @@ interface iProfileViewFull extends iProfileView1 {
 
     withdrawSecretKeyID: string;
     isClone: boolean;
-    recipient: iAddress;
 }
 
 interface iAddressBookMethods {

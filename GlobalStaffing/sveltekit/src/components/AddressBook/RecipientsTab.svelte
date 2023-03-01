@@ -13,7 +13,7 @@
 	let activeComponent = 'Recipients';
 	let modalOpen = false;
 	let modalDialogOpen = false;
-	let passData: any;
+	let passData: iProfileViewFull | number;
 	let isClone = false;
 
 	onMount(async () => {
@@ -24,10 +24,10 @@
 		await core.destroyRecipients();
 	});
 
-	const rowActions = (event: any, show: boolean) => {
+	const rowActions = (event: tMouseEvent, show: boolean) => {
 		let target;
 		if (event) {
-			target = event.target.querySelector('.opacity0');
+			target = (event.target as Element).querySelector('.opacity0');
 		}
 		if (target) {
 			show ? target.classList.add('opacity1') : target.classList.remove('opacity1');
@@ -41,7 +41,7 @@
 		isClone = false;
 	};
 
-	const clone = (e: any) => {
+	const clone = (e: number) => {
 		isClone = true;
 		passData = e;
 		modalOpen = true;
@@ -53,14 +53,14 @@
 		modalOpen = false;
 		isClone = false;
 	};
-	const showDialog = async (e: any) => {
+	const showDialog = async (e: iProfileViewFull) => {
 		modalDialogOpen = true;
 		passData = e;
 	};
 
-	const handleMouseEnter = (event: any) => rowActions(event, true);
+	const handleMouseEnter = (event: tMouseEvent) => rowActions(event, true);
 
-	const handleMouseLeave = (event: any) => rowActions(event, false);
+	const handleMouseLeave = (event: tMouseEvent) => rowActions(event, false);
 </script>
 
 {#if $AddressBookInterface.states.isLoad && $AddressBookInterface.data && $AddressBookInterface.data.length > 0}
@@ -146,8 +146,10 @@
 		actionKind="danger"
 		contentClass="text-center pb0"
 		titleClass="jc-c"
-		text={passData.name}
-		on:submit={() => core.removeRecipient(passData.id)}
+		text={typeof passData != 'number' ? passData.name : ''}
+		on:submit={() => {
+			if (typeof passData != 'number') core.removeRecipient(passData.id)
+		}}
 		on:close={() => handleClose()}
 	/>
 {/if}
