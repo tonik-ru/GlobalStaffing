@@ -37,7 +37,7 @@
 		}
 	};
 
-	const addRecipients = (e = 0) => {
+	const addRecipients = (e: number | iProfileViewFull = 0) => {
 		if (e == 0) {
 			passData = [];
 			title = 'New Customer';
@@ -52,7 +52,7 @@
 		isClone = false;
 	};
 
-	const clone = (e: any) => {
+	const clone = (e: iProfileViewFull) => {
 		e.id = -1;
 		e.isClone = true;
 		e.status = 2;
@@ -62,13 +62,13 @@
 		modalOpen = true;
 	};
 
-	const deactive = async (e: any) => {
+	const deactive = async (e: iProfileViewFull) => {
 		e.status = 1;
 		e.active = false;
 		await core.editCustomer(e);
 		await core.saveProfile();
 	};
-	const active = async (e: any) => {
+	const active = async (e: iProfileViewFull) => {
 		e.status = 1;
 		e.active = true;
 		await core.editCustomer(e);

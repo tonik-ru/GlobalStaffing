@@ -24,7 +24,6 @@ interface Dictionary<T> {
 	[Key: string]: T;
 }
 
-
 const eTransactionType = {
 	'0': 'Unknown',
 	'1': 'Incoming',
@@ -1042,6 +1041,8 @@ interface iProfileViewFull extends iProfileView1 {
     status: eStatus;
 
     withdrawSecretKeyID: string;
+    isClone: boolean;
+    recipient: iAddress;
 }
 
 interface iAddressBookMethods {
