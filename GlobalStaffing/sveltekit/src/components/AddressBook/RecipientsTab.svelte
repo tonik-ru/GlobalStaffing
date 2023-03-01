@@ -13,7 +13,7 @@
 	let activeComponent = 'Recipients';
 	let modalOpen = false;
 	let modalDialogOpen = false;
-	let passData: iProfileViewFull | number;
+	let passData: iProfileViewFull | iAddress | number;
 	let isClone = false;
 
 	onMount(async () => {
@@ -53,7 +53,7 @@
 		modalOpen = false;
 		isClone = false;
 	};
-	const showDialog = async (e: iProfileViewFull) => {
+	const showDialog = async (e: iProfileViewFull | iAddress) => {
 		modalDialogOpen = true;
 		passData = e;
 	};
@@ -61,6 +61,10 @@
 	const handleMouseEnter = (event: tMouseEvent) => rowActions(event, true);
 
 	const handleMouseLeave = (event: tMouseEvent) => rowActions(event, false);
+
+	const isRecipientIAddress = (recipient: iProfileViewFull | iAddress): recipient is iAddress => {
+		return 'accountingCategory' in recipient;
+	}
 </script>
 
 {#if $AddressBookInterface.states.isLoad && $AddressBookInterface.data && $AddressBookInterface.data.length > 0}
@@ -79,46 +83,48 @@
 					</div>
 
 					{#each $AddressBookInterface.data as recipient}
-						<div class="g-r flex-wrap" on:mouseenter={handleMouseEnter} on:mouseleave={handleMouseLeave}>
-							<div class="g-c mor3 flex-1 short">
-								{recipient.name}
-							</div>
-							<div class="g-c mor3 flex-1 short">
-								{recipient.company}
-							</div>
-							<!-- <div class="g-c mor3 flex-1">
-								{recipient.country}
-							</div> -->
-							<!-- <div class="g-c mor3 flex-1">
-								{recipient.address1}
-								{recipient.city}
-								{recipient.state}
-								{recipient.zip}
-							</div> -->
-							<div class="g-c mor3 flex-1">
-								{recipient.accountingVendor}
-							</div>
-							<div class="g-c mor3 flex-1">
-								{recipient.accountingCategory}
-							</div>
-							<div class="g-c action">
-								<div class="d-flex gap-1 jc-e">
-									<Device type="desktop">
-										<div class="d-flex gap-1 opacity0 ai-c">
-											<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit" onClick={() => addRecipients(recipient.id)} />
-											<Button icon="clipboard" size="sm" kind="default" data-tip="Clone" onClick={() => clone(recipient.id)} />
-										</div>
-									</Device>
-									<Context
-										items={[
-											{ text: 'Edit', onClick: () => addRecipients(recipient.id) },
-											{ text: 'Clone', onClick: () => clone(recipient.id) },
-											{ text: 'Delete', onClick: () => showDialog(recipient), class: 'text-danger' },
-										]}
-									/>
+						{#if isRecipientIAddress(recipient)  }
+							<div class="g-r flex-wrap" on:mouseenter={handleMouseEnter} on:mouseleave={handleMouseLeave}>
+								<div class="g-c mor3 flex-1 short">
+									{recipient.name}
+								</div>
+								<div class="g-c mor3 flex-1 short">
+									{recipient.company}
+								</div>
+								<!-- <div class="g-c mor3 flex-1">
+									{recipient.country}
+								</div> -->
+								<!-- <div class="g-c mor3 flex-1">
+									{recipient.address1}
+									{recipient.city}
+									{recipient.state}
+									{recipient.zip}
+								</div> -->
+								<div class="g-c mor3 flex-1">
+									{recipient.accountingVendor}
+								</div>
+								<div class="g-c mor3 flex-1">
+									{recipient.accountingCategory}
+								</div>
+								<div class="g-c action">
+									<div class="d-flex gap-1 jc-e">
+										<Device type="desktop">
+											<div class="d-flex gap-1 opacity0 ai-c">
+												<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit" onClick={() => addRecipients(recipient.id)} />
+												<Button icon="clipboard" size="sm" kind="default" data-tip="Clone" onClick={() => clone(recipient.id)} />
+											</div>
+										</Device>
+										<Context
+											items={[
+												{ text: 'Edit', onClick: () => addRecipients(recipient.id) },
+												{ text: 'Clone', onClick: () => clone(recipient.id) },
+												{ text: 'Delete', onClick: () => showDialog(recipient), class: 'text-danger' },
+											]}
+										/>
+									</div>
 								</div>
 							</div>
-						</div>
+						{/if}
 					{/each}
 				</DataGrid>
 			</div>
