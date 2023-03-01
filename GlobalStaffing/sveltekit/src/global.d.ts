@@ -361,6 +361,8 @@ type tAddresses = Array<iAddress>;
 
 type tGenericArray<T> = Array<T>;
 
+type tEventLogs = Array<iEventLog>;
+
 interface iCryptoCoinView1 {
 	coinCode: string;
 	coinCodeDisplay: string;
@@ -1080,3 +1082,13 @@ interface iAddressBookMethods {
 	},
 	data: tProfiles | tAddresses | undefined,
 };
+
+interface iEventLog {
+    score: number;
+    reasons: string;
+    dt: Date;
+    name: string;
+    createBy: string;
+    type: string;
+    detail: string;
+}
