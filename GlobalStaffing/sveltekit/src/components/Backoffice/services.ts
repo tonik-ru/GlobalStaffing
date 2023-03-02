@@ -266,8 +266,8 @@ export class Backoffice {
 		return res;
 	};
 
-	tierChange = async (account: iUserViewCustomerAccess, save: boolean) => {
-		if (!save) {
+	tierChange = async (account: iUserViewCustomerAccess | null, save: boolean) => {
+		if (!save && account) {
 			const _TierChangeInterface: TierChange = {
 				open: true,
 				id: account.id,
