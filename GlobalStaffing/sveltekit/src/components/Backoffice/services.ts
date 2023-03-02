@@ -1,18 +1,12 @@
 import { writable, get } from 'svelte/store';
-import clone from 'just-clone';
 import fetch from '../../services/utilities/fetch';
-import { MultiUpdateStore, UpdateStore, storeUpdate } from '../../services/utilities/stores';
+import { UpdateStore, storeUpdate } from '../../services/utilities/stores';
 import { permissions } from '../../services/utilities/permissions';
 import { ModalCreate } from '../modals/modalHandler';
 import { RecurringModals } from '../modals/recurringModals';
 import { UserSettings } from '../Settings/services';
 
-const updateStore = new UpdateStore();
-const multiUpdateStore = new MultiUpdateStore();
-const modal = new ModalCreate();
-const recurringModals = new RecurringModals();
-
-class getUsers {
+class GetUsers {
 	name = '';
 	email = '';
 	phone = '';
@@ -22,19 +16,10 @@ class getUsers {
 	active = true;
 }
 
-class getUsersResult {
+class GetUsersResult {
 	ui_searchTriggered = false; // will show results (not) found if true
 	user: any = undefined;
 	users: Array<any> = [];
-}
-
-class userDetails {
-	open = false;
-	data: any = undefined;
-	documents: any = [];
-	masterAccounts: undefined;
-	activityLog: undefined;
-	verified = false;
 }
 
 class VIUI {
@@ -44,25 +29,12 @@ class VIUI {
 	code: number | undefined;
 }
 
-type VerifiedByIDType = {
-	id: number | string;
-};
-
-type VerifyPhoneEmailInput = {
-	userID: number;
-	authentication?: any;
-	phoneCountry?: string;
-	phone?: string;
-	emailAddress?: string;
-	emailCode?: string;
-	phoneCode?: string;
-};
-class VerifyPhoneEmailClass {
+class VerifyPhoneEmail {
 	open = false;
 	type: number | undefined;
 	user: any;
 	send = false;
-	verifyPhoneEmailInput: VerifyPhoneEmailInput = {
+	verifyPhoneEmailInput: tVerifyPhoneEmailInput = {
 		userID: 0,
 		emailAddress: undefined,
 		phone: undefined,
@@ -83,13 +55,31 @@ class TierChange {
 	open: boolean | undefined;
 }
 
-export const BackofficeInterface = writable(new getUsers());
-export const UsersResult = writable(new getUsersResult());
-export const UserDetails = writable(new userDetails());
+type tVerifiedByIDType = {
+	id: number | string;
+};
+
+type tVerifyPhoneEmailInput = {
+	userID: number;
+	authentication?: any;
+	phoneCountry?: string;
+	phone?: string;
+	emailAddress?: string;
+	emailCode?: string;
+	phoneCode?: string;
+};
+
+const updateStore = new UpdateStore();
+const modal = new ModalCreate();
+const recurringModals = new RecurringModals();
+
+export const BackofficeInterface = writable(new GetUsers());
+export const UsersResult = writable(new GetUsersResult());
+export const UserDetails: Writable<UserDetailsClass> = writable(new UserDetailsClass());
 export const SelectedUser: any = writable(undefined);
 export const VerifyIdentityUI = writable(new VIUI());
 export const VerifiedIdentities = writable([]);
-export const ChangePhoneEmail = writable(new VerifyPhoneEmailClass());
+export const ChangePhoneEmail = writable(new VerifyPhoneEmail());
 export const UnblockUserInterface = writable(new UnblockUserClass());
 export const TierChangeInterface = writable(new TierChange());
 
@@ -97,10 +87,10 @@ export class Backoffice {
 	getUsers = async () => {
 		const _BackofficeInterface = get(BackofficeInterface);
 		const response = await fetch.POSTJSON('backofficeGetUsers', _BackofficeInterface);
-		let _getUsersResult = new getUsersResult();
+		let _getUsersResult = new GetUsersResult();
 		if (response.ok) {
 			const res = await response.json();
-			_getUsersResult = new getUsersResult();
+			_getUsersResult = new GetUsersResult();
 			_getUsersResult.user = res.user;
 			_getUsersResult.users = res.users;
 			_getUsersResult.ui_searchTriggered = true;
@@ -124,7 +114,7 @@ export class Backoffice {
 			const response = await fetch.POSTJSON('backofficeGetUserDetails', { userID: user.id, kycID: user.kycID });
 			if (response.ok) {
 				const res = await response.json();
-				const _userDetails = new userDetails();
+				const _userDetails = new UserDetailsClass();
 				_userDetails.open = true;
 				_userDetails.data = res;
 				_userDetails.verified = isVerified;
@@ -237,7 +227,7 @@ export class Backoffice {
 		}
 	};
 	resetChangePhoneEmail = async () => {
-		const r = new VerifyPhoneEmailClass();
+		const r = new VerifyPhoneEmail();
 		storeUpdate(ChangePhoneEmail, r);
 	};
 
