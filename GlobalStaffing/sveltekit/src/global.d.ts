@@ -33,6 +33,11 @@ class UserDetailsClass {
 	verified = false;
 }
 
+interface iSelectUser {
+	id: number;
+	customerList: tUserViewCustomerAccesses | undefined;
+}
+
 const eTransactionType = {
 	'0': 'Unknown',
 	'1': 'Incoming',

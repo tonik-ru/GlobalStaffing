@@ -5,7 +5,7 @@
 	import { Settings } from '../../Settings/services';
 	import ActivityLoader from '../../loaders/ActivityLoader.svelte';
 
-	export let UserDetailsStore: UserDetailsClass, user: any;
+	export let UserDetailsStore: UserDetailsClass, user: iSelectUser;
 
 	const coreSettings = new Settings();
 
