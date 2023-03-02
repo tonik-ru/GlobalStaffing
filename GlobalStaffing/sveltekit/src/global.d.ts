@@ -23,6 +23,7 @@ declare namespace svelte.JSX {
 interface Dictionary<T> {
 	[Key: string]: T;
 }
+
 class cUserDetails {
 	open = false;
 	data: any = undefined;
@@ -1281,4 +1282,29 @@ interface iUserViewBackoffice {
 interface iBackofficeGetUsersResult {
     users: tUserViewBackoffices;
     errors: tDataItems;
+}
+
+interface iUserAuthenticationResult {
+    twoFA: boolean;
+    pin: boolean;
+    sms: boolean;
+    email: boolean;
+    question: boolean;
+    pass: boolean;
+    questionList: Array<string>;
+
+    agreementContent: string;
+
+    eventID: number;
+    success: boolean;
+    errors: tDataItems;
+
+    twoFAResult: boolean;
+    pinResult: boolean;
+    smsResult: boolean;
+    emailResult: boolean;
+    questionResult: boolean;
+    passResult: boolean;
+
+    attempts: number;
 }
