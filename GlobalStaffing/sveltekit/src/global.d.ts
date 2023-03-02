@@ -23,7 +23,6 @@ declare namespace svelte.JSX {
 interface Dictionary<T> {
 	[Key: string]: T;
 }
-
 class UserDetailsClass {
 	open = false;
 	data: any = undefined;
@@ -365,7 +364,7 @@ type tAccountsType = iAccountView3 & { app: tApps };
 
 type tAccountsTypes = Array<tAccountsType>;
 
-type tBankAccounts = Array<iLookupItem>;
+type tLookupItems = Array<iLookupItem>;
 
 type tPlaids = Array<iPlaid>;
 
@@ -380,6 +379,10 @@ type tAddresses = Array<iAddress>;
 type tGenericArray<T> = Array<T>;
 
 type tEventLogs = Array<iEventLog>;
+
+type tDataItems = Array<iDataItem>;
+
+type tUserViewBackoffices = Array<iUserViewBackoffice>;
 
 interface iCryptoCoinView1 {
 	coinCode: string;
@@ -553,7 +556,7 @@ interface iAccountsMethods {
 		forceOriginalBlockchain: boolean;
 	};
 	objects: {
-		bankAccounts: tBankAccounts;
+		bankAccounts: tLookupItems;
 		coinExchanges: Array<{ text: string; value: number }>;
 		monitorWallet: {
 			coinCode: string | undefined;
@@ -997,7 +1000,7 @@ interface iAddress {
 }
 
 interface iGetRecipientsResult {
-    recipients: Array<iAddress>;
+    recipients: tAddresses;
     qboExists: boolean;
     hasPublicInvoice: boolean;
     accountingCompanyPrivate: string;
@@ -1216,7 +1219,7 @@ interface iKycView1 {
     publicBusiness: number;
     beneficialOwners: Array<string>;
     operatingAddress: string;
-    whiteListRules: Array<iDataItem>;
+    whiteListRules: tDataItems;
     documents: Array<iKycDocView>;
 
     firstName: string;
@@ -1236,7 +1239,7 @@ interface iKycView1 {
 
 interface iBackofficeGetUserDetailsResult {
     kyc: iKycView1;
-    errors: Array<iDataItem>;
+    errors: tDataItems;
 }
 
 interface iUserViewCustomerAccess {
@@ -1269,6 +1272,6 @@ interface iUserViewBackoffice {
 }
 
 interface iBackofficeGetUsersResult {
-    users: Array<iUserViewBackoffice>;
-    errors: Array<iDataItem>;
+    users: tUserViewBackoffices;
+    errors: tDataItems;
 }
