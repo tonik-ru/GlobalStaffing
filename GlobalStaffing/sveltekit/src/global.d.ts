@@ -27,7 +27,7 @@ interface Dictionary<T> {
 class cUserDetails {
 	open = false;
 	data: iBackofficeGetUserDetailsResult | undefined;
-	documents: any = [];
+	documents: tKycDocViews = [];
 	masterAccounts: undefined;
 	activityLog: tEventLogs | undefined;
 	verified = false;
@@ -391,6 +391,8 @@ type tDataItems = Array<iDataItem>;
 type tUserViewBackoffices = Array<iUserViewBackoffice>;
 
 type tUserViewCustomerAccesses = Array<iUserViewCustomerAccess>;
+
+type tKycDocViews = Array<iKycDocView>;
 
 interface iCryptoCoinView1 {
 	coinCode: string;
@@ -1228,7 +1230,7 @@ interface iKycView1 {
     beneficialOwners: Array<string>;
     operatingAddress: string;
     whiteListRules: tDataItems;
-    documents: Array<iKycDocView>;
+    documents: tKycDocViews;
 
     firstName: string;
     lastName: string;

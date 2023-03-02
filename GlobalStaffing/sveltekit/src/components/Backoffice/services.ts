@@ -18,21 +18,21 @@ class GetUsers {
 
 class GetUsersResult {
 	ui_searchTriggered = false; // will show results (not) found if true
-	user: any = undefined;
-	users: Array<any> = [];
+	errors: tDataItems | undefined = undefined;
+	users: tUserViewBackoffices | undefined = undefined;
 }
 
 class VIUI {
 	open = false;
 	method = 1;
-	user: any;
+	user: iUserViewBackoffice | undefined = undefined;
 	code: number | undefined;
 }
 
 class VerifyPhoneEmail {
 	open = false;
 	type: number | undefined;
-	user: any;
+	user: iUserViewBackoffice | undefined = undefined;
 	send = false;
 	verifyPhoneEmailInput: tVerifyPhoneEmailInput = {
 		userID: 0,
@@ -44,7 +44,7 @@ class VerifyPhoneEmail {
 }
 class UnblockUserClass {
 	open = false;
-	user: any;
+	user: iUserViewBackoffice | undefined = undefined;
 	userID = -1;
 	ipAddress: string | undefined = undefined;
 }
@@ -61,7 +61,7 @@ type tVerifiedByIDType = {
 
 type tVerifyPhoneEmailInput = {
 	userID: number;
-	authentication?: any;
+	authentication?: iUserAuthenticationResult;
 	phoneCountry?: string;
 	phone?: string;
 	emailAddress?: string;
@@ -75,8 +75,8 @@ const recurringModals = new RecurringModals();
 
 export const BackofficeInterface = writable(new GetUsers());
 export const UsersResult = writable(new GetUsersResult());
-export const UserDetails: Writable<UserDetailsClass> = writable(new UserDetailsClass());
-export const SelectedUser: any = writable(undefined);
+export const UserDetails: Writable<cUserDetails> = writable(new cUserDetails());
+export const SelectedUser: Writable<iSelectUser> = writable({});
 export const VerifyIdentityUI = writable(new VIUI());
 export const VerifiedIdentities = writable([]);
 export const ChangePhoneEmail = writable(new VerifyPhoneEmail());
@@ -89,9 +89,9 @@ export class Backoffice {
 		const response = await fetch.POSTJSON('backofficeGetUsers', _BackofficeInterface);
 		let _getUsersResult = new GetUsersResult();
 		if (response.ok) {
-			const res = await response.json();
+			const res: iBackofficeGetUsersResult = await response.json();
 			_getUsersResult = new GetUsersResult();
-			_getUsersResult.user = res.user;
+			_getUsersResult.errors = res.errors;
 			_getUsersResult.users = res.users;
 			_getUsersResult.ui_searchTriggered = true;
 
@@ -102,9 +102,9 @@ export class Backoffice {
 		return _getUsersResult;
 	};
 
-	userDetails = async (user: any, skipVerify = false) => {
+	userDetails = async (user: iUserViewBackoffice, skipVerify = false) => {
 		let isVerified = false;
-		const _VerifiedIdentities: any = get(VerifiedIdentities);
+		const _VerifiedIdentities: number[] = get(VerifiedIdentities);
 		const _permissions = get(permissions);
 		if (_permissions.compliance || _VerifiedIdentities?.includes(user.id)) {
 			isVerified = true; // KYC-compliance permission can skip identity verification
@@ -113,24 +113,20 @@ export class Backoffice {
 		if (isVerified || skipVerify) {
 			const response = await fetch.POSTJSON('backofficeGetUserDetails', { userID: user.id, kycID: user.kycID });
 			if (response.ok) {
-				const res = await response.json();
-				const _userDetails = new UserDetailsClass();
+				const res: iBackofficeGetUserDetailsResult = await response.json();
+				const _userDetails = new cUserDetails();
 				_userDetails.open = true;
 				_userDetails.data = res;
 				_userDetails.verified = isVerified;
 				// GATHER ALL USER DOCUMENTS AND IMAGES
 				if (Array.isArray(res.kyc.documents) && res.kyc.documents.length) {
-					const docs = [];
-					for (const document of res.kyc.documents) {
-						docs.push({ filename: document.Value2, ID: document.ID });
-					}
-					_userDetails.documents = docs;
+					_userDetails.documents = res.kyc.documents;
 				}
 
 				// GATHER ALL ACCOUNTS WHERE USER IS MASTER
 				let masterAccounts = undefined;
 				if (Array.isArray(res.kyc.customerLookup) && res.kyc.customerLookup.length) {
-					masterAccounts = Object.assign({}, ...res.kyc.customerLookup.map((x: any) => ({ [x.id]: x })));
+					masterAccounts = Object.assign({}, ...res.kyc.customerLookup.map((x: iKYCcustomer) => ({ [x.id]: x })));
 				}
 				if (masterAccounts) {
 					_userDetails.masterAccounts = masterAccounts;
@@ -143,7 +139,7 @@ export class Backoffice {
 		}
 	};
 
-	verifyIdentity = async (user: any, method?: any, code?: any) => {
+	verifyIdentity = async (user: iUserViewBackoffice, method?: number, code?: number) => {
 		if (method || code) {
 			const pass = {
 				userID: user.id,
@@ -157,7 +153,7 @@ export class Backoffice {
 			if (response.ok) {
 				const res = await response.json();
 				if (code) {
-					const _VerifiedIdentities: any = get(VerifiedIdentities);
+					const _VerifiedIdentities: number[] = get(VerifiedIdentities);
 					_VerifiedIdentities.push(user.id);
 					await storeUpdate(VerifiedIdentities, _VerifiedIdentities);
 					await this.userDetails(user);
@@ -173,7 +169,7 @@ export class Backoffice {
 		storeUpdate(VerifyIdentityUI, new VIUI());
 	};
 
-	changePhoneEmail = async (config: { type: number; user: any; code?: string; send?: boolean }) => {
+	changePhoneEmail = async (config: { type: number; user: iUserViewBackoffice; code?: string; send?: boolean }) => {
 		const pass = get(ChangePhoneEmail);
 		if (!pass.verifyPhoneEmailInput.emailCode && !pass.verifyPhoneEmailInput.phoneCode) {
 			pass.open = true;
@@ -203,19 +199,23 @@ export class Backoffice {
 			pass.open = true;
 			if (response.ok) {
 				const res = await response.json();
-				const _UserDetails = get(UserDetails);
+				const _UserDetails: cUserDetails = get(UserDetails);
 				modal.modalType = 'Success';
 				modal.modalOpen = true;
 				if (pass.type === 1) {
 					modal.modalTitle = 'Email Change Successful';
 					modal.modalText = `User's email address was changed to ${pass.verifyPhoneEmailInput.emailAddress}`;
-					_UserDetails.data.kyc.emailAddress = pass.verifyPhoneEmailInput.emailAddress;
-					_UserDetails.data.kyc.emailVerified = 1;
+					if (_UserDetails.data && pass.verifyPhoneEmailInput.emailAddress) {
+						_UserDetails.data.kyc.emailAddress = pass.verifyPhoneEmailInput.emailAddress;
+						_UserDetails.data.kyc.emailVerified = 1;
+					}
 				} else {
 					modal.modalTitle = 'Email Phone Number Successful';
 					modal.modalText = `User's phone number was changed to ${pass.verifyPhoneEmailInput.phone}`;
-					_UserDetails.data.kyc.mobile = pass.verifyPhoneEmailInput.phone;
-					_UserDetails.data.kyc.mobileVerified = 1;
+					if (_UserDetails.data && pass.verifyPhoneEmailInput.phone) {
+						_UserDetails.data.kyc.mobile = pass.verifyPhoneEmailInput.phone;
+						_UserDetails.data.kyc.mobileVerified = 1;
+					}
 				}
 				modal.create();
 				await this.resetChangePhoneEmail();
@@ -231,17 +231,17 @@ export class Backoffice {
 		storeUpdate(ChangePhoneEmail, r);
 	};
 
-	reset2FA = async (user: any) => {
+	reset2FA = async (user: iUserViewBackoffice) => {
 		const _Settings = new UserSettings();
 		await _Settings.reset2FA(user);
 	};
 
-	resetQuestions = async (user: any) => {
+	resetQuestions = async (user: iUserViewBackoffice) => {
 		const _Settings = new UserSettings();
 		await _Settings.resetQuestions(user);
 	};
 
-	unblockUser = async (user: any, send = false) => {
+	unblockUser = async (user: iUserViewBackoffice, send = false) => {
 		if (send) {
 			const _UnblockUserInterface = get(UnblockUserInterface);
 			const userID = user ? user.id : '-1';
@@ -266,7 +266,7 @@ export class Backoffice {
 		return res;
 	};
 
-	tierChange = async (account: any, save: boolean) => {
+	tierChange = async (account: iUserViewCustomerAccess, save: boolean) => {
 		if (!save) {
 			const _TierChangeInterface: TierChange = {
 				open: true,
@@ -281,8 +281,8 @@ export class Backoffice {
 				await recurringModals.success();
 				storeUpdate(TierChangeInterface, [{ open: false }]);
 				const _getUsersResult = await this.getUsers();
-				const _SelectedUser: any = get(SelectedUser);
-				const _getUsersResultFindById: any = _getUsersResult.users.find((i: any) => i['id'] == _SelectedUser.id);
+				const _SelectedUser: iSelectUser = get(SelectedUser);
+				const _getUsersResultFindById: iUserViewBackoffice | undefined = _getUsersResult.users?.find((i: iUserViewBackoffice) => i['id'] == _SelectedUser.id);
 				_SelectedUser.customerList = _getUsersResultFindById?.customerList;
 				storeUpdate(SelectedUser, _SelectedUser);
 			}
