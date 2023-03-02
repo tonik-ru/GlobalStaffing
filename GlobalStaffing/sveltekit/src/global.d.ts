@@ -26,7 +26,7 @@ interface Dictionary<T> {
 
 class cUserDetails {
 	open = false;
-	data: iBackofficeGetUserDetailsResult | undefined = undefined;
+	data: iBackofficeGetUserDetailsResult | undefined;
 	documents: any = [];
 	masterAccounts: undefined;
 	activityLog: tEventLogs | undefined;
