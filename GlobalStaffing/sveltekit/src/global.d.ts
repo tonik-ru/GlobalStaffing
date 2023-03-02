@@ -1238,3 +1238,37 @@ interface iBackofficeGetUserDetailsResult {
     kyc: iKycView1;
     errors: Array<iDataItem>;
 }
+
+interface iUserViewCustomerAccess {
+    id: number;
+    name: string;
+    createDate: Date;
+    tierID: number;
+    isMaster: boolean;
+}
+
+interface iUserViewBackoffice {
+    id: number;
+    username: string;
+    fname: string;
+    lname: string;
+    emailAddress: string;
+    phoneNumber: string;
+    phoneMobileCountryCode: string;
+    emailAddressVerified: boolean;
+    phoneMobileVerified: boolean;
+    kycBlockLevel: number;
+    blockLevel: number;
+    blockDate: Date;
+    createDate: Date;
+    kycApprove: Date;
+    kycID: number;
+    lastLogin: Date;
+    loginCount: number;
+    customerList: Array<iUserViewCustomerAccess>;
+}
+
+interface iBackofficeGetUsersResult {
+    users: Array<iUserViewBackoffice>;
+    errors: Array<iDataItem>;
+}
