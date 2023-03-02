@@ -23,8 +23,7 @@ declare namespace svelte.JSX {
 interface Dictionary<T> {
 	[Key: string]: T;
 }
-
-class UserDetailsClass {
+class cUserDetails {
 	open = false;
 	data: any = undefined;
 	documents: any = [];
