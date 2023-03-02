@@ -28,7 +28,7 @@ class cUserDetails {
 	open = false;
 	data: iBackofficeGetUserDetailsResult | undefined;
 	documents: tKycDocViews = [];
-	masterAccounts: undefined;
+	masterAccounts: Record<number, iKycCustomer> | undefined;
 	activityLog: tEventLogs | undefined;
 	verified = false;
 }

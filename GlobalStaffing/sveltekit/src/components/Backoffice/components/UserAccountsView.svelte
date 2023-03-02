@@ -1,18 +1,20 @@
 <script lang="ts">
 	import { Dropdown, Input, Button, Daterange, ToggleSwitch, Label, DataGrid, SvgIcon, Context, Modal, Tabs, EachBlock } from '../../../services/elements';
 	import { onDestroy, onMount, tick } from 'svelte';
+	import type { ComponentType, SvelteComponentTyped } from 'svelte';
 	import Format, { FormatString } from '../../../services/utilities/format';
 	import ActivityLoader from '../../loaders/ActivityLoader.svelte';
 	import { ReportsFactory, type passBuild } from '../../Reports/services';
 	import { permissions } from '../../../services/utilities/permissions';
 	import { Backoffice, TierChangeInterface, SelectedUser } from '../services';
+	import type Reports from '../../Reports/Reports.svelte';
 
-	export let UserDetailsStore: any;
+	export let UserDetailsStore: cUserDetails;
 
 	const core = new Backoffice();
 
 	let isMounted = false;
-	let kyc = undefined;
+	let kyc: iKycView1 | undefined = undefined;
 	onMount(async () => {
 		kyc = UserDetailsStore.data?.kyc;
 		isMounted = true;
@@ -21,17 +23,17 @@
 		handleReset();
 	});
 
-	let account: any;
-	let coreReports: any;
+	let account: iUserViewCustomerAccess;
+	let coreReports: Reports;
 	let showAccountTransactions = false;
-	let reportsComponent: any, passGenerateData: passBuild, vsParent: any;
+	let reportsComponent: ComponentType, passGenerateData: passBuild, vsParent: Element;
 
 	let nowDate = new Date();
 	let activityFrom = new Date(nowDate.getTime() - 30 * 24 * 60 * 60 * 1000).toLocaleDateString('en-us'),
 		activityTo = nowDate.toLocaleDateString('en-us'),
 		activityTXID = '';
 
-	const accountTransactions = async (acc: any) => {
+	const accountTransactions = async (acc: iUserViewCustomerAccess) => {
 		account = acc;
 		let rc = await import('../../Reports/GeneratedReport.svelte');
 		reportsComponent = rc.default;
@@ -73,7 +75,7 @@
 		showGasData = true;
 	};
 
-	let searchResultItems = $SelectedUser?.customerList;
+	let searchResultItems: tUserViewCustomerAccesses = $SelectedUser?.customerList;
 </script>
 
 {#key $SelectedUser}
