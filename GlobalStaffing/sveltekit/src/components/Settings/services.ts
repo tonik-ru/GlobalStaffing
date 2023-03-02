@@ -179,7 +179,7 @@ export class Settings {
 		}
 	};
 
-	getEventLog = async (userID?: string, fromDt?: string | Date, toDt?: string | Date) => {
+	getEventLog = async (userID?: number, fromDt?: string | Date, toDt?: string | Date) => {
 		const _SettingsInterface = get(SettingsInterface);
 
 		const response = await fetch.POSTJSON('getEventLog', { userID, fromDt, toDt }, { cache: true, cacheMaxAgeSeconds: 60 });
