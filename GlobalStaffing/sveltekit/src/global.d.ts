@@ -1172,7 +1172,7 @@ interface iKycDocView {
     Verified: boolean;
 }
 
-interface iKYCcustomer {
+interface iKycCustomer {
     id: number;
     name: string;
     activeStatus: number;
@@ -1244,7 +1244,7 @@ interface iKycView1 {
     customerID: number;
     customerName: string;
     businessAccountType: number;
-    customerLookup: Array<iKYCcustomer>;
+    customerLookup: Array<iKycCustomer>;
 }
 
 interface iBackofficeGetUserDetailsResult {
