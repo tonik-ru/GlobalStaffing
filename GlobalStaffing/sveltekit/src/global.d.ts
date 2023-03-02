@@ -23,6 +23,7 @@ declare namespace svelte.JSX {
 interface Dictionary<T> {
 	[Key: string]: T;
 }
+
 class UserDetailsClass {
 	open = false;
 	data: any = undefined;
@@ -383,6 +384,8 @@ type tEventLogs = Array<iEventLog>;
 type tDataItems = Array<iDataItem>;
 
 type tUserViewBackoffices = Array<iUserViewBackoffice>;
+
+type tUserViewCustomerAccesses = Array<iUserViewCustomerAccess>;
 
 interface iCryptoCoinView1 {
 	coinCode: string;
@@ -1268,7 +1271,7 @@ interface iUserViewBackoffice {
     kycID: number;
     lastLogin: Date;
     loginCount: number;
-    customerList: Array<iUserViewCustomerAccess>;
+    customerList: tUserViewCustomerAccesses;
 }
 
 interface iBackofficeGetUsersResult {
