@@ -68,10 +68,10 @@
 		}
 	};
 
-	let gasData: any = undefined;
+	let gasData: iGetTransactionFeesResult | undefined = undefined;
 	let showGasData = false;
-	const prepareGasData = async (item: any) => {
-		gasData = await core.getTransactionFees(item);
+	const prepareGasData = async (item: iUserViewCustomerAccess) => {
+		gasData = await core.getTransactionFees(item.id);
 		showGasData = true;
 	};
 

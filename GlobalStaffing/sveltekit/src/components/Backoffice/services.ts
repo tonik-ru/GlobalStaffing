@@ -259,7 +259,7 @@ export class Backoffice {
 
 	getTransactionFees = async (customerID: string | number) => {
 		const response = await fetch.POSTJSON('getTransactionFees', { customerID });
-		let res = undefined;
+		let res: iGetTransactionFeesResult | undefined = undefined;
 		if (response.ok) {
 			res = await response.json();
 		}
