@@ -126,7 +126,7 @@ export class Backoffice {
 				// GATHER ALL ACCOUNTS WHERE USER IS MASTER
 				let masterAccounts = undefined;
 				if (Array.isArray(res.kyc.customerLookup) && res.kyc.customerLookup.length) {
-					masterAccounts = Object.assign({}, ...res.kyc.customerLookup.map((x: iKYCcustomer) => ({ [x.id]: x })));
+					masterAccounts = Object.assign({}, ...res.kyc.customerLookup.map((x: iKycCustomer) => ({ [x.id]: x })));
 				}
 				if (masterAccounts) {
 					_userDetails.masterAccounts = masterAccounts;
