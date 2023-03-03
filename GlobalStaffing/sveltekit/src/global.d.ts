@@ -1310,3 +1310,19 @@ interface iUserAuthenticationResult {
 
     attempts: number;
 }
+
+interface TransactionFee {
+    amount: number;
+    type: string;
+    name: string;
+    description: string;
+    transAmount: number;
+    createDate: Date;
+    transactionID: number;
+}
+
+interface iGetTransactionFeesResult {
+    transactions: Array<TransactionFee>;
+    terms: Array<iLookupItem>;
+    feeReplenishAmount: number;
+}
