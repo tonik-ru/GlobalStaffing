@@ -76,7 +76,7 @@ const recurringModals = new RecurringModals();
 export const BackofficeInterface = writable(new GetUsers());
 export const UsersResult = writable(new GetUsersResult());
 export const UserDetails: Writable<cUserDetails> = writable(new cUserDetails());
-export const SelectedUser: Writable<iSelectUser> = writable({});
+export const SelectedUser: Writable<iUserViewBackoffice> = writable({});
 export const VerifyIdentityUI = writable(new VIUI());
 export const VerifiedIdentities = writable([]);
 export const ChangePhoneEmail = writable(new VerifyPhoneEmail());
@@ -169,13 +169,13 @@ export class Backoffice {
 		storeUpdate(VerifyIdentityUI, new VIUI());
 	};
 
-	changePhoneEmail = async (config: { type: number; user: iUserViewBackoffice; code?: string; send?: boolean }) => {
+	changePhoneEmail = async (config: { type: number | undefined; user: iUserViewBackoffice | undefined; code?: string; send?: boolean }) => {
 		const pass = get(ChangePhoneEmail);
 		if (!pass.verifyPhoneEmailInput.emailCode && !pass.verifyPhoneEmailInput.phoneCode) {
 			pass.open = true;
 			pass.type = config.type;
 			pass.user = config.user;
-			pass.verifyPhoneEmailInput.userID = config.user.id;
+			if (config.user?.id) pass.verifyPhoneEmailInput.userID = config.user?.id;
 			if (config.send) {
 				const response = await fetch.POSTJSON('verifyPhoneEmail', pass.verifyPhoneEmailInput);
 				pass.open = true;
@@ -241,7 +241,7 @@ export class Backoffice {
 		await _Settings.resetQuestions(user);
 	};
 
-	unblockUser = async (user: iUserViewBackoffice, send = false) => {
+	unblockUser = async (user: iUserViewBackoffice | undefined, send = false) => {
 		if (send) {
 			const _UnblockUserInterface = get(UnblockUserInterface);
 			const userID = user ? user.id : '-1';
@@ -281,7 +281,7 @@ export class Backoffice {
 				await recurringModals.success();
 				storeUpdate(TierChangeInterface, [{ open: false }]);
 				const _getUsersResult = await this.getUsers();
-				const _SelectedUser: iSelectUser = get(SelectedUser);
+				const _SelectedUser: iUserViewBackoffice = get(SelectedUser);
 				const _getUsersResultFindById: iUserViewBackoffice | undefined = _getUsersResult.users?.find((i: iUserViewBackoffice) => i['id'] == _SelectedUser.id);
 				_SelectedUser.customerList = _getUsersResultFindById?.customerList;
 				storeUpdate(SelectedUser, _SelectedUser);

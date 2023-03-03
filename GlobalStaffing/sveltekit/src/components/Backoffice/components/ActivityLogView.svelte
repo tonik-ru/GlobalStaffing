@@ -5,7 +5,7 @@
 	import { Settings } from '../../Settings/services';
 	import ActivityLoader from '../../loaders/ActivityLoader.svelte';
 
-	export let UserDetailsStore: cUserDetails, user: iSelectUser;
+	export let UserDetailsStore: cUserDetails, user: iUserViewBackoffice;
 
 	const coreSettings = new Settings();
 

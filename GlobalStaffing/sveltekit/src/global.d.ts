@@ -33,11 +33,6 @@ class cUserDetails {
 	verified = false;
 }
 
-interface iSelectUser {
-	id: number;
-	customerList: tUserViewCustomerAccesses | undefined;
-}
-
 const eTransactionType = {
 	'0': 'Unknown',
 	'1': 'Incoming',
@@ -1262,23 +1257,23 @@ interface iUserViewCustomerAccess {
 
 interface iUserViewBackoffice {
     id: number;
-    username: string;
-    fname: string;
-    lname: string;
-    emailAddress: string;
-    phoneNumber: string;
-    phoneMobileCountryCode: string;
-    emailAddressVerified: boolean;
-    phoneMobileVerified: boolean;
-    kycBlockLevel: number;
-    blockLevel: number;
-    blockDate: Date;
-    createDate: Date;
-    kycApprove: Date;
-    kycID: number;
-    lastLogin: Date;
-    loginCount: number;
-    customerList: tUserViewCustomerAccesses;
+    username?: string;
+    fname?: string;
+    lname?: string;
+    emailAddress?: string;
+    phoneNumber?: string;
+    phoneMobileCountryCode?: string;
+    emailAddressVerified?: boolean;
+    phoneMobileVerified?: boolean;
+    kycBlockLevel?: number;
+    blockLevel?: number;
+    blockDate?: Date;
+    createDate?: Date;
+    kycApprove?: Date;
+    kycID?: number;
+    lastLogin?: Date;
+    loginCount?: number;
+    customerList: tUserViewCustomerAccesses | undefined;
 }
 
 interface iBackofficeGetUsersResult {

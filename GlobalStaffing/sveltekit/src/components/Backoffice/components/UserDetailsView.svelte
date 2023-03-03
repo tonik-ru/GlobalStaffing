@@ -6,8 +6,8 @@
 	import { FormatString } from '../../../services/utilities/format';
 	import { permissions } from '../../../services/utilities/permissions';
 
-	export let UserDetailsStore: any;
-	export let user: any;
+	export let UserDetailsStore: cUserDetails;
+	export let user: iUserViewBackoffice;
 
 	let core = new Backoffice();
 	let isMounted = false;
