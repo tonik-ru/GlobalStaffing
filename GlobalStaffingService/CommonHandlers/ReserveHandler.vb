@@ -700,7 +700,13 @@ Public Class ReserveHandler
         Dim freePoolBalance = realPoolBalance - collectedAmount - bbMintedAmountRest
         Dim balancePercent = freePoolBalance / reserveRule.TargetBalanceCoin * 100
 
-        Dim amountToUse = Math.Min(w.Balance, freePoolBalance - reserveRule.TargetBalanceCoin)
+        Dim token = Await etherTokenService.ResolveEtherTokenAsync(reserveRule.CoinCode, reserveRule.Network).ConfigureAwait(False)
+        Dim immediateTasks = ReservePoolMgr.GetReserveConversionTasks().Where(Function(x) x.TokenId = token.Id AndAlso x.IsFinished AndAlso x.UsedMasterWallet).ToList()
+        'if we have some forced consolidation tasks that used MasterWallet, we need this amount, but its not in ReserveTransaction yet
+        'so exclude it from ammount we have
+        Dim immediateAmountCoin = immediateTasks.Select(Function(x) x.AmountCoin).DefaultIfEmpty().Sum()
+
+        Dim amountToUse = Math.Min(w.Balance, freePoolBalance - reserveRule.TargetBalanceCoin - immediateAmountCoin)
 
 
         If amountToUse > 0 AndAlso rcr.BalancePercent > 100 AndAlso
@@ -780,6 +786,7 @@ Public Class ReserveHandler
             For Each ric In immediateTasks
                 ric.WalletId = consolidationWallet.ID
                 ric.IsFinished = True
+                ric.UsedMasterWallet = True
                 ReservePoolMgr.SaveReserveConversionTask(ric)
             Next
 

@@ -7,4 +7,5 @@ Public Class ReserveConversionAmount
     Public Property IsFinished As Boolean
     Public Property WalletId As Integer
     Public Property CreateDate As DateTime
+    Public Property UsedMasterWallet As Boolean
 End Class
