@@ -1191,7 +1191,7 @@ interface iKycView1 {
     applicant: iKycApplicant;
     createDate: Date;
     rejectDate: Date;
-    approveDate: Date;
+    approveDate: Date | string;
     rejectMessage: string;
     rejectRequest: string;
     dob: Date;
