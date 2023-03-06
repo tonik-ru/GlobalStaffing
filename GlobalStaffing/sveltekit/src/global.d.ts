@@ -343,6 +343,20 @@ enum eKYCDocType {
     Beneficial_Owners = 5
 }
 
+enum eTransactionStatus {
+    AdminConfirmation = -1,
+    Unknown = 0,
+    Pending = 1,
+    Complete = 2,
+    Cancelled = 3,
+    Processing = 4,
+    ProcessingInt = 5,
+    Step6 = 6,
+    Step7 = 7,
+    SentToDestination = 8,
+    bbBurn = 9
+}
+
 type tExchangeTypeKeys = keyof typeof eExchangeTypes;
 
 type tTransactionStatusesKeys = keyof typeof eTransactionStatuses;
@@ -436,14 +450,7 @@ interface iSessionSettingsOutput {
 	isSuperUser: boolean;
 	isMasterUser: boolean;
 	tokenDt: string;
-	publicTokens?: {
-		coinCode: string;
-		coinCodeDisplay: string;
-		decimals: number;
-		network: string;
-		isCredit: boolean;
-		displayName: string;
-	}[];
+	publicTokens?: iCryptoCoinView1[];
 	headerMenu?: {
 		[key: string]: string;
 	};
@@ -1282,28 +1289,28 @@ interface iBackofficeGetUsersResult {
 }
 
 interface iUserAuthenticationResult {
-    twoFA: boolean;
-    pin: boolean;
-    sms: boolean;
-    email: boolean;
-    question: boolean;
-    pass: boolean;
-    questionList: Array<string>;
+    twoFA?: boolean;
+    pin?: boolean;
+    sms?: boolean;
+    email?: boolean;
+    question?: boolean;
+    pass?: boolean;
+    questionList?: Array<string>;
 
-    agreementContent: string;
+    agreementContent?: string;
 
-    eventID: number;
-    success: boolean;
-    errors: tDataItems;
+    eventID?: number;
+    success?: boolean;
+    errors?: tDataItems;
 
-    twoFAResult: boolean;
-    pinResult: boolean;
-    smsResult: boolean;
-    emailResult: boolean;
-    questionResult: boolean;
-    passResult: boolean;
+    twoFAResult?: boolean;
+    pinResult?: boolean;
+    smsResult?: boolean;
+    emailResult?: boolean;
+    questionResult?: boolean;
+    passResult?: boolean;
 
-    attempts: number;
+    attempts?: number;
 }
 
 interface TransactionFee {
@@ -1321,3 +1328,61 @@ interface iGetTransactionFeesResult {
     terms: Array<iLookupItem>;
     feeReplenishAmount: number;
 }
+
+interface iAccountNFTAssetTag {
+    id: string;
+    tag: string;
+    tag2: string;
+    displayOrder: number;
+    color: string;
+    icon: string;
+    dueDate: string;
+    parent: string;
+
+    status: eStatus;
+    usedCount: number;
+}
+
+interface iTransactionViewCredit {
+    id: number;
+    createBy: string;
+    createDate: string;
+    reason: string;
+    status: eTransactionStatus;
+    coinCode: string;
+    amount: number;
+    toCustomerID: number;
+    toCustomerName: string;
+    toUser: string;
+}
+
+interface iCreateCreditResult {
+    authentication: iUserAuthenticationResult;
+    errors: iDataItem[]
+    id: number;
+}
+
+interface iCreditsMethods {
+	ui: {
+		issueNewCredit: boolean,
+		listOfCustomers: iAccountNFTAssetTag[] | undefined,
+		listOfCoins: iCryptoCoinView1[] | undefined,
+		openAuth: boolean,
+		transactionGrid: iTransactionViewCredit[] | undefined,
+	},
+	credit: {
+		authentication: iUserAuthenticationResult,
+		coinCode: string,
+		coinCodeDisplay: string,
+		amountMasked: number,
+		amount: number,
+		reason: string,
+		toCustomerID: number,
+	},
+	transactions: {
+		accountID: number,
+		fromDate: any,
+		toDate: any,
+		qboSyncStatus: number,
+	},
+};

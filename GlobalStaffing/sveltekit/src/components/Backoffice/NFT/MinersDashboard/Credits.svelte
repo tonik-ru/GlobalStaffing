@@ -23,8 +23,8 @@
 		mounted = true;
 	});
 
-	const getTransactionStatus = (item: any) => {
-		return eTransactionStatuses[item.status as tTransactionStatusesKeys];
+	const getTransactionStatus = (item: iTransactionViewCredit) => {
+		return eTransactionStatuses[item.status];
 	}
 </script>
 
@@ -37,7 +37,7 @@
 <div class="container">
 	{#if mounted}
 		<h6 class="mb-3">Issued Credits</h6>
-		{#if $CreditsInterface.ui.transactionGrid.length}
+		{#if $CreditsInterface.ui.transactionGrid?.length}
 			<DataGrid dynamicHeaders={[{ text: 'ID', class: 'w2' }, { text: 'Created' }, { text: 'Client' }, { text: 'Amount' }, { text: 'Reason' }, { text: 'Status' }]} search>
 				<VirtualList items={$CreditsInterface.ui.transactionGrid} itemClass="ffff" className="g-r c-p" topElementClass="g-r" bottomElementClass="g-r" extraLoadOffset={700} let:item let:index>
 					<div class="ffff g-r c-p">
