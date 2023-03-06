@@ -407,10 +407,10 @@ interface iLookupItem {
 interface iAnnouncement {
 	id: number;
 	type: eAnnouncementType;
-	dt: Date;
+	dt: string;
 	title: string;
 	text: string;
-	lastViewed: Date;
+	lastViewed: string;
 }
 
 interface iProxy {
@@ -667,7 +667,7 @@ interface iAccountNFTAssetTag {
 	displayOrder: number;
 	color: string;
 	icon: string;
-	dueDate: Date;
+	dueDate: string;
 	parent: string;
 
 	status: eStatus;
@@ -679,8 +679,8 @@ interface iAccountNFTAttachment {
 	name: string;
 	type: eType;
 	filename: string;
-	startDate: Date;
-	endDate: Date;
+	startDate: string;
+	endDate: string;
 	renewInterval: number;
 
 	data: string;
@@ -691,7 +691,7 @@ interface iAccountNFTAttachment {
 
 interface iAccountNFTAssetLock {
 	LockBy: iLookupItem;
-	LockDate: Date;
+	LockDate: string;
 	systemLock: boolean;
 
 	VersionStamp: number;
@@ -702,7 +702,7 @@ interface iAccountNFTAssetHistory {
 	id: number;
 	type: eChangeType;
 	reason: eChangeReason;
-	createDate: Date;
+	createDate: string;
 	createBy: string;
 	notes: string;
 
@@ -722,8 +722,8 @@ interface iAccountNFTAssetHistory {
 interface iAccountNFTAssetTask {
 	id: number;
 	createBy: string;
-	createDate: Date;
-	closeDate: Date;
+	createDate: string;
+	closeDate: string;
 	title: string;
 	url: string;
 	platform: eTicketPlatform;
@@ -746,14 +746,14 @@ interface iAccountNFTAsset {
 	imagesData: Array<string>;
 
 	address: string;
-	createDate: Date;
+	createDate: string;
 	internalName: string;
 	ipAddress: string;
 	macAddress: string;
 	psuSerialNumber: string;
 	hostingType: eHostingType;
-	sellerWarrantyDate: Date;
-	manufWarrantyDate: Date;
+	sellerWarrantyDate: string;
+	manufWarrantyDate: string;
 
 	hashrateLabels: Array<string>;
 	hashrateValues: Array<number>;
@@ -783,7 +783,7 @@ interface iNFTOwner {
 	userName: string;
 	paymentAccountID: number;
 	nftName: string;
-	nftDate: Date;
+	nftDate: string;
 }
 
 interface iAccountNFTLocationView1 {
@@ -813,7 +813,7 @@ interface IAccountNFT {
 	poolMinWithdrawAmount: number;
 	pendingBalance: number;
 	pendingBalanceFiat: number;
-	pendingBalanceCheckDate: Date;
+	pendingBalanceCheckDate: string;
 	coinCode: string;
 	harvestList: Array<INFTHarvestData>;
 }
@@ -834,7 +834,7 @@ interface iAccountView1 {
 interface iAccountView2 extends iAccountView1 {
 	isDefault: boolean;
 	displayOrder: number;
-	investedPaydate: Date;
+	investedPaydate: string;
 	nfts: Array<IAccountNFT>;
 
 	showSubAccounts: boolean;
@@ -850,7 +850,7 @@ interface iAccountView3 extends iAccountView2 {
 	plaidID: number;
 	favorite: boolean;
 	checkBalance: boolean;
-	balanceLastCheckDt: Date;
+	balanceLastCheckDt: string;
 	balanceLastError: string;
 	bbWallet: string;
 	secretKeyExposed: boolean;
@@ -897,14 +897,14 @@ interface iApp {
 	locked?: boolean;
 	lockedType?: eAppLockType;
 	investTypeID?: eInvestAccountType;
-	archiveDate?: Date;
-	archiveScanDate?: Date;
-	archiveLastTransferDate?: Date;
+	archiveDate?: string;
+	archiveScanDate?: string;
+	archiveLastTransferDate?: string;
 	useIntermediate?: eChoice;
 	clearGas?: eChoice;
 	tag?: string;
 	bbWallet?: string;
-	secretKeyExposedDate?: Date;
+	secretKeyExposedDate?: string;
 	forwardToGroupID?: number;
 
 	type?: eAppType;
@@ -1049,7 +1049,7 @@ interface iProfileViewFull extends iProfileView1 {
     publicAddressID: number;
     withdrawApiKey: string;
     withdrawBankName: string;
-    lastTransaction: Date;
+    lastTransaction: string;
     lastAmount: number;
 
     addressName: string;
@@ -1058,7 +1058,7 @@ interface iProfileViewFull extends iProfileView1 {
     withdrawExchangeID: number;
     withdrawBankID: string;
     withdrawProxy: string;
-    createDate: Date;
+    createDate: string;
     fiatLimit7Day: number;
     fiatLimit30Day: number;
     Anonymous: eAnonymousType;
@@ -1112,7 +1112,7 @@ interface iAddressBookMethods {
 interface iEventLog {
     score: number;
     reasons: string;
-    dt: Date;
+    dt: string;
     name: string;
     createBy: string;
     type: string;
@@ -1140,11 +1140,11 @@ interface iApplicantDoc {
 
 interface iKycApplicant {
     reviewStatus: string;
-    reviewDate: Date;
+    reviewDate: string;
     reviewType: string;
     riskScore: string;
     riskLevel: string;
-    riskCheckDate: Date;
+    riskCheckDate: string;
     riskitems: Array<iLookupItem>;
     documents: Array<iApplicantDoc>;
 }
@@ -1189,12 +1189,12 @@ interface iKycView1 {
     id: number;
     applicantID: string;
     applicant: iKycApplicant;
-    createDate: Date;
-    rejectDate: Date;
-    approveDate: Date | string;
+    createDate: string;
+    rejectDate: string;
+    approveDate: string;
     rejectMessage: string;
     rejectRequest: string;
-    dob: Date;
+    dob: string;
     ssn: string;
     countryCode: string;
     address1: string;
@@ -1220,7 +1220,7 @@ interface iKycView1 {
     companyType: number;
     taxID: string;
     website: string;
-    businessDate: Date;
+    businessDate: string;
     publicBusiness: number;
     beneficialOwners: Array<string>;
     operatingAddress: string;
@@ -1250,7 +1250,7 @@ interface iBackofficeGetUserDetailsResult {
 interface iUserViewCustomerAccess {
     id: number;
     name: string;
-    createDate: Date;
+    createDate: string;
     tierID: number;
     isMaster: boolean;
 }
@@ -1267,11 +1267,11 @@ interface iUserViewBackoffice {
     phoneMobileVerified?: boolean;
     kycBlockLevel?: number;
     blockLevel?: number;
-    blockDate?: Date;
-    createDate?: Date;
-    kycApprove?: Date;
+    blockDate?: string;
+    createDate?: string;
+    kycApprove?: string;
     kycID?: number;
-    lastLogin?: Date;
+    lastLogin?: string;
     loginCount?: number;
     customerList: tUserViewCustomerAccesses | undefined;
 }
@@ -1312,7 +1312,7 @@ interface TransactionFee {
     name: string;
     description: string;
     transAmount: number;
-    createDate: Date;
+    createDate: string;
     transactionID: number;
 }
 

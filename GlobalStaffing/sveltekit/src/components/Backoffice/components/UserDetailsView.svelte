@@ -157,7 +157,7 @@
 									{#if $permissions.compliance}
 										<tr>
 											<td colspan="2">
-												<Button text="Open Sumsub" className="w100" size="md mt-3" onClick={() => window.open(kyc.sumSubURL, '_blank')} />
+												<Button text="Open Sumsub" className="w100" size="md mt-3" onClick={() => window.open(kyc?.sumSubURL, '_blank')} />
 											</td>
 										</tr>
 									{/if}
