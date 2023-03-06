@@ -88,7 +88,7 @@
 				<div class="col-md-3 col-12">
 					<div class="d-flex flex-column gap-1 p-3 b-r bg-white ss">
 						<h6>Assets</h6>
-						<PieMinimal
+						<!-- <PieMinimal
 							colorASuccess
 							colorBDanger
 							className="AlignCenter mb-2"
@@ -100,7 +100,7 @@
 								{ name: 'Online', data: $DashboardInterface.getNFTLocations.selectedLocation.online },
 								{ name: 'Offline', data: $DashboardInterface.getNFTLocations.selectedLocation.offline },
 							]}
-						/>
+						/> --> <!-- yangqs -->
 						<div>
 							<span class="db">
 								<span class="text-muted">Installed:</span>
