@@ -92,7 +92,7 @@ namespace PaymentGateway.Controllers.Auth
                     return;
                 }
 
-                var identity = new GWUserIdentity(userInfo.Name);
+                var identity = new GenericIdentity(userInfo.Name);
                 identity.AddClaim(new Claim(ClaimTypes.NameIdentifier, userInfo.Id.ToString()));
                 identity.AddClaim(new Claim("Wallet", userInfo.Wallet));
                 identity.AddClaim(new Claim("Coin", userInfo.Coin ?? ""));
