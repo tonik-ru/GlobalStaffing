@@ -798,7 +798,7 @@ interface iAccountNFTLocationView1 {
 	name: string;
 }
 
-interface INFTHarvestData {
+interface iNFTHarvestData {
 	type: eNFTHarvestDataType;
 	accessKey: string;
 	userID: string;
@@ -807,7 +807,7 @@ interface INFTHarvestData {
 	minimalPaymentAmount: string;
 }
 
-interface IAccountNFT {
+interface iAccountNFT {
 	assets: Array<iAccountNFTAsset>;
 	name: string;
 	nftType: eNftContractType;
@@ -822,7 +822,7 @@ interface IAccountNFT {
 	pendingBalanceFiat: number;
 	pendingBalanceCheckDate: string;
 	coinCode: string;
-	harvestList: Array<INFTHarvestData>;
+	harvestList: Array<iNFTHarvestData>;
 }
 
 interface iAccountView1 {
@@ -842,7 +842,7 @@ interface iAccountView2 extends iAccountView1 {
 	isDefault: boolean;
 	displayOrder: number;
 	investedPaydate: string;
-	nfts: Array<IAccountNFT>;
+	nfts: Array<iAccountNFT>;
 
 	showSubAccounts: boolean;
 	typeAccount: string;
@@ -1329,20 +1329,6 @@ interface iGetTransactionFeesResult {
     feeReplenishAmount: number;
 }
 
-interface iAccountNFTAssetTag {
-    id: string;
-    tag: string;
-    tag2: string;
-    displayOrder: number;
-    color: string;
-    icon: string;
-    dueDate: string;
-    parent: string;
-
-    status: eStatus;
-    usedCount: number;
-}
-
 interface iTransactionViewCredit {
     id: number;
     createBy: string;
@@ -1384,5 +1370,165 @@ interface iCreditsMethods {
 		fromDate: any,
 		toDate: any,
 		qboSyncStatus: number,
+	},
+};
+
+interface iAccountNFTAssetTagCategory {
+    Name: string;
+    Tags: iAccountNFTAssetTag[];
+}
+
+interface iGetNFTAssetResult {
+    searchID: string;
+    assets: iAccountNFTAsset[]
+    nfts: iAccountNFT[]
+    searchTags: iAccountNFTAssetTagCategory[]
+
+    currentPage: number;
+    totalPages: number;
+    totalItems: number;
+}
+
+interface iWorker {
+	minHashrate: number;
+	hourHashrate: number;
+	active: eActiveStatus;
+	hashrateLabels: string[];
+	hashrateValues: number[];
+}
+
+interface iGetNFTStatsResult {
+    LatestActiveMiners: number;
+    LatestHashrate: number;
+    LatestTimestamp: string;
+
+    categories: string[];
+    hashrateData: number[];
+    activeMinerData: number[];
+
+    poolURL: string;
+
+    workers: iWorker[];
+}
+
+interface iCustomFieldChoice {
+	ID: string;
+	Name: string;
+	Color: string;
+}
+
+interface iCustomField {
+	ID: string;
+	Name: string;
+	Required: boolean;
+	Type: string;
+	Choices: iCustomFieldChoice[];
+}
+
+interface iAsanaProject {
+	Name: string;
+	ID: string;
+
+	Fields: iCustomField[];
+}
+
+interface iUser {
+	ID: string;
+	Name: string;
+}
+
+interface iAsanaTeam {
+    Name: string;
+    ID: string;
+    Projects: iAsanaProject[];
+    Users: iUser[];
+}
+
+interface iMinersMethods {
+	ui: {
+		checkedRows: iAccountNFTAsset[],
+		activeRows: number[],
+		bulkAssignTagTab: string | undefined,
+		techMode: boolean,
+	},
+	miners: {
+		// data: {
+		//     assets: [],
+		//     nfts: []
+		// },
+		edit: {
+			edit: boolean,
+			editTags: boolean,
+			data: iAccountNFTAsset | undefined,
+			existingImages: string[],
+			newImages: {file: Blob, blob: string}[],
+			removedImages: string[],
+			bulk: boolean,
+			bulkAssignedTags: iAccountNFTAssetTag[],
+		},
+		history: {
+			open: boolean,
+			data: iAccountNFTAssetHistory[],
+			tasks: iAccountNFTAssetTask[],
+			tickets: iAccountNFTAssetTask[],
+		},
+		owner: {
+			edit: boolean,
+			customerID: number | undefined,
+			nftID: number | undefined,
+			listOfAllCustomers: iAccountNFTAssetTag[],
+			affectedAssets: iAccountNFTAsset[],
+		},
+		stats: {
+			open: boolean,
+			assetIDs: number[],
+			type: number,
+			data: iGetNFTStatsResult | undefined,
+		},
+	},
+	search: {
+		userTags: iAccountNFTAssetTagCategory[],
+		tags: iAccountNFTAssetTagCategory[],
+		categories: {text: string, value: number}[],
+		apiParameters: {
+			searchID: string | undefined,
+			searchType: number,
+			searchPhrase: string,
+			tagIDs: string[],
+			logicalOperator: number, // [And] = 1 [Or] = 2 [Not] = 3
+			locations: string[],
+			brands: string[],
+			models: string[],
+			clients: string[],
+			activeStatus: number[],
+			taskState: number,
+			sortColumn: number,
+			sortDecending: boolean,
+			itemPerPage: number,
+			pageNumber: undefined,
+			lockState: number, // NotLocked = 1  LockedByMe = 2  LockedByAny = 3  LockedByNotMe = 4
+		},
+		apiResponse: undefined,
+	},
+	csv: {
+		files: FileList | undefined,
+	},
+	asana: {
+		open: boolean,
+		data: iAsanaTeam[],
+		projects: {name: string, id: string}[],
+		projectUsers: iUser[],
+		apiParameters: {
+			assetIDs: number[],
+			departmentID: string | undefined,
+			projectID: string | undefined,
+			userID: string | undefined,
+			dueDate: string | undefined,
+			title: string,
+			description: string,
+		},
+		fields: iCustomField[],
+		departmentUsers: iUser[],
+		dataReady: boolean,
 	},
 };
