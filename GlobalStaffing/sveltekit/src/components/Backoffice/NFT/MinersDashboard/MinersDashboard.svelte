@@ -25,7 +25,7 @@
 	} from '../../../../services/elements';
 	import { Miners, MinersInterface, Assets } from './services';
 	import { permissions } from '../../../../services/utilities/permissions';
-	import { delegate } from 'tippy.js';
+	import { delegate, type DelegateInstance, type Props } from 'tippy.js';
 	import { fly } from 'svelte/transition';
 	import { device, runA11yKeyup } from '../../../../services/utilities/general';
 	import Data from '../../../../services/utilities/data';
@@ -42,14 +42,14 @@
 	let newTag = '';
 	let newColor = '';
 	let newDate = '';
-	let tippyIntance: any = [];
+	let tippyIntance: DelegateInstance<Props>[] = [];
 	let mounted = false;
 	let exportAssetsModal = false;
 	let exportAssetstType = 3;
-	let checkedRows: any;
+	let checkedRows: iAccountNFTAsset[];
 
 	$: {
-		checkedRows = $MinersInterface.ui.checkedRows.filter((i: any) => i.checked);
+		checkedRows = $MinersInterface.ui.checkedRows.filter((i: iAccountNFTAsset) => i.checked);
 	}
 	$: checkedRowsCount = checkedRows.length;
 
@@ -108,7 +108,7 @@
 			import('sortablejs').then((module) => {
 				let Sortable = module.default;
 				setTimeout(() => {
-					var el = document.querySelector('#tags');
+					const el: HTMLElement | null = document.querySelector('#tags');
 					if (el) {
 						if (typeof _sortable !== 'undefined') {
 							_sortable.destroy();
@@ -126,7 +126,7 @@
 							scrollSensitivity: 150, // px, how near the mouse must be to an edge to start scrolling.
 							scrollSpeed: 200, // px
 							onEnd: async () => {
-								let ids = [];
+								let ids: string[] = [];
 								let children = _sortable.el.querySelectorAll('div[data-id]');
 								if (children.length > 0) {
 									for (let c of children) {
@@ -536,7 +536,7 @@
 						{#if !compactView}
 							<div class="g-c align-vm text-center">
 								{#if item.hashrateValues}
-									<ChartsMinimal chartPadding={0} height={40} width={60} lineSmooth={3} categories={item.hashrateLabels} series={item.hashrateValues} />
+									<!-- <ChartsMinimal chartPadding={0} height={40} width={60} lineSmooth={3} categories={item.hashrateLabels} series={item.hashrateValues} /> --> <!-- yangqs -->
 								{/if}
 							</div>
 						{/if}
@@ -692,30 +692,30 @@
 	>
 		<div id="w_dzone" class="row g-3">
 			<div class="col-12">
-				<Input label="Description:" bind:value={$MinersInterface.miners.edit.data.description} />
+				<Input label="Description:" bind:value={$MinersInterface.miners.edit.data?.description} />
 			</div>
 			{#if !$MinersInterface.miners.edit.bulk}
 				<div class="col-12">
-					<Input label="Internal Name:" bind:value={$MinersInterface.miners.edit.data.internalName} />
+					<Input label="Internal Name:" bind:value={$MinersInterface.miners.edit.data?.internalName} />
 				</div>
 			{/if}
 			<div class="col-12">
-				<Input label="Address:" bind:value={$MinersInterface.miners.edit.data.address} />
+				<Input label="Address:" bind:value={$MinersInterface.miners.edit.data?.address} />
 			</div>
 			{#if !$MinersInterface.miners.edit.bulk}
 				<div class="col-12">
-					<Input label="IP Address:" bind:value={$MinersInterface.miners.edit.data.ipAddress} />
+					<Input label="IP Address:" bind:value={$MinersInterface.miners.edit.data?.ipAddress} />
 				</div>
 				<div class="col-12">
-					<Input label="MAC Address:" bind:value={$MinersInterface.miners.edit.data.macAddress} />
+					<Input label="MAC Address:" bind:value={$MinersInterface.miners.edit.data?.macAddress} />
 				</div>
 				<div class="col-12">
-					<Input label="PSU Serial Number:" bind:value={$MinersInterface.miners.edit.data.psuSerialNumber} />
+					<Input label="PSU Serial Number:" bind:value={$MinersInterface.miners.edit.data?.psuSerialNumber} />
 				</div>
 				<div class="col-12">
 					<Label text="Images:" />
 					<ImageGallery
-						images={$MinersInterface.miners.edit.data.images}
+						images={$MinersInterface.miners.edit.data?.images}
 						pathPrefix="/asset/"
 						itemsConstructor="image:filename"
 						className="mb-3"
@@ -953,7 +953,7 @@
 				<Input type="date" required placeholder="Due date" bind:value={$MinersInterface.asana.apiParameters.dueDate} />
 				{#if $MinersInterface.asana.fields && $MinersInterface.asana.fields.length}
 					{#each $MinersInterface.asana.fields as field}
-						<Dropdown required={field.required} search items={field.choices} placeholder={field.name} itemsConstructor="text:name,value:id" bind:selectedValue={field['_selectedValue']} />
+						<Dropdown required={field.Required} search items={field.Choices} placeholder={field.Name} itemsConstructor="text:name,value:id" bind:selectedValue={field['_selectedValue']} />
 					{/each}
 
 					<Input required placeholder="Title" bind:value={$MinersInterface.asana.apiParameters.title} />
@@ -1019,15 +1019,15 @@
 			on:select={() => core.showStats()}
 		/>
 
-		{#key $MinersInterface.miners.stats.data.categories}
+		{#key $MinersInterface.miners.stats.data?.categories}
 			<div class="row g-2 mt-3">
 				<div class="col col-12 col-md-6">
 					<Label text="Active Units" />
-					<Charts categories={$MinersInterface.miners.stats.data.categories} series={$MinersInterface.miners.stats.data.activeMinerData} height={210} title="Active Units" />
+					<Charts categories={$MinersInterface.miners.stats.data?.categories} series={$MinersInterface.miners.stats.data?.activeMinerData} height={210} title="Active Units" />
 				</div>
 				<div class="col col-12 col-md-6">
 					<Label text="Average Hash Rate" />
-					<Charts categories={$MinersInterface.miners.stats.data.categories} series={$MinersInterface.miners.stats.data.hashrateData} height={210} title="Hash Rate" />
+					<Charts categories={$MinersInterface.miners.stats.data?.categories} series={$MinersInterface.miners.stats.data?.hashrateData} height={210} title="Hash Rate" />
 				</div>
 			</div>
 		{/key}
