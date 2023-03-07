@@ -85,7 +85,7 @@
 	});
 
 	let tagUpdateTmr: NodeJS.Timeout;
-	const handleTagUpdate = async (tag: any) => {
+	const handleTagUpdate = async (tag: iAccountNFTAssetTag) => {
 		clearTimeout(tagUpdateTmr);
 		tagUpdateTmr = setTimeout(() => {
 			core.updateTag(tag);
