@@ -779,6 +779,8 @@ interface iAccountNFTAsset {
 	status: eStatus;
 
 	coinCode: string;
+
+	checked?: boolean;
 }
 
 interface iNFTOwner {
