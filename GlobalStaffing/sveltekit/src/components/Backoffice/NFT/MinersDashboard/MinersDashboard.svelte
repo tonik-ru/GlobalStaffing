@@ -32,6 +32,7 @@
 	import { ActivityLoader } from '../../../../services/loaders';
 	import { FormatString } from '../../../../services/utilities/format';
 	import { afterNavigate } from '$app/navigation';
+	import type Sortable from 'sortablejs';
 
 	const core = new Miners();
 	let data = new Data();
@@ -94,14 +95,14 @@
 
 	let compactView = true;
 
-	const handleDetailsClick = async (event: any, i: number, id: string | number) => {
+	const handleDetailsClick = async (event: tMouseEvent, i: number, id: string | number) => {
 		if (!event) return;
 		let target = event.target;
-		if (target.classList.contains('bbCB_b') || target.closest('.bbCB_b')) return;
+		if ((target as Element).classList.contains('bbCB_b') || (target as Element).closest('.bbCB_b')) return;
 		await core.showDetails(i, id);
 	};
 
-	let start: any, end: any, _sortable: any, sortResults: any;
+	let start: number, end: number, _sortable: Sortable, sortResults: any;
 
 	const enableSortable = () => {
 		if (editTags) {
@@ -130,7 +131,8 @@
 								let children = _sortable.el.querySelectorAll('div[data-id]');
 								if (children.length > 0) {
 									for (let c of children) {
-										ids.push(c.getAttribute('data-id'));
+										const dataId = c.getAttribute('data-id');
+										if (dataId) ids.push(dataId);
 									}
 									if (ids.length > 0) {
 										sortResults = await core.sortTags(ids);
@@ -188,7 +190,7 @@
 		}
 	};
 
-	const handleClick = (index: number, id: string | number) => (event: any) => {
+	const handleClick = (event: tMouseEvent, index: number, id: string | number) => {
 		handleDetailsClick(event, index, id);
 	};
 
@@ -473,7 +475,7 @@
 					bind:end
 					on:refresh={() => core.handleActiveRowWidth()}
 				>
-					<div class="ffff g-r c-p" on:click={handleClick(index, item.id)} class:active={item.ui_active}>
+					<div class="ffff g-r c-p" on:click={(event) => handleClick(event, index, item.id)} class:active={item.ui_active}>
 						<div class="g-c wrkr_cb align-vm">
 							<CheckboxBasic
 								bind:checked={$MinersInterface.ui.checkedRows[index]['checked']}
