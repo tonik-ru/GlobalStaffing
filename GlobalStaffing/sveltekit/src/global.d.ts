@@ -781,6 +781,11 @@ interface iAccountNFTAsset {
 	coinCode: string;
 
 	checked?: boolean;
+
+	ui_active: boolean;
+	owners: iNFTOwner[];
+
+	poolURL: string;
 }
 
 interface iNFTOwner {
@@ -1382,8 +1387,8 @@ interface iAccountNFTAssetTagCategory {
 
 interface iGetNFTAssetResult {
     searchID: string;
-    assets: iAccountNFTAsset[]
-    nfts: iAccountNFT[]
+    assets?: iAccountNFTAsset[]
+    nfts?: iAccountNFT[]
     searchTags: iAccountNFTAssetTagCategory[]
 
     currentPage: number;

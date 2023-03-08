@@ -112,7 +112,7 @@ export const MinersInterface = writable(clone(MinersMethods));
 
 export const AssetsData = writable({});
 export const Assets: Writable<iAccountNFTAsset[]> = writable([]);
-export const NFTs = writable([]);
+export const NFTs: Writable<iAccountNFT[]> = writable([]);
 
 export class Miners {
 	setURL = async () => {
@@ -191,8 +191,8 @@ export class Miners {
 	spreadAPIData = async (response: iGetNFTAssetResult) => {
 		if (!response) return;
 		/* testing if this is ok with performance */
-		if (response.assets && response.assets.length) {
-			const nftsByID = Object.assign({}, ...response.nfts.map((x: any) => ({ [x.id]: x })));
+		if (response.assets && response.assets.length && response.nfts) {
+			const nftsByID = Object.assign({}, ...response.nfts.map((x: iAccountNFT) => ({ [x.id]: x })));
 			for (const asset of response.assets) {
 				const nft = nftsByID[asset.nftID];
 				if (nft) {
@@ -213,10 +213,14 @@ export class Miners {
 		const activeIDs: Array<number> = _MinersInterface.ui.activeRows;
 		if (activeIDs.length) {
 			for (const id of activeIDs) {
-				const assetIndex = response.assets.findIndex((item: any) => item.id == id);
-				if (assetIndex < 0) continue;
-				response.assets[assetIndex].ui_active = true;
-				response.assets[assetIndex].owners = this.getOwners(response.nfts, response.assets, assetIndex);
+				const assetIndex = response.assets?.findIndex((item: iAccountNFTAsset) => item.id == id);
+				if (assetIndex) {
+					if (assetIndex < 0) continue;
+					if (response.assets) {
+						response.assets[assetIndex].ui_active = true;
+						response.assets[assetIndex].owners = this.getOwners(response.nfts, response.assets, assetIndex);
+					}
+				}
 			}
 			this.handleActiveRowWidth();
 		}
@@ -551,9 +555,9 @@ export class Miners {
 		}
 	};
 
-	getOwners = (nfts: any, assets: any, assetIndex: any) => {
-		let ownersArray = [];
-		const nftOwners: any = nfts.filter((nft: any) => nft.id == assets[assetIndex].nftID);
+	getOwners = (nfts: iAccountNFT[] = [], assets: iAccountNFTAsset[], assetIndex: number) => {
+		let ownersArray: iNFTOwner[] = [];
+		const nftOwners: iAccountNFT[] = nfts.filter((nft: iAccountNFT) => nft.id == assets[assetIndex].nftID);
 		assets[assetIndex].owners = [];
 		assets[assetIndex].poolURL = '';
 		if (nftOwners.length > 0 && nftOwners[0].owners && nftOwners[0].owners.length > 0) {
