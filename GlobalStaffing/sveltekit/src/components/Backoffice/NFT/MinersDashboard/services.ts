@@ -489,11 +489,11 @@ export class Miners {
 		if (tags.ok) await this.loadUserTags();
 	};
 
-	lockAsset = async (ID?: any, systemLock?: boolean) => {
+	lockAsset = async (ID?: number[] | number, systemLock?: boolean) => {
 		const _accountInformation: Partial<iSessionSettingsOutput> = get(accountInformation);
 		const _Assets: iAccountNFTAsset[] = get(Assets);
 
-		let IDarray: any = [];
+		let IDarray: number[] = [];
 		if (ID) {
 			if (Array.isArray(ID)) {
 				IDarray = [...ID];
@@ -502,10 +502,10 @@ export class Miners {
 			}
 		} else {
 			const selectedAssets = await this.getBulkAssets();
-			IDarray = selectedAssets.map((i: any) => i.id);
+			IDarray = selectedAssets.map((i: iAccountNFTAsset) => i.id);
 		}
 
-		const assets: any = _Assets.filter((i: any) => IDarray.includes(i.id));
+		const assets: iAccountNFTAsset[] = _Assets.filter((i: iAccountNFTAsset) => IDarray.includes(i.id));
 
 		if (assets.length) {
 			for (const asset of assets) {
@@ -530,21 +530,21 @@ export class Miners {
 
 			const response = await fetch.POSTJSONSILENT('saveNFTAsset', { assets: assets });
 			if (response.ok) {
-				const res = await response.json();
+				const res: iSaveNFTAssetResult = await response.json();
 				if (res && res.assets) {
 					// UPDATE VERSIONS ON EXISTING EDITING ASSETS
-					const updateData = [];
-					const assetIDs = [];
+					const updateData: {lock: iAccountNFTAssetLock, id: number}[] = [];
+					const assetIDs: number[] = [];
 					for (const updatedAsset of res.assets) {
 						updateData.push({ lock: updatedAsset.lock, id: updatedAsset.id });
 						assetIDs.push(updatedAsset.id);
 					}
 
 					if (updateData.length) {
-						const _Assets = get(Assets);
+						const _Assets: iAccountNFTAsset[] = get(Assets);
 
 						for (const newData of updateData) {
-							const matchAsset: any = _Assets[_Assets.findIndex((i: any) => i.id == newData.id)];
+							const matchAsset: iAccountNFTAsset = _Assets[_Assets.findIndex((i: iAccountNFTAsset) => i.id == newData.id)];
 							if (matchAsset) {
 								matchAsset.lock = newData.lock;
 							}
@@ -571,10 +571,10 @@ export class Miners {
 		return ownersArray;
 	};
 
-	showDetails = async (index: any, id: any) => {
+	showDetails = async (index: number, id: number) => {
 		const _MinersInterface = get(MinersInterface);
-		const _Assets: any = get(Assets);
-		const _NFTs = get(NFTs);
+		const _Assets: iAccountNFTAsset[] = get(Assets);
+		const _NFTs: iAccountNFT[] = get(NFTs);
 
 		_Assets[index].ui_active = !_Assets[index].ui_active;
 
@@ -815,11 +815,11 @@ export class Miners {
 
 	consideredLockIDs: any = [];
 	considerLocking = async (id?: number) => {
-		let ids: any = [];
+		let ids: number[] = [];
 		if (!id) {
-			let selectedAssets: any[] = await this.getBulkAssets();
-			selectedAssets = selectedAssets.filter((i: any) => !i.lock.LockBy);
-			ids = selectedAssets.map((i: any) => i.id);
+			let selectedAssets: iAccountNFTAsset[] = await this.getBulkAssets();
+			selectedAssets = selectedAssets.filter((i: iAccountNFTAsset) => !i.lock.LockBy);
+			ids = selectedAssets.map((i: iAccountNFTAsset) => i.id);
 		} else {
 			const _Assets: iAccountNFTAsset[] = get(Assets);
 			const selectedAsset: iAccountNFTAsset[] = _Assets.filter((i: iAccountNFTAsset) => i.id == id);
