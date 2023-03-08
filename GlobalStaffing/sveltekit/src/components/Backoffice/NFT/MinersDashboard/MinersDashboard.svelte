@@ -156,7 +156,7 @@
 	const handleRowCheckboxClicks = (index: number, checked: boolean) => {
 		console.log('click');
 		if (shiftIsHeld && lastClickedCheckbox !== undefined) {
-			let extractRanged: any[] = [];
+			let extractRanged: iAccountNFTAsset[] = [];
 			if (lastClickedCheckbox < index) {
 				extractRanged = $MinersInterface.ui.checkedRows.slice(lastClickedCheckbox, index + 1);
 			} else {
@@ -177,14 +177,14 @@
 		lastClickedCheckbox = index;
 	};
 
-	const handleKeydown = (event: any) => {
+	const handleKeydown = (event: tKeyboardEvent) => {
 		if (event.key === 'Shift') {
 			shiftIsHeld = true;
 		} else {
 			shiftIsHeld = false;
 		}
 	};
-	const handleKeyup = (event: any) => {
+	const handleKeyup = (event: tKeyboardEvent) => {
 		if (event.key === 'Shift') {
 			shiftIsHeld = false;
 		}
@@ -194,12 +194,12 @@
 		handleDetailsClick(event, index, id);
 	};
 
-	const handleSpanKeyUp = (deleteTag: any, tag: any) => (e: any) => {
+	const handleSpanKeyUp = (e: tKeyboardEvent, deleteTag: (tag: iAccountNFTAssetTag) => void, tag: iAccountNFTAssetTag) => {
 		runA11yKeyup(e, deleteTag, tag);
 	};
 
-	const getFilteredTagsByDueDate = (item: any) => {
-		return item.tags.filter((i: any) => i.dueDate && !i.dueDate.startsWith('000'));
+	const getFilteredTagsByDueDate = (item: iAccountNFTAsset) => {
+		return item.tags.filter((i: iAccountNFTAssetTag) => i.dueDate && !i.dueDate.startsWith('000'));
 	};
 
 	const getFilteredTagsByIcon = (item: any) => {
@@ -833,7 +833,7 @@
 						style="min-width:130px"
 						onInput={() => handleTagUpdate(tag)}
 					/>
-					<span class="c-p p-2" role="button" tabindex="0" on:keyup={handleSpanKeyUp(core.deleteTag, tag)} on:click={() => core.deleteTag(tag)}>
+					<span class="c-p p-2" role="button" tabindex="0" on:keyup={(event) => handleSpanKeyUp(event, core.deleteTag, tag)} on:click={() => core.deleteTag(tag)}>
 						<SvgIcon icon="trash-o" size={18} />
 					</span>
 					<!-- <span class="btn btn-default" on:click={() => core.deleteTag(tag)}><SvgIcon icon="trash-o" size={18} className="text-danger m0 p0" /></span> -->
