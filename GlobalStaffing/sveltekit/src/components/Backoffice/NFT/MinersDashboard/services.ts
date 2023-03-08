@@ -646,8 +646,8 @@ export class Miners {
 		}
 	};
 
-	showHistory = async (asset: any) => {
-		const _MinersInterface = get(MinersInterface);
+	showHistory = async (asset: iAccountNFTAsset) => {
+		const _MinersInterface: iMinersMethods = get(MinersInterface);
 		const response = await fetch.POSTJSON('GetNFTAssetDetails', { assetID: asset.id });
 		if (response.ok) {
 			const res: iAccountNFTAsset = await response.json();
@@ -673,42 +673,44 @@ export class Miners {
 	uploadCSV = async () => {
 		setTimeout(async () => {
 			const _MinersInterface = get(MinersInterface);
-			for (const file of _MinersInterface.csv.files) {
-				await Papa.parse(file, {
-					delimiter: '',
-					complete: async function (results: any) {
-						const columns = results.data[0];
-						const rows = results.data.slice(1);
-						const response = await fetch.POSTJSON('saveNFTAssetBulk', { columns, rows });
+			if (_MinersInterface.csv.files) {
+				for (const file of _MinersInterface.csv.files) {
+					await Papa.parse(file, {
+						delimiter: '',
+						complete: async function (results: any) {
+							const columns = results.data[0];
+							const rows = results.data.slice(1);
+							const response = await fetch.POSTJSON('saveNFTAssetBulk', { columns, rows });
 
-						if (response.ok) {
-							const res = await response.json();
-							res.matchNotFound = res.matchNotFound ? res.matchNotFound.filter((i: any) => i != '') : undefined;
+							if (response.ok) {
+								const res: iSaveNFTAssetBulkResult = await response.json();
+								res.matchNotFound = res.matchNotFound ? res.matchNotFound.filter((i: string) => i != '') : undefined;
 
-							if (res && res.errors && res.errors.length) {
-								modal.modalType = 'error';
-								modal.modalTitle = 'Error Processing';
-								modal.modalText = res.errors.map((i: any) => i.Value).join(', ');
-								modal.modalOpen = true;
-								modal.create();
-							} else {
-								modal.modalType = 'success';
-								modal.modalTitle = 'CSV Processed Successfully';
-								modal.modalText = res.matchNotFound ? 'The following serial numbers were not found or updated: ' + res.matchNotFound.join(', ') : undefined;
-								modal.modalOpen = true;
-								modal.create();
+								if (res && res.errors && res.errors.length) {
+									modal.modalType = 'error';
+									modal.modalTitle = 'Error Processing';
+									modal.modalText = res.errors.map((i: iDataItem) => i.Value).join(', ');
+									modal.modalOpen = true;
+									modal.create();
+								} else {
+									modal.modalType = 'success';
+									modal.modalTitle = 'CSV Processed Successfully';
+									modal.modalText = res.matchNotFound ? 'The following serial numbers were not found or updated: ' + res.matchNotFound.join(', ') : undefined;
+									modal.modalOpen = true;
+									modal.create();
 
-								const miners = new Miners();
-								miners.loadAssets(true);
+									const miners = new Miners();
+									miners.loadAssets(true);
+								}
 							}
-						}
-					},
-				});
+						},
+					});
+				}
 			}
 		}, 0);
 	};
 
-	viewAsana = async (asset?: any) => {
+	viewAsana = async (asset?: iAccountNFTAsset) => {
 		const _MinersInterface = get(MinersInterface);
 		const response = await fetch.POSTJSON('getAsanaProjectData', {});
 		const projects: {name: string, id: string}[] = [];
@@ -813,7 +815,7 @@ export class Miners {
 		}
 	};
 
-	consideredLockIDs: any = [];
+	consideredLockIDs: number[] = [];
 	considerLocking = async (id?: number) => {
 		let ids: number[] = [];
 		if (!id) {
@@ -836,14 +838,14 @@ export class Miners {
 
 	considerUnlocking = async () => {
 		const _MinersInterface: iMinersMethods = get(MinersInterface);
-		let ids: any = [];
+		let ids: number[] = [];
 		if (_MinersInterface.miners.edit.bulk) {
 			const selectedAssets = await this.getBulkAssets();
-			ids = selectedAssets.map((i: any) => i.id);
+			ids = selectedAssets.map((i: iAccountNFTAsset) => i.id);
 		} else if (_MinersInterface.miners.edit.data && _MinersInterface.miners.edit.data.id) {
 			ids = [_MinersInterface.miners.edit.data.id];
 		}
-		ids = ids.filter((i: any) => this.consideredLockIDs.includes(i));
+		ids = ids.filter((i: number) => this.consideredLockIDs.includes(i));
 
 		if (ids) {
 			await this.lockAsset(ids, true);
@@ -853,8 +855,8 @@ export class Miners {
 
 	exportAssets = async (type: number) => {
 		const _MinersInterface = get(MinersInterface);
-		const selectedAssets = _MinersInterface.ui.checkedRows.filter((a: any) => a.checked === true);
-		const selectedAssetsIDs = Array.from(selectedAssets, (i: any) => i.id);
+		const selectedAssets = _MinersInterface.ui.checkedRows.filter((a: iAccountNFTAsset) => a.checked === true);
+		const selectedAssetsIDs = Array.from(selectedAssets, (i: iAccountNFTAsset) => i.id);
 
 		const response = await fetch.POSTJSON('ExportNFTAssets', { assetIDs: [...selectedAssetsIDs], responseType: type });
 		if (response.ok) {
