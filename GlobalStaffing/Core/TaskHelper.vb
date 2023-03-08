@@ -2,7 +2,6 @@
 Imports System.Runtime.CompilerServices
 Imports System.Threading
 Imports System.Threading.Tasks
-Imports Soss.Client
 
 Namespace Core
     Public Module TaskExtensions
