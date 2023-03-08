@@ -606,7 +606,7 @@ export class Miners {
 		const grid = document.getElementById('workersGrid');
 		if (!grid) return;
 		const gridWidth = grid.clientWidth;
-		const tempTRs: any = grid.querySelectorAll('.g-r-active-temp-content');
+		const tempTRs: NodeListOf<HTMLElement> = grid.querySelectorAll('.g-r-active-temp-content');
 		for (const i of tempTRs) {
 			i.style.width = gridWidth + 'px';
 		}
@@ -628,8 +628,8 @@ export class Miners {
 
 	checkAllRows = (checked: boolean) => {
 		const _MinersInterface = get(MinersInterface);
-		const checkboxes: any = _MinersInterface.ui.checkedRows;
-		const newArray = checkboxes.map((item: any) => Object.assign({ id: item['id'], checked: checked, lock: item['lock'] }));
+		const checkboxes: iAccountNFTAsset[] = _MinersInterface.ui.checkedRows;
+		const newArray = checkboxes.map((item: iAccountNFTAsset) => Object.assign({ id: item['id'], checked: checked, lock: item['lock'] }));
 		updateStore.store = MinersInterface;
 		updateStore.object = 'ui';
 		updateStore.key = 'checkedRows';
@@ -637,7 +637,7 @@ export class Miners {
 		updateStore.update();
 	};
 
-	sortTags = async (IDs: any) => {
+	sortTags = async (IDs: string[]) => {
 		const ids = IDs.length ? IDs : [];
 		const response = await fetch.POSTJSON('SaveNFTAssetTagOrder', { IDs: ids });
 
