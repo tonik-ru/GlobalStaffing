@@ -95,7 +95,7 @@
 
 	let compactView = true;
 
-	const handleDetailsClick = async (event: tMouseEvent, i: number, id: string | number) => {
+	const handleDetailsClick = async (event: tMouseEvent, i: number, id: number) => {
 		if (!event) return;
 		let target = event.target;
 		if ((target as Element).classList.contains('bbCB_b') || (target as Element).closest('.bbCB_b')) return;
@@ -190,7 +190,7 @@
 		}
 	};
 
-	const handleClick = (event: tMouseEvent, index: number, id: string | number) => {
+	const handleClick = (event: tMouseEvent, index: number, id: number) => {
 		handleDetailsClick(event, index, id);
 	};
 

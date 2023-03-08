@@ -413,9 +413,9 @@ interface iCryptoCoinView1 {
 }
 
 interface iLookupItem {
-	ID: string;
-	Value: string;
-	Selected: boolean;
+	ID?: string | number | undefined;
+	Value?: string;
+	Selected?: boolean;
 }
 
 interface iAnnouncement {
@@ -697,9 +697,9 @@ interface iAccountNFTAttachment {
 }
 
 interface iAccountNFTAssetLock {
-	LockBy: iLookupItem;
+	LockBy: iLookupItem | null;
 	LockDate: string;
-	systemLock: boolean;
+	systemLock?: boolean;
 
 	VersionStamp: number;
 	status: eStatus;
