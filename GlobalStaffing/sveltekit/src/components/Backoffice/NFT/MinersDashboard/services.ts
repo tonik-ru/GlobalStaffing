@@ -460,7 +460,7 @@ export class Miners {
 		}
 	};
 
-	addNewTag = async (tag: any, emoji: any, color: any, dueDate: any) => {
+	addNewTag = async (tag: string, emoji: string, color: string, dueDate: string) => {
 		if (!tag) return;
 		const _MinersInterface: iMinersMethods = get(MinersInterface);
 		// let existingTags = _MinersInterface.miners.tags;
