@@ -256,8 +256,8 @@ export class Miners {
 	reinitCheckedRows = async () => {
 		const _MinersInterface = get(MinersInterface);
 		const _Assets: iAccountNFTAsset[] = get(Assets);
-		const checkedRows = _MinersInterface.ui.checkedRows.filter((i: any) => i.checked);
-		const checkedRowsIDs = Array.from(checkedRows, (i: any) => i.id);
+		const checkedRows = _MinersInterface.ui.checkedRows.filter((i: iAccountNFTAsset) => i.checked);
+		const checkedRowsIDs = Array.from(checkedRows, (i: iAccountNFTAsset) => i.id);
 		_MinersInterface.ui.checkedRows = _Assets.map((item) =>
 			Object.assign({ id: item['id'], checked: checkedRowsIDs.includes(item['id']) ? true : false, lock: item['lock'], nftID: item['nftID'] })
 		); // necessary for svelte value bind to work!
@@ -269,10 +269,10 @@ export class Miners {
 		return _MinersInterface.ui.checkedRows;
 	};
 
-	editMiner = async (asset: any) => {
+	editMiner = async (asset: iAccountNFTAsset) => {
 		await this.considerLocking(asset.id);
 
-		const existingImages = asset.images.map((i: any) => i.filename);
+		const existingImages = asset.images.map((i: iAccountNFTAttachment) => i.filename);
 
 		const minerEdit = {
 			edit: true,
@@ -299,7 +299,7 @@ export class Miners {
 		multiUpdateStore.update();
 	};
 
-	editMinerTags = async (asset: any) => {
+	editMinerTags = async (asset: iAccountNFTAsset) => {
 		await this.considerLocking(asset.id);
 
 		const minerEdit = {
@@ -316,8 +316,8 @@ export class Miners {
 		await this.considerLocking();
 
 		const assets = await this.getBulkAssets();
-		const combinedTags: any = [];
-		assets.forEach((asset: any) => {
+		const combinedTags: iAccountNFTAssetTag[] = [];
+		assets.forEach((asset: iAccountNFTAsset) => {
 			combinedTags.push(...asset.tags);
 		});
 		const minerEdit = {
@@ -331,18 +331,18 @@ export class Miners {
 	};
 
 	getBulkAssets = async () => {
-		const _Assets = get(Assets);
+		const _Assets: iAccountNFTAsset[] = get(Assets);
 		const _MinersInterface = get(MinersInterface);
-		let selectedAssets = _MinersInterface.ui.checkedRows.filter((a: any) => a.checked === true);
-		const selectedAssetsIDs = Array.from(selectedAssets, (i: any) => i.id);
-		return (selectedAssets = _Assets.filter((i: any) => selectedAssetsIDs.includes(i.id)));
+		let selectedAssets: iAccountNFTAsset[] = _MinersInterface.ui.checkedRows.filter((a: iAccountNFTAsset) => a.checked === true);
+		const selectedAssetsIDs = Array.from(selectedAssets, (i: iAccountNFTAsset) => i.id);
+		return (selectedAssets = _Assets.filter((i: iAccountNFTAsset) => selectedAssetsIDs.includes(i.id)));
 	};
 
 	saveMiner = async (bulk = false) => {
 		const _MinersInterface = get(MinersInterface);
 
-		let imagesData = undefined;
-		let assets = [];
+		let imagesData: string[] | undefined = undefined;
+		let assets: iAccountNFTAsset | iAccountNFTAsset[] | undefined = undefined;
 		if (!bulk) {
 			assets = _MinersInterface.miners.edit.data;
 			const images = _MinersInterface.miners.edit.newImages;
@@ -355,15 +355,17 @@ export class Miners {
 				}
 			}
 			if (_MinersInterface.miners.edit.removedImages.length) {
-				for (const image of assets['images']) {
-					if (_MinersInterface.miners.edit.removedImages.includes(image.filename)) {
-						image['status'] = 4;
+				if (assets) {
+					for (const image of assets['images']) {
+						if (_MinersInterface.miners.edit.removedImages.includes(image.filename)) {
+							image['status'] = 4;
+						}
 					}
 				}
 			}
 		} else {
-			const selectedAssets: any = await this.getBulkAssets();
-			const newAssetsData = [];
+			const selectedAssets: iAccountNFTAsset[] = await this.getBulkAssets();
+			const newAssetsData: iAccountNFTAsset[] = [];
 			for (const asset of selectedAssets) {
 				newAssetsData.push({ ...asset, ..._MinersInterface.miners.edit.data, status: 3 });
 			}
@@ -393,15 +395,16 @@ export class Miners {
 
 	assignTags = async (bulk = false) => {
 		const _MinersInterface = get(MinersInterface);
-		let passObj = [];
+		let passObj: iAccountNFTAsset[] = [];
 		if (bulk) {
-			const selectedAssets: any = await this.getBulkAssets();
-			const keptTags = _MinersInterface.miners.edit.data;
-			const keptTagsIDs = keptTags.map((i: any) => i.id);
+			const selectedAssets: iAccountNFTAsset[] = await this.getBulkAssets();
+			const keptTags: iAccountNFTAssetTag[] | undefined = _MinersInterface.miners.edit.data?.tags;
+			let keptTagsIDs: string[] = [];
+			if (keptTags) keptTagsIDs = keptTags.map((i: iAccountNFTAssetTag) => i.id);
 
 			for (const asset of selectedAssets) {
 				// remove tags
-				const aTags = [];
+				const aTags: iAccountNFTAssetTag[] = [];
 				for (const tag of asset.tags) {
 					// keep only tags that were not removed (remove tags)
 					if (keptTagsIDs.length) {
@@ -424,7 +427,7 @@ export class Miners {
 
 			passObj = selectedAssets;
 		} else {
-			passObj = [{ ..._MinersInterface.miners.edit.data, forceSaveTags: true }];
+			if (_MinersInterface.miners.edit.data) passObj = [{ ..._MinersInterface.miners.edit.data, forceSaveTags: true }];
 		}
 		const response = await fetch.POSTJSON('saveNFTAsset', { assets: passObj });
 		if (response.ok) {
@@ -459,7 +462,7 @@ export class Miners {
 
 	addNewTag = async (tag: any, emoji: any, color: any, dueDate: any) => {
 		if (!tag) return;
-		const _MinersInterface = get(MinersInterface);
+		const _MinersInterface: iMinersMethods = get(MinersInterface);
 		// let existingTags = _MinersInterface.miners.tags;
 		// if (existingTags.filter(t => t === tag).length > 0) return;
 		const newTag = { id: -1, tag: tag, icon: emoji, color: color, dueDate, status: 2 };
@@ -478,7 +481,7 @@ export class Miners {
 		}
 	};
 
-	updateTag = async (tag: any) => {
+	updateTag = async (tag: iAccountNFTAssetTag) => {
 		if (!tag) return;
 
 		const updateTag = { ...tag, status: 3 };
@@ -486,9 +489,9 @@ export class Miners {
 		if (tags.ok) await this.loadUserTags();
 	};
 
-	lockAsset = async (ID?: any, systemLock?: any) => {
-		const _accountInformation: any = get(accountInformation);
-		const _Assets = get(Assets);
+	lockAsset = async (ID?: any, systemLock?: boolean) => {
+		const _accountInformation: Partial<iSessionSettingsOutput> = get(accountInformation);
+		const _Assets: iAccountNFTAsset[] = get(Assets);
 
 		let IDarray: any = [];
 		if (ID) {
@@ -811,15 +814,15 @@ export class Miners {
 	};
 
 	consideredLockIDs: any = [];
-	considerLocking = async (id?: any) => {
+	considerLocking = async (id?: number) => {
 		let ids: any = [];
 		if (!id) {
 			let selectedAssets: any[] = await this.getBulkAssets();
 			selectedAssets = selectedAssets.filter((i: any) => !i.lock.LockBy);
 			ids = selectedAssets.map((i: any) => i.id);
 		} else {
-			const _Assets = get(Assets);
-			const selectedAsset: any = _Assets.filter((i: any) => i.id == id);
+			const _Assets: iAccountNFTAsset[] = get(Assets);
+			const selectedAsset: iAccountNFTAsset[] = _Assets.filter((i: iAccountNFTAsset) => i.id == id);
 			if (selectedAsset.length && !selectedAsset[0].lock.LockBy) {
 				ids = [id];
 			}
@@ -832,7 +835,7 @@ export class Miners {
 	};
 
 	considerUnlocking = async () => {
-		const _MinersInterface = get(MinersInterface);
+		const _MinersInterface: iMinersMethods = get(MinersInterface);
 		let ids: any = [];
 		if (_MinersInterface.miners.edit.bulk) {
 			const selectedAssets = await this.getBulkAssets();
