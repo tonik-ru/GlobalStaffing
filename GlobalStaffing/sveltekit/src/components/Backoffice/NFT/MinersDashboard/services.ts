@@ -416,7 +416,7 @@ export class Miners {
 				asset.tags = aTags;
 
 				// assign tag
-				const currentTagsIDs = asset.tags.map((i: any) => i.id);
+				const currentTagsIDs = asset.tags.map((i: iAccountNFTAssetTag) => i.id);
 				for (const newTag of _MinersInterface.miners.edit.bulkAssignedTags) {
 					if (currentTagsIDs.length && currentTagsIDs.includes(newTag.id)) continue;
 					asset.tags.push(newTag);
