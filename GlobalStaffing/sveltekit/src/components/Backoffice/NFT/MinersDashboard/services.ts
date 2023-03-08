@@ -12,7 +12,7 @@ const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
 const modal = new ModalCreate();
 
-const MinersMethods: any = {
+const MinersMethods: iMinersMethods = {
 	ui: {
 		checkedRows: [],
 		activeRows: [],
@@ -111,14 +111,14 @@ const MinersMethods: any = {
 export const MinersInterface = writable(clone(MinersMethods));
 
 export const AssetsData = writable({});
-export const Assets: any = writable([]);
+export const Assets: Writable<iAccountNFTAsset[]> = writable([]);
 export const NFTs = writable([]);
 
 export class Miners {
 	setURL = async () => {
-		const _MinersInterface: any = get(MinersInterface);
+		const _MinersInterface: iMinersMethods = get(MinersInterface);
 
-		const _URLParams: any = new URLParams();
+		const _URLParams: URLParams = new URLParams();
 
 		_URLParams.set('brands', _MinersInterface.search.apiParameters.brands);
 		_URLParams.set('models', _MinersInterface.search.apiParameters.models);
@@ -134,9 +134,9 @@ export class Miners {
 	};
 
 	getURL = async () => {
-		const _MinersInterface: any = get(MinersInterface);
+		const _MinersInterface: iMinersMethods = get(MinersInterface);
 
-		const _URLParams: any = new URLParams();
+		const _URLParams: URLParams = new URLParams();
 		const params: any = _URLParams.entries();
 		if (params.length) {
 			for (const param of params) {
@@ -240,7 +240,7 @@ export class Miners {
 
 		const response = await fetch.POSTJSON('getNFTAsset', { ..._MinersInterface.search.apiParameters, refresh });
 		if (response.ok) {
-			const res = await response.json();
+			const res: iGetNFTAssetResult = await response.json();
 			await this.spreadAPIData(res);
 
 			this.setURL();
@@ -251,7 +251,7 @@ export class Miners {
 
 	reinitCheckedRows = async () => {
 		const _MinersInterface = get(MinersInterface);
-		const _Assets = get(Assets);
+		const _Assets: iAccountNFTAsset[] = get(Assets);
 		const checkedRows = _MinersInterface.ui.checkedRows.filter((i: any) => i.checked);
 		const checkedRowsIDs = Array.from(checkedRows, (i: any) => i.id);
 		_MinersInterface.ui.checkedRows = _Assets.map((item) =>
@@ -443,7 +443,7 @@ export class Miners {
 	loadUserTags = async () => {
 		const tags = await fetch.POSTJSONSILENT('getNFTAssetTags', {});
 		if (tags.ok) {
-			const resTags = await tags.json();
+			const resTags: iAccountNFTAssetTagCategory[] = await tags.json();
 
 			updateStore.store = MinersInterface;
 			updateStore.object = 'search.userTags';
@@ -466,7 +466,7 @@ export class Miners {
 		}
 	};
 
-	deleteTag = async (tag: any) => {
+	deleteTag = async (tag: iAccountNFTAssetTag) => {
 		const deleteTag = { ID: tag.id, Value: '', status: 4 };
 		const tags = await fetch.POSTJSON('saveNFTAssetTag', deleteTag);
 		if (tags.ok) {
@@ -643,13 +643,13 @@ export class Miners {
 		const _MinersInterface = get(MinersInterface);
 		const response = await fetch.POSTJSON('GetNFTAssetDetails', { assetID: asset.id });
 		if (response.ok) {
-			const res = await response.json();
+			const res: iAccountNFTAsset = await response.json();
 
-			let tasks = [];
-			let tickets = [];
+			let tasks: iAccountNFTAssetTask[] = [];
+			let tickets: iAccountNFTAssetTask[] = [];
 			if (res.tasks && res.tasks.length) {
-				tasks = res.tasks.filter((i: any) => i.platform == 1);
-				tickets = res.tasks.filter((i: any) => i.platform != 1);
+				tasks = res.tasks.filter((i: iAccountNFTAssetTask) => i.platform == 1);
+				tickets = res.tasks.filter((i: iAccountNFTAssetTask) => i.platform != 1);
 			}
 
 			multiUpdateStore.store = MinersInterface;
@@ -704,15 +704,15 @@ export class Miners {
 	viewAsana = async (asset?: any) => {
 		const _MinersInterface = get(MinersInterface);
 		const response = await fetch.POSTJSON('getAsanaProjectData', {});
-		const projects = [];
+		const projects: {name: string, id: string}[] = [];
 		if (response.ok) {
-			const res = await response.json();
+			const res: iAsanaTeam[] = await response.json();
 
 			if (res && res.length) {
 				for (const department of res) {
-					for (const project of department.projects) {
-						project.name = project.name + ` (${department.name})`;
-						projects.push({ name: project.name, id: project.id });
+					for (const project of department.Projects) {
+						project.Name = project.Name + ` (${department.Name})`;
+						projects.push({ name: project.Name, id: project.ID });
 					}
 				}
 			}
@@ -720,9 +720,9 @@ export class Miners {
 			if (asset != undefined) {
 				_MinersInterface.asana.apiParameters.assetIDs = [asset.id];
 			} else {
-				const selectedAssets: Array<object> = await this.getBulkAssets();
+				const selectedAssets: iAccountNFTAsset[] = await this.getBulkAssets();
 				if (selectedAssets.length) {
-					_MinersInterface.asana.apiParameters.assetIDs = selectedAssets.map((i: any) => i['id']);
+					_MinersInterface.asana.apiParameters.assetIDs = selectedAssets.map((i: iAccountNFTAsset) => i['id']);
 				}
 			}
 
@@ -736,23 +736,23 @@ export class Miners {
 		}
 	};
 
-	prepareAsanaProject = async (projectID: string | number) => {
+	prepareAsanaProject = async (projectID: string | number | undefined) => {
 		const _MinersInterface = get(MinersInterface);
-		let fields = [];
-		let departmentID = 0;
-		let departmentUsers = [];
-		let projectUsers = [];
+		let fields: iCustomField[] = [];
+		let departmentID = '';
+		let departmentUsers: iUser[] = [];
+		let projectUsers: iUser[] = [];
 		for (const d of _MinersInterface.asana.data) {
-			projectLoop: for (const project of d['projects']) {
-				if (project['id'] == projectID) {
-					fields = project['fields'];
-					departmentID = d['id'];
-					projectUsers = d['users'];
+			projectLoop: for (const project of d['Projects']) {
+				if (project['ID'] == projectID) {
+					fields = project['Fields'];
+					departmentID = d['ID'];
+					projectUsers = d['Users'];
 					break projectLoop;
 				}
 			}
 			if (departmentID) {
-				departmentUsers = d['users'];
+				departmentUsers = d['Users'];
 				break;
 			}
 		}
@@ -876,7 +876,7 @@ export class Miners {
 			_MinersInterface.miners.owner.affectedAssets = selectedAssets;
 		}
 		if (response.ok) {
-			const res = await response.json();
+			const res: iAccountNFTAssetTag[] = await response.json();
 			multiUpdateStore.store = MinersInterface;
 			multiUpdateStore.set = [
 				{ object: 'miners.owner.listOfAllCustomers', value: res },
@@ -953,7 +953,7 @@ export class Miners {
 		}
 		const response = await fetch.POSTJSON('getNFTStatsByGroup', { type: _MinersInterface.miners.stats.type, assetIDs });
 		if (response.ok) {
-			const res = await response.json();
+			const res: iGetNFTStatsResult = await response.json();
 			multiUpdateStore.store = MinersInterface;
 			multiUpdateStore.set = [
 				{ object: 'miners.stats.open', value: true },
@@ -965,7 +965,7 @@ export class Miners {
 	};
 }
 
-const CreditsMethods = {
+const CreditsMethods: iCreditsMethods = {
 	ui: {
 		issueNewCredit: false,
 		listOfCustomers: [],
@@ -1013,8 +1013,8 @@ export class Credits {
 	issueNewCredit = async () => {
 		const _CreditsInterface = get(CreditsInterface);
 		const _allTokens = get(allTokens);
-		const creditCoin = _allTokens.filter((i: any) => i.isCredit);
-		if (creditCoin.length) creditCoin.map((i: any) => i.coinCode);
+		const creditCoin = _allTokens?.filter((i: iCryptoCoinView1) => i.isCredit);
+		if (creditCoin?.length) creditCoin.map((i: iCryptoCoinView1) => i.coinCode);
 		const customers = await this.getCustomers();
 
 		_CreditsInterface.ui.listOfCoins = creditCoin;
@@ -1069,7 +1069,7 @@ export class Credits {
 	getCustomers = async () => {
 		const response = await fetch.POSTJSON('getCustomersForCredit', {});
 		if (response.ok) {
-			const res = await response.json();
+			const res: iAccountNFTAssetTag[] = await response.json();
 			return res;
 		}
 	};
