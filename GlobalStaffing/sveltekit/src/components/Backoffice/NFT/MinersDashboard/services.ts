@@ -860,7 +860,7 @@ export class Miners {
 
 		const response = await fetch.POSTJSON('ExportNFTAssets', { assetIDs: [...selectedAssetsIDs], responseType: type });
 		if (response.ok) {
-			const res = await response.json();
+			const res: string = await response.json();
 			// console.log(res);
 
 			if (type == 2) {
