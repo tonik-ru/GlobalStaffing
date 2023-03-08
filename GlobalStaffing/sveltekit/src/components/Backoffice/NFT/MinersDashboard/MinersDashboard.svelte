@@ -202,12 +202,12 @@
 		return item.tags.filter((i: iAccountNFTAssetTag) => i.dueDate && !i.dueDate.startsWith('000'));
 	};
 
-	const getFilteredTagsByIcon = (item: any) => {
-		return item.tags.filter((i: any) => i.icon);
+	const getFilteredTagsByIcon = (item: iAccountNFTAsset) => {
+		return item.tags.filter((i: iAccountNFTAssetTag) => i.icon);
 	};
 
-	const getFilteredTagsByColor = (item: any) => {
-		return item.tags.filter((i: any) => i.color);
+	const getFilteredTagsByColor = (item: iAccountNFTAsset) => {
+		return item.tags.filter((i: iAccountNFTAssetTag) => i.color);
 	};
 </script>
 
