@@ -137,7 +137,7 @@ export class Miners {
 		const _MinersInterface: iMinersMethods = get(MinersInterface);
 
 		const _URLParams: URLParams = new URLParams();
-		const params: any = _URLParams.entries();
+		const params: Record<number | string, string>[] = _URLParams.entries();
 		if (params.length) {
 			for (const param of params) {
 				let filters = _MinersInterface.search.apiParameters[Object.keys(param)[0]];
@@ -183,12 +183,12 @@ export class Miners {
 		this.loadAssets();
 	};
 
-	handleAPIResponse = async (detail: any) => {
+	handleAPIResponse = async (detail: CustomEvent<iGetNFTAssetResult>) => {
 		this.setURL();
 		await this.spreadAPIData(detail.detail);
 	};
 
-	spreadAPIData = async (response: any) => {
+	spreadAPIData = async (response: iGetNFTAssetResult) => {
 		if (!response) return;
 		/* testing if this is ok with performance */
 		if (response.assets && response.assets.length) {
