@@ -1010,7 +1010,7 @@ export class Credits {
 		if (creditCoins.length) {
 			const response = await fetch.POSTJSON('GetTransactions', { ..._CreditsInterface.transactions, credits: true });
 			if (response.ok) {
-				const res = await response.json();
+				const res: iTransactionViewCredit[] = await response.json();
 				updateStore.store = CreditsInterface;
 				updateStore.object = 'ui.transactionGrid';
 				updateStore.value = res;
@@ -1035,13 +1035,13 @@ export class Credits {
 	};
 
 	createCredit = async (authed: boolean) => {
-		const _CreditsInterface = get(CreditsInterface);
+		const _CreditsInterface: iCreditsMethods = get(CreditsInterface);
 		if (!authed) {
 			_CreditsInterface.credit.authentication = {};
 		}
 		const response = await fetch.POSTJSON('createCredit', _CreditsInterface.credit);
 		if (response.ok) {
-			const res = await response.json();
+			const res: iCreateCreditResult = await response.json();
 			let success = false;
 
 			if (res && res.authentication && res.authentication.success) {
@@ -1051,8 +1051,13 @@ export class Credits {
 			}
 
 			if (authed && success) {
-				const customer: any = _CreditsInterface.ui.listOfCustomers.filter((i: any) => i.id == _CreditsInterface.credit.toCustomerID);
-				const customerName = customer.length ? customer[0].tag : `ID: ${_CreditsInterface.credit.toCustomerID}`;
+				let customerName = '';
+
+				if (_CreditsInterface.ui.listOfCustomers) {
+					const customer: iAccountNFTAssetTag[] = _CreditsInterface.ui.listOfCustomers.filter((i: iAccountNFTAssetTag) => i.id == _CreditsInterface.credit.toCustomerID.toString());
+					customerName = customer.length ? customer[0].tag : `ID: ${_CreditsInterface.credit.toCustomerID}`;
+				}
+
 				modal.modalType = 'Success';
 				modal.modalOpen = true;
 				modal.modalTitle = 'Credit Issued';
