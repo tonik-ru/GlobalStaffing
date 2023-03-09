@@ -1783,7 +1783,7 @@ interface iHeatmapBin {
 interface iHeatmapShelf {
 	type: string;
 	name: string;
-	data: iHeatmapBin[];
+	data: iHeatmapBin[] | Record<string, iHeatmapBin>;
 	binStart: number;
 	binEnd: number;
 }
@@ -1792,7 +1792,7 @@ interface iHeatmapAisle {
 	type: string;
 	lowerBetter: boolean;
 	name: string;
-	data: iHeatmapShelf[];
+	data: iHeatmapShelf[] | Record<string, Record<string, iHeatmapBin>>;
 
 	shelfCount: number;
 	binPerShelfCount: number;
