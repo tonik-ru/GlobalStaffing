@@ -13,7 +13,7 @@
 	let advanced = $device.desktop ? true : false;
 	const _eAccountType = eAccountType;
 	const getETransactionType = (item: any) => {
-		return eTransactionType[item.type as eTransactionType];
+		return cTransactionType[item.type as tCTransactionTypeKeys];
 	};
 </script>
 

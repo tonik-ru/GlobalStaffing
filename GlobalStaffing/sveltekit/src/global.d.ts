@@ -33,7 +33,7 @@ class cUserDetails {
 	verified = false;
 }
 
-const eTransactionType = {
+const cTransactionType = {
 	'0': 'Unknown',
 	'1': 'Incoming',
 	'2': 'ServiceFee',
@@ -357,11 +357,38 @@ enum eTransactionStatus {
     bbBurn = 9
 }
 
+enum eTransactionType {
+    Unknown = 0,
+    Incoming = 1,
+    ServiceFee = 2,
+    ServiceTax = 3,
+    ExchangeFee = 4,
+    Vendor = 5,
+    VendorAutoPay = 6,
+    Reserved_NonTaxable = 7,
+    Refund = 8,
+    Transfer = 9,
+    ServiceReplenish = 10,
+    Consolidation = 11,
+    ForwardIncoming = 12,
+    AccountClosing = 13
+}
+
+enum eTransferSpeed {
+    Auto = 0,
+    Safe = 1,
+    Normal = 2,
+    Fast = 3,
+    Urgent = 4,
+    Immediate = 10
+}
+
+
 type tExchangeTypeKeys = keyof typeof eExchangeTypes;
 
 type tTransactionStatusesKeys = keyof typeof eTransactionStatuses;
 
-type tETransactionTypeKeys = keyof typeof eTransactionType;
+type tCTransactionTypeKeys = keyof typeof cTransactionType;
 
 type tProfileTypeKeys = keyof typeof eProfileTypes;
 
@@ -1539,3 +1566,122 @@ interface iMinersMethods {
 		dataReady: boolean,
 	},
 };
+
+interface iSaveNFTAssetResult {
+    assets: iAccountNFTAsset[];
+    errors: iDataItem[];
+}
+
+interface iSaveNFTAssetBulkResult {
+    errors: iDataItem[];
+    matchFound: string[];
+    matchNotFound: string[] | undefined;
+    totalEntries: number;
+}
+
+interface iTransactionDetail {
+    id: number;
+    transactionID: number;
+    intermediateID: number;
+    reserveID: number;
+    investID: number;
+    dt: string;
+    txID: string;
+    rawTx: string;
+    fromWallet: string;
+    toWallet: string;
+    fromCoinCode: string;
+    fromAmount: number;
+    gasLimit: number;
+    gasPrice: number;
+    nonce: number;
+    isGas: boolean;
+    groupID: string;
+    customerID: number;
+    transactionSpeed: number;
+    privateKeyID: string;
+    signerKeyID: string;
+    Status?: boolean;
+    FiatCode: string;
+    GasUsed: number;
+    GasFiat: number;
+    Network: string;
+    BlockNumber: number;
+    ThemeId: number;
+}
+
+interface iTransactionView1 {
+    ID: number;
+    scheduleID: number;
+    profileID: number;
+    fromAddress: string;
+    toAddress: string;
+    fromCoinCode: string;
+    toCoinCode: string;
+    fromAmount: number;
+    fromAmountFiat: number;
+    fromAmountCoinPrice: number;
+    toAmount: number;
+    toAmountFiat: number;
+    txID: string;
+    confirmStatus: eTransactionStatus;
+    confirmDate: string;
+    type: eTransactionType;
+    createDate: string;
+    notes: string;
+    externalPrivateInvoiceID: number;
+    externalPrivateInvoiceDetails: boolean;
+    name: string;
+    description: string;
+    invoice: string;
+    po: string;
+    transactionSpeed: eTransferSpeed;
+    profileType: number;
+    exchangeTicketID: number;
+    WithdrawInvoiceID: string;
+    exchangePauseReason: number;
+    estimateFee: number;
+    network: string;
+    reserveCount: number;
+    cancelBy: number;
+    Details: iTransactionDetail[];
+    fromWalletBB: string;
+    toWalletBB: string;
+    txIDBB: string;
+    confirmStatusBB: eTransactionStatus;
+    lastError: string;
+    detailError: string;
+    withdrawBankName: string;
+    exchangeData: string;
+    timeToComplete: number;
+    withdrawExchangeID: number;
+    agreement: string;
+    subTotal: number;
+    runningBalance: number;
+    toGroupID: number;
+    fromGroupID: number;
+
+    feeStatus: eTransactionStatus;
+    gasStatus: eTransactionStatus;
+
+    Account: iAccountView1;
+
+    processState: number;
+    processStateText: string;
+    etaText: string;
+    allowCancel: boolean;
+    allowExpedite: boolean;
+    allowChangeSource: boolean;
+    inputNeeded: boolean;
+    inputResetNeeded: boolean;
+    outgoing: boolean;
+    debit: boolean;
+    blockchainURL: string;
+    sourceBlockchainURL: string;
+    destinationBlockchainURL: string;
+}
+
+interface iGetTransactionsResult {
+    transactions: iTransactionView1[];
+    pendingRefund: number;
+}
