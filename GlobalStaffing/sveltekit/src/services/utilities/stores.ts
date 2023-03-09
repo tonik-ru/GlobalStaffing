@@ -111,7 +111,7 @@ export const gasInfo = derived(sessionSettings, ($sessionSettings: iSessionSetti
 });
 export const balanceChange = writable(false);
 
-export const accounts: any = writable([]);
+export const accounts: Writable<iAccountView3[]> = writable([]);
 export const apps = writable<tApps>([]);
 export const accountsIncludingSub = writable<any[]>([]); // TODO: bring real type object
 export const availableAssets = writable(undefined);

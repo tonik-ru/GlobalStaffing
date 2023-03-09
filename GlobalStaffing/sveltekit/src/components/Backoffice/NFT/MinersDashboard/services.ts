@@ -912,7 +912,7 @@ export class Miners {
 			newOwnerLocationID = newOwnerLocation.location.id;
 		}
 		let locationMismatch = false;
-		const findNFTs: any = _NFTs.filter((i: any) => assetsNFTIDs.includes(i.id));
+		const findNFTs: iAccountNFT[] = _NFTs.filter((i: iAccountNFT) => assetsNFTIDs.includes(i.id));
 		for (const n of findNFTs) {
 			if (n.location && n.location.id != newOwnerLocationID) {
 				locationMismatch = true;
@@ -948,14 +948,14 @@ export class Miners {
 		}
 	};
 
-	showStats = async (asset?: any) => {
+	showStats = async (asset?: iAccountNFTAsset) => {
 		const _MinersInterface = get(MinersInterface);
-		let assetIDs = [];
+		let assetIDs: number[] = [];
 		if (asset) {
 			assetIDs.push(asset.id);
 		} else {
 			const selectedAssets = await this.getBulkAssets();
-			assetIDs = selectedAssets.map((i: any) => i.id);
+			assetIDs = selectedAssets.map((i: iAccountNFTAsset) => i.id);
 			if (!assetIDs.length) {
 				assetIDs = _MinersInterface.miners.stats.assetIDs;
 			}
@@ -1004,8 +1004,8 @@ export const CreditsInterface = writable(clone(CreditsMethods));
 export class Credits {
 	loadCredits = async () => {
 		const _CreditsInterface = get(CreditsInterface);
-		const _accountsIncludingSub = get(accounts);
-		const creditCoins = _accountsIncludingSub.filter((i: any) => i.isCreditAccount);
+		const _accountsIncludingSub: iAccountView3[] = get(accounts);
+		const creditCoins = _accountsIncludingSub.filter((i: iAccountView3) => i.isCreditAccount);
 		// let accountID = creditCoins.length ? creditCoins[0].id : 0;
 		if (creditCoins.length) {
 			const response = await fetch.POSTJSON('GetTransactions', { ..._CreditsInterface.transactions, credits: true });
