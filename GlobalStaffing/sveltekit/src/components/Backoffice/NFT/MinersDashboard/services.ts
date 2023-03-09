@@ -781,9 +781,9 @@ export class Miners {
 
 	assignAsana = async (ids?: Array<number>) => {
 		const _MinersInterface = get(MinersInterface);
-		const fields = [];
+		const fields: {id: string, value: string }[] = [];
 		for (const field of _MinersInterface.asana.fields) {
-			fields.push({ id: field.id, value: field['_selectedValue'] });
+			fields.push({ id: field.ID, value: field.Name });
 		}
 		if (ids && ids.length) {
 			_MinersInterface.asana.apiParameters.assetIDs = ids;
@@ -793,7 +793,7 @@ export class Miners {
 
 		const response = await fetch.POSTJSON('saveAsanaTask', passObj);
 		if (response.ok) {
-			const res = await response.json();
+			const res: iSaveAsanaTaskResult = await response.json();
 
 			const task = res.tasks && res.tasks.length ? res.tasks[0] : undefined;
 
@@ -1089,7 +1089,7 @@ export class Credits {
 	};
 }
 
-const DashboardMethods: any = {
+const DashboardMethods: iDashboardMethods = {
 	ui: {
 		somehting: false,
 	},
@@ -1136,7 +1136,7 @@ export const powerType = (type: keyof typeof obj) => {
     End Enum
 */
 
-export const DashboardInterface = writable(clone(DashboardMethods));
+export const DashboardInterface: Writable<iDashboardMethods> = writable(clone(DashboardMethods));
 
 export class Dashboard {
 	getStats = async () => {
@@ -1145,14 +1145,14 @@ export class Dashboard {
 	};
 
 	getNFTLocations = async () => {
-		const _DashboardInterface = get(DashboardInterface);
+		const _DashboardInterface: iDashboardMethods = get(DashboardInterface);
 		const response = await fetch.POSTJSON('getNFTLocations', {});
-		let res;
+		let res: iAccountNFTLocation[] = [];
 		if (response.ok) {
 			res = await response.json();
 			if (res && res.length) {
 				if (_DashboardInterface.getNFTLocationHeatmap.payLoad.locationID) {
-					_DashboardInterface.getNFTLocations.selectedLocation = res.filter((i: any) => i.id === _DashboardInterface.getNFTLocationHeatmap.payLoad.locationID);
+					_DashboardInterface.getNFTLocations.selectedLocation = res.filter((i: iAccountNFTLocation) => i.id === _DashboardInterface.getNFTLocationHeatmap.payLoad.locationID);
 					if (_DashboardInterface.getNFTLocations.selectedLocation.length) {
 						_DashboardInterface.getNFTLocations.selectedLocation = _DashboardInterface.getNFTLocations.selectedLocation[0];
 					}
@@ -1172,22 +1172,22 @@ export class Dashboard {
 	};
 
 	getNFTLocationHeatmap = async () => {
-		const _DashboardInterface = get(DashboardInterface);
+		const _DashboardInterface: iDashboardMethods = get(DashboardInterface);
 		const response = await fetch.POSTJSON('getNFTLocationHeatmap', _DashboardInterface.getNFTLocationHeatmap.payLoad);
 		_DashboardInterface.getNFTLocationHeatmap.response = undefined;
 
-		const resParsed = [];
+		const resParsed: iHeatmapPod[] = [];
 		if (response.ok) {
-			let res = await response.json();
+			let res: iHeatmapPod[] = await response.json();
 
 			for (const pod of res) {
 				for (const isle of pod.data) {
-					const shelfDict: any = {};
-					const allBinNames: any = [];
-					const allShelfNames: any = [];
-					for (const shelf of isle.data) {
-						const binDict: any = {};
-						for (const bin of shelf.data) {
+					const shelfDict: Record<string, Record<string, iHeatmapBin>> = {};
+					const allBinNames: number[] = [];
+					const allShelfNames: number[] = [];
+					for (const shelf of isle.data as iHeatmapShelf[]) {
+						const binDict: Record<string, iHeatmapBin> = {};
+						for (const bin of shelf.data as iHeatmapBin[]) {
 							binDict[bin.name] = bin;
 							const nB = Number(bin.name);
 							if (!allBinNames.includes(nB)) allBinNames.push(nB);
