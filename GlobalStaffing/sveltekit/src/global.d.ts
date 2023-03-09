@@ -383,6 +383,13 @@ enum eTransferSpeed {
     Immediate = 10
 }
 
+enum eScheduleFrequency {
+    None = 0,
+    Daily = 1,
+    Weekly = 2,
+    Monthly = 3,
+    Annually = 4
+}
 
 type tExchangeTypeKeys = keyof typeof eExchangeTypes;
 
@@ -1684,4 +1691,46 @@ interface iTransactionView1 {
 interface iGetTransactionsResult {
     transactions: iTransactionView1[];
     pendingRefund: number;
+}
+
+interface iTransactionViewSchedule {
+    id: number;
+    payeeName: string;
+    payeeDescription: string;
+    type: string;
+    nextTransactoin: string;
+    amount: number;
+    coinCode: string;
+    lastTransaction: string;
+    nextTransaction: string;
+    active: boolean;
+    startDate: string;
+    endDate: string;
+    interval: eScheduleFrequency;
+    transactionID: number;
+
+    status: eStatus;
+}
+
+interface iTransactionViewQBO {
+    id: number;
+    dt: string;
+    type: string;
+    description: string;
+    recipient: string;
+    recipientID: number;
+    vendor: string;
+    category: string;
+    synced: string;
+    amount: number;
+}
+
+interface iTransactionViewBank {
+    dt: string;
+    type: string;
+    desciption: string;
+    merchantName: string;
+    merchantLocation: string;
+    amount: number;
+    status: string;
 }
