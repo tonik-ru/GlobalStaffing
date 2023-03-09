@@ -391,6 +391,15 @@ enum eScheduleFrequency {
     Annually = 4
 }
 
+enum ePowerType {
+	None = 0,
+	Grid = 1,
+	Coal = 2,
+	Gas = 3,
+	Hydro = 4,
+	Solar = 5
+}
+
 type tExchangeTypeKeys = keyof typeof eExchangeTypes;
 
 type tTransactionStatusesKeys = keyof typeof eTransactionStatuses;
@@ -1734,3 +1743,95 @@ interface iTransactionViewBank {
     amount: number;
     status: string;
 }
+
+interface iAccountNFTLocation {
+    id: number;
+    name: string;
+    contactName: string;
+    hostingSpaces: string;
+    phone: string;
+    company: string;
+    address1: string;
+    address2: string;
+    city: string;
+    state: string;
+    zip: string;
+    country: string;
+    powerType: ePowerType;
+    offline: number;
+    online: number;
+    repair: number;
+    totalUnits: number;
+    avgCost: number;
+    basePriceMarketPairID: number;
+    versionStamp: number;
+
+    attachments: iAccountNFTAttachment[];
+
+    status: eStatus;
+}
+
+interface iHeatmapBin {
+	type: string;
+	name: string;
+	value: number;
+	address: string;
+	empty: boolean;
+	level: number;
+}
+
+interface iHeatmapShelf {
+	type: string;
+	name: string;
+	data: iHeatmapBin[];
+	binStart: number;
+	binEnd: number;
+}
+
+interface iHeatmapAisle {
+	type: string;
+	lowerBetter: boolean;
+	name: string;
+	data: iHeatmapShelf[];
+
+	shelfCount: number;
+	binPerShelfCount: number;
+	binMinValue: number;
+	binMaxValue: number;
+
+	shelfStart: number;
+	shelfEnd: number;
+	binStart: number;
+	binEnd: number;
+}
+
+interface iHeatmapPod {
+	type: string;
+
+	name: string;
+	data: iHeatmapAisle[];
+}
+
+interface iDashboardMethods {
+	ui: {
+		somehting: boolean,
+	},
+	getNFTLocations: {
+		payLoad: {
+			powerType: undefined,
+			State: undefined,
+			Country: undefined,
+		},
+		response: iAccountNFTLocation[] | undefined,
+		selectedLocation: iAccountNFTLocation[] | iAccountNFTLocation | undefined,
+	},
+	getNFTLocationHeatmap: {
+		payLoad: {
+			locationID: number | undefined,
+			fromDt: string | undefined,
+			toDt: string | undefined,
+			reportID: number, // 1-hashrate / 2-uptime / 3-interruptions / 4-tickets
+		},
+		response: iHeatmapPod[] | undefined,
+	},
+};
