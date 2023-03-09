@@ -875,13 +875,13 @@ export class Miners {
 		}
 	};
 
-	changeOwner = async (asset?: any) => {
+	changeOwner = async (asset?: iAccountNFTAsset) => {
 		const _MinersInterface = get(MinersInterface);
 		const response = await fetch.POSTJSON('getNFTClients', {});
 		if (asset) {
 			_MinersInterface.miners.owner.affectedAssets = [asset];
 		} else {
-			const selectedAssets = _MinersInterface.ui.checkedRows.filter((a: any) => a.checked === true);
+			const selectedAssets = _MinersInterface.ui.checkedRows.filter((a: iAccountNFTAsset) => a.checked === true);
 			_MinersInterface.miners.owner.affectedAssets = selectedAssets;
 		}
 		if (response.ok) {
@@ -900,13 +900,13 @@ export class Miners {
 	saveOwner = async (confirmed = false) => {
 		const _MinersInterface = get(MinersInterface);
 		const _Assets = get(Assets);
-		const _NFTs = get(NFTs);
+		const _NFTs: iAccountNFT[] = get(NFTs);
 		const affectedAssets = _MinersInterface.miners.owner.affectedAssets;
-		const assetIDs = affectedAssets.map((i: any) => i.id);
-		let assetsNFTIDs = affectedAssets.map((i: any) => i.nftID);
+		const assetIDs = affectedAssets.map((i: iAccountNFTAsset) => i.id);
+		let assetsNFTIDs = affectedAssets.map((i: iAccountNFTAsset) => i.nftID);
 		assetsNFTIDs = [...new Set(assetsNFTIDs)];
 		const newOwnerNFTID = _MinersInterface.miners.owner.nftID;
-		const newOwnerLocation: any = _NFTs.find((i: any) => i.id == newOwnerNFTID);
+		const newOwnerLocation: iAccountNFT | undefined = _NFTs.find((i: iAccountNFT) => i.id == newOwnerNFTID);
 		let newOwnerLocationID = 0;
 		if (newOwnerLocation) {
 			newOwnerLocationID = newOwnerLocation.location.id;
