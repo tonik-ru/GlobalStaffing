@@ -1835,3 +1835,12 @@ interface iDashboardMethods {
 		response: iHeatmapPod[] | undefined,
 	},
 };
+
+interface iTask {
+	id: string;
+	url: string;
+}
+
+interface iSaveAsanaTaskResult {
+    tasks: iTask[];
+}
