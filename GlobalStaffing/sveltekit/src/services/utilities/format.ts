@@ -222,13 +222,15 @@ export class FormatString {
 
 		return string;
 	}
-	static Date(string: Date | string, withTime = false) {
+	static Date(string: Date | string | undefined, withTime = false) {
 		const accLocale = get(accountLocale);
 		const locale = accLocale?.locale;
 		// string = new Date(string).toLocaleDateString(locale);
-		string = new Date(string).toLocaleDateString('en-US');
-		if (withTime) {
-			string = new Date(string).toLocaleString('en-US');
+		if (string) {
+			string = new Date(string).toLocaleDateString('en-US');
+			if (withTime) {
+				string = new Date(string).toLocaleString('en-US');
+			}
 		}
 		return string;
 	}
