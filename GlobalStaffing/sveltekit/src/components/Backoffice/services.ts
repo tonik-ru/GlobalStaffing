@@ -24,7 +24,7 @@ class GetUsersResult {
 
 class VIUI {
 	open = false;
-	method = 1;
+	method: number | number[] = 1;
 	user: iUserViewBackoffice | undefined = undefined;
 	code: number | undefined;
 }
@@ -102,7 +102,7 @@ export class Backoffice {
 		return _getUsersResult;
 	};
 
-	userDetails = async (user: iUserViewBackoffice, skipVerify = false) => {
+	userDetails = async (user: iUserViewBackoffice | undefined, skipVerify = false) => {
 		let isVerified = false;
 		const _VerifiedIdentities: number[] = get(VerifiedIdentities);
 		const _permissions = get(permissions);
@@ -110,7 +110,7 @@ export class Backoffice {
 			isVerified = true; // KYC-compliance permission can skip identity verification
 		}
 
-		if (isVerified || skipVerify) {
+		if (user && (isVerified || skipVerify)) {
 			const response = await fetch.POSTJSON('backofficeGetUserDetails', { userID: user.id, kycID: user.kycID });
 			if (response.ok) {
 				const res: iBackofficeGetUserDetailsResult = await response.json();
@@ -139,19 +139,21 @@ export class Backoffice {
 		}
 	};
 
-	verifyIdentity = async (user: iUserViewBackoffice, method?: number, code?: number) => {
-		if (method || code) {
+	verifyIdentity = async (user: iUserViewBackoffice | undefined, method?: number | number[], code?: number) => {
+		if (user && ((typeof method === 'object' ? method.length > 0 : method) || code)) {
+			const isMethodOne = typeof method === 'object' ? method.includes(1) : method === 1;
+			const isMethodTwo = typeof method === 'object' ? method.includes(2) : method === 2;
 			const pass = {
 				userID: user.id,
 				kycID: user.kycID,
-				email: method === 1 ? true : false,
-				phone: method === 2 ? true : false,
-				emailCode: code && method === 1 ? code : undefined,
-				phoneCode: code && method === 2 ? code : undefined,
+				email:  isMethodOne ? true : false,
+				phone: isMethodTwo ? true : false,
+				emailCode: code && isMethodOne ? code : undefined,
+				phoneCode: code && isMethodTwo ? code : undefined,
 			};
 			const response = await fetch.POSTJSON('verifyIdentity', pass);
 			if (response.ok) {
-				const res = await response.json();
+				const res: iDataItem[] = await response.json();
 				if (code) {
 					const _VerifiedIdentities: number[] = get(VerifiedIdentities);
 					_VerifiedIdentities.push(user.id);
