@@ -10,7 +10,7 @@
 	let core = new Backoffice();
 	let activeComponent: any;
 
-	let VerifyIdentityUIMethod: any = undefined;
+	let VerifyIdentityUIMethod: number[] | undefined = undefined;
 
 	onMount(async () => {});
 </script>
@@ -52,7 +52,7 @@
 		</div>
 		{#if $UsersResult.ui_searchTriggered}
 			<div class="mt-4">
-				{#if $UsersResult.users.length}
+				{#if $UsersResult.users?.length}
 					<DataGrid
 						search={[]}
 						dynamicHeaders={[
@@ -69,7 +69,7 @@
 						{#each $UsersResult.users as user}
 							<div
 								class="g-r c-p"
-								class:bg-danger-light={user['blockLevel'] > 0}
+								class:bg-danger-light={user['blockLevel'] && user['blockLevel'] > 0}
 								on:keyup
 								on:click={() => {
 									$SelectedUser = user;
@@ -118,7 +118,7 @@
 									{/if}
 								</div>
 								<div class="g-c text-center">
-									{user['customerList'].length}
+									{user['customerList']?.length}
 								</div>
 								<div class="g-c">
 									<Button
@@ -156,8 +156,8 @@
 							</div>
 						{/each}
 					</DataGrid>
-				{:else if $UsersResult.user}
-					{$UsersResult.user}
+				<!-- {:else if $UsersResult.user}
+					{$UsersResult.user} --> <!-- yangqs -->
 				{:else}
 					<div class="p-3 text-center w100 bg-default">
 						<h6>No Results Found</h6>
@@ -188,18 +188,18 @@
 	</Modal>
 {/if}
 
-{#if $VerifyIdentityUI.open && !$VerifyIdentityUI.method}
+{#if $VerifyIdentityUI.open && !(typeof $VerifyIdentityUI.method === 'object' ? $VerifyIdentityUI.method.length > 0 : $VerifyIdentityUI.method)}
 	<ModalHandler bind:open={$VerifyIdentityUI.open} title="Verify Identity" kind="empty" actionText="Verify" on:submit={() => core.verifyIdentity($VerifyIdentityUI.user, VerifyIdentityUIMethod)}>
 		<div class="d-flex flex-column gap-2">
 			<label for="r1">
 				<input type="radio" id="r1" value={1} bind:group={VerifyIdentityUIMethod} />
 				Verify by email
-				<b>{$VerifyIdentityUI.user['emailAddress']}</b>
+				<b>{$VerifyIdentityUI.user && $VerifyIdentityUI.user['emailAddress']}</b>
 			</label>
 			<label for="r2">
 				<input type="radio" id="r2" value={2} bind:group={VerifyIdentityUIMethod} />
 				Verify by phone
-				<b>+{$VerifyIdentityUI.user['phoneMobileCountryCode'] + $VerifyIdentityUI.user['phoneNumber']}</b>
+				<b>+{$VerifyIdentityUI.user ? $VerifyIdentityUI.user['phoneMobileCountryCode'] : ''} + {$VerifyIdentityUI.user ? $VerifyIdentityUI.user['phoneNumber'] : ''}</b>
 			</label>
 		</div>
 
@@ -217,7 +217,7 @@
 		<span class="text-muted fs80">* Skipping verification will provide limited user data and actions.</span>
 	</ModalHandler>
 {/if}
-{#if $VerifyIdentityUI.open && $VerifyIdentityUI.method}
+{#if $VerifyIdentityUI.open && (typeof $VerifyIdentityUI.method === 'object' ? $VerifyIdentityUI.method.length > 0 : $VerifyIdentityUI.method)}
 	<ModalHandler
 		bind:open={$VerifyIdentityUI.open}
 		title="Verify Identity - Code Confirmation"
