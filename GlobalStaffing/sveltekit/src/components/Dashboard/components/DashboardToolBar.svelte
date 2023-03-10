@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { Context, SvgIcon, Button, SearchExpand, Input, Label, Dropdown, Device, Checkbox } from '../../../services/elements';
 	import { device } from '../../../services/utilities/general';
+	import type { Accounts } from '../services';
 
-	export let core: any, AccountsInterface: any, anyFilter: any, balanceFilterRef: any, handleBalanceFilter: any, enableSortable: any;
+	export let core: Accounts, AccountsInterface: iAccountsMethods2, anyFilter: boolean, balanceFilterRef: Input, handleBalanceFilter: Input, enableSortable: VoidFunction;
 </script>
 
 <Device type="desktop,tablet">
