@@ -1844,3 +1844,70 @@ interface iTask {
 interface iSaveAsanaTaskResult {
     tasks: iTask[];
 }
+
+interface iDashboardTransactions {
+	recent: iTransactionView1[], 
+	pending: iTransactionView1[], 
+	transactionsExist: boolean, 
+	processed: boolean
+}
+
+interface iAccountsMethods2 {
+	ui: {
+		dashSettings: boolean,
+		largeList: boolean,
+		filterredAssets: string[],
+		filteringAssets: boolean,
+		rememberFilter: boolean,
+		balanceFilter: {
+			isActive: boolean,
+			filterMod: string,
+			filterAmount: number | undefined
+		},
+		searchString: string,
+		receiptChoiceModal: boolean
+	},
+	objects: {
+		accounts: iAccountView3[],
+		accountsTotal: number,
+		accountsVersion: number,
+		availableAccTypes: string[],
+		availableAssets: iAccountCoinView[],
+		details: boolean,
+		detailsData: iAccountView3 | undefined,
+		transactions: iDashboardTransactions,
+		machinesPendingBalance: Record<string, {pendingCoin: number, pendingFiat: number}>,
+		detailsTransactions: iDashboardTransactions | undefined
+	},
+	modals: {
+		NFTModal: {
+			modalOpen: boolean,
+			nftIndex: number | undefined
+		},
+		modifyNFTPayments: {
+			open: boolean,
+			selectedID: number,
+			owners: iNFTOwner[]
+		},
+		HelpDeskModal: {
+			open: boolean,
+			action: string | undefined,
+			Id: number | undefined
+		},
+		receiptModal: {
+			open: boolean,
+			type: string,
+			data: {
+				externalPrivateInvoiceID: string | undefined,
+				externalPrivateInvoiceDetails: boolean | undefined
+			},
+			id: number | undefined
+		},
+		editAccountModal: {
+			open: boolean,
+			type: string,
+			editType: string,
+			data: undefined
+		}
+	}
+}
