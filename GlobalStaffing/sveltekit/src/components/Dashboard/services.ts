@@ -255,14 +255,14 @@ export const processAccounts = async (accounts: any) => {
 /* ACCOUNTS SERVICES */
 
 export class Accounts {
-	favoriteAccount = async (account: any) => {
-		const _accounts: any = get(accounts);
+	favoriteAccount = async (account: iAccountView3) => {
+		const _accounts: iAccountView3[] = get(accounts);
 		const currentObject = _accounts;
 		const currentState = account.favorite;
 		const accound_id = account.id;
 		account.favorite = !currentState;
 		account.status = 3; // update date Enum eStatus;
-		const findIndex = currentObject.findIndex((a: any) => a.id == accound_id);
+		const findIndex = currentObject.findIndex((a: iAccountView3) => a.id == accound_id);
 		currentObject[findIndex] = { ...account };
 		await fetch.POSTJSONSILENT('saveAccount', { data: account });
 		updateStore.store = accounts;
