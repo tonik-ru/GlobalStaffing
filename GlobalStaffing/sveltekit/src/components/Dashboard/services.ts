@@ -665,7 +665,7 @@ export class Accounts {
 		}
 	};
 
-	getNFTContract = async (nft: any, id: string) => {
+	getNFTContract = async (nft: iAccountNFT, id: string) => {
 		const _NFTContracts: Record<number, iAccountNFTAttachment[]> = get(NFTContracts);
 		const _NFT = _NFTContracts[nft.id];
 		if (_NFT && _NFT.length) {
