@@ -131,7 +131,7 @@ export const getAccounts = async (options: getAccountsOptions = { forceRerender:
 	accountsLength = d.length;
 
 	// preprocess accounts list with subaccounts
-	const as = [];
+	const as: iAccountView3[] = [];
 	for (const account of d) {
 		if (account.nftStore) {
 			account.isPaymentAllowed = false;
@@ -165,7 +165,7 @@ export const getAccounts = async (options: getAccountsOptions = { forceRerender:
 	return options.returnIncludingSubAccounts ? as : d;
 };
 
-export const processAccounts = async (accounts: iAccountView3[]) => {
+export const processAccounts = async (accounts: iAccountView3[] | undefined) => {
 	const _AccountsInterface = get(AccountsInterface);
 	let countDashboardList = 0;
 	_AccountsInterface.objects.availableAssets = [];
