@@ -31,6 +31,7 @@ Public Class ReserveHandler
     Private walletBlocks As List(Of WalletBlockInfo)
     Private allNewTxs As List(Of TransferEvent) = New List(Of TransferEvent)()
     Private pendingRefreshWalletsByNetwork As New Dictionary(Of String, List(Of CustomerReserveWalletPendingRefresh))
+    Private finishedReserveConversionTasks As New List(Of ReserveConversionAmount)()
 
     Protected Overrides Async Function RunAsync() As Task
 
@@ -424,7 +425,8 @@ Public Class ReserveHandler
 
             Dim maturitySeconds = GetRequestMaturitySeconds(tr.ToWallet.network)
 
-            Dim isReady = previousTransferRequests.Any(Function(x) x.FromWallet.ID = tr.FromWallet.ID AndAlso x.ToWallet.ID = tr.ToWallet.ID AndAlso x.AmountCoin >= tr.AmountCoin AndAlso x.Dt.AddSeconds(maturitySeconds) < DateTime.Now)
+            Dim isReady = previousTransferRequests.Any(Function(x) (x.FromWallet.ID = tr.FromWallet.ID AndAlso x.ToWallet.ID = tr.ToWallet.ID AndAlso x.AmountCoin >= tr.AmountCoin AndAlso x.Dt.AddSeconds(maturitySeconds) < DateTime.Now) _
+                                                           OrElse finishedReserveConversionTasks.Any(Function(y) y.WalletId = tr.FromWallet.ID))
             If isReady Then
                 res.Add(tr)
             Else
@@ -782,6 +784,8 @@ Public Class ReserveHandler
                 Await Logger.SendEmailNotificationAsync("Reserves depleted", $"Not enough reserves in Main USDC wallet. Balance: {masterWallet.Balance}, Required: {amountRequiredSrcCoin}").ConfigureAwait(False)
                 Return 0
             End If
+
+            finishedReserveConversionTasks = immediateTasks
 
             For Each ric In immediateTasks
                 ric.WalletId = consolidationWallet.ID
