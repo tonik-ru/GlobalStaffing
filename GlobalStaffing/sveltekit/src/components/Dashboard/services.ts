@@ -29,7 +29,7 @@ const filterKey = (accInfo && accInfo['firstName'] ? accInfo['firstName'] : '') 
 
 let accountsLength = 0;
 
-const AccountsMethods: any = {
+const AccountsMethods: iAccountsMethods2 = {
 	ui: {
 		dashSettings: false,
 		largeList: false,
@@ -90,11 +90,11 @@ const AccountsMethods: any = {
 		}
 	}
 };
-export const AccountsInterface = writable(clone(AccountsMethods));
+export const AccountsInterface: Writable<iAccountsMethods2> = writable(clone(AccountsMethods));
 export const VisibleAccountsCount: any = writable(0);
 
 export const MachinesData: any = writable([]);
-export const NFTs: any = writable([]);
+export const NFTs: Writable<iAccountNFT[]> = writable([]);
 export const NFTContracts: any = writable({});
 
 export const BalanceCollection = writable([]);
@@ -121,7 +121,7 @@ interface getAccountsOptions {
 	forceNewCache?: boolean;
 }
 export const getAccounts = async (options: getAccountsOptions = { forceRerender: false, loader: false, returnIncludingSubAccounts: false, cache: false, forceNewCache: false }) => {
-	const request = await data.download(
+	const request: iAccountView3[] | undefined = await data.download(
 		'getAccounts',
 		{ dashboard: true },
 		{ loader: options.loader, cache: options.cache ? true : false, cacheMaxAgeSeconds: 3600, forceNewCache: options.forceNewCache ? true : false }
@@ -165,7 +165,7 @@ export const getAccounts = async (options: getAccountsOptions = { forceRerender:
 	return options.returnIncludingSubAccounts ? as : d;
 };
 
-export const processAccounts = async (accounts: any) => {
+export const processAccounts = async (accounts: iAccountView3[]) => {
 	const _AccountsInterface = get(AccountsInterface);
 	let countDashboardList = 0;
 	_AccountsInterface.objects.availableAssets = [];
@@ -291,10 +291,10 @@ export class Accounts {
 		return result;
 	};
 
-	details = async (account: any) => {
+	details = async (account: iAccountView3) => {
 		if (account.multiCoin) {
-			const _accounts: any = get(accounts);
-			const accountIndex = _accounts.findIndex((a: any) => a.id === account.id);
+			const _accounts: iAccountView3[] = get(accounts);
+			const accountIndex = _accounts.findIndex((a: iAccountView3) => a.id === account.id);
 			if (accountIndex > -1) {
 				_accounts[accountIndex].showSubAccounts = !_accounts[accountIndex].showSubAccounts;
 				updateStore.store = accounts;
@@ -303,9 +303,9 @@ export class Accounts {
 			}
 		} else {
 			const _AccountsInterface = get(AccountsInterface);
-			const obj = clone(account);
+			const obj: iAccountView3 = clone(account);
 			if (obj.nfts && obj.nfts.length > 0) {
-				let _NFTs: any = get(NFTs);
+				let _NFTs: iAccountNFT[] = get(NFTs);
 				_NFTs = obj.nfts;
 
 				// expand nft's assets if only 1 nft exists (for easier beginner UI)
@@ -471,7 +471,7 @@ export class Accounts {
 			return hasResult.length;
 		}, 150);
 	};
-	filterAsset = (asset: any) => {
+	filterAsset = (asset: string) => {
 		const _AccountsInterface: any = get(AccountsInterface);
 
 		_AccountsInterface.ui.filteringAssets = false; // helps retrigger svelte html condition
@@ -702,12 +702,12 @@ export class Accounts {
 	};
 
 	modifyNFTPaymentsAccount = (nft: any, account: any) => {
-		const _accounts: any = get(accounts);
+		const _accounts: iAccountView3[] = get(accounts);
 		let selectedID = 0;
 		const accountID = account.id; // NEEDS TO PULL NEW ACCOUNT TO MAKE SURE IT HAS THE LATEST NFT PAYING ACCOUNT ID
-		let refreshedAccount: any = _accounts.filter((i: any) => i.id === accountID);
+		let refreshedAccount: iAccountView3[] | iAccountView3 = _accounts.filter((i: iAccountView3) => i.id === accountID);
 		refreshedAccount = refreshedAccount[0];
-		let accountNFT = refreshedAccount.nfts.filter((i: any) => i.id === nft.id);
+		let accountNFT: iAccountNFT[] | iAccountNFT = refreshedAccount.nfts.filter((i: iAccountNFT) => i.id === nft.id);
 		accountNFT = accountNFT[0];
 		if (accountNFT && accountNFT['owners'] && accountNFT['owners'].length && accountNFT['owners'][0].paymentAccountID) {
 			selectedID = accountNFT['owners'][0].paymentAccountID;
@@ -887,7 +887,8 @@ export class Accounts {
 export class Transactions {
 	getTransactions = async (walletAddress?: string, days = 30) => {
 		let toDate, fromDate;
-		const tObject: any = { recent: [], pending: [], transactionsExist: false, processed: false };
+		const tObject: iDashboardTransactions 
+			= { recent: [], pending: [], transactionsExist: false, processed: false };
 		if (walletAddress) {
 			toDate = new Date();
 			fromDate = new Date();
@@ -895,9 +896,8 @@ export class Transactions {
 		}
 		const sendObj: object = walletAddress ? { walletAddress: walletAddress, fromDate: fromDate, toDate: toDate } : { recentOnly: true };
 		const request = await fetch.POSTJSONSILENT('GetTransactions', sendObj, { cache: true, cacheMaxAgeSeconds: 10 });
-		let transactions: any = {};
 		if (request.ok) {
-			transactions = await request.json();
+			const transactions: iGetTransactionsResult = await request.json();
 			tObject.recent = [];
 			tObject.pending = [];
 			tObject.transactionsExist = false;
@@ -978,12 +978,16 @@ export class Transactions {
 		}
 	};
 
-	helpClick = async (a: any, reason: string, type: string | number) => {
+	helpClick = async (a: iAccountNFTAsset | iTransactionView1, reason: string, type: string) => {
 		// console.log(a);
-		if (type == 'view') {
+		const isITransactionView1 = (a: iAccountNFTAsset | iTransactionView1): a is iTransactionView1 => {
+			return 'fromAddress' in a;
+		}
+
+		if (type == 'view' && isITransactionView1(a)) {
 			fullPageLoader();
 			const ticket = {
-				id: a.id,
+				id: a.ID,
 				type: 'viewTicket',
 				hideReply: false
 			};
@@ -998,7 +1002,7 @@ export class Transactions {
 			multiUpdateStore.store = HelpdeskInterface;
 			multiUpdateStore.set = [{ object: 'objects', key: 'zammadTicketData', value: ticket }];
 			multiUpdateStore.update();
-		} else if (type == 'defaultHelp') {
+		} else if (type == 'defaultHelp' && isITransactionView1(a)) {
 			multiUpdateStore.store = AccountsInterface;
 			multiUpdateStore.set = [
 				{ object: 'modals.HelpDeskModal.open', value: true },
@@ -1021,7 +1025,7 @@ export class Transactions {
 				{ object: 'objects', key: 'transactionTicketData', value: transactionDetails }
 			];
 			multiUpdateStore.update();
-		} else {
+		} else if (!isITransactionView1(a)) {
 			const zammadTicketInfo = {
 				name: a.name,
 				serial: a.serialNumber,
