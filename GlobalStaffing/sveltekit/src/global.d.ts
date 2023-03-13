@@ -1459,6 +1459,8 @@ interface iGetNFTStatsResult {
     poolURL: string;
 
     workers: iWorker[];
+
+	type?: number;
 }
 
 interface iCustomFieldChoice {
