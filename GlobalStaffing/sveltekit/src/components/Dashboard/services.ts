@@ -91,7 +91,7 @@ const AccountsMethods: iAccountsMethods2 = {
 	}
 };
 export const AccountsInterface: Writable<iAccountsMethods2> = writable(clone(AccountsMethods));
-export const VisibleAccountsCount: any = writable(0);
+export const VisibleAccountsCount: Writable<number> = writable(0);
 
 export const MachinesData: any = writable([]);
 export const NFTs: Writable<iAccountNFT[]> = writable([]);
