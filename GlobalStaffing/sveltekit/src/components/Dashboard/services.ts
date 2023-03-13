@@ -93,7 +93,7 @@ const AccountsMethods: iAccountsMethods2 = {
 export const AccountsInterface: Writable<iAccountsMethods2> = writable(clone(AccountsMethods));
 export const VisibleAccountsCount: Writable<number> = writable(0);
 
-export const MachinesData: any = writable([]);
+export const MachinesData: Writable<iGetNFTStatsResult[]> = writable([]);
 export const NFTs: Writable<iAccountNFT[]> = writable([]);
 export const NFTContracts: any = writable({});
 
@@ -328,7 +328,7 @@ export class Accounts {
 	detailsClose = async () => {
 		const _AccountsInterface = get(AccountsInterface);
 		const _NFTs: any = get(NFTs);
-		const _MachinesData: any = get(MachinesData);
+		const _MachinesData: iGetNFTStatsResult[] = get(MachinesData);
 		_AccountsInterface.objects.detailsData = undefined;
 		_AccountsInterface.objects.details = false;
 		updateAccounts.objects('', _AccountsInterface.objects);
@@ -586,7 +586,7 @@ export class Accounts {
 	};
 
 	loadMachineStats = async (data: any, type = 2) => {
-		let _MachinesData: any = get(MachinesData);
+		let _MachinesData: iGetNFTStatsResult[] = get(MachinesData);
 
 		const nfts = data['nfts'];
 		if (nfts.length > 0) {
@@ -604,22 +604,24 @@ export class Accounts {
 		}
 	};
 
-	machineResolution = async (nftID: string | number, type: number, index: number) => {
-		const _MachinesData: any = get(MachinesData);
+	machineResolution = async (nftID: number, type: number, index: number) => {
+		const _MachinesData: iGetNFTStatsResult[] = get(MachinesData);
 		const minerData = await this.machineStats(nftID, type);
-		minerData['type'] = type;
-		_MachinesData[index] = minerData;
+		if (minerData) {
+			minerData['type'] = type;
+			_MachinesData[index] = minerData;
 
-		updateStore.store = MachinesData;
-		updateStore.value = _MachinesData;
-		updateStore.update();
+			updateStore.store = MachinesData;
+			updateStore.value = _MachinesData;
+			updateStore.update();
+		}
 	};
 
 	machineStats = async (nftID: string | number, type = 2) => {
 		//type  None = 0 Hourly = 1 Daily = 2
 		const request = await fetch.POSTJSONSILENT('getNFTStats', { nftID: nftID, type: type }, { cache: true, cacheMaxAgeSeconds: 3600 });
 		if (request.ok) {
-			const machineStats = await request.json();
+			const machineStats: iGetNFTStatsResult = await request.json();
 			return machineStats;
 		} else {
 			return undefined;
