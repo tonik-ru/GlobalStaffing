@@ -712,10 +712,10 @@ export class Accounts {
 		}
 	};
 
-	modifyNFTPaymentsAccount = (nft: iAccountNFT, account: any) => {
+	modifyNFTPaymentsAccount = (nft: iAccountNFT, account: iAccountView3 | undefined) => {
 		const _accounts: iAccountView3[] = get(accounts);
 		let selectedID = 0;
-		const accountID = account.id; // NEEDS TO PULL NEW ACCOUNT TO MAKE SURE IT HAS THE LATEST NFT PAYING ACCOUNT ID
+		const accountID = account?.id; // NEEDS TO PULL NEW ACCOUNT TO MAKE SURE IT HAS THE LATEST NFT PAYING ACCOUNT ID
 		let refreshedAccount: iAccountView3[] | iAccountView3 = _accounts.filter((i: iAccountView3) => i.id === accountID);
 		refreshedAccount = refreshedAccount[0];
 		let accountNFT: iAccountNFT[] | iAccountNFT = refreshedAccount.nfts.filter((i: iAccountNFT) => i.id === nft.id);
