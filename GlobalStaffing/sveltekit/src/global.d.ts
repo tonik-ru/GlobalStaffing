@@ -1867,21 +1867,23 @@ interface iAccountsMethods2Objects {
 	detailsTransactions: iDashboardTransactions | undefined
 }
 
-interface iAccountsMethods2 {
-	ui: {
-		dashSettings: boolean,
-		largeList: boolean,
-		filterredAssets: string[],
-		filteringAssets: boolean,
-		rememberFilter: boolean,
-		balanceFilter: {
-			isActive: boolean,
-			filterMod: string,
-			filterAmount: number | undefined
-		},
-		searchString: string,
-		receiptChoiceModal: boolean
+interface iAccountsMethods2UI {
+	dashSettings: boolean,
+	largeList: boolean,
+	filterredAssets: string[],
+	filteringAssets: boolean,
+	rememberFilter: boolean,
+	balanceFilter: {
+		isActive: boolean,
+		filterMod: string,
+		filterAmount: number | undefined
 	},
+	searchString: string,
+	receiptChoiceModal: boolean
+}
+
+interface iAccountsMethods2 {
+	ui: iAccountsMethods2UI,
 	objects: iAccountsMethods2Objects,
 	modals: {
 		NFTModal: {
