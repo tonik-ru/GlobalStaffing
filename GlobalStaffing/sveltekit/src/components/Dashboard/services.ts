@@ -169,7 +169,7 @@ export const processAccounts = async (accounts: iAccountView3[] | undefined) => 
 	const _AccountsInterface = get(AccountsInterface);
 	let countDashboardList = 0;
 	_AccountsInterface.objects.availableAssets = [];
-	const coinsArray: any = [];
+	const coinsArray: string[] = [];
 
 	_AccountsInterface.objects.accounts = accounts;
 	_AccountsInterface.objects.accountsTotal = 0;
@@ -271,14 +271,14 @@ export class Accounts {
 		// data.remove('getAccounts');
 	};
 
-	sortAccounts = async (AccountsInterfaceAccounts: any) => {
-		const _accounts: object = get(accounts);
-		const accountsStore: any = clone(_accounts);
+	sortAccounts = async (AccountsInterfaceAccounts: string[]) => {
+		const _accounts: iAccountView3[] = get(accounts);
+		const accountsStore: iAccountView3[] = clone(_accounts);
 		const ids = AccountsInterfaceAccounts.length ? AccountsInterfaceAccounts : [];
 		await fetch.POSTJSON('saveAccountSortOrder', { IDs: ids });
 
 		const result = accountsStore
-			.map(function (item: any) {
+			.map(function (item: iAccountView3) {
 				const n = ids.indexOf(String(item.id));
 				ids[n] = '';
 				return [n, item];
