@@ -348,7 +348,7 @@ export class Accounts {
 		}
 	};
 
-	showAccount = (a: any, uiStore: any, index: number) => {
+	showAccount = (a: iAccountView3, uiStore: iAccountsMethods2UI, index: number) => {
 		// a = account
 		if (!uiStore) return false;
 		let visible = true;
@@ -377,7 +377,7 @@ export class Accounts {
 					(balanceFilterMod == '=' && a.balanceFiat == balanceFilterAmount)) &&
 					// a.balanceFiat != 0 &&
 					(!uiStore.filteringAssets ||
-						(a.coins && a.coins.length == 1 ? uiStore.filterredAssets.includes(a.coins[0].coinCode) : a.coins.some((ac: any) => uiStore.filterredAssets.includes(ac.coinCode))))))
+						(a.coins && a.coins.length == 1 ? uiStore.filterredAssets.includes(a.coins[0].coinCode) : a.coins.some((ac: iAccountCoinView) => uiStore.filterredAssets.includes(ac.coinCode))))))
 		) {
 			a._ui_hidden = false;
 			visible = true;
@@ -394,7 +394,7 @@ export class Accounts {
 		return visible;
 	};
 
-	deleteApp = async (account: any, settings = false, confirmed = false) => {
+	deleteApp = async (account: iAccountView3, settings = false, confirmed = false) => {
 		if (account && account.balanceFiat > 0 && (account.isTransferAllowed || account.isCreditAccount || account.isPaymentAllowed)) {
 			modal.modalType = 'Error';
 			modal.modalOpen = true;
@@ -418,14 +418,14 @@ export class Accounts {
 					}
 				}
 			} else {
-				const subs = [];
+				const subs: iAccountView3[] = [];
 				for (const sub of account.subAccounts) {
 					sub.status = 4;
 					subs.push(sub);
 				}
 				const delRes = await fetch.POSTJSON('saveAccountBulk', { data: subs });
 				if (delRes.ok) {
-					const res = await delRes.json();
+					const res: iDataItem[] = await delRes.json();
 					await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
 				}
 			}
@@ -452,15 +452,15 @@ export class Accounts {
 	};
 
 	countVisibleAccounts = () => {
-		const hasResult: any = [],
-			_element: any = document.getElementById('accountsList'),
+		const hasResult: number[] = [],
+			_element: HTMLElement | null = document.getElementById('accountsList'),
 			child = 'account_wrp';
 		let _child = _element && _element.querySelectorAll(`.${child}`);
 
 		if (!_element) return;
-		if (_child.length == 0) _child = _element && _element.querySelectorAll(`${child}`); // node type selected
+		if (_child && _child.length == 0) _child = _element && _element.querySelectorAll(`${child}`); // node type selected
 		_child &&
-			_child.forEach((element: any) => {
+			_child.forEach((element: Element) => {
 				if (!element.classList.contains('dn-i')) {
 					hasResult.push(1);
 				}
@@ -758,7 +758,7 @@ export class Accounts {
 		gotoAdvanced('', { w: 'pay', s: id });
 	};
 
-	generateAccountContextItems = (account: any, advancedMode = false) => {
+	generateAccountContextItems = (account: iAccountView3, advancedMode = false) => {
 		const a = account;
 		const items = [
 			a.typeAccount == 'debitcard' ? { text: 'Fund Card', value: '1', onClick: () => gotoAdvanced('/transfer', { d: a.id }) } : null,
@@ -797,7 +797,7 @@ export class Accounts {
 		return items;
 	};
 
-	generateSubAccountContextItems = (account: any, advancedMode = false) => {
+	generateSubAccountContextItems = (account: iAccountView3, advancedMode = false) => {
 		const sub = account;
 		const items = [
 			// sub.typeAccount != "apiconnector" ? {text: "Account Overview", value: "0", onClick: () => core.details(sub)} : null,
@@ -811,14 +811,14 @@ export class Accounts {
 						text: 'Internal Blockchain',
 						value: '5',
 						onClick: () => window.open(sub.blockchainInternalURL, '_blank')
-				  }
+				}
 				: null,
 			sub.typeAccount != 'bankconnector' && sub.typeAccount != 'apiconnector' && sub.blockchainExternalURL
 				? {
 						text: sub.isBB ? 'External Blockchain' : 'View Blockchain',
 						value: '6',
 						onClick: () => window.open(sub.blockchainExternalURL, '_blank')
-				  }
+				}
 				: null,
 			// { text: 'Edit Account', value: sub.id, onClick: () => accountEdit(sub) }, // disabling for subaccounts
 			!sub.isDefault && sub.typeAccount != 'rewardswallet' && !sub.isCreditAccount
