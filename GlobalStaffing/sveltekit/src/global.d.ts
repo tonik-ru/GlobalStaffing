@@ -418,7 +418,7 @@ type tMouseEvent = MouseEvent & { currentTarget: EventTarget & HTMLElement };
 
 type tApps = Array<iApp>;
 
-type tAccountsType = iAccountView3 & { app: tApps };
+type tAccountsType = iAccountView3 & { app?: tApps };
 
 type tAccountsTypes = Array<tAccountsType>;
 

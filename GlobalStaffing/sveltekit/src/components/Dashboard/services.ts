@@ -955,7 +955,7 @@ export class Transactions {
 		return transactions;
 	};
 
-	goToTransactionDetail = async (data: any) => {
+	goToTransactionDetail = async (data: iTransactionView1) => {
 		if (!data) return;
 		if (data.Account) {
 			if (data.Account.address) {
@@ -966,7 +966,7 @@ export class Transactions {
 		}
 	};
 
-	handleGetReceipt = async (data: any) => {
+	handleGetReceipt = async (data: iTransactionView1) => {
 		let openModal = false;
 		if (data.externalPrivateInvoiceDetails) {
 			updateStore.store = AccountsInterface;
@@ -980,7 +980,7 @@ export class Transactions {
 		return openModal;
 	};
 
-	getReceipt = async (id: string, groupItems = true) => {
+	getReceipt = async (id: number, groupItems = true) => {
 		const request = await fetch.POSTJSON('GetReciept', { invoiceID: id, renderHTML: false, groupItems });
 		if (request.ok) {
 			const invoice = await request.text();
@@ -1078,10 +1078,12 @@ export class Transactions {
 				const _AccountsInterface = get(AccountsInterface);
 				const _accounts = await getAccounts({ cache: true });
 
-				const accountIndex = _accounts.findIndex((a: any) => a.id === _AccountsInterface.objects.detailsData.id);
+				if (_accounts) {
+					const accountIndex = _accounts.findIndex((a: iAccountView3) => a.id === _AccountsInterface.objects.detailsData?.id);
 
-				const accClass: Accounts = new Accounts();
-				await accClass.details(_accounts[accountIndex]);
+					const accClass: Accounts = new Accounts();
+					await accClass.details(_accounts[accountIndex]);
+				}
 
 				multiUpdateStore.store = HelpdeskInterface;
 				multiUpdateStore.set = [{ object: 'states', key: 'ticketSubmit', value: false }];
