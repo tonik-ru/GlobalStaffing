@@ -551,7 +551,7 @@ export class Accounts {
 		_AccountsInterface.ui.filteringAssets = false;
 		_AccountsInterface.ui.balanceFilter.isActive = false;
 		_AccountsInterface.ui.balanceFilter.filterMod = '>';
-		_AccountsInterface.ui.balanceFilter.filterAmount = '';
+		_AccountsInterface.ui.balanceFilter.filterAmount = undefined;
 		_AccountsInterface.ui.rememberFilter = false;
 
 		updateStore.store = AccountsInterface;
@@ -578,9 +578,9 @@ export class Accounts {
 	filteredAccountsMessage = async () => {
 		setTimeout(() => {
 			const _AccountsInterface = get(AccountsInterface);
-			const countVisible = _AccountsInterface.objects.accounts.filter((a: any) => !a._ui_hidden && (a.favorite || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet'));
+			const countVisible = _AccountsInterface.objects.accounts?.filter((a: iAccountView3) => !a._ui_hidden && (a.favorite || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet'));
 			updateStore.store = VisibleAccountsCount;
-			updateStore.value = countVisible.length;
+			updateStore.value = countVisible?.length;
 			updateStore.update();
 		}, 10);
 	};
@@ -775,14 +775,14 @@ export class Accounts {
 						text: 'Internal Blockchain',
 						value: '5',
 						onClick: () => window.open(a.blockchainInternalURL, '_blank')
-				  }
+				}
 				: null,
 			a.typeAccount != 'bankconnector' && a.typeAccount != 'apiconnector' && a.blockchainExternalURL && !a.isCreditAccount
 				? {
 						text: a.isBB ? 'External Blockchain' : 'View Blockchain',
 						value: '6',
 						onClick: () => window.open(a.blockchainExternalURL, '_blank')
-				  }
+				}
 				: null,
 			!a.isDefault && a.typeAccount != 'rewardswallet' && a.type != eAccountType.InterestWalet ? { text: 'Unpin From Dashboard', value: a.id, onClick: () => this.favoriteAccount(a) } : null,
 			!a.favorite && !a.isDefault && a.typeAccount != 'rewardswallet' && a.type != eAccountType.InterestWalet ? { text: 'Pin To Dashboard', value: a.id, onClick: () => this.favoriteAccount(a) } : null,
