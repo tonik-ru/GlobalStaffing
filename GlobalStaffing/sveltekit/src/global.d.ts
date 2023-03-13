@@ -694,13 +694,15 @@ interface iAccountEditMethods {
 }
 /* END: Accounts */
 
-interface iAccountCoinView {
+interface iAccountBalanceCoin {
+	balanceCoin: number;
+	balanceFiat: number;
+}
+
+interface iAccountCoinView extends iAccountBalanceCoin {
 	coinCode: string;
 	network: string;
 	bbCoinCode: string;
-
-	balanceCoin: number;
-	balanceFiat: number;
 
 	investedFiat: number;
 	investedEarnedFiat: number;
@@ -873,6 +875,8 @@ interface iAccountNFT {
 	pendingBalanceCheckDate: string;
 	coinCode: string;
 	harvestList: Array<iNFTHarvestData>;
+
+	expand?: boolean;
 }
 
 interface iAccountView1 {
@@ -1868,11 +1872,14 @@ interface iAccountsMethods2Objects {
 	detailsTransactions: iDashboardTransactions | undefined
 }
 
-interface iAccountsMethods2UI {
+interface iDashboardFilters {
+	filterredAssets: string[],
+	filteringAssets: boolean
+}
+
+interface iAccountsMethods2UI extends iDashboardFilters {
 	dashSettings: boolean,
 	largeList: boolean,
-	filterredAssets: string[],
-	filteringAssets: boolean,
 	rememberFilter: boolean,
 	balanceFilter: {
 		isActive: boolean,
@@ -1917,4 +1924,15 @@ interface iAccountsMethods2 {
 			data: undefined
 		}
 	}
+}
+
+interface iDashboardBalanceFilter extends iDashboardFilters{
+	balanceFilter: boolean,
+	balanceFilterMod: string,
+	balanceFilterAmount: number | undefined
+};
+
+interface iDashboardCollectBalances extends iAccountBalanceCoin {
+	percentOfTotalRounded?: number,
+	percentOfTotal?: number
 }
