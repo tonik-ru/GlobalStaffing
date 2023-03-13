@@ -472,7 +472,7 @@ export class Accounts {
 		}, 150);
 	};
 	filterAsset = (asset: string) => {
-		const _AccountsInterface: any = get(AccountsInterface);
+		const _AccountsInterface: iAccountsMethods2 = get(AccountsInterface);
 
 		_AccountsInterface.ui.filteringAssets = false; // helps retrigger svelte html condition
 		if (!_AccountsInterface.ui.filterredAssets.includes(asset)) {
