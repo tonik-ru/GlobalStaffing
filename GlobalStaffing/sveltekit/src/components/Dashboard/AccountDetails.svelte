@@ -33,7 +33,7 @@
 	import { gotoAdvanced } from '../../services/utilities/urls';
 
 	export let open = false;
-	export let data: any = undefined;
+	export let data: iAccountView3 | undefined = undefined;
 
 	const coreAccounts = new Accounts();
 	const core = new Transactions();

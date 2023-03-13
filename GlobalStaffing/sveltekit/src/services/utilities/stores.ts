@@ -113,7 +113,7 @@ export const balanceChange = writable(false);
 
 export const accounts: Writable<iAccountView3[]> = writable([]);
 export const apps = writable<tApps>([]);
-export const accountsIncludingSub = writable<any[]>([]); // TODO: bring real type object
+export const accountsIncludingSub: Writable<iAccountView3[]> = writable<any[]>([]); // TODO: bring real type object
 export const availableAssets = writable(undefined);
 
 export const documentTitle = writable(undefined);

@@ -300,37 +300,39 @@ export class Accounts {
 		return result;
 	};
 
-	details = async (account: iAccountView3) => {
-		if (account.multiCoin) {
-			const _accounts: iAccountView3[] = get(accounts);
-			const accountIndex = _accounts.findIndex((a: iAccountView3) => a.id === account.id);
-			if (accountIndex > -1) {
-				_accounts[accountIndex].showSubAccounts = !_accounts[accountIndex].showSubAccounts;
-				updateStore.store = accounts;
-				updateStore.value = _accounts;
-				await updateStore.update();
-			}
-		} else {
-			const _AccountsInterface = get(AccountsInterface);
-			const obj: iAccountView3 = clone(account);
-			if (obj.nfts && obj.nfts.length > 0) {
-				let _NFTs: iAccountNFT[] = get(NFTs);
-				_NFTs = obj.nfts;
-
-				// expand nft's assets if only 1 nft exists (for easier beginner UI)
-				if (_NFTs.length == 1) {
-					_NFTs[0]['expand'] = true;
+	details = async (account: iAccountView3 | undefined) => {
+		if (account) {
+			if (account.multiCoin) {
+				const _accounts: iAccountView3[] = get(accounts);
+				const accountIndex = _accounts.findIndex((a: iAccountView3) => a.id === account.id);
+				if (accountIndex > -1) {
+					_accounts[accountIndex].showSubAccounts = !_accounts[accountIndex].showSubAccounts;
+					updateStore.store = accounts;
+					updateStore.value = _accounts;
+					await updateStore.update();
 				}
-				updateStore.store = NFTs;
-				updateStore.value = _NFTs;
-				await updateStore.update();
+			} else {
+				const _AccountsInterface = get(AccountsInterface);
+				const obj: iAccountView3 = clone(account);
+				if (obj.nfts && obj.nfts.length > 0) {
+					let _NFTs: iAccountNFT[] = get(NFTs);
+					_NFTs = obj.nfts;
 
-				this.loadMachineStats(obj);
+					// expand nft's assets if only 1 nft exists (for easier beginner UI)
+					if (_NFTs.length == 1) {
+						_NFTs[0]['expand'] = true;
+					}
+					updateStore.store = NFTs;
+					updateStore.value = _NFTs;
+					await updateStore.update();
+
+					this.loadMachineStats(obj);
+				}
+
+				_AccountsInterface.objects.detailsData = obj;
+				_AccountsInterface.objects.details = true;
+				updateAccounts.objects('', _AccountsInterface.objects);
 			}
-
-			_AccountsInterface.objects.detailsData = obj;
-			_AccountsInterface.objects.details = true;
-			updateAccounts.objects('', _AccountsInterface.objects);
 		}
 	};
 
@@ -733,7 +735,7 @@ export class Accounts {
 		multiUpdateStore.update();
 	};
 
-	saveNFTPaymentsAccount = async (account: any) => {
+	saveNFTPaymentsAccount = async (account: iAccountView3 | undefined) => {
 		const _AccountsInterface = get(AccountsInterface);
 		const request = await fetch.POSTJSON('saveNFTPaymentAccount', {
 			paymentAccountID: _AccountsInterface.modals.modifyNFTPayments.selectedID,
@@ -838,7 +840,7 @@ export class Accounts {
 	};
 
 	collectBalances = async () => {
-		const _accountsIncludingSub: any = get(accountsIncludingSub);
+		const _accountsIncludingSub: iAccountView3[] = get(accountsIncludingSub);
 		const collectArray: any = {};
 
 		let totalBalanceFiat = 0;
