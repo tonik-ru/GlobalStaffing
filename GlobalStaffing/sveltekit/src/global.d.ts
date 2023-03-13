@@ -927,6 +927,7 @@ interface iAccountView3 extends iAccountView2 {
 	status: eStatus;
 
 	subAccounts: Array<iAccountView3>;
+	_ui_hidden?: boolean;
 }
 
 interface iApp {
