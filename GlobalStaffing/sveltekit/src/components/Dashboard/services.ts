@@ -90,6 +90,15 @@ const AccountsMethods: iAccountsMethods2 = {
 		}
 	}
 };
+
+interface iFilters {
+	filterredAssets: string[],
+	filteringAssets: boolean,
+	balanceFilter: boolean,
+	balanceFilterMod: string,
+	balanceFilterAmount: number | undefined
+};
+
 export const AccountsInterface: Writable<iAccountsMethods2> = writable(clone(AccountsMethods));
 export const VisibleAccountsCount: Writable<number> = writable(0);
 
@@ -506,8 +515,8 @@ export class Accounts {
 	};
 
 	saveFilters = () => {
-		const _AccountsInterface = get(AccountsInterface);
-		const _filters = {
+		const _AccountsInterface: iAccountsMethods2 = get(AccountsInterface);
+		const _filters: iFilters = {
 			filterredAssets: _AccountsInterface.ui.filterredAssets,
 			filteringAssets: _AccountsInterface.ui.filteringAssets,
 			balanceFilter: _AccountsInterface.ui.balanceFilter.isActive,
@@ -527,7 +536,7 @@ export class Accounts {
 		}
 	};
 
-	setAllFilters = (existingFilters: any) => {
+	setAllFilters = (existingFilters: iFilters) => {
 		const _AccountsInterface = get(AccountsInterface);
 		if (typeof existingFilters == 'object') {
 			_AccountsInterface.ui.filterredAssets = existingFilters.filterredAssets;
