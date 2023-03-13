@@ -1854,6 +1854,19 @@ interface iDashboardTransactions {
 	processed: boolean
 }
 
+interface iAccountsMethods2Objects {
+	accounts: iAccountView3[] | undefined,
+	accountsTotal: number,
+	accountsVersion: number,
+	availableAccTypes: string[],
+	availableAssets: iAccountCoinView[],
+	details: boolean,
+	detailsData: iAccountView3 | undefined,
+	transactions: iDashboardTransactions,
+	machinesPendingBalance: Record<string, {pendingCoin: number, pendingFiat: number}>,
+	detailsTransactions: iDashboardTransactions | undefined
+}
+
 interface iAccountsMethods2 {
 	ui: {
 		dashSettings: boolean,
@@ -1869,18 +1882,7 @@ interface iAccountsMethods2 {
 		searchString: string,
 		receiptChoiceModal: boolean
 	},
-	objects: {
-		accounts: iAccountView3[],
-		accountsTotal: number,
-		accountsVersion: number,
-		availableAccTypes: string[],
-		availableAssets: iAccountCoinView[],
-		details: boolean,
-		detailsData: iAccountView3 | undefined,
-		transactions: iDashboardTransactions,
-		machinesPendingBalance: Record<string, {pendingCoin: number, pendingFiat: number}>,
-		detailsTransactions: iDashboardTransactions | undefined
-	},
+	objects: iAccountsMethods2Objects,
 	modals: {
 		NFTModal: {
 			modalOpen: boolean,
