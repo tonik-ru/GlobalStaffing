@@ -638,7 +638,7 @@ export class Accounts {
 	};
 
 	expandMachines = async (nftIndex: number) => {
-		const _NFTs: any = get(NFTs);
+		const _NFTs: iAccountNFT[] = get(NFTs);
 		const nft = _NFTs[nftIndex];
 
 		if (nft.expand) {
@@ -688,7 +688,7 @@ export class Accounts {
 	currentMinWithdraw: number | undefined;
 	changeMinWithdraw = (nftIndex: number) => {
 		const _AccountsInterface = get(AccountsInterface);
-		const _NFTs: any = get(NFTs);
+		const _NFTs: iAccountNFT[] = get(NFTs);
 		_AccountsInterface.modals.NFTModal.modalOpen = true;
 		_AccountsInterface.modals.NFTModal.nftIndex = nftIndex;
 
@@ -712,7 +712,7 @@ export class Accounts {
 		}
 	};
 
-	modifyNFTPaymentsAccount = (nft: any, account: any) => {
+	modifyNFTPaymentsAccount = (nft: iAccountNFT, account: any) => {
 		const _accounts: iAccountView3[] = get(accounts);
 		let selectedID = 0;
 		const accountID = account.id; // NEEDS TO PULL NEW ACCOUNT TO MAKE SURE IT HAS THE LATEST NFT PAYING ACCOUNT ID
