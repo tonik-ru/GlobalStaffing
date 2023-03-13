@@ -100,9 +100,6 @@
 
 	/* MOBILE ONLY */
 	@media (max-width: 767px) {
-		:global(.tn_msg) {
-			margin-top: 15px;
-		}
 		:global(body.dashboard .topNotice) {
 			height: 0;
 			max-height: 0px;

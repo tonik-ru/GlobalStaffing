@@ -2,10 +2,10 @@
 	"name": "bba",
 	"private": true,
 	"type": "module",
-	"version": "1.335",
+	"version": "1.336",
 	"scripts": {
-		"dev": "vite",
 		"preview": "vite preview",
+		"dev": "vite",
 		"build": "vite build",
 		"buildserver": "vite build --mode server",
 		"check": "svelte-check --tsconfig ./tsconfig.json --diagnostic-sources 'ts,svelte' & prettier --check --plugin-search-dir=. ./src",

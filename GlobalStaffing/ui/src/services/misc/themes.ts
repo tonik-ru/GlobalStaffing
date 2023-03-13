@@ -6,6 +6,7 @@ export const themeIDByDomain = {
 	'192.168.1.168:45455': 1,
 	'localhost:5555': 1,
 	'127.0.0.1:5555': 1,
+	'www.ezblockchainapp.com': 6
 };
 
 export default class Theme {
@@ -53,6 +54,16 @@ export default class Theme {
 				this.themeSettings.statusBarColor = '#FFFFFF';
 				this.themeSettings.statusBarColor_dark = '#272633';
 				this.themeSettings.bgPanelsColor = '#FFD527';
+				this.themeSettings.bgPanelsColor_dark = '#060d1a';
+				break;
+			case 6: // EZBLOCKCHAIN
+				this.themeSettings.themeName = 'EZ Blockchain';
+				this.themeSettings.maskIconColor = '#5bbad5';
+				this.themeSettings.tileColor = '#2d89ef';
+				this.themeSettings.themeColor = '#FFFFFF';
+				this.themeSettings.statusBarColor = '#FFFFFF';
+				this.themeSettings.statusBarColor_dark = '#272633';
+				this.themeSettings.bgPanelsColor = '#214EE2';
 				this.themeSettings.bgPanelsColor_dark = '#060d1a';
 				break;
 		}
