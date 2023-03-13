@@ -91,13 +91,7 @@ const AccountsMethods: iAccountsMethods2 = {
 	}
 };
 
-interface iFilters {
-	filterredAssets: string[],
-	filteringAssets: boolean,
-	balanceFilter: boolean,
-	balanceFilterMod: string,
-	balanceFilterAmount: number | undefined
-};
+
 
 export const AccountsInterface: Writable<iAccountsMethods2> = writable(clone(AccountsMethods));
 export const VisibleAccountsCount: Writable<number> = writable(0);
@@ -518,7 +512,7 @@ export class Accounts {
 
 	saveFilters = () => {
 		const _AccountsInterface: iAccountsMethods2 = get(AccountsInterface);
-		const _filters: iFilters = {
+		const _filters: iDashboardBalanceFilter = {
 			filterredAssets: _AccountsInterface.ui.filterredAssets,
 			filteringAssets: _AccountsInterface.ui.filteringAssets,
 			balanceFilter: _AccountsInterface.ui.balanceFilter.isActive,
@@ -538,7 +532,7 @@ export class Accounts {
 		}
 	};
 
-	setAllFilters = (existingFilters: iFilters) => {
+	setAllFilters = (existingFilters: iDashboardBalanceFilter) => {
 		const _AccountsInterface = get(AccountsInterface);
 		if (typeof existingFilters == 'object') {
 			_AccountsInterface.ui.filterredAssets = existingFilters.filterredAssets;
@@ -841,7 +835,7 @@ export class Accounts {
 
 	collectBalances = async () => {
 		const _accountsIncludingSub: iAccountView3[] = get(accountsIncludingSub);
-		const collectArray: any = {};
+		const collectArray: Record<string, iDashboardCollectBalances> = {};
 
 		let totalBalanceFiat = 0;
 
@@ -879,13 +873,16 @@ export class Accounts {
 			}
 		}
 
-		const sorted = [];
+		const sorted: {coin: string, balance: iDashboardCollectBalances}[] = [];
 		for (const coin in collectArray) {
 			sorted.push({ coin: coin, balance: collectArray[coin] });
 		}
 
 		sorted.sort(function (a, b) {
-			return b['balance']['percentOfTotal'] - a['balance']['percentOfTotal'];
+			if (a['balance']['percentOfTotal'] && b['balance']['percentOfTotal']) {
+				return b['balance']['percentOfTotal'] - a['balance']['percentOfTotal'];
+			}
+			return 0;
 		});
 
 		storeUpdate(BalanceCollection, sorted, { replace: true });
