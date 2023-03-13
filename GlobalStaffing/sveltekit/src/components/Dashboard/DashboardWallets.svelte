@@ -107,7 +107,7 @@
 							scrollSpeed: 200, // px
 							onEnd: async () => {
 								// let ids = _sortable.toArray() || [];
-								let ids = [];
+								let ids: string[] = [];
 								let children = _sortable.el.querySelectorAll('div[data-id]');
 								if (children.length > 0) {
 									for (let c of children) {
