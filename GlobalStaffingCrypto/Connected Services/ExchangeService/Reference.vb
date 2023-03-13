@@ -1717,6 +1717,9 @@ Namespace ExchangeService
         Private SendAnonymouslyField As Boolean
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private SystemCommissionPercentField As Double
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private TaskDestinationField As ExchangeService.TaskDestination
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -1977,6 +1980,19 @@ Namespace ExchangeService
                 If (Me.SendAnonymouslyField.Equals(value) <> true) Then
                     Me.SendAnonymouslyField = value
                     Me.RaisePropertyChanged("SendAnonymously")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property SystemCommissionPercent() As Double
+            Get
+                Return Me.SystemCommissionPercentField
+            End Get
+            Set
+                If (Me.SystemCommissionPercentField.Equals(value) <> true) Then
+                    Me.SystemCommissionPercentField = value
+                    Me.RaisePropertyChanged("SystemCommissionPercent")
                 End If
             End Set
         End Property
@@ -3714,6 +3730,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         Change = 5
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        TESSystem = 6
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
@@ -5411,6 +5430,9 @@ Namespace ExchangeService
         Private SendAnonymouslyField As Boolean
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private SystemCommissionPercentField As Double
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private TaskDestinationField As ExchangeService.TaskDestination
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -5594,6 +5616,19 @@ Namespace ExchangeService
                 If (Me.SendAnonymouslyField.Equals(value) <> true) Then
                     Me.SendAnonymouslyField = value
                     Me.RaisePropertyChanged("SendAnonymously")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property SystemCommissionPercent() As Double
+            Get
+                Return Me.SystemCommissionPercentField
+            End Get
+            Set
+                If (Me.SystemCommissionPercentField.Equals(value) <> true) Then
+                    Me.SystemCommissionPercentField = value
+                    Me.RaisePropertyChanged("SystemCommissionPercent")
                 End If
             End Set
         End Property

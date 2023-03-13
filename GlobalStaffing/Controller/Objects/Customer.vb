@@ -100,6 +100,7 @@ Public Class Customer
     Public Property feeWithdrawSWothType As eFeeType
     Public Property feeWithdrawSWothMin As Decimal
     Public Property feeWithdrawSWothMax As Decimal
+    Public Property feeExchangeSpread As Decimal
     Public Property IsMasterCustomer As Boolean
     Public Property NewProfilesCount As Integer
     Public Property AvgPayment As Decimal
@@ -110,6 +111,7 @@ Public Class Customer
     Public Property RunBatch As Boolean
     Public Property themeID As Integer
     Public Property themeURL As String
+    Public Property allowSystemExchange As Boolean
 
     Public Property kycBlockReason As String
     Public Property kycBlockLevel As Integer
@@ -180,6 +182,7 @@ Public Class Customer
             .feeWithdrawSWothType = Val(R.Item("feeWithdrawSWothType").ToString)
             .feeWithdrawSWothMin = Val(R.Item("feeWithdrawSWothMin").ToString)
             .feeWithdrawSWothMax = Val(R.Item("feeWithdrawSWothMax").ToString)
+            .feeExchangeSpread = Val(R.Item("feeExchangeSpread").ToString)
             .fiatCode = R.Item("fiatCode").ToString
             .coinCode = R.Item("coinCode").ToString
             .StartDate = Common.ConvertDate(R.Item("startDate").ToString)
@@ -227,6 +230,7 @@ Public Class Customer
             .BackupWalletETH = R("backupWalletETH").ToString
             .BackupWalletBTC = R("backupWalletBTC").ToString
             .MaxEthGasPrice = Common.ConvertDecimal(R("maxEthGasPrice"))
+            .allowSystemExchange = Common.ConvertBoolean(R("allowSystemExchange"))
             .DefaultLanguage = If(R("language").ToString = "", "en", R("language").ToString)
             .BusinessAccountType = Common.ConvertInteger(R("businessAccountType"))
             .MerchantApiKey = Common.ConvertString(R("MerchantApiKey"))
@@ -729,6 +733,7 @@ Public Class Customer
         Public Property feeWithdrawSWothType As eFeeType
         Public Property feeWithdrawSWothMin As Decimal
         Public Property feeWithdrawSWothMax As Decimal
+        Public Property allowSystemExchange As Boolean
 
         Public Property tempWalletPrivateKey As String 'writeonly
         Public Property refundWalletPrivateKey As String 'writeonly
@@ -810,6 +815,7 @@ Public Class Customer
             Me.feeWithdrawSWothType = C.feeWithdrawSWothType
             Me.feeWithdrawSWothMin = C.feeWithdrawSWothMin
             Me.feeWithdrawSWothMax = C.feeWithdrawSWothMax
+            Me.allowSystemExchange = C.allowSystemExchange
         End Sub
     End Class
 End Class

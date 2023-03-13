@@ -233,7 +233,10 @@
                     processState = 27
                     processStateText = "Transferring Reserve"
                 Case GlobalStaffingCrypto.ExchangeTaskState.BurnBB
-                    processState = 28
+                    processState = 30
+                    processStateText = "Transferring to Exchange"
+                Case GlobalStaffingCrypto.ExchangeTaskState.GotExchangeTask
+                    processState = 35
                     processStateText = "Internal Ledger sync"
                 Case GlobalStaffingCrypto.ExchangeTaskState.MoneySentFromWallet
                     processState = 30

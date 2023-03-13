@@ -134,6 +134,7 @@
     <Compile Include="eChoice.vb" />
     <Compile Include="eDestinationProfileType.vb" />
     <Compile Include="eDocumentType.vb" />
+    <Compile Include="eExchangeProviderType.vb" />
     <Compile Include="eExchangeType.vb" />
     <Compile Include="eFeeTransactionType.vb" />
     <Compile Include="eFeeType.vb" />

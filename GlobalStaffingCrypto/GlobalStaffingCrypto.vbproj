@@ -386,22 +386,22 @@
     <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.WithdrawFundsResult.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
+    <None Include="Connected Services\ExchangeService\item.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\ExchangeService\item1.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\ExchangeService\item2.xsd">
+      <SubType>Designer</SubType>
+    </None>
     <None Include="Connected Services\ExchangeService\item3.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\ExchangeService\item33.xsd">
+    <None Include="Connected Services\ExchangeService\item4.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\ExchangeService\item34.xsd">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Connected Services\ExchangeService\item35.xsd">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Connected Services\ExchangeService\item36.xsd">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Connected Services\ExchangeService\TokensExchangeService11.wsdl" />
+    <None Include="Connected Services\ExchangeService\TokensExchangeService.wsdl" />
     <None Include="Connected Services\NftService\GlobalStaffingCrypto.NftService.MintTaskResult.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
@@ -486,7 +486,7 @@
     <Folder Include="Core\Net\" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Connected Services\ExchangeService\item11.disco" />
+    <None Include="Connected Services\ExchangeService\item.disco" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
   <Import Project="..\packages\Microsoft.Extensions.Logging.Abstractions.6.0.1\build\Microsoft.Extensions.Logging.Abstractions.targets" Condition="Exists('..\packages\Microsoft.Extensions.Logging.Abstractions.6.0.1\build\Microsoft.Extensions.Logging.Abstractions.targets')" />

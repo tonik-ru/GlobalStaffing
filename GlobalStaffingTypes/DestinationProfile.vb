@@ -35,6 +35,8 @@ Public Class DestinationProfile
         lastAmount = GlobalStaffing.Common.ConvertDecimal(R("lastAmount"))
         AddressName = R("addressName").ToString
         PublicAddressName = R("publicAddressName").ToString
+        exchangeProviderType = Common.ConvertInteger(R("exchangeProviderType"))
+        exchangeProviderAppID = Common.ConvertInteger(R("exchangeProviderAppID"))
 
         Dim rows = R.GetChildRows("bankSettings")
         If rows IsNot Nothing AndAlso rows.Count > 0 AndAlso withdrawBankID = "" Then
@@ -58,6 +60,9 @@ Public Class DestinationProfile
 
     Private withdrawSecretKeyID As String
     Private _withdrawSecretKey As String
+
+    Public Property exchangeProviderType As eExchangeProviderType
+    Public Property exchangeProviderAppID As Integer
 
     Public Property AddressName As String
     Public Property PublicAddressName As String
