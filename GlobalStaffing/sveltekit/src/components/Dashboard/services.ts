@@ -327,7 +327,7 @@ export class Accounts {
 
 	detailsClose = async () => {
 		const _AccountsInterface = get(AccountsInterface);
-		const _NFTs: any = get(NFTs);
+		const _NFTs: iAccountNFT[] = get(NFTs);
 		const _MachinesData: iGetNFTStatsResult[] = get(MachinesData);
 		_AccountsInterface.objects.detailsData = undefined;
 		_AccountsInterface.objects.details = false;
