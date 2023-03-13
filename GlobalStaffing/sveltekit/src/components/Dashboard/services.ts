@@ -594,7 +594,7 @@ export class Accounts {
 		}, 10);
 	};
 
-	loadMachineStats = async (data: any, type = 2) => {
+	loadMachineStats = async (data: iAccountView3, type = 2) => {
 		let _MachinesData: iGetNFTStatsResult[] = get(MachinesData);
 
 		const nfts = data['nfts'];
