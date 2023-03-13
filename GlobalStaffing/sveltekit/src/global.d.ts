@@ -1898,8 +1898,8 @@ interface iAccountsMethods2 {
 			open: boolean,
 			type: string,
 			data: {
-				externalPrivateInvoiceID: string | undefined,
-				externalPrivateInvoiceDetails: boolean | undefined
+				externalPrivateInvoiceID?: string | undefined,
+				externalPrivateInvoiceDetails?: boolean | undefined
 			},
 			id: number | undefined
 		},
