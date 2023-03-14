@@ -299,6 +299,7 @@ Public MustInherit Class HandlerBase
             LastWalletBlocks(lbr.Field(Of String)("blockchain")) = New WalletFullBlockInfo(lbr)
         Next
 
+        SystemFee = GlobalStaffing.Common.ConvertDecimal(R("feeExchangeSpread"))
         'CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
 
@@ -433,6 +434,7 @@ Public MustInherit Class HandlerBase
     Property ServiceFee As Decimal
     Property TaxFee As Decimal
     Property FiatCode As String
+    Property SystemFee As Decimal
     Property StartDate As Date
     Property LastBlock As ULong
     Property LastBlockBB As ULong
@@ -575,7 +577,7 @@ Public MustInherit Class HandlerBase
     Public Property TaskName As String
     Public Property StartTime As Date
     Public Property EndTime As Date
-    Friend Property SubTask As New TaskStack
+    Public Property SubTask As New TaskStack
 
     Private Shared _bbWalletPrivateKey As String
     Private Shared _bbWalletAddress As String
@@ -599,7 +601,7 @@ Public MustInherit Class HandlerBase
 
     Protected Property Profiles As List(Of DestinationProfile)
 
-    Friend Class TaskStack
+    Public Class TaskStack
         Public itemList As New List(Of String)
         Public Function Enter(subTask As String) As Integer
             Try
