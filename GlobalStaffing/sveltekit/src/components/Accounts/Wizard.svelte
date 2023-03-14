@@ -6,6 +6,7 @@
 	import { Accounts as GlobalAccounts, getAccounts } from '../Dashboard/services';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { device } from '../../services/utilities/general';
+	import { eAccountType, eWalletType } from '../../services/misc/types';
 
 	export let open = false,
 		// data: any = {},
