@@ -237,6 +237,9 @@ const config: UserConfig = {
 	test: {
 		include: ['src/**/*.{test,spec}.{js,ts}']
 	},
+	ssr: {
+        noExternal: ['imask']
+    },
 	define: {
 		'process.env.NODE_ENV': JSON.stringify('development'), // for tippy.js
 		'process.env.DEVICE': JSON.stringify('desktop'),

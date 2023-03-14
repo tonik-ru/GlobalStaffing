@@ -1,3 +1,4 @@
+import { eFileTypes } from './../../services/misc/types';
 import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import clone from 'just-clone';

@@ -1,0 +1,376 @@
+
+export class cUserDetails {
+	open = false;
+	data: iBackofficeGetUserDetailsResult | undefined;
+	documents: tKycDocViews = [];
+	masterAccounts: Record<number, iKycCustomer> | undefined;
+	activityLog: tEventLogs | undefined;
+	verified = false;
+}
+
+export const cTransactionType = {
+	'0': 'Unknown',
+	'1': 'Incoming',
+	'2': 'ServiceFee',
+	'3': 'ServiceTax',
+	'4': 'ExchangeFee',
+	'5': 'Vendor',
+	'6': 'VendorAutoPay',
+	'7': 'Reserved_NonTaxable',
+	'8': 'Refund',
+	'9': 'Transfer',
+	'10': 'ServiceReplenish',
+	'11': 'Consolidation',
+	'12': 'ForwardIncoming'
+}
+
+export const eProfileTypes = {
+	'1': 'Wallet / Wallet',
+	'2': 'Exchange / Wallet',
+	'3': 'Exmo / Wallet',
+	'4': 'Bitpay',
+	'5': 'Wallet / Withdraw'
+}
+
+export const eTransactionStatuses = {
+	'-1': 'Waiting Admin Confirmation',
+	'0': 'Unknown',
+	'1': 'Pending',
+	'2': 'Complete',
+	'3': 'Cancelled',
+	'4': 'Processing',
+	'5': 'Processing Int',
+	'6': 'Preparing Reserve',
+	'7': 'Processing',
+	'8': 'Almost Complete',
+	'9': 'Cleanup'
+}
+
+export enum eExchangeTypes {
+	Binance = 1,
+	Coinbase = 2,
+	SendWyre = 3,
+	BitPay = 4,
+	SendWyreExternal = 5,
+	Kuna = 6,
+	BinanceJE = 7
+}
+
+export enum eAppTypes {
+	Wallet = 1,
+	Bank = 4,
+	Exchange = 5,
+	DebitCard = 6
+}
+
+export enum eWalletType {
+	DEFAULT_WALLET = 1,
+	MONITOR_WALLET = 3,
+	IMPORT_WALLET = 2
+}
+
+export enum eDestinationTypes {
+	Wallet = 1,
+	Exchange = 2,
+	BitPay = 4,
+	Wire = 5,
+	Withdraw = 55, // 55 used by UI only, server reads 5, (wire/withdrawal is very similar, only ui changes) - SWITCHED to 5 when sent to server
+	BitRefill = 6
+}
+
+export enum eProfileSegments {
+	Vendor = 1,
+	Income = 2,
+	Bank = 3,
+	Wire = 4,
+	GiftCard = 5,
+	DebitCard = 6
+}
+
+// ACTIVITY TYPES
+export enum eActivityType {
+	Credits = 0,
+	Scheduled = 1,
+	Quickbooks = 2
+}
+
+export enum eFileTypes {
+	PDF = 2,
+	CSV = 3,
+	TAB = 4,
+	EXCEL = 5
+}
+
+export enum eStateTypes {
+	SUCCESS = 1,
+	FAILED = 2,
+	LOADING = 3,
+	WARNING = 4,
+	PENDING = 5,
+	PROCESSING = 6
+}
+
+export enum eApproveStatus {
+	None = -1,
+	Pending = 0,
+	Approved = 1,
+	Synced = 2
+}
+
+export enum eSwInstallingState {
+	activated = 'activated',
+	activating = 'activating',
+	initial = 'initial',
+	installing = 'installing',
+	installed = 'installed',
+	parsed = 'parsed',
+	redundant = 'redundant'
+}
+
+export enum eProxyStateTypes {
+	initial = 0,
+	loading = 1,
+	fail = 2,
+	success = 3
+}
+
+export enum eAccountType {
+	None = 0,
+	IncomeWallet = 1,
+	StorageWallet = 2,
+	InterestWalet = 3,
+	Bank = 4,
+	Exchange = 5,
+	DebitCard = 6,
+	InternalUse = 7
+}
+
+export enum eActiveStatus {
+	None = 0,
+	Active = 1,
+	Locked = 2,
+	ViewOnly = 3
+}
+
+export enum eAnnouncementType {
+	None = 0,
+	Info = 1,
+	System = 2
+}
+
+export enum eChangeReason {
+	Invalid = 0,
+	Repair = 1,
+	Relocation = 2,
+	Sale = 3,
+	Decommission = 4
+}
+
+export enum eChangeType {
+	Invalid = 0,
+	Unlock = 1,
+	Lock = 2,
+	TagsRemoved = 3,
+	TagsChanged = 4,
+	AssetChange = 5,
+	CustomNote = 6,
+	ChangeOwnership = 7,
+	PhysicalMove = 8
+}
+
+export enum eHostingType {
+	None = 0,
+	Air = 1,
+	Immersion = 2,
+	Hydro = 3
+}
+
+export enum eInvestAccountType {
+	Unknown = 0,
+	CoinLoan = 1,
+	SendWyre = 2,
+	CoinChange = 3
+}
+
+export enum eLoginStatus {
+	None = 0,
+	Success = 200,
+	needLAD = 1,
+	need2fa = 20,
+	passReset = 30,
+	missingQuestions = 35,
+	chooseCustomer = 38,
+	needKYC = 42
+}
+
+export enum eNftContractType {
+	WattumMiningMachine = 1
+}
+
+export enum eNFTHarvestDataType {
+	None = 0,
+	viaBTC = 1
+}
+
+export enum eStatus {
+	Invalid = 0,
+	Existing = 1,
+	NewAdded = 2,
+	Updated = 3,
+	Deleted = 4
+}
+
+export enum eTicketPlatform {
+	None = 0,
+	Asana = 1,
+	SCE = 2,
+	Zammad = 3
+}
+
+export enum eType {
+	General = 0,
+	NftAgreement = 1,
+	NFtAgreementAmendment = 2,
+	NftAgreementReserved1 = 3,
+	NftAgreementReserved2 = 4,
+	NftAgreementReserved3 = 5,
+	NftAgreementReserved4 = 6,
+	NftAgreementReserved5 = 7,
+	Shipping = 8,
+	Facility = 9,
+	Customer = 10
+}
+
+export enum eExchange {
+	None = 0,
+	Binance = 1,
+	Coinbase = 2,
+	SendWyre = 3,
+	BitPay = 4,
+	SendWyreExternal = 5,
+	Kuna = 6,
+	BinanceJE = 7
+}
+
+export enum eAppLockType {
+	None = 0,
+	CoinExchange = 1,
+	Anonymous = 2,
+	NftDeposit = 3,
+	NftStorage = 4,
+	SubApp = 5,
+	SystemAccount = 6,
+	CreditAccount = 7
+}
+
+export enum eChoice {
+	Auto = 0,
+	Yes = 1,
+	No = 2
+}
+
+export enum eAppType {
+	None = 0,
+	Wallet = 1,
+	not_used1 = 2,
+	not_used2 = 3,
+	Bank = 4,
+	Exchange = 5,
+	DebitCard = 6
+}
+
+export enum eNetworkProvider {
+	Blockchain = 0,
+	Wyre = 1
+}
+
+export enum eDestinationProfileType {
+    None = 0,
+    Wallet = 1,
+    Exchange = 2,
+    BitPay = 4,
+    Withdraw = 5,
+    BitRefill = 6
+}
+
+export enum eSegment {
+	None = 0,
+	Vendor = 1,
+	Income = 2,
+	Bank = 3,
+	Wire = 4,
+	GiftCard = 5,
+	DebitCard = 6
+}
+
+export enum eAnonymousType {
+    None = 0,
+    Exchange = 1,
+    Monero = 2
+}
+
+export enum eKYCDocType {
+    None = 0,
+    Passport = 1,
+    Driver_License = 2,
+    Identity_Card = 3,
+    Company_Identification = 4,
+    Beneficial_Owners = 5
+}
+
+export enum eTransactionStatus {
+    AdminConfirmation = -1,
+    Unknown = 0,
+    Pending = 1,
+    Complete = 2,
+    Cancelled = 3,
+    Processing = 4,
+    ProcessingInt = 5,
+    Step6 = 6,
+    Step7 = 7,
+    SentToDestination = 8,
+    bbBurn = 9
+}
+
+export enum eTransactionType {
+    Unknown = 0,
+    Incoming = 1,
+    ServiceFee = 2,
+    ServiceTax = 3,
+    ExchangeFee = 4,
+    Vendor = 5,
+    VendorAutoPay = 6,
+    Reserved_NonTaxable = 7,
+    Refund = 8,
+    Transfer = 9,
+    ServiceReplenish = 10,
+    Consolidation = 11,
+    ForwardIncoming = 12,
+    AccountClosing = 13
+}
+
+export enum eTransferSpeed {
+    Auto = 0,
+    Safe = 1,
+    Normal = 2,
+    Fast = 3,
+    Urgent = 4,
+    Immediate = 10
+}
+
+export enum eScheduleFrequency {
+    None = 0,
+    Daily = 1,
+    Weekly = 2,
+    Monthly = 3,
+    Annually = 4
+}
+
+export enum ePowerType {
+	None = 0,
+	Grid = 1,
+	Coal = 2,
+	Gas = 3,
+	Hydro = 4,
+	Solar = 5
+}

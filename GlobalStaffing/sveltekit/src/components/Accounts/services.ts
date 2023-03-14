@@ -1,3 +1,4 @@
+import { eExchange, eExchangeTypes, eProxyStateTypes, eAccountType, eWalletType } from './../../services/misc/types';
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
@@ -127,7 +128,7 @@ const AccountsMethods: iAccountsMethods = {
 		appAdd: false,
 		cardAdd: false,
 		proxyState: eProxyStateTypes.initial,
-		appState: proxyStateTypes.initial,
+		appState: eProxyStateTypes.initial,
 		showEdit: false,
 		showWallets: true,
 		showApps: true,
@@ -573,7 +574,7 @@ export class Accounts {
 
 	checkProxy = async (e: number | undefined) => {
 		const _AccountsInterface = get(AccountsInterface);
-		_AccountsInterface.states.proxyState = proxyStateTypes.loading;
+		_AccountsInterface.states.proxyState = eProxyStateTypes.loading;
 		updateStore.store = AccountsInterface;
 		updateStore.value = _AccountsInterface;
 		updateStore.update(); // instant update for loading icon
@@ -581,10 +582,10 @@ export class Accounts {
 		const response = await fetch.POSTJSONSILENT('checkProxy?value=' + e, {});
 		if (response.ok) {
 			const res = await response.text();
-			_AccountsInterface.states.proxyState = res == 'False' ? proxyStateTypes.fail : proxyStateTypes.success;
+			_AccountsInterface.states.proxyState = res == 'False' ? eProxyStateTypes.fail : eProxyStateTypes.success;
 		} else {
 			console.log('failed');
-			_AccountsInterface.states.proxyState = proxyStateTypes.fail;
+			_AccountsInterface.states.proxyState = eProxyStateTypes.fail;
 		}
 
 		updateStore.store = AccountsInterface;
@@ -602,7 +603,7 @@ export class Accounts {
 
 	checkApp = async (e: iApp) => {
 		const _AccountsInterface = get(AccountsInterface);
-		_AccountsInterface.states.appState = proxyStateTypes.loading;
+		_AccountsInterface.states.appState = eProxyStateTypes.loading;
 		updateStore.store = AccountsInterface;
 		updateStore.value = _AccountsInterface;
 		updateStore.update(); // instant update for loading icon
@@ -616,9 +617,9 @@ export class Accounts {
 		const response = await fetch.POSTJSONSILENT('checkAppAPI?id=app' + e.id, postData);
 		if (response.ok) {
 			const res = await response.text();
-			_AccountsInterface.states.appState = res == 'False' ? proxyStateTypes.fail : proxyStateTypes.success;
+			_AccountsInterface.states.appState = res == 'False' ? eProxyStateTypes.fail : eProxyStateTypes.success;
 		} else {
-			_AccountsInterface.states.appState = proxyStateTypes.fail;
+			_AccountsInterface.states.appState = eProxyStateTypes.fail;
 		}
 
 		updateStore.store = AccountsInterface;

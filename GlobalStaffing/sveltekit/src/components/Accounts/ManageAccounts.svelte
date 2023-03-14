@@ -11,6 +11,7 @@
 	import AccountDetails from '../Dashboard/AccountDetails.svelte';
 	import Wizard from './Wizard.svelte';
 	import { URLParams } from '../../services/utilities/urls';
+	import { eExchangeTypes } from '../../services/misc/types';
 
 	const core = new Accounts();
 	let ref;
