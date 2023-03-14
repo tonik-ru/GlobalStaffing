@@ -5,6 +5,7 @@
 	import { AccountsInterface, Accounts, getApps, AccountsEditInterface } from './services';
 	import { device } from '../../services/utilities/general';
 	import { accountInformation, publicTokensConsolidated, apps } from '../../services/utilities/stores';
+	import { eAccountType, eExchangeTypes } from '../../services/misc/types';
 
 	export let open = false,
 		dashboard = false,
