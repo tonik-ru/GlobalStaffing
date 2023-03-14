@@ -1,6 +1,6 @@
 import type { LayoutLoad } from './$types';
 import { handleInit } from '../main-shared';
-import { readColorScheme } from '../components/Settings/Personal/readColorScheme';
+// import { readColorScheme } from '../components/Settings/Personal/readColorScheme'; // yangqs
 import Theme from '../services/misc/themes';
 import { themeID, themeData, accountsIncludingSub } from '../services/utilities/stores';
 import { updateStatusBarColor } from '../services/misc/statusBarColor.js';
@@ -19,7 +19,7 @@ const htmlTag = typeof document !== 'undefined' ? document.documentElement : und
 
 export const load = (async ({ params }) => {
 	await handleInit();
-	await readColorScheme();
+	// await readColorScheme(); // yangqs
 
 	const _accountsIncludingSub = get(accountsIncludingSub);
 	if (!_accountsIncludingSub.length) {
@@ -48,4 +48,4 @@ export const load = (async ({ params }) => {
 		wide: false,
 		pageName: webName
 	};
-}) satisfies LayoutLoad;
+}) // satisfies LayoutLoad; // yangqs
