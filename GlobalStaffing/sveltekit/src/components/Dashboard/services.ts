@@ -15,6 +15,7 @@ import { HelpdeskInterface } from '../Helpdesk/services';
 import { TransactionsInterface } from '../Transactions/services';
 import { FormatString, round } from '../../services/utilities/format';
 import { Accounts as AccountSettings, accountEdit } from '../Accounts/services';
+import { eAccountType} from '../../services/misc/types';
 const data = new Data();
 const storage = new Storage();
 const updateStore = new UpdateStore();
@@ -310,8 +311,8 @@ export class Accounts {
 				const _AccountsInterface = get(AccountsInterface);
 				const obj: iAccountView3 = clone(account);
 				if (obj.nfts && obj.nfts.length > 0) {
-					let _NFTs: iAccountNFT[] = get(NFTs);
-					_NFTs = obj.nfts;
+					// let _NFTs: iAccountNFT[] = get(NFTs); WHY IS THIS HERE?
+					const _NFTs = obj.nfts;
 
 					// expand nft's assets if only 1 nft exists (for easier beginner UI)
 					if (_NFTs.length == 1) {
@@ -713,10 +714,11 @@ export class Accounts {
 		const _accounts: iAccountView3[] = get(accounts);
 		let selectedID = 0;
 		const accountID = account?.id; // NEEDS TO PULL NEW ACCOUNT TO MAKE SURE IT HAS THE LATEST NFT PAYING ACCOUNT ID
-		let refreshedAccount: iAccountView3[] | iAccountView3 = _accounts.filter((i: iAccountView3) => i.id === accountID);
-		refreshedAccount = refreshedAccount[0];
-		let accountNFT: iAccountNFT[] | iAccountNFT = refreshedAccount.nfts.filter((i: iAccountNFT) => i.id === nft.id);
-		accountNFT = accountNFT[0];
+		const refreshedAccount: iAccountView3[] = _accounts.filter((i: iAccountView3) => i.id === accountID);
+		if (!refreshedAccount.length) return
+		const refreshedAccountFirstItem = refreshedAccount[0];
+		const accountNFT: iAccountNFT[] = refreshedAccountFirstItem.nfts.filter((i) => i.id === nft.id);
+		// let first_accountNFT = accountNFT[0];
 		if (accountNFT && accountNFT['owners'] && accountNFT['owners'].length && accountNFT['owners'][0].paymentAccountID) {
 			selectedID = accountNFT['owners'][0].paymentAccountID;
 		}

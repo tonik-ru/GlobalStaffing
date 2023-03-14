@@ -527,11 +527,11 @@ declare global {
 		poolMinWithdrawAmount: number;
 		pendingBalance: number;
 		pendingBalanceFiat: number;
-		pendingBalanceCheckDate: string;
+		pendingBalanceCheckDate: Date;
 		coinCode: string;
 		harvestList: Array<iNFTHarvestData>;
 
-		expand?: boolean;
+		expand?: boolean; //ADDED BY SERVICES
 	}
 
 	interface iAccountView1 {
