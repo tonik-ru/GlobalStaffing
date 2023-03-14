@@ -1,3 +1,4 @@
+import { eAccountType } from './../../services/misc/types';
 import { writable, get, derived, type Writable } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import Data from '../../services/utilities/data';

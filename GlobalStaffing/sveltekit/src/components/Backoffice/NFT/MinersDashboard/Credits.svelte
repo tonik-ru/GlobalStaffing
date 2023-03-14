@@ -6,6 +6,7 @@
 	import { ActivityLoader } from '../../../../services/loaders';
 	import { FormatString } from '../../../../services/utilities/format';
 	import AuthCheck from '../../../modals/AuthCheck.svelte';
+	import { eTransactionStatuses } from '../../../../services/misc/types';
 
 	let mounted = false;
 	const core = new Credits();

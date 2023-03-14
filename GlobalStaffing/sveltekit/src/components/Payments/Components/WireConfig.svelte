@@ -3,6 +3,7 @@
 	import { publicTokens, accountInformation, publicTokensConsolidated } from '../../../services/utilities/stores';
 	import { permissions } from '../../../services/utilities/permissions';
 	import RecipientInformation from '../RecipientInformation.svelte';
+	import { eDestinationTypes } from '../../../services/misc/types';
 
 	export let PaymentsInterface: any;
 	export let NewProfile: any;

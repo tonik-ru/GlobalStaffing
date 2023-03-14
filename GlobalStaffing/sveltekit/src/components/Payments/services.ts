@@ -1,3 +1,4 @@
+import { eDestinationTypes, eProfileSegments } from './../../services/misc/types';
 import { writable, get } from 'svelte/store';
 import fetch, { refreshToken } from '../../services/utilities/fetch';
 import clone from 'just-clone';
@@ -21,7 +22,7 @@ const _permissions = get(permissions);
 
 let previousWizardType = 0;
 
-const TransactionInput: tCreateTransactionPayload = {
+const TransactionInput: iCreateTransactionPayload = {
 	authentication_atempt: 0,
 	authentication: {},
 	fromAccountID: 0,
@@ -54,7 +55,7 @@ const TransactionInput: tCreateTransactionPayload = {
 	executeDate: undefined
 };
 
-const PaymentsMethods: tPaymentsInterface = {
+const PaymentsMethods: any = {
 	ui: {
 		startingType: 0,
 		wizardType: 0,
@@ -143,7 +144,7 @@ const PaymentsMethods: tPaymentsInterface = {
 	}
 };
 
-export const PaymentsInterface: Writable<tPaymentsInterface> = writable(clone(PaymentsMethods));
+export const PaymentsInterface: Writable<any> = writable(clone(PaymentsMethods));
 
 const newRecipientMethod = {
 	name: '',
@@ -243,7 +244,7 @@ export class Payments {
 	};
 
 	prefillAmount = async (prefill: number) => {
-		const _PaymentsInterface: tPaymentsInterface = get(PaymentsInterface);
+		const _PaymentsInterface: any = get(PaymentsInterface);
 		if (prefill === 100) {
 			_PaymentsInterface.transactionInput.prefill = prefill;
 		} else {
@@ -281,7 +282,7 @@ export class Payments {
 		if (type != undefined) {
 			await this.resetWizard(type, false, keepSources);
 		}
-		const _PaymentsInterface: tPaymentsInterface = get(PaymentsInterface);
+		const _PaymentsInterface: any = get(PaymentsInterface);
 		const wizardType = _PaymentsInterface.ui.wizardType;
 		_PaymentsInterface.ui.wizardTitle = _PaymentsInterface.ui.wizardStepsBar.initial[wizardType].text;
 
@@ -318,7 +319,7 @@ export class Payments {
 	};
 
 	navigate = async (next = true) => {
-		const _PaymentsInterface: tPaymentsInterface = get(PaymentsInterface);
+		const _PaymentsInterface: any = get(PaymentsInterface);
 		const wizardType = _PaymentsInterface.ui.wizardType;
 		let activeStep = _PaymentsInterface.ui.wizardStep;
 		let proceed = true;
@@ -829,7 +830,7 @@ export class Payments {
 	};
 
 	estimateAmount = async () => {
-		const _PaymentsInterface: tPaymentsInterface = get(PaymentsInterface);
+		const _PaymentsInterface: any = get(PaymentsInterface);
 		const response = await fetch.POSTJSON('EstimateTransaction', { transaction: _PaymentsInterface.transactionInput });
 		let res = undefined;
 		if (response.ok) {
@@ -847,7 +848,7 @@ export class Payments {
 	};
 
 	createTransaction = async (authed: boolean) => {
-		const _PaymentsInterface: tPaymentsInterface = get(PaymentsInterface);
+		const _PaymentsInterface: any = get(PaymentsInterface);
 		if (!authed) {
 			_PaymentsInterface.transactionInput.authentication = {};
 		}
@@ -931,7 +932,7 @@ export class Payments {
 		}
 
 		if (keepSources) {
-			const _PaymentsInterface: tPaymentsInterface = get(PaymentsInterface);
+			const _PaymentsInterface: any = get(PaymentsInterface);
 			_PaymentsMethods.transactionInput.fromAccountID = _PaymentsInterface.transactionInput.fromAccountID;
 			_PaymentsMethods.transactionInput.toAccountID = _PaymentsInterface.transactionInput.toAccountID;
 			_PaymentsMethods.recipient = _PaymentsInterface.recipient;
@@ -950,7 +951,7 @@ export class Payments {
 
 	wizardAccounts = async (source?: number) => {
 		// source 1 = FROM ACCOUNT, source 2 = TO ACCOUNT
-		const _PaymentsInterface: tPaymentsInterface = get(PaymentsInterface);
+		const _PaymentsInterface: any = get(PaymentsInterface);
 		let _accounts: any = get(accountsIncludingSub);
 
 		if (!_accounts || !_accounts.length) {
@@ -1029,7 +1030,7 @@ export class Payments {
 	};
 
 	wizardPayAccountsSetup = async () => {
-		const _PaymentsInterface: tPaymentsInterface = get(PaymentsInterface);
+		const _PaymentsInterface: any = get(PaymentsInterface);
 		let _accounts: any = get(accountsIncludingSub);
 
 		if (!_accounts || _accounts.length == 0) {
@@ -1115,7 +1116,7 @@ export class Payments {
 	};
 
 	changeDirection = async () => {
-		const _PaymentsInterface: tPaymentsInterface = get(PaymentsInterface);
+		const _PaymentsInterface: any = get(PaymentsInterface);
 
 		const direction = _PaymentsInterface.transactionInput.direction; // sending 1, receiving 2
 		const from = _PaymentsInterface.transactionInput.fromCoin;
@@ -1144,7 +1145,7 @@ export class Payments {
 	};
 
 	extractAssets = async () => {
-		const _PaymentsInterface: tPaymentsInterface = get(PaymentsInterface);
+		const _PaymentsInterface: any = get(PaymentsInterface);
 		const _accountLocale: any = get(accountLocale);
 		let localCurrency = _accountLocale.currency;
 		if (localCurrency.split('-').length > 1) localCurrency = localCurrency.split('-')[0];
@@ -1171,7 +1172,7 @@ export class Payments {
 	};
 
 	changeCoinCurrency = async () => {
-		const _PaymentsInterface: tPaymentsInterface = get(PaymentsInterface);
+		const _PaymentsInterface: any = get(PaymentsInterface);
 		_PaymentsInterface.transactionInput.amount = null;
 		_PaymentsInterface.ui.amountFormat = `currency-${_PaymentsInterface.transactionInput.coinCurrency.coinCode}`;
 
@@ -1274,7 +1275,7 @@ export class Payments {
 		let res:any = undefined;
 		if (Validate('wiz_transfer')) {
 			let _NewRecipient = get(NewRecipient);
-			const _PaymentsInterface: tPaymentsInterface = get(PaymentsInterface);
+			const _PaymentsInterface: any = get(PaymentsInterface);
 			if (!_PaymentsInterface.ui.newRecipientDetails) {
 				const _newRecipientMethod: any = clone(newRecipientMethod);
 				delete _newRecipientMethod.typeID;
@@ -1316,7 +1317,7 @@ export class Payments {
 	};
 
 	recipientUpdateDuringProfile = async (recipientData: any) => {
-		const _PaymentsInterface: tPaymentsInterface = get(PaymentsInterface);
+		const _PaymentsInterface: any = get(PaymentsInterface);
 		let savedRecipient = undefined;
 
 		if (isSafe(() => _PaymentsInterface.recipient.data.recipients[0])) {
@@ -1407,7 +1408,7 @@ export class Payments {
 	};
 
 	gotoStateEditRecipient = async (onlyGetRecipient = false, clearSteps = false) => {
-		const _PaymentsInterface: tPaymentsInterface = get(PaymentsInterface);
+		const _PaymentsInterface: any = get(PaymentsInterface);
 		let showRecipientsDetails = false;
 		let allowAccounting = false;
 		const recipientData = _PaymentsInterface.recipient.data.recipients[0];
@@ -1479,7 +1480,7 @@ export class Payments {
 		let res: iProfileView1|undefined = undefined;
 		if (Validate('wiz_transfer')) {
 			const _NewProfile = get(NewProfile);
-			const _PaymentsInterface: tPaymentsInterface = get(PaymentsInterface);
+			const _PaymentsInterface: any = get(PaymentsInterface);
 			let save = true;
 
 			// sometimes server returns recipient.recipient (I think if there is an error)
@@ -1666,7 +1667,7 @@ export class Payments {
 				}
 			}
 
-			const _PaymentsInterface: tPaymentsInterface = get(PaymentsInterface);
+			const _PaymentsInterface: any = get(PaymentsInterface);
 			const rInfo = _PaymentsInterface.recipient.data.recipients[0];
 			if (!rInfo.bankAccountNum || (!rInfo.bankRoutingNum && !rInfo.bankSwiftBic) || !rInfo.bankCountry || !rInfo.address1 || !rInfo.emailAddress || !rInfo.country || !rInfo.company || !rInfo.zip) {
 				// MISSING RECIPIENT DAT
@@ -1700,7 +1701,7 @@ export class Payments {
 
 	wizardRemoveProfile = async (profile: any) => {
 		await this.profileRemove(profile);
-		const _PaymentsInterface: tPaymentsInterface = get(PaymentsInterface);
+		const _PaymentsInterface: any = get(PaymentsInterface);
 		const recipient = await this.recipientGet(_PaymentsInterface.recipient.id);
 		let profiles = [];
 		if (recipient && recipient.recipients && recipient.recipients[0] && Array.isArray(recipient.recipients[0].profiles)) {
@@ -1739,7 +1740,7 @@ export class Payments {
 	};
 
 	resetTransactionInput = async () => {
-		const _PaymentsInterface: tPaymentsInterface = get(PaymentsInterface);
+		const _PaymentsInterface: any = get(PaymentsInterface);
 		const _PaymentsMethods = clone(PaymentsMethods);
 		const _resetTransactionInput = _PaymentsMethods.transactionInput;
 
@@ -1755,7 +1756,7 @@ export class Payments {
 	};
 
 	handleGenericRecipient = async () => {
-		const _PaymentsInterface: tPaymentsInterface = get(PaymentsInterface);
+		const _PaymentsInterface: any = get(PaymentsInterface);
 		const _NewProfile = get(NewProfile);
 		let success = true;
 		let recipientsList:any[] = [];
@@ -1832,7 +1833,7 @@ export class Payments {
 	};
 
 	addAnotherDestination = async () => {
-		const _PaymentsInterface: tPaymentsInterface = get(PaymentsInterface);
+		const _PaymentsInterface: any = get(PaymentsInterface);
 		multiUpdateStore.store = PaymentsInterface;
 		multiUpdateStore.set = [
 			{ object: 'profile.data', value: undefined },
@@ -1854,7 +1855,7 @@ export class Payments {
 	initCreateNewDestination = async (type?: number) => {
 		const _newProfileMethod = clone(newProfileMethod);
 		let _NewProfile = get(NewProfile);
-		const _PaymentsInterface: tPaymentsInterface = get(PaymentsInterface);
+		const _PaymentsInterface: any = get(PaymentsInterface);
 		let _NewRecipient: any = get(NewRecipient);
 		let profileSetRecipientUpdate = false;
 		let newRecipientDetails = false;
@@ -1981,7 +1982,7 @@ export class Payments {
 	};
 
 	onCloseWizard = async () => {
-		const _PaymentsInterface: tPaymentsInterface = get(PaymentsInterface);
+		const _PaymentsInterface: any = get(PaymentsInterface);
 
 		if (_PaymentsInterface.ui.accountsNeedsReloading) {
 			const _Transactions = new Transactions();

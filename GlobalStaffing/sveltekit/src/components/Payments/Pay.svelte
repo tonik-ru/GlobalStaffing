@@ -14,9 +14,10 @@
 	import RecipientInformation from './RecipientInformation.svelte';
 	import { runA11yKeyup } from '../../services/utilities/general';
 	import { gotoAdvanced } from '../../services/utilities/urls';
+	import { eDestinationTypes, eProfileSegments } from '../../services/misc/types';
 	// import { getAccounts } from '../Dashboard/services';
 
-	export let PaymentsInterface: Writable<tPaymentsInterface>;
+	export let PaymentsInterface: Writable<any>;
 	export let payments: any = [];
 	export let startingSourceID: string | undefined = undefined;
 

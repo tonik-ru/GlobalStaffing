@@ -5,6 +5,7 @@
 	import { countryCodeToPhoneCode } from '../../../services/misc/getCountriesStates';
 	import { FormatString } from '../../../services/utilities/format';
 	import { permissions } from '../../../services/utilities/permissions';
+	import type { cUserDetails } from '../../../services/misc/types';
 
 	export let UserDetailsStore: cUserDetails;
 	export let user: iUserViewBackoffice;

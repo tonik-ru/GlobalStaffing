@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
 	import { SvgIcon, Modal, ToggleButton, Input, Dropdown, SectionReveal, Steps, Step, Tip, Button, ToggleSwitch, Label, Toggle } from '../../services/elements';
+	import { eDestinationTypes, eProfileSegments } from '../../services/misc/types';
 	import { FormatString } from '../../services/utilities/format';
 
 	export let PaymentsInterface: any = [];

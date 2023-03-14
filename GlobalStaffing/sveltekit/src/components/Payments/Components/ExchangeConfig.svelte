@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Link, Input, Dropdown, Label } from '../../../services/elements';
+	import { eDestinationTypes, eProfileSegments } from '../../../services/misc/types';
 	import { permissions } from '../../../services/utilities/permissions';
 	import RecipientInformation from '../RecipientInformation.svelte';
 

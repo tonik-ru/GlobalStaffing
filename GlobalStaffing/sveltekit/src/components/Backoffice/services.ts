@@ -1,3 +1,4 @@
+import { cUserDetails } from './../../services/misc/types';
 import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import { UpdateStore, storeUpdate } from '../../services/utilities/stores';

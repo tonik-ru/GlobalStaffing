@@ -8,6 +8,7 @@
 	import { permissions } from '../../../services/utilities/permissions';
 	import { Backoffice, TierChangeInterface, SelectedUser } from '../services';
 	import type Reports from '../../Reports/Reports.svelte';
+	import type { cUserDetails } from '../../../services/misc/types';
 
 	export let UserDetailsStore: cUserDetails;
 

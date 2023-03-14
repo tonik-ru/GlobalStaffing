@@ -5,6 +5,7 @@
 	import { onMount } from 'svelte';
 	import { writable } from 'svelte/store';
 	import { ReportsInterface, type passBuild } from './services';
+	import { eFileTypes } from '../../services/misc/types';
 
 	export let core: any;
 	export let passGenerateData: passBuild | undefined = undefined;

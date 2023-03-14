@@ -7,6 +7,7 @@
 	import { ReportsInterface } from '../Reports/services';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { Regex } from '../../services/utilities/regex';
+	import { cTransactionType, eAccountType } from '../../services/misc/types';
 
 	const core = new Transactions();
 

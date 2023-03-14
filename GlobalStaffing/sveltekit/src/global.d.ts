@@ -1591,4 +1591,37 @@ declare global {
 		percentOfTotalRounded?: number,
 		percentOfTotal?: number
 	}
+
+	interface iCreateTransactionPayload {
+		authentication_atempt: number;
+		authentication: any;
+		fromAccountID: number;
+		toAccountID: number;
+		toProfileID: number;
+		toAddress: string;
+		toNetwork: string; // alternative networks (override in case of destination wallets)
+		coinCurrency: {
+			coinCode: string;
+			network: string;
+		};
+		fromCoin: {
+			coinCode: string;
+			network: string;
+		};
+		toCoin: {
+			coinCode: string;
+			network: string;
+		};
+		direction: number | undefined;
+		gurantee: boolean;
+		amount: number | undefined | null;
+		prefill: number | undefined;
+		speed: number;
+		fees: number;
+		feeType: number | undefined;
+		receipt: any;
+		wireNote: string;
+		frequency: number | undefined;
+		executeDate: Date | undefined;
+	};
 }

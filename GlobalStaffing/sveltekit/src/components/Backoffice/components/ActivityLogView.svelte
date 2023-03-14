@@ -4,6 +4,7 @@
 	import { FormatString } from '../../../services/utilities/format';
 	import { Settings } from '../../Settings/services';
 	import ActivityLoader from '../../loaders/ActivityLoader.svelte';
+	import type { cUserDetails } from '../../../services/misc/types';
 
 	export let UserDetailsStore: cUserDetails, user: iUserViewBackoffice;
 
