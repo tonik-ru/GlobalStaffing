@@ -15,7 +15,6 @@ import { HelpdeskInterface } from '../Helpdesk/services';
 import { TransactionsInterface } from '../Transactions/services';
 import { FormatString, round } from '../../services/utilities/format';
 import { Accounts as AccountSettings, accountEdit } from '../Accounts/services';
-import { eAccountType} from '../../services/misc/types';
 const data = new Data();
 const storage = new Storage();
 const updateStore = new UpdateStore();
