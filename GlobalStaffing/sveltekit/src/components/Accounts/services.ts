@@ -185,7 +185,7 @@ export class Accounts {
 		const _AccountsInterface = get(AccountsInterface);
 		const _accounts = get(accountsIncludingSub);
 
-		const wallets = [];
+		const wallets:iAccountView3[] = [];
 		for (const account of _accounts) {
 			if (account.isDepositAllowed) wallets.push(account);
 		}
@@ -643,16 +643,16 @@ export class Accounts {
 		const _AccountsInterface = get(AccountsInterface);
 		const response = await fetch.POSTJSON('getAccounts', { dashboard: true }, { cache: true, cacheMaxAgeSeconds: 3600, forceNewCache: forcePull });
 
-		let res = undefined;
+		let res = [];
 		if (response.ok) {
 			res = await response.json();
-
+			if (!res || !Array.isArray(res)) return;
 			res = res.sort((a: iAccountView3, b: iAccountView3) => {
 				return Number(b?.favorite) - Number(a?.favorite);
 			});
 
 			// Filtering Wallets from Accounts
-			const wallets = res.filter((e: iAccountView3) => {
+			const wallets: iAccountView3[] = res.filter((e: iAccountView3) => {
 				return (e.type === eAccountType.IncomeWallet || e.type === eAccountType.StorageWallet || e.type === eAccountType.InterestWalet) && !e.nftStore;
 			});
 			for (let index = 0; index < wallets.length; index++) {
@@ -713,7 +713,7 @@ export class Accounts {
 		}
 	};
 
-	pinChange = async (e: tAccountsType) => {
+	pinChange = async (e: iAccountView3) => {
 		e.favorite = !e.favorite;
 		e.status = 3;
 		await this.saveAccount(e);

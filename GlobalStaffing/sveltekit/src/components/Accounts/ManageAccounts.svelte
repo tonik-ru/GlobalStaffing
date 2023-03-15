@@ -93,7 +93,7 @@
 		runA11yKeyup(e, toggleList, type);
 	};
 
-	const handleKeyUp2 = (e: tKeyboardEvent, wallet: tAccountsType & { showSubAccounts?: boolean }) => {
+	const handleKeyUp2 = (e: tKeyboardEvent, wallet:iAccountView3) => {
 		runA11yKeyup(e, () => {
 			!wallet.showSubAccounts ? (wallet.showSubAccounts = true) : (wallet.showSubAccounts = false);
 		});
