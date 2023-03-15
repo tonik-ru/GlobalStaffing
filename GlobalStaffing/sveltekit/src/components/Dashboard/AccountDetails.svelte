@@ -33,7 +33,7 @@
 	import { gotoAdvanced } from '../../services/utilities/urls';
 
 	export let open = false;
-	export let data: iAccountView3 | undefined = undefined;
+	export let data: iAccountView3;
 
 	const coreAccounts = new Accounts();
 	const core = new Transactions();
@@ -549,7 +549,7 @@
 		kind="crystal"
 		on:close={() => core.helpClickExit()}
 		bind:open={$AccountsInterface.modals.HelpDeskModal.open}
-		addonData={{ transactionID: data.ID, lastError: data.lastError, balanceLastError: data.balanceLastError }}
+		addonData={{ transactionID: data.id, lastError: "data.lastError", balanceLastError: data.balanceLastError }}
 	/>
 {/if}
 

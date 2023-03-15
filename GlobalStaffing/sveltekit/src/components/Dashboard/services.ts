@@ -65,7 +65,7 @@ const AccountsMethods: iAccountsMethods2 = {
 	modals: {
 		NFTModal: {
 			modalOpen: false,
-			nftIndex: undefined
+			nftIndex: 0
 		},
 		modifyNFTPayments: {
 			open: false,
@@ -682,7 +682,7 @@ export class Accounts {
 		}
 	};
 
-	currentMinWithdraw: number | undefined;
+	currentMinWithdraw = 0;
 	changeMinWithdraw = (nftIndex: number) => {
 		const _AccountsInterface = get(AccountsInterface);
 		const _NFTs: iAccountNFT[] = get(NFTs);

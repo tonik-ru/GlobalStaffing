@@ -1120,7 +1120,7 @@ declare global {
 
 		workers: iWorker[];
 
-		type?: number;
+		type: number;
 	}
 
 	interface iCustomFieldChoice {
@@ -1551,7 +1551,7 @@ declare global {
 		modals: {
 			NFTModal: {
 				modalOpen: boolean,
-				nftIndex: number | undefined
+				nftIndex: number
 			},
 			modifyNFTPayments: {
 				open: boolean,
