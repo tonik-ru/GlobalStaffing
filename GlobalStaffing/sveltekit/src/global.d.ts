@@ -1515,13 +1515,13 @@ declare global {
 	}
 
 	interface iAccountsMethods2Objects {
-		accounts: iAccountView3[] | undefined,
+		accounts: iAccountView3[],
 		accountsTotal: number,
 		accountsVersion: number,
 		availableAccTypes: string[],
 		availableAssets: iAccountCoinView[],
 		details: boolean,
-		detailsData: iAccountView3 | undefined,
+		detailsData: iAccountView3|undefined,
 		transactions: iDashboardTransactions,
 		machinesPendingBalance: Record<string, {pendingCoin: number, pendingFiat: number}>,
 		detailsTransactions: iDashboardTransactions | undefined

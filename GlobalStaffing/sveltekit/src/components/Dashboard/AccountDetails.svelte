@@ -33,7 +33,7 @@
 	import { gotoAdvanced } from '../../services/utilities/urls';
 
 	export let open = false;
-	export let data: iAccountView3;
+	export let data: iAccountView3|undefined;
 
 	const coreAccounts = new Accounts();
 	const core = new Transactions();
@@ -49,12 +49,16 @@
 		}
 	}
 
-	let walletAddress = data.address;
+	let walletAddress = data != undefined ? data.address : "";
 	let activityDays = 3;
 	let showingMore = false;
-	let modalOpen = false;
-
 	let tippyIntance: any = [];
+	let blockchainExternalURL = data ? data.blockchainExternalURL : ""
+	let blockchainInternalURL = data ? data.blockchainInternalURL : ""
+	let accountAddress = data ? data.address : ""
+	let balanceLastError = data ? data.balanceLastError : ""
+	let accountID = data ? data.id : ""
+
 	onMount(async () => {
 		if (data && data.nfts && data.nfts.length > 0) {
 			tippyIntance = delegate('body', {
@@ -180,16 +184,16 @@
 						{/if}
 						{#if data.typeAccount != 'debitcard' && data.typeAccount != 'bankconnector' && data.typeAccount != 'apiconnector'}
 							{#if data.isBB}
-								<Button text="Internal Blockchain" size="sm" className="btn-md-sm" icon="cube" kind="default round btn-w1" onClick={() => window.open(data.blockchainInternalURL, '_blank')} />
+								<Button text="Internal Blockchain" size="sm" className="btn-md-sm" icon="cube" kind="default round btn-w1" onClick={() => window.open(blockchainInternalURL, '_blank')} />
 							{/if}
-							{#if data.blockchainExternalURL}
+							{#if blockchainExternalURL}
 								<Button
 									text="{data.isBB ? 'External ' : 'View '}Blockchain"
 									size="sm"
 									className="btn-md-sm"
 									kind="default round btn-w1"
 									icon="cube"
-									onClick={() => window.open(data.blockchainExternalURL, '_blank')}
+									onClick={() => window.open(blockchainExternalURL, '_blank')}
 								/>
 							{/if}
 						{/if}
@@ -522,13 +526,13 @@
 									{#if activities.recent.length > 10 && !showingMore}
 										<Button text="Show More" size="sm" kind="default round btn-w1 mt-2 dAlignCenter" onClick={() => (showingMore = true)} />
 									{:else}
-										<Button text="View All Transactions" size="md" icon="graph" kind="default round btn-w1 mt-2 dAlignCenter" onClick={() => gotoAdvanced(`/activity`, { id: data.address })} />
+										<Button text="View All Transactions" size="md" icon="graph" kind="default round btn-w1 mt-2 dAlignCenter" onClick={() => gotoAdvanced(`/activity`, { id: accountAddress })} />
 									{/if}
 								</div>
 							{:else}
 								<div class="b-r bg-default text-center p-3">
 									<span class="db text-center t-i mb-2">No Recent Activity</span>
-									<Button text="View All Transactions" size="md" className="btn-md-sm" icon="graph" kind="white round btn-w1" onClick={() => gotoAdvanced(`/activity`, { id: data.address })} />
+									<Button text="View All Transactions" size="md" className="btn-md-sm" icon="graph" kind="white round btn-w1" onClick={() => gotoAdvanced(`/activity`, { id: accountAddress })} />
 								</div>
 							{/if}
 						</div>
@@ -549,7 +553,7 @@
 		kind="crystal"
 		on:close={() => core.helpClickExit()}
 		bind:open={$AccountsInterface.modals.HelpDeskModal.open}
-		addonData={{ transactionID: data.id, lastError: "data.lastError", balanceLastError: data.balanceLastError }}
+		addonData={{ transactionID: accountID, lastError: "data.lastError", balanceLastError:balanceLastError }}
 	/>
 {/if}
 

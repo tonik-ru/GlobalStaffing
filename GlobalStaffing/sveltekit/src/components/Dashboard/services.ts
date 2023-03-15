@@ -125,11 +125,12 @@ interface getAccountsOptions {
 	forceNewCache?: boolean;
 }
 export const getAccounts = async (options: getAccountsOptions = { forceRerender: false, loader: false, returnIncludingSubAccounts: false, cache: false, forceNewCache: false }) => {
-	const request: iAccountView3[] | undefined = await data.download(
+	const request: iAccountView3[]|undefined = await data.download(
 		'getAccounts',
 		{ dashboard: true },
 		{ loader: options.loader, cache: options.cache ? true : false, cacheMaxAgeSeconds: 3600, forceNewCache: options.forceNewCache ? true : false }
 	);
+	if (!request) return;
 	const d = await processAccounts(request);
 	if (!d) return;
 	accountsLength = d.length;
@@ -169,7 +170,7 @@ export const getAccounts = async (options: getAccountsOptions = { forceRerender:
 	return options.returnIncludingSubAccounts ? as : d;
 };
 
-export const processAccounts = async (accounts: iAccountView3[] | undefined) => {
+export const processAccounts = async (accounts: iAccountView3[]) => {
 	const _AccountsInterface = get(AccountsInterface);
 	let countDashboardList = 0;
 	_AccountsInterface.objects.availableAssets = [];
