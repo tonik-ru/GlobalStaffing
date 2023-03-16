@@ -81,7 +81,7 @@
 		}
 	});
 
-	let promise: any = Promise.resolve(undefined);
+	let promise: Promise<iDashboardTransactions | undefined> = Promise.resolve(undefined);
 	const activity = async (walletAddress: string, days: number) => {
 		promise = core.accountDetailsGetTransactions(walletAddress, days);
 		showingMore = false;
@@ -90,7 +90,7 @@
 	activity(walletAddress, activityDays);
 
 	const getItems = () => {
-		return $accountsIncludingSub.filter((a: any) => a.isTransferAllowed && !a.nftStore && !a.multiCoin && !a.isCreditAccount);
+		return $accountsIncludingSub.filter((a: iAccountView3) => a.isTransferAllowed && !a.nftStore && !a.multiCoin && !a.isCreditAccount);
 	};
 </script>
 
@@ -505,7 +505,7 @@
 								/>
 							</div>
 
-							{#if activities.recent.length > 0 || activities.pending.length > 0}
+							{#if activities && (activities.recent?.length > 0 || activities.pending.length > 0)}
 								<div class="d-flex flex-column gap-2">
 									{#if activities.pending.length > 0}
 										<Label text="Pending Transactions" />
