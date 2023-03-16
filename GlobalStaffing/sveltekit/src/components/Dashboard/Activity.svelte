@@ -23,7 +23,7 @@
 	let previousTransactions: any = undefined;
 	onMount(async () => {
 		if (!$accountsIncludingSub.length) {
-			$accountsIncludingSub = await getAccounts({ forceRerender: false, loader: false, returnIncludingSubAccounts: true, cache: true });
+			$accountsIncludingSub = await getAccounts({ forceRerender: false, loader: false, returnIncludingSubAccounts: true, cache: true }) || [];
 		}
 		if ($accountsIncludingSub && $accountsIncludingSub.length) {
 			if ($accountsIncludingSub.findIndex((i: any) => i.nftStore) > -1) {
