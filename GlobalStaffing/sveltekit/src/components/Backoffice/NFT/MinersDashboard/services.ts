@@ -514,7 +514,7 @@ export class Miners {
 					asset.lock['status'] = 4;
 				} else {
 					asset.lock['LockBy'] = {};
-					asset.lock['LockBy']['ID'] = _accountInformation.uid;
+					asset.lock['LockBy']['ID'] = _accountInformation.uid?.toString();
 					asset.lock['status'] = 3;
 				}
 				if (systemLock) {

@@ -111,9 +111,9 @@ declare global {
 	}
 
 	interface iLookupItem {
-		ID: string | number | undefined;
-		Value: string;
-		Selected: boolean;
+		ID?: string;
+		Value?: string;
+		Selected?: boolean;
 	}
 
 	interface iAnnouncement {
@@ -148,10 +148,8 @@ declare global {
 		isSuperUser: boolean;
 		isMasterUser: boolean;
 		tokenDt: string;
-		publicTokens?: iCryptoCoinView1[];
-		headerMenu?: {
-			[key: string]: string;
-		};
+		publicTokens: iCryptoCoinView1[];
+		headerMenu: Record<string, string>;
 		customerName: string;
 		startDate: string;
 		firstName: string;

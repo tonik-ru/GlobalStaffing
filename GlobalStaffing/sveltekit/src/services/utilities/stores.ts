@@ -42,6 +42,8 @@ class SessionSettingsInitial implements iSessionSettingsResult {
 	loginStatus = 200;
 	captchaNeeded = false;
 	advancedSettings = false;
+	publicTokens = [];
+	headerMenu = {};
 }
 export const sessionSettings = writable<iSessionSettingsResult>(new SessionSettingsInitial());
 export const accountInformation = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => {
@@ -132,7 +134,7 @@ export const publicTokensConsolidated = derived(publicTokens, ($publicTokens) =>
 	if ($publicTokens == undefined) {
 		return undefined;
 	}
-	const mergedPT = [];
+	const mergedPT: iCryptoCoinView1[] = [];
 	const addedCoinCode: any = [];
 	if ($publicTokens && $publicTokens.length) {
 		for (const pt of $publicTokens) {

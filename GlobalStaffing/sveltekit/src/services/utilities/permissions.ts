@@ -82,7 +82,10 @@ export const permissions = writable<GetPermissions>(new GetPermissions());
 export const updatePermissions = async (sessionSettings?: iSessionSettingsResult) => {
 	let ss = sessionSettings;
 	if (!ss) {
-		ss = await getSessionSettings({ menu: true });
+		const res = await getSessionSettings({ menu: true });
+		if (typeof res !== 'boolean' && typeof res !== 'undefined') {
+			ss = res;
+		}
 	}
 	permissions.update((value) => (value = new GetPermissions(ss)));
 };

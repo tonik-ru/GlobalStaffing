@@ -13,7 +13,7 @@ import type { iGetSessionSettingsPayload, tMenus } from './services/misc/types';
 const storage = new Storage();
 let autoLogoff: boolean | string = false;
 
-export const getSessionSettings = async (payload?: iGetSessionSettingsPayload) => {
+export const getSessionSettings = async (payload?: iGetSessionSettingsPayload): Promise<iSessionSettingsResult | boolean | undefined> => {
 	const requestObj: iGetSessionSettingsPayload = payload ? payload : { approvals: true, notifications: true };
 
 	if (requestObj && Object.keys(requestObj).length === 0 && Object.getPrototypeOf(requestObj) === Object.prototype) {
