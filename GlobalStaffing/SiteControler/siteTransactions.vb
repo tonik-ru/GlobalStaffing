@@ -1,6 +1,7 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
 Imports System.Web.Script.Serialization
+Imports OfficeOpenXml.LoadFunctions
 
 Public Class siteTransactions
     Private Shared Function FindKey(ID As String) As String
@@ -689,18 +690,16 @@ Public Class siteTransactions
         Dim startTotal As Decimal = Val(ReqParams("hAmount"))
         Dim type As eInvoiceType = Val(ReqParams("hType"))
         Dim transactionID As Integer = Val(ReqParams("hTransaction"))
-
         Dim ID As Integer = type
+        invoice.id = ReqParams(FindKey("hInvoiceID" & ID))
+        invoice.memo = ReqParams(FindKey("txtMemo" & ID))
+        invoice.exchangeFee = ReqParams(FindKey("txtExchange" & ID))
+        invoice.networkFee = ReqParams(FindKey("txtNetword" & ID))
+        invoice.discount = ReqParams(FindKey("txtDiscount" & ID))
+        invoice.shipping = ReqParams(FindKey("txtShipping" & ID))
+        invoice.tax = ReqParams(FindKey("txtTax" & ID))
 
-        invoice.ID = ReqParams(FindKey("hInvoiceID" & ID))
-        invoice.Memo = ReqParams(FindKey("txtMemo" & ID))
-        invoice.ExchangeFee = ReqParams(FindKey("txtExchange" & ID))
-        invoice.NetworkFee = ReqParams(FindKey("txtNetword" & ID))
-        invoice.Discount = ReqParams(FindKey("txtDiscount" & ID))
-        invoice.Shipping = ReqParams(FindKey("txtShipping" & ID))
-        invoice.Tax = ReqParams(FindKey("txtTax" & ID))
-
-        invoice.Items = New List(Of InvoiceItem)
+        invoice.items = New List(Of InvoiceItem)
         For i As Integer = 1 To ReqParams(FindKey("hrows" & ID))
             Dim newItem As New InvoiceItem
             newItem.Item = ReqParams(FindKey("txtItemName" & ID & "." & i))
@@ -713,7 +712,7 @@ Public Class siteTransactions
             newItem.Qty = ReqParams(FindKey("txtItemQty" & ID & "." & i))
             newItem.Description = ReqParams(FindKey("txtItemNote" & ID & "." & i))
 
-            invoice.Items.Add(newItem)
+            invoice.items.Add(newItem)
         Next
 
 
@@ -949,6 +948,7 @@ Public Class siteTransactions
                 plist.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
                 plist.Add(New SqlParameter("@fromNetwork", "ETH"))
                 plist.Add(New SqlParameter("@network", "ETH"))
+                plist.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.SystemExchange))
                 DB.ExecuteDT(CN, "spSaveTransaction", plist.ToArray())
             End If
         Next

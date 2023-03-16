@@ -414,6 +414,14 @@ Public Class siteTransfer
             params.Add(New SqlParameter("@network", Profile.PreferredNetwork))
             params.Add(New SqlParameter("@fromNetwork", Customer.EntryWallet.Network))
 
+            If Profile.exchangeProviderType > 0 Then
+                params.Add(New SqlParameter("@exchangeProviderType", Profile.exchangeProviderType))
+            ElseIf Customer.allowSystemExchange Then
+                params.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.SystemExchange))
+            Else
+                params.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.Defi))
+            End If
+
             If holdPayment IsNot Nothing Then
                 If holdPayment.Rule IsNot Nothing Then
                     params.Add(New SqlParameter("@approveRuleId", holdPayment.Rule.ID))
@@ -886,6 +894,13 @@ Public Class siteTransfer
             params.Add(New SqlParameter("@network", network))
             params.Add(New SqlParameter("@fromNetwork", WalletFrom.Network))
 
+            If Profile.exchangeProviderType > 0 Then
+                params.Add(New SqlParameter("@exchangeProviderType", Profile.exchangeProviderType))
+            ElseIf ActiveCustomer.allowSystemExchange Then
+                params.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.SystemExchange))
+            Else
+                params.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.Defi))
+            End If
 
             If holdPayment IsNot Nothing Then
                 If holdPayment.Rule IsNot Nothing Then

@@ -156,6 +156,22 @@ Public Class restRecipients
                 '    lookup.Insert(0, New LookupItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Choose one")})
                 'End If
                 output.sendWyreCountries = lookup
+
+                If req.fromCoinCode <> "" Then
+                    list(0).profiles.ForEach(Sub(z)
+                                                 lookup = New List(Of LookupItem)
+                                                 If String.Compare(req.fromCoinCode, z.toCoinCode, True) = 1 OrElse String.Compare(req.fromNetwork, z.preferredNetwork, True) = 1 Then
+                                                     lookup.Add(New LookupItem With {.ID = eExchangeProviderType.Defi, .Value = "DeFi", .Selected = (z.preferredExchangeProviderType = eExchangeProviderType.Defi)})
+                                                     If ActiveCustomer.allowSystemExchange Then
+                                                         lookup.Add(New LookupItem With {.ID = eExchangeProviderType.SystemExchange, .Value = "SystemExchange", .Selected = (z.preferredExchangeProviderType = eExchangeProviderType.SystemExchange)})
+                                                     End If
+                                                     If z.preferredExchangeProviderAppID > 0 Then
+                                                         lookup.Add(New LookupItem With {.ID = eExchangeProviderType.UserExchange, .Value = "UserExchange", .Selected = (z.preferredExchangeProviderType = eExchangeProviderType.UserExchange)})
+                                                     End If
+                                                 End If
+                                             End Sub)
+
+                End If
             End If
         End If
 

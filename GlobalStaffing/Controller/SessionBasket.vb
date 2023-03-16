@@ -3222,7 +3222,8 @@ Public Class SessionBasket
                 .SendAnonymously = SendAnonymouslyPrivate,
                 .IntermediateWallets = splits,
                 .TaskDestination = taskDestination,
-                .CardProvider = cardProvider
+                .CardProvider = cardProvider,
+                .SystemCommissionPercent = Customer.feeExchangeSpread
             }
 
             Dim response As ExchangeService.EstimateTransferResponseV2 = client.EstimateTransferV2(req)

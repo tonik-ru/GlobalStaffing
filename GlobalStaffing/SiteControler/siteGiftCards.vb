@@ -526,9 +526,9 @@ Public Class siteGiftCards
             Return errorResponse
         End If
 
-        Dim Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
 
-        Dim avail As Decimal = SessionBasket.CheckAvailableFunds(Customer, Customer.EntryWallet, Val(ReqParams("txtAmount")), Val(ReqParams("hFee")))
+        Dim avail As Decimal = SessionBasket.CheckAvailableFunds(ActiveCustomer, ActiveCustomer.EntryWallet, Val(ReqParams("txtAmount")), Val(ReqParams("hFee")))
         If avail < 0 Then
             errors.Add(New DataItem With {.ID = "critical", .Value = "Not enough funds to initiate transfer. Maximum Amount: " & FormatCurrency(Val(ReqParams("txtAmount")) + avail)})
         End If
@@ -562,7 +562,7 @@ Public Class siteGiftCards
 
         If errors.Count = 0 Then
             Dim tierDT As DataTable = DB.ExecuteDT(CN, "spGetCustomerTierValidation", New SqlParameter() {
-                                                                                            New SqlParameter("@customerID", Customer.ID),
+                                                                                            New SqlParameter("@customerID", ActiveCustomer.ID),
                                                                                             New SqlParameter("@amount", Val(ReqParams("txtAmount")))})
             If tierDT.Rows(0).Item(0).ToString <> "" Then
                 errors.Add(New DataItem With {.ID = "critical", .Value = "Account Tier Error - " & tierDT.Rows(0).Item(0).ToString})
@@ -577,7 +577,7 @@ Public Class siteGiftCards
             Return resE
         End If
 
-        Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(Customer.EntryWallet, ApprovalRule.eRuleType.GiftCard, Profile.ID, ReqParams("txtAmount"))
+        Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(ActiveCustomer.EntryWallet, ApprovalRule.eRuleType.GiftCard, Profile.ID, ReqParams("txtAmount"))
         'If holdPayment Then
         '    Dim mobileNumber As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert)
         '    If String.IsNullOrEmpty(SessionBasket.SMSRequest(mobileNumber)) = False Then
@@ -589,47 +589,47 @@ Public Class siteGiftCards
         Dim DT As DataTable
         Dim params As List(Of SqlParameter)
 
-        Dim PublicInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
-        Dim PrivateInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
-        Dim SalesInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
+        Dim PublicInvoice = New Invoice With {.items = New List(Of InvoiceItem)}
+        Dim PrivateInvoice = New Invoice With {.items = New List(Of InvoiceItem)}
+        Dim SalesInvoice = New Invoice With {.items = New List(Of InvoiceItem)}
 
-        PrivateInvoice.AddressID = Profile.addressID
-        PrivateInvoice.ExchangeFee = ReqParams("hExchangeFee")
-        PrivateInvoice.NetworkFee = ReqParams("hNetworkFee")
+        PrivateInvoice.addressID = Profile.addressID
+        PrivateInvoice.exchangeFee = ReqParams("hExchangeFee")
+        PrivateInvoice.networkFee = ReqParams("hNetworkFee")
         Dim newItem As New InvoiceItem
         newItem.Item = Profile.Name
         newItem.Price = ReqParams("txtAmount")
         newItem.Qty = 1
         newItem.Description = ""
-        PrivateInvoice.Items.Add(newItem)
+        PrivateInvoice.items.Add(newItem)
 
 
-        PublicInvoice.AddressID = Profile.publicAddressID
-        PublicInvoice.ExchangeFee = ReqParams("hExchangeFee")
-        PublicInvoice.NetworkFee = ReqParams("hNetworkFee")
+        PublicInvoice.addressID = Profile.publicAddressID
+        PublicInvoice.exchangeFee = ReqParams("hExchangeFee")
+        PublicInvoice.networkFee = ReqParams("hNetworkFee")
         newItem = New InvoiceItem
         newItem.Item = Profile.Name
         newItem.Price = ReqParams("txtAmount")
         newItem.Qty = 1
         newItem.Description = ""
-        PublicInvoice.Items.Add(newItem)
+        PublicInvoice.items.Add(newItem)
 
 
-        SalesInvoice.AddressID = Profile.publicAddressID
-        SalesInvoice.ExchangeFee = ReqParams("hExchangeFee")
-        SalesInvoice.NetworkFee = ReqParams("hNetworkFee")
+        SalesInvoice.addressID = Profile.publicAddressID
+        SalesInvoice.exchangeFee = ReqParams("hExchangeFee")
+        SalesInvoice.networkFee = ReqParams("hNetworkFee")
         newItem = New InvoiceItem
         newItem.Item = Profile.Name
         newItem.Price = ReqParams("txtAmount")
         newItem.Qty = 1
         newItem.Description = ""
-        SalesInvoice.Items.Add(newItem)
+        SalesInvoice.items.Add(newItem)
 
 
         If Val(ReqParams("cboAnonymous")) > 0 Then
             params = New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", Profile.ID))
-            params.Add(New SqlParameter("@customerID", Customer.ID))
+            params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@AnonymousType", Val(ReqParams("cboAnonymous"))))
 
@@ -652,10 +652,10 @@ Public Class siteGiftCards
 
         params = New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", 0))
-        params.Add(New SqlParameter("@customerID", Customer.ID))
+        params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
         params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Vendor))
         params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
-        params.Add(New SqlParameter("@fromWallet", Customer.EntryWallet.Address))
+        params.Add(New SqlParameter("@fromWallet", ActiveCustomer.EntryWallet.Address))
         params.Add(New SqlParameter("@toWallet", Profile.toAddress))
         params.Add(New SqlParameter("@fromCoinCode", "USDC"))
         params.Add(New SqlParameter("@toCoinCode", Profile.toCoinCode))
@@ -668,8 +668,18 @@ Public Class siteGiftCards
         params.Add(New SqlParameter("@confirmDate", Now))
         params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
         params.Add(New SqlParameter("@transactionSpeeed", Val(ReqParams("cboSpeed"))))
-        params.Add(New SqlParameter("@fromNetwork", Customer.Coin.Network))
+        params.Add(New SqlParameter("@fromNetwork", ActiveCustomer.Coin.Network))
         params.Add(New SqlParameter("@network", Profile.PreferredNetwork))
+
+        If Profile.exchangeProviderType > 0 Then
+            params.Add(New SqlParameter("@exchangeProviderType", Profile.exchangeProviderType))
+        ElseIf ActiveCustomer.allowSystemExchange Then
+            params.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.SystemExchange))
+        Else
+            params.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.Defi))
+        End If
+
+
         If holdPayment IsNot Nothing Then
             If holdPayment.Rule IsNot Nothing Then
                 params.Add(New SqlParameter("@approveRuleId", holdPayment.Rule.ID))
@@ -691,8 +701,8 @@ Public Class siteGiftCards
 
         params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
         params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
-        If Customer.EntryWallet.IsBB Then
-            params.Add(New SqlParameter("@fromWalletBB", Customer.EntryWallet.bbWallet))
+        If ActiveCustomer.EntryWallet.IsBB Then
+            params.Add(New SqlParameter("@fromWalletBB", ActiveCustomer.EntryWallet.bbWallet))
         End If
         Dim bbW = SessionBasket.AppBB(Profile.toAddress, Profile.toCoinCode)
         If bbW IsNot Nothing Then
@@ -708,16 +718,16 @@ Public Class siteGiftCards
         '    'ReservePoolMgr.ResetPool(SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)
         'End If
 
-        PrivateInvoice.Save(CN, 1, transactionID, Customer.ID)
-        If Customer.HasPublicInvoice Then
-            PublicInvoice.Save(CN, 2, transactionID, Customer.ID)
-            SalesInvoice.Save(CN, 3, transactionID, Customer.ID)
+        PrivateInvoice.Save(CN, 1, transactionID, ActiveCustomer.ID)
+        If ActiveCustomer.HasPublicInvoice Then
+            PublicInvoice.Save(CN, 2, transactionID, ActiveCustomer.ID)
+            SalesInvoice.Save(CN, 3, transactionID, ActiveCustomer.ID)
         End If
 
         Notifications.SendPaymentNotification(Profile.toAddress, FormatCurrency(ReqParams("txtAmount")), transactionID, "", holdPayment)
 
-        Customer.GiftCardCount += 1
-        Customer.GiftCardTotal += Val(ReqParams("txtAmount"))
+        ActiveCustomer.GiftCardCount += 1
+        ActiveCustomer.GiftCardTotal += Val(ReqParams("txtAmount"))
         SessionBasket.CurrentVisitor.IsDirty = True
         SessionBasket.Visitor = SessionBasket.CurrentVisitor
 

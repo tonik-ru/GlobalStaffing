@@ -4,6 +4,7 @@ Imports System.Threading.Tasks
 Imports System.Web.Script.Serialization
 Imports GlobalStaffing
 Imports GlobalStaffing.DbAccess
+Imports Org.BouncyCastle.Ocsp
 
 Public Class restTransactions
     Public Shared Function LoadInvoices(id As Integer, publicID As String, Customer As Customer) As List(Of InvoiceV2)
@@ -259,6 +260,10 @@ Public Class restTransactions
                 If ForcePayment.clientProfileID = 0 Then
                     ForcePayment.clientProfileID = GetProfile(ForcePayment.customerID, ActiveCustomer.Name, ForcePayment.clientCoin, ForcePayment.clientNetwork, ActiveCustomer.company, ActiveCustomer.address1, ActiveCustomer.address2, ActiveCustomer.city, ActiveCustomer.state, ActiveCustomer.zip, ActiveCustomer.country).ID
                 End If
+
+                Dim DTp As DataTable = SessionBasket.ProfilesForCustomerAsync(ActiveCustomer.ID).GetAwaiter.GetResult.Tables(0)
+                Dim Profile = DTp.Select("id = " & ForcePayment.clientProfileID).Select(Function(x) New DestinationProfile(x))(0)
+
                 params.Clear()
                 params.Add(New SqlParameter("@id", -1))
                 params.Add(New SqlParameter("@customerID", ForcePayment.customerID))
@@ -279,6 +284,18 @@ Public Class restTransactions
                 params.Add(New SqlParameter("@notes", ForcePayment.clientNote))
                 params.Add(New SqlParameter("@fromNetwork", ForcePayment.clientNetwork))
                 params.Add(New SqlParameter("@network", W.Network))
+
+                If Profile.exchangeProviderAppID > 0 Then
+                    params.Add(New SqlParameter("@exchangeProviderAppID", Profile.exchangeProviderAppID))
+                End If
+                If Profile.exchangeProviderType > 0 Then
+                    params.Add(New SqlParameter("@exchangeProviderType", Profile.exchangeProviderType))
+                ElseIf ActiveCustomer.allowSystemExchange Then
+                    params.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.SystemExchange))
+                Else
+                    params.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.Defi))
+                End If
+
                 If Not String.IsNullOrEmpty(ForcePayment.clientWalletBB) Then
                     params.Add(New SqlParameter("@fromWalletBB", ForcePayment.clientWalletBB))
                 End If
@@ -1095,6 +1112,21 @@ Public Class restTransactions
             params.Add(New SqlParameter("@estimateFee", req.fees))
             params.Add(New SqlParameter("@network", req.toNetwork))
             params.Add(New SqlParameter("@fromNetwork", WalletFrom.Network))
+
+            If req.exchangeProviderAppID > 0 Then
+                params.Add(New SqlParameter("@exchangeProviderAppID", req.exchangeProviderAppID))
+            ElseIf Profile.exchangeProviderAppID > 0 Then
+                params.Add(New SqlParameter("@exchangeProviderAppID", Profile.exchangeProviderAppID))
+            End If
+            If req.exchangeProviderType > eExchangeProviderType.None Then
+                params.Add(New SqlParameter("@exchangeProviderType", req.exchangeProviderType))
+            ElseIf Profile.exchangeProviderType > 0 Then
+                params.Add(New SqlParameter("@exchangeProviderType", Profile.exchangeProviderType))
+            ElseIf ActiveCustomer.allowSystemExchange Then
+                params.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.SystemExchange))
+            Else
+                params.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.Defi))
+            End If
 
             If req.executeDate > Now Then params.Add(New SqlParameter("@createDate", req.executeDate))
 

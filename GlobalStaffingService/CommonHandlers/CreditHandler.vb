@@ -130,6 +130,7 @@ Public Class CreditHandler
                 params.Add(New SqlParameter("@fromAmountFixed", 1))
                 params.Add(New SqlParameter("@fromNetwork", "BB"))
                 params.Add(New SqlParameter("@network", "BB"))
+                params.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.SystemExchange))
 
                 params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
                 params.Add(New SqlParameter("@confirmDate", Now))

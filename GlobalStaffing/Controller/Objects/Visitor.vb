@@ -114,12 +114,15 @@ Public Class Visitor
         End Get
         Set(value As Customer)
             Dim params As New List(Of SqlParameter)
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
             If value IsNot Nothing AndAlso (_ActiveCustomer Is Nothing OrElse _ActiveCustomer.ID <> value.ID) Then
+                DB.ExecuteDT(CN, "spSaveUserCustomerVisit", New SqlParameter() {New SqlParameter("@userID", User.ID), New SqlParameter("@customerID", value.ID)})
+
                 params.Add(New SqlParameter("@createdBy", User.ID))
                 params.Add(New SqlParameter("@typeID", 8))
                 params.Add(New SqlParameter("@customerID", value.ID))
                 params.Add(New SqlParameter("@userID", User.ID))
-
             ElseIf value Is Nothing AndAlso _ActiveCustomer IsNot Nothing Then
                 params.Add(New SqlParameter("@createdBy", User.ID))
                 params.Add(New SqlParameter("@typeID", 9))
@@ -132,7 +135,6 @@ Public Class Visitor
                 params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
                 params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 
-                Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
                 Dim DT As DataTable
                 DT = DB.ExecuteDT(CN, "spSaveEventLog", params.ToArray)
 

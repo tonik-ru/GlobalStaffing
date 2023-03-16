@@ -125,6 +125,7 @@ Public Class NftFeeHandler
                         pList.Add(New SqlParameter("@notes", "service"))
                         pList.Add(New SqlParameter("@fromNetwork", network))
                         pList.Add(New SqlParameter("@network", rNFT("serviceNetwork")))
+                        pList.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.SystemExchange))
                         pList.Add(New SqlParameter("@fromWalletBB", fromAddressBB))
                         pList.Add(New SqlParameter("@nftIncomeDistributionIdForFee", lastDistributionID))
                         pList.Add(New SqlParameter("@nftIncomeDistributionFeeTypeID", 1))
@@ -380,6 +381,7 @@ Public Class NftFeeHandler
                                     pList.Add(New SqlParameter("@notes", "hosting"))
                                     pList.Add(New SqlParameter("@fromNetwork", "BB"))
                                     pList.Add(New SqlParameter("@network", "BB"))
+                                    pList.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.SystemExchange))
                                     pList.Add(New SqlParameter("@fromWalletBB", DBNull.Value))
                                     pList.Add(New SqlParameter("@toWalletBB", DBNull.Value))
                                     pList.Add(New SqlParameter("@externalPrivateInvoiceID", PrivateInvoice.id))
@@ -418,6 +420,7 @@ Public Class NftFeeHandler
                                     pList.Add(New SqlParameter("@notes", "hosting"))
                                     pList.Add(New SqlParameter("@fromNetwork", "BB"))
                                     pList.Add(New SqlParameter("@network", "BB"))
+                                    pList.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.SystemExchange))
                                     pList.Add(New SqlParameter("@fromWalletBB", DBNull.Value))
                                     pList.Add(New SqlParameter("@toWalletBB", DBNull.Value))
                                     pList.Add(New SqlParameter("@externalPrivateInvoiceID", PrivateInvoice.id))
@@ -506,6 +509,8 @@ Public Class NftFeeHandler
                                             pList.Add(New SqlParameter("@notes", "hosting"))
                                             pList.Add(New SqlParameter("@fromNetwork", network))
                                             pList.Add(New SqlParameter("@network", rNFT("vendorNetwork")))
+                                            pList.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.SystemExchange))
+
                                             pList.Add(New SqlParameter("@fromWalletBB", fromAddressBB))
                                             If Not String.IsNullOrEmpty(rNFT("vendorWalletBB").ToString) Then
                                                 pList.Add(New SqlParameter("@toWalletBB", rNFT("vendorWalletBB")))
@@ -543,6 +548,8 @@ Public Class NftFeeHandler
                                     pList.Add(New SqlParameter("@notes", "hosting"))
                                     pList.Add(New SqlParameter("@fromNetwork", network))
                                     pList.Add(New SqlParameter("@network", rNFT("vendorNetwork")))
+                                    pList.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.SystemExchange))
+
                                     pList.Add(New SqlParameter("@fromWalletBB", fromAddressBB))
                                     If Not String.IsNullOrEmpty(rNFT("vendorWalletBB").ToString) Then
                                         pList.Add(New SqlParameter("@toWalletBB", rNFT("vendorWalletBB")))

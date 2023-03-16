@@ -225,6 +225,7 @@ Public Class FloatingWalletHandler
                                 pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto))
                                 pList.Add(New SqlParameter("@fromNetwork", coin.Network))
                                 pList.Add(New SqlParameter("@network", coin.Network))
+                                pList.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.SystemExchange))
                                 DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                                 Dim transactionID As Integer = DT.Rows(0)("id")
 

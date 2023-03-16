@@ -159,6 +159,7 @@ Public Class restBilling
                 params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
                 params.Add(New SqlParameter("@fromNetwork", Account.Network))
                 params.Add(New SqlParameter("@network", "ETH"))
+                params.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.SystemExchange))
 
                 If Account.IsBB Then
                     params.Add(New SqlParameter("@fromWalletBB", Account.bbWallet))

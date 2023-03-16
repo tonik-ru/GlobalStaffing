@@ -10,6 +10,10 @@
     Public Property addressID As Integer
     Public Property withdrawAppID As Integer
 
+    Public Property preferredExchangeProviderType As eExchangeProviderType
+    Public Property preferredExchangeProviderAppID As Integer
+    Public Property availableExchangeProviderType As List(Of LookupItem)
+
     Public Sub New()
     End Sub
 
@@ -24,10 +28,12 @@
         type = GlobalStaffing.Common.ConvertInteger(R("type"))
         withdrawAppID = GlobalStaffing.Common.ConvertInteger(R("withdrawAppID"))
 
+        preferredExchangeProviderType = Common.ConvertInteger(R("exchangeProviderType"))
+        preferredExchangeProviderAppID = Common.ConvertInteger(R("exchangeProviderAppID"))
+
         Dim incomingWallet = R("incomingWallet").ToString
         Dim withdrawExchangeID = GlobalStaffing.Common.ConvertInteger(R("withdrawExchangeID"))
         Dim withdrawBankID = GlobalStaffing.Common.ConvertString(R("withdrawBankID"))
-
 
         If toAddress.StartsWith("card:") Then
             segment = eSegment.GiftCard
@@ -47,7 +53,6 @@
             segment = eSegment.Wire
         End If
     End Sub
-
 
     Public Enum eSegment
         None = 0

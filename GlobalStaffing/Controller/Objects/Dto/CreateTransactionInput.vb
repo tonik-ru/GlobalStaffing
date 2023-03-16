@@ -8,6 +8,9 @@
     Public Property toAddress As String
     Public Property toNetwork As String
 
+    Public Property exchangeProviderType As eExchangeProviderType
+    Public Property exchangeProviderAppID As Integer
+
     Public Property coinCurrency As CryptoCoinView1
     Public Property direction As eTransferDirection
     Public Property gurantee As Boolean

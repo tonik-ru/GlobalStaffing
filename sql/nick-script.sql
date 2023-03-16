@@ -36,6 +36,20 @@ begin
 	ALTER TABLE dbo.announcementUser ADD CONSTRAINT FK_announcementUser_customer FOREIGN KEY (customerID) REFERENCES dbo.customer (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
 end
 
+if not exists (select top 1 1 from sys.tables where name='userCustomerVisit')
+begin
+	CREATE TABLE dbo.userCustomerVisit
+		(
+		userID int NOT NULL,
+		dt datetime NOT NULL,
+		customerID int NOT NULL
+		)  ON [PRIMARY]
+
+	ALTER TABLE dbo.userCustomerVisit ADD CONSTRAINT PK_userCustomerVisit PRIMARY KEY CLUSTERED (userID,dt,customerID) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+	ALTER TABLE dbo.userCustomerVisit ADD CONSTRAINT FK_userCustomerVisit_users FOREIGN KEY (userID) REFERENCES dbo.users (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
+	ALTER TABLE dbo.userCustomerVisit ADD CONSTRAINT FK_userCustomerVisit_customer FOREIGN KEY (customerID) REFERENCES dbo.customer (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
+end
+
 IF NOT EXISTS (SELECT * FROM  sys.columns c WHERE c.object_id=OBJECT_ID('merchantTransaction') AND c.name='walletOrderId')
 	ALTER TABLE dbo.merchantTransaction ADD walletOrderId NVARCHAR(100)
 GO
@@ -265,6 +279,12 @@ begin
 	ALTER TABLE dbo.destinationProfile ADD CONSTRAINT FK_destinationProfile_customerApp1 FOREIGN KEY (exchangeProviderAppID) REFERENCES dbo.customerApp (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
 
 	alter table theme add allowBB bit null
+end
+GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('transactions') and name='exchangeProviderType')
+begin
+	ALTER TABLE dbo.transactions ADD exchangeProviderType int NULL, exchangeProviderAppID int NULL
+	ALTER TABLE dbo.transactions ADD CONSTRAINT FK_transactions_customerAppExhange FOREIGN KEY (exchangeProviderAppID) REFERENCES dbo.customerApp (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
 end
 GO
 
@@ -3418,6 +3438,8 @@ ALTER proc [dbo].[spSaveTransaction]
 @estimateFee money = null,
 @fromNetwork nvarchar(10) = null,
 @network nvarchar(10) = null,
+@exchangeProviderType int = null,
+@exchangeProviderAppID int = null,
 @reserveProfileID int = null,
 @reserveAmount decimal(38,18) = null,
 @lostTxID nvarchar(300) = null,
@@ -3658,6 +3680,8 @@ begin
 			,estimateFee
 			,fromNetwork
 			,network
+			,exchangeProviderType
+			,exchangeProviderAppID
 			,reserveProfileID
 			,reserveAmount
 			,lostTxID
@@ -3719,6 +3743,8 @@ begin
 			@estimateFee,
 			@fromNetwork,
 			@network,
+			@exchangeProviderType,
+			@exchangeProviderAppID,
 			@reserveProfileID,
 			@reserveAmount,
 			@lostTxID,
@@ -8138,4 +8164,13 @@ as
 
 select 'id' = id, convert(bigint,versionStamp) 'timeStamp'
 from [destinationProfile] where id = @id
+GO
+
+create or alter proc spSaveUserCustomerVisit
+@userID int,
+@customerID int
+as
+
+insert into userCustomerVisit 
+select @userID,getdate(),@customerID 
 GO

@@ -1,5 +1,6 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
+Imports Microsoft.Ajax.Utilities
 Imports VaultClient
 
 Public Class restProfiles
@@ -12,18 +13,18 @@ Public Class restProfiles
     End Function
 
     Public Shared Function getProfiles(Request As HttpRequestMessage, req As GetProfilesInput) As HttpResponseMessage
-        Dim output As New List(Of ProfileViewFull)
+        Dim output As New GetProfilesResult With {.profiles = New List(Of ProfileViewFull)}
 
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim ActiveUser = SessionBasket.CurrentVisitor.User
 
         If req.id = -1 Then
-            output.Add(New ProfileViewFull(True))
+            output.profiles.Add(New ProfileViewFull(True))
         ElseIf req.clonefromid > 0 Then
             Dim r = SessionBasket.Profiles.Select("id = " & req.clonefromid, "").Select(Function(x) New ProfileViewFull(x)).FirstOrDefault
             r.id = -1
             r.status = eStatus.NewAdded
-            output.Add(r)
+            output.profiles.Add(r)
         Else
             If req.sortColumn <> "" AndAlso req.sortDirection = "" Then
                 req.sortDirection = "asc"
@@ -44,12 +45,25 @@ Public Class restProfiles
                 where = "(incomingWallet <> '' or  isnull(incomingTransfer,0) <> 0)"
             End If
             If ActiveUser.ProfileRestrictions.Count = 0 Then
-                output = SessionBasket.Profiles.Select(where, req.sortColumn & " " & req.sortDirection).Select(Function(x) New ProfileViewFull(x)).ToList
+                output.profiles = SessionBasket.Profiles.Select(where, req.sortColumn & " " & req.sortDirection).Select(Function(x) New ProfileViewFull(x)).ToList
             Else
                 Dim restrictions As List(Of Integer) = SessionBasket.CurrentVisitor.User.ProfileRestrictions
-                output = SessionBasket.Profiles.Select(where, req.sortColumn & " " & req.sortDirection).Where(Function(x) restrictions.Contains(x("id"))).Select(Function(x) New ProfileViewFull(x)).ToList
+                output.profiles = SessionBasket.Profiles.Select(where, req.sortColumn & " " & req.sortDirection).Where(Function(x) restrictions.Contains(x("id"))).Select(Function(x) New ProfileViewFull(x)).ToList
             End If
         End If
+
+        Dim lookup As List(Of LookupItem) = SessionBasket.Apps.Select("exchangeID = " & eExchangeType.Binance).Select(Function(x) New LookupItem With {.ID = x("id"), .Value = x("name")}).ToList
+        Dim lookup2 As New List(Of LookupItem)
+
+        lookup2.Add(New LookupItem With {.ID = eExchangeProviderType.Defi, .Value = "DeFi"})
+        If ActiveCustomer.allowSystemExchange Then
+            lookup2.Add(New LookupItem With {.ID = eExchangeProviderType.SystemExchange, .Value = "SystemExchange"})
+        End If
+        If lookup.Count > 0 Then
+            lookup2.Add(New LookupItem With {.ID = eExchangeProviderType.UserExchange, .Value = "UserExchange"})
+        End If
+        output.availableExchangeProviders = lookup
+        output.availableExchangeTypes = lookup2
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
