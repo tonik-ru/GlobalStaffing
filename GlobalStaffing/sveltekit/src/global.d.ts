@@ -213,12 +213,18 @@ declare global {
 	/* END: Payments */
 
 	/* START: Accounts */
+	interface iGeneralTVD {
+		text: string;
+		value: number;
+		disabled?: boolean;
+	}
+
 	interface iAccountsMethods {
 		ui: {
 			createType: number; // used on UI to determine what account type is being created
 			wizardTitle: string;
 			newMultiCoinWallet: boolean;
-			apiConnectors: Array<{ text: string; value: number; disabled?: boolean }>;
+			apiConnectors: iGeneralTVD[];
 			//allowCreate : false,
 			w_count: number;
 			a_count: number;
@@ -260,7 +266,7 @@ declare global {
 		};
 		objects: {
 			bankAccounts: tLookupItems;
-			coinExchanges: Array<{ text: string; value: number }>;
+			coinExchanges: iGeneralTVD[];
 			monitorWallet: {
 				coinCode: string | undefined;
 				network: string | undefined;
@@ -1207,7 +1213,7 @@ declare global {
 		search: {
 			userTags: iAccountNFTAssetTagCategory[],
 			tags: iAccountNFTAssetTagCategory[],
-			categories: {text: string, value: number}[],
+			categories: iGeneralTVD[],
 			apiParameters: {
 				searchID: string | undefined,
 				searchType: number,
