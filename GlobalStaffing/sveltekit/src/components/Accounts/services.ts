@@ -162,7 +162,8 @@ const AccountEditMethods: iAccountEditMethods = {
 		lockedType: '',
 		tag: '',
 		isSecretKeyExists: false,
-		forwardToGroupID: -1
+		forwardToGroupID: -1,
+		subAccounts: []
 	},
 	app: {
 		apiKey: '',
@@ -628,7 +629,7 @@ export class Accounts {
 		updateStore.update();
 	};
 
-	saveApp = async (e: iApp) => {
+	saveApp = async (e: iAccountEditMethodsApp) => {
 		const response = await fetch.POSTJSON('SaveApp', { data: e });
 		let res;
 		if (response.ok) {

@@ -455,13 +455,13 @@
 													<div class="g-c mor3 flex-1">
 														<div class="acc_n d-flex flex-column">
 															<span class="fs80 mfs70 text-muted acc_typename lh-1">
-																{cards.app[0]?.bankName}
+																{cards.app && cards.app[0].bankName}
 															</span>
 															<span class="t-6 fs100 mfs90 lh-sm acc_name">{cards.name}</span>
 														</div>
 													</div>
 													<div class="g-c mor3 flex-2">
-														{cards.app[0].bankID}
+														{cards.app && cards.app[0].bankID}
 													</div>
 													<div class="g-c action">
 														<div class="d-flex gap-1 jc-e">

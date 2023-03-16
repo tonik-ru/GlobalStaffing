@@ -320,7 +320,7 @@ declare global {
 		};
 	}
 
-	interface iAccountEditMethodsData extends iAccountView3 {
+	interface iAccountEditMethodsData {
 		name: string;
 		secretKey: string;
 		type: number;
@@ -340,12 +340,25 @@ declare global {
 		tag: string;
 		isSecretKeyExists: boolean;
 		forwardToGroupID: number;
+
+		subAccounts: Array<iAccountView3>;
+	}
+
+	interface iAccountEditMethodsApp {
+		apiKey: string,
+		exchangeID: number,
+		name: string,
+		proxyID: number,
+		bankName: string,
+		autoReplenish: boolean,
+		autoReplinishMinTrigger: number,
+		autoReplinishAmount: number
 	}
 
 	interface iAccountEditMethods {
 		open: boolean;
 		data: iAccountEditMethodsData;
-		app: iApp;
+		app: iAccountEditMethodsApp;
 	}
 	/* END: Accounts */
 
