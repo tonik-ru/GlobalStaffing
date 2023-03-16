@@ -1,7 +1,7 @@
 import { writable, get } from 'svelte/store';
 import { getSessionSettings } from '../../main-shared';
 
-// const _ai: Partial<iSessionSettingsOutput> = get(accountInformation);
+// const _ai: Partial<iSessionSettingsResult> = get(accountInformation);
 // const _m: any = get(menus);
 // console.log(_m);
 
@@ -38,8 +38,8 @@ class GetPermissions {
 	NFTView = false;
 	NFTEdit = false;
 
-	constructor(sessionsettings?: iSessionSettingsOutput) {
-		const _ai: Partial<iSessionSettingsOutput> = sessionsettings ? sessionsettings : {};
+	constructor(sessionsettings?: iSessionSettingsResult) {
+		const _ai: Partial<iSessionSettingsResult> = sessionsettings ? sessionsettings : {};
 		const _m: tMenus = sessionsettings && sessionsettings.headerMenu ? sessionsettings.headerMenu : {};
 
 		// this.staticReturnPermissions();
@@ -79,7 +79,7 @@ class GetPermissions {
 
 export const permissions = writable<GetPermissions>(new GetPermissions());
 
-export const updatePermissions = async (sessionSettings?: iSessionSettingsOutput) => {
+export const updatePermissions = async (sessionSettings?: iSessionSettingsResult) => {
 	let ss = sessionSettings;
 	if (!ss) {
 		ss = await getSessionSettings({ menu: true });

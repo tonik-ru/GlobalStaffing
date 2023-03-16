@@ -111,9 +111,9 @@ declare global {
 	}
 
 	interface iLookupItem {
-		ID?: string | number | undefined;
-		Value?: string;
-		Selected?: boolean;
+		ID: string | number | undefined;
+		Value: string;
+		Selected: boolean;
 	}
 
 	interface iAnnouncement {
@@ -135,7 +135,7 @@ declare global {
 	}
 
 	/* START: BBA GLOBALS */
-	interface iSessionSettingsOutput {
+	interface iSessionSettingsResult {
 		locale: string;
 		currency: string;
 		cryptoDefault: string;

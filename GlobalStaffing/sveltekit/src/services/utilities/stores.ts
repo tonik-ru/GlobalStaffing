@@ -1,7 +1,7 @@
 import { writable, derived, type Writable } from 'svelte/store';
 
 // GENERAL STORES
-class SessionSettingsInitial implements iSessionSettingsOutput {
+class SessionSettingsInitial implements iSessionSettingsResult {
 	locale = 'en-US';
 	currency = 'USD-';
 	cryptoDefault = 'USDC-ETH';
@@ -43,8 +43,8 @@ class SessionSettingsInitial implements iSessionSettingsOutput {
 	captchaNeeded = false;
 	advancedSettings = false;
 }
-export const sessionSettings = writable<iSessionSettingsOutput>(new SessionSettingsInitial());
-export const accountInformation = derived(sessionSettings, ($sessionSettings: iSessionSettingsOutput) => {
+export const sessionSettings = writable<iSessionSettingsResult>(new SessionSettingsInitial());
+export const accountInformation = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => {
 	// if ($sessionSettings == undefined) {
 	// 	return undefined;
 	// }
@@ -73,16 +73,16 @@ export const accountInformation = derived(sessionSettings, ($sessionSettings: iS
 	return newObj;
 });
 export const escrow = writable(0);
-export const approvals = derived(sessionSettings, ($sessionSettings: iSessionSettingsOutput) => $sessionSettings && $sessionSettings.approvals);
-export const notifications = derived(sessionSettings, ($sessionSettings: iSessionSettingsOutput) => $sessionSettings && $sessionSettings.notifications);
+export const approvals = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => $sessionSettings && $sessionSettings.approvals);
+export const notifications = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => $sessionSettings && $sessionSettings.notifications);
 
-export const tokenDate = derived(sessionSettings, ($sessionSettings: iSessionSettingsOutput) => $sessionSettings && $sessionSettings.tokenDt);
+export const tokenDate = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => $sessionSettings && $sessionSettings.tokenDt);
 
-export const themeID = derived(sessionSettings, ($sessionSettings: iSessionSettingsOutput) => $sessionSettings && $sessionSettings.theme);
+export const themeID = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => $sessionSettings && $sessionSettings.theme);
 // 1 BBA, 2 GS, 4 CHIMPION, 5 WATTUM
 
-export const dictVersion = derived(sessionSettings, ($sessionSettings: iSessionSettingsOutput) => $sessionSettings && $sessionSettings.dictDt);
-export const accountLocale = derived(sessionSettings, ($sessionSettings: iSessionSettingsOutput) => {
+export const dictVersion = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => $sessionSettings && $sessionSettings.dictDt);
+export const accountLocale = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => {
 	if ($sessionSettings == undefined) {
 		return undefined;
 	}
@@ -100,7 +100,7 @@ export const accountLocale = derived(sessionSettings, ($sessionSettings: iSessio
 
 // export const menus = writable<tMenus>({});
 
-export const gasInfo = derived(sessionSettings, ($sessionSettings: iSessionSettingsOutput) => {
+export const gasInfo = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => {
 	if ($sessionSettings == undefined) {
 		return undefined;
 	}
@@ -118,7 +118,7 @@ export const availableAssets = writable(undefined);
 
 export const documentTitle = writable(undefined);
 
-export const publicTokens = derived(sessionSettings, ($sessionSettings: iSessionSettingsOutput) => {
+export const publicTokens = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => {
 	if ($sessionSettings == undefined) {
 		return undefined;
 	}
@@ -144,7 +144,7 @@ export const publicTokensConsolidated = derived(publicTokens, ($publicTokens) =>
 	return mergedPT;
 });
 
-export const allTokens = derived(sessionSettings, ($sessionSettings: iSessionSettingsOutput) => {
+export const allTokens = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => {
 	if ($sessionSettings == undefined) {
 		return undefined;
 	}
