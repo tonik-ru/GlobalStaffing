@@ -172,8 +172,8 @@ declare global {
 		availableFunds: number;
 		customerList: null;
 		pendingInvoices: number;
-		gasPrices: any[];
-		announcements: any[];
+		gasPrices: iLookupItem[];
+		announcements: iAnnouncement[];
 		customerState: number;
 		publicInvoice: boolean;
 		reserveID: number;
@@ -207,10 +207,6 @@ declare global {
 
 	/* START: Payments */
 	interface User {
-		name: string;
-		age: number;
-	}
-	interface User2 {
 		name: string;
 		age: number;
 	}
