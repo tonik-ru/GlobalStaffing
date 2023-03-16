@@ -95,7 +95,7 @@
 
 	let compactView = true;
 
-	const handleDetailsClick = async (event: tMouseEvent, i: number, id: number) => {
+	const handleDetailsClick = async (event: tMouseEventH, i: number, id: number) => {
 		if (!event) return;
 		let target = event.target;
 		if ((target as Element).classList.contains('bbCB_b') || (target as Element).closest('.bbCB_b')) return;
@@ -177,24 +177,24 @@
 		lastClickedCheckbox = index;
 	};
 
-	const handleKeydown = (event: tKeyboardEvent) => {
+	const handleKeydown = (event: tKeyboardEventW) => {
 		if (event.key === 'Shift') {
 			shiftIsHeld = true;
 		} else {
 			shiftIsHeld = false;
 		}
 	};
-	const handleKeyup = (event: tKeyboardEvent) => {
+	const handleKeyup = (event: tKeyboardEventW) => {
 		if (event.key === 'Shift') {
 			shiftIsHeld = false;
 		}
 	};
 
-	const handleClick = (event: tMouseEvent, index: number, id: number) => {
+	const handleClick = (event: tMouseEventH, index: number, id: number) => {
 		handleDetailsClick(event, index, id);
 	};
 
-	const handleSpanKeyUp = (e: tKeyboardEvent, deleteTag: (tag: iAccountNFTAssetTag) => void, tag: iAccountNFTAssetTag) => {
+	const handleSpanKeyUp = (e: tKeyboardEventH, deleteTag: (tag: iAccountNFTAssetTag) => void, tag: iAccountNFTAssetTag) => {
 		runA11yKeyup(e, deleteTag, tag);
 	};
 

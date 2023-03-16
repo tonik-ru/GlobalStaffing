@@ -69,9 +69,13 @@ declare global {
 
 	type tProxies = Array<iProxy>;
 	
-	type tKeyboardEvent = KeyboardEvent & { currentTarget: EventTarget & Window };
+	type tKeyboardEventH = KeyboardEvent & { currentTarget: EventTarget & HTMLElement };
 
-	type tMouseEvent = MouseEvent & { currentTarget: EventTarget & Window };
+	type tMouseEventH = MouseEvent & { currentTarget: EventTarget & HTMLElement };
+
+	type tKeyboardEventW = KeyboardEvent & { currentTarget: EventTarget & Window };
+
+	type tMouseEventW = MouseEvent & { currentTarget: EventTarget & Window };
 
 	type tApps = Array<iApp>;
 

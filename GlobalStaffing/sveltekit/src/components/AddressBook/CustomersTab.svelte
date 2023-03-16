@@ -24,7 +24,7 @@
 	let isClone = false;
 	let title = 'New Customer';
 
-	const rowActions = (event: tMouseEvent, show: boolean) => {
+	const rowActions = (event: tMouseEventH, show: boolean) => {
 		let target;
 		if (event) {
 			target = (event.target as Element).querySelector('.opacity0');
@@ -93,9 +93,9 @@
 		if (isRecipientIProfileViewFull(e)) window.open('https://etherscan.io/address/' + e.incomingWallet, '_blank')?.focus();
 	};
 
-	const handleMouseEnter = (event: tMouseEvent) => rowActions(event, true);
+	const handleMouseEnter = (event: tMouseEventH) => rowActions(event, true);
 
-	const handleMouseLeave = (event: tMouseEvent) => rowActions(event, false);
+	const handleMouseLeave = (event: tMouseEventH) => rowActions(event, false);
 
 	const isRecipientIProfileViewFull = (customer: iProfileViewFull | iAddress): customer is iProfileViewFull => {
 		return 'recipient' in customer;

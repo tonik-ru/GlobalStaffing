@@ -51,7 +51,7 @@
 		}
 	};
 
-	const accountClick = (node: tMouseEvent, account: number, type: string) => {
+	const accountClick = (node: tMouseEventH, account: number, type: string) => {
 		let target = node ? (node.target as Element) : '';
 		if (
 			target &&
@@ -89,17 +89,17 @@
 		return categories;
 	};
 
-	const handleKeyUp = (e: tKeyboardEvent, toggleList: Function, type: string) => {
+	const handleKeyUp = (e: tKeyboardEventH, toggleList: Function, type: string) => {
 		runA11yKeyup(e, toggleList, type);
 	};
 
-	const handleKeyUp2 = (e: tKeyboardEvent, wallet:iAccountView3) => {
+	const handleKeyUp2 = (e: tKeyboardEventH, wallet:iAccountView3) => {
 		runA11yKeyup(e, () => {
 			!wallet.showSubAccounts ? (wallet.showSubAccounts = true) : (wallet.showSubAccounts = false);
 		});
 	};
 
-	const handleClick = (el: tMouseEvent, i: number, type: string) => {
+	const handleClick = (el: tMouseEventH, i: number, type: string) => {
 		accountClick(el, i, type);
 	};
 
