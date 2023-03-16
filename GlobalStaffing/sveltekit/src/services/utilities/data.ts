@@ -46,8 +46,8 @@ export default class Data {
 	}
 
 	download = async (actionName: string, arg?: any, options?: opt) => {
-		let res = undefined;
-		let response;
+		let res:any = undefined;
+		let response:any;
 		const postConfig = [actionName, arg ? arg : {}];
 		if (options && options.cache) {
 			postConfig.push({ cache: options.cache ? true : false, cacheMaxAgeSeconds: options.cacheMaxAgeSeconds, forceNewCache: options.forceNewCache ? true : false });

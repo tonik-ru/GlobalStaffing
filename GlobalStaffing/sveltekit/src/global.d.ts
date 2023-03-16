@@ -141,7 +141,7 @@ declare global {
 	}
 
 	/* START: BBA GLOBALS */
-	interface iSessionSettingsResult {
+	interface iSessionSettingsResult extends iServerErrorObject {
 		locale: string;
 		currency: string;
 		cryptoDefault: string;
@@ -209,6 +209,10 @@ declare global {
 		escrow: boolean;
 		gasPrices: boolean;
 		notifications: boolean;
+	}
+
+	interface iServerErrorObject {
+		Message: string;
 	}
 	/* END: BBA GLOBALS */
 

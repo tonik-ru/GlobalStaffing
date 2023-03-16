@@ -60,7 +60,7 @@ const AccountsMethods: iAccountsMethods = {
 		// bankName: '', // coinCode
 		coins: [],
 		wyreUserID: undefined,
-		exchangeID: undefined,
+		exchangeID: 0,
 		id: -1,
 		apiKey: '', //
 		secretKey: '', //
@@ -76,7 +76,7 @@ const AccountsMethods: iAccountsMethods = {
 		useIntermediate: false,
 		threatMonitor: false,
 		clearGas: 2, // 2 is NO
-		forwardToGroupID: undefined,
+		forwardToGroupID: 0,
 		forceOriginalBlockchain: false
 	},
 	objects: {
@@ -424,12 +424,13 @@ export class Accounts {
 
 			if (_AccountsInterface.account.apiKey == '' || _AccountsInterface.account.secretKey == '') return false;
 
-			const passObj: { exchangeID?: eExchange | undefined; apiK?: string; secretK?: string; appID?: string; proxy?: string } = {};
-			passObj['exchangeID'] = _AccountsInterface.account.exchangeID;
-			passObj['apiK'] = _AccountsInterface.account.apiKey;
-			passObj['secretK'] = _AccountsInterface.account.secretKey;
-			passObj['appID'] = _AccountsInterface.account.appID;
-			passObj['proxy'] = _AccountsInterface.account.proxy;
+			const passObj: { exchangeID: number; apiK: string; secretK: string; appID: string; proxy: string } = {
+				exchangeID: _AccountsInterface.account.exchangeID,
+				apiK: _AccountsInterface.account.apiKey,
+				secretK: _AccountsInterface.account.secretKey,
+				appID: _AccountsInterface.account.appID,
+				proxy: _AccountsInterface.account.proxy,
+			};
 
 			const response = await fetch.POSTJSON('getBankAccount', passObj);
 			if (response.ok) {
@@ -540,7 +541,7 @@ export class Accounts {
 		];
 	};
 
-	saveAccount = async (e: iAccountEditMethodsData | tAccountsType) => {
+	saveAccount = async (e: iAccountEditMethodsData | iAccountView3) => {
 		const response = await fetch.POSTJSON('SaveAccount', { data: e });
 		if (response.ok) {
 			return true;
@@ -929,7 +930,7 @@ export class Accounts {
 	// https://www.globaltest.com/api/Site/saveApp
 }
 
-export const accountEdit = async (account: tAccountsType) => {
+export const accountEdit = async (account: iAccountView3 & { app: tApps }) => {
 	const ac = clone(account);
 
 	const app = account.app && account.app[0] ? clone(account.app[0]) : clone(AccountEditMethods.app);

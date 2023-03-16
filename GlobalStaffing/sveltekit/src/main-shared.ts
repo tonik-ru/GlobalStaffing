@@ -8,29 +8,28 @@ import { refreshToken, startSessionExpireCountdown, getToken } from './services/
 import { clearSession, userLogoff } from './components/Login/services';
 import { isProduction } from './services/utilities/general';
 import { updatePermissions } from './services/utilities/permissions';
-import type { iGetSessionSettingsPayload, tMenus } from './services/misc/types';
 
 const storage = new Storage();
 let autoLogoff: boolean | string = false;
 
-export const getSessionSettings = async (payload?: iGetSessionSettingsPayload): Promise<iSessionSettingsResult | boolean | undefined> => {
-	const requestObj: iGetSessionSettingsPayload = payload ? payload : { approvals: true, notifications: true };
+export const getSessionSettings = async (payload?: Partial<iGetSessionSettingsPayload>): Promise<iSessionSettingsResult | undefined> => {
+	const requestObj: Partial<iGetSessionSettingsPayload>  = payload ? payload : { approvals: true, notifications: true };
 
 	if (requestObj && Object.keys(requestObj).length === 0 && Object.getPrototypeOf(requestObj) === Object.prototype) {
 		// DETECTS BAD SS REQUEST, SUSPICIOUS - LOGOUT
 		clearInterval(refreshTmr);
 		await userLogoff(false, true, true);
-		return false;
+		return undefined;
 	}
-	const set = await new Data().download('sessionSettings', requestObj, { cache: true, cacheMaxAgeSeconds: 10 });
-	if (typeof set != 'object') return; // could be 520 CF error or similar, ignore
+	const set:iSessionSettingsResult = await new Data().download('sessionSettings', requestObj, { cache: true, cacheMaxAgeSeconds: 10 });
+	if (typeof set != 'object' || set == undefined) return; // could be 520 CF error or similar, ignore
 	if (set && set.headerMenu) {
 		await updatePermissions(set);
 	}
 
 	if (set && set.tokenDt && !set.tokenDt.startsWith('000')) {
 		const dateNow = new Date().getTime();
-		let tokenDate = null;
+		let tokenDate = 0;
 		const sidDt = storage.get('sidDt');
 		if (sidDt && sidDt != 'undefined') {
 			tokenDate = new Date(sidDt).getTime();
@@ -92,7 +91,8 @@ export const getSessionSettings = async (payload?: iGetSessionSettingsPayload): 
 
 let refreshTmr: NodeJS.Timer;
 export const handleInit = async () => {
-	const settings = await getSessionSettings({ approvals: true, menu: true, notifications: true, announcements: true });
+	const settings:iSessionSettingsResult|undefined= await getSessionSettings({ approvals: true, menu: true, notifications: true, announcements: true });
+	
 	if (settings && settings.Message && settings.Message.toLowerCase() == 'session expired') {
 		if (!location.pathname.toLowerCase().startsWith('/login') && !location.pathname.toLowerCase().startsWith('/register')) {
 			clearSession();

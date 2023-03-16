@@ -781,8 +781,11 @@ export class Login {
 			removeURLQuery('reset');
 		}
 
-		const ss = await getSessionSettings();
-		if (ss && ss.captchaNeeded) {
+		const ss: iSessionSettingsResult | undefined = await getSessionSettings();
+		if (!ss) {
+			return;
+		}
+		if (ss.captchaNeeded) {
 			const captcha = await runCaptcha();
 			this.passObj['captcha'] = captcha;
 			console.log('captcha reloaded');
@@ -1014,8 +1017,8 @@ export class KYC {
 	checkDocuments = async (data: any) => {
 		const kycData = data.objects.kycData;
 		if (kycData && kycData.documents) {
-			const businessDocs = [];
-			const einDocs = [];
+			const businessDocs:string[] = [];
+			const einDocs:string[] = [];
 			for (const doc of kycData.documents) {
 				if (doc.Value == '5') {
 					businessDocs.push(doc);
@@ -1134,7 +1137,7 @@ export class KYC {
 				})
 				.on('idCheck.applicantStatus', (payload: any) => {
 					let status = '';
-					let reviewResult = undefined;
+					let reviewResult:any = undefined;
 					status = payload.reviewStatus;
 					reviewResult = payload.reviewResult;
 
