@@ -15,11 +15,11 @@
 	const storage = new Storage();
 	const gas = new Gas();
 
-	let gasData: any = null;
-	let ERC20unit: string | null = null;
-	let ERC20usdc: string | null = null;
-	let BTCunit: string | null = null;
-	let BTCusdc: string | null = null;
+	let gasData: iGasObject | undefined = undefined;
+	let ERC20unit: string | undefined = undefined;
+	let ERC20usdc: string | undefined = undefined;
+	let BTCunit: string | undefined = undefined;
+	let BTCusdc: string | undefined = undefined;
 
 	let isMounted = false;
 	let hasGasPrices = false;
@@ -29,17 +29,17 @@
 		isMounted = true;
 
 		if ($gasInfo && $gasInfo.gasPrices && $gasInfo.gasPrices.length > 0) {
-			$gasInfo.gasPrices.forEach((gas: any) => {
-				if (gas.ID.includes('ERC20unit')) {
+			$gasInfo.gasPrices.forEach((gas: iLookupItem) => {
+				if (gas.ID?.includes('ERC20unit')) {
 					ERC20unit = gas.Value;
 				}
-				if (gas.ID.includes('ERC20usdc')) {
+				if (gas.ID?.includes('ERC20usdc')) {
 					ERC20usdc = gas.Value;
 				}
-				if (gas.ID.includes('BTCunit')) {
+				if (gas.ID?.includes('BTCunit')) {
 					BTCunit = gas.Value;
 				}
-				if (gas.ID.includes('BTCusdc')) {
+				if (gas.ID?.includes('BTCusdc')) {
 					BTCusdc = gas.Value;
 				}
 			});
@@ -59,11 +59,11 @@
 		goto('/settings/gas');
 	};
 
-	const handleKeyUp = (e: any) => {
+	const handleKeyUp = (e: tKeyboardEventH) => {
 		runA11yKeyup(e, gotoBilling);
 	};
 
-	const handleKeyUp2 = (type: string) => (e: any) => {
+	const handleKeyUp2 = (e: tKeyboardEventH, type: string) => {
 		runA11yKeyup(e, getGas, type);
 	};
 </script>
@@ -93,7 +93,7 @@
 
 	{#if isMounted}
 		<div class="d-flex flex-row mp0 mb-3">
-			<div class="col shadow-ticket msn br-100 d-flex jc-s ai-c bg-white p-1 gap-2 c-p" role="button" tabindex="0" on:click={() => gotoBilling()} on:keyup={handleKeyUp}>
+			<div class="col shadow-ticket msn br-100 d-flex jc-s ai-c bg-white p-1 gap-2 c-p" role="button" tabindex="0" on:click={() => gotoBilling()} on:keyup={(e) => handleKeyUp(e)}>
 				<span class="bg-default br-100 d-flex ai-c jc-c ms-1" style="width:26px; height:26px">
 					<SvgIcon icon="gas" size={14} className="bba-primary" />
 				</span>
@@ -119,7 +119,7 @@
 				role="button"
 				tabindex="0"
 				on:click={() => getGas('ETH')}
-				on:keyup={handleKeyUp2('ETH')}
+				on:keyup={(e) => handleKeyUp2(e, 'ETH')}
 			>
 				<span class="text-center mfs110 fs100">
 					<span class="t-6">{ERC20usdc}</span>
@@ -133,7 +133,7 @@
 				role="button"
 				tabindex="0"
 				on:click={() => getGas('BTC')}
-				on:keyup={handleKeyUp2('BTC')}
+				on:keyup={(e) => handleKeyUp2(e, 'BTC')}
 			>
 				<span class="text-center mfs110 fs100">
 					<span class="t-6">{BTCusdc}</span>

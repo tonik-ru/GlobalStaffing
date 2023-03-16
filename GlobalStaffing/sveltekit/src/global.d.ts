@@ -1641,4 +1641,22 @@ declare global {
 		errors: iDataItem[];
 		app: iApp;
 	}
+
+	interface iGasHeatmap {
+		title: string;
+		x: string[];
+		y: string[];
+		series1: string[];
+		series2: string[];
+		series3: string[];
+		series4: string[];
+		series5: string[];
+		series6: string[];
+		series7: string[];
+	}
+
+	interface iGasObject {
+		gasPrices: iGasHeatmap | undefined,
+		activeModal: boolean
+	};
 }

@@ -1151,8 +1151,8 @@ export class Transactions {
 	};
 }
 
-const gasObject = {
-	gasPrices: {},
+const gasObject: iGasObject = {
+	gasPrices: undefined,
 	activeModal: false
 };
 
@@ -1162,7 +1162,7 @@ export class Gas {
 		// that's why needed to call with POST method.
 		const request = await fetch.POST('gasHeatmap', { coinCode: coinCode }, false);
 		if (request.ok) {
-			const gas = await request.json();
+			const gas: iGasHeatmap = await request.json();
 			gasObject.gasPrices = gas;
 			gasObject.activeModal = true;
 			return gasObject;
