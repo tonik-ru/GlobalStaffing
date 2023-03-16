@@ -7960,8 +7960,8 @@ as
 	  ,[incomingWallet]
 	  ,[incomingTransfer]
 	  ,[incomingCategoryID]
-	  ,exchangeProviderType
-	  ,exchangeProviderAppID
+	  ,p.exchangeProviderType
+	  ,p.exchangeProviderAppID
 	  ,'active' = isnull([active],1)
 	  ,'lastTransaction' = t.createDate 
 	  ,'lastAmount' = t.fromAmountFiat 
