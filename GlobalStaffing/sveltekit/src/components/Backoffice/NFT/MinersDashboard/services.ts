@@ -27,7 +27,13 @@ const MinersMethods: iMinersMethods = {
 		edit: {
 			edit: false,
 			editTags: false,
-			data: undefined,
+			data: {
+				description: "",
+				internalName: "",
+				address: "",
+				ipAddress: "",
+				macAddress: "",
+			},
 			existingImages: [],
 			newImages: [],
 			removedImages: [],
@@ -42,8 +48,8 @@ const MinersMethods: iMinersMethods = {
 		},
 		owner: {
 			edit: false,
-			customerID: undefined,
-			nftID: undefined,
+			customerID: 0,
+			nftID: 0,
 			listOfAllCustomers: [],
 			affectedAssets: [],
 		},
@@ -342,7 +348,7 @@ export class Miners {
 		const _MinersInterface = get(MinersInterface);
 
 		let imagesData: string[] | undefined = undefined;
-		let assets: iAccountNFTAsset | iAccountNFTAsset[] | undefined = undefined;
+		let assets: Partial<iAccountNFTAsset> | Partial<iAccountNFTAsset>[] | undefined = undefined;
 		if (!bulk) {
 			assets = _MinersInterface.miners.edit.data;
 			const images = _MinersInterface.miners.edit.newImages;
@@ -355,7 +361,7 @@ export class Miners {
 				}
 			}
 			if (_MinersInterface.miners.edit.removedImages.length) {
-				if (assets) {
+				if (assets != undefined && !Array.isArray(assets) && assets['images']) {
 					for (const image of assets['images']) {
 						if (_MinersInterface.miners.edit.removedImages.includes(image.filename)) {
 							image['status'] = 4;
@@ -395,7 +401,7 @@ export class Miners {
 
 	assignTags = async (bulk = false) => {
 		const _MinersInterface = get(MinersInterface);
-		let passObj: iAccountNFTAsset[] = [];
+		let passObj: Partial<iAccountNFTAsset>[] = [];
 		if (bulk) {
 			const selectedAssets: iAccountNFTAsset[] = await this.getBulkAssets();
 			const keptTags: iAccountNFTAssetTag[] | undefined = _MinersInterface.miners.edit.data?.tags;
@@ -427,7 +433,9 @@ export class Miners {
 
 			passObj = selectedAssets;
 		} else {
-			if (_MinersInterface.miners.edit.data) passObj = [{ ..._MinersInterface.miners.edit.data, forceSaveTags: true }];
+			if (_MinersInterface.miners.edit.data) {
+				passObj = [{ ..._MinersInterface.miners.edit.data, forceSaveTags: true }];
+			}
 		}
 		const response = await fetch.POSTJSON('saveNFTAsset', { assets: passObj });
 		if (response.ok) {
@@ -510,7 +518,7 @@ export class Miners {
 		if (assets.length) {
 			for (const asset of assets) {
 				if (asset.lock.LockBy) {
-					asset.lock.LockBy = null;
+					asset.lock.LockBy = undefined;
 					asset.lock['status'] = 4;
 				} else {
 					asset.lock['LockBy'] = {};

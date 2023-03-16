@@ -604,7 +604,7 @@ export class Accounts {
 		// }, 5500);
 	};
 
-	checkApp = async (e: iApp) => {
+	checkApp = async (e: Partial<iApp>) => {
 		const _AccountsInterface = get(AccountsInterface);
 		_AccountsInterface.states.appState = eProxyStateTypes.loading;
 		updateStore.store = AccountsInterface;
@@ -890,7 +890,7 @@ export class Accounts {
 		updateStore.update();
 	};
 
-	toggleAutoReplanish = (app: iApp) => {
+	toggleAutoReplanish = (app: Partial<iApp>) => {
 		if (!app.autoReplenish) {
 			app.autoReplinishMinTrigger = 0;
 			// data.app[0].autoReplinishMinTrigger_ = 0;

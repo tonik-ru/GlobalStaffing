@@ -694,25 +694,25 @@
 	>
 		<div id="w_dzone" class="row g-3">
 			<div class="col-12">
-				<Input label="Description:" bind:value={$MinersInterface.miners.edit.data?.description} />
+				<Input label="Description:" bind:value={$MinersInterface.miners.edit.data.description} />
 			</div>
 			{#if !$MinersInterface.miners.edit.bulk}
 				<div class="col-12">
-					<Input label="Internal Name:" bind:value={$MinersInterface.miners.edit.data?.internalName} />
+					<Input label="Internal Name:" bind:value={$MinersInterface.miners.edit.data.internalName} />
 				</div>
 			{/if}
 			<div class="col-12">
-				<Input label="Address:" bind:value={$MinersInterface.miners.edit.data?.address} />
+				<Input label="Address:" bind:value={$MinersInterface.miners.edit.data.address} />
 			</div>
 			{#if !$MinersInterface.miners.edit.bulk}
 				<div class="col-12">
-					<Input label="IP Address:" bind:value={$MinersInterface.miners.edit.data?.ipAddress} />
+					<Input label="IP Address:" bind:value={$MinersInterface.miners.edit.data.ipAddress} />
 				</div>
 				<div class="col-12">
-					<Input label="MAC Address:" bind:value={$MinersInterface.miners.edit.data?.macAddress} />
+					<Input label="MAC Address:" bind:value={$MinersInterface.miners.edit.data.macAddress} />
 				</div>
 				<div class="col-12">
-					<Input label="PSU Serial Number:" bind:value={$MinersInterface.miners.edit.data?.psuSerialNumber} />
+					<Input label="PSU Serial Number:" bind:value={$MinersInterface.miners.edit.data.psuSerialNumber} />
 				</div>
 				<div class="col-12">
 					<Label text="Images:" />

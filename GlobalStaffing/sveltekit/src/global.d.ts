@@ -1088,7 +1088,7 @@ declare global {
 			transactionGrid: iTransactionViewCredit[] | undefined,
 		},
 		credit: {
-			authentication: iUserAuthenticationResult,
+			authentication: Partial<iUserAuthenticationResult>,
 			coinCode: string,
 			coinCodeDisplay: string,
 			amountMasked: number,
@@ -1192,7 +1192,7 @@ declare global {
 			edit: {
 				edit: boolean,
 				editTags: boolean,
-				data: iAccountNFTAsset | undefined,
+				data: Partial<iAccountNFTAsset>,
 				existingImages: string[],
 				newImages: {file: Blob, blob: string}[],
 				removedImages: string[],
@@ -1207,8 +1207,8 @@ declare global {
 			},
 			owner: {
 				edit: boolean,
-				customerID: number | undefined,
-				nftID: number | undefined,
+				customerID: number,
+				nftID: number,
 				listOfAllCustomers: iAccountNFTAssetTag[],
 				affectedAssets: iAccountNFTAsset[],
 			},
