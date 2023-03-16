@@ -3060,10 +3060,37 @@ Public Class PendingTransactionHandler
                         End If
 
                         If ExchangeInfo1 Is Nothing Then 'OrElse P.Anonymous <> eAnonymousType.None
-                            ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
-                        .Exchange = ExchangeService.Exchange.Binance,
-                        .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
-                    }
+                            Select Case T.exchangeProviderType
+                                Case eExchangeProviderType.SystemExchange, eExchangeProviderType.None
+                                    ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
+                                        .Exchange = ExchangeService.Exchange.Binance,
+                                        .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
+                                    }
+                                Case eExchangeProviderType.Defi
+                                    ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
+                                        .Exchange = ExchangeService.Exchange.Uniswap,
+                                        .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
+                                    }
+                                Case eExchangeProviderType.UserExchange
+                                    Dim exchApp = Apps.FirstOrDefault(Function(x) x.ID = T.exchangeProviderAppID)
+                                    If exchApp Is Nothing Then
+                                        ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
+                                            .Exchange = ExchangeService.Exchange.Binance,
+                                            .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
+                                        }
+                                    Else
+
+                                        ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
+                                            .Exchange = exchApp.exchangeID,
+                                            .Credentials = New ExchangeService.ExchangeApi() With {
+                                                .ApiKey = exchApp.apiKey,
+                                                .ApiSecret = exchApp.SignerKey
+                                            },
+                                            .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
+                                            .Proxy = If(Not String.IsNullOrEmpty(exchApp.proxy), New ExchangeService.ProxyAccount With {.RawData = exchApp.proxy}, Nothing)
+                                        }
+                                    End If
+                            End Select
                         End If
 
                         If P.Anonymous = eAnonymousType.Monero AndAlso Not String.IsNullOrEmpty(ExchangeApiKeyA) Then

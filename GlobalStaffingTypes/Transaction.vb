@@ -88,6 +88,8 @@
         ExchangeStateDate = Common.ConvertDate(R("exchangeStateDate"))
         LastError = Common.ConvertString(R("lastError"))
         ThemeId = Common.ConvertInteger(R("themeId"))
+        exchangeProviderType = CType(Common.ConvertInteger(R("exchangeProviderType")), eExchangeProviderType)
+        exchangeProviderAppID = Common.ConvertInteger(R("exchangeProviderAppID"))
     End Sub
 
     Public Property CustomerID As Integer
@@ -163,6 +165,9 @@
     Public Property ExchangeStateDate As DateTime
     Public Property LastError As String
     Public Property ThemeId As Integer
+    Public Property exchangeProviderType As eExchangeProviderType
+    Public Property exchangeProviderAppID As Integer
+
     Public Overrides Function ToString() As String
         Return id.ToString & " " & fromAmount
     End Function

@@ -1412,6 +1412,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         BinanceJE = 7
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Uniswap = 8
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _

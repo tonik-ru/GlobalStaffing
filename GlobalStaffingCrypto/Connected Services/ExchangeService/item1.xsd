@@ -63,6 +63,7 @@
       <xs:enumeration value="SendWyreExternal" />
       <xs:enumeration value="Kuna" />
       <xs:enumeration value="BinanceJE" />
+      <xs:enumeration value="Uniswap" />
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="Exchange" nillable="true" type="tns:Exchange" />
