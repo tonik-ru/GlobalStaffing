@@ -169,6 +169,7 @@ Public Class restRecipients
                                                          lookup.Add(New LookupItem With {.ID = eExchangeProviderType.UserExchange, .Value = "UserExchange", .Selected = (z.preferredExchangeProviderType = eExchangeProviderType.UserExchange)})
                                                      End If
                                                  End If
+                                                 z.availableExchangeProviderType = lookup
                                              End Sub)
 
                 End If
