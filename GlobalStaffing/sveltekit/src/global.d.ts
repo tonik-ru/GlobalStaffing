@@ -68,10 +68,10 @@ declare global {
 	type tMenus = Record<string, string>;
 
 	type tProxies = Array<iProxy>;
+	
+	type tKeyboardEvent = KeyboardEvent & { currentTarget: EventTarget & Window };
 
-	type tKeyboardEvent = KeyboardEvent & { currentTarget: EventTarget & HTMLElement };
-
-	type tMouseEvent = MouseEvent & { currentTarget: EventTarget & HTMLElement };
+	type tMouseEvent = MouseEvent & { currentTarget: EventTarget & Window };
 
 	type tApps = Array<iApp>;
 

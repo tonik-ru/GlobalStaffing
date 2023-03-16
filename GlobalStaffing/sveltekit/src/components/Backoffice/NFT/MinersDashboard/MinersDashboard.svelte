@@ -1036,7 +1036,7 @@
 	</Modal>
 {/if}
 
-<svelte:window on:resize={() => core.handleActiveRowWidth()} on:keydown={handleKeydown} on:keyup={handleKeyup} />
+<svelte:window on:resize={() => core.handleActiveRowWidth()} on:keydown={(e) => handleKeydown(e)} on:keyup={(e) => handleKeyup(e)} />
 
 <style>
 </style>
