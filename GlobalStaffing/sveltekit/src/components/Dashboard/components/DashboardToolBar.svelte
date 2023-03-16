@@ -3,7 +3,7 @@
 	import { device } from '../../../services/utilities/general';
 	import type { Accounts } from '../services';
 
-	export let core: Accounts, AccountsInterface: iAccountsMethods2, anyFilter: boolean, balanceFilterRef: Input, handleBalanceFilter: Input, enableSortable: VoidFunction;
+	export let core: Accounts, AccountsInterface: iAccountsMethods2, anyFilter: boolean, balanceFilterRef: Input, handleBalanceFilter: any, enableSortable: VoidFunction;
 </script>
 
 <Device type="desktop,tablet">

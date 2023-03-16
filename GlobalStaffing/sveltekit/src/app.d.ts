@@ -23,7 +23,21 @@ declare global {
 				APP_VERSION: version;
 			};
 		}
+		
 	}
+	type HTMLAttrs<T> = {
+		[key in keyof EventList as `on${key}`]: CustomEventHandler<T, EventList[key]>;
+	};
+	namespace svelteHTML {
+		interface HTMLAttributes<T>  extends HTMLAttrs<T> {
+		  	'on:in'?: (event: CustomEvent) => void
+			'on:out'?: (event: CustomEvent) => void
+			'overflow-y'?: any; // BottomPane component CupertinoPane
+			'hide-on-bottom'?: any; // BottomPane component CupertinoPane
+			"hover"?: CompositionEventHandler<T>;
+			"leave"?: CompositionEventHandler<T>;
+		}
+	  }
 	interface Readable<T> {
 		/**
 		 * Subscribe on value changes.
@@ -45,6 +59,7 @@ declare global {
 		update(this: void, updater: Updater<T>): void;
 	}
 }
+
 
 declare module 'cupertino-pane/dist/modules';
 declare module 'chartist';

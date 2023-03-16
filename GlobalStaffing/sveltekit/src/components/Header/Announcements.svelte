@@ -38,9 +38,9 @@
 	// 	return sanitizeHtml(html);
 	// };
 
-	const discardAnnouncements = async (id: string | string[]) => {
+	const discardAnnouncements = async (id: string) => {
 		if (!list.length) return;
-		let ids = [];
+		let ids :Array<string|number> = [];
 		if (id === 'all') {
 			ids = list.map((i: any) => i.id);
 		} else {
@@ -53,7 +53,7 @@
 	};
 </script>
 
-<div class="bbAnnouncements p-r" use:hover on:in={() => showMenuFunc(true)} on:out={() => showMenuFunc(false)}>
+<div class="bbAnnouncements p-r"  use:hover on:in={() => showMenuFunc(true)} on:out={() => showMenuFunc(false)}>
 	{#if list && list.length}
 		<span class="bg-danger br-100 d-flex lh-1 bg-danger-text ai-c jc-c t-6 fs75 p-a c-p">{list.length}</span>
 	{/if}

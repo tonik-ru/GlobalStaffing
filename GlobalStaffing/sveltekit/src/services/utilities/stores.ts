@@ -25,7 +25,7 @@ class SessionSettingsInitial implements iSessionSettingsResult {
 	availableFunds = 0.0;
 	customerList = null;
 	pendingInvoices = 0;
-	gasPrices = null;
+	gasPrices = [];
 	announcements = [];
 	customerState = 1;
 	publicInvoice = false;
