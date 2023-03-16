@@ -35,7 +35,8 @@ import {
 	eTransactionType, 
 	eTransferSpeed, 
 	eScheduleFrequency, 
-	ePowerType 
+	ePowerType, 
+	eExchange
 } from './services/misc/types';
 
 declare namespace svelte.JSX {
@@ -588,52 +589,52 @@ declare global {
 	}
 
 	interface iApp {
-		id?: number;
-		groupID?: number;
-		recreateInterval?: number;
-		name?: string;
-		displayName?: string;
-		exchangeID?: eExchange;
-		apiKey?: string;
-		isSecretKeyExists?: boolean;
-		isSignerKeyExists?: boolean;
-		bankID?: string;
-		bankName?: string;
-		bbWalletAddress?: string;
-		bbWalletSecretKey?: string;
-		network?: string;
-		plaidID?: number;
-		cardExternalID?: string;
-		wyreUserID?: string;
-		autoReplenish?: boolean;
-		autoReplinishMinTrigger?: number;
-		autoReplinishAmount?: number;
-		proxyID?: number;
-		locked?: boolean;
-		lockedType?: eAppLockType;
-		investTypeID?: eInvestAccountType;
-		archiveDate?: string;
-		archiveScanDate?: string;
-		archiveLastTransferDate?: string;
-		useIntermediate?: eChoice;
-		clearGas?: eChoice;
-		tag?: string;
-		bbWallet?: string;
-		secretKeyExposedDate?: string;
-		forwardToGroupID?: number;
+		id: number;
+		groupID: number;
+		recreateInterval: number;
+		name: string;
+		displayName: string;
+		exchangeID: eExchange;
+		apiKey: string;
+		isSecretKeyExists: boolean;
+		isSignerKeyExists: boolean;
+		bankID: string;
+		bankName: string;
+		bbWalletAddress: string;
+		bbWalletSecretKey: string;
+		network: string;
+		plaidID: number;
+		cardExternalID: string;
+		wyreUserID: string;
+		autoReplenish: boolean;
+		autoReplinishMinTrigger: number;
+		autoReplinishAmount: number;
+		proxyID: number;
+		locked: boolean;
+		lockedType: eAppLockType;
+		investTypeID: eInvestAccountType;
+		archiveDate: string;
+		archiveScanDate: string;
+		archiveLastTransferDate: string;
+		useIntermediate: eChoice;
+		clearGas: eChoice;
+		tag: string;
+		bbWallet: string;
+		secretKeyExposedDate: string;
+		forwardToGroupID: number;
 
-		type?: eAppType;
-		withdrawAvailable?: boolean;
-		wireAvailable?: boolean;
-		status?: eStatus;
+		type: eAppType;
+		withdrawAvailable: boolean;
+		wireAvailable: boolean;
+		status: eStatus;
 
-		secretKey?: string;
-		bbSecretKeyID?: string;
-		forceOriginalBlockchain?: boolean;
-		reserveWalletNetwork?: string;
-		Provider?: eNetworkProvider;
-		ProviderData?: string;
-		coins?: Array<iCryptoCoinView1>;
+		secretKey: string;
+		bbSecretKeyID: string;
+		forceOriginalBlockchain: boolean;
+		reserveWalletNetwork: string;
+		Provider: eNetworkProvider;
+		ProviderData: string;
+		coins: Array<iCryptoCoinView1>;
 	}
 
 	interface iPlaidAccountView1 {
