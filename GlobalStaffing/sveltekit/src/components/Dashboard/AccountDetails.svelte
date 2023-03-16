@@ -29,7 +29,7 @@
 	import RecentTransaction from './RecentTransaction.svelte';
 	import { accounts, accountsIncludingSub } from '../../services/utilities/stores';
 	import { fly } from 'svelte/transition';
-	import { delegate } from 'tippy.js';
+	import { delegate, type DelegateInstance, type Props } from 'tippy.js';
 	import { gotoAdvanced } from '../../services/utilities/urls';
 
 	export let open = false;
@@ -39,8 +39,8 @@
 	const core = new Transactions();
 	const dispatch = createEventDispatcher();
 
-	let coins: any = [];
-	let networks: any = [];
+	let coins: string[] = [];
+	let networks: string[] = [];
 
 	if (data && data.coins) {
 		for (let dc of data.coins) {
@@ -52,7 +52,7 @@
 	let walletAddress = data != undefined ? data.address : "";
 	let activityDays = 3;
 	let showingMore = false;
-	let tippyIntance: any = [];
+	let tippyIntance: DelegateInstance<Props>[] = [];
 	let blockchainExternalURL = data ? data.blockchainExternalURL : ""
 	let blockchainInternalURL = data ? data.blockchainInternalURL : ""
 	let accountAddress = data ? data.address : ""
