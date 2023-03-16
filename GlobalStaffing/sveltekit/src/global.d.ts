@@ -974,22 +974,22 @@ declare global {
 
 	interface iUserViewBackoffice {
 		id: number;
-		username?: string;
-		fname?: string;
-		lname?: string;
-		emailAddress?: string;
-		phoneNumber?: string;
-		phoneMobileCountryCode?: string;
-		emailAddressVerified?: boolean;
-		phoneMobileVerified?: boolean;
-		kycBlockLevel?: number;
-		blockLevel?: number;
-		blockDate?: string;
-		createDate?: string;
-		kycApprove?: string;
-		kycID?: number;
-		lastLogin?: string;
-		loginCount?: number;
+		username: string;
+		fname: string;
+		lname: string;
+		emailAddress: string;
+		phoneNumber: string;
+		phoneMobileCountryCode: string;
+		emailAddressVerified: boolean;
+		phoneMobileVerified: boolean;
+		kycBlockLevel: number;
+		blockLevel: number;
+		blockDate: string;
+		createDate: string;
+		kycApprove: string;
+		kycID: number;
+		lastLogin: string;
+		loginCount: number;
 		customerList: tUserViewCustomerAccesses | undefined;
 	}
 

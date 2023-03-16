@@ -107,7 +107,7 @@ export class Backoffice {
 		let isVerified = false;
 		const _VerifiedIdentities: number[] = get(VerifiedIdentities);
 		const _permissions = get(permissions);
-		if (_permissions.compliance || _VerifiedIdentities?.includes(user.id)) {
+		if (_permissions.compliance || user && _VerifiedIdentities?.includes(user.id)) {
 			isVerified = true; // KYC-compliance permission can skip identity verification
 		}
 
