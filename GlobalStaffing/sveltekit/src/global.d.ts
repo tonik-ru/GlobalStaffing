@@ -999,28 +999,28 @@ declare global {
 	}
 
 	interface iUserAuthenticationResult {
-		twoFA?: boolean;
-		pin?: boolean;
-		sms?: boolean;
-		email?: boolean;
-		question?: boolean;
-		pass?: boolean;
-		questionList?: Array<string>;
+		twoFA: boolean;
+		pin: boolean;
+		sms: boolean;
+		email: boolean;
+		question: boolean;
+		pass: boolean;
+		questionList: Array<string>;
 
-		agreementContent?: string;
+		agreementContent: string;
 
-		eventID?: number;
-		success?: boolean;
-		errors?: tDataItems;
+		eventID: number;
+		success: boolean;
+		errors: tDataItems;
 
-		twoFAResult?: boolean;
-		pinResult?: boolean;
-		smsResult?: boolean;
-		emailResult?: boolean;
-		questionResult?: boolean;
-		passResult?: boolean;
+		twoFAResult: boolean;
+		pinResult: boolean;
+		smsResult: boolean;
+		emailResult: boolean;
+		questionResult: boolean;
+		passResult: boolean;
 
-		attempts?: number;
+		attempts: number;
 	}
 
 	interface TransactionFee {
