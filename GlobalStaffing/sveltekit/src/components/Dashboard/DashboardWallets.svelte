@@ -5,7 +5,7 @@
 	import { deleteParams, gotoAdvanced } from '../../services/utilities/urls';
 	import { accounts, accountsIncludingSub } from '../../services/utilities/stores';
 	import WalletGroupLoader from '../loaders/components/WalletMenuLoader.svelte';
-	import { scale, fly } from 'svelte/transition';
+	import { scale, fly, type TransitionConfig } from 'svelte/transition';
 	import { Accounts, accountActivity, getAccounts, AccountsInterface } from './services';
 	import { onMount } from 'svelte';
 	import AccountDetails from './AccountDetails.svelte';
@@ -17,9 +17,10 @@
 	import DashboardToolBar from './components/DashboardToolBar.svelte';
 	import BalanceViewer from './components/BalanceViewer.svelte';
 	import { getAllParams } from '../../services/utilities/urls';
+	import type Sortable from 'sortablejs';
 
 	let core = new Accounts(),
-		_sortable: any,
+		_sortable: Sortable,
 		isMounted = false;
 
 	onMount(async () => {
@@ -53,7 +54,7 @@
 		}
 		if (getAllParams().aid) {
 			let id = getAllParams().aid;
-			let account = $accountsIncludingSub.find((i: any) => i.id == id);
+			let account = $accountsIncludingSub.find((i: iAccountView3) => i.id == id);
 			if (account) {
 				core.details(account);
 			} else {
@@ -67,8 +68,8 @@
 	});
 
 	let accountSmallList = false,
-		balanceFilterRef: any,
-		sortResults: any,
+		balanceFilterRef: Input,
+		sortResults: (number | iAccountView3)[] | undefined,
 		unmaskTmr: NodeJS.Timeout,
 		cAnim = 0,
 		openWizard = false;
@@ -88,7 +89,7 @@
 			import('sortablejs').then((module) => {
 				let Sortable = module.default;
 				setTimeout(() => {
-					var el: any = document.querySelector('#accountsList') || undefined;
+					var el: HTMLElement | undefined = document.querySelector('#accountsList') as HTMLElement || undefined;
 					if (el) {
 						if (typeof _sortable !== 'undefined') {
 							_sortable.destroy();
@@ -111,7 +112,8 @@
 								let children = _sortable.el.querySelectorAll('div[data-id]');
 								if (children.length > 0) {
 									for (let c of children) {
-										ids.push(c.getAttribute('data-id'));
+										const dataId = c.getAttribute('data-id');
+										if (dataId) ids.push(dataId);
 									}
 									if (ids.length > 0) {
 										sortResults = await core.sortAccounts(ids);
@@ -152,9 +154,9 @@
 		}
 	};
 
-	const accountClick = (node: any, account: any) => {
-		let target = node ? node.target : '';
-		if (target && (target.classList.contains('bbContext') || target.closest('.bbContext'))) {
+	const accountClick = (node: tMouseEventH, account: iAccountView3) => {
+		let target = node.target;
+		if (target && ((target as Element).classList.contains('bbContext') || (target as Element).closest('.bbContext'))) {
 			return;
 		} else if (account.typeAccount == 'apiconnector') {
 			return;
@@ -172,13 +174,12 @@
 		}
 	};
 
-	const animateWallet = (node: any): any => {
+	const animateWallet = (node: Element): TransitionConfig => {
 		cAnim += 1;
 		if ($accounts.length < 20) {
 			return scale(node, { duration: 150 + (cAnim > 5 ? 250 : cAnim * 50), start: 0.95 });
-		} else {
-			return undefined;
 		}
+		return scale(node);
 	};
 
 	const handleNewAccount = () => {
@@ -192,11 +193,9 @@
 	});
 	let showPane = false;
 
-	const handleClick = (sub: any) => (el: any) => {
-		accountClick(el, sub);
+	const handleClick = (e: tMouseEventH, sub: iAccountView3) => {
+		accountClick(e, sub);
 	};
-
-	const handleClick2 = (a: any) => (el: any) => accountClick(el, a);
 </script>
 
 {#if openWizard}
@@ -275,7 +274,7 @@
 							class:minimal={$AccountsInterface.ui.dashSettings && accountSmallList}
 							class:c-p={a.subAccounts && a.subAccounts.length > 0 && !$AccountsInterface.ui.dashSettings}
 						>
-							<div class="account_i d-flex flex-row ai-c w100 gap-2 w100 px-2 px-md-3 jc-between c-p" on:click={handleClick2(a)} on:keyup>
+							<div class="account_i d-flex flex-row ai-c w100 gap-2 w100 px-2 px-md-3 jc-between c-p" on:click={(e) => handleClick(e, a)} on:keyup>
 								<!-- ACCOUNT LEFT SECTION | ASSET ICON AND NAMES -->
 								<div class="d-flex acc_tl flex-row ai-c gap-2 {$AccountsInterface.ui.dashSettings ? (accountSmallList ? 'py-2' : 'py-3') : $AccountsInterface.ui.largeList ? 'py-3' : 'py-4'}">
 									<div class="acc_i">
@@ -409,7 +408,7 @@
 										{#each a.subAccounts as sub, i}
 											{#if sub.coins && sub.coins.length}
 												<!-- transition:fly|local={{ duration: 160 + (i > 5 ? 250 : i * 50), y: -25 }} -->
-												<div class="mw_i dt bg-white ss br-100 p-1 ps-2 w100 c-p" on:click={handleClick(sub)} on:keyup>
+												<div class="mw_i dt bg-white ss br-100 p-1 ps-2 w100 c-p" on:click={(e) => handleClick(e, sub)} on:keyup>
 													<div class="row ai-c nowrap">
 														<div class="col-4">
 															<div class="d-flex flex-row ai-c gap-2">

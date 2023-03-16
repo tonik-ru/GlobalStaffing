@@ -282,14 +282,14 @@ export class Accounts {
 		const ids = AccountsInterfaceAccounts.length ? AccountsInterfaceAccounts : [];
 		await fetch.POSTJSON('saveAccountSortOrder', { IDs: ids });
 
-		const result = accountsStore
+		const result: (number | iAccountView3)[] = accountsStore
 			.map(function (item: iAccountView3) {
 				const n = ids.indexOf(String(item.id));
 				ids[n] = '';
 				return [n, item];
 			})
 			.sort()
-			.map(function (j: any) {
+			.map(function (j: (number | iAccountView3)[]) {
 				return j[1];
 			});
 
