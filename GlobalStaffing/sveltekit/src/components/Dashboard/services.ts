@@ -118,21 +118,21 @@ export const updateAccounts = {
 };
 
 interface getAccountsOptions {
-	forceRerender?: boolean;
-	loader?: boolean;
-	returnIncludingSubAccounts?: boolean;
-	cache?: boolean;
-	forceNewCache?: boolean;
+	forceRerender: boolean;
+	loader: boolean;
+	returnIncludingSubAccounts: boolean;
+	cache: boolean;
+	forceNewCache: boolean;
 }
-export const getAccounts = async (options: getAccountsOptions = { forceRerender: false, loader: false, returnIncludingSubAccounts: false, cache: false, forceNewCache: false }) => {
-	const request: iAccountView3[]|undefined = await data.download(
+export const getAccounts = async (options: Partial<getAccountsOptions> = { forceRerender: false, loader: false, returnIncludingSubAccounts: false, cache: false, forceNewCache: false }) => {
+	const request: iAccountView3[] = await data.download(
 		'getAccounts',
 		{ dashboard: true },
 		{ loader: options.loader, cache: options.cache ? true : false, cacheMaxAgeSeconds: 3600, forceNewCache: options.forceNewCache ? true : false }
 	);
-	if (!request) return;
+	if (!request) return [];
 	const d = await processAccounts(request);
-	if (!d) return;
+	if (!d) return [];
 	accountsLength = d.length;
 
 	// preprocess accounts list with subaccounts

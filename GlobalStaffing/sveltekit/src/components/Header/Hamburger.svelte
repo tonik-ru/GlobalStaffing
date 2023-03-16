@@ -13,7 +13,7 @@
 
 	export let className = '',
 		hamburgerActive = false,
-		passFunction = undefined;
+		passFunction = "";
 
 	// modalComponent,
 	let active = false,

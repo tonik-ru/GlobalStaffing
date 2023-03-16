@@ -930,7 +930,7 @@ export class Accounts {
 	// https://www.globaltest.com/api/Site/saveApp
 }
 
-export const accountEdit = async (account: iAccountView3 & { app: tApps }) => {
+export const accountEdit = async (account: iAccountView3 & { app?: tApps }) => {
 	const ac = clone(account);
 
 	const app = account.app && account.app[0] ? clone(account.app[0]) : clone(AccountEditMethods.app);

@@ -17,14 +17,14 @@
 	export let activeComponent: any = 'History';
 
 	let tabs = ['History', 'Details'],
-		amount: number | null,
-		fromAccountID: string | number | null,
+		amount: number,
+		fromAccountID: number,
 		fromAccountBalanceFiat: any,
 		fromAccounts: any,
 		df: any,
 		de: any;
 
-	$: !$SettingsInterface.modal.open ? ((amount = null), (fromAccountID = null)) : '';
+	$: !$SettingsInterface.modal.open ? ((amount = 0), (fromAccountID = 0)) : '';
 
 	let primaryAccount: any;
 
@@ -57,8 +57,8 @@
 		return value < 0 ? '(' + FormatString.Currency(Math.abs(value)) + ')' : FormatString.Currency(Math.abs(value));
 	};
 
-	const selectAmount = (_amount?: number) => {
-		amount = _amount || null;
+	const selectAmount = (_amount: number) => {
+		amount = _amount;
 	};
 
 	const handleFundPrimaryAccount = (id: string) => {
@@ -270,13 +270,13 @@
 				<span class="db mb-2 t-6">Available Replenish Packages:</span>
 
 				<div class="d-flex jc-c gap-2">
-					<Ticket title="$25" className="mb-3" value="25" selectable group="a1" on:select={() => selectAmount(25)} on:unselect={() => (amount = null)} />
-					<Ticket title="$50" className="mb-3" value="50" selectable group="a1" on:select={() => selectAmount(50)} on:unselect={() => (amount = null)} />
-					<Ticket title="$100" className="mb-3" value="100" selectable group="a1" on:select={() => selectAmount(100)} on:unselect={() => (amount = null)} />
-					<Ticket title="$500" className="mb-3" value="500" selectable group="a1" on:select={() => selectAmount(500)} on:unselect={() => (amount = null)}>
+					<Ticket title="$25" className="mb-3" value="25" selectable group="a1" on:select={() => selectAmount(25)} on:unselect={() => (amount = 0)} />
+					<Ticket title="$50" className="mb-3" value="50" selectable group="a1" on:select={() => selectAmount(50)} on:unselect={() => (amount = 0)} />
+					<Ticket title="$100" className="mb-3" value="100" selectable group="a1" on:select={() => selectAmount(100)} on:unselect={() => (amount = 0)} />
+					<Ticket title="$500" className="mb-3" value="500" selectable group="a1" on:select={() => selectAmount(500)} on:unselect={() => (amount = 0)}>
 						<!-- <span>+$10 free</span> -->
 					</Ticket>
-					<Ticket title="$1000" className="mb-3" value="1000" selectable group="a1" on:select={() => selectAmount(1000)} on:unselect={() => (amount = null)}>
+					<Ticket title="$1000" className="mb-3" value="1000" selectable group="a1" on:select={() => selectAmount(1000)} on:unselect={() => (amount = 0)}>
 						<!-- <span>+$30 free</span> -->
 					</Ticket>
 				</div>
