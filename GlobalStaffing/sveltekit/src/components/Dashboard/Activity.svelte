@@ -9,24 +9,24 @@
 	import PendingTransaction from './PendingTransaction.svelte';
 	import RecentTransaction from './RecentTransaction.svelte';
 	import { getAccounts } from '../Dashboard/services';
-	import { onDestroy, onMount } from 'svelte';
+	import { onDestroy, onMount, type ComponentType } from 'svelte';
 	import { device } from '../../services/utilities/general';
 	import BalanceViewer from './components/BalanceViewer.svelte';
 	import { goto } from '$app/navigation';
 
 	const core = new Transactions();
 	let data = new Data();
-	let miningComponent: any;
+	let miningComponent: ComponentType;
 	let isMounted = false;
 
 	let refreshInterval: number;
-	let previousTransactions: any = undefined;
+	let previousTransactions: iDashboardTransactions | undefined = undefined;
 	onMount(async () => {
 		if (!$accountsIncludingSub.length) {
 			$accountsIncludingSub = await getAccounts({ forceRerender: false, loader: false, returnIncludingSubAccounts: true, cache: true }) || [];
 		}
 		if ($accountsIncludingSub && $accountsIncludingSub.length) {
-			if ($accountsIncludingSub.findIndex((i: any) => i.nftStore) > -1) {
+			if ($accountsIncludingSub.findIndex((i: iAccountView3) => i.nftStore) > -1) {
 				miningComponent = await loadMiningModule();
 			}
 		}
