@@ -267,7 +267,7 @@ export class Accounts {
 			}
 		}
 
-		let createAccount = undefined;
+		let createAccount = {};
 		if (passObj.type == eAccountType.IncomeWallet && _AccountsInterface.ui.createType == 1) {
 			createAccount = { createAccount: 2 }; // storagewallet
 		}
@@ -277,17 +277,18 @@ export class Accounts {
 			// IF NOT WALLET ACCOUNT (WALLETS ACCOUNT DON'T NEED RUNNING saveAccount SEPARATLY, SERVER DOES IT AUTOMATICALLY BASED ON API FLAG )
 			if (passObj.type != eAccountType.IncomeWallet || (passObj.type == eAccountType.IncomeWallet && _AccountsInterface.ui.createType != 1)) {
 				// NOT NEW WALLET (ALL OTHERS AND IMPORT/MONITOR WALLET)
-				const appResponse = await response.json();
+				const appResponse: iSaveAppResult = await response.json();
 
 				// CREATE ACCOUNT FOR JUST CREATED APP
-				const accountObj: iSaveAccountRequestDataObject = {};
-				accountObj.id = -1;
-				accountObj.type = _AccountsInterface.account.type == eAccountType.IncomeWallet ? 2 : _AccountsInterface.account.type;
-				accountObj.appID = appResponse.app.id;
-				accountObj.name = appResponse.app.name;
-				accountObj.favorite = _AccountsInterface.account.favorite;
-				if (appResponse.app.exchangeID) accountObj.exchangeID = appResponse.app.exchangeID;
-				accountObj.status = 2;
+				const accountObj: iSaveAccountRequestDataObject = {
+					id: -1,
+					type: _AccountsInterface.account.type == eAccountType.IncomeWallet ? 2 : _AccountsInterface.account.type,
+					appID: appResponse.app.id,
+					name: appResponse.app.name,
+					favorite: _AccountsInterface.account.favorite,
+					exchangeID: appResponse.app.exchangeID,
+					status: 2
+				}
 
 				const accountRes = await fetch.POSTJSON('saveAccount', { data: accountObj });
 
@@ -757,15 +758,9 @@ export class Accounts {
 		if (_AccountsEditInterface.data['type'] === eAccountType.Exchange || _AccountsEditInterface.data['type'] == eAccountType.DebitCard) {
 			_AccountsEditInterface.data['status'] = 3;
 			_AccountsEditInterface.app['status'] = 3;
-			let res;
-			if (_AccountsEditInterface.data['type'] !== eAccountType.Bank) {
-				res = await this.saveAccount(_AccountsEditInterface.data);
-			} else {
-				res = true;
-			}
-			if (res) {
-				result = await this.saveApp(_AccountsEditInterface.app);
-			}
+			const res = await this.saveAccount(_AccountsEditInterface.data);
+			
+			if (res) result = await this.saveApp(_AccountsEditInterface.app);
 		}
 
 		if (result) {
@@ -933,7 +928,7 @@ export class Accounts {
 	// https://www.globaltest.com/api/Site/saveApp
 }
 
-export const accountEdit = async (account: iAccountView3) => {
+export const accountEdit = async (account: tAccountsType) => {
 	const ac = clone(account);
 
 	const app = account.app && account.app[0] ? clone(account.app[0]) : clone(AccountEditMethods.app);

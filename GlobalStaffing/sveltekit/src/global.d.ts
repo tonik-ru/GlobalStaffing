@@ -1,3 +1,4 @@
+import { eAccountType } from './services/misc/types';
 // 🔴🔴🔴 IMPORTANT BBA INTERNALIZED FORMATS:
 // Prefixes for types and intefraces names logic:
 // i - for interfaces created and used for front end purposes, example: iAccountNFTAssetTag
@@ -272,7 +273,7 @@ declare global {
 				network: string | undefined;
 				availableNetworks: string[];
 			};
-			forwardToWallets: string[];
+			forwardToWallets: iAccountView3[];
 			proxyList: tProxies;
 			plaid: {
 				plaidMeta: any;
@@ -655,13 +656,13 @@ declare global {
 	}
 
 	interface iSaveAccountRequestDataObject {
-		id?: number;
-		type?: number;
-		appID?: number;
-		name?: string;
-		favorite?: boolean;
-		exchangeID?: number;
-		status?: number;
+		id: number;
+		type: number;
+		appID: number;
+		name: string;
+		favorite: boolean;
+		exchangeID: number;
+		status: number;
 	}
 
 	interface iNetwork {
@@ -1623,4 +1624,9 @@ declare global {
 		frequency: number | undefined;
 		executeDate: Date | undefined;
 	};
+
+	interface iSaveAppResult { // Controller/Objects/Dto/SaveAppResult.vb
+		errors: iDataItem[];
+		app: iApp;
+	}
 }
