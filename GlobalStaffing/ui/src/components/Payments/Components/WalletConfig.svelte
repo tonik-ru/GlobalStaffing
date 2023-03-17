@@ -86,17 +86,19 @@
 	</div>
 {/if}
 
-<div class="col-12">
-	<Dropdown
-		required
-		label="Exchange Provider"
-		items={PaymentsInterface.objects.exchangeTypes.availableExchangeTypes}
-		itemsConstructor="text:Value,value:ID"
-		bind:selectedValue={NewProfile.preferredExchangeProviderType}
-	/>
-</div>
-{#if PaymentsInterface.objects.exchangeTypes.userType == 3}
-	<Dropdown label="User Exchange Apps" required items={PaymentsInterface.objects.exchangeTypes.availableExchangeProviders} bind:selectedValue={NewProfile.preferredExchangeProviderAppID} />
+{#if NewProfile.toCoinCode !== PaymentsInterface.transactionInput.fromCoin.coinCode}
+	<div class="col-12">
+		<Dropdown
+			required
+			label="Exchange Provider"
+			items={PaymentsInterface.objects.exchangeTypes.availableExchangeTypes}
+			itemsConstructor="text:Value,value:ID"
+			bind:selectedValue={NewProfile.preferredExchangeProviderType}
+		/>
+	</div>
+	{#if PaymentsInterface.objects.exchangeTypes.userType == 3}
+		<Dropdown label="User Exchange Apps" required items={PaymentsInterface.objects.exchangeTypes.availableExchangeProviders} bind:selectedValue={NewProfile.preferredExchangeProviderAppID} />
+	{/if}
 {/if}
 
 <!-- {#if NewProfile.type == 1}

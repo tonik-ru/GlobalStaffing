@@ -53,6 +53,8 @@ type createTransactionPayload = {
 	wireNote: string;
 	frequency: number;
 	executeDate: Date;
+	exchangeProviderType: number;
+	exchangeProviderAppID: number;
 };
 
 const TransactionInput: createTransactionPayload = {
@@ -86,6 +88,8 @@ const TransactionInput: createTransactionPayload = {
 	wireNote: '',
 	frequency: undefined,
 	executeDate: undefined,
+	exchangeProviderType: 0,
+	exchangeProviderAppID: 0,
 };
 
 const PaymentsMethods = {

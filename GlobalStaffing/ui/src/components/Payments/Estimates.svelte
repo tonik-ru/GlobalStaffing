@@ -12,6 +12,8 @@
 		$PaymentsInterface.profile.data?.type == destinationTypes.Wire ||
 		($PaymentsInterface.profile.data?.type == destinationTypes.Exchange && $PaymentsInterface.profile.data?.segment == profileSegments.Bank);
 
+	$: isWalletToWallet = $PaymentsInterface.profile.data?.type == destinationTypes.Wallet;
+
 	onMount(async () => {});
 
 	onDestroy(async () => {});
@@ -113,6 +115,16 @@
 	</div>
 	<div class="wfc minW60 mminW80 mx-auto mt-4">
 		<table class="wiz_t_estimate_tbl w100">
+			{#if isWalletToWallet && $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom.coinCode !== $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo.coinCode}
+				<tr>
+					<td>Exchange Type:</td>
+					<td />
+				</tr>
+				<tr>
+					<td>Exchange User App:</td>
+					<td />
+				</tr>
+			{/if}
 			<tr>
 				{#if isBankWithdraw}
 					<td style="vertical-align:middle">
@@ -129,6 +141,7 @@
 					<Input componentClass="line text-end" placeholder="Add your note..." size="sm" bind:value={$PaymentsInterface.transactionInput.wireNote} />
 				</td>
 			</tr>
+
 			<tr>
 				<td>Transfer Speed:</td>
 				<td class="text-end">
