@@ -39,6 +39,7 @@
 	export let items: Array<any> = [],
 		forceDefault: Array<any> = [], // insert item on first position by adding forceDefault={[{name: "User", id: "0"}, {name: "User2", id: "1"}]}
 		itemsConstructor: string = '', // adjust keys of response array keys if not matching the element construct
+		itemSelectedKey = 'selected',
 		keepOpen = false, // if true it will keep context menu open when item is clicked
 		id = 'bbDD-' + randomN,
 		required: any = undefined,
@@ -343,12 +344,10 @@
 		let findItemInList;
 		if (isArray) {
 			let sItem = items.findIndex((i) => {
-				if (selectedValue != undefined) {
-					if (i[itemValueKey] == selectedValue) {
-						return true;
-					}
+				if (selectedValue != undefined && i[itemValueKey] === selectedValue) {
+					return true;
 				} else {
-					if (i['selected']) {
+					if (i[itemSelectedKey]) {
 						return true;
 					}
 				}
@@ -361,7 +360,7 @@
 			if (findItemInList > -1) {
 				if (selectedItem == undefined) {
 					if (hideSelectedFromList) {
-						delete items[findItemInList]['selected'];
+						delete items[findItemInList][itemSelectedKey];
 					}
 					let itmVal = items[findItemInList][itemValueKey];
 					selectedValue = itmVal;

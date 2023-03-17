@@ -12,7 +12,7 @@
 		$PaymentsInterface.profile.data?.type == destinationTypes.Wire ||
 		($PaymentsInterface.profile.data?.type == destinationTypes.Exchange && $PaymentsInterface.profile.data?.segment == profileSegments.Bank);
 
-	$: isWalletToWallet = $PaymentsInterface.profile.data?.type == destinationTypes.Wallet;
+	$: isWalletToWallet = $PaymentsInterface.profile.data?.type == destinationTypes.Wallet || $PaymentsInterface.profile.data == undefined;
 
 	onMount(async () => {});
 
@@ -115,19 +115,39 @@
 	</div>
 	<div class="wfc minW60 mminW80 mx-auto mt-4">
 		<table class="wiz_t_estimate_tbl w100">
-			{#if isWalletToWallet && $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom.coinCode !== $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo.coinCode}
+			{#if $PaymentsInterface.objects.exchangeTypes.exchangeTypes.length && isWalletToWallet && $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom.coinCode !== $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo.coinCode}
 				<tr>
 					<td>Exchange Type:</td>
-					<td />
+					<td class="ps-3">
+						<Dropdown
+							size="sm"
+							items={$PaymentsInterface.objects.exchangeTypes.exchangeTypes}
+							itemsConstructor="text:Value,value:ID"
+							itemSelectedKey="Selected"
+							required
+							bind:selectedValue={$PaymentsInterface.transactionInput.exchangeProviderType}
+						/>
+					</td>
 				</tr>
-				<tr>
-					<td>Exchange User App:</td>
-					<td />
-				</tr>
+				{#if $PaymentsInterface.transactionInput.exchangeProviderType === 3 && $PaymentsInterface.objects.exchangeTypes.exchangeProviders.length}
+					<tr>
+						<td>Exchange User App:</td>
+						<td class="ps-3">
+							<Dropdown
+								size="sm"
+								items={$PaymentsInterface.objects.exchangeTypes.exchangeProviders}
+								itemsConstructor="text:Value,value:ID"
+								itemSelectedKey="Selected"
+								required
+								bind:selectedValue={$PaymentsInterface.transactionInput.exchangeProviders}
+							/>
+						</td>
+					</tr>
+				{/if}
 			{/if}
 			<tr>
 				{#if isBankWithdraw}
-					<td style="vertical-align:middle">
+					<td style="vertical-align:middle" class="ps-3">
 						Wire Note:
 						<Tip tooltip="Wire note will be shown on recipient's bank record and also for your personal evidence." />
 					</td>
@@ -137,7 +157,7 @@
 						<Tip tooltip="Transaction note for personal evidence." />
 					</td>
 				{/if}
-				<td class="text-end">
+				<td class="text-end ps-3">
 					<Input componentClass="line text-end" placeholder="Add your note..." size="sm" bind:value={$PaymentsInterface.transactionInput.wireNote} />
 				</td>
 			</tr>
@@ -201,5 +221,6 @@
 
 	.wiz_t_estimate_tbl td {
 		padding: 3px;
+		height: 35px;
 	}
 </style>
