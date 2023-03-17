@@ -1642,7 +1642,7 @@ declare global {
 		app: iApp;
 	}
 
-	interface iGasHeatmap {
+	interface iGasHeatmap { // SiteController/siteCommon.vb
 		title: string;
 		x: string[];
 		y: string[];
