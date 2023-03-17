@@ -1192,16 +1192,18 @@ Public Class restTransactions
                 selected = True
             End If
 
+            Dim systemSelected As Boolean = Profile.preferredExchangeProviderType = eExchangeProviderType.SystemExchange OrElse ActiveCustomer.allowSystemExchange
+            Dim userSelected As Boolean = output.exchangeProviders.Count > 0 AndAlso (Profile.preferredExchangeProviderType = eExchangeProviderType.UserExchange OrElse systemSelected = False)
+            Dim defiSelected As Boolean = Profile.preferredExchangeProviderType = eExchangeProviderType.Defi OrElse (systemSelected = False AndAlso userSelected = False)
+
+
             If Profile.preferredExchangeProviderAppID > 0 OrElse output.exchangeProviders.Count > 0 Then
-                output.exchangeTypes.Add(New LookupItem2 With {.ID = eExchangeProviderType.UserExchange, .Value = "UserExchange", .Selected = (selected OrElse Profile.preferredExchangeProviderType = eExchangeProviderType.UserExchange)})
-                selected = False
+                output.exchangeTypes.Add(New LookupItem2 With {.ID = eExchangeProviderType.UserExchange, .Value = "UserExchange", .Selected = userSelected})
             End If
             If ActiveCustomer.allowSystemExchange Then
-                output.exchangeTypes.Add(New LookupItem2 With {.ID = eExchangeProviderType.SystemExchange, .Value = "SystemExchange", .Selected = (selected OrElse Profile.preferredExchangeProviderType = eExchangeProviderType.SystemExchange)})
-                selected = False
+                output.exchangeTypes.Add(New LookupItem2 With {.ID = eExchangeProviderType.SystemExchange, .Value = "SystemExchange", .Selected = systemSelected})
             End If
-
-            output.exchangeTypes.Add(New LookupItem2 With {.ID = eExchangeProviderType.Defi, .Value = "DeFi", .Selected = (selected OrElse Profile.preferredExchangeProviderType = eExchangeProviderType.Defi)})
+            output.exchangeTypes.Add(New LookupItem2 With {.ID = eExchangeProviderType.Defi, .Value = "DeFi", .Selected = defiSelected})
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
