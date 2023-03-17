@@ -3144,7 +3144,7 @@ Public Class PendingTransactionHandler
                             iwa.UserId = P.withdrawUserID 'wyreuserid
                         End If
                         Dim balanceEnough = (fromWallet Is Nothing OrElse (CDec(Await GetBalanceAsync(If(bbFromCoin IsNot Nothing, T.fromWalletBB, fromWallet.address), If(bbFromCoin, fromCoin)).ConfigureAwait(False)) >= fromAmount * CDec(Math.Pow(10, If(bbFromCoin, fromCoin).Decimals))))
-                        If balanceEnough = False AndAlso bbFromCoin IsNot Nothing AndAlso T.Details.FirstOrDefault(Function(x) x.toWallet = bbWalletAddress) IsNot Nothing Then
+                        If balanceEnough = False AndAlso bbFromCoin IsNot Nothing AndAlso T.Details.FirstOrDefault(Function(x) x.toWallet = bbWalletAddress AndAlso x.fromAmount > 0) IsNot Nothing Then
                             balanceEnough = True
                         End If
                         If SessionBasket.TransactionCancelPending(T.id) OrElse Not balanceEnough Then
