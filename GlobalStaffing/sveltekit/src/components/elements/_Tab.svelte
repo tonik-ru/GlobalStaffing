@@ -5,7 +5,7 @@
 	export let side = false;
 	export let mobileKind = 'normal';
 
-	function keyup(e: any) {
+	const keyup = (e: tKeyboardEventH) => {
 		runA11yKeyup(e, handleActiveTab, tab);
 	}
 </script>
@@ -15,7 +15,7 @@
 	role="button"
 	tabindex="0"
 	on:click|preventDefault={() => handleActiveTab(tab)}
-	on:keyup={keyup}
+	on:keyup={(e) => keyup(e)}
 >
 	{#if tab.icon}
 		<span class="bg-default br-100 p-2 d-flex ai-c jc-c" style="width:33px; height:33px">

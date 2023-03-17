@@ -96,6 +96,19 @@ declare global {
 
 	type tKycDocViews = Array<iKycDocView>;
 
+	type iTabs = ({ route?: undefined; routeName?: string } | { route: string; routeName: string }) & {
+		group?: iTabsGroup;
+		visibility?: boolean;
+		name?: string;
+		title?: string;
+		pageTitle?: string;
+		url?: string;
+		icon?: string;
+		iconSize?: number;
+		iconAlign?: string;
+		disabled?: boolean;
+	};
+
 	interface iCryptoCoinView1 {
 		coinCode: string;
 		coinCodeDisplay: string;
@@ -1739,4 +1752,9 @@ declare global {
 			open: boolean
 		}
 	};
+
+	interface iTabsGroup {
+		name: string;
+		tabs: Array<iTabs>;
+	}
 }
