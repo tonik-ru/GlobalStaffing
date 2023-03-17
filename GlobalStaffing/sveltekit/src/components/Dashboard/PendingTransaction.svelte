@@ -2,10 +2,10 @@
 	import { hoverClass } from '../../services/utilities/general';
 	import { FormatString } from '../../services/utilities/format';
 	import { Progress, Button, SvgIcon, ModalHandler, InView } from '../../services/elements';
-	import { AccountsInterface } from './services';
+	import { AccountsInterface, Transactions } from './services';
 
-	export let data: any = undefined,
-		core: any = undefined,
+	export let data: iTransactionView1,
+		core: Transactions,
 		className = '',
 		expand = false;
 
