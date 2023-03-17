@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { AreaChart } from '@toast-ui/chart';
+	import { AreaChart, type AreaChartOptions } from '@toast-ui/chart';
 	import '@toast-ui/chart/dist/toastui-chart.min.css';
 	import { onDestroy, onMount } from 'svelte';
 
-	export let categories: any = [];
-	export let series: any = [];
-	export let title = '';
+	export let categories: string[] = [];
+	export let series: number[] = [];
+	export let title: string = '';
 	export let size: string = '';
 	export let className: string = '';
 	// export let width:number = 600;
@@ -17,7 +17,7 @@
 	// export let showGrid:boolean = false;
 	// export let chartPadding:number = 3;
 
-	let ref: any;
+	let ref: HTMLDivElement;
 
 	const theme = {
 		// series: {
@@ -33,15 +33,13 @@
 		// }
 	};
 
-	let options: any = {
+	let options: AreaChartOptions = {
 		chart: { title: '', width: 'auto', height: 'auto' },
 		xAxis: {
-			showLabel: showLabel,
 			pointOnColumn: false,
 			title: { text: '' },
 		},
 		yAxis: {
-			showLabel: showLabel,
 			title: '',
 		},
 		legend: {
@@ -72,7 +70,7 @@
 		},
 	};
 
-	let chart: any;
+	let chart: AreaChart;
 	onMount(() => {
 		if (ref) {
 			let el = ref;
@@ -92,7 +90,7 @@
 	});
 
 	onDestroy(() => {
-		chart.destroy();
+		if (chart) chart.destroy();
 	});
 </script>
 
