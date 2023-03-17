@@ -8,19 +8,19 @@
 	import { device } from '../../services/utilities/general';
 
 	let isMounted = false;
-	let NFTStorage: any;
-	let machinesArray: any = [];
+	let NFTStorage: iAccountView3;
+	let machinesArray: iAccountNFTAsset[] = [];
 	let activeMachines = 0;
 	let machinesStatus = 1;
 	let pendingBalance = 0;
 	let pendingBalanceFiat = 0;
 	let nftCoinCode = '';
 
-	let _Accounts: any = undefined;
+	let _Accounts: Accounts;
 
 	onMount(async () => {
 		if ($accountsIncludingSub && $accountsIncludingSub.length) {
-			let nftAccIndex = $accountsIncludingSub.findIndex((i: any) => i.nftStore);
+			let nftAccIndex = $accountsIncludingSub.findIndex((i: iAccountView3) => i.nftStore);
 			if (nftAccIndex > -1) {
 				NFTStorage = $accountsIncludingSub[nftAccIndex];
 				if (NFTStorage) {
