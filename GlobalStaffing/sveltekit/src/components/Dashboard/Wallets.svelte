@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { WalletGroupLoader, WalletMenuLoader } from '../../services/loaders';
 	import LineLoader from '../loaders/LineLoader.svelte';
-	import { onMount } from 'svelte';
+	import { onMount, type ComponentType } from 'svelte';
 	import { accounts } from '../../services/utilities/stores';
 	import { getAccounts } from './services';
 
 	// DYNAMIC LOAD OF COMPONENT
-	let Component: any;
+	let Component: ComponentType;
 	const loadComponent = async () => {
 		Component = (await import('./DashboardWallets.svelte')).default;
 	};
