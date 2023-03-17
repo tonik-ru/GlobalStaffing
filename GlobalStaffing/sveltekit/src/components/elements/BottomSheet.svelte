@@ -34,7 +34,7 @@
 		title: string = '',
 		componentClass: string = '',
 		itemsConstructor: string = '',
-		pane: any = undefined;
+		pane: CupertinoPane | undefined = undefined;
 
 	export let isInitializing = false;
 	export let items: string | any[] = [];
