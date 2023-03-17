@@ -176,7 +176,7 @@ Public Class BBTransactionProcessor
             Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "' and bankName='" & T.fromCoinCode & "' and network = '" & T.fromNetwork & "'").Select(Function(x) New CustomerApp(x, "")).ToList
             If wList.Count = 1 Then
                 Dim app = wList(0)
-                Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(app.bbWallet, bbCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, bbCoin.Decimals))
+                Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(app.bbWallet, bbCoin, 0, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)) / CDec(Math.Pow(10, bbCoin.Decimals))
                 If amountBB > bal Then
                     Throw New Exception("Not enough available funds in the source wallet")
                 End If
@@ -1057,12 +1057,18 @@ Public Class BBTransactionProcessor
         Dim toCoinBalance As Decimal = 0
         Dim drows = GlobalStaffing.SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "' and network <> ''")
         If drows.Any() Then
-            If drows.FirstOrDefault(Function(x) rCoin.CoinCode.ToLower() = x("bankName").ToString().ToLower() AndAlso rCoin.Network.ToLower() = x("network").ToString().ToLower()) IsNot Nothing Then
-                toCoinBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(T.fromAddress, rCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, rCoin.Decimals))
-            End If
-        End If
 
-        Dim useWyreReserve = ReservePoolMgr.IsWyrePool(reserveID)
+            Dim R = drows.FirstOrDefault(Function(x) rCoin.CoinCode.ToLower() = x("bankName").ToString().ToLower() AndAlso rCoin.Network.ToLower() = x("network").ToString().ToLower())
+            If R IsNot Nothing Then
+                Dim coin As CryptoCoin = rCoin
+                If R("providerID") = 1 Then
+                    coin.Network = "WYRE"
+                End If
+                toCoinBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(T.fromAddress, coin, 0, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)) / CDec(Math.Pow(10, rCoin.Decimals))
+            End If
+            End If
+
+            Dim useWyreReserve = ReservePoolMgr.IsWyrePool(reserveID)
 
         If amount > toCoinBalance AndAlso Not useWyreReserve Then
             Dim notEnough = False

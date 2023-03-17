@@ -184,6 +184,12 @@
       <DependentUpon>Form1.vb</DependentUpon>
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="frmMassiveMove.Designer.vb">
+      <DependentUpon>frmMassiveMove.vb</DependentUpon>
+    </Compile>
+    <Compile Include="frmMassiveMove.vb">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="JsonConverter.Designer.vb">
       <DependentUpon>JsonConverter.vb</DependentUpon>
     </Compile>
@@ -235,6 +241,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Form1.resx">
       <DependentUpon>Form1.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="frmMassiveMove.resx">
+      <DependentUpon>frmMassiveMove.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="JsonConverter.resx">
       <DependentUpon>JsonConverter.vb</DependentUpon>
