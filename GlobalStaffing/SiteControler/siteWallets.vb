@@ -650,7 +650,7 @@ Public Class siteWallets
                             True,
                             speed,
                             Direction,
-                            Gurantee, False)
+                            Gurantee, False, eExchangeProviderType.SystemExchange, 0)
 
                 fees = allFees.FirstOrDefault(Function(x) x.Choosen)
 

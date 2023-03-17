@@ -1297,7 +1297,8 @@ Public Class restTransactions
                         CoinTo,
                         usdcAmount,
                         True,
-                        req.transaction.speed, req.transaction.direction, req.transaction.gurantee, req.includeNetworks)
+                        req.transaction.speed, req.transaction.direction, req.transaction.gurantee, req.includeNetworks,
+                        req.transaction.exchangeProviderType, req.transaction.exchangeProviderAppID)
 
             fees = allFees.FirstOrDefault(Function(x) x.Choosen)
 
@@ -1519,6 +1520,9 @@ Public Class restTransactions
                     output.gasThreshold = ConfigurationManager.AppSettings.Item("EthGasMaxCost")
                 End If
             End If
+
+            output.exchangeProviderType = req.transaction.exchangeProviderType
+            output.exchangeProviderAppID = req.transaction.exchangeProviderAppID
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(If(output.errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
