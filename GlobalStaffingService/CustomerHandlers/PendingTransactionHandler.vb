@@ -3148,7 +3148,9 @@ Public Class PendingTransactionHandler
                             iwa.UserId = P.withdrawUserID 'wyreuserid
                         End If
                         Dim balanceEnough = (fromWallet Is Nothing OrElse (CDec(Await GetBalanceAsync(If(bbFromCoin IsNot Nothing, T.fromWalletBB, fromWallet.address), If(bbFromCoin, fromCoin)).ConfigureAwait(False)) >= fromAmount * CDec(Math.Pow(10, If(bbFromCoin, fromCoin).Decimals))))
-
+                        If balanceEnough = False AndAlso bbFromCoin IsNot Nothing AndAlso T.Details.FirstOrDefault(Function(x) x.toWallet = bbWalletAddress) IsNot Nothing Then
+                            balanceEnough = True
+                        End If
                         If SessionBasket.TransactionCancelPending(T.id) OrElse Not balanceEnough Then
                             Dim coin = Coins.FindCoin(T.fromCoinCode, wFrom.network)
                             If T.type <> eTransactionType.VendorAutoPay Then
@@ -3193,6 +3195,8 @@ Public Class PendingTransactionHandler
                                         If status = eTransactionStatus.Processing Then
                                             Await Task.Delay(500)
                                             status = Await bp.Process().ConfigureAwait(False) ' 2) wait completion bb transaction
+                                        Else
+                                            Exit For
                                         End If
                                     Next
 
