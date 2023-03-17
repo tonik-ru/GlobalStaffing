@@ -826,6 +826,12 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function AvailableExchangeProviders(<FromBody> req As AvailableExchangeProvidersInput) As HttpResponseMessage
+        Return restTransactions.AvailableExchangeProviders(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function EstimateTransaction(<FromBody> req As EstimateTransactionInput) As HttpResponseMessage
         Return restTransactions.EstimateTransaction(Request, req)
     End Function

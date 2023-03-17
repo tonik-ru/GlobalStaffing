@@ -1175,6 +1175,33 @@ Public Class restTransactions
         Return res
     End Function
 
+    Public Shared Function AvailableExchangeProviders(Request As HttpRequestMessage, req As AvailableExchangeProvidersInput) As HttpResponseMessage
+        Dim output As New AvailableExchangeProvidersResult With {.exchangeProviderType = New List(Of LookupItem)}
+
+        output.exchangeProviderAppIDs = SessionBasket.Apps.Select("exchangeID = " & eExchangeType.Binance).Select(Function(x) New LookupItem With {.ID = x("id"), .Value = x("name")}).ToList
+
+        If String.Compare(req.fromCoinCode, req.toCoinCode, True) = 1 OrElse String.Compare(req.fromNetwork, req.toNetwork, True) = 1 Then
+            Dim ActiveCustomer = SessionBasket.Visitor.ActiveCustomer
+            Dim Profile As ProfileView1
+            If req.profileID > 0 Then
+                Profile = SessionBasket.Profiles.Select("id = " & req.profileID, "").Select(Function(x) New ProfileView1(x))(0)
+            Else
+                Profile = New ProfileView1
+            End If
+
+            output.exchangeProviderType.Add(New LookupItem With {.ID = eExchangeProviderType.Defi, .Value = "DeFi", .Selected = (Profile.preferredExchangeProviderType = eExchangeProviderType.Defi)})
+            If ActiveCustomer.allowSystemExchange Then
+                output.exchangeProviderType.Add(New LookupItem With {.ID = eExchangeProviderType.SystemExchange, .Value = "SystemExchange", .Selected = (Profile.preferredExchangeProviderType = eExchangeProviderType.SystemExchange)})
+            End If
+            If Profile.preferredExchangeProviderAppID > 0 Then
+                output.exchangeProviderType.Add(New LookupItem With {.ID = eExchangeProviderType.UserExchange, .Value = "UserExchange", .Selected = (Profile.preferredExchangeProviderType = eExchangeProviderType.UserExchange)})
+            End If
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
     Public Shared Function EstimateTransaction(Request As HttpRequestMessage, req As EstimateTransactionInput) As HttpResponseMessage
         Dim output As New EstimateTransactionResult With {.errors = New List(Of DataItem)}
 
