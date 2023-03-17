@@ -184,7 +184,7 @@ export class Transactions {
 
 			updateStore.store = TransactionsInterface;
 			updateStore.object = 'data.profiles';
-			updateStore.value = data;
+			updateStore.value = data.profiles;
 			updateStore.update();
 		}
 	};

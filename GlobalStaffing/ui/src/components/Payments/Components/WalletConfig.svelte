@@ -36,7 +36,8 @@
 		forceInitialRun
 		itemsConstructor="text:coinCode,value:coinCode,value2:network"
 		bind:selectedValue={NewProfile.toCoinCode}
-		on:select={() => getNetworksPattern()} />
+		on:select={() => getNetworksPattern()}
+	/>
 </div>
 {#if NewProfile.toCoinCode && PaymentsInterface.ui.profileAvailableNetworks.length}
 	<div class="col-12">
@@ -54,7 +55,8 @@
 			moreItemsTop
 			ticket
 			on:select={() => getNetworksPattern(false)}
-			bind:selectedValue={NewProfile.preferredNetwork} />
+			bind:selectedValue={NewProfile.preferredNetwork}
+		/>
 	</div>
 {/if}
 <div class="col-12">
@@ -66,7 +68,8 @@
 				label="Dynamic Wallet"
 				size="sm"
 				tip="Enter wallet address at the time of each transfer."
-				bind:checked={NewProfile._dynamicWallet} />
+				bind:checked={NewProfile._dynamicWallet}
+			/>
 		{/if}
 	</span>
 	<Input
@@ -74,7 +77,8 @@
 		required={!NewProfile._dynamicWallet}
 		clearValueOnDisable={!PaymentsInterface.ui.editProfile}
 		disabled={NewProfile._dynamicWallet || PaymentsInterface.ui.editProfile}
-		bind:value={NewProfile.toAddress} />
+		bind:value={NewProfile.toAddress}
+	/>
 </div>
 {#if !PaymentsInterface.ui.ignoreRecipient}
 	<div class="col-12">
@@ -84,9 +88,16 @@
 
 <div class="col-12">
 	<Dropdown
-		
+		required
+		label="Exchange Provider"
+		items={PaymentsInterface.objects.exchangeTypes.availableExchangeTypes}
+		itemsConstructor="text:Value,value:ID"
+		bind:selectedValue={NewProfile.preferredExchangeProviderType}
 	/>
 </div>
+{#if PaymentsInterface.objects.exchangeTypes.userType == 3}
+	<Dropdown label="User Exchange Apps" required items={PaymentsInterface.objects.exchangeTypes.availableExchangeProviders} bind:selectedValue={NewProfile.preferredExchangeProviderAppID} />
+{/if}
 
 <!-- {#if NewProfile.type == 1}
     <div class="col-12">

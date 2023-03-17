@@ -50,15 +50,15 @@ export class Customers {
 		if (response.ok) {
 			let customers = await response.json();
 
-			if (customers != undefined && customers.length == 0) {
+			if (customers != undefined && customers.profiles.length == 0) {
 				_AddressBookInterface.states.missingData = true;
 				updateStore.store = AddressBookInterface;
 				updateStore.value = _AddressBookInterface;
 				updateStore.update();
 				return;
 			}
-			console.log(customers);
-			_AddressBookInterface.data = customers;
+			console.log(customers.profiles);
+			_AddressBookInterface.data = customers.profiles;
 			_AddressBookInterface.states.isLoad = true;
 
 			updateStore.store = AddressBookInterface;

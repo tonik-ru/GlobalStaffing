@@ -165,6 +165,10 @@ const PaymentsMethods = {
 		withdrawAppID: 0,
 		withdrawalApps: [],
 		wireApps: [],
+		exchangeTypes: {
+			availableExchangeTypes: [],
+			availableExchangeProviders: [],
+		},
 	},
 	recipient: {
 		name: '',
@@ -254,6 +258,8 @@ const newProfileMethod = {
 	exchangeSplit: 0,
 	accountingCompanySale: '',
 	accountingCompanySaleProxyID: 0,
+	preferredExchangeProviderAppID: 0,
+	preferredExchangeProviderType: 0,
 	incomingWallet: '', // customer mapping (manual mapping from transactions, not used in wizard)
 	status: 2,
 	active: true, // will make profile active // 0 is deactivated
@@ -363,6 +369,8 @@ export class Payments {
 		_PaymentsInterface.ui.doneButtonFunction = undefined;
 		_PaymentsInterface.ui.enterDynamicWalletAddress = false;
 
+		debugger;
+
 		if (next) {
 			if (_PaymentsInterface.ui.transactionSuccess) {
 				await this.resetWizard(_PaymentsInterface.ui.wizardType);
@@ -417,7 +425,7 @@ export class Payments {
 					break;
 				case 1: {
 					// PAY SOMEONE
-					// debugger;
+
 					if (activeStep == 1) {
 						if (!_PaymentsInterface.transactionInput.fromAccountID && !_PaymentsInterface.ui.editRecipient) {
 							return;
@@ -442,7 +450,7 @@ export class Payments {
 							if (_PaymentsInterface.recipient.id == -1) {
 								_PaymentsInterface.ui.newRecipient = true;
 							}
-							let recipient = await this.recipientGet(_PaymentsInterface.ui.newRecipient ? -1 : _PaymentsInterface.recipient.id);
+							let recipient = await this.recipientGet(_PaymentsInterface.ui.newRecipient ? -1 : _PaymentsInterface.recipient.id, _PaymentsInterface.transactionInput.fromCoin.coinCode);
 							if (
 								!_PaymentsInterface.ui.newRecipient &&
 								(!recipient || !recipient.recipients.length || (recipient && recipient.recipients[0] && !recipient.recipients[0].profiles.length))
@@ -470,8 +478,6 @@ export class Payments {
 							}
 						}
 					} else if (activeStep == 2) {
-						debugger;
-
 						if (!_PaymentsInterface.transactionInput.fromAccountID) {
 							await this.navigate(false);
 							return;
@@ -522,6 +528,7 @@ export class Payments {
 									_PaymentsInterface.ui.editFromDestination = false;
 									keepStep = true;
 								}
+								await this.initCreateNewDestination();
 							} else if (_PaymentsInterface.ui.newProfile && !_PaymentsInterface.ui.editRecipientBank && !this.useExistingAccount) {
 								// ADD NEW DESTINATION
 
@@ -756,7 +763,7 @@ export class Payments {
 								_PaymentsInterface.profile.id = 0;
 								await this.resetNewProfile();
 							}
-							await this.recipientGet(_PaymentsInterface.recipient.id);
+							await this.recipientGet(_PaymentsInterface.recipient.id, _PaymentsInterface.transactionInput.fromCoin.coinCode);
 							keepStep = true;
 						} else if (_PaymentsInterface.ui.editProfile) {
 							//IF EDIT PROFILE
@@ -793,7 +800,7 @@ export class Payments {
 							_PaymentsInterface.ui.selectDestination = _PaymentsInterface.ui.newProfile ? true : false;
 
 							if (_PaymentsInterface.ui.selectDestination && !_PaymentsInterface.ui.ignoreRecipient) {
-								await this.recipientGet(_PaymentsInterface.recipient.id);
+								await this.recipientGet(_PaymentsInterface.recipient.id, _PaymentsInterface.transactionInput.fromCoin.coinCode);
 							}
 
 							_PaymentsInterface.profile.id = undefined;
@@ -821,7 +828,7 @@ export class Payments {
 						await this.resetTransactionInput();
 
 						//let recipients = await this.recipientsGet();
-						await this.recipientGet(_PaymentsInterface.recipient.id);
+						await this.recipientGet(_PaymentsInterface.recipient.id, _PaymentsInterface.transactionInput.fromCoin.coinCode);
 						// if (recipients) {
 						//     _PaymentsInterface.objects.recipients = recipients.recipients;
 						// }
@@ -1091,7 +1098,8 @@ export class Payments {
 
 		let profile = _PaymentsInterface.profile;
 		if (profile && !profile.data) {
-			profile.data = await this.profileGet(profile.id);
+			let getProfile = await this.profileGet(profile.id);
+			profile.data = getProfile.profiles;
 			if (profile.data && profile.data.length) {
 				profile = profile[0];
 				updateStore.store = PaymentsInterface;
@@ -1286,7 +1294,7 @@ export class Payments {
 		return res;
 	};
 
-	recipientGet = async (id,fromCoinCode?) => {
+	recipientGet = async (id, fromCoinCode?) => {
 		const response = await fetch.POSTJSONSILENT('recipientsGet', { id, details: true, fromCoinCode });
 		let r;
 		if (response.ok) {
@@ -1508,7 +1516,7 @@ export class Payments {
 		let r = [];
 		if (response.ok) {
 			let res = await response.json();
-			r = res;
+			r = res.profiles;
 		}
 		return r;
 	};
@@ -1656,7 +1664,7 @@ export class Payments {
 	profileUpdateWithdrawalAppID = async (profileID, withdrawAppID) => {
 		let res = undefined;
 		let profile = await this.profileGet(profileID);
-		if (profile && profile.length) {
+		if (profile && profile.profiles.length) {
 			let response = await fetch.POSTJSON('saveProfile', { data: { ...profile[0], withdrawAppID: withdrawAppID, status: 3 } });
 			if (response.ok) {
 				res = await response.json();
@@ -1691,8 +1699,26 @@ export class Payments {
 
 	wizardRemoveBank = async (recipientObj) => {};
 
+	wizardViewProfilePrepareExchangeTypes = async (profileObj?) => {
+		const _PaymentsInterface = get(PaymentsInterface);
+		let profileID = profileObj ? profileObj.id : -1;
+		if (!profileObj) {
+			profileObj = await this.profileGet(profileID);
+		}
+
+		let exchangeTypes = {
+			availableExchangeTypes: profileObj.availableExchangeTypes,
+			availableExchangeProviders: profileObj.availableExchangeProviders,
+		};
+
+		multiUpdateStore.store = PaymentsInterface;
+		multiUpdateStore.set = [{ object: 'objects.exchangeTypes', value: exchangeTypes }];
+		multiUpdateStore.update();
+	};
+
 	wizardEditProfile = async (profileID: number | string) => {
-		let profile = await this.profileGet(profileID);
+		let getProfile = await this.profileGet(profileID);
+		let profile = getProfile.profiles;
 		if (!profile || !profile.length) return;
 		profile = profile[0];
 		let profileSetRecipientUpdate = false;
@@ -1747,6 +1773,8 @@ export class Payments {
 				await updateStore.update();
 			}
 		}
+
+		await this.wizardViewProfilePrepareExchangeTypes(getProfile);
 
 		multiUpdateStore.store = NewProfile;
 		multiUpdateStore.set = [{ value: profile }];
@@ -1921,6 +1949,7 @@ export class Payments {
 	};
 
 	initCreateNewDestination = async (type?) => {
+		debugger;
 		const _newProfileMethod = clone(newProfileMethod);
 		let _NewProfile = get(NewProfile);
 		const _PaymentsInterface = get(PaymentsInterface);
@@ -1942,6 +1971,8 @@ export class Payments {
 		if (_PaymentsInterface.recipient.name) {
 			_NewProfile.name = _PaymentsInterface.recipient.name;
 		}
+
+		await this.wizardViewProfilePrepareExchangeTypes();
 
 		let proceed = true;
 		// WIRE TRANSFER
