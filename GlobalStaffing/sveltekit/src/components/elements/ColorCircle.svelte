@@ -70,9 +70,9 @@
 	}
 
 	function checkContrast(rgb2: number[]) {
-		let lum: any = luminanace(rgb2[0], rgb2[1], rgb2[2]);
-		let brightest: any = Math.max(1, lum);
-		let darkest: any = Math.min(1, lum);
+		let lum: number = luminanace(rgb2[0], rgb2[1], rgb2[2]);
+		let brightest: number = Math.max(1, lum);
+		let darkest: number = Math.min(1, lum);
 		return (brightest + 0.05) / (darkest + 0.05) >= 3;
 	}
 
@@ -84,7 +84,7 @@
 		return hash;
 	}
 
-	function adjustContrast(value: number[]): any {
+	function adjustContrast(value: number[]): string {
 		let r: number = value[0];
 		let g: number = value[1];
 		let b: number = value[2];
@@ -100,10 +100,13 @@
 		let c = (i & 0x00ffffff).toString(16).toUpperCase();
 		let color = '00000'.substring(0, 6 - c.length) + c;
 		let rgb = hexToRgb(color);
-		let rgbArray: any = [rgb?.r, rgb?.g, rgb?.b];
 
-		if (!checkContrast(rgbArray)) {
-			color = adjustContrast(rgbArray);
+		if (rgb) {
+			let rgbArray: number[] = [rgb?.r, rgb?.g, rgb?.b];
+
+			if (!checkContrast(rgbArray)) {
+				color = adjustContrast(rgbArray);
+			}
 		}
 
 		return '#' + color;
