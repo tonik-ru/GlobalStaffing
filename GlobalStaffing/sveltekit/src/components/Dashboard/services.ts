@@ -1133,8 +1133,8 @@ export class Transactions {
 			modal.modalOnClose = () => {
 				this.helpClickExit('notes');
 			};
-			_TransactionsInterface.data.debit.transactions.forEach((item: any) => {
-				if (item.ID === transactionID) {
+			_TransactionsInterface.data.debit.transactions.forEach((item: iTransactionView1) => {
+				if (item.ID.toString() === transactionID) {
 					item.notes = notes;
 				}
 			});
@@ -1172,7 +1172,7 @@ export class Gas {
 	};
 }
 
-export const accountActivity = (object: any) => {
+export const accountActivity = (object: iAccountView3) => {
 	// exchange no activtiy
 	// banks and cards = aid
 	// wallets = w
@@ -1181,7 +1181,7 @@ export const accountActivity = (object: any) => {
 	let id = '';
 	if (object.typeAccount == 'debitcard' || object.typeAccount == 'bankconnector') {
 		// t = 'aid';
-		id = object.id;
+		id = object.id.toString();
 	} else {
 		id = object.address;
 	}

@@ -1718,7 +1718,7 @@ declare global {
 					showNote: boolean
 				},
 				gridByAccountType: number,
-				transactions: (iTransactionView1 | iTransactionViewBank | iTransactionViewCredit)[],
+				transactions: iTransactionView1[],
 				pendingRefund: number,
 				totalTransactions: number,
 				totalCredits: number,
