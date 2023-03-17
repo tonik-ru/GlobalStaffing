@@ -1176,9 +1176,9 @@ Public Class restTransactions
     End Function
 
     Public Shared Function AvailableExchangeProviders(Request As HttpRequestMessage, req As AvailableExchangeProvidersInput) As HttpResponseMessage
-        Dim output As New AvailableExchangeProvidersResult With {.exchangeProviderType = New List(Of LookupItem)}
+        Dim output As New AvailableExchangeProvidersResult With {.exchangeTypes = New List(Of LookupItem2)}
 
-        output.exchangeProviderAppIDs = SessionBasket.Apps.Select("exchangeID = " & eExchangeType.Binance).Select(Function(x) New LookupItem2 With {.ID = x("id"), .Value = x("name")}).ToList
+        output.exchangeProviders = SessionBasket.Apps.Select("exchangeID = " & eExchangeType.Binance).Select(Function(x) New LookupItem2 With {.ID = x("id"), .Value = x("name")}).ToList
 
         If String.Compare(req.fromCoinCode, req.toCoinCode, True) = 1 OrElse String.Compare(req.fromNetwork, req.toNetwork, True) = 1 Then
             Dim ActiveCustomer = SessionBasket.Visitor.ActiveCustomer
@@ -1189,12 +1189,12 @@ Public Class restTransactions
                 Profile = New ProfileView1
             End If
 
-            output.exchangeProviderType.Add(New LookupItem2 With {.ID = eExchangeProviderType.Defi, .Value = "DeFi", .Selected = (Profile.preferredExchangeProviderType = eExchangeProviderType.Defi)})
+            output.exchangeTypes.Add(New LookupItem2 With {.ID = eExchangeProviderType.Defi, .Value = "DeFi", .Selected = (Profile.preferredExchangeProviderType = eExchangeProviderType.Defi)})
             If ActiveCustomer.allowSystemExchange Then
-                output.exchangeProviderType.Add(New LookupItem2 With {.ID = eExchangeProviderType.SystemExchange, .Value = "SystemExchange", .Selected = (Profile.preferredExchangeProviderType = eExchangeProviderType.SystemExchange)})
+                output.exchangeTypes.Add(New LookupItem2 With {.ID = eExchangeProviderType.SystemExchange, .Value = "SystemExchange", .Selected = (Profile.preferredExchangeProviderType = eExchangeProviderType.SystemExchange)})
             End If
             If Profile.preferredExchangeProviderAppID > 0 Then
-                output.exchangeProviderType.Add(New LookupItem2 With {.ID = eExchangeProviderType.UserExchange, .Value = "UserExchange", .Selected = (Profile.preferredExchangeProviderType = eExchangeProviderType.UserExchange)})
+                output.exchangeTypes.Add(New LookupItem2 With {.ID = eExchangeProviderType.UserExchange, .Value = "UserExchange", .Selected = (Profile.preferredExchangeProviderType = eExchangeProviderType.UserExchange)})
             End If
         End If
 
