@@ -3,10 +3,10 @@
 	import '@toast-ui/chart/dist/toastui-chart.min.css';
 	import { onMount } from 'svelte';
 
-	export let chartData: any,
+	export let chartData: iGasHeatmap | undefined,
 		title: string = '';
 
-	let ref: any;
+	let ref: HTMLDivElement;
 
 	const theme = {
 		// series: {
