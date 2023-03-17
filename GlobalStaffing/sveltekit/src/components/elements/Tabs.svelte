@@ -158,7 +158,7 @@
 		return _activeInternal;
 	};
 
-	async function handleActiveTab(tab: any) {
+	async function handleActiveTab(tab: iTabs) {
 		activeComponent = null;
 		if (tab.url) {
 			window.location.href = tab.url;

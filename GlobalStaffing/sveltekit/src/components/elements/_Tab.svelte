@@ -1,7 +1,7 @@
 ﻿<script lang="ts">
 	import { SvgIcon } from '../../services/elements';
 	import { device, runA11yKeyup } from '../../services/utilities/general';
-	export let tab: any, _activeInternal: string | undefined, handleActiveTab: any;
+	export let tab: iTabs, _activeInternal: string | undefined, handleActiveTab: (tab: iTabs) => void;
 	export let side = false;
 	export let mobileKind = 'normal';
 
