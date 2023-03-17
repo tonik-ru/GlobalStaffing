@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { hoverClass } from '../../services/utilities/general';
 	import { FormatString } from '../../services/utilities/format';
-	import { AccountsInterface } from './services';
+	import { AccountsInterface, Transactions } from './services';
 	import { TransactionsInterface } from '../Transactions/services';
 	import { SvgIcon, Button, ModalHandler, Context, Input } from '../../services/elements';
 	import _ from '../../services/utilities/languages';
 
-	export let data: any = undefined;
-	export let core: any = undefined;
+	export let data: iTransactionView1;
+	export let core: Transactions;
 	export let className = '';
 
 	export let expand = false;
