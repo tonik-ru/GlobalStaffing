@@ -3,9 +3,9 @@
 	import { SvgIcon } from '../../services/elements';
 	import { createEventDispatcher, onMount } from 'svelte';
 
-	export let text: any = '',
+	export let text = '',
 		textAlign = 'center', // left, center
-		sub: any = '',
+		sub = '',
 		disabled: boolean = false,
 		onClick: VoidFunction | any = undefined,
 		postURL: string = '', // API URL where to submit serialized string after validating included form elements // checks automatically
