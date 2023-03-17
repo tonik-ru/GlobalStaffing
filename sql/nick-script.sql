@@ -4964,6 +4964,8 @@ as
 	  ,t.estimateFee
 	  ,t.fromNetwork 
 	  ,t.network
+	  ,t.exchangeProviderType
+	  ,t.exchangeProviderAppID 
 	  --,'additionalReserve' = reserves.amount 
 	  ,'reserveCount' = reserve.ct 
 	  ,t.cancelBy 
@@ -8173,4 +8175,171 @@ as
 
 insert into userCustomerVisit 
 select @userID,getdate(),@customerID 
+GO
+
+ALTER   proc [dbo].[spSaveInvoicePaymentMapping]
+@invoiceID int,
+@toWallet nvarchar(300),
+@txID nvarchar(300),
+@fromWallet nvarchar(300) = null,
+@amountFiat money = null
+as
+
+declare @extInvoiceID int
+declare @foundID int, @txWallet nvarchar(200), @txCustomerID int, @totalPaidFiat money, @totalFiat money, @addressID int
+
+select @foundID = id, @txWallet = isnull(fromWallet,fromWalletBB), @txCustomerID = customerID from transactions where @txID = isnull(txID,txIDBB) and type=1
+
+select @totalPaidFiat = paidAmountFiat, @totalFiat = totalFiat from dbo.ftInvoiceTotal(@invoiceID)
+
+if @foundID > 0 
+begin
+	select @extInvoiceID = externalPrivateInvoiceID from transactions where id = @foundID
+
+	declare @docID int, @profileID int
+	select @docID = TRY_CONVERT(int, accountingDocId), @addressID = addressID from payoutInvoice where id = @invoiceID
+
+	select @profileID=p.id 
+	from destinationProfile p where p.customerID= @txCustomerID and profileType = 1 and p.deleteDate is null and p.addressID = @addressID 
+
+	if @profileID is null
+	begin
+		insert into destinationProfile(customerID,addressID,profileType,name,destinationWallet,toCoinCode,createDate,incomingWallet)      
+		select @txCustomerID,id,1,name,'incoming invoice','any',getdate(),'incoming invoice'
+		from customerAddress 
+		where id = @addressID 
+
+		select @profileID = SCOPE_IDENTITY()
+	end
+
+	update transactions set
+		externalPrivateInvoiceID = @invoiceID
+		,invoice = isnull(@docID,invoice)
+		,destinationProfileID = isnull(@profileID,destinationProfileID)
+	where id = @foundID 
+end
+
+--clear dummy invoice ID that was created with incoming handler
+if @extInvoiceID > 0 and @extInvoiceID != @invoiceID
+begin
+	update payoutInvoice set deleteDate = getdate() where id = @extInvoiceID
+end	
+
+--link invoice to sender in case it wasn't linked
+if @fromWallet is not null and exists(select 1 from payoutInvoice where id = @invoiceID and fromCustomerID is null)
+begin
+	declare @foundWallet nvarchar(300)
+	select @foundWallet = customerID from customerApp where bankID = @fromWallet
+	if @foundWallet is not null
+		update payoutInvoice set
+			fromCustomerID = @foundWallet 
+		where id = @invoiceID
+end
+
+if @foundID > 0 and @totalFiat <=  @totalPaidFiat + @amountFiat 
+begin
+	update payoutInvoice set settleDate = getdate() where id = @invoiceID and settleDate is null
+	
+	select 'foundID' = isnull(@foundID,0), 'settled' = 1
+end
+else
+	select 'foundID' = isnull(@foundID,0), 'settled' = 0
+GO
+
+ALTER   proc [dbo].[spGetInvoiceForProcess]
+as
+	declare @ids table (id int, paidAmount decimal(38,10), paidAmountFiat money, totalFiat money, taskCreateDate datetime)
+
+	insert into @ids
+	select i.id, ft.paidAmount, ft.paidAmountFiat, ft.totalFiat, taskCreateDate
+	from payoutInvoice i cross apply dbo.ftInvoiceTotal(i.id) ft
+	where dateadd(day,7,i.expirationDate) > getdate()
+	and i.taskCreateDate is not null
+	and dateadd(hour,4,taskCreateDate) > getdate()
+	and i.settleDate is null
+	and paidAmountFiat < totalFiat
+
+	select i.taskID,i.customerID 'toCustomerID', i.fromCustomerID, i.toAccountID, ad.emailAddress,th.url, i.accountingDocId,
+	app.bankID 'toWallet', app.bankName 'toCoinCode', app.network 'toNetwork', i.taskCreateDate, c.fiatCode, 
+	ids.*
+	from payoutInvoice i inner join @ids ids on i.id = ids.id 
+		inner join customerAccount a on a.id = i.toAccountID 
+		inner join vCustomerApp app on app.groupID = a.appGroupID 
+		inner join customer c on i.customerID = c.id
+		inner join customerAddress ad on i.addressID = ad.id 
+		inner join theme th on th.id = c.themeID 
+
+	select m.id, m.invoiceID, m.coinCode,m.network,m.amount,m.selectedByUser   
+	from payoutInvoicePaymentMethod m inner join @ids ids on ids.id = m.invoiceID 
+	where m.deletedDate is null 
+
+	select i.id 'invoiceID', t.id, t.toAmount, t.toCoinCode, t.network, 'txID' = isnull(t.txID,t.txIDBB), tt.decimals   
+	from payoutInvoice i inner join @ids ids on i.id = ids.id 
+		inner join customerAccount a on a.id = i.toAccountID 
+		inner join vCustomerApp app on app.groupID = a.appGroupID 
+		inner join payoutInvoicePaymentMethod m on m.invoiceID = i.id 
+		inner join etherToken tt on tt.coinCode = app.bankName and tt.network = app.network  
+		inner join transactions t on i.customerID = t.customerId and t.type=1 and (t.toWallet = app.bankID or t.toWalletBB = app.bbWallet) 
+					and confirmStatus != 3 and t.createDate > i.taskCreateDate and t.toCoinCode = m.coinCode 
+					and t.toAmount =  cast(m.amount as decimal(38,18)) / power(cast(10 as numeric),tt.decimals)
+GO
+
+ALTER   proc [dbo].[spGetInvoiceForPayment]
+@customerID int = null,
+@id int = null,
+@publicID nvarchar(300) = null,
+@pendingOnly bit = null
+as
+
+declare @ids table (id int, toCustomerID int)
+
+if @pendingOnly = 1
+begin
+	select 'count' = count(id)
+	from payoutInvoice 
+	where deleteDate is null
+	and customerID = @customerID and expirationDate > dateadd(month,-1, getdate())
+	and settleDate is not null
+
+	return
+end
+
+insert into @ids 
+select i.id, a.customerID 
+from payoutInvoice i
+	inner join customerAccount a on a.id = i.toAccountID
+	inner join vCustomerApp app on app.customerID = a.customerID and app.groupID = a.appGroupID 
+where i.deleteDate is null
+and (
+	(@id is not null and i.id = @id and i.customerID = @customerID)
+	or (@publicID is not null and publicInvoiceID = @publicID)
+	or (@id is null and @publicID is null and @customerID is not null and i.customerID = @customerID and expirationDate > dateadd(month,-1, getdate()))
+	or (@id is null and @publicID is null and @customerID is not null and fromCustomerID = @customerID and expirationDate > dateadd(month,-1, getdate()))
+)
+
+select i.*, ids.toCustomerID , app.bankID,app.bankName,app.network, it.totalFiat, it.sentAmountFiat, it.paidAmountFiat    
+from payoutInvoice i inner join @ids as ids on i.id = ids.id 
+	inner join customerAccount a on a.id = i.toAccountID
+	inner join vCustomerApp app on app.customerID = a.customerID and app.groupID = a.appGroupID 
+	cross apply dbo.ftInvoiceTotal(i.id) it 
+
+select * 
+from payoutInvoiceItem i inner join @ids as ids on i.invoiceID = ids.id 
+
+select m.* 
+from payoutInvoicePaymentMethod m inner join @ids as ids on m.invoiceID = ids.id 
+where m.deletedDate is null
+
+select t.id, t.externalPrivateInvoiceID, 
+	t.toAmount 'amount', t.toAmountFiat 'amountFiat'
+from transactions t inner join @ids as ids on t.externalPrivateInvoiceID = ids.id 
+	inner join payoutInvoice i on i.id = ids.id 
+where t.type = 1
+
+
+select distinct c.id,phone,'company' = case when isnull(company,'')='' then c.name else company end,address1,address2,city,state,zip,country , c.coinCode, c.fiatCode  
+from payoutInvoice i 
+	inner join @ids as ids on i.id = ids.id 
+	inner join customerAccount a on a.id = i.toAccountID
+	inner join customer c on c.id = a.customerID 
 GO

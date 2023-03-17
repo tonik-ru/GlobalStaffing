@@ -3191,105 +3191,126 @@ Public Class SessionBasket
                     End If
             End Select
 
+            If ExchangeInfo1.Exchange = ExchangeService.Exchange.Binance AndAlso ExchangeInfo1.ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel Then
+                If exchangeProviderType = eExchangeProviderType.Defi Then
+                    ExchangeInfo1.Exchange = ExchangeService.Exchange.Uniswap
+                ElseIf exchangeProviderType = eExchangeProviderType.UserExchange Then
+                    Dim appR = Apps.Select("id = " & exchangeProviderAppID).FirstOrDefault
+                    If appR Is Nothing Then
+                        Throw New Exception("Exchange App is not available")
+                    End If
+                    Dim app = New CustomerApp(appR, "")
+                    ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
+                        .Exchange = app.exchangeID,
+                        .Credentials = New ExchangeService.ExchangeApi() With {
+                            .ApiKey = app.apiKey,
+                            .ApiSecret = app.SignerKey
+                        },
+                        .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
+                        .Proxy = If(Not String.IsNullOrEmpty(app.proxy), New ExchangeService.ProxyAccount With {.RawData = app.proxy}, Nothing)
+                    }
+                End If
+            End If
+
             Dim feetype As eFeeType = GetTransferFeeWithProfit(Customer, Nothing, usdAmount, 0, SendAnonymously, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Type
 
-            Dim client As New ExchangeService.TokensExchangeServiceClient
+                Dim client As New ExchangeService.TokensExchangeServiceClient
 
-            Dim req As New ExchangeService.EstimateTransferRequest With {
-                .Input = New ExchangeService.AssetAmount With {.Amount = If(Direction = eTransferDirection.Sending OrElse feetype = eFeeType.GlossBased, OutputAmount, 0),
-                                                                .Asset = New ExchangeService.AssetInfo With {
-                                                                                                    .Asset = inputAsset,
-                                                                                                    .ContractAddress = InputCoin.ContractAddress}
-                                                                },
-                .Output = New ExchangeService.AssetOutput With {.OutputAddress = toAddress,
-                                                                .Amount = New ExchangeService.AssetAmount With {.Amount = If(Direction = eTransferDirection.Receiving OrElse feetype = eFeeType.GlossBased, OutputAmount, -1),
-                                                                                                                .Asset = New ExchangeService.AssetInfo With {
-                                                                                                                                        .Asset = outputAmountAsset,
-                                                                                                                                        .ContractAddress = OutputAmountCurrency.ContractAddress}
-                                                                },
-                                                                .NominatedIn = New ExchangeService.AssetInfo With {
-                                                                                                    .Asset = outputAsset,
-                                                                                                    .ContractAddress = OutputCoin.ContractAddress}
-                                                                },
-                .ExchangeInfo = ExchangeInfo1,
-                .SecondExchangeInfo = ExchangeInfo2,
-                .UseSecondExchange = ExchangeInfo2 IsNot Nothing,
-                .NeedSameAssetExchange = NeedSameAssetExchange,
-                .NeedWalletTransfer = NeedWalletTransfer,
-                .WithdrawToBankExchangeInfo = BankInfo,
-                .EnoughReserve = ReserveExists AndAlso usdAmount < 10000,
-                .ReserveExists = ReserveExists,
-                .SendAnonymously = SendAnonymouslyPrivate,
-                .IntermediateWallets = splits,
-                .TaskDestination = taskDestination,
-                .CardProvider = cardProvider,
-                .SystemCommissionPercent = Customer.feeExchangeSpread
-            }
+                Dim req As New ExchangeService.EstimateTransferRequest With {
+                    .Input = New ExchangeService.AssetAmount With {.Amount = If(Direction = eTransferDirection.Sending OrElse feetype = eFeeType.GlossBased, OutputAmount, 0),
+                                                                    .Asset = New ExchangeService.AssetInfo With {
+                                                                                                        .Asset = inputAsset,
+                                                                                                        .ContractAddress = InputCoin.ContractAddress}
+                                                                    },
+                    .Output = New ExchangeService.AssetOutput With {.OutputAddress = toAddress,
+                                                                    .Amount = New ExchangeService.AssetAmount With {.Amount = If(Direction = eTransferDirection.Receiving OrElse feetype = eFeeType.GlossBased, OutputAmount, -1),
+                                                                                                                    .Asset = New ExchangeService.AssetInfo With {
+                                                                                                                                            .Asset = outputAmountAsset,
+                                                                                                                                            .ContractAddress = OutputAmountCurrency.ContractAddress}
+                                                                    },
+                                                                    .NominatedIn = New ExchangeService.AssetInfo With {
+                                                                                                        .Asset = outputAsset,
+                                                                                                        .ContractAddress = OutputCoin.ContractAddress}
+                                                                    },
+                    .ExchangeInfo = ExchangeInfo1,
+                    .SecondExchangeInfo = ExchangeInfo2,
+                    .UseSecondExchange = ExchangeInfo2 IsNot Nothing,
+                    .NeedSameAssetExchange = NeedSameAssetExchange,
+                    .NeedWalletTransfer = NeedWalletTransfer,
+                    .WithdrawToBankExchangeInfo = BankInfo,
+                    .EnoughReserve = ReserveExists AndAlso usdAmount < 10000,
+                    .ReserveExists = ReserveExists,
+                    .SendAnonymously = SendAnonymouslyPrivate,
+                    .IntermediateWallets = splits,
+                    .TaskDestination = taskDestination,
+                    .CardProvider = cardProvider,
+                    .SystemCommissionPercent = Customer.feeExchangeSpread
+                }
 
-            Dim response As ExchangeService.EstimateTransferResponseV2 = client.EstimateTransferV2(req)
-            'Dim gas = GasMgr.NetworkFee(InputCoin.CoinCode, Speed) * transfers
-            Dim network As DataItem = SessionBasket.AvailableNetworks(OutputCoin.CoinCode).FirstOrDefault(Function(x) x.Value3 = "True")
-            If network Is Nothing AndAlso (RequestRequired = True OrElse reservePoolExists = False) Then
-                Throw New Exception("Output coin network wasn't found")
-            End If
-            If network Is Nothing Then
-                response.Results = New ExchangeService.EstimateTransferResponse() {}
-            End If
-            For Each res In response.Results
-                Dim gasFee = res.Fees.FirstOrDefault(Function(x) x.FeeType = ExchangeService.FeeType.Network)
-                Dim out As New FeeInfo
-                Dim anonumous As eAnonymousType
-                If SendAnonymously Then
-                    anonumous = eAnonymousType.Monero
-                Else
-                    anonumous = eAnonymousType.None
+                Dim response As ExchangeService.EstimateTransferResponseV2 = client.EstimateTransferV2(req)
+                'Dim gas = GasMgr.NetworkFee(InputCoin.CoinCode, Speed) * transfers
+                Dim network As DataItem = SessionBasket.AvailableNetworks(OutputCoin.CoinCode).FirstOrDefault(Function(x) x.Value3 = "True")
+                If network Is Nothing AndAlso (RequestRequired = True OrElse reservePoolExists = False) Then
+                    Throw New Exception("Output coin network wasn't found")
                 End If
-                If IncludeProfit Then
-                    If feetype = eFeeType.GlossBased Then
-                        out.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, anonumous, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
-                        out.ReceivingFee = 0
+                If network Is Nothing Then
+                    response.Results = New ExchangeService.EstimateTransferResponse() {}
+                End If
+                For Each res In response.Results
+                    Dim gasFee = res.Fees.FirstOrDefault(Function(x) x.FeeType = ExchangeService.FeeType.Network)
+                    Dim out As New FeeInfo
+                    Dim anonumous As eAnonymousType
+                    If SendAnonymously Then
+                        anonumous = eAnonymousType.Monero
                     Else
-                        out.FeeDetails = New SortedDictionary(Of String, Decimal)
-
-                        Dim trueCost As Decimal = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, anonumous, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount  'true exchange cost
-                        Dim price As Decimal = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, anonumous, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
-                        Dim serviceFee As Decimal = price - trueCost
-
-                        If Direction = eTransferDirection.Sending Then
-                            out.ReceivingFee = trueCost - If(gasFee IsNot Nothing, gasFee.AmountUSD, 0)
-                            out.SendingFee = serviceFee + If(gasFee IsNot Nothing, gasFee.AmountUSD, 0)
-
-                            out.FeeDetails.Add("Gas", If(gasFee IsNot Nothing, gasFee.AmountUSD, 0))
-                            out.FeeDetails.Add("Service Fee", serviceFee)
-                        ElseIf Direction = eTransferDirection.Receiving Then
-                            out.SendingFee = price
+                        anonumous = eAnonymousType.None
+                    End If
+                    If IncludeProfit Then
+                        If feetype = eFeeType.GlossBased Then
+                            out.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, anonumous, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
                             out.ReceivingFee = 0
+                        Else
+                            out.FeeDetails = New SortedDictionary(Of String, Decimal)
 
-                            out.FeeDetails.Add("Gas", If(gasFee IsNot Nothing, gasFee.AmountUSD, 0))
-                            out.FeeDetails.Add("Service Fee", serviceFee)
-                            out.FeeDetails.Add("Exchange Fee", trueCost)
+                            Dim trueCost As Decimal = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, anonumous, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount  'true exchange cost
+                            Dim price As Decimal = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, anonumous, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
+                            Dim serviceFee As Decimal = price - trueCost
+
+                            If Direction = eTransferDirection.Sending Then
+                                out.ReceivingFee = trueCost - If(gasFee IsNot Nothing, gasFee.AmountUSD, 0)
+                                out.SendingFee = serviceFee + If(gasFee IsNot Nothing, gasFee.AmountUSD, 0)
+
+                                out.FeeDetails.Add("Gas", If(gasFee IsNot Nothing, gasFee.AmountUSD, 0))
+                                out.FeeDetails.Add("Service Fee", serviceFee)
+                            ElseIf Direction = eTransferDirection.Receiving Then
+                                out.SendingFee = price
+                                out.ReceivingFee = 0
+
+                                out.FeeDetails.Add("Gas", If(gasFee IsNot Nothing, gasFee.AmountUSD, 0))
+                                out.FeeDetails.Add("Service Fee", serviceFee)
+                                out.FeeDetails.Add("Exchange Fee", trueCost)
+                            End If
+                        End If
+                    Else
+                        If Direction = eTransferDirection.Sending Then
+                            out.ReceivingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, anonumous, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
+                            out.SendingFee = If(gasFee IsNot Nothing, gasFee.AmountUSD, 0)
+                        Else
+                            out.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, anonumous, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
+                            out.ReceivingFee = 0
                         End If
                     End If
-                Else
-                    If Direction = eTransferDirection.Sending Then
-                        out.ReceivingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, anonumous, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
-                        out.SendingFee = If(gasFee IsNot Nothing, gasFee.AmountUSD, 0)
-                    Else
-                        out.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, anonumous, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
-                        out.ReceivingFee = 0
+                    out.Network = res.Network
+                    out.Type = feetype
+
+                    If network?.ID = res.Network Then
+                        out.Choosen = True
                     End If
-                End If
-                out.Network = res.Network
-                out.Type = feetype
 
-                If network?.ID = res.Network Then
-                    out.Choosen = True
-                End If
-
-                output.Add(out)
-            Next
-        End If
-        If RequestRequired = False Then
+                    output.Add(out)
+                Next
+            End If
+            If RequestRequired = False Then
             Dim gas = GasMgr.NetworkFeeV2(OutputCoin, Speed) * transfers
             If InputCoin.isBtcBlockchain Then
                 'Dim te = Bitcoin.PrepareSendAsync(FromAccount.Address, pk, ToAccount.Address, InputCoin, amount, Speed).GetAwaiter.getresult()

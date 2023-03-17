@@ -3074,12 +3074,8 @@ Public Class PendingTransactionHandler
                                 Case eExchangeProviderType.UserExchange
                                     Dim exchApp = Apps.FirstOrDefault(Function(x) x.ID = T.exchangeProviderAppID)
                                     If exchApp Is Nothing Then
-                                        ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
-                                            .Exchange = ExchangeService.Exchange.Binance,
-                                            .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
-                                        }
+                                        Throw New Exception("Exchange App is not available")
                                     Else
-
                                         ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                                             .Exchange = exchApp.exchangeID,
                                             .Credentials = New ExchangeService.ExchangeApi() With {
