@@ -1,4 +1,4 @@
 ﻿Public Class AvailableExchangeProvidersResult
-    Public Property exchangeProviderType As List(Of LookupItem)
-    Public Property exchangeProviderAppIDs As List(Of LookupItem)
+    Public Property exchangeTypes As List(Of LookupItem2)
+    Public Property exchangeProviders As List(Of LookupItem2)
 End Class

@@ -12,7 +12,7 @@
 
     Public Property preferredExchangeProviderType As eExchangeProviderType
     Public Property preferredExchangeProviderAppID As Integer
-    Public Property availableExchangeProviderType As List(Of LookupItem)
+    Public Property availableExchangeProviderType As List(Of LookupItem2)
 
     Public Sub New()
     End Sub

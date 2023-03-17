@@ -159,17 +159,17 @@ Public Class restRecipients
 
                 If req.fromCoinCode <> "" Then
                     list(0).profiles.ForEach(Sub(z)
-                                                 lookup = New List(Of LookupItem)
+                                                 Dim lookup2 = New List(Of LookupItem2)
                                                  If String.Compare(req.fromCoinCode, z.toCoinCode, True) = 1 OrElse String.Compare(req.fromNetwork, z.preferredNetwork, True) = 1 Then
-                                                     lookup.Add(New LookupItem With {.ID = eExchangeProviderType.Defi, .Value = "DeFi", .Selected = (z.preferredExchangeProviderType = eExchangeProviderType.Defi)})
+                                                     lookup2.Add(New LookupItem2 With {.ID = eExchangeProviderType.Defi, .Value = "DeFi", .Selected = (z.preferredExchangeProviderType = eExchangeProviderType.Defi)})
                                                      If ActiveCustomer.allowSystemExchange Then
-                                                         lookup.Add(New LookupItem With {.ID = eExchangeProviderType.SystemExchange, .Value = "SystemExchange", .Selected = (z.preferredExchangeProviderType = eExchangeProviderType.SystemExchange)})
+                                                         lookup2.Add(New LookupItem2 With {.ID = eExchangeProviderType.SystemExchange, .Value = "SystemExchange", .Selected = (z.preferredExchangeProviderType = eExchangeProviderType.SystemExchange)})
                                                      End If
                                                      If z.preferredExchangeProviderAppID > 0 Then
-                                                         lookup.Add(New LookupItem With {.ID = eExchangeProviderType.UserExchange, .Value = "UserExchange", .Selected = (z.preferredExchangeProviderType = eExchangeProviderType.UserExchange)})
+                                                         lookup2.Add(New LookupItem2 With {.ID = eExchangeProviderType.UserExchange, .Value = "UserExchange", .Selected = (z.preferredExchangeProviderType = eExchangeProviderType.UserExchange)})
                                                      End If
                                                  End If
-                                                 z.availableExchangeProviderType = lookup
+                                                 z.availableExchangeProviderType = lookup2
                                              End Sub)
 
                 End If

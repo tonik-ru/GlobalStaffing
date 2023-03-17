@@ -52,20 +52,20 @@ Public Class restProfiles
             End If
         End If
 
-        Dim lookup As List(Of LookupItem) = SessionBasket.Apps.Select("exchangeID = " & eExchangeType.Binance).Select(Function(x) New LookupItem With {.ID = x("id"), .Value = x("name")}).ToList
-        Dim lookup2 As New List(Of LookupItem)
+        Dim lookup As List(Of LookupItem2) = SessionBasket.Apps.Select("exchangeID = " & eExchangeType.Binance).Select(Function(x) New LookupItem2 With {.ID = x("id"), .Value = x("name")}).ToList
+        Dim lookup2 As New List(Of LookupItem2)
         Dim selected As Boolean = True
 
         If lookup.Count > 0 Then
-            lookup2.Add(New LookupItem With {.ID = eExchangeProviderType.UserExchange, .Value = "UserExchange", .Selected = selected})
+            lookup2.Add(New LookupItem2 With {.ID = eExchangeProviderType.UserExchange, .Value = "UserExchange", .Selected = selected})
             selected = False
         End If
         If ActiveCustomer.allowSystemExchange Then
-            lookup2.Add(New LookupItem With {.ID = eExchangeProviderType.SystemExchange, .Value = "SystemExchange", .Selected = selected})
+            lookup2.Add(New LookupItem2 With {.ID = eExchangeProviderType.SystemExchange, .Value = "SystemExchange", .Selected = selected})
             selected = False
         End If
-        lookup2.Add(New LookupItem With {.ID = eExchangeProviderType.Defi, .Value = "DeFi", .Selected = selected})
-        output.availableExchangeProviders = lookup
+        lookup2.Add(New LookupItem2 With {.ID = eExchangeProviderType.Defi, .Value = "DeFi", .Selected = selected})
+        output.availableExchangeProviders = lookup2
         output.availableExchangeTypes = lookup2
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
