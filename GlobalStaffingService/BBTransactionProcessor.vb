@@ -1061,7 +1061,7 @@ Public Class BBTransactionProcessor
             Dim R = drows.FirstOrDefault(Function(x) rCoin.CoinCode.ToLower() = x("bankName").ToString().ToLower() AndAlso rCoin.Network.ToLower() = x("network").ToString().ToLower())
             If R IsNot Nothing Then
                 Dim coin As CryptoCoin = rCoin
-                If R("providerID") = 1 Then
+                If GlobalStaffing.Common.ConvertInteger(R("providerID")) = 1 Then
                     coin.Network = "WYRE"
                 End If
                 toCoinBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(T.fromAddress, coin, 0, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)) / CDec(Math.Pow(10, rCoin.Decimals))
