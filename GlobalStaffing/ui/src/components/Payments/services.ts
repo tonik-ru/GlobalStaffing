@@ -471,6 +471,7 @@ export class Payments {
 						}
 					} else if (activeStep == 2) {
 						debugger;
+
 						if (!_PaymentsInterface.transactionInput.fromAccountID) {
 							await this.navigate(false);
 							return;
@@ -1285,8 +1286,8 @@ export class Payments {
 		return res;
 	};
 
-	recipientGet = async (id) => {
-		const response = await fetch.POSTJSONSILENT('recipientsGet', { id, details: true });
+	recipientGet = async (id,fromCoinCode?) => {
+		const response = await fetch.POSTJSONSILENT('recipientsGet', { id, details: true, fromCoinCode });
 		let r;
 		if (response.ok) {
 			let res = await response.json();
@@ -1941,7 +1942,7 @@ export class Payments {
 		if (_PaymentsInterface.recipient.name) {
 			_NewProfile.name = _PaymentsInterface.recipient.name;
 		}
-		debugger;
+
 		let proceed = true;
 		// WIRE TRANSFER
 		if (_NewProfile.type == destinationTypes.Wire) {

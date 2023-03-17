@@ -346,7 +346,7 @@
 												iconSize={a.favorite ? 'xxs' : 'xs'}
 												iconAlign={'center'}
 												kind="muted"
-												className="text-muted d-flex ai-c{a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet' ? 'invisible' : ''}"
+												className="text-muted d-flex ai-c{a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet' || a.isCreditAccount || !a.id ? ' invisible' : ''}"
 												data-tip="{a.favorite ? 'Unpin From' : 'Pin to'} Dashboard"
 											/>
 											<SvgIcon icon="braille" className="text-muted" size="xxxxs" data-tip="Sort" />

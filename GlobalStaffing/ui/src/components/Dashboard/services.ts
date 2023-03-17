@@ -257,6 +257,7 @@ export const processAccounts = async (accounts) => {
 
 export class Accounts {
 	favoriteAccount = async (account) => {
+		if (!account.id) return;
 		const _accounts = get(accounts);
 		let currentObject = _accounts;
 		let currentState = account.favorite;

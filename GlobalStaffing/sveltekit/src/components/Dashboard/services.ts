@@ -261,6 +261,7 @@ export const processAccounts = async (accounts: iAccountView3[]) => {
 
 export class Accounts {
 	favoriteAccount = async (account: iAccountView3) => {
+		if (!account.id) return;
 		const _accounts: iAccountView3[] = get(accounts);
 		const currentObject = _accounts;
 		const currentState = account.favorite;

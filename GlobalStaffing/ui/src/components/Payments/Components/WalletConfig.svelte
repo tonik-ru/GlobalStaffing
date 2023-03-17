@@ -82,6 +82,12 @@
 	</div>
 {/if}
 
+<div class="col-12">
+	<Dropdown
+		
+	/>
+</div>
+
 <!-- {#if NewProfile.type == 1}
     <div class="col-12">
         <Label text="Limit" />
