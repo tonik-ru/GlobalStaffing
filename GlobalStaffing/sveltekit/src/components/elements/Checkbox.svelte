@@ -22,15 +22,15 @@
 		bgColor = '',
 		textColor = '',
 		name = '',
-		group: any = '',
-		value: any = undefined;
+		group: string[] = [],
+		value: string = '';
 
 	const dispatch = createEventDispatcher();
 	if (disabled) required = false;
 
-	let ref: any;
+	let ref: HTMLDivElement;
 
-	const handleClick = (event: any) => {
+	const handleClick = (event: tMouseEventH) => {
 		let t;
 		if (event && event.target) {
 			t = event.target;
@@ -53,7 +53,7 @@
 	$: updateChekbox(group);
 	$: updateGroup(checked);
 
-	function updateChekbox(group: any) {
+	function updateChekbox(group: string[]) {
 		if (!group) return;
 		checked = group.indexOf(value) >= 0;
 	}
@@ -75,7 +75,7 @@
 	}
 
 	const matchingTextColor = (bgColor: string) => {
-		let color: any = colors.filter((c) => c.bg === bgColor);
+		let color: {bg: string, text: string}[] = colors.filter((c) => c.bg === bgColor);
 		if (color.length) {
 			return color[0].text;
 		}
