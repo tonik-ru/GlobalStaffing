@@ -3,9 +3,9 @@
 	import { SvgIcon } from '../../services/elements';
 	import { createEventDispatcher, onMount } from 'svelte';
 
-	export let text = '',
-		textAlign = 'center', // left, center
-		sub = '',
+	export let text: string = '',
+		textAlign: string = 'center', // left, center
+		sub: string = '',
 		disabled: boolean = false,
 		onClick: VoidFunction | any = undefined,
 		postURL: string = '', // API URL where to submit serialized string after validating included form elements // checks automatically
@@ -13,24 +13,24 @@
 		postData: any = undefined,
 		postJSON: any = undefined,
 		response: any = undefined,
-		kind: any = 'primary',
+		kind: string = 'primary',
 		size: string = '',
 		className: string = '',
 		successMessage: string = '',
 		icon: string = '',
 		iconAlign: string = 'left',
 		iconSize: string | number = 'sm',
-		iconSizeH: any = undefined,
-		iconOnly: any = undefined,
+		iconSizeH: number | undefined = undefined,
+		iconOnly: boolean | undefined = undefined,
 		iconClass: string = '',
 		coinCode: string = '',
 		showCoinCode = false,
 		clipboard: string = '',
-		validate: any = ''; // pass id or class of parent that wraps fields to validate before save !! OR element object
+		validate: string = ''; // pass id or class of parent that wraps fields to validate before save !! OR element object
 
-	let valid = true, // default set to valid unless validate function returns false
-		postFunction: any = undefined,
-		validateFunction: any = undefined,
+	let valid: boolean | undefined = true, // default set to valid unless validate function returns false
+		postFunction: (event: tMouseEventH) => void,
+		validateFunction: (parent: string | Element) => boolean | undefined,
 		modalComponent: any,
 		modalOpen = false,
 		modalProps: any = {},
@@ -50,12 +50,12 @@
 		}
 
 		if (postURL != '' && postForm != '') {
-			postFunction = (event: any) => {
-				let target = event.target;
-				let parentForm: any = undefined;
+			postFunction = (event: tMouseEventH) => {
+				let target = event.target as Element;
+				let parentForm: Element | null | undefined = undefined;
 				if (postForm == '') {
-					if (target && target.closest('.OverlayBox').length > 0) parentForm = document.querySelector('.OverlayBox');
-					else parentForm = target != undefined ? target.parentNode.parentNode : undefined;
+					if (target && target?.closest('.OverlayBox')) parentForm = document.querySelector('.OverlayBox');
+					else parentForm = target != undefined ? target.parentNode?.parentNode as Element : undefined;
 				} else {
 					parentForm = postForm.startsWith('#') ? document.querySelector(postForm) : document.querySelector('#' + postForm);
 					if (parentForm == undefined) parentForm = postForm.startsWith('.') ? document.querySelector(postForm) : document.querySelector('.' + postForm);
@@ -64,7 +64,7 @@
 					import('../../services/utilities/serialize').then((res) => {
 						let ser = res.Serialize(parentForm);
 						if (!ser) {
-							parentForm.scrollIntoView({ behavior: 'smooth' });
+							parentForm?.scrollIntoView({ behavior: 'smooth' });
 						} else {
 							let resp: any;
 							if (successMessage == '') {
@@ -97,7 +97,7 @@
 				}
 			};
 		} else if (postURL != '' && postData != undefined) {
-			postFunction = async (event: any) => {
+			postFunction = async () => {
 				if (validateFunction) {
 					valid = await validateFunction(validate);
 					if (!valid) return;
