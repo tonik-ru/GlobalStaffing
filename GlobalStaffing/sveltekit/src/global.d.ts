@@ -1659,4 +1659,84 @@ declare global {
 		gasPrices: iGasHeatmap | undefined,
 		activeModal: boolean
 	};
+
+	interface iGetProfilesResult { // Controller/Objects/Dto/GetProfilesResult.vb
+		availableExchangeProviders: iLookupItem[];
+		availableExchangeTypes: iLookupItem[];
+		profiles: iProfileViewFull[]
+	}
+
+	interface iTransactionGridHeader {
+		text: string;
+		class?: string;
+		type?: string;
+	}
+
+	interface iTransactionCheckedRow {
+		id: number;
+		checked: boolean;
+		lock: undefined;
+	}
+
+	interface iTransactionsMethods {
+		ui: {
+			id: string,
+			cboType: string,
+			txtID: string,
+			cboProfile: string,
+			cboStatus: string,
+			cboInvoice: string,
+			minTxtDebitDate: Date | string,
+			maxTxtDebitDate: Date | string,
+			minTxtScheduleDate: string,
+			maxTxtScheduleDate: string,
+			choScheduleProfile: string,
+			cboQBStatus: number,
+			txtIDMobile: string,
+			walletAddress: string,
+			accountID: string,
+			accountType: number,
+			resultsLoading: boolean,
+			activeComponent: string
+		},
+		data: {
+			hasAid: boolean,
+			profiles: iGetProfilesResult,
+			scheduled: {
+				searched: boolean,
+				transactions: iTransactionViewSchedule[],
+				totalTransactions: number,
+				totalMoney: number
+			},
+			debit: {
+				searched: boolean,
+				searchSource: string,
+				gridHeaders: iTransactionGridHeader[],
+				headerRules: {
+					showPO: boolean,
+					showInvoice: boolean,
+					showNote: boolean
+				},
+				gridByAccountType: number,
+				transactions: (iTransactionView1 | iTransactionViewBank | iTransactionViewCredit)[],
+				pendingRefund: number,
+				totalTransactions: number,
+				totalCredits: number,
+				totalDebits: number
+			},
+			quickBooks: {
+				searched: boolean,
+				requestQboStatus: number,
+				sortColumn: number,
+				sortDecending: boolean,
+				transactions: iTransactionViewQBO[],
+				checkedRows: iTransactionCheckedRow[]
+			}
+		},
+		modal: {
+			notes: string,
+			transactionID: string,
+			open: boolean
+		}
+	};
 }
