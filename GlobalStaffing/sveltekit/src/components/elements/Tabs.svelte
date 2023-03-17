@@ -11,7 +11,7 @@
 	import Tab from './_Tab.svelte';
 	import { gotoAdvanced, getAllParams } from '../../services/utilities/urls';
 
-	export let tabs: Array<tabs> = [],
+	export let tabs: Array<iTabs> = [],
 		sub: boolean = false,
 		side: boolean = false,
 		full: boolean = true,
@@ -29,30 +29,13 @@
 	let _activeInternal: string | undefined = '';
 	// let initRoute: string | null = '';
 	let mobilePageModal = false;
-	let unwrappedTabs: Array<tabs> = [];
-
-	type tabs = ({ route?: undefined; routeName?: string } | { route: string; routeName: string }) & {
-		group?: tabsGroup;
-		visibility?: boolean;
-		name?: string;
-		title?: string;
-		pageTitle?: string;
-		url?: string;
-		icon?: string;
-		iconSize?: number;
-		iconAlign?: string;
-		disabled?: boolean;
-	};
-	interface tabsGroup {
-		name: string;
-		tabs: Array<tabs>;
-	}
+	let unwrappedTabs: Array<iTabs> = [];
 
 	const handleRoute = async () => {
 		let fragments: string[] = $page.url.pathname ? $page.url.pathname.split('/') : [];
 		// debugger;
 		if (unwrappedTabs.length) {
-			let filterTabs: Array<tabs> = unwrappedTabs.filter((i) => fragments.includes(typeof i.route != undefined && i.routeName != undefined ? i.routeName : '_____'));
+			let filterTabs: Array<iTabs> = unwrappedTabs.filter((i) => fragments.includes(typeof i.route != undefined && i.routeName != undefined ? i.routeName : '_____'));
 			if (filterTabs.length) {
 				filterTabs = filterTabs?.reverse();
 			}
@@ -65,7 +48,7 @@
 					}
 				}
 			}
-			let matchingTab: tabs | undefined = filterTabs[0];
+			let matchingTab: iTabs | undefined = filterTabs[0];
 			/*
 			sometimes we have matching fragments into several tabs, there matchingTab has both elements.
 			so the tab will be from reverse url
