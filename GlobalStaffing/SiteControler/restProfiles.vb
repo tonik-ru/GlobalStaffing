@@ -54,14 +54,17 @@ Public Class restProfiles
 
         Dim lookup As List(Of LookupItem) = SessionBasket.Apps.Select("exchangeID = " & eExchangeType.Binance).Select(Function(x) New LookupItem With {.ID = x("id"), .Value = x("name")}).ToList
         Dim lookup2 As New List(Of LookupItem)
+        Dim selected As Boolean = True
 
-        lookup2.Add(New LookupItem With {.ID = eExchangeProviderType.Defi, .Value = "DeFi"})
-        If ActiveCustomer.allowSystemExchange Then
-            lookup2.Add(New LookupItem With {.ID = eExchangeProviderType.SystemExchange, .Value = "SystemExchange"})
-        End If
         If lookup.Count > 0 Then
-            lookup2.Add(New LookupItem With {.ID = eExchangeProviderType.UserExchange, .Value = "UserExchange"})
+            lookup2.Add(New LookupItem With {.ID = eExchangeProviderType.UserExchange, .Value = "UserExchange", .Selected = selected})
+            selected = False
         End If
+        If ActiveCustomer.allowSystemExchange Then
+            lookup2.Add(New LookupItem With {.ID = eExchangeProviderType.SystemExchange, .Value = "SystemExchange", .Selected = selected})
+            selected = False
+        End If
+        lookup2.Add(New LookupItem With {.ID = eExchangeProviderType.Defi, .Value = "DeFi", .Selected = selected})
         output.availableExchangeProviders = lookup
         output.availableExchangeTypes = lookup2
 
