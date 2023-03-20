@@ -1724,22 +1724,17 @@ export class Payments {
 			exchangeProviders: [],
 		};
 		debugger;
-		if (
-			(AvailableExchangeProvidersInput.fromCoinCode || AvailableExchangeProvidersInput.fromAccountID) &&
-			(AvailableExchangeProvidersInput.toAccountID || AvailableExchangeProvidersInput.toCoinCode || AvailableExchangeProvidersInput.profileID)
-		) {
-			let response = await fetch.POSTJSON('AvailableExchangeProviders', AvailableExchangeProvidersInput);
-			let res = undefined;
-			if (response.ok) {
-				res = await response.json();
+		let response = await fetch.POSTJSON('AvailableExchangeProviders', AvailableExchangeProvidersInput);
+		let res = undefined;
+		if (response.ok) {
+			res = await response.json();
 
-				exchangeTypes.exchangeTypes = res.exchangeTypes;
-				exchangeTypes.exchangeProviders = res.exchangeProviders;
+			exchangeTypes.exchangeTypes = res.exchangeTypes;
+			exchangeTypes.exchangeProviders = res.exchangeProviders;
 
-				multiUpdateStore.store = PaymentsInterface;
-				multiUpdateStore.set = [{ object: 'objects.exchangeTypes', value: exchangeTypes }];
-				multiUpdateStore.update();
-			}
+			multiUpdateStore.store = PaymentsInterface;
+			multiUpdateStore.set = [{ object: 'objects.exchangeTypes', value: exchangeTypes }];
+			multiUpdateStore.update();
 		}
 		return exchangeTypes;
 	};

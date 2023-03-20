@@ -27,12 +27,8 @@
 
 	const getAvailableExchangeProviders = async () => {
 		await payments.availableExchangeProviders({
-			fromAccountID: PaymentsInterface.transactionInput.fromAccountID,
-			fromCoinCode: PaymentsInterface.transactionInput.fromCoin.coinCode,
-			fromNetwork: PaymentsInterface.transactionInput.fromCoin.network,
 			toCoinCode: NewProfile.toCoinCode,
 			toNetwork: NewProfile.preferredNetwork,
-			toProfileID: NewProfile.id,
 		});
 	};
 </script>
