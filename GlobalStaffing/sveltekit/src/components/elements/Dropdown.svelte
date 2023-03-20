@@ -111,7 +111,6 @@
 		interacted = false,
 		loading = false,
 		// let searchString = '';
-		dd = null, // dropdown ref for getting all text from dropdown
 		deselectedItem: any = undefined,
 		currentValue: string | number | undefined = undefined,
 		dispatchTmr: NodeJS.Timeout,
@@ -223,7 +222,7 @@
 				if (selectedValue == undefined && placeholder == '') selectedValue = forceDefault[0][itemValueKey];
 			}
 		} else if (forceDefault.length > 1) {
-			let forcedItems = [];
+			let forcedItems: string[] = [];
 			for (let f of forceDefault) {
 				if (!Object.values(items).find((r) => r[itemValueKey] == f[itemValueKey])) {
 					forcedItems.push(f);
@@ -684,9 +683,9 @@
 
 	const documentKeydown = (event: any) => {
 		if (!ref) return;
-		let _items: any = [],
-			_visible = [],
-			filteredItems = [];
+		let _items: HTMLElement[] = [],
+			_visible: HTMLElement[] = [],
+			filteredItems: HTMLElement[] = [];
 		_items = ref.querySelectorAll('.gs_cm_item');
 		if (_items.length > 0) {
 			for (let i = 0; i < _items.length; i++) {
@@ -981,7 +980,7 @@
 			</span>
 		{/if}
 		{#if open && $device.desktop}
-			<div class="gs_cmw d-flex flex-column wfc" class:search={search && items.length > 10} bind:this={dd} in:ddAnimate>
+			<div class="gs_cmw d-flex flex-column wfc" class:search={search && items.length > 10} in:ddAnimate>
 				{#if loading}
 					<SpinLoader delay={false} className="AlignCenter my-2" />
 				{:else}
