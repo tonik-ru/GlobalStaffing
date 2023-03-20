@@ -297,6 +297,21 @@ INSERT INTO dbo.apiMethod (name)
 SELECT 'GetChargeStatus' WHERE NOT EXISTS (SELECT * FROM dbo.apiMethod m WHERE m.name='GetChargeStatus')
 GO
 
+if not exists(select 1 from ethertoken where coinCode = 'WBTC')
+begin
+	insert ethertoken(coinCode,network,contractAddress,decimals,bbContractAddress,bbCoinCode)
+	select 'WBTC','ETH','0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599',8,'0x9cc52d4D3BEb154d6B012F2a7f0561346FF91a58','BBWBTC';
+	insert ethertoken(coinCode,network,contractAddress,decimals)
+	select 'BBWBTC','BB','0x9cc52d4D3BEb154d6B012F2a7f0561346FF91a58',8;
+
+	insert customerCoinCode (customerID,coinCode,coinName,network)
+	select c.id,'WBTC','Wrapped Bitcoin','ETH' from customer c left join customerCoinCode cc on c.id=cc.customerID and cc.coinCode = 'WBTC' where cc.id is null;
+
+	insert customerCoinCode (customerID,coinCode,coinName,network)
+	select c.id,'BBWBTC','BB Wrapped Bitcoin','BB' from customer c left join customerCoinCode cc on c.id=cc.customerID and cc.coinCode = 'BBWBTC' where cc.id is null
+end
+GO
+
 
 CREATE OR ALTER PROCEDURE spGetStateDurationCheckRules
 AS
@@ -7715,6 +7730,7 @@ begin
 
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'USDC','Circle','ETH'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BTC','Bitcoin','BTC'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'WBTC','Wrapped Bitcoin','ETH'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'ETH','Etherium','ETH'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'USDT','Tether','ETH'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'USDT','Tether','TRX'
@@ -7722,8 +7738,8 @@ begin
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBUSDT','BB Tether','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBETH','BB Etherium','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBBTC','BB Bitcoin','BB'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBWBTC','BB Wrapped Bitcoin','BB'
 
-	
 	INSERT INTO dbo.customerCoinCode
 	(
 		customerID,

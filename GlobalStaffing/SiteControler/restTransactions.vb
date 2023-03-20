@@ -1177,27 +1177,59 @@ Public Class restTransactions
 
     Public Shared Function AvailableExchangeProviders(Request As HttpRequestMessage, req As AvailableExchangeProvidersInput) As HttpResponseMessage
         Dim output As New AvailableExchangeProvidersResult With {.exchangeTypes = New List(Of LookupItem2)}
+        Dim ActiveCustomer = SessionBasket.Visitor.ActiveCustomer
 
         output.exchangeProviders = SessionBasket.Apps.Select("exchangeID = " & eExchangeType.Binance).Select(Function(x) New LookupItem2 With {.ID = x("id"), .Value = x("name")}).ToList
 
-        If String.Compare(req.fromCoinCode, req.toCoinCode, True) = 1 OrElse String.Compare(req.fromNetwork, req.toNetwork, True) = 1 Then
-            Dim ActiveCustomer = SessionBasket.Visitor.ActiveCustomer
-            Dim Profile As ProfileView1
-            Dim selected As Boolean
+        Dim fromCoinCode As String
+        Dim fromNetwork As String
+        Dim fromType As eAppType
+        Dim toCoinCode As String
+        Dim toNetwork As String
+        Dim toType As eAppType
+
+        If req.fromAccountID > 0 Then
+            Dim Acc = ActiveCustomer.Accounts.FindAccount(req.fromAccountID)
+            Dim App = New App(SessionBasket.Apps.Select("id = " & Acc.AppID).FirstOrDefault)
+            fromCoinCode = App.bankName
+            fromNetwork = App.network
+            fromType = App.type
+        Else
+            fromCoinCode = req.fromCoinCode
+            fromNetwork = req.fromNetwork
+            fromType = eAppType.Wallet
+        End If
+        If req.toAccountID > 0 Then
+            Dim Acc = ActiveCustomer.Accounts.FindAccount(req.toAccountID)
+            Dim App = New App(SessionBasket.Apps.Select("id = " & Acc.AppID).FirstOrDefault)
+            toCoinCode = App.bankName
+            toNetwork = App.network
+            toType = App.type
+        Else
+            toCoinCode = req.toCoinCode
+            toNetwork = req.toNetwork
+            toType = eAppType.Wallet
+        End If
+
+        If String.Compare(fromCoinCode, toCoinCode, True) = 1 OrElse String.Compare(fromNetwork, toNetwork, True) = 1 Then
+
+            Dim preferredExchangeProviderType As eExchangeProviderType
+            Dim preferredExchangeProviderAppID As Integer
             If req.profileID > 0 Then
-                Profile = SessionBasket.Profiles.Select("id = " & req.profileID, "").Select(Function(x) New ProfileView1(x))(0)
-                selected = False
-            Else
-                Profile = New ProfileView1
-                selected = True
+                Dim Profile = SessionBasket.Profiles.Select("id = " & req.profileID, "").Select(Function(x) New ProfileView1(x))(0)
+                preferredExchangeProviderType = Profile.preferredExchangeProviderType
+                preferredExchangeProviderAppID = Profile.preferredExchangeProviderAppID
             End If
 
-            Dim systemSelected As Boolean = Profile.preferredExchangeProviderType = eExchangeProviderType.SystemExchange OrElse ActiveCustomer.allowSystemExchange
-            Dim userSelected As Boolean = output.exchangeProviders.Count > 0 AndAlso (Profile.preferredExchangeProviderType = eExchangeProviderType.UserExchange OrElse systemSelected = False)
-            Dim defiSelected As Boolean = Profile.preferredExchangeProviderType = eExchangeProviderType.Defi OrElse (systemSelected = False AndAlso userSelected = False)
+            Dim systemSelected As Boolean = preferredExchangeProviderType = eExchangeProviderType.SystemExchange OrElse ActiveCustomer.allowSystemExchange
+            Dim userSelected As Boolean = output.exchangeProviders.Count > 0 AndAlso (preferredExchangeProviderType = eExchangeProviderType.UserExchange OrElse systemSelected = False)
+            Dim defiSelected As Boolean = preferredExchangeProviderType = eExchangeProviderType.Defi OrElse (systemSelected = False AndAlso userSelected = False)
 
+            If fromType <> eAppType.Wallet OrElse toType <> eAppType.Wallet Then
+                defiSelected = False
+            End If
 
-            If Profile.preferredExchangeProviderAppID > 0 OrElse output.exchangeProviders.Count > 0 Then
+            If preferredExchangeProviderAppID > 0 OrElse output.exchangeProviders.Count > 0 Then
                 output.exchangeTypes.Add(New LookupItem2 With {.ID = eExchangeProviderType.UserExchange, .Value = "UserExchange", .Selected = userSelected})
             End If
             If ActiveCustomer.allowSystemExchange Then
