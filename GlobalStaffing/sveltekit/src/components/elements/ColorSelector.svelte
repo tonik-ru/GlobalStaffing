@@ -19,7 +19,7 @@
 	let open = false;
 	let bgColors = colors.map((i) => i.bg);
 
-	const selectColor = (index: any) => {
+	const selectColor = (index: string | number) => {
 		if (!colors[index]) {
 			open = false;
 			return;
