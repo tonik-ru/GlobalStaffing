@@ -64,10 +64,13 @@ Public Class frmMassiveMove
         ds.Relations.Add(New DataRelation("CustomerCoins", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("customerID")))
         ds.Relations.Add(New DataRelation("CustomerAccounts", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("customerID")))
         ds.Relations.Add(New DataRelation("LastBlocks", ds.Tables(0).Columns("id"), ds.Tables(4).Columns("customerID")))
+
+        Dim needGas = GlobalStaffingCrypto.Crypto.Eth.RecommendedGasPrice("fast") * 201000
+        Dim gasCost = Math.Ceiling(Await CoinRates.GetAmountFromCoinAsync("ETH", "USDC", needGas).ConfigureAwait(False) * 100D) / 100D
         For Each T In tasks
             Dim R = ds.Tables(0).Select($"name='{T.name}'").FirstOrDefault()
             If R Is Nothing Then Continue For
-            Dim Apps = GlobalStaffing.SessionBasket.Apps(CInt(R("id"))).Select($"bankname='{T.fromCoin}' and secretKeyID is not null and deleteDate is null and archiveDate is null")
+            Dim Apps = GlobalStaffing.SessionBasket.Apps(CInt(R("id"))).Select($"bankname='{T.fromCoin}' and secretKeyID is not null and deleteDate is null and archiveDate is null and isnull(investTypeID,0)=0")
             Dim coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb"), .Network = Row("network"), .isCredit = GlobalStaffing.Common.ConvertBoolean(Row("isCredit")), .creditCustomerID = GlobalStaffing.Common.ConvertInteger(Row("creditCustomerID"))}).ToList()
             Dim toCoin = coins.FirstOrDefault(Function(x) x.CoinCode = T.toCoin And (x.Network = "BTC" Or x.Network = "ETH" Or (T.toCoin = "TRX" And x.Network = "TRX")))
             Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CInt(R("id"))).ConfigureAwait(False)
@@ -82,8 +85,8 @@ Public Class frmMassiveMove
                 Else
                     bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(Row("bankID").ToString(), coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
                 End If
-                Dim cost = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode, R("fiatCode"), bal).ConfigureAwait(False)
-                If cost >= 5 Then
+                Dim cost = Math.Floor(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode, R("fiatCode"), bal).ConfigureAwait(False) * 100D) / 100D
+                If cost >= gasCost * 3 Then
                     'Dim toAmount = If(T.fromCoin <> T.toCoin, Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin.CoinCode, R("fiatCode"), cost).ConfigureAwait(False), bal)
                     Dim pList As New List(Of SqlParameter)
                     pList.Add(New SqlParameter("id", -1))
@@ -118,7 +121,7 @@ Public Class frmMassiveMove
                     End If
                     Dim dsSave As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
 
-                    End If
+                End If
             Next
         Next
     End Sub

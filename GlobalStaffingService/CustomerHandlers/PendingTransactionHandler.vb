@@ -3184,11 +3184,11 @@ Public Class PendingTransactionHandler
                                     iwa = New ExchangeService.IntermediateWyreAccount With {.UserId = FindWyreUserIdForCustomer()}
                                 End If
                                 If bbFromCoin IsNot Nothing Then
-                                    Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, toAddress, FiatCode, fromAmount)
+                                    Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, toAddress, FiatCode, fromAmount, False)
                                     bp.SendReserves = False
-                                    If ExchangeInfo1.Exchange = ExchangeService.Exchange.Uniswap Then
-                                        bp.rCoin = fromCoin
-                                    End If
+                                    'If ExchangeInfo1.Exchange = ExchangeService.Exchange.Uniswap Then
+                                    '    bp.rCoin = fromCoin
+                                    'End If
                                     Dim status = Await bp.Process().ConfigureAwait(False) ' 1) allocate reserves, setup RT, start bb transactuion
                                     For i = 0 To 20 ' waiting up to 10 seconds
                                         If status = eTransactionStatus.Processing Then

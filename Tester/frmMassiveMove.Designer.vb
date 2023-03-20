@@ -45,6 +45,7 @@ Partial Class frmMassiveMove
         Me.txtTable.Location = New System.Drawing.Point(8, 37)
         Me.txtTable.Multiline = True
         Me.txtTable.Name = "txtTable"
+        Me.txtTable.ScrollBars = System.Windows.Forms.ScrollBars.Both
         Me.txtTable.Size = New System.Drawing.Size(841, 381)
         Me.txtTable.TabIndex = 1
         '

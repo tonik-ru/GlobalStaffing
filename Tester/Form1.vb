@@ -212,7 +212,7 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 6)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler), 9)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 55)
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 122)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 235)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 346)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.QbTransactionHandler), 163)
 
@@ -220,7 +220,7 @@ Public Class Form1
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.TransactionDurationCheckProcessor))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingHandler))
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 40)
-        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingHandler)).ConfigureAwait(False)
+        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingHandler)).ConfigureAwait(False)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CustomerClosingHandler)).ConfigureAwait(False)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.FiatAmountHandler)).ConfigureAwait(False)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.NftFeeHandler))
@@ -913,20 +913,29 @@ Public Class Form1
                                                                              End Function
         Try
             Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
+
             Dim coin As New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18, .Network = "ETH"}
+            Dim frm As New BurnMintForm
+            frm.Text = "Replenish Gas"
+            frm.btnAction.Text = "Replenish"
+            frm.cboCoin.Items.Clear()
+            frm.cboCoin.Items.Add("ETH")
+            frm.cboCoin.SelectedIndex = 0
+            frm.cboCoin.Enabled = False
+            If frm.ShowDialog() = DialogResult.OK Then
+                Dim keyID = "GKlTcQsIJMQOE+pNLtZ/VIjVHmLX0xcu87kc/UdXr6cNHCWXzPgtg7rPFEV9Fs8ARjonHa9GChqu7OVftvnCU+bO7bOzb55g7Rtz/Dg5UAmaXQnVFqmRJ6pmg9B8RLY0JW0eWFv6YuY7tG4KB4mDRg=="
 
-            Dim keyID = "GKlTcQsIJMQOE+pNLtZ/VIjVHmLX0xcu87kc/UdXr6cNHCWXzPgtg7rPFEV9Fs8ARjonHa9GChqu7OVftvnCU+bO7bOzb55g7Rtz/Dg5UAmaXQnVFqmRJ6pmg9B8RLY0JW0eWFv6YuY7tG4KB4mDRg=="
-
-            Dim toAddress = "0xe8A1AbAe5b367DfD1C4ba4d5C4B62057Ce032DaB"
-            Dim amount As Decimal = 0.02
-            Dim coinAmount As Decimal = amount * CDec(Math.Pow(10, coin.Decimals))
-            Dim pK = Await Common.GetVaultStringAsync(keyID).ConfigureAwait(False)
-            Dim sK As String = Nothing
-            Dim from = EthBase.GetWalletAddress(pK)
-            Dim te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(from, pK, sK, toAddress,
+                Dim toAddress = frm.txtAddress.Text
+                Dim amount As Decimal = Decimal.Parse(frm.txtAmount.Text)
+                Dim coinAmount As Decimal = amount * CDec(Math.Pow(10, coin.Decimals))
+                Dim pK = Await Common.GetVaultStringAsync(keyID).ConfigureAwait(False)
+                Dim sK As String = Nothing
+                Dim from = EthBase.GetWalletAddress(pK)
+                Dim te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(from, pK, sK, toAddress,
                                               coin, coinAmount, "fastest", Nothing).ConfigureAwait(False)
-            Dim result = Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, pK, te).ConfigureAwait(False)
-            result.ToString()
+                Dim result = Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, pK, te).ConfigureAwait(False)
+                result.ToString()
+            End If
         Catch ex As Exception
             ex.ToString()
         End Try
