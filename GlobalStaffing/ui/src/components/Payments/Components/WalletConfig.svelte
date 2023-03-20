@@ -16,12 +16,24 @@
 		if (NewProfile.toCoinCode && getNetworks) {
 			await payments.availableNetworks(NewProfile.toCoinCode);
 		}
+
 		await tick();
 		if (PaymentsInterface.ui.profileAvailableNetworks.length && network) {
 			PaymentsInterface.ui.profileAvailableNetworks.forEach((element) => {
 				if (element.network == network) walletAddrPattern = element.regex;
 			});
 		}
+	};
+
+	const getAvailableExchangeProviders = async () => {
+		await payments.availableExchangeProviders({
+			fromAccountID: PaymentsInterface.transactionInput.fromAccountID,
+			fromCoinCode: PaymentsInterface.transactionInput.fromCoin.coinCode,
+			fromNetwork: PaymentsInterface.transactionInput.fromCoin.network,
+			toCoinCode: NewProfile.toCoinCode,
+			toNetwork: NewProfile.preferredNetwork,
+			toProfileID: NewProfile.id,
+		});
 	};
 </script>
 
@@ -36,7 +48,10 @@
 		forceInitialRun
 		itemsConstructor="text:coinCode,value:coinCode,value2:network"
 		bind:selectedValue={NewProfile.toCoinCode}
-		on:select={() => getNetworksPattern()}
+		on:select={() => {
+			getNetworksPattern();
+			getAvailableExchangeProviders();
+		}}
 	/>
 </div>
 {#if NewProfile.toCoinCode && PaymentsInterface.ui.profileAvailableNetworks.length}
@@ -54,7 +69,10 @@
 			lessItemsText="Show less networks"
 			moreItemsTop
 			ticket
-			on:select={() => getNetworksPattern(false)}
+			on:select={() => {
+				getNetworksPattern(false);
+				getAvailableExchangeProviders();
+			}}
 			bind:selectedValue={NewProfile.preferredNetwork}
 		/>
 	</div>
