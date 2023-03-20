@@ -67,7 +67,7 @@
 					id="cboProfile"
 					search
 					itemsConstructor="text:name,value:id"
-					items={[{ name: 'Any', id: '' }, ...$TransactionsInterface.data.profiles]}
+					items={[{ name: 'Any', id: '' }, ...$TransactionsInterface.profiles]}
 					bind:selectedValue={$TransactionsInterface.ui.cboProfile}
 				/>
 			</div>
@@ -114,38 +114,35 @@
 	</SectionReveal>
 </div>
 
-<!-- {#if $device.mobile}
-	<Button text={'Advanced Filters'} kind="default" icon={isShown ? 'close' : 'add-plus'} size="sm" className="mb-3 mt-1 mw100" onClick={() => (isShown = !isShown)} />
-{/if} -->
 <Button text="Show Activity" kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100 my-3" onClick={() => core.search(2)} />
 
 <div class="my-3">
 	{#if $TransactionsInterface.ui.resultsLoading}
 		<ActivityLoader />
-	{:else if $TransactionsInterface.data.debit.transactions.length === 0}
-		{#if $TransactionsInterface.data.debit.searched}
+	{:else if $TransactionsInterface.debitTransactions.length === 0}
+		{#if $TransactionsInterface.debit.searched}
 			<h6 class="w100 db text-center mt-3">{_.GetLabel('No records were found')}</h6>
 		{/if}
 	{:else}
 		<div class="d-flex ai-c gap-4 mb-2">
 			<div class="d-flex flex-column gap-1 ai-c">
 				<Label text={_.GetLabel('Transactions')} className="mb-0" />
-				<h5>{$TransactionsInterface.data.debit.totalTransactions}</h5>
+				<h5>{$TransactionsInterface.debit.totalTransactions}</h5>
 			</div>
-			{#if $TransactionsInterface.data.debit.searchSource != 'all'}
+			{#if $TransactionsInterface.debit.searchSource != 'all'}
 				<div class="d-flex flex-column gap-1 ai-c">
 					<Label text={_.GetLabel('Credits')} className="mb-0" />
-					<h5>{FormatString.Currency($TransactionsInterface.data.debit.totalCredits)}</h5>
+					<h5>{FormatString.Currency($TransactionsInterface.debit.totalCredits)}</h5>
 				</div>
 
 				<div class="d-flex flex-column gap-1 ai-c">
 					<Label text={_.GetLabel('Debits')} className="mb-0" />
-					<h5 class="trans_res_value">{FormatString.Currency($TransactionsInterface.data.debit.totalDebits)}</h5>
+					<h5 class="trans_res_value">{FormatString.Currency($TransactionsInterface.debit.totalDebits)}</h5>
 				</div>
-				{#if $TransactionsInterface.data.debit.pendingRefund}
+				{#if $TransactionsInterface.debit.pendingRefund}
 					<div class="d-flex flex-column gap-1 ai-c">
 						<Label text={_.GetLabel('Pending Refund')} className="mb-0" />
-						<h5 class="trans_res_value">{FormatString.Currency($TransactionsInterface.data.debit.pendingRefund)}</h5>
+						<h5 class="trans_res_value">{FormatString.Currency($TransactionsInterface.debit.pendingRefund)}</h5>
 					</div>
 				{/if}
 			{/if}
@@ -167,10 +164,10 @@
 			{/if}
 		</div>
 
-		<DataGrid search dynamicHeaders={$TransactionsInterface.data.debit.gridHeaders} mobileFlex={false} tabletColumnsIndex="0,1,2,3,4,5,11" mobileColumnsIndex="0,1,2,11">
-			{#each $TransactionsInterface.data.debit.transactions as item}
+		<DataGrid search dynamicHeaders={$TransactionsInterface.debitGridHeaders} mobileFlex={false} tabletColumnsIndex="0,1,2,3,4,5,11" mobileColumnsIndex="0,1,2,11">
+			{#each $TransactionsInterface.debitTransactions as item}
 				<div class="g-r">
-					{#if !$TransactionsInterface.data.debit.gridByAccountType || $TransactionsInterface.data.debit.gridByAccountType == 1 || $TransactionsInterface.data.debit.gridByAccountType == 2 || $TransactionsInterface.data.debit.gridByAccountType == 3}
+					{#if !$TransactionsInterface.debit.gridByAccountType || $TransactionsInterface.debit.gridByAccountType == 1 || $TransactionsInterface.debit.gridByAccountType == 2 || $TransactionsInterface.debit.gridByAccountType == 3}
 						<div class="g-c">
 							{FormatString.Date(item.createDate)}
 						</div>
@@ -184,10 +181,10 @@
 								{getETransactionType(item)}
 							{/if}
 						</div>
-						{#if $TransactionsInterface.data.debit.headerRules.showInvoice}
+						{#if $TransactionsInterface.debit.headerRules.showInvoice}
 							<div class="g-c">{item.invoice}</div>
 						{/if}
-						{#if $TransactionsInterface.data.debit.headerRules.showPO}
+						{#if $TransactionsInterface.debit.headerRules.showPO}
 							<div class="g-c">{item.po}</div>
 						{/if}
 						<div class="g-c">
@@ -228,7 +225,7 @@
 						<div class="g-c">{FormatString.Currency(item.toAmountFiat)}</div>
 						<div class="g-c">{`${item.toAmount} ${item.toCoinCode}`}</div>
 						<div class="g-c">{FormatString.Currency(item.runningBalance)}</div>
-						{#if $TransactionsInterface.data.debit.headerRules.showNote}
+						{#if $TransactionsInterface.debit.headerRules.showNote}
 							<div class="g-c text-break">{item.notes}</div>
 						{/if}
 						<div class="g-c action">
@@ -246,7 +243,7 @@
 								<span class="gs_cm_title d-flex ai-c w100">ID: {item.ID}</span>
 							</Context>
 						</div>
-					{:else if $TransactionsInterface.data.debit.gridByAccountType == 6}
+					{:else if $TransactionsInterface.debit.gridByAccountType == 6}
 						<div class="g-c">{FormatString.Date(item.dt)}</div>
 						<div class="g-c">{item.type}</div>
 						<div class="g-c">{item.merchantName}</div>

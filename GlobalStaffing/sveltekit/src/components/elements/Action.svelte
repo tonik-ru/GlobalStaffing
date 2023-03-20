@@ -4,7 +4,7 @@
 	import type { ComponentType } from 'svelte';
 
 	export let id = '',
-		onClick: VoidFunction = () => void,
+		onClick: () => void,
 		POSTURL: string = '', // API URL where to submit serialized string after validating included form elements // checks automatically
 		POSTJSON: unknown = undefined,
 		POSTJSONSAVE: unknown = undefined,
@@ -13,7 +13,7 @@
 		successMessage: string = '',
 		validate: string = '', // pass id or class of parent that wraps fields to validate before save
 		modalOpen = false;
-	
+
 	let valid: boolean | undefined = true, // default set to valid unless validate function returns false
 		postFunction: () => void,
 		validateFunction: (parent: string | Element) => boolean | undefined,
@@ -54,7 +54,7 @@
 
 			if (resp.ok) {
 				if (successMessage) {
-					import('../modals/Success.svelte').then(res => {
+					import('../modals/Success.svelte').then((res) => {
 						modalProps['text'] = successMessage;
 						modalComponent = res.default;
 						modalOpen = true;
@@ -66,7 +66,7 @@
 					dispatch('submit', { detail: response });
 				}
 			} else {
-				import('../modals/Error.svelte').then(res => {
+				import('../modals/Error.svelte').then((res) => {
 					responseData = respBody;
 					modalComponent = res.default;
 					modalOpen = true;
@@ -88,7 +88,7 @@
 
 			if (resp.ok) {
 				if (successMessage) {
-					import('../modals/Success.svelte').then(res => {
+					import('../modals/Success.svelte').then((res) => {
 						modalProps['text'] = successMessage;
 						modalComponent = res.default;
 						modalOpen = true;
@@ -100,7 +100,7 @@
 					dispatch('submit', { detail: response });
 				}
 			} else {
-				import('../modals/Error.svelte').then(res => {
+				import('../modals/Error.svelte').then((res) => {
 					responseData = respBody;
 					modalComponent = res.default;
 					modalOpen = true;

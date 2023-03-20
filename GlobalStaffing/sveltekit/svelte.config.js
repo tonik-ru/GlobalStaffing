@@ -1,31 +1,30 @@
 // import adapter from '@sveltejs/adapter-static';
 import adapter from '@sveltejs/adapter-cloudflare';
 import { vitePreprocess } from '@sveltejs/kit/vite';
-import sveltePreprocess from 'svelte-preprocess';
+// import sveltePreprocess from 'svelte-preprocess';
 
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
 	// Consult https://kit.svelte.dev/docs/integrations#preprocessors
 	// for more information about preprocessors
-	// preprocess: vitePreprocess(),
-	preprocess: sveltePreprocess({
-		sourceMap: true
-	}),
+	preprocess: vitePreprocess(),
+	// preprocess: sveltePreprocess({
+	// 	sourceMap: true
+	// }),
 	kit: {
 		// adapter: adapter({
 		// 	fallback: 'index.html'
 		// }),
 		adapter: adapter(),
-		prerender: { entries: [] },
+		prerender: { entries: [] }
 	},
 	onwarn: (warning, handler) => {
 		const { code, frame } = warning;
-        if (code === "css-unused-selector" || code === "a11y-click-events-have-key-events" || code.startsWith("unused-export"))
-                return;
+		if (code === 'css-unused-selector' || code === 'a11y-click-events-have-key-events' || code.startsWith('unused-export')) return;
 
-		console.log(code)
-        handler(warning);
-    },
+		console.log(code);
+		handler(warning);
+	}
 };
 
 export default config;

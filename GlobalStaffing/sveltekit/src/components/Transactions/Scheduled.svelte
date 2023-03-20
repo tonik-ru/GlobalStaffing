@@ -14,7 +14,7 @@
 
 	const getProfileType = (item: any) => {
 		return eProfileTypes[item.Type as tProfileTypeKeys] || item.Type;
-	}
+	};
 </script>
 
 <div class="maxW70 mmaxW100">
@@ -27,8 +27,9 @@
 				label={_.GetLabel('Recipient')}
 				id="choScheduleProfile"
 				itemsConstructor="text:name,value:id"
-				items={[{ name: 'Any', id: '' }, ...$TransactionsInterface.data.profiles]}
-				bind:selectedValue={$TransactionsInterface.ui.choScheduleProfile} />
+				items={[{ name: 'Any', id: '' }, ...$TransactionsInterface.profiles]}
+				bind:selectedValue={$TransactionsInterface.ui.choScheduleProfile}
+			/>
 		</div>
 	</div>
 </div>
@@ -38,19 +39,19 @@
 <div class="my-3">
 	{#if $TransactionsInterface.ui.resultsLoading}
 		<ActivityLoader />
-	{:else if $TransactionsInterface.data.scheduled.transactions.length === 0}
-		{#if $TransactionsInterface.data.scheduled.searched}
+	{:else if $TransactionsInterface.scheduledTransactions.length === 0}
+		{#if $TransactionsInterface.scheduled.searched}
 			<h6 class="w100 db text-center mt-3">{_.GetLabel('No records were found')}</h6>
 		{/if}
 	{:else}
 		<div class="d-flex ai-c gap-4 mb-2">
 			<div class="d-flex flex-column gap-1 ai-c">
 				<Label text={_.GetLabel('Transactions')} className="mb-0" />
-				<h5>{$TransactionsInterface.data.scheduled.totalTransactions}</h5>
+				<h5>{$TransactionsInterface.scheduled.totalTransactions}</h5>
 			</div>
 			<div class="d-flex flex-column gap-1 ai-c">
 				<Label text={_.GetLabel('Total')} className="mb-0" />
-				<h5>{FormatString.Currency($TransactionsInterface.data.scheduled.totalMoney)}</h5>
+				<h5>{FormatString.Currency($TransactionsInterface.scheduled.totalMoney)}</h5>
 			</div>
 
 			<div class="d-flex ms-auto ai-e gap-1">
@@ -67,9 +68,10 @@
 				{ text: _.GetLabel('Amount') },
 				{ text: _.GetLabel('Coin') },
 				{ text: _.GetLabel('Last Payment') },
-				{ text: '', class: 'action' },
-			]}>
-			{#each $TransactionsInterface.data.scheduled.transactions as item}
+				{ text: '', class: 'action' }
+			]}
+		>
+			{#each $TransactionsInterface.scheduledTransactions as item}
 				<div class="g-r">
 					<div class="g-c">
 						{#if item.profile.description !== ''}

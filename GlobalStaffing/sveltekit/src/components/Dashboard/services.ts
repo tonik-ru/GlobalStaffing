@@ -92,8 +92,6 @@ const AccountsMethods: iAccountsMethods2 = {
 	}
 };
 
-
-
 export const AccountsInterface: Writable<iAccountsMethods2> = writable(clone(AccountsMethods));
 export const VisibleAccountsCount: Writable<number> = writable(0);
 
@@ -716,7 +714,7 @@ export class Accounts {
 		let selectedID = 0;
 		const accountID = account?.id; // NEEDS TO PULL NEW ACCOUNT TO MAKE SURE IT HAS THE LATEST NFT PAYING ACCOUNT ID
 		const refreshedAccount: iAccountView3[] = _accounts.filter((i: iAccountView3) => i.id === accountID);
-		if (!refreshedAccount.length) return
+		if (!refreshedAccount.length) return;
 		const refreshedAccountFirstItem = refreshedAccount[0];
 		const accountNFT: iAccountNFT[] = refreshedAccountFirstItem.nfts.filter((i) => i.id === nft.id);
 		// let first_accountNFT = accountNFT[0];
@@ -784,17 +782,19 @@ export class Accounts {
 						text: 'Internal Blockchain',
 						value: '5',
 						onClick: () => window.open(a.blockchainInternalURL, '_blank')
-				}
+				  }
 				: null,
 			a.typeAccount != 'bankconnector' && a.typeAccount != 'apiconnector' && a.blockchainExternalURL && !a.isCreditAccount
 				? {
 						text: a.isBB ? 'External Blockchain' : 'View Blockchain',
 						value: '6',
 						onClick: () => window.open(a.blockchainExternalURL, '_blank')
-				}
+				  }
 				: null,
 			!a.isDefault && a.typeAccount != 'rewardswallet' && a.type != eAccountType.InterestWalet ? { text: 'Unpin From Dashboard', value: a.id, onClick: () => this.favoriteAccount(a) } : null,
-			!a.favorite && !a.isDefault && a.typeAccount != 'rewardswallet' && a.type != eAccountType.InterestWalet ? { text: 'Pin To Dashboard', value: a.id, onClick: () => this.favoriteAccount(a) } : null,
+			!a.favorite && !a.isDefault && a.typeAccount != 'rewardswallet' && a.type != eAccountType.InterestWalet
+				? { text: 'Pin To Dashboard', value: a.id, onClick: () => this.favoriteAccount(a) }
+				: null,
 			// {},
 			!a.isCreditAccount ? { text: 'Edit Account', value: a.id, onClick: () => accountEdit(a) } : null,
 			// a.multiCoin ? { text: a.showSubAccounts ? 'Collapse Wallets' : ' Expand Wallets', onClick: () => a.showSubAccounts = !a.showSubAccounts } : null,
@@ -820,14 +820,14 @@ export class Accounts {
 						text: 'Internal Blockchain',
 						value: '5',
 						onClick: () => window.open(sub.blockchainInternalURL, '_blank')
-				}
+				  }
 				: null,
 			sub.typeAccount != 'bankconnector' && sub.typeAccount != 'apiconnector' && sub.blockchainExternalURL
 				? {
 						text: sub.isBB ? 'External Blockchain' : 'View Blockchain',
 						value: '6',
 						onClick: () => window.open(sub.blockchainExternalURL, '_blank')
-				}
+				  }
 				: null,
 			// { text: 'Edit Account', value: sub.id, onClick: () => accountEdit(sub) }, // disabling for subaccounts
 			!sub.isDefault && sub.typeAccount != 'rewardswallet' && !sub.isCreditAccount
@@ -877,7 +877,7 @@ export class Accounts {
 			}
 		}
 
-		const sorted: {coin: string, balance: iDashboardCollectBalances}[] = [];
+		const sorted: { coin: string; balance: iDashboardCollectBalances }[] = [];
 		for (const coin in collectArray) {
 			sorted.push({ coin: coin, balance: collectArray[coin] });
 		}
@@ -901,8 +901,7 @@ export class Accounts {
 export class Transactions {
 	getTransactions = async (walletAddress?: string, days = 30) => {
 		let toDate, fromDate;
-		const tObject: iDashboardTransactions 
-			= { recent: [], pending: [], transactionsExist: false, processed: false };
+		const tObject: iDashboardTransactions = { recent: [], pending: [], transactionsExist: false, processed: false };
 		if (walletAddress) {
 			toDate = new Date();
 			fromDate = new Date();
@@ -996,7 +995,7 @@ export class Transactions {
 		// console.log(a);
 		const isITransactionView1 = (a: iAccountNFTAsset | iTransactionView1): a is iTransactionView1 => {
 			return 'fromAddress' in a;
-		}
+		};
 
 		if (type == 'view' && isITransactionView1(a)) {
 			fullPageLoader();
@@ -1134,7 +1133,7 @@ export class Transactions {
 			modal.modalOnClose = () => {
 				this.helpClickExit('notes');
 			};
-			_TransactionsInterface.data.debit.transactions.forEach((item: iTransactionView1) => {
+			_TransactionsInterface.debitTransactions.forEach((item: iTransactionView1) => {
 				if (item.ID.toString() === transactionID) {
 					item.notes = notes;
 				}

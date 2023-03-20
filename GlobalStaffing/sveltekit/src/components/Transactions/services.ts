@@ -16,10 +16,10 @@ const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
 const modal = new ModalCreate();
 
-export const SERVER_TRANSACTIONS: Array<any> = []; // TODO: ADD REAL SERVER OBJECT TYPE
+// export const SERVER_TRANSACTIONS: any[] = []; // TODO: ADD REAL SERVER OBJECT TYPE
 
-const TransactionsMethods = {
-	ui: {
+class TransactionMethods {
+	ui = {
 		id: '',
 		cboType: '',
 		txtID: '',
@@ -38,48 +38,54 @@ const TransactionsMethods = {
 		accountType: 1,
 		resultsLoading: false,
 		activeComponent: ''
-	},
-	data: {
-		hasAid: false,
-		profiles: [],
-		scheduled: {
-			searched: false,
-			transactions: SERVER_TRANSACTIONS,
-			totalTransactions: 0,
-			totalMoney: 0
+	};
+
+	hasAid = false;
+	profiles: any[] = [];
+
+	scheduled = {
+		searched: false,
+		totalTransactions: 0,
+		totalMoney: 0
+	};
+	scheduledTransactions: any[] = [];
+
+	debit = {
+		searched: false,
+		searchSource: '',
+		headerRules: {
+			showPO: false,
+			showInvoice: false,
+			showNote: false
 		},
-		debit: {
-			searched: false,
-			searchSource: '',
-			gridHeaders: [{}],
-			headerRules: {
-				showPO: false,
-				showInvoice: false,
-				showNote: false
-			},
-			gridByAccountType: 1,
-			transactions: SERVER_TRANSACTIONS,
-			pendingRefund: 0,
-			totalTransactions: 0,
-			totalCredits: 0,
-			totalDebits: 0
-		},
-		quickBooks: {
-			searched: false,
-			requestQboStatus: 0,
-			sortColumn: 0,
-			sortDecending: true,
-			transactions: SERVER_TRANSACTIONS,
-			checkedRows: [{}]
-		}
-	},
-	modal: {
+		gridByAccountType: 1,
+
+		pendingRefund: 0,
+		totalTransactions: 0,
+		totalCredits: 0,
+		totalDebits: 0
+	};
+	debitGridHeaders: any[] = [];
+	debitTransactions: any[] = [];
+
+	quickBooks = {
+		searched: false,
+		requestQboStatus: 0,
+		sortColumn: 0,
+		sortDecending: true
+	};
+	quickBooksTransactions: any[] = [];
+	quickBooksCheckedRows: any[] = [];
+
+	modal = {
 		notes: '',
 		transactionID: '',
 		open: false
-	}
-};
-export const TransactionsInterface = writable(clone(TransactionsMethods));
+	};
+}
+
+// export const TransactionsInterface = writable(clone(TransactionsMethods));
+export const TransactionsInterface = writable(new TransactionMethods());
 
 /* Public Enum eAccountType
 None = 0
@@ -91,6 +97,7 @@ Exchange = 5
 DebitCard = 6
 InternalUse = 7
 */
+
 export class Transactions {
 	getURL = async () => {
 		const _TransactionsInterface = get(TransactionsInterface);
@@ -188,10 +195,9 @@ export class Transactions {
 		const response = await fetch.POSTJSON('getProfiles', {}, { cache: true, cacheMaxAgeSeconds: 30 });
 		if (response.ok) {
 			const data = await response.json();
-
 			updateStore.store = TransactionsInterface;
-			updateStore.object = 'data.profiles';
-			updateStore.value = data;
+			updateStore.object = 'data';
+			updateStore.value = data.profiles;
 			updateStore.update();
 		}
 	};
@@ -199,25 +205,25 @@ export class Transactions {
 	search = async (type: number) => {
 		const _TransactionsInterface = get(TransactionsInterface);
 		const sendObj: any = {};
-		let source:any = undefined;
+		let source: any = undefined;
 		sendObj['qboSyncStatus'] = -1; // always null unless type 3
 		if (type === 1) {
-			_TransactionsInterface.data.scheduled.searched = false;
-			_TransactionsInterface.data.scheduled.transactions = [];
-			_TransactionsInterface.data.scheduled.totalTransactions = 0;
-			_TransactionsInterface.data.scheduled.totalMoney = 0;
+			_TransactionsInterface.scheduled.searched = false;
+			_TransactionsInterface.scheduledTransactions = [];
+			_TransactionsInterface.scheduled.totalTransactions = 0;
+			_TransactionsInterface.scheduled.totalMoney = 0;
 			sendObj['scheduleOnly'] = true;
 			sendObj['fromDate'] = _TransactionsInterface.ui.minTxtScheduleDate;
 			sendObj['toDate'] = _TransactionsInterface.ui.maxTxtScheduleDate;
 			sendObj['profileID'] = _TransactionsInterface.ui.choScheduleProfile;
 		} else if (type === 2) {
 			// credits/debits activity
-			_TransactionsInterface.data.debit.searched = false;
-			_TransactionsInterface.data.debit.transactions = [];
-			_TransactionsInterface.data.debit.pendingRefund = 0;
-			_TransactionsInterface.data.debit.totalTransactions = 0;
-			_TransactionsInterface.data.debit.totalCredits = 0;
-			_TransactionsInterface.data.debit.totalDebits = 0;
+			_TransactionsInterface.debit.searched = false;
+			_TransactionsInterface.debitTransactions = [];
+			_TransactionsInterface.debit.pendingRefund = 0;
+			_TransactionsInterface.debit.totalTransactions = 0;
+			_TransactionsInterface.debit.totalCredits = 0;
+			_TransactionsInterface.debit.totalDebits = 0;
 			sendObj['id'] = _TransactionsInterface.ui.txtID;
 			sendObj['fromDate'] = _TransactionsInterface.ui.minTxtDebitDate;
 			sendObj['toDate'] = _TransactionsInterface.ui.maxTxtDebitDate;
@@ -241,12 +247,12 @@ export class Transactions {
 				sendObj['accountID'] = _TransactionsInterface.ui.accountID;
 				source = _TransactionsInterface.ui.accountID;
 			}
-			_TransactionsInterface.data.debit.searchSource = source;
+			_TransactionsInterface.debit.searchSource = source;
 		} else if (type === 3) {
-			_TransactionsInterface.data.quickBooks.searched = false;
-			_TransactionsInterface.data.quickBooks.transactions = [];
-			_TransactionsInterface.data.quickBooks.checkedRows = [];
-			_TransactionsInterface.data.quickBooks.requestQboStatus = _TransactionsInterface.ui.cboQBStatus;
+			_TransactionsInterface.quickBooks.searched = false;
+			_TransactionsInterface.quickBooksTransactions = [];
+			_TransactionsInterface.quickBooksCheckedRows = [];
+			_TransactionsInterface.quickBooks.requestQboStatus = _TransactionsInterface.ui.cboQBStatus;
 			sendObj['qboSyncStatus'] = _TransactionsInterface.ui.cboQBStatus;
 		}
 
@@ -264,7 +270,7 @@ export class Transactions {
 			let headerRulesInvoice = false;
 			let headerRulesNote = false;
 
-			let transactions:any[] = [];
+			let transactions: any[] = [];
 			if (Array.isArray(data)) {
 				transactions = data;
 			} else if (data.transactions && data.transactions.length) {
@@ -280,12 +286,12 @@ export class Transactions {
 							totalTransactions++;
 							totalMoney += Number(item.amount || 0);
 						}
-						item.profile = _TransactionsInterface.data.profiles.find((profile: any) => profile.id === item.destinationProfileID);
+						item.profile = _TransactionsInterface.profiles.find((profile: any) => profile.id === item.destinationProfileID);
 					});
 				}
-				_TransactionsInterface.data.scheduled.transactions = transactions;
-				_TransactionsInterface.data.scheduled.totalTransactions = totalTransactions;
-				_TransactionsInterface.data.scheduled.totalMoney = totalMoney;
+				_TransactionsInterface.scheduledTransactions = transactions;
+				_TransactionsInterface.scheduled.totalTransactions = totalTransactions;
+				_TransactionsInterface.scheduled.totalMoney = totalMoney;
 			} else if (type == 2) {
 				let totalTransactions = 0,
 					totalCredits = 0,
@@ -318,27 +324,27 @@ export class Transactions {
 						}
 					});
 				}
-				_TransactionsInterface.data.debit.transactions = transactions;
-				_TransactionsInterface.data.debit.pendingRefund = round(pendingRefund, 2);
-				_TransactionsInterface.data.debit.totalTransactions = totalTransactions;
-				_TransactionsInterface.data.debit.totalCredits = round(totalCredits, 2);
-				_TransactionsInterface.data.debit.totalDebits = round(totalDebits, 2);
+				_TransactionsInterface.debitTransactions = transactions;
+				_TransactionsInterface.debit.pendingRefund = round(pendingRefund, 2);
+				_TransactionsInterface.debit.totalTransactions = totalTransactions;
+				_TransactionsInterface.debit.totalCredits = round(totalCredits, 2);
+				_TransactionsInterface.debit.totalDebits = round(totalDebits, 2);
 
-				_TransactionsInterface.data.debit.headerRules.showPO = headerRulesPO;
-				_TransactionsInterface.data.debit.headerRules.showInvoice = headerRulesInvoice;
-				_TransactionsInterface.data.debit.headerRules.showNote = headerRulesNote;
+				_TransactionsInterface.debit.headerRules.showPO = headerRulesPO;
+				_TransactionsInterface.debit.headerRules.showInvoice = headerRulesInvoice;
+				_TransactionsInterface.debit.headerRules.showNote = headerRulesNote;
 			} else if (type == 3) {
-				_TransactionsInterface.data.quickBooks.transactions = transactions;
-				_TransactionsInterface.data.quickBooks.checkedRows = transactions.map((item: any) => Object.assign({ id: item['id'], checked: false, lock: item['lock'] }));
+				_TransactionsInterface.quickBooksTransactions = transactions;
+				_TransactionsInterface.quickBooksCheckedRows = transactions.map((item: any) => Object.assign({ id: item['id'], checked: false, lock: item['lock'] }));
 			}
 		}
 
 		if (type === 1) {
-			_TransactionsInterface.data.scheduled.searched = true;
+			_TransactionsInterface.scheduled.searched = true;
 		} else if (type === 2) {
-			_TransactionsInterface.data.debit.searched = true;
+			_TransactionsInterface.debit.searched = true;
 		} else if (type === 3) {
-			_TransactionsInterface.data.quickBooks.searched = true;
+			_TransactionsInterface.quickBooks.searched = true;
 		}
 		_TransactionsInterface.ui.resultsLoading = false;
 		updateStore.store = TransactionsInterface;
@@ -352,7 +358,7 @@ export class Transactions {
 
 	download = () => {
 		//TODO: Implement download
-		alert("Feature not available yet.")
+		alert('Feature not available yet.');
 		// const {cboType, minTxtDebitDate, maxTxtDebitDate, txtID, cboProfile, cboStatus, cboInvoice, walletAddress} = get(TransactionsInterface).ui;
 		// window.open('/Transactions?action=download&type=' + encodeURI(type)
 		//     + '&cboType=' + encodeURI(cboType)
@@ -440,7 +446,7 @@ export class Transactions {
 		const address = _TransactionsInterface.ui.walletAddress;
 		const type = _TransactionsInterface.ui.accountType;
 
-		_TransactionsInterface.data.debit.gridByAccountType = type;
+		_TransactionsInterface.debit.gridByAccountType = type;
 		/* primary, wallet or interest wallet */
 		if (
 			!_TransactionsInterface.ui.accountType ||
@@ -448,26 +454,26 @@ export class Transactions {
 			_TransactionsInterface.ui.accountType == eAccountType.StorageWallet ||
 			_TransactionsInterface.ui.accountType == eAccountType.InterestWalet
 		) {
-			_TransactionsInterface.data.debit.gridHeaders = [
+			_TransactionsInterface.debitGridHeaders = [
 				{ text: _.GetLabel('Date') },
 				{ text: _.GetLabel('Type') },
-				_TransactionsInterface.data.debit.headerRules.showInvoice ? { text: _.GetLabel('Invoice') } : {},
-				_TransactionsInterface.data.debit.headerRules.showPO ? { text: _.GetLabel('PO') } : {},
+				_TransactionsInterface.debit.headerRules.showInvoice ? { text: _.GetLabel('Invoice') } : {},
+				_TransactionsInterface.debit.headerRules.showPO ? { text: _.GetLabel('PO') } : {},
 				{ text: _.GetLabel('Recipient') },
 				{ text: _.GetLabel('Status') },
 				{ text: _.GetLabel('Source') },
 				{ text: 'Destination' },
 				{ text: _.GetLabel('Coin') },
 				{ text: _.GetLabel('Balance') },
-				_TransactionsInterface.data.debit.headerRules.showNote ? { text: _.GetLabel('Note') } : {},
+				_TransactionsInterface.debit.headerRules.showNote ? { text: _.GetLabel('Note') } : {},
 				{ text: '', class: 'action' }
 			];
 		} else if (_TransactionsInterface.ui.accountType == eAccountType.Bank) {
 			// bank
-			_TransactionsInterface.data.debit.gridHeaders = [{ text: _.GetLabel('Date') }, { text: _.GetLabel('Type') }, { text: 'Name' }, { text: 'Description' }];
+			_TransactionsInterface.debitGridHeaders = [{ text: _.GetLabel('Date') }, { text: _.GetLabel('Type') }, { text: 'Name' }, { text: 'Description' }];
 		} else if (_TransactionsInterface.ui.accountType == eAccountType.DebitCard) {
 			// DebitCard
-			_TransactionsInterface.data.debit.gridHeaders = [{ text: _.GetLabel('Date') }, { text: _.GetLabel('Type') }, { text: 'Name' }, { text: 'Description' }, { text: 'Amount' }];
+			_TransactionsInterface.debitGridHeaders = [{ text: _.GetLabel('Date') }, { text: _.GetLabel('Type') }, { text: 'Name' }, { text: 'Description' }, { text: 'Amount' }];
 		}
 
 		let param = '';
@@ -508,7 +514,7 @@ export class Transactions {
 		if (response.ok) {
 			modal.modalType = 'Success';
 			modal.modalTitle = 'Successfully saved!';
-			_TransactionsInterface.data.debit.transactions.forEach((item: any) => {
+			_TransactionsInterface.debitTransactions.forEach((item: any) => {
 				if (item.ID === transactionID) {
 					item.notes = notes;
 				}
@@ -533,7 +539,7 @@ export class Transactions {
 			selectedIDs = [id];
 		} else {
 			selectedIDs = Array.from(
-				_TransactionsInterface.data.quickBooks.checkedRows.filter((item: any) => item.checked == true),
+				_TransactionsInterface.quickBooksCheckedRows.filter((item: any) => item.checked == true),
 				(i: any) => i.id
 			);
 		}
@@ -543,10 +549,10 @@ export class Transactions {
 		});
 		if (response.ok) {
 			selectedIDs.forEach((id) => {
-				const index = _TransactionsInterface.data.quickBooks.transactions.findIndex((e: any) => e.id == id);
+				const index = _TransactionsInterface.quickBooksTransactions.findIndex((e: any) => e.id == id);
 				if (index > -1) {
-					_TransactionsInterface.data.quickBooks.transactions.splice(index, 1);
-					_TransactionsInterface.data.quickBooks.checkedRows.splice(index, 1);
+					_TransactionsInterface.quickBooksTransactions.splice(index, 1);
+					_TransactionsInterface.quickBooksCheckedRows.splice(index, 1);
 				}
 			});
 			updateStore.store = TransactionsInterface;
@@ -580,7 +586,7 @@ export class Transactions {
 			modal.modalType = 'Success';
 			modal.modalTitle = 'Successfully cancelled!';
 			const _TransactionsInterface = get(TransactionsInterface);
-			_TransactionsInterface.data.scheduled.transactions.forEach((item: any) => {
+			_TransactionsInterface.scheduledTransactions.forEach((item: any) => {
 				if (item.ID === id) {
 					item.allowCancel = false;
 					item.processState = 100;
@@ -603,7 +609,7 @@ export class Transactions {
 
 	checkAllRows = (checked: boolean) => {
 		const _TransactionsInterface = get(TransactionsInterface);
-		_TransactionsInterface.data.quickBooks.checkedRows.forEach((item: any) => {
+		_TransactionsInterface.quickBooksCheckedRows.forEach((item: any) => {
 			item.checked = checked;
 		});
 		updateStore.store = TransactionsInterface;
@@ -611,7 +617,7 @@ export class Transactions {
 		updateStore.update();
 	};
 
-	getReceipt = async (id: string, groupItems = true) => {
+	getReceipt = async (id: number, groupItems = true) => {
 		const dashboardTransactions = new DashboardTransactions();
 		await dashboardTransactions.getReceipt(id, groupItems);
 	};
