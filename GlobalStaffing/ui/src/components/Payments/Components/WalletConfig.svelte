@@ -109,13 +109,20 @@
 		<Dropdown
 			required
 			label="Exchange Provider"
+			disabled={!PaymentsInterface.objects.exchangeTypes.exchangeTypes.length}
 			items={PaymentsInterface.objects.exchangeTypes.exchangeTypes}
 			itemsConstructor="text:Value,value:ID"
 			bind:selectedValue={NewProfile.preferredExchangeProviderType}
 		/>
 	</div>
 	{#if PaymentsInterface.objects.exchangeTypes.userType == 3}
-		<Dropdown label="User Exchange Apps" required items={PaymentsInterface.objects.exchangeTypes.exchangeProviders} bind:selectedValue={NewProfile.preferredExchangeProviderAppID} />
+		<Dropdown
+			label="User Exchange Apps"
+			required
+			items={PaymentsInterface.objects.exchangeTypes.exchangeProviders}
+			disabled={!PaymentsInterface.objects.exchangeTypes.exchangeProviders.length}
+			bind:selectedValue={NewProfile.preferredExchangeProviderAppID}
+		/>
 	{/if}
 {/if}
 
