@@ -67,7 +67,7 @@ Partial Class frmMassiveMove
         Me.btnOk.Name = "btnOk"
         Me.btnOk.Size = New System.Drawing.Size(315, 45)
         Me.btnOk.TabIndex = 2
-        Me.btnOk.Text = "Move and Convert Coins"
+        Me.btnOk.Text = "Move and Exchange Coins"
         Me.btnOk.UseVisualStyleBackColor = True
         '
         'frmMassiveMove
