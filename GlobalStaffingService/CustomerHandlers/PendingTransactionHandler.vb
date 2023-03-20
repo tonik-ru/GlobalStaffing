@@ -4090,6 +4090,10 @@ Public Class PendingTransactionHandler
                             Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, feeAmount * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
                         End If
                         'End If
+                    Else
+                        If T.type = eTransactionType.ServiceReplenish Then
+                            Await InsertTransactionFeeAsync(T.id, 0, T.toAmountFiat, T.toAmountFiat, eTransactrionFeeType.Gas, T.txID, 0).ConfigureAwait(False)
+                        End If
                     End If
 
                 ElseIf T.type = eTransactionType.ServiceFee Then
