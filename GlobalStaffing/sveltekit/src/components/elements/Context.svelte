@@ -61,9 +61,9 @@
 	});
 
 	/* document event to detect clicks outside element, will close context menu */
-	const documentClick = (event: any) => {
+	const documentClick = (event: MouseEvent) => {
 		if (!event) return;
-		let t = event.target;
+		let t = event.target as Element;
 		if (!$device.desktop) {
 			if (t.closest('.cupertino-pane-wrapper') || t.classList.contains('cupertino-pane-wrapper')) {
 				if (!keepOpen && (t.classList.contains('gs_cm_item') || t.closest('.gs_cm_item') || t.closest('.bbHM_item') || t.classList.contains('bbHM_item'))) {
@@ -103,15 +103,15 @@
 						t.classList.add('active');
 					}
 				} else if (t.closest('.gs_cm_item')) {
-					if (t.closest('.gs_cm_item').classList.contains('active')) {
-						t.closest('.gs_cm_item').classList.remove('active');
+					if (t.closest('.gs_cm_item')?.classList.contains('active')) {
+						t.closest('.gs_cm_item')?.classList.remove('active');
 					} else {
 						if (single) {
 							ref?.querySelectorAll('.gs_cm_item').forEach((el: any) => {
 								el.classList.remove('active');
 							});
 						}
-						t.closest('.gs_cm_item').classList.add('active');
+						t.closest('.gs_cm_item')?.classList.add('active');
 					}
 				}
 			}
