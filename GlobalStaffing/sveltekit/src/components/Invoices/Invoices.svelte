@@ -37,7 +37,7 @@
 
 	const handleMouseEvent = (b: boolean) => (event: any) => {
 		rowActions(event, b);
-	}
+	};
 </script>
 
 <!-- ##################### -->
@@ -48,7 +48,8 @@
 		? 'Requests'
 		: !$InvoicesInterface.states.invoiceID || $InvoicesInterface.states.invoiceID == -1
 		? 'New Request'
-		: 'Request #' + $InvoicesInterface.states.invoiceID}>
+		: 'Request #' + $InvoicesInterface.states.invoiceID}
+>
 	<svelte:fragment slot="button">
 		{#if !$InvoicesInterface.states.editInvoice}
 			<Button text="New Request" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={() => invoices.loadInvoice()} />
@@ -96,7 +97,8 @@
 										text={invoice['invoiceStatus'] == 2 || invoice['invoiceStatus'] == 4 ? 'Pay' : 'View'}
 										kind="primary"
 										data-tip="Pay Invoice"
-										onClick={() => viewInvoice(invoice['publicURL'])} />
+										onClick={() => viewInvoice(invoice['publicURL'])}
+									/>
 									<Button icon="clipboard" size="sm" kind="default" data-tip="Copy Invoice Link" clipboard={String(invoiceURL(invoice['publicURL']))} />
 								</div>
 							</div>
@@ -145,11 +147,12 @@
 								</Device>
 								<Context
 									items={[
-										invoice['invoiceStatus'] != 1 ? { text: 'Edit Invoice', onClick: () => invoices.loadInvoice(invoice) } : undefined,
+										invoice['invoiceStatus'] != 1 ? { text: 'Edit Invoice', onClick: () => invoices.loadInvoice(invoice) } : null,
 										{ text: 'View Invoice', onClick: () => viewInvoice(invoice['publicURL']) },
 										{ text: 'Find Unclaimed Transaction', onClick: () => invoices.findUnclaimed(invoice['id']) },
-										{ text: 'Delete', onClick: () => invoices.deleteInvoice(invoice['id']) },
-									]} />
+										{ text: 'Delete', onClick: () => invoices.deleteInvoice(invoice['id']) }
+									]}
+								/>
 							</div>
 						</div>
 					</div>
@@ -173,7 +176,8 @@
 					<span class="db"
 						>{$InvoicesInterface.objects.paymentMethods['recipient'].city}
 						{$InvoicesInterface.objects.paymentMethods['recipient'].state}
-						{$InvoicesInterface.objects.paymentMethods['recipient'].zip}</span>
+						{$InvoicesInterface.objects.paymentMethods['recipient'].zip}</span
+					>
 					<span class="db">{$InvoicesInterface.objects.paymentMethods['recipient'].email}</span>
 				</div>
 				<div class="col-12 col-lg-6 text-end">
@@ -191,13 +195,7 @@
 	{/if}
 
 	{#if $InvoicesInterface.unclaimedTransactions && $InvoicesInterface.unclaimedTransactions.length > 0}
-		<ModalHandler
-			type="Modal"
-			title="Map Transaction to Invoice"
-			validate="mapTransactionsList"
-			width="800"
-			bind:open={$InvoicesInterface.unclaimedModal}
-			on:submit={() => invoices.mapUnclaimer()}>
+		<ModalHandler type="Modal" title="Map Transaction to Invoice" validate="mapTransactionsList" width="800" bind:open={$InvoicesInterface.unclaimedModal} on:submit={() => invoices.mapUnclaimer()}>
 			{#if $InvoicesInterface.unclaimedCurrentInvoice}
 				<table class="styled wa tiny ss bg-white mb-5">
 					<tr>
@@ -217,7 +215,8 @@
 						<td
 							>{$InvoicesInterface.unclaimedCurrentInvoice.recipient.name}{$InvoicesInterface.unclaimedCurrentInvoice.recipient.email
 								? ` (${$InvoicesInterface.unclaimedCurrentInvoice.recipient.email})`
-								: ''}</td>
+								: ''}</td
+						>
 					</tr>
 				</table>
 

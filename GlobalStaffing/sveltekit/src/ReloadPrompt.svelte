@@ -1,135 +1,133 @@
 <script context="module">
 	export let registeredSWR;
-	export let updateSW;	
+	export let updateSW;
 </script>
 
 <script lang="ts">
-	import { onDestroy } from 'svelte';
-	import { useRegisterSW } from 'virtual:pwa-register/svelte';
-	import { SvgIcon } from './services/elements';
-	import { LoginInterface } from './components/Login/services';
-	import { swInstallingState } from './services/misc/types';
+	// import { onDestroy } from 'svelte';
+	// // import { useRegisterSW } from 'virtual:pwa-register/svelte';
+	// import { SvgIcon } from './services/elements';
+	// import { LoginInterface } from './components/Login/services';
+	// import { eSwInstallingState } from './services/misc/types';
 
+	// let swrInterval: NodeJS.Timer | null = null;
+	// let installingWorkerState = eSwInstallingState.initial;
 
-	let swrInterval: NodeJS.Timer | null = null;
-	let installingWorkerState = swInstallingState.initial;
+	// onDestroy(() => {
+	// 	if (swrInterval) {
+	// 		clearInterval(swrInterval);
+	// 		swrInterval = null;
+	// 	}
+	// });
 
-	onDestroy(() => {
-		if (swrInterval) {
-			clearInterval(swrInterval);
-			swrInterval = null;
-		}
-	});
+	// const { offlineReady, needRefresh, updateServiceWorker } = useRegisterSW({
+	// 	immediate: true,
+	// 	onRegistered(swr: ServiceWorkerRegistration | undefined) {
+	// 		registeredSWR = swr;
+	// 		console.log(`SW registered: ${swr}`);
+	// 		if (swr) {
+	// 			swr.update();
+	// 			swrInterval = setInterval(() => {
+	// 				swr.update();
+	// 			}, 1 * 60 * 1000); // 1 minute
 
-	const { offlineReady, needRefresh, updateServiceWorker } = useRegisterSW({
-		immediate: true,
-		onRegistered(swr: ServiceWorkerRegistration | undefined) {
-			registeredSWR = swr;
-			console.log(`SW registered: ${swr}`);
-			if (swr) {
-				swr.update();
-				swrInterval = setInterval(() => {
-					swr.update();
-				}, 1 * 60 * 1000); // 1 minute
+	// 			swr.addEventListener('updatefound', async () => {
+	// 				if (swr.installing) {
+	// 					const cacheNames = await caches.keys();
+	// 					if (cacheNames.length > 0 && (await isBBABundleCssMissing())) {
+	// 						const appStartLoader = document.getElementById('appStartLoader');
+	// 						if (!appStartLoader) {
+	// 							const div = document.createElement('div');
+	// 							div.setAttribute('id', 'appStartLoader');
+	// 							div.setAttribute('class', 'loadingAnimation visible');
+	// 							document.body.appendChild(div);
+	// 						}
+	// 					}
+	// 					const installingWorker = swr.installing || swr.waiting;
+	// 					installingWorker.addEventListener('statechange', () => {
+	// 						if (installingWorker.state === eSwInstallingState.activated) {
+	// 							document.getElementById('appStartLoader')?.remove();
+	// 							installingWorkerState = eSwInstallingState.activated;
+	// 						} else if (installingWorker.state === eSwInstallingState.activating) {
+	// 							installingWorkerState = eSwInstallingState.activating;
+	// 						} else if (installingWorker.state === eSwInstallingState.installed) {
+	// 							installingWorkerState = eSwInstallingState.installed;
+	// 						} else if (installingWorker.state === eSwInstallingState.installing) {
+	// 							installingWorkerState = eSwInstallingState.installing;
+	// 						} else if (installingWorker.state === eSwInstallingState.parsed) {
+	// 							installingWorkerState = eSwInstallingState.parsed;
+	// 						} else if (installingWorker.state === eSwInstallingState.redundant) {
+	// 							installingWorkerState = eSwInstallingState.redundant;
+	// 						}
+	// 					});
+	// 				}
+	// 			});
+	// 		}
+	// 	},
+	// 	onRegisterError(error: any) {
+	// 		console.log('SW registration error', error);
+	// 	},
+	// 	onNeedRefresh() {}
+	// });
+	// updateSW = updateServiceWorker;
+	// const autoUpdateSW = async () => {
+	// 	console.log('auto update cache');
+	// 	close();
+	// 	await updateServiceWorker(true);
+	// 	installingWorkerState = eSwInstallingState.initial;
+	// };
 
-				swr.addEventListener('updatefound', async () => {
-					if (swr.installing) {
-						const cacheNames = await caches.keys();
-						if (cacheNames.length > 0 && (await isBBABundleCssMissing())) {
-							const appStartLoader = document.getElementById('appStartLoader');
-							if (!appStartLoader) {
-								const div = document.createElement('div');
-								div.setAttribute('id', 'appStartLoader');
-								div.setAttribute('class', 'loadingAnimation visible');
-								document.body.appendChild(div);
-							}
-						}
-						const installingWorker = swr.installing || swr.waiting;
-						installingWorker.addEventListener('statechange', () => {
-							if (installingWorker.state === swInstallingState.activated) {
-								document.getElementById('appStartLoader')?.remove();
-								installingWorkerState = swInstallingState.activated;
-							} else if (installingWorker.state === swInstallingState.activating) {
-								installingWorkerState = swInstallingState.activating;
-							} else if (installingWorker.state === swInstallingState.installed) {
-								installingWorkerState = swInstallingState.installed;
-							} else if (installingWorker.state === swInstallingState.installing) {
-								installingWorkerState = swInstallingState.installing;
-							} else if (installingWorker.state === swInstallingState.parsed) {
-								installingWorkerState = swInstallingState.parsed;
-							} else if (installingWorker.state === swInstallingState.redundant) {
-								installingWorkerState = swInstallingState.redundant;
-							}
-						});
-					}
-				});
-			}
-		},
-		onRegisterError(error: any) {
-			console.log('SW registration error', error);
-		},
-		onNeedRefresh() {},
-	});
-	updateSW = updateServiceWorker;
-	const autoUpdateSW = async () => {
-		console.log('auto update cache');
-		close();
-		await updateServiceWorker(true);
-		installingWorkerState = swInstallingState.initial;
-	};
+	// function close() {
+	// 	offlineReady.set(false);
+	// 	needRefresh.set(false);
+	// }
 
-	function close() {
-		offlineReady.set(false);
-		needRefresh.set(false);
-	}
+	// const isBBABundleCssMissing = async () => {
+	// 	return new Promise((resolve, reject) => {
+	// 		const links = Array.prototype.slice.call(document.getElementsByTagName('link'));
+	// 		links.forEach(async (link) => {
+	// 			if (link.getAttribute('href').startsWith('/build/bba-bundle') && (link.sheet?.cssRules?.length == undefined || link.sheet?.cssRules?.length == 0)) {
+	// 				resolve(true);
+	// 			}
+	// 		});
+	// 		resolve(false);
+	// 	});
+	// };
 
-	const isBBABundleCssMissing = async () => {
-		return new Promise((resolve, reject) => {
-			const links = Array.prototype.slice.call(document.getElementsByTagName('link'));
-			links.forEach(async (link) => {
-				if (link.getAttribute('href').startsWith('/build/bba-bundle') && (link.sheet?.cssRules?.length == undefined || link.sheet?.cssRules?.length == 0)) {
-					resolve(true);
-				}
-			});
-			resolve(false);
-		});
-	};
+	// const refresh = async () => {
+	// 	if (
+	// 		($needRefresh || $offlineReady) &&
+	// 		(installingWorkerState === eSwInstallingState.initial || installingWorkerState === eSwInstallingState.installed || installingWorkerState === eSwInstallingState.activated)
+	// 	) {
+	// 		if (window.location.pathname != '/login') {
+	// 			if (await isBBABundleCssMissing()) {
+	// 				let cacheNames = await caches.keys();
+	// 				if (cacheNames.length > 1) {
+	// 					cacheNames.sort((cacheNameA, cacheNameB) => {
+	// 						const versionA = Number(cacheNameA.split('-')[0]);
+	// 						const versionB = Number(cacheNameB.split('-')[0]);
 
-	const refresh = async () => {
-		if (
-			($needRefresh || $offlineReady) &&
-			(installingWorkerState === swInstallingState.initial || installingWorkerState === swInstallingState.installed || installingWorkerState === swInstallingState.activated)
-		) {
-			if (window.location.pathname != '/login') {
-				if (await isBBABundleCssMissing()) {
-					let cacheNames = await caches.keys();
-					if (cacheNames.length > 1) {
-						cacheNames.sort((cacheNameA, cacheNameB) => {
-							const versionA = Number(cacheNameA.split('-')[0]);
-							const versionB = Number(cacheNameB.split('-')[0]);
+	// 						return versionB - versionA;
+	// 					});
+	// 					cacheNames = cacheNames.slice(1);
+	// 					cacheNames.forEach(async (cacheName) => {
+	// 						await caches.delete(cacheName);
+	// 					});
+	// 				}
+	// 				window.location.reload();
+	// 			}
+	// 		} else if (window.location.pathname == '/login' && window.location.search == '' && $LoginInterface && $LoginInterface.screens?.login && $LoginInterface.states?.login) {
+	// 			await autoUpdateSW();
+	// 		}
+	// 	}
+	// };
 
-							return versionB - versionA;
-						});
-						cacheNames = cacheNames.slice(1);
-						cacheNames.forEach(async (cacheName) => {
-							await caches.delete(cacheName);
-						});
-					}
-					window.location.reload();
-				}
-			} else if (window.location.pathname == '/login' && window.location.search == '' && $LoginInterface && $LoginInterface.screens?.login && $LoginInterface.states?.login) {
-				await autoUpdateSW();
-			}
-		}
-	};
-
-	$: if ($needRefresh || $offlineReady || installingWorkerState) {
-		refresh();
-	}
+	// $: if ($needRefresh || $offlineReady || installingWorkerState) {
+	// 	refresh();
+	// }
 </script>
 
-<!-- {#key $needRefresh || $offlineReady || swInstallingState} -->
-{#if $needRefresh && window.location.pathname != '/login'}
+<!-- {#if $needRefresh && window.location.pathname != '/login'}
 	<div class="pwa-toast" role="alert">
 		<div class="message fs100 d-flex flex-row gap-3 ai-c lh-1">
 			<span class="">A new version is available</span>
@@ -139,9 +137,7 @@
 			</span>
 		</div>
 	</div>
-{/if}
-
-<!-- {/key} -->
+{/if} -->
 <style>
 	.pwa-toast {
 		color: white;

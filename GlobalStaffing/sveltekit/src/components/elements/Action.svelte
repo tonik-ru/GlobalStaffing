@@ -4,7 +4,7 @@
 	import type { ComponentType } from 'svelte';
 
 	export let id = '',
-		onClick: () => void,
+		onClick: undefined | (() => void) = undefined,
 		POSTURL: string = '', // API URL where to submit serialized string after validating included form elements // checks automatically
 		POSTJSON: unknown = undefined,
 		POSTJSONSAVE: unknown = undefined,

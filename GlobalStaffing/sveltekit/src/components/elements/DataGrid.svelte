@@ -29,7 +29,7 @@
 		fixColWidths = false, // recommended to set to true when using with virtual list
 		// dynamic tables
 		dynamicData: any = [],
-		dynamicHeaders: Array<iDataGridDynamicHeader> = [],
+		dynamicHeaders: (iDataGridDynamicHeader | null)[] = [],
 		headerConstructor = '',
 		columnConstructor = '',
 		tabletColumnsIndex: string | undefined = undefined,
@@ -68,7 +68,7 @@
 
 	let ref: HTMLDivElement,
 		gridRows: HTMLElement,
-		THs: {text: string, value: number}[] = [],
+		THs: { text: string; value: number }[] = [],
 		searchString = '',
 		isSearching = false,
 		recSearchTmr: NodeJS.Timeout,
@@ -158,19 +158,19 @@
 				switch (c) {
 					case 'text':
 						headerTextKey = cRepl;
-						if (dynamicHeaders.length > 0 && dynamicHeaders[0][headerTextKey] == undefined) {
+						if (dynamicHeaders.length > 0 && dynamicHeaders[0] && dynamicHeaders[0][headerTextKey] == undefined) {
 							headerTextKey = 'text';
 						}
 						break;
 					case 'class':
 						headerClassKey = cRepl;
-						if (dynamicHeaders.length > 0 && dynamicHeaders[0][headerClassKey] == undefined) {
+						if (dynamicHeaders.length > 0 && dynamicHeaders[0] && dynamicHeaders[0][headerClassKey] == undefined) {
 							headerClassKey = 'class';
 						}
 						break;
 					case 'type':
 						headerTypeKey = cRepl;
-						if (dynamicHeaders.length > 0 && dynamicHeaders[0][headerTypeKey] == undefined) {
+						if (dynamicHeaders.length > 0 && dynamicHeaders[0] && dynamicHeaders[0][headerTypeKey] == undefined) {
 							headerTypeKey = 'type';
 						}
 						break;
@@ -731,7 +731,7 @@
 								class:pinnedHeader={(pinColumnIndex && pinColumnIndex.includes(i.toString())) || (pinLast && i == parseInt(pinLast))}
 								class:sortable={sortable && header.id}
 								class:pt5={$device.tablet || $device.mobile}
-								on:click={!noApiSorting && sortable && header.id ? () => handleSorting(header.id) : undefined}
+								on:click={!noApiSorting && sortable && header.id ? () => (header ? handleSorting(header.id) : undefined) : undefined}
 							>
 								{#if header.component}
 									{#if header.component == 'CheckboxBasic'}

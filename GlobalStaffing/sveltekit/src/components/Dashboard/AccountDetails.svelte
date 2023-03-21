@@ -33,7 +33,7 @@
 	import { gotoAdvanced } from '../../services/utilities/urls';
 
 	export let open = false;
-	export let data: iAccountView3|undefined;
+	export let data: iAccountView3 | undefined;
 
 	const coreAccounts = new Accounts();
 	const core = new Transactions();
@@ -49,15 +49,15 @@
 		}
 	}
 
-	let walletAddress = data != undefined ? data.address : "";
+	let walletAddress = data != undefined ? data.address : '';
 	let activityDays = 3;
 	let showingMore = false;
 	let tippyIntance: DelegateInstance<Props>[] = [];
-	let blockchainExternalURL = data ? data.blockchainExternalURL : ""
-	let blockchainInternalURL = data ? data.blockchainInternalURL : ""
-	let accountAddress = data ? data.address : ""
-	let balanceLastError = data ? data.balanceLastError : ""
-	let accountID = data ? data.id : ""
+	let blockchainExternalURL = data ? data.blockchainExternalURL : '';
+	let blockchainInternalURL = data ? data.blockchainInternalURL : '';
+	let accountAddress = data ? data.address : '';
+	let balanceLastError = data ? data.balanceLastError : '';
+	let accountID = data ? data.id : '';
 
 	onMount(async () => {
 		if (data && data.nfts && data.nfts.length > 0) {
@@ -179,8 +179,8 @@
 				</div>
 				<div class="d-flex jc-c flex-column gap-2 px-4 p-md-0 px-md-0">
 					{#if !data.nftStore && !data.multiCoin}
-						{#if data.typeAccount != 'apiconnector'}
-							<Button text="Account Activity" size="sm" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={() => accountActivity(data)} />
+						{#if data && data.typeAccount != 'apiconnector'}
+							<Button text="Account Activity" size="sm" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={() => (data ? accountActivity(data) : undefined)} />
 						{/if}
 						{#if data.typeAccount != 'debitcard' && data.typeAccount != 'bankconnector' && data.typeAccount != 'apiconnector'}
 							{#if data.isBB}
@@ -553,7 +553,7 @@
 		kind="crystal"
 		on:close={() => core.helpClickExit()}
 		bind:open={$AccountsInterface.modals.HelpDeskModal.open}
-		addonData={{ transactionID: accountID, lastError: "data.lastError", balanceLastError:balanceLastError }}
+		addonData={{ transactionID: accountID, lastError: 'data.lastError', balanceLastError: balanceLastError }}
 	/>
 {/if}
 
