@@ -264,8 +264,8 @@
 			if (!ref) return;
 			let el_Head = ref.querySelector('.g-h');
 			if (!el_Head) return;
-			let el_THs = el_Head.querySelectorAll('.g-c');
-			el_THs.forEach((t: any) => {
+			let el_THs = el_Head.querySelectorAll('.g-c') as NodeListOf<HTMLElement>;
+			el_THs.forEach((t: HTMLElement) => {
 				let w = t.offsetWidth + 'px';
 				t.style.width = w;
 				t.style.minWidth = w;
