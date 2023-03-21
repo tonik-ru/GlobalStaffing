@@ -1765,4 +1765,12 @@ declare global {
 		icon?: string;
 		onClick: () => void;
 	}
+
+	interface iDataGridDynamicHeader {
+		text: string;
+		class?: string;
+		id?: string | number;
+		col?: number;
+		component?: string;
+	}
 }

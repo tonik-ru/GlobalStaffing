@@ -19,26 +19,26 @@
 		compact = false,
 		selectable = false,
 		sortable = false,
-		sortingID: any = undefined,
+		sortingID: string | number | undefined = undefined,
 		sortDecending = false,
 		headerCheckboxChecked = false,
 		noApiSorting: boolean = false,
-		sortableColumnsIndex: any = undefined,
+		sortableColumnsIndex: string | string[] | undefined = undefined,
 		allowHorizontalScroll = false,
 		stickyHeader = true,
 		fixColWidths = false, // recommended to set to true when using with virtual list
 		// dynamic tables
 		dynamicData: any = [],
-		dynamicHeaders: Array<any> = [],
+		dynamicHeaders: Array<iDataGridDynamicHeader> = [],
 		headerConstructor = '',
 		columnConstructor = '',
-		tabletColumnsIndex: any = undefined,
-		mobileColumnsIndex: any = undefined,
-		pinColumnIndex: any = undefined,
-		pinnedLeftValues: any = [], // for using value on slotted rows
-		filterColumns: any = undefined,
-		pinLast: any = undefined,
-		pinLastLeft: any = null;
+		tabletColumnsIndex: string | undefined = undefined,
+		mobileColumnsIndex: string | string[] | undefined = undefined,
+		pinColumnIndex: string | string[] | undefined = undefined,
+		pinnedLeftValues: number[] = [], // for using value on slotted rows
+		filterColumns: string | string[] | undefined = undefined,
+		pinLast: string | undefined = undefined,
+		pinLastLeft: number | null = null;
 
 	let headerTextKey = 'text';
 	let headerTypeKey = 'type';
@@ -63,14 +63,14 @@
 		mobileColumnsIndex = tabletColumnsIndex;
 	}
 
-	if (mobileColumnsIndex && mobileColumnsIndex.indexOf(',') > -1) {
+	if (mobileColumnsIndex && mobileColumnsIndex.indexOf(',') > -1 && typeof mobileColumnsIndex === 'string') {
 		mobileColumnsIndex = mobileColumnsIndex.split(',');
 	}
-	if (sortableColumnsIndex && sortableColumnsIndex.indexOf(',') > -1) {
+	if (sortableColumnsIndex && sortableColumnsIndex.indexOf(',') > -1 && typeof sortableColumnsIndex === 'string') {
 		// for using this sortable noApiSorting must be set to true
 		sortableColumnsIndex = sortableColumnsIndex.split(',');
 	}
-	if (filterColumns && filterColumns.indexOf(',') > -1) {
+	if (filterColumns && filterColumns.indexOf(',') > -1 && typeof filterColumns === 'string') {
 		filterColumns = filterColumns.split(',');
 	}
 
@@ -105,11 +105,11 @@
 		refGridHeaderH = 0,
 		pageHeaderH = 0;
 
-	if (sortableColumnsIndex && sortableColumnsIndex.indexOf(',') > -1) {
+	if (sortableColumnsIndex && sortableColumnsIndex.indexOf(',') > -1 && typeof sortableColumnsIndex === 'string') {
 		sortableColumnsIndex = sortableColumnsIndex.split(',');
 	}
 
-	if (pinColumnIndex && pinColumnIndex.indexOf(',') > -1) {
+	if (pinColumnIndex && pinColumnIndex.indexOf(',') > -1 && typeof pinColumnIndex === 'string') {
 		pinColumnIndex = pinColumnIndex.split(',');
 	}
 
@@ -429,7 +429,7 @@
 		}
 	};
 
-	const handleSorting = (id: string | number) => {
+	const handleSorting = (id: string | number | undefined) => {
 		sortingID = id;
 		if (prevSortingID != sortingID) {
 			sortDecending = false;
