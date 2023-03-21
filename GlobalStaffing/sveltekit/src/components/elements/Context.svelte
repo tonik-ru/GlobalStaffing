@@ -18,13 +18,7 @@
 	import { BottomSheet } from '../../services/elements';
 
 	/* Element options */
-	export let items: ({
-		text: string;
-		class?: string;
-		value?: string | number;
-		icon?: string;
-		onClick: () => void;
-	} | null)[] = [];
+	export let items: (iContextItem | null)[] = [];
 	export let keepOpen = false; // if true it will keep context menu open when item is clicked
 	export let activate = false; // will toggle active class on item when clicked
 	export let single = false; // works with activate prop, it will only allow one item to be active at a time
@@ -166,7 +160,7 @@
 			// _BSCreate.title = 'title';
 			_BSCreate.items = items;
 			// _BSCreate.itemsConstructor = itemsConstructor;
-			_BSCreate.onSelect = (selectedValue: any, item: any) => handleBSItemSelect(selectedValue, item);
+			_BSCreate.onSelect = (selectedValue: string | number, item: iContextItem) => handleBSItemSelect(selectedValue, item);
 			_BSCreate.onClose = () => handleClose;
 			_BSCreate.create();
 		}
@@ -178,7 +172,7 @@
 		_BSCreate = undefined;
 	};
 
-	const handleBSItemSelect = (selectedValue: any, item: any) => {
+	const handleBSItemSelect = (selectedValue: string | number, item: iContextItem) => {
 		open = false;
 		handleBSClose();
 		selectedValue = selectedValue;

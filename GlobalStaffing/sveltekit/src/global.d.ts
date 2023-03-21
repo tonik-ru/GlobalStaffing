@@ -1757,4 +1757,12 @@ declare global {
 		name: string;
 		tabs: Array<iTabs>;
 	}
+
+	interface iContextItem {
+		text: string;
+		class?: string;
+		value?: string | number;
+		icon?: string;
+		onClick: () => void;
+	}
 }
