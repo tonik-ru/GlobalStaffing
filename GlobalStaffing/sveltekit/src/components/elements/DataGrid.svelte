@@ -570,7 +570,7 @@
 		}
 	};
 
-	const handleTouch = (e: any) => {
+	const handleTouch = (e: TouchEvent) => {
 		if (touchendX && e.changedTouches[0].screenX < touchendX) touchDirection = 'left';
 		if (touchendX && e.changedTouches[0].screenX > touchendX) touchDirection = 'right';
 		setTimeout(() => {
@@ -596,7 +596,7 @@
 			}
 
 			// removing .toggled from untracked element
-			gridRows.querySelectorAll('div.g-r').forEach((element: any) => {
+			gridRows.querySelectorAll('div.g-r').forEach((element: Element) => {
 				if (element.classList.contains('g-r-toggled')) {
 					element.classList.remove('g-r-toggled');
 				}
