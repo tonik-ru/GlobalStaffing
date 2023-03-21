@@ -350,7 +350,7 @@
 					searchResultItems = searchItems;
 				}
 			} else {
-				var filter, table, tr: any, td, i, txtValue;
+				var filter, table, tr: NodeListOf<HTMLElement>, td, i, txtValue;
 				filter = searchString.toUpperCase();
 				table = document.getElementById(id);
 				tr = table?.querySelectorAll('.g-r');
@@ -543,7 +543,7 @@
 		// resetWindow(); // redundency, it shouldn't call in this method
 	};
 
-	const wheelScroll = (e: any) => {
+	const wheelScroll = (e: WheelEvent) => {
 		if (!e.shiftKey) return;
 		const race = Math.abs(e.deltaY) * 4;
 		let direction = e.deltaY > 0 ? 'right' : 'left',
