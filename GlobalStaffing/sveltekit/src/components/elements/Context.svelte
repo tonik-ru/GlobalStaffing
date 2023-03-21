@@ -18,13 +18,13 @@
 	import { BottomSheet } from '../../services/elements';
 
 	/* Element options */
-	export let items: {
+	export let items: ({
 		text: string;
 		class?: string;
-		value?: string;
+		value?: string | number;
 		icon?: string;
 		onClick: () => void;
-	}[] = [];
+	} | null)[] = [];
 	export let keepOpen = false; // if true it will keep context menu open when item is clicked
 	export let activate = false; // will toggle active class on item when clicked
 	export let single = false; // works with activate prop, it will only allow one item to be active at a time
@@ -123,8 +123,8 @@
 		context.style.top = position + 'px';
 	};
 
-	const handleOpen = (target: any) => {
-		open = ref?.contains(target) ? !open : false;
+	const handleOpen = (target: EventTarget | null) => {
+		open = ref?.contains(target as Node) ? !open : false;
 		if (!open) return;
 		document.addEventListener('click', documentClick, true);
 		if (body) {
@@ -133,10 +133,10 @@
 
 		if ($device.desktop) {
 			setTimeout(() => {
-				let context: HTMLElement = target.querySelector('.gs_cmw');
-				let contextPosition = context.getBoundingClientRect();
+				let context: HTMLElement | null = (target as Element).querySelector('.gs_cmw');
+				let contextPosition = context?.getBoundingClientRect();
 
-				if (window.innerHeight < contextPosition.top + context.offsetHeight) {
+				if ((contextPosition && context?.offsetHeight) && window.innerHeight < contextPosition.top + context.offsetHeight) {
 					// let topPosition = (window.innerHeight + window.scrollY) - (contextPosition.top + context.offsetHeight);
 					let topPosition = window.innerHeight - (contextPosition.top + context.offsetHeight);
 					setMenuTopPosition(context, topPosition);
@@ -187,7 +187,7 @@
 		}
 	};
 
-	const handleClick = (event: any) => {
+	const handleClick = (event: tMouseEventH) => {
 		handleOpen(event.target);
 	}
 </script>
