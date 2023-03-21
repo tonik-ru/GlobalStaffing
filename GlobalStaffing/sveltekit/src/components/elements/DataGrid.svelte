@@ -525,8 +525,8 @@
 				cloneHdr.style.width = ref.offsetWidth + 'px';
 				cloneHdr.style.height = refGridHeader.offsetHeight + 'px';
 
-				let o_gc: any = hdr.querySelectorAll('.g-c'),
-					clone_gc: any = cloneHdr.querySelectorAll('.g-c');
+				let o_gc = hdr.querySelectorAll('.g-c') as NodeListOf<HTMLElement>,
+					clone_gc = cloneHdr.querySelectorAll('.g-c') as NodeListOf<HTMLElement>;
 				for (let i in o_gc) {
 					if (clone_gc[i] && typeof clone_gc[i] == 'object' && o_gc[i]) {
 						clone_gc[i].style.width = o_gc[i].offsetWidth + 'px';
