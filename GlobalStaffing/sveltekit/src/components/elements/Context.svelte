@@ -18,7 +18,13 @@
 	import { BottomSheet } from '../../services/elements';
 
 	/* Element options */
-	export let items: any = [];
+	export let items: {
+		text: string;
+		class?: string;
+		value?: string;
+		icon?: string;
+		onClick: () => void;
+	}[] = [];
 	export let keepOpen = false; // if true it will keep context menu open when item is clicked
 	export let activate = false; // will toggle active class on item when clicked
 	export let single = false; // works with activate prop, it will only allow one item to be active at a time
@@ -35,7 +41,7 @@
 	export const onClick = undefined;
 	export let replaceCloseIcon = true;
 
-	export let ref: any = null; /** Obtain a reference to the button HTML element */
+	export let ref: HTMLDivElement | null = null; /** Obtain a reference to the button HTML element */
 	export let open = false;
 
 	let body = document.body;
@@ -90,7 +96,7 @@
 						t.classList.remove('active');
 					} else {
 						if (single) {
-							ref.querySelectorAll('.gs_cm_item').forEach((el: any) => {
+							ref?.querySelectorAll('.gs_cm_item').forEach((el: any) => {
 								el.classList.remove('active');
 							});
 						}
@@ -101,7 +107,7 @@
 						t.closest('.gs_cm_item').classList.remove('active');
 					} else {
 						if (single) {
-							ref.querySelectorAll('.gs_cm_item').forEach((el: any) => {
+							ref?.querySelectorAll('.gs_cm_item').forEach((el: any) => {
 								el.classList.remove('active');
 							});
 						}
@@ -118,7 +124,7 @@
 	};
 
 	const handleOpen = (target: any) => {
-		open = ref.contains(target) ? !open : false;
+		open = ref?.contains(target) ? !open : false;
 		if (!open) return;
 		document.addEventListener('click', documentClick, true);
 		if (body) {
