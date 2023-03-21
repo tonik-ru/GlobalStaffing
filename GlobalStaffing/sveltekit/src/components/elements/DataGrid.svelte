@@ -220,9 +220,10 @@
 		}
 	};
 
-	const changeSort = (event: any) => {
+	const changeSort = (event: MouseEvent) => {
 		if (event && event.target) {
-			let th = event.target.closest('div.g-c'),
+			const target = event.target as Element;
+			let th = target.closest('div.g-c'),
 				_THs = Array.prototype.slice.call(ref.querySelectorAll('div.g-h > div.g-c'));
 			/* converting to Array for getting the div index from th reference */
 
