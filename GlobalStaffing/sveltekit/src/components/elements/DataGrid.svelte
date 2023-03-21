@@ -46,19 +46,6 @@
 	let columnTextKey = 'text';
 	let columnTypeKey = 'type';
 
-	interface header {
-		text: string;
-		col?: number;
-		component?: any;
-		class?: string;
-		id?: string | number;
-	}
-	interface column {
-		key: string;
-		component?: any;
-		class?: string;
-	}
-
 	if (tabletColumnsIndex && ($device.tablet || ($device.mobile && !mobileColumnsIndex))) {
 		mobileColumnsIndex = tabletColumnsIndex;
 	}
@@ -79,14 +66,14 @@
 
 	const dispatch = createEventDispatcher();
 
-	let ref: any,
-		gridRows: any,
-		THs: any = [],
+	let ref: HTMLDivElement,
+		gridRows: HTMLElement,
+		THs: {text: string, value: number}[] = [],
 		searchString = '',
 		isSearching = false,
 		recSearchTmr: NodeJS.Timeout,
-		searchIsolate: any,
-		prevSortingID: any = undefined,
+		searchIsolate: number,
+		prevSortingID: string | number | undefined = undefined,
 		floatScroll = true,
 		scrollDivWidth: number,
 		gridRowsTop,
@@ -414,7 +401,7 @@
 		let el_Head = ref.querySelector('.g-h');
 		let el_Rows = ref.querySelectorAll('.g-r');
 		let checkbox = "<input type='checkbox' />";
-		el_Head.insertAdjacentHTML('afterbegin', '<div class="g-c hc_ignore align-vm w1">' + checkbox + '</div>');
+		el_Head?.insertAdjacentHTML('afterbegin', '<div class="g-c hc_ignore align-vm w1">' + checkbox + '</div>');
 		for (let row of el_Rows) {
 			row.insertAdjacentHTML('afterbegin', '<div class="g-c hc_ignore align-vm w1">' + checkbox + '</div>');
 		}
@@ -613,7 +600,7 @@
 			let tData = parentTR.querySelectorAll('.g-c');
 			if (parentTR.classList.contains('active')) {
 				if (ref.querySelector('.g-r-temp')) {
-					ref.querySelector('.g-r-temp').remove();
+					ref.querySelector('.g-r-temp')?.remove();
 				}
 				parentTR.classList.remove('active');
 				gridRows.classList.remove('g-r-focused');
@@ -621,7 +608,7 @@
 				if (parentTR.classList.contains('g-r-temp')) return;
 
 				if (ref.querySelector('.g-r-temp')) {
-					ref.querySelector('.g-r-temp').remove();
+					ref.querySelector('.g-r-temp')?.remove();
 				}
 				gridRows.classList.add('g-r-focused');
 				parentTR.classList.add('g-r-toggled');
