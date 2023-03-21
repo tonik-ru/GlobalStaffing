@@ -81,12 +81,12 @@
 
 	let rwTmr: NodeJS.Timeout,
 		cScrTmr: NodeJS.Timeout,
-		refScoller: any,
-		refInner: any,
+		refScoller: HTMLDivElement,
+		refInner: HTMLDivElement,
 		stuckHdr = false,
-		cloneHdr: any,
-		refGridHeader: any,
-		refSearch: any,
+		cloneHdr: HTMLElement | null,
+		refGridHeader: HTMLDivElement,
+		refSearch: HTMLDivElement,
 		touchendX = 0,
 		touchDirection = '',
 		refGridHeaderH = 0,
@@ -201,8 +201,9 @@
 		}
 	};
 
-	const sort = (event: any) => {
-		if (ref && event.target && (event.target.classList.contains('sort-asc') || event.target.classList.contains('sort-desc'))) {
+	const sort = (event: MouseEvent) => {
+		const target = event.target as Element;
+		if (ref && event.target && (target.classList.contains('sort-asc') || target.classList.contains('sort-desc'))) {
 			changeSort(event);
 		}
 	};
@@ -513,23 +514,25 @@
 			if (!hdr) return;
 
 			stuckHdr = true;
-			cloneHdr = hdr.cloneNode(true);
-			cloneHdr.className += ' hdr_stick overflow-x-h';
+			cloneHdr = hdr.cloneNode(true) as HTMLElement;
+			if (cloneHdr) {
+				cloneHdr.className += ' hdr_stick overflow-x-h';
 
-			document.body.appendChild(cloneHdr);
-			cloneHdr.className += ' d-flex ai-c';
-			cloneHdr.style.width = ref.offsetWidth + 'px';
-			cloneHdr.style.height = refGridHeader.offsetHeight + 'px';
+				document.body.appendChild(cloneHdr);
+				cloneHdr.className += ' d-flex ai-c';
+				cloneHdr.style.width = ref.offsetWidth + 'px';
+				cloneHdr.style.height = refGridHeader.offsetHeight + 'px';
 
-			let o_gc: any = hdr.querySelectorAll('.g-c'),
-				clone_gc: any = cloneHdr.querySelectorAll('.g-c');
-			for (let i in o_gc) {
-				if (clone_gc[i] && typeof clone_gc[i] == 'object' && o_gc[i]) {
-					clone_gc[i].style.width = o_gc[i].offsetWidth + 'px';
-					clone_gc[i].style.minWidth = o_gc[i].offsetWidth + 'px';
+				let o_gc: any = hdr.querySelectorAll('.g-c'),
+					clone_gc: any = cloneHdr.querySelectorAll('.g-c');
+				for (let i in o_gc) {
+					if (clone_gc[i] && typeof clone_gc[i] == 'object' && o_gc[i]) {
+						clone_gc[i].style.width = o_gc[i].offsetWidth + 'px';
+						clone_gc[i].style.minWidth = o_gc[i].offsetWidth + 'px';
+					}
 				}
+				cloneHdr.scrollLeft = refInner && refInner.scrollLeft;
 			}
-			cloneHdr.scrollLeft = refInner && refInner.scrollLeft;
 		} else if (!stick && stuckHdr && cloneHdr) {
 			stuckHdr = false;
 			document.body.removeChild(cloneHdr);
