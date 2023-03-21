@@ -279,11 +279,11 @@
 		let rows = Array.from(ref.querySelectorAll('div.g-r')),
 			qs = `div:nth-child(${column + 1})`; //nth child start from 1, nothing on 0 index
 
-		rows.sort((r1: any, r2: any) => {
-			let t1 = r1.querySelector(qs),
-				t2 = r2.querySelector(qs);
+		rows.sort((r1: Element, r2: Element) => {
+			let t1 = r1.querySelector(qs) as Node,
+				t2 = r2.querySelector(qs) as Node;
 
-			if (!t1 || !t2) return 0;
+			if (!t1 || !t2 || !t1.firstChild || !t2.firstChild || !t1.firstChild.textContent || !t2.firstChild.textContent) return 0;
 			if (desc) {
 				return compareValuesDesc(t1.firstChild.textContent, t2.firstChild.textContent);
 			}
