@@ -710,6 +710,19 @@ Public Class Replenishment
     Public Property Network As String
     Public Property ThemeId As Integer
 
+    Public Sub New(T As Replenishment)
+        Type = T.Type
+        Network = T.Network
+        CustomerId = T.CustomerId
+        ThemeId = T.ThemeId
+        AmountFiat = T.AmountFiat
+        LowLimit = T.LowLimit
+        FromAddress = T.FromAddress
+        PrivateKeyId = T.PrivateKeyId
+        PrivateKey = T.PrivateKey
+        ProfileId = T.ProfileId
+    End Sub
+
     Public Sub New(Theme As GlobalStaffing.Theme, Network As String, Type As eReplenishmentType)
         Me.Type = Type
         Me.Network = Network
