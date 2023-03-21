@@ -1,7 +1,7 @@
 import fetch from './fetch';
 
 declare global {
-    interface Window { 
+	interface Window {
 		dictLabel?: string;
 		dictHelp?: string;
 		dictError?: string;
@@ -76,7 +76,7 @@ class TranslationService {
 	}
 
 	GetLabel(key: string) {
-		if (!key) return;
+		if (!key) return '';
 		const dictLabel = window['dictLabel'] ? window['dictLabel'] : '';
 		const k = key.toLowerCase();
 		if (typeof dictLabel == 'object' && typeof dictLabel[k] != 'undefined') {
@@ -88,7 +88,7 @@ class TranslationService {
 	}
 
 	GetHelp(key: string) {
-		if (!key) return;
+		if (!key) return '';
 		const dictHelp = window['dictHelp'] ? window['dictHelp'] : '';
 		const k = key.toLowerCase();
 		if (typeof dictHelp == 'object' && typeof dictHelp[k] != 'undefined') {
@@ -100,7 +100,7 @@ class TranslationService {
 	}
 
 	GetError(key: string) {
-		if (!key) return;
+		if (!key) return '';
 		const dictError = window['dictError'] ? window['dictError'] : '';
 		const k = key.toLowerCase();
 		if (typeof dictError == 'object' && typeof dictError[k] != 'undefined') {
