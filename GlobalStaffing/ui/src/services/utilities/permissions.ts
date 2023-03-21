@@ -35,8 +35,8 @@ const setPermissions = {
 	reserves: _m['Reserves'],
 
 	// WATTUM
-	NFTView: _m['NFT Assets'] && _ai.cid == 195,
-	NFTEdit: _m['NFT Assets Edit'] && _ai.cid == 195,
+	NFTView: _m['NFT Assets'],
+	NFTEdit: _m['NFT Assets Edit'],
 };
 
 export const permissions = writable(setPermissions);

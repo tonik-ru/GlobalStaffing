@@ -72,8 +72,8 @@ class GetPermissions {
 		this.reserves = Boolean(_m['Reserves']);
 
 		// WATTUM
-		this.NFTView = Boolean(_m['NFT Assets'] && _ai && _ai.cid == 195);
-		this.NFTEdit = Boolean(_m['NFT Assets Edit'] && _ai && _ai.cid == 195);
+		this.NFTView = Boolean(_m['NFT Assets']);
+		this.NFTEdit = Boolean(_m['NFT Assets Edit']);
 	}
 }
 
