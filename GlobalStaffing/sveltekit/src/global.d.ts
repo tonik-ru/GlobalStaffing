@@ -9,37 +9,36 @@ import { eAccountType } from './services/misc/types';
 
 /// <reference types="svelte" />
 
-import { 
-	eExchangeTypes, 
-	eTransactionStatuses, 
-	cTransactionType, 
-	eProfileTypes, 
-	eAnnouncementType, 
-	eStatus, 
-	eChangeType, 
-	eChangeReason, 
-	eTicketPlatform, 
-	eHostingType, 
-	eActiveStatus, 
-	eNFTHarvestDataType, 
-	eNftContractType, 
-	eAccountType, 
-	eInvestAccountType, 
-	eAppLockType, 
-	eChoice, 
-	eAppType, 
-	eNetworkProvider, 
-	eDestinationProfileType, 
-	eSegment, 
-	eAnonymousType, 
-	eKYCDocType, 
-	eTransactionType, 
-	eTransferSpeed, 
-	eScheduleFrequency, 
-	ePowerType, 
+import {
+	eExchangeTypes,
+	eTransactionStatuses,
+	cTransactionType,
+	eProfileTypes,
+	eAnnouncementType,
+	eStatus,
+	eChangeType,
+	eChangeReason,
+	eTicketPlatform,
+	eHostingType,
+	eActiveStatus,
+	eNFTHarvestDataType,
+	eNftContractType,
+	eAccountType,
+	eInvestAccountType,
+	eAppLockType,
+	eChoice,
+	eAppType,
+	eNetworkProvider,
+	eDestinationTypes,
+	eSegment,
+	eAnonymousType,
+	eKYCDocType,
+	eTransactionType,
+	eTransferSpeed,
+	eScheduleFrequency,
+	ePowerType,
 	eExchange
 } from './services/misc/types';
-
 
 declare global {
 	interface Dictionary<T> {
@@ -57,7 +56,7 @@ declare global {
 	type tMenus = Record<string, string>;
 
 	type tProxies = Array<iProxy>;
-	
+
 	type tKeyboardEventH = KeyboardEvent & { currentTarget: EventTarget & HTMLElement };
 
 	type tMouseEventH = MouseEvent & { currentTarget: EventTarget & HTMLElement };
@@ -143,7 +142,7 @@ declare global {
 	}
 
 	/* START: BBA GLOBALS */
-	interface iSessionSettingsResult implements iServerErrorObject {
+	interface iSessionSettingsResult {
 		locale: string;
 		currency: string;
 		cryptoDefault: string;
@@ -357,14 +356,14 @@ declare global {
 	}
 
 	interface iAccountEditMethodsApp {
-		apiKey: string,
-		exchangeID: number,
-		name: string,
-		proxyID: number,
-		bankName: string,
-		autoReplenish: boolean,
-		autoReplinishMinTrigger: number,
-		autoReplinishAmount: number
+		apiKey: string;
+		exchangeID: number;
+		name: string;
+		proxyID: number;
+		bankName: string;
+		autoReplenish: boolean;
+		autoReplinishMinTrigger: number;
+		autoReplinishAmount: number;
 	}
 
 	interface iAccountEditMethods {
@@ -701,13 +700,19 @@ declare global {
 		id: number;
 		name: string;
 		description: string;
-		type: eDestinationProfileType;
-		segment: eSegment;
+		type: eDestinationTypes;
+		segment: eProfileSegments;
 		toAddress: string;
 		toCoinCode: string;
 		preferredNetwork: string;
 		addressID: number;
 		withdrawAppID: number;
+	}
+
+	interface SaveProfileResult {
+		errors: any[];
+		profile: ProfileViewFull;
+		qbURL: string;
 	}
 
 	interface iAddress {
@@ -821,35 +826,35 @@ declare global {
 
 	interface iAddressBookMethods {
 		states: {
-			editRecipeint: boolean,
-			missingData: boolean,
-			isLoad: boolean,
-			modalOpen: boolean,
-			isNew: boolean,
-		},
+			editRecipeint: boolean;
+			missingData: boolean;
+			isLoad: boolean;
+			modalOpen: boolean;
+			isNew: boolean;
+		};
 		objects: {
 			income: {
-				addressID: number,
-				name: string,
-				description: string,
-				incomingWallet: string,
-				type: number,
-				toCoinCode: string,
-				anonymous: number,
-				status: number,
-				segment: number,
-				id: number,
-				isClone: boolean,
-				active: boolean,
-			},
-		},
+				addressID: number;
+				name: string;
+				description: string;
+				incomingWallet: string;
+				type: number;
+				toCoinCode: string;
+				anonymous: number;
+				status: number;
+				segment: number;
+				id: number;
+				isClone: boolean;
+				active: boolean;
+			};
+		};
 		modal: {
-			type: string | undefined,
-			title: string,
-			modalData: undefined,
-		},
-		data: tProfiles | tAddresses | undefined,
-	};
+			type: string | undefined;
+			title: string;
+			modalData: undefined;
+		};
+		data: tProfiles | tAddresses | undefined;
+	}
 
 	interface iEventLog {
 		score: number;
@@ -1079,34 +1084,34 @@ declare global {
 
 	interface iCreateCreditResult {
 		authentication: iUserAuthenticationResult;
-		errors: iDataItem[]
+		errors: iDataItem[];
 		id: number;
 	}
 
 	interface iCreditsMethods {
 		ui: {
-			issueNewCredit: boolean,
-			listOfCustomers: iAccountNFTAssetTag[] | undefined,
-			listOfCoins: iCryptoCoinView1[] | undefined,
-			openAuth: boolean,
-			transactionGrid: iTransactionViewCredit[] | undefined,
-		},
+			issueNewCredit: boolean;
+			listOfCustomers: iAccountNFTAssetTag[] | undefined;
+			listOfCoins: iCryptoCoinView1[] | undefined;
+			openAuth: boolean;
+			transactionGrid: iTransactionViewCredit[] | undefined;
+		};
 		credit: {
-			authentication: Partial<iUserAuthenticationResult>,
-			coinCode: string,
-			coinCodeDisplay: string,
-			amountMasked: number,
-			amount: number,
-			reason: string,
-			toCustomerID: number,
-		},
+			authentication: Partial<iUserAuthenticationResult>;
+			coinCode: string;
+			coinCodeDisplay: string;
+			amountMasked: number;
+			amount: number;
+			reason: string;
+			toCustomerID: number;
+		};
 		transactions: {
-			accountID: number,
-			fromDate: any,
-			toDate: any,
-			qboSyncStatus: number,
-		},
-	};
+			accountID: number;
+			fromDate: any;
+			toDate: any;
+			qboSyncStatus: number;
+		};
+	}
 
 	interface iAccountNFTAssetTagCategory {
 		Name: string;
@@ -1115,9 +1120,9 @@ declare global {
 
 	interface iGetNFTAssetResult {
 		searchID: string;
-		assets?: iAccountNFTAsset[]
-		nfts?: iAccountNFT[]
-		searchTags: iAccountNFTAssetTagCategory[]
+		assets?: iAccountNFTAsset[];
+		nfts?: iAccountNFT[];
+		searchTags: iAccountNFTAssetTagCategory[];
 
 		currentPage: number;
 		totalPages: number;
@@ -1183,92 +1188,92 @@ declare global {
 
 	interface iMinersMethods {
 		ui: {
-			checkedRows: iAccountNFTAsset[],
-			activeRows: number[],
-			bulkAssignTagTab: string | undefined,
-			techMode: boolean,
-		},
+			checkedRows: iAccountNFTAsset[];
+			activeRows: number[];
+			bulkAssignTagTab: string | undefined;
+			techMode: boolean;
+		};
 		miners: {
 			// data: {
 			//     assets: [],
 			//     nfts: []
 			// },
 			edit: {
-				edit: boolean,
-				editTags: boolean,
-				data: Partial<iAccountNFTAsset>,
-				existingImages: string[],
-				newImages: {file: Blob, blob: string}[],
-				removedImages: string[],
-				bulk: boolean,
-				bulkAssignedTags: iAccountNFTAssetTag[],
-			},
+				edit: boolean;
+				editTags: boolean;
+				data: Partial<iAccountNFTAsset>;
+				existingImages: string[];
+				newImages: { file: Blob; blob: string }[];
+				removedImages: string[];
+				bulk: boolean;
+				bulkAssignedTags: iAccountNFTAssetTag[];
+			};
 			history: {
-				open: boolean,
-				data: iAccountNFTAssetHistory[],
-				tasks: iAccountNFTAssetTask[],
-				tickets: iAccountNFTAssetTask[],
-			},
+				open: boolean;
+				data: iAccountNFTAssetHistory[];
+				tasks: iAccountNFTAssetTask[];
+				tickets: iAccountNFTAssetTask[];
+			};
 			owner: {
-				edit: boolean,
-				customerID: number,
-				nftID: number,
-				listOfAllCustomers: iAccountNFTAssetTag[],
-				affectedAssets: iAccountNFTAsset[],
-			},
+				edit: boolean;
+				customerID: number;
+				nftID: number;
+				listOfAllCustomers: iAccountNFTAssetTag[];
+				affectedAssets: iAccountNFTAsset[];
+			};
 			stats: {
-				open: boolean,
-				assetIDs: number[],
-				type: number,
-				data: iGetNFTStatsResult | undefined,
-			},
-		},
+				open: boolean;
+				assetIDs: number[];
+				type: number;
+				data: iGetNFTStatsResult | undefined;
+			};
+		};
 		search: {
-			userTags: iAccountNFTAssetTagCategory[],
-			tags: iAccountNFTAssetTagCategory[],
-			categories: iGeneralTVD[],
+			userTags: iAccountNFTAssetTagCategory[];
+			tags: iAccountNFTAssetTagCategory[];
+			categories: iGeneralTVD[];
 			apiParameters: {
-				searchID: string | undefined,
-				searchType: number,
-				searchPhrase: string,
-				tagIDs: string[],
-				logicalOperator: number, // [And] = 1 [Or] = 2 [Not] = 3
-				locations: string[],
-				brands: string[],
-				models: string[],
-				clients: string[],
-				activeStatus: number[],
-				taskState: number,
-				sortColumn: number,
-				sortDecending: boolean,
-				itemPerPage: number,
-				pageNumber: undefined,
-				lockState: number, // NotLocked = 1  LockedByMe = 2  LockedByAny = 3  LockedByNotMe = 4
-			},
-			apiResponse: undefined,
-		},
+				searchID: string | undefined;
+				searchType: number;
+				searchPhrase: string;
+				tagIDs: string[];
+				logicalOperator: number; // [And] = 1 [Or] = 2 [Not] = 3
+				locations: string[];
+				brands: string[];
+				models: string[];
+				clients: string[];
+				activeStatus: number[];
+				taskState: number;
+				sortColumn: number;
+				sortDecending: boolean;
+				itemPerPage: number;
+				pageNumber: undefined;
+				lockState: number; // NotLocked = 1  LockedByMe = 2  LockedByAny = 3  LockedByNotMe = 4
+			};
+			apiResponse: undefined;
+		};
 		csv: {
-			files: FileList | undefined,
-		},
+			files: FileList | undefined;
+		};
 		asana: {
-			open: boolean,
-			data: iAsanaTeam[],
-			projects: {name: string, id: string}[],
-			projectUsers: iUser[],
+			open: boolean;
+			data: iAsanaTeam[];
+			projects: { name: string; id: string }[];
+			projectUsers: iUser[];
 			apiParameters: {
-				assetIDs: number[],
-				departmentID: string | undefined,
-				projectID: string | undefined,
-				userID: string | undefined,
-				dueDate: string | undefined,
-				title: string,
-				description: string,
-			},
-			fields: iCustomField[],
-			departmentUsers: iUser[],
-			dataReady: boolean,
-		},
-	};
+				assetIDs: number[];
+				departmentID: string | undefined;
+				projectID: string | undefined;
+				userID: string | undefined;
+				dueDate: string | undefined;
+				title: string;
+				description: string;
+			};
+			fields: iCustomField[];
+			departmentUsers: iUser[];
+			dataReady: boolean;
+		};
+	}
 
 	interface iSaveNFTAssetResult {
 		assets: iAccountNFTAsset[];
@@ -1501,27 +1506,27 @@ declare global {
 
 	interface iDashboardMethods {
 		ui: {
-			somehting: boolean,
-		},
+			somehting: boolean;
+		};
 		getNFTLocations: {
 			payLoad: {
-				powerType: undefined,
-				State: undefined,
-				Country: undefined,
-			},
-			response: iAccountNFTLocation[] | undefined,
-			selectedLocation: iAccountNFTLocation[] | iAccountNFTLocation | undefined,
-		},
+				powerType: undefined;
+				State: undefined;
+				Country: undefined;
+			};
+			response: iAccountNFTLocation[] | undefined;
+			selectedLocation: iAccountNFTLocation[] | iAccountNFTLocation | undefined;
+		};
 		getNFTLocationHeatmap: {
 			payLoad: {
-				locationID: number | undefined,
-				fromDt: string | undefined,
-				toDt: string | undefined,
-				reportID: number, // 1-hashrate / 2-uptime / 3-interruptions / 4-tickets
-			},
-			response: iHeatmapPod[] | undefined,
-		},
-	};
+				locationID: number | undefined;
+				fromDt: string | undefined;
+				toDt: string | undefined;
+				reportID: number; // 1-hashrate / 2-uptime / 3-interruptions / 4-tickets
+			};
+			response: iHeatmapPod[] | undefined;
+		};
+	}
 
 	interface iTask {
 		id: string;
@@ -1533,88 +1538,88 @@ declare global {
 	}
 
 	interface iDashboardTransactions {
-		recent: iTransactionView1[], 
-		pending: iTransactionView1[], 
-		transactionsExist: boolean, 
-		processed: boolean
+		recent: iTransactionView1[];
+		pending: iTransactionView1[];
+		transactionsExist: boolean;
+		processed: boolean;
 	}
 
 	interface iAccountsMethods2Objects {
-		accounts: iAccountView3[],
-		accountsTotal: number,
-		accountsVersion: number,
-		availableAccTypes: string[],
-		availableAssets: iAccountCoinView[],
-		details: boolean,
-		detailsData: iAccountView3|undefined,
-		transactions: iDashboardTransactions,
-		machinesPendingBalance: Record<string, {pendingCoin: number, pendingFiat: number}>,
-		detailsTransactions: iDashboardTransactions | undefined
+		accounts: iAccountView3[];
+		accountsTotal: number;
+		accountsVersion: number;
+		availableAccTypes: string[];
+		availableAssets: iAccountCoinView[];
+		details: boolean;
+		detailsData: iAccountView3 | undefined;
+		transactions: iDashboardTransactions;
+		machinesPendingBalance: Record<string, { pendingCoin: number; pendingFiat: number }>;
+		detailsTransactions: iDashboardTransactions | undefined;
 	}
 
 	interface iDashboardFilters {
-		filterredAssets: string[],
-		filteringAssets: boolean
+		filterredAssets: string[];
+		filteringAssets: boolean;
 	}
 
 	interface iAccountsMethods2UI extends iDashboardFilters {
-		dashSettings: boolean,
-		largeList: boolean,
-		rememberFilter: boolean,
+		dashSettings: boolean;
+		largeList: boolean;
+		rememberFilter: boolean;
 		balanceFilter: {
-			isActive: boolean,
-			filterMod: string,
-			filterAmount: number | undefined
-		},
-		searchString: string,
-		receiptChoiceModal: boolean
+			isActive: boolean;
+			filterMod: string;
+			filterAmount: number | undefined;
+		};
+		searchString: string;
+		receiptChoiceModal: boolean;
 	}
 
 	interface iAccountsMethods2 {
-		ui: iAccountsMethods2UI,
-		objects: iAccountsMethods2Objects,
+		ui: iAccountsMethods2UI;
+		objects: iAccountsMethods2Objects;
 		modals: {
 			NFTModal: {
-				modalOpen: boolean,
-				nftIndex: number
-			},
+				modalOpen: boolean;
+				nftIndex: number;
+			};
 			modifyNFTPayments: {
-				open: boolean,
-				selectedID: number,
-				owners: iNFTOwner[]
-			},
+				open: boolean;
+				selectedID: number;
+				owners: iNFTOwner[];
+			};
 			HelpDeskModal: {
-				open: boolean,
-				action: string | undefined,
-				Id: number | undefined
-			},
+				open: boolean;
+				action: string | undefined;
+				Id: number | undefined;
+			};
 			receiptModal: {
-				open: boolean,
-				type: string,
+				open: boolean;
+				type: string;
 				data: {
-					externalPrivateInvoiceID?: string | undefined,
-					externalPrivateInvoiceDetails?: boolean | undefined
-				},
-				id: number | undefined
-			},
+					externalPrivateInvoiceID?: string | undefined;
+					externalPrivateInvoiceDetails?: boolean | undefined;
+				};
+				id: number | undefined;
+			};
 			editAccountModal: {
-				open: boolean,
-				type: string,
-				editType: string,
-				data: undefined
-			}
-		}
+				open: boolean;
+				type: string;
+				editType: string;
+				data: undefined;
+			};
+		};
 	}
 
-	interface iDashboardBalanceFilter extends iDashboardFilters{
-		balanceFilter: boolean,
-		balanceFilterMod: string,
-		balanceFilterAmount: number | undefined
-	};
+	interface iDashboardBalanceFilter extends iDashboardFilters {
+		balanceFilter: boolean;
+		balanceFilterMod: string;
+		balanceFilterAmount: number | undefined;
+	}
 
 	interface iDashboardCollectBalances extends iAccountBalanceCoin {
-		percentOfTotalRounded?: number,
-		percentOfTotal?: number
+		percentOfTotalRounded?: number;
+		percentOfTotal?: number;
 	}
 
 	interface iCreateTransactionPayload {
@@ -1648,14 +1653,16 @@ declare global {
 		wireNote: string;
 		frequency: number | undefined;
 		executeDate: Date | undefined;
-	};
+	}
 
-	interface iSaveAppResult { // Controller/Objects/Dto/SaveAppResult.vb
+	interface iSaveAppResult {
+		// Controller/Objects/Dto/SaveAppResult.vb
 		errors: iDataItem[];
 		app: iApp;
 	}
 
-	interface iGasHeatmap { // SiteController/siteCommon.vb
+	interface iGasHeatmap {
+		// SiteController/siteCommon.vb
 		title: string;
 		x: string[];
 		y: string[];
@@ -1669,14 +1676,15 @@ declare global {
 	}
 
 	interface iGasObject {
-		gasPrices: iGasHeatmap | undefined,
-		activeModal: boolean
-	};
+		gasPrices: iGasHeatmap | undefined;
+		activeModal: boolean;
+	}
 
-	interface iGetProfilesResult { // Controller/Objects/Dto/GetProfilesResult.vb
+	interface iGetProfilesResult {
+		// Controller/Objects/Dto/GetProfilesResult.vb
 		availableExchangeProviders: iLookupItem[];
 		availableExchangeTypes: iLookupItem[];
-		profiles: iProfileViewFull[]
+		profiles: iProfileViewFull[];
 	}
 
 	interface iTransactionGridHeader {
@@ -1693,65 +1701,65 @@ declare global {
 
 	interface iTransactionsMethods {
 		ui: {
-			id: string,
-			cboType: string,
-			txtID: string,
-			cboProfile: string,
-			cboStatus: string,
-			cboInvoice: string,
-			minTxtDebitDate: Date | string,
-			maxTxtDebitDate: Date | string,
-			minTxtScheduleDate: string,
-			maxTxtScheduleDate: string,
-			choScheduleProfile: string,
-			cboQBStatus: number,
-			txtIDMobile: string,
-			walletAddress: string,
-			accountID: string,
-			accountType: number,
-			resultsLoading: boolean,
-			activeComponent: string
-		},
+			id: string;
+			cboType: string;
+			txtID: string;
+			cboProfile: string;
+			cboStatus: string;
+			cboInvoice: string;
+			minTxtDebitDate: Date | string;
+			maxTxtDebitDate: Date | string;
+			minTxtScheduleDate: string;
+			maxTxtScheduleDate: string;
+			choScheduleProfile: string;
+			cboQBStatus: number;
+			txtIDMobile: string;
+			walletAddress: string;
+			accountID: string;
+			accountType: number;
+			resultsLoading: boolean;
+			activeComponent: string;
+		};
 		data: {
-			hasAid: boolean,
-			profiles: iGetProfilesResult,
+			hasAid: boolean;
+			profiles: iGetProfilesResult;
 			scheduled: {
-				searched: boolean,
-				transactions: iTransactionViewSchedule[],
-				totalTransactions: number,
-				totalMoney: number
-			},
+				searched: boolean;
+				transactions: iTransactionViewSchedule[];
+				totalTransactions: number;
+				totalMoney: number;
+			};
 			debit: {
-				searched: boolean,
-				searchSource: string,
-				gridHeaders: iTransactionGridHeader[],
+				searched: boolean;
+				searchSource: string;
+				gridHeaders: iTransactionGridHeader[];
 				headerRules: {
-					showPO: boolean,
-					showInvoice: boolean,
-					showNote: boolean
-				},
-				gridByAccountType: number,
-				transactions: iTransactionView1[],
-				pendingRefund: number,
-				totalTransactions: number,
-				totalCredits: number,
-				totalDebits: number
-			},
+					showPO: boolean;
+					showInvoice: boolean;
+					showNote: boolean;
+				};
+				gridByAccountType: number;
+				transactions: iTransactionView1[];
+				pendingRefund: number;
+				totalTransactions: number;
+				totalCredits: number;
+				totalDebits: number;
+			};
 			quickBooks: {
-				searched: boolean,
-				requestQboStatus: number,
-				sortColumn: number,
-				sortDecending: boolean,
-				transactions: iTransactionViewQBO[],
-				checkedRows: iTransactionCheckedRow[]
-			}
-		},
+				searched: boolean;
+				requestQboStatus: number;
+				sortColumn: number;
+				sortDecending: boolean;
+				transactions: iTransactionViewQBO[];
+				checkedRows: iTransactionCheckedRow[];
+			};
+		};
 		modal: {
-			notes: string,
-			transactionID: string,
-			open: boolean
-		}
-	};
+			notes: string;
+			transactionID: string;
+			open: boolean;
+		};
+	}
 
 	interface iTabsGroup {
 		name: string;

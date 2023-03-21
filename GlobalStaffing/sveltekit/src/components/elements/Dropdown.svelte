@@ -239,7 +239,7 @@
 	};
 
 	const handleSelection = async () => {
-		if (selectedValue !== undefined && selectedValue === prevSelectedValue) return;
+		// if (selectedValue !== undefined && selectedValue === prevSelectedValue) return;
 		let dispatchSelect = true;
 		if ((!items || (items && !items.length)) && selectedValue === '') {
 			selectedValue = undefined;
@@ -929,7 +929,7 @@
 				on:keyup
 				on:mousedown|self={handleMouseDown}
 			>
-				{#if accounts.length > 0 && selectedIndex != undefined}
+				{#if accounts.length > 0 && selectedIndex != undefined && accounts[selectedIndex]}
 					<SvgIcon coinCode={accounts[selectedIndex].coins[0].coinCode} showCoinCode={false} />
 				{/if}
 
@@ -946,7 +946,7 @@
 					<span class="muted-light">+{selectedItem['phoneCode']}</span>
 				{/if}
 
-				{#if accounts.length > 0 && selectedIndex != undefined && accounts[selectedIndex].coins[0] && accounts[selectedIndex].coins[0].balanceFiat != undefined}
+				{#if accounts.length > 0 && selectedIndex != undefined && accounts[selectedIndex] && accounts[selectedIndex].coins[0] && accounts[selectedIndex].coins[0].balanceFiat != undefined}
 					<div class="bDD_i_r d-flex flex-column ms-auto ai-e jc-c">
 						<span class="text-muted fs90 t-6 lh-1">
 							{FormatString.Currency(accounts[selectedIndex].coins[0].balanceFiat)}

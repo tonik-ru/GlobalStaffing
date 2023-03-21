@@ -130,7 +130,7 @@
 			handleFormat(false, true);
 		}
 	}
-
+	$: console.log(autoComplete);
 	$: if (autoComplete.length && prevAutoComplete.length != autoComplete.length) {
 		initAutoComplete();
 		scanAC(everFocused);

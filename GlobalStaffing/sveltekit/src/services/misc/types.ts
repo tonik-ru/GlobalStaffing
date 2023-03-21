@@ -1,4 +1,3 @@
-
 export class cUserDetails {
 	open = false;
 	data: iBackofficeGetUserDetailsResult | undefined;
@@ -22,7 +21,7 @@ export const cTransactionType = {
 	'10': 'ServiceReplenish',
 	'11': 'Consolidation',
 	'12': 'ForwardIncoming'
-}
+};
 
 export const eProfileTypes = {
 	'1': 'Wallet / Wallet',
@@ -30,7 +29,7 @@ export const eProfileTypes = {
 	'3': 'Exmo / Wallet',
 	'4': 'Bitpay',
 	'5': 'Wallet / Withdraw'
-}
+};
 
 export const eTransactionStatuses = {
 	'-1': 'Waiting Admin Confirmation',
@@ -44,7 +43,7 @@ export const eTransactionStatuses = {
 	'7': 'Processing',
 	'8': 'Almost Complete',
 	'9': 'Cleanup'
-}
+};
 
 export enum eExchangeTypes {
 	Binance = 1,
@@ -86,6 +85,16 @@ export enum eProfileSegments {
 	GiftCard = 5,
 	DebitCard = 6
 }
+
+// export enum eSegment {
+// 	None = 0,
+// 	Vendor = 1,
+// 	Income = 2,
+// 	Bank = 3,
+// 	Wire = 4,
+// 	GiftCard = 5,
+// 	DebitCard = 6
+// }
 
 // ACTIVITY TYPES
 export enum eActivityType {
@@ -284,86 +293,67 @@ export enum eNetworkProvider {
 	Wyre = 1
 }
 
-export enum eDestinationProfileType {
-    None = 0,
-    Wallet = 1,
-    Exchange = 2,
-    BitPay = 4,
-    Withdraw = 5,
-    BitRefill = 6
-}
-
-export enum eSegment {
-	None = 0,
-	Vendor = 1,
-	Income = 2,
-	Bank = 3,
-	Wire = 4,
-	GiftCard = 5,
-	DebitCard = 6
-}
-
 export enum eAnonymousType {
-    None = 0,
-    Exchange = 1,
-    Monero = 2
+	None = 0,
+	Exchange = 1,
+	Monero = 2
 }
 
 export enum eKYCDocType {
-    None = 0,
-    Passport = 1,
-    Driver_License = 2,
-    Identity_Card = 3,
-    Company_Identification = 4,
-    Beneficial_Owners = 5
+	None = 0,
+	Passport = 1,
+	Driver_License = 2,
+	Identity_Card = 3,
+	Company_Identification = 4,
+	Beneficial_Owners = 5
 }
 
 export enum eTransactionStatus {
-    AdminConfirmation = -1,
-    Unknown = 0,
-    Pending = 1,
-    Complete = 2,
-    Cancelled = 3,
-    Processing = 4,
-    ProcessingInt = 5,
-    Step6 = 6,
-    Step7 = 7,
-    SentToDestination = 8,
-    bbBurn = 9
+	AdminConfirmation = -1,
+	Unknown = 0,
+	Pending = 1,
+	Complete = 2,
+	Cancelled = 3,
+	Processing = 4,
+	ProcessingInt = 5,
+	Step6 = 6,
+	Step7 = 7,
+	SentToDestination = 8,
+	bbBurn = 9
 }
 
 export enum eTransactionType {
-    Unknown = 0,
-    Incoming = 1,
-    ServiceFee = 2,
-    ServiceTax = 3,
-    ExchangeFee = 4,
-    Vendor = 5,
-    VendorAutoPay = 6,
-    Reserved_NonTaxable = 7,
-    Refund = 8,
-    Transfer = 9,
-    ServiceReplenish = 10,
-    Consolidation = 11,
-    ForwardIncoming = 12,
-    AccountClosing = 13
+	Unknown = 0,
+	Incoming = 1,
+	ServiceFee = 2,
+	ServiceTax = 3,
+	ExchangeFee = 4,
+	Vendor = 5,
+	VendorAutoPay = 6,
+	Reserved_NonTaxable = 7,
+	Refund = 8,
+	Transfer = 9,
+	ServiceReplenish = 10,
+	Consolidation = 11,
+	ForwardIncoming = 12,
+	AccountClosing = 13
 }
 
 export enum eTransferSpeed {
-    Auto = 0,
-    Safe = 1,
-    Normal = 2,
-    Fast = 3,
-    Urgent = 4,
-    Immediate = 10
+	Auto = 0,
+	Safe = 1,
+	Normal = 2,
+	Fast = 3,
+	Urgent = 4,
+	Immediate = 10
 }
 
 export enum eScheduleFrequency {
-    None = 0,
-    Daily = 1,
-    Weekly = 2,
-    Monthly = 3,
-    Annually = 4
+	None = 0,
+	Daily = 1,
+	Weekly = 2,
+	Monthly = 3,
+	Annually = 4
 }
 
 export enum ePowerType {

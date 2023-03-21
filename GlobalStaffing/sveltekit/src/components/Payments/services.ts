@@ -21,7 +21,6 @@ const recurringModals = new RecurringModals();
 const _permissions = get(permissions);
 
 let previousWizardType = 0;
-
 const TransactionInput: iCreateTransactionPayload = {
 	authentication_atempt: 0,
 	authentication: {},
@@ -48,7 +47,7 @@ const TransactionInput: iCreateTransactionPayload = {
 	prefill: undefined,
 	speed: 3,
 	fees: 0,
-	fEType: undefined,
+	feeType: undefined,
 	receipt: undefined,
 	wireNote: '',
 	frequency: undefined,
@@ -499,7 +498,7 @@ export class Payments {
 								}
 
 								if (allowSaveProfile) {
-									const saveProfile: iProfileView1|undefined = await this.profileSave(_PaymentsInterface.recipient);
+									const saveProfile: SaveProfileResult | undefined = await this.profileSave(_PaymentsInterface.recipient);
 									if (saveProfile) {
 										if (saveProfile.profile && saveProfile.profile.type == eDestinationTypes.Wallet && !saveProfile.profile.toAddress) {
 											// NEW PROFILE IS DYNAMIC WALLET
@@ -540,8 +539,8 @@ export class Payments {
 							} else if (_PaymentsInterface.ui.selectDestination && !_PaymentsInterface.ui.editProfile && !_PaymentsInterface.ui.editRecipient) {
 								// PREVENT PROFILE SELECT THAT IS BANK LINKED PROFILE BUT USER HAS NO BANKING INFORMATION STORED // case can happen if recipient removed bank information after profile created
 								const profileID = _PaymentsInterface.profile.id;
-								let selectedProfileArray:Array<iProfileViewFull>|undefined = undefined;
-								let selectedProfile:iProfileViewFull|undefined = undefined;
+								let selectedProfileArray: Array<iProfileViewFull> | undefined = undefined;
+								let selectedProfile: iProfileViewFull | undefined = undefined;
 								if (isSafe(() => _PaymentsInterface.recipient.data.recipients[0])) {
 									selectedProfileArray = _PaymentsInterface.recipient.data.recipients[0].profiles.filter((i: iProfileViewFull) => i.id == profileID);
 									if (selectedProfileArray && selectedProfileArray.length) {
@@ -573,7 +572,7 @@ export class Payments {
 									}
 
 									//BANK WITHDRAWAL
-									if (selectedProfile.type == eDestinationTypes.Withdraw || (selectedProfile.type == eDestinationTypes.Exchange && selectedProfile.segment == eProfileSegments.Bank)) {
+									if (selectedProfile.type === eDestinationTypes.Withdraw || (selectedProfile.type === eDestinationTypes.Exchange && selectedProfile.segment == eProfileSegments.Bank)) {
 										const rInfo = _PaymentsInterface.recipient.data.recipients[0];
 										if (
 											!rInfo.bankAccountNum ||
@@ -957,7 +956,7 @@ export class Payments {
 		if (!_accounts || !_accounts.length) {
 			_accounts = await getAccounts({ cache: true });
 		}
-		const pAccounts:Array<iAccountView3> = [];
+		const pAccounts: Array<iAccountView3> = [];
 
 		_PaymentsInterface.objects.fromAccounts = [];
 		_PaymentsInterface.objects.toAccounts = [];
@@ -1054,15 +1053,17 @@ export class Payments {
 		if (profile && profile.data && !profile.data.preferredNetwork) {
 			const toCoinCode = profile.data.toCoinCode;
 			const _publickTokens = get(publicTokens);
-			const findToken = _publickTokens.filter((i: any) => i.coinCode == toCoinCode);
-			if (findToken.length) {
-				profile.data.preferredNetwork = findToken[0].network;
-				_PaymentsInterface.ui.warnAutomaticNetworkSelect = true;
+			if (_publickTokens) {
+				const findToken = _publickTokens.filter((i: any) => i.coinCode == toCoinCode);
+				if (findToken.length) {
+					profile.data.preferredNetwork = findToken[0].network;
+					_PaymentsInterface.ui.warnAutomaticNetworkSelect = true;
+				}
 			}
 		}
 
-		let fromAccountArray:Array<iAccountView3>|undefined = undefined;
-		let fromAccount:iAccountView3|undefined = undefined;
+		let fromAccountArray: Array<iAccountView3> | undefined = undefined;
+		let fromAccount: iAccountView3 | undefined = undefined;
 		const fromAccountID = _PaymentsInterface.transactionInput.fromAccountID;
 		fromAccountArray = _accounts.filter((i: any) => i.id == fromAccountID);
 		fromAccount = fromAccountArray && fromAccountArray.length ? fromAccountArray[0] : undefined;
@@ -1149,7 +1150,7 @@ export class Payments {
 		const _accountLocale: any = get(accountLocale);
 		let localCurrency = _accountLocale.currency;
 		if (localCurrency.split('-').length > 1) localCurrency = localCurrency.split('-')[0];
-		let assets:any[] = [];
+		let assets: any[] = [];
 		assets = [
 			_PaymentsInterface.transactionInput.toCoin.coinCode + '-' + _PaymentsInterface.transactionInput.toCoin.network,
 			_PaymentsInterface.transactionInput.fromCoin.coinCode + '-' + _PaymentsInterface.transactionInput.fromCoin.network,
@@ -1158,7 +1159,7 @@ export class Payments {
 
 		const uniqueAssets = [...new Set(assets)];
 
-		const assetItems:any[] = [];
+		const assetItems: any[] = [];
 		for (const ua of uniqueAssets) {
 			const coin = ua.split('-')[0];
 			const network = ua.split('-')[1];
@@ -1178,7 +1179,7 @@ export class Payments {
 
 		if (!_PaymentsInterface.transactionInput.coinCurrency.coinCode.startsWith('USD')) {
 			const fromAmount = _PaymentsInterface.objects.transactionSettings.fromAccount.coins[0].balanceCoin;
-			const convAmount:any = await this.convertAmount(
+			const convAmount: any = await this.convertAmount(
 				fromAmount,
 				_PaymentsInterface.transactionInput.fromCoin.coinCode,
 				_PaymentsInterface.transactionInput.fromCoin.network,
@@ -1242,7 +1243,7 @@ export class Payments {
 		if (response.ok) {
 			const res = await response.json();
 
-			let recipientData:any = undefined;
+			let recipientData: any = undefined;
 			if (id === -1) {
 				res.recipients = [];
 			} else {
@@ -1272,7 +1273,7 @@ export class Payments {
 	};
 
 	recipientSave = async (generic = false) => {
-		let res:any = undefined;
+		let res: any = undefined;
 		if (Validate('wiz_transfer')) {
 			let _NewRecipient = get(NewRecipient);
 			const _PaymentsInterface: any = get(PaymentsInterface);
@@ -1326,7 +1327,7 @@ export class Payments {
 			selRec.status = 3;
 
 			const response = await fetch.POSTJSON('recipientSave', selRec);
-			let res:any = undefined;
+			let res: any = undefined;
 			if (response.ok) {
 				res = await response.json();
 				savedRecipient = res;
@@ -1466,8 +1467,8 @@ export class Payments {
 	};
 
 	profileGet = async (id: number | string = -1) => {
-		let profile:Array<iProfileViewFull>|undefined = undefined;
-		const response:Response = await fetch.POSTJSON('getProfiles', { id: id });
+		let profile: Array<iProfileViewFull> | undefined = undefined;
+		const response: Response = await fetch.POSTJSON('getProfiles', { id: id });
 		if (response.ok) {
 			const res = await response.json();
 			profile = res;
@@ -1477,7 +1478,7 @@ export class Payments {
 
 	useExistingAccount = false;
 	profileSave = async (recipient: any) => {
-		let res: iProfileView1|undefined = undefined;
+		let res: SaveProfileResult | undefined = undefined;
 		if (Validate('wiz_transfer')) {
 			const _NewProfile = get(NewProfile);
 			const _PaymentsInterface: any = get(PaymentsInterface);
@@ -1489,7 +1490,7 @@ export class Payments {
 			}
 
 			const withdrawalApps: any = [];
-			let wireApps:any[] = [];
+			let wireApps: any[] = [];
 
 			_NewProfile.active = true;
 
@@ -1594,7 +1595,7 @@ export class Payments {
 
 	profileUpdateWithdrawalAppID = async (profileID: string | number, withdrawAppID: string | number) => {
 		let res = undefined;
-		const profile:Array<iProfileViewFull>|undefined = await this.profileGet(profileID);
+		const profile: Array<iProfileViewFull> | undefined = await this.profileGet(profileID);
 		if (profile && profile.length) {
 			const response = await fetch.POSTJSON('saveProfile', { data: { ...profile[0], withdrawAppID: withdrawAppID, status: 3 } });
 			if (response.ok) {
@@ -1633,13 +1634,13 @@ export class Payments {
 
 	wizardEditProfile = async (profileID: number | string) => {
 		const profileArray: Array<iProfileViewFull> | undefined = await this.profileGet(profileID);
-		let profile : iProfileViewFull | undefined = undefined;
+		let profile: iProfileViewFull | undefined = undefined;
 		if (!profileArray || !profileArray.length) return;
 		profile = profileArray[0];
 		let profileSetRecipientUpdate = false;
 		// WIRE TRANSFER
 		let withdrawalApps: any = [];
-		let wireApps:any[] = [];
+		let wireApps: any[] = [];
 		let genericWireID = 0;
 		let showRecipientsDetails = false;
 
@@ -1647,7 +1648,7 @@ export class Payments {
 			showRecipientsDetails = true;
 
 			if (profile.type == eDestinationTypes.Withdraw || profile.type == eDestinationTypes.Wire) {
-				if (profile.segment == eProfileSegments.Bank) {
+				if (profile.segment === eProfileSegments.Bank) {
 					// BANK WITHDRAWAL
 					const apps = await this.wizardGetApps(); // also saves objects.withdrawalApps
 					if (apps && apps.bankWithdrawalApps.length) {
@@ -1759,7 +1760,7 @@ export class Payments {
 		const _PaymentsInterface: any = get(PaymentsInterface);
 		const _NewProfile = get(NewProfile);
 		let success = true;
-		let recipientsList:any[] = [];
+		let recipientsList: any[] = [];
 		if (!_PaymentsInterface.objects.recipients.length) {
 			recipientsList = await this.recipientsGet();
 			if (recipientsList && Array.isArray(recipientsList['recipients'])) {
