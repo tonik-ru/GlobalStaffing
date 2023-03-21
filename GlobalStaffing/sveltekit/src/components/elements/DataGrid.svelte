@@ -208,12 +208,13 @@
 		}
 	};
 
-	const addSortIcons = (THs: any, sortableColumnsIndex: any) => {
+	const addSortIcons = (THs: NodeListOf<Element>, sortableColumnsIndex: string | string[]) => {
 		if (THs.length) {
 			for (let i = 0; i < THs.length; i++) {
 				if (sortableColumnsIndex.includes(i.toString())) {
-					THs[i].style = 'z-index: ' + (THs.length - i);
-					THs[i].insertAdjacentHTML('beforeend', `<span class='sort-icon'><img class='sort-asc' src='${assets}/content/icons/sort-amount-asc.svg' alt='sort' /></span>`);
+					const TH = THs[i] as HTMLElement;
+					TH.style.zIndex = (THs.length - i).toString();
+					TH.insertAdjacentHTML('beforeend', `<span class='sort-icon'><img class='sort-asc' src='${assets}/content/icons/sort-amount-asc.svg' alt='sort' /></span>`);
 				}
 			}
 		}
