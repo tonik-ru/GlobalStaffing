@@ -96,7 +96,7 @@
 						t.classList.remove('active');
 					} else {
 						if (single) {
-							ref?.querySelectorAll('.gs_cm_item').forEach((el: any) => {
+							ref?.querySelectorAll('.gs_cm_item').forEach((el: Element) => {
 								el.classList.remove('active');
 							});
 						}
@@ -107,7 +107,7 @@
 						t.closest('.gs_cm_item')?.classList.remove('active');
 					} else {
 						if (single) {
-							ref?.querySelectorAll('.gs_cm_item').forEach((el: any) => {
+							ref?.querySelectorAll('.gs_cm_item').forEach((el: Element) => {
 								el.classList.remove('active');
 							});
 						}
@@ -118,7 +118,7 @@
 		}
 	};
 
-	const setMenuTopPosition = (context: any, position: number) => {
+	const setMenuTopPosition = (context: HTMLElement, position: number) => {
 		position -= 5; // adding 5px for showing shadow
 		context.style.top = position + 'px';
 	};
@@ -133,7 +133,7 @@
 
 		if ($device.desktop) {
 			setTimeout(() => {
-				let context = target.querySelector('.gs_cmw');
+				let context: HTMLElement = target.querySelector('.gs_cmw');
 				let contextPosition = context.getBoundingClientRect();
 
 				if (window.innerHeight < contextPosition.top + context.offsetHeight) {
