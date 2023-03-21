@@ -175,6 +175,24 @@ namespace SCE.ViaBtc.Common.Services
             return getAccountWithdrawalHistory;
         }
 
+        public async Task<CreateWatcherResponse> CreateWatcher(CreateWatcherRequest req)
+        {
+            var httpRequestMessage = new HttpRequestMessage()
+            {
+                Method = new HttpMethod("POST"),
+                Content = new StringContent(
+                      JsonConvert.SerializeObject(req, Formatting.None,
+                          new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }),
+                      Encoding.UTF8, "application/json"
+                  )
+            };
+
+            var response = await SendRequest("/res/setting/observer", httpRequestMessage)
+                .ConfigureAwait(false);
+            var res = JsonConvert.DeserializeObject<CreateWatcherResponse>(ContentToString(response.Content));
+            return res;
+        }
+
         #region Help Methods
 
         private async Task<HttpResponseMessage> SendRequest(string url, HttpRequestMessage requestBody)

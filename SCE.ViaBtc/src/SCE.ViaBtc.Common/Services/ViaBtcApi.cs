@@ -208,11 +208,20 @@ namespace SCE.ViaBtc.Common.Services
                     throw new ServiceException("Email Code not found!");
                 }
 
+                _logger?.LogTrace($"[ViaBtcService][CreateSubAccount][CreateWatcher] UserId: {newAcc.Data.Id}");
+                var watcher = viaBtc.CreateWatcher(new CreateWatcherRequest
+                {
+                    user_id = newAcc.Data.Id,
+                    open_auth = new string[] { "dashboard", "worker", "profit", "asset" },
+                    verify_code = GuardService.ComputeCode(user.GuardSecretKey),
+                    verify_type = "google_code"
+                }).GetAwaiter().GetResult();
+
                 return new SubAccountResponse
                 {
                     SubAccountId = newAcc.Data.Id,
                     Message = "Success!",
-                    WatcherLink = $"https://www.viabtc.net/observer/worker?access_key={user.BBASettings.HarvestDataAccessKey}&coin=BTC&type=active&user_id={newAcc.Data.Id}"
+                    WatcherLink = watcher.data.url
                 };
             }
             catch (ServiceException exc)
