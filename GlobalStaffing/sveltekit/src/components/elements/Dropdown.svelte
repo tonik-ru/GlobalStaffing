@@ -37,6 +37,7 @@
 
 	/* Element options */
 	export let items: Array<any> = [],
+		allowInitialRun = false, // IMPORTANT - IF YOU NEED DROPDOWN TO TRIGGER SELECT EVENTS ON MOUNT, THIS PROP NEEDS TO BE SET TO TRUE
 		forceDefault: Array<any> = [], // insert item on first position by adding forceDefault={[{name: "User", id: "0"}, {name: "User2", id: "1"}]}
 		itemsConstructor: string = '', // adjust keys of response array keys if not matching the element construct
 		itemSelectedKey = 'selected',
@@ -55,16 +56,15 @@
 		size: string = '', //lg, xl
 		style: string = '', // inline css style attribute applied to bbDD parent element
 		/* End element options */
-		selectedValue: any = undefined,
-		selectedValue2: any = undefined, // as value2 (itemValue2Key) or alternative value, example phone area code in countries/flags case
-		selectedValue3: any = undefined,
-		selectedValue4: any = undefined,
+		selectedValue: number | string | undefined = undefined,
+		selectedValue2: number | string | undefined = undefined, // as value2 (itemValue2Key) or alternative value, example phone area code in countries/flags case
+		selectedValue3: number | string | undefined = undefined,
+		selectedValue4: number | string | undefined = undefined,
 		createSelectedValueArray = false,
 		selectedValueArray: Array<string | number> | undefined = undefined,
 		prevValueArray: Array<string | number> | undefined = undefined,
 		placeholder: string = '',
-		preselectItem: any = !placeholder ? 0 : false,
-		allowInitialRun = false; //
+		preselectItem: any = !placeholder ? 0 : false;
 
 	export let flags: any = undefined, // will render flag icons in dropdown
 		codes: any = undefined, // must pass code object with array of items
@@ -239,6 +239,7 @@
 	};
 
 	const handleSelection = async () => {
+		if (selectedValue !== undefined && selectedValue === prevSelectedValue) return;
 		let dispatchSelect = true;
 		if ((!items || (items && !items.length)) && selectedValue === '') {
 			selectedValue = undefined;
@@ -385,7 +386,7 @@
 			}
 		}
 
-		if (required && (selectedValue == undefined || selectedValue == '0')) {
+		if (required && (selectedValue == undefined || selectedValue === '0' || selectedValue === 0)) {
 			if (forceDefault.length > 0) {
 				let hasValueof0 = (forceDefault[0][itemValueKey] === '0' && selectedValue === '0') || (forceDefault[0][itemValueKey] === 0 && selectedValue === 0) ? true : false;
 				pass = hasValueof0;
@@ -407,7 +408,7 @@
 			delete sharedItemsObj[deselectedItem[itemValueKey]];
 		}
 
-		if (pass && sequential == sharedItemsGroup && sharedItemsObj[selectedValue] == undefined) {
+		if (pass && sequential == sharedItemsGroup && selectedValue != undefined && sharedItemsObj[selectedValue] == undefined) {
 			if (sharedItems != undefined && selectedValue != undefined) {
 				sharedItemsObj[selectedValue] = selectedValue;
 			}
@@ -416,19 +417,18 @@
 		/* TIMEOUT TO PREVENT TIMING ISSUE WHEN DATA BINDED FROM A FUNCTION DEPENDED ON ANOTHER DROPDOWN SELECTED VALUE (example getting states from country dd) */
 		if (selectedValue == undefined && !selectedItem) dispatchSelect = false;
 		if (!dispatchSelect && selectedValue != undefined && selectedValue !== '' && (!mountRun || (mountRun && allowInitialRun))) dispatchSelect = true;
+
 		if (selectedValue != undefined && selectedValue !== '' && mountRun && !allowInitialRun) dispatchSelect = false;
 
 		if (!allowInitialRun && !interacted) dispatchSelect = false;
 
 		// if (ddReset) dispatchSelect = true;
-
 		if (dispatchSelect && (selectedValue != undefined || currentValue != undefined || selectedItem)) {
 			clearTimeout(dispatchTmr);
 			dispatchTmr = setTimeout(() => {
 				// CONFIRM A SELECTION
 				if (selectedValue && selectedItem) {
 					console.log('dd_select');
-					prevSelectedValue = selectedValue;
 					// ONLY DISPATCH SELECT IF ITEM SELECTED ACTUALLY EXISTS, OTHER IT WILL GO INTO INFINITE LOOP!
 					dispatch('select');
 				}
@@ -440,6 +440,8 @@
 				}
 			}, 10);
 		}
+
+		prevSelectedValue = selectedValue;
 
 		// selectedValue2 Alternative Value
 		if (flags && selectedItem && selectedItem['phoneCode']) {
@@ -489,7 +491,7 @@
 		interacted = false;
 	};
 
-	$: if (selectedValue != undefined && selectedValue !== prevSelectedValue) {
+	$: if (selectedValue !== undefined && selectedValue !== prevSelectedValue) {
 		console.log('run selectedValue update');
 		handleSelection();
 	}
@@ -846,9 +848,9 @@
 	const errorHandler = () => {
 		if (required == 'silent') return;
 
-		if (required && (selectedValue == undefined || selectedValue == '-1' || selectedValue == '')) {
+		if (required && (selectedValue == undefined || selectedValue == '-1' || selectedValue == '' || selectedValue === '0' || selectedValue === 0)) {
 			if (forceDefault.length > 0) {
-				let hasValueof0 = forceDefault[0][itemValueKey] == '0' && selectedValue == '0' ? false : true;
+				let hasValueof0 = (forceDefault[0][itemValueKey] === '0' && selectedValue === '0') || (forceDefault[0][itemValueKey] === 0 && selectedValue === 0) ? false : true;
 				error = hasValueof0;
 			} else {
 				error = true;

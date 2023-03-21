@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { Dropdown } from '../../../services/elements';
 	import { accountsIncludingSub } from '../../../services/utilities/stores';
 	import { getAccounts } from '../../Dashboard/services';
@@ -8,6 +8,7 @@
 	let items: any[] = [];
 	let isMounted = false;
 	onMount(async () => {
+		await tick();
 		if (!$accountsIncludingSub.length) {
 			await getAccounts({ forceRerender: false, loader: false, returnIncludingSubAccounts: true, cache: true });
 		}
@@ -18,6 +19,7 @@
 
 {#if isMounted}
 	<Dropdown
+		allowInitialRun
 		className="wfc minW20 mminW100"
 		search
 		forceDefault={[{ displayNameShort: 'All Wallets', id: 'all' }]}

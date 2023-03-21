@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { balanceChange, accounts, accountsIncludingSub, accountInformation } from '../../services/utilities/stores';
+	import { accountsIncludingSub, accountInformation } from '../../services/utilities/stores';
 	import { permissions } from '../../services/utilities/permissions';
 	import { Button } from '../../services/elements';
 	import Data from '../../services/utilities/data';
@@ -10,8 +10,6 @@
 	import RecentTransaction from './RecentTransaction.svelte';
 	import { getAccounts } from '../Dashboard/services';
 	import { onDestroy, onMount, type ComponentType } from 'svelte';
-	import { device } from '../../services/utilities/general';
-	import BalanceViewer from './components/BalanceViewer.svelte';
 	import { goto } from '$app/navigation';
 
 	const core = new Transactions();
@@ -23,7 +21,7 @@
 	let previousTransactions: iDashboardTransactions | undefined = undefined;
 	onMount(async () => {
 		if (!$accountsIncludingSub.length) {
-			$accountsIncludingSub = await getAccounts({ forceRerender: false, loader: false, returnIncludingSubAccounts: true, cache: true }) || [];
+			$accountsIncludingSub = (await getAccounts({ forceRerender: false, loader: false, returnIncludingSubAccounts: true, cache: true })) || [];
 		}
 		if ($accountsIncludingSub && $accountsIncludingSub.length) {
 			if ($accountsIncludingSub.findIndex((i: iAccountView3) => i.nftStore) > -1) {

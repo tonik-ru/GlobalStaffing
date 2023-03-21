@@ -12,7 +12,6 @@
 				<h2 class="m0 p0 t-6">{title}</h2>
 				<slot name="afterTitle" />
 				<div class="jc-e ms-auto">
-					<!-- <Button icon="plus" size="lg" text="Add New" className="btn-glow btn-w2"/> -->
 					<div id="pt_btnSlot">
 						<slot name="button" />
 					</div>

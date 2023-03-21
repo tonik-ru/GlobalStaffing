@@ -8,6 +8,8 @@ import { ModalCreate } from '../modals/modalHandler';
 import fullPageLoader from '../loaders/FullpageLoader';
 import _ from '../../services/utilities/languages';
 import { Transactions as DashboardTransactions } from '../Dashboard/services';
+import { page } from '$app/stores';
+import { gotoAdvanced } from '../../services/utilities/urls';
 
 import { Reports, ReportsInterface } from '../Reports/services';
 import { URLParams } from '../../services/utilities/urls';
@@ -87,17 +89,6 @@ class TransactionMethods {
 // export const TransactionsInterface = writable(clone(TransactionsMethods));
 export const TransactionsInterface = writable(new TransactionMethods());
 
-/* Public Enum eAccountType
-None = 0
-IncomeWallet = 1
-StorageWallet = 2
-InterestWalet = 3
-Bank = 4
-Exchange = 5
-DebitCard = 6
-InternalUse = 7
-*/
-
 export class Transactions {
 	getURL = async () => {
 		const _TransactionsInterface = get(TransactionsInterface);
@@ -135,11 +126,13 @@ export class Transactions {
 	setURL = async () => {
 		const _TransactionsInterface = get(TransactionsInterface);
 
-		const _URLParams = new URLParams();
+		gotoAdvanced('', { id: _TransactionsInterface.ui.id, txtID: _TransactionsInterface.ui.txtID }, { replaceState: true });
 
-		_URLParams.set('id', _TransactionsInterface.ui.id);
-		_URLParams.set('txtID', _TransactionsInterface.ui.txtID);
-		_URLParams.push();
+		// const _URLParams = new URLParams();
+
+		// _URLParams.set('id', _TransactionsInterface.ui.id);
+		// _URLParams.set('txtID', _TransactionsInterface.ui.txtID);
+		// _URLParams.push();
 	};
 
 	initData = async () => {

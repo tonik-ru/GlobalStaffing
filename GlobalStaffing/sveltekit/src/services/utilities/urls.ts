@@ -41,13 +41,9 @@ export const gotoAdvanced = async (
 		if (makePath.indexOf('?') < 0 && Object.keys(params).length) {
 			makePath += '?';
 		}
-		goToPath =
-			makePath +
-			Object.keys(params)
-				.map(function (key) {
-					return key + '=' + params[key];
-				})
-				.join('&');
+		const newParamsObject = Object.keys(params).map((key) => (params[key] ? key + '=' + params[key] : undefined));
+		const newParamsObject_clean = newParamsObject.filter((item) => item !== undefined);
+		goToPath = makePath + newParamsObject.join(newParamsObject_clean && newParamsObject_clean.length > 1 ? '&' : '');
 	}
 	goto(goToPath, opts);
 };
