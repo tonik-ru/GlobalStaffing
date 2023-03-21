@@ -7,7 +7,7 @@
 	let randomN = Math.floor(Math.random() * 10000);
 	export let id: string = 'dg-' + randomN,
 		search: boolean | Array<number> = false, // [0,1,2] will only allow to search TD indexes from this array // empty [] will hide dropdown
-		searchItems: Array<any> = [], // must be two way binding in parent, so result values can be rendered
+		searchItems: iUserViewCustomerAccess[] = [], // must be two way binding in parent, so result values can be rendered
 		searchResultItems: Array<any> = [],
 		className: string = '',
 		componentClass: string = '',
@@ -319,7 +319,7 @@
 			isSearching = true;
 
 			if (searchItems.length) {
-				let result: any = []; // will initiate new search result for each search;
+				let result: iUserViewCustomerAccess[] = []; // will initiate new search result for each search;
 				// checking value type, so its type of object
 				if (typeof searchItems[0] === 'object' && searchItems[0] !== null && searchString) {
 					searchItems.forEach((item) => {
@@ -432,7 +432,7 @@
 
 	$: scrollParentWidth = ref && ref.offsetWidth;
 
-	const resetWindow = (event?: any) => {
+	const resetWindow = (event?: boolean | Event) => {
 		clearTimeout(rwTmr);
 		rwTmr = setTimeout(() => {
 			if (ref) {
@@ -453,7 +453,7 @@
 				/*
 				 * removing stikcy header on mobile devices when its by resizing the window
 				 */
-				if (event && event.type == 'resize' && hdrStick && ($device.tablet || $device.mobile)) {
+				if (event && typeof event !== 'boolean' && event.type == 'resize' && hdrStick && ($device.tablet || $device.mobile)) {
 					document.body.removeChild(hdrStick);
 					cloneHdr = null;
 				}
