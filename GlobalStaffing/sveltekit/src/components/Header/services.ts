@@ -24,7 +24,7 @@ const ApprovalMethods: any = {
 export const ApprovalsInterface = writable(clone(ApprovalMethods));
 
 export const switchCustomer = async (id: string) => {
-	let obj = [];
+	let obj: string[] = [];
 	if (storedRecents) {
 		obj = JSON.parse(storedRecents);
 	}
@@ -73,10 +73,10 @@ export class Notifications {
 	setNotification = async () => {
 		// $sessionSettings.notifications
 
-		const test = 'Helo';
-		sessionSettings.update((notifications: any) => {
-			return (notifications = test);
-		});
+		// const test = 'Helo';
+		// sessionSettings.update((notifications: any) => {
+		// 	return (notifications = test);
+		// }); // yangqs
 	};
 }
 
