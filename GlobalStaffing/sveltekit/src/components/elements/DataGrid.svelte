@@ -582,13 +582,13 @@
 		}
 	};
 
-	const handleTableClick = (event: any) => {
-		if (!mobileColumnsIndex || event.target.closest('.g-h')) return;
-		let target = event.target;
+	const handleTableClick = (event: MouseEvent) => {
+		const target = event.target as HTMLElement;
+		if (!mobileColumnsIndex || target.closest('.g-h')) return;
 		let tHeads = ref.querySelectorAll('.g-h .g-c');
 		let colCount = tHeads.length;
 		if (target) {
-			let parentTR = target.closest('.g-r');
+			let parentTR = target.closest('.g-r') as HTMLElement;
 			let closeTD = target.closest('.g-c');
 			if (closeTD && closeTD.classList.contains('action')) {
 				let bbContext = closeTD.querySelectorAll('.bbContext');
@@ -602,30 +602,30 @@
 				}
 			});
 
-			let tData = parentTR.querySelectorAll('.g-c');
-			if (parentTR.classList.contains('active')) {
+			let tData = parentTR?.querySelectorAll('.g-c');
+			if (parentTR?.classList.contains('active')) {
 				if (ref.querySelector('.g-r-temp')) {
 					ref.querySelector('.g-r-temp')?.remove();
 				}
 				parentTR.classList.remove('active');
 				gridRows.classList.remove('g-r-focused');
 			} else {
-				if (parentTR.classList.contains('g-r-temp')) return;
+				if (parentTR?.classList.contains('g-r-temp')) return;
 
 				if (ref.querySelector('.g-r-temp')) {
 					ref.querySelector('.g-r-temp')?.remove();
 				}
 				gridRows.classList.add('g-r-focused');
-				parentTR.classList.add('g-r-toggled');
+				parentTR?.classList.add('g-r-toggled');
 
 				let dataGrid = target.closest('.dataGrid');
-				dataGrid.querySelectorAll('.g-r').forEach((element: any) => {
+				dataGrid?.querySelectorAll('.g-r').forEach((element: any) => {
 					if (element.classList.contains('active')) {
 						element.classList.remove('active');
 					}
 				});
 
-				const w = parentTR.offsetWidth - 40;
+				const w = parentTR?.offsetWidth - 40;
 				let _table = `<div class="w0"><div class="p-r overflow-h" style="width: ${w}px">`;
 				tData.forEach((element: any, i: number) => {
 					if (mobileColumnsIndex && !mobileColumnsIndex.includes(i.toString())) {
@@ -640,14 +640,14 @@
 				_table += '</div></div>';
 				let colsHtml = '<div class="g-c"></div>';
 				colsHtml = colsHtml.repeat(colCount - 1);
-				parentTR.insertAdjacentHTML(
-					'afterEnd',
+				parentTR?.insertAdjacentHTML(
+					'afterend',
 					`<div class="${parentTR.classList.toString()} g-r-temp">
                         <div class="g-c">${_table}</div>
                         ${colsHtml}
                     </div>`
 				);
-				parentTR.classList.add('active'); // for change icon
+				parentTR?.classList.add('active'); // for change icon
 			}
 		}
 	};

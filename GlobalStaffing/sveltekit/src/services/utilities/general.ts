@@ -87,7 +87,7 @@ export const src = isProduction && process.env.DEVICE === 'mobile' ? './public' 
 export const assets = isProduction && process.env.DEVICE === 'mobile' ? './public/assets' : '/src/assets';
 
 export const scrollTo = (top?: number | string, smooth = true) => {
-	let topPos = undefined;
+	let topPos: number;
 	if (typeof top == 'number') {
 		topPos = top;
 	} else {
