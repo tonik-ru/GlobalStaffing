@@ -328,7 +328,7 @@ export async function asyncLoadScript(src: string) {
 			}
 		});
 	}
-	const promises = [];
+	const promises: Promise<unknown>[] = [];
 	promises.push(load(src));
 	await Promise.all(promises);
 	asyncLoadScript.loaded.add(src);
