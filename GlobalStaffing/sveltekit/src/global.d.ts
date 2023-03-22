@@ -1763,6 +1763,7 @@ declare global {
 
 	interface iTabsGroup {
 		name: string;
+		visibility?: boolean;
 		tabs: Array<iTabs>;
 	}
 
