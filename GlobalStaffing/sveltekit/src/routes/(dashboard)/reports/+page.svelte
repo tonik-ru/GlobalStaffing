@@ -3,7 +3,6 @@
 	import Reports from '../../../components/Reports/Reports.svelte';
 
 	export let data: PageData;
-	data.wide = true;
 </script>
 
 <Reports />

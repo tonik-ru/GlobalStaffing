@@ -12,7 +12,6 @@
 	import { goto } from '$app/navigation';
 
 	export let data: LayoutData;
-	data.wide = true;
 
 	const core = new Transactions();
 

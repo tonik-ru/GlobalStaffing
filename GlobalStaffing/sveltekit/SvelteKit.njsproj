@@ -54,7 +54,17 @@
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\workers\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\users\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\+layout.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\activity\+layout.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\activity\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\activity\quickbooks\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\announcements\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\deposit\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\helpdesk\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\invoices\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\reports\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\request\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\uitest\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28public%29\invoice\+page.ts" />
     <TypeScriptCompile Include="src\routes\+layout.ts" />
     <TypeScriptCompile Include="src\routes\v0\[slug]\+page.ts" />
     <TypeScriptCompile Include="src\services\misc\Boundary\createBoundary.ts" />

@@ -2,7 +2,8 @@
 	import type { PageData } from './$types';
 	import { onMount } from 'svelte';
 	import UiTester from '../../../components/UITester.svelte';
-	import { page } from '$app/stores';
+
+	export let data: PageData;
 
 	let isMounted = false;
 
@@ -13,9 +14,6 @@
 			isMounted = false;
 		}
 	});
-
-	export let data: PageData;
-	data.wide = false;
 </script>
 
 {#if isMounted}

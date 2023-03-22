@@ -3,7 +3,6 @@
 	import Invoices from '../../../components/Invoices/Invoices.svelte';
 
 	export let data: PageData;
-	data.wide = true;
 </script>
 
 <Invoices />
