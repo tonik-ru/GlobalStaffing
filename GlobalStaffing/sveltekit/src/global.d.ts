@@ -257,7 +257,7 @@ declare global {
 			// bankName: '', // coinCode
 			coins: Array<{ coinCode: string | undefined; network: string | undefined }>;
 			wyreUserID: string | undefined;
-			exchangeID: eExchange | undefined;
+			exchangeID: eExchange;
 			id: number;
 			apiKey: string; //
 			secretKey: string; //
