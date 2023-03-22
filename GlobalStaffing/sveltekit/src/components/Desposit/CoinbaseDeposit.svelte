@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { Button } from '../../services/elements';
 	import { assets } from '../../services/utilities/general';
 </script>
@@ -14,7 +15,7 @@
 				text="Add Account"
 				className="round btn-lg AlignCenter"
 				onClick={() => {
-					console.log('getting click');
+					goto('/settings');
 				}}
 			/>
 		</div>

@@ -7,7 +7,8 @@
 	import { device, removeItemFromArray, runA11yKeyup } from '../../services/utilities/general';
 	import { onDestroy, onMount, createEventDispatcher } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
-	import { page, getStores } from '$app/stores';
+	import { page } from '$app/stores';
+	import { route } from '../../services/utilities/stores';
 	import Tab from './_Tab.svelte';
 	import { gotoAdvanced, getAllParams } from '../../services/utilities/urls';
 
@@ -80,7 +81,7 @@
 					} else {
 						_activeInternal = matchingTab.route;
 						if (matchingTab.route) {
-							gotoAdvanced(matchingTab.route, getAllParams(), { replaceState: true });
+							gotoAdvanced(matchingTab.route, $route.params, { replaceState: true });
 						}
 						return;
 					}

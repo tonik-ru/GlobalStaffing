@@ -3,7 +3,7 @@
 	import { FormatString } from '../../services/utilities/format';
 	import { device, src, isSafe } from '../../services/utilities/general';
 	import { deleteParams, gotoAdvanced } from '../../services/utilities/urls';
-	import { accounts, accountsIncludingSub } from '../../services/utilities/stores';
+	import { accounts, accountsIncludingSub, route } from '../../services/utilities/stores';
 	import WalletGroupLoader from '../loaders/components/WalletMenuLoader.svelte';
 	import { scale, fly, type TransitionConfig } from 'svelte/transition';
 	import { Accounts, accountActivity, getAccounts, AccountsInterface } from './services';
@@ -49,11 +49,11 @@
 			setAutoHideZeroAccounts();
 		}
 
-		if (getAllParams().w == 'wallet') {
+		if ($route.params.w == 'wallet') {
 			openWizard = true;
 		}
-		if (getAllParams().aid) {
-			let id = getAllParams().aid;
+		if ($route.params.aid) {
+			let id = Number($route.params.aid);
 			let account = $accountsIncludingSub.find((i: iAccountView3) => i.id == id);
 			if (account) {
 				core.details(account);
@@ -89,7 +89,7 @@
 			import('sortablejs').then((module) => {
 				let Sortable = module.default;
 				setTimeout(() => {
-					var el: HTMLElement | undefined = document.querySelector('#accountsList') as HTMLElement || undefined;
+					var el: HTMLElement | undefined = (document.querySelector('#accountsList') as HTMLElement) || undefined;
 					if (el) {
 						if (typeof _sortable !== 'undefined') {
 							_sortable.destroy();
@@ -187,7 +187,7 @@
 	};
 
 	afterNavigate(() => {
-		if (!openWizard && getAllParams().w == 'wallet') {
+		if (!openWizard && $route.params.w == 'wallet') {
 			openWizard = true;
 		}
 	});

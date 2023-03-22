@@ -15,7 +15,9 @@
 	import BSHandler from '../components/modals/BSHandler.svelte';
 	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { updated } from '$app/stores';
+	import { route } from '../services/utilities/stores';
 	import topPageLoader from '../components/loaders/topPageLoader';
+	import { getAllParams } from '../services/utilities/urls';
 
 	const storage = new Storage();
 	let modalOpen = false,
@@ -83,6 +85,7 @@
 		topPageLoader({ open: true });
 	});
 	afterNavigate(() => {
+		$route.params = getAllParams();
 		topPageLoader({ open: false });
 	});
 </script>

@@ -28,10 +28,10 @@
 
 	onMount(async () => {
 		$PaymentsInterface.ui.wizardType = startingType;
-		if (getAllParams().s || getAllParams().d) {
-			startingSourceID = getAllParams().s || undefined;
-			startingDestinationID = getAllParams().d || undefined;
-			let newParams = getAllParams();
+		if ($route.params.s || $route.params.d) {
+			startingSourceID = $route.params.s || undefined;
+			startingDestinationID = $route.params.d || undefined;
+			let newParams = $route.params;
 			delete newParams['s'];
 			delete newParams['d'];
 			setTimeout(() => {
@@ -61,11 +61,11 @@
 	// 	return pass;
 	// });
 	afterNavigate(async () => {
-		if (open && getAllParams().w != 'pay' && getAllParams().w != 'transfer') {
+		if (open && $route.params.w != 'pay' && $route.params.w != 'transfer') {
 			open = false;
-		} else if (!open && (getAllParams().w == 'pay' || getAllParams().w == 'transfer')) {
+		} else if (!open && ($route.params.w == 'pay' || $route.params.w == 'transfer')) {
 			open = true;
-			if (getAllParams().w == 'pay') {
+			if ($route.params.w == 'pay') {
 				$PaymentsInterface.ui.wizardType = 1;
 			} else {
 				$PaymentsInterface.ui.wizardType = 0;
@@ -77,9 +77,9 @@
 	});
 
 	const handleTypeLoad = (type: number) => {
-		if ((getAllParams().w != 'pay' && getAllParams().w != 'transfer') || (getAllParams().w == 'pay' && type != 1) || (getAllParams().w == 'transfer' && type != 0)) {
+		if (($route.params.w != 'pay' && $route.params.w != 'transfer') || ($route.params.w == 'pay' && type != 1) || ($route.params.w == 'transfer' && type != 0)) {
 			gotoAdvanced($page.url.pathname, { w: type == 1 ? 'pay' : 'transfer' }, { replaceState: $route.modalComponent.fullscreenModals > 0 ? true : false, replaceParams: true });
-			//...getAllParams(),
+			//...$route.params,
 		}
 	};
 	$: dashboardUrl = $page.url && $page.url.href.substring(0, $page.url.href.indexOf('?')) == '/';

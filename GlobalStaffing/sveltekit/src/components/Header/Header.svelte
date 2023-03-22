@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Device, Search } from '../../services/elements';
-	import { themeID, themeData, route } from '../../services/utilities/stores';
+	import { themeID, route } from '../../services/utilities/stores';
 	import { permissions } from '../../services/utilities/permissions';
 	import Data from '../../services/utilities/data';
 	import Storage from '../../services/utilities/storage';
@@ -15,8 +15,6 @@
 	import { afterNavigate, goto } from '$app/navigation';
 	import Announcements from './Announcements.svelte';
 	import { updateStatusBarColor } from '../../services/misc/statusBarColor';
-	import { getAllParams } from '../../services/utilities/urls';
-
 	export let wide = false;
 
 	let data = new Data();
@@ -35,10 +33,10 @@
 		setTimeout(async () => {
 			const storage = new Storage();
 
-			if (!getAllParams().w) {
+			if (!$route.params.w) {
 				openWizard = false;
-			} else if (getAllParams().w == 'pay' || getAllParams().w == 'transfer') {
-				startingType = getAllParams().w == 'pay' ? 1 : 0;
+			} else if ($route.params.w == 'pay' || $route.params.w == 'transfer') {
+				startingType = $route.params.w == 'pay' ? 1 : 0;
 				openWizard = true;
 			}
 		}, 10);
@@ -106,11 +104,11 @@
 	}
 
 	afterNavigate(() => {
-		if (openWizard && getAllParams().w != 'pay' && getAllParams().w != 'transfer') {
+		if (openWizard && $route.params.w != 'pay' && $route.params.w != 'transfer') {
 			openWizard = false;
-		} else if ((!openWizard && getAllParams().w == 'pay') || getAllParams().w == 'transfer') {
+		} else if ((!openWizard && $route.params.w == 'pay') || $route.params.w == 'transfer') {
 			openWizard = true;
-			startingType = getAllParams().w == 'pay' ? 1 : 0;
+			startingType = $route.params.w == 'pay' ? 1 : 0;
 		}
 		hamburgerActive = false;
 	});

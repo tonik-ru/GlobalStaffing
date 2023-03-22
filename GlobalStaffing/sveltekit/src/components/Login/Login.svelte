@@ -1,6 +1,6 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
-	import { accountInformation, themeID } from '../../services/utilities/stores';
+	import { accountInformation, themeID, route } from '../../services/utilities/stores';
 	import { Button, Link, Input, Dropdown, Search, Label, Checkbox, SvgIcon, Countdown } from './../../services/elements';
 	import { src, device, isSafe, isProduction, assets } from '../../services/utilities/general';
 	import { getParam, removeURLQuery, getAllParams } from '../../services/utilities/urls';
@@ -199,7 +199,7 @@
 									<Button text={_.GetLabel('login')} validate="_login" kind="primary" size="xl" className="w100" on:submit={() => core.userLogin()} />
 								</div>
 
-								{#if getAllParams().invite}
+								{#if $route.params.invite}
 									<Link
 										text="Cancel Invite"
 										className="loginNote p-0 mt-2"

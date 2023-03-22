@@ -11,19 +11,23 @@ import '../css/webapp.css';
 import '../css/bootstrap_low.css';
 import '../css/webapp_low.css';
 import { getAccounts } from '../components/Dashboard/services';
+import { permissions } from '../services/utilities/permissions';
 
 export const ssr = false;
 export const prerender = false;
 
 const htmlTag = typeof document !== 'undefined' ? document.documentElement : undefined;
+const _permissions = get(permissions);
 
-export const load = (async ({ params }) => {
+export const load = async ({ params }) => {
 	await handleInit();
 	// await readColorScheme(); // yangqs
 
-	const _accountsIncludingSub = get(accountsIncludingSub);
-	if (!_accountsIncludingSub.length) {
-		await getAccounts({ cache: true, forceNewCache: true });
+	if (_permissions.isLoggedIn) {
+		const _accountsIncludingSub = get(accountsIncludingSub);
+		if (!_accountsIncludingSub.length) {
+			await getAccounts({ cache: true, forceNewCache: true });
+		}
 	}
 
 	if (htmlTag) {
@@ -48,4 +52,4 @@ export const load = (async ({ params }) => {
 		wide: false,
 		pageName: webName
 	};
-}) // satisfies LayoutLoad; // yangqs
+}; // satisfies LayoutLoad; // yangqs

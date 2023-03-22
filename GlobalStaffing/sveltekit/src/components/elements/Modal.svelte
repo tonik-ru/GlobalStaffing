@@ -95,7 +95,7 @@
 
 	export let modalBox: any = null;
 
-	let refBox = null,
+	let refBox: HTMLElement,
 		fullSize = false,
 		rememberPositionTop: number | undefined = undefined,
 		hasSlots = $$slots.default != undefined ? true : false,
@@ -159,7 +159,7 @@
 			});
 		}
 		if (onMountURLParameter && typeof onMountURLParameter == 'object') {
-			gotoAdvanced($page.url.pathname, { ...getAllParams(), [Object.keys(onMountURLParameter)[0]]: Object.values(onMountURLParameter)[0] });
+			gotoAdvanced($page.url.pathname, { ...$route.params, [Object.keys(onMountURLParameter)[0]]: Object.values(onMountURLParameter)[0] });
 		}
 		document.addEventListener('click', documentClick, true);
 		isMounted = true;
@@ -168,7 +168,7 @@
 	afterNavigate((path) => {
 		if (open && onDestroyURLParameter) {
 			let key = Object.keys(onDestroyURLParameter)[0];
-			if (!getAllParams()[key]) {
+			if (!$route.params[key]) {
 				close();
 			}
 		}

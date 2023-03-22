@@ -1,0 +1,152 @@
+<script lang="ts">
+	import { Tabs, Button } from '../../../services/elements';
+	import { accountInformation } from '../../../services/utilities/stores';
+	import { permissions } from '../../../services/utilities/permissions';
+	import { Settings } from '../../../components/Settings/services';
+	import ActivityLoader from '../../../components/loaders/ActivityLoader.svelte';
+	import { onMount } from 'svelte';
+	import { device, isProduction } from '../../../services/utilities/general';
+	// import { version } from '../../../../package.json';
+	import { goto } from '$app/navigation';
+	// import { registeredSWR, updateSW } from '../../../ReloadPrompt.svelte';
+
+	import type { LayoutData } from './$types';
+	export let data: LayoutData;
+
+	let activeComponent: any;
+	let activePath: string;
+	const coreSettings = new Settings();
+	let version = 11111;
+	let isMounted = false;
+
+	onMount(async () => {
+		await coreSettings.getSettingsData();
+		isMounted = true;
+	});
+	const handleTabNav = () => {
+		goto(activePath);
+	};
+
+	const handleUpdate = async () => {
+		// if (registeredSWR) {
+		// 	await registeredSWR.update();
+		// 	if (updateSW) {
+		// 		await updateSW(true);
+		// 	}
+		// }
+	};
+</script>
+
+{#if isMounted}
+	<div class="container">
+		<div class="row g-1">
+			<div class={$device.desktop ? 'col-3' : 'col-12'}>
+				<Tabs
+					side
+					preselect={$device.desktop}
+					mobileKind="pages"
+					tabs={[
+						{
+							group: {
+								name: 'Account Settings',
+								tabs: [
+									{ title: 'Personal', name: 'Personal', route: '/settings/personal/user', routeName: 'user', icon: 'user-full', iconSize: 16 },
+									{ title: 'Security', name: 'Security', route: '/settings/security/approval', routeName: 'approval', icon: 'shield', iconSize: 16 },
+									{ title: 'Users Control', name: 'Users', route: '/settings/users', routeName: 'users', icon: 'payees', visibility: Boolean($permissions.users), iconSize: 16 },
+									{ title: 'Notifications', route: '/settings/notifications', routeName: 'notifications', icon: 'commenting-o', iconSize: 16 },
+									{ title: 'Gas Account', name: 'Gas', route: '/settings/gas', routeName: 'gas', icon: 'gas', iconSize: 16 }
+								]
+							}
+						},
+						// {
+						// 	group: {
+						// 		name: 'Address Book',
+						// 		tabs: [
+						// 			{ name: 'Recipients', title: 'Recipients', path: './addressbook', visibility: Boolean($permissions.recipients), icon: 'payees', iconSize: 16 },
+						// 			{
+						// 				name: 'Vendor Profiles',
+						// 				title: 'Vendor Profiles',
+						// 				path: ['/v0/[any]', { any: 'vendor' }],
+						// 				visibility: Boolean($permissions.pay),
+						// 				icon: 'arrow-point-right',
+						// 				iconSize: 13,
+						// 			},
+						// 			{
+						// 				name: 'Banks Profiles',
+						// 				title: 'Banks Profiles',
+						// 				path: ['/v0/[any]', { any: 'bank' }],
+						// 				visibility: Boolean($permissions.pay),
+						// 				icon: 'arrow-point-right',
+						// 				iconSize: 13,
+						// 			},
+						// 			{
+						// 				name: 'Wires Profiles',
+						// 				title: 'Wires Profiles',
+						// 				path: ['/v0/[any]', { any: 'wire' }],
+						// 				visibility: Boolean($permissions.pay),
+						// 				icon: 'arrow-point-right',
+						// 				iconSize: 13,
+						// 			},
+						// 		],
+						// 	},
+						// },
+
+						{
+							group: {
+								name: 'Accounting',
+								tabs: [
+									{ name: 'Reports', title: 'Reports', route: '/reports', routeName: 'reports', icon: 'invest', visibility: Boolean($permissions.reports), iconSize: 16 },
+									{ title: 'QuickBooks', name: 'Quickbooks', route: '/settings/quickbooks/billing', routeName: 'billing', icon: 'table', iconSize: 16 }
+								]
+							}
+						},
+						{
+							group: {
+								name: 'Advanced',
+								tabs: [
+									// { name: 'Wallets', title: 'Manage Wallets', path: ['/v0/[any]', { any: 'Accounts' }], icon: 'checking', visibility: Boolean($permissions.accounts), iconSize: 16 },
+									{
+										name: 'Wallets',
+										title: 'Manage Wallets New',
+										route: '/accounts',
+										routeName: 'accounts',
+										icon: 'checking',
+										visibility: Boolean($permissions.accounts),
+										iconSize: 16
+									},
+									{
+										title: 'Processing Gateway',
+										name: 'Gateway',
+										route: '/settings/gateway',
+										routeName: 'gateway',
+										icon: 'cart',
+										iconSize: 16,
+										visibility: Boolean($accountInformation.isSuperUser)
+									}
+								]
+							}
+						}
+					]}
+					bind:activeComponent
+					bind:activePath
+					on:select={handleTabNav}
+				>
+					<slot />
+				</Tabs>
+
+				<div class="d-flex flex-column mt-3 mb-5" style="padding-right: 25px">
+					<span class="t-6 fs90 text-muted mb-2">About Application</span>
+					<div class="d-flex flex-column ai-s gap-1">
+						<span class="fs85">Version: {version}</span>
+						<Button text="Check For Updates" className="fs80 lh-1 py-1" size="xs" kind="default" onClick={handleUpdate} />
+					</div>
+				</div>
+			</div>
+			{#if $device.desktop}
+				<div class="col-9">
+					<slot />
+				</div>
+			{/if}
+		</div>
+	</div>
+{/if}
