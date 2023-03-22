@@ -6,7 +6,7 @@ export const themeIDByDomain = {
 	'192.168.1.168:45455': 1,
 	'localhost:5555': 1,
 	'127.0.0.1:5555': 1,
-	'www.ezblockchainapp.com': 6
+	'www.ezblockchainapp.com': 6,
 };
 
 export default class Theme {
@@ -47,7 +47,7 @@ export default class Theme {
 				this.themeSettings.bgPanelsColor_dark = '#060d1a';
 				break;
 			case 5: // WATTUM
-				this.themeSettings.themeName = 'Wattum One';
+				this.themeSettings.themeName = 'Mining One';
 				this.themeSettings.maskIconColor = '#5bbad5';
 				this.themeSettings.tileColor = '#ffc40d';
 				this.themeSettings.themeColor = '#FFFFFF';

@@ -479,6 +479,10 @@
     <Content Include="src\pages\invoices.svelte" />
     <Content Include="src\pages\login\index.svelte" />
     <Content Include="src\pages\login\_module.svelte" />
+    <Content Include="src\pages\mining\credits.svelte" />
+    <Content Include="src\pages\mining\index.svelte" />
+    <Content Include="src\pages\mining\workers.svelte" />
+    <Content Include="src\pages\mining\_module.svelte" />
     <Content Include="src\pages\pay.svelte" />
     <Content Include="src\pages\register\index.svelte" />
     <Content Include="src\pages\register\_module.svelte" />
@@ -512,10 +516,6 @@
     <Content Include="src\pages\uitest.svelte" />
     <Content Include="src\pages\v0\[any].svelte" />
     <Content Include="src\pages\v0\_module.svelte" />
-    <Content Include="src\pages\wattum\credits.svelte" />
-    <Content Include="src\pages\wattum\index.svelte" />
-    <Content Include="src\pages\wattum\workers.svelte" />
-    <Content Include="src\pages\wattum\_module.svelte" />
     <Content Include="src\pages\_module-global.svelte" />
     <Content Include="src\pages\_module.svelte" />
     <Content Include="src\ReloadPrompt.svelte" />
@@ -749,6 +749,7 @@
     <Folder Include="src\pages\backoffice\" />
     <Folder Include="src\pages\deposit\" />
     <Folder Include="src\pages\login\" />
+    <Folder Include="src\pages\mining\" />
     <Folder Include="src\pages\register\" />
     <Folder Include="src\pages\settings\" />
     <Folder Include="src\pages\settings\accounts\" />
@@ -758,7 +759,6 @@
     <Folder Include="src\pages\settings\security\" />
     <Folder Include="src\pages\settings\users\" />
     <Folder Include="src\pages\v0\" />
-    <Folder Include="src\pages\wattum\" />
     <Folder Include="src\services" />
     <Folder Include="src\services\misc" />
     <Folder Include="src\services\misc\Boundary\" />

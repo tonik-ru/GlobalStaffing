@@ -249,7 +249,7 @@
 						/>
 					{/if}
 					{#if $permissions.NFTView || $permissions.NFTEdit}
-						<Card delay={260} icon="mc-scheduledpay" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/wattum')} onClick={() => handleGoTo('/wattum')} menuTitle="Wattum" />
+						<Card delay={260} icon="mc-scheduledpay" onKeyup={(e) => runA11yKeyup(e, handleGoTo, '/mining')} onClick={() => handleGoTo('/mining')} menuTitle="Mining" />
 					{/if}
 				</div>
 

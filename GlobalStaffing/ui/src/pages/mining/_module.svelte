@@ -12,14 +12,14 @@
 	const { node } = context;
 
 	let activePath;
-	let title = 'Wattum Dashboard';
+	let title = 'Mining Dashboard';
 	let _RecurringModals = new RecurringModals();
 	let isMounted = false;
 
 	onMount(async () => {
 		if (!$permissions.NFTView && !$permissions.NFTEdit) {
 			isMounted = false;
-			_RecurringModals.noPermissions('Wattum');
+			_RecurringModals.noPermissions('Mining');
 			$goto('/');
 			return;
 		}
@@ -45,7 +45,7 @@
 				bind:title
 				on:select={handleTabNav}
 				tabs={[
-					{ title: 'Dashboard', pageTitle: 'Wattum Dashboard', path: './' },
+					{ title: 'Dashboard', pageTitle: 'Mining Dashboard', path: './' },
 					{ title: 'Workers', path: './workers' },
 					{ title: 'Credits', path: './credits' },
 				]}

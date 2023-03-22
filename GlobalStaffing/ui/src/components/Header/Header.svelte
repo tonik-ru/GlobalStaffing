@@ -190,7 +190,7 @@
 										{/if}
 
 										{#if $permissions.NFTView || $permissions.NFTEdit}
-											<span class="link" role="button" tabindex="0" on:keyup={(e) => runA11yKeyup(e, $goto, '/wattum')} on:click={() => $goto('/wattum')}>Wattum</span>
+											<span class="link" role="button" tabindex="0" on:keyup={(e) => runA11yKeyup(e, $goto, '/mining')} on:click={() => $goto('/mining')}>Mining</span>
 										{/if}
 
 										{#if $permissions.clients || $permissions.compliance}
@@ -252,7 +252,11 @@
 								</Device>
 								<Device type="mobile">
 									<div class="flex-1 ai-c jc-c d-flex" on:keyup on:click={() => $goto('/')}>
-										<img class="bbLogo" src={isProduction ? `${src}/build/ContentTheme/${$themeID}/logo-icon.svg` : `${src}/assets/ContentTheme/${$themeID}/logo-icon.svg`} alt="logo" />
+										<img
+											class="bbLogo"
+											src={isProduction ? `${src}/build/ContentTheme/${$themeID}/logo-icon.svg` : `${src}/assets/ContentTheme/${$themeID}/logo-icon.svg`}
+											alt="logo"
+										/>
 									</div>
 								</Device>
 								<Device type="desktop,tablet">

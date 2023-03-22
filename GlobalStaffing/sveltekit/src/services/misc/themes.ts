@@ -5,7 +5,7 @@ export const themeIDByDomain = {
 	'www.globaltest.com': 1,
 	'192.168.1.168:45455': 1,
 	'localhost:5555': 1,
-	'127.0.0.1:5555': 1,
+	'127.0.0.1:5555': 1
 };
 
 export default class Theme {
@@ -44,7 +44,7 @@ export default class Theme {
 				this.bgPanelsColor_dark = '#060d1a';
 				break;
 			case 5: // WATTUM
-				this.themeName = 'Wattum One';
+				this.themeName = 'Mining One';
 				this.maskIconColor = '#5bbad5';
 				this.tileColor = '#ffc40d';
 				this.themeColor = '#FFFFFF';

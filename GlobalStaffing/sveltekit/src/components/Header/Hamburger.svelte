@@ -13,7 +13,7 @@
 
 	export let className = '',
 		hamburgerActive = false,
-		passFunction = "";
+		passFunction = '';
 
 	// modalComponent,
 	let active = false,
@@ -242,7 +242,7 @@
 					<Card delay={290} icon="mc-newcustomer" onKeyup={handleKeyUp6('newcustomer')} onClick={() => handleGoTo(['/v0/[any]', { any: 'newcustomer' }])} menuTitle="New Customer" />
 				{/if}
 				{#if $permissions.NFTView || $permissions.NFTEdit}
-					<Card delay={260} icon="mc-scheduledpay" onKeyup={handleKeyUp2('/wattum')} onClick={() => handleGoTo('/wattum')} menuTitle="Wattum" />
+					<Card delay={260} icon="mc-scheduledpay" onKeyup={handleKeyUp2('/mining')} onClick={() => handleGoTo('/mining')} menuTitle="Mining" />
 				{/if}
 			</div>
 

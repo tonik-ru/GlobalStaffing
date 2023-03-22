@@ -185,7 +185,7 @@
 									{/if}
 
 									{#if $permissions.NFTView || $permissions.NFTEdit}
-										<span class="link" role="button" tabindex="0" on:keyup={handleKeyUp2('/wattum')} on:click={() => goto('/wattum')}>Wattum</span>
+										<span class="link" role="button" tabindex="0" on:keyup={handleKeyUp2('/mining')} on:click={() => goto('/mining')}>Mining</span>
 									{/if}
 
 									{#if $permissions.clients || $permissions.compliance}
