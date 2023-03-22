@@ -518,7 +518,7 @@ export class Miners {
 		if (assets.length) {
 			for (const asset of assets) {
 				if (asset.lock.LockBy) {
-					asset.lock.LockBy = undefined;
+					asset.lock.LockBy = null;
 					asset.lock['status'] = 4;
 				} else {
 					asset.lock['LockBy'] = {};
