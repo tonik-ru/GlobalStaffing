@@ -49,10 +49,10 @@ const getCoinDecimalLength = (currency?: string, input = false) => {
 	if (!currency) return minDecimal;
 	const c = currency.split('-')[currency.toLowerCase().startsWith('currency') ? 1 : 0]; // two cases exist: currency-USDC and USDC-ETH (coin-network
 	const _publicTokens = get(publicTokens);
-	if (!_publicTokens.length) {
+	if (!_publicTokens?.length) {
 		return minDecimal;
 	}
-	const filterredPT = _publicTokens.filter((pt: any) => pt.coinCode == c);
+	const filterredPT = _publicTokens.filter((pt: iCryptoCoinView1) => pt.coinCode == c);
 	if (filterredPT.length > 0) {
 		return filterredPT[0].decimals;
 	} else {
