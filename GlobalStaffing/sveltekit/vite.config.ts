@@ -147,9 +147,11 @@ const config: UserConfig = {
 				{ preserveTimestamps: true, src: ['src/assets/ContentTheme/1/*/', 'src/assets/ContentTheme/1/!(webapp-theme.css)'], dest: '../client/ContentTheme/1' },
 				{ preserveTimestamps: true, src: ['src/assets/ContentTheme/2/*/', 'src/assets/ContentTheme/2/!(webapp-theme.css)'], dest: '../client/ContentTheme/2' },
 				{ preserveTimestamps: true, src: ['src/assets/ContentTheme/5/*/', 'src/assets/ContentTheme/5/!(webapp-theme.css)'], dest: '../client/ContentTheme/5' },
+				{ preserveTimestamps: true, src: ['src/assets/ContentTheme/6/*/', 'src/assets/ContentTheme/6/!(webapp-theme.css)'], dest: '../client/ContentTheme/6' },
 				{ preserveTimestamps: true, src: 'src/assets/ContentTheme/1/webapp-theme.css', dest: '../client/ContentTheme/1/', rename: `webapp-theme-${appVersionND}.css` },
 				{ preserveTimestamps: true, src: 'src/assets/ContentTheme/2/webapp-theme.css', dest: '../client/ContentTheme/2/', rename: `webapp-theme-${appVersionND}.css` },
-				{ preserveTimestamps: true, src: 'src/assets/ContentTheme/5/webapp-theme.css', dest: '../client/ContentTheme/5/', rename: `webapp-theme-${appVersionND}.css` }
+				{ preserveTimestamps: true, src: 'src/assets/ContentTheme/5/webapp-theme.css', dest: '../client/ContentTheme/5/', rename: `webapp-theme-${appVersionND}.css` },
+				{ preserveTimestamps: true, src: 'src/assets/ContentTheme/6/webapp-theme.css', dest: '../client/ContentTheme/6/', rename: `webapp-theme-${appVersionND}.css` }
 			]
 		})
 		// VitePWA({
@@ -238,8 +240,8 @@ const config: UserConfig = {
 		include: ['src/**/*.{test,spec}.{js,ts}']
 	},
 	ssr: {
-        noExternal: ['imask']
-    },
+		noExternal: ['imask']
+	},
 	define: {
 		'process.env.NODE_ENV': JSON.stringify('development'), // for tippy.js
 		'process.env.DEVICE': JSON.stringify('desktop'),

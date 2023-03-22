@@ -30,6 +30,9 @@ export const gotoAdvanced = async (
 		// 	newParams = { ...currentParams, ...params };
 		// }
 		let makePath = '';
+		if (opts?.replaceParams && window && window.location.search) {
+			makePath = makePath.replace(window.location.search, '');
+		}
 		if (typeof goToPath === 'string' && goToPath != '') {
 			makePath = goToPath;
 		} else if (typeof goToPath != 'string') {
@@ -38,6 +41,7 @@ export const gotoAdvanced = async (
 		if ((makePath === '' || makePath === '/') && window) {
 			makePath = window.location.pathname;
 		}
+
 		if (makePath.indexOf('?') < 0 && Object.keys(params).length) {
 			makePath += '?';
 		}

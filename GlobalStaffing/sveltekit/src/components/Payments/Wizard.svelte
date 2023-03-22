@@ -35,7 +35,7 @@
 			delete newParams['s'];
 			delete newParams['d'];
 			setTimeout(() => {
-				gotoAdvanced($page.url.pathname, newParams, { replaceState: true });
+				gotoAdvanced($page.url.pathname, newParams, { replaceState: true, replaceParams: true });
 			}, 0);
 		}
 		isMounted = true;
@@ -78,7 +78,8 @@
 
 	const handleTypeLoad = (type: number) => {
 		if ((getAllParams().w != 'pay' && getAllParams().w != 'transfer') || (getAllParams().w == 'pay' && type != 1) || (getAllParams().w == 'transfer' && type != 0)) {
-			gotoAdvanced($page.url.pathname, { ...getAllParams(), w: type == 1 ? 'pay' : 'transfer' }, { replaceState: $route.modalComponent.fullscreenModals > 0 ? true : false });
+			gotoAdvanced($page.url.pathname, { w: type == 1 ? 'pay' : 'transfer' }, { replaceState: $route.modalComponent.fullscreenModals > 0 ? true : false, replaceParams: true });
+			//...getAllParams(),
 		}
 	};
 	$: dashboardUrl = $page.url && $page.url.href.substring(0, $page.url.href.indexOf('?')) == '/';

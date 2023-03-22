@@ -1,11 +1,10 @@
 export const themeIDByDomain = {
-	'portal.globalstaffing.io': 2,
 	'account.chimpion.io': 1,
-	'admin.wattumone.com': 5,
 	'www.globaltest.com': 1,
 	'192.168.1.168:45455': 1,
 	'localhost:5555': 1,
 	'127.0.0.1:5555': 1,
+	'portal.globalstaffing.io': 2,
 	'www.ezblockchainapp.com': 6,
 };
 

@@ -6,7 +6,7 @@
 </script> -->
 <script lang="ts">
 	import { onMount } from 'svelte';
-	// import 'external-svg-loader';
+	import 'external-svg-loader';
 	import { ModalHandler } from '../services/elements';
 	import { themeID, themeData } from '../services/utilities/stores';
 	import { device, isProduction, assets } from '../services/utilities/general';
