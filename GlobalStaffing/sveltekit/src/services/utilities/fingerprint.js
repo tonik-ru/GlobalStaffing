@@ -132,24 +132,31 @@ function client() {
 	}
 
 	var osVersion = unknown;
-
+	let regExpExecArray;
 	if (/Windows/.test(os)) {
-		osVersion = /Windows (.*)/.exec(os)[1];
-		os = 'Windows';
+		regExpExecArray = /Windows (.*)/.exec(os);
+		if (regExpExecArray) {
+			osVersion = regExpExecArray[1];
+			os = 'Windows';
+		}
 	}
 
 	switch (os) {
 		case 'Mac OS X':
-			osVersion = /Mac OS X ([\.\_\d]+)/.exec(nAgt)[1];
+			regExpExecArray = /Mac OS X ([._\d]+)/.exec(nAgt);
+			if (regExpExecArray) osVersion = regExpExecArray[1];
 			break;
 
 		case 'Android':
-			osVersion = /Android ([\.\_\d]+)/.exec(nAgt)[1];
+			regExpExecArray = /Android ([._\d]+)/.exec(nAgt);
+			if (regExpExecArray) osVersion = regExpExecArray[1];
 			break;
 
 		case 'iOS':
-			osVersion = /OS (\d+)_(\d+)_?(\d+)?/.exec(nVer);
-			osVersion = osVersion[1] + '.' + osVersion[2] + '.' + (osVersion[3] | 0);
+			regExpExecArray = /OS (\d+)_(\d+)_?(\d+)?/.exec(nVer);
+			if (regExpExecArray) {
+				osVersion = regExpExecArray[1] + '.' + regExpExecArray[2] + '.' + regExpExecArray[3];
+			}
 			break;
 	}
 
@@ -171,18 +178,18 @@ export function collectFingerprint() {
 	//plugin list
 	var x = navigator.plugins.length;
 	var plugins = '';
-	var fonts = '';
+	var fonts = [];
+	var fontsResult = '';
 
 	for (var i = 0; i < x; i++) {
 		plugins += navigator.plugins[i].name + '~';
 	}
 
 	//font list
-	var strOnError, style, fonts, count, template, fragment, divs, i, font, div, body, result, e;
+	var strOnError, style, count, template, fragment, divs, font, div, body, result, e;
 
 	strOnError = 'Error';
 	style = null;
-	fonts = null;
 	font = null;
 	count = 0;
 	template = null;
@@ -456,9 +463,9 @@ export function collectFingerprint() {
 		for (i = 0; i < count; i = i + 1) {
 			body.removeChild(divs[i]);
 		}
-		fonts = result.join('|');
+		fontsResult = result.join('|');
 	} catch (err) {
-		fonts = strOnError;
+		fontsResult = strOnError;
 	}
 
 	try {
@@ -467,11 +474,14 @@ export function collectFingerprint() {
 		canvas.width = 330;
 		canvas.height = 65;
 		var context = canvas.getContext('2d');
-		context.fillStyle = 'blue';
-		context.font = '18px FAKE';
-		context.fillText('Cwm fjordbank glyphs vext quiz, \uD83D\uDE00\uD83D\uDE03', 10, 20);
-		context.font = '18px Arial';
-		context.fillText('Cwm fjordbank glyphs vext quiz, \uD83D\uDE00\uD83D\uDE03', 10, 50);
+		if (context) {
+			context.fillStyle = 'blue';
+			context.font = '18px FAKE';
+			context.fillText('Cwm fjordbank glyphs vext quiz, \uD83D\uDE00\uD83D\uDE03', 10, 20);
+			context.font = '18px Arial';
+			context.fillText('Cwm fjordbank glyphs vext quiz, \uD83D\uDE00\uD83D\uDE03', 10, 50);
+		}
+		
 		var dataURL = canvas.toDataURL();
 
 		//additional parameters
@@ -481,7 +491,7 @@ export function collectFingerprint() {
 			'plugins=' +
 			plugins +
 			'&fonts=' +
-			fonts +
+			fontsResult +
 			'&os=' +
 			jscd.os +
 			'&osVersion=' +
