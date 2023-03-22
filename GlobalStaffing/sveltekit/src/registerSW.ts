@@ -1,10 +1,10 @@
-import { registerSW } from 'virtual:pwa-register';
+import { registerSW } from "virtual:pwa-register";
 import Storage from './services/utilities/storage';
 
-let storage = new Storage();
+const storage = new Storage();
 
 export const bbaRegisterSW = async () => {
-	let currentAppV = storage.getCookie('appV');
+	const currentAppV = storage.getCookie('appV');
 	let forceDestorySW = false;
 	if (!currentAppV || currentAppV != '__AppVersion__') {
 		forceDestorySW = true;
@@ -19,7 +19,7 @@ export const bbaRegisterSW = async () => {
 		if (forceDestorySW) {
 			console.log('force reset');
 			await navigator.serviceWorker.getRegistrations().then(function (registrations) {
-				for (let registration of registrations) {
+				for (const registration of registrations) {
 					registration.unregister();
 				}
 			});
