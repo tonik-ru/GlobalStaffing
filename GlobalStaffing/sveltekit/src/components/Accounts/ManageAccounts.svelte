@@ -14,6 +14,7 @@
 	import { eExchangeTypes } from '../../services/misc/types';
 
 	const core = new Accounts();
+	
 	let ref;
 
 	let coreDashboard = new DashboardAccounts(),

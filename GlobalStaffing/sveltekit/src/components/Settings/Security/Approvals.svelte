@@ -18,7 +18,8 @@
 		toAccountsList = [{ name: 'Any', id: '0', selected: true }],
 		/* Remove App */
 		AskRemoveRule = false,
-		cVisRules: any;
+		cVisRules: any,
+		isMounted = false;
 
 	const selectAccount = () => {
 		if ($SettingsInterface.objects.approval.ToType == 2) {
@@ -32,19 +33,26 @@
 		}
 	};
 
+	let rules: any[] = [];
 	onMount(async () => {
 		await coreApprovals.getRulesData();
 		await coreSettings.getNotifications(); // for ConfirmOutgoing
 		selectableUsers = $SettingsInterface.data.approvalRules ? $SettingsInterface.data.approvalRules['users'] : null;
+		refreshRules();
+		isMounted = true;
 	});
 
-	const rules: any = Object.values($SettingsInterface.data.approvalRules['rules']);
+	const refreshRules = () => {
+		if ($SettingsInterface.data.approvalRules) {
+			rules = Object.values($SettingsInterface.data.approvalRules['rules']);
+		}
+	};
 </script>
 
 {#if !$SettingsInterface.data.approvalRules}
 	<ApprovalsLoader width="900" height="120" />
 	<ApprovalsLoader width="900" height="120" />
-{:else}
+{:else if isMounted}
 	{#if $accountInformation.isMasterUser}
 		<h5 class="mt-4">Admin SMS Verifications</h5>
 		<p>All outgoing payments will require selected admins to confirm via SMS</p>
@@ -262,9 +270,10 @@
 	{#if AskRemoveRule}
 		<ModalHandler
 			bind:open={AskRemoveRule}
-			on:submit={() => {
-				coreApprovals.getRulesData();
+			on:submit={async () => {
+				await coreApprovals.getRulesData();
 				cVisRules = document.querySelectorAll('.appRule:not(.dn-i)').length;
+				refreshRules();
 			}}
 			keepOpen={false}
 			type="Modal"
@@ -276,7 +285,7 @@
 			componentClass="text-center"
 			widget
 			postURL="saveApprovalRules"
-			postData={{ ID, status: 4 }}
+			postJSON={{ ID, status: 4 }}
 		/>
 	{/if}
 {/if}
@@ -296,6 +305,7 @@
 		on:close={() => {
 			$SettingsInterface.states.approvalForm = false;
 			$SettingsInterface.states.approvalEdit = false;
+			refreshRules();
 		}}
 		type="success"
 		text="Approval rule saved."

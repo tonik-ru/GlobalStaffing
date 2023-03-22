@@ -35,9 +35,10 @@
 	};
 
 	const addRecipients = (e: number | iProfileViewFull | iAddress = 0) => {
+		debugger;
 		if (e == 0) {
 			title = 'New Customer';
-			if(typeof passData !== 'number' && isRecipientIProfileViewFull(passData)) passData.addressID = -1;
+			if (typeof passData !== 'number' && isRecipientIProfileViewFull(passData)) passData.addressID = -1;
 		} else {
 			title = 'Edit Customer';
 			if (typeof e !== 'number' && isRecipientIProfileViewFull(e)) core.editCustomer(e);
@@ -98,8 +99,9 @@
 	const handleMouseLeave = (event: tMouseEventH) => rowActions(event, false);
 
 	const isRecipientIProfileViewFull = (customer: iProfileViewFull | iAddress): customer is iProfileViewFull => {
+		debugger;
 		return 'recipient' in customer;
-	}
+	};
 </script>
 
 {#if $AddressBookInterface.states.isLoad && $AddressBookInterface.data && $AddressBookInterface.data.length > 0}
@@ -124,9 +126,7 @@
 								<div class="g-c mor3 flex-1 text-start">
 									<!-- data-tip={$device.desktop ? 'test' : undefined} -->
 									{#if customer.recipient}
-										<span class="recipientTooltip px-2 py-1 br-100 b-1" data-tip={customer.recipient.name + '\n' + customer.recipient.address1 + ' ' + customer.recipient.city}>
-											Recipient
-										</span>
+										<span class="recipientTooltip px-2 py-1 br-100 b-1" data-tip={customer.recipient.name + '\n' + customer.recipient.address1 + ' ' + customer.recipient.city}> Recipient </span>
 									{/if}
 								</div>
 								<div class="g-c mor3 flex-1">
@@ -154,7 +154,7 @@
 													{ text: 'Clone', onClick: () => clone(customer) },
 													customer.active ? { text: 'Deactive', onClick: () => deactive(customer) } : { text: 'Activate', onClick: () => active(customer) },
 													{ text: 'Delete', onClick: () => showDialog(customer), class: 'text-danger' },
-													customer.incomingWallet ? { text: 'View Blockchain', onClick: () => viewBlockchain(customer) } : null,
+													customer.incomingWallet ? { text: 'View Blockchain', onClick: () => viewBlockchain(customer) } : null
 												]}
 											/>
 										{/if}
@@ -168,7 +168,7 @@
 		</div>
 	{/if}
 {:else if $AddressBookInterface.states.isLoad && $AddressBookInterface.states.missingData}
-	<MissingData title="No Recipients" text="Add your first recipient." buttonText="Add Recipients" onClick={() => addRecipients()} />
+	<MissingData title="No Customers" text="Add your first customer." buttonText="Add Customers" onClick={() => addRecipients()} />
 {:else}
 	<div class="container page_main mb-5">
 		<ActivityLoader />
@@ -191,7 +191,7 @@
 		titleClass="jc-c"
 		text={typeof passData !== 'number' && isRecipientIProfileViewFull(passData) ? passData.name : ''}
 		on:submit={() => {
-			if (typeof passData !== 'number' && isRecipientIProfileViewFull(passData)) core.removeCustomer(passData)
+			if (typeof passData !== 'number' && isRecipientIProfileViewFull(passData)) core.removeCustomer(passData);
 		}}
 		on:close={() => handleClose()}
 	/>

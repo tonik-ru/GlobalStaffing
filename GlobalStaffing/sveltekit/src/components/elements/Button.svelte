@@ -11,7 +11,7 @@
 		postURL: string = '', // API URL where to submit serialized string after validating included form elements // checks automatically
 		postForm: string = '', // Either class name or ID to identify parent element of form elements // parses and validates automatically // if empty, logic will try to get it automatically for general cases
 		postData: any = undefined,
-		postJSON: any = undefined,
+		postJSON: string = "",
 		response: any = undefined,
 		kind: string = 'primary',
 		size: string = '',

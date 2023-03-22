@@ -50,6 +50,7 @@
 		actionKind: any = 'primary',
 		look: any = 'default',
 		postURL: string = '',
+		postJSON: string = '',
 		postData: any = undefined,
 		width: number = 600,
 		widget = false, // Widget option changes a style of modal with centered text and bigger action buttons // Default is a dialog style
@@ -594,6 +595,7 @@
 								disabled={disabledAction}
 								onClick={!postURL ? (singleAction && message && !validate ? () => close(true) : !validate && !postURL ? submit : undefined) : undefined}
 								postURL={postURL || undefined}
+								postJSON={postJSON || undefined}
 								postData={postData || undefined}
 								validate={validate && typeof validate == 'boolean' ? 'bbModal' + randomN : validate || undefined}
 								on:submit={submit}

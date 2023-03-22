@@ -6,6 +6,7 @@
 	import { onMount, onDestroy } from 'svelte';
 	import MissingData from '../MissingData.svelte';
 	import NewCustomerModal from '../Invoices/NewCustomerModal.svelte';
+	import { device } from '../../services/utilities/general';
 
 	const core = new AddressBook();
 
@@ -63,69 +64,83 @@
 
 	const isRecipientIAddress = (recipient: iProfileViewFull | iAddress): recipient is iAddress => {
 		return 'accountingCategory' in recipient;
-	}
+	};
 </script>
 
 {#if $AddressBookInterface.states.isLoad && $AddressBookInterface.data && $AddressBookInterface.data.length > 0}
 	{#if activeComponent == 'Recipients'}
-		<div class="container page_main">
-			<div class="dt w100">
-				<DataGrid search sortable mobileFlex={false} mobileColumnsIndex="0,6" className="mb-0" componentClass="tlf fs90">
-					<div class="g-h">
-						<div class="g-c w30">Name</div>
-						<div class="g-c w20">Company</div>
-						<!-- <div class="g-c">Country</div> -->
-						<!-- <div class="g-c">Address</div> -->
-						<div class="g-c">Vendor</div>
-						<div class="g-c">Category</div>
-						<div class="g-c action" />
+		<div class="bg-white shadow-ticket msn">
+			<div class="row p-4">
+				<div class="d-flex jc-between ai-c mb-3">
+					<div>
+						<h4 class="">Recipients</h4>
 					</div>
-
-					{#each $AddressBookInterface.data as recipient}
-						{#if isRecipientIAddress(recipient)  }
-							<div class="g-r flex-wrap" on:mouseenter={handleMouseEnter} on:mouseleave={handleMouseLeave}>
-								<div class="g-c mor3 flex-1 short">
-									{recipient.name}
-								</div>
-								<div class="g-c mor3 flex-1 short">
-									{recipient.company}
-								</div>
-								<!-- <div class="g-c mor3 flex-1">
-									{recipient.country}
-								</div> -->
-								<!-- <div class="g-c mor3 flex-1">
-									{recipient.address1}
-									{recipient.city}
-									{recipient.state}
-									{recipient.zip}
-								</div> -->
-								<div class="g-c mor3 flex-1">
-									{recipient.accountingVendor}
-								</div>
-								<div class="g-c mor3 flex-1">
-									{recipient.accountingCategory}
-								</div>
-								<div class="g-c action">
-									<div class="d-flex gap-1 jc-e">
-										<Device type="desktop">
-											<div class="d-flex gap-1 opacity0 ai-c">
-												<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit" onClick={() => addRecipients(recipient.id)} />
-												<Button icon="clipboard" size="sm" kind="default" data-tip="Clone" onClick={() => clone(recipient.id)} />
-											</div>
-										</Device>
-										<Context
-											items={[
-												{ text: 'Edit', onClick: () => addRecipients(recipient.id) },
-												{ text: 'Clone', onClick: () => clone(recipient.id) },
-												{ text: 'Delete', onClick: () => showDialog(recipient), class: 'text-danger' },
-											]}
-										/>
-									</div>
-								</div>
+					<div>
+						<Button text="Add New" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={() => addRecipients()} />
+					</div>
+				</div>
+			</div>
+			<div class="pb-4" class:px-4={$device.desktop}>
+				<div class="container page_main">
+					<div class="dt w100">
+						<DataGrid search sortable mobileFlex={false} mobileColumnsIndex="0,6" className="mb-0" componentClass="tlf fs90">
+							<div class="g-h">
+								<div class="g-c w30">Name</div>
+								<div class="g-c w20">Company</div>
+								<!-- <div class="g-c">Country</div> -->
+								<!-- <div class="g-c">Address</div> -->
+								<div class="g-c">Vendor</div>
+								<div class="g-c">Category</div>
+								<div class="g-c action" />
 							</div>
-						{/if}
-					{/each}
-				</DataGrid>
+
+							{#each $AddressBookInterface.data as recipient}
+								{#if isRecipientIAddress(recipient)}
+									<div class="g-r flex-wrap" on:mouseenter={handleMouseEnter} on:mouseleave={handleMouseLeave}>
+										<div class="g-c mor3 flex-1 short">
+											{recipient.name}
+										</div>
+										<div class="g-c mor3 flex-1 short">
+											{recipient.company}
+										</div>
+										<!-- <div class="g-c mor3 flex-1">
+										{recipient.country}
+									</div> -->
+										<!-- <div class="g-c mor3 flex-1">
+										{recipient.address1}
+										{recipient.city}
+										{recipient.state}
+										{recipient.zip}
+									</div> -->
+										<div class="g-c mor3 flex-1">
+											{recipient.accountingVendor}
+										</div>
+										<div class="g-c mor3 flex-1">
+											{recipient.accountingCategory}
+										</div>
+										<div class="g-c action">
+											<div class="d-flex gap-1 jc-e">
+												<Device type="desktop">
+													<div class="d-flex gap-1 opacity0 ai-c">
+														<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit" onClick={() => addRecipients(recipient.id)} />
+														<Button icon="clipboard" size="sm" kind="default" data-tip="Clone" onClick={() => clone(recipient.id)} />
+													</div>
+												</Device>
+												<Context
+													items={[
+														{ text: 'Edit', onClick: () => addRecipients(recipient.id) },
+														{ text: 'Clone', onClick: () => clone(recipient.id) },
+														{ text: 'Delete', onClick: () => showDialog(recipient), class: 'text-danger' }
+													]}
+												/>
+											</div>
+										</div>
+									</div>
+								{/if}
+							{/each}
+						</DataGrid>
+					</div>
+				</div>
 			</div>
 		</div>
 	{/if}
@@ -153,7 +168,7 @@
 		titleClass="jc-c"
 		text={typeof passData != 'number' ? passData.name : ''}
 		on:submit={() => {
-			if (typeof passData != 'number') core.removeRecipient(passData.id)
+			if (typeof passData != 'number') core.removeRecipient(passData.id);
 		}}
 		on:close={() => handleClose()}
 	/>

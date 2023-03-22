@@ -12,7 +12,7 @@
 </script>
 
 <div class="bg-white">
-	<h5 class="my-4">Quickbooks Information</h5>
+	<h5 class="my-4">QuickBooks Information</h5>
 	<p>Accounting Company ID:</p>
 
 	{#if $SettingsInterface.data.customer}
@@ -22,7 +22,8 @@
 				nativeAutocomplete={false}
 				required
 				bind:value={$SettingsInterface.data.customer.accountingCompanyPrivate}
-				disabled={$SettingsInterface.data.initialCustomerData.accountingCompanyPrivate != ''} />
+				disabled={$SettingsInterface.data.initialCustomerData.accountingCompanyPrivate != ''}
+			/>
 			{#if $SettingsInterface.data.lookup}
 				<Dropdown
 					forceDefault={[{ Value: 'None', ID: 0 }]}
@@ -30,7 +31,8 @@
 					itemsConstructor="text:Value,value:ID"
 					className="flex-2"
 					bind:selectedValue={$SettingsInterface.data.customer.accountingProxyPrivateID}
-					on:select={() => coreSettings.saveCustomerSilent()} />
+					on:select={() => coreSettings.saveCustomerSilent()}
+				/>
 				<!--on:select={() => coreSettings.getLookupData()}-->
 				<!-- TODO saveCustomer before getLookupData for editing once token is already there-->
 			{/if}
@@ -39,7 +41,8 @@
 				text={$SettingsInterface.data.initialCustomerData.accountingCompanyPrivate ? 'Refresh Token' : 'Get Token'}
 				validate="ddAccountingCompany"
 				className="btn-w1"
-				on:submit={() => coreSettings.qbGetToken()} />
+				on:submit={() => coreSettings.qbGetToken()}
+			/>
 		</div>
 		<div class="d-flex jc-between gap-2 mt-5 mb-5 ddAccountingCompany">
 			{#if $SettingsInterface.data.initialCustomerData.accountingCompanyPrivate != ''}
@@ -61,7 +64,8 @@
 				label={_.GetLabel('RecAcc')}
 				itemsConstructor="text:displayNameShort,value:id"
 				bind:selectedValue={$SettingsInterface.data.customer.accountingInvoiceToAccountID}
-				on:select={() => coreSettings.saveAccountingID()} />
+				on:select={() => coreSettings.saveAccountingID()}
+			/>
 		{/if}
 
 		<!-- <div class="d-flex mt-4">

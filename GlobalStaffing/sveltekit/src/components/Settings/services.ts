@@ -15,74 +15,74 @@ const recurringModals = new RecurringModals();
 
 interface SettingsMethodsInterface {
 	states: {
-		authenticate: boolean,
-		deviceInvalidated: boolean,
-		inlineEditUser: any,
-		userRemoved: boolean,
-		emailInvite: boolean,
-		userInvite: boolean,
-		saveReplenish: boolean,
-		resetQbCache: boolean,
-		saveSuccess: boolean,
-		payeesRestrict: boolean,
-		approvalSaved: boolean,
-		approvalForm: boolean,
-		approvalEdit: boolean,
-		saveMerchantSettings: boolean,
-		removeQB: boolean,
-	},
+		authenticate: boolean;
+		deviceInvalidated: boolean;
+		inlineEditUser: any;
+		userRemoved: boolean;
+		emailInvite: boolean;
+		userInvite: boolean;
+		saveReplenish: boolean;
+		resetQbCache: boolean;
+		saveSuccess: boolean;
+		payeesRestrict: boolean;
+		approvalSaved: boolean;
+		approvalForm: boolean;
+		approvalEdit: boolean;
+		saveMerchantSettings: boolean;
+		removeQB: boolean;
+	};
 	objects: {
-		qburl: any,
-		approval: any,
-	},
+		qburl: any;
+		approval: any;
+	};
 	data: {
-		devices: any[],
+		devices: any[];
 		users: {
-			users: any[],
-			invites: any[],
-		},
-		userData: any,
-		loggedUser: any,
-		authentication: any,
-		customer: any,
-		initialCustomerData: any,
-		activities: any[],
-		transactionFees: any[],
-		transactions: any[],
-		profiles: any[],
-		notifications: any,
-		lookup: any,
+			users: any[];
+			invites: any[];
+		};
+		userData: any;
+		loggedUser: any;
+		authentication: any;
+		customer: any;
+		initialCustomerData: any;
+		activities: any[];
+		transactionFees: any[];
+		transactions: any[];
+		profiles: any[];
+		notifications: any;
+		lookup: any;
 		passwordObj: {
-			passwordOld: string,
-			passwordNew: string,
-			confirmPassword: string,
-			forceReset: boolean,
-			authentication: any,
-		},
+			passwordOld: string;
+			passwordNew: string;
+			confirmPassword: string;
+			forceReset: boolean;
+			authentication: any;
+		};
 		pinObj: {
-			pinOld: any,
-			pinNew: any,
-			pinConfirm: any,
-			authentication: any,
-		},
-		approvalRules: any[],
-		gateway: any,
-		singleTransaction: any,
-		transactionID: any,
-		changeMasterUserID: any,
-	},
+			pinOld: any;
+			pinNew: any;
+			pinConfirm: any;
+			authentication: any;
+		};
+		approvalRules: Record<string, string>;
+		gateway: any;
+		singleTransaction: any;
+		transactionID: any;
+		changeMasterUserID: any;
+	};
 	modal: {
-		open: boolean,
-		error: boolean,
-		name: string,
-		title: string,
-		text: string,
-		type: string,
-		ask: boolean,
-		onSubmit: any,
-		changeMaster: boolean,
-		removePin: boolean,
-	},
+		open: boolean;
+		error: boolean;
+		name: string;
+		title: string;
+		text: string;
+		type: string;
+		ask: boolean;
+		onSubmit: any;
+		changeMaster: boolean;
+		removePin: boolean;
+	};
 }
 
 const SettingsMethods: any = {
@@ -101,17 +101,17 @@ const SettingsMethods: any = {
 		approvalForm: false,
 		approvalEdit: false,
 		saveMerchantSettings: false,
-		removeQB: false,
+		removeQB: false
 	},
 	objects: {
 		qburl: null,
-		approval: null,
+		approval: null
 	},
 	data: {
 		devices: [],
 		users: {
 			users: [],
-			invites: [],
+			invites: []
 		},
 		userData: undefined,
 		loggedUser: undefined,
@@ -129,19 +129,19 @@ const SettingsMethods: any = {
 			passwordNew: '',
 			confirmPassword: '',
 			forceReset: false,
-			authentication: {},
+			authentication: {}
 		},
 		pinObj: {
 			pinOld: null,
 			pinNew: null,
 			pinConfirm: null,
-			authentication: {},
+			authentication: {}
 		},
-		approvalRules: undefined,
+		approvalRules: {},
 		gateway: undefined,
 		singleTransaction: undefined,
 		transactionID: undefined,
-		changeMasterUserID: undefined,
+		changeMasterUserID: undefined
 	},
 	modal: {
 		open: false,
@@ -153,8 +153,8 @@ const SettingsMethods: any = {
 		ask: false,
 		onSubmit: null,
 		changeMaster: false,
-		removePin: false,
-	},
+		removePin: false
+	}
 };
 
 export const SettingsInterface = writable(clone(SettingsMethods));
@@ -330,7 +330,7 @@ export class Settings {
 			accountType: 10,
 			privateCategory: true,
 			publicCategory: false,
-			name: category,
+			name: category
 		};
 
 		const _SettingsInterface = get(SettingsInterface);
@@ -362,11 +362,13 @@ export class Settings {
 			const response = await fetch.POST(
 				'SaveAccountingInvoiceToAccountID',
 				{
-					accountID: _SettingsInterface.data.customer.accountingInvoiceToAccountID,
+					accountID: _SettingsInterface.data.customer.accountingInvoiceToAccountID
 				},
 				false
 			);
-			if (response.ok) { /* empty */ }
+			if (response.ok) {
+				/* empty */
+			}
 		}
 	};
 	modalClose = () => {
@@ -468,7 +470,7 @@ export class UserSettings {
 		_SettingsInterface.data.loggedUser.status = 3;
 		const response = await fetch.POSTJSON('saveEmailSecurityCode', {
 			emailCode: _SettingsInterface.data.loggedUser.emailCode,
-			authentication: _SettingsInterface.data.authentication,
+			authentication: _SettingsInterface.data.authentication
 		});
 		if (response.ok) {
 			const res = await response.json();
@@ -677,7 +679,7 @@ export class UserSettings {
 	adminChangePassword = async (user: any) => {
 		const id = user ? user.id : '-1';
 		const pass = {
-			userID: id,
+			userID: id
 		};
 		const response = await fetch.POSTJSON('changePassword', pass);
 		if (response.ok) {
@@ -840,7 +842,7 @@ export class Approvals {
 			_SettingsInterface.objects.approval = {
 				ToType: 0,
 				DayInterval: 1,
-				AmountFiat: 0,
+				AmountFiat: 0
 			};
 		}
 
