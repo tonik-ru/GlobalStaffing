@@ -211,7 +211,7 @@
 	};
 </script>
 
-<div class="container">
+
 	{#if mounted}
 		<div class="d-flex jc-e mb-3 gap-2">
 			{#if checkedRowsCount > 0}
@@ -682,7 +682,6 @@
 	{:else}
 		<ActivityLoader />
 	{/if}
-</div>
 
 {#if $MinersInterface.miners.edit && $MinersInterface.miners.edit.edit && ($MinersInterface.miners.edit.data || $MinersInterface.miners.edit.bulk)}
 	<Modal

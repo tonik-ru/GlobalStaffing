@@ -50,6 +50,10 @@ export const load = async ({ params }) => {
 	// await new Promise((resolve) => setTimeout(resolve, 1000));
 	return {
 		wide: false,
-		pageName: webName
+		pageName: webName,
+		layoutConfig: {
+			headingAbsolutePosition: false
+		},
+		slug: ''
 	};
 }; // satisfies LayoutLoad; // yangqs

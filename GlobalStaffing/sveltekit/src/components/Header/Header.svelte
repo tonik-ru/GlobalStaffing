@@ -182,11 +182,11 @@
 										<a href="/invoices">Request Payment</a>
 									{/if}
 
-									{#if $permissions.NFTView || $permissions.NFTEdit}
+									<!-- {#if $permissions.NFTView || $permissions.NFTEdit}
 										<span class="link" role="button" tabindex="0" on:keyup={handleKeyUp2('/mining')} on:click={() => goto('/mining')}>Mining</span>
-									{/if}
+									{/if} -->
 
-									{#if $permissions.clients || $permissions.compliance}
+									{#if $permissions.clients || $permissions.compliance || $permissions.NFTView || $permissions.NFTEdit}
 										<span class="link" role="button" tabindex="0" on:keyup={handleKeyUp2('/backoffice')} on:click={() => goto('/backoffice')}> Backoffice </span>
 									{/if}
 

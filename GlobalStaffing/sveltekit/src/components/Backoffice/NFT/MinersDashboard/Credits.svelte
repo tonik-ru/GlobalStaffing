@@ -26,16 +26,16 @@
 
 	const getTransactionStatus = (item: iTransactionViewCredit) => {
 		return eTransactionStatuses[item.status];
-	}
+	};
 </script>
 
-<div id="w_pt_btns">
+<div id="w_pt_btns" class="fr cb">
 	{#if $permissions.transfer}
 		<Button text="Issue Credit" size="lg" className="btn-glow btn-w2" onClick={() => core.issueNewCredit()} />
 	{/if}
 </div>
 
-<div class="container">
+<div class="dt w100">
 	{#if mounted}
 		<h6 class="mb-3">Issued Credits</h6>
 		{#if $CreditsInterface.ui.transactionGrid?.length}

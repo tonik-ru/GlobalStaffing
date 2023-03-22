@@ -242,7 +242,7 @@
 					<Card delay={290} icon="mc-newcustomer" onKeyup={handleKeyUp6('newcustomer')} onClick={() => handleGoTo(['/v0/[any]', { any: 'newcustomer' }])} menuTitle="New Customer" />
 				{/if}
 				{#if $permissions.NFTView || $permissions.NFTEdit}
-					<Card delay={260} icon="mc-scheduledpay" onKeyup={handleKeyUp2('/mining')} onClick={() => handleGoTo('/mining')} menuTitle="Mining" />
+					<Card delay={260} icon="mc-scheduledpay" onKeyup={handleKeyUp2('/mining')} onClick={() => handleGoTo('/backoffice/mining')} menuTitle="Mining" />
 				{/if}
 			</div>
 

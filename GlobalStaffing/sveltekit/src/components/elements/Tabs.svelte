@@ -63,6 +63,13 @@
 				// try to find matching mid tab in multi tab scenario like settings
 				if (!matchingTab) {
 					matchingTab = unwrappedTabs.find((i) => (i.route && i.route.startsWith($page.url.pathname) ? true : false));
+					if (matchingTab) {
+						_activeInternal = matchingTab.route;
+						if (matchingTab.route) {
+							gotoAdvanced(matchingTab.route, $route.params, { replaceState: true });
+						}
+						return _activeInternal;
+					}
 				}
 				// if still no match, try reducing route with routeName and try matching startwith of a route
 				if (!matchingTab) {
@@ -347,7 +354,7 @@
 		{#each tabs as tab}
 			{#if tab}
 				{#if $device.desktop}
-					{#if tab.group && side}
+					{#if tab.group && side && tab.group.visibility !== false}
 						<span class="bbTab_gn fs100 t-6 db">{tab.group.name}</span>
 						<div class="bbTabsGroup d-flex">
 							{#each tab.group.tabs as groupTab}
@@ -356,11 +363,11 @@
 								{/if}
 							{/each}
 						</div>
-					{:else if tab.visibility == undefined || tab.visibility == true}
+					{:else if tab.group === undefined && (tab.visibility == undefined || tab.visibility == true)}
 						<Tab {side} {mobileKind} bind:tab bind:_activeInternal {handleActiveTab} />
 					{/if}
 				{:else if mobileKind == 'pages' || side}
-					{#if tab.group && side}
+					{#if tab.group && side && tab.group.visibility !== false}
 						<span class="bbTab_gn fs100 t-6 db">{tab.group.name}</span>
 						<div class="bbTabsGroup">
 							{#each tab.group.tabs as groupTab}
@@ -369,7 +376,7 @@
 								{/if}
 							{/each}
 						</div>
-					{:else if tab.visibility == undefined || tab.visibility == true}
+					{:else if tab.group === undefined && (tab.visibility == undefined || tab.visibility == true)}
 						<Tab {side} {mobileKind} bind:tab bind:_activeInternal {handleActiveTab} />
 					{/if}
 				{:else}
