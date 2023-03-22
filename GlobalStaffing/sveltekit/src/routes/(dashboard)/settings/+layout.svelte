@@ -105,7 +105,6 @@
 							group: {
 								name: 'Advanced',
 								tabs: [
-									// { name: 'Wallets', title: 'Manage Wallets', path: ['/v0/[any]', { any: 'Accounts' }], icon: 'checking', visibility: Boolean($permissions.accounts), iconSize: 16 },
 									{
 										name: 'Wallets',
 										title: 'Manage Wallets',

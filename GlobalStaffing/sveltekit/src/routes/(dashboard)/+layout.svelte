@@ -5,7 +5,10 @@
 	import { page } from '$app/stores';
 	import { permissions } from '../../services/utilities/permissions';
 	import DashboardLoader from '../../components/loaders/layouts/DashboardLoader.svelte';
+
 	export let data: LayoutData;
+
+	$: console.log($permissions.isLoggedIn);
 </script>
 
 {#if $permissions.isLoggedIn}
