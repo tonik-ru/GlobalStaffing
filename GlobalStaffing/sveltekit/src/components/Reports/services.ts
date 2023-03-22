@@ -89,7 +89,7 @@ export class Reports {
 	generate = async (passBuildUI?: passBuild) => {
 		const _ReportsInterface = get(ReportsInterface);
 		let Report;
-		let customerID = undefined;
+		let customerID: number | undefined = undefined;
 		if (!passBuildUI) {
 			multiUpdateStore.store = ReportsInterface;
 			multiUpdateStore.set = [{ object: 'ui.loading', value: true }];
@@ -102,7 +102,7 @@ export class Reports {
 		const request = await fetch.POSTJSON('runReport', { responseType: 1, Report, customerID });
 		if (request.ok) {
 			const res = await request.json();
-			let resParsed = undefined;
+			let resParsed: string | string[];
 			if (res) {
 				resParsed = JSON.parse(res);
 				if (Array.isArray(resParsed)) {
