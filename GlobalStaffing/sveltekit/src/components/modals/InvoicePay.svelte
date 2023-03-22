@@ -11,7 +11,7 @@
 	export let text = '';
 	export let invoice: any = [];
 	export let coreInvoices: any = undefined;
-	export let availableAssets: any = undefined;
+	export let availableAssets: iInvoiceCoin[] | undefined = undefined;
 
 	const dispatch = createEventDispatcher();
 	let networks: any = [];
@@ -25,10 +25,12 @@
 		let asset = $InvoicesInterface.objects.paymentMethod.coinCode;
 		$InvoicesInterface.objects.depositInfo = undefined;
 		$InvoicesInterface.objects.paymentMethod.network = '';
-		for (let a of availableAssets) {
-			if (asset == a.coinCode) {
-				networks = a.currencies;
-				break;
+		if (availableAssets) {
+			for (let a of availableAssets) {
+				if (asset == a.coinCode) {
+					networks = a.currencies;
+					break;
+				}
 			}
 		}
 	};
@@ -36,16 +38,18 @@
 	const generateDeposit = async () => {
 		let asset = $InvoicesInterface.objects.paymentMethod.coinCode;
 		let network = $InvoicesInterface.objects.paymentMethod.network;
-		for (let a of availableAssets) {
-			if (asset == a.coinCode) {
-				for (let n of a.currencies) {
-					if (n.network == network) {
-						$InvoicesInterface.objects.depositInfo = n;
-						await coreInvoices.sendSelectedPaymentMethod();
-						break;
+		if (availableAssets) {
+			for (let a of availableAssets) {
+				if (asset == a.coinCode) {
+					for (let n of a.currencies) {
+						if (n.network == network) {
+							$InvoicesInterface.objects.depositInfo = n;
+							await coreInvoices.sendSelectedPaymentMethod();
+							break;
+						}
 					}
+					break;
 				}
-				break;
 			}
 		}
 	};

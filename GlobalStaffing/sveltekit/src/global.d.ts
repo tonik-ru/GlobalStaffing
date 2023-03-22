@@ -1,4 +1,4 @@
-import { eAccountType } from './services/misc/types';
+import { eAccountType, eInvoiceStatus } from './services/misc/types';
 // 🔴🔴🔴 IMPORTANT BBA INTERNALIZED FORMATS:
 // Prefixes for types and intefraces names logic:
 // i - for interfaces created and used for front end purposes, example: iAccountNFTAssetTag
@@ -1656,7 +1656,7 @@ declare global {
 	}
 
 	interface iSaveAppResult {
-		// Controller/Objects/Dto/SaveAppResult.vb
+		// GlobalStaffing/Controller/Objects/Dto/SaveAppResult.vb
 		errors: iDataItem[];
 		app: iApp;
 	}
@@ -1681,7 +1681,7 @@ declare global {
 	}
 
 	interface iGetProfilesResult {
-		// Controller/Objects/Dto/GetProfilesResult.vb
+		// GlobalStaffing/Controller/Objects/Dto/GetProfilesResult.vb
 		availableExchangeProviders: iLookupItem[];
 		availableExchangeTypes: iLookupItem[];
 		profiles: iProfileViewFull[];
@@ -1781,4 +1781,242 @@ declare global {
 		col?: number;
 		component?: string;
 	}
+
+	interface iInvoiceItem { // GlobalStaffingTypes/InvoiceItem.vb
+		ID: number;
+		Item: string;
+		Price: number;
+		Qty: number;
+		Description: string;
+		GroupName: string;
+	}
+
+	interface iInvoiceBase { // GlobalStaffingTypes/InvoiceBase.vb
+		id: number;
+
+		memo: string;
+		addressID: number;
+
+		items: iInvoiceItem[];
+		discount: number;
+		shipping: number;
+		tax: number;
+
+		exchangeFee: number;
+		networkFee: number;
+		createDate: string;
+
+		invoiceDate: string;
+		dueDate: string;
+		expirationDate: string;
+		groupNameExists: boolean;
+		themeURL: string;
+	}
+
+	interface iInvoicePaymentMethod { // GlobalStaffing/Controller/Objects/InvoicePaymentMethod.vb
+		id: number;
+		status: eStatus;
+		coinCode: string;
+		network: string;
+		walletAddress: string;
+		amount: number;
+		secretKeyID: string;
+
+		invoiceID: number;
+		customerID: number;
+		toAccountID: number;
+		toWallet: string;
+		toCoinCode: string;
+		toNetwork: string;
+	}
+
+	interface iInvoiceTransaction { // GlobalStaffing/Controller/Objects/InvoiceTransaction.vb
+		id: number;
+		amountCoin: number;
+		amountFiat: number;
+	}
+
+	interface iInvoiceV2Item { // GlobalStaffing/Controller/Objects/InvoiceV2Item.vb
+		id: number;
+		item: string;
+		price: string;
+		qty: number;
+		description: string;
+		groupName: string;
+		status: eStatus;
+	}
+
+	interface iAddressView1 { // GlobalStaffing/Controller/Objects/Address.vb
+        id: number;
+        company: string;
+        address1: string;
+        address2: string;
+        city: string;
+        state: string;
+        zip: string;
+        country: string;
+        name: string;
+        email: string;
+        phone: string;
+        linkedCustomerID: number;
+	}
+
+	interface iInvoiceV2 extends iInvoiceBase { // GlobalStaffing/Controller/Objects/InvoiceV2.vb
+		status: eStatus;
+		fromCustomerID: number;
+		toCustomerID: number;
+		toAccountID: number;
+		paymentMethods: iInvoicePaymentMethod[];
+		payments: iInvoiceTransaction[];
+		items: iInvoiceV2Item[];
+		publicInvoiceID: string;
+		publicURL: string;
+		invoiceStatus: eInvoiceStatus;
+		isOwner: boolean;
+
+		totalValue: number;
+		totalPaid: number;
+		totalSent: number;
+		recipient: iAddressView1;
+		toCustomer: iAddressView1;
+		toCustonmerCoinCode: string;
+		toCustomerFiatCode: string;
+		taskCreateDate: string;
+
+		toWalletAddress: string;
+		toCoinCode: string;
+		toNetwork: string;
+		markPaidDate: string;
+
+		accountingID: number;
+		accountingSyncDate: string;
+		accountingDocId: string;
+	}
+
+	interface iInvoicePaymentMapping { // GlobalStaffing/Controller/Objects/Dto/InvoicePaymentMapping.vb
+		customerID: number;
+		receipientID: number;
+		receipientName: string;
+		clientAccID: number;
+		clientAppID: number;
+		clientWallet: string;
+		clientWalletBB: string;
+		clientCoin: string;
+		clientNetwork: string;
+		clientProfileID: number;
+
+		clientNote: string;
+	}
+
+	interface iGetInvoicesResult { // GlobalStaffing/Controller/Objects/Dto/GetInvoicesResult.vb
+		invoices: iInvoiceV2[];
+		accounts: iAccountView2[];
+		recipient: iAddressView1[];
+		paymentMapping: iInvoicePaymentMapping[];
+	}
+
+	interface iInvoiceCurrency { // GlobalStaffing/Controller/Objects/InvoiceCurrency.vb
+		coinCode: string;
+		network: string;
+		networkName: string;
+		expireInSeconds: number;
+		depositAddress: string;
+		amount: number;
+		amountFormatted: number;
+		amountFiat: number;
+		amountFiatFormatted: string;
+		isDefault: boolean;
+	}
+
+	interface iInvoiceCoin { // GlobalStaffing/Controller/Objects/InvoiceCoin.vb
+		coinCode: string;
+		currencies: iInvoiceCurrency[];
+	}
+
+	interface iCustomerView1 { // GlobalStaffing/Controller/Objects/Customer.vb
+        id: number;
+        name: string;
+        tag: string;
+        activeStatus: eActiveStatus;
+        fiatCode: string;
+        coinCode: string;
+        company: string;
+        address1: string;
+        address2: string;
+        city: string;
+        state: string;
+        zip: string;
+        country: string;
+        phone: string;
+
+        kycBlockReason: string;
+        kycBlockLevel: number;
+	}
+
+	interface iCustomerSearchResult { // GlobalStaffing/Controller/Objects/Dto/CustomerSearchResult.vb
+		errors: iDataItem[];
+		customers: iCustomerView1[];
+	}
+
+	interface iUnclaimedTransactionDto { // GlobalStaffing/Controller/Objects/Dto/UnclaimedTransactionDto.vb
+		matchPercent: number;
+		id: number;
+		txId: string;
+		coinCode: string;
+		network: string;
+		amount: number;
+		amountFiat: number;
+	}
+
+	interface iInvoicesInterface {
+		states: {
+			hasOutgoing: boolean,
+			hasIncoming: boolean,
+			missingData: boolean,
+			invoiceID: number,
+			editInvoice: boolean,
+			isNewInvoice: boolean,
+			warnEditAwaitPayment: boolean,
+			invoicePaid: boolean
+		},
+		objects: {
+			loadedInvoice: iGetInvoicesResult | undefined,
+			outgoingInvoices: iInvoiceV2[],
+			incomingInvoices: iInvoiceV2[],
+			paymentMethods: iInvoiceV2 | undefined,
+			paymentMethod: {
+				coinCode: string | undefined,
+				network: string | undefined
+			},
+			depositInfo: iInvoiceCurrency | undefined,
+			modal: {
+				modalOpen?: boolean;
+				selectCustomerModal?: boolean;
+				passData?: { recipient: iAddress | undefined, companies: iCustomerView1[] }
+			} | undefined
+		},
+		data: {
+			workingData: iGetInvoicesResult | null,
+			initialData: iGetInvoicesResult | null,
+			passData: null,
+			selectedClient: number | null,
+			recipient: iAddressView1 | null,
+			recipientMapping: null
+		},
+		modal: {
+			modalOpen: boolean,
+			invoice: iInvoiceV2[] | undefined,
+			payment: iInvoiceCoin[] | undefined
+		},
+		unclaimedModal: boolean,
+		unclaimedTransactions: iUnclaimedTransactionDto[],
+		unclaimedCurrentInvoice: iInvoiceV2 | undefined,
+		mapUnclaimed: {
+			invoiceId: number | undefined,
+			transactionId: number | undefined,
+			txId: string | undefined
+		},
+		forcePayment: boolean,
+		clientNote: string // used for forced payment
+	};
 }

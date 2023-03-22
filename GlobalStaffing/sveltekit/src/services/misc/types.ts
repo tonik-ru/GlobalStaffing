@@ -364,3 +364,15 @@ export enum ePowerType {
 	Hydro = 4,
 	Solar = 5
 }
+
+
+export enum eInvoiceStatus { // GlobalStaffing/Controller/Objects/InvoiceV2.vb
+	None = 0,
+	Paid = 1,
+	NotPaid = 2,
+	Expired = 3,
+	PartialPaid = 4,
+	ExpiredPartialPaid = 5,
+	WaitingPayment = 6,
+	PaidWithLoss = 7
+}
