@@ -13,7 +13,7 @@ const storage = new Storage();
 let autoLogoff: boolean | string = false;
 
 export const getSessionSettings = async (payload?: Partial<iGetSessionSettingsPayload>): Promise<iSessionSettingsResult | undefined> => {
-	const requestObj: Partial<iGetSessionSettingsPayload>  = payload ? payload : { approvals: true, notifications: true };
+	const requestObj: Partial<iGetSessionSettingsPayload> = payload ? payload : { approvals: true, notifications: true };
 
 	if (requestObj && Object.keys(requestObj).length === 0 && Object.getPrototypeOf(requestObj) === Object.prototype) {
 		// DETECTS BAD SS REQUEST, SUSPICIOUS - LOGOUT
@@ -21,7 +21,7 @@ export const getSessionSettings = async (payload?: Partial<iGetSessionSettingsPa
 		await userLogoff(false, true, true);
 		return undefined;
 	}
-	const set:iSessionSettingsResult = await new Data().download('sessionSettings', requestObj, { cache: true, cacheMaxAgeSeconds: 10 });
+	const set: iSessionSettingsResult = await new Data().download('sessionSettings', requestObj, { cache: false });
 	if (typeof set != 'object' || set == undefined) return; // could be 520 CF error or similar, ignore
 	if (set && set.headerMenu) {
 		await updatePermissions(set);
@@ -91,8 +91,8 @@ export const getSessionSettings = async (payload?: Partial<iGetSessionSettingsPa
 
 let refreshTmr: NodeJS.Timer;
 export const handleInit = async () => {
-	const settings:iSessionSettingsResult|undefined= await getSessionSettings({ approvals: true, menu: true, notifications: true, announcements: true });
-	
+	const settings: iSessionSettingsResult | undefined = await getSessionSettings({ approvals: true, menu: true, notifications: true, announcements: true });
+
 	// if (settings && settings.Message && settings.Message.toLowerCase() == 'session expired') {
 	// 	if (!location.pathname.toLowerCase().startsWith('/login') && !location.pathname.toLowerCase().startsWith('/register')) {
 	// 		clearSession();
