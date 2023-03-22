@@ -547,7 +547,7 @@
 		if (!e.shiftKey) return;
 		const race = Math.abs(e.deltaY) * 4;
 		let direction = e.deltaY > 0 ? 'right' : 'left',
-			scrollDirection: any = {
+			scrollDirection = {
 				right: (a: number, b: number) => (a += b),
 				left: (a: number, b: number) => (a -= b)
 			};
@@ -619,7 +619,7 @@
 				parentTR?.classList.add('g-r-toggled');
 
 				let dataGrid = target.closest('.dataGrid');
-				dataGrid?.querySelectorAll('.g-r').forEach((element: any) => {
+				dataGrid?.querySelectorAll('.g-r').forEach((element: Element) => {
 					if (element.classList.contains('active')) {
 						element.classList.remove('active');
 					}
@@ -627,7 +627,7 @@
 
 				const w = parentTR?.offsetWidth - 40;
 				let _table = `<div class="w0"><div class="p-r overflow-h" style="width: ${w}px">`;
-				tData.forEach((element: any, i: number) => {
+				tData.forEach((element: Element, i: number) => {
 					if (mobileColumnsIndex && !mobileColumnsIndex.includes(i.toString())) {
 						if (!tHeads[i].classList.contains('action')) {
 							_table += "<div class='g-r-temp-c'>";
@@ -652,7 +652,7 @@
 		}
 	};
 
-	const getHeaderLeft = (node: any, i: number) => {
+	const getHeaderLeft = (node: HTMLElement, i: number) => {
 		setTimeout(() => {
 			if (pinColumnIndex && pinColumnIndex.includes(i.toString())) {
 				pinnedLeftValues[i] = node.offsetLeft;
