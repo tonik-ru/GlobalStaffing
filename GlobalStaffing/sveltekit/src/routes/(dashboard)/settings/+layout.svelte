@@ -108,7 +108,7 @@
 									// { name: 'Wallets', title: 'Manage Wallets', path: ['/v0/[any]', { any: 'Accounts' }], icon: 'checking', visibility: Boolean($permissions.accounts), iconSize: 16 },
 									{
 										name: 'Wallets',
-										title: 'Manage Wallets New',
+										title: 'Manage Wallets',
 										route: '/settings/accounts',
 										routeName: 'accounts',
 										icon: 'checking',

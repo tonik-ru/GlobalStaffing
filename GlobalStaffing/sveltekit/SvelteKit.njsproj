@@ -170,6 +170,8 @@
     <Folder Include="src\routes\%28dashboard%29\settings\accounts\" />
     <Folder Include="src\routes\%28dashboard%29\settings\customers\" />
     <Folder Include="src\routes\%28dashboard%29\settings\gas\" />
+    <Folder Include="src\routes\%28dashboard%29\settings\gateway\" />
+    <Folder Include="src\routes\%28dashboard%29\settings\notifications\" />
     <Folder Include="src\routes\%28dashboard%29\settings\personal\" />
     <Folder Include="src\routes\%28dashboard%29\settings\personal\appearance\" />
     <Folder Include="src\routes\%28dashboard%29\settings\personal\user\" />
@@ -180,6 +182,7 @@
     <Folder Include="src\routes\%28dashboard%29\settings\security\activity\" />
     <Folder Include="src\routes\%28dashboard%29\settings\security\approval\" />
     <Folder Include="src\routes\%28dashboard%29\settings\security\devices\" />
+    <Folder Include="src\routes\%28dashboard%29\settings\users\" />
     <Folder Include="src\routes\%28dashboard%29\transfer\" />
     <Folder Include="src\routes\%28dashboard%29\uitest\" />
     <Folder Include="src\routes\%28login%29\" />
@@ -756,6 +759,8 @@
     <Content Include="src\routes\%28dashboard%29\settings\accounts\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\customers\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\gas\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\settings\gateway\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\settings\notifications\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\personal\+layout.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\personal\appearance\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\personal\user\+page.svelte" />
@@ -768,6 +773,7 @@
     <Content Include="src\routes\%28dashboard%29\settings\security\activity\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\security\approval\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\security\devices\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\settings\users\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\transfer\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\uitest\+page.svelte" />
     <Content Include="src\routes\%28login%29\login\+layout.svelte" />
