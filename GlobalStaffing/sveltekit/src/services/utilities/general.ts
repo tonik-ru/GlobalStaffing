@@ -13,8 +13,8 @@ export const Selectors = {
 	bbTG: '.bbTG'
 };
 
-const WINDOW: any = window;
-const DOCUMENT: any = document;
+const WINDOW: Window = globalThis.window;
+const DOCUMENT: any = globalThis.document;
 
 import { writable } from 'svelte/store';
 
@@ -364,7 +364,7 @@ export const generatePDFfromBlob = (blob: string, name?: string) => {
 
 export const generateCSVFile = (csvString: string) => {
 	const encodedUri = 'data:text/csv;charset=utf-8,' + encodeURI(csvString);
-	if (typeof window !== 'undefined') {
+	if (typeof WINDOW !== 'undefined') {
 		WINDOW.open(encodedUri, '_self');
 	}
 };
@@ -378,7 +378,7 @@ export const generateExcelFile = (csvString: string, fileName?: string) => {
 		saveAs.saveAs(blob, `${fileName ? fileName : 'BBA-generated-excel'}.xlsx`);
 	});
 	const encodedUri = 'data:application/vnd.ms-excel;base64,' + encodeURI(csvString);
-	if (typeof window !== 'undefined') {
+	if (typeof WINDOW !== 'undefined') {
 		WINDOW.open(encodedUri, '_blank');
 	}
 };

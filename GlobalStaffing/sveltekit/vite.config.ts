@@ -25,11 +25,11 @@ const VENDORVERSION = 1007;
 
 function deleteOldSprites(): Plugin | undefined {
 	if (!production) return;
-	fs.readdir('.svelte-kit/output/client', (err, files) => {
+	fs.readdir('build/', (err, files) => {
 		if (err) return;
 		files.forEach((file) => {
 			if (file.startsWith('sprites-')) {
-				fs.unlinkSync(`.svelte-kit/output/client/${file}`);
+				fs.unlinkSync(`build/${file}`);
 			}
 		});
 	});
@@ -53,7 +53,7 @@ function buildSprite(): Plugin | undefined {
 	const options: any = {};
 	compilerIcons(cache, options, { iconDirs: [path.resolve(process.cwd(), 'src/assets/content/icons')], symbolId: '[name]' })
 		.then((response: any) => {
-			fs.writeFile(production ? `build/sprites-${ICONSSPRITESVERSION}.svg` : 'src/assets/sprites.svg', `<svg xmlns="http://www.w3.org/2000/svg">${response.insertHtml}</svg>`, (err) => {
+			fs.writeFile(production ? `./sprites-${ICONSSPRITESVERSION}.svg` : 'src/assets/sprites.svg', `<svg xmlns="http://www.w3.org/2000/svg">${response.insertHtml}</svg>`, (err) => {
 				if (err) {
 					console.error(err);
 					return;

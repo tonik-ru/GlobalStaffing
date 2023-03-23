@@ -40,6 +40,10 @@ import {
 	eExchange
 } from './services/misc/types';
 
+declare interface Window {
+	onSubmit: () => void;
+}
+
 declare global {
 	interface Dictionary<T> {
 		[Key: string]: T;
