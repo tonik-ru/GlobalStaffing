@@ -153,7 +153,7 @@
 								class:me-4={wide}
 								on:click={() => goto('/')}
 								on:keyup
-								src={isProduction ? `${src}/build/ContentTheme/${$themeID}/logo-icon.svg` : `${assets}/ContentTheme/${$themeID}/logo-icon.svg`}
+								src={isProduction ? `${src}/ContentTheme/${$themeID}/logo-icon.svg` : `${assets}/ContentTheme/${$themeID}/logo-icon.svg`}
 								alt="logo"
 								style="margin-left:15px;"
 							/>

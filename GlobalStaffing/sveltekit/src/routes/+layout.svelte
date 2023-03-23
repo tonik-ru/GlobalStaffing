@@ -99,17 +99,17 @@
 	/>
 	<meta name="appVersion" content="__AppVersion__" />
 	{#if isProduction}
-		<link rel="stylesheet" href="/build/bba-bundle-__AppVersionND__.css?v=__AppVersion__" />
+		<link rel="stylesheet" href="/bba-bundle-__AppVersionND__.css?v=__AppVersion__" />
 	{/if}
 	{#if appStarted}
 		{#if isProduction}
-			<link rel="stylesheet" href="/build/ContentTheme/{$themeID}/webapp-theme-__AppVersionND__.css?v=__AppVersion__" />
-			<link rel="apple-touch-icon" sizes="180x180" href="/build/ContentTheme/{$themeID}/favicon/apple-touch-icon.png" />
-			<link rel="icon" type="image/png" sizes="32x32" href="/build/ContentTheme/{$themeID}/favicon/favicon-32x32.png" />
-			<link rel="icon" type="image/png" sizes="16x16" href="/build/ContentTheme/{$themeID}/favicon/favicon-16x16.png" />
-			<link rel="mask-icon" href="/build/ContentTheme/{$themeID}/favicon/safari-pinned-tab.svg" color={themeSettings.maskIconColor} />
-			<link rel="shortcut icon" href="/build/ContentTheme/{$themeID}/favicon/favicon.ico" />
-			<link rel="manifest" href="/build/ContentTheme/{$themeID}/favicon/manifest.json" />
+			<link rel="stylesheet" href="/ContentTheme/{$themeID}/webapp-theme-__AppVersionND__.css?v=__AppVersion__" />
+			<link rel="apple-touch-icon" sizes="180x180" href="/ContentTheme/{$themeID}/favicon/apple-touch-icon.png" />
+			<link rel="icon" type="image/png" sizes="32x32" href="/ContentTheme/{$themeID}/favicon/favicon-32x32.png" />
+			<link rel="icon" type="image/png" sizes="16x16" href="/ContentTheme/{$themeID}/favicon/favicon-16x16.png" />
+			<link rel="mask-icon" href="/ContentTheme/{$themeID}/favicon/safari-pinned-tab.svg" color={themeSettings.maskIconColor} />
+			<link rel="shortcut icon" href="/ContentTheme/{$themeID}/favicon/favicon.ico" />
+			<link rel="manifest" href="/ContentTheme/{$themeID}/favicon/manifest.json" />
 		{:else}
 			<link rel="stylesheet" href="{assets}/ContentTheme/{$themeID}/webapp-theme.css" />
 			<link rel="apple-touch-icon" sizes="180x180" href="{assets}/ContentTheme/{$themeID}/favicon/apple-touch-icon.png" />

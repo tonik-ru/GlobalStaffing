@@ -3,7 +3,7 @@ import type { UserConfig, Plugin } from 'vite';
 import { viteCommonjs } from '@originjs/vite-plugin-commonjs';
 // import autoprefixer from 'autoprefixer';
 // import cssnano from 'cssnano';
-// import dns from 'dns';
+import dns from 'dns';
 import fs from 'fs';
 import path from 'path';
 // import postcssNesting from 'postcss-nesting';
@@ -12,10 +12,10 @@ import { viteStaticCopy } from 'vite-plugin-static-copy';
 import { compilerIcons } from 'vite-plugin-svg-icons';
 import { ViteWebfontDownload } from 'vite-plugin-webfont-dl';
 
-// dns.setDefaultResultOrder('ipv4first'); // changes dev 127.0.0.1 to localhost -- dev recaptcha doesn't work with 127.0.0.1
+dns.setDefaultResultOrder('verbatim'); // changes dev 127.0.0.1 to localhost -- dev recaptcha doesn't work with 127.0.0.1
 
 const appVersion = process.env.npm_package_version;
-const appVersionND = appVersion?.replaceAll('.', '');
+const appVersionND = appVersion != undefined ? appVersion.replaceAll('.', '') : '';
 let production = process.env.NODE_ENV === 'production';
 
 let serverMode = false; // used to handle differnt API endpoints // localhost:44339 or globaltest.com // will also set PRODUCTION to TRUE!
@@ -53,19 +53,15 @@ function buildSprite(): Plugin | undefined {
 	const options: any = {};
 	compilerIcons(cache, options, { iconDirs: [path.resolve(process.cwd(), 'src/assets/content/icons')], symbolId: '[name]' })
 		.then((response: any) => {
-			fs.writeFile(
-				production ? `.svelte-kit/output/client/sprites-${ICONSSPRITESVERSION}.svg` : 'src/assets/sprites.svg',
-				`<svg xmlns="http://www.w3.org/2000/svg">${response.insertHtml}</svg>`,
-				(err) => {
-					if (err) {
-						console.error(err);
-						return;
-					} else {
-						console.log('Successfully write sprite file');
-						return;
-					}
+			fs.writeFile(production ? `build/sprites-${ICONSSPRITESVERSION}.svg` : 'src/assets/sprites.svg', `<svg xmlns="http://www.w3.org/2000/svg">${response.insertHtml}</svg>`, (err) => {
+				if (err) {
+					console.error(err);
+					return;
+				} else {
+					console.log('Successfully write sprite file');
+					return;
 				}
-			);
+			});
 		})
 		.catch((err: any) => console.log(err));
 	return;
@@ -142,16 +138,16 @@ const config: UserConfig = {
 		// }),
 		viteStaticCopy({
 			targets: [
-				{ preserveTimestamps: true, src: 'src/assets/content', dest: '../assets/' },
-				{ preserveTimestamps: true, src: 'src/assets/css', dest: '../assets/' },
-				{ preserveTimestamps: true, src: ['src/assets/ContentTheme/1/*/', 'src/assets/ContentTheme/1/!(webapp-theme.css)'], dest: '../client/ContentTheme/1' },
-				{ preserveTimestamps: true, src: ['src/assets/ContentTheme/2/*/', 'src/assets/ContentTheme/2/!(webapp-theme.css)'], dest: '../client/ContentTheme/2' },
-				{ preserveTimestamps: true, src: ['src/assets/ContentTheme/5/*/', 'src/assets/ContentTheme/5/!(webapp-theme.css)'], dest: '../client/ContentTheme/5' },
-				{ preserveTimestamps: true, src: ['src/assets/ContentTheme/6/*/', 'src/assets/ContentTheme/6/!(webapp-theme.css)'], dest: '../client/ContentTheme/6' },
-				{ preserveTimestamps: true, src: 'src/assets/ContentTheme/1/webapp-theme.css', dest: '../client/ContentTheme/1/', rename: `webapp-theme-${appVersionND}.css` },
-				{ preserveTimestamps: true, src: 'src/assets/ContentTheme/2/webapp-theme.css', dest: '../client/ContentTheme/2/', rename: `webapp-theme-${appVersionND}.css` },
-				{ preserveTimestamps: true, src: 'src/assets/ContentTheme/5/webapp-theme.css', dest: '../client/ContentTheme/5/', rename: `webapp-theme-${appVersionND}.css` },
-				{ preserveTimestamps: true, src: 'src/assets/ContentTheme/6/webapp-theme.css', dest: '../client/ContentTheme/6/', rename: `webapp-theme-${appVersionND}.css` }
+				{ preserveTimestamps: true, src: 'src/assets/content', dest: './assets/' },
+				{ preserveTimestamps: true, src: 'src/assets/css', dest: './assets/' },
+				{ preserveTimestamps: true, src: ['src/assets/ContentTheme/1/*/', 'src/assets/ContentTheme/1/!(webapp-theme.css)'], dest: './ContentTheme/1' },
+				{ preserveTimestamps: true, src: ['src/assets/ContentTheme/2/*/', 'src/assets/ContentTheme/2/!(webapp-theme.css)'], dest: './ContentTheme/2' },
+				{ preserveTimestamps: true, src: ['src/assets/ContentTheme/5/*/', 'src/assets/ContentTheme/5/!(webapp-theme.css)'], dest: './ContentTheme/5' },
+				{ preserveTimestamps: true, src: ['src/assets/ContentTheme/6/*/', 'src/assets/ContentTheme/6/!(webapp-theme.css)'], dest: './ContentTheme/6' },
+				{ preserveTimestamps: true, src: 'src/assets/ContentTheme/1/webapp-theme.css', dest: './ContentTheme/1/', rename: `webapp-theme-${appVersionND}.css` },
+				{ preserveTimestamps: true, src: 'src/assets/ContentTheme/2/webapp-theme.css', dest: './ContentTheme/2/', rename: `webapp-theme-${appVersionND}.css` },
+				{ preserveTimestamps: true, src: 'src/assets/ContentTheme/5/webapp-theme.css', dest: './ContentTheme/5/', rename: `webapp-theme-${appVersionND}.css` },
+				{ preserveTimestamps: true, src: 'src/assets/ContentTheme/6/webapp-theme.css', dest: './ContentTheme/6/', rename: `webapp-theme-${appVersionND}.css` }
 			]
 		})
 		// VitePWA({
@@ -175,14 +171,14 @@ const config: UserConfig = {
 		// 	}
 		// })
 	],
-	build: {
-		sourcemap: true,
-		rollupOptions: {
-			output: {
-				sourcemap: true
-			}
-		}
-	},
+	// build: {
+	// 	sourcemap: true,
+	// 	rollupOptions: {
+	// 		output: {
+	// 			sourcemap: true
+	// 		}
+	// 	}
+	// },
 	// build: {
 	// 	rollupOptions: {
 	// 		output: {
@@ -247,7 +243,7 @@ const config: UserConfig = {
 		'process.env.DEVICE': JSON.stringify('desktop'),
 		'process.env.PRODUCTION': production,
 		'process.env.SERVERMODE': serverMode,
-		__AppVersion__: appVersion,
+		__AppVersion__: appVersionND, // env.mjs fails if two dots, 2.0.0, so using dotless here as well
 		__AppVersionND__: appVersionND,
 		__ICONSVERSION__: ICONSSPRITESVERSION
 	}

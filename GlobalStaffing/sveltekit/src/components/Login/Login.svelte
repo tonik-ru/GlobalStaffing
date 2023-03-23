@@ -125,11 +125,7 @@
 			: 'login'}"
 	>
 		<div class="logo_w z2 maxW100 d-flex flex-column ai-c jc-c {$device.desktop ? '' : 'p-3'}">
-			<img
-				class="logo {$device.mobile ? 'my-2' : 'my-4'}"
-				src={isProduction ? `${src}/build/ContentTheme/${$themeID}/logo-white.png` : `${assets}/ContentTheme/${$themeID}/logo-white.png`}
-				alt="Logo"
-			/>
+			<img class="logo {$device.mobile ? 'my-2' : 'my-4'}" src={isProduction ? `${src}/ContentTheme/${$themeID}/logo-white.png` : `${assets}/ContentTheme/${$themeID}/logo-white.png`} alt="Logo" />
 		</div>
 		{#if $LoginInterface.screens.login || $LoginInterface.screens.invite}
 			<div class="loginPage_i maxW100 z2 w100 d-flex flex-column ai-c jc-c">
@@ -562,7 +558,7 @@
 			<div
 				id="altStyleBG"
 				class="altStyle_bg z1"
-				style="background-image:url('{isProduction ? `${src}/build/ContentTheme/${$themeID}/altStyle-1.jpg` : `${assets}/ContentTheme/${$themeID}/altStyle-1.jpg`}');"
+				style="background-image:url('{isProduction ? `${src}/ContentTheme/${$themeID}/altStyle-1.jpg` : `${assets}/ContentTheme/${$themeID}/altStyle-1.jpg`}');"
 			/>
 		</div>
 	</main>

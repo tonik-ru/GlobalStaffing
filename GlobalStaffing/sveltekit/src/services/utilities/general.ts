@@ -13,6 +13,9 @@ export const Selectors = {
 	bbTG: '.bbTG'
 };
 
+const WINDOW: any = window;
+const DOCUMENT: any = document;
+
 import { writable } from 'svelte/store';
 
 const DeviceMethods = {
@@ -38,9 +41,9 @@ export const debounce = (func: any, time = 100) => {
 };
 
 const checkDevice = () => {
-	if (typeof window !== 'undefined') {
+	if (typeof WINDOW !== 'undefined') {
 		const _DeviceMethods = get(device);
-		if (window.matchMedia('only screen and (max-width: 767px)').matches) {
+		if (WINDOW.matchMedia('only screen and (max-width: 767px)').matches) {
 			if (!_DeviceMethods.mobile) {
 				_DeviceMethods.change = true;
 			} else {
@@ -49,7 +52,7 @@ const checkDevice = () => {
 			_DeviceMethods.mobile = true;
 			_DeviceMethods.tablet = false;
 			_DeviceMethods.desktop = false;
-		} else if (window.matchMedia('only screen and (min-width: 768px) and (max-width: 991px)').matches) {
+		} else if (WINDOW.matchMedia('only screen and (min-width: 768px) and (max-width: 991px)').matches) {
 			if (!_DeviceMethods.tablet) {
 				_DeviceMethods.change = true;
 			} else {
@@ -58,7 +61,7 @@ const checkDevice = () => {
 			_DeviceMethods.tablet = true;
 			_DeviceMethods.mobile = false;
 			_DeviceMethods.desktop = false;
-		} else if (window.matchMedia('(min-width: 992px)').matches) {
+		} else if (WINDOW.matchMedia('(min-width: 992px)').matches) {
 			if (!_DeviceMethods.desktop) {
 				_DeviceMethods.change = true;
 			} else {
@@ -72,8 +75,8 @@ const checkDevice = () => {
 	}
 };
 checkDevice();
-if (typeof window !== 'undefined') {
-	window.addEventListener(
+if (typeof WINDOW !== 'undefined') {
+	WINDOW.addEventListener(
 		'resize',
 		debounce(() => {
 			checkDevice();
@@ -83,24 +86,24 @@ if (typeof window !== 'undefined') {
 
 export const isProduction: boolean = process.env.PRODUCTION ? true : false; // rollup replaces on compile
 export const isServerMode: boolean = process.env.SERVERMODE ? true : false; // used to handle differnt API endpoints // localhost:44339 or globaltest.com
-export const src = isProduction && process.env.DEVICE === 'mobile' ? './public' : '';
-export const assets = isProduction && process.env.DEVICE === 'mobile' ? './public/assets' : '/src/assets';
+export const src = isProduction && process.env.DEVICE === 'mobile' ? './build' : '';
+export const assets = isProduction && process.env.DEVICE === 'mobile' ? './build/assets' : '/src/assets';
 
 export const scrollTo = (top?: number | string, smooth = true) => {
 	let topPos: number;
 	if (typeof top == 'number') {
 		topPos = top;
 	} else {
-		let topEl = <HTMLElement>document.getElementById('top');
+		let topEl: any = DOCUMENT.getElementById('top');
 		if (!topEl && top) {
-			topEl = <HTMLElement>document.getElementsByClassName(top)[0];
+			topEl = DOCUMENT.getElementsByClassName(top)[0];
 		}
 		if (!topEl) return;
 		topPos = topEl.offsetTop;
 	}
 
-	if (typeof window !== 'undefined') {
-		window.scrollTo({
+	if (typeof WINDOW !== 'undefined') {
+		WINDOW.scrollTo({
 			top: topPos ? topPos : 0,
 			left: 0,
 			behavior: smooth ? 'smooth' : 'auto'
@@ -179,7 +182,7 @@ interface hcOptions {
 	delay?: number;
 }
 
-export const hover = (node: HTMLDivElement, config = { enabled: true }) => {
+export const hover = (node: any, config = { enabled: true }) => {
 	if (!config.enabled) return;
 	const _DeviceMethods = get(device);
 	if (_DeviceMethods.desktop) {
@@ -236,7 +239,7 @@ export const hover = (node: HTMLDivElement, config = { enabled: true }) => {
 	}
 };
 
-export const hoverClass = (node: HTMLElement, options: hcOptions = { disabled: false, setMaxWidth: false, delay: 0 }) => {
+export const hoverClass = (node: any, options: hcOptions = { disabled: false, setMaxWidth: false, delay: 0 }) => {
 	let hcTmr: string | number | NodeJS.Timeout | undefined;
 	node.onmouseover = (event) => {
 		if (options.disabled) return;
@@ -287,8 +290,8 @@ export const loadScript = async (src: string, async = true, type = 'text/javascr
 	return new Promise((resolve, reject) => {
 		try {
 			loadedSrcs[src] = true;
-			const el = document.createElement('script');
-			const container = document.head || document.body;
+			const el = DOCUMENT.createElement('script');
+			const container = DOCUMENT.head || DOCUMENT.body;
 
 			el.type = type;
 			el.async = async;
@@ -321,10 +324,10 @@ export async function asyncLoadScript(src: string) {
 			if (asyncLoadScript.loaded.has(src)) {
 				resolve(null);
 			} else {
-				const script = document.createElement('script');
+				const script = DOCUMENT.createElement('script');
 				script.onload = resolve;
 				script.src = src;
-				document.head.appendChild(script);
+				DOCUMENT.head.appendChild(script);
 			}
 		});
 	}
@@ -347,7 +350,7 @@ export const generatePDFfromBlob = (blob: string, name?: string) => {
 	const file = new Blob([byteArray], { type: 'application/pdf;base64' });
 	const fileURL: any = URL.createObjectURL(file);
 	if (typeof window !== 'undefined') {
-		const w = window.open(fileURL, '_blank');
+		const w = WINDOW.open(fileURL, '_blank');
 		if (typeof w == 'object' && name) {
 			setTimeout(function () {
 				if (w && w.document) {
@@ -362,7 +365,7 @@ export const generatePDFfromBlob = (blob: string, name?: string) => {
 export const generateCSVFile = (csvString: string) => {
 	const encodedUri = 'data:text/csv;charset=utf-8,' + encodeURI(csvString);
 	if (typeof window !== 'undefined') {
-		window.open(encodedUri, '_self');
+		WINDOW.open(encodedUri, '_self');
 	}
 };
 
@@ -376,7 +379,7 @@ export const generateExcelFile = (csvString: string, fileName?: string) => {
 	});
 	const encodedUri = 'data:application/vnd.ms-excel;base64,' + encodeURI(csvString);
 	if (typeof window !== 'undefined') {
-		window.open(encodedUri, '_blank');
+		WINDOW.open(encodedUri, '_blank');
 	}
 };
 
@@ -438,14 +441,14 @@ const mutationObserver =
 export const runInViewObserver = () => {
 	if (typeof intersectionObserver === 'undefined') return;
 	// any <div> we set with data-intersect, it will be bind to intersection observer method.
-	const elements = document.querySelectorAll('[data-intersect]')[Symbol.iterator]();
+	const elements = DOCUMENT.querySelectorAll('[data-intersect]')[Symbol.iterator]();
 	[...elements].forEach((node: any) => {
 		intersectionObserver.observe(node);
 		node.dataset.intersectInitialized = 'true';
 	});
 
 	if (mutationObserver) {
-		mutationObserver.observe(document.body, { childList: true, subtree: true });
+		mutationObserver.observe(DOCUMENT.body, { childList: true, subtree: true });
 	}
 	/*
 	Example of use:

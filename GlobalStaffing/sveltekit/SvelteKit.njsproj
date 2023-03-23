@@ -226,6 +226,7 @@
     <Content Include=".eslintignore" />
     <Content Include=".eslintrc.cjs" />
     <Content Include=".gitignore" />
+    <Content Include=".node-version" />
     <Content Include=".npmrc" />
     <Content Include=".prettierignore" />
     <Content Include=".prettierrc" />

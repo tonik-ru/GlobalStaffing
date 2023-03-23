@@ -1,6 +1,6 @@
 {
-	"name": "BBA",
-	"version": "1.31",
+	"name": "bba",
+	"version": "2.0.0",
 	"private": true,
 	"scripts": {
 		"dev": "vite dev",
@@ -16,7 +16,6 @@
 	"type": "module",
 	"devDependencies": {
 		"@originjs/vite-plugin-commonjs": "^1.0.3",
-		"@playwright/test": "^1.28.1",
 		"@sveltejs/adapter-auto": "^2.0.0",
 		"@sveltejs/adapter-cloudflare": "^2.0.2",
 		"@sveltejs/adapter-static": "^2.0.0",
@@ -31,7 +30,6 @@
 		"eslint-plugin-svelte3": "^4.0.0",
 		"lightgallery": "^2.5.0",
 		"mdsvex": "^0.9.3",
-		"postcss-nesting": "^11.1.0",
 		"prettier": "^2.8.0",
 		"prettier-plugin-svelte": "^2.8.1",
 		"svelte": "^3.54.0",
