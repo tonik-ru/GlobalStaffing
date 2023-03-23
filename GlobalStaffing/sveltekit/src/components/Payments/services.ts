@@ -1476,20 +1476,20 @@ export class Payments {
 	profilesGet = async (passObj?: any) => {
 		const pass = passObj ? passObj : {};
 		const response = await fetch.POSTJSON('getProfiles', pass);
-		let r = [];
+		let r = [] as Array<iProfileViewFull>;
 		if (response.ok) {
 			const res = await response.json();
-			r = res;
+			r = res.profiles;
 		}
 		return r;
 	};
 
 	profileGet = async (id: number | string = -1) => {
-		let profile: Array<iProfileViewFull> | undefined = undefined;
+		let profile = [] as Array<iProfileViewFull>;
 		const response: Response = await fetch.POSTJSON('getProfiles', { id: id });
 		if (response.ok) {
 			const res = await response.json();
-			profile = res;
+			profile = res.profiles;
 		}
 		return profile;
 	};
@@ -1613,7 +1613,7 @@ export class Payments {
 
 	profileUpdateWithdrawalAppID = async (profileID: string | number, withdrawAppID: string | number) => {
 		let res = undefined;
-		const profile: Array<iProfileViewFull> | undefined = await this.profileGet(profileID);
+		const profile: Array<iProfileViewFull> = await this.profileGet(profileID);
 		if (profile && profile.length) {
 			const response = await fetch.POSTJSON('saveProfile', { data: { ...profile[0], withdrawAppID: withdrawAppID, status: 3 } });
 			if (response.ok) {
@@ -1679,9 +1679,9 @@ export class Payments {
 	};
 
 	wizardEditProfile = async (profileID: number) => {
-		const profileArray: Array<iProfileViewFull> | undefined = await this.profileGet(profileID);
-		let profile: iProfileViewFull | undefined = undefined;
-		if (!profileArray || !profileArray.length) return;
+		const profileArray: Array<iProfileViewFull> = await this.profileGet(profileID);
+		let profile = {} as iProfileViewFull;
+		if (!profileArray.length) return;
 		profile = profileArray[0];
 		let profileSetRecipientUpdate = false;
 		// WIRE TRANSFER
