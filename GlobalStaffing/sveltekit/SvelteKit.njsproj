@@ -24,6 +24,7 @@
   <ItemGroup>
     <TypeScriptCompile Include="playwright.config.ts" />
     <TypeScriptCompile Include="src\app.d.ts" />
+    <TypeScriptCompile Include="src\components\Accounts\accounts.d.ts" />
     <TypeScriptCompile Include="src\components\Accounts\services.ts" />
     <TypeScriptCompile Include="src\components\AddressBook\services.ts" />
     <TypeScriptCompile Include="src\components\Backoffice\NFT\MinersDashboard\services.ts" />
@@ -34,12 +35,14 @@
     <TypeScriptCompile Include="src\components\elements\configs.d.ts" />
     <TypeScriptCompile Include="src\components\Header\services.ts" />
     <TypeScriptCompile Include="src\components\Helpdesk\services.ts" />
+    <TypeScriptCompile Include="src\components\Invoices\invoices.d.ts" />
     <TypeScriptCompile Include="src\components\Invoices\services.ts" />
     <TypeScriptCompile Include="src\components\loaders\FullpageLoader.ts" />
     <TypeScriptCompile Include="src\components\loaders\topPageLoader.ts" />
     <TypeScriptCompile Include="src\components\Login\services.ts" />
     <TypeScriptCompile Include="src\components\modals\modalHandler.ts" />
     <TypeScriptCompile Include="src\components\modals\recurringModals.ts" />
+    <TypeScriptCompile Include="src\components\Payments\payments.d.ts" />
     <TypeScriptCompile Include="src\components\Payments\services.ts" />
     <TypeScriptCompile Include="src\components\Reports\services.ts" />
     <TypeScriptCompile Include="src\components\Settings\services.ts" />
