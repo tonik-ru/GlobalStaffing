@@ -101,9 +101,9 @@ declare global {
 		feeType: number;
 		walletFromID: number;
 		walletToID: number;
-		coinFrom: any;
-		coinTo: any;
-		coinCurrency: any;
+		CoinFrom: iCryptoCoinView1;
+		CoinTo: iCryptoCoinView1;
+		CoinCurrency: any;
 		maxCoinCurrency: number;
 		totalCoinCurrency: number;
 		feeDetails: Record<string, number>;

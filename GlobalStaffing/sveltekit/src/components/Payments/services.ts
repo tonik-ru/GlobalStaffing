@@ -834,7 +834,7 @@ export class Payments {
 			wizardGlobalStepsBar = 1;
 		}
 		_PaymentsInterface.ui.wizardGlobalStepsBar = wizardGlobalStepsBar;
-
+		console.log(_PaymentsInterface.objects);
 		multiUpdateStore.store = PaymentsInterface;
 		multiUpdateStore.set = [
 			{ object: 'ui', value: _PaymentsInterface.ui },

@@ -23,15 +23,15 @@
 			<!-- SENDING -->
 			<span class="lh-1 fs90 t-6">Sending</span>
 			<div class="d-flex flex-row gap-2 ai-c">
-				<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.coinFrom?.coinCode} />
+				<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom?.coinCode} />
 				<span class="d-flex flex-column lh-1">
 					<span class="fs110 lh-sm wb-all">{$PaymentsInterface.objects.transactionSettings.fromAccount?.displayName}</span>
-					<span class="fs80">Network: {$PaymentsInterface.objects.transactionSettings.transferEstimate.coinFrom?.network}</span>
+					<span class="fs80">Network: {$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom?.network}</span>
 				</span>
 				<div class="d-flex flex-column ms-auto text-end p-r mt--3 nowrap">
 					<h6 class="m0 p0">{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmountFiatTotal)}</h6>
 					<span class="fs100 t-6 lh-1">
-						{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmount, $PaymentsInterface.objects.transactionSettings.transferEstimate.coinFrom.coinCode)}
+						{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmount, $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom.coinCode)}
 					</span>
 					<span class="fs85 t-i lh-1 mt-1">
 						Fee: {FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.fromFees)}
@@ -45,15 +45,15 @@
 			<span class="lh-1 fs90 t-6">Receiving</span>
 			<div class="d-flex flex-row gap-2 ai-c">
 				{#if $PaymentsInterface.ui.wizardType == 0}
-					<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.coinTo?.coinCode} />
+					<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo?.coinCode} />
 					<span class="d-flex flex-column lh-1">
 						<span class="fs110 lh-sm wb-all">{$PaymentsInterface.objects.transactionSettings.toAccount?.displayName}</span>
-						<span class="fs80">Network: {$PaymentsInterface.objects.transactionSettings.transferEstimate.coinTo?.network}</span>
+						<span class="fs80">Network: {$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo?.network}</span>
 					</span>
 					<div class="d-flex flex-column ms-auto text-end p-r mt--3 nowrap">
 						<h6 class="m0 p0">{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toAmountFiatTotal)}</h6>
 						<span class="fs100 t-6 lh-1">
-							{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toAmount, $PaymentsInterface.objects.transactionSettings.transferEstimate.coinTo?.coinCode)}
+							{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toAmount, $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo?.coinCode)}
 						</span>
 						<span class="fs85 t-i lh-1 mt-1">
 							Fee: {FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toFees)}
@@ -65,7 +65,7 @@
 							<SvgIcon icon="bank" size={16} />
 						</div>
 					{:else}
-						<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.coinTo?.coinCode} />
+						<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo?.coinCode} />
 					{/if}
 					<div class="d-flex flex-column">
 						{#if $PaymentsInterface.ui.ignoreRecipient}
@@ -92,7 +92,7 @@
 					<div class="d-flex flex-column ms-auto text-end p-r mt--3 nowrap">
 						<h6 class="m0 p0">{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toAmountFiatTotal)}</h6>
 						<span class="fs100 t-6 lh-1">
-							{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toAmount, $PaymentsInterface.objects.transactionSettings.transferEstimate.coinTo?.coinCode)}
+							{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toAmount, $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo?.coinCode)}
 						</span>
 						<span class="fs85 t-i lh-1 mt-1">
 							Fee: {FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toFees)}
