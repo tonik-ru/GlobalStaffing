@@ -3214,16 +3214,17 @@ Public Class PendingTransactionHandler
                                     wa.signerKeyID = If(bp.RT.reserveWalletID = 0, wa.signerKeyID, bp.ReserveSignerKeyID)
                                     wa.signerKey = If(bp.RT.reserveWalletID = 0, wa.privateKey, Await GlobalStaffing.Common.GetVaultStringAsync(bp.ReserveSignerKeyID).ConfigureAwait(False))
 
-                                    Dim rCfg As New ReplenishmentConfig With {
+                                    If wa.coin.Network = "ETH" OrElse wa.coin.Network = "TRX" Then
+                                        Dim rCfg As New ReplenishmentConfig With {
                                         .AllowNativeCoinReplenishment = False,
                                         .ReplenishmentType = eReplenishmentType.Regular,
                                         .Replenishment = New Replenishment(ReplenishmentHandler.GetReplenishment(Customer.themeURL, wa.coin, eReplenishmentType.Regular)) With {
                                             .AmountFiat = Await CoinRates.GetAmountFromCoinAsync(ethcoin.CoinCode, FiatCode, CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest")) * 201000D / CDec(Math.Pow(10, ethcoin.Decimals))).ConfigureAwait(False),
                                             .LowLimit = .AmountFiat
+                                            }
                                         }
-                                    }
-
-                                    Await ReplenishmentHandler.ReplenishGasIfNeeded(Customer.themeURL, T, 0, 0, 0, rCfg, GlobalStaffingCrypto.Crypto.GetWalletAddress(wa.privateKey, wa.coin, CryptoExtDataHelper.CreateExtData(T)), FiatCode, 0, wa.coin, toAddress, True).ConfigureAwait(False)
+                                        Await ReplenishmentHandler.ReplenishGasIfNeeded(Customer.themeURL, T, 0, 0, 0, rCfg, GlobalStaffingCrypto.Crypto.GetWalletAddress(wa.privateKey, wa.coin, CryptoExtDataHelper.CreateExtData(T)), FiatCode, 0, wa.coin, toAddress, True).ConfigureAwait(False)
+                                    End If
                                 End If
                                 If P.Type = eDestinationProfileType.BitRefill Then
                                     fromAmount = 0
