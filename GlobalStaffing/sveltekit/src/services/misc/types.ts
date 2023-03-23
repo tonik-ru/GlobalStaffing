@@ -96,6 +96,13 @@ export enum eProfileSegments {
 // 	DebitCard = 6
 // }
 
+export enum eExchangeProviderType {
+	None = 0,
+	SystemExchange = 1,
+	Defi = 2,
+	UserExchange = 3
+}
+
 // ACTIVITY TYPES
 export enum eActivityType {
 	Credits = 0,
@@ -364,7 +371,6 @@ export enum ePowerType {
 	Hydro = 4,
 	Solar = 5
 }
-
 
 export enum eInvoiceStatus { // GlobalStaffing/Controller/Objects/InvoiceV2.vb
 	None = 0,

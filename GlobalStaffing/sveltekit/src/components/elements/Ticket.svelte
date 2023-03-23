@@ -19,8 +19,8 @@
 	export let className = '';
 	export let onClick: any = [];
 	export let selectable: boolean | undefined = undefined; // will allow select by click / adds active class
-	export let group = ''; // will allow only one selected item // removes active class from instances with same group attribute
-	export let groupSelectedValue = '';
+	export let group: string = ''; // will allow only one selected item // removes active class from instances with same group attribute
+	export let groupSelectedValue: string | number = '';
 	export let value: any = '';
 	export let required = false;
 	export let disabled = false;
@@ -110,7 +110,7 @@
 	on:click={selectable != undefined ? () => handleSelect() : undefined}
 	on:click|preventDefault={onClick}
 	aria-valuetext={value}
-	aria-label={group != '' ? group : undefined}
+	aria-label={group}
 	aria-required={required}
 	aria-disabled={disabled || undefined}
 >

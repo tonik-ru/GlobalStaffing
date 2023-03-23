@@ -50,7 +50,7 @@
 		clearValueOnDisable = false,
 		maxYear: number = 0,
 		autoComplete: any = [], // array to search for auto complete
-		acSelect = undefined,
+		acSelect:any = undefined,
 		acConstructor = '',
 		acItemMatch: any = false,
 		acItemNoMatch: any = !acItemMatch,

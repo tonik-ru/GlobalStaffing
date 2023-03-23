@@ -5,12 +5,12 @@
 	import AmountScreen from './AmountScreen.svelte';
 	import Estimates from './Estimates.svelte';
 	import { gotoAdvanced } from '../../services/utilities/urls';
+	import { PaymentsInterface } from './services';
 
-	export let PaymentsInterface: any = [];
 	export let payments: any = [];
 
-	export let startingSourceID: string | undefined = undefined;
-	export let startingDestinationID: string | undefined = undefined;
+	export let startingSourceID: number = 0;
+	export let startingDestinationID: number = 0;
 
 	const dispatch = createEventDispatcher();
 
@@ -19,11 +19,11 @@
 	onMount(() => {
 		if (startingSourceID) {
 			$PaymentsInterface.transactionInput.fromAccountID = startingSourceID;
-			startingSourceID = undefined;
+			startingSourceID = 0;
 		}
 		if (startingDestinationID) {
 			$PaymentsInterface.transactionInput.toAccountID = startingDestinationID;
-			startingDestinationID = undefined;
+			startingDestinationID = 0;
 		}
 		dispatch('load');
 		isMounted = true;
@@ -61,9 +61,9 @@
 					/>
 				</div>
 			{:else if $PaymentsInterface.ui.wizardStep == 2}
-				<AmountScreen {PaymentsInterface} {payments} />
+				<AmountScreen {payments} />
 			{:else if $PaymentsInterface.ui.wizardStep == 3 && $PaymentsInterface.objects.transactionSettings.transferEstimate && $PaymentsInterface.objects.transactionSettings.fromAccount && $PaymentsInterface.objects.transactionSettings.toAccount}
-				<Estimates {PaymentsInterface} {payments} />
+				<Estimates {payments} />
 			{/if}
 		{:else}
 			<div class="col-12 d-flex flex-column">

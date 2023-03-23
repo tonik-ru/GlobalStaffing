@@ -3,8 +3,9 @@
 	import { eDestinationTypes, eProfileSegments } from '../../../services/misc/types';
 	import { permissions } from '../../../services/utilities/permissions';
 	import RecipientInformation from '../RecipientInformation.svelte';
+	import { PaymentsInterface } from '../services';
 
-	export let PaymentsInterface: any, NewProfile: any, NewRecipient: any, payments: any;
+	export let NewProfile: any, NewRecipient: any, payments: any;
 </script>
 
 {#if NewProfile.segment == eProfileSegments.Bank}
@@ -16,32 +17,32 @@
 		<Input label="Destination Name" bind:value={NewProfile.name} />
 	</div>
 
-	{#if !PaymentsInterface.ui.profileSetRecipientUpdate}
+	{#if !$PaymentsInterface.ui.profileSetRecipientUpdate}
 		<div class="col-12">
 			<Label text="Recipient's bank information" />
-			<span class="db t-6">{PaymentsInterface.recipient.data.recipients[0].bankFirstName} {PaymentsInterface.recipient.data.recipients[0].bankLastName}</span>
-			<span class="db t-6 fs90 lh-sm">Account Number: {PaymentsInterface.recipient.data.recipients[0].bankAccountNum}</span>
-			{#if PaymentsInterface.recipient.data.recipients[0].bankRoutingNum}
-				<span class="db fs85 lh-sm">Routing: {PaymentsInterface.recipient.data.recipients[0].bankRoutingNum}</span>
+			<span class="db t-6">{$PaymentsInterface.recipient.data.recipients[0].bankFirstName} {$PaymentsInterface.recipient.data.recipients[0].bankLastName}</span>
+			<span class="db t-6 fs90 lh-sm">Account Number: {$PaymentsInterface.recipient.data.recipients[0].bankAccountNum}</span>
+			{#if $PaymentsInterface.recipient.data.recipients[0].bankRoutingNum}
+				<span class="db fs85 lh-sm">Routing: {$PaymentsInterface.recipient.data.recipients[0].bankRoutingNum}</span>
 			{/if}
-			{#if PaymentsInterface.recipient.data.recipients[0].bankSwiftBic}
-				<span class="db fs85 lh-sm">BIC/Swift: {PaymentsInterface.recipient.data.recipients[0].bankSwiftBic}</span>
+			{#if $PaymentsInterface.recipient.data.recipients[0].bankSwiftBic}
+				<span class="db fs85 lh-sm">BIC/Swift: {$PaymentsInterface.recipient.data.recipients[0].bankSwiftBic}</span>
 			{/if}
-			<span class="db fs85 lh-sm">Currency: {PaymentsInterface.recipient.data.recipients[0].bankCurrency}</span>
-			<span class="db fs85 lh-sm">Country: {PaymentsInterface.recipient.data.recipients[0].bankCountry}</span>
+			<span class="db fs85 lh-sm">Currency: {$PaymentsInterface.recipient.data.recipients[0].bankCurrency}</span>
+			<span class="db fs85 lh-sm">Country: {$PaymentsInterface.recipient.data.recipients[0].bankCountry}</span>
 			{#if $permissions.recipients}
-				<Link text="Edit Bank Information" className="mt-2 dib" iconSize={16} icon="pencil-square-o" onClick={() => payments.recipientEdit(PaymentsInterface.recipient.id, true)} />
+				<Link text="Edit Bank Information" className="mt-2 dib" iconSize={16} icon="pencil-square-o" onClick={() => payments.recipientEdit($PaymentsInterface.recipient.id, true)} />
 			{/if}
 		</div>
 	{:else}
-		<RecipientInformation profileEditStep bind:PaymentsInterface bind:NewRecipient bind:payments />
+		<RecipientInformation profileEditStep bind:NewRecipient bind:payments />
 	{/if}
 
-	{#if (NewProfile.type == eDestinationTypes.Withdraw || NewProfile.type == eDestinationTypes.Wire) && PaymentsInterface.objects.wireApps.length > 1}
+	{#if (NewProfile.type == eDestinationTypes.Withdraw || NewProfile.type == eDestinationTypes.Wire) && $PaymentsInterface.objects.wireApps.length > 1}
 		<div class="col-12">
 			<Label text="API Connector *" className="m0" />
 			<span class="db lh-1 fs80 text-muted mb-2">{NewProfile.segment == 3 ? 'Bank withdrawal' : 'Wire transfer'} will be sent through selected API Connector</span>
-			<Dropdown placeholder="Select App" required items={PaymentsInterface.objects.wireApps} itemsConstructor="text:name,value:id" bind:selectedValue={PaymentsInterface.objects.withdrawAppID} />
+			<Dropdown placeholder="Select App" required items={$PaymentsInterface.objects.wireApps} itemsConstructor="text:name,value:id" bind:selectedValue={$PaymentsInterface.objects.withdrawAppID} />
 		</div>
 	{/if}
 {/if}

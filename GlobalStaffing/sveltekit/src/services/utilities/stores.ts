@@ -169,7 +169,7 @@ interface routeObjectModalComponent {
 }
 class routeObject {
 	isDashboard = false;
-	params: Record<string, string> = {};
+	params: Record<string, number | string> = {};
 	modalComponent: routeObjectModalComponent = {
 		modals: 0,
 		fullscreenModals: 0

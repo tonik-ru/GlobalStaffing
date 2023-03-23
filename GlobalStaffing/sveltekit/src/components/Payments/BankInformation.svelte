@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte';
 	import { SvgIcon, Toggle, TextArea, ToggleButton, Input, Dropdown, SectionReveal, Label, Phone, Tip, Button, ModalHandler, Ticket, TicketsGroup, RegexMatch } from '../../services/elements';
 	import { isSafe } from '../../services/utilities/general';
-	export let PaymentsInterface: any;
+	import { PaymentsInterface } from './services';
 	export let NewRecipient: any;
 	export let NewProfile: any = undefined;
 	export let payments: any;
@@ -19,17 +19,17 @@
 	});
 
 	const getItems = () => {
-		return PaymentsInterface.recipient.data.bankCurrency.filter((i: any) => i.ID);
+		return $PaymentsInterface.recipient.data.bankCurrency.filter((i: any) => i.ID);
 	};
 </script>
 
 {#if isMounted}
-	{#if isSafe(() => PaymentsInterface.recipient.data)}
+	{#if isSafe(() => $PaymentsInterface.recipient.data)}
 		<div class="d-flex flex-row jc-between ai-c gap-1 mt-4">
 			<span class="db fs100 t-6">Recipient's Banking Information</span>
 			{#if !profileEditStep}
-				{#if !PaymentsInterface.ui.editRecipientBank && (!NewProfile || (NewProfile && NewProfile.type != 5 && NewProfile.type != 55))}
-					<Button text="Remove Bank Information" kind="danger round" size="xs" icon="trash-o" onClick={() => (PaymentsInterface.ui.newRecipientBank = false)} />
+				{#if !$PaymentsInterface.ui.editRecipientBank && (!NewProfile || (NewProfile && NewProfile.type != 5 && NewProfile.type != 55))}
+					<Button text="Remove Bank Information" kind="danger round" size="xs" icon="trash-o" onClick={() => ($PaymentsInterface.ui.newRecipientBank = false)} />
 				{:else}
 					<Button text="Clear all" kind="default round" size="xs" onClick={() => payments.clearRecipientBankFields()} />
 				{/if}
@@ -41,7 +41,7 @@
 					destroyCleanupValue=""
 					allowInitialRun
 					required
-					items={PaymentsInterface.recipient.data.sendWyreCountries}
+					items={$PaymentsInterface.recipient.data.sendWyreCountries}
 					placeholder="Bank Country"
 					search
 					flags
@@ -71,7 +71,7 @@
 					destroyCleanupValue="0"
 					required
 					label="Wire Type *"
-					items={PaymentsInterface.recipient.data.bankCompanyType}
+					items={$PaymentsInterface.recipient.data.bankCompanyType}
 					itemsConstructor="text:Value,value:ID"
 					bind:selectedValue={NewRecipient.bankCompanyType}
 				/>
@@ -81,7 +81,7 @@
 					destroyCleanupValue="0"
 					required
 					label="Account Type *"
-					items={PaymentsInterface.recipient.data.bankAccountType}
+					items={$PaymentsInterface.recipient.data.bankAccountType}
 					itemsConstructor="text:Value,value:ID"
 					bind:selectedValue={NewRecipient.bankAccountType}
 				/>

@@ -4,8 +4,8 @@
 	import Data from '../../services/utilities/data';
 	import { FormatString } from '../../services/utilities/format';
 	import { isSafe, device } from '../../services/utilities/general';
+	import { PaymentsInterface } from './services';
 
-	export let PaymentsInterface: any = [];
 	export let payments: any = [];
 
 	onMount(async () => {});

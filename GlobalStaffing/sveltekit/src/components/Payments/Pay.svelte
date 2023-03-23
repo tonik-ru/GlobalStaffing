@@ -15,11 +15,10 @@
 	import { runA11yKeyup } from '../../services/utilities/general';
 	import { gotoAdvanced } from '../../services/utilities/urls';
 	import { eDestinationTypes, eProfileSegments } from '../../services/misc/types';
-	// import { getAccounts } from '../Dashboard/services';
+	import { PaymentsInterface } from './services';
 
-	export let PaymentsInterface: Writable<any>;
 	export let payments: any = [];
-	export let startingSourceID: string | undefined = undefined;
+	export let startingSourceID: number = 0;
 
 	const dispatch = createEventDispatcher();
 
@@ -30,21 +29,11 @@
 	onMount(() => {
 		if (startingSourceID) {
 			$PaymentsInterface.transactionInput.fromAccountID = startingSourceID;
-			startingSourceID = undefined;
+			startingSourceID = 0;
 		}
 		dispatch('load');
 		isMounted = true;
 	});
-
-	const getAccounts = () => {
-		const accounts = $PaymentsInterface.objects.fromAccounts.filter((i: any) => i.type == 1 || i.type == 2);
-		console.log(accounts);
-		return accounts;
-	};
-
-	const getAutoComplete = () => {
-		return $PaymentsInterface.objects.recipients.filter((i: any) => i.name !== 'Generic') || [];
-	};
 
 	const handleKeyUp = (e: any) => {
 		runA11yKeyup(e, payments.paySomeoneNew);
@@ -73,7 +62,7 @@
 						<Input
 							className="flex-1"
 							size="xl"
-							autoComplete={getAutoComplete()}
+							autoComplete={$PaymentsInterface.objects.recipients.filter((i) => i.name !== 'Generic')}
 							acItemOptionIcon="trash-o"
 							acItemOptionText="Remove"
 							on:acItemOptionClick={(i) => payments.recipientRemove(i.detail)}
@@ -120,7 +109,7 @@
 			{:else if $PaymentsInterface.ui.wizardStep == 2}
 				<!-- NEW RECIPIENT -->
 				{#if $PaymentsInterface.ui.newRecipient || $PaymentsInterface.ui.editRecipient}
-					<RecipientInformation bind:PaymentsInterface={$PaymentsInterface} bind:NewRecipient={$NewRecipient} bind:payments />
+					<RecipientInformation bind:NewRecipient={$NewRecipient} bind:payments />
 				{:else}
 					<div class="col-12">
 						{#if ($PaymentsInterface.ui.newProfile || $PaymentsInterface.ui.editProfile) && !$PaymentsInterface.ui.selectDestination}
@@ -147,16 +136,16 @@
 
 								{#if $NewProfile.type === eDestinationTypes.Wallet}
 									<!-- CRYPTO WALLET -->
-									<WalletConfig bind:PaymentsInterface={$PaymentsInterface} bind:NewProfile={$NewProfile} bind:payments />
+									<WalletConfig bind:NewProfile={$NewProfile} bind:payments />
 								{:else if $NewProfile.type == eDestinationTypes.Exchange}
 									<!-- EXCHANGE APP -->
-									<ExchangeConfig bind:PaymentsInterface={$PaymentsInterface} bind:NewProfile={$NewProfile} bind:payments bind:NewRecipient={$NewRecipient} />
+									<ExchangeConfig bind:NewProfile={$NewProfile} bind:payments bind:NewRecipient={$NewRecipient} />
 								{:else if $NewProfile.type == eDestinationTypes.Wire}
 									<!-- WIRE TRANSFER -->
-									<WireConfig bind:PaymentsInterface={$PaymentsInterface} bind:NewProfile={$NewProfile} bind:payments bind:NewRecipient={$NewRecipient} />
+									<WireConfig bind:NewProfile={$NewProfile} bind:payments bind:NewRecipient={$NewRecipient} />
 								{:else if $NewProfile.type == eDestinationTypes.Withdraw}
 									<!-- BANK WITHDRAWAL -->
-									<WithdrawConfig bind:PaymentsInterface={$PaymentsInterface} bind:NewProfile={$NewProfile} />
+									<WithdrawConfig bind:NewProfile={$NewProfile} />
 								{/if}
 
 								{#if !$PaymentsInterface.ui.ignoreRecipient && $NewProfile.type !== eDestinationTypes.Withdraw}
@@ -187,13 +176,13 @@
 							{#if $PaymentsInterface.recipient.data && Array.isArray($PaymentsInterface.recipient.data.recipients)}
 								<TicketsGroup
 									required={$PaymentsInterface.recipient.data.recipients[0].profiles.length > 1}
-									group={$PaymentsInterface.recipient.id}
+									group={String($PaymentsInterface.recipient.id)}
 									bind:value={$PaymentsInterface.profile.id}
 									className="d-flex flex-column gap-2 ns"
 									on:select={() => payments.navigate(true)}
 								>
 									{#each $PaymentsInterface.recipient.data.recipients[0].profiles as profile}
-										<Ticket value={profile.id} selectable group={$PaymentsInterface.recipient.id} bind:groupSelectedValue={$PaymentsInterface.profile.id}>
+										<Ticket value={profile.id} selectable group={String($PaymentsInterface.recipient.id)} bind:groupSelectedValue={$PaymentsInterface.profile.id}>
 											<div class="d-flex gap-2 ai-c">
 												<!-- BANK ACCOUNT PROFILE-->
 												{#if profile.type == eDestinationTypes.Wire || profile.type == eDestinationTypes.Withdraw}
@@ -315,9 +304,9 @@
 					</div>
 				{/if}
 			{:else if $PaymentsInterface.ui.wizardStep == 3}
-				<AmountScreen {PaymentsInterface} {payments} />
+				<AmountScreen {payments} />
 			{:else if $PaymentsInterface.ui.wizardStep == 4}
-				<Estimates {PaymentsInterface} {payments} />
+				<Estimates {payments} />
 			{/if}
 		{:else}
 			<div class="col-12 d-flex flex-column">

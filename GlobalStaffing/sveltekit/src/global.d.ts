@@ -215,6 +215,28 @@ declare global {
 	interface iServerErrorObject {
 		Message: string;
 	}
+
+	type tUserAuthenticationResult = {
+		twoFA: boolean;
+		pin: boolean;
+		sms: boolean;
+		email: boolean;
+		question: boolean;
+		pass: boolean;
+		questionList: string[];
+		agreementContent: string;
+		eventID: number;
+		success: boolean;
+		errors: any[];
+		twoFAResult: boolean;
+		pinResult: boolean;
+		smsResult: boolean;
+		emailResult: boolean;
+		questionResult: boolean;
+		passResult: boolean;
+		attempts: number;
+	};
+
 	/* END: BBA GLOBALS */
 
 	/* START: Payments */
@@ -748,7 +770,7 @@ declare global {
 		accountingVendorNewName: string;
 		accountingCategoryNewName: string;
 
-		profiles: Array<iProfileView1>;
+		profiles: Array<iProfileViewFull>;
 	}
 
 	interface iGetRecipientsResult {
@@ -1653,6 +1675,8 @@ declare global {
 		wireNote: string;
 		frequency: number | undefined;
 		executeDate: Date | undefined;
+		exchangeProviderType: number;
+		exchangeProviderAppID: number;
 	}
 
 	interface iSaveAppResult {
@@ -1783,7 +1807,8 @@ declare global {
 		component?: string;
 	}
 
-	interface iInvoiceItem { // GlobalStaffingTypes/InvoiceItem.vb
+	interface iInvoiceItem {
+		// GlobalStaffingTypes/InvoiceItem.vb
 		ID: number;
 		Item: string;
 		Price: number;
@@ -1792,7 +1817,8 @@ declare global {
 		GroupName: string;
 	}
 
-	interface iInvoiceBase { // GlobalStaffingTypes/InvoiceBase.vb
+	interface iInvoiceBase {
+		// GlobalStaffingTypes/InvoiceBase.vb
 		id: number;
 
 		memo: string;
@@ -1814,7 +1840,8 @@ declare global {
 		themeURL: string;
 	}
 
-	interface iInvoicePaymentMethod { // GlobalStaffing/Controller/Objects/InvoicePaymentMethod.vb
+	interface iInvoicePaymentMethod {
+		// GlobalStaffing/Controller/Objects/InvoicePaymentMethod.vb
 		id: number;
 		status: eStatus;
 		coinCode: string;
@@ -1831,13 +1858,15 @@ declare global {
 		toNetwork: string;
 	}
 
-	interface iInvoiceTransaction { // GlobalStaffing/Controller/Objects/InvoiceTransaction.vb
+	interface iInvoiceTransaction {
+		// GlobalStaffing/Controller/Objects/InvoiceTransaction.vb
 		id: number;
 		amountCoin: number;
 		amountFiat: number;
 	}
 
-	interface iInvoiceV2Item { // GlobalStaffing/Controller/Objects/InvoiceV2Item.vb
+	interface iInvoiceV2Item {
+		// GlobalStaffing/Controller/Objects/InvoiceV2Item.vb
 		id: number;
 		item: string;
 		price: string;
@@ -1847,22 +1876,24 @@ declare global {
 		status: eStatus;
 	}
 
-	interface iAddressView1 { // GlobalStaffing/Controller/Objects/Address.vb
-        id: number;
-        company: string;
-        address1: string;
-        address2: string;
-        city: string;
-        state: string;
-        zip: string;
-        country: string;
-        name: string;
-        email: string;
-        phone: string;
-        linkedCustomerID: number;
+	interface iAddressView1 {
+		// GlobalStaffing/Controller/Objects/Address.vb
+		id: number;
+		company: string;
+		address1: string;
+		address2: string;
+		city: string;
+		state: string;
+		zip: string;
+		country: string;
+		name: string;
+		email: string;
+		phone: string;
+		linkedCustomerID: number;
 	}
 
-	interface iInvoiceV2 extends iInvoiceBase { // GlobalStaffing/Controller/Objects/InvoiceV2.vb
+	interface iInvoiceV2 extends iInvoiceBase {
+		// GlobalStaffing/Controller/Objects/InvoiceV2.vb
 		status: eStatus;
 		fromCustomerID: number;
 		toCustomerID: number;
@@ -1894,7 +1925,8 @@ declare global {
 		accountingDocId: string;
 	}
 
-	interface iInvoicePaymentMapping { // GlobalStaffing/Controller/Objects/Dto/InvoicePaymentMapping.vb
+	interface iInvoicePaymentMapping {
+		// GlobalStaffing/Controller/Objects/Dto/InvoicePaymentMapping.vb
 		customerID: number;
 		receipientID: number;
 		receipientName: string;
@@ -1909,14 +1941,16 @@ declare global {
 		clientNote: string;
 	}
 
-	interface iGetInvoicesResult { // GlobalStaffing/Controller/Objects/Dto/GetInvoicesResult.vb
+	interface iGetInvoicesResult {
+		// GlobalStaffing/Controller/Objects/Dto/GetInvoicesResult.vb
 		invoices: iInvoiceV2[];
 		accounts: iAccountView2[];
 		recipient: iAddressView1[];
 		paymentMapping: iInvoicePaymentMapping[];
 	}
 
-	interface iInvoiceCurrency { // GlobalStaffing/Controller/Objects/InvoiceCurrency.vb
+	interface iInvoiceCurrency {
+		// GlobalStaffing/Controller/Objects/InvoiceCurrency.vb
 		coinCode: string;
 		network: string;
 		networkName: string;
@@ -1929,37 +1963,41 @@ declare global {
 		isDefault: boolean;
 	}
 
-	interface iInvoiceCoin { // GlobalStaffing/Controller/Objects/InvoiceCoin.vb
+	interface iInvoiceCoin {
+		// GlobalStaffing/Controller/Objects/InvoiceCoin.vb
 		coinCode: string;
 		currencies: iInvoiceCurrency[];
 	}
 
-	interface iCustomerView1 { // GlobalStaffing/Controller/Objects/Customer.vb
-        id: number;
-        name: string;
-        tag: string;
-        activeStatus: eActiveStatus;
-        fiatCode: string;
-        coinCode: string;
-        company: string;
-        address1: string;
-        address2: string;
-        city: string;
-        state: string;
-        zip: string;
-        country: string;
-        phone: string;
+	interface iCustomerView1 {
+		// GlobalStaffing/Controller/Objects/Customer.vb
+		id: number;
+		name: string;
+		tag: string;
+		activeStatus: eActiveStatus;
+		fiatCode: string;
+		coinCode: string;
+		company: string;
+		address1: string;
+		address2: string;
+		city: string;
+		state: string;
+		zip: string;
+		country: string;
+		phone: string;
 
-        kycBlockReason: string;
-        kycBlockLevel: number;
+		kycBlockReason: string;
+		kycBlockLevel: number;
 	}
 
-	interface iCustomerSearchResult { // GlobalStaffing/Controller/Objects/Dto/CustomerSearchResult.vb
+	interface iCustomerSearchResult {
+		// GlobalStaffing/Controller/Objects/Dto/CustomerSearchResult.vb
 		errors: iDataItem[];
 		customers: iCustomerView1[];
 	}
 
-	interface iUnclaimedTransactionDto { // GlobalStaffing/Controller/Objects/Dto/UnclaimedTransactionDto.vb
+	interface iUnclaimedTransactionDto {
+		// GlobalStaffing/Controller/Objects/Dto/UnclaimedTransactionDto.vb
 		matchPercent: number;
 		id: number;
 		txId: string;
@@ -1971,53 +2009,55 @@ declare global {
 
 	interface iInvoicesInterface {
 		states: {
-			hasOutgoing: boolean,
-			hasIncoming: boolean,
-			missingData: boolean,
-			invoiceID: number,
-			editInvoice: boolean,
-			isNewInvoice: boolean,
-			warnEditAwaitPayment: boolean,
-			invoicePaid: boolean
-		},
+			hasOutgoing: boolean;
+			hasIncoming: boolean;
+			missingData: boolean;
+			invoiceID: number;
+			editInvoice: boolean;
+			isNewInvoice: boolean;
+			warnEditAwaitPayment: boolean;
+			invoicePaid: boolean;
+		};
 		objects: {
-			loadedInvoice: iGetInvoicesResult | undefined,
-			outgoingInvoices: iInvoiceV2[],
-			incomingInvoices: iInvoiceV2[],
-			paymentMethods: iInvoiceV2 | undefined,
+			loadedInvoice: iGetInvoicesResult | undefined;
+			outgoingInvoices: iInvoiceV2[];
+			incomingInvoices: iInvoiceV2[];
+			paymentMethods: iInvoiceV2 | undefined;
 			paymentMethod: {
-				coinCode: string | undefined,
-				network: string | undefined
-			},
-			depositInfo: iInvoiceCurrency | undefined,
-			modal: {
-				modalOpen?: boolean;
-				selectCustomerModal?: boolean;
-				passData?: { recipient: iAddress | undefined, companies: iCustomerView1[] }
-			} | undefined
-		},
+				coinCode: string | undefined;
+				network: string | undefined;
+			};
+			depositInfo: iInvoiceCurrency | undefined;
+			modal:
+				| {
+						modalOpen?: boolean;
+						selectCustomerModal?: boolean;
+						passData?: { recipient: iAddress | undefined; companies: iCustomerView1[] };
+				  }
+				| undefined;
+		};
 		data: {
-			workingData: iGetInvoicesResult | null,
-			initialData: iGetInvoicesResult | null,
-			passData: null,
-			selectedClient: number | null,
-			recipient: iAddressView1 | null,
-			recipientMapping: null
-		},
+			workingData: iGetInvoicesResult | null;
+			initialData: iGetInvoicesResult | null;
+			passData: null;
+			selectedClient: number | null;
+			recipient: iAddressView1 | null;
+			recipientMapping: null;
+		};
 		modal: {
-			modalOpen: boolean,
-			invoice: iInvoiceV2[] | undefined,
-			payment: iInvoiceCoin[] | undefined
-		},
-		unclaimedModal: boolean,
-		unclaimedTransactions: iUnclaimedTransactionDto[],
-		unclaimedCurrentInvoice: iInvoiceV2 | undefined,
+			modalOpen: boolean;
+			invoice: iInvoiceV2[] | undefined;
+			payment: iInvoiceCoin[] | undefined;
+		};
+		unclaimedModal: boolean;
+		unclaimedTransactions: iUnclaimedTransactionDto[];
+		unclaimedCurrentInvoice: iInvoiceV2 | undefined;
 		mapUnclaimed: {
-			invoiceId: number | undefined,
-			transactionId: number | undefined,
-			txId: string | undefined
-		},
-		forcePayment: boolean,
-		clientNote: string // used for forced payment
-	};
+			invoiceId: number | undefined;
+			transactionId: number | undefined;
+			txId: string | undefined;
+		};
+		forcePayment: boolean;
+		clientNote: string; // used for forced payment
+	}
 }

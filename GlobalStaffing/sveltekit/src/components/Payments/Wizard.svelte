@@ -23,14 +23,14 @@
 		transactions = new Transactions();
 
 	let isMounted = false;
-	let startingSourceID: string | undefined = undefined;
-	let startingDestinationID: string | undefined = undefined;
+	let startingSourceID: number = 0;
+	let startingDestinationID: number = 0;
 
 	onMount(async () => {
 		$PaymentsInterface.ui.wizardType = startingType;
 		if ($route.params.s || $route.params.d) {
-			startingSourceID = $route.params.s || undefined;
-			startingDestinationID = $route.params.d || undefined;
+			startingSourceID = Number($route.params.s) || 0;
+			startingDestinationID = Number($route.params.d) || 0;
 			let newParams = $route.params;
 			delete newParams['s'];
 			delete newParams['d'];
@@ -219,9 +219,9 @@
 		{/if}
 
 		{#if $PaymentsInterface.ui.wizardType == 0}
-			<Transfer {PaymentsInterface} {payments} on:load={() => handleTypeLoad(0)} {startingSourceID} {startingDestinationID} />
+			<Transfer {payments} on:load={() => handleTypeLoad(0)} {startingSourceID} {startingDestinationID} />
 		{:else if $PaymentsInterface.ui.wizardType == 1}
-			<Pay {PaymentsInterface} {payments} on:load={() => handleTypeLoad(1)} {startingSourceID} />
+			<Pay {payments} on:load={() => handleTypeLoad(1)} {startingSourceID} />
 		{/if}
 	</svelte:component>
 
