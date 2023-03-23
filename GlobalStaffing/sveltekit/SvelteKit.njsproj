@@ -101,9 +101,9 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include=".svelte-kit\" />
+    <Folder Include="build\" />
     <Folder Include="iconsViewer\" />
     <Folder Include="iconsViewer\build\" />
-    <Folder Include="public\" />
     <Folder Include="src\" />
     <Folder Include="src\assets\" />
     <Folder Include="src\assets\ContentTheme\" />
@@ -231,15 +231,13 @@
     <Content Include=".prettierignore" />
     <Content Include=".prettierrc" />
     <Content Include=".svelte-kit\tsconfig.json" />
+    <Content Include="build\web.config" />
     <Content Include="iconsViewer\build\bundle.css" />
     <Content Include="iconsViewer\build\bundle.js" />
     <Content Include="iconsViewer\index.html" />
     <Content Include="index.html" />
     <Content Include="package-lock.json" />
     <Content Include="package.json" />
-    <Content Include="public\index.html" />
-    <Content Include="public\sw.js" />
-    <Content Include="public\web.config" />
     <Content Include="README.md" />
     <Content Include="src\app.html" />
     <Content Include="src\assets\ContentTheme\1\altStyle-1.jpg" />
