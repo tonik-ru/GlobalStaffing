@@ -101,7 +101,6 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include=".svelte-kit\" />
-    <Folder Include="build\" />
     <Folder Include="iconsViewer\" />
     <Folder Include="iconsViewer\build\" />
     <Folder Include="src\" />
@@ -231,7 +230,6 @@
     <Content Include=".prettierignore" />
     <Content Include=".prettierrc" />
     <Content Include=".svelte-kit\tsconfig.json" />
-    <Content Include="build\web.config" />
     <Content Include="iconsViewer\build\bundle.css" />
     <Content Include="iconsViewer\build\bundle.js" />
     <Content Include="iconsViewer\index.html" />
