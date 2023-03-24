@@ -232,7 +232,6 @@
 		}
 
 		if (!userInteraction && itemsWPreselectData.length) {
-			debugger;
 			if (items.length > 0 && !fastCompare(currentItems, items)) {
 				itemsChanged = true;
 				selectedValue = undefined;

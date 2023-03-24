@@ -26,7 +26,7 @@
 	import { getContext, onMount, onDestroy, beforeUpdate, afterUpdate, createEventDispatcher } from 'svelte';
 	import { device, arraysEqual, assets } from '../../services/utilities/general';
 	import { Search, SvgIcon, Label } from '../../services/elements';
-	import { FormatString } from '../../services/utilities/format';
+	import { FormatString, capitalize } from '../../services/utilities/format';
 	import clone from 'just-clone';
 	import SpinLoader from '../loaders/SpinLoader.svelte';
 	import { BottomSheet } from '../../services/elements';
@@ -243,8 +243,10 @@
 		let dispatchSelect = true;
 		if ((!items || (items && !items.length)) && selectedValue === '') {
 			selectedValue = undefined;
+			selectedItem = undefined;
 		} else if (items && items.length && selectedValue === '' && !selectedItem) {
 			selectedValue = undefined;
+			selectedItem = undefined;
 		}
 		if (
 			(items && items.length == 0 && accounts && accounts.length > 0) ||
@@ -343,11 +345,12 @@
 		// IF SELECTED IN ARRAY OF ITEMS
 		let findItemInList;
 		if (isArray) {
+			debugger;
 			let sItem = items.findIndex((i) => {
 				if (selectedValue != undefined && i[itemValueKey] === selectedValue) {
 					return true;
 				} else {
-					if (i[itemSelectedKey]) {
+					if (i[itemSelectedKey] || i[capitalize(itemSelectedKey)] || i[itemSelectedKey.toLowerCase()] || i[itemSelectedKey.toUpperCase()]) {
 						return true;
 					}
 				}
@@ -383,6 +386,7 @@
 			// Prevent selection of item with same name as placeholder (used for sequential cases)
 			if (selectedItem != undefined && selectedItem[itemTextKey] == placeholder) {
 				selectedValue = undefined;
+				selectedItem = undefined;
 			}
 		}
 
@@ -486,6 +490,12 @@
 		// 	selectedValue = items[0][itemValueKey];
 		// }
 
+		if (selectedItem && selectedValue === undefined) {
+			selectedItem = undefined;
+		} else if (selectedItem && selectedValue !== undefined && selectedItem[itemValueKey] !== selectedValue) {
+			selectedItem = undefined;
+		}
+
 		/* Save previous items to compare if different to reset selected value */
 		prevItems = items;
 		interacted = false;
@@ -498,6 +508,12 @@
 	$: if (accounts && accounts.length && !items.length) {
 		console.log('run account to items');
 		handleSelection();
+	}
+	$: if (!interacted && items && prevItems && !arraysEqual(items, prevItems)) {
+		console.log('run items update');
+		handleSelection();
+		console.log(selectedItem);
+		console.log(selectedValue);
 	}
 
 	// $: {

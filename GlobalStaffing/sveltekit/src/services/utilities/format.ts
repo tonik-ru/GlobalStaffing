@@ -24,6 +24,10 @@ export const truncate = (fullStr: string, strLen = 15, separator = '...') => {
 	return fullStr.substr(0, frontChars) + separator + fullStr.substr(fullStr.length - backChars);
 };
 
+export const capitalize = (word) => {
+	return word.charAt(0).toUpperCase() + word.slice(1);
+};
+
 export const isStableCoin = (currency: string) => {
 	let isStableCoin = false;
 	if (currency.indexOf('-') > -1) {

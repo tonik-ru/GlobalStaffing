@@ -101,7 +101,6 @@
 
 {#if NewProfile.toCoinCode !== $PaymentsInterface.transactionInput.fromCoin.coinCode}
 	<div class="col-12">
-		{JSON.stringify($PaymentsInterface.objects.exchangeTypes.exchangeTypes)}
 		<Dropdown
 			required
 			label="Preferred Exchange Provider"
