@@ -1228,7 +1228,8 @@ Public Class restTransactions
 
             If fromType <> eAppType.Wallet OrElse toType <> eAppType.Wallet Then
                 defiAvailable = False
-            ElseIf fromNetwork <> "ETH" OrElse fromNetwork <> "ETH" Then
+            ElseIf fromNetwork.ToUpper = "BTC" OrElse toNetwork.ToUpper = "BTC" _
+                OrElse fromNetwork.ToUpper = "TRX" OrElse toNetwork.ToUpper = "TRX" Then
                 defiAvailable = False
             End If
 
