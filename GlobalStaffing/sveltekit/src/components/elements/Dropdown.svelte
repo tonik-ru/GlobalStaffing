@@ -345,7 +345,6 @@
 		// IF SELECTED IN ARRAY OF ITEMS
 		let findItemInList;
 		if (isArray) {
-			debugger;
 			let sItem = items.findIndex((i) => {
 				if (selectedValue != undefined && i[itemValueKey] === selectedValue) {
 					return true;

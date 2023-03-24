@@ -350,6 +350,8 @@ export class Payments {
 			if (_PaymentsInterface.ui.transactionSuccess) {
 				await this.resetWizard(_PaymentsInterface.ui.wizardType);
 				return;
+			} else if (((wizardType === 0 && activeStep === 3) || (wizardType === 1 && activeStep === 4)) && !_PaymentsInterface.objects.exchangeTypes.exchangeTypes.length) {
+				return;
 			}
 			switch (wizardType) {
 				case 0:
@@ -568,14 +570,14 @@ export class Payments {
 								// PREVENT PROFILE SELECT THAT IS BANK LINKED PROFILE BUT USER HAS NO BANKING INFORMATION STORED // case can happen if recipient removed bank information after profile created
 								const profileID = _PaymentsInterface.profile.id;
 								let selectedProfileArray = [] as Array<iProfileViewFull>;
-								let selectedProfile = {} as iProfileViewFull;
+								let selectedProfile = undefined as iProfileViewFull | undefined;
 								if (isSafe(() => _PaymentsInterface.recipient.data.recipients[0])) {
 									selectedProfileArray = _PaymentsInterface.recipient.data.recipients[0].profiles.filter((i: iProfileViewFull) => i.id == profileID);
 									if (selectedProfileArray && selectedProfileArray.length) {
 										selectedProfile = selectedProfileArray[0];
 										_PaymentsInterface.profile.data = selectedProfile; // GET PROFILE AND STORE INTO PROFILE DATA
 									} else {
-										selectedProfile = {} as iProfileViewFull;
+										selectedProfile = undefined;
 									}
 								}
 
@@ -1221,6 +1223,8 @@ export class Payments {
 		const _PaymentsInterface = get(PaymentsInterface);
 		_PaymentsInterface.transactionInput.amount = null;
 		_PaymentsInterface.ui.amountFormat = `currency-${_PaymentsInterface.transactionInput.coinCurrency.coinCode}`;
+
+		if (!_PaymentsInterface.transactionInput.coinCurrency.coinCode) return;
 
 		if (!_PaymentsInterface.transactionInput.coinCurrency.coinCode.startsWith('USD')) {
 			const fromAmount = _PaymentsInterface.objects.transactionSettings.fromAccount.coins[0].balanceCoin;

@@ -50,7 +50,7 @@
 		clearValueOnDisable = false,
 		maxYear: number = 0,
 		autoComplete: any = [], // array to search for auto complete
-		acSelect:any = undefined,
+		acSelect: any = undefined,
 		acConstructor = '',
 		acItemMatch: any = false,
 		acItemNoMatch: any = !acItemMatch,
@@ -130,7 +130,7 @@
 			handleFormat(false, true);
 		}
 	}
-	$: console.log(autoComplete);
+
 	$: if (autoComplete.length && prevAutoComplete.length != autoComplete.length) {
 		initAutoComplete();
 		scanAC(everFocused);

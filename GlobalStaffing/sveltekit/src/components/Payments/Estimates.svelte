@@ -105,76 +105,83 @@
 		</div>
 	</div>
 	<div class="wfc minW60 mminW80 mx-auto mt-4">
-		<table class="wiz_t_estimate_tbl w100">
-			{#if $PaymentsInterface.objects.exchangeTypes.exchangeTypes.length && isWalletToWallet && $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom.coinCode !== $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo.coinCode}
-				<tr>
-					<td>Exchange Type:</td>
-					<td class="ps-3">
-						<Dropdown
-							size="sm"
-							items={$PaymentsInterface.objects.exchangeTypes.exchangeTypes}
-							itemsConstructor="text:Value,value:ID"
-							itemSelectedKey="Selected"
-							required
-							bind:selectedValue={$PaymentsInterface.transactionInput.exchangeProviderType}
-						/>
-					</td>
-				</tr>
-				{#if $PaymentsInterface.transactionInput.exchangeProviderType === 3 && $PaymentsInterface.objects.exchangeTypes.exchangeProviders.length}
+		{#if $PaymentsInterface.objects.exchangeTypes.exchangeTypes.length}
+			<table class="wiz_t_estimate_tbl w100">
+				{#if $PaymentsInterface.objects.exchangeTypes.exchangeTypes.length && isWalletToWallet && $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom.coinCode !== $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo.coinCode}
 					<tr>
-						<td>Exchange User App:</td>
+						<td>Exchange Type:</td>
 						<td class="ps-3">
 							<Dropdown
 								size="sm"
-								items={$PaymentsInterface.objects.exchangeTypes.exchangeProviders}
+								items={$PaymentsInterface.objects.exchangeTypes.exchangeTypes}
 								itemsConstructor="text:Value,value:ID"
 								itemSelectedKey="Selected"
 								required
-								bind:selectedValue={$PaymentsInterface.transactionInput.exchangeProviderAppID}
+								bind:selectedValue={$PaymentsInterface.transactionInput.exchangeProviderType}
 							/>
 						</td>
 					</tr>
-				{/if}
-			{/if}
-			{#if isBankWithdraw}
-				<tr>
-					<td>Wire Note:</td>
-					<td class="text-end">
-						<Input componentClass="line text-end" placeholder="Add your note..." size="sm" bind:value={$PaymentsInterface.transactionInput.wireNote} />
-					</td>
-				</tr>
-			{/if}
-			<tr>
-				<td>Transfer Speed:</td>
-				<td class="text-end">
-					{#if $PaymentsInterface.ui.wizardType == 0 && $PaymentsInterface.objects.transactionSettings.fromAccount?.isBB && $PaymentsInterface.objects.transactionSettings.toAccount?.isBB}
-						Instant
-					{:else if $PaymentsInterface.transactionInput.speed == 3}
-						Fast
-					{:else if $PaymentsInterface.transactionInput.speed == 10}
-						<SvgIcon icon="fire" size={18} /> Immediate
+					{#if $PaymentsInterface.transactionInput.exchangeProviderType === 3 && $PaymentsInterface.objects.exchangeTypes.exchangeProviders.length}
+						<tr>
+							<td>Exchange User App:</td>
+							<td class="ps-3">
+								<Dropdown
+									size="sm"
+									items={$PaymentsInterface.objects.exchangeTypes.exchangeProviders}
+									itemsConstructor="text:Value,value:ID"
+									itemSelectedKey="Selected"
+									required
+									bind:selectedValue={$PaymentsInterface.transactionInput.exchangeProviderAppID}
+								/>
+							</td>
+						</tr>
 					{/if}
-				</td>
-			</tr>
-			{#if $PaymentsInterface.transactionInput.gurantee}
+				{/if}
+				{#if isBankWithdraw}
+					<tr>
+						<td>Wire Note:</td>
+						<td class="text-end">
+							<Input componentClass="line text-end" placeholder="Add your note..." size="sm" bind:value={$PaymentsInterface.transactionInput.wireNote} />
+						</td>
+					</tr>
+				{/if}
 				<tr>
-					<td>Guarantee Rate:</td>
+					<td>Transfer Speed:</td>
 					<td class="text-end">
-						<SvgIcon size={18} icon="check-circle-green" />
+						{#if $PaymentsInterface.ui.wizardType == 0 && $PaymentsInterface.objects.transactionSettings.fromAccount?.isBB && $PaymentsInterface.objects.transactionSettings.toAccount?.isBB}
+							Instant
+						{:else if $PaymentsInterface.transactionInput.speed == 3}
+							Fast
+						{:else if $PaymentsInterface.transactionInput.speed == 10}
+							<SvgIcon icon="fire" size={18} /> Immediate
+						{/if}
 					</td>
 				</tr>
-			{/if}
-			{#if $PaymentsInterface.ui.wizardType == 0 && $PaymentsInterface.objects.transactionSettings.fromAccount?.isBB && $PaymentsInterface.objects.transactionSettings.toAccount?.isBB}
-				<tr>
-					<td style="vertical-align:middle">
-						<SvgIcon size={14} icon="app/pay-bill" />BB Transfer: <Tip title="BB Transfer" text="Making a transfer between two BB powered wallets is fast and cheap." />
-					</td>
-					<td class="text-end">
-						<SvgIcon size={18} icon="check-circle-green" />
-					</td>
-				</tr>
-			{/if}
-		</table>
+				{#if $PaymentsInterface.transactionInput.gurantee}
+					<tr>
+						<td>Guarantee Rate:</td>
+						<td class="text-end">
+							<SvgIcon size={18} icon="check-circle-green" />
+						</td>
+					</tr>
+				{/if}
+				{#if $PaymentsInterface.ui.wizardType == 0 && $PaymentsInterface.objects.transactionSettings.fromAccount?.isBB && $PaymentsInterface.objects.transactionSettings.toAccount?.isBB}
+					<tr>
+						<td style="vertical-align:middle">
+							<SvgIcon size={14} icon="app/pay-bill" />BB Transfer: <Tip title="BB Transfer" text="Making a transfer between two BB powered wallets is fast and cheap." />
+						</td>
+						<td class="text-end">
+							<SvgIcon size={18} icon="check-circle-green" />
+						</td>
+					</tr>
+				{/if}
+			</table>
+		{:else}
+			<div class="d-flex ai-c jc-c gap-2">
+				<SvgIcon icon="warning-red" />
+				<span class="t-6 fs110">Exchange provider is not available</span>
+			</div>
+		{/if}
 	</div>
 {/if}
 

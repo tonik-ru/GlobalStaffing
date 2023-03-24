@@ -284,6 +284,7 @@ export const storeUpdate = async (store: Writable<any>, updateArray: Array<store
 		}
 		return v;
 	});
+	return store;
 };
 
 /* Example of multiUpdateStore use:
