@@ -33,6 +33,25 @@ function deleteOldSprites(): Plugin | undefined {
 			}
 		});
 	});
+	return;
+}
+
+function deleteFolderRecursive(path): Plugin | undefined {
+	if (!production) return;
+	if (fs.existsSync(path)) {
+		fs.readdirSync(path).forEach(function (file) {
+			const curPath = path + '/' + file;
+			if (fs.lstatSync(curPath).isDirectory()) {
+				// recurse
+				deleteFolderRecursive(curPath);
+			} else {
+				// delete file
+				fs.unlinkSync(curPath);
+			}
+		});
+		fs.rmdirSync(path);
+	}
+	return;
 }
 
 function deleteViteConfigBackups(): Plugin | undefined {
@@ -51,6 +70,7 @@ function deleteViteConfigBackups(): Plugin | undefined {
 function buildSprite(): Plugin | undefined {
 	const cache = new Map();
 	const options: any = {};
+	console.log('build sprite');
 	compilerIcons(cache, options, { iconDirs: [path.resolve(process.cwd(), 'src/assets/content/icons')], symbolId: '[name]' })
 		.then((response: any) => {
 			fs.writeFile(production ? `./build/sprites-${ICONSSPRITESVERSION}.svg` : 'src/assets/sprites.svg', `<svg xmlns="http://www.w3.org/2000/svg">${response.insertHtml}</svg>`, (err) => {
@@ -85,7 +105,11 @@ const config: UserConfig = {
 	esbuild: {
 		drop: production ? ['console', 'debugger'] : []
 	},
+	build: {
+		emptyOutDir: true
+	},
 	plugins: [
+		deleteFolderRecursive('./build'),
 		deleteViteConfigBackups(),
 		sveltekit(),
 		ViteWebfontDownload(['https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap'], {
@@ -108,8 +132,13 @@ const config: UserConfig = {
 				{ preserveTimestamps: true, src: 'src/assets/ContentTheme/6/webapp-theme.css', dest: './ContentTheme/6/', rename: `webapp-theme-${appVersionND}.css` }
 			]
 		}),
-		deleteOldSprites(),
-		buildSprite()
+		{
+			name: 'postbuild-commands',
+			closeBundle: async () => {
+				deleteOldSprites();
+				buildSprite();
+			}
+		}
 	],
 	test: {
 		include: ['src/**/*.{test,spec}.{js,ts}']
