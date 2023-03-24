@@ -1,5 +1,7 @@
 import { isProduction, isServerMode } from './general';
+import { route, storeUpdate } from './stores';
 import { goto } from '$app/navigation';
+import { get } from 'svelte/store';
 
 export const LOCATION_API = isProduction && !isServerMode ? '/v1' : isServerMode ? 'https://localhost:44339' : 'https://www.globaltest.com/v1';
 export const LOCALHOST = 'http://localhost:5555';
@@ -41,6 +43,11 @@ export const gotoAdvanced = async (
 		if ((makePath === '' || makePath === '/') && window) {
 			makePath = window.location.pathname;
 		}
+		const paramsKeys = Object.keys(params);
+
+		const _route = get(route);
+		const _routeParams = _route.params;
+		await storeUpdate(route, [{ params: { ..._routeParams, ...params } }]);
 
 		if (makePath.indexOf('?') < 0 && Object.keys(params).length) {
 			makePath += '?';

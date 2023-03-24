@@ -109,7 +109,7 @@
 							onEnd: async () => {
 								// let ids = _sortable.toArray() || [];
 								let ids: string[] = [];
-								let children = _sortable.el.querySelectorAll('div[data-id]');
+								let children: any = _sortable.el.querySelectorAll('div[data-id]');
 								if (children.length > 0) {
 									for (let c of children) {
 										const dataId = c.getAttribute('data-id');

@@ -258,9 +258,9 @@ interface suConfig {
 	replace: boolean; // if true it will replace whole store with new value instead of of looking for matching keys and updating its values
 }
 
-export const storeUpdate = async (store: Writable<any>, updateArray: Array<storeUpdate> | any, config: suConfig = { replace: false }) => {
+export const storeUpdate = async (store: Writable<any>, updateArray: Array<storeUpdate> | storeUpdate, suConfig = { replace: false }) => {
 	store.update((v) => {
-		if (Array.isArray(updateArray) && !config.replace) {
+		if (Array.isArray(updateArray) && !suConfig.replace) {
 			for (const object of updateArray) {
 				const key = Object.keys(object).pop();
 				const value = Object.values(object).pop();

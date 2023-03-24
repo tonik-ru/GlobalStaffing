@@ -79,6 +79,7 @@
 	});
 
 	beforeNavigate(({ willUnload, to }) => {
+		$route.params = getAllParams();
 		if (isProduction && $updated && !willUnload && to?.url) {
 			location.href = to.url.href;
 		}

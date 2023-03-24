@@ -26,6 +26,8 @@
 
 	const getAvailableExchangeProviders = async () => {
 		await payments.availableExchangeProviders({
+			fromCoinCode: '',
+			fromNetwork: '',
 			toCoinCode: NewProfile.toCoinCode,
 			toNetwork: NewProfile.preferredNetwork
 		});
@@ -95,9 +97,11 @@
 
 {#if NewProfile.toCoinCode !== $PaymentsInterface.transactionInput.fromCoin.coinCode}
 	<div class="col-12">
+		{JSON.stringify($PaymentsInterface.objects.exchangeTypes.exchangeTypes)}
 		<Dropdown
 			required
-			label="Exchange Provider"
+			label="Preferred Exchange Provider"
+			placeholder="Select Exchange Provider"
 			disabled={!$PaymentsInterface.objects.exchangeTypes.exchangeTypes.length}
 			items={$PaymentsInterface.objects.exchangeTypes.exchangeTypes}
 			itemsConstructor="text:Value,value:ID"
@@ -106,7 +110,8 @@
 	</div>
 	{#if NewProfile.preferredExchangeProviderType == 3}
 		<Dropdown
-			label="User Exchange Apps"
+			label="Preferred User Exchange Apps"
+			placeholder="Select User Exchange App"
 			required
 			items={$PaymentsInterface.objects.exchangeTypes.exchangeProviders}
 			disabled={!$PaymentsInterface.objects.exchangeTypes.exchangeProviders.length}

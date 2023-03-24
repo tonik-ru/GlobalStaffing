@@ -28,6 +28,7 @@
 
 	onMount(async () => {
 		$PaymentsInterface.ui.wizardType = startingType;
+		console.log('$route.params.d', $route.params.d);
 		if ($route.params.s || $route.params.d) {
 			startingSourceID = Number($route.params.s) || 0;
 			startingDestinationID = Number($route.params.d) || 0;

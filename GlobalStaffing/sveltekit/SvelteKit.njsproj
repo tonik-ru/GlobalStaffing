@@ -407,6 +407,7 @@
     <Content Include="src\assets\content\icons\crypto\usd.svg" />
     <Content Include="src\assets\content\icons\crypto\usdc.svg" />
     <Content Include="src\assets\content\icons\crypto\usdt.svg" />
+    <Content Include="src\assets\content\icons\crypto\wbtc.svg" />
     <Content Include="src\assets\content\icons\crypto\wcp.svg" />
     <Content Include="src\assets\content\icons\crypto\wcr.svg" />
     <Content Include="src\assets\content\icons\crypto\xrp.svg" />
