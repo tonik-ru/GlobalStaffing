@@ -25,11 +25,11 @@ const VENDORVERSION = 1007;
 
 function deleteOldSprites(): Plugin | undefined {
 	if (!production) return;
-	fs.readdir('build/', (err, files) => {
+	fs.readdir('./build/', (err, files) => {
 		if (err) return;
 		files.forEach((file) => {
 			if (file.startsWith('sprites-')) {
-				fs.unlinkSync(`build/${file}`);
+				fs.unlinkSync(`./build/${file}`);
 			}
 		});
 	});
@@ -53,7 +53,7 @@ function buildSprite(): Plugin | undefined {
 	const options: any = {};
 	compilerIcons(cache, options, { iconDirs: [path.resolve(process.cwd(), 'src/assets/content/icons')], symbolId: '[name]' })
 		.then((response: any) => {
-			fs.writeFile(production ? `./sprites-${ICONSSPRITESVERSION}.svg` : 'src/assets/sprites.svg', `<svg xmlns="http://www.w3.org/2000/svg">${response.insertHtml}</svg>`, (err) => {
+			fs.writeFile(production ? `./build/sprites-${ICONSSPRITESVERSION}.svg` : 'src/assets/sprites.svg', `<svg xmlns="http://www.w3.org/2000/svg">${response.insertHtml}</svg>`, (err) => {
 				if (err) {
 					console.error(err);
 					return;
@@ -86,58 +86,16 @@ const config: UserConfig = {
 		drop: production ? ['console', 'debugger'] : []
 	},
 	plugins: [
-		sveltekit(),
-		deleteOldSprites(),
 		deleteViteConfigBackups(),
-		buildSprite(),
+		sveltekit(),
 		ViteWebfontDownload(['https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap'], {
 			injectAsStyleTag: true,
 			async: true
 		}),
 		viteCommonjs(),
-		// routify({
-		// 	clearRoutifyDir: !production,
-		// 	routesDir: 'src/pages',
-		// 	watch: !production,
-		// 	plugins: [
-		// 		{
-		// 			config: () => ({
-		// 				build: { outDir: 'public/build' }
-		// 			})
-		// 		}
-		// 	]
-		// }),
-		// svelte({
-		// 	extensions: ['.md', '.svelte'],
-		// 	preprocess: [
-		// 		sveltePreprocess({
-		// 			postcss: {
-		// 				plugins: [
-		// 					autoprefixer(),
-		// 					cssnano({
-		// 						preset: [
-		// 							'default',
-		// 							{
-		// 								normalizeWhitespace: production,
-		// 								minifyParams: production,
-		// 								minifySelectors: production,
-		// 								mergeLonghand: production,
-		// 								uniqueSelectors: production,
-		// 								discardComments: {
-		// 									removeAll: production
-		// 								}
-		// 							}
-		// 						]
-		// 					}),
-		// 					postcssNesting()
-		// 				]
-		// 			}
-		// 		})
-		// 	],
-		// 	disableDependencyReinclusion: ['@roxi/routify']
-		// }),
 		viteStaticCopy({
 			targets: [
+				{ preserveTimestamps: true, src: './src/web.config', dest: './' },
 				{ preserveTimestamps: true, src: 'src/assets/content', dest: './assets/' },
 				{ preserveTimestamps: true, src: 'src/assets/css', dest: './assets/' },
 				{ preserveTimestamps: true, src: ['src/assets/ContentTheme/1/*/', 'src/assets/ContentTheme/1/!(webapp-theme.css)'], dest: './ContentTheme/1' },
@@ -149,89 +107,10 @@ const config: UserConfig = {
 				{ preserveTimestamps: true, src: 'src/assets/ContentTheme/5/webapp-theme.css', dest: './ContentTheme/5/', rename: `webapp-theme-${appVersionND}.css` },
 				{ preserveTimestamps: true, src: 'src/assets/ContentTheme/6/webapp-theme.css', dest: './ContentTheme/6/', rename: `webapp-theme-${appVersionND}.css` }
 			]
-		})
-		// VitePWA({
-		// 	srcDir: 'src',
-		// 	filename: 'sw.ts',
-		// 	outDir: 'public',
-		// 	manifestFilename: 'manifest.json',
-		// 	manifest: false,
-		// 	injectManifest: {
-		// 		globPatterns: ['**/*.{js,css,html}', '**/*sprites-*'],
-		// 		globIgnores: ['**/node_modules/**/*', '**/assets/**/*']
-		// 	},
-		// 	strategies: 'injectManifest',
-		// 	devOptions: {
-		// 		enabled: false
-		// 	},
-		// 	workbox: {
-		// 		globPatterns: ['**/*.{js,css}'],
-		// 		globIgnores: ['**/node_modules/**/*', '**/assets/**/*'],
-		// 		navigateFallback: null //production ? null  : "/index.html",
-		// 	}
-		// })
+		}),
+		deleteOldSprites(),
+		buildSprite()
 	],
-	// build: {
-	// 	sourcemap: true,
-	// 	rollupOptions: {
-	// 		output: {
-	// 			sourcemap: true
-	// 		}
-	// 	}
-	// },
-	// build: {
-	// 	rollupOptions: {
-	// 		output: {
-	// 			assetFileNames(chunkInfo) {
-	// 				if (chunkInfo.name === 'style.css') {
-	// 					return `bba-bundle-${appVersionND}.css`;
-	// 				}
-	// 				if (chunkInfo.name === 'webapp-theme.css') {
-	// 					return `webapp-theme-${appVersionND}.css`;
-	// 				}
-	// 				return '[name].[ext]';
-	// 			}
-	// 		}
-	// 	}
-	// },
-	// root: '',
-	// publicDir: false,
-	// assetsDir: 'assets', // is needed for fonts plugin to not error on dev server
-	// build: {
-	// 	minify: production,
-	// 	// outDir: 'public/build',
-	// 	assetsDir: 'assets',
-	// 	sourcemap: !production,
-	// 	target: 'esnext',
-	// 	rollupOptions: {
-	// 		// input: {
-	// 		// 	main: 'src/main.ts'
-	// 		// },
-	// 		output: {
-	// 			manualChunks: (id) => {
-	// 				if (id.includes('node_modules')) {
-	// 					if (id.includes('swiper')) {
-	// 						return 'vendor-swiper';
-	// 					} else if (id.includes('cupertino')) {
-	// 						return 'vendor-cupertino';
-	// 					}
-
-	// 					let vendorName = 'vendor';
-	// 					if (id.includes('/node_modules/')) {
-	// 						vendorName = 'vendor-' + id.split('/node_modules/')[1].split('/')[0];
-	// 					}
-	// 					return vendorName;
-	// 				}
-	// 			}
-	// 		}
-	// 	},
-	// 	lib: {
-	// 		entry: 'src/main.ts',
-	// 		formats: ['es'],
-	// 		name: 'main',
-	// 		fileName: 'main'
-	// 	}
-	// },
 	test: {
 		include: ['src/**/*.{test,spec}.{js,ts}']
 	},
