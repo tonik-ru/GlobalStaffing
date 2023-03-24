@@ -185,6 +185,7 @@
     <Folder Include="src\routes\%28dashboard%29\invoices\" />
     <Folder Include="src\routes\%28backoffice%29\backoffice\mining\credits\" />
     <Folder Include="src\routes\%28backoffice%29\backoffice\mining\workers\" />
+    <Folder Include="src\routes\%28dashboard%29\noaccess\" />
     <Folder Include="src\routes\%28dashboard%29\pay\" />
     <Folder Include="src\routes\%28dashboard%29\reports\" />
     <Folder Include="src\routes\%28dashboard%29\request\" />
@@ -802,6 +803,7 @@
     <Content Include="src\routes\%28dashboard%29\invoices\+page.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\mining\credits\+page.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\mining\workers\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\noaccess\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\pay\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\reports\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\request\+page.svelte" />
@@ -846,6 +848,7 @@
     <Content Include="src\services\utilities\submitform.js" />
     <Content Include="src\sprites.js" />
     <Content Include="src\tippy.js" />
+    <Content Include="src\web.config" />
     <Content Include="static\favicon.png" />
     <Content Include="svelte.config.js" />
     <Content Include="tsconfig.json" />

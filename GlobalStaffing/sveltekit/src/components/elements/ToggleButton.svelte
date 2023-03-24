@@ -100,6 +100,10 @@
 				handleValueArray(selectedValue, selectedValue2);
 			}
 		}
+
+		setTimeout(() => {
+			userInteraction = false;
+		}, 50);
 	};
 
 	const navBGSet = (selValue?: number | string | undefined) => {
@@ -136,6 +140,10 @@
 		}
 
 		if (a.length != b.length) return false;
+		if (Object.values(a[0]).toString() !== Object.values(b[0]).toString()) {
+			equals = false;
+			return equals;
+		}
 
 		for (var i in a) {
 			if (typeof lookup[a[i]] != 'undefined') {
@@ -222,13 +230,18 @@
 				initSelect();
 			}
 		}
-		currentItems = items;
 
-		if (!userInteraction && itemsWPreselectData.length && itemsChanged && isMounted) {
-			selectedValue = undefined;
-			selectedValue2 = undefined;
-			initSelect();
+		if (!userInteraction && itemsWPreselectData.length) {
+			debugger;
+			if (items.length > 0 && !fastCompare(currentItems, items)) {
+				itemsChanged = true;
+				selectedValue = undefined;
+				selectedValue2 = undefined;
+				initSelect();
+			}
 		}
+
+		currentItems = items;
 
 		// reset userInteraction
 		if (userInteraction) userInteraction = false;
@@ -420,7 +433,7 @@
 
 	const handleFilter = (item: any) => {
 		return selectedValueArray.filter((a: any) => a[itemValueKey] === item[itemValueKey] && a[itemValue2Key] === item[itemValue2Key]).length > 0;
-	}
+	};
 </script>
 
 {#if items.length > 0}
@@ -449,10 +462,7 @@
 							class="bbTB_b c-p d-flex {iconPosition == 'left' ? 'flex-row gap-2' : 'flex-row'} ai-c justify-content-{ticket ? 'start' : 'center'} lh-1 {spread
 								? 'flex-grow-1 basis-0'
 								: ''} {size} {buttonClass}"
-							class:active={!multiple && !valueToArray
-								? selectedValue == item[itemValueKey]
-								: selectedValueArray.filter((a) => a === item[itemValueKey]).length ||
-								(hasValue2 && handleFilter(item))}
+							class:active={!multiple && !valueToArray ? selectedValue == item[itemValueKey] : selectedValueArray.filter((a) => a === item[itemValueKey]).length || (hasValue2 && handleFilter(item))}
 							class:icon={item.icon && !hideIcons}
 							class:pill={pill || undefined}
 							class:disabled={item.disabled}
@@ -472,7 +482,7 @@
 							{/if}
 							{#if coins}
 								<SvgIcon coinCode={item[itemValueKey]} showCoinCode={false} size={!item[itemSubKey] ? 14 : 17} />
-								<div class="d-flex ms-1 flex-column lh-1 ">
+								<div class="d-flex ms-1 flex-column lh-1">
 									<span>{item[itemTextKey]}</span>
 									{#if item[itemSubKey]}
 										<span class="fs70">{item[itemSubKey]}</span>

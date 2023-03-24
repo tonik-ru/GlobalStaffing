@@ -4,7 +4,7 @@
 	import { tick } from 'svelte';
 	import { PaymentsInterface } from '../services';
 
-	export let NewProfile: any;
+	export let NewProfile: iProfileViewFull & { _dynamicWallet: boolean };
 	export let payments: any;
 
 	let walletAddrPattern: any;
@@ -25,12 +25,15 @@
 	};
 
 	const getAvailableExchangeProviders = async () => {
-		await payments.availableExchangeProviders({
-			fromCoinCode: '',
-			fromNetwork: '',
-			toCoinCode: NewProfile.toCoinCode,
-			toNetwork: NewProfile.preferredNetwork
-		});
+		NewProfile.preferredExchangeProviderType = 0;
+		if (NewProfile.toCoinCode && NewProfile.preferredNetwork) {
+			await payments.availableExchangeProviders({
+				fromCoinCode: '',
+				fromNetwork: '',
+				toCoinCode: NewProfile.toCoinCode,
+				toNetwork: NewProfile.preferredNetwork
+			});
+		}
 	};
 </script>
 
@@ -48,6 +51,7 @@
 		on:select={() => {
 			getNetworksPattern();
 			getAvailableExchangeProviders();
+			NewProfile.preferredNetwork = '';
 		}}
 	/>
 </div>
@@ -101,7 +105,7 @@
 		<Dropdown
 			required
 			label="Preferred Exchange Provider"
-			placeholder="Select Exchange Provider"
+			placeholder={$PaymentsInterface.objects.exchangeTypes.exchangeTypes.length ? 'Select Exchange Provider' : 'No Exchange Providers Available'}
 			disabled={!$PaymentsInterface.objects.exchangeTypes.exchangeTypes.length}
 			items={$PaymentsInterface.objects.exchangeTypes.exchangeTypes}
 			itemsConstructor="text:Value,value:ID"
