@@ -1211,7 +1211,7 @@ Public Class restTransactions
             toType = eAppType.Wallet
         End If
 
-        If String.Compare(fromCoinCode, toCoinCode, True) = 1 OrElse String.Compare(fromNetwork, toNetwork, True) = 1 Then
+        If String.Compare(fromCoinCode, toCoinCode, True) <> 0 OrElse String.Compare(fromNetwork, toNetwork, True) <> 0 Then
 
             Dim preferredExchangeProviderType As eExchangeProviderType
             Dim preferredExchangeProviderAppID As Integer
