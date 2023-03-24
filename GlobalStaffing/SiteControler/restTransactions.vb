@@ -1224,11 +1224,12 @@ Public Class restTransactions
             Dim systemSelected As Boolean = preferredExchangeProviderType = eExchangeProviderType.SystemExchange OrElse ActiveCustomer.allowSystemExchange
             Dim userSelected As Boolean = output.exchangeProviders.Count > 0 AndAlso (preferredExchangeProviderType = eExchangeProviderType.UserExchange OrElse systemSelected = False)
             Dim defiSelected As Boolean = preferredExchangeProviderType = eExchangeProviderType.Defi OrElse (systemSelected = False AndAlso userSelected = False)
+            Dim defiAvailable As Boolean = True
 
             If fromType <> eAppType.Wallet OrElse toType <> eAppType.Wallet Then
-                defiSelected = False
+                defiAvailable = False
             ElseIf fromNetwork <> "ETH" OrElse fromNetwork <> "ETH" Then
-                defiSelected = False
+                defiAvailable = False
             End If
 
             If preferredExchangeProviderAppID > 0 OrElse output.exchangeProviders.Count > 0 Then
@@ -1237,7 +1238,9 @@ Public Class restTransactions
             If ActiveCustomer.allowSystemExchange Then
                 output.exchangeTypes.Add(New LookupItem2 With {.ID = eExchangeProviderType.SystemExchange, .Value = "SystemExchange", .Selected = systemSelected})
             End If
-            output.exchangeTypes.Add(New LookupItem2 With {.ID = eExchangeProviderType.Defi, .Value = "DeFi", .Selected = defiSelected})
+            If defiAvailable Then
+                output.exchangeTypes.Add(New LookupItem2 With {.ID = eExchangeProviderType.Defi, .Value = "DeFi", .Selected = defiSelected})
+            End If
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
