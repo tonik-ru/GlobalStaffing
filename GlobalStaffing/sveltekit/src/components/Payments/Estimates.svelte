@@ -12,6 +12,8 @@
 		$PaymentsInterface.profile.data?.type == eDestinationTypes.Wire ||
 		($PaymentsInterface.profile.data?.type == eDestinationTypes.Exchange && $PaymentsInterface.profile.data?.segment == eProfileSegments.Bank);
 
+	$: isWalletToWallet = $PaymentsInterface.profile.data?.type == eDestinationTypes.Wallet || $PaymentsInterface.profile.data == undefined;
+
 	onMount(async () => {});
 
 	onDestroy(async () => {});
@@ -104,6 +106,36 @@
 	</div>
 	<div class="wfc minW60 mminW80 mx-auto mt-4">
 		<table class="wiz_t_estimate_tbl w100">
+			{#if $PaymentsInterface.objects.exchangeTypes.exchangeTypes.length && isWalletToWallet && $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom.coinCode !== $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo.coinCode}
+				<tr>
+					<td>Exchange Type:</td>
+					<td class="ps-3">
+						<Dropdown
+							size="sm"
+							items={$PaymentsInterface.objects.exchangeTypes.exchangeTypes}
+							itemsConstructor="text:Value,value:ID"
+							itemSelectedKey="Selected"
+							required
+							bind:selectedValue={$PaymentsInterface.transactionInput.exchangeProviderType}
+						/>
+					</td>
+				</tr>
+				{#if $PaymentsInterface.transactionInput.exchangeProviderType === 3 && $PaymentsInterface.objects.exchangeTypes.exchangeProviders.length}
+					<tr>
+						<td>Exchange User App:</td>
+						<td class="ps-3">
+							<Dropdown
+								size="sm"
+								items={$PaymentsInterface.objects.exchangeTypes.exchangeProviders}
+								itemsConstructor="text:Value,value:ID"
+								itemSelectedKey="Selected"
+								required
+								bind:selectedValue={$PaymentsInterface.transactionInput.exchangeProviderAppID}
+							/>
+						</td>
+					</tr>
+				{/if}
+			{/if}
 			{#if isBankWithdraw}
 				<tr>
 					<td>Wire Note:</td>

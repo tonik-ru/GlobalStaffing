@@ -126,6 +126,11 @@ declare global {
 		Value?: string;
 		Selected?: boolean;
 	}
+	interface iLookupItem2 {
+		ID?: string;
+		Value?: string;
+		Selected?: boolean;
+	}
 
 	interface iAnnouncement {
 		id: number;
@@ -848,6 +853,10 @@ declare global {
 		withdrawSecretKeyID: string;
 		isClone: boolean;
 		recipient: iAddress;
+
+		preferredExchangeProviderAppID: number;
+		preferredExchangeProviderType: number;
+		availableExchangeProviderType: iLookupItem2;
 	}
 
 	interface iAddressBookMethods {

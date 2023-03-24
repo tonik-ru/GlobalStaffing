@@ -63,6 +63,7 @@
 					]}
 					bind:activePath
 					on:select={handleTabNav}
+					noAccessRedirect="/noaccess"
 				>
 					<slot />
 				</Tabs>

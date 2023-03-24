@@ -246,7 +246,8 @@ const newProfileMethod = {
 	status: 2,
 	active: true, // will make profile active // 0 is deactivated
 	_dynamicWallet: false
-};
+} as iProfileViewFull & { _dynamicWallet: boolean };
+
 export const NewProfile = writable(clone(newProfileMethod));
 
 export class Payments {
@@ -361,6 +362,17 @@ export class Payments {
 						}
 						_PaymentsInterface.objects.availableAssets = await this.extractAssets();
 					} else if (activeStep == 2) {
+						const availableExchangeProvidersInput = {
+							fromCoinCode: _PaymentsInterface.transactionInput.fromCoin.coinCode,
+							fromNetwork: _PaymentsInterface.transactionInput.fromCoin.network,
+							toCoinCode: _PaymentsInterface.transactionInput.toCoin.coinCode,
+							toNetwork: _PaymentsInterface.transactionInput.toCoin.network,
+							fromAccountID: _PaymentsInterface.transactionInput.fromAccountID,
+							toAccountID: _PaymentsInterface.transactionInput.toAccountID
+						};
+						if (availableExchangeProvidersInput.fromCoinCode !== availableExchangeProvidersInput.toCoinCode) {
+							await this.availableExchangeProviders(availableExchangeProvidersInput);
+						}
 						estimate = await this.estimateAmount();
 						if (!estimate) return;
 						if (!estimate.toAmount) return;
@@ -638,6 +650,21 @@ export class Payments {
 							}
 						}
 					} else if (activeStep == 3) {
+						const availableExchangeProvidersInput = {
+							fromCoinCode: _PaymentsInterface.transactionInput.fromCoin.coinCode,
+							fromNetwork: _PaymentsInterface.transactionInput.fromCoin.network,
+							toCoinCode: _PaymentsInterface.transactionInput.toCoin.coinCode,
+							toNetwork: _PaymentsInterface.transactionInput.toCoin.network,
+							profileID: _PaymentsInterface.profile.id,
+							fromAccountID: _PaymentsInterface.transactionInput.fromAccountID
+						};
+						if (availableExchangeProvidersInput.fromCoinCode !== availableExchangeProvidersInput.toCoinCode) {
+							const availableExchangeProviders = await this.availableExchangeProviders(availableExchangeProvidersInput);
+							if (_PaymentsInterface.profile.data) {
+								_PaymentsInterface.transactionInput.exchangeProviderType = _PaymentsInterface.profile.data.preferredExchangeProviderType;
+								_PaymentsInterface.transactionInput.exchangeProviderAppID = _PaymentsInterface.profile.data.preferredExchangeProviderAppID;
+							}
+						}
 						estimate = await this.estimateAmount();
 						if (!estimate) return;
 						if (!estimate.toAmount) return;
@@ -846,7 +873,7 @@ export class Payments {
 
 	estimateAmount = async () => {
 		const _PaymentsInterface = get(PaymentsInterface);
-		const response: Response = await fetch.POSTJSON('EstimateTransaction', { transaction: _PaymentsInterface.transactionInput });
+		const response = await fetch.POSTJSON('EstimateTransaction', { transaction: _PaymentsInterface.transactionInput });
 		let res = {} as tEstimateTransactionResult;
 		if (response.ok) {
 			res = await response.json();

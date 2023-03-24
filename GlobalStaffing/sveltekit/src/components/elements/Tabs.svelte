@@ -22,7 +22,9 @@
 		activeComponent: any = null,
 		activePath: string = '',
 		className: string = '',
-		title: string = '';
+		title: string = '',
+		visibleTabsCount: number = 0,
+		noAccessRedirect: string = '';
 
 	let dispatch = createEventDispatcher();
 	// let history = [];
@@ -241,9 +243,16 @@
 				if (!t.group) {
 					unwrappedTabs.push(t);
 				} else {
-					unwrappedTabs.push(...t.group.tabs);
+					let groupTabs = t.group.tabs;
+					if (t.group.visibility === false) {
+						for (let i in groupTabs) {
+							groupTabs[i].visibility = false;
+						}
+					}
+					unwrappedTabs.push(...groupTabs);
 				}
 			}
+			visibleTabsCount = unwrappedTabs.filter((i) => i.visibility !== false).length || 0;
 		}
 		if (preselect && !activeComponent) {
 			let tabsWithComponents = unwrappedTabs.filter((i) => i.name || i.route);
@@ -289,6 +298,14 @@
 	});
 
 	afterNavigate(() => {
+		if (visibleTabsCount === 0) {
+			if (noAccessRedirect) {
+				gotoAdvanced(noAccessRedirect, {}, { replaceState: true });
+				return;
+			} else {
+				dispatch('noVisibleTabs');
+			}
+		}
 		handleRoute();
 	});
 </script>
@@ -338,66 +355,68 @@
         </Tabs>
 -->
 
-<div
-	bind:this={ref}
-	class="bbTabs d-flex w100 ns p-r {className}"
-	class:side
-	class:sub
-	class:full
-	class:nav={mobileKind == 'nav' && !$device.desktop}
-	class:wideLayout
-	class:pages={!$device.desktop && (mobileKind == 'pages' || side)}
-	class:p-3={wideLayout}
-	class:nm={navBGAnimDisable}
->
-	{#if tabs.length}
-		{#each tabs as tab}
-			{#if tab}
-				{#if $device.desktop}
-					{#if tab.group && side && tab.group.visibility !== false}
-						<span class="bbTab_gn fs100 t-6 db">{tab.group.name}</span>
-						<div class="bbTabsGroup d-flex">
-							{#each tab.group.tabs as groupTab}
-								{#if groupTab.visibility == undefined || groupTab.visibility == true}
-									<Tab {side} {mobileKind} bind:tab={groupTab} bind:_activeInternal {handleActiveTab} />
-								{/if}
-							{/each}
-						</div>
-					{:else if tab.group === undefined && (tab.visibility == undefined || tab.visibility == true)}
-						<Tab {side} {mobileKind} bind:tab bind:_activeInternal {handleActiveTab} />
-					{/if}
-				{:else if mobileKind == 'pages' || side}
-					{#if tab.group && side && tab.group.visibility !== false}
-						<span class="bbTab_gn fs100 t-6 db">{tab.group.name}</span>
-						<div class="bbTabsGroup">
-							{#each tab.group.tabs as groupTab}
-								{#if groupTab.visibility == undefined || groupTab.visibility == true}
-									<Tab {side} {mobileKind} bind:tab={groupTab} bind:_activeInternal {handleActiveTab} />
-								{/if}
-							{/each}
-						</div>
-					{:else if tab.group === undefined && (tab.visibility == undefined || tab.visibility == true)}
-						<Tab {side} {mobileKind} bind:tab bind:_activeInternal {handleActiveTab} />
-					{/if}
-				{:else}
-					{#if tab.visibility == undefined || tab.visibility == true}
-						<Tab {side} {mobileKind} bind:tab bind:_activeInternal {handleActiveTab} />
-					{/if}
+{#if isMounted}
+	<div
+		bind:this={ref}
+		class="bbTabs d-flex w100 ns p-r {className}"
+		class:side
+		class:sub
+		class:full
+		class:nav={mobileKind == 'nav' && !$device.desktop}
+		class:wideLayout
+		class:pages={!$device.desktop && (mobileKind == 'pages' || side)}
+		class:p-3={wideLayout}
+		class:nm={navBGAnimDisable}
+	>
+		{#if tabs.length}
+			{#each tabs as tab}
+				{#if tab}
+					{#if $device.desktop}
+						{#if tab.group && side && tab.group.visibility !== false}
+							<span class="bbTab_gn fs100 t-6 db">{tab.group.name}</span>
+							<div class="bbTabsGroup d-flex">
+								{#each tab.group.tabs as groupTab}
+									{#if groupTab.visibility == undefined || groupTab.visibility == true}
+										<Tab {side} {mobileKind} bind:tab={groupTab} bind:_activeInternal {handleActiveTab} />
+									{/if}
+								{/each}
+							</div>
+						{:else if tab.group === undefined && (tab.visibility == undefined || tab.visibility == true)}
+							<Tab {side} {mobileKind} bind:tab bind:_activeInternal {handleActiveTab} />
+						{/if}
+					{:else if mobileKind == 'pages' || side}
+						{#if tab.group && side && tab.group.visibility !== false}
+							<span class="bbTab_gn fs100 t-6 db">{tab.group.name}</span>
+							<div class="bbTabsGroup">
+								{#each tab.group.tabs as groupTab}
+									{#if groupTab.visibility == undefined || groupTab.visibility == true}
+										<Tab {side} {mobileKind} bind:tab={groupTab} bind:_activeInternal {handleActiveTab} />
+									{/if}
+								{/each}
+							</div>
+						{:else if tab.group === undefined && (tab.visibility == undefined || tab.visibility == true)}
+							<Tab {side} {mobileKind} bind:tab bind:_activeInternal {handleActiveTab} />
+						{/if}
+					{:else}
+						{#if tab.visibility == undefined || tab.visibility == true}
+							<Tab {side} {mobileKind} bind:tab bind:_activeInternal {handleActiveTab} />
+						{/if}
 
-					{#if mobileKind == 'nav'}
-						<span class="nav_active_bg" class:opacity-0={navBGAnimDisable || !showNavSelected} />
+						{#if mobileKind == 'nav'}
+							<span class="nav_active_bg" class:opacity-0={navBGAnimDisable || !showNavSelected} />
+						{/if}
 					{/if}
 				{/if}
+			{/each}
+			{#if _activeInternal && !$device.desktop && (mobileKind == 'pages' || side)}
+				<!-- TO USE THIS CASE MAKE SURE YOU WRAP <Tabs> around a slot  // <Tabs><slot /></Tabs>-->
+				<Modal bind:open={mobilePageModal} kind="page" bind:mobileBarTitle={title} on:close={handleMobilePageRouteClose}>
+					<slot />
+				</Modal>
 			{/if}
-		{/each}
-		{#if _activeInternal && !$device.desktop && (mobileKind == 'pages' || side)}
-			<!-- TO USE THIS CASE MAKE SURE YOU WRAP <Tabs> around a slot  // <Tabs><slot /></Tabs>-->
-			<Modal bind:open={mobilePageModal} kind="page" bind:mobileBarTitle={title} on:close={handleMobilePageRouteClose}>
-				<slot />
-			</Modal>
 		{/if}
-	{/if}
-</div>
+	</div>
+{/if}
 
 <style>
 	:global(.bbTab[disabled]) {
