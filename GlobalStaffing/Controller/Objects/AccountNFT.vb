@@ -22,7 +22,7 @@ Public Class AccountNFT
         id = R("id")
         name = R("name").ToString
         location = New AccountNFTLocation.AccountNFTLocationView1 With {.id = R("locationID"), .name = R("locationName").ToString}
-        nftType = Models.eNftContractType.WattumMiningMachine
+        nftType = Models.eNftContractType.MiningMachine
         coinCode = "BTC"
 
         assets = R.GetChildRows("details").Select(Function(x)
@@ -62,7 +62,7 @@ Public Class AccountNFT
         pendingBalance = Common.ConvertDecimal(R("pendingBalance"))
         pendingBalanceCheckDate = Common.ConvertDate(R("pendingBalanceCheckDt"))
 
-        If pendingBalance > 0 AndAlso nftType = Models.eNftContractType.WattumMiningMachine Then
+        If pendingBalance > 0 AndAlso nftType = Models.eNftContractType.MiningMachine Then
             pendingBalanceFiat = CoinRates.ConvertAmountAsync("BTC", FiatCode, pendingBalance).GetAwaiter.GetResult
         End If
     End Sub

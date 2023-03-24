@@ -19,7 +19,7 @@
     End Class
 
     Public Enum eNftContractType
-        WattumMiningMachine = 1
+        MiningMachine = 1
     End Enum
 
 End Namespace

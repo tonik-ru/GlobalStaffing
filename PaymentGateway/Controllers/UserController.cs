@@ -120,7 +120,8 @@ namespace PaymentGateway.Controllers
         {
             try
             {
-                var res = GS.restNFT.MintNFT(req.MintNFTInput);
+               
+                var res = GS.restNFT.MintNFT(req.MintNFTInput, int.Parse(GetUserClaim(ClaimTypes.NameIdentifier)));
                 return new MintNFTResponse { IsSuccessful = true, MintNFTResult = res };
             }
             catch (GS.gsException e)

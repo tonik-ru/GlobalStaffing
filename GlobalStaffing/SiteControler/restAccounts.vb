@@ -808,13 +808,17 @@ Public Class restAccounts
 
                             Dim resp As WyreApi.Model.UserInfo = Nothing
                             Try
+                                Dim fname = ActiveUser.Fname
+                                If fname.Contains(" ") Then
+                                    fname = ActiveUser.Fname.Split(" ")(0)
+                                End If
                                 Dim client = New WyreApi.ApiClient(apiKey, apiSecret, If(apiEnv = 0, WyreApi.Model.ApiEnvironment.Sandbox, WyreApi.Model.ApiEnvironment.Production))
                                 Dim req = New WyreApi.Model.CreateUserRequest With {
                                     .Blockchains = New List(Of String) From {"BTC", "ETH"},
                                     .Scopes = New List(Of String) From {"TRANSFER", "ACH"},
                                     .Immediate = False,
                                     .Fields = New WyreApi.Model.UserFieldsList From {
-                                        {"firstName", ActiveUser.Fname},
+                                        {"firstName", fname},
                                         {"lastName", ActiveUser.Lname},
                                         {"dateOfBirth", kyc.Dob.ToString("yyyy-MM-dd")},
                                         {"residenceAddress", New With

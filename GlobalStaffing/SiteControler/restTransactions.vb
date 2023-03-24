@@ -1227,6 +1227,8 @@ Public Class restTransactions
 
             If fromType <> eAppType.Wallet OrElse toType <> eAppType.Wallet Then
                 defiSelected = False
+            ElseIf fromNetwork <> "ETH" OrElse fromNetwork <> "ETH" Then
+                defiSelected = False
             End If
 
             If preferredExchangeProviderAppID > 0 OrElse output.exchangeProviders.Count > 0 Then

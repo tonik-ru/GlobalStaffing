@@ -96,7 +96,7 @@ Public Class JsonConverter
         req.Assets = assets
         req.owners = owners
         req.vendorFee = fees
-        req.nftType = GlobalStaffingCrypto.Models.eNftContractType.WattumMiningMachine
+        req.nftType = GlobalStaffingCrypto.Models.eNftContractType.MiningMachine
 
         Clipboard.SetText(Newtonsoft.Json.JsonConvert.SerializeObject(req))
         Debug.Print(Newtonsoft.Json.JsonConvert.SerializeObject(req))

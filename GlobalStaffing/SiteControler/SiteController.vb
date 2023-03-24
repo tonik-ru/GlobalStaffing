@@ -942,7 +942,7 @@ Public Class SiteController
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function mintNFT(<FromBody> req As MintNFTInput) As HttpResponseMessage
         Throw New Exception("not available through json")
-        restNFT.MintNFT(req)
+        restNFT.MintNFT(req, 0)
         Return Nothing
     End Function
 

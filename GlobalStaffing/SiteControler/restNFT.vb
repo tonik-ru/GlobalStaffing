@@ -289,7 +289,7 @@ Public Class restNFT
         Next
     End Function
 
-    Public Shared Function MintNFT(req As MintNFTInput) As MintNFTResult
+    Public Shared Function MintNFT(req As MintNFTInput, CreatorCustomerID As Integer) As MintNFTResult
         Try
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
             Dim params As New List(Of SqlParameter)
@@ -318,6 +318,9 @@ Public Class restNFT
             End If
             If req.startDate = DateTime.MinValue Then
                 Throw New gsException("Start Date is required")
+            End If
+            If CreatorCustomerID <= 0 Then
+                Throw New gsException("CreatorCustomerID is required")
             End If
             'If req.vendorFee Is Nothing OrElse req.vendorFee.Count = 0 Then
             '    Throw New gsException("Management Fees are missing")
@@ -473,6 +476,7 @@ Public Class restNFT
                 params.Add(New SqlParameter("@startDate", req.startDate))
                 params.Add(New SqlParameter("@locationName", req.locationName))
                 params.Add(New SqlParameter("@locationCost", req.locationCost))
+                params.Add(New SqlParameter("@customerID", CreatorCustomerID))
                 Try
                     DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray, True)
                 Catch ex As Exception

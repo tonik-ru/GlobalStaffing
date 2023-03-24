@@ -168,6 +168,9 @@ ALTER TABLE [dbo].[customerClosingDetails] CHECK CONSTRAINT [FK_customerClosingD
 END
 GO
 
+IF NOT EXISTS (SELECT * FROM sys.columns c where c.name='defiReserveID' AND c.object_id=OBJECT_ID('customer'))
+	ALTER TABLE dbo.customer ADD defiReserveID int NULL
+GO
 
 IF NOT EXISTS (SELECT * FROM sys.columns c where c.name='exchangeId' AND c.object_id=OBJECT_ID('stateDurationCheckRule'))
 	ALTER TABLE dbo.stateDurationCheckRule ADD exchangeId INT NULL
@@ -1583,6 +1586,11 @@ ALTER proc [dbo].[spGetNFT]
 @includeHistory bit = null,
 @operatorUerId int = null
 as
+
+	declare @msg varchar(100), @timestamp datetime
+	set @timeStamp=getdate()
+
+
 	declare @aIDtags table (id int) 
 	declare @aIDtags2 table (id int) 
 
@@ -1650,13 +1658,20 @@ as
 	group by a.id
 	*/
 
+		set @msg = 'b - ' + convert(varchar(20),getdate() - @timeStamp,114)
+		print @msg
+		set @timeStamp=getdate()
+
+	select nftID, max(createDate) 'dt' 
+	into #workerstats
+	from nftMininStatsWorkers group by nftID
 
 	insert into @aids (id,nftID,activeStatus,currentHashrate,avgHashrate,upTimeMinutes) 
 	SELECT distinct a.id, n.id,isnull(w.activeStatus,0), w.hourHashrate, w.hour3Hashrate,w.upTimeMinutes 
 	FROM customerNft n inner join customerNftAsset a on n.id = a.nftID 
 		inner join customerAppNft app on n.id = app.nftID 
 		left join @aIDtags2 as tags on a.id = tags.id 
-		left join (select nftID, max(createDate) 'dt' from nftMininStatsWorkers group by nftID) as dts on n.id = dts.nftID 
+		left join #workerstats as dts on n.id = dts.nftID 
 		left join nftMininStatsWorkers w on w.assetID = a.id and w.createDate = dts.dt 
 		left join customerNftAssetLock l on a.id = l.assetID 
 		left join helpDeskTasks task on a.id = task.assetID and task.createDate > dateadd(month,-2,getdate()) and task.platformID = 1
@@ -1679,7 +1694,7 @@ as
 		and (@clientApps is null or n.depositAppID in (select cast(value as int) from string_split(@clientApps,',')))
 		and (@assetID is null or a.id = @assetID)
 		and (@assets is null or a.id in (select cast(value as int) from string_split(@assets,',')))
-		and (@activeStatus is null or isnull(activeStatus,0) in (select cast(value as int) from string_split(@activeStatus,',')))
+		--and (@activeStatus is null or isnull(activeStatus,0) in (select cast(value as int) from string_split(@activeStatus,',')))
 		and (@searchType is null 
 				or (@searchType in(0,1) and (a.name like @searchPhrase + '%' or a.brand like @searchPhrase + '%'))
 				or (@searchType in(0,2) and cast(a.output as nvarchar(20)) like @searchPhrase + '%')
@@ -1701,7 +1716,9 @@ as
 				or (@taskState = 4 and ticket.id is not null and task.closeDate is null) --open ticket
 				or (@taskState = 5 and ticket.id is not null and task.closeDate is not null) --closed ticket
 			)
-
+		set @msg = 'c - ' + convert(varchar(20),getdate() - @timeStamp,114)
+		print @msg
+		set @timeStamp=getdate()
 	if @id is not null --during nft create process assets might not be available yet
 		insert into @nids select @id
 	else
@@ -1718,6 +1735,10 @@ as
 		inner join customerNftLocation loc on loc.id = n.locationID  
 		left join customerapp dApp on dapp.id = n.depositAppID 
 		left join customerapp vApp on vApp.id = n.vendorAppID 
+
+	set @msg = 'd - ' + convert(varchar(20),getdate() - @timeStamp,114)
+	print @msg
+	set @timeStamp=getdate()
 
 	SELECT 'id' = a.nftID,
 		'assetID' = a.id,
@@ -1755,6 +1776,10 @@ as
 		left join customerNftAssetLock l on a.id = l.assetID 
 		left join users u on l.lockBy = u.id 
 
+	set @msg = 'e - ' + convert(varchar(20),getdate() - @timeStamp,114)
+	print @msg
+	set @timeStamp=getdate()
+
 	SELECT n.id, n.preferredFeeAccountID, n.nftID, n.customerID,n.appID,n.ownership, n.createDate , c.coinCode,c.fiatCode, c.name, 'user' = u.fname + ' ' + u.lname
 	from customerAppNft n inner join @nids ids on n.nftID = ids.id 
 		inner join customer c on c.id = n.customerID 
@@ -1767,6 +1792,10 @@ as
 	FROM customerNft n
 		inner join @nids as ids on n.id = ids.id
 		cross apply vendorFees.nodes('/ArrayOfNFTFeeDetail/NFTFeeDetail') AS a(fees)
+
+	set @msg = 'f - ' + convert(varchar(20),getdate() - @timeStamp,114)
+	print @msg
+	set @timeStamp=getdate()
 
 	SELECT n.id,
 		fees.value('(name/text())[1]', 'nvarchar(100)') AS name,
@@ -1793,6 +1822,10 @@ as
 		inner join @aids ids on ids.id = att.assetID
 		inner join users u on u.id = att.createBy 
 	where att.deleteDate is null
+
+	set @msg = 'g - ' + convert(varchar(20),getdate() - @timeStamp,114)
+	print @msg
+	set @timeStamp=getdate()
 
 	if @includeHashrate=1
 		select a.id, stamp, 'workerName' = a.internalName,  'hashrate' = avg(isnull(hourHashrate,0) / 10000000) * 10000000, 'minHashrate' = min(hourHashrate)
@@ -1866,6 +1899,10 @@ as
 	else
 		select null 'type' where 1=0
 
+	set @msg = 'h - ' + convert(varchar(20),getdate() - @timeStamp,114)
+	print @msg
+	set @timeStamp=getdate()
+
 	if @includeHistory=1
 	begin
 		select h.id,h.assetID, h.changeType, h.createDate, 'createBy' = u.fname + ' ' + u.lname, notes, h.changeReason, h.cost , h.fromAddress, h.toAddress, 
@@ -1910,6 +1947,8 @@ as
 		and t.closeDate is null
 		group by t.assetID 
 	end
+
+	drop table #workerstats 
 GO
 
 ALTER proc [dbo].[spGetReportNFTIncome]
@@ -3216,21 +3255,23 @@ ALTER proc [dbo].[spSaveNFT]
 @locationID int = null,
 @locationCost decimal(38,12)=null,
 @pendingBalance decimal(38,18)=null,
-@pendingBalanceCheckDt datetime=null
+@pendingBalanceCheckDt datetime=null,
+@customerID int = null
 as
 
 if @id <= 0
 begin
 	if @vendorAppID is null and @vendorFees is not null
 	begin
-		if @type=1 --wattum
+		if @type=1 --mining
 		begin
-			select @vendorAppID = 1967 --wattumone gross services bbBTC wallet
+			--ezBlockchain gross services bbBTC wallet
+			select @vendorAppID = id from customerapp where customerid = @customerID and name = 'Gross Services' and bankName = 'BTC' and bbWallet is not null
 		end
 	end 
-	declare @serviceFee decimal(8,4), @serviceAppID int, @customerID int
-	if @type=1 --wattum
-		select @serviceFee=0,@serviceAppID=1980, @customerID=195 --wattumOne
+	declare @serviceFee decimal(8,4), @serviceAppID int
+	if @type=1 --mining.  attach to cochain
+		select @serviceFee=0,@serviceAppID=1980
 
 	if isnull(@locationID,0)=0 and @locationName != ''
 		select @locationID = id from customerNftLocation where name = @locationName 
@@ -7633,7 +7674,7 @@ ALTER proc [dbo].[spSaveCustomer]
 @reserveId INT = 0,
 @bbWallet NVARCHAR(50) = NULL,
 @bbSecretKeyID NVARCHAR(512) = NULL,
-@allowSystemExchange bit null
+@allowSystemExchange bit = null
 
 as
 
