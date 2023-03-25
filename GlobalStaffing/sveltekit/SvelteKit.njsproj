@@ -70,6 +70,7 @@
     <TypeScriptCompile Include="src\routes\%28public%29\invoice\+page.ts" />
     <TypeScriptCompile Include="src\routes\+layout.ts" />
     <TypeScriptCompile Include="src\routes\v0\[slug]\+page.ts" />
+    <TypeScriptCompile Include="src\service-worker.ts" />
     <TypeScriptCompile Include="src\services\misc\Boundary\createBoundary.ts" />
     <TypeScriptCompile Include="src\services\misc\Boundary\DefaultBoundary.ts" />
     <TypeScriptCompile Include="src\services\misc\getCountriesStates.ts" />
