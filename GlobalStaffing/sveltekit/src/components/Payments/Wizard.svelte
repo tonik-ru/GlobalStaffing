@@ -37,6 +37,11 @@
 			delete newParams['d'];
 			gotoAdvanced($page.url.pathname, newParams, { replaceState: true, replaceParams: true });
 		}
+
+		if (!$PaymentsInterface.objects.fromAccounts.length) {
+			await payments.wizardAccounts();
+		}
+
 		isMounted = true;
 	});
 
@@ -70,6 +75,7 @@
 				$PaymentsInterface.ui.wizardType = 0;
 			}
 			startingType = $PaymentsInterface.ui.wizardType;
+
 			await payments.resetWizard(startingType);
 			await payments.handleType(startingType, true);
 		}

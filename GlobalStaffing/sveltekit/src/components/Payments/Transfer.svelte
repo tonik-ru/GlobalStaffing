@@ -32,6 +32,7 @@
 
 {#if isMounted}
 	<div id="wiz_transfer" class="row g-4 g-md-3">
+		{$PaymentsInterface.objects.fromAccounts.length}
 		{#if !$PaymentsInterface.ui.transactionSuccess}
 			{#if $PaymentsInterface.ui.wizardStep == 1}
 				<div class="col-12">

@@ -1008,7 +1008,6 @@ export class Payments {
 		// 	_PaymentsInterface.objects.transactionSettings.fromAccount = undefined;
 		// // }
 		// _PaymentsInterface.objects.transactionSettings.toAccount = undefined;
-
 		for (const a of _accounts) {
 			let isPush = false;
 			if (
