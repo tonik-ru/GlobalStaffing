@@ -239,8 +239,9 @@
 	};
 
 	const handleSelection = async () => {
-		if (!items.length && !accounts.length && selectedValue) return;
-
+		if (!items.length && !accounts.length && selectedValue) {
+			return;
+		}
 		// if (selectedValue !== undefined && selectedValue === prevSelectedValue) return;
 		let dispatchSelect = true;
 		if ((!items || (items && !items.length)) && selectedValue === '') {
@@ -370,9 +371,11 @@
 					selectedValue = itmVal;
 				}
 				selectedItem = items[findItemInList] || undefined;
+				if (selectedItem) {
+					selectedValue = selectedItem[itemValueKey];
+				}
 			}
 		}
-
 		if (placeholder != '' && forceDefault.length > 0) {
 			for (let i in items) {
 				if (items[i][itemTextKey] == placeholder && items[i][itemValueKey] != selectedValue) {
@@ -512,9 +515,9 @@
 	}
 	$: if (!interacted && items && prevItems && !arraysEqual(items, prevItems)) {
 		console.log('run items update');
+		selectedItem = undefined;
+		selectedValue = undefined;
 		handleSelection();
-		console.log(selectedItem);
-		console.log(selectedValue);
 	}
 
 	// $: {
