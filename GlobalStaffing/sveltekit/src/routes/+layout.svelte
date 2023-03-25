@@ -78,17 +78,28 @@
 		}
 	});
 
-	beforeNavigate(({ willUnload, to }) => {
-		$route.params = getAllParams();
+	beforeNavigate(async ({ willUnload, to, cancel }) => {
+		if (to?.url.search) {
+			await updateRouteParams(to.url.search);
+		}
 		if (isProduction && $updated && !willUnload && to?.url) {
 			location.href = to.url.href;
 		}
 		topPageLoader({ open: true });
+		// cancel();
+		// await new Promise((resolve) => setTimeout(resolve, 1000));
 	});
-	afterNavigate(() => {
-		$route.params = getAllParams();
+
+	afterNavigate(async () => {
+		await updateRouteParams();
 		topPageLoader({ open: false });
 	});
+
+	const updateRouteParams = async (params?) => {
+		let p = getAllParams(true, params ? params : undefined);
+		$route.params = p;
+		return p;
+	};
 </script>
 
 <svelte:head>

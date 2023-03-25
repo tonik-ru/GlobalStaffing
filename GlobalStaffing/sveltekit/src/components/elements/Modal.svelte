@@ -128,7 +128,6 @@
 	const onOpen = () => {
 		closeTriggered = false;
 		modals += 1;
-		console.log('on open run');
 		if (fullSize || kind == 'full' || kind == 'crystal' || (kind == 'page' && !$device.desktop)) fullscreenModals += 1;
 		if (modals == 1) {
 			rememberPositionTop = window.scrollY;

@@ -20,8 +20,6 @@ const recurringModals = new RecurringModals();
 
 const _permissions = get(permissions);
 
-let previousWizardType = 0;
-
 const PMO_transactionSettings = {
 	transferEstimate: {} as tEstimateTransactionResult,
 	fromAccount: {} as iAccountView3,
@@ -304,7 +302,7 @@ export class Payments {
 
 		const paymentMethods = new PaymentMethods();
 
-		if (keepSources && wizardType === previousWizardType) {
+		if (keepSources) {
 			// will keep source and desctination wallets selected, but only if the same wizard type, on switch it will force clear
 			paymentMethods.transactionInput.fromAccountID = _PaymentsInterface.transactionInput.fromAccountID;
 			paymentMethods.transactionInput.toAccountID = _PaymentsInterface.transactionInput.toAccountID;
@@ -322,8 +320,6 @@ export class Payments {
 			_PaymentsInterface.ui.wizardSubtitle = '';
 			await this.recipientsGet();
 		}
-
-		previousWizardType = wizardType;
 
 		// UPDATE STORES
 		multiUpdateStore.store = PaymentsInterface;

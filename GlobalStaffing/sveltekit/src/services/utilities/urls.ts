@@ -43,13 +43,14 @@ export const gotoAdvanced = async (
 		if ((makePath === '' || makePath === '/') && window) {
 			makePath = window.location.pathname;
 		}
-		const paramsKeys = Object.keys(params);
 
-		const _route = get(route);
-		const _routeParams = _route.params;
-		await storeUpdate(route, [{ params: { ..._routeParams, ...params } }]);
-		const _route2 = get(route);
-		console.log(_route2);
+		// const paramsKeys = Object.keys(params);
+		// const _route = get(route);
+		// const _routeParams = _route.params;
+		// await storeUpdate(route, [{ params: { ..._routeParams, ...params } }]);
+		// const _route2 = get(route);
+		// console.log(params);
+		// console.log(_route2);
 
 		if (makePath.indexOf('?') < 0 && Object.keys(params).length) {
 			makePath += '?';
@@ -78,9 +79,9 @@ export const getParam = (key: string) => {
 	const params = new URLSearchParams(url.search);
 	return params.getAll(key);
 };
-export const getAllParams = (spread = true) => {
+export const getAllParams = (spread = true, urlSearch?) => {
 	const url = window.location;
-	const params = new URLSearchParams(url.search);
+	const params = urlSearch ? new URLSearchParams(urlSearch) : new URLSearchParams(url.search);
 	return getEntries(params, spread);
 };
 

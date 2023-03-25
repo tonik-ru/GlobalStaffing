@@ -7,8 +7,6 @@
 	import DashboardLoader from '../../components/loaders/layouts/DashboardLoader.svelte';
 
 	export let data: LayoutData;
-
-	$: console.log($permissions.isLoggedIn);
 </script>
 
 {#if $permissions.isLoggedIn}

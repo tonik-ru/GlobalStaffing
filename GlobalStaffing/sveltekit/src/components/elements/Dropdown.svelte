@@ -18,6 +18,7 @@
 <script context="module" lang="ts">
 	let sharedItemsGroup: any = undefined;
 	let sharedItemsObj: any = [];
+	let interacted = false;
 </script>
 
 <script lang="ts">
@@ -108,7 +109,6 @@
 		isArray = false,
 		error = false,
 		pass = required ? false : true,
-		interacted = false,
 		loading = false,
 		// let searchString = '';
 		deselectedItem: any = undefined,
@@ -239,6 +239,8 @@
 	};
 
 	const handleSelection = async () => {
+		if (!items.length && !accounts.length && selectedValue) return;
+
 		// if (selectedValue !== undefined && selectedValue === prevSelectedValue) return;
 		let dispatchSelect = true;
 		if ((!items || (items && !items.length)) && selectedValue === '') {

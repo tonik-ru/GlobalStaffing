@@ -15,6 +15,7 @@
 	import { afterNavigate, goto } from '$app/navigation';
 	import Announcements from './Announcements.svelte';
 	import { updateStatusBarColor } from '../../services/misc/statusBarColor';
+	import { getAllParams } from '../../services/utilities/urls';
 	export let wide = false;
 
 	let data = new Data();
@@ -103,7 +104,7 @@
 		}
 	}
 
-	afterNavigate(() => {
+	afterNavigate(async () => {
 		if (openWizard && $route.params.w != 'pay' && $route.params.w != 'transfer') {
 			openWizard = false;
 		} else if ((!openWizard && $route.params.w == 'pay') || $route.params.w == 'transfer') {
@@ -280,7 +281,7 @@
 </div>
 
 {#if isMounted && openWizard}
-	<Wizard bind:open={openWizard} bind:startingType />
+	<Wizard bind:open={openWizard} bind:startingType bind:openParams={$route.params} />
 {/if}
 
 <style>

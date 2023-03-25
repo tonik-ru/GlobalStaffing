@@ -18,6 +18,7 @@
 
 	export let open = false,
 		startingType = 0;
+	export let openParams: Record<string, any> | undefined = undefined;
 
 	const payments = new Payments(),
 		transactions = new Transactions();
@@ -28,16 +29,13 @@
 
 	onMount(async () => {
 		$PaymentsInterface.ui.wizardType = startingType;
-		console.log('$route.params.d', $route.params.d);
-		if ($route.params.s || $route.params.d) {
-			startingSourceID = Number($route.params.s) || 0;
-			startingDestinationID = Number($route.params.d) || 0;
+		if ($route.params.s || $route.params.d || (openParams && (openParams.d || openParams.s))) {
+			startingSourceID = Number($route.params.s) || (openParams && openParams.s) || 0;
+			startingDestinationID = Number($route.params.d) || (openParams && openParams.d) || 0;
 			let newParams = $route.params;
 			delete newParams['s'];
 			delete newParams['d'];
-			setTimeout(() => {
-				gotoAdvanced($page.url.pathname, newParams, { replaceState: true, replaceParams: true });
-			}, 0);
+			gotoAdvanced($page.url.pathname, newParams, { replaceState: true, replaceParams: true });
 		}
 		isMounted = true;
 	});
