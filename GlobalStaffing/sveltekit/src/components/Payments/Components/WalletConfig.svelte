@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { ToggleButton, Input, Dropdown, Label, ToggleSwitch } from '../../../services/elements';
 	import { publicTokensConsolidated } from '../../../services/utilities/stores';
-	import { tick } from 'svelte';
 	import { PaymentsInterface } from '../services';
 
 	export let NewProfile: iProfileViewFull & { _dynamicWallet: boolean };
@@ -16,7 +15,6 @@
 		if (NewProfile.toCoinCode && getNetworks) {
 			await payments.availableNetworks(NewProfile.toCoinCode);
 		}
-		await tick();
 		if ($PaymentsInterface.ui.profileAvailableNetworks.length && network) {
 			$PaymentsInterface.ui.profileAvailableNetworks.forEach((element: any) => {
 				if (element.network == network) walletAddrPattern = element.regex;
@@ -49,9 +47,9 @@
 		itemsConstructor="text:coinCode,value:coinCode,value2:network"
 		bind:selectedValue={NewProfile.toCoinCode}
 		on:select={() => {
+			NewProfile.preferredNetwork = '';
 			getNetworksPattern();
 			getAvailableExchangeProviders();
-			NewProfile.preferredNetwork = '';
 		}}
 	/>
 </div>
@@ -71,6 +69,7 @@
 			moreItemsTop
 			ticket
 			on:select={() => {
+				console.log('network select');
 				getNetworksPattern(false);
 				getAvailableExchangeProviders();
 			}}
@@ -99,28 +98,26 @@
 	</div>
 {/if}
 
-{#if NewProfile.toCoinCode !== $PaymentsInterface.transactionInput.fromCoin.coinCode}
-	<div class="col-12">
-		<Dropdown
-			required
-			label="Preferred Exchange Provider"
-			placeholder={$PaymentsInterface.objects.exchangeTypes.exchangeTypes.length ? 'Select Exchange Provider' : 'No Exchange Providers Available'}
-			disabled={!$PaymentsInterface.objects.exchangeTypes.exchangeTypes.length}
-			items={$PaymentsInterface.objects.exchangeTypes.exchangeTypes}
-			itemsConstructor="text:Value,value:ID"
-			bind:selectedValue={NewProfile.preferredExchangeProviderType}
-		/>
-	</div>
-	{#if NewProfile.preferredExchangeProviderType == 3}
-		<Dropdown
-			label="Preferred User Exchange Apps"
-			placeholder="Select User Exchange App"
-			required
-			items={$PaymentsInterface.objects.exchangeTypes.exchangeProviders}
-			disabled={!$PaymentsInterface.objects.exchangeTypes.exchangeProviders.length}
-			bind:selectedValue={NewProfile.preferredExchangeProviderAppID}
-		/>
-	{/if}
+<div class="col-12">
+	<Dropdown
+		required
+		label="Preferred Exchange Provider"
+		placeholder={$PaymentsInterface.objects.exchangeTypes.exchangeTypes.length ? 'Select Exchange Provider' : 'No Exchange Providers Available'}
+		disabled={!$PaymentsInterface.objects.exchangeTypes.exchangeTypes.length}
+		items={$PaymentsInterface.objects.exchangeTypes.exchangeTypes}
+		itemsConstructor="text:Value,value:ID"
+		bind:selectedValue={NewProfile.preferredExchangeProviderType}
+	/>
+</div>
+{#if NewProfile.preferredExchangeProviderType == 3}
+	<Dropdown
+		label="Preferred User Exchange Apps"
+		placeholder="Select User Exchange App"
+		required
+		items={$PaymentsInterface.objects.exchangeTypes.exchangeProviders}
+		disabled={!$PaymentsInterface.objects.exchangeTypes.exchangeProviders.length}
+		bind:selectedValue={NewProfile.preferredExchangeProviderAppID}
+	/>
 {/if}
 
 <!-- {#if NewProfile.type == 1}

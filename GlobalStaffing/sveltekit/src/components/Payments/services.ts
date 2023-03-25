@@ -1690,7 +1690,7 @@ export class Payments {
 			exchangeTypes: [],
 			exchangeProviders: []
 		};
-		const response = await fetch.POSTJSON('AvailableExchangeProviders', AvailableExchangeProvidersInput);
+		const response = await fetch.POSTJSON('AvailableExchangeProviders', AvailableExchangeProvidersInput, { cache: true, cacheMaxAgeSeconds: 10 });
 		let res = {} as tAvailableExchangeProvidersResult;
 		if (response.ok) {
 			res = await response.json();

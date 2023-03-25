@@ -321,7 +321,7 @@
 
 			checked = selectedValue !== undefined ? true : false;
 
-			if (selectedValue !== undefined) {
+			if (selectedValue !== undefined && prevValue !== selectedValue) {
 				prevValue = selectedValue;
 				dispatch('select');
 			}

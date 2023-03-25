@@ -186,7 +186,7 @@ export class Accounts {
 		const _AccountsInterface = get(AccountsInterface);
 		const _accounts = get(accountsIncludingSub);
 
-		const wallets:iAccountView3[] = [];
+		const wallets: iAccountView3[] = [];
 		for (const account of _accounts) {
 			if (account.isDepositAllowed) wallets.push(account);
 		}
@@ -289,7 +289,7 @@ export class Accounts {
 					favorite: _AccountsInterface.account.favorite,
 					exchangeID: appResponse.app.exchangeID,
 					status: 2
-				}
+				};
 
 				const accountRes = await fetch.POSTJSON('saveAccount', { data: accountObj });
 
@@ -429,7 +429,7 @@ export class Accounts {
 				apiK: _AccountsInterface.account.apiKey,
 				secretK: _AccountsInterface.account.secretKey,
 				appID: _AccountsInterface.account.appID,
-				proxy: _AccountsInterface.account.proxy,
+				proxy: _AccountsInterface.account.proxy
 			};
 
 			const response = await fetch.POSTJSON('getBankAccount', passObj);
@@ -551,7 +551,7 @@ export class Accounts {
 
 	availableNetworks = async (coinCode: string, defaultOnly = true) => {
 		if (!coinCode) return;
-		const response = await fetch.POSTJSON('availableNetworks', { coinCode });
+		const response = await fetch.POSTJSON('availableNetworks', { coinCode }, { cache: true, cacheMaxAgeSeconds: 10 });
 		if (response.ok) {
 			const res: tNetworks = await response.json(),
 				defaultNet = res.filter((i) => i.isDefault);
@@ -761,7 +761,7 @@ export class Accounts {
 			_AccountsEditInterface.data['status'] = 3;
 			_AccountsEditInterface.app['status'] = 3;
 			const res = await this.saveAccount(_AccountsEditInterface.data);
-			
+
 			if (res) result = await this.saveApp(_AccountsEditInterface.app);
 		}
 
