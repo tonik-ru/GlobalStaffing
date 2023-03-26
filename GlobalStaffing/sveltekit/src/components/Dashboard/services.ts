@@ -782,14 +782,14 @@ export class Accounts {
 						text: 'Internal Blockchain',
 						value: '5',
 						onClick: () => window.open(a.blockchainInternalURL, '_blank')
-				}
+				  }
 				: null,
 			a.typeAccount != 'bankconnector' && a.typeAccount != 'apiconnector' && a.blockchainExternalURL && !a.isCreditAccount
 				? {
 						text: a.isBB ? 'External Blockchain' : 'View Blockchain',
 						value: '6',
 						onClick: () => window.open(a.blockchainExternalURL, '_blank')
-				}
+				  }
 				: null,
 			!a.isDefault && a.typeAccount != 'rewardswallet' && a.type != eAccountType.InterestWalet ? { text: 'Unpin From Dashboard', value: a.id, onClick: () => this.favoriteAccount(a) } : null,
 			!a.favorite && !a.isDefault && a.typeAccount != 'rewardswallet' && a.type != eAccountType.InterestWalet

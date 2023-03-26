@@ -14,7 +14,7 @@
 	import { eExchangeTypes } from '../../services/misc/types';
 
 	const core = new Accounts();
-	
+
 	let ref;
 
 	let coreDashboard = new DashboardAccounts(),
@@ -94,7 +94,7 @@
 		runA11yKeyup(e, toggleList, type);
 	};
 
-	const handleKeyUp2 = (e: tKeyboardEventH, wallet:iAccountView3) => {
+	const handleKeyUp2 = (e: tKeyboardEventH, wallet: iAccountView3) => {
 		runA11yKeyup(e, () => {
 			!wallet.showSubAccounts ? (wallet.showSubAccounts = true) : (wallet.showSubAccounts = false);
 		});
@@ -106,7 +106,7 @@
 
 	const getExChangeType = (app) => {
 		return eExchangeTypes[app.app[0].exchangeID as tExchangeTypeKeys];
-	}
+	};
 </script>
 
 {#if $AccountsDashboard.objects.details}
@@ -175,121 +175,122 @@
 										componentClass="tlf gap-2"
 									>
 										{#each $AccountsInterface.objects.wallets as wallet, i}
-											{#if $AccountsInterface.ui.ref.wallets[i]}
-												<div class="account_wrp" bind:this={$AccountsInterface.ui.ref.wallets[i]}>
-													<div class="accounts_w">
-														<div class="g-r flex-wrap account_i ai-c ss c-p" class:mb-0={wallet.multiCoin} on:keyup on:click={(e) => handleClick(e, i, 'wallet')}>
-															{#if $device.desktop}
-																<div class="g-c maxW5 w5 nowrap mx-2">
-																	<ToggleSwitch
-																		disabled={wallet.isDefault || wallet.investType > 0}
-																		disabledGrayscale={false}
-																		checked={wallet.favorite}
-																		data-tip={wallet.isDefault || wallet.investType > 0 ? '' : wallet.favorite ? 'Unpin Wallet From Dashboard' : 'Pin Wallet to Dashboard'}
-																		on:change={() => core.pinChange(wallet)}
-																	/>
-																</div>
-															{/if}
-															<div class="g-c {$device.desktop ? 'flex-2' : 'flex-1'}">
-																<div class="acc_n d-flex flex-column">
-																	<span class="fs80 mfs70 text-muted acc_typename lh-1">
-																		{wallet.typeName}
-																		{!wallet.isTransferAllowed && wallet.typeAccount != 'debitcard' && wallet.typeAccount != 'bankconnector' && !wallet.multiCoin && !wallet.nftStore
-																			? ' | View Only'
-																			: ''}
-																		{#if wallet.isBB}
-																			<span class="br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r bba-h-primary" style="top:-1px">
-																				<SvgIcon icon="bolt" className="bba-primary bbCoinBolt" />BB
-																			</span>
-																		{/if}
-																	</span>
-																	<span class="t-6 fs100 mfs90 lh-sm acc_name">{wallet.displayName}</span>
-																</div>
-															</div>
+											<!-- {#if $AccountsInterface.ui.ref.wallets[i]} -->
 
-															<div class="g-c mor1 flex-1 as-c">
-																{#if !wallet.multiCoin}
-																	{#if wallet.coins.length > 0}
-																		<SvgIcon coinCode={wallet.coins[0].coinCode} showCoinCode={$device.desktop ? true : false} size={26} />
-																	{:else}
-																		-
-																	{/if}
-																{:else}
-																	<div class="d-flex ai-c">
-																		<ColorCircle text={$device.desktop ? 'Multi Coin' : ''} size={26} />
-																		<span class="ms-1 nowrap lh-1 fs90 mfs80">MultiCoin</span>
-																	</div>
-																{/if}
-															</div>
-															{#if $device.desktop}
-																<div class="g-c flex-1 jc-c">
-																	<SvgIcon className={wallet.isTransferAllowed ? 'text-success' : 'text-warning'} icon={wallet.isTransferAllowed ? 'check' : 'cross'} />
-																</div>
-															{/if}
-															<div class="g-c flex-1 jc-e total">
-																<span class="t-6">
-																	{FormatString.Currency(wallet.balanceFiat)}
-																</span>
-																<!-- <SvgIcon className={wallet.checkBalance ? 'text-success' : 'text-warning'} icon={wallet.checkBalance ? 'check' : 'cross'} /> -->
-															</div>
-															<div class="g-c action jc-e">
-																<div class="d-flex jc-e">
-																	{#if !wallet.nftStore}
-																		<Context items={coreDashboard.generateAccountContextItems(wallet, true)} />
-																	{/if}
-																</div>
-															</div>
-														</div>
-														<!-- SUB ACCOUNTS MULTI WALLETS -->
-														{#if wallet.subAccounts && wallet.subAccounts.length > 0}
-															<div
-																class="mw_wrp d-flex flex-column gap-2 algn-self-center jc-between AlignCenter text-start ai-c p-r {wallet.showSubAccounts ? 'w100' : 'w98'}"
-																class:active={wallet.showSubAccounts}
-															>
-																{#if wallet.showSubAccounts}
-																	<div class="d-flex w100 flex-column gap-2">
-																		{#each wallet.subAccounts as sub, i}
-																			{#if sub.coins && sub.coins.length}
-																				<!-- transition:fly|local={{ duration: 160 + (i > 5 ? 250 : i * 50), y: -25 }} -->
-																				<div class="mw_i dt bg-white ss br-100 p-1 ps-2 pe-3 w100 c-p" on:keyup on:click={(e) => handleClick(e, i, 'wallet')}>
-																					<div class="d-flex jc-around ai-c gap-3">
-																						<div class="d-flex flex-row ai-c gap-2 w25">
-																							<span>
-																								<SvgIcon coinCode={sub.coins[0].coinCode} showCoinCode={false} size={26} />
-																							</span>
-																							<div class="d-flex flex-column ai-s">
-																								<span class="lh-1 t-6">{sub.displayNameDashboard}</span>
-																							</div>
-																						</div>
-																						<div class="flex-1">
-																							<span class="lh-1" style="margin-bottom: 2px;">{sub.address}</span>
-																						</div>
-																						<div class="d-flex flex-row ai-c jc-c">
-																							<span class="t-6 lh-1" style="margin-bottom: 2px;">{FormatString.Currency(sub.coins[0].balanceFiat)}</span>
-																							<!-- <span class="lh-1">{sub.coins[0].balanceCoin} {sub.coins[0].coinCodeDisplay}</span> -->
-																							<Context className="text-start" kind="white" size="xs" items={coreDashboard.generateSubAccountContextItems(sub, true)} />
-																						</div>
-																					</div>
-																				</div>
-																			{/if}
-																		{/each}
-																	</div>
-																{/if}
-
-																<span
-																	class="mw_exp w100 db text-center fs75 t-6 text-muted-light ns c-p d-flex jc-c ac-c gap-2"
-																	role="button"
-																	tabindex="0"
-																	on:keyup={(e) => handleKeyUp2(e, wallet)}
-																	on:click={() => (!wallet.showSubAccounts ? (wallet.showSubAccounts = true) : (wallet.showSubAccounts = false))}
-																>
-																	<span>{!wallet.showSubAccounts ? 'Expand Wallets' : 'Collapse Wallets'}</span>
-																</span>
+											<div class="account_wrp" bind:this={$AccountsInterface.ui.ref.wallets[i]}>
+												<div class="accounts_w">
+													<div class="g-r flex-wrap account_i ai-c ss c-p" class:mb-0={wallet.multiCoin} on:keyup on:click={(e) => handleClick(e, i, 'wallet')}>
+														{#if $device.desktop}
+															<div class="g-c maxW5 w5 nowrap mx-2">
+																<ToggleSwitch
+																	disabled={wallet.isDefault || wallet.investType > 0}
+																	disabledGrayscale={false}
+																	checked={wallet.favorite}
+																	data-tip={wallet.isDefault || wallet.investType > 0 ? '' : wallet.favorite ? 'Unpin Wallet From Dashboard' : 'Pin Wallet to Dashboard'}
+																	on:change={() => core.pinChange(wallet)}
+																/>
 															</div>
 														{/if}
+														<div class="g-c {$device.desktop ? 'flex-2' : 'flex-1'}">
+															<div class="acc_n d-flex flex-column">
+																<span class="fs80 mfs70 text-muted acc_typename lh-1">
+																	{wallet.typeName}
+																	{!wallet.isTransferAllowed && wallet.typeAccount != 'debitcard' && wallet.typeAccount != 'bankconnector' && !wallet.multiCoin && !wallet.nftStore
+																		? ' | View Only'
+																		: ''}
+																	{#if wallet.isBB}
+																		<span class="br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r bba-h-primary" style="top:-1px">
+																			<SvgIcon icon="bolt" className="bba-primary bbCoinBolt" />BB
+																		</span>
+																	{/if}
+																</span>
+																<span class="t-6 fs100 mfs90 lh-sm acc_name">{wallet.displayName}</span>
+															</div>
+														</div>
+
+														<div class="g-c mor1 flex-1 as-c">
+															{#if !wallet.multiCoin}
+																{#if wallet.coins.length > 0}
+																	<SvgIcon coinCode={wallet.coins[0].coinCode} showCoinCode={$device.desktop ? true : false} size={26} />
+																{:else}
+																	-
+																{/if}
+															{:else}
+																<div class="d-flex ai-c">
+																	<ColorCircle text={$device.desktop ? 'Multi Coin' : ''} size={26} />
+																	<span class="ms-1 nowrap lh-1 fs90 mfs80">MultiCoin</span>
+																</div>
+															{/if}
+														</div>
+														{#if $device.desktop}
+															<div class="g-c flex-1 jc-c">
+																<SvgIcon className={wallet.isTransferAllowed ? 'text-success' : 'text-warning'} icon={wallet.isTransferAllowed ? 'check' : 'cross'} />
+															</div>
+														{/if}
+														<div class="g-c flex-1 jc-e total">
+															<span class="t-6">
+																{FormatString.Currency(wallet.balanceFiat)}
+															</span>
+															<!-- <SvgIcon className={wallet.checkBalance ? 'text-success' : 'text-warning'} icon={wallet.checkBalance ? 'check' : 'cross'} /> -->
+														</div>
+														<div class="g-c action jc-e">
+															<div class="d-flex jc-e">
+																{#if !wallet.nftStore}
+																	<Context items={coreDashboard.generateAccountContextItems(wallet, true)} />
+																{/if}
+															</div>
+														</div>
 													</div>
+													<!-- SUB ACCOUNTS MULTI WALLETS -->
+													{#if wallet.subAccounts && wallet.subAccounts.length > 0}
+														<div
+															class="mw_wrp d-flex flex-column gap-2 algn-self-center jc-between AlignCenter text-start ai-c p-r {wallet.showSubAccounts ? 'w100' : 'w98'}"
+															class:active={wallet.showSubAccounts}
+														>
+															{#if wallet.showSubAccounts}
+																<div class="d-flex w100 flex-column gap-2">
+																	{#each wallet.subAccounts as sub, i}
+																		{#if sub.coins && sub.coins.length}
+																			<!-- transition:fly|local={{ duration: 160 + (i > 5 ? 250 : i * 50), y: -25 }} -->
+																			<div class="mw_i dt bg-white ss br-100 p-1 ps-2 pe-3 w100 c-p" on:keyup on:click={(e) => handleClick(e, i, 'wallet')}>
+																				<div class="d-flex jc-around ai-c gap-3">
+																					<div class="d-flex flex-row ai-c gap-2 w25">
+																						<span>
+																							<SvgIcon coinCode={sub.coins[0].coinCode} showCoinCode={false} size={26} />
+																						</span>
+																						<div class="d-flex flex-column ai-s">
+																							<span class="lh-1 t-6">{sub.displayNameDashboard}</span>
+																						</div>
+																					</div>
+																					<div class="flex-1">
+																						<span class="lh-1" style="margin-bottom: 2px;">{sub.address}</span>
+																					</div>
+																					<div class="d-flex flex-row ai-c jc-c">
+																						<span class="t-6 lh-1" style="margin-bottom: 2px;">{FormatString.Currency(sub.coins[0].balanceFiat)}</span>
+																						<!-- <span class="lh-1">{sub.coins[0].balanceCoin} {sub.coins[0].coinCodeDisplay}</span> -->
+																						<Context className="text-start" kind="white" size="xs" items={coreDashboard.generateSubAccountContextItems(sub, true)} />
+																					</div>
+																				</div>
+																			</div>
+																		{/if}
+																	{/each}
+																</div>
+															{/if}
+
+															<span
+																class="mw_exp w100 db text-center fs75 t-6 text-muted-light ns c-p d-flex jc-c ac-c gap-2"
+																role="button"
+																tabindex="0"
+																on:keyup={(e) => handleKeyUp2(e, wallet)}
+																on:click={() => (!wallet.showSubAccounts ? (wallet.showSubAccounts = true) : (wallet.showSubAccounts = false))}
+															>
+																<span>{!wallet.showSubAccounts ? 'Expand Wallets' : 'Collapse Wallets'}</span>
+															</span>
+														</div>
+													{/if}
 												</div>
-											{/if}
+											</div>
+											<!-- {/if} -->
 										{/each}
 									</DataGrid>
 								</div>
@@ -336,10 +337,10 @@
 																	{getExChangeType(app)}
 																{/if}
 															</span>
-															<span class="t-6 fs100 mfs90 lh-sm acc_name ">{app.displayName}</span>
+															<span class="t-6 fs100 mfs90 lh-sm acc_name">{app.displayName}</span>
 														</div>
 													</div>
-													<div class="g-c mor3 flex-2 ">
+													<div class="g-c mor3 flex-2">
 														<span class="apiKey">
 															{#if app && app.app && app.app[0]}
 																{app.app[0].apiKey}
@@ -391,7 +392,7 @@
 															<ToggleSwitch disabledGrayscale={false} checked={bank.favorite} on:change={() => core.pinChange(bank)} />
 														</div>
 													{/if}
-													<div class="g-c mor3 flex-1 ">
+													<div class="g-c mor3 flex-1">
 														<div class="acc_n d-flex flex-column">
 															<span class="t-6 fs100 mfs90 lh-sm acc_name">
 																{bank.name}
