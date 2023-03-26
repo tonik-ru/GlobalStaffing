@@ -194,7 +194,9 @@
 	let showPane = false;
 
 	const handleClick = (e: tMouseEventH, sub: iAccountView3) => {
-		accountClick(e, sub);
+		if (!$AccountsInterface.ui.dashSettings) {
+			accountClick(e, sub);
+		}
 	};
 </script>
 
