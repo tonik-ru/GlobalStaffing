@@ -3,7 +3,7 @@
 	import Dashboard from '../../../../components/Backoffice/NFT/MinersDashboard/Dashboard.svelte';
 
 	export let data: PageData;
-	data.pageName = 'Mining Dashboard';
+	data.title = 'Mining Dashboard';
 </script>
 
 <Dashboard />

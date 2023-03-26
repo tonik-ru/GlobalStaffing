@@ -6,6 +6,7 @@
 	import { getAccounts } from '../../components/Dashboard/services';
 	import { ActivityAndGasLoader, WalletGroupLoader, WalletMenuLoader } from '../../services/loaders';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/stores';
 
 	if (!$accountInformation || $accountInformation.loginStatus != 200) {
 		goto('/login');

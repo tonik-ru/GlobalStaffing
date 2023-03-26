@@ -52,6 +52,11 @@
 			// USDT returns two of pattern 'ETH' and 'TRX'
 		}
 	};
+
+	const disableBBWalletAndDeselectCoins = () => {
+		isBBWallet = false;
+		$AccountsInterface.account.coins = [];
+	};
 </script>
 
 {#if isMounted}
@@ -169,9 +174,10 @@
 							]} />
 					</div> -->
 					<div class="col-12">
+						{JSON.stringify($AccountsInterface.account.coins)}
 						<ToggleButton
 							label="Coins *"
-							multiple
+							multiple={isBBWallet}
 							coins
 							required
 							preselectItem={false}
@@ -250,6 +256,12 @@
 							{#if $accountInformation?.reserveID != 2 && $AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET}
 								<div class="col-12 mt-3">
 									<ToggleSwitch label="Enable BB Wallet" bind:checked={isBBWallet} disabled={$AccountsInterface.account.coins.length > 1} />
+									{#if $AccountsInterface.account.coins.length > 1}
+										<span class="t-6"
+											>Multi-coins wallet requires a BB Wallet.
+											<span class="bbLink" on:click={disableBBWalletAndDeselectCoins}>Disable</span>
+										</span>
+									{/if}
 									<span class="fs70 text-muted db mt-1">
 										BB Wallet is faster and has lower transaction fees.
 										<br />

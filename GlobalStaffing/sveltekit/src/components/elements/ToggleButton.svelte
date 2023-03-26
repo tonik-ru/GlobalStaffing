@@ -76,13 +76,29 @@
 
 	const dispatch = createEventDispatcher();
 
-	const handleSelect = (value: string | number, value2: string | number | undefined = undefined) => {
+	const handleSelect = (item) => {
+		const value = item[itemValueKey] || undefined;
+		const value2 = item[itemValue2Key] || undefined;
 		userInteraction = true;
 		if (!multiple && !valueToArray) {
 			selectedValue = value;
 			selectedValue2 = value2;
+
+			let selectedItem = items.find((item: any) => item[itemValueKey] === selectedValue);
+			if (selectedItem) {
+				let selObject = {
+					[itemValueKey]: selectedValue
+				};
+				if (selectedValue2) {
+					selObject[itemValue2Key] = selectedValue2;
+				}
+				selectedValueArray = [selObject];
+				updateActive();
+			}
+
 			if (selectedValue !== undefined && prevValue == selectedValue) {
 				checked = true;
+				updateActive();
 				dispatch('select');
 				navBGSet(selectedValue);
 				return;
@@ -90,6 +106,7 @@
 			checked = selectedValue !== undefined ? true : false;
 
 			if (checked) {
+				updateActive();
 				dispatch('select');
 				navBGSet(selectedValue);
 			}
@@ -99,11 +116,30 @@
 			if (multiple || valueToArray) {
 				handleValueArray(selectedValue, selectedValue2);
 			}
+			updateActive();
 		}
 
 		setTimeout(() => {
 			userInteraction = false;
 		}, 50);
+	};
+
+	const updateActive = () => {
+		for (let item of items) {
+			if (selectedValueArray.length > 0) {
+				for (let selectedValueArrayItem of selectedValueArray as any) {
+					if (selectedValueArrayItem[itemValueKey] === item[itemValueKey]) {
+						item._active = true;
+						break;
+					} else {
+						item._active = false;
+					}
+				}
+			} else {
+				item._active = item[itemValueKey] === selectedValue ? true : false;
+			}
+		}
+		items = items;
 	};
 
 	const navBGSet = (selValue?: number | string | undefined) => {
@@ -140,7 +176,11 @@
 		}
 
 		if (a.length != b.length) return false;
-		if (Object.values(a[0]).toString() !== Object.values(b[0]).toString()) {
+		let _a = { ...a[0] };
+		let _b = { ...b[0] };
+		delete _a._active;
+		delete _b._active;
+		if (Object.values(_a).toString() !== Object.values(_b).toString()) {
 			equals = false;
 			return equals;
 		}
@@ -208,6 +248,13 @@
 		dispatch('select');
 	};
 
+	$: if ((multiple || !multiple) && isMounted) {
+		selectedValue = undefined;
+		selectedValue2 = undefined;
+		selectedValueArray = [];
+		updateActive();
+	}
+
 	$: {
 		if (itemSelectedKey) {
 			itemsWPreselectData = items.filter((i: any) => i[itemSelectedKey]);
@@ -225,6 +272,7 @@
 				itemsChanged = true;
 				selectedValue = undefined;
 				selectedValue2 = undefined;
+				selectedValueArray = [];
 				initSelect();
 			} else if (preselectItem && selectedValue == undefined) {
 				initSelect();
@@ -236,6 +284,7 @@
 				itemsChanged = true;
 				selectedValue = undefined;
 				selectedValue2 = undefined;
+				selectedValueArray = [];
 				initSelect();
 			}
 		}
@@ -246,9 +295,10 @@
 		if (userInteraction) userInteraction = false;
 
 		if (itemsChanged && (multiple || valueToArray)) {
-			handleValueArray(selectedValue, selectedValue2);
 			selectedValue = undefined;
 			selectedValue2 = undefined;
+			selectedValueArray = [];
+			handleValueArray(selectedValue, selectedValue2);
 		}
 
 		if (selectedValue || selectedValue2 || selectedValueArray.length) {
@@ -268,6 +318,7 @@
 		if (selectedValue !== undefined) {
 			prevValue = selectedValue;
 		}
+		updateActive();
 	}
 
 	$: if (isMounted && multiple && maxSelect && maxSelect !== prevMaxSelect) {
@@ -353,6 +404,8 @@
 				maxShowItems = initialMaxShowItems;
 			}
 		}
+
+		updateActive();
 	};
 
 	const runItemsConstructor = () => {
@@ -433,6 +486,20 @@
 	const handleFilter = (item: any) => {
 		return selectedValueArray.filter((a: any) => a[itemValueKey] === item[itemValueKey] && a[itemValue2Key] === item[itemValue2Key]).length > 0;
 	};
+
+	const defineActive = (item) => {
+		console.log('defineActive run');
+		let active = false;
+		if (!multiple && !valueToArray && selectedValue === item[itemValueKey]) {
+			active = true;
+		} else if (!hasValue2 && selectedValueArray.filter((a) => a === item[itemValueKey]).length) {
+			active = true;
+		} else if (hasValue2 && handleFilter(item)) {
+			active = true;
+		}
+		console.log(active);
+		return active;
+	};
 </script>
 
 {#if items.length > 0}
@@ -461,7 +528,7 @@
 							class="bbTB_b c-p d-flex {iconPosition == 'left' ? 'flex-row gap-2' : 'flex-row'} ai-c justify-content-{ticket ? 'start' : 'center'} lh-1 {spread
 								? 'flex-grow-1 basis-0'
 								: ''} {size} {buttonClass}"
-							class:active={!multiple && !valueToArray ? selectedValue == item[itemValueKey] : selectedValueArray.filter((a) => a === item[itemValueKey]).length || (hasValue2 && handleFilter(item))}
+							class:active={item._active}
 							class:icon={item.icon && !hideIcons}
 							class:pill={pill || undefined}
 							class:disabled={item.disabled}
@@ -473,7 +540,7 @@
 								y: -20,
 								easing: circOut
 							}}
-							on:click={() => handleSelect(item[itemValueKey], item[itemValue2Key])}
+							on:click={() => handleSelect(item)}
 							on:keyup
 						>
 							{#if item.icon && !coins && !hideIcons}

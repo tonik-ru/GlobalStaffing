@@ -5,7 +5,7 @@
 	import Button from '../../../../components/elements/Button.svelte';
 
 	export let data: PageData;
-	data.pageName = 'Recipients';
+	data.title = 'Recipients';
 </script>
 
 <RecipientsTab />

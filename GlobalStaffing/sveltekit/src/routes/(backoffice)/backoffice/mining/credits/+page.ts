@@ -2,7 +2,7 @@ import type { PageLoad } from './$types';
 
 export const load = (async () => {
 	return {
-		pageName: 'Credits',
+		title: 'Credits',
 		layoutConfig: {
 			headingAbsolutePosition: true
 		}

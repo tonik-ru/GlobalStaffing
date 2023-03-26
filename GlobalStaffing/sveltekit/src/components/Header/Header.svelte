@@ -15,7 +15,7 @@
 	import { afterNavigate, goto } from '$app/navigation';
 	import Announcements from './Announcements.svelte';
 	import { updateStatusBarColor } from '../../services/misc/statusBarColor';
-	import { getAllParams } from '../../services/utilities/urls';
+
 	export let wide = false;
 
 	let data = new Data();
@@ -79,19 +79,16 @@
 	let thdr = document.getElementById('thdr');
 	if (thdr) thdr.remove();
 
-	let routeName, pageTitle: string;
 	let passFunction: any = '';
 
 	$: {
-		routeName = 'BBATemp';
-		pageTitle = routeName == '[any]' ? '' : routeName;
-		if (routeName === 'Dashboard') {
+		if ($page.route.id === '/(dashboard)') {
 			$route.isDashboard = true;
 		} else {
 			$route.isDashboard = false;
 		}
 		updateStatusBarColor();
-		if ($route.isDashboard) pageTitle = ''; //  || ($activeRoute.leaf.node.name.toLowerCase() == 'index' && !routeName)
+		// if ($route.isDashboard) pageTitle = ''; //  || ($activeRoute.leaf.node.name.toLowerCase() == 'index' && !routeName)
 
 		if (passFunction) {
 			if (passFunction == 'wizard-0') {
@@ -269,7 +266,7 @@
 				<div class="p-a l-l hdr_ham_tb d-flex ai-c jc-c">
 					<Hamburger className="flex-shrink-0 align-self-center z5" bind:hamburgerActive bind:passFunction />
 				</div>
-				<div class="pageName t-6 fs110 d-flex ai-c jc-c">{pageTitle}</div>
+				<div class="pageName t-6 fs110 d-flex ai-c jc-c">{$page.data.title}</div>
 				{#if $route.isDashboard}
 					<div class="p-a l-r hdr_announce_tb d-flex ai-c jc-c">
 						<Announcements />

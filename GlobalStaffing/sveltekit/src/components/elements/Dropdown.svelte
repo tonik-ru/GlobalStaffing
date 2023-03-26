@@ -515,8 +515,11 @@
 	}
 	$: if (!interacted && items && prevItems && !arraysEqual(items, prevItems)) {
 		console.log('run items update');
+		if (selectedItem && selectedItem[itemValueKey] !== selectedValue) {
+			console.log(selectedItem, selectedValue, prevSelectedValue);
+			selectedValue = undefined;
+		}
 		selectedItem = undefined;
-		selectedValue = undefined;
 		handleSelection();
 	}
 

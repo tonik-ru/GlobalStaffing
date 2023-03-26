@@ -2,6 +2,6 @@ import type { PageLoad } from './$types';
 
 export const load = (async () => {
 	return {
-		pageName: 'Mining Dashboard'
+		title: 'Mining Dashboard'
 	};
 }) satisfies PageLoad;

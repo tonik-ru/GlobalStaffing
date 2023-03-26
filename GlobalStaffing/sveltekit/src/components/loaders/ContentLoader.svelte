@@ -19,7 +19,9 @@
 	$: idGradient = uniqueKey ? `${uniqueKey}-idGradient` : uid();
 </script>
 
-<svg {width} {height} version="1.1" {preserveAspectRatio}> <!-- yangqs --> <!-- ria-labelledby="loading-aria" -->
+<svg {width} {height} version="1.1" {preserveAspectRatio} class="ContentLoaderRaw">
+	<!-- yangqs -->
+	<!-- ria-labelledby="loading-aria" -->
 	<title id="loading-aria">Loading...</title>
 	<rect style="fill: url({baseUrl}#{idGradient})" clip-path="url({baseUrl}#{idClip})" {width} {height} x="0" y="0" />
 	<defs>
@@ -47,3 +49,13 @@
 		</linearGradient>
 	</defs>
 </svg>
+
+<style>
+	.ContentLoaderRaw {
+		opacity: 0;
+		transform: translateZ(0);
+		animation: fadeIn 0.2s;
+		animation-delay: 0.1s;
+		animation-fill-mode: forwards;
+	}
+</style>

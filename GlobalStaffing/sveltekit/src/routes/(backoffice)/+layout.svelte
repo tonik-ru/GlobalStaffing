@@ -70,7 +70,7 @@
 			</div>
 			{#if $device.desktop}
 				<div class="flex-1 p-4">
-					<h3 class={$page.data.layoutConfig.headingAbsolutePosition ? 'p-a pt-3' : 'mb-5 mt-3'}>{$page.data.pageName}</h3>
+					<h3 class={$page.data.layoutConfig.headingAbsolutePosition ? 'p-a pt-3' : 'mb-5 mt-3'}>{$page.data.title}</h3>
 					<div class={$page.data.layoutConfig.headingAbsolutePosition ? 'mt-3' : ''}>
 						<slot />
 					</div>
