@@ -104,7 +104,8 @@ class PaymentMethods extends PaymentMethodsObjects {
 		balanceConvertedToWorkingCoin: '',
 		enterDynamicWalletAddress: false,
 		dynamicWalletAddress: '',
-		accountsNeedsReloading: false
+		accountsNeedsReloading: false,
+		exchangeTypesRequired: true
 	};
 
 	transactionInput: iCreateTransactionPayload = {
@@ -341,6 +342,7 @@ export class Payments {
 		_PaymentsInterface.ui.showDoneButton = false;
 		_PaymentsInterface.ui.doneButtonFunction = undefined;
 		_PaymentsInterface.ui.enterDynamicWalletAddress = false;
+		_PaymentsInterface.ui.exchangeTypesRequired = await this.checkExchangeTypesRequirement(_PaymentsInterface);
 
 		if (next) {
 			if (_PaymentsInterface.ui.transactionSuccess) {
@@ -360,20 +362,23 @@ export class Payments {
 						}
 						_PaymentsInterface.objects.availableAssets = await this.extractAssets();
 					} else if (activeStep == 2) {
-						const availableExchangeProvidersInput = {
-							fromCoinCode: _PaymentsInterface.transactionInput.fromCoin.coinCode,
-							fromNetwork: _PaymentsInterface.transactionInput.fromCoin.network,
-							toCoinCode: _PaymentsInterface.transactionInput.toCoin.coinCode,
-							toNetwork: _PaymentsInterface.transactionInput.toCoin.network,
-							fromAccountID: _PaymentsInterface.transactionInput.fromAccountID,
-							toAccountID: _PaymentsInterface.transactionInput.toAccountID
-						};
-						if (availableExchangeProvidersInput.fromCoinCode !== availableExchangeProvidersInput.toCoinCode) {
-							await this.availableExchangeProviders(availableExchangeProvidersInput);
+						if (_PaymentsInterface.ui.exchangeTypesRequired) {
+							const availableExchangeProvidersInput = {
+								fromCoinCode: _PaymentsInterface.transactionInput.fromCoin.coinCode,
+								fromNetwork: _PaymentsInterface.transactionInput.fromCoin.network,
+								toCoinCode: _PaymentsInterface.transactionInput.toCoin.coinCode,
+								toNetwork: _PaymentsInterface.transactionInput.toCoin.network,
+								fromAccountID: _PaymentsInterface.transactionInput.fromAccountID,
+								toAccountID: _PaymentsInterface.transactionInput.toAccountID
+							};
+							if (availableExchangeProvidersInput.fromCoinCode !== availableExchangeProvidersInput.toCoinCode) {
+								await this.availableExchangeProviders(availableExchangeProvidersInput);
+							}
 						}
+
 						estimate = await this.estimateAmount();
-						if (!estimate) return;
-						if (!estimate.toAmount) return;
+						if (!estimate || !estimate.toAmount) return;
+
 						_PaymentsInterface.objects.transactionSettings.transferEstimate = estimate;
 						_PaymentsInterface.transactionInput.fees = estimate.fromFees;
 
@@ -641,6 +646,8 @@ export class Payments {
 										keepStep = true;
 									}
 								}
+							} else if (_PaymentsInterface.ui.enterDynamicWalletAddress) {
+								keepStep = true;
 							}
 
 							if (proceed && !keepStep) {
@@ -648,19 +655,21 @@ export class Payments {
 							}
 						}
 					} else if (activeStep == 3) {
-						const availableExchangeProvidersInput = {
-							fromCoinCode: _PaymentsInterface.transactionInput.fromCoin.coinCode,
-							fromNetwork: _PaymentsInterface.transactionInput.fromCoin.network,
-							toCoinCode: _PaymentsInterface.transactionInput.toCoin.coinCode,
-							toNetwork: _PaymentsInterface.transactionInput.toCoin.network,
-							profileID: _PaymentsInterface.profile.id,
-							fromAccountID: _PaymentsInterface.transactionInput.fromAccountID
-						};
-						if (availableExchangeProvidersInput.fromCoinCode !== availableExchangeProvidersInput.toCoinCode) {
-							const availableExchangeProviders = await this.availableExchangeProviders(availableExchangeProvidersInput);
-							if (_PaymentsInterface.profile.data) {
-								_PaymentsInterface.transactionInput.exchangeProviderType = _PaymentsInterface.profile.data.preferredExchangeProviderType;
-								_PaymentsInterface.transactionInput.exchangeProviderAppID = _PaymentsInterface.profile.data.preferredExchangeProviderAppID;
+						if (_PaymentsInterface.ui.exchangeTypesRequired) {
+							const availableExchangeProvidersInput = {
+								fromCoinCode: _PaymentsInterface.transactionInput.fromCoin.coinCode,
+								fromNetwork: _PaymentsInterface.transactionInput.fromCoin.network,
+								toCoinCode: _PaymentsInterface.transactionInput.toCoin.coinCode,
+								toNetwork: _PaymentsInterface.transactionInput.toCoin.network,
+								profileID: _PaymentsInterface.profile.id,
+								fromAccountID: _PaymentsInterface.transactionInput.fromAccountID
+							};
+							if (availableExchangeProvidersInput.fromCoinCode !== availableExchangeProvidersInput.toCoinCode) {
+								const availableExchangeProviders = await this.availableExchangeProviders(availableExchangeProvidersInput);
+								if (_PaymentsInterface.profile.data) {
+									_PaymentsInterface.transactionInput.exchangeProviderType = _PaymentsInterface.profile.data.preferredExchangeProviderType;
+									_PaymentsInterface.transactionInput.exchangeProviderAppID = _PaymentsInterface.profile.data.preferredExchangeProviderAppID;
+								}
 							}
 						}
 						estimate = await this.estimateAmount();
@@ -1675,6 +1684,27 @@ export class Payments {
 
 	// eslint-disable-next-line @typescript-eslint/no-empty-function
 	wizardRemoveBank = async () => {};
+
+	checkExchangeTypesRequirement = async (_PaymentsInterface: PaymentMethods) => {
+		let requireET = true;
+		const _transInput = _PaymentsInterface.transactionInput;
+		const _ui = _PaymentsInterface.ui;
+		const _transSettings = _PaymentsInterface.objects.transactionSettings;
+		const walletToWallet =
+			_transSettings.fromAccount.type === eDestinationTypes.Wallet && (_transSettings.toAccount.type === eDestinationTypes.Wallet || _transSettings.toAccount.type === eDestinationTypes.Exchange)
+				? true
+				: false;
+		console.log(walletToWallet);
+		if (_transInput.fromCoin.coinCode && _transInput.fromCoin.coinCode === _transInput.toCoin.coinCode && walletToWallet) {
+			requireET = false;
+		} else if (_ui.wizardType === 0 && !walletToWallet) {
+			requireET = false;
+		} else if (_ui.wizardType === 1 && _PaymentsInterface.profile.data && _PaymentsInterface.profile.data.type !== eDestinationTypes.Wallet) {
+			requireET = false;
+		}
+
+		return requireET;
+	};
 
 	availableExchangeProviders = async (AvailableExchangeProvidersInput: {
 		fromCoinCode: string;

@@ -5,9 +5,9 @@
 	import AmountScreen from './AmountScreen.svelte';
 	import Estimates from './Estimates.svelte';
 	import { gotoAdvanced } from '../../services/utilities/urls';
-	import { PaymentsInterface } from './services';
+	import { PaymentsInterface, type Payments } from './services';
 
-	export let payments: any = [];
+	export let payments: Payments;
 
 	export let startingSourceID: number = 0;
 	export let startingDestinationID: number = 0;
@@ -32,7 +32,6 @@
 
 {#if isMounted}
 	<div id="wiz_transfer" class="row g-4 g-md-3">
-		{$PaymentsInterface.objects.fromAccounts.length}
 		{#if !$PaymentsInterface.ui.transactionSuccess}
 			{#if $PaymentsInterface.ui.wizardStep == 1}
 				<div class="col-12">

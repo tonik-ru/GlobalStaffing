@@ -14,6 +14,7 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
 	import { createEventDispatcher } from 'svelte';
+	import { updateGroupValues } from './TicketsGroup.svelte';
 
 	export let title = '';
 	export let className = '';
@@ -69,6 +70,7 @@
 	};
 
 	onMount(() => {
+		updateGroupValues(`tg-${group}`, value);
 		if (disabled) required = false;
 		if (group != '') {
 			document.addEventListener(`tg-valueChanged-${group}`, handleTicketCommunication, false);

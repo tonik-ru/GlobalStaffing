@@ -4,7 +4,16 @@
     Example of use:
          
 -->
-<script context="module">
+<script context="module" lang="ts">
+	const groupValues = {} as Record<string, Array<string | number>>;
+	export const updateGroupValues = (group, value) => {
+		const groupArray = groupValues[group];
+		if (groupArray && !groupArray.includes(value)) {
+			groupValues[group].push(value);
+		} else {
+			groupValues[group] = [value];
+		}
+	};
 </script>
 
 <script lang="ts">
@@ -47,6 +56,11 @@
 		if (isMounted) {
 			checkForValue();
 		}
+		if (groupValues && groupValues[`tg-${group}`]) {
+			if (!groupValues[`tg-${group}`].includes(value as number | string)) {
+				value = undefined;
+			}
+		}
 	}
 
 	const checkForValue = async () => {
@@ -67,6 +81,6 @@
 	};
 </script>
 
-<div class="bbTG {className}" aria-selected={value} aria-required={required} bind:this={ref}>
+<div class="bbTG {className}" aria-selected={value === undefined ? 'false' : value} aria-required={required} bind:this={ref}>
 	<slot />
 </div>

@@ -12,7 +12,7 @@
 		$PaymentsInterface.profile.data?.type == eDestinationTypes.Wire ||
 		($PaymentsInterface.profile.data?.type == eDestinationTypes.Exchange && $PaymentsInterface.profile.data?.segment == eProfileSegments.Bank);
 
-	$: isWalletToWallet = $PaymentsInterface.profile.data?.type == eDestinationTypes.Wallet || $PaymentsInterface.profile.data.id <= 0 || $PaymentsInterface.profile.data.id === undefined;
+	// $: isWalletToWallet = $PaymentsInterface.profile.data?.type == eDestinationTypes.Wallet || $PaymentsInterface.profile.data.id <= 0 || $PaymentsInterface.profile.data.id === undefined;
 
 	onMount(async () => {});
 
@@ -105,38 +105,48 @@
 		</div>
 	</div>
 	<div class="wfc minW60 mminW80 mx-auto mt-4">
-		{#if $PaymentsInterface.objects.exchangeTypes.exchangeTypes.length}
-			<table class="wiz_t_estimate_tbl w100">
-				{#if $PaymentsInterface.objects.exchangeTypes.exchangeTypes.length && isWalletToWallet && $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom.coinCode !== $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo.coinCode}
+		<table class="wiz_t_estimate_tbl w100">
+			{#if $PaymentsInterface.ui.exchangeTypesRequired && $PaymentsInterface.objects.exchangeTypes.exchangeTypes.length}
+				<tr>
+					<td>Exchange Type:</td>
+					<td class="ps-3">
+						<Dropdown
+							size="sm"
+							items={$PaymentsInterface.objects.exchangeTypes.exchangeTypes}
+							itemsConstructor="text:Value,value:ID"
+							itemSelectedKey="Selected"
+							required
+							bind:selectedValue={$PaymentsInterface.transactionInput.exchangeProviderType}
+						/>
+					</td>
+				</tr>
+				{#if $PaymentsInterface.transactionInput.exchangeProviderType === 3 && $PaymentsInterface.objects.exchangeTypes.exchangeProviders.length}
 					<tr>
-						<td>Exchange Type:</td>
+						<td>Exchange User App:</td>
 						<td class="ps-3">
 							<Dropdown
 								size="sm"
-								items={$PaymentsInterface.objects.exchangeTypes.exchangeTypes}
+								items={$PaymentsInterface.objects.exchangeTypes.exchangeProviders}
 								itemsConstructor="text:Value,value:ID"
 								itemSelectedKey="Selected"
 								required
-								bind:selectedValue={$PaymentsInterface.transactionInput.exchangeProviderType}
+								bind:selectedValue={$PaymentsInterface.transactionInput.exchangeProviderAppID}
 							/>
 						</td>
 					</tr>
-					{#if $PaymentsInterface.transactionInput.exchangeProviderType === 3 && $PaymentsInterface.objects.exchangeTypes.exchangeProviders.length}
-						<tr>
-							<td>Exchange User App:</td>
-							<td class="ps-3">
-								<Dropdown
-									size="sm"
-									items={$PaymentsInterface.objects.exchangeTypes.exchangeProviders}
-									itemsConstructor="text:Value,value:ID"
-									itemSelectedKey="Selected"
-									required
-									bind:selectedValue={$PaymentsInterface.transactionInput.exchangeProviderAppID}
-								/>
-							</td>
-						</tr>
-					{/if}
 				{/if}
+			{:else if $PaymentsInterface.ui.exchangeTypesRequired && !$PaymentsInterface.objects.exchangeTypes.exchangeTypes.length}
+				<tr>
+					<td colspan="2">
+						<div class="d-flex ai-c jc-c js-c gap-2">
+							<SvgIcon icon="warning-red" />
+							<span class="t-6 fs110">Exchange provider is not available</span>
+						</div>
+					</td>
+				</tr>
+			{/if}
+
+			{#if !$PaymentsInterface.ui.exchangeTypesRequired || ($PaymentsInterface.ui.exchangeTypesRequired && $PaymentsInterface.objects.exchangeTypes.exchangeTypes.length)}
 				{#if isBankWithdraw}
 					<tr>
 						<td>Wire Note:</td>
@@ -175,13 +185,8 @@
 						</td>
 					</tr>
 				{/if}
-			</table>
-		{:else}
-			<div class="d-flex ai-c jc-c gap-2">
-				<SvgIcon icon="warning-red" />
-				<span class="t-6 fs110">Exchange provider is not available</span>
-			</div>
-		{/if}
+			{/if}
+		</table>
 	</div>
 {/if}
 

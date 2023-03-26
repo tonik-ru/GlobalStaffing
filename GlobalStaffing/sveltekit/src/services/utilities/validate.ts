@@ -43,7 +43,7 @@ export function Validate(parent: any) {
 							let pattern;
 							if (parts && parts[1] && parts[2]) {
 								pattern = new RegExp(parts[1], parts[2]); // making them actual RegexExp object to use test()
-							}							
+							}
 
 							if (pattern && !pattern.test(el['value'])) {
 								el.classList.add('error');
