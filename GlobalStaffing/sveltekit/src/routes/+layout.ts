@@ -34,11 +34,11 @@ export const load = async ({ params }) => {
 		htmlTag.classList.add(...browserSupportClasses());
 	}
 
-	let webName = 'BBA Technology';
+	// let webName = 'BBA Technology';
 	const tID = get(themeID);
 	// tID = $themeID;
 	const themeSettings: Theme = new Theme(tID);
-	webName = themeSettings.themeName;
+	// webName = themeSettings.themeName;
 	themeData.update((value) => {
 		value.defaults.bgPanelsColor = themeSettings.bgPanelsColor;
 		value.defaults.statusBarColor = themeSettings.statusBarColor;
@@ -50,7 +50,7 @@ export const load = async ({ params }) => {
 	// await new Promise((resolve) => setTimeout(resolve, 1000));
 	return {
 		wide: false,
-		title: webName,
+		title: '',
 		layoutConfig: {
 			headingAbsolutePosition: false
 		},

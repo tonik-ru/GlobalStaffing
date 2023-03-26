@@ -18,6 +18,7 @@
 	import { route } from '../services/utilities/stores';
 	import topPageLoader from '../components/loaders/topPageLoader';
 	import { getAllParams } from '../services/utilities/urls';
+	import { page } from '$app/stores';
 
 	const storage = new Storage();
 	let modalOpen = false,
@@ -39,6 +40,11 @@
 
 		themeSettings = new Theme($themeID);
 		webName = themeSettings.themeName;
+		if ($page.data.title) {
+			webName += ' - ' + $page.data.title;
+		} else {
+			webName = themeSettings.themeName;
+		}
 		$themeData.defaults.bgPanelsColor = themeSettings.bgPanelsColor;
 		$themeData.defaults.statusBarColor = themeSettings.statusBarColor;
 		if (isProduction) {
@@ -92,6 +98,13 @@
 
 	afterNavigate(async () => {
 		await updateRouteParams();
+		themeSettings = themeSettings ? themeSettings : new Theme($themeID);
+		webName = themeSettings.themeName;
+		if ($page.data.title) {
+			webName += ' - ' + $page.data.title;
+		} else {
+			webName = themeSettings.themeName;
+		}
 		topPageLoader({ open: false });
 	});
 

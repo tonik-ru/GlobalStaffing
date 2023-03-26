@@ -123,7 +123,6 @@
 				navBGSet(selectedValue);
 			}
 		} else {
-			debugger;
 			selectedValue = value;
 			selectedValue2 = value2;
 			if (multiple || valueToArray) {
@@ -287,6 +286,7 @@
 	}
 
 	$: {
+		console.log('tb- $ update');
 		if (itemSelectedKey) {
 			itemsWPreselectData = items.filter((i: any) => i[itemSelectedKey]);
 		}
@@ -354,7 +354,7 @@
 				}
 			}
 		}
-		if ($$props.selectedValue === undefined && selectedValue) {
+		if ($$props.selectedValue === undefined && $$props.selectedValueArray !== undefined && selectedValue) {
 			let foundInArray = selectedValueArray.find((i) => i[itemValueKey] === selectedValue);
 			if (!foundInArray) {
 				selectedValue = undefined;
