@@ -123,6 +123,7 @@
 				navBGSet(selectedValue);
 			}
 		} else {
+			debugger;
 			selectedValue = value;
 			selectedValue2 = value2;
 			if (multiple || valueToArray) {
@@ -140,7 +141,7 @@
 	};
 
 	const updateActive = (where) => {
-		console.log(where);
+		// console.log(where);
 
 		for (let item of items) {
 			if (selectedValueArray.length > 0) {
@@ -345,13 +346,19 @@
 			navBGSet(selectedValue);
 		}
 
-		console.log(selectedValueArray, selectedValue);
 		if (!multiple && selectedValueArray.length) {
 			let i: any = 0;
 			for (i in selectedValueArray as any) {
 				if (selectedValueArray[i][itemValueKey] !== selectedValue) {
 					selectedValueArray.splice(i, 1);
 				}
+			}
+		}
+		if ($$props.selectedValue === undefined && selectedValue) {
+			let foundInArray = selectedValueArray.find((i) => i[itemValueKey] === selectedValue);
+			if (!foundInArray) {
+				selectedValue = undefined;
+				selectedValue2 = undefined;
 			}
 		}
 		updateActive('329');

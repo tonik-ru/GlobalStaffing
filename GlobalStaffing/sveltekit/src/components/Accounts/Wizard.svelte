@@ -88,12 +88,14 @@
 			</div>
 		</div>
 
-		<span
+		<!-- <span
 			on:click={() => {
 				accounts.resetWizard();
 				accounts.init();
+				$AccountsInterface.account.forceOriginalBlockchain = false;
+				isBBWallet = true;
 			}}>reset</span
-		>
+		> -->
 
 		<div id="nw_wiz" class="row g-4 g-md-3">
 			<!-- {#if !advancedMode} -->
@@ -380,6 +382,8 @@
 		on:submit={() => {
 			accounts.resetWizard();
 			accounts.init();
+			$AccountsInterface.account.forceOriginalBlockchain = false;
+			isBBWallet = true;
 		}}
 		on:clickclose={() => (open = false)}
 	/>
