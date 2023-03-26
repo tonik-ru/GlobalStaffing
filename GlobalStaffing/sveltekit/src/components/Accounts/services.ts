@@ -408,7 +408,8 @@ export class Accounts {
 		_AccountsMethods.ui.b_count = _AccountsInterface.ui.b_count !== 0 ? _AccountsInterface.ui.b_count : _AccountsMethods.ui.b_count;
 
 		multiUpdateStore.store = AccountsInterface;
-		multiUpdateStore.set = [{ object: 'account', value: _AccountsMethods.account }, type && type > 0 ? null : { object: 'ui', value: _AccountsMethods.ui }];
+		// multiUpdateStore.set = [{ object: 'account', value: _AccountsMethods.account }, type && type > 0 ? null : { object: 'ui', value: _AccountsMethods.ui }];
+		multiUpdateStore.set = _AccountsMethods;
 		multiUpdateStore.update();
 
 		if (type && type > 0) {

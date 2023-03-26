@@ -5,7 +5,7 @@
     
 -->
 <script lang="ts">
-	import { createEventDispatcher, onMount } from 'svelte';
+	import { createEventDispatcher, onMount, onDestroy } from 'svelte';
 	import { SvgIcon, Label, Button } from '../../services/elements';
 	import { device } from '../../services/utilities/general';
 	import { fly } from 'svelte/transition';
@@ -43,7 +43,7 @@
 		moreItemsText: string = 'Show More',
 		lessItemsText: string = 'Show Less',
 		moreItemsTop = false,
-		selectedValueArray: Array<unknown> = [],
+		selectedValueArray: Array<any> = [],
 		/* addon on items constructor */
 		itemAddonText = '', //similar to itemsConstructor, set your object KEY
 		itemAddonTextClass = '',
@@ -140,11 +140,12 @@
 	};
 
 	const updateActive = (where) => {
+		console.log(where);
+
 		for (let item of items) {
-			debugger;
 			if (selectedValueArray.length > 0) {
 				for (let selectedValueArrayItem of selectedValueArray as any) {
-					if (selectedValueArrayItem[itemValueKey] === item[itemValueKey]) {
+					if (selectedValueArrayItem && selectedValueArrayItem[itemValueKey] === item[itemValueKey]) {
 						item._active = true;
 						if (selectedValue2 && selectedValueArrayItem[itemValue2Key] !== item[itemValue2Key]) {
 							item._active = false;
@@ -344,6 +345,15 @@
 			navBGSet(selectedValue);
 		}
 
+		console.log(selectedValueArray, selectedValue);
+		if (!multiple && selectedValueArray.length) {
+			let i: any = 0;
+			for (i in selectedValueArray as any) {
+				if (selectedValueArray[i][itemValueKey] !== selectedValue) {
+					selectedValueArray.splice(i, 1);
+				}
+			}
+		}
 		updateActive('329');
 	}
 
@@ -479,6 +489,10 @@
 			isMounted = true;
 		}, 50);
 	});
+
+	// onDestroy(async () => {
+	// 	updateActive('484');
+	// });
 
 	const animate = (node: any = '', args: any) => (args.animateCondition ? fly(node, args) : fly(node, { duration: 0 }));
 

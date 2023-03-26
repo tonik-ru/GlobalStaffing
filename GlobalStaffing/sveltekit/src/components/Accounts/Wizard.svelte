@@ -88,6 +88,13 @@
 			</div>
 		</div>
 
+		<span
+			on:click={() => {
+				accounts.resetWizard();
+				accounts.init();
+			}}>reset</span
+		>
+
 		<div id="nw_wiz" class="row g-4 g-md-3">
 			<!-- {#if !advancedMode} -->
 			<div class="col-12">

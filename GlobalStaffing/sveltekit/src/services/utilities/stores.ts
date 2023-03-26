@@ -204,7 +204,7 @@ class StoreObject extends StoreObjectData {
 	store: any; // select existing writable store
 }
 class MultiStoreObject {
-	store: any; // select existing writable store
+	store = {} as Writable<any> | undefined; // select existing writable store
 	set: any;
 }
 export class UpdateStore extends StoreObject {
@@ -302,39 +302,43 @@ export class MultiUpdateStore extends MultiStoreObject {
 	update = () => {
 		if (this.store != undefined) {
 			this.store.update((value: any) => {
-				for (const set of this.set) {
-					if (!set) continue;
-					if (set.object) {
-						if (set.key) {
-							if (set.key.split('.').length > 1) {
-								const selector = set.key.split('.');
-								if (selector.length == 1) {
-									value[set.object][selector[0]] = set.value;
-								} else if (selector.length == 2) {
-									value[set.object][selector[0]][selector[1]] = set.value;
-								} else if (selector.length == 3) {
-									value[set.object][selector[0]][selector[1]][selector[2]] = set.value;
+				if (Array.isArray(this.set)) {
+					for (const set of this.set) {
+						if (!set) continue;
+						if (set.object) {
+							if (set.key) {
+								if (set.key.split('.').length > 1) {
+									const selector = set.key.split('.');
+									if (selector.length == 1) {
+										value[set.object][selector[0]] = set.value;
+									} else if (selector.length == 2) {
+										value[set.object][selector[0]][selector[1]] = set.value;
+									} else if (selector.length == 3) {
+										value[set.object][selector[0]][selector[1]][selector[2]] = set.value;
+									}
+								} else {
+									value[set.object][set.key] = set.value;
 								}
 							} else {
-								value[set.object][set.key] = set.value;
+								if (set.object.split('.').length > 1) {
+									const selector = set.object.split('.');
+									if (selector.length == 1) {
+										value[selector[0]] = set.value;
+									} else if (selector.length == 2) {
+										value[selector[0]][selector[1]] = set.value;
+									} else if (selector.length == 3) {
+										value[selector[0]][selector[1]][selector[2]] = set.value;
+									}
+								} else {
+									value[set.object] = set.value;
+								}
 							}
 						} else {
-							if (set.object.split('.').length > 1) {
-								const selector = set.object.split('.');
-								if (selector.length == 1) {
-									value[selector[0]] = set.value;
-								} else if (selector.length == 2) {
-									value[selector[0]][selector[1]] = set.value;
-								} else if (selector.length == 3) {
-									value[selector[0]][selector[1]][selector[2]] = set.value;
-								}
-							} else {
-								value[set.object] = set.value;
-							}
+							value = set.value;
 						}
-					} else {
-						value = set.value;
 					}
+				} else {
+					value = this.set;
 				}
 				this.store = undefined;
 				this.set = undefined;
