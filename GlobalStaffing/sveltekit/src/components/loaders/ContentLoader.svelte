@@ -54,8 +54,17 @@
 	.ContentLoaderRaw {
 		opacity: 0;
 		transform: translateZ(0);
-		animation: fadeIn 0.2s;
+		animation: fadeIn 0.1s;
 		animation-delay: 0.1s;
 		animation-fill-mode: forwards;
+	}
+
+	@keyframes fadeIn {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
 	}
 </style>
