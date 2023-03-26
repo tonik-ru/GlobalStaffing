@@ -34,6 +34,7 @@
 		ticket: boolean | undefined = undefined,
 		preselectItem: boolean | number = nav ? true : false,
 		preserveSelectedValue = false,
+		allowDeselect = false,
 		coins = false,
 		iconPosition: string = nav ? 'left' : '', //left
 		iconSize: number = nav ? 18 : 22,
@@ -69,6 +70,7 @@
 		showNavSelected = true,
 		userInteraction = false,
 		prevValue: string | number | undefined,
+		prevValue2: string | number | undefined,
 		originalDataSelectedValue: string | number | undefined = undefined,
 		preselected: string | number | undefined = undefined,
 		currentItems: Array<[]> = [],
@@ -84,6 +86,16 @@
 			selectedValue = value;
 			selectedValue2 = value2;
 
+			if (allowDeselect && prevValue && prevValue === selectedValue && !multiple && (!selectedValue2 || (selectedValue2 && selectedValue2 === prevValue2))) {
+				selectedValue = undefined;
+				selectedValue2 = undefined;
+				selectedValueArray = [];
+				updateActive('91');
+				prevValue = selectedValue;
+				prevValue2 = selectedValue2;
+				return;
+			}
+
 			let selectedItem = items.find((item: any) => item[itemValueKey] === selectedValue);
 			if (selectedItem) {
 				let selObject = {
@@ -93,20 +105,20 @@
 					selObject[itemValue2Key] = selectedValue2;
 				}
 				selectedValueArray = [selObject];
-				updateActive();
 			}
 
 			if (selectedValue !== undefined && prevValue == selectedValue) {
 				checked = true;
-				updateActive();
 				dispatch('select');
 				navBGSet(selectedValue);
+				prevValue = selectedValue;
+				prevValue2 = selectedValue2;
+				updateActive('112');
 				return;
 			}
 			checked = selectedValue !== undefined ? true : false;
 
 			if (checked) {
-				updateActive();
 				dispatch('select');
 				navBGSet(selectedValue);
 			}
@@ -116,27 +128,39 @@
 			if (multiple || valueToArray) {
 				handleValueArray(selectedValue, selectedValue2);
 			}
-			updateActive();
 		}
+
+		updateActive('129');
+		prevValue = selectedValue;
+		prevValue2 = selectedValue2;
 
 		setTimeout(() => {
 			userInteraction = false;
 		}, 50);
 	};
 
-	const updateActive = () => {
+	const updateActive = (where) => {
 		for (let item of items) {
+			debugger;
 			if (selectedValueArray.length > 0) {
 				for (let selectedValueArrayItem of selectedValueArray as any) {
 					if (selectedValueArrayItem[itemValueKey] === item[itemValueKey]) {
 						item._active = true;
-						break;
+						if (selectedValue2 && selectedValueArrayItem[itemValue2Key] !== item[itemValue2Key]) {
+							item._active = false;
+						}
+						if (item._active) {
+							break;
+						}
 					} else {
 						item._active = false;
 					}
 				}
 			} else {
 				item._active = item[itemValueKey] === selectedValue ? true : false;
+				if (selectedValue2 && item._active) {
+					item._active = item[itemValue2Key] === selectedValue2 ? true : false;
+				}
 			}
 		}
 		items = items;
@@ -239,6 +263,11 @@
 			selectedValueArray = selectedValueArray;
 		}
 
+		if (!selectedValueArray.length) {
+			selectedValue = undefined;
+			selectedValue2 = undefined;
+		}
+
 		if (selectedValueArray.length) {
 			checked = true;
 		} else {
@@ -252,7 +281,7 @@
 		selectedValue = undefined;
 		selectedValue2 = undefined;
 		selectedValueArray = [];
-		updateActive();
+		updateActive('266');
 	}
 
 	$: {
@@ -315,10 +344,7 @@
 			navBGSet(selectedValue);
 		}
 
-		if (selectedValue !== undefined) {
-			prevValue = selectedValue;
-		}
-		updateActive();
+		updateActive('329');
 	}
 
 	$: if (isMounted && multiple && maxSelect && maxSelect !== prevMaxSelect) {
@@ -374,6 +400,7 @@
 
 			if (selectedValue !== undefined && prevValue !== selectedValue) {
 				prevValue = selectedValue;
+				prevValue2 = selectedValue2;
 				dispatch('select');
 			}
 			navBGSet(selectedValue);
@@ -405,7 +432,7 @@
 			}
 		}
 
-		updateActive();
+		updateActive('416');
 	};
 
 	const runItemsConstructor = () => {

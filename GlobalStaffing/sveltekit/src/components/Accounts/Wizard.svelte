@@ -174,12 +174,12 @@
 							]} />
 					</div> -->
 					<div class="col-12">
-						{JSON.stringify($AccountsInterface.account.coins)}
 						<ToggleButton
 							label="Coins *"
 							multiple={isBBWallet}
 							coins
 							required
+							allowDeselect
 							preselectItem={false}
 							items={$publicTokens}
 							itemsConstructor="text:coinCode,value:coinCode,value2:network,sub:network"
