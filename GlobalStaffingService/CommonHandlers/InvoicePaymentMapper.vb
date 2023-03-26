@@ -39,7 +39,7 @@ Public Class InvoicePaymentMapper
                     If DT.rows(0)("foundID") > 0 AndAlso rInvoice("emailAddress").ToString <> "" Then
                         Dim themeURL = rInvoice("url").ToString
                         Dim theme = Global.GlobalStaffing.SessionBasket.CurrentTheme(themeURL)
-                        theme.SendEmail(rInvoice("emailAddress").ToString, $"Payment Confirmation. Invoice: {rInvoice("accountingDocId")}", $"<p>Thank you for submitting a payment of {FormatCurrency(amountFiat)}.</p><p>We appreciate your business and thank you for being a loyal customer of Wattum Management Inc.</p><p>Sincerely,<br/>Wattum Management Team</p>", "")
+                        theme.SendEmail(rInvoice("emailAddress").ToString, $"Payment Confirmation. Invoice: {rInvoice("accountingDocId")}", $"<p>Thank you for submitting a payment of {FormatCurrency(amountFiat)}.</p><p>We appreciate your business and thank you for being a loyal customer of {rInvoice("fromCompany").ToString}.</p><p>Sincerely,<br/>{rInvoice("fromCompany").ToString} Team</p>", "")
                     End If
                 End If
             Next

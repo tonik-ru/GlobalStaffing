@@ -330,8 +330,8 @@ Public Class NftFeeHandler
 
                                 Dim totalFiat As Decimal = fees.Sum(Function(x) x.totalFiat)
                                 Dim toTotalCoin As Decimal = fees.Sum(Function(x) x.totalCoin)
-
-                                Profile = Await GetProfileAsync(customerID, "Service Fee", rNFT("vendorCoinCode"), rNFT("vendorNetwork"), "Wattum Management Inc.", "200 S Biscayne Blvd", "20th Floor", "Miami", "FL", 33131, "US").ConfigureAwait(False)
+                                '"Wattum Management Inc.",
+                                Profile = Await GetProfileAsync(customerID, "Service Fee", rNFT("vendorCoinCode"), rNFT("vendorNetwork"), rNFT("company").ToString, rNFT("address1").ToString, rNFT("address2").ToString, rNFT("city").ToString, rNFT("state").ToString, rNFT("zip").ToString, rNFT("country").ToString).ConfigureAwait(False)
 
                                 Dim PrivateInvoice = New GlobalStaffing.Invoice
                                 PrivateInvoice.addressID = Profile.addressID
@@ -585,10 +585,10 @@ Public Class NftFeeHandler
 
                         If notEnoughWarning Then
                             subject = "You Hosting Account needs attention"
-                            body = $"<p>Your Hosting account ran out of funds and recent invoice was covered by mined coin.  Please replenish your hosting account if you would like to continue to pay your hosting bill with different coin.</p><p>We appreciate your business And thank you For being a loyal customer Of Wattum Management Inc.</p><p>Sincerely,<br/>Wattum Management Team</p>"
+                            body = $"<p>Your Hosting account ran out Of funds And recent invoice was covered by mined coin.  Please replenish your hosting account If you would Like To Continue To pay your hosting bill With different coin.</p><p>We appreciate your business And thank you For being a loyal customer Of {rNFT("company").ToString}</p><p>Sincerely, <br/>{rNFT("company").ToString} Team</p>"
                         ElseIf mayRunOutWarning Then
-                            subject = "You Hosting Account may ran out of funds soon"
-                            body = $"<p>Your Hosting account balance is low and might not be enough to cover next hosting invoice.  Please replenish your hosting account if you would like to continue to pay your hosting bill with different coin.</p><p>We appreciate your business And thank you For being a loyal customer Of Wattum Management Inc.</p><p>Sincerely,<br/>Wattum Management Team</p>"
+                            subject = "You Hosting Account may ran out Of funds soon"
+                            body = $"<p>Your Hosting account balance Is low And might Not be enough To cover Next hosting invoice.  Please replenish your hosting account If you would Like To Continue To pay your hosting bill With different coin.</p><p>We appreciate your business And thank you For being a loyal customer Of {rNFT("company").ToString}.</p><p>Sincerely, <br/>{rNFT("company").ToString} Team</p>"
                         End If
                         theme.SendEmail(rC("emailAddress").ToString, subject, body, "")
                     End If
@@ -604,7 +604,7 @@ Public Class NftFeeHandler
         Dim DT As DataTable = (Await SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)).Tables(0)
         Dim rows As DataRow() = DT.Select("name = '" & Name & "'")
 
-        If rows.Count > 0 Then
+                                If rows.Count > 0 Then
             Return New DestinationProfile(rows(0))
         Else
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)

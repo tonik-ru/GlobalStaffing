@@ -2807,12 +2807,12 @@ ALTER proc [dbo].[spGetNFTforFee]
 as
 	SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
-	declare @nfts table (nftID int, customerID int, totalCoin decimal(38, 18), totalFiat money, 
+	declare @nfts table (nftID int, customerID int, ownerCustomerID int, totalCoin decimal(38, 18), totalFiat money, 
 						lastServiceBillDate datetime, lastVendorBillDate datetime, lastDepositID int, extServiceFeeID int, extHostingFeeID int, extHostingFeeMinCoin nvarchar(6), extHostingFeeMaxCoin nvarchar(6),
 						prefFromWallet nvarchar(50), prefFromWalletBB nvarchar(50), prefFromCoinCode nvarchar(20), prefFromNetwork nvarchar(20), prefFromAccounID int )
 
-	insert into @nfts (nftID,customerID,totalCoin,totalFiat,lastServiceBillDate,lastVendorBillDate,lastDepositID,extServiceFeeID,extHostingFeeID)
-	select 'nftID' = i.tokenId, tC.customerID,
+	insert into @nfts (nftID,customerID,ownerCustomerID,totalCoin,totalFiat,lastServiceBillDate,lastVendorBillDate,lastDepositID,extServiceFeeID,extHostingFeeID)
+	select 'nftID' = i.tokenId, tC.customerID, n.customerID,
 		'totalCoin'=sum(d.amountCoin), 'totalFiat'=sum(d.amountFiat),
 		'lastServiceBillDate' = isnull(
 								(select max(f.createDate) from nftIncomeDistributionFees f inner join transactions t on f.feeTransactionID = t.id and t.confirmStatus != 3 and t.customerID = tc.customerID where f.nftID =i.tokenId and f.feeTypeID=1), --new way
@@ -2827,13 +2827,14 @@ as
 		'extHostingFeeID' = case when max(tc.ID) > max(tHosting.id) then null else max(tHosting.id) end
 	from nftIncomeDistribution d 
 		inner join nftIncome i on i.id = d.nftIncomeId 
+		inner join customerNft n on n.id = i.tokenId 
 		inner join transactions tD on d.transactionId = tD.id
 		inner join transactions tC on tD.txIDBB = tC.txIDBB and tC.type=1 and tC.confirmStatus != 3
 		left join transactions tHosting on tHosting.parentTransactionID = tC.id and tHosting.notes = 'hosting' and tHosting.confirmStatus != 3 and tHosting.id > d.transactionId 
 		left join transactions tService on tService.parentTransactionID = tC.id and tService.notes = 'service' and tService.confirmStatus != 3 and tService.id > d.transactionId 
 	where feeIssued is null
 	and d.status = 100
-	group by i.tokenId, tC.customerID
+	group by i.tokenId, tC.customerID, n.customerID 
 
 	update @nfts set
 		prefFromAccounID = app.preferredFeeAccountID,
@@ -2872,6 +2873,7 @@ as
 			extServiceFeeID,extHostingFeeID,extHostingFeeMinCoin,extHostingFeeMaxCoin,
 			nfts.customerID, totalCoin, totalFiat,
 			c.fiatCode,
+			minter.company,minter.address1,minter.address2,minter.city,minter.state,minter.zip,minter.country,
 			locationCost,
 			prefFromAccounID,
 			prefFromWallet,
@@ -2888,6 +2890,7 @@ as
 	from customerNft n inner join @nfts nfts on n.id = nfts.nftID
 		inner join customerNftLocation loc on loc.id = n.locationID 
 		inner join customer c on c.id = nfts.customerID 
+		inner join customer minter on minter.id = nfts.ownerCustomerID 
 		left join customerApp sApp on sApp.id = n.serviceAppID 
 		left join customerApp vApp on vApp.id = n.vendorAppID 
 		left join (select distinct customerid, bankID from vCustomerApp where isCredit=1) as cAppCredit on n.customerID = cAppCredit.customerID 
@@ -8303,7 +8306,7 @@ else
 	select 'foundID' = isnull(@foundID,0), 'settled' = 0
 GO
 
-ALTER   proc [dbo].[spGetInvoiceForProcess]
+ALTER proc [dbo].[spGetInvoiceForProcess]
 as
 	declare @ids table (id int, paidAmount decimal(38,10), paidAmountFiat money, totalFiat money, taskCreateDate datetime)
 
@@ -8318,7 +8321,8 @@ as
 
 	select i.taskID,i.customerID 'toCustomerID', i.fromCustomerID, i.toAccountID, ad.emailAddress,th.url, i.accountingDocId,
 	app.bankID 'toWallet', app.bankName 'toCoinCode', app.network 'toNetwork', i.taskCreateDate, c.fiatCode, 
-	ids.*
+	ids.*,
+	c.company 'fromCompany'
 	from payoutInvoice i inner join @ids ids on i.id = ids.id 
 		inner join customerAccount a on a.id = i.toAccountID 
 		inner join vCustomerApp app on app.groupID = a.appGroupID 
