@@ -120,7 +120,7 @@
 	// Clear if value unmasked set to none
 	$: if (isMounted && valueUnmasked !== prevValueUnmasked && ref && !programmaticUpdate) {
 		programUpdate();
-		if (value === prevValue && prevValueUnmasked !== valueUnmasked && valueUnmasked === '') {
+		if (value === prevValue && prevValueUnmasked !== valueUnmasked &&( valueUnmasked === '' ||valueUnmasked === null)) {
 			handleFormat(true);
 		}
 

@@ -71,6 +71,7 @@
 		userInteraction = false,
 		prevValue: string | number | undefined,
 		prevValue2: string | number | undefined,
+		prevMultiple = false,
 		originalDataSelectedValue: string | number | undefined = undefined,
 		preselected: string | number | undefined = undefined,
 		currentItems: Array<[]> = [],
@@ -79,8 +80,8 @@
 	const dispatch = createEventDispatcher();
 
 	const handleSelect = (item) => {
-		const value = item[itemValueKey] || undefined;
-		const value2 = item[itemValue2Key] || undefined;
+		const value = item[itemValueKey] !== undefined ? item[itemValueKey] : undefined;
+		const value2 = item[itemValue2Key] !== undefined ? item[itemValue2Key] : undefined;
 		userInteraction = true;
 		if (!multiple && !valueToArray) {
 			selectedValue = value;
@@ -109,7 +110,7 @@
 
 			if (selectedValue !== undefined && prevValue == selectedValue) {
 				checked = true;
-				dispatch('select');
+				dispatchSelect();
 				navBGSet(selectedValue);
 				prevValue = selectedValue;
 				prevValue2 = selectedValue2;
@@ -119,7 +120,7 @@
 			checked = selectedValue !== undefined ? true : false;
 
 			if (checked) {
-				dispatch('select');
+				dispatchSelect();
 				navBGSet(selectedValue);
 			}
 		} else {
@@ -275,14 +276,18 @@
 			checked = false;
 		}
 
-		dispatch('select');
+		dispatchSelect();
 	};
 
-	$: if ((multiple || !multiple) && isMounted) {
-		selectedValue = undefined;
-		selectedValue2 = undefined;
-		selectedValueArray = [];
-		updateActive('266');
+	$: if (multiple !== prevMultiple) {
+		if ($$props.selectedValueArray !== undefined) {
+			debugger;
+			selectedValue = undefined;
+			selectedValue2 = undefined;
+			selectedValueArray = [];
+			updateActive('266');
+		}
+		prevMultiple = multiple;
 	}
 
 	$: {
@@ -292,11 +297,13 @@
 		}
 		let itemsChanged = false;
 
-		if (!isMounted && selectedValue) {
-			originalDataSelectedValue = selectedValue;
+		if (!isMounted && $$props.selectedValue) {
+			originalDataSelectedValue = $$props.selectedValue;
 			// SELECTED VALUE FROM DATA (CASES LIKE EDIT MODES)
 		}
 
+		if (selectedValue && originalDataSelectedValue && selectedValue !== originalDataSelectedValue) {
+		}
 		if (!preserveSelectedValue && !userInteraction && isMounted) {
 			// if items are updated it resets selectedValue and runs as on onMount
 			if (selectedValue != undefined && items.length > 0 && !fastCompare(currentItems, items)) {
@@ -361,6 +368,7 @@
 				selectedValue2 = undefined;
 			}
 		}
+
 		updateActive('329');
 	}
 
@@ -375,7 +383,7 @@
 				checked = true;
 				navBGSet(selectedValue);
 				if (forceInitialRun) {
-					dispatch('select');
+					dispatchSelect();
 				}
 				return;
 			}
@@ -418,7 +426,7 @@
 			if (selectedValue !== undefined && prevValue !== selectedValue) {
 				prevValue = selectedValue;
 				prevValue2 = selectedValue2;
-				dispatch('select');
+				dispatchSelect();
 			}
 			navBGSet(selectedValue);
 		} else {
@@ -450,6 +458,17 @@
 		}
 
 		updateActive('416');
+	};
+
+	const dispatchSelect = () => {
+		console.log(selectedValue);
+		let sendSelect = true;
+		if (selectedValue && $$props.selectedValue === selectedValue) {
+			sendSelect = false;
+		}
+		if (sendSelect) {
+			dispatch('select');
+		}
 	};
 
 	const runItemsConstructor = () => {

@@ -53,8 +53,9 @@ class PaymentMethodsObjects {
 		wireApps: [] as tApps,
 		exchangeTypes: {
 			exchangeTypes: [] as Array<iLookupItem>,
-			exchangeProviders: [] as Array<iLookupItem>
-		}
+			exchangeProviders: [] as Array<iLookupItem>,
+			directRoute: false
+		} satisfies tAvailableExchangeProvidersResult
 	};
 }
 
@@ -104,8 +105,7 @@ class PaymentMethods extends PaymentMethodsObjects {
 		balanceConvertedToWorkingCoin: '',
 		enterDynamicWalletAddress: false,
 		dynamicWalletAddress: '',
-		accountsNeedsReloading: false,
-		exchangeTypesRequired: true
+		accountsNeedsReloading: false
 	};
 
 	transactionInput: iCreateTransactionPayload = {
@@ -128,7 +128,7 @@ class PaymentMethods extends PaymentMethodsObjects {
 			coinCode: '',
 			network: ''
 		},
-		direction: undefined,
+		direction: 1,
 		gurantee: false,
 		amount: null,
 		prefill: undefined,
@@ -342,7 +342,7 @@ export class Payments {
 		_PaymentsInterface.ui.showDoneButton = false;
 		_PaymentsInterface.ui.doneButtonFunction = undefined;
 		_PaymentsInterface.ui.enterDynamicWalletAddress = false;
-		_PaymentsInterface.ui.exchangeTypesRequired = await this.checkExchangeTypesRequirement(_PaymentsInterface);
+		// _PaymentsInterface.ui.exchangeTypesRequired = await this.checkExchangeTypesRequirement(_PaymentsInterface);
 
 		if (next) {
 			if (_PaymentsInterface.ui.transactionSuccess) {
@@ -362,20 +362,15 @@ export class Payments {
 						}
 						_PaymentsInterface.objects.availableAssets = await this.extractAssets();
 					} else if (activeStep == 2) {
-						if (_PaymentsInterface.ui.exchangeTypesRequired) {
-							const availableExchangeProvidersInput = {
-								fromCoinCode: _PaymentsInterface.transactionInput.fromCoin.coinCode,
-								fromNetwork: _PaymentsInterface.transactionInput.fromCoin.network,
-								toCoinCode: _PaymentsInterface.transactionInput.toCoin.coinCode,
-								toNetwork: _PaymentsInterface.transactionInput.toCoin.network,
-								fromAccountID: _PaymentsInterface.transactionInput.fromAccountID,
-								toAccountID: _PaymentsInterface.transactionInput.toAccountID
-							};
-							if (availableExchangeProvidersInput.fromCoinCode !== availableExchangeProvidersInput.toCoinCode) {
-								await this.availableExchangeProviders(availableExchangeProvidersInput);
-							}
-						}
-
+						const availableExchangeProvidersInput = {
+							fromCoinCode: _PaymentsInterface.transactionInput.fromCoin.coinCode,
+							fromNetwork: _PaymentsInterface.transactionInput.fromCoin.network,
+							toCoinCode: _PaymentsInterface.transactionInput.toCoin.coinCode,
+							toNetwork: _PaymentsInterface.transactionInput.toCoin.network,
+							fromAccountID: _PaymentsInterface.transactionInput.fromAccountID,
+							toAccountID: _PaymentsInterface.transactionInput.toAccountID
+						};
+						await this.availableExchangeProviders(availableExchangeProvidersInput);
 						estimate = await this.estimateAmount();
 						if (!estimate || !estimate.toAmount) return;
 
@@ -655,22 +650,18 @@ export class Payments {
 							}
 						}
 					} else if (activeStep == 3) {
-						if (_PaymentsInterface.ui.exchangeTypesRequired) {
-							const availableExchangeProvidersInput = {
-								fromCoinCode: _PaymentsInterface.transactionInput.fromCoin.coinCode,
-								fromNetwork: _PaymentsInterface.transactionInput.fromCoin.network,
-								toCoinCode: _PaymentsInterface.transactionInput.toCoin.coinCode,
-								toNetwork: _PaymentsInterface.transactionInput.toCoin.network,
-								profileID: _PaymentsInterface.profile.id,
-								fromAccountID: _PaymentsInterface.transactionInput.fromAccountID
-							};
-							if (availableExchangeProvidersInput.fromCoinCode !== availableExchangeProvidersInput.toCoinCode) {
-								const availableExchangeProviders = await this.availableExchangeProviders(availableExchangeProvidersInput);
-								if (_PaymentsInterface.profile.data) {
-									_PaymentsInterface.transactionInput.exchangeProviderType = _PaymentsInterface.profile.data.preferredExchangeProviderType;
-									_PaymentsInterface.transactionInput.exchangeProviderAppID = _PaymentsInterface.profile.data.preferredExchangeProviderAppID;
-								}
-							}
+						const availableExchangeProvidersInput = {
+							fromCoinCode: _PaymentsInterface.transactionInput.fromCoin.coinCode,
+							fromNetwork: _PaymentsInterface.transactionInput.fromCoin.network,
+							toCoinCode: _PaymentsInterface.transactionInput.toCoin.coinCode,
+							toNetwork: _PaymentsInterface.transactionInput.toCoin.network,
+							profileID: _PaymentsInterface.profile.id,
+							fromAccountID: _PaymentsInterface.transactionInput.fromAccountID
+						};
+						const availableExchangeProviders = await this.availableExchangeProviders(availableExchangeProvidersInput);
+						if (_PaymentsInterface.profile.data) {
+							_PaymentsInterface.transactionInput.exchangeProviderType = _PaymentsInterface.profile.data.preferredExchangeProviderType;
+							_PaymentsInterface.transactionInput.exchangeProviderAppID = _PaymentsInterface.profile.data.preferredExchangeProviderAppID;
 						}
 						estimate = await this.estimateAmount();
 						if (!estimate) return;
@@ -725,7 +716,7 @@ export class Payments {
 				case 0: {
 					if (activeStep == 1) {
 						_PaymentsInterface.ui.balanceConvertedToWorkingCoin = '';
-					} else if (activeStep == 2) {
+					} else if (activeStep === 2) {
 						const _PaymentsInterfaceReset = await this.resetWizard(wizardType, true, false);
 						_PaymentsInterface.objects = _PaymentsInterfaceReset.objects;
 					}
@@ -819,7 +810,7 @@ export class Payments {
 						_PaymentsInterface.ui.selectDestination = !_PaymentsInterface.ui.ignoreRecipient;
 						_PaymentsInterface.ui.profileSetRecipientUpdate = false;
 
-						await this.resetTransactionInput();
+						await this.resetTransactionInput(true);
 
 						//let recipients = await this.recipientsGet();
 						await this.recipientGet(_PaymentsInterface.recipient.id);
@@ -1164,10 +1155,10 @@ export class Payments {
 		];
 		multiUpdateStore.update();
 
-		await this.changeDirection();
+		await this.changeDirection(true);
 	};
 
-	changeDirection = async () => {
+	changeDirection = async (clearAmount = true) => {
 		const _PaymentsInterface = get(PaymentsInterface);
 
 		const direction = _PaymentsInterface.transactionInput.direction; // sending 1, receiving 2
@@ -1187,7 +1178,7 @@ export class Payments {
 		updateStore.value = _PaymentsInterface.transactionInput;
 		updateStore.update();
 
-		await this.changeCoinCurrency();
+		await this.changeCoinCurrency(clearAmount);
 		this.focusAmountInput();
 	};
 
@@ -1223,9 +1214,11 @@ export class Payments {
 		return assetItems;
 	};
 
-	changeCoinCurrency = async () => {
+	changeCoinCurrency = async (clearAmount = true) => {
 		const _PaymentsInterface = get(PaymentsInterface);
-		_PaymentsInterface.transactionInput.amount = null;
+		if (clearAmount) {
+			_PaymentsInterface.transactionInput.amount = null;
+		}
 		_PaymentsInterface.ui.amountFormat = `currency-${_PaymentsInterface.transactionInput.coinCurrency.coinCode}`;
 
 		if (!_PaymentsInterface.transactionInput.coinCurrency.coinCode) return;
@@ -1717,7 +1710,8 @@ export class Payments {
 	}) => {
 		const exchangeTypes: tAvailableExchangeProvidersResult = {
 			exchangeTypes: [],
-			exchangeProviders: []
+			exchangeProviders: [],
+			directRoute: false
 		};
 		const response = await fetch.POSTJSON('AvailableExchangeProviders', AvailableExchangeProvidersInput, { cache: true, cacheMaxAgeSeconds: 10 });
 		let res = {} as tAvailableExchangeProvidersResult;
@@ -1726,6 +1720,7 @@ export class Payments {
 
 			exchangeTypes.exchangeTypes = res.exchangeTypes;
 			exchangeTypes.exchangeProviders = res.exchangeProviders;
+			exchangeTypes.directRoute = res.directRoute;
 
 			multiUpdateStore.store = PaymentsInterface;
 			multiUpdateStore.set = [{ object: 'objects.exchangeTypes', value: exchangeTypes }];
@@ -1852,7 +1847,7 @@ export class Payments {
 		return _resetRecipient;
 	};
 
-	resetTransactionInput = async () => {
+	resetTransactionInput = async (preserveAmount = false) => {
 		const _PaymentsInterface = get(PaymentsInterface);
 		const _PaymentsMethods = new PaymentMethods();
 		const _resetTransactionInput = _PaymentsMethods.transactionInput;
@@ -1860,6 +1855,11 @@ export class Payments {
 		// keep from account selected so wizard doesn't crash on reinit from 2nd step
 		_resetTransactionInput.fromAccountID = _PaymentsInterface.transactionInput.fromAccountID;
 		_resetTransactionInput.fromCoin = _PaymentsInterface.transactionInput.fromCoin;
+
+		if (preserveAmount) {
+			_resetTransactionInput.amount = _PaymentsInterface.transactionInput.amount;
+			_resetTransactionInput.direction = _PaymentsInterface.transactionInput.direction;
+		}
 
 		updateStore.store = PaymentsInterface;
 		updateStore.object = 'transactionInput';

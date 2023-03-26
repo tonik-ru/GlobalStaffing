@@ -106,7 +106,7 @@
 	</div>
 	<div class="wfc minW60 mminW80 mx-auto mt-4">
 		<table class="wiz_t_estimate_tbl w100">
-			{#if $PaymentsInterface.ui.exchangeTypesRequired && $PaymentsInterface.objects.exchangeTypes.exchangeTypes.length}
+			{#if !$PaymentsInterface.objects.exchangeTypes.directRoute && $PaymentsInterface.objects.exchangeTypes.exchangeTypes.length}
 				<tr>
 					<td>Exchange Type:</td>
 					<td class="ps-3">
@@ -135,7 +135,7 @@
 						</td>
 					</tr>
 				{/if}
-			{:else if $PaymentsInterface.ui.exchangeTypesRequired && !$PaymentsInterface.objects.exchangeTypes.exchangeTypes.length}
+			{:else if !$PaymentsInterface.objects.exchangeTypes.directRoute && !$PaymentsInterface.objects.exchangeTypes.exchangeTypes.length}
 				<tr>
 					<td colspan="2">
 						<div class="d-flex ai-c jc-c js-c gap-2">
@@ -146,7 +146,7 @@
 				</tr>
 			{/if}
 
-			{#if !$PaymentsInterface.ui.exchangeTypesRequired || ($PaymentsInterface.ui.exchangeTypesRequired && $PaymentsInterface.objects.exchangeTypes.exchangeTypes.length)}
+			{#if $PaymentsInterface.objects.exchangeTypes.directRoute || (!$PaymentsInterface.objects.exchangeTypes.directRoute && $PaymentsInterface.objects.exchangeTypes.exchangeTypes.length)}
 				{#if isBankWithdraw}
 					<tr>
 						<td>Wire Note:</td>

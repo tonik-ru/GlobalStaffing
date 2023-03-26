@@ -208,6 +208,7 @@ declare global {
 	type tAvailableExchangeProvidersResult = {
 		exchangeTypes: Array<iLookupItem>;
 		exchangeProviders: Array<iLookupItem>;
+		directRoute: boolean;
 	};
 
 	type tCreateTransactionResult = {

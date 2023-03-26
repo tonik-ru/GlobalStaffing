@@ -188,7 +188,7 @@
 								iconSize={18}
 								items={$PaymentsInterface.ui.wizardStepsBar.transfer}
 								bind:selectedValue={$PaymentsInterface.transactionInput.direction}
-								on:select={() => payments.changeDirection()}
+								on:select={() => payments.changeDirection(true)}
 							/>
 						{:else}
 							<h6 class="w100 text-center m0 p0 lh-1">

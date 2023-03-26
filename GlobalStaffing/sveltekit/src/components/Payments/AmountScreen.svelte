@@ -4,9 +4,9 @@
 	import Data from '../../services/utilities/data';
 	import { FormatString } from '../../services/utilities/format';
 	import { isSafe, device } from '../../services/utilities/general';
-	import { PaymentsInterface } from './services';
+	import { PaymentsInterface, type Payments } from './services';
 
-	export let payments: any = [];
+	export let payments: Payments;
 
 	onMount(async () => {});
 
@@ -25,7 +25,6 @@
 		</div>
 	{/if}
 	<div class="w100 p-r">
-		<!-- {$PaymentsInterface.transactionInput.amount} -->
 		<Input
 			id="wiz_amount"
 			type="text"
@@ -49,7 +48,7 @@
 				bind:selectedValue={$PaymentsInterface.transactionInput.coinCurrency.coinCode}
 				bind:selectedValue2={$PaymentsInterface.transactionInput.coinCurrency.network}
 				on:select={() => {
-					payments.changeCoinCurrency();
+					payments.changeCoinCurrency(true);
 					document.getElementById('wiz_amount')?.focus();
 				}}
 			/>
