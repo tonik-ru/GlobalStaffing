@@ -130,10 +130,10 @@
 								let ids: string[] = [];
 								let children = _sortable.el.querySelectorAll('div[data-id]');
 								if (children.length > 0) {
-									for (let c of children) {
+									children.forEach(c => {
 										const dataId = c.getAttribute('data-id');
 										if (dataId) ids.push(dataId);
-									}
+									})
 									if (ids.length > 0) {
 										sortResults = await core.sortTags(ids);
 									}
