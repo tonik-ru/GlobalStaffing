@@ -120,7 +120,7 @@
 	// Clear if value unmasked set to none
 	$: if (isMounted && valueUnmasked !== prevValueUnmasked && ref && !programmaticUpdate) {
 		programUpdate();
-		if (value === prevValue && prevValueUnmasked !== valueUnmasked &&( valueUnmasked === '' ||valueUnmasked === null)) {
+		if (value === prevValue && prevValueUnmasked !== valueUnmasked && (valueUnmasked === '' || valueUnmasked === null)) {
 			handleFormat(true);
 		}
 
@@ -132,6 +132,7 @@
 	}
 
 	$: if (autoComplete.length && prevAutoComplete.length != autoComplete.length) {
+		console.log('ac$');
 		initAutoComplete();
 		scanAC(everFocused);
 		prevAutoComplete.length = autoComplete.length;

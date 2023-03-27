@@ -348,7 +348,11 @@ export class Payments {
 			if (_PaymentsInterface.ui.transactionSuccess) {
 				await this.resetWizard(_PaymentsInterface.ui.wizardType);
 				return;
-			} else if (((wizardType === 0 && activeStep === 3) || (wizardType === 1 && activeStep === 4)) && !_PaymentsInterface.objects.exchangeTypes.exchangeTypes.length) {
+			} else if (
+				((wizardType === 0 && activeStep === 3) || (wizardType === 1 && activeStep === 4)) &&
+				!_PaymentsInterface.objects.exchangeTypes.directRoute &&
+				!_PaymentsInterface.objects.exchangeTypes.exchangeTypes.length
+			) {
 				return;
 			}
 			switch (wizardType) {

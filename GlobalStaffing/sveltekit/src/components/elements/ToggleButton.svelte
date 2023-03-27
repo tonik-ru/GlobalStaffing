@@ -462,7 +462,7 @@
 	const dispatchSelect = () => {
 		console.log(selectedValue);
 		let sendSelect = true;
-		if (selectedValue && $$props.selectedValue === selectedValue) {
+		if (selectedValue && $$props.selectedValue === selectedValue && !forceInitialRun) {
 			sendSelect = false;
 		}
 		if (sendSelect) {

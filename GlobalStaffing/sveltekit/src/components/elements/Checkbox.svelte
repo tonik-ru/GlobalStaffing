@@ -54,12 +54,12 @@
 	$: updateGroup(checked);
 
 	function updateChekbox(group: string[]) {
-		if (!group) return;
+		if (!group.length) return;
 		checked = group.indexOf(value) >= 0;
 	}
 
 	function updateGroup(checked: boolean) {
-		if (!group) return;
+		if (!group.length) return;
 		const index = group.indexOf(value);
 		if (checked) {
 			if (index < 0) {
@@ -75,7 +75,7 @@
 	}
 
 	const matchingTextColor = (bgColor: string) => {
-		let color: {bg: string, text: string}[] = colors.filter((c) => c.bg === bgColor);
+		let color: { bg: string; text: string }[] = colors.filter((c) => c.bg === bgColor);
 		if (color.length) {
 			return color[0].text;
 		}
@@ -95,7 +95,7 @@
 	{...$$restProps}
 	style={bgColor && pill && !checked ? `background-color:${bgColor}; color:${matchingTextColor(bgColor)}` : ''}
 >
-	{#if group}
+	{#if group.length}
 		<input {id} type="checkbox" bind:checked {name} bind:group value={value || undefined} />
 	{:else}
 		<input {id} type="checkbox" bind:checked {name} value={value || undefined} />

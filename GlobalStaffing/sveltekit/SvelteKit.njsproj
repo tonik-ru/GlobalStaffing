@@ -69,6 +69,7 @@
     <TypeScriptCompile Include="src\routes\%28dashboard%29\uitest\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28public%29\invoice\+page.ts" />
     <TypeScriptCompile Include="src\routes\+layout.ts" />
+    <TypeScriptCompile Include="src\routes\clear\+page.ts" />
     <TypeScriptCompile Include="src\routes\v0\[slug]\+page.ts" />
     <TypeScriptCompile Include="src\service-worker.ts" />
     <TypeScriptCompile Include="src\services\misc\Boundary\createBoundary.ts" />
@@ -214,6 +215,7 @@
     <Folder Include="src\routes\%28login%29\register\" />
     <Folder Include="src\routes\%28public%29\" />
     <Folder Include="src\routes\%28public%29\invoice\" />
+    <Folder Include="src\routes\clear\" />
     <Folder Include="src\routes\v0\" />
     <Folder Include="src\routes\v0\[slug]\" />
     <Folder Include="src\services\" />

@@ -20,7 +20,7 @@
 
 	<div class="container-fluid p-0 flex-1 d-flex flex-column">
 		<div class="d-flex flex-row flex-1">
-			<div class="{$device.desktop ? '' : 'w100'} bg-default" style={$device.desktop ? 'width:250px;' : ''}>
+			<div class="{$device.desktop ? '' : 'w100'} bg-default" style={$device.desktop ? 'width:250px; min-width:250px' : ''}>
 				<Tabs
 					side
 					wideLayout
@@ -69,7 +69,7 @@
 				</Tabs>
 			</div>
 			{#if $device.desktop}
-				<div class="flex-1 p-4">
+				<div class="flex-1 p-4" style="width:calc(100% - 250px)">
 					<h3 class={$page.data.layoutConfig.headingAbsolutePosition ? 'p-a pt-3' : 'mb-5 mt-3'}>{$page.data.title}</h3>
 					<div class={$page.data.layoutConfig.headingAbsolutePosition ? 'mt-3' : ''}>
 						<slot />

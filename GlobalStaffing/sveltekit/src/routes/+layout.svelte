@@ -124,9 +124,9 @@
 		content="Chimpion created the first ever online banking for the crypto community. Allowing you to safely and securely centralize all your crypto and bank accounts in one place."
 	/>
 	<meta name="appVersion" content="__AppVersion__" />
-	{#if isProduction}
+	<!-- {#if isProduction}
 		<link rel="stylesheet" href="/bba-bundle-__AppVersionND__.css?v=__AppVersion__" />
-	{/if}
+	{/if} -->
 	{#if appStarted}
 		{#if isProduction}
 			<link rel="stylesheet" href="/ContentTheme/{$themeID}/webapp-theme-__AppVersionND__.css?v=__AppVersion__" />
