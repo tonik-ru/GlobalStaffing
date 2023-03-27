@@ -19,6 +19,7 @@
 	import topPageLoader from '../components/loaders/topPageLoader';
 	import { getAllParams } from '../services/utilities/urls';
 	import { page } from '$app/stores';
+	import { LoginLoader } from '../services/loaders';
 
 	const storage = new Storage();
 	let modalOpen = false,
@@ -165,6 +166,8 @@
 			<BSHandler className="app_BSH" />
 		{/if}
 	</div>
+{:else}
+	<LoginLoader />
 {/if}
 
 <!-- {#if !appStarted}

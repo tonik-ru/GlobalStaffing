@@ -362,6 +362,16 @@
 				}
 			});
 
+			if (sItem < 0 && selectedValue === undefined) {
+				if (preselectItem !== false && preselectItem > 0 && items[preselectItem]) {
+					selectedValue = items[preselectItem][itemValueKey];
+					sItem = preselectItem;
+				} else {
+					selectedValue = items[0][itemValueKey];
+					sItem = 0;
+				}
+			}
+
 			selectedIndex = sItem;
 
 			findItemInList = sItem;
@@ -385,6 +395,7 @@
 		// 	debugger;
 		// }
 		// IF NOT PLACEHOLDER SELECT FIRST ITEM IF SELECTION IS NULL
+
 		if (preselectItem !== false && !selectedValue && !selectedItem && placeholder == '' && items.length > 0) {
 			selectedValue = preselectItem !== false && preselectItem > 0 && items[preselectItem] ? items[preselectItem][itemValueKey] : items[0][itemValueKey];
 		}
