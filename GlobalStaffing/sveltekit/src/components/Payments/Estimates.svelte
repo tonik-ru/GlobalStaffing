@@ -3,9 +3,9 @@
 	import { SvgIcon, Modal, ToggleButton, Input, Dropdown, SectionReveal, Steps, Step, Tip, Button, ToggleSwitch, Label, Toggle } from '../../services/elements';
 	import { eDestinationTypes, eProfileSegments } from '../../services/misc/types';
 	import { FormatString } from '../../services/utilities/format';
-	import { PaymentsInterface } from './services';
+	import { PaymentsInterface, type Payments } from './services';
 
-	export const payments: any = [];
+	export let payments: Payments;
 
 	$: isBankWithdraw =
 		$PaymentsInterface.profile.data?.type == eDestinationTypes.Withdraw ||
@@ -117,6 +117,7 @@
 							itemSelectedKey="Selected"
 							required
 							bind:selectedValue={$PaymentsInterface.transactionInput.exchangeProviderType}
+							on:select={() => payments.estimateAmount(true)}
 						/>
 					</td>
 				</tr>
@@ -131,6 +132,7 @@
 								itemSelectedKey="Selected"
 								required
 								bind:selectedValue={$PaymentsInterface.transactionInput.exchangeProviderAppID}
+								on:select={() => payments.estimateAmount(true)}
 							/>
 						</td>
 					</tr>

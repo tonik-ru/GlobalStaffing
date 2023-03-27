@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { ToggleButton, Input, Dropdown, Label, ToggleSwitch } from '../../../services/elements';
 	import { publicTokensConsolidated } from '../../../services/utilities/stores';
-	import { PaymentsInterface } from '../services';
+	import { PaymentsInterface, type Payments } from '../services';
 
 	export let NewProfile: iProfileViewFull & { _dynamicWallet: boolean };
-	export let payments: any;
+	export let payments: Payments;
 
 	let walletAddrPattern: any;
 
@@ -116,6 +116,7 @@
 		required
 		items={$PaymentsInterface.objects.exchangeTypes.exchangeProviders}
 		disabled={!$PaymentsInterface.objects.exchangeTypes.exchangeProviders.length}
+		itemsConstructor="text:Value,value:ID"
 		bind:selectedValue={NewProfile.preferredExchangeProviderAppID}
 	/>
 {/if}

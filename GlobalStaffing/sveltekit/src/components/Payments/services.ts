@@ -869,12 +869,20 @@ export class Payments {
 		multiUpdateStore.update();
 	};
 
-	estimateAmount = async () => {
+	estimateAmount = async (updateStore = false) => {
 		const _PaymentsInterface = get(PaymentsInterface);
 		const response = await fetch.POSTJSON('EstimateTransaction', { transaction: _PaymentsInterface.transactionInput });
 		let res = {} as tEstimateTransactionResult;
 		if (response.ok) {
 			res = await response.json();
+			if (updateStore) {
+				multiUpdateStore.store = PaymentsInterface;
+				multiUpdateStore.set = [
+					{ object: 'objects.transactionSettings.transferEstimate', value: res },
+					{ object: 'transactionInput.fees', value: res.fromFees }
+				];
+				multiUpdateStore.update();
+			}
 		}
 		return res;
 	};
@@ -1705,7 +1713,7 @@ export class Payments {
 		toCoinCode: string;
 		toNetwork: string;
 		profileID?: number;
-		fromAccountID: number;
+		fromAccountID?: number;
 		toAccountID?: number;
 	}) => {
 		const exchangeTypes: tAvailableExchangeProvidersResult = {

@@ -281,7 +281,6 @@
 
 	$: if (multiple !== prevMultiple) {
 		if ($$props.selectedValueArray !== undefined) {
-			debugger;
 			selectedValue = undefined;
 			selectedValue2 = undefined;
 			selectedValueArray = [];

@@ -205,7 +205,7 @@ class StoreObject extends StoreObjectData {
 }
 class MultiStoreObject {
 	store = {} as Writable<any> | undefined; // select existing writable store
-	set: any;
+	set: ({ object?: string; key?: string; value: any } | null)[] | undefined | Array<any> | Record<any, any> = [];
 }
 export class UpdateStore extends StoreObject {
 	update = async () => {

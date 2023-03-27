@@ -125,6 +125,7 @@
 		mountRun = true,
 		isMouseClick = false;
 
+	let itemValuesArray: Array<any> = [];
 	var scrollBar: any = undefined;
 
 	if (disabled) required = false;
@@ -238,6 +239,17 @@
 		selectedValue = selValue;
 	};
 
+	const itemsValuesToArray = async () => {
+		itemValuesArray = [];
+		if (items && items.length > 0) {
+			for (let i of items) {
+				itemValuesArray.push(i[itemValueKey]);
+			}
+		}
+		console.log('itemValuesArray', itemValuesArray);
+		return itemValuesArray;
+	};
+
 	const handleSelection = async () => {
 		if (!items.length && !accounts.length && selectedValue) {
 			return;
@@ -331,14 +343,6 @@
 
 		processForceDefault();
 
-		// if (!interacted && !process && prevItems.length && items.length && prevItems.length != items.length) {
-		// 	debugger;
-		// }
-		// IF NOT PLACEHOLDER SELECT FIRST ITEM IF SELECTION IS NULL
-		if (preselectItem !== false && !selectedValue && !selectedItem && placeholder == '' && items.length > 0) {
-			selectedValue = preselectItem !== false && preselectItem > 0 && items[preselectItem] ? items[preselectItem][itemValueKey] : items[0][itemValueKey];
-		}
-
 		// RESET SELECTEDINDEX IF DROPDOWN ITEMS WHERE CHANGED FROM OTHER FUNCTION
 		// debugger;
 		// if (!interacted && items[0] && selectedValue != undefined && selectedValue != '-1' && selectedValue !== '' && prevItems.length > 0 && prevItems.length != items.length) {
@@ -351,7 +355,7 @@
 			let sItem = items.findIndex((i) => {
 				if (selectedValue != undefined && i[itemValueKey] === selectedValue) {
 					return true;
-				} else {
+				} else if (selectedValue === undefined || !itemValuesArray.includes(selectedValue)) {
 					if (i[itemSelectedKey] || i[capitalize(itemSelectedKey)] || i[itemSelectedKey.toLowerCase()] || i[itemSelectedKey.toUpperCase()]) {
 						return true;
 					}
@@ -376,6 +380,15 @@
 				}
 			}
 		}
+
+		// if (!interacted && !process && prevItems.length && items.length && prevItems.length != items.length) {
+		// 	debugger;
+		// }
+		// IF NOT PLACEHOLDER SELECT FIRST ITEM IF SELECTION IS NULL
+		if (preselectItem !== false && !selectedValue && !selectedItem && placeholder == '' && items.length > 0) {
+			selectedValue = preselectItem !== false && preselectItem > 0 && items[preselectItem] ? items[preselectItem][itemValueKey] : items[0][itemValueKey];
+		}
+
 		if (placeholder != '' && forceDefault.length > 0) {
 			for (let i in items) {
 				if (items[i][itemTextKey] == placeholder && items[i][itemValueKey] != selectedValue) {
@@ -520,96 +533,10 @@
 			selectedValue = undefined;
 		}
 		selectedItem = undefined;
+		itemsValuesToArray();
 		handleSelection();
 	}
 
-	// $: {
-	// if ((!items || (items && !items.length)) && selectedValue === '') {
-	// 	selectedValue = undefined;
-	// } else if (items && items.length && selectedValue === '' && !selectedItem) {
-	// 	selectedValue = undefined;
-	// }
-	// if (
-	// 	(items && items.length == 0 && accounts && accounts.length > 0) ||
-	// 	(items && items.length > 0 && accounts && accounts.length > 0 && (items.length != accounts.length || !arraysEqual(accounts, items)))
-	// ) {
-	// 	items = accounts;
-	// 	itemTextKey = 'displayNameShort';
-	// 	itemValueKey = 'id';
-	// 	itemValue2Key = 'address';
-	// }
-	// if (sharedItems != undefined && sharedItems != undefined && sharedItems !== items) {
-	// 	console.log('dd-261');
-	// 	items = sharedItems;
-	// }
-	// // when binded array changes not selectedValue
-	// if (createSelectedValueArray && currentValue === selectedValue) {
-	// 	// only allows single item for now
-	// 	if (selectedValueArray && selectedValueArray.length && selectedValue !== selectedValueArray[0]) {
-	// 		selectedValue = selectedValueArray[0];
-	// 	} else if (selectedValueArray && !selectedValueArray.length && prevValueArray && prevValueArray.length) {
-	// 		console.log('dd-254');
-	// 		selectedValue = undefined;
-	// 		currentValue = undefined;
-	// 	}
-	// }
-	// let process = true;
-	// let dispatchSelect = true;
-	// if (currentValue != undefined && currentValue == selectedValue && selectedItem && selectedItem[itemValueKey] === selectedValue) {
-	// 	process = false;
-	// }
-	// // prevents infinite loop when data object reloaded and binded selectedValue could go into loop, debug later example function reloadRecipients
-	// if (currentValue != undefined && selectedValue == undefined && !selectedItem) {
-	// 	console.log('dd-270');
-	// 	selectedValue = currentValue;
-	// }
-	// if (selectedValue !== undefined && prevSelectedValue !== undefined && selectedValue === prevSelectedValue && selectedItem) {
-	// 	process = false;
-	// 	console.log('dd-280');
-	// }
-	// /* RESET Dropdown if prevItems exists and not match new items - means dropdown data was changed */
-	// /* test cases: tranfer source/destination accounts switching */
-	// if (forceDefault.length == 0 && prevItems && prevItems.length > 0 && items && items.length > 0 && (prevItems.length != items.length || !arraysEqual(prevItems, items))) {
-	// 	let findValueInItems = items.filter((i) => i[itemValueKey] == selectedValue);
-	// 	if (!findValueInItems.length) {
-	// 		selectedValue = undefined;
-	// 		currentValue = undefined;
-	// 		console.log('dd-281');
-	// 	}
-	// 	process = true;
-	// }
-	// // sometimes API brings object instead of array (dictionary). Convert to array in this case otherwise html render will fail
-	// if (!process && typeof items == 'object' && !Array.isArray(items)) {
-	// 	process = true;
-	// }
-	// // ITEMS WHERE DYNAMICALLY UPDATED AND DROPDOWN NEEDS RESET IF SELECTED VALUE DOESN'T MATCH NEW ITEMS ANYMORE
-	// let unprocessedPrevItemsLength = 0;
-	// let ddReset = false;
-	// if (prevItems.length) unprocessedPrevItemsLength = prevItems.length - forceDefault.length;
-	// if (
-	// 	!process &&
-	// 	!interacted &&
-	// 	selectedValue != undefined &&
-	// 	items.length &&
-	// 	items.length != unprocessedPrevItemsLength &&
-	// 	items.filter((i) => i[itemValueKey] == selectedValue).length == 0 &&
-	// 	forceDefault.filter((i) => i[itemValueKey] == selectedValue).length == 0
-	// ) {
-	// 	console.log('dd 300');
-	// 	selectedValue = undefined;
-	// 	process = true;
-	// 	ddReset = true;
-	// }
-	// // SELECTED VALUE UPDATE AUTOMATICALLY - IF BLANK - RESELECT FIRST WHEN POSSIBLE
-	// if (!interacted && !selectedValue && !placeholder && !forceDefault.length && prevItems.length == items.length && items.length && items[0][itemValueKey] !== selectedValue) {
-	// 	console.log('dd new update logic, monitor');
-	// 	selectedValue = items[0][itemValueKey];
-	// 	process = true;
-	// 	ddReset = true;
-	// }
-	// if (process && ref && iteration < 500) {
-	// }
-	// }
 	$: if (items && (items.length || accounts.length)) {
 		loading = false;
 	}
@@ -828,7 +755,7 @@
 				initPlaces(addressAutocomplete.addressInputID, handleAutocomplete, selectedValue as string);
 			});
 		}
-
+		await itemsValuesToArray();
 		await handleSelection();
 	});
 
