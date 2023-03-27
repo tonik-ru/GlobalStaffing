@@ -346,7 +346,7 @@ interface iAccountNFTAttachment {
 }
 
 interface iAccountNFTAssetLock {
-	LockBy?: iLookupItem;
+	LockBy?: iLookupItem | null;
 	LockDate?: Date;
 	systemLock?: boolean;
 

@@ -615,9 +615,9 @@ export class Miners {
 		if (!grid) return;
 		const gridWidth = grid.clientWidth;
 		const tempTRs: NodeListOf<HTMLElement> = grid.querySelectorAll('.g-r-active-temp-content');
-		for (const i of tempTRs) {
+		tempTRs.forEach(i => {
 			i.style.width = gridWidth + 'px';
-		}
+		});
 		return;
 		// clearTimeout(this.harwTmr);
 		// this.harwTmr = setTimeout(
@@ -682,7 +682,8 @@ export class Miners {
 		setTimeout(async () => {
 			const _MinersInterface = get(MinersInterface);
 			if (_MinersInterface.csv.files) {
-				for (const file of _MinersInterface.csv.files) {
+				for (let i = 0; i < _MinersInterface.csv.files.length; i++) {
+					const file = _MinersInterface.csv.files[i];
 					await Papa.parse(file, {
 						delimiter: '',
 						complete: async function (results: any) {
