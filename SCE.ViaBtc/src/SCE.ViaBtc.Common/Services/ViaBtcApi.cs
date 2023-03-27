@@ -212,9 +212,10 @@ namespace SCE.ViaBtc.Common.Services
                 var watcher = viaBtc.CreateWatcher(new CreateWatcherRequest
                 {
                     user_id = newAcc.Data.Id,
-                    open_auth = new string[] { "dashboard", "worker", "profit", "asset" },
+                    open_auth = "[\"dashboard\",\"worker\",\"profit\",\"asset\"]",
                     verify_code = GuardService.ComputeCode(user.GuardSecretKey),
-                    verify_type = "google_code"
+                    verify_type = "google_code",
+                    remark = $"{newAcc.Data.Account}"
                 }).GetAwaiter().GetResult();
 
                 return new SubAccountResponse

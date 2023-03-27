@@ -8,7 +8,7 @@ namespace SCE.ViaBtc.Common.Services
     public class FileLogger : ILogger
     {
         private static object _lockObject = new object();
-        public bool DetailLog { get; set; } = false;
+        public bool DetailLog { get; set; } = true;
 
         public void LogDebug(string message)
         {

@@ -11,7 +11,7 @@ namespace SCE.ViaBtc.Common.Models.ViaBtc
         public bool global { get; set; }
         public int user_id { get; set; }
         public string remark { get; set; }
-        public string[] open_auth { get; set; }
+        public string open_auth { get; set; }
         public string verify_type { get; set; }
         public string verify_code { get; set; }
     }
