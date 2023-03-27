@@ -3212,11 +3212,20 @@ Public Class SessionBasket
                 End If
             End If
 
+            Dim InputBlockchain As ExchangeService.Blockchain = ExchangeService.Blockchain.None
+            If InputCoin.isEthBlockchain Then
+                InputBlockchain = ExchangeService.Blockchain.EthereumMainnet
+            ElseIf InputCoin.isTronBlockchain Then
+                InputBlockchain = ExchangeService.Blockchain.Tron
+            ElseIf InputCoin.isBtcBlockchain Then
+                InputBlockchain = ExchangeService.Blockchain.BTC
+            End If
+
             Dim feetype As eFeeType = GetTransferFeeWithProfit(Customer, Nothing, usdAmount, 0, SendAnonymously, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Type
 
                 Dim client As New ExchangeService.TokensExchangeServiceClient
 
-                Dim req As New ExchangeService.EstimateTransferRequest With {
+            Dim req As New ExchangeService.EstimateTransferRequest With {
                     .Input = New ExchangeService.AssetAmount With {.Amount = If(Direction = eTransferDirection.Sending OrElse feetype = eFeeType.GlossBased, OutputAmount, 0),
                                                                     .Asset = New ExchangeService.AssetInfo With {
                                                                                                         .Asset = inputAsset,
@@ -3244,10 +3253,11 @@ Public Class SessionBasket
                     .IntermediateWallets = splits,
                     .TaskDestination = taskDestination,
                     .CardProvider = cardProvider,
-                    .SystemCommissionPercent = Customer.feeExchangeSpread
+                    .SystemCommissionPercent = Customer.feeExchangeSpread,
+                    .InputBlockchain = InputBlockchain
                 }
 
-                Dim response As ExchangeService.EstimateTransferResponseV2 = client.EstimateTransferV2(req)
+            Dim response As ExchangeService.EstimateTransferResponseV2 = client.EstimateTransferV2(req)
                 'Dim gas = GasMgr.NetworkFee(InputCoin.CoinCode, Speed) * transfers
                 Dim network As DataItem = SessionBasket.AvailableNetworks(OutputCoin.CoinCode).FirstOrDefault(Function(x) x.Value3 = "True")
                 If network Is Nothing AndAlso (RequestRequired = True OrElse reservePoolExists = False) Then

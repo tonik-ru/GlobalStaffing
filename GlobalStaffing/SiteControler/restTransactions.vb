@@ -1264,10 +1264,10 @@ Public Class restTransactions
             End If
 
             If preferredExchangeProviderAppID > 0 OrElse output.exchangeProviders.Count > 0 Then
-                output.exchangeTypes.Add(New LookupItem2 With {.ID = eExchangeProviderType.UserExchange, .Value = "UserExchange", .Selected = userSelected})
+                output.exchangeTypes.Add(New LookupItem2 With {.ID = eExchangeProviderType.UserExchange, .Value = "User Exchange", .Selected = userSelected})
             End If
             If ActiveCustomer.allowSystemExchange Then
-                output.exchangeTypes.Add(New LookupItem2 With {.ID = eExchangeProviderType.SystemExchange, .Value = "SystemExchange", .Selected = systemSelected})
+                output.exchangeTypes.Add(New LookupItem2 With {.ID = eExchangeProviderType.SystemExchange, .Value = "Internal Exchange", .Selected = systemSelected})
             End If
             If defiAvailable Then
                 output.exchangeTypes.Add(New LookupItem2 With {.ID = eExchangeProviderType.Defi, .Value = "DeFi", .Selected = defiSelected})
