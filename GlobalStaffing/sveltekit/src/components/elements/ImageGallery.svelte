@@ -52,7 +52,7 @@
 	};
 
 	const processImagesObj = async () => {
-		let newImagesObj = [];
+		let newImagesObj: any[] = [];
 		if (!images.length) return;
 
 		for (let img of images) {

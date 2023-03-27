@@ -764,7 +764,7 @@
 						assign={$MinersInterface.ui.bulkAssignTagTab == 'assign' ? true : false}
 						showSelectedTags={$MinersInterface.ui.bulkAssignTagTab == 'assign' ? false : true}
 						showLabels={false}
-						bind:selectedTags={$MinersInterface.miners.edit.data}
+						bind:selectedTags={$MinersInterface.miners.edit.data.tags}
 						bind:availableTags={$MinersInterface.search.userTags[0].Tags}
 						bind:assignedTags={$MinersInterface.miners.edit.bulkAssignedTags}
 						tagsConstructor="text:tag,value:id,color:color,icon:icon,date:dueDate"
