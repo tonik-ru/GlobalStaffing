@@ -148,7 +148,7 @@
 				</div>
 				<!-- </div> -->
 			</Device>
-			<div class="dt w100 my-4" />
+			<!-- <div class="dt w100 my-4" /> -->
 			<Label text="Account" className="w100" />
 
 			<div class="hamMenuGrid">
@@ -222,11 +222,11 @@
 				{/if}
 
 				{#if $permissions.giftCards}
-					<Card delay={160} icon="mc-giftcards" onKeyup={handleKeyUp6('giftcards')} onClick={() => handleGoTo(['/v0/giftcards'])} menuTitle="Gift Cards" />
+					<Card delay={160} icon="mc-giftcards" onKeyup={handleKeyUp6('giftcards')} onClick={() => handleGoTo('/v0/giftcards')} menuTitle="Gift Cards" />
 				{/if}
 
 				{#if $permissions.deposit}
-					<Card delay={160} icon="mc-deposit" onKeyup={handleKeyUp6('deposits')} onClick={() => handleGoTo(['/v0/deposits'])} menuTitle="Deposit" />
+					<Card delay={160} icon="mc-deposit" onKeyup={handleKeyUp6('deposits')} onClick={() => handleGoTo('/v0/deposits')} menuTitle="Deposit" />
 				{/if}
 			</div>
 
@@ -234,12 +234,12 @@
 
 			<div class="hamMenuGrid">
 				{#if $permissions.accounts}
-					<Card delay={270} icon="mc-accounts" onKeyup={handleKeyUp6('accounts')} onClick={() => handleGoTo(['/v0/accounts'])} menuTitle="Wallets" />
+					<Card delay={270} icon="mc-accounts" onKeyup={handleKeyUp6('accounts')} onClick={() => handleGoTo('/v0/accounts')} menuTitle="Wallets" />
 				{/if}
 				<Card delay={280} icon="mc-users" onKeyup={handleKeyUp2('/settings/users')} onClick={() => handleGoTo('/settings/users')} menuTitle="Users" />
 
 				{#if $permissions.newCustomer}
-					<Card delay={290} icon="mc-newcustomer" onKeyup={handleKeyUp6('newcustomer')} onClick={() => handleGoTo(['/v0/newcustomer'])} menuTitle="New Customer" />
+					<Card delay={290} icon="mc-newcustomer" onKeyup={handleKeyUp6('newcustomer')} onClick={() => handleGoTo('/v0/newcustomer')} menuTitle="New Customer" />
 				{/if}
 				{#if $permissions.NFTView || $permissions.NFTEdit}
 					<Card delay={260} icon="mc-scheduledpay" onKeyup={handleKeyUp2('/mining')} onClick={() => handleGoTo('/backoffice/mining')} menuTitle="Mining" />
@@ -257,25 +257,25 @@
 
 				<div class="hamMenuGrid">
 					{#if $permissions.exchanges}
-						<Card delay={300} icon="mc-exchanges" onKeyup={handleKeyUp6('exchanges')} onClick={() => handleGoTo(['/v0/exchanges'])} menuTitle="Exchanges" />
+						<Card delay={300} icon="mc-exchanges" onKeyup={handleKeyUp6('exchanges')} onClick={() => handleGoTo('/v0/exchanges')} menuTitle="Exchanges" />
 					{/if}
 					{#if $permissions.reserves}
-						<Card delay={305} icon="mc-proxies" onKeyup={handleKeyUp6('reserves')} onClick={() => handleGoTo(['/v0/reserves'])} menuTitle="Reserves" />
+						<Card delay={305} icon="mc-proxies" onKeyup={handleKeyUp6('reserves')} onClick={() => handleGoTo('/v0/reserves')} menuTitle="Reserves" />
 					{/if}
 					{#if $permissions.cashflow}
-						<Card delay={310} icon="mc-proxies" onKeyup={handleKeyUp6('cashflow')} onClick={() => handleGoTo(['/v0/cashflow'])} menuTitle="Cashflow" />
+						<Card delay={310} icon="mc-proxies" onKeyup={handleKeyUp6('cashflow')} onClick={() => handleGoTo('/v0/cashflow')} menuTitle="Cashflow" />
 					{/if}
 					{#if $permissions.proxies}
-						<Card delay={315} icon="mc-proxies" onKeyup={handleKeyUp6('proxies')} onClick={() => handleGoTo(['/v0/proxies'])} menuTitle="Proxies" />
+						<Card delay={315} icon="mc-proxies" onKeyup={handleKeyUp6('proxies')} onClick={() => handleGoTo('/v0/proxies')} menuTitle="Proxies" />
 					{/if}
 					{#if $permissions.compliance}
-						<Card delay={320} icon="mc-proxies" onKeyup={handleKeyUp6('kyc')} onClick={() => handleGoTo(['/v0/kyc'])} menuTitle="Compliance" />
+						<Card delay={320} icon="mc-proxies" onKeyup={handleKeyUp6('kyc')} onClick={() => handleGoTo('/v0/kyc')} menuTitle="Compliance" />
 					{/if}
 					{#if $permissions.blockedIPs}
-						<Card delay={325} icon="mc-proxies" onKeyup={handleKeyUp6('blockedips')} onClick={() => handleGoTo(['/v0/blockedips'])} menuTitle="Blocked IPs" />
+						<Card delay={325} icon="mc-proxies" onKeyup={handleKeyUp6('blockedips')} onClick={() => handleGoTo('/v0/blockedips')} menuTitle="Blocked IPs" />
 					{/if}
 					{#if $permissions.adhoc}
-						<Card delay={330} icon="mc-proxies" onKeyup={handleKeyUp6('ReportAdhoc')} onClick={() => handleGoTo(['/v0/ReportAdhoc'])} menuTitle="Adhoc Reports" />
+						<Card delay={330} icon="mc-proxies" onKeyup={handleKeyUp6('ReportAdhoc')} onClick={() => handleGoTo('/v0/ReportAdhoc')} menuTitle="Adhoc Reports" />
 					{/if}
 				</div>
 			{/if}
