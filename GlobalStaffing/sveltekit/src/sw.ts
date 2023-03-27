@@ -1,55 +1,62 @@
-import { setCacheNameDetails } from 'workbox-core';
-import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';
-import { NavigationRoute, registerRoute } from 'workbox-routing';
-import { version } from '../package.json';
-import { themeIDByDomain } from './services/misc/themes';
+/// <reference types="@sveltejs/kit" />
+import { build, files, version } from '$service-worker';
 
-// yangqs
+// Create a unique cache name for this deployment
+const CACHE = `cache-${version}`;
 
-declare let self: ServiceWorkerGlobalScope;
-// self.__WB_DISABLE_DEV_LOGS = true; 
+const ASSETS = [
+	...build, // the app itself
+	...files // everything in `static`
+];
 
-setCacheNameDetails({ prefix: version + '-workbox' });
-// // setCacheNameDetails({ prefix: 'bba' + '-workbox' });
-// self.addEventListener('activate', (event) => {
-// 	console.log(`sw-activate version:${version}`);
-// });
-// self.addEventListener('message', (event) => {
-// 	console.log(`sw-message version:${version}`);
-// 	if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
-// });
+self.addEventListener('install', (event: any) => {
+	// Create a new cache and add all files to it
+	async function addFilesToCache() {
+		const cache = await caches.open(CACHE);
+		await cache.addAll(ASSETS);
+	}
 
-// clean old assets
-cleanupOutdatedCaches();
+	event.waitUntil(addFilesToCache());
+});
 
-let filteredManifest: any[] = [];
-const selfManifest = self.__WB_MANIFEST;
-const hostname = location.hostname || undefined;
-const themeID = hostname && themeIDByDomain[hostname] || 1;
-
-if (selfManifest) {
-	filteredManifest = selfManifest.filter((entry: any) => {
-		if (entry.url.endsWith('main.js') || entry.url.endsWith('.html')) {
-			return true;
-		} else {
-			return false; // temporary disabled precaching until this is figured out!
+self.addEventListener('activate', (event: any) => {
+	// Remove previous cached data from disk
+	async function deleteOldCaches() {
+		for (const key of await caches.keys()) {
+			if (key !== CACHE) await caches.delete(key);
 		}
-		if (entry.url.startsWith('assets/') || (entry.url.startsWith('ContentTheme/') && !entry.url.startsWith(`ContentTheme/${themeID}`)) || entry.url.indexOf('@sumsub') > -1) {
-			return false;
-		}
-		return true;
-	});
-	filteredManifest.map((entry: any) => {
-		if (entry.url.endsWith('main.js') || entry.url.endsWith('.html')) {
-			entry.revision = version;
-		} else {
-			entry.revision = null;
-		}
-	});
-}
+	}
 
-// self.__WB_MANIFEST is default injection point
-precacheAndRoute(filteredManifest);
+	event.waitUntil(deleteOldCaches());
+});
 
-// to allow work offline
-registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html')));
+self.addEventListener('fetch', (event: any) => {
+	// ignore POST requests etc
+	if (event.request.method !== 'GET') return;
+
+	async function respond() {
+		const url = new URL(event.request.url);
+		const cache = await caches.open(CACHE);
+
+		// `build`/`files` can always be served from the cache
+		if (ASSETS.includes(url.pathname)) {
+			return cache.match(event.request);
+		}
+
+		// for everything else, try the network first, but
+		// fall back to the cache if we're offline
+		try {
+			const response = await fetch(event.request);
+
+			if (response.status === 200) {
+				cache.put(event.request, response.clone());
+			}
+
+			return response;
+		} catch {
+			return cache.match(event.request);
+		}
+	}
+
+	event.respondWith(respond());
+});

@@ -148,7 +148,7 @@
 				</div>
 				<!-- </div> -->
 			</Device>
-			<!-- <div class="dt w100 my-4" /> -->
+			<div class="dt w100 my-4" />
 			<Label text="Account" className="w100" />
 
 			<div class="hamMenuGrid">

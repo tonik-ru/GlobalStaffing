@@ -12,6 +12,7 @@ import '../css/bootstrap_low.css';
 import '../css/webapp_low.css';
 import { getAccounts } from '../components/Dashboard/services';
 import { permissions } from '../services/utilities/permissions';
+import { isProduction } from '../services/utilities/general';
 
 export const ssr = false;
 export const prerender = false;
@@ -19,10 +20,20 @@ export const prerender = false;
 const htmlTag = typeof document !== 'undefined' ? document.documentElement : undefined;
 const _permissions = get(permissions);
 
+const redirectToWWW = () => {
+	const dots = location.host.split('.');
+	if (dots.length < 3 && dots[0] !== 'www') {
+		const newURL = 'https://www.' + location.host + location.pathname;
+		window.location.href = newURL;
+	}
+};
+
 export const load = async ({ params }) => {
+	if (isProduction) {
+		redirectToWWW();
+	}
 	await handleInit();
 	// await readColorScheme(); // yangqs
-
 	if (_permissions.isLoggedIn) {
 		const _accountsIncludingSub = get(accountsIncludingSub);
 		if (!_accountsIncludingSub.length) {

@@ -348,7 +348,7 @@
 		// if (!interacted && items[0] && selectedValue != undefined && selectedValue != '-1' && selectedValue !== '' && prevItems.length > 0 && prevItems.length != items.length) {
 		// 	selectedValue = items[0][itemValueKey];
 		// }
-
+		debugger;
 		// IF SELECTED IN ARRAY OF ITEMS
 		let findItemInList;
 		if (isArray) {
@@ -366,7 +366,7 @@
 				if (preselectItem !== false && preselectItem > 0 && items[preselectItem]) {
 					selectedValue = items[preselectItem][itemValueKey];
 					sItem = preselectItem;
-				} else {
+				} else if (items[0]) {
 					selectedValue = items[0][itemValueKey];
 					sItem = 0;
 				}
@@ -807,11 +807,20 @@
 	});
 
 	const errorHandler = () => {
+		debugger;
 		if (required == 'silent') return;
 
-		if (required && (selectedValue == undefined || selectedValue == '-1' || selectedValue == '' || selectedValue === '0' || selectedValue === 0)) {
+		if (
+			required &&
+			(selectedValue == undefined ||
+				selectedValue == '-1' ||
+				selectedValue == '' ||
+				(selectedValue === '0' && !itemValuesArray.includes(selectedValue)) ||
+				(selectedValue === 0 && !itemValuesArray.includes(selectedValue)))
+		) {
 			if (forceDefault.length > 0) {
-				let hasValueof0 = (forceDefault[0][itemValueKey] === '0' && selectedValue === '0') || (forceDefault[0][itemValueKey] === 0 && selectedValue === 0) ? false : true;
+				let hasValueof0 =
+					(forceDefault[0][itemValueKey] === '0' && selectedValue === '0') || (forceDefault[0][itemValueKey] === 0 && selectedValue === 0) || itemValuesArray.includes(selectedValue) ? false : true;
 				error = hasValueof0;
 			} else {
 				error = true;
