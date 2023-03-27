@@ -2041,13 +2041,11 @@ declare global {
 				network: string | undefined;
 			};
 			depositInfo: iInvoiceCurrency | undefined;
-			modal:
-				| {
+			modal: {
 						modalOpen?: boolean;
 						selectCustomerModal?: boolean;
 						passData?: { recipient: iAddress | undefined; companies: iCustomerView1[] };
-				  }
-				| undefined;
+				} | undefined;
 		};
 		data: {
 			workingData: iGetInvoicesResult | null;

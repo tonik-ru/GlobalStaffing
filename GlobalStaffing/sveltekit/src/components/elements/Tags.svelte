@@ -15,7 +15,7 @@
 
 	export let className = '',
 		availableTags: any = [],
-		selectedTags: any = [],
+		selectedTags: iAccountNFTAssetTag[] = [],
 		assignedTags: any = [], // used in case where showing selected is disabled and assigned is collected from "active" tags, ie bulk tags update in workers
 		tagsConstructor = '',
 		search = true,
@@ -91,7 +91,7 @@
 
 		const newSelTagsArray = new Set(selTagsIDs);
 		if (selTagsIDs.length !== newSelTagsArray.size) {
-			let newArray = [];
+			let newArray: iAccountNFTAssetTag[] = [];
 			let newArrayIDs: any = [];
 			for (let tag of selectedTags) {
 				if (newArrayIDs.includes(tag[itemValueKey])) continue;

@@ -40,43 +40,6 @@
 		});
 	};
 
-	const handleFileDrop = async (node: any) => {
-		if (!node) return;
-		acceptedFiles = [];
-		rejectedFiles = [];
-
-		let files = node.detail.acceptedFiles;
-		let optimizedFiles = [];
-
-		for (let file of files) {
-			if (existingFiles.length) {
-				if (existingFiles.includes(file.name)) {
-					rejectedDueExisting += 1;
-					continue;
-				}
-			}
-			if (optimizeImage) {
-				let oI = await handleBlob(file);
-				optimizedFiles.push({ file, blob: oI });
-			} else {
-				let fileBuffer: any = await readFileAsync(file);
-				let cleanfileBuffer = fileBuffer.split(',')[1];
-				optimizedFiles.push({ file, blob: encodeURIComponent(cleanfileBuffer) });
-			}
-		}
-		acceptedFiles = optimizedFiles;
-		rejectedFiles = node.detail.fileRejections;
-		if ((rejectedFiles && rejectedFiles.length) || rejectedDueExisting > 0) {
-			dispatch('reject');
-			flashRejectedFiles = true;
-			setTimeout(() => {
-				flashRejectedFiles = false;
-				rejectedDueExisting = 0;
-			}, 4000);
-		}
-		return { acceptedFiles, rejectedFiles };
-	};
-
 	const handleBlob = async (blobFile: any) => {
 		// quality value for webp and jpeg formats.
 		const quality = 80;
@@ -123,8 +86,41 @@
 		}
 	};
 
-	const handleDrop = (e: any) => {
-		handleFileDrop(e);
+	const handleDrop = async (node: any) => {
+		if (!node) return;
+		acceptedFiles = [];
+		rejectedFiles = [];
+
+		let files: File[] = node.detail.acceptedFiles;
+		let optimizedFiles: {file: File, blob: string}[] = [];
+
+		for (let file of files) {
+			if (existingFiles.length) {
+				if (existingFiles.includes(file.name)) {
+					rejectedDueExisting += 1;
+					continue;
+				}
+			}
+			if (optimizeImage) {
+				let oI = await handleBlob(file);
+				optimizedFiles.push({ file, blob: oI });
+			} else {
+				let fileBuffer: any = await readFileAsync(file);
+				let cleanfileBuffer = fileBuffer.split(',')[1];
+				optimizedFiles.push({ file, blob: encodeURIComponent(cleanfileBuffer) });
+			}
+		}
+		acceptedFiles = optimizedFiles;
+		rejectedFiles = node.detail.fileRejections;
+		if ((rejectedFiles && rejectedFiles.length) || rejectedDueExisting > 0) {
+			dispatch('reject');
+			flashRejectedFiles = true;
+			setTimeout(() => {
+				flashRejectedFiles = false;
+				rejectedDueExisting = 0;
+			}, 4000);
+		}
+		return { acceptedFiles, rejectedFiles };
 	}
 </script>
 
