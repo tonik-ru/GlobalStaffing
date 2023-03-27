@@ -30,7 +30,7 @@
 		apiResponse = undefined;
 
 	let isSearching = false,
-		hasResult = [],
+		hasResult: number[] = [],
 		recSearchTmr: NodeJS.Timeout,
 		ref: any;
 

@@ -405,9 +405,9 @@
 		let el_Rows = ref.querySelectorAll('.g-r');
 		let checkbox = "<input type='checkbox' />";
 		el_Head?.insertAdjacentHTML('afterbegin', '<div class="g-c hc_ignore align-vm w1">' + checkbox + '</div>');
-		for (let row of el_Rows) {
+		el_Rows.forEach(row => {
 			row.insertAdjacentHTML('afterbegin', '<div class="g-c hc_ignore align-vm w1">' + checkbox + '</div>');
-		}
+		})
 	};
 
 	/* header checkbox */
