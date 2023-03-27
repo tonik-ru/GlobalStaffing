@@ -17,7 +17,7 @@ export const checkFlexGap = () => {
 };
 
 export const browserSupportClasses = () => {
-	const classes = [];
+	const classes: string[] = [];
 
 	if (checkFlexGap()) {
 		classes.push('flexgap');
