@@ -1,7 +1,8 @@
 import type { PageLoad } from './$types';
 import { goto } from '$app/navigation';
+import { userLogoff } from '../../../components/Login/services';
 
-export const load = (async () => {
+const removeSW = async () => {
 	navigator.serviceWorker.getRegistrations().then((registrations) => {
 		registrations.forEach((registration) => {
 			registration.unregister();
@@ -33,18 +34,27 @@ export const load = (async () => {
 	}
 
 	if ('serviceWorker' in navigator) {
-		navigator.serviceWorker.getRegistrations().then(function (registrations) {
+		navigator.serviceWorker.getRegistrations().then(async function (registrations) {
 			for (const registration of registrations) {
 				// unregister service worker
 				console.log('serviceWorker unregistered');
 				registration.unregister();
 
-				setTimeout(function () {
-					console.log('trying redirect do');
-					window.location.replace('/'); // because without redirecting, first time on page load: still service worker will be available
-				}, 3000);
+				// await setTimeout(async function () {
+				// 	console.log('trying redirect do');
+				// 	window.location.replace('/'); // because without redirecting, first time on page load: still service worker will be available
+				// }, 3000);
 			}
 		});
 	}
+	return true;
+};
+
+export const load = (async () => {
+	await removeSW();
+	await new Promise((resolve) => setTimeout(resolve, 3000));
+	console.log('trying redirect do');
+	await userLogoff(false, true, true);
+	window.location.replace('/'); // because without redirecting, first time on page load: still service worker will be available
 	return {};
 }) satisfies PageLoad;

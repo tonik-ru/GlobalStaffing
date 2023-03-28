@@ -92,7 +92,6 @@ export const getSessionSettings = async (payload?: Partial<iGetSessionSettingsPa
 let refreshTmr: NodeJS.Timer;
 export const handleInit = async () => {
 	const settings: iSessionSettingsResult | undefined = await getSessionSettings({ approvals: true, menu: true, notifications: true, announcements: true });
-
 	// if (settings && settings.Message && settings.Message.toLowerCase() == 'session expired') {
 	// 	if (!location.pathname.toLowerCase().startsWith('/login') && !location.pathname.toLowerCase().startsWith('/register')) {
 	// 		clearSession();

@@ -56,7 +56,7 @@ export const forceuserLogoff = async () => {
 
 export const userLogoff = async (auto: boolean | string = false, refresh = true, force = false) => {
 	const url = location.pathname;
-	if (url == '/invoice') return; // PREVENT LOGOUT ON PUBLIC PAGE INVOICE VIEW (CAUSES REDIRECT ISSUES)
+	if (url == '/invoice' || url == '/clear') return; // PREVENT LOGOUT ON PUBLIC PAGE INVOICE VIEW (CAUSES REDIRECT ISSUES)
 
 	const account: any = get(accountInformation);
 	if (account && account.loginStatus != 200 && !force) return;
@@ -1017,8 +1017,8 @@ export class KYC {
 	checkDocuments = async (data: any) => {
 		const kycData = data.objects.kycData;
 		if (kycData && kycData.documents) {
-			const businessDocs:string[] = [];
-			const einDocs:string[] = [];
+			const businessDocs: string[] = [];
+			const einDocs: string[] = [];
 			for (const doc of kycData.documents) {
 				if (doc.Value == '5') {
 					businessDocs.push(doc);
@@ -1137,7 +1137,7 @@ export class KYC {
 				})
 				.on('idCheck.applicantStatus', (payload: any) => {
 					let status = '';
-					let reviewResult:any = undefined;
+					let reviewResult: any = undefined;
 					status = payload.reviewStatus;
 					reviewResult = payload.reviewResult;
 
