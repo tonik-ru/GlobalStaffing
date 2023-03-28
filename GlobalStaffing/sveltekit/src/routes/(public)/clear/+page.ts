@@ -54,7 +54,7 @@ export const load = (async () => {
 	await removeSW();
 	await new Promise((resolve) => setTimeout(resolve, 3000));
 	console.log('trying redirect do');
-	await userLogoff(false, true, true);
+	await userLogoff(true, true, true);
 	window.location.replace('/'); // because without redirecting, first time on page load: still service worker will be available
 	return {};
 }) satisfies PageLoad;
