@@ -54,9 +54,12 @@ export const forceuserLogoff = async () => {
 	userLogoff(false, true, true);
 };
 
-export const userLogoff = async (auto: boolean | string = false, refresh = true, force = false) => {
+export const userLogoff = async (auto: boolean | string = false, refresh = true, force = false, allowPublic = true) => {
 	const url = location.pathname;
-	if (url == '/invoice' || url == '/clear') return; // PREVENT LOGOUT ON PUBLIC PAGE INVOICE VIEW (CAUSES REDIRECT ISSUES)
+
+	if (allowPublic) {
+		if (url == '/invoice' || url == '/clear') return; // PREVENT LOGOUT ON PUBLIC PAGE INVOICE VIEW (CAUSES REDIRECT ISSUES)
+	}
 
 	const account: any = get(accountInformation);
 	if (account && account.loginStatus != 200 && !force) return;
