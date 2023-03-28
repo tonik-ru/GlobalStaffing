@@ -7,7 +7,7 @@
 	export let items: Array<any>,
 		itemAddonText: string,
 		itemAddonSubText: string,
-		selectedValue: string | number | undefined,
+		selectedValue: string | number | null | undefined,
 		selectedItem: object,
 		itemValueKey: string,
 		itemTextKey: string,

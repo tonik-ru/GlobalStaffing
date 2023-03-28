@@ -79,7 +79,7 @@
 							<span class="db lh-1 dmt--1">{FormatString.Date(invoice['invoiceDate'])}</span>
 							<span class="fs80 muted db lh-1">{Dates.DueDays(invoice['invoiceDate'], invoice['dueDate'])}</span>
 						</div>
-						<div class="g-c mor1 mfs80 mw100"><Link text={invoice['id']} onClick={() => viewInvoice(invoice['publicURL'])} /></div>
+						<div class="g-c mor1 mfs80 mw100"><Link text={invoice['id'].toString()} onClick={() => viewInvoice(invoice['publicURL'])} /></div>
 						<div class="g-c mor2 mfs110 mt-6 mw100">{invoice['toCustomer']['company']}</div>
 						<div class="g-c mor4 flex-1">
 							<Device type="mobile"><Label text="Amount" className="fs80 m0 my-1" /></Device>
@@ -126,7 +126,7 @@
 						<div class="g-c mor3 flex-1">
 							{FormatString.Date(invoice['invoiceDate'])}
 						</div>
-						<div class="g-c mor1 mfs80 mw100"><Link text={invoice['id']} onClick={() => viewInvoice(invoice['publicURL'])} /></div>
+						<div class="g-c mor1 mfs80 mw100"><Link text={invoice['id'].toString()} onClick={() => viewInvoice(invoice['publicURL'])} /></div>
 						<div class="g-c mor2 mfs110 mt-6 mw100">{invoice['recipient']['company']}</div>
 						<div class="g-c mor4 flex-1">
 							{FormatString.Currency(invoice['totalValue'])}

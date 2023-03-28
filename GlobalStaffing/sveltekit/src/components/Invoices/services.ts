@@ -256,14 +256,14 @@ export class Invoices {
 		return undefined;
 	};
 
-	deleteInvoice = async (id: string) => {
+	deleteInvoice = async (id: string | number) => {
 		const save = await fetch.SAVEJSON('transactionsSaveInvoiceV2', { invoice: { id: id, status: 4 } });
 		if (save.ok) {
 			this.loadInvoices();
 		}
 	};
 
-	showPaymentMehods = async (id: string) => {
+	showPaymentMehods = async (id: string | number) => {
 		const _InvoicesInterface = get(InvoicesInterface);
 		const response = await fetch.POSTJSON('transactionsGetInvoices', { id: id });
 		if (response.ok) {
@@ -368,7 +368,7 @@ export class Invoices {
 		return FormatString.Currency(calc);
 	};
 
-	findUnclaimed = async (InvoiceId: string) => {
+	findUnclaimed = async (InvoiceId: string | number) => {
 		const _InvoicesInterface = get(InvoicesInterface);
 		const response = await fetch.POSTJSON('findUnclaimedTransactionsForInvoice', { InvoiceId });
 

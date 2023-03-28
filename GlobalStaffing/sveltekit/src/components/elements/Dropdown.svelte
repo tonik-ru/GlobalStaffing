@@ -57,10 +57,10 @@
 		size: string = '', //lg, xl
 		style: string = '', // inline css style attribute applied to bbDD parent element
 		/* End element options */
-		selectedValue: number | string | undefined = undefined,
-		selectedValue2: number | string | undefined = undefined, // as value2 (itemValue2Key) or alternative value, example phone area code in countries/flags case
-		selectedValue3: number | string | undefined = undefined,
-		selectedValue4: number | string | undefined = undefined,
+		selectedValue: number | string | null | undefined = undefined,
+		selectedValue2: number | string | null | undefined = undefined, // as value2 (itemValue2Key) or alternative value, example phone area code in countries/flags case
+		selectedValue3: number | string | null | undefined = undefined,
+		selectedValue4: number | string | null | undefined = undefined,
 		createSelectedValueArray = false,
 		selectedValueArray: Array<string | number> | undefined = undefined,
 		prevValueArray: Array<string | number> | undefined = undefined,
@@ -100,7 +100,7 @@
 		itemValue3Key = 'value3',
 		itemValue4Key = 'value4',
 		prevItems: Array<[]> = [],
-		prevSelectedValue: number | string | undefined = undefined,
+		prevSelectedValue: number | string | null | undefined = undefined,
 		sharedItems: Array<[]> | undefined = undefined,
 		parentItemsConstructor: string = '';
 	/* items data constructor if server object has different keys that don't match Dropdown element */
@@ -112,7 +112,7 @@
 		loading = false,
 		// let searchString = '';
 		deselectedItem: any = undefined,
-		currentValue: string | number | undefined = undefined,
+		currentValue: string | number | null | undefined = undefined,
 		dispatchTmr: NodeJS.Timeout,
 		newItemsObj: any = [],
 		body = document.body,

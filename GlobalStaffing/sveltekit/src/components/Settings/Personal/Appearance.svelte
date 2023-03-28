@@ -1,6 +1,6 @@
 <script context="module">
 	import Storage from '../../../services/utilities/storage';
-	import { readColorScheme } from './readColorScheme';
+	// import { readColorScheme } from './readColorScheme'; // yangqs
 
 	const _Storage = new Storage();
 </script>
@@ -19,7 +19,7 @@
 	const toggleDarkMode = async () => {
 		let html = document.getElementsByTagName('html')[0];
 		let mode = _Storage.setCookie('dark', schemeMode);
-		await readColorScheme();
+		// await readColorScheme();
 		// if (schemeMode === "system") {
 
 		// }

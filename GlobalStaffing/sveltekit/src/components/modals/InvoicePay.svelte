@@ -56,11 +56,11 @@
 
 	let checkPaidStatusInterval: NodeJS.Timer;
 	onMount(async () => {
-		let invoice = $InvoicesInterface.objects.loadedInvoice.invoices[0];
-		let publicID = invoice.publicURL;
+		let invoice = $InvoicesInterface.objects.loadedInvoice?.invoices[0];
+		let publicID = invoice?.publicURL;
 		if (publicID) {
 			checkPaidStatusInterval = setInterval(async () => {
-				if (invoice.invoiceStatus != 1) {
+				if (invoice?.invoiceStatus != 1) {
 					await coreInvoices.checkPaidStatus(publicID);
 				} else {
 					clearInterval(checkPaidStatusInterval);
@@ -74,12 +74,12 @@
 	});
 
 	const handleVisibilityChange = async () => {
-		let invoice = $InvoicesInterface.objects.loadedInvoice.invoices[0];
+		let invoice = $InvoicesInterface.objects.loadedInvoice?.invoices[0];
 		if (document.visibilityState == 'visible') {
-			let publicID = invoice.publicURL;
-			if (publicID && $InvoicesInterface.objects.depositInfo && invoice.invoiceStatus != 1) {
+			let publicID = invoice?.publicURL;
+			if (publicID && $InvoicesInterface.objects.depositInfo && invoice?.invoiceStatus != 1) {
 				await coreInvoices.checkPaidStatus(publicID);
-			} else if (invoice.invoiceStatus == 1) {
+			} else if (invoice?.invoiceStatus == 1) {
 				document.removeEventListener('visibilitychange', handleVisibilityChange);
 			}
 		}
@@ -191,7 +191,7 @@
 			<Label text="Payment Amount" />
 			<h2 class="d-flex ai-c gap-2 mb-3">
 				{$InvoicesInterface.objects.depositInfo.amountFormatted}<span class="muted fs50 ns pa">{$InvoicesInterface.objects.paymentMethod.coinCode}</span>
-				<Button icon="clipboard" size="sm" kind="default" clipboard={$InvoicesInterface.objects.depositInfo.amountFormatted} />
+				<Button icon="clipboard" size="sm" kind="default" clipboard={$InvoicesInterface.objects.depositInfo.amountFormatted.toString()} />
 			</h2>
 			<Label text="Payment Address" />
 			<div class="d-flex gap-2 ai-c mb-3 mt-3">

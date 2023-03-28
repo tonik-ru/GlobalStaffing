@@ -6,23 +6,23 @@ delegate('body', {
 	// this is parent component, will work all over body
 	target: '[data-tip]', // this is child selector
 	content: (reference) => {
-		return reference.getAttribute('data-tip');
+		return reference.getAttribute('data-tip') || '';
 	},
 	animation: false,
 	theme: 'translucent',
 	interactive: false,
 	allowHTML: false,
 	appendTo: document.body,
-	onMount(instance, reference) {
-		if (!instance.reference.dataset.tip && !instance.reference.dataset.btip) {
+	onMount(instance) {
+		if (!instance.reference['dataset'].tip && !instance.reference['dataset'].btip) {
 			instance.destroy();
 			return;
 		}
-		instance.setContent(instance.reference.dataset.tip);
+		instance.setContent(instance.reference['dataset'].tip);
 		if (instance.props.content == '') {
 			instance.hide(); // hide if no text value has in target
 		}
-		if (instance.reference.dataset.btip) {
+		if (instance.reference['dataset'].btip) {
 			instance.popper.classList.add('tip-hasmore');
 		}
 	},
@@ -32,7 +32,7 @@ delegate('body', {
 delegate('body', {
 	target: '[tippy-tooltip-interact]',
 	content: (reference) => {
-		return reference.getAttribute('tippy-tooltip-interact');
+		return reference.getAttribute('tippy-tooltip-interact') || '';
 	},
 	animation: 'scale',
 });

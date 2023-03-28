@@ -5,6 +5,7 @@
 	import 'swiper/css/pagination';
 	import 'swiper/css/scrollbar';
 	import { onMount, onDestroy } from 'svelte';
+	import type { SwiperModule } from 'swiper/types/shared';
 
 	let randomN = Math.floor(Math.random() * 10000);
 
@@ -35,7 +36,7 @@
 		// Swiper = (await import('swiper')).default;
 		// let Navigation = navigation ? (await import('swiper')).Navigation : undefined;
 		// let Pagination = pagination ? (await import('swiper')).Pagination : undefined;
-		let modules = [];
+		let modules: SwiperModule[] = [];
 		if (navigation) {
 			modules.push(Navigation);
 			if (!config['navigation']) config['navigation'] = {};

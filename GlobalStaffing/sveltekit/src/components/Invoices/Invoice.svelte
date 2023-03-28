@@ -15,12 +15,12 @@
 
 	const coreInvoices = new Invoices(),
 		coreRecipient = new Recipient();
-
+		
 	onMount(async () => {
-		let invoice = await coreInvoices.loadNewInvoice();
-		if (invoice.invoices[0]) {
+		let invoice: iGetInvoicesResult | iInvoiceV2 | undefined  = await coreInvoices.loadNewInvoice();
+		if (invoice?.invoices[0]) {
 			invoice = invoice.invoices[0];
-			if (invoice.recipient) recipient = invoice.recipient;
+			if (invoice?.recipient) recipient = invoice.recipient;
 		}
 	});
 
@@ -32,7 +32,7 @@
 			import('./SelectCustomerModal.svelte').then((component) => {
 				modalComponent = component.default;
 				modalOpen = true;
-				passData = $InvoicesInterface.objects.modal.passData;
+				passData = $InvoicesInterface.objects.modal?.passData;
 			});
 		}
 	};
@@ -46,7 +46,7 @@
 	};
 
 	const fillExpirationDate = () => {
-		let invoice = $InvoicesInterface.data.workingData['invoices'][0];
+		let invoice = $InvoicesInterface.data.workingData && $InvoicesInterface.data.workingData['invoices'][0];
 		if (!invoice) return;
 
 		const dueDate = invoice.dueDate,
@@ -209,7 +209,7 @@
 							size="md"
 							kind="primary light"
 							onClick={() => {
-								invoice['items'].push({ id: -1, status: 2, price: 0, qty: 1 });
+								invoice['items'].push({ id: -1, status: 2, price: '0', qty: 1, description: '', groupName: '', item: '' });
 								$InvoicesInterface.data.workingData = $InvoicesInterface.data.workingData;
 							}} />
 					{/each}
