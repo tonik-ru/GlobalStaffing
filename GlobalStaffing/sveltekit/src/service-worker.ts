@@ -9,6 +9,13 @@ const ASSETS = [
 	...files // everything in `static`
 ];
 
+// const filteredASSETS = ASSETS.filter((entry: any) => {
+// 	if (entry.startsWith('/node_modules/')) {
+// 		return false;
+// 	}
+// 	return true;
+// });
+
 self.addEventListener('install', (event: any) => {
 	// Create a new cache and add all files to it
 	async function addFilesToCache() {
@@ -37,7 +44,6 @@ self.addEventListener('fetch', (event: any) => {
 	async function respond() {
 		const url = new URL(event.request.url);
 		const cache = await caches.open(CACHE);
-
 		// `build`/`files` can always be served from the cache
 		if (ASSETS.includes(url.pathname)) {
 			return cache.match(event.request);
@@ -46,6 +52,10 @@ self.addEventListener('fetch', (event: any) => {
 		// for everything else, try the network first, but
 		// fall back to the cache if we're offline
 		try {
+			if (!event.request.url.startsWith('http')) {
+				return;
+				//skip request
+			}
 			const response = await fetch(event.request);
 
 			if (response.status === 200) {

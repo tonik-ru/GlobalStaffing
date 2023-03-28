@@ -348,7 +348,6 @@
 		// if (!interacted && items[0] && selectedValue != undefined && selectedValue != '-1' && selectedValue !== '' && prevItems.length > 0 && prevItems.length != items.length) {
 		// 	selectedValue = items[0][itemValueKey];
 		// }
-		debugger;
 		// IF SELECTED IN ARRAY OF ITEMS
 		let findItemInList;
 		if (isArray) {
@@ -807,7 +806,6 @@
 	});
 
 	const errorHandler = () => {
-		debugger;
 		if (required == 'silent') return;
 
 		if (
