@@ -1296,7 +1296,7 @@ export class Payments {
 	};
 
 	recipientGet = async (id: string | number) => {
-		const response = await fetch.POSTJSONSILENT('recipientsGet', { id, details: true });
+		const response = await fetch.POSTJSONSILENT('recipientsGet', { id, details: true }, { cache: true, cacheMaxAgeSeconds: 30 });
 		let r;
 		if (response.ok) {
 			const res = await response.json();

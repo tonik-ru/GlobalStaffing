@@ -262,6 +262,9 @@ div[role='button']:focus-visible {
 .dif {
 	display: inline-flex;
 }
+.dc {
+	display: contents !important;
+}
 
 .opacity0 {
 	opacity: 0;

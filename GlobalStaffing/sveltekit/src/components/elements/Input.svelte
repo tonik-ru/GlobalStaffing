@@ -15,6 +15,7 @@
 	import { Regex } from '../../services/utilities/regex';
 	import Format, { FormatString } from '../../services/utilities/format';
 	import { Label, SvgIcon } from '../../services/elements';
+	import { fade } from 'svelte/transition';
 
 	/* Element options */
 	let randomN = Math.floor(Math.random() * 10000);
@@ -947,6 +948,7 @@
 				tabindex="0"
 				on:keyup={handleSpanKeyUp}
 				on:click|preventDefault|stopPropagation={resetToACItems}
+				in:fade={{ duration: 100 }}
 			>
 				<SvgIcon icon={acOpen ? 'arrow-up' : 'arrow-down'} size={16} />
 			</span>

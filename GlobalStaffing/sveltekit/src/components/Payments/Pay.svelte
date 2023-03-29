@@ -16,6 +16,7 @@
 	import { gotoAdvanced } from '../../services/utilities/urls';
 	import { eDestinationTypes, eProfileSegments } from '../../services/misc/types';
 	import { PaymentsInterface } from './services';
+	import { fade } from 'svelte/transition';
 
 	export let payments: any = [];
 	export let startingSourceID: number = 0;

@@ -65,7 +65,7 @@
 		selectedValueArray: Array<string | number> | undefined = undefined,
 		prevValueArray: Array<string | number> | undefined = undefined,
 		placeholder: string = '',
-		preselectItem: any = !placeholder ? 0 : false;
+		preselectItem: boolean | number = !placeholder ? 0 : false;
 
 	export let flags: any = undefined, // will render flag icons in dropdown
 		codes: any = undefined, // must pass code object with array of items
@@ -254,6 +254,7 @@
 		if (!items.length && !accounts.length && selectedValue) {
 			return;
 		}
+
 		// if (selectedValue !== undefined && selectedValue === prevSelectedValue) return;
 		let dispatchSelect = true;
 		if ((!items || (items && !items.length)) && selectedValue === '') {
@@ -343,6 +344,10 @@
 
 		processForceDefault();
 
+		if (selectedValue !== undefined && itemValuesArray.includes(selectedValue) && selectedValue === prevSelectedValue) {
+			return;
+		}
+
 		// RESET SELECTEDINDEX IF DROPDOWN ITEMS WHERE CHANGED FROM OTHER FUNCTION
 		// debugger;
 		// if (!interacted && items[0] && selectedValue != undefined && selectedValue != '-1' && selectedValue !== '' && prevItems.length > 0 && prevItems.length != items.length) {
@@ -362,10 +367,15 @@
 			});
 
 			if (sItem < 0 && selectedValue === undefined) {
-				if (preselectItem !== false && preselectItem > 0 && items[preselectItem]) {
+				if (preselectItem !== false && typeof preselectItem == 'number' && preselectItem > 0 && items[preselectItem]) {
 					selectedValue = items[preselectItem][itemValueKey];
 					sItem = preselectItem;
 				} else if (items[0]) {
+					selectedValue = items[0][itemValueKey];
+					sItem = 0;
+				}
+			} else if (sItem < 0) {
+				if (!preselectItem && selectedValue !== undefined && selectedValue === $$props.selectedValue && !itemValuesArray.includes(selectedValue) && placeholder == '' && items.length) {
 					selectedValue = items[0][itemValueKey];
 					sItem = 0;
 				}
@@ -394,9 +404,8 @@
 		// 	debugger;
 		// }
 		// IF NOT PLACEHOLDER SELECT FIRST ITEM IF SELECTION IS NULL
-
-		if (preselectItem !== false && !selectedValue && !selectedItem && placeholder == '' && items.length > 0) {
-			selectedValue = preselectItem !== false && preselectItem > 0 && items[preselectItem] ? items[preselectItem][itemValueKey] : items[0][itemValueKey];
+		if (preselectItem !== false && typeof preselectItem == 'number' && !selectedValue && !selectedItem && placeholder == '' && items.length > 0) {
+			selectedValue = preselectItem > 0 && items[preselectItem] ? items[preselectItem][itemValueKey] : items[0][itemValueKey];
 		}
 
 		if (placeholder != '' && forceDefault.length > 0) {

@@ -185,6 +185,9 @@ html.no_flexgap .gap-y-5 > * + * {
 	z-index: 9999;
 	background-color: rgba(255, 255, 255, 0.7);
 	background-position: center center;
+	animation: fadeIn 0.4s;
+	animation-delay: 0;
+	animation-fill-mode: forwards;
 }
 .loadingAnimationSmall::before,
 .loadingAnimation::before,
@@ -281,12 +284,13 @@ html.no_flexgap .gap-y-5 > * + * {
 	display: contents;
 	visibility: hidden;
 	opacity: 0;
-	transition: opacity 0.5s ease;
+	animation: fadeIn 0.3s;
+	animation-delay: 0;
+	animation-fill-mode: forwards;
 }
 .loadingAnimation.db-i {
 	opacity: 1;
 	visibility: visible;
-	transition: opacity 0.5s ease;
 }
 .loadingAnimation.no-trans {
 	background: White;

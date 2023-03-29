@@ -452,7 +452,16 @@
 <Portal target={document.body}>
 	{#if isMounted}
 		{#if open}
-			<div {id} class="bbModal {fullSize ? 'full' : ''} kind-{kind}" bind:this={ref} data-count={modals} data-caller={caller || undefined} data-uniq={uniqueID} data-routify-scroll="lock">
+			<div
+				{id}
+				in:fade={{ duration: 80 }}
+				class="bbModal {fullSize ? 'full' : ''} kind-{kind}"
+				bind:this={ref}
+				data-count={modals}
+				data-caller={caller || undefined}
+				data-uniq={uniqueID}
+				data-routify-scroll="lock"
+			>
 				{#if $device.desktop || (!$device.desktop && !fullSize)}
 					<div class="OBBG {fullSize ? 'full' : ''} {look == 'crystal' ? 'bg-blur' : ''}" in:animateBG />
 				{/if}

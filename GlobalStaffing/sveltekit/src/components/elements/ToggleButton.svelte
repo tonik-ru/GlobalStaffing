@@ -459,8 +459,9 @@
 		updateActive('416');
 	};
 
+	let lastSelectDispactValue: string | number | undefined = undefined;
 	const dispatchSelect = () => {
-		console.log(selectedValue);
+		if (selectedValue === lastSelectDispactValue) return;
 		let sendSelect = true;
 		if (selectedValue && $$props.selectedValue === selectedValue && !forceInitialRun) {
 			sendSelect = false;
@@ -468,6 +469,7 @@
 		if (sendSelect) {
 			dispatch('select');
 		}
+		lastSelectDispactValue = selectedValue;
 	};
 
 	const runItemsConstructor = () => {
@@ -777,6 +779,7 @@
 	}
 	.mount .nav_active_bg {
 		transition: none !important;
+		opacity: 0;
 	}
 	.nav_active_bg {
 		background: var(--bg-white);
@@ -789,7 +792,8 @@
 		top: 0;
 		left: 0;
 		z-index: 1;
-		transition: left 0.2s ease, width 0.15s ease;
+		opacity: 1;
+		transition: left 0.2s ease, width 0.15s ease, opacity 0.2s ease;
 	}
 
 	.bbToggleButton.moreItemsTop {
