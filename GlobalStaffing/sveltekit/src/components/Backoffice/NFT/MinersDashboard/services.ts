@@ -17,7 +17,7 @@ const MinersMethods: iMinersMethods = {
 		checkedRows: [],
 		activeRows: [],
 		bulkAssignTagTab: undefined,
-		techMode: true,
+		techMode: true
 	},
 	miners: {
 		// data: {
@@ -28,37 +28,37 @@ const MinersMethods: iMinersMethods = {
 			edit: false,
 			editTags: false,
 			data: {
-				description: "",
-				internalName: "",
-				address: "",
-				ipAddress: "",
-				macAddress: "",
+				description: '',
+				internalName: '',
+				address: '',
+				ipAddress: '',
+				macAddress: ''
 			},
 			existingImages: [],
 			newImages: [],
 			removedImages: [],
 			bulk: false,
-			bulkAssignedTags: [],
+			bulkAssignedTags: []
 		},
 		history: {
 			open: false,
 			data: [],
 			tasks: [],
-			tickets: [],
+			tickets: []
 		},
 		owner: {
 			edit: false,
 			customerID: 0,
 			nftID: 0,
 			listOfAllCustomers: [],
-			affectedAssets: [],
+			affectedAssets: []
 		},
 		stats: {
 			open: false,
 			assetIDs: [],
 			type: 1,
-			data: undefined,
-		},
+			data: undefined
+		}
 	},
 	search: {
 		userTags: [],
@@ -69,7 +69,7 @@ const MinersMethods: iMinersMethods = {
 			{ text: 'Address', value: 3 },
 			{ text: 'IP', value: 4 },
 			{ text: 'Internal Name', value: 5 },
-			{ text: 'Serial Number', value: 9 },
+			{ text: 'Serial Number', value: 9 }
 		],
 		apiParameters: {
 			searchID: undefined,
@@ -87,12 +87,12 @@ const MinersMethods: iMinersMethods = {
 			sortDecending: true,
 			itemPerPage: 10000,
 			pageNumber: undefined,
-			lockState: 0, // NotLocked = 1  LockedByMe = 2  LockedByAny = 3  LockedByNotMe = 4
+			lockState: 0 // NotLocked = 1  LockedByMe = 2  LockedByAny = 3  LockedByNotMe = 4
 		},
-		apiResponse: undefined,
+		apiResponse: undefined
 	},
 	csv: {
-		files: undefined,
+		files: undefined
 	},
 	asana: {
 		open: false,
@@ -106,12 +106,12 @@ const MinersMethods: iMinersMethods = {
 			userID: undefined,
 			dueDate: undefined,
 			title: '',
-			description: '',
+			description: ''
 		},
 		fields: [],
 		departmentUsers: [],
-		dataReady: false,
-	},
+		dataReady: false
+	}
 };
 
 export const MinersInterface = writable(clone(MinersMethods));
@@ -147,13 +147,7 @@ export class Miners {
 		if (params.length) {
 			for (const param of params) {
 				let filters = _MinersInterface.search.apiParameters[Object.keys(param)[0]];
-				let parameters = Array.isArray(param)
-					? param.length == 1 && param[0].indexOf(',') > -1
-						? param[0].split(',')
-						: param
-					: typeof param === 'object'
-					? param[Object.keys(param)[0]]
-					: param;
+				let parameters = Array.isArray(param) ? (param.length == 1 && param[0].indexOf(',') > -1 ? param[0].split(',') : param) : typeof param === 'object' ? param[Object.keys(param)[0]] : param;
 				if (typeof parameters === 'string' && parameters.indexOf(',') > -1) parameters = parameters.split(','); // converts array's or objects value with commas into array
 				if (Array.isArray(filters)) {
 					if (filters.length) {
@@ -171,7 +165,6 @@ export class Miners {
 			const _MinersMethods = clone(MinersMethods);
 			_MinersInterface.search.apiParameters = _MinersMethods.search.apiParameters;
 		}
-
 		multiUpdateStore.store = MinersInterface;
 		multiUpdateStore.set = [{ object: 'search.apiParameters', value: _MinersInterface.search.apiParameters }];
 		multiUpdateStore.update();
@@ -230,12 +223,11 @@ export class Miners {
 			}
 			this.handleActiveRowWidth();
 		}
-
 		multiUpdateStore.store = MinersInterface;
 		multiUpdateStore.set = [
 			// { object: 'ui.checkedRows', value: _MinersInterface.ui.checkedRows },
 			{ object: 'search.tags', value: response.searchTags },
-			{ object: 'search.apiParameters', value: _MinersInterface.search.apiParameters },
+			{ object: 'search.apiParameters', value: _MinersInterface.search.apiParameters }
 		];
 		multiUpdateStore.update();
 
@@ -264,9 +256,7 @@ export class Miners {
 		const _Assets: iAccountNFTAsset[] = get(Assets);
 		const checkedRows = _MinersInterface.ui.checkedRows.filter((i: iAccountNFTAsset) => i.checked);
 		const checkedRowsIDs = Array.from(checkedRows, (i: iAccountNFTAsset) => i.id);
-		_MinersInterface.ui.checkedRows = _Assets.map((item) =>
-			Object.assign({ id: item['id'], checked: checkedRowsIDs.includes(item['id']) ? true : false, lock: item['lock'], nftID: item['nftID'] })
-		); // necessary for svelte value bind to work!
+		_MinersInterface.ui.checkedRows = _Assets.map((item) => Object.assign({ id: item['id'], checked: checkedRowsIDs.includes(item['id']) ? true : false, lock: item['lock'], nftID: item['nftID'] })); // necessary for svelte value bind to work!
 
 		multiUpdateStore.store = MinersInterface;
 		multiUpdateStore.set = [{ object: 'ui.checkedRows', value: _MinersInterface.ui.checkedRows }];
@@ -285,7 +275,7 @@ export class Miners {
 			data: asset,
 			existingImages: existingImages,
 			removedImages: [],
-			bulk: false,
+			bulk: false
 		};
 		multiUpdateStore.store = MinersInterface;
 		multiUpdateStore.set = [{ object: 'miners.edit', value: minerEdit }];
@@ -298,7 +288,7 @@ export class Miners {
 		const minerEdit = {
 			edit: true,
 			data: {},
-			bulk: true,
+			bulk: true
 		};
 		multiUpdateStore.store = MinersInterface;
 		multiUpdateStore.set = [{ object: 'miners.edit', value: minerEdit }];
@@ -311,7 +301,7 @@ export class Miners {
 		const minerEdit = {
 			editTags: true,
 			data: clone(asset),
-			bulk: false,
+			bulk: false
 		};
 		multiUpdateStore.store = MinersInterface;
 		multiUpdateStore.set = [{ object: 'miners.edit', value: minerEdit }];
@@ -329,7 +319,7 @@ export class Miners {
 		const minerEdit = {
 			editTags: true,
 			data: clone(combinedTags),
-			bulk: true,
+			bulk: true
 		};
 		multiUpdateStore.store = MinersInterface;
 		multiUpdateStore.set = [{ object: 'miners.edit', value: minerEdit }];
@@ -386,7 +376,7 @@ export class Miners {
 			const minerEdit = {
 				edit: false,
 				data: undefined,
-				bulk: false,
+				bulk: false
 			};
 			multiUpdateStore.store = MinersInterface;
 			multiUpdateStore.set = [{ object: 'miners', key: 'edit', value: minerEdit }];
@@ -441,7 +431,7 @@ export class Miners {
 		if (response.ok) {
 			const minerEdit = {
 				edit: false,
-				data: undefined,
+				data: undefined
 			};
 			multiUpdateStore.store = MinersInterface;
 			multiUpdateStore.set = [{ object: 'miners', key: 'edit', value: minerEdit }];
@@ -541,7 +531,7 @@ export class Miners {
 				const res: iSaveNFTAssetResult = await response.json();
 				if (res && res.assets) {
 					// UPDATE VERSIONS ON EXISTING EDITING ASSETS
-					const updateData: {lock: iAccountNFTAssetLock, id: number}[] = [];
+					const updateData: { lock: iAccountNFTAssetLock; id: number }[] = [];
 					const assetIDs: number[] = [];
 					for (const updatedAsset of res.assets) {
 						updateData.push({ lock: updatedAsset.lock, id: updatedAsset.id });
@@ -598,7 +588,7 @@ export class Miners {
 		multiUpdateStore.store = MinersInterface;
 		multiUpdateStore.set = [
 			// {object: "miners.data.assets", value: assets},
-			{ object: 'ui.activeRows', value: _MinersInterface.ui.activeRows },
+			{ object: 'ui.activeRows', value: _MinersInterface.ui.activeRows }
 		];
 		multiUpdateStore.update();
 
@@ -615,7 +605,7 @@ export class Miners {
 		if (!grid) return;
 		const gridWidth = grid.clientWidth;
 		const tempTRs: NodeListOf<HTMLElement> = grid.querySelectorAll('.g-r-active-temp-content');
-		tempTRs.forEach(i => {
+		tempTRs.forEach((i) => {
 			i.style.width = gridWidth + 'px';
 		});
 		return;
@@ -672,7 +662,7 @@ export class Miners {
 				{ object: 'miners.history.open', value: true },
 				{ object: 'miners.history.data', value: res.history },
 				{ object: 'miners.history.tasks', value: tasks },
-				{ object: 'miners.history.tickets', value: tickets },
+				{ object: 'miners.history.tickets', value: tickets }
 			];
 			multiUpdateStore.update();
 		}
@@ -712,7 +702,7 @@ export class Miners {
 									miners.loadAssets(true);
 								}
 							}
-						},
+						}
 					});
 				}
 			}
@@ -722,7 +712,7 @@ export class Miners {
 	viewAsana = async (asset?: iAccountNFTAsset) => {
 		const _MinersInterface = get(MinersInterface);
 		const response = await fetch.POSTJSON('getAsanaProjectData', {});
-		const projects: {name: string, id: string}[] = [];
+		const projects: { name: string; id: string }[] = [];
 		if (response.ok) {
 			const res: iAsanaTeam[] = await response.json();
 
@@ -748,7 +738,7 @@ export class Miners {
 			multiUpdateStore.set = [
 				{ object: 'asana.open', value: true },
 				{ object: 'asana.data', value: res },
-				{ object: 'asana.projects', value: projects },
+				{ object: 'asana.projects', value: projects }
 			];
 			multiUpdateStore.update();
 		}
@@ -782,7 +772,7 @@ export class Miners {
 				{ object: 'asana.apiParameters.departmentID', value: departmentID },
 				{ object: 'asana.fields', value: fields },
 				{ object: 'asana.departmentUsers', value: departmentUsers },
-				{ object: 'asana.dataReady', value: departmentUsers.length ? true : false },
+				{ object: 'asana.dataReady', value: departmentUsers.length ? true : false }
 			];
 			multiUpdateStore.update();
 		}
@@ -790,7 +780,7 @@ export class Miners {
 
 	assignAsana = async (ids?: Array<number>) => {
 		const _MinersInterface = get(MinersInterface);
-		const fields: {id: string, value: string }[] = [];
+		const fields: { id: string; value: string }[] = [];
 		for (const field of _MinersInterface.asana.fields) {
 			fields.push({ id: field.ID, value: field.Name });
 		}
@@ -900,7 +890,7 @@ export class Miners {
 				{ object: 'miners.owner.listOfAllCustomers', value: res },
 				{ object: 'miners.owner.customerID', value: undefined },
 				{ object: 'miners.owner.nftID', value: undefined },
-				{ object: 'miners.owner.edit', value: true },
+				{ object: 'miners.owner.edit', value: true }
 			];
 			multiUpdateStore.update();
 		}
@@ -976,7 +966,7 @@ export class Miners {
 			multiUpdateStore.set = [
 				{ object: 'miners.stats.open', value: true },
 				{ object: 'miners.stats.data', value: res },
-				{ object: 'miners.stats.assetIDs', value: assetIDs },
+				{ object: 'miners.stats.assetIDs', value: assetIDs }
 			];
 			multiUpdateStore.update();
 		}
@@ -989,7 +979,7 @@ const CreditsMethods: iCreditsMethods = {
 		listOfCustomers: [],
 		listOfCoins: [],
 		openAuth: false,
-		transactionGrid: [],
+		transactionGrid: []
 	},
 	credit: {
 		authentication: {},
@@ -998,14 +988,14 @@ const CreditsMethods: iCreditsMethods = {
 		amountMasked: 0,
 		amount: 0,
 		reason: '',
-		toCustomerID: 0,
+		toCustomerID: 0
 	},
 	transactions: {
 		accountID: 0,
 		fromDate: undefined,
 		toDate: undefined,
-		qboSyncStatus: -1,
-	},
+		qboSyncStatus: -1
+	}
 };
 
 export const CreditsInterface = writable(clone(CreditsMethods));
@@ -1082,7 +1072,7 @@ export class Credits {
 				multiUpdateStore.store = CreditsInterface;
 				multiUpdateStore.set = [
 					{ object: 'credit.authentication', value: res.authentication },
-					{ object: 'ui.openAuth', value: true },
+					{ object: 'ui.openAuth', value: true }
 				];
 				multiUpdateStore.update();
 			}
@@ -1100,26 +1090,26 @@ export class Credits {
 
 const DashboardMethods: iDashboardMethods = {
 	ui: {
-		somehting: false,
+		somehting: false
 	},
 	getNFTLocations: {
 		payLoad: {
 			powerType: undefined,
 			State: undefined,
-			Country: undefined,
+			Country: undefined
 		},
 		response: undefined,
-		selectedLocation: undefined,
+		selectedLocation: undefined
 	},
 	getNFTLocationHeatmap: {
 		payLoad: {
 			locationID: undefined,
 			fromDt: undefined,
 			toDt: undefined,
-			reportID: 1, // 1-hashrate / 2-uptime / 3-interruptions / 4-tickets
+			reportID: 1 // 1-hashrate / 2-uptime / 3-interruptions / 4-tickets
 		},
-		response: undefined,
-	},
+		response: undefined
+	}
 };
 
 const obj = {
@@ -1128,7 +1118,7 @@ const obj = {
 	2: 'Coal',
 	3: 'Gas',
 	4: 'Hydro',
-	5: 'Solar',
+	5: 'Solar'
 };
 
 export const powerType = (type: keyof typeof obj) => {
@@ -1173,7 +1163,7 @@ export class Dashboard {
 			multiUpdateStore.set = [
 				{ object: 'getNFTLocations.response', value: res },
 				{ object: 'getNFTLocationHeatmap.response', value: undefined },
-				{ object: 'getNFTLocations.selectedLocation', value: _DashboardInterface.getNFTLocations.selectedLocation },
+				{ object: 'getNFTLocations.selectedLocation', value: _DashboardInterface.getNFTLocations.selectedLocation }
 			];
 			multiUpdateStore.update();
 		}

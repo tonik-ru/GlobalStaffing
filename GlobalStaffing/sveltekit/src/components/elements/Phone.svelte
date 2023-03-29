@@ -71,6 +71,7 @@
 				phoneCode = fullNumber.split(phoneNumber)[0];
 				let codeNoPlus = phoneCode.startsWith('+') ? phoneCode.split('+')[1] : phoneCode;
 				phoneCountry = countries.find((i: any) => i.phoneCode == codeNoPlus);
+				debugger;
 				phoneCountry = phoneCountry['code'];
 			} else {
 				phoneNumber = fullNumber;

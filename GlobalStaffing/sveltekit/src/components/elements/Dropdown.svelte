@@ -61,7 +61,6 @@
 		selectedValue2: number | string | null | undefined = undefined, // as value2 (itemValue2Key) or alternative value, example phone area code in countries/flags case
 		selectedValue3: number | string | null | undefined = undefined,
 		selectedValue4: number | string | null | undefined = undefined,
-		createSelectedValueArray = false,
 		selectedValueArray: Array<string | number> | undefined = undefined,
 		prevValueArray: Array<string | number> | undefined = undefined,
 		placeholder: string = '',
@@ -239,7 +238,7 @@
 		selectedValue = selValue;
 	};
 
-	const itemsValuesToArray = async () => {
+	const itemsValuesToArray = () => {
 		itemValuesArray = [];
 		if (items && items.length > 0) {
 			for (let i of items) {
@@ -251,19 +250,8 @@
 	};
 
 	const handleSelection = async () => {
-		if (!items.length && !accounts.length && selectedValue) {
-			return;
-		}
+		console.log(selectedValueArray);
 
-		// if (selectedValue !== undefined && selectedValue === prevSelectedValue) return;
-		let dispatchSelect = true;
-		if ((!items || (items && !items.length)) && selectedValue === '') {
-			selectedValue = undefined;
-			selectedItem = undefined;
-		} else if (items && items.length && selectedValue === '' && !selectedItem) {
-			selectedValue = undefined;
-			selectedItem = undefined;
-		}
 		if (
 			(items && items.length == 0 && accounts && accounts.length > 0) ||
 			(items && items.length > 0 && accounts && accounts.length > 0 && (items.length != accounts.length || !arraysEqual(accounts, items)))
@@ -274,6 +262,26 @@
 			itemValue2Key = 'address';
 			console.log('dd-accountsparse');
 		}
+
+		if (!items.length && !accounts.length && selectedValue) {
+			return;
+		}
+
+		if (selectedValue !== undefined && selectedValue === prevSelectedValue) return;
+
+		/* Read custom items contructor string and change variable/keys to match the items object */
+		itemsConstructorPrepare();
+		debugger;
+		// if (selectedValue !== undefined && selectedValue === prevSelectedValue) return;
+		let dispatchSelect = true;
+		if ((!items || (items && !items.length)) && selectedValue === '') {
+			selectedValue = undefined;
+			selectedItem = undefined;
+		} else if (items && items.length && selectedValue === '' && !selectedItem) {
+			selectedValue = undefined;
+			selectedItem = undefined;
+		}
+
 		if (sharedItems != undefined && sharedItems != undefined && sharedItems !== items) {
 			console.log('dd-261');
 			items = sharedItems;
@@ -291,47 +299,6 @@
 		items = items && Object.values(items).length > 0 ? Object.values(items) : [];
 		isArray = Array.isArray(items);
 
-		/* Read custom items contructor string and change variable/keys to match the items object */
-		if (itemsConstructor != '') {
-			let icArr = itemsConstructor.split(',');
-			for (let c of icArr) {
-				let cRepl = c.split(':')[1];
-				c = c.split(':')[0];
-				switch (c) {
-					case 'text':
-						itemTextKey = cRepl;
-						if (items.length > 0 && items[items.length - 1][itemTextKey] == undefined) {
-							itemTextKey = 'text';
-						}
-						break;
-					case 'value':
-						itemValueKey = cRepl;
-						if (items.length > 0 && items[items.length - 1][itemValueKey] == undefined) {
-							itemValueKey = 'value';
-						}
-						break;
-					case 'value2':
-						itemValue2Key = cRepl;
-						if (items.length > 0 && items[items.length - 1][itemValue2Key] == undefined) {
-							itemValue2Key = 'value2';
-						}
-						break;
-					case 'value3':
-						itemValue3Key = cRepl;
-						if (items.length > 0 && items[items.length - 1][itemValue3Key] == undefined) {
-							itemValue3Key = 'value3';
-						}
-						break;
-					case 'value4':
-						itemValue4Key = cRepl;
-						if (items.length > 0 && items[items.length - 1][itemValue4Key] == undefined) {
-							itemValue4Key = 'value4';
-						}
-						break;
-				}
-			}
-		}
-
 		/* consturct object if array of not objects */
 		if (items.length > 0 && !items[0][itemTextKey] && items[0][itemTextKey] !== '') {
 			if (newItemsObj.length == 0) {
@@ -343,7 +310,6 @@
 		}
 
 		processForceDefault();
-
 		if (selectedValue !== undefined && itemValuesArray.includes(selectedValue) && selectedValue === prevSelectedValue) {
 			return;
 		}
@@ -357,7 +323,7 @@
 		let findItemInList;
 		if (isArray) {
 			let sItem = items.findIndex((i) => {
-				if (selectedValue != undefined && i[itemValueKey] === selectedValue) {
+				if (selectedValue !== undefined && i[itemValueKey] === selectedValue) {
 					return true;
 				} else if (selectedValue === undefined || !itemValuesArray.includes(selectedValue)) {
 					if (i[itemSelectedKey] || i[capitalize(itemSelectedKey)] || i[itemSelectedKey.toLowerCase()] || i[itemSelectedKey.toUpperCase()]) {
@@ -448,29 +414,31 @@
 			delete sharedItemsObj[deselectedItem[itemValueKey]];
 		}
 
-		if (pass && sequential == sharedItemsGroup && selectedValue != undefined && sharedItemsObj[selectedValue] == undefined) {
-			if (sharedItems != undefined && selectedValue != undefined) {
+		if (pass && sequential == sharedItemsGroup && selectedValue !== undefined && selectedValue !== null && sharedItemsObj[selectedValue] == undefined) {
+			if (sharedItems != undefined && selectedValue !== undefined) {
 				sharedItemsObj[selectedValue] = selectedValue;
 			}
 		}
 
 		/* TIMEOUT TO PREVENT TIMING ISSUE WHEN DATA BINDED FROM A FUNCTION DEPENDED ON ANOTHER DROPDOWN SELECTED VALUE (example getting states from country dd) */
 		if (selectedValue == undefined && !selectedItem) dispatchSelect = false;
-		if (!dispatchSelect && selectedValue != undefined && selectedValue !== '' && (!mountRun || (mountRun && allowInitialRun))) dispatchSelect = true;
+		if (!dispatchSelect && selectedValue !== undefined && selectedValue !== '' && (!mountRun || (mountRun && allowInitialRun))) dispatchSelect = true;
 
-		if (selectedValue != undefined && selectedValue !== '' && mountRun && !allowInitialRun) dispatchSelect = false;
+		if (selectedValue !== undefined && selectedValue !== '' && mountRun && !allowInitialRun) dispatchSelect = false;
 
 		if (!allowInitialRun && !interacted) dispatchSelect = false;
 
 		// if (ddReset) dispatchSelect = true;
-		if (dispatchSelect && (selectedValue != undefined || currentValue != undefined || selectedItem)) {
+		if (dispatchSelect && (selectedValue !== undefined || currentValue != undefined || selectedItem)) {
 			clearTimeout(dispatchTmr);
 			dispatchTmr = setTimeout(() => {
+				console.log(selectedValue, selectedItem);
+
 				// CONFIRM A SELECTION
-				if (selectedValue && selectedItem) {
+				if (selectedItem && selectedItem[itemValueKey] === selectedValue) {
 					console.log('dd_select');
 					// ONLY DISPATCH SELECT IF ITEM SELECTED ACTUALLY EXISTS, OTHER IT WILL GO INTO INFINITE LOOP!
-					dispatch('select');
+					sendDispatchSelect();
 				}
 
 				// reinit google places logic
@@ -509,12 +477,13 @@
 			}
 		}
 
-		if (createSelectedValueArray && selectedValue != undefined) {
-			if (typeof selectedValue == 'number' && selectedValue < 0) {
-				selectedValueArray = []; // currently only data's values are allowed, not forceDefault or placeholder or "ANY"
-			} else {
-				selectedValueArray = [selectedValue];
-			}
+		if ($$props.selectedValueArray !== undefined && selectedValue !== undefined) {
+			// if (typeof selectedValue == 'number' && selectedValue < 0) {???????????
+			// 	selectedValueArray = []; // currently only data's values are allowed, not forceDefault or placeholder or "ANY"
+			// } else {
+			// 	selectedValueArray = [selectedValue];
+			// }
+			selectedValueArray = selectedValue === null ? [] : [selectedValue];
 			prevValueArray = clone(selectedValueArray);
 		}
 
@@ -541,17 +510,28 @@
 		console.log('run selectedValue update');
 		handleSelection();
 	}
-	$: if (accounts && accounts.length && !items.length) {
+	// $: if (selectedValueArray !== undefined && Array.isArray(selectedValueArray)) {
+	// 	console.log('run selectedValue update');
+	// 	handleSelection();
+	// }
+	$: if (!interacted && accounts && accounts.length && !items.length) {
 		console.log('run account to items');
 		handleSelection();
 	}
 	$: if (!interacted && items && prevItems && !arraysEqual(items, prevItems)) {
 		console.log('run items update');
+		debugger;
 		if (selectedItem && selectedItem[itemValueKey] !== selectedValue) {
 			console.log(selectedItem, selectedValue, prevSelectedValue);
 			selectedValue = undefined;
+			selectedItem = undefined;
+		} else if ($$props.selectedValueArray !== undefined && selectedItem && !selectedValueArray?.includes(selectedItem[itemValueKey])) {
+			console.log(selectedItem, selectedValueArray, selectedValue, prevSelectedValue);
+			selectedValue = undefined;
+			selectedItem = undefined;
 		}
-		selectedItem = undefined;
+		itemsConstructorPrepare();
+		processForceDefault();
 		itemsValuesToArray();
 		handleSelection();
 	}
@@ -563,6 +543,7 @@
 	let mBar = document.getElementById('mBar'),
 		posTmr;
 	$: if (open) {
+		interacted = true;
 		if (!items || (items && !items.length && !accounts.length)) {
 			loading = true;
 		}
@@ -605,6 +586,58 @@
 			document.removeEventListener('mousedown', scrollBarClick, true);
 		}
 	}
+
+	let previousDispatchedSelectedValue: string | number | null | undefined = undefined;
+	const sendDispatchSelect = () => {
+		if (selectedValue !== undefined && selectedValue !== previousDispatchedSelectedValue) {
+			console.log('dd-select');
+			dispatch('select');
+			previousDispatchedSelectedValue = selectedValue;
+		}
+	};
+
+	const itemsConstructorPrepare = () => {
+		/* Read custom items contructor string and change variable/keys to match the items object */
+		if (itemsConstructor != '') {
+			let icArr = itemsConstructor.split(',');
+			for (let c of icArr) {
+				let cRepl = c.split(':')[1];
+				c = c.split(':')[0];
+				switch (c) {
+					case 'text':
+						itemTextKey = cRepl;
+						if (items.length > 0 && items[items.length - 1][itemTextKey] == undefined) {
+							itemTextKey = 'text';
+						}
+						break;
+					case 'value':
+						itemValueKey = cRepl;
+						if (items.length > 0 && items[items.length - 1][itemValueKey] == undefined) {
+							itemValueKey = 'value';
+						}
+						break;
+					case 'value2':
+						itemValue2Key = cRepl;
+						if (items.length > 0 && items[items.length - 1][itemValue2Key] == undefined) {
+							itemValue2Key = 'value2';
+						}
+						break;
+					case 'value3':
+						itemValue3Key = cRepl;
+						if (items.length > 0 && items[items.length - 1][itemValue3Key] == undefined) {
+							itemValue3Key = 'value3';
+						}
+						break;
+					case 'value4':
+						itemValue4Key = cRepl;
+						if (items.length > 0 && items[items.length - 1][itemValue4Key] == undefined) {
+							itemValue4Key = 'value4';
+						}
+						break;
+				}
+			}
+		}
+	};
 
 	const scrollBarClick = (event: any) => {
 		if (event.target.classList.contains('scrollbar-thumb')) {
@@ -749,7 +782,7 @@
 					module.default.attachStyle();
 					scrollBar = new module.default(node, { alwaysShowTracks: true });
 					if (items.length > 8) {
-						if (selectedValue != undefined && selectedValue != '') {
+						if (selectedValue !== undefined && selectedValue != '') {
 							scrollTo('.active');
 						}
 					}
@@ -774,7 +807,7 @@
 				initPlaces(addressAutocomplete.addressInputID, handleAutocomplete, selectedValue as string);
 			});
 		}
-		await itemsValuesToArray();
+		itemsValuesToArray();
 		await handleSelection();
 	});
 
