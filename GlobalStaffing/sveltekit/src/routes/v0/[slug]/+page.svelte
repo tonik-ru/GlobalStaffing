@@ -1,16 +1,16 @@
 <script lang="ts">
 	import type { PageData } from './$types';
-	import { Fullpageloader } from '../../../services/loaders';
 	import { LOCATION_API } from '../../../services/utilities/urls';
+	import fullPageLoader from '../../../components/loaders/FullpageLoader';
 	import { route } from '../../../services/utilities/stores';
 
 	export let data: PageData;
 
 	$: headerH = 117;
-	$: url = data.slug ? data.slug + ($route.params.date ? '?date=' + $route.params.date : '') : '';
+	$: url = data.slug ? data.slug + ($route.params.dates ? '?date=' + $route.params.date : '') : '';
 
 	const handleLoad = () => {
-		Fullpageloader(false);
+		fullPageLoader(false);
 	};
 </script>
 
