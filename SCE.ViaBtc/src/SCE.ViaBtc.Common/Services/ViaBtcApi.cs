@@ -218,7 +218,7 @@ namespace SCE.ViaBtc.Common.Services
                     remark = $"{newAcc.Data.Account}"
                 }).GetAwaiter().GetResult();
 
-                _logger?.LogTrace($"[ViaBtcService][CreateSubAccount][CreatedWatcher] : {watcher.data.url}");
+                _logger?.LogTrace($"[ViaBtcService][CreateSubAccount][CreatedWatcher] : {watcher.data.url}, Code: {watcher.Code} {watcher.Message}");
 
                 return new SubAccountResponse
                 {
