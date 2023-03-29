@@ -1560,6 +1560,7 @@ export class Payments {
 						const _NewRecipient = get(NewRecipient);
 						recipientData = _NewRecipient;
 					}
+
 					if (_NewProfile.name === '') {
 						if (recipientData.company) {
 							_NewProfile.name = recipientData.company;
@@ -1612,6 +1613,7 @@ export class Payments {
 						}
 					}
 				}
+
 				if (recipient && recipient.name === 'Generic') {
 					_NewProfile.name = `Generic | ${_NewProfile.toCoinCode}`;
 					_NewProfile.active = false;

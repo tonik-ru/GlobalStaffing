@@ -3,18 +3,18 @@
 	import { eDestinationTypes, eProfileSegments } from '../../../services/misc/types';
 	import { permissions } from '../../../services/utilities/permissions';
 	import RecipientInformation from '../RecipientInformation.svelte';
-	import { PaymentsInterface } from '../services';
+	import { PaymentsInterface, NewProfile } from '../services';
 
-	export let NewProfile: any, NewRecipient: any, payments: any;
+	export let NewRecipient: any, payments: any;
 </script>
 
-{#if NewProfile.segment == eProfileSegments.Bank}
+{#if $NewProfile.segment == eProfileSegments.Bank}
 	<div class="col-12">
-		<Dropdown label="Sending Coin *" items={[{ text: 'USDC', value: 'USDC' }]} bind:selectedValue={NewProfile.toCoinCode} />
+		<Dropdown label="Sending Coin *" items={[{ text: 'USDC', value: 'USDC' }]} bind:selectedValue={$NewProfile.toCoinCode} />
 	</div>
 
 	<div class="col-12">
-		<Input label="Destination Name" bind:value={NewProfile.name} />
+		<Input label="Destination Name" bind:value={$NewProfile.name} />
 	</div>
 
 	{#if !$PaymentsInterface.ui.profileSetRecipientUpdate}
@@ -38,10 +38,10 @@
 		<RecipientInformation profileEditStep bind:NewRecipient bind:payments />
 	{/if}
 
-	{#if (NewProfile.type == eDestinationTypes.Withdraw || NewProfile.type == eDestinationTypes.Wire) && $PaymentsInterface.objects.wireApps.length > 1}
+	{#if ($NewProfile.type == eDestinationTypes.Withdraw || $NewProfile.type == eDestinationTypes.Wire) && $PaymentsInterface.objects.wireApps.length > 1}
 		<div class="col-12">
 			<Label text="API Connector *" className="m0" />
-			<span class="db lh-1 fs80 text-muted mb-2">{NewProfile.segment == 3 ? 'Bank withdrawal' : 'Wire transfer'} will be sent through selected API Connector</span>
+			<span class="db lh-1 fs80 text-muted mb-2">{$NewProfile.segment == 3 ? 'Bank withdrawal' : 'Wire transfer'} will be sent through selected API Connector</span>
 			<Dropdown placeholder="Select App" required items={$PaymentsInterface.objects.wireApps} itemsConstructor="text:name,value:id" bind:selectedValue={$PaymentsInterface.objects.withdrawAppID} />
 		</div>
 	{/if}

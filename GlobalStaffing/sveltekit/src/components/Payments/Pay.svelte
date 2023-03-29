@@ -16,7 +16,6 @@
 	import { gotoAdvanced } from '../../services/utilities/urls';
 	import { eDestinationTypes, eProfileSegments } from '../../services/misc/types';
 	import { PaymentsInterface } from './services';
-	import { fade } from 'svelte/transition';
 
 	export let payments: any = [];
 	export let startingSourceID: number = 0;
@@ -137,16 +136,16 @@
 
 								{#if $NewProfile.type === eDestinationTypes.Wallet}
 									<!-- CRYPTO WALLET -->
-									<WalletConfig bind:NewProfile={$NewProfile} bind:payments />
+									<WalletConfig bind:payments />
 								{:else if $NewProfile.type == eDestinationTypes.Exchange}
 									<!-- EXCHANGE APP -->
-									<ExchangeConfig bind:NewProfile={$NewProfile} bind:payments bind:NewRecipient={$NewRecipient} />
+									<ExchangeConfig bind:payments bind:NewRecipient={$NewRecipient} />
 								{:else if $NewProfile.type == eDestinationTypes.Wire}
 									<!-- WIRE TRANSFER -->
-									<WireConfig bind:NewProfile={$NewProfile} bind:payments bind:NewRecipient={$NewRecipient} />
+									<WireConfig bind:payments bind:NewRecipient={$NewRecipient} />
 								{:else if $NewProfile.type == eDestinationTypes.Withdraw}
 									<!-- BANK WITHDRAWAL -->
-									<WithdrawConfig bind:NewProfile={$NewProfile} />
+									<WithdrawConfig />
 								{/if}
 
 								{#if !$PaymentsInterface.ui.ignoreRecipient && $NewProfile.type !== eDestinationTypes.Withdraw}

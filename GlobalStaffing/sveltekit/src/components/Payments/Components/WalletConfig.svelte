@@ -1,19 +1,18 @@
 <script lang="ts">
 	import { ToggleButton, Input, Dropdown, Label, ToggleSwitch } from '../../../services/elements';
 	import { publicTokensConsolidated } from '../../../services/utilities/stores';
-	import { PaymentsInterface, type Payments } from '../services';
+	import { PaymentsInterface, NewProfile, type Payments } from '../services';
 
-	export let NewProfile: iProfileViewFull & { _dynamicWallet: boolean };
 	export let payments: Payments;
 
 	let walletAddrPattern: any;
 
-	$: network = NewProfile.preferredNetwork;
+	$: network = $NewProfile.preferredNetwork;
 
 	const getNetworksPattern = async (getNetworks = true) => {
 		walletAddrPattern = null;
-		if (NewProfile.toCoinCode && getNetworks) {
-			await payments.availableNetworks(NewProfile.toCoinCode);
+		if ($NewProfile.toCoinCode && getNetworks) {
+			await payments.availableNetworks($NewProfile.toCoinCode);
 		}
 		if ($PaymentsInterface.ui.profileAvailableNetworks.length && network) {
 			$PaymentsInterface.ui.profileAvailableNetworks.forEach((element: any) => {
@@ -23,13 +22,13 @@
 	};
 
 	const getAvailableExchangeProviders = async () => {
-		NewProfile.preferredExchangeProviderType = 0;
-		if (NewProfile.toCoinCode && NewProfile.preferredNetwork) {
+		$NewProfile.preferredExchangeProviderType = 0;
+		if ($NewProfile.toCoinCode && $NewProfile.preferredNetwork) {
 			await payments.availableExchangeProviders({
 				fromCoinCode: '',
 				fromNetwork: '',
-				toCoinCode: NewProfile.toCoinCode,
-				toNetwork: NewProfile.preferredNetwork
+				toCoinCode: $NewProfile.toCoinCode,
+				toNetwork: $NewProfile.preferredNetwork
 			});
 		}
 	};
@@ -45,15 +44,15 @@
 		items={$publicTokensConsolidated}
 		forceInitialRun
 		itemsConstructor="text:coinCode,value:coinCode,value2:network"
-		bind:selectedValue={NewProfile.toCoinCode}
+		bind:selectedValue={$NewProfile.toCoinCode}
 		on:select={() => {
-			NewProfile.preferredNetwork = '';
+			$NewProfile.preferredNetwork = '';
 			getNetworksPattern();
 			getAvailableExchangeProviders();
 		}}
 	/>
 </div>
-{#if NewProfile.toCoinCode && $PaymentsInterface.ui.profileAvailableNetworks.length}
+{#if $NewProfile.toCoinCode && $PaymentsInterface.ui.profileAvailableNetworks.length}
 	<div class="col-12">
 		<ToggleButton
 			required
@@ -73,28 +72,28 @@
 				getNetworksPattern(false);
 				getAvailableExchangeProviders();
 			}}
-			bind:selectedValue={NewProfile.preferredNetwork}
+			bind:selectedValue={$NewProfile.preferredNetwork}
 		/>
 	</div>
 {/if}
 <div class="col-12">
 	<span class="d-flex flex-row gap-1 jc-between ai-c">
-		<Label text="Wallet Address{!NewProfile._dynamicWallet ? ' *' : ''}" />
+		<Label text="Wallet Address{!$NewProfile._dynamicWallet ? ' *' : ''}" />
 		{#if !$PaymentsInterface.ui.ignoreRecipient}
-			<ToggleSwitch disabled={$PaymentsInterface.ui.editProfile} label="Dynamic Wallet" size="sm" tip="Enter wallet address at the time of each transfer." bind:checked={NewProfile._dynamicWallet} />
+			<ToggleSwitch disabled={$PaymentsInterface.ui.editProfile} label="Dynamic Wallet" size="sm" tip="Enter wallet address at the time of each transfer." bind:checked={$NewProfile._dynamicWallet} />
 		{/if}
 	</span>
 	<Input
 		pattern={walletAddrPattern}
-		required={!NewProfile._dynamicWallet}
+		required={!$NewProfile._dynamicWallet}
 		clearValueOnDisable={!$PaymentsInterface.ui.editProfile}
-		disabled={NewProfile._dynamicWallet || $PaymentsInterface.ui.editProfile}
-		bind:value={NewProfile.toAddress}
+		disabled={$NewProfile._dynamicWallet || $PaymentsInterface.ui.editProfile}
+		bind:value={$NewProfile.toAddress}
 	/>
 </div>
 {#if !$PaymentsInterface.ui.ignoreRecipient}
 	<div class="col-12">
-		<Input label="Name" bind:value={NewProfile.name} />
+		<Input label="Name" bind:value={$NewProfile.name} />
 	</div>
 {/if}
 
@@ -106,10 +105,10 @@
 		disabled={!$PaymentsInterface.objects.exchangeTypes.exchangeTypes.length}
 		items={$PaymentsInterface.objects.exchangeTypes.exchangeTypes}
 		itemsConstructor="text:Value,value:ID"
-		bind:selectedValue={NewProfile.preferredExchangeProviderType}
+		bind:selectedValue={$NewProfile.preferredExchangeProviderType}
 	/>
 </div>
-{#if NewProfile.preferredExchangeProviderType == 3}
+{#if $NewProfile.preferredExchangeProviderType == 3}
 	<Dropdown
 		label="Preferred User Exchange Apps"
 		placeholder="Select User Exchange App"
@@ -117,7 +116,7 @@
 		items={$PaymentsInterface.objects.exchangeTypes.exchangeProviders}
 		disabled={!$PaymentsInterface.objects.exchangeTypes.exchangeProviders.length}
 		itemsConstructor="text:Value,value:ID"
-		bind:selectedValue={NewProfile.preferredExchangeProviderAppID}
+		bind:selectedValue={$NewProfile.preferredExchangeProviderAppID}
 	/>
 {/if}
 
