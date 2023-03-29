@@ -218,6 +218,8 @@ namespace SCE.ViaBtc.Common.Services
                     remark = $"{newAcc.Data.Account}"
                 }).GetAwaiter().GetResult();
 
+                _logger?.LogTrace($"[ViaBtcService][CreateSubAccount][CreatedWatcher] : {watcher.data.url}");
+
                 return new SubAccountResponse
                 {
                     SubAccountId = newAcc.Data.Id,
@@ -227,6 +229,7 @@ namespace SCE.ViaBtc.Common.Services
             }
             catch (ServiceException exc)
             {
+                _logger?.LogError($"[ViaBtcService][CreateSubAccount] - {exc.Message}. UserId - [{newAcc?.Data?.Id ?? 0}]", exc);
                 return new SubAccountResponse { Error = exc.Message, SubAccountId = newAcc?.Data?.Id ?? 0 };
             }
             catch (Exception exc)
