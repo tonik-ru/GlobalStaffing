@@ -4,7 +4,6 @@ import ApprovalsLoader from '../components/loaders/ApprovalsLoader.svelte';
 import ContentLoader from '../components/loaders/ContentLoader.svelte';
 import InvoiceLoader from '../components/loaders/InvoiceLoader.svelte';
 import WalletLoader from '../components/loaders/components/WalletLoader.svelte';
-import Fullpageloader from '../components/loaders/FullpageLoader';
 import Lineloader from '../components/loaders/LineLoader.svelte';
 import WalletGroupLoader from '../components/loaders/components/WalletGroupLoader.svelte';
 import WalletMenuLoader from '../components/loaders/components/WalletMenuLoader.svelte';
@@ -16,22 +15,20 @@ import SettingsContentLoader from '../components/loaders/components/SettingsCont
 import TabsContentLoader from '../components/loaders/components/TabsContentLoader.svelte';
 import TabsLoader from '../components/loaders/components/TabsLoader.svelte';
 
-
 export {
-    ActivityLoader,
-    ApprovalsLoader,
-    ContentLoader,
-    InvoiceLoader,
-    WalletLoader,
-    Fullpageloader,
-    Lineloader,
-    WalletGroupLoader,
-    WalletMenuLoader,
-    HeaderLoader,
-    GasStationLoader,
-    ActivityAndGasLoader,
-    LoginLoader,
-    SettingsContentLoader,
-    TabsContentLoader,
-    TabsLoader
+	ActivityLoader,
+	ApprovalsLoader,
+	ContentLoader,
+	InvoiceLoader,
+	WalletLoader,
+	Lineloader,
+	WalletGroupLoader,
+	WalletMenuLoader,
+	HeaderLoader,
+	GasStationLoader,
+	ActivityAndGasLoader,
+	LoginLoader,
+	SettingsContentLoader,
+	TabsContentLoader,
+	TabsLoader
 };

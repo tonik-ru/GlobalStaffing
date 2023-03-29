@@ -1561,7 +1561,11 @@ export class Payments {
 						recipientData = _NewRecipient;
 					}
 					if (_NewProfile.name === '') {
-						_NewProfile.name = recipientData.bankFirstName + ' ' + recipientData.bankLastName + `(${recipientData.bankAccountNum.substr(recipientData.bankAccountNum.length - 4)})`;
+						if (recipientData.company) {
+							_NewProfile.name = recipientData.company;
+						} else {
+							_NewProfile.name = recipientData.bankFirstName + ' ' + recipientData.bankLastName + `(${recipientData.bankAccountNum.substr(recipientData.bankAccountNum.length - 4)})`;
+						}
 					}
 					_NewProfile.addressID = recipient ? recipient.id : 0;
 					_NewProfile.withdrawAppID = _PaymentsInterface.objects.withdrawAppID; // PROFILE NEEDS WITHDRAWAPPID (APP that will be used to make transfer with, mostly "Generic" unless changed by user in advanced settings of wizard)
@@ -1981,13 +1985,13 @@ export class Payments {
 		const _newProfileMethod = clone(newProfileMethod);
 		let _NewProfile = get(NewProfile);
 		const _PaymentsInterface = get(PaymentsInterface);
-		let _NewRecipient: any = get(NewRecipient);
+		let _NewRecipient: iAddress = get(NewRecipient);
 		let profileSetRecipientUpdate = false;
 		let newRecipientDetails = false;
 		let withdrawalApps: any = [];
 		let wireApps: any = [];
 
-		let saveType;
+		let saveType: eDestinationTypes;
 		if (type) {
 			saveType = type;
 		} else {
@@ -1996,7 +2000,9 @@ export class Payments {
 		_NewProfile = _newProfileMethod;
 		_NewProfile.type = saveType;
 
-		if (_PaymentsInterface.recipient.name) {
+		if ((saveType == eDestinationTypes.Wire || saveType == eDestinationTypes.Withdraw) && _PaymentsInterface.recipient.data?.recipients[0]?.company) {
+			_NewProfile.name = _PaymentsInterface.recipient.data.recipients[0].company;
+		} else if (_PaymentsInterface.recipient.name) {
 			_NewProfile.name = _PaymentsInterface.recipient.name;
 		}
 

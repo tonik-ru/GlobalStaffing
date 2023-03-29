@@ -4,7 +4,8 @@
 	import Activity from '../../components/Dashboard/Activity.svelte';
 	import { permissions } from '../../services/utilities/permissions';
 	import { getAccounts } from '../../components/Dashboard/services';
-	import { ActivityAndGasLoader, WalletGroupLoader, WalletMenuLoader, LoginLoader } from '../../services/loaders';
+	import { ActivityAndGasLoader, WalletGroupLoader, WalletMenuLoader } from '../../services/loaders';
+	import DashboardLoader from '../../components/loaders/layouts/DashboardLoader.svelte';
 	import { goto } from '$app/navigation';
 
 	if (!$permissions.isLoggedIn) {
@@ -37,7 +38,7 @@
 		</div>
 	</div>
 {:else}
-	<LoginLoader />
+	<DashboardLoader />
 {/if}
 
 <style>
