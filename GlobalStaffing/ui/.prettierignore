@@ -1,6 +1,0 @@
-dist/**
-node_modules/**
-.routify/**
-*.css
-*.config.js
-*.md
