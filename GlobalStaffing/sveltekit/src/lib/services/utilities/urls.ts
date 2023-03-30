@@ -1,7 +1,5 @@
 import { isProduction, isServerMode } from './general';
-import { route, storeUpdate } from './stores';
 import { goto } from '$app/navigation';
-import { get } from 'svelte/store';
 
 export const LOCATION_API = isProduction && !isServerMode ? '/v1' : isServerMode ? 'https://localhost:44339' : 'https://www.globaltest.com/v1';
 export const LOCALHOST = 'http://localhost:5555';
