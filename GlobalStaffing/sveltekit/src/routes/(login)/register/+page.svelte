@@ -1,7 +1,7 @@
 <script lang="ts">
-	import Login from '../../../components/Login/Login.svelte';
+	import Login from '$lib/components/Login/Login.svelte';
 	import { page } from '$app/stores';
-	import { getAllParams } from '../../../services/utilities/urls';
+	import { getAllParams } from '$lib/services/utilities/urls';
 
 	let state = {
 		url: $page.url.href,

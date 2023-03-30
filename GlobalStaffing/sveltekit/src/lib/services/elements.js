@@ -1,0 +1,138 @@
+// all small elements from components/elements folder
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore
+import Action from '$lib/components/elements/Action.svelte';
+import Button from '$lib/components/elements/Button.svelte';
+import Input from '$lib/components/elements/Input.svelte';
+import Context from '$lib/components/elements/Context.svelte';
+import HoverMenu from '$lib/components/elements/HoverMenu.svelte';
+import Dropdown from '$lib/components/elements/Dropdown.svelte';
+import DropdownGroup from '$lib/components/elements/DropdownGroup.svelte';
+import TextArea from '$lib/components/elements/TextArea.svelte';
+import ToggleButton from '$lib/components/elements/ToggleButton.svelte';
+import Toggle from '$lib/components/elements/Toggle.svelte';
+import ToggleSwitch from '$lib/components/elements/ToggleSwitch.svelte';
+import ToggleGroup from '$lib/components/elements/ToggleGroup.svelte';
+import Checkbox from '$lib/components/elements/Checkbox.svelte';
+import CheckboxBasic from '$lib/components/elements/CheckboxBasic.svelte';
+import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
+import Link from '$lib/components/elements/Link.svelte';
+import Modal from '$lib/components/elements/Modal.svelte';
+import Tabs from '$lib/components/elements/Tabs.svelte';
+import TicketsGroup from '$lib/components/elements/TicketsGroup.svelte';
+import Ticket from '$lib/components/elements/Ticket.svelte';
+import Label from '$lib/components/elements/Label.svelte';
+import Countdown from '$lib/components/elements/Countdown.svelte';
+import Search from '$lib/components/elements/Search.svelte';
+import SearchExpand from '$lib/components/elements/SearchExpand.svelte';
+import Steps from '$lib/components/elements/Steps.svelte';
+import Step from '$lib/components/elements/Step.svelte';
+import StepsBar from '$lib/components/elements/StepsBar.svelte';
+import Phone from '$lib/components/elements/Phone.svelte';
+import Wallets from '$lib/components/elements/Wallets.svelte';
+import Image from '$lib/components/elements/Image.svelte';
+import ImageZoom from '$lib/components/elements/ImageZoom.svelte';
+import Progress from '$lib/components/elements/Progress.svelte';
+import Daterange from '$lib/components/elements/Daterange.svelte';
+import BottomSheet from '$lib/components/elements/BottomSheet.svelte';
+import WalletAddress from '$lib/components/elements/WalletAddress.svelte';
+import ModalHandler from '$lib/components/modals/ModalHandler.svelte';
+import CustomValidator from '$lib/components/elements/CustomValidator.svelte';
+import Alert from '$lib/components/elements/Alert.svelte';
+import Tip from '$lib/components/elements/Tip.svelte';
+import SectionReveal from '$lib/components/elements/SectionReveal.svelte';
+import ColorCircle from '$lib/components/elements/ColorCircle.svelte';
+import Tags from '$lib/components/elements/Tags.svelte';
+import Dropzone from '$lib/components/elements/Dropzone.svelte';
+import EachBlock from '$lib/components/elements/EachBlock.svelte';
+import Introductory from '$lib/components/elements/Introductory.svelte';
+
+import Table from '$lib/components/elements/Table.svelte';
+import DataGrid from '$lib/components/elements/DataGrid.svelte';
+import GridView from '$lib/components/elements/GridView/GridView.svelte';
+
+import Charts from '$lib/components/elements/Charts.svelte';
+import ChartsMinimal from '$lib/components/elements/ChartsMinimal.svelte';
+import Pie from '$lib/components/elements/Pie.svelte';
+import PieMinimal from '$lib/components/elements/PieMinimal.svelte';
+
+import ImageGallery from '$lib/components/elements/ImageGallery.svelte';
+import InView from '$lib/components/elements/InView.svelte';
+
+import Swiper from '$lib/components/elements/Swiper.svelte';
+
+// HELPERS
+import Device from '$lib/components/helpers/Device.svelte';
+
+import AuthCheck from '$lib/components/modals/AuthCheck.svelte';
+import ColorSelector from '$lib/components/elements/ColorSelector.svelte';
+
+import VirtualList from '$lib/components/elements/VirtualList.svelte';
+
+import RegexMatch from '$lib/components/elements/RegexMatch.svelte';
+
+// import Boundary from '$lib/services/misc/Boundary/DefaultBoundary';
+
+export {
+	Action,
+	Button,
+	Input,
+	Context,
+	HoverMenu,
+	Dropdown,
+	DropdownGroup,
+	Modal,
+	TextArea,
+	ToggleButton,
+	Toggle,
+	ToggleSwitch,
+	ToggleGroup,
+	Checkbox,
+	CheckboxBasic,
+	SvgIcon,
+	Link,
+	Table,
+	Tabs,
+	TicketsGroup,
+	Ticket,
+	Label,
+	Device,
+	DataGrid,
+	Countdown,
+	Search,
+	SearchExpand,
+	Steps,
+	Step,
+	StepsBar,
+	Phone,
+	Wallets,
+	Image,
+	ImageZoom,
+	Progress,
+	Daterange,
+	BottomSheet,
+	WalletAddress,
+	ModalHandler,
+	CustomValidator,
+	Alert,
+	Tip,
+	SectionReveal,
+	Charts,
+	ChartsMinimal,
+	Pie,
+	PieMinimal,
+	ColorCircle,
+	Tags,
+	AuthCheck,
+	Dropzone,
+	ImageGallery,
+	ColorSelector,
+	VirtualList,
+	GridView,
+	RegexMatch,
+	InView,
+	// Boundary,
+	EachBlock,
+	Introductory,
+	Swiper
+};

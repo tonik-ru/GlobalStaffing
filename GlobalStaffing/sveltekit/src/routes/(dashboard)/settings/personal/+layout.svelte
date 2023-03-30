@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { LayoutData } from './$types';
-	import { Tabs } from '../../../../services/elements';
+	import { Tabs } from '$lib/services/elements';
 	import { onMount } from 'svelte';
-	import { accountInformation } from '../../../../services/utilities/stores';
-	import { device } from '../../../../services/utilities/general';
+	import { accountInformation } from '$lib/services/utilities/stores';
+	import { device } from '$lib/services/utilities/general';
 	import { goto } from '$app/navigation';
 
 	export let data: LayoutData;

@@ -1,0 +1,558 @@
+import { writable, get, type Writable } from 'svelte/store';
+import fullPageLoader from '$lib/components/loaders/FullpageLoader';
+import topPageLoader from '$lib/components/loaders/topPageLoader';
+import Storage from './storage';
+import { LOCATION_API } from './urls';
+import { userLogoff } from '$lib/components/Login/services';
+import { isProduction } from './general';
+import { ModalCreate } from '$lib/components/modals/modalHandler';
+import { latestFetchStatus, storeUpdate, route, sessionSettings } from './stores';
+import { gotoAdvanced } from './urls';
+
+const storage = new Storage();
+const modal = new ModalCreate();
+
+const WINDOW = typeof window !== 'undefined' ? window : undefined;
+
+interface FetchCacheObject {
+	cacheName: string;
+	cachePayload: string;
+	cacheResponse: string;
+	expireSeconds: number;
+	cacheExpireUTC: number;
+	forceNewCache?: boolean;
+}
+export const fetchCache: Writable<Array<FetchCacheObject>> = writable([]);
+
+function handleURL(actionName = '') {
+	actionName = actionName.startsWith('/api/Site/') ? actionName : '/api/Site/' + (actionName.startsWith('/') ? actionName.split('/')[1] : actionName);
+	actionName = LOCATION_API + actionName;
+	return actionName;
+}
+
+export const getToken = async () => {
+	const coreFetch = new Fetch();
+	let sid = '';
+	const res = await coreFetch.GETTOKEN('getToken');
+	let token;
+	if (res.ok) {
+		if (!WINDOW) return;
+		token = await res.text();
+		sid = token;
+		storage.set('sid', sid);
+		storage.setCookie('sid', sid, 1);
+		storage.set('sidDt', new Date(new Date().getTime() + 60000 * 15).toUTCString()); // time + 15 minutes
+		WINDOW['sid'] = sid;
+	}
+	return sid;
+};
+
+export class abortFetch {
+	fetchController = new AbortController();
+	signal = this.fetchController.signal;
+
+	public newController() {
+		this.fetchController = new AbortController();
+		this.signal = this.fetchController.signal; // resetting signal
+	}
+
+	public abortFetchCall() {
+		this.fetchController.abort();
+		this.newController(); // without calling this won't able to call aborted API again
+	}
+}
+
+interface fetchOptions {
+	cache?: boolean;
+	cacheMaxAgeSeconds?: number;
+	forceNewCache?: boolean;
+}
+
+declare global {
+	interface Window {
+		sid: string | null;
+		sessionSettings: {
+			isLoggedIn: boolean;
+		};
+	}
+}
+
+class Fetch extends abortFetch {
+	async handleSessionID() {
+		let sid;
+		let forceGetSid = false;
+		const sidDt = storage.get('sidDt');
+		const dateSid = sidDt && sidDt != 'undefined' ? new Date(sidDt).getTime() : new Date(Date.UTC(0, 0, 0, 0, 0, 0)).getTime();
+		const dateNow = new Date().getTime();
+		const resultInMinutes = Math.round((dateSid - dateNow) / 60000);
+		if (resultInMinutes < 0) forceGetSid = true;
+
+		if (!forceGetSid && WINDOW && WINDOW.sid) {
+			return;
+		} else if (!forceGetSid && storage.get('sid')) {
+			sid = storage.get('sid');
+			if (WINDOW) {
+				WINDOW.sid = sid;
+			}
+			return;
+		} else {
+			return await getToken();
+		}
+	}
+
+	static _config(config: RequestInit = {}) {
+		let sid = '';
+		let lin = '0'; // user logged in
+		if (WINDOW && WINDOW['sid']) {
+			sid = WINDOW['sid'];
+		}
+
+		lin = WINDOW && WINDOW.sessionSettings && WINDOW.sessionSettings.isLoggedIn ? '1' : '0';
+		const referrer = location ? location.href : '';
+		const headers: HeadersInit = {
+			'Content-Type': 'application/json',
+			referrer: referrer
+		};
+		if (sid) {
+			headers['sid'] = sid;
+			headers['lin'] = lin;
+		}
+		// if (options && options.cache) {
+		// 	headers['Cache-Control'] = `public, max-age=${options.cacheMaxAgeSeconds}`;
+		// 	headers['Pragma'] = `public, max-age=${options.cacheMaxAgeSeconds}`;
+		// }
+
+		const _config: RequestInit = {
+			// setting default values here
+			method: 'POST', // *GET, POST, PUT, DELETE, etc.
+			cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+			credentials: 'same-origin', // include, *same-origin, omit
+			headers: headers,
+			redirect: 'follow', // manual, *follow, error
+			referrerPolicy: 'no-referrer' // no-referrer, *no-referrer-when-downgrade, origin, origin-when-cross-origin, same-origin, strict-origin, strict-origin-when-cross-origin, unsafe-url
+			//body: "" // body data type must match "Content-Type" header
+		};
+		const final = { ..._config, ...config };
+		return final;
+	}
+
+	public async GETTOKEN(actionName = '') {
+		actionName = handleURL(actionName);
+		// return runFetch(fetch(actionName, Fetch._config()));
+		return runFetch(actionName, Fetch._config());
+	}
+
+	public async POST(actionName = '', data: any = null, stringify = true, options?: fetchOptions) {
+		await this.handleSessionID();
+		// example of url: /api/Site/usersTransactionApprovalRules
+		actionName = handleURL(actionName);
+		if (stringify) data = JSON.stringify(data);
+		const config = Fetch._config();
+
+		config.headers = {
+			...config.headers,
+			'X-Requested-With': 'XMLHttpRequest',
+			'Content-Type': 'application/x-www-form-urlencoded'
+		};
+		config.body = mapData(data);
+
+		return runFetch(actionName, config, false, options);
+	}
+
+	public async SAVEJSON(actionName = '', data: any = null, initialObject: any = null) {
+		await this.handleSessionID();
+		actionName = handleURL(actionName);
+		if (Array.isArray(data) && data.length == 2) {
+			initialObject = data[1]; // sometimes data is sent as one array (example on Button postJson prop), take first object in array as data and second as initialdata
+			data = data[0];
+		}
+		if (initialObject != null) {
+			// initialObject is the object that was first loaded before editing and will be used to compare and find changes to assign update statuses
+			data = compareObjects(data, initialObject);
+		}
+		data = JSON.stringify(data);
+		return runFetch(actionName, Fetch._config({ body: data }));
+	}
+
+	public async POSTJSON(actionName = '', data: any = null, options?: fetchOptions) {
+		// , stringify = true
+		await this.handleSessionID();
+		actionName = handleURL(actionName);
+		data = JSON.stringify(data);
+		return runFetch(actionName, Fetch._config({ body: data }), false, options);
+	}
+	public async POSTJSONSILENT(actionName = '', data: any = null, options?: fetchOptions) {
+		await this.handleSessionID();
+		data = JSON.stringify(data);
+		actionName = handleURL(actionName);
+
+		return runFetch(actionName, Fetch._config({ body: data, signal: this.signal }), true, options);
+	}
+	public async POSTJSONIGNORESID(actionName = '', data: any = null) {
+		// POSTJSONIGNORESID - IGNORE SESSION ID HANDLER
+		actionName = handleURL(actionName);
+		data = JSON.stringify(data);
+		return runFetch(actionName, Fetch._config({ body: data }));
+	}
+
+	public async POSTFILE(actionName = '', data = null) {
+		await this.handleSessionID();
+		actionName = handleURL(actionName);
+
+		return runFetch(actionName, { method: 'POST', body: data });
+	}
+
+	public async GET(actionName = '') {
+		await this.handleSessionID();
+		actionName = handleURL(actionName);
+
+		return runFetch(actionName, Fetch._config({ method: 'GET' }));
+	}
+
+	// native fetch (regular)
+	public async fetch(actionName = '', config = {}) {
+		return fetch(actionName, config);
+	}
+
+	// fetch to middleware expressjs server
+	// public async MW(actionName = '', data = null) {
+	// 	actionName = actionName.startsWith('/') ? actionName.substring(1) : actionName;
+	// 	// actionName = MW + '/' + actionName;
+	// 	if (data !== null) {
+	// 		return fetch(actionName, Fetch._config({ body: JSON.stringify(data) }));
+	// 	}
+	// 	return fetch(actionName, Fetch._config());
+	// }
+}
+
+export const refreshToken = async () => {
+	try {
+		const url = handleURL('refreshToken');
+		let currentSid;
+		if (WINDOW && WINDOW['sid']) {
+			currentSid = WINDOW['sid'];
+		} else if (storage.get('sid')) {
+			currentSid = storage.get('sid');
+		}
+		// get refreshed sid
+		const res = await fetch(url, { method: 'POST', headers: { sid: currentSid || '' } });
+		let token;
+		let sid;
+		if (res.ok) {
+			token = await res.text();
+			sid = token;
+			storage.set('sid', sid);
+			storage.setCookie('sid', sid, 1);
+			storage.set('sidDt', new Date(new Date().getTime() + 60000 * 15).toUTCString()); // time + 15 minutes
+			if (WINDOW) {
+				window['sid'] = sid;
+			}
+			return sid;
+		} else {
+			return undefined;
+		}
+	} catch (ex) {
+		return undefined;
+	}
+};
+
+let expireTmr: NodeJS.Timer;
+export const startSessionExpireCountdown = () => {
+	clearTimeout(expireTmr);
+	expireTmr = setTimeout(() => {
+		userLogoff(true);
+	}, 1140000);
+	//19 minutes // 1140000
+};
+
+const runFetch = async (actionName: string, config: any, silent = false, options?: fetchOptions): Promise<any> => {
+	latestFetchStatus.update((n) => -1); // while pending
+	if (
+		!isProduction ||
+		(!actionName.toLowerCase().endsWith('sessionsettings') &&
+			!actionName.toLowerCase().endsWith('gettransactions') &&
+			!actionName.toLowerCase().endsWith('refreshtoken') &&
+			!actionName.toLowerCase().endsWith('gettoken') &&
+			!location.pathname.toLowerCase().startsWith('/login'))
+	) {
+		// clearInterval(expireTmr);
+		startSessionExpireCountdown();
+	}
+
+	const hideAnyLoader =
+		actionName.toLowerCase().endsWith('sessionsettings') ||
+		actionName.toLowerCase().endsWith('gettransactions') ||
+		actionName.toLowerCase().endsWith('refreshtoken') ||
+		actionName.toLowerCase().endsWith('gettoken')
+			? true
+			: false;
+
+	if (!hideAnyLoader) {
+		if (!silent) {
+			loader(true);
+		} else {
+			topPageLoader({ open: true });
+		}
+	}
+
+	let serveCache = false;
+	let cachedResponse: any = undefined;
+	let _fetchCache = get(fetchCache);
+	if (options && options.cache && !options.forceNewCache) {
+		let _fetchCacheFind: FetchCacheObject | undefined = undefined;
+		let index = -1;
+		if (config && config.body) {
+			index = _fetchCache.findIndex((i) => i.cacheName === actionName && i.cachePayload === config.body);
+			_fetchCacheFind = _fetchCache[index];
+		}
+		if (_fetchCacheFind) {
+			let timeNow: number | string = new Date().toUTCString();
+			timeNow = new Date(timeNow).getTime();
+			if (timeNow <= _fetchCacheFind.cacheExpireUTC) {
+				serveCache = true;
+				cachedResponse = _fetchCacheFind.cacheResponse;
+			} else {
+				serveCache = false;
+				_fetchCache = _fetchCache.splice(index, 1);
+				await storeUpdate(fetchCache, _fetchCache);
+			}
+		}
+	} else {
+		const index = _fetchCache.findIndex((i) => i.cacheName === actionName && i.cachePayload === config.body);
+		const _fetchCacheFind = _fetchCache[index];
+		if (_fetchCacheFind) {
+			_fetchCache = _fetchCache.splice(index, 1);
+			await storeUpdate(fetchCache, _fetchCache);
+		}
+	}
+
+	async function promise() {
+		return new Promise(function (resolve) {
+			resolve(JSON.parse(cachedResponse));
+		});
+	}
+
+	let run;
+	if (!serveCache) {
+		run = await fetch(actionName, config);
+		const contentType = run.headers.get('content-type');
+		if (contentType && contentType.indexOf('application/json') !== -1) {
+			if (!run.ok) {
+				if (!run.headers.get('Content-Type') || !run.headers.get('Content-Type')?.startsWith('application/json')) {
+					console.log('Server did not return application/json object');
+					if (!silent) {
+						// fullPageLoader(false);
+						// topPageLoader({ open: false });
+						loader(false);
+					} else {
+						topPageLoader({ open: false });
+					}
+					return;
+				}
+
+				const error = await run.clone().json(); // clone response so initial function receives unfulfilled promise
+				console.log('Fetch error', error);
+				if (error && error.Message && error.Message.toLowerCase() == 'token expired') {
+					const rt = await refreshToken();
+					if (rt) {
+						storage.set('sid', rt);
+						storage.setCookie('sid', rt, 1);
+						storage.set('sidDt', new Date(new Date().getTime() + 60000 * 15).toUTCString()); // time + 15 minutes
+						if (WINDOW) {
+							WINDOW['sid'] = rt;
+						}
+						// update config with new sid
+						if (config && config.headers) {
+							config.headers.sid = rt;
+						} else {
+							config = { headers: { sid: rt } };
+						}
+						// rerun initial fetch with new sid
+						run = await runFetch(actionName, config, silent);
+					}
+				} else if (error) {
+					sessionErrorsHandler(error);
+				}
+				latestFetchStatus.update((n) => 300);
+			} else {
+				if (options && options.cache) {
+					const resClone = await run.clone().json();
+					const _fetchCache = get(fetchCache);
+					let timeNow: string | number = new Date().toUTCString();
+					timeNow = new Date(timeNow).getTime();
+					const newCache: FetchCacheObject = {
+						cacheName: actionName,
+						cachePayload: config.body,
+						cacheResponse: JSON.stringify(resClone),
+						expireSeconds: options.cacheMaxAgeSeconds || 0,
+						cacheExpireUTC: timeNow + (options.cacheMaxAgeSeconds || 0) * 1000
+					};
+					_fetchCache.push(newCache);
+				}
+
+				latestFetchStatus.update((n) => 200);
+			}
+		}
+	} else {
+		run = {
+			ok: true,
+			json: async () => await promise()
+		};
+	}
+
+	if (!hideAnyLoader) {
+		if (!silent) {
+			loader(false);
+		} else {
+			topPageLoader({ open: false });
+		}
+	}
+	return run;
+};
+
+const sessionErrorsHandler = (error: any) => {
+	const _route = get(route);
+
+	if (!error) return;
+	if (error.Message) {
+		if (error.Message.toLowerCase() == 'session expired') {
+			redirectToLogin();
+		} else if (error.Message.toLowerCase() == 'account kyc block') {
+			redirectToLogin();
+		} else if (error.Message.toLowerCase() == 'not allowed') {
+			modal.modalType = '';
+			modal.modalOpen = true;
+			modal.modalTitle = 'Missing Permissions';
+			modal.modalText = 'Your user is missing permissions to view this page. Please check with your account manager or contact our support team.';
+			modal.modalProps = { kind: 'full', actionText: 'Contact Support', icon: '/nopack/animated-error', allowTopClose: false };
+			modal.modalOnSubmit = () => location.replace('/helpdesk');
+			if (_route.modalComponent.modals <= 1) {
+				modal.modalOnClose = () => location.replace('/');
+			}
+			modal.create();
+		}
+	} else {
+		if (error.errors && error.errors.length > 0) {
+			modal.modalData = error.errors;
+		} else if (!Array.isArray(error) && error.Value) {
+			modal.modalText = error.Value;
+		} else if (Array.isArray(error)) {
+			modal.modalData = error;
+
+			// if (Array.isArray(error) && error[0] && error[0].ID && error[0].ID == 'abort') {
+			// 	modal.modalData = error;
+			// } else if (error[0] && error[0].ID && error[0].ID == 'critical') {
+			// 	modal.modalData = error;
+			// }
+		} else {
+			modal.modalTitle = 'Error Occurred';
+			modal.modalText = JSON.stringify(error);
+		}
+		modal.modalType = 'Error';
+		modal.modalOpen = true;
+		modal.create();
+	}
+};
+
+const redirectToLogin = async () => {
+	if (!location.pathname.toLowerCase().startsWith('/login')) {
+		// location.replace('/login');
+		await gotoAdvanced('/login');
+	}
+};
+
+const loadersCount = 0;
+const loader = (open: boolean) => {
+	fullPageLoader(open);
+	// if (open ? loadersCount <= 0 : loadersCount > 0) {
+	// 	topPageLoader({ open: open, lock: lock });
+	// }
+	// if (open) {
+	// 	loadersCount += 1;
+	// } else {
+	// 	loadersCount -= 1;
+	// }
+	// console.log(loadersCount);
+};
+
+function compareObjects(newArray: any, initialArray: any) {
+	/* Public Enum eStatus
+        Invalid = 0
+        Existing = 1
+        NewAdded = 2
+        Updated = 3
+        Deleted = 4
+    End Enum*/
+	let a = initialArray;
+	let b = newArray;
+	const isDictionary = initialArray.constructor == Object ? true : false;
+	if (isDictionary) {
+		a = Object.entries(initialArray);
+		b = Object.entries(newArray);
+	}
+	for (const i in a) {
+		if (a[i][1] != null && typeof a[i][1] == 'object') {
+			findObjectByType(a[i][1], b[i][1]);
+		} else if (a[i][1] != null && typeof a[i][1] != 'object') {
+			if (newArray['status'] == undefined) break;
+			if (b[i] != undefined && b[i][1] != undefined) {
+				if (a[i][1] !== b[i][1] || a.length != b.length) {
+					if (newArray['status'] != 4 && newArray['status'] != 2) {
+						// not deleted and not new
+						newArray['status'] = 3;
+						break;
+					}
+				}
+			}
+		}
+	}
+	return newArray;
+}
+function findObjectByType(obj: any, newObj: any) {
+	if (obj == null) return;
+	const a = Object.entries(obj);
+	const b = newObj != undefined ? Object.entries(newObj) : [];
+	for (const i in a) {
+		if (a[i][1] != null && typeof a[i][1] == 'object') {
+			findObjectByType(a[i][1], b[i][1]);
+		} else if (a[i][1] != null && typeof a[i][1] != 'object') {
+			if (obj['status'] == undefined) break;
+			if (b[i] != undefined && b[i][1] != undefined) {
+				if (a[i][1] !== b[i][1] || a.length != b.length) {
+					if (newObj['status'] != 4 && newObj['status'] != 2) {
+						// not deleted and not new
+						newObj['status'] = 3;
+						break;
+					}
+				}
+			}
+		}
+	}
+}
+function mapData(data: any) {
+	if (data) {
+		const params =
+			typeof data == 'string'
+				? data
+				: Object.keys(data)
+						.map(function (k) {
+							return encodeURIComponent(k) + '=' + encodeURIComponent(data[k]);
+						})
+						.join('&');
+		return params;
+	} else {
+		return '';
+	}
+}
+
+export default new Fetch();
+
+/*
+Public Enum eStatus
+    Invalid = 0
+    Existing = 1
+    NewAdded = 2
+    Updated = 3
+    Deleted = 4
+End Enum
+*/

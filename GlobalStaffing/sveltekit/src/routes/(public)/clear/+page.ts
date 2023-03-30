@@ -1,6 +1,6 @@
 import type { PageLoad } from './$types';
 import { goto } from '$app/navigation';
-import { userLogoff } from '../../../components/Login/services';
+import { userLogoff } from '$lib/components/Login/services';
 
 const removeSW = async () => {
 	navigator.serviceWorker.getRegistrations().then((registrations) => {

@@ -1,9 +1,9 @@
 <script lang="ts">
-	import Button from './../../../../components/elements/Button.svelte';
+	import Button from '$lib/components/elements/Button.svelte';
 	import type { PageData } from './$types';
-	import ManageAccounts from '../../../../components/Accounts/ManageAccounts.svelte';
-	import { device } from '../../../../services/utilities/general';
-	import { Accounts } from '../../../../components/Accounts/services';
+	import ManageAccounts from '$lib/components/Accounts/ManageAccounts.svelte';
+	import { device } from '$lib/services/utilities/general';
+	import { Accounts } from '$lib/components/Accounts/services';
 
 	export let data: PageData;
 

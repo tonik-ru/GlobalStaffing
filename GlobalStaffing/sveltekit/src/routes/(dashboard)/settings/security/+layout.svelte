@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { LayoutData } from './$types';
-	import { permissions } from '../../../../services/utilities/permissions';
-	import { device } from '../../../../services/utilities/general';
-	import { Tabs } from '../../../../services/elements';
+	import { permissions } from '$lib/services/utilities/permissions';
+	import { device } from '$lib/services/utilities/general';
+	import { Tabs } from '$lib/services/elements';
 	import { goto } from '$app/navigation';
 
 	export let data: LayoutData;

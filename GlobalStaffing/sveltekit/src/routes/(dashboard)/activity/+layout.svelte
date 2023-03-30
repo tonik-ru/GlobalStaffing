@@ -1,14 +1,14 @@
 <script lang="ts">
 	import type { LayoutData } from './$types';
-	import { Tabs, Dropdown, ModalHandler, Input } from '../../../services/elements';
+	import { Tabs, Dropdown, ModalHandler, Input } from '$lib/services/elements';
 	import { onMount } from 'svelte';
-	import { getAccounts } from '../../../components/Dashboard/services';
-	import { Transactions, TransactionsInterface } from '../../../components/Transactions/services';
-	import { device } from '../../../services/utilities/general';
-	import { accountInformation, accountsIncludingSub } from '../../../services/utilities/stores';
-	import _ from '../../../services/utilities/languages';
-	import PageTitle from '../../../components/PageTitle.svelte';
-	import WalletsDropDown from '../../../components/Transactions/elements/WalletsDropDown.svelte';
+	import { getAccounts } from '$lib/components/Dashboard/services';
+	import { Transactions, TransactionsInterface } from '$lib/components/Transactions/services';
+	import { device } from '$lib/services/utilities/general';
+	import { accountInformation, accountsIncludingSub } from '$lib/services/utilities/stores';
+	import _ from '$lib/services/utilities/languages';
+	import PageTitle from '$lib/components/PageTitle.svelte';
+	import WalletsDropDown from '$lib/components/Transactions/elements/WalletsDropDown.svelte';
 	import { goto } from '$app/navigation';
 
 	export let data: LayoutData;

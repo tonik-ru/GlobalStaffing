@@ -1,4 +1,4 @@
-import { eAccountType, eInvoiceStatus } from './services/misc/types';
+import { eAccountType, eInvoiceStatus } from '$lib/services/misc/types';
 // 🔴🔴🔴 IMPORTANT BBA INTERNALIZED FORMATS:
 // Prefixes for types and intefraces names logic:
 // i - for interfaces created and used for front end purposes, example: iAccountNFTAssetTag
@@ -38,7 +38,7 @@ import {
 	eScheduleFrequency,
 	ePowerType,
 	eExchange
-} from './services/misc/types';
+} from '$lib/services/misc/types';
 
 declare interface Window {
 	onSubmit: () => void;
@@ -2041,11 +2041,13 @@ declare global {
 				network: string | undefined;
 			};
 			depositInfo: iInvoiceCurrency | undefined;
-			modal: {
+			modal:
+				| {
 						modalOpen?: boolean;
 						selectCustomerModal?: boolean;
 						passData?: { recipient: iAddress | undefined; companies: iCustomerView1[] };
-				} | undefined;
+				  }
+				| undefined;
 		};
 		data: {
 			workingData: iGetInvoicesResult | null;

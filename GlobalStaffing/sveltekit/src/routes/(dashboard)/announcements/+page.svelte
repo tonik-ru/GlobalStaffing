@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { PageData } from './$types';
-	import Announcements from '../../../components/Announcements/Announcements.svelte';
+	import Announcements from '$lib/components/Announcements/Announcements.svelte';
 
 	export let data: PageData;
 </script>

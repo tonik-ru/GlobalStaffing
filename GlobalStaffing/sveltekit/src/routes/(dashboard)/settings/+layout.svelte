@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { Tabs, Button } from '../../../services/elements';
-	import { accountInformation } from '../../../services/utilities/stores';
-	import { permissions } from '../../../services/utilities/permissions';
-	import { Settings } from '../../../components/Settings/services';
-	import ActivityLoader from '../../../components/loaders/ActivityLoader.svelte';
+	import { Tabs, Button } from '$lib/services/elements';
+	import { accountInformation } from '$lib/services/utilities/stores';
+	import { permissions } from '$lib/services/utilities/permissions';
+	import { Settings } from '$lib/components/Settings/services';
+	import ActivityLoader from '$lib/components/loaders/ActivityLoader.svelte';
 	import { onMount } from 'svelte';
-	import { device, isProduction } from '../../../services/utilities/general';
+	import { device, isProduction } from '$lib/services/utilities/general';
 	// import { version } from '../../../../package.json';
 	import { goto } from '$app/navigation';
 	// import { registeredSWR, updateSW } from '../../../ReloadPrompt.svelte';

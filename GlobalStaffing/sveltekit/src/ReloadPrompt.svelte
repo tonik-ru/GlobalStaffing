@@ -6,9 +6,9 @@
 <script lang="ts">
 	// import { onDestroy } from 'svelte';
 	// // import { useRegisterSW } from 'virtual:pwa-register/svelte';
-	// import { SvgIcon } from './services/elements';
-	// import { LoginInterface } from './components/Login/services';
-	// import { eSwInstallingState } from './services/misc/types';
+	// import { SvgIcon } from '$lib/services/elements';
+	// import { LoginInterface } from '$lib/components/Login/services';
+	// import { eSwInstallingState } from '$lib/services/misc/types';
 
 	// let swrInterval: NodeJS.Timer | null = null;
 	// let installingWorkerState = eSwInstallingState.initial;

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { PageData } from './$types';
-	import CustomersTab from '../../../../components/AddressBook/CustomersTab.svelte';
+	import CustomersTab from '$lib/components/AddressBook/CustomersTab.svelte';
 
 	export let data: PageData;
 </script>

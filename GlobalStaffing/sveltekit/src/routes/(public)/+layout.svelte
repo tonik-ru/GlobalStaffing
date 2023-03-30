@@ -1,10 +1,10 @@
 <script lang="ts">
 	import type { LayoutData } from './../$types';
-	import { accountInformation } from '../../services/utilities/stores';
-	import Header from '../../components/Header/Header.svelte';
+	import { accountInformation } from '$lib/services/utilities/stores';
+	import Header from '$lib/components/Header/Header.svelte';
 	import { page } from '$app/stores';
-	import { permissions } from '../../services/utilities/permissions';
-	import DashboardLoader from '../../components/loaders/layouts/DashboardLoader.svelte';
+	import { permissions } from '$lib/services/utilities/permissions';
+	import DashboardLoader from '$lib/components/loaders/layouts/DashboardLoader.svelte';
 	export let data: LayoutData;
 </script>
 

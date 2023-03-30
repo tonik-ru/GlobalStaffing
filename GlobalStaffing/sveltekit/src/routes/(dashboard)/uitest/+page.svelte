@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { PageData } from './$types';
 	import { onMount } from 'svelte';
-	import UiTester from '../../../components/UITester.svelte';
+	import UiTester from '$lib/components/UITester.svelte';
 
 	export let data: PageData;
 

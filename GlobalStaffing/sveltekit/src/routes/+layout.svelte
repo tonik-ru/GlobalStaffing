@@ -7,19 +7,19 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import 'external-svg-loader';
-	import { ModalHandler } from '../services/elements';
-	import { themeID, themeData } from '../services/utilities/stores';
-	import { device, isProduction, assets } from '../services/utilities/general';
-	import Theme from '../services/misc/themes';
-	import Storage from '../services/utilities/storage';
-	import BSHandler from '../components/modals/BSHandler.svelte';
+	import { ModalHandler } from '$lib/services/elements';
+	import { themeID, themeData } from '$lib/services/utilities/stores';
+	import { device, isProduction, assets } from '$lib/services/utilities/general';
+	import Theme from '$lib/services/misc/themes';
+	import Storage from '$lib/services/utilities/storage';
+	import BSHandler from '$lib/components/modals/BSHandler.svelte';
 	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { updated } from '$app/stores';
-	import { route } from '../services/utilities/stores';
-	import topPageLoader from '../components/loaders/topPageLoader';
-	import { getAllParams } from '../services/utilities/urls';
+	import { route } from '$lib/services/utilities/stores';
+	import topPageLoader from '$lib/components/loaders/topPageLoader';
+	import { getAllParams } from '$lib/services/utilities/urls';
 	import { page } from '$app/stores';
-	import { LoginLoader } from '../services/loaders';
+	import { LoginLoader } from '$lib/services/loaders';
 
 	const storage = new Storage();
 	let modalOpen = false,
@@ -73,7 +73,7 @@
 		bodyTag.classList.add('mounted');
 
 		if ($device.desktop) {
-			await import('../tippy');
+			await import('$lib/tippy');
 			// removing focus border from active element after 'esc' pressed
 			document.addEventListener('keydown', (e) => {
 				if (e.key == 'Escape') {

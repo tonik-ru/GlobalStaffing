@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { PageData } from './$types';
-	import { RecurringModals } from '../../../components/modals/recurringModals';
+	import { RecurringModals } from '$lib/components/modals/recurringModals';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 

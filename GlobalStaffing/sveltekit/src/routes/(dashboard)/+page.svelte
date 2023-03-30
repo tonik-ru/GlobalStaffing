@@ -1,11 +1,11 @@
 <script>
 	import { onMount } from 'svelte';
-	import Wallets from '../../components/Dashboard/Wallets.svelte';
-	import Activity from '../../components/Dashboard/Activity.svelte';
-	import { permissions } from '../../services/utilities/permissions';
-	import { getAccounts } from '../../components/Dashboard/services';
-	import { ActivityAndGasLoader, WalletGroupLoader, WalletMenuLoader } from '../../services/loaders';
-	import DashboardLoader from '../../components/loaders/layouts/DashboardLoader.svelte';
+	import Wallets from '$lib/components/Dashboard/Wallets.svelte';
+	import Activity from '$lib/components/Dashboard/Activity.svelte';
+	import { permissions } from '$lib/services/utilities/permissions';
+	import { getAccounts } from '$lib/components/Dashboard/services';
+	import { ActivityAndGasLoader, WalletGroupLoader, WalletMenuLoader } from '$lib/services/loaders';
+	import DashboardLoader from '$lib/components/loaders/layouts/DashboardLoader.svelte';
 	import { goto } from '$app/navigation';
 
 	if (!$permissions.isLoggedIn) {

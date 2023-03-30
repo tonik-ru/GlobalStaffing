@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { PageData } from './$types';
-	import { LOCATION_API } from '../../../services/utilities/urls';
-	import fullPageLoader from '../../../components/loaders/FullpageLoader';
-	import { route } from '../../../services/utilities/stores';
+	import { LOCATION_API } from '$lib/services/utilities/urls';
+	import fullPageLoader from '$lib/components/loaders/FullpageLoader';
+	import { route } from '$lib/services/utilities/stores';
 
 	export let data: PageData;
 

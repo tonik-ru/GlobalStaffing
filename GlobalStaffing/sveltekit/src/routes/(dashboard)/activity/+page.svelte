@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { PageData } from './$types';
-	import Credits from '../../../components/Transactions/Credits.svelte';
+	import Credits from '$lib/components/Transactions/Credits.svelte';
 
 	export let data: PageData;
 </script>

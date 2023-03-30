@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { PageData } from './$types';
 	import { onMount } from 'svelte';
-	import { route } from '../../../services/utilities/stores';
-	import { permissions } from './../../../services/utilities/permissions';
-	import { gotoAdvanced } from './../../../services/utilities/urls';
+	import { route } from '$lib/services/utilities/stores';
+	import { permissions } from '$lib/services/utilities/permissions';
+	import { gotoAdvanced } from '$lib/services/utilities/urls';
 
 	let startingType: number = 1;
 	let startingSourceID: null | Record<string, string | number> = null;

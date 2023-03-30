@@ -1,11 +1,11 @@
 <script lang="ts">
 	import type { LayoutData } from './../$types';
-	import Header from '../../components/Header/Header.svelte';
+	import Header from '$lib/components/Header/Header.svelte';
 	import { page } from '$app/stores';
-	import { permissions } from '../../services/utilities/permissions';
-	import LoginLoader from '../../components/loaders//components/LoginLoader.svelte';
-	import { assets } from '../../services/utilities/general';
-	import { themeID } from '../../services/utilities/stores';
+	import { permissions } from '$lib/services/utilities/permissions';
+	import LoginLoader from '$lib/components/loaders//components/LoginLoader.svelte';
+	import { assets } from '$lib/services/utilities/general';
+	import { themeID } from '$lib/services/utilities/stores';
 
 	export let data: LayoutData;
 </script>
@@ -19,7 +19,7 @@
 	</main>
 {:else}
 	<div class="d-flex flex-column ai-c jc-c" style="height:100vh">
-		<img class="bbLogo mb-3" src={`${assets}/ContentTheme/${$themeID}/logo-icon.svg`} alt="logo" height="35" />
+		<img class="bbLogo mb-3" src={`/ContentTheme/${$themeID}/logo-icon.svg`} alt="logo" height="35" />
 		<LoginLoader />
 	</div>
 {/if}

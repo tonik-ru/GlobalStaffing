@@ -1,0 +1,191 @@
+<script lang="ts">
+	import { Search, SvgIcon, Label } from '$lib/services/elements';
+	import { FormatString } from '$lib/services/utilities/format';
+	import { device } from '$lib/services/utilities/general';
+	import { createEventDispatcher } from 'svelte';
+
+	export let items: Array<any>,
+		itemAddonText: string,
+		itemAddonSubText: string,
+		selectedValue: string | number | null | undefined,
+		selectedItem: object,
+		itemValueKey: string,
+		itemTextKey: string,
+		itemValue2Key: string,
+		hideSelectedFromList: boolean,
+		sharedItemsObj: Array<any>,
+		hoverItem: object,
+		flags: boolean,
+		coins: boolean,
+		accounts: Array<any>,
+		codes: boolean,
+		addonParentClass: string,
+		itemAddonTextClass: string,
+		itemAddonSubTextClass: string,
+		addonTitle: string,
+		addonTitleClass: string,
+		interacted: boolean;
+
+	const dispatch = createEventDispatcher();
+
+	const handleItemClick = async (selValue: string | number) => {
+		interacted = true;
+		selectedValue = selValue;
+		dispatch('select');
+	};
+
+	// TEST: CHANGED THIS ON LIKE 42: FROM value={item[itemValueKey]} TO data-value={item[itemValueKey]}
+</script>
+
+{#if accounts.length}
+	{#each accounts as item, i}
+		<span
+			class="gs_cm_item minW100 d-flex px-3 lh-sm {!itemAddonText && itemAddonSubText ? 'flex-column' : 'gap-2 flex-row jc-s ai-c'} {$device.desktop ? 'wfc py-2' : 'py-3'}"
+			class:active={selectedValue == item[itemValueKey]}
+			class:dn-i={(hideSelectedFromList && selectedItem == item) || item.hidden || (sharedItemsObj && sharedItemsObj[item[itemValueKey]] != undefined)}
+			class:hover={hoverItem == item}
+			data-value={item[itemValueKey]}
+			on:click={() => handleItemClick(item[itemValueKey])}
+			on:click={item['click'] || undefined}
+			on:keyup
+		>
+			{#if flags}
+				<div class="fflag fflag-{item[itemValueKey].toUpperCase()} db me-2" />
+			{/if}
+			{#if coins}
+				<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
+			{/if}
+
+			{#if accounts.length > 0 && accounts[i]}
+				<span class="d-flex flex-column gap-1">
+					<span class="d-flex flex-row gap-2 ai-c">
+						{item[itemTextKey]}
+						{#if accounts[i].isBB}
+							<span class="d-flex flex-row gap-0 fs70 ai-c">
+								<SvgIcon icon="bolt" size={11} className="bba-primary bbCoinBolt" />BB
+							</span>
+						{/if}
+						<span class="dn-i">{item[itemValue2Key]}</span>
+					</span>
+					{#if accounts[i].coins[0] && accounts[i].coins[0].balanceFiat != undefined}
+						<div class="d-flex flex-row gap-2 ai-c">
+							<span class="text-muted fs90 t-6">
+								{FormatString.Currency(accounts[i].coins[0].balanceFiat)}
+							</span>
+							<span class="text-muted fs100">
+								<SvgIcon fiatAmountHide size={16} coinCode={accounts[i].coins[0].coinCode} coinAmount={accounts[i].coins[0].balanceCoin} />
+							</span>
+						</div>
+					{/if}
+				</span>
+			{:else}
+				<!-- GENERAL ITEM DISPLAY -->
+				<span class="wfc text-break" class:nowrap={!$device.mobile}>
+					{item[itemTextKey]}
+				</span>
+			{/if}
+
+			{#if flags && codes && item['phoneCode']}
+				<span class="muted-light ms-2">+{item['phoneCode']}</span>
+			{/if}
+
+			<!-- ADDON -->
+			{#if (itemAddonText && item[itemAddonText]) || (itemAddonSubText && item[itemAddonSubText])}
+				<div class="BBdd_addon {!itemAddonText && itemAddonSubText ? '' : 'ms-auto text-end'} d-flex flex-column {addonParentClass}">
+					{#if item[itemAddonText]}
+						<span class="BBdd_addon_title fs90 {item[itemAddonTextClass] || undefined}">
+							{item[itemAddonText]}
+						</span>
+					{/if}
+					{#if itemAddonSubText && item[itemAddonSubText]}
+						<span class="BBdd_addon_subtitle fs80 {item[itemAddonSubTextClass] || undefined}">
+							{item[itemAddonSubText]}
+						</span>
+					{/if}
+					{#if addonTitle}
+						<span class="BBdd_addon_title fs70 {addonTitleClass || undefined}">
+							{addonTitle}
+						</span>
+					{/if}
+				</div>
+			{/if}
+		</span>
+	{/each}
+{:else}
+	{#each items as item, i}
+		<span
+			class="gs_cm_item minW100 d-flex px-3 lh-sm {!itemAddonText && itemAddonSubText ? 'flex-column' : 'gap-2 flex-row jc-s ai-c'} {$device.desktop ? 'wfc py-2' : 'py-3'}"
+			class:active={selectedValue == item[itemValueKey]}
+			class:dn-i={(hideSelectedFromList && selectedItem == item) || item.hidden || (sharedItemsObj && sharedItemsObj[item[itemValueKey]] != undefined)}
+			class:hover={hoverItem == item}
+			data-value={item[itemValueKey]}
+			on:click={() => handleItemClick(item[itemValueKey])}
+			on:click={item['click'] || undefined}
+			on:keyup
+		>
+			{#if flags}
+				<div class="fflag fflag-{item[itemValueKey].toUpperCase()} db me-2" />
+			{/if}
+			{#if coins}
+				<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
+			{/if}
+
+			<!-- GENERAL ITEM DISPLAY -->
+			<span class="wfc text-break" class:nowrap={!$device.mobile}>
+				{item[itemTextKey]}
+			</span>
+
+			{#if flags && codes && item['phoneCode']}
+				<span class="muted-light ms-2">+{item['phoneCode']}</span>
+			{/if}
+
+			<!-- ADDON -->
+			{#if (itemAddonText && item[itemAddonText]) || (itemAddonSubText && item[itemAddonSubText])}
+				<div class="BBdd_addon {!itemAddonText && itemAddonSubText ? '' : 'ms-auto text-end'} d-flex flex-column {addonParentClass}">
+					{#if item[itemAddonText]}
+						<span class="BBdd_addon_title fs90 {item[itemAddonTextClass] || undefined}">
+							{item[itemAddonText]}
+						</span>
+					{/if}
+					{#if itemAddonSubText && item[itemAddonSubText]}
+						<span class="BBdd_addon_subtitle fs80 {item[itemAddonSubTextClass] || undefined}">
+							{item[itemAddonSubText]}
+						</span>
+					{/if}
+					{#if addonTitle}
+						<span class="BBdd_addon_title fs70 {addonTitleClass || undefined}">
+							{addonTitle}
+						</span>
+					{/if}
+				</div>
+			{/if}
+		</span>
+	{/each}
+{/if}
+
+<style>
+	/* bordered style // accounts example */
+	:global(.bbDropDown.bordered .gs_cmw) {
+		padding: 0;
+	}
+	:global(.bbDropDown.bordered .gs_cm_item) {
+		border-bottom: 1px solid var(--border-color);
+	}
+	:global(.bbDropDown.bordered .gs_cm_item:first-of-type) {
+		border-top: 1px solid var(--border-color);
+	}
+	:global(.bbDropDown.bordered .gs_cm_item:last-of-type) {
+		border-bottom: none;
+	}
+
+	/* DESKTOP ONLY */
+	@media only screen and (min-width: 992px) {
+		.gs_cm_item:hover {
+			font-weight: 600;
+		}
+
+		:global(.bbDropDown.bordered .gs_cm_item:hover) {
+			background: var(--bg-whitesmoke);
+		}
+	}
+</style>

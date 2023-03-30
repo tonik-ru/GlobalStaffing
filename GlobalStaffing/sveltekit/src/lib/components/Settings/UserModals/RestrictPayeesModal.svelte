@@ -1,0 +1,51 @@
+<script lang="ts">
+	import { Checkbox, Table } from '$lib/services/elements';
+	import Scrollbar from 'smooth-scrollbar';
+	import { onDestroy, onMount } from 'svelte';
+
+	export let profiles: any = [];
+
+	let scrollBarDOM: any = undefined;
+
+	onMount(() => {
+		scrollBarDOM = document.querySelector('#my-scrollbar');
+		if (scrollBarDOM) {
+			Scrollbar.init(scrollBarDOM, {
+				alwaysShowTracks: true,
+				damping: 0.1
+			});
+		}
+	});
+
+	onDestroy(() => {
+		if (scrollBarDOM) {
+			Scrollbar.destroy(scrollBarDOM);
+		}
+	});
+</script>
+
+<div class="scroll-content maxH_4 overflow-hidden" id="my-scrollbar">
+	<Table tiny>
+		<thead>
+			<tr>
+				<th>Restricted</th>
+				<th>Payee</th>
+				<th>Type</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#if profiles.length}
+				{#each profiles as profile}
+					<tr>
+						<td><Checkbox checked={profile.selected} on:checked={() => (profile.selected = !profile.selected)} /></td>
+						<td>{profile.name}</td>
+						<td>{profile.type}</td>
+					</tr>
+				{/each}
+			{/if}
+		</tbody>
+	</Table>
+</div>
+<div class="scrollbar-track scrollbar-track-y">
+	<div class="scrollbar-thumb scrollbar-thumb-y" />
+</div>

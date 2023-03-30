@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { page } from '$app/stores';
 	import type { LayoutData } from './$types';
-	import { device } from '../../services/utilities/general';
-	import Tabs from '../../components/elements/Tabs.svelte';
-	import { permissions } from '../../services/utilities/permissions';
-	import Header from '../../components/Header/Header.svelte';
+	import { device } from '$lib/services/utilities/general';
+	import Tabs from '$lib/components/elements/Tabs.svelte';
+	import { permissions } from '$lib/services/utilities/permissions';
+	import Header from '$lib/components/Header/Header.svelte';
 	import { goto } from '$app/navigation';
 
 	export let data: LayoutData;

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { LayoutData } from './$types';
-	import { Tabs } from '../../../../services/elements';
+	import { Tabs } from '$lib/services/elements';
 	import { goto } from '$app/navigation';
 
 	export let data: LayoutData;
