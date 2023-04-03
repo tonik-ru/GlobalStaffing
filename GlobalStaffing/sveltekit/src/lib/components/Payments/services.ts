@@ -1,4 +1,4 @@
-import { eDestinationTypes, eProfileSegments } from '$lib/services/misc/types';
+import { eDestinationTypes, eProfileSegments, eStatus } from '$lib/services/misc/types';
 import { writable, get } from 'svelte/store';
 import fetch, { refreshToken } from '$lib/services/utilities/fetch';
 import clone from 'just-clone';
@@ -338,7 +338,6 @@ export class Payments {
 		let proceed = true;
 		let keepStep = false;
 		let estimate: tEstimateTransactionResult = _PaymentsInterface.objects.transactionSettings.transferEstimate;
-
 		_PaymentsInterface.ui.showDoneButton = false;
 		_PaymentsInterface.ui.doneButtonFunction = undefined;
 		_PaymentsInterface.ui.enterDynamicWalletAddress = false;
@@ -488,6 +487,8 @@ export class Payments {
 							) {
 								// FROM INITIAL STEP 2, NOT FROM DESTINATION LIST->EDIT
 								const saveRecipient = await this.recipientSave();
+								await this.recipientGet(_PaymentsInterface.recipient.id);
+								_PaymentsInterface.ui.wizardSubtitle = _PaymentsInterface.recipient.name;
 
 								if (saveRecipient === undefined) {
 									proceed = false;
@@ -790,6 +791,8 @@ export class Payments {
 
 							if (_PaymentsInterface.ui.selectDestination && !_PaymentsInterface.ui.ignoreRecipient) {
 								await this.recipientGet(_PaymentsInterface.recipient.id);
+							} else {
+								await this.recipientsGet();
 							}
 
 							_PaymentsInterface.profile.id = 0;
@@ -1296,11 +1299,10 @@ export class Payments {
 	};
 
 	recipientGet = async (id: string | number) => {
-		const response = await fetch.POSTJSONSILENT('recipientsGet', { id, details: true }, { cache: true, cacheMaxAgeSeconds: 30 });
+		const response = await fetch.POSTJSONSILENT('recipientsGet', { id, details: true }, { cache: true, cacheMaxAgeSeconds: 1 });
 		let r;
 		if (response.ok) {
 			const res = await response.json();
-
 			let recipientData: any = undefined;
 			if (id === -1) {
 				res.recipients = [];
@@ -1316,6 +1318,7 @@ export class Payments {
 				}
 			}
 			recipientData = res;
+
 			multiUpdateStore.store = PaymentsInterface;
 			multiUpdateStore.set = [
 				id !== -1 ? { object: 'recipient.name', value: recipientData && recipientData.recipients.length ? recipientData.recipients[0].name : '' } : null,
@@ -1331,17 +1334,26 @@ export class Payments {
 	};
 
 	recipientSave = async (generic = false) => {
-		let res: any = undefined;
+		let res = {} as { recipient: iAddress };
 		if (Validate('wiz_transfer')) {
 			let _NewRecipient = get(NewRecipient);
 			const _PaymentsInterface = get(PaymentsInterface);
+			const _newRecipientMethod: any = clone(newRecipientMethod);
+			let mergeRecipientData = false;
 			if (!_PaymentsInterface.ui.newRecipientDetails) {
-				const _newRecipientMethod: any = clone(newRecipientMethod);
+				delete _newRecipientMethod.id;
 				delete _newRecipientMethod.typeID;
 				delete _newRecipientMethod.status;
 				delete _newRecipientMethod.name;
 				delete _newRecipientMethod.company;
 				delete _newRecipientMethod.receipt;
+				mergeRecipientData = true;
+			}
+			if (_NewRecipient.status !== eStatus.NewAdded) {
+				delete _newRecipientMethod.id;
+				mergeRecipientData = true;
+			}
+			if (mergeRecipientData) {
 				_NewRecipient = { ..._NewRecipient, ..._newRecipientMethod };
 			}
 

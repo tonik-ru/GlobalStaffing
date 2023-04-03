@@ -65,7 +65,6 @@ export const InvoicesInterface = writable<iInvoicesInterface>(clone(InvoicesMeth
 export class Invoices {
 	saveInvoice = async () => {
 		const _InvoicesInterface = get(InvoicesInterface);
-
 		let fpObj: any = {};
 		if (_InvoicesInterface.data.workingData && _InvoicesInterface.data.recipient && _InvoicesInterface.data.workingData.paymentMapping.length) {
 			fpObj = _InvoicesInterface.data.workingData.paymentMapping.find((i: iInvoicePaymentMapping) => i.receipientID === _InvoicesInterface.data.recipient?.id);
@@ -81,10 +80,16 @@ export class Invoices {
 			forcePayment: fpObj
 		};
 
+		const passObjWorking_items = passObjWorking.invoice?.items;
+		if (Array.isArray(passObjWorking_items) && passObjWorking_items.length) {
+			const passObjWorking_items_filter = passObjWorking_items.filter((item: any) => item.item !== '');
+			if (passObjWorking.invoice?.items !== undefined) {
+				passObjWorking.invoice.items = passObjWorking_items_filter;
+			}
+		}
 		const passObjInitial = {
 			invoice: _InvoicesInterface.data.initialData && _InvoicesInterface.data.initialData['invoices'][0]
 		};
-
 		const response = await fetch.SAVEJSON('transactionsSaveInvoiceV2', passObjWorking, passObjInitial);
 		if (response.ok) {
 			//`Invoice ${$InvoicesInterface.states.invoiceID > -1 ? 'Updated' : 'Created'} Successfully.`
