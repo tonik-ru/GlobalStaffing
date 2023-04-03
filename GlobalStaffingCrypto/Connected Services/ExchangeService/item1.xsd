@@ -64,6 +64,8 @@
       <xs:enumeration value="Kuna" />
       <xs:enumeration value="BinanceJE" />
       <xs:enumeration value="Uniswap" />
+      <xs:enumeration value="Thorchain" />
+      <xs:enumeration value="DeFiAuto" />
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="Exchange" nillable="true" type="tns:Exchange" />
@@ -616,6 +618,13 @@
         <xs:annotation>
           <xs:appinfo>
             <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">75</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="AwaitingDeFiConfirmation">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">76</EnumerationValue>
           </xs:appinfo>
         </xs:annotation>
       </xs:enumeration>

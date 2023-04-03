@@ -1415,6 +1415,12 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         Uniswap = 8
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Thorchain = 9
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        DeFiAuto = 10
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
@@ -3558,6 +3564,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         AwaitingBitpayConfirmation = 75
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        AwaitingDeFiConfirmation = 76
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         AwaitingFees = 80

@@ -3070,7 +3070,7 @@ Public Class PendingTransactionHandler
                                     }
                                 Case eExchangeProviderType.Defi
                                     ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
-                                        .Exchange = ExchangeService.Exchange.Uniswap,
+                                        .Exchange = ExchangeService.Exchange.DeFiAuto,
                                         .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
                                     }
                                 Case eExchangeProviderType.UserExchange
@@ -3175,7 +3175,7 @@ Public Class PendingTransactionHandler
                             End If
                         Else
                             Dim wa As WalletAccount = Nothing
-                            If P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse forceMasterWyre OrElse (T.fromCoinCode <> T.toCoinCode AndAlso ExchangeInfo1.Exchange = ExchangeService.Exchange.Uniswap) Then
+                            If P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse forceMasterWyre OrElse (T.fromCoinCode <> T.toCoinCode AndAlso ExchangeInfo1.Exchange = ExchangeService.Exchange.DeFiAuto) Then
                                 wa = fromWallet
                                 If forceMasterWyre Then
                                     wa = New WalletAccount With
@@ -3188,7 +3188,7 @@ Public Class PendingTransactionHandler
                                 If bbFromCoin IsNot Nothing Then
                                     Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, toAddress, FiatCode, fromAmount, False)
                                     bp.SendReserves = False
-                                    'If ExchangeInfo1.Exchange = ExchangeService.Exchange.Uniswap Then
+                                    'If ExchangeInfo1.Exchange = ExchangeService.Exchange.DeFiAuto Then
                                     '    bp.rCoin = fromCoin
                                     'End If
                                     Dim status = Await bp.Process().ConfigureAwait(False) ' 1) allocate reserves, setup RT, start bb transactuion
