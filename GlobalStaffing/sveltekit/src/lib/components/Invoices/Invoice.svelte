@@ -5,6 +5,7 @@
 	import InvoiceLoader from '../loaders/InvoiceLoader.svelte';
 	import InvoiceStatus from './InvoiceStatus.svelte';
 	import { Invoices, Recipient, InvoicesInterface, itemsTotal } from './services';
+	import { accountsIncludingSub } from '$lib/services/utilities/stores';
 	import { onMount } from 'svelte';
 	import { Regex } from '$lib/services/utilities/regex';
 
@@ -125,10 +126,10 @@
 						disabled={invoice.invoiceStatus == 6}
 						required
 						search
-						items={$InvoicesInterface.data.workingData['accounts']}
+						items={$accountsIncludingSub}
 						className="mb-4"
 						label={_.GetLabel('RecAcc') + '*'}
-						itemsConstructor="text:name,value:id"
+						itemsConstructor="text:displayNameShort,value:id"
 						bind:selectedValue={invoice.toAccountID}
 					/>
 				{/each}

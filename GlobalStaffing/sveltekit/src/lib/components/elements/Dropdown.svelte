@@ -257,7 +257,7 @@
 			(items && items.length > 0 && accounts && accounts.length > 0 && (items.length != accounts.length || !arraysEqual(accounts, items)))
 		) {
 			items = accounts;
-			itemTextKey = 'displayNameShort';
+			itemTextKey = 'displayName';
 			itemValueKey = 'id';
 			itemValue2Key = 'address';
 			console.log('dd-accountsparse');
@@ -271,7 +271,6 @@
 
 		/* Read custom items contructor string and change variable/keys to match the items object */
 		itemsConstructorPrepare();
-		debugger;
 		// if (selectedValue !== undefined && selectedValue === prevSelectedValue) return;
 		let dispatchSelect = true;
 		if ((!items || (items && !items.length)) && selectedValue === '') {
@@ -520,7 +519,6 @@
 	}
 	$: if (!interacted && items && prevItems && !arraysEqual(items, prevItems)) {
 		console.log('run items update');
-		debugger;
 		if (selectedItem && selectedItem[itemValueKey] !== selectedValue) {
 			console.log(selectedItem, selectedValue, prevSelectedValue);
 			selectedValue = undefined;

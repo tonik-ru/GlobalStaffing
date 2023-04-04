@@ -310,6 +310,7 @@ export class Invoices {
 			_InvoicesInterface.data.workingData = clone(_response);
 			_InvoicesInterface.data.initialData = clone(_response);
 			// edit if recipient then it's edit
+
 			if (_response.invoices[0].recipient) {
 				isNewInvoice = false;
 				_InvoicesInterface.data.selectedClient = _response.invoices[0].recipient.id;

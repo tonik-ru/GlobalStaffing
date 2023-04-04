@@ -18,7 +18,7 @@ export const ssr = false;
 export const prerender = false;
 
 const htmlTag = typeof document !== 'undefined' ? document.documentElement : undefined;
-const _permissions = get(permissions);
+let _permissions = get(permissions);
 
 const redirectToWWW = () => {
 	const dots = location.host.split('.');
@@ -34,11 +34,13 @@ export const load = async ({ params }) => {
 	}
 	await handleInit();
 	// await readColorScheme(); // yangqs
+	_permissions = get(permissions);
 	if (_permissions.isLoggedIn) {
-		const _accountsIncludingSub = get(accountsIncludingSub);
+		let _accountsIncludingSub = get(accountsIncludingSub);
 		if (!_accountsIncludingSub.length) {
-			await getAccounts({ cache: true, forceNewCache: true });
+			await getAccounts({ cache: true, forceNewCache: true, returnIncludingSubAccounts: true });
 		}
+		_accountsIncludingSub = get(accountsIncludingSub);
 	}
 
 	if (htmlTag) {

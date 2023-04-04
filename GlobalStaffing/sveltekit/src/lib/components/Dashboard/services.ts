@@ -141,11 +141,12 @@ export const getAccounts = async (options: Partial<getAccountsOptions> = { force
 			account.isTransferAllowed = false;
 			account.isDepositAllowed = false;
 		}
-		as.push(account);
-		if (account.subAccounts) {
+		if (account.subAccounts && account.subAccounts.length) {
 			for (const sub of account.subAccounts) {
 				as.push(sub);
 			}
+		} else {
+			as.push(account);
 		}
 	}
 
