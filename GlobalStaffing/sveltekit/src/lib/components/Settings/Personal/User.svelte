@@ -5,7 +5,7 @@
 	import { UserSettings, SettingsInterface } from '../services';
 	import AuthCheckModal from '../../modals/AuthCheck.svelte';
 	import { accountInformation } from '$lib/services/utilities/stores';
-	import { runA11yKeyup } from '$lib/services/utilities/general';
+	import { runA11yKeyup, device } from '$lib/services/utilities/general';
 	import Storage from '$lib/services/utilities/storage';
 	import ModalHandler from '../../modals/ModalHandler.svelte';
 	import ToggleSwitch from '../../elements/ToggleSwitch.svelte';
@@ -16,8 +16,13 @@
 	const _RecurringModals = new RecurringModals();
 
 	let isMounted = false;
+	let allowBiometric = false;
 	onMount(async () => {
 		isMounted = true;
+
+		if (window.PublicKeyCredential) {
+			allowBiometric = true;
+		}
 	});
 
 	// let ui_resetPassword = false;
@@ -48,6 +53,13 @@
 	const handleKeyUp2 = (e: any) => {
 		runA11yKeyup(e, coreSettings.changePin, true);
 	};
+
+	// const biometric_create = async () => {
+
+	// 	const credential = await navigator.credentials.create({
+	// 	publicKey: publicKeyCredentialCreationOptions
+	// });
+	// }
 </script>
 
 {#if isMounted}
@@ -136,6 +148,17 @@
 							/>
 						</div>
 					</div>
+					{#if allowBiometric}
+						<div class="mb-4 ns">
+							<div class="d-flex flex-row gap-2 ai-c">
+								<span class="lh-1 t-6 d-flex flex-column">
+									Biometrics Login
+									<span class="t-4 fs85 lh-sm"> Biometrics </span>
+								</span>
+								<ToggleSwitch className="ms-auto" disabledGrayscale={false} bind:checked={ui_twoFAExists} on:check={() => coreSettings.reset2FA()} />
+							</div>
+						</div>
+					{/if}
 					<div class="mb-4 ns">
 						<div class="d-flex flex-row gap-2 ai-c">
 							<span class="lh-1 t-6 d-flex flex-column">

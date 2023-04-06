@@ -22,8 +22,7 @@ const config = {
 	},
 	onwarn: (warning, handler) => {
 		const { code, frame } = warning;
-		if (code === 'css-unused-selector' || code === 'a11y-click-events-have-key-events' || code.startsWith('unused-export')) return;
-
+		if (code === 'css-unused-selector' || code === 'a11y-click-events-have-key-events' || code.startsWith('unused-export') || code.startsWith('css') || code.startsWith('style')) return;
 		console.log(code);
 		handler(warning);
 	}
