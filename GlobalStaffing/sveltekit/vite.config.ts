@@ -99,6 +99,11 @@ const config: UserConfig = {
 	server: {
 		port: 5555
 	},
+	// resolve: {
+	// 	alias: {
+
+	// 	}
+	// },
 	optimizeDeps: {
 		include: ['svelte-qrcode/src/lib/qrcode/index.js']
 	},
