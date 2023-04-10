@@ -1426,6 +1426,13 @@ Public Class PendingTransactionHandler
                                 '(Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso Anonymous = eAnonymousType.None)) Then
 
                                 Try
+                                    If T.toAmountFixed Then
+                                        T.fromAmount += Math.Round(T.fromAmount * SystemFee / 100D, fromCoin.Decimals)
+                                        T.fromAmountFiat = Await CoinRates.ConvertAmountAsync(fromCoin.CoinCode, FiatCode, T.fromAmount).ConfigureAwait(False)
+                                    Else
+                                        T.toAmount -= Math.Round(T.toAmount * SystemFee / 100D, toCoin.Decimals)
+                                        T.toAmountFiat = Await CoinRates.ConvertAmountAsync(toCoin.CoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
+                                    End If
                                     pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
                                     pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
                                     pList.Add(New SqlParameter("@toAmount", T.toAmount))
