@@ -317,7 +317,7 @@
 												{/if}
 												{#if a.forwardToGroupID}
 													<span class="br-100 fs80 text-default t-6 lh-1 p-r" style="top:-2px">
-														<SvgIcon icon="forward" className="text-success me-1" size={12} />Forwarded
+														<SvgIcon icon="forward" className="text-success me-1" size={12} />{$device.mobile ? '' : 'Forwarded'}
 													</span>
 												{/if}
 											</span>

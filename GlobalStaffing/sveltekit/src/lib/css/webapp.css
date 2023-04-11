@@ -3194,6 +3194,16 @@ table.pr0 th:last-of-type {
 
 	/* positions and alignments */
 
+	.mai-s {
+		align-items: flex-start !important;
+	}
+	.mai-e {
+		align-items: flex-end !important;
+	}
+	.mai-c {
+		align-items: center !important;
+	}
+
 	.mfl {
 		float: left;
 	}

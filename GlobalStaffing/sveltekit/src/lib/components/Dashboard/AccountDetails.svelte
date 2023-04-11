@@ -153,7 +153,7 @@
 						<div class="mw100 {$device.mobile ? 'd-flex flex-column ai-c gap-1' : 'gap-1 jc-s'}">
 							<h5 class="mb-1">{account.displayName}</h5>
 
-							<div class="d-flex flex-column gap-1">
+							<div class="d-flex flex-column gap-1 mai-c">
 								{#if !account.nftStore && !account.multiCoin}
 									{#if account.isDepositAllowed && account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
 										<WalletAddress address={account.address} className="mb-2" />
@@ -189,7 +189,7 @@
 									{/if}
 									{#if account.forwardToGroupID}
 										<span class="d-flex gap-2 ai-c c-p" on:click={() => appSettings(account.appID)} on:keyup={() => appSettings(account.appID)}>
-											<span class="fs90 text-muted jc-c">Auto-Forwarding To:</span>
+											<span class="fs90 text-muted jc-c">Forwarded To:</span>
 											<span class="t-6"><SvgIcon icon="forward" className="text-success me-1" size={16} />{forwardToGroupName}</span>
 										</span>
 									{:else if !account.forwardToGroupID && (account.type == eAccountType.IncomeWallet || account.type == eAccountType.StorageWallet)}
