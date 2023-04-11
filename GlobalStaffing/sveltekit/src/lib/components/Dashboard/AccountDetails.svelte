@@ -193,7 +193,7 @@
 											<span class="t-6"><SvgIcon icon="forward" className="text-success me-1" size={16} />{forwardToGroupName}</span>
 										</span>
 									{:else if !account.forwardToGroupID && (account.type == eAccountType.IncomeWallet || account.type == eAccountType.StorageWallet)}
-										<Button text="Set Auto-Forwarding" icon="forward" size="xxs" kind="default" className="round mt-2" iconClass="text-success" onClick={() => appSettings(account.appID)} />
+										<Button text="Set Auto-Forwarding" icon="forward" size="xxs" kind="default" className="round mt-2 das-s" iconClass="text-success" onClick={() => appSettings(account.appID)} />
 									{/if}
 
 									{#if $AccountsInterface.objects.machinesPendingBalance && $AccountsInterface.objects.machinesPendingBalance[account.coins[0].coinCode]}

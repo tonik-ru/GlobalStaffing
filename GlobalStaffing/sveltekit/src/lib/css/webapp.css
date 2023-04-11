@@ -3204,6 +3204,16 @@ table.pr0 th:last-of-type {
 		align-items: center !important;
 	}
 
+	.mas-s {
+		align-self: flex-start !important;
+	}
+	.mas-e {
+		align-self: flex-end !important;
+	}
+	.mas-c {
+		align-self: center !important;
+	}
+
 	.mfl {
 		float: left;
 	}
@@ -4870,6 +4880,16 @@ table.pr0 th:last-of-type {
 	body {
 		overflow-y: scroll;
 		overflow-y: overlay;
+	}
+
+	.das-s {
+		align-self: flex-start !important;
+	}
+	.das-e {
+		align-self: flex-end !important;
+	}
+	.das-c {
+		align-self: center !important;
 	}
 
 	.dAlignLeft {
