@@ -128,14 +128,33 @@ Public Class Account
     End Property
     Public ReadOnly Property DisplayNameShort As String
         Get
-            Dim WalletName As String = DisplayName
+            Dim WalletName As String
+            Dim detail = " " & CoinCodeDisplayname() & " (" & Right(Address, 4) & ")"
 
-            If WalletName.Length > 35 Then
-                Dim WalletNum = Regex.Match(DisplayName, "(\([^)]*\))[^(]*$")
-                WalletName = DisplayName.Substring(0, 31 - WalletNum.Length) & "... " & WalletNum.Value
+            If Type = eAccountType.InterestWalet Then
+                WalletName = Name
+            ElseIf Type = eAccountType.Bank OrElse Type = eAccountType.Exchange OrElse Address = "" Then
+                If Name <> "" Then
+                    WalletName = Name
+                Else
+                    WalletName = TypeName
+                End If
+            Else
+                If Name <> "" Then
+                    WalletName = Name
+                Else
+                    WalletName = TypeName
+                End If
             End If
 
-            Return WalletName
+            Dim allowedLength = 40 - Len(detail)
+
+            If WalletName.Length > allowedLength Then
+                Dim WalletNum = Regex.Match(DisplayName, "(\([^)]*\))[^(]*$")
+                WalletName = DisplayName.Substring(0, allowedLength - 4 - WalletNum.Length) & "... " & WalletNum.Value
+            End If
+
+            Return WalletName & detail
         End Get
     End Property
     Public ReadOnly Property DisplayNameDashboard As String
@@ -258,7 +277,7 @@ Public Class Account
 
     Public ReadOnly Property IsBB As Boolean
         Get
-            Return Not String.IsNullOrEmpty(bbWallet)
+            Return Not String.IsNullOrEmpty(bbWallet) OrElse multiCoin = True
         End Get
     End Property
 
@@ -420,6 +439,7 @@ Public Class Account
         Public Property isDepositAllowed As Boolean
         Public Property isCreditAccount As Boolean
         Public Property isBB As Boolean
+        Public Property forwardToGroupID As Integer
         Public Property status As eStatus
 
         Public Property subAccounts As List(Of AccountView3)
@@ -456,6 +476,11 @@ Public Class Account
             isDepositAllowed = Source.IsDepositAllowed
             isBB = Source.IsBB
             isCreditAccount = Source.isCreditAccount
+
+            If type = eAccountType.IncomeWallet OrElse type = eAccountType.StorageWallet Then
+                Dim App = SessionBasket.Apps.Select("id = " & appID)(0)
+                forwardToGroupID = Common.ConvertInteger(App("forwardToGroupID"))
+            End If
 
             If Source.subAccounts?.Count > 0 Then
                 subAccounts = Source.subAccounts.Select(Function(x) New AccountView3(x, ActiveCustomer)).ToList

@@ -3193,7 +3193,7 @@ Public Class SessionBasket
 
             If ExchangeInfo1.Exchange = ExchangeService.Exchange.Binance AndAlso ExchangeInfo1.ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel Then
                 If exchangeProviderType = eExchangeProviderType.Defi Then
-                    ExchangeInfo1.Exchange = ExchangeService.Exchange.Uniswap
+                    ExchangeInfo1.Exchange = ExchangeService.Exchange.DeFiAuto
                 ElseIf exchangeProviderType = eExchangeProviderType.UserExchange Then
                     Dim appR = Apps.Select("id = " & exchangeProviderAppID).FirstOrDefault
                     If appR Is Nothing Then
@@ -3223,8 +3223,7 @@ Public Class SessionBasket
 
             Dim feetype As eFeeType = GetTransferFeeWithProfit(Customer, Nothing, usdAmount, 0, SendAnonymously, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Type
 
-                Dim client As New ExchangeService.TokensExchangeServiceClient
-
+            Dim client As New ExchangeService.TokensExchangeServiceClient
             Dim req As New ExchangeService.EstimateTransferRequest With {
                     .Input = New ExchangeService.AssetAmount With {.Amount = If(Direction = eTransferDirection.Sending OrElse feetype = eFeeType.GlossBased, OutputAmount, 0),
                                                                     .Asset = New ExchangeService.AssetInfo With {
@@ -4973,7 +4972,7 @@ Public Class SessionBasket
 
         Dim List = GetAllThemes()
 
-        theme = List.FirstOrDefault(Function(x) String.Compare(x.URL, URL, True) = 0)
+        theme = List.FirstOrDefault(Function(x) String.Compare(x.URL, URL, True) = 0 OrElse String.Compare(x.URL, "www." & URL, True) = 0)
         If theme Is Nothing Then
             theme = List(1)
             '0 = Blockchain

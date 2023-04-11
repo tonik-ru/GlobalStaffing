@@ -8342,7 +8342,7 @@ as
 		inner join etherToken tt on tt.coinCode = app.bankName and tt.network = app.network  
 		inner join transactions t on i.customerID = t.customerId and t.type=1 and (t.toWallet = app.bankID or t.toWalletBB = app.bbWallet) 
 					and confirmStatus != 3 and t.createDate > i.taskCreateDate and t.toCoinCode = m.coinCode 
-					and t.toAmount =  cast(m.amount as decimal(38,18)) / power(cast(10 as numeric),tt.decimals)
+					and t.toAmount =  cast(m.amount as decimal(38,10)) / power(cast(10 as numeric),tt.decimals)
 GO
 
 ALTER   proc [dbo].[spGetInvoiceForPayment]

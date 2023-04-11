@@ -1185,9 +1185,11 @@ Public Class restTransactions
         Dim fromCoinCode As String
         Dim fromNetwork As String
         Dim fromType As eAppType
+        Dim fromBB As Boolean
         Dim toCoinCode As String
         Dim toNetwork As String
         Dim toType As eAppType
+        Dim toBB As Boolean
 
         Dim preferredExchangeProviderType As eExchangeProviderType
         Dim preferredExchangeProviderAppID As Integer
@@ -1198,10 +1200,12 @@ Public Class restTransactions
             fromCoinCode = App.bankName
             fromNetwork = App.network
             fromType = App.type
+            fromBB = Acc.IsBB
         Else
             fromCoinCode = req.fromCoinCode
             fromNetwork = req.fromNetwork
             fromType = eAppType.Wallet
+            fromBB = False
         End If
         If req.toAccountID > 0 Then
             Dim Acc = ActiveCustomer.Accounts.FindAccount(req.toAccountID)
@@ -1209,6 +1213,7 @@ Public Class restTransactions
             toCoinCode = App.bankName
             toNetwork = App.network
             toType = App.type
+            toBB = Acc.IsBB
         ElseIf req.profileID > 0 Then
             Profile = SessionBasket.Profiles.Select("id = " & req.profileID, "").Select(Function(x) New ProfileView1(x))(0)
             preferredExchangeProviderType = Profile.preferredExchangeProviderType
@@ -1229,13 +1234,17 @@ Public Class restTransactions
                 Case ProfileView1.eSegment.DebitCard, ProfileView1.eSegment.GiftCard
                     toType = eAppType.DebitCard
             End Select
+            toBB = False
         Else
             toCoinCode = req.toCoinCode
             toNetwork = req.toNetwork
             toType = eAppType.Wallet
+            toBB = False
         End If
 
         If String.Compare(fromCoinCode, toCoinCode, True) = 0 AndAlso String.Compare(fromNetwork, toNetwork, True) = 0 Then
+            output.directRoute = True
+        ElseIf fromBB AndAlso toBB Then
             output.directRoute = True
         Else
             Select Case toType
@@ -1258,8 +1267,7 @@ Public Class restTransactions
 
             If fromType <> eAppType.Wallet OrElse toType <> eAppType.Wallet Then
                 defiAvailable = False
-            ElseIf fromNetwork.ToUpper = "BTC" OrElse toNetwork.ToUpper = "BTC" _
-                OrElse fromNetwork.ToUpper = "TRX" OrElse toNetwork.ToUpper = "TRX" Then
+            ElseIf fromNetwork.ToUpper = "TRX" OrElse toNetwork.ToUpper = "TRX" Then
                 defiAvailable = False
             End If
 
