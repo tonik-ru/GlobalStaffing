@@ -280,7 +280,17 @@ export const storeUpdate = async (store: Writable<any>, updateArray: Array<store
 				}
 			}
 		} else {
-			v = updateArray;
+			if (suConfig.replace) {
+				v = updateArray;
+			} else if (!Array.isArray(updateArray) && Array.isArray(updateArray) !== undefined) {
+				const _updateArrayStoreObject = updateArray as storeUpdate;
+				const keys = Object.keys(_updateArrayStoreObject);
+				for (const key of keys) {
+					if (_updateArrayStoreObject[key]) {
+						v[key] = _updateArrayStoreObject[key];
+					}
+				}
+			}
 		}
 		return v;
 	});

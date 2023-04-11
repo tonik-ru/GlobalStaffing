@@ -3,7 +3,7 @@ import { eExchange, eExchangeTypes, eProxyStateTypes, eAccountType, eWalletType 
 import { writable, get } from 'svelte/store';
 import fetch from '$lib/services/utilities/fetch';
 import clone from 'just-clone';
-import { UpdateStore, MultiUpdateStore, accounts, accountsIncludingSub, accountInformation, apps } from '$lib/services/utilities/stores';
+import { UpdateStore, MultiUpdateStore, accounts, accountsIncludingSub, accountInformation, apps, storeUpdate } from '$lib/services/utilities/stores';
 import { loadScript } from '$lib/services/utilities/general';
 import { getAccounts } from '../Dashboard/services';
 import { LOCATION_API, URLParams } from '$lib/services/utilities/urls';
@@ -793,13 +793,17 @@ export class Accounts {
 
 	closeModal = async () => {
 		const _AccountsManagePageInterface = new AccountsManagePage();
-		updateStore.store = AccountsManagePageInterface;
-		updateStore.value = _AccountsManagePageInterface;
-		await updateStore.update();
+		await storeUpdate(
+			AccountsManagePageInterface,
+			{
+				accountEditInterface: _AccountsManagePageInterface.accountEditInterface
+			},
+			{ replace: false }
+		);
 	};
 
 	afterSearch = () => {
-		const _AccountsManagePageInterface = new AccountsManagePage();
+		const _AccountsManagePageInterface = get(AccountsManagePageInterface);
 
 		if (_AccountsManagePageInterface.accounts.wallets.length > 0) {
 			const w_count = Object(_AccountsManagePageInterface.ui.ref.wallets).filter((e: HTMLElement) => {
@@ -851,7 +855,7 @@ export class Accounts {
 	};
 
 	toggleList = (e: string | number | null) => {
-		const _AccountsManagePageInterface = new AccountsManagePage();
+		const _AccountsManagePageInterface = get(AccountsManagePageInterface);
 		let param = 'all';
 
 		switch (e) {
