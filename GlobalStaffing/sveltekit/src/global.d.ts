@@ -1603,7 +1603,7 @@ declare global {
 		availableAccTypes: string[];
 		availableAssets: iAccountCoinView[];
 		details: boolean;
-		detailsData: iAccountView3 | undefined;
+		detailsData: iAccountView3;
 		transactions: iDashboardTransactions;
 		machinesPendingBalance: Record<string, { pendingCoin: number; pendingFiat: number }>;
 		detailsTransactions: iDashboardTransactions | undefined;

@@ -18,6 +18,10 @@ const appVersion = process.env.npm_package_version;
 const appVersionND = appVersion != undefined ? appVersion.replaceAll('.', '') : '';
 let production = process.env.NODE_ENV === 'production';
 
+if (!production) {
+	buildSprite();
+}
+
 let serverMode = false; // used to handle differnt API endpoints // localhost:44339 or globaltest.com // will also set PRODUCTION to TRUE!
 
 const ICONSSPRITESVERSION = 1008;

@@ -975,6 +975,7 @@ export const appSettingsSave = async () => {
 
 const appSettingsClose = async () => {
 	storeUpdate(AppSettingsInterface, new AppSettingsMethod());
+	await getAccounts({ cache: true, forceNewCache: true });
 };
 
 /*

@@ -23,6 +23,7 @@
 	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
 	import QR from '../Invoices/QR.svelte';
 	import { Accounts, Transactions, accountActivity, NFTs, MachinesData, AccountsInterface, NFTContracts } from './services';
+	import { appSettings } from '../Accounts/services';
 	import NFTType from './NFTType.svelte';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import PendingTransaction from './PendingTransaction.svelte';
@@ -33,7 +34,7 @@
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
 
 	export let open = false;
-	export let data: iAccountView3 | undefined;
+	export let data: iAccountView3;
 
 	const coreAccounts = new Accounts();
 	const core = new Transactions();
@@ -42,25 +43,40 @@
 	let coins: string[] = [];
 	let networks: string[] = [];
 
-	if (data && data.coins) {
-		for (let dc of data.coins) {
+	$: account = $accountsIncludingSub.find((a: iAccountView3) => a.id === data.id) as iAccountView3;
+
+	if (account && account.coins) {
+		for (let dc of account.coins) {
 			coins.push(dc.coinCode);
 			networks.push(dc.network);
 		}
 	}
 
-	let walletAddress = data != undefined ? data.address : '';
+	let forwardToGroupName = '';
+	// Find Auto-Forwarded Wallet Name  - forwardToGroupID
+
+	const getForwardAccountName = () => {
+		if (account && account.forwardToGroupID) {
+			let acc = $accounts.find((a: iAccountView3) => a.GroupID == account.forwardToGroupID);
+			if (acc) {
+				forwardToGroupName = acc.displayName;
+			}
+		}
+	};
+
+	let walletAddress = account != undefined ? account.address : '';
 	let activityDays = 3;
 	let showingMore = false;
 	let tippyIntance: DelegateInstance<Props>[] = [];
-	let blockchainExternalURL = data ? data.blockchainExternalURL : '';
-	let blockchainInternalURL = data ? data.blockchainInternalURL : '';
-	let accountAddress = data ? data.address : '';
-	let balanceLastError = data ? data.balanceLastError : '';
-	let accountID = data ? data.id : '';
+	let blockchainExternalURL = account ? account.blockchainExternalURL : '';
+	let blockchainInternalURL = account ? account.blockchainInternalURL : '';
+	let accountAddress = account ? account.address : '';
+	let balanceLastError = account ? account.balanceLastError : '';
+	let accountID = account ? account.id : '';
 
+	let isMounted = false;
 	onMount(async () => {
-		if (data && data.nfts && data.nfts.length > 0) {
+		if (account && account.nfts && account.nfts.length > 0) {
 			tippyIntance = delegate('body', {
 				target: '[data-t]',
 				content: (reference: any) => {
@@ -73,6 +89,10 @@
 				appendTo: document.body
 			});
 		}
+
+		getForwardAccountName();
+
+		isMounted = true;
 	});
 
 	onDestroy(() => {
@@ -94,17 +114,17 @@
 	};
 </script>
 
-{#if open && data}
+{#if isMounted && open && account}
 	<svelte:component
 		this={PageEmpty}
 		{open}
-		{data}
+		bind:data={account}
 		width={$NFTs.length > 0 ? 900 : 850}
 		kind="crystal"
-		centerAlign={data.nfts && data.nfts.length > 0 && $device.desktop ? false : true}
-		hideContent={data.nfts && data.nfts.length > 0 ? true : undefined}
-		onMountURLParameter={{ aid: data.id }}
-		onDestroyURLParameter={{ aid: data.id }}
+		centerAlign={account.nfts && account.nfts.length > 0 && $device.desktop ? false : true}
+		hideContent={account.nfts && account.nfts.length > 0 ? true : undefined}
+		onMountURLParameter={{ aid: account.id }}
+		onDestroyURLParameter={{ aid: account.id }}
 		{...$$restProps}
 		on:close={() => dispatch('close')}
 	>
@@ -112,10 +132,10 @@
 			<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
 				<div class="d-flex ai-c jc-between gap-1 w100">
 					<div class="d-flex ai-c jc-s justify-content-md-start gap-4 flex-column flex-md-row w100 p-4 p-md-0">
-						{#if data.typeAccount != 'debitcard' && data.typeAccount != 'bankconnector' && data.typeAccount != 'apiconnector' && !data.nftStore && !data.multiCoin}
-							{#if data.isDepositAllowed}
+						{#if account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector' && !account.nftStore && !account.multiCoin}
+							{#if account.isDepositAllowed}
 								<div class="d-flex flex-column ai-c {$device.desktop ? 'bg-white p-3 b-r ss maxW_2' : 'mz8'}">
-									<QR value={data.address} size={$device.mobile ? '80' : '150'} title={data.name} text="Deposit {coins.join(', ')} only!" />
+									<QR value={account.address} size={$device.mobile ? '80' : '150'} title={account.name} text="Deposit {coins.join(', ')} only!" />
 									<span class="fs80 text-center w90 nowrap">
 										Deposit <span class="t-6">
 											{coins.join(', ')}
@@ -126,16 +146,16 @@
 							{/if}
 						{/if}
 						<div class="mw100 {$device.mobile ? 'd-flex flex-column ai-c gap-1' : 'gap-1 jc-s'}">
-							<h5 class="mb-1">{data.displayName}</h5>
+							<h5 class="mb-1">{account.displayName}</h5>
 
-							{#if !data.nftStore && !data.multiCoin}
-								{#if data.isDepositAllowed && data.typeAccount != 'debitcard' && data.typeAccount != 'bankconnector' && data.typeAccount != 'apiconnector'}
-									<WalletAddress address={data.address} className="mb-2" />
+							{#if !account.nftStore && !account.multiCoin}
+								{#if account.isDepositAllowed && account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
+									<WalletAddress address={account.address} className="mb-2" />
 								{/if}
 								<span class="d-flex gap-2 ai-c">
-									{#if data.typeAccount == 'apiconnector'}
+									{#if account.typeAccount == 'apiconnector'}
 										<span class="fs90 text-muted">{coins.join(', ')}</span>
-									{:else if data.coins.length > 1}
+									{:else if account.coins.length > 1}
 										<span class="d-flex gap-2 ai-c">
 											<span class="fs90 text-muted">Asset:</span>
 											{coins.join(', ')}
@@ -143,7 +163,7 @@
 									{:else}
 										<span class="d-flex gap-2 ai-c">
 											<span class="fs90 text-muted">Asset:</span>
-											<SvgIcon coinCode={data.coins[0].coinCodeDisplay} size={18} />
+											<SvgIcon coinCode={account.coins[0].coinCodeDisplay} size={18} />
 										</span>
 									{/if}
 								</span>
@@ -153,23 +173,27 @@
 								</span>
 								<span class="d-flex gap-2 ai-c">
 									<span class="fs90 text-muted jc-c">Fiat Balance:</span>
-									<span class="t-6">{FormatString.Currency(data.balanceFiat)}</span>
+									<span class="t-6">{FormatString.Currency(account.balanceFiat)}</span>
 								</span>
-								{#if data.coins.length > 1}
-									<!-- <span class="d-flex gap-2 ai-c"><span class="fs90 text-muted jc-c">Coin Balance:</span>  <span class="t-6">{data.coins[0].balanceCoin} {data.coins[0].coinCode}</span></span> -->
-								{:else}
+								{#if account.coins.length > 1}{:else}
 									<span class="d-flex gap-2 ai-c">
 										<span class="fs90 text-muted jc-c">Coin Balance:</span>
-										<span class="t-6">{data.coins[0].balanceCoin} {data.coins[0].coinCodeDisplay}</span>
+										<span class="t-6">{account.coins[0].balanceCoin} {account.coins[0].coinCodeDisplay}</span>
+									</span>
+								{/if}
+								{#if account.forwardToGroupID}
+									<span class="d-flex gap-2 ai-c c-p" on:click={() => appSettings(account.appID)} on:keyup={() => appSettings(account.appID)}>
+										<span class="fs90 text-muted jc-c">Auto-Forwarding To:</span>
+										<span class="t-6"><SvgIcon icon="forward" className="text-success me-1" size={16} />{forwardToGroupName}</span>
 									</span>
 								{/if}
 
-								{#if $AccountsInterface.objects.machinesPendingBalance && $AccountsInterface.objects.machinesPendingBalance[data.coins[0].coinCode]}
+								{#if $AccountsInterface.objects.machinesPendingBalance && $AccountsInterface.objects.machinesPendingBalance[account.coins[0].coinCode]}
 									<span class="d-flex gap-2 ai-c">
 										<span class="fs90 text-muted jc-c">Pending Balance:</span>
 										<span class="t-6">
-											{FormatString.Currency($AccountsInterface.objects.machinesPendingBalance[data.coins[0].coinCode].pendingFiat)}
-											<span class="fs80 lh-1">{$AccountsInterface.objects.machinesPendingBalance[data.coins[0].coinCode].pendingCoin} {data.coins[0].coinCode}</span>
+											{FormatString.Currency($AccountsInterface.objects.machinesPendingBalance[account.coins[0].coinCode].pendingFiat)}
+											<span class="fs80 lh-1">{$AccountsInterface.objects.machinesPendingBalance[account.coins[0].coinCode].pendingCoin} {account.coins[0].coinCode}</span>
 										</span>
 									</span>
 								{/if}
@@ -178,17 +202,17 @@
 					</div>
 				</div>
 				<div class="d-flex jc-c flex-column gap-2 px-4 p-md-0 px-md-0">
-					{#if !data.nftStore && !data.multiCoin}
-						{#if data && data.typeAccount != 'apiconnector'}
+					{#if !account.nftStore && !account.multiCoin}
+						{#if account && account.typeAccount != 'apiconnector'}
 							<Button text="Account Activity" size="sm" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={() => (data ? accountActivity(data) : undefined)} />
 						{/if}
-						{#if data.typeAccount != 'debitcard' && data.typeAccount != 'bankconnector' && data.typeAccount != 'apiconnector'}
-							{#if data.isBB}
+						{#if account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
+							{#if account.isBB}
 								<Button text="Internal Blockchain" size="sm" className="btn-md-sm" icon="cube" kind="default round btn-w1" onClick={() => window.open(blockchainInternalURL, '_blank')} />
 							{/if}
 							{#if blockchainExternalURL}
 								<Button
-									text="{data.isBB ? 'External ' : 'View '}Blockchain"
+									text="{account.isBB ? 'External ' : 'View '}Blockchain"
 									size="sm"
 									className="btn-md-sm"
 									kind="default round btn-w1"
@@ -197,21 +221,21 @@
 								/>
 							{/if}
 						{/if}
-						{#if data.typeAccount == 'debitcard'}
+						{#if account.typeAccount == 'debitcard'}
 							<Button text="Fund Card" size="sm" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={() => gotoAdvanced('/transfer')} />
 						{/if}
 					{/if}
 				</div>
 			</div>
 
-			{#if data.balanceLastError}
+			{#if account.balanceLastError}
 				<div class="m_balanceError bg-white p-3 shadow-ticket b-r mt-3">
 					<div class="d-flex flex-row jc-between ai-c mb-3">
 						<h6 class="m0 p0"><SvgIcon icon="warning-red" size={14} /> Balance Error</h6>
 						<Button kind="danger round" size="xs" text="Help" icon="helpdesk" onClick={() => ($AccountsInterface.modals.HelpDeskModal.open = true)} />
 					</div>
 					<div class="db w100">
-						{data.balanceLastError}
+						{account.balanceLastError}
 					</div>
 				</div>
 			{/if}
@@ -480,7 +504,7 @@
 			{/if}
 		</div>
 
-		{#if !data.nftStore}
+		{#if !account.nftStore}
 			{#await promise}
 				<ActivityLoader height="160" />
 			{:then activities}

@@ -311,13 +311,13 @@
 												{a.typeName}
 												{!a.isTransferAllowed && a.typeAccount != 'debitcard' && a.typeAccount != 'bankconnector' && !a.multiCoin && !a.nftStore ? ' | View Only' : ''}
 												{#if a.isBB}
-													<span class="br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r bba-h-primary" style="top:-1px">
+													<span class="br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r" style="top:-1px">
 														<SvgIcon icon="bolt" className="bba-primary bbCoinBolt" />BB
 													</span>
 												{/if}
 												{#if a.forwardToGroupID}
-													<span class="br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r bba-h-primary" style="top:-1px">
-														<SvgIcon icon="forward" className="bba-success" />Forwarded
+													<span class="br-100 fs80 text-default t-6 lh-1 p-r" style="top:-2px">
+														<SvgIcon icon="forward" className="text-success me-1" size={12} />Forwarded
 													</span>
 												{/if}
 											</span>
