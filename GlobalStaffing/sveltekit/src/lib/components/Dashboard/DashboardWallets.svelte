@@ -9,7 +9,7 @@
 	import { Accounts, getAccounts, AccountsInterface } from './services';
 	import { onMount } from 'svelte';
 	import AccountDetails from './AccountDetails.svelte';
-	import { AccountsEditInterface } from '../Accounts/services';
+	import { AccountsManagePageInterface } from '../Accounts/services';
 	import Wizard from '../Accounts/Wizard.svelte';
 	import { page } from '$app/stores';
 	import { goto, afterNavigate } from '$app/navigation';
@@ -488,8 +488,8 @@
 	<AccountDetails open={$AccountsInterface.objects.details} data={$AccountsInterface.objects.detailsData} on:close={core.detailsClose} />
 {/if}
 
-{#if $AccountsEditInterface.open}
-	<EditAccount bind:open={$AccountsEditInterface.open} dashboard />
+{#if $AccountsManagePageInterface.accountEditInterface.open}
+	<EditAccount bind:open={$AccountsManagePageInterface.accountEditInterface.open} dashboard />
 {/if}
 
 <style>

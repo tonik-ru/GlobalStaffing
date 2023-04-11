@@ -421,7 +421,7 @@ export class Accounts {
 						await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
 					} else {
 						const ac = new AccountSettings();
-						await ac.initPage();
+						await ac.initManagePage();
 					}
 				}
 			} else {

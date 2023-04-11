@@ -3,7 +3,7 @@
 	import { Button, SearchExpand, Context, ColorCircle, DataGrid, Device, Dropdown, SvgIcon, ToggleSwitch } from '$lib/services/elements';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { onMount } from 'svelte';
-	import { AccountsInterface, Accounts, AccountsEditInterface } from './services';
+	import { AccountsInterface, Accounts, AccountsManagePageInterface } from './services';
 	import { device, runA11yKeyup, assets } from '$lib/services/utilities/general';
 	import { FormatString } from '$lib/services/utilities/format';
 	import EditAccount from './EditAccount.svelte';
@@ -24,8 +24,13 @@
 		search = '';
 
 	onMount(async () => {
-		await core.initPage();
-		if ($AccountsInterface.objects.banks.length == 0 && $AccountsInterface.objects.wallets.length == 0 && $AccountsInterface.objects.apps.length == 0 && $AccountsInterface.objects.cards.length == 0) {
+		await core.initManagePage();
+		if (
+			$AccountsManagePageInterface.accounts.banks.length == 0 &&
+			$AccountsManagePageInterface.accounts.wallets.length == 0 &&
+			$AccountsManagePageInterface.accounts.apps.length == 0 &&
+			$AccountsManagePageInterface.accounts.cards.length == 0
+		) {
 			emptyResults = true;
 		}
 		let _URLParams = new URLParams();
@@ -46,7 +51,7 @@
 	const handleClose = async (reload = true) => {
 		if (reload == true) {
 			await core.close();
-			await core.initPage();
+			await core.initManagePage();
 		} else {
 			await core.closeModal();
 		}
@@ -60,31 +65,31 @@
 			(target.classList.contains('bbContext') || target.closest('.bbContext') || target.classList.contains('iconOnly') || target.closest('.bbToggleSwitch'))
 		) {
 			return;
-		} else if ($AccountsInterface.objects.wallets[account].typeAccount == 'apiconnector') {
+		} else if ($AccountsManagePageInterface.accounts.wallets[account].typeAccount == 'apiconnector') {
 			return;
 		}
 
-		if ($AccountsInterface.objects.wallets[account].multiCoin) {
-			$AccountsInterface.objects.wallets[account].showSubAccounts = !$AccountsInterface.objects.wallets[account].showSubAccounts;
+		if ($AccountsManagePageInterface.accounts.wallets[account].multiCoin) {
+			$AccountsManagePageInterface.accounts.wallets[account].showSubAccounts = !$AccountsManagePageInterface.accounts.wallets[account].showSubAccounts;
 			// $accounts = $accounts;
 		} else {
-			let dt = type == 'wallet' ? $AccountsInterface.objects.wallets[account] : $AccountsInterface.objects.cards[account];
+			let dt = type == 'wallet' ? $AccountsManagePageInterface.accounts.wallets[account] : $AccountsManagePageInterface.accounts.cards[account];
 			coreDashboard.details(dt);
 		}
 	};
 
 	const getCategories = () => {
 		let categories = [{ text: 'All', value: 1 }];
-		if ($AccountsInterface.objects.wallets.length > 0) {
+		if ($AccountsManagePageInterface.accounts.wallets.length > 0) {
 			categories.push({ text: 'Wallets', value: 2 });
 		}
-		if ($AccountsInterface.objects.apps.length > 0) {
+		if ($AccountsManagePageInterface.accounts.apps.length > 0) {
 			categories.push({ text: 'API Connectors', value: 3 });
 		}
-		if ($AccountsInterface.objects.banks.length > 0) {
+		if ($AccountsManagePageInterface.accounts.banks.length > 0) {
 			categories.push({ text: 'Bank Connectors', value: 4 });
 		}
-		if ($AccountsInterface.objects.cards.length > 0) {
+		if ($AccountsManagePageInterface.accounts.cards.length > 0) {
 			categories.push({ text: 'Debit Cards', value: 5 });
 		}
 		return categories;
@@ -148,17 +153,17 @@
 					</div>
 					<div class="accounts_w">
 						{#if filterAccounts == 1 || filterAccounts == 2}
-							{#if $AccountsInterface.objects.wallets.length > 0}
-								<div class="mb-1 d-flex jc-between ai-c wallets_title" class:mb-4={$AccountsInterface.states.showWallets == false} class:dn-i={$AccountsInterface.ui.w_count == 0}>
+							{#if $AccountsManagePageInterface.accounts.wallets.length > 0}
+								<div class="mb-1 d-flex jc-between ai-c wallets_title" class:mb-4={$AccountsManagePageInterface.states.showWallets == false} class:dn-i={$AccountsManagePageInterface.ui.w_count == 0}>
 									<span class="d-flex flex-row c-p ai-c gap-2 ns" role="button" tabindex="0" on:keyup={(e) => handleKeyUp(e, core.toggleList, 'wallets')} on:click={() => core.toggleList('wallets')}>
 										<span class="bg-default p-1 br-100 lh-1 d-flex ai-c jc-c" style="width:26px; height:26px;">
-											<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsInterface.states.showWallets ? 'r45' : ''}" />
+											<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsManagePageInterface.states.showWallets ? 'r45' : ''}" />
 										</span>
 										<span class="t-6 fs120 lh-1">Wallets</span>
-										<small class="text-muted">({$AccountsInterface.ui.w_count})</small>
+										<small class="text-muted">({$AccountsManagePageInterface.ui.w_count})</small>
 									</span>
 								</div>
-								<div class="{$AccountsInterface.states.showWallets == true ? '' : 'd-none'} wallets" class:dn-i={$AccountsInterface.ui.w_count == 0}>
+								<div class="{$AccountsManagePageInterface.states.showWallets == true ? '' : 'd-none'} wallets" class:dn-i={$AccountsManagePageInterface.ui.w_count == 0}>
 									<DataGrid
 										dynamicHeaders={[
 											{ text: 'Pinned', class: 'maxW5 w5 nowrap p0 mx-2' },
@@ -174,10 +179,10 @@
 										className="mb-3"
 										componentClass="tlf gap-2"
 									>
-										{#each $AccountsInterface.objects.wallets as wallet, i}
-											<!-- {#if $AccountsInterface.ui.ref.wallets[i]} -->
+										{#each $AccountsManagePageInterface.accounts.wallets as wallet, i}
+											<!-- {#if $AccountsManagePageInterface.ui.ref.wallets[i]} -->
 
-											<div class="account_wrp" bind:this={$AccountsInterface.ui.ref.wallets[i]}>
+											<div class="account_wrp" bind:this={$AccountsManagePageInterface.ui.ref.wallets[i]}>
 												<div class="accounts_w">
 													<div class="g-r flex-wrap account_i ai-c ss c-p" class:mb-0={wallet.multiCoin} on:keyup on:click={(e) => handleClick(e, i, 'wallet')}>
 														{#if $device.desktop}
@@ -297,17 +302,17 @@
 							{/if}
 						{/if}
 						{#if filterAccounts == 1 || filterAccounts == 3}
-							{#if $AccountsInterface.objects.apps.length > 0}
-								<div class="mb-1 d-flex jc-between apps_title" class:mb-4={!$AccountsInterface.states.showApps} class:dn-i={$AccountsInterface.ui.a_count == 0}>
+							{#if $AccountsManagePageInterface.accounts.apps.length > 0}
+								<div class="mb-1 d-flex jc-between apps_title" class:mb-4={!$AccountsManagePageInterface.states.showApps} class:dn-i={$AccountsManagePageInterface.ui.a_count == 0}>
 									<span class="d-flex flex-row c-p ai-c gap-2" role="button" tabindex="0" on:keyup={(e) => handleKeyUp(e, core.toggleList, 'apps')} on:click={() => core.toggleList('apps')}>
 										<span class="bg-default p-1 br-100 lh-1 d-flex ai-c jc-c" style="width:26px; height:26px;">
-											<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsInterface.states.showApps ? 'r45' : ''}" />
+											<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsManagePageInterface.states.showApps ? 'r45' : ''}" />
 										</span>
 										<span class="t-6 fs120 lh-1">API Connectors</span>
-										<small class="text-muted">({$AccountsInterface.ui.a_count})</small>
+										<small class="text-muted">({$AccountsManagePageInterface.ui.a_count})</small>
 									</span>
 								</div>
-								<div class="{$AccountsInterface.states.showApps ? '' : 'd-none'} apps" class:dn-i={$AccountsInterface.ui.a_count == 0}>
+								<div class="{$AccountsManagePageInterface.states.showApps ? '' : 'd-none'} apps" class:dn-i={$AccountsManagePageInterface.ui.a_count == 0}>
 									<DataGrid
 										dynamicHeaders={[
 											{ text: 'Pinned', class: 'maxW5 w5 nowrap p0 mx-2' },
@@ -321,8 +326,8 @@
 										className="mb-3"
 										componentClass="tlf gap-2"
 									>
-										{#each $AccountsInterface.objects.apps as app, i}
-											<div class="account_wrp" bind:this={$AccountsInterface.ui.ref.apps[i]}>
+										{#each $AccountsManagePageInterface.accounts.apps as app, i}
+											<div class="account_wrp" bind:this={$AccountsManagePageInterface.ui.ref.apps[i]}>
 												<div class="g-r flex-wrap ai-c ss c-p account_i">
 													{#if $device.desktop}
 														<div class="g-c maxW5 w5 nowrap mx-2">
@@ -360,17 +365,17 @@
 							{/if}
 						{/if}
 						{#if filterAccounts == 1 || filterAccounts == 4}
-							{#if $AccountsInterface.objects.banks.length > 0}
-								<div class="mb-1 d-flex jc-between banks_title" class:mb-4={!$AccountsInterface.states.showBanks} class:dn-i={$AccountsInterface.ui.b_count == 0}>
+							{#if $AccountsManagePageInterface.accounts.banks.length > 0}
+								<div class="mb-1 d-flex jc-between banks_title" class:mb-4={!$AccountsManagePageInterface.states.showBanks} class:dn-i={$AccountsManagePageInterface.ui.b_count == 0}>
 									<span class="d-flex flex-row c-p ai-c gap-2" role="button" tabindex="0" on:keyup={(e) => handleKeyUp(e, core.toggleList, 'banks')} on:click={() => core.toggleList('banks')}>
 										<span class="bg-default p-1 br-100 lh-1 d-flex ai-c jc-c" style="width:26px; height:26px;">
-											<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsInterface.states.showBanks ? 'r45' : ''}" />
+											<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsManagePageInterface.states.showBanks ? 'r45' : ''}" />
 										</span>
 										<span class="t-6 fs120 lh-1">Bank Connectors</span>
-										<small class="text-muted">({$AccountsInterface.ui.b_count})</small>
+										<small class="text-muted">({$AccountsManagePageInterface.ui.b_count})</small>
 									</span>
 								</div>
-								<div class="{$AccountsInterface.states.showBanks ? '' : 'd-none'} banks" class:dn-i={$AccountsInterface.ui.b_count == 0}>
+								<div class="{$AccountsManagePageInterface.states.showBanks ? '' : 'd-none'} banks" class:dn-i={$AccountsManagePageInterface.ui.b_count == 0}>
 									<DataGrid
 										dynamicHeaders={[
 											{ text: 'Pinned', class: 'maxW5 w5 nowrap p0 mx-2' },
@@ -384,8 +389,8 @@
 										className="mb-3"
 										componentClass="tlf gap-2"
 									>
-										{#each $AccountsInterface.objects.banks as bank, i}
-											<div class="account_wrp" bind:this={$AccountsInterface.ui.ref.banks[i]}>
+										{#each $AccountsManagePageInterface.accounts.banks as bank, i}
+											<div class="account_wrp" bind:this={$AccountsManagePageInterface.ui.ref.banks[i]}>
 												<div class="g-r flex-wrap ai-c ss">
 													{#if $device.desktop}
 														<div class="g-c maxW5 w5 nowrap mx-2">
@@ -421,17 +426,17 @@
 							{/if}
 						{/if}
 						{#if filterAccounts == 1 || filterAccounts == 5}
-							{#if $AccountsInterface.objects.cards.length > 0}
-								<div class="mb-1 d-flex jc-between cards_title" class:mb-4={!$AccountsInterface.states.showCards} class:dn-i={$AccountsInterface.ui.c_count == 0}>
+							{#if $AccountsManagePageInterface.accounts.cards.length > 0}
+								<div class="mb-1 d-flex jc-between cards_title" class:mb-4={!$AccountsManagePageInterface.states.showCards} class:dn-i={$AccountsManagePageInterface.ui.c_count == 0}>
 									<span class="d-flex flex-row c-p ai-c gap-2" role="button" tabindex="0" on:keyup={(e) => handleKeyUp(e, core.toggleList, 'cards')} on:click={() => core.toggleList('cards')}>
 										<span class="bg-default p-1 br-100 lh-1 d-flex ai-c jc-c" style="width:26px; height:26px;">
-											<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsInterface.states.showCards ? 'r45' : ''}" />
+											<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsManagePageInterface.states.showCards ? 'r45' : ''}" />
 										</span>
 										<span class="t-6 fs120 lh-1">Debit Cards</span>
-										<small class="text-muted">({$AccountsInterface.ui.c_count})</small>
+										<small class="text-muted">({$AccountsManagePageInterface.ui.c_count})</small>
 									</span>
 								</div>
-								<div class="{$AccountsInterface.states.showCards ? '' : 'd-none'} cards" class:dn-i={$AccountsInterface.ui.c_count == 0}>
+								<div class="{$AccountsManagePageInterface.states.showCards ? '' : 'd-none'} cards" class:dn-i={$AccountsManagePageInterface.ui.c_count == 0}>
 									<DataGrid
 										dynamicHeaders={[
 											{ text: 'Pinned', class: 'maxW5 w5 nowrap p0 mx-2' },
@@ -446,8 +451,8 @@
 										className="mb-3"
 										componentClass="tlf gap-2"
 									>
-										{#each $AccountsInterface.objects.cards as cards, i}
-											<div class="account_wrp" bind:this={$AccountsInterface.ui.ref.cards[i]}>
+										{#each $AccountsManagePageInterface.accounts.cards as cards, i}
+											<div class="account_wrp" bind:this={$AccountsManagePageInterface.ui.ref.cards[i]}>
 												<div class="g-r flex-wrap ai-c ss c-p account_i" on:keyup on:click={(e) => handleClick(e, i, 'card')}>
 													{#if $device.desktop}
 														<div class="g-c maxW5 w5 nowrap mx-2">
@@ -477,7 +482,7 @@
 								</div>
 							{/if}
 						{/if}
-						{#if $AccountsInterface.states.showEmpty || emptyResults}
+						{#if $AccountsManagePageInterface.states.showEmpty || emptyResults}
 							<div class="mb-4 dt w100 grid_regular">
 								<div id="MainContent_noDebitMsg" class="missingDataMessage mis_payee">
 									<img src="{assets}/content/images/modules/missingWallet@2x.png" width="72" alt="Missing Payees" />
@@ -518,8 +523,8 @@
 	/>
 {/if}
 
-{#if $AccountsEditInterface.open}
-	<EditAccount bind:open={$AccountsEditInterface.open} />
+{#if $AccountsManagePageInterface.accountEditInterface.open}
+	<EditAccount bind:open={$AccountsManagePageInterface.accountEditInterface.open} />
 	<!-- on:close={() => handleClose(false)} on:submit={() => core.updateAccount()} -->
 {/if}
 

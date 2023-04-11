@@ -29,8 +29,8 @@ export const getApps = async (forcePull = false) => {
 	return res;
 };
 
-const AccountsMethods: iAccountsMethods = {
-	ui: {
+class AccountsMethods {
+	ui = {
 		createType: 1, // used on UI to determine what account type is being created
 		wizardTitle: 'New Wallet',
 		newMultiCoinWallet: false,
@@ -41,25 +41,16 @@ const AccountsMethods: iAccountsMethods = {
 			{ text: 'Bitpay Card', value: eExchangeTypes.BitPay, disabled: true }
 		],
 		//allowCreate : false,
-		w_count: 0,
-		a_count: 0,
-		c_count: 0,
-		b_count: 0,
-		showWizard: false,
-		ref: {
-			wallets: [],
-			apps: [],
-			cards: [],
-			banks: []
-		}
-	},
-	account: {
+		showWizard: false
+	};
+
+	account = {
 		type: 1,
-		bankID: undefined, // wallet address or < NEW > if new wallet
+		bankID: '', // wallet address or < NEW > if new wallet
 		name: '', // app name
 		// bankName: '', // coinCode
-		coins: [],
-		wyreUserID: undefined,
+		coins: [] as iAccountCoinBase[],
+		wyreUserID: 0,
 		exchangeID: 0,
 		id: -1,
 		apiKey: '', //
@@ -78,26 +69,27 @@ const AccountsMethods: iAccountsMethods = {
 		clearGas: 2, // 2 is NO
 		forwardToGroupID: 0,
 		forceOriginalBlockchain: false
-	},
-	objects: {
-		bankAccounts: [],
+	};
+
+	objects = {
+		bankAccounts: [] as tLookupItems,
 		coinExchanges: [
 			{ text: 'Not Used', value: 0 },
 			{ text: 'Coin Exchange', value: 1 },
 			{ text: 'Anonymous Exchange', value: 2 }
 		],
 		monitorWallet: {
-			coinCode: undefined,
-			network: undefined,
+			coinCode: '',
+			network: '',
 			availableNetworks: []
 		},
-		forwardToWallets: [],
-		proxyList: [],
+		forwardToWallets: [] as iAccountView3[],
+		proxyList: [] as tProxies,
 		plaid: {
-			plaidMeta: undefined,
-			plaidToken: undefined,
+			plaidMeta: '',
+			plaidToken: '',
 			plaidLoaded: false,
-			plaidError: undefined
+			plaidError: ''
 		},
 		modal: {
 			open: false,
@@ -105,20 +97,78 @@ const AccountsMethods: iAccountsMethods = {
 			text: '',
 			type: 'success'
 		},
-		accounts: [],
-		wallets: [],
-		apps: [],
-		cards: [],
-		banks: [],
-		plaids: [],
+
 		authentication_atempt: 0,
-		authentication: {},
+		authentication: {} as tUserAuthenticationInput,
 		wallet_id: 0,
 
 		editItem: {},
 		editType: undefined
-	},
-	states: {
+	};
+}
+export const VisibleAccountsCount = writable(0);
+export const AccountsInterface = writable(new AccountsMethods());
+
+class AccountsManagePage {
+	ui = {
+		w_count: 0,
+		a_count: 0,
+		c_count: 0,
+		b_count: 0,
+		ref: {
+			wallets: [] as Array<HTMLElement>,
+			apps: [] as Array<HTMLElement>,
+			cards: [] as Array<HTMLElement>,
+			banks: [] as Array<HTMLElement>
+		}
+	};
+	accounts = {
+		accounts: [] as tAccountsTypes,
+		wallets: [] as tAccountsTypes,
+		apps: [] as tAccountsTypes,
+		cards: [] as tAccountsTypes,
+		banks: [] as tAccountsTypes,
+		plaids: [] as tPlaids
+	};
+
+	accountEditInterface = {
+		open: false,
+		data: {
+			id: 0,
+			name: '',
+			secretKey: '',
+			type: -1,
+			appID: -1,
+			favorite: false,
+			bankName: '',
+			typeAccount: '',
+			blockchainInternalURL: '',
+			isBB: false,
+			isCreditAccount: false,
+			blockchainExternalURL: '',
+			bankID: '',
+			forceOriginalBlockchain: false,
+			coins: [],
+			plaidID: -1,
+			lockedType: '',
+			tag: '',
+			isSecretKeyExists: false,
+			forwardToGroupID: -1,
+			subAccounts: []
+		},
+		app: {
+			apiKey: '',
+			exchangeID: -1,
+			name: '',
+			proxyID: -1,
+			bankName: '',
+			autoReplenish: false,
+			autoReplinishMinTrigger: 0,
+			autoReplinishAmount: 0
+		}
+	} as iAccountEditMethods;
+
+	states = {
 		isLoad: false,
 		isLoadApps: false,
 		isLoadWallets: false,
@@ -135,66 +185,17 @@ const AccountsMethods: iAccountsMethods = {
 		showBanks: true,
 		showCards: true,
 		showEmpty: false
-	}
-};
+	};
+}
 
-export const VisibleAccountsCount = writable(0);
-export const AccountsInterface = writable(clone(AccountsMethods));
-
-const AccountEditMethods: iAccountEditMethods = {
-	open: false,
-	data: {
-		name: '',
-		secretKey: '',
-		type: -1,
-		appID: -1,
-		favorite: false,
-		bankName: '',
-		typeAccount: '',
-		blockchainInternalURL: '',
-		isBB: false,
-		isCreditAccount: false,
-		blockchainExternalURL: '',
-		bankID: '',
-		forceOriginalBlockchain: false,
-		coins: [],
-		plaidID: -1,
-		lockedType: '',
-		tag: '',
-		isSecretKeyExists: false,
-		forwardToGroupID: -1,
-		subAccounts: []
-	},
-	app: {
-		apiKey: '',
-		exchangeID: -1,
-		name: '',
-		proxyID: -1,
-		bankName: '',
-		autoReplenish: false,
-		autoReplinishMinTrigger: 0,
-		autoReplinishAmount: 0
-	}
-};
-export const AccountsEditInterface = writable(clone(AccountEditMethods));
+export const AccountsManagePageInterface = writable(new AccountsManagePage());
 
 const modal = new ModalCreate();
 
 let handleAPIInput_tmr: NodeJS.Timeout;
 export class Accounts {
 	init = async () => {
-		const _AccountsInterface = get(AccountsInterface);
-		const _accounts = get(accountsIncludingSub);
-
-		const wallets: iAccountView3[] = [];
-		for (const account of _accounts) {
-			if (account.isDepositAllowed) wallets.push(account);
-		}
-
-		_AccountsInterface.objects.forwardToWallets = wallets;
-		updateStore.store = AccountsInterface;
-		updateStore.value = _AccountsInterface;
-		updateStore.update();
+		await this.getForwardToAccounts();
 	};
 
 	create = async (advancedMode = false) => {
@@ -307,7 +308,7 @@ export class Accounts {
 			updateStore.update();
 
 			if (advancedMode) {
-				await this.initPage(true);
+				await this.initManagePage(true);
 			}
 		}
 	};
@@ -388,7 +389,7 @@ export class Accounts {
 
 	resetWizard = async (type?: number) => {
 		const _AccountsInterface = get(AccountsInterface);
-		const _AccountsMethods = clone(AccountsMethods);
+		const _AccountsMethods = new AccountsMethods();
 		const currentType = _AccountsInterface.account.type;
 
 		if (type && type > 0) {
@@ -402,13 +403,12 @@ export class Accounts {
 			delete window['linkHandler'];
 		}
 
-		_AccountsMethods.ui.w_count = _AccountsInterface.ui.w_count !== 0 ? _AccountsInterface.ui.w_count : _AccountsMethods.ui.w_count;
-		_AccountsMethods.ui.a_count = _AccountsInterface.ui.a_count !== 0 ? _AccountsInterface.ui.a_count : _AccountsMethods.ui.a_count;
-		_AccountsMethods.ui.c_count = _AccountsInterface.ui.c_count !== 0 ? _AccountsInterface.ui.c_count : _AccountsMethods.ui.c_count;
-		_AccountsMethods.ui.b_count = _AccountsInterface.ui.b_count !== 0 ? _AccountsInterface.ui.b_count : _AccountsMethods.ui.b_count;
+		// _AccountsMethods.ui.w_count = _AccountsInterface.ui.w_count !== 0 ? _AccountsInterface.ui.w_count : _AccountsMethods.ui.w_count;
+		// _AccountsMethods.ui.a_count = _AccountsInterface.ui.a_count !== 0 ? _AccountsInterface.ui.a_count : _AccountsMethods.ui.a_count;
+		// _AccountsMethods.ui.c_count = _AccountsInterface.ui.c_count !== 0 ? _AccountsInterface.ui.c_count : _AccountsMethods.ui.c_count;
+		// _AccountsMethods.ui.b_count = _AccountsInterface.ui.b_count !== 0 ? _AccountsInterface.ui.b_count : _AccountsMethods.ui.b_count;
 
 		multiUpdateStore.store = AccountsInterface;
-		// multiUpdateStore.set = [{ object: 'account', value: _AccountsMethods.account }, type && type > 0 ? null : { object: 'ui', value: _AccountsMethods.ui }];
 		multiUpdateStore.set = _AccountsMethods;
 		multiUpdateStore.update();
 
@@ -444,7 +444,7 @@ export class Accounts {
 		}, 1000);
 	};
 
-	extractProxyName = (selectedID: string | number, list: tProxies) => {
+	extractProxyName = (selectedID: number, list: tProxies) => {
 		const _AccountsInterface = get(AccountsInterface);
 		let proxyString = '';
 		if (list.length > 0 && selectedID > 0) {
@@ -491,7 +491,7 @@ export class Accounts {
 			token: await fetchLinkToken(),
 			onLoad: () => {
 				_AccountsInterface.objects.plaid.plaidLoaded = true;
-				_AccountsInterface.objects.plaid.plaidError = undefined;
+				_AccountsInterface.objects.plaid.plaidError = '';
 				updateStore.store = AccountsInterface;
 				updateStore.value = _AccountsInterface;
 				updateStore.update();
@@ -531,12 +531,12 @@ export class Accounts {
 	};
 
 	close = async () => {
-		const _AccountsMethods = clone(AccountsMethods);
+		const _AccountsMethods = new AccountsMethods();
 
 		multiUpdateStore.store = AccountsInterface;
 		multiUpdateStore.set = [
 			{ object: 'objects', value: _AccountsMethods.objects },
-			{ object: 'states', value: _AccountsMethods.states },
+			// { object: 'states', value: _AccountsMethods.states },
 			{ object: 'account', value: _AccountsMethods.account },
 			{ object: 'states', key: 'isLoadBanks', value: true }
 		];
@@ -577,39 +577,31 @@ export class Accounts {
 	};
 
 	checkProxy = async (e: number | undefined) => {
-		const _AccountsInterface = get(AccountsInterface);
-		_AccountsInterface.states.proxyState = eProxyStateTypes.loading;
-		updateStore.store = AccountsInterface;
-		updateStore.value = _AccountsInterface;
+		const _AccountsManagePageInterface = new AccountsManagePage();
+		_AccountsManagePageInterface.states.proxyState = eProxyStateTypes.loading;
+		updateStore.store = AccountsManagePageInterface;
+		updateStore.value = _AccountsManagePageInterface;
 		updateStore.update(); // instant update for loading icon
 
 		const response = await fetch.POSTJSONSILENT('checkProxy?value=' + e, {});
 		if (response.ok) {
 			const res = await response.text();
-			_AccountsInterface.states.proxyState = res == 'False' ? eProxyStateTypes.fail : eProxyStateTypes.success;
+			_AccountsManagePageInterface.states.proxyState = res == 'False' ? eProxyStateTypes.fail : eProxyStateTypes.success;
 		} else {
 			console.log('failed');
-			_AccountsInterface.states.proxyState = eProxyStateTypes.fail;
+			_AccountsManagePageInterface.states.proxyState = eProxyStateTypes.fail;
 		}
 
-		updateStore.store = AccountsInterface;
-		updateStore.value = _AccountsInterface;
+		updateStore.store = AccountsManagePageInterface;
+		updateStore.value = _AccountsManagePageInterface;
 		updateStore.update();
-
-		// logic like this should be done differently. Error states don't revert automatically, they should clear themselves either on next check with different status or once field is changed, etc.
-		// setTimeout(() => {
-		// 	_AccountsInterface.states.proxyState = proxyStateTypes.initial;
-		// 	updateStore.store = AccountsInterface;
-		// 	updateStore.value = _AccountsInterface;
-		// 	updateStore.update();
-		// }, 5500);
 	};
 
 	checkApp = async (e: Partial<iApp>) => {
-		const _AccountsInterface = get(AccountsInterface);
-		_AccountsInterface.states.appState = eProxyStateTypes.loading;
-		updateStore.store = AccountsInterface;
-		updateStore.value = _AccountsInterface;
+		const _AccountsManagePageInterface = new AccountsManagePage();
+		_AccountsManagePageInterface.states.appState = eProxyStateTypes.loading;
+		updateStore.store = AccountsManagePageInterface;
+		updateStore.value = _AccountsManagePageInterface;
 		updateStore.update(); // instant update for loading icon
 
 		const postData = {
@@ -621,13 +613,13 @@ export class Accounts {
 		const response = await fetch.POSTJSONSILENT('checkAppAPI?id=app' + e.id, postData);
 		if (response.ok) {
 			const res = await response.text();
-			_AccountsInterface.states.appState = res == 'False' ? eProxyStateTypes.fail : eProxyStateTypes.success;
+			_AccountsManagePageInterface.states.appState = res == 'False' ? eProxyStateTypes.fail : eProxyStateTypes.success;
 		} else {
-			_AccountsInterface.states.appState = eProxyStateTypes.fail;
+			_AccountsManagePageInterface.states.appState = eProxyStateTypes.fail;
 		}
 
-		updateStore.store = AccountsInterface;
-		updateStore.value = _AccountsInterface;
+		updateStore.store = AccountsManagePageInterface;
+		updateStore.value = _AccountsManagePageInterface;
 		updateStore.update();
 	};
 
@@ -643,8 +635,25 @@ export class Accounts {
 		return false;
 	};
 
-	initPage = async (forcePull = false) => {
+	getForwardToAccounts = async (id?: number) => {
 		const _AccountsInterface = get(AccountsInterface);
+		const _accounts = get(accountsIncludingSub);
+
+		const wallets: iAccountView3[] = [];
+		for (const account of _accounts) {
+			if (id && account.id === id) continue;
+			if (account.isDepositAllowed) wallets.push(account);
+		}
+
+		_AccountsInterface.objects.forwardToWallets = wallets;
+		updateStore.store = AccountsInterface;
+		updateStore.value = _AccountsInterface;
+		updateStore.update();
+		return wallets;
+	};
+
+	initManagePage = async (forcePull = false) => {
+		const _AccountsManagePageInterface = new AccountsManagePage();
 		const response = await fetch.POSTJSON('getAccounts', { dashboard: true }, { cache: true, cacheMaxAgeSeconds: 3600, forceNewCache: forcePull });
 
 		let res = [];
@@ -699,15 +708,15 @@ export class Accounts {
 				}
 			}
 
-			multiUpdateStore.store = AccountsInterface;
+			multiUpdateStore.store = AccountsManagePageInterface;
 			multiUpdateStore.set = [
-				{ object: 'objects', key: 'wallets', value: wallets },
-				{ object: 'objects', key: 'apps', value: apps },
-				{ object: 'objects', key: 'cards', value: cards },
-				{ object: 'objects', key: 'accounts', value: res },
-				{ object: 'objects', key: 'banks', value: banks },
+				{ object: 'accounts', key: 'wallets', value: wallets },
+				{ object: 'accounts', key: 'apps', value: apps },
+				{ object: 'accounts', key: 'cards', value: cards },
+				{ object: 'accounts', key: 'accounts', value: res },
+				{ object: 'accounts', key: 'banks', value: banks },
 				{ object: 'states', key: 'isLoad', value: true },
-				{ object: 'states', key: 'showEmpty', value: _AccountsInterface.objects.banks.length == 0 && wallets.length == 0 && apps.length == 0 && cards.length == 0 ? true : false },
+				{ object: 'states', key: 'showEmpty', value: _AccountsManagePageInterface.accounts.banks.length == 0 && wallets.length == 0 && apps.length == 0 && cards.length == 0 ? true : false },
 				{ object: 'ui', key: 'w_count', value: wallets.length },
 				{ object: 'ui', key: 'a_count', value: apps.length },
 				{ object: 'ui', key: 'c_count', value: cards.length },
@@ -721,7 +730,7 @@ export class Accounts {
 		e.favorite = !e.favorite;
 		e.status = 3;
 		await this.saveAccount(e);
-		await this.initPage(true);
+		await this.initManagePage(true);
 	};
 
 	saveAccountBulk = async (data: iAccountEditMethodsData) => {
@@ -741,109 +750,108 @@ export class Accounts {
 
 	updateAccount = async (fromDashboard = false) => {
 		let result;
-		const _AccountsEditInterface = get(AccountsEditInterface);
+		const _AccountsManagePageInterface = get(AccountsManagePageInterface);
 		if (
-			!_AccountsEditInterface.data['multiCoin'] &&
-			(_AccountsEditInterface.data['type'] === eAccountType.IncomeWallet ||
-				_AccountsEditInterface.data['type'] === eAccountType.StorageWallet ||
-				_AccountsEditInterface.data['type'] === eAccountType.InterestWalet ||
-				_AccountsEditInterface.data['type'] === eAccountType.Bank)
+			!_AccountsManagePageInterface.accountEditInterface.data['multiCoin'] &&
+			(_AccountsManagePageInterface.accountEditInterface.data['type'] === eAccountType.IncomeWallet ||
+				_AccountsManagePageInterface.accountEditInterface.data['type'] === eAccountType.StorageWallet ||
+				_AccountsManagePageInterface.accountEditInterface.data['type'] === eAccountType.InterestWalet ||
+				_AccountsManagePageInterface.accountEditInterface.data['type'] === eAccountType.Bank)
 		) {
-			_AccountsEditInterface.data['status'] = 3;
-			result = await this.saveAccount(_AccountsEditInterface.data);
+			_AccountsManagePageInterface.accountEditInterface.data['status'] = 3;
+			result = await this.saveAccount(_AccountsManagePageInterface.accountEditInterface.data);
 			// result = await this.saveAccountBulk(_AccountsEditInterface.data);
-		} else if (_AccountsEditInterface.data['multiCoin']) {
-			_AccountsEditInterface.data['status'] = 3;
-			result = await this.saveAccountBulk(_AccountsEditInterface.data);
+		} else if (_AccountsManagePageInterface.accountEditInterface.data['multiCoin']) {
+			_AccountsManagePageInterface.accountEditInterface.data['status'] = 3;
+			result = await this.saveAccountBulk(_AccountsManagePageInterface.accountEditInterface.data);
 		}
 
 		// THIS CODE NEEDS TO BE REPLACED COMPLETELY - THERE MUST NEVER BE ANY LOGIC THAT LOOKS FOR HARDCODED CURRENCY SYMBOL! SERVER MUST BRING STRIPPED UNFORMATTED DATA
-		if (_AccountsEditInterface.data['type'] === eAccountType.Exchange || _AccountsEditInterface.data['type'] == eAccountType.DebitCard) {
-			_AccountsEditInterface.data['status'] = 3;
-			_AccountsEditInterface.app['status'] = 3;
-			const res = await this.saveAccount(_AccountsEditInterface.data);
+		if (_AccountsManagePageInterface.accountEditInterface.data['type'] === eAccountType.Exchange || _AccountsManagePageInterface.accountEditInterface.data['type'] == eAccountType.DebitCard) {
+			_AccountsManagePageInterface.accountEditInterface.data['status'] = 3;
+			_AccountsManagePageInterface.accountEditInterface.app['status'] = 3;
+			const res = await this.saveAccount(_AccountsManagePageInterface.accountEditInterface.data);
 
-			if (res) result = await this.saveApp(_AccountsEditInterface.app);
+			if (res) result = await this.saveApp(_AccountsManagePageInterface.accountEditInterface.app);
 		}
 
 		if (result) {
 			if (fromDashboard) {
 				await getAccounts({ cache: true, forceNewCache: true });
 			} else {
-				await this.initPage(true);
+				await this.initManagePage(true);
 			}
 			modal.modalType = 'Success';
 			modal.modalOpen = true;
 			modal.modalTitle = 'Account Updated Successfully';
 			modal.modalOnClose = async () => {
 				await this.closeModal();
-				// await this.close();
 			};
 			modal.create();
 		}
 	};
 
 	closeModal = async () => {
-		const _AccountEditMethods = clone(AccountEditMethods);
-		updateStore.store = AccountsEditInterface;
-		updateStore.value = _AccountEditMethods;
+		const _AccountsManagePageInterface = new AccountsManagePage();
+		updateStore.store = AccountsManagePageInterface;
+		updateStore.value = _AccountsManagePageInterface;
 		await updateStore.update();
 	};
 
 	afterSearch = () => {
-		const _AccountsInterface = get(AccountsInterface);
+		const _AccountsManagePageInterface = new AccountsManagePage();
 
-		if (_AccountsInterface.objects.wallets.length > 0) {
-			const w_count = Object(_AccountsInterface.ui.ref.wallets).filter((e: HTMLElement) => {
+		if (_AccountsManagePageInterface.accounts.wallets.length > 0) {
+			const w_count = Object(_AccountsManagePageInterface.ui.ref.wallets).filter((e: HTMLElement) => {
 				return e && e.className && !e.className.includes('dn-i');
 			});
-			_AccountsInterface.ui.w_count = w_count.length;
-			if (_AccountsInterface.ui.w_count !== 0) {
-				_AccountsInterface.states.showWallets = true;
-			}
-		}
-
-		if (_AccountsInterface.objects.apps.length > 0) {
-			const a_count = Object(_AccountsInterface.ui.ref.apps).filter((e: HTMLElement) => {
-				return e && e.className && !e.className.includes('dn-i');
-			});
-			_AccountsInterface.ui.a_count = a_count.length;
-			if (_AccountsInterface.ui.a_count !== 0) {
-				_AccountsInterface.states.showApps = true;
-			}
-		}
-		if (_AccountsInterface.objects.cards.length > 0) {
-			const c_count = Object(_AccountsInterface.ui.ref.cards).filter((e: HTMLElement) => {
-				return e && e.className && !e.className.includes('dn-i');
-			});
-			_AccountsInterface.ui.c_count = c_count.length;
-			if (_AccountsInterface.ui.c_count !== 0) {
-				_AccountsInterface.states.showCards = true;
-			}
-		}
-		if (_AccountsInterface.objects.banks.length > 0) {
-			const b_count = Object(_AccountsInterface.ui.ref.banks).filter((e: HTMLElement) => {
-				return e && e.className && !e.className.includes('dn-i');
-			});
-			_AccountsInterface.ui.b_count = b_count.length;
-			if (_AccountsInterface.ui.b_count !== 0) {
-				_AccountsInterface.states.showBanks = true;
+			_AccountsManagePageInterface.ui.w_count = w_count.length;
+			if (_AccountsManagePageInterface.ui.w_count !== 0) {
+				_AccountsManagePageInterface.states.showWallets = true;
 			}
 		}
 
-		if (!_AccountsInterface.ui.w_count && !_AccountsInterface.ui.a_count && !_AccountsInterface.ui.c_count && !_AccountsInterface.ui.b_count) {
-			_AccountsInterface.states.showEmpty = true;
+		if (_AccountsManagePageInterface.accounts.apps.length > 0) {
+			const a_count = Object(_AccountsManagePageInterface.ui.ref.apps).filter((e: HTMLElement) => {
+				return e && e.className && !e.className.includes('dn-i');
+			});
+			_AccountsManagePageInterface.ui.a_count = a_count.length;
+			if (_AccountsManagePageInterface.ui.a_count !== 0) {
+				_AccountsManagePageInterface.states.showApps = true;
+			}
+		}
+		if (_AccountsManagePageInterface.accounts.cards.length > 0) {
+			const c_count = Object(_AccountsManagePageInterface.ui.ref.cards).filter((e: HTMLElement) => {
+				return e && e.className && !e.className.includes('dn-i');
+			});
+			_AccountsManagePageInterface.ui.c_count = c_count.length;
+			if (_AccountsManagePageInterface.ui.c_count !== 0) {
+				_AccountsManagePageInterface.states.showCards = true;
+			}
+		}
+		if (_AccountsManagePageInterface.accounts.banks.length > 0) {
+			const b_count = Object(_AccountsManagePageInterface.ui.ref.banks).filter((e: HTMLElement) => {
+				return e && e.className && !e.className.includes('dn-i');
+			});
+			_AccountsManagePageInterface.ui.b_count = b_count.length;
+			if (_AccountsManagePageInterface.ui.b_count !== 0) {
+				_AccountsManagePageInterface.states.showBanks = true;
+			}
+		}
+
+		if (!_AccountsManagePageInterface.ui.w_count && !_AccountsManagePageInterface.ui.a_count && !_AccountsManagePageInterface.ui.c_count && !_AccountsManagePageInterface.ui.b_count) {
+			_AccountsManagePageInterface.states.showEmpty = true;
 		} else {
-			_AccountsInterface.states.showEmpty = false;
+			_AccountsManagePageInterface.states.showEmpty = false;
 		}
 
-		updateStore.store = AccountsInterface;
-		updateStore.value = _AccountsInterface;
+		updateStore.store = AccountsManagePageInterface;
+		updateStore.value = _AccountsManagePageInterface;
 		updateStore.update();
 	};
 
 	toggleList = (e: string | number | null) => {
-		const _AccountsInterface = get(AccountsInterface);
+		const _AccountsManagePageInterface = new AccountsManagePage();
 		let param = 'all';
 
 		switch (e) {
@@ -852,10 +860,10 @@ export class Accounts {
 			case 3: // api
 			case 4: // banks
 			case 5: // debit cards
-				_AccountsInterface.states.showWallets = true;
-				_AccountsInterface.states.showApps = true;
-				_AccountsInterface.states.showBanks = true;
-				_AccountsInterface.states.showCards = true;
+				_AccountsManagePageInterface.states.showWallets = true;
+				_AccountsManagePageInterface.states.showApps = true;
+				_AccountsManagePageInterface.states.showBanks = true;
+				_AccountsManagePageInterface.states.showCards = true;
 
 				param = e.toString();
 				// eslint-disable-next-line no-case-declarations
@@ -865,21 +873,21 @@ export class Accounts {
 
 				break;
 			case 'wallets':
-				_AccountsInterface.states.showWallets = !_AccountsInterface.states.showWallets;
+				_AccountsManagePageInterface.states.showWallets = !_AccountsManagePageInterface.states.showWallets;
 				break;
 			case 'apps':
-				_AccountsInterface.states.showApps = !_AccountsInterface.states.showApps;
+				_AccountsManagePageInterface.states.showApps = !_AccountsManagePageInterface.states.showApps;
 				break;
 			case 'banks':
-				_AccountsInterface.states.showBanks = !_AccountsInterface.states.showBanks;
+				_AccountsManagePageInterface.states.showBanks = !_AccountsManagePageInterface.states.showBanks;
 				break;
 			case 'cards':
-				_AccountsInterface.states.showCards = !_AccountsInterface.states.showCards;
+				_AccountsManagePageInterface.states.showCards = !_AccountsManagePageInterface.states.showCards;
 				break;
 		}
 
-		updateStore.store = AccountsInterface;
-		updateStore.value = _AccountsInterface;
+		updateStore.store = AccountsManagePageInterface;
+		updateStore.value = _AccountsManagePageInterface;
 		updateStore.update();
 	};
 
@@ -898,51 +906,40 @@ export class Accounts {
 			app.autoReplinishAmount = 0;
 			// data.app[0].autoReplinishAmount_ = 0;
 
-			updateStore.store = AccountsEditInterface;
-			updateStore.object = 'app';
+			updateStore.store = AccountsManagePageInterface;
+			updateStore.object = 'accountEditInterface.app';
 			updateStore.value = app;
 			updateStore.update();
 		}
 	};
 
 	formatIfDashboard = async () => {
-		const _AccountsEditInterface = get(AccountsEditInterface);
+		const _AccountsManagePageInterface = get(AccountsManagePageInterface);
 		await getApps(true);
 
 		const app = get(apps).filter((e: iApp) => {
-			return e.id === _AccountsEditInterface.data['appID'];
+			return e.id === _AccountsManagePageInterface.accountEditInterface.data['appID'];
 		});
 
-		updateStore.store = AccountsEditInterface;
-		updateStore.object = 'app';
+		updateStore.store = AccountsManagePageInterface;
+		updateStore.object = 'accountEditInterface.app';
 		updateStore.value = app;
 		updateStore.update();
 	};
-	// appsAddPopup = async() => {
-	//     await this.getProxies();
-	//     updateStore.store = AccountsInterface;
-	//     updateStore.object = "states";
-	//     updateStore.key = "appAdd";
-	//     updateStore.value = true;
-	//     updateStore.update();
-
-	// }
-
-	// https://www.globaltest.com/api/Site/saveApp
 }
 
 export const accountEdit = async (account: iAccountView3 & { app?: tApps }) => {
 	const ac = clone(account);
+	const _AccountsManagePageInterface = new AccountsManagePage();
 
-	const app = account.app && account.app[0] ? clone(account.app[0]) : clone(AccountEditMethods.app);
-
-	multiUpdateStore.store = AccountsEditInterface;
+	const app = account.app && account.app[0] ? clone(account.app[0]) : clone(_AccountsManagePageInterface.accountEditInterface.app);
+	multiUpdateStore.store = AccountsManagePageInterface;
 	multiUpdateStore.set = [
-		{ object: 'data', value: ac },
-		{ object: 'app', value: app },
-		{ object: 'open', value: true }
+		{ object: 'accountEditInterface.data', value: ac },
+		{ object: 'accountEditInterface.app', value: app },
+		{ object: 'accountEditInterface.open', value: true }
 	];
-	await multiUpdateStore.update();
+	multiUpdateStore.update();
 };
 
 /*

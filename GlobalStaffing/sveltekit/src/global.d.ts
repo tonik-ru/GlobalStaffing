@@ -286,7 +286,7 @@ declare global {
 			bankID: string | undefined; // wallet address or < NEW > if new wallet
 			name: string; // app name
 			// bankName: '', // coinCode
-			coins: Array<{ coinCode: string | undefined; network: string | undefined }>;
+			coins: iAccountCoinView[];
 			wyreUserID: string | undefined;
 			exchangeID: eExchange;
 			id: number;
@@ -363,6 +363,7 @@ declare global {
 	}
 
 	interface iAccountEditMethodsData {
+		id: number;
 		name: string;
 		secretKey: string;
 		type: number;
@@ -404,14 +405,17 @@ declare global {
 	}
 	/* END: Accounts */
 
+	interface iAccountCoinBase {
+		coinCode: string;
+		network: string;
+	}
+
 	interface iAccountBalanceCoin {
 		balanceCoin: number;
 		balanceFiat: number;
 	}
 
-	interface iAccountCoinView extends iAccountBalanceCoin {
-		coinCode: string;
-		network: string;
+	interface iAccountCoinView extends iAccountCoinBase, iAccountBalanceCoin {
 		bbCoinCode: string;
 
 		investedFiat: number;
@@ -1062,6 +1066,19 @@ declare global {
 		users: tUserViewBackoffices;
 		errors: tDataItems;
 	}
+
+	type tUserAuthenticationInput = {
+		eventID: number;
+		twoFA: string;
+		pin: string;
+		sms: string;
+		email: string;
+		q1: string;
+		q2: string;
+		q3: string;
+		pass: string;
+		agreement: boolean;
+	};
 
 	interface iUserAuthenticationResult {
 		twoFA: boolean;
