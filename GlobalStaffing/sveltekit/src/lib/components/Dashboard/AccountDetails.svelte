@@ -32,6 +32,7 @@
 	import { fly } from 'svelte/transition';
 	import { delegate, type DelegateInstance, type Props } from 'tippy.js';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
+	import { eAccountType } from '$lib/services/misc/types';
 
 	export let open = false;
 	export let data: iAccountView3;
@@ -191,7 +192,7 @@
 											<span class="fs90 text-muted jc-c">Auto-Forwarding To:</span>
 											<span class="t-6"><SvgIcon icon="forward" className="text-success me-1" size={16} />{forwardToGroupName}</span>
 										</span>
-									{:else}
+									{:else if !account.forwardToGroupID && (account.type == eAccountType.IncomeWallet || account.type == eAccountType.StorageWallet)}
 										<Button text="Set Auto-Forwarding" icon="forward" size="xxs" kind="default" className="round mt-2" iconClass="text-success" onClick={() => appSettings(account.appID)} />
 									{/if}
 
