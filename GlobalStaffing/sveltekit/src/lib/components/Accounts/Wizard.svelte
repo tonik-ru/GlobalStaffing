@@ -253,7 +253,7 @@
 							{#if $AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET}
 								<div class="col-12">
 									<Dropdown
-										label="Auto-Transfer To"
+										label="Auto-Forward To"
 										forceDefault={[{ name: 'Off', GroupID: 0 }]}
 										items={$AccountsInterface.objects.forwardToWallets}
 										itemsConstructor="text:name,value:GroupID"

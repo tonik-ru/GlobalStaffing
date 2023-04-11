@@ -45,6 +45,10 @@
 
 	$: account = $accountsIncludingSub.find((a: iAccountView3) => a.id === data.id) as iAccountView3;
 
+	$: if (account.forwardToGroupID && isMounted) {
+		getForwardAccountName();
+	}
+
 	if (account && account.coins) {
 		for (let dc of account.coins) {
 			coins.push(dc.coinCode);
@@ -186,6 +190,8 @@
 										<span class="fs90 text-muted jc-c">Auto-Forwarding To:</span>
 										<span class="t-6"><SvgIcon icon="forward" className="text-success me-1" size={16} />{forwardToGroupName}</span>
 									</span>
+								{:else}
+									<Button text="Set Auto-Forwarding" icon="forward" size="xxs" kind="default" className="round mt-2" iconClass="text-success" onClick={() => appSettings(account.appID)} />
 								{/if}
 
 								{#if $AccountsInterface.objects.machinesPendingBalance && $AccountsInterface.objects.machinesPendingBalance[account.coins[0].coinCode]}

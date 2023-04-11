@@ -52,7 +52,7 @@ const AccountsMethods: iAccountsMethods2 = {
 		availableAccTypes: [],
 		availableAssets: [],
 		details: false,
-		detailsData: undefined,
+		detailsData: {} as iAccountView3,
 		transactions: {
 			processed: false,
 			recent: [],
@@ -336,7 +336,7 @@ export class Accounts {
 		const _AccountsInterface = get(AccountsInterface);
 		const _NFTs: iAccountNFT[] = get(NFTs);
 		const _MachinesData: iGetNFTStatsResult[] = get(MachinesData);
-		_AccountsInterface.objects.detailsData = undefined;
+		_AccountsInterface.objects.detailsData = {} as iAccountView3;
 		_AccountsInterface.objects.details = false;
 		updateAccounts.objects('', _AccountsInterface.objects);
 
@@ -798,7 +798,7 @@ export class Accounts {
 				: null,
 			{},
 			!a.isCreditAccount ? { text: 'Edit Account', value: a.id, onClick: () => accountEdit(a) } : null,
-			a.type == eAccountType.IncomeWallet || a.type == eAccountType.StorageWallet ? { text: 'Set Auto-Transfer', value: a.id, onClick: () => appSettings(a.appID) } : null,
+			a.type == eAccountType.IncomeWallet || a.type == eAccountType.StorageWallet ? { text: 'Set Auto-Forwarding', value: a.id, onClick: () => appSettings(a.appID) } : null,
 			// a.multiCoin ? { text: a.showSubAccounts ? 'Collapse Wallets' : ' Expand Wallets', onClick: () => a.showSubAccounts = !a.showSubAccounts } : null,
 			!advancedMode && !a.isDefault && a.typeAccount != 'rewardswallet' && !a.isCreditAccount ? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a), class: 'text-danger' } : null,
 			// isSettings && a.type == 4 ? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a.app[0]), class: 'text-danger' } : null,
@@ -831,7 +831,7 @@ export class Accounts {
 				  }
 				: null,
 			{},
-			sub.type == eAccountType.IncomeWallet || sub.type == eAccountType.StorageWallet ? { text: 'Set Auto-Transfer', value: sub.id, onClick: () => appSettings(sub.appID) } : null,
+			sub.type == eAccountType.IncomeWallet || sub.type == eAccountType.StorageWallet ? { text: 'Set Auto-Forwarding', value: sub.id, onClick: () => appSettings(sub.appID) } : null,
 
 			// { text: 'Edit Account', value: sub.id, onClick: () => accountEdit(sub) }, // disabling for subaccounts
 			!sub.isDefault && sub.typeAccount != 'rewardswallet' && !sub.isCreditAccount
