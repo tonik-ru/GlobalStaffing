@@ -2,6 +2,12 @@ import { ModalCreate } from './modalHandler';
 
 const modal = new ModalCreate();
 
+interface modalConfig {
+	title: string;
+	text?: string;
+	onCloseRun?: (() => void | Promise<void>) | undefined;
+}
+
 export class RecurringModals {
 	noPermissions = async (page?: string) => {
 		modal.modalType = 'error';
@@ -35,13 +41,13 @@ export class RecurringModals {
 		modal.create();
 	};
 
-	success = async (config = { title: 'Success', text: '', onCloseRun: undefined }) => {
+	success = async (config: modalConfig = { title: 'Success', text: '', onCloseRun: undefined }) => {
 		modal.modalType = 'success';
 		modal.modalOpen = true;
 		modal.modalTitle = config.title;
 		modal.modalText = config.text;
-		if (config.onCloseRun != undefined) {
-			modal.modalOnClose = () => config.onCloseRun;
+		if (config.onCloseRun !== undefined) {
+			modal.modalOnClose = config.onCloseRun;
 		}
 		modal.create();
 	};

@@ -171,7 +171,7 @@
 	const navBGSet = (selValue?: number | string | undefined) => {
 		if (!nav) return;
 
-		if (selValue == undefined || selValue === '' || selValue < 0) {
+		if (selValue == undefined || selValue === '' || (selValue as number) < 0) {
 			showNavSelected = false;
 			return;
 		}
@@ -290,7 +290,6 @@
 	}
 
 	$: {
-		console.log('tb- $ update');
 		if (itemSelectedKey) {
 			itemsWPreselectData = items.filter((i: any) => i[itemSelectedKey]);
 		}

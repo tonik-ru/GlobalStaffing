@@ -1,5 +1,5 @@
 import { eAccountType } from '$lib/services/misc/types';
-import { writable, get, derived, type Writable } from 'svelte/store';
+import { writable, get, type Writable } from 'svelte/store';
 import fetch from '$lib/services/utilities/fetch';
 import Data from '$lib/services/utilities/data';
 import clone from 'just-clone';
@@ -14,7 +14,7 @@ import fullPageLoader from '../loaders/FullpageLoader';
 import { HelpdeskInterface } from '../Helpdesk/services';
 import { TransactionsInterface } from '../Transactions/services';
 import { FormatString, round } from '$lib/services/utilities/format';
-import { Accounts as AccountSettings, accountEdit } from '../Accounts/services';
+import { Accounts as AccountSettings, accountEdit, appSettings } from '../Accounts/services';
 const data = new Data();
 const storage = new Storage();
 const updateStore = new UpdateStore();
@@ -796,8 +796,9 @@ export class Accounts {
 			!a.favorite && !a.isDefault && a.typeAccount != 'rewardswallet' && a.type != eAccountType.InterestWalet
 				? { text: 'Pin To Dashboard', value: a.id, onClick: () => this.favoriteAccount(a) }
 				: null,
-			// {},
+			{},
 			!a.isCreditAccount ? { text: 'Edit Account', value: a.id, onClick: () => accountEdit(a) } : null,
+			a.type == eAccountType.IncomeWallet || a.type == eAccountType.StorageWallet ? { text: 'Set Auto-Transfer', value: a.id, onClick: () => appSettings(a.appID) } : null,
 			// a.multiCoin ? { text: a.showSubAccounts ? 'Collapse Wallets' : ' Expand Wallets', onClick: () => a.showSubAccounts = !a.showSubAccounts } : null,
 			!advancedMode && !a.isDefault && a.typeAccount != 'rewardswallet' && !a.isCreditAccount ? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a), class: 'text-danger' } : null,
 			// isSettings && a.type == 4 ? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a.app[0]), class: 'text-danger' } : null,
@@ -815,7 +816,6 @@ export class Accounts {
 			sub.isDefault ? { text: 'Pay Bills', value: '1', onClick: () => this.payFromAccount(sub.id) } : null,
 			sub.isDepositAllowed ? { text: 'Deposit Funds', value: '2', onClick: () => this.details(sub) } : null,
 			sub.isTransferAllowed ? { text: 'Transfer Funds', value: '4', onClick: () => this.transferFromAccount(sub.id) } : null,
-			// {},
 			sub.typeAccount != 'bankconnector' && sub.typeAccount != 'apiconnector' && sub.blockchainInternalURL && sub.isBB
 				? {
 						text: 'Internal Blockchain',
@@ -830,6 +830,9 @@ export class Accounts {
 						onClick: () => window.open(sub.blockchainExternalURL, '_blank')
 				  }
 				: null,
+			{},
+			sub.type == eAccountType.IncomeWallet || sub.type == eAccountType.StorageWallet ? { text: 'Set Auto-Transfer', value: sub.id, onClick: () => appSettings(sub.appID) } : null,
+
 			// { text: 'Edit Account', value: sub.id, onClick: () => accountEdit(sub) }, // disabling for subaccounts
 			!sub.isDefault && sub.typeAccount != 'rewardswallet' && !sub.isCreditAccount
 				? { text: 'Delete Account', value: sub.id, onClick: () => this.deleteApp(sub, advancedMode), class: 'text-danger' }

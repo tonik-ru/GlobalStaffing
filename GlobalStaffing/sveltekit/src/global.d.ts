@@ -382,26 +382,26 @@ declare global {
 		lockedType: string;
 		tag: string;
 		isSecretKeyExists: boolean;
-		forwardToGroupID: number;
 
 		subAccounts: Array<iAccountView3>;
 	}
 
-	interface iAccountEditMethodsApp {
-		apiKey: string;
-		exchangeID: number;
-		name: string;
-		proxyID: number;
-		bankName: string;
-		autoReplenish: boolean;
-		autoReplinishMinTrigger: number;
-		autoReplinishAmount: number;
-	}
+	// interface iApp {
+	// 	apiKey: string;
+	// 	exchangeID: number;
+	// 	name: string;
+	// 	proxyID: number;
+	// 	bankName: string;
+	// 	autoReplenish: boolean;
+	// 	autoReplinishMinTrigger: number;
+	// 	autoReplinishAmount: number;
+	// 	forwardToGroupID: number;
+	// }
 
 	interface iAccountEditMethods {
 		open: boolean;
 		data: iAccountEditMethodsData;
-		app: iAccountEditMethodsApp;
+		app: iApp;
 	}
 	/* END: Accounts */
 
@@ -1822,11 +1822,12 @@ declare global {
 	}
 
 	interface iContextItem {
-		text: string;
+		// empty {} will be replace with HR as a context items separator
+		text?: string;
 		class?: string;
 		value?: string | number;
 		icon?: string;
-		onClick: () => void;
+		onClick?: () => void;
 	}
 
 	interface iDataGridDynamicHeader {

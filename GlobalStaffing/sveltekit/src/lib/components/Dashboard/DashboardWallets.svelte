@@ -9,11 +9,12 @@
 	import { Accounts, getAccounts, AccountsInterface } from './services';
 	import { onMount } from 'svelte';
 	import AccountDetails from './AccountDetails.svelte';
-	import { AccountsManagePageInterface } from '../Accounts/services';
+	import { AccountsManagePageInterface, AppSettingsInterface } from '../Accounts/services';
 	import Wizard from '../Accounts/Wizard.svelte';
 	import { page } from '$app/stores';
 	import { goto, afterNavigate } from '$app/navigation';
 	import EditAccount from '../Accounts/EditAccount.svelte';
+	import EditApp from '../Accounts/EditApp.svelte';
 	import DashboardToolBar from '$lib/components/Dashboard/components/DashboardToolBar.svelte';
 	import BalanceViewer from '$lib/components/Dashboard/components/BalanceViewer.svelte';
 	import type Sortable from 'sortablejs';
@@ -314,6 +315,11 @@
 														<SvgIcon icon="bolt" className="bba-primary bbCoinBolt" />BB
 													</span>
 												{/if}
+												{#if a.forwardToGroupID}
+													<span class="br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r bba-h-primary" style="top:-1px">
+														<SvgIcon icon="forward" className="bba-success" />Forwarded
+													</span>
+												{/if}
 											</span>
 										{/if}
 										<span class="t-6 {!$AccountsInterface.ui.dashSettings ? 'fs100' : 'fs90'} mfs90 lh-sm acc_name">{a.displayNameDashboard}</span>
@@ -490,6 +496,10 @@
 
 {#if $AccountsManagePageInterface.accountEditInterface.open}
 	<EditAccount bind:open={$AccountsManagePageInterface.accountEditInterface.open} dashboard />
+{/if}
+
+{#if $AppSettingsInterface.ui.open}
+	<EditApp bind:open={$AppSettingsInterface.ui.open} />
 {/if}
 
 <style>

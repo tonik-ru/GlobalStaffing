@@ -1,4 +1,4 @@
-import { eExchange, eExchangeTypes, eProxyStateTypes, eAccountType, eWalletType } from '$lib/services/misc/types';
+import { eStatus, eExchangeTypes, eProxyStateTypes, eAccountType, eWalletType } from '$lib/services/misc/types';
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { writable, get } from 'svelte/store';
 import fetch from '$lib/services/utilities/fetch';
@@ -8,9 +8,11 @@ import { loadScript } from '$lib/services/utilities/general';
 import { getAccounts } from '../Dashboard/services';
 import { LOCATION_API, URLParams } from '$lib/services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
+import { RecurringModals } from '../modals/recurringModals';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
+const recurringModals = new RecurringModals();
 
 // GLOBAL GET APPS
 export const getApps = async (forcePull = false) => {
@@ -153,19 +155,9 @@ class AccountsManagePage {
 			lockedType: '',
 			tag: '',
 			isSecretKeyExists: false,
-			forwardToGroupID: -1,
 			subAccounts: []
 		},
-		app: {
-			apiKey: '',
-			exchangeID: -1,
-			name: '',
-			proxyID: -1,
-			bankName: '',
-			autoReplenish: false,
-			autoReplinishMinTrigger: 0,
-			autoReplinishAmount: 0
-		}
+		app: {} as iApp
 	} as iAccountEditMethods;
 
 	states = {
@@ -190,12 +182,20 @@ class AccountsManagePage {
 
 export const AccountsManagePageInterface = writable(new AccountsManagePage());
 
+class AppSettingsMethod {
+	app = {} as iApp;
+	ui = {
+		open: false
+	};
+}
+export const AppSettingsInterface = writable(new AppSettingsMethod());
+
 const modal = new ModalCreate();
 
 let handleAPIInput_tmr: NodeJS.Timeout;
 export class Accounts {
 	init = async () => {
-		await this.getForwardToAccounts();
+		await getForwardToAccounts();
 	};
 
 	create = async (advancedMode = false) => {
@@ -623,35 +623,6 @@ export class Accounts {
 		updateStore.update();
 	};
 
-	saveApp = async (e: iAccountEditMethodsApp) => {
-		const response = await fetch.POSTJSON('SaveApp', { data: e });
-		let res;
-		if (response.ok) {
-			res = await response.json();
-			if (res.errors.length == 0) {
-				return true;
-			}
-		}
-		return false;
-	};
-
-	getForwardToAccounts = async (id?: number) => {
-		const _AccountsInterface = get(AccountsInterface);
-		const _accounts = get(accountsIncludingSub);
-
-		const wallets: iAccountView3[] = [];
-		for (const account of _accounts) {
-			if (id && account.id === id) continue;
-			if (account.isDepositAllowed) wallets.push(account);
-		}
-
-		_AccountsInterface.objects.forwardToWallets = wallets;
-		updateStore.store = AccountsInterface;
-		updateStore.value = _AccountsInterface;
-		updateStore.update();
-		return wallets;
-	};
-
 	initManagePage = async (forcePull = false) => {
 		const _AccountsManagePageInterface = new AccountsManagePage();
 		const response = await fetch.POSTJSON('getAccounts', { dashboard: true }, { cache: true, cacheMaxAgeSeconds: 3600, forceNewCache: forcePull });
@@ -772,7 +743,7 @@ export class Accounts {
 			_AccountsManagePageInterface.accountEditInterface.app['status'] = 3;
 			const res = await this.saveAccount(_AccountsManagePageInterface.accountEditInterface.data);
 
-			if (res) result = await this.saveApp(_AccountsManagePageInterface.accountEditInterface.app);
+			if (res) result = await saveApp(_AccountsManagePageInterface.accountEditInterface.app);
 		}
 
 		if (result) {
@@ -932,6 +903,35 @@ export class Accounts {
 	};
 }
 
+const saveApp = async (e: iApp) => {
+	const response = await fetch.POSTJSON('SaveApp', { data: e });
+	let res: iApp | undefined = undefined;
+	if (response.ok) {
+		res = (await response.json()) as iApp;
+		if (res.errors && res.errors.length) {
+			res = undefined;
+		}
+	}
+	return res;
+};
+
+export const getForwardToAccounts = async (idToExclude?: number) => {
+	const _AccountsInterface = get(AccountsInterface);
+	const _accounts = get(accountsIncludingSub);
+
+	const wallets: iAccountView3[] = [];
+	for (const account of _accounts) {
+		if (idToExclude && (account.id === idToExclude || account.appID === idToExclude)) continue;
+		if (account.type == eAccountType.IncomeWallet || account.type == eAccountType.StorageWallet) wallets.push(account);
+	}
+
+	_AccountsInterface.objects.forwardToWallets = wallets;
+	updateStore.store = AccountsInterface;
+	updateStore.value = _AccountsInterface;
+	updateStore.update();
+	return wallets;
+};
+
 export const accountEdit = async (account: iAccountView3 & { app?: tApps }) => {
 	const ac = clone(account);
 	const _AccountsManagePageInterface = new AccountsManagePage();
@@ -944,6 +944,37 @@ export const accountEdit = async (account: iAccountView3 & { app?: tApps }) => {
 		{ object: 'accountEditInterface.open', value: true }
 	];
 	multiUpdateStore.update();
+};
+
+export const appSettings = async (appID) => {
+	const _AppSettingsInterface = get(AppSettingsInterface);
+	await getForwardToAccounts(appID);
+	const apps = await getApps();
+	const app: iApp | undefined = apps.find((e: iApp) => e.id === appID);
+	if (app) {
+		console.log(app);
+		_AppSettingsInterface.app = app;
+		_AppSettingsInterface.ui.open = true;
+	}
+
+	storeUpdate(AppSettingsInterface, _AppSettingsInterface);
+};
+
+export const appSettingsSave = async () => {
+	const _AppSettingsInterface = get(AppSettingsInterface);
+	_AppSettingsInterface.app.status = eStatus.Updated;
+
+	await saveApp(_AppSettingsInterface.app);
+	storeUpdate(AppSettingsInterface, _AppSettingsInterface);
+
+	recurringModals.success({
+		title: 'Wallet Application Saved Successfully',
+		onCloseRun: () => appSettingsClose()
+	});
+};
+
+const appSettingsClose = async () => {
+	storeUpdate(AppSettingsInterface, new AppSettingsMethod());
 };
 
 /*

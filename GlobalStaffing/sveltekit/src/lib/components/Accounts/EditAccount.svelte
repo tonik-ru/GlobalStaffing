@@ -2,7 +2,7 @@
 	import _ from '$lib/services/utilities/languages';
 	import { Button, ToggleButton, Context, DataGrid, Label, Link, Device, ModalHandler, Modal, Ticket, Tabs, Input, Dropdown, SvgIcon, ToggleSwitch } from '$lib/services/elements';
 	import { onMount, onDestroy } from 'svelte';
-	import { AccountsInterface, Accounts, getApps, AccountsManagePageInterface } from './services';
+	import { AccountsInterface, Accounts, getApps, AccountsManagePageInterface, getForwardToAccounts } from './services';
 	import { device } from '$lib/services/utilities/general';
 	import { accountInformation, publicTokensConsolidated, apps } from '$lib/services/utilities/stores';
 	import { eAccountType, eExchangeTypes } from '$lib/services/misc/types';
@@ -33,7 +33,7 @@
 			await core.formatIfDashboard();
 		}
 
-		await core.getForwardToAccounts($AccountsManagePageInterface.accountEditInterface.data.id);
+		await getForwardToAccounts($AccountsManagePageInterface.accountEditInterface.data.id);
 
 		if ($AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.Exchange) {
 			proxyList = await core.getProxies();
@@ -157,7 +157,7 @@
 								forceDefault={[{ name: 'Off', GroupID: 0 }]}
 								items={accounts_}
 								itemsConstructor="text:name,value:GroupID"
-								bind:selectedValue={$AccountsManagePageInterface.accountEditInterface.data.forwardToGroupID}
+								bind:selectedValue={$AccountsManagePageInterface.accountEditInterface.app.forwardToGroupID}
 							/>
 						</div>
 					</div>
@@ -325,18 +325,6 @@
 						/>
 					</div>
 				</div>
-			</div>
-		{/if}
-
-		{#if $AccountsManagePageInterface.accountEditInterface.data.type == eAccountType.IncomeWallet || $AccountsManagePageInterface.accountEditInterface.data.type == eAccountType.StorageWallet}
-			<div class="col-12">
-				<Dropdown
-					label="Auto-Transfer To"
-					forceDefault={[{ name: 'Off', GroupID: 0 }]}
-					items={$AccountsInterface.objects.forwardToWallets}
-					itemsConstructor="text:name,value:GroupID"
-					bind:selectedValue={$AccountsManagePageInterface.accountEditInterface.data.forwardToGroupID}
-				/>
 			</div>
 		{/if}
 

@@ -87,14 +87,6 @@ enum eNFTHarvestDataType {
 	viaBTC = 1
 }
 
-enum EEStatus {
-	Invalid = 0,
-	Existing = 1,
-	NewAdded = 2,
-	Updated = 3,
-	Deleted = 4
-}
-
 enum EETicketPlatform {
 	None = 0,
 	Asana = 1,
@@ -326,7 +318,7 @@ interface iAccountNFTAssetTag {
 	dueDate: string;
 	parent: string;
 
-	status: EEStatus;
+	status: eStatus;
 	usedCount: number;
 }
 
@@ -342,7 +334,7 @@ interface iAccountNFTAttachment {
 	data: string;
 	bytes: number;
 
-	status: EEStatus;
+	status: eStatus;
 }
 
 interface iAccountNFTAssetLock {
@@ -351,7 +343,7 @@ interface iAccountNFTAssetLock {
 	systemLock?: boolean;
 
 	VersionStamp?: number;
-	status?: EEStatus;
+	status?: eStatus;
 }
 
 interface iAccountNFTAssetHistory {
@@ -372,7 +364,7 @@ interface iAccountNFTAssetHistory {
 	taxCost?: number;
 	images?: Array<iAccountNFTAttachment>;
 
-	status?: EEStatus;
+	status?: eStatus;
 }
 
 interface iAccountNFTAssetTask {
@@ -425,7 +417,7 @@ interface iAccountNFTAsset {
 	ticketCount: number;
 
 	forceSaveTags: boolean;
-	status: EEStatus;
+	status: eStatus;
 
 	coinCode: string;
 }
@@ -520,9 +512,11 @@ interface iAccountView3 extends iAccountView2 {
 	isDepositAllowed: boolean;
 	isCreditAccount: boolean;
 	isBB: boolean;
-	status: EEStatus;
+	status: eStatus;
 
 	subAccounts: Array<iAccountView3>;
+
+	forwardToGroupID: number;
 }
 
 interface iApp {
@@ -563,7 +557,7 @@ interface iApp {
 	type: eAppType;
 	withdrawAvailable: boolean;
 	wireAvailable: boolean;
-	status: EEStatus;
+	status: eStatus;
 
 	secretKey: string;
 	bbSecretKeyID: string;
@@ -572,6 +566,8 @@ interface iApp {
 	Provider: EENetworkProvider;
 	ProviderData: string;
 	coins: Array<iCryptoCoinView1>;
+
+	errors?: iDataItem[];
 }
 
 interface PlaidAccountView1 {
