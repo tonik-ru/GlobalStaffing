@@ -49,13 +49,6 @@
 		getForwardAccountName();
 	}
 
-	if (account && account.coins) {
-		for (let dc of account.coins) {
-			coins.push(dc.coinCode);
-			networks.push(dc.network);
-		}
-	}
-
 	let forwardToGroupName = '';
 	// Find Auto-Forwarded Wallet Name  - forwardToGroupID
 
@@ -95,6 +88,13 @@
 		}
 
 		getForwardAccountName();
+
+		if (account && account.coins) {
+			for (let dc of account.coins) {
+				coins.push(dc.coinCode);
+				networks.push(dc.network);
+			}
+		}
 
 		isMounted = true;
 	});
@@ -152,58 +152,60 @@
 						<div class="mw100 {$device.mobile ? 'd-flex flex-column ai-c gap-1' : 'gap-1 jc-s'}">
 							<h5 class="mb-1">{account.displayName}</h5>
 
-							{#if !account.nftStore && !account.multiCoin}
-								{#if account.isDepositAllowed && account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
-									<WalletAddress address={account.address} className="mb-2" />
-								{/if}
-								<span class="d-flex gap-2 ai-c">
-									{#if account.typeAccount == 'apiconnector'}
-										<span class="fs90 text-muted">{coins.join(', ')}</span>
-									{:else if account.coins.length > 1}
+							<div class="d-flex flex-column gap-1">
+								{#if !account.nftStore && !account.multiCoin}
+									{#if account.isDepositAllowed && account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
+										<WalletAddress address={account.address} className="mb-2" />
+									{/if}
+									<span class="d-flex gap-2 ai-c">
+										{#if account.typeAccount == 'apiconnector'}
+											<span class="fs90 text-muted">{coins.join(', ')}</span>
+										{:else if account.coins.length > 1}
+											<span class="d-flex gap-2 ai-c">
+												<span class="fs90 text-muted">Asset:</span>
+												{coins.join(', ')}
+											</span>
+										{:else}
+											<span class="d-flex gap-2 ai-c">
+												<span class="fs90 text-muted">Asset:</span>
+												<SvgIcon coinCode={account.coins[0].coinCodeDisplay} size={18} />
+											</span>
+										{/if}
+									</span>
+									<span class="d-flex gap-2 ai-c">
+										<span class="fs90 text-muted jc-c">Network:</span>
+										{networks.join(', ')}
+									</span>
+									<span class="d-flex gap-2 ai-c">
+										<span class="fs90 text-muted jc-c">Fiat Balance:</span>
+										<span class="t-6">{FormatString.Currency(account.balanceFiat)}</span>
+									</span>
+									{#if account.coins.length > 1}{:else}
 										<span class="d-flex gap-2 ai-c">
-											<span class="fs90 text-muted">Asset:</span>
-											{coins.join(', ')}
-										</span>
-									{:else}
-										<span class="d-flex gap-2 ai-c">
-											<span class="fs90 text-muted">Asset:</span>
-											<SvgIcon coinCode={account.coins[0].coinCodeDisplay} size={18} />
+											<span class="fs90 text-muted jc-c">Coin Balance:</span>
+											<span class="t-6">{account.coins[0].balanceCoin} {account.coins[0].coinCodeDisplay}</span>
 										</span>
 									{/if}
-								</span>
-								<span class="d-flex gap-2 ai-c">
-									<span class="fs90 text-muted jc-c">Network:</span>
-									{networks.join(', ')}
-								</span>
-								<span class="d-flex gap-2 ai-c">
-									<span class="fs90 text-muted jc-c">Fiat Balance:</span>
-									<span class="t-6">{FormatString.Currency(account.balanceFiat)}</span>
-								</span>
-								{#if account.coins.length > 1}{:else}
-									<span class="d-flex gap-2 ai-c">
-										<span class="fs90 text-muted jc-c">Coin Balance:</span>
-										<span class="t-6">{account.coins[0].balanceCoin} {account.coins[0].coinCodeDisplay}</span>
-									</span>
-								{/if}
-								{#if account.forwardToGroupID}
-									<span class="d-flex gap-2 ai-c c-p" on:click={() => appSettings(account.appID)} on:keyup={() => appSettings(account.appID)}>
-										<span class="fs90 text-muted jc-c">Auto-Forwarding To:</span>
-										<span class="t-6"><SvgIcon icon="forward" className="text-success me-1" size={16} />{forwardToGroupName}</span>
-									</span>
-								{:else}
-									<Button text="Set Auto-Forwarding" icon="forward" size="xxs" kind="default" className="round mt-2" iconClass="text-success" onClick={() => appSettings(account.appID)} />
-								{/if}
-
-								{#if $AccountsInterface.objects.machinesPendingBalance && $AccountsInterface.objects.machinesPendingBalance[account.coins[0].coinCode]}
-									<span class="d-flex gap-2 ai-c">
-										<span class="fs90 text-muted jc-c">Pending Balance:</span>
-										<span class="t-6">
-											{FormatString.Currency($AccountsInterface.objects.machinesPendingBalance[account.coins[0].coinCode].pendingFiat)}
-											<span class="fs80 lh-1">{$AccountsInterface.objects.machinesPendingBalance[account.coins[0].coinCode].pendingCoin} {account.coins[0].coinCode}</span>
+									{#if account.forwardToGroupID}
+										<span class="d-flex gap-2 ai-c c-p" on:click={() => appSettings(account.appID)} on:keyup={() => appSettings(account.appID)}>
+											<span class="fs90 text-muted jc-c">Auto-Forwarding To:</span>
+											<span class="t-6"><SvgIcon icon="forward" className="text-success me-1" size={16} />{forwardToGroupName}</span>
 										</span>
-									</span>
+									{:else}
+										<Button text="Set Auto-Forwarding" icon="forward" size="xxs" kind="default" className="round mt-2" iconClass="text-success" onClick={() => appSettings(account.appID)} />
+									{/if}
+
+									{#if $AccountsInterface.objects.machinesPendingBalance && $AccountsInterface.objects.machinesPendingBalance[account.coins[0].coinCode]}
+										<span class="d-flex gap-2 ai-c">
+											<span class="fs90 text-muted jc-c">Pending Balance:</span>
+											<span class="t-6">
+												{FormatString.Currency($AccountsInterface.objects.machinesPendingBalance[account.coins[0].coinCode].pendingFiat)}
+												<span class="fs80 lh-1">{$AccountsInterface.objects.machinesPendingBalance[account.coins[0].coinCode].pendingCoin} {account.coins[0].coinCode}</span>
+											</span>
+										</span>
+									{/if}
 								{/if}
-							{/if}
+							</div>
 						</div>
 					</div>
 				</div>

@@ -3,7 +3,7 @@
 	import { Button, SearchExpand, Context, ColorCircle, DataGrid, Device, Dropdown, SvgIcon, ToggleSwitch } from '$lib/services/elements';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { onMount } from 'svelte';
-	import { AccountsInterface, Accounts, AccountsManagePageInterface } from './services';
+	import { AccountsInterface, Accounts, AccountsManagePageInterface, AppSettingsInterface } from './services';
 	import { device, runA11yKeyup, assets } from '$lib/services/utilities/general';
 	import { FormatString } from '$lib/services/utilities/format';
 	import EditAccount from './EditAccount.svelte';
@@ -12,6 +12,8 @@
 	import Wizard from './Wizard.svelte';
 	import { URLParams } from '$lib/services/utilities/urls';
 	import { eExchangeTypes } from '$lib/services/misc/types';
+
+	import EditApp from './EditApp.svelte';
 
 	const core = new Accounts();
 
@@ -206,6 +208,11 @@
 																	{#if wallet.isBB}
 																		<span class="br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r bba-h-primary" style="top:-1px">
 																			<SvgIcon icon="bolt" className="bba-primary bbCoinBolt" />BB
+																		</span>
+																	{/if}
+																	{#if wallet.forwardToGroupID}
+																		<span class="br-100 fs80 text-default t-6 lh-1 p-r" style="top:-2px">
+																			<SvgIcon icon="forward" className="text-success me-1" size={12} />Forwarded
 																		</span>
 																	{/if}
 																</span>
@@ -526,6 +533,10 @@
 {#if $AccountsManagePageInterface.accountEditInterface.open}
 	<EditAccount bind:open={$AccountsManagePageInterface.accountEditInterface.open} />
 	<!-- on:close={() => handleClose(false)} on:submit={() => core.updateAccount()} -->
+{/if}
+
+{#if $AppSettingsInterface.ui.open}
+	<EditApp bind:open={$AppSettingsInterface.ui.open} />
 {/if}
 
 <style>
