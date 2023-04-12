@@ -348,7 +348,7 @@
 				<!-- SELECT COMPANY -->
 				{#if $LoginInterface.objects.loginObj && $LoginInterface.objects.companyList && $LoginInterface.states.customers}
 					<div in:scale={{ duration: 300, start: 0.8, opacity: 1, easing: circOut }} class="_company d-flex flex-column ac-c ai-c w100 bg-blur b-r shadow-normal">
-						<div class="c_head w100 p20 bg-blur d-flex flex-column ai-c jc-c b-r-t-l b-r-t-r ss z10">
+						<div class="c_head w100 p20 bg-blur d-flex flex-column ai-c jc-c b-r ss z10">
 							<h6 class="mb0">Choose a Customer</h6>
 							<div class="d-flex gap-2 mt-3 w100">
 								{#if $LoginInterface.objects.companyList.groups.length > 0}
