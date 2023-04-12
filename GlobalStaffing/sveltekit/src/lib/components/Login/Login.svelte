@@ -250,10 +250,10 @@
 											autocomplete="off"
 											placeholder="Your Token"
 											size="xl"
-											componentClass="{browserClipboardReadSupport ? 'btr0 bbr0' : ''} text-center"
 											bind:value={core.user2FACode}
 											autoFocus
 											className="flex-1"
+											componentClass="{browserClipboardReadSupport ? 'btr0 bbr0' : ''} text-center fs130"
 											required="silent"
 											minLength="6"
 											maxLength="6"
