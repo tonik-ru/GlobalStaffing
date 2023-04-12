@@ -146,7 +146,6 @@
 					nativeAutocomplete={false}
 					required="silent"
 					placeholder="PIN Code"
-					autocomplete="off"
 					bind:value={authentication.pin}
 					className="w100 maxW70 mx-auto"
 					componentClass=" s__2 w100 mx-auto text-center border-round mb-2"
@@ -159,7 +158,6 @@
 					nativeAutocomplete={false}
 					required="silent"
 					placeholder="SMS Code"
-					autocomplete="off"
 					bind:value={authentication.sms}
 					className="w100 maxW70 mx-auto"
 					componentClass=" s__2 w100 mx-auto text-center border-round mb-2"
@@ -172,7 +170,6 @@
 					nativeAutocomplete={false}
 					required="silent"
 					placeholder="Email Code"
-					autocomplete="off"
 					bind:value={authentication.email}
 					className="w100 maxW70 mx-auto"
 					componentClass=" s__2 w100 mx-auto text-center border-round mb-2"
@@ -181,10 +178,8 @@
 			{#if data.pass}
 				<Input
 					type="password"
-					nativeAutocomplete={false}
 					required="silent"
 					placeholder="Password"
-					autocomplete="off"
 					bind:value={authentication.pass}
 					className="w100 maxW70 mx-auto"
 					componentClass=" s__2 w100 mx-auto text-center border-round mb-2"

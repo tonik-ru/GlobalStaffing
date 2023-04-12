@@ -113,6 +113,16 @@
 			pinprocess = false;
 		}, 500);
 	};
+
+	const browserClipboardReadSupport = navigator.clipboard.read !== undefined ? true : false;
+	const autoClipboardFAGrab = async () => {
+		if ($LoginInterface.states.enter2fa) {
+			const clipboardContents = await navigator.clipboard.readText();
+			if (clipboardContents && clipboardContents.length === 6) {
+				core.user2FACode = clipboardContents;
+			}
+		}
+	};
 </script>
 
 <!-- ##################### -->
@@ -240,7 +250,7 @@
 											autocomplete="off"
 											placeholder="Your Token"
 											size="xl"
-											componentClass="btr0 bbr0 text-center"
+											componentClass="{browserClipboardReadSupport ? 'btr0 bbr0' : ''} text-center"
 											bind:value={core.user2FACode}
 											autoFocus
 											className="flex-1"
@@ -261,15 +271,18 @@
 											tiny
 											reverse
 											style="width:25px;"
-											className="p-a  l-r p-2 m-0 text-muted-light ctd"
+											className="p-a l-r p-2 m-0 text-muted-light ctd"
 											on:done={() => (core.user2FACode = '')}
 										/>
 									</div>
-									<Button text="Login" size="xl" className="btl0 bbl0" onClick={() => core.submit2FA()} />
+									{#if browserClipboardReadSupport}
+										<Button size="xl" className="btl0 bbl0" icon="clipboard" kind="default" onClick={autoClipboardFAGrab} data-tip="Paste from clipboard" />
+									{/if}
 								</div>
-								<div class="d-flex ai-c jc-c mmt-2">
-									<Checkbox text="Remember this device" className="mmt-2" bind:checked={core.rememberDevice} />
+								<div class="d-flex ai-c jc-c">
+									<Checkbox text="Remember this device" bind:checked={core.rememberDevice} />
 								</div>
+								<Button text="Login" size="xl" className="w100 mt-3" onClick={() => core.submit2FA()} />
 							</div>
 						</div>
 					</div>
@@ -710,6 +723,7 @@
 	}
 	._2faTokenB {
 		max-width: 310px;
+		width: 310px;
 	}
 	:global(._2faTokenB button) {
 		min-width: 100px;
@@ -746,6 +760,10 @@
 		}
 		._fullpage {
 			width: 100%;
+		}
+
+		._2faTokenB {
+			width: 80vw;
 		}
 	}
 

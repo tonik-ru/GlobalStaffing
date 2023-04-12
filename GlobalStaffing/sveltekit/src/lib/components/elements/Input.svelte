@@ -42,8 +42,8 @@
 		preventPattern: any = undefined,
 		pattern: any = undefined,
 		hideErrorMessage: any = undefined,
-		min: any = undefined, // will be used for min number, min date (for expiration date fields)
-		max: any = undefined, // will be used for max number, max date (for expiration date fields)
+		min: number = 0, // will be used for min number, min date (for expiration date fields)
+		max: number = 0, // will be used for max number, max date (for expiration date fields)
 		min18Years = false,
 		autoFocus = false,
 		nativeAutocomplete = true,
@@ -517,7 +517,7 @@
 		} else if (value && (max || min) && (type == 'date' || (ref && ref.getAttribute('aria-current') == 'date') || isDate)) {
 			// console.log(value)
 			let vDate = new Date(value).getTime();
-			let mDate = max ? new Date(max).getTime() : min ? new Date(min).getTime() : '';
+			let mDate = max ? new Date(max).getTime() : min ? new Date(min).getTime() : 0;
 
 			if (max) {
 				error = vDate > mDate ? true : false;
@@ -988,7 +988,7 @@
 			aria-valuemax={max || undefined}
 			aria-valuemin={max || undefined}
 			aria-invalid={rejectPatternMatch || undefined}
-			autocomplete={!nativeAutocomplete || autoComplete.length > 0 ? `off` : undefined}
+			autocomplete={!nativeAutocomplete || autoComplete.length > 0 ? `ignore-${randomN}` : undefined}
 			data-formaterror={error}
 			data-type={inputType}
 			{...$$restProps}
