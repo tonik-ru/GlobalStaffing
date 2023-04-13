@@ -287,7 +287,16 @@ export const storeUpdate = async (store: Writable<any>, updateArray: Array<store
 				const keys = Object.keys(_updateArrayStoreObject);
 				for (const key of keys) {
 					if (_updateArrayStoreObject[key]) {
-						v[key] = _updateArrayStoreObject[key];
+						const selector = key.split('.');
+						if (selector.length == 1) {
+							v[selector[0]] = _updateArrayStoreObject[key];
+						} else if (selector.length == 2) {
+							v[selector[0]][selector[1]] = _updateArrayStoreObject[key];
+						} else if (selector.length == 3) {
+							v[selector[0]][selector[1]][selector[2]] = _updateArrayStoreObject[key];
+						} else if (selector.length == 4) {
+							v[selector[0]][selector[1]][selector[2]][selector[3]] = _updateArrayStoreObject[key];
+						}
 					}
 				}
 			}

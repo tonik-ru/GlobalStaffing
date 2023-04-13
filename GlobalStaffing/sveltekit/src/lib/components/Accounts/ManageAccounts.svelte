@@ -517,13 +517,13 @@
 	</div>
 {/if}
 
-{#if $AccountsInterface.ui.showWizard}
+{#if $AccountsManagePageInterface.ui.showWizard}
 	<Wizard
 		advancedMode
 		reinitAccountsOnDestroy={false}
 		onMountURLParameter={null}
 		onDestroyURLParameter={null}
-		bind:open={$AccountsInterface.ui.showWizard}
+		bind:open={$AccountsManagePageInterface.ui.showWizard}
 		on:close={() => {
 			handleClose(false);
 		}}

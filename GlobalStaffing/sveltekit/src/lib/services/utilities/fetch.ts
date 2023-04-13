@@ -416,9 +416,9 @@ const sessionErrorsHandler = (error: any) => {
 	if (!error) return;
 	if (error.Message) {
 		if (error.Message.toLowerCase() == 'session expired') {
-			redirectToLogin();
+			redirectToLogin(true);
 		} else if (error.Message.toLowerCase() == 'account kyc block') {
-			redirectToLogin();
+			redirectToLogin(true);
 		} else if (error.Message.toLowerCase() == 'not allowed') {
 			modal.modalType = '';
 			modal.modalOpen = true;
@@ -454,10 +454,14 @@ const sessionErrorsHandler = (error: any) => {
 	}
 };
 
-const redirectToLogin = async () => {
+const redirectToLogin = (hard = false) => {
 	if (!location.pathname.toLowerCase().startsWith('/login')) {
 		// location.replace('/login');
-		await gotoAdvanced('/login');
+		if (hard) {
+			location.replace('/login');
+		} else {
+			gotoAdvanced('/login');
+		}
 	}
 };
 

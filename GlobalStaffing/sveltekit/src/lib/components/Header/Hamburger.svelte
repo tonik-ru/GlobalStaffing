@@ -218,7 +218,7 @@
 				{/if}
 
 				{#if $permissions.invoices}
-					<Card delay={160} icon="mc-paybills" onKeyup={handleKeyUp2('/invoices')} onClick={() => handleGoTo('/invoices')} menuTitle="Request" />
+					<Card delay={160} icon="mc-paybills" onKeyup={handleKeyUp2('/invoices')} onClick={() => handleGoTo('/invoices')} menuTitle="Request Payment" />
 				{/if}
 
 				{#if $permissions.giftCards}

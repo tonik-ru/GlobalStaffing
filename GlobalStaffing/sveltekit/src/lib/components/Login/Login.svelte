@@ -282,7 +282,7 @@
 								<div class="d-flex ai-c jc-c">
 									<Checkbox text="Remember this device" bind:checked={core.rememberDevice} />
 								</div>
-								<Button text="Login" size="xl" className="w100 mt-3" onClick={() => core.submit2FA()} />
+								<Button text="Confirm" size="xl" className="w100 mt-3" onClick={() => core.submit2FA()} />
 							</div>
 						</div>
 					</div>

@@ -5,16 +5,85 @@
 		<!-- <link rel="icon" href="%sveltekit.assets%/favicon.png" /> -->
 		<meta name="viewport" content="width=device-width" />
 		%sveltekit.head%
-
-		<script>
+		<!-- <script>
 			navigator.serviceWorker.getRegistrations().then(function (registrations) {
 				for (const registration of registrations) {
 					registration.unregister();
 				}
 			});
-		</script>
+		</script> -->
 	</head>
 	<body data-sveltekit-preload-data="hover">
+		<div id="lds-ellipsis" class="lds-ellipsis">
+			<div></div>
+			<div></div>
+			<div></div>
+			<div></div>
+		</div>
 		<div style="display: contents">%sveltekit.body%</div>
 	</body>
+
+	<style>
+		:root {
+			--loader-color: #d2d2d2;
+		}
+		.lds-ellipsis {
+			display: inline-block;
+			position: fixed;
+			width: 80px;
+			height: 80px;
+			z-index: 100;
+			top: calc(50% - 40px);
+			left: calc(50% - 40px);
+		}
+		.lds-ellipsis div {
+			position: absolute;
+			top: 33px;
+			width: 13px;
+			height: 13px;
+			border-radius: 50%;
+			background: var(--loader-color);
+			animation-timing-function: cubic-bezier(0, 1, 1, 0);
+		}
+		.lds-ellipsis div:nth-child(1) {
+			left: 8px;
+			animation: lds-ellipsis1 0.6s infinite;
+		}
+		.lds-ellipsis div:nth-child(2) {
+			left: 8px;
+			animation: lds-ellipsis2 0.6s infinite;
+		}
+		.lds-ellipsis div:nth-child(3) {
+			left: 32px;
+			animation: lds-ellipsis2 0.6s infinite;
+		}
+		.lds-ellipsis div:nth-child(4) {
+			left: 56px;
+			animation: lds-ellipsis3 0.6s infinite;
+		}
+		@keyframes lds-ellipsis1 {
+			0% {
+				transform: scale(0);
+			}
+			100% {
+				transform: scale(1);
+			}
+		}
+		@keyframes lds-ellipsis3 {
+			0% {
+				transform: scale(1);
+			}
+			100% {
+				transform: scale(0);
+			}
+		}
+		@keyframes lds-ellipsis2 {
+			0% {
+				transform: translate(0, 0);
+			}
+			100% {
+				transform: translate(24px, 0);
+			}
+		}
+	</style>
 </html>

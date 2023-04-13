@@ -41,9 +41,7 @@ class AccountsMethods {
 			{ text: 'Coinbase', value: eExchangeTypes.Coinbase },
 			{ text: 'Wyre', value: eExchangeTypes.SendWyre },
 			{ text: 'Bitpay Card', value: eExchangeTypes.BitPay, disabled: true }
-		],
-		//allowCreate : false,
-		showWizard: false
+		]
 	};
 
 	account = {
@@ -122,7 +120,8 @@ class AccountsManagePage {
 			apps: [] as Array<HTMLElement>,
 			cards: [] as Array<HTMLElement>,
 			banks: [] as Array<HTMLElement>
-		}
+		},
+		showWizard: false
 	};
 	accounts = {
 		accounts: [] as tAccountsTypes,
@@ -867,7 +866,7 @@ export class Accounts {
 	};
 
 	showWizard = () => {
-		updateStore.store = AccountsInterface;
+		updateStore.store = AccountsManagePageInterface;
 		updateStore.object = 'ui';
 		updateStore.key = 'showWizard';
 		updateStore.value = true;

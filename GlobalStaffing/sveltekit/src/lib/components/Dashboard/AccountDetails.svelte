@@ -36,7 +36,6 @@
 
 	export let open = false;
 	export let data: iAccountView3;
-
 	const coreAccounts = new Accounts();
 	const core = new Transactions();
 	const dispatch = createEventDispatcher();
@@ -46,8 +45,11 @@
 
 	$: account = $accountsIncludingSub.find((a: iAccountView3) => a.id === data.id) as iAccountView3;
 
-	$: if (account.forwardToGroupID && isMounted) {
+	$: if (account && account.forwardToGroupID && isMounted) {
 		getForwardAccountName();
+	} else if (!account && data) {
+		// NFT ACCOUNT STORAGE ASSETS
+		account = data;
 	}
 
 	let forwardToGroupName = '';
@@ -88,6 +90,9 @@
 			});
 		}
 
+		walletAddress = data ? data.address : account && account.address ? account.address : '';
+		await activity(walletAddress, activityDays);
+
 		getForwardAccountName();
 
 		if (account && account.coins) {
@@ -107,12 +112,10 @@
 	});
 
 	let promise: Promise<iDashboardTransactions | undefined> = Promise.resolve(undefined);
-	const activity = async (walletAddress: string, days: number) => {
-		promise = core.accountDetailsGetTransactions(walletAddress, days);
+	const activity = async (wallet: string, days: number) => {
+		promise = core.accountDetailsGetTransactions(wallet, days);
 		showingMore = false;
 	};
-
-	activity(walletAddress, activityDays);
 
 	const getItems = () => {
 		return $accountsIncludingSub.filter((a: iAccountView3) => a.isTransferAllowed && !a.nftStore && !a.multiCoin && !a.isCreditAccount);
@@ -193,7 +196,7 @@
 											<span class="t-6"><SvgIcon icon="forward" className="text-success me-1" size={16} />{forwardToGroupName}</span>
 										</span>
 									{:else if !account.forwardToGroupID && (account.type == eAccountType.IncomeWallet || account.type == eAccountType.StorageWallet)}
-										<Button text="Set Auto-Forwarding" icon="forward" size="xxs" kind="default" className="round mt-2 das-s" iconClass="text-success" onClick={() => appSettings(account.appID)} />
+										<Button text="Set Auto-Forward" icon="forward" size="xxs" kind="default" className="round mt-2 das-s" iconClass="text-success" onClick={() => appSettings(account.appID)} />
 									{/if}
 
 									{#if $AccountsInterface.objects.machinesPendingBalance && $AccountsInterface.objects.machinesPendingBalance[account.coins[0].coinCode]}
@@ -213,7 +216,7 @@
 				<div class="d-flex jc-c flex-column gap-2 px-4 p-md-0 px-md-0">
 					{#if !account.nftStore && !account.multiCoin}
 						{#if account && account.typeAccount != 'apiconnector'}
-							<Button text="Account Activity" size="sm" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={() => (data ? accountActivity(data) : undefined)} />
+							<Button text="Account Activity" size="sm" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={() => (account ? accountActivity(account) : undefined)} />
 						{/if}
 						{#if account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
 							{#if account.isBB}
@@ -329,7 +332,7 @@
 											<Button icon="pdf" iconSize={20} size="xs" kind="default" className="round nft_c_btn" text="Contracts" onClick={() => core.getNFTContract(nft)} />
 										</svelte:fragment> -->
 									</HoverMenu>
-									<Context items={[{ text: 'Change Hosting Payments Wallet', onClick: () => coreAccounts.modifyNFTPaymentsAccount(nft, data) }]} size="xs" />
+									<Context items={[{ text: 'Change Hosting Payments Wallet', onClick: () => coreAccounts.modifyNFTPaymentsAccount(nft, account) }]} size="xs" />
 									<!-- {#if data.nftStore}
 						<Button text="Change Payments Account" size="md" className="btn-md-sm" kind="default round btn-w1" onClick={() => coreAccounts.modifyNFTPaymentsAccount()} />
 					{/if} -->
@@ -640,7 +643,7 @@
 		singleAction={false}
 		widget
 		width={450}
-		on:submit={() => coreAccounts.saveNFTPaymentsAccount(data)}
+		on:submit={() => coreAccounts.saveNFTPaymentsAccount(account)}
 	>
 		<div class="d-flex flex-column gap-2 flex-wrap">
 			<Dropdown

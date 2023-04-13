@@ -35,9 +35,10 @@
 	import { route } from '$lib/services/utilities/stores';
 	import { deleteParams, gotoAdvanced, getAllParams } from '$lib/services/utilities/urls';
 	import { page } from '$app/stores';
-	import { afterNavigate, goto } from '$app/navigation';
+	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { updateStatusBarColor } from '$lib/services/misc/statusBarColor';
 	import Portal from 'svelte-portal';
+	import topPageLoader from '$lib/components/loaders/topPageLoader';
 
 	export let id = '';
 	let randomN = Math.floor(Math.random() * 10000);
@@ -125,11 +126,27 @@
 		onOpen();
 	}
 
+	// beforeNavigate(async ({ willUnload, from, to, type, delta, cancel }) => {
+
+	// 	// if (open && !onMountURLParameter && !onDestroyURLParameter) {
+	// 	// 	cancel();
+	// 	// 	topPageLoader({ open: false });
+	// 	// 	close();
+	// 	// }
+	// 	// cancel();
+	// 	// await new Promise((resolve) => setTimeout(resolve, 1000));
+	// });
+
 	const onOpen = () => {
 		closeTriggered = false;
 		modals += 1;
 		console.log(modals);
-		if (fullSize || kind == 'full' || kind == 'crystal' || (kind == 'page' && !$device.desktop)) fullscreenModals += 1;
+		if (fullSize || kind == 'full' || kind == 'crystal' || (kind == 'page' && !$device.desktop)) {
+			fullscreenModals += 1;
+			// if (!onMountURLParameter && !onDestroyURLParameter) {
+			// 	gotoAdvanced($page.url.pathname, { view: 'mdv' }, { replaceParams: false });
+			// }
+		}
 		if (modals == 1) {
 			rememberPositionTop = window.scrollY;
 		}
@@ -138,6 +155,9 @@
 
 		dispatch('open');
 		document.addEventListener('keydown', escKeyClose, true);
+		document.addEventListener('externalClose', (event: any) => {
+			close();
+		});
 
 		// if (ref) {
 		// 	body.insertAdjacentElement('beforeend', ref);
@@ -167,6 +187,11 @@
 	});
 
 	afterNavigate((path) => {
+		// console.log(open);
+		// if (open && !onMountURLParameter && !onDestroyURLParameter) {
+		// 	close();
+		// }
+
 		if (open && onDestroyURLParameter) {
 			let key = Object.keys(onDestroyURLParameter)[0];
 			if (!$route.params[key]) {
@@ -178,7 +203,13 @@
 	onDestroy(async () => {
 		document.removeEventListener('click', documentClick, true);
 		document.removeEventListener('keydown', escKeyClose, true);
-
+		document.removeEventListener(
+			'externalClose',
+			(event: any) => {
+				close();
+			},
+			true
+		);
 		await close();
 
 		if (onDestroyURLParameter && typeof onDestroyURLParameter == 'object') {

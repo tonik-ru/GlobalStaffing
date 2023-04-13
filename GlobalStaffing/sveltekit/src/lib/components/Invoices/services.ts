@@ -57,7 +57,8 @@ const InvoicesMethods: iInvoicesInterface = {
 		txId: undefined
 	},
 	forcePayment: false,
-	clientNote: '' // used for forced payment
+	clientNote: '', // used for forced payment
+	timestamp: 0
 };
 
 export const InvoicesInterface = writable<iInvoicesInterface>(clone(InvoicesMethods));
@@ -220,6 +221,8 @@ export class Invoices {
 			_InvoicesInterface.objects.incomingInvoices.sort(function (x: any, y: any) {
 				return y.createDate.localeCompare(x.createDate);
 			});
+
+			_InvoicesInterface.timestamp = new Date().valueOf();
 
 			updateStore.store = InvoicesInterface;
 			updateStore.value = _InvoicesInterface;

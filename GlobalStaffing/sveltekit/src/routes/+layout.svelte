@@ -8,17 +8,15 @@
 	import { onMount } from 'svelte';
 	import 'external-svg-loader';
 	import { ModalHandler } from '$lib/services/elements';
-	import { themeID, themeData } from '$lib/services/utilities/stores';
+	import { themeID, themeData, route } from '$lib/services/utilities/stores';
 	import { device, isProduction, assets } from '$lib/services/utilities/general';
 	import Theme from '$lib/services/misc/themes';
 	import Storage from '$lib/services/utilities/storage';
 	import BSHandler from '$lib/components/modals/BSHandler.svelte';
 	import { afterNavigate, beforeNavigate } from '$app/navigation';
-	import { updated } from '$app/stores';
-	import { route } from '$lib/services/utilities/stores';
 	import topPageLoader from '$lib/components/loaders/topPageLoader';
-	import { getAllParams } from '$lib/services/utilities/urls';
-	import { page } from '$app/stores';
+	import { getAllParams, gotoAdvanced } from '$lib/services/utilities/urls';
+	import { page, updated } from '$app/stores';
 	import { LoginLoader } from '$lib/services/loaders';
 
 	const storage = new Storage();
@@ -29,6 +27,9 @@
 		themeSettings: Theme,
 		deviceName = 'd',
 		webName = 'BBA Technology';
+
+	const appHTMLLoader = document.getElementById('lds-ellipsis');
+	appHTMLLoader?.remove();
 
 	onMount(async () => {
 		if ($device.desktop) {
@@ -85,7 +86,8 @@
 		}
 	});
 
-	beforeNavigate(async ({ willUnload, to, cancel }) => {
+	beforeNavigate(async ({ willUnload, to, type, delta, cancel }) => {
+		console.log('beforenav');
 		if (to?.url.search) {
 			await updateRouteParams(to.url.search);
 		}
@@ -93,11 +95,19 @@
 			location.href = to.url.href;
 		}
 		topPageLoader({ open: true });
+
+		// debugger;
+		// if (delta !== undefined && delta < 0 && type == 'popstate' && $route.modalComponent.modals) {
+		// 	closeModalAllExternal();
+		// 	cancel();
+		// 	topPageLoader({ open: false });
+		// }
 		// cancel();
 		// await new Promise((resolve) => setTimeout(resolve, 1000));
 	});
 
-	afterNavigate(async () => {
+	afterNavigate(async ({ to, type }) => {
+		console.log('afternav');
 		await updateRouteParams();
 		themeSettings = themeSettings ? themeSettings : new Theme($themeID);
 		webName = themeSettings.themeName;

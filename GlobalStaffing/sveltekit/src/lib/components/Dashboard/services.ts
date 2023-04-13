@@ -57,7 +57,8 @@ const AccountsMethods: iAccountsMethods2 = {
 			processed: false,
 			recent: [],
 			pending: [],
-			transactionsExist: false
+			transactionsExist: false,
+			timestamp: 0
 		},
 		machinesPendingBalance: {},
 		detailsTransactions: undefined
@@ -101,19 +102,19 @@ export const NFTContracts: Writable<Record<number, iAccountNFTAttachment[]>> = w
 
 export const BalanceCollection = writable([]);
 
-export const updateAccounts = {
-	objects: (key = '', object: any) => {
-		AccountsInterface.update((value) => {
-			if (key) {
-				value.objects[key] = object;
-			} else {
-				value.objects = object;
-			}
-			// console.log(value)
-			return value;
-		});
-	}
-};
+// export const updateAccounts = {
+// 	objects: (key = '', object: any) => {
+// 		AccountsInterface.update((value) => {
+// 			if (key) {
+// 				value.objects[key] = object;
+// 			} else {
+// 				value.objects = object;
+// 			}
+// 			// console.log(value)
+// 			return value;
+// 		});
+// 	}
+// };
 
 interface getAccountsOptions {
 	forceRerender: boolean;
@@ -327,7 +328,9 @@ export class Accounts {
 
 				_AccountsInterface.objects.detailsData = obj;
 				_AccountsInterface.objects.details = true;
-				updateAccounts.objects('', _AccountsInterface.objects);
+
+				storeUpdate(AccountsInterface, { objects: _AccountsInterface.objects }, { replace: false });
+				// updateAccounts.objects('', _AccountsInterface.objects);
 			}
 		}
 	};
@@ -338,7 +341,8 @@ export class Accounts {
 		const _MachinesData: iGetNFTStatsResult[] = get(MachinesData);
 		_AccountsInterface.objects.detailsData = {} as iAccountView3;
 		_AccountsInterface.objects.details = false;
-		updateAccounts.objects('', _AccountsInterface.objects);
+		// updateAccounts.objects('', _AccountsInterface.objects);
+		storeUpdate(AccountsInterface, { objects: _AccountsInterface.objects }, { replace: false });
 
 		// this doesn't effect if api call is complete
 		fetch.abortFetchCall();
@@ -798,7 +802,7 @@ export class Accounts {
 				: null,
 			{},
 			!a.isCreditAccount ? { text: 'Edit Account', value: a.id, onClick: () => accountEdit(a) } : null,
-			a.type == eAccountType.IncomeWallet || a.type == eAccountType.StorageWallet ? { text: 'Set Auto-Forwarding', value: a.id, onClick: () => appSettings(a.appID) } : null,
+			a.type == eAccountType.IncomeWallet || a.type == eAccountType.StorageWallet ? { text: 'Set Auto-Forward', value: a.id, onClick: () => appSettings(a.appID) } : null,
 			// a.multiCoin ? { text: a.showSubAccounts ? 'Collapse Wallets' : ' Expand Wallets', onClick: () => a.showSubAccounts = !a.showSubAccounts } : null,
 			!advancedMode && !a.isDefault && a.typeAccount != 'rewardswallet' && !a.isCreditAccount ? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a), class: 'text-danger' } : null,
 			// isSettings && a.type == 4 ? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a.app[0]), class: 'text-danger' } : null,
@@ -831,7 +835,7 @@ export class Accounts {
 				  }
 				: null,
 			{},
-			sub.type == eAccountType.IncomeWallet || sub.type == eAccountType.StorageWallet ? { text: 'Set Auto-Forwarding', value: sub.id, onClick: () => appSettings(sub.appID) } : null,
+			sub.type == eAccountType.IncomeWallet || sub.type == eAccountType.StorageWallet ? { text: 'Set Auto-Forward', value: sub.id, onClick: () => appSettings(sub.appID) } : null,
 
 			// { text: 'Edit Account', value: sub.id, onClick: () => accountEdit(sub) }, // disabling for subaccounts
 			!sub.isDefault && sub.typeAccount != 'rewardswallet' && !sub.isCreditAccount
@@ -905,7 +909,7 @@ export class Accounts {
 export class Transactions {
 	getTransactions = async (walletAddress?: string, days = 30) => {
 		let toDate, fromDate;
-		const tObject: iDashboardTransactions = { recent: [], pending: [], transactionsExist: false, processed: false };
+		const tObject: iDashboardTransactions = { recent: [], pending: [], transactionsExist: false, processed: false, timestamp: new Date().valueOf() };
 		if (walletAddress) {
 			toDate = new Date();
 			fromDate = new Date();
@@ -937,7 +941,8 @@ export class Transactions {
 
 	dashboardRecentTransactions = async () => {
 		const transactions = await this.getTransactions();
-		updateAccounts.objects('transactions', transactions);
+		// updateAccounts.objects('transactions', transactions);
+		storeUpdate(AccountsInterface, { 'objects.transactions': transactions }, { replace: false });
 		return transactions;
 	};
 
@@ -958,7 +963,8 @@ export class Transactions {
 
 	accountDetailsGetTransactions = async (wallet: string, days: number) => {
 		const transactions = await this.getTransactions(wallet, days);
-		updateAccounts.objects('detailsTransactions', { ...transactions });
+		// updateAccounts.objects('detailsTransactions', { ...transactions });
+		storeUpdate(AccountsInterface, { 'objects.detailsTransactions': { ...transactions } }, { replace: false });
 		return transactions;
 	};
 

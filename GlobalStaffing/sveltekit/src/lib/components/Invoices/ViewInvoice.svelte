@@ -56,7 +56,12 @@
 <div class="container page_main clearfix mt-4">
 	{#if invoice && invoice.invoices.length}
 		<div class="d-flex mb-3 flex-column flex-md-row ai-c jc-between">
-			<h5 class="t-6 fl cl">Invoice #{invoice.invoices[0].id}</h5>
+			<div class="d-flex flex-column">
+				<h5 class="t-6 fl cl">Invoice #{invoice.invoices[0].id}</h5>
+				{#if invoice.invoices[0].memo}
+					<span>{invoice.invoices[0].memo}</span>
+				{/if}
+			</div>
 			<div class="d-flex flex-column ai-c align-items-md-end">
 				<span class="invoiceStatus t-6 fr cr clearfix mz8 mb-2 mb-lg-0">
 					<InvoiceStatus status={invoice.invoices[0].invoiceStatus} />

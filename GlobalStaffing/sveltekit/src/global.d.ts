@@ -1594,6 +1594,7 @@ declare global {
 		pending: iTransactionView1[];
 		transactionsExist: boolean;
 		processed: boolean;
+		timestamp: number;
 	}
 
 	interface iAccountsMethods2Objects {
@@ -2090,5 +2091,6 @@ declare global {
 		};
 		forcePayment: boolean;
 		clientNote: string; // used for forced payment
+		timestamp: number;
 	}
 }
