@@ -23,12 +23,6 @@
 	});
 </script>
 
-<PageTitle title="Reports">
-	<!-- <svelte:fragment slot="button">
-		<Button text="Edit Tags" size="lg" className="btn-glow btn-w2" onClick={() => (editTags = !editTags)} />
-	</svelte:fragment> -->
-</PageTitle>
-
 <div class="container">
 	{#if isMounted}
 		<div class:col-4={$device.desktop}>

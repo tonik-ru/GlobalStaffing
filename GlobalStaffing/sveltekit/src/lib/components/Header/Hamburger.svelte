@@ -238,12 +238,13 @@
 				{/if}
 				<Card delay={280} icon="mc-users" onKeyup={handleKeyUp2('/settings/users')} onClick={() => handleGoTo('/settings/users')} menuTitle="Users" />
 
-				{#if $permissions.newCustomer}
-					<Card delay={290} icon="mc-newcustomer" onKeyup={handleKeyUp6('newcustomer')} onClick={() => handleGoTo('/v0/newcustomer')} menuTitle="New Customer" />
+				{#if $permissions.backoffice}
+					<Card delay={160} icon="mc-recurringdeposit" onKeyup={handleKeyUp6('/backoffice')} onClick={() => handleGoTo('/backoffice')} menuTitle="Backoffice" />
 				{/if}
-				{#if $permissions.NFTView || $permissions.NFTEdit}
+
+				<!-- {#if $permissions.NFTView || $permissions.NFTEdit}
 					<Card delay={260} icon="mc-scheduledpay" onKeyup={handleKeyUp2('/mining')} onClick={() => handleGoTo('/backoffice/mining')} menuTitle="Mining" />
-				{/if}
+				{/if} -->
 			</div>
 
 			<Label text="Help" className="w100" />
@@ -252,10 +253,13 @@
 				<Card delay={100} icon="mc-users" onKeyup={handleKeyUp2('/helpdesk')} onClick={() => handleGoTo('/helpdesk')} menuTitle="Help Desk" />
 			</div>
 
-			{#if $permissions.exchanges || $permissions.proxies || $permissions.compliance || $permissions.blockedIPs || $permissions.reserves || $permissions.cashflow || $permissions.adhoc}
-				<Label text="Backoffice" className="w100 mt-4 dti" />
+			{#if $permissions.exchanges || $permissions.newCustomer || $permissions.proxies || $permissions.compliance || $permissions.blockedIPs || $permissions.reserves || $permissions.cashflow || $permissions.adhoc}
+				<Label text="Superuser" className="w100 mt-4 dti" />
 
 				<div class="hamMenuGrid">
+					{#if $permissions.newCustomer}
+						<Card delay={290} icon="mc-newcustomer" onKeyup={handleKeyUp6('newcustomer')} onClick={() => handleGoTo('/v0/newcustomer')} menuTitle="New Customer" />
+					{/if}
 					{#if $permissions.exchanges}
 						<Card delay={300} icon="mc-exchanges" onKeyup={handleKeyUp6('exchanges')} onClick={() => handleGoTo('/v0/exchanges')} menuTitle="Exchanges" />
 					{/if}

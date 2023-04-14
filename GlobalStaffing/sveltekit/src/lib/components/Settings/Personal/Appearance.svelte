@@ -1,12 +1,8 @@
-<script context="module">
-	import Storage from '$lib/services/utilities/storage';
-	// import { readColorScheme } from './readColorScheme'; // yangqs
-
-	const _Storage = new Storage();
-</script>
-
 <script lang="ts">
 	import { ToggleButton } from '$lib/services/elements';
+	import Storage from '$lib/services/utilities/storage';
+	import { readColorScheme } from './readColorScheme';
+	const _Storage = new Storage();
 	import { onMount } from 'svelte';
 
 	let isMounted = false;
@@ -16,10 +12,10 @@
 		isMounted = true;
 	});
 
-	const toggleDarkMode = async () => {
+	const toggleDarkMode = () => {
 		let html = document.getElementsByTagName('html')[0];
 		let mode = _Storage.setCookie('dark', schemeMode);
-		// await readColorScheme();
+		readColorScheme();
 		// if (schemeMode === "system") {
 
 		// }

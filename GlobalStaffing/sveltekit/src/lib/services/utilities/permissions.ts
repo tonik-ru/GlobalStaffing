@@ -23,7 +23,12 @@ class GetPermissions {
 	reports = false;
 	users = false;
 
-	// BACKOFFICE
+	backoffice = false;
+	backoffice_operations = false;
+	backoffice_compliance = false;
+	backoffice_mining = false;
+
+	// SUPERUSER
 	clients = false; // can access backoffice users screen - identity verification is required to see user details (Pid1)
 	compliance = false; // Pid1 extended -> such permission doesn't need identity verification to see the details
 	adhoc = false;
@@ -60,7 +65,13 @@ class GetPermissions {
 		this.reports = Boolean(_m['Reports']);
 		this.users = Boolean(_m['Users']);
 
-		// BACKOFFICE
+		//BACKOFFICE
+		this.backoffice_operations = Boolean(_m['Reports']);
+		this.backoffice_compliance = Boolean(_m['Clients']) || Boolean(_m['Compliance']) ? true : false;
+		this.backoffice_mining = Boolean(_m['NFT Assets']) || Boolean(_m['NFT Assets Edit']) ? true : false;
+		this.backoffice = this.backoffice_operations || this.backoffice_compliance || this.backoffice_mining ? true : false;
+
+		// SUPERUSER
 		this.clients = Boolean(_m['Clients']); // can access backoffice users screen - identity verification is required to see user details (Pid1)
 		this.compliance = Boolean(_m['Compliance']); // Pid1 extended -> such permission doesn't need identity verification to see the details
 		this.adhoc = Boolean(_m['Adhoc Reports']);
@@ -71,7 +82,7 @@ class GetPermissions {
 		this.proxies = Boolean(_m['Proxies']);
 		this.reserves = Boolean(_m['Reserves']);
 
-		// WATTUM
+		// NFTS ADMIN / MINING
 		this.NFTView = Boolean(_m['NFT Assets']);
 		this.NFTEdit = Boolean(_m['NFT Assets Edit']);
 	}

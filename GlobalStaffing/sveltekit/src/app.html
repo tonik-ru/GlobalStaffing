@@ -5,6 +5,27 @@
 		<!-- <link rel="icon" href="%sveltekit.assets%/favicon.png" /> -->
 		<meta name="viewport" content="width=device-width" />
 		%sveltekit.head%
+		<script>
+			function getCookie(name) {
+				const value = '; ' + document.cookie;
+				const parts = value.split('; ' + name + '=');
+
+				if (parts.length == 2) {
+					return parts.pop()?.split(';').shift();
+				}
+				return null;
+			}
+
+			const schemeCookie = getCookie('dark');
+
+			if (document.documentElement) {
+				let colorScheme = 'light';
+				if ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) || schemeCookie === 'dark') {
+					colorScheme = 'dark';
+				}
+				document.documentElement.setAttribute('data-theme', colorScheme);
+			}
+		</script>
 		<!-- <script>
 			if (window.navigator && navigator.serviceWorker) {
 				navigator.serviceWorker.getRegistrations().then(function (registrations) {
@@ -27,7 +48,31 @@
 
 	<style>
 		:root {
-			--loader-color: #d2d2d2;
+			--loader-color: rgba(255, 255, 255, 0.3);
+			--loader-bg: rgba(255, 255, 255, 0.7);
+			--loaderSpinnerC1: #000;
+			--loaderSpinnerC2: rgba(0, 0, 0, 0.2);
+			--loader-primary: #e6e7e9;
+			--loader-secondary: #f5f6f7;
+		}
+
+		[data-theme='dark'] {
+			--loader-bg: rgba(0, 0, 0, 0.692);
+			--loaderSpinnerC1: #fff;
+			--loaderSpinnerC2: rgba(255, 255, 255, 0.2);
+			--loader-primary: #272633;
+			--loader-secondary: #373647;
+		}
+
+		html[data-theme='dark'],
+		[data-theme='dark'] body {
+			background: #16161e;
+			color: #dfe1e3;
+		}
+		html[data-theme='light'],
+		[data-theme='light'] body {
+			background: #fbfbfb;
+			color: #13171e;
 		}
 		.lds-ellipsis {
 			display: inline-block;

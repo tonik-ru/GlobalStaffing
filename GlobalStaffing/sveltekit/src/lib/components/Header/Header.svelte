@@ -163,9 +163,9 @@
 							<Device type="desktop">
 								<div class="bbMenu d-flex gap-4 p-r ai-c">
 									<!-- MENUS-->
-									<a href="/">Dashboard</a>
+									<a href="/" class:active={$page.url.pathname === '/'}>Dashboard</a>
 									{#if $permissions.activity}
-										<a href="/activity">Activity</a>
+										<a href="/activity" class:active={$page.url.pathname.includes('/activity')}>Activity</a>
 									{/if}
 
 									{#if $permissions.pay}
@@ -177,15 +177,16 @@
 									{/if}
 
 									{#if $permissions.invoices}
-										<a href="/invoices">Request Payment</a>
+										<a href="/invoices" class:active={$page.url.pathname.includes('/invoices')}>Request Payment</a>
 									{/if}
 
 									<!-- {#if $permissions.NFTView || $permissions.NFTEdit}
 										<span class="link" role="button" tabindex="0" on:keyup={handleKeyUp2('/mining')} on:click={() => goto('/mining')}>Mining</span>
 									{/if} -->
-
 									{#if $permissions.clients || $permissions.compliance || $permissions.NFTView || $permissions.NFTEdit}
-										<span class="link" role="button" tabindex="0" on:keyup={handleKeyUp2('/backoffice')} on:click={() => goto('/backoffice')}> Backoffice </span>
+										<span class="link" class:active={$page.url.pathname.includes('/backoffice')} role="button" tabindex="0" on:keyup={handleKeyUp2('/backoffice')} on:click={() => goto('/backoffice')}>
+											Backoffice
+										</span>
 									{/if}
 
 									<!-- {#if $menus['New Customer'] || $menus['Compliance'] || $menus['Reserves'] || $menus['Exchanges'] || $menus['Blocked IPs'] || $menus['Reports'] || $menus['Cashflow']}

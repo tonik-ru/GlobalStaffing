@@ -29,8 +29,23 @@
 					tabs={[
 						{
 							group: {
+								name: 'Operations',
+								visibility: $permissions.backoffice_operations,
+								tabs: [
+									{
+										title: 'Reports',
+										route: '/backoffice/reports',
+										routeName: 'reports',
+										icon: 'shield',
+										iconSize: 16
+									}
+								]
+							}
+						},
+						{
+							group: {
 								name: 'Compliance',
-								visibility: $permissions.compliance || $permissions.clients ? true : false,
+								visibility: $permissions.backoffice_compliance,
 								tabs: [
 									{ title: 'Users', route: '/backoffice/users', routeName: 'users', icon: 'shield', iconSize: 16 }
 									// { title: 'Flagged Accounts', route: '/backoffice/transactions', routeName: 'transactions', icon: 'shield', iconSize: 16 }
@@ -40,7 +55,7 @@
 						{
 							group: {
 								name: 'Mining Management',
-								visibility: $permissions.NFTEdit || $permissions.NFTView ? true : false,
+								visibility: $permissions.backoffice_mining,
 								tabs: [
 									{
 										title: 'Mining Dashboard',

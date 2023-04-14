@@ -66,7 +66,7 @@
     <TypeScriptCompile Include="src\routes\%28dashboard%29\deposit\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\helpdesk\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\invoices\+page.ts" />
-    <TypeScriptCompile Include="src\routes\%28dashboard%29\reports\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\reports\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\request\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\uitest\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28public%29\invoice\+page.ts" />
@@ -192,7 +192,7 @@
     <Folder Include="src\routes\%28backoffice%29\backoffice\mining\workers\" />
     <Folder Include="src\routes\%28dashboard%29\noaccess\" />
     <Folder Include="src\routes\%28dashboard%29\pay\" />
-    <Folder Include="src\routes\%28dashboard%29\reports\" />
+    <Folder Include="src\routes\%28backoffice%29\backoffice\reports\" />
     <Folder Include="src\routes\%28dashboard%29\request\" />
     <Folder Include="src\routes\%28dashboard%29\settings\" />
     <Folder Include="src\routes\%28dashboard%29\settings\accounts\" />
@@ -805,7 +805,7 @@
     <Content Include="src\routes\%28backoffice%29\backoffice\mining\workers\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\noaccess\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\pay\+page.svelte" />
-    <Content Include="src\routes\%28dashboard%29\reports\+page.svelte" />
+    <Content Include="src\routes\%28backoffice%29\backoffice\reports\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\request\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\+layout.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\+page.svelte" />
