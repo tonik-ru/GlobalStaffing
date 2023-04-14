@@ -462,7 +462,7 @@ Public Class IncomingTransactionHandler
                 Dim rows As DataRow() = dt.Select("incomingTransfer = 1 and locked = 1")
                 Dim IncomingProfile = New DestinationProfile(rows(0))
 
-                Dim forwardWalletApp = ForwardWalletApps.FirstOrDefault(Function(x) x.bankID.ToLower = T.To.ToLower)
+                Dim forwardWalletApp = ForwardWalletApps.FirstOrDefault(Function(x) x.bankID.ToLower = T.To.ToLower AndAlso x.bankName.ToLower = T.Coin.CoinCode.ToLower)
 
                 If T.Coin.isCredit AndAlso T.Coin.creditCustomerID = CustomerID AndAlso T.From <> "0x0000000000000000000000000000000000000000" Then
                     pList.Clear()

@@ -439,6 +439,7 @@ Public Class Account
         Public Property isDepositAllowed As Boolean
         Public Property isCreditAccount As Boolean
         Public Property isBB As Boolean
+        Public Property isRemoveAllowed As Boolean
         Public Property forwardToGroupID As Integer
         Public Property status As eStatus
 
@@ -480,6 +481,12 @@ Public Class Account
             If type = eAccountType.IncomeWallet OrElse type = eAccountType.StorageWallet Then
                 Dim App = SessionBasket.Apps.Select("id = " & appID)(0)
                 forwardToGroupID = Common.ConvertInteger(App("forwardToGroupID"))
+            End If
+
+            If type = eAccountType.IncomeWallet OrElse isCreditAccount OrElse nftStore OrElse type = eAccountType.InterestWalet Then
+                isRemoveAllowed = False
+            Else
+                isRemoveAllowed = True
             End If
 
             If Source.subAccounts?.Count > 0 Then
