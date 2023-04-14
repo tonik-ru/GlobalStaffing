@@ -11,8 +11,8 @@
 	{/if}
 -->
 <script context="module" lang="ts">
-	let presentedArray:any[] = [];
-	let presentedPaneID:string = '';
+	let presentedArray: any[] = [];
+	let presentedPaneID: string = '';
 </script>
 
 <script lang="ts">
@@ -79,8 +79,8 @@
 				cardYOffset: 0,
 				cardZScale: 0.985,
 				minPushHeight: 500,
-				cardBorderRadius:0
-			},
+				cardBorderRadius: 0
+			}
 		});
 		pane.on('onBackdropTap', () => destroyPane());
 		pane.on('onDidDismiss', () => destroyPane());
@@ -174,11 +174,12 @@
 				{/if}
 				<div class="content" hide-on-bottom>
 					<slot />
+					<!-- {JSON.stringify(items)} -->
 					{#if items.length}
 						<div class="bbHM_items d-flex flex-column">
 							{#each items as item}
-								{#if item}
-									<span class="bbHM_item d-flex flex-column ai-s jc-c px-2" on:click={() => handleItemSelect(item)}>
+								{#if item && item[itemTextKey]}
+									<span class="bbHM_item d-flex flex-column ai-s jc-c px-2" on:click={() => handleItemSelect(item)} on:keyup={() => handleItemSelect(item)}>
 										{item[itemTextKey]}
 									</span>
 								{/if}

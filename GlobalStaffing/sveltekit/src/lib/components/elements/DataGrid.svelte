@@ -1024,9 +1024,12 @@
 			margin-bottom: 0;
 			border-radius: 0;
 		}
+		:global(.bbDG.compact .g-r) {
+			border-bottom: 1px solid var(--border-color);
+		}
 		:global(.bbDG.compact .g-c) {
 			padding: 2px 3px;
-			border-bottom: 1px solid var(--border-color);
+			/* border-bottom: 1px solid var(--border-color); */
 			border-radius: 0 !important;
 		}
 		:global(.bbDG.compact .g-r.active > .g-c) {

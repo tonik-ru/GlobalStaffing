@@ -28,6 +28,7 @@
 	export let iconSize = 'xxs';
 	export let kind = ''; // white
 	export let size = ''; //sm
+	export let title = '';
 	/* End element options */
 
 	export const text: string = '';
@@ -188,12 +189,18 @@
 		bind:this={ref}
 		class="bbContext {className != '' ? ' ' + className : ''} {kind ? 'kind-' + kind : ''} {size}"
 		class:active={open}
+		class:hasTitle={title}
 		on:click|self|stopPropagation|preventDefault={handleClick}
 		{...$$restProps}
 	>
 		<SvgIcon icon={open && replaceCloseIcon ? 'close' : icon} size={open && replaceCloseIcon ? 'xxxxxs' : iconSize} className="ns ni" />
 		{#if open && $device.desktop}
 			<div class="gs_cmw d-flex flex-column animated animated-fast {contextClass}">
+				{#if title}
+					<div class="gs_cm_title">
+						{title}
+					</div>
+				{/if}
 				<slot />
 				{#if items.length > 0}
 					{#each items as item}
