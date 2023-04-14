@@ -247,8 +247,6 @@
     <Content Include="src\app.html" />
     <Content Include="src\assets\ContentTheme\1\altStyle-1.jpg" />
     <Content Include="src\assets\ContentTheme\1\altStyle-2.jpg" />
-    <Content Include="src\assets\ContentTheme\1\favicon\android-chrome-192x192.png" />
-    <Content Include="src\assets\ContentTheme\1\favicon\android-chrome-512x512.png" />
     <Content Include="src\assets\ContentTheme\1\favicon\apple-touch-icon.png" />
     <Content Include="src\assets\ContentTheme\1\favicon\browserconfig.xml" />
     <Content Include="src\assets\ContentTheme\1\favicon\favicon-16x16.png" />
@@ -275,8 +273,6 @@
     <Content Include="src\assets\ContentTheme\1\webapp-theme.css" />
     <Content Include="src\assets\ContentTheme\2\altStyle-1 - Copy.jpg" />
     <Content Include="src\assets\ContentTheme\2\altStyle-1.jpg" />
-    <Content Include="src\assets\ContentTheme\2\favicon\android-chrome-192x192.png" />
-    <Content Include="src\assets\ContentTheme\2\favicon\android-chrome-512x512.png" />
     <Content Include="src\assets\ContentTheme\2\favicon\apple-touch-icon.png" />
     <Content Include="src\assets\ContentTheme\2\favicon\browserconfig.xml" />
     <Content Include="src\assets\ContentTheme\2\favicon\favicon-16x16.png" />
@@ -298,8 +294,6 @@
     <Content Include="src\assets\ContentTheme\2\terms.htm" />
     <Content Include="src\assets\ContentTheme\2\webapp-theme.css" />
     <Content Include="src\assets\ContentTheme\5\altStyle-1.jpg" />
-    <Content Include="src\assets\ContentTheme\5\favicon\android-chrome-192x192.png" />
-    <Content Include="src\assets\ContentTheme\5\favicon\android-chrome-512x512.png" />
     <Content Include="src\assets\ContentTheme\5\favicon\apple-touch-icon.png" />
     <Content Include="src\assets\ContentTheme\5\favicon\browserconfig.xml" />
     <Content Include="src\assets\ContentTheme\5\favicon\favicon-16x16.png" />
@@ -324,8 +318,6 @@
     <Content Include="src\assets\ContentTheme\5\webapp-theme.css" />
     <Content Include="src\assets\ContentTheme\6\altStyle-1.jpg" />
     <Content Include="src\assets\ContentTheme\6\altStyle-2.jpg" />
-    <Content Include="src\assets\ContentTheme\6\favicon\android-chrome-192x192.png" />
-    <Content Include="src\assets\ContentTheme\6\favicon\android-chrome-512x512.png" />
     <Content Include="src\assets\ContentTheme\6\favicon\apple-touch-icon.png" />
     <Content Include="src\assets\ContentTheme\6\favicon\browserconfig.xml" />
     <Content Include="src\assets\ContentTheme\6\favicon\favicon-16x16.png" />
