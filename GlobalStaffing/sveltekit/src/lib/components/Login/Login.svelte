@@ -114,7 +114,7 @@
 		}, 500);
 	};
 
-	const browserClipboardReadSupport = navigator.clipboard.read !== undefined ? true : false;
+	const browserClipboardReadSupport = navigator && navigator.clipboard && navigator.clipboard.read !== undefined ? true : false;
 	const autoClipboardFAGrab = async () => {
 		if ($LoginInterface.states.enter2fa) {
 			const clipboardContents = await navigator.clipboard.readText();
