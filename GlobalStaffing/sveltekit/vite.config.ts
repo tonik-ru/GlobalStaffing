@@ -112,7 +112,7 @@ const config: UserConfig = {
 		include: ['svelte-qrcode/src/lib/qrcode/index.js']
 	},
 	esbuild: {
-		// drop: production ? ['console', 'debugger'] : []
+		drop: production ? ['console', 'debugger'] : []
 	},
 	build: {
 		emptyOutDir: true
