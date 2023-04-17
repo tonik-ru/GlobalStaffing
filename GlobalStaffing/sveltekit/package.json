@@ -13,7 +13,14 @@
 		"test:unit": "vitest",
 		"lint": "prettier --plugin-search-dir . --check . && eslint .",
 		"format": "prettier --plugin-search-dir . --write .",
-		"icons:viewer": "vite build --config vite.config.iconsViewer.js && sirv iconsViewer --port 5556"
+		"icons:viewer": "vite build --config vite.config.iconsViewer.js && sirv iconsViewer --port 5556",
+		"dev:ios": "run-p dev:start cap-run:ios",
+		"dev:android": "run-p dev:start cap-run:android",
+		"build:android": "run-s build cap-run:android",
+		"build:ios": "run-s build cap-run:ios",
+		"cap-run:android": "cap sync android && cap open android",
+		"cap-run:ios": "cap sync ios && cap open ios",
+		"dev:start": "vite --host --port 5001"
 	},
 	"type": "module",
 	"devDependencies": {
@@ -34,6 +41,7 @@
 		"eslint-plugin-svelte3": "^4.0.0",
 		"lightgallery": "^2.5.0",
 		"mdsvex": "^0.9.3",
+		"npm-run-all": "^4.1.5",
 		"prettier": "^2.8.0",
 		"prettier-plugin-svelte": "^2.8.1",
 		"svelte": "^3.54.0",
