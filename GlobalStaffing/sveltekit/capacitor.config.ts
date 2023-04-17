@@ -6,8 +6,9 @@ const config: CapacitorConfig = {
   webDir: 'build',
   bundledWebRuntime: false,
   server: {
-		hostname: "10.0.2.2:5001"
-	}
+    url: "http://10.0.2.2:5001",
+    cleartext: true
+  }
 };
 
 export default config;
