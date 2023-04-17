@@ -519,14 +519,14 @@ Public Class IncomingTransactionHandler
                     If String.IsNullOrEmpty(toWalletApp.bbWallet) = False Then
                         params.Add(New SqlParameter("@toWalletBB", toWalletApp.bbWallet))
                     End If
-                    params.Add(New SqlParameter("@fromCoinCode", T.Coin.CoinCode))
+                    params.Add(New SqlParameter("@fromCoinCode", eCoin.CoinCode))
                     params.Add(New SqlParameter("@toCoinCode", toWalletApp.bankName))
                     params.Add(New SqlParameter("@fromAmountFiat", fromAmountFiat))
                     params.Add(New SqlParameter("@fromAmount", CoinAmount))
                     params.Add(New SqlParameter("@toAmountFiat", fromAmountFiat))
                     params.Add(New SqlParameter("@toAmount", CoinAmount))
                     params.Add(New SqlParameter("@fromAmountFixed", 1))
-                    params.Add(New SqlParameter("@fromNetwork", T.Coin.Network))
+                    params.Add(New SqlParameter("@fromNetwork", eCoin.Network))
                     params.Add(New SqlParameter("@network", toWalletApp.Network))
 
                     params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
