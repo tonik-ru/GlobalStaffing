@@ -35,7 +35,7 @@
 			let newParams = $route.params;
 			delete newParams['s'];
 			delete newParams['d'];
-			gotoAdvanced($page.url.pathname, newParams, { replaceState: true, replaceParams: true });
+			gotoAdvanced($page.url.pathname, newParams, { replaceState: true, replaceParams: true, noScroll:true });
 		}
 
 		if (!$PaymentsInterface.objects.fromAccounts.length) {
@@ -52,7 +52,7 @@
 		setTimeout(() => {
 			// timeout because sometimes link is pressed in wizard which $goto other page with possible other param and this $goto was overwritting that redirect
 			let params = deleteParams({ w: ['pay', 'transfer'] }, true);
-			gotoAdvanced($page.url.pathname, { ...params }, { replaceState: true });
+			gotoAdvanced($page.url.pathname, { ...params }, { replaceState: true, noScroll:true });
 		}, 50);
 	});
 
@@ -83,7 +83,7 @@
 
 	const handleTypeLoad = (type: number) => {
 		if (($route.params.w != 'pay' && $route.params.w != 'transfer') || ($route.params.w == 'pay' && type != 1) || ($route.params.w == 'transfer' && type != 0)) {
-			gotoAdvanced($page.url.pathname, { w: type == 1 ? 'pay' : 'transfer' }, { replaceState: $route.modalComponent.fullscreenModals > 0 ? true : false, replaceParams: true });
+			gotoAdvanced($page.url.pathname, { w: type == 1 ? 'pay' : 'transfer' }, { replaceState: $route.modalComponent.fullscreenModals > 0 ? true : false, replaceParams: true, noScroll:true });
 			//...$route.params,
 		}
 	};

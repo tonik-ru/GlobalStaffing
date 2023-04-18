@@ -61,7 +61,8 @@ const AccountsMethods: iAccountsMethods2 = {
 			timestamp: 0
 		},
 		machinesPendingBalance: {},
-		detailsTransactions: undefined
+		detailsTransactions: undefined,
+		forwardToWallets: [] as iAccountView3[],
 	},
 	modals: {
 		NFTModal: {
@@ -71,6 +72,7 @@ const AccountsMethods: iAccountsMethods2 = {
 		modifyNFTPayments: {
 			open: false,
 			selectedID: 0,
+			forwardToID : 0,
 			owners: []
 		},
 		HelpDeskModal: {
@@ -835,9 +837,9 @@ export class Accounts {
 				  }
 				: null,
 			{},
-			(sub.type == eAccountType.IncomeWallet || sub.type == eAccountType.StorageWallet) && !sub.isCreditAccount
-				? { text: 'Set Auto-Forward', value: sub.id, onClick: () => appSettings(sub.appID) }
-				: null,
+			// (sub.type == eAccountType.IncomeWallet || sub.type == eAccountType.StorageWallet) && !sub.isCreditAccount
+			// 	? { text: 'Set Auto-Forward', value: sub.id, onClick: () => appSettings(sub.appID) }
+			// 	: null,
 
 			// { text: 'Edit Account', value: sub.id, onClick: () => accountEdit(sub) }, // disabling for subaccounts
 			sub.isRemoveAllowed

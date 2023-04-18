@@ -920,7 +920,7 @@ export const getForwardToAccounts = async (idToExclude?: number) => {
 
 	const wallets: iAccountView3[] = [];
 	for (const account of _accounts) {
-		if (idToExclude && (account.id === idToExclude || account.appID === idToExclude)) continue;
+		if (idToExclude && (account.id === idToExclude || account.appID === idToExclude) || account.subAccount) continue;
 		if (account.type == eAccountType.IncomeWallet || account.type == eAccountType.StorageWallet) wallets.push(account);
 	}
 

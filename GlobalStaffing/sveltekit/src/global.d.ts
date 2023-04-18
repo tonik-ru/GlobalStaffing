@@ -1608,6 +1608,7 @@ declare global {
 		transactions: iDashboardTransactions;
 		machinesPendingBalance: Record<string, { pendingCoin: number; pendingFiat: number }>;
 		detailsTransactions: iDashboardTransactions | undefined;
+		forwardToWallets: iAccountView3[];
 	}
 
 	interface iDashboardFilters {
@@ -1639,6 +1640,7 @@ declare global {
 			modifyNFTPayments: {
 				open: boolean;
 				selectedID: number;
+				forwardToID : number
 				owners: iNFTOwner[];
 			};
 			HelpDeskModal: {
@@ -1828,7 +1830,7 @@ declare global {
 		class?: string;
 		value?: string | number;
 		icon?: string;
-		onClick?: () => void;
+		onClick?: (e?) => void;
 	}
 
 	interface iDataGridDynamicHeader {

@@ -180,7 +180,7 @@
 			});
 		}
 		if (onMountURLParameter && typeof onMountURLParameter == 'object') {
-			gotoAdvanced($page.url.pathname, { ...$route.params, [Object.keys(onMountURLParameter)[0]]: Object.values(onMountURLParameter)[0] });
+			gotoAdvanced($page.url.pathname, { ...$route.params, [Object.keys(onMountURLParameter)[0]]: Object.values(onMountURLParameter)[0] }, {noScroll:true});
 		}
 		document.addEventListener('click', documentClick, true);
 		isMounted = true;
@@ -215,7 +215,7 @@
 		if (onDestroyURLParameter && typeof onDestroyURLParameter == 'object') {
 			let key = Object.keys(onDestroyURLParameter)[0];
 			let params = deleteParams({ [key]: null }, true);
-			gotoAdvanced($page.url.pathname, { ...params });
+			gotoAdvanced($page.url.pathname, { ...params }, {noScroll:true});
 		}
 	});
 

@@ -22,8 +22,8 @@
 	import { FormatString, round } from '$lib/services/utilities/format';
 	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
 	import QR from '../Invoices/QR.svelte';
-	import { Accounts, Transactions, accountActivity, NFTs, MachinesData, AccountsInterface, NFTContracts } from './services';
-	import { appSettings } from '../Accounts/services';
+	import { Accounts, Transactions, accountActivity, NFTs, MachinesData, AccountsInterface as DashboardAccountsInterface, NFTContracts } from './services';
+	import { appSettings, getForwardToAccounts } from '../Accounts/services';
 	import NFTType from './NFTType.svelte';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import PendingTransaction from './PendingTransaction.svelte';
@@ -77,6 +77,9 @@
 	let isMounted = false;
 	onMount(async () => {
 		if (account && account.nfts && account.nfts.length > 0) {
+
+			$DashboardAccountsInterface.objects.forwardToWallets = await getForwardToAccounts();
+			
 			tippyIntance = delegate('body', {
 				target: '[data-t]',
 				content: (reference: any) => {
@@ -94,6 +97,8 @@
 		await activity(walletAddress, activityDays);
 
 		getForwardAccountName();
+
+
 
 		if (account && account.coins) {
 			for (let dc of account.coins) {
@@ -118,7 +123,7 @@
 	};
 
 	const getItems = () => {
-		return $accountsIncludingSub.filter((a: iAccountView3) => a.isTransferAllowed && !a.nftStore && !a.multiCoin && !a.isCreditAccount);
+		return $accountsIncludingSub.filter((a: iAccountView3) => a.isTransferAllowed && !a.nftStore && !a.multiCoin && !a.isCreditAccount && a.type !== eAccountType.InterestWalet);
 	};
 </script>
 
@@ -199,12 +204,12 @@
 										<Button text="Set Auto-Forward" icon="forward" size="xxs" kind="default" className="round mt-2 das-s" iconClass="text-success" onClick={() => appSettings(account.appID)} />
 									{/if}
 
-									{#if $AccountsInterface.objects.machinesPendingBalance && $AccountsInterface.objects.machinesPendingBalance[account.coins[0].coinCode]}
+									{#if $DashboardAccountsInterface.objects.machinesPendingBalance && $DashboardAccountsInterface.objects.machinesPendingBalance[account.coins[0].coinCode]}
 										<span class="d-flex gap-2 ai-c">
 											<span class="fs90 text-muted jc-c">Pending Balance:</span>
 											<span class="t-6">
-												{FormatString.Currency($AccountsInterface.objects.machinesPendingBalance[account.coins[0].coinCode].pendingFiat)}
-												<span class="fs80 lh-1">{$AccountsInterface.objects.machinesPendingBalance[account.coins[0].coinCode].pendingCoin} {account.coins[0].coinCode}</span>
+												{FormatString.Currency($DashboardAccountsInterface.objects.machinesPendingBalance[account.coins[0].coinCode].pendingFiat)}
+												<span class="fs80 lh-1">{$DashboardAccountsInterface.objects.machinesPendingBalance[account.coins[0].coinCode].pendingCoin} {account.coins[0].coinCode}</span>
 											</span>
 										</span>
 									{/if}
@@ -244,7 +249,7 @@
 				<div class="m_balanceError bg-white p-3 shadow-ticket b-r mt-3">
 					<div class="d-flex flex-row jc-between ai-c mb-3">
 						<h6 class="m0 p0"><SvgIcon icon="warning-red" size={14} /> Balance Error</h6>
-						<Button kind="danger round" size="xs" text="Help" icon="helpdesk" onClick={() => ($AccountsInterface.modals.HelpDeskModal.open = true)} />
+						<Button kind="danger round" size="xs" text="Help" icon="helpdesk" onClick={() => ($DashboardAccountsInterface.modals.HelpDeskModal.open = true)} />
 					</div>
 					<div class="db w100">
 						{account.balanceLastError}
@@ -332,7 +337,9 @@
 											<Button icon="pdf" iconSize={20} size="xs" kind="default" className="round nft_c_btn" text="Contracts" onClick={() => core.getNFTContract(nft)} />
 										</svelte:fragment> -->
 									</HoverMenu>
-									<Context items={[{ text: 'Change Hosting Payments Wallet', onClick: () => coreAccounts.modifyNFTPaymentsAccount(nft, account) }]} size="xs" />
+									<Context items={[
+										{ text: 'Change Hosting Payments Wallet', onClick: () => coreAccounts.modifyNFTPaymentsAccount(nft, account) }
+										]} size="xs" />
 									<!-- {#if data.nftStore}
 						<Button text="Change Payments Account" size="md" className="btn-md-sm" kind="default round btn-w1" onClick={() => coreAccounts.modifyNFTPaymentsAccount()} />
 					{/if} -->
@@ -581,21 +588,21 @@
 	</svelte:component>
 {/if}
 
-{#if $AccountsInterface.modals.HelpDeskModal.open}
+{#if $DashboardAccountsInterface.modals.HelpDeskModal.open}
 	<ModalHandler
 		type="helpdesk"
 		taskID={1}
 		componentClass="shadow-none"
 		kind="crystal"
 		on:close={() => core.helpClickExit()}
-		bind:open={$AccountsInterface.modals.HelpDeskModal.open}
+		bind:open={$DashboardAccountsInterface.modals.HelpDeskModal.open}
 		addonData={{ transactionID: accountID, lastError: 'data.lastError', balanceLastError: balanceLastError }}
 	/>
 {/if}
 
-{#if $AccountsInterface.modals.NFTModal.modalOpen}
+{#if $DashboardAccountsInterface.modals.NFTModal.modalOpen}
 	<ModalHandler
-		bind:open={$AccountsInterface.modals.NFTModal.modalOpen}
+		bind:open={$DashboardAccountsInterface.modals.NFTModal.modalOpen}
 		width={400}
 		title="Modify Payment"
 		actionText="Confirm"
@@ -605,12 +612,12 @@
 		keepOpen={false}
 		on:submit={() =>
 			coreAccounts.modifyMinWithdrawal(
-				$NFTs[$AccountsInterface.modals.NFTModal.nftIndex].id,
-				$NFTs[$AccountsInterface.modals.NFTModal.nftIndex].poolMinWithdrawAmount,
-				$NFTs[$AccountsInterface.modals.NFTModal.nftIndex].coinCode
+				$NFTs[$DashboardAccountsInterface.modals.NFTModal.nftIndex].id,
+				$NFTs[$DashboardAccountsInterface.modals.NFTModal.nftIndex].poolMinWithdrawAmount,
+				$NFTs[$DashboardAccountsInterface.modals.NFTModal.nftIndex].coinCode
 			)}
 		on:clickclose={() => {
-			$NFTs[$AccountsInterface.modals.NFTModal.nftIndex].poolMinWithdrawAmount = coreAccounts.currentMinWithdraw;
+			$NFTs[$DashboardAccountsInterface.modals.NFTModal.nftIndex].poolMinWithdrawAmount = coreAccounts.currentMinWithdraw;
 		}}
 	>
 		<div class="d-flex jc-between gap-2 mb-2">
@@ -619,11 +626,11 @@
 		</div>
 		<div class="d-flex jc-between gap-2 mb-4">
 			<div class="text-muted text-start">Current Payment</div>
-			<div class="t-6 text-end">{coreAccounts.currentMinWithdraw} {$NFTs[$AccountsInterface.modals.NFTModal.nftIndex].coinCode}</div>
+			<div class="t-6 text-end">{coreAccounts.currentMinWithdraw} {$NFTs[$DashboardAccountsInterface.modals.NFTModal.nftIndex].coinCode}</div>
 		</div>
 
 		<ToggleButton
-			bind:selectedValue={$NFTs[$AccountsInterface.modals.NFTModal.nftIndex].poolMinWithdrawAmount}
+			bind:selectedValue={$NFTs[$DashboardAccountsInterface.modals.NFTModal.nftIndex].poolMinWithdrawAmount}
 			spread
 			items={[
 				{ text: 0.001, value: 0.001 },
@@ -635,9 +642,9 @@
 	</ModalHandler>
 {/if}
 
-{#if $AccountsInterface.modals.modifyNFTPayments.open}
+{#if $DashboardAccountsInterface.modals.modifyNFTPayments.open}
 	<ModalHandler
-		bind:open={$AccountsInterface.modals.modifyNFTPayments.open}
+		bind:open={$DashboardAccountsInterface.modals.modifyNFTPayments.open}
 		title="Hosting Payments Wallet"
 		actionText="Confirm"
 		singleAction={false}
@@ -645,7 +652,7 @@
 		width={450}
 		on:submit={() => coreAccounts.saveNFTPaymentsAccount(account)}
 	>
-		<div class="d-flex flex-column gap-2 flex-wrap">
+		<div class="d-flex flex-column gap-2 flex-wrap mb-3">
 			<Dropdown
 				label="Paying Wallet"
 				forceDefault={[{ displayNameShort: 'Automatic', id: 0 }]}
@@ -654,7 +661,17 @@
 				placeholder="Select paying wallet"
 				items={getItems()}
 				itemsConstructor="text:displayNameShort,value:id"
-				bind:selectedValue={$AccountsInterface.modals.modifyNFTPayments.selectedID}
+				bind:selectedValue={$DashboardAccountsInterface.modals.modifyNFTPayments.selectedID}
+			/>
+		</div>
+		<div class="d-flex flex-column gap-2 flex-wrap">
+			<Dropdown
+				label="Auto-Forward To"
+				forceDefault={[{ displayNameShort: 'Off', id: 0 }]}
+				search
+				items={$DashboardAccountsInterface.objects.forwardToWallets}
+				itemsConstructor="text:displayNameShort,value:id"
+				bind:selectedValue={$DashboardAccountsInterface.modals.modifyNFTPayments.forwardToID}
 			/>
 		</div>
 	</ModalHandler>
