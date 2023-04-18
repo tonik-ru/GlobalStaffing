@@ -331,7 +331,7 @@
 				}
 			});
 
-			if (sItem < 0 && selectedValue === undefined) {
+			if (sItem < 0 && selectedValue === undefined && !placeholder) {
 				if (preselectItem !== false && typeof preselectItem == 'number' && preselectItem > 0 && items[preselectItem]) {
 					selectedValue = items[preselectItem][itemValueKey];
 					sItem = preselectItem;

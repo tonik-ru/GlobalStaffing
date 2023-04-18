@@ -156,9 +156,6 @@
 				{#if $permissions.activity}
 					<Card delay={100} icon="mc-recurringdeposit" onKeyup={handleKeyUp2('/activity')} onClick={() => handleGoTo('/activity')} menuTitle="Activity" />
 				{/if}
-				{#if $permissions.reports}
-					<Card delay={300} icon="mc-recurringdeposit" onKeyup={handleKeyUp2('/reports')} onClick={() => handleGoTo('/reports')} menuTitle="Reports" />
-				{/if}
 				{#if $device.desktop}
 					<Card delay={120} icon="mc-settings" onKeyup={handleKeyUp2('/settings')} onClick={() => handleGoTo('/settings')} menuTitle="Settings" />
 				{/if}

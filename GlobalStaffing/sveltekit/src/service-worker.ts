@@ -1,9 +1,12 @@
+/// <reference no-default-lib="true"/>
+/// <reference lib="esnext" />
+/// <reference lib="webworker" />
 /// <reference types="@sveltejs/kit" />
 import { build, files, version } from '$service-worker';
+declare const self: ServiceWorkerGlobalScope;
 
 // Create a unique cache name for this deployment
 const CACHE = `cache-${version}`;
-
 const ASSETS = [
 	...build, // the app itself
 	...files // everything in `static`
@@ -16,11 +19,13 @@ const ASSETS = [
 // 	return true;
 // });
 
+
 self.addEventListener('install', (event: any) => {
 	// Create a new cache and add all files to it
 	async function addFilesToCache() {
 		const cache = await caches.open(CACHE);
 		await cache.addAll(ASSETS);
+		await self.skipWaiting();
 	}
 
 	event.waitUntil(addFilesToCache());
@@ -32,6 +37,7 @@ self.addEventListener('activate', (event: any) => {
 		for (const key of await caches.keys()) {
 			if (key !== CACHE) await caches.delete(key);
 		}
+		console.log("rmv_o_chs")
 	}
 
 	event.waitUntil(deleteOldCaches());

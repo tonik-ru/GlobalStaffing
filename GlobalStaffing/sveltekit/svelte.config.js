@@ -12,7 +12,7 @@ const config = {
 	// }),
 	kit: {
 		adapter: adapter({
-			fallback: 'index.html',
+			fallback: 'app.html', // SET TO APP.HTML for SW old cache reasons, add default document type app.html in IIS to run locally!
 			pages: 'build',
 			assets: 'build'
 		}),

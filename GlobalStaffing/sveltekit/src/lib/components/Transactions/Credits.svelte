@@ -8,6 +8,7 @@
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { Regex } from '$lib/services/utilities/regex';
 	import { cTransactionType, eAccountType } from '$lib/services/misc/types';
+	import { goto } from '$app/navigation';
 
 	const core = new Transactions();
 
@@ -149,7 +150,7 @@
 
 			{#if $TransactionsInterface.ui.accountType !== _eAccountType.DebitCard}
 				<div class="d-flex ms-auto ai-e gap-1">
-					<Dropdown
+					<!-- <Dropdown
 						className="wfc"
 						bind:selectedValue={$ReportsInterface.reports.downloadType}
 						items={[
@@ -159,7 +160,8 @@
 							{ text: 'Excel', value: 5 }
 						]}
 					/>
-					<Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => core.dl()} />
+					<Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => core.dl()}  /> -->
+						<Button text="Go to reports" kind="default" onClick={()=>goto("/backoffice/reports")} />
 				</div>
 			{/if}
 		</div>

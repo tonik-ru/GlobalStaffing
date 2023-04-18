@@ -517,6 +517,9 @@ interface iAccountView3 extends iAccountView2 {
 	subAccounts: Array<iAccountView3>;
 
 	forwardToGroupID: number;
+
+	isRemoveAllowed: boolean;
+
 }
 
 interface iApp {

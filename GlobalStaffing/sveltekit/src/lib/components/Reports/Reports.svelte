@@ -23,7 +23,6 @@
 	});
 </script>
 
-<div class="container">
 	{#if isMounted}
 		<div class:col-4={$device.desktop}>
 			<Dropdown
@@ -92,4 +91,3 @@
 	{:else}
 		<ActivityLoader />
 	{/if}
-</div>

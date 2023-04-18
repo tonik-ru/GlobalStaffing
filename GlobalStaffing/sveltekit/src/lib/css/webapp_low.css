@@ -189,6 +189,8 @@ html.no_flexgap .gap-y-5 > * + * {
 	animation-delay: 0;
 	animation-fill-mode: forwards;
 }
+
+
 .loadingAnimationSmall::before,
 .loadingAnimation::before,
 .CheckoutMainPanel #loadingOverlay::before {
@@ -291,6 +293,9 @@ html.no_flexgap .gap-y-5 > * + * {
 .loadingAnimation.db-i {
 	opacity: 1;
 	visibility: visible;
+	animation: fadeIn 0.3s;
+	animation-delay: 0;
+	animation-fill-mode: forwards;
 }
 .loadingAnimation.no-trans {
 	background: White;
