@@ -23,7 +23,7 @@
 	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
 	import QR from '../Invoices/QR.svelte';
 	import { Accounts, Transactions, accountActivity, NFTs, MachinesData, AccountsInterface as DashboardAccountsInterface, NFTContracts } from './services';
-	import { appSettings, getForwardToAccounts } from '../Accounts/services';
+	import { appSettings, getForwardToAccounts, getApps } from '../Accounts/services';
 	import NFTType from './NFTType.svelte';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import PendingTransaction from './PendingTransaction.svelte';
@@ -32,7 +32,7 @@
 	import { fly } from 'svelte/transition';
 	import { delegate, type DelegateInstance, type Props } from 'tippy.js';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
-	import { eAccountType } from '$lib/services/misc/types';
+	import { eAccountType, eAppLockType } from '$lib/services/misc/types';
 
 	export let open = false;
 	export let data: iAccountView3;
@@ -75,11 +75,10 @@
 	let accountID = account ? account.id : '';
 
 	let isMounted = false;
+	let nftAppID = 0;
 	onMount(async () => {
 		if (account && account.nfts && account.nfts.length > 0) {
 
-			$DashboardAccountsInterface.objects.forwardToWallets = await getForwardToAccounts();
-			
 			tippyIntance = delegate('body', {
 				target: '[data-t]',
 				content: (reference: any) => {
@@ -125,6 +124,15 @@
 	const getItems = () => {
 		return $accountsIncludingSub.filter((a: iAccountView3) => a.isTransferAllowed && !a.nftStore && !a.multiCoin && !a.isCreditAccount && a.type !== eAccountType.InterestWalet);
 	};
+
+	const nftAppForwardToPopup = async () => {
+		const apps = await getApps();
+		const _accountID = account.appID;
+		const NFTapp = apps.find((a:iApp) => a.id === _accountID && a.lockedType === eAppLockType.NftStorage);
+		if (!NFTapp) return;
+		$DashboardAccountsInterface.objects.forwardToWallets = await getForwardToAccounts();
+		await appSettings(NFTapp.id)
+	}
 </script>
 
 {#if isMounted && open && account}
@@ -261,7 +269,12 @@
 
 			{#if $NFTs.length > 0}
 				<div class="nftCollection mt-4 {$device.mobile ? '' : 'p-4'} p-md-0 mb-4">
-					<h6 class="mb-3 mpx-3">Mining Machines</h6>
+
+					<div class="d-flex flex-row jc-between">
+						<h6 class="mb-3 mpx-3">Mining Machines</h6>
+						<Button text="Set Auto-Forward" icon="forward" iconClass="text-success" kind="default" size="xs" className="round" onClick={()=> nftAppForwardToPopup()} />
+
+					</div>
 
 					<DataGrid kind="minimal" flex={true} className="mb-0" componentClass="tlf">
 						<Device type="desktop,tablet">
