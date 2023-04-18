@@ -140,12 +140,12 @@
 	{#if appStarted}
 		{#if isProduction}
 			<link rel="stylesheet" href="/ContentTheme/{$themeID}/webapp-theme-__AppVersionND__.css?v=__AppVersion__" />
-			<link rel="apple-touch-icon" sizes="180x180" href="/ContentTheme/{$themeID}/favicon/apple-touch-icon.png" />
-			<link rel="icon" type="image/png" sizes="32x32" href="/ContentTheme/{$themeID}/favicon/favicon-32x32.png" />
-			<link rel="icon" type="image/png" sizes="16x16" href="/ContentTheme/{$themeID}/favicon/favicon-16x16.png" />
-			<link rel="mask-icon" href="/ContentTheme/{$themeID}/favicon/safari-pinned-tab.svg" color={themeSettings.maskIconColor} />
-			<link rel="shortcut icon" href="/ContentTheme/{$themeID}/favicon/favicon.ico" />
-			<link rel="manifest" href="/ContentTheme/{$themeID}/favicon/manifest.json" />
+			<link rel="apple-touch-icon" sizes="180x180" href="/ContentTheme/{$themeID}/favicon/apple-touch-icon.png?v=__AppVersion__" />
+			<link rel="icon" type="image/png" sizes="32x32" href="/ContentTheme/{$themeID}/favicon/favicon-32x32.png?v=__AppVersion__" />
+			<link rel="icon" type="image/png" sizes="16x16" href="/ContentTheme/{$themeID}/favicon/favicon-16x16.png?v=__AppVersion__" />
+			<link rel="mask-icon" href="/ContentTheme/{$themeID}/favicon/safari-pinned-tab.svg?v=__AppVersion__" color={themeSettings.maskIconColor} />
+			<link rel="shortcut icon" href="/ContentTheme/{$themeID}/favicon/favicon.ico?v=__AppVersion__" />
+			<link rel="manifest"  crossorigin="use-credentials" href="/ContentTheme/{$themeID}/favicon/manifest.json?v=__AppVersion__" />
 		{:else}
 			<link rel="stylesheet" href="{assets}/ContentTheme/{$themeID}/webapp-theme.css" />
 			<link rel="apple-touch-icon" sizes="180x180" href="{assets}/ContentTheme/{$themeID}/favicon/apple-touch-icon.png" />
@@ -153,7 +153,7 @@
 			<link rel="icon" type="image/png" sizes="16x16" href="{assets}/ContentTheme/{$themeID}/favicon/favicon-16x16.png" />
 			<link rel="mask-icon" href="{assets}/ContentTheme/{$themeID}/favicon/safari-pinned-tab.svg" color={themeSettings.maskIconColor} />
 			<link rel="shortcut icon" href="{assets}/ContentTheme/{$themeID}/favicon/favicon.ico" />
-			<link rel="manifest" href="{assets}/ContentTheme/{$themeID}/favicon/manifest.json" />
+			<link rel="manifest"  crossorigin="use-credentials" href="{assets}/ContentTheme/{$themeID}/favicon/manifest.json" />
 		{/if}
 
 		<!-- PWA COLORS AND ICONS -->

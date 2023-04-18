@@ -4,28 +4,6 @@
 		<meta charset="utf-8" />
 		<!-- <link rel="icon" href="%sveltekit.assets%/favicon.png" /> -->
 		<meta name="viewport" content="width=device-width" />
-
-		<!-- <script>
-			if (window.navigator && navigator.serviceWorker) {
-				let cleared = false;
-					navigator.serviceWorker.getRegistrations().then(function (registrations) {
-						for (const registration of registrations) {
-							console.log("registersw",registration.active.scriptURL.includes('sw.js'))
-							if (registration && registration.active.scriptURL.includes('sw.js')) {
-								registration.unregister();
-								caches.keys().then(function(names) {
-									for (let name of names)
-										caches.delete(name);
-								});
-								cleared = true;
-							}
-						}
-					})	
-					if (cleared) {
-						window.location.reload();
-					}
-				}	
-		</script> -->
 		<script>
 			function getCookie(name) {
 				const value = '; ' + document.cookie;
