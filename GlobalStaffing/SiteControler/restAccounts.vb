@@ -392,7 +392,7 @@ Public Class restAccounts
                             End If
                         End If
 
-                        If app.coins?.Count = 0 Then
+                        If app.coins?.Count = 0 AndAlso app.lockedType <> eAppLockType.NftStorage Then
                             'If app.network <> "ETH" AndAlso app.network <> "BTC" Then
                             If Not WalletPoolMgr.IsSupportedNetwork(app.network) OrElse Not IsAllowedNetwork(app.network, ActiveCustomer) Then
                                 errors.Add(New DataItem With {.ID = "cboNetwork", .Value = "Wallet Network is not valid"})
@@ -401,7 +401,7 @@ Public Class restAccounts
                             If app.network <> "ETH" AndAlso app.clearGas <> eChoice.No Then
                                 errors.Add(New DataItem With {.ID = "cboclearGas", .Value = "Threat monitor available for ERC20 tokens only"})
                             End If
-                        Else
+                        ElseIf app.lockedType <> eAppLockType.NftStorage Then
                             For Each coin In app.coins
                                 'If coin.network <> "ETH" AndAlso coin.network <> "BTC" Then
                                 If Not WalletPoolMgr.IsSupportedNetwork(coin.network) OrElse Not IsAllowedNetwork(coin.network, ActiveCustomer) Then
