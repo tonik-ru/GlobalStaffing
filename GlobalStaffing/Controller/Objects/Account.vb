@@ -233,7 +233,7 @@ Public Class Account
                 Case eAccountType.IncomeWallet, eAccountType.InterestWalet
                     Return True
                 Case eAccountType.StorageWallet
-                    Return (PrivateKeyID <> "" OrElse BBSecretKeyID <> "" Or Provider = eNetworkProvider.Wyre) And Not isCreditAccount
+                    Return (PrivateKeyID <> "" OrElse BBSecretKeyID <> "" OrElse Provider = eNetworkProvider.Wyre) AndAlso Not isCreditAccount
                 Case Else
                     Return False
             End Select

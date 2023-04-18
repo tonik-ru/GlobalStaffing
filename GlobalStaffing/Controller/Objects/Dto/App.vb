@@ -62,6 +62,7 @@
         proxyID = Common.ConvertInteger(R("proxyID"))
         archiveDate = Common.ConvertDate(R("archiveDate"))
         locked = Common.ConvertBoolean(R("locked"))
+        lockedType = Common.ConvertBoolean(R("lockedType"))
         autoReplenish = Common.ConvertBoolean(R("autoReplinish"))
         autoReplinishMinTrigger = Common.ConvertDecimal(R("autoReplinishMinTrigger"))
         autoReplinishAmount = Common.ConvertDecimal(R("autoReplinishAmount"))

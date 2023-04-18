@@ -354,7 +354,7 @@ Public Class restTransactions
     End Function
 
 
-    Public Shared Function RequestInvoicePayment(customer As Customer, invoiceId As Integer, publicId As String, amountFiat As Decimal) As List(Of InvoiceCoin)
+    Public Shared Function RequestInvoicePayment(customer As Customer, invoiceId As Integer, publicId As String, amountFiat As Decimal, payFromAccount As Account) As List(Of InvoiceCoin)
         Dim inv = LoadInvoices(invoiceId, publicId, customer)(0)
         If inv.totalValue < amountFiat OrElse amountFiat <= 0 Then
             Throw New gsException("Invalid Amount")
@@ -406,10 +406,18 @@ Public Class restTransactions
         }
 
         Dim coins As New List(Of ExchangeService.InvoiceCurrency)
-        coins.Add(New ExchangeService.InvoiceCurrency With {.Decimals = 8, .Asset = New ExchangeService.AssetInfo With {.Asset = ExchangeService.Asset.BTC, .ContractAddress = ""}, .AmountSuffixDigits = 3, .ExtraChargePercent = 2, .ExpireDate = Now.AddHours(2)})
-        coins.Add(New ExchangeService.InvoiceCurrency With {.Asset = New ExchangeService.AssetInfo With {.Asset = ExchangeService.Asset.USDC, .ContractAddress = ""}, .AmountSuffixDigits = 3, .ExtraChargePercent = 0.1, .ExpireDate = Now.AddMinutes(45)})
-        coins.Add(New ExchangeService.InvoiceCurrency With {.Decimals = 8, .Asset = New ExchangeService.AssetInfo With {.Asset = ExchangeService.Asset.ETH, .ContractAddress = ""}, .AmountSuffixDigits = 3, .ExtraChargePercent = 2, .ExpireDate = Now.AddMinutes(45)})
-        coins.Add(New ExchangeService.InvoiceCurrency With {.Asset = New ExchangeService.AssetInfo With {.Asset = ExchangeService.Asset.USDT, .ContractAddress = ""}, .AmountSuffixDigits = 3, .ExtraChargePercent = 0.1, .ExpireDate = Now.AddMinutes(45)})
+        If payFromAccount Is Nothing OrElse payFromAccount.CoinCode = "BTC" Then
+            coins.Add(New ExchangeService.InvoiceCurrency With {.Decimals = 8, .Asset = New ExchangeService.AssetInfo With {.Asset = ExchangeService.Asset.BTC, .ContractAddress = ""}, .AmountSuffixDigits = 3, .ExtraChargePercent = 2, .ExpireDate = Now.AddHours(2)})
+        End If
+        If payFromAccount Is Nothing OrElse payFromAccount.CoinCode = "USDC" Then
+            coins.Add(New ExchangeService.InvoiceCurrency With {.Asset = New ExchangeService.AssetInfo With {.Asset = ExchangeService.Asset.USDC, .ContractAddress = ""}, .AmountSuffixDigits = 3, .ExtraChargePercent = 0.1, .ExpireDate = Now.AddMinutes(45)})
+        End If
+        If payFromAccount Is Nothing OrElse payFromAccount.CoinCode = "ETH" Then
+            coins.Add(New ExchangeService.InvoiceCurrency With {.Decimals = 8, .Asset = New ExchangeService.AssetInfo With {.Asset = ExchangeService.Asset.ETH, .ContractAddress = ""}, .AmountSuffixDigits = 3, .ExtraChargePercent = 2, .ExpireDate = Now.AddMinutes(45)})
+        End If
+        If payFromAccount Is Nothing OrElse payFromAccount.CoinCode = "USDT" Then
+            coins.Add(New ExchangeService.InvoiceCurrency With {.Asset = New ExchangeService.AssetInfo With {.Asset = ExchangeService.Asset.USDT, .ContractAddress = ""}, .AmountSuffixDigits = 3, .ExtraChargePercent = 0.1, .ExpireDate = Now.AddMinutes(45)})
+        End If
 
         Dim xx As New ExchangeService.CreateExchangeTaskForInvoiceRequest With {
             .ExchangeRequest = r,
@@ -443,11 +451,11 @@ Public Class restTransactions
                                                     Case ExchangeService.Asset.ETH
                                                         Return z.CoinCode = "ETH" AndAlso z.Network = "ETH"
                                                     Case ExchangeService.Asset.USDC
-                                                        Return z.CoinCode = "USDC" And z.Network = "ETH"
+                                                        Return z.CoinCode = "USDC" AndAlso z.Network = "ETH"
                                                     Case ExchangeService.Asset.USDT
-                                                        Return z.CoinCode = "USDT" And z.Network = "ETH"
+                                                        Return z.CoinCode = "USDT" AndAlso z.Network = "ETH"
                                                     Case Else
-                                                        Return 1 = 0
+                                                        Return False
                                                 End Select
                                             End Function)
 
@@ -466,7 +474,21 @@ Public Class restTransactions
             End If
 
             Dim fiat As Decimal = CoinRates.ConvertAmountAsync(C.CoinCode, inv.toCustonmerCoinCode, x.ExactAmount / CDec(Math.Pow(10, C.Decimals))).GetAwaiter.GetResult
-            coin.currencies.Add(New InvoiceCurrency With {
+            If payFromAccount IsNot Nothing Then
+                coin.currencies.Add(New InvoiceCurrency With {
+                                .coinCode = C.CoinCode,
+                                .amount = x.ExactAmount,
+                                .amountFormatted = x.ExactAmount / CDec(Math.Pow(10, C.Decimals)),
+                                .depositAddress = inv.toWalletAddress,
+                                .network = inv.toNetwork,
+                                .networkName = "",
+                                .expireInSeconds = 0,
+                                .isDefault = (C.Network = x.Network),
+                                .amountFiat = fiat,
+                                .amountFiatFormatted = FormatCurrency(fiat)
+                        })
+            Else
+                coin.currencies.Add(New InvoiceCurrency With {
                                 .coinCode = C.CoinCode,
                                 .amount = x.ExactAmount,
                                 .amountFormatted = x.ExactAmount / CDec(Math.Pow(10, C.Decimals)),
@@ -478,6 +500,7 @@ Public Class restTransactions
                                 .amountFiat = fiat,
                                 .amountFiatFormatted = FormatCurrency(fiat)
                         })
+            End If
         Next
 
         output.ForEach(Function(x)
@@ -489,7 +512,11 @@ Public Class restTransactions
 
     Public Shared Function RequestInvoicePayment(Request As HttpRequestMessage, req As RequestInvoicePaymentInput) As HttpResponseMessage
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
-        Dim output As List(Of InvoiceCoin) = RequestInvoicePayment(ActiveCustomer, 0, req.publicID, req.amountFiat)
+        Dim fromAccount As Account = Nothing
+        If req.fromAccountID Then
+            fromAccount = ActiveCustomer.Accounts.FindAccount(req.fromAccountID)
+        End If
+        Dim output As List(Of InvoiceCoin) = RequestInvoicePayment(ActiveCustomer, 0, req.publicID, req.amountFiat, fromAccount)
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")

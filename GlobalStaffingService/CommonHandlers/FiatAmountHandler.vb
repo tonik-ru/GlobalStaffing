@@ -1,22 +1,11 @@
 ﻿Imports System.Data.SqlClient
 
-<WorkingPeriod(900)>
+<WorkingPeriod(300)>
 Public Class FiatAmountHandler
     Inherits CommonHandlerBase
 
     Protected Overrides Async Function RunAsync() As Task
-        Dim DT = Await GlobalStaffing.DB.ExecuteTextDTAsync(CN,
-"select t.*, c.FiatCode, tp.createDate createDateParent
-From transactions t
-	inner join customer c on t.customerID=c.id
-	left join transactions tp on t.parentTransactionID = tp.id
-where t.id>73000 AND t.fromAmount >= 0 and (((abs(t.fromamount-t.fromamountfiat)<0.001 and t.fromcoincode!='usdc' and t.fromCoinCode !='usdt' and t.fromAmount >0 and t.fromCoinCode !='bbwcr' and t.fromCoinCode !='bbwcp' AND t.fromAmountFiat > 0) or
-	(t.toCoinCode !='usdc' and t.toCoinCode !='usdt' and t.toCoinCode !='bbwcr' and t.toCoinCode !='bbwcp' and  abs(t.toAmount-t.toAmountFiat)<0.001) and t.toAmount >0  AND t.toAmountFiat > 0) or 
-	(t.fromAmountFiat is null and t.fromCoinCode !='usdc') or
-	(t.toAmountFiat is null and t.toCoinCode !='usdc') or
-	(t.fromAmountFiat =0 and t.fromAmount >0 and t.fromCoinCode not in ('USDC','USDT') and (t.fromCoinCode <>'TRX' or t.fromAmount >0.0001)) or
-	(t.toAmountFiat =0 and t.toAmount >0 and t.fromCoinCode not in ('USDC','USDT') and (t.toCoinCode <>'TRX' or t.toAmount >0.0001)))",
-    Nothing).ConfigureAwait(False)
+        Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactionsWithBadFiat", Nothing).ConfigureAwait(False)
 
         For Each R As DataRow In DT.Rows
             Dim pLst As New List(Of SqlParameter)

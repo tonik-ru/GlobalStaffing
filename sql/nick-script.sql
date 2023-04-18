@@ -2837,14 +2837,17 @@ as
 	group by i.tokenId, tC.customerID, n.customerID 
 
 	update @nfts set
-		prefFromAccounID = app.preferredFeeAccountID,
-		prefFromWallet = payApp.bankID, 
-		prefFromWalletBB = payApp.bbWallet, 
-		prefFromCoinCode = payApp.bankName, 
-		prefFromNetwork = payApp.network
+		prefFromAccounID = isnull(app.preferredFeeAccountID,fwdApp.id),
+		prefFromWallet = isnull(payApp.bankID,fwdApp.bankID), 
+		prefFromWalletBB = isnull(payApp.bbWallet,fwdApp.bbWallet), 
+		prefFromCoinCode = isnull(payApp.bankName,fwdApp.bankName), 
+		prefFromNetwork = isnull(payApp.network,fwdApp.network)
 	from @nfts as ids inner join customerAppNft app on app.customerID = ids.customerID and app.nftID = ids.nftID 
 		left join customerAccount acc on acc.id = app.preferredFeeAccountID 
 		left join vCustomerApp payApp on payApp.customerID = acc.customerID and payApp.groupID = acc.appGroupID 
+		left join vCustomerApp nftApp on nftApp.id = app.appID 
+		left join vCustomerApp fwdApp on nftApp.forwardToGroupID = fwdApp.groupID and fwdApp.exchangeID is null and fwdApp.apiKey is null and fwdApp.bankID is not null and fwdApp.bankName is not null and (fwdApp.secretKeyID is not null or fwdApp.providerData is not null)
+		left join customerAccount fwdAcc on fwdApp.groupID = fwdAcc.appGroupID and fwdAcc.deleteDate is null
 
 	update @nfts set
 		extHostingFeeMinCoin = c1,
@@ -4442,6 +4445,7 @@ AS
 		insert transactions(
 			customerID,
 			createBy,
+			createDate,
 			confirmStatus,
 			confirmDate,
 			fromWallet,
@@ -4459,6 +4463,7 @@ AS
 			toGroupID)
 		select customerID,
 			null,
+			getdate(),
 			2,
 			getdate(),
 			left(toWallet,50),
@@ -8403,4 +8408,59 @@ from payoutInvoice i
 	inner join @ids as ids on i.id = ids.id 
 	inner join customerAccount a on a.id = i.toAccountID
 	inner join customer c on c.id = a.customerID 
+GO
+
+
+create or alter proc spGetTransactionsWithBadFiat
+as
+
+select 
+t.id,
+t.customerID,
+t.createDate,
+t.fromCoinCode,
+t.fromAmount,
+t.fromAmountFiat,
+t.toCoinCode,
+t.toAmount,
+t.toAmountFiat,
+c.FiatCode, 
+'createDateParent' = t.confirmDate 
+into #subjects
+From transactions t
+	inner join customer c on t.customerID=c.id
+where t.id>73000 
+	AND t.fromAmount >= 0 
+	and (
+			((abs(t.fromamount-t.fromamountfiat)<0.001 and t.fromcoincode!='usdc' and t.fromCoinCode !='usdt' and t.fromAmount >0 and t.fromCoinCode !='bbwcr' and t.fromCoinCode !='bbwcp' AND t.fromAmountFiat > 0) 
+			or (t.toCoinCode !='usdc' and t.toCoinCode !='usdt' and t.toCoinCode !='bbwcr' and t.toCoinCode !='bbwcp' and  abs(t.toAmount-t.toAmountFiat)<0.001) and t.toAmount >0  AND t.toAmountFiat > 0)  
+			or (t.fromAmountFiat is null and t.fromCoinCode !='usdc') 
+			or (t.toAmountFiat is null and t.toCoinCode !='usdc') 
+			or (t.fromAmountFiat =0 and t.fromAmount >0 and t.fromCoinCode not in ('USDC','USDT') and (t.fromCoinCode <>'TRX' or t.fromAmount >0.0001)) 
+			or (t.toAmountFiat =0 and t.toAmount >0 and t.fromCoinCode not in ('USDC','USDT') and (t.toCoinCode <>'TRX' or t.toAmount >0.0001))
+		)
+
+if exists(select 1 from #subjects)
+	insert into #subjects
+	select
+	t.id,
+	t.customerID,
+	t.createDate,
+	t.fromCoinCode,
+	t.fromAmount,
+	t.fromAmountFiat,
+	t.toCoinCode,
+	t.toAmount,
+	t.toAmountFiat,
+	c.FiatCode, 
+	'createDateParent' = t.confirmDate
+	from transactions t inner join customerAccountBalance b on t.id = b.transactionID 
+		inner join customer c on t.customerID=c.id
+		left join #subjects s on t.id = s.id 
+	where t.id > (select min(id) from #subjects)
+	and s.id is null
+
+select * from #subjects 
+
+drop table #subjects 
 GO
