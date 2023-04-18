@@ -1,4 +1,8 @@
 /// <reference types="@sveltejs/kit" />
+/// <reference no-default-lib="true"/>
+/// <reference lib="esnext" />
+/// <reference lib="webworker" />
+declare const self: ServiceWorkerGlobalScope;
 import { build, files, version } from '$service-worker';
 
 // Create a unique cache name for this deployment
@@ -29,6 +33,12 @@ self.addEventListener('install', (event: any) => {
 self.addEventListener('error', function(e) {
 	console.log(e.filename, e.lineno, e.colno, e.message);
   });
+
+self.addEventListener('message', (event) => {
+    if (event.data === 'SKIP_WAITING') {
+		self.skipWaiting();
+    }
+});
 
 self.addEventListener('activate', (event: any) => {
 	// Remove previous cached data from disk

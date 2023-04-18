@@ -18,6 +18,7 @@
 	import { getAllParams, gotoAdvanced } from '$lib/services/utilities/urls';
 	import { page, updated } from '$app/stores';
 	import { LoginLoader } from '$lib/services/loaders';
+	import ReloadPrompt from '../ReloadPrompt.svelte';
 
 	const storage = new Storage();
 	let modalOpen = false,
@@ -175,6 +176,7 @@
 		{#if !$device.desktop}
 			<BSHandler className="app_BSH" />
 		{/if}
+		<ReloadPrompt />
 	</div>
 {:else}
 	<LoginLoader />

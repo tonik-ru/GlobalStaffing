@@ -4,128 +4,103 @@
 </script>
 
 <script lang="ts">
-	// import { onDestroy } from 'svelte';
-	// // import { useRegisterSW } from 'virtual:pwa-register/svelte';
-	// import { SvgIcon } from '$lib/services/elements';
-	// import { LoginInterface } from '$lib/components/Login/services';
-	// import { eSwInstallingState } from '$lib/services/misc/types';
+	import { onMount, onDestroy } from 'svelte';
+	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
 
-	// let swrInterval: NodeJS.Timer | null = null;
-	// let installingWorkerState = eSwInstallingState.initial;
+	$: showNotification = false;
+	let swTmr
+	onMount(async ()=> {
+		await check();
 
-	// onDestroy(() => {
-	// 	if (swrInterval) {
-	// 		clearInterval(swrInterval);
-	// 		swrInterval = null;
-	// 	}
-	// });
+		swTmr = setInterval(async () => {
+			await check();
+		}, 1000 * 60 * 3);
 
-	// const { offlineReady, needRefresh, updateServiceWorker } = useRegisterSW({
-	// 	immediate: true,
-	// 	onRegistered(swr: ServiceWorkerRegistration | undefined) {
-	// 		registeredSWR = swr;
-	// 		console.log(`SW registered: ${swr}`);
-	// 		if (swr) {
-	// 			swr.update();
-	// 			swrInterval = setInterval(() => {
-	// 				swr.update();
-	// 			}, 1 * 60 * 1000); // 1 minute
+	});
 
-	// 			swr.addEventListener('updatefound', async () => {
-	// 				if (swr.installing) {
-	// 					const cacheNames = await caches.keys();
-	// 					if (cacheNames.length > 0 && (await isBBABundleCssMissing())) {
-	// 						const appStartLoader = document.getElementById('appStartLoader');
-	// 						if (!appStartLoader) {
-	// 							const div = document.createElement('div');
-	// 							div.setAttribute('id', 'appStartLoader');
-	// 							div.setAttribute('class', 'loadingAnimation visible');
-	// 							document.body.appendChild(div);
-	// 						}
-	// 					}
-	// 					const installingWorker = swr.installing || swr.waiting;
-	// 					installingWorker.addEventListener('statechange', () => {
-	// 						if (installingWorker.state === eSwInstallingState.activated) {
-	// 							document.getElementById('appStartLoader')?.remove();
-	// 							installingWorkerState = eSwInstallingState.activated;
-	// 						} else if (installingWorker.state === eSwInstallingState.activating) {
-	// 							installingWorkerState = eSwInstallingState.activating;
-	// 						} else if (installingWorker.state === eSwInstallingState.installed) {
-	// 							installingWorkerState = eSwInstallingState.installed;
-	// 						} else if (installingWorker.state === eSwInstallingState.installing) {
-	// 							installingWorkerState = eSwInstallingState.installing;
-	// 						} else if (installingWorker.state === eSwInstallingState.parsed) {
-	// 							installingWorkerState = eSwInstallingState.parsed;
-	// 						} else if (installingWorker.state === eSwInstallingState.redundant) {
-	// 							installingWorkerState = eSwInstallingState.redundant;
-	// 						}
-	// 					});
-	// 				}
-	// 			});
-	// 		}
-	// 	},
-	// 	onRegisterError(error: any) {
-	// 		console.log('SW registration error', error);
-	// 	},
-	// 	onNeedRefresh() {}
-	// });
-	// updateSW = updateServiceWorker;
-	// const autoUpdateSW = async () => {
-	// 	console.log('auto update cache');
-	// 	close();
-	// 	await updateServiceWorker(true);
-	// 	installingWorkerState = eSwInstallingState.initial;
-	// };
+	onDestroy(()=> {
+		clearInterval(swTmr);
+	});
 
-	// function close() {
-	// 	offlineReady.set(false);
-	// 	needRefresh.set(false);
-	// }
+	const getReg = async () => {
+		const registration = await navigator.serviceWorker.getRegistrations();
+		const _registration: ServiceWorkerRegistration = registration.length ? registration[registration.length-1] : {} as ServiceWorkerRegistration
+		return _registration;
+	}
 
-	// const isBBABundleCssMissing = async () => {
-	// 	return new Promise((resolve, reject) => {
-	// 		const links = Array.prototype.slice.call(document.getElementsByTagName('link'));
-	// 		links.forEach(async (link) => {
-	// 			if (link.getAttribute('href').startsWith('/build/bba-bundle') && (link.sheet?.cssRules?.length == undefined || link.sheet?.cssRules?.length == 0)) {
-	// 				resolve(true);
-	// 			}
-	// 		});
-	// 		resolve(false);
-	// 	});
-	// };
+	const check = async () => {
+		if ('serviceWorker' in navigator) {
+			const _registration = await getReg();
 
-	// const refresh = async () => {
-	// 	if (
-	// 		($needRefresh || $offlineReady) &&
-	// 		(installingWorkerState === eSwInstallingState.initial || installingWorkerState === eSwInstallingState.installed || installingWorkerState === eSwInstallingState.activated)
-	// 	) {
-	// 		if (window.location.pathname != '/login') {
-	// 			if (await isBBABundleCssMissing()) {
-	// 				let cacheNames = await caches.keys();
-	// 				if (cacheNames.length > 1) {
-	// 					cacheNames.sort((cacheNameA, cacheNameB) => {
-	// 						const versionA = Number(cacheNameA.split('-')[0]);
-	// 						const versionB = Number(cacheNameB.split('-')[0]);
+			if (_registration) {
 
-	// 						return versionB - versionA;
-	// 					});
-	// 					cacheNames = cacheNames.slice(1);
-	// 					cacheNames.forEach(async (cacheName) => {
-	// 						await caches.delete(cacheName);
-	// 					});
-	// 				}
-	// 				window.location.reload();
-	// 			}
-	// 		} else if (window.location.pathname == '/login' && window.location.search == '' && $LoginInterface && $LoginInterface.screens?.login && $LoginInterface.states?.login) {
-	// 			await autoUpdateSW();
-	// 		}
-	// 	}
-	// };
+				// ensure the case when the updatefound event was missed is also handled
+				// by re-invoking the prompt when there's a waiting Service Worker
+				if (_registration.waiting) {
+					showNotification = true;
+				}
+	
+				// detect Service Worker update available and wait for it to become installed
+				_registration.addEventListener('updatefound', () => {
+					if (_registration.installing) {
+						// wait until the new Service worker is actually installed (ready to take over)
+						_registration.installing.addEventListener('statechange', () => {
+							if (_registration.waiting) {
+								// if there's an existing controller (previous Service Worker), show the prompt
+								if (navigator.serviceWorker.controller) {
+									showNotification = true;
+								} else {
+									// otherwise it's the first install, nothing to do
+									console.log('Service Worker initialized for the first time')
+								}
+							}
+						})
+					}
+				})
+	
+				let refreshing = false;
+	
+				// detect controller change and refresh the page
+				navigator.serviceWorker.addEventListener('controllerchange', () => {
+					if (!refreshing) {
+						window.location.reload()
+						refreshing = true
+					}
+				})
+			}
 
-	// $: if ($needRefresh || $offlineReady || installingWorkerState) {
-	// 	refresh();
-	// }
+		}
+
+	}
+
+	async function invokeServiceWorkerUpdateFlow() {
+		// TODO implement your own UI notification element
+		const registration: ServiceWorkerRegistration = await getReg();
+		if (registration && registration.waiting) {
+			// let waiting Service Worker know it should became active
+			registration.waiting.postMessage('SKIP_WAITING');
+			setTimeout(()=> {
+				window.location.href = window.location.href;
+			},500)
+		}
+		showNotification = false;
+}
+
+
+
 </script>
+
+{#if showNotification}
+	<div class="pwa-toast" role="alert">
+		<div class="message fs100 d-flex flex-row gap-3 ai-c lh-1">
+			<span class="">A new version is available</span>
+			<span class="t-6 fs110 c-p lh-1" style="color:#a1c2fa !important;" on:click={() => invokeServiceWorkerUpdateFlow()} on:keypress={() => invokeServiceWorkerUpdateFlow()}>REFRESH</span>
+			<span on:click={()=> showNotification = false} on:keypress={()=> showNotification = false} class="ms-1 c-p lh-1">
+				<SvgIcon icon="close" size={12} />
+			</span>
+		</div>
+	</div>
+{/if}
 
 <!-- {#if $needRefresh && window.location.pathname != '/login'}
 	<div class="pwa-toast" role="alert">
