@@ -33,8 +33,8 @@ Namespace Biz.Services.Rates
                 If _client IsNot Nothing Then Return _client
 
                 Dim handler = New Http.HttpClientHandler()
-                'Dim rawProxy = SessionBasket.ProxyZones(1).Select()(0)("proxy").ToString()
-                'handler.Proxy = ParseProxyRawString(rawProxy)
+                Dim rawProxy = SessionBasket.ProxyZones(1).Select()(0)("proxy").ToString()
+                handler.Proxy = ParseProxyRawString(rawProxy)
                 _client = New Http.HttpClient(handler)
                 _client.Timeout = TimeSpan.FromSeconds(30)
             End Using
@@ -121,7 +121,7 @@ Namespace Biz.Services.Rates
         'End Function
 
         Private Async Function LoadRates() As Task(Of RatesList)
-            Dim url = "https://api.binance.us/api/v1/ticker/allBookTickers"
+            Dim url = "https://api.binance.com/api/v1/ticker/allBookTickers"
             Dim strResp = Await Executor.ExecuteWithRetryAsync(Function() GetHttpClient().GetStringAsync(url).TimeoutAfter(15000), 3).ConfigureAwait(False)
             Dim data = Newtonsoft.Json.JsonConvert.DeserializeObject(Of List(Of BinanceRateDto))(strResp)
             Dim lstPairs = Await GetAllBinancePairs().ConfigureAwait(False)
@@ -185,7 +185,7 @@ Namespace Biz.Services.Rates
         End Function
 
         Private Async Function GetAllBinancePairsImp() As Task(Of SymbolsList)
-            Dim url = "https://api.binance.us/api/v1/exchangeInfo"
+            Dim url = "https://api.binance.com/api/v1/exchangeInfo"
             Dim strResp = Await GetHttpClient().GetStringAsync(url).TimeoutAfter(10000).ConfigureAwait(False)
             Dim data = Newtonsoft.Json.JsonConvert.DeserializeObject(Of BinanceExchangeInfoDto)(strResp)
 
@@ -239,7 +239,7 @@ Namespace Biz.Services.Rates
             Dim epoch = New DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)
             Dim udtUnix = CLng((udt - epoch).TotalMilliseconds)
 
-            Dim url = $"https://api.binance.us/api/v3/klines?symbol={symbol}&interval=1m&startTime={udtUnix}&limit=1"
+            Dim url = $"https://api.binance.com/api/v3/klines?symbol={symbol}&interval=1m&startTime={udtUnix}&limit=1"
 
             Dim strResp = Await GetHttpClient().GetStringAsync(url).TimeoutAfter(15000).ConfigureAwait(False)
             Dim jo = Newtonsoft.Json.JsonConvert.DeserializeObject(Of KLineDto)(strResp)
