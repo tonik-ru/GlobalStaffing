@@ -258,7 +258,7 @@ interface suConfig {
 	replace: boolean; // if true it will replace whole store with new value instead of of looking for matching keys and updating its values
 }
 
-export const storeUpdate = async (store: Writable<any>, updateArray: Array<storeUpdate> | storeUpdate | number | undefined, suConfig = { replace: false }) => {
+export const storeUpdate = async (store: Writable<any>, updateArray: Array<storeUpdate> | storeUpdate | number | string | undefined, suConfig = { replace: false }) => {
 	store.update((v) => {
 		if (Array.isArray(updateArray) && !suConfig.replace) {
 			for (const object of updateArray) {
@@ -280,7 +280,7 @@ export const storeUpdate = async (store: Writable<any>, updateArray: Array<store
 				}
 			}
 		} else {
-			if (suConfig.replace) {
+			if (suConfig.replace || typeof updateArray === 'string' || typeof updateArray === 'number') {
 				v = updateArray;
 			} else if (!Array.isArray(updateArray) && Array.isArray(updateArray) !== undefined) {
 				const _updateArrayStoreObject = updateArray as storeUpdate;

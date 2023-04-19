@@ -5,7 +5,7 @@ import fetch from '$lib/services/utilities/fetch';
 import clone from 'just-clone';
 import { UpdateStore, MultiUpdateStore, accounts, accountsIncludingSub, accountInformation, apps, storeUpdate } from '$lib/services/utilities/stores';
 import { loadScript } from '$lib/services/utilities/general';
-import { getAccounts } from '../Dashboard/services';
+import { getAccounts, ForwardToGroupName } from '../Dashboard/services';
 import { LOCATION_API, URLParams } from '$lib/services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
 import { RecurringModals } from '../modals/recurringModals';
@@ -13,7 +13,6 @@ import { RecurringModals } from '../modals/recurringModals';
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
 const recurringModals = new RecurringModals();
-
 
 // 1: if you forward to isTransferallowed = false, then you can't can't have automatic NFT payment
 // 2: if you forward to isTransferallowed = true than recieveing wallet will pay for the fees
@@ -189,7 +188,7 @@ class AppSettingsMethod {
 	app = {} as iApp;
 	ui = {
 		open: false,
-		message: ""
+		message: ''
 	};
 }
 export const AppSettingsInterface = writable(new AppSettingsMethod());
@@ -925,7 +924,7 @@ export const getForwardToAccounts = async (idToExclude?: number) => {
 
 	const wallets: iAccountView3[] = [];
 	for (const account of _accounts) {
-		if (idToExclude && (account.id === idToExclude || account.appID === idToExclude) || account.subAccount) continue;
+		if ((idToExclude && (account.id === idToExclude || account.appID === idToExclude)) || account.subAccount) continue;
 		if (account.type == eAccountType.IncomeWallet || account.type == eAccountType.StorageWallet) wallets.push(account);
 	}
 
@@ -954,7 +953,7 @@ export const appSettingsGetApp = async (appID: number) => {
 	const apps = await getApps();
 	const app: iApp | undefined = apps.find((e: iApp) => e.id === appID);
 	return app;
-}
+};
 
 export const appSettings = async (appID, lockedType?) => {
 	const _AppSettingsInterface = get(AppSettingsInterface);
@@ -966,9 +965,9 @@ export const appSettings = async (appID, lockedType?) => {
 		_AppSettingsInterface.ui.open = true;
 		if (lockedType === eAppLockType.NftStorage) {
 			// If app is NFT storage than we check for automatic hosting payments setting and warn a user if they have it set to "automatic"
-			_AppSettingsInterface.ui.message = "Please note that when setting up the auto forward feature, any fees associated with transfers and machines will be deducted from the forwarded to wallet."
+			_AppSettingsInterface.ui.message = 'Please note that when setting up the auto forward feature, any fees associated with transfers and machines will be deducted from the forwarded to wallet.';
 		} else {
-			_AppSettingsInterface.ui.message = ""
+			_AppSettingsInterface.ui.message = '';
 		}
 	}
 
@@ -981,6 +980,10 @@ export const appSettingsSave = async () => {
 
 	await saveApp(_AppSettingsInterface.app);
 	storeUpdate(AppSettingsInterface, _AppSettingsInterface);
+
+	const _accounts = get(accountsIncludingSub);
+	const forwardedToAccount = _accounts.find((i) => i.GroupID === _AppSettingsInterface.app.forwardToGroupID);
+	storeUpdate(ForwardToGroupName, forwardedToAccount ? forwardedToAccount.displayNameShort : '');
 
 	recurringModals.success({
 		title: 'Wallet Application Saved Successfully',

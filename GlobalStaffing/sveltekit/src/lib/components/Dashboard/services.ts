@@ -62,7 +62,7 @@ const AccountsMethods: iAccountsMethods2 = {
 		},
 		machinesPendingBalance: {},
 		detailsTransactions: undefined,
-		forwardToWallets: [] as iAccountView3[],
+		forwardToWallets: [] as iAccountView3[]
 	},
 	modals: {
 		NFTModal: {
@@ -72,9 +72,9 @@ const AccountsMethods: iAccountsMethods2 = {
 		modifyNFTPayments: {
 			open: false,
 			selectedID: 0,
-			forwardToID : 0,
+			forwardToID: 0,
 			owners: [],
-			message : ""
+			message: ''
 		},
 		HelpDeskModal: {
 			open: false,
@@ -104,6 +104,8 @@ export const NFTs: Writable<iAccountNFT[]> = writable([]);
 export const NFTContracts: Writable<Record<number, iAccountNFTAttachment[]>> = writable({});
 
 export const BalanceCollection = writable([]);
+
+export const ForwardToGroupName = writable('');
 
 // export const updateAccounts = {
 // 	objects: (key = '', object: any) => {
@@ -301,9 +303,9 @@ export class Accounts {
 	};
 
 	details = async (account: iAccountView3 | undefined) => {
+		const _accounts: iAccountView3[] = get(accounts);
 		if (account) {
 			if (account.multiCoin) {
-				const _accounts: iAccountView3[] = get(accounts);
 				const accountIndex = _accounts.findIndex((a: iAccountView3) => a.id === account.id);
 				if (accountIndex > -1) {
 					_accounts[accountIndex].showSubAccounts = !_accounts[accountIndex].showSubAccounts;
@@ -335,6 +337,9 @@ export class Accounts {
 				storeUpdate(AccountsInterface, { objects: _AccountsInterface.objects }, { replace: false });
 				// updateAccounts.objects('', _AccountsInterface.objects);
 			}
+
+			const forwardedToAccount = _accounts.find((i) => i.GroupID === account.forwardToGroupID);
+			storeUpdate(ForwardToGroupName, forwardedToAccount ? forwardedToAccount.displayNameShort : '');
 		}
 	};
 
@@ -731,15 +736,14 @@ export class Accounts {
 		}
 
 		// message if forwarded to wallet doesn't allow transfers, warn a user that they can't set the paying wallet to automatic
-		let message = ""
-		const _AppSettingsInterface = get(AppSettingsInterface)
+		let message = '';
+		const _AppSettingsInterface = get(AppSettingsInterface);
 		const app = await appSettingsGetApp(account.appID);
 		const forwardedToWalletID = app ? app.forwardToGroupID : 0;
-		const forwardedToWallet = _accounts.find(i => i.GroupID === forwardedToWalletID);
+		const forwardedToWallet = _accounts.find((i) => i.GroupID === forwardedToWalletID);
 		if (selectedID === 0 && (!forwardedToWallet || (forwardedToWallet && !forwardedToWallet.isTransferAllowed))) {
-			message = "Paying wallet can't be set to automatic if auto-forwarding is set to a wallet that does not allow transfers (read only wallet)."
+			message = "Paying wallet can't be set to automatic if auto-forwarding is set to a wallet that does not allow transfers (read only wallet).";
 		}
-
 
 		multiUpdateStore.store = AccountsInterface;
 		multiUpdateStore.set = [
@@ -819,7 +823,7 @@ export class Accounts {
 			!a.isCreditAccount ? { text: 'Edit Account', value: a.id, onClick: () => accountEdit(a) } : null,
 			(a.type == eAccountType.IncomeWallet || a.type == eAccountType.StorageWallet) && !a.isCreditAccount ? { text: 'Set Auto-Forward', value: a.id, onClick: () => appSettings(a.appID) } : null,
 			// a.multiCoin ? { text: a.showSubAccounts ? 'Collapse Wallets' : ' Expand Wallets', onClick: () => a.showSubAccounts = !a.showSubAccounts } : null,
-			a.isRemoveAllowed ? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a), class: 'text-danger' } : null,
+			a.isRemoveAllowed ? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a), class: 'text-danger' } : null
 			// isSettings && a.type == 4 ? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a.app[0]), class: 'text-danger' } : null,
 			// advancedMode ? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a, true), class: 'text-danger' } : null
 		];
@@ -855,9 +859,7 @@ export class Accounts {
 			// 	: null,
 
 			// { text: 'Edit Account', value: sub.id, onClick: () => accountEdit(sub) }, // disabling for subaccounts
-			sub.isRemoveAllowed
-				? { text: 'Delete Account', value: sub.id, onClick: () => this.deleteApp(sub, advancedMode), class: 'text-danger' }
-				: null
+			sub.isRemoveAllowed ? { text: 'Delete Account', value: sub.id, onClick: () => this.deleteApp(sub, advancedMode), class: 'text-danger' } : null
 		];
 		return items;
 	};
