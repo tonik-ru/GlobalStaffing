@@ -721,7 +721,7 @@
 					class:mTbl_coli={mobileColumnsIndex && mobileColumnsClass}
 				>
 					{#each dynamicHeaders as header, i}
-						{#if header}
+						{#if header && Object.keys(header).length}
 							<div
 								use:getHeaderLeft={i}
 								class="g-c {thClass} {col ? `col-${header.col}` : ''} {header[headerTextKey] && header[headerTextKey].toLowerCase() == 'action' ? 'action' : ''} {header[headerClassKey]

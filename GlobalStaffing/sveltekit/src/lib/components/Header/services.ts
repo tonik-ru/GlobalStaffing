@@ -112,6 +112,8 @@ export class Approvals {
 		updateStore.key = 'modalOpen';
 		updateStore.value = false;
 		await updateStore.update();
+
+		await tx.dashboardRecentTransactions();
 	};
 	approve = async (e: any, id: string, batch = false) => {
 		const postData = { transactionID: id, confirmed: e };

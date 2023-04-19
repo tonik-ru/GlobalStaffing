@@ -161,7 +161,7 @@
 						]}
 					/>
 					<Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => core.dl()}  /> -->
-						<Button text="Go to reports" kind="default" onClick={()=>goto("/backoffice/reports")} />
+					<Button text="Go to reports" kind="default" onClick={() => goto('/backoffice/reports')} />
 				</div>
 			{/if}
 		</div>
@@ -170,11 +170,11 @@
 			{#each $TransactionsInterface.debitTransactions as item}
 				<div class="g-r">
 					{#if !$TransactionsInterface.debit.gridByAccountType || $TransactionsInterface.debit.gridByAccountType == 1 || $TransactionsInterface.debit.gridByAccountType == 2 || $TransactionsInterface.debit.gridByAccountType == 3}
-						<div class="g-c">
+						<div class="g-c trans_date">
 							{FormatString.Date(item.createDate)}
 						</div>
 
-						<div class="g-c">
+						<div class="g-c trans_name">
 							{#if item.type !== 9 && item.toWalletBB && !item.toWalletBB.startsWith('card:') && !item.toWalletBB.startsWith('DebitCard:')}
 								{getETransactionType(item)}
 								<br />
@@ -184,12 +184,12 @@
 							{/if}
 						</div>
 						{#if $TransactionsInterface.debit.headerRules.showInvoice}
-							<div class="g-c">{item.invoice}</div>
+							<div class="g-c trans_invoice">{item.invoice}</div>
 						{/if}
 						{#if $TransactionsInterface.debit.headerRules.showPO}
-							<div class="g-c">{item.po}</div>
+							<div class="g-c trans_po">{item.po}</div>
 						{/if}
-						<div class="g-c">
+						<div class="g-c trans_desc">
 							{#if item.description !== ''}
 								{#if item.agreement !== ''}
 									{item.name}
@@ -210,7 +210,7 @@
 								{item.name}
 							{/if}
 						</div>
-						<div class="g-c">
+						<div class="g-c trans_status">
 							<div class="d-flex flex-column">
 								<span class="db lh-1 fs85 text-muted nowrap">
 									{item.processStateText}
@@ -223,12 +223,12 @@
 								{/if}
 							</div>
 						</div>
-						<div class="g-c">-{FormatString.Currency(item.fromAmountFiat)}</div>
-						<div class="g-c">{FormatString.Currency(item.toAmountFiat)}</div>
-						<div class="g-c">{`${item.toAmount} ${item.toCoinCode}`}</div>
-						<div class="g-c">{FormatString.Currency(item.runningBalance)}</div>
+						<div class="g-c trans_fromFiat">-{FormatString.Currency(item.fromAmountFiat)}</div>
+						<div class="g-c trans_toFiat">{FormatString.Currency(item.toAmountFiat)}</div>
+						<div class="g-c trans_toCoinCode">{`${item.toAmount} ${item.toCoinCode}`}</div>
+						<div class="g-c trans_balance">{FormatString.Currency(item.runningBalance)}</div>
 						{#if $TransactionsInterface.debit.headerRules.showNote}
-							<div class="g-c text-break">{item.notes}</div>
+							<div class="g-c text-break trans_note">{item.notes}</div>
 						{/if}
 						<div class="g-c action">
 							<Context

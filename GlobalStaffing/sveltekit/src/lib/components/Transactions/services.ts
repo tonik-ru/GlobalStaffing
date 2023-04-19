@@ -99,8 +99,8 @@ export class Transactions {
 		const params = _URLParams.entries();
 		// for (let param of params) {
 		for (const param of params) {
-			if (param && typeof _ui.param !== 'undefined') {
-				const key = Object.keys(param)[0];
+			const key = Object.keys(param)[0];
+			if (param && typeof _ui[key] !== 'undefined') {
 				let filters = _ui[key];
 				let parameters = Array.isArray(param) ? (param.length == 1 && param[0].indexOf(',') > -1 ? param[0].split(',') : param) : typeof param === 'object' ? param[Object.keys(param)[0]] : param;
 				if (typeof parameters === 'string' && parameters.indexOf(',') > -1) parameters = parameters.split(','); // converts array's or objects value with commas into array
@@ -450,12 +450,13 @@ export class Transactions {
 			_TransactionsInterface.debitGridHeaders = [
 				{ text: _.GetLabel('Date') },
 				{ text: _.GetLabel('Type') },
+				{ text: 'Destination' },
 				_TransactionsInterface.debit.headerRules.showInvoice ? { text: _.GetLabel('Invoice') } : {},
 				_TransactionsInterface.debit.headerRules.showPO ? { text: _.GetLabel('PO') } : {},
-				{ text: _.GetLabel('Recipient') },
 				{ text: _.GetLabel('Status') },
+				{ text: _.GetLabel('Recipient') },
 				{ text: _.GetLabel('Source') },
-				{ text: 'Destination' },
+
 				{ text: _.GetLabel('Coin') },
 				{ text: _.GetLabel('Balance') },
 				_TransactionsInterface.debit.headerRules.showNote ? { text: _.GetLabel('Note') } : {},
