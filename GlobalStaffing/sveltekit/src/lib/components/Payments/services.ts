@@ -1334,11 +1334,12 @@ export class Payments {
 	};
 
 	recipientSave = async (generic = false) => {
-		let res = {} as { recipient: iAddress };
+		let res = {} as { recipient: iAddress } & { errors: iDataItem[] };
 		if (Validate('wiz_transfer')) {
-			let _NewRecipient = get(NewRecipient);
+			const _NewRecipient = get(NewRecipient);
 			const _PaymentsInterface = get(PaymentsInterface);
 			const _newRecipientMethod: any = clone(newRecipientMethod);
+
 			let mergeRecipientData = false;
 			if (!_PaymentsInterface.ui.newRecipientDetails) {
 				delete _newRecipientMethod.id;
@@ -1353,9 +1354,9 @@ export class Payments {
 				delete _newRecipientMethod.id;
 				mergeRecipientData = true;
 			}
-			if (mergeRecipientData) {
-				_NewRecipient = { ..._NewRecipient, ..._newRecipientMethod };
-			}
+			// if (mergeRecipientData) {???????????????????
+			// 	_NewRecipient = { ..._NewRecipient, ..._newRecipientMethod };
+			// }
 
 			if (!generic) {
 				if (!_NewRecipient.company) {
@@ -1366,6 +1367,7 @@ export class Payments {
 				_NewRecipient.company = 'Generic';
 				_NewRecipient.emailAddress = ''; //email not needed unless outgoing agreement -> special cases for later
 			}
+			debugger;
 			const response = await fetch.POSTJSON('recipientSave', _NewRecipient);
 
 			if (response.ok) {
@@ -1473,7 +1475,7 @@ export class Payments {
 
 	recipientEditDone = async () => {
 		const recSave = await this.recipientSave(false);
-		if (recSave) {
+		if (recSave && Object.keys(recSave).length && !recSave.errors) {
 			await this.navigate(false);
 		}
 	};
@@ -1642,11 +1644,17 @@ export class Payments {
 				_NewProfile.status = 3; // update profile
 			}
 
+			if (!_NewProfile.segment) {
+				// FAILSAFE if segmant is 0 don't save!
+				save = false;
+			}
+
 			if (save) {
 				const storeType = _NewProfile.type;
 				if (_NewProfile.type == eDestinationTypes.Withdraw) {
 					_NewProfile.type = eDestinationTypes.Wire; // 55 used by UI only, server reads 5, (wire/withdrawal is very similar, only ui changes)
 				}
+				debugger;
 				const response: Response = await fetch.POSTJSON('saveProfile', { data: _NewProfile });
 				if (response.ok) {
 					res = await response.json();
