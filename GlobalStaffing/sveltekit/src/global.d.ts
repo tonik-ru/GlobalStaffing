@@ -1642,6 +1642,7 @@ declare global {
 				selectedID: number;
 				forwardToID : number
 				owners: iNFTOwner[];
+				message: string;
 			};
 			HelpDeskModal: {
 				open: boolean;

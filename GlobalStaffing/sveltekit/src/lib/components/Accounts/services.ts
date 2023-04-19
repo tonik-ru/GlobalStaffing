@@ -1,4 +1,4 @@
-import { eStatus, eExchangeTypes, eProxyStateTypes, eAccountType, eWalletType } from '$lib/services/misc/types';
+import { eStatus, eExchangeTypes, eProxyStateTypes, eAccountType, eWalletType, eAppLockType } from '$lib/services/misc/types';
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { writable, get } from 'svelte/store';
 import fetch from '$lib/services/utilities/fetch';
@@ -13,6 +13,10 @@ import { RecurringModals } from '../modals/recurringModals';
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
 const recurringModals = new RecurringModals();
+
+
+// 1: if you forward to isTransferallowed = false, then you can't can't have automatic NFT payment
+// 2: if you forward to isTransferallowed = true than recieveing wallet will pay for the fees
 
 // GLOBAL GET APPS
 export const getApps = async (forcePull = false) => {
@@ -184,7 +188,8 @@ export const AccountsManagePageInterface = writable(new AccountsManagePage());
 class AppSettingsMethod {
 	app = {} as iApp;
 	ui = {
-		open: false
+		open: false,
+		message: ""
 	};
 }
 export const AppSettingsInterface = writable(new AppSettingsMethod());
@@ -945,15 +950,26 @@ export const accountEdit = async (account: iAccountView3 & { app?: tApps }) => {
 	multiUpdateStore.update();
 };
 
-export const appSettings = async (appID) => {
-	const _AppSettingsInterface = get(AppSettingsInterface);
-	await getForwardToAccounts(appID);
+export const appSettingsGetApp = async (appID: number) => {
 	const apps = await getApps();
 	const app: iApp | undefined = apps.find((e: iApp) => e.id === appID);
+	return app;
+}
+
+export const appSettings = async (appID, lockedType?) => {
+	const _AppSettingsInterface = get(AppSettingsInterface);
+	await getForwardToAccounts(appID);
+	const app = await appSettingsGetApp(appID);
 	if (app) {
 		console.log(app);
 		_AppSettingsInterface.app = app;
 		_AppSettingsInterface.ui.open = true;
+		if (lockedType === eAppLockType.NftStorage) {
+			// If app is NFT storage than we check for automatic hosting payments setting and warn a user if they have it set to "automatic"
+			_AppSettingsInterface.ui.message = "Please note that when setting up the auto forward feature, any fees associated with transfers and machines will be deducted from the forwarded to wallet."
+		} else {
+			_AppSettingsInterface.ui.message = ""
+		}
 	}
 
 	storeUpdate(AppSettingsInterface, _AppSettingsInterface);

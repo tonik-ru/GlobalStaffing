@@ -140,7 +140,6 @@
 	const onOpen = () => {
 		closeTriggered = false;
 		modals += 1;
-		console.log(modals);
 		if (fullSize || kind == 'full' || kind == 'crystal' || (kind == 'page' && !$device.desktop)) {
 			fullscreenModals += 1;
 			// if (!onMountURLParameter && !onDestroyURLParameter) {

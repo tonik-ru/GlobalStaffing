@@ -131,7 +131,7 @@
 		const NFTapp = apps.find((a:iApp) => a.id === _accountID && a.lockedType === eAppLockType.NftStorage);
 		if (!NFTapp) return;
 		$DashboardAccountsInterface.objects.forwardToWallets = await getForwardToAccounts();
-		await appSettings(NFTapp.id)
+		await appSettings(NFTapp.id, NFTapp.lockedType)
 	}
 </script>
 
@@ -197,20 +197,13 @@
 										<span class="fs90 text-muted jc-c">Fiat Balance:</span>
 										<span class="t-6">{FormatString.Currency(account.balanceFiat)}</span>
 									</span>
-									{#if account.coins.length > 1}{:else}
+									{#if !account.coins.length}
 										<span class="d-flex gap-2 ai-c">
 											<span class="fs90 text-muted jc-c">Coin Balance:</span>
 											<span class="t-6">{account.coins[0].balanceCoin} {account.coins[0].coinCodeDisplay}</span>
 										</span>
 									{/if}
-									{#if account.forwardToGroupID}
-										<span class="d-flex gap-2 ai-c c-p" on:click={() => appSettings(account.appID)} on:keyup={() => appSettings(account.appID)}>
-											<span class="fs90 text-muted jc-c">Forwarded To:</span>
-											<span class="t-6"><SvgIcon icon="forward" className="text-success me-1" size={16} />{forwardToGroupName}</span>
-										</span>
-									{:else if !account.forwardToGroupID && (account.type == eAccountType.IncomeWallet || account.type == eAccountType.StorageWallet)}
-										<Button text="Set Auto-Forward" icon="forward" size="xxs" kind="default" className="round mt-2 das-s" iconClass="text-success" onClick={() => appSettings(account.appID)} />
-									{/if}
+									
 
 									{#if $DashboardAccountsInterface.objects.machinesPendingBalance && $DashboardAccountsInterface.objects.machinesPendingBalance[account.coins[0].coinCode]}
 										<span class="d-flex gap-2 ai-c">
@@ -220,6 +213,15 @@
 												<span class="fs80 lh-1">{$DashboardAccountsInterface.objects.machinesPendingBalance[account.coins[0].coinCode].pendingCoin} {account.coins[0].coinCode}</span>
 											</span>
 										</span>
+									{/if}
+
+									{#if account.forwardToGroupID}
+										<span class="d-flex gap-2 ai-c c-p" on:click={() => appSettings(account.appID)} on:keyup={() => appSettings(account.appID)}>
+											<span class="fs90 text-muted jc-c">Forwarded To:</span>
+											<span class="t-6"><SvgIcon icon="forward" className="text-success me-1" size={16} />{forwardToGroupName}</span>
+										</span>
+									{:else if !account.forwardToGroupID && (account.type == eAccountType.IncomeWallet || account.type == eAccountType.StorageWallet)}
+										<Button text="Set Auto-Forward" icon="forward" size="xxs" kind="default" className="round mt-2 das-s" iconClass="text-success" onClick={() => appSettings(account.appID)} />
 									{/if}
 								{/if}
 							</div>
@@ -353,9 +355,6 @@
 									<Context items={[
 										{ text: 'Change Hosting Payments Wallet', onClick: () => coreAccounts.modifyNFTPaymentsAccount(nft, account) }
 										]} size="xs" />
-									<!-- {#if data.nftStore}
-						<Button text="Change Payments Account" size="md" className="btn-md-sm" kind="default round btn-w1" onClick={() => coreAccounts.modifyNFTPaymentsAccount()} />
-					{/if} -->
 								</div>
 
 								<div class="flex-break" />
@@ -662,7 +661,7 @@
 		actionText="Confirm"
 		singleAction={false}
 		widget
-		width={450}
+		width={500}
 		on:submit={() => coreAccounts.saveNFTPaymentsAccount(account)}
 	>
 		<div class="d-flex flex-column gap-2 flex-wrap mb-3">
@@ -677,16 +676,14 @@
 				bind:selectedValue={$DashboardAccountsInterface.modals.modifyNFTPayments.selectedID}
 			/>
 		</div>
-		<div class="d-flex flex-column gap-2 flex-wrap">
-			<Dropdown
-				label="Auto-Forward To"
-				forceDefault={[{ displayNameShort: 'Off', id: 0 }]}
-				search
-				items={$DashboardAccountsInterface.objects.forwardToWallets}
-				itemsConstructor="text:displayNameShort,value:id"
-				bind:selectedValue={$DashboardAccountsInterface.modals.modifyNFTPayments.forwardToID}
-			/>
-		</div>
+
+		{#if $DashboardAccountsInterface.modals.modifyNFTPayments.message && $DashboardAccountsInterface.modals.modifyNFTPayments.selectedID === 0}
+			<div class="d-flex flex-column gap-1 jc-c ai-c text-center">
+				<SvgIcon icon="warning-black" className="text-warning" size={24}/>
+				{$DashboardAccountsInterface.modals.modifyNFTPayments.message}
+			</div>
+		{/if}
+		
 	</ModalHandler>
 {/if}
 

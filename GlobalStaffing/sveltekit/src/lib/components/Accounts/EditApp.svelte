@@ -50,6 +50,12 @@
 			/>
 		</div>
 
+		{#if $AppSettingsInterface.ui.message}
+			<div class="text-center mt-3 fs90 maxW90 dt mx-auto">
+				{$AppSettingsInterface.ui.message}
+			</div>
+		{/if}
+
 		<!-- <div
 			slot="footSlot"
 			class="w100">

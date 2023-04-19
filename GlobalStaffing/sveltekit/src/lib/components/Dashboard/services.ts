@@ -14,7 +14,7 @@ import fullPageLoader from '../loaders/FullpageLoader';
 import { HelpdeskInterface } from '../Helpdesk/services';
 import { TransactionsInterface } from '../Transactions/services';
 import { FormatString, round } from '$lib/services/utilities/format';
-import { Accounts as AccountSettings, accountEdit, appSettings } from '../Accounts/services';
+import { Accounts as AccountSettings, accountEdit, appSettings, AppSettingsInterface, appSettingsGetApp } from '../Accounts/services';
 const data = new Data();
 const storage = new Storage();
 const updateStore = new UpdateStore();
@@ -73,7 +73,8 @@ const AccountsMethods: iAccountsMethods2 = {
 			open: false,
 			selectedID: 0,
 			forwardToID : 0,
-			owners: []
+			owners: [],
+			message : ""
 		},
 		HelpDeskModal: {
 			open: false,
@@ -716,10 +717,10 @@ export class Accounts {
 		}
 	};
 
-	modifyNFTPaymentsAccount = (nft: iAccountNFT, account: iAccountView3 | undefined) => {
+	modifyNFTPaymentsAccount = async (nft: iAccountNFT, account: iAccountView3) => {
 		const _accounts: iAccountView3[] = get(accounts);
 		let selectedID = 0;
-		const accountID = account?.id; // NEEDS TO PULL NEW ACCOUNT TO MAKE SURE IT HAS THE LATEST NFT PAYING ACCOUNT ID
+		const accountID = account.id; // NEEDS TO PULL NEW ACCOUNT TO MAKE SURE IT HAS THE LATEST NFT PAYING ACCOUNT ID
 		const refreshedAccount: iAccountView3[] = _accounts.filter((i: iAccountView3) => i.id === accountID);
 		if (!refreshedAccount.length) return;
 		const refreshedAccountFirstItem = refreshedAccount[0];
@@ -729,10 +730,22 @@ export class Accounts {
 			selectedID = accountNFT['owners'][0].paymentAccountID;
 		}
 
+		// message if forwarded to wallet doesn't allow transfers, warn a user that they can't set the paying wallet to automatic
+		let message = ""
+		const _AppSettingsInterface = get(AppSettingsInterface)
+		const app = await appSettingsGetApp(account.appID);
+		const forwardedToWalletID = app ? app.forwardToGroupID : 0;
+		const forwardedToWallet = _accounts.find(i => i.GroupID === forwardedToWalletID);
+		if (selectedID === 0 && (!forwardedToWallet || (forwardedToWallet && !forwardedToWallet.isTransferAllowed))) {
+			message = "Paying wallet can't be set to automatic if auto-forwarding is set to a wallet that does not allow transfers (read only wallet)."
+		}
+
+
 		multiUpdateStore.store = AccountsInterface;
 		multiUpdateStore.set = [
 			{ object: 'modals.modifyNFTPayments.open', value: true },
 			{ object: 'modals.modifyNFTPayments.selectedID', value: selectedID },
+			{ object: 'modals.modifyNFTPayments.message', value: message },
 			{ object: 'modals.modifyNFTPayments.owners', value: accountNFT && accountNFT['owners'] && accountNFT['owners'].length ? accountNFT['owners'] : [] }
 		];
 		multiUpdateStore.update();
