@@ -19,7 +19,7 @@
 </script>
 
 <div class="progress w100 b-r {className}" style="height: {height}px;" class:animated={animated && progress < 100}>
-	<div class="progress-bar b-r bg-{kind}" role="progressbar" style="width: {progress}%;" aria-valuenow={progress} aria-valuemin={min} aria-valuemax={max} />
+	<div class="progress-bar b-r bg-{kind}" role="progressbar" style="width: {progress}%;" aria-valuenow={progress} data-valuemin={min} data-valuemax={max} />
 	{#if animated && progress < 100}
 		<div class="progress-animation force-gpu b-r bg-{kind}" style="height: {height}px; animation-duration: {speed - randomSpeed}s" />
 	{/if}

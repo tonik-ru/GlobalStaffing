@@ -113,7 +113,7 @@
 	on:click|preventDefault={onClick}
 	aria-valuetext={value}
 	aria-label={group}
-	aria-required={required}
+	data-required={required}
 	aria-disabled={disabled || undefined}
 >
 	<div class="bbTC">

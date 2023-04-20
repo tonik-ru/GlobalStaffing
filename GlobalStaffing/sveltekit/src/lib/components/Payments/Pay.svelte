@@ -63,9 +63,12 @@
 							className="flex-1"
 							size="xl"
 							autoComplete={$PaymentsInterface.objects.recipients.filter((i) => i.name !== 'Generic')}
-							acItemOptionIcon="trash-o"
-							acItemOptionText="Remove"
-							on:acItemOptionClick={(i) => payments.recipientRemove(i.detail)}
+							acItem2OptionIcon="trash-o"
+							acItem2OptionText="Remove"
+							on:acItem2OptionClick={(i) => payments.recipientRemove(i.detail)}
+							acItem1OptionIcon="pencil-square-o"
+							acItem1OptionText="Edit"
+							on:acItem1OptionClick={(i) => payments.recipientEdit(i.detail.id)}
 							acConstructor="text:name,value:id,value2:_addresses"
 							required="silent"
 							placeholder="Recipient's name"

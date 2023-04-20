@@ -37,7 +37,7 @@
 			if ($accountInformation.loginStatus === 200) {
 				if (state && state.params && state.params.permission === 0) {
 					core.waitingUI();
-					userLogoff(false, false);
+					userLogoff({ auto: false, refresh: false });
 					modalCreate.modalType = 'Error';
 					modalCreate.modalTitle = 'No Permissions To Access Account';
 					modalCreate.modalOpen = true;

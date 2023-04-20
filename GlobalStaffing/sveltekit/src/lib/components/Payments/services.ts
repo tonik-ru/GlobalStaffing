@@ -332,6 +332,7 @@ export class Payments {
 	};
 
 	navigate = async (next = true) => {
+		debugger;
 		const _PaymentsInterface = get(PaymentsInterface);
 		const wizardType = _PaymentsInterface.ui.wizardType;
 		let activeStep = _PaymentsInterface.ui.wizardStep;
@@ -1433,7 +1434,15 @@ export class Payments {
 		return { apps, bankWithdrawalApps, wireApps };
 	};
 
-	recipientEdit = async (id: any, bank = false) => {
+	loadRecipient = async (id) => {
+		const _PaymentsInterface = get(PaymentsInterface);
+		if (_PaymentsInterface.recipient.id === id) return;
+		const recipient = await this.recipientGet(id);
+		return recipient;
+	};
+
+	recipientEdit = async (id: number, bank = false) => {
+		await this.loadRecipient(id);
 		// eslint-disable-next-line no-self-assign
 		id = id;
 		let apps: any = undefined;

@@ -72,7 +72,7 @@
 	const handleKeyUp4 = (e: any) => {
 		runA11yKeyup(e, () => {
 			hamburgerActive = false;
-			userLogoff(false, true, false);
+			userLogoff({ auto: false, refresh: true, force: false });
 		});
 	};
 
@@ -176,7 +176,7 @@
 					onKeyup={handleKeyUp4}
 					onClick={() => {
 						hamburgerActive = false;
-						userLogoff(false, true, false);
+						userLogoff({ auto: false, refresh: true, force: false });
 					}}
 					menuTitle="Logoff"
 				/>

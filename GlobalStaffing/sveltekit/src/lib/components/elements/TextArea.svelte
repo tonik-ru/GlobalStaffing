@@ -62,7 +62,7 @@
 		on:input={textAreaInput}
 		on:input={onInput || undefined}
 		{placeholder}
-		aria-required={required}
+		data-required={required}
 		aria-disabled={disabled || undefined}
 		style="min-height:{height}px"
 		{...$$restProps}

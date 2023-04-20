@@ -81,6 +81,6 @@
 	};
 </script>
 
-<div class="bbTG {className}" aria-selected={value === undefined ? 'false' : value} aria-required={required} bind:this={ref}>
+<div class="bbTG {className}" aria-selected={value === undefined ? 'false' : value} data-required={required} bind:this={ref}>
 	<slot />
 </div>

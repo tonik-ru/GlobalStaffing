@@ -19,7 +19,7 @@ export function Validate(parent: any) {
 		for (const element of sObj) {
 			const elements: any = parentWrap.querySelectorAll(element);
 			for (const el of elements) {
-				if (!el.getAttribute('aria-required') || el.getAttribute('aria-required') === 'false') continue;
+				if (!el.getAttribute('data-required') || el.getAttribute('data-required') === 'false') continue;
 				const elParent = el.parentElement;
 				let elParentClass;
 				if (elParent) {
@@ -71,10 +71,10 @@ export function Validate(parent: any) {
 						} else if (el.getAttribute('aria-invalid') && el.getAttribute('aria-invalid') == 'true') {
 							valid = false;
 							continue;
-						} else if (el['value'] != '' && el['type'] == 'password' && el.getAttribute('aria-required') != 'silent') {
+						} else if (el['value'] != '' && el['type'] == 'password' && el.getAttribute('data-required') != 'silent') {
 							// PASSWORD
 							const password = Regex.Password();
-							if (typeof password !== 'string' && el.getAttribute('aria-required') != 'ignorePattern' && !password.test(el['value'])) {
+							if (typeof password !== 'string' && el.getAttribute('data-required') != 'ignorePattern' && !password.test(el['value'])) {
 								el.classList.add('error');
 								valid = false;
 								continue;
@@ -88,11 +88,11 @@ export function Validate(parent: any) {
 									continue;
 								}
 							}
-						} else if (el['value'] != '' && (el.getAttribute('aria-valuemax') || el.getAttribute('aria-valuemin')) && el.getAttribute('aria-current') == 'date') {
+						} else if (el['value'] != '' && (el.getAttribute('data-valuemax') || el.getAttribute('data-valuemin')) && el.getAttribute('aria-current') == 'date') {
 							// DATE
 							const valueDate = Unformat.Date(el['value']);
-							const mDate = Unformat.Date(el.getAttribute('aria-valuemax'));
-							if (el.getAttribute('aria-valuemax')) {
+							const mDate = Unformat.Date(el.getAttribute('data-valuemax'));
+							if (el.getAttribute('data-valuemax')) {
 								if (valueDate > mDate) {
 									el.classList.add('error');
 									valid = false;

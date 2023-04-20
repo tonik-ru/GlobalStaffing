@@ -17,11 +17,7 @@ export function Serialize(form: any) {
 	}
 
 	('use strict');
-	let i,
-		j,
-		len,
-		jLen,
-		formElement;
+	let i, j, len, jLen, formElement;
 	const q: string[] = [];
 	function urlencode(str: any) {
 		// http://kevin.vanzonneveld.net
@@ -45,7 +41,7 @@ export function Serialize(form: any) {
 		if (ele.nodeName == 'INPUT') addNameValue(ele.name, ele.value);
 		if (ele.nodeName == 'DIV' && ele.classList.contains('gsContextMenu')) addNameValue(ele.id, ele.dataset.selected == undefined ? '' : ele.dataset.selected);
 
-		if (ele.getAttribute('aria-required') && ele.getAttribute('aria-selected') == 'false' && !ele.getAttribute('aria-disabled')) {
+		if (ele.getAttribute('data-required') && ele.getAttribute('aria-selected') == 'false' && !ele.getAttribute('aria-disabled')) {
 			ele.classList.add('error');
 			valid = false;
 		}

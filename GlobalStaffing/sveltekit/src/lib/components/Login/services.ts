@@ -51,45 +51,58 @@ export const clearSession = async (auto: boolean | string = false) => {
 };
 
 export const forceuserLogoff = async () => {
-	userLogoff(false, true, true);
+	userLogoff({ auto: false, refresh: true, force: true });
 };
 
-export const userLogoff = async (auto: boolean | string = false, refresh = true, force = false, allowPublic = true) => {
+type userLogoffConfig = {
+	auto?: boolean | 'expired';
+	refresh?: boolean;
+	force?: boolean;
+	allowPublic?: boolean;
+};
+
+export const userLogoff = async (config: userLogoffConfig = { auto: false, refresh: true, force: false, allowPublic: true }) => {
 	const url = location.pathname;
 
-	if (allowPublic) {
-		if (url == '/invoice' || url == '/clear') return; // PREVENT LOGOUT ON PUBLIC PAGE INVOICE VIEW (CAUSES REDIRECT ISSUES)
-	}
-
-	const account: any = get(accountInformation);
-	if (account && account.loginStatus != 200 && !force) return;
-
-	fullPageLoader(true);
+	// set defaults
+	if (config.auto === undefined) config.auto = false;
+	if (config.refresh === undefined) config.refresh = true;
+	if (config.force === undefined) config.force = false;
+	if (config.allowPublic === undefined) config.allowPublic = true;
 
 	const passObj: PassObj = {};
-	if (!auto) {
+	if (!config.auto) {
 		storage.deleteCookie('lauc');
 	} else {
 		passObj['lauc'] = storage.getCookie('lauc');
 	}
 	passObj['lld'] = storage.getCookie('lld');
 	passObj['switch'] = false;
-	const response = await fetch.POSTJSON('usersLogoff', passObj);
 
-	clearSession(auto);
+	await fetch.POSTJSON('usersLogoff', passObj);
+	clearSession(config.auto);
 
-	if (refresh) {
-		if (auto) {
+	if (config.allowPublic) {
+		if (url == '/invoice' || url == '/clear') return; // PREVENT LOGOUT ON PUBLIC PAGE INVOICE VIEW (CAUSES REDIRECT ISSUES)
+	}
+
+	const account: any = get(accountInformation);
+	if (account && account.loginStatus != 200 && !config.force && !config.refresh) return;
+
+	fullPageLoader(true);
+
+	if (config.refresh) {
+		if (config.auto) {
 			const locationStore = location.href;
-			storage.setCookie('ral', locationStore, auto === 'expired' ? 0.05 : 0.003);
-			if (auto === 'expired') {
+			storage.setCookie('ral', locationStore, config.auto === 'expired' ? 0.05 : 0.003);
+			if (config.auto === 'expired') {
 				location.replace('/login?sessionexpired=1');
 			} else {
 				location.replace('/login');
 			}
 			// await goto('/login?sessionexpired=1')
 		} else {
-			if (force) {
+			if (config.force) {
 				location.replace('/login');
 				// await goto("/login");
 			} else {
@@ -141,11 +154,11 @@ export const loadState = async (state: any) => {
 	let proceed = true;
 	const account: any = get(accountInformation);
 	if (state && state.params && state.params.invite && state.url.indexOf('register') <= -1) {
-		await userLogoff(false, false, true);
+		await userLogoff({ auto: false, refresh: false, force: true });
 		loginScreen('invite');
 	} else if (state && state.url && state.url.indexOf('register') > -1) {
 		// REGISTER
-		await userLogoff(false, false);
+		await userLogoff({ auto: false, refresh: false });
 		loginScreen('register');
 	} else if (state && state.params && state.params.reset) {
 		// PASSWORD RESET
@@ -719,7 +732,7 @@ export class Login {
 					loadState('enter2fa');
 				}
 			} else if (Array.isArray(err) && err[0]?.ID == 'abort') {
-				userLogoff(false, false, false);
+				userLogoff({ auto: false, refresh: false, force: false });
 				loginScreen('login');
 				loadState('login');
 			} else {

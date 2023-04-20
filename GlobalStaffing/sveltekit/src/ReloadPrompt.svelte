@@ -6,40 +6,40 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
+	import { dev } from '$app/environment';
 
 	$: showNotification = false;
-	let swTmr
-	onMount(async ()=> {
+	let swTmr;
+	onMount(async () => {
+		if (dev) return;
 		await check();
 
 		swTmr = setInterval(async () => {
 			await check();
 		}, 1000 * 60 * 3);
-
 	});
 
-	onDestroy(()=> {
+	onDestroy(() => {
 		clearInterval(swTmr);
 	});
 
 	const getReg = async () => {
 		const registration = await navigator.serviceWorker.getRegistrations();
-		const _registration: ServiceWorkerRegistration = registration.length ? registration[registration.length-1] : {} as ServiceWorkerRegistration
+		const _registration: ServiceWorkerRegistration = registration.length ? registration[registration.length - 1] : ({} as ServiceWorkerRegistration);
 		return _registration;
-	}
+	};
 
 	const check = async () => {
 		if ('serviceWorker' in navigator) {
 			const _registration = await getReg();
 
 			if (_registration) {
-
 				// ensure the case when the updatefound event was missed is also handled
 				// by re-invoking the prompt when there's a waiting Service Worker
 				if (_registration.waiting) {
 					showNotification = true;
 				}
-	
+
 				// detect Service Worker update available and wait for it to become installed
 				_registration.addEventListener('updatefound', () => {
 					if (_registration.installing) {
@@ -51,27 +51,25 @@
 									showNotification = true;
 								} else {
 									// otherwise it's the first install, nothing to do
-									console.log('Service Worker initialized for the first time')
+									console.log('Service Worker initialized for the first time');
 								}
 							}
-						})
+						});
 					}
-				})
-	
+				});
+
 				let refreshing = false;
-	
+
 				// detect controller change and refresh the page
 				navigator.serviceWorker.addEventListener('controllerchange', () => {
 					if (!refreshing) {
-						window.location.reload()
-						refreshing = true
+						window.location.reload();
+						refreshing = true;
 					}
-				})
+				});
 			}
-
 		}
-
-	}
+	};
 
 	async function invokeServiceWorkerUpdateFlow() {
 		// TODO implement your own UI notification element
@@ -79,23 +77,20 @@
 		if (registration && registration.waiting) {
 			// let waiting Service Worker know it should became active
 			registration.waiting.postMessage('SKIP_WAITING');
-			setTimeout(()=> {
+			setTimeout(() => {
 				window.location.href = window.location.href;
-			},500)
+			}, 500);
 		}
 		showNotification = false;
-}
-
-
-
+	}
 </script>
 
-{#if showNotification}
+{#if showNotification && !dev}
 	<div class="pwa-toast" role="alert">
 		<div class="message fs100 d-flex flex-row gap-3 ai-c lh-1">
 			<span class="">A new version is available</span>
 			<span class="t-6 fs110 c-p lh-1" style="color:#a1c2fa !important;" on:click={() => invokeServiceWorkerUpdateFlow()} on:keypress={() => invokeServiceWorkerUpdateFlow()}>REFRESH</span>
-			<span on:click={()=> showNotification = false} on:keypress={()=> showNotification = false} class="ms-1 c-p lh-1">
+			<span on:click={() => (showNotification = false)} on:keypress={() => (showNotification = false)} class="ms-1 c-p lh-1">
 				<SvgIcon icon="close" size={12} />
 			</span>
 		</div>

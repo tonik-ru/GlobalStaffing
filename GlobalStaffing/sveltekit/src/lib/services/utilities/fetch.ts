@@ -260,7 +260,7 @@ let expireTmr: NodeJS.Timer;
 export const startSessionExpireCountdown = () => {
 	clearTimeout(expireTmr);
 	expireTmr = setTimeout(() => {
-		userLogoff(true);
+		userLogoff({ auto: true });
 	}, 1140000);
 	//19 minutes // 1140000
 };

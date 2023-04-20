@@ -576,7 +576,7 @@
 		class:nav
 		class:moreItemsTop
 		class:mount={!isMounted}
-		aria-required={required || undefined}
+		data-required={required || undefined}
 		aria-checked={checked}
 		class:disabled
 		aria-disabled={disabled || undefined}

@@ -10,15 +10,14 @@ import { isProduction } from '$lib/services/utilities/general';
 import { updatePermissions } from '$lib/services/utilities/permissions';
 
 const storage = new Storage();
-let autoLogoff: boolean | string = false;
+let autoLogoff: boolean | 'expired' = false;
 
 export const getSessionSettings = async (payload?: Partial<iGetSessionSettingsPayload>): Promise<iSessionSettingsResult | undefined> => {
 	const requestObj: Partial<iGetSessionSettingsPayload> = payload ? payload : { approvals: true, notifications: true };
-
 	if (requestObj && Object.keys(requestObj).length === 0 && Object.getPrototypeOf(requestObj) === Object.prototype) {
 		// DETECTS BAD SS REQUEST, SUSPICIOUS - LOGOUT
 		clearInterval(refreshTmr);
-		await userLogoff(false, true, true);
+		await userLogoff({ auto: false, refresh: true, force: true });
 		return undefined;
 	}
 	const set: iSessionSettingsResult = await new Data().download('sessionSettings', requestObj, { cache: false });
@@ -49,7 +48,7 @@ export const getSessionSettings = async (payload?: Partial<iGetSessionSettingsPa
 				resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
 				if (resultInMinutes < 0) {
 					clearInterval(refreshTmr);
-					userLogoff(autoLogoff);
+					userLogoff({ auto: autoLogoff });
 				} else {
 					await refreshToken();
 				}
@@ -57,17 +56,17 @@ export const getSessionSettings = async (payload?: Partial<iGetSessionSettingsPa
 		} else {
 			clearInterval(refreshTmr);
 			if (!location.pathname.toLowerCase().startsWith('/login') && !location.pathname.toLowerCase().startsWith('/register')) {
-				userLogoff(autoLogoff);
+				userLogoff({ auto: autoLogoff });
 			}
 		}
-	} else if (set && set.tokenDt && set.tokenDt.startsWith('000')) {
+	} else if (set && ((set.tokenDt && set.tokenDt.startsWith('000')) || !set.isLoggedIn)) {
 		const sid = storage.get('sid');
 
 		if (sid && sid != 'undefined') {
 			storage.remove('sid');
 			storage.deleteCookie('sid');
 			clearInterval(refreshTmr);
-			userLogoff(autoLogoff);
+			userLogoff({ auto: autoLogoff, allowPublic: true });
 		} else {
 			await getToken();
 		}
@@ -161,7 +160,7 @@ export const handleInit = async () => {
 	let tabTmr: NodeJS.Timeout;
 	const tabBlurStartTimerToLogoff = () => {
 		tabTmr = setTimeout(() => {
-			userLogoff('expired', true, true);
+			userLogoff({ auto: 'expired', refresh: true, force: true });
 		}, 15 * 60 * 1000);
 	};
 };

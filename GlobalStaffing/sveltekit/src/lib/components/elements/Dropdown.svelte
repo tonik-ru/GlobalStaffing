@@ -918,7 +918,7 @@
 		class:active={open}
 		class:bordered={accounts.length > 0 || search}
 		class:error
-		aria-required={required}
+		data-required={required}
 		aria-selected={pass ? true : false}
 		data-selected={selectedValue}
 		data-sequential={sequential != '' ? sequential : undefined}

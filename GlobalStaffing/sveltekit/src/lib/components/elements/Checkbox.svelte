@@ -89,7 +89,7 @@
 		? 'btn-' + size + ''
 		: ''}"
 	aria-checked={checked || undefined}
-	aria-required={required || undefined}
+	data-required={required || undefined}
 	aria-disabled={disabled || undefined}
 	on:click={handleClick}
 	{...$$restProps}

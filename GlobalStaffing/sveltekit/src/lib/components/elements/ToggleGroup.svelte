@@ -47,7 +47,7 @@
 	on:click|preventDefault={onClick}
 	on:click|preventDefault={required ? () => handleClick() : undefined}
 	{...$$restProps}
-	aria-required={required || undefined}
+	data-required={required || undefined}
 	aria-checked={isChecked || undefined}
 >
 	<slot />

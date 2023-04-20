@@ -23,8 +23,9 @@
 		: ''} {className} {size != '' ? 'btn-' + size : ''}"
 	class:active={checked}
 	on:click|preventDefault={onClick}
-	aria-required={required || undefined}
+	data-required={required || undefined}
 	aria-checked={(required && checked) || undefined}
-	{...$$restProps}>
+	{...$$restProps}
+>
 	<slot />{text}
 </div>

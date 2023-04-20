@@ -7,17 +7,9 @@
 -->
 
 <script lang="ts">
-  export let required : boolean = true;
-  export let selected : boolean = false;
-  export let disabled : boolean = false;
+	export let required: boolean = true;
+	export let selected: boolean = false;
+	export let disabled: boolean = false;
 </script>
 
-<div
-  class="bbCustomValidator"
-  class:dn-i={true}
-  aria-required={required}
-  aria-selected={selected}
-  aria-disabled={disabled}
-  aria-hidden="true"
->
-</div>
+<div class="bbCustomValidator" class:dn-i={true} data-required={required} aria-selected={selected} aria-disabled={disabled} aria-hidden="true" />

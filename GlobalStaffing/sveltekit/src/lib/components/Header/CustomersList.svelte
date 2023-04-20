@@ -163,7 +163,15 @@
 					className="bbCSw_sc_i  "
 				/>
 				<Button data-tip="Settings" onClick={() => handleNavClick('/settings')} icon="settings" iconSize="xxxs" iconAlign="center" kind="primary" className="bbCSw_sc_i set " />
-				<Button data-tip="Logoff" onClick={() => userLogoff(false, true, false)} icon="power-off" iconSize="xxxs" iconAlign="center" kind="danger" className="bbCSw_sc_i lout" />
+				<Button
+					data-tip="Logoff"
+					onClick={() => userLogoff({ auto: false, refresh: true, force: false })}
+					icon="power-off"
+					iconSize="xxxs"
+					iconAlign="center"
+					kind="danger"
+					className="bbCSw_sc_i lout"
+				/>
 			</div>
 		</div>
 

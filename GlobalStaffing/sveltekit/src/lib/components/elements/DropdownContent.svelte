@@ -59,7 +59,9 @@
 			{#if accounts.length > 0 && accounts[i]}
 				<span class="d-flex flex-column gap-1">
 					<span class="d-flex flex-row gap-2 ai-c">
-						{item[itemTextKey]}
+						<span style="overflow: hidden;flex: 1;white-space: pre-wrap;line-height: 1;">
+							{item[itemTextKey]}
+						</span>
 						{#if accounts[i].isBB}
 							<span class="d-flex flex-row gap-0 fs70 ai-c">
 								<SvgIcon icon="bolt" size={11} className="bba-primary bbCoinBolt" />BB

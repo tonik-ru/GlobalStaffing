@@ -37,39 +37,43 @@
 		onKeyPress: any = undefined,
 		onKeyUp: any = undefined,
 		onKeyDown: any = undefined,
-		required: any = false, // checks if exist or "silent", "ignorePattern" // silent example: used in password field where user is entering  existing password and required message shouldn't show them password characters limitation error
+		required: boolean | 'silent' | 'ignorePattern' = false, // checks if exist or "silent", "ignorePattern" // silent example: used in password field where user is entering  existing password and required message shouldn't show them password characters limitation error
 		rejectPattern: any = undefined,
 		preventPattern: any = undefined,
 		pattern: any = undefined,
 		hideErrorMessage: any = undefined,
-		min: number = 0, // will be used for min number, min date (for expiration date fields)
-		max: number = 0, // will be used for max number, max date (for expiration date fields)
+		min: number | string | Date = 0, // will be used for min number, min date (for expiration date fields)
+		max: number | string | Date = 0, // will be used for max number, max date (for expiration date fields)
 		min18Years = false,
 		autoFocus = false,
-		nativeAutocomplete = true,
 		disabled = false,
 		clearValueOnDisable = false,
 		maxYear: number = 0,
-		autoComplete: any = [], // array to search for auto complete
-		acSelect: any = undefined,
-		acConstructor = '',
-		acItemMatch: any = false,
-		acItemNoMatch: any = !acItemMatch,
-		acItemsLabel = '',
 		icon = '',
 		iconSize: number = 18,
 		iconClass = '',
 		destroyCleanupValue: any = -999,
 		wrapperStyle = '',
-		acItemOptionIcon = '',
-		acItemOptionIconSize = 16,
-		acItemOptionText = '',
 		minLength: any = undefined,
 		maxLength: any = undefined,
 		actionIcon: any = '',
 		actionIconClass = '',
 		actionIconTip = '',
 		actionIconFunction: any = undefined;
+
+	export let autoComplete: any = [], // array to search for auto complete
+		nativeAutocomplete = true,
+		acSelect: any = undefined,
+		acConstructor = '',
+		acItemMatch: any = false,
+		acItemNoMatch: any = !acItemMatch,
+		acItemsLabel = '',
+		acItem1OptionIcon = '',
+		acItem1OptionIconSize = 16,
+		acItem1OptionText = '',
+		acItem2OptionIcon = '',
+		acItem2OptionIconSize = 16,
+		acItem2OptionText = '';
 
 	let acResults: any = [],
 		acTextKey = 'text',
@@ -888,8 +892,12 @@
 		}
 	};
 
-	const handleACOption = async (item: any) => {
-		dispatch('acItemOptionClick', { ...item });
+	const handleACOption = async (item: any, number: 1 | 2) => {
+		if (number === 1) {
+			dispatch('acItem1OptionClick', { ...item });
+		} else {
+			dispatch('acItem2OptionClick', { ...item });
+		}
 		acOpen = true;
 	};
 
@@ -984,9 +992,9 @@
 			{pattern}
 			aria-disabled={disabled || undefined}
 			aria-current={isDate ? 'date' : undefined}
-			aria-required={required}
-			aria-valuemax={max || undefined}
-			aria-valuemin={max || undefined}
+			data-required={required}
+			data-valuemax={max || undefined}
+			data-valuemin={min || undefined}
 			aria-invalid={rejectPatternMatch || undefined}
 			autocomplete={!nativeAutocomplete || autoComplete.length > 0 ? `ignore-${randomN}` : undefined}
 			data-formaterror={error}
@@ -1021,17 +1029,27 @@
 										{acItem}
 									{/if}
 
-									{#if acItemOptionIcon || acItemOptionText}
-										<span class="c-p ms-auto hc-listener">
-											{#if acItemOptionIcon}
+									<span class="c-p ms-auto hc-listener d-flex flex-row gap-2">
+										{#if acItem1OptionIcon || acItem1OptionText}
+											{#if acItem1OptionIcon}
 												{#if $device.desktop}
-													<span data-tip={acItemOptionText ? acItemOptionText : undefined} on:click|preventDefault|stopPropagation={() => handleACOption(acItem)} on:keyup>
-														<SvgIcon icon={acItemOptionIcon} size={acItemOptionIconSize} />
+													<span data-tip={acItem1OptionText ? acItem1OptionText : undefined} on:click|preventDefault|stopPropagation={() => handleACOption(acItem, 1)} on:keyup>
+														<SvgIcon icon={acItem1OptionIcon} size={acItem1OptionIconSize} />
 													</span>
 												{/if}
 											{/if}
-										</span>
-									{/if}
+										{/if}
+
+										{#if acItem2OptionIcon || acItem2OptionText}
+											{#if acItem2OptionIcon}
+												{#if $device.desktop}
+													<span data-tip={acItem2OptionText ? acItem2OptionText : undefined} on:click|preventDefault|stopPropagation={() => handleACOption(acItem, 2)} on:keyup>
+														<SvgIcon icon={acItem2OptionIcon} size={acItem2OptionIconSize} />
+													</span>
+												{/if}
+											{/if}
+										{/if}
+									</span>
 								</span>
 							{/each}
 						</div>
