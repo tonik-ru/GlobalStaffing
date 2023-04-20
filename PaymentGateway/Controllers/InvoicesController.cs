@@ -47,7 +47,7 @@ namespace PaymentGateway.Controllers
                     return new SaveInvoiceAndGetPaymentResponse { IsSuccessful = false, ErrorMessage = string.Join(",", inv.errors) };
 
                 System.Net.ServicePointManager.ServerCertificateValidationCallback += delegate { return true; };
-                var payments = GS.restTransactions.RequestInvoicePayment(new GS.Customer { ID = customerId }, inv.invoice.id, null, Convert.ToDecimal(req.Invoice.items.Sum(i => double.Parse(i.price) * i.qty)));
+                var payments = GS.restTransactions.RequestInvoicePayment(new GS.Customer { ID = customerId }, inv.invoice.id, null, Convert.ToDecimal(req.Invoice.items.Sum(i => double.Parse(i.price) * i.qty)),null);
                 System.Net.ServicePointManager.ServerCertificateValidationCallback = null;
                 return new SaveInvoiceAndGetPaymentResponse { IsSuccessful = true, SaveInvoiceResult = inv, InvoicePayments = payments };
             }
