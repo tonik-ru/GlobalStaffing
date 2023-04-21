@@ -1113,6 +1113,7 @@
 		text-align: center;
 		border-radius: 0 !important;
 		height: 60px;
+		font-style: normal !important;
 	}
 
 	:global(input.form-control.xxl::placeholder) {

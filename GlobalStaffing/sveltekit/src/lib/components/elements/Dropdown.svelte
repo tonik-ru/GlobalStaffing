@@ -948,7 +948,9 @@
 					<div class="fflag fflag-{selectedItem[itemValueKey].toUpperCase()} db" />
 				{/if}
 				{#if !minimal}
-					{selectedItem[itemTextKey]}
+					<span style="overflow: hidden;flex: 1;white-space: pre-wrap;line-height: 1;">
+						{selectedItem[itemTextKey]}
+					</span>
 				{/if}
 				{#if flags && codes && selectedItem['phoneCode']}
 					<span class="muted-light">+{selectedItem['phoneCode']}</span>

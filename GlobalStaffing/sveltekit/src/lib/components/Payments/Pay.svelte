@@ -71,6 +71,7 @@
 							on:acItem1OptionClick={(i) => payments.recipientEdit(i.detail.id)}
 							acConstructor="text:name,value:id,value2:_addresses"
 							required="silent"
+							max="1"
 							placeholder="Recipient's name"
 							disabled={$PaymentsInterface.ui.ignoreRecipient}
 							bind:value={$PaymentsInterface.recipient.name}
