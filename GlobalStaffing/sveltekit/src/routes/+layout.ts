@@ -13,9 +13,13 @@ import '$lib/css/webapp_low.css';
 import { getAccounts } from '$lib/components/Dashboard/services';
 import { permissions } from '$lib/services/utilities/permissions';
 import { isProduction } from '$lib/services/utilities/general';
+import Storage from '$lib/services/utilities/storage';
+import { version } from '$app/environment';
 
 export const ssr = false;
 export const prerender = false;
+
+const storage = new Storage();
 
 const htmlTag = typeof document !== 'undefined' ? document.documentElement : undefined;
 let _permissions = get(permissions);
@@ -29,6 +33,8 @@ const redirectToWWW = () => {
 };
 
 export const load = async ({ params }) => {
+	storage.setCookie('appV', version);
+
 	if (isProduction) {
 		redirectToWWW();
 	}

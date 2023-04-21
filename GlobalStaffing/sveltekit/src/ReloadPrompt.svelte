@@ -1,7 +1,4 @@
 <script context="module" lang="ts">
-	export let registeredSWR;
-	export let updateSW;
-
 	const getReg = async () => {
 		const registration = await navigator.serviceWorker.getRegistrations();
 		const _registration: ServiceWorkerRegistration = registration.length ? registration[registration.length - 1] : ({} as ServiceWorkerRegistration);
@@ -24,8 +21,11 @@
 
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
+	import { get } from 'svelte/store';
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
 	import { dev } from '$app/environment';
+	import { page } from '$app/stores';
+	import { LoginInterface } from '$lib/components/Login/services';
 
 	export const invokeServiceWorkerUpdateFlow = async () => {
 		const registration: ServiceWorkerRegistration = await getReg();
@@ -39,10 +39,11 @@
 		showNotification = false;
 	};
 
-	$: showNotification = false;
 	let swTmr;
+	let autoUpdate = false;
+	$: showNotification = false;
 	onMount(async () => {
-		if (dev) return;
+		// if (dev) return;
 		await check();
 
 		swTmr = setInterval(async () => {
@@ -92,12 +93,23 @@
 						refreshing = true;
 					}
 				});
+				if (showNotification && $page.route.id && $page.route.id.endsWith('/login')) {
+					setTimeout(async () => {
+						const _LoginInterface = get(LoginInterface);
+						if (_LoginInterface && _LoginInterface.screens.login && _LoginInterface.states.login) {
+							autoUpdate = true;
+						}
+						if (autoUpdate) {
+							await invokeServiceWorkerUpdateFlow();
+						}
+					}, 500);
+				}
 			}
 		}
 	};
 </script>
 
-{#if showNotification && !dev}
+{#if showNotification}
 	<div class="pwa-toast" role="alert">
 		<div class="message fs100 d-flex flex-row gap-3 ai-c lh-1">
 			<span class="">A new version is available</span>
@@ -109,17 +121,6 @@
 	</div>
 {/if}
 
-<!-- {#if $needRefresh && window.location.pathname != '/login'}
-	<div class="pwa-toast" role="alert">
-		<div class="message fs100 d-flex flex-row gap-3 ai-c lh-1">
-			<span class="">A new version is available</span>
-			<span class="t-6 fs110 c-p lh-1" style="color:#a1c2fa !important;" on:click={() => autoUpdateSW()}>REFRESH</span>
-			<span on:click={close} class="ms-1 c-p lh-1">
-				<SvgIcon icon="close" size={12} />
-			</span>
-		</div>
-	</div>
-{/if} -->
 <style>
 	.pwa-toast {
 		color: white;

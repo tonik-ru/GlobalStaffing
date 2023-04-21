@@ -9,6 +9,7 @@
 	import { version } from '$app/environment';
 	import { goto } from '$app/navigation';
 	import { externalUpdatePWA } from '../../../ReloadPrompt.svelte';
+	import Storage from '$lib/services/utilities/storage';
 
 	import type { LayoutData } from './$types';
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
@@ -16,14 +17,22 @@
 
 	let activeComponent: any;
 	let activePath: string;
-	const coreSettings = new Settings();
 	let isMounted = false;
-
 	let checkedForUpdate = false;
 	$: isLatestApp = false;
+	const storage = new Storage();
+
+	const coreSettings = new Settings();
 
 	onMount(async () => {
 		await coreSettings.getSettingsData();
+
+		const appV = storage.getCookie('appV');
+		if (appV === version) {
+			checkedForUpdate = true;
+			isLatestApp = true;
+		}
+
 		isMounted = true;
 	});
 	const handleTabNav = () => {
@@ -133,8 +142,8 @@
 					<slot />
 				</Tabs>
 
-				<div class="d-flex flex-column mt-3 mb-5" style="padding-right: 25px">
-					<span class="t-6 fs90 text-muted mb-2">About Application</span>
+				<div class="d-flex flex-column mt-4 mb-5" style="padding-right: 25px">
+					<span class="t-6 fs90 text-muted mb-2 mt-1">About Application</span>
 					<div class="d-flex flex-column ai-s gap-1">
 						<span class="fs85">Version: {version}</span>
 						{#if !checkedForUpdate}
