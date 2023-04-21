@@ -6,18 +6,21 @@
 	import ActivityLoader from '$lib/components/loaders/ActivityLoader.svelte';
 	import { onMount } from 'svelte';
 	import { device, isProduction } from '$lib/services/utilities/general';
-	// import { version } from '../../../../package.json';
+	import { version } from '$app/environment';
 	import { goto } from '$app/navigation';
-	// import { registeredSWR, updateSW } from '../../../ReloadPrompt.svelte';
+	import { externalUpdatePWA } from '../../../ReloadPrompt.svelte';
 
 	import type { LayoutData } from './$types';
+	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
 	export let data: LayoutData;
 
 	let activeComponent: any;
 	let activePath: string;
 	const coreSettings = new Settings();
-	let version = 11111;
 	let isMounted = false;
+
+	let checkedForUpdate = false;
+	$: isLatestApp = false;
 
 	onMount(async () => {
 		await coreSettings.getSettingsData();
@@ -28,12 +31,8 @@
 	};
 
 	const handleUpdate = async () => {
-		// if (registeredSWR) {
-		// 	await registeredSWR.update();
-		// 	if (updateSW) {
-		// 		await updateSW(true);
-		// 	}
-		// }
+		checkedForUpdate = true;
+		isLatestApp = await externalUpdatePWA();
 	};
 </script>
 
@@ -138,7 +137,17 @@
 					<span class="t-6 fs90 text-muted mb-2">About Application</span>
 					<div class="d-flex flex-column ai-s gap-1">
 						<span class="fs85">Version: {version}</span>
-						<Button text="Check For Updates" className="fs80 lh-1 py-1" size="xs" kind="default" onClick={handleUpdate} />
+						{#if !checkedForUpdate}
+							<Button text="Check For Updates" className="fs80 lh-1 py-1" size="xs" kind="default" onClick={handleUpdate} />
+						{:else if isLatestApp}
+							<span class="mt-1">
+								<SvgIcon icon="check-black" className="text-success" size={16} text="Latest version installed" />
+							</span>
+						{:else}
+							<span class="mt-1">
+								<SvgIcon icon="nopack/animated-fixed-loader" className="text-success" size={18} text="Updating" />
+							</span>
+						{/if}
 					</div>
 				</div>
 			</div>

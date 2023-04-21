@@ -1,12 +1,43 @@
-<script context="module">
+<script context="module" lang="ts">
 	export let registeredSWR;
 	export let updateSW;
+
+	const getReg = async () => {
+		const registration = await navigator.serviceWorker.getRegistrations();
+		const _registration: ServiceWorkerRegistration = registration.length ? registration[registration.length - 1] : ({} as ServiceWorkerRegistration);
+		return _registration;
+	};
+
+	export const externalUpdatePWA = async () => {
+		const registration: ServiceWorkerRegistration = await getReg();
+		let latest = true;
+		if (registration && registration.waiting) {
+			latest = false;
+			registration.waiting.postMessage('SKIP_WAITING');
+			setTimeout(() => {
+				window.location.href = window.location.href;
+			}, 500);
+		}
+		return latest;
+	};
 </script>
 
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
 	import { dev } from '$app/environment';
+
+	export const invokeServiceWorkerUpdateFlow = async () => {
+		const registration: ServiceWorkerRegistration = await getReg();
+		if (registration && registration.waiting) {
+			// let waiting Service Worker know it should became active
+			registration.waiting.postMessage('SKIP_WAITING');
+			setTimeout(() => {
+				window.location.href = window.location.href;
+			}, 500);
+		}
+		showNotification = false;
+	};
 
 	$: showNotification = false;
 	let swTmr;
@@ -22,12 +53,6 @@
 	onDestroy(() => {
 		clearInterval(swTmr);
 	});
-
-	const getReg = async () => {
-		const registration = await navigator.serviceWorker.getRegistrations();
-		const _registration: ServiceWorkerRegistration = registration.length ? registration[registration.length - 1] : ({} as ServiceWorkerRegistration);
-		return _registration;
-	};
 
 	const check = async () => {
 		if ('serviceWorker' in navigator) {
@@ -70,19 +95,6 @@
 			}
 		}
 	};
-
-	async function invokeServiceWorkerUpdateFlow() {
-		// TODO implement your own UI notification element
-		const registration: ServiceWorkerRegistration = await getReg();
-		if (registration && registration.waiting) {
-			// let waiting Service Worker know it should became active
-			registration.waiting.postMessage('SKIP_WAITING');
-			setTimeout(() => {
-				window.location.href = window.location.href;
-			}, 500);
-		}
-		showNotification = false;
-	}
 </script>
 
 {#if showNotification && !dev}
