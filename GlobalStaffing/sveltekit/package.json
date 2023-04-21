@@ -1,6 +1,6 @@
 {
 	"name": "bba",
-	"version": "2.3.17",
+	"version": "2.3.18",
 	"private": true,
 	"scripts": {
 		"dev": "vite dev",
@@ -73,6 +73,7 @@
 		"just-clone": "^6.0.1",
 		"litepicker": "^2.0.12",
 		"papaparse": "^5.3.2",
+		"phone": "^3.1.37",
 		"recaptcha-v3": "^1.10.0",
 		"sanitize-html": "^2.7.2",
 		"sirv-cli": "^2.0.2",

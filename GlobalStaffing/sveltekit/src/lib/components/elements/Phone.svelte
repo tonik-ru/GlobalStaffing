@@ -11,6 +11,7 @@
 	import _ from '$lib/services/utilities/languages';
 	import { getCountries } from '$lib/services/misc/getCountriesStates';
 	import { Regex } from '$lib/services/utilities/regex';
+	import { phone } from 'phone';
 
 	export let className = '',
 		label = '',
@@ -64,15 +65,16 @@
 
 	const parseFullNumber = () => {
 		if (fullNumber && !phoneNumber) {
-			let match: any = fullNumber.matchAll(Regex.phoneFullSplit());
-			let matchArr = [...match];
-			if ((fullNumber.startsWith('+') || fullNumber.startsWith('00')) && matchArr && matchArr[0] && matchArr[0][1]) {
-				phoneNumber = fullNumber.split(matchArr[0][1])[1];
-				phoneCode = fullNumber.split(phoneNumber)[0];
+			let parsed = phone(fullNumber);
+			// let match: any = fullNumber.matchAll(Regex.phoneFullSplit());
+			// let matchArr = [...match];
+			if ((fullNumber.startsWith('+') || fullNumber.startsWith('00')) && parsed.isValid) {
+				phoneNumber = parsed.phoneNumber.split(parsed.countryCode)[1];
+				phoneCode = parsed.countryCode;
 				let codeNoPlus = phoneCode.startsWith('+') ? phoneCode.split('+')[1] : phoneCode;
-				phoneCountry = countries.find((i: any) => i.phoneCode == codeNoPlus);
-				debugger;
-				phoneCountry = phoneCountry['code'];
+				// phoneCountry = countries.find((i: any) => i.phoneCode == codeNoPlus);
+				// phoneCountry = phoneCountry['code'];
+				phoneCountry = parsed.countryIso2;
 			} else {
 				phoneNumber = fullNumber;
 			}

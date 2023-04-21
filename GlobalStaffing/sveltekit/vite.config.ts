@@ -25,7 +25,7 @@ if (!production) {
 let serverMode = false; // used to handle differnt API endpoints // localhost:44339 or globaltest.com // will also set PRODUCTION to TRUE!
 
 const ICONSSPRITESVERSION = 1009;
-const VENDORVERSION = 1009;
+// const VENDORVERSION = 1009;
 
 function deleteOldSprites(): Plugin | undefined {
 	if (!production) return;
