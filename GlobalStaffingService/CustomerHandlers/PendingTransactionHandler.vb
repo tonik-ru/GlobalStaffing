@@ -3559,7 +3559,7 @@ Public Class PendingTransactionHandler
                         Await GlobalStaffingCrypto.Crypto.SetExchangeTaskDepositDetails(T.exchangeTicketID, TE.TxID)
                         newConfirmStatus = eTransactionStatus.SentToDestination
                         Dim txdetails = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(TE.TxID, coin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
-                        If coin.IsNative Then
+                        If coin.IsNative AndAlso String.IsNullOrEmpty(Wfrom.bbAddress) Then
                             If info.it Is Nothing Then
                                 T.fromAmount += FeeHelper.GetGasAmount(txdetails, coin)
                                 pList.Add(New SqlParameter("@fromamount", T.fromAmount))
