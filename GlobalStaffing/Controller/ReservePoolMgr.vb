@@ -19,6 +19,7 @@ Public Class ReservePoolMgr
     Const MinOutputReserve As Decimal = 0.02D
 
     Const wyrePoolId As Integer = 2
+    Const DeFiPoolId As Integer = 3
 
     Private Shared tokenService As EtherTokenService = ServiceFactory.GetEtherTokenService()
     Private Shared _log As ILogger
@@ -886,6 +887,10 @@ Public Class ReservePoolMgr
 
     Public Shared Function GetWyrePoolId() As Integer
         Return wyrePoolId
+    End Function
+
+    Public Shared Function GetDeFiPoolId() As Integer
+        Return DeFiPoolId
     End Function
 
     Public Shared Async Function IsPreferredReserveWalletAddress(address As String) As Task(Of Boolean)

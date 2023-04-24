@@ -81,6 +81,7 @@ Public Class frmMassiveMove
                 Dim bal As Decimal
                 If (Not String.IsNullOrEmpty(Row("bbWallet").ToString)) Then
                     Dim bbCoin = coins.FindCoin(Row("bbCoinCode").ToString(), "BB")
+                    If bbCoin Is Nothing Then Continue For
                     bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(Row("bbWallet").ToString(), bbCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, bbCoin.Decimals))
                 Else
                     bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(Row("bankID").ToString(), coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))

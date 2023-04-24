@@ -18,12 +18,15 @@ Namespace Biz.Services
                 .Add("closingFinishDt", cc.ClosingFinishDt) _
                 .Add("estimatedWithdrawalFeeFiat", cc.EstimatedWithdrawalFeeFiat)
 
-            Dim r = Await DB.ExecuteDTAsyncV2(CN, "spSaveCustomerClosing", pl).ConfigureAwait(False)
+            Dim r = Await SaveAsync(pl).ConfigureAwait(False)
             cc.Id = r.Rows(0).Field(Of Integer)("id")
             If cc.Details IsNot Nothing Then
                 cc.Details.ForEach(Function(x) x.CustomerClosingId = cc.Id)
             End If
             Return cc
+        End Function
+        Public Async Function SaveAsync(pl As ParametersList) As Task(Of DataTable)
+            Return Await DB.ExecuteDTAsyncV2(CN, "spSaveCustomerClosing", pl).ConfigureAwait(False)
         End Function
 
         Public Async Function SaveDetailsAsync(d As CustomerClosingDetails) As Task(Of CustomerClosingDetails)
@@ -42,9 +45,9 @@ Namespace Biz.Services
             Return d
         End Function
 
-        Public Function GetPendingClosings() As Task(Of List(Of CustomerClosing))
+        Public Async Function GetPendingClosings() As Task(Of List(Of CustomerClosing))
             Dim pl = ParametersList.Create("confirmStatus", -1)
-            Return FindImp(pl)
+            Return Await FindImp(pl).ConfigureAwait(False)
         End Function
 
         Private Async Function FindImp(pl As ParametersList) As Task(Of List(Of CustomerClosing))
@@ -54,16 +57,16 @@ Namespace Biz.Services
             Return ds.Tables(0).Select().Select(Function(x) New CustomerClosing(x)).ToList()
         End Function
 
-        Public Function FindClosingsByCustomer(customerId As Integer) As Task(Of List(Of CustomerClosing))
+        Public Async Function FindClosingsByCustomer(customerId As Integer) As Task(Of List(Of CustomerClosing))
             Dim pl = ParametersList.Create("customerId", customerId)
-            Return FindImp(pl)
+            Return Await FindImp(pl).ConfigureAwait(False)
         End Function
 
-        Public Function SaveStatus(cc As CustomerClosing) As Task
+        Public Async Function SaveStatus(cc As CustomerClosing) As Task(Of DataTable)
             Dim pl = ParametersList.Create("id", cc.Id) _
-                .Add("status", cc.ConfirmStatus)
+                .Add("ConfirmStatus", cc.ConfirmStatus)
 
-            Return DB.ExecuteDTAsyncV2(CN, "spSaveCustomerClosing", pl)
+            Return Await SaveAsync(pl).ConfigureAwait(False)
         End Function
     End Class
 End Namespace

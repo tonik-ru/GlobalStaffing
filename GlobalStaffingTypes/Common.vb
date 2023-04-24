@@ -444,7 +444,7 @@ Public Class Common
         End If
     End Function
 
-    Const VaultCacheName As String = "GSVault"
+    Public Const VaultCacheName As String = "GSVault"
 
     Private Shared sharedLock As New Object
 
