@@ -415,8 +415,16 @@ Public Class SiteController
     Public Function createWyreUser() As HttpResponseMessage
         Return restAccounts.CreateWyreUser(Request)
     End Function
-
-
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getCoinBalances() As HttpResponseMessage
+        Return restAccounts.getCoinBalances(Request)
+    End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function dustAccounts(<FromBody> req As dustAccountsInput) As HttpResponseMessage
+        Return restAccounts.dustAccounts(Request, req)
+    End Function
 
 #End Region
 

@@ -1046,4 +1046,82 @@ Public Class restAccounts
         Return res
     End Function
 
+    Public Shared Function getCoinBalances(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim output As New List(Of coinBalance)
+
+        For Each A In ActiveCustomer.Accounts
+            For Each C In A.Coins
+                Dim walletBalance = SessionBasket.AvailableFunds(ActiveCustomer.ID, A.Address, C.coinCode)
+                Dim availEscrow As Decimal
+
+                If walletBalance.availableCoin = 0 Then
+                    If A.Type <> eAccountType.IncomeWallet Then
+                        Continue For
+                    ElseIf A.Type = eAccountType.IncomeWallet Then
+                        availEscrow = SessionBasket.AvailableFeeFunds(ActiveCustomer.ID).Value
+                        If availEscrow = 0 Then
+                            Continue For
+                        End If
+                    End If
+                End If
+
+                Dim b As coinBalance = output.FirstOrDefault(Function(x) x.coinCode = C.coinCode AndAlso x.network = C.network)
+                If b Is Nothing Then
+                    b = New coinBalance With {.coinCode = C.coinCode, .network = C.network, .appIDs = New List(Of Integer)}
+                    output.Add(b)
+                End If
+
+                b.coinBalance += Math.Round(CDec(walletBalance.availableCoin), CryptoCoin.RoundingDigits(C.coinCode))
+                b.fiatBalance += walletBalance.availableFiat
+
+                If A.Type = eAccountType.IncomeWallet Then
+                    b.coinBalance += availEscrow
+                    b.fiatBalance += availEscrow
+                End If
+                b.appIDs.Add(A.AppID)
+            Next
+        Next
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function dustAccounts(Request As HttpRequestMessage, req As dustAccountsInput) As HttpResponseMessage
+        If req.authentication Is Nothing Then
+            Throw New gsException("Authentication is missing")
+        End If
+        If req.coins.FirstOrDefault(Function(x) String.IsNullOrEmpty(x.withdrawAddress)) IsNot Nothing Then
+            Throw New gsException("Withdraw Address is required for all coins with existing balances")
+        End If
+
+        Dim output As New dustAccountsResult With {.errors = New List(Of DataItem)}
+
+        Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "dustAccounts", 0, "Authentication Needed")
+        output.authentication = auth
+
+        If output.errors.Count = 0 AndAlso output.authentication.success Then
+            Dim list As New List(Of Object)
+
+            For Each c In req.coins
+                For Each app In c.appIDs
+                    Dim x = New With {.appID = app, .address = c.withdrawAddress}
+                    list.Add(x)
+                Next
+            Next
+
+            Dim dataStr = Newtonsoft.Json.JsonConvert.SerializeObject(list)
+
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            Dim params As New List(Of SqlParameter)
+            Dim DT As DataTable
+            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@json", dataStr))
+            DT = DB.ExecuteDT(CN, "spSaveCustomerClosingDetailsBulk", params.ToArray)
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
 End Class

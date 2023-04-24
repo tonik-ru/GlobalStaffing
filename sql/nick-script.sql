@@ -1,3 +1,10 @@
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customer') and name='deleteDate')
+	ALTER TABLE customer ADD deleteDate datetime NULL
+GO
+if not exists (select * from transactionType where id=13)
+	insert transactionType(id,name) select 13,'Account Closing'
+go
+
 if not exists (select top 1 1 from sys.tables where name='announcement')
 begin
 	CREATE TABLE dbo.announcement
@@ -3066,9 +3073,9 @@ from
 		where u.deleteDate is null 
 		and (@customerIDs is null or c.id in (select value from string_split(@customerIDs,',')))
 	) as data
-	inner join customer c on data.customerID = c.id 
+	inner join customer c on data.customerID = c.id and c.deleteDate is null
 	inner join theme t on t.id = c.themeID 
-	left join customerapp app on c.id=app.customerID and lockedType = 4 and deleteDate is null --nft storage
+	left join customerapp app on c.id=app.customerID and lockedType = 4 and app.deleteDate is null --nft storage
 GO
 
 ALTER PROC [dbo].[spGetCustomers]
@@ -3100,6 +3107,7 @@ SET NOCOUNT ON;
 	and (@masterOnly is null or th.masterCustomerID is not null)
 	and ((@id is null and c.id > 1) or c.id = @id)
 	and (@masterOnly is not null or @ids is null or c.id in (select id from @idTable))
+	and c.deleteDate is null
 	--and c.activeStatus = 1
 	and exists(select 1 from config where systemState = 1)
 
@@ -6616,7 +6624,7 @@ else
 
 if @typeID=0
 begin
-	if exists(select 1 from transactions where fromGroupID = @groupID or toGroupID = @groupID and confirmStatus not in (2,3))
+	if exists(select 1 from transactions where (fromGroupID = @groupID or toGroupID = @groupID) and confirmStatus not in (2,3))
 		THROW 50000,'UVE:Cannot remove account while associated transaction in progress',1
 
 	update customerAccount set deleteDate = getdate() where id = @id 
@@ -6706,6 +6714,7 @@ end
 
 select 'id' = @id
 GO
+
 ALTER PROC [dbo].[spSaveCustomerApp]
 @id int,
 @customerID int,
@@ -6766,7 +6775,7 @@ begin
 		THROW 50000,'UVE:Account exists from selected app',1 
 	else if exists(select 1 from depositSchedule where deleteDate is null and  (fromGroupAppID = @groupID or toGroupAppID = @groupID))
 		THROW 50000,'UVE:Recurring Deposit exists from selected app',1
-	else if  exists(select 1 from transactions where fromGroupID = @groupID or toGroupID = @groupID and confirmStatus not in (2,3))
+	else if  exists(select 1 from transactions where (fromGroupID = @groupID or toGroupID = @groupID) and confirmStatus not in (2,3))
 		THROW 50000,'UVE:Cannot remove app while associated transaction in progress',1
 
 	update customerApp set 
@@ -7402,7 +7411,7 @@ BEGIN
 END;
 GO
 
-create or ALTER proc [dbo].[spGetCustomerByCompanySearch]
+create or ALTER   proc [dbo].[spGetCustomerByCompanySearch]
 @phrase nvarchar(100),
 @postalCode nvarchar(100) = null
 as
@@ -7411,6 +7420,7 @@ select c.*
 from customer c
 where  dbo.[Levenshtein](c.company,@phrase,1000) <= 2
 and (@postalCode is null or c.zip = @postalCode) 
+and deleteDate is null
 order by dbo.[Levenshtein](c.company,@phrase,1000) desc
 GO
 
@@ -7454,55 +7464,58 @@ go
 
 CREATE OR ALTER PROCEDURE [dbo].[spSaveCustomerClosing]
 	@id INT,
-	@customerClosingId INT,
-	@amountCoin DECIMAL(38, 18) = NULL,
-	@amountFiat MONEY = NULL,
-	@withdrawalAddress NVARCHAR(128) = NULL,
-	@transactionId INT = NULL,
-	@balanceAmountCoin DECIMAL(38, 18) = NULL,
-	@balanceAmountFiat MONEY = NULL,
-	@customerAppId INT = NULL
+	@createdByUserId INT=NULL,
+	@customerId INT=NULL,
+	@dt DATETIME=NULL,
+	@gasStationBalanceFiat MONEY =NULL,
+	@gasStationTransactionId INT =NULL,
+	@closingFinishDt DATETIME =NULL,
+	@estimatedWithdrawalFeeFiat MONEY =NULL,
+	@gasReplenishmentTransactionId INT =NULL,
+	@confirmStatus INT =NULL
 AS
 BEGIN
 	SET NOCOUNT ON;
-
 	IF @id <= 0
 	BEGIN
-		INSERT INTO dbo.customerClosingDetails
+		INSERT INTO dbo.customerClosing
 		(
-		    customerClosingId,
-		    amountCoin,
-		    amountFiat,
-		    withdrawalAddress,
-		    transactionId,
-		    balanceAmountCoin,
-		    balanceAmountFiat,
-		    customerAppId
+			createdByUserId,
+			customerId,
+			dt,
+			gasStationBalanceFiat,
+			gasStationTransactionId,
+			closingFinishDt,
+			estimatedWithdrawalFeeFiat,
+			gasReplenishmentTransactionId,
+			confirmStatus
 		)
 		VALUES
-		(   @customerClosingId,
-		    @amountCoin,
-		    @amountFiat,
-		    @withdrawalAddress,
-		    @transactionId,
-		    @balanceAmountCoin,
-		    @balanceAmountFiat,
-		    @customerAppId
+		(
+			@createdByUserId,
+			@customerId,
+			@dt,
+			@gasStationBalanceFiat,
+			@gasStationTransactionId,
+			@closingFinishDt,
+			@estimatedWithdrawalFeeFiat,
+			@gasReplenishmentTransactionId,
+			@confirmStatus
 		 )
 
 		 SELECT @id = SCOPE_IDENTITY()
 	END
 	ELSE
     BEGIN
-		UPDATE dbo.customerClosingDetails
-		SET amountCoin = ISNULL(@amountCoin, amountCoin),
-			amountFiat = ISNULL(@amountFiat, amountFiat),
-			withdrawalAddress = ISNULL(@withdrawalAddress, withdrawalAddress),
-			transactionId = ISNULL(@transactionId, transactionId),
-			balanceAmountCoin = ISNULL(@balanceAmountCoin, balanceAmountCoin),
-			balanceAmountFiat = ISNULL(@balanceAmountFiat, balanceAmountFiat),
-			customerAppId = ISNULL(@customerAppId, customerAppId)
-			WHERE id = @id
+		UPDATE dbo.customerClosing
+		SET
+			gasStationBalanceFiat = ISNULL(@gasStationBalanceFiat,gasStationBalanceFiat),
+			gasStationTransactionId = ISNULL(@gasStationTransactionId,gasStationTransactionId),
+			closingFinishDt = ISNULL(@closingFinishDt,closingFinishDt),
+			estimatedWithdrawalFeeFiat = ISNULL(@estimatedWithdrawalFeeFiat,estimatedWithdrawalFeeFiat),
+			gasReplenishmentTransactionId = ISNULL(@gasReplenishmentTransactionId,gasReplenishmentTransactionId),
+			confirmStatus = ISNULL(@confirmStatus,confirmStatus)
+		WHERE id = @id
 	END
 
 	SELECT @id AS id
@@ -7567,7 +7580,7 @@ BEGIN
 END
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[spGetCustomerClosings]
+create or alter PROCEDURE [dbo].[spGetCustomerClosings]
 	@id INT = null,
 	@confirmStatus INT = null
 AS
@@ -7580,7 +7593,7 @@ BEGIN
 	SELECT cc.id
     FROM dbo.customerClosing cc
     WHERE (@id IS NULL OR cc.id = @id)
-          AND (@confirmStatus IS NULL OR cc.confirmStatus = @confirmStatus OR (@confirmStatus = -1 AND cc.confirmStatus IN (1,2,3,4)));
+          AND (@confirmStatus IS NULL OR cc.confirmStatus = @confirmStatus OR (@confirmStatus = -1 AND cc.confirmStatus between 1 and 9 ));
 
 	SELECT * FROM dbo.customerClosing cc
 	WHERE cc.id IN (SELECT ids.id FROM @idTable ids);
@@ -7698,8 +7711,9 @@ end
 
 if @historyDays > 0
 	THROW 50000,'UVE:History wipe is not available at this time',1
-
-if @entryWallet = 'DELETE'
+if @reserveId<0
+	update customer set deleteDate=GETDATE() where id=@id
+else if @entryWallet = 'DELETE'
 begin
 	delete from destinationProfile where customerid = @id
 	delete from customerCoinCode where customerid = @id
@@ -8463,4 +8477,49 @@ if exists(select 1 from #subjects)
 select * from #subjects 
 
 drop table #subjects 
+GO
+
+create or ALTER proc [dbo].[spGetCustomerSearch]
+@text nvarchar(100)
+as
+	select c.id, c.name, c.tag  from customer c inner join customerAccount w on c.id = w.customerID and w.typeID = 1
+		inner join vCustomerApp app on w.appGroupID = app.groupID 
+	where c.activeStatus = 1 and c.deleteDate is null
+	and (c.name like @text + '%' or c.tag like @text + '%')
+GO
+
+create or alter proc spSaveCustomerClosingDetailsBulk
+@createBy int,
+@customerId INT,
+@json AS NVARCHAR(MAX)
+as
+
+BEGIN TRY
+	begin transaction
+		INSERT INTO dbo.customerClosing (createdByUserId, customerId, dt, confirmStatus)
+		select @createBy,@customerId,GETDATE(),1
+
+		declare @id int
+		select @id = SCOPE_IDENTITY()
+
+		INSERT INTO dbo.customerClosingDetails (customerClosingId, withdrawalAddress,customerAppId)
+		select @customerId,
+			j.address,
+			j.appID
+		from
+			OPENJSON(@json)
+			WITH
+			(
+				appID INT,
+				[address] nvarchar(200)
+			) j
+		order by j.appID
+
+		select 'id' = @id, 'customerID' = @customerId 
+	commit transaction
+END TRY
+BEGIN CATCH
+    ROLLBACK TRAN;
+	THROW
+END CATCH
 GO

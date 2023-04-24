@@ -258,6 +258,10 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowNftAssetsEdit") Then
                             Return True
                         End If
+                    Case "getcoinbalances", "dustaccounts"
+                        If p.IsInRole("owner") Then
+                            Return True
+                        End If
                     Case "getreports", "runreport"
                         'reports new - check inside logic
                         Return True
