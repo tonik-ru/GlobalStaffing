@@ -208,6 +208,7 @@ namespace SCE.ViaBtc.Common.Services
                     throw new ServiceException("Email Code not found!");
                 }
 
+                Thread.Sleep(30 * 1000);
                 _logger?.LogTrace($"[ViaBtcService][CreateSubAccount][CreateWatcher] UserId: {newAcc.Data.Id}");
                 var watcher = viaBtc.CreateWatcher(new CreateWatcherRequest
                 {
