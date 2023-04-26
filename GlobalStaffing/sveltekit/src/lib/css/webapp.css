@@ -199,13 +199,13 @@ div[role='button']:focus-visible {
 	color: white !important;
 }
 .link-success {
-	color: var(--link-success) !important;
+	color: var(--color-success) !important;
 }
 .link-warning {
-	color: var(--link-warning) !important;
+	color: var(--color-warning) !important;
 }
 .link-danger {
-	color: var(--link-danger) !important;
+	color: var(--color-danger) !important;
 }
 
 :focus {

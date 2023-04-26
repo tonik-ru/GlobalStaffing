@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { Input, Button, SvgIcon, Link, Dropdown, Phone, ImageZoom } from '$lib/services/elements';
+	import { Input, Button, SvgIcon, Link, Dropdown, Phone, Modal, Label } from '$lib/services/elements';
 	import { RecurringModals } from '../../modals/recurringModals';
 	import _ from '$lib/services/utilities/languages';
-	import { UserSettings, SettingsInterface } from '../services';
+	import { UserSettings, SettingsInterface, prepareAccountDelete, AccountControlInterface, removeAccount } from '../services';
 	import AuthCheckModal from '../../modals/AuthCheck.svelte';
 	import { accountInformation } from '$lib/services/utilities/stores';
 	import { runA11yKeyup, device } from '$lib/services/utilities/general';
@@ -10,6 +10,7 @@
 	import ModalHandler from '../../modals/ModalHandler.svelte';
 	import ToggleSwitch from '../../elements/ToggleSwitch.svelte';
 	import { onMount } from 'svelte';
+	import { FormatString } from '$lib/services/utilities/format';
 
 	const coreSettings = new UserSettings();
 	const storage = new Storage();
@@ -202,6 +203,9 @@
 						</div>
 					</div>
 				{/if}
+
+				<h5 class="mt-5 mb-4">Account Control</h5>
+				<Link text="Delete Account" className="link-danger" onClick={() => prepareAccountDelete()} />
 			{/if}
 		</div>
 	</div>
@@ -269,6 +273,28 @@
 			}
 		}}
 	/>
+{/if}
+
+{#if $AccountControlInterface.accountDelete.open}
+	<Modal title="Account Delete" validate kind="crystal" actionText="Remove Account" bind:open={$AccountControlInterface.accountDelete.open} on:submit={() => removeAccount(false)}>
+		<div class="mb-4">
+			<Input label="Reason for deleting" bind:value={$AccountControlInterface.accountDelete.reason} />
+		</div>
+		<h6 class="mb-1">Balances per coin in your account</h6>
+		<p class="fs90">Enter a wallet address for each of your coin, to which we should withdraw your funds.</p>
+		{#each $AccountControlInterface.accountDelete.balanceGroups as balance}
+			<div class="mb-3">
+				<Label
+					text="Coin: {balance.coinCode} ({balance.network} Network)*"
+					subText="Balance: {FormatString.Currency(balance.coinBalance, { currency: balance.coinCode, forceCrypto: true })} ({FormatString.Currency(balance.fiatBalance)})"
+				/>
+				<div class="d-flex flex-column gap-1">
+					<Input placeholder="{balance.coinCode} Wallet Address..." required bind:value={balance.withdrawAddress} />
+					<p class="fs85 t-6">To avoid potential loss of funds, please ensure that your {balance.coinCode} address is on the {balance.network} network!</p>
+				</div>
+			</div>
+		{/each}
+	</Modal>
 {/if}
 
 <style>

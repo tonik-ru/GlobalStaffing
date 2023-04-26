@@ -39,9 +39,9 @@ export const isStableCoin = (currency: string) => {
 	return isStableCoin;
 };
 
-const handleForceCurrency = (currency: string) => {
+const handleForceCurrency = (currency: string, forceCrypto: boolean) => {
 	const c = currency.split('-')[currency.toLowerCase().startsWith('currency') ? 1 : 0]; // two cases exist: currency-USDC and USDC-ETH (coin-network)
-	if (c && !isStableCoin(currency)) {
+	if (c && (forceCrypto || !isStableCoin(currency))) {
 		return 'x ' + c; // x ETH, x BTC...
 	} else {
 		return undefined;
@@ -145,7 +145,7 @@ const imaskCurrencyFormat = (ref: any, format?: string | number, input = false) 
 	let forcedCurrency = '';
 	let isStable = true;
 	if (format && typeof format == 'string') {
-		forcedCurrency = handleForceCurrency(format) || '';
+		forcedCurrency = handleForceCurrency(format, false) || '';
 		isStable = isStableCoin(format);
 	}
 
@@ -195,21 +195,32 @@ const imaskCurrencyFormat = (ref: any, format?: string | number, input = false) 
 	return maskOptions;
 };
 
+interface iCurrencyConfig {
+	currency?: string;
+	isInput?: boolean;
+	forceCrypto?: boolean;
+}
+
 export class FormatString {
-	static Currency(string: any, currency?: string | undefined, input = false) {
-		const minDecimal = input ? 8 : 2;
+	static Currency(string: any, config: iCurrencyConfig = {}) {
+		// set defaults
+		if (config.currency === undefined) config.currency = '';
+		if (config.isInput === undefined) config.isInput = false;
+		if (config.forceCrypto === undefined) config.forceCrypto = false;
+
+		const minDecimal = config.isInput ? 8 : 2;
 		if (string == undefined || string == null) return '';
 		const accLocale = get(accountLocale);
 		let forcedCurrency = '';
 		let isStable = true;
-		if (currency) {
-			forcedCurrency = handleForceCurrency(currency) || '';
-			isStable = isStableCoin(currency);
+		if (config.currency) {
+			forcedCurrency = handleForceCurrency(config.currency, config.forceCrypto) || '';
+			isStable = config.forceCrypto ? false : isStableCoin(config.currency);
 		}
 		const format = forcedCurrency ? forcedCurrency : accLocale?.currencyFormat ? accLocale.currencyFormat : '$x';
 		const locale = accLocale?.locale ? accLocale.locale : 'en-US';
 		const decimal = accLocale?.decimals ? accLocale.decimals : '.';
-		string = string.toLocaleString(locale, { minimumFractionDigits: isStable ? minDecimal : 0, maximumFractionDigits: getCoinDecimalLength(currency) });
+		string = string.toLocaleString(locale, { minimumFractionDigits: isStable ? minDecimal : 0, maximumFractionDigits: getCoinDecimalLength(config.currency) });
 
 		let negative = false;
 		if (string.startsWith('-')) {

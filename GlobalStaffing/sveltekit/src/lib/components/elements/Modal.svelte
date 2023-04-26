@@ -179,7 +179,7 @@
 			});
 		}
 		if (onMountURLParameter && typeof onMountURLParameter == 'object') {
-			gotoAdvanced($page.url.pathname, { ...$route.params, [Object.keys(onMountURLParameter)[0]]: Object.values(onMountURLParameter)[0] }, {noScroll:true});
+			gotoAdvanced($page.url.pathname, { ...$route.params, [Object.keys(onMountURLParameter)[0]]: Object.values(onMountURLParameter)[0] }, { noScroll: true });
 		}
 		document.addEventListener('click', documentClick, true);
 		isMounted = true;
@@ -214,7 +214,7 @@
 		if (onDestroyURLParameter && typeof onDestroyURLParameter == 'object') {
 			let key = Object.keys(onDestroyURLParameter)[0];
 			let params = deleteParams({ [key]: null }, true);
-			gotoAdvanced($page.url.pathname, { ...params }, {noScroll:true});
+			gotoAdvanced($page.url.pathname, { ...params }, { noScroll: true });
 		}
 	});
 
@@ -564,24 +564,26 @@
 								<div class="m_n_b_rb d-flex ai-c jc-c" />
 							</div>
 						{/if}
-						{#if !fullSize}
-							{#if icon != '' && icon != undefined}
-								<div class="OBIcons AlignCenter">
-									<SvgIcon {icon} className="AlignCenter {iconClass}" size={iconSize} />
-								</div>
-							{/if}
-							{#if title}
-								<div class="OBTitle df w100 {titleClass}" class:pt0={icon} class:flex-jc={widget} class:jc-c={fullSize}>
-									{#if widget}
-										<h4 class="mSleek_title text-center wrap">
-											{title}
-										</h4>
-									{:else}
-										<h2 class="mSleek_title">{title}</h2>
-									{/if}
-								</div>
-							{/if}
+						<!-- {#if !fullSize} -->
+						{#if icon != '' && icon != undefined}
+							<div class="OBIcons AlignCenter">
+								<SvgIcon {icon} className="AlignCenter {iconClass}" size={iconSize} />
+							</div>
 						{/if}
+						{#if title && !$$slots.subtitle && (($$props.mobileBarTitle !== '' && $device.mobile) || !$device.mobile)}
+							<div class="OBTitle df w100 {titleClass}" class:pt0={icon} class:pb-0={fullSize} class:flex-jc={widget} class:jc-c={fullSize}>
+								{#if widget}
+									<h4 class="mSleek_title text-center wrap">
+										{title}
+									</h4>
+								{:else if fullSize}
+									<h5>{title}</h5>
+								{:else}
+									<h2 class="mSleek_title">{title}</h2>
+								{/if}
+							</div>
+						{/if}
+						<!-- {/if} -->
 						{#if !hideSubTitle}
 							<slot name="subtitle" />
 						{/if}

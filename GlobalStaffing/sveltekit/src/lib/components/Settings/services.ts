@@ -1,13 +1,14 @@
 import { writable, get } from 'svelte/store';
 import clone from 'just-clone';
 import fetch from '$lib/services/utilities/fetch';
-import { accountInformation, UpdateStore } from '$lib/services/utilities/stores';
+import { accountInformation, storeUpdate, UpdateStore } from '$lib/services/utilities/stores';
 import { switchUser } from '../Login/services';
 import { ModalCreate } from '../modals/modalHandler';
 import { RecurringModals } from '../modals/recurringModals';
 import { getSessionSettings } from '$lib/main-shared';
 import { Validate } from '$lib/services/utilities/validate';
 import { number } from '$lib/services/utilities/format';
+import { goto } from '$app/navigation';
 
 const updateStore = new UpdateStore();
 const modal = new ModalCreate();
@@ -1040,6 +1041,55 @@ export class Billing {
 			const res = await response.json();
 
 			//   _updateStore(_SettingsInterface);
+		}
+	};
+}
+
+class AccountControlMethods {
+	accountDelete = {
+		open: false,
+		reason: '',
+		balanceGroups: [] as Array<tGetCoinBalancesObject>,
+		availableNetworks: []
+	};
+}
+export const AccountControlInterface = writable(new AccountControlMethods());
+export const prepareAccountDelete = () => {
+	const _AccountControl = new AccountControl();
+	_AccountControl.getCoinBalances();
+	storeUpdate(AccountControlInterface, { 'accountDelete.open': true }, { replace: false });
+};
+export const removeAccount = async (confirmed = false) => {
+	if (!confirmed) {
+		recurringModals.confirmAction({
+			title: 'Are You Sure You Want To Delete Your Account?',
+			text: 'This action cannot be undone.',
+			OnSubmitRun: async () => await removeAccount(true)
+			// onCloseRun: () => storeUpdate(AccountControlInterface, new AccountControlMethods())
+		});
+		return;
+	} else {
+		const response = await fetch.POSTJSON('dustAccounts', {});
+
+		if (response.ok) {
+			storeUpdate(AccountControlInterface, new AccountControlMethods());
+			setTimeout(() => {
+				goto('/farewell');
+			}, 1000);
+			// const response = await fetch.POSTJSON('dustAccounts', {});
+		}
+	}
+};
+
+class AccountControl {
+	getCoinBalances = async () => {
+		const response = await fetch.POSTJSON('getCoinBalances', {});
+		if (response.ok) {
+			const res = await response.json();
+
+			if (Array.isArray(res)) {
+				storeUpdate(AccountControlInterface, { 'accountDelete.balanceGroups': res }, { replace: false });
+			}
 		}
 	};
 }

@@ -1,11 +1,13 @@
 import { ModalCreate } from './modalHandler';
+import type { Writable } from 'svelte/store';
 
 const modal = new ModalCreate();
 
 interface modalConfig {
 	title: string;
 	text?: string;
-	onCloseRun?: (() => void | Promise<void>) | undefined;
+	onCloseRun?: (() => void | Promise<void> | Promise<Writable<any>>) | undefined;
+	OnSubmitRun?: (() => void | Promise<void> | Promise<Writable<any>>) | undefined;
 }
 
 export class RecurringModals {
@@ -48,6 +50,21 @@ export class RecurringModals {
 		modal.modalText = config.text;
 		if (config.onCloseRun !== undefined) {
 			modal.modalOnClose = config.onCloseRun;
+		}
+		modal.create();
+	};
+
+	confirmAction = async (config: modalConfig = { title: 'Confirmation Needed', text: '', onCloseRun: undefined }) => {
+		modal.modalType = 'warning';
+		modal.modalOpen = true;
+		modal.modalTitle = config.title;
+		modal.modalText = config.text;
+		modal.modalCloseOnSubmit = true;
+		if (config.onCloseRun !== undefined) {
+			modal.modalOnClose = config.onCloseRun;
+		}
+		if (config.OnSubmitRun !== undefined) {
+			modal.modalOnSubmit = config.OnSubmitRun;
 		}
 		modal.create();
 	};

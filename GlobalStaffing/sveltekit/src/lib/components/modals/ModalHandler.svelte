@@ -25,6 +25,7 @@
 	export let html: string = '';
 	export let keepOpen: boolean = false;
 	export let uniqueID: string | number = 0;
+	// SEE src\lib\components\elements\Modal.svelte for more supported props
 
 	let component: any = undefined;
 
@@ -97,10 +98,11 @@
 	};
 
 	const handleSubmit = async (keepOpen = false) => {
-		if (!keepOpen) {
-			await modalReset();
-		}
 		dispatch('submit');
+		if (!keepOpen) {
+			dispatch('close');
+			// await modalReset();
+		}
 	};
 
 	onDestroy(async () => {
