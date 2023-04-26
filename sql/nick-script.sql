@@ -4509,6 +4509,7 @@ AS
 	end
 GO
 
+
 ALTER proc [dbo].[spGetUser]
 @customerID int = null, 
 @themeID int = null,
@@ -4563,7 +4564,8 @@ as
 	    from users u inner join userCustomer uc on u.id = uc.userID 
 			inner join customer c on c.id = uc.customerID 
 		where emailAddress like @email + '%'
-		and deleteDate is null
+		and u.deleteDate is null
+		and c.deleteDate is null
 		and c.themeID = @themeID 
 		
 	end
@@ -4596,7 +4598,8 @@ as
 		  ,'customerID' = c.id
 		FROM [dbo].[users] u inner join userCustomer uc on u.id = uc.userID 
 			inner join customer c on c.id = uc.customerID 
-		where deleteDate is null
+		where u.deleteDate is null
+		and c.deleteDate is null
 		and (@userID is null or u.id = @userID) 
 		and customerID = @customerID
 

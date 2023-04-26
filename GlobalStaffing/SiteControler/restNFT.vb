@@ -856,6 +856,9 @@ Public Class restNFT
                                                    ' inactiveMiners.FirstOrDefault(Function(z) String.Compare(z, x.minerName, True) = 0) Is Nothing
                                                    Return out
                                                End Function).ToList
+        ElseIf req.nftID > 0 Then
+            Dim NFT = SessionBasket.NFTs.First(Function(x) x.id = req.nftID)
+            output.poolURL = "https://www.viabtc.net/observer/worker?access_key=" & NFT.harvestList(0).accessKey & "&user_id=" & NFT.harvestList(0).userID & "&coin=BTC&type=all"
         End If
 
         For Each R As DataRow In DS.Tables("Chart").Rows
