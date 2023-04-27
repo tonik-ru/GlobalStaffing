@@ -2,6 +2,10 @@
 	// export let openTabRoutes: Array<any> = [];
 	// export let leafRouteTabs: Array<any> = [];
 </script> -->
+<script context="module" lang="ts">
+	const tabsAll = [];
+</script>
+
 <script lang="ts">
 	import { Modal } from '$lib/services/elements';
 	import { device, removeItemFromArray, runA11yKeyup } from '$lib/services/utilities/general';
@@ -35,6 +39,7 @@
 	let unwrappedTabs: Array<iTabs> = [];
 
 	const handleRoute = async () => {
+		debugger;
 		let fragments: string[] = $page.url.pathname ? $page.url.pathname.split('/') : [];
 		// debugger;
 		if (unwrappedTabs.length) {
@@ -107,6 +112,7 @@
 
 			if (!matchingTab || (matchingTab && !filterTabs.length)) {
 				// no tab route is open
+				/// PROBLEM
 				mobilePageModal = false;
 				if (!_activeInternal) {
 					//_activeInternal = $activeRoute.leaf.node.path;

@@ -734,6 +734,7 @@
     <Content Include="src\lib\components\MissingData.svelte" />
     <Content Include="src\lib\components\MobileMaintenance.svelte" />
     <Content Include="src\lib\components\modals\AuthCheck.svelte" />
+    <Content Include="src\lib\components\modals\AuthGlobal.svelte" />
     <Content Include="src\lib\components\modals\BSHandler.svelte" />
     <Content Include="src\lib\components\modals\Empty.svelte" />
     <Content Include="src\lib\components\modals\Error.svelte" />
