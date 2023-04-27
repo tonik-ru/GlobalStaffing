@@ -2,7 +2,7 @@ import type { LayoutLoad } from './$types';
 import { handleInit } from '$lib/main-shared';
 // import { readColorScheme } from '$lib/components/Settings/Personal/readColorScheme'; // yangqs
 import Theme from '$lib/services/misc/themes';
-import { themeID, themeData, accountsIncludingSub } from '$lib/services/utilities/stores';
+import { themeID, themeData, accountsIncludingSub, route } from '$lib/services/utilities/stores';
 import { updateStatusBarColor } from '$lib/services/misc/statusBarColor.js';
 import { browserSupportClasses } from '$lib/services/utilities/browsersupport';
 import { get } from 'svelte/store';
@@ -34,6 +34,10 @@ const redirectToWWW = () => {
 
 export const load = async ({ params }) => {
 	storage.setCookie('appV', version);
+
+	const _route = get(route);
+	_route.isPublic = false;
+	route.set(_route);
 
 	if (isProduction) {
 		redirectToWWW();

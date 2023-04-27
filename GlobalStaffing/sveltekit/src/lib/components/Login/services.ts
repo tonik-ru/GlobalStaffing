@@ -10,11 +10,12 @@ import { LOCATION_ORIGIN } from '$lib/services/utilities/urls';
 import { getSessionSettings, handleInit } from '$lib/main-shared';
 import { load } from 'recaptcha-v3';
 import { ModalCreate } from '../modals/modalHandler';
-import { accountInformation } from '$lib/services/utilities/stores';
+import { accountInformation, route } from '$lib/services/utilities/stores';
 import { scrollTo } from '$lib/services/utilities/general';
 import { getParam, getAllParams, removeURLQuery } from '$lib/services/utilities/urls';
 import { clearPermissions } from '$lib/services/utilities/permissions';
 import { goto } from '$app/navigation';
+import { page } from '$app/stores';
 
 // let invitationKey = '';
 // let reset2faKey = '';
@@ -63,6 +64,8 @@ type userLogoffConfig = {
 
 export const userLogoff = async (config: userLogoffConfig = { auto: false, refresh: true, force: false, allowPublic: true }) => {
 	const url = location.pathname;
+	const _page = get(page);
+	const _route = get(route);
 
 	// set defaults
 	if (config.auto === undefined) config.auto = false;
@@ -83,7 +86,8 @@ export const userLogoff = async (config: userLogoffConfig = { auto: false, refre
 	clearSession(config.auto);
 
 	if (config.allowPublic) {
-		if (url == '/invoice' || url == '/clear') return; // PREVENT LOGOUT ON PUBLIC PAGE INVOICE VIEW (CAUSES REDIRECT ISSUES)
+		fullPageLoader(false);
+		if (_route.isPublic) return; // PREVENT LOGOUT ON PUBLIC PAGE INVOICE VIEW (CAUSES REDIRECT ISSUES)
 	}
 
 	const account: any = get(accountInformation);
@@ -94,7 +98,9 @@ export const userLogoff = async (config: userLogoffConfig = { auto: false, refre
 	if (config.refresh) {
 		if (config.auto) {
 			const locationStore = location.href;
-			storage.setCookie('ral', locationStore, config.auto === 'expired' ? 0.05 : 0.003);
+			if (!_page || (_page && _page.route && _page.route.id && _page.route.id.indexOf('(public)') < 0)) {
+				storage.setCookie('ral', locationStore, config.auto === 'expired' ? 0.05 : 0.003);
+			}
 			if (config.auto === 'expired') {
 				location.replace('/login?sessionexpired=1');
 			} else {

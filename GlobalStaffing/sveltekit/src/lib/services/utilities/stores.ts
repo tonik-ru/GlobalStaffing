@@ -180,6 +180,7 @@ interface routeObjectModalComponent {
 class routeObject {
 	isDashboard = false;
 	params: Record<string, number | string> = {};
+	isPublic = false;
 	modalComponent: routeObjectModalComponent = {
 		modals: 0,
 		fullscreenModals: 0

@@ -5,7 +5,7 @@
 </script>
 
 <div class="container">
-	<div class="box bg-white p-5 ss maxW60 mx-auto">
+	<div class="box bg-white p-5 ss maxW70 mmaxW100 mx-auto">
 		<h3>Until We Meet Again!</h3>
 
 		<p class="fs110">Your account has been successfully deleted from our system.</p>
