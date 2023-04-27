@@ -210,13 +210,14 @@ namespace SCE.ViaBtc.Common.Services
 
                 Thread.Sleep(30 * 1000);
                 _logger?.LogTrace($"[ViaBtcService][CreateSubAccount][CreateWatcher] UserId: {newAcc.Data.Id}");
+                string remark = request.SubAccountDescription ?? $"{newAcc.Data.Account}";
                 var watcher = viaBtc.CreateWatcher(new CreateWatcherRequest
                 {
                     user_id = newAcc.Data.Id,
                     open_auth = "[\"dashboard\",\"worker\",\"profit\",\"asset\"]",
                     verify_code = GuardService.ComputeCode(user.GuardSecretKey),
                     verify_type = "google_code",
-                    remark = $"{newAcc.Data.Account}"
+                    remark = remark
                 }).GetAwaiter().GetResult();
 
                 _logger?.LogTrace($"[ViaBtcService][CreateSubAccount][CreatedWatcher] : {watcher.data.url}, Code: {watcher.Code} {watcher.Message}");

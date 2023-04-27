@@ -50,6 +50,7 @@ namespace SCE.ViaBtc.Common.Interfaces
         public string MinimalPaymentAmount { get; set; }
         public int SubAccountId { get; set; }
         public int NftId { get; set; }
+        public string SubAccountDescription { get; set; }
     }
 
     public class SubAccountResponse
