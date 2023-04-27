@@ -70,6 +70,7 @@
     <TypeScriptCompile Include="src\routes\%28dashboard%29\request\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\uitest\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28public%29\+layout.ts" />
+    <TypeScriptCompile Include="src\routes\%28public%29\farewell\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28public%29\invoice\+page.ts" />
     <TypeScriptCompile Include="src\routes\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28public%29\clear\+page.ts" />
