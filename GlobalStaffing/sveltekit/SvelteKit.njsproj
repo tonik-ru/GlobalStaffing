@@ -862,6 +862,7 @@
     <Content Include="static\favicon.png" />
     <Content Include="svelte.config.js" />
     <Content Include="tsconfig.json" />
+    <Content Include="vite.config.iconsViewer.js" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.Common.targets" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <Import Project="$(VSToolsPath)\Node.js Tools\Microsoft.NodejsToolsV2.targets" />
