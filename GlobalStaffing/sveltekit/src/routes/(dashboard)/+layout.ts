@@ -7,8 +7,6 @@ export const load = (async ({ params }) => {
 	return {
 		wide: false,
 		title: '',
-		layoutConfig: {
-			headingAbsolutePosition: false
-		}
+		headingAbsolutePosition: false
 	};
 }) satisfies LayoutLoad;

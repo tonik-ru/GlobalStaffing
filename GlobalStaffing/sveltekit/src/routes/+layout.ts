@@ -32,6 +32,8 @@ const redirectToWWW = () => {
 	}
 };
 
+type mobileView = 'page' | 'modal';
+
 export const load = async ({ params }) => {
 	storage.setCookie('appV', version);
 
@@ -74,9 +76,8 @@ export const load = async ({ params }) => {
 	return {
 		wide: false,
 		title: '',
-		layoutConfig: {
-			headingAbsolutePosition: false
-		},
+		headingAbsolutePosition: false,
+		mobileView: 'page' as mobileView,
 		slug: ''
 	};
 }; // satisfies LayoutLoad; // yangqs

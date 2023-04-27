@@ -3,8 +3,6 @@ import type { PageLoad } from './$types';
 export const load = (async () => {
 	return {
 		title: 'Workers',
-		layoutConfig: {
-			headingAbsolutePosition: true
-		}
+		headingAbsolutePosition: true
 	};
 }) satisfies PageLoad;

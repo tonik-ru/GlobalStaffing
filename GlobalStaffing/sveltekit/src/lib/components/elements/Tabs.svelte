@@ -3,7 +3,7 @@
 	// export let leafRouteTabs: Array<any> = [];
 </script> -->
 <script context="module" lang="ts">
-	const tabsAll = [];
+	let tabsMobilePageActive = 0;
 </script>
 
 <script lang="ts">
@@ -38,8 +38,18 @@
 	let mobilePageModal = false;
 	let unwrappedTabs: Array<iTabs> = [];
 
+	const controlMobilePageModal = (enabled) => {
+		mobilePageModal = enabled;
+		if (enabled) {
+			tabsMobilePageActive += 1;
+		} else {
+			tabsMobilePageActive -= 1;
+		}
+		console.log(tabsMobilePageActive);
+		return mobilePageModal;
+	};
+
 	const handleRoute = async () => {
-		debugger;
 		let fragments: string[] = $page.url.pathname ? $page.url.pathname.split('/') : [];
 		// debugger;
 		if (unwrappedTabs.length) {
@@ -89,7 +99,7 @@
 				if (matchingTab && matchingTab.visibility !== false) {
 					if (_activeInternal === matchingTab.route) {
 						if (_activeInternal && !$device.desktop && mobileKind == 'pages') {
-							mobilePageModal = true;
+							controlMobilePageModal(true);
 						}
 						return _activeInternal;
 					} else {
@@ -112,8 +122,11 @@
 
 			if (!matchingTab || (matchingTab && !filterTabs.length)) {
 				// no tab route is open
-				/// PROBLEM
-				mobilePageModal = false;
+				if ($page.data.mobileView === 'modal') {
+					controlMobilePageModal(true);
+				} else {
+					controlMobilePageModal(false);
+				}
 				if (!_activeInternal) {
 					//_activeInternal = $activeRoute.leaf.node.path;
 					_activeInternal = $page.route.id || undefined;
@@ -126,10 +139,10 @@
 				if (matchingTab.visibility !== false) {
 					if (matchingTab.route) {
 						if ($page.url.pathname === matchingTab.route) {
-							if (_activeInternal && !$device.desktop && mobileKind == 'pages') {
-								mobilePageModal = true;
-							}
 							_activeInternal = matchingTab.route;
+							if (_activeInternal && !$device.desktop && mobileKind == 'pages') {
+								controlMobilePageModal(true);
+							}
 							return _activeInternal;
 						}
 						_activeInternal = matchingTab.route;
@@ -146,7 +159,7 @@
 					if (tabVisible) {
 						if (_activeInternal === tabVisible.route) {
 							if (_activeInternal && !$device.desktop && mobileKind == 'pages') {
-								mobilePageModal = true;
+								controlMobilePageModal(true);
 							}
 							// if ($activeRoute?.leaf?.node?.path === _activeInternal) {
 							// 	return _activeInternal;
@@ -168,7 +181,7 @@
 		}
 
 		if (_activeInternal && !$device.desktop && mobileKind == 'pages') {
-			mobilePageModal = true;
+			controlMobilePageModal(true);
 		}
 
 		return _activeInternal;
@@ -300,7 +313,7 @@
 		activePath = '';
 		// initRoute = '';
 		_activeInternal = '';
-		mobilePageModal = false;
+		controlMobilePageModal(false);
 	});
 
 	afterNavigate(() => {

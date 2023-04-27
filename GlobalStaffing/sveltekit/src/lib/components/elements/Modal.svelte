@@ -27,7 +27,7 @@
 	import { fade, scale, fly } from 'svelte/transition';
 	import { expoOut, quartInOut } from 'svelte/easing';
 	import _ from '$lib/services/utilities/languages';
-	import { onDestroy, onMount } from 'svelte';
+	import { onDestroy, onMount, afterUpdate } from 'svelte';
 	import { viewportSize } from 'svelte-window-stores/viewport';
 	import { Button, SvgIcon } from '$lib/services/elements';
 	import { createEventDispatcher } from 'svelte';
@@ -126,6 +126,18 @@
 		onOpen();
 	}
 
+	afterUpdate(async () => {
+		if (!open) {
+			if (fullSize || kind == 'full' || kind == 'crystal' || (kind == 'page' && !$device.desktop)) {
+				fullscreenModals -= 1;
+				if (fullscreenModals < 0) fullscreenModals = 0;
+			}
+			$route.modalComponent.modals = modals;
+			$route.modalComponent.fullscreenModals = fullscreenModals;
+			if (!$route.modalComponent.fullscreenModals) body.classList.remove('modal_fs');
+		}
+	});
+
 	// beforeNavigate(async ({ willUnload, from, to, type, delta, cancel }) => {
 
 	// 	// if (open && !onMountURLParameter && !onDestroyURLParameter) {
@@ -190,7 +202,6 @@
 		// if (open && !onMountURLParameter && !onDestroyURLParameter) {
 		// 	close();
 		// }
-
 		if (open && onDestroyURLParameter) {
 			let key = Object.keys(onDestroyURLParameter)[0];
 			if (!$route.params[key]) {
@@ -244,6 +255,7 @@
 		if (fullscreenModals < 0) fullscreenModals = 0;
 		$route.modalComponent.modals = modals;
 		$route.modalComponent.fullscreenModals = fullscreenModals;
+
 		if (!modals) {
 			bodyScroller = true;
 			body.classList.remove('noScroll');
