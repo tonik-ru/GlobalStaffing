@@ -159,6 +159,16 @@ export const allTokens = derived(sessionSettings, ($sessionSettings: iSessionSet
 
 export const userAccounts = writable(undefined);
 
+class authInterface {
+	payload = {} as iUserAuthenticationInput;
+	response = {} as iUserAuthenticationResult;
+	open = false;
+	id = 0;
+	OnSubmitRun?: (() => void | Promise<void> | Promise<Writable<any>>) | undefined;
+	OnCloseRun?: (() => void | Promise<void> | Promise<Writable<any>>) | undefined;
+}
+export const authenticate = writable(new authInterface());
+
 export const latestFetchStatus = writable(0); // while fetch pending value will be -1
 export const latestLoginStatus = writable(0);
 

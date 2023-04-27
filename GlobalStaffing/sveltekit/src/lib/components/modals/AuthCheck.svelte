@@ -5,10 +5,19 @@
 	import { Regex } from '$lib/services/utilities/regex';
 	const dispatch = createEventDispatcher();
 
-	export let data: any;
+	// Only used with AuthGloba.svelte component
+	export let isGlobalAuth = false;
+	export let globalAuthPayload = {} as iUserAuthenticationInput;
+	export let globalAuthResponse = {} as iUserAuthenticationResult;
+
+	// Regular AuthCheck.svelte component
+	export let data: any = undefined;
+
+	// Used with both Auth and Global
 	export let open = false;
 	export let width = 430;
 	export let note = '';
+
 	let storage = new Storage();
 
 	let authentication: any = {};
@@ -18,9 +27,14 @@
 	let pauseCountDowns = false;
 
 	const handleAuthReturn = () => {
-		authentication = { ...authentication, ...answers };
-		data = authentication;
 		pauseCountDowns = true;
+
+		authentication = { ...authentication, ...answers };
+		if (isGlobalAuth) {
+			globalAuthPayload = authentication;
+		} else {
+			data = authentication;
+		}
 		dispatch('submit');
 	};
 
@@ -37,6 +51,10 @@
 	};
 
 	onMount(() => {
+		if (isGlobalAuth) {
+			data = globalAuthResponse;
+		}
+
 		pauseCountDowns = false;
 
 		if (storage.getCookie('fiatBankAgreement') == '1') {

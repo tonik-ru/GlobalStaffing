@@ -1,7 +1,7 @@
 import { writable, get } from 'svelte/store';
 import clone from 'just-clone';
 import fetch from '$lib/services/utilities/fetch';
-import { accountInformation, storeUpdate, UpdateStore } from '$lib/services/utilities/stores';
+import { accountInformation, storeUpdate, UpdateStore, authenticate } from '$lib/services/utilities/stores';
 import { switchUser } from '../Login/services';
 import { ModalCreate } from '../modals/modalHandler';
 import { RecurringModals } from '../modals/recurringModals';
@@ -1063,20 +1063,32 @@ export const removeAccount = async (confirmed = false) => {
 	if (!confirmed) {
 		recurringModals.confirmAction({
 			title: 'Are You Sure You Want To Delete Your Account?',
-			text: 'This action cannot be undone.',
+			text: 'By proceeding, you are confirming that you have entered the correct wallet addresses for each coin and that they are on the correct networks. This action cannot be undone.',
 			OnSubmitRun: async () => await removeAccount(true)
 			// onCloseRun: () => storeUpdate(AccountControlInterface, new AccountControlMethods())
 		});
 		return;
 	} else {
-		const response = await fetch.POSTJSON('dustAccounts', {});
-
+		const _AccountControlInterface = get(AccountControlInterface);
+		const coins = _AccountControlInterface.accountDelete.balanceGroups;
+		const _authenticate = get(authenticate);
+		const authentication = _authenticate.payload;
+		const response = await fetch.POSTJSON('dustAccounts', { coins, authentication });
 		if (response.ok) {
-			storeUpdate(AccountControlInterface, new AccountControlMethods());
-			setTimeout(() => {
-				goto('/farewell');
-			}, 1000);
-			// const response = await fetch.POSTJSON('dustAccounts', {});
+			const res: { authentication: iUserAuthenticationResult; errors: tDataItems } = await response.json();
+			if (res && res.authentication) {
+				if (res.authentication.success) {
+					storeUpdate(AccountControlInterface, new AccountControlMethods());
+					setTimeout(() => {
+						goto('/farewell');
+					}, 500);
+				} else {
+					_authenticate.open = true;
+					_authenticate.response = res.authentication;
+					_authenticate.OnSubmitRun = async () => await removeAccount(true);
+					storeUpdate(authenticate, _authenticate);
+				}
+			}
 		}
 	}
 };

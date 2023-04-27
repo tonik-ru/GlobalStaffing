@@ -225,26 +225,43 @@ declare global {
 		Message: string;
 	}
 
-	type tUserAuthenticationResult = {
+	interface iUserAuthenticationInput {
+		eventID: number;
+		twoFA?: string;
+		pin?: string;
+		sms?: string;
+		email?: string;
+		q1?: string;
+		q2?: string;
+		q3?: string;
+		pass?: string;
+		agreement?: boolean;
+	}
+
+	interface iUserAuthenticationResult {
 		twoFA: boolean;
 		pin: boolean;
 		sms: boolean;
 		email: boolean;
 		question: boolean;
 		pass: boolean;
-		questionList: string[];
+		questionList: Array<string>;
+
 		agreementContent: string;
+
 		eventID: number;
 		success: boolean;
-		errors: any[];
+		errors: tDataItems;
+
 		twoFAResult: boolean;
 		pinResult: boolean;
 		smsResult: boolean;
 		emailResult: boolean;
 		questionResult: boolean;
 		passResult: boolean;
+
 		attempts: number;
-	};
+	}
 
 	/* END: BBA GLOBALS */
 
@@ -1067,44 +1084,6 @@ declare global {
 		errors: tDataItems;
 	}
 
-	type tUserAuthenticationInput = {
-		eventID: number;
-		twoFA: string;
-		pin: string;
-		sms: string;
-		email: string;
-		q1: string;
-		q2: string;
-		q3: string;
-		pass: string;
-		agreement: boolean;
-	};
-
-	interface iUserAuthenticationResult {
-		twoFA: boolean;
-		pin: boolean;
-		sms: boolean;
-		email: boolean;
-		question: boolean;
-		pass: boolean;
-		questionList: Array<string>;
-
-		agreementContent: string;
-
-		eventID: number;
-		success: boolean;
-		errors: tDataItems;
-
-		twoFAResult: boolean;
-		pinResult: boolean;
-		smsResult: boolean;
-		emailResult: boolean;
-		questionResult: boolean;
-		passResult: boolean;
-
-		attempts: number;
-	}
-
 	interface TransactionFee {
 		amount: number;
 		type: string;
@@ -1640,7 +1619,7 @@ declare global {
 			modifyNFTPayments: {
 				open: boolean;
 				selectedID: number;
-				forwardToID : number
+				forwardToID: number;
 				owners: iNFTOwner[];
 				message: string;
 			};

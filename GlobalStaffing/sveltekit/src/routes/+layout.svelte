@@ -19,6 +19,7 @@
 	import { page, updated } from '$app/stores';
 	import { LoginLoader } from '$lib/services/loaders';
 	import ReloadPrompt from '../ReloadPrompt.svelte';
+	import AuthGlobal from '$lib/components/modals/AuthGlobal.svelte';
 
 	const storage = new Storage();
 	let modalOpen = false,
@@ -177,6 +178,7 @@
 			<BSHandler className="app_BSH" />
 		{/if}
 		<ReloadPrompt />
+		<AuthGlobal />
 	</div>
 {:else}
 	<LoginLoader />
