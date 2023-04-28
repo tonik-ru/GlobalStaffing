@@ -763,21 +763,28 @@ Public Class restReports
         Return Newtonsoft.Json.JsonConvert.SerializeObject(output)
     End Function
 
+    Public Class ExportResult
+        Public Property columns As New List(Of ExportColumn)
+        Public Property categories As New List(Of String)
+        Public Property incomeRows As New List(Of ExportRowEx)
+        Public Property expenseRows As New List(Of ExportRowEx)
+        Public Property netRows As New List(Of ExportRowEx)
+    End Class
 
-    Private Class ExportSheet
+    Public Class ExportSheet
         Public Property Name As String
         Public Property Columns As List(Of ExportColumn)
         Public Property Items As List(Of ExportRow)
     End Class
-    Private Class ExportColumn
+    Public Class ExportColumn
         Public Property Name As String
         Public Property DataType As String
     End Class
-    Private Class ExportRow
+    Public Class ExportRow
         Public Property Values As List(Of ExportValue)
         Public Property Type As eExportRowType
     End Class
-    Private Class ExportRowEx
+    Public Class ExportRowEx
         Inherits ExportRow
         Public Property Category As String
         Public Property Rows As List(Of ExportRowEx)
@@ -787,7 +794,7 @@ Public Class restReports
         Public Property dataName2 As String
 
     End Class
-    Private Class ExportValue
+    Public Class ExportValue
         Public Property ColumnName As String
         Public Property Value As String
         Public Property DataType As String
@@ -837,11 +844,12 @@ Public Class restReports
         DS.Tables(1).TableName = "Expense"
         DS.Tables(2).TableName = "Breakdown"
 
-        Dim output = (columns:=New List(Of ExportColumn),
-                    categories:=New List(Of String),
-                    incomeRows:=New List(Of ExportRowEx),
-                    expenseRows:=New List(Of ExportRowEx),
-                    netRows:=New List(Of ExportRowEx))
+        'Dim output = (columns:=New List(Of ExportColumn),
+        '            categories:=New List(Of String),
+        '            incomeRows:=New List(Of ExportRowEx),
+        '            expenseRows:=New List(Of ExportRowEx),
+        '            netRows:=New List(Of ExportRowEx))
+        Dim output As New ExportResult
 
         If monthlyBreakdown Then
             Dim totalsI As New Dictionary(Of String, Decimal)
