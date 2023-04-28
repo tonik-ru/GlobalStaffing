@@ -2036,10 +2036,12 @@ Public Class PendingTransactionHandler
                         End If
                     End If
                     resetCache = True
-                    pList.Add(New SqlParameter("@toAmount", CDec(details.amount) / CDec(Math.Pow(10, TE.Coin.Decimals))))
+                    If pList.FirstOrDefault(Function(x) x.ParameterName = "@toAmount") Is Nothing Then
+                        pList.Add(New SqlParameter("@toAmount", CDec(details.amount) / CDec(Math.Pow(10, TE.Coin.Decimals))))
+                    End If
 
                 ElseIf T.type = eTransactionType.ServiceFee AndAlso newConfirmStatus = eTransactionStatus.Complete Then
-                    resetCache = True
+                        resetCache = True
                 End If
                 pList.Add(New SqlParameter("@id", T.id))
                 pList.Add(New SqlParameter("@customerID", CustomerID))
