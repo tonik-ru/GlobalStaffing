@@ -8,6 +8,7 @@ import { getSessionSettings } from '$lib/main-shared';
 class GetPermissions {
 	isLoggedIn = false;
 	isMasterUser = false;
+	isSuperUser = false;
 	dashboard = false;
 	activity = false;
 	pay = false;
@@ -50,6 +51,7 @@ class GetPermissions {
 		// this.staticReturnPermissions();
 		this.isLoggedIn = Boolean(_ai['isLoggedIn']);
 		this.isMasterUser = Boolean(_ai['isMasterUser']);
+		this.isSuperUser = Boolean(_ai['isSuperUser']);
 		this.dashboard = Boolean(_m['Dashboard']);
 		this.activity = Boolean(_m['Transaction']);
 		this.pay = Boolean(_m['Pay Bills']);

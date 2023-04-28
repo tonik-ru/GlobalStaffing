@@ -1071,9 +1071,10 @@ export const removeAccount = async (confirmed = false) => {
 	} else {
 		const _AccountControlInterface = get(AccountControlInterface);
 		const coins = _AccountControlInterface.accountDelete.balanceGroups;
+		const reason = _AccountControlInterface.accountDelete.reason;
 		const _authenticate = get(authenticate);
 		const authentication = _authenticate.payload;
-		const response = await fetch.POSTJSON('dustAccounts', { coins, authentication });
+		const response = await fetch.POSTJSON('dustAccounts', { coins, authentication, reason });
 		if (response.ok) {
 			const res: { authentication: iUserAuthenticationResult; errors: tDataItems } = await response.json();
 			if (res && res.authentication) {

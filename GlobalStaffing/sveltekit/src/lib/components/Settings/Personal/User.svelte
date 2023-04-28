@@ -7,6 +7,7 @@
 	import { accountInformation } from '$lib/services/utilities/stores';
 	import { runA11yKeyup, device } from '$lib/services/utilities/general';
 	import Storage from '$lib/services/utilities/storage';
+	import { permissions } from '$lib/services/utilities/permissions';
 	import ModalHandler from '../../modals/ModalHandler.svelte';
 	import ToggleSwitch from '../../elements/ToggleSwitch.svelte';
 	import { onMount } from 'svelte';
@@ -204,8 +205,10 @@
 					</div>
 				{/if}
 
-				<h5 class="mt-5 mb-4">Account Control</h5>
-				<Link text="Delete Account" className="link-danger" onClick={() => prepareAccountDelete()} />
+				{#if $permissions.isSuperUser || $permissions.isMasterUser}
+					<h5 class="mt-5 mb-4">Account Control</h5>
+					<Link text="Delete Account" className="link-danger" onClick={() => prepareAccountDelete()} />
+				{/if}
 			{/if}
 		</div>
 	</div>

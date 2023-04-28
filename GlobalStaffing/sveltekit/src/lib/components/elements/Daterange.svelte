@@ -73,6 +73,7 @@
 				startDate: _startDate ? _startDate : _today,
 				endDate: _endDate ? _endDate : undefined,
 				autoApply: true,
+				// autoRefresh: true,
 				dropdowns: {
 					minYear: _minYear,
 					maxYear: _maxYear,
@@ -111,12 +112,12 @@
 				picker.setDateRange(_today, new Date(new Date().setDate(_today.getDate() + preset)).toLocaleDateString('en-US'));
 			}
 
-			if ($device.desktop) {
-				const computed = getComputedStyle(ref);
-				const height = ref.clientHeight - parseInt(computed.paddingTop) - parseInt(computed.paddingBottom);
-				highlighterRef.style.height = height + 'px';
-				highlighterRef.style.bottom = (ref.offsetHeight - height) / 2 + 'px';
-			}
+			// if ($device.desktop) {
+			// 	const computed = getComputedStyle(ref);
+			// 	const height = ref.clientHeight - parseInt(computed.paddingTop) - parseInt(computed.paddingBottom);
+			// 	// highlighterRef.style.height = height + 'px';
+			// 	// highlighterRef.style.bottom = (ref.offsetHeight - height) / 2 + 'px';
+			// }
 		}
 	});
 
@@ -159,6 +160,10 @@
 			}
 			changeHighlighterText();
 		}
+		// if (picker) {
+		// 	let startD = ref.value.split('-')[0].trim();
+		// 	let endD = ref.value.split('-')[1].trim();
+		// }
 	};
 
 	const changeHighlighterText = (highlight = true) => {
@@ -166,15 +171,15 @@
 			const value = ref.value;
 			const hypenIndex = value.indexOf('-');
 			if (startDateSelected) {
-				highlighterRef.innerHTML = value.substring(0, hypenIndex - 1);
+				// highlighterRef.innerHTML = value.substring(0, hypenIndex - 1);
 				highlighterRef.style.left = '16px';
 			} else {
-				highlighterRef.innerHTML = value.substring(hypenIndex + 1);
+				// highlighterRef.innerHTML = value.substring(hypenIndex + 1);
 				highlighterRef.style.left = '102px';
 			}
 			highlighterRef.style.display = 'flex';
 		} else {
-			highlighterRef.innerHTML = '';
+			// highlighterRef.innerHTML = '';
 			highlighterRef.style.display = 'none';
 		}
 	};
@@ -185,8 +190,8 @@
 	{#if label}
 		<Label text={label} {tip} />
 	{/if}
-	<div id={highlighterId} class="daterange-highlighter form-control {componentClass}" bind:this={highlighterRef} />
-	<input {id} tabindex="-1" class="daterange-input form-control {componentClass} {size}" bind:this={ref} on:mouseup={handleMouseUp} />
+	<div id={highlighterId} class="daterange-highlighter b-r {componentClass}" bind:this={highlighterRef} />
+	<input {id} tabindex="-1" class="daterange-input form-control {componentClass} {size}" bind:this={ref} on:mouseup={handleMouseUp} on:keydown={handleMouseUp} />
 </div>
 
 <style>
@@ -204,10 +209,8 @@
 	}
 	.daterange-highlighter {
 		display: none;
-		justify-content: center;
-		align-items: center;
 		position: absolute;
-		width: fit-content;
+		width: 80px;
 		padding: 0;
 		font-size: 14px;
 		font-weight: 400;
@@ -216,7 +219,9 @@
 		color: white;
 		border: none;
 		pointer-events: none;
+		height: 5px;
 		z-index: 1;
+		bottom: 5px;
 	}
 	.daterange-input {
 		position: relative;
