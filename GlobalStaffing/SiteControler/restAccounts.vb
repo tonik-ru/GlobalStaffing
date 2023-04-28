@@ -1117,6 +1117,7 @@ Public Class restAccounts
             Dim params As New List(Of SqlParameter)
             Dim DT As DataTable
             params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            params.Add(New SqlParameter("@reason", req.reason))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@json", dataStr))
             DT = DB.ExecuteDT(CN, "spSaveCustomerClosingDetailsBulk", params.ToArray)

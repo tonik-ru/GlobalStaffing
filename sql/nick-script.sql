@@ -1,6 +1,9 @@
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customer') and name='deleteDate')
 	ALTER TABLE customer ADD deleteDate datetime NULL
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customerClosing') and name='reason')
+	alter table customerClosing add reason nvarchar(MAX) NULL
+GO
 if not exists (select * from transactionType where id=13)
 	insert transactionType(id,name) select 13,'Account Closing'
 go
@@ -8493,14 +8496,15 @@ GO
 
 create or ALTER   proc [dbo].[spSaveCustomerClosingDetailsBulk]
 @createBy int,
+@reason nvarchar(max),
 @customerId INT,
 @json AS NVARCHAR(MAX)
 as
 
 BEGIN TRY
 	begin transaction
-		INSERT INTO dbo.customerClosing (createdByUserId, customerId, dt, confirmStatus)
-		select @createBy,@customerId,GETDATE(),1
+		INSERT INTO dbo.customerClosing (createdByUserId, reason, customerId, dt, confirmStatus)
+		select @createBy,@reason,@customerId,GETDATE(),1
 
 		declare @id int
 		select @id = SCOPE_IDENTITY()
