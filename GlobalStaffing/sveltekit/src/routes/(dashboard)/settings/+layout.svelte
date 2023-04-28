@@ -100,15 +100,15 @@
 							}
 						},
 
-						{
-							group: {
-								name: 'Accounting',
-								tabs: [
-									{ name: 'Reports', title: 'Reports', route: '/reports', routeName: 'reports', icon: 'invest', visibility: Boolean($permissions.reports), iconSize: 16 },
-									{ title: 'Quickbooks', name: 'Quickbooks', route: '/settings/quickbooks', routeName: 'quickbooks', icon: 'table', iconSize: 16 }
-								]
-							}
-						},
+						// {
+						// 	group: {
+						// 		name: 'Accounting',
+						// 		tabs: [
+						// 			{ name: 'Reports', title: 'Reports', route: '/reports', routeName: 'reports', icon: 'invest', visibility: Boolean($permissions.reports), iconSize: 16 },
+						// 			{ title: 'Quickbooks', name: 'Quickbooks', route: '/settings/quickbooks', routeName: 'quickbooks', icon: 'table', iconSize: 16 }
+						// 		]
+						// 	}
+						// },
 						{
 							group: {
 								name: 'Advanced',

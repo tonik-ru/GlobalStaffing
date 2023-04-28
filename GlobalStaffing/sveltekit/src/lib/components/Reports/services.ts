@@ -99,12 +99,14 @@ export class Reports {
 			Report = passBuildUI;
 			customerID = passBuildUI.customerID;
 		}
+		debugger;
 		const request = await fetch.POSTJSON('runReport', { responseType: 1, Report, customerID });
 		if (request.ok) {
 			const res = await request.json();
 			let resParsed: string | string[];
 			if (res) {
 				resParsed = JSON.parse(res);
+				console.log(resParsed);
 				if (Array.isArray(resParsed)) {
 					resParsed = resParsed[0];
 				}

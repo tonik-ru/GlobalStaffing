@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { PageData } from '../$types';
 	import QuickBooks from '$lib/components/Settings/QuickBooks/QuickBook.svelte';
+
 	export let data: PageData;
 </script>
 

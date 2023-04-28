@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import _ from '$lib/services/utilities/languages';
 	import { Input, Dropdown, Button, ModalHandler } from '$lib/services/elements';
 	import { Settings, SettingsInterface } from '../services';
@@ -7,12 +8,17 @@
 
 	const coreSettings = new Settings();
 
+	let isMounted = false;
+	onMount(async () => {
+		await coreSettings.getSettingsData();
+		isMounted = true;
+	});
+
 	let addCategoryModal = false,
 		categoryName = '';
 </script>
 
-<div class="bg-white">
-	<h5 class="my-4">QuickBooks Information</h5>
+{#if isMounted}
 	<p>Accounting Company ID:</p>
 
 	{#if $SettingsInterface.data.customer}
@@ -77,7 +83,7 @@
 			className={$device.mobile ? '' : 'px-5'} />
 	</div> -->
 	{/if}
-</div>
+{/if}
 
 {#if addCategoryModal}
 	<ModalHandler title="New Income Category" type="Modal" on:submit={() => coreSettings.addQBCategory(categoryName)} bind:open={addCategoryModal}>

@@ -24,7 +24,7 @@ class GetPermissions {
 	users = false;
 
 	backoffice = false;
-	backoffice_operations = false;
+	backoffice_accounting = false;
 	backoffice_compliance = false;
 	backoffice_mining = false;
 
@@ -66,10 +66,11 @@ class GetPermissions {
 		this.users = Boolean(_m['Users']);
 
 		//BACKOFFICE
-		this.backoffice_operations = Boolean(_m['Reports']);
+		// this.backoffice_accounting = Boolean(_m['Reports']);
 		this.backoffice_compliance = Boolean(_m['Clients']) || Boolean(_m['Compliance']) ? true : false;
 		this.backoffice_mining = Boolean(_m['NFT Assets']) || Boolean(_m['NFT Assets Edit']) ? true : false;
-		this.backoffice = this.backoffice_operations || this.backoffice_compliance || this.backoffice_mining ? true : false;
+		// this.backoffice = Boolean(_m['Reports']) || this.backoffice_compliance || this.backoffice_mining ? true : false;
+		this.backoffice = true;
 
 		// SUPERUSER
 		this.clients = Boolean(_m['Clients']); // can access backoffice users screen - identity verification is required to see user details (Pid1)

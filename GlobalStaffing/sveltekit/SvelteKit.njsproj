@@ -56,6 +56,8 @@
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\credits\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\workers\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\billing\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\quickbooks\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\users\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\+page.ts" />
@@ -179,6 +181,7 @@
     <Folder Include="src\routes\%28backoffice%29\" />
     <Folder Include="src\routes\%28backoffice%29\backoffice\" />
     <Folder Include="src\routes\%28backoffice%29\backoffice\mining\" />
+    <Folder Include="src\routes\%28backoffice%29\backoffice\billing\" />
     <Folder Include="src\routes\%28backoffice%29\backoffice\transactions\" />
     <Folder Include="src\routes\%28backoffice%29\backoffice\users\" />
     <Folder Include="src\routes\%28dashboard%29\" />
@@ -205,8 +208,7 @@
     <Folder Include="src\routes\%28dashboard%29\settings\personal\" />
     <Folder Include="src\routes\%28dashboard%29\settings\personal\appearance\" />
     <Folder Include="src\routes\%28dashboard%29\settings\personal\user\" />
-    <Folder Include="src\routes\%28dashboard%29\settings\quickbooks\" />
-    <Folder Include="src\routes\%28dashboard%29\settings\quickbooks\config\" />
+    <Folder Include="src\routes\%28backoffice%29\backoffice\quickbooks\" />
     <Folder Include="src\routes\%28dashboard%29\settings\recipients\" />
     <Folder Include="src\routes\%28dashboard%29\settings\security\" />
     <Folder Include="src\routes\%28dashboard%29\settings\security\activity\" />
@@ -797,6 +799,7 @@
     <Content Include="src\routes\%28backoffice%29\+layout.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\+page.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\mining\+page.svelte" />
+    <Content Include="src\routes\%28backoffice%29\backoffice\billing\+page.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\transactions\+page.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\users\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\+layout.svelte" />
@@ -827,9 +830,7 @@
     <Content Include="src\routes\%28dashboard%29\settings\personal\+layout.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\personal\appearance\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\personal\user\+page.svelte" />
-    <Content Include="src\routes\%28dashboard%29\settings\quickbooks\+layout.svelte" />
-    <Content Include="src\routes\%28dashboard%29\settings\quickbooks\+page.svelte" />
-    <Content Include="src\routes\%28dashboard%29\settings\quickbooks\config\+page.svelte" />
+    <Content Include="src\routes\%28backoffice%29\backoffice\quickbooks\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\recipients\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\security\+layout.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\security\+page.svelte" />

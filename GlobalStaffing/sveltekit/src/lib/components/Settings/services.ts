@@ -167,9 +167,9 @@ const _updateStore = (value: any) => {
 };
 
 export class Settings {
-	getSettingsData = async () => {
+	getSettingsData = async (newCache?) => {
 		const _SettingsInterface = get(SettingsInterface);
-		const response = await fetch.POSTJSON('getSettingsData', {}, { cache: true, cacheMaxAgeSeconds: 120 });
+		const response = await fetch.POSTJSON('getSettingsData', {}, { cache: true, cacheMaxAgeSeconds: 120, forceNewCache: newCache ? true : false });
 
 		if (response.ok) {
 			const res = await response.json();
@@ -276,7 +276,7 @@ export class Settings {
 		const response = await fetch.POSTJSON('saveCustomer', { customer: customer });
 		if (response.ok) {
 			_SettingsInterface.states.saveSuccess = true && !history;
-			this.getSettingsData();
+			await this.getSettingsData(true);
 		}
 	};
 
@@ -286,7 +286,7 @@ export class Settings {
 		const response = await fetch.POSTJSON('saveCustomer', { customer: customer });
 		if (response.ok) {
 			// _SettingsInterface.states.saveSuccess = true && !history;
-			this.getSettingsData();
+			this.getSettingsData(true);
 		}
 	};
 
