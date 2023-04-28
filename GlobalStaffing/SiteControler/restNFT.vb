@@ -829,7 +829,7 @@ Public Class restNFT
             Dim NFT = SessionBasket.NFTs.First(Function(x) x.id = DS.Tables("Stats").Rows(0)("nftID"))
             'Dim inactiveMiners = Split(DS.Tables("Stats").Rows(0)("inactiveWorkers").ToString, ",").ToList
 
-            output.poolURL = "https://www.viabtc.net/observer/worker?access_key=" & NFT.harvestList(0).accessKey & "&user_id=" & NFT.harvestList(0).userID & "&coin=BTC&type=all"
+            output.poolURL = NFT.poolURL
 
             output.LatestActiveMiners = DS.Tables("Stats").Rows(0)("activeMiners")
             output.LatestHashrate = DS.Tables("Stats").Rows(0)("hashrate")
@@ -858,7 +858,7 @@ Public Class restNFT
                                                End Function).ToList
         ElseIf req.nftID > 0 Then
             Dim NFT = SessionBasket.NFTs.First(Function(x) x.id = req.nftID)
-            output.poolURL = "https://www.viabtc.net/observer/worker?access_key=" & NFT.harvestList(0).accessKey & "&user_id=" & NFT.harvestList(0).userID & "&coin=BTC&type=all"
+            output.poolURL = NFT.poolURL
         End If
 
         For Each R As DataRow In DS.Tables("Chart").Rows

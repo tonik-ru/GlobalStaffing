@@ -51,8 +51,18 @@ Public Class AccountNFT
             Using temp = New IO.StringReader(R("harvestData").ToString)
                 harvestList = CType(serializer.Deserialize(temp), List(Of NFTHarvestData))
             End Using
+            'poolURL = "https://www.viabtc.net/observer/worker?access_key=" & harvestList(0).accessKey & "&user_id=" & harvestList(0).userID & "&coin=BTC&type=all"
 
-            poolURL = "https://www.viabtc.net/observer/worker?access_key=" & harvestList(0).accessKey & "&user_id=" & harvestList(0).userID & "&coin=BTC&type=all"
+            Dim coin = "BTC"
+            Dim LTCs = assets.Where(Function(x) x.name = "L7").Count
+            Dim BTCs = assets.Count - LTCs
+            If BTCs > LTCs Then
+                coin = "BTC"
+            Else
+                coin = "LTC"
+            End If
+            poolURL = $"https://www.viabtc.net/observer/worker?access_key={harvestList(0).accessKey}&coin={coin}"
+
         End If
 
         If harvestList.Count > 0 Then

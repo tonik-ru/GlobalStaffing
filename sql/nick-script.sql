@@ -8491,7 +8491,7 @@ as
 	and (c.name like @text + '%' or c.tag like @text + '%')
 GO
 
-create or alter proc spSaveCustomerClosingDetailsBulk
+create or ALTER   proc [dbo].[spSaveCustomerClosingDetailsBulk]
 @createBy int,
 @customerId INT,
 @json AS NVARCHAR(MAX)
@@ -8506,7 +8506,7 @@ BEGIN TRY
 		select @id = SCOPE_IDENTITY()
 
 		INSERT INTO dbo.customerClosingDetails (customerClosingId, withdrawalAddress,customerAppId)
-		select @customerId,
+		select @id,
 			j.address,
 			j.appID
 		from

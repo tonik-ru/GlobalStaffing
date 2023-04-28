@@ -1116,6 +1116,7 @@ Public Class restAccounts
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
             Dim params As New List(Of SqlParameter)
             Dim DT As DataTable
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@json", dataStr))
             DT = DB.ExecuteDT(CN, "spSaveCustomerClosingDetailsBulk", params.ToArray)
