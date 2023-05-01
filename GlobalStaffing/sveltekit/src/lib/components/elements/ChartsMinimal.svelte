@@ -1,6 +1,7 @@
-<!-- <script lang="ts">
-	import Chartist from 'chartist';
-	import 'chartist/dist/chartist.min.css';
+<script lang="ts">
+	// import Chartist from 'chartist';
+	// import 'chartist/dist/chartist.min.css';
+	import { BarChart, Interpolation } from 'chartist';
 	import { onMount } from 'svelte';
 	import { device } from '$lib/services/utilities/general';
 
@@ -25,7 +26,7 @@
 	function ctPointLabels(options: any) {
 		return function ctPointLabels(chart: any) {
 			let tmr;
-			if (chart instanceof Chartist.Line) {
+			if (chart instanceof BarChart) {
 				chart.on('draw', function (data: any) {
 					chartData = data;
 				});
@@ -66,7 +67,7 @@
 				stretch: true,
 				lineSmooth:
 					lineSmooth > 0
-						? Chartist.Interpolation.simple({
+						? Interpolation.simple({
 								divisor: lineSmooth,
 								fillHoles: false
 						  })
@@ -76,7 +77,7 @@
 
 			var responsiveOptions = [];
 
-			chart = new Chartist.Line(el, data, options);
+			chart = new BarChart(el, data, options);
 
 			setTimeout(() => {
 				chart.detach();
@@ -116,6 +117,18 @@
 		right: 0;
 		bottom: 0;
 	}
+	.bbChartsMin_ta:before {
+		position: absolute;
+		z-index: 2;
+		content: '';
+		display: block;
+		width: 100%;
+		height: 100%;
+		background: rgb(255, 255, 255);
+		background: linear-gradient(0deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 100%);
+		pointer-events: none !important;
+		touch-action: none !important;
+	}
 	:global(.bbChartsMin_ta > div) {
 		flex: 1;
 		flex-grow: 1;
@@ -135,9 +148,9 @@
 		vertical-align: middle;
 	}
 	:global(.ct-series-a .ct-area, .ct-series-a .ct-slice-donut-solid, .ct-series-a .ct-slice-pie) {
-		fill: var(--bba-primary);
+		fill: #1f8fed;
 	}
 	:global(.ct-series-a .ct-bar, .ct-series-a .ct-line, .ct-series-a .ct-point, .ct-series-a .ct-slice-donut) {
-		stroke: var(--bba-primary);
+		stroke: #1f8fed;
 	}
-</style> -->
+</style>

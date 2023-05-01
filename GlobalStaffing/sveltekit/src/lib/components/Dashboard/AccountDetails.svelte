@@ -458,14 +458,14 @@
 																			<span class="fs90 lh-1 nowrap">{asset.power} kW</span>
 																		</div>
 																		<div class="d-flex flex-column">
-																			<!-- <ChartsMinimal
+																			<ChartsMinimal
 																				chartPadding={0}
 																				height={40}
 																				width={60}
 																				lineSmooth={0}
 																				categories={$MachinesData[i].workers[assetIndex].hashrateLabels}
 																				series={$MachinesData[i].workers[assetIndex].hashrateValues}
-																			/> -->
+																			/>
 																		</div>
 																	</div>
 

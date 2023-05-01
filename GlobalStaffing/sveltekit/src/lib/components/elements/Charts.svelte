@@ -8,6 +8,7 @@
 	export let title: string = '';
 	export let size: string = '';
 	export let className: string = '';
+	export const areaChartOptions = {} as AreaChartOptions;
 	// export let width:number = 600;
 	export let height: number = 300;
 	// export let showPoint:boolean = false;
@@ -35,22 +36,26 @@
 
 	let options: AreaChartOptions = {
 		chart: { title: '', width: 'auto', height: 'auto' },
+		plot: {
+			bands: []
+		},
 		xAxis: {
 			pointOnColumn: false,
-			title: { text: '' },
+			title: { text: '' }
 		},
 		yAxis: {
-			title: '',
+			title: ''
+			// scale: { min: 0, max: 100 }
 		},
 		legend: {
 			visible: false,
-			showCheckbox: false,
+			showCheckbox: false
 		},
 		exportMenu: {
-			visible: false,
+			visible: false
 		},
 		responsive: {
-			animation: { duration: 300 },
+			animation: { duration: 300 }
 			// rules: [
 			// {
 			//     condition: ({ width: w }) => {
@@ -67,8 +72,10 @@
 			//     }
 			// }
 			// ]
-		},
+		}
 	};
+
+	options = { ...options, ...areaChartOptions };
 
 	let chart: AreaChart;
 	onMount(() => {
@@ -80,9 +87,9 @@
 				series: [
 					{
 						name: title,
-						data: series,
-					},
-				],
+						data: series
+					}
+				]
 			};
 
 			chart = new AreaChart({ el, data, options });

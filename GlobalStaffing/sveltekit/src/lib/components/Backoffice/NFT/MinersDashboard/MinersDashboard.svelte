@@ -530,7 +530,7 @@
 					{#if !compactView}
 						<div class="g-c align-vm text-center">
 							{#if item.hashrateValues}
-								<!-- <ChartsMinimal chartPadding={0} height={40} width={60} lineSmooth={3} categories={item.hashrateLabels} series={item.hashrateValues} /> --> <!-- yangqs -->
+								<ChartsMinimal chartPadding={0} height={40} width={60} lineSmooth={3} categories={item.hashrateLabels} series={item.hashrateValues} /> <!-- yangqs -->
 							{/if}
 						</div>
 					{/if}
