@@ -17,6 +17,8 @@ Public Class AccountNFT
     Public Property coinCode As String
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public harvestList As List(Of NFTHarvestData)
 
+    Public Property HashratePresentation As String
+    Public Property HashrateDividePower As Integer
 
     Public Sub New(R As DataRow, FiatCode As String)
         id = R("id")
@@ -46,6 +48,8 @@ Public Class AccountNFT
 
         If R("harvestData").ToString = "" Then
             harvestList = New List(Of NFTHarvestData)
+            HashrateDividePower = 12
+            HashratePresentation = "T"
         Else
             Dim serializer As New XmlSerializer(GetType(List(Of NFTHarvestData)))
             Using temp = New IO.StringReader(R("harvestData").ToString)
@@ -58,11 +62,16 @@ Public Class AccountNFT
             Dim BTCs = assets.Count - LTCs
             If BTCs > LTCs Then
                 coin = "BTC"
+
+                HashrateDividePower = 12
+                HashratePresentation = "T"
             Else
                 coin = "LTC"
+
+                HashrateDividePower = 9
+                HashratePresentation = "G"
             End If
             poolURL = $"https://www.viabtc.net/observer/worker?access_key={harvestList(0).accessKey}&coin={coin}"
-
         End If
 
         If harvestList.Count > 0 Then
@@ -75,6 +84,7 @@ Public Class AccountNFT
         If pendingBalance > 0 AndAlso nftType = Models.eNftContractType.MiningMachine Then
             pendingBalanceFiat = CoinRates.ConvertAmountAsync("BTC", FiatCode, pendingBalance).GetAwaiter.GetResult
         End If
+
     End Sub
     Public Sub New(R As DataRow, Owners As List(Of DataRow))
         Me.New(R, Owners(0)("fiatCode").ToString)

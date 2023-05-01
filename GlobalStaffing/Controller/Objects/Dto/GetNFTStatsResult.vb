@@ -5,6 +5,7 @@
 
     Public Property categories As List(Of String)
     Public Property hashrateData As List(Of Decimal)
+    Public Property hashratePresentation As String
     Public Property activeMinerData As List(Of Decimal)
 
     Public Property poolURL As String

@@ -92,11 +92,17 @@ Public Class NftHarvestStatsHandler
                                     Dim multiplier As Decimal
                                     Select Case presentationUnit
                                         Case "T"
+                                            'multiplier = 0.001D
+                                            multiplier = 1000D
+                                        Case "M"
                                             multiplier = 0.001D
                                         Case "G"
-                                            multiplier = 0.000001D
+                                            'multiplier = 0.000001D
+                                            multiplier = 1D
+                                        Case "P"
+                                            multiplier = 1000000D
                                         Case Else
-                                            multiplier = 1
+                                            multiplier = 1D
                                     End Select
                                     datapoints.Add(New dataPoint With {.dt = chartStart.AddHours(count),
                                                                 .hashrate = viaBTCChartRes.data.hashrate(count) * multiplier,

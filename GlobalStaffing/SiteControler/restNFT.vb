@@ -1,4 +1,5 @@
 ﻿Imports System.Data.SqlClient
+Imports System.Globalization
 Imports System.Net.Http
 Imports System.Xml
 Imports System.Xml.Serialization
@@ -822,11 +823,12 @@ Public Class restNFT
         DS.Tables(1).TableName = "Chart"
         DS.Tables(2).TableName = "Hashrate"
         DS.Tables(3).TableName = "Workers"
+        Dim NFT As AccountNFT = Nothing
 
         If DS.Tables("Stats").Rows.Count > 0 Then
             DS.Tables("Hashrate").PrimaryKey = New DataColumn() {DS.Tables("Hashrate").Columns("id")}
 
-            Dim NFT = SessionBasket.NFTs.First(Function(x) x.id = DS.Tables("Stats").Rows(0)("nftID"))
+            NFT = SessionBasket.NFTs.First(Function(x) x.id = DS.Tables("Stats").Rows(0)("nftID"))
             'Dim inactiveMiners = Split(DS.Tables("Stats").Rows(0)("inactiveWorkers").ToString, ",").ToList
 
             output.poolURL = NFT.poolURL
@@ -843,32 +845,56 @@ Public Class restNFT
 
                                                    Dim row = DS.Tables("Hashrate").Rows.Find(x.id) '.Select("workerName = '" & x.minerName & "'")
                                                    If row IsNot Nothing Then
-                                                       out.hourHashrate = Math.Round(Common.ConvertLong(row("hourHashrate")) / Math.Pow(10, 12), 3)
-                                                       out.minHashrate = Math.Round(Common.ConvertLong(row("minHashrate")) / Math.Pow(10, 12), 3)
+                                                       out.hourHashrate = Math.Round(Common.ConvertLong(row("hourHashrate")) / Math.Pow(10, NFT.HashrateDividePower), 3)
+                                                       out.minHashrate = Math.Round(Common.ConvertLong(row("minHashrate")) / Math.Pow(10, NFT.HashrateDividePower), 3)
                                                        out.active = x.activeStatus
                                                    End If
 
                                                    Dim rows = DS.Tables("Workers").Select("workerName = '" & x.minerName & "'")
                                                    out.hashrateLabels = rows.Select(Function(z) CDate(z("stamp")).ToString("ddd Htt")).ToList
-                                                   out.hashrateValues = rows.Select(Function(z) CDec(Math.Round(Common.ConvertLong(z("hashrate")) / Math.Pow(10, 12), 3))).ToList
+                                                   out.hashrateValues = rows.Select(Function(z) CDec(Math.Round(Common.ConvertLong(z("hashrate")) / Math.Pow(10, NFT.HashrateDividePower), 3))).ToList
 
 
                                                    ' inactiveMiners.FirstOrDefault(Function(z) String.Compare(z, x.minerName, True) = 0) Is Nothing
                                                    Return out
                                                End Function).ToList
         ElseIf req.nftID > 0 Then
-            Dim NFT = SessionBasket.NFTs.First(Function(x) x.id = req.nftID)
+            NFT = SessionBasket.NFTs.First(Function(x) x.id = req.nftID)
             output.poolURL = NFT.poolURL
         End If
 
-        For Each R As DataRow In DS.Tables("Chart").Rows
+        Dim chartRows = DS.Tables("Chart").Select.ToList
+        Dim multiplier As Decimal
+        If NFT IsNot Nothing AndAlso NFT.HashratePresentation = "T" Then
+            If chartRows.FirstOrDefault(Function(x) x("hashrate") > 0 AndAlso x("hashrate") < 1000) IsNot Nothing Then
+                'present as Terahash
+                multiplier = 0.001D
+                output.hashratePresentation = "T"
+            Else
+                'present as Petahash
+                multiplier = 0.000001D
+                output.hashratePresentation = "P"
+            End If
+        Else
+            If chartRows.FirstOrDefault(Function(x) x("hashrate") > 0 AndAlso x("hashrate") < 1000) IsNot Nothing Then
+                'present as Gigahash
+                multiplier = 1
+                output.hashratePresentation = "G"
+            Else
+                'present as Terahash
+                multiplier = 0.001D
+                output.hashratePresentation = "T"
+            End If
+        End If
+
+        For Each R As DataRow In chartRows
             If req.type = eGetNFTStatsType.Daily Then
                 output.categories.Add(CDate(R("stamp")).ToString("MMM dd"))
             Else
                 output.categories.Add(CDate(R("stamp")).ToString("ddd HH"))
             End If
 
-            output.hashrateData.Add(R("hashrate"))
+            output.hashrateData.Add(R("hashrate") * multiplier)
             output.activeMinerData.Add(R("activeMiners"))
         Next
 
