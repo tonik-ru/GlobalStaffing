@@ -400,8 +400,8 @@
 														<Charts categories={$MachinesData[i].categories} series={$MachinesData[i].activeMinerData} height={210} title="Active Units" />
 													</div>
 													<div class="col col-6 col-md-6">
-														<Label text="Hash Rate" />
-														<Charts categories={$MachinesData[i].categories} series={$MachinesData[i].hashrateData} height={210} title="Hash Rate" />
+														<Label text="Hash Rate in {$MachinesData[i].hashratePresentation}H" />
+														<Charts categories={$MachinesData[i].categories} series={$MachinesData[i].hashrateData} height={210} title="Hash Rate in {$MachinesData[i].hashratePresentation}H" />
 													</div>
 												</div>
 											{/key}
@@ -450,7 +450,8 @@
 																			<Label text="Current Hash Rate" className="mb-0 nowrap" />
 																			<span class="fs90 lh-1 nowrap">
 																				<span class="fs120 lh-1">~</span>
-																				{round($MachinesData[i].workers[assetIndex].hourHashrate, 3)} TH
+																				{round($MachinesData[i].workers[assetIndex].hourHashrate, 3)}
+																				{$MachinesData[i].hashratePresentation}H
 																			</span>
 																		</div>
 																		<div class="d-flex flex-column">

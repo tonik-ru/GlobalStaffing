@@ -8,7 +8,7 @@
 	export let title: string = '';
 	export let size: string = '';
 	export let className: string = '';
-	export const areaChartOptions = {} as AreaChartOptions;
+	export let areaChartOptions: AreaChartOptions | undefined = undefined;
 	// export let width:number = 600;
 	export let height: number = 300;
 	// export let showPoint:boolean = false;
@@ -76,7 +76,7 @@
 	};
 
 	options = { ...options, ...areaChartOptions };
-
+	debugger;
 	let chart: AreaChart;
 	onMount(() => {
 		if (ref) {

@@ -420,6 +420,9 @@ interface iAccountNFTAsset {
 	status: eStatus;
 
 	coinCode: string;
+
+	HashrateDividePower: number;
+	HashratePresentation: string;
 }
 
 interface iAccountNFTLocationView1 {
@@ -466,6 +469,9 @@ interface iAccountNFT {
 	id: number;
 	location: iAccountNFTLocationView1;
 	attachments: Array<iAccountNFTAttachment>;
+
+	HashrateDividePower: number;
+	HashratePresentation: string;
 
 	poolURL: string;
 	poolMinWithdrawAmount: number;
@@ -519,7 +525,6 @@ interface iAccountView3 extends iAccountView2 {
 	forwardToGroupID: number;
 
 	isRemoveAllowed: boolean;
-
 }
 
 interface iApp {

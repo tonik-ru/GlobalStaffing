@@ -65,7 +65,7 @@ const MinersMethods: iMinersMethods = {
 		tags: [],
 		categories: [
 			{ text: 'Name', value: 1 },
-			{ text: 'Output TH', value: 2 },
+			{ text: 'Output', value: 2 },
 			{ text: 'Address', value: 3 },
 			{ text: 'IP', value: 4 },
 			{ text: 'Internal Name', value: 5 },
@@ -197,6 +197,8 @@ export class Miners {
 				if (nft) {
 					asset['_location'] = nft.location;
 					asset['_owners'] = nft.owners;
+					asset['HashrateDividePower'] = nft.HashrateDividePower;
+					asset['HashratePresentation'] = nft.HashratePresentation;
 				}
 			}
 		}

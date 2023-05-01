@@ -31,6 +31,7 @@ function handleURL(actionName = '') {
 }
 
 export const getToken = async () => {
+	loader(true);
 	const coreFetch = new Fetch();
 	let sid = '';
 	const res = await coreFetch.GETTOKEN('getToken');
@@ -38,6 +39,7 @@ export const getToken = async () => {
 	if (res.ok) {
 		if (!WINDOW) return;
 		token = await res.text();
+		loader(false);
 		sid = token;
 		storage.set('sid', sid);
 		storage.setCookie('sid', sid, 1);

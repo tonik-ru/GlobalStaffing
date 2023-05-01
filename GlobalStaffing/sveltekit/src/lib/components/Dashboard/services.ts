@@ -612,6 +612,10 @@ export class Accounts {
 			_MachinesData = [];
 			for (const nft of nfts) {
 				const minerData = await this.machineStats(nft.id, type);
+				if (minerData?.hashrateData) {
+					minerData.scaleMin = Math.min(...minerData.hashrateData);
+					minerData.scaleMax = Math.max(...minerData.hashrateData);
+				}
 				if (minerData) {
 					minerData['type'] = type;
 					_MachinesData.push(minerData);

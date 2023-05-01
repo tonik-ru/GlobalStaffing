@@ -17,7 +17,8 @@
 		showLabel: boolean = false,
 		showGrid: boolean = false,
 		chartPadding: number = 3,
-		lineSmooth: number = 2;
+		lineSmooth: number = 2,
+		suffix: string = '';
 
 	let ref: any, chart: any, chartData: any;
 
@@ -97,14 +98,14 @@
 	<div class="bbChartsMin_ta d-flex flex-row gap-0">
 		{#if $device.desktop && isFocused && chartData && chartData.element && chartData.element._node && chartData.series}
 			{#each chartData.series.data as serie, i}
-				<div data-t="<span class='t-6 fs90 db clear'>${serie} TH</span><span class='t-4 fs80 db clear'>{categories[i]}</span>" />
+				<div data-t="<span class='t-6 fs90 db clear'>{serie} {suffix}</span><span class='t-4 fs80 db clear'>{categories[i]}</span>" />
 			{/each}
 		{/if}
 	</div>
 </div>
 
 <style>
-	.bbChartsMin {
+	:global(.bbChartsMin) {
 		position: relative;
 	}
 	.bbChartsMin_ta {

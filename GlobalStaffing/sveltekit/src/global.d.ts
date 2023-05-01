@@ -1168,7 +1168,12 @@ declare global {
 		hashrateValues: number[];
 	}
 
-	interface iGetNFTStatsResult {
+	interface iGetNFTStatsResultMINMAX {
+		scaleMin: number;
+		scaleMax: number;
+	}
+
+	interface iGetNFTStatsResult extends iGetNFTStatsResultMINMAX {
 		LatestActiveMiners: number;
 		LatestHashrate: number;
 		LatestTimestamp: string;
@@ -1176,6 +1181,7 @@ declare global {
 		categories: string[];
 		hashrateData: number[];
 		activeMinerData: number[];
+		hashratePresentation: string;
 
 		poolURL: string;
 

@@ -514,17 +514,17 @@
 					</div>
 					<div class="g-c align-vm fs90 text-center nowrap">
 						{item.OutputTH}
-						<span class="fs70">TH</span>
+						<span class="fs70">{item.HashratePresentation}H</span>
 					</div>
 					<div class="g-c align-vm fs90">{item.address}</div>
 					<div class="g-c fs80 align-vm">{item.internalName}</div>
 					<div class="g-c align-vm fs90 text-center nowrap">
 						{item.currentHashrate}
-						<span class="fs70">TH</span>
+						<span class="fs70">{item.HashratePresentation}H</span>
 					</div>
 					<div class="g-c align-vm fs90 text-center nowrap">
 						{item.avgHashrate}
-						<span class="fs70">TH</span>
+						<span class="fs70">{item.HashratePresentation}H</span>
 					</div>
 					<div class="g-c align-vm fs80 text-center nowrap {item.upTimeMinutes < 0 ? 'bg-danger-light' : ''}" style="letter-spacing: -0.15px;">{item.upTime}</div>
 					{#if !compactView}
