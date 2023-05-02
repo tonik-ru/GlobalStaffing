@@ -129,6 +129,7 @@ const config: UserConfig = {
 		viteStaticCopy({
 			targets: [
 				{ preserveTimestamps: true, src: './src/web.config', dest: './' },
+				{ preserveTimestamps: true, src: './src/sw.js', dest: './' }, // auto destroying old sw.js for older clients that need to switch to service-worker.js file
 				{ preserveTimestamps: true, src: 'src/assets/content', dest: './assets/' },
 				{ preserveTimestamps: true, src: 'src/assets/css', dest: './assets/' },
 				{ preserveTimestamps: true, src: ['src/assets/ContentTheme/1/*/', 'src/assets/ContentTheme/1/!(webapp-theme.css)'], dest: './ContentTheme/1' },
