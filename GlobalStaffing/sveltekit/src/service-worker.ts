@@ -19,7 +19,6 @@ const ASSETS = [
 // 	return true;
 // });
 
-
 self.addEventListener('install', (event: any) => {
 	// Create a new cache and add all files to it
 	async function addFilesToCache() {
@@ -30,14 +29,14 @@ self.addEventListener('install', (event: any) => {
 	event.waitUntil(addFilesToCache());
 });
 
-self.addEventListener('error', function(e) {
+self.addEventListener('error', function (e) {
 	console.log(e.filename, e.lineno, e.colno, e.message);
-  });
+});
 
 self.addEventListener('message', (event) => {
-    if (event.data === 'SKIP_WAITING') {
+	if (event.data === 'SKIP_WAITING') {
 		self.skipWaiting();
-    }
+	}
 });
 
 self.addEventListener('activate', (event: any) => {
@@ -60,7 +59,10 @@ self.addEventListener('fetch', (event: any) => {
 		const cache = await caches.open(CACHE);
 		// `build`/`files` can always be served from the cache
 		if (ASSETS.includes(url.pathname)) {
-			return cache.match(event.request);
+			const aw = await cache.match(event.request);
+			if (aw) {
+				return cache.match(event.request);
+			}
 		}
 
 		// for everything else, try the network first, but

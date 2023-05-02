@@ -67,22 +67,24 @@
 				}
 
 				// detect Service Worker update available and wait for it to become installed
-				_registration.addEventListener('updatefound', () => {
-					if (_registration.installing) {
-						// wait until the new Service worker is actually installed (ready to take over)
-						_registration.installing.addEventListener('statechange', () => {
-							if (_registration.waiting) {
-								// if there's an existing controller (previous Service Worker), show the prompt
-								if (navigator.serviceWorker.controller) {
-									showNotification = true;
-								} else {
-									// otherwise it's the first install, nothing to do
-									console.log('Service Worker initialized for the first time');
+				if (typeof _registration.addEventListener !== undefined) {
+					_registration.addEventListener('updatefound', () => {
+						if (_registration.installing) {
+							// wait until the new Service worker is actually installed (ready to take over)
+							_registration.installing.addEventListener('statechange', () => {
+								if (_registration.waiting) {
+									// if there's an existing controller (previous Service Worker), show the prompt
+									if (navigator.serviceWorker.controller) {
+										showNotification = true;
+									} else {
+										// otherwise it's the first install, nothing to do
+										console.log('Service Worker initialized for the first time');
+									}
 								}
-							}
-						});
-					}
-				});
+							});
+						}
+					});
+				}
 
 				let refreshing = false;
 
