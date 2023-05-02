@@ -397,12 +397,12 @@
 												<div class="row {$device.mobile ? 'g-1' : 'g-3'}" style={$device.mobile ? 'zoom:0.65' : ''}>
 													<div class="col col-6 col-md-6">
 														<Label text="Active Units" />
-														<Charts categories={$MachinesData[i].categories} series={$MachinesData[i].activeMinerData} height={210} title="Active Units" />
+														<Charts categories={$MachinesData[i].categories} series={$MachinesData[i].activeMinerData} height={210} title="" />
 													</div>
 													<div class="col col-6 col-md-6">
 														<Label text="Hash Rate in {$MachinesData[i].hashratePresentation}H" />
 
-														<Charts categories={$MachinesData[i].categories} series={$MachinesData[i].hashrateData} height={210} title="Hash Rate in {$MachinesData[i].hashratePresentation}H" />
+														<Charts categories={$MachinesData[i].categories} series={$MachinesData[i].hashrateData} height={210} title="" />
 													</div>
 												</div>
 											{/key}

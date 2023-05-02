@@ -75,6 +75,13 @@
 		};
 		chartJS = new Chart(refCanvas, {
 			type: 'line',
+			options: {
+				plugins: {
+					legend: {
+						display: title ? true : false
+					}
+				}
+			},
 			data: {
 				labels: categories,
 				datasets: [
