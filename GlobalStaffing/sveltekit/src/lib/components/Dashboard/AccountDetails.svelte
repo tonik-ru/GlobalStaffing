@@ -401,6 +401,7 @@
 													</div>
 													<div class="col col-6 col-md-6">
 														<Label text="Hash Rate in {$MachinesData[i].hashratePresentation}H" />
+
 														<Charts categories={$MachinesData[i].categories} series={$MachinesData[i].hashrateData} height={210} title="Hash Rate in {$MachinesData[i].hashratePresentation}H" />
 													</div>
 												</div>
