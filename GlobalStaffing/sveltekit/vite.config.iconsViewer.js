@@ -2,22 +2,9 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 import fg from 'fast-glob';
 import { defineConfig } from 'vite';
 
-let production = !process.env.ROLLUP_WATCH;
 const ICON_FILES = fg.sync(['src/assets/content/icons/**/*.svg']);
 
-let serverMode = false; // used to handle differnt API endpoints // localhost:44339 or globaltest.com // will also set PRODUCTION to TRUE!
-
-process.argv.forEach((val, index) => {
-	if (val === 'server') {
-		serverMode = true;
-		production = true;
-	}
-});
-
 export default defineConfig({
-	server: {
-		port: 5555
-	},
 	publicDir: false,
 	build: {
 		assetsDir: '',
@@ -47,9 +34,5 @@ export default defineConfig({
 	plugins: [svelte()],
 	define: {
 		'process.env.ICON_FILES': JSON.stringify(ICON_FILES),
-		'process.env.NODE_ENV': JSON.stringify('development'), // for tippy.js
-		'process.env.DEVICE': JSON.stringify('desktop'),
-		'process.env.PRODUCTION': production,
-		'process.env.SERVERMODE': serverMode
 	}
 });
