@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { LOCALHOST } from '$lib/services/utilities/urls';
+	const LOCALHOST = 'https://www.globaltest.com'
 	const iconFiles: any = process.env.ICON_FILES;
 
 	function handleMouseOver(event: any) {
@@ -20,11 +20,9 @@
 			navigator.clipboard.writeText(iconName).then(
 				() => {
 					note.style.display = '';
-					// alert('Copied to clipboard successfully.');
 				},
 				(err) => {
 					note.style.display = '';
-					// alert('Failed to copy the text to clipboard.');
 				}
 			);
 			setTimeout(() => {
@@ -44,13 +42,14 @@
 	<div class="desc">
 		<h1>BBA Icons Package</h1>
 		<p class="lead">Click on icons to copy path and name for use in BBA's "SvgIcon" components.</p>
+		<img src="http://127.0.0.1:5557/build/external-link.svg" alt="" />
 	</div>
 	<div class="icon-list">
 		<div class="icon-results">
 			{#each iconFiles as iconFile}
 				<!-- svelte-ignore a11y-mouse-events-have-key-events -->
 				<span class="icon-results__cell" on:click={() => handleClick(iconFile)} on:mouseover={handleMouseOver} on:mouseleave={handleMouseLeave} on:keyup>
-					<img src={`${LOCALHOST}/${iconFile}`} alt={`${iconFile.replace('src/assets/content/icons/', '')}`} />
+					<img src={`${LOCALHOST}/${iconFile.replace('src/', '')}`} alt={`${iconFile.replace('src/assets/content/icons/', '')}`} />
 					<span class="wb-all">{iconFile.replace('src/assets/content/icons/', '')}</span>
 				</span>
 			{/each}
