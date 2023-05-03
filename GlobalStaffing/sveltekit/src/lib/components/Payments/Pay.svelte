@@ -147,7 +147,6 @@
 											on:select={() => payments.initCreateNewDestination()}
 										/>
 									</div>
-									{$NewProfile.type}
 								{/if}
 
 								{#if $NewProfile.type === eDestinationTypes.Wallet}
