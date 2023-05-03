@@ -2148,7 +2148,7 @@ export class Payments {
 			];
 			multiUpdateStore.update();
 		} else {
-			await this.initCreateNewDestination(1);
+			await this.initCreateNewDestination(eDestinationTypes.Wallet);
 		}
 	};
 

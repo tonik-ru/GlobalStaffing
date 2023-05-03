@@ -135,6 +135,13 @@
 			$route.modalComponent.modals = modals;
 			$route.modalComponent.fullscreenModals = fullscreenModals;
 			if (!$route.modalComponent.fullscreenModals) body.classList.remove('modal_fs');
+
+			bodyScroller = true;
+			body.classList.remove('noScroll');
+			htmlTag.classList.remove('noScroll');
+			if (rememberPositionTop != undefined) {
+				scrollTo(rememberPositionTop, false);
+			}
 		}
 	});
 

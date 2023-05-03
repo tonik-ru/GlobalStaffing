@@ -23,6 +23,7 @@
 	const dispatch = createEventDispatcher();
 
 	let isMounted = false;
+	let acMobileModalOpen = false;
 
 	$: sourceAccounts = $PaymentsInterface.objects.fromAccounts.filter((i: Partial<iAccountView3>) => i.type == 1 || i.type == 2);
 
@@ -77,6 +78,7 @@
 							bind:value={$PaymentsInterface.recipient.name}
 							bind:acItemNoMatch={$PaymentsInterface.ui.newRecipient}
 							bind:acSelect={$PaymentsInterface.recipient.id}
+							bind:acMobileModalOpen
 							icon={$PaymentsInterface.ui.newRecipient ? 'user-add' : 'user-full'}
 							iconSize={16}
 							acItemsLabel="Recipients in your address book"
@@ -84,7 +86,16 @@
 							<svelte:fragment slot="acTop">
 								{#if $PaymentsInterface.recipient.name}
 									<RegexMatch regexReject={/^(?=.*[0-9])(?=.*[a-zA-Z])([a-zA-Z0-9]+)$/gi} value={$PaymentsInterface.recipient.name}>
-										<div class="d-flex flex-row gap-1 p-3 bg-default h-primary c-p" role="button" tabindex="0" on:keyup={handleKeyUp} on:click={payments.paySomeoneNew()}>
+										<div
+											class="d-flex flex-row gap-1 p-3 bg-default h-primary c-p"
+											role="button"
+											tabindex="0"
+											on:keyup={handleKeyUp}
+											on:click={() => {
+												payments.paySomeoneNew();
+												acMobileModalOpen = false;
+											}}
+										>
 											<SvgIcon icon="user-add" size={20} />
 											<span class="fs110">
 												Pay someone new: <b>{$PaymentsInterface.recipient.name}</b>
@@ -129,13 +140,14 @@
 											items={[
 												{ text: 'Crypto Wallet', value: eDestinationTypes.Wallet },
 												{ text: 'Wire Transfer', value: eDestinationTypes.Wire },
-												{ text: 'Bank Withdrawal', value: eDestinationTypes.Withdraw },
-												{ text: 'Bitpay', value: eDestinationTypes.BitPay, disabled: true }
+												{ text: 'Bank Withdrawal', value: eDestinationTypes.Withdraw }
+												// { text: 'Bitpay', value: eDestinationTypes.BitPay, disabled: true }
 											]}
 											bind:selectedValue={$NewProfile.type}
 											on:select={() => payments.initCreateNewDestination()}
 										/>
 									</div>
+									{$NewProfile.type}
 								{/if}
 
 								{#if $NewProfile.type === eDestinationTypes.Wallet}

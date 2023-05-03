@@ -82,6 +82,7 @@
 	const handleSelect = (item) => {
 		const value = item[itemValueKey] !== undefined ? item[itemValueKey] : undefined;
 		const value2 = item[itemValue2Key] !== undefined ? item[itemValue2Key] : undefined;
+
 		userInteraction = true;
 		if (!multiple && !valueToArray) {
 			selectedValue = value;
@@ -165,6 +166,7 @@
 				}
 			}
 		}
+
 		items = items;
 	};
 
@@ -458,8 +460,11 @@
 		updateActive('416');
 	};
 
+	// $: console.log(selectedValue);
+
 	let lastSelectDispactValue: string | number | undefined = undefined;
 	const dispatchSelect = () => {
+		console.log(selectedValue, lastSelectDispactValue);
 		if (selectedValue === lastSelectDispactValue) return;
 		let sendSelect = true;
 		if (selectedValue && $$props.selectedValue === selectedValue && !forceInitialRun) {
@@ -468,7 +473,11 @@
 		if (sendSelect) {
 			dispatch('select');
 		}
-		lastSelectDispactValue = selectedValue;
+
+		setTimeout(() => {
+			// time out to prevent issues where selectValue change is binded from services ex with permissions not allowing toggle value and points back to allowed toggle
+			lastSelectDispactValue = selectedValue;
+		}, 100);
 	};
 
 	const runItemsConstructor = () => {

@@ -73,7 +73,8 @@
 		acItem1OptionText = '',
 		acItem2OptionIcon = '',
 		acItem2OptionIconSize = 16,
-		acItem2OptionText = '';
+		acItem2OptionText = '',
+		acMobileModalOpen = false;
 
 	let acResults: any = [],
 		acTextKey = 'text',
@@ -162,8 +163,7 @@
 		scrollBar: any = undefined,
 		scrollBarClicked = false,
 		everFocused = false,
-		acMobileModalComponent: ComponentType,
-		acMobileModalOpen: boolean;
+		acMobileModalComponent: ComponentType;
 
 	let uiTmr: NodeJS.Timeout,
 		piTmr: NodeJS.Timeout,
@@ -1072,7 +1072,7 @@
 		kind="crystal"
 		message
 		singleAction={false}
-		title="Who are you paying?"
+		mobileBarTitle="Who are you paying?"
 		disabledAction
 		hideCloseButton
 		on:close={closeACMobileModal}

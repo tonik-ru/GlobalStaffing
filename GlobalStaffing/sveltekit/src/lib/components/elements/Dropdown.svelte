@@ -245,12 +245,12 @@
 				itemValuesArray.push(i[itemValueKey]);
 			}
 		}
-		console.log('itemValuesArray', itemValuesArray);
+		// console.log('itemValuesArray', itemValuesArray);
 		return itemValuesArray;
 	};
 
 	const handleSelection = async () => {
-		console.log(selectedValueArray);
+		// console.log(selectedValueArray);
 
 		if (
 			(items && items.length == 0 && accounts && accounts.length > 0) ||
@@ -260,7 +260,7 @@
 			itemTextKey = 'displayName';
 			itemValueKey = 'id';
 			itemValue2Key = 'address';
-			console.log('dd-accountsparse');
+			// console.log('dd-accountsparse');
 		}
 
 		if (!items.length && !accounts.length && selectedValue) {
@@ -282,11 +282,11 @@
 		}
 
 		if (sharedItems != undefined && sharedItems != undefined && sharedItems !== items) {
-			console.log('dd-261');
+			// console.log('dd-261');
 			items = sharedItems;
 		}
 
-		console.log(`dd-init`);
+		// console.log(`dd-init`);
 		if (selectedValue !== undefined) {
 			currentValue = selectedValue;
 		}
@@ -431,11 +431,11 @@
 		if (dispatchSelect && (selectedValue !== undefined || currentValue != undefined || selectedItem)) {
 			clearTimeout(dispatchTmr);
 			dispatchTmr = setTimeout(() => {
-				console.log(selectedValue, selectedItem);
+				// console.log(selectedValue, selectedItem);
 
 				// CONFIRM A SELECTION
 				if (selectedItem && selectedItem[itemValueKey] === selectedValue) {
-					console.log('dd_select');
+					// console.log('dd_select');
 					// ONLY DISPATCH SELECT IF ITEM SELECTED ACTUALLY EXISTS, OTHER IT WILL GO INTO INFINITE LOOP!
 					sendDispatchSelect();
 				}
@@ -506,7 +506,7 @@
 	};
 
 	$: if (selectedValue !== undefined && selectedValue !== prevSelectedValue) {
-		console.log('run selectedValue update');
+		// console.log('run selectedValue update');
 		handleSelection();
 	}
 	// $: if (selectedValueArray !== undefined && Array.isArray(selectedValueArray)) {
@@ -514,17 +514,17 @@
 	// 	handleSelection();
 	// }
 	$: if (!interacted && accounts && accounts.length && !items.length) {
-		console.log('run account to items');
+		// console.log('run account to items');
 		handleSelection();
 	}
 	$: if (!interacted && items && prevItems && !arraysEqual(items, prevItems)) {
-		console.log('run items update');
+		// console.log('run items update');
 		if (selectedItem && selectedItem[itemValueKey] !== selectedValue) {
-			console.log(selectedItem, selectedValue, prevSelectedValue);
+			// console.log(selectedItem, selectedValue, prevSelectedValue);
 			selectedValue = undefined;
 			selectedItem = undefined;
 		} else if ($$props.selectedValueArray !== undefined && selectedItem && !selectedValueArray?.includes(selectedItem[itemValueKey])) {
-			console.log(selectedItem, selectedValueArray, selectedValue, prevSelectedValue);
+			// console.log(selectedItem, selectedValueArray, selectedValue, prevSelectedValue);
 			selectedValue = undefined;
 			selectedItem = undefined;
 		}
@@ -588,7 +588,7 @@
 	let previousDispatchedSelectedValue: string | number | null | undefined = undefined;
 	const sendDispatchSelect = () => {
 		if (selectedValue !== undefined && selectedValue !== previousDispatchedSelectedValue) {
-			console.log('dd-select');
+			// console.log('dd-select');
 			dispatch('select');
 			previousDispatchedSelectedValue = selectedValue;
 		}
