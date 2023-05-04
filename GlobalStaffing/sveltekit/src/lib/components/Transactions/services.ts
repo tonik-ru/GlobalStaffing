@@ -176,6 +176,7 @@ export class Transactions {
 						_TransactionsInterface.ui.accountType = findAccount[0].type;
 					}
 				}
+				this.search(2);
 			}
 		}
 
