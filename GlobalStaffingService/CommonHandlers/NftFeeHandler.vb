@@ -256,8 +256,8 @@ Public Class NftFeeHandler
                                                     Dim cooling = CDec(Val(X.extras.FirstOrDefault(Function(z) z.name = "cooling")?.value))
                                                     Dim power = CDec(Val(X.extras.FirstOrDefault(Function(z) z.name = "power")?.value))
 
-                                                    Dim hashrateTH = (latestUnits.hashrate + 0.001) * 1000 +
-                                                                       (latestUnits.hashrate * 1000 * latestUnits.rejectRate / 100) '(latestUnits.rejectRate / 100 * allTH)
+                                                    Dim hashrateTH = (latestUnits.hashrate + 0.001) / 1000 + 'convert GH to TH
+                                                                       ((latestUnits.hashrate + 0.001) / 1000 * latestUnits.rejectRate / 100) '(latestUnits.rejectRate / 100 * allTH)
 
                                                     Dim kwUsed = Math.Ceiling(hashrateTH * adjustedBase / 1000D)
                                                     Dim cost = CDec(rNFT("locationCost") + rNFT("baseCost"))
@@ -566,8 +566,8 @@ Public Class NftFeeHandler
 
                     End If
 
-                    If (GlobalStaffing.Common.ConvertInteger(rNFT("extServiceFeeID")) > 0 OrElse serviceTransactionID > 0) AndAlso
-                        (GlobalStaffing.Common.ConvertInteger(rNFT("extHostingFeeID")) > 0 OrElse vendorTransactionID > 0) Then
+                    If (GlobalStaffing.Common.ConvertInteger(rNFT("extServiceFeeID")) > 0 OrElse serviceTransactionID > 0 OrElse serviceFee = 0) AndAlso
+                        (GlobalStaffing.Common.ConvertInteger(rNFT("extHostingFeeID")) > 0 OrElse vendorTransactionID > 0 OrElse Val(rNFT("vendorAppID")) = 0) Then
                         'don't mark complete if service or hosting wasn't recorded yet
                         For Each r As DataRow In rNFT.GetChildRows("dists")
                             pList.Clear()

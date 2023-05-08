@@ -740,8 +740,8 @@ Public Class SessionBasket
 
     Public Shared Property NFTs() As List(Of AccountNFT)
         Get
-            Dim key As String = "nft" & CurrentVisitor.ActiveCustomer.ID
-
+            Dim ActiveCustomer = CurrentVisitor.ActiveCustomer
+            Dim key As String = "nft" & ActiveCustomer.ID
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
             Dim DS = CType(cache.Retrieve(key, False), DataSet)
 
@@ -752,7 +752,7 @@ Public Class SessionBasket
                     Try
                         Dim r = SessionBasket.Apps.Select("lockedType=" & eAppLockType.NftStorage).FirstOrDefault
                         If r IsNot Nothing Then
-                            DS = LoadNFTs(CurrentVisitor.ActiveCustomer.ID, 0, r("id"), False, False, False, 0, "", Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, 0, 0, 0)
+                            DS = LoadNFTs(ActiveCustomer.ID, 0, r("id"), False, False, False, 0, "", Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, 0, 0, 0)
                         End If
 
                         cache.Insert(key, DS, New CreatePolicy(60, True), True, False)
@@ -771,7 +771,7 @@ Public Class SessionBasket
 
             If DS.Tables("customer").Rows.Count > 0 Then
                 Dim rowC = DS.Tables("customer").Rows(0)
-                Return DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, rowC("ownership"), CurrentVisitor.ActiveCustomer.fiatCode, "", rowC("id"), Common.ConvertInteger(rowC("preferredFeeAccountID")))).ToList
+                Return DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, rowC("ownership"), ActiveCustomer.fiatCode, "", rowC("id"), Common.ConvertInteger(rowC("preferredFeeAccountID")))).ToList
             Else
                 Return New List(Of AccountNFT)
             End If

@@ -454,7 +454,7 @@ Public Class restUsers
                         Throw New gsException("Expired")
                     End If
                 End If
-            Catch
+            Catch ex As Exception
                 output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Invitation expired", .Value3 = "InvitationExpired"})
             End Try
         End If
