@@ -2,7 +2,7 @@
 	import { writable } from 'svelte/store';
 	import { fly } from 'svelte/transition';
 	import { storeUpdate } from '$lib/services/utilities/stores';
-	import { hover } from '$lib/services/utilities/general';
+	import { hover, device } from '$lib/services/utilities/general';
 
 	type tHBConfig = {
 		open: boolean;
@@ -78,13 +78,13 @@
 		on:out={() => keepOpen(false)}
 	>
 		<div class="flow" in:fly={{ x: -$viewportSize.width, duration: $helloBar.config.timeout, easing: undefined }} />
-		<div class="d-flex w100 ai-c jc-c gap-2">
+		<div class="d-flex w100 ai-c jc-c p-2 {$device.mobile ? 'gap-1 flex-column' : 'gap-2 '}">
 			{#if $helloBar.config.title}
-				<span class="bb_hb_title t-6" class:text-white={$helloBar.config.type !== 'info'}>{$helloBar.config.title}</span>
+				<span class="bb_hb_title t-6 nowrap lh-1" class:text-white={$helloBar.config.type !== 'info'}>{$helloBar.config.title}</span>
 			{/if}
 			{#if $helloBar.config.message}
-				<span class="bb_hb_message t-4" class:text-white={$helloBar.config.type !== 'info'}>
-					{#if $helloBar.config.title}
+				<span class="bb_hb_message t-4 lh-1" class:text-white={$helloBar.config.type !== 'info'} class:text-center={$device.mobile}>
+					{#if $helloBar.config.title && !$device.mobile}
 						–
 					{/if}
 					{$helloBar.config.message}
@@ -99,7 +99,7 @@
 		height: 55px;
 		bottom: 0;
 		left: 0;
-		z-index: 11;
+		z-index: 10001;
 	}
 	.flow {
 		width: 100%;
@@ -116,5 +116,14 @@
 	}
 	.bb_hb_message {
 		font-size: 16px;
+	}
+
+	@media (max-width: 767px) {
+		.bb_hb {
+			height: 70px;
+		}
+		.bb_hb_message {
+			font-size: 12px;
+		}
 	}
 </style>

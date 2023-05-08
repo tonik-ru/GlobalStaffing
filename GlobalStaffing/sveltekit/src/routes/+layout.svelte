@@ -154,6 +154,7 @@
 	<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
 </svelte:head>
 {#if appStarted}
+	<HelloBar />
 	<div id="bba" class="device_{deviceName} d-flex flex-column opacity-0">
 		<!-- <ReloadPrompt /> -->
 		<slot data-sveltekit-noscroll />
@@ -161,7 +162,6 @@
 		{#if !$device.desktop}
 			<BSHandler className="app_BSH" />
 		{/if}
-		<HelloBar />
 		<ReloadPrompt />
 		<AuthGlobal />
 	</div>
