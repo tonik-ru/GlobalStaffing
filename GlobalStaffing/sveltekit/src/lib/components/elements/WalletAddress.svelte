@@ -49,7 +49,7 @@
 			$helloBar.open({
 				open: true,
 				title: 'Address Copied',
-				message: 'Running validation checks...',
+				message: browserClipboardReadSupport ? 'Running validation checks...' : 'Make sure to double check the address before sending funds.',
 				type: 'success',
 				timeout: 2000
 			});
@@ -70,6 +70,14 @@
 								message: `Make sure to double check the address before sending funds.`,
 								sub: `12312321321`,
 								type: 'success'
+							});
+						} else {
+							$helloBar.open({
+								open: true,
+								title: 'Clipboard has detected suspicious activity',
+								message: `Double-check the address before sending funds and run antivirus on your computer.`,
+								type: 'error',
+								timeout: 3000
 							});
 						}
 					}
