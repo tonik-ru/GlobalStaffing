@@ -654,6 +654,7 @@
     <Content Include="src\lib\components\elements\GridView\GridCell.svelte" />
     <Content Include="src\lib\components\elements\GridView\GridRow.svelte" />
     <Content Include="src\lib\components\elements\GridView\GridView.svelte" />
+    <Content Include="src\lib\components\elements\HelloBar.svelte" />
     <Content Include="src\lib\components\elements\HoverMenu.svelte" />
     <Content Include="src\lib\components\elements\Image.svelte" />
     <Content Include="src\lib\components\elements\ImageGallery.svelte" />

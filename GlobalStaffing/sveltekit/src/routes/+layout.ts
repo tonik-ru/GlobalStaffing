@@ -15,6 +15,9 @@ import { permissions } from '$lib/services/utilities/permissions';
 import { isProduction } from '$lib/services/utilities/general';
 import Storage from '$lib/services/utilities/storage';
 import { version } from '$app/environment';
+import { page } from '$app/stores';
+import * as Sentry from '@sentry/browser';
+import { Integrations } from '@sentry/tracing';
 
 export const ssr = false;
 export const prerender = false;
@@ -30,6 +33,23 @@ const redirectToWWW = () => {
 		const newURL = 'https://www.' + location.host + location.pathname;
 		window.location.href = newURL;
 	}
+};
+
+const initSentry = () => {
+	const hostname = window.location.hostname;
+	// if (isProduction && hostname != "localhost" && hostname.indexOf("globaltest") < 0 ) {
+	// 		Sentry.init({
+	// 			dsn: 'https://ac5afaa9a46747ba85ccff6011dba6f0@sentry.wphcube.com/18',
+	// 			integrations: [new Integrations.BrowserTracing()],
+	// 			tracesSampleRate: 1.0,
+	// 		});
+	// 		if (Sentry && $accountInformation && $accountInformation.uid) {
+	// 			Sentry.setTag('uid', $accountInformation.uid);
+	// 			Sentry.setTag('uname', $accountInformation.firstName);
+	// 			Sentry.setTag('cid', $accountInformation.cid);
+	// 			Sentry.setTag('cname', $accountInformation.customerName);
+	// 		}
+	// 	}
 };
 
 type mobileView = 'page' | 'modal';
@@ -73,6 +93,8 @@ export const load = async ({ params }) => {
 	// $themeData.defaults.statusBarColor = themeSettings.statusBarColor;
 	updateStatusBarColor();
 	// await new Promise((resolve) => setTimeout(resolve, 1000));
+
+	initSentry();
 	return {
 		wide: false,
 		title: '',

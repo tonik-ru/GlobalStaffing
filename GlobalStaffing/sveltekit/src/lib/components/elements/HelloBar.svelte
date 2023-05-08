@@ -1,0 +1,120 @@
+<script context="module" lang="ts">
+	import { writable } from 'svelte/store';
+	import { fly } from 'svelte/transition';
+	import { storeUpdate } from '$lib/services/utilities/stores';
+	import { hover } from '$lib/services/utilities/general';
+
+	type tHBConfig = {
+		open: boolean;
+		title?: string;
+		message?: string;
+		sub?: string;
+		type: 'info' | 'warning' | 'error' | 'success';
+		timeout?: number;
+	};
+
+	class HelloBar {
+		config: tHBConfig = {
+			open: false,
+			title: '',
+			message: '',
+			sub: '',
+			type: 'info',
+			timeout: 3000
+		};
+
+		tmr: NodeJS.Timeout | undefined;
+		preventResetRequested = false;
+
+		open = async (config: tHBConfig) => {
+			config.open = true;
+			if (!config.timeout) config.timeout = 3000;
+			storeUpdate(helloBar, { config });
+			if (!this.preventResetRequested) {
+				await this.reset(config.timeout);
+			}
+		};
+
+		preventReset = async () => {
+			clearTimeout(this.tmr);
+			this.preventResetRequested = true;
+		};
+
+		reset = async (timeout: number) => {
+			clearTimeout(this.tmr);
+			this.tmr = setTimeout(async () => {
+				storeUpdate(helloBar, new HelloBar());
+				this.preventResetRequested = false;
+			}, timeout);
+		};
+	}
+	export const helloBar = writable(new HelloBar());
+</script>
+
+<script lang="ts">
+	import { onDestroy, onMount } from 'svelte';
+	import { viewportSize } from 'svelte-window-stores/viewport';
+
+	let ref;
+
+	const keepOpen = (open) => {
+		if (open) {
+			$helloBar.preventReset();
+		} else {
+			$helloBar.reset(300);
+		}
+	};
+</script>
+
+{#if $helloBar.config.open}
+	<div
+		bind:this={ref}
+		transition:fly={{ y: 55, duration: 200 }}
+		class="bb_hb w100 p-f d-flex"
+		class:bg-success={$helloBar.config.type === 'success'}
+		class:bg-danger={$helloBar.config.type === 'error'}
+		use:hover={{ enabled: true }}
+		on:in={() => keepOpen(true)}
+		on:out={() => keepOpen(false)}
+	>
+		<div class="flow" in:fly={{ x: -$viewportSize.width, duration: $helloBar.config.timeout, easing: undefined }} />
+		<div class="d-flex w100 ai-c jc-c gap-2">
+			{#if $helloBar.config.title}
+				<span class="bb_hb_title t-6" class:text-white={$helloBar.config.type !== 'info'}>{$helloBar.config.title}</span>
+			{/if}
+			{#if $helloBar.config.message}
+				<span class="bb_hb_message t-4" class:text-white={$helloBar.config.type !== 'info'}>
+					{#if $helloBar.config.title}
+						–
+					{/if}
+					{$helloBar.config.message}
+				</span>
+			{/if}
+		</div>
+	</div>
+{/if}
+
+<style>
+	.bb_hb {
+		height: 55px;
+		bottom: 0;
+		left: 0;
+		z-index: 11;
+	}
+	.flow {
+		width: 100%;
+		height: 5px;
+		background: rgba(255, 255, 255, 0.5);
+		position: absolute;
+		top: 0;
+		left: 0;
+		z-index: 2;
+	}
+
+	.bb_hb_title {
+		font-size: 16px;
+	}
+	.bb_hb_message {
+		font-size: 16px;
+	}
+</style>

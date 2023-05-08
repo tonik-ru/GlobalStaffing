@@ -7,7 +7,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import 'external-svg-loader';
-	import { ModalHandler } from '$lib/services/elements';
+	import { ModalHandler, HelloBar } from '$lib/services/elements';
 	import { themeID, themeData, route } from '$lib/services/utilities/stores';
 	import { device, isProduction, assets } from '$lib/services/utilities/general';
 	import Theme from '$lib/services/misc/themes';
@@ -51,23 +51,6 @@
 		}
 		$themeData.defaults.bgPanelsColor = themeSettings.bgPanelsColor;
 		$themeData.defaults.statusBarColor = themeSettings.statusBarColor;
-		if (isProduction) {
-			// await bbaRegisterSW();
-		}
-
-		// if (isProduction && hostname != "localhost" && hostname.indexOf("globaltest") < 0 ) {
-		// 	Sentry.init({
-		// 		dsn: 'https://ac5afaa9a46747ba85ccff6011dba6f0@sentry.wphcube.com/18',
-		// 		integrations: [new Integrations.BrowserTracing()],
-		// 		tracesSampleRate: 1.0,
-		// 	});
-		// 	if (Sentry && $accountInformation && $accountInformation.uid) {
-		// 		Sentry.setTag('uid', $accountInformation.uid);
-		// 		Sentry.setTag('uname', $accountInformation.firstName);
-		// 		Sentry.setTag('cid', $accountInformation.cid);
-		// 		Sentry.setTag('cname', $accountInformation.customerName);
-		// 	}
-		// }
 
 		// ovserver on hold for now.
 		// runInViewObserver();
@@ -90,8 +73,9 @@
 
 	beforeNavigate(async ({ willUnload, to, type, delta, cancel }) => {
 		console.log('beforenav');
-		if (to?.url.search) {
-			await updateRouteParams(to.url.search);
+		if (location?.search) {
+			// SVELTE BUG! to.url.search decodes .search!!!! report to svelte
+			await updateRouteParams(location.search);
 		}
 		if (isProduction && $updated && !willUnload && to?.url) {
 			location.href = to.url.href;
@@ -177,6 +161,7 @@
 		{#if !$device.desktop}
 			<BSHandler className="app_BSH" />
 		{/if}
+		<HelloBar />
 		<ReloadPrompt />
 		<AuthGlobal />
 	</div>

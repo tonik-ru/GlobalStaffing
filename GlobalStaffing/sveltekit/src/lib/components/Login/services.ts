@@ -138,13 +138,13 @@ export const switchUser = async () => {
 
 export const handleInvite = async (type: string) => {
 	const state = getParam('invite');
-	console.log(state);
+
 	if (type == 'login') {
 		loginScreen('login');
 		loginState('login');
 	} else {
 		// loginScreen('register');
-		goto(`/register?invite=${state}`);
+		goto(`/register?invite=${encodeURIComponent(state[0])}`);
 	}
 };
 

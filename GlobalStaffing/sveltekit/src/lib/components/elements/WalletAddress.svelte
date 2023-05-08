@@ -8,12 +8,15 @@
 	import { SvgIcon } from '$lib/services/elements';
 	import { device } from '$lib/services/utilities/general';
 	import { truncate } from '$lib/services/utilities/format';
+	import { helloBar } from './HelloBar.svelte';
 
 	export let address = '',
 		className = '',
 		shorten = false,
 		shortenMobile = true;
 	// export let tiny = false;
+
+	const browserClipboardReadSupport = navigator && navigator.clipboard && navigator.clipboard.read !== undefined ? true : false;
 
 	let ref: any,
 		copied = false,
@@ -33,16 +36,54 @@
 		el.setSelectionRange(length, length);
 	};
 
-	const handleCopy = () => {
-		navigator.clipboard.writeText(address).then(function () {
+	let hbsTmr;
+	let copyInProgress = false;
+	const handleCopy = async () => {
+		const randomms = Math.floor(Math.random() * 100);
+		if (copyInProgress) return;
+		navigator.clipboard.writeText(address).then(async function () {
+			copyInProgress = true;
 			minW = ref.clientWidth;
 			minH = ref.clientHeight;
 			copied = true;
-			setTimeout(() => {
+			$helloBar.open({
+				open: true,
+				title: 'Address Copied',
+				message: 'Running validation checks...',
+				type: 'success',
+				timeout: 2000
+			});
+
+			clearTimeout(hbsTmr);
+			hbsTmr = setTimeout(async () => {
 				copied = false;
 				minW = undefined;
 				minH = undefined;
-			}, 1500);
+				copyInProgress = false;
+				try {
+					if (browserClipboardReadSupport) {
+						const text = await navigator.clipboard.readText();
+						if (text === address) {
+							$helloBar.open({
+								open: true,
+								title: 'Address Valid',
+								message: `Make sure to double check the address before sending funds.`,
+								sub: `12312321321`,
+								type: 'success'
+							});
+						}
+					}
+				} catch (e) {
+					console.log(e);
+					$helloBar.open({
+						open: true,
+						title: 'Validation Failed',
+						message: `Allow clipboard access in your browser settings to validate the address.`,
+						type: 'error',
+						timeout: 3000
+					});
+				}
+			}, 1255 + randomms);
 		});
 	};
 </script>
@@ -50,9 +91,10 @@
 {#if walletAddress}
 	<div
 		bind:this={ref}
-		class="bbWA c-p {className}"
+		class="bbWA c-p {className} ns"
 		class:active={copied}
 		on:click|preventDefault|stopPropagation={handleCopy}
+		on:keyup|preventDefault|stopPropagation={handleCopy}
 		style="{minW ? `min-width:${minW}px;` : ''} {minH ? `min-height:${minH}px; max-height:${minH}px;` : ''}"
 	>
 		<div class="d-flex flex-row jc-c ai-c">

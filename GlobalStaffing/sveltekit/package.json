@@ -1,6 +1,6 @@
 {
 	"name": "bba",
-	"version": "2.3.25",
+	"version": "2.3.27",
 	"private": true,
 	"scripts": {
 		"dev": "vite dev",
@@ -60,6 +60,8 @@
 		"@capacitor/android": "^4.7.3",
 		"@capacitor/core": "^4.7.3",
 		"@imask/svelte": "^6.4.2",
+		"@sentry/browser": "^7.51.0",
+		"@sentry/tracing": "^7.51.0",
 		"@sumsub/websdk": "^1.3.6",
 		"@toast-ui/chart": "^4.6.1",
 		"chart.js": "^4.3.0",

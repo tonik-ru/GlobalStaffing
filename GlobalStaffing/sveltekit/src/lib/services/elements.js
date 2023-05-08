@@ -51,6 +51,8 @@ import Table from '$lib/components/elements/Table.svelte';
 import DataGrid from '$lib/components/elements/DataGrid.svelte';
 import GridView from '$lib/components/elements/GridView/GridView.svelte';
 
+import HelloBar from '$lib/components/elements/HelloBar.svelte';
+
 import Charts from '$lib/components/elements/Charts.svelte';
 import ChartsMinimal from '$lib/components/elements/ChartsMinimal.svelte';
 import Pie from '$lib/components/elements/Pie.svelte';
@@ -134,5 +136,6 @@ export {
 	// Boundary,
 	EachBlock,
 	Introductory,
-	Swiper
+	Swiper,
+	HelloBar
 };
