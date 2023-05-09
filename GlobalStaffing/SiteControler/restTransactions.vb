@@ -534,7 +534,7 @@ Public Class restTransactions
         Dim publicInvoiceID As String = ""
 
         If req.publicID <> "" Then
-            publicInvoiceID = Common.Decrypt(req.publicID)
+            publicInvoiceID = Common.Decrypt(HttpUtility.UrlDecode(req.publicID))
             If publicInvoiceID = "" Then
                 Throw New gsException("Data corruption")
             End If
