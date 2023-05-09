@@ -11,7 +11,7 @@ Public Class restTransactions
         Dim publicInvoiceID As String = ""
 
         If publicID <> "" Then
-            publicInvoiceID = Common.Decrypt(publicID)
+            publicInvoiceID = Common.Decrypt(HttpUtility.UrlDecode(publicID))
             If publicInvoiceID = "" Then
                 Throw New gsException("Data corruption")
             End If
@@ -202,7 +202,7 @@ Public Class restTransactions
                 params.Add(New SqlParameter("@toAccountID", Invoice.toAccountID))
                 params.Add(New SqlParameter("@customerID", Invoice.toCustomerID))
                 If Invoice.status = eStatus.NewAdded Then
-                    Invoice.publicInvoiceID = Common.Decrypt(Invoice.publicURL)
+                    Invoice.publicInvoiceID = Common.Decrypt(HttpUtility.UrlDecode(Invoice.publicURL))
                 End If
                 If Invoice.publicInvoiceID <> "" Then params.Add(New SqlParameter("@publicInvoiceID", Invoice.publicInvoiceID))
                 params.Add(New SqlParameter("@addressID", Invoice.addressID))

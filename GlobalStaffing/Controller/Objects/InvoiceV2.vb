@@ -35,7 +35,7 @@ Public Class InvoiceV2
 
     Public Sub New()
         publicInvoiceID = Guid.NewGuid.ToString
-        publicURL = Common.Encrypt(publicInvoiceID)
+        publicURL = HttpUtility.UrlEncode(Common.Encrypt(publicInvoiceID))
     End Sub
     Public Sub New(FillDefault As Boolean)
         If FillDefault Then
@@ -54,7 +54,7 @@ Public Class InvoiceV2
             generator.GetBytes(key)
 
             publicInvoiceID = Guid.NewGuid.ToString ' Convert.ToBase64String(key)
-            publicURL = Common.Encrypt(publicInvoiceID)
+            publicURL = HttpUtility.UrlEncode(Common.Encrypt(publicInvoiceID))
 
             toCustomer = New Address.AddressView1() With {.address1 = ActiveCustomer.address1,
                                                     .address2 = ActiveCustomer.address2,
@@ -91,7 +91,7 @@ Public Class InvoiceV2
         Me.tax = Val(R("tax").ToString)
         Me.memo = R("memo").ToString
         Me.publicInvoiceID = R("publicInvoiceID").ToString
-        Me.publicURL = Common.Encrypt(publicInvoiceID)
+        Me.publicURL = HttpUtility.UrlEncode(Common.Encrypt(publicInvoiceID))
 
         Me.dueDate = Common.ConvertDate(R("dueDate").ToString)
         Me.invoiceDate = Common.ConvertDate(R("invoiceDate").ToString)
