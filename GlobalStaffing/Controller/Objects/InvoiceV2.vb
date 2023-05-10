@@ -63,7 +63,8 @@ Public Class InvoiceV2
                                                     .zip = ActiveCustomer.zip,
                                                     .country = ActiveCustomer.country,
                                                     .company = ActiveCustomer.company,
-                                                    .phone = ActiveCustomer.phone}
+                                                    .phone = ActiveCustomer.phone,
+                                                    .name = If(ActiveCustomer.company <> "", ActiveCustomer.company, ActiveCustomer.Name)}
 
             'paymentMethods = ActiveCustomer.AllCoins.Where(Function(x) x.Value.isBBNetwork = False AndAlso x.Value.isTronBlockchain = False).Select(Function(x) New InvoicePaymentMethod With {.coinCode = x.Value.CoinCode, .network = x.Value.Network, .id = 0, .status = eStatus.Invalid}).ToList
             isOwner = True
@@ -131,7 +132,8 @@ Public Class InvoiceV2
                                                     .zip = rC("zip").ToString,
                                                     .country = rC("country").ToString,
                                                     .company = rC("company").ToString,
-                                                    .phone = rC("phone").ToString}
+                                                    .phone = rC("phone").ToString,
+                                                    .name = If(ActiveCustomer.company <> "", ActiveCustomer.company, ActiveCustomer.Name)}
         toCustonmerCoinCode = rC("coinCode").ToString
         toCustomerFiatCode = rC("fiatCode").ToString
 
