@@ -1152,19 +1152,21 @@ Public Class restReports
                 Dim dataID As String = ""
 
                 If R("pid") > 0 AndAlso R("aid") > 0 Then
-                    cat = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-aid='" & R("aid") & "' data-pid='" & R("pid") & "'>" & R("cat") & "</a>"
-                    amount = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-aid='" & R("aid") & "' data-pid='" & R("pid") & "'>" & reportCurrencyFormat(R("amount")) & "</a>"
+                    'cat = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-aid='" & R("aid") & "' data-pid='" & R("pid") & "'>" & R("cat") & "</a>"
+                    'amount = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-aid='" & R("aid") & "' data-pid='" & R("pid") & "'>" & reportCurrencyFormat(R("amount")) & "</a>"
                 ElseIf R("aid") > 0 Then
-                    cat = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-aid='" & R("aid") & "'>" & R("cat") & "</a>"
-                    amount = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-aid='" & R("aid") & "'>" & reportCurrencyFormat(R("amount")) & "</a>"
+                    'cat = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-aid='" & R("aid") & "'>" & R("cat") & "</a>"
+                    'amount = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-aid='" & R("aid") & "'>" & reportCurrencyFormat(R("amount")) & "</a>"
                 ElseIf R("pid") > 0 Then
-                    cat = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-pid='" & R("pid") & "'>" & R("cat") & "</a>"
-                    amount = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-pid='" & R("pid") & "'>" & reportCurrencyFormat(R("amount")) & "</a>"
+                    'cat = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-pid='" & R("pid") & "'>" & R("cat") & "</a>"
+                    'amount = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-pid='" & R("pid") & "'>" & reportCurrencyFormat(R("amount")) & "</a>"
                 Else
-                    cat = R("cat")
+                    'cat = R("cat")
+                    'amount = reportCurrencyFormat(R("amount"))
                     rowsB = DS.Tables("Breakdown").Select("catID=" & R("catID"))
-                    amount = reportCurrencyFormat(R("amount"))
                 End If
+                cat = R("cat")
+                amount = reportCurrencyFormat(R("amount"))
 
                 If totalCat.ContainsKey(R("cat")) Then
                     totalCat(R("cat")) += R("amount")
