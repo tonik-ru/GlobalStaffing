@@ -110,17 +110,19 @@
 						{/if}
 					</div>
 				</div>
-				<div class="col-12">
-					<ToggleSwitch
-						label="Skip Recipient (Quick Pay)"
-						subText="Fast one-time crypto payments"
-						bind:checked={$PaymentsInterface.ui.ignoreRecipient}
-						on:change={() => {
-							$PaymentsInterface.ui.newRecipient = false;
-							$PaymentsInterface.recipient.name = '';
-						}}
-					/>
-				</div>
+				{#if !$PaymentsInterface.ui.isInvoice}
+					<div class="col-12">
+						<ToggleSwitch
+							label="Skip Recipient (Quick Pay)"
+							subText="Fast one-time crypto payments"
+							bind:checked={$PaymentsInterface.ui.ignoreRecipient}
+							on:change={() => {
+								$PaymentsInterface.ui.newRecipient = false;
+								$PaymentsInterface.recipient.name = '';
+							}}
+						/>
+					</div>
+				{/if}
 			{:else if $PaymentsInterface.ui.wizardStep == 2}
 				<!-- NEW RECIPIENT -->
 				{#if $PaymentsInterface.ui.newRecipient || $PaymentsInterface.ui.editRecipient}

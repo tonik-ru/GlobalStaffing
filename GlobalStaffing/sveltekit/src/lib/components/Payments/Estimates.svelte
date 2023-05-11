@@ -34,7 +34,8 @@
 					<h6 class="m0 p0">{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmountFiatTotal)}</h6>
 					<span class="fs100 t-6 lh-1">
 						{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmount, {
-							currency: $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom.coinCode
+							currency: $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom.coinCode,
+							forceCrypto: true
 						})}
 					</span>
 					<span class="fs85 t-i lh-1 mt-1">
@@ -58,7 +59,8 @@
 						<h6 class="m0 p0">{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toAmountFiatTotal)}</h6>
 						<span class="fs100 t-6 lh-1">
 							{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toAmount, {
-								currency: $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo?.coinCode
+								currency: $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo?.coinCode,
+								forceCrypto: true
 							})}
 						</span>
 						<span class="fs85 t-i lh-1 mt-1">
@@ -99,7 +101,8 @@
 						<h6 class="m0 p0">{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toAmountFiatTotal)}</h6>
 						<span class="fs100 t-6 lh-1">
 							{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toAmount, {
-								currency: $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo?.coinCode
+								currency: $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo?.coinCode,
+								forceCrypto: true
 							})}
 						</span>
 						<span class="fs85 t-i lh-1 mt-1">
