@@ -86,7 +86,7 @@
 					<span class="lh-1">{$pendingInvoices}</span>
 				</span>
 				<span class="t-6 ms-1">
-					<span class="db lh-1">Pending Requests</span>
+					<span class="db lh-1">Pending Payment Requests</span>
 					<!-- <span class="db lh-1 fs80 text-muted">Active Machines: {activeMachines}</span> -->
 				</span>
 				<Button text="View" kind="default" size="sm" className="round ms-auto" />
