@@ -68,7 +68,6 @@ export const accountInformation = derived(sessionSettings, ($sessionSettings: iS
 		systemState: $sessionSettings.systemState,
 		captchaNeeded: $sessionSettings.captchaNeeded,
 		publicInvoice: $sessionSettings.publicInvoice,
-		pendingInvoices: $sessionSettings.pendingInvoices,
 		accountingToken: $sessionSettings.accountingToken,
 		reserveID: $sessionSettings.reserveID
 	};
@@ -77,6 +76,7 @@ export const accountInformation = derived(sessionSettings, ($sessionSettings: iS
 export const escrow = writable(0);
 export const approvals = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => $sessionSettings && $sessionSettings.approvals);
 export const notifications = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => $sessionSettings && $sessionSettings.notifications);
+export const pendingInvoices = writable(0);
 
 export const tokenDate = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => $sessionSettings && $sessionSettings.tokenDt);
 

@@ -3,7 +3,7 @@ import Data from '$lib/services/utilities/data';
 import { get } from 'svelte/store';
 import Storage from '$lib/services/utilities/storage';
 import _ from '$lib/services/utilities/languages';
-import { sessionSettings, escrow, storeUpdate, latestLoginStatus } from '$lib/services/utilities/stores';
+import { sessionSettings, escrow, storeUpdate, latestLoginStatus, pendingInvoices } from '$lib/services/utilities/stores';
 import { refreshToken, startSessionExpireCountdown, getToken } from '$lib/services/utilities/fetch';
 import { clearSession, userLogoff } from '$lib/components/Login/services';
 import { isProduction } from '$lib/services/utilities/general';
@@ -99,9 +99,12 @@ export const handleInit = async () => {
 	// } // yangqs
 
 	// HANDLE ANNOUNCEMENTS
-	if (settings && Array.isArray(settings.announcements)) {
-		const a = settings.announcements;
-		storage.set('announcements', JSON.stringify(a));
+	if (settings) {
+		if (Array.isArray(settings.announcements)) {
+			const a = settings.announcements;
+			storage.set('announcements', JSON.stringify(a));
+		}
+		pendingInvoices.set(settings.pendingInvoices);
 	}
 
 	// HANDLE LANGUAGES

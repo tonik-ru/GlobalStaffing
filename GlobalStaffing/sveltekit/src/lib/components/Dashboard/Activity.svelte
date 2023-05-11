@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { accountsIncludingSub, accountInformation } from '$lib/services/utilities/stores';
+	import { accountsIncludingSub, accountInformation, pendingInvoices } from '$lib/services/utilities/stores';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { Button } from '$lib/services/elements';
 	import Data from '$lib/services/utilities/data';
@@ -80,16 +80,16 @@
 
 <div id="rcTr" class="mb-4_5 px-3 px-md-0">
 	{#if isMounted}
-		{#if $accountInformation?.pendingInvoices && $accountInformation.pendingInvoices}
+		{#if $pendingInvoices}
 			<div class="d-flex flex-row gap-1 ai-c bg-white shadow-ticket msn br-100 p-1 c-p h-default mb-4_5" on:click={() => goto('/request')} on:keyup>
 				<span class="ms-1 br-100 t-6 d-flex ai-c jc-c bg-warning" style="width:24px; height:24px;">
-					<span class="lh-1">2</span>
+					<span class="lh-1">{$pendingInvoices}</span>
 				</span>
 				<span class="t-6 ms-1">
 					<span class="db lh-1">Pending Requests</span>
 					<!-- <span class="db lh-1 fs80 text-muted">Active Machines: {activeMachines}</span> -->
 				</span>
-				<Button text="Requests" kind="default" className="round ms-auto" />
+				<Button text="View" kind="default" size="sm" className="round ms-auto" />
 			</div>
 		{/if}
 

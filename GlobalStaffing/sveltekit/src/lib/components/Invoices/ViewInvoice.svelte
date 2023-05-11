@@ -24,31 +24,6 @@
 		}
 		return true;
 	};
-	// const payInvoice = async (confirmed: boolean = false) => {
-	// 	if (!confirmed && invoice.invoices[0].markPaidDate && !invoice.invoices[0].markPaidDate.startsWith('000')) {
-	// 		// render warning popup
-	// 		modal.modalTitle = 'Invoice payment already initiated!';
-	// 		modal.modalText = 'Any unsettled payments of this invoice might not get settled.';
-	// 		modal.modalOpen = true;
-	// 		modal.modalType = 'warning';
-	// 		modal.modalProps = { actionText: 'Proceed', keepOpen: false };
-	// 		modal.modalOnSubmit = () => payInvoice(true);
-	// 		//proceed or cancel
-	// 		modal.create();
-	// 		return;
-	// 	}
-
-	// 	if (!confirmed) return;
-
-	// 	const response = await coreInvoices.payInvoicePayment(invoice);
-	// 	if (response) {
-	// 		import('./../modals/InvoicePay.svelte').then((component) => {
-	// 			modalComponent = component.default;
-	// 			modalOpen = true;
-	// 			passData = { invoice: invoice.invoices[0], payment: response };
-	// 		});
-	// 	}
-	// };
 </script>
 
 {#key $InvoicesInterface.objects.loadedInvoiceTimeStamp}
@@ -173,10 +148,20 @@
                 WaitingPayment = 6-->
 					{#if $InvoicesInterface.objects.loadedInvoice['invoices'][0].invoiceStatus == 0 || $InvoicesInterface.objects.loadedInvoice['invoices'][0].invoiceStatus == 2 || $InvoicesInterface.objects.loadedInvoice['invoices'][0].invoiceStatus == 4 || $InvoicesInterface.objects.loadedInvoice['invoices'][0].invoiceStatus == 6}
 						<h6 class="t-6">Unpaid Invoice</h6>
-						<p>Please pay the invoice by {FormatString.Date($InvoicesInterface.objects.loadedInvoice['invoices'][0].dueDate)}.</p>
+						{#if $InvoicesInterface.objects.loadedInvoice.invoices[0].invoiceStatus !== 6}
+							<p>Please pay the invoice by {FormatString.Date($InvoicesInterface.objects.loadedInvoice['invoices'][0].dueDate)}.</p>
+						{:else}
+							<p>Waiting on payment.</p>
+						{/if}
 						<div class="d-flex gap-2 justify-content-md-start jc-s flex-column flex-md-row">
 							{#if $permissions.isLoggedIn}
-								<Button text="Pay Now" size="md" className="btn-w2" onClick={() => gotoAdvanced('', { w: 'pay' }, { replaceParams: false, replaceState: false })} />
+								<Button
+									text="Pay Now"
+									size="md"
+									disabled={$InvoicesInterface.objects.loadedInvoice.invoices[0].invoiceStatus === 6}
+									className="btn-w2"
+									onClick={() => gotoAdvanced('', { w: 'pay' }, { replaceParams: false, replaceState: false })}
+								/>
 							{/if}
 							<Button text="Pay From External" size="md" kind="default" className="btn-w2" onClick={() => coreInvoices.payInvoice()} />
 							{#if showClose()}

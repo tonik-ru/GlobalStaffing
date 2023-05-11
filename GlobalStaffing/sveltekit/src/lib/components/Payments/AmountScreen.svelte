@@ -47,6 +47,7 @@
 			<Dropdown
 				coins
 				minimal={$device.mobile}
+				disabled={$PaymentsInterface.ui.isInvoice}
 				className="p-a wa wiz_cc_dd ghost"
 				height={58}
 				items={$PaymentsInterface.objects.availableAssets}

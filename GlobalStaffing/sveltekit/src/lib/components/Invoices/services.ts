@@ -130,7 +130,7 @@ export class Invoices {
 		}
 
 		if (_InvoicesInterface.objects.loadedInvoice) {
-			const response = await this.payInvoicePayment(_InvoicesInterface.objects.loadedInvoice);
+			const response = await this.payInvoicePayment(_InvoicesInterface.objects.loadedInvoice, false);
 			if (response) {
 				if (!response || response.length == 0) return;
 
@@ -299,8 +299,13 @@ export class Invoices {
 		}
 	};
 
-	payInvoicePayment = async (invoice: iGetInvoicesResult) => {
-		const response = await fetch.POSTJSON('RequestInvoicePayment', { publicID: invoice.invoices[0].publicURL, amountFiat: invoice.invoices[0].totalValue });
+	payInvoicePayment = async (invoice: iGetInvoicesResult, deleteAll: boolean) => {
+		const response = await fetch.POSTJSON('RequestInvoicePayment', {
+			id: invoice.invoices[0].id,
+			publicID: invoice.invoices[0].publicURL,
+			amountFiat: invoice.invoices[0].totalValue,
+			deleteAll: deleteAll
+		});
 		let payObject: iInvoiceCoin[] = [];
 		if (response.ok) {
 			payObject = await response.json();

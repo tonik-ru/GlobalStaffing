@@ -332,6 +332,7 @@ export class Payments {
 			const recipients = await this.recipientsGet();
 			// HANDLE INVOICE PAGE EXTRAS
 			const _page = get(page);
+			debugger;
 			if (_page.route.id?.endsWith('/invoice') && !this.isInvoice) {
 				this.isInvoice = true;
 				this.invoiceInterface = get(InvoicesInterface);
@@ -450,7 +451,7 @@ export class Payments {
 		_PaymentsInterface.ui.wizardSkipSteps.push(2);
 		// _PaymentsInterface.ui.wizardSkipSteps.push(3);
 		let _Invoices = new Invoices();
-		let payInvoicePayment = await _Invoices.payInvoicePayment(this.invoiceObjectFull);
+		let payInvoicePayment = await _Invoices.payInvoicePayment(this.invoiceObjectFull, false);
 		let matchedPaymentMethodCoin = payInvoicePayment.find((i) => i.coinCode === this.invoiceObject.toCoinCode);
 		let matchedPaymentMethod: iInvoiceCurrency | undefined = undefined;
 		if (matchedPaymentMethodCoin) {
@@ -2307,6 +2308,12 @@ export class Payments {
 			await _Transactions.dashboardRecentTransactions();
 			const _accounts = await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
 			await getSessionSettings({ notifications: true });
+		}
+
+		// CLEAR WAITING STATUS IF NOT PAID/CLOSED WIZARD BEFORE GETTING TO SUCCESS PAGE
+		if (this.isInvoice && !_PaymentsInterface.ui.transactionSuccess) {
+			let _Invoices = new Invoices();
+			let payInvoicePayment = await _Invoices.payInvoicePayment(this.invoiceObjectFull, true);
 		}
 
 		updateStore.store = PaymentsInterface;
