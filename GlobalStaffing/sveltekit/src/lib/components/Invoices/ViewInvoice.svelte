@@ -15,6 +15,9 @@
 	onMount(async () => {
 		console.log($route.params);
 		let invoiceID: string = $route.params.url ? ($route.params.url as string) : '';
+		if (!invoiceID) {
+			return gotoAdvanced('/invoices');
+		}
 		await coreInvoices.loadInvoiceByPublicID(invoiceID);
 	});
 

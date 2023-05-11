@@ -3,7 +3,7 @@ import { writable, get } from 'svelte/store';
 import fetch, { refreshToken } from '$lib/services/utilities/fetch';
 import clone from 'just-clone';
 import { MultiUpdateStore, UpdateStore, accounts, accountsIncludingSub, publicTokens, accountLocale, storeUpdate } from '$lib/services/utilities/stores';
-import { loadScript, isSafe, sortArray } from '$lib/services/utilities/general';
+import { loadScript, isSafe, removeItemFromArray } from '$lib/services/utilities/general';
 import { FormatString, round } from '$lib/services/utilities/format';
 import { Validate } from '$lib/services/utilities/validate';
 import { Accounts, getApps } from '../Accounts/services';
@@ -330,10 +330,10 @@ export class Payments {
 			_PaymentsInterface.ui.wizardTitle = 'Pay Someone';
 			_PaymentsInterface.ui.wizardSubtitle = '';
 			const recipients = await this.recipientsGet();
+
 			// HANDLE INVOICE PAGE EXTRAS
 			const _page = get(page);
-			debugger;
-			if (_page.route.id?.endsWith('/invoice') && !this.isInvoice) {
+			if (_page.route.id?.endsWith('/invoice')) {
 				this.isInvoice = true;
 				this.invoiceInterface = get(InvoicesInterface);
 				console.log(this.invoiceInterface);
@@ -397,7 +397,7 @@ export class Payments {
 			// const recipientExists = recipient && recipient.recipients && recipient.recipients.length;
 
 			if (this.isInvoice) {
-				if (!_PaymentsInterface.ui.newRecipient) {
+				if (!_PaymentsInterface.ui.newRecipient && !_PaymentsInterface.ui.editRecipient) {
 					const stepProfileHandle = await this.PAY_INVOICE_profileHandle(_PaymentsInterface, recipient);
 					_PaymentsInterface = stepProfileHandle._PaymentsInterface;
 				}
@@ -449,7 +449,7 @@ export class Payments {
 			await this.profileSave(_PaymentsInterface.recipient, _NewProfile);
 		}
 		_PaymentsInterface.ui.wizardSkipSteps.push(2);
-		// _PaymentsInterface.ui.wizardSkipSteps.push(3);
+
 		let _Invoices = new Invoices();
 		let payInvoicePayment = await _Invoices.payInvoicePayment(this.invoiceObjectFull, false);
 		let matchedPaymentMethodCoin = payInvoicePayment.find((i) => i.coinCode === this.invoiceObject.toCoinCode);
@@ -465,7 +465,7 @@ export class Payments {
 		return { _PaymentsInterface };
 	};
 	PAY_process_step2 = async (_PaymentsInterface: PaymentMethods, proceed: boolean, keepStep: boolean) => {
-		if (this.isInvoice && _PaymentsInterface.ui.newRecipient) {
+		if (this.isInvoice && (_PaymentsInterface.ui.newRecipient || _PaymentsInterface.ui.editRecipient)) {
 			const PaymentsInterfaceRecipient = (await this.recipientSave()).PaymentsInterfaceRecipient;
 			const _recipient = PaymentsInterfaceRecipient.data;
 			const stepProfileHandle = await this.PAY_INVOICE_profileHandle(_PaymentsInterface, _recipient);
@@ -738,7 +738,6 @@ export class Payments {
 		_PaymentsInterface.ui.doneButtonFunction = undefined;
 		_PaymentsInterface.ui.enterDynamicWalletAddress = false;
 		// _PaymentsInterface.ui.exchangeTypesRequired = await this.checkExchangeTypesRequirement(_PaymentsInterface);
-
 		if (next) {
 			if (_PaymentsInterface.ui.transactionSuccess) {
 				await this.resetWizard(_PaymentsInterface.ui.wizardType);
@@ -974,6 +973,7 @@ export class Payments {
 				activeStep -= 1;
 			}
 			if (_PaymentsInterface.ui.wizardSkipSteps.includes(activeStep)) {
+				_PaymentsInterface.ui.wizardSkipSteps = removeItemFromArray(_PaymentsInterface.ui.wizardSkipSteps, activeStep);
 				activeStep = Math.max(..._PaymentsInterface.ui.wizardSkipSteps) - 1;
 			}
 			if (activeStep < 1) {
@@ -1055,7 +1055,6 @@ export class Payments {
 		if (_PaymentsInterface.ui.isInvoice) {
 			_PaymentsInterface.transactionInput.receipt = this.invoiceObject.items;
 		}
-		debugger;
 		const response = await fetch.POSTJSON('CreateTransaction', _PaymentsInterface.transactionInput);
 		let success = false;
 		if (response.ok) {
@@ -1521,7 +1520,7 @@ export class Payments {
 				_NewRecipient.company = 'Generic';
 				_NewRecipient.emailAddress = ''; //email not needed unless outgoing agreement -> special cases for later
 			}
-			debugger;
+
 			const response = await fetch.POSTJSON('recipientSave', _NewRecipient);
 
 			if (response.ok) {
@@ -1817,7 +1816,7 @@ export class Payments {
 				if (_NewProfile.type == eDestinationTypes.Withdraw) {
 					_NewProfile.type = eDestinationTypes.Wire; // 55 used by UI only, server reads 5, (wire/withdrawal is very similar, only ui changes)
 				}
-				debugger;
+
 				const response: Response = await fetch.POSTJSON('saveProfile', { data: _NewProfile });
 				if (response.ok) {
 					res = await response.json();

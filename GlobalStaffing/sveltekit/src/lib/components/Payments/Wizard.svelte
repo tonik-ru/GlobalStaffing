@@ -171,60 +171,57 @@
 				{/if}
 
 				<!-- WIZARD STEPS BAR-->
-				<div class="wiz_sbar w100 z2 d-flex flex-row ai-c jc-c mt-3 mt-md-0">
-					{#if $PaymentsInterface.ui.wizardStep == 1}
-						<ToggleButton
-							nav
-							className="AlignCenter"
-							iconPosition="left"
-							iconSize={18}
-							forceInitialRun
-							items={$PaymentsInterface.ui.wizardStepsBar.initial}
-							bind:selectedValue={$PaymentsInterface.ui.wizardType}
-							on:select={() => payments.handleType($PaymentsInterface.ui.wizardType, true)}
-						/>
-					{:else if $PaymentsInterface.ui.wizardStep == 2 || ($PaymentsInterface.ui.wizardStep == 3 && $PaymentsInterface.ui.wizardType == 1)}
-						{#if $PaymentsInterface.ui.wizardType == 0 || ($PaymentsInterface.ui.wizardStep == 3 && $PaymentsInterface.ui.wizardType == 1)}
+				{#if !$PaymentsInterface.ui.isInvoice || ($PaymentsInterface.ui.isInvoice && $PaymentsInterface.ui.wizardStep !== 1)}
+					<div class="wiz_sbar w100 z2 d-flex flex-row ai-c jc-c mt-3 mt-md-0">
+						{#if $PaymentsInterface.ui.wizardStep == 1}
 							<ToggleButton
 								nav
 								className="AlignCenter"
 								iconPosition="left"
 								iconSize={18}
-								disabled={$PaymentsInterface.ui.isInvoice}
-								items={$PaymentsInterface.ui.wizardStepsBar.transfer}
-								bind:selectedValue={$PaymentsInterface.transactionInput.direction}
-								on:select={() => payments.changeDirection(true)}
+								forceInitialRun
+								items={$PaymentsInterface.ui.wizardStepsBar.initial}
+								bind:selectedValue={$PaymentsInterface.ui.wizardType}
+								on:select={() => payments.handleType($PaymentsInterface.ui.wizardType, true)}
 							/>
+						{:else if $PaymentsInterface.ui.wizardStep == 2 || ($PaymentsInterface.ui.wizardStep == 3 && $PaymentsInterface.ui.wizardType == 1)}
+							{#if $PaymentsInterface.ui.wizardType == 0 || ($PaymentsInterface.ui.wizardStep == 3 && $PaymentsInterface.ui.wizardType == 1)}
+								<ToggleButton
+									nav
+									className="AlignCenter"
+									iconPosition="left"
+									iconSize={18}
+									disabled={$PaymentsInterface.ui.isInvoice}
+									items={$PaymentsInterface.ui.wizardStepsBar.transfer}
+									bind:selectedValue={$PaymentsInterface.transactionInput.direction}
+									on:select={() => payments.changeDirection(true)}
+								/>
+							{:else}
+								<h6 class="w100 text-center m0 p0 lh-1">
+									{#if $PaymentsInterface.ui.wizardStep == 2 && $PaymentsInterface.ui.newRecipient}
+										Recipient's Information
+									{:else if $PaymentsInterface.ui.newProfile && !$PaymentsInterface.ui.editProfile}
+										New Destination
+									{:else if $PaymentsInterface.ui.editProfile}
+										Edit Destination
+									{:else if $PaymentsInterface.ui.editRecipient}
+										Edit Recipient
+									{:else if $PaymentsInterface.ui.enterDynamicWalletAddress}
+										Enter Wallet Address
+									{:else}
+										Select Payment Destination
+									{/if}
+								</h6>
+							{/if}
 						{:else}
-							<h6 class="w100 text-center m0 p0 lh-1">
-								{#if $PaymentsInterface.ui.wizardStep == 2 && $PaymentsInterface.ui.newRecipient}
-									Recipient's Information
-								{:else if $PaymentsInterface.ui.newProfile && !$PaymentsInterface.ui.editProfile}
-									New Destination
-								{:else if $PaymentsInterface.ui.editProfile}
-									Edit Destination
-								{:else if $PaymentsInterface.ui.editRecipient}
-									Edit Recipient
-								{:else if $PaymentsInterface.ui.enterDynamicWalletAddress}
-									Enter Wallet Address
-								{:else}
-									Select Payment Destination
-								{/if}
-							</h6>
+							<div class="d-flex flex-column gap-1 ai-c jc-c">
+								<h6 class="w100 text-center m0 p0 lh-1">
+									{$PaymentsInterface.ui.wizardType == 0 ? 'Transfer Estimates' : 'Payment Overview'}
+								</h6>
+							</div>
 						{/if}
-					{:else}
-						<div class="d-flex flex-column gap-1 ai-c jc-c">
-							<h6 class="w100 text-center m0 p0 lh-1">
-								{$PaymentsInterface.ui.wizardType == 0 ? 'Transfer Estimates' : 'Payment Overview'}
-							</h6>
-						</div>
-					{/if}
-				</div>
-				<!-- {#if !isProduction}
-						<span class="db p-f" style="top:50%; left:10px;">
-							type:{$PaymentsInterface.ui.wizardType} step:{$PaymentsInterface.ui.wizardStep}
-						</span>
-					{/if} -->
+					</div>
+				{/if}
 			</div>
 		{/if}
 
