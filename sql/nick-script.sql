@@ -8370,7 +8370,7 @@ as
 					and t.toAmount =  cast(m.amount as decimal(38,10)) / power(cast(10 as numeric),tt.decimals)
 GO
 
-ALTER   proc [dbo].[spGetInvoiceForPayment]
+ALTER proc [dbo].[spGetInvoiceForPayment]
 @customerID int = null,
 @id int = null,
 @publicID nvarchar(300) = null,
@@ -8384,8 +8384,8 @@ begin
 	select 'count' = count(id)
 	from payoutInvoice 
 	where deleteDate is null
-	and customerID = @customerID and expirationDate > dateadd(month,-1, getdate())
-	and settleDate is not null
+	and fromCustomerID = @customerID and expirationDate > dateadd(month,-1, getdate())
+	and settleDate is null
 
 	return
 end

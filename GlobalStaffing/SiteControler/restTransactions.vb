@@ -5,6 +5,7 @@ Imports System.Web.Script.Serialization
 Imports GlobalStaffing
 Imports GlobalStaffing.DbAccess
 Imports Org.BouncyCastle.Ocsp
+Imports Twilio.Http
 
 Public Class restTransactions
     Public Shared Function LoadInvoices(id As Integer, publicID As String, Customer As Customer) As List(Of InvoiceV2)
@@ -516,7 +517,21 @@ Public Class restTransactions
         If req.fromAccountID Then
             fromAccount = ActiveCustomer.Accounts.FindAccount(req.fromAccountID)
         End If
-        Dim output As List(Of InvoiceCoin) = RequestInvoicePayment(ActiveCustomer, 0, req.publicID, req.amountFiat, fromAccount)
+        Dim output As List(Of InvoiceCoin)
+
+        If req.deleteAll Then
+            Dim inv = LoadInvoices(0, req.publicID, Nothing)(0)
+
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", inv.id))
+            params.Add(New SqlParameter("@customerID", 0))
+            params.Add(New SqlParameter("@taskID", DBNull.Value))
+            params.Add(New SqlParameter("@deletePaymentMethods", 1))
+            Dim DT = DB.ExecuteDT(CN, "spSaveInvoice", params.ToArray)
+        Else
+            output = RequestInvoicePayment(ActiveCustomer, 0, req.publicID, req.amountFiat, fromAccount)
+        End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
