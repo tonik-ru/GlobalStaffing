@@ -190,7 +190,6 @@ html.no_flexgap .gap-y-5 > * + * {
 	animation-fill-mode: forwards;
 }
 
-
 .loadingAnimationSmall::before,
 .loadingAnimation::before,
 .CheckoutMainPanel #loadingOverlay::before {
