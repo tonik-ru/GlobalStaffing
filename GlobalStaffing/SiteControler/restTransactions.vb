@@ -517,7 +517,7 @@ Public Class restTransactions
         If req.fromAccountID Then
             fromAccount = ActiveCustomer.Accounts.FindAccount(req.fromAccountID)
         End If
-        Dim output As List(Of InvoiceCoin)
+        Dim output As New List(Of InvoiceCoin)
 
         If req.deleteAll Then
             Dim inv = LoadInvoices(0, req.publicID, Nothing)(0)
