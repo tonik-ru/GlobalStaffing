@@ -2,7 +2,7 @@
 	import { onDestroy, onMount } from 'svelte';
 	import { SvgIcon, Modal, ToggleButton, Button, ModalHandler, AuthCheck, StepsBar } from '$lib/services/elements';
 	import { Payments, PaymentsInterface } from './services';
-	import { fly } from 'svelte/transition';
+	import { fly, fade } from 'svelte/transition';
 	import Transfer from './Transfer.svelte';
 	import Pay from './Pay.svelte';
 	import { device } from '$lib/services/utilities/general';
@@ -141,7 +141,7 @@
 
 		<!-- on:open={() => payments.init()} -->
 		<div slot="subtitle" class="mt-2 d-flex w100 flex-column">
-			<div class="d-flex ai-c jc-c gap-1">
+			<div class="d-flex ai-c jc-c gap-1" in:fade={{ duration: 600 }}>
 				<div class="d-flex ai-c jc-c gap-3">
 					<SvgIcon icon="/nopack/bill-animated" size={80} />
 					<div>
@@ -172,7 +172,7 @@
 
 				<!-- WIZARD STEPS BAR-->
 				{#if !$PaymentsInterface.ui.isInvoice || ($PaymentsInterface.ui.isInvoice && $PaymentsInterface.ui.wizardStep !== 1)}
-					<div class="wiz_sbar w100 z2 d-flex flex-row ai-c jc-c mt-3 mt-md-0">
+					<div class="wiz_sbar w100 z2 d-flex flex-row ai-c jc-c mt-3 mt-md-0" in:fade={{ duration: 600 }}>
 						{#if $PaymentsInterface.ui.wizardStep == 1}
 							<ToggleButton
 								nav

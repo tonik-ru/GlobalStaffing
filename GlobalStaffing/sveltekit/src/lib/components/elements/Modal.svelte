@@ -472,6 +472,18 @@
 		}
 	};
 
+	const animateContent = (node: any) => {
+		if (fullSize) {
+			return fly(node, {
+				y: 50,
+				opacity: 0,
+				duration: 500
+			});
+		} else {
+			return {};
+		}
+	};
+
 	const animateBG = (node: any) => {
 		return fade(node, { delay: 0, duration: 150, easing: quartInOut });
 	};
@@ -610,6 +622,7 @@
 								class:mt-4={fullSize && !hideSubTitle && (title || $$slots.subtitle)}
 								class:pt0={(title || icon) && !fullSize}
 								class:bg-white={look == 'crystal'}
+								in:animateContent
 								bind:offsetHeight={obContentHeight}
 							>
 								<div class="w100" data-routify-scroll="lock">
@@ -629,6 +642,7 @@
 						{/if}
 						<!-- OB FOOT -->
 						<div
+							in:animateContent
 							class="OBFoot df w100 jc-c ai-c b-r-b-l b-r-b-r {fullSize ? 'gap-2' : 'gap-1'} {fullSize && !$device.desktop ? 'mt-auto px-2 px-md-4 py-2 py-md-3' : ''} {footClass}"
 							class:flex-dc={widget || fullSize}
 							class:mt-3={fullSize && $device.desktop && !hideContent}
