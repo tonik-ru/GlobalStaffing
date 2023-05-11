@@ -35,7 +35,7 @@
 	import { route } from '$lib/services/utilities/stores';
 	import { deleteParams, gotoAdvanced, getAllParams } from '$lib/services/utilities/urls';
 	import { page } from '$app/stores';
-	import { afterNavigate, beforeNavigate } from '$app/navigation';
+	import { afterNavigate } from '$app/navigation';
 	import { updateStatusBarColor } from '$lib/services/misc/statusBarColor';
 	import Portal from 'svelte-portal';
 	import topPageLoader from '$lib/components/loaders/topPageLoader';
@@ -144,17 +144,6 @@
 			}
 		}
 	});
-
-	// beforeNavigate(async ({ willUnload, from, to, type, delta, cancel }) => {
-
-	// 	// if (open && !onMountURLParameter && !onDestroyURLParameter) {
-	// 	// 	cancel();
-	// 	// 	topPageLoader({ open: false });
-	// 	// 	close();
-	// 	// }
-	// 	// cancel();
-	// 	// await new Promise((resolve) => setTimeout(resolve, 1000));
-	// });
 
 	const onOpen = () => {
 		closeTriggered = false;

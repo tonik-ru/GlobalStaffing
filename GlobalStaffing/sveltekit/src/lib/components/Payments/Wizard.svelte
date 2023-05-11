@@ -83,7 +83,11 @@
 
 	const handleTypeLoad = (type: number) => {
 		if (($route.params.w != 'pay' && $route.params.w != 'transfer') || ($route.params.w == 'pay' && type != 1) || ($route.params.w == 'transfer' && type != 0)) {
-			gotoAdvanced($page.url.pathname, { w: type == 1 ? 'pay' : 'transfer' }, { replaceState: $route.modalComponent.fullscreenModals > 0 ? true : false, replaceParams: true, noScroll: true });
+			gotoAdvanced(
+				$page.url.pathname,
+				{ w: type == 1 ? 'pay' : 'transfer' },
+				{ replaceState: $route.modalComponent.fullscreenModals > 0 ? true : false, replaceParams: true, noScroll: true, preserveParams: ['url'] }
+			);
 			//...$route.params,
 		}
 	};
@@ -186,6 +190,7 @@
 								className="AlignCenter"
 								iconPosition="left"
 								iconSize={18}
+								disabled={$PaymentsInterface.ui.isInvoice}
 								items={$PaymentsInterface.ui.wizardStepsBar.transfer}
 								bind:selectedValue={$PaymentsInterface.transactionInput.direction}
 								on:select={() => payments.changeDirection(true)}

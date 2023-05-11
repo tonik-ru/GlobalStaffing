@@ -219,6 +219,7 @@ declare global {
 		escrow: boolean;
 		gasPrices: boolean;
 		notifications: boolean;
+		pendingInvoices: boolean;
 	}
 
 	interface iServerErrorObject {
@@ -801,115 +802,6 @@ declare global {
 		accountingCategoryNewName: string;
 
 		profiles: Array<iProfileViewFull>;
-	}
-
-	interface iGetRecipientsResult {
-		recipients: tAddresses;
-		qboExists: boolean;
-		hasPublicInvoice: boolean;
-		accountingCompanyPrivate: string;
-		accountingCompanyPublic: string;
-		accountingVendor: Array<iLookupItem>;
-		accountingCategory: Array<iLookupItem>;
-		aggreementTrigger: Array<iLookupItem>;
-		addressCategories: Array<iLookupItem>;
-		bankCompanyType: Array<iLookupItem>;
-		bankAccountType: Array<iLookupItem>;
-		bankCurrency: Array<iLookupItem>;
-		sendWyreCountries: Array<iLookupItem>;
-	}
-
-	interface iBankPaymentMethodInfo {
-		BeneficiaryName: string;
-		BeneficiaryCompanyName: string;
-		Country: string;
-		BeneficiaryAddress: string;
-		BeneficiaryAddress2: string;
-		BeneficiaryCity: string;
-		BeneficiaryEinTin: string;
-		BeneficiaryPhoneNumber: string;
-		BeneficiaryLandlineNumber: string;
-		BeneficiaryEmailAddress: string;
-		BeneficiaryType: string;
-		Currency: string;
-		FirstNameOnAccount: string;
-		LastNameOnAccount: string;
-		AccountNumber: string;
-		RoutingNumber: string;
-		SwiftBic: string;
-		AccountType: string;
-	}
-
-	interface iBankSettings extends iBankPaymentMethodInfo {
-		profileID: number;
-	}
-
-	interface iProfileViewFull extends iProfileView1 {
-		publicAddressID: number;
-		withdrawApiKey: string;
-		withdrawBankName: string;
-		lastTransaction: string;
-		lastAmount: number;
-
-		addressName: string;
-		publicAddressName: string;
-
-		withdrawExchangeID: number;
-		withdrawBankID: string;
-		withdrawProxy: string;
-		createDate: string;
-		fiatLimit7Day: number;
-		fiatLimit30Day: number;
-		Anonymous: eAnonymousType;
-		locked: boolean;
-		bankSettings: iBankSettings;
-		exchangeDelay: any;
-		exchangeSplit: number;
-		accountingCompanySale: string;
-		accountingCompanySaleProxyID: number;
-		incomingWallet: string;
-		active: boolean;
-		status: eStatus;
-
-		withdrawSecretKeyID: string;
-		isClone: boolean;
-		recipient: iAddress;
-
-		preferredExchangeProviderAppID: number;
-		preferredExchangeProviderType: number;
-		availableExchangeProviderType: iLookupItem2;
-	}
-
-	interface iAddressBookMethods {
-		states: {
-			editRecipeint: boolean;
-			missingData: boolean;
-			isLoad: boolean;
-			modalOpen: boolean;
-			isNew: boolean;
-		};
-		objects: {
-			income: {
-				addressID: number;
-				name: string;
-				description: string;
-				incomingWallet: string;
-				type: number;
-				toCoinCode: string;
-				anonymous: number;
-				status: number;
-				segment: number;
-				id: number;
-				isClone: boolean;
-				active: boolean;
-			};
-		};
-		modal: {
-			type: string | undefined;
-			title: string;
-			modalData: undefined;
-		};
-		data: tProfiles | tAddresses | undefined;
 	}
 
 	interface iEventLog {
@@ -1690,7 +1582,7 @@ declare global {
 		speed: number;
 		fees: number;
 		feeType: number | undefined;
-		receipt: any;
+		receipt: iInvoiceV2Item[];
 		wireNote: string;
 		frequency: number | undefined;
 		executeDate: Date | undefined;
@@ -2040,6 +1932,7 @@ declare global {
 		};
 		objects: {
 			loadedInvoice: iGetInvoicesResult | undefined;
+			loadedInvoiceTimeStamp: number;
 			outgoingInvoices: iInvoiceV2[];
 			incomingInvoices: iInvoiceV2[];
 			paymentMethods: iInvoiceV2 | undefined;

@@ -2,7 +2,7 @@ import { eDestinationTypes, eProfileSegments, eStatus } from '$lib/services/misc
 import { writable, get } from 'svelte/store';
 import fetch, { refreshToken } from '$lib/services/utilities/fetch';
 import clone from 'just-clone';
-import { MultiUpdateStore, UpdateStore, accounts, accountsIncludingSub, publicTokens, accountLocale } from '$lib/services/utilities/stores';
+import { MultiUpdateStore, UpdateStore, accounts, accountsIncludingSub, publicTokens, accountLocale, storeUpdate } from '$lib/services/utilities/stores';
 import { loadScript, isSafe, sortArray } from '$lib/services/utilities/general';
 import { FormatString, round } from '$lib/services/utilities/format';
 import { Validate } from '$lib/services/utilities/validate';
@@ -12,6 +12,8 @@ import { RecurringModals } from '../modals/recurringModals';
 import { getAccounts, Transactions } from '../Dashboard/services';
 import { getSessionSettings } from '$lib/main-shared';
 import { permissions } from '$lib/services/utilities/permissions';
+import { InvoicesInterface, Invoices } from '$lib/components/Invoices/services';
+import { page } from '$app/stores';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -64,6 +66,7 @@ class PaymentMethods extends PaymentMethodsObjects {
 		startingType: 0,
 		wizardType: 0,
 		wizardStep: 1,
+		wizardSkipSteps: [] as number[],
 		wizardGlobalStepsBar: 1, // used for visual step bar on wizard top, steps are slightly altered
 		transactionSuccess: false,
 		wizardTitle: '',
@@ -105,7 +108,8 @@ class PaymentMethods extends PaymentMethodsObjects {
 		balanceConvertedToWorkingCoin: '',
 		enterDynamicWalletAddress: false,
 		dynamicWalletAddress: '',
-		accountsNeedsReloading: false
+		accountsNeedsReloading: false,
+		isInvoice: false
 	};
 
 	transactionInput: iCreateTransactionPayload = {
@@ -135,7 +139,7 @@ class PaymentMethods extends PaymentMethodsObjects {
 		speed: 3,
 		fees: 0,
 		feeType: undefined,
-		receipt: undefined,
+		receipt: [] as iInvoiceV2Item[],
 		wireNote: '',
 		frequency: undefined,
 		executeDate: undefined,
@@ -147,7 +151,7 @@ class PaymentMethods extends PaymentMethodsObjects {
 		name: '',
 		id: -1,
 		data: {} as iGetRecipientsResult & { receipt?: any[] }
-	};
+	} satisfies tPaymentMethodsRecipient;
 
 	profile = {
 		data: {} as iProfileViewFull,
@@ -250,6 +254,12 @@ const newProfileMethod = {
 export const NewProfile = writable(clone(newProfileMethod));
 
 export class Payments {
+	isInvoice = false;
+	invoiceInterface: iInvoicesInterface = {} as iInvoicesInterface;
+	invoiceObject: iInvoiceV2 = {} as iInvoiceV2;
+	invoiceObjectFull: iGetInvoicesResult = {} as iGetInvoicesResult;
+	invoiceMatchedRecipient: iAddress = {} as iAddress;
+
 	init = async (keepSources = false, type = 0) => {
 		await this.handleType(type, keepSources);
 	};
@@ -319,7 +329,38 @@ export class Payments {
 		} else if (wizardType == 1) {
 			_PaymentsInterface.ui.wizardTitle = 'Pay Someone';
 			_PaymentsInterface.ui.wizardSubtitle = '';
-			await this.recipientsGet();
+			const recipients = await this.recipientsGet();
+			// HANDLE INVOICE PAGE EXTRAS
+			const _page = get(page);
+			if (_page.route.id?.endsWith('/invoice') && !this.isInvoice) {
+				this.isInvoice = true;
+				this.invoiceInterface = get(InvoicesInterface);
+				console.log(this.invoiceInterface);
+				console.log(recipients);
+
+				this.invoiceObject = this.invoiceInterface.objects.loadedInvoice?.invoices[0] ? this.invoiceInterface.objects.loadedInvoice?.invoices[0] : ({} as iInvoiceV2);
+				this.invoiceObjectFull = this.invoiceInterface.objects.loadedInvoice as iGetInvoicesResult;
+				if (Object.keys(this.invoiceObject).length) {
+					this.invoiceMatchedRecipient = recipients.recipients.find(
+						(i) =>
+							i.id === this.invoiceObject.toCustomerID || i.company === this.invoiceObject.toCustomer.company || (this.invoiceObject.toCustomer.name && i.name === this.invoiceObject.toCustomer.name)
+					);
+					if (this.invoiceMatchedRecipient) {
+						_PaymentsInterface.recipient.id = this.invoiceMatchedRecipient.id;
+						_PaymentsInterface.recipient.name = this.invoiceMatchedRecipient.name;
+					} else {
+						_PaymentsInterface.recipient.name = this.invoiceObject.toCustomer.company ? this.invoiceObject.toCustomer.company : this.invoiceObject.toCustomer.name;
+						_PaymentsInterface.recipient.id = -1;
+						_PaymentsInterface.ui.newRecipient = true;
+						let _NewRecipient = get(NewRecipient);
+						_NewRecipient = { ..._NewRecipient, ...this.invoiceObject.toCustomer };
+						await storeUpdate(NewRecipient, _NewRecipient, { replace: false });
+					}
+				}
+			} else {
+				this.isInvoice = false;
+			}
+			if (this.isInvoice) _PaymentsInterface.ui.isInvoice = true;
 		}
 
 		// UPDATE STORES
@@ -352,18 +393,27 @@ export class Payments {
 				_PaymentsInterface.ui.newRecipient = true;
 			}
 			const recipient = await this.recipientGet(_PaymentsInterface.ui.newRecipient ? -1 : _PaymentsInterface.recipient.id);
-			if (!_PaymentsInterface.ui.newRecipient && (!recipient || !recipient.recipients.length || (recipient && recipient.recipients[0] && !recipient.recipients[0].profiles.length))) {
-				_PaymentsInterface.ui.newProfile = true;
-				if (isSafe(() => recipient.recipients[0].bankAccountNum) && recipient.recipients[0].bankAccountNum) {
-					// DEFAULT TO NEW WIRE TRANSFER SCREEN INSTEAD OF NEW WALLET
-					updateStore.store = NewProfile;
-					updateStore.object = 'type';
-					updateStore.value = 5;
-					updateStore.update();
+			// const recipientExists = recipient && recipient.recipients && recipient.recipients.length;
+
+			if (this.isInvoice) {
+				if (!_PaymentsInterface.ui.newRecipient) {
+					const stepProfileHandle = await this.PAY_INVOICE_profileHandle(_PaymentsInterface, recipient);
+					_PaymentsInterface = stepProfileHandle._PaymentsInterface;
 				}
-				await this.wizardGetApps();
 			} else {
-				_PaymentsInterface.ui.selectDestination = !_PaymentsInterface.ui.newRecipient;
+				if (!_PaymentsInterface.ui.newRecipient && (!recipient || !recipient.recipients.length || (recipient && recipient.recipients[0] && !recipient.recipients[0].profiles.length))) {
+					_PaymentsInterface.ui.newProfile = true;
+					if (isSafe(() => recipient.recipients[0].bankAccountNum) && recipient.recipients[0].bankAccountNum) {
+						// DEFAULT TO NEW WIRE TRANSFER SCREEN INSTEAD OF NEW WALLET
+						updateStore.store = NewProfile;
+						updateStore.object = 'type';
+						updateStore.value = 5;
+						updateStore.update();
+					}
+					await this.wizardGetApps();
+				} else {
+					_PaymentsInterface.ui.selectDestination = !_PaymentsInterface.ui.newRecipient;
+				}
 			}
 			if (_PaymentsInterface.ui.newRecipient) {
 				updateStore.store = NewRecipient;
@@ -376,9 +426,53 @@ export class Payments {
 		}
 		return { _PaymentsInterface };
 	};
+	PAY_INVOICE_profileHandle = async (_PaymentsInterface: PaymentMethods, recipient: iGetRecipientsResult) => {
+		// INVOICE MODE - FIND PROFILE WITH MATCHING WALLET ADDRESS OR MAKE A NEW ONE
+		const matchedProfile = recipient.recipients.length
+			? recipient.recipients[0].profiles.find((i) => i.toAddress === this.invoiceInterface.objects.loadedInvoice?.invoices[0].toWalletAddress)
+			: undefined;
+		if (matchedProfile) {
+			_PaymentsInterface.profile.id = matchedProfile.id;
+			_PaymentsInterface.profile.data = matchedProfile;
+		} else {
+			const _NewProfile = get(NewProfile);
+			_NewProfile.toAddress = this.invoiceObject.toWalletAddress;
+			_NewProfile.name = this.invoiceObject.toCustomer.company ? this.invoiceObject.toCustomer.company : this.invoiceObject.toCustomer.name;
+			_NewProfile.type = eDestinationTypes.Wallet;
+			_NewProfile.toCoinCode = this.invoiceObject.toCoinCode;
+			_NewProfile.preferredNetwork = this.invoiceObject.toNetwork;
+			_NewProfile.addressID = recipient.recipients[0].id;
+			_NewProfile.status = eStatus.NewAdded;
+			console.log(_NewProfile);
+
+			await this.profileSave(_PaymentsInterface.recipient, _NewProfile);
+		}
+		_PaymentsInterface.ui.wizardSkipSteps.push(2);
+		// _PaymentsInterface.ui.wizardSkipSteps.push(3);
+		let _Invoices = new Invoices();
+		let payInvoicePayment = await _Invoices.payInvoicePayment(this.invoiceObjectFull);
+		let matchedPaymentMethodCoin = payInvoicePayment.find((i) => i.coinCode === this.invoiceObject.toCoinCode);
+		let matchedPaymentMethod: iInvoiceCurrency | undefined = undefined;
+		if (matchedPaymentMethodCoin) {
+			matchedPaymentMethod = matchedPaymentMethodCoin.currencies.find((i) => i.network === this.invoiceObject.toNetwork);
+			if (matchedPaymentMethod) {
+				_PaymentsInterface.transactionInput.amount = matchedPaymentMethod.amountFormatted;
+				_PaymentsInterface.transactionInput.direction = 2;
+				await this.wizardPayAccountsSetup(_PaymentsInterface);
+			}
+		}
+		return { _PaymentsInterface };
+	};
 	PAY_process_step2 = async (_PaymentsInterface: PaymentMethods, proceed: boolean, keepStep: boolean) => {
+		if (this.isInvoice && _PaymentsInterface.ui.newRecipient) {
+			const PaymentsInterfaceRecipient = (await this.recipientSave()).PaymentsInterfaceRecipient;
+			const _recipient = PaymentsInterfaceRecipient.data;
+			const stepProfileHandle = await this.PAY_INVOICE_profileHandle(_PaymentsInterface, _recipient);
+			_PaymentsInterface = stepProfileHandle._PaymentsInterface;
+			return { _PaymentsInterface, proceed, keepStep };
+		}
+
 		const _NewProfile = get(NewProfile);
-		debugger;
 		if (_PaymentsInterface.ui.ignoreRecipient) {
 			// QUICK PAY, SELECTES/CREATES GENERIC RECIPIENT AND PROFILE(s)
 			const setupQuickPay = await this.handleGenericRecipient();
@@ -396,7 +490,7 @@ export class Payments {
 					(!_PaymentsInterface.ui.editRecipientBank || (_PaymentsInterface.ui.editRecipientBank && _PaymentsInterface.ui.editFromDestination)))
 			) {
 				// FROM INITIAL STEP 2, NOT FROM DESTINATION LIST->EDIT
-				const saveRecipient = await this.recipientSave();
+				const saveRecipient = (await this.recipientSave()).res;
 				await this.recipientGet(_PaymentsInterface.recipient.id);
 				_PaymentsInterface.ui.wizardSubtitle = _PaymentsInterface.recipient.name;
 
@@ -574,6 +668,10 @@ export class Payments {
 		}
 		return { _PaymentsInterface, proceed, keepStep };
 	};
+	PAY_INVOICE_process_step2 = async (_PaymentsInterface: PaymentMethods, proceed: boolean, keepStep: boolean) => {
+		const profiles = await this.profilesGet();
+		console.log(profiles);
+	};
 	PAY_process_step3 = async (_PaymentsInterface: PaymentMethods, estimate: tEstimateTransactionResult, proceed: boolean) => {
 		const availableExchangeProvidersInput = {
 			fromCoinCode: _PaymentsInterface.transactionInput.fromCoin.coinCode,
@@ -743,6 +841,9 @@ export class Payments {
 			if (!proceed) return;
 			if (!keepStep) {
 				activeStep += 1;
+				if (_PaymentsInterface.ui.wizardSkipSteps.includes(activeStep)) {
+					activeStep = Math.max(..._PaymentsInterface.ui.wizardSkipSteps) + 1;
+				}
 			}
 		} else {
 			// BACK
@@ -871,6 +972,9 @@ export class Payments {
 			if (!keepStep) {
 				activeStep -= 1;
 			}
+			if (_PaymentsInterface.ui.wizardSkipSteps.includes(activeStep)) {
+				activeStep = Math.max(..._PaymentsInterface.ui.wizardSkipSteps) - 1;
+			}
 			if (activeStep < 1) {
 				activeStep = 1;
 			}
@@ -947,6 +1051,10 @@ export class Payments {
 			_PaymentsInterface.transactionInput.toAddress = _PaymentsInterface.ui.dynamicWalletAddress;
 		}
 
+		if (_PaymentsInterface.ui.isInvoice) {
+			_PaymentsInterface.transactionInput.receipt = this.invoiceObject.items;
+		}
+		debugger;
 		const response = await fetch.POSTJSON('CreateTransaction', _PaymentsInterface.transactionInput);
 		let success = false;
 		if (response.ok) {
@@ -960,6 +1068,17 @@ export class Payments {
 				_ui.wizardCloseText = 'Close';
 				_ui.wizardActionText = 'New Transaction';
 				_ui.accountsNeedsReloading = true;
+
+				if (this.isInvoice) {
+					let _Invoices = new Invoices();
+					await _Invoices.sendSelectedPaymentMethod({
+						publicID: this.invoiceObject.publicURL,
+						coinCode: _PaymentsInterface.transactionInput.coinCurrency.coinCode,
+						network: _PaymentsInterface.transactionInput.coinCurrency.network,
+						walletAddress: _PaymentsInterface.transactionInput.toAddress
+					});
+					await _Invoices.loadInvoiceByPublicID(this.invoiceObject.publicURL);
+				}
 			} else {
 				success = false;
 				_ui.transactionSuccess = false;
@@ -1119,8 +1238,8 @@ export class Payments {
 		return pAccounts;
 	};
 
-	wizardPayAccountsSetup = async () => {
-		const _PaymentsInterface = get(PaymentsInterface);
+	wizardPayAccountsSetup = async (paymentsInterface?) => {
+		const _PaymentsInterface = paymentsInterface ? paymentsInterface : get(PaymentsInterface);
 		let _accounts: any = get(accountsIncludingSub);
 
 		if (!_accounts || _accounts.length == 0) {
@@ -1204,7 +1323,7 @@ export class Payments {
 		];
 		multiUpdateStore.update();
 
-		await this.changeDirection(true);
+		await this.changeDirection(this.isInvoice ? false : true);
 	};
 
 	changeDirection = async (clearAmount = true) => {
@@ -1334,7 +1453,7 @@ export class Payments {
 
 	recipientGet = async (id: string | number) => {
 		const response = await fetch.POSTJSONSILENT('recipientsGet', { id, details: true }, { cache: true, cacheMaxAgeSeconds: 1 });
-		let r;
+		let r: iGetRecipientsResult = {} as iGetRecipientsResult;
 		if (response.ok) {
 			const res = await response.json();
 			let recipientData: any = undefined;
@@ -1368,7 +1487,7 @@ export class Payments {
 	};
 
 	recipientSave = async (generic = false) => {
-		let res = {} as { recipient: iAddress } & { errors: iDataItem[] };
+		let res = {} as { recipient: iAddress } & { errors?: iDataItem[] };
 		if (Validate('wiz_transfer')) {
 			const _NewRecipient = get(NewRecipient);
 			const _PaymentsInterface = get(PaymentsInterface);
@@ -1420,7 +1539,8 @@ export class Payments {
 				multiUpdateStore.update();
 			}
 		}
-		return res;
+		const PaymentsInterfaceRecipient = get(PaymentsInterface).recipient;
+		return { res, PaymentsInterfaceRecipient };
 	};
 
 	recipientUpdateDuringProfile = async (recipientData: any) => {
@@ -1516,7 +1636,7 @@ export class Payments {
 	};
 
 	recipientEditDone = async () => {
-		const recSave = await this.recipientSave(false);
+		const recSave = (await this.recipientSave(false)).res;
 		if (recSave && Object.keys(recSave).length && !recSave.errors) {
 			await this.navigate(false);
 		}
@@ -1591,17 +1711,17 @@ export class Payments {
 	};
 
 	useExistingAccount = false;
-	profileSave = async (recipient: any) => {
+	profileSave = async (recipient: tPaymentMethodsRecipient, profile?: iProfileViewFull) => {
 		let res: SaveProfileResult | undefined = undefined;
 		if (Validate('wiz_transfer')) {
-			const _NewProfile = get(NewProfile);
+			const _NewProfile = profile ? profile : get(NewProfile);
 			const _PaymentsInterface = get(PaymentsInterface);
 			let save = true;
 
 			// sometimes server returns recipient.recipient (I think if there is an error)
-			if (recipient && recipient.recipient) {
-				recipient = recipient.recipient;
-			}
+			// if (recipient && recipient.recipient) {
+			// 	recipient = recipient.recipient;
+			// }
 
 			const withdrawalApps: any = [];
 			let wireApps: any[] = [];
@@ -1891,7 +2011,7 @@ export class Payments {
 		await this.profileRemove(profile);
 		const _PaymentsInterface = get(PaymentsInterface);
 		const recipient = await this.recipientGet(_PaymentsInterface.recipient.id);
-		let profiles = [];
+		let profiles: Array<iProfileViewFull> = [];
 		if (recipient && recipient.recipients && recipient.recipients[0] && Array.isArray(recipient.recipients[0].profiles)) {
 			profiles = recipient.recipients[0].profiles;
 		}
@@ -1992,12 +2112,15 @@ export class Payments {
 				}
 			}
 		} else {
-			const saveRecipient = await this.recipientSave(true);
+			const saveRecipient: { recipient: iAddress } = (await this.recipientSave(true)).res;
 			if (!saveRecipient) {
 				success = false;
 			}
 			if (success) {
-				const saveProfile = await this.profileSave(saveRecipient);
+				const _PaymentsInterface = get(PaymentsInterface);
+				const _PaymentsInterfaceRecipientObject = _PaymentsInterface.recipient;
+				_PaymentsInterfaceRecipientObject.data.recipients = [saveRecipient.recipient];
+				const saveProfile = await this.profileSave(_PaymentsInterfaceRecipientObject);
 				if (!saveProfile) {
 					success = false;
 				}

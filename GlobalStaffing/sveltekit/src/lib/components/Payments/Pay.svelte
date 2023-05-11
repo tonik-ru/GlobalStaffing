@@ -125,7 +125,7 @@
 				<!-- NEW RECIPIENT -->
 				{#if $PaymentsInterface.ui.newRecipient || $PaymentsInterface.ui.editRecipient}
 					<RecipientInformation bind:NewRecipient={$NewRecipient} bind:payments />
-				{:else}
+				{:else if !$PaymentsInterface.ui.wizardSkipSteps.includes(2)}
 					<div class="col-12">
 						{#if ($PaymentsInterface.ui.newProfile || $PaymentsInterface.ui.editProfile) && !$PaymentsInterface.ui.selectDestination}
 							<!-- NEW PROFILE AND EDIT PROFILE-->

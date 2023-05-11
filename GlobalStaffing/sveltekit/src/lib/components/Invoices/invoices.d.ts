@@ -45,3 +45,5 @@ type TInvoicesInterface = {
 	forcePayment: boolean;
 	clientNote: string;
 };
+
+type SaveSelectedInvoicePaymentInput = {};

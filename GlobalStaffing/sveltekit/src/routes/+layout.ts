@@ -2,7 +2,7 @@ import type { LayoutLoad } from './$types';
 import { handleInit } from '$lib/main-shared';
 // import { readColorScheme } from '$lib/components/Settings/Personal/readColorScheme'; // yangqs
 import Theme from '$lib/services/misc/themes';
-import { themeID, themeData, accountsIncludingSub, route } from '$lib/services/utilities/stores';
+import { themeID, themeData, accountsIncludingSub, route, storeUpdate } from '$lib/services/utilities/stores';
 import { updateStatusBarColor } from '$lib/services/misc/statusBarColor.js';
 import { browserSupportClasses } from '$lib/services/utilities/browsersupport';
 import { get } from 'svelte/store';
@@ -15,12 +15,19 @@ import { permissions } from '$lib/services/utilities/permissions';
 import { isProduction } from '$lib/services/utilities/general';
 import Storage from '$lib/services/utilities/storage';
 import { version } from '$app/environment';
+import { getAllParams } from '$lib/services/utilities/urls';
 import { page } from '$app/stores';
 import * as Sentry from '@sentry/browser';
 import { Integrations } from '@sentry/tracing';
 
 export const ssr = false;
 export const prerender = false;
+
+const updateRouteParams = async (params?) => {
+	let p = getAllParams(true, params ? params : undefined);
+	await storeUpdate(route, { params: p }, { replace: false });
+	return p;
+};
 
 const storage = new Storage();
 
@@ -93,6 +100,8 @@ export const load = async ({ params }) => {
 	// $themeData.defaults.statusBarColor = themeSettings.statusBarColor;
 	updateStatusBarColor();
 	// await new Promise((resolve) => setTimeout(resolve, 1000));
+
+	await updateRouteParams(location.search);
 
 	initSentry();
 	return {

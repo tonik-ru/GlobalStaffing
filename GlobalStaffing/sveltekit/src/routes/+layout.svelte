@@ -49,6 +49,9 @@
 		} else {
 			webName = themeSettings.themeName;
 		}
+		if (!isProduction) {
+			webName = 'DEV ' + webName;
+		}
 		$themeData.defaults.bgPanelsColor = themeSettings.bgPanelsColor;
 		$themeData.defaults.statusBarColor = themeSettings.statusBarColor;
 
@@ -74,6 +77,7 @@
 	beforeNavigate(async ({ willUnload, to, type, delta, cancel }) => {
 		console.log('beforenav');
 		if (location?.search) {
+			console.log(location.search);
 			// SVELTE BUG! to.url.search decodes .search!!!! report to svelte
 			await updateRouteParams(location.search);
 		}

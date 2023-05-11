@@ -31,12 +31,17 @@
 			required="silent"
 			size="xxl"
 			autofocus
+			disabled={$PaymentsInterface.ui.isInvoice}
 			placeholder="Amount {$PaymentsInterface.transactionInput.coinCurrency.coinCode}"
 			nativeAutocomplete={false}
 			bind:valueUnmasked={$PaymentsInterface.transactionInput.amount}
 			format={$PaymentsInterface.ui.amountFormat}
 			onInput={() => payments.clearPrefill()}
 		/>
+
+		{#if $PaymentsInterface.ui.isInvoice}
+			<span class="text-center db fs90 mt-2 mb-3 text-muted">The invoice features an automatically calculated total that cannot be modified.</span>
+		{/if}
 
 		{#if $PaymentsInterface.objects.availableAssets.length > 1}
 			<Dropdown

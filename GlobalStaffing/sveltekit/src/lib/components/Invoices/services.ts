@@ -25,6 +25,7 @@ const InvoicesMethods: iInvoicesInterface = {
 	},
 	objects: {
 		loadedInvoice: undefined,
+		loadedInvoiceTimeStamp: 0,
 		outgoingInvoices: [],
 		incomingInvoices: [],
 		paymentMethods: undefined,
@@ -128,27 +129,29 @@ export class Invoices {
 			return;
 		}
 
-		const response = await this.payInvoicePayment(_InvoicesInterface.objects.loadedInvoice);
-		if (response) {
-			if (!response || response.length == 0) return;
+		if (_InvoicesInterface.objects.loadedInvoice) {
+			const response = await this.payInvoicePayment(_InvoicesInterface.objects.loadedInvoice);
+			if (response) {
+				if (!response || response.length == 0) return;
 
-			const availableAssets: iInvoiceCoin[] = [];
-			for (const asset of response) {
-				let minPrice = asset.currencies[0].amountFiat;
-				for (const network of asset.currencies) {
-					if (network.amountFiat < minPrice) minPrice = network.amountFiat;
+				const availableAssets: iInvoiceCoin[] = [];
+				for (const asset of response) {
+					let minPrice = asset.currencies[0].amountFiat;
+					for (const network of asset.currencies) {
+						if (network.amountFiat < minPrice) minPrice = network.amountFiat;
+					}
+					asset['minPrice'] = FormatString.Currency(minPrice);
+					availableAssets.push(asset);
 				}
-				asset['minPrice'] = FormatString.Currency(minPrice);
-				availableAssets.push(asset);
-			}
-			_InvoicesInterface.modal.modalOpen = true;
-			_InvoicesInterface.modal.invoice = _InvoicesInterface.objects.loadedInvoice?.invoices;
-			_InvoicesInterface.modal.payment = availableAssets;
+				_InvoicesInterface.modal.modalOpen = true;
+				_InvoicesInterface.modal.invoice = _InvoicesInterface.objects.loadedInvoice?.invoices;
+				_InvoicesInterface.modal.payment = availableAssets;
 
-			updateStore.store = InvoicesInterface;
-			updateStore.object = 'modal';
-			updateStore.value = _InvoicesInterface.modal;
-			updateStore.update();
+				updateStore.store = InvoicesInterface;
+				updateStore.object = 'modal';
+				updateStore.value = _InvoicesInterface.modal;
+				updateStore.update();
+			}
 		}
 	};
 
@@ -168,7 +171,7 @@ export class Invoices {
 	};
 
 	checkPaidStatus = async (publicID: string) => {
-		const response = await fetch.POSTJSON('transactionsGetInvoices', { publicID });
+		const response = await fetch.POSTJSON('transactionsGetInvoices', { publicID: publicID });
 		if (response.ok) {
 			const res = await response.json();
 			const invoice = res.invoices[0];
@@ -182,16 +185,18 @@ export class Invoices {
 		}
 	};
 
-	sendSelectedPaymentMethod = async () => {
+	sendSelectedPaymentMethod = async (passObj?: { publicID: string; coinCode: string; network: string; walletAddress: string }) => {
 		const _InvoicesInterface = get(InvoicesInterface);
 
-		const passObj = {
-			publicID: _InvoicesInterface.objects.loadedInvoice && _InvoicesInterface.objects.loadedInvoice.invoices[0].publicURL,
-			coinCode: _InvoicesInterface.objects.paymentMethod.coinCode,
-			network: _InvoicesInterface.objects.paymentMethod.network,
-			walletAddress: _InvoicesInterface.objects.depositInfo && _InvoicesInterface.objects.depositInfo['depositAddress']
-		};
-		const response = await fetch.POSTJSON('SaveSelectedInvoicePayment', passObj);
+		const _passObj = passObj
+			? passObj
+			: {
+					publicID: _InvoicesInterface.objects.loadedInvoice && _InvoicesInterface.objects.loadedInvoice.invoices[0].publicURL,
+					coinCode: _InvoicesInterface.objects.paymentMethod.coinCode,
+					network: _InvoicesInterface.objects.paymentMethod.network,
+					walletAddress: _InvoicesInterface.objects.depositInfo && _InvoicesInterface.objects.depositInfo['depositAddress']
+			  };
+		const response = await fetch.POSTJSON('SaveSelectedInvoicePayment', _passObj);
 	};
 
 	loadInvoices = async () => {
@@ -254,11 +259,12 @@ export class Invoices {
 		const response = await fetch.POSTJSON('transactionsGetInvoices', { publicID: url });
 		if (response.ok) {
 			const invoice: iGetInvoicesResult = await response.json();
-			updateStore.store = InvoicesInterface;
-			updateStore.object = 'objects';
-			updateStore.key = 'loadedInvoice';
-			updateStore.value = invoice;
-			updateStore.update();
+			multiUpdateStore.store = InvoicesInterface;
+			multiUpdateStore.set = [
+				{ object: 'objects', key: 'loadedInvoice', value: invoice },
+				{ object: 'objects', key: 'loadedInvoiceTimeStamp', value: new Date().valueOf() }
+			];
+			multiUpdateStore.update();
 			return invoice;
 		}
 		updateStore.store = InvoicesInterface;
@@ -293,13 +299,13 @@ export class Invoices {
 		}
 	};
 
-	payInvoicePayment = async (invoice: any) => {
+	payInvoicePayment = async (invoice: iGetInvoicesResult) => {
 		const response = await fetch.POSTJSON('RequestInvoicePayment', { publicID: invoice.invoices[0].publicURL, amountFiat: invoice.invoices[0].totalValue });
+		let payObject: iInvoiceCoin[] = [];
 		if (response.ok) {
-			const payObject: iInvoiceCoin[] = await response.json();
-			return payObject;
+			payObject = await response.json();
 		}
-		return undefined;
+		return payObject;
 	};
 
 	loadNewInvoice = async () => {

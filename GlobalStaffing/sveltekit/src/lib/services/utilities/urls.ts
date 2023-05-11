@@ -15,11 +15,12 @@ export const gotoAdvanced = async (
 				keepFocus?: boolean;
 				state?: any;
 				invalidateAll?: boolean;
-		  } & { replaceParams?: boolean }) // replaceParams will remove all existing parameters and replace with new or non if empty provided
+		  } & { replaceParams?: boolean } & { preserveParams?: string[] }) // replaceParams will remove all existing parameters and replace with new or non if empty provided
 		| undefined = undefined
 ) => {
 	let goToPath: string | URL = path;
 	if (params !== undefined) {
+		if (opts && !Array.isArray(opts?.preserveParams)) opts.preserveParams = [];
 		// const url = typeof window !== 'undefined' ? new URL(window.location.href) : { search: '', pathname: '', hostname: '' };
 		// const url_params = new URLSearchParams(url.search);
 		// const currentParams = getEntries(url_params);
@@ -32,6 +33,8 @@ export const gotoAdvanced = async (
 		let makePath = '';
 		if (opts?.replaceParams && window && window.location.search) {
 			makePath = makePath.replace(window.location.search, '');
+		} else if (!opts?.replaceParams && window && window.location.search) {
+			makePath = window.location.search;
 		}
 		if (typeof goToPath === 'string' && goToPath != '') {
 			makePath = goToPath;
@@ -55,20 +58,51 @@ export const gotoAdvanced = async (
 		}
 		const newParamsObject = Object.keys(params).map((key) => (params[key] ? key + '=' + params[key] : undefined));
 		const newParamsObject_clean = newParamsObject.filter((item) => item !== undefined);
-		goToPath = makePath + newParamsObject.join(newParamsObject_clean && newParamsObject_clean.length > 1 ? '&' : '');
+		goToPath = makePath + (makePath.indexOf('?') > -1 && !makePath.endsWith('?') ? '&' : '') + newParamsObject.join(newParamsObject_clean && newParamsObject_clean.length > 1 ? '&' : '');
 	}
 	goto(goToPath, opts);
 };
 
-export const getEntries = (params: string[] | URLSearchParams, spread = false) => {
+const getRawQueryString = (url) => {
+	const rawQueryString = url.slice(url.indexOf('?') + 1);
+	return rawQueryString;
+};
+
+const parseQueryString = (queryString) => {
+	const params = {};
+	const pairs = queryString.split('&');
+
+	for (const pair of pairs) {
+		const [key, value] = pair.split('=');
+		params[key] = value;
+	}
+
+	return params;
+};
+
+export const getEntries = (params: URLSearchParams, spread = false) => {
 	const entries: any = spread ? {} : [];
-	for (const entry of params.entries()) {
-		if (spread && !Array.isArray(entries)) {
-			entries[entry[0]] = entry[1];
-		} else {
-			entries.push({ [entry[0]]: entry[1] });
+	const url = params.toString();
+	const rawQueryString = getRawQueryString(url);
+	const parameters = parseQueryString(rawQueryString);
+
+	for (const key in parameters) {
+		if (parameters.hasOwnProperty(key)) {
+			//   console.log(key, params[key]);
+			if (spread && !Array.isArray(entries)) {
+				entries[key] = parameters[key];
+			} else {
+				entries.push({ [key]: parameters[key] });
+			}
 		}
 	}
+	// for (const entry of params.entries()) {
+	// 	if (spread && !Array.isArray(entries)) {
+	// 		entries[entry[0]] = entry[1];
+	// 	} else {
+	// 		entries.push({ [entry[0]]: entry[1] });
+	// 	}
+	// }
 	return entries;
 };
 
@@ -78,8 +112,12 @@ export const getParam = (key: string) => {
 	return params.getAll(key);
 };
 export const getAllParams = (spread = true, urlSearch?) => {
-	const url = window.location;
-	const params = urlSearch ? new URLSearchParams(urlSearch) : new URLSearchParams(url.search);
+	const url = urlSearch ? urlSearch : location.href;
+	const rawQueryString = getRawQueryString(url);
+	const params = new URLSearchParams(rawQueryString);
+
+	// const params = urlSearch ? new URLSearchParams(urlSearch) : new URLSearchParams(url.search);
+	console.log(params.toString());
 	return getEntries(params, spread);
 };
 

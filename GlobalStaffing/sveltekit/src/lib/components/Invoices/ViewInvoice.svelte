@@ -1,23 +1,21 @@
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
-	import { Label, Button, WalletAddress, SvgIcon } from '$lib/services/elements';
+	import { Label, Button } from '$lib/services/elements';
 	import InvoiceStatus from './InvoiceStatus.svelte';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { Invoices, InvoicesInterface } from './services';
 	import { onMount } from 'svelte';
-	import { accountInformation, availableAssets } from '$lib/services/utilities/stores';
+	import { accountInformation, route } from '$lib/services/utilities/stores';
+	import { permissions } from '$lib/services/utilities/permissions';
 	import InvoicePay from '../modals/InvoicePay.svelte';
+	import { gotoAdvanced } from '$lib/services/utilities/urls';
 
 	let coreInvoices = new Invoices();
-	let url = window.location.search;
-	if (url) {
-		url = url.split('url=')[1].split('id=')[0];
-	}
-
-	let invoice: any;
 
 	onMount(async () => {
-		invoice = await coreInvoices.loadInvoiceByPublicID(url);
+		console.log($route.params);
+		let invoiceID: string = $route.params.url ? ($route.params.url as string) : '';
+		await coreInvoices.loadInvoiceByPublicID(invoiceID);
 	});
 
 	const showClose = () => {
@@ -53,141 +51,151 @@
 	// };
 </script>
 
-<div class="container page_main clearfix mt-4">
-	{#if invoice && invoice.invoices.length}
-		<div class="d-flex mb-3 flex-column flex-md-row ai-c jc-between">
-			<div class="d-flex flex-column">
-				<h5 class="t-6 fl cl">Invoice #{invoice.invoices[0].id}</h5>
-				{#if invoice.invoices[0].memo}
-					<span>{invoice.invoices[0].memo}</span>
-				{/if}
-			</div>
-			<div class="d-flex flex-column ai-c align-items-md-end">
-				<span class="invoiceStatus t-6 fr cr clearfix mz8 mb-2 mb-lg-0">
-					<InvoiceStatus status={invoice.invoices[0].invoiceStatus} />
-				</span>
-			</div>
-		</div>
+{#key $InvoicesInterface.objects.loadedInvoiceTimeStamp}
+	{#if $InvoicesInterface.objects.loadedInvoice}
+		<div class="container page_main clearfix mt-4">
+			{#if $InvoicesInterface.objects.loadedInvoice.invoices.length}
+				<div class="d-flex mb-3 flex-column flex-md-row ai-c jc-between">
+					<div class="d-flex flex-column">
+						<h5 class="t-6 fl cl">Invoice #{$InvoicesInterface.objects.loadedInvoice.invoices[0].id}</h5>
+						{#if $InvoicesInterface.objects.loadedInvoice.invoices[0].memo}
+							<span>{$InvoicesInterface.objects.loadedInvoice.invoices[0].memo}</span>
+						{/if}
+					</div>
+					<div class="d-flex flex-column ai-c align-items-md-end">
+						<span class="invoiceStatus t-6 fr cr clearfix mz8 mb-2 mb-lg-0">
+							<InvoiceStatus status={$InvoicesInterface.objects.loadedInvoice.invoices[0].invoiceStatus} />
+						</span>
+					</div>
+				</div>
 
-		<div class="w100 d-flex gap-5 jc-between mb-4">
-			<div class="d-flex ai-s flex-column">
-				<Label text="Invoice Information" />
-				<div>{invoice.invoices[0].toCustomer.company}</div>
-				<div>{invoice.invoices[0].toCustomer.address1}</div>
-				{#if invoice.invoices[0].toCustomer.state}
-					<div>{invoice.invoices[0].toCustomer.city} {invoice.invoices[0].toCustomer.state} {invoice.invoices[0].toCustomer.zip}</div>
-				{/if}
-				<div>{invoice.invoices[0].toCustomer.country}</div>
-				{#if invoice.invoices[0].toCustomer.email}
-					<div>{invoice.invoices[0].toCustomer.email}</div>
-				{/if}
-			</div>
-			<div class="d-flex ai-e flex-column">
-				<span class="db fr cb wa mfs90">
-					<span class="muted">Due Date:</span>
-					{FormatString.Date(invoice.invoices[0].dueDate)}
-				</span>
-				<span class="db fr cb wa mb-0 mb-lg-2 mfs90">
-					<span class="muted">Expiration Date:</span>
-					{FormatString.Date(invoice.invoices[0].expirationDate)}
-				</span>
-				{#if invoice.invoices[0].invoiceStatus == 4}
-					<span class="db fr cb wa text-success fs110 mfs90">
-						<span class="muted">Paid Amount:</span>
-						<b>{FormatString.Currency(invoice.invoices[0].totalPaid)}</b>
-					</span>
-				{/if}
-				<span class="db fr cb wa fs110 mfs100 mfs90">
-					<span class="muted">Due Amount:</span>
-					<b>{FormatString.Currency(Number(invoice.invoices[0].totalValue) - invoice.invoices[0].totalPaid)}</b>
-				</span>
-			</div>
-		</div>
-
-		<Label text="Items" />
-
-		<div class="row mb-2">
-			{#each invoice.invoices[0].items as item, i}
-				<div class="col-12 col-6">
-					<div class="bg-white shadow_m mb-3 b-r p20">
-						<div class="row">
-							<div class="col-12 col-md-6">
-								<span class="muted fs80">ID: {item['id']}</span>
-								<span class="db fs110">{item['item']}</span>
-								<span class="db fs90">{item['description']}</span>
+				<div class="w100 d-flex gap-5 jc-between mb-4">
+					<div class="d-flex ai-s flex-column">
+						<Label text="Invoice Information" />
+						<div>{$InvoicesInterface.objects.loadedInvoice.invoices[0].toCustomer.company}</div>
+						<div>{$InvoicesInterface.objects.loadedInvoice.invoices[0].toCustomer.address1}</div>
+						{#if $InvoicesInterface.objects.loadedInvoice.invoices[0].toCustomer.state}
+							<div>
+								{$InvoicesInterface.objects.loadedInvoice.invoices[0].toCustomer.city}
+								{$InvoicesInterface.objects.loadedInvoice.invoices[0].toCustomer.state}
+								{$InvoicesInterface.objects.loadedInvoice.invoices[0].toCustomer.zip}
 							</div>
-							<div class="col-12 col-md-6 mt-2 mt-md-0">
-								<div class="d-flex justify-content-md-end jc-between gap-5">
-									<div class="minW20">
-										<Label text="Quantity" />
-										<span>{item['qty']}</span>
+						{/if}
+						<div>{$InvoicesInterface.objects.loadedInvoice.invoices[0].toCustomer.country}</div>
+						{#if $InvoicesInterface.objects.loadedInvoice.invoices[0].toCustomer.email}
+							<div>{$InvoicesInterface.objects.loadedInvoice.invoices[0].toCustomer.email}</div>
+						{/if}
+					</div>
+					<div class="d-flex ai-e flex-column">
+						<span class="db fr cb wa mfs90">
+							<span class="muted">Due Date:</span>
+							{FormatString.Date($InvoicesInterface.objects.loadedInvoice.invoices[0].dueDate)}
+						</span>
+						<span class="db fr cb wa mb-0 mb-lg-2 mfs90">
+							<span class="muted">Expiration Date:</span>
+							{FormatString.Date($InvoicesInterface.objects.loadedInvoice.invoices[0].expirationDate)}
+						</span>
+						{#if $InvoicesInterface.objects.loadedInvoice.invoices[0].invoiceStatus == 4}
+							<span class="db fr cb wa text-success fs110 mfs90">
+								<span class="muted">Paid Amount:</span>
+								<b>{FormatString.Currency($InvoicesInterface.objects.loadedInvoice.invoices[0].totalPaid)}</b>
+							</span>
+						{/if}
+						<span class="db fr cb wa fs110 mfs100 mfs90">
+							<span class="muted">Due Amount:</span>
+							<b>{FormatString.Currency(Number($InvoicesInterface.objects.loadedInvoice.invoices[0].totalValue) - $InvoicesInterface.objects.loadedInvoice.invoices[0].totalPaid)}</b>
+						</span>
+					</div>
+				</div>
+
+				<Label text="Items" />
+
+				<div class="row mb-2">
+					{#each $InvoicesInterface.objects.loadedInvoice.invoices[0].items as item, i}
+						<div class="col-12 col-6">
+							<div class="bg-white shadow_m mb-3 b-r p20">
+								<div class="row">
+									<div class="col-12 col-md-6">
+										<span class="muted fs80">ID: {item['id']}</span>
+										<span class="db fs110">{item['item']}</span>
+										<span class="db fs90">{item['description']}</span>
 									</div>
-									<div class="minW20">
-										<Label text="Price/Unit" />
-										<span>{FormatString.Currency(Number(item['price']))}</span>
-									</div>
-									<div class="text-end minw15">
-										<Label text="Total" />
-										<span><b>{FormatString.Currency(Number(item['price'] * item['qty']))}</b></span>
+									<div class="col-12 col-md-6 mt-2 mt-md-0">
+										<div class="d-flex justify-content-md-end jc-between gap-5">
+											<div class="minW20">
+												<Label text="Quantity" />
+												<span>{item['qty']}</span>
+											</div>
+											<div class="minW20">
+												<Label text="Price/Unit" />
+												<span>{FormatString.Currency(Number(item['price']))}</span>
+											</div>
+											<div class="text-end minw15">
+												<Label text="Total" />
+												<span><b>{FormatString.Currency(Number(Number(item['price']) * item['qty']))}</b></span>
+											</div>
+										</div>
 									</div>
 								</div>
 							</div>
 						</div>
+					{/each}
+				</div>
+
+				<div class="row mb-4">
+					{#if $InvoicesInterface.objects.loadedInvoice.invoices[0]['memo']}
+						<div class="col-12 col-md-6 mb-3 mb-md-0">
+							<Label text="Additional Note" />
+							<span class="db">{$InvoicesInterface.objects.loadedInvoice.invoices[0]['memo']}</span>
+						</div>
+					{/if}
+					<div class="col-12 {$InvoicesInterface.objects.loadedInvoice.invoices[0]['memo'] ? 'col-md-6' : ''}">
+						<span class="fr cr fs110 mfs120 mb-1 mfn mAlignCenter">
+							<span class="muted">Total:</span>
+							<b class="ms-1">{FormatString.Currency($InvoicesInterface.objects.loadedInvoice.invoices[0].totalValue)}</b>
+						</span>
+						{#if $InvoicesInterface.objects.loadedInvoice.invoices[0].exchangeFee > 0}
+							<span class="f-i fr cr fs90">
+								<span class="muted">Included Exchange Fees:</span>
+								<b>{FormatString.Currency($InvoicesInterface.objects.loadedInvoice.invoices[0].exchangeFee)}</b>
+							</span>
+						{/if}
 					</div>
 				</div>
-			{/each}
-		</div>
 
-		<div class="row mb-4">
-			{#if invoice.invoices[0]['memo']}
-				<div class="col-12 col-md-6 mb-3 mb-md-0">
-					<Label text="Additional Note" />
-					<span class="db">{invoice.invoices[0]['memo']}</span>
-				</div>
-			{/if}
-			<div class="col-12 {invoice.invoices[0]['memo'] ? 'col-md-6' : ''}">
-				<span class="fr cr fs110 mfs120 mb-1 mfn mAlignCenter">
-					<span class="muted">Total:</span>
-					<b class="ms-1">{FormatString.Currency(invoice.invoices[0].totalValue)}</b>
-				</span>
-				{#if invoice.invoices[0].exchangeFee > 0}
-					<span class="f-i fr cr fs90">
-						<span class="muted">Included Exchange Fees:</span>
-						<b>{FormatString.Currency(invoice.invoices[0].exchangeFee)}</b>
-					</span>
-				{/if}
-			</div>
-		</div>
-
-		<div class="mb-4 text-center text-md-start">
-			<!--None = 0
+				<div class="mb-4 text-center text-md-start">
+					<!--None = 0
                 Paid = 1
                 NotPaid = 2
                 Expired = 3
                 PartialPaid = 4
                 ExpiredPartialPaid = 5
                 WaitingPayment = 6-->
-			{#if invoice['invoices'][0].invoiceStatus == 0 || invoice['invoices'][0].invoiceStatus == 2 || invoice['invoices'][0].invoiceStatus == 4 || invoice['invoices'][0].invoiceStatus == 6}
-				<h6 class="t-6">Unpaid Invoice</h6>
-				<p>Please pay the invoice by {FormatString.Date(invoice['invoices'][0].dueDate)}.</p>
-				<div class="d-flex gap-2 justify-content-md-start jc-c flex-column flex-md-row">
-					<Button text="Pay Now" size="lg" onClick={() => coreInvoices.payInvoice()} />
-					{#if showClose()}
-						<Button text="Close" size="lg" kind="default" onClick={() => window.close()} />
+					{#if $InvoicesInterface.objects.loadedInvoice['invoices'][0].invoiceStatus == 0 || $InvoicesInterface.objects.loadedInvoice['invoices'][0].invoiceStatus == 2 || $InvoicesInterface.objects.loadedInvoice['invoices'][0].invoiceStatus == 4 || $InvoicesInterface.objects.loadedInvoice['invoices'][0].invoiceStatus == 6}
+						<h6 class="t-6">Unpaid Invoice</h6>
+						<p>Please pay the invoice by {FormatString.Date($InvoicesInterface.objects.loadedInvoice['invoices'][0].dueDate)}.</p>
+						<div class="d-flex gap-2 justify-content-md-start jc-s flex-column flex-md-row">
+							{#if $permissions.isLoggedIn}
+								<Button text="Pay Now" size="md" className="btn-w2" onClick={() => gotoAdvanced('', { w: 'pay' }, { replaceParams: false, replaceState: false })} />
+							{/if}
+							<Button text="Pay From External" size="md" kind="default" className="btn-w2" onClick={() => coreInvoices.payInvoice()} />
+							{#if showClose()}
+								<Button text="Close" size="md" kind="default" className="ms-auto" onClick={() => window.close()} />
+							{/if}
+						</div>
+					{:else if $permissions.isLoggedIn}
+						{#if showClose()}
+							<Button text="Close" size="md" kind="primary btn-w1" onClick={() => window.close()} />
+						{/if}
 					{/if}
 				</div>
-			{:else if $accountInformation.isLoggedIn}
-				{#if showClose()}
-					<Button text="Close" size="lg" kind="primary btn-w1" onClick={() => window.close()} />
-				{/if}
+			{:else}
+				<h3>Invoice not found</h3>
+				<p>Invoice was not found. Please contact our support.</p>
 			{/if}
 		</div>
-	{:else}
-		<h3>Invoice not found</h3>
-		<p>Invoice was not found. Please contact our support.</p>
 	{/if}
-</div>
-
+{/key}
 <!-- {#if modalOpen}
 	<svelte:component this={modalComponent} bind:open={modalOpen} data={passData} />
 {/if} -->
