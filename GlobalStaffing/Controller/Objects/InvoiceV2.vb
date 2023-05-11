@@ -132,8 +132,11 @@ Public Class InvoiceV2
                                                     .zip = rC("zip").ToString,
                                                     .country = rC("country").ToString,
                                                     .company = rC("company").ToString,
-                                                    .phone = rC("phone").ToString,
-                                                    .name = If(ActiveCustomer.company <> "", ActiveCustomer.company, ActiveCustomer.Name)}
+                                                    .phone = rC("phone").ToString
+                                                   }
+        If ActiveCustomer IsNot Nothing Then
+            toCustomer.name = If(ActiveCustomer.company <> "", ActiveCustomer.company, ActiveCustomer.Name)
+        End If
         toCustonmerCoinCode = rC("coinCode").ToString
         toCustomerFiatCode = rC("fiatCode").ToString
 
