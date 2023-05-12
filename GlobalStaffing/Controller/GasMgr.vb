@@ -6,10 +6,6 @@ Imports Soss.Client
 Public Class GasMgr
     Friend Shared sharedLock As New Object
 
-    Private Shared ethGas As Boolean
-    Private Shared btcGas As Boolean
-    Private Shared trxGas As Boolean
-
     Private Shared loadedGas As Dictionary(Of String, Boolean) = New Dictionary(Of String, Boolean)()
 
     Public Shared Function GetGasMultiplier(coinCode As String, network As String) As Integer
@@ -131,7 +127,7 @@ Public Class GasMgr
         Return Math.Ceiling(cents * 100) / 100
     End Function
 
-    'for ex this returns 25 (if gas price is 25 gwei)
+    'for ex this returns 25 000 000 000 (if gas price is 25 gwei)
     'and price in satoshies for BTC
     'so this will match spSaveNetworkGas params
     Public Shared Async Function GetGasPriceForNetwork(coin As CryptoCoin, speed As eTransferSpeed) As Task(Of Decimal)
@@ -195,21 +191,19 @@ Public Class GasMgr
     End Sub
 
     Public Shared Async Function RefreshGasPriceAsync() As Task(Of Dictionary(Of String, BigInteger))
-        ethGas = False
-        btcGas = False
         loadedGas.Keys.ToList().ForEach(Function(x) loadedGas(x) = False)
 
         Dim t1 = RecommendedGasPriceAsync()
         Dim t2 = RecommendedFeeRateAsync()
         Dim delay = Task.Delay(30000)
         Dim allTasks = New List(Of Task) From {t1, t2}
-        Dim genericTasks = {RecommendedFeeRateTronAsync()}
+        Dim genericTasks = {GetRecommendedFeeRate(CryptoCoin.NetworkTron), GetRecommendedFeeRate(CryptoCoin.NetworkZil), GetRecommendedFeeRate(CryptoCoin.NetworkEtc)}
         '{RecommendedFeeRateTronAsync(), RecommendedFeeRateLtcAsync(), RecommendedFeeRateBtcAsync()}
         allTasks.AddRange(genericTasks)
 
         If (Await Task.WhenAny(delay, Task.WhenAll(allTasks)).ConfigureAwait(False)) Is delay Then
             Dim loadedCoinsStr = String.Join(" ", loadedGas.Select(Function(x) $"{x.Key}:{x.Value}"))
-            Throw New gsException($"Cannot get Gas Price. eth:{ethGas} btc:{btcGas} {loadedCoinsStr}")
+            Throw New gsException($"Cannot get Gas Price. {loadedCoinsStr}")
         End If
 
 
@@ -275,6 +269,7 @@ Public Class GasMgr
 
 
     Private Shared Async Function RecommendedGasPriceAsync() As Task(Of Dictionary(Of String, BigInteger))
+        loadedGas("ETC") = False
         Try
             Dim prices = Await GlobalStaffingCrypto.Crypto.GetGasPrices().ConfigureAwait(False)
 
@@ -301,7 +296,7 @@ Public Class GasMgr
                 End If
             Next
 
-            ethGas = True
+            loadedGas("ETH") = True
 
             Return output
         Catch ex As Exception
@@ -314,7 +309,8 @@ Public Class GasMgr
 
     End Function
 
-    Public Shared Async Function RecommendedFeeRateAsync() As Task(Of Dictionary(Of String, BigInteger))
+    Private Shared Async Function RecommendedFeeRateAsync() As Task(Of Dictionary(Of String, BigInteger))
+        loadedGas("BTC") = False
         Dim prices = Await Bitcoin.GetFeeRates.ConfigureAwait(False)
         Dim defaultSpeed As String = ""
         Try
@@ -336,28 +332,27 @@ Public Class GasMgr
             End If
         Next
 
-        btcGas = True
+        loadedGas("BTC") = True
 
         Return output
 
     End Function
 
+    'we still didnt switch to BTC accessor, so dont use this now
     Public Shared Function RecommendedFeeRateBtcAsync() As Task(Of CoinFeeRate)
         Dim coin = CryptoCoinService.Instance.ResolveCoin("BTC", "BTC")
         Return RecommendedFeeRateForCoinAsync(coin)
     End Function
 
-    Public Shared Function RecommendedFeeRateTronAsync() As Task(Of CoinFeeRate)
-        Dim coin = CryptoCoinService.Instance.ResolveCoin("TRX", "TRX")
+    Private Shared Function GetRecommendedFeeRate(network As String) As Task(Of CoinFeeRate)
+        Dim coin = CryptoCoinService.Instance.ResolveCoin(network, network)
+        If coin Is Nothing Then
+            Return Task.FromResult(Of CoinFeeRate)(Nothing)
+        End If
         Return RecommendedFeeRateForCoinAsync(coin)
     End Function
 
-    Public Shared Function RecommendedFeeRateLtcAsync() As Task(Of CoinFeeRate)
-        Dim coin = CryptoCoinService.Instance.ResolveCoin("LTC", "LTC")
-        Return RecommendedFeeRateForCoinAsync(coin)
-    End Function
-
-    Public Shared Async Function RecommendedFeeRateForCoinAsync(coin As CryptoCoin) As Task(Of CoinFeeRate)
+    Private Shared Async Function RecommendedFeeRateForCoinAsync(coin As CryptoCoin) As Task(Of CoinFeeRate)
         loadedGas(coin.CoinCode) = False
         'If coin.isBtcBlockchain() Then Await Task.Delay(35000)
 
@@ -377,7 +372,7 @@ Public Class GasMgr
 
             Dim amount = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.NativeCoinCode, "USDC", CDec(pair.Value)).ConfigureAwait(False)
 
-            output.Add(feeRateKey & "USDC", Amount)
+            output.Add(feeRateKey & "USDC", amount)
 
             If pair.Key = defaultSpeed Then
                 output($"recommended{coin.Network}USDC") = amount

@@ -1476,6 +1476,18 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         TRX = 11
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        BUSD = 12
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        ZIL = 15
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        ETC = 16
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        XRP = 17
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _

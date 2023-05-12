@@ -227,6 +227,8 @@
     <Compile Include="BlockchainAccess\Bitcoin\BitcoinAccessor.vb" />
     <Compile Include="BlockchainAccess\BlockchainAccessorFactory.vb" />
     <Compile Include="BlockchainAccess\BlockStateManager.vb" />
+    <Compile Include="BlockchainAccess\Ethereum\EtcAccessor.vb" />
+    <Compile Include="BlockchainAccess\Ethereum\EthAccessor.vb" />
     <Compile Include="BlockchainAccess\Litecoin\LitecoinAccessor.vb" />
     <Compile Include="BlockchainAccess\Model\ConfirmationStatus.vb" />
     <Compile Include="BlockchainAccess\Model\CustomerCryptoWalletInfo.vb" />
@@ -240,6 +242,7 @@
     <Compile Include="BlockchainAccess\Wyre\Model\WyreApiKeyInfo.vb" />
     <Compile Include="BlockchainAccess\Wyre\WyreAccessor.vb" />
     <Compile Include="BlockchainAccess\Wyre\WyreTxLoader.vb" />
+    <Compile Include="BlockchainAccess\Zil\ZilliqaAccessor.vb" />
     <Compile Include="Connected Services\ExchangeService\Reference.vb">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
@@ -250,10 +253,12 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Reference.svcmap</DependentUpon>
     </Compile>
+    <Compile Include="Core\AppSettingsReaderExt.vb" />
     <Compile Include="Core\AsyncLock.vb" />
     <Compile Include="Core\Executor.vb" />
     <Compile Include="Crypto.vb" />
     <Compile Include="CryptoCoin.vb" />
+    <Compile Include="EtcEth.vb" />
     <Compile Include="Eth.vb" />
     <Compile Include="EthMultiSig.vb" />
     <Compile Include="ExchangeTaskResult.vb" />
@@ -465,6 +470,10 @@
     <ProjectReference Include="..\WyreApi\WyreApi.csproj">
       <Project>{666f4fd2-b700-4042-a70b-48e0f75ca223}</Project>
       <Name>WyreApi</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Zilliqa\Zilliqa\Zilliqa.csproj">
+      <Project>{49a0fa7a-05ae-49d4-aeaf-04f086694dbe}</Project>
+      <Name>Zilliqa</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>

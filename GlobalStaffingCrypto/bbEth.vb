@@ -23,6 +23,7 @@ Public Class bbEth
 
         web3 = New Web3(Url, Nothing, AuthenticationHeader)
         network = "BB"
+        _supportsEIP1559 = False
     End Sub
 
     Friend Overrides Async Function GetLastBlock() As Task(Of ULong)

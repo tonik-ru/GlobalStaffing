@@ -2,6 +2,7 @@
 Imports BitcoreClient
 Imports GlobalStaffingCrypto.BlockchainAccess.Wyre.Model
 Imports GlobalStaffingCrypto.ExchangeService
+Imports GlobalStaffingCrypto.Core
 
 Public Class ApiClientFactory
     Private Shared btcBitcoreUrl As String
@@ -55,5 +56,11 @@ Public Class ApiClientFactory
 
     Public Shared Function GetTokensExchangeService() As TokensExchangeServiceClient
         Return New TokensExchangeServiceClient()
+    End Function
+
+    Public Shared Function GetZilApiClient() As Zilliqa.ApiClient
+        Dim reader = New System.Configuration.AppSettingsReader()
+        Dim apiEvmEndpoint = reader.GetValue("ZilApiEndpoint", "")
+        Return New Zilliqa.ApiClient(apiEvmEndpoint)
     End Function
 End Class

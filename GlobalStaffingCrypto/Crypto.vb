@@ -24,6 +24,8 @@ Public Class Crypto
         'SafeRegisterAccessor(CryptoCoin.NetworkWyre, Function() BlockchainAccessorFactory.GetWyreAccessor())
         SafeRegisterAccessor(CryptoCoin.NetworkLtc, Function() BlockchainAccessorFactory.GetLitecoinAccessor())
         'SafeRegisterAccessor(CryptoCoin.NetworkBtc, Function() BlockchainAccessorFactory.GetBitcoinAccessor())
+        SafeRegisterAccessor(CryptoCoin.NetworkZil, Function() BlockchainAccessorFactory.GetZillliqaAccessor())
+        SafeRegisterAccessor(CryptoCoin.NetworkEtc, Function() BlockchainAccessorFactory.GetEtcAccessor())
 
         wyreApiKeyService = ServiceFactory.GetService(Of IWyreApiKeyService)()
         RegisterWyreAccessors()
@@ -76,7 +78,7 @@ Public Class Crypto
     '    Return GetChainVariantKey(network, chainVariant)
     'End Function
 
-    Protected Shared Function ResolveChainAccessor(coin As CryptoCoin, Optional extData As ExtData = Nothing) As IBlockchainAccess
+    Public Shared Function ResolveChainAccessor(coin As CryptoCoin, Optional extData As ExtData = Nothing) As IBlockchainAccess
         Return ResolveChainAccessor(coin?.Network, extData)
     End Function
 

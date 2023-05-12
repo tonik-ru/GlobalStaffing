@@ -38,7 +38,7 @@ Public Class EthMultiSig
             Dim signer1 As String = acc.Address
             Dim allowedSigners As Object = {signer1, signer2}
             Dim builder = New DeployContractTransactionBuilder()
-            Dim tx = builder.BuildTransaction(Abi, byteCode, signer1, New HexBigInteger(1500000), New HexBigInteger(_RecommendedGasPrice(gasSpeed)), New HexBigInteger(""), allowedSigners)
+            Dim tx = builder.BuildTransaction(Abi, byteCode, signer1, New HexBigInteger(1500000), New HexBigInteger(RecommendedGasPrice(gasSpeed)), New HexBigInteger(""), allowedSigners)
             Dim te = Await SignTransaction(web3, tx, Nothing).ConfigureAwait(False)
             Dim res = Await SendTransaction(privateKey, te).ConfigureAwait(False) 'Await SignAndSendTransaction(web3, tx, Nothing).ConfigureAwait(False)
             txID = res.TxID
@@ -112,7 +112,7 @@ Public Class EthMultiSig
                 Dim sig = (New EthereumMessageSigner()).SignAndCalculateV(opHash, signerKey)
                 Dim sg = (sig.To64ByteArray().ToHex(True) & sig.V.ToHex()).HexToByteArray()
                 Dim sendFunc = contract.GetFunction("sendMultiSig")
-                ti = sendFunc.CreateTransactionInput(account.Address, New HexBigInteger(120000), New HexBigInteger(_RecommendedGasPrice(gasSpeed)), New HexBigInteger(0),
+                ti = sendFunc.CreateTransactionInput(account.Address, New HexBigInteger(120000), New HexBigInteger(RecommendedGasPrice(gasSpeed)), New HexBigInteger(0),
                                                 toAddress, amount, Nothing, expireTime, seqID, sg)
 
 

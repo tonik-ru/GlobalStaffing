@@ -13,6 +13,8 @@ Public Class CryptoCoin
     Public Const NetworkWyre As String = "WYRE"
     Public Const NetworkLtc As String = "LTC"
     Public Const NetworkBB As String = "BB"
+    Public Const NetworkZil As String = "ZIL"
+    Public Const NetworkEtc As String = "ETC"
 
     Private _CoinCode As String
     Public Property ContractAddress As String
@@ -85,6 +87,14 @@ Public Class CryptoCoin
         Return String.Compare(Network, NetworkLtc, True) = 0
     End Function
 
+    Public Function isZilBlockchain() As Boolean
+        Return String.Compare(Network, NetworkZil, True) = 0
+    End Function
+
+    Public Function isEtcBlockchain() As Boolean
+        Return String.Compare(Network, NetworkEtc, True) = 0
+    End Function
+
     Public Function isStableCoin() As Boolean
         Select Case CoinCode.ToLower
             Case "usdc", "usdt", "tusd", "pax", "dai", "eurs", "usdk", "busd", "paxg", "bitcny", "gusd", "usds", "bbusdc", "bbusdt"
@@ -153,7 +163,9 @@ Public Class CryptoCoin
             Return ((CoinCode = "ETH" AndAlso isEthBlockchain()) OrElse
                 (CoinCode = "BTC" AndAlso isBtcBlockchain()) OrElse
                 (CoinCode = "TRX" AndAlso isTronBlockchain()) OrElse
-                (CoinCode = "LTC" AndAlso isLtcBlockchain())) AndAlso
+                (CoinCode = "LTC" AndAlso isLtcBlockchain()) OrElse
+                (CoinCode = "ZIL" AndAlso isZilBlockchain()) OrElse
+                (CoinCode = "ETC" AndAlso isEtcBlockchain())) AndAlso
                 (Not isWyreBlockchain()) AndAlso
                 (Not isbbEthBlockchain())
         End Get
@@ -165,6 +177,8 @@ Public Class CryptoCoin
             If isBtcBlockchain() Then Return "BTC"
             If isTronBlockchain() Then Return "TRX"
             If isLtcBlockchain() Then Return "LTC"
+            If isZilBlockchain() Then Return "ZIL"
+            If isEtcBlockchain() Then Return "ETC"
             'If isbbEthBlockchain() Then Return "???"
             Return Nothing
         End Get

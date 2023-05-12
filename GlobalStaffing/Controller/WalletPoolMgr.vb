@@ -13,9 +13,11 @@ Public Class WalletPoolMgr
     Shared Function Load() As Threading.Tasks.Task
         Dim t = Threading.Tasks.Task.Run(Async Function()
                                              Await PrepareWalletsAsync("ETH").ConfigureAwait(False)
-                                             Await PrepareWalletsAsync("BTC").ConfigureAwait(False)
+                                             'Await PrepareWalletsAsync("BTC").ConfigureAwait(False)
                                              'Await PrepareWalletsAsync("LTC").ConfigureAwait(False)
                                              Await PrepareWalletsAsync("TRX").ConfigureAwait(False)
+                                             'Await PrepareWalletsAsync("ZIL").ConfigureAwait(False)
+                                             'Await PrepareWalletsAsync("ETC").ConfigureAwait(False)
                                          End Function)
 
         Return T
@@ -31,7 +33,9 @@ Public Class WalletPoolMgr
         Return String.Compare(network, CryptoCoin.NetworkBtc, True) = 0 OrElse
                 String.Compare(network, CryptoCoin.NetworkEth, True) = 0 OrElse
                 String.Compare(network, CryptoCoin.NetworkLtc, True) = 0 OrElse
-                String.Compare(network, CryptoCoin.NetworkTron, True) = 0
+                String.Compare(network, CryptoCoin.NetworkTron, True) = 0 OrElse
+                String.Compare(network, CryptoCoin.NetworkZil, True) = 0 OrElse
+                String.Compare(network, CryptoCoin.NetworkEtc, True) = 0
     End Function
 
     Public Shared Function IsWyreSupportedNetwok(network As String)

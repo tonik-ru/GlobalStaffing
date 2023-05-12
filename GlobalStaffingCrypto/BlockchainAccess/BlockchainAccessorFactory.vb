@@ -2,7 +2,10 @@
 Imports GlobalStaffingCrypto.BlockchainAccess.Bitcoin
 Imports GlobalStaffingCrypto.BlockchainAccess.Litecoin
 Imports GlobalStaffingCrypto.BlockchainAccess.Wyre
+Imports GlobalStaffingCrypto.BlockchainAccess.Zil
 Imports GlobalStaffingCrypto.Services
+Imports GlobalStaffingCrypto.Core
+Imports GlobalStaffingCrypto.BlockchainAccess.Ethereum
 
 Namespace BlockchainAccess
     Public Class BlockchainAccessorFactory
@@ -68,6 +71,16 @@ Namespace BlockchainAccess
 
             Dim bitcoreClient = ApiClientFactory.GetBitcoreClientFromUrl(insightUrl)
             Return New LitecoinAccessor(nodeUrl, rpcUrl, rpcUsername, rpcPassword, insightUrl, bitcoreClient, defaultFeeRate)
+        End Function
+
+        Public Shared Function GetZillliqaAccessor() As ZilliqaAccessor
+            Dim reader = New System.Configuration.AppSettingsReader()
+            Dim apiEvmEndpoint = reader.GetValue("ZilApiEndpoint", "")
+            Return New ZilliqaAccessor(apiEvmEndpoint)
+        End Function
+
+        Public Shared Function GetEtcAccessor() As EtcAccessor
+            Return New EtcAccessor(New EtcEth())
         End Function
     End Class
 End Namespace

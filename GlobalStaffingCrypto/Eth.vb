@@ -19,7 +19,6 @@ Imports Nethereum.Util
 Imports Nethereum.Web3
 Imports Nethereum.Web3.Accounts
 Imports Newtonsoft.Json.Linq
-Imports stellar_dotnet_sdk.responses.results
 
 Public Class EthBase
 
@@ -30,7 +29,10 @@ Public Class EthBase
             Return _NodeURL
         End Get
     End Property
-    Public Shared ReadOnly ethcoin As New CryptoCoin() With {.CoinCode = "ETH", .Decimals = 18, .Network = "ETH", .isCredit = False}
+    'Public Shared ReadOnly ethcoin As New CryptoCoin() With {.CoinCode = "ETH", .Decimals = 18, .Network = "ETH", .isCredit = False}
+
+    Protected _nativeCoin As New CryptoCoin() With {.CoinCode = "ETH", .Decimals = 18, .Network = "ETH"}
+    Protected _supportsEIP1559 As Boolean = True
 
     Protected blockDates As Dictionary(Of BigInteger, DateTime)
     Protected blockRemoveDates As Dictionary(Of BigInteger, DateTime)
@@ -43,7 +45,7 @@ Public Class EthBase
     Protected syncRecommendedGasPrice As New Object
 
     Protected Shared defaultGasSpeed As String = "average"
-    Protected _RecommendedGasPrice As New Dictionary(Of String, BigInteger)
+    Protected _RecommendedGasPrice As New Dictionary(Of String, Decimal)
     Protected NodeAccessLimit As New SemaphoreSlim(70, 70)
     Protected NodeHeavyAccessLimit As New SemaphoreSlim(10, 10)
     Protected Shared FileAccessLoc As New Object
@@ -51,6 +53,12 @@ Public Class EthBase
 
     Protected web3 As Web3
     Protected network As String
+
+    Public ReadOnly Property RecommendedGasPrices As Dictionary(Of String, Decimal)
+        Get
+            Return _RecommendedGasPrice
+        End Get
+    End Property
 
     Public Property RecommendedGasPrice(gasSpeed As String) As BigInteger
         Get
@@ -107,7 +115,7 @@ Public Class EthBase
             Debug.Print(incomingAddress & " " & coin.CoinCode)
             Dim block = New BlockParameter()
             If blockNumber > 0 Then block.SetValue(blockNumber)
-            If coin.CoinCode.ToLower = "eth" Then
+            If String.IsNullOrEmpty(coin.ContractAddress) Then
                 result = (Await Executor.ExecuteWithRetryAsync(Function() web3.Eth.GetBalance.SendRequestAsync(incomingAddress, block), 3).ConfigureAwait(False)).Value
             Else
                 Dim service As New StandardTokenService(web3, coin.ContractAddress)
@@ -201,11 +209,11 @@ Public Class EthBase
     '    End Try
     'End Function
 
-    Public Async Function PrepareSendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3, Optional Nonce As HexBigInteger = Nothing, Optional gasLimit As HexBigInteger = Nothing) As Task(Of TransferEvent)
+    Public Overridable Async Function PrepareSendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3, Optional Nonce As HexBigInteger = Nothing, Optional gasLimit As HexBigInteger = Nothing) As Task(Of TransferEvent)
         Dim needRestart = False
         Dim throwEx As Exception = Nothing
         Await Log("SendAsync").ConfigureAwait(False)
-        Dim selectedGasPrice As BigInteger = 0
+        Dim selectedGasPrice As BigInteger = 1
         If coin.isBBNetwork = False Then
             Dim gasPrices = Await GetGasPrices().ConfigureAwait(False)
             If String.IsNullOrEmpty(gasSpeed) OrElse (Not gasPrices.TryGetValue(gasSpeed, selectedGasPrice)) Then
@@ -214,7 +222,7 @@ Public Class EthBase
         End If
         If gasLimit Is Nothing Then
             gasLimit = New HexBigInteger(Await EstimateGasAsync(privateKey, toAddress, coin, amount).ConfigureAwait(False))
-            If coin.CoinCode.ToLower = "eth" Then
+            If String.IsNullOrEmpty(coin.ContractAddress) Then
                 If gasLimit.Value < 21000 Then gasLimit = New HexBigInteger(21000)
             Else
                 If gasLimit.Value < 75000 Then gasLimit = New HexBigInteger(75000)
@@ -226,36 +234,34 @@ Public Class EthBase
             Dim account As New Account(privateKey)
             Dim web3 As New Web3(account, Url, Nothing, AuthenticationHeader)
             Dim ti As TransactionInput = Nothing
-            Dim feeSuggestion = Await GetGasPrices1559().ConfigureAwait(False)
             Dim gasKey = If(String.IsNullOrEmpty(gasSpeed), "average", gasSpeed)
-            Dim MaxPriorityFeePerGas As BigInteger
-            If feeSuggestion.MaxPriorityFeePerGas.ContainsKey(gasKey) Then
-                MaxPriorityFeePerGas = feeSuggestion.MaxPriorityFeePerGas(gasKey)
-            Else
-                MaxPriorityFeePerGas = feeSuggestion.MaxPriorityFeePerGas("average")
+            Dim MaxPriorityFeePerGas As BigInteger = 0
+            Dim MaxFeePerGas As BigInteger = 0
+
+            If _supportsEIP1559 Then
+                Dim feeSuggestion = Await GetGasPrices1559().ConfigureAwait(False)
+                If feeSuggestion.MaxPriorityFeePerGas.ContainsKey(gasKey) Then
+                    MaxPriorityFeePerGas = feeSuggestion.MaxPriorityFeePerGas(gasKey)
+                Else
+                    MaxPriorityFeePerGas = feeSuggestion.MaxPriorityFeePerGas("average")
+                End If
+
+                MaxFeePerGas = feeSuggestion.MaxFeePerGas
             End If
 
-            Dim MaxFeePerGas As BigInteger = feeSuggestion.MaxFeePerGas
-            If coin.CoinCode.ToLower = "eth" Then
-                If coin.isBBNetwork Then
-                    ti = New TransactionInput With {
-                    .From = fromAddress,
-                    .Gas = If(gasLimit, New HexBigInteger(21000)),
-                    .GasPrice = New HexBigInteger(1),
-                    .[To] = toAddress,
-                    .Value = New HexBigInteger(BigInteger.Parse(Math.Floor(amount).ToString()))
-                    }
-                Else
-                    ti = New TransactionInput With {
+            If String.IsNullOrEmpty(coin.ContractAddress) Then
+                ti = New TransactionInput With {
                     .From = fromAddress,
                     .Gas = If(gasLimit, New HexBigInteger(21000)),
                     .GasPrice = New HexBigInteger(selectedGasPrice),
                     .[To] = toAddress,
-                    .Value = New HexBigInteger(BigInteger.Parse(Math.Floor(amount).ToString())),
-                    .MaxFeePerGas = New HexBigInteger(MaxFeePerGas),
-                    .MaxPriorityFeePerGas = New HexBigInteger(MaxPriorityFeePerGas),
-                    .Type = New HexBigInteger(TransactionType.EIP1559)
-                    }
+                    .Value = New HexBigInteger(BigInteger.Parse(Math.Floor(amount).ToString()))
+                }
+
+                If _supportsEIP1559 Then
+                    ti.MaxFeePerGas = New HexBigInteger(MaxFeePerGas)
+                    ti.MaxPriorityFeePerGas = New HexBigInteger(MaxPriorityFeePerGas)
+                    ti.Type = New HexBigInteger(TransactionType.EIP1559)
                 End If
 
                 If Nonce IsNot Nothing Then
@@ -265,31 +271,26 @@ Public Class EthBase
                 Dim svc As New FunctionMessageEncodingService(Of TransferFunction)
                 svc.SetContractAddress(coin.ContractAddress)
                 Dim func As TransferFunction
-                If coin.isBBNetwork Then
-                    func = New TransferFunction With {
-                        .[To] = toAddress,
-                        .Value = New BigInteger(amount),
-                        .GasPrice = New BigInteger(1),
-                        .Gas = If(gasLimit, New BigInteger(75000))
-                    }
-                Else
-                    func = New TransferFunction With {
-                        .[To] = toAddress,
-                        .Value = New BigInteger(amount),
-                        .GasPrice = selectedGasPrice,
-                        .Gas = If(gasLimit, New BigInteger(75000)),
-                        .MaxFeePerGas = New HexBigInteger(MaxFeePerGas),
-                        .MaxPriorityFeePerGas = New HexBigInteger(MaxPriorityFeePerGas),
-                        .TransactionType = TransactionType.EIP1559
-                    }
+                func = New TransferFunction With {
+                    .[To] = toAddress,
+                    .Value = New BigInteger(amount),
+                    .GasPrice = selectedGasPrice,
+                    .Gas = If(gasLimit, New BigInteger(75000))
+                }
+
+                If _supportsEIP1559 Then
+                    func.MaxFeePerGas = New HexBigInteger(MaxFeePerGas)
+                    func.MaxPriorityFeePerGas = New HexBigInteger(MaxPriorityFeePerGas)
+                    func.TransactionType = TransactionType.EIP1559
                 End If
+
                 If Nonce IsNot Nothing Then func.Nonce = Nonce.Value
                 ti = svc.CreateTransactionInput(func)
                 ti.From = fromAddress
             End If
             If ti IsNot Nothing Then
                 Dim res = Await SignTransaction(web3, ti, coin).ConfigureAwait(False)
-                If coin.CoinCode.ToLower <> "eth" Then
+                If Not String.IsNullOrEmpty(coin.ContractAddress) Then
                     res.Amount = amount
                     res.To = toAddress
                 End If
@@ -496,8 +497,8 @@ Public Class EthBase
 
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
-            If coin.CoinCode.ToLower = "eth" Then
-                coin.Decimals = 18
+            If coin.IsNative Then
+                coin.Decimals = _nativeCoin.Decimals
             Else
                 Dim S As New StandardTokenService(web3, coin.ContractAddress)
                 coin.Decimals = Await S.DecimalsQueryAsync.ConfigureAwait(False)
@@ -856,7 +857,7 @@ Public Class EthBase
                     End If
                 Next
             End If
-            coin = coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = "eth")
+            coin = coins.FirstOrDefault(Function(x) x.IsNative)
             If coin IsNot Nothing Then
                 If Not T.value.IsZero Then
                     Dim ev As New TransferEvent With {
@@ -908,13 +909,13 @@ Public Class EthBase
         Dim url As String
         Dim startDate = Await GetBlockDateAsync(web3, startblock).ConfigureAwait(False)
         If coin.isBBNetwork OrElse startDate.AddDays(13) > Now Then
-            If coin.CoinCode.ToLower = "eth" Then
+            If String.IsNullOrEmpty(coin.ContractAddress) Then
                 url = NodeURL & "api/ETH/mainnet/address/transactions?type=eth&fromBlock=" & startblock.ToString & "&toBlock=" & endBlock.ToString()
             Else
                 url = NodeURL & "api/ETH/mainnet/address/transactions?type=erc20&normContractAddress=" & coinContractAddress & "&fromBlock=" & startblock.ToString() & "&toBlock=" & endBlock.ToString()
             End If
         Else
-            If coin.CoinCode.ToLower = "eth" Then
+            If String.IsNullOrEmpty(coin.ContractAddress) Then
                 url = LongTimeNodeURL & "api/ETH/mainnet/address/transactions?type=eth&fromBlock=" & startblock.ToString & "&toBlock=" & endBlock.ToString()
             Else
                 url = LongTimeNodeURL & "api/ETH/mainnet/address/transactions?type=erc20&normContractAddress=" & coinContractAddress & "&fromBlock=" & startblock.ToString() & "&toBlock=" & endBlock.ToString()
@@ -1049,7 +1050,7 @@ Public Class EthBase
         Dim coinContractAddress = Nethereum.Util.AddressUtil.Current.ConvertToChecksumAddress(coin.ContractAddress)
         Dim wc As New WebClient
         Dim url As String
-        If coin.CoinCode.ToLower = "eth" Then
+        If String.IsNullOrEmpty(coin.ContractAddress) Then
             url = NodeURL & "api/ETH/mainnet/address/" & chkSumAddress & "/transactions?type=eth&fromBlock=" & startblock.ToString & "&toBlock=" & endBlock.ToString()
         Else
             url = NodeURL & "api/ETH/mainnet/address/" & chkSumAddress & "/transactions?type=erc20&normContractAddress=" & coinContractAddress & "&fromBlock=" & startblock.ToString() & "&toBlock=" & endBlock.ToString()
@@ -1141,7 +1142,7 @@ Public Class EthBase
         Dim coinContractAddress = Nethereum.Util.AddressUtil.Current.ConvertToChecksumAddress(coin.ContractAddress)
         Dim wc As New WebClient
         Dim url As String
-        If coin.CoinCode.ToLower = "eth" Then
+        If String.IsNullOrEmpty(coin.ContractAddress) Then
             url = NodeURL & "api/ETH/mainnet/address/" & chkSumAddress & "/transactions?type=eth&fromBlock=" & startblock.ToString
         Else
             url = NodeURL & "api/ETH/mainnet/address/" & chkSumAddress & "/transactions?type=erc20&normContractAddress=" & coinContractAddress & "&fromBlock=" & startblock.ToString()
@@ -1631,7 +1632,7 @@ Public Class EthBase
             'newGasSpeed = "Adjust" + TE.TxID
             newGasSpeed = maxGasSpeed
             Dim newGasPrice As BigInteger = CDec(TE.GasPrice) * 1.1D
-            Dim nextBlock = _RecommendedGasPrice("average")
+            Dim nextBlock = RecommendedGasPrice("average")
             If nextBlock > newGasPrice Then
                 newGasPrice = nextBlock
             End If
@@ -1797,6 +1798,11 @@ Public Class EthBase
 
     End Function
 
+    Public Async Function GetGasPrice() As Task(Of BigInteger)
+        Dim r = Await web3.Eth.GasPrice.SendRequestAsync().ConfigureAwait(False)
+        Return r.Value
+    End Function
+
     Public Async Function EstimateGasAsync(privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal) As Task(Of BigInteger)
         Await Log("EstimateGasAsync").ConfigureAwait(False)
         Try
@@ -1807,7 +1813,7 @@ Public Class EthBase
             End If
 
             Dim ti As TransactionInput = Nothing
-            If coin.CoinCode.ToLower = "eth" Then
+            If String.IsNullOrEmpty(coin.ContractAddress) Then
                 ti = New TransactionInput With {
                     .From = fromAddress,
                     .[To] = toAddress,
