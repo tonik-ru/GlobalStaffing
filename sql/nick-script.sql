@@ -7803,11 +7803,15 @@ begin
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'ETH','Etherium','ETH'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'USDT','Tether','ETH'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'USDT','Tether','TRX'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'ZIL','Zilla','ZIL'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'ETC','Etherium Classic','ETC'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBUSDC','BB Circle','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBUSDT','BB Tether','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBETH','BB Etherium','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBBTC','BB Bitcoin','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBWBTC','BB Wrapped Bitcoin','BB'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBZIL','BB Zilla','BB'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBETC','BB Etherium Classic','BB'
 
 	INSERT INTO dbo.customerCoinCode
 	(
@@ -8260,6 +8264,192 @@ as
 
 insert into userCustomerVisit 
 select @userID,getdate(),@customerID 
+GO
+
+ALTER proc [dbo].[spSaveInvoice]
+	@id int,
+	@customerID int,
+	@addressID int = null,
+	@exchangeFee decimal(18,2) = null,
+	@networkFee money = null,
+	@discount money = null,
+	@shipping money = null,
+	@tax money = null,
+	@memo nvarchar(max) = null,
+	@attachment nvarchar(50) = null,
+	@transactionID int = null,
+	@invoiceType int = null,
+	@accountingSyncDate datetime = null,
+	@accountingError nvarchar(max) = null,
+	@accountingID int = null,
+	@accountingDocId nvarchar(50) = null,
+	@attachmentID nvarchar(50) = null,
+	@approveStatus int = null,
+	@approveBy int = null,
+	@approveDate datetime = null,
+
+	@dueDate datetime = null,
+	@invoiceDate datetime = null,
+	@expirationDate datetime = null,
+	@toAccountID int = null,
+	@fromCustomerID int = null,
+	@publicInvoiceID nvarchar(300) = null,
+	@taskID int = null,
+
+	@deleteItems bit = null,
+	@deletePaymentMethods bit = null,
+	@groupNameExists bit = null
+as
+
+if @deleteItems = 1
+begin
+	if exists(select 1 from transactions where externalPrivateInvoiceID = @id)
+		THROW 50000,'UVE:Invoice used as Private',1
+
+	update payoutInvoice set deleteDate = getdate() where id = @id
+	update transactions set externalPublicInvoiceID = null where externalPublicInvoiceID = @id
+	update transactions set internalInvoiceID = null where internalInvoiceID = @id
+	update transactions set externalSalesInvoiceID = null where externalSalesInvoiceID = @id
+end
+
+if @id <= 0
+begin
+	if @addressID is null and @transactionID is not null
+	begin
+		declare @tType int
+		select @tType = type from transactions where id = @transactionID 
+
+		if @invoiceType = 1
+			select @addressID = addressID  
+			from destinationProfile 
+			where (
+					(@tType in(1,8) and  incomingTransfer=1) --incoming income
+					or 
+					(@tType in(2,3,10) and  incomingTransfer=2) --service fees
+				 )
+			and customerID= @customerID 
+			and profileType = 1 --wallet/wallet
+		else if @invoiceType = 2
+			select @addressID = publicAddressID   
+			from destinationProfile 
+			where (
+					(@tType in(1,8) and  incomingTransfer=1) --incoming income
+					or 
+					(@tType in(2,3,10) and  incomingTransfer=2) --service fees
+				 )
+			and customerID= @customerID 
+			and profileType = 1 --wallet/wallet
+		else
+			select @addressID = addressID 
+			from transactions t inner join destinationProfile d on d.id = t.destinationProfileID and t.id = @transactionID 
+	end
+
+	if @invoiceType = 1 and @addressID is null and @fromCustomerID is null
+		RAISERROR (N'UVE:Recipient Address missing', 16, 1)
+	else if @addressID is null and @fromCustomerID is null
+		select @id = 0
+	else
+	begin		 
+		insert into payoutInvoice (
+			customerID,
+			addressID,
+			exchangeFee,
+			networkFee,
+			discount,
+			shipping,
+			tax,
+			memo,
+			attachment,
+			dueDate,
+			invoiceDate,
+			expirationDate,
+			toAccountID,
+			fromCustomerID,
+			publicInvoiceID, 
+			createDate,
+			taskID,
+			taskCreateDate,
+			groupNameExists,
+			accountingID,
+			accountingSyncDate,
+			accountingDocId)
+		select @customerID,
+			@addressID,
+			@exchangeFee,
+			@networkFee,
+			@discount,
+			@shipping,
+			@tax,
+			@memo,
+			@attachment,
+			@dueDate,
+			@invoiceDate,
+			@expirationDate,
+			@toAccountID,
+			@fromCustomerID,
+			@publicInvoiceID,
+			getdate(),
+			@taskID,
+			case when @taskID is null then null else getdate() end,
+			@groupNameExists,
+			@accountingID,
+			@accountingSyncDate,
+			@accountingDocId
+
+		select @id = SCOPE_IDENTITY()
+
+		if @fromCustomerID is null and @transactionID is not null
+		begin
+			if @invoiceType = 1
+				update transactions set externalPrivateInvoiceID = @id where id = @transactionID 
+			else if @invoiceType = 2
+				update transactions set externalPublicInvoiceID = @id where id = @transactionID 
+			else if @invoiceType = 3
+				update transactions set externalSalesInvoiceID = @id where id = @transactionID 
+			else if @invoiceType = 4
+				update transactions set internalInvoiceID = @id where id = @transactionID 
+		end
+	end
+end
+else if  isnull(@deleteItems,0) = 0
+	update payoutInvoice set
+		exchangeFee = isnull(@exchangeFee,exchangeFee),
+		networkFee = isnull(@networkFee,networkFee),
+		discount = isnull(@discount,discount),
+		shipping = isnull(@shipping,shipping),
+		tax = isnull(@tax,tax),
+		memo = isnull(@memo,memo),
+		attachment = isnull(@attachment,attachment),
+		accountingSyncDate = isnull(@accountingSyncDate, accountingSyncDate),
+		accountingError = isnull(@accountingError,accountingError),
+		accountingID = isnull(@accountingID,accountingID),
+		accountingDocId  = isnull(@accountingDocId,accountingDocId),
+		attachmentID = isnull(@attachmentID,attachmentID),
+		approveStatus = isnull(@approveStatus,approveStatus),
+		approveBy = isnull(@approveBy,approveBy),
+		approveDate = isnull(@approveDate,approveDate),
+		dueDate = isnull(@dueDate,dueDate),
+		invoiceDate = isnull(@invoiceDate,invoiceDate),
+		expirationDate = isnull(@expirationDate,expirationDate),
+		toAccountID = isnull(@toAccountID,toAccountID),
+		fromCustomerID = isnull(@fromCustomerID,fromCustomerID),
+		publicInvoiceID = isnull(@publicInvoiceID,publicInvoiceID), 
+		addressID = isnull(@addressID,addressID),
+		taskID = isnull(@taskID,taskID),
+		taskCreateDate = case when @taskID is not null then getdate() else taskCreateDate end,
+		updatedate = getdate()
+	where id = @id
+
+if @deleteItems = 1
+	delete from payoutInvoiceItem where invoiceID = @id
+
+if @deletePaymentMethods = 1
+begin
+	update payoutInvoice set taskID=null, taskCreateDate=null where id = @id
+	update payoutInvoicePaymentMethod set deletedDate = getdate() where invoiceID = @id
+end
+
+select 'id' = @id
 GO
 
 ALTER   proc [dbo].[spSaveInvoicePaymentMapping]

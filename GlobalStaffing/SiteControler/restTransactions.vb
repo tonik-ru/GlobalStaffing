@@ -526,7 +526,6 @@ Public Class restTransactions
             Dim params As New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", inv.id))
             params.Add(New SqlParameter("@customerID", 0))
-            params.Add(New SqlParameter("@taskID", DBNull.Value))
             params.Add(New SqlParameter("@deletePaymentMethods", 1))
             Dim DT = DB.ExecuteDT(CN, "spSaveInvoice", params.ToArray)
         Else
