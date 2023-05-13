@@ -17,6 +17,13 @@ Public Class Crypto
             Return _Eth
         End Get
     End Property
+    Private Shared Sub Log(text As String)
+        Try
+            IO.File.AppendAllText($"c:\log\Crypto-{DateTime.Now:yyyy-MM-dd}.txt", Now & vbTab & text & vbCrLf)
+        Catch
+
+        End Try
+    End Sub
 
     Shared Sub New()
         SafeRegisterAccessor(CryptoCoin.NetworkTron, Function() BlockchainAccessorFactory.GetTronAccessor())
@@ -58,7 +65,7 @@ Public Class Crypto
                 blockchainAccessors.Add(network, accessor)
             End If
         Catch ex As Exception
-
+            Log(ex.ToString())
         End Try
     End Sub
 
