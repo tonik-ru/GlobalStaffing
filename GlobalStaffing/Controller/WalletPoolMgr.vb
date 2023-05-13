@@ -13,11 +13,11 @@ Public Class WalletPoolMgr
     Shared Function Load() As Threading.Tasks.Task
         Dim t = Threading.Tasks.Task.Run(Async Function()
                                              Await PrepareWalletsAsync("ETH").ConfigureAwait(False)
-                                             'Await PrepareWalletsAsync("BTC").ConfigureAwait(False)
+                                             Await PrepareWalletsAsync("BTC").ConfigureAwait(False)
                                              'Await PrepareWalletsAsync("LTC").ConfigureAwait(False)
                                              Await PrepareWalletsAsync("TRX").ConfigureAwait(False)
-                                             'Await PrepareWalletsAsync("ZIL").ConfigureAwait(False)
-                                             'Await PrepareWalletsAsync("ETC").ConfigureAwait(False)
+                                             Await PrepareWalletsAsync("ZIL").ConfigureAwait(False)
+                                             Await PrepareWalletsAsync("ETC").ConfigureAwait(False)
                                          End Function)
 
         Return T
@@ -130,8 +130,9 @@ Public Class WalletPoolMgr
         End Try
 
         If retryPull Then
-            If StackLevel > 80 Then
-                Throw New Exception("PrepareWalletsAsync unsuccessful after 80 tries")
+            If StackLevel > 30 Then
+                IO.File.AppendAllText("c:\log\GlobalStaffingWalletPrep.txt", Now & " - PrepareWalletsAsync unsuccessful after 30 tries" & vbCrLf)
+                Throw New Exception("PrepareWalletsAsync unsuccessful after 30 tries")
             End If
 
             Await Threading.Tasks.Task.Delay(10000).ConfigureAwait(False)
@@ -186,7 +187,7 @@ Public Class WalletPoolMgr
                 cache.Remove("lockWallets-" & network)
                 Await Load().ConfigureAwait(False)
                 retryPull = True
-                retryPulldelay = 0
+                retryPulldelay = 2
             Else
                 For Each key As CachedObjectId In result
                     Dim basket As WalletBasket = CType(key.Value, WalletBasket)
@@ -221,8 +222,10 @@ Public Class WalletPoolMgr
         End Try
 
         If retryPull Then
-            If StackLevel > 80 Then
-                Throw New Exception("GetWalletsAsync unsuccessful after 80 tries")
+            If StackLevel > 30 Then
+                IO.File.AppendAllText("c:\log\GlobalStaffingWalletPrep.txt", Now & " - GetWalletsAsync unsuccessful after 30 tries" & vbCrLf)
+                cache.Remove("lockWallets-" & network)
+                Throw New Exception("GetWalletsAsync unsuccessful after 30 tries")
             End If
 
             Await Threading.Tasks.Task.Delay(retryPulldelay * 1000).ConfigureAwait(False)
