@@ -354,6 +354,7 @@ Namespace BlockchainAccess.Zil
                 Dim curBlock = startBlock + CULng(i)
                 Dim txs = Await Executor.ExecuteWithRetryAsync(Function() _apiClient.GetBlockTransactions(curBlock), 3).ConfigureAwait(False)
                 If txs.error IsNot Nothing AndAlso txs.error.code = -1 Then Continue For
+                If txs.error IsNot Nothing Then Throw New NodeNotReadyException()
 
                 Dim blockInfo = Await Executor.ExecuteWithRetryAsync(Function() _apiClient.GetBlockInfo(curBlock), 3).ConfigureAwait(False)
 
