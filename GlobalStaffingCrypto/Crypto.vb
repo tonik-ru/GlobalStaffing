@@ -713,8 +713,10 @@ Public Class Crypto
             wallet = Bitcoin.CreateWallet()
         ElseIf coinCode.ToLower.StartsWith("bb") Then
             wallet = bbEth.CreateWallet()
-        Else
+        ElseIf coinCode.ToLower() = CryptoCoin.NetworkEth.ToLower() Then
             wallet = Eth.CreateWallet()
+        Else
+            Throw New ApplicationException($"Not supported coin: {coinCode}")
         End If
         Return wallet
     End Function
