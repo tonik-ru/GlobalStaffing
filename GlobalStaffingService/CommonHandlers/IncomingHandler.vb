@@ -156,6 +156,10 @@ Public Class IncomingHandler
                 Return 7
             Case "BB"
                 Return 10
+            Case CryptoCoin.NetworkZil
+                Return 4
+            Case CryptoCoin.NetworkEtc
+                Return 7
             Case Else
                 Return 0
         End Select
