@@ -153,13 +153,9 @@ Public Class IncomingHandler
             Case "BTC"
                 Return 1
             Case "ETH"
-                Return 7
+                Return 7 'WHY? i dont think we need this. DelayedDepth is enough
             Case "BB"
                 Return 10
-            Case CryptoCoin.NetworkZil
-                Return 4
-            Case CryptoCoin.NetworkEtc
-                Return 7
             Case Else
                 Return 0
         End Select
@@ -177,6 +173,10 @@ Public Class IncomingHandler
                 Return 20
             Case "LTC"
                 Return 1
+            Case CryptoCoin.NetworkZil
+                Return 4
+            Case CryptoCoin.NetworkEtc
+                Return 6
             Case Else
                 Return 0
         End Select
