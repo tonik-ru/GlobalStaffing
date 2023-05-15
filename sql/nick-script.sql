@@ -8,6 +8,13 @@ if not exists (select * from transactionType where id=13)
 	insert transactionType(id,name) select 13,'Account Closing'
 go
 
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customer') and name='inactiveDate')
+	alter table customer add inactiveDate datetime null
+GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('etherToken') and name='preserveWallet')
+	alter table etherToken add preserveWallet nvarchar(128) null
+GO
+
 if not exists (select top 1 1 from sys.tables where name='announcement')
 begin
 	CREATE TABLE dbo.announcement
@@ -3174,7 +3181,7 @@ SET NOCOUNT ON;
 						left join proxyZoneItem zi on customerApp.proxyID = zi.id 
 					where customerApp.id in (select min(id) id from customerApp where exchangeID = 2 and deleteDate is null group by customerID)) as coinbaseApps on c.id = coinbaseApps.customerID 
 
-	select cc.*, et.contractAddress, et.decimals, et.bbCoinCode, et.bbContractAddress, et.isCredit, et.creditCustomerID  
+	select cc.*, et.contractAddress, et.decimals, et.bbCoinCode, et.bbContractAddress, et.isCredit, et.creditCustomerID, et.preserveWallet
 	from dbo.customerCoinCode cc
 	inner join @customerSubject s on cc.customerID = s.customerID
 	inner join etherToken et on cc.coinCode = et.coinCode and cc.network = et.network  
@@ -7980,6 +7987,7 @@ begin
 		  ,accountingProxyPrivateID = case when @accountingProxyPrivateID=-1 then null else isnull(@accountingProxyPrivateID,accountingProxyPrivateID) end
 		  ,accountingProxyPublicID= case when @accountingProxyPublicID=-1 then null else isnull(@accountingProxyPublicID,accountingProxyPublicID) end
 		  ,activeStatus = isnull(@activeStatus,activeStatus)
+		  ,inactiveDate = case when @activeStatus = 1 then null else inactiveDate end
 		  ,historyDays = isnull(@historyDays,historyDays)
 		  ,backupWalletETH = isnull(@backupWalletETH,backupWalletETH)
 		  ,backupWalletBTC = isnull(@backupWalletBTC,backupWalletBTC)
@@ -8719,4 +8727,92 @@ BEGIN CATCH
     ROLLBACK TRAN;
 	THROW
 END CATCH
+GO
+
+ALTER PROCEDURE [dbo].[spSaveBBCoinBook] @id BIGINT
+   ,@customerID INT = NULL
+   ,@createDate DATETIME = NULL
+   ,@opCode TINYINT = NULL
+   ,@coinCode NVARCHAR(20) = NULL
+   ,@address NVARCHAR(50) = NULL
+   ,@amount DECIMAL(38, 18) = NULL
+   ,@taskID INT = NULL
+   ,@txID NVARCHAR(300) = NULL
+   ,@confirmStatus TINYINT = 1
+   ,@parentTransactionID INT = NULL
+   ,@opTxId NVARCHAR(300) = NULL
+AS
+BEGIN
+	if @id <= 0 and exists(select top 1 1 from bbCoinBook where @customerID =customerID and @opCode=opCode and @txid=txID)
+		select @id=id from bbCoinBook where @customerID =customerID and @opCode=opCode and @txid=txID
+    IF @id <= 0
+    BEGIN
+        INSERT INTO dbo.bbCoinBook (customerID, createDate, opCode, coinCode, [address], amount, taskID, txID, updateDate, confirmStatus, parentTransactionID, opTxId)
+        SELECT @customerID
+           ,ISNULL(@createDate, GETDATE())
+           ,@opCode
+           ,@coinCode
+           ,@address
+           ,@amount
+           ,@taskID
+           ,@txID
+           ,GETDATE()
+           ,@confirmStatus
+           ,@parentTransactionID
+           ,@opTxId;
+        SELECT @id = SCOPE_IDENTITY();
+    END;
+    ELSE
+    BEGIN
+        UPDATE dbo.bbCoinBook
+        SET confirmStatus = ISNULL(@confirmStatus, confirmStatus)
+           ,opTxId = ISNULL(@opTxId, opTxId)
+        WHERE id = @id;
+    END;
+
+    SELECT @id id;
+END;
+GO
+
+create or alter proc spGetInactiveCustomers
+as
+-- mark customers were inactive and having last logged in users less than 6 months ago as active again
+	--update customer
+ --   set inactiveDate = null
+ --   from (select customerID,max(dt) lastVisit from userCustomerVisit where dt is not null group by customerID) v
+ --   where customer.deleteDate is null and customer.inactiveDate is not null and customer.id=v.customerID and dateadd(mm,-6,getdate()) <v.lastVisit
+-- mark customers were active and having last logged in customers more then 6 months ago or even never logged in
+    update customer
+    set inactiveDate = getdate(), activeStatus = 2
+    from (select customerID,max(dt) lastVisit from userCustomerVisit group by customerID) v
+    where customer.deleteDate is null and customer.inactiveDate is null and customer.id=v.customerID and ((v.lastVisit is null and dateadd(mm,-6,getdate())<startDate) or dateadd(mm,-6,getdate()) >v.lastVisit)
+-- return inactive customers
+    select c.id,c.inactiveDate, v.lastVisit
+    from customer c
+    left join (select customerID,max(dt) lastVisit from userCustomerVisit where dt is not null group by customerID) v on c.id=v.customerID
+    where c.deleteDate is null and c.inactiveDate is not null
+GO
+
+ALTER proc [dbo].[spGetCustomerCoinCode]
+as
+	select cc.coinCode, cc.network , et.contractAddress, et.decimals, et.bbCoinCode, et.bbContractAddress, et.isCredit, et.creditCustomerID, et.preserveWallet
+	from dbo.customerCoinCode cc
+	left outer join etherToken et on cc.coinCode = et.coinCode and cc.network = et.network 
+	group by cc.coinCode, cc.network, et.contractAddress, et.decimals, et.bbCoinCode, et.bbContractAddress, et.isCredit, et.creditCustomerID, et.preserveWallet
+GO
+
+create or alter proc spGetUnusedApplicant
+@customerID int
+as
+
+declare @userID int, @applicantID nvarchar(50)
+select @userID = u.id, @applicantID = f.applicantID from customer c 
+inner join users u on c.masterUserID =u.id
+inner join kycField f on u.id=f.userID 
+where c.id = @customerID
+
+if @applicantID is not null and exists(select 1 from customer c where c.deleteDate is null and  c.id != @customerID and masterUserID = @userID)
+	set @applicantID = null
+
+select 'userID' = @userID, 'applicantID' = @applicantID
 GO
