@@ -143,8 +143,8 @@ export const handleInvite = async (type: string) => {
 		loginScreen('login');
 		loginState('login');
 	} else {
-		// loginScreen('register');
-		goto(`/register?invite=${encodeURIComponent(state[0])}`);
+		// goto(`/register?invite=${encodeURIComponent(state[0])}`);
+		goto(`/register?invite=${state[0]}`);
 	}
 };
 
@@ -170,7 +170,8 @@ export const loadState = async (state: any) => {
 		// PASSWORD RESET
 		loginScreen('login');
 		let resetCode = state.params.reset;
-		resetCode = encodeURIComponent(resetCode);
+		// resetCode = encodeURIComponent(resetCode);
+		resetCode = resetCode;
 		await loginState('recover');
 		const _LoginInterface = get(LoginInterface);
 		_LoginInterface.states.passResetCode = resetCode;
@@ -180,7 +181,8 @@ export const loadState = async (state: any) => {
 	} else if (state && state.params && state.params.temp) {
 		// LOGIN WITH TEMPORARY CREDENTIALS (BY LINK)
 		let tempData = state.params.temp;
-		tempData = encodeURIComponent(tempData);
+		// tempData = encodeURIComponent(tempData);
+		tempData = tempData;
 		const response = await fetch.POSTJSON('usersTempInfo', tempData);
 		if (response && response.ok) {
 			loginScreen('login');
@@ -196,7 +198,6 @@ export const loadState = async (state: any) => {
 		}
 	} else if (state && state.params && (state.params.reset2fa !== undefined || state.params.resetq !== undefined)) {
 		// RESET 2FA BY LINK
-		// reset2faKey = encodeURIComponent(state.params.reset2fa);
 		if (account.isLoggedIn) {
 			const _Login = new Login();
 			await _Login.userLogin();
@@ -305,7 +306,8 @@ export class Register {
 		}
 
 		if (params.invite) {
-			this.passObj['inviteData'] = encodeURIComponent(params.invite);
+			// this.passObj['inviteData'] = encodeURIComponent(params.invite);
+			this.passObj['inviteData'] = params.invite;
 		}
 
 		const response = await fetch.POSTJSON('usersRegister', this.passObj);
@@ -575,19 +577,22 @@ export class Login {
 		}
 
 		if (params.invite) {
-			this.passObj['inviteData'] = encodeURIComponent(params.invite);
+			// this.passObj['inviteData'] = encodeURIComponent(params.invite);
+			this.passObj['inviteData'] = params.invite;
 			removeURLQuery('invite');
 		}
 
 		this.passObj['twoFArr'] = undefined;
 		if (params.reset2fa || this.new2FArr) {
-			this.new2FArr = this.new2FArr ? this.new2FArr : encodeURIComponent(params.reset2fa);
+			// this.new2FArr = this.new2FArr ? this.new2FArr : encodeURIComponent(params.reset2fa);
+			this.new2FArr = this.new2FArr ? this.new2FArr : params.reset2fa;
 			this.passObj['twoFArr'] = this.new2FArr;
 			removeURLQuery('reset2fa');
 		}
 
 		if (params.resetq) {
-			this.passObj['qr'] = encodeURIComponent(params.resetq);
+			// this.passObj['qr'] = encodeURIComponent(params.resetq);
+			this.passObj['qr'] = params.resetq;
 			removeURLQuery('resetq');
 		}
 

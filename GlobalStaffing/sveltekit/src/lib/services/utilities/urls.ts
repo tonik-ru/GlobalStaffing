@@ -86,6 +86,7 @@ export const getEntries = (params: URLSearchParams, spread = false) => {
 	const rawQueryString = getRawQueryString(url);
 	const parameters = parseQueryString(rawQueryString);
 
+	// NOT USING params.entries()) because it decrypts parameters which is not what we want, URLSearchParams always decrypts parameters
 	for (const key in parameters) {
 		if (parameters.hasOwnProperty(key)) {
 			//   console.log(key, params[key]);
