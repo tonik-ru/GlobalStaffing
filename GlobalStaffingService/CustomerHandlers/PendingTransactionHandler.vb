@@ -1909,14 +1909,14 @@ Public Class PendingTransactionHandler
             Dim detail = completedLst.LastOrDefault(Function(x) x.isGas = False AndAlso (x.Status.HasValue = False OrElse x.Status = True) AndAlso x.fromCoinCode.ToLower = toCoin.CoinCode.ToLower)
             Dim TE As New TransferEvent(toCoin, If(detail IsNot Nothing, detail.txID, If(toCoin.isbbEthBlockchain, T.txIDBB, T.txID))) With {.RawTx = detail?.rawTx, .[To] = T.toAddress}
             Dim feeAmount As Decimal = 0
-
+            Dim iaDT As DataTable = Nothing
             If Wto IsNot Nothing AndAlso Wfrom IsNot Nothing AndAlso (Wto.typeID = GlobalStaffing.eAccountType.InterestWalet OrElse Wfrom.typeID = GlobalStaffing.eAccountType.InterestWalet) Then
                 'interest account
                 Dim pl As New List(Of SqlParameter)
                 pl.Add(New SqlParameter("@customerID", CustomerID))
                 pl.Add(New SqlParameter("@type", If(Wto.typeID = eAccountType.InterestWalet, eInvestTransactionType.Deposit, eInvestTransactionType.Withdrawal)))
                 pl.Add(New SqlParameter("@parentTransactionID", T.id))
-                Dim iaDT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetInvestTransaction", pl.ToArray).ConfigureAwait(False)
+                iaDT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetInvestTransaction", pl.ToArray).ConfigureAwait(False)
                 If iaDT.Rows.Count > 0 Then
                     If iaDT.Rows(0)("typeID") = eInvestTransactionType.Deposit Then
                         If iaDT.Rows(0)("confirmStatus") = eTransactionStatus.Complete Then
@@ -2025,7 +2025,8 @@ Public Class PendingTransactionHandler
                     If TE.Coin.IsNative Then
                         T.fromAmount = CDec(details.amount) / CDec(Math.Pow(10, TE.Coin.Decimals)) + FeeHelper.GetGasAmount(details, TE.Coin)
                         pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
-                    Else
+                    ElseIf iaDT Is Nothing OrElse iaDT.Rows.Count = 0 OrElse iaDT.Rows(0)("typeID") = eInvestTransactionType.Deposit Then
+
                         Dim gasUsedFiat As Decimal = Await FeeHelper.GetGasFiat(details, TE.Coin, FiatCode).ConfigureAwait(False)
 
                         feeAmount = Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat).Amount
@@ -2247,8 +2248,6 @@ Public Class PendingTransactionHandler
                 Dim detail = T.Details.LastOrDefault(Function(x) String.Compare(x.txID, TE.TxID, True) = 0)
                 Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, If(newConfirmStatus = eTransactionStatus.Cancelled, eTransactionStatus.Pending, eTransactionStatus.Complete), detail).ConfigureAwait(False)
             End If
-
-
 
             Dim skipFakeRefund As Boolean = False
 

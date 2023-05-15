@@ -4,11 +4,14 @@ Imports System.Configuration
 Imports System.Data.SqlClient
 Imports System.Net
 Imports System.Security.Cryptography
+Imports System.ServiceModel.Configuration
+Imports System.Web.UI.WebControls
 Imports GlobalStaffing
 Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffing.CustClosing
 Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto
+Imports SumSub
 
 <WorkingPeriod(60)>
 Public Class CustomerClosingHandler
@@ -20,11 +23,13 @@ Public Class CustomerClosingHandler
     Private _custService As CustomerService
     Private _custClosingService As CustomerClosingService
     Private _transactionsService As TransactionsService
+    Private dormantLastDate As DateTime
 
     Public Sub New()
         _custService = ServiceFactory.GetCustomerService()
         _transactionsService = ServiceFactory.GetTransactionsService()
         _custClosingService = ServiceFactory.GetCustomerClosingService()
+        dormantLastDate = DateTime.MinValue
     End Sub
 
     Protected Overrides Async Function RunAsync() As Task
@@ -57,12 +62,83 @@ Public Class CustomerClosingHandler
                 Logger.Log("CustomerClosingHandler", New Exception($"Closing Id: {t.Id}, Step: {t.ConfirmStatus}", ex))
             End Try
         Next
+        'Await CheckDormantCustomers(tasks).ConfigureAwait(False)
+    End Function
+
+    Private Async Function CheckDormantCustomers(tasks As List(Of CustomerClosing)) As Task
+        If dormantLastDate >= Today Then Return
+        Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spGetInactiveCustomers").ConfigureAwait(False)
+        For Each R In dt.Select()
+            Dim customerID = GlobalStaffing.Common.ConvertInteger(R("id"))
+            If tasks.Exists(Function(x) x.CustomerId = customerID) Then Continue For
+
+            If GlobalStaffing.Common.ConvertDate(R("inactiveDate")).AddYears(1) < Now Then ' 6 months to  inactive + 12 months to dormant
+                If GlobalStaffing.Common.ConvertDate(R("inactiveDate")).AddMonths(30) < Now Then ' 18 months to dormant + 18 months to removal
+                    Await AssignCustomerClosing(customerID).ConfigureAwait(False)
+                Else
+                    Await DustAccounts(customerID).ConfigureAwait(False)
+                End If
+            End If
+        Next
+
+    End Function
+
+    Private Async Function AssignCustomerClosing(customerID As Integer) As Task
+        Dim apps = GetAppsForCustomer(customerID)
+        Dim cc As New CustomerClosing() With {
+            .Id = 0,
+            .ConfirmStatus = 0,
+            .CustomerId = customerID,
+            .Details = New List(Of CustomerClosingDetails),
+            .CreatedByUserId = 0
+            }
+
+        Await _custClosingService.SaveAsync(cc).ConfigureAwait(False)
+
+        For Each A In apps
+            If Not String.IsNullOrEmpty(A.apiKey) OrElse (String.IsNullOrEmpty(A.secretKeyID) AndAlso String.IsNullOrEmpty(A.bbSecretKeyID)) Then Continue For
+            Dim coin = CoinList.FindCoin(A.bankName, A.Network)
+            Dim d = New CustomerClosingDetails With {
+                .CustomerClosingId = cc.Id,
+                .CustomerAppId = A.ID,
+                .WithdrawalAddress = coin.preserveWallet
+                }
+            cc.Details.Add(d)
+            Await _custClosingService.SaveDetailsAsync(d).ConfigureAwait(False)
+        Next
+        cc.ConfirmStatus = eCustomerClosingStatus.Step1
+
+        Await _custClosingService.SaveAsync(cc).ConfigureAwait(False)
+
+    End Function
+
+    Private Async Function DustAccounts(customerID As Integer) As Task
+        Dim apps = GetAppsForCustomer(customerID)
+        Dim feeCache = New Dictionary(Of String, Decimal)
+        For Each A In apps
+            If Not String.IsNullOrEmpty(A.apiKey) OrElse (String.IsNullOrEmpty(A.secretKeyID) AndAlso String.IsNullOrEmpty(A.bbSecretKeyID)) Then Continue For
+            Dim ab = Await GetAppBalance(A).ConfigureAwait(False)
+            ab.AmountFiat = Await CoinRates.ConvertAmountAsync(A.bankName, "USD", ab.AmountCoin).ConfigureAwait(False)
+
+            If feeCache.ContainsKey(A.bankName.ToLower()) = False Then
+                feeCache(A.bankName.ToLower()) = GasMgr.NetworkFeeV2(A.bankName, A.Network, eTransferSpeed.Fast)
+            End If
+            If ab.AmountFiat < feeCache(A.bankName.ToLower()) * 2 Then Continue For
+            If ab.AmountCoinPending <> 0 Then Continue For
+            Dim coin = CoinList.FindCoin(A.bankName, A.Network)
+            Await CreateTransferToExternal(A, New CustomerClosingDetails() With {.Id = 0, .WithdrawalAddress = coin.preserveWallet}, "Dormant account preserve coins").ConfigureAwait(False)
+        Next
 
     End Function
 
     Private Sub LoadAppsForCustomer(customerId As Integer)
-        _apps = SessionBasket.Apps(customerId).Select.Select(Function(x) New CustomerApp(x, "")).ToList()
+        _apps = GetAppsForCustomer(customerId)
     End Sub
+
+    Private Function GetAppsForCustomer(customerID As Integer) As List(Of CustomerApp)
+        Return SessionBasket.Apps(customerID).Select.Select(Function(x) New CustomerApp(x, "")).ToList()
+    End Function
+
 
     'estimate fees and send funds to primary wallet if we dont have enough on gas account
     Private Async Function ProcessStep1(cc As CustomerClosing) As Task
@@ -106,6 +182,7 @@ Public Class CustomerClosingHandler
             Dim ab = Await GetAppBalance(app).ConfigureAwait(False)
             Dim amountCoin = ab.AmountCoin
             If amountCoin <= 0 Then Continue For ' Customer pays transaction fee. send even if amount less than fee.
+            d.AmountCoin = amountCoin
 
             Await CreateTransferToExternal(app, d).ConfigureAwait(False)
         Next
@@ -223,7 +300,10 @@ Public Class CustomerClosingHandler
     End Function
     Private Async Function ProcessStep9(cc As CustomerClosing) As Task
         Try
+            Await SumSubDelete(cc).ConfigureAwait(False)
+
             Await DeleteCustomer(cc.Id).ConfigureAwait(False)
+
             cc.ConfirmStatus = eCustomerClosingStatus.Finished
             Await _custClosingService.SaveStatus(cc).ConfigureAwait(False)
             Logger.Info("CustomerClosingHandler", $"Closing Id: {cc.Id}. Customer marked deleted")
@@ -231,6 +311,16 @@ Public Class CustomerClosingHandler
             Logger.Log("CustomerClosingHandler.ProcessStep9", ex)
         End Try
 
+    End Function
+
+    Private Async Function SumSubDelete(cc As CustomerClosing) As Task
+        Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetUnusedApplicant", {New SqlParameter("@customerID", cc.CustomerId)}).ConfigureAwait(False)
+        Dim applicantID As String = GlobalStaffing.Common.ConvertString(dt.Rows(0)("applicantID"))
+        If String.IsNullOrEmpty(applicantID) Then Return
+        Dim appToken = ConfigurationManager.AppSettings.Item("sumSubToken")
+        Dim appSecret = ConfigurationManager.AppSettings.Item("subSubSecret")
+        Dim sumSubClient As SumSubClient = New SumSubClient(appToken, appSecret, ("0" = ConfigurationManager.AppSettings.Item("sumSubEnv")))
+        Await sumSubClient.ChangingTopLevelInfoAsync(applicantID, delete:=True).ConfigureAwait(False)
     End Function
 
     Private Async Function DeleteCustomer(id As Integer) As Task
@@ -390,7 +480,7 @@ Public Class CustomerClosingHandler
         cc.ConfirmStatus = eCustomerClosingStatus.Step5
     End Function
 
-    Private Async Function CreateTransferToExternal(app As CustomerApp, det As CustomerClosingDetails) As Task
+    Private Async Function CreateTransferToExternal(app As CustomerApp, det As CustomerClosingDetails, Optional notes As String = "") As Task
         Dim dstProfile = (Await SessionBasket.ProfilesForCustomerAsync(app.customerID).ConfigureAwait(False)).Tables(0).Select().Select(Function(x) New DestinationProfile(x)).First()
 
         'Dim ab = Await GetAppBalance(app)
@@ -411,18 +501,23 @@ Public Class CustomerClosingHandler
             .Add("fromAmount", -100) _
             .Add("createBy", DBNull.Value) _
             .Add("confirmStatus", eTransactionStatus.Pending) _
-            .Add("notes", $"Customer closing")
+            .Add("notes", If(String.IsNullOrEmpty(notes), $"Customer closing", notes))
 
         Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spSaveTransaction", pl1).ConfigureAwait(False)
         Dim transactionId = dt.Rows(0).Field(Of Integer)("id")
         det.TransactionId = transactionId
 
-        Dim pl = ParametersList.Create("id", det.Id) _
-            .Add("transactionId", det.TransactionId)
+        If det.Id > 0 Then
 
-        Await SaveCustomerClosingDetailsAsync(pl).ConfigureAwait(False)
+            Dim pl = ParametersList.Create("id", det.Id) _
+                .Add("transactionId", det.TransactionId)
 
-        Logger.Info("CustomerClosingHandler", $"Created tx id: {det.TransactionId}, CustomerClosing Id: {det.CustomerClosingId}, Amount: {det.AmountCoin}")
+            Await SaveCustomerClosingDetailsAsync(pl).ConfigureAwait(False)
+
+            Logger.Info("CustomerClosingHandler", $"Created tx id: {det.TransactionId}, CustomerClosing Id: {det.CustomerClosingId}, Amount: -100")
+        Else
+            Logger.Info("CustomerClosingHandler", $"Created tx id: {det.TransactionId}, Dusting dormant , Amount: -100")
+        End If
     End Function
 
     Private Async Function FindGasReplenishmentTransactions(cc As CustomerClosing, primaryWallet As String) As Task(Of List(Of Transaction))

@@ -4,6 +4,7 @@ Imports System.Threading
 Imports GlobalStaffing
 Imports GlobalStaffing.Core
 Imports GlobalStaffingCrypto.Core
+Imports GlobalStaffingService.HandlerBase
 Imports GlobalStaffingService.Model
 
 Public MustInherit Class CommonHandlerBase
@@ -33,6 +34,13 @@ Public MustInherit Class CommonHandlerBase
             Dim timestamp = Stopwatch.GetTimestamp()
             Dim last As Long = 0
             Dim lastDate As Date
+
+            If type = "GlobalStaffingService.CommonPendingTransactionHandler" Then
+                Dim cache As NamedCache = CacheFactory.GetCache(GlobalStaffing.Common.VaultCacheName)
+                If cache.Retrieve("ImmediateTransactionIsWaiting", False) IsNot Nothing Then
+
+                End If
+            End If
 
             'this is just a safety trigger. we have the same check in Service1
             If Not ((startTime.HasValue AndAlso Now.TimeOfDay >= startTime.Value AndAlso (Not LastDateRun.TryGetValue(type, lastDate) OrElse lastDate < Today)) _
@@ -151,5 +159,7 @@ Public MustInherit Class CommonHandlerBase
             Return dsApps.Tables(0).Select($"archiveDate is null and id in({appIDs})").Select(Function(R) New CustomerApp(R, "")).ToList()
         End If
     End Function
+
+    Public Property SubTask As New TaskStack
 
 End Class

@@ -1763,7 +1763,7 @@ Public Class restUsers
 
     Public Shared Function CloseCustomer(request As HttpRequestMessage, req As CloseCustomerRequest) As HttpResponseMessage
         Dim errors = New List(Of DataItem)
-        Dim cc = New CustClosing.CustomerClosing With {.CustomerId = req.CustomerId, .Details = New List(Of CustClosing.CustomerClosingDetails)()}
+        Dim cc = New CustClosing.CustomerClosing With {.Id = 0, .ConfirmStatus = 0, .CreatedByUserId = SessionBasket.CurrentVisitor.User.ID, .CustomerId = req.CustomerId, .Details = New List(Of CustClosing.CustomerClosingDetails)()}
         Dim apps = SessionBasket.Apps(req.CustomerId).Select.Select(Function(x) New CustomerApp(x, "")).ToList()
         Dim custService = Biz.Services.ServiceFactory.GetCustomerService()
         Dim custClosingService = Biz.Services.ServiceFactory.GetCustomerClosingService()
@@ -1807,6 +1807,7 @@ Public Class restUsers
 
         custClosingService.SaveAsync(cc).GetAwaiter().GetResult()
         For Each d In cc.Details
+            d.CustomerClosingId = cc.Id
             custClosingService.SaveDetailsAsync(d).GetAwaiter().GetResult()
         Next
 

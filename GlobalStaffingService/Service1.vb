@@ -110,7 +110,13 @@ Public Class Service1
         For Each handler In expiredTasks
             Dim runTime = DateTime.Now - handler.StartTime
             If Not handler.FinishTime.HasValue Then
-                HandlerBase.Logger.Log("GS service", $"Task stuck: {handler.TaskName}, run time: {runTime}")
+                Dim ts As String = Nothing
+                If handler.Instance.GetType().IsSubclassOf(GetType(HandlerBase)) Then
+                    ts = DirectCast(handler.Instance, HandlerBase).SubTask.ToString()
+                ElseIf handler.Instance.GetType().IsSubclassOf(GetType(CommonHandlerBase)) Then
+                    ts = DirectCast(handler.Instance, CommonHandlerBase).SubTask.ToString()
+                End If
+                HandlerBase.Logger.Log("GS service", $"Task stuck: {handler.TaskName}, run time: {runTime}" & If(Not String.IsNullOrEmpty(ts), ", task stack: " & ts, ""))
             End If
 
             Using ti.SyncRoot.UseWait()

@@ -206,9 +206,9 @@ namespace SumSub
         /// <param name="type" description="New type (individual/company)"></param>
         /// <param name="lang" description="The language in which the applicant should see result of verification"></param>
         /// <returns></returns>
-        public Applicant ChangingTopLevelInfo(string applicantId, string externalUserId = "", string email = "", string sourceKey = "", string type = "")
+        public Applicant ChangingTopLevelInfo(string applicantId, string externalUserId = "", string email = "", string sourceKey = "", string type = "", string lang = "", bool delete = false )
         {
-            return ChangingTopLevelInfoAsync(applicantId, externalUserId, email, sourceKey, type).GetAwaiter().GetResult();
+            return ChangingTopLevelInfoAsync(applicantId, externalUserId, email, sourceKey, type,lang, delete).GetAwaiter().GetResult();
         }
 
         /// <summary>
@@ -561,8 +561,9 @@ namespace SumSub
         /// <param name="sourceKey" description="New sourceKey"></param>
         /// <param name="type" description="New type (individual/company)"></param>
         /// <param name="lang" description="The language in which the applicant should see result of verification"></param>
+        /// <param name="delete" description="Mark deleted"></param>
         /// <returns></returns>
-        public Task<Applicant> ChangingTopLevelInfoAsync(string applicantId, string externalUserId = "", string email = "", string sourceKey = "", string type = "", string lang = "")
+        public Task<Applicant> ChangingTopLevelInfoAsync(string applicantId, string externalUserId = "", string email = "", string sourceKey = "", string type = "", string lang = "", bool delete = false)
         {
             return Task.Run(async () =>
             {
@@ -575,7 +576,8 @@ namespace SumSub
                     email = string.IsNullOrEmpty(email) ? null : email,
                     sourceKey = string.IsNullOrEmpty(sourceKey) ? null : sourceKey,
                     type = string.IsNullOrEmpty(type) ? null : type,
-                    lang = string.IsNullOrEmpty(lang) ? null : lang
+                    lang = string.IsNullOrEmpty(lang) ? null : lang,
+                    deleted = delete
                 };
 
                 var httpRequestMessage = new HttpRequestMessage()

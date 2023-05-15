@@ -34,6 +34,7 @@ Namespace CustClosing
     End Class
 
     Public Enum eCustomerClosingStatus
+        Cancelled = -1
         Unknown = 0
         Step1 = 1
         Step2 = 2
@@ -44,7 +45,6 @@ Namespace CustClosing
         Step7 = 7
         Step8 = 8
         Step9 = 9
-        Finished = 10
-        Cancelled = 100
+        Finished = 100
     End Enum
 End Namespace
