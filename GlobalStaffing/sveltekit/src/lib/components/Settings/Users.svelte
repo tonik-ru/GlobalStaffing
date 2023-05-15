@@ -152,8 +152,8 @@
 						<div class="g-c">{FormatString.Date(user.createDate)}</div>
 						<div class="g-c">
 							<div class="d-flex">
-								<Input componentClass="form-control-sm" type="text" readonly value="{location.origin}/login?invite={encodeURIComponent(user.inviteData)}" />
-								<Button clipboard={location.origin + '/login?invite=' + encodeURIComponent(user.inviteData)} icon="clipboard" kind="default" className="ml-1 form-control-sm" />
+								<Input componentClass="form-control-sm" type="text" readonly value="{location.origin}/login?invite={user.inviteData}" />
+								<Button clipboard={location.origin + '/login?invite=' + user.inviteData} icon="clipboard" kind="default" className="ml-1 form-control-sm" />
 							</div>
 						</div>
 
