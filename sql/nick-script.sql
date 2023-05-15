@@ -8692,17 +8692,17 @@ as
 	and (c.name like @text + '%' or c.tag like @text + '%')
 GO
 
-create or ALTER   proc [dbo].[spSaveCustomerClosingDetailsBulk]
+create or ALTER  proc [dbo].[spSaveCustomerClosingDetailsBulk]
 @createBy int,
-@reason nvarchar(max),
 @customerId INT,
+@reason nvarchar(max),
 @json AS NVARCHAR(MAX)
 as
 
 BEGIN TRY
 	begin transaction
-		INSERT INTO dbo.customerClosing (createdByUserId, reason, customerId, dt, confirmStatus)
-		select @createBy,@reason,@customerId,GETDATE(),1
+		INSERT INTO dbo.customerClosing (createdByUserId, customerId, dt, confirmStatus,reason)
+		select @createBy,@customerId,GETDATE(),1,@reason 
 
 		declare @id int
 		select @id = SCOPE_IDENTITY()

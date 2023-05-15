@@ -1050,37 +1050,47 @@ Public Class restAccounts
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim output As New List(Of coinBalance)
 
-        For Each A In ActiveCustomer.Accounts
-            For Each C In A.Coins
-                Dim walletBalance = SessionBasket.AvailableFunds(ActiveCustomer.ID, A.Address, C.coinCode)
-                Dim availEscrow As Decimal
+        For Each Acc In ActiveCustomer.Accounts
+            Dim subjects As New List(Of Account)
+            If Acc.subAccounts Is Nothing Then
+                subjects.Add(Acc)
+            Else
+                subjects.AddRange(Acc.subAccounts)
+            End If
 
-                If walletBalance.availableCoin = 0 Then
-                    If A.Type <> eAccountType.IncomeWallet Then
-                        Continue For
-                    ElseIf A.Type = eAccountType.IncomeWallet Then
-                        availEscrow = SessionBasket.AvailableFeeFunds(ActiveCustomer.ID).Value
-                        If availEscrow = 0 Then
+            For Each A In subjects
+                For Each C In A.Coins
+                    Dim walletBalance = SessionBasket.AvailableFunds(ActiveCustomer.ID, A.Address, C.coinCode)
+                    Dim availEscrow As Decimal
+
+                    If walletBalance.availableCoin <= 0 Then
+                        If A.Type <> eAccountType.IncomeWallet Then
                             Continue For
+                        ElseIf A.Type = eAccountType.IncomeWallet Then
+                            availEscrow = SessionBasket.AvailableFeeFunds(ActiveCustomer.ID).Value
+                            If availEscrow <= 0 Then
+                                Continue For
+                            End If
                         End If
                     End If
-                End If
 
-                Dim b As coinBalance = output.FirstOrDefault(Function(x) x.coinCode = C.coinCode AndAlso x.network = C.network)
-                If b Is Nothing Then
-                    b = New coinBalance With {.coinCode = C.coinCode, .network = C.network, .appIDs = New List(Of Integer)}
-                    output.Add(b)
-                End If
+                    Dim b As coinBalance = output.FirstOrDefault(Function(x) x.coinCode = C.coinCode AndAlso x.network = C.network)
+                    If b Is Nothing Then
+                        b = New coinBalance With {.coinCode = C.coinCode, .network = C.network, .appIDs = New List(Of Integer)}
+                        output.Add(b)
+                    End If
 
-                b.coinBalance += Math.Round(CDec(walletBalance.availableCoin), CryptoCoin.RoundingDigits(C.coinCode))
-                b.fiatBalance += walletBalance.availableFiat
+                    b.coinBalance += Math.Round(CDec(walletBalance.availableCoin), CryptoCoin.RoundingDigits(C.coinCode))
+                    b.fiatBalance += walletBalance.availableFiat
 
-                If A.Type = eAccountType.IncomeWallet Then
-                    b.coinBalance += availEscrow
-                    b.fiatBalance += availEscrow
-                End If
-                b.appIDs.Add(A.AppID)
+                    If A.Type = eAccountType.IncomeWallet Then
+                        b.coinBalance += availEscrow
+                        b.fiatBalance += availEscrow
+                    End If
+                    b.appIDs.Add(A.AppID)
+                Next
             Next
+
         Next
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
