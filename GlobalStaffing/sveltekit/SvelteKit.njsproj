@@ -410,6 +410,7 @@
     <Content Include="src\assets\content\icons\crypto\bnana.svg" />
     <Content Include="src\assets\content\icons\crypto\btc.svg" />
     <Content Include="src\assets\content\icons\crypto\dash.svg" />
+    <Content Include="src\assets\content\icons\crypto\etc.svg" />
     <Content Include="src\assets\content\icons\crypto\eth.svg" />
     <Content Include="src\assets\content\icons\crypto\eur.svg" />
     <Content Include="src\assets\content\icons\crypto\ltc.svg" />
@@ -421,6 +422,7 @@
     <Content Include="src\assets\content\icons\crypto\wcp.svg" />
     <Content Include="src\assets\content\icons\crypto\wcr.svg" />
     <Content Include="src\assets\content\icons\crypto\xrp.svg" />
+    <Content Include="src\assets\content\icons\crypto\zil.svg" />
     <Content Include="src\assets\content\icons\cube.svg" />
     <Content Include="src\assets\content\icons\dark.svg" />
     <Content Include="src\assets\content\icons\document.svg" />
