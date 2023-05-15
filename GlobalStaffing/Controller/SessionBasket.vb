@@ -3150,46 +3150,49 @@ Public Class SessionBasket
                 End If
             End If
 
-            Select Case (OutputCoin.CoinCode.ToLower)
-                Case "btc"
-                    outputAsset = ExchangeService.Asset.BTC
-                Case "eth"
-                    outputAsset = ExchangeService.Asset.ETH
-                Case "eur",
-                    outputAsset = ExchangeService.Asset.EUR
-                Case "gbp"
-                    outputAsset = ExchangeService.Asset.GBP
-                Case Else
-                    If OutputCoin.isTronBlockchain Then
-                        outputAsset = ExchangeService.Asset.USDT
-                    Else
-                        outputAsset = ExchangeService.Asset.ERC20Token
-                    End If
-            End Select
-            Select Case (InputCoin.CoinCode.ToLower)
-                Case "btc"
-                    inputAsset = ExchangeService.Asset.BTC
-                Case "eth"
-                    inputAsset = ExchangeService.Asset.ETH
-                Case Else
-                    If InputCoin.isTronBlockchain Then
-                        inputAsset = ExchangeService.Asset.USDT
-                    Else
-                        inputAsset = ExchangeService.Asset.ERC20Token
-                    End If
-            End Select
-            Select Case (OutputAmountCurrency.CoinCode.ToLower)
-                Case "btc"
-                    outputAmountAsset = ExchangeService.Asset.BTC
-                Case "eth"
-                    outputAmountAsset = ExchangeService.Asset.ETH
-                Case Else
-                    If OutputAmountCurrency.isTronBlockchain Then
-                        outputAmountAsset = ExchangeService.Asset.USDT
-                    Else
-                        outputAmountAsset = ExchangeService.Asset.ERC20Token
-                    End If
-            End Select
+            outputAsset = GlobalStaffingCrypto.Crypto.CreateAssetInfo(OutputCoin).Asset
+            inputAsset = GlobalStaffingCrypto.Crypto.CreateAssetInfo(InputCoin).Asset
+            outputAmountAsset = GlobalStaffingCrypto.Crypto.CreateAssetInfo(OutputAmountCurrency).Asset
+            'Select Case (OutputCoin.CoinCode.ToLower)
+            '    Case "btc"
+            '        outputAsset = ExchangeService.Asset.BTC
+            '    Case "eth"
+            '        outputAsset = ExchangeService.Asset.ETH
+            '    Case "eur",
+            '        outputAsset = ExchangeService.Asset.EUR
+            '    Case "gbp"
+            '        outputAsset = ExchangeService.Asset.GBP
+            '    Case Else
+            '        If OutputCoin.isTronBlockchain Then
+            '            outputAsset = ExchangeService.Asset.USDT
+            '        Else
+            '            outputAsset = ExchangeService.Asset.ERC20Token
+            '        End If
+            'End Select
+            'Select Case (InputCoin.CoinCode.ToLower)
+            '    Case "btc"
+            '        inputAsset = ExchangeService.Asset.BTC
+            '    Case "eth"
+            '        inputAsset = ExchangeService.Asset.ETH
+            '    Case Else
+            '        If InputCoin.isTronBlockchain Then
+            '            inputAsset = ExchangeService.Asset.USDT
+            '        Else
+            '            inputAsset = ExchangeService.Asset.ERC20Token
+            '        End If
+            'End Select
+            'Select Case (OutputAmountCurrency.CoinCode.ToLower)
+            '    Case "btc"
+            '        outputAmountAsset = ExchangeService.Asset.BTC
+            '    Case "eth"
+            '        outputAmountAsset = ExchangeService.Asset.ETH
+            '    Case Else
+            '        If OutputAmountCurrency.isTronBlockchain Then
+            '            outputAmountAsset = ExchangeService.Asset.USDT
+            '        Else
+            '            outputAmountAsset = ExchangeService.Asset.ERC20Token
+            '        End If
+            'End Select
 
             If ExchangeInfo1.Exchange = ExchangeService.Exchange.Binance AndAlso ExchangeInfo1.ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel Then
                 If exchangeProviderType = eExchangeProviderType.Defi Then
@@ -3448,6 +3451,12 @@ Public Class SessionBasket
                                     asset = ExchangeService.Asset.XMR
                                 Case "trx"
                                     asset = ExchangeService.Asset.TRX
+                                Case "zil"
+                                    asset = ExchangeService.Asset.ZIL
+                                Case "etc"
+                                    asset = ExchangeService.Asset.ETC
+                                Case "xrp"
+                                    asset = ExchangeService.Asset.XRP
                                 Case Else
                                     asset = ExchangeService.Asset.ERC20Token
                             End Select

@@ -961,7 +961,7 @@ Public Class Crypto
         Await client.SetExchangeTaskDepositDetailsAsync(req).ConfigureAwait(False)
     End Function
 
-    Private Shared Function CreateAssetInfo(coin As CryptoCoin) As AssetInfo
+    Public Shared Function CreateAssetInfo(coin As CryptoCoin) As AssetInfo
         Dim ret As New AssetInfo
         Select Case coin.CoinCode.ToLower
             Case "btc"
@@ -982,6 +982,12 @@ Public Class Crypto
                 ret.Asset = Asset.EUR
             Case "trx"
                 ret.Asset = Asset.TRX
+            Case "zil"
+                ret.Asset = Asset.ZIL
+            Case "etc"
+                ret.Asset = Asset.ETC
+            Case "xrp"
+                ret.Asset = Asset.XRP
             Case Else
                 ret.Asset = Asset.ERC20Token
                 ret.ContractAddress = coin.ContractAddress

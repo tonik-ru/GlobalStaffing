@@ -424,6 +424,7 @@ Public Class ReservePoolMgr
             Dim pool = Await ReservePoolAsyncImp(poolId, coinCode, network).ConfigureAwait(False)
             Dim consolidationWallet = GetPoolConsolidationWallet(pool, coinCode, network)
             If consolidationWallet Is Nothing Then
+                If Not lockAmount Then Return New List(Of ReserveAmount)()
                 Throw New Exception("Reserve is not available")
             End If
             'get wallet reserve
