@@ -104,8 +104,10 @@ Namespace BlockchainAccess.Zil
 
                 Dim curBlock = Await _apiClient.GetLatestTxBlock().ConfigureAwait(False)
 
-                _lastBlockHeight = curBlock.result.header.BlockNum
-                _lastBlockLoadDate = DateTime.Now
+                If curBlock.result.header.BlockNum > 1 Then
+                    _lastBlockHeight = curBlock.result.header.BlockNum
+                    _lastBlockLoadDate = DateTime.Now
+                End If
                 Return _lastBlockHeight
             End Using
         End Function
