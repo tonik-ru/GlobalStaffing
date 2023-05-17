@@ -210,8 +210,8 @@ Public Class IncomingHandler
             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransferEvent", pList.ToArray()).ConfigureAwait(False)
         Next
         If blockchain.Network = "WYRE" Then
-            If trList.Count > 0 Then
-                blockchain.Height = trList.Max(Function(x) CULng(x.BlockNumber))
+            If trans.Count > 0 Then
+                blockchain.Height = trans.Max(Function(x) CULng(x.BlockNumber))
                 nBlock = blockchain.Height
             Else
                 nBlock = blockchain.LastBlock
