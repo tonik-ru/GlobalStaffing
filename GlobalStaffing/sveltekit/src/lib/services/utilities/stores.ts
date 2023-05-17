@@ -198,7 +198,7 @@ interface themeDataDefaults {
 interface themeData {
 	statusBarColor: string;
 	darkMode: boolean;
-	defaults?: themeDataDefaults;
+	defaults: themeDataDefaults;
 }
 export const themeData: Writable<themeData> = writable({
 	statusBarColor: '#FFFFFF',

@@ -9,7 +9,7 @@
 	import 'external-svg-loader';
 	import { ModalHandler, HelloBar } from '$lib/services/elements';
 	import { themeID, themeData, route } from '$lib/services/utilities/stores';
-	import { device, isProduction, assets } from '$lib/services/utilities/general';
+	import { device, isProduction, assets, contentTheme } from '$lib/services/utilities/general';
 	import Theme from '$lib/services/misc/themes';
 	import Storage from '$lib/services/utilities/storage';
 	import BSHandler from '$lib/components/modals/BSHandler.svelte';
@@ -129,7 +129,7 @@
 	{/if} -->
 	{#if appStarted}
 		{#if isProduction}
-			<link rel="stylesheet" href="/ContentTheme/{$themeID}/webapp-theme-__AppVersionND__.css?v=__AppVersion__" />
+			<link rel="stylesheet" href="{/ContentTheme/}{$themeID}/webapp-theme-__AppVersionND__.css?v=__AppVersion__" />
 			<link rel="apple-touch-icon" sizes="180x180" href="/ContentTheme/{$themeID}/favicon/apple-touch-icon.png?v=__AppVersion__" />
 			<link rel="icon" type="image/png" sizes="32x32" href="/ContentTheme/{$themeID}/favicon/favicon-32x32.png?v=__AppVersion__" />
 			<link rel="icon" type="image/png" sizes="16x16" href="/ContentTheme/{$themeID}/favicon/favicon-16x16.png?v=__AppVersion__" />

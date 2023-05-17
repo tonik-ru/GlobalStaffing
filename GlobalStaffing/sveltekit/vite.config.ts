@@ -136,10 +136,14 @@ const config: UserConfig = {
 				{ preserveTimestamps: true, src: ['src/assets/ContentTheme/2/*/', 'src/assets/ContentTheme/2/!(webapp-theme.css)'], dest: './ContentTheme/2' },
 				{ preserveTimestamps: true, src: ['src/assets/ContentTheme/5/*/', 'src/assets/ContentTheme/5/!(webapp-theme.css)'], dest: './ContentTheme/5' },
 				{ preserveTimestamps: true, src: ['src/assets/ContentTheme/6/*/', 'src/assets/ContentTheme/6/!(webapp-theme.css)'], dest: './ContentTheme/6' },
+				{ preserveTimestamps: true, src: ['src/assets/ContentTheme/7/*/', 'src/assets/ContentTheme/7/!(webapp-theme.css)'], dest: './ContentTheme/7' },
+				{ preserveTimestamps: true, src: ['src/assets/ContentTheme/8/*/', 'src/assets/ContentTheme/8/!(webapp-theme.css)'], dest: './ContentTheme/8' },
 				{ preserveTimestamps: true, src: 'src/assets/ContentTheme/1/webapp-theme.css', dest: './ContentTheme/1/', rename: `webapp-theme-${appVersionND}.css` },
 				{ preserveTimestamps: true, src: 'src/assets/ContentTheme/2/webapp-theme.css', dest: './ContentTheme/2/', rename: `webapp-theme-${appVersionND}.css` },
 				{ preserveTimestamps: true, src: 'src/assets/ContentTheme/5/webapp-theme.css', dest: './ContentTheme/5/', rename: `webapp-theme-${appVersionND}.css` },
-				{ preserveTimestamps: true, src: 'src/assets/ContentTheme/6/webapp-theme.css', dest: './ContentTheme/6/', rename: `webapp-theme-${appVersionND}.css` }
+				{ preserveTimestamps: true, src: 'src/assets/ContentTheme/6/webapp-theme.css', dest: './ContentTheme/6/', rename: `webapp-theme-${appVersionND}.css` },
+				{ preserveTimestamps: true, src: 'src/assets/ContentTheme/7/webapp-theme.css', dest: './ContentTheme/7/', rename: `webapp-theme-${appVersionND}.css` },
+				{ preserveTimestamps: true, src: 'src/assets/ContentTheme/8/webapp-theme.css', dest: './ContentTheme/8/', rename: `webapp-theme-${appVersionND}.css` }
 			]
 		}),
 		{

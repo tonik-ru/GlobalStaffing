@@ -64,6 +64,26 @@ export default class Theme {
 				this.bgPanelsColor = '#214EE2';
 				this.bgPanelsColor_dark = '#060d1a';
 				break;
+			case 7: // ADBanking
+				this.themeName = 'AD Banking';
+				this.maskIconColor = '#5bbad5';
+				this.tileColor = '#2d89ef';
+				this.themeColor = '#FFFFFF';
+				this.statusBarColor = '#FFFFFF';
+				this.statusBarColor_dark = '#272633';
+				this.bgPanelsColor = '#214EE2';
+				this.bgPanelsColor_dark = '#060d1a';
+				break;
+			case 8: // Hashswaps
+				this.themeName = 'Hashswaps';
+				this.maskIconColor = '#5bbad5';
+				this.tileColor = '#ffc40d';
+				this.themeColor = '#FFFFFF';
+				this.statusBarColor = '#FFFFFF';
+				this.statusBarColor_dark = '#272633';
+				this.bgPanelsColor = '#FFD527';
+				this.bgPanelsColor_dark = '#060d1a';
+				break;
 		}
 		return this;
 	}

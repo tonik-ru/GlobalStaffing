@@ -2,7 +2,7 @@
 	import _ from '$lib/services/utilities/languages';
 	import { accountInformation, themeID, route, themeData } from '$lib/services/utilities/stores';
 	import { Button, Link, Input, Dropdown, Search, Label, Checkbox, SvgIcon, Countdown } from '$lib/services/elements';
-	import { src, device, isSafe, isProduction, assets } from '$lib/services/utilities/general';
+	import { src, device, isSafe, isProduction, assets, contentTheme } from '$lib/services/utilities/general';
 	import { getParam, removeURLQuery, getAllParams } from '$lib/services/utilities/urls';
 	import { Regex } from '$lib/services/utilities/regex';
 	import topPageLoader from '../loaders/topPageLoader';
@@ -135,7 +135,7 @@
 			: 'login'}"
 	>
 		<div class="logo_w z2 maxW100 d-flex flex-column ai-c jc-c {$device.desktop ? '' : 'p-3'}">
-			<img class="logo {$device.mobile ? 'my-2' : 'my-4'}" src={$themeData.darkMode ? `${assets}/ContentTheme/${$themeID}/logo-white.svg` : `${assets}/ContentTheme/${$themeID}/logo.svg`} alt="Logo" />
+			<img class="logo {$device.mobile ? 'my-2' : 'my-4'}" src={$themeData.darkMode ? `${contentTheme}/${$themeID}/logo-white.svg` : `${contentTheme}/${$themeID}/logo.svg`} alt="Logo" />
 		</div>
 
 		{#if $LoginInterface.screens.login || $LoginInterface.screens.invite}
@@ -569,11 +569,7 @@
 			</div>
 		{/if}
 		<div class="altBg_w">
-			<div
-				id="altStyleBG"
-				class="altStyle_bg z1"
-				style="background-image:url('{isProduction ? `${src}/ContentTheme/${$themeID}/altStyle-1.jpg` : `${assets}/ContentTheme/${$themeID}/altStyle-1.jpg`}');"
-			/>
+			<div id="altStyleBG" class="altStyle_bg z1" style="background-image:url('{isProduction ? `${contentTheme}/${$themeID}/altStyle-1.jpg` : `${contentTheme}/${$themeID}/altStyle-1.jpg`}');" />
 		</div>
 	</main>
 {/if}

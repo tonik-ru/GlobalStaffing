@@ -88,6 +88,7 @@ export const isProduction: boolean = process.env.PRODUCTION ? true : false; // r
 export const isServerMode: boolean = process.env.SERVERMODE ? true : false; // used to handle differnt API endpoints // localhost:44339 or globaltest.com
 export const src = isProduction ? '' : '';
 export const assets = isProduction ? '/assets' : '/src/assets';
+export const contentTheme = isProduction ? '/ContentTheme' : '/src/assets/ContentTheme';
 
 export const scrollTo = (top?: number | string, smooth = true) => {
 	let topPos: number;
