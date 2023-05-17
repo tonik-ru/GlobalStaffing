@@ -19,7 +19,7 @@
 	</main>
 {:else}
 	<div class="d-flex flex-column ai-c jc-c" style="height:100vh">
-		<img class="bbLogo mb-3" src={`/ContentTheme/${$themeID}/logo-icon.svg`} alt="logo" height="35" />
+		<img class="bbLogo mb-3" src={`${assets}/ContentTheme/${$themeID}/logo-icon.svg`} alt="logo" height="35" />
 		<LoginLoader />
 	</div>
 {/if}

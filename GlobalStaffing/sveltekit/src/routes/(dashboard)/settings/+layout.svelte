@@ -62,7 +62,21 @@
 									{ title: 'Security', name: 'Security', route: '/settings/security/approval', routeName: 'approval', icon: 'shield', iconSize: 16 },
 									{ title: 'Users Control', name: 'Users', route: '/settings/users', routeName: 'users', icon: 'payees', visibility: Boolean($permissions.users), iconSize: 16 },
 									{ title: 'Notifications', route: '/settings/notifications', routeName: 'notifications', icon: 'commenting-o', iconSize: 16 },
-									{ title: 'Gas Account', name: 'Gas', route: '/settings/gas', routeName: 'gas', icon: 'gas', iconSize: 16 }
+									{ title: 'Gas Account', name: 'Gas', route: '/settings/gas', routeName: 'gas', icon: 'gas', iconSize: 16 },
+									{
+										title: 'Billing Information',
+										route: '/settings/billing',
+										routeName: 'billing',
+										icon: 'shield',
+										iconSize: 16
+									},
+									{
+										title: 'Quickbooks',
+										route: '/settings/quickbooks',
+										routeName: 'quickbooks',
+										icon: 'shield',
+										iconSize: 16
+									}
 								]
 							}
 						},

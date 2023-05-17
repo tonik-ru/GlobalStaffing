@@ -39,20 +39,6 @@
 										icon: 'shield',
 										iconSize: 16,
 										visibility: $permissions.reports
-									},
-									{
-										title: 'Billing Information',
-										route: '/backoffice/billing',
-										routeName: 'billing',
-										icon: 'shield',
-										iconSize: 16
-									},
-									{
-										title: 'Quickbooks',
-										route: '/backoffice/quickbooks',
-										routeName: 'quickbooks',
-										icon: 'shield',
-										iconSize: 16
 									}
 								]
 							}

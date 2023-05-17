@@ -1,5 +1,6 @@
 import { get } from 'svelte/store';
 import { route, themeData, storeUpdate } from '../utilities/stores';
+import { ColorScheme, prefersColorScheme } from 'svelte-window-stores/appearance';
 
 export const updateStatusBarColor = () => {
 	const _route = get(route);
@@ -15,5 +16,12 @@ export const updateStatusBarColor = () => {
 	} else if (defaultStatusBarColor) {
 		_themeData.statusBarColor = defaultStatusBarColor;
 	}
+
+	const preferdColorScheme = get(prefersColorScheme);
+
+	if (!_themeData.darkMode && preferdColorScheme === 1) {
+		_themeData.darkMode = true;
+	}
+
 	return storeUpdate(themeData, _themeData);
 };

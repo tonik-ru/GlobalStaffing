@@ -5,7 +5,13 @@ export class Dates {
 		const secondDate = new Date(initDate).getTime();
 
 		const dueD = Math.round(Math.abs((firstDate - secondDate) / oneDay));
-		return 'Due in ' + dueD + ' day' + (dueD > 1 ? 's' : '');
+		let response = '';
+		if (dueD <= 0) {
+			response = 'Overdue';
+		} else {
+			response = 'Due in ' + dueD + ' day' + (dueD > 1 ? 's' : '');
+		}
+		return response;
 	}
 
 	static TimeAgo(pastDate: string | number | Date) {

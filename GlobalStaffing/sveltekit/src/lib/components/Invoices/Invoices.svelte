@@ -81,7 +81,18 @@
 								<span class="fs80 muted db lh-1">{Dates.DueDays(invoice['invoiceDate'], invoice['dueDate'])}</span>
 							</div>
 							<div class="g-c mor1 mfs80 mw100"><Link text={invoice['id'].toString()} onClick={() => viewInvoice(invoice['publicURL'])} /></div>
-							<div class="g-c mor2 mfs110 mt-6 mw100">{invoice['toCustomer']['company']}</div>
+							<div class="g-c mor2 mfs110 mt-6 mw100">
+								<span class="db w100 lh-1">{invoice['toCustomer']['company']}</span>
+								{#if invoice.memo}
+									<span class="dib lh-1 fs75 text-muted mt-1" data-tip={invoice.memo}>
+										{#if invoice.memo.length > 50}
+											{invoice.memo.substring(0, 50) + '...'}
+										{:else}
+											{invoice.memo}
+										{/if}
+									</span>
+								{/if}
+							</div>
 							<div class="g-c mor4 flex-1">
 								<Device type="mobile"><Label text="Amount" className="fs80 m0 my-1" /></Device>
 								{FormatString.Currency(invoice['totalValue'])}

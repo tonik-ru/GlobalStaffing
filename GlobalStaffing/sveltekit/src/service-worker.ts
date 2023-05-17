@@ -25,7 +25,7 @@ self.addEventListener('install', (event: any) => {
 		const cache = await caches.open(CACHE);
 		await cache.addAll(ASSETS);
 	}
-	self.skipWaiting();
+	// self.skipWaiting();
 	event.waitUntil(addFilesToCache());
 });
 

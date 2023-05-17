@@ -200,7 +200,7 @@ interface themeData {
 	darkMode: boolean;
 	defaults?: themeDataDefaults;
 }
-export const themeData: Writable<any> = writable({
+export const themeData: Writable<themeData> = writable({
 	statusBarColor: '#FFFFFF',
 	darkMode: false,
 	defaults: { statusBarColor: '#FFFFFF', statusBarColor_dark: '#000', bgPanelsColor: '#FFFFFF', bgPanelsColor_dark: '#000' }

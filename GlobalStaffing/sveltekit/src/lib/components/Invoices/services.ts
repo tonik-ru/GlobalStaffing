@@ -220,12 +220,12 @@ export class Invoices {
 				}
 			}
 
-			_InvoicesInterface.objects.outgoingInvoices.sort(function (x: any, y: any) {
-				return y.createDate.localeCompare(x.createDate);
-			});
-			_InvoicesInterface.objects.incomingInvoices.sort(function (x: any, y: any) {
-				return y.createDate.localeCompare(x.createDate);
-			});
+			// _InvoicesInterface.objects.outgoingInvoices.sort(function (x: any, y: any) {
+			// 	return y.createDate.localeCompare(x.createDate);
+			// });
+			// _InvoicesInterface.objects.incomingInvoices.sort(function (x: any, y: any) {
+			// 	return y.createDate.localeCompare(x.createDate);
+			// });
 
 			_InvoicesInterface.timestamp = new Date().valueOf();
 

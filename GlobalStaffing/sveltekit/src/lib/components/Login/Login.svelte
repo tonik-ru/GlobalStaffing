@@ -1,6 +1,6 @@
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
-	import { accountInformation, themeID, route } from '$lib/services/utilities/stores';
+	import { accountInformation, themeID, route, themeData } from '$lib/services/utilities/stores';
 	import { Button, Link, Input, Dropdown, Search, Label, Checkbox, SvgIcon, Countdown } from '$lib/services/elements';
 	import { src, device, isSafe, isProduction, assets } from '$lib/services/utilities/general';
 	import { getParam, removeURLQuery, getAllParams } from '$lib/services/utilities/urls';
@@ -135,8 +135,9 @@
 			: 'login'}"
 	>
 		<div class="logo_w z2 maxW100 d-flex flex-column ai-c jc-c {$device.desktop ? '' : 'p-3'}">
-			<img class="logo {$device.mobile ? 'my-2' : 'my-4'}" src={isProduction ? `${src}/ContentTheme/${$themeID}/logo-white.png` : `${assets}/ContentTheme/${$themeID}/logo-white.png`} alt="Logo" />
+			<img class="logo {$device.mobile ? 'my-2' : 'my-4'}" src={$themeData.darkMode ? `${assets}/ContentTheme/${$themeID}/logo-white.svg` : `${assets}/ContentTheme/${$themeID}/logo.svg`} alt="Logo" />
 		</div>
+
 		{#if $LoginInterface.screens.login || $LoginInterface.screens.invite}
 			<div class="loginPage_i maxW100 z2 w100 d-flex flex-column ai-c jc-c">
 				<!-- INVITE ENTRY -->
