@@ -4,6 +4,9 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerClosing') and name='reason')
 	alter table customerClosing add reason nvarchar(MAX) NULL
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customerClosing') and name='LastError')
+	ALTER TABLE customerClosing ADD LastError nvarchar(128) null
+GO
 if not exists (select * from transactionType where id=13)
 	insert transactionType(id,name) select 13,'Account Closing'
 go
@@ -910,7 +913,7 @@ END
 GO
 
 
-create or ALTER TRIGGER [dbo].[trTransactionsUpdateBalance]
+create or ALTER   TRIGGER [dbo].[trTransactionsUpdateBalance]
    ON  [dbo].[transactions]
    AFTER INSERT,DELETE,UPDATE
 AS 
@@ -927,11 +930,12 @@ BEGIN
 	
 	/* declare variables */
 	DECLARE @id INT, @customerId INT, @confirmStatus INT, @fromWallet NVARCHAR(64), @toWallet NVARCHAR(64), @fromCoinCode NVARCHAR(20), @toCoinCode NVARCHAR(20), @toAmountFiat MONEY, @fromAmountFiat MONEY, @fromAmount DECIMAL(38, 18), @toAmount DECIMAL(38, 18)
-			declare @extfromAmountFiat money, @extToAmountFiat money, @extFromAmountCoin money, @extToAmountCoin money, @extConfirmStatus INT = 0
+			declare @extfromAmountFiat money, @extToAmountFiat money, @extFromAmountCoin money, @extToAmountCoin money, @extConfirmStatus INT = 0, @rowAction char(6)
 
 	DECLARE cur_trx CURSOR FAST_FORWARD LOCAL READ_ONLY FOR 
 	SELECT ISNULL(t.id, d.id), ISNULL(t.customerID, d.customerID), t.confirmStatus, ISNULL(t.fromWallet, d.fromWallet), ISNULL(t.toWallet, d.toWallet), ISNULL(t.fromCoinCode, d.fromCoinCode), ISNULL(t.toCoinCode, d.toCoinCode), t.fromAmount, t.fromAmountFiat, t.toAmount, t.toAmountFiat
 		, ISNULL(d.confirmStatus, 0), ISNULL(d.fromAmountFiat, 0), ISNULL(d.toAmountFiat, 0), ISNULL(d.fromAmount, 0), ISNULL(d.toAmount, 0)
+		, case when d.id is null then 'insert' when t.id is null then 'delete' else 'update' end
 		FROM inserted t
 	FULL JOIN deleted d ON t.id = d.id
 	WHERE (ISNULL(t.confirmStatus, 0) <> ISNULL(d.confirmStatus, 0)
@@ -947,7 +951,7 @@ BEGIN
 	OPEN cur_trx
 	
 	FETCH NEXT FROM cur_trx INTO @id, @customerId, @confirmStatus, @fromWallet, @toWallet, @fromCoinCode, @toCoinCode, @fromAmount, @fromAmountFiat, @toAmount, @toAmountFiat
-		,@extConfirmStatus, @extfromAmountFiat, @extToAmountFiat, @extFromAmountCoin, @extToAmountCoin
+		,@extConfirmStatus, @extfromAmountFiat, @extToAmountFiat, @extFromAmountCoin, @extToAmountCoin, @rowAction
 
 	WHILE @@FETCH_STATUS = 0
 	BEGIN
@@ -971,23 +975,29 @@ BEGIN
 		IF @withdrawAppId IS NOT NULL
 			EXEC dbo.spSaveCustomerAppBalance @appId = @withdrawAppId, @balance = @availableBalanceWithdraw, @balanceFiat = @availableBalanceFiatWithdraw	    
 	
-		if (@extConfirmStatus <> 2 and @confirmStatus = 2) or (@extConfirmStatus <> 3 and @confirmStatus = 3)
+		if (@extConfirmStatus <> 2 and @confirmStatus = 2) or (@extConfirmStatus <> 3 and @confirmStatus = 3) or @rowAction = 'insert'
 		begin
 			if @depositWalletID is not null
 			begin
-				if @depositTypeID in (1,2,7) and not exists(select 1 from customerAccountBalance where accountid = @depositWalletID and transactionid = @id)
-					insert into customerAccountBalance (accountID,transactionID,balance)
-					select @depositWalletID,@id, @availableBalanceFiatDeposit 
+				if @depositTypeID in (1,2,7) 
+					if not exists(select 1 from customerAccountBalance where accountid = @depositWalletID and transactionid = @id)
+						insert into customerAccountBalance (accountID,transactionID,balance)
+						select @depositWalletID,@id, @availableBalanceFiatDeposit 
+					else
+						update customerAccountBalance set balance = @availableBalanceFiatDeposit where accountid = @depositWalletID and transactionid = @id
 			end
 			if @withdrawWalletID is not null
 			begin
-				if @withdrawTypeID in (1,2,7) and not exists(select 1 from customerAccountBalance where accountid = @withdrawWalletID and transactionid = @id)
-					insert into customerAccountBalance (accountID,transactionID,balance)
-					select @withdrawWalletID,@id, @availableBalanceFiatWithdraw 
+				if @withdrawTypeID in (1,2,7) 
+					if not exists(select 1 from customerAccountBalance where accountid = @withdrawWalletID and transactionid = @id)
+						insert into customerAccountBalance (accountID,transactionID,balance)
+						select @withdrawWalletID,@id, @availableBalanceFiatWithdraw 
+					else
+						update customerAccountBalance set balance = @availableBalanceFiatWithdraw where accountid = @withdrawWalletID and transactionid = @id
 			end
 		end
 
-		if @extConfirmStatus <> 0 AND @extConfirmStatus <> 2 and @confirmStatus = 2
+		if (@extConfirmStatus <> 0 AND @extConfirmStatus <> 2 and @confirmStatus = 2) or @rowAction = 'insert'
 		begin
 			if @depositWalletID is not null
 			begin
@@ -1012,7 +1022,7 @@ BEGIN
 		end
 
 	    FETCH NEXT FROM cur_trx INTO @id, @customerId, @confirmStatus, @fromWallet, @toWallet, @fromCoinCode, @toCoinCode, @fromAmount, @fromAmountFiat, @toAmount, @toAmountFiat
-			,@extConfirmStatus, @extfromAmountFiat, @extToAmountFiat, @extFromAmountCoin, @extToAmountCoin
+			,@extConfirmStatus, @extfromAmountFiat, @extToAmountFiat, @extFromAmountCoin, @extToAmountCoin, @rowAction
 	END
 	
 	CLOSE cur_trx
@@ -2851,6 +2861,7 @@ as
 		left join transactions tService on tService.parentTransactionID = tC.id and tService.notes = 'service' and tService.confirmStatus != 3 and tService.id > d.transactionId 
 	where feeIssued is null
 	and d.status = 100
+	and harvestData is not null
 	group by i.tokenId, tC.customerID, n.customerID 
 
 	update @nfts set
@@ -7475,7 +7486,7 @@ as
 go
 
 
-CREATE OR ALTER PROCEDURE [dbo].[spSaveCustomerClosing]
+create or alter proc spSaveCustomerClosing
 	@id INT,
 	@createdByUserId INT=NULL,
 	@customerId INT=NULL,
@@ -7485,7 +7496,8 @@ CREATE OR ALTER PROCEDURE [dbo].[spSaveCustomerClosing]
 	@closingFinishDt DATETIME =NULL,
 	@estimatedWithdrawalFeeFiat MONEY =NULL,
 	@gasReplenishmentTransactionId INT =NULL,
-	@confirmStatus INT =NULL
+	@confirmStatus INT =NULL,
+	@LastError NVARCHAR(128) = NULL
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -7501,7 +7513,8 @@ BEGIN
 			closingFinishDt,
 			estimatedWithdrawalFeeFiat,
 			gasReplenishmentTransactionId,
-			confirmStatus
+			confirmStatus,
+			LastError
 		)
 		VALUES
 		(
@@ -7513,7 +7526,8 @@ BEGIN
 			@closingFinishDt,
 			@estimatedWithdrawalFeeFiat,
 			@gasReplenishmentTransactionId,
-			@confirmStatus
+			@confirmStatus,
+			@LastError
 		 )
 
 		 SELECT @id = SCOPE_IDENTITY()
@@ -7527,12 +7541,13 @@ BEGIN
 			closingFinishDt = ISNULL(@closingFinishDt,closingFinishDt),
 			estimatedWithdrawalFeeFiat = ISNULL(@estimatedWithdrawalFeeFiat,estimatedWithdrawalFeeFiat),
 			gasReplenishmentTransactionId = ISNULL(@gasReplenishmentTransactionId,gasReplenishmentTransactionId),
-			confirmStatus = ISNULL(@confirmStatus,confirmStatus)
+			confirmStatus = ISNULL(@confirmStatus,confirmStatus),
+			LastError = @LastError -- set to NULL (clear the error) if not provided
 		WHERE id = @id
 	END
 
 	SELECT @id AS id
-    
+  
 END
 GO
 
@@ -8303,6 +8318,7 @@ ALTER proc [dbo].[spSaveInvoice]
 	@fromCustomerID int = null,
 	@publicInvoiceID nvarchar(300) = null,
 	@taskID int = null,
+	@settleDate datetime = null,
 
 	@deleteItems bit = null,
 	@deletePaymentMethods bit = null,
@@ -8445,6 +8461,7 @@ else if  isnull(@deleteItems,0) = 0
 		addressID = isnull(@addressID,addressID),
 		taskID = isnull(@taskID,taskID),
 		taskCreateDate = case when @taskID is not null then getdate() else taskCreateDate end,
+		settleDate = isnull(@settleDate,settleDate), 
 		updatedate = getdate()
 	where id = @id
 
@@ -8743,8 +8760,8 @@ ALTER PROCEDURE [dbo].[spSaveBBCoinBook] @id BIGINT
    ,@opTxId NVARCHAR(300) = NULL
 AS
 BEGIN
-	if @id <= 0 and exists(select top 1 1 from bbCoinBook where @customerID =customerID and @opCode=opCode and @txid=txID)
-		select @id=id from bbCoinBook where @customerID =customerID and @opCode=opCode and @txid=txID
+	if @id <= 0 and exists(select top 1 1 from bbCoinBook where @customerID =customerID and @opCode=opCode and @txid=txID and [address] = @address)
+		select @id=id from bbCoinBook where @customerID =customerID and @opCode=opCode and @txid=txID and [address] = @address
     IF @id <= 0
     BEGIN
         INSERT INTO dbo.bbCoinBook (customerID, createDate, opCode, coinCode, [address], amount, taskID, txID, updateDate, confirmStatus, parentTransactionID, opTxId)
@@ -8771,7 +8788,7 @@ BEGIN
     END;
 
     SELECT @id id;
-END;
+END
 GO
 
 create or alter proc spGetInactiveCustomers

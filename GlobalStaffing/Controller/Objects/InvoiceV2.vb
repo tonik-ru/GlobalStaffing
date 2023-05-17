@@ -2,6 +2,7 @@
 
 Public Class InvoiceV2
     Inherits InvoiceBase
+    Implements IComparable(Of InvoiceV2)
 
     Public Property status As eStatus
     Public Property fromCustomerID As Integer
@@ -155,10 +156,10 @@ Public Class InvoiceV2
             End If
         ElseIf Me.expirationDate > Me.createDate AndAlso Me.expirationDate < Today Then
             Me.invoiceStatus = eInvoiceStatus.Expired
-        ElseIf Me.taskCreateDate.AddHours(3) > now Then
+        ElseIf Me.taskCreateDate.AddHours(3) > Now Then
             Me.markPaidDate = taskCreateDate
             Me.invoiceStatus = eInvoiceStatus.WaitingPayment
-        ElseIf R("taskID").ToString <> "" AndAlso selectedPayment IsNot Nothing AndAlso Common.ConvertDate(selectedPayment("selectedByUser")).AddHours(3) > now Then
+        ElseIf R("taskID").ToString <> "" AndAlso selectedPayment IsNot Nothing AndAlso Common.ConvertDate(selectedPayment("selectedByUser")).AddHours(3) > Now Then
             Me.markPaidDate = selectedPayment("selectedByUser")
             Me.invoiceStatus = eInvoiceStatus.WaitingPayment
         Else
@@ -223,6 +224,37 @@ Public Class InvoiceV2
                 Throw New Exception("Coincode not supported")
         End Select
     End Function
+
+    Public Function CompareTo(other As InvoiceV2) As Integer Implements IComparable(Of InvoiceV2).CompareTo
+        If (Me.invoiceStatus = eInvoiceStatus.Expired OrElse Me.invoiceStatus = eInvoiceStatus.ExpiredPartialPaid) AndAlso (other.invoiceStatus <> eInvoiceStatus.Expired AndAlso other.invoiceStatus <> eInvoiceStatus.ExpiredPartialPaid) Then
+            Return 1
+        ElseIf (Me.invoiceStatus <> eInvoiceStatus.Expired AndAlso Me.invoiceStatus <> eInvoiceStatus.ExpiredPartialPaid) AndAlso (other.invoiceStatus = eInvoiceStatus.Expired OrElse other.invoiceStatus = eInvoiceStatus.ExpiredPartialPaid) Then
+            Return -1
+        ElseIf (Me.invoiceStatus = eInvoiceStatus.Paid OrElse Me.invoiceStatus = eInvoiceStatus.PaidWithLoss OrElse Me.invoiceStatus = eInvoiceStatus.PartialPaid) AndAlso (other.invoiceStatus <> eInvoiceStatus.Paid AndAlso other.invoiceStatus <> eInvoiceStatus.PaidWithLoss AndAlso other.invoiceStatus <> eInvoiceStatus.PartialPaid) Then
+            Return 1
+        ElseIf (Me.invoiceStatus <> eInvoiceStatus.Paid AndAlso Me.invoiceStatus <> eInvoiceStatus.PaidWithLoss AndAlso Me.invoiceStatus <> eInvoiceStatus.PartialPaid) AndAlso (other.invoiceStatus = eInvoiceStatus.Paid OrElse other.invoiceStatus = eInvoiceStatus.PaidWithLoss OrElse other.invoiceStatus = eInvoiceStatus.PartialPaid) Then
+            Return -1
+        ElseIf Me.invoiceStatus = eInvoiceStatus.WaitingPayment AndAlso other.invoiceStatus <> eInvoiceStatus.WaitingPayment Then
+            Return 1
+        ElseIf Me.invoiceStatus <> eInvoiceStatus.WaitingPayment AndAlso other.invoiceStatus = eInvoiceStatus.WaitingPayment Then
+            Return -1
+        ElseIf Me.invoiceStatus = eInvoiceStatus.Paid AndAlso other.invoiceStatus <> eInvoiceStatus.Paid Then
+            Return 1
+        ElseIf Me.invoiceStatus <> eInvoiceStatus.Paid AndAlso other.invoiceStatus = eInvoiceStatus.Paid Then
+            Return -1
+        ElseIf Me.invoiceDate < other.invoiceDate Then
+            Return 1
+        ElseIf Me.invoiceDate > other.invoiceDate Then
+            Return -1
+        ElseIf Me.createDate < other.createDate Then
+            Return 1
+        ElseIf Me.createDate > other.createDate Then
+            Return -1
+        Else
+            Return 0
+        End If
+    End Function
+
     Public Enum eInvoiceStatus As Integer
         None = 0
         Paid = 1

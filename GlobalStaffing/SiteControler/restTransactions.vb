@@ -4,6 +4,7 @@ Imports System.Threading.Tasks
 Imports System.Web.Script.Serialization
 Imports GlobalStaffing
 Imports GlobalStaffing.DbAccess
+Imports OfficeOpenXml.LoadFunctions
 Imports Org.BouncyCastle.Ocsp
 Imports Twilio.Http
 
@@ -92,6 +93,7 @@ Public Class restTransactions
             invoices.Add(New InvoiceV2(True))
         Else
             invoices = LoadInvoices(id, req.publicID, customer)
+            invoices.Sort()
         End If
 
         If details Then
@@ -440,9 +442,15 @@ Public Class restTransactions
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", inv.id))
         params.Add(New SqlParameter("@customerID", 0))
-        params.Add(New SqlParameter("@taskID", response.ExchangeTaskId))
         params.Add(New SqlParameter("@deletePaymentMethods", 1))
         Dim DT = DB.ExecuteDT(CN, "spSaveInvoice", params.ToArray)
+
+        params.Clear()
+        params.Add(New SqlParameter("@id", inv.id))
+        params.Add(New SqlParameter("@customerID", 0))
+        params.Add(New SqlParameter("@deleteItems", 0))
+        params.Add(New SqlParameter("@taskID", response.ExchangeTaskId))
+        DB.ExecuteDT(CN, "spSaveInvoice", params.ToArray)
 
         For Each x In response.Currencies
             Dim C = allCoins.FirstOrDefault(Function(z)
@@ -1788,8 +1796,13 @@ Public Class restTransactions
                 .Add("externalPrivateInvoiceID", req.invoiceId) _
                 .Add("customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID) _
                 .Add("createBy", DBNull.Value)
-
             DB.ExecuteNonQuery(GetCN(), "spSaveTransaction", pl)
+
+            pl = ParametersList.Create("id", req.invoiceId) _
+                .Add("customerID", 0) _
+                .Add("settleDate", Now) _
+                .Add("createBy", DBNull.Value)
+            DB.ExecuteNonQuery(GetCN, "spSaveInvoice", pl)
         End If
         Return Request.CreateResponse(Net.HttpStatusCode.OK)
     End Function
