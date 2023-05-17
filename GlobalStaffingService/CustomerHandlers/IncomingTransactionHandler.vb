@@ -280,7 +280,7 @@ Public Class IncomingTransactionHandler
             If ReplAddr2 Is Nothing AndAlso (Not String.IsNullOrEmpty(repl?.PrivateKey)) Then
                 ReplAddr2 = GlobalStaffingCrypto.Crypto.GetWalletAddress(repl.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
             End If
-            If coin.isBBNetwork AndAlso refAddr Is Nothing Then
+            If bbCoin IsNot Nothing AndAlso refAddr Is Nothing Then
                 refAddr = bbWalletAddress.ToLower
             End If
             If refAddr Is Nothing AndAlso (Not String.IsNullOrEmpty(RefundWalletPrivateKey)) Then
@@ -315,7 +315,12 @@ Public Class IncomingTransactionHandler
 
             Dim fromAmountFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(If(bbCoin IsNot Nothing, eCoin.CoinCode, T.Coin.CoinCode), FiatCode, CoinAmount).ConfigureAwait(False)
 
-            Dim isValidTE = Await IsValidTransferEvent(T, refAddr)
+            Dim isValidTE As Boolean
+            Try
+                isValidTE = Await IsValidTransferEvent(T, refAddr)
+            Catch ex As TaskNotReadyException
+                Continue For
+            End Try
             Await ProcessIncomingTxForNft(T, CoinAmount)
 
             If Not isValidTE Then
