@@ -875,7 +875,7 @@ Public Class restReports
                 totalCat = New Dictionary(Of String, Decimal)
                 catRows = New Dictionary(Of String, List(Of DataRow))
                 For Each c In output.columns
-                    If c.Name <> "Total" Then
+                    If c.Name <> "Total" AndAlso c.Name <> "Name" Then
                         Dim rows = DS.Tables(0).Select("cat = '" & cat.Replace("'", "''") & "' and y = " & Split(c.Name, "-")(0) & " and m = " & Split(c.Name, "-")(1))
                         Dim value As Decimal = 0
                         If rows.Count > 0 Then
@@ -894,7 +894,7 @@ Public Class restReports
                         End If
 
                         catRows.Add(c.Name, DS.Tables("Breakdown").Select("(catId=-1 or cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "') and y = " & Split(c.Name, "-")(0) & " and m = " & Split(c.Name, "-")(1)).ToList)
-                    ElseIf c.Name <> "Name" Then
+                    ElseIf c.Name = "Total" Then
                         row.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalsI.Values.ToList.Sum})
                     End If
                 Next
@@ -925,14 +925,14 @@ Public Class restReports
                     row.Rows.Add(row2)
 
                     For Each c In output.columns
-                        If c.Name <> "Total" Then
+                        If c.Name <> "Total" AndAlso c.Name <> "Name" Then
                             Dim rowsB = catRows(c.Name).Where(Function(x) x("pid") = pID AndAlso x("aid") = aID)
                             If rowsB.Count > 0 Then
                                 row2.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = rowsB(0)("amount")})
                             Else
                                 row2.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = 0})
                             End If
-                        ElseIf c.Name <> "Name" Then
+                        ElseIf c.Name = "Total" Then
                             Dim amount = DS.Tables("Breakdown").Select("(catId=-1 or cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "') and pid = " & pID & " and aid = " & aID).Sum(Function(x) Val(x("amount").ToString))
                             row2.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = amount})
                         End If
@@ -943,9 +943,9 @@ Public Class restReports
                 output.incomeRows.Add(row)
                 row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & cat})
                 For Each c In output.columns
-                    If c.Name <> "Total" Then
+                    If c.Name <> "Total" AndAlso c.Name <> "Name" Then
                         row.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat(c.Name & cat)})
-                    ElseIf c.Name <> "Name" Then
+                    ElseIf c.Name = "Total" Then
                         row.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat.Values.ToList.Sum})
                     End If
                 Next
@@ -956,11 +956,11 @@ Public Class restReports
             iRow.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Total Income")})
 
             For Each c In output.columns
-                If c.Name <> "Total" Then
+                If c.Name <> "Total" AndAlso c.Name <> "Name" Then
                     Dim value As Decimal
                     totalsI.TryGetValue(c.Name, value)
                     iRow.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = value})
-                ElseIf c.Name <> "Name" Then
+                ElseIf c.Name = "Total" Then
                     iRow.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalsI.Values.ToList.Sum})
                 End If
             Next
@@ -990,7 +990,7 @@ Public Class restReports
                 totalCat = New Dictionary(Of String, Decimal)
                 catRows = New Dictionary(Of String, List(Of DataRow))
                 For Each c In output.columns
-                    If c.Name <> "Total" Then
+                    If c.Name <> "Total" AndAlso c.Name <> "Name" Then
                         Dim rows = DS.Tables(1).Select("cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "' and y = " & Split(c.Name, "-")(0) & " and m = " & Split(c.Name, "-")(1))
                         Dim value As Decimal = 0
                         If rows.Count > 0 Then
@@ -1015,7 +1015,7 @@ Public Class restReports
                         Else
                             catRows.Add(c.Name, DS.Tables("Breakdown").Select("cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "' and y = " & Split(c.Name, "-")(0) & " and m = " & Split(c.Name, "-")(1)).ToList)
                         End If
-                    Else
+                    ElseIf c.Name = "Total" Then
                         row.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat.Values.ToList.Sum})
                     End If
                 Next
@@ -1044,7 +1044,7 @@ Public Class restReports
                     row.Rows.Add(row2)
 
                     For Each c In output.columns
-                        If c.Name <> "Total" Then
+                        If c.Name <> "Total" AndAlso c.Name <> "Name" Then
                             Dim rowsB = catRows(c.Name).Where(Function(x) x("pid") = pID AndAlso x("aid") = aID)
 
                             If rowsB.Count > 0 Then
@@ -1052,7 +1052,7 @@ Public Class restReports
                             Else
                                 row2.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = 0})
                             End If
-                        Else
+                        ElseIf c.Name = "Total" Then
                             Dim amount = DS.Tables("Breakdown").Select("(catId=-1 or cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "') and pid = " & pID & " and aid = " & aID).Sum(Function(x) Val(x("amount").ToString))
                             row2.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = amount})
                         End If
@@ -1063,9 +1063,9 @@ Public Class restReports
                 output.expenseRows.Add(row)
                 row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & cat})
                 For Each c In output.columns
-                    If c.Name <> "Total" Then
+                    If c.Name <> "Total" AndAlso c.Name <> "Name" Then
                         row.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat(c.Name & cat)})
-                    Else
+                    ElseIf c.Name = "Total" Then
                         row.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat.Values.ToList.Sum})
                     End If
                 Next
@@ -1076,11 +1076,11 @@ Public Class restReports
             iRow.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = "Total Expense"})
 
             For Each c In output.columns
-                If c.Name <> "Total" Then
+                If c.Name <> "Total" AndAlso c.Name <> "Name" Then
                     Dim value As Decimal
                     totalsE.TryGetValue(c.Name, value)
                     iRow.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = value})
-                Else
+                ElseIf c.Name = "Total" Then
                     iRow.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalsE.Values.ToList.Sum})
                 End If
             Next
@@ -1090,12 +1090,12 @@ Public Class restReports
             iRow.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = "NET"})
 
             For Each c In output.columns
-                If c.Name <> "Total" Then
+                If c.Name <> "Total" AndAlso c.Name <> "Name" Then
                     Dim valueI As Decimal, valueE As Decimal
                     totalsI.TryGetValue(c.Name, valueI)
                     totalsE.TryGetValue(c.Name, valueE)
                     iRow.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = valueI - valueE})
-                Else
+                ElseIf c.Name = "Total" Then
                     iRow.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalsI.Values.ToList.Sum - totalsE.Values.ToList.Sum})
                 End If
             Next
