@@ -13,6 +13,10 @@
 		<SvgIcon icon="warning-red" />
 	{/if}
 	<span class="t-6">
-		{eTransactionStatuses[transaction.processState]}
+		{#if transaction.processStateText && transaction.processState === eTransactionStatus.Unknown}
+			{transaction.processStateText}
+		{:else}
+			{eTransactionStatuses[transaction.processState]}
+		{/if}
 	</span>
 </div>
