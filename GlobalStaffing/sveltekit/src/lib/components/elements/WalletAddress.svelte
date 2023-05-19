@@ -99,7 +99,7 @@
 {#if walletAddress}
 	<div
 		bind:this={ref}
-		class="bbWA c-p {className} ns"
+		class="bbWA c-p {className} ns wfc"
 		class:active={copied}
 		on:click|preventDefault|stopPropagation={handleCopy}
 		on:keyup|preventDefault|stopPropagation={handleCopy}

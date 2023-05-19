@@ -2,7 +2,7 @@ import { eAccountType } from '$lib/services/misc/types';
 import { writable, get } from 'svelte/store';
 import fetch from '$lib/services/utilities/fetch';
 import clone from 'just-clone';
-import { MultiUpdateStore, UpdateStore, accountsIncludingSub } from '$lib/services/utilities/stores';
+import { MultiUpdateStore, UpdateStore, accountsIncludingSub, storeUpdate } from '$lib/services/utilities/stores';
 import { round } from '$lib/services/utilities/format';
 import { ModalCreate } from '../modals/modalHandler';
 import fullPageLoader from '../loaders/FullpageLoader';
@@ -617,3 +617,12 @@ export class Transactions {
 		await dashboardTransactions.getReceipt(id, groupItems);
 	};
 }
+
+class TransactionDetails {
+	open: boolean = false;
+	transaction: iTransactionView1 = {} as iTransactionView1;
+}
+export const transactionDetailsInit = (transaction: iTransactionView1) => {
+	storeUpdate(TransactionDetailsInterface, { open: true, transaction: transaction });
+};
+export const TransactionDetailsInterface = writable(new TransactionDetails());

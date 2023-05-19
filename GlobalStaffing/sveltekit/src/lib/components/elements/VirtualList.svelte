@@ -1,3 +1,5 @@
+<svelte:options accessors />
+
 <script lang="ts">
 	import { viewportSize } from 'svelte-window-stores/viewport';
 	import { onMount, tick, createEventDispatcher, onDestroy } from 'svelte';
@@ -65,7 +67,7 @@
 	let rfrTmr: NodeJS.Timeout;
 	async function refresh(items: any, viewport_height: number, itemHeight: number) {
 		activeRows = document.getElementsByClassName(activeItemClass);
-		const scrollY = viewport.scrollY - contents.offsetTop;
+		const scrollY = viewport.scrollY - (contents ? contents.offsetTop : 0);
 
 		await tick(); // wait until the DOM is up to date
 		let content_height = 0; //top - scrollY;
@@ -113,7 +115,7 @@
 
 	let sTmr: NodeJS.Timeout;
 	async function handle_scroll() {
-		const scrollY = -contents.getBoundingClientRect().top;
+		const scrollY = contents ? -contents.getBoundingClientRect().top : 0;
 		const old_start = start;
 		console.log('handlescroll');
 		let refresh = false;
@@ -248,8 +250,6 @@
 	<div id={'b-' + id} class={bottomElementClass} style="height:{bottom}px;" />
 	<!-- </svelte-virtual-list-contents> -->
 {/if}
-
-<svelte:options accessors />
 
 <style>
 	/* svelte-virtual-list-viewport {

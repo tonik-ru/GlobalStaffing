@@ -2,7 +2,7 @@
 	import { hoverClass } from '$lib/services/utilities/general';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { AccountsInterface, Transactions } from './services';
-	import { TransactionsInterface } from '../Transactions/services';
+	import { TransactionsInterface, transactionDetailsInit } from '../Transactions/services';
 	import { SvgIcon, Button, ModalHandler, Context, Input } from '$lib/services/elements';
 	import _ from '$lib/services/utilities/languages';
 
@@ -21,8 +21,10 @@
 	<div
 		bind:this={ref}
 		id={'trans_' + data.ID}
-		class="trans_p recent {expand ? 'inDetails b-r' : 'br-100'} bg-default px-3 py-2 p-r flex-column {className}"
+		class="trans_p recent {expand ? 'inDetails b-r' : 'br-100'} bg-default px-3 py-2 p-r flex-column {className} c-p"
 		use:hoverClass={{ delay: 0 }}
+		on:click={() => transactionDetailsInit(data)}
+		on:keyup={() => transactionDetailsInit(data)}
 		class:active={expand}
 	>
 		<!--on:mouseenter={() => {
@@ -77,7 +79,7 @@
 					{/if}
 				</span>
 			</span>
-			{#if expand}
+			<!-- {#if expand}
 				<Context
 					size="xs"
 					className="ms-1 hasTitle"
@@ -92,9 +94,9 @@
 						ID: {data.ID}
 					</span>
 				</Context>
-			{/if}
+			{/if} -->
 		</div>
-		{#if !expand}
+		<!-- {#if !expand}
 			<div class="transactionExtras d-flex jc-between ai-c">
 				<div class="d-flex ai-c">
 					<span class="fs80 text-muted lh-1">
@@ -115,7 +117,7 @@
 					{/if}
 				</div>
 			</div>
-		{/if}
+		{/if} -->
 	</div>
 {/if}
 
@@ -144,7 +146,7 @@
 	</ModalHandler>
 {/if}
 
-{#if receiptModal}
+<!-- {#if receiptModal}
 	<ModalHandler title="Select Receipt Type" widget hidePrimaryButton bind:open={receiptModal}>
 		<div class="d-flex flex-row gap-2 ai-c jc-c">
 			<Button
@@ -167,7 +169,7 @@
 			/>
 		</div>
 	</ModalHandler>
-{/if}
+{/if} -->
 
 <style>
 </style>

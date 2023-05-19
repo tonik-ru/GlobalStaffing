@@ -99,7 +99,7 @@ export class Reports {
 			Report = passBuildUI;
 			customerID = passBuildUI.customerID;
 		}
-		debugger;
+
 		const request = await fetch.POSTJSON('runReport', { responseType: 1, Report, customerID });
 		if (request.ok) {
 			const res = await request.json();

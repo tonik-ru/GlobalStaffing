@@ -231,7 +231,7 @@
 															{#if profile.preferredNetwork}({profile.preferredNetwork} network){/if}
 														</span>
 														<span class="db fs110 lh-1 mb-1 text-break">{profile.name}</span>
-														<span class="db fs85 lh-1 nowrap">
+														<span class="db fs85 mfs75 lh-1 wrap">
 															{#if profile.toAddress}
 																{profile.toAddress}
 															{:else}

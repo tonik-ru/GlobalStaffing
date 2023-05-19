@@ -1,0 +1,200 @@
+<script lang="ts">
+	import { eProfileTypes } from '$lib/services/misc/types';
+	import { onMount } from 'svelte';
+	import { SvgIcon, Button, Context, Table, Note, DataGrid, Link, Label, Dropdown, Modal, WalletAddress } from '$lib/services/elements';
+	import { FormatString, msToTime } from '$lib/services/utilities/format';
+	import { TransactionDetailsInterface, Transactions } from './services';
+	import ActivityLoader from '../loaders/ActivityLoader.svelte';
+	import TransactionStatus from '$lib/components/Transactions/elements/TransactionStatus.svelte';
+	import { gotoAdvanced } from '$lib/services/utilities/urls';
+	import { eTransferSpeed } from '$lib/services/misc/types';
+
+	onMount(async () => {});
+
+	const processReceipt = async (id: number, groupItems: boolean) => {
+		const core = new Transactions();
+		await core.getReceipt(id, groupItems);
+	};
+
+	$: console.log($TransactionDetailsInterface.transaction);
+</script>
+
+{#if $TransactionDetailsInterface.open}
+	<Modal
+		bind:open={$TransactionDetailsInterface.open}
+		kind="crystal"
+		hidePrimaryButton
+		closeButtonText="Close"
+		onMountURLParameter={{ td: String($TransactionDetailsInterface.transaction.ID) }}
+		onDestroyURLParameter={{ td: String($TransactionDetailsInterface.transaction.ID) }}
+	>
+		<div slot="subtitle" class="d-flex flex-column ai-c jc-c w100">
+			<h4>Transaction Details</h4>
+			<TransactionStatus status={$TransactionDetailsInterface.transaction.processState} />
+		</div>
+		<div class="d-flex flex-column gap-3">
+			<div class="d-flex flex-column">
+				<span class="fs150 t-6 mb-1 lh-1">
+					{#if $TransactionDetailsInterface.transaction.outgoing}
+						<span class="d-flex flex-row ai-c">
+							-{FormatString.Currency($TransactionDetailsInterface.transaction.toAmount, { currency: $TransactionDetailsInterface.transaction.toCoinCode, forceCrypto: true, showCurrency: false })}
+							<SvgIcon coinCode={$TransactionDetailsInterface.transaction.toCoinCode} className="ms-1" />
+						</span>
+					{:else}
+						{FormatString.Currency($TransactionDetailsInterface.transaction.toAmount, { currency: $TransactionDetailsInterface.transaction.toCoinCode, forceCrypto: true })}{/if}
+				</span>
+				<span class="fs90 mb-2 lh-1">
+					{FormatString.Currency($TransactionDetailsInterface.transaction.toAmountFiat)}
+				</span>
+				<span class="fs110 t-6 mb-0 mt-2">
+					<span class="">
+						{$TransactionDetailsInterface.transaction.outgoing ? 'To' : 'From'}
+					</span>
+					<Link text={$TransactionDetailsInterface.transaction.name} onClick={() => gotoAdvanced('/settings/recipients')} />
+				</span>
+				<span>
+					<WalletAddress address={$TransactionDetailsInterface.transaction.toAddress} shorten />
+				</span>
+
+				{#if $TransactionDetailsInterface.transaction.description}
+					<Label text="Description" className="mb-0 mt-2" />
+					<span class="fs85">{$TransactionDetailsInterface.transaction.description}</span>
+				{/if}
+
+				{#if $TransactionDetailsInterface.transaction.notes}
+					<Label text="Note" className="mb-0 mt-2" />
+					<span class="fs85">{$TransactionDetailsInterface.transaction.notes}</span>
+				{/if}
+			</div>
+
+			<div class="d-flex flex-column">
+				<span class="t-6">
+					{$TransactionDetailsInterface.transaction.outgoing ? 'From' : 'To'}
+					<Link text={$TransactionDetailsInterface.transaction.Account.name} onClick={() => gotoAdvanced('/settings/recipients')} />
+				</span>
+				<WalletAddress address={$TransactionDetailsInterface.transaction.Account.address} shorten />
+			</div>
+
+			{#if $TransactionDetailsInterface.transaction.detailError}
+				<Note title="Transaction Issue" text={$TransactionDetailsInterface.transaction.detailError} kind="danger" />
+			{/if}
+
+			<div>
+				<Label text="Details" className="mb-0" />
+				<table class="fs85 activity_details_tbl">
+					<tr>
+						<td class="text-muted">Transaction ID:</td>
+						<td>
+							{$TransactionDetailsInterface.transaction.ID}
+						</td>
+					</tr>
+					<tr>
+						<td class="text-muted">Transaction Date:</td>
+						<td>
+							{FormatString.Date($TransactionDetailsInterface.transaction.confirmDate ? $TransactionDetailsInterface.transaction.confirmDate : $TransactionDetailsInterface.transaction.createDate)}
+						</td>
+					</tr>
+					<tr>
+						<td class="text-muted">Transaction Speed:</td>
+						<td>
+							{eTransferSpeed[$TransactionDetailsInterface.transaction.transactionSpeed]}
+						</td>
+					</tr>
+					<tr>
+						<td class="text-muted">Complete Time:</td>
+						<td>
+							{msToTime($TransactionDetailsInterface.transaction.timeToComplete)}
+						</td>
+					</tr>
+					<tr>
+						<td class="text-muted">From Amount:</td>
+						<td>
+							{FormatString.Currency($TransactionDetailsInterface.transaction.fromAmount, { currency: $TransactionDetailsInterface.transaction.fromCoinCode, forceCrypto: true })}
+						</td>
+					</tr>
+					<tr>
+						<td class="text-muted">To Amount:</td>
+						<td>
+							{FormatString.Currency($TransactionDetailsInterface.transaction.toAmount, { currency: $TransactionDetailsInterface.transaction.fromCoinCode, forceCrypto: true })}
+						</td>
+					</tr>
+					<tr>
+						<td class="text-muted">Estimated Fee:</td>
+						<td>
+							{FormatString.Currency($TransactionDetailsInterface.transaction.estimateFee, { currency: $TransactionDetailsInterface.transaction.fromCoinCode, forceCrypto: true })}
+						</td>
+					</tr>
+					{#if $TransactionDetailsInterface.transaction.cancelBy}
+						<tr>
+							<td class="text-muted">Cancelled By:</td>
+							<td>
+								{$TransactionDetailsInterface.transaction.cancelBy}
+							</td>
+						</tr>
+					{/if}
+					<tr>
+						<td class="text-muted">Wallet Balance:</td>
+						<td>
+							{FormatString.Currency($TransactionDetailsInterface.transaction.runningBalance)}
+						</td>
+					</tr>
+					<tr>
+						<td class="text-muted">Destination:</td>
+						<td>
+							<Link text="Go To Blockchain" href={$TransactionDetailsInterface.transaction.destinationBlockchainURL} />
+						</td>
+					</tr>
+					<tr>
+						<td class="text-muted">Source:</td>
+						<td>
+							<Link text="Go To Blockchain" href={$TransactionDetailsInterface.transaction.sourceBlockchainURL} />
+						</td>
+					</tr>
+				</table>
+			</div>
+
+			{#if $TransactionDetailsInterface.transaction.externalPrivateInvoiceID && !$TransactionDetailsInterface.transaction.lastError}
+				<div>
+					<Label text={$TransactionDetailsInterface.transaction.externalPrivateInvoiceDetails ? 'Download Receipt' : 'Receipt'} className="mb-2" />
+					<div class="d-flex flex-row gap-2">
+						<Button
+							text={$TransactionDetailsInterface.transaction.externalPrivateInvoiceDetails ? 'Simple Receipt' : 'Download Receipt'}
+							kind="default"
+							icon="pdf"
+							size="sm"
+							className="btn-w1"
+							onClick={async () => {
+								processReceipt($TransactionDetailsInterface.transaction.externalPrivateInvoiceID, true);
+							}}
+						/>
+						{#if $TransactionDetailsInterface.transaction.externalPrivateInvoiceDetails}
+							<Button
+								text="Detailed Receipt"
+								kind="default"
+								icon="pdf"
+								size="sm"
+								className="btn-w1"
+								onClick={async () => {
+									processReceipt($TransactionDetailsInterface.transaction.externalPrivateInvoiceID, false);
+								}}
+							/>
+						{/if}
+					</div>
+				</div>
+			{/if}
+		</div>
+
+		<!-- {#if $TransactionDetailsInterface.transaction.lastError && $TransactionDetailsInterface.transaction.confirmStatus != 2}
+			<Button kind="default round" size="xs" text="Help" icon="helpdesk" onClick={() => core.helpClick(data, 'Recent Transactions', 'defaultHelp')} />
+		{/if} -->
+	</Modal>
+{/if}
+
+<style>
+	.activity_details_tbl tr td {
+		margin-bottom: 8px;
+	}
+	.activity_details_tbl tr td:first-of-type {
+		padding-right: 15px;
+	}
+</style>

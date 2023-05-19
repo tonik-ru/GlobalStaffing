@@ -1456,6 +1456,12 @@ h5 {
 .fs160 {
 	font-size: 160% !important;
 }
+.fs150 {
+	font-size: 150% !important;
+}
+.fs140 {
+	font-size: 140% !important;
+}
 .fs130 {
 	font-size: 130% !important;
 }
@@ -3675,6 +3681,12 @@ table.pr0 th:last-of-type {
 	}
 	.mfs160 {
 		font-size: 160% !important;
+	}
+	.mfs150 {
+		font-size: 150% !important;
+	}
+	.mfs140 {
+		font-size: 140% !important;
 	}
 	.mfs130 {
 		font-size: 130% !important;

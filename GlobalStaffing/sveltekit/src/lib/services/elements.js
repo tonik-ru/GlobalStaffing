@@ -39,6 +39,7 @@ import WalletAddress from '$lib/components/elements/WalletAddress.svelte';
 import ModalHandler from '$lib/components/modals/ModalHandler.svelte';
 import CustomValidator from '$lib/components/elements/CustomValidator.svelte';
 import Alert from '$lib/components/elements/Alert.svelte';
+import Note from '$lib/components/elements/Note.svelte';
 import Tip from '$lib/components/elements/Tip.svelte';
 import SectionReveal from '$lib/components/elements/SectionReveal.svelte';
 import ColorCircle from '$lib/components/elements/ColorCircle.svelte';
@@ -117,6 +118,7 @@ export {
 	ModalHandler,
 	CustomValidator,
 	Alert,
+	Note,
 	Tip,
 	SectionReveal,
 	Charts,

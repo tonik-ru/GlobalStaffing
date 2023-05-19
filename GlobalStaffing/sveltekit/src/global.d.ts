@@ -1921,8 +1921,6 @@ declare global {
 
 	interface iInvoicesInterface {
 		states: {
-			hasOutgoing: boolean;
-			hasIncoming: boolean;
 			missingData: boolean;
 			invoiceID: number;
 			editInvoice: boolean;

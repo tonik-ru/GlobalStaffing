@@ -46,7 +46,10 @@
     <TypeScriptCompile Include="src\lib\components\Payments\payments.d.ts" />
     <TypeScriptCompile Include="src\lib\components\Payments\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Reports\services.ts" />
+    <TypeScriptCompile Include="src\lib\components\Settings\Personal\readColorScheme.ts" />
     <TypeScriptCompile Include="src\lib\components\Settings\services.ts" />
+    <TypeScriptCompile Include="src\lib\components\Settings\settings.d.ts" />
+    <TypeScriptCompile Include="src\lib\components\Transactions\index.d.ts" />
     <TypeScriptCompile Include="src\lib\components\Transactions\services.ts" />
     <TypeScriptCompile Include="src\global.d.ts" />
     <TypeScriptCompile Include="src\iconsViewer.ts" />
@@ -724,6 +727,7 @@
     <Content Include="src\lib\components\elements\Label.svelte" />
     <Content Include="src\lib\components\elements\Link.svelte" />
     <Content Include="src\lib\components\elements\Modal.svelte" />
+    <Content Include="src\lib\components\elements\Note.svelte" />
     <Content Include="src\lib\components\elements\Phone.svelte" />
     <Content Include="src\lib\components\elements\Pie.svelte" />
     <Content Include="src\lib\components\elements\PieMinimal.svelte" />
@@ -846,7 +850,9 @@
     <Content Include="src\lib\components\Settings\UserModals\PasswordChangeModal.svelte" />
     <Content Include="src\lib\components\Settings\UserModals\RestrictPayeesModal.svelte" />
     <Content Include="src\lib\components\Settings\Users.svelte" />
+    <Content Include="src\lib\components\Transactions\ActivityDetails.svelte" />
     <Content Include="src\lib\components\Transactions\Credits.svelte" />
+    <Content Include="src\lib\components\Transactions\elements\TransactionStatus.svelte" />
     <Content Include="src\lib\components\Transactions\elements\WalletsDropDown.svelte" />
     <Content Include="src\lib\components\Transactions\Quickbooks.svelte" />
     <Content Include="src\lib\components\Transactions\Scheduled.svelte" />
@@ -922,6 +928,7 @@
     <Content Include="src\lib\services\utilities\submitform.js" />
     <Content Include="src\sprites.js" />
     <Content Include="src\lib\tippy.js" />
+    <Content Include="src\sw.js" />
     <Content Include="src\web.config" />
     <Content Include="static\favicon.png" />
     <Content Include="svelte.config.js" />

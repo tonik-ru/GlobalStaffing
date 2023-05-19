@@ -199,6 +199,7 @@ interface iCurrencyConfig {
 	currency?: string;
 	isInput?: boolean;
 	forceCrypto?: boolean;
+	showCurrency?: boolean;
 }
 
 export class FormatString {
@@ -207,6 +208,7 @@ export class FormatString {
 		if (config.currency === undefined) config.currency = '';
 		if (config.isInput === undefined) config.isInput = false;
 		if (config.forceCrypto === undefined) config.forceCrypto = false;
+		if (config.showCurrency === undefined) config.showCurrency = true;
 
 		const minDecimal = config.isInput ? 8 : 2;
 		if (string == undefined || string == null) return '';
@@ -228,9 +230,10 @@ export class FormatString {
 			string = string.substring(1);
 		}
 
-		if (format && format.indexOf('x') > -1) {
+		if (config.showCurrency && format && format.indexOf('x') > -1) {
 			string = format.replace('x', string);
 		}
+
 		if (negative) {
 			string = '-' + string;
 		}
@@ -313,6 +316,17 @@ export const number = (value: string | number) => {
 		num = value;
 	}
 	return num;
+};
+
+export const msToTime = (ms) => {
+	let seconds: number = Number((ms / 1000).toFixed(1));
+	let minutes: number = Number((ms / (1000 * 60)).toFixed(1));
+	let hours: number = Number((ms / (1000 * 60 * 60)).toFixed(1));
+	let days: number = Number((ms / (1000 * 60 * 60 * 24)).toFixed(1));
+	if (seconds < 60) return seconds + ' Sec';
+	else if (minutes < 60) return minutes + ' Min';
+	else if (hours < 24) return hours + ' Hrs';
+	else return days + ' Days';
 };
 
 // Math.fixRounding = function fixRounding(value, precision) {

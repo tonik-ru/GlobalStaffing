@@ -35,13 +35,13 @@ export const eTransactionStatuses = {
 	'-1': 'Waiting Admin Confirmation',
 	'0': 'Unknown',
 	'1': 'Pending',
-	'2': 'Complete',
+	'2': 'Completed',
 	'3': 'Cancelled',
 	'4': 'Processing',
-	'5': 'Processing Int',
+	'5': 'Processing',
 	'6': 'Preparing Reserve',
 	'7': 'Processing',
-	'8': 'Almost Complete',
+	'8': 'Completing',
 	'9': 'Cleanup'
 };
 

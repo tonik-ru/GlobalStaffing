@@ -2007,7 +2007,11 @@ export class Payments {
 		await this.navigate(true);
 	};
 
-	wizardRemoveProfile = async (profile: any) => {
+	wizardRemoveProfile = async (profile: any, confirmed = false) => {
+		if (!confirmed) {
+			recurringModals.confirmAction({ title: 'Destination Removal', text: 'Are you sure you want to remove this destination?', OnSubmitRun: () => this.wizardRemoveProfile(profile, true) });
+			return;
+		}
 		await this.profileRemove(profile);
 		const _PaymentsInterface = get(PaymentsInterface);
 		const recipient = await this.recipientGet(_PaymentsInterface.recipient.id);

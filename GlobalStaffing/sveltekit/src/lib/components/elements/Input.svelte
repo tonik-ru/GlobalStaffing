@@ -681,8 +681,13 @@
 			} else {
 				acItemMatch = false;
 				acItemNoMatch = undefined;
-				acResults = [];
-				acOpen = false;
+				if (open) {
+					acResults = autoComplete;
+					acOpen = true;
+				} else {
+					acResults = [];
+					acOpen = false;
+				}
 			}
 		}, 20);
 	};
@@ -883,11 +888,16 @@
 				refWrapper.style.minHeight = refH + 'px';
 				acModalPlaceholder.appendChild(refInnerWrapper);
 				acModalPlaceholder.appendChild(acRef);
-				ref.focus();
 				acOpen = true;
 				if (!acResults.length) {
 					acResults = autoComplete;
 				}
+				setTimeout(() => {
+					if (ref) {
+						ref.focus();
+						scanAC(true);
+					}
+				}, 100);
 			}
 		}
 	};

@@ -11,6 +11,7 @@
 	import { getAccounts } from '../Dashboard/services';
 	import { onDestroy, onMount, type ComponentType } from 'svelte';
 	import { goto } from '$app/navigation';
+	import ActivityDetails from '$lib/components/Transactions/ActivityDetails.svelte';
 
 	const core = new Transactions();
 	let data = new Data();
@@ -143,6 +144,8 @@
 	{/if}
 	<GasStation />
 </div>
+
+<ActivityDetails />
 
 <style>
 	/* .trans_p {

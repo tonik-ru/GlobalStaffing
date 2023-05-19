@@ -33,7 +33,7 @@
 </script>
 
 {#if isMounted}
-	{#if $ReportsInterface?.generatedReports?.Items && $ReportsInterface.generatedReports.Items.length}
+	{#if $ReportsInterface.generatedReports}
 		<div class=" d-flex jc-between ai-c gap-1 mt-5 bg-white ss p-3">
 			{#if !passGenerateData}
 				<div>
@@ -57,7 +57,7 @@
 			</div>
 		</div>
 
-		{#if $ReportsInterface.generatedReports && $ReportsInterface.generatedReports.Items}
+		{#if $ReportsInterface.generatedReports.Items}
 			<DataGrid fixColWidths allowHorizontalScroll dynamicHeaders={$ReportsInterface.generatedReports.Columns} headerConstructor="text:Name,type:DataType">
 				<VirtualList
 					parentElement={parent ? parent : window}
@@ -73,7 +73,41 @@
 					let:index
 				>
 					{#if item && item.Values}
-						<div class="g-r-vr g-r" on:click={() => (!$device.desktop ? handleVLRefresh() : '')}>
+						<div class="g-r-vr g-r" on:click={() => (!$device.desktop ? handleVLRefresh() : '')} on:keyup={() => (!$device.desktop ? handleVLRefresh() : '')}>
+							{#each item.Values as column}
+								<div class="g-c {item.Type == '2' ? 't-6 fs110' : ''} {column.Value == '' ? 'emptyVal' : ''}">
+									{#if column.DataType}
+										{#if column.Value && column.DataType == 'System.DateTime'}
+											{FormatString.Date(column.Value)}
+										{:else if column.Value}
+											{column.Value}
+										{/if}
+									{:else if column.Value}
+										{column.Value}
+									{/if}
+								</div>
+							{/each}
+						</div>
+					{/if}
+				</VirtualList>
+			</DataGrid>
+		{:else if !Array.isArray($ReportsInterface.generatedReports)}
+			<DataGrid fixColWidths allowHorizontalScroll dynamicHeaders={$ReportsInterface.generatedReports.columns} headerConstructor="text:Name,type:DataType">
+				<VirtualList
+					parentElement={parent ? parent : window}
+					itemClass="g-r-vr"
+					activeItemClass="g-r-temp"
+					className="g-r"
+					topElementClass="g-r"
+					bottomElementClass="g-r"
+					items={$ReportsInterface.generatedReports.expenseRows}
+					extraLoadOffset={700}
+					bind:this={vlBind[1]}
+					let:item
+					let:index
+				>
+					{#if item && item.Values}
+						<div class="g-r-vr g-r" on:click={() => (!$device.desktop ? handleVLRefresh() : '')} on:keyup={() => (!$device.desktop ? handleVLRefresh() : '')}>
 							{#each item.Values as column}
 								<div class="g-c {item.Type == '2' ? 't-6 fs110' : ''} {column.Value == '' ? 'emptyVal' : ''}">
 									{#if column.DataType}

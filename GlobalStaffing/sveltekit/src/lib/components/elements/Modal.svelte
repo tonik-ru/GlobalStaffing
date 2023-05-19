@@ -47,7 +47,7 @@
 	export let title: string = '',
 		text: string = '',
 		html: string = '', // BE CAREFUL HOW THIS IS USED, AVOID XSS
-		kind: any = '',
+		kind: 'crystal' | 'full' | 'page' | 'message' | 'warning' | 'form' | 'noaction' | 'success' | 'error' | '' = '',
 		actionKind: any = 'primary',
 		look: any = 'default',
 		postURL: string = '',
@@ -350,7 +350,7 @@
 		fullSize = true;
 		look = 'light';
 		if (message && singleAction) {
-			kind = 'default round';
+			actionKind = 'default round';
 		} else {
 			if (message) {
 				hidePrimaryButton = true;
@@ -363,7 +363,7 @@
 	} else if (kind == 'page') {
 		fullSize = true;
 		look = 'light';
-		kind = 'default round';
+		actionKind = 'default round';
 		hidePrimaryButton = true;
 	} else if (kind == 'crystal') {
 		fullSize = true;

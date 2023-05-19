@@ -59,7 +59,7 @@
 
 <div class="container mb-5">
 	{#key $InvoicesInterface.timestamp}
-		{#if $InvoicesInterface.states.hasIncoming && $InvoicesInterface.objects.incomingInvoices.length > 0 && !$InvoicesInterface.states.editInvoice}
+		{#if $InvoicesInterface.objects.incomingInvoices.length && !$InvoicesInterface.states.editInvoice}
 			<h6 class="mb-0 mb-md-3">Received Requests</h6>
 			<div class="mb-4 dt w100">
 				<DataGrid search sortable>
@@ -122,7 +122,7 @@
 		{/if}
 
 		{#if !$InvoicesInterface.states.editInvoice}
-			{#if $InvoicesInterface.states.hasOutgoing && $InvoicesInterface.objects.outgoingInvoices.length > 0}
+			{#if $InvoicesInterface.objects.outgoingInvoices.length}
 				<h6 class="mb-0 mb-md-3">Outgoing Requests</h6>
 				<DataGrid search sortable mobileFlex={false} mobileColumnsIndex="0,1,2,5">
 					<div class="g-h">

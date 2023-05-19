@@ -179,7 +179,7 @@
 		if ($accounts.length < 20) {
 			return scale(node, { duration: 150 + (cAnim > 5 ? 250 : cAnim * 50), start: 0.95 });
 		}
-		return scale(node);
+		return scale(node, { start: 0.95 });
 	};
 
 	const handleNewAccount = () => {

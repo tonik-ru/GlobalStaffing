@@ -1,7 +1,5 @@
 type TInvoicesInterface = {
 	states: {
-		hasOutgoing: boolean;
-		hasIncoming: boolean;
 		missingData: boolean;
 		invoiceID: number;
 		editInvoice: boolean;

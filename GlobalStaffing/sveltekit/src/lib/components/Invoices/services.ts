@@ -14,8 +14,6 @@ const modal = new ModalCreate();
 
 const InvoicesMethods: iInvoicesInterface = {
 	states: {
-		hasOutgoing: false,
-		hasIncoming: false,
 		missingData: false,
 		invoiceID: -1,
 		editInvoice: false,
@@ -212,11 +210,9 @@ export class Invoices {
 			_InvoicesInterface.objects.incomingInvoices = [];
 			for (const invoice of invoicesListData.invoices) {
 				if (invoice.isOwner) {
-					_InvoicesInterface.objects.outgoingInvoices.unshift(invoice);
-					_InvoicesInterface.states.hasOutgoing = true;
+					_InvoicesInterface.objects.outgoingInvoices.push(invoice);
 				} else {
-					_InvoicesInterface.objects.incomingInvoices.unshift(invoice);
-					_InvoicesInterface.states.hasIncoming = true;
+					_InvoicesInterface.objects.incomingInvoices.push(invoice);
 				}
 			}
 
