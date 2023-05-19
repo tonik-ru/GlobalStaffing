@@ -1,15 +1,23 @@
 <script lang="ts">
-	import { eProfileTypes } from '$lib/services/misc/types';
+	import { eProfileTypes, eTransactionType, eTransferSpeed } from '$lib/services/misc/types';
 	import { onMount } from 'svelte';
 	import { SvgIcon, Button, Context, Table, Note, DataGrid, Link, Label, Dropdown, Modal, WalletAddress } from '$lib/services/elements';
 	import { FormatString, msToTime } from '$lib/services/utilities/format';
 	import { TransactionDetailsInterface, Transactions } from './services';
-	import ActivityLoader from '../loaders/ActivityLoader.svelte';
-	import TransactionStatus from '$lib/components/Transactions/elements/TransactionStatus.svelte';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
-	import { eTransferSpeed } from '$lib/services/misc/types';
+	import { accountsIncludingSub } from '$lib/services/utilities/stores';
+	import TransactionStatus from '$lib/components/Transactions/elements/TransactionStatus.svelte';
+	import ActivityLoader from '../loaders/ActivityLoader.svelte';
+	import AccountDetails from '$lib/components/Dashboard/AccountDetails.svelte';
 
 	onMount(async () => {});
+
+	let showAccountDetails = false;
+	let detailedAccount: iAccountView3 = {} as iAccountView3;
+	const accountDetails = () => {
+		detailedAccount = $accountsIncludingSub.find((i) => i.id === $TransactionDetailsInterface.transaction.Account.id) as iAccountView3;
+		showAccountDetails = true;
+	};
 
 	const processReceipt = async (id: number, groupItems: boolean) => {
 		const core = new Transactions();
@@ -30,7 +38,7 @@
 	>
 		<div slot="subtitle" class="d-flex flex-column ai-c jc-c w100">
 			<h4>Transaction Details</h4>
-			<TransactionStatus status={$TransactionDetailsInterface.transaction.processState} />
+			<TransactionStatus transaction={$TransactionDetailsInterface.transaction} />
 		</div>
 		<div class="d-flex flex-column gap-3">
 			<div class="d-flex flex-column">
@@ -50,7 +58,11 @@
 					<span class="">
 						{$TransactionDetailsInterface.transaction.outgoing ? 'To' : 'From'}
 					</span>
-					<Link text={$TransactionDetailsInterface.transaction.name} onClick={() => gotoAdvanced('/settings/recipients')} />
+					{#if $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer}
+						<Link text={$TransactionDetailsInterface.transaction.name} onClick={accountDetails} />
+					{:else}
+						<Link text={$TransactionDetailsInterface.transaction.name} onClick={() => gotoAdvanced('/settings/recipients')} />
+					{/if}
 				</span>
 				<span>
 					<WalletAddress address={$TransactionDetailsInterface.transaction.toAddress} shorten />
@@ -70,7 +82,7 @@
 			<div class="d-flex flex-column">
 				<span class="t-6">
 					{$TransactionDetailsInterface.transaction.outgoing ? 'From' : 'To'}
-					<Link text={$TransactionDetailsInterface.transaction.Account.name} onClick={() => gotoAdvanced('/settings/recipients')} />
+					<Link text={$TransactionDetailsInterface.transaction.Account.name} onClick={accountDetails} />
 				</span>
 				<WalletAddress address={$TransactionDetailsInterface.transaction.Account.address} shorten />
 			</div>
@@ -141,13 +153,13 @@
 					<tr>
 						<td class="text-muted">Destination:</td>
 						<td>
-							<Link text="Go To Blockchain" href={$TransactionDetailsInterface.transaction.destinationBlockchainURL} />
+							<Link text="Go To Blockchain" href={$TransactionDetailsInterface.transaction.destinationBlockchainURL} target="_blank" />
 						</td>
 					</tr>
 					<tr>
 						<td class="text-muted">Source:</td>
 						<td>
-							<Link text="Go To Blockchain" href={$TransactionDetailsInterface.transaction.sourceBlockchainURL} />
+							<Link text="Go To Blockchain" href={$TransactionDetailsInterface.transaction.sourceBlockchainURL} target="_blank" />
 						</td>
 					</tr>
 				</table>
@@ -183,11 +195,14 @@
 				</div>
 			{/if}
 		</div>
-
 		<!-- {#if $TransactionDetailsInterface.transaction.lastError && $TransactionDetailsInterface.transaction.confirmStatus != 2}
 			<Button kind="default round" size="xs" text="Help" icon="helpdesk" onClick={() => core.helpClick(data, 'Recent Transactions', 'defaultHelp')} />
 		{/if} -->
 	</Modal>
+{/if}
+
+{#if detailedAccount}
+	<AccountDetails bind:open={showAccountDetails} data={detailedAccount} />
 {/if}
 
 <style>

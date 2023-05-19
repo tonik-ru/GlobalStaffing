@@ -20,6 +20,7 @@
 	export let modals = 0;
 	export let fullscreenModals = 0;
 	export let modalsArray: any = [];
+	export let modalsArrayID: any = [];
 	export let bodyScroller = true;
 </script>
 
@@ -186,6 +187,9 @@
 				close();
 			});
 		}
+		if (!modalsArrayID.includes(id)) {
+			modalsArrayID.push(id);
+		}
 		if (onMountURLParameter && typeof onMountURLParameter == 'object') {
 			gotoAdvanced($page.url.pathname, { ...$route.params, [Object.keys(onMountURLParameter)[0]]: Object.values(onMountURLParameter)[0] }, { noScroll: true });
 		}
@@ -276,6 +280,10 @@
 			if (rIDel) {
 				rIDel.remove();
 			}
+		}
+
+		if (modalsArrayID.includes(id)) {
+			modalsArrayID = removeItemFromArray(modalsArrayID, id);
 		}
 	};
 
@@ -440,10 +448,14 @@
 	const escKeyClose = async (e: any) => {
 		let activeElement: any = document.activeElement;
 		if (e.key === 'Escape' && activeElement && activeElement.nodeName != 'INPUT' && !activeElement.classList.contains('bbContext')) {
-			if (modals === 1) {
-				// temp for preventing accidental stacked modals close, TODO: add logic to make sure esc key closes active modal
-				open = false;
+			if (id === modalsArrayID[modalsArrayID.length - 1]) {
+				await close();
 			}
+
+			// if (modals === 1) {
+			// 	// temp for preventing accidental stacked modals close, TODO: add logic to make sure esc key closes active modal
+			// 	open = false;
+			// }
 		} else if (e.key === 'Escape' && activeElement) {
 			setTimeout(() => {
 				activeElement.blur();

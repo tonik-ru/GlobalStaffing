@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<!-- <link rel="icon" href="%sveltekit.assets%/favicon.png" /> -->
+		<meta name="viewport" content="width=device-width" />
+	</head>
+	<body data-sveltekit-preload-data="hover">
+		<table style="margin: 50px auto; width: 100%; max-width: 800px">
+			<tr>
+				<td>%sveltekit.status%</td>
+			</tr>
+			<tr>
+				<td>%sveltekit.error.message%</td>
+			</tr>
+			<tr>
+				<td>
+					<a href="/">Retry</a>
+				</td>
+			</tr>
+		</table>
+		<div></div>
+	</body>
+
+	<style>
+		:root {
+			--loader-color: rgba(0, 0, 0, 0.2);
+			--loader-bg: rgba(255, 255, 255, 0.7);
+			--loaderSpinnerC1: #000;
+			--loaderSpinnerC2: rgba(0, 0, 0, 0.2);
+			--loader-primary: #e6e7e9;
+			--loader-secondary: #f5f6f7;
+		}
+
+		[data-theme='dark'] {
+			--loader-color: rgba(255, 255, 255, 0.3);
+			--loader-bg: rgba(0, 0, 0, 0.692);
+			--loaderSpinnerC1: #fff;
+			--loaderSpinnerC2: rgba(255, 255, 255, 0.2);
+			--loader-primary: #272633;
+			--loader-secondary: #373647;
+		}
+
+		html[data-theme='dark'],
+		[data-theme='dark'] body {
+			background: #16161e;
+			color: #dfe1e3;
+		}
+		html[data-theme='light'],
+		[data-theme='light'] body {
+			background: #fbfbfb;
+			color: #13171e;
+		}
+		.lds-ellipsis {
+			display: inline-block;
+			position: fixed;
+			width: 80px;
+			height: 80px;
+			z-index: 100;
+			top: calc(50% - 40px);
+			left: calc(50% - 40px);
+		}
+		.lds-ellipsis div {
+			position: absolute;
+			top: 33px;
+			width: 13px;
+			height: 13px;
+			border-radius: 50%;
+			background: var(--loader-color);
+			animation-timing-function: cubic-bezier(0, 1, 1, 0);
+		}
+		.lds-ellipsis div:nth-child(1) {
+			left: 8px;
+			animation: lds-ellipsis1 0.6s infinite;
+		}
+		.lds-ellipsis div:nth-child(2) {
+			left: 8px;
+			animation: lds-ellipsis2 0.6s infinite;
+		}
+		.lds-ellipsis div:nth-child(3) {
+			left: 32px;
+			animation: lds-ellipsis2 0.6s infinite;
+		}
+		.lds-ellipsis div:nth-child(4) {
+			left: 56px;
+			animation: lds-ellipsis3 0.6s infinite;
+		}
+		@keyframes lds-ellipsis1 {
+			0% {
+				transform: scale(0);
+			}
+			100% {
+				transform: scale(1);
+			}
+		}
+		@keyframes lds-ellipsis3 {
+			0% {
+				transform: scale(1);
+			}
+			100% {
+				transform: scale(0);
+			}
+		}
+		@keyframes lds-ellipsis2 {
+			0% {
+				transform: translate(0, 0);
+			}
+			100% {
+				transform: translate(24px, 0);
+			}
+		}
+	</style>
+</html>

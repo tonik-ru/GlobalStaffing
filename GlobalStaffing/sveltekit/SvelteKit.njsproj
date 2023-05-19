@@ -662,6 +662,7 @@
     <Content Include="src\assets\content\money.mp3" />
     <Content Include="src\assets\css\sumsub.css" />
     <Content Include="src\assets\sprites.svg" />
+    <Content Include="src\error.html" />
     <Content Include="src\lib\components\Accounts\EditAccount.svelte" />
     <Content Include="src\lib\components\Accounts\EditApp.svelte" />
     <Content Include="src\lib\components\Accounts\ManageAccounts.svelte" />

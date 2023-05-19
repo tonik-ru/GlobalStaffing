@@ -3,12 +3,16 @@
 	import { SvgIcon } from '$lib/services/elements';
 	import { eTransactionStatuses, eTransactionStatus } from '$lib/services/misc/types';
 
-	export let status: eTransactionStatus = eTransactionStatus.Unknown;
+	export let transaction: iTransactionView1 = {} as iTransactionView1;
 </script>
 
 <div class="d-flex flex-row gap-2">
-	<SvgIcon icon={status === eTransactionStatus.Complete ? 'check-circle-green' : 'nopack/animated-fixed-loader'} />
+	{#if !transaction.lastError}
+		<SvgIcon icon={transaction.processState === eTransactionStatus.Complete ? 'check-circle-green' : 'nopack/animated-fixed-loader'} />
+	{:else}
+		<SvgIcon icon="warning-red" />
+	{/if}
 	<span class="t-6">
-		{eTransactionStatuses[status]}
+		{eTransactionStatuses[transaction.processState]}
 	</span>
 </div>

@@ -104,6 +104,7 @@
 	});
 
 	onDestroy(() => {
+		open = false;
 		if (tippyIntance.length > 0) {
 			tippyIntance[0].destroy();
 		}
@@ -141,7 +142,10 @@
 		onMountURLParameter={{ aid: account.id }}
 		onDestroyURLParameter={{ aid: account.id }}
 		{...$$restProps}
-		on:close={() => dispatch('close')}
+		on:close={() => {
+			dispatch('close');
+			open = false;
+		}}
 	>
 		<div slot="subtitle" class="">
 			<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
