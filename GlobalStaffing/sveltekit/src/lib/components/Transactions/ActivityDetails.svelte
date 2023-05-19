@@ -14,8 +14,12 @@
 
 	let showAccountDetails = false;
 	let detailedAccount: iAccountView3 = {} as iAccountView3;
-	const accountDetails = () => {
-		detailedAccount = $accountsIncludingSub.find((i) => i.id === $TransactionDetailsInterface.transaction.Account.id) as iAccountView3;
+	const accountDetails = (id, findByGroupID = false) => {
+		if (findByGroupID) {
+			detailedAccount = $accountsIncludingSub.find((i) => i.GroupID === id) as iAccountView3;
+		} else {
+			detailedAccount = $accountsIncludingSub.find((i) => i.id === id) as iAccountView3;
+		}
 		showAccountDetails = true;
 	};
 
@@ -83,7 +87,14 @@
 						{$TransactionDetailsInterface.transaction.outgoing ? 'To' : 'From'}
 					</span>
 					{#if $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer}
-						<Link text={$TransactionDetailsInterface.transaction.name} onClick={accountDetails} />
+						<Link
+							text={$TransactionDetailsInterface.transaction.description ? $TransactionDetailsInterface.transaction.description : $TransactionDetailsInterface.transaction.name}
+							onClick={() =>
+								accountDetails(
+									$TransactionDetailsInterface.transaction.description ? $TransactionDetailsInterface.transaction.toGroupID : $TransactionDetailsInterface.transaction.ID,
+									$TransactionDetailsInterface.transaction.description ? true : false
+								)}
+						/>
 					{:else}
 						<Link text={$TransactionDetailsInterface.transaction.name} onClick={() => gotoAdvanced('/settings/recipients')} />
 					{/if}
@@ -92,10 +103,10 @@
 					<WalletAddress address={$TransactionDetailsInterface.transaction.toAddress} shorten />
 				</span>
 
-				{#if $TransactionDetailsInterface.transaction.description}
+				<!-- {#if $TransactionDetailsInterface.transaction.description }
 					<Label text="Description" className="mb-0 mt-2" />
 					<span class="fs85">{$TransactionDetailsInterface.transaction.description}</span>
-				{/if}
+				{/if} -->
 
 				{#if $TransactionDetailsInterface.transaction.notes}
 					<Label text="Note" className="mb-0 mt-2" />
@@ -106,7 +117,7 @@
 			<div class="d-flex flex-column">
 				<span class="t-6">
 					{$TransactionDetailsInterface.transaction.outgoing ? 'From' : 'To'}
-					<Link text={$TransactionDetailsInterface.transaction.Account.name} onClick={accountDetails} />
+					<Link text={$TransactionDetailsInterface.transaction.Account.name} onClick={() => accountDetails($TransactionDetailsInterface.transaction.Account.id, false)} />
 				</span>
 				<WalletAddress address={$TransactionDetailsInterface.transaction.Account.address} shorten />
 			</div>
