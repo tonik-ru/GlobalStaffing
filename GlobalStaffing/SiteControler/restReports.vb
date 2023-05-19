@@ -972,11 +972,11 @@ Public Class restReports
 
                 Dim catText As String
                 If R("pid") > 0 AndAlso R("aid") > 0 Then
-                    catText = "<a data-aid='" & R("aid") & "' data-pid='" & R("pid") & "'>" & cat & "</a>"
+                    catText = R("cat") '"<a data-aid='" & R("aid") & "' data-pid='" & R("pid") & "'>" & cat & "</a>"
                 ElseIf R("aid") > 0 Then
-                    catText = "<a data-aid='" & R("aid") & "'>" & cat & "</a>"
+                    catText = R("cat") '"<a data-aid='" & R("aid") & "'>" & cat & "</a>"
                 ElseIf R("pid") > 0 Then
-                    catText = "<a data-pid='" & R("pid") & "'>" & cat & "</a>"
+                    catText = R("cat") '"<a data-pid='" & R("pid") & "'>" & cat & "</a>"
                 Else
                     catText = R("cat")
                 End If
