@@ -77,7 +77,8 @@
 							<SvgIcon coinCode={$TransactionDetailsInterface.transaction.toCoinCode} className="ms-1" />
 						</span>
 					{:else}
-						{FormatString.Currency($TransactionDetailsInterface.transaction.toAmount, { currency: $TransactionDetailsInterface.transaction.toCoinCode, forceCrypto: true })}{/if}
+						{FormatString.Currency($TransactionDetailsInterface.transaction.toAmount, { currency: $TransactionDetailsInterface.transaction.toCoinCode, forceCrypto: true })}
+					{/if}
 				</span>
 				<span class="fs90 mb-2 lh-1">
 					{FormatString.Currency($TransactionDetailsInterface.transaction.toAmountFiat)}
