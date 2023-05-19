@@ -6,7 +6,7 @@
 	export let transaction: iTransactionView1 = {} as iTransactionView1;
 </script>
 
-<div class="d-flex flex-row gap-2">
+<div class="d-flex flex-row gap-2 ns">
 	{#if !transaction.lastError}
 		<SvgIcon icon={transaction.processState === eTransactionStatus.Complete ? 'check-circle-green' : 'nopack/animated-fixed-loader'} />
 	{:else}

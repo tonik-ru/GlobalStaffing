@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { eProfileTypes, eTransactionType, eTransferSpeed } from '$lib/services/misc/types';
 	import { onMount } from 'svelte';
-	import { SvgIcon, Button, Context, Table, Note, DataGrid, Link, Label, Dropdown, Modal, WalletAddress } from '$lib/services/elements';
+	import { SvgIcon, Button, Context, Table, Note, DataGrid, Link, Label, Progress, Modal, WalletAddress } from '$lib/services/elements';
 	import { FormatString, msToTime } from '$lib/services/utilities/format';
 	import { TransactionDetailsInterface, Transactions } from './services';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
@@ -19,9 +19,29 @@
 		showAccountDetails = true;
 	};
 
+	let core;
+
 	const processReceipt = async (id: number, groupItems: boolean) => {
-		const core = new Transactions();
+		core = core ? core : new Transactions();
 		await core.getReceipt(id, groupItems);
+	};
+	const expedite = async (id: number, groupItems: boolean) => {
+		core = core ? core : new Transactions();
+		await core.expediteTransaction($TransactionDetailsInterface.transaction.ID);
+	};
+
+	const transaction_progress = {
+		'waiting admin confirmation': 30,
+		preparing: 50,
+		processing: 70,
+		cancelling: 85,
+		completing: 90
+	};
+
+	type TransactionProgressKeys = keyof typeof transaction_progress;
+
+	const getProgress = () => {
+		return transaction_progress[$TransactionDetailsInterface.transaction.processStateText.toLowerCase() as TransactionProgressKeys] || 25;
 	};
 
 	$: console.log($TransactionDetailsInterface.transaction);
@@ -31,14 +51,18 @@
 	<Modal
 		bind:open={$TransactionDetailsInterface.open}
 		kind="crystal"
-		hidePrimaryButton
+		hidePrimaryButton={!$TransactionDetailsInterface.transaction.allowCancel}
+		actionText="Cancel Transaction"
+		actionKind="danger round"
 		closeButtonText="Close"
 		onMountURLParameter={{ td: String($TransactionDetailsInterface.transaction.ID) }}
 		onDestroyURLParameter={{ td: String($TransactionDetailsInterface.transaction.ID) }}
+		contentClass="mt-0 dmt-0 mmt-0 tmt-0"
 	>
-		<div slot="subtitle" class="d-flex flex-column ai-c jc-c w100">
+		<div slot="subtitle" class="d-flex flex-column ai-c jc-c w100" style="margin-bottom:2px">
 			<h4>Transaction Details</h4>
 			<TransactionStatus transaction={$TransactionDetailsInterface.transaction} />
+			<Progress className="trans_p_prog mt-3" animated progress={getProgress()} />
 		</div>
 		<div class="d-flex flex-column gap-3">
 			<div class="d-flex flex-column">
@@ -194,6 +218,20 @@
 					</div>
 				</div>
 			{/if}
+
+			<div>
+				{#if $TransactionDetailsInterface.transaction.allowExpedite}
+					<Button
+						icon="arrow-point-right"
+						text="Expedite Transaction"
+						data-tip="Push this transaction through immediately (higher rates may apply)"
+						kind="default round"
+						size="sm"
+						className="btn-w1"
+						onClick={expedite}
+					/>
+				{/if}
+			</div>
 		</div>
 		<!-- {#if $TransactionDetailsInterface.transaction.lastError && $TransactionDetailsInterface.transaction.confirmStatus != 2}
 			<Button kind="default round" size="xs" text="Help" icon="helpdesk" onClick={() => core.helpClick(data, 'Recent Transactions', 'defaultHelp')} />

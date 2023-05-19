@@ -33,7 +33,7 @@ export const eProfileTypes = {
 
 export const eTransactionStatuses = {
 	'-1': 'Waiting Admin Confirmation',
-	'0': 'Unknown',
+	'0': 'Preparing', // 'Unknown',
 	'1': 'Pending',
 	'2': 'Completed',
 	'3': 'Cancelled',
@@ -42,7 +42,7 @@ export const eTransactionStatuses = {
 	'6': 'Preparing Reserve',
 	'7': 'Processing',
 	'8': 'Completing',
-	'9': 'Cleanup'
+	'9': 'Completing' //Cleanup
 };
 
 export enum eExchangeTypes {

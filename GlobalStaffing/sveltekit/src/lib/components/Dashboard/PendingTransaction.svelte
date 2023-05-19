@@ -3,6 +3,7 @@
 	import { FormatString } from '$lib/services/utilities/format';
 	import { Progress, Button, SvgIcon, ModalHandler, InView } from '$lib/services/elements';
 	import { AccountsInterface, Transactions } from './services';
+	import { TransactionsInterface, transactionDetailsInit } from '../Transactions/services';
 
 	export let data: iTransactionView1,
 		core: Transactions,
@@ -25,7 +26,13 @@
 </script>
 
 {#if data}
-	<div class="trans_p d-flex {expand ? 'inDetails b-r' : 'br-100'} bg-default px-3 py-2 flex-column {className}" use:hoverClass={{ delay: 0 }} class:active={expand}>
+	<div
+		class="trans_p d-flex {expand ? 'inDetails b-r' : 'br-100'} bg-default px-3 py-2 flex-column c-p {className}"
+		use:hoverClass={{ delay: 0 }}
+		class:active={expand}
+		on:click={() => transactionDetailsInit(data)}
+		on:keyup={() => transactionDetailsInit(data)}
+	>
 		<div class="d-flex flex-row w100 ai-c justify-content-lg-between">
 			<div class="d-flex flex-column w100">
 				<div class="lh-1 mb-1">
