@@ -1427,11 +1427,20 @@ Public Class PendingTransactionHandler
                                 '(Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso Anonymous = eAnonymousType.None)) Then
 
                                 Try
+                                    Dim coinAmount As Decimal
+                                    Dim coinCode As String
+
                                     If T.toAmountFixed Then
-                                        T.fromAmount += Math.Round(T.fromAmount * SystemFee / 100D, fromCoin.Decimals)
+                                        coinAmount = Math.Round(T.fromAmount * SystemFee / 100D, fromCoin.Decimals)
+                                        coinCode = T.fromCoinCode
+
+                                        T.fromAmount += coinAmount
                                         T.fromAmountFiat = Await CoinRates.ConvertAmountAsync(fromCoin.CoinCode, FiatCode, T.fromAmount).ConfigureAwait(False)
                                     Else
-                                        T.toAmount -= Math.Round(T.toAmount * SystemFee / 100D, toCoin.Decimals)
+                                        coinAmount = Math.Round(T.toAmount * SystemFee / 100D, toCoin.Decimals)
+                                        coinCode = T.toCoinCode
+
+                                        T.toAmount -= coinAmount
                                         T.toAmountFiat = Await CoinRates.ConvertAmountAsync(toCoin.CoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
                                     End If
                                     pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
@@ -1446,17 +1455,7 @@ Public Class PendingTransactionHandler
                                         newConfirmStatus = eTransactionStatus.bbBurn
 
                                         If SystemFee > 0 Then
-                                            Dim coinAmount As Decimal
-                                            Dim coinCode As String
                                             Dim coinFiat As Decimal
-
-                                            If T.toAmountFixed Then
-                                                coinAmount = Math.Round(T.fromAmount * SystemFee / 100D, fromCoin.Decimals)
-                                                coinCode = T.fromCoinCode
-                                            Else
-                                                coinAmount = Math.Round(T.toAmount * SystemFee / 100D, toCoin.Decimals)
-                                                coinCode = T.toCoinCode
-                                            End If
                                             coinFiat = Await CoinRates.ConvertAmountAsync(coinCode, FiatCode, coinAmount).ConfigureAwait(False)
                                             Await SaveSpreadBook(T.id, 0, T.ThemeId, CN, coinCode, coinAmount, coinFiat, 0).ConfigureAwait(False)
                                         End If
