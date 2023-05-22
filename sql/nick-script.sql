@@ -18,6 +18,30 @@ if not exists(select top 1 1 from sys.columns where object_id=object_id('etherTo
 	alter table etherToken add preserveWallet nvarchar(128) null
 GO
 
+if not exists (select top 1 1 from sys.tables where name='spreadBook')
+begin
+	CREATE TABLE dbo.spreadBook
+		(
+		id int NOT NULL IDENTITY (1, 1),
+		createDate datetime NOT NULL,
+		entryType smallint NOT NULL,
+		transactionID int NULL,
+		coinCode nvarchar(20) NOT NULL,
+		coinAmount decimal(38, 18) NOT NULL,
+		fiatAmount money NOT NULL,
+		exchangeAccountID int NULL,
+		exchangeTaskID int NULL,
+		themeID int NULL
+		)  ON [PRIMARY]
+	ALTER TABLE dbo.spreadBook ADD CONSTRAINT DF_spreadBook_createDate DEFAULT getdate() FOR createDate
+	ALTER TABLE dbo.spreadBook ADD CONSTRAINT PK_spreadBook PRIMARY KEY CLUSTERED (id) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+	ALTER TABLE dbo.spreadBook ADD CONSTRAINT FK_spreadBook_transactions FOREIGN KEY (transactionID) REFERENCES dbo.transactions (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
+
+	CREATE NONCLUSTERED INDEX IX_spreadBook ON dbo.spreadBook (transactionID,exchangeTaskID) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY] 
+	CREATE NONCLUSTERED INDEX IX_spreadBook_1 ON dbo.spreadBook (themeID) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+end
+go
+
 if not exists (select top 1 1 from sys.tables where name='announcement')
 begin
 	CREATE TABLE dbo.announcement
@@ -8832,4 +8856,27 @@ if @applicantID is not null and exists(select 1 from customer c where c.deleteDa
 	set @applicantID = null
 
 select 'userID' = @userID, 'applicantID' = @applicantID
+GO
+
+create or alter proc spSaveSpreadBook
+@id int = 0,
+@entryType smallint,
+@transactionID int = NULL,
+@coinCode nvarchar(20),
+@coinAmount decimal(38, 18),
+@fiatAmount money,
+@exchangeAccountID int = NULL,
+@exchangeTaskID int = NULL,
+@themeID int =NULL
+as
+
+if @id<=0 and not exists(select 1 from spreadBook where transactionID = @transactionID and isnull(exchangeTaskID,0) = isnull(@exchangeTaskID,0))
+begin
+	insert into spreadBook (entryType,transactionID,coinCode,coinAmount,fiatAmount,exchangeAccountID,exchangeTaskID,themeID)
+	select @entryType,@transactionID,@coinCode,@coinAmount,@fiatAmount,@exchangeAccountID,@exchangeTaskID,@themeID 
+
+	select @id = SCOPE_IDENTITY()
+end
+
+select 'id' = @id 
 GO

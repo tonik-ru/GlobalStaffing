@@ -3671,6 +3671,10 @@ Public Class SessionBasket
 
         If Fees IsNot Nothing Then
             For Each fee In Fees
+                If fee.FeeType = ExchangeService.FeeType.TESSystem Then
+                    Continue For 'ignore spread fees
+                End If
+
                 If fee.FeeType = ExchangeService.FeeType.ReplenishmentWithdrawal Then
                     If fiatGrossAmount >= 3000 Then '3000 is withdrawal trigger set in Anton's service
                         tempFees += fee.AmountUSD

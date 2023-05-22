@@ -168,10 +168,24 @@
       <xs:enumeration value="Tron" />
       <xs:enumeration value="BTC" />
       <xs:enumeration value="Monero" />
-      <xs:enumeration value="Stellar">
+      <xs:enumeration value="Zilliqa">
         <xs:annotation>
           <xs:appinfo>
             <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">10</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="ETC">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">11</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="XRP">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">12</EnumerationValue>
           </xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
@@ -286,6 +300,7 @@
       <xs:element minOccurs="0" name="Input" nillable="true" type="tns:AssetAmount" />
       <xs:element minOccurs="0" name="IntermediateWallets" nillable="true" type="tns:ArrayOfWalletAccount" />
       <xs:element minOccurs="0" name="IntermediateWyreAccount" nillable="true" type="tns:IntermediateWyreAccount" />
+      <xs:element minOccurs="0" name="MaxSlippagePercent" type="xs:double" />
       <xs:element minOccurs="0" name="Output" nillable="true" type="tns:AssetOutput" />
       <xs:element minOccurs="0" name="RefundAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="RefundAmount" type="xs:decimal" />
@@ -452,7 +467,10 @@
   <xs:element name="ArrayOfFee" nillable="true" type="tns:ArrayOfFee" />
   <xs:complexType name="Fee">
     <xs:sequence>
+      <xs:element minOccurs="0" name="AmountCoin" type="xs:decimal" />
       <xs:element minOccurs="0" name="AmountUSD" type="xs:decimal" />
+      <xs:element minOccurs="0" name="Coin" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ExchangeAccountId" nillable="true" type="xs:int" />
       <xs:element minOccurs="0" name="FeeType" type="tns:FeeType" />
     </xs:sequence>
   </xs:complexType>

@@ -1568,7 +1568,13 @@ Namespace ExchangeService
         Monero = 7
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        Stellar = 10
+        Zilliqa = 10
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        ETC = 11
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        XRP = 12
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
@@ -1715,6 +1721,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private IntermediateWyreAccountField As ExchangeService.IntermediateWyreAccount
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private MaxSlippagePercentField As Double
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private OutputField As ExchangeService.AssetOutput
@@ -1910,6 +1919,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.IntermediateWyreAccountField, value) <> true) Then
                     Me.IntermediateWyreAccountField = value
                     Me.RaisePropertyChanged("IntermediateWyreAccount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property MaxSlippagePercent() As Double
+            Get
+                Return Me.MaxSlippagePercentField
+            End Get
+            Set
+                If (Me.MaxSlippagePercentField.Equals(value) <> true) Then
+                    Me.MaxSlippagePercentField = value
+                    Me.RaisePropertyChanged("MaxSlippagePercent")
                 End If
             End Set
         End Property
@@ -3445,7 +3467,16 @@ Namespace ExchangeService
         Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private AmountCoinField As Decimal
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private AmountUSDField As Decimal
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private CoinField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ExchangeAccountIdField As System.Nullable(Of Integer)
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private FeeTypeField As ExchangeService.FeeType
@@ -3461,6 +3492,19 @@ Namespace ExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property AmountCoin() As Decimal
+            Get
+                Return Me.AmountCoinField
+            End Get
+            Set
+                If (Me.AmountCoinField.Equals(value) <> true) Then
+                    Me.AmountCoinField = value
+                    Me.RaisePropertyChanged("AmountCoin")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
         Public Property AmountUSD() As Decimal
             Get
                 Return Me.AmountUSDField
@@ -3469,6 +3513,32 @@ Namespace ExchangeService
                 If (Me.AmountUSDField.Equals(value) <> true) Then
                     Me.AmountUSDField = value
                     Me.RaisePropertyChanged("AmountUSD")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Coin() As String
+            Get
+                Return Me.CoinField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.CoinField, value) <> true) Then
+                    Me.CoinField = value
+                    Me.RaisePropertyChanged("Coin")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ExchangeAccountId() As System.Nullable(Of Integer)
+            Get
+                Return Me.ExchangeAccountIdField
+            End Get
+            Set
+                If (Me.ExchangeAccountIdField.Equals(value) <> true) Then
+                    Me.ExchangeAccountIdField = value
+                    Me.RaisePropertyChanged("ExchangeAccountId")
                 End If
             End Set
         End Property
