@@ -424,34 +424,39 @@ Public Class BBTransactionProcessor
                             Throw New Exception("Cannot find reserve wallet tID:" & T.id)
                         End If
                     ElseIf RT?.confirmStatus = eTransactionStatus.Processing OrElse RT?.confirmStatus = eTransactionStatus.Complete Then
-                        rCoin = rCoin.Clone()
-                        If ReservePoolMgr.IsWyrePool(reserveID) Then
-                            rCoin.Network = GlobalStaffingCrypto.CryptoCoin.NetworkWyre
-                        End If
-                        Dim details = T.Details.LastOrDefault(Function(x) x.txID.ToLower = RT.txID.ToLower OrElse (x.fromAmount = RT.amount * CDec(Math.Pow(10, rCoin.Decimals)) AndAlso x.fromCoinCode.ToLower = RT.coinCode.ToLower))
-                        Dim TE As New TransferEvent(rCoin, If(details IsNot Nothing, details.txID, RT.txID)) With {.RawTx = details?.rawTx}
-                        Dim pk As String = Nothing
-                        If Not String.IsNullOrEmpty(details?.privateKeyID) Then
-                            pk = Await GlobalStaffing.Common.GetVaultStringAsync(details.privateKeyID).ConfigureAwait(False)
-                        End If
+                        Dim details As TransactionDetail = Nothing
+                        Dim TE As TransferEvent = Nothing
+                        If T.toCoinCode.ToLower <> "xrp" Then
 
-                        ' wait reserve sequеnce step (6)
-                        Status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, rCoin, 7, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
-                        If Status = eTransactionStatus.Unknown OrElse Status = eTransactionStatus.Cancelled Then
-                            Dim adjuster = New AdjustTransactionHandler
-                            adjuster.CoinList = Await CommonHandlerBase.GetCoinList.ConfigureAwait(False)
-                            details = Await adjuster.FindExecutedTransaction(details, T.Details).ConfigureAwait(False)
-                            If details IsNot Nothing Then
-                                RT.txID = details.txID
-                                Await RT.SaveAsync(CN).ConfigureAwait(False)
-                                TE.TxID = details.txID
-                                Status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, rCoin, 7, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
+                            rCoin = rCoin.Clone()
+                            If ReservePoolMgr.IsWyrePool(reserveID) Then
+                                rCoin.Network = GlobalStaffingCrypto.CryptoCoin.NetworkWyre
                             End If
+                            details = T.Details.LastOrDefault(Function(x) x.txID.ToLower = RT.txID.ToLower OrElse (x.fromAmount = RT.amount * CDec(Math.Pow(10, rCoin.Decimals)) AndAlso x.fromCoinCode.ToLower = RT.coinCode.ToLower))
+                            TE = New TransferEvent(rCoin, If(details IsNot Nothing, details.txID, RT.txID)) With {.RawTx = details?.rawTx}
+                            Dim pk As String = Nothing
+                            If Not String.IsNullOrEmpty(details?.privateKeyID) Then
+                                pk = Await GlobalStaffing.Common.GetVaultStringAsync(details.privateKeyID).ConfigureAwait(False)
+                            End If
+                            ' wait reserve sequеnce step (6)
+                            Status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, rCoin, 7, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
+                            If Status = eTransactionStatus.Unknown OrElse Status = eTransactionStatus.Cancelled Then
+                                Dim adjuster = New AdjustTransactionHandler
+                                adjuster.CoinList = Await CommonHandlerBase.GetCoinList.ConfigureAwait(False)
+                                details = Await adjuster.FindExecutedTransaction(details, T.Details).ConfigureAwait(False)
+                                If details IsNot Nothing Then
+                                    RT.txID = details.txID
+                                    Await RT.SaveAsync(CN).ConfigureAwait(False)
+                                    TE.TxID = details.txID
+                                    Status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, rCoin, 7, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
+                                End If
+                            End If
+                        ElseIf RT.confirmStatus = eTransactionStatus.Processing AndAlso String.IsNullOrEmpty(RT.txID) = False Then
+                            TE = New TransferEvent()
+                            TE.txID = RT.txID
+                            Status = eTransactionStatus.Complete
                         End If
                         If Status = eTransactionStatus.Complete Then
-                            ' TODO record transaction fee from reserve transaction
-                            ' TODO record transaction details from blockchain
-
                             If details IsNot Nothing Then
                                 details.Status = True
                                 Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, Status, details).ConfigureAwait(False)

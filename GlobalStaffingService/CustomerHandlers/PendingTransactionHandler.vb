@@ -3219,45 +3219,52 @@ Public Class PendingTransactionHandler
                             Dim wa As WalletAccount = Nothing
                             If P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse forceMasterWyre OrElse (T.fromCoinCode <> T.toCoinCode AndAlso ExchangeInfo1.Exchange = ExchangeService.Exchange.DeFiAuto) Then
                                 wa = fromWallet
-                                If forceMasterWyre Then
+                                If toCoin.CoinCode.ToLower = "xrp" Then
+                                    wa = New WalletAccount With
+                                    {
+                                        .Tag = "exchange",
+                                        .address = Nothing
+                                    }
+
+                                ElseIf forceMasterWyre Then
                                     wa = New WalletAccount With
                                 {
                                     .Tag = "exchange",
                                     .address = Await GetWyreWalletForTransaction(T)
                                 }
-                                    iwa = New ExchangeService.IntermediateWyreAccount With {.UserId = FindWyreUserIdForCustomer()}
-                                End If
-                                If bbFromCoin IsNot Nothing Then
-                                    Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, toAddress, FiatCode, fromAmount, False)
-                                    bp.SendReserves = False
-                                    'If ExchangeInfo1.Exchange = ExchangeService.Exchange.DeFiAuto Then
-                                    '    bp.rCoin = fromCoin
-                                    'End If
-                                    Dim status = Await bp.Process().ConfigureAwait(False) ' 1) allocate reserves, setup RT, start bb transactuion
-                                    For i = 0 To 20 ' waiting up to 10 seconds
-                                        If status = eTransactionStatus.Processing Then
-                                            Await Task.Delay(500)
-                                            status = Await bp.Process().ConfigureAwait(False) ' 2) wait completion bb transaction
-                                        Else
-                                            Exit For
-                                        End If
-                                    Next
-
-                                    If status <> eTransactionStatus.Complete Then
-                                        Throw New Exception("Failed to start BB transaction")
+                                        iwa = New ExchangeService.IntermediateWyreAccount With {.UserId = FindWyreUserIdForCustomer()}
                                     End If
-                                    If Not forceMasterWyre Then
+                                    If bbFromCoin IsNot Nothing Then
+                                        Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, toAddress, FiatCode, fromAmount, False)
+                                        bp.SendReserves = False
+                                        'If ExchangeInfo1.Exchange = ExchangeService.Exchange.DeFiAuto Then
+                                        '    bp.rCoin = fromCoin
+                                        'End If
+                                        Dim status = Await bp.Process().ConfigureAwait(False) ' 1) allocate reserves, setup RT, start bb transactuion
+                                        For i = 0 To 20 ' waiting up to 10 seconds
+                                            If status = eTransactionStatus.Processing Then
+                                                Await Task.Delay(500)
+                                                status = Await bp.Process().ConfigureAwait(False) ' 2) wait completion bb transaction
+                                            Else
+                                                Exit For
+                                            End If
+                                        Next
+
+                                        If status <> eTransactionStatus.Complete Then
+                                            Throw New Exception("Failed to start BB transaction")
+                                        End If
+                                    If Not forceMasterWyre AndAlso toCoin.CoinCode.ToLower <> "xrp" Then
                                         wa.address = bp.RT.fromWallet
                                     End If
                                     wa.amount = bp.RT.amount
-                                    wa.coin = bp.rCoin
-                                    wa.privateKeyID = If(bp.RT.reserveWalletID = 0, wa.privateKeyID, bp.ReservePrivateKeyID)
-                                    wa.privateKey = If(bp.RT.reserveWalletID = 0, wa.privateKey, Await GlobalStaffing.Common.GetVaultStringAsync(bp.ReservePrivateKeyID).ConfigureAwait(False))
-                                    wa.signerKeyID = If(bp.RT.reserveWalletID = 0, wa.signerKeyID, bp.ReserveSignerKeyID)
-                                    wa.signerKey = If(bp.RT.reserveWalletID = 0, wa.privateKey, Await GlobalStaffing.Common.GetVaultStringAsync(bp.ReserveSignerKeyID).ConfigureAwait(False))
+                                        wa.coin = bp.rCoin
+                                        wa.privateKeyID = If(bp.RT.reserveWalletID = 0, wa.privateKeyID, bp.ReservePrivateKeyID)
+                                        wa.privateKey = If(bp.RT.reserveWalletID = 0, wa.privateKey, Await GlobalStaffing.Common.GetVaultStringAsync(bp.ReservePrivateKeyID).ConfigureAwait(False))
+                                        wa.signerKeyID = If(bp.RT.reserveWalletID = 0, wa.signerKeyID, bp.ReserveSignerKeyID)
+                                        wa.signerKey = If(bp.RT.reserveWalletID = 0, wa.privateKey, Await GlobalStaffing.Common.GetVaultStringAsync(bp.ReserveSignerKeyID).ConfigureAwait(False))
 
-                                    If wa.coin.Network = "ETH" OrElse wa.coin.Network = "TRX" Then
-                                        Dim rCfg As New ReplenishmentConfig With {
+                                        If wa.coin.Network = "ETH" OrElse wa.coin.Network = "TRX" Then
+                                            Dim rCfg As New ReplenishmentConfig With {
                                         .AllowNativeCoinReplenishment = False,
                                         .ReplenishmentType = eReplenishmentType.Regular,
                                         .Replenishment = New Replenishment(ReplenishmentHandler.GetReplenishment(Customer.themeURL, wa.coin, eReplenishmentType.Regular)) With {
@@ -3265,15 +3272,15 @@ Public Class PendingTransactionHandler
                                             .LowLimit = .AmountFiat
                                             }
                                         }
-                                        Await ReplenishmentHandler.ReplenishGasIfNeeded(Customer.themeURL, T, 0, 0, 0, rCfg, GlobalStaffingCrypto.Crypto.GetWalletAddress(wa.privateKey, wa.coin, CryptoExtDataHelper.CreateExtData(T)), FiatCode, 0, wa.coin, toAddress, True).ConfigureAwait(False)
+                                            Await ReplenishmentHandler.ReplenishGasIfNeeded(Customer.themeURL, T, 0, 0, 0, rCfg, GlobalStaffingCrypto.Crypto.GetWalletAddress(wa.privateKey, wa.coin, CryptoExtDataHelper.CreateExtData(T)), FiatCode, 0, wa.coin, toAddress, True).ConfigureAwait(False)
+                                        End If
                                     End If
-                                End If
-                                If P.Type = eDestinationProfileType.BitRefill Then
-                                    fromAmount = 0
-                                    outputAmount = wa.amount
-                                End If
-                            ElseIf wFrom.IsWalletSource = False Then
-                                wa = New WalletAccount With {.amount = outputAmount, .coin = toCoin, .Tag = "exchange"}
+                                    If P.Type = eDestinationProfileType.BitRefill Then
+                                        fromAmount = 0
+                                        outputAmount = wa.amount
+                                    End If
+                                ElseIf wFrom.IsWalletSource = False Then
+                                    wa = New WalletAccount With {.amount = outputAmount, .coin = toCoin, .Tag = "exchange"}
                             End If
                             Dim res As ExchangeTaskResult = Nothing
                             If T.exchangeTicketID > 0 Then
