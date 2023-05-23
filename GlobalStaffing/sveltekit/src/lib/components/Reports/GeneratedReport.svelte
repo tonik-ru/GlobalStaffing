@@ -6,6 +6,7 @@
 	import { writable } from 'svelte/store';
 	import { ReportsInterface, type passBuild } from './services';
 	import { eFileTypes } from '$lib/services/misc/types';
+	import Data from '$lib/services/utilities/data';
 
 	export let core: any;
 	export let passGenerateData: passBuild | undefined = undefined;
@@ -107,14 +108,18 @@
 					let:index
 				>
 					{#if item && item.Values}
-						<div class="g-r-vr g-r" on:click={() => (!$device.desktop ? handleVLRefresh() : '')} on:keyup={() => (!$device.desktop ? handleVLRefresh() : '')}>
-							{#each item.Values as column}
+						<div class="g-r-vr g-r fs90" on:click={() => (!$device.desktop ? handleVLRefresh() : '')} on:keyup={() => (!$device.desktop ? handleVLRefresh() : '')}>
+							{#each item.Values as column, index}
 								<div class="g-c {item.Type == '2' ? 't-6 fs110' : ''} {column.Value == '' ? 'emptyVal' : ''}">
 									{#if column.DataType}
 										{#if column.Value && column.DataType == 'System.DateTime'}
 											{FormatString.Date(column.Value)}
 										{:else if column.Value}
-											{column.Value}
+											{#if column.DataType == 'System.Decimal'}
+												{FormatString.Currency(column.Value)}
+											{:else}
+												{column.Value}
+											{/if}
 										{/if}
 									{:else if column.Value}
 										{column.Value}

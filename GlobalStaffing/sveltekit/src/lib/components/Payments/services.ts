@@ -85,6 +85,7 @@ class PaymentMethods extends PaymentMethodsObjects {
 				// {text:"Receiving Amount", value:2, sub: "Exact amount to destination"}
 			]
 		},
+		enableModifyDirection: true,
 		showDoneButton: false, // used to save recipient or profile and not continue wizard steps (appears top right of wizard)
 		doneButtonFunction: undefined as (() => Promise<void>) | undefined,
 		amountFormat: '',
@@ -335,6 +336,7 @@ export class Payments {
 			const _page = get(page);
 			if (_page.route.id?.endsWith('/invoice')) {
 				this.isInvoice = true;
+
 				this.invoiceInterface = get(InvoicesInterface);
 				console.log(this.invoiceInterface);
 				console.log(recipients);
@@ -361,7 +363,10 @@ export class Payments {
 			} else {
 				this.isInvoice = false;
 			}
-			if (this.isInvoice) _PaymentsInterface.ui.isInvoice = true;
+			if (this.isInvoice) {
+				_PaymentsInterface.ui.isInvoice = true;
+				_PaymentsInterface.ui.enableModifyDirection = false;
+			}
 		}
 
 		// UPDATE STORES
@@ -449,7 +454,7 @@ export class Payments {
 			await this.profileSave(_PaymentsInterface.recipient, _NewProfile);
 		}
 		_PaymentsInterface.ui.wizardSkipSteps.push(2);
-
+		debugger;
 		let _Invoices = new Invoices();
 		let payInvoicePayment = await _Invoices.payInvoicePayment(this.invoiceObjectFull, false);
 		let matchedPaymentMethodCoin = payInvoicePayment.find((i) => i.coinCode === this.invoiceObject.toCoinCode);
@@ -471,6 +476,10 @@ export class Payments {
 			const stepProfileHandle = await this.PAY_INVOICE_profileHandle(_PaymentsInterface, _recipient);
 			_PaymentsInterface = stepProfileHandle._PaymentsInterface;
 			return { _PaymentsInterface, proceed, keepStep };
+		}
+
+		if (!this.isInvoice) {
+			_PaymentsInterface.ui.enableModifyDirection = true;
 		}
 
 		const _NewProfile = get(NewProfile);
@@ -609,12 +618,6 @@ export class Payments {
 				}
 
 				if (selectedProfile) {
-					if (selectedProfile.type == eDestinationTypes.Wallet) {
-						_PaymentsInterface.transactionInput.direction = 1; // cryto wallet transactions to sending direction
-					} else {
-						_PaymentsInterface.transactionInput.direction = 2; // force default to "receiving amount" in Pay someone case
-					}
-
 					//BANK WITHDRAWAL
 					if (selectedProfile.type === eDestinationTypes.Withdraw || (selectedProfile.type === eDestinationTypes.Exchange && selectedProfile.segment == eProfileSegments.Bank)) {
 						const rInfo = _PaymentsInterface.recipient.data.recipients[0];
@@ -737,6 +740,8 @@ export class Payments {
 		_PaymentsInterface.ui.showDoneButton = false;
 		_PaymentsInterface.ui.doneButtonFunction = undefined;
 		_PaymentsInterface.ui.enterDynamicWalletAddress = false;
+		_PaymentsInterface.ui.enableModifyDirection = true;
+
 		// _PaymentsInterface.ui.exchangeTypesRequired = await this.checkExchangeTypesRequirement(_PaymentsInterface);
 		if (next) {
 			if (_PaymentsInterface.ui.transactionSuccess) {
@@ -1006,6 +1011,24 @@ export class Payments {
 		}
 		_PaymentsInterface.ui.wizardGlobalStepsBar = wizardGlobalStepsBar;
 		console.log(_PaymentsInterface.objects);
+
+		// 	PREPARE STEPS
+		// PREPARE STEP 3
+		if (activeStep === 3) {
+			const selectedProfile = _PaymentsInterface.profile.data;
+			if (selectedProfile.type == eDestinationTypes.Wallet) {
+				_PaymentsInterface.transactionInput.direction = 1; // cryto wallet transactions to sending direction
+			} else {
+				let setPayDirection = 2;
+				if (selectedProfile.type === eDestinationTypes.Wire && selectedProfile.segment === eProfileSegments.Bank && _PaymentsInterface.transactionInput.fromCoin.coinCode !== 'USDC') {
+					// IF BANK WITHDRAWAL and not source USDC then force direction to "sending amount"
+					setPayDirection = 1;
+					_PaymentsInterface.ui.enableModifyDirection = false;
+				}
+				_PaymentsInterface.transactionInput.direction = setPayDirection; // force default to "receiving amount" in Pay someone case
+			}
+		}
+
 		multiUpdateStore.store = PaymentsInterface;
 		multiUpdateStore.set = [
 			{ object: 'ui', value: _PaymentsInterface.ui },

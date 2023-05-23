@@ -1,6 +1,6 @@
 {
 	"name": "bba",
-	"version": "2.3.34",
+	"version": "2.3.35",
 	"private": true,
 	"scripts": {
 		"dev": "vite dev",
@@ -59,6 +59,7 @@
 	"dependencies": {
 		"@capacitor/android": "^4.7.3",
 		"@capacitor/core": "^4.7.3",
+		"@easepick/bundle": "^1.2.1",
 		"@imask/svelte": "^6.4.2",
 		"@sentry/browser": "^7.51.0",
 		"@sentry/tracing": "^7.51.0",

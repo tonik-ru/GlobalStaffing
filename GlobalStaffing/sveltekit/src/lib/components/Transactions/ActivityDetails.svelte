@@ -39,7 +39,8 @@
 		preparing: 50,
 		processing: 70,
 		cancelling: 85,
-		completing: 90
+		completing: 90,
+		complete: 100
 	};
 
 	type TransactionProgressKeys = keyof typeof transaction_progress;

@@ -992,7 +992,7 @@
 			on:input={onInput || undefined}
 			on:input={preventPattern ? handlePreventPattern : undefined}
 			on:keypress={handleKeyPress || undefined}
-			on:keypress={isDate ? handleInputKeyPress : undefined}
+			on:keydown={isDate ? handleInputKeyPress : undefined}
 			on:keypress={onKeyPress || undefined}
 			on:keyup={autoComplete.length > 0 ? handleInputKeyUp : undefined}
 			on:keyup={onKeyUp || undefined}

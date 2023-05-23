@@ -15,6 +15,12 @@
 		animated = true,
 		speed = 4;
 
+	if (progress === 100) {
+		animated = false;
+		speed = 0;
+		kind = 'success';
+	}
+
 	let randomSpeed = Number(Math.abs(Math.random() * (0.6 - 0.1 + 0.1) + 0.1).toFixed(2));
 </script>
 

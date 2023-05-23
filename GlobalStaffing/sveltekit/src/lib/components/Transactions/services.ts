@@ -68,7 +68,7 @@ class TransactionMethods {
 		totalDebits: 0
 	};
 	debitGridHeaders: any[] = [];
-	debitTransactions: any[] = [];
+	debitTransactions: iTransactionView1[] = [];
 
 	quickBooks = {
 		searched: false,
@@ -264,7 +264,7 @@ export class Transactions {
 			let headerRulesInvoice = false;
 			let headerRulesNote = false;
 
-			let transactions: any[] = [];
+			let transactions: iTransactionView1[] = [];
 			if (Array.isArray(data)) {
 				transactions = data;
 			} else if (data.transactions && data.transactions.length) {
@@ -459,7 +459,7 @@ export class Transactions {
 				{ text: _.GetLabel('Source') },
 
 				{ text: _.GetLabel('Coin') },
-				{ text: _.GetLabel('Balance') },
+				// { text: _.GetLabel('Balance') },
 				_TransactionsInterface.debit.headerRules.showNote ? { text: _.GetLabel('Note') } : {},
 				{ text: '', class: 'action' }
 			];
@@ -486,7 +486,7 @@ export class Transactions {
 		await this.setURL();
 	};
 
-	editNote = async (id: string, notes: string) => {
+	editNote = async (id: number, notes: string) => {
 		multiUpdateStore.store = TransactionsInterface;
 		multiUpdateStore.set = [
 			{ object: 'modal.transactionID', value: id },
@@ -571,7 +571,7 @@ export class Transactions {
 		updateStore.update();
 	};
 
-	cancelTransaction = async (id: string) => {
+	cancelTransaction = async (id: number) => {
 		fullPageLoader();
 		const response = await fetch.POSTJSONSILENT('SaveTransaction', {
 			ID: id,

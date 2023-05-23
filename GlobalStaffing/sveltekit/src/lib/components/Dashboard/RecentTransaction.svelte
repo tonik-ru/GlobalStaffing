@@ -21,7 +21,7 @@
 	<div
 		bind:this={ref}
 		id={'trans_' + data.ID}
-		class="trans_p recent {expand ? 'inDetails b-r' : 'br-100'} bg-default px-3 py-2 p-r flex-column {className} c-p"
+		class="trans_p recent {expand ? 'inDetails b-r' : 'br-100'} bg-default ps-3 pe-4 py-2 p-r flex-column {className} c-p"
 		use:hoverClass={{ delay: 0 }}
 		on:click={() => transactionDetailsInit(data)}
 		on:keyup={() => transactionDetailsInit(data)}
@@ -33,7 +33,7 @@
 		on:mouseleave={() => {
 			hovered = false;
 		}}-->
-		<div class="d-flex flex-row w100 ai-c justify-content-lg-between gap-1">
+		<div class="d-flex flex-row w100 ai-c justify-content-lg-between gap-1 p-r">
 			<div class="d-flex flex-column w100">
 				<div class="lh-1 mb-1">
 					<span class="text-muted fs80 lh-1">{FormatString.Date(data.createDate)}</span>
@@ -79,6 +79,7 @@
 					{/if}
 				</span>
 			</span>
+
 			<!-- {#if expand}
 				<Context
 					size="xs"
@@ -96,6 +97,9 @@
 				</Context>
 			{/if} -->
 		</div>
+		<span class="p-a l-t50 l-r pe-2 activity_side_arrow">
+			<SvgIcon icon="arrow-right" className="" size={16} />
+		</span>
 		<!-- {#if !expand}
 			<div class="transactionExtras d-flex jc-between ai-c">
 				<div class="d-flex ai-c">

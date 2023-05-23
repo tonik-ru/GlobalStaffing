@@ -15,8 +15,10 @@
 	<span class="t-6">
 		{#if transaction.processStateText && transaction.processState === eTransactionStatus.Unknown}
 			{transaction.processStateText}
-		{:else}
+		{:else if eTransactionStatuses[transaction.processState] !== undefined}
 			{eTransactionStatuses[transaction.processState]}
+		{:else}
+			Processing
 		{/if}
 	</span>
 </div>

@@ -219,6 +219,7 @@ export class FormatString {
 			forcedCurrency = handleForceCurrency(config.currency, config.forceCrypto) || '';
 			isStable = config.forceCrypto ? false : isStableCoin(config.currency);
 		}
+		console.log(getCoinDecimalLength(config.currency));
 		const format = forcedCurrency ? forcedCurrency : accLocale?.currencyFormat ? accLocale.currencyFormat : '$x';
 		const locale = accLocale?.locale ? accLocale.locale : 'en-US';
 		const decimal = accLocale?.decimals ? accLocale.decimals : '.';

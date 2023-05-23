@@ -3,12 +3,13 @@
 	import { FormatString } from '$lib/services/utilities/format';
 	import { device } from '$lib/services/utilities/general';
 	import _ from '$lib/services/utilities/languages';
-	import { Transactions, TransactionsInterface } from './services';
+	import { Transactions, TransactionsInterface, transactionDetailsInit } from './services';
 	import { ReportsInterface } from '../Reports/services';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { Regex } from '$lib/services/utilities/regex';
 	import { cTransactionType, eAccountType } from '$lib/services/misc/types';
 	import { goto } from '$app/navigation';
+	import ActivityDetails from './ActivityDetails.svelte';
 
 	const core = new Transactions();
 
@@ -16,6 +17,12 @@
 	const _eAccountType = eAccountType;
 	const getETransactionType = (item: any) => {
 		return cTransactionType[item.type as tCTransactionTypeKeys];
+	};
+
+	const handleActivityDetails = (transaction, node) => {
+		const target = node.target;
+		if (target.classList.contains('bbContext') || target.closest('.bbContext') || target.classList.contains('btn') || target.closest('.btn')) return;
+		transactionDetailsInit(transaction);
 	};
 </script>
 
@@ -168,7 +175,7 @@
 
 		<DataGrid search dynamicHeaders={$TransactionsInterface.debitGridHeaders} mobileFlex={false} tabletColumnsIndex="0,1,2,3,4,5,11" mobileColumnsIndex="0,1,2,11">
 			{#each $TransactionsInterface.debitTransactions as item}
-				<div class="g-r">
+				<div class="g-r c-p" on:click={(node) => handleActivityDetails(item, node)} on:keyup={(node) => handleActivityDetails(item, node)}>
 					{#if !$TransactionsInterface.debit.gridByAccountType || $TransactionsInterface.debit.gridByAccountType == 1 || $TransactionsInterface.debit.gridByAccountType == 2 || $TransactionsInterface.debit.gridByAccountType == 3}
 						<div class="g-c trans_date">
 							{FormatString.Date(item.createDate)}
@@ -226,7 +233,7 @@
 						<div class="g-c trans_fromFiat">-{FormatString.Currency(item.fromAmountFiat)}</div>
 						<div class="g-c trans_toFiat">{FormatString.Currency(item.toAmountFiat)}</div>
 						<div class="g-c trans_toCoinCode">{`${item.toAmount} ${item.toCoinCode}`}</div>
-						<div class="g-c trans_balance">{FormatString.Currency(item.runningBalance)}</div>
+						<!-- <div class="g-c trans_balance">{FormatString.Currency(item.runningBalance)}</div> -->
 						{#if $TransactionsInterface.debit.headerRules.showNote}
 							<div class="g-c text-break trans_note">{item.notes}</div>
 						{/if}
@@ -257,3 +264,5 @@
 		</DataGrid>
 	{/if}
 </div>
+
+<ActivityDetails />

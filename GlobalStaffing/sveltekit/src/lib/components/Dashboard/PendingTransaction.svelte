@@ -27,7 +27,7 @@
 
 {#if data}
 	<div
-		class="trans_p d-flex {expand ? 'inDetails b-r' : 'br-100'} bg-default px-3 py-2 flex-column c-p {className}"
+		class="trans_p d-flex {expand ? 'inDetails b-r' : 'br-100'} bg-default px-3 py-2 flex-column c-p p-r {className}"
 		use:hoverClass={{ delay: 0 }}
 		class:active={expand}
 		on:click={() => transactionDetailsInit(data)}
@@ -82,20 +82,24 @@
 		<div class="d-flex jc-between ai-c transactionExtras">
 			<div class="mt-2">
 				<span class="fs90 text-muted db lh-1">Status: <span class="t-6">{data.processStateText}</span></span>
-				<span class="fs80 text-muted db lh-1 mt-1">ID: {data.ID}</span>
+				<!-- <span class="fs80 text-muted db lh-1 mt-1">ID: {data.ID}</span> -->
 			</div>
-			<div class="d-flex flex-row gap-1">
+
+			<!-- <div class="d-flex flex-row gap-1">
 				{#if data.allowCancel}
-					<Button text="Cancel" kind="danger round" size="xs" onClick={() => core.cancelTransaction(data.ID)} />
+					<Button text="Cancel" kind="danger round" size="xxs" onClick={() => core.cancelTransaction(data.ID)} />
 				{/if}
 				{#if data.allowExpedite}
-					<Button text="Expedite" data-tip="Push this transaction through immediately (higher rates may apply)" kind="primary round" size="xs" onClick={() => core.expediteTransaction(data.ID)} />
+					<Button text="Expedite" data-tip="Push this transaction through immediately (higher rates may apply)" kind="primary round" size="xxs" onClick={() => core.expediteTransaction(data.ID)} />
 				{/if}
 				{#if data.lastError && data.confirmStatus != 2}
 					<Button kind="default round" size="xs" text="Help" icon="helpdesk" onClick={() => core.helpClick(data, 'Pending Transactions', 'defaultHelp')} />
 				{/if}
-			</div>
+			</div> -->
 		</div>
+		<span class="p-a l-t50 l-r pe-2 activity_side_arrow">
+			<SvgIcon icon="arrow-right" className="" size={16} />
+		</span>
 	</div>
 {/if}
 
@@ -109,7 +113,16 @@
 	}
 	:global(.trans_p:not(.inDetails).hover, .trans_p:not(.inDetails).active) {
 		border-radius: 23px !important;
-		padding: 15px !important;
+		padding-top: 12px !important;
+		padding-bottom: 12px !important;
+		padding-right: 30px !important;
+	}
+	:global(.activity_side_arrow) {
+		opacity: 0;
+		transition: all 0.2s ease;
+	}
+	:global(.hover .activity_side_arrow) {
+		opacity: 1;
 	}
 	:global(.transactionExtras) {
 		visibility: hidden;

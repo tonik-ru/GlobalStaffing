@@ -191,7 +191,7 @@
 									className="AlignCenter"
 									iconPosition="left"
 									iconSize={18}
-									disabled={$PaymentsInterface.ui.isInvoice}
+									disabled={!$PaymentsInterface.ui.enableModifyDirection}
 									items={$PaymentsInterface.ui.wizardStepsBar.transfer}
 									bind:selectedValue={$PaymentsInterface.transactionInput.direction}
 									on:select={() => payments.changeDirection(true)}

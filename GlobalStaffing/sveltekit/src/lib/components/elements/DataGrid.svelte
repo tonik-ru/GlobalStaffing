@@ -510,37 +510,46 @@
 		}, 10);
 	};
 
+	let stickTmr: NodeJS.Timeout;
 	const stickHead = (stick: boolean) => {
-		if (stick && !stuckHdr && !cloneHdr) {
-			let hdr = refGridHeader;
-			if (!hdr) return;
+		clearTimeout(stickTmr);
+		stickTmr = setTimeout(() => {
+			if (stick && !stuckHdr && !cloneHdr) {
+				let hdr = refGridHeader;
+				if (!hdr) return;
 
-			stuckHdr = true;
-			cloneHdr = hdr.cloneNode(true) as HTMLElement;
-			if (cloneHdr) {
-				cloneHdr.className += ' hdr_stick overflow-x-h';
+				stuckHdr = true;
+				cloneHdr = hdr.cloneNode(true) as HTMLElement;
+				if (cloneHdr) {
+					cloneHdr.className += ' hdr_stick overflow-x-h';
 
-				document.body.appendChild(cloneHdr);
-				cloneHdr.className += ' d-flex ai-c';
-				cloneHdr.style.width = ref.offsetWidth + 'px';
-				cloneHdr.style.height = refGridHeader.offsetHeight + 'px';
+					document.body.appendChild(cloneHdr);
+					cloneHdr.className += ' d-flex ai-c';
+					cloneHdr.style.width = ref.getBoundingClientRect().width + 'px';
+					cloneHdr.style.height = refGridHeader.offsetHeight + 'px';
 
-				let o_gc = hdr.querySelectorAll('.g-c') as NodeListOf<HTMLElement>,
-					clone_gc = cloneHdr.querySelectorAll('.g-c') as NodeListOf<HTMLElement>;
-				for (let i in o_gc) {
-					if (clone_gc[i] && typeof clone_gc[i] == 'object' && o_gc[i]) {
-						clone_gc[i].style.width = o_gc[i].offsetWidth + 'px';
-						clone_gc[i].style.minWidth = o_gc[i].offsetWidth + 'px';
+					let o_gc = hdr.querySelectorAll('.g-c') as NodeListOf<HTMLElement>,
+						clone_gc = cloneHdr.querySelectorAll('.g-c') as NodeListOf<HTMLElement>;
+					for (let i in o_gc) {
+						const gci = o_gc[i];
+						const clone_gci = clone_gc[i];
+						if (typeof gci === 'object' && gci !== null && 'getBoundingClientRect' in gci) {
+							const calcDimensions = gci.getBoundingClientRect();
+							if (clone_gci && typeof clone_gci == 'object' && gci) {
+								clone_gci.style.width = calcDimensions.width + 'px';
+								clone_gci.style.minWidth = calcDimensions.width + 'px';
+							}
+						}
 					}
+					cloneHdr.scrollLeft = refInner && refInner.scrollLeft;
 				}
-				cloneHdr.scrollLeft = refInner && refInner.scrollLeft;
+			} else if (!stick && stuckHdr && cloneHdr) {
+				stuckHdr = false;
+				document.body.removeChild(cloneHdr);
+				cloneHdr = null;
 			}
-		} else if (!stick && stuckHdr && cloneHdr) {
-			stuckHdr = false;
-			document.body.removeChild(cloneHdr);
-			cloneHdr = null;
-		}
-		// resetWindow(); // redundency, it shouldn't call in this method
+			// resetWindow(); // redundency, it shouldn't call in this method
+		}, 10);
 	};
 
 	const wheelScroll = (e: WheelEvent) => {
@@ -838,6 +847,9 @@
 		top: 0;
 		left: 0;
 		z-index: 3;
+	}
+	:global(.hdr_stick .g-c) {
+		padding: 0 9px !important;
 	}
 
 	.dg-hs {

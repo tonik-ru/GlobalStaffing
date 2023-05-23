@@ -99,6 +99,7 @@ declare global {
 
 	type tKycDocViews = Array<iKycDocView>;
 
+	// conditional types typescript
 	type iTabs = ({ route?: undefined; routeName?: string } | { route: string; routeName: string }) & {
 		group?: iTabsGroup;
 		visibility?: boolean;
@@ -1247,7 +1248,7 @@ declare global {
 		ThemeId: number;
 	}
 
-	interface iTransactionView1 {
+	interface iTransactionView1 extends iTransactionViewBank {
 		ID: number;
 		scheduleID: number;
 		profileID: number;
@@ -1356,13 +1357,13 @@ declare global {
 	}
 
 	interface iTransactionViewBank {
-		dt: string;
-		type: string;
-		desciption: string;
-		merchantName: string;
-		merchantLocation: string;
-		amount: number;
-		status: string;
+		dt?: string;
+		type?: string;
+		desciption?: string;
+		merchantName?: string;
+		merchantLocation?: string;
+		amount?: number;
+		status?: string;
 	}
 
 	interface iAccountNFTLocation {
