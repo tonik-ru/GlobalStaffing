@@ -51,7 +51,7 @@
 				title: 'Address Copied',
 				message: browserClipboardReadSupport ? 'Running validation checks...' : 'Make sure to double check the address before sending funds.',
 				type: 'success',
-				timeout: 2000
+				timeout: 8000
 			});
 
 			clearTimeout(hbsTmr);
@@ -69,7 +69,8 @@
 								title: 'Address Valid',
 								message: `Make sure to double check the address before sending funds.`,
 								sub: `12312321321`,
-								type: 'success'
+								type: 'success',
+								timeout: 6000
 							});
 						} else {
 							$helloBar.open({
@@ -77,7 +78,7 @@
 								title: 'Clipboard has detected suspicious activity',
 								message: `Double-check the address before sending funds and run antivirus on your computer.`,
 								type: 'error',
-								timeout: 3000
+								timeout: 8000
 							});
 						}
 					}
@@ -88,7 +89,7 @@
 						title: 'Validation Failed',
 						message: `Allow clipboard access in your browser settings to validate the address.`,
 						type: 'error',
-						timeout: 3000
+						timeout: 8000
 					});
 				}
 			}, 1255 + randomms);

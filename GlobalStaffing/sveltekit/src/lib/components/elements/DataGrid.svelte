@@ -763,7 +763,7 @@
 				{#each dynamicData as row}
 					<div class="g-r flex-wrap">
 						{#if Array.isArray(row) && row.length}
-							{#each row as column}
+							{#each row as column, i}
 								<div class="g-c">
 									{column[columnTextKey]}
 								</div>

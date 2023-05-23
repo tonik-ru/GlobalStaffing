@@ -189,7 +189,7 @@
 		bind:this={ref}
 		class="bbContext {className != '' ? ' ' + className : ''} {kind ? 'kind-' + kind : ''} {size}"
 		class:active={open}
-		class:hasTitle={title}
+		class:hasTitle={title || className.includes('hasTitle')}
 		on:click|self|stopPropagation|preventDefault={handleClick}
 		{...$$restProps}
 	>

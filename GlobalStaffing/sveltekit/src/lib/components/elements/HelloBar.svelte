@@ -3,6 +3,7 @@
 	import { fly } from 'svelte/transition';
 	import { storeUpdate } from '$lib/services/utilities/stores';
 	import { hover, device } from '$lib/services/utilities/general';
+	import { SvgIcon } from '$lib/services/elements';
 
 	type tHBConfig = {
 		open: boolean;
@@ -12,6 +13,8 @@
 		type: 'info' | 'warning' | 'error' | 'success';
 		timeout?: number;
 	};
+
+	let hbTimer: NodeJS.Timeout;
 
 	class HelloBar {
 		config: tHBConfig = {
@@ -36,13 +39,14 @@
 		};
 
 		preventReset = async () => {
-			clearTimeout(this.tmr);
+			clearTimeout(hbTimer);
 			this.preventResetRequested = true;
 		};
 
 		reset = async (timeout: number) => {
-			clearTimeout(this.tmr);
-			this.tmr = setTimeout(async () => {
+			clearTimeout(hbTimer);
+			hbTimer = setTimeout(async () => {
+				console.log(timeout);
 				storeUpdate(helloBar, new HelloBar());
 				this.preventResetRequested = false;
 			}, timeout);
@@ -61,7 +65,7 @@
 		if (open) {
 			$helloBar.preventReset();
 		} else {
-			$helloBar.reset(300);
+			$helloBar.reset(0);
 		}
 	};
 </script>
@@ -73,24 +77,29 @@
 		class="bb_hb w100 p-f d-flex"
 		class:bg-success={$helloBar.config.type === 'success'}
 		class:bg-danger={$helloBar.config.type === 'error'}
-		use:hover={{ enabled: true }}
-		on:in={() => keepOpen(true)}
-		on:out={() => keepOpen(false)}
 	>
-		<div class="flow" in:fly={{ x: -$viewportSize.width, duration: $helloBar.config.timeout, easing: undefined }} />
-		<div class="d-flex w100 ai-c jc-c p-2 {$device.mobile ? 'gap-1 flex-column' : 'gap-2 '}">
-			{#if $helloBar.config.title}
-				<span class="bb_hb_title t-6 nowrap lh-1" class:text-white={$helloBar.config.type !== 'info'}>{$helloBar.config.title}</span>
-			{/if}
-			{#if $helloBar.config.message}
-				<span class="bb_hb_message t-4 lh-1" class:text-white={$helloBar.config.type !== 'info'} class:text-center={$device.mobile}>
-					{#if $helloBar.config.title && !$device.mobile}
-						–
-					{/if}
-					{$helloBar.config.message}
-				</span>
-			{/if}
-		</div>
+		{#key $helloBar.config.timeout}
+			<div class="flow" in:fly={{ x: -$viewportSize.width, duration: $helloBar.config.timeout, easing: undefined }} />
+		{/key}
+		{#key $helloBar.config.title}
+			<div class="d-flex w100 ai-c jc-c p-2 {$device.mobile ? 'gap-1 flex-column' : 'gap-2 '}" in:fly={{ y: -50, duration: 300 }}>
+				{#if $helloBar.config.title}
+					<span class="bb_hb_title t-6 nowrap lh-1" class:text-white={$helloBar.config.type !== 'info'}>{$helloBar.config.title}</span>
+				{/if}
+				{#if $helloBar.config.message}
+					<span class="bb_hb_message t-4 lh-1" class:text-white={$helloBar.config.type !== 'info'} class:text-center={$device.mobile}>
+						{#if $helloBar.config.title && !$device.mobile}
+							–
+						{/if}
+						{$helloBar.config.message}
+					</span>
+				{/if}
+			</div>
+		{/key}
+
+		<span class="p-a p-3 l-r c-p" on:click={() => keepOpen(false)}>
+			<SvgIcon icon="close" className="bg-success-text" size={18} />
+		</span>
 	</div>
 {/if}
 

@@ -56,9 +56,9 @@
 			<Dropdown
 				className="wfc"
 				items={[
-					{ text: 'Show >', value: '>' },
-					{ text: 'Show <', value: '<' },
-					{ text: 'Show =', value: '=' }
+					{ text: '>', value: '>' },
+					{ text: '<', value: '<' },
+					{ text: '=', value: '=' }
 				]}
 				size="md"
 				bind:selectedValue={AccountsInterface.ui.balanceFilter.filterMod}

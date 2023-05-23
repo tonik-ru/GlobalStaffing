@@ -93,7 +93,14 @@
 				</VirtualList>
 			</DataGrid>
 		{:else if !Array.isArray($ReportsInterface.generatedReports)}
-			<DataGrid fixColWidths allowHorizontalScroll dynamicHeaders={$ReportsInterface.generatedReports.columns} headerConstructor="text:Name,type:DataType">
+			<DataGrid
+				fixColWidths
+				allowHorizontalScroll
+				dynamicHeaders={$ReportsInterface.generatedReports.columns}
+				pinColumnIndex={['0']}
+				pinnedLeftValues={[0]}
+				headerConstructor="text:Name,type:DataType"
+			>
 				<VirtualList
 					parentElement={parent ? parent : window}
 					itemClass="g-r-vr"
@@ -110,7 +117,7 @@
 					{#if item && item.Values}
 						<div class="g-r-vr g-r fs90" on:click={() => (!$device.desktop ? handleVLRefresh() : '')} on:keyup={() => (!$device.desktop ? handleVLRefresh() : '')}>
 							{#each item.Values as column, index}
-								<div class="g-c {item.Type == '2' ? 't-6 fs110' : ''} {column.Value == '' ? 'emptyVal' : ''}">
+								<div class="g-c bg-white {item.Type == '2' ? 't-6 fs110' : ''} {column.Value == '' ? 'emptyVal' : ''}" style={index === 0 ? 'position:sticky;left:0;min-width:200px' : ''}>
 									{#if column.DataType}
 										{#if column.Value && column.DataType == 'System.DateTime'}
 											{FormatString.Date(column.Value)}
