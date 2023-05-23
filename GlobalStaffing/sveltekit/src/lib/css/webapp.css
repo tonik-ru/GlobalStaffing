@@ -359,6 +359,9 @@ body .AlignCenter,
 .p-r {
 	position: relative !important;
 }
+.p-s {
+	position: sticky !important;
+}
 .p-f {
 	position: fixed !important;
 }

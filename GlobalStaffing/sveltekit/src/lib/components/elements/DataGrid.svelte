@@ -37,8 +37,8 @@
 		pinColumnIndex: string | string[] | undefined = undefined,
 		pinnedLeftValues: number[] = [], // for using value on slotted rows
 		filterColumns: string | string[] | undefined = undefined,
-		pinLast: string | undefined = undefined,
-		pinLastLeft: number | null = null;
+		pinLast: boolean = false;
+	// pinLastLeft: number | null = null;
 
 	let headerTextKey = 'text';
 	let headerTypeKey = 'type';
@@ -667,11 +667,11 @@
 				pinnedLeftValues[i] = node.offsetLeft;
 			}
 
-			if (pinLast) {
-				if (i === parseInt(pinLast) && refInner) {
-					pinLastLeft = refInner.offsetWidth - node.offsetWidth;
-				}
-			}
+			// if (pinLast) {
+			// 	if (i === parseInt(pinLast) && refInner) {
+			// 		pinLastLeft = refInner.offsetWidth - node.offsetWidth;
+			// 	}
+			// }
 		});
 	};
 </script>
@@ -735,9 +735,9 @@
 								use:getHeaderLeft={i}
 								class="g-c {thClass} {col ? `col-${header.col}` : ''} {header[headerTextKey] && header[headerTextKey].toLowerCase() == 'action' ? 'action' : ''} {header[headerClassKey]
 									? header[headerClassKey]
-									: ''}"
-								style="left: {pinColumnIndex && pinColumnIndex.includes(i.toString()) ? pinnedLeftValues[i] : pinLast && i == parseInt(pinLast) && pinLastLeft}px"
-								class:pinnedHeader={(pinColumnIndex && pinColumnIndex.includes(i.toString())) || (pinLast && i == parseInt(pinLast))}
+									: ''} {pinLast && i === Object.keys(dynamicHeaders).length - 1 ? 'p-s l-r' : ''}"
+								style={pinColumnIndex && pinColumnIndex.includes(i.toString()) ? `left:${pinnedLeftValues[i]}px` : ''}
+								class:pinnedHeader={(pinColumnIndex && pinColumnIndex.includes(i.toString())) || (pinLast && i === Object.keys(dynamicHeaders).length - 1)}
 								class:sortable={sortable && header.id}
 								class:pt5={$device.tablet || $device.mobile}
 								on:click={!noApiSorting && sortable && header.id ? () => (header ? handleSorting(header.id) : undefined) : undefined}
@@ -772,7 +772,7 @@
 					</div>
 				{/each}
 			{:else}
-				<slot {pinnedLeftValues} {pinLastLeft} />
+				<slot {pinnedLeftValues} />
 			{/if}
 		</div>
 	</div>

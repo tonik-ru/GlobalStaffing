@@ -99,6 +99,7 @@
 				dynamicHeaders={$ReportsInterface.generatedReports.columns}
 				pinColumnIndex={['0']}
 				pinnedLeftValues={[0]}
+				pinLast={false}
 				headerConstructor="text:Name,type:DataType"
 			>
 				<VirtualList
@@ -123,7 +124,7 @@
 											{FormatString.Date(column.Value)}
 										{:else if column.Value}
 											{#if column.DataType == 'System.Decimal'}
-												{FormatString.Currency(column.Value)}
+												{FormatString.Currency(Number(column.Value))}
 											{:else}
 												{column.Value}
 											{/if}
