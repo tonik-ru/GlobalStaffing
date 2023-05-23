@@ -13,6 +13,7 @@ Namespace CustClosing
         Public Property EstimatedWithdrawalFeeFiat As Decimal
         Public Property ConfirmStatus As eCustomerClosingStatus
         Public Property Details As List(Of CustomerClosingDetails) = New List(Of CustomerClosingDetails)()
+        Public Property LastError As String
 
         Public Sub New()
 
@@ -30,6 +31,7 @@ Namespace CustClosing
             ConfirmStatus = r.Field(Of eCustomerClosingStatus)("ConfirmStatus")
 
             Details = r.GetChildRows("Details").Select(Function(x) New CustomerClosingDetails(x)).ToList()
+            LastError = r.Field(Of String)("LastError")
         End Sub
     End Class
 

@@ -17,6 +17,7 @@ Namespace Biz.Services
                 .Add("gasStationTransactionId", cc.GasStationTransactionId) _
                 .Add("closingFinishDt", cc.ClosingFinishDt) _
                 .Add("estimatedWithdrawalFeeFiat", cc.EstimatedWithdrawalFeeFiat)
+            If Not String.IsNullOrEmpty(cc.LastError) Then pl.Add("LastError", cc.LastError)
 
             Dim r = Await SaveAsync(pl).ConfigureAwait(False)
             cc.Id = r.Rows(0).Field(Of Integer)("id")

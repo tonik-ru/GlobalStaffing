@@ -24,7 +24,18 @@ Public Class CustomerClosingHandler
     Private _custClosingService As CustomerClosingService
     Private _transactionsService As TransactionsService
     Private dormantLastDate As DateTime
+    Private Shared maxFeeFiat As Decimal
 
+    Private Class CustomerClosingException
+        Inherits Exception
+        Public Sub New(message As String)
+            MyBase.New(message)
+        End Sub
+    End Class
+
+    Shared Sub New()
+        maxFeeFiat = GlobalStaffing.Common.ConvertDecimal(ConfigurationManager.AppSettings.Item("CustomerClosingMaxTransactionFeeFiat"))
+    End Sub
     Public Sub New()
         _custService = ServiceFactory.GetCustomerService()
         _transactionsService = ServiceFactory.GetTransactionsService()
@@ -38,6 +49,7 @@ Public Class CustomerClosingHandler
 
         For Each t In tasks
             Try
+                t.LastError = Nothing
                 Select Case t.ConfirmStatus
                     Case eCustomerClosingStatus.Step1
                         Await ProcessStep1(t).ConfigureAwait(False)
@@ -58,6 +70,9 @@ Public Class CustomerClosingHandler
                     Case eCustomerClosingStatus.Step9
                         Await ProcessStep9(t).ConfigureAwait(False)
                 End Select
+            Catch ex As CustomerClosingException
+                t.LastError = ex.Message
+                _custClosingService.SaveAsync(t).GetAwaiter().GetResult()
             Catch ex As Exception
                 Logger.Log("CustomerClosingHandler", New Exception($"Closing Id: {t.Id}, Step: {t.ConfirmStatus}", ex))
             End Try
@@ -152,9 +167,16 @@ Public Class CustomerClosingHandler
 
         Dim additionalFeeFundsNeeded = cc.EstimatedWithdrawalFeeFiat - cc.GasStationBalanceFiat
         If additionalFeeFundsNeeded > 0 Then
-            If Not Await SendToPrimaryForGas(cc, additionalFeeFundsNeeded).ConfigureAwait(False) Then
+            Dim cust = Await _custService.GetById(cc.CustomerId).ConfigureAwait(False)
+            Dim incomingWallet = GetPrimaryAccount(cust)
+            Dim app = _apps.FirstOrDefault(Function(x) x.ID = incomingWallet.AppID)
+            If app Is Nothing Then Throw New CustomerClosingException($"ClosingId: {cc.Id}, Primary app not found")
+            Dim bal = Await GetAppBalance(app).ConfigureAwait(False)
+            If bal.AmountCoin < additionalFeeFundsNeeded Then
+                Await SendToPrimaryForGas(cc, additionalFeeFundsNeeded).ConfigureAwait(False)
                 Return
             End If
+
         End If
 
         cc.ConfirmStatus = eCustomerClosingStatus.Step2
@@ -389,6 +411,7 @@ Public Class CustomerClosingHandler
         'first we try to find USDC-ETH wallet
         Dim bestWallet = Await FindBestWalletForGas(cust, amount, True).ConfigureAwait(False)
         If bestWallet Is Nothing Then
+            If amount < 11 Then amount = 11
             bestWallet = Await FindBestWalletForGas(cust, amount, False).ConfigureAwait(False)
         End If
 
@@ -396,13 +419,12 @@ Public Class CustomerClosingHandler
             Logger.Log("CustomerClosingHandler", New Exception($"No wallet found for Gas. CustomerId: {cust.ID}"))
             Return False
         End If
-
         Dim transactionId = Await CreateTransferToPrimary(cc, bestWallet, cust, amount).ConfigureAwait(False)
         Return True
     End Function
 
     Private Async Function FindBestWalletForGas(cust As Customer, amount As Decimal, onlyUsdc As Boolean) As Task(Of Account)
-        For Each w In cust.Accounts.Where(Function(x) x.Type = eAccountType.StorageWallet AndAlso ((x.CoinCode() = "USDC" AndAlso x.Network() = CryptoCoin.NetworkEth And onlyUsdc) Or onlyUsdc = False))
+        For Each w In cust.Accounts.Where(Function(x) (x.Type = eAccountType.StorageWallet Or x.Type = eAccountType.IncomeWallet) AndAlso ((x.CoinCode() = "USDC" AndAlso x.Network() = CryptoCoin.NetworkEth And onlyUsdc) Or onlyUsdc = False))
             Dim app = _apps.First(Function(x) x.ID = w.AppID)
             Dim cb = Await GetAppBalance(app).ConfigureAwait(False)
             If cb.AmountFiat > amount Then
@@ -427,11 +449,16 @@ Public Class CustomerClosingHandler
             .Add("fromNetwork", acc.Network()) _
             .Add("network", incomingWallet.Network()) _
             .Add("transactionSpeeed", eTransferSpeed.Immediate) _
+            .Add("fromAmountFiat", amount) _
             .Add("toAmount", amount) _
             .Add("toAmountFixed", True) _
             .Add("createBy", DBNull.Value) _
             .Add("confirmStatus", eTransactionStatus.Pending) _
             .Add("notes", $"Closing: {cc.Id} Send to Primary wallet")
+
+        If String.IsNullOrEmpty(acc.bbWallet) = False Then
+            pl1.Add("fromWalletBB", acc.bbWallet)
+        End If
 
         Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spSaveTransaction", pl1).ConfigureAwait(False)
         Dim transactionId = dt.Rows(0).Field(Of Integer)("id")
@@ -527,7 +554,7 @@ Public Class CustomerClosingHandler
             .Add("toWallet", primaryWallet)
 
         Dim ds = Await DB.ExecuteDSAsync(CN, "spGetTransactions", pl).ConfigureAwait(False)
-        Dim txs = ds.Tables(0).Select().Select(Function(x) New Transaction(Nothing, x)) _
+        Dim txs = ds.Tables(0).Select("confirmStatus<>3").Select(Function(x) New Transaction(Nothing, x)) _
             .Where(Function(x) x.notes IsNot Nothing AndAlso x.notes.Contains($"Closing: {cc.Id} Send to Primary wallet")) _
             .ToList()
         Return txs
@@ -538,7 +565,10 @@ Public Class CustomerClosingHandler
 
         For Each d In cc.Details
             Dim app = _apps.FirstOrDefault(Function(x) x.ID = d.CustomerAppId)
-            totalFeeFiat += GasMgr.NetworkFeeV2(app.bankName, app.Network, eTransferSpeed.Immediate)
+            Dim feeFiat = GasMgr.NetworkFeeV2(app.bankName, app.Network, eTransferSpeed.Immediate)
+            ' cc.CreatedByUserId = 0 means customer closing was automatically initiated by the service
+            If cc.CreatedByUserId = 0 AndAlso feeFiat > maxFeeFiat Then Throw New Exception("Current transaction fee too much")
+            totalFeeFiat += feeFiat
         Next
 
         Return totalFeeFiat
