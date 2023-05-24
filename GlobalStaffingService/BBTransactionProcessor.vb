@@ -1,5 +1,6 @@
 ﻿Imports System.Configuration
 Imports System.Data.SqlClient
+Imports System.ServiceModel.Configuration
 Imports GlobalStaffing
 Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffing.DbAccess
@@ -175,6 +176,12 @@ Public Class BBTransactionProcessor
             ' send BB sequеnce step (3)
             Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "' and bankName='" & T.fromCoinCode & "' and network = '" & T.fromNetwork & "'").Select(Function(x) New CustomerApp(x, "")).ToList
             If wList.Count = 1 Then
+                If bbCoinTo IsNot Nothing AndAlso T.toAmountFixed Then
+                    Dim fee = Await SettleReservePoolUsageFee().ConfigureAwait(False)
+                    Dim feeCoinAmount As Decimal = Await CoinRates.ConvertAmountAsync(FiatCode, T.fromCoinCode, fee.FeeAmountFiat).ConfigureAwait(False)
+                    amountBB += feeCoinAmount
+                End If
+
                 Dim app = wList(0)
                 Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(app.bbWallet, bbCoin, 0, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)) / CDec(Math.Pow(10, bbCoin.Decimals))
                 If amountBB > bal Then
@@ -244,6 +251,11 @@ Public Class BBTransactionProcessor
                         Dim rows = dtBook.Select("opCode=1")
                         Dim mintDone As Boolean = False, burnDone As Boolean = False
                         If rows.Length = 0 Then
+                            If Not T.toAmountFixed Then
+                                Dim fee = Await SettleReservePoolUsageFee().ConfigureAwait(False)
+                                Dim feeCoinAmount As Decimal = Await CoinRates.ConvertAmountAsync(FiatCode, T.toCoinCode, fee.FeeAmountFiat).ConfigureAwait(False)
+                                T.toAmount -= feeCoinAmount
+                            End If
                             ' Mint coins
                             Dim taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoinTo, T.toWalletBB, T.toAmount, "BB" & T.id.ToString()).ConfigureAwait(False)
                             pList.Clear()
@@ -259,6 +271,14 @@ Public Class BBTransactionProcessor
                             pList.Add(New SqlParameter("@parentTransactionID", T.id))
 
                             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
+                            Dim amountFiat = Await CoinRates.ConvertAmountAsync(T.toCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
+                            pList.Clear()
+                            pList.Add(New SqlParameter("@id", T.id))
+                            pList.Add(New SqlParameter("@customerID", T.CustomerID))
+                            pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                            pList.Add(New SqlParameter("@toAmount", T.toAmount))
+                            pList.Add(New SqlParameter("@toAmountFiat", amountFiat))
+                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
 
                         Else
                             Dim task = CInt(rows(0)("taskID"))
@@ -312,6 +332,18 @@ Public Class BBTransactionProcessor
                             burnDone = result.IsFinished
                         End If
                         If mintDone AndAlso burnDone Then
+
+                            If T.toAmountFixed Then
+                                Dim amountBBFiat = Await CoinRates.ConvertAmountAsync(T.fromCoinCode, FiatCode, amountBB).ConfigureAwait(False)
+                                pList.Clear()
+                                pList.Add(New SqlParameter("@id", T.id))
+                                pList.Add(New SqlParameter("@customerID", T.CustomerID))
+                                pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                                pList.Add(New SqlParameter("@fromAmount", amountBB))
+                                pList.Add(New SqlParameter("@fromAmountFiat", amountBBFiat))
+                                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                            End If
+
                             Return eTransactionStatus.Complete
                         End If
                     ElseIf RT?.confirmStatus = eTransactionStatus.Pending Then
@@ -453,7 +485,7 @@ Public Class BBTransactionProcessor
                             End If
                         ElseIf RT.confirmStatus = eTransactionStatus.Processing AndAlso String.IsNullOrEmpty(RT.txID) = False Then
                             TE = New TransferEvent()
-                            TE.txID = RT.txID
+                            TE.TxID = RT.txID
                             Status = eTransactionStatus.Complete
                         End If
                         If Status = eTransactionStatus.Complete Then
@@ -581,6 +613,19 @@ Public Class BBTransactionProcessor
             End If
         End If
         Return eTransactionStatus.Processing
+    End Function
+
+    Private Async Function SettleReservePoolUsageFee() As Task(Of ReservePoolUsageFee)
+        Dim pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(reserveID).ConfigureAwait(False)
+        'search preffered for the coin
+        Dim preffered = pool.Wallets.FirstOrDefault(Function(x) x.Preferred AndAlso x.coinCode.ToLower = If(T.toAmountFixed, T.fromCoinCode, T.toCoinCode).ToLower AndAlso x.network.ToLower = If(T.toAmountFixed, T.fromNetwork, T.Network).ToLower)
+        If preffered Is Nothing Then
+            ' preffered not found. then get any wallet for the coin with greatest balance
+            preffered = pool.Wallets.Where(Function(x) x.coinCode.ToLower = If(T.toAmountFixed, T.fromCoinCode, T.toCoinCode).ToLower AndAlso x.network.ToLower = If(T.toAmountFixed, T.fromNetwork, T.Network).ToLower).OrderByDescending(Function(x) x.Balance).FirstOrDefault()
+            If preffered Is Nothing Then Throw New Exception("No reserves for target coin")
+        End If
+        Dim fee = Await ReservePoolMgr.SettleReservePoolUsageFeeForTransaction(reserveID, preffered.ID, T.id, If(T.toAmountFixed, T.fromAmount, T.toAmount)).ConfigureAwait(False)
+        Return fee
     End Function
 
     Public Async Function CancelRefund() As Task
@@ -1067,9 +1112,9 @@ Public Class BBTransactionProcessor
             If R IsNot Nothing Then
                 toCoinBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(T.fromAddress, rCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, rCoin.Decimals))
             End If
-            End If
+        End If
 
-            Dim useWyreReserve = ReservePoolMgr.IsWyrePool(reserveID)
+        Dim useWyreReserve = ReservePoolMgr.IsWyrePool(reserveID)
 
         If amount > toCoinBalance AndAlso Not useWyreReserve Then
             Dim notEnough = False
