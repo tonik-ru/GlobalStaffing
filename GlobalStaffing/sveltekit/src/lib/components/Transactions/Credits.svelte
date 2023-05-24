@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Input, Button, Context, Dropdown, Progress, DataGrid, Daterange, SectionReveal, Label } from '$lib/services/elements';
+	import { Input, Button, Context, Dropdown, Progress, Grid, Daterange, SectionReveal, Label } from '$lib/services/elements';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { device } from '$lib/services/utilities/general';
 	import _ from '$lib/services/utilities/languages';
@@ -173,7 +173,7 @@
 			{/if}
 		</div>
 
-		<DataGrid search dynamicHeaders={$TransactionsInterface.debitGridHeaders} mobileFlex={false} tabletColumnsIndex="0,1,2,3,4,5,11" mobileColumnsIndex="0,1,2,11">
+		<Grid search dynamicHeaders={$TransactionsInterface.debitGridHeaders} mobileFlex={false} tabletColumnsIndex="0,1,2,3,4,5,11" mobileColumnsIndex="0,1,2,11">
 			{#each $TransactionsInterface.debitTransactions as item}
 				<div class="g-r c-p" on:click={(node) => handleActivityDetails(item, node)} on:keyup={(node) => handleActivityDetails(item, node)}>
 					{#if !$TransactionsInterface.debit.gridByAccountType || $TransactionsInterface.debit.gridByAccountType == 1 || $TransactionsInterface.debit.gridByAccountType == 2 || $TransactionsInterface.debit.gridByAccountType == 3}
@@ -261,7 +261,7 @@
 					{/if}
 				</div>
 			{/each}
-		</DataGrid>
+		</Grid>
 	{/if}
 </div>
 

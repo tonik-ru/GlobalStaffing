@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Dropdown, Input, Button, Daterange, ToggleSwitch, Label, DataGrid, SvgIcon, Context, Modal, Tabs, ModalHandler } from '$lib/services/elements';
+	import { Dropdown, Input, Button, Daterange, ToggleSwitch, Label, Grid, SvgIcon, Context, Modal, Tabs, ModalHandler } from '$lib/services/elements';
 	import { onMount } from 'svelte';
 	import { FormatString } from '$lib/services/utilities/format';
 	import UserDetailsView from '$lib/components/Backoffice/components/UserDetailsView.svelte';
@@ -49,7 +49,7 @@
 {#if $UsersResult.ui_searchTriggered}
 	<div class="mt-4">
 		{#if $UsersResult.users?.length}
-			<DataGrid
+			<Grid
 				search={[]}
 				dynamicHeaders={[{ text: 'Name' }, { text: 'Phone' }, { text: 'Email' }, { text: 'KYC' }, { text: 'Last Activity' }, { text: 'Disabled' }, { text: 'Accounts' }, { text: '', class: 'w1' }]}
 			>
@@ -138,7 +138,7 @@
 						</div>
 					</div>
 				{/each}
-			</DataGrid>
+			</Grid>
 			<!-- {:else if $UsersResult.user}
 					{$UsersResult.user} -->
 			<!-- yangqs -->

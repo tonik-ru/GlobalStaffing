@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { SvgIcon, Dropdown, Dropzone, Input, ToggleSwitch, Tags, Step, Label, Button, ModalHandler, Context, DataGrid, VirtualList } from '$lib/services/elements';
+	import { SvgIcon, Dropdown, Dropzone, Input, ToggleSwitch, Tags, Step, Label, Button, ModalHandler, Context, Grid, VirtualList } from '$lib/services/elements';
 	import PageTitle from '../PageTitle.svelte';
 	import { Reports, ReportsInterface } from './services';
 	import { ActivityLoader } from '$lib/services/loaders';

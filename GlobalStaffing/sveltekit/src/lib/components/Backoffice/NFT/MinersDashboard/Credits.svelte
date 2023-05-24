@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { SvgIcon, Modal, Input, ToggleButton, Dropdown, Label, Button, VirtualList, DataGrid } from '$lib/services/elements';
+	import { SvgIcon, Modal, Input, ToggleButton, Dropdown, Label, Button, VirtualList, Grid } from '$lib/services/elements';
 	import { CreditsInterface, Credits } from './services';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { ActivityLoader } from '$lib/services/loaders';
@@ -39,7 +39,7 @@
 	{#if mounted}
 		<h6 class="mb-3">Issued Credits</h6>
 		{#if $CreditsInterface.ui.transactionGrid?.length}
-			<DataGrid dynamicHeaders={[{ text: 'ID', class: 'w2' }, { text: 'Created' }, { text: 'Client' }, { text: 'Amount' }, { text: 'Reason' }, { text: 'Status' }]} search>
+			<Grid dynamicHeaders={[{ text: 'ID', class: 'w2' }, { text: 'Created' }, { text: 'Client' }, { text: 'Amount' }, { text: 'Reason' }, { text: 'Status' }]} search>
 				<VirtualList items={$CreditsInterface.ui.transactionGrid} itemClass="ffff" className="g-r c-p" topElementClass="g-r" bottomElementClass="g-r" extraLoadOffset={700} let:item let:index>
 					<div class="ffff g-r c-p">
 						<div class="g-c">
@@ -64,7 +64,7 @@
 						</div>
 					</div>
 				</VirtualList>
-			</DataGrid>
+			</Grid>
 		{/if}
 	{:else}
 		<ActivityLoader />

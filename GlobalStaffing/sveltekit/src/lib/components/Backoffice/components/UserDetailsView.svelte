@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Dropdown, Input, Button, Phone, ToggleSwitch, Label, DataGrid, SvgIcon, Context, Modal, Tabs, ImageGallery, ImageZoom, Link, ModalHandler } from '$lib/services/elements';
+	import { Dropdown, Input, Button, Phone, ToggleSwitch, Label, Grid, SvgIcon, Context, Modal, Tabs, ImageGallery, ImageZoom, Link, ModalHandler } from '$lib/services/elements';
 	import { onMount } from 'svelte';
 	import { Backoffice, ChangePhoneEmail, UnblockUserInterface } from '../services';
 	import { countryCodeToPhoneCode } from '$lib/services/misc/getCountriesStates';

@@ -34,7 +34,7 @@
 		columnConstructor = '',
 		tabletColumnsIndex: string | undefined = undefined,
 		mobileColumnsIndex: string | string[] | undefined = undefined,
-		pinColumnIndex: string | string[] | undefined = undefined,
+		pinColumnIndex: number[] = [],
 		pinnedLeftValues: number[] = [], // for using value on slotted rows
 		filterColumns: string | string[] | undefined = undefined,
 		pinLast: boolean = false;
@@ -96,9 +96,9 @@
 		sortableColumnsIndex = sortableColumnsIndex.split(',');
 	}
 
-	if (pinColumnIndex && pinColumnIndex.indexOf(',') > -1 && typeof pinColumnIndex === 'string') {
-		pinColumnIndex = pinColumnIndex.split(',');
-	}
+	// if (pinColumnIndex && pinColumnIndex.indexOf(',') > -1 && typeof pinColumnIndex === 'string') {
+	// 	pinColumnIndex = pinColumnIndex.split(',');
+	// }
 
 	if (mobileColumnsIndex && (($device.tablet && tabletColumnsIndex) || $device.mobile)) {
 		for (let col of mobileColumnsIndex) {
@@ -663,7 +663,7 @@
 
 	const getHeaderLeft = (node: HTMLElement, i: number) => {
 		setTimeout(() => {
-			if (pinColumnIndex && pinColumnIndex.includes(i.toString())) {
+			if (pinColumnIndex && pinColumnIndex.includes(i)) {
 				pinnedLeftValues[i] = node.offsetLeft;
 			}
 
@@ -736,8 +736,8 @@
 								class="g-c {thClass} {col ? `col-${header.col}` : ''} {header[headerTextKey] && header[headerTextKey].toLowerCase() == 'action' ? 'action' : ''} {header[headerClassKey]
 									? header[headerClassKey]
 									: ''} {pinLast && i === Object.keys(dynamicHeaders).length - 1 ? 'p-s l-r' : ''}"
-								style={pinColumnIndex && pinColumnIndex.includes(i.toString()) ? `left:${pinnedLeftValues[i]}px` : ''}
-								class:pinnedHeader={(pinColumnIndex && pinColumnIndex.includes(i.toString())) || (pinLast && i === Object.keys(dynamicHeaders).length - 1)}
+								style={pinColumnIndex && pinColumnIndex.includes(i) ? `left:${pinnedLeftValues[i]}px` : ''}
+								class:pinnedHeader={(pinColumnIndex && pinColumnIndex.includes(i)) || (pinLast && i === Object.keys(dynamicHeaders).length - 1)}
 								class:sortable={sortable && header.id}
 								class:pt5={$device.tablet || $device.mobile}
 								on:click={!noApiSorting && sortable && header.id ? () => (header ? handleSorting(header.id) : undefined) : undefined}

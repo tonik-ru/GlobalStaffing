@@ -1,6 +1,6 @@
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
-	import { Button, Context, DataGrid, Device, ModalHandler } from '$lib/services/elements';
+	import { Button, Context, Grid, Device, ModalHandler } from '$lib/services/elements';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { Customers, AddressBookInterface } from './services';
 	import { onMount, onDestroy } from 'svelte';
@@ -108,7 +108,7 @@
 	{#if activeComponent == 'Customers'}
 		<div class="container page_main">
 			<div class="dt w100">
-				<DataGrid search sortable mobileFlex={false} mobileColumnsIndex="0,6" componentClass="tlf fs90" className="mb-0">
+				<Grid search sortable mobileFlex={false} mobileColumnsIndex="0,6" componentClass="tlf fs90" className="mb-0">
 					<div class="g-h">
 						<div class="g-c w30">Name</div>
 						<div class="g-c">Recipient</div>
@@ -163,7 +163,7 @@
 							</div>
 						{/if}
 					{/each}
-				</DataGrid>
+				</Grid>
 			</div>
 		</div>
 	{/if}

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Input, Button, Context, Table, ModalHandler, DataGrid, Daterange, Label } from '$lib/services/elements';
+	import { Input, Button, Context, Table, ModalHandler, Grid, Daterange, Label } from '$lib/services/elements';
 	import { FormatString } from '$lib/services/utilities/format';
 	import _ from '$lib/services/utilities/languages';
 	import { Transactions, TransactionsInterface } from './services';
@@ -59,7 +59,7 @@
 			</div>
 		</div>
 
-		<DataGrid
+		<Grid
 			search
 			dynamicHeaders={[
 				{ text: _.GetLabel('Receipient') },
@@ -93,6 +93,6 @@
 					</div>
 				</div>
 			{/each}
-		</DataGrid>
+		</Grid>
 	{/if}
 </div>

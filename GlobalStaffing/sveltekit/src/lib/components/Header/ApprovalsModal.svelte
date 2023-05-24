@@ -1,6 +1,6 @@
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
-	import { Modal, DataGrid, Input, Dropdown, Button, Label, ToggleButton, Device, Context } from '$lib/services/elements';
+	import { Modal, Grid, Input, Dropdown, Button, Label, ToggleButton, Device, Context } from '$lib/services/elements';
 	import { createEventDispatcher, onMount, onDestroy } from 'svelte';
 	import { Approvals, ApprovalsInterface } from './services';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
@@ -81,7 +81,7 @@
 			<div class="container">
 				<div class="dt w100">
 					{#if $ApprovalsInterface.data.length > 0}
-						<DataGrid mobileFlex={true} className="mb-0">
+						<Grid mobileFlex={true} className="mb-0">
 							<!-- mobileColumnsIndex="0,1,4" -->
 							<Device type="desktop,tablet">
 								<div class="g-h">
@@ -151,7 +151,7 @@
 									</div>
 								</div>
 							{/each}
-						</DataGrid>
+						</Grid>
 					{:else}
 						<ActivityLoader />
 					{/if}

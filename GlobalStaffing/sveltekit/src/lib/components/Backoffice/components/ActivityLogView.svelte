@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { DataGrid, Button, Daterange, EachBlock } from '$lib/services/elements';
+	import { Grid, Button, Daterange, EachBlock } from '$lib/services/elements';
 	import { onMount } from 'svelte';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { Settings } from '../../Settings/services';
@@ -46,11 +46,7 @@
 
 	{#if UserDetailsStore.activityLog && UserDetailsStore.activityLog.length}
 		<div class="mt-4">
-			<DataGrid
-				search={[]}
-				stickyHeader
-				dynamicHeaders={[{ text: 'Date' }, { text: 'Customer' }, { text: 'User' }, { text: 'Type' }, { text: 'Detail' }, { text: 'Score' }, { text: '', class: 'w1' }]}
-			>
+			<Grid search={[]} stickyHeader dynamicHeaders={[{ text: 'Date' }, { text: 'Customer' }, { text: 'User' }, { text: 'Type' }, { text: 'Detail' }, { text: 'Score' }, { text: '', class: 'w1' }]}>
 				<EachBlock scrollObservingElement="OBoxWrapper" items={UserDetailsStore.activityLog} let:item>
 					<div class="g-r">
 						<div class="g-c">
@@ -77,7 +73,7 @@
 						</div>
 					</div>
 				</EachBlock>
-			</DataGrid>
+			</Grid>
 		</div>
 	{/if}
 {:else}

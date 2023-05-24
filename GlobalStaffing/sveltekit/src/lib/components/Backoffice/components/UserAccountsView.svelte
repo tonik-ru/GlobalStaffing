@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Dropdown, Input, Button, Daterange, ToggleSwitch, Label, DataGrid, SvgIcon, Context, Modal, Tabs, EachBlock } from '$lib/services/elements';
+	import { Dropdown, Input, Button, Daterange, ToggleSwitch, Label, Grid, SvgIcon, Context, Modal, Tabs, EachBlock } from '$lib/services/elements';
 	import { onDestroy, onMount, tick } from 'svelte';
 	import type { ComponentType, SvelteComponentTyped } from 'svelte';
 	import Format, { FormatString } from '$lib/services/utilities/format';
@@ -82,7 +82,7 @@
 {#key $SelectedUser}
 	{#if isMounted && UserDetailsStore && $SelectedUser}
 		<div class="mt-4">
-			<DataGrid
+			<Grid
 				search={[]}
 				searchItems={$SelectedUser.customerList}
 				bind:searchResultItems
@@ -148,7 +148,7 @@
 						</div>
 					</div>
 				</EachBlock>
-			</DataGrid>
+			</Grid>
 		</div>
 	{:else}
 		<ActivityLoader />
@@ -171,7 +171,7 @@
 	<Modal bind:open={showGasData} kind="crystal" width={1200} message title="Transaction Fees (Gas)">
 		<!-- search={[]}
 		bind:searchItems={gasData['transactions']} -->
-		<DataGrid search stickyHeader dynamicHeaders={[{ text: 'ID' }, { text: 'Date' }, { text: 'Name' }, { text: 'Description' }, { text: 'Type' }, { text: 'Amount' }, { text: 'Transfer Amount' }]}>
+		<Grid search stickyHeader dynamicHeaders={[{ text: 'ID' }, { text: 'Date' }, { text: 'Name' }, { text: 'Description' }, { text: 'Type' }, { text: 'Amount' }, { text: 'Transfer Amount' }]}>
 			{#each gasData['transactions'] as item}
 				<div class="g-r">
 					<div class="g-c">
@@ -197,7 +197,7 @@
 					</div>
 				</div>
 			{/each}
-		</DataGrid>
+		</Grid>
 	</Modal>
 {/if}
 

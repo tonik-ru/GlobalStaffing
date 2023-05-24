@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Button, SvgIcon, Table, Context, ModalHandler, Input, Dropdown, DataGrid, Checkbox } from '$lib/services/elements';
+	import { Button, SvgIcon, Table, Context, ModalHandler, Input, Dropdown, Grid, Checkbox } from '$lib/services/elements';
 	import EditUserModal from './UserModals/EditUserModal.svelte';
 	import RestrictPayeesModal from './UserModals/RestrictPayeesModal.svelte';
 	import PasswordChangeModal from './UserModals/PasswordChangeModal.svelte';
@@ -40,7 +40,7 @@
 		</div>
 	</div>
 
-	<DataGrid
+	<Grid
 		mobileFlex={false}
 		noApiSorting
 		mobileColumnsIndex="0,1,2"
@@ -115,7 +115,7 @@
 				</div>
 			{/each}
 		{/if}
-	</DataGrid>
+	</Grid>
 
 	{#if $accountInformation.isMasterUser}
 		<div class="px-4">
@@ -139,7 +139,7 @@
 	<!-- Pending Users -->
 	{#if $SettingsInterface.data.users && $SettingsInterface.data.users.invites.length}
 		<h5 class="p-4">Pending User Invites</h5>
-		<DataGrid
+		<Grid
 			mobileFlex={false}
 			mobileColumnsIndex="0,1"
 			dynamicHeaders={[{ text: 'First Name', class: 'pl25' }, { text: 'Last Name' }, { text: 'Invited' }, { text: 'Invite Link' }, { text: '', class: 'action' }]}
@@ -175,7 +175,7 @@
 					</div>
 				{/each}
 			{/if}
-		</DataGrid>
+		</Grid>
 	{/if}
 
 	<!-- these are general modals used for all user actions -->

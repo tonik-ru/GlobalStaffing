@@ -2,7 +2,7 @@
 	import _ from '$lib/services/utilities/languages';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { Dates } from '$lib/services/utilities/dates';
-	import { Button, Context, DataGrid, Label, Link, Device, ModalHandler, Ticket } from '$lib/services/elements';
+	import { Button, Context, Grid, Label, Link, Device, ModalHandler, Ticket } from '$lib/services/elements';
 	import Invoice from './Invoice.svelte';
 	import InvoiceStatus from './InvoiceStatus.svelte';
 	import PageTitle from './../PageTitle.svelte';
@@ -62,7 +62,7 @@
 		{#if $InvoicesInterface.objects.incomingInvoices.length && !$InvoicesInterface.states.editInvoice}
 			<h6 class="mb-0 mb-md-3">Received Requests</h6>
 			<div class="mb-4 dt w100">
-				<DataGrid search sortable>
+				<Grid search sortable>
 					<Device type="desktop,tablet">
 						<div class="g-h">
 							<div class="g-c">Invoice Date</div>
@@ -117,14 +117,14 @@
 							</div>
 						</div>
 					{/each}
-				</DataGrid>
+				</Grid>
 			</div>
 		{/if}
 
 		{#if !$InvoicesInterface.states.editInvoice}
 			{#if $InvoicesInterface.objects.outgoingInvoices.length}
 				<h6 class="mb-0 mb-md-3">Outgoing Requests</h6>
-				<DataGrid search sortable mobileFlex={false} mobileColumnsIndex="0,1,2,5">
+				<Grid search sortable mobileFlex={false} mobileColumnsIndex="0,1,2,5">
 					<div class="g-h">
 						<div class="g-c">Invoice Date</div>
 						<div class="g-c">ID</div>
@@ -169,7 +169,7 @@
 							</div>
 						</div>
 					{/each}
-				</DataGrid>
+				</Grid>
 				<br /><br /><br />
 			{:else if $InvoicesInterface.states.missingData}
 				<MissingData title="No Requests" text="Add your first request." buttonText="New Request" onClick={() => invoices.loadInvoice()} />

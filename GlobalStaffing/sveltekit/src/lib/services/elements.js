@@ -49,8 +49,8 @@ import EachBlock from '$lib/components/elements/EachBlock.svelte';
 import Introductory from '$lib/components/elements/Introductory.svelte';
 
 import Table from '$lib/components/elements/Table.svelte';
-import DataGrid from '$lib/components/elements/DataGrid.svelte';
-import GridView from '$lib/components/elements/GridView/GridView.svelte';
+import Grid from '$lib/components/elements/DataGrid/Grid.svelte';
+// import GridView from '$lib/components/elements/GridView/GridView.svelte';
 
 import HelloBar from '$lib/components/elements/HelloBar.svelte';
 
@@ -100,7 +100,7 @@ export {
 	Ticket,
 	Label,
 	Device,
-	DataGrid,
+	Grid,
 	Countdown,
 	Search,
 	SearchExpand,
@@ -132,7 +132,7 @@ export {
 	ImageGallery,
 	ColorSelector,
 	VirtualList,
-	GridView,
+	// GridView,
 	RegexMatch,
 	InView,
 	// Boundary,

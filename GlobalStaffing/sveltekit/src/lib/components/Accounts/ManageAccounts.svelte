@@ -1,6 +1,6 @@
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
-	import { Button, SearchExpand, Context, ColorCircle, DataGrid, Device, Dropdown, SvgIcon, ToggleSwitch } from '$lib/services/elements';
+	import { Button, SearchExpand, Context, ColorCircle, Grid, Device, Dropdown, SvgIcon, ToggleSwitch } from '$lib/services/elements';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { onMount } from 'svelte';
 	import { AccountsInterface, Accounts, AccountsManagePageInterface, AppSettingsInterface } from './services';
@@ -172,7 +172,7 @@
 										</span>
 									</div>
 									<div class="{$AccountsManagePageInterface.states.showWallets == true ? '' : 'd-none'} wallets" class:dn-i={$AccountsManagePageInterface.ui.w_count == 0}>
-										<DataGrid
+										<Grid
 											dynamicHeaders={[
 												{ text: 'Pinned', class: 'maxW5 w5 nowrap p0 mx-2' },
 												{ text: 'Name', class: 'flex-2' },
@@ -317,7 +317,7 @@
 												</div>
 												<!-- {/if} -->
 											{/each}
-										</DataGrid>
+										</Grid>
 									</div>
 								{/if}
 							{/if}
@@ -333,7 +333,7 @@
 										</span>
 									</div>
 									<div class="{$AccountsManagePageInterface.states.showApps ? '' : 'd-none'} apps" class:dn-i={$AccountsManagePageInterface.ui.a_count == 0}>
-										<DataGrid
+										<Grid
 											dynamicHeaders={[
 												{ text: 'Pinned', class: 'maxW5 w5 nowrap p0 mx-2' },
 												{ text: 'Name', class: 'flex-1' },
@@ -380,7 +380,7 @@
 													</div>
 												</div>
 											{/each}
-										</DataGrid>
+										</Grid>
 									</div>
 								{/if}
 							{/if}
@@ -396,7 +396,7 @@
 										</span>
 									</div>
 									<div class="{$AccountsManagePageInterface.states.showBanks ? '' : 'd-none'} banks" class:dn-i={$AccountsManagePageInterface.ui.b_count == 0}>
-										<DataGrid
+										<Grid
 											dynamicHeaders={[
 												{ text: 'Pinned', class: 'maxW5 w5 nowrap p0 mx-2' },
 												{ text: 'Name', class: 'flex-1' },
@@ -441,7 +441,7 @@
 													</div>
 												</div>
 											{/each}
-										</DataGrid>
+										</Grid>
 									</div>
 								{/if}
 							{/if}
@@ -457,7 +457,7 @@
 										</span>
 									</div>
 									<div class="{$AccountsManagePageInterface.states.showCards ? '' : 'd-none'} cards" class:dn-i={$AccountsManagePageInterface.ui.c_count == 0}>
-										<DataGrid
+										<Grid
 											dynamicHeaders={[
 												{ text: 'Pinned', class: 'maxW5 w5 nowrap p0 mx-2' },
 												{ text: 'Name', class: 'flex-1' },
@@ -498,7 +498,7 @@
 													</div>
 												</div>
 											{/each}
-										</DataGrid>
+										</Grid>
 									</div>
 								{/if}
 							{/if}

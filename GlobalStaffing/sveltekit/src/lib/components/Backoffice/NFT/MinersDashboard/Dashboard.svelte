@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Daterange, Dropdown, Button, DataGrid, PieMinimal } from '$lib/services/elements';
+	import { Daterange, Dropdown, Button, Grid, PieMinimal } from '$lib/services/elements';
 	import { DashboardInterface, Dashboard, powerType } from './services';
 	import { device } from '$lib/services/utilities/general';
 	import { ActivityLoader } from '$lib/services/loaders';
@@ -167,7 +167,7 @@
 
 			{#each pod.data as isle, i}
 				<span class="db t-6 fs110 mb-2">Aisle {isle.name}</span>
-				<DataGrid
+				<Grid
 					mobileFlex={false}
 					className="w_dsb_podtbl"
 					componentClass="tlf"
@@ -205,7 +205,7 @@
 									{/each} -->
 						</div>
 					{/each}
-				</DataGrid>
+				</Grid>
 			{/each}
 
 			<!-- {#each podGroup.data as pod, i}

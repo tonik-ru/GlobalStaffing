@@ -7,7 +7,7 @@
 		WalletAddress,
 		Device,
 		Image,
-		DataGrid,
+		Grid,
 		Dropdown,
 		ToggleButton,
 		Charts,
@@ -280,7 +280,7 @@
 						{/if}
 					</div>
 
-					<DataGrid kind="minimal" flex={true} className="mb-0" componentClass="tlf">
+					<Grid kind="minimal" flex={true} className="mb-0" componentClass="tlf">
 						<Device type="desktop,tablet">
 							<div class="g-h">
 								<div class="g-c w15 nowrap">Type</div>
@@ -532,7 +532,7 @@
 								</div>
 							</div>
 						{/each}
-					</DataGrid>
+					</Grid>
 				</div>
 			{/if}
 		</div>

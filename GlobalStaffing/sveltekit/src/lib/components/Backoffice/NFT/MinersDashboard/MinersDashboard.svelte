@@ -16,7 +16,7 @@
 		Button,
 		ImageGallery,
 		VirtualList,
-		DataGrid,
+		Grid,
 		Search,
 		ColorSelector,
 		TextArea,
@@ -420,7 +420,7 @@
 		<Link class="fs80 t-6 ms-auto" onClick={() => core.clearFilters()}>Clear Filters</Link>
 	</div>
 
-	<DataGrid
+	<Grid
 		id="workersGrid"
 		kind="minimal"
 		compact={compactView}
@@ -670,7 +670,7 @@
 				{/if}
 			</VirtualList>
 		{/if}
-	</DataGrid>
+	</Grid>
 {:else}
 	<ActivityLoader />
 {/if}

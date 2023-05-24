@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, DataGrid, CheckboxBasic } from '$lib/services/elements';
+	import { Button, Grid, CheckboxBasic } from '$lib/services/elements';
 	import { FormatString } from '$lib/services/utilities/format';
 	import _ from '$lib/services/utilities/languages';
 	import { Transactions, TransactionsInterface } from './services';
@@ -54,7 +54,7 @@
 					</div>
 				</div>
 			{/if}
-			<DataGrid
+			<Grid
 				search
 				sortable
 				kind="minimal"
@@ -128,7 +128,7 @@
 						{/if}
 					</div>
 				</VirtualList>
-			</DataGrid>
+			</Grid>
 		</div>
 	{/if}
 </div>
