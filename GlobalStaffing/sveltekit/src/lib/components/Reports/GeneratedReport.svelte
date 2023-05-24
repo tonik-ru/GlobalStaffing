@@ -96,9 +96,10 @@
 				fixColWidths
 				allowHorizontalScroll
 				dynamicHeaders={$ReportsInterface.generatedReports.columns}
+				headerConfiguration={{ cellIndex: { 0: { width: 250, unit: 'px' } } }}
 				pinColumnIndex={[0]}
 				pinnedLeftValues={[0]}
-				pinLast={false}
+				pinLast
 				headerConstructor="text:Name,type:DataType"
 			>
 				<!-- <VirtualList
@@ -121,6 +122,7 @@
 							groupName="Expenses"
 							className="g-r-vr fs90"
 							pinCellIndexes={[0]}
+							pinLastCell
 							onClick={() => {
 								!$device.desktop ? handleVLRefresh() : '';
 							}}

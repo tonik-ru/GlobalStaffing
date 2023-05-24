@@ -4,6 +4,19 @@
 	import { device, src, assets } from '$lib/services/utilities/general';
 	import { sortTable, filterTable } from '$lib/services/utilities/tablehandler';
 
+	type cellIndexType = {
+		[key: number]: {
+			class?: string;
+			width?: number;
+			unit?: 'px' | '%';
+		};
+	};
+
+	type tHeaderConfiguration = {
+		cellIndex?: cellIndexType;
+		stickyHeader?: boolean;
+	};
+
 	let randomN = Math.floor(Math.random() * 10000);
 	export let id: string = 'dg-' + randomN,
 		search: boolean | Array<number> = false, // [0,1,2] will only allow to search TD indexes from this array // empty [] will hide dropdown
@@ -21,16 +34,15 @@
 		sortable = false,
 		sortingID: string | number | undefined = undefined,
 		sortDecending = false,
-		headerCheckboxChecked = false,
 		noApiSorting: boolean = false,
 		sortableColumnsIndex: string | string[] | undefined = undefined,
 		allowHorizontalScroll = false,
-		stickyHeader = true,
 		fixColWidths = false, // recommended to set to true when using with virtual list
-		// dynamic tables
+		headerConfiguration: tHeaderConfiguration = {} as tHeaderConfiguration,
+		headerConstructor = '',
 		dynamicData: any = [],
 		dynamicHeaders: (iDataGridDynamicHeader | null)[] = [],
-		headerConstructor = '',
+		headerCheckboxChecked = false,
 		columnConstructor = '',
 		tabletColumnsIndex: string | undefined = undefined,
 		mobileColumnsIndex: string | string[] | undefined = undefined,
@@ -45,6 +57,14 @@
 	let headerClassKey = 'class';
 	let columnTextKey = 'text';
 	let columnTypeKey = 'type';
+
+	// defaults
+	const headerConfigurationDefaults: tHeaderConfiguration = {
+		cellIndex: {},
+		stickyHeader: true
+	};
+
+	headerConfiguration = { ...headerConfigurationDefaults, ...headerConfiguration };
 
 	if (tabletColumnsIndex && ($device.tablet || ($device.mobile && !mobileColumnsIndex))) {
 		mobileColumnsIndex = tabletColumnsIndex;
@@ -266,11 +286,13 @@
 			let el_Head = ref.querySelector('.g-h');
 			if (!el_Head) return;
 			let el_THs = el_Head.querySelectorAll('.g-c') as NodeListOf<HTMLElement>;
-			el_THs.forEach((t: HTMLElement) => {
-				let w = t.offsetWidth + 'px';
-				t.style.width = w;
-				t.style.minWidth = w;
-				t.style.maxWidth = w;
+			el_THs.forEach((t: HTMLElement, index) => {
+				const unit = 'px';
+				const w = headerConfiguration.cellIndex && headerConfiguration.cellIndex[index] && headerConfiguration.cellIndex[index].width ? headerConfiguration.cellIndex[index].width : t.offsetWidth;
+				const width = w + unit;
+				t.style.width = width;
+				t.style.minWidth = width;
+				t.style.maxWidth = width;
 			});
 		}, 30);
 	};
@@ -488,7 +510,7 @@
 	const windowScroll = () => {
 		clearTimeout(cScrTmr);
 		cScrTmr = setTimeout(() => {
-			if (ref && stickyHeader) {
+			if (ref && headerConfiguration.stickyHeader) {
 				let rowsBottom = ref.getBoundingClientRect().bottom + 20,
 					searchDivHeight = 0,
 					windowHeight = window.innerHeight;
@@ -572,7 +594,7 @@
 			let bottomScrollBar = refScoller && refScoller.scrollLeft;
 			refInner.scrollLeft = bottomScrollBar;
 
-			if (stickyHeader) {
+			if (headerConfiguration.stickyHeader) {
 				let gridHeader = document.querySelector(`#gridHeader${id}.hdr_stick`);
 				if (gridHeader) gridHeader.scrollLeft = bottomScrollBar;
 			}
@@ -736,7 +758,7 @@
 								class="g-c {thClass} {col ? `col-${header.col}` : ''} {header[headerTextKey] && header[headerTextKey].toLowerCase() == 'action' ? 'action' : ''} {header[headerClassKey]
 									? header[headerClassKey]
 									: ''} {pinLast && i === Object.keys(dynamicHeaders).length - 1 ? 'p-s l-r' : ''}"
-								style={pinColumnIndex && pinColumnIndex.includes(i) ? `left:${pinnedLeftValues[i]}px` : ''}
+								style={pinColumnIndex && pinColumnIndex.includes(i) ? `left:${pinnedLeftValues[i]}px;` : ''}
 								class:pinnedHeader={(pinColumnIndex && pinColumnIndex.includes(i)) || (pinLast && i === Object.keys(dynamicHeaders).length - 1)}
 								class:sortable={sortable && header.id}
 								class:pt5={$device.tablet || $device.mobile}
@@ -795,8 +817,17 @@
 		background-color: var(--table-th-bg);
 		border-right: 2px solid var(--border-color);
 	}
+	:global(.g-h .g-c:last-child:is(.pinnedHeader)) {
+		border-right: none;
+		border-left: 2px solid var(--border-color);
+	}
+
 	:global(.g-r .g-c.p-s) {
 		border-right: 2px solid var(--border-color);
+	}
+	:global(.g-r .g-c:last-child:is(.p-s)) {
+		border-right: none;
+		border-left: 2px solid var(--border-color);
 	}
 
 	:global(.pinned) {

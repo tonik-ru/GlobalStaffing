@@ -86,7 +86,7 @@
 				search={[]}
 				searchItems={$SelectedUser.customerList}
 				bind:searchResultItems
-				stickyHeader
+				headerConfiguration={{ stickyHeader: true }}
 				dynamicHeaders={[
 					{ text: 'ID' },
 					{ text: 'Master' },
@@ -171,7 +171,11 @@
 	<Modal bind:open={showGasData} kind="crystal" width={1200} message title="Transaction Fees (Gas)">
 		<!-- search={[]}
 		bind:searchItems={gasData['transactions']} -->
-		<Grid search stickyHeader dynamicHeaders={[{ text: 'ID' }, { text: 'Date' }, { text: 'Name' }, { text: 'Description' }, { text: 'Type' }, { text: 'Amount' }, { text: 'Transfer Amount' }]}>
+		<Grid
+			search
+			headerConfiguration={{ stickyHeader: true }}
+			dynamicHeaders={[{ text: 'ID' }, { text: 'Date' }, { text: 'Name' }, { text: 'Description' }, { text: 'Type' }, { text: 'Amount' }, { text: 'Transfer Amount' }]}
+		>
 			{#each gasData['transactions'] as item}
 				<div class="g-r">
 					<div class="g-c">
