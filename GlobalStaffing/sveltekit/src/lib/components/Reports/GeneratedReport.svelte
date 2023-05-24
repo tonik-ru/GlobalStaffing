@@ -147,6 +147,68 @@
 						</Row>
 					{/each}
 				</RowGroup>
+				<RowGroup name="Income" pin>
+					{#each $ReportsInterface.generatedReports.incomeRows as row}
+						<Row
+							groupName="Expenses"
+							className="g-r-vr fs90"
+							pinCellIndexes={[0]}
+							pinLastCell
+							onClick={() => {
+								!$device.desktop ? handleVLRefresh() : '';
+							}}
+						>
+							{#each row.Values as column}
+								<div class="g-c bg-white {row.Type == '2' ? 't-6 fs110' : ''} {column.Value == '' ? 'emptyVal' : ''}">
+									{#if column.DataType}
+										{#if column.Value && column.DataType == 'System.DateTime'}
+											{FormatString.Date(column.Value)}
+										{:else if column.Value}
+											{#if column.DataType == 'System.Decimal'}
+												{FormatString.Currency(Number(column.Value))}
+											{:else}
+												{column.Value}
+											{/if}
+										{/if}
+									{:else if column.Value}
+										{column.Value}
+									{/if}
+								</div>
+							{/each}
+						</Row>
+					{/each}
+				</RowGroup>
+				<RowGroup name="Net" pin>
+					{#each $ReportsInterface.generatedReports.netRows as row}
+						<Row
+							groupName="Expenses"
+							className="g-r-vr fs90"
+							pinCellIndexes={[0]}
+							pinLastCell
+							onClick={() => {
+								!$device.desktop ? handleVLRefresh() : '';
+							}}
+						>
+							{#each row.Values as column}
+								<div class="g-c bg-white {row.Type == '2' ? 't-6 fs110' : ''} {column.Value == '' ? 'emptyVal' : ''}">
+									{#if column.DataType}
+										{#if column.Value && column.DataType == 'System.DateTime'}
+											{FormatString.Date(column.Value)}
+										{:else if column.Value}
+											{#if column.DataType == 'System.Decimal'}
+												{FormatString.Currency(Number(column.Value))}
+											{:else}
+												{column.Value}
+											{/if}
+										{/if}
+									{:else if column.Value}
+										{column.Value}
+									{/if}
+								</div>
+							{/each}
+						</Row>
+					{/each}
+				</RowGroup>
 				<!-- {/if}
 				</VirtualList> -->
 			</Grid>
