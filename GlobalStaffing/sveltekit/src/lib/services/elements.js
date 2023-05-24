@@ -50,6 +50,9 @@ import Introductory from '$lib/components/elements/Introductory.svelte';
 
 import Table from '$lib/components/elements/Table.svelte';
 import Grid from '$lib/components/elements/DataGrid/Grid.svelte';
+import Row from '$lib/components/elements/DataGrid/Row.svelte';
+import RowGroup from '$lib/components/elements/DataGrid/RowGroup.svelte';
+import Cell from '$lib/components/elements/DataGrid/Cell.svelte';
 // import GridView from '$lib/components/elements/GridView/GridView.svelte';
 
 import HelloBar from '$lib/components/elements/HelloBar.svelte';
@@ -101,6 +104,9 @@ export {
 	Label,
 	Device,
 	Grid,
+	Row,
+	RowGroup,
+	Cell,
 	Countdown,
 	Search,
 	SearchExpand,

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { SvgIcon, Dropdown, Dropzone, Input, ToggleSwitch, Tags, Step, Label, Button, ModalHandler, Context, Grid, VirtualList } from '$lib/services/elements';
+	import { SvgIcon, Dropdown, Dropzone, Input, ToggleSwitch, Tags, Step, Label, Button, ModalHandler, Row, Grid, RowGroup, VirtualList } from '$lib/services/elements';
 	import { device } from '$lib/services/utilities/general';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { onMount } from 'svelte';
@@ -101,7 +101,7 @@
 				pinLast={false}
 				headerConstructor="text:Name,type:DataType"
 			>
-				<VirtualList
+				<!-- <VirtualList
 					parentElement={parent ? parent : window}
 					itemClass="g-r-vr"
 					activeItemClass="g-r-temp"
@@ -114,10 +114,19 @@
 					let:item
 					let:index
 				>
-					{#if item && item.Values}
-						<div class="g-r-vr g-r fs90" on:click={() => (!$device.desktop ? handleVLRefresh() : '')} on:keyup={() => (!$device.desktop ? handleVLRefresh() : '')}>
-							{#each item.Values as column, index}
-								<div class="g-c bg-white {item.Type == '2' ? 't-6 fs110' : ''} {column.Value == '' ? 'emptyVal' : ''}">
+					{#if item && item.Values} -->
+				<RowGroup name="Expenses" pin>
+					{#each $ReportsInterface.generatedReports.expenseRows as row}
+						<Row
+							groupName="Expenses"
+							className="g-r-vr fs90"
+							pinCellIndexes={[0]}
+							onClick={() => {
+								!$device.desktop ? handleVLRefresh() : '';
+							}}
+						>
+							{#each row.Values as column}
+								<div class="g-c bg-white {row.Type == '2' ? 't-6 fs110' : ''} {column.Value == '' ? 'emptyVal' : ''}">
 									{#if column.DataType}
 										{#if column.Value && column.DataType == 'System.DateTime'}
 											{FormatString.Date(column.Value)}
@@ -133,9 +142,11 @@
 									{/if}
 								</div>
 							{/each}
-						</div>
-					{/if}
-				</VirtualList>
+						</Row>
+					{/each}
+				</RowGroup>
+				<!-- {/if}
+				</VirtualList> -->
 			</Grid>
 		{/if}
 	{:else if passGenerateData}

@@ -793,7 +793,12 @@
 	:global(.pinnedHeader) {
 		position: sticky;
 		background-color: var(--table-th-bg);
+		border-right: 2px solid var(--border-color);
 	}
+	:global(.g-r .g-c.p-s) {
+		border-right: 2px solid var(--border-color);
+	}
+
 	:global(.pinned) {
 		position: sticky;
 		background-color: var(--table-zebra-even);
