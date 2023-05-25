@@ -521,7 +521,7 @@ Public Class BBTransactionProcessor
                                     pList.Add(New SqlParameter("@address", HandlerBase.bbWalletAddress))
                                     pList.Add(New SqlParameter("@amount", amountBB))
                                     pList.Add(New SqlParameter("@taskID", taskID))
-                                    pList.Add(New SqlParameter("@txID", TE.TxID))
+                                    pList.Add(New SqlParameter("@txID", If(TE Is Nothing, RT.txID, TE.TxID)))
                                     pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
                                     pList.Add(New SqlParameter("@parentTransactionID", T.id))
 
@@ -547,7 +547,7 @@ Public Class BBTransactionProcessor
                                 If result.IsFinished AndAlso Not result.IsSuccessful Then
                                     pList.Clear()
                                     pList.Add(New SqlParameter("@parentTransactionID", T.id))
-                                    pList.Add(New SqlParameter("@txID", TE.TxID))
+                                    pList.Add(New SqlParameter("@txID", If(TE Is Nothing, RT.txID, TE.TxID)))
                                     pList.Add(New SqlParameter("@opCode", eBBOpCode.Burn))
                                     Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetBBCoinBook", pList.ToArray).ConfigureAwait(False)
                                     If DT.Rows.Count = 1 Then
@@ -576,7 +576,7 @@ Public Class BBTransactionProcessor
                                     'Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                                     pList.Clear()
                                     pList.Add(New SqlParameter("@parentTransactionID", T.id))
-                                    pList.Add(New SqlParameter("@txID", TE.TxID))
+                                    pList.Add(New SqlParameter("@txID", If(TE Is Nothing, RT.txID, TE.TxID)))
                                     pList.Add(New SqlParameter("@opCode", eBBOpCode.Burn))
                                     Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetBBCoinBook", pList.ToArray).ConfigureAwait(False)
                                     If DT.Rows.Count = 1 Then

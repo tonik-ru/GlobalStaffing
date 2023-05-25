@@ -13,6 +13,7 @@ Imports System.Web.SessionState
 Imports GlobalStaffing.Biz
 Imports System.Runtime.CompilerServices
 Imports System.Text.RegularExpressions
+Imports System.Diagnostics.Eventing.Reader
 
 Public Class PendingTransactionHandlerDataProviderAttribute
     Inherits CustomerHandlerDataProviderAttribute
@@ -3225,7 +3226,7 @@ Public Class PendingTransactionHandler
                             End If
                         Else
                             Dim wa As WalletAccount = Nothing
-                            If P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse forceMasterWyre OrElse (T.fromCoinCode <> T.toCoinCode AndAlso ExchangeInfo1.Exchange = ExchangeService.Exchange.DeFiAuto) Then
+                            If P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse forceMasterWyre OrElse (T.fromCoinCode <> T.toCoinCode AndAlso ExchangeInfo1.Exchange = ExchangeService.Exchange.DeFiAuto) OrElse toCoin.CoinCode.ToLower = "xrp" Then
                                 wa = fromWallet
                                 If toCoin.CoinCode.ToLower = "xrp" Then
                                     wa = New WalletAccount With
