@@ -147,6 +147,36 @@
 								{/each}
 							</Row>
 						{/if}
+						{#if row.Rows && row.Rows.length}
+							{#each row.Rows as subRow}
+								<Row
+									className="g-r-vr fs90"
+									pinCellIndexes={[0]}
+									pinLastCell
+									onClick={() => {
+										!$device.desktop ? handleVLRefresh() : '';
+									}}
+								>
+									{#each subRow.Values as column}
+										<div class="g-c bg-white {subRow.Type == '2' ? 't-6 fs110' : ''} {column.Value == '' ? 'emptyVal' : ''}">
+											{#if column.DataType}
+												{#if column.Value && column.DataType == 'System.DateTime'}
+													{FormatString.Date(column.Value)}
+												{:else if column.Value}
+													{#if column.DataType == 'System.Decimal'}
+														{FormatString.Currency(Number(column.Value))}
+													{:else}
+														{column.Value}
+													{/if}
+												{/if}
+											{:else if column.Value}
+												{column.Value}
+											{/if}
+										</div>
+									{/each}
+								</Row>
+							{/each}
+						{/if}
 					{/each}
 				</RowGroup>
 				<!--EXPENSES TOTAL-->
@@ -208,6 +238,36 @@
 									</div>
 								{/each}
 							</Row>
+						{/if}
+						{#if row.Rows && row.Rows.length}
+							{#each row.Rows as subRow}
+								<Row
+									className="g-r-vr fs90"
+									pinCellIndexes={[0]}
+									pinLastCell
+									onClick={() => {
+										!$device.desktop ? handleVLRefresh() : '';
+									}}
+								>
+									{#each subRow.Values as column}
+										<div class="g-c bg-white {subRow.Type == '2' ? 't-6 fs110' : ''} {column.Value == '' ? 'emptyVal' : ''}">
+											{#if column.DataType}
+												{#if column.Value && column.DataType == 'System.DateTime'}
+													{FormatString.Date(column.Value)}
+												{:else if column.Value}
+													{#if column.DataType == 'System.Decimal'}
+														{FormatString.Currency(Number(column.Value))}
+													{:else}
+														{column.Value}
+													{/if}
+												{/if}
+											{:else if column.Value}
+												{column.Value}
+											{/if}
+										</div>
+									{/each}
+								</Row>
+							{/each}
 						{/if}
 					{/each}
 				</RowGroup>
