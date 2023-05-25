@@ -30,6 +30,7 @@
 		mobileFlex = true,
 		col = false,
 		compact = false,
+		semiCompact = false,
 		selectable = false,
 		sortable = false,
 		sortingID: string | number | undefined = undefined,
@@ -544,6 +545,11 @@
 				cloneHdr = hdr.cloneNode(true) as HTMLElement;
 				if (cloneHdr) {
 					cloneHdr.className += ' hdr_stick overflow-x-h';
+					if (compact) {
+						cloneHdr.className += ' compact';
+					} else if (semiCompact) {
+						cloneHdr.className += ' semiCompact';
+					}
 
 					document.body.appendChild(cloneHdr);
 					cloneHdr.className += ' d-flex ai-c';
@@ -712,6 +718,7 @@
 	class:mTbl_coli={mobileColumnsIndex && mobileColumnsClass}
 	class:shadow-ticket={!$device.mobile && kind != 'minimal'}
 	class:bg-none={flex || mobileFlex}
+	class:semiCompact
 	on:click={($device.tablet || $device.mobile) && !mobileFlex && mobileColumnsClass ? handleTableClick : undefined}
 >
 	{#if search && id}
@@ -883,9 +890,16 @@
 		top: 0;
 		left: 0;
 		z-index: 3;
+		overflow: hidden;
 	}
 	:global(.hdr_stick .g-c) {
 		padding: 0 9px !important;
+	}
+	:global(.hdr_stick .g-c:first-child) {
+		padding-left: 20px !important;
+	}
+	:global(.hdr_stick.compact .g-c) {
+		padding: 2px 3px !important;
 	}
 
 	.dg-hs {
@@ -914,6 +928,20 @@
 	:global(.isTable .g-h) {
 		height: 50px;
 		font-size: 14px;
+	}
+	:global(.isTable.compact .g-h) {
+		height: 40px;
+	}
+
+	/*semiCompact*/
+	:global(.isTable.semiCompact .g-h) {
+		height: 40px;
+	}
+	:global(.hdr_stick.semiCompact .g-c:first-child) {
+		padding-left: 15px !important;
+	}
+	:global(.hdr_stick.semiCompact .g-c) {
+		padding: 0 4px !important;
 	}
 
 	:global(.isTable .g-r) {
@@ -1093,6 +1121,46 @@
 			padding-left: 5px;
 		}
 		:global(.bbDG.compact .dataGrid) {
+			border-collapse: separate;
+			border-spacing: 0 1px;
+		}
+
+		/* semiCompact */
+		:global(.kind-minimal.semiCompact .g-r) {
+			border: none;
+			background: none !important;
+			box-shadow: none;
+			padding-bottom: 0;
+			margin-bottom: 0;
+			border-radius: 0;
+		}
+		:global(.bbDG.semiCompact .g-r) {
+			border-bottom: 1px solid var(--border-color);
+		}
+		:global(.bbDG.semiCompact .g-c) {
+			padding: 4px 4px;
+			/* border-bottom: 1px solid var(--border-color); */
+			border-radius: 0 !important;
+		}
+		:global(.bbDG.semiCompact .g-r.active > .g-c) {
+			border-bottom: none !important;
+		}
+		:global(.bbDG.semiCompact .dataGrid > .g-r:hover .g-c) {
+			background: var(--table-th-bg);
+		}
+		:global(.bbDG.semiCompact .g-r .g-c:first-of-type) {
+			padding-left: 15px;
+		}
+		:global(.bbDG.semiCompact .g-h .g-c:first-of-type) {
+			padding-left: 15px;
+		}
+		:global(.bbDG.semiCompact .g-r .g-c:last-of-type) {
+			padding-right: 15px;
+		}
+		:global(.bbDG.semiCompact .g-h .g-c:last-of-type) {
+			padding-right: 15px;
+		}
+		:global(.bbDG.semiCompact .dataGrid) {
 			border-collapse: separate;
 			border-spacing: 0 1px;
 		}

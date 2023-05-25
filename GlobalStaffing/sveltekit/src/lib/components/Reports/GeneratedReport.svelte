@@ -100,6 +100,7 @@
 				pinColumnIndex={[0]}
 				pinnedLeftValues={[0]}
 				pinLast
+				semiCompact
 				headerConstructor="text:Name,type:DataType"
 			>
 				<!-- <VirtualList
@@ -116,99 +117,161 @@
 					let:index
 				>
 					{#if item && item.Values} -->
-				<RowGroup name="Expenses" pin>
+				<RowGroup name="Expenses" pin toggle cellCount={$ReportsInterface.generatedReports.columns.length}>
 					{#each $ReportsInterface.generatedReports.expenseRows as row}
-						<Row
-							groupName="Expenses"
-							className="g-r-vr fs90"
-							pinCellIndexes={[0]}
-							pinLastCell
-							onClick={() => {
-								!$device.desktop ? handleVLRefresh() : '';
-							}}
-						>
-							{#each row.Values as column}
-								<div class="g-c bg-white {row.Type == '2' ? 't-6 fs110' : ''} {column.Value == '' ? 'emptyVal' : ''}">
-									{#if column.DataType}
-										{#if column.Value && column.DataType == 'System.DateTime'}
-											{FormatString.Date(column.Value)}
-										{:else if column.Value}
-											{#if column.DataType == 'System.Decimal'}
-												{FormatString.Currency(Number(column.Value))}
-											{:else}
-												{column.Value}
+						{#if row.Category}
+							<Row
+								className="g-r-vr fs90"
+								pinCellIndexes={[0]}
+								pinLastCell
+								onClick={() => {
+									!$device.desktop ? handleVLRefresh() : '';
+								}}
+							>
+								{#each row.Values as column}
+									<div class="g-c bg-white {row.Type == '2' ? 't-6 fs110' : ''} {column.Value == '' ? 'emptyVal' : ''}">
+										{#if column.DataType}
+											{#if column.Value && column.DataType == 'System.DateTime'}
+												{FormatString.Date(column.Value)}
+											{:else if column.Value}
+												{#if column.DataType == 'System.Decimal'}
+													{FormatString.Currency(Number(column.Value))}
+												{:else}
+													{column.Value}
+												{/if}
 											{/if}
+										{:else if column.Value}
+											{column.Value}
 										{/if}
-									{:else if column.Value}
-										{column.Value}
-									{/if}
-								</div>
-							{/each}
-						</Row>
+									</div>
+								{/each}
+							</Row>
+						{/if}
 					{/each}
 				</RowGroup>
-				<RowGroup name="Income" pin>
+				<!--EXPENSES TOTAL-->
+				{#if $ReportsInterface.generatedReports.expenseRows[$ReportsInterface.generatedReports.expenseRows.length - 1]}
+					<Row
+						className="g-r-vr fs90"
+						pinCellIndexes={[0]}
+						pinLastCell
+						onClick={() => {
+							!$device.desktop ? handleVLRefresh() : '';
+						}}
+					>
+						{#each $ReportsInterface.generatedReports.expenseRows[$ReportsInterface.generatedReports.expenseRows.length - 1].Values as column}
+							<div class="g-c bg-white t-6 fs110 {column.Value == '' ? 'emptyVal' : ''}">
+								{#if column.DataType}
+									{#if column.Value && column.DataType == 'System.DateTime'}
+										{FormatString.Date(column.Value)}
+									{:else if column.Value}
+										{#if column.DataType == 'System.Decimal'}
+											{FormatString.Currency(Number(column.Value))}
+										{:else}
+											{column.Value}
+										{/if}
+									{/if}
+								{:else if column.Value}
+									{column.Value}
+								{/if}
+							</div>
+						{/each}
+					</Row>
+				{/if}
+
+				<RowGroup name="Income" pin toggle cellCount={$ReportsInterface.generatedReports.columns.length}>
 					{#each $ReportsInterface.generatedReports.incomeRows as row}
-						<Row
-							groupName="Expenses"
-							className="g-r-vr fs90"
-							pinCellIndexes={[0]}
-							pinLastCell
-							onClick={() => {
-								!$device.desktop ? handleVLRefresh() : '';
-							}}
-						>
-							{#each row.Values as column}
-								<div class="g-c bg-white {row.Type == '2' ? 't-6 fs110' : ''} {column.Value == '' ? 'emptyVal' : ''}">
-									{#if column.DataType}
-										{#if column.Value && column.DataType == 'System.DateTime'}
-											{FormatString.Date(column.Value)}
-										{:else if column.Value}
-											{#if column.DataType == 'System.Decimal'}
-												{FormatString.Currency(Number(column.Value))}
-											{:else}
-												{column.Value}
+						{#if row.Category}
+							<Row
+								className="g-r-vr fs90"
+								pinCellIndexes={[0]}
+								pinLastCell
+								onClick={() => {
+									!$device.desktop ? handleVLRefresh() : '';
+								}}
+							>
+								{#each row.Values as column}
+									<div class="g-c bg-white {row.Type == '2' ? 't-6 fs110' : ''} {column.Value == '' ? 'emptyVal' : ''}">
+										{#if column.DataType}
+											{#if column.Value && column.DataType == 'System.DateTime'}
+												{FormatString.Date(column.Value)}
+											{:else if column.Value}
+												{#if column.DataType == 'System.Decimal'}
+													{FormatString.Currency(Number(column.Value))}
+												{:else}
+													{column.Value}
+												{/if}
 											{/if}
+										{:else if column.Value}
+											{column.Value}
 										{/if}
-									{:else if column.Value}
-										{column.Value}
-									{/if}
-								</div>
-							{/each}
-						</Row>
+									</div>
+								{/each}
+							</Row>
+						{/if}
 					{/each}
 				</RowGroup>
-				<RowGroup name="Net" pin>
-					{#each $ReportsInterface.generatedReports.netRows as row}
-						<Row
-							groupName="Expenses"
-							className="g-r-vr fs90"
-							pinCellIndexes={[0]}
-							pinLastCell
-							onClick={() => {
-								!$device.desktop ? handleVLRefresh() : '';
-							}}
-						>
-							{#each row.Values as column}
-								<div class="g-c bg-white {row.Type == '2' ? 't-6 fs110' : ''} {column.Value == '' ? 'emptyVal' : ''}">
-									{#if column.DataType}
-										{#if column.Value && column.DataType == 'System.DateTime'}
-											{FormatString.Date(column.Value)}
-										{:else if column.Value}
-											{#if column.DataType == 'System.Decimal'}
-												{FormatString.Currency(Number(column.Value))}
-											{:else}
-												{column.Value}
-											{/if}
-										{/if}
+				<!--INCOME TOTAL-->
+				{#if $ReportsInterface.generatedReports.incomeRows[$ReportsInterface.generatedReports.incomeRows.length - 1]}
+					<Row
+						className="g-r-vr fs90"
+						pinCellIndexes={[0]}
+						pinLastCell
+						onClick={() => {
+							!$device.desktop ? handleVLRefresh() : '';
+						}}
+					>
+						{#each $ReportsInterface.generatedReports.incomeRows[$ReportsInterface.generatedReports.incomeRows.length - 1].Values as column}
+							<div class="g-c bg-white t-6 fs110 {column.Value == '' ? 'emptyVal' : ''}">
+								{#if column.DataType}
+									{#if column.Value && column.DataType == 'System.DateTime'}
+										{FormatString.Date(column.Value)}
 									{:else if column.Value}
-										{column.Value}
+										{#if column.DataType == 'System.Decimal'}
+											{FormatString.Currency(Number(column.Value))}
+										{:else}
+											{column.Value}
+										{/if}
 									{/if}
-								</div>
-							{/each}
-						</Row>
-					{/each}
-				</RowGroup>
+								{:else if column.Value}
+									{column.Value}
+								{/if}
+							</div>
+						{/each}
+					</Row>
+				{/if}
+
+				{#each $ReportsInterface.generatedReports.netRows as row}
+					<Row
+						groupName="Expenses"
+						className="g-r-vr fs90"
+						pinCellIndexes={[0]}
+						pinLastCell
+						onClick={() => {
+							!$device.desktop ? handleVLRefresh() : '';
+						}}
+					>
+						{#each row.Values as column}
+							<div class="g-c bg-white {row.Type == '2' ? 't-6 fs110' : ''} {column.Value == '' ? 'emptyVal' : ''}">
+								{#if column.DataType}
+									{#if column.Value && column.DataType == 'System.DateTime'}
+										{FormatString.Date(column.Value)}
+									{:else if column.Value}
+										{#if column.DataType == 'System.Decimal'}
+											{FormatString.Currency(Number(column.Value))}
+										{:else}
+											{column.Value}
+										{/if}
+									{/if}
+								{:else if column.Value}
+									{column.Value}
+								{/if}
+							</div>
+						{/each}
+					</Row>
+				{/each}
+				<!-- <RowGroup name="Net" pin>
+				</RowGroup> -->
 				<!-- {/if}
 				</VirtualList> -->
 			</Grid>
