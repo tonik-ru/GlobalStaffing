@@ -3547,7 +3547,7 @@ Public Class PendingTransactionHandler
             Dim newConfirmStatus As eTransactionStatus = eTransactionStatus.Step7
             If Wfrom.typeID <> eAccountType.Exchange AndAlso P.Type <> eDestinationProfileType.BitPay AndAlso
                 P.Type <> eDestinationProfileType.BitRefill AndAlso Not ReservePoolMgr.IsWyreReserveNeeded(Wfrom.App) AndAlso
-                (T.fromCoinCode.ToLower = T.toCoinCode.ToLower OrElse T.exchangeProviderType <> eExchangeProviderType.Defi) Then
+                (T.fromCoinCode.ToLower = T.toCoinCode.ToLower OrElse T.exchangeProviderType <> eExchangeProviderType.Defi) AndAlso T.toCoinCode.ToLower <> "xrp" Then
                 If Not String.IsNullOrEmpty(Wfrom.bbAddress) Then
                     Dim toAddress = Nothing
                     If T.exchangeTicketID > 0 Then
