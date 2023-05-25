@@ -17,6 +17,7 @@
     Public Property amount As Decimal
     Public Property prefill As Integer
     Public Property speed As eTransferSpeed
+    Public Property allowedSlippage As Decimal
     Public Property fees As Decimal
     Public Property feeType As eFeeType
 

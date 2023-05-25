@@ -10,6 +10,9 @@ GO
 if not exists (select * from transactionType where id=13)
 	insert transactionType(id,name) select 13,'Account Closing'
 go
+if not exists(select top 1 1 from sys.columns where object_id=object_id('transactions') and name='allowedSlippage')
+	ALTER TABLE transactions ADD allowedSlippage decimal(3,1) null
+GO
 
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customer') and name='inactiveDate')
 	alter table customer add inactiveDate datetime null
@@ -3541,6 +3544,7 @@ ALTER proc [dbo].[spSaveTransaction]
 @invoice nvarchar(100) = null,
 @invoiceDate datetime = null,
 @transactionSpeeed tinyint = null,
+@allowedSlippage decimal(3,1) = null,
 @exchangeTicketID int = null,
 @exchangeState tinyint = null,
 @lastError nvarchar(max) = null,
@@ -3781,6 +3785,7 @@ begin
 			,invoice
 			,invoiceDate
 			,transactionSpeeed 
+			,allowedSlippage
 			,exchangeTicketID
 			,exchangeState
 			,updateBy
@@ -3844,6 +3849,7 @@ begin
 			@invoice,
 			@invoiceDate,
 			@transactionSpeeed,
+			@allowedSlippage,
 			@exchangeTicketID,
 			@exchangeState, 
 			@createBy,
@@ -4044,6 +4050,7 @@ begin
 	  ,invoice = isnull(@invoice,invoice)
 	  ,invoiceDate = isnull(@invoiceDate,invoiceDate)
 	  ,transactionSpeeed = isnull(@transactionSpeeed,transactionSpeeed)
+	  ,allowedSlippage = isnull(@allowedSlippage,allowedSlippage)
 	  ,exchangeTicketID = isnull(@exchangeTicketID,exchangeTicketID)
 	  ,exchangeState = isnull(@exchangeState,exchangeState)
 	  ,agreementID = isnull(@agreementID,agreementID)
@@ -5055,6 +5062,7 @@ as
 	  ,t.[invoice]
 	  ,t.[po]
 	  ,t.transactionSpeeed
+	  ,t.allowedSlippage 
 	  ,t.exchangeTicketID
 	  ,t.exchangeState
 	  ,t.exchangePauseReason 

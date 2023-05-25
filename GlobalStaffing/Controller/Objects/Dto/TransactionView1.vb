@@ -24,6 +24,7 @@
     Public Property invoice As String
     Public Property po As String
     Public Property transactionSpeed As eTransferSpeed
+    Public Property allowedSlippage As Decimal
     Public Property profileType As Integer
     Public Property exchangeTicketID As Integer
     Public Property WithdrawInvoiceID As String
@@ -100,6 +101,7 @@
         invoice = GlobalStaffing.Common.ConvertString(R("invoice"))
         po = GlobalStaffing.Common.ConvertString(R("po"))
         transactionSpeed = GlobalStaffing.Common.ConvertInteger(R("transactionSpeeed"))
+        allowedSlippage = GlobalStaffing.Common.ConvertDecimal(R("allowedSlippage"))
         If R.Table.Columns.Contains("profileType") Then
             profileType = GlobalStaffing.Common.ConvertInteger(R("profileType"))
         End If

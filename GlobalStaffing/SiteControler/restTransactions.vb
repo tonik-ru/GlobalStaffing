@@ -1148,6 +1148,7 @@ Public Class restTransactions
             params.Add(New SqlParameter("@confirmDate", Now))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@transactionSpeeed", req.speed))
+            params.Add(New SqlParameter("@allowedSlippage", req.allowedSlippage))
             If req.wireNote <> "" Then params.Add(New SqlParameter("@notes", req.wireNote))
 
             Dim client As New ExchangeService.TokensExchangeServiceClient
