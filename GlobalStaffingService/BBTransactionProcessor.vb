@@ -180,6 +180,12 @@ Public Class BBTransactionProcessor
                     Dim fee = Await SettleReservePoolUsageFee().ConfigureAwait(False)
                     Dim feeCoinAmount As Decimal = Await CoinRates.ConvertAmountAsync(FiatCode, T.fromCoinCode, fee.FeeAmountFiat).ConfigureAwait(False)
                     amountBB += feeCoinAmount
+                    Await PendingTransactionHandler.InsertTransactionFeeDetailsAsync(0, T, 0, {New ExchangeService.Fee() With {
+                                    .AmountCoin = feeCoinAmount,
+                                    .AmountUSD = fee.FeeAmountFiat,
+                                    .Coin = T.fromCoinCode,
+                                    .ExchangeAccountId = 0,
+                                    .FeeType = ExchangeService.FeeType.Conversion}}).ConfigureAwait(False)
                 End If
 
                 Dim app = wList(0)
@@ -255,6 +261,12 @@ Public Class BBTransactionProcessor
                                 Dim fee = Await SettleReservePoolUsageFee().ConfigureAwait(False)
                                 Dim feeCoinAmount As Decimal = Await CoinRates.ConvertAmountAsync(FiatCode, T.toCoinCode, fee.FeeAmountFiat).ConfigureAwait(False)
                                 T.toAmount -= feeCoinAmount
+                                Await PendingTransactionHandler.InsertTransactionFeeDetailsAsync(0, T, 0, {New ExchangeService.Fee() With {
+                                    .AmountCoin = feeCoinAmount,
+                                    .AmountUSD = fee.FeeAmountFiat,
+                                    .Coin = T.toCoinCode,
+                                    .ExchangeAccountId = 0,
+                                    .FeeType = ExchangeService.FeeType.Conversion}}).ConfigureAwait(False)
                             End If
                             ' Mint coins
                             Dim taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoinTo, T.toWalletBB, T.toAmount, "BB" & T.id.ToString()).ConfigureAwait(False)
