@@ -50,7 +50,7 @@ Public Class restReports
         If superUser OrElse P.AllowReportPL Then
             Dim R = New Report With {.id = 2, .name = "Profits & Losses"}
             R.creterias.Add(New ReportCriteria With {.id = 1, .name = "Wallet", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = True})
-            R.creterias(0).dataValues.Add(New LookupItem() With {.ID = "0", .Value = "All"})
+            'R.creterias(0).dataValues.Add(New LookupItem() With {.ID = "0", .Value = "All"})
             For Each A In ActiveCustomer.Accounts.Where(Function(x) x.Type = eAccountType.IncomeWallet OrElse x.Type = eAccountType.StorageWallet)
                 R.creterias(0).dataValues.Add(New LookupItem() With {.ID = A.ID, .Value = A.DisplayName})
             Next
@@ -931,8 +931,9 @@ Public Class restReports
                 Dim vendorList = tempLists.Select(Function(x) x("pid").ToString & "||" & x("pname").ToString & "||" & x("aid").ToString & "||" & x("aname").ToString).Distinct.ToList
                 vendorList.Sort()
 
+                Dim row2 As ExportRowEx
                 For Each vRaw In vendorList
-                    Dim row2 = New ExportRowEx With {.Category = cat, .Values = New List(Of ExportValue)}
+                    row2 = New ExportRowEx With {.Category = cat, .Values = New List(Of ExportValue)}
                     Dim parts = Split(vRaw, "||")
                     Dim pID = parts(0)
                     Dim pName = parts(1)
@@ -962,14 +963,15 @@ Public Class restReports
                     Next
                 Next
 
-                row = New ExportRowEx With {.Category = cat, .Type = eExportRowType.Footer, .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
-                output.incomeRows.Add(row)
-                row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & cat})
+                row2 = New ExportRowEx With {.Category = cat, .Type = eExportRowType.Footer, .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
+                row.Rows.Add(row2)
+                'output.incomeRows.Add(row)
+                row2.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & cat})
                 For Each c In output.columns
                     If c.Name <> "Total" AndAlso c.Name <> "Name" Then
-                        row.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat(c.Name & cat)})
+                        row2.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat(c.Name & cat)})
                     ElseIf c.Name = "Total" Then
-                        row.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat.Values.ToList.Sum})
+                        row2.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat.Values.ToList.Sum})
                     End If
                 Next
             Next
