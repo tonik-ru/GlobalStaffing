@@ -335,6 +335,11 @@ begin
 end
 GO
 
+CREATE or alter VIEW vTransactionFees AS
+SELECT transactionID,customerID, sum(amount) 'amount', sum(spent) 'spent', min(createDate) 'createDate'
+FROM transactionFees 
+group by transactionID,customerID
+GO
 
 INSERT INTO dbo.apiMethod (name)
 SELECT 'AuthorizeCharge' WHERE NOT EXISTS (SELECT * FROM dbo.apiMethod m WHERE m.name='AuthorizeCharge')
@@ -8879,4 +8884,15 @@ begin
 end
 
 select 'id' = @id 
+GO
+
+ALTER proc [dbo].[spSaveBlockchainStats]
+@code varchar(5),
+@blockReward numeric(12,6) = null,
+@blockTime int = null,
+@difficulty numeric(38,4) = null,
+@dailyProfit numeric(38,4) = null
+as
+
+insert into blockchainStats select @code,getdate(),@blockReward,@blockTime,@difficulty,@dailyProfit 
 GO

@@ -150,6 +150,17 @@ Public Class restReports
             output.Add(R)
         End If
 
+        If superUser OrElse P.AllowNftAssets Then
+            Dim R = New Report With {.id = 8, .name = "NFT Income 2"}
+            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today.AddDays(-30)})
+            R.creterias.Add(New ReportCriteria With {.id = 2, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
+            R.creterias.Add(New ReportCriteria With {.id = 3, .name = "NFT Breakdown", .dataType = ReportCriteria.eCriteriaDataType.Checkbox, .value = 0})
+
+            R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
+
+            output.Add(R)
+        End If
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
@@ -386,6 +397,18 @@ Public Class restReports
                 If toSDt <> "" Then params.Add(New SqlParameter("@toUsedDt", toSDt))
                 params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
                 Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportCredits", params.ToArray)
+                breakdownList.Add(dt.Select())
+
+            Case 8 'NFT Income2
+                Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
+                Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
+                Dim breakdown = CBool(req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value)
+
+                params.Add(New SqlParameter("@clientCustomerID", ActiveCustomer.ID))
+                If fromDt <> "" Then params.Add(New SqlParameter("@startDate", fromDt))
+                If toDt <> "" Then params.Add(New SqlParameter("@endDate", toDt))
+                If breakdown = "1" Then params.Add(New SqlParameter("@breakdown", 1))
+                Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportNFTIncome2", params.ToArray)
                 breakdownList.Add(dt.Select())
         End Select
 

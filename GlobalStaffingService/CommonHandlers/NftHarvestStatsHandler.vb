@@ -5,6 +5,7 @@ Imports System.Xml.Serialization
 Imports GlobalStaffing
 Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffing.DbAccess
+Imports HtmlAgilityPack
 Imports Newtonsoft.Json
 
 <WorkingPeriod(900, 800)>
@@ -228,41 +229,140 @@ Public Class NftHarvestStatsHandler
 
     End Function
 
+    Private lastCollection As DateTime = DateTime.MinValue
     Private Async Function CollectBlockchainStats() As Task
-        Dim obj As cryptoRootobject
-        Dim obj2 As cryptoRootobject2
+        If lastCollection.AddHours(12) > Now Then
+            Return
+        End If
+
+        Dim obj As cryptoRootobject = Nothing
+        Dim obj2 As cryptoRootobject2 = Nothing
         Using client = New Net.WebClient()
             client.Headers(Net.HttpRequestHeader.ContentType) = "application/json"
             client.Headers.Add("authorization", "Apikey 1edba5e6aab1036a24f703b4cc8bce44febac19cb79ff5b153afc65023c9d797")
             Dim wresult As String = Await client.DownloadStringTaskAsync("https://min-api.cryptocompare.com/data/blockchain/mining/calculator?fsyms=BTC,ETH,LTC&tsyms=USD").ConfigureAwait(False)
             obj = Newtonsoft.Json.JsonConvert.DeserializeObject(Of cryptoRootobject)(wresult)
-            If obj.Response = "Error" Then
-                Return
+            If obj.Response <> "Error" Then
+                wresult = Await client.DownloadStringTaskAsync("https://min-api.cryptocompare.com/data/blockchain/latest?fsym=btc").ConfigureAwait(False)
+                obj2 = Newtonsoft.Json.JsonConvert.DeserializeObject(Of cryptoRootobject2)(wresult)
+            Else
+                obj = Nothing
             End If
-            wresult = Await client.DownloadStringTaskAsync("https://min-api.cryptocompare.com/data/blockchain/latest?fsym=btc").ConfigureAwait(False)
-            obj2 = Newtonsoft.Json.JsonConvert.DeserializeObject(Of cryptoRootobject2)(wresult)
         End Using
+
+        Dim viaBTCdata = Await GetViaBTCstats()
 
         Dim params As List(Of SqlParameter)
 
         params = New List(Of SqlParameter)
         params.Add(New SqlParameter("@code", "BTC"))
-        params.Add(New SqlParameter("@blockReward", Math.Round(obj.Data.BTC.CoinInfo.BlockReward, 6)))
-        params.Add(New SqlParameter("@blockTime", Math.Round(obj.Data.BTC.CoinInfo.BlockTime)))
-        params.Add(New SqlParameter("@difficulty", Math.Round(obj2.Data.difficulty, 4)))
+        If obj IsNot Nothing Then
+            params.Add(New SqlParameter("@blockReward", Math.Round(obj.Data.BTC.CoinInfo.BlockReward, 6)))
+            params.Add(New SqlParameter("@blockTime", Math.Round(obj.Data.BTC.CoinInfo.BlockTime)))
+            'params.Add(New SqlParameter("@difficulty", Math.Round(obj2.Data.difficulty, 4)))
+        End If
+        params.Add(New SqlParameter("@difficulty", viaBTCdata("BTC")("difficulty")))
+        params.Add(New SqlParameter("@dailyProfit", viaBTCdata("BTC")("dailyProfit")))
         Await DB.ExecuteNonQueryAsync(CN, "spSaveBlockchainStats", params.ToArray, True).ConfigureAwait(False)
 
-        params = New List(Of SqlParameter)
-        params.Add(New SqlParameter("@code", "ETH"))
-        params.Add(New SqlParameter("@blockReward", Math.Round(obj.Data.ETH.CoinInfo.BlockReward, 6)))
-        params.Add(New SqlParameter("@blockTime", Math.Round(obj.Data.ETH.CoinInfo.BlockTime)))
-        Await DB.ExecuteNonQueryAsync(CN, "spSaveBlockchainStats", params.ToArray, True).ConfigureAwait(False)
+        If obj IsNot Nothing Then
+            params = New List(Of SqlParameter)
+            params.Add(New SqlParameter("@code", "ETH"))
+            params.Add(New SqlParameter("@blockReward", Math.Round(obj.Data.ETH.CoinInfo.BlockReward, 6)))
+            params.Add(New SqlParameter("@blockTime", Math.Round(obj.Data.ETH.CoinInfo.BlockTime)))
+            Await DB.ExecuteNonQueryAsync(CN, "spSaveBlockchainStats", params.ToArray, True).ConfigureAwait(False)
+        End If
 
         params = New List(Of SqlParameter)
         params.Add(New SqlParameter("@code", "LTC"))
-        params.Add(New SqlParameter("@blockReward", Math.Round(obj.Data.LTC.CoinInfo.BlockReward, 6)))
-        params.Add(New SqlParameter("@blockTime", Math.Round(obj.Data.LTC.CoinInfo.BlockTime)))
+        If obj IsNot Nothing Then
+            params.Add(New SqlParameter("@blockReward", Math.Round(obj.Data.LTC.CoinInfo.BlockReward, 6)))
+            params.Add(New SqlParameter("@blockTime", Math.Round(obj.Data.LTC.CoinInfo.BlockTime)))
+        End If
+        params.Add(New SqlParameter("@difficulty", viaBTCdata("LTC")("difficulty")))
+        params.Add(New SqlParameter("@dailyProfit", viaBTCdata("LTC")("dailyProfit")))
         Await DB.ExecuteNonQueryAsync(CN, "spSaveBlockchainStats", params.ToArray, True).ConfigureAwait(False)
+
+        params = New List(Of SqlParameter)
+        params.Add(New SqlParameter("@code", "ETC"))
+        If obj IsNot Nothing Then
+            'params.Add(New SqlParameter("@blockReward", Math.Round(obj.Data.LTC.CoinInfo.BlockReward, 6)))
+            'params.Add(New SqlParameter("@blockTime", Math.Round(obj.Data.LTC.CoinInfo.BlockTime)))
+        End If
+        params.Add(New SqlParameter("@difficulty", viaBTCdata("ETC")("difficulty")))
+        params.Add(New SqlParameter("@dailyProfit", viaBTCdata("ETC")("dailyProfit")))
+        Await DB.ExecuteNonQueryAsync(CN, "spSaveBlockchainStats", params.ToArray, True).ConfigureAwait(False)
+
+        lastCollection = Now
+    End Function
+
+    Private Async Function GetViaBTCstats() As Task(Of Dictionary(Of String, Dictionary(Of String, String)))
+        Dim output As New Dictionary(Of String, Dictionary(Of String, String))
+
+        Dim html = $"https://www.viabtc.net/"
+
+        Dim Web = New HtmlWeb
+
+        Dim htmlDoc = Await Web.LoadFromWebAsync(html).ConfigureAwait(False)
+        Dim node = htmlDoc.DocumentNode.SelectSingleNode("//head/title")
+        Dim rows = htmlDoc.DocumentNode.SelectNodes("//div[contains(@class, 'c-block pool-list')]")
+
+        For Each row In rows
+            Dim coinNode = row.SelectSingleNode(".//div[contains(@class, 'coin-name')]")
+            If coinNode.InnerText.Contains("BTC") Then
+                output.Add("BTC", ViaBTCStat(row))
+            ElseIf coinNode.InnerText.Contains("LTC") Then
+                output.Add("LTC", ViaBTCStat(row))
+            ElseIf coinNode.InnerText.Contains("ETC") Then
+                output.Add("ETC", ViaBTCStat(row))
+            End If
+        Next
+
+        Return output
+    End Function
+    Private Function ViaBTCStat(row As HtmlNode) As Dictionary(Of String, String)
+        Dim output As New Dictionary(Of String, String)
+
+        Dim columns = row.SelectNodes(".//div[contains(@class, 'text-right')]")
+
+        'daily profit
+        Dim dailyData = columns.First.SelectSingleNode(".//div[contains(@class, 'p-r')]")
+        Select Case dailyData.ChildNodes(3).InnerText.Replace("/", "") 'daily Profit Measure
+            Case "K"
+                output.Add("dailyProfit", (CDec(Val(dailyData.ChildNodes(1).InnerText) * 1000)).ToString)
+            Case "M"
+                output.Add("dailyProfit", (CDec(Val(dailyData.ChildNodes(1).InnerText) * 1000000)).ToString)
+            Case "G"
+                output.Add("dailyProfit", (CDec(Val(dailyData.ChildNodes(1).InnerText) * 1000000000)).ToString)
+            Case "T"
+                output.Add("dailyProfit", (CDec(Val(dailyData.ChildNodes(1).InnerText) * 1000000000000)).ToString)
+            Case "P"
+                output.Add("dailyProfit", (CDec(Val(dailyData.ChildNodes(1).InnerText) * 1000000000000000)).ToString)
+            Case Else
+                output.Add("dailyProfit", "0")
+        End Select
+
+        'difficulty
+        Dim diffData = columns.Last.SelectSingleNode(".//div[contains(@class, 'p-r')]")
+        Select Case Right(diffData.ChildNodes(0).ChildNodes(0).InnerText, 1) 'difficulty Measure
+            Case "K"
+                output.Add("difficulty", (CDec(Val(diffData.ChildNodes(0).ChildNodes(0).InnerText)) * 1000).ToString)
+            Case "M"
+                output.Add("difficulty", (CDec(Val(diffData.ChildNodes(0).ChildNodes(0).InnerText)) * 1000000).ToString)
+            Case "G"
+                output.Add("difficulty", (CDec(Val(diffData.ChildNodes(0).ChildNodes(0).InnerText)) * 1000000000).ToString)
+            Case "T"
+                output.Add("difficulty", (CDec(Val(diffData.ChildNodes(0).ChildNodes(0).InnerText)) * 1000000000000).ToString)
+            Case "P"
+                output.Add("difficulty", (CDec(Val(diffData.ChildNodes(0).ChildNodes(0).InnerText)) * 1000000000000000).ToString)
+            Case Else
+                output.Add("difficulty", "0")
+        End Select
+        If diffData.ChildNodes(0).ChildNodes.Count > 1 Then
+            output.Add("timestamp", diffData.ChildNodes(0).ChildNodes(2).InnerText)
+        End If
+
+        Return output
     End Function
 
     Private Class viaBTCResponse

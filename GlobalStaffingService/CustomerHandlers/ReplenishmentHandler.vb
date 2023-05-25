@@ -655,6 +655,9 @@ Public Class ReplenishmentHandler
                 If bbW IsNot Nothing Then
                     params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
                 End If
+                params.Add(New SqlParameter("@fromNetwork", CheckingWallet.network))
+                params.Add(New SqlParameter("@network", "ETH"))
+
                 DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray).ConfigureAwait(False)
                 Dim transactionID As Integer = CInt(DT.Rows(0).Item("id"))
 
