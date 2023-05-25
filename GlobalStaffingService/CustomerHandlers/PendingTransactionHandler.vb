@@ -3322,8 +3322,9 @@ Public Class PendingTransactionHandler
                                     End Select
                                     Await SaveExchangeState(T, ExchangeTaskState.ExchangeTaskCreate)
                                     res = Await GlobalStaffingCrypto.Crypto.ExchangeV2(wa, toAddress, fromAmount, outputAmount, CustomerID, fromCoin, toCoin, nominatedCoin, P.Anonymous,
-                            ExchangeInfo1, taskID, P.exchangeSplit, interWallets, reservesAddress, reserveWallets, taskDestination,
-                            speed, withdrawToBank, useSecondExchange, withdrawDelay, ExchangeInfo2, withdrawToBankExchangeInfo, rWallet, AnonymousExchangeInfo, If(ServiceFee > 0, RefundWallet, T.fromAddress), T.fromAmount, T.Network, cardProvider, iwa, SystemFee).ConfigureAwait(False)
+                                        ExchangeInfo1, taskID, P.exchangeSplit, interWallets, reservesAddress, reserveWallets, taskDestination,
+                                        speed, withdrawToBank, useSecondExchange, withdrawDelay, ExchangeInfo2, withdrawToBankExchangeInfo, rWallet, AnonymousExchangeInfo, If(ServiceFee > 0, RefundWallet, T.fromAddress),
+                                        T.fromAmount, T.Network, cardProvider, iwa, SystemFee, T.allowedSlippage).ConfigureAwait(False)
                                 Catch ex As Exception
                                     If ex.ToString.IndexOf("Timestamp for this request is outside of the recvWindow") > 0 Then
                                         'need to retry
