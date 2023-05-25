@@ -3330,7 +3330,7 @@ begin
 		if @type=1 --mining
 		begin
 			--ezBlockchain gross services bbBTC wallet
-			select @vendorAppID = id from customerapp where customerid = @customerID and name = 'Gross Services' and bankName = 'BTC' and bbWallet is not null
+			select @vendorAppID = id from customerapp where customerid = @customerID and name = 'Gross Services' and bankName = 'USDC' and bbWallet is not null
 		end
 	end 
 	declare @serviceFee decimal(8,4), @serviceAppID int

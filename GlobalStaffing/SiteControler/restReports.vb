@@ -1050,9 +1050,9 @@ Public Class restReports
                 Next
                 Dim vendorList = tempLists.Select(Function(x) x("pid").ToString & "||" & x("pname").ToString & "||" & x("aid").ToString & "||" & x("aname").ToString).Distinct.ToList
                 vendorList.Sort()
-
+                Dim row2 As ExportRowEx
                 For Each vRaw In vendorList
-                    Dim row2 = New ExportRowEx With {.Category = cat, .Values = New List(Of ExportValue)}
+                    row2 = New ExportRowEx With {.Category = cat, .Values = New List(Of ExportValue)}
                     Dim parts = Split(vRaw, "||")
                     Dim pID = parts(0)
                     Dim pName = parts(1)
@@ -1082,14 +1082,15 @@ Public Class restReports
                     Next
                 Next
 
-                row = New ExportRowEx With {.Category = cat, .Type = eExportRowType.Footer, .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
-                output.expenseRows.Add(row)
-                row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & cat})
+                row2 = New ExportRowEx With {.Category = cat, .Type = eExportRowType.Footer, .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
+                row.Rows.Add(row2)
+                'output.expenseRows.Add(row2)
+                row2.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & cat})
                 For Each c In output.columns
                     If c.Name <> "Total" AndAlso c.Name <> "Name" Then
-                        row.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat(c.Name & cat)})
+                        row2.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat(c.Name & cat)})
                     ElseIf c.Name = "Total" Then
-                        row.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat.Values.ToList.Sum})
+                        row2.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat.Values.ToList.Sum})
                     End If
                 Next
             Next
