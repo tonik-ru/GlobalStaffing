@@ -8,7 +8,7 @@
 	import { device, isProduction } from '$lib/services/utilities/general';
 	import { version } from '$app/environment';
 	import { goto } from '$app/navigation';
-	import { externalUpdatePWA } from '../../../ReloadPrompt.svelte';
+	import { externalUpdatePWA, getReg } from '../../../ReloadPrompt.svelte';
 	import Storage from '$lib/services/utilities/storage';
 
 	import type { LayoutData } from './$types';
@@ -28,9 +28,19 @@
 		await coreSettings.getSettingsData();
 
 		const appV = storage.getCookie('appV');
+		let _registration: ServiceWorkerRegistration = {} as ServiceWorkerRegistration;
+		if ('serviceWorker' in navigator) {
+			_registration = await getReg();
+		}
+
 		if (appV === version) {
-			checkedForUpdate = true;
-			isLatestApp = true;
+			if (_registration && _registration.waiting) {
+				checkedForUpdate = false;
+				isLatestApp = false;
+			} else {
+				checkedForUpdate = true;
+				isLatestApp = true;
+			}
 		}
 
 		isMounted = true;

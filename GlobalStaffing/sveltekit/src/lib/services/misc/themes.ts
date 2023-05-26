@@ -18,7 +18,7 @@ export const themeIDs = {
 	6: { domain: 'www.ezblockchainapp.com', name: 'EZ Blockchain' },
 	7: { domain: 'www.adblockchainaccount.com', name: 'ADBlockchain Bank' },
 	8: { domain: 'www.hashswaps.com', name: 'Hashswaps' },
-	9: { domain: 'www.coretechminingapp.com', name: 'coreTech Mining' }
+	9: { domain: 'www.coretechminingapp.com', name: 'Coretech Mining' }
 };
 
 export let themeBuildProcess = (appVersionND?) => {

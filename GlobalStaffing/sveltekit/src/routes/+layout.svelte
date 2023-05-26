@@ -166,9 +166,9 @@
 		{#if !$device.desktop}
 			<BSHandler className="app_BSH" />
 		{/if}
-		<ReloadPrompt />
-		<AuthGlobal />
 	</div>
+	<ReloadPrompt />
+	<AuthGlobal />
 {:else}
 	<LoginLoader />
 {/if}

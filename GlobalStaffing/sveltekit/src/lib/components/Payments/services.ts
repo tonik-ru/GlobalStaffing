@@ -1078,6 +1078,12 @@ export class Payments {
 		if (_PaymentsInterface.ui.isInvoice) {
 			_PaymentsInterface.transactionInput.receipt = this.invoiceObject.items;
 		}
+
+		if (_PaymentsInterface.transactionInput.direction === 2 && _PaymentsInterface.transactionInput.prefill) {
+			// PREFILL CAN'T EXIST ON RECEIVING AMOUNT DIRECTION
+			_PaymentsInterface.transactionInput.prefill = undefined;
+		}
+
 		const response = await fetch.POSTJSON('CreateTransaction', _PaymentsInterface.transactionInput);
 		let success = false;
 		if (response.ok) {

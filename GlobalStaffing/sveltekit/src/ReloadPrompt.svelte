@@ -1,5 +1,5 @@
 <script context="module" lang="ts">
-	const getReg = async () => {
+	export const getReg = async () => {
 		const registration = await navigator.serviceWorker.getRegistrations();
 		const _registration: ServiceWorkerRegistration = registration.length ? registration[registration.length - 1] : ({} as ServiceWorkerRegistration);
 		return _registration;
@@ -113,11 +113,13 @@
 
 {#if showNotification}
 	<div class="pwa-toast" role="alert">
-		<div class="message fs100 d-flex flex-row gap-3 ai-c lh-1">
-			<span class="">A new version is available</span>
-			<span class="t-6 fs110 c-p lh-1" style="color:#a1c2fa !important;" on:click={() => invokeServiceWorkerUpdateFlow()} on:keypress={() => invokeServiceWorkerUpdateFlow()}>REFRESH</span>
-			<span on:click={() => (showNotification = false)} on:keypress={() => (showNotification = false)} class="ms-1 c-p lh-1">
-				<SvgIcon icon="close" size={12} />
+		<div class="message fs100 d-flex flex-row gap-1 ai-c lh-1 p-2 p-md-0">
+			<span class="ps-2 ps-md-3 flex-1">A new version is available</span>
+			<span class="ms-auto d-flex ai-c lh-1">
+				<span class="t-6 fs110 c-p lh-1 py-3 px-1" style="color:#a1c2fa !important;" on:click={() => invokeServiceWorkerUpdateFlow()} on:keypress={() => invokeServiceWorkerUpdateFlow()}>REFRESH</span>
+				<span on:click={() => (showNotification = false)} on:keypress={() => (showNotification = false)} class=" c-p lh-1 p-3">
+					<SvgIcon icon="close" size={12} />
+				</span>
 			</span>
 		</div>
 	</div>
@@ -128,13 +130,24 @@
 		color: white;
 		z-index: 9999;
 		position: fixed;
-		right: 0;
+		right: 20px;
 		bottom: 0;
 		margin: 16px;
-		padding: 20px;
+		padding: 0px;
 		border-radius: 4px;
 		text-align: left;
 		box-shadow: 3px 4px 5px 0 #8885;
 		background-color: #404040;
+	}
+
+	@media (max-width: 767px) {
+		.pwa-toast {
+			width: 92%;
+			left: 4%;
+			right: auto;
+			margin: 0;
+			top: auto;
+			bottom: 15px;
+		}
 	}
 </style>
