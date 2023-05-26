@@ -34,7 +34,7 @@ Namespace Biz.Services.Rates
 
                 Dim handler = New Http.HttpClientHandler()
                 Dim rawProxy = SessionBasket.ProxyZones(1).Select()(0)("proxy").ToString()
-                'handler.Proxy = ParseProxyRawString(rawProxy)
+                handler.Proxy = ParseProxyRawString(rawProxy)
                 _client = New Http.HttpClient(handler)
                 _client.Timeout = TimeSpan.FromSeconds(30)
             End Using
