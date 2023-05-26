@@ -328,6 +328,7 @@
     <Content Include="src\assets\ContentTheme\5\favicon\mstile-310x310.png" />
     <Content Include="src\assets\ContentTheme\5\favicon\mstile-70x70.png" />
     <Content Include="src\assets\ContentTheme\5\favicon\safari-pinned-tab.svg" />
+    <Content Include="src\assets\ContentTheme\5\favicon\site.webmanifest" />
     <Content Include="src\assets\ContentTheme\5\header.txt" />
     <Content Include="src\assets\ContentTheme\5\logo-icon.svg" />
     <Content Include="src\assets\ContentTheme\5\logo-white.svg" />
