@@ -11,6 +11,7 @@ import path from 'path';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
 import { compilerIcons } from 'vite-plugin-svg-icons';
 import { ViteWebfontDownload } from 'vite-plugin-webfont-dl';
+import { themeBuildProcess } from './src/lib/services/misc/themes';
 
 dns.setDefaultResultOrder('verbatim'); // changes dev 127.0.0.1 to localhost -- dev recaptcha doesn't work with 127.0.0.1
 
@@ -98,6 +99,15 @@ process.argv.forEach((val, index) => {
 	}
 });
 
+const viteStaticCopyTargets: any[] = [
+	{ preserveTimestamps: true, src: './src/web.config', dest: './' },
+	{ preserveTimestamps: true, src: './src/sw.js', dest: './' }, // auto destroying old sw.js for older clients that need to switch to service-worker.js file
+	{ preserveTimestamps: true, src: 'src/assets/content', dest: './assets/' },
+	{ preserveTimestamps: true, src: 'src/assets/css', dest: './assets/' }
+];
+viteStaticCopyTargets.push(...themeBuildProcess(appVersionND));
+console.log(viteStaticCopyTargets);
+
 const config: UserConfig = {
 	clearScreen: false,
 	server: {
@@ -127,24 +137,7 @@ const config: UserConfig = {
 		}),
 		viteCommonjs(),
 		viteStaticCopy({
-			targets: [
-				{ preserveTimestamps: true, src: './src/web.config', dest: './' },
-				{ preserveTimestamps: true, src: './src/sw.js', dest: './' }, // auto destroying old sw.js for older clients that need to switch to service-worker.js file
-				{ preserveTimestamps: true, src: 'src/assets/content', dest: './assets/' },
-				{ preserveTimestamps: true, src: 'src/assets/css', dest: './assets/' },
-				{ preserveTimestamps: true, src: ['src/assets/ContentTheme/1/*/', 'src/assets/ContentTheme/1/!(webapp-theme.css)'], dest: './ContentTheme/1' },
-				{ preserveTimestamps: true, src: ['src/assets/ContentTheme/2/*/', 'src/assets/ContentTheme/2/!(webapp-theme.css)'], dest: './ContentTheme/2' },
-				{ preserveTimestamps: true, src: ['src/assets/ContentTheme/5/*/', 'src/assets/ContentTheme/5/!(webapp-theme.css)'], dest: './ContentTheme/5' },
-				{ preserveTimestamps: true, src: ['src/assets/ContentTheme/6/*/', 'src/assets/ContentTheme/6/!(webapp-theme.css)'], dest: './ContentTheme/6' },
-				{ preserveTimestamps: true, src: ['src/assets/ContentTheme/7/*/', 'src/assets/ContentTheme/7/!(webapp-theme.css)'], dest: './ContentTheme/7' },
-				{ preserveTimestamps: true, src: ['src/assets/ContentTheme/8/*/', 'src/assets/ContentTheme/8/!(webapp-theme.css)'], dest: './ContentTheme/8' },
-				{ preserveTimestamps: true, src: 'src/assets/ContentTheme/1/webapp-theme.css', dest: './ContentTheme/1/', rename: `webapp-theme-${appVersionND}.css` },
-				{ preserveTimestamps: true, src: 'src/assets/ContentTheme/2/webapp-theme.css', dest: './ContentTheme/2/', rename: `webapp-theme-${appVersionND}.css` },
-				{ preserveTimestamps: true, src: 'src/assets/ContentTheme/5/webapp-theme.css', dest: './ContentTheme/5/', rename: `webapp-theme-${appVersionND}.css` },
-				{ preserveTimestamps: true, src: 'src/assets/ContentTheme/6/webapp-theme.css', dest: './ContentTheme/6/', rename: `webapp-theme-${appVersionND}.css` },
-				{ preserveTimestamps: true, src: 'src/assets/ContentTheme/7/webapp-theme.css', dest: './ContentTheme/7/', rename: `webapp-theme-${appVersionND}.css` },
-				{ preserveTimestamps: true, src: 'src/assets/ContentTheme/8/webapp-theme.css', dest: './ContentTheme/8/', rename: `webapp-theme-${appVersionND}.css` }
-			]
+			targets: viteStaticCopyTargets
 		}),
 		{
 			name: 'postbuild-commands',

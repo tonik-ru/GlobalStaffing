@@ -490,7 +490,7 @@
 				floatScroll = windowHeight < rowsBottom && ref.getBoundingClientRect().top + 50 < windowHeight;
 				scrollParentWidth = ref.offsetWidth;
 
-				if (windowWidth >= 1200) {
+				if (windowWidth >= 992) {
 					if (scrollParentWidth == scrollDivWidth) {
 						allowHorizontalScroll = false;
 					} else {
@@ -941,7 +941,7 @@
 		padding-left: 15px !important;
 	}
 	:global(.hdr_stick.semiCompact .g-c) {
-		padding: 0 4px !important;
+		padding: 0 5px !important;
 	}
 
 	:global(.isTable .g-r) {
@@ -1011,8 +1011,8 @@
 		:global(.isTable .g-r .g-c.action) {
 			padding-right: 5px;
 		}
-		:global(.g-r:hover) {
-			box-shadow: 0 0 26px -8px rgb(16 61 138 / 13%);
+		:global(.g-r:hover > .g-c) {
+			background: var(--bg-whitesmoke) !important;
 		}
 		/* flex */
 		:global(.dataGrid.flex) {
@@ -1138,7 +1138,7 @@
 			border-bottom: 1px solid var(--border-color);
 		}
 		:global(.bbDG.semiCompact .g-c) {
-			padding: 4px 4px;
+			padding: 5px 5px;
 			/* border-bottom: 1px solid var(--border-color); */
 			border-radius: 0 !important;
 		}

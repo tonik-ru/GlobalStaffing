@@ -192,7 +192,7 @@
 							<Label text="Recipient's payment destinations" />
 							{#if $PaymentsInterface.recipient.data && Array.isArray($PaymentsInterface.recipient.data.recipients)}
 								<TicketsGroup
-									required={$PaymentsInterface.recipient.data.recipients[0].profiles.length > 1}
+									required={$PaymentsInterface.recipient.data.recipients[0].profiles?.length > 1}
 									group={String($PaymentsInterface.recipient.id)}
 									bind:value={$PaymentsInterface.profile.id}
 									className="d-flex flex-column gap-2 ns"

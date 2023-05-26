@@ -6,12 +6,16 @@
 	export let className: string = '';
 	export let onClick: VoidFunction | undefined = undefined;
 	export let pin: boolean = false;
-	export let toggle: boolean = false;
 	export let height: number = 40;
 	export let cellCount: number = 1;
+	export let indentLevel: number = 0;
+	export let toggle: boolean = false;
+	export let hideCellsOnToggle: boolean = false;
 
 	let ref;
 	let toggled = false;
+	let cellsSlot;
+
 	onMount(async () => {});
 
 	const handleToggle = () => {
@@ -21,16 +25,17 @@
 
 <div
 	bind:this={ref}
-	class="bb_rowGroup_pre align-vm ai-c g-r p-r {className}"
+	class="bb_rowGroup_pre align-vm ai-c g-r p-r {className} {indentLevel ? `bbgp_indnt_${indentLevel}` : ''}"
 	{...$$restProps}
 	on:click={onClick || undefined}
 	on:click={toggle ? handleToggle : undefined}
 	style={`height:${height}px;`}
 	class:active={toggled}
 	class:c-p={toggle}
+	class:hideCellsOnToggle
 >
-	{#if cellCount <= 1}
-		<div class="bb_rowGroup_preinner align-vm ai-c d-flex ai-c p-a g-c fs85 ns" class:p-s={pin} class:l-l={pin} style={`height:${height}px;`}>
+	{#if cellCount <= 1 && !$$slots.cells}
+		<div class="bb_rowGroup_preinner align-vm ai-c d-flex ai-c p-a g-c ns" class:p-s={pin} class:l-l={pin} style={`height:${height}px;`}>
 			<div class="d-flex gap-1 ai-c">
 				{#if toggle}
 					<SvgIcon icon="arrow-down" className="transform-animate {toggled ? 'r180' : ''}" size={12} />
@@ -38,11 +43,26 @@
 				{name}
 			</div>
 		</div>
+	{:else if $$slots.cells}
+		{#if toggle}
+			<div class="g-c bg-white" class:p-s={pin} class:l-l={pin}>
+				<div class="bb_rowGroup_preinner align-vm ai-c d-flex ai-c ns">
+					<div class="d-flex gap-1 ai-c">
+						{#if toggle}
+							<SvgIcon icon="arrow-down" className="transform-animate {toggled ? 'r180' : ''}" size={12} />
+						{/if}
+						{name}
+					</div>
+				</div>
+			</div>
+		{/if}
+		<!-- IF TOGGLE YOU SHOULD CUT FIRST CELL FROM SLOTTED DATA-->
+		<slot name="cells" />
 	{:else}
 		{#each Array.from(Array(cellCount).keys()) as e, i}
 			{#if i === 0}
 				<div class="g-c" class:p-s={pin} class:l-l={pin}>
-					<div class="bb_rowGroup_preinner align-vm ai-c d-flex ai-c fs85 ns">
+					<div class="bb_rowGroup_preinner align-vm ai-c d-flex ai-c ns">
 						<div class="d-flex gap-1 ai-c">
 							{#if toggle}
 								<SvgIcon icon="arrow-down" className="transform-animate {toggled ? 'r180' : ''}" size={12} />
@@ -73,5 +93,20 @@
 		padding-bottom: 0 !important;
 		border: none !important;
 		font-weight: 600 !important;
+	}
+
+	.bbgp_indnt_1 .bb_rowGroup_preinner {
+		padding-left: 15px;
+	}
+	.bbgp_indnt_2 .bb_rowGroup_preinner {
+		padding-left: 30px;
+	}
+	:global(.hideCellsOnToggle.active .g-c:not(:first-child)) {
+		color: transparent;
+		font-size: 0 !important;
+		user-select: none !important;
+	}
+	:global(.hideCellsOnToggle.active .g-c:not(:first-child) *) {
+		display: none;
 	}
 </style>

@@ -102,6 +102,7 @@
 				pinLast
 				semiCompact
 				headerConstructor="text:Name,type:DataType"
+				className="fs90"
 			>
 				<!-- <VirtualList
 					parentElement={parent ? parent : window}
@@ -117,80 +118,93 @@
 					let:index
 				>
 					{#if item && item.Values} -->
-				<RowGroup name="Expenses" pin toggle cellCount={$ReportsInterface.generatedReports.columns.length}>
-					{#each $ReportsInterface.generatedReports.expenseRows as row}
-						{#if row.Category}
-							<Row
-								className="g-r-vr fs90"
-								pinCellIndexes={[0]}
-								pinLastCell
-								onClick={() => {
-									!$device.desktop ? handleVLRefresh() : '';
-								}}
-							>
-								{#each row.Values as column}
-									<div class="g-c bg-white {row.Type == '2' ? 't-6 fs110' : ''} {column.Value == '' ? 'emptyVal' : ''}">
-										{#if column.DataType}
-											{#if column.Value && column.DataType == 'System.DateTime'}
-												{FormatString.Date(column.Value)}
-											{:else if column.Value}
-												{#if column.DataType == 'System.Decimal'}
-													{FormatString.Currency(Number(column.Value))}
-												{:else}
-													{column.Value}
-												{/if}
-											{/if}
-										{:else if column.Value}
-											{column.Value}
-										{/if}
-									</div>
-								{/each}
-							</Row>
-						{/if}
+				<RowGroup name="Expense" pin toggle cellCount={$ReportsInterface.generatedReports.columns.length} height={35}>
+					{#each $ReportsInterface.generatedReports.expenseRows as row, index}
 						{#if row.Rows && row.Rows.length}
-							{#each row.Rows as subRow}
-								<Row
-									className="g-r-vr fs90"
-									pinCellIndexes={[0]}
-									pinLastCell
-									onClick={() => {
-										!$device.desktop ? handleVLRefresh() : '';
-									}}
-								>
-									{#each subRow.Values as column}
-										<div class="g-c bg-white {subRow.Type == '2' ? 't-6 fs110' : ''} {column.Value == '' ? 'emptyVal' : ''}">
-											{#if column.DataType}
-												{#if column.Value && column.DataType == 'System.DateTime'}
-													{FormatString.Date(column.Value)}
+							<RowGroup name={row.Category} pin toggle indentLevel={1} hideCellsOnToggle height={35}>
+								<!-- CELLS ON GROUP TOGGLE LEVEL (AS TOTAL)-->
+								<svelte:fragment slot="cells">
+									{#each row.Values as column, index}
+										{#if index > 0}
+											<div class="g-c bg-white {row.Type == '2' ? 't-6 ' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'p-s l-r text-end t-6' : ''}">
+												{#if column.DataType}
+													{#if column.Value && column.DataType == 'System.DateTime'}
+														{FormatString.Date(column.Value)}
+													{:else if column.Value}
+														{#if column.Value != 0}
+															{#if column.DataType == 'System.Decimal'}
+																{FormatString.Currency(Number(column.Value))}
+															{:else}
+																{column.Value}
+															{/if}
+														{/if}
+													{/if}
 												{:else if column.Value}
-													{#if column.DataType == 'System.Decimal'}
-														{FormatString.Currency(Number(column.Value))}
-													{:else}
+													{#if column.Value != 0}
 														{column.Value}
 													{/if}
 												{/if}
-											{:else if column.Value}
-												{column.Value}
-											{/if}
-										</div>
+											</div>
+										{/if}
 									{/each}
-								</Row>
-							{/each}
+								</svelte:fragment>
+								{#if row.Rows && row.Rows.length}
+									{#each row.Rows as subRow, index}
+										<Row
+											className="g-r-vr"
+											pinCellIndexes={[0]}
+											pinLastCell
+											borderless
+											indentLevel={3}
+											onClick={() => {
+												!$device.desktop ? handleVLRefresh() : '';
+											}}
+										>
+											{#each subRow.Values as column, index}
+												<div class="g-c bg-white {subRow.Type == '2' ? 't-6 ' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'p-s l-r text-end t-6' : ''}">
+													{#if column.DataType}
+														{#if column.Value && column.DataType == 'System.DateTime'}
+															{FormatString.Date(column.Value)}
+														{:else if column.Value}
+															{#if column.Value != 0}
+																{#if column.DataType == 'System.Decimal'}
+																	{FormatString.Currency(Number(column.Value))}
+																{:else}
+																	{column.Value}
+																{/if}
+															{/if}
+														{/if}
+													{:else if column.Value}
+														{#if column.Value != 0}
+															{column.Value}
+														{/if}
+													{/if}
+												</div>
+											{/each}
+										</Row>
+									{/each}
+								{/if}
+							</RowGroup>
 						{/if}
 					{/each}
 				</RowGroup>
 				<!--EXPENSES TOTAL-->
 				{#if $ReportsInterface.generatedReports.expenseRows[$ReportsInterface.generatedReports.expenseRows.length - 1]}
 					<Row
-						className="g-r-vr fs90"
+						className="g-r-vr"
 						pinCellIndexes={[0]}
 						pinLastCell
 						onClick={() => {
 							!$device.desktop ? handleVLRefresh() : '';
 						}}
 					>
-						{#each $ReportsInterface.generatedReports.expenseRows[$ReportsInterface.generatedReports.expenseRows.length - 1].Values as column}
-							<div class="g-c bg-white t-6 fs110 {column.Value == '' ? 'emptyVal' : ''}">
+						{#each $ReportsInterface.generatedReports.expenseRows[$ReportsInterface.generatedReports.expenseRows.length - 1].Values as column, index}
+							<div
+								class="g-c bg-white t-6 {column.Value == '' ? 'emptyVal' : ''} {index + 1 ===
+								$ReportsInterface.generatedReports.expenseRows[$ReportsInterface.generatedReports.expenseRows.length - 1].Values.length
+									? 'p-s l-r text-end t-6'
+									: ''}"
+							>
 								{#if column.DataType}
 									{#if column.Value && column.DataType == 'System.DateTime'}
 										{FormatString.Date(column.Value)}
@@ -209,80 +223,94 @@
 					</Row>
 				{/if}
 
-				<RowGroup name="Income" pin toggle cellCount={$ReportsInterface.generatedReports.columns.length}>
-					{#each $ReportsInterface.generatedReports.incomeRows as row}
-						{#if row.Category}
-							<Row
-								className="g-r-vr fs90"
-								pinCellIndexes={[0]}
-								pinLastCell
-								onClick={() => {
-									!$device.desktop ? handleVLRefresh() : '';
-								}}
-							>
-								{#each row.Values as column}
-									<div class="g-c bg-white {row.Type == '2' ? 't-6 fs110' : ''} {column.Value == '' ? 'emptyVal' : ''}">
-										{#if column.DataType}
-											{#if column.Value && column.DataType == 'System.DateTime'}
-												{FormatString.Date(column.Value)}
-											{:else if column.Value}
-												{#if column.DataType == 'System.Decimal'}
-													{FormatString.Currency(Number(column.Value))}
-												{:else}
-													{column.Value}
-												{/if}
-											{/if}
-										{:else if column.Value}
-											{column.Value}
-										{/if}
-									</div>
-								{/each}
-							</Row>
-						{/if}
+				<!-- INCOME -->
+				<RowGroup name=" Income" pin toggle cellCount={$ReportsInterface.generatedReports.columns.length} height={35}>
+					{#each $ReportsInterface.generatedReports.incomeRows as row, index}
 						{#if row.Rows && row.Rows.length}
-							{#each row.Rows as subRow}
-								<Row
-									className="g-r-vr fs90"
-									pinCellIndexes={[0]}
-									pinLastCell
-									onClick={() => {
-										!$device.desktop ? handleVLRefresh() : '';
-									}}
-								>
-									{#each subRow.Values as column}
-										<div class="g-c bg-white {subRow.Type == '2' ? 't-6 fs110' : ''} {column.Value == '' ? 'emptyVal' : ''}">
-											{#if column.DataType}
-												{#if column.Value && column.DataType == 'System.DateTime'}
-													{FormatString.Date(column.Value)}
+							<RowGroup name={row.Category} pin toggle indentLevel={1} hideCellsOnToggle height={35}>
+								<!-- CELLS ON GROUP TOGGLE LEVEL (AS TOTAL)-->
+								<svelte:fragment slot="cells">
+									{#each row.Values as column, index}
+										{#if index > 0}
+											<div class="g-c bg-white {row.Type == '2' ? 't-6 ' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'p-s l-r text-end t-6' : ''}">
+												{#if column.DataType}
+													{#if column.Value && column.DataType == 'System.DateTime'}
+														{FormatString.Date(column.Value)}
+													{:else if column.Value}
+														{#if column.Value != 0}
+															{#if column.DataType == 'System.Decimal'}
+																{FormatString.Currency(Number(column.Value))}
+															{:else}
+																{column.Value}
+															{/if}
+														{/if}
+													{/if}
 												{:else if column.Value}
-													{#if column.DataType == 'System.Decimal'}
-														{FormatString.Currency(Number(column.Value))}
-													{:else}
+													{#if column.Value != 0}
 														{column.Value}
 													{/if}
 												{/if}
-											{:else if column.Value}
-												{column.Value}
-											{/if}
-										</div>
+											</div>
+										{/if}
 									{/each}
-								</Row>
-							{/each}
+								</svelte:fragment>
+								{#if row.Rows && row.Rows.length}
+									{#each row.Rows as subRow, index}
+										<Row
+											className="g-r-vr"
+											pinCellIndexes={[0]}
+											pinLastCell
+											borderless
+											indentLevel={3}
+											onClick={() => {
+												!$device.desktop ? handleVLRefresh() : '';
+											}}
+										>
+											{#each subRow.Values as column, index}
+												<div class="g-c bg-white {subRow.Type == '2' ? 't-6 ' : ''} {column.Value == '' ? 'emptyVal' : ''} {index + 1 === row.Values.length ? 'p-s l-r text-end t-6' : ''}">
+													{#if column.DataType}
+														{#if column.Value && column.DataType == 'System.DateTime'}
+															{FormatString.Date(column.Value)}
+														{:else if column.Value}
+															{#if column.Value != 0}
+																{#if column.DataType == 'System.Decimal'}
+																	{FormatString.Currency(Number(column.Value))}
+																{:else}
+																	{column.Value}
+																{/if}
+															{/if}
+														{/if}
+													{:else if column.Value}
+														{#if column.Value != 0}
+															{column.Value}
+														{/if}
+													{/if}
+												</div>
+											{/each}
+										</Row>
+									{/each}
+								{/if}
+							</RowGroup>
 						{/if}
 					{/each}
 				</RowGroup>
 				<!--INCOME TOTAL-->
 				{#if $ReportsInterface.generatedReports.incomeRows[$ReportsInterface.generatedReports.incomeRows.length - 1]}
 					<Row
-						className="g-r-vr fs90"
+						className="g-r-vr"
 						pinCellIndexes={[0]}
 						pinLastCell
 						onClick={() => {
 							!$device.desktop ? handleVLRefresh() : '';
 						}}
 					>
-						{#each $ReportsInterface.generatedReports.incomeRows[$ReportsInterface.generatedReports.incomeRows.length - 1].Values as column}
-							<div class="g-c bg-white t-6 fs110 {column.Value == '' ? 'emptyVal' : ''}">
+						{#each $ReportsInterface.generatedReports.incomeRows[$ReportsInterface.generatedReports.incomeRows.length - 1].Values as column, index}
+							<div
+								class="g-c bg-white t-6 {column.Value == '' ? 'emptyVal' : ''} {index + 1 ===
+								$ReportsInterface.generatedReports.incomeRows[$ReportsInterface.generatedReports.incomeRows.length - 1].Values.length
+									? 'p-s l-r text-end t-6'
+									: ''}"
+							>
 								{#if column.DataType}
 									{#if column.Value && column.DataType == 'System.DateTime'}
 										{FormatString.Date(column.Value)}
@@ -304,7 +332,7 @@
 				{#each $ReportsInterface.generatedReports.netRows as row}
 					<Row
 						groupName="Expenses"
-						className="g-r-vr fs90"
+						className="g-r-vr"
 						pinCellIndexes={[0]}
 						pinLastCell
 						onClick={() => {
@@ -312,7 +340,7 @@
 						}}
 					>
 						{#each row.Values as column}
-							<div class="g-c bg-white {row.Type == '2' ? 't-6 fs110' : ''} {column.Value == '' ? 'emptyVal' : ''}">
+							<div class="g-c bg-white {row.Type == '2' ? 't-6' : ''} {column.Value == '' ? 'emptyVal' : ''}">
 								{#if column.DataType}
 									{#if column.Value && column.DataType == 'System.DateTime'}
 										{FormatString.Date(column.Value)}

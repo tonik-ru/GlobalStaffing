@@ -15,6 +15,7 @@
 	import { ModalCreate } from '../modals/modalHandler';
 	import { goto } from '$app/navigation';
 	import SpinLoader from '../loaders/SpinLoader.svelte';
+
 	export let state: any = {};
 
 	const core = new Login();

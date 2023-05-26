@@ -130,6 +130,14 @@
 						/>
 					</td>
 				</tr>
+				{#if $PaymentsInterface.transactionInput.exchangeProviderType === 2}
+					<tr>
+						<td>Allowed Slippage:</td>
+						<td class="ps-3">
+							<Input size="sm" required value="0.1" />
+						</td>
+					</tr>
+				{/if}
 				{#if $PaymentsInterface.transactionInput.exchangeProviderType === 3 && $PaymentsInterface.objects.exchangeTypes.exchangeProviders.length}
 					<tr>
 						<td>Exchange User App:</td>

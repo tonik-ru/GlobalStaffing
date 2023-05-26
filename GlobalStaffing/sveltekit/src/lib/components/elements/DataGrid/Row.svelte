@@ -5,6 +5,8 @@
 	export let onClick: VoidFunction | undefined;
 	export let pinCellIndexes: number[] = [];
 	export let pinLastCell: boolean = false;
+	export let indentLevel: number = 0;
+	export let borderless: boolean = false;
 
 	let ref;
 	onMount(async () => {
@@ -27,6 +29,22 @@
 	});
 </script>
 
-<div bind:this={ref} class="g-r {className}" {...$$restProps} on:click={onClick || undefined}>
+<div bind:this={ref} class="g-r {className} {indentLevel ? `bbgp_indnt_${indentLevel}` : ''}" {...$$restProps} class:borderless on:click={onClick || undefined}>
 	<slot />
 </div>
+
+<style>
+	:global(.bbgp_indnt_1 .g-c:first-child) {
+		padding-left: 15px !important;
+	}
+	:global(.bbgp_indnt_2 .g-c:first-child) {
+		padding-left: 30px !important;
+	}
+	:global(.bbgp_indnt_3 .g-c:first-child) {
+		padding-left: 45px !important;
+	}
+	:global(.g-r.borderless .g-c) {
+		border-top: none !important;
+		border-bottom: none !important;
+	}
+</style>
