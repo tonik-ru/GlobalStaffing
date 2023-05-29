@@ -15,6 +15,7 @@
 	import { afterNavigate, goto } from '$app/navigation';
 	import Announcements from './Announcements.svelte';
 	import { updateStatusBarColor } from '$lib/services/misc/statusBarColor';
+	import { reservedURLParameters } from '$lib/services/utilities/urls';
 
 	export let wide = false;
 
@@ -34,10 +35,13 @@
 		setTimeout(async () => {
 			const storage = new Storage();
 
-			if (!$route.params.w) {
+			if (!$route.params[reservedURLParameters.payment_wizard_key]) {
 				openWizard = false;
-			} else if ($route.params.w == 'pay' || $route.params.w == 'transfer') {
-				startingType = $route.params.w == 'pay' ? 1 : 0;
+			} else if (
+				$route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.pay ||
+				$route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.transfer
+			) {
+				startingType = $route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.pay ? 1 : 0;
 				openWizard = true;
 			}
 		}, 10);
@@ -102,11 +106,18 @@
 	}
 
 	afterNavigate(async () => {
-		if (openWizard && $route.params.w != 'pay' && $route.params.w != 'transfer') {
+		if (
+			openWizard &&
+			$route.params[reservedURLParameters.payment_wizard_key] != reservedURLParameters.payment_wizard_value.pay &&
+			$route.params[reservedURLParameters.payment_wizard_key] != reservedURLParameters.payment_wizard_value.transfer
+		) {
 			openWizard = false;
-		} else if ((!openWizard && $route.params.w == 'pay') || $route.params.w == 'transfer') {
+		} else if (
+			(!openWizard && $route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.pay) ||
+			$route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.transfer
+		) {
 			openWizard = true;
-			startingType = $route.params.w == 'pay' ? 1 : 0;
+			startingType = $route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.pay ? 1 : 0;
 		}
 		hamburgerActive = false;
 	});

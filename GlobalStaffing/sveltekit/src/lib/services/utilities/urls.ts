@@ -264,3 +264,15 @@ export class URLParams {
 		window.history.pushState({}, '', decodeURIComponent(`${window.location.pathname}${newParams ? '?' : ''}${this.params}`));
 	};
 }
+
+export const reservedURLParameters = {
+	payment_wizard_key: 'w',
+	payment_wizard_value: { pay: 'pay', transfer: 'transfer' },
+	payment_wizard_source_key: 's',
+	payment_wizard_destination_key: 'd',
+
+	accounts_wizard_key: 'w',
+	accounts_wizard_value: { wallet: 'wallet' },
+
+	account_id_key: 'aid'
+};

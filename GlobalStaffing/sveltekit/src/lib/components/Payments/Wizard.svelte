@@ -14,7 +14,7 @@
 	import { route } from '$lib/services/utilities/stores';
 	import { page } from '$app/stores';
 	import { goto, afterNavigate } from '$app/navigation';
-	import { gotoAdvanced } from '$lib/services/utilities/urls';
+	import { gotoAdvanced, reservedURLParameters } from '$lib/services/utilities/urls';
 
 	export let open = false,
 		startingType = 0;
@@ -29,12 +29,16 @@
 
 	onMount(async () => {
 		$PaymentsInterface.ui.wizardType = startingType;
-		if ($route.params.s || $route.params.d || (openParams && (openParams.d || openParams.s))) {
-			startingSourceID = Number($route.params.s) || (openParams && openParams.s) || 0;
-			startingDestinationID = Number($route.params.d) || (openParams && openParams.d) || 0;
+		if (
+			$route.params[reservedURLParameters.payment_wizard_source_key] ||
+			$route.params[reservedURLParameters.payment_wizard_destination_key] ||
+			(openParams && (openParams[reservedURLParameters.payment_wizard_destination_key] || openParams[reservedURLParameters.payment_wizard_source_key]))
+		) {
+			startingSourceID = Number($route.params[reservedURLParameters.payment_wizard_source_key]) || (openParams && openParams[reservedURLParameters.payment_wizard_source_key]) || 0;
+			startingDestinationID = Number($route.params[reservedURLParameters.payment_wizard_destination_key]) || (openParams && openParams[reservedURLParameters.payment_wizard_destination_key]) || 0;
 			let newParams = $route.params;
-			delete newParams['s'];
-			delete newParams['d'];
+			delete newParams[reservedURLParameters.payment_wizard_source_key];
+			delete newParams[reservedURLParameters.payment_wizard_destination_key];
 			gotoAdvanced($page.url.pathname, newParams, { replaceState: true, replaceParams: true, noScroll: true });
 		}
 
@@ -51,7 +55,7 @@
 		}
 		setTimeout(() => {
 			// timeout because sometimes link is pressed in wizard which $goto other page with possible other param and this $goto was overwritting that redirect
-			let params = deleteParams({ w: ['pay', 'transfer'] }, true);
+			let params = deleteParams({ [reservedURLParameters.payment_wizard_key]: [reservedURLParameters.payment_wizard_value.pay, reservedURLParameters.payment_wizard_value.transfer] }, true);
 			gotoAdvanced($page.url.pathname, { ...params }, { replaceState: true, noScroll: true });
 		}, 50);
 	});
@@ -65,11 +69,19 @@
 	// 	return pass;
 	// });
 	afterNavigate(async () => {
-		if (open && $route.params.w != 'pay' && $route.params.w != 'transfer') {
+		if (
+			open &&
+			$route.params[reservedURLParameters.payment_wizard_key] != reservedURLParameters.payment_wizard_value.pay &&
+			$route.params[reservedURLParameters.payment_wizard_key] != reservedURLParameters.payment_wizard_value.transfer
+		) {
 			open = false;
-		} else if (!open && ($route.params.w == 'pay' || $route.params.w == 'transfer')) {
+		} else if (
+			!open &&
+			($route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.pay ||
+				$route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.transfer)
+		) {
 			open = true;
-			if ($route.params.w == 'pay') {
+			if ($route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.pay) {
 				$PaymentsInterface.ui.wizardType = 1;
 			} else {
 				$PaymentsInterface.ui.wizardType = 0;
@@ -82,10 +94,15 @@
 	});
 
 	const handleTypeLoad = (type: number) => {
-		if (($route.params.w != 'pay' && $route.params.w != 'transfer') || ($route.params.w == 'pay' && type != 1) || ($route.params.w == 'transfer' && type != 0)) {
+		if (
+			($route.params[reservedURLParameters.payment_wizard_key] != reservedURLParameters.payment_wizard_value.pay &&
+				$route.params[reservedURLParameters.payment_wizard_key] != reservedURLParameters.payment_wizard_value.transfer) ||
+			($route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.pay && type != 1) ||
+			($route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.transfer && type != 0)
+		) {
 			gotoAdvanced(
 				$page.url.pathname,
-				{ w: type == 1 ? 'pay' : 'transfer' },
+				{ [reservedURLParameters.payment_wizard_key]: type == 1 ? reservedURLParameters.payment_wizard_value.pay : reservedURLParameters.payment_wizard_value.transfer },
 				{ replaceState: $route.modalComponent.fullscreenModals > 0 ? true : false, replaceParams: true, noScroll: true, preserveParams: ['url'] }
 			);
 			//...$route.params,

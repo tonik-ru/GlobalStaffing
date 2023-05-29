@@ -2,7 +2,7 @@
 	import { Context, Link, SvgIcon, Button, Input, Device } from '$lib/services/elements';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { device } from '$lib/services/utilities/general';
-	import { deleteParams, gotoAdvanced } from '$lib/services/utilities/urls';
+	import { deleteParams, gotoAdvanced, reservedURLParameters } from '$lib/services/utilities/urls';
 	import { accounts, accountsIncludingSub, route } from '$lib/services/utilities/stores';
 	import WalletGroupLoader from '../loaders/components/WalletMenuLoader.svelte';
 	import { scale, type TransitionConfig } from 'svelte/transition';
@@ -49,16 +49,16 @@
 			setAutoHideZeroAccounts();
 		}
 
-		if ($route.params.w == 'wallet') {
+		if ($route.params[reservedURLParameters.accounts_wizard_key] == reservedURLParameters.accounts_wizard_value.wallet) {
 			openWizard = true;
 		}
-		if ($route.params.aid) {
-			let id = Number($route.params.aid);
+		if ($route.params[reservedURLParameters.account_id_key]) {
+			let id = Number($route.params[reservedURLParameters.account_id_key]);
 			let account = $accountsIncludingSub.find((i: iAccountView3) => i.id == id);
 			if (account) {
 				core.details(account);
 			} else {
-				let params = deleteParams({ ['aid']: null }, true);
+				let params = deleteParams({ [reservedURLParameters.account_id_key]: null }, true);
 				// goto($page.route, params, { mode: 'replace' });
 				gotoAdvanced($page.url.pathname, params, { replaceState: true, replaceParams: true });
 			}
@@ -187,7 +187,7 @@
 	};
 
 	afterNavigate(() => {
-		if (!openWizard && $route.params.w == 'wallet') {
+		if (!openWizard && $route.params[reservedURLParameters.accounts_wizard_key] == reservedURLParameters.accounts_wizard_value.wallet) {
 			openWizard = true;
 		}
 	});
