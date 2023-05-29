@@ -118,7 +118,6 @@ export const getAllParams = (spread = true, urlSearch?) => {
 	const params = new URLSearchParams(rawQueryString);
 
 	// const params = urlSearch ? new URLSearchParams(urlSearch) : new URLSearchParams(url.search);
-	console.log(params.toString());
 	return getEntries(params, spread);
 };
 

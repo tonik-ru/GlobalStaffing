@@ -75,9 +75,7 @@
 	});
 
 	beforeNavigate(async ({ willUnload, to, type, delta, cancel }) => {
-		console.log('beforenav');
 		if (location?.search) {
-			console.log(location.search);
 			// SVELTE BUG! to.url.search decodes .search!!!! report to svelte
 			await updateRouteParams(location.search);
 		}
@@ -97,7 +95,6 @@
 	});
 
 	afterNavigate(async ({ to, type }) => {
-		console.log('afternav');
 		await updateRouteParams();
 		themeSettings = themeSettings ? themeSettings : new Theme($themeID);
 		webName = themeSettings.themeName;

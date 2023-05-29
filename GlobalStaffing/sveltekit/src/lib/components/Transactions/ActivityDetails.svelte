@@ -48,8 +48,6 @@
 	const getProgress = () => {
 		return transaction_progress[$TransactionDetailsInterface.transaction.processStateText.toLowerCase() as TransactionProgressKeys] || 25;
 	};
-
-	$: console.log($TransactionDetailsInterface.transaction);
 </script>
 
 {#if $TransactionDetailsInterface.open}
