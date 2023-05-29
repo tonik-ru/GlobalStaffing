@@ -4,6 +4,7 @@
 	import { SvgIcon, Button, Context, Table, Note, Grid, Link, Label, Progress, Modal, WalletAddress } from '$lib/services/elements';
 	import { FormatString, msToTime } from '$lib/services/utilities/format';
 	import { TransactionDetailsInterface, Transactions } from './services';
+	import { Transactions as DashboardTransactions } from '$lib/components/Dashboard/services';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
 	import { accountsIncludingSub } from '$lib/services/utilities/stores';
 	import TransactionStatus from '$lib/components/Transactions/elements/TransactionStatus.svelte';
@@ -26,12 +27,15 @@
 	let core;
 
 	const processReceipt = async (id: number, groupItems: boolean) => {
-		core = core ? core : new Transactions();
+		core = core ? core : new DashboardTransactions();
 		await core.getReceipt(id, groupItems);
 	};
+
+	let expedited = false;
 	const expedite = async (id: number, groupItems: boolean) => {
-		core = core ? core : new Transactions();
+		core = core ? core : new DashboardTransactions();
 		await core.expediteTransaction($TransactionDetailsInterface.transaction.ID);
+		expedited = true;
 	};
 
 	const transaction_progress = {
@@ -232,15 +236,19 @@
 
 			<div>
 				{#if $TransactionDetailsInterface.transaction.allowExpedite}
-					<Button
-						icon="arrow-point-right"
-						text="Expedite Transaction"
-						data-tip="Push this transaction through immediately (higher rates may apply)"
-						kind="default round"
-						size="sm"
-						className="btn-w1"
-						onClick={expedite}
-					/>
+					{#if !expedited}
+						<Button
+							icon="arrow-point-right"
+							text="Expedite Transaction"
+							data-tip="Push this transaction through immediately (higher rates may apply)"
+							kind="default round"
+							size="sm"
+							className="btn-w1"
+							onClick={expedite}
+						/>
+					{:else}
+						<span class="t-6 fs90">Expedite triggered. Transaction will complete soon.</span>
+					{/if}
 				{/if}
 			</div>
 		</div>

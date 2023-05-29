@@ -75,8 +75,8 @@
 					{/each}
 				</div>
 			</div>
-			<div class=" d-flex ai-e jc-e gap-1" style="min-width:210px">
-				<Button text="Generate" size="lg" className={$device.desktop ? '' : 'flex-1'} validate="bbReport" on:submit={() => core.generate()} />
+			<div class=" d-flex ai-e jc-e gap-1" style="min-width:150px">
+				<Button text="Generate" size="lg" className={$device.desktop ? 'btn-w2' : 'flex-1'} validate="bbReport" on:submit={() => core.generate()} />
 			</div>
 		</div>
 	{/if}
