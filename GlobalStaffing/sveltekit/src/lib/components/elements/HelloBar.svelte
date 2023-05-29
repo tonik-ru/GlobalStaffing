@@ -16,14 +16,14 @@
 
 	let hbTimer: NodeJS.Timeout;
 
-	class HelloBar {
+	export class HelloBar {
 		config: tHBConfig = {
 			open: false,
 			title: '',
 			message: '',
 			sub: '',
-			type: 'info',
-			timeout: 3000
+			type: 'success',
+			timeout: 6000
 		};
 
 		tmr: NodeJS.Timeout | undefined;
@@ -31,7 +31,7 @@
 
 		open = async (config: tHBConfig) => {
 			config.open = true;
-			if (!config.timeout) config.timeout = 3000;
+			if (!config.timeout) config.timeout = 6000;
 			storeUpdate(helloBar, { config });
 			if (!this.preventResetRequested) {
 				await this.reset(config.timeout);

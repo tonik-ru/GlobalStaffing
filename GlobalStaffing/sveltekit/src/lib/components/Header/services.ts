@@ -1,18 +1,20 @@
 import Storage from '$lib/services/utilities/storage';
 import { clearSession } from '../Login/services';
-import { UpdateStore, accountInformation, approvals, sessionSettings } from '$lib/services/utilities/stores';
+import { UpdateStore, accountInformation, approvals, storeUpdate } from '$lib/services/utilities/stores';
 import fetch from '$lib/services/utilities/fetch';
 import { ModalCreate } from '../modals/modalHandler';
 import { writable, get } from 'svelte/store';
 import clone from 'just-clone';
 import { Transactions } from '../Dashboard/services';
 import { getSessionSettings } from '$lib/main-shared';
+import { HelloBar } from '$lib/components/elements/HelloBar.svelte';
 
 const updateStore = new UpdateStore();
 const storage = new Storage();
 const modal = new ModalCreate();
 const tx = new Transactions();
 const storedRecents: string | null = storage.get('switchCRecent');
+const _HelloBar = new HelloBar();
 
 const ApprovalMethods: any = {
 	data: [],
@@ -115,34 +117,19 @@ export class Approvals {
 
 		await tx.dashboardRecentTransactions();
 	};
+	approveTmr: NodeJS.Timeout | undefined = undefined;
 	approve = async (e: any, id: string, batch = false) => {
 		const postData = { transactionID: id, confirmed: e };
 		const response = await fetch.POST('usersSaveTransactionApproval', postData, false);
 		if (response.ok) {
 			if (batch) {
-				const _HelpdeskInterface = get(ApprovalsInterface);
-
-				const data = await this.getApprovals();
-				if (_HelpdeskInterface.data.length == 0) {
+				await _HelloBar.open({ open: true, title: 'Transactions Approved Successfully', message: '', type: 'success' });
+				clearTimeout(this.approveTmr);
+				this.approveTmr = setTimeout(async () => {
 					await getSessionSettings({ notifications: true });
 					await tx.dashboardRecentTransactions();
-					modal.modalType = 'success';
-					modal.modalOpen = true;
-					modal.modalTitle = `Transactions Approved Successfully.`;
-					modal.modalOnClose = async () => {
-						updateStore.store = ApprovalsInterface;
-						updateStore.object = 'data';
-						updateStore.value = [];
-						updateStore.update();
-
-						updateStore.store = ApprovalsInterface;
-						updateStore.object = 'states';
-						updateStore.key = 'modalOpen';
-						updateStore.value = false;
-						updateStore.update();
-					};
-					modal.create();
-				}
+					await storeUpdate(ApprovalsInterface, { states: { modalOpen: false }, data: [] }, { replace: false });
+				}, 100);
 			} else {
 				const _HelpdeskInterface = get(ApprovalsInterface);
 
