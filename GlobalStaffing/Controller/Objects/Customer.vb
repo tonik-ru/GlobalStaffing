@@ -429,6 +429,20 @@ Public Class Customer
             Return AllCoins.Select(Function(x) x.Value).ToList.FindCoin(CoinCode, Network)
         End Get
     End Property
+    Public ReadOnly Property Coin(CoinCode As String, Network As String, NetworkOptinoal As Boolean) As CryptoCoin
+        Get
+            If Not NetworkOptinoal Then
+                Return Coin(CoinCode, Network)
+            Else
+                Dim output = Coin(CoinCode, Network)
+                If output Is Nothing Then
+                    output = AllCoins.Select(Function(x) x.Value).ToList.FindCoin(CoinCode).Clone
+                    output.Network = Network 
+                End If
+                Return output
+            End If
+        End Get
+    End Property
 
     Public ReadOnly Property PublicCoins As List(Of CryptoCoin)
         Get

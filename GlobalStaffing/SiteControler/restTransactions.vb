@@ -786,7 +786,7 @@ Public Class restTransactions
         ElseIf req.coinCurrency.coinCode = "USD" Then
             CoinCurrency = ActiveCustomer.Coin("USDC", "ETH")
         Else
-            CoinCurrency = ActiveCustomer.Coin(req.coinCurrency.coinCode, req.coinCurrency.network)
+            CoinCurrency = ActiveCustomer.Coin(req.coinCurrency.coinCode, req.coinCurrency.network, True)
         End If
 
         If WalletTo IsNot Nothing Then
@@ -806,7 +806,7 @@ Public Class restTransactions
                 If Profile.toCoinCode.ToLower = "btc" AndAlso Profile.PreferredNetwork = "" Then
                     network = "btc"
                 End If
-                CoinTo = ActiveCustomer.Coin(Profile.toCoinCode, If(Profile.PreferredNetwork <> "", Profile.PreferredNetwork, network))
+                CoinTo = ActiveCustomer.Coin(Profile.toCoinCode, If(Profile.PreferredNetwork <> "", Profile.PreferredNetwork, network), True)
             End If
 
             If Profile.PreferredNetwork <> "" Then req.toNetwork = Profile.PreferredNetwork
@@ -1380,7 +1380,7 @@ Public Class restTransactions
         ElseIf req.transaction.coinCurrency.coinCode = "USD" Then
             CoinCurrency = ActiveCustomer.Coin("USDC", "ETH")
         Else
-            CoinCurrency = ActiveCustomer.Coin(req.transaction.coinCurrency.coinCode, req.transaction.coinCurrency.network)
+            CoinCurrency = ActiveCustomer.Coin(req.transaction.coinCurrency.coinCode, req.transaction.coinCurrency.network, True)
         End If
 
         If WalletTo IsNot Nothing Then
@@ -1397,7 +1397,7 @@ Public Class restTransactions
                 Else
                     network = "ETH"
                 End If
-                CoinTo = ActiveCustomer.Coin(Profile.toCoinCode, If(Profile.PreferredNetwork <> "", Profile.PreferredNetwork, network))
+                CoinTo = ActiveCustomer.Coin(Profile.toCoinCode, If(Profile.PreferredNetwork <> "", Profile.PreferredNetwork, network), True)
             End If
         End If
 

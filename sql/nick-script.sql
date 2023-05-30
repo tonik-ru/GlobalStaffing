@@ -20,6 +20,9 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('etherToken') and name='preserveWallet')
 	alter table etherToken add preserveWallet nvarchar(128) null
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('destinationProfile') and name='destinationTransactionNote')
+	alter table destinationProfile add destinationTransactionNote nvarchar(200) null
+GO
 
 if not exists (select top 1 1 from sys.tables where name='spreadBook')
 begin
@@ -8096,6 +8099,7 @@ as
 	  ,withdrawAppID
       ,[destinationWallet]
       ,p.[toCoinCode]
+	  ,p.destinationTransactionNote
       ,p.[createDate]
       ,p.[createBy]
       ,[fiatLimit7day]
@@ -8176,6 +8180,7 @@ ALTER proc [dbo].[spSaveProfile]
 @withdrawAppID int = null,
 @destinationWallet nvarchar(600) = null,
 @toCoinCode nvarchar(20) = null,
+@destinationTransactionNote nvarchar(200) = null,
 @createBy int = null,
 @fiatLimit7day money = null,
 @fiatLimit30day money = null,
@@ -8214,6 +8219,7 @@ as
 		   ,[withdrawAppID]
            ,[destinationWallet]
            ,[toCoinCode]
+		   ,[destinationTransactionNote]
            ,[createDate]
            ,[createBy]
 		   ,updateBy
@@ -8243,6 +8249,7 @@ as
 			@withdrawAppID,
 			@destinationWallet,
 			@toCoinCode,
+			@destinationTransactionNote,
 			getdate(),
 			@createBy,
 			@createBy,
@@ -8286,6 +8293,7 @@ as
 			,withdrawAppID = isnull(@withdrawAppID,withdrawAppID)
 	        ,[destinationWallet] = isnull(@destinationWallet,destinationWallet)
 			,[toCoinCode] = isnull(@toCoinCode,toCoinCode)
+			,[destinationTransactionNote] = isnull(@destinationTransactionNote,destinationTransactionNote)
 			,[updateDate] = getdate()
 			,[updateBy] = @createBy 
 			,[fiatLimit7day] = isnull(@fiatLimit7day ,fiatLimit7day)
@@ -8934,4 +8942,49 @@ as
 		select id
 		from transactionFeeDetails 
 		where feeID = @feeID and typeID = @typeID
+GO
+
+create or alter proc spGetReportNFTServiceInvoices
+	@startDate datetime ,
+	@endDate datetime ,
+	@nftName nvarchar(100) = null,
+	@breakdown bit = null,
+	@customerID int
+as
+	if @breakdown = 1
+		select info.*, i.description, sum(i.amountFiat * i.qty) 'invoiceTotal'
+		from (
+			select inv.id, inv.createDate, 'package' =n.name, 'transactionId' = incomeTran.id, 'coinAmount' = incomeTran.toAmount, 'coinCode' = incomeTran.toCoinCode, 'fiatAmount'= incomeTran.toAmountFiat      
+			from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
+				inner join nftIncome i on n.id = i.tokenId 
+				inner join nftIncomeDistribution d on i.id = d.nftIncomeId 
+				inner join nftIncomeDistributionFees f on d.id = f.distributionID 
+				inner join transactions feeTran on f.feeTransactionID = feeTran.id
+				inner join payoutInvoice inv on feeTran.externalPrivateInvoiceID = inv.id 
+				left join transactions incomeTran on incomeTran.customerID = @customerID and incomeTran.type = 1 and incomeTran.confirmStatus = 2 and incomeTran.externalPrivateInvoiceID = feeTran.externalPrivateInvoiceID 
+			where n.customerid = @customerid
+			and f.feeTypeID = 2
+			and feeTran.createDate >= @startDate and feeTran.createDate < @endDate 
+			and (@nftName is null or n.name like @nftName + '%')
+			) as info inner join payoutInvoiceItem i on info.id = i.invoiceID 
+		group by info.id,createDate,package,coinAmount,fiatAmount,coinCode,i.description,transactionId 
+		order by createDate 
+	else
+		select info.*, i.groupName, sum(i.amountFiat * i.qty) 'invoiceTotal'
+		from (
+			select inv.id, inv.createDate, 'package' =n.name, 'transactionId' = incomeTran.id, 'coinAmount' = incomeTran.toAmount, 'coinCode' = incomeTran.toCoinCode, 'fiatAmount'= incomeTran.toAmountFiat      
+			from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
+				inner join nftIncome i on n.id = i.tokenId 
+				inner join nftIncomeDistribution d on i.id = d.nftIncomeId 
+				inner join nftIncomeDistributionFees f on d.id = f.distributionID 
+				inner join transactions feeTran on f.feeTransactionID = feeTran.id
+				inner join payoutInvoice inv on feeTran.externalPrivateInvoiceID = inv.id 
+				left join transactions incomeTran on incomeTran.customerID = @customerID and incomeTran.type = 1 and incomeTran.confirmStatus = 2 and incomeTran.externalPrivateInvoiceID = feeTran.externalPrivateInvoiceID 
+			where n.customerid = @customerid
+			and f.feeTypeID = 2
+			and feeTran.createDate >= @startDate and feeTran.createDate < @endDate 
+			and (@nftName is null or n.name like @nftName + '%')
+			) as info inner join payoutInvoiceItem i on info.id = i.invoiceID 
+		group by info.id,createDate,package,coinAmount,fiatAmount,coinCode,i.description,transactionId,groupName
+		order by createDate 
 GO

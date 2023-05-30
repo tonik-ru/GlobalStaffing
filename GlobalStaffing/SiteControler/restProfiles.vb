@@ -214,6 +214,7 @@ Public Class restProfiles
             If P.publicAddressID > 0 Then params.Add(New SqlParameter("@PublicAddressID", P.publicAddressID))
             params.Add(New SqlParameter("@Type", If(P.status = eStatus.Deleted, "-1", P.type)))
             If P.withdrawAppID > 0 Then params.Add(New SqlParameter("@withdrawAppID", P.withdrawAppID))
+            params.Add(New SqlParameter("@destinationTransactionNote", P.destinationTransactionNote))
             'params.Add(New SqlParameter("@withdrawExchangeID", Val(ExchangeID)))
             'params.Add(New SqlParameter("@withdrawAPIKey", APIKey))
             'If String.IsNullOrEmpty(SecretKey) = False Then params.Add(New SqlParameter("@withdrawSecretKeyID", SecretKey))

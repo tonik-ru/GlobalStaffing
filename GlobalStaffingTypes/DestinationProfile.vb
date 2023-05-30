@@ -21,6 +21,7 @@ Public Class DestinationProfile
         withdrawUserID = R("withdrawUserID").ToString
         toAddress = GlobalStaffing.Common.ConvertString(R("destinationWallet"))
         toCoinCode = GlobalStaffing.Common.ConvertString(R("toCoinCode"))
+        destinationTransactionNote = GlobalStaffing.Common.ConvertString(R("destinationTransactionNote"))
         createDate = GlobalStaffing.Common.ConvertDate(R("createDate"))
         fiatLimit7Day = GlobalStaffing.Common.ConvertDecimal(R("fiatLimit7day"))
         fiatLimit30Day = GlobalStaffing.Common.ConvertDecimal(R("fiatLimit30day"))
@@ -89,6 +90,7 @@ Public Class DestinationProfile
     Public Property withdrawProxy As String
     Public Property toAddress As String
     Public Property toCoinCode As String
+    Public Property destinationTransactionNote As String
     Public Property createDate As Date
     Public Property fiatLimit7Day As Decimal
     Public Property fiatLimit30Day As Decimal

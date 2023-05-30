@@ -49,7 +49,13 @@ Public Class NftHarvestStatsHandler
                                 Dim viaBTCWorkerRes As viaBTCWorkerResponse
                                 'get worker data
                                 Using client = New Net.WebClient()
-                                    Dim url = $"https://www.viabtc.net/res/observer/worker?group_id=-1&access_key={H.accessKey}&coin={rCoin("coin")}&limit=500&user_id={H.userID}"
+                                    Dim url As String
+                                    If Val(H.userID) > 0 Then
+                                        url = $"https://www.viabtc.net/res/observer/worker?group_id=-1&access_key={H.accessKey}&coin={rCoin("coin")}&limit=500&user_id={H.userID}"
+                                    Else
+                                        url = $"https://www.viabtc.net/res/observer/worker?group_id=-1&access_key={H.accessKey}&coin={rCoin("coin")}&limit=500"
+                                    End If
+
                                     Dim res = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
                                     Try
                                         viaBTCWorkerRes = Newtonsoft.Json.JsonConvert.DeserializeObject(Of viaBTCWorkerResponse)(res)

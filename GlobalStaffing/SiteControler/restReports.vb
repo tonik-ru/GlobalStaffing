@@ -161,6 +161,18 @@ Public Class restReports
             output.Add(R)
         End If
 
+        If superUser OrElse P.AllowNftAssets Then
+            Dim R = New Report With {.id = 9, .name = "NFT service invoices"}
+            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today.AddDays(-30)})
+            R.creterias.Add(New ReportCriteria With {.id = 2, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
+            R.creterias.Add(New ReportCriteria With {.id = 3, .name = "Client Name", .dataType = ReportCriteria.eCriteriaDataType.Text, .value = "", .required = False})
+            R.creterias.Add(New ReportCriteria With {.id = 4, .name = "Item Breakdown", .dataType = ReportCriteria.eCriteriaDataType.Checkbox, .value = 0})
+
+            R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
+
+            output.Add(R)
+        End If
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
@@ -409,6 +421,19 @@ Public Class restReports
                 If toDt <> "" Then params.Add(New SqlParameter("@endDate", toDt))
                 If breakdown = "1" Then params.Add(New SqlParameter("@breakdown", 1))
                 Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportNFTIncome2", params.ToArray)
+                breakdownList.Add(dt.Select())
+            Case 9 'NFT service invoices
+                Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
+                Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
+                Dim clientName = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
+                Dim breakdown = CBool(req.Report.creterias.FirstOrDefault(Function(x) x.id = 4).value)
+
+                params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+                If fromDt <> "" Then params.Add(New SqlParameter("@startDate", fromDt))
+                If toDt <> "" Then params.Add(New SqlParameter("@endDate", toDt))
+                If breakdown = "1" Then params.Add(New SqlParameter("@breakdown", 1))
+                If clientName <> "" Then params.Add(New SqlParameter("@clientName", clientName))
+                Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportNFTServiceInvoices", params.ToArray)
                 breakdownList.Add(dt.Select())
         End Select
 

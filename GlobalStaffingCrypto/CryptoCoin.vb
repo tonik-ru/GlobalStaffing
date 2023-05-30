@@ -203,8 +203,14 @@ Public Class CryptoCoin
 End Class
 
 Public Module extListOfCryptoCoin
+
     <Extension()>
     Public Function FindCoin(L As List(Of CryptoCoin), coinCode As String, network As String) As CryptoCoin
         Return L.FirstOrDefault(Function(x) x.CoinCode.ToLower = coinCode.ToLower AndAlso (String.IsNullOrEmpty(network) OrElse x.Network.ToLower = network.ToLower))
+    End Function
+
+    <Extension()>
+    Public Function FindCoin(L As List(Of CryptoCoin), coinCode As String) As CryptoCoin
+        Return L.FirstOrDefault(Function(x) x.CoinCode.ToLower = coinCode.ToLower)
     End Function
 End Module

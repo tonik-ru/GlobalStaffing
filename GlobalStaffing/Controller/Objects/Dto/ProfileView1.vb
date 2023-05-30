@@ -6,6 +6,7 @@
     Public Property segment As eSegment
     Public Property toAddress As String
     Public Property toCoinCode As String
+    Public Property destinationTransactionNote As String
     Public Property preferredNetwork As String
     Public Property addressID As Integer
     Public Property withdrawAppID As Integer
@@ -23,6 +24,7 @@
         description = R("description").ToString
         toAddress = GlobalStaffing.Common.ConvertString(R("destinationWallet"))
         toCoinCode = GlobalStaffing.Common.ConvertString(R("toCoinCode"))
+        destinationTransactionNote = GlobalStaffing.Common.ConvertString(R("destinationTransactionNote"))
         preferredNetwork = Common.ConvertString(R("preferredNetwork"))
         addressID = GlobalStaffing.Common.ConvertInteger(R("addressID"))
         type = GlobalStaffing.Common.ConvertInteger(R("type"))
