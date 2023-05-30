@@ -1,11 +1,10 @@
 <script lang="ts">
 	import { onMount, createEventDispatcher } from 'svelte';
 	import _ from '$lib/services/utilities/languages';
-	import Dropzone from 'svelte-file-dropzone';
 	import { HelpdeskInterface, Helpdesk, maxFileSize, maxFileCount } from './services';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { FormatString } from '$lib/services/utilities/format';
-	import { SvgIcon, Button, TextArea, Dropdown, ColorCircle, ModalHandler, Input, Modal, SectionReveal } from '$lib/services/elements';
+	import { SvgIcon, Button, TextArea, Dropdown, ColorCircle, ModalHandler, Input, Modal, SectionReveal, Dropzone } from '$lib/services/elements';
 	import PageTitle from '../PageTitle.svelte';
 	import MissingData from '../MissingData.svelte';
 	import { accountInformation, themeID } from '$lib/services/utilities/stores';

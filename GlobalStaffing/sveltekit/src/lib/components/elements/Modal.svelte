@@ -820,15 +820,12 @@
 	.OBoxWrapper.full .OBIcons {
 		padding-top: 0;
 	}
-	.OBoxWrapper.full .OBContent {
-		box-shadow: var(--shadow-l);
-		border-radius: var(--border-radius);
-	}
+
 	.OBoxWrapper.full .OBFoot {
 		padding-bottom: 30px;
 	}
 
-	:global(.OBoxWrapper.full .OBFoot button.btn-primary) {
+	:global(.OBoxWrapper.full .OBFoot button.btn-primary, .OBoxWrapper.full .OBFoot button.btn-danger, .OBoxWrapper.full .OBFoot button.btn-success) {
 		width: 100%;
 	}
 
@@ -891,7 +888,11 @@
 		.OBClose:hover {
 			opacity: 0.6;
 		}
-		:global(.OBoxWrapper.full .OBFoot button.btn-primary) {
+		.OBoxWrapper.full .OBContent {
+			box-shadow: var(--shadow-l);
+			border-radius: var(--border-radius);
+		}
+		:global(.OBoxWrapper.full .OBFoot button.btn-primary, .OBoxWrapper.full .OBFoot button.btn-danger, .OBoxWrapper.full .OBFoot button.btn-success) {
 			max-width: 250px;
 		}
 		.OBoxWrapper.full {

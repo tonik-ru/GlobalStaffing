@@ -8,7 +8,7 @@
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
 	import { accountsIncludingSub } from '$lib/services/utilities/stores';
 	import TransactionStatus from '$lib/components/Transactions/elements/TransactionStatus.svelte';
-	import ActivityLoader from '../loaders/ActivityLoader.svelte';
+	import { device } from '$lib/services/utilities/general';
 	import AccountDetails from '$lib/components/Dashboard/AccountDetails.svelte';
 
 	onMount(async () => {});
@@ -62,16 +62,19 @@
 		actionText="Cancel Transaction"
 		actionKind="danger round"
 		closeButtonText="Close"
+		mobileBarTitle="Transaction Details"
 		onMountURLParameter={{ td: String($TransactionDetailsInterface.transaction.ID) }}
 		onDestroyURLParameter={{ td: String($TransactionDetailsInterface.transaction.ID) }}
 		contentClass="mt-0 dmt-0 mmt-0 tmt-0"
 	>
-		<div slot="subtitle" class="d-flex flex-column ai-c jc-c w100" style="margin-bottom:2px">
-			<h4>Transaction Details</h4>
+		<div slot="subtitle" class="d-flex flex-column ai-c jc-c w100 mt-3 mt-md-0 pb-2 pb-md-0" style="margin-bottom:2px">
+			{#if !$device.mobile}
+				<h4>Transaction Details</h4>
+			{/if}
 			<TransactionStatus transaction={$TransactionDetailsInterface.transaction} />
-			<Progress className="trans_p_prog mt-3" animated progress={getProgress()} />
+			<Progress className="trans_p_prog mt-4 mt-md-3" animated progress={getProgress()} />
 		</div>
-		<div class="d-flex flex-column gap-3">
+		<div class="d-flex flex-column gap-3 p-2 p-md-0">
 			<div class="d-flex flex-column">
 				<span class="fs150 t-6 mb-1 lh-1">
 					{#if $TransactionDetailsInterface.transaction.outgoing}

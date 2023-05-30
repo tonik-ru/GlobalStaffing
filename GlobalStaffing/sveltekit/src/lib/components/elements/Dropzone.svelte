@@ -6,7 +6,7 @@
        
 -->
 <script lang="ts">
-	import Dropzone from 'svelte-file-dropzone';
+	import Dropzone from 'svelte-file-dropzone/Dropzone.svelte';
 	import { blobToURL, urlToBlob, fromBlob, fromURL } from 'image-resize-compress';
 	import { SvgIcon, Button } from '$lib/services/elements';
 	import { onMount } from 'svelte';
@@ -20,6 +20,7 @@
 		imageFormat: string = 'jpeg', // file format: png, jpeg, bmp, gif, webp
 		dropParent: string = '', // id or class
 		acceptedFiles: any = [],
+		multiple: boolean = true,
 		existingFiles: any = []; // optionally can check for array of existing images and prevent upload
 
 	let rejectedFiles = [],
@@ -124,7 +125,7 @@
 	};
 </script>
 
-<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-1 mb-2 w100 {containerClasses}" {accept} {maxSize} on:drop={handleDrop}>
+<Dropzone inputElement containerClasses="b-r-i bg-lightgrey c-p p-1 mb-2 w100 {containerClasses}" {accept} {maxSize} {multiple} on:drop={handleDrop}>
 	{#if isParentOver}
 		<div class="parentDragOverEl d-flex ai-c jc-c">
 			<div class="p-2 d-flex gap-2 ai-c ns flex-column">

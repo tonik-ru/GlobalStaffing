@@ -1,9 +1,8 @@
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
-	import { Button, Input, Dropdown, Checkbox, StepsBar, SvgIcon, ModalHandler, CustomValidator, Link } from '$lib/services/elements';
+	import { Button, Input, Dropdown, Checkbox, StepsBar, SvgIcon, ModalHandler, CustomValidator, Dropzone } from '$lib/services/elements';
 	import { getCountries, getStates } from '$lib/services/misc/getCountriesStates';
 	import { createEventDispatcher, onMount } from 'svelte';
-	import Dropzone from 'svelte-file-dropzone';
 	import { KYC, KYCInterface, KYCMethods } from './services';
 	import { accountInformation } from '$lib/services/utilities/stores';
 	import WalletLoader from '../loaders/components/WalletLoader.svelte';
