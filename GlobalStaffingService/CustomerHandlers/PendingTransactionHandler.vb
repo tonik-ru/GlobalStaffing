@@ -1162,8 +1162,12 @@ Public Class PendingTransactionHandler
                                     End If
                                 End If
                                 amount = balance * amount / -100D
-                                T.fromAmount = amount
-                                T.fromAmountFiat = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False), 2)
+                                If amount < 0 AndAlso T.type <> eTransactionType.VendorAutoPay Then
+                                    newConfirmStatus = eTransactionStatus.Cancelled
+                                Else
+                                    T.fromAmount = amount
+                                    T.fromAmountFiat = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False), 2)
+                                End If
                             Else
                                 newConfirmStatus = eTransactionStatus.Cancelled
                             End If
@@ -3968,7 +3972,10 @@ Public Class PendingTransactionHandler
 
                     ElseIf result.Status = ExchangeTaskStatus.StatusCompleted AndAlso (Wto?.typeID = eAccountType.Exchange OrElse Not String.IsNullOrEmpty(result.txID)) Then
                         Dim reserveDest = Await ReservePoolMgr.IsPreferredReserveWalletAddress(result.Withdrawals?.LastOrDefault()?.ToAddress)
-                        If Not String.IsNullOrEmpty(T.toWalletBB) AndAlso ((Wto IsNot Nothing AndAlso Wto.customerID = CustomerID) OrElse reserveDest) Then
+                        If String.IsNullOrEmpty(T.toWalletBB) AndAlso Wto IsNot Nothing AndAlso Not String.IsNullOrEmpty(Wto.bbAddress) Then
+                            T.toWalletBB = Wto.bbAddress
+                        End If
+                        If reserveDest OrElse Not String.IsNullOrEmpty(T.toWalletBB) AndAlso (Wto IsNot Nothing AndAlso Wto.customerID = CustomerID) Then
                             Dim taskID As Integer = 0
                             Dim bbCoin = Coins.FindCoin(toCoin.bbCoinCode, "BB")
                             Dim bbAmount As Decimal = 0
