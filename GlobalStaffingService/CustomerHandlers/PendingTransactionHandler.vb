@@ -955,7 +955,7 @@ Public Class PendingTransactionHandler
             Else
                 toCoin = Coins.FindCoin(T.toCoinCode, T.Network)
                 If toCoin Is Nothing Then
-                    toCoin = New CryptoCoin With {.CoinCode = T.toCoinCode, .Network = T.Network}
+                    toCoin = New CryptoCoin With {.CoinCode = T.toCoinCode, .Network = T.Network, .bbCoinCode = ""}
                 End If
             End If
 
@@ -1425,7 +1425,10 @@ Public Class PendingTransactionHandler
                             T.toAmount = If(T.toAmountFixed, T.toAmount, Await GlobalStaffing.CoinRates.ConvertAmountAsync(T.fromCoinCode, T.toCoinCode, T.fromAmount).ConfigureAwait(False))
                             T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
                             Dim customer = Await customerService.GetById(Wfrom.customerID)
-                            Dim enough = Await ReservePoolMgr.ReserveAvailable(reserveID, rCoin, T.toAmount, customer).ConfigureAwait(False)
+                            Dim enough As eReserveAvailability = eReserveAvailability.NotAvailable
+                            If rCoin IsNot Nothing Then
+                                enough = Await ReservePoolMgr.ReserveAvailable(reserveID, rCoin, T.toAmount, customer).ConfigureAwait(False)
+                            End If
 
                             If Not String.IsNullOrEmpty(T.fromWalletBB) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso P.Type = eDestinationProfileType.Wallet AndAlso
                                 Anonymous <> eAnonymousType.Monero AndAlso
