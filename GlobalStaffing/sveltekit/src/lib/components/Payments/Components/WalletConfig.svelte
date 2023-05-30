@@ -91,6 +91,16 @@
 		bind:value={$NewProfile.toAddress}
 	/>
 </div>
+
+{#if $NewProfile.toCoinCode !== 'XRP'}
+	<div class="col-12">
+		<span class="d-flex flex-row gap-1 jc-between ai-c">
+			<Label text="Destination Tag" tip="Destination tag is required by exchanges to identify your transaction" />
+		</span>
+		<Input required bind:value={$NewProfile.destinationTransactionNote} />
+	</div>
+{/if}
+
 {#if !$PaymentsInterface.ui.ignoreRecipient}
 	<div class="col-12">
 		<Input label="Name" bind:value={$NewProfile.name} />

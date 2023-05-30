@@ -1,5 +1,6 @@
 ﻿Public Class CryptoCoinView1
     Public Property coinCode As String
+    Public Property bbCoinCode As String
     Public Property coinCodeDisplay As String
     Public Property decimals As Integer
     Public Property network As String
@@ -11,6 +12,7 @@
 
     Public Sub New(C As CryptoCoin)
         coinCode = C.CoinCode
+        bbCoinCode = C.bbCoinCode
         coinCodeDisplay = C.CoinCode
         decimals = Math.Max(8, C.Decimals)
         network = C.Network

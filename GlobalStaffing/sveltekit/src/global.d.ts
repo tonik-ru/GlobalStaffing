@@ -115,6 +115,7 @@ declare global {
 
 	interface iCryptoCoinView1 {
 		coinCode: string;
+		bbCoinCode: string;
 		coinCodeDisplay: string;
 		decimals: number;
 		network: string;
@@ -761,6 +762,7 @@ declare global {
 		preferredNetwork: string;
 		addressID: number;
 		withdrawAppID: number;
+		destinationTransactionNote: String;
 	}
 
 	interface SaveProfileResult {

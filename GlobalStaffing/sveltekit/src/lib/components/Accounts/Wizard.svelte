@@ -190,7 +190,7 @@
 							required
 							allowDeselect
 							preselectItem={false}
-							items={$publicTokens}
+							items={$publicTokens?.filter((i) => i.bbCoinCode !== '')}
 							itemsConstructor="text:coinCode,value:coinCode,value2:network,sub:network"
 							bind:selectedValueArray={$AccountsInterface.account.coins}
 							on:select={() => {
