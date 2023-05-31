@@ -45,7 +45,7 @@ End Class
 
 <Obsolete("CommonPendingTransactionHandler is calling instead")>
 <WorkingPeriod(15.0)>
-<PendingTransactionHandlerDataProvider>
+<PendingTransactionHandlerDataProviderAttribute>
 Public Class PendingTransactionHandler
     Inherits HandlerBase
 
@@ -714,7 +714,7 @@ Public Class PendingTransactionHandler
 
             If te Is Nothing Then
                 te = New TransferEvent(coin, detail.txID) With {
-                        .Amount = detail.fromAmount,
+                        .amount = detail.fromAmount,
                         .From = detail.fromWallet,
                         .GasLimit = detail.gasLimit,
                         .GasPrice = detail.gasPrice,
@@ -1421,13 +1421,14 @@ Public Class PendingTransactionHandler
                                 (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso Anonymous = eAnonymousType.None) OrElse
                                 T.type = eTransactionType.Transfer) Then
                             'OrElse Wfrom.typeID <> eAccountType.IncomeWallet)
+                            Dim sourceCoin = Coins.FindCoin(T.fromCoinCode, T.fromNetwork)
                             Dim rCoin = Coins.FindCoin(T.toCoinCode, T.Network)
                             T.toAmount = If(T.toAmountFixed, T.toAmount, Await GlobalStaffing.CoinRates.ConvertAmountAsync(T.fromCoinCode, T.toCoinCode, T.fromAmount).ConfigureAwait(False))
                             T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
                             Dim customer = Await customerService.GetById(Wfrom.customerID)
-                            Dim enough As eReserveAvailability = eReserveAvailability.NotAvailable
+                            Dim enough = eReserveAvailability.NotAvailable
                             If rCoin IsNot Nothing Then
-                                enough = Await ReservePoolMgr.ReserveAvailable(reserveID, rCoin, T.toAmount, customer).ConfigureAwait(False)
+                                enough = Await ReservePoolMgr.ReserveAvailable(reserveID, rCoin, T.toAmount, sourceCoin, customer).ConfigureAwait(False)
                             End If
 
                             If Not String.IsNullOrEmpty(T.fromWalletBB) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso P.Type = eDestinationProfileType.Wallet AndAlso

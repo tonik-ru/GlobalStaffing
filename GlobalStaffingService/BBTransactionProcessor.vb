@@ -25,6 +25,7 @@ Public Class BBTransactionProcessor
     Public SendReserves As Boolean
     Protected themeURL As String
     Protected gasSpeed As String
+    Protected fromCoin As CryptoCoin
 
     Public Sub New(ThemeURL As String, T As Transaction, reserveID As Integer, toAddress As String, FiatCode As String, Optional amount As Decimal = 0, Optional finalDestination As Boolean = True)
         Me.themeURL = ThemeURL
@@ -69,6 +70,7 @@ Public Class BBTransactionProcessor
                      Dim coinList = Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)
 
                      Dim drows = GlobalStaffing.SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "' and network <> ''")
+                     fromCoin = coinList.FindCoin(T.fromCoinCode, T.fromNetwork)
                      Dim tmpCoin = coinList.FindCoin(T.fromCoinCode, drows(0)("network").ToString)
                      bbCoin = coinList.FindCoin(tmpCoin.bbCoinCode, "BB")
 
@@ -993,7 +995,7 @@ Public Class BBTransactionProcessor
         End If
 
 
-        Dim aF = (Await ReservePoolMgr.SettleReservePoolUsageFeeForTransaction(reserveID, RT.reserveWalletID, T.id, RT.amount).ConfigureAwait(False)).FeeAmountFiat
+        Dim aF = (Await ReservePoolMgr.SettleReservePoolUsageFeeForTransaction(reserveID, T.id, fromCoin, rCoin, T.fromAmount, RT.amount).ConfigureAwait(False)).FeeAmountFiat
         If aF > 0 Then
             Dim ar3 = New AccountingRegisterItem With
             {

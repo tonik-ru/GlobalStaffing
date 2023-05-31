@@ -21,7 +21,7 @@ Namespace Biz.Services
             If r Is Nothing Then
                 ' reload from cache
                 items = Await LoadItems(True)
-                r = items.First(Function(x) String.Compare(x.CoinCode, coinCode, True) = 0 AndAlso String.Compare(x.Network, network, True) = 0)
+                r = items.FirstOrDefault(Function(x) String.Compare(x.CoinCode, coinCode, True) = 0 AndAlso String.Compare(x.Network, network, True) = 0)
             End If
             Return r
         End Function
@@ -37,7 +37,7 @@ Namespace Biz.Services
         End Function
 
         Private Async Function LoadItems(Optional forceReload As Boolean = False) As Task(Of List(Of EtherToken))
-            If _loadDate + _cacheTimeout > DateTime.Now AndAlso Not forceReload Then
+            If (_loadDate + _cacheTimeout > DateTime.Now AndAlso Not forceReload) OrElse _loadDate.AddMinutes(10) > DateTime.Now Then
                 Return _data
             End If
 

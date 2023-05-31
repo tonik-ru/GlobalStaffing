@@ -56,7 +56,7 @@ Public Class WalletConsolidationConfirmationHandler
 
         'Dim totalFeeFiat = Await GetTotalFeeFiat(ctx, tx)
         Dim pl = ParametersList.Create("id", ctx.Id)
-        Dim r = Await DB.ExecuteDTAsyncV2(CN, "spConfirmConsolidationTransaction", pl.ToArray())
+        Dim r = Await DB.ExecuteDTAsyncV2(CN, "spConfirmConsolidationTransactionV2", pl.ToArray())
 
 
         'refresh balance from blockchain

@@ -199,7 +199,7 @@ Public Class TransactionDurationCheckHandler
 
         If r.ConfirmStatus <> eTransactionStatus.Unknown AndAlso r.ConfirmStatus <> t.confirmStatus Then Return False
         If (r.MinExchangeState > 0 AndAlso t.ExchangeState < r.MinExchangeState) OrElse (r.MaxExchangeState > 0 AndAlso t.ExchangeState > r.MaxExchangeState) Then Return False
-        If r.TokenId.HasValue AndAlso r.TokenId <> token.Id Then Return False
+        If r.TokenId.HasValue AndAlso r.TokenId <> token?.Id Then Return False
 
         Return True
     End Function

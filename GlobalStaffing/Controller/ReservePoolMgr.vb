@@ -3,7 +3,10 @@ Imports System.Threading.Tasks
 Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffing.Core.CacheManager
 Imports GlobalStaffing.DbAccess
+Imports GlobalStaffingCrypto.EthDTO
+Imports RightSignatureApi.Model
 Imports Soss.Client
+Imports SumSub.Enums
 
 Public Class ReservePoolMgr
     Private Shared sharedLock As New Object
@@ -119,8 +122,8 @@ Public Class ReservePoolMgr
         Return ds.Tables(0).Select().Select(Function(x) New ReservePoolSettlementRest(x)).ToList()
     End Function
 
-    Public Shared Function SettleReservePoolUsageFeeForTransaction(reserveId As Integer, reserveWalletId As Integer, documentId As Integer, amountCoin As Decimal) As Task(Of ReservePoolUsageFee)
-        Return SettleReservePoolUsageFee(reserveId, reserveWalletId, eDocumentType.Transaction, documentId, amountCoin)
+    Public Shared Function SettleReservePoolUsageFeeForTransaction(reserveId As Integer, documentId As Integer, fromCoin As CryptoCoin, toCoin As CryptoCoin, fromAmountCoin As Decimal, toAmountCoin As Decimal) As Task(Of ReservePoolUsageFee)
+        Return SettleReservePoolUsageFeeV2(reserveId, eDocumentType.Transaction, documentId, fromCoin, toCoin, fromAmountCoin, toAmountCoin)
     End Function
 
     Public Shared Async Function SettleReservePoolUsageFee(reserveId As Integer, reserveWalletId As Integer, documentTypeId As Integer, documentId As Integer, amountCoin As Decimal) As Task(Of ReservePoolUsageFee)
@@ -133,6 +136,24 @@ Public Class ReservePoolMgr
         Return dt.Select().Select(Function(x) New ReservePoolUsageFee(x)).First()
     End Function
 
+    Public Shared Async Function SettleReservePoolUsageFeeV2(reserveId As Integer, documentTypeId As Integer, documentId As Integer, fromCoin As CryptoCoin, toCoin As CryptoCoin, fromAmountCoin As Decimal, toAmountCoin As Decimal) As Task(Of ReservePoolUsageFee)
+        Dim fromToken = Await tokenService.ResolveEtherTokenAsync(fromCoin.CoinCode, fromCoin.Network).ConfigureAwait(False)
+        Dim toToken = Await tokenService.ResolveEtherTokenAsync(toCoin.CoinCode, toCoin.Network).ConfigureAwait(False)
+
+        If fromToken Is Nothing Then Throw New ApplicationException($"EtherToken not found: {fromCoin}")
+        If toToken Is Nothing Then Throw New ApplicationException($"EtherToken not found: {toCoin}")
+
+        Dim pl = ParametersList.Create("reserveId", reserveId) _
+            .Add("fromTokenId", fromToken.Id) _
+            .Add("toTokenId", toToken.Id) _
+            .Add("documentTypeId", documentTypeId) _
+            .Add("documentId", documentId) _
+            .Add("fromAmountCoin", fromAmountCoin) _
+            .Add("toAmountCoin", toAmountCoin)
+        Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spSettleReservePoolUsageFeeV2", pl.ToArray())
+        Return dt.Select().Select(Function(x) New ReservePoolUsageFee(x)).First()
+    End Function
+
     Public Shared Async Function EstimateReservePoolUsageFee(reserveId As Integer, reserveWalletId As Integer, amountCoin As Decimal) As Task(Of ReservePoolUsageFee)
         Dim pl = ParametersList.Create("reserveId", reserveId) _
                    .Add("walletId", reserveWalletId) _
@@ -142,6 +163,21 @@ Public Class ReservePoolMgr
         Return dt.Select().Select(Function(x) New ReservePoolUsageFee(x)).First()
     End Function
 
+    Public Shared Async Function EstimateReservePoolUsageFeeV2(reserveId As Integer, fromCoin As CryptoCoin, toCoin As CryptoCoin, fromAmountCoin As Decimal, toAmountCoin As Decimal) As Task(Of ReservePoolUsageFee)
+        Dim fromToken = Await tokenService.ResolveEtherTokenAsync(fromCoin.CoinCode, fromCoin.Network).ConfigureAwait(False)
+        Dim toToken = Await tokenService.ResolveEtherTokenAsync(toCoin.CoinCode, toCoin.Network).ConfigureAwait(False)
+
+        If fromToken Is Nothing OrElse toToken Is Nothing Then Return New ReservePoolUsageFee()
+
+        Dim pl = ParametersList.Create("reserveId", reserveId) _
+            .Add("fromTokenId", fromToken.Id) _
+            .Add("toTokenId", toToken.Id) _
+            .Add("fromAmountCoin", fromAmountCoin) _
+            .Add("toAmountCoin", toAmountCoin) _
+            .Add("estimate", True)
+        Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spSettleReservePoolUsageFeeV2", pl.ToArray())
+        Return dt.Select().Select(Function(x) New ReservePoolUsageFee(x)).First()
+    End Function
 
 
     <Obsolete("no more reserves", False)>
@@ -368,7 +404,7 @@ Public Class ReservePoolMgr
 
     'TODO: we need some explicit attribute for reserve rules that are exclusions
     'for example, we don't care how much of total USDT we minted for TRX network reserves
-    Public Shared Async Function ReserveAvailable(poolId As Integer, coin As CryptoCoin, amountCoin As Decimal, Optional customer As Customer = Nothing) As Task(Of eReserveAvailability)
+    Public Shared Async Function ReserveAvailable(poolId As Integer, coin As CryptoCoin, amountCoin As Decimal, sourceCoin As CryptoCoin, Optional customer As Customer = Nothing) As Task(Of eReserveAvailability)
         If IsWyrePool(poolId) Then Return False
 
         If coin.isEthBlockchain() AndAlso coin.CoinCode = "USDC" AndAlso amountCoin <= 500 Then Return eReserveAvailability.AvailableInSingleWallet
@@ -389,13 +425,19 @@ Public Class ReservePoolMgr
         Dim reserveRule = pool.ReserveRules.FirstOrDefault(Function(x) String.Compare(x.CoinCode, coin.CoinCode, True) = 0 AndAlso String.Compare(x.Network, coin.Network, True) = 0)
         Dim replenishmentAmount = If(reserveRule IsNot Nothing, reserveRule.TargetBalanceCoin, 0D)
 
+        'here we get a rule for source coin
+        'if we dont have consolidation rule, this means we can't use reserve
+        Dim sourceCoinReserveRule = pool.ReserveRules.FirstOrDefault(Function(x) String.Compare(x.CoinCode, sourceCoin.CoinCode, True) = 0 AndAlso String.Compare(x.Network, sourceCoin.Network, True) = 0)
+        Dim sourceReplenishmentAmount = If(sourceCoinReserveRule IsNot Nothing, sourceCoinReserveRule.TargetBalanceCoin, 0D)
+        Dim sourceAmount = Await CoinRates.ConvertAmountAsync(coin.CoinCode, sourceCoin.CoinCode, amountCoin).ConfigureAwait(False)
+
         Dim availableInSingleWallet = maxAvailable >= amountCoin
 
         If coin.isTronBlockchain() AndAlso Not availableInSingleWallet Then
             _log?.Info($"ReservePoolMgr.ReserveAvailable", $"Reserve not available in single wallet. Requested: {amountCoin}, BestWallet: {biggestWallet}")
         End If
 
-        If totalAvailableAmount < amountCoin AndAlso replenishmentAmount < amountCoin Then
+        If (totalAvailableAmount < amountCoin AndAlso replenishmentAmount < amountCoin) OrElse (sourceReplenishmentAmount < sourceAmount) Then
             Return eReserveAvailability.NotAvailable
         ElseIf availableInSingleWallet Then
             Return eReserveAvailability.AvailableInSingleWallet
@@ -406,7 +448,7 @@ Public Class ReservePoolMgr
 
     'do we need this? or we should use ReserveAvailable instead?
     Public Shared Async Function GetEstimatedReserve(poolId As Integer, coinCode As String, network As String, amountUsd As Decimal, transferSpeed As eTransferSpeed, Optional customer As Customer = Nothing) As Task(Of ReserveAmount)
-        Dim coin = New CryptoCoin() With {.network = network}
+        Dim coin = New CryptoCoin() With {.Network = network}
         Dim network2 = GetReserveProviderNetwork(coin, customer)
         Dim amount = Await CoinRates.GetAmountFromFiatAsync(coinCode, "USDC", amountUsd)
         Dim r = Await GetReserveV2(0, poolId, coinCode, network2, amount, amount, False, 0, 0, False)
@@ -449,13 +491,13 @@ Public Class ReservePoolMgr
             'this is for estimation
             If Not lockAmount Then
                 If w Is Nothing Then Return New List(Of ReserveAmount)()
-                Return New List(Of ReserveAmount) From {New ReserveAmount With {.amount = amount, .Wallet = w}}
+                Return New List(Of ReserveAmount) From {New ReserveAmount With {.Amount = amount, .Wallet = w}}
             End If
 
             If w IsNot Nothing Then
                 Dim a = New ReserveAmount With
-                {
-                    .amount = amount,
+{
+                    .Amount = amount,
                     .Wallet = w
                 }
 
@@ -512,8 +554,8 @@ Public Class ReservePoolMgr
             Dim rca = New ReserveConversionAmount With
             {
                 .TokenId = token.Id,
-                .amountCoin = amountCoin,
-                .poolId = poolId,
+.AmountCoin = amountCoin,
+                .PoolId = poolId,
                 .RequestTransactionId = txId,
                 .CreateDate = DateTime.Now
             }
@@ -872,9 +914,9 @@ Public Class ReservePoolMgr
         Dim acc = New ExchangeService.ExchangeAccountAuth With
         {
             .Credentials = New ExchangeService.ExchangeApi() With
-            {
-                .apiKey = apiKey,
-                .apiSecret = apiSecret
+{
+.ApiKey = apiKey,
+                .ApiSecret = apiSecret
             },
             .Exchange = ExchangeService.Exchange.SendWyre,
             .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified

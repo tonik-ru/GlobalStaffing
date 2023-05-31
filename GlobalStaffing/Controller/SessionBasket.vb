@@ -3329,8 +3329,9 @@ Public Class SessionBasket
             End If
 
             If reserveWallet IsNot Nothing Then
-                Dim amountCoin = CDec(Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(OutputCoin.CoinCode, "USDC", usdAmount)).GetAwaiter.GetResult())
-                Dim reserveUsageFee = Task.Run(Async Function() Await ReservePoolMgr.EstimateReservePoolUsageFee(Customer.ReserveID, reserveWallet.Wallet.ID, amountCoin)).GetAwaiter().GetResult().FeeAmountFiat
+                Dim toAmountCoin = CDec(Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(OutputCoin.CoinCode, "USDC", usdAmount)).GetAwaiter.GetResult())
+                Dim fromAmountCoin = CDec(Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(InputCoin.CoinCode, "USDC", usdAmount)).GetAwaiter.GetResult())
+                Dim reserveUsageFee = Task.Run(Async Function() Await ReservePoolMgr.EstimateReservePoolUsageFeeV2(Customer.ReserveID, InputCoin, OutputCoin, fromAmountCoin, toAmountCoin)).GetAwaiter().GetResult().FeeAmountFiat
                 gas += reserveUsageFee
             End If
 
