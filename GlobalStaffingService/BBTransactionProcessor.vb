@@ -630,14 +630,14 @@ Public Class BBTransactionProcessor
     End Function
 
     Private Async Function SettleReservePoolUsageFee() As Task(Of ReservePoolUsageFee)
-        Dim pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(reserveID).ConfigureAwait(False)
-        'search preffered for the coin
-        Dim preffered = pool.Wallets.FirstOrDefault(Function(x) x.Preferred AndAlso x.coinCode.ToLower = If(T.toAmountFixed, T.fromCoinCode, T.toCoinCode).ToLower AndAlso x.network.ToLower = If(T.toAmountFixed, T.fromNetwork, T.Network).ToLower)
-        If preffered Is Nothing Then
-            ' preffered not found. then get any wallet for the coin with greatest balance
-            preffered = pool.Wallets.Where(Function(x) x.coinCode.ToLower = If(T.toAmountFixed, T.fromCoinCode, T.toCoinCode).ToLower AndAlso x.network.ToLower = If(T.toAmountFixed, T.fromNetwork, T.Network).ToLower).OrderByDescending(Function(x) x.Balance).FirstOrDefault()
-            If preffered Is Nothing Then Throw New Exception("No reserves for target coin")
-        End If
+        'Dim pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(reserveID).ConfigureAwait(False)
+        ''search preffered for the coin
+        'Dim preffered = pool.Wallets.FirstOrDefault(Function(x) x.Preferred AndAlso x.coinCode.ToLower = If(T.toAmountFixed, T.fromCoinCode, T.toCoinCode).ToLower AndAlso x.network.ToLower = If(T.toAmountFixed, T.fromNetwork, T.Network).ToLower)
+        'If preffered Is Nothing Then
+        '    ' preffered not found. then get any wallet for the coin with greatest balance
+        '    preffered = pool.Wallets.Where(Function(x) x.coinCode.ToLower = If(T.toAmountFixed, T.fromCoinCode, T.toCoinCode).ToLower AndAlso x.network.ToLower = If(T.toAmountFixed, T.fromNetwork, T.Network).ToLower).OrderByDescending(Function(x) x.Balance).FirstOrDefault()
+        '    If preffered Is Nothing Then Throw New Exception("No reserves for target coin")
+        'End If
         Dim fee = Await ReservePoolMgr.SettleReservePoolUsageFeeForTransaction(reserveID, T.id, fromCoin, rCoin, T.fromAmount, T.toAmount).ConfigureAwait(False)
         Return fee
     End Function
