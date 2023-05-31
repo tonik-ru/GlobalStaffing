@@ -1,6 +1,6 @@
 {
 	"name": "bba",
-	"version": "2.3.42",
+	"version": "2.3.43",
 	"private": true,
 	"scripts": {
 		"dev": "vite dev",

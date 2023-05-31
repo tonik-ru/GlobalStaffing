@@ -234,6 +234,9 @@
 														<span class="db fs85 mfs75 lh-1 wrap">
 															{#if profile.toAddress}
 																{profile.toAddress}
+																{#if profile.destinationTransactionNote}
+																	<span class="lh-sm db fs95">MEMO: {profile.destinationTransactionNote}</span>
+																{/if}
 															{:else}
 																DYNAMIC
 															{/if}
