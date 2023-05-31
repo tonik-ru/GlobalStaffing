@@ -638,7 +638,7 @@ Public Class BBTransactionProcessor
             preffered = pool.Wallets.Where(Function(x) x.coinCode.ToLower = If(T.toAmountFixed, T.fromCoinCode, T.toCoinCode).ToLower AndAlso x.network.ToLower = If(T.toAmountFixed, T.fromNetwork, T.Network).ToLower).OrderByDescending(Function(x) x.Balance).FirstOrDefault()
             If preffered Is Nothing Then Throw New Exception("No reserves for target coin")
         End If
-        Dim fee = Await ReservePoolMgr.SettleReservePoolUsageFeeForTransaction(reserveID, preffered.ID, T.id, If(T.toAmountFixed, T.fromAmount, T.toAmount)).ConfigureAwait(False)
+        Dim fee = Await ReservePoolMgr.SettleReservePoolUsageFeeForTransaction(reserveID, T.id, fromCoin, rCoin, T.fromAmount, T.toAmount).ConfigureAwait(False)
         Return fee
     End Function
 
