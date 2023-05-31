@@ -3979,7 +3979,7 @@ Public Class PendingTransactionHandler
                         If String.IsNullOrEmpty(T.toWalletBB) AndAlso Wto IsNot Nothing AndAlso Not String.IsNullOrEmpty(Wto.bbAddress) Then
                             T.toWalletBB = Wto.bbAddress
                         End If
-                        If reserveDest OrElse Not String.IsNullOrEmpty(T.toWalletBB) AndAlso (Wto IsNot Nothing AndAlso Wto.customerID = CustomerID) Then
+                        If (reserveDest AndAlso T.type <> eTransactionType.Consolidation) OrElse Not String.IsNullOrEmpty(T.toWalletBB) AndAlso (Wto IsNot Nothing AndAlso Wto.customerID = CustomerID) Then
                             Dim taskID As Integer = 0
                             Dim bbCoin = Coins.FindCoin(toCoin.bbCoinCode, "BB")
                             Dim bbAmount As Decimal = 0
