@@ -454,7 +454,7 @@ export class Payments {
 			await this.profileSave(_PaymentsInterface.recipient, _NewProfile);
 		}
 		_PaymentsInterface.ui.wizardSkipSteps.push(2);
-		debugger;
+
 		let _Invoices = new Invoices();
 		let payInvoicePayment = await _Invoices.payInvoicePayment(this.invoiceObjectFull, false);
 		let matchedPaymentMethodCoin = payInvoicePayment.find((i) => i.coinCode === this.invoiceObject.toCoinCode);
@@ -741,7 +741,6 @@ export class Payments {
 		_PaymentsInterface.ui.doneButtonFunction = undefined;
 		_PaymentsInterface.ui.enterDynamicWalletAddress = false;
 		_PaymentsInterface.ui.enableModifyDirection = true;
-
 		// _PaymentsInterface.ui.exchangeTypesRequired = await this.checkExchangeTypesRequirement(_PaymentsInterface);
 		if (next) {
 			if (_PaymentsInterface.ui.transactionSuccess) {

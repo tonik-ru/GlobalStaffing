@@ -129,8 +129,12 @@
 				<WalletAddress address={$TransactionDetailsInterface.transaction.Account.address} shorten />
 			</div>
 
-			{#if $TransactionDetailsInterface.transaction.detailError}
-				<Note title="Transaction Issue" text={$TransactionDetailsInterface.transaction.detailError} kind="danger" />
+			{#if $TransactionDetailsInterface.transaction.detailError || $TransactionDetailsInterface.transaction.lastError}
+				<Note
+					title="Transaction Issue"
+					text={$TransactionDetailsInterface.transaction.detailError ? $TransactionDetailsInterface.transaction.detailError : $TransactionDetailsInterface.transaction.lastError}
+					kind="danger"
+				/>
 			{/if}
 
 			<div>
@@ -170,6 +174,12 @@
 						<td class="text-muted">To Amount:</td>
 						<td>
 							{FormatString.Currency($TransactionDetailsInterface.transaction.toAmount, { currency: $TransactionDetailsInterface.transaction.fromCoinCode, forceCrypto: true })}
+						</td>
+					</tr>
+					<tr>
+						<td class="text-muted">Network:</td>
+						<td>
+							{$TransactionDetailsInterface.transaction.network}
 						</td>
 					</tr>
 					<tr>

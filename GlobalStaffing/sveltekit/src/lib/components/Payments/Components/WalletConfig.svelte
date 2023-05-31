@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ToggleButton, Input, Dropdown, Label, ToggleSwitch } from '$lib/services/elements';
+	import { ToggleButton, Input, Dropdown, Label, ToggleSwitch, Note } from '$lib/services/elements';
 	import { publicTokensConsolidated } from '$lib/services/utilities/stores';
 	import { PaymentsInterface, NewProfile, type Payments } from '../services';
 
@@ -43,10 +43,13 @@
 		preselectItem={false}
 		items={$publicTokensConsolidated}
 		forceInitialRun
+		forceInitialRunIfDisabled
 		itemsConstructor="text:coinCode,value:coinCode,value2:network"
 		bind:selectedValue={$NewProfile.toCoinCode}
 		on:select={() => {
-			$NewProfile.preferredNetwork = '';
+			// if (!$PaymentsInterface.ui.editProfile) {
+			// 	$NewProfile.preferredNetwork = '';
+			// }
 			getNetworksPattern();
 			getAvailableExchangeProviders();
 		}}
@@ -80,7 +83,13 @@
 	<span class="d-flex flex-row gap-1 jc-between ai-c">
 		<Label text="Wallet Address{!$NewProfile._dynamicWallet ? ' *' : ''}" />
 		{#if !$PaymentsInterface.ui.ignoreRecipient}
-			<ToggleSwitch disabled={$PaymentsInterface.ui.editProfile} label="Dynamic Wallet" size="sm" tip="Enter wallet address at the time of each transfer." bind:checked={$NewProfile._dynamicWallet} />
+			<ToggleSwitch
+				disabled={$PaymentsInterface.ui.editProfile || $NewProfile.toCoinCode === 'XRP'}
+				label="Dynamic Wallet"
+				size="sm"
+				tip="Enter wallet address at the time of each transfer."
+				bind:checked={$NewProfile._dynamicWallet}
+			/>
 		{/if}
 	</span>
 	<Input
@@ -92,12 +101,18 @@
 	/>
 </div>
 
-{#if $NewProfile.toCoinCode !== 'XRP'}
+{#if $NewProfile.toCoinCode === 'XRP'}
 	<div class="col-12">
 		<span class="d-flex flex-row gap-1 jc-between ai-c">
-			<Label text="Destination Tag" tip="Destination tag is required by exchanges to identify your transaction" />
+			<Label
+				text="Destination Tag"
+				tip="Exchanges require a destination tag to accurately identify your transaction. However, if you're transferring to a ledger, this tag isn't necessary. In all other cases, it's essential to include it."
+			/>
 		</span>
-		<Input required bind:value={$NewProfile.destinationTransactionNote} />
+		<Input disabled={$NewProfile._dynamicWallet || $PaymentsInterface.ui.editProfile} bind:value={$NewProfile.destinationTransactionNote} />
+	</div>
+	<div class="col-12">
+		<Note title="Destination Tag Note" text="Exchanges need a destination tag for transaction identification. If transferring to a ledger, it's not needed. Otherwise, it's required." kind="warning" />
 	</div>
 {/if}
 

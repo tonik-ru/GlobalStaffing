@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { SvgIcon, Modal, ToggleButton, Input, Dropdown, SectionReveal, Steps, Step, Tip, Button, ToggleSwitch, Label, Toggle } from '$lib/services/elements';
+	import { SvgIcon, Modal, ToggleButton, Input, Dropdown, SectionReveal, Steps, Step, Tip, Button, ToggleSwitch, Label, Note } from '$lib/services/elements';
 	import { eDestinationTypes, eProfileSegments } from '$lib/services/misc/types';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { PaymentsInterface, type Payments } from './services';
@@ -95,6 +95,9 @@
 									{$PaymentsInterface.ui.dynamicWalletAddress} (DYNAMIC)
 								{/if}
 							</span>
+							{#if $PaymentsInterface.profile.data.destinationTransactionNote}
+								<span class="fs80 lh-sm wb-all overflow-y-h" style="max-height:24px;">Destination Tag: {$PaymentsInterface.profile.data.destinationTransactionNote}</span>
+							{/if}
 						{/if}
 					</div>
 					<div class="d-flex flex-column ms-auto text-end p-r mt--3 nowrap">
@@ -113,6 +116,13 @@
 			</div>
 		</div>
 	</div>
+
+	{#if $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo?.coinCode === 'XRP' && $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom.coinCode === 'XRP'}
+		<div class="wiz_transfer_estimate_ft_nb p0 mx-auto">
+			<Note title="Incompatible Route" text="Currently, we don't support transfers between XRP wallets. Please choose a different coin for the source of your transfer." kind="danger" />
+		</div>
+	{/if}
+
 	<div class="wfc minW60 mminW80 mx-auto mt-4">
 		<table class="wiz_t_estimate_tbl w100">
 			{#if !$PaymentsInterface.objects.exchangeTypes.directRoute && $PaymentsInterface.objects.exchangeTypes.exchangeTypes.length}
@@ -228,6 +238,11 @@
 	.wiz_transfer_estimate_ft {
 		border: 1px solid var(--border-color);
 		border-radius: 25px;
+		width: 100%;
+		max-width: 90%;
+	}
+
+	.wiz_transfer_estimate_ft_nb {
 		width: 100%;
 		max-width: 90%;
 	}

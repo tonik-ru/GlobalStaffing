@@ -13,6 +13,7 @@
 	import clone from 'just-clone';
 
 	export let forceInitialRun = false,
+		forceInitialRunIfDisabled = false,
 		items: any = [], // text, value, onClick
 		required = false,
 		disabled = false,
@@ -318,7 +319,7 @@
 		}
 
 		if (!userInteraction && itemsWPreselectData.length) {
-			if (items.length > 0 && !fastCompare(currentItems, items)) {
+			if (items.length > 0 && currentItems.length > 0 && !fastCompare(currentItems, items)) {
 				itemsChanged = true;
 				selectedValue = undefined;
 				selectedValue2 = undefined;
@@ -465,7 +466,7 @@
 	let lastSelectDispactValue: string | number | undefined = undefined;
 	const dispatchSelect = () => {
 		console.log(selectedValue, lastSelectDispactValue);
-		if (selectedValue === lastSelectDispactValue) return;
+		if (selectedValue === lastSelectDispactValue || (disabled && !forceInitialRunIfDisabled)) return;
 		let sendSelect = true;
 		if (selectedValue && $$props.selectedValue === selectedValue && !forceInitialRun) {
 			sendSelect = false;
@@ -668,7 +669,12 @@
 			{/if}
 		</div>
 		{#if ticket && maxShowItems && items.length > maxShowItems}
-			<span class="BBSR_trig c-p ns {moreItemsTop ? 'p-a text-end fs90' : 'p-r mt-2 AlignCenter text-center'}" on:click={() => toggleShowAll(false)} class:active={showingAllItems}>
+			<span
+				class="BBSR_trig c-p ns {moreItemsTop ? 'p-a text-end fs90' : 'p-r mt-2 AlignCenter text-center'}"
+				on:click={() => toggleShowAll(false)}
+				on:keyup={() => toggleShowAll(false)}
+				class:active={showingAllItems}
+			>
 				<span class="AlignCenter br-100 p-r t-6 z2 lh-1 d-inline-flex align-self-center flex-row ac-c jc-c gap-2">
 					<span>{!showingAllItems ? moreItemsText + ' (' + Number(items.length - maxShowItems) + ')' : lessItemsText}</span>
 					<SvgIcon icon="arrow-down" className={showingAllItems ? 'r180' : ''} size={13} />
