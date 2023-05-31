@@ -27,12 +27,14 @@
 	import { page } from '$app/stores';
 	import { LoginInterface } from '$lib/components/Login/services';
 
+	let invokeTmr: NodeJS.Timeout;
 	export const invokeServiceWorkerUpdateFlow = async () => {
 		const registration: ServiceWorkerRegistration = await getReg();
 		if (registration && registration.waiting) {
 			// let waiting Service Worker know it should became active
 			registration.waiting.postMessage('SKIP_WAITING');
-			setTimeout(() => {
+			clearTimeout(invokeTmr);
+			invokeTmr = setTimeout(() => {
 				window.location.href = window.location.href;
 			}, 500);
 		}
@@ -46,6 +48,7 @@
 		// if (dev) return;
 		await check();
 
+		clearInterval(swTmr);
 		swTmr = setInterval(async () => {
 			await check();
 		}, 1000 * 60 * 3);
@@ -55,6 +58,8 @@
 		clearInterval(swTmr);
 	});
 
+	let checkTmr: NodeJS.Timeout;
+	let checkTmr2: NodeJS.Timeout;
 	const check = async () => {
 		if ('serviceWorker' in navigator) {
 			const _registration = await getReg();
@@ -91,12 +96,16 @@
 				// detect controller change and refresh the page
 				navigator.serviceWorker.addEventListener('controllerchange', () => {
 					if (!refreshing) {
-						window.location.reload();
-						refreshing = true;
+						clearTimeout(checkTmr2);
+						checkTmr2 = setTimeout(() => {
+							window.location.reload();
+							refreshing = true;
+						}, 10);
 					}
 				});
 				if (showNotification && $page.route.id && $page.route.id.endsWith('/login')) {
-					setTimeout(async () => {
+					clearTimeout(checkTmr);
+					checkTmr = setTimeout(async () => {
 						const _LoginInterface = get(LoginInterface);
 						if (_LoginInterface && _LoginInterface.screens.login && _LoginInterface.states.login) {
 							autoUpdate = true;
