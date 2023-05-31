@@ -714,7 +714,7 @@ Public Class PendingTransactionHandler
 
             If te Is Nothing Then
                 te = New TransferEvent(coin, detail.txID) With {
-                        .amount = detail.fromAmount,
+                        .Amount = detail.fromAmount,
                         .From = detail.fromWallet,
                         .GasLimit = detail.gasLimit,
                         .GasPrice = detail.gasPrice,
@@ -1332,7 +1332,7 @@ Public Class PendingTransactionHandler
                                         Await SavePossibleTxID(T.id, te.TxID).ConfigureAwait(False)
                                     End If
                                     Dim bal = CDec(Await GetBalanceAsync(Wfrom, fromCoin).ConfigureAwait(False))
-                                    If bal < amount Then
+                                    If bal < amount OrElse (te?.LastError IsNot Nothing AndAlso te.LastError.ToString().IndexOf("Not enough funds") >= 0) Then
                                         If T.type = eTransactionType.VendorAutoPay Then
                                             pList.Add(New SqlParameter("@id", T.id))
                                             pList.Add(New SqlParameter("@customerID", CustomerID))
