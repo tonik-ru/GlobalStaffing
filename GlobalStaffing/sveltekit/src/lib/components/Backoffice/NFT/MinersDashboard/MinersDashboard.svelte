@@ -467,7 +467,7 @@
 				bind:end
 				on:refresh={() => core.handleActiveRowWidth()}
 			>
-				<div class="ffff g-r c-p" on:click={(event) => handleClick(event, index, item.id)} class:active={item.ui_active}>
+				<div class="ffff g-r c-p" on:click={(event) => handleClick(event, index, item.id)} on:keyup={(event) => handleClick(event, index, item.id)} class:active={item.ui_active}>
 					<div class="g-c wrkr_cb align-vm">
 						<CheckboxBasic
 							bind:checked={$MinersInterface.ui.checkedRows[index]['checked']}

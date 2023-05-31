@@ -117,7 +117,7 @@
 	async function handle_scroll() {
 		const scrollY = contents ? -contents.getBoundingClientRect().top : 0;
 		const old_start = start;
-		console.log('handlescroll');
+		// console.log('handlescroll');
 		let refresh = false;
 
 		let active_rows_height = 0;
