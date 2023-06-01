@@ -168,7 +168,7 @@ WHERE a.id = @appId;
 SELECT @newId = SCOPE_IDENTITY();
 
 --redirect Nft to a new app
-UPDATE dbo.customerNft SET depositAppID=@newId WHERE depositAppID=@appId;
+UPDATE dbo.customerNftDepositApps SET depositAppID=@newId WHERE depositAppID=@appId;
 
 --if @balance <> 0
 BEGIN

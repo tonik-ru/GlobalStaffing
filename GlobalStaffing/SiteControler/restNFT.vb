@@ -330,9 +330,11 @@ Public Class restNFT
             params.Add(New SqlParameter("@serialNumbers", Join(req.assets.Select(Function(x) x.SerialNumber).ToArray, ",")))
             Dim dsNFT = DB.ExecuteDS(CN, "spGetNFT", params.ToArray)
             dsNFT.Tables(0).TableName = "nft"
-            dsNFT.Tables(1).TableName = "details"
-            dsNFT.Tables(2).TableName = "customer"
-            dsNFT.Tables(6).TableName = "attachment"
+            dsNFT.Tables(1).TableName = "deposits"
+            dsNFT.Tables(2).TableName = "details"
+            dsNFT.Tables(3).TableName = "customer"
+            dsNFT.Tables(7).TableName = "attachment"
+            dsNFT.Relations.Add(New DataRelation("deposits", dsNFT.Tables("nft").Columns("id"), dsNFT.Tables("deposits").Columns("nftid")))
             If dsNFT.Tables("details").Rows.Count > 0 AndAlso dsNFT.Tables("nft")(0)("tokenID").ToString <> "" Then
                 For Each owner In req.owners
                     If dsNFT.Tables("customer").Select("customerID = " & owner.customerID).Count = 0 Then
@@ -467,7 +469,7 @@ Public Class restNFT
 
                 params.Clear()
                 params.Add(New SqlParameter("@id", -1))
-                params.Add(New SqlParameter("@depostAppID", depositAppId))
+                params.Add(New SqlParameter("@depostAppIDs", depositAppId))
                 params.Add(New SqlParameter("@type", req.nftType))
                 params.Add(New SqlParameter("@name", req.name))
                 params.Add(New SqlParameter("@details", xmlDetails))
@@ -495,9 +497,10 @@ Public Class restNFT
                 params.Add(New SqlParameter("@id", output.nftID))
                 dsNFT = DB.ExecuteDS(CN, "spGetNFT", params.ToArray)
                 dsNFT.Tables(0).TableName = "nft"
-                dsNFT.Tables(1).TableName = "details"
-                dsNFT.Tables(2).TableName = "customer"
-                dsNFT.Tables(6).TableName = "attachment"
+                dsNFT.Tables(1).TableName = "deposits"
+                dsNFT.Tables(2).TableName = "details"
+                dsNFT.Tables(3).TableName = "customer"
+                dsNFT.Tables(7).TableName = "attachment"
 
                 'attach images to assets
                 For Each R As DataRow In dsNFT.Tables("details").Rows
@@ -507,7 +510,7 @@ Public Class restNFT
             Else
                 output.depositAddress = dsNFT.Tables("nft")(0)("bankID").ToString
                 output.nftID = dsNFT.Tables("nft")(0)("id")
-                depositAppId = dsNFT.Tables("nft")(0)("depositAppID")
+                depositAppId = dsNFT.Tables("nft")(0).GetChildRows("deposits")(0)("depositAppID")
             End If
 
 
@@ -1086,8 +1089,9 @@ Public Class restNFT
             params.Add(New SqlParameter("@serialNumbers", Join(subjects.Select(Function(x) x.serialNumber).ToArray, ",")))
             Dim dsNFT = DB.ExecuteDS(CN, "spGetNFT", params.ToArray)
             dsNFT.Tables(0).TableName = "nft"
-            dsNFT.Tables(1).TableName = "details"
-            dsNFT.Tables(2).TableName = "customer"
+            dsNFT.Tables(1).TableName = "deposits"
+            dsNFT.Tables(2).TableName = "details"
+            dsNFT.Tables(3).TableName = "customer"
 
             For Each row In dsNFT.Tables("details").Rows
                 Dim asset = subjects.FirstOrDefault(Function(x) String.Compare(x.serialNumber, row("serialNumber").ToString, True) = 0)

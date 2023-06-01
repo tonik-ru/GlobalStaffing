@@ -1,10 +1,5 @@
 ﻿Public Class NFTMapping
     Public Property nftID As Integer
-    Public Property depositAppID As Integer
-    Public Property depositCustomerID As Integer
-    Public Property depositAddress As String
-    Public Property depositCoinCode As String
-    Public Property depositNetwork As String
     Public Property serviceAppID As Integer
     Public Property serviceCustomerID As Integer
     Public Property serviceAddress As String
@@ -13,6 +8,7 @@
     Public Property serviceFee As Decimal
     Public Property contractTokenId As Integer
 
+    Public Property deposits As New List(Of Deposit)
     Public Property holders As New List(Of Holder)
 
     Public Sub New()
@@ -20,10 +16,16 @@
 
     Public Sub New(R As DataRow)
         nftID = R("id")
-        depositAppID = Common.ConvertInteger(R("depositAppID"))
-        depositCustomerID = Common.ConvertInteger(R("depositCustomerID"))
-        depositCoinCode = R("depositCoinCode").ToString
-        depositNetwork = R("depositNetwork").ToString
+
+        deposits = R.GetChildRows("deposits").Select(Function(x)
+                                                         Return New Deposit With {
+                                                        .depositAppID = Common.ConvertInteger(x("depositAppID")),
+                                                        .depositCustomerID = Common.ConvertInteger(x("depositCustomerID")),
+                                                        .depositCoinCode = x("depositCoinCode").ToString,
+                                                        .depositNetwork = x("depositNetwork").ToString
+                                                        }
+                                                     End Function).ToList
+
 
         serviceAppID = Common.ConvertInteger(R("serviceAppID"))
         serviceCustomerID = Common.ConvertInteger(R("serviceCustomerID"))
@@ -55,5 +57,14 @@
         Public Property customerCoinCode As String
         Public Property customerNetwork As String
         Public Property ownership As Integer
+    End Class
+
+    Public Class Deposit
+        Public Property depositAppID As Integer
+        Public Property depositCustomerID As Integer
+        Public Property depositAddress As String
+        Public Property depositCoinCode As String
+        Public Property depositNetwork As String
+
     End Class
 End Class

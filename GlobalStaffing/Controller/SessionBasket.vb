@@ -621,7 +621,9 @@ Public Class SessionBasket
                             DS.RemotingFormat = SerializationFormat.Binary
                             DS.Tables(0).TableName = "nft"
                             DS.Tables(1).TableName = "holder"
+                            DS.Tables(2).TableName = "deposits"
                             DS.Relations.Add(New DataRelation("holder", DS.Tables("nft").Columns("id"), DS.Tables("holder").Columns("nftid")))
+                            DS.Relations.Add(New DataRelation("deposits", DS.Tables("nft").Columns("id"), DS.Tables("deposits").Columns("nftid")))
                         End Using
 
                         cache.Insert(key, DS, New CreatePolicy(1440, True), True, False)
@@ -709,17 +711,19 @@ Public Class SessionBasket
         Using CN
             Dim DS = DB.ExecuteDS(CN, "spGetNFT", params.ToArray)
             DS.Tables(0).TableName = "nft"
-            DS.Tables(1).TableName = "details"
-            DS.Tables(2).TableName = "customer"
-            DS.Tables(3).TableName = "vendorFee"
-            DS.Tables(4).TableName = "vendorFeeDetail"
-            DS.Tables(5).TableName = "tag"
-            DS.Tables(6).TableName = "attachment"
-            DS.Tables(7).TableName = "chart"
-            DS.Tables(8).TableName = "filters"
-            DS.Tables(9).TableName = "history"
-            DS.Tables(10).TableName = "historyAttachment"
-            DS.Tables(11).TableName = "task"
+            DS.Tables(1).TableName = "deposits"
+            DS.Tables(2).TableName = "details"
+            DS.Tables(3).TableName = "customer"
+            DS.Tables(4).TableName = "vendorFee"
+            DS.Tables(5).TableName = "vendorFeeDetail"
+            DS.Tables(6).TableName = "tag"
+            DS.Tables(7).TableName = "attachment"
+            DS.Tables(8).TableName = "chart"
+            DS.Tables(9).TableName = "filters"
+            DS.Tables(10).TableName = "history"
+            DS.Tables(11).TableName = "historyAttachment"
+            DS.Tables(12).TableName = "task"
+            DS.Relations.Add(New DataRelation("deposits", DS.Tables("nft").Columns("id"), DS.Tables("deposits").Columns("nftid")))
             DS.Relations.Add(New DataRelation("details", DS.Tables("nft").Columns("id"), DS.Tables("details").Columns("id")))
             DS.Relations.Add(New DataRelation("customers", DS.Tables("nft").Columns("id"), DS.Tables("customer").Columns("nftid")))
             DS.Relations.Add(New DataRelation("vendorFees", DS.Tables("nft").Columns("id"), DS.Tables("vendorFee").Columns("id")))

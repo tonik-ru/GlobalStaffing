@@ -5,7 +5,7 @@
         Public Property ContractTokenID As Integer?
         Public Property ContractAddress As String
         Public Property MintTaskID As Integer?
-        Public Property DepositAppID As Integer
+        Public Property DepositAppIDs As List(Of Integer)
         Public Property Name As String
         'Public Property Details As String
         Public Property ServiceAppID As Integer?
@@ -18,7 +18,7 @@
             ContractTokenID = r.Field(Of Integer?)("contractTokenID")
             ContractAddress = r.Field(Of String)("contractAddress")
             MintTaskID = r.Field(Of Integer?)("mintTaskID")
-            DepositAppID = r.Field(Of Integer)("depositAppID")
+            DepositAppIDs = r.GetChildRows("deposits").Select(Function(x) x.Field(Of Integer)("depositAppID")).ToList
             Name = r.Field(Of String)("name")
             'Details = r.Field(Of String)("details")
             ServiceAppID = r.Field(Of Integer?)("serviceAppID")

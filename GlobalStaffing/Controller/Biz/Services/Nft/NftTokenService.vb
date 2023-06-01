@@ -27,8 +27,11 @@ Namespace Biz.Services.Nft
             Dim pl = ParametersList.Create("id", id)
             Dim dsNFT = Await DB.ExecuteDSAsyncV2(CN, "spGetNFT", pl.ToArray).ConfigureAwait(False)
             dsNFT.Tables(0).TableName = "nft"
-            dsNFT.Tables(1).TableName = "details"
-            dsNFT.Tables(2).TableName = "customer"
+            dsNFT.Tables(1).TableName = "deposits"
+            dsNFT.Tables(2).TableName = "details"
+            dsNFT.Tables(3).TableName = "customer"
+
+            dsNFT.Relations.Add(New DataRelation("deposits", dsNFT.Tables("nft").Columns("id"), dsNFT.Tables("deposits").Columns("nftid")))
 
             Dim res = dsNFT.Tables(0).Select().Select(Function(x) New CustomerNft(x)).FirstOrDefault()
             Return res

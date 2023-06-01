@@ -367,6 +367,29 @@ begin
 end
 GO
 
+IF NOT EXISTS (SELECT * FROM sys.objects t WHERE t.object_id=OBJECT_ID('customerNftDepositApps'))
+begin
+	CREATE TABLE dbo.customerNftDepositApps
+	(
+	nftID int NOT NULL,
+	depositAppID int NOT NULL
+	)  ON [PRIMARY]
+
+	ALTER TABLE dbo.customerNftDepositApps ADD CONSTRAINT PK_customerNftDepositApps PRIMARY KEY CLUSTERED (nftID,depositAppID) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+	ALTER TABLE dbo.customerNftDepositApps ADD CONSTRAINT FK_customerNftDepositApps_customerNft FOREIGN KEY (nftID) REFERENCES dbo.customerNft (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
+	ALTER TABLE dbo.customerNftDepositApps ADD CONSTRAINT FK_customerNftDepositApps_customerApp FOREIGN KEY (depositAppID) REFERENCES dbo.customerApp (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
+
+	insert into customerNftDepositApps 
+	select id, depositAppID 
+	from customerNft 
+
+	ALTER TABLE dbo.customerNft DROP CONSTRAINT FK_customerNft_customerApp
+end
+GO
+IF EXISTS (SELECT * FROM  sys.columns c WHERE c.object_id=OBJECT_ID('customerNft') AND c.name='depositAppId') and exists(select 1 from customerNftDepositApps)
+	alter table customerNft drop column depositAppId
+GO
+
 CREATE OR ALTER VIEW [dbo].[v_ReserveSettlementV2_Rest]
 WITH SCHEMABINDING 
 AS
@@ -1800,7 +1823,7 @@ as
 		and (@locations is null or n.locationID in (select cast(value as int) from string_split(@locations,',')))
 		and (@brands is null or a.brand in (select value from string_split(@brands,',')))
 		and (@models is  null or a.name in (select value from string_split(@models,',')))
-		and (@clientApps is null or n.depositAppID in (select cast(value as int) from string_split(@clientApps,',')))
+		and (@clientApps is null or n.id in (select nftID from customerNftDepositApps where appID in (select cast(value as int) from string_split(@clientApps,','))))
 		and (@assetID is null or a.id = @assetID)
 		and (@assets is null or a.id in (select cast(value as int) from string_split(@assets,',')))
 		--and (@activeStatus is null or isnull(activeStatus,0) in (select cast(value as int) from string_split(@activeStatus,',')))
@@ -1837,13 +1860,16 @@ as
 
 
 	SELECT n.id,n.createDate,n.startDate,n.type,n.tokenID,n.contractTokenID,n.contractAddress,n.mintTaskID,
-		n.depositAppID,n.name,n.serviceAppID,n.serviceFee,n.vendorAppID,vApp.customerid 'vendorCustomerID', n.vendorFees, dApp.bankID, n.harvestData,
+		n.name,n.serviceAppID,n.serviceFee,n.vendorAppID,vApp.customerid 'vendorCustomerID', n.vendorFees, n.harvestData,
 		loc.name 'locationName',locationCost,loc.basePriceMarketPairID, 'locationID' = loc.id, 
 		n.harvestData, n.pendingBalance, n.pendingBalanceCheckDt   
 	FROM customerNft n inner join @nids as ids on n.id = ids.id
 		inner join customerNftLocation loc on loc.id = n.locationID  
-		left join customerapp dApp on dapp.id = n.depositAppID 
 		left join customerapp vApp on vApp.id = n.vendorAppID 
+
+	select dApps.nftID, dApps.depositAppID, dApp.bankID 
+	from customerNftDepositApps dApps inner join @nids as ids on dApps.nftID = ids.id
+		left join customerapp dApp on dapp.id = dApps.depositAppID 
 
 	set @msg = 'd - ' + convert(varchar(20),getdate() - @timeStamp,114)
 	print @msg
@@ -1985,11 +2011,13 @@ as
 			and (@ownerCustomerID is null or app.customerID = @ownerCustomerID)
 			and (@ownerCustomerIDs is null or app.customerID in (select value from string_split(@ownerCustomerIDs,',')))
 			and a.deleteDate is null
+			and loc.hostingSpaces > 0
 		union
 
 		select distinct type=4,cast(c.id as varchar(20)), 'user' = u.fname + ' ' + u.lname, 'parent'='','tag2'=isnull(clientAdd.name,c.name  )
 		from customerApp app 
-			inner join customerNft n on n.depositAppID = app.id 
+			inner join customerNftDepositApps dApps on dApps.depositAppID = app.id 
+			inner join customerNft n on n.id = dApps.nftID 
 			inner join customerNftAsset a on n.id = a.nftID 
 			inner join customerAppNft an on n.id = an.nftID 
 			--inner join customerNftLocation loc on loc.id = n.locationID  
@@ -3359,7 +3387,7 @@ ALTER proc [dbo].[spSaveNFT]
 @contractTokenID int = null,
 @contractAddress nvarchar(64) = null,
 @mintTaskID int = null,
-@depostAppID int = null,
+@depostAppIDs nvarchar(max) = null,
 @name nvarchar(200) = null,
 @details xml = null,
 @vendorAppID int = null,
@@ -3410,10 +3438,15 @@ begin
 	end
 
 
-	insert into customerNft (createDate,type,tokenID, contractTokenID,contractAddress,mintTaskID,depositAppID,name,vendorAppID,vendorFees,serviceFee,serviceAppID,startDate,locationId,locationCost, customerID)
-	select getdate(), @type, @tokenID, @contractTokenID, @contractAddress, @mintTaskID, @depostAppID, @name, @vendorAppID,@vendorFees,@serviceFee,@serviceAppID,@startDate,@locationID,@locationCost, @customerID
+	insert into customerNft (createDate,type,tokenID, contractTokenID,contractAddress,mintTaskID,name,vendorAppID,vendorFees,serviceFee,serviceAppID,startDate,locationId,locationCost, customerID)
+	select getdate(), @type, @tokenID, @contractTokenID, @contractAddress, @mintTaskID, @name, @vendorAppID,@vendorFees,@serviceFee,@serviceAppID,@startDate,@locationID,@locationCost, @customerID
 	
 	select @id = SCOPE_IDENTITY()  
+
+	if isnull(@depostAppIDs,'') != ''
+		insert into  customerNftDepositApps (nftID,depositAppID) 
+		select @id, cast(value as int)
+		from string_split(@depostAppIDs,',')
 
 	if @id > 0
 	begin
@@ -3455,12 +3488,12 @@ begin
 	end
 end
 else
+begin
 	update customerNft set
 		TokenID = isnull(@tokenID,TokenID),
 		contractTokenID  = isnull(@contractTokenID,contractTokenID),
 		contractAddress = isnull(@contractAddress,contractAddress), 
 		mintTaskID = isnull(@mintTaskID,mintTaskID),
-		depositAppID = isnull(@depostAppID,depositAppID),
 		name = isnull(@name,name),
 		vendorFees = isnull(@vendorFees,vendorFees),
 		harvestData = isnull(@harvestData,harvestData),
@@ -3471,6 +3504,15 @@ else
 		pendingBalanceCheckDt = isnull(@pendingBalanceCheckDt,pendingBalanceCheckDt)
 	where id = @id 
 
+	if isnull(@depostAppIDs,'') != ''
+	begin
+		delete from customerNftDepositApps where nftID = @id
+
+		insert into  customerNftDepositApps (nftID,depositAppID) 
+		select @id, cast(value as int)
+		from string_split(@depostAppIDs,',')
+	end
+end
 
 select id, customerID from customerNFT where id  = @id
 GO
@@ -4510,7 +4552,8 @@ BEGIN
         INNER JOIN dbo.nftIncomeDistribution nid ON nid.nftIncomeId = ni.id
         INNER JOIN dbo.customerNft n ON n.id = ni.tokenId
 		inner join (select masterCustomerID, min(nftDistributionProfileID) id from theme group by masterCustomerID) as th on th.masterCustomerID = ni.serviceCustomerId 
-        INNER JOIN vCustomerApp appFrom ON appFrom.id = n.depositAppID
+		inner join dbo.customerNftDepositApps dApps on n.id = dApps.nftID 
+        INNER JOIN vCustomerApp appFrom ON appFrom.id = dApps.depositAppID 
 		INNER JOIN vCustomerApp appTo ON appTo.id = nid.customerAppID 
         INNER JOIN dbo.etherToken t ON t.id = ni.etherTokenId
     WHERE nid.id = @nftIncomeDistributionId
@@ -5852,13 +5895,22 @@ AS
 		select @profileID=id, @incomingName = name from destinationProfile where customerID= @customerID and profileType = 1 and deleteDate is null and (incomingWallet = isnull(@fromWallet,@fromWalletBB) or (@fromWalletBB != '' and incomingWallet = @fromWalletBB))
 		if @profileID is null
 		begin
-			declare @cAppID int
+			declare @cAppID int, @nftID int
 			select @cAppID = id from customerApp where customerID != @customerID and bankID = @fromWallet or (@fromWalletBB != '' and bbWallet = @fromWalletBB)
 			if @cAppID is not null
 			begin
 				declare @addressID int, @cName nvarchar(200)
 				select @addressID = addressID from destinationProfile where incomingTransfer=1 and customerID= @customerID and profileType = 1 and deleteDate is null
-				select @cName = name from customer where id = (select customerid from customerApp where id = @cAppID)
+
+				--check if its nft distribution and not just regular income
+				select @nftID = n.id, @cName = left('Distribution (' + cast(n.id as varchar(20)) + ') ' + n.name ,200)
+				from customerNft n inner join nftIncome i on n.id = i.tokenId 
+					inner join nftIncomeDistribution d on i.id = d.nftIncomeId 
+					inner join transactions t on t.id = d.transactionId 
+				where t.txIDBB = @txIDBB and t.type != 1 and t.notes like 'NFT income distribution. Id: %'
+
+				if isnull(@nftID ,0) = 0
+					select @cName = name from customer where id = (select customerid from customerApp where id = @cAppID)
 
 				insert into destinationProfile(customerID,addressID,profileType,name,destinationWallet,toCoinCode,createDate,incomingWallet)      
 				select @customerID,@addressID,1,'income ' + @cName,isnull(@fromWallet,@fromWalletBB),bankName,getdate(),isnull(@fromWallet,@fromWalletBB)
@@ -7031,10 +7083,12 @@ begin
 	if @createLinkNftID > 0
 	begin
 		declare @distName nvarchar(100), @distAddressId int, @distWallet nvarchar(200), @distCoin nvarchar(20)
-
-		select @distName = case when nft.type = 1 then 'Coin Mining' else 'income ' + c.name end, @distWallet = bankid, @distCoin = bankName 
-		from customerApp app inner join customernft nft on nft.depositAppID = app.id
-		inner join customer c on c.id = app.customerID 
+		
+		select @distName = left('Distribution (' + cast(nft.id as varchar(20)) + ') ' + nft.name ,200) ,
+			   @distWallet = bankid, @distCoin = bankName 
+		from customerApp app 
+			inner join customerNftDepositApps dApps on app.id = dApps.depositAppID and app.bankName = @bankName 
+			inner join customernft nft on nft.id = dApps.nftID 
 		where nft.id = @createLinkNftID
 
 		insert into customerAddress(customerID, company, name,createDate,type) 
@@ -9243,4 +9297,144 @@ BEGIN
     SELECT 0.0 SettlementAmountCoin
        ,@totalSettlementFeeAmount FeeAmountFiat;
 END;
+GO
+
+ALTER proc [dbo].[spGetBbCreditCustomers]
+@customerID int
+as
+
+if @customerID in (195) --wattumOne
+	select distinct c.id, 'user' = u.fname + ' ' + u.lname, 'customer' =c.name  from customerApp app 
+		inner join customerNftDepositApps dApps on dApps.depositAppID = app.id 
+		inner join customerNft n on n.id = dApps.nftID 
+		inner join customerAppNft an on n.id = an.nftID 
+		inner join customerNftLocation loc on loc.id = n.locationID 
+		inner join customer c on c.id = an.customerID 
+		inner join users u on c.masterUserID = u.id 
+	where n.customerID = @customerID 
+	order by 2
+GO
+
+ALTER proc [dbo].[spGetNFTLookup]
+as
+	select
+		nft.id,
+		'serviceAppID' = aF.id ,
+		'serviceCustomerID' = aF.customerID, 
+		'serviceAddress' = aF.bankID,
+		'serviceCoinCode' = aF.bankName,
+		'serviceNetwork' = aF.network,
+		nft.serviceFee,
+		nft.contractTokenID
+	from customerNft nft
+		left join customerApp aF on nft.serviceAppID = af.id 
+
+	select 
+		c.nftid,
+		'customerAppID' = aC.id ,
+		'customerCustomerID' = aC.customerID, 
+		'customerAddress' = aC.bankID,
+		'customerCoinCode' = aC.bankName,
+		'customerNetwork' = aC.network,
+		c.ownership
+	from customerNft nft
+		inner join customerAppNft c on nft.id = c.nftID 
+		inner join customerApp aC on c.appID = aC.id 
+
+
+	select dApp.nftID,
+		'depositAppID' = aD.id ,
+		'depositCustomerID' = aD.customerID, 
+		'depositAddress' = aD.bankID,
+		'depositCoinCode' = aD.bankName,
+		'depositNetwork' = aD.network
+	from customerApp aD inner join customerNftDepositApps dApp on dApp.depositAppID = aD.id
+GO
+
+ALTER proc [dbo].[spGetNFTClients]
+@customerID int
+as
+select distinct c.id, 'user' = u.fname + ' ' + u.lname, 'customer' =c.name, loc.name 'locationName', n.id 'nftID', n.name   
+from customerApp app 
+	inner join customerNftDepositApps dApps on app.id = dApps.depositAppID 
+	inner join customerNft n on n.id = dApps.nftID 
+	inner join customerAppNft an on n.id = an.nftID 
+	inner join customerNftLocation loc on loc.id = n.locationID 
+	inner join customer c on c.id = an.customerID 
+	inner join users u on c.masterUserID = u.id 
+where n.customerID = @customerID 
+order by 2
+GO
+
+ALTER proc [dbo].[spGetNftInvoiceAddreessLookup]
+@customerID int
+as
+		select distinct 
+			c.id 'customerID', 
+			addr.id 'addressID',
+			addr.name 'adressName', 
+			clientAcc.id 'clientAccID',
+			clientApp.id 'clientAppID',
+			clientApp.bankid 'clientBankID',
+			clientApp.bankName 'clientBankName',
+			clientApp.network, 
+			clientApp.bbWallet,
+			clientP.id 'clientProfileID'
+		from customerApp app 
+			inner join customerNftDepositApps dApps on app.id = dApps.depositAppID 
+			inner join customerNft n on n.id = dApps.nftID 
+			inner join customerNftAsset a on n.id = a.nftID 
+			inner join customerAppNft an on n.id = an.nftID 
+			inner join customer c on c.id = an.customerID 
+			inner join customerApp clientAppPrep on clientAppPrep.id = an.appID 
+			inner join customerApp clientApp on clientApp.bankID = clientAppPrep.bankID and clientApp.bankName != '' and clientApp.deleteDate is null and clientApp.archiveDate is null
+			inner join destinationProfile p on p.customerID = @customerID and p.incomingWallet = clientApp.bankID 
+			inner join customerAddress addr on addr.id = p.addressID 
+			inner join customerAccount clientAcc on clientAcc.appGroupID = clientApp.groupID 
+			left join destinationProfile clientP on clientP.customerID = c.id and clientP.name = 'Service Fee' and clientP.deleteDate is null
+		where n.customerID = @customerID
+GO
+
+ALTER proc [dbo].[spGetNFTTags]
+@customerID int
+as
+select 
+	t.id,
+	t.tag,
+	t.displayOrder,
+	t.color,
+	t.icon,
+	t.dueDate,
+	'count' = count( * )
+from nftTags t left join nftTag ta on t.id = ta.assetID 
+where t.customerID = @customerID 
+group by t.id, t.tag,t.displayOrder,t.color,t.icon,t.dueDate
+order by isnull(t.displayOrder,100000), t.tag 
+
+select distinct a.brand 
+from customerNftAsset a inner join customerNft n on n.id = a.nftID 
+where n.customerID = @customerID and isnull(brand,'') != '' 
+order by brand
+
+select distinct a.brand,a.name 
+from customerNftAsset a inner join customerNft n on n.id = a.nftID 
+where n.customerID = @customerID and isnull(a.name,'') != '' 
+order by name
+
+select loc.id,loc.name 
+from customerNftLocation loc  left join customerNft n on loc.id = n.locationID 
+where n.customerID = @customerID
+order by name
+
+--select distinct app.id, app.name from customerApp app inner join customerNft n on n.depositAppID = app.id order by app.name 
+select distinct c.id, 'user' = u.fname + ' ' + u.lname, 'customer' =c.name, loc.name 'locationName', n.id 'nftID'  
+from customerApp app 
+	inner join customerNftDepositApps dApps on app.id = dApps.depositAppID 
+	inner join customerNft n on n.id = dApps.nftID 
+	inner join customerAppNft an on n.id = an.nftID 
+	inner join customerNftLocation loc on loc.id = n.locationID 
+	inner join customer c on c.id = an.customerID 
+	inner join users u on c.masterUserID = u.id 
+where n.customerID = @customerID 
+order by 2
 GO
