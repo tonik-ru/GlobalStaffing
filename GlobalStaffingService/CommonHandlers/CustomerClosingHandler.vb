@@ -164,7 +164,8 @@ Public Class CustomerClosingHandler
             Await UpdateWithdrawFee(cc).ConfigureAwait(False)
             Logger.Info("CustomerClosingHandler", $"ClosingId: {cc.Id}, EstimatedWithdrawalFeeFiat: {cc.EstimatedWithdrawalFeeFiat}")
         End If
-
+        Dim feeFunds = SessionBasket.AvailableFeeFunds(cc.CustomerId)
+        cc.GasStationBalanceFiat = CDec(feeFunds.Value) - CDec(feeFunds.Value2)
         Dim additionalFeeFundsNeeded = cc.EstimatedWithdrawalFeeFiat - cc.GasStationBalanceFiat
         If additionalFeeFundsNeeded > 0 Then
             Dim cust = Await _custService.GetById(cc.CustomerId).ConfigureAwait(False)
@@ -174,6 +175,8 @@ Public Class CustomerClosingHandler
             Dim bal = Await GetAppBalance(app).ConfigureAwait(False)
             If bal.AmountCoin < additionalFeeFundsNeeded Then
                 Await SendToPrimaryForGas(cc, additionalFeeFundsNeeded).ConfigureAwait(False)
+                cc.GasStationTransactionId = Await CreateGasReplenishment(cc, cust, additionalFeeFundsNeeded).ConfigureAwait(False)
+                Await _custClosingService.SaveAsync(cc).ConfigureAwait(False)
                 Return
             End If
 
@@ -185,15 +188,19 @@ Public Class CustomerClosingHandler
 
     'send funds to destination wallets
     Private Async Function ProcessStep2(cc As CustomerClosing) As Task
+        If Await GasTransactionReady(cc).ConfigureAwait(False) = False Then Return
         LoadAppsForCustomer(cc.CustomerId)
+        Dim cust = Await _custService.GetById(cc.CustomerId).ConfigureAwait(False)
+        Dim incomingWallet = GetPrimaryAccount(cust)
 
         For Each d In cc.Details
-            If d.TransactionId.HasValue Then
-                Dim tx = Await _transactionsService.GetTransactionById(d.TransactionId.Value, cc.CustomerId).ConfigureAwait(False)
-                If tx.confirmStatus <> eTransactionStatus.Cancelled Then
-                    Continue For
-                End If
-            End If
+            If d.TransactionId.HasValue Then Continue For
+            'If d.TransactionId.HasValue Then
+            '    Dim tx = Await _transactionsService.GetTransactionById(d.TransactionId.Value, cc.CustomerId).ConfigureAwait(False)
+            '    If tx.confirmStatus <> eTransactionStatus.Cancelled Then
+            '        Continue For
+            '    End If
+            'End If
 
             Dim app = _apps.FirstOrDefault(Function(x) x.ID = d.CustomerAppId)
             If app Is Nothing Then
@@ -201,10 +208,14 @@ Public Class CustomerClosingHandler
                 Return
             End If
 
+            If app.ID = incomingWallet.AppID Then Continue For
+
             Dim ab = Await GetAppBalance(app).ConfigureAwait(False)
             Dim amountCoin = ab.AmountCoin
             If amountCoin <= 0 Then Continue For ' Customer pays transaction fee. send even if amount less than fee.
-            d.AmountCoin = amountCoin
+            'd.AmountCoin = amountCoin
+            d.BalanceAmountCoin = amountCoin
+            d.BalanceAmountFiat = Await CoinRates.ConvertAmountAsync(app.bankName, cust.fiatCode, amountCoin).ConfigureAwait(False)
 
             Await CreateTransferToExternal(app, d).ConfigureAwait(False)
         Next
@@ -217,11 +228,16 @@ Public Class CustomerClosingHandler
         If cc.Dt.AddMinutes(5) > DateTime.Now Then Return
         Dim allConfirmed = True
         Dim stepback = False
+        Dim cust = Await _custService.GetById(cc.CustomerId).ConfigureAwait(False)
+        Dim incomingWallet = GetPrimaryAccount(cust)
+
         For Each d In cc.Details
+            If d.TransactionId.HasValue = False Then Continue For
+            If d.CustomerAppId = incomingWallet.AppID AndAlso (d.TransactionId.HasValue = False OrElse d.TransactionId.Value = 0) Then Continue For
             Dim tx = Await _transactionsService.GetTransactionById(d.TransactionId.Value, cc.CustomerId).ConfigureAwait(False)
             If tx.confirmStatus = eTransactionStatus.Complete Then
-                d.AmountCoin = tx.fromAmount
-                d.AmountFiat = tx.fromAmountFiat
+                d.AmountCoin = tx.toAmount
+                d.AmountFiat = tx.toAmountFiat
                 Dim pl = ParametersList.Create("id", d.Id) _
                     .Add("amountCoin", d.AmountCoin) _
                     .Add("amountFiat", d.AmountFiat)
@@ -229,16 +245,39 @@ Public Class CustomerClosingHandler
                 Await SaveCustomerClosingDetailsAsync(pl).ConfigureAwait(False)
             ElseIf tx.confirmStatus = eTransactionStatus.Cancelled Then
                 stepback = True
+                'allConfirmed = False
+                'TODO move wallet to reserve pool if closing transaction was cancelled and log this
             Else
                 allConfirmed = False
             End If
         Next
-        If stepback Then
-            cc.ConfirmStatus = eCustomerClosingStatus.Step2
-            Await _custClosingService.SaveStatus(cc).ConfigureAwait(False)
-            Return
-        End If
+        'If stepback Then
+        '    cc.ConfirmStatus = eCustomerClosingStatus.Step2
+        '    Await _custClosingService.SaveStatus(cc).ConfigureAwait(False)
+        '    Return
+        'End If
         If Not allConfirmed Then Return
+
+        LoadAppsForCustomer(cc.CustomerId)
+
+        For Each d In cc.Details
+            If d.TransactionId.HasValue Then Continue For
+
+            Dim app = _apps.FirstOrDefault(Function(x) x.ID = d.CustomerAppId)
+            If app Is Nothing Then
+                Logger.Log("CustomerClosingHandler", New Exception($"App not found. Id: {d.CustomerAppId}, CustomerId: {cc.CustomerId}"))
+                Return
+            End If
+
+            Dim ab = Await GetAppBalance(app).ConfigureAwait(False)
+            Dim amountCoin = ab.AmountCoin
+            If amountCoin <= 0 Then Continue For ' Customer pays transaction fee. send even if amount less than fee.
+            'd.AmountCoin = amountCoin
+
+            Await CreateTransferToExternal(app, d).ConfigureAwait(False)
+            Return
+        Next
+
 
         Logger.Info("CustomerClosingHandler", $"Closing Id: {cc.Id}. All txs finished")
         cc.ConfirmStatus = eCustomerClosingStatus.Step4
@@ -335,6 +374,14 @@ Public Class CustomerClosingHandler
 
     End Function
 
+    Private Async Function GasTransactionReady(cc As CustomerClosing) As Task(Of Boolean)
+        If cc.GasStationTransactionId.HasValue = False OrElse cc.GasStationTransactionId.Value = 0 Then Return True
+        Dim T = Await _transactionsService.GetTransactionById(cc.GasStationTransactionId.Value, cc.CustomerId).ConfigureAwait(False)
+        If T.confirmStatus = eTransactionStatus.Complete OrElse T.confirmStatus = eTransactionStatus.Cancelled Then Return True
+        Return False
+    End Function
+
+
     Private Async Function SumSubDelete(cc As CustomerClosing) As Task
         Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetUnusedApplicant", {New SqlParameter("@customerID", cc.CustomerId)}).ConfigureAwait(False)
         Dim applicantID As String = GlobalStaffing.Common.ConvertString(dt.Rows(0)("applicantID"))
@@ -342,7 +389,12 @@ Public Class CustomerClosingHandler
         Dim appToken = ConfigurationManager.AppSettings.Item("sumSubToken")
         Dim appSecret = ConfigurationManager.AppSettings.Item("subSubSecret")
         Dim sumSubClient As SumSubClient = New SumSubClient(appToken, appSecret, ("0" = ConfigurationManager.AppSettings.Item("sumSubEnv")))
-        Await sumSubClient.ChangingTopLevelInfoAsync(applicantID, delete:=True).ConfigureAwait(False)
+        Try
+            Await sumSubClient.ChangingTopLevelInfoAsync(applicantID, delete:=True).ConfigureAwait(False)
+        Catch ex As Exception
+            If ex.Message.IndexOf($"Applicant with id {applicantID} not found") >= 0 Then Return
+            Throw New Exception("Error when deleting sumsub applicant", ex)
+        End Try
     End Function
 
     Private Async Function DeleteCustomer(id As Integer) As Task
@@ -378,9 +430,9 @@ Public Class CustomerClosingHandler
     End Function
 
     Private Async Function GetCustomerAccounts(id As Integer) As Task(Of DataRow())
-        Dim p As New RegularCustomerHandlerDataProvider
-        Dim chd = Await p.GetData(id, False).ConfigureAwait(False)
-        Return chd.Customers.FirstOrDefault(Function(x) GlobalStaffing.Common.ConvertInteger(x("id")) = id).GetChildRows("CustomerAccounts").ToArray()
+        Dim pl1 = ParametersList.Create("id", id)
+        Dim dt = Await DB.ExecuteDTAsyncV2(CN, "select id from customerAccount where customerID=@id and deleteDate is null;", pl1).ConfigureAwait(False)
+        Return dt.Select()
     End Function
 
     Private Async Function DeleteProfile(id As Integer) As Task
@@ -423,6 +475,43 @@ Public Class CustomerClosingHandler
         Return True
     End Function
 
+    Private Async Function CreateGasReplenishment(cc As CustomerClosing, cust As Customer, amount As Decimal) As Task(Of Integer)
+        Dim incomingWallet = GetPrimaryAccount(cust)
+        Dim dstProfile = (Await SessionBasket.ProfilesForCustomerAsync(cust.ID).ConfigureAwait(False)).Tables(0).Select("incomingTransfer=1").Select(Function(x) New DestinationProfile(x)).First()
+
+        Dim pl1 = ParametersList.Create("id", 0) _
+            .Add("customerID", cust.ID) _
+            .Add("fromWallet", incomingWallet.Address) _
+            .Add("toWallet", cust.FeeServiceWallet) _
+            .Add("fromCoinCode", incomingWallet.CoinCode()) _
+            .Add("toCoinCode", incomingWallet.CoinCode()) _
+            .Add("toAmount", amount) _
+            .Add("fromNetwork", incomingWallet.Network()) _
+            .Add("network", incomingWallet.Network()) _
+            .Add("type", eTransactionType.ServiceReplenish) _
+            .Add("confirmStatus", eTransactionStatus.Pending) _
+            .Add("confirmDate", Now) _
+            .Add("destinationProfileID", dstProfile.ID) _
+            .Add("transactionSpeeed", eTransferSpeed.Immediate) _
+            .Add("toAmountFixed", True) _
+            .Add("createBy", DBNull.Value) _
+            .Add("notes", $"Closing: {cc.Id} Send to gas account")
+
+        If String.IsNullOrEmpty(incomingWallet.bbWallet) = False Then
+            pl1.Add("fromWalletBB", incomingWallet.bbWallet)
+        End If
+        Dim bbW = Await WalletPoolMgr.bbWallet(cust.FeeServiceWallet, incomingWallet.CoinCode).ConfigureAwait(False)
+        If bbW IsNot Nothing Then
+            pl1.Add("toWalletBB", bbW.BBaddress)
+        End If
+
+        Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spSaveTransaction", pl1).ConfigureAwait(False)
+        Dim transactionId = dt.Rows(0).Field(Of Integer)("id")
+
+
+        Return transactionId
+    End Function
+
     Private Async Function FindBestWalletForGas(cust As Customer, amount As Decimal, onlyUsdc As Boolean) As Task(Of Account)
         For Each w In cust.Accounts.Where(Function(x) (x.Type = eAccountType.StorageWallet Or x.Type = eAccountType.IncomeWallet) AndAlso ((x.CoinCode() = "USDC" AndAlso x.Network() = CryptoCoin.NetworkEth And onlyUsdc) Or onlyUsdc = False))
             Dim app = _apps.First(Function(x) x.ID = w.AppID)
@@ -456,6 +545,9 @@ Public Class CustomerClosingHandler
             .Add("confirmStatus", eTransactionStatus.Pending) _
             .Add("notes", $"Closing: {cc.Id} Send to Primary wallet")
 
+        If String.IsNullOrEmpty(incomingWallet.bbWallet) = False Then
+            pl1.Add("toWalletBB", incomingWallet.bbWallet)
+        End If
         If String.IsNullOrEmpty(acc.bbWallet) = False Then
             pl1.Add("fromWalletBB", acc.bbWallet)
         End If
@@ -503,6 +595,7 @@ Public Class CustomerClosingHandler
            .Add("notes", $"Closing account {cust.Name}, gas refund")
 
         Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spSaveTransaction", pl1).ConfigureAwait(False)
+        Await PendingTransactionHandler.InsertTransactionFeeAsync(cc.CustomerId, 0, 0, -amount, -amount, eTransactrionFeeType.AccountClosing, "", 0, 0).ConfigureAwait(False)
         'dt.Rows(0).Field(Of Integer)("id")
         cc.ConfirmStatus = eCustomerClosingStatus.Step5
     End Function
@@ -526,9 +619,13 @@ Public Class CustomerClosingHandler
             .Add("network", app.Network) _
             .Add("transactionSpeeed", eTransferSpeed.Immediate) _
             .Add("fromAmount", -100) _
+            .Add("fromAmountFixed", True) _
             .Add("createBy", DBNull.Value) _
             .Add("confirmStatus", eTransactionStatus.Pending) _
             .Add("notes", If(String.IsNullOrEmpty(notes), $"Customer closing", notes))
+        If String.IsNullOrEmpty(app.bbWallet) = False Then
+            pl1.Add("fromWalletBB", app.bbWallet)
+        End If
 
         Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spSaveTransaction", pl1).ConfigureAwait(False)
         Dim transactionId = dt.Rows(0).Field(Of Integer)("id")
@@ -536,10 +633,7 @@ Public Class CustomerClosingHandler
 
         If det.Id > 0 Then
 
-            Dim pl = ParametersList.Create("id", det.Id) _
-                .Add("transactionId", det.TransactionId)
-
-            Await SaveCustomerClosingDetailsAsync(pl).ConfigureAwait(False)
+            Await _custClosingService.SaveDetailsAsync(det).ConfigureAwait(False)
 
             Logger.Info("CustomerClosingHandler", $"Created tx id: {det.TransactionId}, CustomerClosing Id: {det.CustomerClosingId}, Amount: -100")
         Else
@@ -554,7 +648,7 @@ Public Class CustomerClosingHandler
             .Add("toWallet", primaryWallet)
 
         Dim ds = Await DB.ExecuteDSAsync(CN, "spGetTransactions", pl).ConfigureAwait(False)
-        Dim txs = ds.Tables(0).Select("confirmStatus<>3").Select(Function(x) New Transaction(Nothing, x)) _
+        Dim txs = ds.Tables(0).Select("confirmStatus not in(2,3)").Select(Function(x) New Transaction(Nothing, x)) _
             .Where(Function(x) x.notes IsNot Nothing AndAlso x.notes.Contains($"Closing: {cc.Id} Send to Primary wallet")) _
             .ToList()
         Return txs

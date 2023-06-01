@@ -5,4 +5,5 @@
     Gas = 3
     Adjustment = 4  'used in spSaveTransaction
     ServiceFee = 5
+    AccountClosing = 6
 End Enum
