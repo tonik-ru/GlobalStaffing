@@ -132,7 +132,7 @@
 			{#if $TransactionDetailsInterface.transaction.detailError || $TransactionDetailsInterface.transaction.lastError}
 				<Note
 					title="Transaction Issue"
-					text={$TransactionDetailsInterface.transaction.detailError ? $TransactionDetailsInterface.transaction.detailError : $TransactionDetailsInterface.transaction.lastError}
+					text={$TransactionDetailsInterface.transaction.lastError ? $TransactionDetailsInterface.transaction.lastError : $TransactionDetailsInterface.transaction.detailError}
 					kind="danger"
 				/>
 			{/if}

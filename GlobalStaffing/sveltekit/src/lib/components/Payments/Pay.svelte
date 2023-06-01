@@ -49,6 +49,9 @@
 	<div id="wiz_transfer" class="row g-4 g-md-3">
 		{#if !$PaymentsInterface.ui.transactionSuccess}
 			{#if $PaymentsInterface.ui.wizardStep == 1}
+				<!-- <div class="col-12">
+					<ToggleButton label="Type of payment" buttonClass="nowrap" iconSize={15} spread items={$PaymentsInterface.ui.wizardStepsBar.payOptions} />
+				</div> -->
 				<div class="col-12">
 					<Dropdown size="xl" search required placeholder="Select Source" accounts={sourceAccounts} label="Source of payment" bind:selectedValue={$PaymentsInterface.transactionInput.fromAccountID} />
 					<!-- PAY only allowed to be made from income and storage wallets! type 1 and 2-->

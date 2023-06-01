@@ -1559,6 +1559,7 @@ declare global {
 	}
 
 	interface iCreateTransactionPayload {
+		allowedSlippage: number;
 		authentication_atempt: number;
 		authentication: any;
 		fromAccountID: number;

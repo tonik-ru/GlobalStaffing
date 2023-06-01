@@ -78,6 +78,12 @@ class PaymentMethods extends PaymentMethodsObjects {
 				{ text: 'Transfer', value: 0, icon: 'exchange' },
 				{ text: 'Pay Someone', value: 1, icon: 'bolt' }
 			],
+			// payOptions: [
+			// 	{ text: 'Crypto', value: 1, icon: 'exchange' },
+			// 	{ text: 'Wire', value: 2, icon: 'exchange' },
+			// 	{ text: 'Bank Withdrawal', value: 3, icon: 'exchange' },
+			// 	{ text: 'Pay Bills', value: 4, icon: 'exchange' }
+			// ],
 			transfer: [
 				{ text: 'Sending Amount', value: 1 },
 				{ text: 'Receiving Amount', value: 2 }
@@ -114,6 +120,7 @@ class PaymentMethods extends PaymentMethodsObjects {
 	};
 
 	transactionInput: iCreateTransactionPayload = {
+		allowedSlippage: 0.1,
 		authentication_atempt: 0,
 		authentication: {},
 		fromAccountID: 0,

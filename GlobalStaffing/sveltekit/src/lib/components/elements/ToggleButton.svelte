@@ -37,7 +37,7 @@
 		preserveSelectedValue = false,
 		allowDeselect = false,
 		coins = false,
-		iconPosition: string = nav ? 'left' : '', //left
+		iconPosition: 'left' | '' = nav ? 'left' : 'left', //left
 		iconSize: number = nav ? 18 : 22,
 		hideIcons: boolean = false,
 		maxShowItems: number = 0,

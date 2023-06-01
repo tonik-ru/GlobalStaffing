@@ -227,8 +227,8 @@
 				<div class="col-12">
 					<Button
 						kind="default round"
-						text="Add Bank Information"
-						sub="Optional"
+						text="Add Wire Information"
+						sub="Optional (required for wire transfers only)"
 						size="md"
 						className="w55 mw100 px-4 py-2"
 						textAlign="left"

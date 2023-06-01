@@ -102,7 +102,7 @@ class AccountsMethods {
 		},
 
 		authentication_atempt: 0,
-		authentication: {} as tUserAuthenticationInput,
+		authentication: {} as iUserAuthenticationInput,
 		wallet_id: 0,
 
 		editItem: {},

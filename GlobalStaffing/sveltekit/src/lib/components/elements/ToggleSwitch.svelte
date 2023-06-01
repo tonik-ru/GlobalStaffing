@@ -18,7 +18,7 @@
 		disabledGrayscale: boolean = true,
 		className = '',
 		tip: string | undefined = undefined,
-		size = ''; //sm
+		size: '' | 'sm' = ''; //sm
 
 	let ref: any,
 		randomN = Math.floor(Math.random() * 10000);

@@ -10,11 +10,12 @@
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { truncate } from '$lib/services/utilities/format';
 	import { Transactions } from '../Dashboard/services';
-	import { modals } from '../elements/Modal.svelte';
 	import { route } from '$lib/services/utilities/stores';
 	import { page } from '$app/stores';
 	import { goto, afterNavigate } from '$app/navigation';
 	import { gotoAdvanced, reservedURLParameters } from '$lib/services/utilities/urls';
+	import EditApp from '$lib/components/Accounts/EditApp.svelte';
+	import { AppSettingsInterface } from '$lib/components/Accounts/services';
 
 	export let open = false,
 		startingType = 0;
@@ -116,7 +117,7 @@
 		this={Modal}
 		bind:open
 		title=""
-		width={600}
+		width={650}
 		kind="crystal"
 		actionText={$PaymentsInterface.ui.wizardActionText}
 		closeButtonText={$PaymentsInterface.ui.wizardCloseText}
@@ -271,6 +272,10 @@
 
 	{#if $PaymentsInterface.objects.authOpen}
 		<AuthCheck bind:open={$PaymentsInterface.objects.authOpen} bind:data={$PaymentsInterface.transactionInput.authentication} on:submit={() => payments.createTransaction(true)} />
+	{/if}
+
+	{#if $AppSettingsInterface.ui.open}
+		<EditApp bind:open={$AppSettingsInterface.ui.open} />
 	{/if}
 {/if}
 

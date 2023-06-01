@@ -197,6 +197,7 @@
 															{#if $device.desktop}
 																<div class="g-c maxW5 w5 nowrap me-2">
 																	<ToggleSwitch
+																		size="sm"
 																		disabled={wallet.isDefault || wallet.investType > 0}
 																		disabledGrayscale={false}
 																		checked={wallet.favorite}

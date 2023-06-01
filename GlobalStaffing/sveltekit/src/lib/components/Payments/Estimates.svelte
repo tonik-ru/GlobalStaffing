@@ -144,7 +144,7 @@
 					<tr>
 						<td>Allowed Slippage:</td>
 						<td class="ps-3">
-							<Input size="sm" required value="0.1" />
+							<Input size="sm" required bind:value={$PaymentsInterface.transactionInput.allowedSlippage} />
 						</td>
 					</tr>
 				{/if}

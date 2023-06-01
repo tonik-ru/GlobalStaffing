@@ -17,7 +17,7 @@
 	<div class="row p-4">
 		<div class="d-flex jc-between ai-c mb-3">
 			<div>
-				<h4 class="">Manage Wallets & Connectors</h4>
+				<h4 class="">Manage Wallets & Apps</h4>
 			</div>
 			<div>
 				<Button text="Add New" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={newAccount} />

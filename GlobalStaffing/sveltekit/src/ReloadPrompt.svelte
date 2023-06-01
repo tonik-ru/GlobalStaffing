@@ -50,20 +50,29 @@
 
 		clearInterval(swTmr);
 		swTmr = setInterval(async () => {
-			await check();
-		}, 1000 * 60 * 3);
+			await checkUpdate();
+		}, 1000 * 60 * 2);
 	});
 
 	onDestroy(() => {
 		clearInterval(swTmr);
 	});
 
+	const checkUpdate = async () => {
+		if ('serviceWorker' in navigator) {
+			const _registration = await getReg();
+			if (_registration) {
+				_registration.update();
+			}
+		}
+	};
+
 	let checkTmr: NodeJS.Timeout;
 	let checkTmr2: NodeJS.Timeout;
 	const check = async () => {
+		console.log('check sw');
 		if ('serviceWorker' in navigator) {
 			const _registration = await getReg();
-
 			if (_registration) {
 				// ensure the case when the updatefound event was missed is also handled
 				// by re-invoking the prompt when there's a waiting Service Worker
