@@ -655,7 +655,12 @@ Public Class SessionBasket
         If NftID > 0 Then
             Return NFTLookup.Tables("nft").Select("id='" & NftID & "'").Select(Function(x) New NFTMapping(x)).ToList
         ElseIf String.IsNullOrEmpty(DepositAddress) = False Then
-            Return NFTLookup.Tables("nft").Select("depositAddress='" & DepositAddress & "'").Select(Function(x) New NFTMapping(x)).ToList
+            Dim output = New List(Of NFTMapping)
+            Dim rows = NFTLookup.Tables("deposits").Select("depositAddress='" & DepositAddress & "'")
+            If rows.Count > 0 Then
+                output.Add(New NFTMapping(rows(0).GetParentRow("deposits")))
+            End If
+            Return output
         Else
             Dim output = New List(Of NFTMapping)
             Dim rows = NFTLookup.Tables("holder").Select("customerAddress='" & HolderAddress & "'")
