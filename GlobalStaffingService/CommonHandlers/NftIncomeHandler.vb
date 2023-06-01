@@ -179,7 +179,7 @@ Public Class NftIncomeHandler
         For Each d In t.Distributions
             If d.Status <> eNftIncomeDistributionStatus.TransactionCreated Then Continue For
 
-            Dim transferTx = Await FindTransactionById(d.TransactionId.Value, m.depositCustomerID)
+            Dim transferTx = Await FindTransactionById(d.TransactionId.Value, -1)
             If transferTx.confirmStatus = eTransactionStatus.Complete Then
                 Logger.Info("NftIncomeHandler", $"Transfer task confirmed. NftIncome Id: {t.Id}, DistributionId: {d.Id}, TransactionId: {d.TransactionId}")
                 Dim pl = ParametersList.Create("id", d.Id) _

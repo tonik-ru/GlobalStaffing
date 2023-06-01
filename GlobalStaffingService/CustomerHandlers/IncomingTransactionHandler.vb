@@ -884,7 +884,13 @@ Public Class IncomingTransactionHandler
         If tx Is Nothing Then Return
 
         Dim nft = SessionBasket.NFTMapping(tx.toAddress, Nothing, 0).FirstOrDefault()
-        If nft Is Nothing Then Return
+        If nft Is Nothing OrElse nft.deposits Is Nothing Then Return
+
+        Dim nftDeposit = nft.deposits.FirstOrDefault(Function(x) String.Compare(x.depositAddress, tx.toAddress, True) = 0)
+        If nftDeposit Is Nothing Then
+            Logger.Log("ProcessIncomingTxForNft", $"DepositAddress not found: {tx.toAddress}")
+            Throw New TaskNotReadyException With {.TxId = t.TxID}
+        End If
 
         Dim nftService = ServiceFactory.GetNftTokenService()
         Dim existingNftIncome = Await nftService.FindNftIncome(Nothing, tx.id, Nothing)
@@ -903,7 +909,7 @@ Public Class IncomingTransactionHandler
             .Add("serviceFeePercent", nft.serviceFee) _
             .Add("serviceAddress", nft.serviceAddress) _
             .Add("serviceCustomerId", nft.serviceCustomerID) _
-            .Add("appId", nft.depositAppID) _
+            .Add("appId", nftDeposit.depositAppID) _
             .Add("status", GlobalStaffing.Nft.eNftIncomeStatus.Pending) _
             .Add("etherTokenId", etherToken.Id)
 
