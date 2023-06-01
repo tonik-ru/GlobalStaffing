@@ -276,6 +276,11 @@ Public Class Customer
             If accountRows IsNot Nothing Then
                 Me.Accounts = New List(Of Account)
                 For Each rr As DataRow In accountRows
+
+                    If rr("typeid") = eAccountType.InterestWalet Then 'hide reward accounts from user
+                        Continue For
+                    End If
+
                     Dim address As String
                     If rr("Address").ToString = "" AndAlso Val(rr("plaidID").ToString) > 0 Then
                         address = "plaid" & Val(rr("plaidID").ToString)

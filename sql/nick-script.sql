@@ -9172,7 +9172,7 @@ BEGIN
 
     IF @settlementId IS NOT NULL
     BEGIN
-        SELECT 0 SettlementAmountCoin
+        SELECT 0.0 SettlementAmountCoin
            ,@settlementFeeAmount FeeAmountFiat;
         RETURN;
     END;
@@ -9240,7 +9240,7 @@ BEGIN
 		SET @i = @i + 1;
     END;   
 
-    SELECT 0 SettlementAmountCoin
+    SELECT 0.0 SettlementAmountCoin
        ,@totalSettlementFeeAmount FeeAmountFiat;
 END;
 GO
