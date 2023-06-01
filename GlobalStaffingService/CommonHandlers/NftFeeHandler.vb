@@ -138,6 +138,7 @@ Public Class NftFeeHandler
 
                         Dim PrivateInvoice = New GlobalStaffing.Invoice With {.items = New List(Of GlobalStaffing.InvoiceItem)}
                         PrivateInvoice.addressID = Profile.addressID
+                        PrivateInvoice.memo = $"{rNFT("name").ToString} id: {rNFT("id").ToString}"
                         Dim newItem As New GlobalStaffing.InvoiceItem
                         newItem.Item = "System fee"
                         newItem.Price = feeAmountFiat
@@ -335,6 +336,7 @@ Public Class NftFeeHandler
 
                                 Dim PrivateInvoice = New GlobalStaffing.Invoice
                                 PrivateInvoice.addressID = Profile.addressID
+                                PrivateInvoice.memo = $"{rNFT("name").ToString} id: {rNFT("id").ToString}"
                                 PrivateInvoice.items = fees.Select(Function(x)
                                                                        Dim price As Decimal
                                                                        If x.valueP > 0 Then

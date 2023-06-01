@@ -2978,7 +2978,7 @@ as
 	from dbo.customerCoinCode cc inner join @nfts nfts on cc.customerID = nfts.customerID 
 	inner join etherToken et on cc.coinCode = et.coinCode and cc.network = et.network  
 
-	select n.id, n.serviceFee, n.serviceAppID, 'serviceWallet' = sapp.bankID, 'serviceWalletBB' = sapp.bbWallet, 'serviceCoinCode' = sApp.bankName, 'serviceNetwork' = sApp.network,
+	select n.id, n.name, n.serviceFee, n.serviceAppID, 'serviceWallet' = sapp.bankID, 'serviceWalletBB' = sapp.bbWallet, 'serviceCoinCode' = sApp.bankName, 'serviceNetwork' = sApp.network,
 			n.vendorFees,n.vendorAppID, 'vendorWallet' = vapp.bankID, 'vendorWalletBB' =vapp.bbWallet, 'vendorCoinCode' = vApp.bankName, 'vendorNetwork' = vApp.network,
 			'lastServiceBillDate' = isnull(case when n.startDate > lastServiceBillDate then n.startDate else lastServiceBillDate end ,isnull(n.startDate,n.createDate)),
 			'lastVendorBillDate' = isnull(case when n.startDate > lastVendorBillDate then n.startDate else lastVendorBillDate end,isnull(n.startDate,n.createDate)),
