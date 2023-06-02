@@ -594,6 +594,11 @@ Public Class CustomerClosingHandler
            .Add("confirmStatus", eTransactionStatus.Pending) _
            .Add("notes", $"Closing account {cust.Name}, gas refund")
 
+        Dim bbW = Await WalletPoolMgr.bbWallet(cust.FeeServiceWallet, cust.Coin.CoinCode).ConfigureAwait(False)
+        If bbW IsNot Nothing Then
+            pl1.Add("fromWalletBB", bbW.BBaddress)
+        End If
+
         Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spSaveTransaction", pl1).ConfigureAwait(False)
         Await PendingTransactionHandler.InsertTransactionFeeAsync(cc.CustomerId, 0, 0, -amount, -amount, eTransactrionFeeType.AccountClosing, "", 0, 0).ConfigureAwait(False)
         'dt.Rows(0).Field(Of Integer)("id")
