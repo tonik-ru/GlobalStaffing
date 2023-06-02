@@ -664,6 +664,7 @@ Public Class CustomerClosingHandler
 
         For Each d In cc.Details
             Dim app = _apps.FirstOrDefault(Function(x) x.ID = d.CustomerAppId)
+            If Not String.IsNullOrEmpty(app.apiKey) Then Continue For
             Dim feeFiat = GasMgr.NetworkFeeV2(app.bankName, app.Network, eTransferSpeed.Immediate)
             ' cc.CreatedByUserId = 0 means customer closing was automatically initiated by the service
             If cc.CreatedByUserId = 0 AndAlso feeFiat > maxFeeFiat Then Throw New Exception("Current transaction fee too much")
