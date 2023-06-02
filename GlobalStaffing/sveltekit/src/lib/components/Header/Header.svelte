@@ -39,9 +39,15 @@
 				openWizard = false;
 			} else if (
 				$route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.pay ||
-				$route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.transfer
+				$route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.transfer ||
+				$route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.withdraw
 			) {
-				startingType = $route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.pay ? 1 : 0;
+				startingType = 0;
+				if ($route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.pay) {
+					startingType = 1;
+				} else if ($route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.withdraw) {
+					startingType = 2;
+				}
 				openWizard = true;
 			}
 		}, 10);
@@ -109,15 +115,22 @@
 		if (
 			openWizard &&
 			$route.params[reservedURLParameters.payment_wizard_key] != reservedURLParameters.payment_wizard_value.pay &&
-			$route.params[reservedURLParameters.payment_wizard_key] != reservedURLParameters.payment_wizard_value.transfer
+			$route.params[reservedURLParameters.payment_wizard_key] != reservedURLParameters.payment_wizard_value.transfer &&
+			$route.params[reservedURLParameters.payment_wizard_key] != reservedURLParameters.payment_wizard_value.withdraw
 		) {
 			openWizard = false;
 		} else if (
 			(!openWizard && $route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.pay) ||
-			$route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.transfer
+			$route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.transfer ||
+			$route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.withdraw
 		) {
 			openWizard = true;
-			startingType = $route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.pay ? 1 : 0;
+			startingType = 0;
+			if ($route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.pay) {
+				startingType = 1;
+			} else if ($route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.withdraw) {
+				startingType = 2;
+			}
 		}
 		hamburgerActive = false;
 	});

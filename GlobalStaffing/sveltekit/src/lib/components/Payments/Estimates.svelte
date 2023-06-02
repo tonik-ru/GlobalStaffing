@@ -67,7 +67,7 @@
 							Fee: {FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toFees)}
 						</span>
 					</div>
-				{:else if $PaymentsInterface.ui.wizardType == 1}
+				{:else if $PaymentsInterface.ui.wizardType == 1 || $PaymentsInterface.ui.wizardType == 2}
 					{#if isBankWithdraw}
 						<div class="acc_i_c br-100 d-flex ai-c jc-c flex-shrink-0 text-white" style="width:35px; height:35px;">
 							<SvgIcon icon="bank" size={16} />

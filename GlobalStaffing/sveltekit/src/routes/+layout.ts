@@ -63,7 +63,6 @@ type mobileView = 'page' | 'modal';
 
 export const load = async ({ params }) => {
 	storage.setCookie('appV', version);
-
 	const _route = get(route);
 	_route.isPublic = false;
 	route.set(_route);
@@ -71,9 +70,10 @@ export const load = async ({ params }) => {
 	if (isProduction) {
 		redirectToWWW();
 	}
-	await handleInit();
 	// await readColorScheme(); // yangqs
+	await handleInit();
 	_permissions = get(permissions);
+
 	if (_permissions.isLoggedIn) {
 		let _accountsIncludingSub = get(accountsIncludingSub);
 		if (!_accountsIncludingSub.length) {

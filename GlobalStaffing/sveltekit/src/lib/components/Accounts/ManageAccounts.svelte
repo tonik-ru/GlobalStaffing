@@ -399,7 +399,7 @@
 									<div class="{$AccountsManagePageInterface.states.showBanks ? '' : 'd-none'} banks" class:dn-i={$AccountsManagePageInterface.ui.b_count == 0}>
 										<Grid
 											dynamicHeaders={[
-												{ text: 'Pinned', class: 'maxW5 w5 nowrap p0 mx-2' },
+												// { text: 'Pinned', class: 'maxW5 w5 nowrap p0 mx-2' },
 												{ text: 'Name', class: 'flex-1' },
 												{ text: 'API Key', class: 'flex-2 nowrap jc-s' },
 												{ text: '', class: 'action' }
@@ -413,11 +413,11 @@
 											{#each $AccountsManagePageInterface.accounts.banks as bank, i}
 												<div class="account_wrp" bind:this={$AccountsManagePageInterface.ui.ref.banks[i]}>
 													<div class="g-r flex-wrap ai-c ss">
-														{#if $device.desktop}
+														<!-- {#if $device.desktop}
 															<div class="g-c maxW5 w5 nowrap me-2">
 																<ToggleSwitch disabledGrayscale={false} checked={bank.favorite} on:change={() => core.pinChange(bank)} />
 															</div>
-														{/if}
+														{/if} -->
 														<div class="g-c mor3 flex-1">
 															<div class="acc_n d-flex flex-column">
 																<span class="t-6 fs100 mfs90 lh-sm acc_name">

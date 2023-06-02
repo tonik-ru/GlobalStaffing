@@ -173,7 +173,7 @@
 					<tr>
 						<td class="text-muted">To Amount:</td>
 						<td>
-							{FormatString.Currency($TransactionDetailsInterface.transaction.toAmount, { currency: $TransactionDetailsInterface.transaction.fromCoinCode, forceCrypto: true })}
+							{FormatString.Currency($TransactionDetailsInterface.transaction.toAmount, { currency: $TransactionDetailsInterface.transaction.toCoinCode, forceCrypto: true })}
 						</td>
 					</tr>
 					<tr>

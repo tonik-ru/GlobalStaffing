@@ -230,6 +230,7 @@
     <Folder Include="src\routes\%28dashboard%29\settings\users\" />
     <Folder Include="src\routes\%28dashboard%29\transfer\" />
     <Folder Include="src\routes\%28dashboard%29\uitest\" />
+    <Folder Include="src\routes\%28dashboard%29\withdraw\" />
     <Folder Include="src\routes\%28login%29\" />
     <Folder Include="src\routes\%28login%29\login\" />
     <Folder Include="src\routes\%28login%29\register\" />
@@ -850,6 +851,7 @@
     <Content Include="src\lib\components\Payments\AmountScreen.svelte" />
     <Content Include="src\lib\components\Payments\BankInformation.svelte" />
     <Content Include="src\lib\components\Payments\Components\ExchangeConfig.svelte" />
+    <Content Include="src\lib\components\Payments\Components\TransactionSuccessMessage.svelte" />
     <Content Include="src\lib\components\Payments\Components\WalletConfig.svelte" />
     <Content Include="src\lib\components\Payments\Components\WireConfig.svelte" />
     <Content Include="src\lib\components\Payments\Components\WithdrawConfig.svelte" />
@@ -857,6 +859,7 @@
     <Content Include="src\lib\components\Payments\Pay.svelte" />
     <Content Include="src\lib\components\Payments\RecipientInformation.svelte" />
     <Content Include="src\lib\components\Payments\Transfer.svelte" />
+    <Content Include="src\lib\components\Payments\Withdraw.svelte" />
     <Content Include="src\lib\components\Payments\Wizard.svelte" />
     <Content Include="src\lib\components\Reports\GeneratedReport.svelte" />
     <Content Include="src\lib\components\Reports\Reports.svelte" />
@@ -942,6 +945,7 @@
     <Content Include="src\routes\%28dashboard%29\settings\users\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\transfer\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\uitest\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\withdraw\+page.svelte" />
     <Content Include="src\routes\%28login%29\login\+layout.svelte" />
     <Content Include="src\routes\%28login%29\login\+page.svelte" />
     <Content Include="src\routes\%28login%29\register\+layout.svelte" />

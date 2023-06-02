@@ -20,8 +20,6 @@ const multiUpdateStore = new MultiUpdateStore();
 const modal = new ModalCreate();
 const recurringModals = new RecurringModals();
 
-const _permissions = get(permissions);
-
 const PMO_transactionSettings = {
 	transferEstimate: {} as tEstimateTransactionResult,
 	fromAccount: {} as iAccountView3,
@@ -50,6 +48,7 @@ class PaymentMethodsObjects {
 		authOpen: false,
 		transactionConfirmationData: {} as tCreateTransactionResult & typeof PMO_transactionSettings,
 		apps: [] as tApps,
+		selectedApp: {} as iApp,
 		withdrawAppID: 0,
 		withdrawalApps: [] as tApps,
 		wireApps: [] as tApps,
@@ -76,7 +75,8 @@ class PaymentMethods extends PaymentMethodsObjects {
 		wizardStepsBar: {
 			initial: [
 				{ text: 'Transfer', value: 0, icon: 'exchange' },
-				{ text: 'Pay Someone', value: 1, icon: 'bolt' }
+				{ text: 'Pay', value: 1, icon: 'bolt' },
+				{ text: 'Withdraw', value: 2, icon: 'bank' }
 			],
 			// payOptions: [
 			// 	{ text: 'Crypto', value: 1, icon: 'exchange' },
@@ -334,6 +334,9 @@ export class Payments {
 		await this.wizardAccounts();
 		if (wizardType == 0) {
 			_PaymentsInterface.ui.wizardTitle = 'Transfer';
+		} else if (wizardType == 2) {
+			_PaymentsInterface.ui.wizardTitle = 'Withdraw To Bank';
+			_PaymentsInterface.ui.wizardSubtitle = '';
 		} else if (wizardType == 1) {
 			_PaymentsInterface.ui.wizardTitle = 'Pay Someone';
 			_PaymentsInterface.ui.wizardSubtitle = '';
@@ -385,6 +388,361 @@ export class Payments {
 		multiUpdateStore.update();
 	};
 
+	navigate = async (next = true) => {
+		let _PaymentsInterface: PaymentMethods = get(PaymentsInterface);
+		const wizardType = _PaymentsInterface.ui.wizardType;
+		let activeStep = _PaymentsInterface.ui.wizardStep;
+		let proceed = true;
+		let keepStep = false;
+		let estimate: tEstimateTransactionResult = _PaymentsInterface.objects.transactionSettings.transferEstimate;
+
+		_PaymentsInterface.ui.showDoneButton = false;
+		_PaymentsInterface.ui.doneButtonFunction = undefined;
+		_PaymentsInterface.ui.enterDynamicWalletAddress = false;
+		_PaymentsInterface.ui.enableModifyDirection = true;
+
+		if (next) {
+			if (_PaymentsInterface.ui.transactionSuccess) {
+				await this.resetWizard(_PaymentsInterface.ui.wizardType);
+				return;
+			} else if (
+				((wizardType === 0 && activeStep === 3) || (wizardType === 1 && activeStep === 4)) &&
+				!_PaymentsInterface.objects.exchangeTypes.directRoute &&
+				!_PaymentsInterface.objects.exchangeTypes.exchangeTypes.length
+			) {
+				return;
+			}
+
+			/* /////////////////////////////////// */
+			/* DIRECTION SPECIFIC STEPS PROCESSING */
+			/* /////////////////////////////////// */
+			switch (wizardType) {
+				case 0:
+					// TRANSFER
+					if (activeStep == 1) {
+						//_PaymentsInterface.ui.wizardStep = 2;
+						const coin = _PaymentsInterface.transactionInput.coinCurrency.coinCode;
+						if (coin) {
+							_PaymentsInterface.ui.amountFormat = `currency-${coin}`;
+						}
+						_PaymentsInterface.objects.availableAssets = await this.extractAssets();
+					} else if (activeStep == 2) {
+						const availableExchangeProvidersInput = {
+							fromCoinCode: _PaymentsInterface.transactionInput.fromCoin.coinCode,
+							fromNetwork: _PaymentsInterface.transactionInput.fromCoin.network,
+							toCoinCode: _PaymentsInterface.transactionInput.toCoin.coinCode,
+							toNetwork: _PaymentsInterface.transactionInput.toCoin.network,
+							fromAccountID: _PaymentsInterface.transactionInput.fromAccountID,
+							toAccountID: _PaymentsInterface.transactionInput.toAccountID
+						};
+						await this.availableExchangeProviders(availableExchangeProvidersInput);
+						estimate = await this.estimateAmount();
+						if (!estimate || !estimate.toAmount) return;
+
+						_PaymentsInterface.objects.transactionSettings.transferEstimate = estimate;
+						_PaymentsInterface.transactionInput.fees = estimate.fromFees;
+
+						if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == 'fail') {
+							proceed = false;
+							modal.modalType = 'Error';
+							modal.modalOpen = true;
+							modal.modalTitle = estimate.feeConfirmations.message;
+							modal.create();
+							return;
+						}
+						// _PaymentsInterface.ui.wizardActionText = "Transfer"
+					} else if (activeStep == 3) {
+						if (!estimate) {
+							return;
+						}
+						if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == 'confirm' && !_PaymentsInterface.objects.transactionSettings.feesConfirmed) {
+							proceed = false;
+							modal.modalType = 'Warning';
+							modal.modalOpen = true;
+							modal.modalTitle = 'Fee Charge Confirmation';
+							modal.modalText = `Please confirm a charge of ${FormatString.Currency(estimate.feeConfirmations.needed)} to replenish your Gas Account and complete this transaction.`;
+							modal.modalOnSubmit = () => this.confirmFees();
+							modal.modalCloseOnSubmit = true;
+							modal.modalProps = { width: 450, actionText: 'Confirm & Transfer' };
+							modal.create();
+							return;
+						}
+						_PaymentsInterface.objects.transactionSettings.feesConfirmed = false; // reset
+						const transfer = await this.createTransaction(false);
+						if (!transfer) return;
+					}
+					break;
+				case 1: {
+					// PAY
+					if (activeStep == 1) {
+						if (!_PaymentsInterface.transactionInput.fromAccountID && !_PaymentsInterface.ui.editRecipient) {
+							return;
+						}
+						const step1 = await this.PAY_process_step1(_PaymentsInterface);
+						_PaymentsInterface = step1._PaymentsInterface;
+					} else if (activeStep == 2) {
+						if (!_PaymentsInterface.transactionInput.fromAccountID) {
+							await this.navigate(false);
+							return;
+						}
+						const step2 = await this.PAY_process_step2(_PaymentsInterface, proceed, keepStep);
+						proceed = step2.proceed;
+						keepStep = step2.keepStep;
+					} else if (activeStep == 3) {
+						estimate = await this.estimateAmount();
+						if (!estimate) return;
+						if (!estimate.toAmount) return;
+
+						const step3 = await this.PAY_process_step3(_PaymentsInterface, estimate, proceed);
+						_PaymentsInterface = step3._PaymentsInterface;
+						estimate = step3.estimate;
+						proceed = step3.proceed;
+					} else if (activeStep == 4) {
+						const step4 = await this.PAY_process_step4(_PaymentsInterface, estimate, proceed);
+						_PaymentsInterface = step4._PaymentsInterface;
+						estimate = step4.estimate;
+						proceed = step4.proceed;
+					}
+				}
+				case 2: {
+					// WITHDRAW
+					if (activeStep == 1) {
+					} else if (activeStep == 2) {
+						await this.WITHDRAW_process_step2(_PaymentsInterface);
+					} else if (activeStep == 3) {
+						const availableExchangeProvidersInput = {
+							fromCoinCode: _PaymentsInterface.transactionInput.fromCoin.coinCode,
+							fromNetwork: _PaymentsInterface.transactionInput.fromCoin.network,
+							fromAccountID: _PaymentsInterface.transactionInput.fromAccountID,
+							toAccountID: _PaymentsInterface.transactionInput.toAccountID,
+							profileID: _PaymentsInterface.profile.id
+						};
+						await this.availableExchangeProviders(availableExchangeProvidersInput);
+						_PaymentsInterface = (await this.WITHDRAW_prepare_step3(_PaymentsInterface))._PaymentsInterface;
+						estimate = await this.estimateAmount(true);
+						if (!estimate) return;
+						if (!estimate.toAmount) return;
+					}
+					break;
+				}
+			}
+			if (!proceed) return;
+			if (!keepStep) {
+				activeStep += 1;
+				if (_PaymentsInterface.ui.wizardSkipSteps.includes(activeStep)) {
+					activeStep = Math.max(..._PaymentsInterface.ui.wizardSkipSteps) + 1;
+				}
+			}
+		} else {
+			// BACK
+
+			_PaymentsInterface.objects.withdrawAppID = 0;
+			_PaymentsInterface.objects.withdrawalApps = [];
+			_PaymentsInterface.objects.wireApps = [];
+
+			switch (wizardType) {
+				case 0: {
+					if (activeStep == 1) {
+						_PaymentsInterface.ui.balanceConvertedToWorkingCoin = '';
+					} else if (activeStep === 2) {
+						const _PaymentsInterfaceReset = await this.resetWizard(wizardType, true, false);
+						_PaymentsInterface.objects = _PaymentsInterfaceReset.objects;
+					}
+					break;
+				}
+				case 1: {
+					if (activeStep == 1) {
+						/* empty */
+					} else if (activeStep == 2) {
+						_PaymentsInterface.ui.dynamicWalletAddress = '';
+						_PaymentsInterface.ui.profileSetRecipientUpdate = false;
+
+						if (_PaymentsInterface.ui.editFromDestination) {
+							// EDIT FROM SELECT DESTINATION
+							_PaymentsInterface.ui.editFromDestination = false;
+							if (_PaymentsInterface.ui.editRecipientBank) {
+								if (_PaymentsInterface.profile.data?.type == eDestinationTypes.Withdraw) {
+									const genericWire = await this.createWyreUser();
+									_PaymentsInterface.objects.withdrawalApps = genericWire;
+								}
+								_PaymentsInterface.ui.editRecipient = false;
+								_PaymentsInterface.ui.editRecipientBank = false;
+							} else {
+								_PaymentsInterface.ui.editRecipient = false;
+								_PaymentsInterface.ui.newRecipient = false;
+								_PaymentsInterface.ui.selectDestination = true;
+								_PaymentsInterface.ui.newProfile = false;
+								_PaymentsInterface.ui.editProfile = false;
+								_PaymentsInterface.profile.id = 0;
+								await this.resetNewProfile();
+							}
+							await this.recipientGet(_PaymentsInterface.recipient.id);
+							keepStep = true;
+						} else if (_PaymentsInterface.ui.editProfile) {
+							//IF EDIT PROFILE
+							_PaymentsInterface.ui.newProfile = false;
+							_PaymentsInterface.ui.editProfile = false;
+							_PaymentsInterface.ui.selectDestination = true;
+							await this.resetNewProfile();
+							keepStep = true;
+						} else if (_PaymentsInterface.ui.enterDynamicWalletAddress) {
+							_PaymentsInterface.ui.enterDynamicWalletAddress = false;
+							_PaymentsInterface.ui.selectDestination = true;
+							keepStep = true;
+						} else {
+							_PaymentsInterface.ui.wizardTitle = 'Pay Someone';
+							_PaymentsInterface.ui.wizardSubtitle = '';
+							await this.resetNewProfile();
+
+							if (_PaymentsInterface.recipient.id == -1) {
+								// NEW RECIPIENT CANCELLED
+								_PaymentsInterface.recipient.name = '';
+							}
+							if (_PaymentsInterface.ui.ignoreRecipient) {
+								// QUICK PAYMENT BACK
+								_PaymentsInterface.recipient.name = '';
+							}
+							await this.resetNewRecipient();
+							if (_PaymentsInterface.ui.newProfile && !_PaymentsInterface.ui.ignoreRecipient) {
+								// GOES BACK TO PROFILE SELECT // if new profile screen
+								if (!_PaymentsInterface.ui.ignoreRecipient && isSafe(() => _PaymentsInterface.recipient.data.recipients[0].profiles.length)) {
+									keepStep = true;
+								}
+								await this.resetNewProfile();
+							}
+							_PaymentsInterface.ui.selectDestination = _PaymentsInterface.ui.newProfile ? true : false;
+
+							if (_PaymentsInterface.ui.selectDestination && !_PaymentsInterface.ui.ignoreRecipient) {
+								await this.recipientGet(_PaymentsInterface.recipient.id);
+							} else {
+								await this.recipientsGet();
+							}
+
+							_PaymentsInterface.profile.id = 0;
+							_PaymentsInterface.profile.data = {} as iProfileViewFull;
+							_PaymentsInterface.ui.newProfile = false;
+							_PaymentsInterface.ui.editProfile = false;
+							_PaymentsInterface.ui.newProfileAdvanced = false;
+							_PaymentsInterface.ui.profileAvailableNetworks = [];
+							_PaymentsInterface.ui.newRecipient = false;
+							_PaymentsInterface.ui.editRecipient = false;
+							_PaymentsInterface.ui.newRecipientBank = false;
+							_PaymentsInterface.ui.newRecipientAccounting = false;
+							_PaymentsInterface.ui.newRecipientDetails = false;
+							_PaymentsInterface.ui.ignoreRecipient = false;
+						}
+					} else if (activeStep == 3) {
+						_PaymentsInterface.ui.dynamicWalletAddress = '';
+						_PaymentsInterface.profile.id = 0;
+						_PaymentsInterface.profile.data = {} as iProfileViewFull;
+						_PaymentsInterface.ui.newProfile = _PaymentsInterface.ui.ignoreRecipient;
+						_PaymentsInterface.ui.newProfileAdvanced = false;
+						_PaymentsInterface.ui.selectDestination = !_PaymentsInterface.ui.ignoreRecipient;
+						_PaymentsInterface.ui.profileSetRecipientUpdate = false;
+
+						await this.resetTransactionInput(true);
+
+						//let recipients = await this.recipientsGet();
+						await this.recipientGet(_PaymentsInterface.recipient.id);
+						// if (recipients) {
+						//     _PaymentsInterface.objects.recipients = recipients.recipients;
+						// }
+					} else if (activeStep == 4) {
+						_PaymentsInterface.ui.wizardActionText = 'Continue';
+					}
+					break;
+				}
+			}
+
+			if (!proceed) {
+				return;
+			}
+			if (!keepStep) {
+				activeStep -= 1;
+			}
+			if (_PaymentsInterface.ui.wizardSkipSteps.includes(activeStep)) {
+				_PaymentsInterface.ui.wizardSkipSteps = removeItemFromArray(_PaymentsInterface.ui.wizardSkipSteps, activeStep);
+				activeStep = Math.max(..._PaymentsInterface.ui.wizardSkipSteps) - 1;
+			}
+			if (activeStep < 1) {
+				activeStep = 1;
+			}
+		}
+
+		if (
+			!_PaymentsInterface.ui.ignoreRecipient &&
+			(_PaymentsInterface.ui.editProfile || _PaymentsInterface.ui.newProfile || _PaymentsInterface.ui.newRecipient || _PaymentsInterface.ui.editRecipient || _PaymentsInterface.ui.editRecipientBank)
+		) {
+			if (_PaymentsInterface.transactionInput.fromAccountID) {
+				_PaymentsInterface.ui.wizardActionText = 'Save & Continue';
+			} else {
+				_PaymentsInterface.ui.wizardActionText = 'Save';
+			}
+		} else if (wizardType == 0 && activeStep == 3) {
+			_PaymentsInterface.ui.wizardActionText = 'Transfer Now';
+		} else if (wizardType == 1 && activeStep == 4) {
+			_PaymentsInterface.ui.wizardActionText = 'Pay Now';
+		} else {
+			_PaymentsInterface.ui.wizardActionText = 'Continue';
+		}
+
+		_PaymentsInterface.ui.wizardStep = activeStep;
+
+		let wizardGlobalStepsBar = activeStep;
+		if (wizardGlobalStepsBar == 2 && _PaymentsInterface.ui.editRecipient) {
+			wizardGlobalStepsBar = 1;
+		}
+		_PaymentsInterface.ui.wizardGlobalStepsBar = wizardGlobalStepsBar;
+		console.log(_PaymentsInterface.objects);
+
+		/* /////////////////////////////////////// */
+		/* NON-DIRECTION SPECIFIC STEPS PROCESSING */
+		/* /////////////////////////////////////// */
+
+		switch (wizardType) {
+			case 1: {
+				// PAY
+				// PREPARE STEP 3
+				if (activeStep === 3) {
+					const selectedProfile = _PaymentsInterface.profile.data;
+					if (selectedProfile.type == eDestinationTypes.Wallet) {
+						_PaymentsInterface.transactionInput.direction = 1; // cryto wallet transactions to sending direction
+					} else {
+						let setPayDirection = 2;
+						if (selectedProfile.type === eDestinationTypes.Wire && selectedProfile.segment === eProfileSegments.Bank && _PaymentsInterface.transactionInput.fromCoin.coinCode !== 'USDC') {
+							// IF BANK WITHDRAWAL and not source USDC then force direction to "sending amount"
+							setPayDirection = 1;
+							_PaymentsInterface.ui.enableModifyDirection = false;
+						}
+						_PaymentsInterface.transactionInput.direction = setPayDirection; // force default to "receiving amount" in Pay someone case
+					}
+				}
+				break;
+			}
+			case 2: {
+				// WITHDRAW
+				// PREPARE STEP 2
+				if (activeStep === 2) {
+					await this.WITHDRAW_prepare_step2(_PaymentsInterface);
+				}
+				if (activeStep === 3) {
+					await this.WITHDRAW_prepare_step3(_PaymentsInterface);
+				}
+			}
+		}
+
+		multiUpdateStore.store = PaymentsInterface;
+		multiUpdateStore.set = [
+			{ object: 'ui', value: _PaymentsInterface.ui },
+			{ object: 'profile', value: _PaymentsInterface.profile },
+			{ object: 'objects', value: _PaymentsInterface.objects }
+		];
+		multiUpdateStore.update();
+	};
+
+	/* /////////////////////////// */
+	/* INDIVIDUAL STEPS PROCESSING */
+	/* /////////////////////////// */
 	PAY_process_step1 = async (_PaymentsInterface: PaymentMethods) => {
 		_PaymentsInterface.ui.wizardTitle = 'Payment to';
 		if (_PaymentsInterface.recipient.name) {
@@ -737,311 +1095,24 @@ export class Payments {
 		return { _PaymentsInterface, estimate, proceed };
 	};
 
-	navigate = async (next = true) => {
-		let _PaymentsInterface: PaymentMethods = get(PaymentsInterface);
-		const wizardType = _PaymentsInterface.ui.wizardType;
-		let activeStep = _PaymentsInterface.ui.wizardStep;
-		let proceed = true;
-		let keepStep = false;
-		let estimate: tEstimateTransactionResult = _PaymentsInterface.objects.transactionSettings.transferEstimate;
-		_PaymentsInterface.ui.showDoneButton = false;
-		_PaymentsInterface.ui.doneButtonFunction = undefined;
-		_PaymentsInterface.ui.enterDynamicWalletAddress = false;
-		_PaymentsInterface.ui.enableModifyDirection = true;
-		// _PaymentsInterface.ui.exchangeTypesRequired = await this.checkExchangeTypesRequirement(_PaymentsInterface);
-		if (next) {
-			if (_PaymentsInterface.ui.transactionSuccess) {
-				await this.resetWizard(_PaymentsInterface.ui.wizardType);
-				return;
-			} else if (
-				((wizardType === 0 && activeStep === 3) || (wizardType === 1 && activeStep === 4)) &&
-				!_PaymentsInterface.objects.exchangeTypes.directRoute &&
-				!_PaymentsInterface.objects.exchangeTypes.exchangeTypes.length
-			) {
-				return;
-			}
-			switch (wizardType) {
-				case 0:
-					// TRANSFER
-					if (activeStep == 1) {
-						//_PaymentsInterface.ui.wizardStep = 2;
-						const coin = _PaymentsInterface.transactionInput.coinCurrency.coinCode;
-						if (coin) {
-							_PaymentsInterface.ui.amountFormat = `currency-${coin}`;
-						}
-						_PaymentsInterface.objects.availableAssets = await this.extractAssets();
-					} else if (activeStep == 2) {
-						const availableExchangeProvidersInput = {
-							fromCoinCode: _PaymentsInterface.transactionInput.fromCoin.coinCode,
-							fromNetwork: _PaymentsInterface.transactionInput.fromCoin.network,
-							toCoinCode: _PaymentsInterface.transactionInput.toCoin.coinCode,
-							toNetwork: _PaymentsInterface.transactionInput.toCoin.network,
-							fromAccountID: _PaymentsInterface.transactionInput.fromAccountID,
-							toAccountID: _PaymentsInterface.transactionInput.toAccountID
-						};
-						await this.availableExchangeProviders(availableExchangeProvidersInput);
-						estimate = await this.estimateAmount();
-						if (!estimate || !estimate.toAmount) return;
+	WITHDRAW_prepare_step2 = async (_PaymentsInterface: PaymentMethods) => {
+		const apps = await this.wizardGetApps();
+		await this.wizardPayAccountsSetup();
+		return { _PaymentsInterface };
+	};
+	WITHDRAW_process_step2 = async (_PaymentsInterface: PaymentMethods) => {
+		await this.wizardPayAccountsSetup();
+		return { _PaymentsInterface };
+	};
 
-						_PaymentsInterface.objects.transactionSettings.transferEstimate = estimate;
-						_PaymentsInterface.transactionInput.fees = estimate.fromFees;
+	// WITHDRAW_process_step3 = async (_PaymentsInterface: PaymentMethods) => {
+	// 	return { _PaymentsInterface}
+	// }
 
-						if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == 'fail') {
-							proceed = false;
-							modal.modalType = 'Error';
-							modal.modalOpen = true;
-							modal.modalTitle = estimate.feeConfirmations.message;
-							modal.create();
-							return;
-						}
-						// _PaymentsInterface.ui.wizardActionText = "Transfer"
-					} else if (activeStep == 3) {
-						if (!estimate) {
-							return;
-						}
-						if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == 'confirm' && !_PaymentsInterface.objects.transactionSettings.feesConfirmed) {
-							proceed = false;
-							modal.modalType = 'Warning';
-							modal.modalOpen = true;
-							modal.modalTitle = 'Fee Charge Confirmation';
-							modal.modalText = `Please confirm a charge of ${FormatString.Currency(estimate.feeConfirmations.needed)} to replenish your Gas Account and complete this transaction.`;
-							modal.modalOnSubmit = () => this.confirmFees();
-							modal.modalCloseOnSubmit = true;
-							modal.modalProps = { width: 450, actionText: 'Confirm & Transfer' };
-							modal.create();
-							return;
-						}
-						_PaymentsInterface.objects.transactionSettings.feesConfirmed = false; // reset
-						const transfer = await this.createTransaction(false);
-						if (!transfer) return;
-					}
-					break;
-				case 1: {
-					// PAY SOMEONE
-					if (activeStep == 1) {
-						if (!_PaymentsInterface.transactionInput.fromAccountID && !_PaymentsInterface.ui.editRecipient) {
-							return;
-						}
-						const step1 = await this.PAY_process_step1(_PaymentsInterface);
-						_PaymentsInterface = step1._PaymentsInterface;
-					} else if (activeStep == 2) {
-						if (!_PaymentsInterface.transactionInput.fromAccountID) {
-							await this.navigate(false);
-							return;
-						}
-						const step2 = await this.PAY_process_step2(_PaymentsInterface, proceed, keepStep);
-						proceed = step2.proceed;
-						keepStep = step2.keepStep;
-					} else if (activeStep == 3) {
-						estimate = await this.estimateAmount();
-						if (!estimate) return;
-						if (!estimate.toAmount) return;
+	WITHDRAW_prepare_step3 = async (_PaymentsInterface: PaymentMethods) => {
+		_PaymentsInterface.transactionInput.toProfileID = _PaymentsInterface.profile.id;
 
-						const step3 = await this.PAY_process_step3(_PaymentsInterface, estimate, proceed);
-						_PaymentsInterface = step3._PaymentsInterface;
-						estimate = step3.estimate;
-						proceed = step3.proceed;
-					} else if (activeStep == 4) {
-						const step4 = await this.PAY_process_step4(_PaymentsInterface, estimate, proceed);
-						_PaymentsInterface = step4._PaymentsInterface;
-						estimate = step4.estimate;
-						proceed = step4.proceed;
-					}
-				}
-			}
-			if (!proceed) return;
-			if (!keepStep) {
-				activeStep += 1;
-				if (_PaymentsInterface.ui.wizardSkipSteps.includes(activeStep)) {
-					activeStep = Math.max(..._PaymentsInterface.ui.wizardSkipSteps) + 1;
-				}
-			}
-		} else {
-			// BACK
-
-			_PaymentsInterface.objects.withdrawAppID = 0;
-			_PaymentsInterface.objects.withdrawalApps = [];
-			_PaymentsInterface.objects.wireApps = [];
-
-			switch (wizardType) {
-				case 0: {
-					if (activeStep == 1) {
-						_PaymentsInterface.ui.balanceConvertedToWorkingCoin = '';
-					} else if (activeStep === 2) {
-						const _PaymentsInterfaceReset = await this.resetWizard(wizardType, true, false);
-						_PaymentsInterface.objects = _PaymentsInterfaceReset.objects;
-					}
-					break;
-				}
-				case 1: {
-					if (activeStep == 1) {
-						/* empty */
-					} else if (activeStep == 2) {
-						_PaymentsInterface.ui.dynamicWalletAddress = '';
-						_PaymentsInterface.ui.profileSetRecipientUpdate = false;
-
-						if (_PaymentsInterface.ui.editFromDestination) {
-							// EDIT FROM SELECT DESTINATION
-							_PaymentsInterface.ui.editFromDestination = false;
-							if (_PaymentsInterface.ui.editRecipientBank) {
-								if (_PaymentsInterface.profile.data?.type == eDestinationTypes.Withdraw) {
-									const genericWire = await this.createWyreUser();
-									_PaymentsInterface.objects.withdrawalApps = genericWire;
-								}
-								_PaymentsInterface.ui.editRecipient = false;
-								_PaymentsInterface.ui.editRecipientBank = false;
-							} else {
-								_PaymentsInterface.ui.editRecipient = false;
-								_PaymentsInterface.ui.newRecipient = false;
-								_PaymentsInterface.ui.selectDestination = true;
-								_PaymentsInterface.ui.newProfile = false;
-								_PaymentsInterface.ui.editProfile = false;
-								_PaymentsInterface.profile.id = 0;
-								await this.resetNewProfile();
-							}
-							await this.recipientGet(_PaymentsInterface.recipient.id);
-							keepStep = true;
-						} else if (_PaymentsInterface.ui.editProfile) {
-							//IF EDIT PROFILE
-							_PaymentsInterface.ui.newProfile = false;
-							_PaymentsInterface.ui.editProfile = false;
-							_PaymentsInterface.ui.selectDestination = true;
-							await this.resetNewProfile();
-							keepStep = true;
-						} else if (_PaymentsInterface.ui.enterDynamicWalletAddress) {
-							_PaymentsInterface.ui.enterDynamicWalletAddress = false;
-							_PaymentsInterface.ui.selectDestination = true;
-							keepStep = true;
-						} else {
-							_PaymentsInterface.ui.wizardTitle = 'Pay Someone';
-							_PaymentsInterface.ui.wizardSubtitle = '';
-							await this.resetNewProfile();
-
-							if (_PaymentsInterface.recipient.id == -1) {
-								// NEW RECIPIENT CANCELLED
-								_PaymentsInterface.recipient.name = '';
-							}
-							if (_PaymentsInterface.ui.ignoreRecipient) {
-								// QUICK PAYMENT BACK
-								_PaymentsInterface.recipient.name = '';
-							}
-							await this.resetNewRecipient();
-							if (_PaymentsInterface.ui.newProfile && !_PaymentsInterface.ui.ignoreRecipient) {
-								// GOES BACK TO PROFILE SELECT // if new profile screen
-								if (!_PaymentsInterface.ui.ignoreRecipient && isSafe(() => _PaymentsInterface.recipient.data.recipients[0].profiles.length)) {
-									keepStep = true;
-								}
-								await this.resetNewProfile();
-							}
-							_PaymentsInterface.ui.selectDestination = _PaymentsInterface.ui.newProfile ? true : false;
-
-							if (_PaymentsInterface.ui.selectDestination && !_PaymentsInterface.ui.ignoreRecipient) {
-								await this.recipientGet(_PaymentsInterface.recipient.id);
-							} else {
-								await this.recipientsGet();
-							}
-
-							_PaymentsInterface.profile.id = 0;
-							_PaymentsInterface.profile.data = {} as iProfileViewFull;
-							_PaymentsInterface.ui.newProfile = false;
-							_PaymentsInterface.ui.editProfile = false;
-							_PaymentsInterface.ui.newProfileAdvanced = false;
-							_PaymentsInterface.ui.profileAvailableNetworks = [];
-							_PaymentsInterface.ui.newRecipient = false;
-							_PaymentsInterface.ui.editRecipient = false;
-							_PaymentsInterface.ui.newRecipientBank = false;
-							_PaymentsInterface.ui.newRecipientAccounting = false;
-							_PaymentsInterface.ui.newRecipientDetails = false;
-							_PaymentsInterface.ui.ignoreRecipient = false;
-						}
-					} else if (activeStep == 3) {
-						_PaymentsInterface.ui.dynamicWalletAddress = '';
-						_PaymentsInterface.profile.id = 0;
-						_PaymentsInterface.profile.data = {} as iProfileViewFull;
-						_PaymentsInterface.ui.newProfile = _PaymentsInterface.ui.ignoreRecipient;
-						_PaymentsInterface.ui.newProfileAdvanced = false;
-						_PaymentsInterface.ui.selectDestination = !_PaymentsInterface.ui.ignoreRecipient;
-						_PaymentsInterface.ui.profileSetRecipientUpdate = false;
-
-						await this.resetTransactionInput(true);
-
-						//let recipients = await this.recipientsGet();
-						await this.recipientGet(_PaymentsInterface.recipient.id);
-						// if (recipients) {
-						//     _PaymentsInterface.objects.recipients = recipients.recipients;
-						// }
-					} else if (activeStep == 4) {
-						_PaymentsInterface.ui.wizardActionText = 'Continue';
-					}
-					break;
-				}
-			}
-
-			if (!proceed) {
-				return;
-			}
-			if (!keepStep) {
-				activeStep -= 1;
-			}
-			if (_PaymentsInterface.ui.wizardSkipSteps.includes(activeStep)) {
-				_PaymentsInterface.ui.wizardSkipSteps = removeItemFromArray(_PaymentsInterface.ui.wizardSkipSteps, activeStep);
-				activeStep = Math.max(..._PaymentsInterface.ui.wizardSkipSteps) - 1;
-			}
-			if (activeStep < 1) {
-				activeStep = 1;
-			}
-		}
-
-		if (
-			!_PaymentsInterface.ui.ignoreRecipient &&
-			(_PaymentsInterface.ui.editProfile || _PaymentsInterface.ui.newProfile || _PaymentsInterface.ui.newRecipient || _PaymentsInterface.ui.editRecipient || _PaymentsInterface.ui.editRecipientBank)
-		) {
-			if (_PaymentsInterface.transactionInput.fromAccountID) {
-				_PaymentsInterface.ui.wizardActionText = 'Save & Continue';
-			} else {
-				_PaymentsInterface.ui.wizardActionText = 'Save';
-			}
-		} else if (wizardType == 0 && activeStep == 3) {
-			_PaymentsInterface.ui.wizardActionText = 'Transfer Now';
-		} else if (wizardType == 1 && activeStep == 4) {
-			_PaymentsInterface.ui.wizardActionText = 'Pay Now';
-		} else {
-			_PaymentsInterface.ui.wizardActionText = 'Continue';
-		}
-
-		_PaymentsInterface.ui.wizardStep = activeStep;
-
-		let wizardGlobalStepsBar = activeStep;
-		if (wizardGlobalStepsBar == 2 && _PaymentsInterface.ui.editRecipient) {
-			wizardGlobalStepsBar = 1;
-		}
-		_PaymentsInterface.ui.wizardGlobalStepsBar = wizardGlobalStepsBar;
-		console.log(_PaymentsInterface.objects);
-
-		// 	PREPARE STEPS
-		// PREPARE STEP 3
-		if (activeStep === 3) {
-			const selectedProfile = _PaymentsInterface.profile.data;
-			if (selectedProfile.type == eDestinationTypes.Wallet) {
-				_PaymentsInterface.transactionInput.direction = 1; // cryto wallet transactions to sending direction
-			} else {
-				let setPayDirection = 2;
-				if (selectedProfile.type === eDestinationTypes.Wire && selectedProfile.segment === eProfileSegments.Bank && _PaymentsInterface.transactionInput.fromCoin.coinCode !== 'USDC') {
-					// IF BANK WITHDRAWAL and not source USDC then force direction to "sending amount"
-					setPayDirection = 1;
-					_PaymentsInterface.ui.enableModifyDirection = false;
-				}
-				_PaymentsInterface.transactionInput.direction = setPayDirection; // force default to "receiving amount" in Pay someone case
-			}
-		}
-
-		multiUpdateStore.store = PaymentsInterface;
-		multiUpdateStore.set = [
-			{ object: 'ui', value: _PaymentsInterface.ui },
-			{ object: 'profile', value: _PaymentsInterface.profile },
-			{ object: 'objects', value: _PaymentsInterface.objects }
-		];
-		multiUpdateStore.update();
+		return { _PaymentsInterface };
 	};
 
 	estimateAmount = async (updateStore = false) => {
@@ -1207,10 +1278,6 @@ export class Payments {
 		_PaymentsInterface.objects.fromAccounts = [];
 		_PaymentsInterface.objects.toAccounts = [];
 
-		// if (source === 2) {
-		// 	_PaymentsInterface.objects.transactionSettings.fromAccount = undefined;
-		// // }
-		// _PaymentsInterface.objects.transactionSettings.toAccount = undefined;
 		for (const a of _accounts) {
 			let isPush = false;
 			if (
@@ -1281,32 +1348,6 @@ export class Payments {
 			_accounts = await getAccounts({ cache: true });
 		}
 
-		let profile: Record<string, any> = _PaymentsInterface.profile;
-		if (profile && !profile.data) {
-			profile.data = await this.profileGet(profile.id);
-			if (profile.data && profile.data.length) {
-				profile = profile[0];
-				updateStore.store = PaymentsInterface;
-				updateStore.object = 'profile.data';
-				updateStore.value = profile;
-				await updateStore.update();
-			}
-		}
-
-		// let isBankTransfer = _PaymentsInterface.
-
-		if (profile && profile.data && !profile.data.preferredNetwork) {
-			const toCoinCode = profile.data.toCoinCode;
-			const _publickTokens = get(publicTokens);
-			if (_publickTokens) {
-				const findToken = _publickTokens.filter((i: any) => i.coinCode == toCoinCode);
-				if (findToken.length) {
-					profile.data.preferredNetwork = findToken[0].network;
-					_PaymentsInterface.ui.warnAutomaticNetworkSelect = true;
-				}
-			}
-		}
-
 		let fromAccountArray = [] as Array<iAccountView3>;
 		let fromAccount = {} as iAccountView3;
 		const fromAccountID = _PaymentsInterface.transactionInput.fromAccountID;
@@ -1317,46 +1358,70 @@ export class Payments {
 
 		_PaymentsInterface.objects.transactionSettings.fromAccount = fromAccount;
 		_PaymentsInterface.transactionInput.fromAccountID = fromAccount.id;
-		if (profile && profile.data && profile.data.toCoinCode) {
-			_PaymentsInterface.transactionInput.coinCurrency.coinCode = profile.data.toCoinCode;
-			_PaymentsInterface.transactionInput.coinCurrency.network = profile.data.preferredNetwork;
-		} else {
-			_PaymentsInterface.transactionInput.coinCurrency.coinCode = fromAccount.coins[0].coinCode;
-			_PaymentsInterface.transactionInput.coinCurrency.network = fromAccount.coins[0].network;
-		}
 		_PaymentsInterface.transactionInput.fromCoin.coinCode = fromAccount.coins[0].coinCode;
 		_PaymentsInterface.transactionInput.fromCoin.network = fromAccount.coins[0].network;
-		let profileToAddress = '';
-		if (profile) {
-			_PaymentsInterface.transactionInput.toProfileID = profile.id;
-			_PaymentsInterface.transactionInput.toCoin.coinCode = profile.data.toCoinCode;
-			_PaymentsInterface.transactionInput.toCoin.network = profile.data.preferredNetwork;
-			profileToAddress = profile.data.toAddress;
-		}
-		if (profile && profile.data.type == eDestinationTypes.Wallet && !profileToAddress && _PaymentsInterface.ui.dynamicWalletAddress) {
-			// INSERT DYNAMIC WALLET ADDRESS CASE
-			profileToAddress = _PaymentsInterface.ui.dynamicWalletAddress;
-		}
-		if (profile) {
-			_PaymentsInterface.transactionInput.toNetwork = profile.data.preferredNetwork;
-		}
-		_PaymentsInterface.transactionInput.toAddress = profileToAddress;
-
-		const coin = _PaymentsInterface.transactionInput.coinCurrency.coinCode;
-		if (coin) {
-			_PaymentsInterface.ui.amountFormat = `currency-${coin}`;
-		}
-
 		_PaymentsInterface.objects.availableAssets = await this.extractAssets();
 
-		multiUpdateStore.store = PaymentsInterface;
-		multiUpdateStore.set = [
-			{ object: 'objects', key: 'fromAccount', value: _PaymentsInterface.objects.transactionSettings.fromAccount },
-			{ object: 'objects.availableAssets', value: _PaymentsInterface.objects.availableAssets },
-			{ object: 'transactionInput', value: _PaymentsInterface.transactionInput },
-			{ object: 'ui', value: _PaymentsInterface.ui }
-		];
-		multiUpdateStore.update();
+		if (_PaymentsInterface.ui.wizardType === 1) {
+			let profile: Record<string, any> = _PaymentsInterface.profile;
+			if (profile && !profile.data) {
+				profile.data = await this.profileGet(profile.id);
+				if (profile.data && profile.data.length) {
+					profile = profile[0];
+					updateStore.store = PaymentsInterface;
+					updateStore.object = 'profile.data';
+					updateStore.value = profile;
+					await updateStore.update();
+				}
+			}
+			if (profile && profile.data && !profile.data.preferredNetwork) {
+				const toCoinCode = profile.data.toCoinCode;
+				const _publickTokens = get(publicTokens);
+				if (_publickTokens) {
+					const findToken = _publickTokens.filter((i: any) => i.coinCode == toCoinCode);
+					if (findToken.length) {
+						profile.data.preferredNetwork = findToken[0].network;
+						_PaymentsInterface.ui.warnAutomaticNetworkSelect = true;
+					}
+				}
+			}
+			let profileToAddress = '';
+			if (profile) {
+				if (profile.data && profile.data.toCoinCode) {
+					_PaymentsInterface.transactionInput.coinCurrency.coinCode = profile.data.toCoinCode;
+					_PaymentsInterface.transactionInput.coinCurrency.network = profile.data.preferredNetwork;
+				} else {
+					_PaymentsInterface.transactionInput.coinCurrency.coinCode = fromAccount.coins[0].coinCode;
+					_PaymentsInterface.transactionInput.coinCurrency.network = fromAccount.coins[0].network;
+				}
+
+				_PaymentsInterface.transactionInput.toProfileID = profile.id;
+				_PaymentsInterface.transactionInput.toCoin.coinCode = profile.data.toCoinCode;
+				_PaymentsInterface.transactionInput.toCoin.network = profile.data.preferredNetwork;
+				profileToAddress = profile.data.toAddress;
+				if (profile.data.type == eDestinationTypes.Wallet && !profileToAddress && _PaymentsInterface.ui.dynamicWalletAddress) {
+					// INSERT DYNAMIC WALLET ADDRESS CASE
+					profileToAddress = _PaymentsInterface.ui.dynamicWalletAddress;
+				}
+				_PaymentsInterface.transactionInput.toNetwork = profile.data.preferredNetwork;
+			}
+			_PaymentsInterface.transactionInput.toAddress = profileToAddress;
+
+			const coin = _PaymentsInterface.transactionInput.coinCurrency.coinCode;
+			if (coin) {
+				_PaymentsInterface.ui.amountFormat = `currency-${coin}`;
+			}
+
+			multiUpdateStore.store = PaymentsInterface;
+			multiUpdateStore.set = [
+				{ object: 'objects', key: 'fromAccount', value: _PaymentsInterface.objects.transactionSettings.fromAccount },
+				{ object: 'objects.availableAssets', value: _PaymentsInterface.objects.availableAssets },
+				{ object: 'transactionInput', value: _PaymentsInterface.transactionInput },
+				{ object: 'ui', value: _PaymentsInterface.ui }
+			];
+			multiUpdateStore.update();
+		} else if (_PaymentsInterface.ui.wizardType === 2) {
+		}
 
 		await this.changeDirection(this.isInvoice ? false : true);
 	};
@@ -1458,7 +1523,7 @@ export class Payments {
 		const response = await fetch.POSTJSONSILENT('recipientsGet', {});
 		let r;
 		if (response.ok) {
-			const res = await response.json();
+			const res: iGetRecipientsResult = await response.json();
 			if (res && Array.isArray(res.recipients)) {
 				for (const recipient of res.recipients) {
 					if (!recipient) continue;
@@ -1620,6 +1685,17 @@ export class Payments {
 		];
 		multiUpdateStore.update();
 		return { apps, bankWithdrawalApps, wireApps };
+	};
+
+	getSelectedAppDetails = async (id) => {
+		const _PaymentsInterface = get(PaymentsInterface);
+		const apps = await getApps();
+		console.log('getSelectedAppDetails');
+
+		const app: iApp | undefined = apps.find((i: any) => i.id === id);
+		if (app !== undefined) {
+			storeUpdate(PaymentsInterface, { 'objects.selectedApp': app });
+		}
 	};
 
 	loadRecipient = async (id) => {
@@ -1886,6 +1962,39 @@ export class Payments {
 		return res;
 	};
 
+	withdrawHandleProfile = async (withdrawAppID) => {
+		const recipientsList = (await this.recipientsGet()) as iGetRecipientsResult;
+		const recipientsWithProfiles = recipientsList.recipients.filter((i) => i.profiles.length);
+		let matchedRecipient: iAddress = {} as iAddress;
+		let matchedProfile: iProfileViewFull = {} as iProfileViewFull;
+
+		let found = false;
+		for (let recipient of recipientsWithProfiles) {
+			for (let profile of recipient.profiles) {
+				if (profile.withdrawAppID === withdrawAppID) {
+					matchedProfile = profile;
+					matchedRecipient = recipient;
+					found = true;
+					break;
+				}
+			}
+			if (found) break;
+		}
+		debugger;
+		if (found) {
+			const _PaymentsInterface = get(PaymentsInterface);
+			_PaymentsInterface.recipient.id = matchedRecipient.id;
+			_PaymentsInterface.recipient.name = matchedRecipient.name;
+			_PaymentsInterface.recipient.data = recipientsList;
+
+			_PaymentsInterface.profile.id = matchedProfile.id;
+			_PaymentsInterface.profile.data = matchedProfile;
+
+			storeUpdate(PaymentsInterface, _PaymentsInterface);
+		} else {
+		}
+	};
+
 	profileEditDone = async (recipient: any, saveRecipient = false) => {
 		let allowSaveProfile = true;
 		if (saveRecipient) {
@@ -1934,15 +2043,16 @@ export class Payments {
 		return requireET;
 	};
 
-	availableExchangeProviders = async (AvailableExchangeProvidersInput: {
-		fromCoinCode: string;
-		fromNetwork: string;
-		toCoinCode: string;
-		toNetwork: string;
-		profileID?: number;
-		fromAccountID?: number;
-		toAccountID?: number;
-	}) => {
+	availableExchangeProviders = async (
+		AvailableExchangeProvidersInput:
+			| ({
+					fromCoinCode: string;
+					fromNetwork: string;
+					fromAccountID?: number;
+					toAccountID?: number;
+			  } & { profileID: number; toCoinCode?: string; toNetwork?: string })
+			| { profileID?: number; toCoinCode: string; toNetwork: string }
+	) => {
 		const exchangeTypes: tAvailableExchangeProvidersResult = {
 			exchangeTypes: [],
 			exchangeProviders: [],
@@ -2189,6 +2299,7 @@ export class Payments {
 
 	addAnotherDestination = async () => {
 		const _PaymentsInterface = get(PaymentsInterface);
+		const _permissions = get(permissions);
 		multiUpdateStore.store = PaymentsInterface;
 		multiUpdateStore.set = [
 			{ object: 'profile.data', value: undefined },
@@ -2209,6 +2320,7 @@ export class Payments {
 
 	initCreateNewDestination = async (type?: number) => {
 		const _newProfileMethod = clone(newProfileMethod);
+		const _permissions = get(permissions);
 		let _NewProfile = get(NewProfile);
 		const _PaymentsInterface = get(PaymentsInterface);
 		let _NewRecipient: iAddress = get(NewRecipient);

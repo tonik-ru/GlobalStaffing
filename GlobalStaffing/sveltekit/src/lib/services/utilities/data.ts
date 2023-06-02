@@ -17,7 +17,7 @@ interface opt {
 }
 
 declare global {
-    interface Window {
+	interface Window {
 		[name: string]: string;
 	}
 }
@@ -46,12 +46,13 @@ export default class Data {
 	}
 
 	download = async (actionName: string, arg?: any, options?: opt) => {
-		let res:any = undefined;
-		let response:any;
+		let res: any = undefined;
+		let response: any;
 		const postConfig = [actionName, arg ? arg : {}];
 		if (options && options.cache) {
 			postConfig.push({ cache: options.cache ? true : false, cacheMaxAgeSeconds: options.cacheMaxAgeSeconds, forceNewCache: options.forceNewCache ? true : false });
 		}
+
 		if (options && options.loader) {
 			response = await fetch.POSTJSON(...postConfig);
 		} else {
@@ -73,6 +74,7 @@ export default class Data {
 				res = r;
 			}
 		}
+
 		return res;
 	};
 }

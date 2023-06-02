@@ -5,6 +5,7 @@
 	import { fly, fade } from 'svelte/transition';
 	import Transfer from './Transfer.svelte';
 	import Pay from './Pay.svelte';
+	import Withdraw from './Withdraw.svelte';
 	import { device } from '$lib/services/utilities/general';
 	import { deleteParams, getAllParams } from '$lib/services/utilities/urls';
 	import { permissions } from '$lib/services/utilities/permissions';
@@ -56,7 +57,16 @@
 		}
 		setTimeout(() => {
 			// timeout because sometimes link is pressed in wizard which $goto other page with possible other param and this $goto was overwritting that redirect
-			let params = deleteParams({ [reservedURLParameters.payment_wizard_key]: [reservedURLParameters.payment_wizard_value.pay, reservedURLParameters.payment_wizard_value.transfer] }, true);
+			let params = deleteParams(
+				{
+					[reservedURLParameters.payment_wizard_key]: [
+						reservedURLParameters.payment_wizard_value.pay,
+						reservedURLParameters.payment_wizard_value.transfer,
+						reservedURLParameters.payment_wizard_value.withdraw
+					]
+				},
+				true
+			);
 			gotoAdvanced($page.url.pathname, { ...params }, { replaceState: true, noScroll: true });
 		}, 50);
 	});
@@ -73,17 +83,21 @@
 		if (
 			open &&
 			$route.params[reservedURLParameters.payment_wizard_key] != reservedURLParameters.payment_wizard_value.pay &&
-			$route.params[reservedURLParameters.payment_wizard_key] != reservedURLParameters.payment_wizard_value.transfer
+			$route.params[reservedURLParameters.payment_wizard_key] != reservedURLParameters.payment_wizard_value.transfer &&
+			$route.params[reservedURLParameters.payment_wizard_key] != reservedURLParameters.payment_wizard_value.withdraw
 		) {
 			open = false;
 		} else if (
 			!open &&
 			($route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.pay ||
-				$route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.transfer)
+				$route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.transfer ||
+				$route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.withdraw)
 		) {
 			open = true;
 			if ($route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.pay) {
 				$PaymentsInterface.ui.wizardType = 1;
+			} else if ($route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.withdraw) {
+				$PaymentsInterface.ui.wizardType = 2;
 			} else {
 				$PaymentsInterface.ui.wizardType = 0;
 			}
@@ -99,11 +113,20 @@
 			($route.params[reservedURLParameters.payment_wizard_key] != reservedURLParameters.payment_wizard_value.pay &&
 				$route.params[reservedURLParameters.payment_wizard_key] != reservedURLParameters.payment_wizard_value.transfer) ||
 			($route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.pay && type != 1) ||
-			($route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.transfer && type != 0)
+			($route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.transfer && type != 0) ||
+			($route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.withdraw && type != 2)
 		) {
+			let typePass: string;
+			if (type === 1) {
+				typePass = reservedURLParameters.payment_wizard_value.pay;
+			} else if (type === 2) {
+				typePass = reservedURLParameters.payment_wizard_value.withdraw;
+			} else {
+				typePass = reservedURLParameters.payment_wizard_value.transfer;
+			}
 			gotoAdvanced(
 				$page.url.pathname,
-				{ [reservedURLParameters.payment_wizard_key]: type == 1 ? reservedURLParameters.payment_wizard_value.pay : reservedURLParameters.payment_wizard_value.transfer },
+				{ [reservedURLParameters.payment_wizard_key]: typePass },
 				{ replaceState: $route.modalComponent.fullscreenModals > 0 ? true : false, replaceParams: true, noScroll: true, preserveParams: ['url'] }
 			);
 			//...$route.params,
@@ -112,7 +135,7 @@
 	$: dashboardUrl = $page.url && $page.url.href.substring(0, $page.url.href.indexOf('?')) == '/';
 </script>
 
-{#if isMounted && (($PaymentsInterface.ui.wizardType == 1 && $permissions.pay) || ($PaymentsInterface.ui.wizardType == 0 && $permissions.transfer))}
+{#if isMounted && (($PaymentsInterface.ui.wizardType == 1 && $permissions.pay) || ($PaymentsInterface.ui.wizardType == 0 && $permissions.transfer) || ($PaymentsInterface.ui.wizardType == 2 && $permissions.bankWithdrawal))}
 	<svelte:component
 		this={Modal}
 		bind:open
@@ -202,8 +225,8 @@
 								bind:selectedValue={$PaymentsInterface.ui.wizardType}
 								on:select={() => payments.handleType($PaymentsInterface.ui.wizardType, true)}
 							/>
-						{:else if $PaymentsInterface.ui.wizardStep == 2 || ($PaymentsInterface.ui.wizardStep == 3 && $PaymentsInterface.ui.wizardType == 1)}
-							{#if $PaymentsInterface.ui.wizardType == 0 || ($PaymentsInterface.ui.wizardStep == 3 && $PaymentsInterface.ui.wizardType == 1)}
+						{:else if $PaymentsInterface.ui.wizardStep == 2 || ($PaymentsInterface.ui.wizardStep == 3 && ($PaymentsInterface.ui.wizardType == 1 || $PaymentsInterface.ui.wizardType == 2))}
+							{#if $PaymentsInterface.ui.wizardType == 0 || ($PaymentsInterface.ui.wizardStep == 3 && ($PaymentsInterface.ui.wizardType == 1 || $PaymentsInterface.ui.wizardType == 2))}
 								<ToggleButton
 									nav
 									className="AlignCenter"
@@ -247,6 +270,8 @@
 			<Transfer {payments} on:load={() => handleTypeLoad(0)} {startingSourceID} {startingDestinationID} />
 		{:else if $PaymentsInterface.ui.wizardType == 1}
 			<Pay {payments} on:load={() => handleTypeLoad(1)} {startingSourceID} />
+		{:else if $PaymentsInterface.ui.wizardType == 2}
+			<Withdraw {payments} on:load={() => handleTypeLoad(2)} {startingSourceID} />
 		{/if}
 	</svelte:component>
 

@@ -266,7 +266,7 @@ export class URLParams {
 
 export const reservedURLParameters = {
 	payment_wizard_key: 'w',
-	payment_wizard_value: { pay: 'pay', transfer: 'transfer' },
+	payment_wizard_value: { pay: 'pay', transfer: 'transfer', withdraw: 'withdraw' },
 	payment_wizard_source_key: 's',
 	payment_wizard_destination_key: 'd',
 

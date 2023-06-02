@@ -16,6 +16,7 @@
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
 	import { eDestinationTypes, eProfileSegments } from '$lib/services/misc/types';
 	import { PaymentsInterface } from './services';
+	import TransactionSuccessMessage from './Components/TransactionSuccessMessage.svelte';
 
 	export let payments: any = [];
 	export let startingSourceID: number = 0;
@@ -144,8 +145,8 @@
 											className="mb-2"
 											items={[
 												{ text: 'Crypto Wallet', value: eDestinationTypes.Wallet },
-												{ text: 'Wire Transfer', value: eDestinationTypes.Wire },
-												{ text: 'Bank Withdrawal', value: eDestinationTypes.Withdraw }
+												{ text: 'Wire Transfer', value: eDestinationTypes.Wire }
+												// { text: 'Bank Withdrawal', value: eDestinationTypes.Withdraw }
 												// { text: 'Bitpay', value: eDestinationTypes.BitPay, disabled: true }
 											]}
 											bind:selectedValue={$NewProfile.type}
@@ -163,9 +164,9 @@
 								{:else if $NewProfile.type == eDestinationTypes.Wire}
 									<!-- WIRE TRANSFER -->
 									<WireConfig bind:payments bind:NewRecipient={$NewRecipient} />
-								{:else if $NewProfile.type == eDestinationTypes.Withdraw}
+									<!-- {:else if $NewProfile.type == eDestinationTypes.Withdraw} -->
 									<!-- BANK WITHDRAWAL -->
-									<WithdrawConfig />
+									<!-- <WithdrawConfig /> -->
 								{/if}
 
 								{#if !$PaymentsInterface.ui.ignoreRecipient && $NewProfile.type !== eDestinationTypes.Withdraw}
@@ -202,57 +203,21 @@
 									on:select={() => payments.navigate(true)}
 								>
 									{#each $PaymentsInterface.recipient.data.recipients[0].profiles as profile}
-										<Ticket value={profile.id} selectable group={String($PaymentsInterface.recipient.id)} bind:groupSelectedValue={$PaymentsInterface.profile.id}>
-											<div class="d-flex gap-2 ai-c">
-												<!-- BANK ACCOUNT PROFILE-->
-												{#if profile.type == eDestinationTypes.Wire || profile.type == eDestinationTypes.Withdraw}
-													<div class="acc_i_c br-100 d-flex ai-c jc-c text-white" style="width:35px; height:35px;">
-														<SvgIcon icon="bank" size={16} />
-													</div>
-													<div class="overflow-h">
-														<span class="db fs70 lh-1 text-muted">
-															{#if profile.segment == 3}
-																Bank Withdrawal
-															{:else if profile.segment == 4}
-																Wire Transfer
-															{/if}
-															{#if $PaymentsInterface.recipient.data.recipients[0].bankCurrency}({$PaymentsInterface.recipient.data.recipients[0].bankCurrency}){/if}
-														</span>
-														<span class="db fs110 lh-1 mb-1 text-break">{profile.name}</span>
-														<span class="db fs85 lh-1 nowrap">
-															{$PaymentsInterface.recipient.data.recipients[0].bankAccountNum} |
-															{$PaymentsInterface.recipient.data.recipients[0].bankFirstName}
-															{$PaymentsInterface.recipient.data.recipients[0].bankLastName}
-														</span>
-													</div>
-												{:else if profile.type == eDestinationTypes.Wallet}
-													<!-- CRYPTO WALLET-->
-													<SvgIcon coinCode={profile.toCoinCode} showCoinCode={false} size={30} />
-													<div class="overflow-h">
-														<span class="db fs70 lh-1 text-muted">
-															{profile.toCoinCode} Wallet
-															{#if profile.preferredNetwork}({profile.preferredNetwork} network){/if}
-														</span>
-														<span class="db fs110 lh-1 mb-1 text-break">{profile.name}</span>
-														<span class="db fs85 mfs75 lh-1 wrap">
-															{#if profile.toAddress}
-																{profile.toAddress}
-																{#if profile.destinationTransactionNote}
-																	<span class="lh-sm db fs95">MEMO: {profile.destinationTransactionNote}</span>
-																{/if}
-															{:else}
-																DYNAMIC
-															{/if}
-														</span>
-													</div>
-												{:else if profile.type == eDestinationTypes.Exchange}
-													{#if profile.segment == eProfileSegments.Bank}
+										{#if profile.type !== eDestinationTypes.Withdraw && profile.segment !== eProfileSegments.Bank}
+											<Ticket value={profile.id} selectable group={String($PaymentsInterface.recipient.id)} bind:groupSelectedValue={$PaymentsInterface.profile.id}>
+												<div class="d-flex gap-2 ai-c">
+													<!-- BANK ACCOUNT PROFILE-->
+													{#if profile.type == eDestinationTypes.Wire}
 														<div class="acc_i_c br-100 d-flex ai-c jc-c text-white" style="width:35px; height:35px;">
 															<SvgIcon icon="bank" size={16} />
 														</div>
 														<div class="overflow-h">
 															<span class="db fs70 lh-1 text-muted">
-																Exchange Withdrawal
+																{#if profile.segment == 3}
+																	Bank Withdrawal
+																{:else if profile.segment == 4}
+																	Wire Transfer
+																{/if}
 																{#if $PaymentsInterface.recipient.data.recipients[0].bankCurrency}({$PaymentsInterface.recipient.data.recipients[0].bankCurrency}){/if}
 															</span>
 															<span class="db fs110 lh-1 mb-1 text-break">{profile.name}</span>
@@ -262,7 +227,44 @@
 																{$PaymentsInterface.recipient.data.recipients[0].bankLastName}
 															</span>
 														</div>
-													{:else}
+													{:else if profile.type == eDestinationTypes.Wallet}
+														<!-- CRYPTO WALLET-->
+														<SvgIcon coinCode={profile.toCoinCode} showCoinCode={false} size={30} />
+														<div class="overflow-h">
+															<span class="db fs70 lh-1 text-muted">
+																{profile.toCoinCode} Wallet
+																{#if profile.preferredNetwork}({profile.preferredNetwork} network){/if}
+															</span>
+															<span class="db fs110 lh-1 mb-1 text-break">{profile.name}</span>
+															<span class="db fs85 mfs75 lh-1 wrap">
+																{#if profile.toAddress}
+																	{profile.toAddress}
+																	{#if profile.destinationTransactionNote}
+																		<span class="lh-sm db fs95">MEMO: {profile.destinationTransactionNote}</span>
+																	{/if}
+																{:else}
+																	DYNAMIC
+																{/if}
+															</span>
+														</div>
+													{:else if profile.type == eDestinationTypes.Exchange}
+														<!-- {#if profile.segment == eProfileSegments.Bank}
+															<div class="acc_i_c br-100 d-flex ai-c jc-c text-white" style="width:35px; height:35px;">
+																<SvgIcon icon="bank" size={16} />
+															</div>
+															<div class="overflow-h">
+																<span class="db fs70 lh-1 text-muted">
+																	Exchange Withdrawal
+																	{#if $PaymentsInterface.recipient.data.recipients[0].bankCurrency}({$PaymentsInterface.recipient.data.recipients[0].bankCurrency}){/if}
+																</span>
+																<span class="db fs110 lh-1 mb-1 text-break">{profile.name}</span>
+																<span class="db fs85 lh-1 nowrap">
+																	{$PaymentsInterface.recipient.data.recipients[0].bankAccountNum} |
+																	{$PaymentsInterface.recipient.data.recipients[0].bankFirstName}
+																	{$PaymentsInterface.recipient.data.recipients[0].bankLastName}
+																</span>
+															</div>
+														{:else} -->
 														<div class="acc_i_c br-100 d-flex ai-c jc-c text-white" style="width:35px; height:35px;">
 															<SvgIcon icon="plug" size={16} />
 														</div>
@@ -276,34 +278,35 @@
 																{profile.toAddress}
 															</span>
 														</div>
+														<!-- {/if} -->
 													{/if}
-												{/if}
-												{#if $permissions.pay}
-													<div class="d-flex ms-auto ai-c jc-c gap-1">
-														<span
-															data-tip="Edit Profile"
-															class="c-p lh-1"
-															role="button"
-															tabindex="0"
-															on:keyup={handleKeyUp2(payments.wizardEditProfile, profile.id)}
-															on:click|preventDefault|stopPropagation={() => payments.wizardEditProfile(profile.id)}
-														>
-															<SvgIcon icon="pencil-square-o" size={18} />
-														</span>
-														<span
-															data-tip="Remove Profile"
-															class="c-p lh-1"
-															role="button"
-															tabindex="0"
-															on:keyup={handleKeyUp2(payments.wizardRemoveProfile, profile)}
-															on:click|preventDefault|stopPropagation={() => payments.wizardRemoveProfile(profile)}
-														>
-															<SvgIcon icon="trash-o" size={18} className="text-danger" />
-														</span>
-													</div>
-												{/if}
-											</div>
-										</Ticket>
+													{#if $permissions.pay}
+														<div class="d-flex ms-auto ai-c jc-c gap-1">
+															<span
+																data-tip="Edit Profile"
+																class="c-p lh-1"
+																role="button"
+																tabindex="0"
+																on:keyup={handleKeyUp2(payments.wizardEditProfile, profile.id)}
+																on:click|preventDefault|stopPropagation={() => payments.wizardEditProfile(profile.id)}
+															>
+																<SvgIcon icon="pencil-square-o" size={18} />
+															</span>
+															<span
+																data-tip="Remove Profile"
+																class="c-p lh-1"
+																role="button"
+																tabindex="0"
+																on:keyup={handleKeyUp2(payments.wizardRemoveProfile, profile)}
+																on:click|preventDefault|stopPropagation={() => payments.wizardRemoveProfile(profile)}
+															>
+																<SvgIcon icon="trash-o" size={18} className="text-danger" />
+															</span>
+														</div>
+													{/if}
+												</div>
+											</Ticket>
+										{/if}
 									{/each}
 								</TicketsGroup>
 							{/if}
@@ -332,45 +335,7 @@
 				<Estimates {payments} />
 			{/if}
 		{:else}
-			<div class="col-12 d-flex flex-column">
-				<SvgIcon icon="/nopack/animated-success" size={90} className="AlignCenter" />
-				<h4 class="mt-3 mb-4 AlignCenter">Payment Successful</h4>
-
-				<div class="AlignCenter mb-4">
-					<Label text="Recipient Information" className="AlignCenter mb-0" />
-					<span class="fs110 t-6 db w100 text-center">{$PaymentsInterface.recipient.data.recipients[0].name}</span>
-					{#if $PaymentsInterface.objects.transactionConfirmationData.profile.toAddress}
-						<span class="fs85 t-6 db w100 text-center">{$PaymentsInterface.objects.transactionConfirmationData.profile.toAddress}</span>
-					{/if}
-				</div>
-
-				{#if $PaymentsInterface.objects.transactionConfirmationData.transferEstimate}
-					<div class="mb-5 AlignCenter">
-						<Label text="Total Amount" className="AlignCenter mb-0" />
-						<h5 class="t-6 db w100 text-center mb-1">{FormatString.Currency($PaymentsInterface.objects.transactionConfirmationData.transferEstimate.toAmountFiat)}</h5>
-						<span class="db w100 lh-1 text-center">Fees: ~{FormatString.Currency($PaymentsInterface.objects.transactionConfirmationData.transferEstimate.fromFees)}</span>
-					</div>
-				{/if}
-
-				<div class="d-flex flex-column gap-2 wfc AlignCenter maxW40">
-					<Button
-						text="Account Activity"
-						kind="default"
-						className="round btn-w2"
-						size="sm"
-						onClick={() => gotoAdvanced(`/activity`, { id: $PaymentsInterface.objects.transactionConfirmationData.sourcewallet })}
-					/>
-					{#if $PaymentsInterface.objects.transactionConfirmationData.blockchain}
-						<Button
-							text="Blockhain Activity"
-							kind="default"
-							className="round btn-w2"
-							size="sm"
-							onClick={() => window.open($PaymentsInterface.objects.transactionConfirmationData.blockchain, '_blank')}
-						/>
-					{/if}
-				</div>
-			</div>
+			<TransactionSuccessMessage />
 		{/if}
 	</div>
 {/if}

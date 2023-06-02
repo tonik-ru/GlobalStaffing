@@ -178,6 +178,7 @@ interface routeObjectModalComponent {
 	fullscreenModals: number;
 }
 class routeObject {
+	initialized = false;
 	isDashboard = false;
 	params: Record<string, number | string> = {};
 	isPublic = false;

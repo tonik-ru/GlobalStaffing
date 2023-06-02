@@ -61,6 +61,7 @@
 		itemTextKey = 'text',
 		itemValueKey = 'value',
 		itemValue2Key = 'value2',
+		itemVisibilityKey = 'visibility',
 		itemSubKey = 'sub',
 		itemsWPreselectData = [],
 		checked = false,
@@ -512,6 +513,12 @@
 							itemSubKey = 'sub';
 						}
 						break;
+					case 'visibility':
+						itemVisibilityKey = cRepl;
+						if (items.length > 0 && items[0][itemVisibilityKey] == undefined) {
+							itemVisibilityKey = 'visibility';
+						}
+						break;
 				}
 			}
 		}
@@ -600,7 +607,7 @@
 		>
 			{#each items as item, i}
 				{#if !maxShowItems || showingAllItems || (ticket && maxShowItems && i < maxShowItems)}
-					{#if item[itemValueKey] !== undefined}
+					{#if item[itemValueKey] !== undefined && item[itemVisibilityKey] !== false}
 						<span
 							class="bbTB_b c-p d-flex {iconPosition == 'left' ? 'flex-row gap-2' : 'flex-row'} ai-c justify-content-{ticket ? 'start' : 'center'} lh-1 {spread
 								? 'flex-grow-1 basis-0'

@@ -10,6 +10,7 @@ import { isProduction } from '$lib/services/utilities/general';
 import { updatePermissions } from '$lib/services/utilities/permissions';
 
 const storage = new Storage();
+const _data = new Data();
 let autoLogoff: boolean | 'expired' = false;
 
 export const getSessionSettings = async (payload?: Partial<iGetSessionSettingsPayload>): Promise<iSessionSettingsResult | undefined> => {
@@ -20,7 +21,7 @@ export const getSessionSettings = async (payload?: Partial<iGetSessionSettingsPa
 		await userLogoff({ auto: false, refresh: true, force: true });
 		return undefined;
 	}
-	const set: iSessionSettingsResult = await new Data().download('sessionSettings', requestObj, { cache: false });
+	const set: iSessionSettingsResult = await _data.download('sessionSettings', requestObj, { cache: false });
 	if (typeof set != 'object' || set == undefined) return; // could be 520 CF error or similar, ignore
 	if (set && set.headerMenu) {
 		await updatePermissions(set);
@@ -80,13 +81,6 @@ export const getSessionSettings = async (payload?: Partial<iGetSessionSettingsPa
 	}
 	return set;
 };
-
-// export const storeSessionSettings = async (payload?: Object) => {
-// 	let requestObj: object = payload ? payload : {};
-// 	let set = await new Data().download('sessionSettings', requestObj);
-// 	await sessionSettings.update((value) => (value = set));
-// 	return set;
-// };
 
 let refreshTmr: NodeJS.Timer;
 export const handleInit = async () => {
@@ -166,4 +160,6 @@ export const handleInit = async () => {
 			userLogoff({ auto: 'expired', refresh: true, force: true });
 		}, 15 * 60 * 1000);
 	};
+
+	return settings;
 };

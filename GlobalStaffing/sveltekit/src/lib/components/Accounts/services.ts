@@ -648,7 +648,7 @@ export class Accounts {
 
 			let apps: tAccountsTypes = [];
 			let cards: tAccountsTypes = [];
-			let banks: tAccountsTypes = [];
+			let banks: tApps = [];
 			const responseApps: tApps = await getApps(forcePull);
 			if (responseApps.length) {
 				apps = res.filter((e: iAccountView3) => {
@@ -672,14 +672,7 @@ export class Accounts {
 				}
 
 				// Filtering Banks
-				banks = res.filter((e: iAccountView3) => {
-					return e.type === eAccountType.Bank;
-				});
-				for (let index = 0; index < banks.length; index++) {
-					banks[index].app = responseApps.filter((e: iApp) => {
-						return e.id == banks[index].appID;
-					});
-				}
+				banks = responseApps.filter((i) => i.withdrawAvailable);
 			}
 
 			multiUpdateStore.store = AccountsManagePageInterface;
