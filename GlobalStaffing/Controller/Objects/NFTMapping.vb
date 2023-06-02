@@ -22,7 +22,8 @@
                                                         .depositAppID = Common.ConvertInteger(x("depositAppID")),
                                                         .depositCustomerID = Common.ConvertInteger(x("depositCustomerID")),
                                                         .depositCoinCode = x("depositCoinCode").ToString,
-                                                        .depositNetwork = x("depositNetwork").ToString
+                                                        .depositNetwork = x("depositNetwork").ToString,
+                                                        .depositAddress = x("depositAddress").ToString()
                                                         }
                                                      End Function).ToList
 
