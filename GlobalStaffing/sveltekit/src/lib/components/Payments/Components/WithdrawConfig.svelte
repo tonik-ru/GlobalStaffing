@@ -10,7 +10,7 @@
 </script>
 
 <div class="col-12">
-	<Label text="Bank Connector *" className="m0" />
+	<Label text="Bank Connector *" />
 	<!-- <span class="db lh-1 fs80 text-muted mb-2">Bank withdrawal will be sent through selected API Connector</span> -->
 	<Dropdown
 		placeholder="Select Linked Bank Account"
@@ -24,7 +24,7 @@
 
 {#if $PaymentsInterface.objects.withdrawAppID && $PaymentsInterface.objects.selectedApp}
 	<div class="col-12">
-		<Label text="Bank Details" className="m0" />
+		<Label text="Bank Details" />
 		<span>
 			{$PaymentsInterface.objects.selectedApp.bankName}
 		</span>
