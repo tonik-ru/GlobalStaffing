@@ -12,12 +12,12 @@ Public Class WalletPoolMgr
 
     Shared Function Load() As Threading.Tasks.Task
         Dim t = Threading.Tasks.Task.Run(Async Function()
-                                             Await PrepareWalletsAsync("ETH").ConfigureAwait(False)
-                                             Await PrepareWalletsAsync("BTC").ConfigureAwait(False)
-                                             'Await PrepareWalletsAsync("LTC").ConfigureAwait(False)
-                                             Await PrepareWalletsAsync("TRX").ConfigureAwait(False)
-                                             Await PrepareWalletsAsync("ZIL").ConfigureAwait(False)
-                                             Await PrepareWalletsAsync("ETC").ConfigureAwait(False)
+                                             Await SafePrepareWalletsAsync("ETH").ConfigureAwait(False)
+                                             Await SafePrepareWalletsAsync("BTC").ConfigureAwait(False)
+                                             Await SafePrepareWalletsAsync("LTC").ConfigureAwait(False)
+                                             Await SafePrepareWalletsAsync("TRX").ConfigureAwait(False)
+                                             Await SafePrepareWalletsAsync("ZIL").ConfigureAwait(False)
+                                             Await SafePrepareWalletsAsync("ETC").ConfigureAwait(False)
                                          End Function)
 
         Return T
@@ -43,7 +43,19 @@ Public Class WalletPoolMgr
             String.Compare(network, CryptoCoin.NetworkEth, True) = 0
     End Function
 
-    Public Shared Async Function PrepareWalletsAsync(network As String, Optional StackLevel As Integer = 1) As Threading.Tasks.Task(Of Boolean)
+    Private Shared Async Function SafePrepareWalletsAsync(network As String) As Threading.Tasks.Task
+        Try
+            Await PrepareWalletsAsyncImp(network).ConfigureAwait(False)
+        Catch ex As Exception
+
+        End Try
+    End Function
+
+    Public Shared Function PrepareWalletsAsync(network As String) As Threading.Tasks.Task(Of Boolean)
+        Return PrepareWalletsAsyncImp(network)
+    End Function
+
+    Private Shared Async Function PrepareWalletsAsyncImp(network As String, Optional StackLevel As Integer = 1) As Threading.Tasks.Task(Of Boolean)
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
         Dim retryPull As Boolean = False
 
@@ -136,7 +148,7 @@ Public Class WalletPoolMgr
             End If
 
             Await Threading.Tasks.Task.Delay(10000).ConfigureAwait(False)
-            Return Await PrepareWalletsAsync(network, StackLevel + 1).ConfigureAwait(False)
+            Return Await PrepareWalletsAsyncImp(network, StackLevel + 1).ConfigureAwait(False)
         Else
             Return True
         End If

@@ -177,6 +177,8 @@ Public Class IncomingHandler
                 Return 4
             Case CryptoCoin.NetworkEtc
                 Return 6
+            Case CryptoCoin.NetworkLtc
+                Return 2
             Case Else
                 Return 0
         End Select

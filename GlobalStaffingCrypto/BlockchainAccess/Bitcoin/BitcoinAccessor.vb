@@ -13,6 +13,7 @@ Imports Nethereum.Hex.HexTypes
 Imports Newtonsoft.Json
 Imports Newtonsoft.Json.Linq
 Imports GlobalStaffingCrypto.BlockchainAccess.Model
+Imports GlobalStaffingCrypto.EthDTO
 
 Namespace BlockchainAccess.Bitcoin
     Public Class BitcoinAccessor
@@ -880,8 +881,42 @@ Namespace BlockchainAccess.Bitcoin
             Return toAddress
         End Function
 
-        Public Function GetBlockTransactionsAsync(coins As List(Of CryptoCoin), startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent)) Implements IBlockchainAccess.GetBlockTransactionsAsync
-            Throw New NotImplementedException()
+        Public Async Function GetBlockTransactionsAsync(coins As List(Of CryptoCoin), startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent)) Implements IBlockchainAccess.GetBlockTransactionsAsync
+            Dim url = New Uri(New Uri(_insightUrl), $"tx/all?fromBlock={startBlock}&toBlock={endBlock}").ToString()
+            Dim data As String
+            Dim wc As New WebClient
+            Dim timestamp = Stopwatch.GetTimestamp()
+            wc.Headers.Add(HttpRequestHeader.ContentType, "application/json")
+            Using Await _nodeAccessLimit.UseWaitAsync().ConfigureAwait(False)
+                Try
+                    data = Await Executor.ExecuteWithRetryAsync(Function() wc.UploadStringTaskAsync(New Uri(url), "{}"), 3).ConfigureAwait(False)
+                Catch ex As Exception
+                    Throw New Exception("Error in GetBlockTransactionsAsync elapsed: " & New TimeSpan(Stopwatch.GetTimestamp() - timestamp).TotalSeconds & $" /  Url: {url}", ex)
+                End Try
+            End Using
+
+            Dim trList = JToken.Parse(data).ToObject(Of IEnumerable(Of TransactionBTCFB))()
+            'If trList?.Count > 0 Then
+            '    Await Me.Log("GetBlockTransactionsAsync").ConfigureAwait(False)
+            'End If
+
+            Dim list As New List(Of TransferEvent)
+            For Each T In trList
+                Dim from = T.from.Select(Function(y) y.address).Distinct
+                Dim fromAddress = String.Join(",", from)
+                If T.to IsNot Nothing Then
+                    list.AddRange(T.to.Where(Function(z) Not from.Contains(z.address)).Select(Function(x) New TransferEvent With {
+                    .Amount = x.value,
+                    .BlockDate = T.blockTime,
+                    .BlockNumber = T.blockHeight,
+                    .Coin = _nativeCoin,
+                    .From = fromAddress,
+                    .[To] = x.address,
+                    .TxID = T.txid
+                             }))
+                End If
+            Next
+            Return list
         End Function
     End Class
 End Namespace
