@@ -13,7 +13,9 @@ go
 if not exists(select top 1 1 from sys.columns where object_id=object_id('transactions') and name='allowedSlippage')
 	ALTER TABLE transactions ADD allowedSlippage decimal(3,1) null
 GO
-
+if not exists(select top 1 1 from sys.columns where object_id=object_id('payoutInvoiceItem') and name='startDate')
+	ALTER TABLE payoutInvoiceItem ADD startDate datetime null, endDate datetime null, indexValue int null
+GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customer') and name='inactiveDate')
 	alter table customer add inactiveDate datetime null
 GO
@@ -409,6 +411,10 @@ BEGIN
 		[direction] ASC
 	)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 END
+GO
+
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customerNftDepositApps') and name='hostingFee')
+	ALTER TABLE customerNftDepositApps ADD hostingFee bit null
 GO
 
 CREATE or alter VIEW vTransactionFees AS
@@ -1564,7 +1570,9 @@ ALTER proc [dbo].[spGetReportNFTIncome]
 @clientName nvarchar(300) = null
 as
 
-select Client,NFT,Location
+select Client
+	,'Package' = NFT + ' (' + cast(combined.id as varchar(20)) + ')'
+	,Location
 	,'units' = max(units.units)
 	,'Hosting' = cast(sum(data.Hosting) as numeric(9,2) )
 	,'Management' = cast(sum(data.Management) as numeric(9,2))
@@ -1577,6 +1585,7 @@ select Client,NFT,Location
 	,'Received' = cast(sum(isnull(Received,0)) as numeric(9,2))
 	,'Profile' = combined.Profile 
 	,'Pending' = cast(cast(round(max(Pending),5) as decimal(10,5)) as varchar(50))
+	,'kW Used' = cast(sum(isnull(kWUsed,0)) as numeric(9,2))
 from
 (
 	select n.id, u.fname + ' ' + u.lname 'Client', n.name 'NFT', loc.name 'Location', i.id 'invoiceID'
@@ -1596,23 +1605,26 @@ from
 		,'Received' = cast(sum(isnull(tIncomeCoin.toAmountFiat,0)) as numeric(9,2)) 
 		,'Profile' = pCoin.name
 		,'Pending' = cast(cast(round(max(n.pendingBalance),5) as decimal(10,5)) as varchar(50))
+		,'kWUsed' = cast(sum(kw) as numeric(9,2))
 	from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
 		inner join customer c on c.id = appn.customerID 
 		inner join users u on u.id = c.masterUserID
 		left join customerAccount a on a.id = appN.preferredFeeAccountID
 		inner join customerNftLocation loc on loc.id = n.locationID 
-		left join nftIncomeDistributionFees dist on n.id = dist.nftID and dist.feeTypeID = 2
-		left join (select min(id) 'id', externalPrivateInvoiceID from transactions group by externalPrivateInvoiceID) tPrep on tPrep.id = dist.feeTransactionID  
-		left join payoutInvoice i on i.id = tPrep.externalPrivateInvoiceID 
-		inner join customerApp appC1prep on appC1prep.id = appN.appID
-		left join customerApp appC1 on appC1.customerid = c.id and appC1.bankID = appC1prep.bankID and appC1.deleteDate is null and appC1.archiveDate is null and appC1.bankName != ''
-		left join customerApp appC2 on appC2.groupID = a.appGroupID and appC2.deleteDate is null and appC2.archiveDate is null and appC2.bankName != ''
-		left join transactions tCoin on tCoin.externalPrivateInvoiceID = i.id and tCoin.customerID = c.id and tCoin.confirmStatus not in (3,8) and tCoin.type = 6 and (tCoin.fromGroupID = appC1.groupID or tCoin.fromGroupID = appC2.groupID) and tCoin.notes ='hosting'
-		left join transactions tIncomeCoin on tIncomeCoin.externalPrivateInvoiceID = i.id and tIncomeCoin.customerID = @customerID and tIncomeCoin.type = 1 and tIncomeCoin.fromCoinCode = tCoin.toCoinCode
+		inner join nftIncomeDistributionFees dist on n.id = dist.nftID and dist.feeTypeID = 2
+		inner join (select min(id) 'id', externalPrivateInvoiceID from transactions group by externalPrivateInvoiceID) tPrep on tPrep.id = dist.feeTransactionID  
+		inner join payoutInvoice i on i.id = tPrep.externalPrivateInvoiceID 
+		--inner join customerApp appC1prep on appC1prep.id = appN.appID
+		--left join customerApp appC1 on appC1.customerid = c.id and appC1.bankID = appC1prep.bankID and appC1.deleteDate is null and appC1.archiveDate is null and appC1.bankName != ''
+		--left join customerApp appC2 on appC2.groupID = a.appGroupID and appC2.deleteDate is null and appC2.archiveDate is null and appC2.bankName != ''
+		inner join transactions tCoin on tCoin.externalPrivateInvoiceID = i.id and tCoin.customerID = c.id and tCoin.confirmStatus not in (3,8) and tCoin.type = 6 --and (tCoin.fromGroupID = appC1.groupID or tCoin.fromGroupID = appC2.groupID) and tCoin.notes like 'hosting%'
+		inner join etherToken coinToken on coinToken.coinCode = tCoin.toCoinCode and coinToken.network = tCoin.network and isnull(coinToken.isCredit,0)=0
+		inner join (select i2.id, sum(ii2.indexValue) 'kw' from payoutinvoice i2 inner join payoutInvoiceItem ii2 on i2.id = ii2.invoiceID group by i2.id  ) as indexValues on indexValues.id = i.id 
+		left join transactions tIncomeCoin on tIncomeCoin.externalPrivateInvoiceID = i.id and tIncomeCoin.customerID = @customerID and tIncomeCoin.type = 1 --and tIncomeCoin.fromCoinCode = tCoin.fromCoinCode
 		left join destinationProfile pCoin on tIncomeCoin.destinationProfileID = pCoin.id 
 	where n.customerID = @customerID
-		and (@fromDt is null or tIncomeCoin.createDate >= @fromDt)
-		and (@toDt is null or tIncomeCoin.createDate < dateadd(day,1,@toDt))
+		and (@fromDt is null or dist.createDate >= @fromDt)
+		and (@toDt is null or dist.createDate < dateadd(day,1,@toDt))
 		and (@userID is null or u.id = @userID)
 		and (@clientName is null or u.fname like @clientName + '%' or u.lname like @clientName + '%')
 	group by u.fname + ' ' + u.lname, n.id, n.name, loc.name,pCoin.name,tIncomeCoin.fromCoinCode, i.id
@@ -1628,21 +1640,24 @@ from
 		,'Received' = cast(sum(isnull(tIncomeCR.toAmountFiat,0)) as numeric(9,2)) 
 		,'Profile' = pCR.name
 		,'Pending' = cast(cast(round(max(n.pendingBalance),5) as decimal(10,5)) as varchar(50))
+		,'kWUsed' = cast(sum(kw) as numeric(9,2))
 	from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
 		inner join customer c on c.id = appn.customerID 
 		inner join users u on u.id = c.masterUserID
 		inner join customerNftLocation loc on loc.id = n.locationID 
-		left join nftIncomeDistributionFees dist on n.id = dist.nftID and dist.feeTypeID = 2
-		left join (select min(id) 'id', externalPrivateInvoiceID from transactions group by externalPrivateInvoiceID) tPrep on tPrep.id = dist.feeTransactionID  
-		left join payoutInvoice i on i.id = tPrep.externalPrivateInvoiceID 
-		left join customerApp appCCR on appCCR.customerID = appN.customerID and appCCR.deleteDate is null and appCCR.archiveDate is null and appCCR.bankName = 'BBWCR'
-		left join customerApp appVCR on appVCR.customerID = @customerID and appVCR.deleteDate is null and appVCR.archiveDate is null and appVCR.bankName = 'BBWCR'
-		left join transactions tCR on tCR.externalPrivateInvoiceID = i.id and tCR.customerID = c.id and tCR.confirmStatus not in (3,8) and tCR.type = 6 and tCR.fromGroupID = appCCR.groupID and tCR.notes ='hosting'
-		left join transactions tIncomeCR on tIncomeCR.externalPrivateInvoiceID = i.id and tIncomeCR.customerID = @customerID and tIncomeCR.type = 1 and tIncomeCR.fromCoinCode = appCCR.bankName
+		inner join nftIncomeDistributionFees dist on n.id = dist.nftID and dist.feeTypeID = 2
+		inner join (select min(id) 'id', externalPrivateInvoiceID from transactions group by externalPrivateInvoiceID) tPrep on tPrep.id = dist.feeTransactionID  
+		inner join payoutInvoice i on i.id = tPrep.externalPrivateInvoiceID 
+		--left join customerApp appCCR on appCCR.customerID = appN.customerID and appCCR.deleteDate is null and appCCR.archiveDate is null and appCCR.bankName = 'BBWCR'
+		--left join customerApp appVCR on appVCR.customerID = @customerID and appVCR.deleteDate is null and appVCR.archiveDate is null and appVCR.bankName = 'BBWCR'
+		inner join transactions tCR on tCR.externalPrivateInvoiceID = i.id and tCR.customerID = c.id and tCR.confirmStatus not in (3,8) and tCR.type = 6 --and tCR.fromGroupID = appCCR.groupID and tCR.notes like 'hosting%'
+		inner join etherToken coinToken on coinToken.coinCode = tCR.toCoinCode and coinToken.network = tCR.network and isnull(coinToken.isCredit,0)=1 and coinToken.coinCode like '%CR'
+		inner join (select i2.id, sum(ii2.indexValue) 'kw' from payoutinvoice i2 inner join payoutInvoiceItem ii2 on i2.id = ii2.invoiceID group by i2.id  ) as indexValues on indexValues.id = i.id 
+		left join transactions tIncomeCR on tIncomeCR.externalPrivateInvoiceID = i.id and tIncomeCR.customerID = @customerID and tIncomeCR.type = 1 --and tIncomeCR.fromCoinCode = appCCR.bankName
 		left join destinationProfile pCR on tIncomeCR.destinationProfileID = pCR.id 
 	where n.customerID = @customerID
-		and (@fromDt is null or tIncomeCR.createDate >= @fromDt)
-		and (@toDt is null or tIncomeCR.createDate < dateadd(day,1,@toDt))
+		and (@fromDt is null or dist.createDate >= @fromDt)
+		and (@toDt is null or dist.createDate < dateadd(day,1,@toDt))
 		and (@userID is null or u.id = @userID)
 		and (@clientName is null or u.fname like @clientName + '%' or u.lname like @clientName + '%')
 	group by u.fname + ' ' + u.lname, n.id, n.name, loc.name,pCR.name,tIncomeCR.fromCoinCode, i.id
@@ -1658,6 +1673,7 @@ from
 		,'Received' = cast(sum(isnull(tIncomeCP.toAmountFiat,0)) as numeric(9,2)) 
 		,'Profile' = pCP.name
 		,'Pending' = cast(cast(round(max(n.pendingBalance),5) as decimal(10,5)) as varchar(50))
+		,'kWUsed' = cast(sum(kw) as numeric(9,2))
 	from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
 		inner join customer c on c.id = appn.customerID 
 		inner join users u on u.id = c.masterUserID
@@ -1665,14 +1681,16 @@ from
 		left join nftIncomeDistributionFees dist on n.id = dist.nftID and dist.feeTypeID = 2
 		left join (select min(id) 'id', externalPrivateInvoiceID from transactions group by externalPrivateInvoiceID) tPrep on tPrep.id = dist.feeTransactionID  
 		left join payoutInvoice i on i.id = tPrep.externalPrivateInvoiceID 
-		left join customerApp appCCP on appCCP.customerID = appN.customerID and appCCP.deleteDate is null and appCCP.archiveDate is null and appCCP.bankName = 'BBWCP'
-		left join customerApp appVCP on appVCP.customerID = @customerID and appVCP.deleteDate is null and appVCP.archiveDate is null and appVCP.bankName = 'BBWCP'
-		left join transactions tCP on tCP.externalPrivateInvoiceID = i.id and tCP.customerID = c.id and tCP.confirmStatus not in (3,8) and tCP.type = 6 and tCP.fromGroupID = appCCP.groupID and tCP.notes ='hosting'
-		left join transactions tIncomeCP on tIncomeCP.externalPrivateInvoiceID = i.id and tIncomeCP.customerID = @customerID and tIncomeCP.type = 1 and tIncomeCP.fromCoinCode = appCCP.bankName
+		--left join customerApp appCCP on appCCP.customerID = appN.customerID and appCCP.deleteDate is null and appCCP.archiveDate is null and appCCP.bankName = 'BBWCP'
+		--left join customerApp appVCP on appVCP.customerID = @customerID and appVCP.deleteDate is null and appVCP.archiveDate is null and appVCP.bankName = 'BBWCP'
+		left join transactions tCP on tCP.externalPrivateInvoiceID = i.id and tCP.customerID = c.id and tCP.confirmStatus not in (3,8) and tCP.type = 6 --and tCP.fromGroupID = appCCP.groupID and tCP.notes like 'hosting%'
+		inner join etherToken coinToken on coinToken.coinCode = tCP.toCoinCode and coinToken.network = tCP.network and isnull(coinToken.isCredit,0)=1 and coinToken.coinCode like '%CP'
+		inner join (select i2.id, sum(ii2.indexValue) 'kw' from payoutinvoice i2 inner join payoutInvoiceItem ii2 on i2.id = ii2.invoiceID group by i2.id  ) as indexValues on indexValues.id = i.id 
+		left join transactions tIncomeCP on tIncomeCP.externalPrivateInvoiceID = i.id and tIncomeCP.customerID = @customerID and tIncomeCP.type = 1 --and tIncomeCP.fromCoinCode = appCCP.bankName
 		left join destinationProfile pCP on tIncomeCP.destinationProfileID = pCP.id 
 	where n.customerID = @customerID
-		and (@fromDt is null or tIncomeCP.createDate >= @fromDt)
-		and (@toDt is null or tIncomeCP.createDate < dateadd(day,1,@toDt))
+		and (@fromDt is null or dist.createDate >= @fromDt)
+		and (@toDt is null or dist.createDate < dateadd(day,1,@toDt))
 		and (@userID is null or u.id = @userID)
 		and (@clientName is null or u.fname like @clientName + '%' or u.lname like @clientName + '%')
 	group by u.fname + ' ' + u.lname, n.id, n.name, loc.name,pCP.name,tIncomeCP.fromCoinCode, i.id   
@@ -1686,7 +1704,7 @@ from
 					and (@toDt is null or (createDate < dateadd(day,1,@toDt) ))
 				group by i2.id 
 				) as data on data.id = combined.invoiceID 
-group by Client,NFT,Location,Profile
+group by Client,NFT,combined.id,Location,Profile
 GO
 
 ALTER proc [dbo].[spGetNFT]
@@ -2953,11 +2971,11 @@ as
 		'totalCoin'=sum(d.amountCoin), 'totalFiat'=sum(d.amountFiat),
 		'lastServiceBillDate' = isnull(
 								(select max(f.createDate) from nftIncomeDistributionFees f inner join transactions t on f.feeTransactionID = t.id and t.confirmStatus != 3 and t.customerID = tc.customerID where f.nftID =i.tokenId and f.feeTypeID=1), --new way
-								(select max(createDate) from transactions where type = 6 and confirmStatus != 3 and notes = 'service' and customerid = tC.customerID) --old way
+								(select max(createDate) from transactions where type = 6 and confirmStatus != 3 and notes like 'service%' and customerid = tC.customerID) --old way
 								),
 		'lastVendorBillDate' =  isnull(
 								(select max(f.createDate) from nftIncomeDistributionFees f inner join transactions t on f.feeTransactionID = t.id and t.confirmStatus != 3 and t.customerID = tc.customerID where f.nftID =i.tokenId and f.feeTypeID=2), --new way
-								(select max(createDate) from transactions where type = 6 and confirmStatus != 3 and notes = 'hosting' and customerid = tC.customerID) --old way
+								(select max(createDate) from transactions where type = 6 and confirmStatus != 3 and notes like 'hosting%' and customerid = tC.customerID) --old way
 								),
 		'lastDepositID' = max(tc.ID),
 		'extServiceFeeID' = case when max(tc.ID) > max(tService.id) then null else max(tService.id) end,
@@ -2967,8 +2985,8 @@ as
 		inner join customerNft n on n.id = i.tokenId 
 		inner join transactions tD on d.transactionId = tD.id
 		inner join transactions tC on tD.txIDBB = tC.txIDBB and tC.type=1 and tC.confirmStatus != 3
-		left join transactions tHosting on tHosting.parentTransactionID = tC.id and tHosting.notes = 'hosting' and tHosting.confirmStatus != 3 and tHosting.id > d.transactionId 
-		left join transactions tService on tService.parentTransactionID = tC.id and tService.notes = 'service' and tService.confirmStatus != 3 and tService.id > d.transactionId 
+		left join transactions tHosting on tHosting.parentTransactionID = tC.id and tHosting.notes like 'hosting%' and tHosting.confirmStatus != 3 and tHosting.id > d.transactionId 
+		left join transactions tService on tService.parentTransactionID = tC.id and tService.notes like 'service%' and tService.confirmStatus != 3 and tService.id > d.transactionId 
 	where feeIssued is null
 	and d.status = 100
 	and harvestData is not null
@@ -2992,7 +3010,7 @@ as
 		extHostingFeeMaxCoin = c2
 	from 
 		(select t.parentTransactionID, min(t.fromCoinCode) c1 , max(t.fromCoinCode ) c2
-		from transactions t inner join @nfts nfts on t.parentTransactionID = nfts.lastDepositID and t.notes = 'hosting' and t.confirmStatus != 3 and t.type = 6
+		from transactions t inner join @nfts nfts on t.parentTransactionID = nfts.lastDepositID and t.notes like 'hosting%' and t.confirmStatus != 3 and t.type = 6
 		group by t.parentTransactionID) data 
 		inner join @nfts nfts on nfts.lastDepositID =  data.parentTransactionID 
 
@@ -3116,8 +3134,8 @@ begin
 		inner join customer c on c.id = app.customerID 
 		left join transactions tDist on tDist.id = dist.transactionId 
 		left join transactions tInc on tInc.type = 1 and tDist.txIDBB = tInc.txIDBB 
-		left join transactions tHosting on tHosting.parentTransactionID = tInc.id and tHosting.notes = 'hosting' and tHosting.confirmStatus != 3
-		left join transactions tService on tService.parentTransactionID = tInc.id and tService.notes = 'service' and tService.confirmStatus != 3
+		left join transactions tHosting on tHosting.parentTransactionID = tInc.id and tHosting.notes like 'hosting' and tHosting.confirmStatus != 3
+		left join transactions tService on tService.parentTransactionID = tInc.id and tService.notes like 'service' and tService.confirmStatus != 3
 	where dist.createDate >= dateadd(month,-2,getdate())
 	order by inc.createDate 
 end
@@ -3444,8 +3462,10 @@ begin
 	select @id = SCOPE_IDENTITY()  
 
 	if isnull(@depostAppIDs,'') != ''
-		insert into  customerNftDepositApps (nftID,depositAppID) 
-		select @id, cast(value as int)
+		insert into  customerNftDepositApps (nftID,depositAppID,hostingFee) 
+		select @id, 
+			cast(left(value,charindex('^',value,0)-1) as int), 
+			cast(SUBSTRING(value, charindex('^',value,0)+1,1) as int)
 		from string_split(@depostAppIDs,',')
 
 	if @id > 0
@@ -9437,4 +9457,77 @@ from customerApp app
 	inner join users u on c.masterUserID = u.id 
 where n.customerID = @customerID 
 order by 2
+GO
+
+ALTER   proc [dbo].[spGetNFTDistributionReport]
+@fromDt datetime =null,
+@toDt datetime =null,
+@customerID int = null
+as
+	select nft.id, nft.name 'nft', c.name,  inc.createDate , inc.amountCoin 'incomeCoin', inc.amountFiat 'incomeFiat', tInc.id 'incTid',
+		dist.amountCoin 'distCoin',dist.amountFiat 'distFiat', dist.transactionId 'distTid',
+		tHosting.fromAmount 'hostingCoin', tHosting.fromAmountFiat 'hostingFiat',
+		tService.fromAmount 'serviceCoin', tService.fromAmountFiat 'serviceFiat'
+	from customerNft nft inner join nftIncome inc on nft.id = inc.tokenId 
+		inner join nftIncomeDistribution dist on inc.id = dist.nftIncomeId 
+		inner join customerApp app on app.id = dist.customerAppID 
+		inner join customer c on c.id = app.customerID 
+		left join transactions tDist on tDist.id = dist.transactionId 
+		left join transactions tInc on tInc.type = 1 and tDist.txIDBB = tInc.txIDBB 
+		left join transactions tHosting on tHosting.parentTransactionID = tInc.id and tHosting.notes like 'hosting%' and tHosting.confirmStatus != 3
+		left join transactions tService on tService.parentTransactionID = tInc.id and tService.notes like 'service%' and tService.confirmStatus != 3
+	where (@fromDt is null or dist.createDate >= @fromDt)
+	and (@toDt is null or dist.createDate <= @toDt)
+	and (@customerID is null or c.ID = @customerID)
+	order by inc.createDate 
+GO
+
+ALTER proc [dbo].[spSaveInvoiceLine]
+@id int,
+@invoiceID int,
+@description nvarchar(500) = null,
+@qty int = null,
+@note nvarchar(500) = null,
+@amountFiat money = null,
+@groupName nvarchar(100) = null,
+@startDate datetime = null, 
+@endDate datetime = null, 
+@indexValue int = null
+as
+
+if @invoiceID < 0
+	delete from payoutInvoiceItem where id = @id
+else if @id <= 0
+begin
+	insert into payoutInvoiceItem (
+		invoiceID,
+		description,
+		qty,
+		note,
+		amountFiat,
+		groupName,
+		startDate,
+		endDate,
+		indexValue)
+	select @invoiceID,
+		@description,
+		@qty,
+		@note,
+		@amountFiat,
+		@groupName,
+		@startDate,
+		@endDate,
+		@indexValue
+		
+	select id = SCOPE_IDENTITY() 
+end
+else
+	update payoutInvoiceItem set
+		description = @description,
+		qty = @qty,
+		note = @note,
+		amountFiat = @amountFiat  
+	where id = @id
+
+select 'id' = @id
 GO

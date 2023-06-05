@@ -10,7 +10,7 @@
         'Public Property Details As String
         Public Property ServiceAppID As Integer?
         Public Property ServiceFee As Decimal?
-        Public Property BankID As String
+        'Public Property BankID As String
         Public Property TokenId As Integer?
         Public Sub New(r As DataRow)
             Id = r.Field(Of Integer)("id")
@@ -23,7 +23,7 @@
             'Details = r.Field(Of String)("details")
             ServiceAppID = r.Field(Of Integer?)("serviceAppID")
             ServiceFee = r.Field(Of Decimal?)("serviceFee")
-            BankID = r.Field(Of String)("bankID")
+            'BankID = r.Field(Of String)("bankID")
             TokenId = r.Field(Of Integer?)("tokenId")
         End Sub
     End Class

@@ -450,7 +450,7 @@ Public Class restNFT
                 params.Add(New SqlParameter("@providerId", depositWallet.Provider))
 
                 DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
-                depositAppId = DT.Rows(0).Item("id")
+                depositAppId = $"{DT.Rows(0).Item("id")}^1"
 
                 If depositWallet.Provider = eNetworkProvider.Wyre Then
                     Dim wcwSvc = Biz.Services.ServiceFactory.GetWyreCustomerWalletService()

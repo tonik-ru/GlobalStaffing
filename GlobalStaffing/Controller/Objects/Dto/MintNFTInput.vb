@@ -70,6 +70,7 @@ Public Class NFTFeeDetail
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property hr As Integer  'nftFeeHandler
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property units As Integer 'nftFeeHandler
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property groupName As String  'nftFeeHandler
+    <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property indexValue As String  'nftFeeHandler
 
     Public Overrides Function ToString() As String
         Return Description & " " & totalFiat

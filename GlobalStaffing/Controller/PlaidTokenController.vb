@@ -130,7 +130,7 @@ Public Class PlaidTokenController
 
     End Sub
 
-    <HttpPost> <ActionName("CreateLinkToken")>
+    <Controller.Auth.SessionAuth> <HttpPost> <ActionName("CreateLinkToken")>
     Public Function CreateLinkToken() As CreateLinkTokenResult
         Dim customerID As String
         Dim customerName As String

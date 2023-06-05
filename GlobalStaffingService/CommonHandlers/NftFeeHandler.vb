@@ -269,7 +269,8 @@ Public Class NftFeeHandler
                                                        .Description = $"{CultureInfo.CurrentCulture.TextInfo.ToTitleCase(X.Description)} {kwUsed}kW  @{FormatCurrency(cost, 3)}",
                                                        .flatHarvestDriven = X.flatHarvestDriven,
                                                        .units = 1,
-                                                       .valueF = Math.Ceiling(cost * kwUsed * 10000D) / 10000D}
+                                                       .valueF = Math.Ceiling(cost * kwUsed * 10000D) / 10000D,
+                                                       .indexValue = kwUsed}
                                                     output.Add(D)
 
                                                     If cooling > 0 Then
@@ -281,7 +282,8 @@ Public Class NftFeeHandler
                                                        .Description = "Cooling " & kwUsed2 & "kW",
                                                        .flatHarvestDriven = X.flatHarvestDriven,
                                                        .units = 1,
-                                                       .valueF = Math.Ceiling(cost * kwUsed2 * 10000D) / 10000D}
+                                                       .valueF = Math.Ceiling(cost * kwUsed2 * 10000D) / 10000D,
+                                                       .indexValue = kwUsed2}
                                                         output.Add(D)
                                                     End If
 
@@ -294,7 +296,8 @@ Public Class NftFeeHandler
                                                        .Description = "Transformer Loss " & kwUsed2 & "kW",
                                                        .flatHarvestDriven = X.flatHarvestDriven,
                                                        .units = 1,
-                                                       .valueF = Math.Ceiling(cost * kwUsed2 * 10000D) / 10000D}
+                                                       .valueF = Math.Ceiling(cost * kwUsed2 * 10000D) / 10000D,
+                                                       .indexValue = kwUsed2}
                                                         output.Add(D)
                                                     End If
 
@@ -349,7 +352,10 @@ Public Class NftFeeHandler
                                                                         .Qty = Math.Max(x.units, 1),
                                                                         .Description = "",
                                                                         .Price = price,
-                                                                        .GroupName = x.groupName
+                                                                        .GroupName = x.groupName,
+                                                                        .startDate = CDate(x.dt.ToShortDateString).AddHours(x.hr),
+                                                                        .endDate = CDate(x.dt.ToShortDateString).AddHours(x.hr + 1).AddSeconds(-1),
+                                                                        .indexValue = x.indexValue
                                                                     }
                                                                    End Function).ToList
                                 Await PrivateInvoice.SaveAsync(CN, customerID, 1, 0).ConfigureAwait(False)
