@@ -484,7 +484,8 @@ export class Accounts {
 		const _AccountsInterface = get(AccountsInterface);
 
 		const fetchLinkToken = async () => {
-			const response = await fetch.fetch(`${LOCATION_API}/api/PlaidToken/CreateLinkToken`, { method: 'POST' });
+			// const response = await fetch.fetch(`${LOCATION_API}/api/PlaidToken/CreateLinkToken`, { method: 'POST' });
+			const response = await fetch.POSTJSON(`${LOCATION_API}/api/PlaidToken/CreateLinkToken`, {});
 			const responseJSON = await response.json();
 			return responseJSON.link_token;
 		};

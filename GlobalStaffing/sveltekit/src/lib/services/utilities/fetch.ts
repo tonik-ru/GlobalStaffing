@@ -25,6 +25,7 @@ interface FetchCacheObject {
 export const fetchCache: Writable<Array<FetchCacheObject>> = writable([]);
 
 function handleURL(actionName = '') {
+	if (actionName.startsWith('http')) return actionName;
 	actionName = actionName.startsWith('/api/Site/') ? actionName : '/api/Site/' + (actionName.startsWith('/') ? actionName.split('/')[1] : actionName);
 	actionName = LOCATION_API + actionName;
 	return actionName;

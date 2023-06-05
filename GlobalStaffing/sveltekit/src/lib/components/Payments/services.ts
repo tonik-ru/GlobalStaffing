@@ -503,6 +503,7 @@ export class Payments {
 						estimate = step4.estimate;
 						proceed = step4.proceed;
 					}
+					break;
 				}
 				case 2: {
 					// WITHDRAW
@@ -522,6 +523,11 @@ export class Payments {
 						estimate = await this.estimateAmount(true);
 						if (!estimate) return;
 						if (!estimate.toAmount) return;
+					} else if (activeStep == 4) {
+						const step4 = await this.PAY_process_step4(_PaymentsInterface, estimate, proceed);
+						_PaymentsInterface = step4._PaymentsInterface;
+						estimate = step4.estimate;
+						proceed = step4.proceed;
 					}
 					break;
 				}
@@ -1361,7 +1367,7 @@ export class Payments {
 		_PaymentsInterface.transactionInput.fromCoin.coinCode = fromAccount.coins[0].coinCode;
 		_PaymentsInterface.transactionInput.fromCoin.network = fromAccount.coins[0].network;
 		_PaymentsInterface.objects.availableAssets = await this.extractAssets();
-
+		debugger;
 		if (_PaymentsInterface.ui.wizardType === 1) {
 			let profile: Record<string, any> = _PaymentsInterface.profile;
 			if (profile && !profile.data) {
@@ -1433,7 +1439,7 @@ export class Payments {
 		const from = _PaymentsInterface.transactionInput.fromCoin;
 		const to = _PaymentsInterface.transactionInput.toCoin;
 
-		if (direction == 1) {
+		if (direction == 1 || !to.coinCode) {
 			_PaymentsInterface.transactionInput.coinCurrency.coinCode = from.coinCode;
 			_PaymentsInterface.transactionInput.coinCurrency.network = from.network;
 		} else {
@@ -1461,11 +1467,14 @@ export class Payments {
 		let localCurrency = _accountLocale.currency;
 		if (localCurrency.split('-').length > 1) localCurrency = localCurrency.split('-')[0];
 		let assets: any[] = [];
-		assets = [
-			_PaymentsInterface.transactionInput.toCoin.coinCode + '-' + _PaymentsInterface.transactionInput.toCoin.network,
-			_PaymentsInterface.transactionInput.fromCoin.coinCode + '-' + _PaymentsInterface.transactionInput.fromCoin.network,
-			localCurrency
-		];
+		assets = [localCurrency];
+
+		if (_PaymentsInterface.transactionInput.fromCoin.coinCode) {
+			assets.push(_PaymentsInterface.transactionInput.fromCoin.coinCode + '-' + _PaymentsInterface.transactionInput.fromCoin.network);
+		}
+		if (_PaymentsInterface.transactionInput.toCoin.coinCode) {
+			assets.push(_PaymentsInterface.transactionInput.toCoin.coinCode + '-' + _PaymentsInterface.transactionInput.toCoin.network);
+		}
 
 		const uniqueAssets = [...new Set(assets)];
 
@@ -2053,6 +2062,7 @@ export class Payments {
 			  } & { profileID: number; toCoinCode?: string; toNetwork?: string })
 			| { profileID?: number; toCoinCode: string; toNetwork: string }
 	) => {
+		debugger;
 		const exchangeTypes: tAvailableExchangeProvidersResult = {
 			exchangeTypes: [],
 			exchangeProviders: [],
