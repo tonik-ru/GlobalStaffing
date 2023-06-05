@@ -1366,8 +1366,7 @@ export class Payments {
 		_PaymentsInterface.transactionInput.fromAccountID = fromAccount.id;
 		_PaymentsInterface.transactionInput.fromCoin.coinCode = fromAccount.coins[0].coinCode;
 		_PaymentsInterface.transactionInput.fromCoin.network = fromAccount.coins[0].network;
-		_PaymentsInterface.objects.availableAssets = await this.extractAssets();
-		debugger;
+
 		if (_PaymentsInterface.ui.wizardType === 1) {
 			let profile: Record<string, any> = _PaymentsInterface.profile;
 			if (profile && !profile.data) {
@@ -1417,6 +1416,8 @@ export class Payments {
 			if (coin) {
 				_PaymentsInterface.ui.amountFormat = `currency-${coin}`;
 			}
+
+			_PaymentsInterface.objects.availableAssets = await this.extractAssets();
 
 			multiUpdateStore.store = PaymentsInterface;
 			multiUpdateStore.set = [
@@ -1475,7 +1476,7 @@ export class Payments {
 		if (_PaymentsInterface.transactionInput.toCoin.coinCode) {
 			assets.push(_PaymentsInterface.transactionInput.toCoin.coinCode + '-' + _PaymentsInterface.transactionInput.toCoin.network);
 		}
-
+		debugger;
 		const uniqueAssets = [...new Set(assets)];
 
 		const assetItems: any[] = [];

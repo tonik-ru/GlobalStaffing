@@ -14,9 +14,16 @@
 
 	// $: isWalletToWallet = $PaymentsInterface.profile.data?.type == eDestinationTypes.Wallet || $PaymentsInterface.profile.data.id <= 0 || $PaymentsInterface.profile.data.id === undefined;
 
-	onMount(async () => {});
+	onMount(async () => {
+		convertSlippageToAmount($PaymentsInterface.transactionInput.allowedSlippage, $PaymentsInterface.objects.transactionSettings.transferEstimate.toAmountFiat);
+	});
 
 	onDestroy(async () => {});
+
+	let convertedSlippageToAmount = 0;
+	const convertSlippageToAmount = (slippage, amount) => {
+		return (convertedSlippageToAmount = amount * (slippage / 100));
+	};
 </script>
 
 {#if $PaymentsInterface.objects.transactionSettings?.transferEstimate}
@@ -136,7 +143,10 @@
 							itemSelectedKey="Selected"
 							required
 							bind:selectedValue={$PaymentsInterface.transactionInput.exchangeProviderType}
-							on:select={() => payments.estimateAmount(true)}
+							on:select={() => {
+								payments.estimateAmount(true);
+								convertSlippageToAmount;
+							}}
 						/>
 					</td>
 				</tr>
@@ -144,7 +154,19 @@
 					<tr>
 						<td>Allowed Slippage:</td>
 						<td class="ps-3">
-							<Input size="sm" required bind:value={$PaymentsInterface.transactionInput.allowedSlippage} />
+							<Input
+								size="sm"
+								required
+								bind:valueUnmasked={$PaymentsInterface.transactionInput.allowedSlippage}
+								format="%"
+								on:maskUpdated={() => convertSlippageToAmount($PaymentsInterface.transactionInput.allowedSlippage, $PaymentsInterface.objects.transactionSettings.transferEstimate.toAmountFiat)}
+							/>
+						</td>
+					</tr>
+					<tr>
+						<td>Allowed Slippage:</td>
+						<td class="ps-3 text-end t-6">
+							{FormatString.Currency(convertedSlippageToAmount)}
 						</td>
 					</tr>
 				{/if}

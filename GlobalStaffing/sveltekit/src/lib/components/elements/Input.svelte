@@ -31,7 +31,7 @@
 		className: string = '',
 		componentClass: string = '',
 		placeholder: string = '',
-		format: string = '', // supported: "currency"
+		format: string = '', // supported: "currency", "%"
 		selectAll: any = undefined,
 		onInput: any = undefined,
 		onKeyPress: any = undefined,
@@ -406,7 +406,7 @@
 		if (!ref) return;
 		if (format != '') {
 			if (!clear && prevFormat == format && mask && !reformat) return;
-			if (format && (format == 'currency' || format.toLowerCase().startsWith('currency-'))) {
+			if (format) {
 				if (ref && ref.dataset && ref.dataset.imask) {
 					const event = new CustomEvent('IMASKUpdate', { detail: { format, clear, update: prevFormat != format, input: true } });
 					ref.dispatchEvent(event);
@@ -984,9 +984,9 @@
 			bind:this={ref}
 			bind:value
 			on:input={ref ? userInteracted : undefined}
-			on:input={format != '' && ref ? formatFix : undefined}
+			on:input={format && ref ? formatFix : undefined}
 			on:click={autoComplete.length ? () => handleACStart() : undefined}
-			on:input={format && (format == 'currency' || format.startsWith('currency')) && ref ? bindUnmasked : undefined}
+			on:input={format && ref ? bindUnmasked : undefined}
 			on:input={(type == 'password' || type == 'password-confirm') && required && required != 'silent' && required != 'ignorePattern' ? handlePassTyping : undefined}
 			on:input={type == 'pin' && required && required != 'silent' ? handlePinTyping : undefined}
 			on:input={onInput || undefined}
