@@ -258,7 +258,7 @@ Public Class Bitcoin
             If tx.Confirmations >= ConfirmationsNeeded Then Return 2 ' Completed
             Return 4 ' Processing
         Catch ex As Exception
-            Return 3 ' Cancelled
+            Return 4 ' Cancelled
         End Try
     End Function
 

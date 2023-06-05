@@ -996,7 +996,7 @@ Public Class ConsistencyCheckingHandler
                     End If
                 End If
                 If String.IsNullOrEmpty(m("opTxID").ToString) Then Info(T, "TxID for mint task is empty")
-                Dim mint = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(m("opTxID").ToString, path.fromCoin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
+                Dim mint = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(m("opTxID").ToString, path.toCoin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                 If mint Is Nothing Then Throw New Exception("Mint transaction not found on blockchain: " & m("opTxID").ToString)
                 If mint.coinCode.ToLower <> m("coinCode").ToString.ToLower Then Info(T, "Wrong coin code in mint transaction: " & mint.coinCode)
                 If CDec(mint.amount) / CDec(Math.Pow(10, path.toCoin.Decimals)) <> m("amount") Then Info(T, "Wrong amount in mint transaction: " & (CDec(mint.amount) / CDec(Math.Pow(10, path.toCoin.Decimals))).ToString)
@@ -1004,7 +1004,9 @@ Public Class ConsistencyCheckingHandler
             End If
             ' BB coin burn
             Dim burnRows = DS.Tables("book").Select("opCode=2")
-            If burnRows.Length <> 1 Then Throw New Exception("Wrong burn task count: " & burnRows.Length.ToString)
+            If burnRows.Length < 1 Then Throw New Exception("Wrong burn task count: " & burnRows.Length.ToString)
+            ' added for case like in transaction 87857. Incorrect amount was burned in original burn task and need to burn additional amount to make balance
+            If burnRows.Length > 1 Then Info(T, "Burn task count more than 1. Possible corrections")
             Dim b = burnRows(0)
             If String.IsNullOrEmpty(T.toWalletBB) Then
                 If burnTaskID = 0 Then

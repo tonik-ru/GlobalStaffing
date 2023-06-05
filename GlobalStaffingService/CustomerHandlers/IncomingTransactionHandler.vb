@@ -51,7 +51,6 @@ Public Class IncomingTransactionHandler
             'Await ProcessBlockchain(Function(x) x.isLtcBlockchain(), GetStorageWalletLastBlock(CryptoCoin.NetworkLtc), 1, 0).ConfigureAwait(False)
             Await ProcessBlockchain(Function(x) x.isZilBlockchain(), GetStorageWalletLastBlock(CryptoCoin.NetworkZil), 4, 0).ConfigureAwait(False)
             Await ProcessBlockchain(Function(x) x.isEtcBlockchain(), GetStorageWalletLastBlock(CryptoCoin.NetworkEtc), 6, 0).ConfigureAwait(False)
-            Await ProcessBlockchain(Function(x) x.isLtcBlockchain(), GetStorageWalletLastBlock(CryptoCoin.NetworkLtc), 2, 0).ConfigureAwait(False)
 
         Catch ex As TaskNotReadyException
             Logger.Info("IncomingTransactionHandler.RunAsync - customer ID:" & CustomerID, $"MintTransaction not found: {ex.TxId}")
@@ -270,6 +269,7 @@ Public Class IncomingTransactionHandler
             If AddressList.Any(Function(x) x.ToLower() = T.From.ToLower()) OrElse T.Direction = eTransferEventDirection.Outgoing Then
                 Await ProcessOutgoingTx(T)
                 affectedWallets.Add(New WalletChangeInfo With {.Address = T.From, .Coin = T.Coin})
+                Await RemoveEvent(CN, T).ConfigureAwait(False)
                 Continue For
             End If
 
@@ -1242,12 +1242,27 @@ Public Class IncomingTransactionHandler
                     Dim key1 As IStorageKey = vault.AddString(basket.Wallet.privateKey)
                     basket.EncodedKey = key1.EncodedKey
                 End If
-                Dim A = W.App.Clone(basket)
-                A.name = W.name & " " & coin.CoinCode & " (auto)"
-                A.bankName = coin.CoinCode
-                A.Network = coin.Network
-                Await SaveWallet(A, W).ConfigureAwait(False)
-                Return A.bankID
+                W = Wallets.FirstOrDefault(Function(x) x.bbAddress.ToLower = toWalletBB.ToLower AndAlso x.App.lockedType = eAppLockType.SubApp)
+
+                If W IsNot Nothing Then
+                    Dim A = W.App.Clone(basket)
+                    A.bankID = W.App.bankID
+                    A.name = W.name & " " & coin.CoinCode & " (auto)"
+                    A.bankName = coin.CoinCode
+                    A.Network = coin.Network
+                    Await SaveWallet(A, W).ConfigureAwait(False)
+                    Return A.bankID
+                End If
+                W = Wallets.FirstOrDefault(Function(x) x.bbAddress.ToLower = toWalletBB.ToLower)
+                If W IsNot Nothing Then
+                    Dim A = W.App.Clone(basket)
+                    A.name = W.name & " " & coin.CoinCode & " (auto)"
+                    A.bankName = coin.CoinCode
+                    A.Network = coin.Network
+                    Await SaveWallet(A, W).ConfigureAwait(False)
+                    Return A.bankID
+                End If
+                Return Nothing
             End If
         ElseIf Not String.IsNullOrEmpty(toWallet) Then
             Dim W = Wallets.FirstOrDefault(Function(x) x.address.ToLower = toWallet.ToLower AndAlso x.network.ToLower = coin.Network.ToLower AndAlso x.CoinCode.ToLower = coin.CoinCode.ToLower)

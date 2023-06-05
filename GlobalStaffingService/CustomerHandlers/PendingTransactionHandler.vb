@@ -1287,9 +1287,9 @@ Public Class PendingTransactionHandler
 
                             Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, T.toAddress, FiatCode, amount)
                             Dim status = Await bp.Process().ConfigureAwait(False)
-                            If originalFromAmount < 0 Then
+                            If originalFromAmount < 0 OrElse T.toAmount <> amount OrElse T.fromAmount <> amount Then
                                 If pList.FirstOrDefault(Function(x) x.ParameterName = "@fromAmount") Is Nothing Then pList.Add(New SqlParameter("@fromAmount", amount))
-                                pList.Add(New SqlParameter("@toAmount", amount)) ' same coin. set toAmount to be sure it's equal to transaction amount
+                                If pList.FirstOrDefault(Function(x) x.ParameterName = "@toAmount") Is Nothing Then pList.Add(New SqlParameter("@toAmount", amount)) ' same coin. set toAmount to be sure it's equal to transaction amount
                             End If
                             newConfirmStatus = eTransactionStatus.bbBurn
                             If status = eTransactionStatus.Complete Then
