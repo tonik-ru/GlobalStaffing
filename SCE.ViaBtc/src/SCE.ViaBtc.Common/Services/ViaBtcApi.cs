@@ -12,7 +12,7 @@ using SCE.ViaBtc.Common.Models.ViaBtc;
 
 namespace SCE.ViaBtc.Common.Services
 {
-    internal class ViaBtcApi : IViaBtcContractService
+    public class ViaBtcApi : IViaBtcContractService
     {
         private readonly ILogger _logger;
         private static object _lockObject = new object();
@@ -282,6 +282,55 @@ namespace SCE.ViaBtc.Common.Services
             {
                 if (user != null) user.IsBusy = false;
                 _logger?.LogTrace($"[ViaBtcService][UpdateToken] Ended");
+            }
+        }
+
+        public AccountBalanceResponse GetAccountBalanceV2(GetAccountBalanceRequest request)
+        {
+            _logger?.LogTrace($"[ViaBtcService][GetAccountBalanceV2] Started");
+            var setting = LocalConfig.Instance.GetSettings();
+            ViaBtcUser user = null;
+            try
+            {
+                if (request.SubAccountId <= 0)
+                    throw new ServiceException("SubAccountId should be greater that 0!");
+
+                user = CheckUser(setting, request.ApiKey);
+                if (!user.ViaBtcTokenInfo.ViaBtcTokenIsActive)
+                    throw new ServiceException("Token is not valid. Please come back later");
+
+                lock (_lockObject)
+                {
+                    CheckUserBusyThreeTimes(user);
+                    user.IsBusy = true;
+                }
+
+                var viaBtc = new ViaBtcClient(user.ViaBtcTokenInfo.ViaBtcToken);
+
+                _logger?.LogTrace($"[ViaBtcService][CreateSubAccount] SetUserId");
+                var setUserId = viaBtc.SetUserId(new SetUserIdRequest { id = request.SubAccountId }).GetAwaiter().GetResult();
+                CheckResponseError("SetUserId", setUserId, user);
+
+                _logger?.LogTrace($"[ViaBtcService][GetAccountBalanceV2] ViaBtc GetAccountBalance");
+                var getAccountBalance = viaBtc.GetAccountBalance().GetAwaiter()
+                     .GetResult();
+                CheckResponseError("GetAccountBalance", getAccountBalance, user);
+
+                return new AccountBalanceResponse { Balances = getAccountBalance.Data.Select(x => new AccountBalance { Coin = x.coin, Balance = decimal.Parse(x.account_balance) }).ToList() };
+            }
+            catch (ServiceException exc)
+            {
+                throw new ApplicationException(exc.Message);
+            }
+            catch (Exception exc)
+            {
+                _logger?.LogError($"[ViaBtcService][GetAccountBalanceV2] Error - {exc.Message}", exc);
+                throw new ApplicationException(exc.Message);
+            }
+            finally
+            {
+                if (user != null) user.IsBusy = false;
+                _logger?.LogTrace($"[ViaBtcService][GetAccountBalanceV2] Ended");
             }
         }
 

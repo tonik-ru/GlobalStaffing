@@ -1,4 +1,5 @@
-﻿using System.ServiceModel;
+﻿using System.Collections.Generic;
+using System.ServiceModel;
 using System.ServiceModel.Web;
 
 namespace SCE.ViaBtc.Common.Interfaces
@@ -20,6 +21,10 @@ namespace SCE.ViaBtc.Common.Interfaces
         [OperationContract]
         [WebInvoke(Method = "POST", BodyStyle = WebMessageBodyStyle.WrappedRequest, UriTemplate = "UpdateMinimalPayment")]
         string UpdateMinimalPayment(UpdateMinimalPaymentRequest request);
+
+        [OperationContract]
+        [WebInvoke(Method = "POST", BodyStyle = WebMessageBodyStyle.WrappedRequest)]
+        AccountBalanceResponse GetAccountBalanceV2(GetAccountBalanceRequest request);
     }
 
     public class UpdateTokenRequest
@@ -34,7 +39,6 @@ namespace SCE.ViaBtc.Common.Interfaces
         public int SubAccountId { get; set; }
         public string CoinCode { get; set; }
     }
-
     public class UpdateMinimalPaymentRequest
     {
         public string ApiKey { get; set; }
@@ -59,5 +63,16 @@ namespace SCE.ViaBtc.Common.Interfaces
         public string WatcherLink { get; set; }
         public string Message { get; set; }
         public string Error { get; set; }
+    }
+
+    public class AccountBalanceResponse
+    {
+        public List<AccountBalance> Balances { get; set; }
+    }
+
+    public class AccountBalance
+    {
+        public string Coin { get; set; }
+        public decimal Balance { get; set; }
     }
 }
