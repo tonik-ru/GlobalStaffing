@@ -1,4 +1,4 @@
-import { eActivityType, eExchangeProviderType } from 'src/services/misc/types';
+import { eActivityType, eExchangeProviderType } from '$lib/services/misc/types';
 type tAvailableNetworks = {
 	text: string;
 	value: string | number;

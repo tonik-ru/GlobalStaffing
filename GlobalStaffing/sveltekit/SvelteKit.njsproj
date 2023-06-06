@@ -790,6 +790,7 @@
     <Content Include="src\lib\components\elements\ToggleGroup.svelte" />
     <Content Include="src\lib\components\elements\ToggleSwitch.svelte" />
     <Content Include="src\lib\components\elements\VirtualList.svelte" />
+    <Content Include="src\lib\components\elements\VirtualListTemp.svelte" />
     <Content Include="src\lib\components\elements\WalletAddress.svelte" />
     <Content Include="src\lib\components\elements\Wallets.svelte" />
     <Content Include="src\lib\components\elements\_Tab.svelte" />

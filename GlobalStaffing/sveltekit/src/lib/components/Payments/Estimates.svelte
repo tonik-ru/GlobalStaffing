@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
 	import { SvgIcon, Modal, ToggleButton, Input, Dropdown, SectionReveal, Steps, Step, Tip, Button, ToggleSwitch, Label, Note } from '$lib/services/elements';
-	import { eDestinationTypes, eProfileSegments } from '$lib/services/misc/types';
+	import { eDestinationTypes, eProfileSegments, eExchangeProviderType } from '$lib/services/misc/types';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { PaymentsInterface, type Payments } from './services';
 
@@ -150,7 +150,7 @@
 						/>
 					</td>
 				</tr>
-				{#if $PaymentsInterface.transactionInput.exchangeProviderType === 2}
+				{#if $PaymentsInterface.transactionInput.exchangeProviderType === eExchangeProviderType.Defi}
 					<tr>
 						<td>Allowed Slippage:</td>
 						<td class="ps-3">
@@ -170,7 +170,7 @@
 						</td>
 					</tr>
 				{/if}
-				{#if $PaymentsInterface.transactionInput.exchangeProviderType === 3 && $PaymentsInterface.objects.exchangeTypes.exchangeProviders.length}
+				{#if $PaymentsInterface.transactionInput.exchangeProviderType === eExchangeProviderType.UserExchange && $PaymentsInterface.objects.exchangeTypes.exchangeProviders.length}
 					<tr>
 						<td>Exchange User App:</td>
 						<td class="ps-3">

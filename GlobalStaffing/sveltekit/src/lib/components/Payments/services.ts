@@ -2069,14 +2069,19 @@ export class Payments {
 			exchangeProviders: [],
 			directRoute: false
 		};
+
 		const response = await fetch.POSTJSON('AvailableExchangeProviders', AvailableExchangeProvidersInput, { cache: true, cacheMaxAgeSeconds: 10 });
 		let res = {} as tAvailableExchangeProvidersResult;
 		if (response.ok) {
 			res = await response.json();
 
+			const _PaymentsInterface = get(PaymentsInterface);
+
 			exchangeTypes.exchangeTypes = res.exchangeTypes;
 			exchangeTypes.exchangeProviders = res.exchangeProviders;
 			exchangeTypes.directRoute = res.directRoute;
+
+			debugger;
 
 			multiUpdateStore.store = PaymentsInterface;
 			multiUpdateStore.set = [{ object: 'objects.exchangeTypes', value: exchangeTypes }];
