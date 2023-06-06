@@ -226,13 +226,17 @@ Public Class ReserveHandler
                 Continue For
             End If
 
+            Logger.Info("ReserveHandler.ProcessConsolidationImpV2", "All balances refreshed. Proceeding to consolidation")
+
             'load pool once more. this will give us actual PendingBalance
             'if we don't load, we will get real balance in WalletBalance, and Old PendingBalance
             Dim p = Await ReservePoolMgr.LoadReservePoolByIdAsync(tmpP.ID).ConfigureAwait(False)
+            Logger.Info("ReserveHandler.ProcessConsolidationImpV2", "Reserve pool loaded")
             For Each r In rulesToProcess
                 Dim convReq = Await ProcessConsolidationForRule(p, r).ConfigureAwait(False)
                 transferReq.AddRange(convReq)
             Next
+            Logger.Info("ReserveHandler.ProcessConsolidationImpV2", "All consolidation rules processed")
         Next
 
         transferReq = FilterNotMaturedTransferRequests(transferReq)
@@ -875,7 +879,7 @@ Public Class ReserveHandler
         Dim blockNumber = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(coin).ConfigureAwait(False)
         Dim newBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(w.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
         Dim updatedBalance = Math.Max(0, newBalance - unknownIncome)
-        Logger.Info("RefreshWalletBalance", $"Wallet: {w.address} {w.coinCode}@{w.network}, OldBalance: {w.Balance}, ChainBalance: {newBalance}, UnknownIncome: {unknownIncome}, block: {blockNumber}")
+        Logger.Info("RefreshWalletBalance.Done", $"Wallet: {w.address} {w.coinCode}@{w.network}, OldBalance: {w.Balance}, ChainBalance: {newBalance}, UnknownIncome: {unknownIncome}, block: {blockNumber}")
 
         'If unkownIncome <> 0 Then
         '    Logger.Info("RefreshWalletBalance", $"Wallet: {w.address} {w.coinCode}@{w.network}, OldBalance: {w.Balance}, ChainBalance: {newBalance}, UnknownIncome: {unkownIncome}")

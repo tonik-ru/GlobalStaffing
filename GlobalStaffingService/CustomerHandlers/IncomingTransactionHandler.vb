@@ -48,7 +48,7 @@ Public Class IncomingTransactionHandler
             Await ProcessBlockchain(Function(x) x.isbbEthBlockchain(), LastBlockBB, 0, 0).ConfigureAwait(False)
             Await ProcessBlockchain(Function(x) x.isWyreBlockchain(), GetStorageWalletLastBlock(CryptoCoin.NetworkWyre), 0, 0).ConfigureAwait(False)
             Await ProcessBlockchain(Function(x) x.isTronBlockchain(), GetStorageWalletLastBlock(CryptoCoin.NetworkTron), 20, 0).ConfigureAwait(False)
-            'Await ProcessBlockchain(Function(x) x.isLtcBlockchain(), GetStorageWalletLastBlock(CryptoCoin.NetworkLtc), 1, 0).ConfigureAwait(False)
+            Await ProcessBlockchain(Function(x) x.isLtcBlockchain(), GetStorageWalletLastBlock(CryptoCoin.NetworkLtc), 2, 0).ConfigureAwait(False)
             Await ProcessBlockchain(Function(x) x.isZilBlockchain(), GetStorageWalletLastBlock(CryptoCoin.NetworkZil), 4, 0).ConfigureAwait(False)
             Await ProcessBlockchain(Function(x) x.isEtcBlockchain(), GetStorageWalletLastBlock(CryptoCoin.NetworkEtc), 6, 0).ConfigureAwait(False)
 
