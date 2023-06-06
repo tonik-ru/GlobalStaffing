@@ -114,7 +114,7 @@ Public Class restReports
         End If
 
         If superUser OrElse P.AllowNftAssets Then
-            Dim R = New Report With {.id = 5, .name = "NFT Clients"}
+            Dim R = New Report With {.id = 5, .name = "Mining Clients"}
             R.creterias.Add(New ReportCriteria With {.id = 1, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1)})
             R.creterias.Add(New ReportCriteria With {.id = 2, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
             R.creterias.Add(New ReportCriteria With {.id = 3, .name = "Client Name", .dataType = ReportCriteria.eCriteriaDataType.Text, .value = "", .required = False})
@@ -126,7 +126,7 @@ Public Class restReports
         End If
 
         If superUser OrElse P.AllowNftAssets Then
-            Dim R = New Report With {.id = 6, .name = "NFT Income"}
+            Dim R = New Report With {.id = 6, .name = "Mining Performance"}
             R.creterias.Add(New ReportCriteria With {.id = 1, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1)})
             R.creterias.Add(New ReportCriteria With {.id = 2, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
             R.creterias.Add(New ReportCriteria With {.id = 3, .name = "Client Name", .dataType = ReportCriteria.eCriteriaDataType.Text, .value = "", .required = False})
@@ -151,10 +151,10 @@ Public Class restReports
         End If
 
         If superUser OrElse P.AllowNftAssets Then
-            Dim R = New Report With {.id = 8, .name = "NFT Income 2"}
+            Dim R = New Report With {.id = 8, .name = "Mining Income"}
             R.creterias.Add(New ReportCriteria With {.id = 1, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today.AddDays(-30)})
             R.creterias.Add(New ReportCriteria With {.id = 2, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
-            R.creterias.Add(New ReportCriteria With {.id = 3, .name = "NFT Breakdown", .dataType = ReportCriteria.eCriteriaDataType.Checkbox, .value = 0})
+            R.creterias.Add(New ReportCriteria With {.id = 3, .name = "Breakdown", .dataType = ReportCriteria.eCriteriaDataType.Checkbox, .value = 0})
 
             R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
 
@@ -162,7 +162,7 @@ Public Class restReports
         End If
 
         If superUser OrElse P.AllowNftAssets Then
-            Dim R = New Report With {.id = 9, .name = "NFT service invoices"}
+            Dim R = New Report With {.id = 9, .name = "Mining Hosting Invoices"}
             R.creterias.Add(New ReportCriteria With {.id = 1, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today.AddDays(-30)})
             R.creterias.Add(New ReportCriteria With {.id = 2, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
             R.creterias.Add(New ReportCriteria With {.id = 3, .name = "Client Name", .dataType = ReportCriteria.eCriteriaDataType.Text, .value = "", .required = False})
@@ -359,7 +359,7 @@ Public Class restReports
                 Next
                 breakdownList.Add(dtOutput.Select())
 
-            Case 5 'NFT Clients
+            Case 5 'Mining Clients
                 Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
                 Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
                 Dim clientName = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
@@ -376,7 +376,7 @@ Public Class restReports
                     aggregateCols.Add("Units")
                 End If
 
-            Case 6 'NFT Income
+            Case 6 'Mining Performance
                 Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
                 Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
                 Dim clientName = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
@@ -388,9 +388,9 @@ Public Class restReports
                 If clientName <> "" Then params.Add(New SqlParameter("@clientName", clientName))
                 Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportNFTIncome", params.ToArray)
                 breakdownList.Add(dt.Select())
-                breakdownList(0).ToList.ForEach(Sub(x)
-                                                    x("Pending") &= " [" & FormatCurrency(CoinRates.ConvertAmountAsync("BTC", "USD", Val(x("Pending"))).GetAwaiter.GetResult) & "]"
-                                                End Sub)
+                'breakdownList(0).ToList.ForEach(Sub(x)
+                '                                    x("Pending") &= " [" & FormatCurrency(CoinRates.ConvertAmountAsync("BTC", "USD", Val(x("Pending"))).GetAwaiter.GetResult) & "]"
+                '                                End Sub)
                 If showTotal Then
                     groupCols.AddRange(New String() {"Client"})
                     aggregateCols.AddRange(New String() {"Hosting", "Management", "Credits", "Coupons", "Balance", "Paid", "Received"})
@@ -411,7 +411,7 @@ Public Class restReports
                 Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportCredits", params.ToArray)
                 breakdownList.Add(dt.Select())
 
-            Case 8 'NFT Income2
+            Case 8 'Mining Income
                 Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
                 Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
                 Dim breakdown = CBool(req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value)
@@ -422,7 +422,7 @@ Public Class restReports
                 If breakdown = "1" Then params.Add(New SqlParameter("@breakdown", 1))
                 Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportNFTIncome2", params.ToArray)
                 breakdownList.Add(dt.Select())
-            Case 9 'NFT service invoices
+            Case 9 'Mining Hosting invoices
                 Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
                 Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
                 Dim clientName = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
@@ -903,8 +903,8 @@ Public Class restReports
             Dim totalsI As New Dictionary(Of String, Decimal)
             Dim totalsE As New Dictionary(Of String, Decimal)
             Dim totalCat As Dictionary(Of String, Decimal)
-            output.categories = DS.Tables(0).Select("").Select(Function(x) x("cat").ToString).Distinct.ToList
-            Dim vendors As List(Of String) = DS.Tables(1).Select("").Select(Function(x) x("cat").ToString).Distinct.ToList
+            output.categories = DS.Tables("Income").Select("").Select(Function(x) x("cat").ToString).Distinct.ToList
+            Dim vendors As List(Of String) = DS.Tables("Expense").Select("").Select(Function(x) x("cat").ToString).Distinct.ToList
             Dim catRows As Dictionary(Of String, List(Of DataRow))
 
             output.columns.Add(New ExportColumn With {.Name = "Name", .DataType = GetType(Decimal).ToString})
@@ -924,10 +924,10 @@ Public Class restReports
                 catRows = New Dictionary(Of String, List(Of DataRow))
                 For Each c In output.columns
                     If c.Name <> "Total" AndAlso c.Name <> "Name" Then
-                        Dim rows = DS.Tables(0).Select("cat = '" & cat.Replace("'", "''") & "' and y = " & Split(c.Name, "-")(0) & " and m = " & Split(c.Name, "-")(1))
+                        Dim rows = DS.Tables("Income").Select("cat = '" & cat.Replace("'", "''") & "' and y = " & Split(c.Name, "-")(0) & " and m = " & Split(c.Name, "-")(1))
                         Dim value As Decimal = 0
                         If rows.Count > 0 Then
-                            value = rows(0)("amount")
+                            value = rows.Sum(Function(x) Val(x("amount")))
                         End If
                         row.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = value})
                         If totalsI.ContainsKey(c.Name) Then
@@ -941,9 +941,9 @@ Public Class restReports
                             totalCat(c.Name & cat) = value
                         End If
 
-                        catRows.Add(c.Name, DS.Tables("Breakdown").Select("(catId=-1 or cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "') and y = " & Split(c.Name, "-")(0) & " and m = " & Split(c.Name, "-")(1)).ToList)
+                        catRows.Add(c.Name, DS.Tables("Breakdown").Select("expense=0 and cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "' and y = " & Split(c.Name, "-")(0) & " and m = " & Split(c.Name, "-")(1)).ToList)
                     ElseIf c.Name = "Total" Then
-                        row.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalsI.Values.ToList.Sum})
+                        row.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat.Values.ToList.Sum})
                     End If
                 Next
 
@@ -982,7 +982,7 @@ Public Class restReports
                                 row2.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = 0})
                             End If
                         ElseIf c.Name = "Total" Then
-                            Dim amount = DS.Tables("Breakdown").Select("(catId=-1 or cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "') and pid = " & pID & " and aid = " & aID).Sum(Function(x) Val(x("amount").ToString))
+                            Dim amount = DS.Tables("Breakdown").Select("expense=0 and cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "' and pid = " & pID & " and aid = " & aID).Sum(Function(x) Val(x("amount").ToString))
                             row2.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = amount})
                         End If
                     Next
@@ -1018,7 +1018,7 @@ Public Class restReports
 
             'EXPENSE
             For Each cat In vendors
-                Dim R = DS.Tables(1).Select("cat = '" & cat.Replace("'", "''") & "'")(0)
+                Dim R = DS.Tables("Expense").Select("cat = '" & cat.Replace("'", "''") & "'")(0)
 
                 Dim catText As String
                 If R("pid") > 0 AndAlso R("aid") > 0 Then
@@ -1041,10 +1041,10 @@ Public Class restReports
                 catRows = New Dictionary(Of String, List(Of DataRow))
                 For Each c In output.columns
                     If c.Name <> "Total" AndAlso c.Name <> "Name" Then
-                        Dim rows = DS.Tables(1).Select("cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "' and y = " & Split(c.Name, "-")(0) & " and m = " & Split(c.Name, "-")(1))
+                        Dim rows = DS.Tables("Expense").Select("cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "' and y = " & Split(c.Name, "-")(0) & " and m = " & Split(c.Name, "-")(1))
                         Dim value As Decimal = 0
                         If rows.Count > 0 Then
-                            value = rows(0)("amount")
+                            value = rows.Sum(Function(x) Val(x("amount")))
                         End If
 
                         row.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = value})
@@ -1061,9 +1061,9 @@ Public Class restReports
                         End If
 
                         If cat = "uncategorized" Then
-                            catRows.Add(c.Name, DS.Tables("Breakdown").Select("catId = -2 and y = " & Split(c.Name, "-")(0) & " and m = " & Split(c.Name, "-")(1)).ToList)
+                            catRows.Add(c.Name, DS.Tables("Breakdown").Select("expense=1 and cat = '' and y = " & Split(c.Name, "-")(0) & " and m = " & Split(c.Name, "-")(1)).ToList)
                         Else
-                            catRows.Add(c.Name, DS.Tables("Breakdown").Select("cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "' and y = " & Split(c.Name, "-")(0) & " and m = " & Split(c.Name, "-")(1)).ToList)
+                            catRows.Add(c.Name, DS.Tables("Breakdown").Select("expense=1 and cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "' and y = " & Split(c.Name, "-")(0) & " and m = " & Split(c.Name, "-")(1)).ToList)
                         End If
                     ElseIf c.Name = "Total" Then
                         row.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat.Values.ToList.Sum})
@@ -1103,7 +1103,7 @@ Public Class restReports
                                 row2.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = 0})
                             End If
                         ElseIf c.Name = "Total" Then
-                            Dim amount = DS.Tables("Breakdown").Select("(catId=-1 or cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "') and pid = " & pID & " and aid = " & aID).Sum(Function(x) Val(x("amount").ToString))
+                            Dim amount = DS.Tables("Breakdown").Select("expense=1 and (catId=-1 or cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "') and pid = " & pID & " and aid = " & aID).Sum(Function(x) Val(x("amount").ToString))
                             row2.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = amount})
                         End If
                     Next
@@ -1156,9 +1156,9 @@ Public Class restReports
 
             Dim totalCat As New Dictionary(Of String, Decimal)
 
-            For Each R As DataRow In DS.Tables(0).Rows
+            For Each R As DataRow In DS.Tables("Income").Rows
                 Dim dataID As String = ""
-                Dim rowsB = DS.Tables("Breakdown").Select("catID=" & R("catID"))
+                Dim rowsB = DS.Tables("Breakdown").Select("expense=0 and cat = '" & R("cat").ToString.Replace("'", "''") & "'")
 
                 Dim row As New ExportRowEx With {.Category = R("cat"), .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
                 output.incomeRows.Add(row)
@@ -1194,9 +1194,9 @@ Public Class restReports
             iRow.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(Decimal).ToString, .Value = totalIncome})
 
 
-
+            'Expense
             totalCat = New Dictionary(Of String, Decimal)
-            For Each R As DataRow In DS.Tables(1).Rows
+            For Each R As DataRow In DS.Tables("Expense").Rows
                 Dim rowsB As DataRow() = Nothing
                 Dim cat As String = ""
                 Dim amount As String = ""
@@ -1214,8 +1214,8 @@ Public Class restReports
                 Else
                     'cat = R("cat")
                     'amount = reportCurrencyFormat(R("amount"))
-                    rowsB = DS.Tables("Breakdown").Select("catID=" & R("catID"))
                 End If
+                rowsB = DS.Tables("Breakdown").Select("expense=1 and cat = '" & R("cat").ToString.Replace("'", "''") & "'")
                 cat = R("cat")
                 amount = reportCurrencyFormat(R("amount"))
 

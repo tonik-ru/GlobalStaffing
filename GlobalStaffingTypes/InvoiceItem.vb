@@ -9,7 +9,7 @@ Public Class InvoiceItem
 
     Public Property startDate As DateTime
     Public Property endDate As DateTime
-    Public Property indexValue As Integer
+    Public Property indexValue As Decimal
 
     Public Overrides Function ToString() As String
         Return Item & " - " & Qty & " - " & Price

@@ -1583,9 +1583,9 @@ select Client
 	,'Paid' = cast(sum(isnull(Paid,0)) as numeric(9,2))
 	,'Past Due' = cast(sum(isnull([Past Due],0)) as numeric(9,2))
 	,'Received' = cast(sum(isnull(Received,0)) as numeric(9,2))
-	,'Profile' = combined.Profile 
-	,'Pending' = cast(cast(round(max(Pending),5) as decimal(10,5)) as varchar(50))
-	,'kW Used' = cast(sum(isnull(kWUsed,0)) as numeric(9,2))
+	--,'Profile' = combined.Profile 
+	--,'Pending' = cast(cast(round(max(Pending),5) as decimal(10,5)) as varchar(50))
+	,'kW Used' = cast(sum(isnull(kWUsed,0)) as int)
 from
 (
 	select n.id, u.fname + ' ' + u.lname 'Client', n.name 'NFT', loc.name 'Location', i.id 'invoiceID'
@@ -4530,6 +4530,7 @@ AS
 	end
 GO
 
+
 ALTER PROCEDURE [dbo].[spCreateTransactionForNftIncomeDistribution] @nftIncomeDistributionId INT
 AS
 BEGIN
@@ -4572,8 +4573,7 @@ BEGIN
         INNER JOIN dbo.nftIncomeDistribution nid ON nid.nftIncomeId = ni.id
         INNER JOIN dbo.customerNft n ON n.id = ni.tokenId
 		inner join (select masterCustomerID, min(nftDistributionProfileID) id from theme group by masterCustomerID) as th on th.masterCustomerID = ni.serviceCustomerId 
-		inner join dbo.customerNftDepositApps dApps on n.id = dApps.nftID 
-        INNER JOIN vCustomerApp appFrom ON appFrom.id = dApps.depositAppID 
+        INNER JOIN vCustomerApp appFrom ON appFrom.id = ni.appId
 		INNER JOIN vCustomerApp appTo ON appTo.id = nid.customerAppID 
         INNER JOIN dbo.etherToken t ON t.id = ni.etherTokenId
     WHERE nid.id = @nftIncomeDistributionId
@@ -9065,7 +9065,7 @@ as
 		where feeID = @feeID and typeID = @typeID
 GO
 
-create or alter proc spGetReportNFTServiceInvoices
+create or ALTER   proc [dbo].[spGetReportNFTServiceInvoices]
 	@startDate datetime ,
 	@endDate datetime ,
 	@nftName nvarchar(100) = null,
@@ -9073,10 +9073,11 @@ create or alter proc spGetReportNFTServiceInvoices
 	@customerID int
 as
 	if @breakdown = 1
-		select info.*, i.description, sum(i.amountFiat * i.qty) 'invoiceTotal'
+		select info.*, i.description, sum(indexValue) 'kw Usage', cast(sum(i.amountFiat * i.qty) as numeric(9,2)) 'invoiceTotal'
 		from (
-			select inv.id, inv.createDate, 'package' =n.name, 'transactionId' = incomeTran.id, 'coinAmount' = incomeTran.toAmount, 'coinCode' = incomeTran.toCoinCode, 'fiatAmount'= incomeTran.toAmountFiat      
+			select inv.id, inv.createDate, 'customer' = c.name, 'package' =n.name, 'transactionId' = incomeTran.id, 'coinAmount' = incomeTran.toAmount, 'coinCode' = incomeTran.toCoinCode, 'fiatAmount'= cast(incomeTran.toAmountFiat as numeric(9,2))
 			from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
+				inner join customer c on c.id = appN.customerID 
 				inner join nftIncome i on n.id = i.tokenId 
 				inner join nftIncomeDistribution d on i.id = d.nftIncomeId 
 				inner join nftIncomeDistributionFees f on d.id = f.distributionID 
@@ -9088,13 +9089,14 @@ as
 			and feeTran.createDate >= @startDate and feeTran.createDate < @endDate 
 			and (@nftName is null or n.name like @nftName + '%')
 			) as info inner join payoutInvoiceItem i on info.id = i.invoiceID 
-		group by info.id,createDate,package,coinAmount,fiatAmount,coinCode,i.description,transactionId 
-		order by createDate 
+		group by info.id,createDate,customer,package,coinAmount,fiatAmount,coinCode,i.description,transactionId,i.startDate  
+		order by createDate,  i.startDate
 	else
-		select info.*, i.groupName, sum(i.amountFiat * i.qty) 'invoiceTotal'
+		select info.*, min(i.groupName) 'groupName', sum(indexValue) 'kw Usage', cast(sum(i.amountFiat * i.qty) as numeric(9,2)) 'invoiceTotal'
 		from (
-			select inv.id, inv.createDate, 'package' =n.name, 'transactionId' = incomeTran.id, 'coinAmount' = incomeTran.toAmount, 'coinCode' = incomeTran.toCoinCode, 'fiatAmount'= incomeTran.toAmountFiat      
+			select inv.id, inv.createDate, 'customer' = c.name, 'package' =n.name + ' (' + cast(n.id as varchar(20)) + ')', 'transactionId' = incomeTran.id, 'coinAmount' = incomeTran.toAmount, 'coinCode' = incomeTran.toCoinCode, 'fiatAmount'= cast(incomeTran.toAmountFiat as numeric(9,2))      
 			from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
+				inner join customer c on c.id = appN.customerID 
 				inner join nftIncome i on n.id = i.tokenId 
 				inner join nftIncomeDistribution d on i.id = d.nftIncomeId 
 				inner join nftIncomeDistributionFees f on d.id = f.distributionID 
@@ -9106,7 +9108,7 @@ as
 			and feeTran.createDate >= @startDate and feeTran.createDate < @endDate 
 			and (@nftName is null or n.name like @nftName + '%')
 			) as info inner join payoutInvoiceItem i on info.id = i.invoiceID 
-		group by info.id,createDate,package,coinAmount,fiatAmount,coinCode,i.description,transactionId,groupName
+		group by info.id,info.createDate,customer,package,coinAmount,fiatAmount,coinCode,transactionId
 		order by createDate 
 GO
 
@@ -9492,7 +9494,7 @@ ALTER proc [dbo].[spSaveInvoiceLine]
 @groupName nvarchar(100) = null,
 @startDate datetime = null, 
 @endDate datetime = null, 
-@indexValue int = null
+@indexValue decimal(9,2) = null
 as
 
 if @invoiceID < 0
@@ -9530,4 +9532,161 @@ else
 	where id = @id
 
 select 'id' = @id
+GO
+
+ALTER proc [dbo].[spGetPandL]
+	@customerId int,
+	@walletAddress nvarchar(100),
+	@fromDt datetime,
+	@toDt datetime,
+	@breakdown tinyint = null
+as
+
+declare @groupID int 
+select @groupID = groupID from customerApp where customerid = @customerID and bankID = @walletAddress and network != ''
+
+if isnull(@breakdown,0) = 0
+begin
+	--income
+	select isnull(cat.name, case when t.type=9 and acc.name is not null then acc.name else 'uncategorized' end)  'cat', 
+		sum(t.toAmountFiat) 'amount',
+		isnull(cat.id,-1) 'catID'
+	from transactions t 
+		left join destinationProfile p on p.id = t.destinationProfileID 
+		left join customerAddress a on a.id = p.addressID 
+		left join customerAddressCategory cat on cat.id = a.categoryID 
+		left join customerAccount acc on acc.appGroupID = t.fromGroupID and acc.deleteDate is null
+	where t.customerID = @customerId
+		and t.type in (1,9) 
+		and confirmStatus = 2
+		and t.toGroupID = @groupID
+		and t.createDate >= @fromDt 
+		and t.createDate < @toDt 
+	group by isnull(cat.id,-1), isnull(cat.name, case when t.type=9 and acc.name is not null then acc.name else 'uncategorized' end)
+	order by 1
+
+	--expense
+	select isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end)  'cat', 
+		sum(t.fromAmountFiat) 'amount',
+		'pid' = isnull(case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else p.id end,0),
+		'aID' = isnull(case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
+		'catID' = isnull(cat.id,-2)
+	from transactions t 
+		left join destinationProfile p on p.id = t.destinationProfileID 
+		left join customerAddress a on a.id = p.addressID 
+		left join customerAddressCategory cat on cat.id = a.categoryID 
+	where t.customerID = @customerId
+		and t.type in (2,3,10,5,6,7,9)
+		and confirmStatus = 2
+		and t.fromGroupID = @groupID 
+		and t.createDate >= @fromDt 
+		and t.createDate < @toDt 
+	group by  isnull(cat.id,-2), isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),
+		case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else p.id end,
+		case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else a.id end
+	order by 1
+
+	--category breakdown
+	select 'pname' = case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else p.name end,
+		'aname' = case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else a.name end,
+		'amount' = sum(case when t.toGroupID = @groupID then t.toAmountFiat else t.fromAmountFiat end) ,
+		'pid' = isnull(case when t.type in (2,3,10) then 0 else p.id end,0),
+		'aID' = isnull(case when cat.name is null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
+		'catID' = isnull(cat.id,case when t.toGroupID = @groupID then -1 else -2 end),
+		'cat' = isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type in (9) and acc.name is not null then acc.name else isnull(a.name,'uncategorized') end),
+		'expense' = case when t.fromGroupID = @groupID then 1 else 0 end
+	from transactions t 
+		inner join destinationProfile p on p.id = t.destinationProfileID 
+		inner join customerAddress a on a.id = p.addressID 
+		left join customerAddressCategory cat on cat.id = a.categoryID
+		left join customerAccount acc on acc.appGroupID = t.fromGroupID and acc.deleteDate is null 
+	where t.customerID = @customerId
+		and confirmStatus = 2
+		and t.type in (1,2,3,10,5,6,7,9)
+		and t.createDate >= @fromDt 
+		and t.createDate < @toDt 
+
+	group by case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else p.name end,
+		case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else a.name end,
+		isnull(case when t.type in (2,3,10) then 0 else p.id end,0),
+		isnull(case when cat.name is null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
+		isnull(cat.id,case when t.toGroupID = @groupID then -1 else -2 end),
+		isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type in (9) and acc.name is not null then acc.name else isnull(a.name,'uncategorized') end),
+		case when t.fromGroupID = @groupID then 1 else 0 end
+end
+else if @breakdown = 1
+begin
+	--income
+	select year(t.createdate) 'y', month(t.createDate) 'm', 
+		'cat' = isnull(cat.name, case when t.type=9 and acc.name is not null then acc.name else 'uncategorized' end), 
+		'amount' = sum(t.toAmountFiat) ,
+		'catID' = isnull(cat.id,-1) 
+	from transactions t 
+		left join destinationProfile p on p.id = t.destinationProfileID 
+		left join customerAddress a on a.id = p.addressID 
+		left join customerAddressCategory cat on cat.id = a.categoryID 
+		left join customerAccount acc on acc.appGroupID = t.fromGroupID and acc.deleteDate is null
+	where t.customerID = @customerId
+		and t.type in (1,9) 
+		and confirmStatus = 2
+		and t.toGroupID = @groupID
+		and t.createDate >= @fromDt 
+		and t.createDate < @toDt 
+	group by isnull(cat.id,-1), year(t.createdate), month(t.createDate), isnull(cat.name, case when t.type=9 and acc.name is not null then acc.name else 'uncategorized' end)
+	order by 1,2,3
+
+	--expense
+	select year(t.createdate) 'y', month(t.createDate) 'm',
+		isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end)  'cat', 
+		sum(t.fromAmountFiat) 'amount',
+		'pid' = isnull(case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else p.id end,0),
+		'aID' = isnull(case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
+		'catID' = isnull(cat.id,-2) 
+	from transactions t 
+		left join destinationProfile p on p.id = t.destinationProfileID 
+		left join customerAddress a on a.id = p.addressID 
+		left join customerAddressCategory cat on cat.id = a.categoryID 
+	where t.customerID = @customerId
+		and t.type in (2,3,10,5,6,7,9)
+		and confirmStatus = 2
+		and t.fromGroupID = @groupID
+		and t.createDate >= @fromDt 
+		and t.createDate < @toDt 
+	group by isnull(cat.id,-2) ,
+		year(t.createdate), month(t.createDate), 
+		isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),
+		case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else p.id end,
+		case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else a.id end
+	order by 1,2,3
+
+	--category breakdown
+	select year(t.createdate) 'y', month(t.createDate) 'm',
+		'pname' = case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else p.name end,
+		'aname' = case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else a.name end,
+		'amount' = sum(case when t.toGroupID = @groupID then t.toAmountFiat else t.fromAmountFiat end) ,
+		'pid' = isnull(case when t.type in (2,3,10) then 0 else p.id end,0),
+		'aID' = isnull(case when cat.name is null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
+		'catID' = isnull(cat.id,case when t.toGroupID = @groupID then -1 else -2 end),
+		'cat' = isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),  
+		'expense' = case when t.fromGroupID = @groupID then 1 else 0 end
+	from transactions t 
+		left join destinationProfile p on p.id = t.destinationProfileID 
+		left join customerAddress a on a.id = p.addressID 
+		left join customerAddressCategory cat on cat.id = a.categoryID
+		left join customerAccount acc on acc.appGroupID = t.fromGroupID and acc.deleteDate is null 
+	where t.customerID = @customerId
+		and confirmStatus = 2
+		and t.type in (1,2,3,10,5,6,7,9)
+		and t.createDate >= @fromDt 
+		and t.createDate < @toDt 
+
+	group by year(t.createdate), month(t.createDate),
+		case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else p.name end,
+		case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else a.name end,
+		isnull(case when t.type in (2,3,10) then 0 else p.id end,0),
+		isnull(case when cat.name is null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
+		isnull(cat.id,case when t.toGroupID = @groupID then -1 else -2 end),
+		isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),
+		case when t.fromGroupID = @groupID then 1 else 0 end
+end
 GO
