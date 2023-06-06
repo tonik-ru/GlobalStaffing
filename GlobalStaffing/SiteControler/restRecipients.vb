@@ -340,6 +340,38 @@ Public Class restRecipients
         Return res
     End Function
 
+    Public Shared Function GetRecipientCategories(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim output As New GetRecipientCategoriesResult
+        Dim list As New List(Of RecipientCategory)
+
+        list = SessionBasket.AddressCategories.Select("typeID=1", "name").Select(Function(x) New RecipientCategory() With {.id = x("id"), .name = x("name").ToString, .status = eStatus.Existing}).ToList
+        output.Categories = list
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+    Public Shared Function SaveRecipientCategory(Request As HttpRequestMessage, Category As RecipientCategory) As HttpResponseMessage
+        Dim output As New SaveRecipientCategoryResult
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", Category.id))
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        params.Add(New SqlParameter("@name", Category.name))
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveAddressCategories", params.ToArray)
+        Category.id = DT.Rows(0).Item("id") 'refresh if new record
+        output.category = Category
+
+        SessionBasket.AddressCategories = Nothing
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+
     Public Shared Function CustomerSearch(Request As HttpRequestMessage, SearchRequest As CustomerSearchInput) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 

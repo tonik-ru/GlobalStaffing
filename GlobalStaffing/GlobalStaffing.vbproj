@@ -509,11 +509,13 @@
     <Compile Include="Controller\Objects\Dto\GetNFTStatsByGroupInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetNFTStatsByGroupResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetProfilesResult.vb" />
+    <Compile Include="Controller\Objects\Dto\GetRecipientCategoriesResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetReportsInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetTicketsInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetTransactionFeesInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetWyreDepositsInput.vb" />
     <Compile Include="Controller\Objects\Dto\InvoicePaymentMapping.vb" />
+    <Compile Include="Controller\Objects\Dto\RecipientCategory.vb" />
     <Compile Include="Controller\Objects\Dto\ReplenishFeeAccountInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveAccountBulkInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveAnnouncementInput.vb" />
@@ -522,6 +524,7 @@
     <Compile Include="Controller\Objects\Dto\SaveNFTClientInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTDocumentInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTPaymentAccountInput.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveRecipientCategoryResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveWyreDepositInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveWyreDepositResult.vb" />
     <Compile Include="Controller\Objects\Dto\TransactionViewCredit.vb" />

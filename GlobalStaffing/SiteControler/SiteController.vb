@@ -672,6 +672,17 @@ Public Class SiteController
     Public Function recipientCustomerSearch(<FromBody> SearchRequest As CustomerSearchInput) As HttpResponseMessage
         Return restRecipients.CustomerSearch(Request, SearchRequest)
     End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveRecipientCategory(<FromBody> cat As RecipientCategory) As HttpResponseMessage
+        Return restRecipients.SaveRecipientCategory(Request, cat)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getRecipientCategories() As HttpResponseMessage
+        Return restRecipients.GetRecipientCategories(Request)
+    End Function
 #End Region
 
 #Region "Schedule"
@@ -957,9 +968,11 @@ Public Class SiteController
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function saveNFT(<FromBody> req As SaveNFTInput) As HttpResponseMessage
-        Throw New Exception("not available through json")
-        restNFT.SaveNFT(req)
-        Return Nothing
+        Dim output = restNFT.SaveNFT(req)
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
     End Function
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>

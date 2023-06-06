@@ -9588,7 +9588,7 @@ begin
 
 	--category breakdown
 	select 'pname' = case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else p.name end,
-		'aname' = case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else a.name end,
+		'aname' = case when cat.name is null then '' when t.type in (2,3,10) then '' when t.type = 9 then 'Transfer ' + acc.name else a.name end,
 		'amount' = sum(case when t.toGroupID = @groupID then t.toAmountFiat else t.fromAmountFiat end) ,
 		'pid' = isnull(case when t.type in (2,3,10) then 0 else p.id end,0),
 		'aID' = isnull(case when cat.name is null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
@@ -9607,7 +9607,7 @@ begin
 		and t.createDate < @toDt 
 
 	group by case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else p.name end,
-		case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else a.name end,
+		case when cat.name is null then '' when t.type in (2,3,10) then '' when t.type = 9 then 'Transfer ' + acc.name else a.name end,
 		isnull(case when t.type in (2,3,10) then 0 else p.id end,0),
 		isnull(case when cat.name is null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
 		isnull(cat.id,case when t.toGroupID = @groupID then -1 else -2 end),
@@ -9662,7 +9662,7 @@ begin
 	--category breakdown
 	select year(t.createdate) 'y', month(t.createDate) 'm',
 		'pname' = case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else p.name end,
-		'aname' = case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else a.name end,
+		'aname' = case when cat.name is null then '' when t.type in (2,3,10) then '' when t.type = 9 then 'Transfer ' + acc.name else a.name end,
 		'amount' = sum(case when t.toGroupID = @groupID then t.toAmountFiat else t.fromAmountFiat end) ,
 		'pid' = isnull(case when t.type in (2,3,10) then 0 else p.id end,0),
 		'aID' = isnull(case when cat.name is null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
@@ -9682,11 +9682,34 @@ begin
 
 	group by year(t.createdate), month(t.createDate),
 		case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else p.name end,
-		case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else a.name end,
+		case when cat.name is null then '' when t.type in (2,3,10) then '' when t.type = 9 then 'Transfer ' + acc.name else a.name end,
 		isnull(case when t.type in (2,3,10) then 0 else p.id end,0),
 		isnull(case when cat.name is null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
 		isnull(cat.id,case when t.toGroupID = @groupID then -1 else -2 end),
 		isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),
 		case when t.fromGroupID = @groupID then 1 else 0 end
 end
+GO
+
+create or ALTER proc [dbo].[spSaveAddressCategories]
+@id int,
+@customerID int,
+@name nvarchar(50)
+as
+
+if @id<=0
+begin
+	insert into customerAddressCategory (customerID,typeID,name) select @customerID,1,@name 
+
+	select @id = SCOPE_IDENTITY()
+end
+else if @name = ''
+begin
+	update customerAddress set categoryID = null where customerID = @customerID and categoryID = @id
+	delete from customerAddressCategory where id = @id 
+end
+else
+	update customerAddressCategory set name = @name where id = @id 
+
+select 'id' = @id 
 GO
