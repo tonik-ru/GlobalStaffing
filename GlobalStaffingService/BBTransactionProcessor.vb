@@ -72,6 +72,7 @@ Public Class BBTransactionProcessor
                      Dim drows = GlobalStaffing.SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "' and network <> ''")
                      fromCoin = coinList.FindCoin(T.fromCoinCode, T.fromNetwork)
                      Dim tmpCoin = coinList.FindCoin(T.fromCoinCode, drows(0)("network").ToString)
+                     If tmpCoin Is Nothing Then tmpCoin = fromCoin
                      bbCoin = coinList.FindCoin(tmpCoin.bbCoinCode, "BB")
 
                      If bbCoin Is Nothing OrElse Not bbCoin.isbbEthBlockchain Then Throw New ArgumentException("BB coin not found. tID:" & T.id.ToString, "T.fromCoinCode")
