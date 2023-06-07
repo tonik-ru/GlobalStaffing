@@ -2,6 +2,8 @@
 
 <script lang="ts">
 	import { onMount, tick, createEventDispatcher, onDestroy } from 'svelte';
+	import { fly } from 'svelte/transition';
+	import { beforeUpdate, afterUpdate } from 'svelte';
 
 	let randomN = Math.floor(Math.random() * 10000);
 	export let id = 'bbVL-' + randomN;
@@ -41,6 +43,8 @@
 		return { index: i + start, data };
 	});
 
+	$: console.log(visible);
+
 	// whenever `items` changes, invalidate the current heightmap
 	$: if (mounted) refresh();
 
@@ -55,7 +59,7 @@
 			rows = document.getElementsByTagName('svelte-virtual-list-row');
 		}
 		activeRows = document.getElementsByClassName(activeItemClass);
-	}
+	};
 
 	const getBottom = () => {
 		let b = 0;
@@ -63,8 +67,8 @@
 			b += heightMap[i] || itemHeight;
 		}
 		bottom = b;
-	}
-	
+	};
+
 	async function refresh() {
 		await tick(); // wait until the DOM is up to date
 		getRows();
@@ -77,7 +81,7 @@
 		while (contentHeight < viewportHeight + extraLoadOffset && i < items.length) {
 			const row = rows && rows.length > 0 ? rows[i - start] : undefined;
 			if (row) {
-				let rowHeight = heightMap[i - start] = row.offsetHeight;
+				let rowHeight = (heightMap[i - start] = row.offsetHeight);
 				if (!itemHeight) itemHeight = rowHeight;
 				if (activeRows && activeRows.length > 0 && row.classList.contains(activeTriggerItemClass)) {
 					let activeSibling = row.nextElementSibling;
@@ -96,6 +100,7 @@
 		if (rfrTmr) clearTimeout(rfrTmr);
 		rfrTmr = setTimeout(() => {
 			dispatch('refresh');
+			console.log('object');
 		}, 0);
 	}
 
@@ -154,6 +159,7 @@
 {#if items.length > 0}
 	<div id={'t-' + id} class={topElementClass} bind:this={contents} style="height:{top}px;" />
 	{#each visible as row (row.index)}
+		<!-- <span transition:fly={{ y: 500, duration: 500 }}>test</span> -->
 		{#if !itemClass}
 			<svelte-virtual-list-row class={className}>
 				<slot item={row.data} index={row.index}>Missing template</slot>

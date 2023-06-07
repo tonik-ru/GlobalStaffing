@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 
 	export let className: string = '';
-	export let onClick: VoidFunction | undefined;
+	export let onClick: VoidFunction | undefined = undefined;
 	export let pinCellIndexes: number[] = [];
 	export let pinLastCell: boolean = false;
 	export let indentLevel: number = 0;

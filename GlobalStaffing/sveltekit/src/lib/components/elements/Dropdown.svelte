@@ -429,23 +429,20 @@
 
 		// if (ddReset) dispatchSelect = true;
 		if (dispatchSelect && (selectedValue !== undefined || currentValue != undefined || selectedItem)) {
-			clearTimeout(dispatchTmr);
-			dispatchTmr = setTimeout(() => {
-				// console.log(selectedValue, selectedItem);
+			// console.log(selectedValue, selectedItem);
 
-				// CONFIRM A SELECTION
-				if (selectedItem && selectedItem[itemValueKey] === selectedValue) {
-					// console.log('dd_select');
-					// ONLY DISPATCH SELECT IF ITEM SELECTED ACTUALLY EXISTS, OTHER IT WILL GO INTO INFINITE LOOP!
-					sendDispatchSelect();
-				}
+			// CONFIRM A SELECTION
+			if (selectedItem && selectedItem[itemValueKey] === selectedValue) {
+				// console.log('dd_select');
+				// ONLY DISPATCH SELECT IF ITEM SELECTED ACTUALLY EXISTS, OTHER IT WILL GO INTO INFINITE LOOP!
+				sendDispatchSelect();
+			}
 
-				// reinit google places logic
-				if (addressAutocomplete.addressInputID && initPlaces) {
-					handleAutocomplete(null);
-					initPlaces(addressAutocomplete.addressInputID, handleAutocomplete, selectedValue as string);
-				}
-			}, 10);
+			// reinit google places logic
+			if (addressAutocomplete.addressInputID && initPlaces) {
+				handleAutocomplete(null);
+				initPlaces(addressAutocomplete.addressInputID, handleAutocomplete, selectedValue as string);
+			}
 		}
 
 		prevSelectedValue = selectedValue;
@@ -589,8 +586,8 @@
 	const sendDispatchSelect = () => {
 		if (selectedValue !== undefined && selectedValue !== previousDispatchedSelectedValue) {
 			// console.log('dd-select');
-			dispatch('select');
 			previousDispatchedSelectedValue = selectedValue;
+			dispatch('select');
 		}
 	};
 

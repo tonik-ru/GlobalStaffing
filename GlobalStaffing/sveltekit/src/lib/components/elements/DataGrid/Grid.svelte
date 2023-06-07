@@ -762,13 +762,15 @@
 						{#if header && Object.keys(header).length}
 							<div
 								use:getHeaderLeft={i}
-								class="g-c {thClass} {col ? `col-${header.col}` : ''} {header[headerTextKey] && header[headerTextKey].toLowerCase() == 'action' ? 'action' : ''} {header[headerClassKey]
+								class="g-c {thClass} {col ? `col-${header.col}` : ''} grid_hcell_{i} {header[headerTextKey] && header[headerTextKey].toLowerCase() == 'action' ? 'action' : ''} {header[headerClassKey]
 									? header[headerClassKey]
 									: ''} {pinLast && i === Object.keys(dynamicHeaders).length - 1 ? 'p-s l-r' : ''}"
 								style={pinColumnIndex && pinColumnIndex.includes(i) ? `left:${pinnedLeftValues[i]}px;` : ''}
 								class:pinnedHeader={(pinColumnIndex && pinColumnIndex.includes(i)) || (pinLast && i === Object.keys(dynamicHeaders).length - 1)}
 								class:sortable={sortable && header.id}
 								class:pt5={$device.tablet || $device.mobile}
+								class:grid_hcell_first={i === 0}
+								class:grid_hcell_last={i === dynamicHeaders.length - 1}
 								on:click={!noApiSorting && sortable && header.id ? () => (header ? handleSorting(header.id) : undefined) : undefined}
 							>
 								{#if header.component}
@@ -1011,7 +1013,7 @@
 		:global(.isTable .g-r .g-c.action) {
 			padding-right: 5px;
 		}
-		:global(.g-r:hover > .g-c) {
+		:global(.dataGrid:not(.flex) .g-r:hover > .g-c) {
 			background: var(--bg-whitesmoke) !important;
 		}
 		/* flex */

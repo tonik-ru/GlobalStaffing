@@ -247,6 +247,7 @@ declare global {
 			isLoad: boolean;
 			modalOpen: boolean;
 			isNew: boolean;
+			qboExists: boolean;
 		};
 		objects: {
 			income: {
@@ -263,13 +264,14 @@ declare global {
 				isClone: boolean;
 				active: boolean;
 			};
+			addressCategories: Array<iLookupItem>;
 		};
 		modal: {
 			type: string | undefined;
 			title: string;
 			modalData: undefined;
 		};
-		data: tProfiles | tAddresses | undefined;
+		data: tAddresses;
 	}
 
 	type tProfileView1 = {

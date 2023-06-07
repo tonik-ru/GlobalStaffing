@@ -83,6 +83,15 @@
 					<div class="mb-3">
 						<Input bind:value={recipient.ein} label="Tax ID" required={recipient.bankAccountNum} />
 					</div>
+					<div class="mb-3">
+						<Dropdown
+							label="Category"
+							forceDefault={[{ Value: 'None', ID: 0 }]}
+							bind:selectedValue={recipient.categoryID}
+							items={fullRecipient.addressCategories}
+							itemsConstructor="text:Value,value:ID"
+						/>
+					</div>
 				</div>
 				<div class="col-12 col-lg-6">
 					<div class="mb-3">
@@ -174,15 +183,6 @@
 			{#if fullRecipient.qboExists}
 				<div class="row w100 {activeComponent == 'Accounting' ? '' : 'dn'}">
 					<div class="col-12 col-lg-6">
-						<div class="mb-3">
-							<Dropdown
-								label="Category"
-								forceDefault={[{ Value: 'None', ID: 0 }]}
-								bind:selectedValue={recipient.categoryID}
-								items={fullRecipient.addressCategories}
-								itemsConstructor="text:Value,value:ID"
-							/>
-						</div>
 						<div class="mb-3">
 							<Dropdown label="QBO Vendor" bind:selectedValue={recipient.accountingVendor} items={fullRecipient.accountingVendor} itemsConstructor="text:Value,value:ID" />
 						</div>

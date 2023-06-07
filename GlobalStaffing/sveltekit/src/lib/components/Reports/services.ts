@@ -10,19 +10,19 @@ const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
 const modal = new ModalCreate();
 
-const ReportsMethods: any = {
+const ReportsMethods = {
 	ui: {
 		loading: false
 	},
 	reports: {
-		types: [],
-		buildType: undefined,
-		buildUI: undefined,
+		types: [] as any[],
+		buildType: 0,
+		buildUI: undefined as any,
 		generateType: 3,
 		downloadType: eFileTypes.CSV,
 		selectedType: '1'
 	},
-	generatedReports: undefined,
+	generatedReports: undefined as any,
 	objects: {}
 };
 
@@ -79,11 +79,12 @@ export class Reports {
 
 		const reportTypeIndex = _ReportsInterface.reports.buildType;
 
-		updateStore.store = ReportsInterface;
-		updateStore.object = 'reports';
-		updateStore.key = 'buildUI';
-		updateStore.value = _ReportsInterface.reports.types[reportTypeIndex];
-		updateStore.update();
+		multiUpdateStore.store = ReportsInterface;
+		multiUpdateStore.set = [
+			{ object: 'reports.buildUI', value: _ReportsInterface.reports.types[reportTypeIndex] },
+			{ object: 'reports', value: _ReportsInterface.reports }
+		];
+		multiUpdateStore.update();
 	};
 
 	generate = async (passBuildUI?: passBuild) => {

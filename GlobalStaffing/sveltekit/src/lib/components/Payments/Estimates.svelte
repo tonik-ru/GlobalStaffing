@@ -159,14 +159,15 @@
 								required
 								bind:valueUnmasked={$PaymentsInterface.transactionInput.allowedSlippage}
 								format="%"
-								on:maskUpdated={() => convertSlippageToAmount($PaymentsInterface.transactionInput.allowedSlippage, $PaymentsInterface.objects.transactionSettings.transferEstimate.toAmountFiat)}
+								max={100}
+								on:maskUpdated={() => convertSlippageToAmount($PaymentsInterface.transactionInput.allowedSlippage, $PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmountFiat)}
 							/>
 						</td>
 					</tr>
 					<tr>
-						<td>Allowed Slippage:</td>
-						<td class="ps-3 text-end t-6">
-							{FormatString.Currency(convertedSlippageToAmount)}
+						<td />
+						<td class="ps-3 text-end t-6 fs90">
+							Allowed Slippage: {FormatString.Currency(convertedSlippageToAmount)}
 						</td>
 					</tr>
 				{/if}

@@ -70,6 +70,16 @@
 				<Label text="Tax ID" subText="Required only for wire transfers or withdrawals" />
 				<Input bind:value={NewRecipient.ein} />
 			</div>
+			<div class="col-12">
+				<Dropdown
+					destroyCleanupValue="0"
+					label="Category"
+					forceDefault={[{ Value: 'None', ID: '' }]}
+					items={$PaymentsInterface.recipient.data.addressCategories}
+					itemsConstructor="text:Value,value:ID"
+					bind:selectedValue={NewRecipient.categoryID}
+				/>
+			</div>
 
 			<div class="col-12">
 				<Dropdown
@@ -160,16 +170,6 @@
 				<Button text="Remove Accounting Information" kind="danger round" size="xs" icon="trash-o" onClick={() => ($PaymentsInterface.ui.newRecipientAccounting = false)} />
 			</div>
 			<div class="row g-3 mt-1">
-				<div class="col-12">
-					<Dropdown
-						destroyCleanupValue="0"
-						label="Category"
-						forceDefault={[{ Value: 'None', ID: '' }]}
-						items={$PaymentsInterface.recipient.data.addressCategories}
-						itemsConstructor="text:Value,value:ID"
-						bind:selectedValue={NewRecipient.categoryID}
-					/>
-				</div>
 				<div class="col-12">
 					<Dropdown
 						destroyCleanupValue="0"

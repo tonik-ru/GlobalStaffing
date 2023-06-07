@@ -1,6 +1,6 @@
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
-	import { Button, Context, Grid, Device, ModalHandler } from '$lib/services/elements';
+	import { Button, Context, Grid, Row, RowGroup, Device, ModalHandler } from '$lib/services/elements';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { AddressBook, AddressBookInterface } from './services';
 	import { onMount, onDestroy } from 'svelte';
@@ -58,12 +58,20 @@
 		passData = e;
 	};
 
-	const handleMouseEnter = (event: tMouseEventH) => rowActions(event, true);
-
-	const handleMouseLeave = (event: tMouseEventH) => rowActions(event, false);
-
 	const isRecipientIAddress = (recipient: iProfileViewFull | iAddress): recipient is iAddress => {
 		return 'accountingCategory' in recipient;
+	};
+
+	const returnAddressCategory = (categoryID) => {
+		const addresses = $AddressBookInterface.objects.addressCategories;
+		let cat = '';
+		if (addresses.length) {
+			const address = addresses.find((i) => i.ID === categoryID);
+			if (address) {
+				cat = address.Value as string;
+			}
+		}
+		return cat;
 	};
 </script>
 
@@ -80,62 +88,66 @@
 					</div>
 				</div>
 			</div>
+			<!-- put destinations on toggles and have tolggl all somewhere-->
 			<div class="pb-4" class:px-4={$device.desktop}>
 				<div class="container page_main">
 					<div class="dt w100">
-						<Grid search sortable mobileFlex={false} mobileColumnsIndex="0,6" className="mb-0" componentClass="tlf fs90">
+						<Grid search sortable mobileColumnsIndex="0,6" className="mb-0" componentClass="tlf fs90">
 							<div class="g-h">
 								<div class="g-c w30">Name</div>
 								<div class="g-c w20">Company</div>
 								<!-- <div class="g-c">Country</div> -->
 								<!-- <div class="g-c">Address</div> -->
-								<div class="g-c">Vendor</div>
+								<!-- <div class="g-c">Destinations</div> -->
+								<!-- profile-->
 								<div class="g-c">Category</div>
+								<!-- address category-->
+								{#if $AddressBookInterface.states.qboExists}
+									<div class="g-c">QBO</div>
+								{/if}
 								<div class="g-c action" />
 							</div>
 
 							{#each $AddressBookInterface.data as recipient}
 								{#if isRecipientIAddress(recipient)}
-									<div class="g-r flex-wrap" on:mouseenter={handleMouseEnter} on:mouseleave={handleMouseLeave}>
-										<div class="g-c mor3 flex-1 short">
-											{recipient.name}
-										</div>
-										<div class="g-c mor3 flex-1 short">
-											{recipient.company}
-										</div>
-										<!-- <div class="g-c mor3 flex-1">
-										{recipient.country}
-									</div> -->
-										<!-- <div class="g-c mor3 flex-1">
-										{recipient.address1}
-										{recipient.city}
-										{recipient.state}
-										{recipient.zip}
-									</div> -->
-										<div class="g-c mor3 flex-1">
-											{recipient.accountingVendor}
-										</div>
-										<div class="g-c mor3 flex-1">
-											{recipient.accountingCategory}
-										</div>
-										<div class="g-c action">
-											<div class="d-flex gap-1 jc-e">
-												<Device type="desktop">
-													<div class="d-flex gap-1 opacity0 ai-c">
-														<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit" onClick={() => addRecipients(recipient.id)} />
-														<Button icon="clipboard" size="sm" kind="default" data-tip="Clone" onClick={() => clone(recipient.id)} />
-													</div>
-												</Device>
-												<Context
-													items={[
-														{ text: 'Edit', onClick: () => addRecipients(recipient.id) },
-														{ text: 'Clone', onClick: () => clone(recipient.id) },
-														{ text: 'Delete', onClick: () => showDialog(recipient), class: 'text-danger' }
-													]}
-												/>
+									<RowGroup name={recipient.name} toggle={recipient.profiles.length ? true : false} height={false}>
+										<svelte:fragment slot="cells">
+											{#if !recipient.profiles.length}
+												<div class="g-c mor3 flex-1 short t-6">
+													{recipient.name}
+												</div>
+											{/if}
+											<div class="g-c mor3 flex-1 short">
+												{recipient.company}
 											</div>
-										</div>
-									</div>
+											<div class="g-c mor3 flex-1">
+												{returnAddressCategory(recipient.categoryID)}
+											</div>
+											{#if $AddressBookInterface.states.qboExists}
+												<div class="g-c mor3 flex-1">
+													{recipient.accountingCategory}
+												</div>
+											{/if}
+											<div class="g-c action">
+												<div class="d-flex gap-1 jc-e">
+													<Context
+														items={[
+															{ text: 'Edit', onClick: () => addRecipients(recipient.id) },
+															{ text: 'Clone', onClick: () => clone(recipient.id) },
+															{ text: 'Delete', onClick: () => showDialog(recipient), class: 'text-danger' }
+														]}
+													/>
+												</div>
+											</div>
+										</svelte:fragment>
+										{#each recipient.profiles as profile}
+											<Row indentLevel={2}>
+												<div class="g-c">
+													{profile.name}
+												</div>
+											</Row>
+										{/each}
+									</RowGroup>
 								{/if}
 							{/each}
 						</Grid>

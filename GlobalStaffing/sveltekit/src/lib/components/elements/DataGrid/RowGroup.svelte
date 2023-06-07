@@ -6,7 +6,7 @@
 	export let className: string = '';
 	export let onClick: VoidFunction | undefined = undefined;
 	export let pin: boolean = false;
-	export let height: number = 40;
+	export let height: number | false = 40;
 	export let cellCount: number = 1;
 	export let indentLevel: number = 0;
 	export let toggle: boolean = false;
@@ -25,7 +25,7 @@
 
 <div
 	bind:this={ref}
-	class="bb_rowGroup_pre align-vm ai-c g-r p-r {className} {indentLevel ? `bbgp_indnt_${indentLevel}` : ''}"
+	class="bb_rowGroup_pre align-vm ai-c g-r p-r {className} {indentLevel ? `bbgp_indnt_${indentLevel}` : ''} {height === false || !height ? 'bb_rowGroup_pre_nhs' : ''}"
 	{...$$restProps}
 	on:click={onClick || undefined}
 	on:click={toggle ? handleToggle : undefined}
@@ -35,7 +35,7 @@
 	class:hideCellsOnToggle
 >
 	{#if cellCount <= 1 && !$$slots.cells}
-		<div class="bb_rowGroup_preinner align-vm ai-c d-flex ai-c p-a g-c ns" class:p-s={pin} class:l-l={pin} style={`height:${height}px;`}>
+		<div class="bb_rowGroup_preinner align-vm ai-c d-flex ai-c p-a g-c ns" class:p-s={pin} class:l-l={pin} style={height !== false && height ? `height:${height}px;` : ''}>
 			<div class="d-flex gap-1 ai-c">
 				{#if toggle}
 					<SvgIcon icon="arrow-down" className="transform-animate {toggled ? 'r180' : ''}" size={12} />
@@ -82,7 +82,7 @@
 {/if}
 
 <style>
-	.bb_rowGroup_pre {
+	.bb_rowGroup_pre:not(.bb_rowGroup_pre_nhs) {
 		height: 40px;
 	}
 	.bb_rowGroup_preinner {

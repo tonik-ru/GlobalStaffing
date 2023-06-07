@@ -34,9 +34,9 @@
 		}
 	};
 
-	const addRecipients = (e: number | iProfileViewFull | iAddress = 0) => {
+	const addRecipients = (e?: iProfileViewFull | iAddress) => {
 		debugger;
-		if (e == 0) {
+		if (!e) {
 			title = 'New Customer';
 			if (typeof passData !== 'number' && isRecipientIProfileViewFull(passData)) passData.addressID = -1;
 		} else {

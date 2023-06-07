@@ -1,7 +1,7 @@
 import { writable, get } from 'svelte/store';
 import fetch from '$lib/services/utilities/fetch';
 import clone from 'just-clone';
-import { UpdateStore } from '$lib/services/utilities/stores';
+import { UpdateStore, storeUpdate } from '$lib/services/utilities/stores';
 import { ModalCreate } from '../modals/modalHandler';
 
 const updateStore = new UpdateStore();
@@ -13,7 +13,8 @@ const AddressBookMethods: iAddressBookMethods = {
 		missingData: true,
 		isLoad: false,
 		modalOpen: false,
-		isNew: false
+		isNew: false,
+		qboExists: false
 	},
 	objects: {
 		income: {
@@ -29,14 +30,15 @@ const AddressBookMethods: iAddressBookMethods = {
 			id: -1,
 			isClone: false,
 			active: true
-		}
+		},
+		addressCategories: [] as iLookupItem[]
 	},
 	modal: {
 		type: undefined,
 		title: 'Add Recipient',
 		modalData: undefined
 	},
-	data: undefined
+	data: {} as tAddresses
 };
 
 export const AddressBookInterface = writable(clone(AddressBookMethods));
@@ -46,8 +48,8 @@ export class Customers {
 		const response = await fetch.POSTJSON('getProfiles', { profileType: 'Customer' }, { cache: true, cacheMaxAgeSeconds: 60 });
 		if (response.ok) {
 			const customers = await response.json();
-
-			if (customers != undefined && customers.length == 0) {
+			if (!customers.profiles.length) {
+				debugger;
 				_AddressBookInterface.states.missingData = true;
 				updateStore.store = AddressBookInterface;
 				updateStore.value = _AddressBookInterface;
@@ -69,6 +71,7 @@ export class Customers {
 		if (response.ok) {
 			const fullRecipient = await response.json();
 			const recipient = fullRecipient.recipients ? fullRecipient.recipients[0] : undefined;
+			storeUpdate(AddressBookInterface, { 'states.qboExists': fullRecipient.qboExists, 'objects.addressCategories': fullRecipient.addressCategories }, { replace: false });
 			if (recipient !== undefined) {
 				if (isClone) {
 					recipient.id = -1;
@@ -83,6 +86,7 @@ export class Customers {
 		const response = await fetch.POSTJSON('recipientsGet', { id: 0 });
 		if (response.ok) {
 			const fullRecipient: iGetRecipientsResult = await response.json();
+			storeUpdate(AddressBookInterface, { 'states.qboExists': fullRecipient.qboExists, 'objects.addressCategories': fullRecipient.addressCategories }, { replace: false });
 			const recipient = fullRecipient.recipients ? fullRecipient.recipients : undefined;
 			return [fullRecipient, recipient];
 		}

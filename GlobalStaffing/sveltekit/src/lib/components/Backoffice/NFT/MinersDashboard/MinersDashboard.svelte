@@ -16,6 +16,7 @@
 		Button,
 		ImageGallery,
 		VirtualList,
+		VirtualListTemp,
 		Grid,
 		Search,
 		ColorSelector,
@@ -453,7 +454,7 @@
 		}}
 	>
 		{#if $Assets.length > 0}
-			<VirtualList
+			<VirtualListTemp
 				itemClass="ffff"
 				activeItemClass="ffff2"
 				className="g-r c-p"
@@ -668,7 +669,7 @@
 						</div>
 					</div>
 				{/if}
-			</VirtualList>
+			</VirtualListTemp>
 		{/if}
 	</Grid>
 {:else}

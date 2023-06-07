@@ -74,6 +74,7 @@ import AuthCheck from '$lib/components/modals/AuthCheck.svelte';
 import ColorSelector from '$lib/components/elements/ColorSelector.svelte';
 
 import VirtualList from '$lib/components/elements/VirtualList.svelte';
+import VirtualListTemp from '$lib/components/elements/VirtualListTemp.svelte';
 
 import RegexMatch from '$lib/components/elements/RegexMatch.svelte';
 
@@ -138,6 +139,7 @@ export {
 	ImageGallery,
 	ColorSelector,
 	VirtualList,
+	VirtualListTemp,
 	// GridView,
 	RegexMatch,
 	InView,

@@ -124,9 +124,9 @@ declare global {
 	}
 
 	interface iLookupItem {
-		ID?: string;
-		Value?: string;
-		Selected?: boolean;
+		ID: string;
+		Value: string;
+		Selected: boolean;
 	}
 	interface iLookupItem2 {
 		ID?: string;
@@ -1559,7 +1559,7 @@ declare global {
 	}
 
 	interface iCreateTransactionPayload {
-		allowedSlippage: number;
+		allowedSlippage: number | undefined;
 		authentication_atempt: number;
 		authentication: any;
 		fromAccountID: number;

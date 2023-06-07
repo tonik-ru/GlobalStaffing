@@ -416,6 +416,7 @@ export class Payments {
 			/* /////////////////////////////////// */
 			/* DIRECTION SPECIFIC STEPS PROCESSING */
 			/* /////////////////////////////////// */
+
 			switch (wizardType) {
 				case 0:
 					// TRANSFER
@@ -435,6 +436,7 @@ export class Payments {
 							fromAccountID: _PaymentsInterface.transactionInput.fromAccountID,
 							toAccountID: _PaymentsInterface.transactionInput.toAccountID
 						};
+						_PaymentsInterface.transactionInput.exchangeProviderType = 0;
 						await this.availableExchangeProviders(availableExchangeProvidersInput);
 						estimate = await this.estimateAmount();
 						if (!estimate || !estimate.toAmount) return;
@@ -735,6 +737,19 @@ export class Payments {
 					await this.WITHDRAW_prepare_step3(_PaymentsInterface);
 				}
 			}
+		}
+		debugger;
+		// AMOUNT SCREEN CHECK EXCHANGE TYPES BEFOREHAND
+		if (wizardType !== 2 && activeStep === 2) {
+			const availableExchangeProvidersInput = {
+				fromCoinCode: _PaymentsInterface.transactionInput.fromCoin.coinCode,
+				fromNetwork: _PaymentsInterface.transactionInput.fromCoin.network,
+				toCoinCode: _PaymentsInterface.transactionInput.toCoin.coinCode,
+				toNetwork: _PaymentsInterface.transactionInput.toCoin.network,
+				profileID: _PaymentsInterface.profile.id,
+				fromAccountID: _PaymentsInterface.transactionInput.fromAccountID
+			};
+			const availableExchangeProviders = await this.availableExchangeProviders(availableExchangeProvidersInput);
 		}
 
 		multiUpdateStore.store = PaymentsInterface;
@@ -1060,6 +1075,8 @@ export class Payments {
 		if (_PaymentsInterface.profile.data) {
 			_PaymentsInterface.transactionInput.exchangeProviderType = _PaymentsInterface.profile.data.preferredExchangeProviderType;
 			_PaymentsInterface.transactionInput.exchangeProviderAppID = _PaymentsInterface.profile.data.preferredExchangeProviderAppID;
+		} else {
+			_PaymentsInterface.transactionInput.exchangeProviderType = 0;
 		}
 
 		_PaymentsInterface.objects.transactionSettings.transferEstimate = estimate;
@@ -1439,6 +1456,8 @@ export class Payments {
 		const direction = _PaymentsInterface.transactionInput.direction; // sending 1, receiving 2
 		const from = _PaymentsInterface.transactionInput.fromCoin;
 		const to = _PaymentsInterface.transactionInput.toCoin;
+
+		_PaymentsInterface.transactionInput.exchangeProviderType = 0;
 
 		if (direction == 1 || !to.coinCode) {
 			_PaymentsInterface.transactionInput.coinCurrency.coinCode = from.coinCode;
@@ -2063,7 +2082,6 @@ export class Payments {
 			  } & { profileID: number; toCoinCode?: string; toNetwork?: string })
 			| { profileID?: number; toCoinCode: string; toNetwork: string }
 	) => {
-		debugger;
 		const exchangeTypes: tAvailableExchangeProvidersResult = {
 			exchangeTypes: [],
 			exchangeProviders: [],
@@ -2080,8 +2098,6 @@ export class Payments {
 			exchangeTypes.exchangeTypes = res.exchangeTypes;
 			exchangeTypes.exchangeProviders = res.exchangeProviders;
 			exchangeTypes.directRoute = res.directRoute;
-
-			debugger;
 
 			multiUpdateStore.store = PaymentsInterface;
 			multiUpdateStore.set = [{ object: 'objects.exchangeTypes', value: exchangeTypes }];
