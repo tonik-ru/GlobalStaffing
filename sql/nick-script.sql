@@ -26,6 +26,23 @@ if not exists(select top 1 1 from sys.columns where object_id=object_id('destina
 	alter table destinationProfile add destinationTransactionNote nvarchar(200) null
 GO
 
+IF NOT EXISTS (SELECT * FROM sys.objects t WHERE t.object_id=OBJECT_ID('customerNftPendingBalance'))
+begin
+	CREATE TABLE dbo.customerNftPendingBalance
+	(
+	id int NOT NULL IDENTITY (1, 1),
+	nftID int NULL,
+	updateDate datetime NULL,
+	coinCode nvarchar(20) NULL,
+	balance decimal(38, 18) NULL
+	)  ON [PRIMARY]
+	ALTER TABLE dbo.customerNftPendingBalance ADD CONSTRAINT PK_customerNftPendingBalance PRIMARY KEY CLUSTERED  (id) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+	ALTER TABLE dbo.customerNftPendingBalance ADD CONSTRAINT FK_customerNftPendingBalance_customerNft FOREIGN KEY (nftID) REFERENCES dbo.customerNft (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 	
+
+	CREATE NONCLUSTERED INDEX IX_customerNftPendingBalance ON dbo.customerNftPendingBalance (nftID,coinCode) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+end
+GO
+
 IF NOT EXISTS (SELECT * FROM sys.objects t WHERE t.object_id=OBJECT_ID('reservePoolSettlementV2'))
 BEGIN
 	CREATE TABLE [dbo].[reservePoolSettlementV2](
@@ -1962,6 +1979,10 @@ as
 		inner join @aids as ids on a.id = ids.id
 		inner join nftTags ts on ts.id = t.tagID 
 
+	select b.*
+	from customerNftPendingBalance b
+		inner join @nids as ids on b.nftID  = ids.id
+		
 	select att.id, att.type, att.nftId, att.assetID, att.name, att.filename, att.startDate,att.endDate,att.renewInterval,att.createDate 
 		,'createBy' =  u.fname + ' ' + u.lname
 	from customerNftAttachment att 
@@ -9721,4 +9742,25 @@ else
 	update customerAddressCategory set name = @name where id = @id 
 
 select 'id' = @id 
+GO
+
+create or alter proc spSaveCustomerNftPendingBalance
+@nftID int,
+@coinCode nvarchar(20),
+@balance decimal(38, 18)
+as
+
+declare @id int
+select @id = id from customerNftPendingBalance where nftID = @nftID and coinCode = @coinCode 
+
+if @id > 0
+	update customerNftPendingBalance set balance = @balance, updateDate = getdate() where nftID = @nftID and coinCode = @coinCode
+else
+begin
+	insert into customerNftPendingBalance (nftID,coinCode,updateDate,balance)
+	select @nftID,@coinCode,getdate(),@balance 
+
+	select @id = SCOPE_IDENTITY()
+end
+select 'id'=@id
 GO

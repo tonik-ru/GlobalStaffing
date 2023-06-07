@@ -33,7 +33,9 @@ Public Class NftHarvestStatsHandler
                 Using temp = New IO.StringReader(rNFT("harvestData").ToString)
                     harvestList = CType(serializer.Deserialize(temp), List(Of NFTHarvestData))
                 End Using
-
+                'If harvestList(0).accountName <> "ezSub146" AndAlso harvestList(0).accountName <> "ezSub151" Then
+                '    Continue For
+                'End If
                 For Each H In harvestList
                     Select Case H.type
                         Case eNFTHarvestDataType.viaBTC
@@ -154,7 +156,7 @@ Public Class NftHarvestStatsHandler
                             'get pending balance
                             If H.apiKey <> "" AndAlso H.userID <> "" Then
                                 Using client = New HttpClient
-                                    Dim url = "http://10.50.100.81:8002/ViaBtcService/rest/GetAccountBalance"
+                                    Dim url = "http://10.50.100.81:8002/ViaBtcService/rest/GetAccountBalanceV2"
                                     Dim payload = "{""request"": {""ApiKey"": """ & H.apiKey & """,""SubAccountId"": " & H.userID & ",""CoinCode"": ""BTC""}}"
 
                                     Dim req = New HttpRequestMessage(HttpMethod.Post, url) With {
@@ -164,12 +166,29 @@ Public Class NftHarvestStatsHandler
                                     Try
                                         Dim res = Await client.SendAsync(req).ConfigureAwait(False)
                                         Dim response = Await res.Content.ReadAsStringAsync.ConfigureAwait(False)
-                                        response = response.Replace("""", "")
-                                        pList = ParametersList.Create("@id", rNFT("id")) _
-                                                .Add("@pendingBalance", Val(response)) _
-                                                .Add("@pendingBalanceCheckDt", Now)
+                                        'response = response.Replace("""", "")
+                                        'pList = ParametersList.Create("@id", rNFT("id")) _
+                                        '        .Add("@pendingBalance", Val(response)) _
+                                        '        .Add("@pendingBalanceCheckDt", Now)
+                                        'Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveNFT", pList.ToArray).ConfigureAwait(False)
 
-                                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveNFT", pList.ToArray).ConfigureAwait(False)
+                                        Dim balances = Newtonsoft.Json.JsonConvert.DeserializeObject(response, GetType(Generic.Dictionary(Of String, Object)))
+                                        Dim b As Dictionary(Of String, Object) = CType(balances, Dictionary(Of String, Object))
+                                        Dim balances2 As List(Of Balance) = CType(Newtonsoft.Json.JsonConvert.DeserializeObject(b("Balances").ToString, GetType(Generic.List(Of Balance))), List(Of Balance))
+                                        For Each item In balances2.Where(Function(x)
+                                                                             Select Case x.Coin
+                                                                                 Case "BTC", "ETC", "DOGE", "LTC", "ETH"
+                                                                                     Return True
+                                                                                 Case Else
+                                                                                     Return False
+                                                                             End Select
+                                                                         End Function)
+                                            pList = ParametersList.Create("@nftID", rNFT("id")) _
+                                                .Add("@coinCode", item.Coin) _
+                                                .Add("@balance", item.Balance)
+                                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerNftPendingBalance", pList.ToArray).ConfigureAwait(False)
+                                        Next
+
                                     Catch ex As Net.WebException
                                         Dim sr As New IO.StreamReader(ex.Response.GetResponseStream())
                                         Throw New Exception(sr.ReadToEnd)
@@ -510,3 +529,12 @@ Public Class NftHarvestStatsHandler
 End Class
 
 
+
+Public Class viaBTCBalances
+    Public Property Balances() As Balance
+End Class
+
+Public Class Balance
+    Public Property Balance As Double
+    Public Property Coin As String
+End Class

@@ -14,6 +14,7 @@ Public Class AccountNFT
     Public Property pendingBalance As Decimal
     Public Property pendingBalanceFiat As Decimal
     Public Property pendingBalanceCheckDate As DateTime
+    Public Property pendingBalances As List(Of NFTBalance)
     Public Property coinCode As String
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public harvestList As List(Of NFTHarvestData)
 
@@ -78,6 +79,17 @@ Public Class AccountNFT
             poolMinWithdrawAmount = harvestList(0).minimalPaymentAmount
         End If
 
+        pendingBalances = R.GetChildRows("balances").Select(Function(x)
+                                                                Dim out = New NFTBalance With {
+                                                                .balance = x("balance"),
+                                                                .coinCode = x("coinCode"),
+                                                                .updateDate = x("updateDate")}
+
+                                                                If out.balance > 0 Then
+                                                                    out.balanceFiat = CoinRates.ConvertAmountAsync(out.coinCode, FiatCode, out.balance).GetAwaiter.GetResult
+                                                                End If
+                                                                Return out
+                                                            End Function).ToList
         pendingBalance = Common.ConvertDecimal(R("pendingBalance"))
         pendingBalanceCheckDate = Common.ConvertDate(R("pendingBalanceCheckDt"))
 

@@ -492,6 +492,18 @@ Public Class Account
             If Source.subAccounts?.Count > 0 Then
                 subAccounts = Source.subAccounts.Select(Function(x) New AccountView3(x, ActiveCustomer)).ToList
                 balanceFiat = subAccounts.Sum(Function(x) x.coins.Sum(Function(z) z.balanceFiat))
+
+                Me.coins.ForEach(Sub(x)
+                                     x.balanceFiat = 0
+                                     x.balanceCoin = 0
+                                 End Sub)
+                subAccounts.ForEach(Sub(x)
+                                        For Each coin In Me.coins
+                                            Dim subjects = subAccounts.Where(Function(z) z.coins(0).coinCode = coin.coinCode).Select(Function(z) z.coins(0))
+                                            coin.balanceCoin = subjects.Sum(Function(z) z.balanceCoin)
+                                            coin.balanceFiat = subjects.Sum(Function(z) z.balanceFiat)
+                                        Next
+                                    End Sub)
             End If
         End Sub
 

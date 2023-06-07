@@ -1,4 +1,6 @@
 ﻿Imports System.Data.SqlClient
+Imports System.Windows
+Imports Org.BouncyCastle.Crypto.Engines
 Imports VaultClient
 
 <Serializable()>
@@ -524,7 +526,7 @@ Public Class Visitor
                 deviceInvalidateDate = Common.ConvertDate(R.Item("invalidateDate"))
 
                 Customers = New List(Of Customer)
-                For Each Row As DataRow In DS.Tables("Customer").Rows
+                For Each Row As DataRow In DS.Tables("Customer").Select("deleteDate is null")
                     Dim C = New Customer(Row, DS.Tables("Coin").Select("customerID=" & Row("ID")), DS.Tables("Wallet").Select("customerID=" & Row("ID"), "id"))
                     C.GroupAccounts()
                     Customers.Add(C)

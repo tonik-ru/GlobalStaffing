@@ -92,3 +92,10 @@ Public Class NFTFeeDetailExtra
     Public Property name As String
     Public Property value As Decimal
 End Class
+
+Public Class NFTBalance
+    Public Property coinCode As String
+    Public Property balance As Decimal
+    Public Property balanceFiat As Decimal
+    Public Property updateDate As DateTime
+End Class

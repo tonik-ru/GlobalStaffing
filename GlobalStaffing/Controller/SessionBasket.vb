@@ -722,12 +722,13 @@ Public Class SessionBasket
             DS.Tables(4).TableName = "vendorFee"
             DS.Tables(5).TableName = "vendorFeeDetail"
             DS.Tables(6).TableName = "tag"
-            DS.Tables(7).TableName = "attachment"
-            DS.Tables(8).TableName = "chart"
-            DS.Tables(9).TableName = "filters"
-            DS.Tables(10).TableName = "history"
-            DS.Tables(11).TableName = "historyAttachment"
-            DS.Tables(12).TableName = "task"
+            DS.Tables(7).TableName = "balance"
+            DS.Tables(8).TableName = "attachment"
+            DS.Tables(9).TableName = "chart"
+            DS.Tables(10).TableName = "filters"
+            DS.Tables(11).TableName = "history"
+            DS.Tables(12).TableName = "historyAttachment"
+            DS.Tables(13).TableName = "task"
             DS.Relations.Add(New DataRelation("deposits", DS.Tables("nft").Columns("id"), DS.Tables("deposits").Columns("nftid")))
             DS.Relations.Add(New DataRelation("details", DS.Tables("nft").Columns("id"), DS.Tables("details").Columns("id")))
             DS.Relations.Add(New DataRelation("customers", DS.Tables("nft").Columns("id"), DS.Tables("customer").Columns("nftid")))
@@ -736,6 +737,7 @@ Public Class SessionBasket
             DS.Relations.Add(New DataRelation("tags", DS.Tables("details").Columns("assetID"), DS.Tables("tag").Columns("assetID")))
             DS.Relations.Add(New DataRelation("charts", DS.Tables("details").Columns("assetID"), DS.Tables("chart").Columns("id")))
             DS.Relations.Add(New DataRelation("history", DS.Tables("details").Columns("assetID"), DS.Tables("history").Columns("assetID")))
+            DS.Relations.Add(New DataRelation("balances", DS.Tables("nft").Columns("id"), DS.Tables("balance").Columns("nftid")))
             DS.Relations.Add(New DataRelation("attachmentH", DS.Tables("history").Columns("id"), DS.Tables("historyAttachment").Columns("historyID")))
             DS.Relations.Add(New DataRelation("tasks", DS.Tables("details").Columns("assetID"), DS.Tables("task").Columns("assetID")))
             DS.Relations.Add(New DataRelation("attachmentN", DS.Tables("nft").Columns("id"), DS.Tables("attachment").Columns("nftid")))

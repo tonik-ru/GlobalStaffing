@@ -320,6 +320,7 @@ namespace SCE.ViaBtc.Common.Services
             }
             catch (ServiceException exc)
             {
+                _logger?.LogError($"[ViaBtcService][GetAccountBalanceV2] Service Error - {exc.Message}", exc);
                 throw new ApplicationException(exc.Message);
             }
             catch (Exception exc)

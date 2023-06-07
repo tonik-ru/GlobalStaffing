@@ -335,7 +335,7 @@ Public Class restNFT
             dsNFT.Tables(1).TableName = "deposits"
             dsNFT.Tables(2).TableName = "details"
             dsNFT.Tables(3).TableName = "customer"
-            dsNFT.Tables(7).TableName = "attachment"
+            dsNFT.Tables(8).TableName = "attachment"
             dsNFT.Relations.Add(New DataRelation("deposits", dsNFT.Tables("nft").Columns("id"), dsNFT.Tables("deposits").Columns("nftid")))
             If dsNFT.Tables("details").Rows.Count > 0 AndAlso dsNFT.Tables("nft")(0)("tokenID").ToString <> "" Then
                 For Each owner In req.owners
@@ -502,7 +502,7 @@ Public Class restNFT
                 dsNFT.Tables(1).TableName = "deposits"
                 dsNFT.Tables(2).TableName = "details"
                 dsNFT.Tables(3).TableName = "customer"
-                dsNFT.Tables(7).TableName = "attachment"
+                dsNFT.Tables(8).TableName = "attachment"
 
                 'attach images to assets
                 For Each R As DataRow In dsNFT.Tables("details").Rows
