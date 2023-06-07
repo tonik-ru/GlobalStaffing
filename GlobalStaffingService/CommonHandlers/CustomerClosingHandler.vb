@@ -107,16 +107,21 @@ Public Class CustomerClosingHandler
             .Details = New List(Of CustomerClosingDetails),
             .CreatedByUserId = 0
             }
-
         Await _custClosingService.SaveAsync(cc).ConfigureAwait(False)
+
+        Dim pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(ReservePoolMgr.GetCustomerClosingPoolId()).ConfigureAwait(False)
 
         For Each A In apps
             If Not String.IsNullOrEmpty(A.apiKey) OrElse (String.IsNullOrEmpty(A.secretKeyID) AndAlso String.IsNullOrEmpty(A.bbSecretKeyID)) Then Continue For
             Dim coin = CoinList.FindCoin(A.bankName, A.Network)
+            Dim rw = pool.Wallets.FirstOrDefault(Function(x) x.Preferred > 0 AndAlso x.coinCode.ToLower = A.bankName.ToLower AndAlso x.network.ToLower = A.Network.ToLower)
+            If rw Is Nothing Then rw = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = A.bankName.ToLower AndAlso x.network.ToLower = A.Network.ToLower)
+            Dim preserveWallet = If(rw Is Nothing, coin.preserveWallet, rw.address)
+
             Dim d = New CustomerClosingDetails With {
                 .CustomerClosingId = cc.Id,
                 .CustomerAppId = A.ID,
-                .WithdrawalAddress = coin.preserveWallet
+                .WithdrawalAddress = preserveWallet
                 }
             cc.Details.Add(d)
             Await _custClosingService.SaveDetailsAsync(d).ConfigureAwait(False)
@@ -130,6 +135,7 @@ Public Class CustomerClosingHandler
     Private Async Function DustAccounts(customerID As Integer) As Task
         Dim apps = GetAppsForCustomer(customerID)
         Dim feeCache = New Dictionary(Of String, Decimal)
+        Dim pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(ReservePoolMgr.GetCustomerClosingPoolId()).ConfigureAwait(False)
         For Each A In apps
             If Not String.IsNullOrEmpty(A.apiKey) OrElse (String.IsNullOrEmpty(A.secretKeyID) AndAlso String.IsNullOrEmpty(A.bbSecretKeyID)) Then Continue For
             Dim ab = Await GetAppBalance(A).ConfigureAwait(False)
@@ -141,7 +147,12 @@ Public Class CustomerClosingHandler
             If ab.AmountFiat < feeCache(A.bankName.ToLower()) * 2 Then Continue For
             If ab.AmountCoinPending <> 0 Then Continue For
             Dim coin = CoinList.FindCoin(A.bankName, A.Network)
-            Await CreateTransferToExternal(A, New CustomerClosingDetails() With {.Id = 0, .WithdrawalAddress = coin.preserveWallet}, "Dormant account preserve coins").ConfigureAwait(False)
+
+            Dim rw = pool.Wallets.FirstOrDefault(Function(x) x.Preferred > 0 AndAlso x.coinCode.ToLower = A.bankName.ToLower AndAlso x.network.ToLower = A.Network.ToLower)
+            If rw Is Nothing Then rw = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = A.bankName.ToLower AndAlso x.network.ToLower = A.Network.ToLower)
+            Dim preserveWallet = If(rw Is Nothing, coin.preserveWallet, rw.address)
+
+            Await CreateTransferToExternal(A, New CustomerClosingDetails() With {.Id = 0, .WithdrawalAddress = preserveWallet}, "Dormant account preserve coins").ConfigureAwait(False)
         Next
 
     End Function
@@ -363,7 +374,7 @@ Public Class CustomerClosingHandler
         Try
             Await SumSubDelete(cc).ConfigureAwait(False)
 
-            Await DeleteCustomer(cc.Id).ConfigureAwait(False)
+            Await DeleteCustomer(cc.CustomerId).ConfigureAwait(False)
 
             cc.ConfirmStatus = eCustomerClosingStatus.Finished
             Await _custClosingService.SaveStatus(cc).ConfigureAwait(False)

@@ -1431,8 +1431,9 @@ Public Class PendingTransactionHandler
                                 enough = Await ReservePoolMgr.ReserveAvailable(reserveID, rCoin, T.toAmount, sourceCoin, customer).ConfigureAwait(False)
                             End If
 
-                            If Not String.IsNullOrEmpty(T.fromWalletBB) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso P.Type = eDestinationProfileType.Wallet AndAlso
-                                Anonymous <> eAnonymousType.Monero AndAlso
+                            If T.exchangeProviderType <> eExchangeProviderType.Defi AndAlso
+                                Not String.IsNullOrEmpty(T.fromWalletBB) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso
+                                P.Type = eDestinationProfileType.Wallet AndAlso Anonymous <> eAnonymousType.Monero AndAlso
                                 (enough = eReserveAvailability.AvailableInSingleWallet OrElse enough = eReserveAvailability.AvailableWithConsolidation AndAlso T.transactionSpeed < eTransferSpeed.Urgent) AndAlso
                                 Wfrom.Provider = eNetworkProvider.Blockchain Then
                                 '((Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse

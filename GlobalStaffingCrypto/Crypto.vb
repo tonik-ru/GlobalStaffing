@@ -730,7 +730,7 @@ Public Class Crypto
             If res Is Nothing Then Return Nothing
             Return res.FirstOrDefault()
         Else
-            Return CreateWallet(coin.CoinCode)
+            Return CreateWallet(coin.Network)
         End If
     End Function
 
