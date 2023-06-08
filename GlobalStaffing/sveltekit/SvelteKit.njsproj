@@ -698,7 +698,6 @@
     <Content Include="src\lib\components\Accounts\EditApp.svelte" />
     <Content Include="src\lib\components\Accounts\ManageAccounts.svelte" />
     <Content Include="src\lib\components\Accounts\Wizard.svelte" />
-    <Content Include="src\lib\components\AddressBook\AddressBook.svelte" />
     <Content Include="src\lib\components\AddressBook\CustomersTab.svelte" />
     <Content Include="src\lib\components\AddressBook\EditCustomer.svelte" />
     <Content Include="src\lib\components\AddressBook\RecipientsTab.svelte" />
@@ -811,7 +810,6 @@
     <Content Include="src\lib\components\Invoices\Invoices.svelte" />
     <Content Include="src\lib\components\Invoices\InvoiceSaveConfirm.svelte" />
     <Content Include="src\lib\components\Invoices\InvoiceStatus.svelte" />
-    <Content Include="src\lib\components\Invoices\NewCustomerModal.svelte" />
     <Content Include="src\lib\components\Invoices\QR.svelte" />
     <Content Include="src\lib\components\Invoices\SelectCustomerModal.svelte" />
     <Content Include="src\lib\components\Invoices\ViewInvoice.svelte" />

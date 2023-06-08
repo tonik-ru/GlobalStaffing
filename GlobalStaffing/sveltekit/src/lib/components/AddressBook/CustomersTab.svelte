@@ -35,9 +35,9 @@
 	};
 
 	const addRecipients = (e?: iCustomer) => {
-		debugger;
 		if (!e) {
 			title = 'New Customer';
+			let passData = {} as iCustomer;
 			passData.addressID = -1;
 		} else {
 			title = 'Edit Customer';
@@ -74,7 +74,8 @@
 
 	const handleClose = async () => {
 		// await core.loadCustomers();
-		// passData = -1;
+		let passData = {} as iCustomer;
+		passData.addressID = -1;
 		modalOpen = false;
 		isClone = false;
 	};
