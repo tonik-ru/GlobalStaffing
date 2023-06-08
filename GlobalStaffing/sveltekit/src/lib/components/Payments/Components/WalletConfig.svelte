@@ -1,10 +1,9 @@
 <script lang="ts">
 	import { ToggleButton, Input, Dropdown, Label, ToggleSwitch, Note } from '$lib/services/elements';
 	import { publicTokensConsolidated } from '$lib/services/utilities/stores';
-	import { PaymentsInterface, NewProfile, type Payments } from '../services';
+	import { PaymentsInterface, NewProfile, Payments } from '../services';
 
-	export let payments: Payments;
-
+	let payments = new Payments();
 	let walletAddrPattern: any;
 
 	$: network = $NewProfile.preferredNetwork;

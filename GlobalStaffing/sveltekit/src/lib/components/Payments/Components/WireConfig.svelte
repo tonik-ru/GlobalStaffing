@@ -4,10 +4,11 @@
 	import { permissions } from '$lib/services/utilities/permissions';
 	import RecipientInformation from '../RecipientInformation.svelte';
 	import { eDestinationTypes } from '$lib/services/misc/types';
-	import { PaymentsInterface, NewProfile } from '../services';
+	import { PaymentsInterface, NewProfile, Payments } from '../services';
 
 	export let NewRecipient: any;
-	export let payments: any;
+
+	let payments = new Payments();
 </script>
 
 <div class="col-12">

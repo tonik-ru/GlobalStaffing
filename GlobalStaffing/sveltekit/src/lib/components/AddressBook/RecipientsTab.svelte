@@ -7,6 +7,7 @@
 	import MissingData from '../MissingData.svelte';
 	import NewCustomerModal from '../Invoices/NewCustomerModal.svelte';
 	import { device } from '$lib/services/utilities/general';
+	import Destination from '$lib/components/Payments/Components/Destination.svelte';
 
 	const core = new AddressBook();
 
@@ -95,7 +96,7 @@
 						<Grid search sortable mobileColumnsIndex="0,6" className="mb-0" componentClass="tlf fs90" let:gridWidth>
 							<div class="g-h">
 								<div class="g-c w30">Name</div>
-								<div class="g-c w20">Company</div>
+								<div class="g-c w30">Company</div>
 								<!-- <div class="g-c">Country</div> -->
 								<!-- <div class="g-c">Address</div> -->
 								<!-- <div class="g-c">Destinations</div> -->
@@ -140,17 +141,16 @@
 												</div>
 											</div>
 										</svelte:fragment>
-										{#each recipient.profiles as profile}
+										{#if recipient.profiles.length}
 											<Row indentLevel={2} singleCell singleCellWidth={gridWidth}>
 												<div>
-													<Label text="{recipient.name}'s Destinations" />
+													<Label text="{recipient.name} Destinations" />
 												</div>
-												<div class="d-flex bg-white ss b-r w100 p-2">
-													<div><SvgIcon /></div>
-													<div>{profile.name}</div>
-												</div>
+												{#each recipient.profiles as profile}
+													<Destination bind:recipient bind:profile editProfileFunction={() => alert(profile.id)} removeProfileFunction={() => alert(profile)} />
+												{/each}
 											</Row>
-										{/each}
+										{/if}
 									</RowGroup>
 								{/if}
 							{/each}

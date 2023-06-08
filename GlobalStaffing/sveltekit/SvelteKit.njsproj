@@ -852,6 +852,7 @@
     <Content Include="src\lib\components\Payments\AmountScreen.svelte" />
     <Content Include="src\lib\components\Payments\BankInformation.svelte" />
     <Content Include="src\lib\components\Payments\Components\Destination.svelte" />
+    <Content Include="src\lib\components\Payments\Components\EditDestination.svelte" />
     <Content Include="src\lib\components\Payments\Components\ExchangeConfig.svelte" />
     <Content Include="src\lib\components\Payments\Components\TransactionSuccessMessage.svelte" />
     <Content Include="src\lib\components\Payments\Components\WalletConfig.svelte" />

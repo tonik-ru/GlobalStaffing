@@ -6,10 +6,6 @@
 	import AmountScreen from './AmountScreen.svelte';
 	import Estimates from './Estimates.svelte';
 	import { NewRecipient, NewProfile } from './services';
-	import WalletConfig from '$lib/components/Payments/Components/WalletConfig.svelte';
-	import WireConfig from '$lib/components/Payments/Components/WireConfig.svelte';
-	import WithdrawConfig from '$lib/components/Payments/Components/WithdrawConfig.svelte';
-	import ExchangeConfig from '$lib/components/Payments/Components/ExchangeConfig.svelte';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import RecipientInformation from './RecipientInformation.svelte';
 	import { runA11yKeyup } from '$lib/services/utilities/general';
@@ -18,6 +14,7 @@
 	import { PaymentsInterface } from './services';
 	import TransactionSuccessMessage from './Components/TransactionSuccessMessage.svelte';
 	import Destination from './Components/Destination.svelte';
+	import EditDestination from './Components/EditDestination.svelte';
 
 	export let payments: any = [];
 	export let startingSourceID: number = 0;
@@ -156,19 +153,7 @@
 									</div>
 								{/if}
 
-								{#if $NewProfile.type === eDestinationTypes.Wallet}
-									<!-- CRYPTO WALLET -->
-									<WalletConfig bind:payments />
-								{:else if $NewProfile.type == eDestinationTypes.Exchange}
-									<!-- EXCHANGE APP -->
-									<ExchangeConfig bind:payments bind:NewRecipient={$NewRecipient} />
-								{:else if $NewProfile.type == eDestinationTypes.Wire}
-									<!-- WIRE TRANSFER -->
-									<WireConfig bind:payments bind:NewRecipient={$NewRecipient} />
-									<!-- {:else if $NewProfile.type == eDestinationTypes.Withdraw} -->
-									<!-- BANK WITHDRAWAL -->
-									<!-- <WithdrawConfig /> -->
-								{/if}
+								<EditDestination bind:profile={$NewProfile} bind:NewRecipient={$NewRecipient} />
 
 								{#if !$PaymentsInterface.ui.ignoreRecipient && $NewProfile.type !== eDestinationTypes.Withdraw}
 									<SectionReveal text="Advanced Options" size="lg" className="mt-3" bind:reveal={$PaymentsInterface.ui.newProfileAdvanced}>
@@ -206,6 +191,7 @@
 									{#each $PaymentsInterface.recipient.data.recipients[0].profiles as profile}
 										{#if profile.type !== eDestinationTypes.Withdraw && profile.segment !== eProfileSegments.Bank}
 											<Destination
+												selectable
 												bind:recipient={$PaymentsInterface.recipient.data.recipients[0]}
 												bind:profile
 												editProfileFunction={() => payments.wizardEditProfile(profile.id)}

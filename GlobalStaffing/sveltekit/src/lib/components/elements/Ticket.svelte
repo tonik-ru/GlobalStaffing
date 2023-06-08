@@ -32,7 +32,7 @@
 
 	const handleSelect = async () => {
 		let hasActive = false;
-		if (group != '') {
+		if (group != '' && selectable) {
 			if (sharedSelectedValue == value) {
 				if (!ref) return;
 				ref.classList.remove('active');
@@ -75,7 +75,7 @@
 		if (group != '') {
 			document.addEventListener(`tg-valueChanged-${group}`, handleTicketCommunication, false);
 			elements.add(ref);
-			if (groupSelectedValue && groupSelectedValue === value) {
+			if (groupSelectedValue && groupSelectedValue === value && selectable) {
 				ref.classList.add('active');
 				ref.setAttribute('aria-selected', true);
 				sharedSelectedValue = value;
@@ -108,6 +108,7 @@
 	bind:this={ref}
 	class="bbTicket b-r p-3 ss w100 {className}"
 	class:disabled
+	class:selectable
 	{...$$restProps}
 	on:click={selectable != undefined ? () => handleSelect() : undefined}
 	on:click|preventDefault={onClick}
@@ -131,9 +132,11 @@
 		background: var(--bg-white);
 		color: var(--text-color);
 		border: 1px solid var(--border-color);
+	}
+	.bbTicket.selectable {
 		cursor: pointer;
 	}
-	.bbTicket:hover {
+	.bbTicket.selectable:hover {
 		background: var(--bg-default);
 	}
 	.bbTicket.active {

@@ -3,9 +3,10 @@
 	import { eDestinationTypes, eProfileSegments } from '$lib/services/misc/types';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import RecipientInformation from '../RecipientInformation.svelte';
-	import { PaymentsInterface, NewProfile } from '../services';
+	import { PaymentsInterface, NewProfile, Payments } from '../services';
 
-	export let NewRecipient: any, payments: any;
+	let payments = new Payments();
+	export let NewRecipient: any;
 </script>
 
 {#if $NewProfile.segment == eProfileSegments.Bank}
