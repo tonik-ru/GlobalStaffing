@@ -5,7 +5,7 @@
 	import { AddressBook, AddressBookInterface } from './services';
 	import { onMount, onDestroy } from 'svelte';
 	import MissingData from '../MissingData.svelte';
-	import NewCustomerModal from '../Invoices/NewCustomerModal.svelte';
+	import RecipientModal from '../Invoices/RecipientModal.svelte';
 	import { device } from '$lib/services/utilities/general';
 	import Destination from '$lib/components/Payments/Components/Destination.svelte';
 
@@ -169,7 +169,7 @@
 {/if}
 
 {#if modalOpen}
-	<NewCustomerModal open={true} title={'Add Recipient'} data={passData} on:close={() => handleClose()} {isClone} />
+	<RecipientModal open={true} title={'Add Recipient'} data={passData} on:close={() => handleClose()} {isClone} />
 {/if}
 
 {#if modalDialogOpen}

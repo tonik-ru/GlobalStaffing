@@ -811,6 +811,7 @@
     <Content Include="src\lib\components\Invoices\InvoiceSaveConfirm.svelte" />
     <Content Include="src\lib\components\Invoices\InvoiceStatus.svelte" />
     <Content Include="src\lib\components\Invoices\QR.svelte" />
+    <Content Include="src\lib\components\Invoices\RecipientModal.svelte" />
     <Content Include="src\lib\components\Invoices\SelectCustomerModal.svelte" />
     <Content Include="src\lib\components\Invoices\ViewInvoice.svelte" />
     <Content Include="src\lib\components\loaders\ActivityLoader.svelte" />

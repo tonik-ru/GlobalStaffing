@@ -39,7 +39,7 @@
 	};
 
 	const addNewRecipient = (id = null) => {
-		import('./NewCustomerModal.svelte').then((component) => {
+		import('./RecipientModal.svelte').then((component) => {
 			modalComponent = component.default;
 			modalOpen = true;
 			passData = (id && id) || '';
