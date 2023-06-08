@@ -1456,7 +1456,8 @@ Public Class PendingTransactionHandler
                                         T.toAmount -= coinAmount
                                         T.toAmountFiat = Await CoinRates.ConvertAmountAsync(toCoin.CoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
                                     End If
-                                    If pList.FirstOrDefault(Function(x) x.ParameterName = "@fromAmount") Is Nothing Then pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
+                                    pList.RemoveAll(Function(x) x.ParameterName = "@fromAmount")
+                                    pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
                                     pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
                                     pList.Add(New SqlParameter("@toAmount", T.toAmount))
                                     pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
@@ -2007,11 +2008,13 @@ Public Class PendingTransactionHandler
                 newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, TE.Coin, 7, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
             End If
 
-            If newConfirmStatus = eTransactionStatus.Unknown Then
+            If newConfirmStatus = eTransactionStatus.Unknown OrElse newConfirmStatus = eTransactionStatus.Processing Then
                 Dim adjuster = New AdjustTransactionHandler
                 adjuster.CoinList = Await CommonHandlerBase.GetCoinList.ConfigureAwait(False)
                 detail = Await adjuster.FindExecutedTransaction(detail, T.Details).ConfigureAwait(False)
-                pList.Add(New SqlParameter("@txID", detail.txID))
+                If detail IsNot Nothing Then
+                    pList.Add(New SqlParameter("@txID", detail.txID))
+                End If
                 newConfirmStatus = eTransactionStatus.Processing
             End If
 
