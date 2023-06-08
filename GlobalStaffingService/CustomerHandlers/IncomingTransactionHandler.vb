@@ -269,7 +269,8 @@ Public Class IncomingTransactionHandler
             If AddressList.Any(Function(x) x.ToLower() = T.From.ToLower()) OrElse T.Direction = eTransferEventDirection.Outgoing Then
                 Await ProcessOutgoingTx(T)
                 affectedWallets.Add(New WalletChangeInfo With {.Address = T.From, .Coin = T.Coin})
-                Await RemoveEvent(CN, T).ConfigureAwait(False)
+                'here we have outgoing but we should also process as incoming on another customer. so we can't remove it here
+                'Await RemoveEvent(CN, T).ConfigureAwait(False)
                 Continue For
             End If
 
