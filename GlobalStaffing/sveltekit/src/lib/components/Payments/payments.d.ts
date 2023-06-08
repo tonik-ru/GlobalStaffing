@@ -271,7 +271,8 @@ declare global {
 			title: string;
 			modalData: undefined;
 		};
-		data: tAddresses;
+		customers: iCustomer[];
+		recipients: Address[];
 	}
 
 	type tProfileView1 = {

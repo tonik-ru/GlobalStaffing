@@ -38,7 +38,8 @@ const AddressBookMethods: iAddressBookMethods = {
 		title: 'Add Recipient',
 		modalData: undefined
 	},
-	data: {} as tAddresses
+	customers: {} as iCustomer[],
+	recipients: {} as iAddress[]
 };
 
 export const AddressBookInterface = writable(clone(AddressBookMethods));
@@ -57,7 +58,7 @@ export class Customers {
 				return;
 			}
 			console.log(customers);
-			_AddressBookInterface.data = customers;
+			_AddressBookInterface.customers = customers;
 			_AddressBookInterface.states.isLoad = true;
 
 			updateStore.store = AddressBookInterface;
@@ -121,7 +122,7 @@ export class Customers {
 		updateStore.update();
 	};
 
-	editCustomer = async (profile: iProfileViewFull) => {
+	editCustomer = async (profile: iCustomer) => {
 		const data = {
 			addressID: profile.addressID,
 			name: profile.name,
@@ -189,7 +190,7 @@ export class AddressBook {
 				updateStore.update();
 				return;
 			}
-			_AddressBookInterface.data = recipients.recipients;
+			_AddressBookInterface.recipients = recipients.recipients;
 			_AddressBookInterface.states.isLoad = true;
 
 			updateStore.store = AddressBookInterface;

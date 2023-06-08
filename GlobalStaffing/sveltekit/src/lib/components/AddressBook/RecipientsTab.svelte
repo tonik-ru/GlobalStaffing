@@ -76,7 +76,7 @@
 	};
 </script>
 
-{#if $AddressBookInterface.states.isLoad && $AddressBookInterface.data && $AddressBookInterface.data.length > 0}
+{#if $AddressBookInterface.states.isLoad && $AddressBookInterface.recipients && $AddressBookInterface.recipients.length > 0}
 	{#if activeComponent == 'Recipients'}
 		<div class="bg-white shadow-ticket msn">
 			<div class="row p-4">
@@ -109,7 +109,7 @@
 								<div class="g-c action" />
 							</div>
 
-							{#each $AddressBookInterface.data as recipient}
+							{#each $AddressBookInterface.recipients as recipient}
 								{#if isRecipientIAddress(recipient)}
 									<RowGroup name={recipient.name} toggle={recipient.profiles.length ? true : false} height={false}>
 										<svelte:fragment slot="cells">

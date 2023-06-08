@@ -807,6 +807,13 @@ declare global {
 		profiles: Array<iProfileViewFull>;
 	}
 
+	interface iCustomer extends iProfileViewFull {
+		active: boolean;
+		description: string;
+		isClone: boolean;
+		addressID: number;
+	}
+
 	interface iEventLog {
 		score: number;
 		reasons: string;
