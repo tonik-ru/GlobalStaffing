@@ -990,6 +990,8 @@ Public Class Crypto
                 ret.Asset = Asset.ETC
             Case "xrp"
                 ret.Asset = Asset.XRP
+            Case "ltc"
+                ret.Asset = Asset.LTC
             Case Else
                 ret.Asset = Asset.ERC20Token
                 ret.ContractAddress = coin.ContractAddress

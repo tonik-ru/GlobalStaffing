@@ -1488,6 +1488,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         XRP = 17
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        LTC = 18
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
@@ -1575,6 +1578,12 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         XRP = 12
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        LTC = 13
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        DOGE = 14
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
