@@ -303,6 +303,7 @@ Public Class AdjustTransactionHandler
     End Function
 
     Public Async Function FindExecutedTransaction(D As TransactionDetail, details As IEnumerable(Of TransactionDetail)) As Task(Of TransactionDetail)
+        If D Is Nothing Or details Is Nothing Then Return Nothing
         For Each det In details.OrderByDescending(Function(x) x.dt)
             'TODO add network column to details table to search proper coin
             If D.Network.ToLower() <> det.Network.ToLower() OrElse D.fromCoinCode.ToLower() <> det.fromCoinCode.ToLower() Then Continue For
