@@ -7,6 +7,8 @@
 	export let pinLastCell: boolean = false;
 	export let indentLevel: number = 0;
 	export let borderless: boolean = false;
+	export let singleCell: boolean = false;
+	export let singleCellWidth: number = 0;
 
 	let ref;
 	onMount(async () => {
@@ -29,8 +31,16 @@
 	});
 </script>
 
-<div bind:this={ref} class="g-r {className} {indentLevel ? `bbgp_indnt_${indentLevel}` : ''}" {...$$restProps} class:borderless on:click={onClick || undefined}>
-	<slot />
+<div bind:this={ref} class="g-r {className} {indentLevel ? `bbgp_indnt_${indentLevel}` : ''}" {...$$restProps} class:borderless class:singleCell on:click={onClick || undefined}>
+	{#if singleCell}
+		<div class="g-r_singleCellWrap">
+			<div class="g-c_singleCell g-c d-flex flex-column flex-1" style="width:{singleCellWidth}px">
+				<slot />
+			</div>
+		</div>
+	{:else}
+		<slot />
+	{/if}
 </div>
 
 <style>
@@ -46,5 +56,14 @@
 	:global(.g-r.borderless .g-c) {
 		border-top: none !important;
 		border-bottom: none !important;
+	}
+
+	:global(.g-r_singleCellWrap) {
+		max-width: 0px !important;
+		width: 0px !important;
+		overflow: visible !important;
+	}
+	.g-c_singleCell {
+		border-bottom: 1px solid var(--border-color);
 	}
 </style>

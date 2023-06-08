@@ -59,6 +59,8 @@
 	let columnTextKey = 'text';
 	let columnTypeKey = 'type';
 
+	let gridWidth = 0;
+
 	// defaults
 	const headerConfigurationDefaults: tHeaderConfiguration = {
 		cellIndex: {},
@@ -155,6 +157,8 @@
 		if (filterColumns && filterColumns.length) {
 			new filterTable(ref, filterColumns);
 		}
+
+		gridWidthGet();
 	});
 
 	onDestroy(() => {
@@ -169,6 +173,12 @@
 			}
 		}
 	});
+
+	const gridWidthGet = () => {
+		if (ref) {
+			gridWidth = ref.offsetWidth;
+		}
+	};
 
 	const runConstructors = async () => {
 		if (headerConstructor != '') {
@@ -504,6 +514,8 @@
 					cloneHdr.style.left = ref.getBoundingClientRect().left + 'px';
 				}
 				if (refGridHeader) refGridHeaderH = refGridHeader.offsetHeight;
+
+				gridWidthGet();
 			}
 		}, 10);
 	};
@@ -745,7 +757,7 @@
 					</span>
 				{/if}
 			</div>
-			<slot name="additionalToolbar" />
+			<slot name="additionalToolbar" {gridWidth} />
 		</div>
 	{/if}
 	<div class={allowHorizontalScroll ? `${$device.tablet || $device.mobile ? 'overflow-s' : 'overflow-x-h'}` : ''} bind:this={refInner} on:touchmove={handleTouch}>
@@ -803,7 +815,7 @@
 					</div>
 				{/each}
 			{:else}
-				<slot {pinnedLeftValues} />
+				<slot {pinnedLeftValues} {gridWidth} />
 			{/if}
 		</div>
 	</div>

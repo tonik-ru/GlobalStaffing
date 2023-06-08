@@ -101,6 +101,9 @@
 	.bbgp_indnt_2 .bb_rowGroup_preinner {
 		padding-left: 30px;
 	}
+	:global(.g-r.active .g-c) {
+		border-bottom: none !important;
+	}
 	:global(.hideCellsOnToggle.active .g-c:not(:first-child)) {
 		color: transparent;
 		font-size: 0 !important;

@@ -454,7 +454,7 @@
 		}}
 	>
 		{#if $Assets.length > 0}
-			<VirtualListTemp
+			<VirtualList
 				itemClass="ffff"
 				activeItemClass="ffff2"
 				className="g-r c-p"
@@ -669,7 +669,7 @@
 						</div>
 					</div>
 				{/if}
-			</VirtualListTemp>
+			</VirtualList>
 		{/if}
 	</Grid>
 {:else}

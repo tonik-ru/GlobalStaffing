@@ -1,6 +1,6 @@
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
-	import { Button, Context, Grid, Row, RowGroup, Device, ModalHandler } from '$lib/services/elements';
+	import { Button, Context, Grid, Row, RowGroup, Device, ModalHandler, Label, SvgIcon } from '$lib/services/elements';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { AddressBook, AddressBookInterface } from './services';
 	import { onMount, onDestroy } from 'svelte';
@@ -92,7 +92,7 @@
 			<div class="pb-4" class:px-4={$device.desktop}>
 				<div class="container page_main">
 					<div class="dt w100">
-						<Grid search sortable mobileColumnsIndex="0,6" className="mb-0" componentClass="tlf fs90">
+						<Grid search sortable mobileColumnsIndex="0,6" className="mb-0" componentClass="tlf fs90" let:gridWidth>
 							<div class="g-h">
 								<div class="g-c w30">Name</div>
 								<div class="g-c w20">Company</div>
@@ -141,9 +141,13 @@
 											</div>
 										</svelte:fragment>
 										{#each recipient.profiles as profile}
-											<Row indentLevel={2}>
-												<div class="g-c">
-													{profile.name}
+											<Row indentLevel={2} singleCell singleCellWidth={gridWidth}>
+												<div>
+													<Label text="{recipient.name}'s Destinations" />
+												</div>
+												<div class="d-flex bg-white ss b-r w100 p-2">
+													<div><SvgIcon /></div>
+													<div>{profile.name}</div>
 												</div>
 											</Row>
 										{/each}

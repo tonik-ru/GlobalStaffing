@@ -17,6 +17,7 @@
 	import { eDestinationTypes, eProfileSegments } from '$lib/services/misc/types';
 	import { PaymentsInterface } from './services';
 	import TransactionSuccessMessage from './Components/TransactionSuccessMessage.svelte';
+	import Destination from './Components/Destination.svelte';
 
 	export let payments: any = [];
 	export let startingSourceID: number = 0;
@@ -204,108 +205,12 @@
 								>
 									{#each $PaymentsInterface.recipient.data.recipients[0].profiles as profile}
 										{#if profile.type !== eDestinationTypes.Withdraw && profile.segment !== eProfileSegments.Bank}
-											<Ticket value={profile.id} selectable group={String($PaymentsInterface.recipient.id)} bind:groupSelectedValue={$PaymentsInterface.profile.id}>
-												<div class="d-flex gap-2 ai-c">
-													<!-- BANK ACCOUNT PROFILE-->
-													{#if profile.type == eDestinationTypes.Wire}
-														<div class="acc_i_c br-100 d-flex ai-c jc-c text-white" style="width:35px; height:35px;">
-															<SvgIcon icon="bank" size={16} />
-														</div>
-														<div class="overflow-h">
-															<span class="db fs70 lh-1 text-muted">
-																{#if profile.segment == 3}
-																	Bank Withdrawal
-																{:else if profile.segment == 4}
-																	Wire Transfer
-																{/if}
-																{#if $PaymentsInterface.recipient.data.recipients[0].bankCurrency}({$PaymentsInterface.recipient.data.recipients[0].bankCurrency}){/if}
-															</span>
-															<span class="db fs110 lh-1 mb-1 text-break">{profile.name}</span>
-															<span class="db fs85 lh-1 nowrap">
-																{$PaymentsInterface.recipient.data.recipients[0].bankAccountNum} |
-																{$PaymentsInterface.recipient.data.recipients[0].bankFirstName}
-																{$PaymentsInterface.recipient.data.recipients[0].bankLastName}
-															</span>
-														</div>
-													{:else if profile.type == eDestinationTypes.Wallet}
-														<!-- CRYPTO WALLET-->
-														<SvgIcon coinCode={profile.toCoinCode} showCoinCode={false} size={30} />
-														<div class="overflow-h">
-															<span class="db fs70 lh-1 text-muted">
-																{profile.toCoinCode} Wallet
-																{#if profile.preferredNetwork}({profile.preferredNetwork} network){/if}
-															</span>
-															<span class="db fs110 lh-1 mb-1 text-break">{profile.name}</span>
-															<span class="db fs85 mfs75 lh-1 wrap">
-																{#if profile.toAddress}
-																	{profile.toAddress}
-																	{#if profile.destinationTransactionNote}
-																		<span class="lh-sm db fs95">MEMO: {profile.destinationTransactionNote}</span>
-																	{/if}
-																{:else}
-																	DYNAMIC
-																{/if}
-															</span>
-														</div>
-													{:else if profile.type == eDestinationTypes.Exchange}
-														<!-- {#if profile.segment == eProfileSegments.Bank}
-															<div class="acc_i_c br-100 d-flex ai-c jc-c text-white" style="width:35px; height:35px;">
-																<SvgIcon icon="bank" size={16} />
-															</div>
-															<div class="overflow-h">
-																<span class="db fs70 lh-1 text-muted">
-																	Exchange Withdrawal
-																	{#if $PaymentsInterface.recipient.data.recipients[0].bankCurrency}({$PaymentsInterface.recipient.data.recipients[0].bankCurrency}){/if}
-																</span>
-																<span class="db fs110 lh-1 mb-1 text-break">{profile.name}</span>
-																<span class="db fs85 lh-1 nowrap">
-																	{$PaymentsInterface.recipient.data.recipients[0].bankAccountNum} |
-																	{$PaymentsInterface.recipient.data.recipients[0].bankFirstName}
-																	{$PaymentsInterface.recipient.data.recipients[0].bankLastName}
-																</span>
-															</div>
-														{:else} -->
-														<div class="acc_i_c br-100 d-flex ai-c jc-c text-white" style="width:35px; height:35px;">
-															<SvgIcon icon="plug" size={16} />
-														</div>
-														<div class="overflow-h">
-															<span class="db fs70 lh-1 text-muted">
-																API Connector {profile.toCoinCode}
-																{#if profile.preferredNetwork}({profile.preferredNetwork} network){/if}
-															</span>
-															<span class="db fs110 lh-1 mb-1 text-break">{profile.name}</span>
-															<span class="db fs85 lh-1 nowrap">
-																{profile.toAddress}
-															</span>
-														</div>
-														<!-- {/if} -->
-													{/if}
-													{#if $permissions.pay}
-														<div class="d-flex ms-auto ai-c jc-c gap-1">
-															<span
-																data-tip="Edit Profile"
-																class="c-p lh-1"
-																role="button"
-																tabindex="0"
-																on:keyup={handleKeyUp2(payments.wizardEditProfile, profile.id)}
-																on:click|preventDefault|stopPropagation={() => payments.wizardEditProfile(profile.id)}
-															>
-																<SvgIcon icon="pencil-square-o" size={18} />
-															</span>
-															<span
-																data-tip="Remove Profile"
-																class="c-p lh-1"
-																role="button"
-																tabindex="0"
-																on:keyup={handleKeyUp2(payments.wizardRemoveProfile, profile)}
-																on:click|preventDefault|stopPropagation={() => payments.wizardRemoveProfile(profile)}
-															>
-																<SvgIcon icon="trash-o" size={18} className="text-danger" />
-															</span>
-														</div>
-													{/if}
-												</div>
-											</Ticket>
+											<Destination
+												bind:recipient={$PaymentsInterface.recipient.data.recipients[0]}
+												bind:profile
+												editProfileFunction={() => payments.wizardEditProfile(profile.id)}
+												removeProfileFunction={() => payments.wizardRemoveProfile(profile)}
+											/>
 										{/if}
 									{/each}
 								</TicketsGroup>
@@ -341,10 +246,6 @@
 {/if}
 
 <style>
-	.acc_i_c {
-		background-color: #0d64d6;
-	}
-
 	:global(.wiz_am_sw) {
 		position: absolute;
 		top: calc(50% - 25px);
