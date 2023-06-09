@@ -2,8 +2,6 @@
 
 <script lang="ts">
 	import { onMount, tick, createEventDispatcher, onDestroy } from 'svelte';
-	import { fly } from 'svelte/transition';
-	import { beforeUpdate, afterUpdate } from 'svelte';
 
 	let randomN = Math.floor(Math.random() * 10000);
 	export let id = 'bbVL-' + randomN;
@@ -31,7 +29,8 @@
 	let activeRows: any;
 	let contents: any;
 	let visible: any;
-	let mounted: boolean;
+	let mounted: boolean = false;
+	let refreshedOnce: boolean = false;
 
 	let top = 0;
 	let bottom = 0;
@@ -43,13 +42,11 @@
 		return { index: i + start, data };
 	});
 
-	$: console.log(visible);
-
 	// whenever `items` changes, invalidate the current heightmap
-	$: if (mounted) refresh();
+	$: if (mounted) refresh(items);
 
 	export async function refreshVirtualList() {
-		await refresh();
+		await refresh(items);
 	}
 
 	const getRows = () => {
@@ -69,27 +66,34 @@
 		bottom = b;
 	};
 
-	async function refresh() {
-		await tick(); // wait until the DOM is up to date
+	async function refresh(items) {
+		await tick();
 		getRows();
-
-		heightMap.length = items.length;
 
 		let contentHeight = 0; //top - scrollY;
 		let i = start;
 
-		while (contentHeight < viewportHeight + extraLoadOffset && i < items.length) {
-			const row = rows && rows.length > 0 ? rows[i - start] : undefined;
+		const scrollY = Math.max(refreshedOnce && contents ? -contents.getBoundingClientRect().top : 0, 0);
+		while (contentHeight < scrollY + viewportHeight + extraLoadOffset && i < items.length) {
+			let row = rows && rows.length > 0 ? rows[i - start] : undefined;
+			if (!row && !refreshedOnce) {
+				end = i + 1;
+				await tick(); // render the newly visible row
+				row = rows[i - start];
+			}
 			if (row) {
-				let rowHeight = (heightMap[i - start] = row.offsetHeight);
+				let rowHeight = row.getBoundingClientRect().height + 1;
 				if (!itemHeight) itemHeight = rowHeight;
 				if (activeRows && activeRows.length > 0 && row.classList.contains(activeTriggerItemClass)) {
 					let activeSibling = row.nextElementSibling;
 					if (activeSibling && activeSibling.classList.contains(activeItemClass)) {
-						rowHeight += activeSibling.offsetHeight;
+						rowHeight += activeSibling.getBoundingClientRect().height + 1;
 					}
 				}
 				contentHeight += rowHeight;
+				heightMap[i] = rowHeight;
+			} else {
+				break;
 			}
 			i += 1;
 		}
@@ -97,57 +101,60 @@
 
 		getBottom();
 
+		if (!refreshedOnce) refreshedOnce = true;
+
 		if (rfrTmr) clearTimeout(rfrTmr);
 		rfrTmr = setTimeout(() => {
 			dispatch('refresh');
-			console.log('object');
 		}, 0);
 	}
 
 	async function handleScroll() {
-		getRows();
-
 		const scrollY = contents ? -contents.getBoundingClientRect().top : 0;
+		
+		let i = 0;
+		let y = 0;
+		while (i < items.length) {
+			if (y > scrollY + extraLoadOffset) {
+				start = i;
+				top = y;
+				break;
+			}
+			y += heightMap[i] || itemHeight;
+			i++;
+		}
+
+		while (i < items.length) {
+			y += heightMap[i] || itemHeight;
+			i++;
+			if (y > scrollY + viewportHeight + extraLoadOffset) break;
+		}
+
+		end = i;
+
+		await tick();
+		getRows();		
 
 		for (let i = 0; i < rows.length; i++) {
-			let rowHeight = rows[i].offsetHeight;
+			let rowHeight = rows[i].getBoundingClientRect().height + 1;
 			if (!itemHeight) itemHeight = rowHeight;
 			if (activeRows && activeRows.length) {
 				if (rows[i] && rows[i].classList.contains(activeTriggerItemClass)) {
 					let activeSibling = rows[i].nextElementSibling;
 					if (activeSibling && activeSibling.classList.contains(activeItemClass)) {
-						rowHeight += activeSibling.offsetHeight;
+						rowHeight += activeSibling.getBoundingClientRect().height + 1;
 					}
 				}
 			}
 			heightMap[start + i] = rowHeight;
 		}
-		let i = 0;
-		let y = 0;
-		while (i < items.length) {
-			let rowHeight = heightMap[i];
-			if (y + rowHeight > scrollY - extraLoadOffset) {
-				start = i;
-				top = y;
-				break;
-			}
-			y += rowHeight;
-			i += 1;
-		}
-
-		while (i < items.length) {
-			y += heightMap[i];
-			i += 1;
-			if (y > scrollY + viewportHeight + extraLoadOffset) break;
-		}
-
-		end = i;
 
 		getBottom();
 	}
 
 	onMount(async () => {
 		window.addEventListener('scroll', handleScroll, false);
+		heightMap.length = items.length;
 		mounted = true;
 	});
 
