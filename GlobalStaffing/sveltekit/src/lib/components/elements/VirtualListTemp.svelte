@@ -60,12 +60,24 @@
 		bottom = b;
 	};
 
+	const getRowHeight = (row) => {
+		let rowHeight = row.getBoundingClientRect().height + 1;
+		if (!itemHeight) itemHeight = rowHeight;
+		if (activeRows && activeRows.length > 0 && row.classList.contains(activeTriggerItemClass)) {
+			const activeSibling = row.nextElementSibling;
+			if (activeSibling && activeSibling.classList.contains(activeItemClass)) {
+				rowHeight += activeSibling.getBoundingClientRect().height + 1;
+			}
+		}
+		return rowHeight;
+	}
+
 	async function refresh(items) {
 		await tick();
 		dispatch('refresh');
 		getRows();
 
-		let contentHeight = 0; //top - scrollY;
+		let contentHeight = 0;
 		let i = start;
 
 		const scrollY = Math.max(refreshedOnce && contents ? -contents.getBoundingClientRect().top : 0, 0);
@@ -77,14 +89,7 @@
 				row = rows[i - start];
 			}
 			if (row) {
-				let rowHeight = row.getBoundingClientRect().height + 1;
-				if (!itemHeight) itemHeight = rowHeight;
-				if (activeRows && activeRows.length > 0 && row.classList.contains(activeTriggerItemClass)) {
-					let activeSibling = row.nextElementSibling;
-					if (activeSibling && activeSibling.classList.contains(activeItemClass)) {
-						rowHeight += activeSibling.getBoundingClientRect().height + 1;
-					}
-				}
+				const rowHeight = getRowHeight(row);
 				contentHeight += rowHeight;
 				heightMap[i] = rowHeight;
 			} else {
@@ -124,22 +129,12 @@
 		end = i;
 
 		await tick();
+		dispatch('refresh');
 		getRows();
 
-		dispatch('refresh');
-
 		for (let i = 0; i < rows.length; i++) {
-			let rowHeight = rows[i].getBoundingClientRect().height + 1;
-			if (!itemHeight) itemHeight = rowHeight;
-			if (activeRows && activeRows.length) {
-				if (rows[i] && rows[i].classList.contains(activeTriggerItemClass)) {
-					let activeSibling = rows[i].nextElementSibling;
-					if (activeSibling && activeSibling.classList.contains(activeItemClass)) {
-						rowHeight += activeSibling.getBoundingClientRect().height + 1;
-					}
-				}
-			}
-			heightMap[start + i] = rowHeight;
+			const row = rows[i];
+			heightMap[start + i] = getRowHeight(row);
 		}
 
 		getBottom();
