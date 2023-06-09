@@ -3,10 +3,9 @@
 <script lang="ts">
 	import { onMount, tick, createEventDispatcher, onDestroy } from 'svelte';
 
-	let randomN = Math.floor(Math.random() * 10000);
-	export let id = 'bbVL-' + randomN;
+	export let id = 'bbVL-' + Math.floor(Math.random() * 10000);
 	export let items: any = [];
-	export let extraLoadOffset: number = 300; // extra pixels for lazyload trigger
+	export let extraLoadOffset: number = 0; // extra pixels for lazyload trigger
 
 	export let className: string = '';
 	export let topElementClass: string = '';
@@ -16,25 +15,21 @@
 	export let activeItemClass: string = '';
 	export let activeTriggerItemClass: string = 'active';
 
-	// read-only, but visible to consumers via bind:start
 	export let start = 0;
 	export let end = 0;
 
 	const dispatch = createEventDispatcher();
 
-	// local state
 	let itemHeight: number = 0;
 	let heightMap: any = [];
 	let rows: any;
 	let activeRows: any;
 	let contents: any;
 	let visible: any;
-	let mounted: boolean = false;
-	let refreshedOnce: boolean = false;
-
 	let top = 0;
 	let bottom = 0;
-	let rfrTmr: NodeJS.Timeout;
+	let mounted: boolean = false;
+	let refreshedOnce: boolean = false;
 
 	$: viewportHeight = window.innerHeight;
 
@@ -42,7 +37,6 @@
 		return { index: i + start, data };
 	});
 
-	// whenever `items` changes, invalidate the current heightmap
 	$: if (mounted) refresh(items);
 
 	export async function refreshVirtualList() {
@@ -68,6 +62,7 @@
 
 	async function refresh(items) {
 		await tick();
+		dispatch('refresh');
 		getRows();
 
 		let contentHeight = 0; //top - scrollY;
@@ -102,11 +97,6 @@
 		getBottom();
 
 		if (!refreshedOnce) refreshedOnce = true;
-
-		if (rfrTmr) clearTimeout(rfrTmr);
-		rfrTmr = setTimeout(() => {
-			dispatch('refresh');
-		}, 0);
 	}
 
 	async function handleScroll() {
@@ -115,12 +105,13 @@
 		let i = 0;
 		let y = 0;
 		while (i < items.length) {
-			if (y > scrollY + extraLoadOffset) {
+			const rowHeight = heightMap[i] || itemHeight;
+			if (y + rowHeight > scrollY + extraLoadOffset) {
 				start = i;
 				top = y;
 				break;
 			}
-			y += heightMap[i] || itemHeight;
+			y += rowHeight;
 			i++;
 		}
 
@@ -133,7 +124,9 @@
 		end = i;
 
 		await tick();
-		getRows();		
+		getRows();
+
+		dispatch('refresh');
 
 		for (let i = 0; i < rows.length; i++) {
 			let rowHeight = rows[i].getBoundingClientRect().height + 1;
@@ -166,7 +159,6 @@
 {#if items.length > 0}
 	<div id={'t-' + id} class={topElementClass} bind:this={contents} style="height:{top}px;" />
 	{#each visible as row (row.index)}
-		<!-- <span transition:fly={{ y: 500, duration: 500 }}>test</span> -->
 		{#if !itemClass}
 			<svelte-virtual-list-row class={className}>
 				<slot item={row.data} index={row.index}>Missing template</slot>
