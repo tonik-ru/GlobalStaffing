@@ -9371,15 +9371,18 @@ ALTER proc [dbo].[spGetNFTLookup]
 as
 	select
 		nft.id,
+		nft.name, 
 		'serviceAppID' = aF.id ,
 		'serviceCustomerID' = aF.customerID, 
 		'serviceAddress' = aF.bankID,
 		'serviceCoinCode' = aF.bankName,
 		'serviceNetwork' = aF.network,
 		nft.serviceFee,
-		nft.contractTokenID
+		nft.contractTokenID,
+		'hostCustomerID' = nft.customerID
 	from customerNft nft
 		left join customerApp aF on nft.serviceAppID = af.id 
+	where harvestData is not null
 
 	select 
 		c.nftid,
@@ -9392,7 +9395,7 @@ as
 	from customerNft nft
 		inner join customerAppNft c on nft.id = c.nftID 
 		inner join customerApp aC on c.appID = aC.id 
-
+	where nft.harvestData is not null
 
 	select dApp.nftID,
 		'depositAppID' = aD.id ,
@@ -9400,7 +9403,10 @@ as
 		'depositAddress' = aD.bankID,
 		'depositCoinCode' = aD.bankName,
 		'depositNetwork' = aD.network
-	from customerApp aD inner join customerNftDepositApps dApp on dApp.depositAppID = aD.id
+	from customerApp aD 
+		inner join customerNftDepositApps dApp on dApp.depositAppID = aD.id
+		inner join customerNft nft on nft.id = dApp.nftID 
+	where nft.harvestData is not null
 GO
 
 ALTER proc [dbo].[spGetNFTClients]
@@ -9763,4 +9769,44 @@ begin
 	select @id = SCOPE_IDENTITY()
 end
 select 'id'=@id
+GO
+
+create or alter proc spGetReportNftPerformance
+	@customerID int,
+	@nftID int,
+	@startDate datetime ,
+	@endDate datetime 
+as
+
+select a.id
+	,'location' = l.name
+	,a.address
+	,a.ipAddress
+	,a.macAddress
+	,a.serialNumber 
+	,a.brand
+	,a.name
+	,a.output
+	,a.[power]
+	,'hashrate avg' = avg(isnull(cast(hourHashrate as decimal(38,7)),0) / 1000000000000) 
+	,'efficiency %' = cast( avg(isnull(cast(hourHashrate as decimal(38,7)),0) / 1000000000000) / a.output * 100 as numeric(4,1))
+	,'wattage avg' = a.[power] * avg(isnull(cast(hourHashrate as decimal(38,7)),0) / 1000000000000) / a.output
+from customerNft n 
+	inner join customerNftLocation l on l.id = n.locationID 
+	inner join customerNftAsset a on n.id = a.nftID 
+	inner join nftMininStatsWorkers w on a.id = w.assetID 
+where n.id = @nftID 
+and n.customerID = @customerID 
+and w.stamp >= @startDate 
+and w.stamp < @endDate 
+group by a.id
+	,l.name
+	,a.address
+	,a.ipAddress
+	,a.macAddress
+	,a.serialNumber 
+	,a.brand
+	,a.name
+	,a.output
+	,a.[power]
 GO

@@ -10,6 +10,8 @@ Public Class restReports
     Public Shared Function GetReports(Request As HttpRequestMessage, req As GetReportsInput) As HttpResponseMessage
         Dim ActiveCustomer As Customer
         Dim superUser As Boolean
+        Dim nftHost As Boolean
+        Dim nftHolder As Boolean
         If req IsNot Nothing AndAlso req.customerID > 0 Then
             If Not SessionBasket.CurrentVisitor.ActiveCustomer.IsMasterCustomer OrElse Not Request.GetRequestContext.Principal.IsInRole("AllowMasterTransactions") Then
                 Throw New gsException("Not allowed")
@@ -25,6 +27,8 @@ Public Class restReports
             ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
             superUser = SessionBasket.CurrentVisitor.User.SuperUser
         End If
+        nftHost = SessionBasket.NFTLookup.Tables("nft").Select($"hostCustomerID={ActiveCustomer.ID}").Count > 0
+        nftHolder = SessionBasket.NFTLookup.Tables("holder").Select($"customerCustomerID={ActiveCustomer.ID}").Count > 0
 
         Dim output As New List(Of Report)
         Dim P = ActiveCustomer.Permission
@@ -53,10 +57,13 @@ Public Class restReports
             'R.creterias(0).dataValues.Add(New LookupItem() With {.ID = "0", .Value = "All"})
             For Each A In ActiveCustomer.Accounts.Where(Function(x) x.Type = eAccountType.IncomeWallet OrElse x.Type = eAccountType.StorageWallet)
                 R.creterias(0).dataValues.Add(New LookupItem() With {.ID = A.ID, .Value = A.DisplayName})
+                If A.Type = eAccountType.IncomeWallet Then
+                    R.creterias(0).value = A.ID
+                End If
             Next
             R.creterias.Add(New ReportCriteria With {.id = 2, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1)})
             R.creterias.Add(New ReportCriteria With {.id = 3, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
-            R.creterias.Add(New ReportCriteria With {.id = 4, .name = "Monthly Breakdown", .dataType = ReportCriteria.eCriteriaDataType.Checkbox, .value = 0})
+            R.creterias.Add(New ReportCriteria With {.id = 4, .name = "Monthly Breakdown", .dataType = ReportCriteria.eCriteriaDataType.Checkbox, .value = 1})
 
             R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
 
@@ -113,7 +120,7 @@ Public Class restReports
             output.Add(R)
         End If
 
-        If superUser OrElse P.AllowNftAssets Then
+        If nftHost AndAlso (superUser OrElse P.AllowNftAssets) Then
             Dim R = New Report With {.id = 5, .name = "Mining Clients"}
             R.creterias.Add(New ReportCriteria With {.id = 1, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1)})
             R.creterias.Add(New ReportCriteria With {.id = 2, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
@@ -125,8 +132,8 @@ Public Class restReports
             output.Add(R)
         End If
 
-        If superUser OrElse P.AllowNftAssets Then
-            Dim R = New Report With {.id = 6, .name = "Mining Performance"}
+        If nftHost AndAlso (superUser OrElse P.AllowNftAssets) Then
+            Dim R = New Report With {.id = 6, .name = "Mining Billing"}
             R.creterias.Add(New ReportCriteria With {.id = 1, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1)})
             R.creterias.Add(New ReportCriteria With {.id = 2, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
             R.creterias.Add(New ReportCriteria With {.id = 3, .name = "Client Name", .dataType = ReportCriteria.eCriteriaDataType.Text, .value = "", .required = False})
@@ -150,9 +157,9 @@ Public Class restReports
             output.Add(R)
         End If
 
-        If superUser OrElse P.AllowNftAssets Then
+        If nftHolder AndAlso (superUser OrElse P.AllowNftAssets) Then
             Dim R = New Report With {.id = 8, .name = "Mining Income"}
-            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today.AddDays(-30)})
+            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, Today.Month, 1)})
             R.creterias.Add(New ReportCriteria With {.id = 2, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
             R.creterias.Add(New ReportCriteria With {.id = 3, .name = "Breakdown", .dataType = ReportCriteria.eCriteriaDataType.Checkbox, .value = 0})
 
@@ -161,12 +168,27 @@ Public Class restReports
             output.Add(R)
         End If
 
-        If superUser OrElse P.AllowNftAssets Then
+        If nftHost AndAlso (superUser OrElse P.AllowNftAssets) Then
             Dim R = New Report With {.id = 9, .name = "Mining Hosting Invoices"}
             R.creterias.Add(New ReportCriteria With {.id = 1, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today.AddDays(-30)})
             R.creterias.Add(New ReportCriteria With {.id = 2, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
             R.creterias.Add(New ReportCriteria With {.id = 3, .name = "Client Name", .dataType = ReportCriteria.eCriteriaDataType.Text, .value = "", .required = False})
             R.creterias.Add(New ReportCriteria With {.id = 4, .name = "Item Breakdown", .dataType = ReportCriteria.eCriteriaDataType.Checkbox, .value = 0})
+
+            R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
+
+            output.Add(R)
+        End If
+
+        If nftHost AndAlso (superUser OrElse P.AllowNftAssets) Then
+            Dim R = New Report With {.id = 10, .name = "Mining Performance"}
+            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today.AddDays(-30)})
+            R.creterias.Add(New ReportCriteria With {.id = 2, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
+            R.creterias.Add(New ReportCriteria With {.id = 3, .name = "Package", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = False})
+            Dim creteria = R.creterias.Last
+            For Each row As DataRow In SessionBasket.NFTLookup.Tables("nft").Select($"hostCustomerID={ActiveCustomer.ID}", "name asc")
+                creteria.dataValues.Add(New LookupItem() With {.ID = row("id"), .Value = row("name")})
+            Next
 
             R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
 
@@ -376,7 +398,7 @@ Public Class restReports
                     aggregateCols.Add("Units")
                 End If
 
-            Case 6 'Mining Performance
+            Case 6 'Mining Billing
                 Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
                 Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
                 Dim clientName = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
@@ -434,6 +456,17 @@ Public Class restReports
                 If breakdown = "1" Then params.Add(New SqlParameter("@breakdown", 1))
                 If clientName <> "" Then params.Add(New SqlParameter("@clientName", clientName))
                 Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportNFTServiceInvoices", params.ToArray)
+                breakdownList.Add(dt.Select())
+            Case 10 'Mining Performance
+                Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
+                Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
+                Dim nftID = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
+
+                params.Add(New SqlParameter("@nftid", nftID))
+                params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+                params.Add(New SqlParameter("@startDate", fromDt))
+                params.Add(New SqlParameter("@endDate", toDt))
+                Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportNftPerformance", params.ToArray)
                 breakdownList.Add(dt.Select())
         End Select
 
