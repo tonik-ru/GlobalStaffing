@@ -197,7 +197,12 @@ Public Class GasMgr
         Dim t2 = RecommendedFeeRateAsync()
         Dim delay = Task.Delay(30000)
         Dim allTasks = New List(Of Task) From {t1, t2}
-        Dim genericTasks = {GetRecommendedFeeRate(CryptoCoin.NetworkTron), GetRecommendedFeeRate(CryptoCoin.NetworkZil), GetRecommendedFeeRate(CryptoCoin.NetworkEtc)}
+        Dim genericTasks = {
+            GetRecommendedFeeRate(CryptoCoin.NetworkTron),
+            GetRecommendedFeeRate(CryptoCoin.NetworkZil),
+            GetRecommendedFeeRate(CryptoCoin.NetworkEtc),
+            GetRecommendedFeeRate(CryptoCoin.NetworkLtc)
+        }
         '{RecommendedFeeRateTronAsync(), RecommendedFeeRateLtcAsync(), RecommendedFeeRateBtcAsync()}
         allTasks.AddRange(genericTasks)
 
