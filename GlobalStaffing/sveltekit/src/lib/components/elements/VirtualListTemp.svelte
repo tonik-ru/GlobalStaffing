@@ -82,7 +82,7 @@
 
 		const scrollY = Math.max(refreshedOnce && contents ? -contents.getBoundingClientRect().top : 0, 0);
 		while (contentHeight < scrollY + viewportHeight + extraLoadOffset && i < items.length) {
-			let row = rows && rows.length > 0 ? rows[i - start] : undefined;
+			let row = rows[i - start];
 			if (!row && !refreshedOnce) {
 				end = i + 1;
 				await tick(); // render the newly visible row
