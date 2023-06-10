@@ -181,61 +181,61 @@ Public Class ReservePoolMgr
     End Function
 
 
-    <Obsolete("no more reserves", False)>
-    Public Shared Async Function ReservePoolAsync_old(ID As Integer, CoinCode As String, network As String) As Threading.Tasks.Task(Of GlobalStaffing.ReservePool)
-        Dim output As GlobalStaffing.ReservePool = Nothing
+    '<Obsolete("no more reserves", False)>
+    'Public Shared Async Function ReservePoolAsync_old(ID As Integer, CoinCode As String, network As String) As Threading.Tasks.Task(Of GlobalStaffing.ReservePool)
+    '    Dim output As GlobalStaffing.ReservePool = Nothing
 
-        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+    '    Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
 
-        Dim retryPull As Boolean = False
+    '    Dim retryPull As Boolean = False
 
-        Try
-            cache.Insert("lockReserve-" & ID, sharedLock, New CreatePolicy(1), False, False)
+    '    Try
+    '        cache.Insert("lockReserve-" & ID, sharedLock, New CreatePolicy(1), False, False)
 
-            Dim querySpec As FilterCollection = New FilterCollection()
-            querySpec(0) = New IndexValue(ID)
-            If CoinCode <> "" Then
-                querySpec(1) = New IndexValue(CoinCode.ToLower)
-            End If
-            querySpec.MatchOptions = MatchOptions.MatchAll
+    '        Dim querySpec As FilterCollection = New FilterCollection()
+    '        querySpec(0) = New IndexValue(ID)
+    '        If CoinCode <> "" Then
+    '            querySpec(1) = New IndexValue(CoinCode.ToLower)
+    '        End If
+    '        querySpec.MatchOptions = MatchOptions.MatchAll
 
-            output = New ReservePool With {.ID = ID}
-            Dim result As ICollection = cache.Query(querySpec)
-            For Each key As CachedObjectId In result
-                Dim rw = CType(key.Value, ReserveWallet)
-                If rw.network?.ToLower() = network.ToLower Then output.Wallets.Add(rw)
-            Next
+    '        output = New ReservePool With {.ID = ID}
+    '        Dim result As ICollection = cache.Query(querySpec)
+    '        For Each key As CachedObjectId In result
+    '            Dim rw = CType(key.Value, ReserveWallet)
+    '            If rw.network?.ToLower() = network.ToLower Then output.Wallets.Add(rw)
+    '        Next
 
-            If output.Wallets.Count = 0 Then
-                Using CN
-                    Dim ds As DataSet = Await DB.ExecuteDSAsync(CN, "spGetReservePool", New SqlParameter() {New SqlParameter("@customerID", -1), New SqlParameter("@poolID", ID)}).ConfigureAwait(False)
-                    ds.Relations.Add("Wallets", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("reserveID"))
-                    output = ds.Tables(0).Select().Select(Function(x) New GlobalStaffing.ReservePool(x)).FirstOrDefault
-                End Using
+    '        If output.Wallets.Count = 0 Then
+    '            Using CN
+    '                Dim ds As DataSet = Await DB.ExecuteDSAsync(CN, "spGetReservePool", New SqlParameter() {New SqlParameter("@customerID", -1), New SqlParameter("@poolID", ID)}).ConfigureAwait(False)
+    '                ds.Relations.Add("Wallets", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("reserveID"))
+    '                output = ds.Tables(0).Select().Select(Function(x) New GlobalStaffing.ReservePool(x)).FirstOrDefault
+    '            End Using
 
-                For Each W As ReserveWallet In output.Wallets
-                    CacheWallet(W)
-                Next
-            End If
+    '            For Each W As ReserveWallet In output.Wallets
+    '                CacheWallet(W)
+    '            Next
+    '        End If
 
-        Catch ex As Soss.Client.ObjectExistsException
-            retryPull = True
-        Catch ex As Exception
-            Throw New Exception("Error getting ReservePool", ex)
-        Finally
-            If Not retryPull Then
-                cache.Remove("lockReserve-" & ID)
-            End If
-        End Try
+    '    Catch ex As Soss.Client.ObjectExistsException
+    '        retryPull = True
+    '    Catch ex As Exception
+    '        Throw New Exception("Error getting ReservePool", ex)
+    '    Finally
+    '        If Not retryPull Then
+    '            cache.Remove("lockReserve-" & ID)
+    '        End If
+    '    End Try
 
-        If retryPull Then
-            Await Threading.Tasks.Task.Delay(5000).ConfigureAwait(False)
-            Return Await ReservePoolAsync_old(ID, CoinCode, network).ConfigureAwait(False)
-        Else
-            Return output
-        End If
+    '    If retryPull Then
+    '        Await Threading.Tasks.Task.Delay(5000).ConfigureAwait(False)
+    '        Return Await ReservePoolAsync_old(ID, CoinCode, network).ConfigureAwait(False)
+    '    Else
+    '        Return output
+    '    End If
 
-    End Function
+    'End Function
 
     Private Shared Async Function ReservePoolAsyncImp(ID As Integer, CoinCode As String, network As String) As Task(Of GlobalStaffing.ReservePool)
         Dim poolKey = $"reservePoolLoaded-{ID}"
@@ -322,12 +322,12 @@ Public Class ReservePoolMgr
 
     Public Shared Async Function SetWalletBalanceV2(W As ReserveWallet, NewBalance As Decimal) As Task(Of Boolean)
         Dim cache = CacheFactory.GetCache(CacheName)
-        Using Await cache.UseLockAsync($"lockReserve-{W.reserveID}", 50, 5000).ConfigureAwait(False)
-            W.WalletBalance = NewBalance
+        'Using Await cache.UseLockAsync($"lockReserve-{W.reserveID}", 50, 5000).ConfigureAwait(False)
+        W.WalletBalance = NewBalance
 
-            CacheWallet(W)
-            Return True
-        End Using
+        CacheWallet(W)
+        Return True
+        'End Using
     End Function
 
     'Public Shared Async Function SetWalletBalance(W As ReserveWallet, NewBalance As Decimal) As Threading.Tasks.Task(Of Boolean)
@@ -360,40 +360,40 @@ Public Class ReservePoolMgr
 
     'End Function
 
-    <Obsolete("no more reserves", False)>
-    Public Shared Function GetReserve(CoinCode As String, network As String, Amount As Decimal, MinAmount As Decimal, LockAmount As Boolean, ParentTransactionID As Integer) As List(Of ReserveAmount)
-        Dim reserves As List(Of GlobalStaffing.ReserveAmount) = GetReserve(SessionBasket.CurrentVisitor.ActiveCustomer.ID,
-                                                                                    SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID, CoinCode, network, Amount, MinAmount, True, 0).GetAwaiter.GetResult
+    '<Obsolete("no more reserves", False)>
+    'Public Shared Function GetReserve(CoinCode As String, network As String, Amount As Decimal, MinAmount As Decimal, LockAmount As Boolean, ParentTransactionID As Integer) As List(Of ReserveAmount)
+    '    Dim reserves As List(Of GlobalStaffing.ReserveAmount) = GetReserve(SessionBasket.CurrentVisitor.ActiveCustomer.ID,
+    '                                                                                SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID, CoinCode, network, Amount, MinAmount, True, 0).GetAwaiter.GetResult
 
-        Return reserves
-    End Function
+    '    Return reserves
+    'End Function
 
-    <Obsolete("no more reserves", False)>
-    Public Shared Async Function GetReserve(CustomerID As Integer, PoolID As Integer, CoinCode As String, network As String, Amount As Decimal, MinAmount As Decimal, LockAmount As Boolean, ParentTransactionID As Integer) As Threading.Tasks.Task(Of List(Of ReserveAmount))
-        Dim pool As ReservePool = Await ReservePoolAsync(PoolID, CoinCode, network).ConfigureAwait(False)
-        Dim output As New List(Of ReserveAmount)
+    '<Obsolete("no more reserves", False)>
+    'Public Shared Async Function GetReserve(CustomerID As Integer, PoolID As Integer, CoinCode As String, network As String, Amount As Decimal, MinAmount As Decimal, LockAmount As Boolean, ParentTransactionID As Integer) As Threading.Tasks.Task(Of List(Of ReserveAmount))
+    '    Dim pool As ReservePool = Await ReservePoolAsync(PoolID, CoinCode, network).ConfigureAwait(False)
+    '    Dim output As New List(Of ReserveAmount)
 
-        If ParentTransactionID > 0 Then
-            LockAmount = True
-        End If
+    '    If ParentTransactionID > 0 Then
+    '        LockAmount = True
+    '    End If
 
-        output = Await CollectFunds(CoinCode, Amount, LockAmount, pool).ConfigureAwait(False)
-        If output Is Nothing AndAlso Amount > MinAmount Then
-            output = Await CollectFunds(CoinCode, MinAmount, LockAmount, pool).ConfigureAwait(False)
-        End If
-        If output Is Nothing Then
-            Return Nothing
-        End If
+    '    output = Await CollectFunds(CoinCode, Amount, LockAmount, pool).ConfigureAwait(False)
+    '    If output Is Nothing AndAlso Amount > MinAmount Then
+    '        output = Await CollectFunds(CoinCode, MinAmount, LockAmount, pool).ConfigureAwait(False)
+    '    End If
+    '    If output Is Nothing Then
+    '        Return Nothing
+    '    End If
 
 
-        If ParentTransactionID > 0 Then
-            Await SaveReserveLock(CustomerID, ParentTransactionID, output).ConfigureAwait(False)
-        ElseIf LockAmount Then
-            ReserveLock(CustomerID, 0) = output
-        End If
+    '    If ParentTransactionID > 0 Then
+    '        Await SaveReserveLock(CustomerID, ParentTransactionID, output).ConfigureAwait(False)
+    '    ElseIf LockAmount Then
+    '        ReserveLock(CustomerID, 0) = output
+    '    End If
 
-        Return output
-    End Function
+    '    Return output
+    'End Function
 
     'Public Shared Async Function GetReserveV2(customerID As Integer, poolId As Integer, coinCode As String, network As String, amount As Decimal, minAmount As Decimal, lockAmount As Boolean, parentTransactionID As Integer, destinationProfileID As Integer) As Task(Of List(Of ReserveAmount))
     '    Dim cache = CacheFactory.GetCache(CacheName)
@@ -632,84 +632,84 @@ Public Class ReservePoolMgr
         Return res
     End Function
 
-    Private Shared Async Function CollectFunds(CoinCode As String, Amount As Decimal, LockAmount As Boolean, pool As ReservePool, Optional StackLevel As Integer = 1) As Threading.Tasks.Task(Of List(Of ReserveAmount))
-        Dim output As New List(Of ReserveAmount)
-        Dim collectedAmount As Decimal = 0
-        Dim retryPull As Boolean = False
+    'Private Shared Async Function CollectFunds(CoinCode As String, Amount As Decimal, LockAmount As Boolean, pool As ReservePool, Optional StackLevel As Integer = 1) As Threading.Tasks.Task(Of List(Of ReserveAmount))
+    '    Dim output As New List(Of ReserveAmount)
+    '    Dim collectedAmount As Decimal = 0
+    '    Dim retryPull As Boolean = False
 
-        Try
-            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-            cache.Insert("lockReserve-" & pool.ID, sharedLock, New CreatePolicy(1), False, False)
+    '    Try
+    '        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+    '        cache.Insert("lockReserve-" & pool.ID, sharedLock, New CreatePolicy(1), False, False)
 
-            Try
-                Dim z = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = CoinCode.ToLower AndAlso x.Balance >= Amount)
-                If z Is Nothing Then
-                    For Each w As ReserveWallet In pool.Wallets.Where(Function(x) x.coinCode.ToLower = CoinCode.ToLower AndAlso x.Balance > 0).OrderBy(Function(x) x.Balance)
-                        If collectedAmount + w.Balance > Amount Then
-                            Dim needed As Decimal = Amount - collectedAmount
-                            collectedAmount += needed
-                            output.Add(New ReserveAmount With {.Amount = needed, .Wallet = w})
-                            If LockAmount Then
-                                w.PendingBalance += needed
-                            End If
-                        Else
-                            collectedAmount += w.Balance
-                            output.Add(New ReserveAmount With {.Amount = w.Balance, .Wallet = w})
-                            If LockAmount Then
-                                w.PendingBalance += w.Balance
-                            End If
-                        End If
+    '        Try
+    '            Dim z = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = CoinCode.ToLower AndAlso x.Balance >= Amount)
+    '            If z Is Nothing Then
+    '                For Each w As ReserveWallet In pool.Wallets.Where(Function(x) x.coinCode.ToLower = CoinCode.ToLower AndAlso x.Balance > 0).OrderBy(Function(x) x.Balance)
+    '                    If collectedAmount + w.Balance > Amount Then
+    '                        Dim needed As Decimal = Amount - collectedAmount
+    '                        collectedAmount += needed
+    '                        output.Add(New ReserveAmount With {.Amount = needed, .Wallet = w})
+    '                        If LockAmount Then
+    '                            w.PendingBalance += needed
+    '                        End If
+    '                    Else
+    '                        collectedAmount += w.Balance
+    '                        output.Add(New ReserveAmount With {.Amount = w.Balance, .Wallet = w})
+    '                        If LockAmount Then
+    '                            w.PendingBalance += w.Balance
+    '                        End If
+    '                    End If
 
-                        If collectedAmount >= Amount Then
-                            Exit For
-                        End If
-                    Next
+    '                    If collectedAmount >= Amount Then
+    '                        Exit For
+    '                    End If
+    '                Next
 
-                    If collectedAmount < Amount Then
-                        If LockAmount Then
-                            For Each A As ReserveAmount In output
-                                A.Wallet.PendingBalance -= A.Amount
-                            Next
-                        End If
-                        Return Nothing
-                    Else
-                        If LockAmount Then
-                            For Each A As ReserveAmount In output
-                                CacheWallet(A.Wallet)
-                            Next
-                        End If
-                    End If
-                Else
-                    If LockAmount Then
-                        z.PendingBalance += Amount
-                        CacheWallet(z)
-                    End If
+    '                If collectedAmount < Amount Then
+    '                    If LockAmount Then
+    '                        For Each A As ReserveAmount In output
+    '                            A.Wallet.PendingBalance -= A.Amount
+    '                        Next
+    '                    End If
+    '                    Return Nothing
+    '                Else
+    '                    If LockAmount Then
+    '                        For Each A As ReserveAmount In output
+    '                            CacheWallet(A.Wallet)
+    '                        Next
+    '                    End If
+    '                End If
+    '            Else
+    '                If LockAmount Then
+    '                    z.PendingBalance += Amount
+    '                    CacheWallet(z)
+    '                End If
 
-                    output.Add(New ReserveAmount With {.Amount = Amount, .Wallet = z})
-                End If
-            Catch ex As Exception
-                Throw New Exception("CollectFunds Error", ex)
-            Finally
-                cache.Remove("lockReserve-" & pool.ID)
-            End Try
-        Catch ex As Soss.Client.ObjectExistsException
-            retryPull = True
-        Catch ex As Exception
-            Throw
-        End Try
+    '                output.Add(New ReserveAmount With {.Amount = Amount, .Wallet = z})
+    '            End If
+    '        Catch ex As Exception
+    '            Throw New Exception("CollectFunds Error", ex)
+    '        Finally
+    '            cache.Remove("lockReserve-" & pool.ID)
+    '        End Try
+    '    Catch ex As Soss.Client.ObjectExistsException
+    '        retryPull = True
+    '    Catch ex As Exception
+    '        Throw
+    '    End Try
 
-        If retryPull Then
-            If StackLevel > 80 Then
-                Throw New Exception("CollectFunds unsuccessful after 80 tries")
-            End If
+    '    If retryPull Then
+    '        If StackLevel > 80 Then
+    '            Throw New Exception("CollectFunds unsuccessful after 80 tries")
+    '        End If
 
-            Await Threading.Tasks.Task.Delay(5000)
-            Return Await CollectFunds(CoinCode, Amount, LockAmount, pool, StackLevel + 1).ConfigureAwait(False)
-        Else
-            Return output
-        End If
+    '        Await Threading.Tasks.Task.Delay(5000)
+    '        Return Await CollectFunds(CoinCode, Amount, LockAmount, pool, StackLevel + 1).ConfigureAwait(False)
+    '    Else
+    '        Return output
+    '    End If
 
-    End Function
+    'End Function
 
     Public Shared Async Function GetReserveTransactions(ParentTransactionID As Integer) As Threading.Tasks.Task(Of List(Of ReserveTransaction))
         Dim pList As New List(Of SqlParameter)
