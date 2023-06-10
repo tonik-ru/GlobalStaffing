@@ -32,6 +32,7 @@ Public Class ReserveHandler
     Private allNewTxs As List(Of TransferEvent) = New List(Of TransferEvent)()
     Private pendingRefreshWalletsByNetwork As New Dictionary(Of String, List(Of CustomerReserveWalletPendingRefresh))
     Private finishedReserveConversionTasks As New List(Of ReserveConversionAmount)()
+    Private instanceId As String = Guid.NewGuid().ToString().Substring(0, 4)
 
     Protected Overrides Async Function RunAsync() As Task
 
@@ -226,17 +227,17 @@ Public Class ReserveHandler
                 Continue For
             End If
 
-            Logger.Info("ReserveHandler.ProcessConsolidationImpV2", "All balances refreshed. Proceeding to consolidation")
+            Logger.Info("ReserveHandler.ProcessConsolidationImpV2", "All balances refreshed. Proceeding to consolidation", instanceId)
 
             'load pool once more. this will give us actual PendingBalance
             'if we don't load, we will get real balance in WalletBalance, and Old PendingBalance
             Dim p = Await ReservePoolMgr.LoadReservePoolByIdAsync(tmpP.ID).ConfigureAwait(False)
-            Logger.Info("ReserveHandler.ProcessConsolidationImpV2", "Reserve pool loaded")
+            Logger.Info("ReserveHandler.ProcessConsolidationImpV2", "Reserve pool loaded", instanceId)
             For Each r In rulesToProcess
                 Dim convReq = Await ProcessConsolidationForRule(p, r).ConfigureAwait(False)
                 transferReq.AddRange(convReq)
             Next
-            Logger.Info("ReserveHandler.ProcessConsolidationImpV2", "All consolidation rules processed")
+            Logger.Info("ReserveHandler.ProcessConsolidationImpV2", "All consolidation rules processed", instanceId)
         Next
 
         transferReq = FilterNotMaturedTransferRequests(transferReq)
@@ -414,7 +415,7 @@ Public Class ReserveHandler
         For Each tr In previousTransferRequests
             If Not trs.Any(Function(x) x.FromWallet.ID = tr.FromWallet.ID AndAlso x.ToWallet.ID = tr.ToWallet.ID) Then
                 bad.Add(tr)
-                Logger.Info($"ReserveHandler.ProcessTransferRequest", $"Transfer not needed any more {tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} SourceBalance: {tr.FromWallet.Balance}, TargetBalance: {tr.ToWallet.Balance}, RRuleId: {tr.ReserveRuleId}, RCRuleId: {tr.ConsolidationRuleId}")
+                Logger.Info($"ReserveHandler.ProcessTransferRequest", $"Transfer not needed any more {tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} SourceBalance: {tr.FromWallet.Balance}, TargetBalance: {tr.ToWallet.Balance}, RRuleId: {tr.ReserveRuleId}, RCRuleId: {tr.ConsolidationRuleId}", instanceId)
             End If
         Next
 
@@ -441,9 +442,9 @@ Public Class ReserveHandler
                 If bestTR IsNot Nothing AndAlso tr.SendFullAmount = False Then
                     tr.AmountCoin = bestTR.AmountCoin
                     res.Add(tr)
-                    Logger.Info($"ReserveHandler.ProcessTransferRequest", $"Transfer request {tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} SourceBalance: {tr.FromWallet.Balance}, TargetBalance: {tr.ToWallet.Balance}, RRuleId: {tr.ReserveRuleId}, RCRuleId: {tr.ConsolidationRuleId}. Amount updated!")
+                    Logger.Info($"ReserveHandler.ProcessTransferRequest", $"Transfer request {tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} SourceBalance: {tr.FromWallet.Balance}, TargetBalance: {tr.ToWallet.Balance}, RRuleId: {tr.ReserveRuleId}, RCRuleId: {tr.ConsolidationRuleId}. Amount updated!", instanceId)
                 Else
-                    Logger.Info($"ReserveHandler.ProcessTransferRequest", $"Transfer is not ready yet {tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} SourceBalance: {tr.FromWallet.Balance}, TargetBalance: {tr.ToWallet.Balance}, RRuleId: {tr.ReserveRuleId}, RCRuleId: {tr.ConsolidationRuleId}")
+                    Logger.Info($"ReserveHandler.ProcessTransferRequest", $"Transfer is not ready yet {tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} SourceBalance: {tr.FromWallet.Balance}, TargetBalance: {tr.ToWallet.Balance}, RRuleId: {tr.ReserveRuleId}, RCRuleId: {tr.ConsolidationRuleId}", instanceId)
                 End If
             End If
             previousTransferRequests.Add(tr)
@@ -457,7 +458,7 @@ Public Class ReserveHandler
     End Sub
 
     Private Async Function ProcessTransferRequest(tr As WalletTransferRequest) As Task
-        Logger.Info($"ReserveHandler.ProcessTransferRequest", $"{tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} SourceBalance: {tr.FromWallet.Balance}, TargetBalance: {tr.ToWallet.Balance}, RRuleId: {tr.ReserveRuleId}, RCRuleId: {tr.ConsolidationRuleId}")
+        Logger.Info($"ReserveHandler.ProcessTransferRequest", $"{tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} SourceBalance: {tr.FromWallet.Balance}, TargetBalance: {tr.ToWallet.Balance}, RRuleId: {tr.ReserveRuleId}, RCRuleId: {tr.ConsolidationRuleId}", instanceId)
 
         Dim customerId = ReservePoolMgr.GetConsolidationCustomerId()
         Dim dstProfileId = ReservePoolMgr.GetConsolidationDestinationProfileID()
@@ -541,7 +542,7 @@ Public Class ReserveHandler
 
         'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar)
 
-        Logger.Info($"ReserveHandler.ProcessTransferRequest.Done", $"{tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} created CTX: {ctxId}, txid: {txId}")
+        Logger.Info($"ReserveHandler.ProcessTransferRequest.Done", $"{tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} created CTX: {ctxId}, txid: {txId}", instanceId)
     End Function
 
     Private Function ConsolidationRuleMeetsConditions(p As ReservePool, reserveRule As ReserveRule, cWallet As ReserveWallet, w As ReserveWallet, rcr As ReserveConsolidationRule, gasFeePercent As Double, collectedAmount As Decimal, bbMintedAmountRest As Decimal) As Boolean
@@ -644,7 +645,7 @@ Public Class ReserveHandler
             Dim amountAvailable = w.Balance
             If amountAvailable < minTransferAmount Then Continue For
 
-            Logger.Info("Consolidation", $"FulfillImmediateConsolidationRequest. {w}")
+            Logger.Info("Consolidation", $"FulfillImmediateConsolidationRequest. {w}", instanceId)
 
             Dim transferRequest = New WalletTransferRequest With
             {
@@ -722,7 +723,7 @@ Public Class ReserveHandler
             Dim pws = poolWallets.Where(Function(x) x.Balance <> 0).ToList()
             Dim pwsStr = String.Join(Environment.NewLine, pws.Select(Function(x) $"{vbTab}Id: {x.ID}, Balance: {x.Balance}, Pending: {x.PendingBalance}, WalletBalance: {x.WalletBalance}, Block: {x.BalanceBlock}"))
 
-            Logger.Info("Consolidation", $"ToMasterWallet. RCRId: {rcr.Id}, realPoolBalance: {realPoolBalance}, freePoolBalance: {freePoolBalance}, collectedAmount: {collectedAmount}, bbMintedAmountRest: {bbMintedAmountRest}, amountToUse: {amountToUse}, pws: {Environment.NewLine}{pwsStr}")
+            Logger.Info("Consolidation", $"ToMasterWallet. RCRId: {rcr.Id}, realPoolBalance: {realPoolBalance}, freePoolBalance: {freePoolBalance}, collectedAmount: {collectedAmount}, bbMintedAmountRest: {bbMintedAmountRest}, amountToUse: {amountToUse}, pws: {Environment.NewLine}{pwsStr}", instanceId)
             Return amountToUse
         End If
         Return 0D
@@ -744,7 +745,7 @@ Public Class ReserveHandler
             Dim amountRequiredSrcCoin = Await CoinRates.ConvertAmountAsync(reserveRule.CoinCode, masterWallet.coinCode, amountRequired).ConfigureAwait(False)
 
             If masterWallet.Balance < amountRequiredSrcCoin Then
-                Logger.Info("GetAmountToConvertFromDefaultCoin", $"Not enough reserves in Main USDC wallet. Balance: {masterWallet.Balance}, Required: {amountRequiredSrcCoin}")
+                Logger.Info("GetAmountToConvertFromDefaultCoin", $"Not enough reserves in Main USDC wallet. Balance: {masterWallet.Balance}, Required: {amountRequiredSrcCoin}", instanceId)
                 Await Logger.SendEmailNotificationAsync("Reserves depleted", $"Not enough reserves in Main USDC wallet. Balance: {masterWallet.Balance}, Required: {amountRequiredSrcCoin}").ConfigureAwait(False)
                 Return 0
             End If
@@ -781,10 +782,10 @@ Public Class ReserveHandler
 
             Dim pws = poolWallets.Where(Function(x) x.Balance <> 0).ToList()
             Dim pwsStr = String.Join(Environment.NewLine, pws.Select(Function(x) $"{vbTab}Id: {x.ID}, Balance: {x.Balance}, Pending: {x.PendingBalance}, WalletBalance: {x.WalletBalance}, Block: {x.BalanceBlock}"))
-            Logger.Info("Consolidation", $"FromMasterWallet. RCRId: {rcr.Id} poolBalanceCoin: {poolBalanceCoin}, realPoolBalance: {realPoolBalance}, totalAmountRequired: {totalAmountRequired}, bbMintedAmountRest: {bbMintedAmountRest}, amountToConvert: {amountToConvert}, freeAmount: {freeAmount}, pws:{Environment.NewLine}{pwsStr}")
+            Logger.Info("Consolidation", $"FromMasterWallet. RCRId: {rcr.Id} poolBalanceCoin: {poolBalanceCoin}, realPoolBalance: {realPoolBalance}, totalAmountRequired: {totalAmountRequired}, bbMintedAmountRest: {bbMintedAmountRest}, amountToConvert: {amountToConvert}, freeAmount: {freeAmount}, pws:{Environment.NewLine}{pwsStr}", instanceId)
 
             If masterWallet.Balance < amountRequiredSrcCoin Then
-                Logger.Info("GetAmountToConvertFromDefaultCoin", $"Not enough reserves in Main USDC wallet. Balance: {masterWallet.Balance}, Required: {amountRequiredSrcCoin}")
+                Logger.Info("GetAmountToConvertFromDefaultCoin", $"Not enough reserves in Main USDC wallet. Balance: {masterWallet.Balance}, Required: {amountRequiredSrcCoin}", instanceId)
                 Await Logger.SendEmailNotificationAsync("Reserves depleted", $"Not enough reserves in Main USDC wallet. Balance: {masterWallet.Balance}, Required: {amountRequiredSrcCoin}").ConfigureAwait(False)
                 Return 0
             End If
@@ -870,24 +871,24 @@ Public Class ReserveHandler
             Await RefreshWalletBalance(w, coin, unknownIncome).ConfigureAwait(False)
         Next
         sw.Stop()
-        Logger.Info("ReserveHandler.RefreshBalancesForCoin", $"Done {poolWallets.Count} wallets for {coin} in {sw.ElapsedMilliseconds} ms")
+        Logger.Info("ReserveHandler.RefreshBalancesForCoin", $"Done {poolWallets.Count} wallets for {coin} in {sw.ElapsedMilliseconds} ms", instanceId)
     End Function
 
     Private Async Function RefreshWalletBalance(w As ReserveWallet, coin As CryptoCoin, unknownIncome As Decimal) As Task
         If coin Is Nothing Then Return
 
-        Logger.Info("RefreshWalletBalance.Start", $"Wallet: {w.address} {w.coinCode}@{w.network}")
+        Logger.Info("RefreshWalletBalance.Start", $"Wallet: {w.address} {w.coinCode}@{w.network}", instanceId)
         Dim blockNumber = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(coin).ConfigureAwait(False)
         Dim newBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(w.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
         Dim updatedBalance = Math.Max(0, newBalance - unknownIncome)
-        Logger.Info("RefreshWalletBalance.Done", $"Wallet: {w.address} {w.coinCode}@{w.network}, OldBalance: {w.Balance}, ChainBalance: {newBalance}, UnknownIncome: {unknownIncome}, block: {blockNumber}")
+        Logger.Info("RefreshWalletBalance.Done", $"Wallet: {w.address} {w.coinCode}@{w.network}, OldBalance: {w.Balance}, ChainBalance: {newBalance}, UnknownIncome: {unknownIncome}, block: {blockNumber}", instanceId)
 
         'If unkownIncome <> 0 Then
         '    Logger.Info("RefreshWalletBalance", $"Wallet: {w.address} {w.coinCode}@{w.network}, OldBalance: {w.Balance}, ChainBalance: {newBalance}, UnknownIncome: {unkownIncome}")
         'End If
 
         Await ReservePoolMgr.SaveWalletBalance(w, updatedBalance, blockNumber).ConfigureAwait(False)
-        Logger.Info("RefreshWalletBalance.SaveWalletBalance.Done", "")
+        Logger.Info("RefreshWalletBalance.SaveWalletBalance.Done", "", instanceId)
     End Function
 
     Public ReadOnly Property EthReplenishment As ReplenishmentConfig = New ReplenishmentConfig With {.ReplenishmentType = eReplenishmentType.Regular}

@@ -85,10 +85,13 @@ Public Class Logger
                         Next
                     End If
                     errorCache.Rows.Add(where, msg, Now)
+
+                    'if we didn't have this error in cache, force sending
+                    Dim skipDateCheck = rows.Count() = 0
                     If e.InnerException Is Nothing Then
-                        SendEmailNotification(id, e.Message)
+                        SendEmailNotification(id, e.Message, skipDateCheck)
                     Else
-                        SendEmailNotification(id, e.Message & " - " & Left(e.InnerException.Message, 150))
+                        SendEmailNotification(id, e.Message & " - " & Left(e.InnerException.Message, 150), skipDateCheck)
                     End If
                 End If
             End SyncLock
@@ -97,8 +100,8 @@ Public Class Logger
 
     Public Shared LastNotification As DateTime = DateTime.MinValue
 
-    Public Sub SendEmailNotification(id As String, message As String)
-        Task.Run(Async Sub() Await SendEmailNotificationAsync(id, message).ConfigureAwait(False))
+    Public Sub SendEmailNotification(id As String, message As String, Optional skipDateCheck As Boolean = False)
+        Task.Run(Async Sub() Await SendEmailNotificationAsync(id, message, skipDateCheck).ConfigureAwait(False))
     End Sub
 
     Protected Async Function DispatchToTelegram(message As String) As Task(Of Boolean)
@@ -119,8 +122,8 @@ Public Class Logger
         Return True
     End Function
 
-    Public Async Function SendEmailNotificationAsync(id As String, message As String) As Task
-        If LastNotification.AddSeconds(30) > Now Then
+    Public Async Function SendEmailNotificationAsync(id As String, message As String, Optional skipDateCheck As Boolean = False) As Task
+        If LastNotification.AddSeconds(30) > Now AndAlso Not skipDateCheck Then
             Return
         End If
 
@@ -199,6 +202,10 @@ Public Class Logger
 
     Public Sub Info(where As String, err As String) Implements ILogger.Info
         Log(where, err, newID(), False)
+    End Sub
+
+    Public Sub Info(where As String, err As String, id As String) Implements ILogger.Info
+        Log(where, err, id, False)
     End Sub
 
     Private Shared fileLock As New Object
