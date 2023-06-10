@@ -10,3 +10,10 @@ Public Class NFTOwner2
     Public Property customerID As Integer
     Public Property ownership As Integer
 End Class
+
+Public Class MiningCoin
+    Public Property coinCode As String
+    Public Property network As String
+    Public Property depositAppId As Integer
+    Public Property bbWallet As WalletBasket
+End Class

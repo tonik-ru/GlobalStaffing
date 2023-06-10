@@ -1902,7 +1902,7 @@ as
 		inner join customerNftLocation loc on loc.id = n.locationID  
 		left join customerapp vApp on vApp.id = n.vendorAppID 
 
-	select dApps.nftID, dApps.depositAppID, dApp.bankID 
+	select dApps.nftID, dApps.depositAppID, dApp.bankID, dApp.bankName  
 	from customerNftDepositApps dApps inner join @nids as ids on dApps.nftID = ids.id
 		left join customerapp dApp on dapp.id = dApps.depositAppID 
 
@@ -3432,8 +3432,7 @@ ALTER proc [dbo].[spSaveNFT]
 @vendorAppID int = null,
 @vendorFees xml = null,
 @harvestData xml = null,
-@bbWallet nvarchar(200) = null,
-@coinCode nvarchar(20) = null,
+@bbWallets nvarchar(max) = null,
 @startDate datetime = null,
 @locationName nvarchar(150) = null,
 @locationID int = null,
@@ -3485,13 +3484,13 @@ begin
 	if isnull(@depostAppIDs,'') != ''
 		insert into  customerNftDepositApps (nftID,depositAppID,hostingFee) 
 		select @id, 
-			cast(left(value,charindex('^',value,0)-1) as int), 
-			cast(SUBSTRING(value, charindex('^',value,0)+1,1) as int)
+			value, 
+			null
 		from string_split(@depostAppIDs,',')
 
 	if @id > 0
 	begin
-		if @bbWallet is not null and @vendorFees is not null
+		if @bbWallets is not null and @vendorFees is not null
 		begin
 			declare @masterCustomerID int, @masterAddressID int, @masterCustomerName nvarchar(200)
 			select @masterCustomerID = masterCustomerID 
@@ -3505,8 +3504,12 @@ begin
 
 			select @masterAddressID = SCOPE_IDENTITY()
 
-			insert into destinationProfile(customerID,addressID,profileType,name,destinationWallet,toCoinCode,createDate,incomingWallet)      
-			select @masterCustomerID,@masterAddressID,1,'client nft - ' + @name,@bbWallet,@coinCode,getdate(),@bbWallet
+			insert into destinationProfile(customerID,addressID,profileType,name,createDate,destinationWallet,incomingWallet,toCoinCode)      
+			select @masterCustomerID,@masterAddressID,1,'client nft - ' + @name,getdate(),
+				left(value,charindex('^',value,0)-1), 
+				left(value,charindex('^',value,0)-1), 
+				SUBSTRING(value, charindex('^',value,0)+1,20)
+			from string_split(@bbWallets,',')
 		end
 
 		if @details is not null
@@ -7113,7 +7116,7 @@ begin
 				(select top 1 id from destinationProfile where customerID=@customerID and profileType =1 and incomingTransfer =1)   
 	end
 
-	if @bbWallet != '' and ((ISNULL(@bbSecretKeyID,'') != '' and isnull(@secretKeyID,'') != '') )
+	if @bankNAme != '' and @bbWallet != '' and ((ISNULL(@bbSecretKeyID,'') != '' and isnull(@secretKeyID,'') != '') ) and not exists(select 1 from customerapp where customerID = @customerID and bankID = @bankID and deleteDate is null)
 		insert customerReserveWallet ( reserveID,address,privateKeyID,signerKeyID,coinCode,network,walletData, providerId)
 		select @reseveId, @bankID, @secretKeyID, @signerKeyID, @bankName, @network, @providerData, @providerId
 

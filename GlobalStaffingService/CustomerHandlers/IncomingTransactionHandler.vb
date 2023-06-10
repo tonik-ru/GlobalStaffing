@@ -1224,8 +1224,9 @@ Public Class IncomingTransactionHandler
             If W IsNot Nothing Then
                 ' Wallet exists but different coin on the same network -> Create same data but new coin
                 Dim A = W.App.Clone()
-                A.name = W.name & " " & coin.CoinCode & " (auto)"
+                A.name = "Storage Wallet " & coin.CoinCode & " (auto)"
                 A.bankName = coin.CoinCode
+
                 Await SaveWallet(A, W).ConfigureAwait(False)
                 Return A.bankID
             Else
@@ -1248,7 +1249,7 @@ Public Class IncomingTransactionHandler
                 If W IsNot Nothing Then
                     Dim A = W.App.Clone(basket)
                     A.bankID = W.App.bankID
-                    A.name = W.name & " " & coin.CoinCode & " (auto)"
+                    A.name = "Asset Storage " & coin.CoinCode & " (auto)"
                     A.bankName = coin.CoinCode
                     A.Network = coin.Network
                     Await SaveWallet(A, W).ConfigureAwait(False)
@@ -1257,7 +1258,7 @@ Public Class IncomingTransactionHandler
                 W = Wallets.FirstOrDefault(Function(x) x.bbAddress.ToLower = toWalletBB.ToLower)
                 If W IsNot Nothing Then
                     Dim A = W.App.Clone(basket)
-                    A.name = W.name & " " & coin.CoinCode & " (auto)"
+                    A.name = "Storage Wallet " & coin.CoinCode & " (auto)"
                     A.bankName = coin.CoinCode
                     A.Network = coin.Network
                     Await SaveWallet(A, W).ConfigureAwait(False)
@@ -1272,7 +1273,7 @@ Public Class IncomingTransactionHandler
             If W IsNot Nothing Then
                 ' Wallet exists but different coin on the same network -> Create same data but new coin
                 Dim A = W.App.Clone()
-                A.name = W.name & " " & coin.CoinCode & " (auto)"
+                A.name = "Storage Wallet " & coin.CoinCode & " (auto)"
                 A.bankName = coin.CoinCode
                 Await SaveWallet(A, W).ConfigureAwait(False)
                 Return A.bankID
@@ -1312,11 +1313,12 @@ Public Class IncomingTransactionHandler
         A.groupID = CInt(DT.Rows(0)("groupID"))
         A.ID = CInt(DT.Rows(0)("ID"))
 
+        Dim accName = A.name.Replace(" (auto)", "")
         pl.Clear()
         pl.Add(New SqlParameter("@id", -1))
         pl.Add(New SqlParameter("@customerID", CustomerID))
         pl.Add(New SqlParameter("@typeID", If(W.typeID = eAccountType.IncomeWallet, eAccountType.StorageWallet, W.typeID)))
-        pl.Add(New SqlParameter("@name", W.name))
+        pl.Add(New SqlParameter("@name", accName))
         pl.Add(New SqlParameter("@appID", A.ID))
         If W.investAPR > 0 Then pl.Add(New SqlParameter("@investAPR", W.investAPR))
         If W.autoInvest Then pl.Add(New SqlParameter("@autoInvest", W.autoInvest))
@@ -1332,7 +1334,7 @@ Public Class IncomingTransactionHandler
                         .favorite = W.favorite,
                         .ID = newID,
                         .investAPR = W.investAPR,
-                        .name = W.name,
+                        .name = accName,
                         .typeID = If(W.typeID <> eAccountType.IncomeWallet, W.typeID, eAccountType.StorageWallet),
                         .customerID = CustomerID,
                         .appID = A.ID,
