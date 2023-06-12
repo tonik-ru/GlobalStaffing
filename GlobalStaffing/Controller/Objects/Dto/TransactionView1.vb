@@ -216,15 +216,28 @@
         ElseIf Common.ConvertInteger(R("cancelBy")) > 0 AndAlso Not finished Then
             processState = 0
             processStateText = "Cancelling"
-        ElseIf (confirmStatus = eTransactionStatus.Processing _
-                                    OrElse confirmStatus = eTransactionStatus.ProcessingInt _
-                                     OrElse confirmStatus = eTransactionStatus.Step6 _
-                                      OrElse confirmStatus = eTransactionStatus.Step7 _
-                                      OrElse confirmStatus = eTransactionStatus.SentToDestination _
-                                      OrElse (confirmStatus = eTransactionStatus.Pending AndAlso Val(R("exchangeState").ToString) > 10)) AndAlso R("exchangeState").ToString <> "" Then 'processing
+        ElseIf confirmStatus = eTransactionStatus.Cancelled Then
+            processState = 100
+            processStateText = "Cancelled"
+        ElseIf confirmStatus = eTransactionStatus.Complete Then
+            processState = 100
+            processStateText = "Complete"
+        ElseIf confirmStatus = eTransactionStatus.AdminConfirmation Then
+            processState = 0
+            processStateText = "Waiting Admin Confirmation"
+        ElseIf confirmStatus = eTransactionStatus.Pending AndAlso R("gasStatus") <> eTransactionStatus.Complete Then
+            processState = 0
+            processStateText = "Waiting for Gas Station"
+        ElseIf confirmStatus = eTransactionStatus.Pending AndAlso R("feeStatus") <> eTransactionStatus.Complete AndAlso R("feeStatus") <> eTransactionStatus.Unknown Then
+            processState = 0
+            processStateText = "Refilling Escrow Account"
+        Else 'processing
 
             Select Case State
-                Case GlobalStaffingCrypto.ExchangeTaskState.New, ExchangeTaskState.NewV2, ExchangeTaskState.NewDirect
+                Case GlobalStaffingCrypto.ExchangeTaskState.New
+                    processState = 1
+                    processStateText = "Preparing"
+                Case ExchangeTaskState.NewV2, ExchangeTaskState.NewDirect
                     processState = 5
                     processStateText = "Transfer Started"
                 Case GlobalStaffingCrypto.ExchangeTaskState.PreparingIntermediate
@@ -248,7 +261,7 @@
                 Case GlobalStaffingCrypto.ExchangeTaskState.BurnBB
                     processState = 30
                     processStateText = "Transferring to Exchange"
-                Case GlobalStaffingCrypto.ExchangeTaskState.GotExchangeTask
+                Case GlobalStaffingCrypto.ExchangeTaskState.ExchangeTaskCreate, GlobalStaffingCrypto.ExchangeTaskState.GotExchangeTask
                     processState = 35
                     processStateText = "Internal Ledger sync"
                 Case GlobalStaffingCrypto.ExchangeTaskState.MoneySentFromWallet
@@ -260,7 +273,7 @@
                 Case GlobalStaffingCrypto.ExchangeTaskState.MoneyArrivedToExchange
                     processState = 50
                     processStateText = "Exchanging"
-                Case GlobalStaffingCrypto.ExchangeTaskState.ExchangeDone
+                Case GlobalStaffingCrypto.ExchangeTaskState.ExchangeDone, GlobalStaffingCrypto.ExchangeTaskState.ReadyForWithdrawal
                     processState = 60
                     processStateText = "Withdrawing from Exchange"
                 Case GlobalStaffingCrypto.ExchangeTaskState.WitdrawnFromExchange, GlobalStaffingCrypto.ExchangeTaskState.AwaitingConsolidation, GlobalStaffingCrypto.ExchangeTaskState.AwaitingMoneyAtBankWithdrawalExchange
@@ -285,27 +298,6 @@
                     processState = 0
                     processStateText = "unknown"
             End Select
-
-        ElseIf confirmStatus = eTransactionStatus.AdminConfirmation Then
-            processState = 0
-            processStateText = "Waiting Admin Confirmation"
-        ElseIf confirmStatus = eTransactionStatus.Pending AndAlso R("gasStatus") <> eTransactionStatus.Complete Then
-            processState = 0
-            processStateText = "Waiting for Gas Station"
-        ElseIf confirmStatus = eTransactionStatus.Pending AndAlso R("feeStatus") <> eTransactionStatus.Complete AndAlso R("feeStatus") <> eTransactionStatus.Unknown Then
-            processState = 0
-            processStateText = "Refilling Escrow Account"
-        Else
-            Dim Status = SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = confirmStatus)
-
-            If (confirmStatus <> eTransactionStatus.Cancelled _
-                    AndAlso confirmStatus <> eTransactionStatus.Complete) Then
-                processState = 0
-                processStateText = Status.Value
-            Else
-                processState = 100
-                processStateText = Status.Value
-            End If
         End If
 
         If fromCoinCode <> ActiveCustomer.coinCode AndAlso fromCoinCode <> ActiveCustomer.fiatCode AndAlso fromAmount > 0 Then
