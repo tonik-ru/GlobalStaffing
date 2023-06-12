@@ -120,7 +120,18 @@
         detailError = Left(R("detailError").ToString, 200)
         withdrawBankName = R("withdrawBankName").ToString
         exchangeData = R("exchangeData").ToString
-        timeToComplete = Val(R("timeToComplete").ToString)
+        Select Case confirmStatus
+            Case eTransactionStatus.Complete
+                If confirmDate > createDate Then
+                    timeToComplete = confirmDate.Subtract(createDate).Ticks
+                Else
+                    timeToComplete = 0
+                End If
+            Case eTransactionStatus.Cancelled
+                timeToComplete = 0
+            Case Else
+                timeToComplete = Val(R("timeToComplete").ToString)
+        End Select
         withdrawExchangeID = Common.ConvertInteger(R("withdrawExchangeID"))
         agreement = R("agreement").ToString
         subTotal = Common.ConvertDecimal(R("subtotal"))
@@ -287,13 +298,12 @@
         Else
             Dim Status = SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = confirmStatus)
 
-            If (confirmStatus <> eTransactionStatus.Unknown _
-                    AndAlso confirmStatus <> eTransactionStatus.Cancelled _
+            If (confirmStatus <> eTransactionStatus.Cancelled _
                     AndAlso confirmStatus <> eTransactionStatus.Complete) Then
                 processState = 0
                 processStateText = Status.Value
             Else
-                processState = Status.Key
+                processState = 100
                 processStateText = Status.Value
             End If
         End If

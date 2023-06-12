@@ -276,6 +276,9 @@ Public Class NftHarvestStatsHandler
         End Using
 
         Dim viaBTCdata = Await GetViaBTCstats()
+        If viaBTCdata Is Nothing Then
+            Return
+        End If
 
         Dim params As List(Of SqlParameter)
 
@@ -322,28 +325,34 @@ Public Class NftHarvestStatsHandler
     End Function
 
     Private Async Function GetViaBTCstats() As Task(Of Dictionary(Of String, Dictionary(Of String, String)))
-        Dim output As New Dictionary(Of String, Dictionary(Of String, String))
+        Try
+            Dim output As New Dictionary(Of String, Dictionary(Of String, String))
 
-        Dim html = $"https://www.viabtc.net/"
+            Dim html = $"https://www.viabtc.net/"
 
-        Dim Web = New HtmlWeb
+            Dim Web = New HtmlWeb
 
-        Dim htmlDoc = Await Web.LoadFromWebAsync(html).ConfigureAwait(False)
-        Dim node = htmlDoc.DocumentNode.SelectSingleNode("//head/title")
-        Dim rows = htmlDoc.DocumentNode.SelectNodes("//div[contains(@class, 'c-block pool-list')]")
+            Dim htmlDoc = Await Web.LoadFromWebAsync(html).ConfigureAwait(False)
+            Dim node = htmlDoc.DocumentNode.SelectSingleNode("//head/title")
+            Dim rows = htmlDoc.DocumentNode.SelectNodes("//div[contains(@class, 'c-block pool-list')]")
 
-        For Each row In rows
-            Dim coinNode = row.SelectSingleNode(".//div[contains(@class, 'coin-name')]")
-            If coinNode.InnerText.Contains("BTC") Then
-                output.Add("BTC", ViaBTCStat(row))
-            ElseIf coinNode.InnerText.Contains("LTC") Then
-                output.Add("LTC", ViaBTCStat(row))
-            ElseIf coinNode.InnerText.Contains("ETC") Then
-                output.Add("ETC", ViaBTCStat(row))
-            End If
-        Next
+            For Each row In rows
+                Dim coinNode = row.SelectSingleNode(".//div[contains(@class, 'coin-name')]")
+                If coinNode.InnerText.Contains("BTC") Then
+                    output.Add("BTC", ViaBTCStat(row))
+                ElseIf coinNode.InnerText.Contains("LTC") Then
+                    output.Add("LTC", ViaBTCStat(row))
+                ElseIf coinNode.InnerText.Contains("ETC") Then
+                    output.Add("ETC", ViaBTCStat(row))
+                End If
+            Next
 
-        Return output
+            Return output
+        Catch ex As Exception
+            Dim ex2 = New Exception("ViaBTC Stats not available", ex)
+            Logger.Log("NftHarvestStatsHandler.GetViaBTCstats", ex2)
+            Return Nothing
+        End Try
     End Function
     Private Function ViaBTCStat(row As HtmlNode) As Dictionary(Of String, String)
         Dim output As New Dictionary(Of String, String)
