@@ -249,19 +249,22 @@ Public Class ReserveHandler
     Private Async Function ProcessConsolidationForRule(p As ReservePool, r As ReserveRule) As Task(Of List(Of WalletTransferRequest))
         Dim transferReq = New List(Of WalletTransferRequest)()
 
-        Dim convReq = Await GetTransferRequestsToMasterWallet(p, r).ConfigureAwait(False)
+        Dim token = Await etherTokenService.ResolveEtherTokenAsync(r.CoinCode, r.Network).ConfigureAwait(False)
+        Dim immediateTasks = ReservePoolMgr.GetReserveConversionTasks().Where(Function(x) x.TokenId = token.Id AndAlso x.IsFinished AndAlso x.UsedMasterWallet).ToList()
+
+        Dim convReq = Await GetTransferRequestsToMasterWallet(p, r, immediateTasks).ConfigureAwait(False)
         transferReq.AddRange(convReq)
 
         convReq = Await GetConsolidationsTransferRequests(p, r).ConfigureAwait(False)
         transferReq.AddRange(convReq)
 
-        convReq = Await GetTransferRequestsFromMasterWallet(p, r).ConfigureAwait(False)
+        convReq = Await GetTransferRequestsFromMasterWallet(p, r, immediateTasks).ConfigureAwait(False)
         transferReq.AddRange(convReq)
 
         Return transferReq
     End Function
 
-    Private Async Function GetTransferRequestsFromMasterWallet(p As ReservePool, r As ReserveRule) As Task(Of List(Of WalletTransferRequest))
+    Private Async Function GetTransferRequestsFromMasterWallet(p As ReservePool, r As ReserveRule, immediateTasks As List(Of ReserveConversionAmount)) As Task(Of List(Of WalletTransferRequest))
         Dim transferReq = New List(Of WalletTransferRequest)()
         Dim consolidationWallet = ReservePoolMgr.GetPoolConsolidationWallet(p, r.CoinCode, r.Network)
         If consolidationWallet Is Nothing OrElse
@@ -292,7 +295,7 @@ Public Class ReserveHandler
         '    .Sum()
 
         For Each rcr In rules
-            Dim amountCoin = Await GetAmountToConvertFromMasterWallet(p, r, rcr, gasFeePercent, bbRest).ConfigureAwait(False)
+            Dim amountCoin = Await GetAmountToConvertFromMasterWallet(p, r, rcr, gasFeePercent, bbRest, immediateTasks).ConfigureAwait(False)
             If amountCoin <= 0 Then Continue For
 
             transferReq.Add(New WalletTransferRequest With
@@ -311,7 +314,7 @@ Public Class ReserveHandler
         Return transferReq
     End Function
 
-    Private Async Function GetTransferRequestsToMasterWallet(p As ReservePool, r As ReserveRule) As Task(Of List(Of WalletTransferRequest))
+    Private Async Function GetTransferRequestsToMasterWallet(p As ReservePool, r As ReserveRule, immediateTasks As List(Of ReserveConversionAmount)) As Task(Of List(Of WalletTransferRequest))
         Dim transferReq = New List(Of WalletTransferRequest)()
         Dim consolidationWallet = ReservePoolMgr.GetPoolConsolidationWallet(p, r.CoinCode, r.Network)
         If consolidationWallet Is Nothing Then Return transferReq
@@ -337,7 +340,7 @@ Public Class ReserveHandler
             For Each rcr In rules
                 If pendingFromWallets.Contains(w.address) Then Continue For
 
-                Dim amountCoin = Await GetAmountToConvertToMasterWallet(p, r, w, rcr, gasFeePercent, collectedAmount, bbRest).ConfigureAwait(False)
+                Dim amountCoin = GetAmountToConvertToMasterWallet(p, r, w, rcr, gasFeePercent, collectedAmount, bbRest, immediateTasks)
                 If amountCoin <= 0 Then Continue For
 
                 collectedAmount += amountCoin
@@ -699,7 +702,7 @@ Public Class ReserveHandler
         Return amountCoin
     End Function
 
-    Private Async Function GetAmountToConvertToMasterWallet(p As ReservePool, reserveRule As ReserveRule, w As ReserveWallet, rcr As ReserveConsolidationRule, gasFeePercent As Double, collectedAmount As Decimal, bbMintedAmountRest As Decimal) As Task(Of Decimal)
+    Private Function GetAmountToConvertToMasterWallet(p As ReservePool, reserveRule As ReserveRule, w As ReserveWallet, rcr As ReserveConsolidationRule, gasFeePercent As Double, collectedAmount As Decimal, bbMintedAmountRest As Decimal, immediateTasks As List(Of ReserveConversionAmount)) As Decimal
         'Dim walletBalanceUsd = Await CoinRates.GetAmountFromCoinAsync(w.coinCode, "USD", w.Balance)
         Dim poolWallets = GetPoolWallets(p, reserveRule)
 
@@ -707,8 +710,8 @@ Public Class ReserveHandler
         Dim freePoolBalance = realPoolBalance - collectedAmount - bbMintedAmountRest
         Dim balancePercent = freePoolBalance / reserveRule.TargetBalanceCoin * 100
 
-        Dim token = Await etherTokenService.ResolveEtherTokenAsync(reserveRule.CoinCode, reserveRule.Network).ConfigureAwait(False)
-        Dim immediateTasks = ReservePoolMgr.GetReserveConversionTasks().Where(Function(x) x.TokenId = token.Id AndAlso x.IsFinished AndAlso x.UsedMasterWallet).ToList()
+        'Dim token = Await etherTokenService.ResolveEtherTokenAsync(reserveRule.CoinCode, reserveRule.Network).ConfigureAwait(False)
+        'Dim immediateTasks = ReservePoolMgr.GetReserveConversionTasks().Where(Function(x) x.TokenId = token.Id AndAlso x.IsFinished AndAlso x.UsedMasterWallet).ToList()
         'if we have some forced consolidation tasks that used MasterWallet, we need this amount, but its not in ReserveTransaction yet
         'so exclude it from ammount we have
         Dim immediateAmountCoin = immediateTasks.Select(Function(x) x.AmountCoin).DefaultIfEmpty().Sum()
@@ -755,12 +758,10 @@ Public Class ReserveHandler
 
     End Function
 
-    Private Async Function GetAmountToConvertFromMasterWallet(p As ReservePool, reserveRule As ReserveRule, rcr As ReserveConsolidationRule, gasFeePercent As Double, bbMintedAmountRest As Decimal) As Task(Of Decimal)
+    Private Async Function GetAmountToConvertFromMasterWallet(p As ReservePool, reserveRule As ReserveRule, rcr As ReserveConsolidationRule, gasFeePercent As Double, bbMintedAmountRest As Decimal, immediateTasks As List(Of ReserveConversionAmount)) As Task(Of Decimal)
         Dim poolWallets = GetPoolWallets(p, reserveRule)
         Dim consolidationWallet = ReservePoolMgr.GetPoolConsolidationWallet(p, reserveRule.CoinCode, reserveRule.Network)
 
-        Dim token = Await etherTokenService.ResolveEtherTokenAsync(reserveRule.CoinCode, reserveRule.Network).ConfigureAwait(False)
-        Dim immediateTasks = ReservePoolMgr.GetReserveConversionTasks().Where(Function(x) x.TokenId = token.Id AndAlso Not x.IsFinished).ToList()
         Dim immediateAmountCoin = immediateTasks.Select(Function(x) x.AmountCoin).DefaultIfEmpty().Sum()
 
         'we use WalletBalance instead of Balance, because we don't know if pending transactions finished
