@@ -2,7 +2,7 @@
 	import { eProfileTypes, eTransactionType, eTransferSpeed } from '$lib/services/misc/types';
 	import { onMount } from 'svelte';
 	import { SvgIcon, Button, Context, Table, Note, Grid, Link, Label, Progress, Modal, WalletAddress } from '$lib/services/elements';
-	import { FormatString, msToTime } from '$lib/services/utilities/format';
+	import { FormatString, ticksToTime } from '$lib/services/utilities/format';
 	import { TransactionDetailsInterface, Transactions } from './services';
 	import { Transactions as DashboardTransactions } from '$lib/components/Dashboard/services';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
@@ -161,7 +161,7 @@
 					<tr>
 						<td class="text-muted">Complete Time:</td>
 						<td>
-							{msToTime($TransactionDetailsInterface.transaction.timeToComplete)}
+							{ticksToTime($TransactionDetailsInterface.transaction.timeToComplete)}
 						</td>
 					</tr>
 					<tr>

@@ -329,6 +329,10 @@ export const msToTime = (ms) => {
 	else return days + ' Days';
 };
 
+export const ticksToTime = (ticks) => {
+	return msToTime(ticks / 10000);
+};
+
 // Math.fixRounding = function fixRounding(value, precision) {
 //     var power = Math.pow(10, precision || 0);
 //     return Math.round(value * power) / power;

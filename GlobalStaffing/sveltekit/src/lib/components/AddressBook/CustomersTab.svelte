@@ -7,10 +7,14 @@
 	import MissingData from '../MissingData.svelte';
 	import { Dates } from '$lib/services/utilities/dates';
 	import EditCustomer from './EditCustomer.svelte';
+
 	const core = new Customers();
 
+	let isMounted = false;
 	onMount(async () => {
 		await core.loadCustomers();
+		console.log($AddressBookInterface.customers);
+		isMounted = true;
 	});
 
 	onDestroy(async () => {
@@ -99,8 +103,8 @@
 	// };
 </script>
 
-{#if $AddressBookInterface.states.isLoad && $AddressBookInterface.customers && $AddressBookInterface.customers.length > 0}
-	{#if activeComponent == 'Customers'}
+{#if isMounted}
+	{#if $AddressBookInterface.states.isLoad && $AddressBookInterface.customers.length}
 		<div class="container page_main">
 			<div class="dt w100">
 				<Grid search sortable mobileFlex={false} mobileColumnsIndex="0,6" componentClass="tlf fs90" className="mb-0">
@@ -159,13 +163,15 @@
 				</Grid>
 			</div>
 		</div>
+	{:else if $AddressBookInterface.states.isLoad && $AddressBookInterface.states.missingData}
+		<MissingData title="No Customers" text="Add your first customer." buttonText="Add Customers" onClick={() => addRecipients()} />
+	{:else}
+		<div class="container page_main mb-5">
+			<ActivityLoader />
+		</div>
 	{/if}
-{:else if $AddressBookInterface.states.isLoad && $AddressBookInterface.states.missingData}
-	<MissingData title="No Customers" text="Add your first customer." buttonText="Add Customers" onClick={() => addRecipients()} />
 {:else}
-	<div class="container page_main mb-5">
-		<ActivityLoader />
-	</div>
+	<ActivityLoader />
 {/if}
 
 {#if modalOpen}

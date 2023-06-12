@@ -14,7 +14,8 @@ const AddressBookMethods: iAddressBookMethods = {
 		isLoad: false,
 		modalOpen: false,
 		isNew: false,
-		qboExists: false
+		qboExists: false,
+		editProfile: false
 	},
 	objects: {
 		income: {
@@ -41,8 +42,8 @@ const AddressBookMethods: iAddressBookMethods = {
 	customers: {} as iCustomer[],
 	recipients: {} as iAddress[]
 };
-
 export const AddressBookInterface = writable(clone(AddressBookMethods));
+
 export class Customers {
 	loadCustomers = async () => {
 		const _AddressBookInterface = get(AddressBookInterface);
@@ -50,37 +51,19 @@ export class Customers {
 		if (response.ok) {
 			const customers = await response.json();
 			if (!customers.profiles.length) {
-				debugger;
 				_AddressBookInterface.states.missingData = true;
 				updateStore.store = AddressBookInterface;
 				updateStore.value = _AddressBookInterface;
 				updateStore.update();
 				return;
 			}
-			console.log(customers);
-			_AddressBookInterface.customers = customers;
+			_AddressBookInterface.customers = customers.profiles;
 			_AddressBookInterface.states.isLoad = true;
 
 			updateStore.store = AddressBookInterface;
 			updateStore.value = _AddressBookInterface;
 			updateStore.update();
 		}
-	};
-
-	loadNewRecipients = async (id: string | number, isClone = false) => {
-		const response = await fetch.POSTJSON('recipientsGet', { id: id, details: 1, status: id == -1 ? 0 : 1 });
-		if (response.ok) {
-			const fullRecipient = await response.json();
-			const recipient = fullRecipient.recipients ? fullRecipient.recipients[0] : undefined;
-			storeUpdate(AddressBookInterface, { 'states.qboExists': fullRecipient.qboExists, 'objects.addressCategories': fullRecipient.addressCategories }, { replace: false });
-			if (recipient !== undefined) {
-				if (isClone) {
-					recipient.id = -1;
-				}
-			}
-			return recipient;
-		}
-		return undefined;
 	};
 
 	loadRecipients = async () => {
@@ -175,6 +158,26 @@ export class Customers {
 	};
 }
 
+class Profile {
+	ui = {
+		editProfile: false as boolean,
+		newProfile: false as boolean
+	};
+	profile = {} as iProfileViewFull;
+	recipient: iAddress = {} as iAddress;
+}
+export const ProfileInterface = writable(new Profile());
+
+export const profileGet = async (id: number | string = -1) => {
+	let profile = [] as Array<iProfileViewFull>;
+	const response: Response = await fetch.POSTJSON('getProfiles', { id: id });
+	if (response.ok) {
+		const res = await response.json();
+		profile = res.profiles;
+	}
+	return profile;
+};
+
 export class AddressBook {
 	loadRecipients = async () => {
 		const _AddressBookInterface = get(AddressBookInterface);
@@ -214,4 +217,19 @@ export class AddressBook {
 		updateStore.value = false;
 		updateStore.update();
 	};
+
+	editProfile = async (id: number, recipient: iAddress, newProfile: boolean) => {
+		const _ProfileInterface = get(ProfileInterface);
+		_ProfileInterface.ui.editProfile = true;
+		_ProfileInterface.ui.newProfile = newProfile;
+
+		_ProfileInterface.recipient = recipient;
+
+		const profile = await profileGet(id);
+		_ProfileInterface.profile = profile[0];
+
+		storeUpdate(ProfileInterface, _ProfileInterface);
+	};
+	saveProfile = async (profile: iProfileViewFull) => {};
+	removeProfile = async (profile: iProfileViewFull) => {};
 }

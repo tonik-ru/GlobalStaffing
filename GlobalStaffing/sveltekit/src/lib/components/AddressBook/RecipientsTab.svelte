@@ -1,15 +1,16 @@
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
-	import { Button, Context, Grid, Row, RowGroup, Device, ModalHandler, Label, SvgIcon } from '$lib/services/elements';
+	import { Button, Context, Grid, Row, RowGroup, Device, ModalHandler, Label, Modal } from '$lib/services/elements';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
-	import { AddressBook, AddressBookInterface } from './services';
+	import { AddressBook, AddressBookInterface, ProfileInterface } from './services';
 	import { onMount, onDestroy } from 'svelte';
 	import MissingData from '../MissingData.svelte';
 	import RecipientModal from '../Invoices/RecipientModal.svelte';
 	import { device } from '$lib/services/utilities/general';
 	import Destination from '$lib/components/Payments/Components/Destination.svelte';
+	import EditDestination from '$lib/components/Payments/Components/EditDestination.svelte';
 
-	const core = new AddressBook();
+	const addressBook = new AddressBook();
 
 	let activeComponent = 'Recipients';
 	let modalOpen = false;
@@ -18,11 +19,11 @@
 	let isClone = false;
 
 	onMount(async () => {
-		await core.loadRecipients();
+		await addressBook.loadRecipients();
 	});
 
 	onDestroy(async () => {
-		await core.destroyRecipients();
+		await addressBook.destroyRecipients();
 	});
 
 	const rowActions = (event: tMouseEventH, show: boolean) => {
@@ -49,7 +50,7 @@
 	};
 
 	const handleClose = async () => {
-		await core.loadRecipients();
+		await addressBook.loadRecipients();
 		passData = -1;
 		modalOpen = false;
 		isClone = false;
@@ -147,7 +148,12 @@
 													<Label text="{recipient.name} Destinations" />
 												</div>
 												{#each recipient.profiles as profile}
-													<Destination bind:recipient bind:profile editProfileFunction={() => alert(profile.id)} removeProfileFunction={() => alert(profile)} />
+													<Destination
+														bind:recipient
+														bind:profile
+														editProfileFunction={() => addressBook.editProfile(profile.id, recipient, false)}
+														removeProfileFunction={() => addressBook.removeProfile(profile)}
+													/>
 												{/each}
 											</Row>
 										{/if}
@@ -172,6 +178,17 @@
 	<RecipientModal open={true} title={'Add Recipient'} data={passData} on:close={() => handleClose()} {isClone} />
 {/if}
 
+{#if $ProfileInterface.ui.editProfile}
+	<svelte:component this={Modal} bind:open={$ProfileInterface.ui.editProfile} kind="crystal" title="Edit Profile">
+		<EditDestination
+			bind:profile={$ProfileInterface.profile}
+			bind:NewRecipient={$ProfileInterface.recipient}
+			reinitializePayments
+			reinitializePaymentsType={$ProfileInterface.ui.newProfile ? 'new' : 'edit'}
+		/>
+	</svelte:component>
+{/if}
+
 {#if modalDialogOpen}
 	<ModalHandler
 		type="empty"
@@ -184,7 +201,7 @@
 		titleClass="jc-c"
 		text={typeof passData != 'number' ? passData.name : ''}
 		on:submit={() => {
-			if (typeof passData != 'number') core.removeRecipient(passData.id);
+			if (typeof passData != 'number') addressBook.removeRecipient(passData.id);
 		}}
 		on:close={() => handleClose()}
 	/>

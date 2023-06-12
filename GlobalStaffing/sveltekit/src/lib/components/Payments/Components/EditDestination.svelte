@@ -7,24 +7,47 @@
 	import WireConfig from '$lib/components/Payments/Components/WireConfig.svelte';
 	import WithdrawConfig from '$lib/components/Payments/Components/WithdrawConfig.svelte';
 	import ExchangeConfig from '$lib/components/Payments/Components/ExchangeConfig.svelte';
+	import { onMount } from 'svelte';
+	import { NewProfile, PaymentsInterface } from '../services';
+	import { recipientsGet } from '$lib/components/Invoices/services';
 
 	export let profile: iProfileViewFull;
 	export let NewRecipient: iAddress;
+	export let reinitializePayments: boolean = false;
+	export let reinitializePaymentsType: 'new' | 'edit' = 'new';
+
+	let isMounted = false;
+	onMount(async () => {
+		if (reinitializePayments) {
+			$NewProfile = { ...profile, _dynamicWallet: false };
+			$PaymentsInterface.ui.newProfile = true;
+			if (reinitializePaymentsType === 'edit') {
+				$PaymentsInterface.ui.editProfile = true;
+			}
+
+			const recipient = await recipientsGet(NewRecipient.id);
+			$PaymentsInterface.recipient.data = recipient.fullRecipient;
+		}
+
+		isMounted = true;
+	});
 
 	$: profileData = profile;
 	$: recipientData = NewRecipient;
 </script>
 
-{#if profileData.type === eDestinationTypes.Wallet}
-	<!-- CRYPTO WALLET -->
-	<WalletConfig />
-{:else if profileData.type == eDestinationTypes.Exchange}
-	<!-- EXCHANGE APP -->
-	<ExchangeConfig bind:NewRecipient={recipientData} />
-{:else if profileData.type == eDestinationTypes.Wire}
-	<!-- WIRE TRANSFER -->
-	<WireConfig bind:NewRecipient={recipientData} />
-	<!-- {:else if $NewProfile.type == eDestinationTypes.Withdraw} -->
-	<!-- BANK WITHDRAWAL -->
-	<!-- <WithdrawConfig /> -->
+{#if isMounted}
+	{#if profileData.type === eDestinationTypes.Wallet}
+		<!-- CRYPTO WALLET -->
+		<WalletConfig />
+	{:else if profileData.type == eDestinationTypes.Exchange}
+		<!-- EXCHANGE APP -->
+		<ExchangeConfig bind:NewRecipient={recipientData} />
+	{:else if profileData.type == eDestinationTypes.Wire}
+		<!-- WIRE TRANSFER -->
+		<WireConfig bind:NewRecipient={recipientData} />
+		<!-- {:else if $NewProfile.type == eDestinationTypes.Withdraw} -->
+		<!-- BANK WITHDRAWAL -->
+		<!-- <WithdrawConfig /> -->
+	{/if}
 {/if}

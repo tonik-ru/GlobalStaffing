@@ -450,6 +450,22 @@ export class Invoices {
 	};
 }
 
+export const recipientsGet = async (id: number, isClone = false) => {
+	const response = await fetch.POSTJSON('recipientsGet', { id: id, details: 1, status: id == -1 ? 0 : 1 });
+	let ret = { fullRecipient: {} as iGetRecipientsResult, recipient: {} as iAddress };
+	if (response.ok) {
+		const fullRecipient: iGetRecipientsResult = await response.json();
+		const recipient: iAddress = fullRecipient.recipients ? fullRecipient.recipients[0] : ({} as iAddress);
+		if (recipient !== undefined) {
+			if (isClone) {
+				recipient.id = -1;
+			}
+		}
+		ret = { fullRecipient, recipient };
+	}
+	return ret;
+};
+
 export class Recipient {
 	saveRecipient = async (recipient: any): Promise<boolean> => {
 		return await fetch.SAVEJSON('recipientSave', recipient).then((res) => {
@@ -459,21 +475,6 @@ export class Recipient {
 				return false;
 			}
 		});
-	};
-
-	loadNewRecipients = async (id: string | number, isClone = false) => {
-		const response = await fetch.POSTJSON('recipientsGet', { id: id, details: 1, status: id == -1 ? 0 : 1 });
-		if (response.ok) {
-			const fullRecipient = await response.json();
-			const recipient = fullRecipient.recipients ? fullRecipient.recipients[0] : undefined;
-			if (recipient !== undefined) {
-				if (isClone) {
-					recipient.id = -1;
-				}
-			}
-			return [fullRecipient, recipient];
-		}
-		return undefined;
 	};
 
 	searchPublicCompanies = async (recipient: any) => {

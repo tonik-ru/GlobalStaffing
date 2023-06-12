@@ -248,6 +248,7 @@ declare global {
 			modalOpen: boolean;
 			isNew: boolean;
 			qboExists: boolean;
+			editProfile: boolean;
 		};
 		objects: {
 			income: {

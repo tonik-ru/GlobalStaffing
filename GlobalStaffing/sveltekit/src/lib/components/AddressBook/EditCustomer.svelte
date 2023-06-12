@@ -136,7 +136,6 @@
 								disabled={$AddressBookInterface.objects.income.id !== -1 || $AddressBookInterface.objects.income.isClone == true}
 								bind:value={$AddressBookInterface.objects.income.incomingWallet}
 								required
-								pattern={addressPattern}
 								placeholder="Wallet"
 								className="col-8"
 								actionIcon={$AddressBookInterface.objects.income.incomingWallet !== '' && $AddressBookInterface.objects.income.id !== -1 ? 'eye' : null}
