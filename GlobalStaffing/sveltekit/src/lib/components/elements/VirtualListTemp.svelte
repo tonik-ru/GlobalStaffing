@@ -111,7 +111,7 @@
 		let y = 0;
 		while (i < items.length) {
 			const rowHeight = heightMap[i] || itemHeight;
-			if (y + rowHeight > scrollY + extraLoadOffset) {
+			if (y + rowHeight > scrollY - extraLoadOffset) {
 				start = i;
 				top = y;
 				break;
@@ -119,7 +119,6 @@
 			y += rowHeight;
 			i++;
 		}
-
 		while (i < items.length) {
 			y += heightMap[i] || itemHeight;
 			i++;
