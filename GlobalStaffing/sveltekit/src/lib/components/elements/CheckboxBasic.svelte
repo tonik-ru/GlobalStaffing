@@ -98,7 +98,7 @@
 	/* Style the checkmark/indicator */
 	.bbCB_b .checkmark:after {
 		top: calc(50% - 5px);
-		left: calc(50% -2.5px);
+		left: calc(50% - 2.5px);
 		width: 5px;
 		height: 10px;
 		border: solid var(--bg-primary-text);
