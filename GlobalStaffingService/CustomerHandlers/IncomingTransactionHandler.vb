@@ -401,11 +401,11 @@ Public Class IncomingTransactionHandler
                 End If
             End If
             pList.Add(New SqlParameter("@amount", CoinAmount))
-            If Customer.coinCode = If(bbCoin IsNot Nothing, eCoin.CoinCode, T.Coin.CoinCode) OrElse T.Coin.isCredit Then
-                pList.Add(New SqlParameter("@amountFiat", fromAmountFiat))
-            Else
-                pList.Add(New SqlParameter("@amountFiat", DBNull.Value))
-            End If
+            'If Customer.coinCode = If(bbCoin IsNot Nothing, eCoin.CoinCode, T.Coin.CoinCode) OrElse T.Coin.isCredit Then
+            pList.Add(New SqlParameter("@amountFiat", fromAmountFiat))
+            'Else
+            '    pList.Add(New SqlParameter("@amountFiat", DBNull.Value))
+            'End If
             'pList.Add(New SqlParameter("@type", 1))
             pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
             pList.Add(New SqlParameter("@createDate", T.BlockDate))
