@@ -58,7 +58,7 @@
 						{:else if criteria.dataType == 3 && criteria.group === 'range'}
 							{#if dataRangeCriteria.length && dataRangeCriteria.findIndex((i) => i.name === criteria.name) === 0}
 								<div class="reports_cols col-md-3 col-12 d-flex flex-1">
-									<Daterange label="Date Range" />
+									<Daterange label="Date Range" bind:startDate={dataRangeCriteria[0].value} bind:endDate={dataRangeCriteria[1].value} />
 								</div>
 							{/if}
 						{:else if criteria.dataType == 4}

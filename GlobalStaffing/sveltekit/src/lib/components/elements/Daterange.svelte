@@ -21,8 +21,7 @@
 	let refFrom: HTMLInputElement,
 		refTo: HTMLInputElement,
 		highlighterRef: any = null,
-		pickerFrom: Litepicker | null = null,
-		pickerTo: Litepicker | null = null,
+		picker: Litepicker | null = null,
 		startDateSelected = false,
 		id = 'datepicker-' + randomN,
 		highlighterId = id + '-highlighter',
@@ -60,7 +59,7 @@
 		_startDate = startDate;
 		_endDate = endDate;
 		// debugger;
-		pickerFrom = new Litepicker({
+		picker = new Litepicker({
 			element: refFrom,
 			elementEnd: refTo,
 			format: 'MM/DD/YYYY',
@@ -82,11 +81,6 @@
 			numberOfColumns: 2,
 			maxDate,
 			setup: (picker) => {
-				picker.on('show', () => {
-					if (pickerTo) {
-						pickerTo.hide();
-					}
-				});
 				// picker.on('preselect', (date1, date2) => {
 				// 	if ($device.desktop) {
 				// 		if (startDateSelected) {
@@ -182,18 +176,10 @@
 	{#if label}
 		<Label text={label} {tip} />
 	{/if}
-	<div class="d-flex flex-row b-1 b-r">
-		<input {id} tabindex="0" class="daterange-input form-control b-0 {componentClass} {size}" bind:this={refFrom} />
-		<input
-			{id}
-			tabindex="0"
-			class="daterange-input form-control b-0 {componentClass} {size}"
-			bind:this={refTo}
-			on:focus={() => {
-				pickerFrom?.hide();
-				pickerTo?.show();
-			}}
-		/>
+	<div class="d-flex flex-row jc-c ai-c b-1 b-r bg-white gap-2">
+		<input {id} tabindex="0" class="daterange-input form-control b-0 {componentClass} {size}" bind:this={refFrom} bind:value={startDate} />
+		<span class="bg-white">-</span>
+		<input {id} tabindex="0" class="daterange-input form-control b-0 {componentClass} {size}" bind:this={refTo} bind:value={endDate} />
 	</div>
 	<!-- <div id={highlighterId} class="daterange-highlighter b-r {componentClass}" bind:this={highlighterRef} /> -->
 </div>
@@ -211,26 +197,9 @@
 		--litepicker-button-cancel-color-bg: var(--bg-default) !important;
 		--litepicker-is-today-color: var(--litepicker-day-color) !important;
 	}
-	.daterange-highlighter {
-		display: none;
-		position: absolute;
-		width: 80px;
-		padding: 0;
-		font-size: 14px;
-		font-weight: 400;
-		line-height: 16px;
-		background: #0078d7;
-		color: white;
-		border: none;
-		pointer-events: none;
-		height: 5px;
-		z-index: 1;
-		bottom: 5px;
-	}
-	.daterange-input {
-		position: relative;
-		user-select: auto !important;
-		z-index: 0;
+
+	input:focus {
+		outline: 2px solid var(--bba-primary);
 	}
 
 	:global(.litepicker) {
