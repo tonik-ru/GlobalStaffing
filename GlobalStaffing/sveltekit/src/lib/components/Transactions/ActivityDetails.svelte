@@ -79,16 +79,22 @@
 				<span class="fs150 t-6 mb-1 lh-1">
 					{#if $TransactionDetailsInterface.transaction.outgoing}
 						<span class="d-flex flex-row ai-c">
-							-{FormatString.Currency($TransactionDetailsInterface.transaction.toAmount, { currency: $TransactionDetailsInterface.transaction.toCoinCode, forceCrypto: true, showCurrency: false })}
-							<SvgIcon coinCode={$TransactionDetailsInterface.transaction.toCoinCode} className="ms-1" />
+							{#if $TransactionDetailsInterface.transaction.toAmount && $TransactionDetailsInterface.transaction.fromAmount}
+								-{FormatString.Currency($TransactionDetailsInterface.transaction.toAmount, { currency: $TransactionDetailsInterface.transaction.toCoinCode, forceCrypto: true, showCurrency: false })}
+								<SvgIcon coinCode={$TransactionDetailsInterface.transaction.toCoinCode} className="ms-1" />
+							{:else}
+								-{FormatString.Currency($TransactionDetailsInterface.transaction.toAmount, { currency: $TransactionDetailsInterface.transaction.toCoinCode, forceCrypto: true })}
+							{/if}
 						</span>
 					{:else}
 						{FormatString.Currency($TransactionDetailsInterface.transaction.toAmount, { currency: $TransactionDetailsInterface.transaction.toCoinCode, forceCrypto: true })}
 					{/if}
 				</span>
-				<span class="fs90 mb-2 lh-1">
-					{FormatString.Currency($TransactionDetailsInterface.transaction.toAmountFiat)}
-				</span>
+				{#if $TransactionDetailsInterface.transaction.toAmount && $TransactionDetailsInterface.transaction.fromAmount}
+					<span class="fs90 mb-2 lh-1">
+						{FormatString.Currency($TransactionDetailsInterface.transaction.toAmountFiat)}
+					</span>
+				{/if}
 				<span class="fs110 t-6 mb-0 mt-2">
 					<span class="">
 						{$TransactionDetailsInterface.transaction.outgoing ? 'To' : 'From'}
@@ -158,24 +164,28 @@
 							{eTransferSpeed[$TransactionDetailsInterface.transaction.transactionSpeed]}
 						</td>
 					</tr>
-					<tr>
-						<td class="text-muted">Complete Time:</td>
-						<td>
-							{ticksToTime($TransactionDetailsInterface.transaction.timeToComplete)}
-						</td>
-					</tr>
-					<tr>
-						<td class="text-muted">From Amount:</td>
-						<td>
-							{FormatString.Currency($TransactionDetailsInterface.transaction.fromAmount, { currency: $TransactionDetailsInterface.transaction.fromCoinCode, forceCrypto: true })}
-						</td>
-					</tr>
-					<tr>
-						<td class="text-muted">To Amount:</td>
-						<td>
-							{FormatString.Currency($TransactionDetailsInterface.transaction.toAmount, { currency: $TransactionDetailsInterface.transaction.toCoinCode, forceCrypto: true })}
-						</td>
-					</tr>
+					{#if $TransactionDetailsInterface.transaction.timeToComplete !== 0}
+						<tr>
+							<td class="text-muted">Complete Time:</td>
+							<td>
+								{ticksToTime($TransactionDetailsInterface.transaction.timeToComplete)}
+							</td>
+						</tr>
+					{/if}
+					{#if $TransactionDetailsInterface.transaction.toAmount && $TransactionDetailsInterface.transaction.fromAmount}
+						<tr>
+							<td class="text-muted">From Amount:</td>
+							<td>
+								{FormatString.Currency($TransactionDetailsInterface.transaction.fromAmount, { currency: $TransactionDetailsInterface.transaction.fromCoinCode, forceCrypto: true })}
+							</td>
+						</tr>
+						<tr>
+							<td class="text-muted">To Amount:</td>
+							<td>
+								{FormatString.Currency($TransactionDetailsInterface.transaction.toAmount, { currency: $TransactionDetailsInterface.transaction.toCoinCode, forceCrypto: true })}
+							</td>
+						</tr>
+					{/if}
 					<tr>
 						<td class="text-muted">Network:</td>
 						<td>
@@ -197,7 +207,7 @@
 						</tr>
 					{/if}
 					<tr>
-						<td class="text-muted">Wallet Balance:</td>
+						<td class="text-muted">Running Balance:</td>
 						<td>
 							{FormatString.Currency($TransactionDetailsInterface.transaction.runningBalance)}
 						</td>

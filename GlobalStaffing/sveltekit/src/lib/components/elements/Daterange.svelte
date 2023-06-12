@@ -1,9 +1,3 @@
-<!--
-    BBA Daterange Picker
-    Developer: Kawsar Ahmed
-    Example of use:
-        <Daterange maxYear={12} label="From Date" />
--->
 <script lang="ts">
 	import Litepicker from 'litepicker';
 	import 'litepicker/dist/plugins/ranges';
@@ -24,9 +18,11 @@
 		size: string = 'lg', // lg, md
 		preset: string | number | null = null;
 
-	let ref: any = null,
+	let refFrom: HTMLInputElement,
+		refTo: HTMLInputElement,
 		highlighterRef: any = null,
-		picker: Litepicker | null = null,
+		pickerFrom: Litepicker | null = null,
+		pickerTo: Litepicker | null = null,
 		startDateSelected = false,
 		id = 'datepicker-' + randomN,
 		highlighterId = id + '-highlighter',
@@ -64,61 +60,57 @@
 		_startDate = startDate;
 		_endDate = endDate;
 		// debugger;
-		const element = document.getElementById(id);
-		if (element) {
-			picker = new Litepicker({
-				element,
-				format: 'MM/DD/YYYY',
-				plugins: ['mobilefriendly', range],
-				startDate: _startDate ? _startDate : _today,
-				endDate: _endDate ? _endDate : undefined,
-				autoApply: true,
-				// autoRefresh: true,
-				dropdowns: {
-					minYear: _minYear,
-					maxYear: _maxYear,
-					years: true,
-					months: true
-				},
-				singleMode: false,
-				numberOfMonths: $device.desktop ? 2 : 1,
-				numberOfColumns: $device.desktop ? 2 : 1,
-				maxDate,
-				setup: (picker) => {
-					picker.on('preselect', (date1, date2) => {
-						if ($device.desktop) {
-							if (startDateSelected) {
-								startDateSelected = false;
-								changeHighlighterText();
-							} else if (date2 === undefined) {
-								picker.setDateRange(startDate, date1);
-								picker.hide();
-							}
-						}
-					});
-					picker.on('selected', (date1, date2) => {
-						startDate = date1;
-						endDate = date2;
-					});
-					picker.on('hide', () => {
-						if ($device.desktop) changeHighlighterText(false);
-					});
-				}
-			});
-			if (preset && typeof preset != 'number' && presets[preset]) {
-				picker.setDateRange(presets[preset][0], presets[preset][1]);
-			}
-			if (preset && typeof preset == 'number') {
-				picker.setDateRange(_today, new Date(new Date().setDate(_today.getDate() + preset)).toLocaleDateString('en-US'));
-			}
+		pickerFrom = new Litepicker({
+			element: refFrom,
+			elementEnd: refTo,
+			format: 'MM/DD/YYYY',
+			plugins: ['mobilefriendly', 'ranges'],
+			startDate: _startDate ? _startDate : _today,
+			endDate: _endDate ? _endDate : undefined,
+			autoApply: true,
+			allowRepick: true,
 
-			// if ($device.desktop) {
-			// 	const computed = getComputedStyle(ref);
-			// 	const height = ref.clientHeight - parseInt(computed.paddingTop) - parseInt(computed.paddingBottom);
-			// 	// highlighterRef.style.height = height + 'px';
-			// 	// highlighterRef.style.bottom = (ref.offsetHeight - height) / 2 + 'px';
-			// }
-		}
+			autoRefresh: true,
+			dropdowns: {
+				minYear: _minYear,
+				maxYear: _maxYear,
+				years: true,
+				months: true
+			},
+			singleMode: false,
+			numberOfMonths: 2,
+			numberOfColumns: 2,
+			maxDate,
+			setup: (picker) => {
+				picker.on('show', () => {
+					if (pickerTo) {
+						pickerTo.hide();
+					}
+				});
+				// picker.on('preselect', (date1, date2) => {
+				// 	if ($device.desktop) {
+				// 		if (startDateSelected) {
+				// 			startDateSelected = false;
+				// 			changeHighlighterText();
+				// 		} else if (date2 === undefined) {
+				// 			picker.setDateRange(startDate, date1);
+				// 			picker.hide();
+				// 		}
+				// 	}
+				// });
+				picker.on('selected', (date1, date2) => {
+					startDate = date1;
+					endDate = date2;
+				});
+			}
+		});
+
+		// if (preset && typeof preset != 'number' && presets[preset]) {
+		// 	picker.setDateRange(presets[preset][0], presets[preset][1]);
+		// }
+		// if (preset && typeof preset == 'number') {
+		// 	picker.setDateRange(_today, new Date(new Date().setDate(_today.getDate() + preset)).toLocaleDateString('en-US'));
+		// }
 	});
 
 	$: {
@@ -136,62 +128,74 @@
 		}
 	}
 
-	const handleFocus = () => {
-		if ($device.desktop) {
-			ref.setSelectionRange(0, 0);
-			ref.focus();
-			handleMouseUp();
-			// if (picker && !picker.isShowning()) ref.click(); // yangqs
-		}
-	};
+	// const handleFocus = () => {
+	// 	if ($device.desktop) {
+	// 		ref.setSelectionRange(0, 0);
+	// 		ref.focus();
+	// 		handleMouseUp();
+	// 		// if (picker && !picker.isShowning()) ref.click(); // yangqs
+	// 	}
+	// };
 
-	const handleKeyDown = (event: any) => {
-		if ($device.desktop && event.key == 'Tab') {
-			if (picker) picker.hide();
-		}
-	};
+	// const handleKeyDown = (event: any) => {
+	// 	if ($device.desktop && event.key == 'Tab') {
+	// 		if (picker) picker.hide();
+	// 	}
+	// };
 
-	const handleMouseUp = () => {
-		if ($device.desktop) {
-			if (ref.selectionEnd < ref.value.indexOf('-')) {
-				startDateSelected = true;
-			} else {
-				startDateSelected = false;
-			}
-			changeHighlighterText();
-		}
-		// if (picker) {
-		// 	let startD = ref.value.split('-')[0].trim();
-		// 	let endD = ref.value.split('-')[1].trim();
-		// }
-	};
+	// const handleMouseUp = () => {
+	// 	if ($device.desktop) {
+	// 		if (ref.selectionEnd < ref.value.indexOf('-')) {
+	// 			startDateSelected = true;
+	// 		} else {
+	// 			startDateSelected = false;
+	// 		}
+	// 		changeHighlighterText();
+	// 	}
+	// 	// if (picker) {
+	// 	// 	let startD = ref.value.split('-')[0].trim();
+	// 	// 	let endD = ref.value.split('-')[1].trim();
+	// 	// }
+	// };
 
-	const changeHighlighterText = (highlight = true) => {
-		if (highlight) {
-			const value = ref.value;
-			const hypenIndex = value.indexOf('-');
-			if (startDateSelected) {
-				// highlighterRef.innerHTML = value.substring(0, hypenIndex - 1);
-				highlighterRef.style.left = '16px';
-			} else {
-				// highlighterRef.innerHTML = value.substring(hypenIndex + 1);
-				highlighterRef.style.left = '102px';
-			}
-			highlighterRef.style.display = 'flex';
-		} else {
-			// highlighterRef.innerHTML = '';
-			highlighterRef.style.display = 'none';
-		}
-	};
+	// const changeHighlighterText = (highlight = true) => {
+	// 	if (highlight) {
+	// 		const value = ref.value;
+	// 		const hypenIndex = value.indexOf('-');
+	// 		if (startDateSelected) {
+	// 			// highlighterRef.innerHTML = value.substring(0, hypenIndex - 1);
+	// 			highlighterRef.style.left = '16px';
+	// 		} else {
+	// 			// highlighterRef.innerHTML = value.substring(hypenIndex + 1);
+	// 			highlighterRef.style.left = '102px';
+	// 		}
+	// 		highlighterRef.style.display = 'flex';
+	// 	} else {
+	// 		// highlighterRef.innerHTML = '';
+	// 		highlighterRef.style.display = 'none';
+	// 	}
+	// };
 </script>
 
 <!-- svelte-ignore a11y-no-noninteractive-tabindex -->
-<div tabindex="0" class="bbDaterange {className}" on:focus={handleFocus} on:keydown={handleKeyDown}>
+<div tabindex="0" class="bbDaterange d-flex flex-column {className} ">
 	{#if label}
 		<Label text={label} {tip} />
 	{/if}
-	<div id={highlighterId} class="daterange-highlighter b-r {componentClass}" bind:this={highlighterRef} />
-	<input {id} tabindex="-1" class="daterange-input form-control {componentClass} {size}" bind:this={ref} on:mouseup={handleMouseUp} on:keydown={handleMouseUp} />
+	<div class="d-flex flex-row b-1 b-r">
+		<input {id} tabindex="0" class="daterange-input form-control b-0 {componentClass} {size}" bind:this={refFrom} />
+		<input
+			{id}
+			tabindex="0"
+			class="daterange-input form-control b-0 {componentClass} {size}"
+			bind:this={refTo}
+			on:focus={() => {
+				pickerFrom?.hide();
+				pickerTo?.show();
+			}}
+		/>
+	</div>
+	<!-- <div id={highlighterId} class="daterange-highlighter b-r {componentClass}" bind:this={highlighterRef} /> -->
 </div>
 
 <style>

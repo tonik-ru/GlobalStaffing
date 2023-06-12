@@ -61,8 +61,8 @@ Public Class restReports
                     R.creterias(0).value = A.ID
                 End If
             Next
-            R.creterias.Add(New ReportCriteria With {.id = 2, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1)})
-            R.creterias.Add(New ReportCriteria With {.id = 3, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
+            R.creterias.Add(New ReportCriteria With {.id = 2, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .group = "range", .value = New DateTime(Today.Year, 1, 1)})
+            R.creterias.Add(New ReportCriteria With {.id = 3, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .group = "range", .value = Today})
             R.creterias.Add(New ReportCriteria With {.id = 4, .name = "Monthly Breakdown", .dataType = ReportCriteria.eCriteriaDataType.Checkbox, .value = 1})
 
             R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})

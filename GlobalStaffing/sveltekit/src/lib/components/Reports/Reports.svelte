@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { SvgIcon, Dropdown, Dropzone, Input, ToggleSwitch, Tags, Step, Label, Button, ModalHandler, Context, Grid, VirtualList } from '$lib/services/elements';
+	import { SvgIcon, Dropdown, Dropzone, Input, ToggleSwitch, Tags, Step, Label, Button, ModalHandler, Context, Grid, Daterange } from '$lib/services/elements';
 	import PageTitle from '../PageTitle.svelte';
 	import { Reports, ReportsInterface } from './services';
 	import { ActivityLoader } from '$lib/services/loaders';
@@ -21,6 +21,8 @@
 	onDestroy(() => {
 		core.clearStore();
 	});
+
+	$: dataRangeCriteria = $ReportsInterface?.reports?.buildUI?.creterias ? $ReportsInterface.reports.buildUI.creterias.filter((i) => i.group === 'range') : [];
 </script>
 
 {#if isMounted}
@@ -39,18 +41,28 @@
 			<div class="flex-1">
 				<div class="g-2" class:row={$device.desktop}>
 					{#each $ReportsInterface.reports.buildUI.creterias as criteria}
-						<div class="reports_cols col-md-3 col-12 d-flex flex-1">
-							{#if criteria.dataType == 1}
+						{#if criteria.dataType == 1}
+							<div class="reports_cols col-md-3 col-12 d-flex flex-1">
 								{#if criteria.name == 'Transaction ID'}
 									<Input placeholder={_.GetLabel('pTranID')} label={criteria.name} required={criteria.required} bind:value={criteria.value} preventPattern={Regex.digitsOnly()} />
 								{:else}
 									<Input label={criteria.name} required={criteria.required} bind:value={criteria.value} />
 								{/if}
-							{:else if criteria.dataType == 2}
-								m
-							{:else if criteria.dataType == 3}
+							</div>
+						{:else if criteria.dataType == 2}
+							m
+						{:else if criteria.dataType == 3 && criteria.group !== 'range'}
+							<div class="reports_cols col-md-3 col-12 d-flex flex-1">
 								<Input label={criteria.name} type="date" required={criteria.required} bind:value={criteria.value} />
-							{:else if criteria.dataType == 4}
+							</div>
+						{:else if criteria.dataType == 3 && criteria.group === 'range'}
+							{#if dataRangeCriteria.length && dataRangeCriteria.findIndex((i) => i.name === criteria.name) === 0}
+								<div class="reports_cols col-md-3 col-12 d-flex flex-1">
+									<Daterange label="Date Range" />
+								</div>
+							{/if}
+						{:else if criteria.dataType == 4}
+							<div class="reports_cols col-md-3 col-12 d-flex flex-1">
 								<Dropdown
 									search
 									label={criteria.name}
@@ -61,17 +73,19 @@
 									bind:selectedValue={criteria.value}
 									forceDefault={[{ ID: criteria.dataValues[0].ID, Value: criteria.dataValues[0].Value }]}
 								/>
-							{:else if criteria.dataType == 5}
-								m
-							{:else if criteria.dataType == 6}
+							</div>
+						{:else if criteria.dataType == 5}
+							m
+						{:else if criteria.dataType == 6}
+							<div class="reports_cols col-md-3 col-12 d-flex flex-1">
 								<div class="d-flex flex-column">
 									<Label text={criteria.name} />
 									<div class="my-auto">
 										<ToggleSwitch bind:value={criteria.value} />
 									</div>
 								</div>
-							{/if}
-						</div>
+							</div>
+						{/if}
 					{/each}
 				</div>
 			</div>

@@ -454,14 +454,13 @@
 		}}
 	>
 		{#if $Assets.length > 0}
-			<VirtualList
+			<VirtualListTemp
 				itemClass="ffff"
 				activeItemClass="ffff2"
 				className="g-r c-p"
 				topElementClass="g-r"
 				bottomElementClass="g-r"
 				items={$Assets}
-				extraLoadOffset={700}
 				let:item
 				let:index
 				bind:start
@@ -669,7 +668,7 @@
 						</div>
 					</div>
 				{/if}
-			</VirtualList>
+			</VirtualListTemp>
 		{/if}
 	</Grid>
 {:else}
