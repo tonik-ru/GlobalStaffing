@@ -9,6 +9,7 @@ import HoverMenu from '$lib/components/elements/HoverMenu.svelte';
 import Dropdown from '$lib/components/elements/Dropdown.svelte';
 import DropdownGroup from '$lib/components/elements/DropdownGroup.svelte';
 import TextArea from '$lib/components/elements/TextArea.svelte';
+import Text from '$lib/components/elements/Text.svelte';
 import ToggleButton from '$lib/components/elements/ToggleButton.svelte';
 import Toggle from '$lib/components/elements/Toggle.svelte';
 import ToggleSwitch from '$lib/components/elements/ToggleSwitch.svelte';
@@ -90,6 +91,7 @@ export {
 	DropdownGroup,
 	Modal,
 	TextArea,
+	Text,
 	ToggleButton,
 	Toggle,
 	ToggleSwitch,

@@ -61,6 +61,7 @@ class PaymentMethodsObjects {
 }
 
 class PaymentMethods extends PaymentMethodsObjects {
+	_permissions = get(permissions);
 	ui = {
 		startingType: 0,
 		wizardType: 0,
@@ -76,7 +77,7 @@ class PaymentMethods extends PaymentMethodsObjects {
 			initial: [
 				{ text: 'Transfer', value: 0, icon: 'exchange' },
 				{ text: 'Pay', value: 1, icon: 'bolt' },
-				{ text: 'Withdraw', value: 2, icon: 'bank' }
+				{ text: 'Withdraw', value: 2, icon: 'bank', visibility: this._permissions.bankWithdrawal }
 			],
 			// payOptions: [
 			// 	{ text: 'Crypto', value: 1, icon: 'exchange' },

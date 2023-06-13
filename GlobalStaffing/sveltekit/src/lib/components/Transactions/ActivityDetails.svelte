@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { eProfileTypes, eTransactionType, eTransferSpeed } from '$lib/services/misc/types';
+	import { eProfileTypes, eTransactionType, eTransferSpeed, eTransactionStatus } from '$lib/services/misc/types';
 	import { onMount } from 'svelte';
 	import { SvgIcon, Button, Context, Table, Note, Grid, Link, Label, Progress, Modal, WalletAddress } from '$lib/services/elements';
 	import { FormatString, ticksToTime } from '$lib/services/utilities/format';
@@ -48,10 +48,6 @@
 	};
 
 	type TransactionProgressKeys = keyof typeof transaction_progress;
-
-	const getProgress = () => {
-		return transaction_progress[$TransactionDetailsInterface.transaction.processStateText.toLowerCase() as TransactionProgressKeys] || 25;
-	};
 </script>
 
 {#if $TransactionDetailsInterface.open}
@@ -72,7 +68,12 @@
 				<h4>Transaction Details</h4>
 			{/if}
 			<TransactionStatus transaction={$TransactionDetailsInterface.transaction} />
-			<Progress className="trans_p_prog mt-4 mt-md-3" animated progress={getProgress()} />
+			<Progress
+				className="trans_p_prog mt-4 mt-md-3"
+				animated
+				confirmStatus={$TransactionDetailsInterface.transaction.confirmStatus}
+				progress={$TransactionDetailsInterface.transaction.processState}
+			/>
 		</div>
 		<div class="d-flex flex-column gap-3 p-2 p-md-0">
 			<div class="d-flex flex-column">
@@ -82,7 +83,7 @@
 							{#if $TransactionDetailsInterface.transaction.toAmount && $TransactionDetailsInterface.transaction.fromAmount}
 								-{FormatString.Currency($TransactionDetailsInterface.transaction.toAmount, { currency: $TransactionDetailsInterface.transaction.toCoinCode, forceCrypto: true, showCurrency: false })}
 								<SvgIcon coinCode={$TransactionDetailsInterface.transaction.toCoinCode} className="ms-1" />
-							{:else}
+							{:else if $TransactionDetailsInterface.transaction.toAmount}
 								-{FormatString.Currency($TransactionDetailsInterface.transaction.toAmount, { currency: $TransactionDetailsInterface.transaction.toCoinCode, forceCrypto: true })}
 							{/if}
 						</span>

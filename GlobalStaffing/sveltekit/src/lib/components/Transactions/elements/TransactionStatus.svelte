@@ -8,17 +8,17 @@
 
 <div class="d-flex flex-row gap-2 ns">
 	{#if !transaction.lastError}
-		<SvgIcon icon={transaction.processState === eTransactionStatus.Complete ? 'check-circle-green' : 'nopack/animated-fixed-loader'} />
+		{#if transaction.confirmStatus === eTransactionStatus.Cancelled}
+			<SvgIcon icon="warning-black" className="text-warning" />
+		{:else if transaction.confirmStatus === eTransactionStatus.Complete}
+			<SvgIcon icon="check-circle-green" />
+		{:else}
+			<SvgIcon icon="nopack/animated-fixed-loader" />
+		{/if}
 	{:else}
 		<SvgIcon icon="warning-red" />
 	{/if}
 	<span class="t-6">
-		{#if transaction.processStateText && transaction.processState === eTransactionStatus.Unknown}
-			{transaction.processStateText}
-		{:else if eTransactionStatuses[transaction.processState] !== undefined}
-			{eTransactionStatuses[transaction.processState]}
-		{:else}
-			Processing
-		{/if}
+		{transaction.processStateText}
 	</span>
 </div>

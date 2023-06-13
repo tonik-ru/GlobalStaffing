@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Input, Button, Context, Dropdown, Progress, Grid, Daterange, SectionReveal, Label } from '$lib/services/elements';
+	import { Input, Button, Context, Dropdown, Progress, Grid, Daterange, SectionReveal, Label, Text } from '$lib/services/elements';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { device } from '$lib/services/utilities/general';
 	import _ from '$lib/services/utilities/languages';
@@ -64,6 +64,7 @@
 				autocomplete="off"
 				placeholder={_.GetLabel('pTranID')}
 				bind:value={$TransactionsInterface.ui.txtID}
+				on:enterKey={() => core.search(2)}
 			/>
 		</div>
 	</div>
@@ -173,7 +174,7 @@
 			{/if}
 		</div>
 
-		<Grid search dynamicHeaders={$TransactionsInterface.debitGridHeaders} mobileFlex={false} tabletColumnsIndex="0,1,2,3,4,5,11" mobileColumnsIndex="0,1,2,11">
+		<Grid search dynamicHeaders={$TransactionsInterface.debitGridHeaders} componentClass="tlf" mobileFlex={false} tabletColumnsIndex="0,1,2,3,4,5,11" mobileColumnsIndex="0,1,2,11">
 			{#each $TransactionsInterface.debitTransactions as item}
 				<div class="g-r c-p" on:click={(node) => handleActivityDetails(item, node)} on:keyup={(node) => handleActivityDetails(item, node)}>
 					{#if !$TransactionsInterface.debit.gridByAccountType || $TransactionsInterface.debit.gridByAccountType == 1 || $TransactionsInterface.debit.gridByAccountType == 2 || $TransactionsInterface.debit.gridByAccountType == 3}
@@ -218,24 +219,42 @@
 							{/if}
 						</div>
 						<div class="g-c trans_status">
-							<div class="d-flex flex-column">
+							<div class="d-flex flex-column wfc">
 								<span class="db lh-1 fs85 text-muted nowrap">
 									{item.processStateText}
 								</span>
 								{#if item.processState != 2 && item.processState != 3}
-									<Progress className="trans_p_prog mb-1" progress={item.processState} />
+									<Progress className="trans_p_prog mb-1" progress={item.processState} confirmStatus={item.confirmStatus} />
 								{/if}
 								{#if item.allowCancel}
 									<Button text={_.GetLabel('Cancel Payment')} kind="default" size="xxs" className="round p-1 as-s btn-w1" icon="close" iconSize={8} onClick={() => core.cancelTransaction(item.ID)} />
 								{/if}
 							</div>
 						</div>
-						<div class="g-c trans_fromFiat">-{FormatString.Currency(item.fromAmountFiat)}</div>
-						<div class="g-c trans_toFiat">{FormatString.Currency(item.toAmountFiat)}</div>
-						<div class="g-c trans_toCoinCode">{`${item.toAmount} ${item.toCoinCode}`}</div>
+						<div class="g-c trans_fromFiat">
+							{#if item.fromAmount && item.toAmount}
+								-{FormatString.Currency(item.fromAmountFiat)}
+							{:else}
+								--
+							{/if}
+						</div>
+						<div class="g-c trans_toFiat">
+							{#if item.fromAmount && item.toAmount}
+								{FormatString.Currency(item.toAmountFiat)}
+							{:else}
+								--
+							{/if}
+						</div>
+						<div class="g-c trans_toCoinCode">
+							{#if item.fromAmount && item.toAmount}
+								{`${item.toAmount} ${item.toCoinCode}`}
+							{:else}
+								--
+							{/if}
+						</div>
 						<!-- <div class="g-c trans_balance">{FormatString.Currency(item.runningBalance)}</div> -->
 						{#if $TransactionsInterface.debit.headerRules.showNote}
-							<div class="g-c text-break trans_note">{item.notes}</div>
+							<div class="g-c text-break trans_note fs90"><Text text={item.notes} cutAt={100} /></div>
 						{/if}
 						<div class="g-c action">
 							<Context

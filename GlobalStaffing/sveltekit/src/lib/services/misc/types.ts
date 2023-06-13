@@ -44,6 +44,19 @@ export const eTransactionStatuses = {
 	'8': 'Completing',
 	'9': 'Completing' //Cleanup
 };
+export enum eTransactionStatus {
+	AdminConfirmation = -1,
+	Unknown = 0,
+	Pending = 1,
+	Complete = 2,
+	Cancelled = 3,
+	Processing = 4,
+	ProcessingInt = 5,
+	Step6 = 6,
+	Step7 = 7,
+	SentToDestination = 8,
+	bbBurn = 9
+}
 
 export enum eExchangeTypes {
 	Binance = 1,
@@ -313,20 +326,6 @@ export enum eKYCDocType {
 	Identity_Card = 3,
 	Company_Identification = 4,
 	Beneficial_Owners = 5
-}
-
-export enum eTransactionStatus {
-	AdminConfirmation = -1,
-	Unknown = 0,
-	Pending = 1,
-	Complete = 2,
-	Cancelled = 3,
-	Processing = 4,
-	ProcessingInt = 5,
-	Step6 = 6,
-	Step7 = 7,
-	SentToDestination = 8,
-	bbBurn = 9
 }
 
 export enum eTransactionType {

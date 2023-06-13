@@ -5,11 +5,14 @@
        
 -->
 <script lang="ts">
+	import { eTransactionStatus } from '$lib/services/misc/types';
+
 	export const height = 3,
 		min = 0,
 		max = 100;
 
 	export let progress = 25,
+		confirmStatus: eTransactionStatus | undefined = undefined,
 		className = '',
 		kind = 'primary',
 		animated = true,
@@ -21,15 +24,34 @@
 		kind = 'success';
 	}
 
+	if (!$$props.kind && confirmStatus !== undefined) {
+		switch (confirmStatus) {
+			case eTransactionStatus.Complete:
+				kind = 'success';
+				break;
+			case eTransactionStatus.Cancelled:
+				kind = 'warning';
+				break;
+			case eTransactionStatus.Pending:
+				kind = 'primary';
+				break;
+			default:
+				kind = 'primary';
+				break;
+		}
+	}
+
 	let randomSpeed = Number(Math.abs(Math.random() * (0.6 - 0.1 + 0.1) + 0.1).toFixed(2));
 </script>
 
-<div class="progress w100 b-r {className}" style="height: {height}px;" class:animated={animated && progress < 100}>
-	<div class="progress-bar b-r bg-{kind}" role="progressbar" style="width: {progress}%;" aria-valuenow={progress} data-valuemin={min} data-valuemax={max} />
-	{#if animated && progress < 100}
-		<div class="progress-animation force-gpu b-r bg-{kind}" style="height: {height}px; animation-duration: {speed - randomSpeed}s" />
-	{/if}
-</div>
+{#if progress}
+	<div class="progress w100 b-r {className}" style="height: {height}px;" class:animated={animated && progress < 100}>
+		<div class="progress-bar b-r bg-{kind}" role="progressbar" style="width: {progress}%;" aria-valuenow={progress} data-valuemin={min} data-valuemax={max} />
+		{#if animated && progress < 100}
+			<div class="progress-animation force-gpu b-r bg-{kind}" style="height: {height}px; animation-duration: {speed - randomSpeed}s" />
+		{/if}
+	</div>
+{/if}
 
 <style>
 	.progress {

@@ -1257,6 +1257,33 @@ declare global {
 		ThemeId: number;
 	}
 
+	type tProcessStateText =
+		| 'Scheduled'
+		| 'Cancelling'
+		| 'Transfer Started'
+		| 'Preparing Wallet'
+		| 'Preparing Transfer'
+		| 'Transferring to Wallet'
+		| 'Preparing Reserve'
+		| 'Internal Transfer'
+		| 'Transferring Reserve'
+		| 'Transferring to Exchange'
+		| 'Internal Ledger sync'
+		| 'Confirming Transfer'
+		| 'Transferring to Exchange'
+		| 'Exchanging'
+		| 'Withdrawing from Exchange'
+		| 'Withdrawing from Exchange'
+		| 'Waiting to Withdraw to Bank'
+		| 'Withdrawing to Bank'
+		| 'Completing Transfer'
+		| 'Completing Transfer'
+		| 'Cancelled'
+		| 'unknown'
+		| 'Waiting Admin Confirmation'
+		| 'Waiting for Gas Station'
+		| 'Refilling Escrow Account';
+
 	interface iTransactionView1 extends iTransactionViewBank {
 		ID: number;
 		scheduleID: number;
@@ -1314,7 +1341,7 @@ declare global {
 		Account: iAccountView1;
 
 		processState: number;
-		processStateText: string;
+		processStateText: tProcessStateText;
 		etaText: string;
 		allowCancel: boolean;
 		allowExpedite: boolean;

@@ -780,6 +780,7 @@
     <Content Include="src\lib\components\elements\Table.svelte" />
     <Content Include="src\lib\components\elements\Tabs.svelte" />
     <Content Include="src\lib\components\elements\Tags.svelte" />
+    <Content Include="src\lib\components\elements\Text.svelte" />
     <Content Include="src\lib\components\elements\TextArea.svelte" />
     <Content Include="src\lib\components\elements\Ticket.svelte" />
     <Content Include="src\lib\components\elements\TicketsGroup.svelte" />
