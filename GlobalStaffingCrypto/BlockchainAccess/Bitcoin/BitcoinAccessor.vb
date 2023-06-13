@@ -527,7 +527,7 @@ Namespace BlockchainAccess.Bitcoin
             Return Task.FromResult(GetWalletAddress(pk))
         End Function
 
-        Public Async Function GetFeeRates() As Task(Of Dictionary(Of String, BigInteger)) Implements IBlockchainAccess.GetFeeRates
+        Public Overridable Async Function GetFeeRates() As Task(Of Dictionary(Of String, BigInteger)) Implements IBlockchainAccess.GetFeeRates
             Dim client = GetRpcClient()
             Dim height = Await Executor.ExecuteWithRetryAsync(Function() GetBlockCount(), 3).ConfigureAwait(False)
             Dim response = Await client.SendCommandAsync("getblockstats", height).ConfigureAwait(False)

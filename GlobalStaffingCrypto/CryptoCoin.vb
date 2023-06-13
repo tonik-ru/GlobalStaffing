@@ -15,6 +15,7 @@ Public Class CryptoCoin
     Public Const NetworkBB As String = "BB"
     Public Const NetworkZil As String = "ZIL"
     Public Const NetworkEtc As String = "ETC"
+    Public Const NetworkDoge As String = "DOGE"
 
     Private _CoinCode As String
     Public Property ContractAddress As String
@@ -96,6 +97,10 @@ Public Class CryptoCoin
         Return String.Compare(Network, NetworkEtc, True) = 0
     End Function
 
+    Public Function isDogeBlockchain() As Boolean
+        Return String.Compare(Network, NetworkDoge, True) = 0
+    End Function
+
     Public Function isStableCoin() As Boolean
         Select Case CoinCode.ToLower
             Case "usdc", "usdt", "tusd", "pax", "dai", "eurs", "usdk", "busd", "paxg", "bitcny", "gusd", "usds", "bbusdc", "bbusdt"
@@ -147,18 +152,6 @@ Public Class CryptoCoin
         Return String.Compare(CoinCode, other.CoinCode)
     End Function
 
-    Public ReadOnly Property Blockchain As ExchangeService.Blockchain
-        Get
-            If isBtcBlockchain() Then Return ExchangeService.Blockchain.BTC
-            If isbbEthBlockchain() Then Return ExchangeService.Blockchain.BBMainNet
-            If isEthBlockchain() Then Return ExchangeService.Blockchain.EthereumMainnet
-            If isMoneroBlockchain() Then Return ExchangeService.Blockchain.Monero
-            If isTronBlockchain() Then Return ExchangeService.Blockchain.Tron
-            'If isStellarBlockchain() Then Return ExchangeService.Blockchain.Stellar 
-            Return ExchangeService.Blockchain.None
-        End Get
-    End Property
-
     Public ReadOnly Property IsNative As Boolean
         Get
             Return ((CoinCode = "ETH" AndAlso isEthBlockchain()) OrElse
@@ -166,7 +159,8 @@ Public Class CryptoCoin
                 (CoinCode = "TRX" AndAlso isTronBlockchain()) OrElse
                 (CoinCode = "LTC" AndAlso isLtcBlockchain()) OrElse
                 (CoinCode = "ZIL" AndAlso isZilBlockchain()) OrElse
-                (CoinCode = "ETC" AndAlso isEtcBlockchain())) AndAlso
+                (CoinCode = "ETC" AndAlso isEtcBlockchain()) OrElse
+                (CoinCode = "DOGE" AndAlso isDogeBlockchain())) AndAlso
                 (Not isWyreBlockchain()) AndAlso
                 (Not isbbEthBlockchain())
         End Get
@@ -180,6 +174,7 @@ Public Class CryptoCoin
             If isLtcBlockchain() Then Return "LTC"
             If isZilBlockchain() Then Return "ZIL"
             If isEtcBlockchain() Then Return "ETC"
+            If isDogeBlockchain() Then Return "DOGE"
             'If isbbEthBlockchain() Then Return "???"
             Return Nothing
         End Get

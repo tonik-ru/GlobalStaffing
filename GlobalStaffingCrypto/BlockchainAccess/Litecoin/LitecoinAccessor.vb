@@ -1,4 +1,5 @@
-﻿
+﻿Option Strict On
+
 Imports BitcoreClient
 
 Namespace BlockchainAccess.Litecoin

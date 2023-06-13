@@ -28,11 +28,11 @@ Public Class Crypto
     Shared Sub New()
         SafeRegisterAccessor(CryptoCoin.NetworkTron, Function() BlockchainAccessorFactory.GetTronAccessor())
         SafeRegisterAccessor(CryptoCoin.NetworkStellar, Function() BlockchainAccessorFactory.GetStellarAccessor())
-        'SafeRegisterAccessor(CryptoCoin.NetworkWyre, Function() BlockchainAccessorFactory.GetWyreAccessor())
         SafeRegisterAccessor(CryptoCoin.NetworkLtc, Function() BlockchainAccessorFactory.GetLitecoinAccessor())
         'SafeRegisterAccessor(CryptoCoin.NetworkBtc, Function() BlockchainAccessorFactory.GetBitcoinAccessor())
         SafeRegisterAccessor(CryptoCoin.NetworkZil, Function() BlockchainAccessorFactory.GetZillliqaAccessor())
         SafeRegisterAccessor(CryptoCoin.NetworkEtc, Function() BlockchainAccessorFactory.GetEtcAccessor())
+        SafeRegisterAccessor(CryptoCoin.NetworkDoge, Function() BlockchainAccessorFactory.GetDogeAccessor())
 
         wyreApiKeyService = ServiceFactory.GetService(Of IWyreApiKeyService)()
         RegisterWyreAccessors()
@@ -897,7 +897,7 @@ Public Class Crypto
             source = New ExchangeService.WalletAccount With {
             .Address = fromWallet.address,
             .PrivateKey = fromWallet.privateKey,
-            .Blockchain = fromWallet.coin.Blockchain
+            .Blockchain = GetTesBlockchain(fromWallet.coin)
             }
             Addresses.Add(New AddressInfo With {.Address = fromWallet.address, .Tag = fromWallet.Tag})
             FundsSource = FundsSource.Wallet
@@ -1000,15 +1000,16 @@ Public Class Crypto
     End Function
 
     Private Shared Function GetTesBlockchain(coin As CryptoCoin) As Blockchain
-        If coin.isBtcBlockchain() Then
-            Return Blockchain.BTC
-        ElseIf coin.isEthBlockchain() Then
-            Return Blockchain.EthereumMainnet
-        ElseIf coin.isTronBlockchain() Then
-            Return Blockchain.Tron
-        Else
-            Return Blockchain.None
-        End If
+        If coin.isBtcBlockchain() Then Return ExchangeService.Blockchain.BTC
+        If coin.isbbEthBlockchain() Then Return ExchangeService.Blockchain.BBMainNet
+        If coin.isEthBlockchain() Then Return ExchangeService.Blockchain.EthereumMainnet
+        If coin.isMoneroBlockchain() Then Return ExchangeService.Blockchain.Monero
+        If coin.isTronBlockchain() Then Return ExchangeService.Blockchain.Tron
+        If coin.isDogeBlockchain() Then Return ExchangeService.Blockchain.DOGE
+        If coin.isLtcBlockchain() Then Return Blockchain.LTC
+        If coin.isEtcBlockchain Then Return Blockchain.ETC
+        'If isStellarBlockchain() Then Return ExchangeService.Blockchain.Stellar 
+        Return Blockchain.None
     End Function
 
     Public Shared Async Function CancelTask(taskID As Integer) As Task
@@ -1165,6 +1166,11 @@ Public Class Crypto
     Public Shared Function ListBinanceBalancesV2() As Task(Of ListBalancesResult)
         Dim ec = ApiClientFactory.GetTokensExchangeService()
         Return ec.ListBinanceBalancesV2Async(New ListBalancesRequest With {.IncludeCarousel = True})
+    End Function
+
+    Public Shared Function AccessorExists(coin As CryptoCoin, extData As ExtData) As Boolean
+        Dim accessor = ResolveChainAccessor(coin, extData)
+        Return accessor IsNot Nothing
     End Function
 End Class
 

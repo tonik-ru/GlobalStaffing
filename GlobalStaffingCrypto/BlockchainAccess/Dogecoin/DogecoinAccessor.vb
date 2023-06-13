@@ -1,0 +1,53 @@
+﻿Option Strict On
+
+Imports System.Numerics
+Imports BitcoreClient
+Imports GlobalStaffingCrypto.Core
+
+Namespace BlockchainAccess.Dogecoin
+    Public Class DogecoinAccessor
+        Inherits Bitcoin.BitcoinAccessor
+        Implements IBlockchainAccess
+
+        Public Sub New(nodeUrl As String, rpcUrl As String, rpcUsername As String, rpcPassword As String, bitcoreUrl As String, bitcoreClient As BitcoreApiClient, defaultFeeRate As String)
+            MyBase.New(nodeUrl, rpcUrl, rpcUsername, rpcPassword, bitcoreUrl, bitcoreClient, defaultFeeRate)
+
+            Me.Network = NBitcoin.Altcoins.AltNetworkSets.Dogecoin.Mainnet
+        End Sub
+
+        Protected Overrides Sub Init()
+            _nativeCoin = New CryptoCoin With {.CoinCode = "DOGE", .Decimals = 8, .Network = "DOGE"}
+
+            MyBase.Init()
+        End Sub
+
+        Protected Overrides Function GetDefaultFeeRates() As Dictionary(Of String, Decimal)
+            Dim tmpFeeRate = New Dictionary(Of String, Decimal)()
+            tmpFeeRate("safeLow") = 3000
+            tmpFeeRate("average") = 4000
+            tmpFeeRate("fast") = 5000
+            tmpFeeRate("fastest") = 7000
+            Return tmpFeeRate
+        End Function
+
+        Public Overrides Function IsValidCoin(coin As CryptoCoin) As Boolean Implements IBlockchainAccess.IsValidCoin
+            Return coin.isLtcBlockchain()
+        End Function
+
+        Public Overrides Async Function GetFeeRates() As Task(Of Dictionary(Of String, BigInteger)) Implements IBlockchainAccess.GetFeeRates
+            Dim client = GetRpcClient()
+
+            Dim feePerKb = Await client.EstimateSmartFeeAsync(10, NBitcoin.RPC.EstimateSmartFeeMode.Conservative)
+            Dim p0 = feePerKb.FeeRate.SatoshiPerByte
+
+            Dim output As New Dictionary(Of String, BigInteger)
+            output.Add($"safeLow", New BigInteger(CULng(Math.Floor(p0 * 0.8))))
+            output.Add($"average", New BigInteger(CULng(Math.Floor(p0))))
+            output.Add($"fast", New BigInteger(CULng(p0 * 1.2)))
+            output.Add($"fastest", New BigInteger(CULng(p0 * 1.5)))
+
+            Return output
+        End Function
+
+    End Class
+End Namespace

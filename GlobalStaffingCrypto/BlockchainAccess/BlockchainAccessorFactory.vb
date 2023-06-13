@@ -82,5 +82,18 @@ Namespace BlockchainAccess
         Public Shared Function GetEtcAccessor() As EtcAccessor
             Return New EtcAccessor(New EtcEth())
         End Function
+
+        Public Shared Function GetDogeAccessor() As BitcoinAccessor
+            Dim reader = New System.Configuration.AppSettingsReader()
+            Dim nodeUrl = reader.GetValue("DogeUrl", "")
+            Dim rpcUrl = reader.GetValue("DogeRpcUrl", "")
+            Dim rpcUsername = reader.GetValue("DogeRpcUsername", "")
+            Dim rpcPassword = reader.GetValue("DogeRpcPassword", "")
+            Dim insightUrl = reader.GetValue("InsightDogeUrl", "")
+            Dim defaultFeeRate = reader.GetValue("DogeSelectFeeRate", "")
+
+            Dim bitcoreClient = ApiClientFactory.GetBitcoreClientFromUrl(insightUrl)
+            Return New Dogecoin.DogecoinAccessor(nodeUrl, rpcUrl, rpcUsername, rpcPassword, insightUrl, bitcoreClient, defaultFeeRate)
+        End Function
     End Class
 End Namespace

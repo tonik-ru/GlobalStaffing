@@ -201,7 +201,8 @@ Public Class GasMgr
             GetRecommendedFeeRate(CryptoCoin.NetworkTron),
             GetRecommendedFeeRate(CryptoCoin.NetworkZil),
             GetRecommendedFeeRate(CryptoCoin.NetworkEtc),
-            GetRecommendedFeeRate(CryptoCoin.NetworkLtc)
+            GetRecommendedFeeRate(CryptoCoin.NetworkLtc),
+            GetRecommendedFeeRate(CryptoCoin.NetworkDoge)
         }
         '{RecommendedFeeRateTronAsync(), RecommendedFeeRateLtcAsync(), RecommendedFeeRateBtcAsync()}
         allTasks.AddRange(genericTasks)
@@ -354,6 +355,11 @@ Public Class GasMgr
         If coin Is Nothing Then
             Return Task.FromResult(Of CoinFeeRate)(Nothing)
         End If
+
+        If Not GlobalStaffingCrypto.Crypto.AccessorExists(coin, Nothing) Then
+            Return Task.FromResult(Of CoinFeeRate)(Nothing)
+        End If
+
         Return RecommendedFeeRateForCoinAsync(coin)
     End Function
 

@@ -41,19 +41,12 @@ Public Class IncomingTransactionHandler
                 skipWallets.UnionWith(ds.Tables(1).Rows.Cast(Of DataRow).Select(Function(x) x("toWallet").ToString.ToLower))
             End If
             DebugLog(DateTime.Now.ToString("HH:mm:ss.ffffff") & ": CID:" & CustomerID.ToString() & " Events:" & workingEvents.Count.ToString())
-            Await ProcessBlockchain(Function(x) x.isEthBlockchain(), LastBlock, 6, 0).ConfigureAwait(False)
-            Await ProcessBlockchain(Function(x) x.isBtcBlockchain(), LastBlockBTC, 0, 12).ConfigureAwait(False)
-            'maybe we should rescan last 10-20 blocks.
-            'if we have 3+ sealing nodes, we get many reorgs. and reorgs may be deep
-            Await ProcessBlockchain(Function(x) x.isbbEthBlockchain(), LastBlockBB, 0, 0).ConfigureAwait(False)
-            Await ProcessBlockchain(Function(x) x.isWyreBlockchain(), GetStorageWalletLastBlock(CryptoCoin.NetworkWyre), 0, 0).ConfigureAwait(False)
-            Await ProcessBlockchain(Function(x) x.isTronBlockchain(), GetStorageWalletLastBlock(CryptoCoin.NetworkTron), 20, 0).ConfigureAwait(False)
-            Await ProcessBlockchain(Function(x) x.isLtcBlockchain(), GetStorageWalletLastBlock(CryptoCoin.NetworkLtc), 2, 0).ConfigureAwait(False)
-            Await ProcessBlockchain(Function(x) x.isZilBlockchain(), GetStorageWalletLastBlock(CryptoCoin.NetworkZil), 4, 0).ConfigureAwait(False)
-            Await ProcessBlockchain(Function(x) x.isEtcBlockchain(), GetStorageWalletLastBlock(CryptoCoin.NetworkEtc), 6, 0).ConfigureAwait(False)
 
-        Catch ex As TaskNotReadyException
-            Logger.Info("IncomingTransactionHandler.RunAsync - customer ID:" & CustomerID, $"MintTransaction not found: {ex.TxId}")
+            Dim networks = Coins.Select(Function(x) x.Network).Distinct().ToList()
+
+            For Each network In networks
+                Await ProcessBlockchainV2(network)
+            Next
         Catch ex As Exception
             If Not isDisposed Then
                 Logger.Log("IncomingTransactionHandler.RunAsync - customer ID:" & CustomerID, ex)
@@ -137,6 +130,23 @@ Public Class IncomingTransactionHandler
 
             Dim lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(sameBlockchainCoins.FirstOrDefault(), CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)) - skipLastBlocksCount
             Dim blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, Math.Max(1, startBlock - repeatLastBlocksCount), lastBlockRead, skipWallets).ConfigureAwait(False)
+        Catch ex As TaskNotReadyException
+            Logger.Info("IncomingTransactionHandler.RunAsync - customer ID:" & CustomerID, $"MintTransaction not found: {ex.TxId}")
+        Catch ex As Exception
+            If Not isDisposed Then
+                Logger.Log($"IncomingTransactionHandler.RunAsync - customer ID {CustomerID}, Network: {network}", ex)
+            End If
+        End Try
+    End Function
+
+    Private Async Function ProcessBlockchainV2(network As String) As Task
+        Try
+            Dim sameBlockchainCoins = Coins.Where(Function(x) String.Compare(x.Network, network, True) = 0).ToList()
+            If Not sameBlockchainCoins.Any() Then Return
+
+            DebugLog($"{DateTime.Now:HH:mm:ss.ffffff} : CID {CustomerID} PB: {network}")
+
+            Await LookupNewIncomingTransactions(sameBlockchainCoins, 0, 0, skipWallets).ConfigureAwait(False)
         Catch ex As TaskNotReadyException
             Logger.Info("IncomingTransactionHandler.RunAsync - customer ID:" & CustomerID, $"MintTransaction not found: {ex.TxId}")
         Catch ex As Exception
@@ -252,7 +262,8 @@ Public Class IncomingTransactionHandler
             End If
         Next
 
-        Dim trList = trans.Where(Function(x) CULng(x.BlockNumber) <= lastBlockRead).OrderBy(Function(x) x.BlockNumber).ToList() ' filter out transactions which mined after lastblockread
+        'Dim trList = trans.Where(Function(x) CULng(x.BlockNumber) <= lastBlockRead).OrderBy(Function(x) x.BlockNumber).ToList() ' filter out transactions which mined after lastblockread
+        Dim trList = trans.OrderBy(Function(x) x.BlockNumber).ToList()
         Dim refreshsubject As New HashSet(Of GlobalStaffing.CustomerAccount)
         DebugLog(DateTime.Now.ToString("HH:mm:ss.ffffff") & ": CID:" & CustomerID.ToString() & " Lookup " & ntwrk & " evt count 2: " & trList.Count.ToString())
 

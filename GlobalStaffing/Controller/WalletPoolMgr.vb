@@ -10,17 +10,17 @@ Public Class WalletPoolMgr
     Public Const minWallets As Integer = 120
     Public Const minAge As Integer = 5400 ' 90 min
 
-    Shared Function Load() As Threading.Tasks.Task
-        Dim t = Threading.Tasks.Task.Run(Async Function()
-                                             Await SafePrepareWalletsAsync("ETH").ConfigureAwait(False)
-                                             Await SafePrepareWalletsAsync("BTC").ConfigureAwait(False)
-                                             Await SafePrepareWalletsAsync("LTC").ConfigureAwait(False)
-                                             Await SafePrepareWalletsAsync("TRX").ConfigureAwait(False)
-                                             Await SafePrepareWalletsAsync("ZIL").ConfigureAwait(False)
-                                             Await SafePrepareWalletsAsync("ETC").ConfigureAwait(False)
-                                         End Function)
+    Shared Async Function Load() As Threading.Tasks.Task
+        Dim allCoins = Await SessionBasket.AllCoins().ConfigureAwait(False)
+        Dim networks = allCoins.Select(Function(x) x.Network).Distinct() _
+                                                .Where(Function(x) IsSupportedNetwork(x)) _
+                                                .ToList()
 
-        Return T
+        Dim t = Threading.Tasks.Task.Run(Async Function()
+                                             For Each n In networks
+                                                 Await SafePrepareWalletsAsync(n).ConfigureAwait(False)
+                                             Next
+                                         End Function)
     End Function
 
     Public Shared ReadOnly Property CN As SqlConnection
@@ -35,7 +35,8 @@ Public Class WalletPoolMgr
                 String.Compare(network, CryptoCoin.NetworkLtc, True) = 0 OrElse
                 String.Compare(network, CryptoCoin.NetworkTron, True) = 0 OrElse
                 String.Compare(network, CryptoCoin.NetworkZil, True) = 0 OrElse
-                String.Compare(network, CryptoCoin.NetworkEtc, True) = 0
+                String.Compare(network, CryptoCoin.NetworkEtc, True) = 0 OrElse
+                String.Compare(network, CryptoCoin.NetworkDoge, True) = 0
     End Function
 
     Public Shared Function IsWyreSupportedNetwok(network As String)
