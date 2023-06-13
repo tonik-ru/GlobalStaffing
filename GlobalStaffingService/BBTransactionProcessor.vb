@@ -17,6 +17,7 @@ Public Class BBTransactionProcessor
     Protected bbCoin As CryptoCoin
     Protected bbCoinTo As CryptoCoin
     Public rCoin As CryptoCoin
+    Protected fromAmountOrig As Decimal
     Protected amount As Decimal
     Protected amountBB As Decimal
     Protected reserveID As Integer
@@ -32,6 +33,7 @@ Public Class BBTransactionProcessor
         'CustomerID = T.CustomerID
         CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Me.T = T
+        fromAmountOrig = T.fromAmount
         If T.fromAmount < 0 Then
             amountBB = amount
         Else
@@ -217,6 +219,9 @@ Public Class BBTransactionProcessor
                 End If
                 If Not T.toAmountFixed Then
                     T.toAmount = T.fromAmount
+                End If
+                If fromAmountOrig <> T.fromAmount Then
+                    T.fromAmountFiat = Await GlobalStaffing.CoinRates.ConvertAmountAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False)
                 End If
                 T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(rCoin.CoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
                 pList.Clear()

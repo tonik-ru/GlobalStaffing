@@ -1456,13 +1456,13 @@ Public Class PendingTransactionHandler
                                         T.toAmount -= coinAmount
                                         T.toAmountFiat = Await CoinRates.ConvertAmountAsync(toCoin.CoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
                                     End If
+                                    Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, T.toAddress, FiatCode)
+                                    Dim status = Await bp.Process().ConfigureAwait(False)
                                     pList.RemoveAll(Function(x) x.ParameterName = "@fromAmount")
                                     pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
                                     pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
                                     pList.Add(New SqlParameter("@toAmount", T.toAmount))
                                     pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
-                                    Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, T.toAddress, FiatCode)
-                                    Dim status = Await bp.Process().ConfigureAwait(False)
                                     If status = eTransactionStatus.Cancelled Then
                                         newConfirmStatus = eTransactionStatus.Cancelled
                                     Else
@@ -3609,11 +3609,13 @@ Public Class PendingTransactionHandler
                     End If
 
                     newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, 2, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
-                    If newConfirmStatus = eTransactionStatus.Unknown Then
+                    If newConfirmStatus = eTransactionStatus.Unknown OrElse newConfirmStatus = eTransactionStatus.Processing Then
                         Dim adjuster = New AdjustTransactionHandler
                         adjuster.CoinList = Await CommonHandlerBase.GetCoinList.ConfigureAwait(False)
                         details = Await adjuster.FindExecutedTransaction(details, T.Details).ConfigureAwait(False)
-                        pList.Add(New SqlParameter("@txID", details.txID))
+                        If details IsNot Nothing Then
+                            pList.Add(New SqlParameter("@txID", details.txID))
+                        End If
                         newConfirmStatus = eTransactionStatus.Step7
                     End If
 
