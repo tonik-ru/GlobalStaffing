@@ -1520,7 +1520,7 @@ declare global {
 		details: boolean;
 		detailsData: iAccountView3;
 		transactions: iDashboardTransactions;
-		machinesPendingBalance: Record<string, { pendingCoin: number; pendingFiat: number }>;
+		machinesPendingBalances: Record<string, { pendingBalance: number; pendingBalanceFiat: number }>;
 		detailsTransactions: iDashboardTransactions | undefined;
 		forwardToWallets: iAccountView3[];
 	}

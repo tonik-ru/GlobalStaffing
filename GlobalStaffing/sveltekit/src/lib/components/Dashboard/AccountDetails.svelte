@@ -137,7 +137,7 @@
 		bind:data={account}
 		width={$NFTs.length > 0 ? 900 : 850}
 		kind="crystal"
-		centerAlign={account.nfts && account.nfts.length > 0 && $device.desktop ? false : true}
+		centerAlign={false}
 		hideContent={account.nfts && account.nfts.length > 0 ? true : undefined}
 		onMountURLParameter={{ aid: account.id }}
 		onDestroyURLParameter={{ aid: account.id }}
@@ -202,12 +202,12 @@
 										</span>
 									{/if}
 
-									{#if $DashboardAccountsInterface.objects.machinesPendingBalance && $DashboardAccountsInterface.objects.machinesPendingBalance[account.coins[0].coinCode]}
+									{#if $DashboardAccountsInterface.objects.machinesPendingBalances && $DashboardAccountsInterface.objects.machinesPendingBalances[account.coins[0].coinCode]}
 										<span class="d-flex gap-2 ai-c">
 											<span class="fs90 text-muted jc-c">Pending Balance:</span>
 											<span class="t-6">
-												{FormatString.Currency($DashboardAccountsInterface.objects.machinesPendingBalance[account.coins[0].coinCode].pendingFiat)}
-												<span class="fs80 lh-1">{$DashboardAccountsInterface.objects.machinesPendingBalance[account.coins[0].coinCode].pendingCoin} {account.coins[0].coinCode}</span>
+												{FormatString.Currency($DashboardAccountsInterface.objects.machinesPendingBalances[account.coins[0].coinCode].pendingBalanceFiat)}
+												<span class="fs80 lh-1">{$DashboardAccountsInterface.objects.machinesPendingBalances[account.coins[0].coinCode].pendingBalance} {account.coins[0].coinCode}</span>
 											</span>
 										</span>
 									{/if}
@@ -293,7 +293,7 @@
 							</div>
 						</Device>
 						{#each $NFTs as nft, i}
-							<div in:fly={{ duration: 500, y: 100 }} class="g-r flex-wrap mp0 nft_machine_row mmb-4">
+							<div in:fly={{ duration: 500, y: 100 }} class="g-r flex-wrap mp0 nft_machine_row mb-4 mmb-4">
 								{#if !$device.mobile}
 									<div class="g-c ai-c"><NFTType type={nft.nftType} /></div>
 								{/if}

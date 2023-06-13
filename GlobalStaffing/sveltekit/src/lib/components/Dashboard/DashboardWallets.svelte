@@ -429,15 +429,15 @@
 														</div>
 														{#if !sub.multiCoin}
 															<div class="col-4 mfs70">
-																{#if $AccountsInterface.objects.machinesPendingBalance[sub.coins[0].coinCode]}
+																{#if $AccountsInterface.objects.machinesPendingBalances[sub.coins[0].coinCode]}
 																	<div class="d-flex flex-row ai-c jc-c gap-1" data-tip="Pending Balance (Auto Withdrawal)">
 																		<SvgIcon icon="time-left" className="me-1" size={18} />
 																		<div class="d-flex flex-column">
 																			<span class="fs90 t-6 lh-1" style="margin-bottom: 1px;">
-																				{FormatString.Currency($AccountsInterface.objects.machinesPendingBalance[sub.coins[0].coinCode].pendingFiat)}
+																				{FormatString.Currency($AccountsInterface.objects.machinesPendingBalances[sub.coins[0].coinCode].pendingBalanceFiat)}
 																			</span>
 																			<span class="fs80 lh-1">
-																				{$AccountsInterface.objects.machinesPendingBalance[sub.coins[0].coinCode].pendingCoin}
+																				{$AccountsInterface.objects.machinesPendingBalances[sub.coins[0].coinCode].pendingBalance}
 																				{sub.coins[0].coinCodeDisplay}
 																			</span>
 																		</div>

@@ -16,7 +16,7 @@
 		if (capitalize) {
 			text = capi(text);
 		}
-		if (cutAt !== false) {
+		if (cutAt !== false && text.length > cutAt) {
 			text = text.slice(0, cutAt) + '...';
 		}
 	});

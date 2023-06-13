@@ -475,9 +475,10 @@ interface iAccountNFT {
 
 	poolURL: string;
 	poolMinWithdrawAmount: number;
-	pendingBalance: number;
-	pendingBalanceFiat: number;
-	pendingBalanceCheckDate: Date;
+	// pendingBalance: number;
+	// pendingBalanceFiat: number;
+	// pendingBalanceCheckDate: Date;
+	pendingBalances: Array<{ balance: number; balanceFiat: number; coinCode: string; updateDate: Date }>;
 	coinCode: string;
 	harvestList: Array<INFTHarvestData>;
 }

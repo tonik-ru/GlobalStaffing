@@ -60,7 +60,8 @@ const AccountsMethods: iAccountsMethods2 = {
 			transactionsExist: false,
 			timestamp: 0
 		},
-		machinesPendingBalance: {},
+		// machinesPendingBalance: {},
+		machinesPendingBalances: {},
 		detailsTransactions: undefined,
 		forwardToWallets: [] as iAccountView3[]
 	},
@@ -185,7 +186,7 @@ export const processAccounts = async (accounts: iAccountView3[]) => {
 	_AccountsInterface.objects.accountsTotal = 0;
 
 	const _AccountsMethods = clone(AccountsMethods);
-	_AccountsInterface.objects.machinesPendingBalance = _AccountsMethods.objects.machinesPendingBalance;
+	// _AccountsInterface.objects.machinesPendingBalance = _AccountsMethods.objects.machinesPendingBalance;
 
 	if (!_AccountsInterface.objects?.accounts) return;
 
@@ -202,19 +203,38 @@ export const processAccounts = async (accounts: iAccountView3[]) => {
 				a.typeName = 'Mining Machines';
 
 				const nfts = a.nfts;
+				const listOfCoinsInSubAccounts: Record<string, { pendingBalance: number; pendingBalanceFiat: number }> = {};
 				if (nfts && nfts.length > 0) {
-					for (const nft of nfts) {
-						const matchAsset = _AccountsInterface.objects.machinesPendingBalance[nft.coinCode];
-						if (matchAsset) {
-							matchAsset['pendingCoin'] += nft.pendingBalance;
-							matchAsset['pendingFiat'] += nft.pendingBalanceFiat;
-						} else {
-							_AccountsInterface.objects.machinesPendingBalance[nft.coinCode] = {
-								pendingCoin: nft.pendingBalance,
-								pendingFiat: nft.pendingBalanceFiat
-							};
+					for (const sub of a.subAccounts) {
+						if (sub.coins[0]) {
+							if (!listOfCoinsInSubAccounts[sub.coins[0].coinCode]) {
+								listOfCoinsInSubAccounts[sub.coins[0].coinCode] = { pendingBalance: 0, pendingBalanceFiat: 0 };
+							}
 						}
 					}
+					for (const nft of nfts) {
+						for (const pendingBalance of nft.pendingBalances) {
+							const matchedSubAccCoin = listOfCoinsInSubAccounts[pendingBalance.coinCode];
+							if (matchedSubAccCoin) {
+								matchedSubAccCoin.pendingBalance += pendingBalance.balance;
+								matchedSubAccCoin.pendingBalanceFiat += pendingBalance.balanceFiat;
+							}
+						}
+					}
+					_AccountsInterface.objects.machinesPendingBalances = listOfCoinsInSubAccounts;
+					console.log(listOfCoinsInSubAccounts);
+					// for (const nft of nfts) {
+					// 	const matchAsset = _AccountsInterface.objects.machinesPendingBalance[nft.coinCode];
+					// 	if (matchAsset) {
+					// 		matchAsset['pendingCoin'] += nft.pendingBalance;
+					// 		matchAsset['pendingFiat'] += nft.pendingBalanceFiat;
+					// 	} else {
+					// 		_AccountsInterface.objects.machinesPendingBalance[nft.coinCode] = {
+					// 			pendingCoin: nft.pendingBalance,
+					// 			pendingFiat: nft.pendingBalanceFiat
+					// 		};
+					// 	}
+					// }
 				}
 			}
 			if (a.multiCoin) {

@@ -1808,16 +1808,16 @@ img.img-40 {
 	border-radius: var(--border-radius-large);
 }
 .b-r-t-l {
-	border-top-left-radius: var(--border-radius-large);
+	border-top-left-radius: var(--border-radius);
 }
 .b-r-t-r {
-	border-top-right-radius: var(--border-radius-large);
+	border-top-right-radius: var(--border-radius);
 }
 .b-r-b-l {
-	border-bottom-left-radius: var(--border-radius-large);
+	border-bottom-left-radius: var(--border-radius);
 }
 .b-r-b-r {
-	border-bottom-right-radius: var(--border-radius-large);
+	border-bottom-right-radius: var(--border-radius);
 }
 
 .b-0 {
