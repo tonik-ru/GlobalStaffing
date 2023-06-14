@@ -9,8 +9,6 @@ Imports GlobalStaffing.Core
 Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingService.Dto
-Imports NBitcoin
-Imports VaultClient
 
 <WorkingPeriod(60, 180)>
 Public Class IncomingTransactionHandler
@@ -1286,13 +1284,13 @@ Public Class IncomingTransactionHandler
                 If coin.isbbEthBlockchain OrElse coin.isBtcBlockchain OrElse coin.isEthBlockchain Then
                     basket = Await WalletPoolMgr.GetWalletsAsync(coin).ConfigureAwait(False)
                 Else
-                    Dim vault As New DataManager(Nothing) With {
+                    Dim vault As New VaultClient.DataManager(Nothing) With {
                     .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
                     .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
                     .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
                     basket = New WalletBasket With {.CreateDate = Now}
                     basket.Wallet = Await GlobalStaffingCrypto.Crypto.CreateWallet(coin, Nothing, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
-                    Dim key1 As IStorageKey = vault.AddString(basket.Wallet.privateKey)
+                    Dim key1 As VaultClient.IStorageKey = vault.AddString(basket.Wallet.privateKey)
                     basket.EncodedKey = key1.EncodedKey
                 End If
                 W = Wallets.FirstOrDefault(Function(x) x.bbAddress.ToLower = toWalletBB.ToLower AndAlso x.App.lockedType = eAppLockType.SubApp)
