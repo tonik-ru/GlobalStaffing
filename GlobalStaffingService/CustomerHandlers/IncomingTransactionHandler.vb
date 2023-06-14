@@ -433,9 +433,6 @@ Public Class IncomingTransactionHandler
             'If oldID = newID OrElse newID = 0 Then
             '    Logger.Log("Incoming", "customerID: " & CustomerID & " / txID:" & T.TxID & " / newID:" & newID & " incoming transaction skipped - " & DB.ConvertToString("spInsertIncomingTransaction", pList.ToArray()))
             'End If
-            If newID > 0 Then
-                Await RemoveEvent(CN, T).ConfigureAwait(False)
-            End If
             'bb mint
             Dim toWallet = Wallets.FirstOrDefault(Function(x) If(bbCoin IsNot Nothing AndAlso Not String.IsNullOrEmpty(x.bbAddress), x.bbAddress.ToLower, x.address.ToLower) = T.To.ToLower AndAlso If(bbCoin IsNot Nothing AndAlso Not String.IsNullOrEmpty(x.bbCoinCode), x.bbCoinCode, x.CoinCode).ToLower = T.Coin.CoinCode.ToLower)
             If Not String.IsNullOrEmpty(toWallet?.bbAddress) AndAlso bbCoin Is Nothing Then
@@ -659,6 +656,9 @@ Public Class IncomingTransactionHandler
             End If
 
             If coin.isWyreBlockchain() Then Await CreateWyreConsolidation(T, newID)
+            If newID > 0 Then
+                Await RemoveEvent(CN, T).ConfigureAwait(False)
+            End If
 
         Next
         If trans.Count > 0 Then
