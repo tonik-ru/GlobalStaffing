@@ -217,9 +217,9 @@ Public Class BBTransactionProcessor
                         T.fromAmount = amountBB
                     End If
                 End If
-                If Not T.toAmountFixed Then
-                    T.toAmount = T.fromAmount
-                End If
+                'If Not T.toAmountFixed Then
+                '    T.toAmount = T.fromAmount
+                'End If
                 If fromAmountOrig <> T.fromAmount Then
                     T.fromAmountFiat = Await GlobalStaffing.CoinRates.ConvertAmountAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False)
                 End If
