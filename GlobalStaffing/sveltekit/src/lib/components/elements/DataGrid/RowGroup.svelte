@@ -47,9 +47,9 @@
 		{#if toggle}
 			<div class="g-c bg-white" class:p-s={pin} class:l-l={pin}>
 				<div class="bb_rowGroup_preinner align-vm ai-c d-flex ai-c ns">
-					<div class="d-flex gap-1 ai-c">
+					<div class="d-flex gap-1 ai-s">
 						{#if toggle}
-							<SvgIcon icon="arrow-down" className="transform-animate {toggled ? 'r180' : ''}" size={12} />
+							<SvgIcon icon="arrow-down" className="mt-1 transform-animate {toggled ? 'r180' : ''}" size={12} />
 						{/if}
 						{name}
 					</div>

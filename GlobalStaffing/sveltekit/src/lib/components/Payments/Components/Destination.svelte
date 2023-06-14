@@ -8,14 +8,13 @@
 	export let editProfileFunction: (id: number) => void;
 	export let removeProfileFunction: (profile: iProfileViewFull) => void;
 	export let selectable = false;
+	export let selectedProfileID: number;
 
 	$: recipientData = recipient;
 	$: profileData = profile;
-
-	console.log(profile);
 </script>
 
-<Ticket value={profileData.id} {selectable} group={String(recipientData.id)} bind:groupSelectedValue={profileData.id}>
+<Ticket value={profileData.id} {selectable} group={String(recipientData.id)} bind:groupSelectedValue={selectedProfileID}>
 	<div class="d-flex gap-2 ai-c">
 		<!-- BANK ACCOUNT PROFILE-->
 		{#if profileData.type == eDestinationTypes.Wire}

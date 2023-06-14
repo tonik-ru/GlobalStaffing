@@ -417,7 +417,7 @@
 												<!-- transition:fly|local={{ duration: 160 + (i > 5 ? 250 : i * 50), y: -25 }} -->
 												<div class="mw_i dt bg-white ss br-100 p-1 ps-2 w100 c-p" on:click={(e) => handleClick(e, sub)} on:keyup>
 													<div class="row ai-c nowrap">
-														<div class="col-4">
+														<div class="col-5">
 															<div class="d-flex flex-row ai-c gap-2">
 																<span on:click={() => core.details(sub)} on:keyup>
 																	<SvgIcon coinCode={sub.coins[0].coinCode} showCoinCode={false} size={26} />
@@ -445,8 +445,8 @@
 																{/if}
 															</div>
 														{/if}
-														<div class="col-{sub.multiCoin ? 8 : 4}">
-															<div class="d-flex flex-row ai-stretch jc-e gap-2 gap-md-3">
+														<div class="col-{sub.multiCoin ? 7 : 3}">
+															<div class="d-flex flex-row ai-stretch jc-e gap-2 gap-md-2">
 																<div class="d-flex flex-column ai-e jc-c">
 																	<span class="fs110 mfs80 t-6 lh-1" style="margin-bottom: 2px;">{FormatString.Currency(sub.coins[0].balanceFiat)}</span>
 																	<span class="fs90 mfs70 lh-1 mfs80">{sub.coins[0].balanceCoin} {sub.coins[0].coinCodeDisplay}</span>

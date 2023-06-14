@@ -194,6 +194,7 @@
 												selectable
 												bind:recipient={$PaymentsInterface.recipient.data.recipients[0]}
 												bind:profile
+												bind:selectedProfileID={$PaymentsInterface.profile.id}
 												editProfileFunction={() => payments.wizardEditProfile(profile.id)}
 												removeProfileFunction={() => payments.wizardRemoveProfile(profile)}
 											/>

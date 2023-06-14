@@ -151,6 +151,7 @@
 													<Destination
 														bind:recipient
 														bind:profile
+														selectedProfileID={profile.id}
 														editProfileFunction={() => addressBook.editProfile(profile.id, recipient, false)}
 														removeProfileFunction={() => addressBook.removeProfile(profile)}
 													/>
@@ -179,7 +180,7 @@
 {/if}
 
 {#if $ProfileInterface.ui.editProfile}
-	<svelte:component this={Modal} bind:open={$ProfileInterface.ui.editProfile} kind="crystal" title="Edit Profile">
+	<svelte:component this={Modal} bind:open={$ProfileInterface.ui.editProfile} kind="crystal" title="Edit Profile" on:submit={() => addressBook.saveProfile($ProfileInterface.profile)}>
 		<EditDestination
 			bind:profile={$ProfileInterface.profile}
 			bind:NewRecipient={$ProfileInterface.recipient}

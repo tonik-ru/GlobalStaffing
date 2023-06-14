@@ -13,7 +13,7 @@
 
 	export let profile: iProfileViewFull;
 	export let NewRecipient: iAddress;
-	export let reinitializePayments: boolean = false;
+	export let reinitializePayments: boolean = false; // if true it will reinitialize the payments interface making sure store is populated
 	export let reinitializePaymentsType: 'new' | 'edit' = 'new';
 
 	let isMounted = false;

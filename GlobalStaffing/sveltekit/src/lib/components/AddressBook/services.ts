@@ -3,6 +3,8 @@ import fetch from '$lib/services/utilities/fetch';
 import clone from 'just-clone';
 import { UpdateStore, storeUpdate } from '$lib/services/utilities/stores';
 import { ModalCreate } from '../modals/modalHandler';
+import { eDestinationTypes } from '$lib/services/misc/types';
+import { NewRecipient } from '$lib/components/Payments/services';
 
 const updateStore = new UpdateStore();
 const modal = new ModalCreate();
@@ -176,6 +178,150 @@ export const profileGet = async (id: number | string = -1) => {
 		profile = res.profiles;
 	}
 	return profile;
+};
+
+export const createWyreUser = async () => {
+	const response = await fetch.POSTJSON('createWyreUser', {}, { cache: true, cacheMaxAgeSeconds: 120 });
+	let res;
+	if (response.ok) {
+		res = await response.json();
+		// updateStore.store = PaymentsInterface;
+		// updateStore.object = "objects.apps";
+		// updateStore.value = res;
+		// updateStore.update();
+	} else {
+		res = undefined;
+	}
+	return res;
+};
+
+export const profileSave = async (config: { recipient: tPaymentMethodsRecipient; profile: iProfileViewFull & { _dynamicWallet: boolean }; editProfile: boolean; withdrawAppID?: number }) => {
+	let res: (SaveProfileResult & { useExistingAccount: boolean; wireApps?: any[] }) | undefined = undefined;
+	let useExistingAccount = false;
+	const _NewProfile = config.profile;
+	// const _PaymentsInterface = get(PaymentsInterface);
+	let save = true;
+
+	// sometimes server returns recipient.recipient (I think if there is an error)
+	// if (recipient && recipient.recipient) {
+	// 	recipient = recipient.recipient;
+	// }
+
+	let wireApps: any[] = [];
+
+	_NewProfile.active = true;
+
+	if (_NewProfile.type == eDestinationTypes.Withdraw || _NewProfile.type == eDestinationTypes.Wire) {
+		// WIRE TRANSFER
+		if (_NewProfile.type == eDestinationTypes.Wire) {
+			let recipientData = config.recipient.data.recipients[0];
+			if (!recipientData.bankFirstName) {
+				const _NewRecipient = get(NewRecipient);
+				recipientData = _NewRecipient;
+			}
+
+			if (_NewProfile.name === '') {
+				if (recipientData.company) {
+					_NewProfile.name = recipientData.company;
+				} else {
+					_NewProfile.name = recipientData.bankFirstName + ' ' + recipientData.bankLastName + `(${recipientData.bankAccountNum.substr(recipientData.bankAccountNum.length - 4)})`;
+				}
+			}
+			_NewProfile.addressID = config.recipient ? config.recipient.id : 0;
+			_NewProfile.withdrawAppID = config.withdrawAppID ? config.withdrawAppID : 0; // PROFILE NEEDS WITHDRAWAPPID (APP that will be used to make transfer with, mostly "Generic" unless changed by user in advanced settings of wizard)
+			if (!_NewProfile.withdrawAppID) {
+				const genericWire = await createWyreUser();
+				if (genericWire == undefined || !Array.isArray(genericWire) || (Array.isArray(genericWire) && !genericWire.length)) {
+					save = false;
+				} else if (Array.isArray(genericWire) && genericWire.length == 1 && genericWire[0].id) {
+					_NewProfile.withdrawAppID = genericWire[0].id;
+					wireApps = genericWire;
+				}
+			}
+		} else {
+			// BANK WITHDRAWAL
+			if (!config.withdrawAppID) save = false;
+			_NewProfile.addressID = config.recipient ? config.recipient.id : 0;
+			_NewProfile.withdrawAppID = config.withdrawAppID ? config.withdrawAppID : 0;
+		}
+	} else {
+		if (!config.editProfile && config.recipient && config.recipient.data && Array.isArray(config.recipient.data.recipients)) {
+			const recipientData = config.recipient.data.recipients[0];
+			if (Array.isArray(recipientData.profiles) && recipientData.profiles.length) {
+				const matchExistingProfile = recipientData.profiles.filter(
+					(i: any) => i.toAddress === _NewProfile.toAddress && i.toCoinCode === _NewProfile.toCoinCode && i.preferredNetwork === _NewProfile.preferredNetwork
+				);
+				if (matchExistingProfile.length && !useExistingAccount) {
+					modal.modalType = 'Warning';
+					modal.modalOpen = true;
+					modal.modalTitle = 'Existing destination found';
+					modal.modalText = 'We detected a destination with identical wallet address, coin, and network. Proceed with the existing destination or add a new one.';
+					modal.modalActionText = 'Use existing';
+					modal.modalCloseOnSubmit = true;
+					modal.modalOnSubmit = async () => {
+						useExistingAccount = true;
+						res = { errors: [], qbURL: '', profile: matchExistingProfile[0], useExistingAccount };
+						// updateStore.store = PaymentsInterface;
+						// updateStore.object = 'profile.id';
+						// updateStore.value = matchExistingProfile[0].id; // set profile id so wizardPayAccountsSetup can find it if selection missing
+						// updateStore.update();
+						// await this.navigate(true);
+						// this.useExistingAccount = false;
+					};
+					modal.create();
+					save = false;
+				}
+			}
+		}
+
+		if (config.recipient && config.recipient.name === 'Generic') {
+			_NewProfile.name = `Generic | ${_NewProfile.toCoinCode}`;
+			_NewProfile.active = false;
+			_NewProfile.addressID = config.recipient.id;
+		} else {
+			if (_NewProfile.name == '') {
+				_NewProfile.name = `${_NewProfile.toCoinCode} (${_NewProfile.preferredNetwork})`;
+			}
+			_NewProfile.addressID = config.recipient ? config.recipient.id : 0;
+		}
+	}
+
+	if (config.editProfile) {
+		_NewProfile.status = 3; // update profile
+	}
+
+	if (!_NewProfile.segment) {
+		// FAILSAFE if segmant is 0 don't save!
+		save = false;
+	}
+
+	if (save) {
+		const storeType = _NewProfile.type;
+		if (_NewProfile.type == eDestinationTypes.Withdraw) {
+			_NewProfile.type = eDestinationTypes.Wire; // 55 used by UI only, server reads 5, (wire/withdrawal is very similar, only ui changes)
+		}
+
+		const response: Response = await fetch.POSTJSON('saveProfile', { data: _NewProfile });
+		if (response.ok) {
+			res = await response.json();
+			if (!res) return undefined;
+			if (wireApps.length) res.wireApps = wireApps;
+
+			// multiUpdateStore.store = PaymentsInterface;
+			// multiUpdateStore.set = [
+			// 	{ object: 'profile.id', value: res.profile.id },
+			// 	{ object: 'profile.data', value: res.profile },
+			// 	{ object: 'objects.withdrawalApps', value: withdrawalApps },
+			// 	{ object: 'objects.wireApps', value: wireApps }
+			// ];
+			// multiUpdateStore.update();
+		} else {
+			if (storeType == eDestinationTypes.Withdraw) {
+				_NewProfile.type = eDestinationTypes.Withdraw;
+			}
+		}
+	}
+	return res;
 };
 
 export class AddressBook {
