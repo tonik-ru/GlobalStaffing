@@ -35,7 +35,9 @@
 	const firstDayPrevMonth = new Date(_today.getFullYear(), _today.getMonth() - 1, 1).toLocaleDateString('en-US'),
 		lastDayPrevMonth = new Date(_today.getFullYear(), _today.getMonth(), 0).toLocaleDateString('en-US'),
 		firstDayThisMonth = new Date(new Date().setDate(1)).toLocaleDateString('en-US'),
-		lastDayThisMonth = new Date(new Date().setMonth(new Date().getMonth() + 1, 0)).toLocaleDateString('en-US');
+		lastDayThisMonth = new Date(new Date().setMonth(new Date().getMonth() + 1, 0)).toLocaleDateString('en-US'),
+		firstDayThisYear = new Date(new Date().setMonth(0, 1)).toLocaleDateString('en-US'),
+		firstDayLastYear = new Date(new Date().setMonth(-12, 1)).toLocaleDateString('en-US');
 
 	let presets: any = {
 		today: _today,
@@ -43,7 +45,9 @@
 		'last 7 days': [new Date(new Date().setDate(_today.getDate() - 6)).toLocaleDateString('en-US'), new Date().toLocaleDateString('en-US')],
 		'last 30 days': [new Date(new Date().setDate(_today.getDate() - 29)).toLocaleDateString('en-US'), new Date().toLocaleDateString('en-US')],
 		'this month': [firstDayThisMonth, lastDayThisMonth],
-		'last month': [firstDayPrevMonth, lastDayPrevMonth]
+		'last month': [firstDayPrevMonth, lastDayPrevMonth],
+		'this year': [firstDayThisYear, _today],
+		'last year': [firstDayLastYear, firstDayThisYear]
 	};
 
 	if (_maxYear < currentYear) {
@@ -64,6 +68,18 @@
 			elementEnd: refTo,
 			format: 'MM/DD/YYYY',
 			plugins: ['mobilefriendly', 'ranges'],
+			ranges: {
+				customRanges: {
+					Today: [new Date(), new Date()],
+					Yesterday: [new Date(new Date().setDate(_today.getDate() - 1)), new Date(new Date().setDate(_today.getDate() - 1))],
+					'Last 7 Days': [new Date(new Date(new Date().setDate(_today.getDate() - 29)).toLocaleDateString('en-US')), new Date(new Date().toLocaleDateString('en-US'))],
+					'Last 30 Days': [new Date(new Date(new Date().setDate(_today.getDate() - 29)).toLocaleDateString('en-US')), new Date(new Date().toLocaleDateString('en-US'))],
+					'This Month': [new Date(firstDayThisMonth), new Date(lastDayThisMonth)],
+					'Last Month': [new Date(firstDayPrevMonth), new Date(lastDayPrevMonth)],
+					'This Year': [new Date(firstDayThisYear), new Date(_today)],
+					'Last Year': [new Date(firstDayLastYear), new Date(new Date(firstDayThisYear).setDate(0))]
+				}
+			},
 			startDate: _startDate ? _startDate : _today,
 			endDate: _endDate ? _endDate : undefined,
 			autoApply: true,
@@ -99,12 +115,12 @@
 			}
 		});
 
-		// if (preset && typeof preset != 'number' && presets[preset]) {
-		// 	picker.setDateRange(presets[preset][0], presets[preset][1]);
-		// }
-		// if (preset && typeof preset == 'number') {
-		// 	picker.setDateRange(_today, new Date(new Date().setDate(_today.getDate() + preset)).toLocaleDateString('en-US'));
-		// }
+		if (preset && typeof preset != 'number' && presets[preset]) {
+			picker.setDateRange(presets[preset][0], presets[preset][1]);
+		}
+		if (preset && typeof preset == 'number') {
+			picker.setDateRange(_today, new Date(new Date().setDate(_today.getDate() + preset)).toLocaleDateString('en-US'));
+		}
 	});
 
 	$: {
