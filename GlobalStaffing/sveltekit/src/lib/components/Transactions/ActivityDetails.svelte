@@ -133,7 +133,7 @@
 			<div class="d-flex flex-column">
 				<span class="t-6">
 					{$TransactionDetailsInterface.transaction.outgoing ? 'From' : 'To'}
-					<Link text={$TransactionDetailsInterface.transaction.Account.name} onClick={() => accountDetails($TransactionDetailsInterface.transaction.Account.id, false)} />
+					<Link text={$TransactionDetailsInterface?.transaction?.Account?.name} onClick={() => accountDetails($TransactionDetailsInterface.transaction.Account.id, false)} />
 				</span>
 				<WalletAddress address={$TransactionDetailsInterface.transaction.Account.address} shorten />
 			</div>
