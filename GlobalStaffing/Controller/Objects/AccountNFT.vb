@@ -11,9 +11,6 @@ Public Class AccountNFT
 
     Public Property poolURL As String
     Public Property poolMinWithdrawAmount As Decimal
-    Public Property pendingBalance As Decimal
-    Public Property pendingBalanceFiat As Decimal
-    Public Property pendingBalanceCheckDate As DateTime
     Public Property pendingBalances As List(Of NFTBalance)
     Public Property coinCode As String
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public harvestList As List(Of NFTHarvestData)
@@ -90,12 +87,6 @@ Public Class AccountNFT
                                                                 End If
                                                                 Return out
                                                             End Function).ToList
-        pendingBalance = Common.ConvertDecimal(R("pendingBalance"))
-        pendingBalanceCheckDate = Common.ConvertDate(R("pendingBalanceCheckDt"))
-
-        If pendingBalance > 0 AndAlso nftType = Models.eNftContractType.MiningMachine Then
-            pendingBalanceFiat = CoinRates.ConvertAmountAsync("BTC", FiatCode, pendingBalance).GetAwaiter.GetResult
-        End If
 
     End Sub
     Public Sub New(R As DataRow, Owners As List(Of DataRow))

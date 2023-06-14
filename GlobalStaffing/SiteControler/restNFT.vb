@@ -303,6 +303,7 @@ Public Class restNFT
             miningCoins.Add(New MiningCoin With {.coinCode = "BTC", .network = "BTC"})
             If req.assets.FirstOrDefault(Function(x) x.Name = "L7") IsNot Nothing Then
                 miningCoins.Add(New MiningCoin With {.coinCode = "LTC", .network = "LTC"})
+                miningCoins.Add(New MiningCoin With {.coinCode = "DOGE", .network = "DOGE"})
             End If
 
             Dim cs = Biz.Services.ServiceFactory.GetCustomerService()

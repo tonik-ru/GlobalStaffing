@@ -339,11 +339,12 @@ Public Class NftHarvestStatsHandler
             For Each row In rows
                 Dim coinNode = row.SelectSingleNode(".//div[contains(@class, 'coin-name')]")
                 If coinNode.InnerText.Contains("BTC") Then
-                    output.Add("BTC", ViaBTCStat(row))
+                    output.Add("BTC", ViaBTCStat(row, Nothing))
                 ElseIf coinNode.InnerText.Contains("LTC") Then
-                    output.Add("LTC", ViaBTCStat(row))
+                    Dim detailRow = row.SelectNodes(".//div[contains(@class, 'ml-2')]").Last
+                    output.Add("LTC", ViaBTCStat(row, detailRow))
                 ElseIf coinNode.InnerText.Contains("ETC") Then
-                    output.Add("ETC", ViaBTCStat(row))
+                    output.Add("ETC", ViaBTCStat(row, Nothing))
                 End If
             Next
 
@@ -354,24 +355,28 @@ Public Class NftHarvestStatsHandler
             Return Nothing
         End Try
     End Function
-    Private Function ViaBTCStat(row As HtmlNode) As Dictionary(Of String, String)
+    Private Function ViaBTCStat(row As HtmlNode, detailRow As HtmlNode) As Dictionary(Of String, String)
         Dim output As New Dictionary(Of String, String)
 
         Dim columns = row.SelectNodes(".//div[contains(@class, 'text-right')]")
 
         'daily profit
         Dim dailyData = columns.First.SelectSingleNode(".//div[contains(@class, 'p-r')]")
+        Dim value = CDec(Val(dailyData.ChildNodes(1).InnerText))
+        If detailRow IsNot Nothing Then
+            value = CDec(Val(Microsoft.VisualBasic.Mid(detailRow.InnerText, detailRow.InnerText.IndexOf("≈") + 4, 10)))
+        End If
         Select Case dailyData.ChildNodes(3).InnerText.Replace("/", "") 'daily Profit Measure
             Case "K"
-                output.Add("dailyProfit", (CDec(Val(dailyData.ChildNodes(1).InnerText) * 1000)).ToString)
+                output.Add("dailyProfit", (value * 1000).ToString)
             Case "M"
-                output.Add("dailyProfit", (CDec(Val(dailyData.ChildNodes(1).InnerText) * 1000000)).ToString)
+                output.Add("dailyProfit", (value * 1000000).ToString)
             Case "G"
-                output.Add("dailyProfit", (CDec(Val(dailyData.ChildNodes(1).InnerText) * 1000000000)).ToString)
+                output.Add("dailyProfit", (value * 1000000000).ToString)
             Case "T"
-                output.Add("dailyProfit", (CDec(Val(dailyData.ChildNodes(1).InnerText) * 1000000000000)).ToString)
+                output.Add("dailyProfit", (value * 1000000000000).ToString)
             Case "P"
-                output.Add("dailyProfit", (CDec(Val(dailyData.ChildNodes(1).InnerText) * 1000000000000000)).ToString)
+                output.Add("dailyProfit", (value * 1000000000000000).ToString)
             Case Else
                 output.Add("dailyProfit", "0")
         End Select

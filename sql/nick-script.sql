@@ -1621,7 +1621,6 @@ from
 					) as numeric(9,2))
 		,'Received' = cast(sum(isnull(tIncomeCoin.toAmountFiat,0)) as numeric(9,2)) 
 		,'Profile' = pCoin.name
-		,'Pending' = cast(cast(round(max(n.pendingBalance),5) as decimal(10,5)) as varchar(50))
 		,'kWUsed' = cast(sum(kw) as numeric(9,2))
 	from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
 		inner join customer c on c.id = appn.customerID 
@@ -1656,7 +1655,6 @@ from
 		,'Past Due' = 0
 		,'Received' = cast(sum(isnull(tIncomeCR.toAmountFiat,0)) as numeric(9,2)) 
 		,'Profile' = pCR.name
-		,'Pending' = cast(cast(round(max(n.pendingBalance),5) as decimal(10,5)) as varchar(50))
 		,'kWUsed' = cast(sum(kw) as numeric(9,2))
 	from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
 		inner join customer c on c.id = appn.customerID 
@@ -1689,7 +1687,6 @@ from
 		,'Past Due' = 0
 		,'Received' = cast(sum(isnull(tIncomeCP.toAmountFiat,0)) as numeric(9,2)) 
 		,'Profile' = pCP.name
-		,'Pending' = cast(cast(round(max(n.pendingBalance),5) as decimal(10,5)) as varchar(50))
 		,'kWUsed' = cast(sum(kw) as numeric(9,2))
 	from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
 		inner join customer c on c.id = appn.customerID 
@@ -1897,7 +1894,7 @@ as
 	SELECT n.id,n.createDate,n.startDate,n.type,n.tokenID,n.contractTokenID,n.contractAddress,n.mintTaskID,
 		n.name,n.serviceAppID,n.serviceFee,n.vendorAppID,vApp.customerid 'vendorCustomerID', n.vendorFees, n.harvestData,
 		loc.name 'locationName',locationCost,loc.basePriceMarketPairID, 'locationID' = loc.id, 
-		n.harvestData, n.pendingBalance, n.pendingBalanceCheckDt   
+		n.harvestData
 	FROM customerNft n inner join @nids as ids on n.id = ids.id
 		inner join customerNftLocation loc on loc.id = n.locationID  
 		left join customerapp vApp on vApp.id = n.vendorAppID 
@@ -3437,8 +3434,6 @@ ALTER proc [dbo].[spSaveNFT]
 @locationName nvarchar(150) = null,
 @locationID int = null,
 @locationCost decimal(38,12)=null,
-@pendingBalance decimal(38,18)=null,
-@pendingBalanceCheckDt datetime=null,
 @customerID int = null
 as
 
@@ -3543,9 +3538,7 @@ begin
 		harvestData = isnull(@harvestData,harvestData),
 		startDate = isnull(@startDate,startDate),
 		locationID = isnull(@locationID,locationID),
-		locationCost = isnull(@locationCost,locationCost),
-		pendingBalance = isnull(@pendingBalance,pendingBalance),
-		pendingBalanceCheckDt = isnull(@pendingBalanceCheckDt,pendingBalanceCheckDt)
+		locationCost = isnull(@locationCost,locationCost)
 	where id = @id 
 
 	if isnull(@depostAppIDs,'') != ''
@@ -8021,6 +8014,7 @@ begin
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'USDT','Tether','TRX'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'ZIL','Zilla','ZIL'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'ETC','Etherium Classic','ETC'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'DOGE','DOGE','DOGE'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBUSDC','BB Circle','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBUSDT','BB Tether','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBETH','BB Etherium','BB'
@@ -8028,6 +8022,7 @@ begin
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBWBTC','BB Wrapped Bitcoin','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBZIL','BB Zilla','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBETC','BB Etherium Classic','BB'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBDOGE','BB DOGE','BB'
 
 	INSERT INTO dbo.customerCoinCode
 	(
