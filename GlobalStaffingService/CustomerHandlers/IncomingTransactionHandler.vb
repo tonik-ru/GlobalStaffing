@@ -1303,6 +1303,7 @@ Public Class IncomingTransactionHandler
                     A.name = "Asset Storage " & coin.CoinCode & " (auto)"
                     A.bankName = coin.CoinCode
                     A.Network = coin.Network
+                    A.lockedType = eAppLockType.SubApp
                     Await SaveWallet(A, W).ConfigureAwait(False)
                     Return A.bankID
                 End If
@@ -1352,6 +1353,7 @@ Public Class IncomingTransactionHandler
         pl.Add(New SqlParameter("@bankName", A.bankName))
         pl.Add(New SqlParameter("@autoreplenish", A.autoReplinish))
         pl.Add(New SqlParameter("@locked", A.locked))
+        pl.Add(New SqlParameter("@lockedType", A.lockedType))
         pl.Add(New SqlParameter("@network", A.Network))
         pl.Add(New SqlParameter("@useIntermediate", A.useIntermediate))
         pl.Add(New SqlParameter("@clearGas", A.clearGas))
