@@ -245,7 +245,7 @@
 								--
 							{/if}
 						</div>
-						<div class="g-c trans_toCoinCode">
+						<div class="g-c trans_toCoinCode nowrap fs90">
 							{#if item.fromAmount && item.toAmount}
 								{`${item.toAmount} ${item.toCoinCode}`}
 							{:else}

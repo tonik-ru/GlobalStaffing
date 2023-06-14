@@ -430,7 +430,7 @@
 														{#if !sub.multiCoin}
 															<div class="col-4 mfs70">
 																{#if $AccountsInterface.objects.machinesPendingBalances[sub.coins[0].coinCode]}
-																	<div class="d-flex flex-row ai-c jc-c gap-1" data-tip="Pending Balance (Auto Withdrawal)">
+																	<div class="d-flex flex-row ai-c jc-s gap-1" data-tip="Pending Balance (Auto Withdrawal)">
 																		<SvgIcon icon="time-left" className="me-1" size={18} />
 																		<div class="d-flex flex-column">
 																			<span class="fs90 t-6 lh-1" style="margin-bottom: 1px;">
