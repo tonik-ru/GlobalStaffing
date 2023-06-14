@@ -9,6 +9,7 @@ Imports GlobalStaffing.Core
 Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingService.Dto
+Imports NBitcoin
 Imports VaultClient
 
 <WorkingPeriod(60, 180)>
@@ -474,26 +475,32 @@ Public Class IncomingTransactionHandler
             '    Await ProcessNFTFees(newID, T.TxID, toWallet, CoinAmount, fromAmountFiat).ConfigureAwait(False)
             'End If
 
-            If oldID = -1 Then
-                dt = (Await SessionBasket.ProfilesForCustomerAsync(CustomerID)).Tables(0)
-                Dim rows As DataRow() = dt.Select("incomingTransfer = 1 and locked = 1")
-                Dim IncomingProfile = New DestinationProfile(rows(0))
+            dt = (Await SessionBasket.ProfilesForCustomerAsync(CustomerID)).Tables(0)
+            Dim rows As DataRow() = dt.Select("incomingTransfer = 1 and locked = 1")
+            Dim IncomingProfile = New DestinationProfile(rows(0))
 
-                Dim forwardWalletApp = ForwardWalletApps.FirstOrDefault(Function(x) x.bankID.ToLower = T.To.ToLower AndAlso x.bankName.ToLower = eCoin.CoinCode.ToLower)
+            Dim forwardWalletApp = ForwardWalletApps.FirstOrDefault(Function(x) x.bankID.ToLower = T.To.ToLower AndAlso x.bankName.ToLower = eCoin.CoinCode.ToLower)
 
-                If T.Coin.isCredit AndAlso T.Coin.creditCustomerID = CustomerID AndAlso T.From <> "0x0000000000000000000000000000000000000000" Then
-                    pList.Clear()
-                    pList.Add(New SqlParameter("@customerID", CustomerID))
-                    pList.Add(New SqlParameter("@txID", T.TxID))
-                    pList.Add(New SqlParameter("@opCode", eBBOpCode.Burn))
-                    Dim dtBook = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetBBCoinBook", pList.ToArray).ConfigureAwait(False)
-                    Dim burnTxID As String = ""
-                    If dtBook.Rows.Count > 0 Then
-                        Dim task = CInt(dtBook.Rows(0)("taskID"))
-                        Dim result = Await GlobalStaffingCrypto.Crypto.GetBurnTokensTaskResult(task).ConfigureAwait(False)
-                        burnTxID = result.TxId
-                    End If
+            If T.Coin.isCredit AndAlso T.Coin.creditCustomerID = CustomerID AndAlso T.From <> "0x0000000000000000000000000000000000000000" Then
+                pList.Clear()
+                pList.Add(New SqlParameter("@customerID", CustomerID))
+                pList.Add(New SqlParameter("@txID", T.TxID))
+                pList.Add(New SqlParameter("@opCode", eBBOpCode.Burn))
+                Dim dtBook = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetBBCoinBook", pList.ToArray).ConfigureAwait(False)
+                Dim burnTxID As String = ""
+                If dtBook.Rows.Count > 0 Then
+                    Dim task = CInt(dtBook.Rows(0)("taskID"))
+                    Dim result = Await GlobalStaffingCrypto.Crypto.GetBurnTokensTaskResult(task).ConfigureAwait(False)
+                    burnTxID = result.TxId
+                End If
 
+                pList.Clear()
+                pList.Add(New SqlParameter("@customerID", Customer.ID))
+                pList.Add(New SqlParameter("@type", eTransactionType.VendorAutoPay))
+                pList.Add(New SqlParameter("@parentTransactionID", newID))
+                pList.Add(New SqlParameter("@toWallet", "Burn"))
+                Dim dsT = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", pList.ToArray()).ConfigureAwait(False)
+                If dsT.Tables(0).Rows.Count = 0 Then
                     pList.Clear()
                     pList.Add(New SqlParameter("@id", -1))
                     pList.Add(New SqlParameter("@customerID", CustomerID))
@@ -518,10 +525,17 @@ Public Class IncomingTransactionHandler
                     pList.Add(New SqlParameter("@fromWalletBB", T.To))
                     pList.Add(New SqlParameter("@toWalletBB", "0x0000000000000000000000000000000000000000"))
                     Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+                End If
 
-                ElseIf forwardWalletApp IsNot Nothing Then
-                    Dim toWalletApp = Apps.FirstOrDefault(Function(x) x.groupID = forwardWalletApp.forwardToGroupID)
-
+            ElseIf forwardWalletApp IsNot Nothing Then
+                Dim toWalletApp = Apps.FirstOrDefault(Function(x) x.groupID = forwardWalletApp.forwardToGroupID)
+                pList.Clear()
+                pList.Add(New SqlParameter("@customerID", Customer.ID))
+                pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Transfer))
+                pList.Add(New SqlParameter("@parentTransactionID", newID))
+                pList.Add(New SqlParameter("@toWallet", toWalletApp.bankID))
+                Dim dsT = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", pList.ToArray()).ConfigureAwait(False)
+                If dsT.Tables(0).Rows.Count = 0 Then
                     Dim params As New List(Of SqlParameter)
                     params.Add(New SqlParameter("@id", -1))
                     params.Add(New SqlParameter("@customerID", Customer.ID))
@@ -554,7 +568,9 @@ Public Class IncomingTransactionHandler
 
                     dt = GlobalStaffing.DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
                     Dim transactionID As Integer = dt.Rows(0).Item("id")
+
                 End If
+
             End If
             'If InvoiceForward IsNot Nothing AndAlso oldID = -1 Then
             '    dt = (Await SessionBasket.ProfilesForCustomerAsync(CustomerID)).Tables(0)
@@ -601,8 +617,19 @@ Public Class IncomingTransactionHandler
 
             If T.To.ToLower = IncomingAddress.ToLower AndAlso newID > 0 Then
                 'If Not T.Coin.isbbEthBlockchain Then
-                If oldID = -1 Then
-                    Dim newInvoice As New GlobalStaffing.Invoice() With {
+                Dim need1 As Boolean = False, need2 As Boolean = False
+                If oldID <> -1 Then
+                    pList.Clear()
+                    pList.Add(New SqlParameter("@customerID", Customer.ID))
+                    pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Incoming))
+                    pList.Add(New SqlParameter("@id", newID))
+                    Dim dsT = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", pList.ToArray()).ConfigureAwait(False)
+                    If Convert.IsDBNull(dsT.Tables(0).Rows(0)("externalPrivateInvoiceID")) Then need1 = True
+                    If Convert.IsDBNull(dsT.Tables(0).Rows(0)("externalPrivateInvoiceID")) Then need1 = True
+                End If
+                Dim newInvoice As GlobalStaffing.Invoice
+                If oldID = -1 OrElse need1 Then
+                    newInvoice = New GlobalStaffing.Invoice() With {
                                 .id = -1,
                                 .items = New List(Of GlobalStaffing.InvoiceItem),
                                 .discount = 0,
@@ -619,11 +646,24 @@ Public Class IncomingTransactionHandler
                                 .Qty = 1})
 
                     Await newInvoice.SaveAsync(CN, CustomerID, 1, newID).ConfigureAwait(False)
-                    newInvoice.id = -1
-                    newInvoice.items(0).ID = -1
+                End If
+                If oldID = -1 OrElse need2 Then
+                    newInvoice = New GlobalStaffing.Invoice() With {
+                                .id = -1,
+                                .items = New List(Of GlobalStaffing.InvoiceItem),
+                                .discount = 0,
+                                .exchangeFee = 0,
+                                .networkFee = 0,
+                                .tax = 0,
+                                .shipping = 0,
+                                .memo = ""}
+                    newInvoice.items.Add(New GlobalStaffing.InvoiceItem() With {
+                                .ID = -1,
+                                .Item = "Deposit USD to " + T.Coin.CoinCode,
+                                .Description = "",
+                                .Price = fromAmountFiat,
+                                .Qty = 1})
                     Await newInvoice.SaveAsync(CN, CustomerID, 2, newID).ConfigureAwait(False)
-
-
                 End If
                 pList.Clear()
                 pList.Add(New SqlParameter("@customerID", CustomerID))
