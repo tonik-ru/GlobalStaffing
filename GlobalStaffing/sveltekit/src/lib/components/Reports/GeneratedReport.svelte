@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { SvgIcon, Dropdown, Dropzone, Input, ToggleSwitch, Tags, Step, Label, Button, ModalHandler, Row, Grid, RowGroup, VirtualList } from '$lib/services/elements';
+	import { SvgIcon, Dropdown, Dropzone, Input, ToggleSwitch, Tags, Step, Label, Button, Link, Row, Grid, RowGroup, VirtualList } from '$lib/services/elements';
 	import { device } from '$lib/services/utilities/general';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { onMount } from 'svelte';
@@ -57,7 +57,7 @@
 			</div>
 		</div>
 		{#if $ReportsInterface.generatedReports.Items}
-			<Grid fixColWidths allowHorizontalScroll dynamicHeaders={$ReportsInterface.generatedReports.Columns} headerConstructor="text:Name,type:DataType">
+			<Grid fixColWidths allowHorizontalScroll dynamicHeaders={$ReportsInterface.generatedReports.Columns} minTHWidth={150} componentClass="fs90" headerConstructor="text:Name,type:DataType">
 				<VirtualList
 					parentElement={parent ? parent : window}
 					itemClass="g-r-vr"
@@ -79,7 +79,11 @@
 										{#if column.Value && column.DataType == 'System.DateTime'}
 											{FormatString.Date(column.Value)}
 										{:else if column.Value}
-											{column.Value}
+											{#if column.Value.startsWith('http')}
+												<Link href={column.Value} text="Open" target="_blank" />
+											{:else}
+												{column.Value}
+											{/if}
 										{/if}
 									{:else if column.Value}
 										{column.Value}

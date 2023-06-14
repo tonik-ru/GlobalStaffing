@@ -195,6 +195,12 @@
 										<span class="fs90 text-muted jc-c">Fiat Balance:</span>
 										<span class="t-6">{FormatString.Currency(account.balanceFiat)}</span>
 									</span>
+									{#if account.balanceFiat}
+										<span class="d-flex gap-2 ai-c">
+											<span class="fs90 text-muted jc-c">Coin Price:</span>
+											<span class="t-6">1 {account.coins[0].coinCodeDisplay} = ~{FormatString.Currency(account.balanceFiat / account.coins[0].balanceCoin)}</span>
+										</span>
+									{/if}
 									{#if !account.coins.length}
 										<span class="d-flex gap-2 ai-c">
 											<span class="fs90 text-muted jc-c">Coin Balance:</span>

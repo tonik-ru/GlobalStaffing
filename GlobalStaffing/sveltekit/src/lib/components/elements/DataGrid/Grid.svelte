@@ -43,6 +43,7 @@
 		headerConstructor = '',
 		dynamicData: any = [],
 		dynamicHeaders: (iDataGridDynamicHeader | null)[] = [],
+		minTHWidth: number = 50,
 		headerCheckboxChecked = false,
 		columnConstructor = '',
 		tabletColumnsIndex: string | undefined = undefined,
@@ -777,7 +778,7 @@
 								class="g-c {thClass} {col ? `col-${header.col}` : ''} grid_hcell_{i} {header[headerTextKey] && header[headerTextKey].toLowerCase() == 'action' ? 'action' : ''} {header[headerClassKey]
 									? header[headerClassKey]
 									: ''} {pinLast && i === Object.keys(dynamicHeaders).length - 1 ? 'p-s l-r' : ''}"
-								style={pinColumnIndex && pinColumnIndex.includes(i) ? `left:${pinnedLeftValues[i]}px;` : ''}
+								style={pinColumnIndex && pinColumnIndex.includes(i) ? `left:${pinnedLeftValues[i]}px;` : '' + `min-width:${minTHWidth}px;`}
 								class:pinnedHeader={(pinColumnIndex && pinColumnIndex.includes(i)) || (pinLast && i === Object.keys(dynamicHeaders).length - 1)}
 								class:sortable={sortable && header.id}
 								class:pt5={$device.tablet || $device.mobile}
