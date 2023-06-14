@@ -31,7 +31,7 @@ Namespace BlockchainAccess.Dogecoin
         End Function
 
         Public Overrides Function IsValidCoin(coin As CryptoCoin) As Boolean Implements IBlockchainAccess.IsValidCoin
-            Return coin.isLtcBlockchain()
+            Return coin.isDogeBlockchain()
         End Function
 
         Public Overrides Async Function GetFeeRates() As Task(Of Dictionary(Of String, BigInteger)) Implements IBlockchainAccess.GetFeeRates
