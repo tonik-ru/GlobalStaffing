@@ -1491,6 +1491,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         LTC = 18
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        DOGE = 19
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
