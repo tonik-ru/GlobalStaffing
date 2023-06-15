@@ -428,11 +428,7 @@ Public Class IncomingTransactionHandler
             Dim oldID = GlobalStaffing.Common.ConvertInteger(dt.Rows(0)("oldID"))
             Dim bbRow = 0
             Dim bbCoinCode As String = Nothing
-            Dim keepEvent = False
 
-            'If oldID = newID OrElse newID = 0 Then
-            '    Logger.Log("Incoming", "customerID: " & CustomerID & " / txID:" & T.TxID & " / newID:" & newID & " incoming transaction skipped - " & DB.ConvertToString("spInsertIncomingTransaction", pList.ToArray()))
-            'End If
             'bb mint
             Dim toWallet = Wallets.FirstOrDefault(Function(x) If(bbCoin IsNot Nothing AndAlso Not String.IsNullOrEmpty(x.bbAddress), x.bbAddress.ToLower, x.address.ToLower) = T.To.ToLower AndAlso If(bbCoin IsNot Nothing AndAlso Not String.IsNullOrEmpty(x.bbCoinCode), x.bbCoinCode, x.CoinCode).ToLower = T.Coin.CoinCode.ToLower)
             If Not String.IsNullOrEmpty(toWallet?.bbAddress) AndAlso bbCoin Is Nothing Then
@@ -468,15 +464,11 @@ Public Class IncomingTransactionHandler
                         Dim DTmint = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
                         bbRow = CInt(DTmint(0)("id"))
                     Catch ex As Exception
-                        keepEvent = True
+                        Continue For
                     End Try
                 End If
             End If
 
-            'If toWallet IsNot Nothing AndAlso toWallet.App IsNot Nothing AndAlso (toWallet.App.lockedType = eAppLockType.NftStorage OrElse toWallet.App.lockedType = eAppLockType.SubApp) Then
-            '    'Throw New Exception("need testing")
-            '    Await ProcessNFTFees(newID, T.TxID, toWallet, CoinAmount, fromAmountFiat).ConfigureAwait(False)
-            'End If
 
             dt = (Await SessionBasket.ProfilesForCustomerAsync(CustomerID)).Tables(0)
             Dim rows As DataRow() = dt.Select("incomingTransfer = 1 and locked = 1")
@@ -530,7 +522,7 @@ Public Class IncomingTransactionHandler
                     Try
                         Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
                     Catch ex As Exception
-                        keepEvent = True
+                        Continue For
                     End Try
                 End If
             ElseIf forwardWalletApp IsNot Nothing Then
@@ -576,46 +568,12 @@ Public Class IncomingTransactionHandler
                         dt = GlobalStaffing.DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
                         Dim transactionID As Integer = dt.Rows(0).Item("id")
                     Catch ex As Exception
-                        ex.ToString()
-                        keepEvent = True
+                        Continue For
                     End Try
 
                 End If
 
             End If
-            'If InvoiceForward IsNot Nothing AndAlso oldID = -1 Then
-            '    dt = (Await SessionBasket.ProfilesForCustomerAsync(CustomerID)).Tables(0)
-            '    Dim rows As DataRow() = dt.Select("incomingTransfer = 1 and locked = 1")
-            '    Dim Profile = New DestinationProfile(rows(0))
-
-            '    Dim params As New List(Of SqlParameter)
-            '    params.Add(New SqlParameter("@id", -1))
-            '    params.Add(New SqlParameter("@customerID", Customer.ID))
-            '    params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.ForwardIncoming))
-            '    params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
-            '    params.Add(New SqlParameter("@parentTransactionID", newID))
-            '    params.Add(New SqlParameter("@fromWallet", T.To.ToLower))
-            '    params.Add(New SqlParameter("@toWallet", InvoiceForward.toWallet))
-
-            '    params.Add(New SqlParameter("@fromCoinCode", T.Coin.CoinCode))
-            '    params.Add(New SqlParameter("@toCoinCode", InvoiceForward.toCoinCode))
-            '    params.Add(New SqlParameter("@fromAmountFiat", fromAmountFiat))
-            '    params.Add(New SqlParameter("@fromAmount", CoinAmount))
-            '    params.Add(New SqlParameter("@toAmountFiat", fromAmountFiat))
-            '    params.Add(New SqlParameter("@toAmount", CoinAmount))
-            '    params.Add(New SqlParameter("@fromAmountFixed", 1))
-            '    params.Add(New SqlParameter("@network", InvoiceForward.toNetwork))
-
-            '    params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
-            '    params.Add(New SqlParameter("@confirmDate", Now))
-            '    params.Add(New SqlParameter("@createBy", DBNull.Value))
-            '    params.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Auto))
-            '    params.Add(New SqlParameter("@externalPrivateInvoiceID", InvoiceForward.invoiceID))
-
-            '    dt = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
-            '    Dim transactionID As Integer = dt.Rows(0).Item("id")
-            'End If
-
             Await SaveTransactionDetails(T, newID).ConfigureAwait(False)
 
             If toWallet Is Nothing Then Continue For
@@ -707,7 +665,7 @@ Public Class IncomingTransactionHandler
             End If
 
             If coin.isWyreBlockchain() Then Await CreateWyreConsolidation(T, newID)
-            If newID > 0 AndAlso Not keepEvent Then
+            If newID > 0 Then
                 Await RemoveEvent(CN, T).ConfigureAwait(False)
             End If
 
