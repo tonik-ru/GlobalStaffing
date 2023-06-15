@@ -428,6 +428,7 @@ Public Class IncomingTransactionHandler
             Dim oldID = GlobalStaffing.Common.ConvertInteger(dt.Rows(0)("oldID"))
             Dim bbRow = 0
             Dim bbCoinCode As String = Nothing
+            Dim keepEvent = False
 
             'If oldID = newID OrElse newID = 0 Then
             '    Logger.Log("Incoming", "customerID: " & CustomerID & " / txID:" & T.TxID & " / newID:" & newID & " incoming transaction skipped - " & DB.ConvertToString("spInsertIncomingTransaction", pList.ToArray()))
@@ -450,21 +451,25 @@ Public Class IncomingTransactionHandler
                     Dim cc As CryptoCoin = Coins.FindCoin(T.Coin.CoinCode, T.Coin.Network)
                     Dim bbC As CryptoCoin = Coins.FindCoin(cc.bbCoinCode, "BB")
                     bbCoinCode = bbC.CoinCode
-                    taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbC, toWallet.bbAddress, CoinAmount, (T.TxID & ":" & T.To & "[" & T.LogIndex.ToString & "]").ToLower).ConfigureAwait(False)
-                    pList.Clear()
-                    pList.Add(New SqlParameter("@id", -1L))
-                    pList.Add(New SqlParameter("@customerID", CustomerID))
-                    pList.Add(New SqlParameter("@opCode", 1)) 'eBBOpCode.Mint
-                    pList.Add(New SqlParameter("@coinCode", bbC.CoinCode))
-                    pList.Add(New SqlParameter("@address", toWallet.bbAddress))
-                    pList.Add(New SqlParameter("@amount", CoinAmount))
-                    pList.Add(New SqlParameter("@taskID", taskID))
-                    pList.Add(New SqlParameter("@txID", T.TxID))
-                    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing)) 'eTransactionStatus.Processing
-                    pList.Add(New SqlParameter("@parentTransactionID", newID))
+                    Try
+                        taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbC, toWallet.bbAddress, CoinAmount, (T.TxID & ":" & T.To & "[" & T.LogIndex.ToString & "]").ToLower).ConfigureAwait(False)
+                        pList.Clear()
+                        pList.Add(New SqlParameter("@id", -1L))
+                        pList.Add(New SqlParameter("@customerID", CustomerID))
+                        pList.Add(New SqlParameter("@opCode", 1)) 'eBBOpCode.Mint
+                        pList.Add(New SqlParameter("@coinCode", bbC.CoinCode))
+                        pList.Add(New SqlParameter("@address", toWallet.bbAddress))
+                        pList.Add(New SqlParameter("@amount", CoinAmount))
+                        pList.Add(New SqlParameter("@taskID", taskID))
+                        pList.Add(New SqlParameter("@txID", T.TxID))
+                        pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing)) 'eTransactionStatus.Processing
+                        pList.Add(New SqlParameter("@parentTransactionID", newID))
 
-                    Dim DTmint = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
-                    bbRow = CInt(DTmint(0)("id"))
+                        Dim DTmint = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
+                        bbRow = CInt(DTmint(0)("id"))
+                    Catch ex As Exception
+                        keepEvent = True
+                    End Try
                 End If
             End If
 
@@ -522,9 +527,12 @@ Public Class IncomingTransactionHandler
                     pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto))
                     pList.Add(New SqlParameter("@fromWalletBB", T.To))
                     pList.Add(New SqlParameter("@toWalletBB", "0x0000000000000000000000000000000000000000"))
-                    Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+                    Try
+                        Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+                    Catch ex As Exception
+                        keepEvent = True
+                    End Try
                 End If
-
             ElseIf forwardWalletApp IsNot Nothing Then
                 Dim toWalletApp = Apps.FirstOrDefault(Function(x) x.groupID = forwardWalletApp.forwardToGroupID)
                 pList.Clear()
@@ -564,8 +572,13 @@ Public Class IncomingTransactionHandler
                     params.Add(New SqlParameter("@createBy", DBNull.Value))
                     params.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Immediate))
 
-                    dt = GlobalStaffing.DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
-                    Dim transactionID As Integer = dt.Rows(0).Item("id")
+                    Try
+                        dt = GlobalStaffing.DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+                        Dim transactionID As Integer = dt.Rows(0).Item("id")
+                    Catch ex As Exception
+                        ex.ToString()
+                        keepEvent = True
+                    End Try
 
                 End If
 
@@ -694,7 +707,7 @@ Public Class IncomingTransactionHandler
             End If
 
             If coin.isWyreBlockchain() Then Await CreateWyreConsolidation(T, newID)
-            If newID > 0 Then
+            If newID > 0 AndAlso Not keepEvent Then
                 Await RemoveEvent(CN, T).ConfigureAwait(False)
             End If
 
