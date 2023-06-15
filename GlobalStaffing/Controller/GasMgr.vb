@@ -1,6 +1,7 @@
 ﻿Imports System.Net
 Imports System.Numerics
 Imports System.Threading.Tasks
+Imports GlobalStaffing.Core
 Imports Soss.Client
 
 Public Class GasMgr
@@ -193,43 +194,60 @@ Public Class GasMgr
     Public Shared Async Function RefreshGasPriceAsync() As Task(Of Dictionary(Of String, BigInteger))
         loadedGas.Keys.ToList().ForEach(Function(x) loadedGas(x) = False)
 
-        Dim t1 = RecommendedGasPriceAsync()
-        Dim t2 = RecommendedFeeRateAsync()
-        Dim delay = Task.Delay(30000)
+        Dim delayMs = 30000
+        Dim delay = Task.Delay(delayMs)
+
+        Dim t1 = RecommendedGasPriceAsync().TimeoutAfter(delayMs)
+        Dim t2 = RecommendedFeeRateAsync().TimeoutAfter(delayMs)
         Dim allTasks = New List(Of Task) From {t1, t2}
-        Dim genericTasks = {
-            GetRecommendedFeeRate(CryptoCoin.NetworkTron),
-            GetRecommendedFeeRate(CryptoCoin.NetworkZil),
-            GetRecommendedFeeRate(CryptoCoin.NetworkEtc),
-            GetRecommendedFeeRate(CryptoCoin.NetworkLtc),
-            GetRecommendedFeeRate(CryptoCoin.NetworkDoge)
-        }
-        '{RecommendedFeeRateTronAsync(), RecommendedFeeRateLtcAsync(), RecommendedFeeRateBtcAsync()}
+        Dim genericNetworks = (Await SessionBasket.AllCoins().ConfigureAwait(False)) _
+            .Where(Function(x) x.IsNative AndAlso GlobalStaffingCrypto.Crypto.AccessorExists(x, Nothing)) _
+            .Select(Function(x) x.Network) _
+            .Distinct() _
+            .ToList()
+
+        Dim genericTasks = genericNetworks.Select(Function(x) GetRecommendedFeeRate(x).TimeoutAfter(delayMs)).ToList()
         allTasks.AddRange(genericTasks)
 
         If (Await Task.WhenAny(delay, Task.WhenAll(allTasks)).ConfigureAwait(False)) Is delay Then
-            Dim loadedCoinsStr = String.Join(" ", loadedGas.Select(Function(x) $"{x.Key}:{x.Value}"))
-            Throw New gsException($"Cannot get Gas Price. {loadedCoinsStr}")
+            'Dim loadedCoinsStr = String.Join(" ", loadedGas.Select(Function(x) $"{x.Key}:{x.Value}"))
+            'Throw New gsException($"Cannot get Gas Price. {loadedCoinsStr}")
         End If
-
 
         Dim output As New Dictionary(Of String, BigInteger)
 
-        For Each pair In t1.Result
-            If pair.Key.EndsWith("USDC") = False Then
-                GlobalStaffingCrypto.Crypto.RecommendedGasPrice(pair.Key) = pair.Value
-            End If
-            output.Add(pair.Key, pair.Value)
-        Next
+        'ETH
+        Try
+            Dim r1 = Await t1.ConfigureAwait(False)
+            For Each pair In r1
+                If pair.Key.EndsWith("USDC") = False Then
+                    GlobalStaffingCrypto.Crypto.RecommendedGasPrice(pair.Key) = pair.Value
+                End If
+                output.Add(pair.Key, pair.Value)
+            Next
+        Catch ex As Exception
 
-        Dim feeRate = t2.Result
-        Dim btc = CryptoCoinService.Instance.ResolveCoin("BTC", "BTC")
-        PopulateGasPrices(btc, output, GlobalStaffingCrypto.Bitcoin.RecommendedFeeRate, feeRate)
+        End Try
 
+        'BTC
+        Try
+            Dim feeRate = Await t2.ConfigureAwait(False)
+            Dim btc = CryptoCoinService.Instance.ResolveCoin("BTC", "BTC")
+            PopulateGasPrices(btc, output, GlobalStaffingCrypto.Bitcoin.RecommendedFeeRate, feeRate)
+        Catch ex As Exception
+
+        End Try
+
+        'all other coins
         For Each gr In genericTasks
-            Dim grRes = Await gr
-            If grRes Is Nothing Then Continue For
-            PopulateGasPrices(grRes.Coin, output, GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(grRes.Coin), grRes.FeeRates)
+            Try
+                Dim grRes = Await gr.ConfigureAwait(False)
+                If grRes Is Nothing Then Continue For
+                PopulateGasPrices(grRes.Coin, output, GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(grRes.Coin), grRes.FeeRates)
+                loadedGas(grRes.Coin.CoinCode) = True
+            Catch ex As Exception
+
+            End Try
         Next
 
         Dim cache As NamedCache = CacheFactory.GetCache(SessionBasket.CacheName)
@@ -262,20 +280,23 @@ Public Class GasMgr
             Finally
                 cache.Remove("lock-" & key)
             End Try
-
         Catch ex As Soss.Client.ObjectExistsException
             output = CType(SessionBasket.PollForCachedObj(key), Dictionary(Of String, BigInteger))
         Catch ex As Exception
             Throw New gsException("Error getting RefreshGasPriceAsync")
         End Try
 
+        If loadedGas.Any(Function(x) x.Value = False) Then
+            Dim loadedCoinsStr = String.Join(" ", loadedGas.Select(Function(x) $"{x.Key}:{x.Value}"))
+            Throw New gsException($"Cannot get Gas Price. {loadedCoinsStr}")
+        End If
+
         Return output
     End Function
 
 
-
     Private Shared Async Function RecommendedGasPriceAsync() As Task(Of Dictionary(Of String, BigInteger))
-        loadedGas("ETC") = False
+        loadedGas("ETH") = False
         Try
             Dim prices = Await GlobalStaffingCrypto.Crypto.GetGasPrices().ConfigureAwait(False)
 
@@ -344,12 +365,6 @@ Public Class GasMgr
 
     End Function
 
-    'we still didnt switch to BTC accessor, so dont use this now
-    Public Shared Function RecommendedFeeRateBtcAsync() As Task(Of CoinFeeRate)
-        Dim coin = CryptoCoinService.Instance.ResolveCoin("BTC", "BTC")
-        Return RecommendedFeeRateForCoinAsync(coin)
-    End Function
-
     Private Shared Function GetRecommendedFeeRate(network As String) As Task(Of CoinFeeRate)
         Dim coin = CryptoCoinService.Instance.ResolveCoin(network, network)
         If coin Is Nothing Then
@@ -390,7 +405,7 @@ Public Class GasMgr
             End If
         Next
 
-        loadedGas(coin.CoinCode) = True
+        'loadedGas(coin.CoinCode) = True
         Return New CoinFeeRate With {.Coin = coin, .FeeRates = output}
     End Function
 End Class
