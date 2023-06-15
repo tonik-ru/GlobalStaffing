@@ -92,9 +92,22 @@
 		});
 	}
 
+	const disableInputsKeyPress = () => {
+		startPickerRef.addEventListener('keydown', function(e) {
+			e.preventDefault();
+			return false;
+		});
+
+		endPickerRef.addEventListener('keydown', function(e) {
+			e.preventDefault();
+			return false;
+		});
+	}
+
 	onMount(() => {
 		addLitePickerClass();
 		addInputsCallbacks();
+		disableInputsKeyPress();
 		addPresetsCallbacks();
 
 		const ranges = $device.mobile ? '' : 'ranges';
