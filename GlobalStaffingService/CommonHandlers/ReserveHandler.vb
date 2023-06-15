@@ -11,7 +11,7 @@ Imports GlobalStaffing.Biz.Services.Accounting
 Imports GlobalStaffing.Biz.Services
 Imports System.Security.Cryptography
 
-<WorkingPeriod(5)>
+<WorkingPeriod(15)>
 Public Class ReserveHandler
     Inherits CommonHandlerBase
 
@@ -33,6 +33,7 @@ Public Class ReserveHandler
     Private pendingRefreshWalletsByNetwork As New Dictionary(Of String, List(Of CustomerReserveWalletPendingRefresh))
     Private finishedReserveConversionTasks As New List(Of ReserveConversionAmount)()
     Private instanceId As String = Guid.NewGuid().ToString()
+    Private allImmediateTasks As List(Of ReserveConversionAmount)
 
     Protected Overrides Async Function RunAsync() As Task
 
@@ -189,7 +190,6 @@ Public Class ReserveHandler
         Dim networksToProcess = New List(Of String)()
         walletBlocks = Await GetWalletsBlocks().ConfigureAwait(False)
 
-
         For Each tmpP In pools
             Dim rulesToProcess = New List(Of ReserveRule)()
 
@@ -233,6 +233,7 @@ Public Class ReserveHandler
             'if we don't load, we will get real balance in WalletBalance, and Old PendingBalance
             Dim p = Await ReservePoolMgr.LoadReservePoolByIdAsync(tmpP.ID).ConfigureAwait(False)
             Logger.Info("ReserveHandler.ProcessConsolidationImpV2", "Reserve pool loaded")
+
             For Each r In rulesToProcess
                 Dim convReq = Await ProcessConsolidationForRule(p, r).ConfigureAwait(False)
                 transferReq.AddRange(convReq)
@@ -250,17 +251,19 @@ Public Class ReserveHandler
         Dim transferReq = New List(Of WalletTransferRequest)()
 
         Dim token = Await etherTokenService.ResolveEtherTokenAsync(r.CoinCode, r.Network).ConfigureAwait(False)
-        Dim immediateTasks = ReservePoolMgr.GetReserveConversionTasks().Where(Function(x) x.TokenId = token.Id AndAlso x.IsFinished AndAlso x.UsedMasterWallet).ToList()
-        Logger.Info("ReserveHandler.GetReserveConversionTasks", "Done")
+        Dim immediateTasks = allImmediateTasks.Where(Function(x) x.TokenId = token.Id AndAlso x.IsFinished AndAlso x.UsedMasterWallet).ToList()
 
         Dim convReq = Await GetTransferRequestsToMasterWallet(p, r, immediateTasks).ConfigureAwait(False)
         transferReq.AddRange(convReq)
+        Logger.Info("ReserveHandler.GetTransferRequestsToMasterWallet", "Done")
 
         convReq = Await GetConsolidationsTransferRequests(p, r).ConfigureAwait(False)
         transferReq.AddRange(convReq)
+        Logger.Info("ReserveHandler.GetConsolidationsTransferRequests", "Done")
 
         convReq = Await GetTransferRequestsFromMasterWallet(p, r, immediateTasks).ConfigureAwait(False)
         transferReq.AddRange(convReq)
+        Logger.Info("ReserveHandler.GetTransferRequestsFromMasterWallet", "Done")
 
         Return transferReq
     End Function
@@ -603,7 +606,12 @@ Public Class ReserveHandler
 
     Private Async Function ProcessForcedConsolidations() As Task(Of Boolean)
         Dim someWorkDone = False
-        Dim tasks = ReservePoolMgr.GetReserveConversionTasks().ToList()
+
+        Logger.Info("ReserveHandler.GetReserveConversionTasks", "Start")
+        allImmediateTasks = ReservePoolMgr.GetReserveConversionTasks()
+        Logger.Info("ReserveHandler.GetReserveConversionTasks", "Done")
+
+        Dim tasks = allImmediateTasks
         Dim notFinishedTasks = tasks.Where(Function(x) x.IsFinished = False)
         If Not notFinishedTasks.Any() Then Return False
 
