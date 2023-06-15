@@ -129,7 +129,7 @@ Namespace BlockchainAccess.Bitcoin
             If AvailableAmount < amount Then
                 Return Nothing
             End If
-            Dim builder = Network.CreateTransactionBuilder()
+            Dim builder = CreateTransactionBuilder()
             Dim t As Transaction = Nothing
             Dim missing As NBitcoin.Money = Nothing
             Try
@@ -168,7 +168,7 @@ Namespace BlockchainAccess.Bitcoin
                 Dim btcAmount = amount / CDec(Math.Pow(10, coin.Decimals))
                 Throw New Exception("Not enough funds to send transaction + fee. Available amount: " & Coins.Sum(Function(x) x.Amount.ToUnit(MoneyUnit.BTC)).ToString() & " Needed: " & neededAmount.ToString() & " (amount: " & btcAmount.ToString() & " + fee: " & (neededAmount - btcAmount).ToString() & ")")
             End If
-            Dim builder = Network.CreateTransactionBuilder()
+            Dim builder = CreateTransactionBuilder()
             builder.OptInRBF = True
 
             Dim t As Transaction = Nothing
@@ -185,7 +185,7 @@ Namespace BlockchainAccess.Bitcoin
             Catch ex As NBitcoin.NotEnoughFundsException
                 'Dim Missing = DirectCast(ex.Missing, NBitcoin.Money).ToDecimal(MoneyUnit.Satoshi)
                 'If Missing <= _RecommendedFeeRate(feeRate) * 226 Then
-                builder = Network.CreateTransactionBuilder()
+                builder = CreateTransactionBuilder()
                 Try
                     If fee Is Nothing Then
                         t = builder.AddCoins(Coins).AddKeys(key) _
@@ -549,7 +549,7 @@ Namespace BlockchainAccess.Bitcoin
             Dim client = GetRpcClient()
             Dim key As New BitcoinSecret(privateKey, Network)
             Dim tx = Await client.GetRawTransactionAsync(uint256.Parse(txID)).ConfigureAwait(False)
-            Dim builder = Network.CreateTransactionBuilder()
+            Dim builder = CreateTransactionBuilder()
             Dim t As Transaction = Nothing
             Dim needMoreFunds As Boolean
             Try
@@ -573,7 +573,7 @@ Namespace BlockchainAccess.Bitcoin
             End Try
 
             If needMoreFunds Then
-                builder = Network.CreateTransactionBuilder()
+                builder = CreateTransactionBuilder()
 
                 Dim List = (Await GetUtxoList(key.GetAddress(ScriptPubKeyType.Legacy).ToString, tx.GetVirtualSize * newFeeRate, "fastest").ConfigureAwait(False)).ToList
                 If List.Count > 0 Then
@@ -778,7 +778,7 @@ Namespace BlockchainAccess.Bitcoin
             Dim prevUsedUtxos = utxos.Where(Function(x) tx.Inputs.Any(Function(y) String.Compare(y.PrevOut.Hash.ToString(), x.MintTxid, True) = 0 AndAlso y.PrevOut.N = x.MintIndex)).ToList()
             Dim prevUsedInputs = prevUsedUtxos.Select(Function(x) CreateCoinFromBitcoreUtxo(x)).ToList()
 
-            Dim builder = Network.CreateTransactionBuilder()
+            Dim builder = CreateTransactionBuilder()
             builder.OptInRBF = True
             builder.AddCoins(prevUsedInputs) _
                 .AddKeys(bitcoinPrivateKey) _
@@ -813,7 +813,7 @@ Namespace BlockchainAccess.Bitcoin
 
                     'if we do not have more utxos, decrease value
                     If curIdx >= unusedInputs.Count AndAlso allowDecreaseAmount Then
-                        builder = Network.CreateTransactionBuilder()
+                        builder = CreateTransactionBuilder()
                         builder.OptInRBF = True
                         builder.AddCoins(utxos.Select(Function(x) CreateCoinFromBitcoreUtxo(x))) _
                             .AddKeys(bitcoinPrivateKey) _
@@ -863,7 +863,7 @@ Namespace BlockchainAccess.Bitcoin
         End Function
 
         Public Overridable Function IsValidCoin(coin As CryptoCoin) As Boolean Implements IBlockchainAccess.IsValidCoin
-            Return coin.isBtcBlockchain()
+            Return String.Compare(coin.Network, _nativeCoin.Network, True) = 0
         End Function
 
         Public Overridable Function GetRecommendedFeeRates() As IDictionary(Of String, Decimal) Implements IBlockchainAccess.GetRecommendedFeeRates
@@ -918,6 +918,10 @@ Namespace BlockchainAccess.Bitcoin
                 End If
             Next
             Return list
+        End Function
+
+        Protected Overridable Function CreateTransactionBuilder() As TransactionBuilder
+            Return Network.CreateTransactionBuilder()
         End Function
     End Class
 End Namespace

@@ -30,10 +30,6 @@ Namespace BlockchainAccess.Dogecoin
             Return tmpFeeRate
         End Function
 
-        Public Overrides Function IsValidCoin(coin As CryptoCoin) As Boolean Implements IBlockchainAccess.IsValidCoin
-            Return coin.isDogeBlockchain()
-        End Function
-
         Public Overrides Async Function GetFeeRates() As Task(Of Dictionary(Of String, BigInteger)) Implements IBlockchainAccess.GetFeeRates
             Dim client = GetRpcClient()
 
@@ -49,5 +45,13 @@ Namespace BlockchainAccess.Dogecoin
             Return output
         End Function
 
+        'this is a workaround for old NBitcoin.Altcoins lib
+        'lib forces MinFee to 1 DOGE, but this is not what we want
+        'latest version doesn't set such limit, so we override it here
+        Protected Overrides Function CreateTransactionBuilder() As NBitcoin.TransactionBuilder
+            Dim builder = MyBase.CreateTransactionBuilder()
+            builder.StandardTransactionPolicy.MinFee = NBitcoin.Money.Coins(0.001D)
+            Return builder
+        End Function
     End Class
 End Namespace
