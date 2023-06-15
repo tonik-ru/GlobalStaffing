@@ -61,6 +61,7 @@
 				if ((e.target as HTMLInputElement).id === startPickerId) {
 					startPickerRef.click();
 				} else if ((e.target as HTMLInputElement).id === endPickerId) {
+					litePicker.hide();
 					endPickerRef.click();
 				}
 			}
