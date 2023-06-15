@@ -10,6 +10,7 @@
 	import { cTransactionType, eAccountType } from '$lib/services/misc/types';
 	import { goto } from '$app/navigation';
 	import ActivityDetails from './ActivityDetails.svelte';
+	import DaterangeTemp from '$lib/components/elements/DaterangeTemp.svelte';
 
 	const core = new Transactions();
 
@@ -49,7 +50,7 @@
 			/>
 		</div>
 		<div class="col col-12 col-md-4 mb-2">
-			<Daterange label="Date Range" bind:startDate={$TransactionsInterface.ui.minTxtDebitDate} bind:endDate={$TransactionsInterface.ui.maxTxtDebitDate} preset="last 30 days" />
+			<DaterangeTemp label="Date Range" bind:startDate={$TransactionsInterface.ui.minTxtDebitDate} bind:endDate={$TransactionsInterface.ui.maxTxtDebitDate} preset="last 30 days" />
 			<!-- maxDate={new Date()} -->
 		</div>
 

@@ -18,7 +18,8 @@ export const themeIDs = {
 	6: { domain: 'www.ezblockchainapp.com', name: 'EZ Blockchain' },
 	7: { domain: 'www.adblockchainaccount.com', name: 'ADBlockchain Bank' },
 	8: { domain: 'www.hashswaps.com', name: 'Hashswaps' },
-	9: { domain: 'www.coretechminingapp.com', name: 'Coretech Mining' }
+	9: { domain: 'www.coretechminingapp.com', name: 'Coretech Mining' },
+	10: { domain: 'dashboard.mintingdome.com', name: 'Minting Dome' }
 };
 
 export let themeBuildProcess = (appVersionND?) => {
@@ -108,6 +109,15 @@ export default class Theme {
 				this.statusBarColor = '#FFFFFF';
 				this.statusBarColor_dark = '#272633';
 				this.bgPanelsColor = '#FFD527';
+				this.bgPanelsColor_dark = '#060d1a';
+				break;
+			case 10: // Minting Dome
+				this.maskIconColor = '#5bbad5';
+				this.tileColor = '#2d89ef';
+				this.themeColor = '#FFFFFF';
+				this.statusBarColor = '#FFFFFF';
+				this.statusBarColor_dark = '#272633';
+				this.bgPanelsColor = '#214EE2';
 				this.bgPanelsColor_dark = '#060d1a';
 				break;
 			default:
