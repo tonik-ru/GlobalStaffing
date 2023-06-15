@@ -744,6 +744,7 @@
     </Content>
     <Content Include="src\lib\components\elements\DataGrid\RowGroup.svelte" />
     <Content Include="src\lib\components\elements\Daterange.svelte" />
+    <Content Include="src\lib\components\elements\DaterangeTemp.svelte" />
     <Content Include="src\lib\components\elements\Dropdown.svelte" />
     <Content Include="src\lib\components\elements\DropdownContent.svelte" />
     <Content Include="src\lib\components\elements\DropdownGroup.svelte" />

@@ -81,10 +81,14 @@
 					{#if $TransactionDetailsInterface.transaction.outgoing}
 						<span class="d-flex flex-row ai-c">
 							{#if $TransactionDetailsInterface.transaction.toAmount && $TransactionDetailsInterface.transaction.fromAmount}
-								-{FormatString.Currency($TransactionDetailsInterface.transaction.toAmount, { currency: $TransactionDetailsInterface.transaction.toCoinCode, forceCrypto: true, showCurrency: false })}
+								-{FormatString.Currency($TransactionDetailsInterface.transaction.fromAmount, {
+									currency: $TransactionDetailsInterface.transaction.fromCoinCode,
+									forceCrypto: true,
+									showCurrency: false
+								})}
 								<SvgIcon coinCode={$TransactionDetailsInterface.transaction.toCoinCode} className="ms-1" />
 							{:else if $TransactionDetailsInterface.transaction.toAmountFiat && $TransactionDetailsInterface.transaction.fromAmountFiat}
-								-{FormatString.Currency($TransactionDetailsInterface.transaction.toAmountFiat)}
+								-{FormatString.Currency($TransactionDetailsInterface.transaction.fromAmountFiat)}
 							{/if}
 						</span>
 					{:else if $TransactionDetailsInterface.transaction.toAmount && $TransactionDetailsInterface.transaction.fromAmount}
