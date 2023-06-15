@@ -7109,7 +7109,7 @@ begin
 				(select top 1 id from destinationProfile where customerID=@customerID and profileType =1 and incomingTransfer =1)   
 	end
 
-	if @bankNAme != '' and @bbWallet != '' and ((ISNULL(@bbSecretKeyID,'') != '' and isnull(@secretKeyID,'') != '') ) and not exists(select 1 from customerapp where customerID = @customerID and bankID = @bankID and deleteDate is null)
+	if @bankNAme != '' and @bbWallet != '' and ((ISNULL(@bbSecretKeyID,'') != '' and isnull(@secretKeyID,'') != '') ) and not exists(select 1 from customerapp where id != @id and customerID = @customerID and bankID = @bankID and deleteDate is null)
 		insert customerReserveWallet ( reserveID,address,privateKeyID,signerKeyID,coinCode,network,walletData, providerId)
 		select @reseveId, @bankID, @secretKeyID, @signerKeyID, @bankName, @network, @providerData, @providerId
 

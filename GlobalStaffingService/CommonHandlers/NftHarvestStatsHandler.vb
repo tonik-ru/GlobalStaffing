@@ -275,7 +275,7 @@ Public Class NftHarvestStatsHandler
             End If
         End Using
 
-        Dim viaBTCdata = Await GetViaBTCstats()
+        Dim viaBTCdata = Await GetViaBTCstats(0)
         If viaBTCdata Is Nothing Then
             Return
         End If
@@ -313,18 +313,21 @@ Public Class NftHarvestStatsHandler
 
         params = New List(Of SqlParameter)
         params.Add(New SqlParameter("@code", "ETC"))
-        If obj IsNot Nothing Then
-            'params.Add(New SqlParameter("@blockReward", Math.Round(obj.Data.LTC.CoinInfo.BlockReward, 6)))
-            'params.Add(New SqlParameter("@blockTime", Math.Round(obj.Data.LTC.CoinInfo.BlockTime)))
-        End If
         params.Add(New SqlParameter("@difficulty", viaBTCdata("ETC")("difficulty")))
         params.Add(New SqlParameter("@dailyProfit", viaBTCdata("ETC")("dailyProfit")))
         Await DB.ExecuteNonQueryAsync(CN, "spSaveBlockchainStats", params.ToArray, True).ConfigureAwait(False)
 
+        params = New List(Of SqlParameter)
+        params.Add(New SqlParameter("@code", "DOGE"))
+        params.Add(New SqlParameter("@difficulty", viaBTCdata("DOGE")("difficulty")))
+        params.Add(New SqlParameter("@dailyProfit", viaBTCdata("DOGE")("dailyProfit")))
+        Await DB.ExecuteNonQueryAsync(CN, "spSaveBlockchainStats", params.ToArray, True).ConfigureAwait(False)
+
+
         lastCollection = Now
     End Function
 
-    Private Async Function GetViaBTCstats() As Task(Of Dictionary(Of String, Dictionary(Of String, String)))
+    Private Async Function GetViaBTCstats(StackLevel As Integer) As Task(Of Dictionary(Of String, Dictionary(Of String, String)))
         Try
             Dim output As New Dictionary(Of String, Dictionary(Of String, String))
 
@@ -336,15 +339,29 @@ Public Class NftHarvestStatsHandler
             Dim node = htmlDoc.DocumentNode.SelectSingleNode("//head/title")
             Dim rows = htmlDoc.DocumentNode.SelectNodes("//div[contains(@class, 'c-block pool-list')]")
 
+            If rows Is Nothing Then
+                If htmlDoc.DocumentNode.InnerHtml.Contains("Loading...") And StackLevel < 3 Then
+                    Await Task.Delay(5000)
+                    output = Await GetViaBTCstats(StackLevel + 1)
+                End If
+                If output IsNot Nothing Then
+                    Return output
+                Else
+                    Logger.Log("NftHarvestStatsHandler.GetViaBTCstats", htmlDoc.DocumentNode.InnerHtml, "-100", True)
+                    Throw New Exception("unexpected viaBTC response")
+                End If
+            End If
+
             For Each row In rows
                 Dim coinNode = row.SelectSingleNode(".//div[contains(@class, 'coin-name')]")
                 If coinNode.InnerText.Contains("BTC") Then
-                    output.Add("BTC", ViaBTCStat(row, Nothing))
+                    output.Add("BTC", ViaBTCStat("BTC", row, Nothing))
                 ElseIf coinNode.InnerText.Contains("LTC") Then
-                    Dim detailRow = row.SelectNodes(".//div[contains(@class, 'ml-2')]").Last
-                    output.Add("LTC", ViaBTCStat(row, detailRow))
+                    Dim detailRow = row.SelectNodes(".//div[contains(@class, 'ml-2')]")(1)
+                    output.Add("LTC", ViaBTCStat("LTC", row, detailRow))
+                    output.Add("DOGE", ViaBTCStat("DOGE", row, detailRow))
                 ElseIf coinNode.InnerText.Contains("ETC") Then
-                    output.Add("ETC", ViaBTCStat(row, Nothing))
+                    output.Add("ETC", ViaBTCStat("ETC", row, Nothing))
                 End If
             Next
 
@@ -355,18 +372,26 @@ Public Class NftHarvestStatsHandler
             Return Nothing
         End Try
     End Function
-    Private Function ViaBTCStat(row As HtmlNode, detailRow As HtmlNode) As Dictionary(Of String, String)
+    Private Function ViaBTCStat(coinCode As String, row As HtmlNode, detailRow As HtmlNode) As Dictionary(Of String, String)
         Dim output As New Dictionary(Of String, String)
 
         Dim columns = row.SelectNodes(".//div[contains(@class, 'text-right')]")
 
         'daily profit
         Dim dailyData = columns.First.SelectSingleNode(".//div[contains(@class, 'p-r')]")
-        Dim value = CDec(Val(dailyData.ChildNodes(1).InnerText))
+        Dim value = CDec(Val(dailyData.ChildNodes(2).InnerText))
         If detailRow IsNot Nothing Then
-            value = CDec(Val(Microsoft.VisualBasic.Mid(detailRow.InnerText, detailRow.InnerText.IndexOf("≈") + 4, 10)))
+            Dim coinAmount As Decimal
+            If coinCode = "LTC" Then
+                coinAmount = CDec(Val(Microsoft.VisualBasic.Mid(detailRow.InnerText, detailRow.InnerText.IndexOf("≈") + 2, 20)))
+            ElseIf coinCode = "DOGE" Then
+                coinAmount = CDec(Val(Microsoft.VisualBasic.Mid(detailRow.InnerText, detailRow.InnerText.IndexOf("+") + 2, 20)))
+            Else
+                Throw New Exception("not supported coin")
+            End If
+            value = GlobalStaffing.CoinRates.ConvertAmountAsync(coinCode, "USDC", coinAmount).GetAwaiter.GetResult
         End If
-        Select Case dailyData.ChildNodes(3).InnerText.Replace("/", "") 'daily Profit Measure
+        Select Case dailyData.ChildNodes(4).InnerText.Replace("/", "") 'daily Profit Measure
             Case "K"
                 output.Add("dailyProfit", (value * 1000).ToString)
             Case "M"
@@ -378,7 +403,8 @@ Public Class NftHarvestStatsHandler
             Case "P"
                 output.Add("dailyProfit", (value * 1000000000000000).ToString)
             Case Else
-                output.Add("dailyProfit", "0")
+                Throw New Exception($"{coinCode} daily profit was not retrieved")
+                'output.Add("dailyProfit", "0")
         End Select
 
         'difficulty
@@ -395,7 +421,8 @@ Public Class NftHarvestStatsHandler
             Case "P"
                 output.Add("difficulty", (CDec(Val(diffData.ChildNodes(0).ChildNodes(0).InnerText)) * 1000000000000000).ToString)
             Case Else
-                output.Add("difficulty", "0")
+                Throw New Exception("daily profit was not retrieved")
+                'output.Add("difficulty", "0")
         End Select
         If diffData.ChildNodes(0).ChildNodes.Count > 1 Then
             output.Add("timestamp", diffData.ChildNodes(0).ChildNodes(2).InnerText)

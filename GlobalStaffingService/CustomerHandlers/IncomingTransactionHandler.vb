@@ -1311,7 +1311,7 @@ Public Class IncomingTransactionHandler
                 If W IsNot Nothing Then
                     Dim A = W.App.Clone(basket)
                     A.bankID = W.App.bankID
-                    A.name = "Asset Storage " & coin.CoinCode & " (auto)"
+                    A.name = "Mining Assets " & coin.CoinCode & " (auto)"
                     A.bankName = coin.CoinCode
                     A.Network = coin.Network
                     A.lockedType = eAppLockType.SubApp
