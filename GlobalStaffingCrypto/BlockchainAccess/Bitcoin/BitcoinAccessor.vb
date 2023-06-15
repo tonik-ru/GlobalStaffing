@@ -250,7 +250,7 @@ Namespace BlockchainAccess.Bitcoin
                 If tx.Confirmations >= confirmationsNeeded Then Return TransactionStatus.Completed
                 Return TransactionStatus.Processing
             Catch ex As Exception
-                Return TransactionStatus.Cancelled
+                Return TransactionStatus.Processing
             End Try
         End Function
 
