@@ -251,6 +251,7 @@ Public Class ReserveHandler
 
         Dim token = Await etherTokenService.ResolveEtherTokenAsync(r.CoinCode, r.Network).ConfigureAwait(False)
         Dim immediateTasks = ReservePoolMgr.GetReserveConversionTasks().Where(Function(x) x.TokenId = token.Id AndAlso x.IsFinished AndAlso x.UsedMasterWallet).ToList()
+        Logger.Info("ReserveHandler.GetReserveConversionTasks", "Done")
 
         Dim convReq = Await GetTransferRequestsToMasterWallet(p, r, immediateTasks).ConfigureAwait(False)
         transferReq.AddRange(convReq)
