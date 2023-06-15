@@ -37,14 +37,14 @@
 		firstDayLastYear = new Date(new Date().setMonth(-12, 1)).toLocaleDateString('en-US');
 
 	let presets: any = {
-		today: _today,
-		yesterday: new Date(new Date().setDate(_today.getDate() - 1)).toLocaleDateString('en-US'),
-		'last 7 days': [new Date(new Date().setDate(_today.getDate() - 6)).toLocaleDateString('en-US'), new Date().toLocaleDateString('en-US')],
-		'last 30 days': [new Date(new Date().setDate(_today.getDate() - 29)).toLocaleDateString('en-US'), new Date().toLocaleDateString('en-US')],
-		'this month': [firstDayThisMonth, lastDayThisMonth],
-		'last month': [firstDayPrevMonth, lastDayPrevMonth],
-		'this year': [firstDayThisYear, _today],
-		'last year': [firstDayLastYear, firstDayThisYear]
+		today: [new Date(), new Date()],
+		yesterday: [new Date(new Date().setDate(_today.getDate() - 1)), new Date(new Date().setDate(_today.getDate() - 1))],
+		'last 7 days': [new Date(new Date(new Date().setDate(_today.getDate() - 6)).toLocaleDateString('en-US')), new Date(new Date().toLocaleDateString('en-US'))],
+		'last 30 days': [new Date(new Date(new Date().setDate(_today.getDate() - 29)).toLocaleDateString('en-US')), new Date(new Date().toLocaleDateString('en-US'))],
+		'this month': [new Date(firstDayThisMonth), new Date(lastDayThisMonth)],
+		'last month': [new Date(firstDayPrevMonth), new Date(lastDayPrevMonth)],
+		'this year': [new Date(firstDayThisYear), new Date(_today)],
+		'last year': [new Date(firstDayLastYear), new Date(new Date(firstDayThisYear).setDate(0))]
 	};
 
 	if (typeof preset == 'string') preset = preset.toLowerCase();
@@ -55,7 +55,7 @@
 		document.getElementsByTagName('head')[0].appendChild(style);
 	}
 
-	const addInputFocusCallbacks = () => {
+	const addInputsCallbacks = () => {
 		document.addEventListener('keyup', function(e: KeyboardEvent) {
 			if (e.key === 'Tab') {
 				if ((e.target as HTMLInputElement).id === startPickerId) {
@@ -68,9 +68,34 @@
 		});
 	}
 
+	const addPresetsCallbacks = () => {
+		document.addEventListener('click', function(e: MouseEvent) {
+			const innerHTML = (e.target as HTMLButtonElement).innerHTML.toLowerCase();
+			
+			if (innerHTML === 'today') {
+				litePicker.setDateRange(presets['today'][0], presets['today'][1]);
+			} else if (innerHTML === 'yesterday') {
+				litePicker.setDateRange(presets['yesterday'][0], presets['yesterday'][1]);
+			} else if (innerHTML === 'last 7 days') {
+				litePicker.setDateRange(presets['last 7 days'][0], presets['last 7 days'][1]);
+			} else if (innerHTML === 'last 30 days') {
+				litePicker.setDateRange(presets['last 30 days'][0], presets['last 30 days'][1]);
+			} else if (innerHTML === 'this month') {
+				litePicker.setDateRange(presets['this month'][0], presets['this month'][1]);
+			} else if (innerHTML === 'last month') {
+				litePicker.setDateRange(presets['last month'][0], presets['last month'][1]);
+			} else if (innerHTML === 'this year') {
+				litePicker.setDateRange(presets['this year'][0], presets['this year'][1]);
+			} else if (innerHTML === 'last year') {
+				litePicker.setDateRange(presets['last year'][0], presets['last year'][1]);
+			}
+		});
+	}
+
 	onMount(() => {
 		addLitePickerClass();
-		addInputFocusCallbacks();
+		addInputsCallbacks();
+		addPresetsCallbacks();
 
 		const ranges = $device.mobile ? '' : 'ranges';
 
@@ -81,14 +106,14 @@
 			plugins: ['mobilefriendly', ranges],
 			ranges: {
 				customRanges: {
-					Today: [new Date(), new Date()],
-					Yesterday: [new Date(new Date().setDate(_today.getDate() - 1)), new Date(new Date().setDate(_today.getDate() - 1))],
-					'Last 7 Days': [new Date(new Date(new Date().setDate(_today.getDate() - 29)).toLocaleDateString('en-US')), new Date(new Date().toLocaleDateString('en-US'))],
-					'Last 30 Days': [new Date(new Date(new Date().setDate(_today.getDate() - 29)).toLocaleDateString('en-US')), new Date(new Date().toLocaleDateString('en-US'))],
-					'This Month': [new Date(firstDayThisMonth), new Date(lastDayThisMonth)],
-					'Last Month': [new Date(firstDayPrevMonth), new Date(lastDayPrevMonth)],
-					'This Year': [new Date(firstDayThisYear), new Date(_today)],
-					'Last Year': [new Date(firstDayLastYear), new Date(new Date(firstDayThisYear).setDate(0))]
+					Today: presets['today'],
+					Yesterday: presets['yesterday'],
+					'Last 7 Days': presets['last 7 days'],
+					'Last 30 Days': presets['last 30 days'],
+					'This Month': presets['this month'],
+					'Last Month': presets['last month'],
+					'This Year': presets['this year'],
+					'Last Year': presets['last year'],
 				}
 			},
 			startDate: _maxYear < currentYear ? _today.getMonth() + 1 + '/' + _today.getDate() + '/' + _maxYear : startDate,
