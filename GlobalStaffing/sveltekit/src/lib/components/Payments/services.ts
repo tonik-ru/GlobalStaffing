@@ -788,7 +788,7 @@ export class Payments {
 			const recipient = await this.recipientGet(_PaymentsInterface.ui.newRecipient ? -1 : _PaymentsInterface.recipient.id);
 			// const recipientExists = recipient && recipient.recipients && recipient.recipients.length;
 
-			if (recipient.recipients[0].profiles.length === 1) {
+			if (recipient.recipients.length && recipient.recipients[0].profiles.length === 1) {
 				_PaymentsInterface.profile.id = _PaymentsInterface.recipient.data.recipients[0].profiles[0].id;
 			}
 

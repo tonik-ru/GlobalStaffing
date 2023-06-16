@@ -205,6 +205,7 @@ interface iCurrencyConfig {
 export class FormatString {
 	static Currency(string: any, config: iCurrencyConfig = {}) {
 		// set defaults
+
 		if (config.currency === undefined) config.currency = '';
 		if (config.isInput === undefined) config.isInput = false;
 		if (config.forceCrypto === undefined) config.forceCrypto = false;
@@ -319,6 +320,7 @@ export const number = (value: string | number) => {
 };
 
 export const msToTime = (ms) => {
+	ms = Math.abs(ms);
 	let seconds: number = Number((ms / 1000).toFixed(1));
 	let minutes: number = Number((ms / (1000 * 60)).toFixed(1));
 	let hours: number = Number((ms / (1000 * 60 * 60)).toFixed(1));

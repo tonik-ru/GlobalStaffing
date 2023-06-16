@@ -375,8 +375,11 @@ export const generateExcelFile = (csvString: string, fileName?: string) => {
 	import('file-saver').then((component) => {
 		saveAs = component.default;
 
-		const blob = new Blob([base64toBlob(csvString, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')], {});
-		saveAs.saveAs(blob, `${fileName ? fileName : 'BBA-generated-excel'}.xlsx`);
+		const b64blob = base64toBlob(csvString, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+		if (b64blob !== undefined) {
+			const blob = new Blob([b64blob], {});
+			saveAs.saveAs(blob, `${fileName ? fileName : 'BBA-generated-excel'}.xlsx`);
+		}
 	});
 	const encodedUri = 'data:application/vnd.ms-excel;base64,' + encodeURI(csvString);
 	if (typeof WINDOW !== 'undefined') {
@@ -387,21 +390,27 @@ export const generateExcelFile = (csvString: string, fileName?: string) => {
 function base64toBlob(base64Data: string, contentType: string) {
 	contentType = contentType || '';
 	const sliceSize = 1024;
-	const byteCharacters = atob(base64Data);
-	const bytesLength = byteCharacters.length;
-	const slicesCount = Math.ceil(bytesLength / sliceSize);
-	const byteArrays = new Array(slicesCount);
-	for (let sliceIndex = 0; sliceIndex < slicesCount; ++sliceIndex) {
-		const begin = sliceIndex * sliceSize;
-		const end = Math.min(begin + sliceSize, bytesLength);
+	let blobi: Blob | undefined = undefined;
+	try {
+		const byteCharacters = atob(base64Data);
+		const bytesLength = byteCharacters.length;
+		const slicesCount = Math.ceil(bytesLength / sliceSize);
+		const byteArrays = new Array(slicesCount);
+		for (let sliceIndex = 0; sliceIndex < slicesCount; ++sliceIndex) {
+			const begin = sliceIndex * sliceSize;
+			const end = Math.min(begin + sliceSize, bytesLength);
 
-		const bytes = new Array(end - begin);
-		for (let offset = begin, i = 0; offset < end; ++i, ++offset) {
-			bytes[i] = byteCharacters[offset].charCodeAt(0);
+			const bytes = new Array(end - begin);
+			for (let offset = begin, i = 0; offset < end; ++i, ++offset) {
+				bytes[i] = byteCharacters[offset].charCodeAt(0);
+			}
+			byteArrays[sliceIndex] = new Uint8Array(bytes);
 		}
-		byteArrays[sliceIndex] = new Uint8Array(bytes);
+		blobi = new Blob(byteArrays, { type: contentType });
+	} catch (e) {
+		console.log(e);
 	}
-	return new Blob(byteArrays, { type: contentType });
+	return blobi;
 }
 
 // $$ method checks if syntax is safe (not undefined and undefined of xx)

@@ -4,13 +4,26 @@
 	import { eTransactionStatuses, eTransactionStatus } from '$lib/services/misc/types';
 
 	export let transaction: iTransactionView1 = {} as iTransactionView1;
+	export let returnStatusType: returnStatusType = 'pending';
+
+	if (!transaction.lastError) {
+		if (transaction.confirmStatus === eTransactionStatus.Cancelled) {
+			returnStatusType = 'cancelled';
+		} else if (transaction.confirmStatus === eTransactionStatus.Complete) {
+			returnStatusType = 'complete';
+		} else {
+			returnStatusType = 'pending';
+		}
+	} else {
+		returnStatusType = 'error';
+	}
 </script>
 
 <div class="d-flex flex-row gap-2 ns">
-	{#if !transaction.lastError}
-		{#if transaction.confirmStatus === eTransactionStatus.Cancelled}
+	{#if returnStatusType !== 'error'}
+		{#if returnStatusType === 'cancelled'}
 			<SvgIcon icon="warning-black" className="text-warning" />
-		{:else if transaction.confirmStatus === eTransactionStatus.Complete}
+		{:else if returnStatusType === 'complete'}
 			<SvgIcon icon="check-circle-green" />
 		{:else}
 			<SvgIcon icon="nopack/animated-fixed-loader" />

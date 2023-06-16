@@ -15,6 +15,7 @@
 
 	let showAccountDetails = false;
 	let detailedAccount: iAccountView3 = {} as iAccountView3;
+	let returnStatusType: returnStatusType;
 	const accountDetails = (id, findByGroupID = false) => {
 		if (findByGroupID) {
 			detailedAccount = $accountsIncludingSub.find((i) => i.GroupID === id) as iAccountView3;
@@ -67,7 +68,7 @@
 			{#if !$device.mobile}
 				<h4>Transaction Details</h4>
 			{/if}
-			<TransactionStatus transaction={$TransactionDetailsInterface.transaction} />
+			<TransactionStatus transaction={$TransactionDetailsInterface.transaction} bind:returnStatusType />
 			<Progress
 				className="trans_p_prog mt-4 mt-md-3"
 				animated
@@ -86,7 +87,7 @@
 									forceCrypto: true,
 									showCurrency: false
 								})}
-								<SvgIcon coinCode={$TransactionDetailsInterface.transaction.toCoinCode} className="ms-1" />
+								<SvgIcon coinCode={$TransactionDetailsInterface.transaction.fromCoinCode} className="ms-1" />
 							{:else if $TransactionDetailsInterface.transaction.toAmountFiat && $TransactionDetailsInterface.transaction.fromAmountFiat}
 								-{FormatString.Currency($TransactionDetailsInterface.transaction.fromAmountFiat)}
 							{/if}
@@ -173,7 +174,7 @@
 					</tr>
 					{#if $TransactionDetailsInterface.transaction.timeToComplete !== 0}
 						<tr>
-							<td class="text-muted">Complete Time:</td>
+							<td class="text-muted">{returnStatusType === 'pending' ? 'Estimate Complete Time' : 'Complete Time'}:</td>
 							<td>
 								{ticksToTime($TransactionDetailsInterface.transaction.timeToComplete)}
 							</td>
@@ -202,7 +203,7 @@
 					<tr>
 						<td class="text-muted">Estimated Fee:</td>
 						<td>
-							{FormatString.Currency($TransactionDetailsInterface.transaction.estimateFee, { currency: $TransactionDetailsInterface.transaction.fromCoinCode, forceCrypto: true })}
+							{FormatString.Currency($TransactionDetailsInterface.transaction.estimateFee)}
 						</td>
 					</tr>
 					{#if $TransactionDetailsInterface.transaction.cancelBy}
