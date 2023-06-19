@@ -33,7 +33,8 @@
 		_maxYear = currentYear + maxYear, 
 		_minYear = currentYear - 100,
 		litePickerClass = `litepicker-${randomN}`,
-		litePickerType = LitePickerType.start;
+		litePickerType = LitePickerType.start,
+		selectedMonthIndex = 0;
 
 	const firstDayPrevMonth = new Date(_today.getFullYear(), _today.getMonth() - 1, 1),
 		lastDayPrevMonth = new Date(_today.getFullYear(), _today.getMonth(), 0),
@@ -93,9 +94,11 @@
 				} else if (innerHTML === 'last month') {
 					setStartEndDates(presets['last month'][0], presets['last month'][1]);
 				} else if (innerHTML === 'this year') {
+					selectedMonthIndex = 1;
 					setStartEndDates(presets['this year'][0], presets['this year'][1]);
 					litePicker.gotoDate(presets['this year'][1]);
 				} else if (innerHTML === 'last year') {
+					selectedMonthIndex = 1;
 					setStartEndDates(presets['last year'][0], presets['last year'][1]);
 					litePicker.gotoDate(presets['last year'][1]);
 				}
@@ -133,31 +136,44 @@
 		});
 	}
 
-	const formatRangeCells = () => {
+	const handleCells = (immediate = false) => {
 		const startTime = new Date(typeof startDate === 'object' ? startDate.dateInstance : startDate).setHours(0, 0, 0, 0);
 		const endTime = new Date(typeof endDate === 'object' ? endDate.dateInstance : endDate).setHours(0, 0, 0, 0);
 
 		const cells = document.getElementsByClassName('day-item');
+
+		let startCell: HTMLDivElement | null = null, endCell: HTMLDivElement | null = null;
 
 		for (let i = 0; i < cells.length; i++) {
 			const cell = cells[i] as HTMLDivElement;
 
 			const dateTime = new Date(Number(cell.getAttribute('data-time')) || 0).setHours(0, 0, 0, 0);
 
-			if (dateTime === startTime || dateTime === endTime) {
-				cell.setAttribute('style', 'background-color: blue !important; color: white !important;');
-			} else if (startTime < dateTime && dateTime < endTime) {
-				cell.setAttribute('style', 'background-color: #bbdefb; border-radius: 0;');
+			if (immediate) {
+				if (dateTime === startTime) startCell = cell;
+				if (dateTime === endTime) endCell = cell;
 			} else {
-				// cell.setAttribute('style', 'background-color: white; color: #333;');
+				if (dateTime === startTime || dateTime === endTime) {
+					cell.setAttribute('style', 'background-color: blue !important; color: white !important;');
+				} else if (startTime < dateTime && dateTime < endTime) {
+					cell.setAttribute('style', 'background-color: #bbdefb; border-radius: 0;');
+				} else {
+					// cell.setAttribute('style', 'background-color: white; color: #333;');
+				}
 			}
+		}
+
+		if (immediate && startCell && endCell && startCell.closest('.month-item') === endCell.closest('.month-item')) {
+			selectedMonthIndex = Array.prototype.indexOf.call(startCell.closest('.month-item')?.parentElement?.children, startCell.closest('.month-item'));
 		}
 	}
 
 	const setStartEndDates = (date1, date2, isChangeNeeded = false) => {
 		startDate = date1;
 		endDate = date2;
-		
+
+		handleCells(true);
+
 		litePicker.setDateRange(date1, date2);
 		litePicker.hide();
 
@@ -211,7 +227,7 @@
 			setup: (picker) => {
 				picker.on('render', (ui) => {
 					setTimeout(() => {
-						formatRangeCells();
+						handleCells();
 					}, 0);
 				});
 
@@ -222,6 +238,23 @@
 				picker.on('show', (ui) => {
 					const litePicker = document.getElementsByClassName('litepicker')[0] as HTMLDivElement;
 					if (!litePicker.classList.contains(litePickerClass)) litePicker.classList.add(litePickerClass);
+
+					setTimeout(() => {
+						if (selectedMonthIndex === 1) {
+							const yearSelect = document.getElementsByClassName('month-item-year')[0] as HTMLSelectElement;
+							const monthSelect = document.getElementsByClassName('month-item-name')[0] as HTMLSelectElement;
+							
+							if (monthSelect.selectedIndex === 0) {
+								yearSelect.selectedIndex += 1;
+								monthSelect.selectedIndex = 11;
+								yearSelect.dispatchEvent(new Event('change'));
+							} else {
+								monthSelect.selectedIndex -= 1;
+							}
+							monthSelect.dispatchEvent(new Event('change'));
+							selectedMonthIndex = 0;
+						}
+					}, 0)
 				});
 			}
 		});
