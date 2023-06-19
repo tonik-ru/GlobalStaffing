@@ -6,6 +6,11 @@
 	import { Label } from '$lib/services/elements';
 	import { device } from '$lib/services/utilities/general';
 
+	enum LitePickerType {
+		start = 'start',
+		end = 'end'
+	};
+
 	const randomN = Math.floor(Math.random() * 10000);
 	export let label: string = '',
 		tip: string = '',
@@ -27,23 +32,24 @@
 		currentYear = _today.getFullYear(),
 		_maxYear = currentYear + maxYear, 
 		_minYear = currentYear - 100,
-		litePickerClass = `litepicker-${randomN}`;
+		litePickerClass = `litepicker-${randomN}`,
+		litePickerType = LitePickerType.start;
 
-	const firstDayPrevMonth = new Date(_today.getFullYear(), _today.getMonth() - 1, 1).toLocaleDateString('en-US'),
-		lastDayPrevMonth = new Date(_today.getFullYear(), _today.getMonth(), 0).toLocaleDateString('en-US'),
-		firstDayThisMonth = new Date(new Date().setDate(1)).toLocaleDateString('en-US'),
-		lastDayThisMonth = new Date(new Date().setMonth(new Date().getMonth() + 1, 0)).toLocaleDateString('en-US'),
-		firstDayThisYear = new Date(new Date().setMonth(0, 1)).toLocaleDateString('en-US'),
-		firstDayLastYear = new Date(new Date().setMonth(-12, 1)).toLocaleDateString('en-US');
+	const firstDayPrevMonth = new Date(_today.getFullYear(), _today.getMonth() - 1, 1),
+		lastDayPrevMonth = new Date(_today.getFullYear(), _today.getMonth(), 0),
+		firstDayThisMonth = new Date().setDate(1),
+		lastDayThisMonth = new Date().setMonth(_today.getMonth() + 1, 0),
+		firstDayThisYear = new Date().setMonth(0, 1),
+		firstDayLastYear = new Date().setMonth(-12, 1);
 
 	let presets: any = {
-		today: [new Date(), new Date()],
+		today: [_today, _today],
 		yesterday: [new Date(new Date().setDate(_today.getDate() - 1)), new Date(new Date().setDate(_today.getDate() - 1))],
-		'last 7 days': [new Date(new Date(new Date().setDate(_today.getDate() - 6)).toLocaleDateString('en-US')), new Date(new Date().toLocaleDateString('en-US'))],
-		'last 30 days': [new Date(new Date(new Date().setDate(_today.getDate() - 29)).toLocaleDateString('en-US')), new Date(new Date().toLocaleDateString('en-US'))],
+		'last 7 days': [new Date(new Date().setDate(_today.getDate() - 6)), _today],
+		'last 30 days': [new Date(new Date().setDate(_today.getDate() - 29)), _today],
 		'this month': [new Date(firstDayThisMonth), new Date(lastDayThisMonth)],
 		'last month': [new Date(firstDayPrevMonth), new Date(lastDayPrevMonth)],
-		'this year': [new Date(firstDayThisYear), new Date(_today)],
+		'this year': [new Date(firstDayThisYear), _today],
 		'last year': [new Date(firstDayLastYear), new Date(new Date(firstDayThisYear).setDate(0))]
 	};
 
@@ -60,39 +66,42 @@
 			if (e.key === 'Tab') {
 				if ((e.target as HTMLInputElement).id === startPickerId) {
 					startPickerRef.click();
+					litePickerType = LitePickerType.start;
 				} else if ((e.target as HTMLInputElement).id === endPickerId) {
 					litePicker.hide();
 					endPickerRef.click();
+					litePickerType = LitePickerType.end;
 				}
 			}
 		});
-	}
 
-	const addPresetsCallbacks = () => {
 		document.addEventListener('click', function(e: MouseEvent) {
-			const innerHTML = (e.target as HTMLButtonElement).innerHTML.toLowerCase();
-			
-			if (innerHTML === 'today') {
-				litePicker.setDateRange(presets['today'][0], presets['today'][1]);
-			} else if (innerHTML === 'yesterday') {
-				litePicker.setDateRange(presets['yesterday'][0], presets['yesterday'][1]);
-			} else if (innerHTML === 'last 7 days') {
-				litePicker.setDateRange(presets['last 7 days'][0], presets['last 7 days'][1]);
-			} else if (innerHTML === 'last 30 days') {
-				litePicker.setDateRange(presets['last 30 days'][0], presets['last 30 days'][1]);
-			} else if (innerHTML === 'this month') {
-				litePicker.setDateRange(presets['this month'][0], presets['this month'][1]);
-			} else if (innerHTML === 'last month') {
-				litePicker.setDateRange(presets['last month'][0], presets['last month'][1]);
-			} else if (innerHTML === 'this year') {
-				litePicker.setDateRange(presets['this year'][0], presets['this year'][1]);
-			} else if (innerHTML === 'last year') {
-				litePicker.setDateRange(presets['last year'][0], presets['last year'][1]);
+			const target = e.target as HTMLButtonElement;
+			const innerHTML = target.innerHTML.toLowerCase();
+
+			if (target.parentElement?.className === "container__predefined-ranges") {
+				if (innerHTML === 'today') {
+					setStartEndDates(presets['today'][0], presets['today'][1]);
+				} else if (innerHTML === 'yesterday') {
+					setStartEndDates(presets['yesterday'][0], presets['yesterday'][1]);
+				} else if (innerHTML === 'last 7 days') {
+					setStartEndDates(presets['last 7 days'][0], presets['last 7 days'][1]);
+				} else if (innerHTML === 'last 30 days') {
+					setStartEndDates(presets['last 30 days'][0], presets['last 30 days'][1]);
+				} else if (innerHTML === 'this month') {
+					setStartEndDates(presets['this month'][0], presets['this month'][1]);
+				} else if (innerHTML === 'last month') {
+					setStartEndDates(presets['last month'][0], presets['last month'][1]);
+				} else if (innerHTML === 'this year') {
+					setStartEndDates(presets['this year'][0], presets['this year'][1]);
+					litePicker.gotoDate(presets['this year'][1]);
+				} else if (innerHTML === 'last year') {
+					setStartEndDates(presets['last year'][0], presets['last year'][1]);
+					litePicker.gotoDate(presets['last year'][1]);
+				}
 			}
 		});
-	}
 
-	const disableInputsKeyPress = () => {
 		startPickerRef.addEventListener('keydown', function(e) {
 			e.preventDefault();
 			return false;
@@ -102,13 +111,68 @@
 			e.preventDefault();
 			return false;
 		});
+
+		startPickerRef.addEventListener('focus', function(e) {
+			litePicker.hide();
+			startPickerRef.click();
+			litePickerType = LitePickerType.start;
+		});
+
+		endPickerRef.addEventListener('focus', function(e) {
+			litePicker.hide();
+			endPickerRef.click();
+			litePickerType = LitePickerType.end;
+		});
+
+		startPickerRef.addEventListener('click', function(e) {
+			litePickerType = LitePickerType.start;
+		});
+
+		endPickerRef.addEventListener('click', function(e) {
+			litePickerType = LitePickerType.end;
+		});
+	}
+
+	const formatRangeCells = () => {
+		const startTime = new Date(typeof startDate === 'object' ? startDate.dateInstance : startDate).setHours(0, 0, 0, 0);
+		const endTime = new Date(typeof endDate === 'object' ? endDate.dateInstance : endDate).setHours(0, 0, 0, 0);
+
+		const cells = document.getElementsByClassName('day-item');
+
+		for (let i = 0; i < cells.length; i++) {
+			const cell = cells[i] as HTMLDivElement;
+
+			const dateTime = new Date(Number(cell.getAttribute('data-time')) || 0).setHours(0, 0, 0, 0);
+
+			if (dateTime === startTime || dateTime === endTime) {
+				cell.setAttribute('style', 'background-color: blue !important; color: white !important;');
+			} else if (startTime < dateTime && dateTime < endTime) {
+				cell.setAttribute('style', 'background-color: #bbdefb; border-radius: 0;');
+			} else {
+				// cell.setAttribute('style', 'background-color: white; color: #333;');
+			}
+		}
+	}
+
+	const setStartEndDates = (date1, date2, isChangeNeeded = false) => {
+		startDate = date1;
+		endDate = date2;
+		
+		litePicker.setDateRange(date1, date2);
+		litePicker.hide();
+
+		if (!isChangeNeeded) startPickerRef.click();
+
+		if (litePickerType === LitePickerType.start) {
+			endPickerRef.click();
+		} else {
+			startPickerRef.click();
+		}
 	}
 
 	onMount(() => {
 		addLitePickerClass();
 		addInputsCallbacks();
-		disableInputsKeyPress();
-		addPresetsCallbacks();
 
 		const ranges = $device.mobile ? '' : 'ranges';
 
@@ -145,13 +209,18 @@
 			numberOfColumns: $device.mobile ? 1 : 2,
 			maxDate,
 			setup: (picker) => {
-				picker.on('preselect', (date1, date2) => {
-					startDate = date1;
-					endDate = date2;
-					picker.setDateRange(date1, date2);
+				picker.on('render', (ui) => {
+					setTimeout(() => {
+						formatRangeCells();
+					}, 0);
 				});
-				picker.on('before:show', (ui) => {
-					const litePicker = document.getElementsByClassName('litepicker')[0] as HTMLElement;
+
+				picker.on('preselect', (date1, date2) => {
+					setStartEndDates(date1, date2, true);
+				});
+
+				picker.on('show', (ui) => {
+					const litePicker = document.getElementsByClassName('litepicker')[0] as HTMLDivElement;
 					if (!litePicker.classList.contains(litePickerClass)) litePicker.classList.add(litePickerClass);
 				});
 			}
@@ -159,9 +228,15 @@
 
 		if (preset && typeof preset != 'number' && presets[preset]) {
 			litePicker.setDateRange(presets[preset][0], presets[preset][1]);
+
+			startDate = presets[preset][0];
+			endDate = presets[preset][1];
 		}
 		if (preset && typeof preset == 'number') {
 			litePicker.setDateRange(_today, new Date(new Date().setDate(_today.getDate() + preset)).toLocaleDateString('en-US'));
+
+			startDate = _today;
+			endDate = new Date(new Date().setDate(_today.getDate() + preset)).toLocaleDateString('en-US');
 		}
 	});
 
@@ -252,5 +327,17 @@
 
 	:global(.litepicker .container__days .day-item.is-today) {
 		background-color: var(--litepicker-is-in-range-color);
+	}
+
+	:global(.litepicker .container__days .day-item.is-end-date) {
+		background-color: #2196f3 !important;	
+	}
+
+	:global(.litepicker .container__days .day-item.is-start-date.is-flipped) {
+		background-color: #2196f3 !important;	
+	}
+
+	:global(.litepicker .container__days .day-item.is-end-date.is-flipped) {
+		background-color: #2196f3 !important;	
 	}
 </style>
