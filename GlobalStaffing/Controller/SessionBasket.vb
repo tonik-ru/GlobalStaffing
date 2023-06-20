@@ -4989,7 +4989,7 @@ Public Class SessionBasket
                 '            Return Nothing
             End If
         Catch ex As Exception
-            Throw New Exception("Theme URL cannot be resolved")
+            Throw New Exception("Theme URL cannot be resolved", ex)
         End Try
         If URL = "" Then
             Throw New Exception("Theme URL cannot be blank")

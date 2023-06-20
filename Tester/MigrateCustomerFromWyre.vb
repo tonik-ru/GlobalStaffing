@@ -6,27 +6,37 @@ Imports GlobalStaffingCrypto
 
 Public Class MigrateCustomerFromWyre
     Private CN As SqlConnection = DbConnectionFactory.CreateConnection()
-
+    Private currentStatus As String
     Private Async Sub btnMigrate_Click(sender As Object, e As EventArgs) Handles btnMigrate.Click
         Dim cs = GlobalStaffing.Biz.Services.ServiceFactory.GetCustomerService()
+        Dim ids = Split(txtCustomerId.Text, ",")
+        Dim count = 0
+        Timer1.Start()
+        For Each id In ids
+            count += 1
+            currentStatus = $"{count} / {ids.Count} - id: " & id
+            Application.DoEvents()
+            Dim customer = Await cs.GetById(Integer.Parse(id))
+            Dim apps = SessionBasket.Apps(customer.ID).Select.Select(Function(x) New CustomerApp(x, "")).ToList()
 
-        Dim customer = Await cs.GetById(Integer.Parse(txtCustomerId.Text))
-        Dim apps = SessionBasket.Apps(customer.ID).Select.Select(Function(x) New CustomerApp(x, "")).ToList()
+            For Each app In apps
+                If app.Provider <> eNetworkProvider.Wyre Then Continue For
 
-        For Each app In apps
-            If app.Provider <> eNetworkProvider.Wyre Then Continue For
+                Dim allCoins = Await SessionBasket.AllCoins()
+                Dim coin = allCoins.FindCoin(app.bankName, app.Network)
 
-            Dim allCoins = Await SessionBasket.AllCoins()
-            Dim coin = allCoins.FindCoin(app.bankName, app.Network)
+                Dim wallets = Await WalletPoolMgr.GetWalletsV2Async(New CryptoCoin With {.CoinCode = app.bankName, .Network = app.Network}, Nothing).ConfigureAwait(False)
+                Dim w = wallets.First()
+                Await CloneCustomerApp(app, w.Address, w.EncodedKey)
+            Next
+            Await AssignPool(customer.ID)
 
-            Dim wallets = Await WalletPoolMgr.GetWalletsV2Async(New CryptoCoin With {.CoinCode = app.bankName, .Network = app.Network}, Nothing).ConfigureAwait(False)
-            Dim w = wallets.First()
-            Await CloneCustomerApp(app, w.Address, w.EncodedKey)
+            SessionBasket.Apps(id) = Nothing
         Next
-        Await AssignPool(customer.ID)
+        currentStatus = ""
+        Timer1.Stop()
         MessageBox.Show("User migrated")
 
-        SessionBasket.Apps(customer.ID) = Nothing
     End Sub
 
     Private Async Function AssignPool(customerId As Integer) As Task
@@ -237,4 +247,19 @@ END CATCH
         End Try
 
     End Function
+
+    Private Sub txtCustomerId_TextChanged(sender As Object, e As EventArgs) Handles txtCustomerId.TextChanged
+
+    End Sub
+
+    Private Sub txtCustomerId_KeyUp(sender As Object, e As KeyEventArgs) Handles txtCustomerId.KeyUp
+        If e.Control AndAlso e.KeyCode = Keys.V Then
+            txtCustomerId.Text = Clipboard.GetText.Replace(vbCrLf, ",")
+            e.Handled = True
+        End If
+    End Sub
+
+    Private Sub Timer1_Tick(sender As Object, e As EventArgs) Handles Timer1.Tick
+        Label2.Text = currentStatus
+    End Sub
 End Class

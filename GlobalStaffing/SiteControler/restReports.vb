@@ -1,4 +1,6 @@
-﻿Imports System.Data.SqlClient
+﻿Imports System.Data.Common
+Imports System.Data.SqlClient
+Imports System.Linq.Expressions
 Imports System.Net.Http
 Imports System.ServiceModel.Configuration
 Imports System.Windows.Controls
@@ -247,6 +249,9 @@ Public Class restReports
                 dateColumn = dt.Columns.Item("createDate")
 
             Case 2 'Profit and Loss Finacials
+                If req.responseType <> RunReportInput.eResponseType.RawData Then
+                    Throw New gsException("Download version is not available at this time")
+                End If
                 Dim wallet = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
                 Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
                 Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
@@ -936,8 +941,8 @@ Public Class restReports
             Dim totalsI As New Dictionary(Of String, Decimal)
             Dim totalsE As New Dictionary(Of String, Decimal)
             Dim totalCat As Dictionary(Of String, Decimal)
-            output.categories = DS.Tables("Income").Select("").Select(Function(x) x("cat").ToString).Distinct.ToList
-            Dim vendors As List(Of String) = DS.Tables("Expense").Select("").Select(Function(x) x("cat").ToString).Distinct.ToList
+            output.categories = DS.Tables("Income").Select("", "cat").Select(Function(x) x("cat").ToString).Distinct.ToList
+            Dim vendors As List(Of String) = DS.Tables("Expense").Select("", "cat").Select(Function(x) x("cat").ToString).Distinct.ToList
             Dim catRows As Dictionary(Of String, List(Of DataRow))
 
             output.columns.Add(New ExportColumn With {.Name = "Name", .DataType = GetType(Decimal).ToString})
@@ -974,7 +979,7 @@ Public Class restReports
                             totalCat(c.Name & cat) = value
                         End If
 
-                        catRows.Add(c.Name, DS.Tables("Breakdown").Select("expense=0 and cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "' and y = " & Split(c.Name, "-")(0) & " and m = " & Split(c.Name, "-")(1)).ToList)
+                        catRows.Add(c.Name, DS.Tables("Breakdown").Select("expense=0 and cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "' and y = " & Split(c.Name, "-")(0) & " and m = " & Split(c.Name, "-")(1), "cat").ToList)
                     ElseIf c.Name = "Total" Then
                         row.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat.Values.ToList.Sum})
                     End If
@@ -987,7 +992,7 @@ Public Class restReports
                     tempLists.AddRange(item)
                 Next
                 Dim vendorList = tempLists.Select(Function(x) x("pid").ToString & "||" & x("pname").ToString & "||" & x("aid").ToString & "||" & x("aname").ToString).Distinct.ToList
-                vendorList.Sort()
+                'vendorList.Sort()
 
                 Dim row2 As ExportRowEx
                 For Each vRaw In vendorList
@@ -1094,9 +1099,9 @@ Public Class restReports
                         End If
 
                         If cat = "uncategorized" Then
-                            catRows.Add(c.Name, DS.Tables("Breakdown").Select("expense=1 and cat = '' and y = " & Split(c.Name, "-")(0) & " and m = " & Split(c.Name, "-")(1)).ToList)
+                            catRows.Add(c.Name, DS.Tables("Breakdown").Select("expense=1 and cat = '' and y = " & Split(c.Name, "-")(0) & " and m = " & Split(c.Name, "-")(1), "cat").ToList)
                         Else
-                            catRows.Add(c.Name, DS.Tables("Breakdown").Select("expense=1 and cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "' and y = " & Split(c.Name, "-")(0) & " and m = " & Split(c.Name, "-")(1)).ToList)
+                            catRows.Add(c.Name, DS.Tables("Breakdown").Select("expense=1 and cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "' and y = " & Split(c.Name, "-")(0) & " and m = " & Split(c.Name, "-")(1), "cat").ToList)
                         End If
                     ElseIf c.Name = "Total" Then
                         row.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat.Values.ToList.Sum})
@@ -1109,7 +1114,7 @@ Public Class restReports
                     tempLists.AddRange(item)
                 Next
                 Dim vendorList = tempLists.Select(Function(x) x("pid").ToString & "||" & x("pname").ToString & "||" & x("aid").ToString & "||" & x("aname").ToString).Distinct.ToList
-                vendorList.Sort()
+                'vendorList.Sort()
                 Dim row2 As ExportRowEx
                 For Each vRaw In vendorList
                     row2 = New ExportRowEx With {.Category = cat, .Values = New List(Of ExportValue)}
@@ -1191,7 +1196,7 @@ Public Class restReports
 
             For Each R As DataRow In DS.Tables("Income").Rows
                 Dim dataID As String = ""
-                Dim rowsB = DS.Tables("Breakdown").Select("expense=0 and cat = '" & R("cat").ToString.Replace("'", "''") & "'")
+                Dim rowsB = DS.Tables("Breakdown").Select("expense=0 and cat = '" & R("cat").ToString.Replace("'", "''") & "'", "cat")
 
                 Dim row As New ExportRowEx With {.Category = R("cat"), .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
                 output.incomeRows.Add(row)
@@ -1248,7 +1253,7 @@ Public Class restReports
                     'cat = R("cat")
                     'amount = reportCurrencyFormat(R("amount"))
                 End If
-                rowsB = DS.Tables("Breakdown").Select("expense=1 and cat = '" & R("cat").ToString.Replace("'", "''") & "'")
+                rowsB = DS.Tables("Breakdown").Select("expense=1 and cat = '" & R("cat").ToString.Replace("'", "''") & "'", "cat")
                 cat = R("cat")
                 amount = reportCurrencyFormat(R("amount"))
 
