@@ -14,6 +14,7 @@ Imports Newtonsoft.Json
 Imports Newtonsoft.Json.Linq
 Imports GlobalStaffingCrypto.BlockchainAccess.Model
 Imports GlobalStaffingCrypto.EthDTO
+Imports NBitcoin.Altcoins.HashX11
 
 Namespace BlockchainAccess.Bitcoin
     Public Class BitcoinAccessor
@@ -485,12 +486,11 @@ Namespace BlockchainAccess.Bitcoin
                     tx = Await client.GetRawTransactionInfoAsync(uint256.Parse(txID)).ConfigureAwait(False)
                     Dim cTasks = tx.Transaction.Inputs.Select(Function(x) FindCoin(client, x.PrevOut)).ToArray()
                     coins = Await Task.WhenAll(cTasks).ConfigureAwait(False)
-                    'Dim blk = Await client.GetBlockHeaderAsync(tx.BlockHash).ConfigureAwait(False)
-                    Dim stats = Await client.GetBlockStatsAsync(tx.BlockHash).ConfigureAwait(False)
+                    'Dim stats = Await client.GetBlockStatsAsync(tx.BlockHash).ConfigureAwait(False)
 
-                    'Dim blk2 = Await client.GetBlockAsync(tx.BlockHash).ConfigureAwait(False)
-
-                    ret.blockNum = stats.Height
+                    Dim r1 = Await client.SendCommandAsync("getblockheader", tx.BlockHash, True).ConfigureAwait(False)
+                    Dim json = DirectCast(r1.Result, JObject)
+                    ret.blockNum = json.Value(Of Integer)("height")
                 End Using
 
                 Dim inputs = tx.Transaction.Inputs.Select(Function(x) DecodeAddressFromInput(x)).Distinct.ToList
