@@ -34,7 +34,8 @@
 		_minYear = currentYear - 100,
 		litePickerClass = `litepicker-${randomN}`,
 		litePickerType = LitePickerType.start,
-		selectedMonthIndex = 0;
+		selectedMonthIndex = 0,
+		showed = false;
 
 	const firstDayPrevMonth = new Date(_today.getFullYear(), _today.getMonth() - 1, 1),
 		lastDayPrevMonth = new Date(_today.getFullYear(), _today.getMonth(), 0),
@@ -94,13 +95,11 @@
 				} else if (innerHTML === 'last month') {
 					setStartEndDates(presets['last month'][0], presets['last month'][1]);
 				} else if (innerHTML === 'this year') {
-					selectedMonthIndex = 1;
+					selectedMonthIndex = 2;
 					setStartEndDates(presets['this year'][0], presets['this year'][1]);
-					litePicker.gotoDate(presets['this year'][1]);
 				} else if (innerHTML === 'last year') {
-					selectedMonthIndex = 1;
+					selectedMonthIndex = 3;
 					setStartEndDates(presets['last year'][0], presets['last year'][1]);
-					litePicker.gotoDate(presets['last year'][1]);
 				}
 			}
 		});
@@ -186,6 +185,20 @@
 		}
 	}
 
+	const changeYearMonthSelect = () => {
+		const yearSelect = document.getElementsByClassName('month-item-year')[0] as HTMLSelectElement;
+		const monthSelect = document.getElementsByClassName('month-item-name')[0] as HTMLSelectElement;
+		
+		if (monthSelect.selectedIndex === 0) {
+			yearSelect.selectedIndex += 1;
+			monthSelect.selectedIndex = 11;
+			yearSelect.dispatchEvent(new Event('change'));
+		} else {
+			monthSelect.selectedIndex -= 1;
+		}
+		monthSelect.dispatchEvent(new Event('change'));
+	}
+
 	onMount(() => {
 		addLitePickerClass();
 		addInputsCallbacks();
@@ -226,9 +239,15 @@
 			maxDate,
 			setup: (picker) => {
 				picker.on('render', (ui) => {
-					setTimeout(() => {
-						handleCells();
-					}, 0);
+					if ((selectedMonthIndex === 2 || selectedMonthIndex === 3) && showed) {
+						selectedMonthIndex = 0;
+						showed = false;
+						changeYearMonthSelect();
+					} else {
+						setTimeout(() => {
+							handleCells();
+						}, 0);
+					}
 				});
 
 				picker.on('preselect', (date1, date2) => {
@@ -236,25 +255,23 @@
 				});
 
 				picker.on('show', (ui) => {
-					const litePicker = document.getElementsByClassName('litepicker')[0] as HTMLDivElement;
-					if (!litePicker.classList.contains(litePickerClass)) litePicker.classList.add(litePickerClass);
+					const hPicker = document.getElementsByClassName('litepicker')[0] as HTMLDivElement;
+					if (!hPicker.classList.contains(litePickerClass)) hPicker.classList.add(litePickerClass);
 
-					setTimeout(() => {
-						if (selectedMonthIndex === 1) {
-							const yearSelect = document.getElementsByClassName('month-item-year')[0] as HTMLSelectElement;
-							const monthSelect = document.getElementsByClassName('month-item-name')[0] as HTMLSelectElement;
-							
-							if (monthSelect.selectedIndex === 0) {
-								yearSelect.selectedIndex += 1;
-								monthSelect.selectedIndex = 11;
-								yearSelect.dispatchEvent(new Event('change'));
-							} else {
-								monthSelect.selectedIndex -= 1;
-							}
-							monthSelect.dispatchEvent(new Event('change'));
-							selectedMonthIndex = 0;
-						}
-					}, 0)
+					if (selectedMonthIndex === 1) {
+						changeYearMonthSelect();
+						selectedMonthIndex = 0;
+					}
+
+					if (selectedMonthIndex === 2) {
+						showed = true;
+						litePicker.gotoDate(presets['this year'][1]);
+					}
+
+					if (selectedMonthIndex === 3) {
+						showed = true;
+						litePicker.gotoDate(presets['last year'][1]);
+					}
 				});
 			}
 		});
