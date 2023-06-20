@@ -486,8 +486,11 @@ Namespace BlockchainAccess.Bitcoin
                     Dim cTasks = tx.Transaction.Inputs.Select(Function(x) FindCoin(client, x.PrevOut)).ToArray()
                     coins = Await Task.WhenAll(cTasks).ConfigureAwait(False)
                     'Dim blk = Await client.GetBlockHeaderAsync(tx.BlockHash).ConfigureAwait(False)
-                    Dim blk2 = Await client.GetBlockAsync(tx.BlockHash).ConfigureAwait(False)
-                    ret.blockNum = blk2.GetCoinbaseHeight().Value
+                    Dim stats = Await client.GetBlockStatsAsync(tx.BlockHash).ConfigureAwait(False)
+
+                    'Dim blk2 = Await client.GetBlockAsync(tx.BlockHash).ConfigureAwait(False)
+
+                    ret.blockNum = stats.Height
                 End Using
 
                 Dim inputs = tx.Transaction.Inputs.Select(Function(x) DecodeAddressFromInput(x)).Distinct.ToList
