@@ -139,6 +139,7 @@ Public Class IncomingHandler
         If startBlock < 1 Then startBlock = 1
         Dim pageSize = If(blockchain.Network = CryptoCoin.NetworkWyre, 0, 20)
 
+        Logger.Info($"IncomingHandler.ProcessBlockchain", $"Blockchain: {blockchain.Network}, Height: {blockchain.Height}")
         For b = startBlock To Math.Min(startBlock + pageSize, lastBlockRead)
             blockchain.ct.ThrowIfCancellationRequested()
             If b <= lastBlockRead Then
