@@ -612,9 +612,9 @@ Namespace BlockchainAccess.Bitcoin
             Return Await GetBitcoreLastBlockAsync().ConfigureAwait(False)
         End Function
 
-        Shared _lastBlockValue As ULong
-        Shared _lastBlockDate As DateTime = DateTime.MinValue
-        Shared _lastBlockLock As New SemaphoreSlim(1, 1)
+        Protected _lastBlockValue As ULong
+        Protected _lastBlockDate As DateTime = DateTime.MinValue
+        Protected _lastBlockLock As New SemaphoreSlim(1, 1)
 
         Protected Async Function GetBitcoreLastBlockAsync() As Task(Of ULong)
             Await _lastBlockLock.WaitAsync.ConfigureAwait(False)
