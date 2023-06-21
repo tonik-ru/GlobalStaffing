@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, onDestroy } from 'svelte';
 	import Litepicker from 'litepicker';
 	import 'litepicker/dist/plugins/ranges';
 	import 'litepicker/dist/plugins/mobilefriendly';
@@ -59,20 +59,25 @@
 
 	const addLitePickerClass = () => {
 		const style = document.createElement('style');
+		style.setAttribute('id', litePickerClass);
 		style.innerHTML = `.${litePickerClass} { left: ${startPickerRef.getBoundingClientRect().left}px !important; }`;
 		document.getElementsByTagName('head')[0].appendChild(style);
+	}
+
+	const removeLitePickerClass = () => {
+		document.getElementById(litePickerClass)?.remove();
 	}
 
 	const addInputsCallbacks = () => {
 		document.addEventListener('keyup', function(e: KeyboardEvent) {
 			if (e.key === 'Tab') {
 				if ((e.target as HTMLInputElement).id === startPickerId) {
-					startPickerRef.click();
 					litePickerType = LitePickerType.start;
+					startPickerRef.click();
 				} else if ((e.target as HTMLInputElement).id === endPickerId) {
-					litePicker.hide();
-					endPickerRef.click();
 					litePickerType = LitePickerType.end;
+					litePicker.hide();
+					endPickerRef.click();					
 				}
 			}
 		});
@@ -115,15 +120,15 @@
 		});
 
 		startPickerRef.addEventListener('focus', function(e) {
+			litePickerType = LitePickerType.start;
 			litePicker.hide();
 			startPickerRef.click();
-			litePickerType = LitePickerType.start;
 		});
 
 		endPickerRef.addEventListener('focus', function(e) {
+			litePickerType = LitePickerType.end;
 			litePicker.hide();
 			endPickerRef.click();
-			litePickerType = LitePickerType.end;
 		});
 
 		startPickerRef.addEventListener('click', function(e) {
@@ -178,11 +183,7 @@
 
 		if (!isChangeNeeded) startPickerRef.click();
 
-		if (litePickerType === LitePickerType.start) {
-			endPickerRef.click();
-		} else {
-			startPickerRef.click();
-		}
+		endPickerRef.click();
 	}
 
 	const changeYearMonthSelect = () => {
@@ -197,6 +198,24 @@
 			monthSelect.selectedIndex -= 1;
 		}
 		monthSelect.dispatchEvent(new Event('change'));
+	}
+
+	const addLitePickerPosition = () => {
+		const litepicker = document.getElementsByClassName('litepicker')[0] as HTMLDivElement;
+		if (!litepicker.classList.contains(litePickerClass)) litepicker.classList.add(litePickerClass);
+	}
+
+	const addInputClass = () => {
+		if (litePickerType === LitePickerType.start) {
+			if (!startPickerRef.classList.contains('picker-input-outline')) startPickerRef.classList.add('picker-input-outline');
+		} else {
+			if (!endPickerRef.classList.contains('picker-input-outline')) endPickerRef.classList.add('picker-input-outline');
+		}
+	}
+
+	const removeInputClass = () => {
+		if (startPickerRef.classList.contains('picker-input-outline')) startPickerRef.classList.remove('picker-input-outline');
+		if (endPickerRef.classList.contains('picker-input-outline')) endPickerRef.classList.remove('picker-input-outline');
 	}
 
 	onMount(() => {
@@ -254,9 +273,13 @@
 					setStartEndDates(date1, date2, true);
 				});
 
+				picker.on('hide', () => {
+					removeInputClass();
+				});
+
 				picker.on('show', (ui) => {
-					const hPicker = document.getElementsByClassName('litepicker')[0] as HTMLDivElement;
-					if (!hPicker.classList.contains(litePickerClass)) hPicker.classList.add(litePickerClass);
+					addLitePickerPosition();
+					addInputClass();
 
 					if (selectedMonthIndex === 1) {
 						changeYearMonthSelect();
@@ -288,6 +311,10 @@
 			startDate = _today;
 			endDate = new Date(new Date().setDate(_today.getDate() + preset)).toLocaleDateString('en-US');
 		}
+	});
+
+	onDestroy(() => {
+		removeLitePickerClass();
 	});
 
 	$: {
@@ -336,8 +363,8 @@
 		text-align: center;
 	}
 
-	input:focus {
-		outline: 2px solid var(--bba-primary);
+	.picker-input-outline {
+		outline: 2px solid var(--bba-primary) !important;
 	}
 
 	:global(.litepicker) {
