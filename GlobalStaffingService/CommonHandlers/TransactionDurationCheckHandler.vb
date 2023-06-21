@@ -5,7 +5,7 @@ Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingService.Dto
 Imports GlobalStaffing.Core.CacheManager.CacheExtensions
 
-<WorkingPeriod(60)>
+<WorkingPeriod(120)>
 Public Class TransactionDurationCheckHandler
     Inherits CommonHandlerBase
 
@@ -43,7 +43,11 @@ Public Class TransactionDurationCheckHandler
         For Each tx In _transactions
             If ExitRequested Then Exit For
 
-            Await ProcessTransaction(tx).ConfigureAwait(False)
+            Try
+                Await ProcessTransaction(tx).ConfigureAwait(False)
+            Catch ex As Exception
+                Logger.Info($"TransactionDurationCheckHandler.ProcessRules Id: {tx.id}", ex.ToString())
+            End Try
         Next
     End Function
 
@@ -63,7 +67,8 @@ Public Class TransactionDurationCheckHandler
     'if we want, we can hanle this with ExchangeState parameter
     Private Async Function GetTargetExchange(tx As Transaction) As Task(Of eExchangeType)
         Dim p = Await GetDestinationProfile(tx.CustomerID, tx.profileID).ConfigureAwait(False)
-        If p Is Nothing Then Throw New ApplicationException($"Profile Id: {tx.profileID} not found")
+        'If p Is Nothing Then Throw New ApplicationException($"Profile Id: {tx.profileID} not found")
+        If p Is Nothing Then Return eExchangeType.None
 
         If p.withdrawExchangeID > 0 Then Return DirectCast(p.withdrawExchangeID, eExchangeType)
         Return eExchangeType.None
