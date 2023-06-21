@@ -216,7 +216,7 @@ Namespace BlockchainAccess.Bitcoin
             '    x.Sequence = UInteger.MaxValue - 100
             'Next
             builder.SignTransactionInPlace(t)
-            Return New TransferEvent(_nativeCoin, t.GetHash.ToString()) With {.RawBtcTx = t, .Amount = amount, .From = fromAddress, .[To] = toAddress}
+            Return New TransferEvent(_nativeCoin, t.GetHash.ToString()) With {.RawBtcTx = t, .Amount = amount, .From = fromAddress, .[To] = toAddress, .RawTx = t.ToHex()}
         End Function
 
         Public Function SendTransaction(TE As TransferEvent) As Task(Of TransferEvent)
@@ -838,7 +838,7 @@ Namespace BlockchainAccess.Bitcoin
                 .From = te.From,
                 .[To] = te.To,
                 .RawBtcTx = tx1,
-                .RawTx = "n/a"
+                .RawTx = tx1.ToHex()
             }
 
             Return Await SendTransaction(te1).ConfigureAwait(False)
