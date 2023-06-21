@@ -109,16 +109,6 @@
 			}
 		});
 
-		startPickerRef.addEventListener('keydown', function(e) {
-			e.preventDefault();
-			return false;
-		});
-
-		endPickerRef.addEventListener('keydown', function(e) {
-			e.preventDefault();
-			return false;
-		});
-
 		startPickerRef.addEventListener('focus', function(e) {
 			litePickerType = LitePickerType.start;
 			litePicker.hide();
@@ -181,9 +171,11 @@
 		litePicker.setDateRange(date1, date2);
 		litePicker.hide();
 
-		if (!isChangeNeeded) startPickerRef.click();
-
-		endPickerRef.click();
+		if (!isChangeNeeded) {
+			startPickerRef.click();
+		} else {
+			endPickerRef.click();
+		}
 	}
 
 	const changeYearMonthSelect = () => {
@@ -269,18 +261,21 @@
 					}
 				});
 
-				picker.on('preselect', (date1, date2) => {
-					setStartEndDates(date1, date2, true);
-				});
-
 				picker.on('hide', () => {
 					removeInputClass();
 				});
 
+				picker.on('preselect', (date1, date2) => {
+					setStartEndDates(date1, date2, true);
+				});
+
 				picker.on('show', (ui) => {
 					addLitePickerPosition();
-					addInputClass();
 
+					setTimeout(() => {
+						addInputClass();
+					}, 0);
+					
 					if (selectedMonthIndex === 1) {
 						changeYearMonthSelect();
 						selectedMonthIndex = 0;
