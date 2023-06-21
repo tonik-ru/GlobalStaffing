@@ -25,6 +25,10 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('destinationProfile') and name='destinationTransactionNote')
 	alter table destinationProfile add destinationTransactionNote nvarchar(200) null
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('config') and name='fiatCheckLastID')
+	ALTER TABLE config ADD fiatCheckLastID int null
+GO
+
 
 IF NOT EXISTS (SELECT * FROM sys.objects t WHERE t.object_id=OBJECT_ID('customerNftPendingBalance'))
 begin
@@ -8840,7 +8844,7 @@ from payoutInvoice i
 GO
 
 
-create or alter proc spGetTransactionsWithBadFiat
+create or ALTER   proc [dbo].[spGetTransactionsWithBadFiat]
 as
 
 select 
@@ -8855,43 +8859,44 @@ t.toAmount,
 t.toAmountFiat,
 c.FiatCode, 
 'createDateParent' = t.confirmDate 
-into #subjects
 From transactions t
 	inner join customer c on t.customerID=c.id
-where t.id>73000 
-	AND t.fromAmount >= 0 
+where t.id> (select fiatCheckLastID from config)
+	AND t.fromAmount > 0  
 	and (
-			((abs(t.fromamount-t.fromamountfiat)<0.001 and t.fromcoincode!='usdc' and t.fromCoinCode !='usdt' and t.fromAmount >0 and t.fromCoinCode !='bbwcr' and t.fromCoinCode !='bbwcp' AND t.fromAmountFiat > 0) 
-			or (t.toCoinCode !='usdc' and t.toCoinCode !='usdt' and t.toCoinCode !='bbwcr' and t.toCoinCode !='bbwcp' and  abs(t.toAmount-t.toAmountFiat)<0.001) and t.toAmount >0  AND t.toAmountFiat > 0)  
-			or (t.fromAmountFiat is null and t.fromCoinCode !='usdc') 
+			--((abs(t.fromamount-t.fromamountfiat)<0.001 and t.fromcoincode!='usdc' and t.fromCoinCode !='usdt' and t.fromAmount >0 and t.fromCoinCode !='bbwcr' and t.fromCoinCode !='bbwcp' AND t.fromAmountFiat > 0) 
+			--or (t.toCoinCode !='usdc' and t.toCoinCode !='usdt' and t.toCoinCode !='bbwcr' and t.toCoinCode !='bbwcp' and  abs(t.toAmount-t.toAmountFiat)<0.001) and t.toAmount >0  AND t.toAmountFiat > 0)  
+			--or 
+			(t.fromAmountFiat is null and t.fromCoinCode !='usdc') 
 			or (t.toAmountFiat is null and t.toCoinCode !='usdc') 
 			or (t.fromAmountFiat =0 and t.fromAmount >0 and t.fromCoinCode not in ('USDC','USDT') and (t.fromCoinCode <>'TRX' or t.fromAmount >0.0001)) 
 			or (t.toAmountFiat =0 and t.toAmount >0 and t.fromCoinCode not in ('USDC','USDT') and (t.toCoinCode <>'TRX' or t.toAmount >0.0001))
 		)
 
-if exists(select 1 from #subjects)
-	insert into #subjects
-	select
-	t.id,
-	t.customerID,
-	t.createDate,
-	t.fromCoinCode,
-	t.fromAmount,
-	t.fromAmountFiat,
-	t.toCoinCode,
-	t.toAmount,
-	t.toAmountFiat,
-	c.FiatCode, 
-	'createDateParent' = t.confirmDate
-	from transactions t inner join customerAccountBalance b on t.id = b.transactionID 
-		inner join customer c on t.customerID=c.id
-		left join #subjects s on t.id = s.id 
-	where t.id > (select min(id) from #subjects)
-	and s.id is null
+--if exists(select 1 from #subjects)
+--	insert into #subjects
+--	select
+--	t.id,
+--	t.customerID,
+--	t.createDate,
+--	t.fromCoinCode,
+--	t.fromAmount,
+--	t.fromAmountFiat,
+--	t.toCoinCode,
+--	t.toAmount,
+--	t.toAmountFiat,
+--	c.FiatCode, 
+--	'createDateParent' = t.confirmDate
+--	from transactions t inner join customerAccountBalance b on t.id = b.transactionID 
+--		inner join customer c on t.customerID=c.id
+--		left join #subjects s on t.id = s.id 
+--	where t.id > (select min(id) from #subjects)
+--	and s.id is null
+--	and t.fromAmount > 0
 
-select * from #subjects 
+--select * from #subjects 
 
-drop table #subjects 
+--drop table #subjects 
 GO
 
 create or ALTER proc [dbo].[spGetCustomerSearch]
@@ -9807,4 +9812,10 @@ group by a.id
 	,a.name
 	,a.output
 	,a.[power]
+GO
+
+create or alter proc spSaveFiatCheckLastID
+@id int 
+as
+update config set fiatCheckLastID = @id
 GO
