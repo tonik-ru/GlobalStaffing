@@ -50,7 +50,7 @@ Namespace BlockchainAccess.Dogecoin
         'latest version doesn't set such limit, so we override it here
         Protected Overrides Function CreateTransactionBuilder() As NBitcoin.TransactionBuilder
             Dim builder = MyBase.CreateTransactionBuilder()
-            builder.StandardTransactionPolicy.MinFee = NBitcoin.Money.Coins(0.1D)
+            builder.StandardTransactionPolicy.MinFee = NBitcoin.Money.Coins(0.01D)
             Return builder
         End Function
     End Class
