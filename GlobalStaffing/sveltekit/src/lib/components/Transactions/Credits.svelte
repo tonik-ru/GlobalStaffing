@@ -50,7 +50,7 @@
 			/>
 		</div>
 		<div class="col col-12 col-md-4 mb-2">
-			<Daterange label="Date Range" bind:startDate={$TransactionsInterface.ui.minTxtDebitDate} bind:endDate={$TransactionsInterface.ui.maxTxtDebitDate} preset="last 30 days" />
+			<DaterangeTemp label="Date Range" bind:startDate={$TransactionsInterface.ui.minTxtDebitDate} bind:endDate={$TransactionsInterface.ui.maxTxtDebitDate} preset="last 30 days" />
 			<!-- maxDate={new Date()} -->
 		</div>
 
@@ -234,25 +234,29 @@
 						</div>
 						<div class="g-c trans_fromFiat">
 							{#if item.fromAmount && item.toAmount}
-								-{FormatString.Currency(item.fromAmountFiat)}
+								<span class="db fs90">
+									{`${item.fromAmount} ${item.fromCoinCode}`}
+								</span>
+								<span class="db fs80">
+									-{FormatString.Currency(item.fromAmountFiat)}
+								</span>
 							{:else}
 								--
 							{/if}
 						</div>
 						<div class="g-c trans_toFiat">
 							{#if item.fromAmount && item.toAmount}
-								{FormatString.Currency(item.toAmountFiat)}
+								<span class="db fs90">
+									{`${item.toAmount} ${item.toCoinCode}`}
+								</span>
+								<span class="db fs80">
+									{FormatString.Currency(item.toAmountFiat)}
+								</span>
 							{:else}
 								--
 							{/if}
 						</div>
-						<div class="g-c trans_toCoinCode nowrap fs90">
-							{#if item.fromAmount && item.toAmount}
-								{`${item.toAmount} ${item.toCoinCode}`}
-							{:else}
-								--
-							{/if}
-						</div>
+						<!-- <div class="g-c trans_toCoinCode nowrap fs90" /> -->
 						<!-- <div class="g-c trans_balance">{FormatString.Currency(item.runningBalance)}</div> -->
 						{#if $TransactionsInterface.debit.headerRules.showNote}
 							<div class="g-c text-break trans_note fs90"><Text text={item.notes} cutAt={100} /></div>

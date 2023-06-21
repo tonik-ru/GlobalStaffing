@@ -67,7 +67,7 @@ class TransactionMethods {
 		totalCredits: 0,
 		totalDebits: 0
 	};
-	debitGridHeaders: any[] = [];
+	debitGridHeaders: iDataGridDynamicHeader[] = [];
 	debitTransactions: iTransactionView1[] = [];
 
 	quickBooks = {
@@ -451,14 +451,14 @@ export class Transactions {
 			_TransactionsInterface.debitGridHeaders = [
 				{ text: _.GetLabel('Date') },
 				{ text: _.GetLabel('Type') },
-				{ text: 'Destination' },
+				{ text: 'Destination', class: 'w25' },
 				_TransactionsInterface.debit.headerRules.showInvoice ? { text: _.GetLabel('Invoice') } : {},
 				_TransactionsInterface.debit.headerRules.showPO ? { text: _.GetLabel('PO') } : {},
 				{ text: _.GetLabel('Status') },
-				{ text: _.GetLabel('Recipient') },
-				{ text: _.GetLabel('Source') },
+				{ text: 'Sent' },
+				{ text: 'Received' },
 
-				{ text: _.GetLabel('Coin') },
+				// { text: 'Coin Amount' },
 				// { text: _.GetLabel('Balance') },
 				_TransactionsInterface.debit.headerRules.showNote ? { text: _.GetLabel('Note') } : {},
 				{ text: '', class: 'action' }

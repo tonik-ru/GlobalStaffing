@@ -1750,7 +1750,7 @@ declare global {
 	}
 
 	interface iDataGridDynamicHeader {
-		text: string;
+		text?: string;
 		class?: string;
 		id?: string | number;
 		col?: number;
