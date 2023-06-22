@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
+	import { imask } from '@imask/svelte';
+	import IMask from 'imask';
 	import Litepicker from 'litepicker';
 	import 'litepicker/dist/plugins/ranges';
 	import 'litepicker/dist/plugins/mobilefriendly';
@@ -9,9 +11,10 @@
 	enum LitePickerType {
 		start = 'start',
 		end = 'end'
-	};
+	};	
 
 	const randomN = Math.floor(Math.random() * 10000);
+
 	export let label: string = '',
 		tip: string = '',
 		className: string = '',
@@ -23,19 +26,58 @@
 		size: string = 'lg', // lg, md
 		preset: string | number | null = null;
 
-	let startPickerRef: HTMLInputElement,
+	let pickerContainerRef: HTMLDivElement,
+		startPickerRef: HTMLInputElement,
 		endPickerRef: HTMLInputElement,
+		sPickerRef: HTMLInputElement,
+		ePickerRef: HTMLInputElement,
 		litePicker: Litepicker,
+		hLitePicker: HTMLDivElement,
 		startPickerId = 'startpicker-' + randomN,
 		endPickerId = 'endpicker-' + randomN,
 		_today = new Date(),
 		currentYear = _today.getFullYear(),
 		_maxYear = currentYear + maxYear, 
 		_minYear = currentYear - 100,
+		sDate,
+		eDate,
+		sMask,
+		eMask,
 		litePickerClass = `litepicker-${randomN}`,
 		litePickerType = LitePickerType.start,
 		selectedMonthIndex = 0,
 		showed = false;
+	
+	const dateFormat = 'MM/DD/YYYY';
+	const options = {
+		mask: Date,
+		pattern: dateFormat,
+		lazy: false,
+		max: maxDate ? new Date(maxDate) : undefined,
+		format: function (date) {
+			return getFormattedString(date);
+		},
+		parse: function (str) {
+			return getFormattedString(str);
+		},
+		blocks: {
+			YYYY: {
+				mask: IMask.MaskedRange,
+				from: 1970,
+				to: 2030
+			},
+			MM: {
+				mask: IMask.MaskedRange,
+				from: 1,
+				to: 12
+			},
+			DD: {
+				mask: IMask.MaskedRange,
+				from: 1,
+				to: 31
+			},
+		}
+	};
 
 	const firstDayPrevMonth = new Date(_today.getFullYear(), _today.getMonth() - 1, 1),
 		lastDayPrevMonth = new Date(_today.getFullYear(), _today.getMonth(), 0),
@@ -60,7 +102,7 @@
 	const addLitePickerClass = () => {
 		const style = document.createElement('style');
 		style.setAttribute('id', litePickerClass);
-		style.innerHTML = `.${litePickerClass} { left: ${startPickerRef.getBoundingClientRect().left}px !important; }`;
+		style.innerHTML = `.${litePickerClass} { left: ${pickerContainerRef.getBoundingClientRect().left}px !important; top: ${pickerContainerRef.getBoundingClientRect().bottom + pickerContainerRef.getBoundingClientRect().height + 7}px !important; }`;
 		document.getElementsByTagName('head')[0].appendChild(style);
 	}
 
@@ -77,13 +119,18 @@
 				} else if ((e.target as HTMLInputElement).id === endPickerId) {
 					litePickerType = LitePickerType.end;
 					litePicker.hide();
-					endPickerRef.click();					
+					endPickerRef.click();
 				}
 			}
 		});
 
+		document.addEventListener('mouseup', function(e: MouseEvent) {
+			const target = e.target as HTMLElement;
+			if (!hLitePicker.contains(target) && sPickerRef != target && ePickerRef != target) setSEDates(true);
+		});
+
 		document.addEventListener('click', function(e: MouseEvent) {
-			const target = e.target as HTMLButtonElement;
+			const target = e.target as HTMLElement;
 			const innerHTML = target.innerHTML.toLowerCase();
 
 			if (target.parentElement?.className === "container__predefined-ranges") {
@@ -109,30 +156,22 @@
 			}
 		});
 
-		startPickerRef.addEventListener('focus', function(e) {
+		sPickerRef.addEventListener('click', function(e) {
 			litePickerType = LitePickerType.start;
 			litePicker.hide();
 			startPickerRef.click();
 		});
 
-		endPickerRef.addEventListener('focus', function(e) {
+		ePickerRef.addEventListener('click', function(e) {
 			litePickerType = LitePickerType.end;
 			litePicker.hide();
 			endPickerRef.click();
 		});
-
-		startPickerRef.addEventListener('click', function(e) {
-			litePickerType = LitePickerType.start;
-		});
-
-		endPickerRef.addEventListener('click', function(e) {
-			litePickerType = LitePickerType.end;
-		});
 	}
 
 	const handleCells = (immediate = false) => {
-		const startTime = new Date(typeof startDate === 'object' ? startDate.dateInstance : startDate).setHours(0, 0, 0, 0);
-		const endTime = new Date(typeof endDate === 'object' ? endDate.dateInstance : endDate).setHours(0, 0, 0, 0);
+		const startTime = new Date(startDate.dateInstance ? startDate.dateInstance : startDate).setHours(0, 0, 0, 0);
+		const endTime = new Date(endDate.dateInstance ? endDate.dateInstance : endDate).setHours(0, 0, 0, 0);
 
 		const cells = document.getElementsByClassName('day-item');
 
@@ -172,10 +211,21 @@
 		litePicker.hide();
 
 		if (!isChangeNeeded) {
-			startPickerRef.click();
+			sPickerRef.click();
 		} else {
-			endPickerRef.click();
+			ePickerRef.click();
 		}
+	}
+
+	const setSEDates = (hide = false) => {
+		if (hide && new Date(startDate).getTime() > new Date(endDate).getTime()) {
+			[startDate, endDate] = [endDate, startDate];
+		}
+		sDate = startDate;
+		eDate = endDate;
+
+		// if (sMask) sMask.updateValue();
+		// if (eMask) eMask.updateValue();
 	}
 
 	const changeYearMonthSelect = () => {
@@ -199,17 +249,55 @@
 
 	const addInputClass = () => {
 		if (litePickerType === LitePickerType.start) {
-			if (!startPickerRef.classList.contains('picker-input-outline')) startPickerRef.classList.add('picker-input-outline');
+			if (!sPickerRef.classList.contains('picker-input-outline')) sPickerRef.classList.add('picker-input-outline');
 		} else {
-			if (!endPickerRef.classList.contains('picker-input-outline')) endPickerRef.classList.add('picker-input-outline');
+			if (!ePickerRef.classList.contains('picker-input-outline')) ePickerRef.classList.add('picker-input-outline');
 		}
 	}
 
 	const removeInputClass = () => {
-		if (startPickerRef.classList.contains('picker-input-outline')) startPickerRef.classList.remove('picker-input-outline');
-		if (endPickerRef.classList.contains('picker-input-outline')) endPickerRef.classList.remove('picker-input-outline');
+		if (sPickerRef.classList.contains('picker-input-outline')) sPickerRef.classList.remove('picker-input-outline');
+		if (ePickerRef.classList.contains('picker-input-outline')) ePickerRef.classList.remove('picker-input-outline');
 	}
 
+	const getFormattedString = (d) => {
+		let retString = '';
+
+		const date = new Date(d);
+
+		if (date.getMonth() < 9) {
+			retString = '0' + (date.getMonth() + 1);
+		} else {
+			retString += (date.getMonth() + 1);
+		}
+
+		retString += '/';
+
+		if (date.getDate() < 10) {
+			retString = '0' + date.getDate();
+		} else {
+			retString += date.getDate();
+		}
+
+		retString += '/' + date.getFullYear();
+
+		return retString;
+	}
+
+	function sAccept({ detail: maskRef }) {
+	}
+
+	function sComplete({ detail: maskRef }) {
+		setStartEndDates(maskRef.value, endDate, true);
+	}
+
+	function eAccept({ detail: maskRef }) {
+	}
+
+	function eComplete({ detail: maskRef }) {
+		setStartEndDates(startDate, maskRef.value, true);
+	}
+	
 	onMount(() => {
 		addLitePickerClass();
 		addInputsCallbacks();
@@ -219,7 +307,7 @@
 		litePicker = new Litepicker({
 			element: startPickerRef,
 			elementEnd: endPickerRef,
-			format: 'M/D/YYYY',
+			format: 'MM/DD/YYYY',
 			plugins: ['mobilefriendly', ranges],
 			ranges: {
 				customRanges: {
@@ -270,9 +358,8 @@
 				});
 
 				picker.on('show', (ui) => {
-					addLitePickerPosition();
-
 					setTimeout(() => {
+						addLitePickerPosition();
 						addInputClass();
 					}, 0);
 					
@@ -294,17 +381,20 @@
 			}
 		});
 
+		hLitePicker = document.getElementsByClassName('litepicker')[0] as HTMLDivElement;
+
 		if (preset && typeof preset != 'number' && presets[preset]) {
 			litePicker.setDateRange(presets[preset][0], presets[preset][1]);
 
-			startDate = presets[preset][0];
-			endDate = presets[preset][1];
+			startDate = getFormattedString(presets[preset][0]);
+			endDate = getFormattedString(presets[preset][1]);
 		}
-		if (preset && typeof preset == 'number') {
-			litePicker.setDateRange(_today, new Date(new Date().setDate(_today.getDate() + preset)).toLocaleDateString('en-US'));
 
-			startDate = _today;
-			endDate = new Date(new Date().setDate(_today.getDate() + preset)).toLocaleDateString('en-US');
+		if (preset && typeof preset == 'number') {
+			litePicker.setDateRange(_today, new Date(new Date().setDate(_today.getDate() + preset)));
+
+			startDate = getFormattedString(_today);
+			endDate = getFormattedString(new Date().setDate(_today.getDate() + preset));
 		}
 	});
 
@@ -314,29 +404,53 @@
 
 	$: {
 		if (startDate) {
-			if (typeof startDate == 'object' && startDate.dateInstance) {
+			if (startDate.dateInstance) {
 				startDate = startDate.dateInstance;
 			}
-			startDate = new Date(startDate).toLocaleDateString('en-US');
+			startDate = getFormattedString(startDate);
 		}
 		if (endDate) {
-			if (typeof endDate == 'object' && endDate.dateInstance) {
+			if (endDate.dateInstance) {
 				endDate = endDate.dateInstance;
 			}
-			endDate = new Date(endDate).toLocaleDateString('en-US');
+			endDate = getFormattedString(endDate);
 		}
+	}
+
+	$: {
+		if (startDate || endDate) setSEDates();
 	}
 </script>
 
 <!-- svelte-ignore a11y-no-noninteractive-tabindex -->
-<div tabindex="0" class="bbDaterange d-flex flex-column {className} ">
+<div tabindex="0" class="bbDaterange d-flex flex-column {className}">
 	{#if label}
 		<Label text={label} {tip} />
 	{/if}
-	<div class="d-flex flex-row jc-c ai-c b-1 b-r bg-white gap-2">
-		<input id={startPickerId} tabindex="0" class="daterange-input form-control b-0 {componentClass} {size}" bind:this={startPickerRef} bind:value={startDate} />
+	<div class="d-flex flex-row jc-c ai-c b-1 b-r bg-white gap-2" bind:this={pickerContainerRef}>
+		<input 
+			tabindex="0"
+			id={startPickerId} 
+			class="daterange-input form-control b-0 {componentClass} {size}" 
+			bind:this={sPickerRef} 
+			bind:value={sDate} 
+			use:imask={options}
+			on:accept={sAccept}
+  			on:complete={sComplete}
+		/>
+		<input class="litepicker-input" bind:this={startPickerRef} bind:value={startDate} />
 		<span class="bg-white">-</span>
-		<input id={endPickerId} tabindex="0" class="daterange-input form-control b-0 {componentClass} {size}" bind:this={endPickerRef} bind:value={endDate} />
+		<input 
+			tabindex="0"
+			id={endPickerId} 
+			class="daterange-input form-control b-0 {componentClass} {size}" 
+			bind:this={ePickerRef} 
+			bind:value={eDate} 
+			use:imask={options}
+			on:accept={eAccept}
+  			on:complete={eComplete}
+		/>
+		<input class="litepicker-input" bind:this={endPickerRef} bind:value={endDate} />
 	</div>
 </div>
 
@@ -356,6 +470,12 @@
 
 	input {
 		text-align: center;
+	}
+
+	.litepicker-input {
+		visibility: hidden;
+		position: absolute;
+		z-index: -10;
 	}
 
 	.picker-input-outline {
