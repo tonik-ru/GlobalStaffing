@@ -5,7 +5,7 @@
 	import Litepicker from 'litepicker';
 	import 'litepicker/dist/plugins/ranges';
 	import 'litepicker/dist/plugins/mobilefriendly';
-	import { Label } from '$lib/services/elements';
+		import { Label } from '$lib/services/elements';
 	import { device } from '$lib/services/utilities/general';
 
 	enum LitePickerType {
@@ -221,11 +221,12 @@
 		if (hide && new Date(startDate).getTime() > new Date(endDate).getTime()) {
 			[startDate, endDate] = [endDate, startDate];
 		}
-		sDate = startDate;
-		eDate = endDate;
 
-		// if (sMask) sMask.updateValue();
-		// if (eMask) eMask.updateValue();
+		// sDate = startDate;
+		// eDate = endDate;
+
+		if (sMask) sMask.value = startDate;
+		if (eMask) eMask.value = endDate;
 	}
 
 	const changeYearMonthSelect = () => {
@@ -260,13 +261,18 @@
 		if (ePickerRef.classList.contains('picker-input-outline')) ePickerRef.classList.remove('picker-input-outline');
 	}
 
+	const addMasks = () => {
+		sMask = IMask(sPickerRef, options).on('complete', sComplete);
+		eMask = IMask(ePickerRef, options).on('complete', eComplete);
+	}
+
 	const getFormattedString = (d) => {
 		let retString = '';
 
 		const date = new Date(d);
 
 		if (date.getMonth() < 9) {
-			retString = '0' + (date.getMonth() + 1);
+			retString += '0' + (date.getMonth() + 1);
 		} else {
 			retString += (date.getMonth() + 1);
 		}
@@ -274,33 +280,27 @@
 		retString += '/';
 
 		if (date.getDate() < 10) {
-			retString = '0' + date.getDate();
+			retString += '0' + date.getDate();
 		} else {
 			retString += date.getDate();
 		}
 
 		retString += '/' + date.getFullYear();
-
 		return retString;
 	}
 
-	function sAccept({ detail: maskRef }) {
+	function sComplete(el) {
+		if (el && el.target) setStartEndDates(el.target.value, endDate, true);
 	}
 
-	function sComplete({ detail: maskRef }) {
-		setStartEndDates(maskRef.value, endDate, true);
-	}
-
-	function eAccept({ detail: maskRef }) {
-	}
-
-	function eComplete({ detail: maskRef }) {
-		setStartEndDates(startDate, maskRef.value, true);
+	function eComplete(el) {
+		if (el && el.target) setStartEndDates(startDate, el.target.value, true);
 	}
 	
 	onMount(() => {
 		addLitePickerClass();
 		addInputsCallbacks();
+		addMasks();
 
 		const ranges = $device.mobile ? '' : 'ranges';
 
@@ -420,6 +420,13 @@
 	$: {
 		if (startDate || endDate) setSEDates();
 	}
+
+	// $: {
+	// 	if (sDate || eDate) {
+	// 		if (sMask) sMask.updateValue();
+	// 		if (eMask) eMask.updateValue();
+	// 	}
+	// }
 </script>
 
 <!-- svelte-ignore a11y-no-noninteractive-tabindex -->
@@ -434,9 +441,6 @@
 			class="daterange-input form-control b-0 {componentClass} {size}" 
 			bind:this={sPickerRef} 
 			bind:value={sDate} 
-			use:imask={options}
-			on:accept={sAccept}
-  			on:complete={sComplete}
 		/>
 		<input class="litepicker-input" bind:this={startPickerRef} bind:value={startDate} />
 		<span class="bg-white">-</span>
@@ -445,10 +449,7 @@
 			id={endPickerId} 
 			class="daterange-input form-control b-0 {componentClass} {size}" 
 			bind:this={ePickerRef} 
-			bind:value={eDate} 
-			use:imask={options}
-			on:accept={eAccept}
-  			on:complete={eComplete}
+			bind:value={eDate}
 		/>
 		<input class="litepicker-input" bind:this={endPickerRef} bind:value={endDate} />
 	</div>
@@ -521,14 +522,8 @@
 		background-color: var(--litepicker-is-in-range-color);
 	}
 
-	:global(.litepicker .container__days .day-item.is-end-date) {
-		background-color: #2196f3 !important;	
-	}
-
-	:global(.litepicker .container__days .day-item.is-start-date.is-flipped) {
-		background-color: #2196f3 !important;	
-	}
-
+	:global(.litepicker .container__days .day-item.is-end-date),
+	:global(.litepicker .container__days .day-item.is-start-date.is-flipped),
 	:global(.litepicker .container__days .day-item.is-end-date.is-flipped) {
 		background-color: #2196f3 !important;	
 	}
