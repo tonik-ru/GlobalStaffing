@@ -215,7 +215,7 @@ Namespace BlockchainAccess.Zil
                 Dim t = Await Executor.ExecuteWithRetryAsync(Function() _apiClient.GetTransaction(TE.TxID), 3).ConfigureAwait(False)
                 't = Await Executor.ExecuteWithRetryAsync(Function() _web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(TE.TxID), 3).ConfigureAwait(False)
 
-                If t Is Nothing Then Return TransactionStatus.Processing
+                If t?.result Is Nothing Then Return TransactionStatus.Processing
                 If t.result.receipt.success = False Then Return TransactionStatus.Cancelled
                 If t.result.receipt?.epoch_num.IsZero Then Return TransactionStatus.Processing
                 Dim txBlockID = t.result.receipt.epoch_num
