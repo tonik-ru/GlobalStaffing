@@ -84,8 +84,10 @@ Namespace BlockchainAccess.Ethereum
             Return DirectCast(r, TransactionStatus)
         End Function
 
-        Public Function GetEstimateTransactionFeeAsync(privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, speed As String) As Task(Of BigInteger) Implements IBlockchainAccess.GetEstimateTransactionFeeAsync
-            Return _eth.EstimateGasAsync(privateKey, toAddress, coin, amount)
+        Public Async Function GetEstimateTransactionFeeAsync(privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, speed As String) As Task(Of BigInteger) Implements IBlockchainAccess.GetEstimateTransactionFeeAsync
+            Dim gasNeeded = Await _eth.EstimateGasAsync(privateKey, toAddress, coin, amount).ConfigureAwait(False)
+            Dim gasPrice = GetRecommendedFeeRates(speed)
+            Return New BigInteger(CDec(gasNeeded) * gasPrice)
         End Function
 
         Public Function CreateWallets(coin As CryptoCoin, name As String) As Task(Of List(Of NewWallet)) Implements IBlockchainAccess.CreateWallets
