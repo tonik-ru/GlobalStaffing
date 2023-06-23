@@ -14,6 +14,7 @@ Imports GlobalStaffing.Biz
 Imports System.Runtime.CompilerServices
 Imports System.Text.RegularExpressions
 Imports System.Diagnostics.Eventing.Reader
+Imports Nethereum.ABI.Util
 
 Public Class PendingTransactionHandlerDataProviderAttribute
     Inherits CustomerHandlerDataProviderAttribute
@@ -291,6 +292,10 @@ Public Class PendingTransactionHandler
                         If Await AllowProceed(currentTransaction, DS).ConfigureAwait(False) Then
                             If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
                                 Try
+                                    ' check if we have any other transactions besides dust on this wallet
+                                    If T.fromAmount = -100 AndAlso DS.Tables(0).Select($"fromWallet='{T.fromAddress}' and id < {T.id}").Length > 0 Then
+                                        Continue For
+                                    End If
                                     Dim result = Await ProcessStep1(T).ConfigureAwait(False)
                                     If T.confirmStatus = eTransactionStatus.Pending Then
                                         walletsInProgress.Add(T.fromAddress.ToString.ToLower) 'one transaction per wallet in single iteration to make sure there are enough gas and fee available
@@ -525,6 +530,12 @@ Public Class PendingTransactionHandler
                             If Service1.isPaused(CustomerID) Then Return
                             If walletsInProgress.Contains(T.fromAddress.ToLower) Then Continue For
                             currentTransaction = T
+                            If T.fromAmount = -100 Then
+                                Dim existTheSameFromWalletT As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", -1), New SqlParameter("@walletAddress", T.fromAddress)}).ConfigureAwait(False)
+                                If existTheSameFromWalletT.Tables(0).Select($"id < {T.id}").Length > 0 Then
+                                    Continue For
+                                End If
+                            End If
                             If Await AllowProceed(currentTransaction).ConfigureAwait(False) Then
                                 If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
                                     Try
@@ -1123,7 +1134,6 @@ Public Class PendingTransactionHandler
                                 End If
                             End If
                             If balance > 0 Then
-                                'If amount = -100 AndAlso {"eth", "btc"}.Contains(fromCoin.CoinCode.ToLower) Then
                                 If amount = -100 AndAlso fromCoin.IsNative Then
                                     Dim maxGasSpeed As String = "fastest"
                                     'TODO: include case when fromcoin is bbbtc or bbeth
@@ -1169,7 +1179,19 @@ Public Class PendingTransactionHandler
                                     T.fromAmountFiat = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False), 2)
                                 End If
                             Else
-                                newConfirmStatus = eTransactionStatus.Cancelled
+                                pList.Add(New SqlParameter("@id", T.id))
+                                pList.Add(New SqlParameter("@customerID", CustomerID))
+                                pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                                pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
+                                pList.Add(New SqlParameter("@confirmDate", Now))
+                                pList.Add(New SqlParameter("@fromAmount", 0))
+                                pList.Add(New SqlParameter("@fromAmountFiat", 0))
+                                pList.Add(New SqlParameter("@toAmount", 0))
+                                pList.Add(New SqlParameter("@toAmountFiat", 0))
+
+                                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                                Return True
+                                'newConfirmStatus = eTransactionStatus.Cancelled
                             End If
                         End If
 
