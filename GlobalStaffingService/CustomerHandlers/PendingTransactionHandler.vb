@@ -2842,6 +2842,13 @@ Public Class PendingTransactionHandler
                                     gasSpeed = "Special" & T.id.ToString()
                                     GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed) = gasPrice
                                     gasAmount = gas
+                                Else
+                                    Dim netFromCoin = Coins.FindCoin(wFrom.CoinCode, wFrom.network)
+                                    gasPrice = GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(netFromCoin, CryptoExtDataHelper.CreateExtData(Customer))(maxGasSpeed)
+                                    gasSpeed = $"Special{T.id}"
+                                    GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(netFromCoin, CryptoExtDataHelper.CreateExtData(Customer))(gasSpeed) = gasPrice
+                                    balance -= 2 * gas / CDec(Math.Pow(10, fromCoin.Decimals))
+                                    gasAmount = gas
                                 End If
                             End If
 
