@@ -149,6 +149,7 @@ Namespace BlockchainAccess.Zil
                 Dim rawTx = Await web3.TransactionManager.SignTransactionAsync(ti).ConfigureAwait(False)
 
                 Dim txHash = Nethereum.Util.Sha3Keccack.Current.CalculateHash(rawTx.HexToByteArray()).ToHex(True)
+                Dim nativeAmount = CDec(ti.Value.Value) / CDec(Math.Pow(10, _evmDecimals - _nativeCoin.Decimals))
 
                 Return New TransferEvent(Coin, txHash) With {.RawTx = rawTx,
                                                         .GasLimit = ti.Gas.Value,
@@ -156,7 +157,7 @@ Namespace BlockchainAccess.Zil
                                                         .Nonce = ti.Nonce.Value,
                                                         .From = ti.From,
                                                         .To = ti.To,
-                                                        .Amount = CDec(ti.Value.Value)}
+                                                        .Amount = nativeAmount}
             Catch ex As Exception
                 Throw New Exception("Error on preparing transaction. ", ex)
             End Try
