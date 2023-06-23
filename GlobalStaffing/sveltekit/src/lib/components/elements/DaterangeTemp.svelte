@@ -48,7 +48,7 @@
 		selectedMonthIndex = 0,
 		showed = false;
 	
-	const dateFormat = 'MM/DD/YYYY';
+	const dateFormat = 'MM`/DD`/YYYY';
 	const options = {
 		mask: Date,
 		pattern: dateFormat,
@@ -290,11 +290,19 @@
 	}
 
 	function sComplete(el) {
-		if (el && el.target) setStartEndDates(el.target.value, endDate, true);
+		if (el && el.target && el.target.value) {
+			setTimeout(() => {
+				if (!isNaN(Date.parse(el.target.value))) setStartEndDates(el.target.value, endDate, true);
+			}, 500);
+		}
 	}
 
 	function eComplete(el) {
-		if (el && el.target) setStartEndDates(startDate, el.target.value, true);
+		if (el && el.target && el.target.value) {
+			setTimeout(() => {
+				if (!isNaN(Date.parse(el.target.value))) setStartEndDates(startDate, el.target.value, true);
+			}, 500);
+		}
 	}
 	
 	onMount(() => {
