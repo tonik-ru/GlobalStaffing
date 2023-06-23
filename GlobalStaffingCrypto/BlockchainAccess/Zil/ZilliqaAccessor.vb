@@ -172,7 +172,7 @@ Namespace BlockchainAccess.Zil
             'also for gas price we need 50 native ZIL gas, but for EVM 21000
             'so we devide by 420
             Dim normalizedAmount = amount * Math.Pow(10, _evmDecimals - _nativeCoin.Decimals)
-            Dim normalizedGasPrice = New BigInteger(CDec(selectedGasPrice) * CDec(Math.Pow(10, _evmDecimals - _nativeCoin.Decimals)) / 420)
+            Dim normalizedGasPrice = New BigInteger(CDec(selectedGasPrice) * 1.0001D * CDec(Math.Pow(10, _evmDecimals - _nativeCoin.Decimals)) / 420)
 
             Using Await _nodeAccessLimit.UseWaitAsync().ConfigureAwait(False)
                 Try
