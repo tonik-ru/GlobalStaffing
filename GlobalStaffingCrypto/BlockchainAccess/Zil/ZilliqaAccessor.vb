@@ -88,6 +88,7 @@ Namespace BlockchainAccess.Zil
         Public Async Function GetTransactionByHash(coin As CryptoCoin, txID As String) As Task(Of TransferEvent) Implements IBlockchainAccess.GetTransactionByHash
             Using Await _nodeAccessLimit.UseWaitAsync().ConfigureAwait(False)
                 Dim t = Await Executor.ExecuteWithRetryAsync(Function() _web3.Eth.Transactions.GetTransactionByHash.SendRequestAsync(txID), 3).ConfigureAwait(False)
+                If t Is Nothing Then Return Nothing
                 Return New TransferEvent(coin, t)
             End Using
         End Function
