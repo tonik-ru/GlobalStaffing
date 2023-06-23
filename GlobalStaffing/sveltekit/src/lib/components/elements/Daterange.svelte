@@ -1,90 +1,243 @@
 <script lang="ts">
+	import { onMount, onDestroy } from 'svelte';
 	import Litepicker from 'litepicker';
 	import 'litepicker/dist/plugins/ranges';
 	import 'litepicker/dist/plugins/mobilefriendly';
-	import { onMount } from 'svelte';
 	import { Label } from '$lib/services/elements';
 	import { device } from '$lib/services/utilities/general';
 
-	let randomN = Math.floor(Math.random() * 10000);
+	enum LitePickerType {
+		start = 'start',
+		end = 'end'
+	}
+
+	const randomN = Math.floor(Math.random() * 10000);
 	export let label: string = '',
 		tip: string = '',
 		className: string = '',
 		componentClass: string = '',
-		startDate: any = null,
-		endDate: any = null,
+		startDate: any = new Date(),
+		endDate: any = undefined,
 		maxDate: any = undefined,
 		maxYear: number = 0,
 		size: string = 'lg', // lg, md
 		preset: string | number | null = null;
 
-	let refFrom: HTMLInputElement,
-		refTo: HTMLInputElement,
-		highlighterRef: any = null,
-		picker: Litepicker | null = null,
-		startDateSelected = false,
-		id = 'datepicker-' + randomN,
-		highlighterId = id + '-highlighter',
-		_startDate = '000',
-		_endDate = null,
+	let startPickerRef: HTMLInputElement,
+		endPickerRef: HTMLInputElement,
+		litePicker: Litepicker,
+		startPickerId = 'startpicker-' + randomN,
+		endPickerId = 'endpicker-' + randomN,
 		_today = new Date(),
 		currentYear = _today.getFullYear(),
 		_maxYear = currentYear + maxYear,
-		_minYear = currentYear - 100;
+		_minYear = currentYear - 100,
+		litePickerClass = `litepicker-${randomN}`,
+		litePickerType = LitePickerType.start,
+		selectedMonthIndex = 0,
+		showed = false;
 
-	const firstDayPrevMonth = new Date(_today.getFullYear(), _today.getMonth() - 1, 1).toLocaleDateString('en-US'),
-		lastDayPrevMonth = new Date(_today.getFullYear(), _today.getMonth(), 0).toLocaleDateString('en-US'),
-		firstDayThisMonth = new Date(new Date().setDate(1)).toLocaleDateString('en-US'),
-		lastDayThisMonth = new Date(new Date().setMonth(new Date().getMonth() + 1, 0)).toLocaleDateString('en-US'),
-		firstDayThisYear = new Date(new Date().setMonth(0, 1)).toLocaleDateString('en-US'),
-		firstDayLastYear = new Date(new Date().setMonth(-12, 1)).toLocaleDateString('en-US');
+	const firstDayPrevMonth = new Date(_today.getFullYear(), _today.getMonth() - 1, 1),
+		lastDayPrevMonth = new Date(_today.getFullYear(), _today.getMonth(), 0),
+		firstDayThisMonth = new Date().setDate(1),
+		lastDayThisMonth = new Date().setMonth(_today.getMonth() + 1, 0),
+		firstDayThisYear = new Date().setMonth(0, 1),
+		firstDayLastYear = new Date().setMonth(-12, 1);
 
 	let presets: any = {
-		today: _today,
-		yesterday: new Date(new Date().setDate(_today.getDate() - 1)).toLocaleDateString('en-US'),
-		'last 7 days': [new Date(new Date().setDate(_today.getDate() - 6)).toLocaleDateString('en-US'), new Date().toLocaleDateString('en-US')],
-		'last 30 days': [new Date(new Date().setDate(_today.getDate() - 29)).toLocaleDateString('en-US'), new Date().toLocaleDateString('en-US')],
-		'this month': [firstDayThisMonth, lastDayThisMonth],
-		'last month': [firstDayPrevMonth, lastDayPrevMonth],
-		'this year': [firstDayThisYear, _today],
-		'last year': [firstDayLastYear, firstDayThisYear]
+		today: [_today, _today],
+		yesterday: [new Date(new Date().setDate(_today.getDate() - 1)), new Date(new Date().setDate(_today.getDate() - 1))],
+		'last 7 days': [new Date(new Date().setDate(_today.getDate() - 6)), _today],
+		'last 30 days': [new Date(new Date().setDate(_today.getDate() - 29)), _today],
+		'this month': [new Date(firstDayThisMonth), new Date(lastDayThisMonth)],
+		'last month': [new Date(firstDayPrevMonth), new Date(lastDayPrevMonth)],
+		'this year': [new Date(firstDayThisYear), _today],
+		'last year': [new Date(firstDayLastYear), new Date(new Date(firstDayThisYear).setDate(0))]
 	};
-
-	if (_maxYear < currentYear) {
-		_startDate = _today.getMonth() + 1 + '/' + _today.getDate() + '/' + _maxYear;
-	}
 
 	if (typeof preset == 'string') preset = preset.toLowerCase();
 
-	onMount(() => {
-		let range = $device.mobile ? '' : 'ranges';
-		// removing left side ranges for mobile
+	const addLitePickerClass = () => {
+		const style = document.createElement('style');
+		style.setAttribute('id', litePickerClass);
+		style.innerHTML = `.${litePickerClass} { left: ${startPickerRef.getBoundingClientRect().left}px !important; }`;
+		document.getElementsByTagName('head')[0].appendChild(style);
+	};
 
-		_startDate = startDate;
-		_endDate = endDate;
-		// debugger;
-		picker = new Litepicker({
-			element: refFrom,
-			elementEnd: refTo,
-			format: 'MM/DD/YYYY',
-			plugins: ['mobilefriendly', 'ranges'],
+	const removeLitePickerClass = () => {
+		document.getElementById(litePickerClass)?.remove();
+	};
+
+	const addInputsCallbacks = () => {
+		document.addEventListener('keyup', function (e: KeyboardEvent) {
+			if (e.key === 'Tab') {
+				if ((e.target as HTMLInputElement).id === startPickerId) {
+					litePickerType = LitePickerType.start;
+					startPickerRef.click();
+				} else if ((e.target as HTMLInputElement).id === endPickerId) {
+					litePickerType = LitePickerType.end;
+					litePicker.hide();
+					endPickerRef.click();
+				}
+			}
+		});
+
+		document.addEventListener('click', function (e: MouseEvent) {
+			const target = e.target as HTMLButtonElement;
+			const innerHTML = target.innerHTML.toLowerCase();
+
+			if (target.parentElement?.className === 'container__predefined-ranges') {
+				if (innerHTML === 'today') {
+					setStartEndDates(presets['today'][0], presets['today'][1]);
+				} else if (innerHTML === 'yesterday') {
+					setStartEndDates(presets['yesterday'][0], presets['yesterday'][1]);
+				} else if (innerHTML === 'last 7 days') {
+					setStartEndDates(presets['last 7 days'][0], presets['last 7 days'][1]);
+				} else if (innerHTML === 'last 30 days') {
+					setStartEndDates(presets['last 30 days'][0], presets['last 30 days'][1]);
+				} else if (innerHTML === 'this month') {
+					setStartEndDates(presets['this month'][0], presets['this month'][1]);
+				} else if (innerHTML === 'last month') {
+					setStartEndDates(presets['last month'][0], presets['last month'][1]);
+				} else if (innerHTML === 'this year') {
+					selectedMonthIndex = 2;
+					setStartEndDates(presets['this year'][0], presets['this year'][1]);
+				} else if (innerHTML === 'last year') {
+					selectedMonthIndex = 3;
+					setStartEndDates(presets['last year'][0], presets['last year'][1]);
+				}
+			}
+		});
+
+		startPickerRef.addEventListener('focus', function (e) {
+			litePickerType = LitePickerType.start;
+			litePicker.hide();
+			startPickerRef.click();
+		});
+
+		endPickerRef.addEventListener('focus', function (e) {
+			litePickerType = LitePickerType.end;
+			litePicker.hide();
+			endPickerRef.click();
+		});
+
+		startPickerRef.addEventListener('click', function (e) {
+			litePickerType = LitePickerType.start;
+		});
+
+		endPickerRef.addEventListener('click', function (e) {
+			litePickerType = LitePickerType.end;
+		});
+	};
+
+	const handleCells = (immediate = false) => {
+		const startTime = new Date(typeof startDate === 'object' ? startDate.dateInstance : startDate).setHours(0, 0, 0, 0);
+		const endTime = new Date(typeof endDate === 'object' ? endDate.dateInstance : endDate).setHours(0, 0, 0, 0);
+
+		const cells = document.getElementsByClassName('day-item');
+
+		let startCell: HTMLDivElement | null = null,
+			endCell: HTMLDivElement | null = null;
+
+		for (let i = 0; i < cells.length; i++) {
+			const cell = cells[i] as HTMLDivElement;
+
+			const dateTime = new Date(Number(cell.getAttribute('data-time')) || 0).setHours(0, 0, 0, 0);
+
+			if (immediate) {
+				if (dateTime === startTime) startCell = cell;
+				if (dateTime === endTime) endCell = cell;
+			} else {
+				if (dateTime === startTime || dateTime === endTime) {
+					cell.setAttribute('style', 'background-color: blue !important; color: white !important;');
+				} else if (startTime < dateTime && dateTime < endTime) {
+					cell.setAttribute('style', 'background-color: #bbdefb; border-radius: 0;');
+				} else {
+					// cell.setAttribute('style', 'background-color: white; color: #333;');
+				}
+			}
+		}
+
+		if (immediate && startCell && endCell && startCell.closest('.month-item') === endCell.closest('.month-item')) {
+			selectedMonthIndex = Array.prototype.indexOf.call(startCell.closest('.month-item')?.parentElement?.children, startCell.closest('.month-item'));
+		}
+	};
+
+	const setStartEndDates = (date1, date2, isChangeNeeded = false) => {
+		startDate = date1;
+		endDate = date2;
+
+		handleCells(true);
+
+		litePicker.setDateRange(date1, date2);
+		litePicker.hide();
+
+		if (!isChangeNeeded) {
+			startPickerRef.click();
+		} else {
+			endPickerRef.click();
+		}
+	};
+
+	const changeYearMonthSelect = () => {
+		const yearSelect = document.getElementsByClassName('month-item-year')[0] as HTMLSelectElement;
+		const monthSelect = document.getElementsByClassName('month-item-name')[0] as HTMLSelectElement;
+
+		if (monthSelect.selectedIndex === 0) {
+			yearSelect.selectedIndex += 1;
+			monthSelect.selectedIndex = 11;
+			yearSelect.dispatchEvent(new Event('change'));
+		} else {
+			monthSelect.selectedIndex -= 1;
+		}
+		monthSelect.dispatchEvent(new Event('change'));
+	};
+
+	const addLitePickerPosition = () => {
+		const litepicker = document.getElementsByClassName('litepicker')[0] as HTMLDivElement;
+		if (!litepicker.classList.contains(litePickerClass)) litepicker.classList.add(litePickerClass);
+	};
+
+	const addInputClass = () => {
+		if (litePickerType === LitePickerType.start) {
+			if (startPickerRef && !startPickerRef.classList.contains('picker-input-outline')) startPickerRef.classList.add('picker-input-outline');
+		} else {
+			if (endPickerRef && !endPickerRef.classList.contains('picker-input-outline')) endPickerRef.classList.add('picker-input-outline');
+		}
+	};
+
+	const removeInputClass = () => {
+		if (startPickerRef && startPickerRef.classList.contains('picker-input-outline')) startPickerRef.classList.remove('picker-input-outline');
+		if (endPickerRef && endPickerRef.classList.contains('picker-input-outline')) endPickerRef.classList.remove('picker-input-outline');
+	};
+
+	onMount(() => {
+		addLitePickerClass();
+		addInputsCallbacks();
+
+		const ranges = $device.mobile ? '' : 'ranges';
+
+		litePicker = new Litepicker({
+			element: startPickerRef,
+			elementEnd: endPickerRef,
+			format: 'M/D/YYYY',
+			plugins: ['mobilefriendly', ranges],
 			ranges: {
 				customRanges: {
-					Today: [new Date(), new Date()],
-					Yesterday: [new Date(new Date().setDate(_today.getDate() - 1)), new Date(new Date().setDate(_today.getDate() - 1))],
-					'Last 7 Days': [new Date(new Date(new Date().setDate(_today.getDate() - 29)).toLocaleDateString('en-US')), new Date(new Date().toLocaleDateString('en-US'))],
-					'Last 30 Days': [new Date(new Date(new Date().setDate(_today.getDate() - 29)).toLocaleDateString('en-US')), new Date(new Date().toLocaleDateString('en-US'))],
-					'This Month': [new Date(firstDayThisMonth), new Date(lastDayThisMonth)],
-					'Last Month': [new Date(firstDayPrevMonth), new Date(lastDayPrevMonth)],
-					'This Year': [new Date(firstDayThisYear), new Date(_today)],
-					'Last Year': [new Date(firstDayLastYear), new Date(new Date(firstDayThisYear).setDate(0))]
+					Today: presets['today'],
+					Yesterday: presets['yesterday'],
+					'Last 7 Days': presets['last 7 days'],
+					'Last 30 Days': presets['last 30 days'],
+					'This Month': presets['this month'],
+					'Last Month': presets['last month'],
+					'This Year': presets['this year'],
+					'Last Year': presets['last year']
 				}
 			},
-			startDate: _startDate ? _startDate : _today,
-			endDate: _endDate ? _endDate : undefined,
-			autoApply: true,
+			startDate: _maxYear < currentYear ? _today.getMonth() + 1 + '/' + _today.getDate() + '/' + _maxYear : startDate,
+			endDate: endDate,
+			autoApply: false,
 			allowRepick: true,
-
 			autoRefresh: true,
 			dropdowns: {
 				minYear: _minYear,
@@ -93,34 +246,71 @@
 				months: true
 			},
 			singleMode: false,
-			numberOfMonths: 2,
-			numberOfColumns: 2,
+			numberOfMonths: $device.mobile ? 1 : 2,
+			numberOfColumns: $device.mobile ? 1 : 2,
 			maxDate,
 			setup: (picker) => {
-				// picker.on('preselect', (date1, date2) => {
-				// 	if ($device.desktop) {
-				// 		if (startDateSelected) {
-				// 			startDateSelected = false;
-				// 			changeHighlighterText();
-				// 		} else if (date2 === undefined) {
-				// 			picker.setDateRange(startDate, date1);
-				// 			picker.hide();
-				// 		}
-				// 	}
-				// });
-				picker.on('selected', (date1, date2) => {
-					startDate = date1;
-					endDate = date2;
+				picker.on('render', (ui) => {
+					if ((selectedMonthIndex === 2 || selectedMonthIndex === 3) && showed) {
+						selectedMonthIndex = 0;
+						showed = false;
+						changeYearMonthSelect();
+					} else {
+						setTimeout(() => {
+							handleCells();
+						}, 0);
+					}
+				});
+
+				picker.on('hide', () => {
+					removeInputClass();
+				});
+
+				picker.on('preselect', (date1, date2) => {
+					setStartEndDates(date1, date2, true);
+				});
+
+				picker.on('show', (ui) => {
+					addLitePickerPosition();
+
+					setTimeout(() => {
+						addInputClass();
+					}, 0);
+
+					if (selectedMonthIndex === 1) {
+						changeYearMonthSelect();
+						selectedMonthIndex = 0;
+					}
+
+					if (selectedMonthIndex === 2) {
+						showed = true;
+						litePicker.gotoDate(presets['this year'][1]);
+					}
+
+					if (selectedMonthIndex === 3) {
+						showed = true;
+						litePicker.gotoDate(presets['last year'][1]);
+					}
 				});
 			}
 		});
 
 		if (preset && typeof preset != 'number' && presets[preset]) {
-			picker.setDateRange(presets[preset][0], presets[preset][1]);
+			litePicker.setDateRange(presets[preset][0], presets[preset][1]);
+
+			startDate = presets[preset][0];
+			endDate = presets[preset][1];
 		}
 		if (preset && typeof preset == 'number') {
-			picker.setDateRange(_today, new Date(new Date().setDate(_today.getDate() + preset)).toLocaleDateString('en-US'));
+			litePicker.setDateRange(_today, new Date(new Date().setDate(_today.getDate() + preset)).toLocaleDateString('en-US'));
+
+			startDate = _today;
+			endDate = new Date(new Date().setDate(_today.getDate() + preset)).toLocaleDateString('en-US');
 		}
+	});
+
+	onDestroy(() => {
+		removeLitePickerClass();
 	});
 
 	$: {
@@ -137,54 +327,6 @@
 			endDate = new Date(endDate).toLocaleDateString('en-US');
 		}
 	}
-
-	// const handleFocus = () => {
-	// 	if ($device.desktop) {
-	// 		ref.setSelectionRange(0, 0);
-	// 		ref.focus();
-	// 		handleMouseUp();
-	// 		// if (picker && !picker.isShowning()) ref.click(); // yangqs
-	// 	}
-	// };
-
-	// const handleKeyDown = (event: any) => {
-	// 	if ($device.desktop && event.key == 'Tab') {
-	// 		if (picker) picker.hide();
-	// 	}
-	// };
-
-	// const handleMouseUp = () => {
-	// 	if ($device.desktop) {
-	// 		if (ref.selectionEnd < ref.value.indexOf('-')) {
-	// 			startDateSelected = true;
-	// 		} else {
-	// 			startDateSelected = false;
-	// 		}
-	// 		changeHighlighterText();
-	// 	}
-	// 	// if (picker) {
-	// 	// 	let startD = ref.value.split('-')[0].trim();
-	// 	// 	let endD = ref.value.split('-')[1].trim();
-	// 	// }
-	// };
-
-	// const changeHighlighterText = (highlight = true) => {
-	// 	if (highlight) {
-	// 		const value = ref.value;
-	// 		const hypenIndex = value.indexOf('-');
-	// 		if (startDateSelected) {
-	// 			// highlighterRef.innerHTML = value.substring(0, hypenIndex - 1);
-	// 			highlighterRef.style.left = '16px';
-	// 		} else {
-	// 			// highlighterRef.innerHTML = value.substring(hypenIndex + 1);
-	// 			highlighterRef.style.left = '102px';
-	// 		}
-	// 		highlighterRef.style.display = 'flex';
-	// 	} else {
-	// 		// highlighterRef.innerHTML = '';
-	// 		highlighterRef.style.display = 'none';
-	// 	}
-	// };
 </script>
 
 <!-- svelte-ignore a11y-no-noninteractive-tabindex -->
@@ -192,19 +334,14 @@
 	{#if label}
 		<Label text={label} {tip} />
 	{/if}
-	<div class="d-flex flex-row jc-c ai-c b-1 b-r bg-white gap-2">
-		<input {id} tabindex="0" class="daterange-input form-control b-0 {componentClass} {size}" bind:this={refFrom} bind:value={startDate} />
-		<span class="bg-white">-</span>
-		<input {id} tabindex="0" class="daterange-input form-control b-0 {componentClass} {size}" bind:this={refTo} bind:value={endDate} />
+	<div class="d-flex flex-row jc-c ai-c b-1 b-r bg-input gap-2">
+		<input id={startPickerId} tabindex="0" class="daterange-input form-control b-0 {componentClass} {size}" bind:this={startPickerRef} bind:value={startDate} on:keydown={(e) => e.preventDefault()} />
+		<span class="bg-input">-</span>
+		<input id={endPickerId} tabindex="0" class="daterange-input form-control b-0 {componentClass} {size}" bind:this={endPickerRef} bind:value={endDate} on:keydown={(e) => e.preventDefault()} />
 	</div>
-	<!-- <div id={highlighterId} class="daterange-highlighter b-r {componentClass}" bind:this={highlighterRef} /> -->
 </div>
 
 <style>
-	/* Theming */
-	.bbDaterange {
-		position: relative;
-	}
 	:root {
 		--litepicker-is-start-color-bg: var(--bs-blue) !important;
 		--litepicker-is-end-color-bg: var(--bs-blue) !important;
@@ -214,12 +351,24 @@
 		--litepicker-is-today-color: var(--litepicker-day-color) !important;
 	}
 
-	input:focus {
-		outline: 2px solid var(--bba-primary);
+	.bbDaterange {
+		position: relative;
+	}
+
+	input {
+		text-align: center;
+	}
+
+	.picker-input-outline {
+		outline: 2px solid var(--bba-primary) !important;
 	}
 
 	:global(.litepicker) {
 		font-family: inherit;
+	}
+
+	:global(.litepicker .container__footer) {
+		display: none !important;
 	}
 
 	@-moz-document url-prefix() {
@@ -253,9 +402,15 @@
 		background-color: var(--litepicker-is-in-range-color);
 	}
 
-	:global(.litepicker .container__footer) {
-		background-color: var(--litepicker-container-months-color-bg) !important;
-		margin: 0 !important;
-		box-shadow: 0px 3px 3px 0px var(--litepicker-footer-box-shadow-color);
+	:global(.litepicker .container__days .day-item.is-end-date) {
+		background-color: #2196f3 !important;
+	}
+
+	:global(.litepicker .container__days .day-item.is-start-date.is-flipped) {
+		background-color: #2196f3 !important;
+	}
+
+	:global(.litepicker .container__days .day-item.is-end-date.is-flipped) {
+		background-color: #2196f3 !important;
 	}
 </style>

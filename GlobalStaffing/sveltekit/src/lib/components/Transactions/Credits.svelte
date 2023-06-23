@@ -50,7 +50,7 @@
 			/>
 		</div>
 		<div class="col col-12 col-md-4 mb-2">
-			<DaterangeTemp label="Date Range" bind:startDate={$TransactionsInterface.ui.minTxtDebitDate} bind:endDate={$TransactionsInterface.ui.maxTxtDebitDate} preset="last 30 days" />
+			<Daterange label="Date Range" bind:startDate={$TransactionsInterface.ui.minTxtDebitDate} bind:endDate={$TransactionsInterface.ui.maxTxtDebitDate} preset="last 30 days" />
 			<!-- maxDate={new Date()} -->
 		</div>
 

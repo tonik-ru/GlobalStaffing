@@ -156,6 +156,7 @@ export const handleInit = async () => {
 
 	let tabTmr: NodeJS.Timeout;
 	const tabBlurStartTimerToLogoff = () => {
+		if (!isProduction) return;
 		tabTmr = setTimeout(() => {
 			userLogoff({ auto: 'expired', refresh: true, force: true });
 		}, 15 * 60 * 1000);

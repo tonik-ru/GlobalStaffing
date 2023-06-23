@@ -2043,6 +2043,9 @@ body .bg-none {
 .bg-success-light {
 	background: var(--bg-success-light) !important;
 }
+.bg-input {
+	background: var(--input-bg) !important;
+}
 body .bg-blur,
 body .bg-blur-light {
 	background: rgba(250, 250, 250, 0.95) !important;
@@ -2390,7 +2393,7 @@ select[readonly] {
 	z-index: 3;
 }
 
-.btn-glow {
+/* .btn-glow {
 	box-shadow: var(--btn-glow);
 }
 .btn-glow:hover {
@@ -2398,7 +2401,7 @@ select[readonly] {
 }
 .btn-glow-soft {
 	box-shadow: 0 4px 14px rgba(71, 138, 213, 0.2);
-}
+} */
 .btn.black.wire {
 	color: black;
 	border: 2px solid black;

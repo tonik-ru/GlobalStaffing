@@ -1,8 +1,8 @@
 import type { LayoutLoad } from './$types';
 import { handleInit } from '$lib/main-shared';
 // import { readColorScheme } from '$lib/components/Settings/Personal/readColorScheme'; // yangqs
-import Theme from '$lib/services/misc/themes';
-import { themeID, themeData, accountsIncludingSub, route, storeUpdate } from '$lib/services/utilities/stores';
+import Theme, { themeIDs } from '$lib/services/misc/themes';
+import { themeID, themeData, accountsIncludingSub, route, storeUpdate, accountInformation } from '$lib/services/utilities/stores';
 import { updateStatusBarColor } from '$lib/services/misc/statusBarColor.js';
 import { browserSupportClasses } from '$lib/services/utilities/browsersupport';
 import { get } from 'svelte/store';
@@ -17,8 +17,7 @@ import Storage from '$lib/services/utilities/storage';
 import { version } from '$app/environment';
 import { getAllParams } from '$lib/services/utilities/urls';
 import { page } from '$app/stores';
-import * as Sentry from '@sentry/browser';
-import { Integrations } from '@sentry/tracing';
+import * as Sentry from '@sentry/svelte';
 
 export const ssr = false;
 export const prerender = false;
@@ -44,19 +43,36 @@ const redirectToWWW = () => {
 
 const initSentry = () => {
 	const hostname = window.location.hostname;
-	// if (isProduction && hostname != "localhost" && hostname.indexOf("globaltest") < 0 ) {
-	// 		Sentry.init({
-	// 			dsn: 'https://ac5afaa9a46747ba85ccff6011dba6f0@sentry.wphcube.com/18',
-	// 			integrations: [new Integrations.BrowserTracing()],
-	// 			tracesSampleRate: 1.0,
-	// 		});
-	// 		if (Sentry && $accountInformation && $accountInformation.uid) {
-	// 			Sentry.setTag('uid', $accountInformation.uid);
-	// 			Sentry.setTag('uname', $accountInformation.firstName);
-	// 			Sentry.setTag('cid', $accountInformation.cid);
-	// 			Sentry.setTag('cname', $accountInformation.customerName);
-	// 		}
-	// 	}
+	if (isProduction && hostname != 'localhost' && hostname.indexOf('globaltest') < 0 && Sentry) {
+		const _accountInformation = get(accountInformation);
+		const _themeID = get(themeID);
+		const _themeName = themeIDs[_themeID]?.name ? themeIDs[_themeID].name : '';
+		const _themeDomain = themeIDs[_themeID]?.domain ? themeIDs[_themeID].domain : '';
+
+		Sentry.init({
+			dsn: 'https://ac5afaa9a46747ba85ccff6011dba6f0@sentry.wphcube.com/18',
+			release: process.env.npm_package_version,
+			integrations: [
+				new Sentry.BrowserTracing({
+					// Set `tracePropagationTargets` to control for which URLs distributed tracing should be enabled
+					tracePropagationTargets: [/^https:\/\/api\/Site/]
+				}),
+				new Sentry.Replay()
+			],
+			tracesSampleRate: 1.0,
+			replaysSessionSampleRate: 0.1,
+			replaysOnErrorSampleRate: 1.0
+		});
+
+		if (_accountInformation && _accountInformation.uid) {
+			Sentry.setTag('theme', _themeName);
+			Sentry.setTag('domain', _themeDomain);
+			Sentry.setTag('uid', _accountInformation.uid);
+			Sentry.setTag('uname', _accountInformation.firstName);
+			Sentry.setTag('cid', _accountInformation.cid);
+			Sentry.setTag('cname', _accountInformation.customerName);
+		}
+	}
 };
 
 type mobileView = 'page' | 'modal';
