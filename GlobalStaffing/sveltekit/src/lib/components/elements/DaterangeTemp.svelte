@@ -64,7 +64,7 @@
 			YYYY: {
 				mask: IMask.MaskedRange,
 				from: 1970,
-				to: 2030
+				to: 2099
 			},
 			MM: {
 				mask: IMask.MaskedRange,
