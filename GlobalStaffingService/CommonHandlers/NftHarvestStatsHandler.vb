@@ -355,13 +355,13 @@ Public Class NftHarvestStatsHandler
             For Each row In rows
                 Dim coinNode = row.SelectSingleNode(".//div[contains(@class, 'coin-name')]")
                 If coinNode.InnerText.Contains("BTC") Then
-                    output.Add("BTC", ViaBTCStat("BTC", row, Nothing))
+                    output.Add("BTC", Await ViaBTCStat("BTC", row, Nothing))
                 ElseIf coinNode.InnerText.Contains("LTC") Then
                     Dim detailRow = row.SelectNodes(".//div[contains(@class, 'ml-2')]")(1)
-                    output.Add("LTC", ViaBTCStat("LTC", row, detailRow))
-                    output.Add("DOGE", ViaBTCStat("DOGE", row, detailRow))
+                    output.Add("LTC", Await ViaBTCStat("LTC", row, detailRow))
+                    output.Add("DOGE", Await ViaBTCStat("DOGE", row, detailRow))
                 ElseIf coinNode.InnerText.Contains("ETC") Then
-                    output.Add("ETC", ViaBTCStat("ETC", row, Nothing))
+                    output.Add("ETC", Await ViaBTCStat("ETC", row, Nothing))
                 End If
             Next
 
@@ -372,7 +372,7 @@ Public Class NftHarvestStatsHandler
             Return Nothing
         End Try
     End Function
-    Private Function ViaBTCStat(coinCode As String, row As HtmlNode, detailRow As HtmlNode) As Dictionary(Of String, String)
+    Private Async Function ViaBTCStat(coinCode As String, row As HtmlNode, detailRow As HtmlNode) As Task(Of Dictionary(Of String, String))
         Dim output As New Dictionary(Of String, String)
 
         Dim columns = row.SelectNodes(".//div[contains(@class, 'text-right')]")
@@ -408,25 +408,37 @@ Public Class NftHarvestStatsHandler
         End Select
 
         'difficulty
-        Dim diffData = columns.Last.SelectSingleNode(".//div[contains(@class, 'p-r')]")
-        Select Case Right(diffData.ChildNodes(0).ChildNodes(0).InnerText, 1) 'difficulty Measure
+        Dim diffData As HtmlNode
+        Dim diffText As String
+        If coinCode = "DOGE" Then
+            Dim Web = New HtmlWeb
+            Dim htmlDoc = Await Web.LoadFromWebAsync("https://www.coinwarz.com/mining/dogecoin/difficulty-chart").ConfigureAwait(False)
+            diffData = htmlDoc.DocumentNode.SelectSingleNode("//*[contains(text(), ' Difficulty:')]").ChildNodes(0)
+            diffText = diffData.InnerText.Replace("DOGE Difficulty:", "")
+        Else
+            diffData = columns.Last.SelectSingleNode(".//div[contains(@class, 'p-r')]").ChildNodes(0).ChildNodes(0)
+            diffText = diffData.InnerText
+
+            If diffData.ChildNodes(0).ChildNodes.Count > 1 Then
+                output.Add("timestamp", diffData.ChildNodes(0).ChildNodes(2).InnerText)
+            End If
+        End If
+        Select Case Right(diffText, 1) 'difficulty Measure
             Case "K"
-                output.Add("difficulty", (CDec(Val(diffData.ChildNodes(0).ChildNodes(0).InnerText)) * 1000).ToString)
+                output.Add("difficulty", (CDec(Val(diffText)) * 1000).ToString)
             Case "M"
-                output.Add("difficulty", (CDec(Val(diffData.ChildNodes(0).ChildNodes(0).InnerText)) * 1000000).ToString)
+                output.Add("difficulty", (CDec(Val(diffText)) * 1000000).ToString)
             Case "G"
-                output.Add("difficulty", (CDec(Val(diffData.ChildNodes(0).ChildNodes(0).InnerText)) * 1000000000).ToString)
+                output.Add("difficulty", (CDec(Val(diffText)) * 1000000000).ToString)
             Case "T"
-                output.Add("difficulty", (CDec(Val(diffData.ChildNodes(0).ChildNodes(0).InnerText)) * 1000000000000).ToString)
+                output.Add("difficulty", (CDec(Val(diffText)) * 1000000000000).ToString)
             Case "P"
-                output.Add("difficulty", (CDec(Val(diffData.ChildNodes(0).ChildNodes(0).InnerText)) * 1000000000000000).ToString)
+                output.Add("difficulty", (CDec(Val(diffText)) * 1000000000000000).ToString)
             Case Else
                 Throw New Exception("daily profit was not retrieved")
                 'output.Add("difficulty", "0")
         End Select
-        If diffData.ChildNodes(0).ChildNodes.Count > 1 Then
-            output.Add("timestamp", diffData.ChildNodes(0).ChildNodes(2).InnerText)
-        End If
+
 
         Return output
     End Function

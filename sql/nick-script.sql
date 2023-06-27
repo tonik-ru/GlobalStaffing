@@ -1334,7 +1334,7 @@ and (
 		isnull(@id,0)=0 and @approveStatus = 2 and [pi1].approveStatus = 2 --synced or gave up syncing
 		)
 )
-and confirmStatus = 2 --completed
+and (@id is not null or confirmStatus = 2) --completed
 and (@customerID=-1 or t.customerID = @customerID)
 group by [pi1].id,isnull(t.invoiceDate, pi1.createDate),
 	t.type,
@@ -3453,7 +3453,11 @@ begin
 	end 
 	declare @serviceFee decimal(8,4), @serviceAppID int
 	if @type=1 --mining.  attach to cochain
-		select @serviceFee=0,@serviceAppID=1980
+	begin
+		select @serviceFee=0,@serviceAppID=id from customerapp where customerid = @customerID and name = 'NFT Services' and bankName = 'BTC' and bbWallet is not null
+		if @serviceAppID is null
+			select @serviceFee=0, @serviceAppID= @vendorAppID
+	end
 
 	if isnull(@locationID,0)=0 and @locationName != ''
 		select @locationID = id from customerNftLocation where name = @locationName 
@@ -3843,12 +3847,12 @@ begin
 		end
 	end
 
-	if @fromAmount = -100 and exists(select 1 from transactions where fromGroupID = @fromGroupID and confirmStatus not in (2,3) )
-	begin
-		rollback transaction
-		set @mes = 'UVE:DUST is not allowed while another transaction from selected wallet in progress';
-		THROW 50000,@mes,1
-	end
+	--if @fromAmount = -100 and exists(select 1 from transactions where fromGroupID = @fromGroupID and confirmStatus not in (2,3) )
+	--begin
+	--	rollback transaction
+	--	set @mes = 'UVE:DUST is not allowed while another transaction from selected wallet in progress';
+	--	THROW 50000,@mes,1
+	--end
 
 	if isnull(@toWallet,'') = '' and not exists(select 1 from destinationProfile where id = @destinationProfileID and withdrawAppID > 0)
 	begin
