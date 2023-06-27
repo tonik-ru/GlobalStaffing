@@ -10,4 +10,5 @@ End Class
 Public Enum eNFTHarvestDataType
     None = 0
     viaBTC = 1
+    eZil = 2
 End Enum

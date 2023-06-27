@@ -1,6 +1,9 @@
 ﻿Option Strict On
 Imports System.Data.SqlClient
+Imports System.IO
+Imports System.Net
 Imports System.Net.Http
+Imports System.Security.Policy
 Imports System.Xml.Serialization
 Imports GlobalStaffing
 Imports GlobalStaffing.Biz.Services
@@ -37,14 +40,14 @@ Public Class NftHarvestStatsHandler
                 '    Continue For
                 'End If
                 For Each H In harvestList
+                    Dim totalUnits As Integer = 0
+                    Dim activeUnits As Integer = 0
+                    Dim downUnits As String = ""
+                    Dim datapoints As New List(Of dataPoint)
+                    Dim workerData As New List(Of viaBTCWorkerDetailshort)
+
                     Select Case H.type
                         Case eNFTHarvestDataType.viaBTC
-
-                            Dim totalUnits As Integer = 0
-                            Dim activeUnits As Integer = 0
-                            Dim downUnits As String = ""
-                            Dim datapoints As New List(Of dataPoint)
-                            Dim workerData As New List(Of viaBTCWorkerDetailshort)
 
                             For Each rCoin In rNFT.GetChildRows("coins")
 
@@ -122,56 +125,96 @@ Public Class NftHarvestStatsHandler
                                 Await Task.Delay(1000).ConfigureAwait(False)
                             Next
 
+                        Case eNFTHarvestDataType.eZil
+                            Dim lines As String()
+                            Using client = New Net.WebClient()
+                                Dim url = $"https://stats.ezil.me/current_stats/{H.accessKey}/workers/csv?name=&coin=etc"
+                                client.CachePolicy = New Cache.RequestCachePolicy(Cache.RequestCacheLevel.BypassCache)
+                                Dim response = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
+                                lines = Split(response, vbLf)
+                            End Using
 
-                            Dim formatSettings As New JsonSerializerSettings With {.DateFormatString = "yyyy-MM-dd HH:00"}
-                            Dim jsonStats = Newtonsoft.Json.JsonConvert.SerializeObject(datapoints, formatSettings)
-                            Dim jsonWorkers = Newtonsoft.Json.JsonConvert.SerializeObject(workerData, formatSettings)
-                            Dim pList = ParametersList.Create("@nftID", rNFT("id")) _
+                            For i = 1 To lines.Count - 1
+                                Dim values = Split(lines(i), ",")
+                                If values.Count < 4 Then
+                                    Exit For
+                                End If
+                                workerData.Add(New viaBTCWorkerDetailshort With {
+                                                                                .name = values(0),
+                                                                                .minHashrate = CLng(values(1)) * 1000000,
+                                                                                .hourHashrate = CLng(values(2)) * 1000000})
+
+                                totalUnits += 1
+                                activeUnits += If(values(6) = "online", 1, 0)
+                                downUnits &= If(values(6) <> "online", If(downUnits <> "", ",", "") & values(0), "")
+                            Next
+
+                            Await Task.Delay(1000).ConfigureAwait(False)
+
+                            'get hashrate stats
+                            Dim zilChartRes As List(Of zilChartResponseData)
+                            Using client = New Net.WebClient()
+                                Dim url = $"https://stats.ezil.me/historical_stats/{H.accessKey}?time_from={System.Web.HttpUtility.UrlEncode(Now.AddDays(-2).ToUniversalTime.ToString("yyyy-MM-ddTHH:mm:ss.fffZ"))}&time_to={System.Web.HttpUtility.UrlEncode(Now.ToUniversalTime.ToString("yyyy-MM-ddTHH:mm:ss.fffZ"))}&coin=etc"
+                                Dim res = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
+                                zilChartRes = Newtonsoft.Json.JsonConvert.DeserializeObject(Of List(Of zilChartResponseData))(res)
+                            End Using
+
+                            For count = 0 To zilChartRes.Count - 1
+                                Dim multiplier As Decimal = 0.000000001D 'hash to gigahash
+
+                                datapoints.Add(New dataPoint With {.dt = zilChartRes(count).time.ToLocalTime,
+                                                            .hashrate = zilChartRes(count).short_average_hashrate * multiplier,
+                                                            .rejectrate = CDec(zilChartRes(count).rejected_shares_count / zilChartRes(count).accepted_shares_count),
+                                                            .unitOfMesure = "G"})
+                            Next
+                    End Select
+
+                    If totalUnits > 0 Then
+                        Dim formatSettings As New JsonSerializerSettings With {.DateFormatString = "yyyy-MM-dd HH:00"}
+                        Dim jsonStats = Newtonsoft.Json.JsonConvert.SerializeObject(datapoints, formatSettings)
+                        Dim jsonWorkers = Newtonsoft.Json.JsonConvert.SerializeObject(workerData, formatSettings)
+                        Dim pList = ParametersList.Create("@nftID", rNFT("id")) _
                                 .Add("@total", totalUnits) _
                                 .Add("@active", activeUnits) _
                                 .Add("@stats", jsonStats) _
                                 .Add("@workers", jsonWorkers)
-                            If downUnits <> "" Then pList.Add("@inactiveWorkers", downUnits)
+                        If downUnits <> "" Then pList.Add("@inactiveWorkers", downUnits)
 
-                            Dim DTStat = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveNFTMiningStat", pList.ToArray).ConfigureAwait(False)
-
-
-                            'alert operator about unit down
-                            If DTStat.Rows.Count > 0 Then
-                                For Each rr As DataRow In DTStat.Rows
-                                    Dim status = rr("activeStatus").ToString & "~" & rr("location").ToString
-                                    If alerts.ContainsKey(status) = False Then
-                                        alerts.Add(status, New List(Of List(Of String)))
-                                    End If
-                                    If alerts(status) Is Nothing OrElse alerts(status).Count = 0 Then
-                                        alerts(status).Add(New List(Of String))
-                                    ElseIf alerts(status)(alerts(status).Count - 1).Count > 100 Then '100 workers per message batch
-                                        alerts(status).Add(New List(Of String))
-                                    End If
-                                    alerts(status)(alerts(status).Count - 1).Add(rr("internalName").ToString & vbTab & "sub" & rr("nftID").ToString)
-                                Next
-                            End If
+                        Dim DTStat = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveNFTMiningStat", pList.ToArray).ConfigureAwait(False)
 
 
-                            'get pending balance
+                        'alert operator about unit down
+                        If DTStat.Rows.Count > 0 Then
+                            For Each rr As DataRow In DTStat.Rows
+                                Dim status = rr("activeStatus").ToString & "~" & rr("location").ToString
+                                If alerts.ContainsKey(status) = False Then
+                                    alerts.Add(status, New List(Of List(Of String)))
+                                End If
+                                If alerts(status) Is Nothing OrElse alerts(status).Count = 0 Then
+                                    alerts(status).Add(New List(Of String))
+                                ElseIf alerts(status)(alerts(status).Count - 1).Count > 100 Then '100 workers per message batch
+                                    alerts(status).Add(New List(Of String))
+                                End If
+                                alerts(status)(alerts(status).Count - 1).Add(rr("internalName").ToString & vbTab & "sub" & rr("nftID").ToString)
+                            Next
+                        End If
+                    End If
+
+                    'get pending balance
+                    Select Case H.type
+                        Case eNFTHarvestDataType.viaBTC
                             If H.apiKey <> "" AndAlso H.userID <> "" Then
                                 Using client = New HttpClient
                                     Dim url = "http://10.50.100.81:8002/ViaBtcService/rest/GetAccountBalanceV2"
                                     Dim payload = "{""request"": {""ApiKey"": """ & H.apiKey & """,""SubAccountId"": " & H.userID & ",""CoinCode"": ""BTC""}}"
 
                                     Dim req = New HttpRequestMessage(HttpMethod.Post, url) With {
-                                        .Content = New StringContent(payload, Text.Encoding.UTF8, "application/json")
-                                    }
+                                                .Content = New StringContent(payload, Text.Encoding.UTF8, "application/json")
+                                            }
 
                                     Try
                                         Dim res = Await client.SendAsync(req).ConfigureAwait(False)
                                         Dim response = Await res.Content.ReadAsStringAsync.ConfigureAwait(False)
-                                        'response = response.Replace("""", "")
-                                        'pList = ParametersList.Create("@id", rNFT("id")) _
-                                        '        .Add("@pendingBalance", Val(response)) _
-                                        '        .Add("@pendingBalanceCheckDt", Now)
-                                        'Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveNFT", pList.ToArray).ConfigureAwait(False)
-
                                         Dim balances = Newtonsoft.Json.JsonConvert.DeserializeObject(response, GetType(Generic.Dictionary(Of String, Object)))
                                         Dim b As Dictionary(Of String, Object) = CType(balances, Dictionary(Of String, Object))
                                         Dim balances2 As List(Of Balance) = CType(Newtonsoft.Json.JsonConvert.DeserializeObject(b("Balances").ToString, GetType(Generic.List(Of Balance))), List(Of Balance))
@@ -183,9 +226,9 @@ Public Class NftHarvestStatsHandler
                                                                                      Return False
                                                                              End Select
                                                                          End Function)
-                                            pList = ParametersList.Create("@nftID", rNFT("id")) _
-                                                .Add("@coinCode", item.Coin) _
-                                                .Add("@balance", item.Balance)
+                                            Dim pList = ParametersList.Create("@nftID", rNFT("id")) _
+                                                        .Add("@coinCode", item.Coin) _
+                                                        .Add("@balance", item.Balance)
                                             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerNftPendingBalance", pList.ToArray).ConfigureAwait(False)
                                         Next
 
@@ -195,9 +238,29 @@ Public Class NftHarvestStatsHandler
                                     End Try
                                 End Using
                             End If
+                        Case eNFTHarvestDataType.eZil
+                            Dim balances As zilBalances
+                            Using client = New Net.WebClient()
+                                Dim url = $"https://billing.ezil.me/v2/accounts/{H.accessKey}"
+                                Dim res = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
+                                balances = Newtonsoft.Json.JsonConvert.DeserializeObject(Of zilBalances)(res)
+                            End Using
 
-                            Await Task.Delay(2000).ConfigureAwait(False)
+                            For Each B As zilBalance In balances.balances
+                                If B.amount = 0 Then
+                                    Continue For
+                                End If
+
+                                Dim pList = ParametersList.Create("@nftID", rNFT("id")) _
+                                    .Add("@coinCode", B.coin.ToUpper) _
+                                    .Add("@balance", B.amount)
+                                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerNftPendingBalance", pList.ToArray).ConfigureAwait(False)
+                            Next
                     End Select
+
+
+
+                    Await Task.Delay(2000).ConfigureAwait(False)
                 Next
             Next
 
@@ -418,10 +481,6 @@ Public Class NftHarvestStatsHandler
         Else
             diffData = columns.Last.SelectSingleNode(".//div[contains(@class, 'p-r')]").ChildNodes(0).ChildNodes(0)
             diffText = diffData.InnerText
-
-            If diffData.ChildNodes(0).ChildNodes.Count > 1 Then
-                output.Add("timestamp", diffData.ChildNodes(0).ChildNodes(2).InnerText)
-            End If
         End If
         Select Case Right(diffText, 1) 'difficulty Measure
             Case "K"
@@ -590,4 +649,40 @@ End Class
 Public Class Balance
     Public Property Balance As Double
     Public Property Coin As String
+End Class
+
+
+Public Class zilChartResponseData
+    Public Property time As Date
+    Public Property long_average_hashrate As Long
+    Public Property short_average_hashrate As Long
+    Public Property reported_hashrate As Long
+    Public Property rejected_shares_count As Integer
+    Public Property invalid_shares_count As Integer
+    Public Property stale_shares_count As Integer
+    Public Property accepted_shares_count As Integer
+    Public Property workers_count As Integer
+End Class
+
+
+Public Class zilBalances
+    Public Property created_at As Date
+    Public Property ip_address_hint As String
+    Public Property country_banned As Boolean
+    Public Property promocode As zilPromocode
+    Public Property ready_for_time_to_min_payout As Boolean
+    Public Property balances() As List(Of zilBalance)
+End Class
+
+Public Class zilPromocode
+    Public Property cashback_share As Single
+    Public Property expires_at As Date
+    Public Property code As String
+End Class
+
+Public Class zilBalance
+    Public Property coin As String
+    Public Property wallet As String
+    Public Property amount As Single
+    Public Property min_payout As String
 End Class
