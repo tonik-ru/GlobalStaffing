@@ -200,6 +200,7 @@ Public Class ConsistencyCheckingHandler
                 Await CheckIncoming(T, App, DS).ConfigureAwait(False)
                 Return
             End If
+            If T.confirmStatus = eTransactionStatus.Complete AndAlso T.fromAmount = 0 AndAlso T.toAmount = 0 Then Return
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
             If DS Is Nothing Then
                 DS = Await DB.ExecuteDSAsync(CN, "spGetSubTransactions", {New SqlParameter("@id", T.id)}).ConfigureAwait(False)
