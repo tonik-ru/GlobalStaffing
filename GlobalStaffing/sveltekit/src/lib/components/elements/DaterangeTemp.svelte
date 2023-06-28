@@ -49,7 +49,7 @@
 		showed = false;
 
 	const dateFormat = 'MM`/DD`/YYYY';
-	const options = {
+	const options: any = {
 		mask: Date,
 		pattern: dateFormat,
 		lazy: false,
