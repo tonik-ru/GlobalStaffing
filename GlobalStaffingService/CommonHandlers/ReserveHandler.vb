@@ -726,7 +726,8 @@ Public Class ReserveHandler
         Dim immediateAmountCoin = immediateTasks.Select(Function(x) x.AmountCoin).DefaultIfEmpty().Sum()
 
         Dim amountToUse = Math.Min(w.Balance, freePoolBalance - reserveRule.TargetBalanceCoin - immediateAmountCoin)
-
+        'we do not want to leave small amounts
+        If w.Balance - amountToUse < rcr.MinAmountCoin Then amountToUse = w.Balance
 
         If amountToUse > 0 AndAlso rcr.BalancePercent > 100 AndAlso
             balancePercent >= rcr.BalancePercent AndAlso amountToUse > rcr.MinAmountCoin AndAlso
