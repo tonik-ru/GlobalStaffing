@@ -2,6 +2,7 @@
     Public Property nftID As Integer
     Public Property depositAddress As String
     Public Property owners As List(Of NFTOwner2)
+    Public Property watcherLink As String  'for eZil
 End Class
 
 Public Class NFTOwner2
@@ -15,5 +16,6 @@ Public Class MiningCoin
     Public Property coinCode As String
     Public Property network As String
     Public Property depositAppId As Integer
+    Public Property depositAddress As String
     Public Property bbWallet As WalletBasket
 End Class

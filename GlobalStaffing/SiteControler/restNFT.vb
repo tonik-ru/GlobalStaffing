@@ -300,10 +300,15 @@ Public Class restNFT
             Dim output As New MintNFTResult With {.owners = New List(Of NFTOwner2)}
             Dim miningCoins As New List(Of MiningCoin)
 
-            miningCoins.Add(New MiningCoin With {.coinCode = "BTC", .network = "BTC"})
-            If req.assets.FirstOrDefault(Function(x) x.Name = "L7") IsNot Nothing Then
-                miningCoins.Add(New MiningCoin With {.coinCode = "LTC", .network = "LTC"})
-                miningCoins.Add(New MiningCoin With {.coinCode = "DOGE", .network = "DOGE"})
+            If req.nftType = Models.eNftContractType.viaBTC Then
+                miningCoins.Add(New MiningCoin With {.coinCode = "BTC", .network = "BTC"})
+                If req.assets.FirstOrDefault(Function(x) x.Name = "L7") IsNot Nothing Then
+                    miningCoins.Add(New MiningCoin With {.coinCode = "LTC", .network = "LTC"})
+                    miningCoins.Add(New MiningCoin With {.coinCode = "DOGE", .network = "DOGE"})
+                End If
+            ElseIf req.nftType = Models.eNftContractType.eZil Then
+                miningCoins.Add(New MiningCoin With {.coinCode = "ETC", .network = "ETC"})
+                miningCoins.Add(New MiningCoin With {.coinCode = "ZIL", .network = "ZIL"})
             End If
 
             Dim cs = Biz.Services.ServiceFactory.GetCustomerService()
@@ -376,7 +381,7 @@ Public Class restNFT
             'Dim depositAppId As Integer
 
             'create Cochain deposit wallet
-            If dsNFT.Tables("nft").Rows.Count = 0 OrElse dsNFT.Tables("nft")(0)("bankID").ToString = "" Then
+            If dsNFT.Tables("nft").Rows.Count = 0 OrElse dsNFT.Tables("deposits").Rows.Count = 0 OrElse dsNFT.Tables("deposits")(0)("bankID").ToString = "" Then
                 Dim attachments As New List(Of AccountNFTAttachment)
                 For Each A In req.assets.Where(Function(x) x.MinerName <> "" AndAlso x.MinerName.IndexOf(".") > 0)
                     A.MinerName = Split(A.MinerName, ".")(1) 'remove Username
@@ -420,6 +425,9 @@ Public Class restNFT
                         End Using
                     End Using
                 End If
+                If req.nftType = Models.eNftContractType.eZil Then
+
+                End If
 
                 For Each miningCoin In miningCoins
 
@@ -460,6 +468,7 @@ Public Class restNFT
 
                     DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
                     miningCoin.depositAppId = DT.Rows(0).Item("id")
+                    miningCoin.depositAddress = depositWallet.Address
 
                     If depositWallet.Provider = eNetworkProvider.Wyre Then
                         Dim wcwSvc = Biz.Services.ServiceFactory.GetWyreCustomerWalletService()
@@ -477,6 +486,24 @@ Public Class restNFT
 
                 SessionBasket.Apps(dtOwners.Rows(0)("masterCustomerID")) = Nothing
 
+                Dim harvestXml = ""
+                If req.nftType = Models.eNftContractType.eZil Then
+                    Dim harvestData = New NFTHarvestData With {.type = eNFTHarvestDataType.eZil,
+                                                        .accountName = "Zil",
+                                                        .minimalPaymentAmount = 0.01,
+                                                        .accessKey = $"{miningCoins(0).depositAddress}.{miningCoins(1).depositAddress}"}
+                    Dim harvestList As New List(Of NFTHarvestData)
+                    harvestList.Add(harvestData)
+
+                    Dim xmlserializerH = New XmlSerializer(GetType(List(Of NFTHarvestData)))
+                    Using strignWriter = New IO.StringWriter
+                        Dim writerSettings = New XmlWriterSettings() With {.Indent = False, .OmitXmlDeclaration = True}
+                        Using writer = XmlWriter.Create(strignWriter, writerSettings)
+                            xmlserializerH.Serialize(writer, harvestList, emptyNamespaces)
+                            harvestXml = strignWriter.ToString()
+                        End Using
+                    End Using
+                End If
                 Dim appIds = Join(miningCoins.Select(Function(x) x.depositAppId.ToString).ToArray, ",")
                 Dim bbwallets = Join(miningCoins.Select(Function(x) $"{x.bbWallet.Address}^{x.coinCode}").ToArray, ",")
                 params.Clear()
@@ -491,6 +518,8 @@ Public Class restNFT
                 params.Add(New SqlParameter("@locationName", req.locationName))
                 params.Add(New SqlParameter("@locationCost", req.locationCost))
                 params.Add(New SqlParameter("@customerID", CreatorCustomerID))
+                If harvestXml <> "" Then params.Add(New SqlParameter("@harvestData", harvestXml))
+
                 Try
                     DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray, True)
                 Catch ex As Exception
@@ -502,6 +531,7 @@ Public Class restNFT
                 End Try
 
                 output.nftID = DT.Rows(0)("id")
+                output.watcherLink = $"https://ezil.me/personal_stats?wallet={miningCoins(0).depositAddress}.{miningCoins(1).depositAddress}&coin=etc&selectedPool=etc_zil&path=workers"
 
                 params.Clear()
                 params.Add(New SqlParameter("@id", output.nftID))
@@ -518,8 +548,10 @@ Public Class restNFT
                     att.Save(0, R("assetID"))
                 Next
             Else
+                Dim nft = New AccountNFT(dsNFT.Tables("nft")(0), "USD")
                 output.depositAddress = Join(dsNFT.Tables("nft")(0).GetChildRows("deposits").Select(Function(x) $"{x("bankName").ToString}: {x("bankID").ToString}").ToArray, "  ")
                 output.nftID = dsNFT.Tables("nft")(0)("id")
+                output.watcherLink = nft.poolURL
                 'depositAppId = dsNFT.Tables("nft")(0).GetChildRows("deposits")(0)("depositAppID")
             End If
 
@@ -647,7 +679,7 @@ Public Class restNFT
                 Dim nft As New Models.MintNftRequestData
                 nft.ContractDate = Now
                 nft.ExternalId = output.nftID
-                nft.NftContract = req.nftType
+                nft.NftContract = 1 ' req.nftType
                 nft.SerialNumbers = req.assets.Where(Function(x) x.SerialNumber.ToLower <> "dummyserial").Select(Function(x) New Models.MintTaskSerialNumber With {.SerialNumber = x.SerialNumber}).ToList
                 nft.TokenDistributions = output.owners.Select(Function(x) New Models.MintTaskTokenDistribution With {.Address = x.storageAddress, .Shares = x.ownership}).ToList
                 nft.WaitForResult = True

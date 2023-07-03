@@ -22,7 +22,6 @@ Public Class AccountNFT
         id = R("id")
         name = R("name").ToString
         location = New AccountNFTLocation.AccountNFTLocationView1 With {.id = R("locationID"), .name = R("locationName").ToString}
-        nftType = Models.eNftContractType.MiningMachine
         coinCode = "BTC"
 
         assets = R.GetChildRows("details").Select(Function(x)
@@ -46,6 +45,7 @@ Public Class AccountNFT
 
         If R("harvestData").ToString = "" Then
             harvestList = New List(Of NFTHarvestData)
+            nftType = Models.eNftContractType.viaBTC
             HashrateDividePower = 12
             HashratePresentation = "T"
         Else
@@ -53,23 +53,30 @@ Public Class AccountNFT
             Using temp = New IO.StringReader(R("harvestData").ToString)
                 harvestList = CType(serializer.Deserialize(temp), List(Of NFTHarvestData))
             End Using
+            nftType = harvestList(0).type
             'poolURL = "https://www.viabtc.net/observer/worker?access_key=" & harvestList(0).accessKey & "&user_id=" & harvestList(0).userID & "&coin=BTC&type=all"
 
-            Dim coin = "BTC"
-            Dim LTCs = assets.Where(Function(x) x.name = "L7").Count
-            Dim BTCs = assets.Count - LTCs
-            If BTCs > LTCs Then
-                coin = "BTC"
+            If nftType = Models.eNftContractType.viaBTC Then
+                Dim coin = "BTC"
+                Dim LTCs = assets.Where(Function(x) x.name = "L7").Count
+                Dim BTCs = assets.Count - LTCs
+                If BTCs > LTCs Then
+                    coin = "BTC"
 
-                HashrateDividePower = 12
-                HashratePresentation = "T"
-            Else
-                coin = "LTC"
+                    HashrateDividePower = 12
+                    HashratePresentation = "T"
+                Else
+                    coin = "LTC"
 
+                    HashrateDividePower = 9
+                    HashratePresentation = "G"
+                End If
+                poolURL = $"https://www.viabtc.net/observer/worker?access_key={harvestList(0).accessKey}&coin={coin}"
+            ElseIf nftType = Models.eNftContractType.eZil Then
                 HashrateDividePower = 9
                 HashratePresentation = "G"
+                poolURL = $"https://ezil.me/personal_stats?wallet={harvestList(0).accessKey}&coin=etc&selectedPool=etc_zil&path=workers"
             End If
-            poolURL = $"https://www.viabtc.net/observer/worker?access_key={harvestList(0).accessKey}&coin={coin}"
         End If
 
         If harvestList.Count > 0 Then

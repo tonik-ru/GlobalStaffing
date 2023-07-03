@@ -19,7 +19,8 @@
     End Class
 
     Public Enum eNftContractType
-        MiningMachine = 1
+        viaBTC = 1
+        eZil = 2
     End Enum
 
 End Namespace

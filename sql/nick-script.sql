@@ -3445,14 +3445,14 @@ if @id <= 0
 begin
 	if @vendorAppID is null and @vendorFees is not null
 	begin
-		if @type=1 --mining
+		if @type in (1,2) --mining
 		begin
 			--ezBlockchain gross services bbBTC wallet
 			select @vendorAppID = id from customerapp where customerid = @customerID and name = 'Gross Services' and bankName = 'USDC' and bbWallet is not null
 		end
 	end 
 	declare @serviceFee decimal(8,4), @serviceAppID int
-	if @type=1 --mining.  attach to cochain
+	if @type in (1,2) --mining.  attach to cochain
 	begin
 		select @serviceFee=0,@serviceAppID=id from customerapp where customerid = @customerID and name = 'NFT Services' and bankName = 'BTC' and bbWallet is not null
 		if @serviceAppID is null
@@ -3479,8 +3479,8 @@ begin
 	end
 
 
-	insert into customerNft (createDate,type,tokenID, contractTokenID,contractAddress,mintTaskID,name,vendorAppID,vendorFees,serviceFee,serviceAppID,startDate,locationId,locationCost, customerID)
-	select getdate(), @type, @tokenID, @contractTokenID, @contractAddress, @mintTaskID, @name, @vendorAppID,@vendorFees,@serviceFee,@serviceAppID,@startDate,@locationID,@locationCost, @customerID
+	insert into customerNft (createDate,type,tokenID, contractTokenID,contractAddress,mintTaskID,name,vendorAppID,vendorFees,serviceFee,serviceAppID,startDate,locationId,locationCost, customerID, harvestData )
+	select getdate(), @type, @tokenID, @contractTokenID, @contractAddress, @mintTaskID, @name, @vendorAppID,@vendorFees,@serviceFee,@serviceAppID,@startDate,@locationID,@locationCost, @customerID, @harvestData
 	
 	select @id = SCOPE_IDENTITY()  
 
