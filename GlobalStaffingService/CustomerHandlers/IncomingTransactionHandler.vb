@@ -41,7 +41,7 @@ Public Class IncomingTransactionHandler
             End If
             DebugLog(DateTime.Now.ToString("HH:mm:ss.ffffff") & ": CID:" & CustomerID.ToString() & " Events:" & workingEvents.Count.ToString())
 
-            Dim networks = Coins.Select(Function(x) x.Network).Distinct().ToList()
+            Dim networks = Coins.Select(Function(x) x.Network).Distinct().Where(Function(y) y <> "WYRE").ToList()
 
             For Each network In networks
                 Await ProcessBlockchainV2(network)

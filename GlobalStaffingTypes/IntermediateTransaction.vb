@@ -22,6 +22,7 @@
         Starting
         Withdrawal
         Destination
+        DeFi
     End Enum
 
     Public Property ID As Integer

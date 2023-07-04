@@ -555,7 +555,7 @@ Public Class ReservePoolMgr
             Dim rca = New ReserveConversionAmount With
             {
                 .TokenId = token.Id,
-.AmountCoin = amountCoin,
+                .AmountCoin = amountCoin,
                 .PoolId = poolId,
                 .RequestTransactionId = txId,
                 .CreateDate = DateTime.Now
