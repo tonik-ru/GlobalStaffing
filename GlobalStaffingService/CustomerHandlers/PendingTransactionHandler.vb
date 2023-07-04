@@ -293,7 +293,7 @@ Public Class PendingTransactionHandler
                             If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
                                 Try
                                     ' check if we have any other transactions besides dust on this wallet
-                                    If T.fromAmount = -100 AndAlso DS.Tables(0).Select($"fromWallet='{T.fromAddress}' and id < {T.id}").Length > 0 Then
+                                    If T.fromAmount = -100 AndAlso DS.Tables(0).Select($"fromWallet='{T.fromAddress}' and id < {T.id} and fromCoinCode='{T.fromCoinCode}' and fromNetwork = '{T.fromNetwork}'").Length > 0 Then
                                         Continue For
                                     End If
                                     Dim result = Await ProcessStep1(T).ConfigureAwait(False)
