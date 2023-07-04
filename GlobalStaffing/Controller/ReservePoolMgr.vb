@@ -490,7 +490,7 @@ Public Class ReservePoolMgr
                 .FirstOrDefault()
 
             'this is for estimation
-            If Not lockAmount AndAlso Not forceConsolidation Then
+            If Not lockAmount AndAlso (Not forceConsolidation OrElse w IsNot Nothing) Then
                 If w Is Nothing Then Return New List(Of ReserveAmount)()
                 Return New List(Of ReserveAmount) From {New ReserveAmount With {.Amount = amount, .Wallet = w}}
             End If
