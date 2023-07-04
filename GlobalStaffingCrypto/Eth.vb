@@ -220,7 +220,7 @@ Public Class EthBase
                 selectedGasPrice = RecommendedGasPrice(gasSpeed)
             End If
         End If
-        If gasLimit Is Nothing Then
+        If gasLimit Is Nothing OrElse gasLimit.Value > 500000 Then
             gasLimit = New HexBigInteger(Await EstimateGasAsync(privateKey, toAddress, coin, amount).ConfigureAwait(False))
             If String.IsNullOrEmpty(coin.ContractAddress) Then
                 If gasLimit.Value < 21000 Then gasLimit = New HexBigInteger(21000)
