@@ -1184,11 +1184,10 @@ Public Class PendingTransactionHandler
                                     End If
                                 End If
                                 amount = balance * amount / -100D
-                                If amount < 0 AndAlso T.type <> eTransactionType.VendorAutoPay Then
+                                T.fromAmount = amount
+                                T.fromAmountFiat = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False), 2)
+                                If (amount < 0 OrElse T.fromAmountFiat < 2) AndAlso T.type <> eTransactionType.VendorAutoPay Then
                                     newConfirmStatus = eTransactionStatus.Cancelled
-                                Else
-                                    T.fromAmount = amount
-                                    T.fromAmountFiat = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False), 2)
                                 End If
                             Else
                                 pList.Add(New SqlParameter("@id", T.id))
