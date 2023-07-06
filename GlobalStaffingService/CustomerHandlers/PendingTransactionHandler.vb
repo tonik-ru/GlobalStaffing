@@ -1011,6 +1011,9 @@ Public Class PendingTransactionHandler
             '    End If
             'Next
 
+            If P Is Nothing Then
+                Throw New Exception("Profile wasn't found")
+            End If
             Dim Anonymous As eAnonymousType = P.Anonymous
             If T.type = eTransactionType.ServiceReplenish Then
                 Anonymous = eAnonymousType.None
