@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.ServiceProcess;
 using System.Text;
@@ -12,14 +13,26 @@ namespace SCE.ViaBtc.Service
         /// <summary>
         /// The main entry point for the application.
         /// </summary>
-        static void Main()
+        static void Main(string[] args)
         {
-            ServiceBase[] ServicesToRun;
-            ServicesToRun = new ServiceBase[]
+            if (args.Length == 0)
             {
+                ServiceBase[] ServicesToRun;
+                ServicesToRun = new ServiceBase[]
+                {
                 new ViaBtcService()
-            };
-            ServiceBase.Run(ServicesToRun);
+                };
+                ServiceBase.Run(ServicesToRun);
+            }
+            else
+            {
+                var s = new ViaBtcService();
+                s.Start();
+                Console.WriteLine("Press any key to stop");
+                Console.ReadKey();
+                Console.WriteLine("Stopping...");
+                s.Stop();
+            }
         }
     }
 }

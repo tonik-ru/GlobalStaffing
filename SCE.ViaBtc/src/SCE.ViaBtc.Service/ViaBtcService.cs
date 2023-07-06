@@ -62,6 +62,16 @@ namespace SCE.ViaBtc.Service
 
         protected override void OnStart(string[] args)
         {
+            StartImp();
+        }
+
+        public void Start()
+        {
+            StartImp();
+        }
+
+        private void StartImp()
+        {
             try
             {
                 //System.Diagnostics.Debugger.Launch();
