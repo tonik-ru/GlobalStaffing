@@ -148,6 +148,20 @@ namespace SCE.ViaBtc.Common.Services
                 var setUserId = viaBtc.SetUserId(new SetUserIdRequest { id = newAcc.Data.Id }).GetAwaiter().GetResult();
                 CheckResponseError("SetUserId", setUserId, user);
 
+                _logger?.LogTrace($"[ViaBtcService][CreateSubAccount] Get Additional User Info");
+
+                var getUserInfo = viaBtc.GetUserInfo().GetAwaiter().GetResult();
+                CheckResponseError("GetUserInfo", getUserInfo, user);
+                if (getUserInfo.Data.id != newAcc.Data.Id)
+                {
+                    setUserId = viaBtc.SetUserId(new SetUserIdRequest { id = newAcc.Data.Id }).GetAwaiter().GetResult();
+                    CheckResponseError("SetUserId", setUserId, user);
+
+                    getUserInfo = viaBtc.GetUserInfo().GetAwaiter().GetResult();
+                    CheckResponseError("GetUserInfo", getUserInfo, user);
+                    if (getUserInfo.Data.id != newAcc.Data.Id) throw new ServiceException($"Can't change userID on website! Please repeat [CreateSubAccount] later with userId: [{newAcc.Data.Id}]");
+                }
+
                 _logger?.LogTrace($"[ViaBtcService][CreateSubAccount] RequestEmailCode");
                 var requestCode = viaBtc.RequestEmailCode().GetAwaiter().GetResult();
                 CheckResponseError("RequestEmailCode", requestCode, user);
@@ -158,33 +172,7 @@ namespace SCE.ViaBtc.Common.Services
                 var emailCode = emailService.GetEmailCode(user.EmailConfig, DateTime.Today, DateTime.Now, user.CheckEmailsFrom);
                 if (!string.IsNullOrEmpty(emailCode))
                 {
-                    _logger?.LogTrace($"[ViaBtcService][CreateSubAccount] Get Additional User Info");
-
-                    var getUserInfo = viaBtc.GetUserInfo().GetAwaiter().GetResult();
-                    CheckResponseError("GetUserInfo", getUserInfo, user);
-                    if (getUserInfo.Data.id != newAcc.Data.Id)
-                    {
-                        setUserId = viaBtc.SetUserId(new SetUserIdRequest { id = newAcc.Data.Id }).GetAwaiter().GetResult();
-                        CheckResponseError("SetUserId", setUserId, user);
-
-                        getUserInfo = viaBtc.GetUserInfo().GetAwaiter().GetResult();
-                        CheckResponseError("GetUserInfo", getUserInfo, user);
-                        if (getUserInfo.Data.id != newAcc.Data.Id) throw new ServiceException($"Can't change userID on website! Please repeat [CreateSubAccount] later with userId: [{newAcc.Data.Id}]");
-                    }
-
-                    _logger?.LogTrace($"[ViaBtcService][CreateSubAccount] Email Code Found");
-                    var withdrawAddress = viaBtc.WithdrawAddress(new WithdrawAddressRequest
-                    {
-                        withdraw_address = request.Wallet,
-                        email_captcha = emailCode,
-                        verify_code = GuardService.ComputeCode(user.GuardSecretKey)
-                    }).GetAwaiter().GetResult();
-                    CheckResponseError("WithdrawAddress", withdrawAddress, user);
-
-                    var setMinimalPayment = viaBtc.SetMinimalPayment(
-                            new SetMinimalPaymentRequest { minimal_payment = request.MinimalPaymentAmount }).GetAwaiter()
-                        .GetResult();
-                    CheckResponseError("SetMinimalPayment", setMinimalPayment, user);
+                    SetAllWithdrawAddresses(user, request);
 
                     try
                     {
@@ -247,6 +235,55 @@ namespace SCE.ViaBtc.Common.Services
             }
         }
 
+        public void SetAllWithdrawAddresses(ViaBtcUser user, SubAccountRequest request)
+        {
+            var setting = LocalConfig.Instance.GetSettings();
+            var viaBtc = new ViaBtcClient(user.ViaBtcTokenInfo.ViaBtcToken);
+            var emailService = new EmailService(_logger);
+
+            var allAddresses = new List<WithdrawAddress>();
+            if (request.WithdrawAddresses != null)
+                allAddresses = request.WithdrawAddresses;
+            else
+                allAddresses = new List<WithdrawAddress>() { new WithdrawAddress { Coin = "BTC", Address = request.Wallet, MinimalPaymentAmount = request.MinimalPaymentAmount } };
+
+            foreach (var a in allAddresses)
+            {
+                _logger?.LogTrace($"[ViaBtcService][CreateSubAccount] RequestEmailCode");
+                var requestCode = viaBtc.RequestEmailCode().GetAwaiter().GetResult();
+                CheckResponseError("RequestEmailCode", requestCode, user);
+
+                // waiting for email
+                Thread.Sleep(30 * 1000);
+                _logger?.LogTrace($"[ViaBtcService][CreateSubAccount] GetEmailCode");
+
+                var emailCode = emailService.GetEmailCode(user.EmailConfig, DateTime.Today, DateTime.Now, user.CheckEmailsFrom);
+                if (string.IsNullOrEmpty(emailCode))
+                {
+                    _logger?.LogTrace($"[ViaBtcService][CreateSubAccount] email code not found");
+                    throw new ServiceException("Email Code not found!");
+                }
+
+                _logger?.LogTrace($"[ViaBtcService][CreateSubAccount] Email Code Found");
+                _logger?.LogTrace($"[ViaBtcService][SetWithdrawAddress] {a.Coin} => {a.Address}");
+                var withdrawAddress = viaBtc.WithdrawAddress(new WithdrawAddressRequest
+                {
+                    withdraw_address = request.Wallet,
+                    email_captcha = emailCode,
+                    verify_code = GuardService.ComputeCode(user.GuardSecretKey)
+                }).GetAwaiter().GetResult();
+                CheckResponseError("WithdrawAddress", withdrawAddress, user);
+
+                var setMinimalPayment = viaBtc.SetMinimalPayment(
+                        new SetMinimalPaymentRequest { coin = a.Coin, minimal_payment = a.MinimalPaymentAmount }).GetAwaiter()
+                    .GetResult();
+                CheckResponseError("SetMinimalPayment", setMinimalPayment, user);
+
+                if (allAddresses.IndexOf(a) < allAddresses.Count - 1)
+                    Thread.Sleep(45 * 1000);
+            }
+        }
+        
         public string UpdateToken(UpdateTokenRequest request)
         {
             ViaBtcUser user = null;

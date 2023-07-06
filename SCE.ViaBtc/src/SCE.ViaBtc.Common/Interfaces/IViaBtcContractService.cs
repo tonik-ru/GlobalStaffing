@@ -55,7 +55,16 @@ namespace SCE.ViaBtc.Common.Interfaces
         public int SubAccountId { get; set; }
         public int NftId { get; set; }
         public string SubAccountDescription { get; set; }
+        public  List<WithdrawAddress> WithdrawAddresses { get; set; }
     }
+
+    public class WithdrawAddress
+    {
+        public string Coin { get; set; }
+        public string Address { get; set; }
+        public string MinimalPaymentAmount { get; set; }
+    }
+
 
     public class SubAccountResponse
     {
