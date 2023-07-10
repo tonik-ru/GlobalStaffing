@@ -97,8 +97,8 @@
 		if (state == 'kyc') {
 			goto('/');
 		} else if (state == 'register') {
-			if (getParam('invite').length) {
-				let inviteKey = getParam('invite')[0] || '';
+			if (getParam('invite')) {
+				let inviteKey = getParam('invite') || '';
 				// goto('/login', { invite: inviteKey });
 				goto(`/login?`);
 			} else {

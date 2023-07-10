@@ -144,7 +144,7 @@ export const handleInvite = async (type: string) => {
 		loginState('login');
 	} else {
 		// goto(`/register?invite=${encodeURIComponent(state[0])}`);
-		goto(`/register?invite=${state[0]}`);
+		goto(`/register?invite=${state}`);
 	}
 };
 

@@ -110,7 +110,9 @@ export const getEntries = (params: URLSearchParams, spread = false) => {
 export const getParam = (key: string) => {
 	const url = window.location;
 	const params = new URLSearchParams(url.search);
-	return params.getAll(key);
+	// return params.getAll(key);
+	const entries = getEntries(params, true);
+	return entries[key];
 };
 export const getAllParams = (spread = true, urlSearch?) => {
 	const url = urlSearch ? urlSearch : location.href;
