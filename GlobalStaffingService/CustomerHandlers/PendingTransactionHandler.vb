@@ -2306,7 +2306,7 @@ Public Class PendingTransactionHandler
     Private Async Function GetIntermediateTransaction(transactionID As Integer) As Task(Of DataTable)
         SubTask.Enter("GetIntermediateTransaction")
         Try
-            Return Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetIntermediateTransaction", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@parentTransactionID", transactionID)}).ConfigureAwait(False)
+            Return Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetIntermediateTransaction", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@parentTransactionID", transactionID), New SqlParameter("@getall", 1)}).ConfigureAwait(False)
         Finally
             SubTask.Exit()
         End Try
@@ -2415,12 +2415,8 @@ Public Class PendingTransactionHandler
                         If P.withdrawExchangeID > 0 Then
                             withdrawToBank = True
                         End If
-
-                        newConfirmStatus = eTransactionStatus.Step6
-
-                    Else
-                        newConfirmStatus = eTransactionStatus.Cancelled
                     End If
+                    newConfirmStatus = eTransactionStatus.Step6
                 End If
             Else
                 Throw New Exception("unexpected transaction status: " & newConfirmStatus & ". id:" & T.id)
@@ -2765,7 +2761,7 @@ Public Class PendingTransactionHandler
             ret.ip = Nothing
             ret.wallet = Nothing
             If dtit.Rows.Count > 0 Then
-                ret.it = New IntermediateTransaction(dtit.Rows(0))
+                ret.it = New IntermediateTransaction(dtit.Select("txID is not null").Last)
                 If ret.it.TransactionType <> IntermediateTransaction.eIntermediateTransactionType.DeFi Then
                     dtip = Await GetIntermediateProfile(ret.it.intermediateProfileID).ConfigureAwait(False)
                     If dtip.Rows.Count > 0 Then
@@ -2776,6 +2772,10 @@ Public Class PendingTransactionHandler
                     End If
                 Else ' DeFi
                     Dim det = T.Details.FirstOrDefault(Function(x) x.intermediateID = ret.it.ID)
+                    If det Is Nothing Then
+                        Dim dtr = Await ReservePoolMgr.GetReserveTransactions(T.id).ConfigureAwait(False)
+                        det = T.Details.FirstOrDefault(Function(x) x.reserveID = dtr.Last.id)
+                    End If
                     If det Is Nothing Then
                         ret.it.confirmStatus = eTransactionStatus.Cancelled
                     Else
@@ -3311,7 +3311,7 @@ Public Class PendingTransactionHandler
                             iwa = New ExchangeService.IntermediateWyreAccount()
                             iwa.UserId = P.withdrawUserID 'wyreuserid
                         End If
-                        Dim balanceEnough = (fromWallet Is Nothing OrElse (CDec(Await GetBalanceAsync(If(bbFromCoin IsNot Nothing, T.fromWalletBB, fromWallet.address), If(bbFromCoin, fromCoin)).ConfigureAwait(False)) >= fromAmount * CDec(Math.Pow(10, If(bbFromCoin, fromCoin).Decimals))))
+                        Dim balanceEnough = (fromWallet Is Nothing OrElse (CDec(Await GetBalanceAsync(If(bbFromCoin IsNot Nothing AndAlso info?.it Is Nothing, T.fromWalletBB, fromWallet.address), If(bbFromCoin IsNot Nothing AndAlso info?.it Is Nothing, bbFromCoin, fromCoin)).ConfigureAwait(False)) >= fromAmount * CDec(Math.Pow(10, If(bbFromCoin, fromCoin).Decimals))))
                         If balanceEnough = False AndAlso bbFromCoin IsNot Nothing AndAlso T.Details.FirstOrDefault(Function(x) x.toWallet = bbWalletAddress AndAlso x.fromAmount > 0) IsNot Nothing Then
                             balanceEnough = True
                         End If
@@ -3377,7 +3377,7 @@ Public Class PendingTransactionHandler
                                     If status <> eTransactionStatus.Complete Then
                                         Throw New Exception("Failed to start BB transaction")
                                     End If
-                                    If Not forceMasterWyre AndAlso toCoin.CoinCode.ToLower <> "xrp" Then
+                                    If Not forceMasterWyre AndAlso toCoin.CoinCode.ToLower <> "xrp" AndAlso info?.it Is Nothing Then
                                         wa.address = bp.RT.fromWallet
                                     End If
                                     wa.amount = bp.RT.amount
@@ -3863,7 +3863,7 @@ Public Class PendingTransactionHandler
                 End If
                 If newConfirmStatus = eTransactionStatus.Complete OrElse newConfirmStatus = eTransactionStatus.SentToDestination Then
                     newConfirmStatus = eTransactionStatus.SentToDestination
-                    If Not String.IsNullOrEmpty(T.txIDBB) Then
+                    If Not String.IsNullOrEmpty(T.txIDBB) AndAlso info?.it Is Nothing Then
                         Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, Nothing, FiatCode)
                         If bp.RT.txID <> result.txID Then
                             Await bp.SetReserveTransactionHash(result.txID).ConfigureAwait(False)

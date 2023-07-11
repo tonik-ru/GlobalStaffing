@@ -201,7 +201,7 @@ Public Class Bitcoin
             Try
                 If fee Is Nothing Then
                     t = builder.AddCoins(Coins).AddKeys(key) _
-.SetChange(BitcoinAddress.Create(toAddress, Network)) _
+                        .SetChange(BitcoinAddress.Create(toAddress, Network)) _
                         .SendEstimatedFees(New FeeRate(_RecommendedFeeRate(feeRate))) _
                         .BuildTransaction(True)
                 Else
@@ -227,10 +227,13 @@ Public Class Bitcoin
         '    x.Sequence = UInteger.MaxValue - 100
         'Next
         builder.SignTransactionInPlace(t)
-        Return New TransferEvent(btccoin, t.GetHash.ToString()) With {.RawBtcTx = t, .Amount = amount, .From = fromAddress, .[To] = toAddress}
+        Return New TransferEvent(btccoin, t.GetHash.ToString()) With {.RawBtcTx = t, .Amount = amount, .From = fromAddress, .[To] = toAddress, .RawTx = t.ToHex()}
     End Function
 
     Public Shared Async Function SendTransaction(TE As TransferEvent) As Task(Of TransferEvent)
+        If TE.RawBtcTx Is Nothing AndAlso Not String.IsNullOrEmpty(TE.RawTx) Then
+            TE.RawBtcTx = NBitcoin.Transaction.Parse(TE.RawTx, Network.Main)
+        End If
         Dim uri As New Uri(NodeUrl)
         Dim ep As New IPEndPoint(IPAddress.Parse(uri.Host), uri.Port)
         Using n = Await Node.ConnectAsync(Network, ep).ConfigureAwait(False)
@@ -627,9 +630,9 @@ Public Class Bitcoin
         Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network)
         Dim height = Await Executor.ExecuteWithRetryAsync(Function() GetBlockCount(), 3).ConfigureAwait(False)
         Dim response = Await client.SendCommandAsync("getblockstats", height).ConfigureAwait(False)
-        Dim p0 = CDec(response.Result("feerate_percentiles")(0))
-        Dim p1 = CDec(response.Result("feerate_percentiles")(1))
-        Dim p3 = CDec(response.Result("feerate_percentiles")(3))
+        Dim p0 = CDec(response.Result("feerate_percentiles")(1))
+        Dim p1 = CDec(response.Result("feerate_percentiles")(2))
+        Dim p3 = CDec(response.Result("feerate_percentiles")(4))
 
         Dim output As New Dictionary(Of String, BigInteger)
         output.Add("safeLowBTC", New BigInteger(CULng(Math.Floor(p0 * 0.8))))
@@ -934,7 +937,7 @@ Public Class Bitcoin
             .From = te.From,
             .[To] = te.To,
             .RawBtcTx = tx1,
-            .RawTx = "n/a"
+            .RawTx = tx1.ToHex()
         }
 
         Return Await SendTransaction(te1).ConfigureAwait(False)
