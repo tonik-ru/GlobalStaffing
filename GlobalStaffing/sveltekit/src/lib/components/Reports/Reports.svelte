@@ -67,12 +67,12 @@
 									search
 									label={criteria.name}
 									required={criteria.required}
-									items={criteria.dataValues.slice(1)}
+									items={criteria.dataValues}
 									placeholder="Select {criteria.name}"
 									itemsConstructor="text:Value,value:ID"
 									bind:selectedValue={criteria.value}
-									forceDefault={[{ ID: criteria.dataValues[0].ID, Value: criteria.dataValues[0].Value }]}
 								/>
+								<!-- forceDefault={[{ ID: criteria.dataValues[0].ID, Value: criteria.dataValues[0].Value }]} -->
 							</div>
 						{:else if criteria.dataType == 5}
 							m
