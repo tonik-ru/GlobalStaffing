@@ -655,7 +655,7 @@ Public Class kycApplicant
 
 
 
-        If applicant.ApplicantRiskLevel IsNot Nothing Then
+        If applicant.ApplicantRiskLevel IsNot Nothing AndAlso applicant.ApplicantRiskLevel.RiskScoreInfo IsNot Nothing Then
             Me.riskScore = applicant.ApplicantRiskLevel.RiskScoreInfo.Answer.ToLower
             Me.riskLevel = applicant.ApplicantRiskLevel.RiskLevel
             Me.riskCheckDate = applicant.ApplicantRiskLevel.RiskScoreInfo.ModifiedAt.ToShortDateString()

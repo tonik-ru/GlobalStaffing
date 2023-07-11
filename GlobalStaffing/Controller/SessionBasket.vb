@@ -1253,6 +1253,9 @@ Public Class SessionBasket
                 End If
             Else
                 cache.Insert(key, value, New CreatePolicy(60, True), True, False)
+                If HttpContext.Current IsNot Nothing Then
+                    Web.HttpContext.Current.Items("_Users") = value
+                End If
             End If
         End Set
     End Property

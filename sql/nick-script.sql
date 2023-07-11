@@ -6321,7 +6321,7 @@ else
 select 'id' = @id 
 GO
 
-alter proc [dbo].[spSaveNFTMiningStat]
+ALTER proc [dbo].[spSaveNFTMiningStat]
 @nftID int,
 @total int = null,
 @active int = null,
@@ -6391,18 +6391,19 @@ as
 		set @timeStamp=getdate()
 
 		--update status and current hashrate
-		declare @wID int, @aID int, @status int, @upTime int
+		declare @wID int, @aID int, @status int
 		declare cur CURSOR FORWARD_ONLY FOR 
 			SELECT id, assetID  from nftMininStatsWorkers where nftID = @nftID and createDate = @dt 
 		open cur
 		FETCH NEXT FROM cur into @wID,@aID
 		WHILE @@FETCH_STATUS = 0
 		BEGIN
-			declare @wShortMaxHr bigint, @wShortMinHr bigint, @wShortMaxMin bigint,
-				@wMedMaxMin bigint,
-				@wLongAvgHr bigint,
-				@wVeryLongAvgHr bigint,
-				@wHistMaxHr bigint
+			declare @wShortMaxHr bigint = 0, @wShortMinHr bigint = 0, @wShortMaxMin bigint = 0,
+				@wMedMaxMin bigint = 0,
+				@wLongAvgHr bigint = 0,
+				@wVeryLongAvgHr bigint = 0,
+				@wHistMaxHr bigint = 0, 
+				@upTime int = null
 
 			select @wShortMaxHr = max(isnull(hourHashrate,0)), @wShortMinHr = min(isnull(hourHashrate,0)), @wShortMaxMin = max(isnull(minHashrate,0))
 			from nftMininStatsWorkers 
@@ -7117,7 +7118,7 @@ begin
 				(select top 1 id from destinationProfile where customerID=@customerID and profileType =1 and incomingTransfer =1)   
 	end
 
-	if @bankNAme != '' and @bbWallet != '' and ((ISNULL(@bbSecretKeyID,'') != '' and isnull(@secretKeyID,'') != '') ) and not exists(select 1 from customerapp where id != @id and customerID = @customerID and bankID = @bankID and deleteDate is null)
+	if @bankNAme != '' and @bbWallet != '' and ((ISNULL(@bbSecretKeyID,'') != '' and isnull(@secretKeyID,'') != '') ) and isnull(@lockedType,0) in (0,3) --  and not exists(select 1 from customerapp where id != @id and customerID = @customerID and bankID = @bankID and bankName = @bankName and deleteDate is null)
 		insert customerReserveWallet ( reserveID,address,privateKeyID,signerKeyID,coinCode,network,walletData, providerId)
 		select @reseveId, @bankID, @secretKeyID, @signerKeyID, @bankName, @network, @providerData, @providerId
 

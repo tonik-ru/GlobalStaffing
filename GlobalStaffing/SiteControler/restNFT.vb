@@ -425,9 +425,7 @@ Public Class restNFT
                         End Using
                     End Using
                 End If
-                If req.nftType = Models.eNftContractType.eZil Then
-
-                End If
+                output.depositAddresses = New List(Of DataItem)
 
                 For Each miningCoin In miningCoins
 
@@ -441,7 +439,7 @@ Public Class restNFT
                     Dim cust = cs.GetById(someOwner.customerID).GetAwaiter().GetResult()
 
                     depositWallet = WalletPoolMgr.GetWalletsV2Async(coin, cust).GetAwaiter().GetResult().First()
-                    output.depositAddress &= $"{miningCoin.coinCode}: {depositWallet.Address}  "
+                    output.depositAddresses.Add(New DataItem With {.ID = miningCoin.coinCode, .Value = depositWallet.Address})
 
                     coin = New CryptoCoin() With {.CoinCode = "ETH", .Network = "ETH"}
                     miningCoin.bbWallet = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
@@ -549,7 +547,7 @@ Public Class restNFT
                 Next
             Else
                 Dim nft = New AccountNFT(dsNFT.Tables("nft")(0), "USD")
-                output.depositAddress = Join(dsNFT.Tables("nft")(0).GetChildRows("deposits").Select(Function(x) $"{x("bankName").ToString}: {x("bankID").ToString}").ToArray, "  ")
+                output.depositAddresses = dsNFT.Tables("nft")(0).GetChildRows("deposits").Select(Function(x) New DataItem() With {.ID = x("bankName").ToString, .Value = x("bankID").ToString}).ToList
                 output.nftID = dsNFT.Tables("nft")(0)("id")
                 output.watcherLink = nft.poolURL
                 'depositAppId = dsNFT.Tables("nft")(0).GetChildRows("deposits")(0)("depositAppID")

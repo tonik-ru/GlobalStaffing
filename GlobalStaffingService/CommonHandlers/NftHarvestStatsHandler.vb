@@ -36,9 +36,9 @@ Public Class NftHarvestStatsHandler
                 Using temp = New IO.StringReader(rNFT("harvestData").ToString)
                     harvestList = CType(serializer.Deserialize(temp), List(Of NFTHarvestData))
                 End Using
-                'If harvestList(0).accountName <> "Zil" AndAlso harvestList(0).accountName <> "ezSub154" Then
-                '    Continue For
-                'End If
+                If harvestList(0).accountName <> "bkSub157" Then
+                    Continue For
+                End If
                 For Each H In harvestList
                     Dim totalUnits As Integer = 0
                     Dim activeUnits As Integer = 0
@@ -61,7 +61,12 @@ Public Class NftHarvestStatsHandler
                                         url = $"https://www.viabtc.net/res/observer/worker?group_id=-1&access_key={H.accessKey}&coin={rCoin("coin")}&limit=500"
                                     End If
 
-                                    Dim res = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
+                                    Dim res As String
+                                    Try
+                                        res = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
+                                    Catch ex As Exception
+                                        Throw New Exception("Error getting data from viaBTC", ex)
+                                    End Try
                                     Try
                                         viaBTCWorkerRes = Newtonsoft.Json.JsonConvert.DeserializeObject(Of viaBTCWorkerResponse)(res)
                                     Catch ex As Exception

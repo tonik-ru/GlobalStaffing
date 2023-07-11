@@ -1,6 +1,6 @@
 ﻿Public Class MintNFTResult
     Public Property nftID As Integer
-    Public Property depositAddress As String
+    Public Property depositAddresses As List(Of DataItem)
     Public Property owners As List(Of NFTOwner2)
     Public Property watcherLink As String  'for eZil
 End Class
