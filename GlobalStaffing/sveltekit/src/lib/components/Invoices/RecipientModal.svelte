@@ -26,8 +26,8 @@
 
 	onMount(async () => {
 		const res: any = await recipientsGet(id, isClone);
-		fullRecipient = res[0];
-		recipient = res[1];
+		fullRecipient = res.fullRecipient;
+		recipient = res.recipient;
 		countries = await getCountries();
 	});
 

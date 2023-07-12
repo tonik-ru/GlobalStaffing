@@ -176,7 +176,7 @@
 {/if}
 
 {#if modalOpen}
-	<RecipientModal open={true} title={'Add Recipient'} data={passData} on:close={() => handleClose()} {isClone} />
+	<RecipientModal bind:open={modalOpen} title={'Add Recipient'} data={passData} on:close={() => handleClose()} {isClone} />
 {/if}
 
 {#if $ProfileInterface.ui.editProfile}

@@ -2,7 +2,7 @@ import type { PageLoad } from './$types';
 
 export const load = (async () => {
 	return {
-		wide: true,
+		wide: false,
 		title: 'Quickbooks'
 	};
 }) satisfies PageLoad;

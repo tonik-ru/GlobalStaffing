@@ -60,6 +60,7 @@
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\credits\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\workers\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\billing\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\personal\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\quickbooks\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\users\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\+layout.ts" />
@@ -73,6 +74,7 @@
     <TypeScriptCompile Include="src\routes\%28dashboard%29\invoices\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\reports\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\request\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\security\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\uitest\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28public%29\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28public%29\farewell\+page.ts" />
