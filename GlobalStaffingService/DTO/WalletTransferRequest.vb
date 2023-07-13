@@ -11,6 +11,7 @@ Namespace Dto
         Public Property Network As String
         Public Property ConsolidationRuleId As Integer
         Public Property SendFullAmount As Boolean
+        Public Property DestinationProfileId As Integer?
         Public Property TransferReason As eTransferReason
     End Class
 End Namespace

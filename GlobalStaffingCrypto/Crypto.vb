@@ -409,6 +409,17 @@ Public Class Crypto
         Return ret
     End Function
 
+    Public Shared Async Function GetAllExchangeBalancesAsync(exchangeID As Exchange, apiKey As String, secret As String, tag As String, proxy As String) As Task(Of GetBalancesResult)
+        Dim ec = ApiClientFactory.GetTokensExchangeService()
+        Dim res = Await ec.GetBalancesAsync(New GetBalancesRequest With {
+                                           .Exchange = exchangeID,
+                                           .ExchangeApi = New ExchangeApi With {.ApiKey = apiKey, .ApiSecret = secret, .Email = tag},
+                                           .Proxy = New ProxyAccount With {.RawData = proxy},
+                                           .ResolveDepositAddress = True
+                                           }).ConfigureAwait(False)
+        Return res
+    End Function
+
     Public Shared Async Function GetCoinDecimalsAsync(coin As CryptoCoin) As Task
         Dim accessor = ResolveChainAccessor(coin)
         If accessor IsNot Nothing Then

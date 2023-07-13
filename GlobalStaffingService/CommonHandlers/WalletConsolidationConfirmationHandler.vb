@@ -44,15 +44,16 @@ Public Class WalletConsolidationConfirmationHandler
         'we don't need this any more. everything should be done in respective procs of pending trnasactions handler
         'Await SaveInAccountingRegister(ctx, tx)
 
+        Dim useDstWallet = ctx.ToWalletId.HasValue AndAlso ctx.ToWalletId > 0
+        Dim wDst As ReserveWallet = Nothing
+
         'load wallet, its ok to load from cache
         Dim wSrc = Await ReservePoolMgr.GetReserveWalletAsync(ctx.FromWalletId)
-        Dim wDst = Await ReservePoolMgr.GetReserveWalletAsync(ctx.ToWalletId)
+        If useDstWallet Then
+            wDst = Await ReservePoolMgr.GetReserveWalletAsync(ctx.ToWalletId.Value)
+        End If
 
-        Dim dstCoin = CoinList.FindCoin(wDst.coinCode, wDst.network)
-        'Dim newDstBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(ctx.ToWallet, dstCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, dstCoin.Decimals))
-        Dim srcCoin = CoinList.FindCoin(wSrc.coinCode, wDst.network)
-        'Dim newSrcBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(ctx.FromWallet, srcCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, srcCoin.Decimals))
-
+        Dim srcCoin = CoinList.FindCoin(wSrc.coinCode, wSrc.network)
 
         'Dim totalFeeFiat = Await GetTotalFeeFiat(ctx, tx)
         Dim pl = ParametersList.Create("id", ctx.Id)
@@ -63,7 +64,10 @@ Public Class WalletConsolidationConfirmationHandler
         'this may fail, so try/catch
         Try
             Await ReservePoolMgr.RefreshWalletBalance(wSrc, srcCoin)
-            Await ReservePoolMgr.RefreshWalletBalance(wDst, dstCoin)
+            If useDstWallet Then
+                Dim dstCoin = CoinList.FindCoin(wDst.coinCode, wDst.network)
+                Await ReservePoolMgr.RefreshWalletBalance(wDst, dstCoin)
+            End If
         Catch ex As Exception
 
         End Try
@@ -71,11 +75,13 @@ Public Class WalletConsolidationConfirmationHandler
 
         'load once more, because we need updated PendingIncome
         wSrc = Await ReservePoolMgr.LoadReserveWalletAsync(ctx.FromWalletId)
-        wDst = Await ReservePoolMgr.LoadReserveWalletAsync(ctx.ToWalletId)
-
         'and cache it
         Await ReservePoolMgr.SetWalletBalanceV2(wSrc, wSrc.WalletBalance)
-        Await ReservePoolMgr.SetWalletBalanceV2(wDst, wDst.WalletBalance)
+
+        If useDstWallet Then
+            wDst = Await ReservePoolMgr.LoadReserveWalletAsync(ctx.ToWalletId.Value)
+            Await ReservePoolMgr.SetWalletBalanceV2(wDst, wDst.WalletBalance)
+        End If
 
         Logger.Info($"WalletConsolidationConfirmationHandler", $"Tx confirmed. CTID: {ctx.Id}")
     End Function

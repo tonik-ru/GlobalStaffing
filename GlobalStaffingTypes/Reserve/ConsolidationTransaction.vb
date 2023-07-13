@@ -10,7 +10,7 @@ Public Class ConsolidationTransaction
     Public Property FromWalletId As Integer
     Public Property ToCoinCode As String
     Public Property ToWallet As String
-    Public Property ToWalletId As Integer
+    Public Property ToWalletId As Integer?
     Public Property Network As String
     Public Property Amount As Decimal
     Public Property CreateDate As DateTime
@@ -21,6 +21,7 @@ Public Class ConsolidationTransaction
     Public Property FeeAmountFiat As Decimal
     Public Property ConfirmDate As DateTime?
     Public Property TransferReason As Integer
+    Public Property DestinationProfileId As Integer?
     Public Sub New(r As DataRow)
         Id = r.Field(Of Integer)("id")
         TransactionId = r.Field(Of Integer)("transactionId")
@@ -31,7 +32,7 @@ Public Class ConsolidationTransaction
         FromWalletId = r.Field(Of Integer)("fromWalletId")
         ToCoinCode = r.Field(Of String)("toCoinCode")
         ToWallet = r.Field(Of String)("toWallet")
-        ToWalletId = r.Field(Of Integer)("toWalletId")
+        ToWalletId = r.Field(Of Integer?)("toWalletId")
         Network = r.Field(Of String)("network")
         Amount = r.Field(Of Decimal)("amount")
         CreateDate = r.Field(Of DateTime)("createDate")
@@ -42,5 +43,6 @@ Public Class ConsolidationTransaction
         FeeAmountFiat = r.Field(Of Decimal)("feeAmountFiat")
         ConfirmDate = r.Field(Of DateTime?)("confirmDate")
         TransferReason = r.Field(Of Integer)("TransferReason")
+        DestinationProfileId = r.Field(Of Integer?)("destinationProfileId")
     End Sub
 End Class

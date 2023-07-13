@@ -38,7 +38,7 @@ Public Class ReservePoolMgr
         End Get
     End Property
 
-    Public Shared Function GetConsolidationCustomerId() As Integer
+    Public Shared Function GetConsolidationCustomerId(Optional reserveId As Integer = 0) As Integer
         If _consolidationCustomerId = 0 Then
             Dim reader = New AppSettingsReader()
             _consolidationCustomerId = CInt(reader.GetValue("ConsolidationCustomerId", GetType(Integer)))
@@ -46,7 +46,8 @@ Public Class ReservePoolMgr
         Return _consolidationCustomerId
     End Function
 
-    Public Shared Function GetConsolidationDestinationProfileID() As Integer
+    'this should be based on reserveId or themeId
+    Public Shared Function GetConsolidationDestinationProfileID(Optional reserveId As Integer = 0) As Integer
         Dim reader = New AppSettingsReader()
         Dim dstProfileId = CInt(reader.GetValue("ConsolidationDestinationProfileID", GetType(Integer)))
         Return dstProfileId

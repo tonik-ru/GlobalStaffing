@@ -24,8 +24,7 @@ Namespace Biz.Services
         End Function
 
         Public Async Function GetPendingConsolidationTransactions() As Task(Of List(Of ConsolidationTransaction))
-            Dim pl = ParametersList.Create("confirmStatus", eTransactionStatus.Pending)
-            Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spFindConsolidationTransactions", pl.ToArray())
+            Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spGetPendingConsolidationTransactions")
             Dim txs = dt.Select().Select(Function(x) New ConsolidationTransaction(x)).ToList()
             Return txs
         End Function

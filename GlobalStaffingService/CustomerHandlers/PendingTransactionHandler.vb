@@ -1456,7 +1456,7 @@ Public Class PendingTransactionHandler
                                 Not String.IsNullOrEmpty(T.fromWalletBB) OrElse
                                 (Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
                                 (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso Anonymous = eAnonymousType.None) OrElse
-                                T.type = eTransactionType.Transfer) Then
+                                T.type = eTransactionType.Transfer OrElse T.type = eTransactionType.Consolidation) Then
                             'OrElse Wfrom.typeID <> eAccountType.IncomeWallet)
                             Dim sourceCoin = Coins.FindCoin(T.fromCoinCode, T.fromNetwork)
                             Dim rCoin = Coins.FindCoin(T.toCoinCode, T.Network)
@@ -2910,7 +2910,7 @@ Public Class PendingTransactionHandler
                                 If {"btc", "bbbtc"}.Contains(fromCoin.CoinCode.ToLower) Then
                                     balance -= 2 * gas / CDec(Math.Pow(10, fromCoin.Decimals))
                                     gasAmount = gas
-                                ElseIf rCoin.isEthBlockchain OrElse rCoin.isbbEthBlockchain Then 'bbbtc excluded and all other are from eth blockchain on reserves
+                                ElseIf rcoin.isEthBlockchain OrElse rcoin.isbbEthBlockchain Then 'bbbtc excluded and all other are from eth blockchain on reserves
                                     gasPrice = GlobalStaffingCrypto.Crypto.RecommendedGasPrice(maxGasSpeed)
                                     balance -= 2 * gas * CDec(gasPrice) / CDec(Math.Pow(10, fromCoin.Decimals))
                                     gasSpeed = "Special" & T.id.ToString()
