@@ -538,6 +538,13 @@ Public Class ReservePoolMgr
         Return mainUsdcWallet
     End Function
 
+    Public Shared Function GetDefaultReserveWallet(pool As ReservePool) As ReserveWallet
+        Dim mainUsdcWallet = pool.Wallets.Where(Function(x) x.Preferred > 0 AndAlso x.coinCode.ToLower() = "usdc" AndAlso x.network.ToLower() = "eth") _
+           .OrderBy(Function(x) x.ID) _
+           .FirstOrDefault()
+        Return mainUsdcWallet
+    End Function
+
     Public Shared Function GetPoolConsolidationWallet(pool As ReservePool, coinCode As String, network As String) As ReserveWallet
         Dim consolidationWallet = pool.Wallets.Where(Function(x) x.Preferred > 0 AndAlso x.coinCode.ToLower() = coinCode.ToLower() AndAlso x.network.ToLower() = network.ToLower()) _
             .OrderBy(Function(x) x.ID) _
