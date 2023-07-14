@@ -263,9 +263,11 @@ Public Class ReserveHandler
 
         'token may be nothing for CustomerApp source
         'and we can't have immediate tasks for such rules
+        Logger.Info("ReserveHandler.ProcessConsolidationForRule", $"RuleId: {r.Id}. Start", instanceId)
         Dim token = Await etherTokenService.ResolveEtherTokenAsync(r.CoinCode, r.Network).ConfigureAwait(False)
         Dim immediateTasks = allImmediateTasks.Where(Function(x) token IsNot Nothing AndAlso x.TokenId = token.Id AndAlso x.IsFinished AndAlso x.UsedMasterWallet).ToList()
 
+        Logger.Info("ReserveHandler.GetTransferRequestsToMasterWallet", $"RuleId: {r.Id}. Start", instanceId)
         Dim convReq = Await GetTransferRequestsToMasterWallet(p, r, immediateTasks).ConfigureAwait(False)
         transferReq.AddRange(convReq)
         Logger.Info("ReserveHandler.GetTransferRequestsToMasterWallet", $"RuleId: {r.Id}. Done", instanceId)
