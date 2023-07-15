@@ -7,7 +7,7 @@ Imports GlobalStaffing.Core.CacheManager.CacheExtensions
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.BlockchainAccess
 
-<WorkingPeriod(86400)>
+<WorkingPeriod(3600)>
 Public Class LiabilityFundsHandler
     Inherits CommonHandlerBase
 
