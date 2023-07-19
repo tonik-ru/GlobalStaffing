@@ -195,7 +195,13 @@ Public Class IncomingTransactionHandler
             SelectedWallets = Wallets.Where(Function(x) Not x.isViewOnly AndAlso sameBlockchainCoins.Exists(Function(y) y.CoinCode.ToLower = If(String.IsNullOrEmpty(x.bbCoinCode), x.CoinCode.ToLower, x.bbCoinCode.ToLower)))
         End If
         Dim groupIDs = New HashSet(Of Integer)(SelectedWallets.Select(Function(y) y.appGroupID))
-        Dim AddressList = Apps.Where(Function(x) groupIDs.Contains(x.groupID) AndAlso skipWallets.Contains(x.bankID.ToLower) = False).Select(Function(z) If(bbCoin IsNot Nothing AndAlso Not String.IsNullOrEmpty(z.bbWallet), z.bbWallet, z.bankID)).ToList
+        Dim selectedApps = Apps.Where(Function(x) groupIDs.Contains(x.groupID) AndAlso skipWallets.Contains(x.bankID.ToLower) = False).ToList()
+        Dim AddressList = selectedApps.Select(Function(z) If(bbCoin IsNot Nothing AndAlso Not String.IsNullOrEmpty(z.bbWallet), z.bbWallet, z.bankID)).ToList
+
+        If bbCoin Is Nothing Then
+            AddressList.AddRange(selectedApps.SelectMany(Function(z) z.Archives.Select(Function(y) y.bankID)).ToList())
+        End If
+
         Dim ForwardWalletApps = Apps.Where(Function(x) x.forwardToGroupID > 0 AndAlso groupIDs.Contains(x.groupID) AndAlso skipWallets.Contains(x.bankID.ToLower) = False)
 
         If Customer.InvoiceForwardWallets IsNot Nothing Then
@@ -389,23 +395,29 @@ Public Class IncomingTransactionHandler
                 If w IsNot Nothing Then
                     pList.Add(New SqlParameter("@toWallet", T.To))
                 Else
-                    w = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.To.ToLower AndAlso Not String.IsNullOrEmpty(x.bbAddress))
-                    If w IsNot Nothing Then
-                        Dim newWallet = Await CreateWalletForCoin(T.Coin, w.bbAddress, T.To).ConfigureAwait(False)
-                        pList.Add(New SqlParameter("@toWallet", newWallet))
+                    If selectedApps.
+                        Where(Function(z) z.bankName.ToLower = T.Coin.CoinCode.ToLower AndAlso z.Network.ToLower = T.Coin.Network.ToLower).
+                        SelectMany(Function(x) x.Archives.Select(Function(y) y.bankID.ToLower())).Contains(T.To.ToLower()) Then
+                        pList.Add(New SqlParameter("@toWallet", T.To))
                     Else
-                        w = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.To.ToLower AndAlso x.network.ToLower = T.Coin.Network.ToLower)
+                        w = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.To.ToLower AndAlso Not String.IsNullOrEmpty(x.bbAddress))
                         If w IsNot Nothing Then
-                            Dim newWallet = Await CreateWalletForCoin(T.Coin, Nothing, T.To).ConfigureAwait(False)
-                            If T.Coin.IsNative AndAlso Not T.Coin.isBtcBlockchain Then
-                                ' convert existing gas into coin amount and add it to a wallet balance selling it from gas account
-                                Await ConvertGas(T).ConfigureAwait(False)
-                            End If
-
+                            Dim newWallet = Await CreateWalletForCoin(T.Coin, w.bbAddress, T.To).ConfigureAwait(False)
                             pList.Add(New SqlParameter("@toWallet", newWallet))
                         Else
-                            pList.Clear()
-                            Continue For
+                            w = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.To.ToLower AndAlso x.network.ToLower = T.Coin.Network.ToLower)
+                            If w IsNot Nothing Then
+                                Dim newWallet = Await CreateWalletForCoin(T.Coin, Nothing, T.To).ConfigureAwait(False)
+                                If T.Coin.IsNative AndAlso Not T.Coin.isBtcBlockchain Then
+                                    ' convert existing gas into coin amount and add it to a wallet balance selling it from gas account
+                                    Await ConvertGas(T).ConfigureAwait(False)
+                                End If
+
+                                pList.Add(New SqlParameter("@toWallet", newWallet))
+                            Else
+                                pList.Clear()
+                                Continue For
+                            End If
                         End If
                     End If
                 End If

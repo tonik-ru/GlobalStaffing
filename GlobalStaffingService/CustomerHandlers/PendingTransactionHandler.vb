@@ -595,7 +595,7 @@ Public Class PendingTransactionHandler
 
     End Function
 
-    Private Async Function AllowProceed(T As Transaction, Optional DS As DataSet = Nothing) As Task(Of Boolean)
+    Friend Async Function AllowProceed(T As Transaction, Optional DS As DataSet = Nothing) As Task(Of Boolean)
         Dim output = Customer.ActiveStatus = Customer.eActiveStatus.Active OrElse
             (Customer.ActiveStatus = Customer.eActiveStatus.ViewOnly AndAlso
                 (T.type = eTransactionType.ServiceReplenish OrElse
@@ -612,7 +612,7 @@ Public Class PendingTransactionHandler
                 If DS Is Nothing Then
                     DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", 6), New SqlParameter("@status", -1)}).ConfigureAwait(False)
                 End If
-                If DS.Tables(0).Select("customerID=" + CustomerID.ToString() + " and type=6").Length > 0 Then
+                If DS.Tables(0).Select($"customerID={CustomerID} and type=6").Length > 0 Then
                     If Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.toAddress.ToLower AndAlso String.IsNullOrEmpty(x.bbAddress) = False) Is Nothing Then
                         output = False
                     End If

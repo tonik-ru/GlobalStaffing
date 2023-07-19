@@ -599,7 +599,7 @@ Public MustInherit Class HandlerBase
         End Get
     End Property
 
-    Protected Property Profiles As List(Of DestinationProfile)
+    Friend Property Profiles As List(Of DestinationProfile)
 
     Public Class TaskStack
         Public itemList As New List(Of String)
