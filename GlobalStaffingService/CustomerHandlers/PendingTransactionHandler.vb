@@ -912,7 +912,7 @@ Public Class PendingTransactionHandler
         Return te
     End Function
 
-    Private Async Function ProcessStep1(T As Transaction) As Task(Of Boolean)
+    Protected Friend Async Function ProcessStep1(T As Transaction) As Task(Of Boolean)
         SubTask.Enter("ProcessStep1")
         Dim newConfirmStatus As eTransactionStatus = eTransactionStatus.Pending
         Try
@@ -1079,8 +1079,19 @@ Public Class PendingTransactionHandler
                     End If
                     Dim awail = Await CoinRates.GetAmountFromCoinAsync(fromCoin.CoinCode, FiatCode, CDec(Await GetBalanceAsync(Wfrom, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))).ConfigureAwait(False)
                     If (T.fromAmountFiat + networkFee * 1.5) > awail Then
-                        newConfirmStatus = eTransactionStatus.Cancelled
+                        If T.type <> eTransactionType.VendorAutoPay Then
+                            newConfirmStatus = eTransactionStatus.Cancelled
+                        End If
                         pList.Add(New SqlParameter("@lastError", $"Not enough balance to complete the transaction with network fee: {networkFee}, available: {awail}"))
+                        If T.type = eTransactionType.VendorAutoPay Then
+                            pList.Add(New SqlParameter("@id", T.id))
+                            pList.Add(New SqlParameter("@customerID", CustomerID))
+                            pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                            pList.Add(New SqlParameter("@confirmDate", Now))
+
+                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                            Return True
+                        End If
                     End If
                 End If
 
@@ -1190,6 +1201,11 @@ Public Class PendingTransactionHandler
                                 T.fromAmount = amount
                                 T.fromAmountFiat = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False), 2)
                                 If (amount < 0 OrElse T.fromAmountFiat < 2) AndAlso T.type <> eTransactionType.VendorAutoPay Then
+                                    If originalFromAmount = -100 Then
+                                        pList.Add(New SqlParameter("@id", T.id))
+                                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spDeleteTransaction", pList.ToArray).ConfigureAwait(False)
+                                        Return True
+                                    End If
                                     newConfirmStatus = eTransactionStatus.Cancelled
                                 End If
                             Else
@@ -1973,7 +1989,7 @@ Public Class PendingTransactionHandler
     End Function
 
 
-    Private Async Function ProcessStep4(T As Transaction) As Task(Of Boolean)
+    Protected Friend Async Function ProcessStep4(T As Transaction) As Task(Of Boolean)
         SubTask.Enter("ProcessStep4")
         Try
             'check wallet/wallet completion
@@ -2326,7 +2342,7 @@ Public Class PendingTransactionHandler
         Return New IntermediateProfile(dt.Rows(0))
     End Function
 
-    Private Async Function ProcessStep5(T As Transaction) As Task(Of Boolean)
+    Protected Friend Async Function ProcessStep5(T As Transaction) As Task(Of Boolean)
         SubTask.Enter("ProcessStep5")
         Try
 
@@ -2806,7 +2822,7 @@ Public Class PendingTransactionHandler
         Return toAddress
     End Function
 
-    Private Async Function ProcessStep6(T As Transaction) As Task(Of Boolean)
+    Protected Friend Async Function ProcessStep6(T As Transaction) As Task(Of Boolean)
         SubTask.Enter("ProcessStep6")
         Try
 
@@ -3638,7 +3654,7 @@ Public Class PendingTransactionHandler
         End Try
     End Function
 
-    Private Async Function ProcessStep7(T As Transaction) As Task
+    Protected Friend Async Function ProcessStep7(T As Transaction) As Task
         SubTask.Enter("ProcessStep7")
         Try
 
@@ -3911,7 +3927,7 @@ Public Class PendingTransactionHandler
         End Try
     End Function
 
-    Private Async Function ProcessStep8(T As Transaction) As Task
+    Protected Friend Async Function ProcessStep8(T As Transaction) As Task
         SubTask.Enter("ProcessStep8")
         Try
 
@@ -4251,7 +4267,7 @@ Public Class PendingTransactionHandler
             Return True
         End If
     End Function
-    Private Async Function ProcessStep9(T As Transaction) As Task(Of Boolean)
+    Protected Friend Async Function ProcessStep9(T As Transaction) As Task(Of Boolean)
         SubTask.Enter("ProcessStep9") ' waiting for bb burning
         Try
             Dim pList As New List(Of SqlParameter)
