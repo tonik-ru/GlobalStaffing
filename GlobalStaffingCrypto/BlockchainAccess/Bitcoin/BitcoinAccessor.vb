@@ -224,6 +224,9 @@ Namespace BlockchainAccess.Bitcoin
         End Function
 
         Public Async Function SendTransaction(privateKey As String, TE As TransferEvent) As Task(Of TransferEvent) Implements IBlockchainAccess.SendTransaction
+            If TE.RawBtcTx Is Nothing AndAlso Not String.IsNullOrEmpty(TE.RawTx) Then
+                TE.RawBtcTx = Transaction.Parse(TE.RawTx, Network)
+            End If
             Dim uri As New Uri(_nodeUrl)
             Dim ep As New IPEndPoint(IPAddress.Parse(uri.Host), uri.Port)
             Using n = Await Node.ConnectAsync(Network, ep).ConfigureAwait(False)
