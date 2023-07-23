@@ -138,8 +138,10 @@ Public Class ReserveHandler
         Dim consolidationWallet = ReservePoolMgr.GetPoolConsolidationWallet(p, r.CoinCode, r.Network)
 
         If consolidationWallet Is Nothing Then Return transferReq
+        Dim poolWallets = GetPoolWallets(p, r)
+        Dim poolBalanceCoin = poolWallets.Sum(Function(x) x.Balance) '- bbMintedAmountRest
 
-        Dim ruleWallets = GetPoolWallets(p, r) _
+        Dim ruleWallets = poolWallets _
             .Where(Function(x) x.ID <> consolidationWallet.ID) _
             .OrderByDescending(Function(x) x.Balance) _
             .ToList()
@@ -151,7 +153,7 @@ Public Class ReserveHandler
         For Each w In ruleWallets
             For Each rcr In r.ConsolidationRules
                 If pendingFromWallets.Contains(w.address) Then Continue For
-                If Not ConsolidationRuleMeetsConditions(p, r, consolidationWallet, w, rcr, gasFeePercent, collectedAmount, bbRest) Then Continue For
+                If Not ConsolidationRuleMeetsConditions(p, r, consolidationWallet, w, rcr, gasFeePercent, collectedAmount, bbRest, poolBalanceCoin) Then Continue For
 
                 collectedAmount += w.Balance
 
@@ -375,7 +377,7 @@ Public Class ReserveHandler
         End If
 
         Dim rules = r.ConsolidationRules.Where(Function(x) x.ConditionType = eConsolidationConditionType.Replenishment).ToList()
-        Dim ruleWallets = GetPoolWallets(p, r)
+        'Dim ruleWallets = GetPoolWallets(p, r)
 
         'THIS IS OVERCOMPLICATED! so remove this
         'here we try to get amount that we sent to master wallet within this run
@@ -432,17 +434,19 @@ Public Class ReserveHandler
         Dim bbRest = (Await ReservePoolMgr.GetBBMintedAmountRest(r.CoinCode, p.ID).ConfigureAwait(False)).BalanceRest
         Dim rules = r.ConsolidationRules.Where(Function(x) x.ConditionType = eConsolidationConditionType.SendToMain).ToList()
 
-        Dim ruleWallets = GetPoolWallets(p, r).Where(Function(x) Not pendingFromWallets.Contains(x.address)) _
+        Dim poolWallets = GetPoolWallets(p, r)
+        Dim ruleWallets = poolWallets.Where(Function(x) Not pendingFromWallets.Contains(x.address)) _
             .OrderByDescending(Function(x) x.ID = consolidationWallet.ID) _
             .ThenByDescending(Function(x) x.Balance) _
             .ToList()
         Dim collectedAmount = 0D
+        Dim realPoolBalance = poolWallets.Sum(Function(x) x.Balance)
 
         For Each w In ruleWallets
             For Each rcr In rules
                 If pendingFromWallets.Contains(w.address) Then Continue For
 
-                Dim amountCoin = GetAmountToConvertToMasterWallet(p, r, w, rcr, gasFeePercent, collectedAmount, bbRest, immediateTasks)
+                Dim amountCoin = GetAmountToConvertToMasterWallet(p, r, w, rcr, gasFeePercent, collectedAmount, bbRest, realPoolBalance, immediateTasks, poolWallets)
                 If amountCoin <= 0 Then Continue For
 
                 collectedAmount += amountCoin
@@ -651,14 +655,14 @@ Public Class ReserveHandler
         Logger.Info($"ReserveHandler.ProcessTransferRequest.Done", $"{tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} created CTX: {ctxId}, txid: {txId}", instanceId)
     End Function
 
-    Private Function ConsolidationRuleMeetsConditions(p As ReservePool, reserveRule As ReserveRule, cWallet As ReserveWallet, w As ReserveWallet, rcr As ReserveConsolidationRule, gasFeePercent As Double, collectedAmount As Decimal, bbMintedAmountRest As Decimal) As Boolean
+    Private Function ConsolidationRuleMeetsConditions(p As ReservePool, reserveRule As ReserveRule, cWallet As ReserveWallet, w As ReserveWallet, rcr As ReserveConsolidationRule, gasFeePercent As Double, collectedAmount As Decimal, bbMintedAmountRest As Decimal, poolBalanceCoin As Decimal) As Boolean
         If Not (rcr.ConditionType = eConsolidationConditionType.ConsolidationCheckWallet OrElse rcr.ConditionType = eConsolidationConditionType.ConsolidationCheckPool OrElse rcr.ConditionType = eConsolidationConditionType.CheckConsolidationWallet) Then
             Return False
         End If
-        Dim poolWallets = GetPoolWallets(p, reserveRule)
+        'Dim poolWallets = GetPoolWallets(p, reserveRule)
 
         Dim consolidationWalletBalanceCoin = cWallet.Balance + collectedAmount
-        Dim poolBalanceCoin = poolWallets.Sum(Function(x) x.Balance) '- bbMintedAmountRest
+        'Dim poolBalanceCoin = poolWallets.Sum(Function(x) x.Balance) '- bbMintedAmountRest
 
         Dim balancePercent = 0D
         Dim walletBalancePercent = 0D
@@ -810,11 +814,11 @@ Public Class ReserveHandler
         Return amountCoin
     End Function
 
-    Private Function GetAmountToConvertToMasterWallet(p As ReservePool, reserveRule As ReserveRule, w As ReserveWallet, rcr As ReserveConsolidationRule, gasFeePercent As Double, collectedAmount As Decimal, bbMintedAmountRest As Decimal, immediateTasks As List(Of ReserveConversionAmount)) As Decimal
+    Private Function GetAmountToConvertToMasterWallet(p As ReservePool, reserveRule As ReserveRule, w As ReserveWallet, rcr As ReserveConsolidationRule, gasFeePercent As Double, collectedAmount As Decimal, bbMintedAmountRest As Decimal, realPoolBalance As Decimal, immediateTasks As List(Of ReserveConversionAmount), poolWallets As List(Of ReserveWallet)) As Decimal
         'Dim walletBalanceUsd = Await CoinRates.GetAmountFromCoinAsync(w.coinCode, "USD", w.Balance)
-        Dim poolWallets = GetPoolWallets(p, reserveRule)
+        'Dim poolWallets = GetPoolWallets(p, reserveRule)
 
-        Dim realPoolBalance = poolWallets.Sum(Function(x) x.Balance)
+        'Dim realPoolBalance = poolWallets.Sum(Function(x) x.Balance)
         Dim freePoolBalance = realPoolBalance - collectedAmount - bbMintedAmountRest
         Dim balancePercent = freePoolBalance / If(reserveRule.TargetBalanceCoin > 0, reserveRule.TargetBalanceCoin, rcr.MinAmountCoin) * 100
 
