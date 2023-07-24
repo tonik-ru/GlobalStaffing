@@ -390,8 +390,6 @@ begin
 
 	ALTER TABLE dbo.destinationProfile ADD exchangeProviderType int NULL, exchangeProviderAppID int NULL
 	ALTER TABLE dbo.destinationProfile ADD CONSTRAINT FK_destinationProfile_customerApp1 FOREIGN KEY (exchangeProviderAppID) REFERENCES dbo.customerApp (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
-
-	alter table theme add allowBB bit null
 end
 GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('transactions') and name='exchangeProviderType')
@@ -8035,6 +8033,7 @@ begin
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'ZIL','Zilla','ZIL'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'ETC','Etherium Classic','ETC'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'DOGE','DOGE','DOGE'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'LTC','LTC','LTC'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBUSDC','BB Circle','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBUSDT','BB Tether','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBETH','BB Etherium','BB'
@@ -8043,6 +8042,7 @@ begin
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBZIL','BB Zilla','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBETC','BB Etherium Classic','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBDOGE','BB DOGE','BB'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBLTC','BB LTC','BB'
 
 	INSERT INTO dbo.customerCoinCode
 	(
@@ -10044,4 +10044,21 @@ BEGIN
 	SELECT @id Id
 
 END
+GO
+
+ALTER proc [dbo].[spDeleteTransaction]
+@id int
+as
+if exists(select 1 from transactions where id = @id and  (
+		(createDate > getdate() and confirmStatus = 1)  --schedule
+		or confirmStatus = -1 --waiting approval
+		or (confirmStatus = 1 and createBy is null and fromAmount = -100) --auto forward transactions
+		))
+begin
+	delete from customerAccountBalance where transactionID = @id
+	delete from reserveTransactions where parentTransactionID = @id
+	delete from transactions where id = @id
+end
+else
+	RAISERROR (N'Transaction cannot be removed', 16, 1)
 GO

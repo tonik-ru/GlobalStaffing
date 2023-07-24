@@ -1803,8 +1803,7 @@ Public Class restTransactions
 
             pl = ParametersList.Create("id", req.invoiceId) _
                 .Add("customerID", 0) _
-                .Add("settleDate", Now) _
-                .Add("createBy", DBNull.Value)
+                .Add("settleDate", Now)
             DB.ExecuteNonQuery(GetCN, "spSaveInvoice", pl)
         End If
         Return Request.CreateResponse(Net.HttpStatusCode.OK)
@@ -2078,6 +2077,9 @@ Public Class restTransactions
         output.transactions = DS.Tables(0).Select("", "sortOrder desc").Where(Function(r)
                                                                                   If r("Type") = 9 AndAlso Val(r("fromAmountFiat").ToString) = 0 Then
                                                                                       'floating wallet archive transaction
+                                                                                      Return False
+                                                                                  ElseIf r("Type") = 8 AndAlso r("txID").ToString = "N/A" Then
+                                                                                      'fake refunds
                                                                                       Return False
                                                                                   Else
                                                                                       Return True

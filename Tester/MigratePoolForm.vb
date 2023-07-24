@@ -19,6 +19,7 @@ Public Class MigratePoolForm
         Dim dstProfileId = Integer.Parse(txtDestProfileId.Text)
 
         Dim fromDate = DateTime.Now.AddDays(-1)
+        Dim MasterCustomerId As Integer = 344
 
         Dim fromPool = Await ReservePoolMgr.LoadReservePoolByIdAsync(fromPoolId)
         Dim toPool = Await ReservePoolMgr.LoadReservePoolByIdAsync(toPoolId)
@@ -32,7 +33,7 @@ Public Class MigratePoolForm
             Return
         End If
 
-        Dim dstProfiles = Await SessionBasket.ProfilesForCustomerAsync(fromPool.MasterCustomerId)
+        Dim dstProfiles = Await SessionBasket.ProfilesForCustomerAsync(MasterCustomerId)
         Dim dstProfile = dstProfiles.Tables(0).Select().Select(Function(x) New DestinationProfile(x)) _
             .FirstOrDefault(Function(x) x.ID = dstProfileId)
 
@@ -50,7 +51,7 @@ Public Class MigratePoolForm
             Return
         End If
 
-        Dim pl = ParametersList.Create("customerId", fromPool.MasterCustomerId) _
+        Dim pl = ParametersList.Create("customerId", MasterCustomerId) _
             .Add("type", 11) _
             .Add("fromDt", fromDate)
         Dim ds = Await DB.ExecuteDSAsyncV2(CN, "spGetTransactions", pl)
@@ -90,7 +91,7 @@ Public Class MigratePoolForm
             amountLeftFiat -= Await CoinRates.GetAmountFromCoinAsync(w.coinCode, "USDC", amountToUse)
             txsCount += 1
 
-            Await CreateTx(w, wTo, amountToUse, dstProfile, fromPool.MasterCustomerId)
+            Await CreateTx(w, wTo, amountToUse, dstProfile, MasterCustomerId)
 
             If amountLeftFiat <= minTxSize Then Exit For
         Next

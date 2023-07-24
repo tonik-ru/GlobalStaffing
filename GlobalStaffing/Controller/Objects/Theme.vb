@@ -38,7 +38,6 @@ Public Class Theme
     Public Property cloudFlareEmail As String
     Public Property cloudFlareAPI As String
     Public Property cloudFlareAccountID As String
-    Public Property allowBB As Boolean
 
     Public Property Terms As String
     Public Property Privacy As String
@@ -70,7 +69,6 @@ Public Class Theme
         masterWyreApiSecret = R("masterWyreApiSecret").ToString
         masterCustomerID = Val(R("masterCustomerID").ToString)
 
-        allowBB = Common.ConvertBoolean(R("allowBB"))
         ethReplenishAddress = R("ethReplenishAddress").ToString
         ethReplenishKeyID = R("ethReplenishKeyId").ToString
         If ethReplenishKeyID <> "" Then ethReplenishKey = Common.GetVaultStringAsync(ethReplenishKeyID).GetAwaiter().GetResult()

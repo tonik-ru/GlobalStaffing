@@ -36,9 +36,9 @@ Public Class NftHarvestStatsHandler
                 Using temp = New IO.StringReader(rNFT("harvestData").ToString)
                     harvestList = CType(serializer.Deserialize(temp), List(Of NFTHarvestData))
                 End Using
-                If harvestList(0).accountName <> "bkSub157" Then
-                    Continue For
-                End If
+                'If harvestList(0).accountName <> "bkSub157" Then
+                '    Continue For
+                'End If
                 For Each H In harvestList
                     Dim totalUnits As Integer = 0
                     Dim activeUnits As Integer = 0
