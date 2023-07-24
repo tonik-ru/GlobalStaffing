@@ -525,8 +525,10 @@
     <Compile Include="Controller\Objects\Dto\SaveNFTDocumentInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTPaymentAccountInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveRecipientCategoryResult.vb" />
+    <Compile Include="Controller\Objects\Dto\saveSpreadBookInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveWyreDepositInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveWyreDepositResult.vb" />
+    <Compile Include="Controller\Objects\Dto\SpreadBookOutput.vb" />
     <Compile Include="Controller\Objects\Dto\TransactionViewCredit.vb" />
     <Compile Include="Controller\Objects\Dto\UnblockUserInput.vb" />
     <Compile Include="Controller\Objects\Dto\VerifyIdentityInput.vb" />

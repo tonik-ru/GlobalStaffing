@@ -6,6 +6,7 @@ Imports GlobalStaffing
 Imports GlobalStaffing.DbAccess
 Imports OfficeOpenXml.LoadFunctions
 Imports Org.BouncyCastle.Ocsp
+Imports PlaidApiClient.Models
 Imports Twilio.Http
 
 Public Class restTransactions
@@ -2040,6 +2041,112 @@ Public Class restTransactions
         Return res
     End Function
 
+    Public Shared Function getSpreadBook(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@themeID", SessionBasket.CurrentTheme("").ID))
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim DS = DB.ExecuteDS(CN, "spGetSpreadBook", params.ToArray)
+
+        Dim output As New SpreadBookOutput
+        output.assets = DS.Tables(0).Select.Select(Function(x)
+                                                       Return New SpreadBookCoin With {
+                                                        .coinAmount = Val(x("coinAmount")),
+                                                        .coinCode = x("coinCode").ToString,
+                                                        .fiatAmount = CDec(Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(x("coinCode").ToString, ActiveCustomer.fiatCode, Val(x("coinAmount")))).GetAwaiter.GetResult())
+                                                       }
+                                                   End Function).ToList
+
+        output.history = DS.Tables(0).Select.Select(Function(x)
+                                                        Return New SpreadBookEntry With {
+                                                        .coinAmount = Val(x("coinAmount")),
+                                                        .coinCode = x("coinCode").ToString,
+                                                        .fiatAmount = CDec(Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(x("coinCode").ToString, ActiveCustomer.fiatCode, Val(x("coinAmount")))).GetAwaiter.GetResult()),
+                                                        .createDate = GlobalStaffing.Common.ConvertDate(x("createDate")),
+                                                        .type = Val(x("entryType"))
+                                                       }
+                                                    End Function).ToList
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function saveSpreadBook(Request As HttpRequestMessage, req As saveSpreadBookInput) As HttpResponseMessage
+        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim Acc = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = req.accountID)
+        Dim App = SessionBasket.Apps(ActiveCustomer.ID).Select("id = " & Acc.AppID).Select(Function(x) New CustomerApp(x, "")).FirstOrDefault
+        Dim coin = ActiveCustomer.Coin(App.bankID, App.Network)
+        Dim bbCoin = ActiveCustomer.Coin(coin.bbCoinCode, "BB")
+
+        If Acc.IsBB = False Then
+            Throw New gsException($"Selected Account is not BB account")
+        End If
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@themeID", SessionBasket.CurrentTheme("").ID))
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim DS = DB.ExecuteDS(CN, "spGetSpreadBook", params.ToArray)
+
+        Dim R = DS.Tables(0).Select("coinCode = '" & req.coinCode & "'")(0)
+        If R("coinAmount") < req.coinAmount Then
+            Throw New gsException($"Not enought available funds")
+        End If
+
+        Dim amountUsd = CDec(Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(req.coinCode, ActiveCustomer.fiatCode, req.coinAmount)).GetAwaiter.GetResult())
+        Dim taskID = CInt(Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, App.bbWallet, req.coinAmount, "SpreadMint-" & App.bbWallet)).GetAwaiter.GetResult())
+
+        Dim pList As New List(Of SqlParameter)
+        pList.Add(New SqlParameter("@entryType", 2))
+        pList.Add(New SqlParameter("@transactionID", DBNull.Value))
+        pList.Add(New SqlParameter("@coinCode", req.coinCode))
+        pList.Add(New SqlParameter("@coinAmount", req.coinAmount * -1))
+        pList.Add(New SqlParameter("@fiatAmount", amountUsd))
+        pList.Add(New SqlParameter("@exchangeAccountID", DBNull.Value))
+        pList.Add(New SqlParameter("@exchangeTaskID", taskID))
+        pList.Add(New SqlParameter("@themeID", SessionBasket.CurrentTheme("").ID))
+        GlobalStaffing.DB.ExecuteDT(CN, "spSaveSpreadBook", pList.ToArray)
+
+        pList.Clear()
+        pList.Add(New SqlParameter("@id", -1L))
+        pList.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+        pList.Add(New SqlParameter("@opCode", 1)) 'eBBOpCode.Mint
+        pList.Add(New SqlParameter("@coinCode", bbCoin.CoinCode))
+        pList.Add(New SqlParameter("@address", App.bbWallet))
+        pList.Add(New SqlParameter("@amount", req.coinAmount))
+        pList.Add(New SqlParameter("@taskID", taskID))
+        pList.Add(New SqlParameter("@txID", "Spread mint"))
+        pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
+        'pList.Add(New SqlParameter("@parentTransactionID", newID))
+        Dim DT = GlobalStaffing.DB.ExecuteDT(CN, "spSaveBBCoinBook", pList.ToArray)
+        Dim bbBookId As Integer = DT.Rows(0)("id")
+
+        Dim taskRes = Task.Run(Async Function()
+                                   Dim resp As ExchangeService.MintTokensResult = Nothing
+                                   For i = 1 To 10
+                                       Await Task.Delay(2000)
+                                       resp = Await GlobalStaffingCrypto.Crypto.GetMintTokensTaskResult(taskID)
+                                       If resp.IsFinished Then
+                                           pList.Clear()
+                                           pList.Add(New SqlParameter("@id", bbBookId))
+                                           pList.Add(New SqlParameter("@confirmStatus", If(resp.IsSuccessful, eTransactionStatus.Complete, eTransactionStatus.Cancelled)))
+                                           pList.Add(New SqlParameter("@opTxId", resp.TxId))
+                                           Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray)
+
+                                           Exit For
+                                       End If
+                                   Next
+                                   Return resp
+                               End Function).GetAwaiter.GetResult
+
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
+
     '----------------------------
     Private Shared Function GetCN() As SqlConnection
         Return Biz.DbConnectionFactory.CreateConnection()
@@ -2388,5 +2495,6 @@ Public Class restTransactions
             Return New DestinationProfile(rows(0))
         End If
     End Function
+
 
 End Class

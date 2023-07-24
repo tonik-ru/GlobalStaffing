@@ -891,6 +891,17 @@ Public Class SiteController
         Return restTransactions.GetCustomersForCredit(Request)
     End Function
 
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getSpreadBook() As HttpResponseMessage
+        Return restTransactions.getSpreadBook(Request)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveSpreadBook(<FromBody> req As saveSpreadBookInput) As HttpResponseMessage
+        Return restTransactions.saveSpreadBook(Request, req)
+    End Function
 #End Region
 
 #Region "Transfer"
