@@ -171,10 +171,6 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowTransfer") Then
                             Return True
                         End If
-                    Case "getspreadbook", "savespreadbook"
-                        If p.IsInRole("master") AndAlso p.IsInRole("superUser") Then
-                            Return True
-                        End If
                     Case "userslogin", "userslogoff", "usersregister", "savecustomerpin", "savecustomergroup", "savekyc", "sessionsettings", "savekycdoc", "usersgetkyc", "userstempinfo", "getannouncement", "saveannouncement"
                         'users new - open permissions
                         Return True

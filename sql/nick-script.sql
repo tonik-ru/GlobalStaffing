@@ -41,6 +41,10 @@ IF NOT EXISTS (SELECT * FROM  sys.columns c WHERE c.object_id=OBJECT_ID('custome
 	ALTER TABLE dbo.customerReserveRule ADD destinationProfileId INT NULL
 GO
 
+if not exists(select top 1 1 from sys.columns where object_id=object_id('spreadBook') and name='currentStatus')
+	ALTER TABLE dbo.spreadBook ADD 	currentStatus int NULL, statusDate datetime NULL, withdrawID int NULL
+GO
+
 IF NOT EXISTS (SELECT * FROM sys.objects t WHERE t.object_id=OBJECT_ID('customerNftPendingBalance'))
 begin
 	CREATE TABLE dbo.customerNftPendingBalance
@@ -9049,8 +9053,9 @@ if @applicantID is not null and exists(select 1 from customer c where c.deleteDa
 select 'userID' = @userID, 'applicantID' = @applicantID
 GO
 
-create or alter proc spSaveSpreadBook
+create or ALTER   proc [dbo].[spSaveSpreadBook]
 @id int = 0,
+@affectedIDs nvarchar(max) = null,
 @entryType smallint,
 @transactionID int = NULL,
 @coinCode nvarchar(20),
@@ -9058,16 +9063,43 @@ create or alter proc spSaveSpreadBook
 @fiatAmount money,
 @exchangeAccountID int = NULL,
 @exchangeTaskID int = NULL,
-@themeID int =NULL
+@themeID int =NULL,
+@currentStatus int = null
 as
 
-if @id<=0 and not exists(select 1 from spreadBook where transactionID = @transactionID and isnull(exchangeTaskID,0) = isnull(@exchangeTaskID,0))
+if @id<=0 and @entryType = 1 and not exists(select 1 from spreadBook where transactionID = @transactionID and isnull(exchangeTaskID,0) = isnull(@exchangeTaskID,0))
 begin
+	-- new income
 	insert into spreadBook (entryType,transactionID,coinCode,coinAmount,fiatAmount,exchangeAccountID,exchangeTaskID,themeID)
-	select @entryType,@transactionID,@coinCode,@coinAmount,@fiatAmount,@exchangeAccountID,@exchangeTaskID,@themeID 
+	select @entryType,@transactionID,@coinCode,@coinAmount,@fiatAmount,@exchangeAccountID,@exchangeTaskID,@themeID
 
 	select @id = SCOPE_IDENTITY()
 end
+else if @id <=0 and @entryType = 2 and @affectedIDs is not null
+begin
+	-- existing withdrawal
+	select @id = id from spreadBook where entryType = 2 and exchangeAccountID = @exchangeAccountID and themeID = @themeID and coinCode = @coinCode and currentStatus not in (2,3)
+
+	if isnull(@id,0) <= 0
+	begin
+		--new withdrawal
+		insert into spreadBook (entryType,transactionID,coinCode,coinAmount,fiatAmount,exchangeAccountID,exchangeTaskID,themeID,currentStatus,statusDate)
+		select @entryType,@transactionID,@coinCode,@coinAmount,@fiatAmount,@exchangeAccountID,@exchangeTaskID,@themeID,@currentStatus,getdate()  
+
+		select @id = SCOPE_IDENTITY()
+
+		update spreadBook set 
+			withdrawID = @id
+		where id in ( select value from string_split(@affectedIDs,',') )
+	end
+end
+else if @id > 0
+	update spreadBook set
+		exchangeTaskID = isnull(@exchangeTaskID,exchangeTaskID),
+		currentStatus = isnull(@currentStatus,currentStatus),
+		statusDate = case when @currentStatus is not null then getdate() else statusDate end
+	where id = @id
+
 
 select 'id' = @id 
 GO
@@ -10061,4 +10093,10 @@ begin
 end
 else
 	RAISERROR (N'Transaction cannot be removed', 16, 1)
+GO
+
+create or alter proc [spGetSpreadBook]
+as
+select coinCode,exchangeAccountID,themeID, 'coinAmount' = sum(coinAmount)  from spreadBook group by coinCode, exchangeAccountID, themeID  having sum(coinAmount) > 50
+select * from spreadBook where entryType = 1 and withdrawID is null order by coinCode, exchangeAccountID, themeID  
 GO
