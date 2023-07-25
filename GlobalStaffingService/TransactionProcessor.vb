@@ -163,7 +163,7 @@ Public Class TransactionProcessor
                 Sync.Release()
             End Try
 
-            Dim R As DataRow = dsCustomers.Tables(0).Select($"id={T.CustomerID}").First
+            Dim custR As DataRow = dsCustomers.Tables(0).Select($"id={T.CustomerID}").First
             If Service1.isPaused(T.CustomerID) Then
                 Defer(TimeSpan.FromMinutes(1))
                 Return
@@ -175,7 +175,7 @@ Public Class TransactionProcessor
             'Dim hri As HandlerRunInfo = Nothing
             'hri = New HandlerRunInfo With {.Instance = instance, .TaskName = instance.TaskName, .StartTime = Now, .CustomerId = T.CustomerID}
             instance.EndTime = DateTime.MinValue
-            instance.Init(R)
+            instance.Init(custR)
             If instance.Customer.ActiveStatus = Customer.eActiveStatus.Active Then
                 instance.CoinList = New List(Of CryptoCoin)(instance.Coins)
             End If
