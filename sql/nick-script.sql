@@ -9055,11 +9055,11 @@ GO
 
 create or ALTER   proc [dbo].[spSaveSpreadBook]
 @id int = 0,
-@entryType smallint,
+@entryType smallint = null,
 @transactionID int = NULL,
-@coinCode nvarchar(20),
-@coinAmount decimal(38, 18),
-@fiatAmount money,
+@coinCode nvarchar(20) = null,
+@coinAmount decimal(38, 18) = null,
+@fiatAmount money = null,
 @exchangeAccountID int = NULL,
 @exchangeTaskID int = NULL,
 @themeID int =NULL,
@@ -10093,14 +10093,11 @@ GO
 create or alter proc [spGetSpreadBook]
 as
 	--new income
-	select coinCode,exchangeAccountID,themeID, 'coinAmount' = sum(coinAmount)  from spreadBook group by coinCode, exchangeAccountID, themeID  having sum(coinAmount) > 50
+	select coinCode,exchangeAccountID,themeID, 'coinAmount' = sum(coinAmount)  from spreadBook group by coinCode, exchangeAccountID, themeID
 
-	--failed to mint
-	select * from spreadBook where entryType = 2 and isnull(exchangeTaskID,0) = 0
-
-	--check status
+	--in progress
 	select s.*,'bbBookID' = b.id 
 	from spreadBook s 
-		inner join bbCoinBook b on s.exchangeTaskID = b.taskID 
+		left join bbCoinBook b on s.exchangeTaskID = b.taskID 
 	where s.entryType = 2 and isnull(s.exchangeTaskID,0) > 0 and s.currentStatus not in (2,3)
 GO

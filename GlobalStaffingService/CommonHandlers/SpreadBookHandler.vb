@@ -30,11 +30,13 @@ Public Class SpreadBookHandler
             Next
 
             incomes.AddRange(DS.Tables(1).Select.Select(Function(x)
-                                                            Return New income With {.coinAmount = CDec(x("coinAmount")),
+                                                            Return New income With {.coinAmount = CDec(x("coinAmount")) * -1,
                                                                                 .coinCode = x("coinCode").ToString,
                                                                                 .exchangeAccountID = CInt(x("exchangeAccountID")),
                                                                                 .themeID = CInt(x("themeID")),
-                                                                                .withdrawID = CInt(x("id"))}
+                                                                                .withdrawID = CInt(x("id")),
+                                                                                .exchangeTaskID = GlobalStaffing.Common.ConvertInteger(x("exchangeTaskID")),
+                                                                                .bbBookID = GlobalStaffing.Common.ConvertInteger(x("bbBookID"))}
                                                         End Function).ToList)
             For Each i In incomes
                 If i.withdrawID > 0 AndAlso i.exchangeTaskID = 0 Then
@@ -42,18 +44,10 @@ Public Class SpreadBookHandler
                 End If
             Next
 
-
-            incomes.AddRange(DS.Tables(1).Select.Select(Function(x)
-                                                            Return New income With {.coinAmount = CDec(x("coinAmount")),
-                                                                                .coinCode = x("coinCode").ToString,
-                                                                                .exchangeAccountID = CInt(x("exchangeAccountID")),
-                                                                                .themeID = CInt(x("themeID")),
-                                                                                .withdrawID = CInt(x("id")),
-                                                                                .exchangeTaskID = CInt(x("exchangeTaskID")),
-                                                                                .bbBookID = CInt(x("bbBookID"))}
-                                                        End Function).ToList)
             For Each i In incomes
-                Await ProcessStep3(i)
+                If i.exchangeTaskID > 0 Then
+                    Await ProcessStep3(i)
+                End If
             Next
 
         Catch ex As AggregateException
@@ -84,7 +78,8 @@ Public Class SpreadBookHandler
     End Function
 
     Private Async Function ProcessStep2(I As income) As Task(Of Boolean)
-        Dim bbCoin = CoinList.FindCoin(I.coinCode, "BB")
+        Dim coin = CoinList.FindCoin(I.coinCode)
+        Dim bbCoin = CoinList.FindCoin(coin.bbCoinCode, "BB")
         I.exchangeTaskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, ReceivingBBwallet, I.coinAmount, "SpreadMint-" & I.withdrawID)
 
         Dim pList As New List(Of SqlParameter)
@@ -102,7 +97,7 @@ Public Class SpreadBookHandler
         pList.Add(New SqlParameter("@address", ReceivingBBwallet))
         pList.Add(New SqlParameter("@amount", I.coinAmount))
         pList.Add(New SqlParameter("@taskID", I.exchangeTaskID))
-        pList.Add(New SqlParameter("@txID", "Spread mint"))
+        pList.Add(New SqlParameter("@txID", "SpreadMint-" & I.withdrawID))
         pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
         Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray)
         I.bbBookID = CInt(DT.Rows(0)("id"))
@@ -124,6 +119,10 @@ Public Class SpreadBookHandler
             pList.Add(New SqlParameter("@id", I.withdrawID))
             pList.Add(New SqlParameter("@currentStatus", If(resp.IsSuccessful, eTransactionStatus.Complete, eTransactionStatus.Cancelled)))
             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveSpreadBook", pList.ToArray)
+
+            If Not resp.IsSuccessful Then
+                Logger.Log("SpreadBookHandler.ProcessStep3", $"Spread Mint failed. taskID: {I.exchangeTaskID } / spreadID: {I.withdrawID} / bbBooID: {I.bbBookID}")
+            End If
         End If
 
         Return True
