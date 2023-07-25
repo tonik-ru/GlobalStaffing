@@ -526,6 +526,7 @@
     <Compile Include="Controller\Objects\Dto\SaveNFTPaymentAccountInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveRecipientCategoryResult.vb" />
     <Compile Include="Controller\Objects\Dto\saveSpreadBookInput.vb" />
+    <Compile Include="Controller\Objects\Dto\saveSpreadBookResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveWyreDepositInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveWyreDepositResult.vb" />
     <Compile Include="Controller\Objects\Dto\SpreadBookOutput.vb" />
