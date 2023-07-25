@@ -42,7 +42,7 @@ IF NOT EXISTS (SELECT * FROM  sys.columns c WHERE c.object_id=OBJECT_ID('custome
 GO
 
 if not exists(select top 1 1 from sys.columns where object_id=object_id('spreadBook') and name='currentStatus')
-	ALTER TABLE dbo.spreadBook ADD 	currentStatus int NULL, statusDate datetime NULL, withdrawID int NULL
+	ALTER TABLE dbo.spreadBook ADD 	currentStatus int NULL, statusDate datetime NULL
 GO
 
 IF NOT EXISTS (SELECT * FROM sys.objects t WHERE t.object_id=OBJECT_ID('customerNftPendingBalance'))
@@ -9055,7 +9055,6 @@ GO
 
 create or ALTER   proc [dbo].[spSaveSpreadBook]
 @id int = 0,
-@affectedIDs nvarchar(max) = null,
 @entryType smallint,
 @transactionID int = NULL,
 @coinCode nvarchar(20),
@@ -9075,7 +9074,7 @@ begin
 
 	select @id = SCOPE_IDENTITY()
 end
-else if @id <=0 and @entryType = 2 and @affectedIDs is not null
+else if @id <=0 and @entryType = 2
 begin
 	-- existing withdrawal
 	select @id = id from spreadBook where entryType = 2 and exchangeAccountID = @exchangeAccountID and themeID = @themeID and coinCode = @coinCode and currentStatus not in (2,3)
@@ -9087,10 +9086,6 @@ begin
 		select @entryType,@transactionID,@coinCode,@coinAmount,@fiatAmount,@exchangeAccountID,@exchangeTaskID,@themeID,@currentStatus,getdate()  
 
 		select @id = SCOPE_IDENTITY()
-
-		update spreadBook set 
-			withdrawID = @id
-		where id in ( select value from string_split(@affectedIDs,',') )
 	end
 end
 else if @id > 0
@@ -10097,6 +10092,15 @@ GO
 
 create or alter proc [spGetSpreadBook]
 as
-select coinCode,exchangeAccountID,themeID, 'coinAmount' = sum(coinAmount)  from spreadBook group by coinCode, exchangeAccountID, themeID  having sum(coinAmount) > 50
-select * from spreadBook where entryType = 1 and withdrawID is null order by coinCode, exchangeAccountID, themeID  
+	--new income
+	select coinCode,exchangeAccountID,themeID, 'coinAmount' = sum(coinAmount)  from spreadBook group by coinCode, exchangeAccountID, themeID  having sum(coinAmount) > 50
+
+	--failed to mint
+	select * from spreadBook where entryType = 2 and isnull(exchangeTaskID,0) = 0
+
+	--check status
+	select s.*,'bbBookID' = b.id 
+	from spreadBook s 
+		inner join bbCoinBook b on s.exchangeTaskID = b.taskID 
+	where s.entryType = 2 and isnull(s.exchangeTaskID,0) > 0 and s.currentStatus not in (2,3)
 GO
