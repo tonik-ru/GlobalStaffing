@@ -84,10 +84,23 @@ Public Class TransactionProcessor
         pList.Add(New SqlParameter("@id", id))
         Dim DS As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", pList.ToArray).ConfigureAwait(False)
         If DS.Tables.Count < 2 Then Return
-
-        DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
-        dsT.Merge(DS, False, MissingSchemaAction.Add)
+        If DS.Tables(0).Rows.Count = 0 Then
+            Dim R = dsT.Tables(0).Select($"id={id}").FirstOrDefault()
+            RemoveTransaction(R)
+        Else
+            DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
+            dsT.Merge(DS, False, MissingSchemaAction.Add)
+        End If
     End Function
+
+    Private Shared Sub RemoveTransaction(R As DataRow)
+        If R Is Nothing Then Return
+        Dim detailsToRemove = dsT.Tables(1).Select($"transactionID={R("id")}").ToArray()
+        For Each row In detailsToRemove
+            dsT.Tables(1).Rows.Remove(row)
+        Next
+        dsT.Tables(0).Rows.Remove(R)
+    End Sub
 
     Protected Shared Async Function LoadCustomers() As Task(Of DataSet)
         Dim pList As New List(Of SqlParameter)
@@ -129,60 +142,83 @@ Public Class TransactionProcessor
     End Function
 
     Protected Async Function Process() As Task
-
-        Await LoadTransaction(T.id).ConfigureAwait(False)
-
-        T = New Transaction(CN, dsT.Tables(0).Select($"id={T.id}").First)
-
-        If T.ConfirmStatus = eTransactionStatus.Cancelled OrElse T.ConfirmStatus = eTransactionStatus.Complete Then
-
-        End If
-
-        Dim dsCustomers As DataSet = Nothing
-        Await Sync.WaitAsync().ConfigureAwait(False)
         Try
-            dsCustomers = Await GetCustomersDS().ConfigureAwait(False)
-        Finally
-            Sync.Release()
-        End Try
 
-        Dim R As DataRow = dsCustomers.Tables(0).Select($"id={T.CustomerID}").First
-        If Service1.isPaused(T.CustomerID) Then
+            Await LoadTransaction(T.id).ConfigureAwait(False)
+
+            Dim R = dsT.Tables(0).Select($"id={T.id}").FirstOrDefault()
+            If R Is Nothing Then Return
+
+            T = New Transaction(CN, R)
+
+            If T.ConfirmStatus = eTransactionStatus.Cancelled OrElse T.ConfirmStatus = eTransactionStatus.Complete Then
+                RemoveTransaction(R)
+            End If
+
+            Dim dsCustomers As DataSet = Nothing
+            Await Sync.WaitAsync().ConfigureAwait(False)
+            Try
+                dsCustomers = Await GetCustomersDS().ConfigureAwait(False)
+            Finally
+                Sync.Release()
+            End Try
+
+            Dim R As DataRow = dsCustomers.Tables(0).Select($"id={T.CustomerID}").First
+            If Service1.isPaused(T.CustomerID) Then
+                Defer(TimeSpan.FromMinutes(1))
+                Return
+            End If
+
+            Dim instance As PendingTransactionHandler = Activator.CreateInstance(GetType(PendingTransactionHandler))
+            instance.TaskName = "PendingTransactionHandler customerid: " & T.CustomerID.ToString()
+            instance.StartTime = Now
+            'Dim hri As HandlerRunInfo = Nothing
+            'hri = New HandlerRunInfo With {.Instance = instance, .TaskName = instance.TaskName, .StartTime = Now, .CustomerId = T.CustomerID}
+            instance.EndTime = DateTime.MinValue
+            instance.Init(R)
+            If instance.Customer.ActiveStatus = Customer.eActiveStatus.Active Then
+                instance.CoinList = New List(Of CryptoCoin)(instance.Coins)
+            End If
+            Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(T.CustomerID).ConfigureAwait(False)
+            instance.Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).ToList
+
+            If T.type = eTransactionType.Refund Then
+                Return
+            End If
+
+            If Not Await instance.AllowProceed(T, dsT).ConfigureAwait(False) OrElse
+               Not Await HandlerBase.LockTransaction(T.id).ConfigureAwait(False) Then
+                Defer(TimeSpan.FromSeconds(2))
+                Return
+            End If
+
+            Try
+                Select Case T.confirmStatus
+                    Case eTransactionStatus.Pending
+                        If Await PendingTransactionHandler.AllowToProceed(CN, T.CustomerID, dsT).ConfigureAwait(False) Then
+                            If dsT.Tables(0).Select($"customerID={T.CustomerID} and fromWallet='{T.fromAddress}' and confirmStatus<7 and id<{T.id} and fromCoinCode='{T.fromCoinCode}' and fromNetwork = '{T.fromNetwork}'").Length = 0 Then
+                                Await instance.ProcessStep1(T).ConfigureAwait(False)
+                            End If
+                        End If
+                    Case eTransactionStatus.Processing
+                        Await instance.ProcessStep4(T).ConfigureAwait(False)
+                    Case eTransactionStatus.ProcessingInt
+                        Await instance.ProcessStep5(T).ConfigureAwait(False)
+                    Case eTransactionStatus.Step6
+                        Await instance.ProcessStep6(T).ConfigureAwait(False)
+                    Case eTransactionStatus.Step7
+                        Await instance.ProcessStep7(T).ConfigureAwait(False)
+                    Case eTransactionStatus.SentToDestination
+                        Await instance.ProcessStep8(T).ConfigureAwait(False)
+                    Case eTransactionStatus.bbBurn
+                        Await instance.ProcessStep9(T).ConfigureAwait(False)
+                End Select
+            Finally
+                HandlerBase.ReleaseTransaction(T.id)
+            End Try
+        Catch ex As Exception
             Defer(TimeSpan.FromMinutes(1))
             Return
-        End If
-
-        Dim instance As PendingTransactionHandler = Activator.CreateInstance(GetType(PendingTransactionHandler))
-        instance.TaskName = "PendingTransactionHandler customerid: " & T.CustomerID.ToString()
-        instance.StartTime = Now
-        'Dim hri As HandlerRunInfo = Nothing
-        'hri = New HandlerRunInfo With {.Instance = instance, .TaskName = instance.TaskName, .StartTime = Now, .CustomerId = T.CustomerID}
-        instance.EndTime = DateTime.MinValue
-        instance.Init(R)
-        If instance.Customer.ActiveStatus = Customer.eActiveStatus.Active Then
-            instance.CoinList = New List(Of CryptoCoin)(instance.Coins)
-        End If
-        Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(T.CustomerID).ConfigureAwait(False)
-        instance.Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).ToList
-
-        If Not Await instance.AllowProceed(T, dsT).ConfigureAwait(False) OrElse
-           Not Await HandlerBase.LockTransaction(T.id).ConfigureAwait(False) Then
-            Defer(TimeSpan.FromSeconds(2))
-            Return
-        End If
-
-        Try
-            Select Case T.confirmStatus
-                Case eTransactionStatus.Pending
-                Case eTransactionStatus.Processing
-                Case eTransactionStatus.ProcessingInt
-                Case eTransactionStatus.Step6
-                Case eTransactionStatus.Step7
-                Case eTransactionStatus.SentToDestination
-                Case eTransactionStatus.bbBurn
-            End Select
-        Finally
-            HandlerBase.ReleaseTransaction(T.id)
         End Try
 
         Defer(TimeSpan.FromSeconds(5))

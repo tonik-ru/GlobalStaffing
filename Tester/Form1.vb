@@ -13,6 +13,7 @@ Imports System.Configuration
 Imports System.Net.Http
 Imports System.Text
 Imports System.Globalization
+Imports VaultClient
 
 Public Class Form1
     Private mainThread As Thread
@@ -62,6 +63,11 @@ Public Class Form1
         Dim usdcRopsten = New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0x4a78b6cd5723b4e1ce885d2041896cd6a95796e4", .Decimals = 6, .isBBNetwork = False, .Network = "ETH"}
         Dim trxCoin = New CryptoCoin With {.CoinCode = "TRX", .ContractAddress = "", .Decimals = 6, .isBBNetwork = False, .Network = "TRX"}
         HandlerBase.CN = New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        'Dim r1 = Await GlobalStaffingCrypto.Crypto.GetMintTokensTaskResult(8419).ConfigureAwait(False)
+        'Dim r2 = Await GlobalStaffingCrypto.Crypto.GetMintTokensTaskResult(8421).ConfigureAwait(False)
+        'r1.ToString()
+        'r2.ToString()
 
         'Dim testText = "This is test text to encode and store it forever in Vault. The we can get it's IDs and check they are stored without deactivation date."
         'Dim sk = Await Common.SaveVaultStringAsync(testText).ConfigureAwait(False)
@@ -173,7 +179,7 @@ Public Class Form1
         ' -------------------------
 
         Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
-        GasPriceHandler.GasPriceReady = True
+        'GasPriceHandler.GasPriceReady = True
         'GlobalStaffing.WalletPoolMgr.Load()
 
         '**** replace transaction
@@ -212,13 +218,13 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 6)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler), 9)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 55)
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 346)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 346)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 364)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 33)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.QbTransactionHandler), 163)
 
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CustomerClosingHandler))
-        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.TransactionDurationCheckProcessor))
+        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.TransactionDurationCheckHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingHandler))
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 40)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingHandler)).ConfigureAwait(False)
@@ -232,12 +238,12 @@ Public Class Form1
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.DailyProxyHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.DailyAgreementHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.InvoicePaymentMapper))
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 40)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 346)
         'Await FloatingWalletHandler.RunAsync().ConfigureAwait(False)
         'Await Bitcoin.GetLastBlockAsync().ConfigureAwait(False)
         'Await HandlerBase.RunAsync(GetType(GlobalStaffingService.ConsistencyCheckingHandler), 322).ConfigureAwait(False)
         'Await HandlerBase.RunAsync(GetType(GlobalStaffingService.ConsistencyCheckingHandler)).ConfigureAwait(False)
-        'Await ConsistencyCheckingHandler.CheckTransaction(33, 53016).ConfigureAwait(False)
+        'Await ConsistencyCheckingHandler.CheckTransaction(152, 88737).ConfigureAwait(False)
         'Await ConsistencyCheckingHandler.CheckCustomer(27).ConfigureAwait(False)
         'Await DebugConsistency().ConfigureAwait(False)
         'Await CheckFees().ConfigureAwait(False)
@@ -245,8 +251,41 @@ Public Class Form1
         'Await CheckSendwyre().ConfigureAwait(False)
         'Await CheckTx().ConfigureAwait(False)
         'Await CheckCoinChange().ConfigureAwait(False)
-        MsgBox("Done")
+        'MsgBox("Done")
+        'Await CreateWallets().ConfigureAwait(False)
     End Sub
+
+    Private Async Function CreateWallets() As Task
+        Dim list = Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)
+        Dim vault As New DataManager(Nothing) With {
+                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        For Each C In list
+            If C.CoinCode.ToLower <> "zil" Then Continue For
+            If C.isWyreBlockchain Then Continue For
+            If C.isbbEthBlockchain Then Continue For
+            If C.Network.ToLower = "xrp" Then Continue For
+            Dim basket = New WalletBasket With {.CreateDate = Now}
+            basket.Wallet = Await GlobalStaffingCrypto.Crypto.CreateWallet(C).ConfigureAwait(False)
+            Dim key1 As IStorageKey = Await vault.AddStringAsync(basket.Wallet.privateKey).ConfigureAwait(False)
+            basket.EncodedKey = key1.EncodedKey
+
+            Dim pList As New List(Of SqlParameter)
+            pList.Add(New SqlParameter("@id", -1))
+            pList.Add(New SqlParameter("@reserveID", ReservePoolMgr.GetCustomerClosingPoolId()))
+            pList.Add(New SqlParameter("@address", basket.Address))
+            pList.Add(New SqlParameter("@privateKeyID", basket.EncodedKey))
+            pList.Add(New SqlParameter("@coinCode", C.CoinCode))
+            pList.Add(New SqlParameter("@network", C.Network))
+            pList.Add(New SqlParameter("@preferred", 1))
+            Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerReserveWallet", pList.ToArray).ConfigureAwait(False)
+
+        Next
+
+    End Function
 
     Private Async Function CheckCoinChange() As Task
         Dim c As New CoinChangeApi.ApiClient
@@ -716,7 +755,7 @@ Public Class Form1
 
     Private Async Sub btnAnalyze_Click(sender As Object, e As EventArgs) Handles btnAnalyze.Click
         Dim CN As New SqlConnection(System.Configuration.ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim DS = Await DB.ExecuteDSAsync(CN, "select * from transactions where customerid=@cID and (fromWallet =@adr or toWallet = @adr) and id>@afterID order by id; select * from bbCoinBook where customerid=@cID and parentTransactionID>@afterID order by id; select * from reserveTransactions where customerid=@cID and parentTransactionID>@afterID order by id;", New SqlParameter() {New SqlParameter("@cID", 165), New SqlParameter("@adr", "0x6038A4767B440f56D2A553cCa7A3853ceA426348"), New SqlParameter("@afterID", 38491)}).ConfigureAwait(False)
+        Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "select * from transactions where customerid=@cID and (fromWallet =@adr or toWallet = @adr) and id>@afterID order by id; select * from bbCoinBook where customerid=@cID and parentTransactionID>@afterID order by id; select * from reserveTransactions where customerid=@cID and parentTransactionID>@afterID order by id;", New SqlParameter() {New SqlParameter("@cID", 165), New SqlParameter("@adr", "0x6038A4767B440f56D2A553cCa7A3853ceA426348"), New SqlParameter("@afterID", 38491)}).ConfigureAwait(False)
         For Each R As DataRow In DS.Tables(0).Rows
             Dim Ttype = CInt(R("type"))
             Dim confirmStatus = CInt(R("confirmStatus"))
@@ -764,7 +803,7 @@ Public Class Form1
         Dim coinList = Await GlobalStaffingService.CommonHandlerBase.GetCoinList()
 
         Dim sql = "SELECT DISTINCT a.bbWallet, a.customerID FROM dbo.customerApp a WHERE a.bbWallet IS NOT NULL"
-        Dim dt = Await DB.ExecuteDTAsyncV2(cn, sql)
+        Dim dt = Await GlobalStaffing.DB.ExecuteDTAsyncV2(cn, sql)
         Dim wallets = dt.Select().Select(Function(x) New WalletBalanceInfo With {.CustomerId = x.Field(Of Integer)("customerID"), .Address = x.Field(Of String)("bbWallet")}) _
             .Where(Function(x) x.Address.StartsWith("0x") AndAlso x.Address <> "0x77532EcB53cBe6e0d0C4380DcdF03C4B3Dc5CfC6") _
             .ToList()
@@ -794,7 +833,7 @@ Public Class Form1
         sql = "SELECT bs.coinCode, SUM(bs.amount * CASE WHEN bs.opCode = 1 THEN 1.0 ELSE -1.0 END) AS BalanceRest, bs.customerID
     FROM dbo.bbCoinBook bs
 	GROUP BY bs.coinCode, bs.customerID"
-        Dim dtRests = Await DB.ExecuteDTAsyncV2(cn, sql)
+        Dim dtRests = Await GlobalStaffing.DB.ExecuteDTAsyncV2(cn, sql)
         Dim dbRests = dtRests.Select().Select(Function(x) New WalletBalanceInfo With {
             .CustomerId = x.Field(Of Integer)("customerId"),
             .Coin = x.Field(Of String)("coinCode"),
@@ -817,7 +856,7 @@ Public Class Form1
                 .Add("coinCode", r.Coin) _
                 .Add("balanceDiff", balanceDiff)
 
-            Await DB.ExecuteNonQueryAsync(cn, sql, pl.ToArray())
+            Await GlobalStaffing.DB.ExecuteNonQueryAsync(cn, sql, pl.ToArray())
         Next
 
         'remove any rests that do not exist on blockchain
@@ -828,7 +867,7 @@ Public Class Form1
                 .Add("coinCode", r.Coin) _
                 .Add("balanceDiff", -r.Balance)
 
-            Await DB.ExecuteNonQueryAsync(cn, sql, pl.ToArray())
+            Await GlobalStaffing.DB.ExecuteNonQueryAsync(cn, sql, pl.ToArray())
         Next
 
         Await RefreshBalances()
@@ -991,7 +1030,7 @@ Public Class Form1
                     .Add("a", app.bankID) _
                     .Add("c", app.bankName) _
                     .Add("p", 1)
-                Dim dt = Await DB.ExecuteDTAsyncV2(CN, "SELECT * FROM ftAvailableBalanace (@cid, @a, 0, @c, @p)", pl).ConfigureAwait(False)
+                Dim dt = Await GlobalStaffing.DB.ExecuteDTAsyncV2(CN, "SELECT * FROM ftAvailableBalanace (@cid, @a, 0, @c, @p)", pl).ConfigureAwait(False)
                 Dim dbAmountBefore = Common.ConvertDecimal(dt.Rows(0)("amountCoin"))
 
                 If String.IsNullOrEmpty(app.bbWallet) AndAlso dbAmountBefore <> 0 Then
@@ -1010,7 +1049,7 @@ Public Class Form1
                     .Add("a", w.Address) _
                     .Add("c", app.bankName) _
                     .Add("p", 1)
-                dt = Await DB.ExecuteDTAsyncV2(CN, "SELECT * FROM ftAvailableBalanace (@cid, @a, 0, @c, @p)", pl).ConfigureAwait(False)
+                dt = Await GlobalStaffing.DB.ExecuteDTAsyncV2(CN, "SELECT * FROM ftAvailableBalanace (@cid, @a, 0, @c, @p)", pl).ConfigureAwait(False)
                 Dim dbAmountAfter = Common.ConvertDecimal(dt.Rows(0)("amountCoin"))
 
                 If dbAmountBefore <> dbAmountAfter Then
@@ -1192,7 +1231,7 @@ END CATCH
             .Add("@toWalletBB", app.bbWallet)
         '.Add("@fromAmount", amount) _
 
-        Await DB.ExecuteNonQueryAsync(CN, sql, pl).ConfigureAwait(False)
+        Await GlobalStaffing.DB.ExecuteNonQueryAsync(CN, sql, pl).ConfigureAwait(False)
     End Function
 
     Private Async Sub btnMoveReserves_Click(sender As Object, e As EventArgs) Handles btnMoveReserves.Click

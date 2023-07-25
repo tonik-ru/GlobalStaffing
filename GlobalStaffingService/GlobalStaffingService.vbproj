@@ -338,6 +338,7 @@
     <Compile Include="CustomerHandlers\TempWalletHandler.vb" />
     <Compile Include="Attributes\WorkingPeriodAttribute.vb" />
     <Compile Include="TaskNotReadyException.vb" />
+    <Compile Include="TransactionProcessor.vb" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="My Project\Resources.resx">
