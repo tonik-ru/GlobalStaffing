@@ -1200,10 +1200,10 @@ Public Class PendingTransactionHandler
                                 amount = balance * amount / -100D
                                 T.fromAmount = amount
                                 T.fromAmountFiat = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False), 2)
+                                pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
                                 If (amount < 0 OrElse T.fromAmountFiat < 2) AndAlso T.type <> eTransactionType.VendorAutoPay Then
                                     If originalFromAmount = -100 Then
-                                        pList.Add(New SqlParameter("@id", T.id))
-                                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spDeleteTransaction", pList.ToArray).ConfigureAwait(False)
+                                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spDeleteTransaction", {New SqlParameter("@id", T.id)}).ConfigureAwait(False)
                                         Return True
                                     End If
                                     newConfirmStatus = eTransactionStatus.Cancelled
@@ -1456,6 +1456,9 @@ Public Class PendingTransactionHandler
                                 End If
                                 T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
                                 If pList.FirstOrDefault(Function(x) x.ParameterName = "@fromAmount") Is Nothing Then pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
+                                If pList.FirstOrDefault(Function(x) x.ParameterName = "@fromAmountFiat") IsNot Nothing Then
+                                    pList.RemoveAll(Function(x) x.ParameterName = "@fromAmountFiat")
+                                End If
                                 pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
                                 pList.Add(New SqlParameter("@toAmount", T.toAmount))
                                 pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
@@ -1579,6 +1582,9 @@ Public Class PendingTransactionHandler
                                 newConfirmStatus = eTransactionStatus.Step6
                                 If originalFromAmount <> -100 AndAlso Not fromCoin.IsNative Then 'step6 will recalculate again
                                     If pList.FirstOrDefault(Function(x) x.ParameterName = "@fromAmount") Is Nothing Then pList.Add(New SqlParameter("@fromAmount", amount))
+                                    If pList.FirstOrDefault(Function(x) x.ParameterName = "@fromAmountFiat") IsNot Nothing Then
+                                        pList.RemoveAll(Function(x) x.ParameterName = "@fromAmountFiat")
+                                    End If
                                     pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
                                 End If
                                 pList.Add(New SqlParameter("@toAmount", T.toAmount))
@@ -1703,6 +1709,9 @@ Public Class PendingTransactionHandler
                                     If pList.FirstOrDefault(Function(x) x.ParameterName = "@fromAmount") Is Nothing Then pList.Add(New SqlParameter("@fromAmount", te.Amount / CDec(Math.Pow(10, fromCoin.Decimals))))
                                 Else
                                     If pList.FirstOrDefault(Function(x) x.ParameterName = "@fromAmount") Is Nothing Then pList.Add(New SqlParameter("@fromAmount", amount / CDec(Math.Pow(10, fromCoin.Decimals))))
+                                End If
+                                If pList.FirstOrDefault(Function(x) x.ParameterName = "@fromAmountFiat") IsNot Nothing Then
+                                    pList.RemoveAll(Function(x) x.ParameterName = "@fromAmountFiat")
                                 End If
                                 pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
                                 pList.Add(New SqlParameter("@txID", T.txID))
@@ -3518,6 +3527,7 @@ Public Class PendingTransactionHandler
                                             End If
                                             If originalFromAmount = -100 Then
                                                 pList.Add(New SqlParameter("@fromAmount", fromAmount))
+                                                pList.Add(New SqlParameter("@fromAmountFiat", Await CoinRates.ConvertAmountAsync(fromCoin.CoinCode, FiatCode, fromAmount)))
                                             End If
                                             newConfirmStatus = eTransactionStatus.Step7
                                         Else
