@@ -62,7 +62,8 @@
         If R.Table.Columns.Contains("reserveCount") Then
             reserveCount = Common.ConvertInteger(R("reserveCount"))
         End If
-        cancelBy = Common.ConvertDecimal(R("cancelBy"))
+        createBy = Common.ConvertInteger(R("createBy"))
+        cancelBy = Common.ConvertInteger(R("cancelBy"))
         lostTxID = GlobalStaffing.Common.ConvertString(R("lostTxID"))
         sendTxDate = GlobalStaffing.Common.ConvertDate(R("sendTxDate"))
         If sendTxDate < #1/1/2000# Then
@@ -151,6 +152,7 @@
     Public Property fromNetwork As String
     'Public Property additionalReserve As Decimal
     Public Property reserveCount As Integer
+    Public Property createBy As Integer
     Public Property cancelBy As Integer
     Public Property lostTxID As String
     Public Property ActiveTransactions As Integer

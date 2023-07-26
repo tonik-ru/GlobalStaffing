@@ -1202,7 +1202,7 @@ Public Class PendingTransactionHandler
                                 T.fromAmountFiat = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False), 2)
                                 pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
                                 If (amount < 0 OrElse T.fromAmountFiat < 2) AndAlso T.type <> eTransactionType.VendorAutoPay Then
-                                    If originalFromAmount = -100 Then
+                                    If originalFromAmount = -100 AndAlso T.createBy = 0 Then
                                         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spDeleteTransaction", {New SqlParameter("@id", T.id)}).ConfigureAwait(False)
                                         Return True
                                     End If
