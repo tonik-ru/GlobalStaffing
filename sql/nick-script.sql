@@ -45,6 +45,10 @@ if not exists(select top 1 1 from sys.columns where object_id=object_id('spreadB
 	ALTER TABLE dbo.spreadBook ADD 	currentStatus int NULL, statusDate datetime NULL
 GO
 
+if not exists(select top 1 1 from sys.columns where object_id=object_id('transactions') and name='visible')
+	ALTER TABLE dbo.transactions ADD visible bit NULL
+GO
+
 IF NOT EXISTS (SELECT * FROM sys.objects t WHERE t.object_id=OBJECT_ID('customerNftPendingBalance'))
 begin
 	CREATE TABLE dbo.customerNftPendingBalance
@@ -5277,6 +5281,7 @@ as
   	  ,t.confirmStatusBB
 	  ,t.lastError
 	  ,t.exchangeStateDate
+	  ,'visible' = isnull(t.visible,1)
 	  ,c.themeID
 	FROM [dbo].[transactions] t WITH(NOLOCK)
 		inner join [destinationProfile] p on p.id = isnull(t.destinationProfileID, (select top 1 id from destinationProfile where customerid = t.customerID and profileType = 1 and locked = 1 and incomingTransfer = 1 and deleteDate is null order by id))--profile is missing for manual escrow replenishment, and should be counted as profileType=Wallet
@@ -9053,6 +9058,7 @@ if @applicantID is not null and exists(select 1 from customer c where c.deleteDa
 select 'userID' = @userID, 'applicantID' = @applicantID
 GO
 
+
 create or ALTER   proc [dbo].[spSaveSpreadBook]
 @id int = 0,
 @entryType smallint = null,
@@ -10093,11 +10099,13 @@ GO
 create or alter proc [spGetSpreadBook]
 as
 	--new income
-	select coinCode,exchangeAccountID,themeID, 'coinAmount' = sum(coinAmount)  from spreadBook group by coinCode, exchangeAccountID, themeID
+	select b.coinCode,b.exchangeAccountID,b.themeID, 'coinAmount' = sum(b.coinAmount)  
+	from spreadBook b inner join etherToken t on 'bb' + b.coinCode = t.coinCode  
+	group by b.coinCode, b.exchangeAccountID, b.themeID
 
 	--in progress
 	select s.*,'bbBookID' = b.id 
 	from spreadBook s 
 		left join bbCoinBook b on s.exchangeTaskID = b.taskID 
-	where s.entryType = 2 and isnull(s.exchangeTaskID,0) > 0 and s.currentStatus not in (2,3)
+	where s.entryType = 2 and s.currentStatus not in (2,3)
 GO
