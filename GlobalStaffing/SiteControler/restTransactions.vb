@@ -2083,7 +2083,7 @@ Public Class restTransactions
                                                                                   ElseIf r("Type") = 8 AndAlso r("txID").ToString = "N/A" Then
                                                                                       'fake refunds
                                                                                       Return False
-                                                                                  ElseIf r("visible") = 0 Then
+                                                                                  ElseIf r("notVisible").ToString = 1 Then
                                                                                       'hidden internal transactions
                                                                                       Return False
                                                                                   Else

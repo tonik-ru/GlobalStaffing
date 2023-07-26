@@ -45,8 +45,8 @@ if not exists(select top 1 1 from sys.columns where object_id=object_id('spreadB
 	ALTER TABLE dbo.spreadBook ADD 	currentStatus int NULL, statusDate datetime NULL
 GO
 
-if not exists(select top 1 1 from sys.columns where object_id=object_id('transactions') and name='visible')
-	ALTER TABLE dbo.transactions ADD visible bit NULL
+if not exists(select top 1 1 from sys.columns where object_id=object_id('transactions') and name='notVisible')
+	ALTER TABLE dbo.transactions ADD notVisible bit NULL
 GO
 
 IF NOT EXISTS (SELECT * FROM sys.objects t WHERE t.object_id=OBJECT_ID('customerNftPendingBalance'))
@@ -5281,7 +5281,7 @@ as
   	  ,t.confirmStatusBB
 	  ,t.lastError
 	  ,t.exchangeStateDate
-	  ,'visible' = isnull(t.visible,1)
+	  ,t.notVisible
 	  ,c.themeID
 	FROM [dbo].[transactions] t WITH(NOLOCK)
 		inner join [destinationProfile] p on p.id = isnull(t.destinationProfileID, (select top 1 id from destinationProfile where customerid = t.customerID and profileType = 1 and locked = 1 and incomingTransfer = 1 and deleteDate is null order by id))--profile is missing for manual escrow replenishment, and should be counted as profileType=Wallet
