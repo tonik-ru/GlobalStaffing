@@ -1308,6 +1308,7 @@ Public Class PendingTransactionHandler
                             pList.Add(New SqlParameter("@createBy", DBNull.Value))
                             pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
                             If pList.FirstOrDefault(Function(x) x.ParameterName = "@fromAmount") Is Nothing Then pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
+                            pList.RemoveAll(Function(x) x.ParameterName = "@fromAmountFiat")
                             pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
 
                             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
@@ -1456,9 +1457,7 @@ Public Class PendingTransactionHandler
                                 End If
                                 T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
                                 If pList.FirstOrDefault(Function(x) x.ParameterName = "@fromAmount") Is Nothing Then pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
-                                If pList.FirstOrDefault(Function(x) x.ParameterName = "@fromAmountFiat") IsNot Nothing Then
-                                    pList.RemoveAll(Function(x) x.ParameterName = "@fromAmountFiat")
-                                End If
+                                pList.RemoveAll(Function(x) x.ParameterName = "@fromAmountFiat")
                                 pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
                                 pList.Add(New SqlParameter("@toAmount", T.toAmount))
                                 pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
@@ -1515,6 +1514,7 @@ Public Class PendingTransactionHandler
                                     Dim status = Await bp.Process().ConfigureAwait(False)
                                     pList.RemoveAll(Function(x) x.ParameterName = "@fromAmount")
                                     pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
+                                    pList.RemoveAll(Function(x) x.ParameterName = "@fromAmountFiat")
                                     pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
                                     pList.Add(New SqlParameter("@toAmount", T.toAmount))
                                     pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
@@ -1582,9 +1582,7 @@ Public Class PendingTransactionHandler
                                 newConfirmStatus = eTransactionStatus.Step6
                                 If originalFromAmount <> -100 AndAlso Not fromCoin.IsNative Then 'step6 will recalculate again
                                     If pList.FirstOrDefault(Function(x) x.ParameterName = "@fromAmount") Is Nothing Then pList.Add(New SqlParameter("@fromAmount", amount))
-                                    If pList.FirstOrDefault(Function(x) x.ParameterName = "@fromAmountFiat") IsNot Nothing Then
-                                        pList.RemoveAll(Function(x) x.ParameterName = "@fromAmountFiat")
-                                    End If
+                                    pList.RemoveAll(Function(x) x.ParameterName = "@fromAmountFiat")
                                     pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
                                 End If
                                 pList.Add(New SqlParameter("@toAmount", T.toAmount))
@@ -1710,9 +1708,7 @@ Public Class PendingTransactionHandler
                                 Else
                                     If pList.FirstOrDefault(Function(x) x.ParameterName = "@fromAmount") Is Nothing Then pList.Add(New SqlParameter("@fromAmount", amount / CDec(Math.Pow(10, fromCoin.Decimals))))
                                 End If
-                                If pList.FirstOrDefault(Function(x) x.ParameterName = "@fromAmountFiat") IsNot Nothing Then
-                                    pList.RemoveAll(Function(x) x.ParameterName = "@fromAmountFiat")
-                                End If
+                                pList.RemoveAll(Function(x) x.ParameterName = "@fromAmountFiat")
                                 pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
                                 pList.Add(New SqlParameter("@txID", T.txID))
                                 pList.Add(New SqlParameter("@sendTxDate", Now))
