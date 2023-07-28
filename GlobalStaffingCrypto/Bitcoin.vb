@@ -447,7 +447,7 @@ Public Class Bitcoin
             If T.to IsNot Nothing Then
                 list.AddRange(T.to.Where(Function(z) Not from.Contains(z.address)).Select(Function(x) New TransferEvent With {
                 .Amount = x.value,
-                .BlockDate = T.blockTime,
+                .BlockDate = T.blockTime.ToLocalTime(),
                 .BlockNumber = T.blockHeight,
                 .Coin = btccoin,
                 .From = fromAddress,
