@@ -49,7 +49,7 @@ export const AddressBookInterface = writable(clone(AddressBookMethods));
 export class Customers {
 	loadCustomers = async () => {
 		const _AddressBookInterface = get(AddressBookInterface);
-		const response = await fetch.POSTJSON('getProfiles', { profileType: 'Customer' }, { cache: true, cacheMaxAgeSeconds: 60 });
+		const response = await fetch.POSTJSON('getProfiles', { profileType: 'Customer' }, { cache: true, cacheMaxAgeSeconds: 60, forceNewCache: true });
 		if (response.ok) {
 			const customers = await response.json();
 			if (!customers.profiles.length) {
@@ -85,6 +85,7 @@ export class Customers {
 		console.log(data);
 		const res = await fetch.POSTJSON('saveProfile', { data });
 		if (res.ok) {
+			const response = await res.json();
 			modal.modalType = 'success';
 			modal.modalOpen = true;
 			modal.modalTitle = `Customer ${data.id > -1 ? 'Updated' : 'Created'} Successfully.`;
@@ -93,6 +94,7 @@ export class Customers {
 				await this.loadCustomers();
 			};
 			modal.create();
+			return response;
 		} else {
 			return false;
 		}

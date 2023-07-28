@@ -41,7 +41,8 @@
 		// console.log('test');
 		let valid = await Validate('newCustomer');
 		if (!valid) return false;
-		if (await coreRecipient.saveProfile()) {
+		const r = await coreRecipient.saveProfile();
+		if (r) {
 			open = false;
 			dispatch('save');
 		} else {

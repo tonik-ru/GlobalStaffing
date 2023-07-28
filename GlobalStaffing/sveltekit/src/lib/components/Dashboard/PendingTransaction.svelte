@@ -58,9 +58,14 @@
 				class:c-p={data.confirmStatus == 3 || data.lastError}
 			>
 				<span class="d-flex gap-1 ai-c">
-					<span>
-						{data.outgoing ? '-' + FormatString.Currency(data.fromAmountFiat) : FormatString.Currency(data.toAmountFiat)}
-					</span>
+					<div class="d-flex flex-column ai-e">
+						<span class="nowrap lh-1">
+							{data.outgoing ? '-' + FormatString.Currency(data.fromAmountFiat) : FormatString.Currency(data.toAmountFiat)}
+						</span>
+						<span class="lh-1 mt-1 fs80 t-4">
+							{data.outgoing ? '-' + data.fromAmount + ' ' + data.fromCoinCode : data.toAmount + ' ' + data.toCoinCode}
+						</span>
+					</div>
 					{#if data.lastError && data.confirmStatus != 2}
 						<SvgIcon icon="warning-red" size="xxxs" />
 						<!-- if transaction cancelled-->

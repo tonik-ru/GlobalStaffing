@@ -726,6 +726,11 @@ export class Payments {
 						}
 						_PaymentsInterface.transactionInput.direction = setPayDirection; // force default to "receiving amount" in Pay someone case
 					}
+
+					if (_PaymentsInterface.ui.isInvoice) {
+						_PaymentsInterface.ui.enableModifyDirection = false;
+						_PaymentsInterface.transactionInput.direction = 2;
+					}
 				}
 				break;
 			}

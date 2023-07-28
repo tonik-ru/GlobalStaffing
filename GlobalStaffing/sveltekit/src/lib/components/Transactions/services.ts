@@ -190,7 +190,7 @@ export class Transactions {
 		if (response.ok) {
 			const data = await response.json();
 			updateStore.store = TransactionsInterface;
-			updateStore.object = 'data';
+			updateStore.object = 'profiles';
 			updateStore.value = data.profiles;
 			updateStore.update();
 		}
