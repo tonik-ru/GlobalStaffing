@@ -1376,4 +1376,19 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="MapTransactionToInvoiceRequest" nillable="true" type="tns:MapTransactionToInvoiceRequest" />
+  <xs:complexType name="WithdrawFundsV2Request">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="AccountId" type="xs:int" />
+      <xs:element minOccurs="0" name="ExternalTaskId" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Input" nillable="true" type="tns:AssetAmount" />
+      <xs:element minOccurs="0" name="Output" nillable="true" type="tns:AssetOutput" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="WithdrawFundsV2Request" nillable="true" type="tns:WithdrawFundsV2Request" />
+  <xs:complexType name="WithdrawFundsV2Result">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="ExchangeTaskId" type="xs:int" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="WithdrawFundsV2Result" nillable="true" type="tns:WithdrawFundsV2Result" />
 </xs:schema>

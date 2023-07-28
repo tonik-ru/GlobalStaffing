@@ -392,6 +392,9 @@
     <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.WithdrawFundsResult.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
+    <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.WithdrawFundsV2Result.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
     <None Include="Connected Services\ExchangeService\item.xsd">
       <SubType>Designer</SubType>
     </None>

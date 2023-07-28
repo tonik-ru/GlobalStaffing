@@ -1077,6 +1077,36 @@ Public Class Crypto
 
     End Function
 
+    Public Shared Async Function WithdrawFundsV2(accountId As Integer, taskID As String, toWallet As String, amount As Decimal, clientID As Integer, fromCoin As CryptoCoin, toCoin As CryptoCoin, nominatedCoin As CryptoCoin) As Task(Of Integer)
+        Dim client = CreateExchangeService()
+
+        Dim inputAmount = New AssetAmount With {
+            .Amount = amount,
+            .Asset = CreateAssetInfo(fromCoin)
+            }
+
+        Dim output = New AssetOutput With {
+           .Amount = New AssetAmount With {
+               .Amount = -1,
+               .Asset = CreateAssetInfo(toCoin)
+               },
+           .NominatedIn = CreateAssetInfo(nominatedCoin),
+           .OutputAddress = toWallet,
+           .Network = nominatedCoin.Network
+           }
+
+        Dim req = New WithdrawFundsV2Request With
+        {
+            .AccountId = accountId,
+            .ExternalTaskId = taskID,
+            .Input = inputAmount,
+            .Output = output
+        }
+
+        Dim resp = Await client.WithdrawFundsV2Async(req).ConfigureAwait(False)
+        Return resp.ExchangeTaskId
+    End Function
+
     Public Shared Async Function BurnCoin(coin As CryptoCoin, address As String, amount As Decimal, id As String) As Task(Of Integer)
         Dim client As New ExchangeService.TokensExchangeServiceClient()
         Dim req As New BurnTokensRequest
@@ -1185,6 +1215,12 @@ Public Class Crypto
         Dim accessor = ResolveChainAccessor(coin, extData)
         Return accessor IsNot Nothing
     End Function
+
+    Public Shared Function CreateExchangeService() As TokensExchangeServiceClient
+        Dim ec = New ExchangeService.TokensExchangeServiceClient()
+        Return ec
+    End Function
+
 End Class
 
 <Serializable>

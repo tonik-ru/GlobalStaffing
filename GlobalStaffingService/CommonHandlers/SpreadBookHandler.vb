@@ -1,54 +1,55 @@
 ﻿Option Strict On
 Imports System.Data.SqlClient
 Imports GlobalStaffing
+Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto
 
-<WorkingPeriod(300)>
+<WorkingPeriod(60)>
 Public Class SpreadBookHandler
     Inherits CommonHandlerBase
 
-    Private ReceivingCustomerId As Integer = 151
-    Private ReceivingBBwallet As String = "0x79f17E9A35c5e8F981aAd7639c2840CaAb550FA0"
+    Private receivingCustomerId As Integer = 151
+    Private receivingBBwallet As String = "0x79f17E9A35c5e8F981aAd7639c2840CaAb550FA0"
+    Private pool As ReservePool
+    Private Shared nextRunDate As DateTime = DateTime.MinValue
 
     Protected Overrides Async Function RunAsync() As Task
         Try
-            Dim DS As DataSet
-            DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetSpreadBook", Nothing).ConfigureAwait(False)
+            If DateTime.Now < nextRunDate Then Return
 
-            Dim incomes = DS.Tables(0).Select.Select(Function(x)
-                                                         Return New income With {.coinAmount = CDec(x("coinAmount")),
+            Dim ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetSpreadBook", Nothing)
+
+            Dim newIncomes = ds.Tables(0).Select.Select(Function(x)
+                                                            Return New income With {.coinAmount = CDec(x("coinAmount")),
                                                                                 .coinCode = x("coinCode").ToString,
                                                                                 .exchangeAccountID = CInt(x("exchangeAccountID")),
                                                                                 .themeID = CInt(x("themeID"))}
-                                                     End Function).ToList
+                                                        End Function).ToList
 
-            For Each i In incomes
+            Dim incomes = ds.Tables(1).Select.Select(Function(x) New income(x)).ToList()
+
+            For Each i In newIncomes
                 i.usdAmount = Await GlobalStaffing.CoinRates.ConvertAmountAsync(i.coinCode, "USD", i.coinAmount)
-                If i.usdAmount > 50 Then
+                If i.usdAmount > 500 Then
                     Await ProcessStep1(i)
+                    incomes.Add(i)
                 End If
             Next
 
-            incomes.AddRange(DS.Tables(1).Select.Select(Function(x)
-                                                            Return New income With {.coinAmount = CDec(x("coinAmount")) * -1,
-                                                                                .coinCode = x("coinCode").ToString,
-                                                                                .exchangeAccountID = CInt(x("exchangeAccountID")),
-                                                                                .themeID = CInt(x("themeID")),
-                                                                                .withdrawID = CInt(x("id")),
-                                                                                .exchangeTaskID = GlobalStaffing.Common.ConvertInteger(x("exchangeTaskID")),
-                                                                                .bbBookID = GlobalStaffing.Common.ConvertInteger(x("bbBookID"))}
-                                                        End Function).ToList)
-            For Each i In incomes
-                If i.withdrawID > 0 AndAlso i.exchangeTaskID = 0 Then
-                    Await ProcessStep2(i)
-                End If
-            Next
 
             For Each i In incomes
-                If i.exchangeTaskID > 0 Then
-                    Await ProcessStep3(i)
-                End If
+                If Not Await ProcessStep2(i) Then Continue For
+
+                If Not Await ProcessStep3(i) Then Continue For
+
+                Await ProcessStep4(i)
             Next
+
+            'if we didn't have any incomes, do not run handler for next 12 hrs
+            'handler will work every 12 hrs
+            If Not incomes.Any() Then
+                nextRunDate = DateTime.Now.AddHours(12)
+            End If
 
         Catch ex As AggregateException
             For Each e In ex.InnerExceptions
@@ -72,72 +73,137 @@ Public Class SpreadBookHandler
         pList.Add(New SqlParameter("@currentStatus", eTransactionStatus.Unknown))
         Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveSpreadBook", pList.ToArray)
 
-        I.withdrawID = CInt(DT.Rows(0).Item("id"))
+        I.id = CInt(DT.Rows(0).Item("id"))
 
         Return True
     End Function
 
-    Private Async Function ProcessStep2(I As income) As Task(Of Boolean)
-        Dim coin = CoinList.FindCoin(I.coinCode)
-        Dim bbCoin = CoinList.FindCoin(coin.bbCoinCode, "BB")
-        I.exchangeTaskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, ReceivingBBwallet, I.coinAmount, "SpreadMint-" & I.withdrawID)
-
-        Dim pList As New List(Of SqlParameter)
-        pList.Add(New SqlParameter("@id", I.withdrawID))
-        pList.Add(New SqlParameter("@currentStatus", eTransactionStatus.Processing))
-        pList.Add(New SqlParameter("@exchangeTaskID", I.exchangeTaskID))
-        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveSpreadBook", pList.ToArray)
-
-
-        pList.Clear()
-        pList.Add(New SqlParameter("@id", -1L))
-        pList.Add(New SqlParameter("@customerID", ReceivingCustomerId))
-        pList.Add(New SqlParameter("@opCode", 1)) 'eBBOpCode.Mint
-        pList.Add(New SqlParameter("@coinCode", bbCoin.CoinCode))
-        pList.Add(New SqlParameter("@address", ReceivingBBwallet))
-        pList.Add(New SqlParameter("@amount", I.coinAmount))
-        pList.Add(New SqlParameter("@taskID", I.exchangeTaskID))
-        pList.Add(New SqlParameter("@txID", "SpreadMint-" & I.withdrawID))
-        pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
-        Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray)
-        I.bbBookID = CInt(DT.Rows(0)("id"))
-
-        Return True
-    End Function
-
-    Private Async Function ProcessStep3(I As income) As Task(Of Boolean)
-        Dim resp = Await GlobalStaffingCrypto.Crypto.GetMintTokensTaskResult(I.exchangeTaskID)
-
-        If resp.IsFinished Then
-            Dim pList As New List(Of SqlParameter)
-            pList.Add(New SqlParameter("@id", I.bbBookID))
-            pList.Add(New SqlParameter("@confirmStatus", If(resp.IsSuccessful, eTransactionStatus.Complete, eTransactionStatus.Cancelled)))
-            pList.Add(New SqlParameter("@opTxId", resp.TxId))
-            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray)
-
-            pList.Clear()
-            pList.Add(New SqlParameter("@id", I.withdrawID))
-            pList.Add(New SqlParameter("@currentStatus", If(resp.IsSuccessful, eTransactionStatus.Complete, eTransactionStatus.Cancelled)))
-            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveSpreadBook", pList.ToArray)
-
-            If Not resp.IsSuccessful Then
-                Logger.Log("SpreadBookHandler.ProcessStep3", $"Spread Mint failed. taskID: {I.exchangeTaskID } / spreadID: {I.withdrawID} / bbBooID: {I.bbBookID}")
-            End If
+    Private Async Function ProcessStep3(i As income) As Task(Of Boolean)
+        If i.exchangeAccountID > 0 Then
+            If Not Await IsWithdrawalFinished(i) Then Return False
         End If
 
+        If i.bbBookID > 0 Then
+            Return True
+        End If
+
+        Dim coin = CoinList.FindCoin(i.coinCode)
+        Dim bbCoin = CoinList.FindCoin(coin.bbCoinCode, "BB")
+        i.mintTaskId = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, receivingBBwallet, i.coinAmount, "SpreadMint-" & i.id)
+        'I.exchangeTaskID = I.mintTaskId
+
+        Dim pl = ParametersList.Create("@id", -1L) _
+            .Add("@customerID", receivingCustomerId) _
+            .Add("@opCode", 1) _ 'eBBOpCode.Mint
+            .Add("@coinCode", bbCoin.CoinCode) _
+            .Add("@address", receivingBBwallet) _
+            .Add("@amount", i.coinAmount) _
+            .Add("@taskID", i.mintTaskId) _
+            .Add("@txID", "SpreadMint-" & i.id) _
+            .Add("@confirmStatus", eTransactionStatus.Processing)
+        Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pl)
+        i.bbBookID = CInt(DT.Rows(0)("id"))
+
+        pl = ParametersList.Create("@id", i.id) _
+            .Add("@currentStatus", eTransactionStatus.Processing) _
+            .Add("@bbBookID", i.bbBookID)
+        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveSpreadBook", pl)
+
         Return True
+    End Function
+
+    Private Async Function ProcessStep4(I As income) As Task(Of Boolean)
+        Dim resp = Await GlobalStaffingCrypto.Crypto.GetMintTokensTaskResult(I.exchangeTaskID)
+
+        If Not resp.IsFinished Then
+            Return False
+        End If
+
+        Dim pList As New List(Of SqlParameter)
+        pList.Add(New SqlParameter("@id", I.bbBookID))
+        pList.Add(New SqlParameter("@confirmStatus", If(resp.IsSuccessful, eTransactionStatus.Complete, eTransactionStatus.Cancelled)))
+        pList.Add(New SqlParameter("@opTxId", resp.TxId))
+        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray)
+
+        Dim pl = ParametersList.Create("@id", I.id) _
+                .Add("@currentStatus", If(resp.IsSuccessful, eTransactionStatus.Complete, eTransactionStatus.Cancelled))
+        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveSpreadBook", pl)
+
+        If Not resp.IsSuccessful Then
+            Logger.Log("SpreadBookHandler.ProcessStep4", $"Spread Mint failed. taskID: {I.exchangeTaskID } / spreadID: {I.id} / bbBooID: {I.bbBookID}")
+        End If
+        Return True
+    End Function
+
+    'create withdrawal tasks on exchange if needed
+    Private Async Function ProcessStep2(i As income) As Task(Of Boolean)
+        'if we do not need to withdraw or already done, return
+        If i.exchangeAccountID = 0 OrElse i.withdrawTaskId > 0 Then
+            Return True
+        End If
+
+        If pool Is Nothing Then
+            Dim custService = Biz.Services.ServiceFactory.GetCustomerService()
+            Dim dstCustomer = Await custService.GetById(receivingCustomerId)
+            pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(dstCustomer.ReserveID)
+        End If
+
+        Dim coin = CoinList.FindCoin(i.coinCode)
+        Dim defaultWallet = ReservePoolMgr.GetPoolConsolidationWallet(pool, i.coinCode, coin.Network)
+        Dim wtId = Await GlobalStaffingCrypto.Crypto.WithdrawFundsV2(i.exchangeAccountID, $"SpreadWithdrawal-{i.id}", defaultWallet.address, i.coinAmount, receivingCustomerId, coin, coin, coin)
+
+        i.withdrawTaskId = wtId
+        Dim pl = ParametersList.Create("@id", i.id) _
+            .Add("@withdrawTaskId", wtId) _
+            .Add("@currentStatus", i.currentStatus)
+        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveSpreadBook", pl)
+
+        'we return false because we do not want to process next step right now (it will not be ready yet, so its useless)
+        'so on next run we return true
+        Return False
+    End Function
+
+    Private Async Function IsWithdrawalFinished(i As income) As Task(Of Boolean)
+        Dim status = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(i.withdrawTaskId, False)
+        If status.Status = ExchangeTaskStatus.StatusCompleted Then
+            Return True
+        Else
+            If status.Status = ExchangeTaskStatus.StatusCancelled Then
+                Logger.Log("SpreadBookHandler.IsWithdrawalFinished", $"Spread Withdrawal failed. taskID: {i.withdrawTaskId} / spreadID: {i.id}")
+            End If
+            Return False
+        End If
     End Function
 
     Private Class income
+        Public Sub New()
+
+        End Sub
+
+        Public Sub New(r As DataRow)
+            coinAmount = CDec(r("coinAmount")) * -1
+            coinCode = r("coinCode").ToString
+            exchangeAccountID = CInt(r("exchangeAccountID"))
+            themeID = CInt(r("themeID"))
+            id = CInt(r("id"))
+            exchangeTaskID = GlobalStaffing.Common.ConvertInteger(r("exchangeTaskID"))
+            bbBookID = GlobalStaffing.Common.ConvertInteger(r("bbBookID"))
+            withdrawTaskId = GlobalStaffing.Common.ConvertInteger(r("withdrawTaskId"))
+            mintTaskId = GlobalStaffing.Common.ConvertInteger(r("mintTaskId"))
+            currentStatus = DirectCast(GlobalStaffing.Common.ConvertInteger(r("currentStatus")), eTransactionStatus)
+        End Sub
+
         Public Property exchangeAccountID As Integer
         Public Property themeID As Integer
         Public Property coinAmount As Decimal
         Public Property coinCode As String
         Public Property usdAmount As Decimal
-
-        Public Property withdrawID As Integer
+        Public Property id As Integer
         Public Property exchangeTaskID As Integer
         Public Property bbBookID As Integer
+        Public Property withdrawTaskId As Integer
+        Public Property mintTaskId As Integer
+        Public Property currentStatus As eTransactionStatus
     End Class
 End Class
 

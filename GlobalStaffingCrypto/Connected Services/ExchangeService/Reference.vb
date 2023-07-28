@@ -9397,6 +9397,148 @@ Namespace ExchangeService
         End Sub
     End Class
     
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="WithdrawFundsV2Request", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class WithdrawFundsV2Request
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private AccountIdField As Integer
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ExternalTaskIdField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private InputField As ExchangeService.AssetAmount
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private OutputField As ExchangeService.AssetOutput
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property AccountId() As Integer
+            Get
+                Return Me.AccountIdField
+            End Get
+            Set
+                If (Me.AccountIdField.Equals(value) <> true) Then
+                    Me.AccountIdField = value
+                    Me.RaisePropertyChanged("AccountId")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ExternalTaskId() As String
+            Get
+                Return Me.ExternalTaskIdField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.ExternalTaskIdField, value) <> true) Then
+                    Me.ExternalTaskIdField = value
+                    Me.RaisePropertyChanged("ExternalTaskId")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Input() As ExchangeService.AssetAmount
+            Get
+                Return Me.InputField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.InputField, value) <> true) Then
+                    Me.InputField = value
+                    Me.RaisePropertyChanged("Input")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Output() As ExchangeService.AssetOutput
+            Get
+                Return Me.OutputField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.OutputField, value) <> true) Then
+                    Me.OutputField = value
+                    Me.RaisePropertyChanged("Output")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="WithdrawFundsV2Result", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class WithdrawFundsV2Result
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ExchangeTaskIdField As Integer
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ExchangeTaskId() As Integer
+            Get
+                Return Me.ExchangeTaskIdField
+            End Get
+            Set
+                If (Me.ExchangeTaskIdField.Equals(value) <> true) Then
+                    Me.ExchangeTaskIdField = value
+                    Me.RaisePropertyChanged("ExchangeTaskId")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0"),  _
      System.ServiceModel.ServiceContractAttribute(ConfigurationName:="ExchangeService.ITokensExchangeService")>  _
     Public Interface ITokensExchangeService
@@ -9642,6 +9784,12 @@ Namespace ExchangeService
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/MapTransactionToInvoice", ReplyAction:="http://tempuri.org/ITokensExchangeService/MapTransactionToInvoiceResponse")>  _
         Function MapTransactionToInvoiceAsync(ByVal req As ExchangeService.MapTransactionToInvoiceRequest) As System.Threading.Tasks.Task
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/WithdrawFundsV2", ReplyAction:="http://tempuri.org/ITokensExchangeService/WithdrawFundsV2Response")>  _
+        Function WithdrawFundsV2(ByVal req As ExchangeService.WithdrawFundsV2Request) As ExchangeService.WithdrawFundsV2Result
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/WithdrawFundsV2", ReplyAction:="http://tempuri.org/ITokensExchangeService/WithdrawFundsV2Response")>  _
+        Function WithdrawFundsV2Async(ByVal req As ExchangeService.WithdrawFundsV2Request) As System.Threading.Tasks.Task(Of ExchangeService.WithdrawFundsV2Result)
     End Interface
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")>  _
@@ -9993,6 +10141,14 @@ Namespace ExchangeService
         
         Public Function MapTransactionToInvoiceAsync(ByVal req As ExchangeService.MapTransactionToInvoiceRequest) As System.Threading.Tasks.Task Implements ExchangeService.ITokensExchangeService.MapTransactionToInvoiceAsync
             Return MyBase.Channel.MapTransactionToInvoiceAsync(req)
+        End Function
+        
+        Public Function WithdrawFundsV2(ByVal req As ExchangeService.WithdrawFundsV2Request) As ExchangeService.WithdrawFundsV2Result Implements ExchangeService.ITokensExchangeService.WithdrawFundsV2
+            Return MyBase.Channel.WithdrawFundsV2(req)
+        End Function
+        
+        Public Function WithdrawFundsV2Async(ByVal req As ExchangeService.WithdrawFundsV2Request) As System.Threading.Tasks.Task(Of ExchangeService.WithdrawFundsV2Result) Implements ExchangeService.ITokensExchangeService.WithdrawFundsV2Async
+            Return MyBase.Channel.WithdrawFundsV2Async(req)
         End Function
     End Class
 End Namespace
