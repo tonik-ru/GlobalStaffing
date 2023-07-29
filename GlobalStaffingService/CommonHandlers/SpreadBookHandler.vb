@@ -30,7 +30,7 @@ Public Class SpreadBookHandler
 
             For Each i In newIncomes
                 i.usdAmount = Await GlobalStaffing.CoinRates.ConvertAmountAsync(i.coinCode, "USD", i.coinAmount)
-                If i.usdAmount > 500 Then
+                If i.usdAmount > 100 Then
                     Await ProcessStep1(i)
                     incomes.Add(i)
                 End If
