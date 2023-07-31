@@ -150,7 +150,7 @@ Public Class SpreadBookHandler
         i.withdrawTaskId = wtId
         Dim pl = ParametersList.Create("@id", i.id) _
             .Add("@withdrawTaskId", wtId) _
-            .Add("@currentStatus", i.currentStatus)
+            .Add("@currentStatus", eTransactionStatus.Pending)
         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveSpreadBook", pl)
 
         'we return false because we do not want to process next step right now (it will not be ready yet, so its useless)
