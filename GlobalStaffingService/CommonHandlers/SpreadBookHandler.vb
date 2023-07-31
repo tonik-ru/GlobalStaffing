@@ -74,17 +74,26 @@ Public Class SpreadBookHandler
     End Function
 
     Private Async Function ProcessStep3(i As income) As Task(Of Boolean)
+        Dim coinAmount = i.coinAmount
+        Dim coinCode = i.coinCode
         If i.exchangeAccountID > 0 Then
-            If Not Await IsWithdrawalFinished(i) Then Return False
+            Dim status = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(i.withdrawTaskId, False)
+            If status.Status = ExchangeTaskStatus.StatusCancelled Then
+                Logger.Log("SpreadBookHandler.IsWithdrawalFinished", $"Spread Withdrawal failed. taskID: {i.withdrawTaskId} / spreadID: {i.id}")
+            ElseIf status.Status <> ExchangeTaskStatus.StatusCompleted Then
+                Return False
+            End If
+            coinAmount = status.SentAmount
+            coinCode = status.WithdrawCurrency
         End If
 
         If i.bbBookID > 0 Then
             Return True
         End If
 
-        Dim coin = CoinList.FindCoin(i.coinCode)
+        Dim coin = CoinList.FindCoin(coinCode)
         Dim bbCoin = CoinList.FindCoin(coin.bbCoinCode, "BB")
-        i.mintTaskId = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, receivingBBwallet, i.coinAmount, "SpreadMint-" & i.id)
+        i.mintTaskId = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, receivingBBwallet, coinAmount, "SpreadMint-" & i.id)
         'I.exchangeTaskID = I.mintTaskId
 
         Dim pl = ParametersList.Create("@id", -1L) _
@@ -92,7 +101,7 @@ Public Class SpreadBookHandler
             .Add("@opCode", 1) _ 'eBBOpCode.Mint
             .Add("@coinCode", bbCoin.CoinCode) _
             .Add("@address", receivingBBwallet) _
-            .Add("@amount", i.coinAmount) _
+            .Add("@amount", coinAmount) _
             .Add("@taskID", i.mintTaskId) _
             .Add("@txID", "SpreadMint-" & i.id) _
             .Add("@confirmStatus", eTransactionStatus.Processing)
