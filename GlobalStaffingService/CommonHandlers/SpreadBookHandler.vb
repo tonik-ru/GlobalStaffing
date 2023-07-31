@@ -14,54 +14,45 @@ Public Class SpreadBookHandler
     Private Shared nextRunDate As DateTime = DateTime.MinValue
 
     Protected Overrides Async Function RunAsync() As Task
-        Try
-            If DateTime.Now < nextRunDate Then Return
+        If DateTime.Now < nextRunDate Then Return
 
-            Dim ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetSpreadBook", Nothing)
+        Dim ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetSpreadBook", Nothing)
 
-            Dim newIncomes = ds.Tables(0).Select.Select(Function(x)
-                                                            Return New income With {.coinAmount = CDec(x("coinAmount")),
+        Dim newIncomes = ds.Tables(0).Select.Select(Function(x)
+                                                        Return New income With {.coinAmount = CDec(x("coinAmount")),
                                                                                 .coinCode = x("coinCode").ToString,
                                                                                 .exchangeAccountID = CInt(x("exchangeAccountID")),
                                                                                 .themeID = CInt(x("themeID"))}
-                                                        End Function).ToList
+                                                    End Function).ToList
 
-            Dim incomes = ds.Tables(1).Select.Select(Function(x) New income(x)).ToList()
+        Dim incomes = ds.Tables(1).Select.Select(Function(x) New income(x)).ToList()
 
-            For Each i In newIncomes
-                i.usdAmount = Await GlobalStaffing.CoinRates.ConvertAmountAsync(i.coinCode, "USD", i.coinAmount)
-                If i.usdAmount > 100 Then
-                    Await ProcessStep1(i)
-                    incomes.Add(i)
-                End If
-            Next
-
-
-            For Each i In incomes
-                Try
-                    If Not Await ProcessStep2(i) Then Continue For
-
-                    If Not Await ProcessStep3(i) Then Continue For
-
-                    Await ProcessStep4(i)
-                Catch ex As Exception
-                    Logger.Log($"SpreadBookHandler.RunAsync - SpreadBookId: {i.id}", ex)
-                End Try
-            Next
-
-            'if we didn't have any incomes, do not run handler for next 12 hrs
-            'handler will work every 12 hrs
-            If Not incomes.Any() Then
-                nextRunDate = DateTime.Now.AddHours(12)
+        For Each i In newIncomes
+            i.usdAmount = Await GlobalStaffing.CoinRates.ConvertAmountAsync(i.coinCode, "USD", i.coinAmount)
+            If i.usdAmount > 100 Then
+                Await ProcessStep1(i)
+                incomes.Add(i)
             End If
+        Next
 
-        Catch ex As AggregateException
-            For Each e In ex.InnerExceptions
-                Logger.Log("SpreadBookHandler.RunAsync", e)
-            Next
-        Catch ex As Exception
-            Logger.Log("SpreadBookHandler.RunAsync", ex)
-        End Try
+
+        For Each i In incomes
+            Try
+                If Not Await ProcessStep2(i) Then Continue For
+
+                If Not Await ProcessStep3(i) Then Continue For
+
+                Await ProcessStep4(i)
+            Catch ex As Exception
+                Logger.Log($"SpreadBookHandler.RunAsync - SpreadBookId: {i.id}", ex)
+            End Try
+        Next
+
+        'if we didn't have any incomes, do not run handler for next 12 hrs
+        'handler will work every 12 hrs
+        If Not incomes.Any() Then
+            nextRunDate = DateTime.Now.AddHours(12)
+        End If
     End Function
 
     Private Async Function ProcessStep1(I As income) As Task(Of Boolean)
