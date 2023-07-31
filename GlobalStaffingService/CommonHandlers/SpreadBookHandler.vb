@@ -38,11 +38,15 @@ Public Class SpreadBookHandler
 
 
             For Each i In incomes
-                If Not Await ProcessStep2(i) Then Continue For
+                Try
+                    If Not Await ProcessStep2(i) Then Continue For
 
-                If Not Await ProcessStep3(i) Then Continue For
+                    If Not Await ProcessStep3(i) Then Continue For
 
-                Await ProcessStep4(i)
+                    Await ProcessStep4(i)
+                Catch ex As Exception
+                    Logger.Log($"SpreadBookHandler.RunAsync - SpreadBookId: {i.id}", ex)
+                End Try
             Next
 
             'if we didn't have any incomes, do not run handler for next 12 hrs
@@ -113,7 +117,7 @@ Public Class SpreadBookHandler
     End Function
 
     Private Async Function ProcessStep4(I As income) As Task(Of Boolean)
-        Dim resp = Await GlobalStaffingCrypto.Crypto.GetMintTokensTaskResult(I.exchangeTaskID)
+        Dim resp = Await GlobalStaffingCrypto.Crypto.GetMintTokensTaskResult(I.mintTaskId)
 
         If Not resp.IsFinished Then
             Return False
