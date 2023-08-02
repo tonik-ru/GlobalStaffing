@@ -912,7 +912,7 @@ Public Class restTransactions
                             If avail + Math.Abs(Math.Min(ActiveCustomer.feeReplenishMin, 0)) - req.fees < 0 Then
                                 avail = SessionBasket.CheckAvailableFunds(ActiveCustomer, ActiveCustomer.EntryWallet, 0, req.fees)
                                 If avail + Math.Abs(Math.Min(ActiveCustomer.feeReplenishMin, 0)) < 0 Then
-                                    output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughForFees").Replace("~FEE~", FormatCurrency(req.fees)), .Value3 = "<a href='#' onclick=''>Manage Gas Station</a>"})
+                                    output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughForFees").Replace("~FEE~", FormatCurrency(req.fees)), .Value3 = "cID-notEnoughForFees"})
                                 End If
                             End If
                         End If
