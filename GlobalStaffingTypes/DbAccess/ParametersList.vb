@@ -4,6 +4,11 @@ Imports System.Data.SqlClient
 Namespace DbAccess
     Public Class ParametersList
         Public Property ParamsList As List(Of SqlParameter) = New List(Of SqlParameter)()
+
+        Public Sub New()
+
+        End Sub
+
         Public Function ToArray() As SqlParameter()
             Return ParamsList.ToArray()
         End Function

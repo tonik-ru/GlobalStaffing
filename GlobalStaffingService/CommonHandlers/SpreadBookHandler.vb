@@ -56,17 +56,19 @@ Public Class SpreadBookHandler
     End Function
 
     Private Async Function ProcessStep1(I As income) As Task(Of Boolean)
-        Dim pList As New List(Of SqlParameter)
-        pList.Add(New SqlParameter("@entryType", 2))
-        pList.Add(New SqlParameter("@transactionID", DBNull.Value))
-        pList.Add(New SqlParameter("@coinCode", I.coinCode))
-        pList.Add(New SqlParameter("@coinAmount", I.coinAmount * -1))
-        pList.Add(New SqlParameter("@fiatAmount", I.usdAmount))
-        pList.Add(New SqlParameter("@exchangeAccountID", I.exchangeAccountID))
-        pList.Add(New SqlParameter("@exchangeTaskID", DBNull.Value))
-        pList.Add(New SqlParameter("@themeID", I.themeID))
-        pList.Add(New SqlParameter("@currentStatus", eTransactionStatus.Unknown))
-        Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveSpreadBook", pList.ToArray)
+        Dim coin = CoinList.FindCoin(I.coinCode)
+        I.coinAmount = Biz.Services.MathUtils.TruncateAmount(I.coinAmount, coin.Decimals)
+
+        Dim pList = ParametersList.Create("@entryType", 2) _
+            .Add("@transactionID", DBNull.Value) _
+            .Add("@coinCode", I.coinCode) _
+            .Add("@coinAmount", I.coinAmount * -1) _
+            .Add("@fiatAmount", I.usdAmount) _
+            .Add("@exchangeAccountID", I.exchangeAccountID) _
+            .Add("@exchangeTaskID", DBNull.Value) _
+            .Add("@themeID", I.themeID) _
+            .Add("@currentStatus", eTransactionStatus.Unknown)
+        Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveSpreadBook", pList)
 
         I.id = CInt(DT.Rows(0).Item("id"))
 
@@ -123,11 +125,10 @@ Public Class SpreadBookHandler
             Return False
         End If
 
-        Dim pList As New List(Of SqlParameter)
-        pList.Add(New SqlParameter("@id", I.bbBookID))
-        pList.Add(New SqlParameter("@confirmStatus", If(resp.IsSuccessful, eTransactionStatus.Complete, eTransactionStatus.Cancelled)))
-        pList.Add(New SqlParameter("@opTxId", resp.TxId))
-        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray)
+        Dim pList = ParametersList.Create("@id", I.bbBookID) _
+            .Add("@confirmStatus", If(resp.IsSuccessful, eTransactionStatus.Complete, eTransactionStatus.Cancelled)) _
+            .Add("@opTxId", resp.TxId)
+        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList)
 
         Dim pl = ParametersList.Create("@id", I.id) _
                 .Add("@currentStatus", If(resp.IsSuccessful, eTransactionStatus.Complete, eTransactionStatus.Cancelled))

@@ -23,6 +23,7 @@ Public Class ReserveHandler
 
     Private Shared lastRunDate As DateTime
     Private Shared previousTransferRequests As List(Of WalletTransferRequest) = New List(Of WalletTransferRequest)()
+    Private Shared _jsCache As NamedCache = ServiceFactory.GetJsonCache()
 
     Private pendingFromWallets As List(Of String) = New List(Of String)()
     Private pendingToWallets As List(Of Integer) = New List(Of Integer)()
@@ -38,6 +39,7 @@ Public Class ReserveHandler
     Private cts As ConsolidationTransactionService = ServiceFactory.GetConsolidationTransactionService()
     Private pendingConsolidations As List(Of ConsolidationTransaction) = New List(Of ConsolidationTransaction)()
     Private masterWallet As ReserveWallet
+    Private needRefreshAllWallets As Boolean
 
     Protected Overrides Async Function RunAsync() As Task
 
@@ -195,6 +197,8 @@ Public Class ReserveHandler
 
         Dim networksToProcess = New List(Of String)()
         walletBlocks = Await GetWalletsBlocks().ConfigureAwait(False)
+        Init()
+        needRefreshAllWallets = NeedFullRefresh()
 
         For Each tmpP In pools
             Dim rulesToProcess = New List(Of ReserveRule)()
@@ -259,6 +263,10 @@ Public Class ReserveHandler
         For Each tr In transferReq
             Await ProcessTransferRequest(tr).ConfigureAwait(False)
         Next
+
+        If needRefreshAllWallets Then
+            SetFullRefreshDone()
+        End If
     End Function
 
     Private Async Function ProcessConsolidationForRule(p As ReservePool, r As ReserveRule) As Task(Of List(Of WalletTransferRequest))
@@ -268,22 +276,17 @@ Public Class ReserveHandler
 
         'token may be nothing for CustomerApp source
         'and we can't have immediate tasks for such rules
-        Logger.Info("ReserveHandler.ProcessConsolidationForRule", $"RuleId: {r.Id}. Start", instanceId)
         Dim token = Await etherTokenService.ResolveEtherTokenAsync(r.CoinCode, r.Network).ConfigureAwait(False)
         Dim immediateTasks = allImmediateTasks.Where(Function(x) token IsNot Nothing AndAlso x.TokenId = token.Id AndAlso x.IsFinished AndAlso x.UsedMasterWallet).ToList()
 
-        Logger.Info("ReserveHandler.GetTransferRequestsToMasterWallet", $"RuleId: {r.Id}. Start", instanceId)
         Dim convReq = Await GetTransferRequestsToMasterWallet(p, r, immediateTasks).ConfigureAwait(False)
         transferReq.AddRange(convReq)
-        Logger.Info("ReserveHandler.GetTransferRequestsToMasterWallet", $"RuleId: {r.Id}. Done", instanceId)
 
         convReq = Await GetConsolidationsTransferRequests(p, r).ConfigureAwait(False)
         transferReq.AddRange(convReq)
-        Logger.Info("ReserveHandler.GetConsolidationsTransferRequests", $"RuleId: {r.Id}. Done", instanceId)
 
         convReq = Await GetTransferRequestsFromMasterWallet(p, r, immediateTasks).ConfigureAwait(False)
         transferReq.AddRange(convReq)
-        Logger.Info("ReserveHandler.GetTransferRequestsFromMasterWallet", $"RuleId: {r.Id}. Done", instanceId)
 
         Return transferReq
     End Function
@@ -710,9 +713,7 @@ Public Class ReserveHandler
     Private Async Function ProcessForcedConsolidations() As Task(Of Boolean)
         Dim someWorkDone = False
 
-        Logger.Info("ReserveHandler.GetReserveConversionTasks", "Start", instanceId)
         allImmediateTasks = ReservePoolMgr.GetReserveConversionTasks()
-        Logger.Info("ReserveHandler.GetReserveConversionTasks", "Done", instanceId)
 
         Dim tasks = allImmediateTasks
         Dim notFinishedTasks = tasks.Where(Function(x) x.IsFinished = False)
@@ -962,7 +963,6 @@ Public Class ReserveHandler
     End Function
 
     Private Async Function RefreshBalancesForCoin(pool As ReservePool, coin As CryptoCoin) As Task
-        'Dim poolWallets = GetPoolWallets(pool, coin)
         Dim poolWallets = Await GetWalletsToRefresh(pool, coin, True).ConfigureAwait(False)
         Dim sw = Stopwatch.StartNew()
         For Each w In poolWallets
@@ -1133,10 +1133,27 @@ Public Class ReserveHandler
     End Function
 
     Private Async Function GetWalletsToRefresh(pool As ReservePool, coin As CryptoCoin, includePreferred As Boolean) As Task(Of List(Of ReserveWallet))
-        Dim prws = Await GetPendingWalletsToRefresh(coin.Network).ConfigureAwait(False)
         Dim poolWallets = GetPoolWallets(pool, coin)
+        If needRefreshAllWallets Then Return poolWallets
+
+        Dim prws = Await GetPendingWalletsToRefresh(coin.Network).ConfigureAwait(False)
         Dim res = poolWallets.Where(Function(x) prws.Any(Function(y) String.Compare(x.address, y.Address, True) = 0 AndAlso String.Compare(x.coinCode, y.CoinCode, True) = 0) OrElse (includePreferred AndAlso x.Preferred > 0)).ToList()
         Return res
     End Function
 
+    Private Function NeedFullRefresh() As Boolean
+        Return Not _jsCache.Contains("CRW_FullRefresh")
+    End Function
+
+    Private Sub SetFullRefreshDone()
+        'refresh all balances once in 30 days
+        _jsCache.Insert("CRW_FullRefresh", DateTime.Now, New CreatePolicy(60 * 24 * 30, True), True, False)
+    End Sub
+
+    Private Sub Init()
+        If Not _jsCache.Contains("RH_Init") Then
+            _jsCache.Insert("RH_Init", DateTime.Now, New CreatePolicy(60 * 24 * 30, True), True, False)
+            _jsCache.Insert("CRW_FullRefresh", DateTime.Now, New CreatePolicy(60 * 24 * 30, True), True, False)
+        End If
+    End Sub
 End Class

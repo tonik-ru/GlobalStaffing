@@ -538,9 +538,9 @@ Namespace BlockchainAccess.Bitcoin
             Dim client = GetRpcClient()
             Dim height = Await Executor.ExecuteWithRetryAsync(Function() GetBlockCount(), 3).ConfigureAwait(False)
             Dim response = Await client.SendCommandAsync("getblockstats", height).ConfigureAwait(False)
-            Dim p0 = CDec(response.Result("feerate_percentiles")(0))
-            Dim p1 = CDec(response.Result("feerate_percentiles")(1))
-            Dim p3 = CDec(response.Result("feerate_percentiles")(3))
+            Dim p0 = CDec(response.Result("feerate_percentiles")(1))
+            Dim p1 = CDec(response.Result("feerate_percentiles")(2))
+            Dim p3 = CDec(response.Result("feerate_percentiles")(4))
 
             Dim output As New Dictionary(Of String, BigInteger)
             output.Add($"safeLow", New BigInteger(CULng(Math.Floor(p0 * 0.8))))
