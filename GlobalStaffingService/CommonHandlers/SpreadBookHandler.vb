@@ -82,6 +82,7 @@ Public Class SpreadBookHandler
             Dim status = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(i.withdrawTaskId, False)
             If status.Status = ExchangeTaskStatus.StatusCancelled Then
                 Logger.Log("SpreadBookHandler.IsWithdrawalFinished", $"Spread Withdrawal failed. taskID: {i.withdrawTaskId} / spreadID: {i.id}")
+                Return False
             ElseIf status.Status <> ExchangeTaskStatus.StatusCompleted Then
                 Return False
             End If
