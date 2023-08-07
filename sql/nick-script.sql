@@ -6123,8 +6123,11 @@ AS
 			insert into customerAccountBalance (accountID,transactionID,balance)
 			select @withdrawWalletID,@newid, dbo.fAvailableBalanace(@customerID,@fromWallet, 0) - isnull(@amountFiat,0) 
 		*/
-		select @newid id, @id oldID
 
+		if exists(select 1 from customerTransferRule where appGroupID = @toGroupID and deleteDate is null and maxBalanceFiat = 0 and minBalanceFiat = 0)
+			update customerTransferRule set lastCheckDate=DATEADD(day,-1,getdate()) where appGroupID = @toGroupID and deleteDate is null and maxBalanceFiat = 0 and minBalanceFiat = 0
+
+		select @newid id, @id oldID
 
 		select @incomingName 'incomename', t.url
 		from  customer c inner join theme t on c.themeID = t.id 
@@ -10313,7 +10316,7 @@ as
 	end
 GO
 
-ALTER   proc [dbo].[spSaveCustomerTransferRule]
+create or ALTER   proc [dbo].[spSaveCustomerTransferRule]
 @id int,
 @appGroupID int = NULL,
 @customerID int = NULL,
@@ -10324,7 +10327,8 @@ ALTER   proc [dbo].[spSaveCustomerTransferRule]
 @fundProfileID int = NULL,
 @invoiceLine nvarchar(200) = NULL,
 @updateBy int = NULL,
-@lastCheckDate datetime = NULL
+@lastCheckDate datetime = NULL,
+@versionStamp bigint = null
 as
 
 if @appGroupID = 0
@@ -10358,6 +10362,7 @@ begin
 		select @id = SCOPE_IDENTITY()
 	end
 	else
+	begin
 		update customerTransferRule set
 			minBalanceFiat = isnull(@minBalanceFiat,minBalanceFiat),
 			maxBalanceFiat = isnull(@maxBalanceFiat,maxBalanceFiat),
@@ -10365,9 +10370,20 @@ begin
 			fundAppGroupID = isnull(@fundAppGroupID,fundAppGroupID),
 			fundProfileID = isnull(@fundProfileID,fundProfileID),
 			invoiceLine = isnull(@invoiceLine,invoiceLine),
+			lastCheckDate = isnull(@lastCheckDate,lastCheckDate),
 			updateBy = isnull(@updateBy,updateBy),
 			updateDate = getdate()
 		where id = @id
+		and (@versionStamp is null or @versionStamp = versionStamp)
+		
+		if @@ROWCOUNT = 0
+		begin
+			declare @errMes nvarchar(max)
+			set @errMes = N'Rule information is outdated. ID:' + convert(varchar(20),@id)
+			RAISERROR (@errMes, 16, 1)
+			return -1
+		end
+	end
 end
 select 'id' = @id
 GO
@@ -10390,6 +10406,7 @@ as
 	from customerTransferRule r inner join customerAppGroup g on g.id = r.appGroupID 
 			inner join customerApp a on a.groupID = g.id and a.archiveDate is null and a.deleteDate is null
 	where r.deleteDate is null
-	and dateadd(hour,6,r.lastCheckDate) < getdate()
-GO
+	and dateadd(hour,6,isnull(r.lastCheckDate,'1/1/2000')) < getdate()
+	and appGroupID not in (select fromGroupID from transactions where confirmStatus in (1,4,5,6,7,8,9))
+	and (minBalanceFiat > 0 and appGroupID not in (select toGroupID from transactions where confirmStatus in (1,4,5,6,7,8,9)))
 GO

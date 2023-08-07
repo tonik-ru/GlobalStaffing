@@ -9,7 +9,7 @@ Imports Microsoft.Win32.SafeHandles
 Public Class TranferRuleHandler
     Inherits CommonHandlerBase
     Protected Overrides Async Function RunAsync() As Task
-        Return
+        'Return
 
         Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetCustomerTransferRules", Nothing)
         Dim rules = DT.Select().Select(Function(r) New appTransferRule(r)).ToList
@@ -35,7 +35,7 @@ Public Class TranferRuleHandler
                     monitoredCoin = (Await GetCoinList()).FindCoin(monitoredCoin.bbCoinCode, "BB")
                 End If
             Catch ex As Exception
-                Throw New Exception($"Error getting coin {monitoredApp.bankName}:{monitoredApp.Network} for appID:{monitoredApp?.ID}", ex)
+                Throw New Exception($"Error getting coin [{monitoredApp.bankName}]:[{monitoredApp.Network}] for appID:{monitoredApp?.ID}", ex)
             End Try
 
             Dim availableBalance As Decimal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(monitoredCoin.isBBNetwork, monitoredApp.bbWallet, monitoredApp.bankID), monitoredCoin)) / CDec(Math.Pow(10, monitoredCoin.Decimals))
@@ -58,7 +58,7 @@ Public Class TranferRuleHandler
                 inAmountCoin = Await GlobalStaffing.CoinRates.ConvertAmountAsync("USD", monitoredCoin.CoinCode, inAmountUSD)
             End If
 
-            If inAmountUSD <= 0 AndAlso outAmountUSD <= 0 Then
+            If inAmountUSD <= 0 AndAlso outAmountUSD <= 2 Then
                 Await MarkRuleChecked(rule)
                 Continue For
             End If
@@ -204,7 +204,7 @@ Public Class TranferRuleHandler
         Try
             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerTransferRule", params.ToArray)
         Catch ex As Exception
-            If ex.Message.Contains(" outdated") Then
+            If ex.ToString.Contains(" outdated") Then
                 Return True
             Else
                 Throw

@@ -537,7 +537,7 @@ Public Class IncomingTransactionHandler
                         Continue For
                     End Try
                 End If
-            ElseIf forwardWalletApp IsNot Nothing Then
+            ElseIf forwardWalletApp IsNot Nothing AndAlso 1 = 0 Then 'moved to transferRuleHandler
                 Dim toWalletApp = Apps.FirstOrDefault(Function(x) x.groupID = forwardWalletApp.forwardToGroupID)
                 pList.Clear()
                 pList.Add(New SqlParameter("@customerID", Customer.ID))
