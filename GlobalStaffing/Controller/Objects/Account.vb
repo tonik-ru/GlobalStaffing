@@ -1,4 +1,5 @@
 ﻿Imports System.Runtime.CompilerServices
+Imports GlobalStaffing.App
 
 <Serializable()>
 Public Class Account
@@ -441,6 +442,7 @@ Public Class Account
         Public Property isBB As Boolean
         Public Property isRemoveAllowed As Boolean
         Public Property forwardToGroupID As Integer
+        Public Property transferRule As App.AppTransferRule
         Public Property status As eStatus
 
         Public Property subAccounts As List(Of AccountView3)
@@ -480,6 +482,10 @@ Public Class Account
 
             If type = eAccountType.IncomeWallet OrElse type = eAccountType.StorageWallet Then
                 Dim App = SessionBasket.Apps.Select("id = " & appID)(0)
+                Dim row = App.GetChildRows("TransferRule").FirstOrDefault
+                If row IsNot Nothing Then
+                    transferRule = New AppTransferRule(row)
+                End If
                 forwardToGroupID = Common.ConvertInteger(App("forwardToGroupID"))
             End If
 

@@ -119,6 +119,37 @@ begin
 end
 go
 
+IF NOT EXISTS (SELECT * FROM sys.objects t WHERE t.object_id=OBJECT_ID('customerTransferRule'))
+begin
+	CREATE TABLE dbo.customerTransferRule
+		(
+		id int NOT NULL IDENTITY (1, 1),
+		appGroupID int NOT NULL,
+		customerID int NULL,
+		minBalanceFiat money NULL,
+		maxBalanceFiat money NULL,
+		transferAmountFiat money NULL,
+		fundAppGroupID int NULL,
+		fundProfileID int NULL,
+		invoiceLine nvarchar(200) NULL,
+		createDate datetime NULL,
+		createBy int NULL,
+		updateDate datetime NULL,
+		updateBy int NULL,
+		deleteDate datetime NULL,
+		lastCheckDate datetime NULL,
+		versionStamp timestamp NULL
+		)  ON [PRIMARY]
+	ALTER TABLE dbo.customerTransferRule ADD CONSTRAINT PK_customerTransferRule PRIMARY KEY CLUSTERED (id) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+	CREATE NONCLUSTERED INDEX IX_customerTransferRuleGroupID ON dbo.customerTransferRule (appGroupID) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+	CREATE NONCLUSTERED INDEX IX_customerTransferRuleCustomerID ON dbo.customerTransferRule (customerID, deleteDate) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+	ALTER TABLE dbo.customerTransferRule ADD CONSTRAINT FK_customerTransferRule_customerAppGroup FOREIGN KEY (fundAppGroupID) REFERENCES dbo.customerAppGroup (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
+	ALTER TABLE dbo.customerTransferRule ADD CONSTRAINT FK_customerTransferRule_destinationProfile FOREIGN KEY (fundProfileID) REFERENCES dbo.destinationProfile (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
+	ALTER TABLE dbo.customerTransferRule ADD CONSTRAINT FK_customerTransferRule_customer FOREIGN KEY (customerID) REFERENCES dbo.customer (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
+	ALTER TABLE dbo.customerTransferRule ADD CONSTRAINT FK_customerTransferRule_customerAppGroup1 FOREIGN KEY (appGroupID) REFERENCES dbo.customerAppGroup (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
+end
+GO
+
 if not exists (select top 1 1 from sys.tables where name='announcement')
 begin
 	CREATE TABLE dbo.announcement
@@ -1615,7 +1646,15 @@ select Client
 	,'Package' = NFT + ' (' + cast(combined.id as varchar(20)) + ')'
 	,Location
 	,'units' = max(units.units)
-	,'Hosting' = cast(sum(data.Hosting) as numeric(9,2) )
+	,'avg online units' = max(stat.avg)
+	,'efficiency %' = cast( max(avgHashrate) * 100 / max([output]) as decimal(5,1))
+	,'uptime %' = max(hrs) * 100 / (max(units.units) * (DATEDIFF(hour,@fromDt,@toDt)+24))
+	,'avg kW' = max(units.[power])
+	,'kW Used' = cast(sum(isnull(kWUsed,0)) as int)
+	,'max kW Output' = cast( max(stat.avg) * max(units.[power]) * 24 * (DATEDIFF(day,@fromDt,@toDt) + 1) as int)
+	,'kW Cost' = cast(locationCost as numeric(10,4)) 
+	,'Billable Hosting' = cast(sum(data.Hosting) as numeric(9,2) )
+	,'Max Avg Hosting Fee' = cast( max(stat.avg) * max(units.[power]) * 24 * (DATEDIFF(day,@fromDt,@toDt) + 1) * locationCost as int)
 	,'Management' = cast(sum(data.Management) as numeric(9,2))
 	,'Invoiced' = cast(sum(data.Hosting) + sum(data.Management) as numeric(9,2))
 	,'Balance' = cast(sum(isnull(Balance,0)) as numeric(9,2))
@@ -1626,10 +1665,9 @@ select Client
 	,'Received' = cast(sum(isnull(Received,0)) as numeric(9,2))
 	--,'Profile' = combined.Profile 
 	--,'Pending' = cast(cast(round(max(Pending),5) as decimal(10,5)) as varchar(50))
-	,'kW Used' = cast(sum(isnull(kWUsed,0)) as int)
 from
 (
-	select n.id, u.fname + ' ' + u.lname 'Client', n.name 'NFT', loc.name 'Location', i.id 'invoiceID'
+	select n.id, u.fname + ' ' + u.lname 'Client', n.name 'NFT', loc.name 'Location', i.id 'invoiceID', n.locationCost 
 		,'Credits' = 0
 		,'Coupons' = 0
 		,'Balance' = cast(sum(isnull(tCoin.toAmountFiat,0) ) as numeric(9,2)) --+ isnull(tCR.toAmountFiat,0) + isnull(tCP.toAmountFiat,0)
@@ -1667,11 +1705,11 @@ from
 		and (@toDt is null or dist.createDate < dateadd(day,1,@toDt))
 		and (@userID is null or u.id = @userID)
 		and (@clientName is null or u.fname like @clientName + '%' or u.lname like @clientName + '%')
-	group by u.fname + ' ' + u.lname, n.id, n.name, loc.name,pCoin.name,tIncomeCoin.fromCoinCode, i.id
+	group by u.fname + ' ' + u.lname, n.id, n.name, loc.name,pCoin.name,tIncomeCoin.fromCoinCode, i.id, n.locationCost 
 
 	union	
 
-	select n.id, u.fname + ' ' + u.lname 'Client', n.name 'NFT', loc.name 'Location', i.id 'invoiceID'
+	select n.id, u.fname + ' ' + u.lname 'Client', n.name 'NFT', loc.name 'Location', i.id 'invoiceID', n.locationCost
 		,'Credits' = cast(sum(isnull(tCR.toAmountFiat,0)) as numeric(9,2))
 		,'Coupons' = 0
 		,'Balance' = cast(sum(isnull(tCR.toAmountFiat,0)) as numeric(9,2))
@@ -1699,11 +1737,11 @@ from
 		and (@toDt is null or dist.createDate < dateadd(day,1,@toDt))
 		and (@userID is null or u.id = @userID)
 		and (@clientName is null or u.fname like @clientName + '%' or u.lname like @clientName + '%')
-	group by u.fname + ' ' + u.lname, n.id, n.name, loc.name,pCR.name,tIncomeCR.fromCoinCode, i.id
+	group by u.fname + ' ' + u.lname, n.id, n.name, loc.name,pCR.name,tIncomeCR.fromCoinCode, i.id, n.locationCost 
 
 	union	
 
-	select n.id, u.fname + ' ' + u.lname 'Client', n.name 'NFT', loc.name 'Location', i.id 'invoiceID'
+	select n.id, u.fname + ' ' + u.lname 'Client', n.name 'NFT', loc.name 'Location', i.id 'invoiceID', n.locationCost
 		,'Credits' = 0
 		,'Coupons' = cast(sum(isnull(tCP.toAmountFiat,0)) as numeric(9,2))
 		,'Balance' = cast(sum(isnull(tCP.toAmountFiat,0)) as numeric(9,2))
@@ -1731,9 +1769,9 @@ from
 		and (@toDt is null or dist.createDate < dateadd(day,1,@toDt))
 		and (@userID is null or u.id = @userID)
 		and (@clientName is null or u.fname like @clientName + '%' or u.lname like @clientName + '%')
-	group by u.fname + ' ' + u.lname, n.id, n.name, loc.name,pCP.name,tIncomeCP.fromCoinCode, i.id   
+	group by u.fname + ' ' + u.lname, n.id, n.name, loc.name,pCP.name,tIncomeCP.fromCoinCode, i.id, n.locationCost    
 ) as combined
-	inner join (select nftID, 'units' = count(*) from customerNftAsset where deleteDate is null group by nftID) as units on combined.id = units.nftID 
+	inner join (select nftID, 'units' = count(*), 'power' = avg([power]), 'output' = cast(sum([output]) as decimal(10,4))  from customerNftAsset where deleteDate is null group by nftID) as units on combined.id = units.nftID 
 	left join (select i2.id,'Hosting' = sum(case when items2.groupName like 'Management%' then 0 else qty * amountFiat  end)
 						,'Management' = sum(case when items2.groupName like 'Management%' then qty * amountFiat else 0 end)
 				from payoutInvoice i2 inner join payoutInvoiceitem items2 on items2.invoiceID = i2.id
@@ -1742,7 +1780,14 @@ from
 					and (@toDt is null or (createDate < dateadd(day,1,@toDt) ))
 				group by i2.id 
 				) as data on data.id = combined.invoiceID 
-group by Client,NFT,combined.id,Location,Profile
+	left join (select nftid, 'avg' = avg(activeMiners), 'avgHashrate' = cast(avg(hashrate / 1000) as decimal(10,2)) from nftMiningStats where stamp >= @fromDt and stamp <= @toDt group by nftID) stat on combined.id = stat.nftID 
+	left join (select nftid, 'hrs' = count(*) 
+				from (select nftid, stamp, assetID, 'ct' = count(*) 
+				from nftMininStatsWorkers 
+				where createDate > @fromDt and createDate <  dateadd(day,1,@toDt)  and activestatus in(0,1,2) group by nftid, stamp, assetID ) as prep 
+				group by nftid
+			  ) as uptime on uptime.nftID = combined.id 
+group by Client,NFT,combined.id,Location,Profile,locationCost
 GO
 
 ALTER proc [dbo].[spGetNFT]
@@ -3478,6 +3523,9 @@ begin
 		if @serviceAppID is null
 			select @serviceFee=0, @serviceAppID= @vendorAppID
 	end
+
+	if @serviceAppID is null or @vendorAppID is null
+		THROW 50000,'Service App and Vender App must be defined',1
 
 	if isnull(@locationID,0)=0 and @locationName != ''
 		select @locationID = id from customerNftLocation where name = @locationName 
@@ -10116,4 +10164,232 @@ as
 	from spreadBook s 
 	LEFT JOIN dbo.bbCoinBook b ON b.id = s.bbBookId
 	where s.entryType = 2 and s.currentStatus not in (2,3)
+GO
+
+ALTER proc [dbo].[spGetCustomerApps]
+@customerID int,
+@bbLookup bit = NULL,
+@wyreLookup BIT = NULL
+as
+	if @bbLookup = 1 
+	begin
+		select a.id
+			,a.customerID 
+			,a.bankID
+			,isnull(a.bankName,'USDC') 'bankName'
+			,a.secretKeyID 
+			,a.bbWallet
+			,a.bbSecretKeyID
+			,t.bbCoinCode
+		from customerApp  a
+			inner join etherToken t on a.bankName = t.coinCode and a.network=t.network and isnull(bbWallet,'') !=''
+		where a.deleteDate is null and (secretKeyID is not null or bbSecretKeyID is not null) and exchangeID is null and apiKey is null
+	END
+    ELSE IF @wyreLookup = 1
+	BEGIN
+		SELECT a.id
+			,a.customerID 
+			,a.bankID AS Address
+			,a.bankName AS CoinCode
+			,a.secretKeyID
+			,a.providerId
+			,a.providerData
+			,a.network
+		FROM customerApp  a
+		WHERE a.deleteDate IS NULL AND a.providerId = 1
+    END
+	else
+	begin
+		declare @runBatch bit
+		select @runBatch = isnull(runbatch,0) from customer where id = @customerID 
+
+		select acc.*,
+			a.[id]
+			,a.[customerID]
+			,a.groupID 
+			,a.recreateInterval
+			,a.recreateCheckDate 
+			,a.[name]
+			,[exchangeID]
+			,[apiKey]
+			,a.[secretKeyID]
+			,[signerKeyID]
+			,[bankID]
+			,'bankName' = case when bankName is null and exchangeID is null then 'USDC' else [bankName] end
+			,a.network
+			,a.[plaidID]
+			,cardExternalID 
+			,wyreUserID 
+			,[proxyID]
+			,[createDate]
+			,a.[deleteDate]
+			,a.[updateDate]
+			,a.[updateBy]
+			,[locked]
+			,[lockedType]
+			,autoReplinish 
+			,autoReplinishMinTrigger
+			,autoReplinishAmount
+			,archiveDate 
+		
+			,investTypeID
+			,investAccountID
+			,investAccessKey
+			,investSecretKeyID
+			,investUsername
+			,investPassword
+
+			,multisig
+			,useIntermediate
+			,clearGas
+			,a.tag
+			,a.bbWallet
+			,a.bbSecretKeyID
+			,a.secretKeyExposedDate
+			,a.secretKeyExposedBy
+			,t.bbCoinCode
+			,a.forwardToGroupID
+			,isnull(t2.isCredit,0) isCredit
+			,a.providerId
+			,a.providerData
+		from customerApp  a
+			left join (select distinct appGroupID from customerAccount where typeID = 1 and deleteDate is null) as acc on a.groupID = acc.appGroupID 
+			left join etherToken t on a.bankName = t.coinCode and a.network=t.network and isnull(bbWallet,'') !=''
+			left join etherToken t2 on a.bankName = t2.coinCode and a.network=t2.network
+		where a.deleteDate is null
+		and ((@runBatch = 1 and acc.appGroupID is not null) or (@runBatch = 0 and a.customerID = @customerID))
+		and a.archiveDate is null
+		order by network desc --for multi-coin wallet network will be empty and not the first one in the list
+
+		--dependancies
+		select a.id, p.name, 1 'type'
+		from customerApp  a inner join destinationProfile p on p.withdrawAppID =a.id
+		where a.deleteDate is null and p.deleteDate is null
+		and ((@runBatch = 1 and 0=1) or (@runBatch = 0 and a.customerID = @customerID))
+		and a.archiveDate is null
+		union
+		select a.id, acc.name, 2 'type'
+		from customerApp  a inner join customerAccount acc on acc.appGroupID = a.groupID   
+		where a.deleteDate is null and acc.deleteDate is null
+		and ((@runBatch = 1 and acc.typeID=1) or (@runBatch = 0 and a.customerID = @customerID))
+		--and a.customerID = @customerID
+		and a.archiveDate is null
+		union
+		select a.id, cast(d.frequency as nvarchar(50)), 3 'type'
+		from customerApp  a inner join depositSchedule d on d.fromGroupAppID = a.groupID or d.toGroupAppID = a.groupID    
+		where a.deleteDate is null and d.deleteDate is null
+		and ((@runBatch = 1 and 0=1) or (@runBatch = 0 and a.customerID = @customerID))
+		and a.archiveDate is null
+
+		--floating wallet archived apps
+		select a.id
+			,a.groupID
+			,a.name
+			,[bankID]
+			,a.secretKeyID 
+			,'bankName' = case when bankName is null and exchangeID is null then 'USDC' else [bankName] end
+			,[createDate]
+			,archiveDate 
+			,archiveScanDate
+			,archiveLastTransferDate  
+		from customerApp a
+		where a.deleteDate is null
+		and a.customerID = @customerID
+		and a.archiveDate is not null
+
+		--transfer rules
+		select r.id,
+			'appID' = a.id,
+			r.minBalanceFiat,
+			r.maxBalanceFiat,
+			r.transferAmountFiat,
+			r.fundAppGroupID,
+			r.fundProfileID,
+			r.invoiceLine
+		from customerTransferRule r inner join customerAppGroup g on g.id = r.appGroupID 
+			inner join customerApp a on a.groupID = g.id and a.archiveDate is null and a.deleteDate is null
+		where r.customerID = @customerID 
+		and r.deleteDate is null
+	end
+GO
+
+ALTER   proc [dbo].[spSaveCustomerTransferRule]
+@id int,
+@appGroupID int = NULL,
+@customerID int = NULL,
+@minBalanceFiat money = NULL,
+@maxBalanceFiat money = NULL,
+@transferAmountFiat money = NULL,
+@fundAppGroupID int = NULL,
+@fundProfileID int = NULL,
+@invoiceLine nvarchar(200) = NULL,
+@updateBy int = NULL,
+@lastCheckDate datetime = NULL
+as
+
+if @appGroupID = 0
+	update customerTransferRule set deleteDate = getdate() where id = @id
+else 
+begin
+	select @minBalanceFiat = isnull(@minBalanceFiat,0),
+		@maxBalanceFiat = isnull(@maxBalanceFiat,0),
+		@transferAmountFiat = isnull(@transferAmountFiat,0)
+
+	if @fundAppGroupID = 0 set @fundAppGroupID = null
+	if @fundProfileID = 0 set @fundProfileID = null
+
+	if @fundAppGroupID > 0 and @fundProfileID > 0
+		THROW 50000,'UVE:Ether profile or app can be defined',1
+	if @minBalanceFiat > 0 and @fundProfileID > 0
+		THROW 50000,'UVE:App is needed to fund the account',1
+	if @transferAmountFiat < @minBalanceFiat or @transferAmountFiat > @maxBalanceFiat
+		THROW 50000,'UVE:Transfer amount must be greater than MIN balance and less than MAX balance',1
+	if @fundAppGroupID > 0 and isnull(@invoiceLine,'') != ''
+		THROW 50000,'UVE:Invoice can be activated only for payment rule',1
+	if @fundProfileID > 0 and exists(select 1 from destinationProfile where id = @fundProfileID and isnull(preferredNetwork,'')='')
+		THROW 50000,'UVE:Profile must have preferred network defined',1
+
+	if @id <= 0
+	begin
+
+		insert into customerTransferRule (appGroupID,customerID,minBalanceFiat,maxBalanceFiat,transferAmountFiat,fundAppGroupID,fundProfileID,invoiceLine,createDate,createBy)
+		select @appGroupID,@customerID,@minBalanceFiat,@maxBalanceFiat,@transferAmountFiat,@fundAppGroupID,@fundProfileID,@invoiceLine,getdate(),@updateBy 
+
+		select @id = SCOPE_IDENTITY()
+	end
+	else
+		update customerTransferRule set
+			minBalanceFiat = isnull(@minBalanceFiat,minBalanceFiat),
+			maxBalanceFiat = isnull(@maxBalanceFiat,maxBalanceFiat),
+			transferAmountFiat = isnull(@transferAmountFiat,transferAmountFiat),
+			fundAppGroupID = isnull(@fundAppGroupID,fundAppGroupID),
+			fundProfileID = isnull(@fundProfileID,fundProfileID),
+			invoiceLine = isnull(@invoiceLine,invoiceLine),
+			updateBy = isnull(@updateBy,updateBy),
+			updateDate = getdate()
+		where id = @id
+end
+select 'id' = @id
+GO
+
+create or ALTER proc [dbo].[spGetCustomerTransferRules]
+as
+	select 
+		r.id,
+		'appID' = a.id,
+		r.appGroupID,
+		r.customerID,
+		r.minBalanceFiat,
+		r.maxBalanceFiat,
+		r.transferAmountFiat,
+		r.fundAppGroupID,
+		r.fundProfileID,
+		r.invoiceLine,
+		r.lastCheckDate,
+		'versionStamp' = convert(bigint,r.versionStamp)
+	from customerTransferRule r inner join customerAppGroup g on g.id = r.appGroupID 
+			inner join customerApp a on a.groupID = g.id and a.archiveDate is null and a.deleteDate is null
+	where r.deleteDate is null
+	and dateadd(hour,6,r.lastCheckDate) < getdate()
+GO
 GO

@@ -494,7 +494,9 @@ Public Class SessionBasket
                             DS.Tables(0).TableName = "Profile"
                             DS.Tables(1).TableName = "Relations"
                             DS.Tables(2).TableName = "Archives"
+                            DS.Tables(3).TableName = "TransferRules"
                             DS.Relations.Add(New DataRelation("Relation", DS.Tables("Profile").Columns("id"), DS.Tables("Relations").Columns("id")))
+                            DS.Relations.Add(New DataRelation("TransferRule", DS.Tables("Profile").Columns("id"), DS.Tables("TransferRules").Columns("appID")))
                             DS.Tables("Profile").PrimaryKey = New DataColumn() {DS.Tables("Profile").Columns("id")}
                             'DS.Relations.Add(New DataRelation("Archive", DS.Tables("Profile").Columns("groupID"), DS.Tables("Archives").Columns("groupID"))) apps might not have groups
                         End Using

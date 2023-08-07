@@ -32,6 +32,7 @@
     Public Property bbWallet As String
     Public Property secretKeyExposedDate As DateTime
     Public Property forwardToGroupID As Integer
+    Public Property transferRule As AppTransferRule
 
     Public Property type As eAppType
     Public Property withdrawAvailable As Boolean
@@ -80,6 +81,11 @@
 
         bbWallet = Common.ConvertString(R("bbWallet"))
 
+        Dim row = R.GetChildRows("TransferRule").FirstOrDefault
+        If row IsNot Nothing Then
+            transferRule = New AppTransferRule(row)
+        End If
+
         Dim displayName As String = name
 
 
@@ -107,4 +113,34 @@
             displayName = name
         End If
     End Sub
+
+    Public Class AppTransferRule
+        Public Property id As Integer
+        Public Property minBalanceFiat As Decimal
+        Public Property maxBalanceFiat As Decimal
+        Public Property transferAmountFiat As Decimal
+        Public Property fundAppGroupID As Integer
+        Public Property fundProfileID As Integer
+        Public Property invoiceLine As String
+        Public Property status As eStatus
+
+        Public Sub New()
+        End Sub
+        Public Sub New(R As DataRow)
+            id = R("id")
+            minBalanceFiat = Common.ConvertDecimal(R("minBalanceFiat"))
+            maxBalanceFiat = Common.ConvertDecimal(R("maxBalanceFiat"))
+            transferAmountFiat = Common.ConvertDecimal(R("transferAmountFiat"))
+            fundAppGroupID = Common.ConvertInteger(R("fundAppGroupID"))
+            fundProfileID = Common.ConvertInteger(R("fundProfileID"))
+            invoiceLine = Common.ConvertString(R("invoiceLine"))
+
+            isAutoForward = (minBalanceFiat = 0 AndAlso maxBalanceFiat = 0)
+            isTranfer = (fundAppGroupID > 0)
+            status = eStatus.Existing
+        End Sub
+
+        Public ReadOnly Property isAutoForward As Boolean
+        Public ReadOnly Property isTranfer As Boolean
+    End Class
 End Class
